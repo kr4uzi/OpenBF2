@@ -3973,7 +3973,8 @@ if(UNIX)
         add_test(NAME bf2_string_manager_event_check COMMAND bf2_string_manager_event_check)
     endif()
 endif()
-if(BUILD_TESTING)
+# The MSVC check target (bf2_run_checks) does not build this one: its objects use the DLL runtime.
+if(BUILD_TESTING AND NOT MSVC)
     add_test(NAME bf2_memory_diagnostics_check COMMAND bf2_memory_diagnostics_check)
 endif()
 
@@ -4134,6 +4135,7 @@ if(BUILD_TESTING AND MSVC)
             bf2_glyph_pixel_snap_check
             bf2_terrain_shader_source_check
             bf2_online_services_check
+            bf2_net_monitor_check
         WORKING_DIRECTORY "${CMAKE_BINARY_DIR}"
         USES_TERMINAL
         VERBATIM
