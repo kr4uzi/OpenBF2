@@ -142,6 +142,7 @@ def load_universe(root):
 def load_bodies(root, rows):
     bodies, _ = client.read_table(root / "docs/tracks/client/bodies.csv", client_bodies.FIELDS)
     expected = {(r["image"], int(r["address"], 16)): r["size"] for r in rows}
+    ledger = {(r["image"], int(r["address"], 16)): r for r in rows}
     seen = set()
     for b in bodies:
         key = b["image"], int(b["address"], 16)
@@ -154,6 +155,13 @@ def load_bodies(root, rows):
             raise ValueError(f"client bodies: inconsistent body/evidence at {b['address']}")
         if b["library"] and b["body"] != "library":
             raise ValueError(f"client bodies: library name on non-library row at {b['address']}")
+        r = ledger[key]
+        if b["evidence"] == "server-twin":
+            if (b["body"] != "done" or r["kind"] != "same" or not r["server"] or
+                    b["via"] != r["server"] or b["file"] or b["near"]):
+                raise ValueError(f"client bodies: invalid server-twin at {b['address']}")
+        elif b["via"]:
+            raise ValueError(f"client bodies: dedicated via on non-twin row at {b['address']}")
     if seen != set(expected):
         raise ValueError("client bodies: missing functions")
     return bodies
@@ -168,7 +176,8 @@ def body_counts(rows, field="status"):
 
 def universe_tables(inventory, ledgers, bodies, attribution=None):
     lines = ["## Original binary inventory", "",
-             "Recovered means a source body exists and is tied to the original function. "
+             "Recovered means a source body exists and is tied to the original function, "
+             "or a client function is accepted through its dedicated-server twin as detailed below. "
              "Deliberate replacements are shown separately. Neither count establishes that a body "
              "was compared or tested. Compiler-emitted functions, library code, jump stubs, stops "
              "and open rows are separate categories. Counts are function rows, not a percentage "
@@ -202,9 +211,22 @@ def universe_tables(inventory, ledgers, bodies, attribution=None):
               "The [class-slot remainder](tracks/client/class-slots-summary.md) accounts for untied "
               "same-as-server functions still present in class tables. Tied includes "
               "body, stop, compiler and library classifications; it does not mean recovered body. "
-              "Last-priority `review` evidence uses recorded present/deliberate verdicts separately "
+              "`review` evidence uses recorded present/deliberate verdicts separately "
               "from mechanical binary ties; its counts are in the body summary. A tied server symbol establishes the available source "
-              "body, not coverage of all client-specific behaviour.", "",
+              "body, not coverage of all client-specific behaviour.", ""]
+    recovered = [r for r in bodies if r["body"] == "done"]
+    lines += client.table(["Client recovery evidence", "Functions", "Retail bytes"], [
+        ("Direct source ties", *client.totals([r for r in recovered if r["evidence"] not in ("server-twin", "review")])),
+        ("Recorded source reviews (review)", *client.totals([r for r in recovered if r["evidence"] == "review"])),
+        ("server-twin", *client.totals([r for r in recovered if r["evidence"] == "server-twin"])),
+        ("Recovered total", *client.totals(recovered))])
+    lines += ["`server-twin` is the same code as the paired `bf2_w32ded.exe` function, counted "
+              "as recovered through the dedicated server (owner decision 2026-11-29). The tie to "
+              "a particular Linux function is not established per row. It is a fallback only for "
+              "ledger `kind=same` with a server entry; all existing body evidence wins. The "
+              "[body summary](tracks/client/bodies-summary.md#server-twins) explains the imported "
+              "comparison's unspecified basis and reports the optional masked-byte image recheck. "
+              "Direct source ties and recorded reviews remain separate from this server route.", "",
               "Open rows of the small Windows binaries mostly mean **not tied to source yet**; "
               "they have not been shown to lack implementations. `skip` is the ledger's existing "
               "stub/skip classification; older ledgers also put some CRT or compiler helpers there. "
@@ -410,18 +432,24 @@ def build_page(root):
               "Refresh the declared-hole table explicitly (the source scan is slower):", "", "```sh",
               "python3 tools/tracks/progress.py --refresh-markers", "```", "",
               "This runs `tools/tracks/marker_check.py` over " + ", ".join(f"`{p}`" for p in MARKER_PATHS) + ".", "",
-              "Regenerate and check the page and client summary without retail images or network access:", "", "```sh",
+              "Regenerate and check the page and client ledger summary from the saved tables, "
+              "without retail images or network access:", "", "```sh",
               "python3 tools/tracks/client_ledger.py",
-              "python3 tools/tracks/client_bodies.py",
               "python3 tools/tracks/progress.py",
               "python3 tools/tracks/client_ledger.py --check",
-              "python3 tools/tracks/client_bodies.py --check",
               "python3 tools/tracks/progress.py --check", "```", "",
+              "Regenerating image-checked client bodies additionally needs `BF2_RETAIL_GAME_DIR` "
+              "and the primary range exports. Follow the [body summary's full chain]"
+              "(tracks/client/bodies-summary.md#server-twins), using "
+              "`client_bodies.py --verify-server-twins` for generation and "
+              "`client_bodies.py --verify-server-twins --check` for checking. Omitting the flag "
+              "trusts imported `same` judgments and can readmit refused rows. The body check "
+              "repeats the source scan and, with the flag, the masked-byte image comparison.", "",
               "`progress.py --check` also checks each measured image's expected function count against "
               "`binaries.csv`, duplicate addresses within and across ledgers, subset membership "
               "(`srv` within `bf2`; executable `rend` rows within `client`) and known statuses. "
               "This verifies coverage of the saved function lists, not whether binary analysis found "
-              "every executable entry point. `client_bodies.py --check` repeats the source scan. "
+              "every executable entry point. "
               "The checks do not compare source with "
               "retail instructions, update review verdicts, refresh source markers, or test a build or gameplay.", ""]
     return "\n".join(lines)

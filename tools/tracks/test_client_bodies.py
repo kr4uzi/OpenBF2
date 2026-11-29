@@ -6,6 +6,7 @@ import io
 from pathlib import Path
 import tempfile
 import unittest
+from unittest import mock
 
 import client_bodies as bodies
 import client_ledger as client
@@ -27,11 +28,76 @@ class ClientBodies(unittest.TestCase):
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(text, encoding="utf-8")
 
-    def generate(self):
+    def generate(self, **kwargs):
         write_csv(self.directory / "ledger.csv", client.FIELDS, self.rows)
         write_csv(self.root / "docs/tracks/bf2/ledger.csv", ["symbol", "file", "status", "evidence"], self.server)
         write_csv(self.root / "docs/tracks/rend/ledger.csv", ["image", "address"], self.renderer)
-        return bodies.generate(self.root)
+        return bodies.generate(self.root, **kwargs)
+
+    def test_server_twin_fallback_only_same_with_server_and_summary_counts(self):
+        for r, kind in zip(self.rows, (*client.KINDS, "same", "same")):
+            r.update(kind=kind, server="0x00501000")
+        self.rows[-1]["server"] = ""
+        rows, summary = self.generate()
+        self.assertEqual([(r["body"], r["evidence"], r["via"]) for r in (rows[0], rows[-2])],
+                         [("done", "server-twin", "0x00501000")] * 2)
+        self.assertTrue(all(not r["body"] for r in rows[1:6] + [rows[7], rows[-1]]))
+        self.assertEqual((rows[6]["body"], rows[6]["evidence"]), ("library", "kind-lib"))
+        self.assertTrue(all(not r["near"] and not r["file"] for r in (rows[0], rows[-2])))
+        self.assertIn("| server-twin | 2 | 20 | 2 |", summary)
+        self.assertIn("Tied or classified: 3 functions. Untied: 7", summary)
+        self.assertIn("tie to a particular Linux function is not established per row", summary)
+        self.assertIn("Image recheck: not requested", summary)
+        self.assertIn("cannot establish that the original judgment meant byte-identical", summary)
+
+    def test_server_twin_never_replaces_existing_evidence(self):
+        for i, r in enumerate(self.rows):
+            r.update(kind="same", server=f"0x0050{0x1000 + i * 16:04X}")
+        self.source("Code/BF2/Game/F.cpp", """
+// PE 0x00401000.
+void cited() {}
+// PE 0x00401010.
+void stopped() { std::abort(); }
+// PE 0x00401020. [CHOSEN, not recovered]
+void chosen() {}
+// w32ded 0x00501060.
+void dedicated() {}
+""")
+        self.rows[3].update(symbol="direct()")
+        self.server = [dict(symbol="direct()", file="Code/BF2/Game/F.cpp", status="done", evidence=""),
+                       dict(symbol="mapped()", file="Code/BF2/Game/F.cpp", status="stop", evidence="")]
+        write_csv(self.directory / "names.csv", ["image", "address", "symbol"],
+                  [dict(image="BF2.exe", address=self.rows[4]["address"], symbol="mapped()")])
+        self.rows[5].update(status="deliberate", file="Code/BF2/Game/F.cpp")
+        classified = [dict(address=self.rows[i]["address"], body=b, evidence=e, library=lib)
+                      for i, b, e, lib in ((7, "generated", "init-table", ""),
+                                           (8, "library", "reviewed-body", "stl"))]
+        with mock.patch.object(bodies.effects, "classify", return_value=classified), \
+                mock.patch.object(bodies.console, "source_claims", return_value=(
+                    {int(self.rows[9]["address"], 16): [("done", "Code/BF2/Game/F.cpp", "console")]}, [], [])):
+            rows, summary = self.generate()
+        self.assertEqual([r["evidence"] for r in rows],
+                         ["pe-citation"] * 3 + ["server-symbol", "name-map", "review", "ded-citation",
+                                                "init-table", "reviewed-body", "console-source"])
+        self.assertEqual([r["body"] for r in rows],
+                         ["done", "stop", "chosen", "done", "stop", "chosen", "done", "generated", "library", "done"])
+        self.assertTrue(all(not r["via"] for r in rows))
+        self.assertIn("| server-twin | 0 | 0 | 0 |", summary)
+
+    def test_verified_fallback_refuses_failures_and_passes_only_fallback_rows(self):
+        for r in self.rows[:3]:
+            r.update(kind="same", server="0x00501000")
+        self.source("Code/BF2/Game/F.cpp", "// PE 0x00401000.\nvoid f() {}\n")
+        with mock.patch.object(bodies.server_twins, "verify", return_value={
+                self.rows[2]["address"]: "masked bytes or masks differ"}) as verify:
+            rows, summary = self.generate(verify_twins=True)
+        self.assertEqual(verify.call_args.args, (self.root, self.rows[1:3]))
+        self.assertEqual(rows[0]["evidence"], "pe-citation")
+        self.assertEqual(rows[1]["evidence"], "server-twin")
+        self.assertEqual((rows[2]["body"], rows[2]["evidence"], rows[2]["via"]), ("", "", ""))
+        self.assertIn("all 2 fallback candidates checked; 1 passed, 1 refused", summary)
+        self.assertIn("| masked bytes or masks differ | 1 |", summary)
+        self.assertIn("| server-twin | 1 | 10 | 1 |", summary)
 
     def test_vendor_definition_is_library_even_with_final_server_body(self):
         self.rows[0]["symbol"] = "fixture_library_function()"

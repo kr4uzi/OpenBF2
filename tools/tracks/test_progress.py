@@ -337,6 +337,48 @@ class Progress(unittest.TestCase):
             write_csv(path, fields, changed)
             self.assert_check_rejects("client bodies:")
 
+    def test_client_recovered_total_splits_direct_reviews_and_server_twins(self):
+        ledger = self.root / "docs/tracks/client/ledger.csv"
+        rows, fields = client.read_table(ledger, client.FIELDS)
+        rows[3].update(kind="same", server="0x00501000")
+        write_csv(ledger, fields, rows)
+        path = self.root / "docs/tracks/client/bodies.csv"
+        bodies, fields = client.read_table(path, client_bodies.FIELDS)
+        for r, evidence in zip(bodies[1:4], ("pe-citation", "review", "server-twin")):
+            r.update(body="done", evidence=evidence)
+        bodies[3]["via"] = "0x00501000"
+        bodies[4].update(body="chosen", evidence="review")
+        write_csv(path, fields, bodies)
+        page = progress.build_page(self.root)
+        image = next(r for r in markdown_rows(page, "Original binary inventory") if r[0] == "BF2.exe")
+        self.assertEqual(image[3], "3")
+        self.assertEqual(image[10], "4 / 4")
+        self.assertIn("| Direct source ties | 1 | 10 |", page)
+        self.assertIn("| Recorded source reviews (review) | 1 | 10 |", page)
+        self.assertIn("| server-twin | 1 | 10 |", page)
+        self.assertIn("| Recovered total | 3 | 30 |", page)
+        self.assertIn("a particular Linux function is not established per row", page)
+
+    def test_client_server_twin_requires_same_kind_exact_server_and_done(self):
+        path = self.root / "docs/tracks/client/bodies.csv"
+        bodies, fields = client.read_table(path, client_bodies.FIELDS)
+        original = bodies[0]
+        for mutation in (dict(body="done", evidence="server-twin", via="0x00501000"),
+                         dict(body="done", evidence="pe-citation", via="0x00501000")):
+            bodies[0] = dict(original, **mutation)
+            write_csv(path, fields, bodies)
+            self.assert_check_rejects("client bodies:")
+        ledger = self.root / "docs/tracks/client/ledger.csv"
+        rows, columns = client.read_table(ledger, client.FIELDS)
+        rows[0].update(kind="same", server="0x00501000")
+        write_csv(ledger, columns, rows)
+        for mutation in (dict(body="stop"), dict(via=""), dict(via="0x00502000"),
+                         dict(file="Code/BF2/F.cpp"), dict(near="Code/BF2/F.cpp")):
+            bodies[0] = dict(original, body="done", evidence="server-twin", via="0x00501000")
+            bodies[0].update(mutation)
+            write_csv(path, fields, bodies)
+            self.assert_check_rejects("invalid server-twin")
+
     def test_editor_is_printed_as_not_measured(self):
         self.assertEqual(self.cli().returncode, 0)
         result = self.cli("--check")
