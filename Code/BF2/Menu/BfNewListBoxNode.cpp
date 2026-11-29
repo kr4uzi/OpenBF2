@@ -11,6 +11,7 @@
 #include "../External/BFMeme/Style.h"
 #include "../External/BFMeme/System.h"
 #include "../External/BFMeme/TypeDescriptor.h"
+#include "../Platform/X87Compat.h"
 #include "../IO/Input/Input.h"
 #include <algorithm>
 #include <cmath>
@@ -61,6 +62,7 @@ int floorToInt(double value)
 int floorFloatToInt(float value) { return floorToInt(static_cast<double>(value)); }
 }
 
+// BF2.exe 0x007C54F0
 BfNewListBoxNode::BfNewListBoxNode()
     : Node(), m_firstRow(0), m_rowCount(0), m_visibleRows(0), m_data(nullptr),
       m_rowHeight(12), m_spacing(1), m_borderWidth(1), m_scrollWidth(4),
@@ -78,13 +80,16 @@ BfNewListBoxNode::BfNewListBoxNode()
     for (auto& word : m_field10c) word = 0;
     for (FontHandle& font : m_fonts) font = 0;
 }
+// BF2.exe 0x007C3990
 BfNewListBoxNode::~BfNewListBoxNode() {} // list destruction, then Node/Object
 unsigned int BfNewListBoxNode::getObjectSize() { return sizeof(BfNewListBoxNode); }
+// BF2.exe 0x007C56C0
 bool BfNewListBoxNode::enqueueEvent(int type)
 {
     m_pendingEvents.push_back(type);
     return true;
 }
+// BF2.exe 0x007C3320
 TypeDescriptor* BfNewListBoxNode::getClassType()          // 7C3320, singletonA22244
 {
     static ClassTypeDescriptor<BfNewListBoxNode, Node> type("dice::meme::BfNewListBoxNode");
@@ -93,10 +98,34 @@ TypeDescriptor* BfNewListBoxNode::getClassType()          // 7C3320, singletonA2
 TypeDescriptor* BfNewListBoxNode::getType() { return getClassType(); }
 
 // 7C39B0, the single added slot at +C8. Void return, no guard.
+// BF2.exe 0x007C39B0
 void BfNewListBoxNode::setSelectableForHud(bool selectable) { m_selectable = selectable; }
 
 // The System argument is carried by the queued-event caller but is not
 // read. A successful row change can enqueue event 7 into the same live list.
+// BF2.exe 0x007C2E20
+bool BfNewListBoxNode::ensureSelectionVisible(System* system, const Rect* bounds, const NodeState* state)
+{
+    using namespace bf2x87;
+    m_width = bounds->width;
+    if (!m_data) return false;
+    const bool result = m_data->updateSelection(system, bounds, state);
+    int row = m_data->m_row;
+    const int first = m_firstRow;
+    if (row < first) m_firstRow = row;
+    else {
+        const int borders = static_cast<int>(static_cast<unsigned int>(m_bottom) + static_cast<unsigned int>(m_top));
+        const Real rows = div(sub(wide(bounds->height), wide(borders)), add(wide(m_spacing), wide(m_rowHeight)));
+        const Real last = sub(add(wide(first), rows), wide(2.0f));
+        if (last <= wide(row)) {
+            const int offset = toIntTruncate(sub(rows, wide(3.0f)));
+            row = static_cast<int>(static_cast<unsigned int>(row) - static_cast<unsigned int>(offset));
+            m_firstRow = row;
+        }
+    }
+    return result;
+}
+// BF2.exe 0x007C2EE0
 bool BfNewListBoxNode::selectPreviousRow(System*)
 {
     const int row = m_data->m_row;
@@ -109,6 +138,7 @@ bool BfNewListBoxNode::selectPreviousRow(System*)
 }
 
 // The sound precedes the selection callback and the first-row update.
+// BF2.exe 0x007C2F10
 bool BfNewListBoxNode::selectNextRow(System* system, const Rect* bounds)
 {
     const int row = m_data->m_row;
@@ -125,6 +155,7 @@ bool BfNewListBoxNode::selectNextRow(System* system, const Rect* bounds)
 }
 
 // Retail repeats getElementCount when the clamped arm is selected.
+// BF2.exe 0x007C2FE0
 bool BfNewListBoxNode::advanceVisiblePage(System* system)
 {
     const int next = m_firstRow + m_visibleRows;
@@ -136,6 +167,7 @@ bool BfNewListBoxNode::advanceVisiblePage(System* system)
 }
 
 // Scrolls one row down, clamped by the stored row count. The System argument is unused.
+// BF2.exe 0x007C2FB0
 bool BfNewListBoxNode::scrollDownOneRow(System*)
 {
     const int limit = m_rowCount - m_visibleRows;
@@ -147,6 +179,7 @@ bool BfNewListBoxNode::scrollDownOneRow(System*)
 // Streams the list box's properties after Node's. The deletion visitor runs it when the HUD tree is
 // destroyed. "Font" and "Select action" both stream the +48 word, as shipped; nothing streams +4C.
 // A data object, once streamed, gets this node as its back-pointer.
+// BF2.exe 0x007C33E0
 bool BfNewListBoxNode::streamProperties(System* system, Stream* stream)
 {
     if (!Node::streamProperties(system, stream)) return false;
@@ -178,6 +211,8 @@ bool BfNewListBoxNode::streamProperties(System* system, Stream* stream)
     if (!stream->streamBool(&m_field109, "Show tooltip")) return false;
     return stream->streamFloat(&m_scrollOffset, "Scrollbar offset from border") != false;
 }
+// BF2.exe 0x007C39C0. The current drag-distance expression uses double
+// intermediates; retail keeps that subtraction in its x87 precision mode.
 bool BfNewListBoxNode::updateSelf(System* system, const NodeState* state,
                                   const Rect* bounds, float delta)
 {
@@ -359,6 +394,8 @@ bool BfNewListBoxNode::updateSelf(System* system, const NodeState* state,
 // unconditional, highlighted rows are submitted twice, missing cells retain
 // the previous cell colour, wrapped rows mutate every column while painting,
 // and the pending-row upper clamp can make m_firstRow negative.
+// BF2.exe 0x007C5C80. Retail collapses the second highlight to its bottom
+// edge and rechecks the live column before text drawing; this body differs.
 void BfNewListBoxNode::paintSelf(System* system, const NodeState*, const Rect* bounds,
                                  const Rect* clip, RenderContext* context)
 {
@@ -850,6 +887,8 @@ void BfNewListBoxNode::paintSelf(System* system, const NodeState*, const Rect* b
     }
 }
 // Handles pointer and keyboard input for the list box.
+// BF2.exe 0x007C40A0. Retail uses truncating dword conversions after floor;
+// the current direct casts have different behavior outside the int range.
 bool BfNewListBoxNode::onEvent1(System* system, const Rect* bounds, const NodeState* state,
                                 int first, int, int)
 {
@@ -993,6 +1032,7 @@ bool BfNewListBoxNode::onEvent1(System* system, const Rect* bounds, const NodeSt
 namespace {
 // `return state->current < 0.0f;`. A one-line predicate on the NodeState, taken
 // through ECX like a member. [INFERRED] name from its single caller, onEvent2's last gate.
+// BF2.exe 0x007C2B50
 bool nodeStateCurrentIsNegative(const NodeState* state)
 {
     return state->current < 0.0f;
@@ -1000,6 +1040,7 @@ bool nodeStateCurrentIsNegative(const NodeState* state)
 }
 
 // Handles release input for the list box.
+// BF2.exe 0x007C4530
 bool BfNewListBoxNode::onEvent2(System* system, const Rect* bounds, const NodeState* state,
                                 int first, int)
 {

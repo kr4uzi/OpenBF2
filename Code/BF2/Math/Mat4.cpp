@@ -14,6 +14,7 @@ namespace dice {
 namespace hfe {
 
 // ELF 0x499440.
+// BF2Audio.dll 0x1000F410.
 const Mat4& Mat4::getZero()
 {
     static const Mat4 zero = {{ 0.0f, 0.0f, 0.0f, 0.0f,  0.0f, 0.0f, 0.0f, 0.0f,
@@ -22,6 +23,7 @@ const Mat4& Mat4::getZero()
 }
 
 // ELF 0x499300.
+// BF2Audio.dll 0x1000F360.
 const Mat4& Mat4::getIdentity()
 {
     static const Mat4 identity = {{
@@ -34,6 +36,7 @@ const Mat4& Mat4::getIdentity()
 }
 
 // ELF 0x498D50.
+// BF2Audio.dll 0x1000F0F0.
 Mat4 Mat4::operator*(const Mat4& rhs) const
 {
     Mat4 result;
@@ -53,6 +56,7 @@ Mat4 Mat4::operator*(const Mat4& rhs) const
 
 // Writes the full row-major product of lhs and rhs. Output must not alias either input.
 // ELF 0x4996D0.
+// BF2Audio.dll 0x1000DB80.
 void Mat4::fullMult(const Mat4& lhs, const Mat4& rhs)
 {
     for (int column = 0; column < 4; ++column)
@@ -69,6 +73,7 @@ void Mat4::fullMult(const Mat4& lhs, const Mat4& rhs)
 }
 
 // ELF 0x499910.
+// BF2Audio.dll 0x1000DDA0.
 void Mat4::mult(const Mat4& lhs, const Mat4& rhs)
 {
     // Unlike operator*, this is the engine's affine fast path: the final column is restored to
@@ -122,6 +127,7 @@ void Mat4::setInverse(const Mat4& source)
 }
 
 // ELF 0x4990D0; bf2 0x83B57B0. Reload factors for each sequential store, including aliases.
+// BF2Audio.dll 0x1000D980.
 Mat4& Mat4::scale(const Vec3& factors)
 {
     m[0] = factors.x * m[0];
@@ -140,6 +146,7 @@ Mat4& Mat4::scale(const Vec3& factors)
 }
 
 // ELF 0x499150; bf2 0x83B5830.
+// BF2Audio.dll 0x1000DA00.
 Mat4& Mat4::rotScale(const Vec3& factors)
 {
     m[0] = factors.x * m[0];
@@ -155,6 +162,7 @@ Mat4& Mat4::rotScale(const Vec3& factors)
 }
 
 // ELF 0x4991B0; bf2 0x83B5890.
+// BF2Audio.dll 0x1000DA60.
 Mat4& Mat4::setTranspose(const Mat4& source)
 {
     for (int row = 0; row < 4; ++row)
@@ -164,6 +172,7 @@ Mat4& Mat4::setTranspose(const Mat4& source)
 }
 
 // ELF 0x499580; bf2 0x83B5C30.
+// BF2Audio.dll 0x1000F4C0.
 const Mat4& Mat4::getTexScaleBias()
 {
     static const Mat4 scalebias = {{
@@ -176,6 +185,7 @@ const Mat4& Mat4::getTexScaleBias()
 }
 
 // ELF 0x49AA60; bf2 0x83B6FB0.
+// BF2Audio.dll 0x1000EE00.
 int calcProjectionMatrix(Mat4& m, float fov, float aspectScale,
                          float nearDistance, float farDistance)
 {
@@ -207,6 +217,7 @@ int calcProjectionMatrix(Mat4& m, float fov, float aspectScale,
 }
 
 // ELF 0x49AC20; bf2 0x83B7160.
+// BF2Audio.dll 0x1000E250.
 Mat4& calcRotationMatrixFromAllVectors(Mat4& m, const Vec3& forward, const Vec3& up,
                                        const Vec3& right, const Vec3& eye)
 {
@@ -281,6 +292,7 @@ float clampUnit(float value)
 } // unnamed namespace
 
 // ELF 0x499CA0.
+// BF2Audio.dll 0x1000E8B0.
 void setRotationZXY(Mat4& matrix, float zDegrees, float xDegrees, float yDegrees)
 {
     Rotation3 rotateZ = identityRotation();
@@ -349,6 +361,7 @@ void setRotationZXY(Mat4& matrix, float zDegrees, float xDegrees, float yDegrees
 }
 
 // ELF 0x49A380.
+// BF2Audio.dll 0x1000E0A0.
 void getRotationZXY(const Mat4& matrix, float& zDegrees, float& xDegrees, float& yDegrees)
 {
     const float sineX = matrix.m[9];
@@ -386,6 +399,7 @@ void getRotationZXY(const Mat4& matrix, float& zDegrees, float& xDegrees, float&
 // Overwrites m with an X-axis rotation in degrees, including identity translation.
 
 // ELF 0x499A90.
+// BF2Audio.dll 0x1000DEF0.
 void setRotateXDeg(Mat4& m, float degrees)
 {
     m = Mat4::getIdentity();
@@ -404,6 +418,7 @@ void setRotateXDeg(Mat4& m, float degrees)
 // Overwrites m with a Y-axis rotation in degrees, including identity translation.
 
 // ELF 0x499B40.
+// BF2Audio.dll 0x1000DF80.
 void setRotateYDeg(Mat4& m, float degrees)
 {
     m = Mat4::getIdentity();
@@ -420,6 +435,7 @@ void setRotateYDeg(Mat4& m, float degrees)
 
 // The Z twin of the above, same "identity first, then the four terms" shape.
 // ELF 0x499BF0.
+// BF2Audio.dll 0x1000E010.
 void setRotateZDeg(Mat4& m, float degrees)
 {
     m = Mat4::getIdentity();
@@ -437,6 +453,7 @@ void setRotateZDeg(Mat4& m, float degrees)
 // lhs * rhs, but only the nine rotation elements are computed and stored - the
 // translation row and the fourth column of `this` keep whatever they held. See the header.
 // ELF 0x49B0D0.
+// BF2Audio.dll 0x1000E300.
 void Mat4::rotMult(const Mat4& lhs, const Mat4& rhs)
 {
     for (int row = 0; row < 3; ++row)
@@ -453,6 +470,7 @@ void Mat4::rotMult(const Mat4& lhs, const Mat4& rhs)
 // The change-of-basis rotation about an arbitrary line - see the header for the
 // four steps and for the up-hint's degenerate case.
 // ELF 0x49A650.
+// BF2Audio.dll 0x1000ECC0.
 void setRotateAboutLine(Mat4& m, float degrees, const Vec3& axis)
 {
     Vec3 up;
@@ -510,6 +528,7 @@ std::istream& operator>>(std::istream& in, Mat4& m)
     return in;
 }
 
+// BF2.exe 0x005B2EA0.
 std::ostream& operator<<(std::ostream& out, const Mat4& m)
 {
     for (int row = 0; row < 4; ++row)
@@ -522,6 +541,7 @@ std::ostream& operator<<(std::ostream& out, const Mat4& m)
 
 
 // ELF 0x49AD00.
+// BF2Audio.dll 0x1000EF60.
 void calcLookAtMatrix(Mat4& m, const Vec3& eye, const Vec3& target, const Vec3& up)
 {
     float* f = m.m;

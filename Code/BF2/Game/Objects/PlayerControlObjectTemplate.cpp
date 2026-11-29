@@ -22,6 +22,12 @@ namespace dice {
 namespace hfe {
 namespace world {
 
+// ELF 0x081A0ED0: const set lookup at original +0x2C8.
+bool PlayerControlObjectTemplate::watchesTargetObjectType(int type) const
+{
+    return m_targetObjectTypesToWatch.find(type) != m_targetObjectTypesToWatch.end();
+}
+
 // Defined in Game/ModuleWorldObjTemplGame.cpp, their attested retail translation unit.
 std::ostream& operator<<(std::ostream&, VehicleCategory);
 std::ostream& operator<<(std::ostream&, VehicleType);

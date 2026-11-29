@@ -9,12 +9,19 @@
 #include "../../Core/OverTimeDistribution.h"
 #include "../../Sound/EngineSoundTemplate.h"
 #include <string>
+#include <iosfwd>
 
 namespace dice {
 namespace hfe {
 class EngineSound;
 class EngineNetworkable;                    // the wire reads the gear/newCar2 fields typed
 namespace world {
+
+enum EngineType : int {};
+std::ostream& operator<<(std::ostream&, EngineType);
+enum heatBarType : int {};
+std::ostream& operator<<(std::ostream&, heatBarType);
+std::istream& operator>>(std::istream&, heatBarType&);
 
 // The RTTI-attested second base at +0x214. Its surface is the seven accessor pairs the primary
 // table carries at +0x140..+0x174 [slot order attested; the interface's OWN table is not dumped].
@@ -72,6 +79,8 @@ public:
     virtual float getHorizontalSpeedMagnifier() const;
 
 protected:
+    // Shared console flag, ELF .bss 0x08AB081C; Sound.startEngines reads/writes it.
+    static bool m_alwaysPlaySound;
     /* 0x218 */ int  m_refCount;                  // addRef / getRef - past the +0x214 interface
                                                   // vptr, which is why it is not at the base size
 

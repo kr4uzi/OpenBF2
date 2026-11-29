@@ -51,7 +51,7 @@ void engineShutdownGame()
     ::dice::hfe::bf2Engine->shutdownGame(true);
 }
 } // namespace
-BF2_CONSOLE_METHOD_1_2_ACTIVE(hostServer, engineHostServer, ::dice::hfe::bf2Engine != 0,
+BF2_CONSOLE_METHOD_1_2_DISCARD_ACTIVE(hostServer, engineHostServer, bool, ::dice::hfe::bf2Engine != 0,
                               std::string, std::string, kGameConsoleTag)
 BF2_CONSOLE_METHOD_0_ACTIVE(startGame, engineStartGame, ::dice::hfe::bf2Engine != 0,
                             kGameConsoleTag)
@@ -84,20 +84,21 @@ BF2_CONSOLE_METHOD_2(set, ::dice::hfe::Vars::set, std::string, std::string, kGam
 BF2_CONSOLE_PROPERTY(lockFps, int, ::dice::hfe::bf2Engine, setLockFPS, getLockFPS, kGameConsoleTag)
 #endif
 
-// Game console methods at access level 2. radioMessage and simulationRate are bound;
-// unload remains unregistered.
+// Game console methods at access level 2.
 BF2_CONSOLE_OBJECT("Game", 2, 0)
 
 // game.radioMessage resolves IGame and forwards the local player with the selected channel/message.
 // The local player may be null. Empty channel extraction retains the previous value
 // in this binding, whereas the retail converter resets it to TCGlobal.
 namespace {
+// BF2.exe 0x00434808.
 IGame* queryGame()                                      //  [CHOSEN] name
 {
     return ::dice::hfe::game
         ? static_cast<IGame*>(::dice::hfe::game->queryInterface(IID_IGame)) : 0;
 }
 
+// BF2.exe 0x0043492B.
 void gameRadioMessage(TargetChannel channel, std::string message)  //  [CHOSEN] name
 {
     if (queryGame())
@@ -105,6 +106,10 @@ void gameRadioMessage(TargetChannel channel, std::string message)  //  [CHOSEN] 
                                   world::playerManager->getLocalHumanPlayer(), 0, true, false);
 }
 } // namespace
+// ELF ConsoleClass232, initializer 0x08570840, executor 0x085726A0, gate 0x08572560.
+// BF2.exe constructor 0x4347B5, executor 0x434821, gate 0x434A8D: query IGame and unload it.
+// BF2.exe 0x00434A8D.
+BF2_CONSOLE_METHOD_0_RET_ACTIVE(unload, queryGame()->unload, bool, queryGame() != 0, kGameConsoleTag)
 BF2_CONSOLE_METHOD_2_STATIC_ACTIVE(radioMessage, gameRadioMessage, true, TargetChannel, std::string, kGameConsoleTag)
 
 // Reads or writes the active game's simulation rate. Server writes have no effect;
@@ -124,6 +129,7 @@ BF2_CONSOLE_PROPERTY_FN(simulationRate, int, queryGame() != 0, queryGame()->getS
 // re-resolve it and call the interface's sayAll / sayTeam, discarding the bool result.
 BF2_CONSOLE_OBJECT("Game", 1, 0)
 namespace {
+// BF2.exe 0x00434BB6.
 IGameServer* queryGameServer()                          //  [CHOSEN] name
 {
     return ::dice::hfe::game
@@ -219,6 +225,17 @@ BF2_CONSOLE_METHOD_0_STATIC_ACTIVE(toggleDemoPauseOrPlay, demoTogglePauseOrPlay,
 // parsers 0x4CCF80/0x4CD170/0x4CD360, executors 0x4CCF10/0x4CD210/0x4CD3C0.
 // Both images dispatch directly through game; their shared gate tests only that pointer.
 BF2_CONSOLE_OBJECT("squadManager", 2, 0)
+// ELF ConsoleClass590..593 executors 0x087B5310 / 0x087B5690 / 0x087B5850 /
+// 0x087B5BC0; BF2.exe 0x42862C / 0x42870E / 0x428784 / 0x428860.
+// Static, void commands; the shared gate tests only the global game pointer.
+BF2_CONSOLE_METHOD_1_STATIC_ACTIVE(joinSquad, ::dice::hfe::game->joinSquad,
+                                   ::dice::hfe::game != 0, int, kModuleGameConsoleTag)
+BF2_CONSOLE_METHOD_1_STATIC_ACTIVE(leaveSquad, ::dice::hfe::game->leaveSquad,
+                                   ::dice::hfe::game != 0, int, kModuleGameConsoleTag)
+BF2_CONSOLE_METHOD_0_STATIC_ACTIVE(makeMeCommander, ::dice::hfe::game->makeMeCommander,
+                                   ::dice::hfe::game != 0, kModuleGameConsoleTag)
+BF2_CONSOLE_METHOD_1_STATIC_ACTIVE(popNextCommanderApplicant, ::dice::hfe::game->popNextCommanderApplicant,
+                                   ::dice::hfe::game != 0, int, kModuleGameConsoleTag)
 namespace {
 // The executor copies the name before passing it by reference to the game.
 void squadChangeSquadName(std::string name, bool flag)
@@ -237,6 +254,9 @@ BF2_CONSOLE_METHOD_1_RET_ACTIVE(listSquads, ::dice::hfe::game->listSquads,
 // converter 0x429A14; dedicated PE 0x4CD740/0x4CD9E0/0x4CE520.
 // Every accepted arity passes nine strings by value, padding omitted arguments empty.
 BF2_CONSOLE_OBJECT("pythonHost", 2, 0)
+// ELF ConsoleClass624 executor 0x087B7A20; BF2.exe 0x428E79.
+BF2_CONSOLE_METHOD_0_RET_ACTIVE(reinitialize, python::pythonHost()->reinitialize, bool,
+                                python::pythonHost() != 0, kModuleGameConsoleTag)
 namespace {
 class PythonSendCommandConsole : public ConsoleObjectBaseImpl
 {

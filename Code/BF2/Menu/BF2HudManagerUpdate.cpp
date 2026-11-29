@@ -117,6 +117,7 @@ bool addDemoTimer(float& timer, float delta)
     return due;
 #endif
 }
+// BF2.exe 0x007AFC70
 std::string requestInUseMessage(int type)
 {
     switch (type) {
@@ -129,6 +130,7 @@ std::string requestInUseMessage(int type)
 }
 } // namespace
 
+// BF2.exe 0x00755FD0
 bool BF2HudManager::update(float delta, world::IPlayer* player, Vec3 direction)
 {
     if (menuLogic) return false;
@@ -201,6 +203,7 @@ bool BF2HudManager::update(float delta, world::IPlayer* player, Vec3 direction)
     return false;
 }
 
+// BF2.exe 0x00750350
 void BF2HudManager::updateModeWidgets(float delta)
 {
     world::IPlayer* player = world::playerManager->getLocalHumanPlayer();
@@ -242,6 +245,7 @@ void BF2HudManager::updateModeWidgets(float delta)
     if (m_field13c && player->getIsCommander()) m_field13c->refreshAbilities();
 }
 
+// BF2.exe 0x007B0CC0
 void BF2HudManager::updateNotifications(float delta)
 {
     world::playerManager->getLocalHumanPlayer();
@@ -252,6 +256,7 @@ void BF2HudManager::updateNotifications(float delta)
     m_field100->update(delta);
 }
 
+// BF2.exe 0x007B0AF0
 bool BF2HudManager::updatePendingRequests(float delta)
 {
     if (m_field32c.empty()) return true;
@@ -273,6 +278,7 @@ bool BF2HudManager::updatePendingRequests(float delta)
     return true;
 }
 
+// BF2.exe 0x00750270
 void BF2HudManager::updateDemoHelp(float delta)
 {
     if (m_field23c >= 0.0f && addDemoTimer(m_field23c, delta)) {
@@ -287,6 +293,7 @@ void BF2HudManager::updateDemoHelp(float delta)
     }
 }
 
+// BF2.exe 0x00751C10
 void BF2HudManager::updateMapPosition(world::IPlayer* player, Vec3 direction)
 {
 #if defined(_WIN32)
@@ -392,6 +399,7 @@ void BF2HudManager::updateMapPosition(world::IPlayer* player, Vec3 direction)
 #endif
 }
 
+// BF2.exe 0x00755740
 bool BF2HudManager::isVehicleDropPositionBlocked(const Vec3& position)
 {
     world::ObjectFlagPredicator predicate(0x100);

@@ -5,10 +5,14 @@
 
 #include "ICuller.h"
 #include "../../Math/Frustum.h"   // the frustum query copies its argument into the instance
+#include <string>
 
 namespace dice {
 namespace hfe {
+namespace io { class INonlinearStream; }
 namespace world {
+
+class IObjectTemplate;
 
 class BinTreeCuller : public ICuller
 {
@@ -58,6 +62,11 @@ public:
                                   ObjectPredicator* predicator);
     virtual ~BinTreeCuller();
 
+    // The dedicated ELF acknowledges these operations without reading or writing a file.
+    // [INFERRED] int return type: only constant eax=1 is observable; no callers in the ELF.
+    int save(const std::string& filename);
+    int load(const std::string& filename);
+
 private:
     // Exact 0x28-byte x86 layout.  Internal nodes reuse the leaf object word for two 16-bit
     // balancing metrics, exactly as calcWeightsAndMaxDepths does in the retail implementation.
@@ -91,6 +100,8 @@ private:
     void updateNodePosAndRadius(Node* node);
     void clear(Node* node);
     void getAllObjects(Node* node);
+    // Uses the original fixed traversal scratch; depth must leave room for all descendants.
+    void getAllObjects(Node* node, int depth);
     void getObjectsByOriginAndRadius(Node* node);
     void getObjectsInBoxByStartAndEndPos(Node* node);
     void getDirectionObjects(Node* node);
@@ -103,6 +114,15 @@ private:
     // getAllObjects(Node*) above is ELF 0x8304CF0 - the wholly-inside collector this query uses.
     void calcWeightsAndMaxDepths(Node* node);
     void balanceTree(Node* node, int depth);
+
+    void saveObject(io::INonlinearStream* stream, IObject* object);
+    void saveTree(io::INonlinearStream* stream, Node* node, int& index);
+    // [UNRESOLVED] Source-level result type: the ELF only materializes eax=0 and has no callers.
+    unsigned int loadObject(io::INonlinearStream* stream, const IObjectTemplate* objectTemplate);
+    void loadTree(io::INonlinearStream* stream, Node* node, std::vector<IObject*>* objects,
+                  std::vector<Node*>* nodes);
+
+    friend struct CullerTraversalFixture; // [TEMP] Content-free access to the unused walk.
 
     static unsigned short nodeWeight(const Node* node);
     static unsigned short nodeMaxDepth(const Node* node);
@@ -144,6 +164,12 @@ private:
     Vec3 m_direction;
     Vec3 m_directionOverLengthSquared;
     std::vector<std::pair<float, IObject*> >* m_directionOut;
+
+    // [INFERRED] Names. The walk's index zero is retail +0x244; on its final ascent it
+    // increments the preceding +0x240 word before testing the depth. Keep that word in
+    // the same array so starting at depth zero retains the store without an underflow.
+    int m_traversalChild[257];                  // ELF +0x240..+0x640, index is depth + 1
+    Node* m_traversalNode[256];                // ELF +0x644..+0xA40; lock is at +0xA44
 };
 
 } // namespace world

@@ -92,4 +92,7 @@ void AreaObject::addAbsolutePoint()
         arrow->setAbsolutePosition(arrowPosition);
     }
 }
+// ELF 0x0816B1F0: no rendering in the dedicated image.
+void AreaObject::renderLines() {}
+
 } } }

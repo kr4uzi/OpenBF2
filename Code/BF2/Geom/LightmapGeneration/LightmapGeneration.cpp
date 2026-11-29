@@ -858,6 +858,7 @@ LightInfo::LightInfo()
 }
 
 // Memberwise; the render view pointer is copied without a reference.
+// PE 0x100AFB40.
 LightInfo::LightInfo(const LightInfo& other)
     : position(other.position),
       radius(other.radius),

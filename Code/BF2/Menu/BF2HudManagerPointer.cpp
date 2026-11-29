@@ -61,6 +61,7 @@ float pointerDimension(int dimension) // 751200 fild and two equal float stores
 #endif
 }
 }
+// BF2.exe 0x007510C0
 void BF2HudManager::enablePointer(std::intptr_t texture, int mode)
 {
     menu::Ref2System* initialSystem=ref2System;

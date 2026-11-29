@@ -5,12 +5,46 @@
 #include "../../../Scene/Object/ObjectTemplateUtil.h"
 #include "../TemplateLeaves.h"
 #include "DecalTemplate.h"                                // the Decal block's accessor receivers
+#include "EffectBundle.h"
+#include "AirDraftEffectBundleTemplate.h"
+#include "WheelEffectBundleTemplate.h"
+#include "../../../Scene/Object/ObjectManager.h"
 
 namespace dice { namespace hfe { namespace world {
 // [CHOSEN, not recovered] Console metadata alias for the numeric material/paint flags.
 typedef unsigned int uint;
 namespace {
 const char* const kObjTemplFxConsoleTag = "world.objTemplFx";
+// ELF 0x086ACD10: exact template class, not queryImplementation; subclasses are refused.
+// BF2.exe 0x0055F21B.
+EffectBundle* getActiveEffectBundle()
+{
+    IObject* const object = objectManager->getActiveObject();
+    if (object)
+    {
+        const IObjectTemplate* const value = object->getTemplate();
+        if (value && value->getClassID() == CID_EffectBundleTemplate)
+            return static_cast<EffectBundle*>(object);
+    }
+    return 0;
+}
+AirDraftEffectBundleTemplate* activeAirDraft()
+{
+    return static_cast<AirDraftEffectBundleTemplate*>(getActiveTemplate(CID_AirDraftEffectBundleTemplate));
+}
+WheelEffectBundleTemplate* activeWheelEffect()
+{
+    return static_cast<WheelEffectBundleTemplate*>(getActiveTemplate(CID_WheelEffectBundleTemplate));
+}
+GroundEffectBundleTemplate* activeGroundEffectBundle()
+{
+    return static_cast<GroundEffectBundleTemplate*>(getActiveTemplate(CID_GroundEffectBundleTemplate));
+}
+void setEffectAlpha(float value) { getActiveEffectBundle()->setAlphaIntensityForAllEffects(value); }
+void setEffectEmitScale(float value) { getActiveEffectBundle()->setEmitScaleFactorForAllEffects(value); }
+void setEffectEmitSpeedScale(float value) { getActiveEffectBundle()->setEmitSpeedScaleFactorForAllEffects(value); }
+void setEffectAgeScale(float value) { getActiveEffectBundle()->setAgeScaleFactorForAllEffects(value); }
+void setEffectStartAge(float value) { getActiveEffectBundle()->setStartAgeForAllEffects(value); }
 EmitterTemplate* activeEmitter()
 {
     return static_cast<EmitterTemplate*>(getActiveTemplate(CID_EmitterTemplate));
@@ -28,6 +62,32 @@ template<int Index> void setAlternateTemplate(const std::string& value)
 }
 }
 
+struct EffectBundleConsoleAccess
+{
+    // ELF ConsoleClass76 executor 0x086C9800: clamp to [0,1], with unordered input selecting zero.
+    static void setSoundIntensity(float value)
+    {
+        EffectBundle* const bundle = getActiveEffectBundle();
+        bundle->m_soundIntensity = value >= 0.0f ? (value > 1.0f ? 1.0f : value) : 0.0f;
+    }
+};
+
+// ELF ConsoleClass71..76 (initializer 0x086C5D26), executors 0x086C8680/0x086C8A00/
+// 0x086C8D80/0x086C9100/0x086C9480/0x086C9800: nondynamic, one float, void result.
+BF2_CONSOLE_OBJECT("effectTweak", 2, 0)
+BF2_CONSOLE_METHOD_1_STATIC_ACTIVE(setAlphaIntensityForAllEffects,
+    setEffectAlpha, getActiveEffectBundle() != 0, float, kObjTemplFxConsoleTag)
+BF2_CONSOLE_METHOD_1_STATIC_ACTIVE(setEmitScaleFactorForAllEffects,
+    setEffectEmitScale, getActiveEffectBundle() != 0, float, kObjTemplFxConsoleTag)
+BF2_CONSOLE_METHOD_1_STATIC_ACTIVE(setEmitSpeedScaleFactorForAllEffects,
+    setEffectEmitSpeedScale, getActiveEffectBundle() != 0, float, kObjTemplFxConsoleTag)
+BF2_CONSOLE_METHOD_1_STATIC_ACTIVE(setAgeScaleFactorForAllEffects,
+    setEffectAgeScale, getActiveEffectBundle() != 0, float, kObjTemplFxConsoleTag)
+BF2_CONSOLE_METHOD_1_STATIC_ACTIVE(setStartAgeForAllEffects,
+    setEffectStartAge, getActiveEffectBundle() != 0, float, kObjTemplFxConsoleTag)
+BF2_CONSOLE_METHOD_1_STATIC_ACTIVE(setSoundIntensity, EffectBundleConsoleAccess::setSoundIntensity,
+    getActiveEffectBundle() != 0, float, kObjTemplFxConsoleTag)
+
 // ELF defaults at 0x86C55B9 / BF2.exe 0x84F7E6: ObjectTemplate, full access, category zero - one
 // SetConsoleClassDefaults for every block of this TU (the Decal block right below, the Emitter
 // block after it, then the Particle block).
@@ -40,6 +100,10 @@ namespace {
 DecalTemplate* activeDecal()
 {
     return static_cast<DecalTemplate*>(getActiveTemplate(CID_DecalTemplate));
+}
+EnvMapTemplate* activeEnvMap()
+{
+    return static_cast<EnvMapTemplate*>(getActiveTemplate(CID_EnvMapTemplate));
 }
 // ConsoleClass102 / 103: straight to the accessor on a freshly fetched template.
 void decalSetAnimationFrameWidthRelative(float width)
@@ -58,6 +122,8 @@ void decalSetAnimationFrameHeightRelative(float height)
 // _ZN...8setColorERKNS0_4Vec3E).
 typedef Math::Vec3 Vec3ColorFloat;
 
+// ELF ConsoleClass83, executor 0x086C9D40: EnvMapTemplate's accessor pair.
+BF2_CONSOLE_PROPERTY(isStatic, bool, activeEnvMap(), setIsStatic, getIsStatic, kObjTemplFxConsoleTag)
 BF2_CONSOLE_PROPERTY(isStatic, bool, activeDecal(), setIsStatic, getIsStatic, kObjTemplFxConsoleTag)
 BF2_CONSOLE_PROPERTY(usedOnTransparentMaterials, bool, activeDecal(), setUsedOnTransparentMaterials, getUsedOnTransparentMaterials, kObjTemplFxConsoleTag)
 BF2_CONSOLE_PROPERTY(decalTextureName, std::string, activeDecal(), setDecalTextureName, getDecalTextureName, kObjTemplFxConsoleTag)
@@ -312,8 +378,8 @@ BF2_CONSOLE_METHOD_1_STATIC_ACTIVE(hasPointPhysics, particleHasPointPhysicsSet,
     activeParticle() != 0, bool, kObjTemplFxConsoleTag)
 BF2_CONSOLE_METHOD_1_STATIC_ACTIVE(hasRotationalPointPhysics, particleHasRotationalPointPhysicsSet,
     activeParticle() != 0, bool, kObjTemplFxConsoleTag)
-BF2_CONSOLE_PROPERTY_FN(physicsType, PhysicsType, activeParticle() != 0,
-    static_cast<PhysicsType>(activeParticle()->m_physicsType), particlePhysicsTypeSet, kObjTemplFxConsoleTag)
+BF2_CONSOLE_PROPERTY_FN_RANGED(physicsType, PhysicsType,
+    activeParticle() != 0, static_cast<PhysicsType>(activeParticle()->m_physicsType), particlePhysicsTypeSet, 0, 4, kObjTemplFxConsoleTag)
 BF2_CONSOLE_METHOD_1_STATIC_ACTIVE(addToCollisionGroup, particleAddToCollisionGroup,
     activeParticle() != 0, U32, kObjTemplFxConsoleTag)
 BF2_CONSOLE_FIELD(collisionGroups, U32, activeParticle(), m_collisionGroups, kObjTemplFxConsoleTag)
@@ -349,4 +415,18 @@ ParticleCurveConsole<&ParticleTemplate::m_alphaOverTime> particleAlphaOverTimeCo
 // The retail metadata spells both numeric argTypes "uint"; the local alias above registers it.
 BF2_CONSOLE_METHOD_3_STATIC_ACTIVE(mapMaterial, particleMapMaterial, activeParticle() != 0,
     uint, std::string, uint, kObjTemplFxConsoleTag)
+
+// ELF ConsoleClass437, executor 0x08718590: AirDraftEffectBundleTemplate byte +0x2D0.
+BF2_CONSOLE_FIELD(alignEffectTransformation, bool, activeAirDraft(), m_byte2D0, kObjTemplFxConsoleTag)
+// ELF ConsoleClass438, executor 0x08718BD0: AirDraftEffectBundleTemplate string +0x2C0.
+BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 1)
+BF2_CONSOLE_FIELD(engineName, std::string, activeAirDraft(), m_string2C0, kObjTemplFxConsoleTag)
+// ELF ConsoleClass443, executor 0x08719180: GroundEffectBundleTemplate float +0x164.
+// BF2.exe 0x00571259 / dedicated PE 0x005129A0: the same field at +0x210.
+BF2_CONSOLE_FIELD(maxTriggerDistance, float, activeGroundEffectBundle(),
+                  m_maxTriggerDistance, kObjTemplFxConsoleTag)
+BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 0)
+// ELF ConsoleClass483, executor 0x0871BCA0: virtual setter/getter at +0x114/+0x118.
+BF2_CONSOLE_PROPERTY(emitDirectionZFromSpeedDof, bool, activeWheelEffect(),
+    setEmitDirectionZFromSpeedDof, getEmitDirectionZFromSpeedDof, kObjTemplFxConsoleTag)
 } } } // namespace dice::hfe::world

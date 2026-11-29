@@ -7,9 +7,12 @@
 #include "../File/File.h"                    // io::File - the raii handle run() loads a script with
 #include "../../Core/StringUtil.h"
 #include "../../Core/ConsoleObjects.h"    // the binding registry handleCommand dispatches through
+#include "Manager.h"
+#include "Object.h"
 #include "../../Core/ConsoleObject.h"           // compareIgnoreCase(const char*, const char*, int)
                                              // the 3-arg overload addConstantToAllConsoles uses
 #include "../../Core/EventManager.h"         // eventManager - executeLine's "rcon " post
+#include "../../Core/Debug.h"
 
 #include <cstring>
 #include <cstdio>                            // sprintf - autoCompletion pastes the argument match
@@ -91,6 +94,8 @@ std::string Console::ignoredString_;
 // Equality compares strings; ordering uses atof; boolean operations use atoi.
 // Unary negation arrives as lhs="!" or "not", op=operand and an empty rhs.
 // There is no nested-expression parser; false can mean either a false condition or an error.
+// BF2VoipServer.dll 0x1001EC40
+// BF2VoipServer.exe 0x0041E310
 bool console_expr(const std::string& lhs, const std::string& op, const std::string& rhs,
                   std::string& error)
 {
@@ -141,6 +146,8 @@ bool console_expr(const std::string& lhs, const std::string& op, const std::stri
     return false;
 }
 
+// BF2VoipServer.dll 0x10015220
+// BF2VoipServer.exe 0x0040F7A0
 bool OldConsole::calcBooleanExpr(const std::string& lhs, const std::string& op,
                                  const std::string& rhs, bool& result, std::string& error)
 {
@@ -150,7 +157,51 @@ bool OldConsole::calcBooleanExpr(const std::string& lhs, const std::string& op,
     return error.empty();
 }
 
+// ELF 0x0844D870.
+void OldConsole::setPrompt(const std::string& prompt)
+{
+    m_prompt.assign(prompt + " ");
+}
+
+// ELF 0x0844FD80. The diagnostic can terminate before alias validation;
+// when filtered, insertion and the shipped reserved-name diagnostics remain reachable.
+int OldConsole::addAlias(std::string& name, std::string& command, std::string& result)
+{
+    Debug(DebugTypeError, "IO/Console/Console.cpp", 0x811, "")
+        << "alias not supported any longed in console";
+    setLowerCase(name);
+    if (compareIgnoreCase(name, std::string("exit")) == 0 ||
+        compareIgnoreCase(name, std::string("quit")) == 0)
+        result = "Wrong syntax!: \"exit\" not allowed as alias.";
+    else if (compareIgnoreCase(name, std::string("run")) == 0)
+        result = "Wrong syntax!: \"run\" not allowed as alias.";
+    else if (compareIgnoreCase(name, std::string("include")) == 0)
+        result = "Wrong syntax!: \"include\" not allowed as alias.";
+    else if (compareIgnoreCase(name, std::string("alias")) == 0)
+        result = "Wrong syntax!: \"alias\" not allowed as alias.";
+    else if (compareIgnoreCase(name, std::string("unalias")) == 0 ||
+             compareIgnoreCase(name, std::string("listalias")) == 0)
+        result = "Wrong syntax!: \"unalias\" not allowed as alias.";
+    else
+    {
+        for (std::string::size_type i = 0; i < name.size(); ++i)
+        {
+            if ((name[i] < 'a' || name[i] > 'z') &&
+                (name[i] < '0' || name[i] > '9') && name[i] != '_')
+            {
+                result = "Wrong syntax!: \"" + name + "\" not allowed as alias.";
+                return 2;
+            }
+        }
+        m_aliases.insert(std::make_pair(name, command));
+        return 1;
+    }
+    return 2;
+}
+
 // Tokenizes console arguments. Quoting and variable expansion begin at expandFrom; earlier arguments stay literal.
+// BF2VoipServer.dll 0x10016AC0; identity only, this voice copy differs from the current implementation
+// BF2VoipServer.exe 0x00410CF0; identity only, this voice copy differs from the current implementation
 int OldConsole::getArgs(std::istringstream& in, std::string* out, std::string* raw,
                         int maxArgs, std::string& error, int expandFrom)
 {
@@ -216,6 +267,8 @@ int OldConsole::getArgs(std::istringstream& in, std::string* out, std::string* r
 
 // Expands a whole variable or constant token, leaving other text unchanged.
 // Reference prefixes are case-insensitive; embedded string interpolation is unsupported.
+// BF2VoipServer.dll 0x10016940
+// BF2VoipServer.exe 0x00410B70
 bool OldConsole::exchangeVarsAndConsts(const std::string& token, std::string& out,
                                        std::string& error)
 {
@@ -243,6 +296,8 @@ bool OldConsole::exchangeVarsAndConsts(const std::string& token, std::string& ou
 
 // Takes a whole buffer, not one line: it splits on '\n' internally, so a single call can carry an
 // entire file. Per-line buffer is 1023 bytes.
+// BF2VoipServer.dll 0x1001A200; identity only, this voice copy differs from the current implementation
+// BF2VoipServer.exe 0x004141A0; identity only, this voice copy differs from the current implementation
 void OldConsole::executeLine(const std::string& command, std::string& out,
                              bool outputToConsole, bool outputError,
                              bool addToHistory, bool suppressEcho, bool fullAccess)
@@ -336,6 +391,8 @@ void OldConsole::executeLine(const std::string& command, std::string& out,
 // Looks up a case-insensitive name from the current scope outward.
 // Returns true and replaces out on the first match; negative depth or a missing name returns false.
 
+// BF2VoipServer.dll 0x10016580
+// BF2VoipServer.exe 0x004107B0
 bool OldConsole::exchangeVariable(const std::string& name, std::string& out)
 {
     for (int i = m_depth; i >= 0; --i)           // innermost first — see the shadowing note
@@ -352,6 +409,8 @@ bool OldConsole::exchangeVariable(const std::string& name, std::string& out)
 }
 
 // Identical, over the constants map at Level + 12 instead of Level + 0.
+// BF2VoipServer.dll 0x10016520
+// BF2VoipServer.exe 0x00410750
 bool OldConsole::exchangeConstant(const std::string& name, std::string& out)
 {
     for (int i = m_depth; i >= 0; --i)
@@ -368,6 +427,8 @@ bool OldConsole::exchangeConstant(const std::string& name, std::string& out)
 }
 
 // Assigns the innermost existing variable. Returns false when no declaration exists; never creates one.
+// BF2VoipServer.dll 0x10016A60
+// BF2VoipServer.exe 0x00410C90
 bool OldConsole::setVariable(const std::string& name, const std::string& value)
 {
     for (int i = m_depth; i >= 0; --i)               // innermost first, exactly as the lookups walk
@@ -386,6 +447,8 @@ bool OldConsole::setVariable(const std::string& name, const std::string& value)
 
 // Adds a nonempty command to history.
 // [CHOSEN, not fully recovered] Evicts the oldest command when the configured limit is reached.
+// BF2VoipServer.dll 0x10017B50; identity only, this voice copy differs from the current implementation
+// BF2VoipServer.exe 0x00411DE0; identity only, this voice copy differs from the current implementation
 void OldConsole::addToCommandHistory(const std::string& command)
 {
     if (command.empty())            // read: the first test in the function
@@ -405,6 +468,8 @@ void OldConsole::addToCommandHistory(const std::string& command)
 // An installed hook runs before parsing; output redirection is then separated from the command.
 // The dispatcher remains partial: some paths are [CHOSEN, not recovered]. Verify each binding's
 // field or method semantics before extending dispatch.
+// BF2VoipServer.dll 0x100180E0; identity only, this voice copy differs from the current implementation
+// BF2VoipServer.exe 0x00412080; identity only, this voice copy differs from the current implementation
 int OldConsole::handleCommand(const std::string& cmd, std::string& result, AccessType access)
 {
     // read: the hook is consulted first, before anything is parsed.
@@ -707,10 +772,26 @@ int OldConsole::handleCommand(const std::string& cmd, std::string& result, Acces
                 if (m_currentLevel && m_currentLevel->m_beginNoExecutionDepth > 0)
                     return 1;
 
-                // Publish the executing console before invoking the binding.
-                g_executingConsole = this;
-
-                result = binding->execute(args, argc);             // vtbl +0x58, returns by value
+                // ELF 0x08440F41..0x0844116E: Wrapper exposes its console::Object here.
+                console::Object* object = static_cast<console::Object*>(binding->getObject());
+                if (!object)
+                {
+                    g_executingConsole = this;
+                    result = binding->execute(args, argc);
+                }
+                else if (!(object->getFlags() & 1))
+                    result = object->execute(args, argc, nullptr);
+                else
+                {
+                    console::Object* property = console::manager->getObjectProperty(object->m_type);
+                    if (!property) { result = "Method is not active (2)!"; return 2; }
+                    if (property->getFlags() & 1)
+                    { result = "Do not support MethodObjectProperty yet!"; return 2; }
+                    void* receiver = property->getReturnObjectPtr(nullptr);
+                    void* converted = object->applyConverter(receiver);
+                    if (!converted && !receiver) { result = "Method is not active (3)!"; return 2; }
+                    result = object->execute(args, argc, receiver);
+                }
 
                 // Status 0 exposes the binding's result to output or redirection; status 1 would suppress it.
                 // An empty result remains silent through output().
@@ -725,11 +806,15 @@ int OldConsole::handleCommand(const std::string& cmd, std::string& result, Acces
 }
 
 
+// BF2VoipServer.dll 0x10015180
+// BF2VoipServer.exe 0x0040F700
 void Console::setConsoleActive(bool active)
 {
     m_consoleActive = active;
 }
 
+// BF2VoipServer.dll 0x10015190
+// BF2VoipServer.exe 0x0040F710
 bool Console::getConsoleActive()
 {
     return m_consoleActive;
@@ -744,12 +829,16 @@ void Console::saveCommandHistory(const std::string&)
 }
 
 // Initializes parser containers and resets the level. m_unknown14 remains uninitialized.
+// BF2VoipServer.dll 0x1001C110
+// BF2VoipServer.exe 0x00415FF0
 OldConsole::Level::Level()
 {
     reset();
 }
 
 // Clears the parser level, including its scoped variables and constants.
+// BF2VoipServer.dll 0x10017F80
+// BF2VoipServer.exe 0x00411F20
 void OldConsole::Level::reset()
 {
     m_variables.clear();
@@ -778,6 +867,8 @@ void OldConsole::Level::reset()
 // Constructs the console at full access with empty global scope and enabled echo/error output.
 // History and completion containers use the rebuilt STL layout; this is not a retail object overlay.
 // Chosen initialization of fields the retail constructor leaves unwritten is marked at each member.
+// BF2VoipServer.dll 0x1001C580; identity only, this voice copy differs from the current implementation
+// BF2VoipServer.exe 0x00416460; identity only, this voice copy differs from the current implementation
 OldConsole::OldConsole()
     : m_consoleCompiler(0)
     , m_maxHistorySize(1024)
@@ -813,6 +904,8 @@ OldConsole::OldConsole()
 }
 
 // Destroys member containers. Does not invoke the exit callback or free the console compiler.
+// BF2VoipServer.dll 0x1001C310
+// BF2VoipServer.exe 0x004161F0
 OldConsole::~OldConsole()
 {
 }
@@ -821,6 +914,8 @@ OldConsole::~OldConsole()
 // Drops empty lines, wraps after maxLineSize + 1 characters and prefixes continuations with one
 // space. History eviction removes the oldest entry. [CHOSEN, not recovered] std::string accumulation
 // replaces the retail fixed stack buffer, whose exact capacity remains [UNRESOLVED].
+// BF2VoipServer.dll 0x10017700; identity only, this voice copy differs from the current implementation
+// BF2VoipServer.exe 0x00411990; identity only, this voice copy differs from the current implementation
 void OldConsole::output(const std::string& text)
 {
     std::string line;
@@ -864,6 +959,8 @@ void OldConsole::pushOutputLine(const std::string& line)
 
 // Returns matching names and values, listed from outermost to innermost scope.
 // The filter is a case-insensitive prefix; an empty filter matches everything.
+// BF2VoipServer.dll 0x100165E0
+// BF2VoipServer.exe 0x00410810
 std::string OldConsole::listVariables(const std::string& filter)
 {
     std::string out;
@@ -895,6 +992,8 @@ std::string OldConsole::listVariables(const std::string& filter)
 }
 
 // Identical, over the constants map at Level + 12 instead of Level + 0.
+// BF2VoipServer.dll 0x10016790
+// BF2VoipServer.exe 0x004109C0
 std::string OldConsole::listConstants(const std::string& filter)
 {
     std::string out;
@@ -928,6 +1027,8 @@ std::string OldConsole::listConstants(const std::string& filter)
 // Enter and Tab use the local testing access policy, or end-user access on mainConsole
 // when that policy is disabled. Delete clears the whole line.
 // [UNRESOLVED] Return contract beyond the current void declaration.
+// BF2VoipServer.dll 0x1001BCE0; identity only, this voice copy differs from the current implementation
+// BF2VoipServer.exe 0x00415BC0; identity only, this voice copy differs from the current implementation
 void OldConsole::updateAsciiKey(char key)
 {
     switch (key)
@@ -1037,6 +1138,8 @@ void OldConsole::updateAsciiKey(char key)
 // Preserve access filtering, registration order and the asymmetric command/argument behavior.
 // Retail buffer bounds and the argument-prefix off-by-one are recorded defects, not repaired here.
 // Argument-registration methods are empty in the dedicated image.
+// BF2VoipServer.dll 0x1001AF90; identity only, this voice copy differs from the current implementation
+// BF2VoipServer.exe 0x00414E70; identity only, this voice copy differs from the current implementation
 void OldConsole::autoCompletion()
 {
     char* const line = m_currentLineBuffer;
@@ -1329,6 +1432,8 @@ void OldConsole::autoCompletion()
 
 // Processes one key, writes the current edit line and appends newly emitted output to newLines.
 // An extended-key prefix is retained for the next call and returns without updating outputs.
+// BF2VoipServer.dll 0x1001C060
+// BF2VoipServer.exe 0x00415F40
 void OldConsole::update(char key, std::string& currentLine, std::vector<std::string>& newLines)
 {
     char translated = key;
@@ -1362,6 +1467,8 @@ void OldConsole::update(char key, std::string& currentLine, std::vector<std::str
 }
 
 // Applies the first active mapped navigation input; each axis must exceed 0.5.
+// BF2VoipServer.dll 0x10015A40
+// BF2VoipServer.exe 0x0040FD90
 void OldConsole::updateGameInput(const GameInput& input)
 {
     const int savedAccess = mainConsole->getAccess();
@@ -1380,6 +1487,8 @@ void OldConsole::updateGameInput(const GameInput& input)
 }
 
 // Stores the borrowed compiler pointer without destroying any previous compiler.
+// BF2VoipServer.dll 0x10015210
+// BF2VoipServer.exe 0x0040F790
 void OldConsole::setConsoleCompiler(ConsoleCompiler* compiler)
 {
     m_consoleCompiler = compiler;
@@ -1388,9 +1497,13 @@ void OldConsole::setConsoleCompiler(ConsoleCompiler* compiler)
 // No per-frame key-macro update is required.
 // The fifth member of this class in that state, after the loadCommandHistory quartet. Five bytes
 // is a push/pop/ret: there is no body to write, and inventing one would be fiction.
+// BF2VoipServer.dll 0x100151A0
+// BF2VoipServer.exe 0x0040F720
 void OldConsole::updateKeyMacros(const GameInput&) { }
 
 // Binds script to key 1 through 12. Returns false for other keys; an empty script is a valid replacement.
+// BF2VoipServer.dll 0x10015300
+// BF2VoipServer.exe 0x0040F880
 bool OldConsole::bindKeyToConsoleScript(int key, const std::string& script)
 {
     if (static_cast<unsigned int>(key - 1) > 11u)
@@ -1401,6 +1514,8 @@ bool OldConsole::bindKeyToConsoleScript(int key, const std::string& script)
 }
 
 // Returns the working file and line formatted as file(line).
+// BF2VoipServer.dll 0x10015340
+// BF2VoipServer.exe 0x0040F8C0
 std::string OldConsole::getWorkingFileAndLine() const
 {
     return formatString("%s(%d)", getWorkingFile().c_str(), m_currentScriptLine);
@@ -1408,6 +1523,8 @@ std::string OldConsole::getWorkingFileAndLine() const
 
 // Replaces the edited line. The fixed 256-byte copy exceeds the declared 132-byte buffer;
 // callers must account for this existing overflow behavior.
+// BF2VoipServer.dll 0x10015250
+// BF2VoipServer.exe 0x0040F7D0
 void OldConsole::setCurrentLine(std::string& line)
 {
     std::strncpy(m_currentLineBuffer, line.c_str(), 256);   // 256 into 132 - see above
@@ -1416,6 +1533,8 @@ void OldConsole::setCurrentLine(std::string& line)
 
 // Stores the history limit and trims oldest entries.
 // The command-history setter trims against the output-history limit, preserving the existing behavior.
+// BF2VoipServer.dll 0x10017370; identity only, this voice copy differs from the current implementation
+// BF2VoipServer.exe 0x004115A0; identity only, this voice copy differs from the current implementation
 void OldConsole::setMaxHistorySize(int size)
 {
     m_maxHistorySize = size;
@@ -1424,6 +1543,8 @@ void OldConsole::setMaxHistorySize(int size)
         m_lines.pop_front();
 }
 
+// BF2VoipServer.dll 0x100173C0; identity only, this voice copy differs from the current implementation
+// BF2VoipServer.exe 0x004115F0; identity only, this voice copy differs from the current implementation
 void OldConsole::setMaxCommandHistorySize(int size)
 {
     m_maxCommandHistorySize = size;
@@ -1436,6 +1557,8 @@ void OldConsole::setMaxCommandHistorySize(int size)
 // Appends the visible history window and current prompt to out without clearing it.
 // rows reserves space for the prompt and, when scrolled back, a 60-character '+' marker.
 // The current input line is always appended, even when no history fits.
+// BF2VoipServer.dll 0x1001BF70
+// BF2VoipServer.exe 0x00415E50
 void OldConsole::getLines(int rows, std::vector<std::string>& out) const
 {
     const int total = static_cast<int>(m_lines.size());
@@ -1476,6 +1599,8 @@ void OldConsole::getLines(int rows, std::vector<std::string>& out) const
 // updates the nearest existing declaration without creating one. Level zero persists across scripts.
 
 // Sets a variable in the current scope. Returns true for a new name, false when replacing an existing value.
+// BF2VoipServer.dll 0x10017A00
+// BF2VoipServer.exe 0x00411C90
 bool OldConsole::addVariable(const std::string& name, const std::string& value)
 {
     Level& level = m_levels[m_depth];
@@ -1494,6 +1619,8 @@ bool OldConsole::addVariable(const std::string& name, const std::string& value)
 }
 
 // Adds a constant to the current scope. Returns false and keeps the old value when already declared.
+// BF2VoipServer.dll 0x10017AB0
+// BF2VoipServer.exe 0x00411D40
 bool OldConsole::addConstant(const std::string& name, const std::string& value)
 {
     Level& level = m_levels[m_depth];
@@ -1506,31 +1633,67 @@ bool OldConsole::addConstant(const std::string& name, const std::string& value)
 }
 
 
+// BF2VoipServer.dll 0x1001C470
+// BF2VoipServer.exe 0x00416350
 void OldConsole::setEchoErrors(bool v)            { m_echoErrors = v; }             // +0x16D
+// BF2VoipServer.dll 0x1001C480
+// BF2VoipServer.exe 0x00416360
 bool OldConsole::getEchoErrors() const            { return m_echoErrors; }
+// BF2VoipServer.dll 0x1001C490
+// BF2VoipServer.exe 0x00416370
 void OldConsole::setEcho(bool v)                  { m_echo = v; }                   // +0x16E
+// BF2VoipServer.dll 0x1001C4A0
+// BF2VoipServer.exe 0x00416380
 bool OldConsole::getEcho() const                  { return m_echo; }
 
+// BF2VoipServer.dll 0x1001C4B0
+// BF2VoipServer.exe 0x00416390
 void OldConsole::setMaxLineSize(int v)            { m_maxLineSize = v; }            // +0xF8
+// BF2VoipServer.dll 0x1001C4C0
+// BF2VoipServer.exe 0x004163A0
 int  OldConsole::getMaxLineSize() const           { return m_maxLineSize; }
+// BF2VoipServer.dll 0x1001C4D0
+// BF2VoipServer.exe 0x004163B0
 int  OldConsole::getMaxHistorySize() const        { return m_maxHistorySize; }      // +0x40
+// BF2VoipServer.dll 0x1001C4E0
+// BF2VoipServer.exe 0x004163C0
 int  OldConsole::getMaxCommandHistorySize() const { return m_maxCommandHistorySize; } // +0x70
 
+// BF2VoipServer.dll 0x1001C4F0
+// BF2VoipServer.exe 0x004163D0
 void OldConsole::setUseRelativePaths(bool v)      { m_useRelativePaths = v; }       // +0x114
+// BF2VoipServer.dll 0x1001C500
+// BF2VoipServer.exe 0x004163E0
 bool OldConsole::getUseRelativePaths() const      { return m_useRelativePaths; }
+// BF2VoipServer.dll 0x1001C510
+// BF2VoipServer.exe 0x004163F0
 void OldConsole::setAllowMultipleFileLoad(bool v) { m_allowMultipleFileLoad = v; }  // +0x120
+// BF2VoipServer.dll 0x1001C520
+// BF2VoipServer.exe 0x00416400
 bool OldConsole::getAllowMultipleFileLoad() const { return m_allowMultipleFileLoad; }
 
 // getWorkingPath/getWorkingFile are `add eax, 118h` / `add eax, 11Ch` - they hand back the member
 // itself, not a copy. setWorkingPath is a tail call into std::string::assign on the same address.
+// BF2VoipServer.dll 0x1001C530
+// BF2VoipServer.exe 0x00416410
 const std::string& OldConsole::getWorkingPath() const   { return m_workingPath; }   // +0x118
+// BF2VoipServer.dll 0x1001C540
+// BF2VoipServer.exe 0x00416420
 void OldConsole::setWorkingPath(const std::string& p)   { m_workingPath.assign(p); }
+// BF2VoipServer.dll 0x1001C550
+// BF2VoipServer.exe 0x00416430
 const std::string& OldConsole::getWorkingFile() const   { return m_workingFile; }   // +0x11C
 
+// BF2VoipServer.dll 0x100152A0
+// BF2VoipServer.exe 0x0040F820
 void OldConsole::setAccess(int v)                 { m_access = v; }                 // +0x124
+// BF2VoipServer.dll 0x1001C560
+// BF2VoipServer.exe 0x00416440
 int  OldConsole::getAccess() const                { return m_access; }
 
 // Stores the exit callback and its user data for console-driven shutdown.
+// BF2VoipServer.dll 0x1001C450
+// BF2VoipServer.exe 0x00416330
 void OldConsole::setExitCallBack(void (*fn)(void*), void* userData)
 {
     m_exitCallBack     = fn;        // +0x158
@@ -1538,6 +1701,8 @@ void OldConsole::setExitCallBack(void (*fn)(void*), void* userData)
 }
 
 // Installs the hook consulted before normal command handling.
+// BF2VoipServer.dll 0x1001C570
+// BF2VoipServer.exe 0x00416450
 void OldConsole::setHandleCommandHook(bool (*hook)(const char*, int))
 {
     m_handleCommandHook = hook;     // +0x45C
@@ -1554,6 +1719,8 @@ void OldConsole::removeAutoComplArgument(const std::string&) { }
 // Pushes or pops a script scope and updates m_currentLevel.
 // Push returns false at depth 9; pop returns false at depth 0. Entry resets the new scope and
 // exit resets the departing scope. Neither operation clears the persistent global scope.
+// BF2VoipServer.dll 0x10018040
+// BF2VoipServer.exe 0x00411FE0
 bool OldConsole::incDepth()
 {
     if (m_depth > 8)
@@ -1565,6 +1732,8 @@ bool OldConsole::incDepth()
     return true;
 }
 
+// BF2VoipServer.dll 0x10018090
+// BF2VoipServer.exe 0x00412030
 bool OldConsole::decDepth()
 {
     if (m_depth <= 0)
@@ -1578,6 +1747,8 @@ bool OldConsole::decDepth()
 
 // Runs a script with full access and clears the flag afterward.
 // Nested calls do not restore the outer flag's prior value.
+// BF2VoipServer.dll 0x100152B0
+// BF2VoipServer.exe 0x0040F830
 bool OldConsole::runFullAccess(const std::string& file,
                                const std::string& a1, const std::string& a2,
                                const std::string& a3, const std::string& a4,
@@ -1597,6 +1768,8 @@ bool OldConsole::runFullAccess(const std::string& file,
 // An input path without any dot receives .con; relative resolution uses m_workingPath when enabled.
 // Arguments become v_arg1..v_arg8 and v_noArg; the script's v_result is copied to result.
 // Returns false on file open/read failure. A true return does not report individual command success.
+// BF2VoipServer.dll 0x1001A6A0; identity only, this voice copy differs from the current implementation
+// BF2VoipServer.exe 0x00414640; identity only, this voice copy differs from the current implementation
 bool OldConsole::run(const std::string& filePath,
                      const std::string& arg1, const std::string& arg2,
                      const std::string& arg3, const std::string& arg4,
@@ -1749,6 +1922,8 @@ bool OldConsole::run(const std::string& filePath,
 // Relative resolution uses m_workingPath; names without any dot receive .inc. Working-file state
 // is restored afterward and v_result is copied to result. Returns false on open/read failure,
 // except that a missing file explicitly requested with the .tweak extension succeeds.
+// BF2VoipServer.dll 0x10016CE0; identity only, this voice copy differs from the current implementation
+// BF2VoipServer.exe 0x00410F10; identity only, this voice copy differs from the current implementation
 bool OldConsole::include(const std::string& file,
                          const std::string& arg1, const std::string& arg2,
                          const std::string& arg3, const std::string& arg4,
@@ -1906,6 +2081,8 @@ OldConsole* mainConsole = &g_mainConsole;      // ds:0x898CBE4, .data relocation
 
 // Executes each input line with an appended newline and appends one result per line.
 // The output list is not cleared. The three flags are forwarded to executeLine.
+// BF2VoipServer.dll 0x1001C1A0
+// BF2VoipServer.exe 0x00416080
 void OldConsole::executeLines(const std::list<std::string>& lines, std::list<std::string>& results,
                               bool outputToConsole, bool outputError, bool addToHistory)
 {

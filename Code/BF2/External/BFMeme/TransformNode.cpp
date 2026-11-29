@@ -29,6 +29,7 @@ class TransformNodeTypeDescriptor final : public TypeDescriptor
 public:
     TransformNodeTypeDescriptor() : TypeDescriptor("dice::meme::TransformNode") {}
     TypeDescriptor* getBaseType() override { return Node::getClassType(); }
+    // BF2.exe 0x0082D670
     RuntimeObject* create() override
     {
         // [RETIRE-WHEN: node-native-prefix-publication]
@@ -37,14 +38,18 @@ public:
         return allocation ? new(allocation) TransformNode : nullptr;
     }
     // Base destructor/description retain the actual no-unlink/null behavior.
+    // BF2.exe 0x0082D600
     void addInstance() override { ++transformNodeInstances; }
+    // BF2.exe 0x0082D610
     void removeInstance() override { --transformNodeInstances; }
+    // BF2.exe 0x0082D620
     int getInstanceCount() override { return transformNodeInstances; }
     unsigned int getInstanceSize() override { return sizeof(TransformNode); }
 };
 
 // PE 0x101C4BA0: RendDX9's standalone copy (ecx = value, stream and the two names on the stack, retn
 // 0xC); unreachable in 1.50 there: no code or data references.
+// BF2.exe 0x00800880
 bool streamPair(hfe::Vec2& value, Stream* stream, const char* first, const char* second)
 {
     if (!stream->streamFloat(&value.x, first)) return false;
@@ -83,6 +88,7 @@ float decodedState(float value) // float stores in838F40 and82D340
     return result;
 #endif
 }
+// BF2.exe 0x00838F40
 float stateRate(const NodeState& state) // 838F40 ->82BD30; System/Node receivers unused
 {
     const float current = decodedState(state.current);
@@ -121,8 +127,10 @@ bool sumNotLess(float first, float second, float limit) // 82D49E..4BB, unordere
 }
 }
 
+// BF2.exe 0x0082D630
 TransformNode::TransformNode() : m_child(nullptr), m_position{0.0f, 0.0f},
     m_size{20.0f, 20.0f}, m_state{1.0f, 1.0f} {} // 82D630; links remain borrowed
+// BF2.exe 0x0082D6D0
 TypeDescriptor* TransformNode::getClassType()
 {
     static TransformNodeTypeDescriptor type;
@@ -145,6 +153,7 @@ void TransformNode::setChild(int index, Node* child) // 835880; invalid indices 
     if (index == 0) m_next = child;
     else if (index == 1) m_child = child;
 }
+// BF2.exe 0x0082D580
 bool TransformNode::streamProperties(System* system, Stream* stream)
 {
     return Node::streamProperties(system, stream)
@@ -152,6 +161,7 @@ bool TransformNode::streamProperties(System* system, Stream* stream)
         && streamPair(m_size, stream, "Width", "Height")
         && stream->streamNode0x84(system, m_child, "Transformed node", nullptr);
 }
+// BF2.exe 0x0082D2D0
 void TransformNode::visitChildren(System* system, NodeState* state,
                                  const Rect* bounds, NodeVisitor* visitor)
 {
@@ -159,6 +169,7 @@ void TransformNode::visitChildren(System* system, NodeState* state,
     visitor->traverse0x08(system, m_child, &transformed, &m_state);
     visitor->visit(system, m_next, bounds, state);
 }
+// BF2.exe 0x0082D340
 void TransformNode::paint(System* system, const NodeState* state, const Rect* bounds,
                           const Rect* clip, RenderContext* context)
 {
@@ -174,6 +185,7 @@ void TransformNode::paint(System* system, const NodeState* state, const Rect* bo
     }
     if (m_next) m_next->paint(system, state, bounds, clip, context);
 }
+// BF2.exe 0x0082D430
 bool TransformNode::update(System* system, const NodeState* state,
                            const Rect* bounds, float delta)
 {
@@ -192,6 +204,7 @@ bool TransformNode::update(System* system, const NodeState* state,
     if (m_child && !m_child->update(system, &m_state, &transformed, delta)) return false;
     return Node::update(system, state, bounds, delta);
 }
+// BF2.exe 0x0082D560
 void TransformNode::reset() // 82D560; Node's real+C4 dispatch remains a named frontier
 {
     if (m_child) m_child->reset();

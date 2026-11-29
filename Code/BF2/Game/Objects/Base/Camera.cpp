@@ -33,6 +33,18 @@ namespace dice {
 namespace hfe {
 namespace world {
 
+// ELF ia-32 0x081DC160 / AMD64 0x00577140: velocity is assigned before position.
+void implicitEulerSpring(float& position, float& velocity, float dt, float stiffness,
+                         float damping, float initialPosition, float initialVelocity)
+{
+    const float coefficient = stiffness - damping * initialVelocity;
+    const float result = ((stiffness * initialPosition - damping * initialVelocity +
+                           dt * coefficient * initialVelocity) * dt) /
+        (1.0f - (stiffness * initialPosition - damping) * dt - dt * dt * coefficient);
+    velocity = result;
+    position = dt * (initialVelocity + result);
+}
+
 // ELF `_ZN4dice3hfe5world20g_explosionShakeTimeE` at 0x8AAE0D0 is a reference whose
 // lifetime-extended float at 0x8AAE0CC is initialised to 0.6f. PE dword_88E38C has the same
 // reference/value shape. Keeping the reference form preserves the shipped global rather than

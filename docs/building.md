@@ -590,6 +590,17 @@ The production executable runs until normal shutdown. `BF2_FRAMES` and other har
 controls belong to `Code/Build/bootmain.cpp` and do not limit production run targets.
 `bf2_client_run` uses `BF2_GAME_DIR` and the `BF2_CLIENT_RUN_ARGS` semicolon list.
 
+On POSIX, `bf2_tool_objects_check` runs content-free layer, script, sampling,
+template-deletion and entry-point-display checks. Build that target and run
+`<build>/bf2_tool_objects_check`; no game startup or content is needed. See
+[Tool template administration](tool-template-administration.md) for the preserved
+behavior and remaining boundaries.
+
+`bf2_game_animation_helpers_check` checks synthetic bone sampling and relative
+transform application. `bf2_load_progress_check` checks the production callback's
+first zero-percent report and duplicate suppression. Build each target and run its
+executable from the build directory; neither check loads game content or starts a game.
+
 ### Online services
 
 Every image forms the GameSpy service names, URLs and HTTP Host headers exactly as retail

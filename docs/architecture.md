@@ -97,10 +97,111 @@ All engine paths below are relative to [Code/BF2](../Code/BF2/).
 | `Menu/`, `Sound/` | Client interface and audio integration. |
 | `External/` | Upstream dependencies and their local integration notes. |
 
+The [BFMeme component contracts](bfmeme-components.md) describe client UI descriptors,
+comparison data, aligned text, effects and node behavior, including the inherited
+Node virtual-interface boundaries and content-free validation limits.
+
 [Code/Tools/BF2Editor](../Code/Tools/BF2Editor/) contains the editor application.
 [Code/Tests](../Code/Tests/) contains focused fixtures and compile checks;
 [Code/Build](../Code/Build/) contains build helpers and diagnostic harnesses.
 These harnesses are scaffolding, not alternate production engine implementations.
+
+The tool administrator's template reload, entry-point display and remaining archive
+boundaries are documented in [Tool template administration](tool-template-administration.md).
+
+The collision BSP has two distinct representations. Normal mesh loading and building use
+`BspV8`; `BspBuilder` selects its original `build` algorithm, while the separately recovered
+`build2` clips each triangle to the current node before evaluating split costs. Legacy
+`BspNode` persistence consumes caller-owned face-reference and node pools. Its closest-face
+query uses the box's major axis when dividing child bounds and stops at the first child
+with a hit. The legacy builder's minimum size, face threshold and borrowed vertex vector
+must be supplied before splitting; its constructor leaves those inputs unset.
+Collision-mesh saving writes the original V8 byte format, including ASCII BSP-presence flags
+and unchecked stream transfers. Legacy sphere/all-face walkers retain shared query context
+and the original child dispatch. See [Collision persistence and query contracts](collision-persistence.md)
+for the format, original entry points, reachability and content-free checks.
+
+`GeomUtil` retains the original nonpositive-root filter in the sphere/edge polynomial and
+the missing second length division in the projected-distance overload. The original
+face/sphere helper only emits its unimplemented-operation error and returns false when
+that diagnostic is filtered. Skeleton drawing queues cylinders, spheres and parent axes
+through `DebugRenderer`; it requires a registered renderer even for an empty skeleton.
+The `bf2_physics_geometry_check` and `bf2_physics_geometry_native_check` targets exercise
+synthetic stream, geometry and renderer-queue fixtures, including the original ELF and
+native static renderer slot orders. They do not validate gameplay or renderer output.
+
+The physics-module manager selectors release and clear the previous singleton before
+calling the class factory; a failed replacement leaves it null. Object intersection
+helpers retain the original LOD selection: object-versus-object rays count LOD-2 vertices
+but fetch vertices and query collisions at LOD 1. A direct geometry-cache hit can publish
+its owning object; the fallback IObject query leaves that optional output untouched.
+
+PlayerScoreData's vehicle-count setter replaces a previous count, while the two bullet
+setters add to it with 16-bit wrap. Quat::lerp uses only the vector components to select
+the second quaternion's sign, permits extrapolation and does not normalize its result.
+`bf2_game_helpers_check` checks these score and quaternion contracts with synthetic data;
+it does not initialize a game or load content.
+
+The [dedicated helper contracts](dedicated-helper-contracts.md) describe the animation
+enumeration, world clocks, binary serialization refusals, hierarchy filters and dormant
+diagnostics, including the original kit-serialization abort and remaining type boundaries.
+
+`PlayerScoreData::addVehicleDestroyed` inserts one for a new template ID and increments
+existing counts modulo 65536 (dedicated ELF `0x080FA3C0`). Animation short names are
+independent string values: strip through the last forward slash, then truncate at the
+first lowercase `.baf` (`0x083343C0`). `BoneAnimation::getBonePose` preserves its outputs
+when unloaded or when the bone is absent. A loaded query updates the shared frame cache
+even when the bone is absent; successful queries interpolate translation without the
+epsilon shortcut or root jitter used by `getValue` (`0x083391C0`). Single-bone application
+(`0x08338E30`) keeps the translation epsilon shortcut, omits root jitter and leaves
+absent bones untouched after updating the frame cache. Its final integer argument is unused.
+`Skeleton::setRelativeBoneTransform` (`0x08339960`) replaces rotation at weights of
+one or greater and otherwise uses quaternion slerp, including for unordered weights.
+Null position preserves translation; supplied positions interpolate without clamping
+negative weights. The ELF keeps the X translation product extended while reloading
+the Y and Z products from float stores. The native POSIX arithmetic uses `bf2x87`.
+
+epsilon shortcut or root jitter used by `getValue` (`0x083391C0`).
+`Skeleton::setRelativeBoneTransform` (`0x08339960`) replaces local rotation at weights
+at least one and otherwise uses spherical interpolation. Translation is preserved
+when no position is supplied; smaller weights interpolate or extrapolate a supplied
+position without clamping. The separate `BoneAnimation::applyOnSkeletonBone` caller
+remains declaration-only.
+
+The unused wreck-effect selector returns an exact nonpositive state or falls back to zero;
+positive states select the smallest key at least as large as the request (`0x0821AD50`).
+The dedicated `PlayerAction::print` is empty (`0x08088870`). Dedicated TargetObject nametag
+helpers emit the original Error diagnostics rather than calling the nametag interface:
+addition first filters the local player's vehicle template and watched target type,
+while removal reports unconditionally (`0x081C0BE0`, `0x081C0D30`; Windows dedicated
+`0x0058A920`, `0x0058A9F0`). Filtered diagnostics return; emitted diagnostics abort.
+These seven exported helpers have no observed callers in the original dedicated image.
+`bf2_game_animation_helpers_check` exercises synthetic samples, local bone application,
+translation preservation, unclamped weights and asymmetric product rounding, map selection,
+name extraction, the empty printer and the dedicated diagnostic branches without game startup.
+It does not establish client nametag counterparts, rendering or playable behavior.
+
+The AI template, plug-in and weapon-template managers enumerate only templates with a
+recorded defining console file. Their file queries append case-sensitive, sorted unique
+names; their template queries append in pointer-map order. Defining-file lookup requires
+an existing entry. These are the dedicated ELF's `0x8424550..0x8424738`,
+`0x8426570..0x8426758` and `0x8428620..0x8428808` methods.
+
+`FrequencyManager` builds ten update bands in reverse tick order and retains existing
+inner-vector contents when resizing its output (ELF `0x8306490`). `TrueRandom` uses the
+process C-library random stream, initializes it with wall-clock time on first use, and
+skips sampling for probabilities at or below `0.00001` (`0x83AF610..0x83AF777`).
+`MD5String` stores sixteen digest bytes; its shipped less/greater comparisons test for
+any smaller/larger byte, so they must not be used as an ordered-container comparator
+(`0x83C5120..0x83C5232`). The implementation uses the existing RSA Data Security, Inc.
+MD5 Message-Digest Algorithm dependency for digest calculation.
+
+`BinTreeCuller` also has a separate iterative leaf collector with fixed traversal scratch
+and no predicator test (`0x8304D90`). Its dedicated save/load methods perform no I/O
+(`0x8305870..0x83058CA`). `bf2_ai_cull_utils_check` exercises these methods, template-file
+bookkeeping, frequency scheduling, random-stream consumption and digest values without
+game startup or content. It does not establish a production caller for the unused helpers
+or validate Windows behavior.
 
 ## From startup to a running server
 
@@ -108,6 +209,10 @@ The production entry in `Game/Main/BF2.cpp` creates `BF2`, calls `init`, runs `B
 until it returns false, then destroys the application. `BF2Engine` owns engine startup,
 command-line settings, the main loop, and shutdown. `Core/Module` and `ClassManager`
 provide registered factories and named singletons used during assembly.
+
+The [sampled-curve and registry contracts](sampled-curves-and-registry-lifetime.md)
+describe authored tail generation, its engine and effect users, singleton ownership,
+and the explicit engine-destruction paths.
 
 For a dedicated session, `BF2::init` reaches `BF2Engine::startGame`, which assembles the
 game and invokes `GameServer::startServer`. The server constructs and initializes its
@@ -129,6 +234,14 @@ and services `BF2::handleInGameWinMessages` when the application exists. That me
 keeps each platform's event pump and quit handling. Process working-set housekeeping
 remains the `loadcallback-client-preamble` frontier.
 
+The dedicated loading callback suppresses repeated whole-percent reports using its
+function-local `prevPercent` (`0x080D2CF0`, comparison `0x080D2D3F`). Its initial
+value is -1, stored as `FFFFFFFF` in ELF `.data` at `0x089866CC`, so a first zero
+percent callback reports `Loaded 0%`. It retains the last value across loading phases.
+`bf2_load_progress_check` invokes the production callback with synthetic progress state
+and observes diagnostics, including first zero, duplicate suppression and completion.
+It does not start a game or exercise the client preamble.
+
 Successful demo playback disables HUD paint and update through
 `BF2HudManager::setPaint(false)` (BF2.exe `0x40653A`). A lightmap worker accepts a
 nonnull player's spawn-group selection without posting a gameplay request
@@ -143,6 +256,33 @@ Shutdown includes game unloading, owner and reference release, listener shutdown
 receive-thread completion. A successful startup test therefore also checks clean shutdown,
 immediate port reuse, and reload. Record the configuration and paths exercised with every
 test result; the presence of these methods does not establish runtime coverage.
+
+## Server file and loading helpers
+
+`AsyncMultiStream` queues reads and writes before starting, then runs them serially through
+`IAsyncStream`. It retains the backing stream and completion tokens. Completed operations keep
+their tokens until restart or destruction. `start()` returns true for a nonempty batch even when
+the first operation cannot start; `wait()` always returns false. The manager unregisters batches
+without deleting them and returns false from `endMultiStream`, including successful removal.
+These are the Linux server's behaviors at `0x0847E9F0`–`0x0847F0A0`.
+
+`Tokenizer` is present in both the Linux server and the Windows renderer. Numeric readers consume
+separate sign tokens; the float reader also consumes a following decimal point and fraction token.
+The Linux 64-bit reader retains the fatal "we need atoi64 or similar" diagnostic, while Windows
+uses `_atoi64`. `Crc32` uses the non-reflected `0x04C11DB7` polynomial with initial and final XOR
+`0xFFFFFFFF`; its file reader consumes a byte before testing the remaining count. Its recovered
+implementation is compiled only on POSIX. The original ELF entry points are `0x084395F0`,
+`0x084397E0`, `0x084398D0` and `0x08434DC0`–`0x08434F60`.
+
+Compiled-console replay trusts record lengths and read results, retains the fixed buffer, and
+executes every tag other than `W` as a command (`0x08451C40`). Merge-directory lookup emits the
+original fatal diagnostic before its legacy search (`0x08488710`).
+On Linux, `FileManager::createMiniDumpDirectory` returns an empty wide path without creating a
+directory (`0x08488D10`). The literal is shared with `makeWide`'s wide-string constructor call.
+
+`bf2_server_helpers_check` exercises numeric parsing, CRC vectors, filename and file-mode formatting,
+load-report formatting, and async sequencing and ownership with synthetic completion tokens.
+It does not load game content or start a server.
 
 ## Radio spam accounting
 
@@ -524,6 +664,17 @@ for the client vtable, lifecycle, stock aircraft references and validation limit
 shared object definitions; instantiated world objects carry live state. Registration and
 load order determine which names and resources a script can use.
 
+Stream overloads alone do not establish a console argument's type. `ObjectTemplate.engineType`
+uses integer extraction and formatting (ELF `0x8784DA0`/`0x8784A90`, BF2.exe
+`0x577278`/`0x439A64`); `EngineTemplate::makeScript` uses the separate named
+`EngineType` writer (ELF `0x82A3C10`, BF2.exe `0x650AE0`). `ammo.ammoType` and both
+`events` properties also retain integer conversion. The original server's `AmmoType`,
+`AmmoBar`, `CrossHairType`, `ControlPointType`, and `TriggerType` readers have no direct
+callers in that image; their legacy text forms do not add accepted words to those integer
+bindings. `setToolTipType` and `setHeatBarType` do call enum readers (bindings at ELF
+`0x8660FF0`/`0x87892A0`, BF2.exe `0x535F81`/`0x578150`), and both are set-only
+commands with no formatted result.
+
 `FileManager` resolves loose paths and mounted archives. The working directory, mod path,
 archive order, and level directory all affect lookup. Diagnose a missing command or resource
 at its registration or loading boundary before adding fallback behavior. Python game modes
@@ -554,9 +705,41 @@ require its voice-message owner. Player edits require an active player.
 | `Object.template` | Read-only template pointer of the active object. |
 | `ObjectTemplate.writeBinary`, `ObjectTemplate.readBinary` | One filename; accepted no-ops, as in the shipped game. |
 | `kitTemplate.getType` | No arguments; returns the active AI kit's `KTSpecops` through `KTExtended6` token. Out-of-range values print no token. |
+| `squadManager.joinSquad`, `leaveSquad`, `makeMeCommander`, `popNextCommanderApplicant` | Join/leave take a squad integer, commander promotion takes no argument, and popping an applicant takes a team integer. All return void and require the global game. |
+| `pythonHost.reinitialize` | Resets game logic, shuts down Python, initializes it with its saved minimal/full mode, then initializes the current map's game mode and admin module. Returns Boolean success. |
+| `kitTemplate.active`, `getStrategicStrength`, `getBattleStrength` | Select/read the active kit name; the two indexed strength queries advertise int results but discard them and return empty text in both retail images. |
+| `aiCheats.code` | One string, string result; registered but inactive because the shipped single-player console getter always returns null. |
+| `gameLogic.togglePause`, `reset`, `refreshTriggerables`, `becomeSquadLeader` | Pause requires `GSIsServer` and access 1. Reset requires the logic's virtual `isServer()` result; refresh requires live logic. Leadership takes a Boolean and returns the squad manager's Boolean result. |
+| `gameLogic.hitIndicationThreshold`, `feslEnvironment`, `setAirMouseInverted`, `setAirMouseSensitivity`, `defaultTimeToNextAIWave` | Unranged threshold/sensitivity/wave float properties and an integer FESL property. Air inversion is a one-Boolean command, not a property. Require live logic. |
+| `gameLogic.remoteCommand` | One to five integers, with omitted trailing values zero; returns the logic's Boolean reply. Requires live logic. |
+| `gameLogic.outputPlayerStats`, `spawnPlayers`, `spawnAtCameraPosition`, `timeToNextAIWave`, `roundNr`, `spawnObjectSpeed` | Unranged server properties: three Booleans, two floats, and a one-based integer round number. Require `GSIsServer` and live logic. |
+| `gameLogic.damageForBeingOutSideWorld`, `timeAllowedOutSideWorld` | Server float properties whose shipped setters ignore their input and whose getters return zero. |
+| `gameLogic.teleport`, `printCameraCoordToConsole` | Server commands with no arguments. Teleport copies the current camera's complete transform to the local vehicle, then resets its cached physics node. The coordinate command reads the free-camera transform and extracts rotation but emits no text in retail. |
+| `gameLogic.getDefaultNumberOfTickets`, `getTicketLossPerMin`, `setNumberOfTickets` | Unsigned team query returning unsigned default tickets or float ticket loss; setting current tickets takes two unsigned arguments and uses the score's signed clamp. Only the setter requires `GSIsServer`. |
+| `player.isAlive`, `team`, `spawnGroup`, `setFov` | Active-player Boolean/integer properties; team writes pass false to the verification flag. FOV takes two floats and returns void. |
 | `reservedSlots.configFile`, `reservedSlots.load`, `reservedSlots.save` | Read/set the filename, load its console script, or save the current list; load/save return Boolean results. |
 | `reservedSlots.addNick`, `reservedSlots.removeNick`, `reservedSlots.clear`, `reservedSlots.list` | Add/remove one nickname, clear, or return newline-separated nicknames. Administrator access level 1. |
 | `sv.maxConnectionType` | No argument reads the connection-class name; one name sets the ceiling. Names are case-sensitive: `CTConnecting`, `CTModem28Kbps`, `CTModem56Kbps`, `CTCable128Kbps`, `CTCable256Kbps`, `CTLanT1` (values 0 through 5). Unknown names, including numeric tokens, select 6 and print `CTNumTypes`. Administrator access level 1. |
+
+Template queries `ObjectTemplate.getPosition` and `getRotation` return a child transform
+as `Math::Vec3`. Their optional integer index defaults to the Bundle template's shared
+child selection; an invalid index returns zero. `ObjectTemplate.pcoId` edits the camera
+template's position ID. `isOvergrowth` dispatches the SimpleObject template's inherited
+virtual accessors, whose base implementation ignores writes and returns false.
+
+Engine heat, tracked-turn amplitude/offset and sprint damping properties store their
+values without clamping. `setHeatBarType` preserves the shipped parser's inverted string
+comparisons: `R` or `r` selects 5, and other tokens select 4. Spring fixation commands
+take `Math::Vec3`; ForceObject's `rotationalForce` property uses the spelling `Vec3`.
+`Sound.startEngines` reads or writes the shared Boolean engine-sound flag, independently
+of the active template; writing it does not initialize or play a sound.
+
+The six `effectTweak` commands require an active live object whose template class is
+exactly EffectBundleTemplate. Five forward one float to every particle instance's
+alpha, emission, emission-speed, age or start-age setter. `setSoundIntensity` writes
+the bundle's intensity, clamped to zero through one. AirDraft's
+`alignEffectTransformation` and Wheel's `emitDirectionZFromSpeedDof` are separate
+class-gated Boolean template properties.
 
 For example, `sv.maxConnectionType CTCable256Kbps` in `serversettings.con` sets the
 ceiling to class 4. Query `sv.maxConnectionType` to read the name back. Teleport commands
@@ -570,6 +753,12 @@ its Boolean reply does not report whether a Python command succeeded. The stock
 Fragalyzer logging for the current round, or `falog 0` to disable it. With that handler
 initialized and the round playing, the Python output reports the logging state and
 announces its chosen log filename when enabling.
+
+`pythonHost.reinitialize` requires the host pointer, a live game logic, a valid current map-list
+entry and server settings. It is not a startup command. The host retains the borrowed Python
+host module and player-conversion callable until shutdown, as the retail reference ownership
+requires. The content-free console checks exercise minimal-mode reinitialization and its
+game-mode/admin refusal paths; they do not establish full game-mode reload or gameplay.
 
 Reserved nicknames load during `GameServer::init` from
 `<GSModDirectory>/settings/reservedSlots.con` (normally `mods/bf2/settings/reservedSlots.con`),
@@ -601,6 +790,43 @@ link scaling and rope initialization paths. Content's `setMaxZiplineLength`, `se
 `PlayerControlObject::getShakeFactor`. These properties have access 2/category 15.
 `ZiplineTemplate::setZiplineSoldierHeight` also updates the shared Vars handle
 `zipline-soldier-height` before its own member, so existing riders see the new height.
+
+`Console.isDynamic` reports the binding's stored flag, independently of its activity,
+method/property kind and result publication (ELF `ConsoleObjectBaseImpl::isDynamic`
+`0x83BE9A0`, reflection `0x84FEAE0`). Void methods such as `Vars.set` and
+`ControlMap.create` report zero. Returning methods select the flag separately:
+`InputDevices.setAxisScale` reports zero and publishes its Boolean result;
+`FileManager.copyFile` reports one. `bf2Engine.hostServer` advertises a Boolean
+return type but discards the result (`0x8576B10`).
+
+Several template classes register the same console spelling independently. Lookup selects an
+active receiver: frame width/height use decal, sprite, trail and non-screen-aligned particle
+registrations (ELF `0x86CE0C0`, `0x86FDA50`, `0x8700800`, `0x87035B0` for width);
+fire-deviation properties select SimpleDeviation or SoldierDeviation components
+(`0x85DCCD0`, `0x85E4090` for maximum). `animation.animateOnZoom` requires
+DefaultAnimationCompTemplate (`0x85ED250`). FreeCamera FOVs, obstacle damage, air-draft engine
+names, Item teams, PCO IDs and sound filters, and the separate PCO/Ladder seat-animation and
+Wing/Force start-delay registrations retain their own receivers and storage. Frame setters
+refresh the renderer descriptor after the write only if it remains attached; getters require
+one (`0x8213620`, `0x8213670`, `0x8205B60`, `0x8205BB0`).
+`ObjectTemplate.list [prefix]` forwards to the tool administrator's `listTemplates`
+(ELF `0x88099B0` → `0x832ABA0`; BF2.exe `0x717B2A` → `0x732300`), preserving
+case-insensitive prefix matching and registry order in both images. Each registers it once
+in ToolObject, independently of the world module's template-name property. The client
+comparison calls `0x431190` → `_strnicmp`; the server calls `0x83D0580` → `strncasecmp`.
+
+Ranged template properties publish numeric bounds even when their values use enum
+names. Input-map bounds are 0..64, including the unknown-name sentinel; physics
+types and projectile target/trigger types are 0..4, replenishing types 0..2,
+target systems 0..6, vehicle categories 0..3 and control categories 0..4.
+`execute` requests clamping (`0x83BE630`); the range hook's false arm leaves the
+argument unchanged. Soldier `sprintLimit` and `seek.directionBonus` clamp to 0..1,
+and `recoil.recoilGraphExponent` to 0..10. Their ordered float comparisons retain
+NaN (`0x85BE430`, `0x8614A10`, `0x85EAC50`). `Object.layer` clamps to 0..20
+and reports delta 1 (`0x87EB070`, `0x87EB0B0`). `Object.absolutePosition` instead
+reports Vec3 bounds -4096..4096 and delta 0.001 on each axis but does not clamp
+(`0x87E73C0`, `0x87E7900`, `0x87E78F0`). These are console ranges; the target
+setter can have its own behavior as well.
 
 Player-control templates expose `ObjectTemplate.seatPosition` and `seatRotation` as
 Vec3 properties (access 2/category 15). Rotation writes preserve translation; the rotation
@@ -640,7 +866,80 @@ The particle flags forward to renderer descriptors: near culling drives the sort
 collector's distance/age fade and alpha rejection; static systems enable initial simulation
 prewarming. Additive collection keeps its separate shipped behavior. The flags do not create
 renderer descriptors in a dedicated image. `HeightmapCluster.compileWaterMeshesIntoHeightmap`
-remains unpublished while its absorbed-water-object state update is unresolved.
+refreshes the object grid, bakes every sector in row order, then clears collision on the
+collected water objects. It requires a cluster with every sector populated.
+
+The legacy `ParticleTemplate` distribution setters retain the dedicated ELF behavior
+(`0x820B6B0..0x820BC10`): lifetime and size normalize their endpoints and disable relative
+sampling, gravity resamples its cached physics value, and clearing curve keys regenerates
+after each removal. The console's whole-distribution assignments are separate paths.
+`ParticleSystemBase` forwards transforms and root start/stop messages to its renderer instance.
+Its dedicated parent-removal path stops at `particle-parent-instance-removal` until
+`EffectBundle::removeParticleSystemInstance` is included in that image. The mesh, sprite,
+trail, emitter and non-screen-aligned world subclasses ask `ParticleSystemManager` to create
+an instance from their template's renderer descriptor; an absent manager leaves the instance
+null. Their destructors only tear down the base, and dedicated template factories still return
+null, as in the original ELF.
+
+`EditableDecal` creates a renderer client through `DecalManager`, submits its descriptor and
+visual transform at initialization, and resubmits only when the client contains no decals.
+Visual updates mark it visible. Destruction releases the renderer client before destroying
+the world object, retaining the pointer; its C++ destructor performs no second release.
+`bf2_fx_sound_check` covers these constructor and lifecycle contracts with synthetic managers
+and checks the emitter distribution setters and per-key curve regeneration without content.
+
+`SimpleSoundTemplate` is a script-list helper, separate from `SoundObjectTemplate`.
+The dedicated ELF's load, release and reload methods do nothing; serialization still resolves
+the defining template's directory, preserves list order and rejects short writes. World
+`EditableEnvMapObject` shares its TU with the renderer environment-map objects and uses their
+full virtual declarations. Its updates preserve the renderer's entry-count gate and the
+discarded `1.0f` argument. `EnvMapTemplate` continues to return null from its factory in the
+dedicated image. `bf2_fx_sound_check` exercises content-free distributions, curves, script
+formatting and particle lifecycle calls; it does not establish renderer output or gameplay.
+
+The live `Object` light properties (`direction`, `scale`, attenuation ranges, `color`,
+`HDRIntensity`, cone angles and `fov`) require an exact LightSource runtime class.
+`absolutePositionSecondary` exposes vector bounds of -4096 through 4096 and a 0.001
+delta for display, but never clamps input. `rotationSecondary` stores its vector directly.
+The object flag properties update the active object's set/clear masks; recursive flag
+commands include the root and all descendants. `Object.initGrid` selects the object manager,
+independently of the active object, as does `ObjectManager.drawStats`.
+
+`Player.list` returns names in registry order with trailing newlines. `Player.saveAll` uses
+`level/players.con` when its optional filename is omitted and returns the save status.
+The active player's `name` is read-only; `isAi` and `isNetwork` edit the existing player
+flag pairs. `vehicle` resolves an object name or `id<n>` and assigns input ID -1;
+`setVehicleWithInputId` accepts the input ID explicitly and returns the assignment status.
+
+`physics.wind` preserves the shipped split storage: its setter writes one vector while
+its getter retains the zero vector. Collision-manager commands require the singleton and
+forward to its typed interface. `drawOnlyRoot` accepts a float, with zero clearing the flag
+and nonzero setting it; the other draw switches accept Booleans.
+
+The tool administration catalogue also exposes the original Object, ObjectTemplate and Editor
+save/load, inspection, preview and layer commands. Optional object/template proxies select the
+active cursor; the explicit forms parse names through the same proxy converters. Object saves
+default to `level/Objects.con`, template saves to `object/ObjectTemplates.con`, and loads use
+`level/` and `object/` respectively. `saveTemplateTreeStructure` returns an integer status.
+`deleteAll`/`deleteAllObjects`, the active-cursor setters and `saveTemplateToFile` retain their
+advertised result types while publishing no value. Both original `Editor.createNewLayer`
+registrations are retained. Layer rename/removal preserve the original stale active cursor.
+
+`Editor.saveVehicles` edits the administrator's second flag byte. `Editor.ShowEntryPoints`
+queries its first byte but its setter calls `setShowEntryPoints` without changing that byte.
+The `tool-template-name-index` frontier stops template loads and combined loads;
+`tool-used-template-renderer` stops used-template saves after the file opens;
+`tool-entry-point-geometry` stops entry-point display when a marker is encountered.
+Archive saves retain the shipped zero-file refusal; the deeper `tool-flat-archive-write`
+frontier remains behind that branch. Quick reload commands retain the shipped "Tool removed"
+error. These commands do not establish a working editor persistence pipeline.
+
+`game.unload` requires the game's `IGame` interface and returns its unload result. The client-only
+`localProfile.save` returns the profile manager's save result. `swiffHost.serverBrowserFrameSkips`
+is an unclamped integer property; `loadImage` discards preload refusal and `enableScroller`
+forwards a required Boolean. The tool binding fixture checks these contracts without starting
+a game, including expected frontier diagnostics and aborts in child processes. Its dedicated
+entry uses the offline sandbox; availability of that sandbox is required to run it.
 
 `Code/Tests/console_bindings_runtime.py` exercises the registry, real console, loose-file
 operations, enum conversions, template selectors and forwarding into typed descriptor observers.
@@ -650,6 +949,11 @@ election-delay availability and particle light write/refresh ordering across all
 classes without a window or game startup. The ground-contact check copies the production
 allocation tail verbatim and uses a retained null-sound observer; it exercises the guards and
 real carrier constructor, not the preceding world initialization or audible output.
+Receiver checks also cover every registration of the shared frame, damage, deviation, engine,
+FOV, static, PCO, seat-animation, seek, visibility, sound-filter, delay, team and transparency
+names, including unrelated/null templates and both identical spawn-height registrations.
+Seat-animation checks use the real manager's deferred registration without pumping its file-load
+event. Particle and decal descriptor observers exercise typed forwarding without renderer startup.
 It requires a completed macOS renderer-enabled client build;
 particle-manager construction, particle collection, rendered pixels and a joined player are untested.
 

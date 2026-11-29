@@ -208,8 +208,9 @@ void GenericProjectileTemplate::preCache() const
     precacheTracerGeometry(getWaterTracerTemplate());
 }
 
-// the raw assign override; SimpleObjectTemplate::setGeometry's resolution logic is
-// deliberately NOT run for projectiles. As shipped.
+// Stores the geometry name directly, as in the dedicated body.
+// Client template lookup, IGeometry query and release are absent from this body.
+// BF2.exe 0x00612F10.
 void GenericProjectileTemplate::setGeometry(const std::string& geometry)
 {
     m_geometry = geometry;

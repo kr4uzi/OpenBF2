@@ -10,13 +10,14 @@
 #include "../../Game/Objects/IPlayer.h"         // world::IPlayer - Player.active's argument/result
 #include "WindManager.h"                        // world::windManager - WindManager.*'s receiver
 #include "ObjectUtil.h"                         // Object.setIsDisabledRecursive - updateFlagsRecursive
+#include "ObjectTemplateUtil.h"
 #include "../../Game/Objects/ObjectLayoutAccess.h"   // Object.togglePause - the raw +0x14 template read
 #include "../../Game/Objects/Fx/EffectBundle.h"      // Object.togglePause - EffectBundle::togglePause
 #include "../../Game/Objects/Visual/LightSource.h"
 #include "../../Core/Ids.h"                           // CID_EffectBundleTemplate
 #include "../../Math/Mat4.h"                     // get/setRotationZXY - Object.rotation
 #include "../../Math/Vec3.h"
-#include <list>                                 // ObjectTemplate.list - getGlobalTemplateList
+#include <list>
 #include <sstream>
 #include <string>
 
@@ -28,6 +29,102 @@ namespace {
 
 // Stands in for the original's file-scope list (ELF 0x8B1B944). world::Module::init registers it.
 const char* const kObjectManagerConsoleTag = "world.objectManager";
+
+// ELF 0x8B1B930: shared selector, written by each LocalActiveObject binding.
+struct LocalActiveObject
+{
+    static unsigned int mFlag;
+};
+unsigned int LocalActiveObject::mFlag;
+bool objectFlagActive(unsigned int mask)
+{
+    LocalActiveObject::mFlag = mask;
+    return objectManager->getActiveObject() != 0;
+}
+bool objectFlagGet(unsigned int mask)
+{
+    LocalActiveObject::mFlag = mask;
+    objectManager->getActiveObject();
+    IObject* object = objectManager->getActiveObject();
+    return (object->getFlags() & LocalActiveObject::mFlag) != 0;
+}
+template<unsigned int Mask> void objectFlagSet(bool value)
+{
+    LocalActiveObject::mFlag = Mask;
+    objectManager->getActiveObject();
+    IObject* object = objectManager->getActiveObject();
+    if (value)
+        object->updateFlags(LocalActiveObject::mFlag, 0);
+    else
+        object->updateFlags(0, LocalActiveObject::mFlag);
+}
+template<unsigned int Mask> void objectFlagRecursiveSet(bool value)
+{
+    LocalActiveObject::mFlag = Mask;
+    objectManager->getActiveObject();
+    IObject* object = objectManager->getActiveObject();
+    if (value)
+        updateFlagsRecursive(object, LocalActiveObject::mFlag, 0);
+    else
+        updateFlagsRecursive(object, 0, LocalActiveObject::mFlag);
+}
+void consoleObjectInitGrid(Vec2 min, Vec2 max, int cells, Vec3 offset)
+{ objectManager->initGrid(min, max, cells, offset); }
+
+// ELF 0x8B1B938: the two-word selector is shared by both player flag properties.
+struct LocalActivePlayer
+{
+    static Flag32Bits<IPlayer> mFlag;
+};
+Flag32Bits<IPlayer> LocalActivePlayer::mFlag;
+bool playerFlagActive(const Flag32Bits<IPlayer>& flag)
+{
+    LocalActivePlayer::mFlag = flag;
+    return playerManager->getActivePlayer() != 0;
+}
+bool playerFlagGet(const Flag32Bits<IPlayer>& flag)
+{
+    LocalActivePlayer::mFlag = flag;
+    playerManager->getActivePlayer();
+    return playerManager->getActivePlayer()->testFlags(LocalActivePlayer::mFlag);
+}
+void playerFlagSet(const Flag32Bits<IPlayer>& flag, bool value)
+{
+    LocalActivePlayer::mFlag = flag;
+    playerManager->getActivePlayer();
+    if (value)
+        playerManager->getActivePlayer()->setFlags(LocalActivePlayer::mFlag);
+    else
+    {
+        Flag32Bits<IPlayer> inverted;
+        inverted.set = LocalActivePlayer::mFlag.clear;
+        inverted.clear = LocalActivePlayer::mFlag.set;
+        playerManager->getActivePlayer()->setFlags(inverted);
+    }
+}
+// ELF PFIsAi/PFIsNetwork at 0x8AB0A28/30 are already registered by IPlayer.cpp.
+void playerIsAiSet(bool value) { playerFlagSet(g_playerFlagBit0, value); }
+void playerIsNetworkSet(bool value) { playerFlagSet(g_playerFlagBit1, value); }
+// ELF 0x87DB1E0; BF2.exe 0x70FFCF: registry order, one trailing newline per name.
+std::string playerManager_list()
+{
+    std::string result;
+    const std::list<IPlayer*>& players = playerManager->getPlayers();
+    for (IPlayer* player : players)
+    {
+        result += player->getName();
+        result += "\n";
+    }
+    return result;
+}
+bool consolePlayerSaveAll(const std::string& fileName)
+{ return playerManager->saveAllPlayers(fileName); }
+IObject_ptrproxy consolePlayerVehicleGet()
+{ return IObject_ptrproxy(playerManager->getActivePlayer()->getVehicle()); }
+void consolePlayerVehicleSet(IObject_ptrproxy value)
+{ playerManager->getActivePlayer()->setVehicle(value.ptr, -1); }
+bool consolePlayerSetVehicleWithInputId(IObject_ptrproxy value, int inputId)
+{ return playerManager->getActivePlayer()->setVehicle(value.ptr, inputId); }
 
 // BF2.exe 0x7156EC/0x7157A8: preserve manager order and the trailing newline per class.
 std::string consoleListTemplateClasses()
@@ -46,15 +143,27 @@ std::string consoleListPlayerClasses()
     for (const auto& entry : classes) result += entry.second + "\n";
     return result;
 }
+// BF2.exe 0x007104D1
 LightSource* activeSkyLight()
 {
     IObject* object = objectManager->getActiveObject();
     return object && object->getClassID() == CID_LightSource ? static_cast<LightSource*>(object) : 0;
 }
+// ELF 0x87E3070..0x87E61F0 copy the argument before selecting the light receiver.
+void objectDirectionSet(Vec3 value) { activeSkyLight()->setDirection(value); }
+void objectScaleSet(Vec3 value) { activeSkyLight()->setScale(value); }
+void objectAttenuationRange1Set(float value) { activeSkyLight()->setAttenuationRange1(value); }
+void objectAttenuationRange2Set(float value) { activeSkyLight()->setAttenuationRange2(value); }
+void objectColorSet(Vec3 value) { activeSkyLight()->setColor(value); }
+void objectHDRIntensitySet(float value) { activeSkyLight()->setHDRIntensity(value); }
+void objectConeAngle1Set(float value) { activeSkyLight()->setConeAngle1(value); }
+void objectConeAngle2Set(float value) { activeSkyLight()->setConeAngle2(value); }
+void objectFovSet(float value) { activeSkyLight()->setFov(value); }
+void objectRotationSecondarySet(Vec3 value)
+{ objectManager->getActiveObject()->setRotationSecondary(value); }
 // BF2.exe LightSource table 0x9096E8 +0x1E4 -> 0x67D990; ELF 0x82B18D0.
 void consoleSetAsSkyLight() { activeSkyLight()->setAsSkyLight(); }
 int consoleGetLightSourceMask() { return objectManager->getActiveObject()->getLightSourceMask(); }
-void consoleRefreshTerrainSampling() { objectManager->refreshTerrainSampling(); }
 
 // The create target: ConsoleClass353's executor (0x87F1C20) calls the manager's string,string
 // overload (+0x5C) and returns the template pointer - which createTemplate has already published
@@ -68,12 +177,6 @@ IObjectTemplate* consoleObjectTemplateCreate(const std::string& className, const
 
 } // namespace
 
-// BF2.exe 0x710F7A/0x711AB7: only lights accept setAsSkyLight; all active objects expose the mask.
-BF2_CONSOLE_OBJECT("Object", 2, 0)
-BF2_CONSOLE_METHOD_0_STATIC_ACTIVE(setAsSkyLight, consoleSetAsSkyLight, activeSkyLight() != 0,
-                                   kObjectManagerConsoleTag)
-BF2_CONSOLE_METHOD_0_RET_ACTIVE(getLightSourceMask, consoleGetLightSourceMask, int,
-                                objectManager->getActiveObject() != 0, kObjectManagerConsoleTag)
 // BF2.exe 0x713A2E/0x714D49: file-static class listings have no receiver-availability guard.
 BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 0)
 BF2_CONSOLE_METHOD_0_RET_STATIC_ACTIVE(listTemplateClasses, consoleListTemplateClasses, std::string,
@@ -81,11 +184,6 @@ BF2_CONSOLE_METHOD_0_RET_STATIC_ACTIVE(listTemplateClasses, consoleListTemplateC
 BF2_CONSOLE_OBJECT("Player", 2, 0)
 BF2_CONSOLE_METHOD_0_RET_STATIC_ACTIVE(listPlayerClasses, consoleListPlayerClasses, std::string,
                                        true, kObjectManagerConsoleTag)
-// BF2.exe 0x715B67: the shipped object name is Terrain; the receiver is ObjectManager.
-BF2_CONSOLE_OBJECT("Terrain", 2, 0)
-BF2_CONSOLE_METHOD_0_STATIC_ACTIVE(refreshTerrainSampling, consoleRefreshTerrainSampling,
-                                   objectManager != 0, kObjectManagerConsoleTag)
-
 // Registers ObjectTemplate creation under category 11 (Flags).
 BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 11)
 
@@ -179,7 +277,51 @@ BF2_CONSOLE_METHOD_2_RET(create, consoleObjectTemplateCreate, IObjectTemplate*, 
 // the `Object` block - SetConsoleClassDefaults("Object", 2, 0) at 0x87E0AC7. Receiver: the active
 // object. Only `layer` null-checks it (its executor tests getActiveObject() before the vcall);
 // the others dereference the pointer isObjectActive already vouched for - as shipped.
+// ELF ConsoleClass229, executor 0x87E2A10; BF2.exe constructor 0x710348.
+BF2_CONSOLE_OBJECT("ObjectManager", 2, 0)
+BF2_CONSOLE_PROPERTY(drawStats, int, objectManager, setDrawStats, getDrawStats, kObjectManagerConsoleTag)
 BF2_CONSOLE_OBJECT("Object", 2, 0)
+
+// ELF ConsoleClass233..241; exact LightSource class 0xC4CA, not its template class.
+// Executors 0x87E3070/0x87E3750; BF2.exe constructors 0x71044C/0x7105EC.
+BF2_CONSOLE_PROPERTY_FN(direction, Vec3, activeSkyLight() != 0, activeSkyLight()->getDirection(), objectDirectionSet, kObjectManagerConsoleTag)
+BF2_CONSOLE_PROPERTY_FN(scale, Vec3, activeSkyLight() != 0, activeSkyLight()->getScale(), objectScaleSet, kObjectManagerConsoleTag)
+// ELF executor 0x87E3D60; BF2.exe constructor 0x71075C.
+BF2_CONSOLE_PROPERTY_FN(attenuationRange1, float, activeSkyLight() != 0, activeSkyLight()->getAttenuationRange1(), objectAttenuationRange1Set, kObjectManagerConsoleTag)
+// ELF executor 0x87E4350; BF2.exe constructor 0x710879.
+BF2_CONSOLE_PROPERTY_FN(attenuationRange2, float, activeSkyLight() != 0, activeSkyLight()->getAttenuationRange2(), objectAttenuationRange2Set, kObjectManagerConsoleTag)
+// ELF executor 0x87E4A10; BF2.exe constructor 0x710996.
+BF2_CONSOLE_PROPERTY_FN(color, Vec3, activeSkyLight() != 0, activeSkyLight()->getColor(), objectColorSet, kObjectManagerConsoleTag)
+// ELF executor 0x87E5020; BF2.exe constructor 0x710B06.
+BF2_CONSOLE_PROPERTY_FN(HDRIntensity, float, activeSkyLight() != 0, activeSkyLight()->getHDRIntensity(), objectHDRIntensitySet, kObjectManagerConsoleTag)
+// ELF executor 0x87E5610; BF2.exe constructor 0x710C23.
+BF2_CONSOLE_PROPERTY_FN(coneAngle1, float, activeSkyLight() != 0, activeSkyLight()->getConeAngle1(), objectConeAngle1Set, kObjectManagerConsoleTag)
+// ELF executor 0x87E5C00; BF2.exe constructor 0x710D40.
+BF2_CONSOLE_PROPERTY_FN(coneAngle2, float, activeSkyLight() != 0, activeSkyLight()->getConeAngle2(), objectConeAngle2Set, kObjectManagerConsoleTag)
+// ELF executor 0x87E61F0; BF2.exe constructor 0x710E5D.
+BF2_CONSOLE_PROPERTY_FN(fov, float, activeSkyLight() != 0, activeSkyLight()->getFov(), objectFovSet, kObjectManagerConsoleTag)
+
+// BF2.exe 0x710F7A/0x711AB7: only lights accept setAsSkyLight; all active objects expose the mask.
+BF2_CONSOLE_OBJECT("Object", 2, 0)
+BF2_CONSOLE_METHOD_0_STATIC_ACTIVE(setAsSkyLight, consoleSetAsSkyLight, activeSkyLight() != 0,
+                                   kObjectManagerConsoleTag)
+
+// Zero-argument pause command active only for an exact EffectBundleTemplate object.
+// Execution relies on availability checking and does not guard the receiver again.
+namespace {
+EffectBundle* activeEffectBundle()
+{
+    IObject* object = objectManager->getActiveObject();                                     // +0x90
+    if (object && object_detail::LayoutAccess::objectTemplate(object)->getClassID() == CID_EffectBundleTemplate)
+        return static_cast<EffectBundle*>(object);
+    return 0;
+}
+void objectTogglePause()
+{
+    activeEffectBundle()->togglePause();
+}
+} // namespace
+BF2_CONSOLE_METHOD_0_STATIC_ACTIVE(togglePause, objectTogglePause, activeEffectBundle() != 0, kObjectManagerConsoleTag)
 
 // BF2.exe 0x7110A1 / 0x71110B: read-only, dynamic pointer property of the active object.
 namespace {
@@ -214,34 +356,111 @@ private:
 static ConsoleClassObjectTemplate s_consoleObjectTemplate;
 }
 
-// Zero-argument pause command active only for an exact EffectBundleTemplate object.
-// Execution relies on availability checking and does not guard the receiver again.
-namespace {
-EffectBundle* activeEffectBundle()
-{
-    IObject* object = objectManager->getActiveObject();                                     // +0x90
-    if (object && object_detail::LayoutAccess::objectTemplate(object)->getClassID() == CID_EffectBundleTemplate)
-        return static_cast<EffectBundle*>(object);
-    return 0;
-}
-void objectTogglePause()
-{
-    activeEffectBundle()->togglePause();
-}
-} // namespace
-BF2_CONSOLE_METHOD_0_STATIC_ACTIVE(togglePause, objectTogglePause, activeEffectBundle() != 0, kObjectManagerConsoleTag)
-
 // Reads or writes the active object's name; requires an active object.
 BF2_CONSOLE_PROPERTY(name, std::string, objectManager->getActiveObject(), setName, getName, kObjectManagerConsoleTag)
 
 // Object.absolutePosition - ConsoleClass247 (exec 0x87E7D60, 88 B): SET -> getActiveObject()->
 // setAbsolutePosition(Vec3) (+0x70); GET -> getAbsolutePosition() (+0x6C) into the Vec3 return
 // member (+0xA4). isObjectActive 0x87E7380: getActiveObject() != 0.
-BF2_CONSOLE_PROPERTY(absolutePosition, Vec3, objectManager->getActiveObject(), setAbsolutePosition, getAbsolutePosition, kObjectManagerConsoleTag)
+BF2_CONSOLE_PROPERTY_RANGE_INFO(absolutePosition, Vec3,
+    objectManager->getActiveObject(), setAbsolutePosition, getAbsolutePosition, (Vec3{-4096, -4096, -4096}), (Vec3{4096, 4096, 4096}), (Vec3{0.001f, 0.001f, 0.001f}), kObjectManagerConsoleTag)
 
-// Reads or writes the active object's absolute transform using the Mat4 text format.
-BF2_CONSOLE_PROPERTY(absoluteTransformation, Mat4, objectManager->getActiveObject(), setAbsoluteTransformation, getAbsoluteTransformation, kObjectManagerConsoleTag)
+// ELF ConsoleClass248, executor 0x87E8A50; BF2.exe 0x711577/0x7116EF.
+// Bounds are displayed but checkObjectRange is empty, even when clamping is requested.
+BF2_CONSOLE_PROPERTY_RANGE_INFO(absolutePositionSecondary, Vec3, objectManager->getActiveObject(),
+    setAbsolutePositionSecondary, getAbsolutePositionSecondary, (Vec3{-4096, -4096, -4096}),
+    (Vec3{4096, 4096, 4096}), (Vec3{0.001f, 0.001f, 0.001f}), kObjectManagerConsoleTag)
 
+// Object.isOvergrowth - ConsoleClass249 (exec 0x87E9000, 87 B): setIsOvergrowth (+0x12C) /
+// getIsOvergrowth (+0x130); the bool return member packs at +0xA2.
+BF2_CONSOLE_PROPERTY(isOvergrowth, bool, objectManager->getActiveObject(), setIsOvergrowth, getIsOvergrowth, kObjectManagerConsoleTag)
+
+// Object.notInAI - ConsoleClass250 (base 0x8B1C7E0, exec 0x87E9590, active 0x87E92A0): SET ->
+// setNotInAI(bool) (+0x134, IObject slot 77); GET -> getNotInAI() (+0x138, slot 78) into the +0xA2
+// bool return member. SET is the lower slot here and GET the higher, the reverse of
+// disableChildren below - IObject's declaration order, not a reading error.
+BF2_CONSOLE_PROPERTY(notInAI, bool, objectManager->getActiveObject(), setNotInAI, getNotInAI, kObjectManagerConsoleTag)
+
+// Object.setLightSourceMask <int> - ConsoleClass251 (exec 0x87E9970, 43 B): argc must be 1 ->
+// getActiveObject()->setLightSourceMask(int) (+0x13C). isObjectActive 0x87E9680: the active test.
+namespace {
+void objectSetLightSourceMask(int mask)
+{
+    objectManager->getActiveObject()->setLightSourceMask(mask);
+}
+} // namespace
+BF2_CONSOLE_METHOD_1_ACTIVE(setLightSourceMask, objectSetLightSourceMask, objectManager->getActiveObject() != 0, int, kObjectManagerConsoleTag)
+
+BF2_CONSOLE_METHOD_0_RET_ACTIVE(getLightSourceMask, consoleGetLightSourceMask, int,
+                                objectManager->getActiveObject() != 0, kObjectManagerConsoleTag)
+
+// Object.disableChildren - ConsoleClass253 (base 0x8B1CA20, exec 0x87EA270, active 0x87E9F80):
+// SET -> setDisableChildren(bool) (+0x148, IObject slot 82); GET -> getDisableChildren() (+0x144,
+// slot 81). No null guard in either arm - it dereferences what isObjectActive vouched for, the
+// block's majority behaviour.
+BF2_CONSOLE_PROPERTY(disableChildren, bool, objectManager->getActiveObject(), setDisableChildren, getDisableChildren, kObjectManagerConsoleTag)
+
+// ELF ConsoleClass254, executor 0x87EA8D0; BF2.exe constructor 0x711C6D.
+BF2_CONSOLE_PROPERTY_FN(rotationSecondary, Vec3, objectManager->getActiveObject() != 0,
+                        objectManager->getActiveObject()->getRotationSecondary(), objectRotationSecondarySet, kObjectManagerConsoleTag)
+
+// Object.layer - ConsoleClass256 (exec 0x87EB460, 87 B): an INT property over the object's u8
+// layer - SET: `if (active) active->setLayer((u8)v)` (+0x120); GET: `active ? getLayer() : 0`
+// (+0x11C). The one binding in the block that null-checks the active object.
+namespace {
+void objectLayerSet(int v)
+{
+    IObject* object = objectManager->getActiveObject();
+    if (object)
+        object->setLayer(static_cast<unsigned char>(v));
+}
+int objectLayerGet()
+{
+    IObject* object = objectManager->getActiveObject();
+    return object ? static_cast<int>(object->getLayer()) : 0;
+}
+} // namespace
+BF2_CONSOLE_PROPERTY_FN_RANGED_T(layer, int,
+    objectManager->getActiveObject() != 0, objectLayerGet(), objectLayerSet, 0, 20, 1, kObjectManagerConsoleTag)
+
+// Reads or writes the active object's byte-sized group through an integer property.
+// No active object makes the setter a no-op and the getter return zero.
+namespace {
+void objectGroupSet(int v)
+{
+    IObject* object = objectManager->getActiveObject();
+    if (object)
+        object->setGroup(static_cast<unsigned char>(v));
+}
+int objectGroupGet()
+{
+    IObject* object = objectManager->getActiveObject();
+    return object ? static_cast<int>(object->getGroup()) : 0;
+}
+} // namespace
+BF2_CONSOLE_PROPERTY_FN(group, int, objectManager->getActiveObject() != 0, objectGroupGet(), objectGroupSet, kObjectManagerConsoleTag)
+
+// Object.setIsDisabledRecursive <bool> - dedicated PE ctor sub_6CDB10 (vtable off_7FDB20, m_type = 0,
+// argc 1, arg "bool", return "void", m_isDynamic = 0). isObjectActive sub_6CDC00 selects flag 1 and
+// returns `getActiveObject() != 0` (ObjectManager vtable +0x90). Executor sub_6CDC90 -> sub_6CC160 ->
+// sub_6D8D80 applies `updateFlags(selector, 0)` to the active object and every descendant, or
+// `updateFlags(0, selector)` when clearing; the walk follows getChild (+0xEC) and the +0x2C sibling
+// link. Selector 1 is OFIsDisabled: the sibling command setIsVisibleRecursive shares the same shape
+// with selector 2 (OFIsVisible), fixing the mapping. `world::updateFlagsRecursive` is that walk.
+namespace {
+void objectSetIsDisabledRecursive(bool disable)
+{
+    const unsigned int mask = IObject::OFIsDisabled;
+    updateFlagsRecursive(objectManager->getActiveObject(),
+                         disable ? mask : 0u, disable ? 0u : mask);
+}
+} // namespace
+BF2_CONSOLE_METHOD_1_STATIC_ACTIVE(setIsDisabledRecursive, objectSetIsDisabledRecursive, objectManager->getActiveObject() != 0, bool, kObjectManagerConsoleTag)
+
+// ELF ConsoleClass259/277 both register this name and mask (0x87EBE80/0x87EFC30).
+// BF2.exe constructors 0x7121ED/0x713109 share executor 0x7131F2.
+BF2_CONSOLE_METHOD_1_STATIC_ACTIVE(setIsInTweakModeRecursive, objectFlagRecursiveSet<0x10000>,
+                                   objectFlagActive(0x10000), bool, kObjectManagerConsoleTag)
 // Reads or writes yaw/pitch/roll in degrees. Converts to negated ZXY Euler components
 // and uses relative transforms when parented, absolute transforms otherwise.
 namespace {
@@ -272,83 +491,28 @@ Vec3 objectRotationGet()
 } // namespace
 BF2_CONSOLE_PROPERTY_FN(rotation, Vec3, objectManager->getActiveObject() != 0, objectRotationGet(), objectRotationSet, kObjectManagerConsoleTag)
 
-// Object.layer - ConsoleClass256 (exec 0x87EB460, 87 B): an INT property over the object's u8
-// layer - SET: `if (active) active->setLayer((u8)v)` (+0x120); GET: `active ? getLayer() : 0`
-// (+0x11C). The one binding in the block that null-checks the active object.
-namespace {
-void objectLayerSet(int v)
-{
-    IObject* object = objectManager->getActiveObject();
-    if (object)
-        object->setLayer(static_cast<unsigned char>(v));
-}
-int objectLayerGet()
-{
-    IObject* object = objectManager->getActiveObject();
-    return object ? static_cast<int>(object->getLayer()) : 0;
-}
-} // namespace
-BF2_CONSOLE_PROPERTY_FN(layer, int, objectManager->getActiveObject() != 0, objectLayerGet(), objectLayerSet, kObjectManagerConsoleTag)
+// Reads or writes the active object's absolute transform using the Mat4 text format.
+BF2_CONSOLE_PROPERTY(absoluteTransformation, Mat4, objectManager->getActiveObject(), setAbsoluteTransformation, getAbsoluteTransformation, kObjectManagerConsoleTag)
 
-// Reads or writes the active object's byte-sized group through an integer property.
-// No active object makes the setter a no-op and the getter return zero.
-namespace {
-void objectGroupSet(int v)
-{
-    IObject* object = objectManager->getActiveObject();
-    if (object)
-        object->setGroup(static_cast<unsigned char>(v));
-}
-int objectGroupGet()
-{
-    IObject* object = objectManager->getActiveObject();
-    return object ? static_cast<int>(object->getGroup()) : 0;
-}
-} // namespace
-BF2_CONSOLE_PROPERTY_FN(group, int, objectManager->getActiveObject() != 0, objectGroupGet(), objectGroupSet, kObjectManagerConsoleTag)
-
-// Object.isOvergrowth - ConsoleClass249 (exec 0x87E9000, 87 B): setIsOvergrowth (+0x12C) /
-// getIsOvergrowth (+0x130); the bool return member packs at +0xA2.
-BF2_CONSOLE_PROPERTY(isOvergrowth, bool, objectManager->getActiveObject(), setIsOvergrowth, getIsOvergrowth, kObjectManagerConsoleTag)
-
-// Object.notInAI - ConsoleClass250 (base 0x8B1C7E0, exec 0x87E9590, active 0x87E92A0): SET ->
-// setNotInAI(bool) (+0x134, IObject slot 77); GET -> getNotInAI() (+0x138, slot 78) into the +0xA2
-// bool return member. SET is the lower slot here and GET the higher, the reverse of
-// disableChildren below - IObject's declaration order, not a reading error.
-BF2_CONSOLE_PROPERTY(notInAI, bool, objectManager->getActiveObject(), setNotInAI, getNotInAI, kObjectManagerConsoleTag)
-
-// Object.setLightSourceMask <int> - ConsoleClass251 (exec 0x87E9970, 43 B): argc must be 1 ->
-// getActiveObject()->setLightSourceMask(int) (+0x13C). isObjectActive 0x87E9680: the active test.
-namespace {
-void objectSetLightSourceMask(int mask)
-{
-    objectManager->getActiveObject()->setLightSourceMask(mask);
-}
-} // namespace
-BF2_CONSOLE_METHOD_1_ACTIVE(setLightSourceMask, objectSetLightSourceMask, objectManager->getActiveObject() != 0, int, kObjectManagerConsoleTag)
-
-// Object.disableChildren - ConsoleClass253 (base 0x8B1CA20, exec 0x87EA270, active 0x87E9F80):
-// SET -> setDisableChildren(bool) (+0x148, IObject slot 82); GET -> getDisableChildren() (+0x144,
-// slot 81). No null guard in either arm - it dereferences what isObjectActive vouched for, the
-// block's majority behaviour.
-BF2_CONSOLE_PROPERTY(disableChildren, bool, objectManager->getActiveObject(), setDisableChildren, getDisableChildren, kObjectManagerConsoleTag)
-
-// Object.setIsDisabledRecursive <bool> - dedicated PE ctor sub_6CDB10 (vtable off_7FDB20, m_type = 0,
-// argc 1, arg "bool", return "void", m_isDynamic = 0). isObjectActive sub_6CDC00 selects flag 1 and
-// returns `getActiveObject() != 0` (ObjectManager vtable +0x90). Executor sub_6CDC90 -> sub_6CC160 ->
-// sub_6D8D80 applies `updateFlags(selector, 0)` to the active object and every descendant, or
-// `updateFlags(0, selector)` when clearing; the walk follows getChild (+0xEC) and the +0x2C sibling
-// link. Selector 1 is OFIsDisabled: the sibling command setIsVisibleRecursive shares the same shape
-// with selector 2 (OFIsVisible), fixing the mapping. `world::updateFlagsRecursive` is that walk.
-namespace {
-void objectSetIsDisabledRecursive(bool disable)
-{
-    const unsigned int mask = IObject::OFIsDisabled;
-    updateFlagsRecursive(objectManager->getActiveObject(),
-                         disable ? mask : 0u, disable ? 0u : mask);
-}
-} // namespace
-BF2_CONSOLE_METHOD_1_STATIC_ACTIVE(setIsDisabledRecursive, objectSetIsDisabledRecursive, objectManager->getActiveObject() != 0, bool, kObjectManagerConsoleTag)
+// ELF ConsoleClass263, executor 0x87ED9F0; BF2.exe constructor 0x7126E2.
+BF2_CONSOLE_METHOD_4_STATIC_ACTIVE(initGrid, consoleObjectInitGrid, objectManager != 0,
+                                   Vec2, Vec2, int, Vec3, kObjectManagerConsoleTag)
+// ELF ConsoleClass266, executor 0x87EDF90; BF2.exe constructor 0x712958.
+BF2_CONSOLE_PROPERTY_FN(isVisible, bool, objectFlagActive(2), objectFlagGet(2), objectFlagSet<2>, kObjectManagerConsoleTag)
+// ELF ConsoleClass270, executor 0x87EE5A0; BF2.exe constructor 0x712B09.
+BF2_CONSOLE_PROPERTY_FN(hasUpdate, bool, objectFlagActive(0x800), objectFlagGet(0x800), objectFlagSet<0x800>, kObjectManagerConsoleTag)
+// ELF ConsoleClass271, executor 0x87EEBB0; BF2.exe constructor 0x712C89.
+BF2_CONSOLE_PROPERTY_FN(hasCollision, bool, objectFlagActive(0x100), objectFlagGet(0x100), objectFlagSet<0x100>, kObjectManagerConsoleTag)
+// ELF ConsoleClass272, executor 0x87EF1C0; BF2.exe constructor 0x712E09.
+BF2_CONSOLE_PROPERTY_FN(isInGrid, bool, objectFlagActive(0x400), objectFlagGet(0x400), objectFlagSet<0x400>, kObjectManagerConsoleTag)
+// ELF ConsoleClass273, executor 0x87EF7D0; BF2.exe constructor 0x712F89.
+BF2_CONSOLE_PROPERTY_FN(isSaveable, bool, objectFlagActive(0x20000), objectFlagGet(0x20000), objectFlagSet<0x20000>, kObjectManagerConsoleTag)
+// ELF ConsoleClass278, executor 0x87F0030; BF2.exe constructor 0x71323A.
+BF2_CONSOLE_METHOD_1_STATIC_ACTIVE(setIsVisibleRecursive, objectFlagRecursiveSet<2>,
+                                   objectFlagActive(2), bool, kObjectManagerConsoleTag)
+// ELF ConsoleClass279, executor 0x87F0430; BF2.exe constructor 0x713340.
+BF2_CONSOLE_METHOD_1_STATIC_ACTIVE(setIsSaveableRecursive, objectFlagRecursiveSet<0x20000>,
+                                   objectFlagActive(0x20000), bool, kObjectManagerConsoleTag)
 
 // Player.active - get or select the active player. Written out rather than through a macro because
 // the two argument counts differ in their return: argc 0 returns the active player, argc 1 sets it
@@ -461,6 +625,25 @@ private:
 static ConsoleClassPlayerCreate s_consolePlayerCreate;
 }
 
+// ELF ConsoleClass438, executor 0x87F7790; BF2.exe constructor 0x714DC3.
+BF2_CONSOLE_METHOD_0_RET_STATIC_ACTIVE(list, playerManager_list, std::string, true, kObjectManagerConsoleTag)
+// ELF ConsoleClass439, executor 0x87F7D40; BF2.exe constructor 0x714E5E.
+BF2_CONSOLE_METHOD_0_1_RET_STATIC_VALUE(saveAll, consolePlayerSaveAll, bool, true,
+                                        std::string, std::string("level/players.con"), kObjectManagerConsoleTag)
+// ELF ConsoleClass440, executor 0x87F8350; BF2.exe constructor 0x714FC7.
+BF2_CONSOLE_PROPERTY_FN(isAi, bool, playerFlagActive(g_playerFlagBit0), playerFlagGet(g_playerFlagBit0), playerIsAiSet, kObjectManagerConsoleTag)
+// ELF ConsoleClass441, executor 0x87F8990; BF2.exe constructor 0x7151B7.
+BF2_CONSOLE_PROPERTY_FN(isNetwork, bool, playerFlagActive(g_playerFlagBit1), playerFlagGet(g_playerFlagBit1), playerIsNetworkSet, kObjectManagerConsoleTag)
+// ELF ConsoleClass442, executor 0x87F8E70; BF2.exe constructor 0x71534B.
+BF2_CONSOLE_PROPERTY_READONLY(name, std::string, playerManager->getActivePlayer() != 0,
+                               playerManager->getActivePlayer()->getName(), kObjectManagerConsoleTag)
+// ELF ConsoleClass443, executor 0x87F93F0; BF2.exe constructor 0x7153FD; seat defaults to -1.
+BF2_CONSOLE_PROPERTY_FN(vehicle, IObject_ptrproxy, playerManager->getActivePlayer() != 0,
+                        consolePlayerVehicleGet(), consolePlayerVehicleSet, kObjectManagerConsoleTag)
+// ELF ConsoleClass444, executor 0x87F9B70; BF2.exe constructor 0x715537; preserves the bool result.
+BF2_CONSOLE_METHOD_2_RET_ACTIVE(setVehicleWithInputId, consolePlayerSetVehicleWithInputId, bool,
+                                playerManager->getActivePlayer() != 0, IObject_ptrproxy, int, kObjectManagerConsoleTag)
+
 // windManager.globalWindSpeed / globalWindDirection - dedicated PE defaults 0x772E9E
 // ("WindManager", access 2, category 0); ctors 0x6C8BD0 / 0x6C8D80 (vtable off_7FC5A8 / off_7FC640,
 // set/get properties, m_isDynamic = 1). isObjectActive 0x6C8E80 is `dword_89AE54 != 0` (windManager);
@@ -482,36 +665,14 @@ BF2_CONSOLE_PROPERTY_FN(globalWindDirection, Vec3, activeWindManager() != 0,
                         activeWindManager()->getGlobalWindDirection(), setGlobalWindDirection,
                         kObjectManagerConsoleTag)
 
-// objectTemplate.name / objectTemplate.list - dedicated PE defaults 0x7733DE ("ObjectTemplate",
-// access 2, category 0); both registered on the objectManager/world-Module list (0x89B270).
+// objectTemplate.name - dedicated PE defaults 0x7733DE ("ObjectTemplate", access 2, category 0),
+// registered on the objectManager/world-Module list (0x89B270). list belongs to ToolObject.
 namespace {
 IObjectTemplate* activeObjectTemplate()
 {
     return objectTemplateManager->getActiveObjectTemplate();   // +0x50
 }
 
-// Newline-joined names of every registered template whose name starts with filter (all of them when
-// filter is empty), matching PE helper 0x6F1200's iteration of objectTemplateManager +52.
-std::string objectTemplateList(const std::string& filter)
-{
-    std::string result;
-    std::list<IObjectTemplate*>* templates = objectTemplateManager->getGlobalTemplateList();   // +0x64
-    if (!templates)
-        return result;
-    for (std::list<IObjectTemplate*>::const_iterator it = templates->begin(); it != templates->end(); ++it)
-    {
-        IObjectTemplate* t = *it;
-        if (!t)
-            continue;
-        const std::string& name = t->getName();                // +0x28
-        if (name.compare(0, filter.size(), filter) == 0)
-        {
-            result += name;
-            result += "\n";
-        }
-    }
-    return result;
-}
 } // namespace
 
 BF2_CONSOLE_OBJECT("objectTemplate", 2, 0)
@@ -560,48 +721,6 @@ private:
     std::string m_returnValue;
 };
 static ConsoleClassObjectTemplateName s_consoleObjectTemplateName;
-} // namespace
-
-// ctor 0x6D4140 (vtable off_7FFE28, method, argc 0..1, arg std::string, returns std::string,
-// m_isDynamic = 0). isObjectActive 0x4921F0 is unconditionally true; executor 0x6D5A70 forwards the
-// argument (empty when omitted) to the template-list helper.
-namespace {
-class ConsoleClassObjectTemplateList : public ConsoleObjectBaseImpl
-{
-public:
-    ConsoleClassObjectTemplateList()
-    {
-        m_objectName = consoleDefaultName();
-        m_access = consoleDefaultAccess();
-        m_category = consoleDefaultCategory();
-        m_functionName = "list";
-        m_type = 0;
-        m_minNoArgs = 0;
-        m_maxNoArgs = 1;
-        m_returnType = "std::string";
-        m_hasReturnValue = false;
-        m_isDynamic = false;
-        m_argTypes[0] = "std::string";
-        m_argNeedsConversion[0] = 0;
-        consoleBindingList(kObjectManagerConsoleTag).push_back(this);
-    }
-    bool isObjectActive() const override { return true; }
-    void executeObjectMethod() override
-    {
-        if (m_argCount > 1) return;
-        std::string filter;
-        if (m_argCount == 1)
-            filter = BF2_CC_ARG(std::string, 0);
-        m_hasReturnValue = true;
-        m_returnValue = objectTemplateList(filter);
-    }
-    void setArgFromString(int index, const std::string& value) override { BF2_CC_CONVERT(std::string, 1) }
-    BF2_CC_RETURN_AS_STRING
-    BF2_CC_COMMON_HOOKS
-private:
-    std::string m_returnValue;
-};
-static ConsoleClassObjectTemplateList s_consoleObjectTemplateList;
 } // namespace
 
 // Handed to the console registry by world::Module::init, the way the original registers 0x8B1B944.

@@ -8,6 +8,7 @@ namespace dice {
 namespace hfe {
 
 // ELF 0x498870; bf2 0x83B4FE0. Both images retain the intermediate rotation values.
+// BF2Audio.dll 0x1000D260.
 Mat3& Mat3::setInverse(const Mat3& source)
 {
     const float r00 = source.m[0];
@@ -27,6 +28,7 @@ Mat3& Mat3::setInverse(const Mat3& source)
 }
 
 // ELF 0x4988E0; bf2 0x83B5040.
+// BF2Audio.dll 0x1000D2B0.
 Mat3& Mat3::mult(const Mat3& lhs, const Mat3& rhs)
 {
     m[0] = rhs.m[0] * lhs.m[0] + rhs.m[3] * lhs.m[1];
@@ -41,6 +43,7 @@ Mat3& Mat3::mult(const Mat3& lhs, const Mat3& rhs)
 }
 
 // ELF 0x498990; bf2 0x83B50E0.
+// BF2Audio.dll 0x1000D340.
 Mat3& Mat3::fullMult(const Mat3& lhs, const Mat3& rhs)
 {
     for (int column = 0; column < 3; ++column)
@@ -52,6 +55,7 @@ Mat3& Mat3::fullMult(const Mat3& lhs, const Mat3& rhs)
 }
 
 // ELF 0x498A90; bf2 0x83B51E0.
+// BF2Audio.dll 0x1000D430.
 Mat3& Mat3::rotMult(const Mat3& lhs, const Mat3& rhs)
 {
     m[0] = rhs.m[0] * lhs.m[0] + rhs.m[3] * lhs.m[1];
@@ -62,6 +66,7 @@ Mat3& Mat3::rotMult(const Mat3& lhs, const Mat3& rhs)
 }
 
 // ELF 0x498AF0; bf2 0x83B5240. A full product returned by value.
+// BF2Audio.dll 0x1000D480.
 Mat3 Mat3::operator*(const Mat3& rhs) const
 {
     Mat3 result = {};

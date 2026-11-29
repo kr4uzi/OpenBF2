@@ -1489,6 +1489,40 @@ bool GameServer::destroyObject(world::IObject* object)
     return Game::destroyObject(object);
 }
 
+// ELF 0x080AFF80: truncate the id before lookup, then use the virtual object overload.
+bool GameServer::destroyObject(int networkId)
+{
+    world::IObject* object = io::networkManager->getObject(static_cast<unsigned short>(networkId));
+    return destroyObject(object);
+}
+
+// ELF 0x080B22F0 / 0x080B2360. These entry points only traverse clients or perform a lookup.
+void GameServer::authDrm(int connectionId)
+{
+    if (connectionId == -1)
+    {
+        for (std::map<unsigned char, IClientConnection*>::iterator it = m_connections.begin();
+             it != m_connections.end(); ++it)
+        {
+        }
+    }
+    else
+        getClient(connectionId);
+}
+
+void GameServer::authXPack(int connectionId)
+{
+    if (connectionId == -1)
+    {
+        for (std::map<unsigned char, IClientConnection*>::iterator it = m_connections.begin();
+             it != m_connections.end(); ++it)
+        {
+        }
+    }
+    else
+        getClient(connectionId);
+}
+
 namespace {
 // The spam notice a hosted game shows its own human player when the radio filter refuses one of
 // their messages: the shared "spam" game-info line, then the localized seconds-left chat line.
@@ -2102,6 +2136,25 @@ void GameServer::removeGhost(io::NetworkableDescriptor* descriptor)
     for (std::map<unsigned char, IClientConnection*>::iterator it = m_connections.begin();
          it != m_connections.end(); ++it)
         ghostManagerRemoveGhostObject(it->second, descriptor);
+}
+
+// ELF 0x080B09D0: remove this object's ghosts, then visit its child and sibling.
+void GameServer::removeGhostRecursive(world::IObject* object)
+{
+    if (object)
+    {
+        io::INetworkable* networkable = object->getNetworkable();
+        if (networkable && networkable->m_networkableId != 0)
+        {
+            io::NetworkableDescriptor* descriptor =
+                io::networkManager->getDescriptor(networkable->m_networkableId);
+            for (std::map<unsigned char, IClientConnection*>::iterator it = m_connections.begin();
+                 it != m_connections.end(); ++it)
+                ghostManagerRemoveGhostObject(it->second, descriptor);
+        }
+        removeGhostRecursive(object->getChild());
+        removeGhostRecursive(object->getSibling());
+    }
 }
 void GameServer::addStaticGhost(io::NetworkableDescriptor* descriptor)
 {
@@ -3274,7 +3327,7 @@ void GameServer::processGameStateAndSendPackets(float dt)
 bool GameServer::isRecordingDemo() const
 {
     if (m_demoRecorder)
-        return m_demoRecorder->isOpenForRecord();               // [FRONTIER] - DemoRecorder is declaration-only
+        return m_demoRecorder->isOpenForRecord();               // ELF 0x080B5BE4 -> 0x08151510
     return false;
 }
 

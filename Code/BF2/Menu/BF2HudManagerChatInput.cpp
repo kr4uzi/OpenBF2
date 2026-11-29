@@ -26,6 +26,7 @@ namespace dice { namespace hfe { extern IBase* squadManager; namespace hud {
 namespace {
 // Expression helper for PE7B371D..373A /7B3980..399D, not a separate retail
 // method. Keep the x87 subtraction, truncation and saved rounding control.
+// The PE stores a qword then consumes its low dword; this helper currently converts to int directly.
 int chatSecondsRemaining(double deadline, double now)
 {
 #if defined(_WIN32)
@@ -76,6 +77,7 @@ void displayChatSpam(BF2HudManager* hud, world::IPlayer* player)
 }
 }
 
+// BF2.exe 0x007B3530.
 bool BF2HudManager::sendSayAll() // 7B3530, complete209 instructions
 {
     world::IPlayer* player = world::playerManager->getLocalHumanPlayer();
@@ -108,6 +110,7 @@ bool BF2HudManager::sendSayAll() // 7B3530, complete209 instructions
     return true;
 }
 
+// BF2.exe 0x007B37C0.
 bool BF2HudManager::sendSayTeam() // 7B37C0, complete190 instructions
 {
     world::IPlayer* player = world::playerManager->getLocalHumanPlayer();
@@ -142,6 +145,7 @@ bool BF2HudManager::sendSayTeam() // 7B37C0, complete190 instructions
     return true;
 }
 
+// BF2.exe 0x007B3A20.
 bool BF2HudManager::sendSaySquad()
 {
     std::wstring message(L"");
@@ -184,6 +188,7 @@ bool BF2HudManager::sendSaySquad()
     return true;
 }
 
+// BF2.exe 0x007B3360
 void BF2HudManager::toggleSayAll(bool alternateInput)
 {
     if (m_field0b0 && m_field081) {
@@ -196,6 +201,7 @@ void BF2HudManager::toggleSayAll(bool alternateInput)
     m_field0b0 = true;
     m_field081 = true;
 }
+// BF2.exe 0x007B33F0
 void BF2HudManager::toggleSayTeam(bool alternateInput)
 {
     if (m_field0b1 && m_field081) {
@@ -208,6 +214,7 @@ void BF2HudManager::toggleSayTeam(bool alternateInput)
     m_field0b1 = true;
     m_field081 = true;
 }
+// BF2.exe 0x007B3480
 void BF2HudManager::toggleSaySquad(bool alternateInput)
 {
     if (m_field0b2 && m_field081) {
@@ -223,6 +230,7 @@ void BF2HudManager::toggleSaySquad(bool alternateInput)
         m_field081 = true;
     }
 }
+// BF2.exe 0x007B3E20
 bool BF2HudManager::closeChat()
 {
     m_field104->setBool("SayAllShow", false);
@@ -243,6 +251,7 @@ bool BF2HudManager::closeChat()
     m_field081 = false;
     return true;
 }
+// BF2.exe 0x007B3F40.
 bool BF2HudManager::processChatInput(io::GameInput& input, int ignoredCharacter,
                                    meme::BfEditData* edit)
 {
@@ -291,6 +300,7 @@ bool BF2HudManager::processChatInput(io::GameInput& input, int ignoredCharacter,
     }
     return enter;
 }
+// BF2.exe 0x007B13A0
 void BF2HudManager::setSquadEditText(std::string text)
 {
     m_field0e0->clear(ref2System);
@@ -298,17 +308,20 @@ void BF2HudManager::setSquadEditText(std::string text)
     const int length = static_cast<int>(std::strlen(text.c_str()));
     m_field0e0->setCursorPosition(length); // reload after Data callbacks; no node guard
 }
+// BF2.exe 0x007B1410
 std::string BF2HudManager::getSquadEditText()
 {
     getString(m_field0dc, m_field0c0);
     return m_field0c0;
 }
+// BF2.exe 0x007B15B0
 void BF2HudManager::submitSquadCreate()
 {
     createSquad(m_field0c0);
     closeChat();
     m_field0c0 = "";
 }
+// BF2.exe 0x007B1150
 void BF2HudManager::prepareSquadCreate(bool clear)
 {
     if (clear) {
@@ -321,6 +334,7 @@ void BF2HudManager::prepareSquadCreate(bool clear)
     setSquadCreateActive(false);
 }
 // Selects the squad-name edit control and discards console characters queued before the selection.
+// BF2.exe 0x007B11E0
 void BF2HudManager::selectSquadCreateName()
 {
     setMode(13, true);                           // +1DC
@@ -331,6 +345,7 @@ void BF2HudManager::selectSquadCreateName()
     consoleCharCount = 0;                        // ds:9FFC90
     consoleCharRead = consoleCharWrite;          // ds:9FFC94 <- ds:9FFC98
 }
+// BF2.exe 0x007B1240
 void BF2HudManager::prepareSquadRename(bool active)
 {
     world::IPlayer* player = world::playerManager->getLocalHumanPlayer();

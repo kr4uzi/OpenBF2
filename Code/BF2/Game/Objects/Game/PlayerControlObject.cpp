@@ -113,6 +113,42 @@ extern IBase* materialManager; // Core/Globals.cpp, ELF 8AD2820 / PE 861820.
 
 extern IBase* heightmapCluster;                  // ds:0x8ABAF24 - Core/Globals.cpp
 
+// ELF 0x081991E0: traverses siblings before children and fetches a nonnull child twice.
+void debug(IObject* object)
+{
+    if (object_detail::LayoutAccess::sibling(object))
+        debug(object_detail::LayoutAccess::sibling(object));
+    if (object->getChild())
+        debug(object->getChild());
+}
+
+// ELF 0x0819C5A0: applies server damage to each soldier in the child/sibling tree.
+void damageAllAttachedSoldiers(IObject* object, float damage)
+{
+    if (object && gameLogic->isServer())
+    {
+        do
+        {
+            if (object_detail::LayoutAccess::objectTemplate(object)->getClassID()
+                == CID_SoldierTemplate)
+            {
+                const Vec3 direction = {0.0f, 1.0f, 0.0f};
+                const Vec3 position = object->getAbsolutePosition();
+                gameLogic->giveDamage(object, damage, 0, 0, 0, -1, 0, 0,
+                                      position, direction, -1, false, true, false);
+            }
+            damageAllAttachedSoldiers(object->getChild(), damage);
+            object = object_detail::LayoutAccess::sibling(object);
+        } while (object);
+    }
+}
+
+// ELF 0x0819DD50: the optional carrier is at +0x28C, its material at +0x08.
+int PlayerControlObject::getContactMaterial() const
+{
+    return m_groundContactSound ? m_groundContactSound->m_material : 0;
+}
+
 
 // Shared initialization helpers.
 void postInitPcoId(IObject* root);
@@ -1325,6 +1361,7 @@ void PlayerControlObject::setProperKitGeometry()
     }
 }
 
+// BF2.exe 0x005FAA10.
 void PlayerControlObject::handleUpdate(float deltaTime, unsigned int flags)
 {
     // 1.

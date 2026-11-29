@@ -162,6 +162,7 @@ private:
 };
 
 // Dedicated images have no active menu and return false.
+// BF2.exe 0x00403130.
 bool BF2Engine::getMenuActive() const
 {
 #if DEDICATED
@@ -570,6 +571,7 @@ bool s_activateMenuOnFrame1 = true;    // byte_96E3A4: mainLoop's first-frame lo
 
 //  / 0x403060 - the menu-pause bookkeeping. `this` in the binary is the heap int the ELF
 // calls dwordD0 (savedPauseState), NOT the engine; -1 means "we did not pause". [INFERRED] names.
+// BF2.exe 0x00403060.
 void restoreMenuPause(int& state)
 {
     if (game)
@@ -591,6 +593,7 @@ void restoreMenuPause(int& state)
     state = -1;
 }
 
+// BF2.exe 0x004038A0.
 void updateMenuPause(int& state, bool menuUp)
 {
     if (!game) { restoreMenuPause(state); return; }
@@ -3143,6 +3146,7 @@ void BF2Engine::shutdownAI()
 // When movies are enabled and none is playing, tries queued movies until one opens.
 // Releases failed players and preserves the selected entry's movie flag. Dedicated
 // images have no movie/UI effect.
+// BF2.exe 0x00407CB0.
 void BF2Engine::checkMovie()
 {
 #if !DEDICATED

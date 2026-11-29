@@ -1717,6 +1717,36 @@ DamageEffects* ArmorGLComp::getEffect(int /*state*/)
     return found->second;
 }
 
+// ELF 0x0821AD50: nonpositive states use exact lookup/fallback; positive states scan backwards.
+DamageEffects* ArmorGLComp::getWreckEffect(int state)
+{
+    if (!m_wreckEffects || m_wreckEffects->empty())
+        return 0;
+    if (state <= 0)
+    {
+        std::map<int, DamageEffects*>::iterator it = m_wreckEffects->find(state);
+        if (it == m_wreckEffects->end())
+        {
+            it = m_wreckEffects->find(0);
+            if (it == m_wreckEffects->end())
+                return 0;
+        }
+        return it->second;
+    }
+    if (m_wreckEffects->rbegin()->first < state)
+        return 0;
+
+    std::map<int, DamageEffects*>::reverse_iterator found = m_wreckEffects->rbegin();
+    for (std::map<int, DamageEffects*>::reverse_iterator it = m_wreckEffects->rbegin();
+         it != m_wreckEffects->rend(); ++it)
+    {
+        if (it->first < state)
+            break;
+        found = it;
+    }
+    return found->second;
+}
+
 // Plays newly selected damage-state effects after the client gate, suppressing duplicate results.
 // Intact effects attach to the owner and are tracked; destroyed-state effects use world transforms,
 // retain their own lifetime and are untracked. Template/position/rotation lists must remain parallel.

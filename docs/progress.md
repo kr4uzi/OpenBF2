@@ -1,25 +1,86 @@
 # Reconstruction progress
 
-This page is generated from the repository's five function ledgers by `python3 tools/tracks/progress.py`. The first four count retail functions with source bodies; the client ledger records client-behaviour review verdicts. These are inventories, not proof of equivalent behaviour, working gameplay or a percentage of the whole engine.
+This page is generated from the function ledgers, client source-body table and original binary inventory by `python3 tools/tracks/progress.py`. These are inventories, not proof of equivalent behaviour or working gameplay.
+
+## Original binary inventory
+
+Recovered means a source body exists and is tied to the original function. Deliberate replacements are shown separately. Neither count establishes that a body was compared or tested. Compiler-emitted functions, library code, jump stubs, stops and open rows are separate categories. Counts are function rows, not a percentage of the game.
+
+| Image | Platform | Functions | Recovered body | Deliberate replacement | Compiler-emitted (generated) | Library | Jump stubs (skip) | Stops | Open | Tied / untied | Client review verdicts |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| bf2 | Linux ia-32 | 48,733 | 37,773 | 47 | 4,435 | 3,071 | 3,141 | 19 | 247 | — | — |
+| libaidll.so | Linux ia-32 | 12,170 | 10,961 | 0 | 0 | 1,209 | 0 | 0 | 0 | — | — |
+| BF2.exe | Windows ia-32 | 39,197 | 13,967 | 43 | 10,389 | 3,027 | 0 | 19 | 11,752 | 27,445 / 11,752 | none: 15,487; todo: 17,628; present: 4,398; gap: 710; deliberate: 29; cannot-tell: 258; client-tu: 49; skipped: 638 |
+| RendDX9.dll | Windows ia-32 | 9,762 | 5,680 | 89 | 1,346 | 1,938 | 76 | 3 | 630 | — | — |
+| SwiffPlayer.dll | Windows ia-32 | 2,168 | 1,940 | 85 | 0 | 0 | 0 | 3 | 140 | — | — |
+| BF2Audio.dll | Windows ia-32 | 1,732 | 419 | 4 | 174 | 855 | 144 | 0 | 136 | — | — |
+| BF2VoipServer.dll | Windows ia-32 | 1,222 | 287 | 4 | 405 | 224 | 71 | 2 | 229 | — | — |
+| BF2VoipServer.exe | Windows ia-32 | 1,370 | 197 | 2 | 453 | 276 | 82 | 0 | 360 | — | — |
+| TextureAtlasBuilder.dll | Windows ia-32 | 214 | 61 | 0 | 27 | 103 | 18 | 0 | 5 | — | — |
+| Memory.dll | Windows ia-32 | 157 | 91 | 0 | 11 | 38 | 17 | 0 | 0 | — | — |
+| BF2ServerLauncher.exe | Windows ia-32 | 6,882 | 0 | 0 | 1,720 | 130 | 443 | 0 | 4,589 | — | — |
+
+BF2.exe body figures come from the separate [source-body table](tracks/client/bodies.csv) and [its evidence and conflict summary](tracks/client/bodies-summary.md). The [class-slot remainder](tracks/client/class-slots-summary.md) accounts for untied same-as-server functions still present in class tables. Tied includes body, stop, compiler and library classifications; it does not mean recovered body. Last-priority `review` evidence uses recorded present/deliberate verdicts separately from mechanical binary ties; its counts are in the body summary. A tied server symbol establishes the available source body, not coverage of all client-specific behaviour.
+
+Open rows of the small Windows binaries mostly mean **not tied to source yet**; they have not been shown to lack implementations. `skip` is the ledger's existing stub/skip classification; older ledgers also put some CRT or compiler helpers there. For RendDX9.dll, the top table also counts `todo` attribution classes `stl` and `crt` as Library and `compiler` as Compiler-emitted; Open contains the remaining classes. The renderer ledger itself is unchanged. Other images' `generated` column counts only explicit generated statuses. Bot AI `skip-lib` counts as library; `skip-debug` remains open. Subset ledgers are excluded from this table's image totals.
+
+Other original builds and files (from [binaries.csv](tracks/binaries.csv)):
+
+| Image | Platform | Scope | Twin of | Note |
+| --- | --- | --- | --- | --- |
+| BF2Editor.exe | Windows ia-32 editor | not measured |  | Editor program; function lists not made yet. |
+| EditorRendDX9.dll | Windows ia-32 editor | not measured |  | Editor renderer library; function lists not made yet. |
+| Other editor libraries | Windows ia-32 editor | not measured |  | Editor libraries; function lists not made yet. |
+| Bf2_w32ded.exe | Windows ia-32 | twin | bf2; BF2.exe | Dedicated server build of shared engine code. |
+| AIDLL.dll | Windows ia-32 | twin | libaidll.so | Client AI build. |
+| AIDLL_w32ded.dll | Windows ia-32 | twin | libaidll.so | Dedicated AI build. |
+| BF2VoipServer_w32ded.dll | Windows ia-32 | twin | BF2VoipServer.dll | Dedicated voice server library build. |
+| BF2VoipServer_w32ded.exe | Windows ia-32 | twin | BF2VoipServer.exe | Dedicated voice server program build. |
+| Memory_w32ded.dll | Windows ia-32 | twin | Memory.dll | Dedicated memory library build. |
+| RendDX9x2.dll | Windows ia-32 | twin | RendDX9.dll | Alternate renderer build. |
+| bf2 | Linux amd-64 | twin | bf2 (Linux ia-32) | 64-bit dedicated server build. |
+| libaidll.so | Linux amd-64 | twin | libaidll.so (Linux ia-32) | 64-bit AI library build. |
+| libdice_py.so | Linux amd-64 | twin | libdice_py.so (Linux ia-32) | 64-bit Python interpreter build. |
+| libdice_py.so | Linux ia-32 | library |  | Python 2.3 interpreter. |
+| dice_py.dll | Windows ia-32 | library |  | Python 2.3 interpreter. |
+| BF2OpenAL.dll | Windows ia-32 | library |  | OpenAL audio runtime. |
+| binkw32.dll | Windows ia-32 | library |  | Bink video and audio runtime. |
+| d3dx9_24.dll | Windows ia-32 | library |  | DirectX 9 D3DX helper runtime version 24. |
+| d3dx9_25.dll | Windows ia-32 | library |  | DirectX 9 D3DX helper runtime version 25. |
+| zlib122.dll | Windows ia-32 | library |  | zlib 1.2.2 compression library. |
+| MFC71.dll | Windows ia-32 | library |  | Microsoft Foundation Classes 7.1 runtime. |
+| mfc70.dll | Windows ia-32 | library |  | Microsoft Foundation Classes 7.0 runtime. |
+| msvc*.dll | Windows ia-32 | library |  | Microsoft Visual C and C++ runtime libraries. |
+| dbghelp.dll | Windows ia-32 | library |  | Microsoft debugging and symbol helper library. |
+| vtuneapi.dll | Windows ia-32 | library |  | Intel VTune profiling API library. |
+| ihdl.dll | Windows ia-32 | library |  | Novint HDAL haptic device runtime. |
+| PunkBuster files | Windows and Linux | library |  | PunkBuster anti-cheat client and server components (pbcl/pbsv and associated files). |
+| PCRegExp.dll | Windows ia-32 | none |  | Small helper library; not measured. |
+| FireWallDLL.dll | Windows ia-32 | none |  | Small helper library; not measured. |
+| CoreDLL.dll | Windows ia-32 | none |  | Small helper library; not measured. |
+| NovintHFX.dll | Windows ia-32 | none |  | Small Novint haptic effects helper library; not measured. |
+| SD04xx.dll | Windows ia-32 | none |  | Language resources only; no code. |
+| SD08xx.dll | Windows ia-32 | none |  | Language resources only; no code. |
+| BF2VoiceSetup.exe | Windows ia-32 | none |  | Voice setup program; not part of the project. |
 
 ## Ledger summary
 
 | Part | Retail image | Functions | Functions with a source body | Deliberate replacements | Stops | Library or compiler code | Open functions | Open share of retail bytes |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Bot AI | libaidll.so | 12,170 | 10,961 | 0 | 0 | 1,209 | 0 | 0.0% |
-| Renderer | RendDX9.dll | 9,762 | 5,678 | 88 | 3 | 76 | 3,917 | 25.8% |
+| Renderer | RendDX9.dll | 9,762 | 5,680 | 89 | 3 | 76 | 3,914 | 25.8% |
 | Menu player | SwiffPlayer.dll | 2,168 | 1,940 | 85 | 3 | 0 | 140 | 1.0% |
-| Server network, files, console | bf2 | 1,882 | 1,434 | 4 | 2 | 0 | 442 | 18.6% |
-| Client program | BF2.exe | 39,197 | Not measured | 29 | Not measured | 2,671 | 19,234 | 44.1% |
+| Server network, files, console | bf2 | 1,882 | 1,667 | 4 | 0 | 0 | 211 | 2.3% |
+| Client program | BF2.exe | 39,197 | 13,967 | 43 | 19 | 2,671 | 19,234 | 44.1% |
 
 Key (the ledgers' own words):
 
 - Bot AI: source body = `done`; stops = `stop`; library/compiler = `skip-lib`; open = `todo` + `skip-debug` (debug-drawing code set aside).
 - Renderer and server: source body = `done`; deliberate replacements = `chosen`; stops = `stop`; library/compiler = `skip`; open = `todo`.
 - Menu player: source body = `done`; deliberate replacements = `chosen`; stops = `stop`; open = `todo` + `unattributed` (no established attribution). No separate library/compiler status exists.
-- Client: deliberate replacements = `deliberate`; library/compiler = kind `lib`; open review work = `todo` + `gap` + `cannot-tell` + `skipped`. These are review categories; source-body and stop counts are not measured. `present` and `client-tu` do not establish a whole-program source-body count.
+- Client: source body, deliberate replacement and stop columns use the separate body table. Library/compiler here retains kind `lib`; open review work = `todo` + `gap` + `cannot-tell` + `skipped`. These review categories can overlap the body columns; use the image inventory above for disjoint body counts. `present` and `client-tu` do not establish a source-body tie.
 
-Open counts exclude the separate stop column in the first four ledgers. Library/compiler counts use only the listed skip statuses, not renderer attribution classes. Bytes are the sum of retail function sizes, not unique image coverage; zero-size functions still count as rows.
+Open counts exclude the separate stop column in the first four ledgers. Library/compiler counts also include explicit `library` and `generated` statuses, not renderer attribution classes. Bytes are the sum of retail function sizes, not unique image coverage; zero-size functions still count as rows.
 
 The renderer row counts only RendDX9.dll; its BF2.exe rows overlap the client ledger and are excluded.
 
@@ -28,9 +89,9 @@ Recorded ledger revisions (generation hashes, not a claim of current-source cove
 | Part | Recorded revision |
 | --- | --- |
 | Bot AI | `327274d9` |
-| Renderer | `327274d9` |
+| Renderer | `6cafc94a` |
 | Menu player | unknown |
-| Server network, files, console | `327274d9` |
+| Server network, files, console | `6cafc94a` |
 | Client program | `e976b82b` |
 
 ## Renderer open rows by attribution
@@ -40,15 +101,15 @@ Only current RendDX9.dll `todo` rows are joined to the attribution table by addr
 | Attribution class | Open rows | Retail bytes |
 | --- | --- | --- |
 | cited | 0 | 0 |
-| matched | 6 | 1,252 |
+| matched | 5 | 1,151 |
 | inlined | 0 | 0 |
-| stl | 227 | 43,093 |
+| stl | 1,933 | 255,565 |
 | crt | 5 | 362 |
-| compiler | 1,322 | 24,779 |
+| compiler | 1,346 | 27,008 |
 | editor | 0 | 0 |
-| missing | 2,353 | 362,342 |
-| No attribution class | 4 | 1,626 |
-| Total | 3,917 | 433,454 |
+| missing | 625 | 148,730 |
+| No attribution class | 0 | 0 |
+| Total | 3,914 | 432,816 |
 
 `missing` means unexplained so far; it has not been shown to be unwritten code.
 
@@ -123,7 +184,7 @@ These are source marker findings from the committed [marker table](tracks/marker
 
 ## Not measured yet
 
-Shared game code (objects, game logic, physics and animation) has no ledger of its own. Sound (BF2Audio and BF2OpenAL), the voice server and the Python host have none either. Some shared functions appear in the existing image ledgers; that does not make a complete inventory of these subsystems.
+The editor program and its libraries have no function lists or ledgers yet. They remain listed as not measured in the original binary inventory.
 
 ## How these numbers are produced
 
@@ -131,6 +192,8 @@ The page and its check read only committed tables and recorded revision lines. R
 
 | Part | Ledger command | Inputs needed to regenerate the ledger |
 | --- | --- | --- |
+| Whole Linux server | `python3 tools/tracks/bf2_ledger.py --binary RETAIL_BF2` | Symbolized retail Linux ia-32 bf2 and source; objdump, c++filt and git. Includes the srv subset. |
+| Small Windows binaries | `python3 tools/tracks/pe_ledger.py --help` | Retail PE images, Ghidra function/range exports and extra-function tables; source and git. Tracks: audio, voip, atlas, memory, launcher. |
 | Bot AI | `python3 tools/ai-reconstruct/build_ledger.py --binary RETAIL_LIBAIDLL` | Symbolized retail Linux ia-32 libaidll.so, source/manifests, console bindings; objdump, c++filt and git. |
 | Renderer | `python3 tools/tracks/rend_ledger.py --export out/rend-ghidra` | Ghidra function exports from retail RendDX9.dll and BF2.exe, source; git. Attribution is a separate committed input (tools/tracks/attrib/). |
 | Menu player | `python3 tools/tracks/swf_align.py --export SWF_EXPORT --history GAMESWF_HISTORY --binary RETAIL_SWIFFPLAYER`, then `python3 tools/tracks/swf_ledger.py` | Retail SwiffPlayer.dll, its Ghidra exports, gameswf svn-r586 and tu-testbed rel-2004-05-12 checkouts, source; objdump. The second command needs out/swf-align tables/provenance plus committed completion overrides. The ledger CSV alone cannot regenerate its summary. |
@@ -151,9 +214,11 @@ Regenerate and check the page and client summary without retail images or networ
 
 ```sh
 python3 tools/tracks/client_ledger.py
+python3 tools/tracks/client_bodies.py
 python3 tools/tracks/progress.py
 python3 tools/tracks/client_ledger.py --check
+python3 tools/tracks/client_bodies.py --check
 python3 tools/tracks/progress.py --check
 ```
 
-The checks validate table contracts and generated text. They do not compare source with retail instructions, update review verdicts, refresh source markers, or test a build or gameplay.
+`progress.py --check` also checks each measured image's expected function count against `binaries.csv`, duplicate addresses within and across ledgers, subset membership (`srv` within `bf2`; executable `rend` rows within `client`) and known statuses. This verifies coverage of the saved function lists, not whether binary analysis found every executable entry point. `client_bodies.py --check` repeats the source scan. The checks do not compare source with retail instructions, update review verdicts, refresh source markers, or test a build or gameplay.

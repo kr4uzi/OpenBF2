@@ -149,6 +149,9 @@ public:
     virtual void  setNeverDrawAs1p(bool);                            // +0x240
     virtual bool  getNeverDrawAs1p() const; // +0x244
 
+    // Tests whether the target type occurs in the watched-type set.
+    bool watchesTargetObjectType(int type) const;
+
 protected:
     // layout, offsets 380..775. BundleTemplate occupies 0..379.
     // +380 is the real IPlayerControlObjectTemplate secondary base vptr (PE +0x22C); C++ supplies it.

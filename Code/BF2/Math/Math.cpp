@@ -28,6 +28,7 @@ void closeMath()
 // ELF 0x49BAC0 / 0x49BB00; bf2 0x83B7F10 / 0x83B7F40.
 PController::PController() { init(0, 0.0f); }
 // ELF 0x49BB40 / 0x49BB80; bf2 0x83B7F70 / 0x83B7F80.
+// BF2.exe 0x006DBDB0: initializes the borrowed target, rate and current value inline.
 PController::PController(const float* target, float rate) { init(target, rate); }
 
 // ELF 0x49BBC0; bf2 0x83B7F90 / PE 0x68D2E0. Constructors forward this initialization.
@@ -42,6 +43,7 @@ void PController::init(const float* target, float rate)
 // Negative steps and rates are accepted.
 // ELF 0x49BC00; bf2 0x83B7FC0. [PLATFORM] The two x87 builds spill different intermediate
 // values around fabs; native float arithmetic follows their shared source-level operations.
+// BF2.exe 0x006DBDE0: FILD steps, FMUL rate, FMUL error; the POSIX arm below keeps ELF ordering.
 void PController::update(int steps)
 {
     if (!m_target)

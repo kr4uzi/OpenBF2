@@ -13,6 +13,11 @@ namespace dice {
 namespace hfe {
 namespace world {
 
+// ELF .bss 0x08AADA00/01/04; BF2.exe 0x009F4A04/05/08.
+bool SoldierTemplate::m_drawSkeleton;
+bool SoldierTemplate::m_drawCollision;
+int SoldierTemplate::m_debugCharacterMode;
+
 // ELF D1 0x81B8A00 (D0 0x81B8B10) / dedicated PE 0x592670 (deleting wrapper
 // ). Both call releaseAnimation first, then destroy soundFilter, geometry3P,
 // geometry1P, another string, and BundleTemplate. The existing typed C++ members
@@ -86,6 +91,7 @@ bool SoldierTemplate::makeScript(io::IStream*)
 
 // , 23 B. The null guard and the exclusive use of the third-person
 // skeleton are identical on both ports; authoring before skeleton3P is therefore silently ignored.
+// BF2.exe 0x005F48F0.
 void SoldierTemplate::setSkeletonCollisionBone(const std::string& name, int material,
                                                 const Vec3& offset, float radius, float length)
 {

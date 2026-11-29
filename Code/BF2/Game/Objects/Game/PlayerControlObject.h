@@ -177,6 +177,8 @@ public:
     virtual void removeVehicleMod(VehicleMod);               // s150 0x819DBE0 -
     virtual int  getVehicleMod(VehicleMod);                  // s151 0x819DC50 -
     virtual const std::string& getSoundFilter() const;       // s152 (the template's string)
+    // Returns the ground-contact material, or zero without a ground-contact sound.
+    int getContactMaterial() const;
     virtual int  getCockpitLod();                            // s153
     virtual int  getCockpitSubGeom();                        // s154
     virtual float getShakeFactor() const;                    // s155
@@ -335,6 +337,11 @@ protected:
     /* 0x3BA */ bool  m_firstGhost;                  // ctor 1
     /* 0x3BB */ char  _pad3BB;
 };
+
+// Walks siblings before children; the starting object must be nonnull.
+void debug(IObject* object);
+// On the server, damages soldiers in the subtree; accepts a null starting object.
+void damageAllAttachedSoldiers(IObject* object, float damage);
 
 } // namespace world
 } // namespace hfe

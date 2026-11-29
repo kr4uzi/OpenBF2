@@ -905,6 +905,7 @@ void Soldier::exitPlayer()
 }
 
 // Removes vehicle kit bonuses and IK attachments after leaving a vehicle, then refreshes weapon state.
+// BF2.exe 0x005AB490.
 void Soldier::onExit()
 {
     typedef object_detail::LayoutAccess L;
@@ -2999,11 +3000,13 @@ bool Soldier::dropKit()
 }
 
 // Stores the manager's template result without a null check.
+// BF2.exe 0x005F4270.
 void SoldierTemplate::animationSystem1P(const std::string& name)
 {
     m_animationSystem1P = animationSystemManagerGet(name);
 }
 
+// BF2.exe 0x005F4290.
 void SoldierTemplate::animationSystem3P(const std::string& name)
 {
     m_animationSystem3P = animationSystemManagerGet(name);
@@ -4394,6 +4397,7 @@ void Soldier::handlePlayerInput(IPlayer* player, const io::PlayerInput& input,
 
 // Prepares this soldier to ride entering: stows equipment, resets aim and applies kit vehicle bonuses.
 // Null does nothing. Existing vehicle use, self-entry and entering another soldier are invalid.
+// BF2.exe 0x005AC9F0.
 void Soldier::onEnter(IObject* entering)
 {
     typedef object_detail::LayoutAccess L;

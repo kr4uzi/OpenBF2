@@ -37,6 +37,7 @@ const float fullTurn = 6.2831855f;
 // The empty-string constant every constructor stores at +28.
 const char* const emptyHudTextureName = "";
 
+// BF2.exe 0x007ACF30
 Bf2PictureNode::Bf2PictureNode(const char* name)
     : PictureNode(0), m_centerSpecified(false), m_centerX(0.0f), m_centerY(0.0f),
       m_name(nullptr), m_rotationBinding(&m_rotation), m_rotation(0.0f),
@@ -53,6 +54,7 @@ Bf2PictureNode::Bf2PictureNode(const char* name)
     m_name = clonePictureName(name);
 }
 
+// BF2.exe 0x007AC9E0
 Bf2PictureNode::~Bf2PictureNode()
 {
     releasePictureName(m_name);
@@ -65,6 +67,7 @@ Bf2PictureNode::~Bf2PictureNode()
         ::operator delete(m_previousTextureName);
 }
 
+// BF2.exe 0x007ACEF0
 TypeDescriptor* Bf2PictureNode::getClassType()
 {
     // Complete eight-slot metadata935108; independent counter A20F4C. Eager
@@ -79,6 +82,7 @@ TypeDescriptor* const registeredBf2PictureNodeType = Bf2PictureNode::getClassTyp
 }
 
 const char* Bf2PictureNode::getName() { return m_name; }
+// BF2.exe 0x007CDFD0
 bool Bf2PictureNode::setName(const char* name)
 {
     releasePictureName(m_name); // retains the shipped free-before-copy aliasing defect
@@ -88,6 +92,7 @@ bool Bf2PictureNode::setName(const char* name)
 bool Bf2PictureNode::slot_0x24() { return true; }
 
 // native +C8..+E8 accessors
+// BF2.exe 0x007AC810
 bool Bf2PictureNode::setTextureNameForHud(const char* name)
 {
     // Pointer identity against the bound name, not a comparison of the text.
@@ -96,20 +101,26 @@ bool Bf2PictureNode::setTextureNameForHud(const char* name)
     m_requestedTextureName = clonePictureName(name);
     return true;
 }
+// BF2.exe 0x007CDFC0
 bool Bf2PictureNode::setTextureForHud(TextureHandle texture)
 { m_texture = texture; return true; }
+// BF2.exe 0x007ACA20
 bool Bf2PictureNode::setSecondaryTextureForHud(TextureHandle texture)
 { m_secondaryTexture = texture; return true; }
+// BF2.exe 0x007AC850
 bool Bf2PictureNode::setTextureNameBindingForHud(const char** binding)
 {
     if (!*binding) return false; // the pointed-to text, not the binding, is checked
     m_textureNameBinding = binding;
     return true;
 }
+// BF2.exe 0x007ACA30
 bool Bf2PictureNode::setRotationBindingForHud(const float* binding)
 { m_rotationBinding = binding; return true; }
+// BF2.exe 0x007ACA40
 bool Bf2PictureNode::setAdditionalRotationForHud(float degrees)
 { m_additionalRotation = degrees; return true; }
+// BF2.exe 0x007ACA50
 bool Bf2PictureNode::setCenterPointForHud(int x, int y)
 {
     m_centerX = static_cast<float>(x);
@@ -117,6 +128,7 @@ bool Bf2PictureNode::setCenterPointForHud(int x, int y)
     m_centerY = static_cast<float>(y);
     return true;
 }
+// BF2.exe 0x007AC7E0
 bool Bf2PictureNode::setBorderForHud(int left, int right, int top, int bottom)
 {
     m_borderLeft = left;
@@ -126,6 +138,7 @@ bool Bf2PictureNode::setBorderForHud(int left, int right, int top, int bottom)
     m_borderBottom = bottom;
     return true;
 }
+// BF2.exe 0x007ACA80
 bool Bf2PictureNode::setBorderColorForHud(float r, float g, float b, float a)
 {
     m_borderRed = r;
@@ -141,6 +154,7 @@ bool dispatchPictureTexture(Bf2PictureNode* node, TextureHandle texture) // 7511
 // loaded names differ, and the comparison source depends on whether a variable
 // texture is bound. Both string compares are plain strcmp on possibly empty
 // text; neither pointer is null-checked.
+// BF2.exe 0x007AC870
 bool Bf2PictureNode::updateSelf(System* system, const NodeState* state,
                                const Rect* bounds, float delta)
 {
@@ -172,6 +186,7 @@ bool Bf2PictureNode::updateSelf(System* system, const NodeState* state,
 // Two quads are built from the same bounds/clip: the picture itself and
 // a scratch quad reused for the four border strips. Rotation is applied to the
 // already-built quads, so the border strips rotate about the same centre.
+// BF2.exe 0x007ACAB0; retail reloads each border thickness between strip callbacks.
 void Bf2PictureNode::paintSelf(System* system, const NodeState* state,
                               const Rect* bounds, const Rect* clip,
                               RenderContext* context)

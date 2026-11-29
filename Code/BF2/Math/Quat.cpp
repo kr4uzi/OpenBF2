@@ -166,5 +166,29 @@ void Quat::slerp(const Quat& a, const Quat& b, float t)
     }
 }
 
+// ELF 0x083B8870: w is excluded from the sign test. Keep input vector components
+// before the stores so either input may alias the output. NaNs take the additive arm.
+void Quat::lerp(const Quat& a, const Quat& b, float t)
+{
+    const float ax = a.x, ay = a.y, az = a.z;
+    const float bx = b.x, by = b.y, bz = b.z;
+    const float dot = ay * by + ax * bx + az * bz;
+    const float scale = 1.0f - t;
+    if (!(dot < 0.0f))
+    {
+        x = ax * scale + bx * t;
+        y = ay * scale + by * t;
+        z = az * scale + bz * t;
+        w = a.w * scale + b.w * t;
+    }
+    else
+    {
+        x = ax * scale - bx * t;
+        y = ay * scale - by * t;
+        z = az * scale - bz * t;
+        w = a.w * scale - b.w * t;
+    }
+}
+
 } // namespace hfe
 } // namespace dice

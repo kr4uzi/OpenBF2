@@ -146,6 +146,7 @@ IBase* GameClient::create(unsigned int iid, IBase* outer)
 // GameClient::GameClient - 4D28D0, 409 B (named). Game::Game first; the three vtable pointers; the
 // scalar members in address order; the two strings; the 0x34-byte allocation; then the two event
 // registrations and, last, the one-byte stats monitor. The order is kept.
+// BF2.exe 0x004D28D0.
 GameClient::GameClient()
     : Game()
     , m_refCount(1)                       // +0xB0
@@ -200,6 +201,7 @@ GameClient::GameClient()
 // pointers are restored, the 0x34-byte object is freed if present, the one-byte monitor is freed
 // unconditionally, the two strings are destroyed, then Game::~Game (444920). No event-handler
 // unregistration here: shutdown() does that.
+// BF2.exe 0x004D2BB0.
 GameClient::~GameClient()
 {
     if (m_checksumContext)                       // the null test, as shipped; the class has no dtor
@@ -221,6 +223,7 @@ int   GameClient::release()
 }
 // : IID_IBase (1) and IID_IGame (120000) answer the object; IID_IGameClient (120002)
 // answers this+0xA8 - with a `this` null test the other two arms lack; anything else null.
+// BF2.exe 0x004D2A70.
 void* GameClient::queryInterface(unsigned int iid) const
 {
     if (iid == IID_IBase || iid == IID_IGame)
@@ -241,6 +244,7 @@ bool GameClient::unload() { return false; }
 // Runs once: releases squads, disables local night vision, unloads logic/players,
 // unregisters static networkables, disconnects, and removes event handlers.
 // A surviving squad-manager reference count triggers the original breakpoint.
+// BF2.exe 0x004D3430.
 void GameClient::shutdown()
 {
     if (m_shutdownComplete)
@@ -268,6 +272,7 @@ void GameClient::shutdown()
 
 // requestDisconnect - 4D1C90, 23 B, the +0x120 slot: the flag (a dword 1) and the reason. update()
 // acts on it next frame; BF2Engine::mainLoop reads it through IGameClient +0x70 and shuts the game.
+// BF2.exe 0x004D1C90.
 void GameClient::requestDisconnect(int reason)
 {
     m_disconnectRequested = true;
@@ -276,6 +281,7 @@ void GameClient::requestDisconnect(int reason)
 
 // Stops gameplay and VO, unloads players/network state, then frees transport,
 // connection, stream, and statistics. Returns the resulting state 4.
+// BF2.exe 0x004D2D60.
 int GameClient::disconnect()
 {
     m_isRunning = false;
@@ -327,6 +333,7 @@ int GameClient::disconnect()
 // readiness first and restores file resolve mode after load success or failure.
 // A restarted demo playback (the recorder's playbackPlaying, PE +0x105) keeps the loaded level
 // and returns true (4D2EAD).
+// BF2.exe 0x004D2E90.
 bool GameClient::load()
 {
     DemoRecorder* const recorder = m_demoRecorder;
@@ -381,6 +388,7 @@ bool GameClient::load()
 // Receives network/demo state, advances fixed simulation steps, updates sound on the
 // last step, then transmits and clears sampled input. A requested disconnect returns
 // false. Demo playback and lightmap rendering use their own receive/update paths.
+// BF2.exe 0x004D5740.
 bool GameClient::update(int steps, float dt)
 {
     bool ok = true;
@@ -556,6 +564,7 @@ void traceLocalSpawnCamera(world::IPlayer* local, bool afterUpdate,
 }
 } // namespace
 
+// BF2.exe 0x005C0260.
 bool GameClient::sampleLocalInput(float dt)
 {
     const bool noQueuedInput = m_playerInputs.size() < 1;            // Game +0x84
@@ -619,6 +628,7 @@ bool GameClient::sampleLocalInput(float dt)
 // Stamps and stores a sampled action, then sends the stored copy through the action
 // manager. Requires the player's action buffer and an initialized connection.
 // [INFERRED] Method name.
+// BF2.exe 0x004D1CB0.
 void GameClient::queueLocalAction(world::IPlayer* player, PlayerAction& action)
 {
     ActionBufferEntry* const entry = player->getActionBuffer()->add(action);   // +0x94, then 5BC4D0
@@ -630,6 +640,7 @@ void GameClient::queueLocalAction(world::IPlayer* player, PlayerAction& action)
 // Uses world time in milliseconds; dt is ignored. Descriptors must contain a first
 // property and networkable because those entries are read before any emptiness check.
 // Repeated vehicle/networkable queries retain their original side effects.
+// BF2.exe 0x004D5460.
 bool GameClient::predictRemoteObjects(float /*dt - DEAD, see the note above*/)
 {
     const float worldTimeMs = static_cast<float>(WorldPref::getWorldTime() * 1000.0);
@@ -686,6 +697,7 @@ bool GameClient::predictRemoteObjects(float /*dt - DEAD, see the note above*/)
 static float s_latchedLocalPosition[3] = { 0.0f, 0.0f, 0.0f };   // ds:0x9ED5D8 / 5DC / 5E0
 static unsigned int s_latchedLocalPositionFlags = 0;             // ds:0x9ED5E4
 
+// BF2.exe 0x005C01A0.
 bool GameClient::stepLocalPrediction(float dt)
 {
     world::objectManager->updateObjectsInGrid();                        // +0xA4
@@ -830,6 +842,7 @@ bool GameClient::stepWorld(float dt)
 // triggers the polling arm. Lightmap work clears the local action buffer.
 static double s_connectionWatchdogTimer = 0.0;
 
+// BF2.exe 0x004D2C10.
 bool GameClient::connectionWatchdog(double delta)
 {
     world::IPlayer* const local = world::playerManager->getLocalHumanPlayer();   // PE +0x30
@@ -882,6 +895,7 @@ bool GameClient::connectionWatchdog(double delta)
 // Drains client packets and connection notifications, returning whether level loading remains active.
 // Packet decode failures request disconnection. PunkBuster packets require the enabled client path.
 // Notification codes 23/24 set a message without disconnecting; 25 disconnects without a reason.
+// BF2.exe 0x004D4EA0.
 bool GameClient::receive(float dt)
 {
     (void) dt;
@@ -989,9 +1003,10 @@ bool GameClient::receive(float dt)
     return !m_abortLoadingLevel;
 }
 
-// Processes packet acknowledgments and sends when the timer or stepped-send flag
+// Processes packet acknowledgments and sends when the timer or a nonzero connection type
 // requires it. Refused acknowledgments disconnect with reason 13; a full buffer
-// forces an immediate send. [UNRESOLVED] Client stepped-send field identity.
+// forces an immediate send.
+// BF2.exe 0x004D34F0.
 void GameClient::transmit(int steps, double delta)
 {
     if (!m_netClient)
@@ -1006,12 +1021,11 @@ void GameClient::transmit(int steps, double delta)
             m_netClient->closeConnection(13);
     }
     m_connection->m_timer1C -= static_cast<float>(delta);
-    // : `steps > 0 && ClientConnection PE +0x118 != 0` - the tree's ELF layout has no name at
-    // the PE's +0x118 (a double, m_pingValue, sits at the ELF's); the timer alone drives the send
-    // until that dword is mapped. [UNRESOLVED]
-    if (m_connection->m_timer1C <= 0.0f)
+    // BF2.exe 4D358E..4D359F calls 5B13D0. Its PE +118 is the connection type,
+    // stored by 5B1380 before copying the six bandwidth values, not the ELF +118 ping double.
+    if (m_connection->m_timer1C <= 0.0f ||
+        (steps > 0 && m_connection->getConnectionType() != 0))
     {
-        (void) steps;
         m_connection->m_timer1C = 1.0f / static_cast<float>(m_connection->m_dword14);
         m_connection->transmitMsgs();                          // its bool is dropped here
         io::BitStream* const packet = m_connection->m_bitStream;   // PE +0x78
@@ -1047,6 +1061,7 @@ void GameClient::transmit(int steps, double delta)
 // Selects client bandwidth settings and notifies the connection; type 6 is ignored.
 // Client and server use different columns of the shared table. This also resets
 // interpolation and extrapolation timing through the [CHOSEN] NetworkManager setters.
+// BF2.exe 0x004D3F00.
 void GameClient::setConnectionType(int type)
 {
     if (type == 6)
@@ -1070,6 +1085,7 @@ void GameClient::setConnectionType(int type)
 // say - 4D1FB0, 107 B. The local player's id (-1 without one) and the connection's StringManager:
 // enqueueString(m_currentChannel, ChannelMessageType 2, localId, text, -1 (dword_970514), m_currentFlags).
 // Always true.
+// BF2.exe 0x004D1FB0.
 bool GameClient::say(const std::string& text)
 {
     int localId = -1;
@@ -1087,6 +1103,7 @@ bool GameClient::say(const std::string& text)
 // updates the HUD notice unless bypassSpamCheck is set. Preserve the distinct
 // team/id query order for event construction and local playback. gameInfoMessage
 // retains its duplicate argument store and swapped sender/team playback arguments.
+// BF2.exe 0x004D2020.
 bool GameClient::radioMessage(TargetChannel channel, const std::string& message,
                               world::IPlayer* player, unsigned int extra,
                               bool localPlayback, bool bypassSpamCheck)
@@ -1148,6 +1165,7 @@ bool GameClient::radioMessage(TargetChannel channel, const std::string& message,
     return true;
 }
 
+// BF2.exe 0x004D2280.
 bool GameClient::radioMessageFromPlayer(TargetChannel channel, const std::string& message,
                                         unsigned int playerId, unsigned int extra,
                                         bool localPlayback, bool bypassSpamCheck)
@@ -1263,6 +1281,7 @@ world::IObject* GameClient::createObjectOnAllClients(const world::IObjectTemplat
 // The six send* slots - 4D2B40 (event only) and 4D2B70 (id, event), each folded three ways: with a
 // NetClient AND a connection the event goes to the connection's GameEventManager::addEvent (PE
 // +0x38); otherwise it is released (+0x08). The id is never read on the client.
+// BF2.exe 0x004D2B40.
 void GameClient::sendGameEventToAllPlaying(GameEvent* event)
 {
     if (m_netClient && m_connection)
@@ -1272,6 +1291,7 @@ void GameClient::sendGameEventToAllPlaying(GameEvent* event)
 }
 void GameClient::sendGameEventIfPlaying(unsigned int, GameEvent* event)     { sendGameEventToAllPlaying(event); }
 void GameClient::sendGameEventToAll(GameEvent* event)                       { sendGameEventToAllPlaying(event); }
+// BF2.exe 0x004D2B70.
 void GameClient::sendGameEvent(unsigned int, GameEvent* event)              { sendGameEventToAllPlaying(event); }
 void GameClient::sendGameEventToAllConnected(GameEvent* event)              { sendGameEventToAllPlaying(event); }
 void GameClient::sendGameEventIfConnected(unsigned int, GameEvent* event)   { sendGameEventToAllPlaying(event); }
@@ -1535,12 +1555,14 @@ void GameClient::addTextToChatWindow(const char* text)
     const std::string narrow(text);
     hudManager->addServerChat(toWideString(narrow), 0);
 }
+// BF2.exe 0x004D2AD0.
 bool GameClient::isPunkBusterEnabled() const { return m_punkBuster; }         // : +0x159
 StatsMonitor* GameClient::getStatsMonitor() const { return m_statsMonitor; }  // : +0x14C
 
 // Clears player visual effects, destroys/exits the current vehicle, announces the
 // disconnect, unregisters network/player state, and deletes the player. Null is ignored;
 // vehicle transitions retain debugger breaks when the expected free camera is absent.
+// BF2.exe 0x004D39D0.
 void GameClient::destroyPlayer(world::IPlayer* player)
 {
     if (!player)
@@ -1589,6 +1611,7 @@ void GameClient::destroyPlayer(world::IPlayer* player)
 // The tick resets world time; each replay advances it. Repeated state and vehicle queries
 // retain their side effects. This implementation zero-initializes the full PlayerInput,
 // including trailing bytes the retail client leaves uninitialized.
+// BF2.exe 0x004D4B30.
 bool GameClient::handleControlObjectState(io::BitStream*, unsigned short networkableId,
                                           int acknowledgedIndex, unsigned int tick, float deltaTime)
 {
@@ -1645,6 +1668,7 @@ bool GameClient::handleControlObjectState(io::BitStream*, unsigned short network
 
 // Prepares demo playback with infantry controls, a mode-2 connection, static
 // networkables, and client statistics. Returns false if connection setup fails.
+// BF2.exe 0x004D41C0.
 bool GameClient::playDemo(DemoRecorder* recorder)
 {
     static_cast<io::IInputManager*>(io::inputManager)
@@ -1682,6 +1706,7 @@ bool GameClient::playDemo(DemoRecorder* recorder)
 // Challenge generation must supply its terminator within the ten-byte buffer.
 // The response field is XORed as received; this constructor's zero initialization
 // differs from retail's uninitialized field, which the server does not read.
+// BF2.exe 0x004D1CF0.
 void GameClient::handleChallenge(ChallengeEvent* event)
 {
     // 1..4 - the base game's answer. No null test on the allocation; see the block above.
@@ -1747,6 +1772,7 @@ void GameClient::handleChallenge(ChallengeEvent* event)
 // Starts a connection attempt and creates client session state on success.
 // Returns 1 for an initiated join, translated failure codes otherwise; an existing NetClient refuses retry.
 // Timeout seconds are truncated to milliseconds before forwarding.
+// BF2.exe 0x004D46F0.
 int GameClient::joinServer(const std::string& address, int port, const std::string& password,
                            float timeoutSeconds, bool punkBuster)
 {
@@ -1816,6 +1842,7 @@ IClientConnection* GameClient::getConnection() { return m_connection; }       //
 // Fresh non-kit objects start with ghosting disabled until server replication
 // activates them; a missing networkable still permits returning the object.
 // Missing templates and mismatched ids produce fatal diagnostics.
+// BF2.exe 0x004D3670.
 world::IObject* GameClient::createNetworkedObject(const world::IObjectTemplate* objectTemplate,
                                                   unsigned short networkableId,
                                                   const Vec3* position, const Vec3* rotation)
@@ -1899,6 +1926,7 @@ world::IObject* GameClient::createNetworkedObject(const world::IObjectTemplate* 
     return object;
 }
 
+// BF2.exe 0x004D3FC0.
 bool GameClient::createObject(unsigned int templateId, unsigned short networkableId,
                               const Vec3* position, const Vec3* rotation)
 {
@@ -1914,6 +1942,7 @@ bool GameClient::createObject(unsigned int templateId, unsigned short networkabl
 
 // Creates a networked kit and applies its unlock level. Ignores the creation index.
 // Requires successful creation of a Kit; the unlock update has no null or class check.
+// BF2.exe 0x004D4090.
 bool GameClient::createKit(unsigned int templateId, unsigned short networkableId,
                            unsigned int /*creationIndex - DEAD, see above*/, int unlockLevel,
                            const Vec3* position, const Vec3& rotation)
@@ -1938,6 +1967,7 @@ bool GameClient::createKit(unsigned int templateId, unsigned short networkableId
 
 // destroyPlayer(id) - 4D1F00, 56 B: the player by id, then Game's destroyPlayer(IPlayer*) through
 // the primary table (+0x11C). No player answers false.
+// BF2.exe 0x004D1F00.
 bool GameClient::destroyPlayer(int playerId)
 {
     world::IPlayer* const player = world::playerManager->getPlayerFromId(playerId);
@@ -1949,6 +1979,7 @@ bool GameClient::destroyPlayer(int playerId)
 
 // destroyObject(id) - 4D1F40, 61 B: the object behind the networkable id (6A6C10) is destroyed
 // through IGame::destroyObject (PE +0x9C) and ObjectManager +0x98 flushes; always true.
+// BF2.exe 0x004D1F40.
 bool GameClient::destroyObject(unsigned short networkableId)
 {
     if (world::IObject* object = io::networkManager->getObject(networkableId))
@@ -2024,6 +2055,7 @@ void releaseFromPlayerControlObject(world::IObject* object, bool exitPlayerInste
 // Exits the selected player's vehicle and reenables physics for local players.
 // Keep separate getVehicle calls: releaseFromPlayerControlObject can change the
 // answer midway, and the initial call's result is intentionally discarded.
+// BF2.exe 0x004D4180.
 bool GameClient::exitVehicle(int playerId, bool exitPlayerInstead)
 {
     world::IPlayer* const player = world::playerManager->getPlayerFromId(playerId);   // +0x20
@@ -2092,6 +2124,7 @@ bool GameClient::exitVehicle(int playerId, bool exitPlayerInstead)
 }
 
 // getConnectionStatus - 4D25D0, 24 B: NetClient +0x6C(out) when there is one, else false.
+// BF2.exe 0x004D25D0.
 bool GameClient::getConnectionStatus(io::ConnectionStatus& out)
 {
     if (!m_netClient)
@@ -2099,6 +2132,7 @@ bool GameClient::getConnectionStatus(io::ConnectionStatus& out)
     return m_netClient->getConnectionStatus(out);            // +0x6C
 }
 
+// BF2.exe 0x004D2820.
 std::string GameClient::getServerAddress()     { return m_serverAddress; }     // : +0x104
 std::string GameClient::getServerAddressCopy() { return m_serverAddress; }     // the folded twin, +0x78
 void        GameClient::slot44(int)            {}                              // > nullsub_2
@@ -2109,6 +2143,7 @@ void        GameClient::slot44(int)            {}                              /
 
 // restartDemo - 4D2650, 109 B: back to the first frame with an empty world and fresh ghost and
 // event state.
+// BF2.exe 0x004D2650.
 void GameClient::restartDemo()
 {
     if (!m_demoRecorder || !m_demoRecorder->isOpenForPlayback())
@@ -2124,6 +2159,7 @@ void GameClient::restartDemo()
 
 // demoSwitchPlayer - 4D26C0, 57 B: the spectator camera's next (true) or previous player
 // (54BC90 / 54BCB0).
+// BF2.exe 0x004D26C0.
 void GameClient::demoSwitchPlayer(bool next)
 {
     if (!m_demoRecorder || !m_demoRecorder->isOpenForPlayback())
@@ -2135,6 +2171,7 @@ void GameClient::demoSwitchPlayer(bool next)
 }
 
 // demoNextCamera - 4D2700, 36 B (54BC70).
+// BF2.exe 0x004D2700.
 void GameClient::demoNextCamera()
 {
     if (m_demoRecorder && m_demoRecorder->isOpenForPlayback())
@@ -2142,6 +2179,7 @@ void GameClient::demoNextCamera()
 }
 
 // demoGetCurrentPlayerId - 4D2730, 39 B (54BCD0); -1 when no demo plays.
+// BF2.exe 0x004D2730.
 int GameClient::demoGetCurrentPlayerId()
 {
     if (m_demoRecorder && m_demoRecorder->isOpenForPlayback())
@@ -2150,6 +2188,7 @@ int GameClient::demoGetCurrentPlayerId()
 }
 
 // demoIsFreeFlying - 4D2760, 38 B (54BCF0).
+// BF2.exe 0x004D2760.
 bool GameClient::demoIsFreeFlying()
 {
     if (m_demoRecorder && m_demoRecorder->isOpenForPlayback())
@@ -2158,6 +2197,7 @@ bool GameClient::demoIsFreeFlying()
 }
 
 // isDemoAtEnd - 4D2800: the recorder's end-of-stream byte (PE +0xEC). BF2Engine pauses on it.
+// BF2.exe 0x004D2800.
 bool GameClient::isDemoAtEnd()
 {
     return m_demoRecorder != 0 && m_demoRecorder->endOfStream;
@@ -2167,6 +2207,7 @@ bool GameClient::isDemoAtEnd()
 // bookmarked in the current profile as {joined server name, map, url, now}, the profile is saved
 // and the demo library is flagged. No profile manager: nothing. Argument names [INFERRED] from
 // the bookmark fields the menu's "demobm" list reads (field1c is the map).
+// BF2.exe 0x004D3D60.
 void GameClient::addDemoBookmark(const std::string& url, const std::string& mapName)
 {
     ILocalProfileManager* const profiles = static_cast<ILocalProfileManager*>(
@@ -2187,9 +2228,11 @@ void GameClient::addDemoBookmark(const std::string& url, const std::string& mapN
 }
 
 // togglePause - 4D2790: setPause(!getPause()), both through the +0xA8 table.
+// BF2.exe 0x004D2790.
 void GameClient::togglePause() { setPause(!getPause()); }
 // setPause - 4D27B0, 71 B: pausing always sticks; unpausing is refused once a demo has reached its
 // end (+0x68). The rate goes to 0 or 100 through IGame::setSimulationRate (primary +0xE0).
+// BF2.exe 0x004D27B0.
 void GameClient::setPause(bool paused)
 {
     if (paused || !isDemoAtEnd())
@@ -2199,6 +2242,7 @@ void GameClient::setPause(bool paused)
     }
 }
 bool GameClient::getPause()               { return m_paused; }                 //  (folded): +0x144
+// BF2.exe 0x004D28B0.
 bool GameClient::getDisconnectRequested() { return m_disconnectRequested; }    // : +0x120
 bool GameClient::getIsReady()             { return m_isReady; }                // : +0x158
 
@@ -2217,6 +2261,7 @@ inline void* remoteEventPayload(EventNode* node)
 // Dispatches client core/network events for join progress, player state, chat and object removal.
 // Database acknowledgements preserve network-ID regression order; mismatched IDs are fatal.
 // Event-specific node and data payloads must match the selected ID.
+// BF2.exe 0x004D61C0.
 void GameClient::handleEvent(EventCategory category, unsigned int id, EventNode* node, void* data)
 {
     if (category == ECCore)
@@ -2397,6 +2442,7 @@ void GameClient::handleEvent(EventCategory category, unsigned int id, EventNode*
 // map-load failure stops the client and unloads the logic.
 // Requires the SwiffHost, connection and data-block manager on the relevant paths.
 // Read event fields through DataBlockReadyEvent because base-class layout differs between builds.
+// BF2.exe 0x004D5A40.
 void GameClient::handleDataBlock(EventNode* node, void* data)
 {
     (void) data;

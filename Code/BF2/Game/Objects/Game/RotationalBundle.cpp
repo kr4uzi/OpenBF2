@@ -121,6 +121,7 @@ void RotationalBundle::disableCachedObject()
 }
 
 // Applies negative Z-X-Y rotation around the configured pivot, then updates the bundle transform.
+// BF2.exe 0x0066D930
 void RotationalBundle::applyRotation(const Vec3& rotation)
 {
     const RotationalBundleTemplate* t = static_cast<const RotationalBundleTemplate*>(m_template);
