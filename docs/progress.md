@@ -4,13 +4,13 @@ This page is generated from the function ledgers, client source-body table and o
 
 ## Original binary inventory
 
-Recovered means a source body exists and is tied to the original function. Deliberate replacements are shown separately. Neither count establishes that a body was compared or tested. Compiler-emitted functions, library code, jump stubs, stops and open rows are separate categories. Counts are function rows, not a percentage of the game.
+Recovered means a source body exists and is tied to the original function, or a client function is accepted through its dedicated-server twin as detailed below. Deliberate replacements are shown separately. Neither count establishes that a body was compared or tested. Compiler-emitted functions, library code, jump stubs, stops and open rows are separate categories. Counts are function rows, not a percentage of the game.
 
 | Image | Platform | Functions | Recovered body | Deliberate replacement | Compiler-emitted (generated) | Library | Jump stubs (skip) | Stops | Open | Tied / untied | Client review verdicts |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | bf2 | Linux ia-32 | 48,733 | 37,773 | 47 | 4,435 | 3,071 | 3,141 | 19 | 247 | — | — |
 | libaidll.so | Linux ia-32 | 12,170 | 10,961 | 0 | 0 | 1,209 | 0 | 0 | 0 | — | — |
-| BF2.exe | Windows ia-32 | 39,197 | 13,967 | 43 | 10,389 | 3,027 | 0 | 19 | 11,752 | 27,445 / 11,752 | none: 15,487; todo: 17,628; present: 4,398; gap: 710; deliberate: 29; cannot-tell: 258; client-tu: 49; skipped: 638 |
+| BF2.exe | Windows ia-32 | 39,197 | 22,747 | 43 | 10,389 | 3,027 | 0 | 19 | 2,972 | 36,225 / 2,972 | none: 15,487; todo: 17,628; present: 4,398; gap: 710; deliberate: 29; cannot-tell: 258; client-tu: 49; skipped: 638 |
 | RendDX9.dll | Windows ia-32 | 9,762 | 5,680 | 89 | 1,346 | 1,938 | 76 | 3 | 630 | — | — |
 | SwiffPlayer.dll | Windows ia-32 | 2,168 | 1,940 | 85 | 0 | 0 | 0 | 3 | 140 | — | — |
 | BF2Audio.dll | Windows ia-32 | 1,732 | 419 | 4 | 174 | 855 | 144 | 0 | 136 | — | — |
@@ -20,7 +20,16 @@ Recovered means a source body exists and is tied to the original function. Delib
 | Memory.dll | Windows ia-32 | 157 | 91 | 0 | 11 | 38 | 17 | 0 | 0 | — | — |
 | BF2ServerLauncher.exe | Windows ia-32 | 6,882 | 0 | 0 | 1,720 | 130 | 443 | 0 | 4,589 | — | — |
 
-BF2.exe body figures come from the separate [source-body table](tracks/client/bodies.csv) and [its evidence and conflict summary](tracks/client/bodies-summary.md). The [class-slot remainder](tracks/client/class-slots-summary.md) accounts for untied same-as-server functions still present in class tables. Tied includes body, stop, compiler and library classifications; it does not mean recovered body. Last-priority `review` evidence uses recorded present/deliberate verdicts separately from mechanical binary ties; its counts are in the body summary. A tied server symbol establishes the available source body, not coverage of all client-specific behaviour.
+BF2.exe body figures come from the separate [source-body table](tracks/client/bodies.csv) and [its evidence and conflict summary](tracks/client/bodies-summary.md). The [class-slot remainder](tracks/client/class-slots-summary.md) accounts for untied same-as-server functions still present in class tables. Tied includes body, stop, compiler and library classifications; it does not mean recovered body. `review` evidence uses recorded present/deliberate verdicts separately from mechanical binary ties; its counts are in the body summary. A tied server symbol establishes the available source body, not coverage of all client-specific behaviour.
+
+| Client recovery evidence | Functions | Retail bytes |
+| --- | --- | --- |
+| Direct source ties | 13,589 | 2,120,855 |
+| Recorded source reviews (review) | 378 | 157,360 |
+| server-twin | 8,780 | 1,094,852 |
+| Recovered total | 22,747 | 3,373,067 |
+
+`server-twin` is the same code as the paired `bf2_w32ded.exe` function, counted as recovered through the dedicated server (owner decision 2026-11-29). The tie to a particular Linux function is not established per row. It is a fallback only for ledger `kind=same` with a server entry; all existing body evidence wins. The [body summary](tracks/client/bodies-summary.md#server-twins) explains the imported comparison's unspecified basis and reports the optional masked-byte image recheck. Direct source ties and recorded reviews remain separate from this server route.
 
 Open rows of the small Windows binaries mostly mean **not tied to source yet**; they have not been shown to lack implementations. `skip` is the ledger's existing stub/skip classification; older ledgers also put some CRT or compiler helpers there. For RendDX9.dll, the top table also counts `todo` attribution classes `stl` and `crt` as Library and `compiler` as Compiler-emitted; Open contains the remaining classes. The renderer ledger itself is unchanged. Other images' `generated` column counts only explicit generated statuses. Bot AI `skip-lib` counts as library; `skip-debug` remains open. Subset ledgers are excluded from this table's image totals.
 
@@ -71,7 +80,7 @@ Other original builds and files (from [binaries.csv](tracks/binaries.csv)):
 | Renderer | RendDX9.dll | 9,762 | 5,680 | 89 | 3 | 76 | 3,914 | 25.8% |
 | Menu player | SwiffPlayer.dll | 2,168 | 1,940 | 85 | 3 | 0 | 140 | 1.0% |
 | Server network, files, console | bf2 | 1,882 | 1,667 | 4 | 0 | 0 | 211 | 2.3% |
-| Client program | BF2.exe | 39,197 | 13,967 | 43 | 19 | 2,671 | 19,234 | 44.1% |
+| Client program | BF2.exe | 39,197 | 22,747 | 43 | 19 | 2,671 | 19,234 | 44.1% |
 
 Key (the ledgers' own words):
 
@@ -89,9 +98,9 @@ Recorded ledger revisions (generation hashes, not a claim of current-source cove
 | Part | Recorded revision |
 | --- | --- |
 | Bot AI | `327274d9` |
-| Renderer | `c04cbc32` |
+| Renderer | `e9d47953` |
 | Menu player | unknown |
-| Server network, files, console | `c04cbc32` |
+| Server network, files, console | `e9d47953` |
 | Client program | `e976b82b` |
 
 ## Renderer open rows by attribution
@@ -210,15 +219,15 @@ python3 tools/tracks/progress.py --refresh-markers
 
 This runs `tools/tracks/marker_check.py` over `Code/BF2/Game`, `Code/BF2/Menu`, `Code/BF2/Core`, `Code/BF2/Scene`, `Code/BF2/Physics`, `Code/BF2/Sound`, `Code/BF2/Animation`, `Code/BF2/IO`.
 
-Regenerate and check the page and client summary without retail images or network access:
+Regenerate and check the page and client ledger summary from the saved tables, without retail images or network access:
 
 ```sh
 python3 tools/tracks/client_ledger.py
-python3 tools/tracks/client_bodies.py
 python3 tools/tracks/progress.py
 python3 tools/tracks/client_ledger.py --check
-python3 tools/tracks/client_bodies.py --check
 python3 tools/tracks/progress.py --check
 ```
 
-`progress.py --check` also checks each measured image's expected function count against `binaries.csv`, duplicate addresses within and across ledgers, subset membership (`srv` within `bf2`; executable `rend` rows within `client`) and known statuses. This verifies coverage of the saved function lists, not whether binary analysis found every executable entry point. `client_bodies.py --check` repeats the source scan. The checks do not compare source with retail instructions, update review verdicts, refresh source markers, or test a build or gameplay.
+Regenerating image-checked client bodies additionally needs `BF2_RETAIL_GAME_DIR` and the primary range exports. Follow the [body summary's full chain](tracks/client/bodies-summary.md#server-twins), using `client_bodies.py --verify-server-twins` for generation and `client_bodies.py --verify-server-twins --check` for checking. Omitting the flag trusts imported `same` judgments and can readmit refused rows. The body check repeats the source scan and, with the flag, the masked-byte image comparison.
+
+`progress.py --check` also checks each measured image's expected function count against `binaries.csv`, duplicate addresses within and across ledgers, subset membership (`srv` within `bf2`; executable `rend` rows within `client`) and known statuses. This verifies coverage of the saved function lists, not whether binary analysis found every executable entry point. The checks do not compare source with retail instructions, update review verdicts, refresh source markers, or test a build or gameplay.
