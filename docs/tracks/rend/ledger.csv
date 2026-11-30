@@ -11981,9 +11981,9 @@ BF2.exe,0x007D53C0,127,readToken,Code/BF2/Menu/FontLoader.cpp,done,9fb95229,0,
 BF2.exe,0x007D5440,949,loadBitmapFont,Code/BF2/Menu/FontLoader.cpp,done,9fb95229,0,
 BF2.exe,0x007D7060,508,BfSound::init,Code/BF2/Sound/BfSound.cpp,done,9fb95229,0,
 BF2.exe,0x007D7BF0,65,loopCount,Code/BF2/Sound/BfSound.cpp,done,6f2fb0c1,0,
-BF2.exe,0x007D7F40,68,FUN_007d7f40,Code/BF2/Sound/BfSound.cpp,todo,,1,Code/BF2/Sound/BfSound.cpp:1238
-BF2.exe,0x007D8B00,68,FUN_007d8b00,Code/BF2/Sound/BfSound.cpp,todo,,1,Code/BF2/Sound/BfSound.cpp:1238
-BF2.exe,0x007D9E90,68,FUN_007d9e90,Code/BF2/Sound/BfSound.cpp,todo,,1,Code/BF2/Sound/BfSound.cpp:1238
+BF2.exe,0x007D7F40,68,FUN_007d7f40,Code/BF2/Sound/BfSound.cpp,todo,,1,Code/BF2/Sound/BfSound.cpp:1240
+BF2.exe,0x007D8B00,68,FUN_007d8b00,Code/BF2/Sound/BfSound.cpp,todo,,1,Code/BF2/Sound/BfSound.cpp:1240
+BF2.exe,0x007D9E90,68,FUN_007d9e90,Code/BF2/Sound/BfSound.cpp,todo,,1,Code/BF2/Sound/BfSound.cpp:1240
 BF2.exe,0x007DCE60,66,DefaultRicochetCompTemplate::addRef,Code/BF2/Game/Objects/Projectiles/RicochetComponents/DefaultRicochetComp.cpp,done,bc43cec4,0,
 BF2.exe,0x007DDE90,614,BfSound::BfSound,Code/BF2/Sound/BfSound.cpp,done,9fb95229,0,
 BF2.exe,0x007DE130,119,BfSound::createSound,Code/BF2/Sound/BfSound.cpp,done,9fb95229,0,
