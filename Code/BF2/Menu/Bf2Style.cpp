@@ -142,7 +142,8 @@ void Bf2Style::drawText(System* system, Data* data, int elementIndex,
             bool wrapped = false;
             int probeChar = data->getCharacterElement(system, elementIndex, probe);
             while (probeChar) {
-                if (isSectionSign(probeChar)) {
+                // BF2.exe 0x007C16D0: only the sign-extended byte skips a wrap-probe escape.
+                if (probeChar == -89) {
                     const int code = data->getCharacterElement(system, elementIndex, probe + 1);
                     if (code == 'C' || code == 'c') {
                         probe += 6;
@@ -152,12 +153,13 @@ void Bf2Style::drawText(System* system, Data* data, int elementIndex,
                 }
                 GlyphMetrics probeMetrics;
                 system->getGlyphMetrics(probeChar, m_font, &probeMetrics);
-                probeX += probeMetrics.leftBearing + probeMetrics.rightBearing
-                        + probeMetrics.width;
-                if (!(probeX < right)) {
+                // BF2.exe 0x007C170E..0x007C172E: retain addition order and ordered >=.
+                probeX = ((probeMetrics.leftBearing + probeX) + probeMetrics.rightBearing)
+                    + probeMetrics.width;
+                if (probeX >= right) {
                     penY += lineHeight;
                     penX = bounds->x;
-                    if (!(penY < bottom)) return;
+                    if (penY >= bottom) return; // BF2.exe 0x007C18DB..0x007C18E3; NaN continues.
                     position = probeStart;
                     wrapped = true;
                     break;
@@ -172,7 +174,7 @@ void Bf2Style::drawText(System* system, Data* data, int elementIndex,
             penX = bounds->x;
         } else if (character == '\n') {
             penY += lineHeight;
-            if (!(penY < bottom)) return;
+            if (penY >= bottom) return; // Same retail height test on the newline arm.
         } else if (isSectionSign(character)) {
             position += 1;
             const int code = data->getCharacterElement(system, elementIndex, position);
@@ -205,10 +207,10 @@ void Bf2Style::drawText(System* system, Data* data, int elementIndex,
             if (!paintGlyph(system, character, position, glyphQuad, context, highlight, shadow))
                 return;
             penX += metrics.rightBearing + metrics.width;
-            if (!(penX < right)) {
+            if (penX >= right) { // BF2.exe 0x007C1A90..0x007C1A98; unordered stays on the line.
                 penX = bounds->x;
                 penY += lineHeight;
-                if (!(penY < bottom)) return;
+                if (penY >= bottom) return; // BF2.exe 0x007C1917..0x007C191F.
             }
         }
         if (advance) position += 1;
