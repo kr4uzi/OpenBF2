@@ -3973,6 +3973,75 @@ if(UNIX)
         add_test(NAME bf2_string_manager_event_check COMMAND bf2_string_manager_event_check)
     endif()
 endif()
+
+# Retail reference result set (Code/Tests/retail_reference/data, written from the retail images by
+# tools/retail_reference/extract.py), replayed against this tree: one check per image, because the
+# image define selects the numeric arm (Platform/X87Compat.h) that the comparison is about. Not yet
+# part of bf2_run_checks: the MSVC builds are unverified and some cases record known deviations.
+set(BF2_RETAIL_REFERENCE_DIR "${BF2_STUB_ROOT}/retail_reference")
+add_executable(bf2_retail_reference_server_check EXCLUDE_FROM_ALL
+    "${BF2_RETAIL_REFERENCE_DIR}/retail_reference_check.cpp"
+    "${BF2_ROOT}/Core/OverTimeDistribution.cpp"
+    "${BF2_ROOT}/IO/BitStream.cpp"
+    "${BF2_ROOT}/Core/Debug.cpp"
+    "${BF2_ROOT}/Core/StringUtil.cpp")
+bf2_set_image(bf2_retail_reference_server_check 1)
+add_executable(bf2_retail_reference_client_check EXCLUDE_FROM_ALL
+    "${BF2_RETAIL_REFERENCE_DIR}/retail_reference_check.cpp")
+bf2_set_image(bf2_retail_reference_client_check 0)
+# The same client cases through the binary32 arm that ARM64 clients use (X87Compat.h), on any host.
+add_executable(bf2_retail_reference_client_float_check EXCLUDE_FROM_ALL
+    "${BF2_RETAIL_REFERENCE_DIR}/retail_reference_check.cpp")
+bf2_set_image(bf2_retail_reference_client_float_check 0)
+target_compile_definitions(bf2_retail_reference_client_float_check PRIVATE BF2_TEST_CLIENT_FLOAT=1)
+# The menu cases paint real nodes, so this one links the BFMeme node, effect and quad code.
+add_executable(bf2_retail_reference_menu_check EXCLUDE_FROM_ALL
+    "${BF2_RETAIL_REFERENCE_DIR}/retail_reference_check.cpp"
+    "${BF2_RETAIL_REFERENCE_DIR}/menu_link_stand_ins.cpp"
+    "${BF2_ROOT}/Menu/Bf2CompassNode.cpp"
+    "${BF2_ROOT}/Menu/Bf2BarNode.cpp"
+    "${BF2_ROOT}/Menu/Bf2PictureNode.cpp"
+    "${BF2_ROOT}/External/BFMeme/PictureNode.cpp"
+    "${BF2_ROOT}/External/BFMeme/Pointer.cpp"
+    "${BF2_ROOT}/External/BFMeme/Style.cpp"
+    "${BF2_ROOT}/External/BFMeme/System.cpp"
+    "${BF2_ROOT}/External/BFMeme/NamedObjectRegistry.cpp"
+    "${BF2_ROOT}/External/BFMeme/EventQueue.cpp"
+    "${BF2_ROOT}/External/BFMeme/Node.cpp"
+    "${BF2_ROOT}/External/BFMeme/NodeState.cpp"
+    "${BF2_ROOT}/External/BFMeme/InputNodeVisitors.cpp"
+    "${BF2_ROOT}/External/BFMeme/Stream.cpp"
+    "${BF2_ROOT}/External/BFMeme/Action.cpp"
+    "${BF2_ROOT}/External/BFMeme/Event.cpp"
+    "${BF2_ROOT}/External/BFMeme/Effect.cpp"
+    "${BF2_ROOT}/External/BFMeme/Quad.cpp"
+    "${BF2_ROOT}/External/BFMeme/Data.cpp"
+    "${BF2_ROOT}/External/BFMeme/Object.cpp"
+    "${BF2_ROOT}/External/BFMeme/TypeDescriptor.cpp"
+    "${BF2_ROOT}/Core/Debug.cpp"
+    "${BF2_ROOT}/Core/StringUtil.cpp")
+bf2_set_image(bf2_retail_reference_menu_check 0)
+target_compile_definitions(bf2_retail_reference_menu_check PRIVATE BF2_RR_MENU=1)
+if(NOT MSVC)
+    target_compile_options(bf2_retail_reference_menu_check PRIVATE -ffunction-sections -fdata-sections)
+    if(APPLE)
+        target_link_options(bf2_retail_reference_menu_check PRIVATE -Wl,-dead_strip)
+    else()
+        target_link_options(bf2_retail_reference_menu_check PRIVATE -Wl,--gc-sections)
+    endif()
+endif()
+foreach(check bf2_retail_reference_server_check bf2_retail_reference_client_check
+        bf2_retail_reference_client_float_check bf2_retail_reference_menu_check)
+    bf2_configure_cpp_target(${check})
+    bf2_set_platform_compat(${check})
+    target_compile_definitions(${check} PRIVATE
+        "BF2_RETAIL_REFERENCE_DATA=\"${BF2_RETAIL_REFERENCE_DIR}/data\""
+        "$<$<NOT:$<CXX_COMPILER_ID:MSVC>>:BF2_NATIVE_X87=1>")
+    set_property(TARGET ${check} PROPERTY FOLDER "Checks")
+    if(BUILD_TESTING)
+        add_test(NAME ${check} COMMAND ${check})
+    endif()
+endforeach()
 # The MSVC check target (bf2_run_checks) does not build this one: its objects use the DLL runtime.
 if(BUILD_TESTING AND NOT MSVC)
     add_test(NAME bf2_memory_diagnostics_check COMMAND bf2_memory_diagnostics_check)
