@@ -107,6 +107,12 @@ and Gaming Mode behavior remain unvalidated.
 
 ## Native effects
 
+At device loss, the port's D3DX effect releases and clears its default-pool texture
+parameters, as Microsoft's d3dx9_25.dll does in `ID3DXEffect::OnLostDevice`.
+`OnResetDevice` restores nothing; the engine sets those parameters again before
+use. Previously the port kept the references, so a device reset failed while such
+a texture was set.
+
 Linux reuses `Platform/Gfx/Effect` and the D3DX facade in `Platform/Gfx/Metal/Effect.cpp`;
 the latter's directory name is historical. vkd3d compiles HLSL to D3D9 bytecode, and
 MojoShader reflects constants, samplers and preshaders without requesting Metal output.

@@ -31,7 +31,10 @@ set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${BF2_ROOT}/Plat
 add_executable(bf2_linux_fx_packed_colors packed_colors.cpp)
 target_include_directories(bf2_linux_fx_packed_colors PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
 target_link_libraries(bf2_linux_fx_packed_colors PRIVATE bf2_dxvk_effect)
-foreach(_target bf2_linux_fx_runtime bf2_linux_fx_compiler bf2_linux_fx_equivalence bf2_linux_fx_packed_colors)
+add_executable(bf2_linux_fx_device_loss device_loss.cpp)
+target_include_directories(bf2_linux_fx_device_loss PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
+target_link_libraries(bf2_linux_fx_device_loss PRIVATE bf2_dxvk_effect)
+foreach(_target bf2_linux_fx_runtime bf2_linux_fx_compiler bf2_linux_fx_equivalence bf2_linux_fx_packed_colors bf2_linux_fx_device_loss)
     set_target_properties(${_target} PROPERTIES CXX_STANDARD 17 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS OFF)
     target_compile_definitions(${_target} PRIVATE DEDICATED=0 BF2_IMAGE_RENDDX9=1 BF2_GFX_DXVK=1)
     target_compile_options(${_target} PRIVATE "SHELL:-include ${BF2_ROOT}/Core/BuildConfig.h"
@@ -41,6 +44,7 @@ add_test(NAME linux_fx_runtime COMMAND bf2_linux_fx_runtime "${CMAKE_CURRENT_BIN
 add_test(NAME linux_fx_compiler COMMAND bf2_linux_fx_compiler "${CMAKE_CURRENT_BINARY_DIR}/scratch")
 add_test(NAME linux_fx_equivalence COMMAND bf2_linux_fx_equivalence "${CMAKE_CURRENT_BINARY_DIR}/equivalence-scratch")
 add_test(NAME linux_fx_packed_colors COMMAND bf2_linux_fx_packed_colors "${CMAKE_CURRENT_BINARY_DIR}/packed-colors-scratch")
+add_test(NAME linux_fx_device_loss COMMAND bf2_linux_fx_device_loss "${CMAKE_CURRENT_BINARY_DIR}/device-loss-scratch")
 set_tests_properties(linux_fx_equivalence PROPERTIES FIXTURES_SETUP native_equivalence_inputs)
 foreach(_case positive initializer invalid)
     add_test(NAME linux_fx_equivalence_${_case} COMMAND bf2_fx_equivalence
