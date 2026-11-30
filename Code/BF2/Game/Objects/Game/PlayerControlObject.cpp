@@ -1423,6 +1423,15 @@ void PlayerControlObject::handleUpdate(float deltaTime, unsigned int flags)
             if (node)
             {
                 const Vec3& v = node->getAbsolutePositionalSpeed();               // slot +0x14C
+#if !DEDICATED
+                // BF2.exe 0x005FAB96..0x005FAC01: (y*y + z*z) + x*x, positive-only
+                // lower clamp (including unordered), then multiply by the stored float reciprocal.
+                const float speed = std::sqrt((v.y * v.y + v.z * v.z) + v.x * v.x);
+                float obstruction = std::fabs(speed) - 0.1f;
+                if (!(obstruction > 0.0f)) obstruction = 0.0f;
+                obstruction *= 0.033333335f;
+#else
+                // Dedicated ELF 0x0819CC7C..0x0819CCD8 sums x/y first and divides by 30.
                 float speed = std::sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
 
                 float obstruction = std::fabs(speed) - 0.1f;
@@ -1431,6 +1440,7 @@ void PlayerControlObject::handleUpdate(float deltaTime, unsigned int flags)
                 obstruction *= 0.033333335f;
 #else
                 obstruction /= 30.0f;
+#endif
 #endif
                 if (obstruction > 1.0f) obstruction = 1.0f;
                 m_listener3DObstruction = obstruction;
