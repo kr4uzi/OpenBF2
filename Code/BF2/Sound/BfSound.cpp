@@ -956,7 +956,8 @@ void BfSound::loadGameSounds()
 {
     eventManager->postEvent(ECHud, 7, const_cast<char*>("Loading Sounds.."), 0.0f);
     m_sounds.reserve(64);
-    std::string out;
+    // BF2.exe 0x007E0543/0x007E0673: both game-sound scripts share output at 0x00A02FF0.
+    std::string& out = io::Console::ignoredString_;
     io::mainConsole->run(std::string("Common/Sound/GameSounds.con"), std::string(), std::string(),
                          std::string(), std::string(), std::string(), std::string(), std::string(),
                          std::string(), out);
