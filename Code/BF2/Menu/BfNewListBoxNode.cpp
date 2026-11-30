@@ -211,8 +211,7 @@ bool BfNewListBoxNode::streamProperties(System* system, Stream* stream)
     if (!stream->streamBool(&m_field109, "Show tooltip")) return false;
     return stream->streamFloat(&m_scrollOffset, "Scrollbar offset from border") != false;
 }
-// BF2.exe 0x007C39C0. The current drag-distance expression uses double
-// intermediates; retail keeps that subtraction in its x87 precision mode.
+// BF2.exe 0x007C39C0.
 bool BfNewListBoxNode::updateSelf(System* system, const NodeState* state,
                                   const Rect* bounds, float delta)
 {
@@ -285,13 +284,13 @@ bool BfNewListBoxNode::updateSelf(System* system, const NodeState* state,
         }
         if (!m_field074) return true;
 
-        double distance = std::fabs(static_cast<double>(m_field028))
-            - std::fabs(static_cast<double>(pointerY));
+        // BF2.exe 0x007C3BD8..0x007C3BEF: client subtraction rounds at 24 bits before comparison.
+        float distance = std::fabs(m_field028) - std::fabs(pointerY);
         const float step = (bounds->height + bounds->y + m_borderWidth)
             / static_cast<float>(m_rowCount) * m_data->m_field030;
-        if (!(std::fabs(distance) > static_cast<double>(step)) || !(step > 0.0f))
+        if (!(std::fabs(distance) > step) || !(step > 0.0f))
             return true;
-        if (distance < 0.0) distance = -distance;
+        if (distance < 0.0f) distance = -distance;
 
         if (pointerY > m_field028) {
             int row = m_firstRow;
@@ -317,8 +316,8 @@ bool BfNewListBoxNode::updateSelf(System* system, const NodeState* state,
 
     if (m_field07c) {
         const float pointerX = system->getPointerPosition()[0];
-        const int distance = floorToInt(std::fabs(
-            static_cast<double>(m_field028) - static_cast<double>(pointerX)));
+        // BF2.exe 0x007C3CCE..0x007C3CD9: subtract before passing the result to double floor.
+        const int distance = floorToInt(std::fabs(m_field028 - pointerX));
         if (m_selectable) system->setPointerOwner(this);
 
         if (distance) {
