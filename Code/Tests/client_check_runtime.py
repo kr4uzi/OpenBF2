@@ -44,7 +44,15 @@ if args.baseline:
         "client_profile_bindings_runtime.cpp": "Game/LocalProfileConsole.cpp",
         "client_message_params_runtime.cpp": "Game/Main/BF2.cpp",
     }
-    relative = "Code/BF2/" + sources[args.source]
+    source = sources.get(args.source)
+    if source is None:
+        # New independent checks declare their production TU without extending this table.
+        marker = re.search(r'^// Production source: (.+)$',
+                           (root / "Code/Tests" / args.source).read_text(), re.MULTILINE)
+        if marker is None:
+            raise SystemExit("check must declare // Production source: <path relative to Code/BF2>")
+        source = marker[1]
+    relative = "Code/BF2/" + source
     original = root / relative
     def from_head(path):
         return subprocess.check_output(["git", "show", "HEAD:" + str(path.relative_to(root))],
@@ -72,7 +80,7 @@ if args.baseline:
         prod[prod.index(prod_entry["file"])] = str(saved)
         with (output / "baseline-compile.log").open("w") as log:
             subprocess.run(prod, cwd=prod_entry["directory"], stdout=log, stderr=log, check=True)
-        replaced.append("/" + sources[args.source] + ".o")
+        replaced.append("/" + source + ".o")
         baseline_objects.append(str(baseline_obj))
 if args.include_bf2:
     # Copy only the production WM_COMMAND arm. Win32 cannot execute on this host;
@@ -97,6 +105,6 @@ env = os.environ.copy()
 env["DYLD_LIBRARY_PATH"] = str(build / "bin_macos")
 result = subprocess.run([str(exe), "+noSound", "1"], cwd=output, env=env,
                         capture_output=True, text=True, timeout=30)
-(output / "run.log").write_text(result.stdout + result.stderr)
+(output / ("baseline-run.log" if args.baseline else "run.log")).write_text(result.stdout + result.stderr)
 print(result.stdout + result.stderr, end="")
 raise SystemExit(result.returncode)
