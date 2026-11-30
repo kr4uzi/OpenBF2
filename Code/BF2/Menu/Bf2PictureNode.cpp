@@ -237,25 +237,30 @@ void Bf2PictureNode::paintSelf(System* system, const NodeState* state,
     const Color borderColor = {m_borderRed, m_borderGreen, m_borderBlue, m_borderAlpha};
     colorQuad(&border, &borderColor);
 
-    const float insetTop = top + static_cast<float>(m_borderTop);
-    const float insetRight = right - static_cast<float>(m_borderRight);
-    const float insetBottom = bottom - static_cast<float>(m_borderBottom);
-    const float insetLeft = left + static_cast<float>(m_borderLeft);
-    const float strips[4][8] = {
-        {left, top,         right,      top,         right,      insetTop,    left,       insetTop},
-        {insetRight, insetTop, right,    insetTop,    right,      bottom,      insetRight, bottom},
-        {left, insetBottom, insetRight, insetBottom, insetRight, bottom,      left,       bottom},
-        {left, insetTop,    insetLeft,  insetTop,    insetLeft,  bottom,      left,       bottom},
-    };
-    for (unsigned int strip = 0; strip != 4; ++strip) {
+    const auto drawStrip = [&](float x0, float y0, float x1, float y1,
+                               float x2, float y2, float x3, float y3) {
+        const float coordinates[8] = {x0, y0, x1, y1, x2, y2, x3, y3};
         for (unsigned int corner = 0; corner != 4; ++corner) {
-            border.corners[corner].x = strips[strip][corner * 2];
-            border.corners[corner].y = strips[strip][corner * 2 + 1];
+            border.corners[corner].x = coordinates[corner * 2];
+            border.corners[corner].y = coordinates[corner * 2 + 1];
             border.corners[corner].z = 0.0f; // the bounds z is not carried here
         }
         if (radians != 0.0f) rotateQuad(&border, center, radians);
         drawContextTexture(context, system, 0, &border);
-    }
+    };
+    // BF2.exe 0x007ACCFB/0x007ACD00, 0x007ACD93/0x007ACD98 and 0x007ACE27/0x007ACE2C:
+    // callbacks precede the next strip's live thickness reads; border color stays saved in the quad.
+    const float topInset = top + static_cast<float>(m_borderTop);
+    drawStrip(left, top, right, top, right, topInset, left, topInset);
+    const float rightInset = right - static_cast<float>(m_borderRight);
+    const float rightTop = top + static_cast<float>(m_borderTop);
+    drawStrip(rightInset, rightTop, right, rightTop, right, bottom, rightInset, bottom);
+    const float bottomInset = bottom - static_cast<float>(m_borderBottom);
+    const float bottomRight = right - static_cast<float>(m_borderRight);
+    drawStrip(left, bottomInset, bottomRight, bottomInset, bottomRight, bottom, left, bottom);
+    const float leftTop = top + static_cast<float>(m_borderTop);
+    const float leftInset = left + static_cast<float>(m_borderLeft);
+    drawStrip(left, leftTop, leftInset, leftTop, leftInset, bottom, left, bottom);
     if (context->effect)
         context->effect->setColor(saved.r, saved.g, saved.b, saved.a);
 }
