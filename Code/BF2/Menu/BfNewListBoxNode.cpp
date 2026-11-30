@@ -391,11 +391,10 @@ bool BfNewListBoxNode::updateSelf(System* system, const NodeState* state,
 }
 // This is the complete retail painter. Several behaviours that look
 // accidental are observable and intentionally retained: the background is
-// unconditional, highlighted rows are submitted twice, missing cells retain
+// unconditional, highlighted rows have a second collapsed submission, missing cells retain
 // the previous cell colour, wrapped rows mutate every column while painting,
 // and the pending-row upper clamp can make m_firstRow negative.
-// BF2.exe 0x007C5C80. Retail collapses the second highlight to its bottom
-// edge and rechecks the live column before text drawing; this body differs.
+// BF2.exe 0x007C5C80.
 void BfNewListBoxNode::paintSelf(System* system, const NodeState*, const Rect* bounds,
                                  const Rect* clip, RenderContext* context)
 {
@@ -435,24 +434,26 @@ void BfNewListBoxNode::paintSelf(System* system, const NodeState*, const Rect* b
 
     if (m_border) {
         Quad frame;
+        // BF2.exe 0x007C5E2C..0x007C5EF5: the first strip's colors survive later callbacks.
+        const Color frameColor = m_frame;
         setPlainQuad(frame, bounds->x, bounds->y,
                      bounds->x + bounds->width,
-                     bounds->y + static_cast<float>(m_top), 0.0f, m_frame);
+                     bounds->y + static_cast<float>(m_top), 0.0f, frameColor);
         drawContextTexture(context, system, 0, &frame);
         setPlainQuad(frame,
                      bounds->x + bounds->width - static_cast<float>(m_right),
                      bounds->y + static_cast<float>(m_top),
                      bounds->x + bounds->width, bounds->y + bounds->height,
-                     0.0f, m_frame);
+                     0.0f, frameColor);
         drawContextTexture(context, system, 0, &frame);
         setPlainQuad(frame, bounds->x,
                      bounds->y + bounds->height - static_cast<float>(m_bottom),
                      bounds->x + bounds->width - static_cast<float>(m_right),
-                     bounds->y + bounds->height, 0.0f, m_frame);
+                     bounds->y + bounds->height, 0.0f, frameColor);
         drawContextTexture(context, system, 0, &frame);
         setPlainQuad(frame, bounds->x, bounds->y + static_cast<float>(m_top),
                      bounds->x + static_cast<float>(m_left),
-                     bounds->y + bounds->height, 0.0f, m_frame);
+                     bounds->y + bounds->height, 0.0f, frameColor);
         drawContextTexture(context, system, 0, &frame);
     }
 
@@ -502,12 +503,15 @@ void BfNewListBoxNode::paintSelf(System* system, const NodeState*, const Rect* b
                              bounds->x + bounds->width - static_cast<float>(m_right),
                              top + firstColumnCell->highlightField080,
                              0.0f, firstColumnCell->highlight);
+                const float bottom = top + firstColumnCell->highlightField080;
                 drawContextTexture(context, system, 0, &highlight);
-                drawContextTexture(context, system, 0, &highlight); // shipped duplicate
+                // BF2.exe 0x007C64F3..0x007C6568: all four Y coordinates use the saved bottom.
+                for (auto& corner : highlight.corners) corner.y = bottom;
+                drawContextTexture(context, system, 0, &highlight);
             }
 
             m_data->selectActiveColumnForNode(static_cast<unsigned int>(columnIndex));
-            ListBoxColumn* const activeColumn = m_data->m_activeColumn;
+            ListBoxColumn* activeColumn = m_data->m_activeColumn;
             const float lastVisibleY = bounds->y + bounds->height
                 + static_cast<float>(m_top - m_bottom) - m_rowHeight;
             if (rowY > lastVisibleY || !activeColumn || !activeColumn->enabled)
@@ -564,7 +568,6 @@ void BfNewListBoxNode::paintSelf(System* system, const NodeState*, const Rect* b
 
                         cell = cellAt(columnIndex, row);
                         if (cell) {
-                            const Color wrappedColor = cell->color;
                             if (cell->isWide) {
                                 std::wstring suffix(cell->wide);
                                 suffix.erase(0, static_cast<std::wstring::size_type>(characterIndex));
@@ -577,6 +580,8 @@ void BfNewListBoxNode::paintSelf(System* system, const NodeState*, const Rect* b
                                 for (int earlier = 0; earlier < columnIndex; ++earlier)
                                     m_data->insertCell(earlier, row + 1, std::string(),
                                                        1.0f, 1.0f, 1.0f, 1.0f);
+                                // BF2.exe 0x007C6D1A..0x007C6D29: read color after blank insertions.
+                                const Color wrappedColor = cell->color;
                                 m_data->insertWideCell(columnIndex, row + 1, suffix,
                                     wrappedColor.r, wrappedColor.g,
                                     wrappedColor.b, wrappedColor.a);
@@ -592,6 +597,8 @@ void BfNewListBoxNode::paintSelf(System* system, const NodeState*, const Rect* b
                                 for (int earlier = 0; earlier < columnIndex; ++earlier)
                                     m_data->insertCell(earlier, row + 1, std::string(),
                                                        1.0f, 1.0f, 1.0f, 1.0f);
+                                // BF2.exe 0x007C6B0A..0x007C6B28: read color after blank insertions.
+                                const Color wrappedColor = cell->color;
                                 m_data->insertCell(columnIndex, row + 1, suffix,
                                     wrappedColor.r, wrappedColor.g,
                                     wrappedColor.b, wrappedColor.a);
@@ -624,7 +631,8 @@ void BfNewListBoxNode::paintSelf(System* system, const NodeState*, const Rect* b
                 };
                 Quad image(&imageBounds, clip, &currentColor);
                 drawContextTexture(context, system, cell->texture, &image);
-            } else {
+            // BF2.exe 0x007C7130..0x007C7165: measurement may have changed the live column.
+            } else if ((activeColumn = columnAt(columnIndex)) && activeColumn->enabled) {
                 const int alignment = cell ? cell->field064 : 0;
                 const float imageX = cell ? cell->imageX : 0.0f;
                 float cursorX = bounds->x;
@@ -692,7 +700,8 @@ void BfNewListBoxNode::paintSelf(System* system, const NodeState*, const Rect* b
                     float glyphX = cursorX;
                     float glyphY;
                     if (fontScale == 1.0f) {
-                        glyphY = alignedY + metrics.verticalOffset - minimumVerticalOffset;
+                        // BF2.exe 0x007C74CA..0x007C74D3 subtracts before adding aligned Y.
+                        glyphY = (metrics.verticalOffset - minimumVerticalOffset) + alignedY;
                     } else {
                         const float scaledX = static_cast<float>(
                             static_cast<double>(glyphX) * fontScale);
