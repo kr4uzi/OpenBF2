@@ -39,6 +39,42 @@ work. Existing recovery
 frontiers are unchanged. No IDA/Ghidra session was accessible during this work; any new
 recovery or unknown ABI contract still needs direct original-image evidence.
 
+### Full-screen activation and device reset
+
+The native forwarding device reproduces D3D9's full-screen focus-loss contract
+(`[CHOSEN, not recovered]`). DXVK itself does not lose the device on deactivation.
+The wrapper records `ClientHost::deactivationCount()` at creation and after each
+successful Reset. A changed count latches loss only while `Windowed == FALSE`.
+Both device and swap-chain Present return `D3DERR_DEVICELOST` until Reset succeeds;
+TestCooperativeLevel returns `D3DERR_DEVICELOST` while inactive and
+`D3DERR_DEVICENOTRESET` after activation. A Reset of that latched device while
+inactive returns `D3DERR_DEVICELOST` without calling DXVK. Failed resets retain
+the latch and the old presentation mode. Successful resets update both mode and
+count, so a consumed deactivation cannot request another reset.
+
+Initial inactivity alone does not latch loss: a client created behind a launcher
+can reset before it gains focus. A focused/lost/gained flicker after creation
+requests one additional successful reset; activation does not increment the host
+count. Windowed devices continue forwarding without synthetic focus loss.
+
+This also applies to the main menu. `QuadDrawer::handleECCoreEvent` suspends the
+HUD/menu batcher on deactivation; only its reset listener clears suspension
+(RendDX9 PE `0x1008B0B0` and `0x1008AF60`). The engine already skips ordinary menu
+and world drawing while inactive. On return, swap-chain Present enters
+`rendererPresent -> handleLostDevice -> resetDevice`, whose listener broadcasts
+restore the batcher. The latch adds no menu pause state; the first recovery frame
+can fail presentation before the next frame draws normally.
+
+`bf2_linux_focus_loss_check` uses the generator's `--fixture-dir` SDK and synthetic
+host/device objects, without linking DXVK or opening a display. It covers both
+Present paths, activation, successful and failed resets, startup flicker, delayed
+initial focus, mode changes, backend HRESULT forwarding and reference balancing.
+CTest registers it as `linux_focus_loss`, and `bf2_linux_client_checks` builds it.
+Standalone graphics checks provide activation queries through a test-only host
+fixture; the production client continues to use `SDLHost.cpp`. Compilation and
+the check pass. A production focus-loss run on the Deck panel showed one device
+reset after an in-game focus loss, with the HUD restored.
+
 ## Local review scope
 
 The Linux port starts with five commits on `linux/vulkan-client`, based on
