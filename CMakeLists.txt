@@ -3986,6 +3986,15 @@ add_executable(bf2_retail_reference_server_check EXCLUDE_FROM_ALL
     "${BF2_ROOT}/Core/Debug.cpp"
     "${BF2_ROOT}/Core/StringUtil.cpp")
 bf2_set_image(bf2_retail_reference_server_check 1)
+# The same server cases through the software 80-bit arm that ARM64 servers use, on any host.
+add_executable(bf2_retail_reference_server_soft_check EXCLUDE_FROM_ALL
+    "${BF2_RETAIL_REFERENCE_DIR}/retail_reference_check.cpp"
+    "${BF2_ROOT}/Core/OverTimeDistribution.cpp"
+    "${BF2_ROOT}/IO/BitStream.cpp"
+    "${BF2_ROOT}/Core/Debug.cpp"
+    "${BF2_ROOT}/Core/StringUtil.cpp")
+bf2_set_image(bf2_retail_reference_server_soft_check 1)
+target_compile_definitions(bf2_retail_reference_server_soft_check PRIVATE BF2_TEST_SOFT_EXTENDED=1)
 add_executable(bf2_retail_reference_client_check EXCLUDE_FROM_ALL
     "${BF2_RETAIL_REFERENCE_DIR}/retail_reference_check.cpp")
 bf2_set_image(bf2_retail_reference_client_check 0)
@@ -4030,8 +4039,9 @@ if(NOT MSVC)
         target_link_options(bf2_retail_reference_menu_check PRIVATE -Wl,--gc-sections)
     endif()
 endif()
-foreach(check bf2_retail_reference_server_check bf2_retail_reference_client_check
-        bf2_retail_reference_client_float_check bf2_retail_reference_menu_check)
+foreach(check bf2_retail_reference_server_check bf2_retail_reference_server_soft_check
+        bf2_retail_reference_client_check bf2_retail_reference_client_float_check
+        bf2_retail_reference_menu_check)
     bf2_configure_cpp_target(${check})
     bf2_set_platform_compat(${check})
     target_compile_definitions(${check} PRIVATE
