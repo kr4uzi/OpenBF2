@@ -91,6 +91,10 @@ extern ResponsePhysicsManager* responsePhysicsManager;
 
 static_assert(sizeof(void*) != 4 || sizeof(IObject) == 0x80,
               "PE x86 IObject layout drift");
+#if defined(_M_X64)
+// [CHOSEN, not recovered] Native MSVC x64 pointer-bearing layout, not a wire record.
+static_assert(sizeof(IObject) == 0x100, "Native x64 IObject layout drift");
+#endif
 static_assert(sizeof(LocalBoundingBox) == 0x3C,
               "LocalBoundingBox PE/ELF value layout drift");
 static_assert(offsetof(LocalBoundingBox, m_min) == 0x00 &&
@@ -4026,19 +4030,20 @@ private:
 
 typedef std::map<IObject*, PortalManager::PassingObjectData*> PortalPassingMap;
 
-PortalPassingMap& portalPassingMapAtRecoveredX86Offset(PortalManager& manager)
+PortalPassingMap& portalPassingMapForFixture(PortalManager& manager)
 {
-#if defined(BF2_BUNDLE_SOUND_DISPATCH_ONLY) && !defined(_M_IX86) && !defined(__i386__)
-    // This PE-layout fixture is outside the portable bundle-interface subset.
-    std::abort();
-#else
-    static_assert(sizeof(void*) == 4,
-                  "PortalManager raw map fixture is valid only for the PE-x86 harness");
-    // Recovered PortalManager layout: primary vptr +0x00, refcount +0x04, map +0x08. The manager is
-    // fully constructed before this typed view is formed, so all std::map invariants are live.
+    // [TEMP] [CHOSEN, not recovered] Mirror the declared prefix using native alignment,
+    // rather than applying the recovered x86 +0x08 offset to an x64 object. This view
+    // only seeds the unregister fixture; it does not change the production declaration.
+    struct Prefix
+    {
+        void* vtable;
+        int refCount;
+        PortalPassingMap passingObjects;
+    };
+    // The manager is fully constructed, so its real std::map invariants are live.
     return *reinterpret_cast<PortalPassingMap*>(
-        reinterpret_cast<unsigned char*>(&manager) + 0x08);
-#endif
+        reinterpret_cast<unsigned char*>(&manager) + offsetof(Prefix, passingObjects));
 }
 
 int destroyHeapObject(IObject* object)
@@ -6894,7 +6899,7 @@ void testPortalManagerUnregisterPaths(Checks& checks)
     std::vector<std::string> portalEvents;
     ReleaseOrderProbe portalPassing("portal", &portalEvents);
     PortalUnregisterObjectProbe passingObject(&objectTemplate, "portal", &portalEvents);
-    PortalPassingMap& passingMap = portalPassingMapAtRecoveredX86Offset(manager);
+    PortalPassingMap& passingMap = portalPassingMapForFixture(manager);
     PortalManager::PassingObjectData* passingData =
         new PortalManager::PassingObjectData;
     Vec3 lastPosition = {1.0f, 2.0f, 3.0f};
@@ -6904,7 +6909,7 @@ void testPortalManagerUnregisterPaths(Checks& checks)
     passingMap.insert(std::make_pair(static_cast<IObject*>(&passingObject), passingData));
 
     checks.expect(passingMap.size() == 1,
-                  "portal-passing fixture seeds the recovered PortalManager +0x08 map");
+                  "portal-passing fixture seeds the native PortalManager map");
     manager.unRegisterPortalPassingObject(&passingObject);
     checks.expect(passingObject.m_setCalls == 1 &&
                       passingObject.m_lastClassId ==

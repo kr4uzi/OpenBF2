@@ -3215,8 +3215,9 @@ if(BF2_BUILD_MACOS)
         target_include_directories(bf2_renddx9_static PRIVATE "${BF2_ROOT}/Platform/Gfx/Effect")
     endif()
 endif()
-# The focused checks mirror Code/Tests/*.cmd, which are MSVC x86 gates; they are not part of the
-# Linux and macOS ports (their checks are the dice_py runtime check and the production run).
+# [CHOSEN, not recovered] Device-free MSVC checks run on both Windows architectures.
+# Check executables remain EXCLUDE_FROM_ALL, independent of release images and packaging.
+# Native x64 layout assertions describe this port, never the retail x86 ABI.
 if(BUILD_TESTING AND MSVC)
     function(bf2_add_check target)
         add_executable("${target}" EXCLUDE_FROM_ALL ${ARGN})

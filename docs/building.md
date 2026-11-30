@@ -35,8 +35,14 @@ The Windows release package, `openbf2-windows.zip`, ships both Windows clients (
 `x86\`), the x86 dedicated server (`server\`) and the x86 editor (`editor\`). An x64 editor
 package is a future goal.
 
-The x86 preset uses `Reconstruction` with `BUILD_TESTING=ON`. Windows x64 uses `Release`;
-Linux uses `RelWithDebInfo`; both default to `BUILD_TESTING=OFF`. The client and editor
+Both Windows presets enable `BUILD_TESTING`: x86 uses `Reconstruction`, x64 uses `Release`.
+The device-free `bf2_run_checks` target is opt-in on both architectures; its executables
+are excluded from the default build and release packages. Networkable checks validate
+retail x86 layouts or the port's native MSVC x64 layouts, plus virtual dispatch and
+pointer-free baseline strides. Both architectures also run the bitstream and bundle
+serialization fixtures; in-memory networkable objects are not wire-format records.
+The editor framework checks (`bf2_editor_run_checks`) are available on both architectures.
+Linux uses `RelWithDebInfo` and defaults to `BUILD_TESTING=OFF`. The client and editor
 are explicit targets on Windows x86 and x64 and need the
 [April 2005 DirectX SDK](#directx-sdk). The optional `bf2_aidll` target
 builds `bin/AIDLL_w32ded.dll` with a diagnostic link in the x86 configuration.
@@ -102,6 +108,7 @@ Use a separate **x64** Visual Studio developer terminal and build directory:
 ```powershell
 cmd /c Code\Build\python\build_python.cmd x64
 cmake --preset msvc-x64 -B out/build/local-x64 -DBF2_GAME_DIR="D:/Games/Battlefield 2"
+cmake --build out/build/local-x64 --target bf2_run_checks bf2_editor_run_checks
 cmake --build out/build/local-x64 --target bf2_w64ded
 ```
 

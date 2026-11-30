@@ -64,6 +64,13 @@ jobs:
           if errorlevel 1 exit /b 1
           cmake --build out/build/ci-x86 --target bf2_run_checks bf2_editor_run_checks
 
+      - name: Run x64 engine and editor framework checks
+        if: matrix.arch == 'x64'
+        run: |
+          call Code\Build\vsdevcmd.cmd x64
+          if errorlevel 1 exit /b 1
+          cmake --build out/build/ci-x64 --target bf2_run_checks bf2_editor_run_checks
+
       - name: Build the dedicated server
         run: |
           call Code\Build\vsdevcmd.cmd ${{ matrix.arch }}

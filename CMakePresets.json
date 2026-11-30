@@ -25,7 +25,7 @@
     {
       "name": "msvc-x64",
       "displayName": "BF2 native x64 dedicated port",
-      "description": "Compile the strict bf2_w64ded portability target in an isolated x64 tree.",
+      "description": "[CHOSEN, not recovered] Strict native x64 images and opt-in device-free checks; release targets and package contents are unchanged.",
       "generator": "Ninja",
       "binaryDir": "${sourceDir}/out/build/${presetName}",
       "architecture": {
@@ -36,7 +36,7 @@
         "CMAKE_BUILD_TYPE": "Release",
         "CMAKE_EXPORT_COMPILE_COMMANDS": "ON",
         "CMAKE_MSVC_DEBUG_INFORMATION_FORMAT": "Embedded",
-        "BUILD_TESTING": "OFF"
+        "BUILD_TESTING": "ON"
       }
     },
     {

@@ -1,6 +1,6 @@
 // SCAFFOLDING TEST - not recovered source and not part of the BF2 build.
 //
-// Verifies the INetworkable/IBase hierarchy, the recovered 32-bit layouts and the virtual order
+// Verifies the INetworkable/IBase hierarchy, retail x86 and native x64 layouts and the virtual order
 // emitted by MSVC from the recovered declaration. The ELF has separate D1/D0 destructor entries;
 // MSVC uses one deleting-destructor entry, so its post-destructor slots are one position earlier.
 
@@ -8,6 +8,7 @@
 #include "../BF2/Game/Objects/Networkables/Networkables.h"
 
 #include <cstdio>
+#include <cstddef>
 #include <type_traits>
 
 namespace dice {
@@ -41,7 +42,32 @@ static_assert(std::is_base_of<INetworkable, NetworkableBase>::value,
 #if defined(_M_IX86)
 static_assert(sizeof(INetworkable) == 0x1C, "INetworkable x86 layout drifted");
 static_assert(sizeof(NetworkableBase) == 0x3C, "NetworkableBase x86 layout drifted");
+#elif defined(_M_X64)
+// [CHOSEN, not recovered] Native MSVC x64 layouts of the declared fields. These are
+// pointer-bearing in-memory objects, not serialized records or retail ABI assertions.
+static_assert(sizeof(INetworkable) == 0x30, "INetworkable native x64 layout drifted");
+static_assert(sizeof(NetworkableBase) == 0x50, "NetworkableBase native x64 layout drifted");
+static_assert(offsetof(INetworkable, m_networkableId) == 0x08 &&
+              offsetof(INetworkable, m_networkableInfo) == 0x10 &&
+              offsetof(INetworkable, m_ghostActive) == 0x18 &&
+              offsetof(INetworkable, m_basePriority) == 0x1C &&
+              offsetof(INetworkable, m_isInNetwork) == 0x20 &&
+              offsetof(INetworkable, m_networkableObject) == 0x28,
+              "INetworkable native x64 field offsets drifted");
+static_assert(sizeof(dice::hfe::OverheadCameraNetworkable) == 0x80 &&
+              sizeof(dice::hfe::PlayerControlObjectNetworkable) == 0x80 &&
+              sizeof(dice::hfe::TargetObjectNetworkable) == 0x88,
+              "Concrete networkable native x64 layouts drifted");
+#else
+#error This fixture requires the MSVC x86 or x64 ABI
 #endif
+
+// Pointer-free baseline records keep their field widths on both architectures. These
+// are replication scratch records, not structs copied verbatim onto the wire.
+static_assert(sizeof(dice::hfe::OverheadCameraNetworkable::Record) == 0x28 &&
+              sizeof(dice::hfe::PlayerControlObjectNetworkable::Record) == 0x24 &&
+              sizeof(dice::hfe::TargetObjectNetworkable::BaseLine) == 0x18,
+              "Pointer-free networkable baseline strides drifted");
 
 namespace {
 
@@ -133,7 +159,6 @@ private:
 
 void testRawVirtualOrder(Checks& checks)
 {
-#if defined(_M_IX86)
     OrderProbe probe;
     void** vtable = *reinterpret_cast<void***>(&probe);
     BitStream stream;
@@ -161,6 +186,8 @@ void testRawVirtualOrder(Checks& checks)
     checks.expect(reinterpret_cast<QueryFn>(vtable[3])(&probe, 104) == &probe && probe.mark == 4,
                   "slot 3 is IBase::queryInterface");
 
+    // Slot indices are unchanged on MSVC x64; only pointer width grows. __thiscall is
+    // ignored by MSVC x64, which uses its native calling convention for these calls.
     // slot 4 is MSVC's deleting destructor. The ELF address point has D1 and D0 at +0x10/+0x14.
     checks.expect(reinterpret_cast<InitFn>(vtable[5])(&probe, &probe) && probe.mark == 6,
                   "slot 5 is init after the MSVC deleting destructor");
@@ -188,9 +215,6 @@ void testRawVirtualOrder(Checks& checks)
                   "slot 15 is getMinimumBitSize");
     checks.expect(reinterpret_cast<FloatFn>(vtable[16])(&probe) == 117.0f && probe.mark == 17,
                   "slot 16 is getAverageUpdateDeltaTime");
-#else
-    checks.expect(false, "networkable ABI test must run as x86");
-#endif
 }
 
 void testInheritedDefaults(Checks& checks)
