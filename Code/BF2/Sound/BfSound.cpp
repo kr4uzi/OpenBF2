@@ -916,7 +916,8 @@ void BfSound::handleEvent(EventCategory category, unsigned int id, EventNode* /*
     if (id == 3)                                    // CEPostLoad
     {
         loadGameSounds();
-        std::string out;
+        // BF2.exe 0x007E037B: AudioTweak uses Console's shared output object at 0x00A02FF0.
+        std::string& out = io::Console::ignoredString_;
         io::mainConsole->run(std::string("Common/Sound/AudioTweak.con"), std::string(), std::string(),
                              std::string(), std::string(), std::string(), std::string(),
                              std::string(), std::string(), out);
