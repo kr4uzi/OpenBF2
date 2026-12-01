@@ -2572,6 +2572,46 @@ if(BUILD_TESTING)
     add_test(NAME bf2_display_mode_policy_check COMMAND bf2_display_mode_policy_check)
 endif()
 
+# [TEMP] [CHOSEN, not recovered] Retail constants, the AI constructor and UAV numeric arms,
+# without devices. Retire when these cases enter the retail reference suite.
+set(bf2_degree_check_arms native)
+if(NOT MSVC)
+    list(APPEND bf2_degree_check_arms float soft)
+endif()
+foreach(bf2_degree_arm IN LISTS bf2_degree_check_arms)
+    if(bf2_degree_arm STREQUAL "native")
+        set(bf2_degree_target bf2_degree_constants_check)
+    else()
+        set(bf2_degree_target bf2_degree_constants_${bf2_degree_arm}_check)
+    endif()
+    add_executable(${bf2_degree_target} EXCLUDE_FROM_ALL
+        Code/Tests/degree_constants.cpp
+        "${BF2_ROOT}/AI/AIDLL/AI/AIBotActionPlan/Aimer.cpp")
+    bf2_configure_cpp_target(${bf2_degree_target})
+    bf2_set_platform_compat(${bf2_degree_target})
+    bf2_set_image(${bf2_degree_target} 0)
+    if(bf2_degree_arm STREQUAL "float")
+        target_compile_definitions(${bf2_degree_target} PRIVATE BF2_TEST_CLIENT_FLOAT=1)
+    elseif(bf2_degree_arm STREQUAL "soft")
+        target_compile_definitions(${bf2_degree_target} PRIVATE BF2_TEST_SOFT_EXTENDED=1)
+    endif()
+    if(MSVC)
+        target_compile_options(${bf2_degree_target} PRIVATE /Gy /Gw)
+        target_link_options(${bf2_degree_target} PRIVATE /OPT:REF)
+    else()
+        target_compile_options(${bf2_degree_target} PRIVATE
+            -ffunction-sections -fdata-sections -frounding-math)
+        if(APPLE)
+            target_link_options(${bf2_degree_target} PRIVATE -Wl,-dead_strip)
+        else()
+            target_link_options(${bf2_degree_target} PRIVATE -Wl,--gc-sections)
+        endif()
+    endif()
+    if(BUILD_TESTING)
+        add_test(NAME ${bf2_degree_target} COMMAND ${bf2_degree_target})
+    endif()
+endforeach()
+
 # [TEMP] [CHOSEN, not recovered] Content-free check of the anti-aliasing apply rule
 # (RendMisc/AntialiasingPolicy.h, issue #60): no renderer, profile or settings repository.
 add_executable(bf2_antialiasing_policy_check EXCLUDE_FROM_ALL Code/Tests/antialiasing_policy.cpp)
