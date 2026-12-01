@@ -1,0 +1,4 @@
+# Runtime for the retail Linux dedicated server (32-bit, GCC 3.3 C++ runtime) and the query client.
+#   podman build -t localhost/bf2-retail-i386:1 tools/retail_reference/scenario
+FROM docker.io/library/ubuntu:22.04
+RUN dpkg --add-architecture i386 && apt-get update  && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends libc6:i386 libstdc++5:i386 libncurses5:i386 libgcc-s1:i386 zlib1g:i386 gdb python3  && rm -rf /var/lib/apt/lists/*

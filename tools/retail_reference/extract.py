@@ -15,6 +15,9 @@ never image bytes.
 
 Before any suite runs, the emulator must reproduce a set of x87 results measured on hardware
 (precision control and square root); a different emulator build that fails them is refused.
+
+The whole-server scenario trace (data/server_scenario*.jsonl) is not emulated: it runs the real
+retail Linux server in a container, see scenario_server.py and compare_scenario.py.
 """
 
 import argparse

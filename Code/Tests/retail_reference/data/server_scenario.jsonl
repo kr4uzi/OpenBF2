@@ -1,0 +1,952 @@
+{"meta":{"container":"localhost/bf2-retail-i386:1","dice_py_sha256":"5ada3455f6e2a4db163234cec9beb04f2c52e5991b78ab4abd6b5c84551b8129","format":1,"generator":"tools/retail_reference/scenario_server.py","image":"bf2","image_sha256":"375142257fd35ccef948701755ec133015251664eb8bdf8b5c1ef0b95379d675","network":"none","ports":[16890,29911],"scenario_sha256":{"maplist.con":"933f515829a135c82f81f411fb18fafb0b17f07de64b58ec57191c958efb1ecf","query.py":"b83ee745b663e74cafa7cd17c27751bd2f9d8c65e4ef19a2fe7dd5970d059f5d","rr_scenario.py":"a44446ee20320cb68d9af0aecb299a63085099a6e6fb8f189fdaafab978e49b7","serversettings.con":"84d2d71e70f97a96210287d9bd1be72eed673efbc8ffe038eb2345c1e5ea6bba"},"server":"retail","suite":"server_scenario","variant":"base"}}
+{"id":"boot/admin/init","kind":"admin","name":"init","suite":"scenario","value":0}
+{"id":"boot/register/PlayerConnect","kind":"register","name":"PlayerConnect","suite":"scenario","value":null}
+{"id":"boot/register/PlayerDisconnect","kind":"register","name":"PlayerDisconnect","suite":"scenario","value":null}
+{"id":"boot/register/PlayerSpawn","kind":"register","name":"PlayerSpawn","suite":"scenario","value":null}
+{"id":"boot/register/PlayerDeath","kind":"register","name":"PlayerDeath","suite":"scenario","value":null}
+{"id":"boot/register/PlayerKilled","kind":"register","name":"PlayerKilled","suite":"scenario","value":null}
+{"id":"boot/register/PlayerRevived","kind":"register","name":"PlayerRevived","suite":"scenario","value":null}
+{"id":"boot/register/PlayerChangeTeams","kind":"register","name":"PlayerChangeTeams","suite":"scenario","value":null}
+{"id":"boot/register/PlayerChangeWeapon","kind":"register","name":"PlayerChangeWeapon","suite":"scenario","value":null}
+{"id":"boot/register/PlayerChangedSquad","kind":"register","name":"PlayerChangedSquad","suite":"scenario","value":null}
+{"id":"boot/register/PlayerScore","kind":"register","name":"PlayerScore","suite":"scenario","value":null}
+{"id":"boot/register/PlayerBanned","kind":"register","name":"PlayerBanned","suite":"scenario","value":null}
+{"id":"boot/register/PlayerKicked","kind":"register","name":"PlayerKicked","suite":"scenario","value":null}
+{"id":"boot/register/PlayerHealPoint","kind":"register","name":"PlayerHealPoint","suite":"scenario","value":null}
+{"id":"boot/register/PlayerRepairPoint","kind":"register","name":"PlayerRepairPoint","suite":"scenario","value":null}
+{"id":"boot/register/PlayerGiveAmmoPoint","kind":"register","name":"PlayerGiveAmmoPoint","suite":"scenario","value":null}
+{"id":"boot/register/PlayerTeamDamagePoint","kind":"register","name":"PlayerTeamDamagePoint","suite":"scenario","value":null}
+{"id":"boot/register/ChangedCommander","kind":"register","name":"ChangedCommander","suite":"scenario","value":null}
+{"id":"boot/register/ChangedSquadLeader","kind":"register","name":"ChangedSquadLeader","suite":"scenario","value":null}
+{"id":"boot/register/ChatMessage","kind":"register","name":"ChatMessage","suite":"scenario","value":null}
+{"id":"boot/register/ClientCommand","kind":"register","name":"ClientCommand","suite":"scenario","value":null}
+{"id":"boot/register/RemoteCommand","kind":"register","name":"RemoteCommand","suite":"scenario","value":null}
+{"id":"boot/register/ControlPointChangedOwner","kind":"register","name":"ControlPointChangedOwner","suite":"scenario","value":null}
+{"id":"boot/register/TimeLimitReached","kind":"register","name":"TimeLimitReached","suite":"scenario","value":null}
+{"id":"boot/register/TicketLimitReached","kind":"register","name":"TicketLimitReached","suite":"scenario","value":null}
+{"id":"boot/register/EnterVehicle","kind":"register","name":"EnterVehicle","suite":"scenario","value":null}
+{"id":"boot/register/ExitVehicle","kind":"register","name":"ExitVehicle","suite":"scenario","value":null}
+{"id":"boot/register/VehicleDestroyed","kind":"register","name":"VehicleDestroyed","suite":"scenario","value":null}
+{"id":"boot/register/PickupKit","kind":"register","name":"PickupKit","suite":"scenario","value":null}
+{"id":"boot/register/DropKit","kind":"register","name":"DropKit","suite":"scenario","value":null}
+{"id":"boot/register/Reset","kind":"register","name":"Reset","suite":"scenario","value":null}
+{"id":"boot/register/ConsoleSendCommand","kind":"register","name":"ConsoleSendCommand","suite":"scenario","value":null}
+{"id":"boot/register/DeployGrapplingHook","kind":"register","name":"DeployGrapplingHook","suite":"scenario","value":null}
+{"id":"boot/register/DeployZipLine","kind":"register","name":"DeployZipLine","suite":"scenario","value":null}
+{"id":"boot/register/DeployTactical","kind":"register","name":"DeployTactical","suite":"scenario","value":null}
+{"id":"boot/register/NoSuchEvent","kind":"register","name":"NoSuchEvent","suite":"scenario","value":["exception","RuntimeError","illegal event name"]}
+{"id":"boot/status/gameStatus","kind":"status","name":"gameStatus","suite":"scenario","value":3}
+{"id":"boot/event/Reset","kind":"event","name":"Reset","suite":"scenario","value":[0]}
+{"id":"boot/status/gameStatus#2","kind":"status","name":"gameStatus","suite":"scenario","value":1}
+{"id":"map1.getters/stage/map1","kind":"stage","name":"map1","suite":"scenario","value":"getters"}
+{"id":"map1.getters/host/sgl_getMapName","kind":"host","name":"sgl_getMapName","suite":"scenario","value":"strike_at_karkand"}
+{"id":"map1.getters/host/sgl_getModDirectory","kind":"host","name":"sgl_getModDirectory","suite":"scenario","value":"mods/bf2"}
+{"id":"map1.getters/host/sgl_getWorldSize","kind":"host","name":"sgl_getWorldSize","suite":"scenario","value":[1024,1024]}
+{"id":"map1.getters/host/sgl_getIsAIGame","kind":"host","name":"sgl_getIsAIGame","suite":"scenario","value":0}
+{"id":"map1.getters/host/pmgr_getNumberOfPlayers","kind":"host","name":"pmgr_getNumberOfPlayers","suite":"scenario","value":0}
+{"id":"map1.getters/host/pmgr_getPlayers","kind":"host","name":"pmgr_getPlayers","suite":"scenario","value":[]}
+{"id":"map1.getters/host/pmgr_getCommander 1","kind":"host","name":"pmgr_getCommander 1","suite":"scenario","value":-1}
+{"id":"map1.getters/host/pmgr_getCommander 2","kind":"host","name":"pmgr_getCommander 2","suite":"scenario","value":-1}
+{"id":"map1.getters/host/timer_getWallTime type","kind":"host","name":"timer_getWallTime type","suite":"scenario","value":"float"}
+{"id":"map1.getters/ss/ticketRatio","kind":"ss","name":"ticketRatio","suite":"scenario","value":100}
+{"id":"map1.getters/ss/teamRatioPct","kind":"ss","name":"teamRatioPct","suite":"scenario","value":100.0}
+{"id":"map1.getters/ss/maxPlayers","kind":"ss","name":"maxPlayers","suite":"scenario","value":16}
+{"id":"map1.getters/ss/gameMode","kind":"ss","name":"gameMode","suite":"scenario","value":"gpm_cq"}
+{"id":"map1.getters/ss/mapName","kind":"ss","name":"mapName","suite":"scenario","value":"strike_at_karkand"}
+{"id":"map1.getters/ss/timeLimit","kind":"ss","name":"timeLimit","suite":"scenario","value":0}
+{"id":"map1.getters/ss/scoreLimit","kind":"ss","name":"scoreLimit","suite":"scenario","value":0}
+{"id":"map1.getters/ss/autoBalance","kind":"ss","name":"autoBalance","suite":"scenario","value":0}
+{"id":"map1.getters/ss/tkpEnabled","kind":"ss","name":"tkpEnabled","suite":"scenario","value":0}
+{"id":"map1.getters/ss/tkpNeeded","kind":"ss","name":"tkpNeeded","suite":"scenario","value":3}
+{"id":"map1.getters/ss/tkpDefault","kind":"ss","name":"tkpDefault","suite":"scenario","value":1}
+{"id":"map1.getters/ss/globRank","kind":"ss","name":"globRank","suite":"scenario","value":0}
+{"id":"map1.getters/ss/globUnlocks","kind":"ss","name":"globUnlocks","suite":"scenario","value":0}
+{"id":"map1.getters/ss/noSuchKey","kind":"ss","name":"noSuchKey","suite":"scenario","value":["exception","RuntimeError","unknown serversetting"]}
+{"id":"map1.getters/sgl/teamName 0","kind":"sgl","name":"teamName 0","suite":"scenario","value":""}
+{"id":"map1.getters/sgl/teamName 1","kind":"sgl","name":"teamName 1","suite":"scenario","value":"MEC"}
+{"id":"map1.getters/sgl/teamName 2","kind":"sgl","name":"teamName 2","suite":"scenario","value":"US"}
+{"id":"map1.getters/sgl/ticketState 0","kind":"sgl","name":"ticketState 0","suite":"scenario","value":-1}
+{"id":"map1.getters/sgl/ticketState 1","kind":"sgl","name":"ticketState 1","suite":"scenario","value":0}
+{"id":"map1.getters/sgl/ticketState 2","kind":"sgl","name":"ticketState 2","suite":"scenario","value":0}
+{"id":"map1.getters/sgl/tickets 0","kind":"sgl","name":"tickets 0","suite":"scenario","value":0}
+{"id":"map1.getters/sgl/tickets 1","kind":"sgl","name":"tickets 1","suite":"scenario","value":100}
+{"id":"map1.getters/sgl/tickets 2","kind":"sgl","name":"tickets 2","suite":"scenario","value":110}
+{"id":"map1.getters/sgl/startTickets 0","kind":"sgl","name":"startTickets 0","suite":"scenario","value":0}
+{"id":"map1.getters/sgl/startTickets 1","kind":"sgl","name":"startTickets 1","suite":"scenario","value":100}
+{"id":"map1.getters/sgl/startTickets 2","kind":"sgl","name":"startTickets 2","suite":"scenario","value":110}
+{"id":"map1.getters/sgl/ticketChangePerSecond 0","kind":"sgl","name":"ticketChangePerSecond 0","suite":"scenario","value":-1.0}
+{"id":"map1.getters/sgl/ticketChangePerSecond 1","kind":"sgl","name":"ticketChangePerSecond 1","suite":"scenario","value":0.0}
+{"id":"map1.getters/sgl/ticketChangePerSecond 2","kind":"sgl","name":"ticketChangePerSecond 2","suite":"scenario","value":-0.10199999809265137}
+{"id":"map1.getters/sgl/defaultTicketLossPerMin 0","kind":"sgl","name":"defaultTicketLossPerMin 0","suite":"scenario","value":-1.0}
+{"id":"map1.getters/sgl/defaultTicketLossPerMin 1","kind":"sgl","name":"defaultTicketLossPerMin 1","suite":"scenario","value":12.0}
+{"id":"map1.getters/sgl/defaultTicketLossPerMin 2","kind":"sgl","name":"defaultTicketLossPerMin 2","suite":"scenario","value":6.0}
+{"id":"map1.getters/sgl/ticketLimit 1 0","kind":"sgl","name":"ticketLimit 1 0","suite":"scenario","value":0}
+{"id":"map1.getters/sgl/ticketLimit 1 1","kind":"sgl","name":"ticketLimit 1 1","suite":"scenario","value":0}
+{"id":"map1.getters/sgl/ticketLimit 1 2","kind":"sgl","name":"ticketLimit 1 2","suite":"scenario","value":10}
+{"id":"map1.getters/sgl/ticketLimit 2 0","kind":"sgl","name":"ticketLimit 2 0","suite":"scenario","value":0}
+{"id":"map1.getters/sgl/ticketLimit 2 1","kind":"sgl","name":"ticketLimit 2 1","suite":"scenario","value":0}
+{"id":"map1.getters/sgl/ticketLimit 2 2","kind":"sgl","name":"ticketLimit 2 2","suite":"scenario","value":10}
+{"id":"map1.getters/sgl/winner","kind":"sgl","name":"winner","suite":"scenario","value":0}
+{"id":"map1.getters/sgl/victoryType","kind":"sgl","name":"victoryType","suite":"scenario","value":4}
+{"id":"map1.getters/sgl/defaultTicketLossAtEndPerMin","kind":"sgl","name":"defaultTicketLossAtEndPerMin","suite":"scenario","value":200.0}
+{"id":"map1.getters/cp/count","kind":"cp","name":"count","suite":"scenario","value":4}
+{"id":"map1.getters/cp/0.templateName","kind":"cp","name":"0.templateName","suite":"scenario","value":"CPNAME_SK_16_hotel"}
+{"id":"map1.getters/cp/0.position","kind":"cp","name":"0.position","suite":"scenario","value":[-194.3730010986328,158.22000122070312,11.37399959564209]}
+{"id":"map1.getters/cp/0.rotation","kind":"cp","name":"0.rotation","suite":"scenario","value":[0.0,-0.0,0.0]}
+{"id":"map1.getters/cp/0.team","kind":"cp","name":"0.team","suite":"scenario","value":1}
+{"id":"map1.getters/cp/0.flag","kind":"cp","name":"0.flag","suite":"scenario","value":1}
+{"id":"map1.getters/cp/0.isHemisphere","kind":"cp","name":"0.isHemisphere","suite":"scenario","value":0}
+{"id":"map1.getters/cp/0.timeToGetControl","kind":"cp","name":"0.timeToGetControl","suite":"scenario","value":25.0}
+{"id":"map1.getters/cp/0.timeToLoseControl","kind":"cp","name":"0.timeToLoseControl","suite":"scenario","value":15.0}
+{"id":"map1.getters/cp/0.unableToChangeTeam","kind":"cp","name":"0.unableToChangeTeam","suite":"scenario","value":0}
+{"id":"map1.getters/cp/0.onlyTakeableByTeam","kind":"cp","name":"0.onlyTakeableByTeam","suite":"scenario","value":0}
+{"id":"map1.getters/cp/0.enemyTicketLossWhenCaptured","kind":"cp","name":"0.enemyTicketLossWhenCaptured","suite":"scenario","value":0}
+{"id":"map1.getters/cp/0.areaValue.1","kind":"cp","name":"0.areaValue.1","suite":"scenario","value":34}
+{"id":"map1.getters/cp/0.areaValue.2","kind":"cp","name":"0.areaValue.2","suite":"scenario","value":34}
+{"id":"map1.getters/cp/1.templateName","kind":"cp","name":"1.templateName","suite":"scenario","value":"CPNAME_SK_16_market"}
+{"id":"map1.getters/cp/1.position","kind":"cp","name":"1.position","suite":"scenario","value":[-195.99400329589844,149.88900756835938,183.61399841308594]}
+{"id":"map1.getters/cp/1.rotation","kind":"cp","name":"1.rotation","suite":"scenario","value":[0.0,-0.0,0.0]}
+{"id":"map1.getters/cp/1.team","kind":"cp","name":"1.team","suite":"scenario","value":1}
+{"id":"map1.getters/cp/1.flag","kind":"cp","name":"1.flag","suite":"scenario","value":1}
+{"id":"map1.getters/cp/1.isHemisphere","kind":"cp","name":"1.isHemisphere","suite":"scenario","value":0}
+{"id":"map1.getters/cp/1.timeToGetControl","kind":"cp","name":"1.timeToGetControl","suite":"scenario","value":40.0}
+{"id":"map1.getters/cp/1.timeToLoseControl","kind":"cp","name":"1.timeToLoseControl","suite":"scenario","value":40.0}
+{"id":"map1.getters/cp/1.unableToChangeTeam","kind":"cp","name":"1.unableToChangeTeam","suite":"scenario","value":0}
+{"id":"map1.getters/cp/1.onlyTakeableByTeam","kind":"cp","name":"1.onlyTakeableByTeam","suite":"scenario","value":0}
+{"id":"map1.getters/cp/1.enemyTicketLossWhenCaptured","kind":"cp","name":"1.enemyTicketLossWhenCaptured","suite":"scenario","value":0}
+{"id":"map1.getters/cp/1.areaValue.1","kind":"cp","name":"1.areaValue.1","suite":"scenario","value":34}
+{"id":"map1.getters/cp/1.areaValue.2","kind":"cp","name":"1.areaValue.2","suite":"scenario","value":34}
+{"id":"map1.getters/cp/2.templateName","kind":"cp","name":"2.templateName","suite":"scenario","value":"CPNAME_SK_16_gasstation"}
+{"id":"map1.getters/cp/2.position","kind":"cp","name":"2.position","suite":"scenario","value":[-161.02999877929688,161.28700256347656,-262.8280029296875]}
+{"id":"map1.getters/cp/2.rotation","kind":"cp","name":"2.rotation","suite":"scenario","value":[0.0,-0.0,0.0]}
+{"id":"map1.getters/cp/2.team","kind":"cp","name":"2.team","suite":"scenario","value":2}
+{"id":"map1.getters/cp/2.flag","kind":"cp","name":"2.flag","suite":"scenario","value":2}
+{"id":"map1.getters/cp/2.isHemisphere","kind":"cp","name":"2.isHemisphere","suite":"scenario","value":0}
+{"id":"map1.getters/cp/2.timeToGetControl","kind":"cp","name":"2.timeToGetControl","suite":"scenario","value":0.0}
+{"id":"map1.getters/cp/2.timeToLoseControl","kind":"cp","name":"2.timeToLoseControl","suite":"scenario","value":0.0}
+{"id":"map1.getters/cp/2.unableToChangeTeam","kind":"cp","name":"2.unableToChangeTeam","suite":"scenario","value":1}
+{"id":"map1.getters/cp/2.onlyTakeableByTeam","kind":"cp","name":"2.onlyTakeableByTeam","suite":"scenario","value":0}
+{"id":"map1.getters/cp/2.enemyTicketLossWhenCaptured","kind":"cp","name":"2.enemyTicketLossWhenCaptured","suite":"scenario","value":0}
+{"id":"map1.getters/cp/2.areaValue.1","kind":"cp","name":"2.areaValue.1","suite":"scenario","value":0}
+{"id":"map1.getters/cp/2.areaValue.2","kind":"cp","name":"2.areaValue.2","suite":"scenario","value":0}
+{"id":"map1.getters/cp/3.templateName","kind":"cp","name":"3.templateName","suite":"scenario","value":"CPNAME_SK_16_square"}
+{"id":"map1.getters/cp/3.position","kind":"cp","name":"3.position","suite":"scenario","value":[-184.77999877929688,155.51800537109375,97.3290023803711]}
+{"id":"map1.getters/cp/3.rotation","kind":"cp","name":"3.rotation","suite":"scenario","value":[0.0,-0.0,0.0]}
+{"id":"map1.getters/cp/3.team","kind":"cp","name":"3.team","suite":"scenario","value":1}
+{"id":"map1.getters/cp/3.flag","kind":"cp","name":"3.flag","suite":"scenario","value":1}
+{"id":"map1.getters/cp/3.isHemisphere","kind":"cp","name":"3.isHemisphere","suite":"scenario","value":0}
+{"id":"map1.getters/cp/3.timeToGetControl","kind":"cp","name":"3.timeToGetControl","suite":"scenario","value":20.0}
+{"id":"map1.getters/cp/3.timeToLoseControl","kind":"cp","name":"3.timeToLoseControl","suite":"scenario","value":20.0}
+{"id":"map1.getters/cp/3.unableToChangeTeam","kind":"cp","name":"3.unableToChangeTeam","suite":"scenario","value":0}
+{"id":"map1.getters/cp/3.onlyTakeableByTeam","kind":"cp","name":"3.onlyTakeableByTeam","suite":"scenario","value":0}
+{"id":"map1.getters/cp/3.enemyTicketLossWhenCaptured","kind":"cp","name":"3.enemyTicketLossWhenCaptured","suite":"scenario","value":0}
+{"id":"map1.getters/cp/3.areaValue.1","kind":"cp","name":"3.areaValue.1","suite":"scenario","value":34}
+{"id":"map1.getters/cp/3.areaValue.2","kind":"cp","name":"3.areaValue.2","suite":"scenario","value":34}
+{"id":"map1.getters/rcon/Console.allowMultipleFileLoad","kind":"rcon","name":"Console.allowMultipleFileLoad","suite":"scenario","value":"1\n"}
+{"id":"map1.getters/rcon/Console.echoErrors","kind":"rcon","name":"Console.echoErrors","suite":"scenario","value":"1\n"}
+{"id":"map1.getters/rcon/Console.maxCommandHistorySize","kind":"rcon","name":"Console.maxCommandHistorySize","suite":"scenario","value":"30\n"}
+{"id":"map1.getters/rcon/Console.maxHistorySize","kind":"rcon","name":"Console.maxHistorySize","suite":"scenario","value":"1024\n"}
+{"id":"map1.getters/rcon/Console.maxLineSize","kind":"rcon","name":"Console.maxLineSize","suite":"scenario","value":"128\n"}
+{"id":"map1.getters/rcon/Console.useRelativePaths","kind":"rcon","name":"Console.useRelativePaths","suite":"scenario","value":"1\n"}
+{"id":"map1.getters/rcon/admin.currentLevel","kind":"rcon","name":"admin.currentLevel","suite":"scenario","value":"0\n"}
+{"id":"map1.getters/rcon/admin.nextLevel","kind":"rcon","name":"admin.nextLevel","suite":"scenario","value":"1\n"}
+{"id":"map1.getters/rcon/admin.listPlayers","kind":"rcon","name":"admin.listPlayers","suite":"scenario","value":"\n"}
+{"id":"map1.getters/rcon/admin.listBannedAddresses","kind":"rcon","name":"admin.listBannedAddresses","suite":"scenario","value":"\n"}
+{"id":"map1.getters/rcon/admin.listBannedKeys","kind":"rcon","name":"admin.listBannedKeys","suite":"scenario","value":"\n"}
+{"id":"map1.getters/rcon/collisionManager.useDeferredLoading","kind":"rcon","name":"collisionManager.useDeferredLoading","suite":"scenario","value":"1\n"}
+{"id":"map1.getters/rcon/game.allowToggleFullscreen","kind":"rcon","name":"game.allowToggleFullscreen","suite":"scenario","value":"0\n"}
+{"id":"map1.getters/rcon/game.lockFps","kind":"rcon","name":"game.lockFps","suite":"scenario","value":"60\n"}
+{"id":"map1.getters/rcon/game.simulationRate","kind":"rcon","name":"game.simulationRate","suite":"scenario","value":"100\n"}
+{"id":"map1.getters/rcon/gameLogic.damageForBeingOutSideWorld","kind":"rcon","name":"gameLogic.damageForBeingOutSideWorld","suite":"scenario","value":"0\n"}
+{"id":"map1.getters/rcon/gameLogic.defaultLevel","kind":"rcon","name":"gameLogic.defaultLevel","suite":"scenario","value":"gulf_of_oman\n"}
+{"id":"map1.getters/rcon/gameLogic.defaultTimeToNextAIWave","kind":"rcon","name":"gameLogic.defaultTimeToNextAIWave","suite":"scenario","value":"0\n"}
+{"id":"map1.getters/rcon/gameLogic.enableVoHelp","kind":"rcon","name":"gameLogic.enableVoHelp","suite":"scenario","value":"1\n"}
+{"id":"map1.getters/rcon/gameLogic.extraUAVVehicleFlightHeight","kind":"rcon","name":"gameLogic.extraUAVVehicleFlightHeight","suite":"scenario","value":"0\n"}
+{"id":"map1.getters/rcon/gameLogic.feslEnvironment","kind":"rcon","name":"gameLogic.feslEnvironment","suite":"scenario","value":"0\n"}
+{"id":"map1.getters/rcon/gameLogic.hitIndicationThreshold","kind":"rcon","name":"gameLogic.hitIndicationThreshold","suite":"scenario","value":"0.02\n"}
+{"id":"map1.getters/rcon/gameLogic.maximumLevelViewDistance","kind":"rcon","name":"gameLogic.maximumLevelViewDistance","suite":"scenario","value":"140\n"}
+{"id":"map1.getters/rcon/gameLogic.outputPlayerStats","kind":"rcon","name":"gameLogic.outputPlayerStats","suite":"scenario","value":"0\n"}
+{"id":"map1.getters/rcon/gameLogic.roundNr","kind":"rcon","name":"gameLogic.roundNr","suite":"scenario","value":"1\n"}
+{"id":"map1.getters/rcon/gameLogic.spawnAtCameraPosition","kind":"rcon","name":"gameLogic.spawnAtCameraPosition","suite":"scenario","value":"0\n"}
+{"id":"map1.getters/rcon/gameLogic.spawnObjectSpeed","kind":"rcon","name":"gameLogic.spawnObjectSpeed","suite":"scenario","value":"0\n"}
+{"id":"map1.getters/rcon/gameLogic.spawnPlayers","kind":"rcon","name":"gameLogic.spawnPlayers","suite":"scenario","value":"1\n"}
+{"id":"map1.getters/rcon/gameLogic.supplyDropHeight","kind":"rcon","name":"gameLogic.supplyDropHeight","suite":"scenario","value":"50\n"}
+{"id":"map1.getters/rcon/gameLogic.supplyDropNumSecsToLive","kind":"rcon","name":"gameLogic.supplyDropNumSecsToLive","suite":"scenario","value":"300\n"}
+{"id":"map1.getters/rcon/gameLogic.timeAllowedOutSideWorld","kind":"rcon","name":"gameLogic.timeAllowedOutSideWorld","suite":"scenario","value":"0\n"}
+{"id":"map1.getters/rcon/gameLogic.timeToNextAIWave","kind":"rcon","name":"gameLogic.timeToNextAIWave","suite":"scenario","value":"0\n"}
+{"id":"map1.getters/rcon/gameLogic.vehicleDropHeight","kind":"rcon","name":"gameLogic.vehicleDropHeight","suite":"scenario","value":"50\n"}
+{"id":"map1.getters/rcon/gameLogic.getTicketLossAtEndPerMin","kind":"rcon","name":"gameLogic.getTicketLossAtEndPerMin","suite":"scenario","value":"200\n"}
+{"id":"map1.getters/rcon/gameLogic.getBeforeSpawnCameraPosition","kind":"rcon","name":"gameLogic.getBeforeSpawnCameraPosition","suite":"scenario","value":"-203/157/-27\n"}
+{"id":"map1.getters/rcon/gameLogic.getBeforeSpawnCameraDirection","kind":"rcon","name":"gameLogic.getBeforeSpawnCameraDirection","suite":"scenario","value":"-28/-12/0\n"}
+{"id":"map1.getters/rcon/gameLogic.getNumberOfTickets 1","kind":"rcon","name":"gameLogic.getNumberOfTickets 1","suite":"scenario","value":"100\n"}
+{"id":"map1.getters/rcon/gameLogic.getNumberOfTickets 2","kind":"rcon","name":"gameLogic.getNumberOfTickets 2","suite":"scenario","value":"110\n"}
+{"id":"map1.getters/rcon/gameLogic.getDefaultNumberOfTickets 1","kind":"rcon","name":"gameLogic.getDefaultNumberOfTickets 1","suite":"scenario","value":"100\n"}
+{"id":"map1.getters/rcon/gameLogic.getDefaultNumberOfTickets 2","kind":"rcon","name":"gameLogic.getDefaultNumberOfTickets 2","suite":"scenario","value":"110\n"}
+{"id":"map1.getters/rcon/gameLogic.getTicketLossPerMin 1","kind":"rcon","name":"gameLogic.getTicketLossPerMin 1","suite":"scenario","value":"12\n"}
+{"id":"map1.getters/rcon/gameLogic.getTicketLossPerMin 2","kind":"rcon","name":"gameLogic.getTicketLossPerMin 2","suite":"scenario","value":"6\n"}
+{"id":"map1.getters/rcon/gameLogic.getTeamName 1","kind":"rcon","name":"gameLogic.getTeamName 1","suite":"scenario","value":"MEC\n"}
+{"id":"map1.getters/rcon/gameLogic.getTeamName 2","kind":"rcon","name":"gameLogic.getTeamName 2","suite":"scenario","value":"US\n"}
+{"id":"map1.getters/rcon/gameLogic.getTeamLanguage 1","kind":"rcon","name":"gameLogic.getTeamLanguage 1","suite":"scenario","value":"Mec\n"}
+{"id":"map1.getters/rcon/gameLogic.getTeamLanguage 2","kind":"rcon","name":"gameLogic.getTeamLanguage 2","suite":"scenario","value":"English\n"}
+{"id":"map1.getters/rcon/gameLogic.getTeamDropVehicle 1","kind":"rcon","name":"gameLogic.getTeamDropVehicle 1","suite":"scenario","value":"jep_vodnik\n"}
+{"id":"map1.getters/rcon/gameLogic.getTeamDropVehicle 2","kind":"rcon","name":"gameLogic.getTeamDropVehicle 2","suite":"scenario","value":"usjep_hmmwv\n"}
+{"id":"map1.getters/rcon/maplist.list","kind":"rcon","name":"maplist.list","suite":"scenario","value":"0: \"strike_at_karkand\" gpm_cq 16\n1: \"gulf_of_oman\" gpm_cq 16\n"}
+{"id":"map1.getters/rcon/maplist.currentMap","kind":"rcon","name":"maplist.currentMap","suite":"scenario","value":"0\n"}
+{"id":"map1.getters/rcon/maplist.mapCount","kind":"rcon","name":"maplist.mapCount","suite":"scenario","value":"2\n"}
+{"id":"map1.getters/rcon/network.globalPredictionMode","kind":"rcon","name":"network.globalPredictionMode","suite":"scenario","value":"PMLinear\n"}
+{"id":"map1.getters/rcon/physics.airDensityZeroAtHeight","kind":"rcon","name":"physics.airDensityZeroAtHeight","suite":"scenario","value":"1000\n"}
+{"id":"map1.getters/rcon/physics.gravity","kind":"rcon","name":"physics.gravity","suite":"scenario","value":"-14.73\n"}
+{"id":"map1.getters/rcon/physics.wind","kind":"rcon","name":"physics.wind","suite":"scenario","value":"0/0/0\n"}
+{"id":"map1.getters/rcon/portal.debugLevel","kind":"rcon","name":"portal.debugLevel","suite":"scenario","value":"0\n"}
+{"id":"map1.getters/rcon/portal.showStats","kind":"rcon","name":"portal.showStats","suite":"scenario","value":"0\n"}
+{"id":"map1.getters/rcon/reservedSlots.list","kind":"rcon","name":"reservedSlots.list","suite":"scenario","value":"\n"}
+{"id":"map1.getters/rcon/scoreManager.TK","kind":"rcon","name":"scoreManager.TK","suite":"scenario","value":"-4\n"}
+{"id":"map1.getters/rcon/scoreManager.ammo","kind":"rcon","name":"scoreManager.ammo","suite":"scenario","value":"1\n"}
+{"id":"map1.getters/rcon/scoreManager.ammoScoreLimit","kind":"rcon","name":"scoreManager.ammoScoreLimit","suite":"scenario","value":"100\n"}
+{"id":"map1.getters/rcon/scoreManager.assistKill","kind":"rcon","name":"scoreManager.assistKill","suite":"scenario","value":"1\n"}
+{"id":"map1.getters/rcon/scoreManager.controlPointCapture","kind":"rcon","name":"scoreManager.controlPointCapture","suite":"scenario","value":"4\n"}
+{"id":"map1.getters/rcon/scoreManager.death","kind":"rcon","name":"scoreManager.death","suite":"scenario","value":"0\n"}
+{"id":"map1.getters/rcon/scoreManager.driverPassenger","kind":"rcon","name":"scoreManager.driverPassenger","suite":"scenario","value":"1\n"}
+{"id":"map1.getters/rcon/scoreManager.flagCapture","kind":"rcon","name":"scoreManager.flagCapture","suite":"scenario","value":"5\n"}
+{"id":"map1.getters/rcon/scoreManager.flagReturn","kind":"rcon","name":"scoreManager.flagReturn","suite":"scenario","value":"2\n"}
+{"id":"map1.getters/rcon/scoreManager.heal","kind":"rcon","name":"scoreManager.heal","suite":"scenario","value":"1\n"}
+{"id":"map1.getters/rcon/scoreManager.healScoreLimit","kind":"rcon","name":"scoreManager.healScoreLimit","suite":"scenario","value":"100\n"}
+{"id":"map1.getters/rcon/scoreManager.inDirectKill","kind":"rcon","name":"scoreManager.inDirectKill","suite":"scenario","value":"1\n"}
+{"id":"map1.getters/rcon/scoreManager.kill","kind":"rcon","name":"scoreManager.kill","suite":"scenario","value":"2\n"}
+{"id":"map1.getters/rcon/scoreManager.objective","kind":"rcon","name":"scoreManager.objective","suite":"scenario","value":"5\n"}
+{"id":"map1.getters/rcon/scoreManager.repair","kind":"rcon","name":"scoreManager.repair","suite":"scenario","value":"1\n"}
+{"id":"map1.getters/rcon/scoreManager.repairScoreLimit","kind":"rcon","name":"scoreManager.repairScoreLimit","suite":"scenario","value":"100\n"}
+{"id":"map1.getters/rcon/scoreManager.soldierRevive","kind":"rcon","name":"scoreManager.soldierRevive","suite":"scenario","value":"2\n"}
+{"id":"map1.getters/rcon/scoreManager.teamDamage","kind":"rcon","name":"scoreManager.teamDamage","suite":"scenario","value":"-2\n"}
+{"id":"map1.getters/rcon/scoreManager.teamDamageLimit","kind":"rcon","name":"scoreManager.teamDamageLimit","suite":"scenario","value":"50\n"}
+{"id":"map1.getters/rcon/scoreManager.teamVehicleDamage","kind":"rcon","name":"scoreManager.teamVehicleDamage","suite":"scenario","value":"-1\n"}
+{"id":"map1.getters/rcon/scoreManager.teamVehicleDamageLimit","kind":"rcon","name":"scoreManager.teamVehicleDamageLimit","suite":"scenario","value":"50\n"}
+{"id":"map1.getters/rcon/scoreManager.vehicleRevive","kind":"rcon","name":"scoreManager.vehicleRevive","suite":"scenario","value":"2\n"}
+{"id":"map1.getters/rcon/sv.adminScript","kind":"rcon","name":"sv.adminScript","suite":"scenario","value":"rr_scenario\n"}
+{"id":"map1.getters/rcon/sv.allowExternalViews","kind":"rcon","name":"sv.allowExternalViews","suite":"scenario","value":"1\n"}
+{"id":"map1.getters/rcon/sv.allowFreeCam","kind":"rcon","name":"sv.allowFreeCam","suite":"scenario","value":"1\n"}
+{"id":"map1.getters/rcon/sv.allowNATNegotiation","kind":"rcon","name":"sv.allowNATNegotiation","suite":"scenario","value":"0\n"}
+{"id":"map1.getters/rcon/sv.allowNoseCam","kind":"rcon","name":"sv.allowNoseCam","suite":"scenario","value":"1\n"}
+{"id":"map1.getters/rcon/sv.autoBalanceTeam","kind":"rcon","name":"sv.autoBalanceTeam","suite":"scenario","value":"0\n"}
+{"id":"map1.getters/rcon/sv.autoDemoHook","kind":"rcon","name":"sv.autoDemoHook","suite":"scenario","value":"\n"}
+{"id":"map1.getters/rcon/sv.autoRecord","kind":"rcon","name":"sv.autoRecord","suite":"scenario","value":"0\n"}
+{"id":"map1.getters/rcon/sv.communityLogoURL","kind":"rcon","name":"sv.communityLogoURL","suite":"scenario","value":"\n"}
+{"id":"map1.getters/rcon/sv.coopBotCount","kind":"rcon","name":"sv.coopBotCount","suite":"scenario","value":"1\n"}
+{"id":"map1.getters/rcon/sv.coopBotDifficulty","kind":"rcon","name":"sv.coopBotDifficulty","suite":"scenario","value":"50\n"}
+{"id":"map1.getters/rcon/sv.coopBotRatio","kind":"rcon","name":"sv.coopBotRatio","suite":"scenario","value":"50\n"}
+{"id":"map1.getters/rcon/sv.demoDownloadURL","kind":"rcon","name":"sv.demoDownloadURL","suite":"scenario","value":"\n"}
+{"id":"map1.getters/rcon/sv.demoIndexURL","kind":"rcon","name":"sv.demoIndexURL","suite":"scenario","value":"\n"}
+{"id":"map1.getters/rcon/sv.demoQuality","kind":"rcon","name":"sv.demoQuality","suite":"scenario","value":"1\n"}
+{"id":"map1.getters/rcon/sv.endDelay","kind":"rcon","name":"sv.endDelay","suite":"scenario","value":"15\n"}
+{"id":"map1.getters/rcon/sv.endOfRoundDelay","kind":"rcon","name":"sv.endOfRoundDelay","suite":"scenario","value":"15\n"}
+{"id":"map1.getters/rcon/sv.friendlyFireWithMines","kind":"rcon","name":"sv.friendlyFireWithMines","suite":"scenario","value":"0\n"}
+{"id":"map1.getters/rcon/sv.gameSpyPort","kind":"rcon","name":"sv.gameSpyPort","suite":"scenario","value":"29911\n"}
+{"id":"map1.getters/rcon/sv.hitIndicator","kind":"rcon","name":"sv.hitIndicator","suite":"scenario","value":"1\n"}
+{"id":"map1.getters/rcon/sv.interfaceIP","kind":"rcon","name":"sv.interfaceIP","suite":"scenario","value":"127.0.0.1\n"}
+{"id":"map1.getters/rcon/sv.internet","kind":"rcon","name":"sv.internet","suite":"scenario","value":"0\n"}
+{"id":"map1.getters/rcon/sv.manDownTime","kind":"rcon","name":"sv.manDownTime","suite":"scenario","value":"10\n"}
+{"id":"map1.getters/rcon/sv.maxConnectionType","kind":"rcon","name":"sv.maxConnectionType","suite":"scenario","value":"CTLanT1\n"}
+{"id":"map1.getters/rcon/sv.maxPlayers","kind":"rcon","name":"sv.maxPlayers","suite":"scenario","value":"16\n"}
+{"id":"map1.getters/rcon/sv.minPlayersForVoting","kind":"rcon","name":"sv.minPlayersForVoting","suite":"scenario","value":"2\n"}
+{"id":"map1.getters/rcon/sv.noVehicles","kind":"rcon","name":"sv.noVehicles","suite":"scenario","value":"0\n"}
+{"id":"map1.getters/rcon/sv.notEnoughPlayersRestartDelay","kind":"rcon","name":"sv.notEnoughPlayersRestartDelay","suite":"scenario","value":"5\n"}
+{"id":"map1.getters/rcon/sv.numPlayersNeededToStart","kind":"rcon","name":"sv.numPlayersNeededToStart","suite":"scenario","value":"1\n"}
+{"id":"map1.getters/rcon/sv.numReservedSlots","kind":"rcon","name":"sv.numReservedSlots","suite":"scenario","value":"0\n"}
+{"id":"map1.getters/rcon/sv.password","kind":"rcon","name":"sv.password","suite":"scenario","value":"\n"}
+{"id":"map1.getters/rcon/sv.punkBuster","kind":"rcon","name":"sv.punkBuster","suite":"scenario","value":"0\n"}
+{"id":"map1.getters/rcon/sv.radioBlockedDurationTime","kind":"rcon","name":"sv.radioBlockedDurationTime","suite":"scenario","value":"30\n"}
+{"id":"map1.getters/rcon/sv.radioMaxSpamFlagCount","kind":"rcon","name":"sv.radioMaxSpamFlagCount","suite":"scenario","value":"6\n"}
+{"id":"map1.getters/rcon/sv.radioSpamInterval","kind":"rcon","name":"sv.radioSpamInterval","suite":"scenario","value":"6\n"}
+{"id":"map1.getters/rcon/sv.ranked","kind":"rcon","name":"sv.ranked","suite":"scenario","value":"0\n"}
+{"id":"map1.getters/rcon/sv.roundsPerMap","kind":"rcon","name":"sv.roundsPerMap","suite":"scenario","value":"3\n"}
+{"id":"map1.getters/rcon/sv.scoreLimit","kind":"rcon","name":"sv.scoreLimit","suite":"scenario","value":"0\n"}
+{"id":"map1.getters/rcon/sv.serverIP","kind":"rcon","name":"sv.serverIP","suite":"scenario","value":"127.0.0.1\n"}
+{"id":"map1.getters/rcon/sv.serverName","kind":"rcon","name":"sv.serverName","suite":"scenario","value":"rr reference\n"}
+{"id":"map1.getters/rcon/sv.serverPort","kind":"rcon","name":"sv.serverPort","suite":"scenario","value":"16890\n"}
+{"id":"map1.getters/rcon/sv.soldierFriendlyFire","kind":"rcon","name":"sv.soldierFriendlyFire","suite":"scenario","value":"100\n"}
+{"id":"map1.getters/rcon/sv.soldierSplashFriendlyFire","kind":"rcon","name":"sv.soldierSplashFriendlyFire","suite":"scenario","value":"100\n"}
+{"id":"map1.getters/rcon/sv.spawnTime","kind":"rcon","name":"sv.spawnTime","suite":"scenario","value":"15\n"}
+{"id":"map1.getters/rcon/sv.sponsorLogoURL","kind":"rcon","name":"sv.sponsorLogoURL","suite":"scenario","value":"\n"}
+{"id":"map1.getters/rcon/sv.sponsorText","kind":"rcon","name":"sv.sponsorText","suite":"scenario","value":"\n"}
+{"id":"map1.getters/rcon/sv.startDelay","kind":"rcon","name":"sv.startDelay","suite":"scenario","value":"15\n"}
+{"id":"map1.getters/rcon/sv.teamRatioPercent","kind":"rcon","name":"sv.teamRatioPercent","suite":"scenario","value":"100\n"}
+{"id":"map1.getters/rcon/sv.teamVoteOnly","kind":"rcon","name":"sv.teamVoteOnly","suite":"scenario","value":"1\n"}
+{"id":"map1.getters/rcon/sv.ticketRatio","kind":"rcon","name":"sv.ticketRatio","suite":"scenario","value":"100\n"}
+{"id":"map1.getters/rcon/sv.timeBeforeRestartMap","kind":"rcon","name":"sv.timeBeforeRestartMap","suite":"scenario","value":"30\n"}
+{"id":"map1.getters/rcon/sv.timeLimit","kind":"rcon","name":"sv.timeLimit","suite":"scenario","value":"0\n"}
+{"id":"map1.getters/rcon/sv.tkNumPunishToKick","kind":"rcon","name":"sv.tkNumPunishToKick","suite":"scenario","value":"3\n"}
+{"id":"map1.getters/rcon/sv.tkPunishByDefault","kind":"rcon","name":"sv.tkPunishByDefault","suite":"scenario","value":"1\n"}
+{"id":"map1.getters/rcon/sv.tkPunishEnabled","kind":"rcon","name":"sv.tkPunishEnabled","suite":"scenario","value":"0\n"}
+{"id":"map1.getters/rcon/sv.useGlobalRank","kind":"rcon","name":"sv.useGlobalRank","suite":"scenario","value":"0\n"}
+{"id":"map1.getters/rcon/sv.useGlobalUnlocks","kind":"rcon","name":"sv.useGlobalUnlocks","suite":"scenario","value":"0\n"}
+{"id":"map1.getters/rcon/sv.vehicleFriendlyFire","kind":"rcon","name":"sv.vehicleFriendlyFire","suite":"scenario","value":"100\n"}
+{"id":"map1.getters/rcon/sv.vehicleSplashFriendlyFire","kind":"rcon","name":"sv.vehicleSplashFriendlyFire","suite":"scenario","value":"100\n"}
+{"id":"map1.getters/rcon/sv.voipBFClientPort","kind":"rcon","name":"sv.voipBFClientPort","suite":"scenario","value":"55123\n"}
+{"id":"map1.getters/rcon/sv.voipBFServerPort","kind":"rcon","name":"sv.voipBFServerPort","suite":"scenario","value":"55124\n"}
+{"id":"map1.getters/rcon/sv.voipEnabled","kind":"rcon","name":"sv.voipEnabled","suite":"scenario","value":"0\n"}
+{"id":"map1.getters/rcon/sv.voipQuality","kind":"rcon","name":"sv.voipQuality","suite":"scenario","value":"3\n"}
+{"id":"map1.getters/rcon/sv.voipServerPort","kind":"rcon","name":"sv.voipServerPort","suite":"scenario","value":"55125\n"}
+{"id":"map1.getters/rcon/sv.voipServerRemote","kind":"rcon","name":"sv.voipServerRemote","suite":"scenario","value":"0\n"}
+{"id":"map1.getters/rcon/sv.voipServerRemoteIP","kind":"rcon","name":"sv.voipServerRemoteIP","suite":"scenario","value":"\n"}
+{"id":"map1.getters/rcon/sv.voipSharedPassword","kind":"rcon","name":"sv.voipSharedPassword","suite":"scenario","value":"\n"}
+{"id":"map1.getters/rcon/sv.voteTime","kind":"rcon","name":"sv.voteTime","suite":"scenario","value":"60\n"}
+{"id":"map1.getters/rcon/sv.votingEnabled","kind":"rcon","name":"sv.votingEnabled","suite":"scenario","value":"0\n"}
+{"id":"map1.getters/rcon/sv.welcomeMessage","kind":"rcon","name":"sv.welcomeMessage","suite":"scenario","value":"\n"}
+{"id":"map1.getters/rcon/windManager.globalWindDirection","kind":"rcon","name":"windManager.globalWindDirection","suite":"scenario","value":"0/0/1\n"}
+{"id":"map1.getters/rcon/windManager.globalWindSpeed","kind":"rcon","name":"windManager.globalWindSpeed","suite":"scenario","value":"0\n"}
+{"id":"map1.edits/stage/map1","kind":"stage","name":"map1","suite":"scenario","value":"edits"}
+{"id":"map1.edits/rcon/sv.serverName \"rr edited name\"","kind":"rcon","name":"sv.serverName \"rr edited name\"","suite":"scenario","value":"\n"}
+{"id":"map1.edits/rcon/sv.serverName","kind":"rcon","name":"sv.serverName","suite":"scenario","value":"rr edited name\n"}
+{"id":"map1.edits/rcon/sv.serverName \"rr reference\"","kind":"rcon","name":"sv.serverName \"rr reference\"","suite":"scenario","value":"\n"}
+{"id":"map1.edits/rcon/sv.serverName#2","kind":"rcon","name":"sv.serverName","suite":"scenario","value":"rr reference\n"}
+{"id":"map1.edits/rcon/sv.timeLimit 1234","kind":"rcon","name":"sv.timeLimit 1234","suite":"scenario","value":"\n"}
+{"id":"map1.edits/rcon/sv.timeLimit","kind":"rcon","name":"sv.timeLimit","suite":"scenario","value":"1234\n"}
+{"id":"map1.edits/rcon/sv.timeLimit 0","kind":"rcon","name":"sv.timeLimit 0","suite":"scenario","value":"\n"}
+{"id":"map1.edits/rcon/sv.timeLimit#2","kind":"rcon","name":"sv.timeLimit","suite":"scenario","value":"0\n"}
+{"id":"map1.edits/rcon/sv.maxPlayers 12","kind":"rcon","name":"sv.maxPlayers 12","suite":"scenario","value":"Cannot change sv.maxPlayers while running.\n"}
+{"id":"map1.edits/rcon/sv.maxPlayers","kind":"rcon","name":"sv.maxPlayers","suite":"scenario","value":"16\n"}
+{"id":"map1.edits/rcon/sv.maxPlayers 16","kind":"rcon","name":"sv.maxPlayers 16","suite":"scenario","value":"\n"}
+{"id":"map1.edits/rcon/sv.maxPlayers#2","kind":"rcon","name":"sv.maxPlayers","suite":"scenario","value":"16\n"}
+{"id":"map1.edits/rcon/sv.timeLimit notanumber","kind":"rcon","name":"sv.timeLimit notanumber","suite":"scenario","value":"\n"}
+{"id":"map1.edits/rcon/sv.timeLimit#3","kind":"rcon","name":"sv.timeLimit","suite":"scenario","value":"0\n"}
+{"id":"map1.edits/rcon/sv.welcomeMessage \"two words\"","kind":"rcon","name":"sv.welcomeMessage \"two words\"","suite":"scenario","value":"\n"}
+{"id":"map1.edits/rcon/sv.welcomeMessage","kind":"rcon","name":"sv.welcomeMessage","suite":"scenario","value":"two words\n"}
+{"id":"map1.edits/rcon/sv.welcomeMessage \"\"","kind":"rcon","name":"sv.welcomeMessage \"\"","suite":"scenario","value":"\n"}
+{"id":"map1.edits/rcon/gameLogic.setNumberOfTickets 1 77","kind":"rcon","name":"gameLogic.setNumberOfTickets 1 77","suite":"scenario","value":"\n"}
+{"id":"map1.edits/rcon/gameLogic.getNumberOfTickets 1","kind":"rcon","name":"gameLogic.getNumberOfTickets 1","suite":"scenario","value":"77\n"}
+{"id":"map1.edits/rcon/gameLogic.getNumberOfTickets 3","kind":"rcon","name":"gameLogic.getNumberOfTickets 3","suite":"scenario","value":"0\n"}
+{"id":"map1.edits/rcon/gameLogic.getTeamName 0","kind":"rcon","name":"gameLogic.getTeamName 0","suite":"scenario","value":"\n"}
+{"id":"map1.edits/rcon/gameLogic.getTeamName 3","kind":"rcon","name":"gameLogic.getTeamName 3","suite":"scenario","value":"\n"}
+{"id":"map1.edits/rcon/maplist.append dalian_plant gpm_cq 16","kind":"rcon","name":"maplist.append dalian_plant gpm_cq 16","suite":"scenario","value":"1\n"}
+{"id":"map1.edits/rcon/maplist.list","kind":"rcon","name":"maplist.list","suite":"scenario","value":"0: \"strike_at_karkand\" gpm_cq 16\n1: \"gulf_of_oman\" gpm_cq 16\n2: \"dalian_plant\" gpm_cq 16\n"}
+{"id":"map1.edits/rcon/maplist.mapCount","kind":"rcon","name":"maplist.mapCount","suite":"scenario","value":"3\n"}
+{"id":"map1.edits/rcon/maplist.remove 2","kind":"rcon","name":"maplist.remove 2","suite":"scenario","value":"1\n"}
+{"id":"map1.edits/rcon/maplist.list#2","kind":"rcon","name":"maplist.list","suite":"scenario","value":"0: \"strike_at_karkand\" gpm_cq 16\n1: \"gulf_of_oman\" gpm_cq 16\n"}
+{"id":"map1.edits/rcon/maplist.remove 9","kind":"rcon","name":"maplist.remove 9","suite":"scenario","value":"0\n"}
+{"id":"map1.edits/rcon/maplist.list#3","kind":"rcon","name":"maplist.list","suite":"scenario","value":"0: \"strike_at_karkand\" gpm_cq 16\n1: \"gulf_of_oman\" gpm_cq 16\n"}
+{"id":"map1.edits/rcon/admin.kickPlayer 99","kind":"rcon","name":"admin.kickPlayer 99","suite":"scenario","value":"Player not found.\n"}
+{"id":"map1.edits/rcon/admin.banPlayer 99","kind":"rcon","name":"admin.banPlayer 99","suite":"scenario","value":"Player not found.\n"}
+{"id":"map1.edits/rcon/admin.listPlayers","kind":"rcon","name":"admin.listPlayers","suite":"scenario","value":"\n"}
+{"id":"map1.edits/rcon/sv.noSuchSetting","kind":"rcon","name":"sv.noSuchSetting","suite":"scenario","value":"Unknown object or method!\n"}
+{"id":"map1.edits/rcon/noSuchObject.noSuchMethod","kind":"rcon","name":"noSuchObject.noSuchMethod","suite":"scenario","value":"Unknown object or method!\n"}
+{"id":"map1.edits/rcon/maplist.list extra arguments","kind":"rcon","name":"maplist.list extra arguments","suite":"scenario","value":"Too many arguments, the max no of arguments is 0!\n"}
+{"id":"map1.edits/rcon/admin.kickPlayer","kind":"rcon","name":"admin.kickPlayer","suite":"scenario","value":"Too few arguments, the min no of arguments is 1!\n"}
+{"id":"map1.edits/rcon/gameLogic.getTeamName","kind":"rcon","name":"gameLogic.getTeamName","suite":"scenario","value":"Too few arguments, the min no of arguments is 1!\n"}
+{"id":"map1.edits/rcon/sv.serverName two words","kind":"rcon","name":"sv.serverName two words","suite":"scenario","value":"Properties only takes one argument!\n"}
+{"id":"map1.edits/rcon/sv.serverName#3","kind":"rcon","name":"sv.serverName","suite":"scenario","value":"rr reference\n"}
+{"id":"map1.edits/rcon/sv.serverName \"rr reference\"#2","kind":"rcon","name":"sv.serverName \"rr reference\"","suite":"scenario","value":"\n"}
+{"id":"map1.edits/rcon/sv.numReservedSlots","kind":"rcon","name":"sv.numReservedSlots","suite":"scenario","value":"0\n"}
+{"id":"map1.edits/rcon/admin.currentLevel","kind":"rcon","name":"admin.currentLevel","suite":"scenario","value":"0\n"}
+{"id":"map1.edits/rcon/admin.nextLevel","kind":"rcon","name":"admin.nextLevel","suite":"scenario","value":"1\n"}
+{"id":"map1.edits/query/q1","kind":"query","name":"q1","suite":"scenario","value":"ready"}
+{"id":"map1.edits/query/q1#2","kind":"query","name":"q1","suite":"scenario","value":"done"}
+{"id":"after.admin.restartMap/action/admin.restartMap","kind":"action","name":"admin.restartMap","suite":"scenario","value":1}
+{"id":"after.admin.restartMap/status/gameStatus","kind":"status","name":"gameStatus","suite":"scenario","value":3}
+{"id":"after.admin.restartMap/event/Reset","kind":"event","name":"Reset","suite":"scenario","value":[0]}
+{"id":"after.admin.restartMap/rcon/admin.restartMap","kind":"rcon","name":"admin.restartMap","suite":"scenario","value":"\n"}
+{"id":"after.admin.restartMap/status/gameStatus#2","kind":"status","name":"gameStatus","suite":"scenario","value":1}
+{"id":"restart.getters/stage/restart","kind":"stage","name":"restart","suite":"scenario","value":"getters"}
+{"id":"restart.getters/host/sgl_getMapName","kind":"host","name":"sgl_getMapName","suite":"scenario","value":"strike_at_karkand"}
+{"id":"restart.getters/host/sgl_getModDirectory","kind":"host","name":"sgl_getModDirectory","suite":"scenario","value":"mods/bf2"}
+{"id":"restart.getters/host/sgl_getWorldSize","kind":"host","name":"sgl_getWorldSize","suite":"scenario","value":[1024,1024]}
+{"id":"restart.getters/host/sgl_getIsAIGame","kind":"host","name":"sgl_getIsAIGame","suite":"scenario","value":0}
+{"id":"restart.getters/host/pmgr_getNumberOfPlayers","kind":"host","name":"pmgr_getNumberOfPlayers","suite":"scenario","value":0}
+{"id":"restart.getters/host/pmgr_getPlayers","kind":"host","name":"pmgr_getPlayers","suite":"scenario","value":[]}
+{"id":"restart.getters/host/pmgr_getCommander 1","kind":"host","name":"pmgr_getCommander 1","suite":"scenario","value":-1}
+{"id":"restart.getters/host/pmgr_getCommander 2","kind":"host","name":"pmgr_getCommander 2","suite":"scenario","value":-1}
+{"id":"restart.getters/host/timer_getWallTime type","kind":"host","name":"timer_getWallTime type","suite":"scenario","value":"float"}
+{"id":"restart.getters/ss/ticketRatio","kind":"ss","name":"ticketRatio","suite":"scenario","value":100}
+{"id":"restart.getters/ss/teamRatioPct","kind":"ss","name":"teamRatioPct","suite":"scenario","value":100.0}
+{"id":"restart.getters/ss/maxPlayers","kind":"ss","name":"maxPlayers","suite":"scenario","value":16}
+{"id":"restart.getters/ss/gameMode","kind":"ss","name":"gameMode","suite":"scenario","value":"gpm_cq"}
+{"id":"restart.getters/ss/mapName","kind":"ss","name":"mapName","suite":"scenario","value":"strike_at_karkand"}
+{"id":"restart.getters/ss/timeLimit","kind":"ss","name":"timeLimit","suite":"scenario","value":0}
+{"id":"restart.getters/ss/scoreLimit","kind":"ss","name":"scoreLimit","suite":"scenario","value":0}
+{"id":"restart.getters/ss/autoBalance","kind":"ss","name":"autoBalance","suite":"scenario","value":0}
+{"id":"restart.getters/ss/tkpEnabled","kind":"ss","name":"tkpEnabled","suite":"scenario","value":0}
+{"id":"restart.getters/ss/tkpNeeded","kind":"ss","name":"tkpNeeded","suite":"scenario","value":3}
+{"id":"restart.getters/ss/tkpDefault","kind":"ss","name":"tkpDefault","suite":"scenario","value":1}
+{"id":"restart.getters/ss/globRank","kind":"ss","name":"globRank","suite":"scenario","value":0}
+{"id":"restart.getters/ss/globUnlocks","kind":"ss","name":"globUnlocks","suite":"scenario","value":0}
+{"id":"restart.getters/ss/noSuchKey","kind":"ss","name":"noSuchKey","suite":"scenario","value":["exception","RuntimeError","unknown serversetting"]}
+{"id":"restart.getters/sgl/teamName 0","kind":"sgl","name":"teamName 0","suite":"scenario","value":""}
+{"id":"restart.getters/sgl/teamName 1","kind":"sgl","name":"teamName 1","suite":"scenario","value":"MEC"}
+{"id":"restart.getters/sgl/teamName 2","kind":"sgl","name":"teamName 2","suite":"scenario","value":"US"}
+{"id":"restart.getters/sgl/ticketState 0","kind":"sgl","name":"ticketState 0","suite":"scenario","value":-1}
+{"id":"restart.getters/sgl/ticketState 1","kind":"sgl","name":"ticketState 1","suite":"scenario","value":0}
+{"id":"restart.getters/sgl/ticketState 2","kind":"sgl","name":"ticketState 2","suite":"scenario","value":0}
+{"id":"restart.getters/sgl/tickets 0","kind":"sgl","name":"tickets 0","suite":"scenario","value":0}
+{"id":"restart.getters/sgl/tickets 1","kind":"sgl","name":"tickets 1","suite":"scenario","value":100}
+{"id":"restart.getters/sgl/tickets 2","kind":"sgl","name":"tickets 2","suite":"scenario","value":110}
+{"id":"restart.getters/sgl/startTickets 0","kind":"sgl","name":"startTickets 0","suite":"scenario","value":0}
+{"id":"restart.getters/sgl/startTickets 1","kind":"sgl","name":"startTickets 1","suite":"scenario","value":100}
+{"id":"restart.getters/sgl/startTickets 2","kind":"sgl","name":"startTickets 2","suite":"scenario","value":110}
+{"id":"restart.getters/sgl/ticketChangePerSecond 0","kind":"sgl","name":"ticketChangePerSecond 0","suite":"scenario","value":-1.0}
+{"id":"restart.getters/sgl/ticketChangePerSecond 1","kind":"sgl","name":"ticketChangePerSecond 1","suite":"scenario","value":0.0}
+{"id":"restart.getters/sgl/ticketChangePerSecond 2","kind":"sgl","name":"ticketChangePerSecond 2","suite":"scenario","value":-0.17000000178813934}
+{"id":"restart.getters/sgl/defaultTicketLossPerMin 0","kind":"sgl","name":"defaultTicketLossPerMin 0","suite":"scenario","value":-1.0}
+{"id":"restart.getters/sgl/defaultTicketLossPerMin 1","kind":"sgl","name":"defaultTicketLossPerMin 1","suite":"scenario","value":10.0}
+{"id":"restart.getters/sgl/defaultTicketLossPerMin 2","kind":"sgl","name":"defaultTicketLossPerMin 2","suite":"scenario","value":10.0}
+{"id":"restart.getters/sgl/ticketLimit 1 0","kind":"sgl","name":"ticketLimit 1 0","suite":"scenario","value":0}
+{"id":"restart.getters/sgl/ticketLimit 1 1","kind":"sgl","name":"ticketLimit 1 1","suite":"scenario","value":0}
+{"id":"restart.getters/sgl/ticketLimit 1 2","kind":"sgl","name":"ticketLimit 1 2","suite":"scenario","value":10}
+{"id":"restart.getters/sgl/ticketLimit 2 0","kind":"sgl","name":"ticketLimit 2 0","suite":"scenario","value":0}
+{"id":"restart.getters/sgl/ticketLimit 2 1","kind":"sgl","name":"ticketLimit 2 1","suite":"scenario","value":0}
+{"id":"restart.getters/sgl/ticketLimit 2 2","kind":"sgl","name":"ticketLimit 2 2","suite":"scenario","value":10}
+{"id":"restart.getters/sgl/winner","kind":"sgl","name":"winner","suite":"scenario","value":0}
+{"id":"restart.getters/sgl/victoryType","kind":"sgl","name":"victoryType","suite":"scenario","value":4}
+{"id":"restart.getters/sgl/defaultTicketLossAtEndPerMin","kind":"sgl","name":"defaultTicketLossAtEndPerMin","suite":"scenario","value":200.0}
+{"id":"restart.getters/cp/count","kind":"cp","name":"count","suite":"scenario","value":4}
+{"id":"restart.getters/cp/0.templateName","kind":"cp","name":"0.templateName","suite":"scenario","value":"CPNAME_SK_16_hotel"}
+{"id":"restart.getters/cp/0.position","kind":"cp","name":"0.position","suite":"scenario","value":[-194.3730010986328,158.22000122070312,11.37399959564209]}
+{"id":"restart.getters/cp/0.rotation","kind":"cp","name":"0.rotation","suite":"scenario","value":[0.0,-0.0,0.0]}
+{"id":"restart.getters/cp/0.team","kind":"cp","name":"0.team","suite":"scenario","value":1}
+{"id":"restart.getters/cp/0.flag","kind":"cp","name":"0.flag","suite":"scenario","value":1}
+{"id":"restart.getters/cp/0.isHemisphere","kind":"cp","name":"0.isHemisphere","suite":"scenario","value":0}
+{"id":"restart.getters/cp/0.timeToGetControl","kind":"cp","name":"0.timeToGetControl","suite":"scenario","value":25.0}
+{"id":"restart.getters/cp/0.timeToLoseControl","kind":"cp","name":"0.timeToLoseControl","suite":"scenario","value":15.0}
+{"id":"restart.getters/cp/0.unableToChangeTeam","kind":"cp","name":"0.unableToChangeTeam","suite":"scenario","value":0}
+{"id":"restart.getters/cp/0.onlyTakeableByTeam","kind":"cp","name":"0.onlyTakeableByTeam","suite":"scenario","value":0}
+{"id":"restart.getters/cp/0.enemyTicketLossWhenCaptured","kind":"cp","name":"0.enemyTicketLossWhenCaptured","suite":"scenario","value":0}
+{"id":"restart.getters/cp/0.areaValue.1","kind":"cp","name":"0.areaValue.1","suite":"scenario","value":34}
+{"id":"restart.getters/cp/0.areaValue.2","kind":"cp","name":"0.areaValue.2","suite":"scenario","value":34}
+{"id":"restart.getters/cp/1.templateName","kind":"cp","name":"1.templateName","suite":"scenario","value":"CPNAME_SK_16_market"}
+{"id":"restart.getters/cp/1.position","kind":"cp","name":"1.position","suite":"scenario","value":[-195.99400329589844,149.88900756835938,183.61399841308594]}
+{"id":"restart.getters/cp/1.rotation","kind":"cp","name":"1.rotation","suite":"scenario","value":[0.0,-0.0,0.0]}
+{"id":"restart.getters/cp/1.team","kind":"cp","name":"1.team","suite":"scenario","value":1}
+{"id":"restart.getters/cp/1.flag","kind":"cp","name":"1.flag","suite":"scenario","value":1}
+{"id":"restart.getters/cp/1.isHemisphere","kind":"cp","name":"1.isHemisphere","suite":"scenario","value":0}
+{"id":"restart.getters/cp/1.timeToGetControl","kind":"cp","name":"1.timeToGetControl","suite":"scenario","value":40.0}
+{"id":"restart.getters/cp/1.timeToLoseControl","kind":"cp","name":"1.timeToLoseControl","suite":"scenario","value":40.0}
+{"id":"restart.getters/cp/1.unableToChangeTeam","kind":"cp","name":"1.unableToChangeTeam","suite":"scenario","value":0}
+{"id":"restart.getters/cp/1.onlyTakeableByTeam","kind":"cp","name":"1.onlyTakeableByTeam","suite":"scenario","value":0}
+{"id":"restart.getters/cp/1.enemyTicketLossWhenCaptured","kind":"cp","name":"1.enemyTicketLossWhenCaptured","suite":"scenario","value":0}
+{"id":"restart.getters/cp/1.areaValue.1","kind":"cp","name":"1.areaValue.1","suite":"scenario","value":34}
+{"id":"restart.getters/cp/1.areaValue.2","kind":"cp","name":"1.areaValue.2","suite":"scenario","value":34}
+{"id":"restart.getters/cp/2.templateName","kind":"cp","name":"2.templateName","suite":"scenario","value":"CPNAME_SK_16_gasstation"}
+{"id":"restart.getters/cp/2.position","kind":"cp","name":"2.position","suite":"scenario","value":[-161.02999877929688,161.28700256347656,-262.8280029296875]}
+{"id":"restart.getters/cp/2.rotation","kind":"cp","name":"2.rotation","suite":"scenario","value":[0.0,-0.0,0.0]}
+{"id":"restart.getters/cp/2.team","kind":"cp","name":"2.team","suite":"scenario","value":2}
+{"id":"restart.getters/cp/2.flag","kind":"cp","name":"2.flag","suite":"scenario","value":2}
+{"id":"restart.getters/cp/2.isHemisphere","kind":"cp","name":"2.isHemisphere","suite":"scenario","value":0}
+{"id":"restart.getters/cp/2.timeToGetControl","kind":"cp","name":"2.timeToGetControl","suite":"scenario","value":0.0}
+{"id":"restart.getters/cp/2.timeToLoseControl","kind":"cp","name":"2.timeToLoseControl","suite":"scenario","value":0.0}
+{"id":"restart.getters/cp/2.unableToChangeTeam","kind":"cp","name":"2.unableToChangeTeam","suite":"scenario","value":1}
+{"id":"restart.getters/cp/2.onlyTakeableByTeam","kind":"cp","name":"2.onlyTakeableByTeam","suite":"scenario","value":0}
+{"id":"restart.getters/cp/2.enemyTicketLossWhenCaptured","kind":"cp","name":"2.enemyTicketLossWhenCaptured","suite":"scenario","value":0}
+{"id":"restart.getters/cp/2.areaValue.1","kind":"cp","name":"2.areaValue.1","suite":"scenario","value":0}
+{"id":"restart.getters/cp/2.areaValue.2","kind":"cp","name":"2.areaValue.2","suite":"scenario","value":0}
+{"id":"restart.getters/cp/3.templateName","kind":"cp","name":"3.templateName","suite":"scenario","value":"CPNAME_SK_16_square"}
+{"id":"restart.getters/cp/3.position","kind":"cp","name":"3.position","suite":"scenario","value":[-184.77999877929688,155.51800537109375,97.3290023803711]}
+{"id":"restart.getters/cp/3.rotation","kind":"cp","name":"3.rotation","suite":"scenario","value":[0.0,-0.0,0.0]}
+{"id":"restart.getters/cp/3.team","kind":"cp","name":"3.team","suite":"scenario","value":1}
+{"id":"restart.getters/cp/3.flag","kind":"cp","name":"3.flag","suite":"scenario","value":1}
+{"id":"restart.getters/cp/3.isHemisphere","kind":"cp","name":"3.isHemisphere","suite":"scenario","value":0}
+{"id":"restart.getters/cp/3.timeToGetControl","kind":"cp","name":"3.timeToGetControl","suite":"scenario","value":20.0}
+{"id":"restart.getters/cp/3.timeToLoseControl","kind":"cp","name":"3.timeToLoseControl","suite":"scenario","value":20.0}
+{"id":"restart.getters/cp/3.unableToChangeTeam","kind":"cp","name":"3.unableToChangeTeam","suite":"scenario","value":0}
+{"id":"restart.getters/cp/3.onlyTakeableByTeam","kind":"cp","name":"3.onlyTakeableByTeam","suite":"scenario","value":0}
+{"id":"restart.getters/cp/3.enemyTicketLossWhenCaptured","kind":"cp","name":"3.enemyTicketLossWhenCaptured","suite":"scenario","value":0}
+{"id":"restart.getters/cp/3.areaValue.1","kind":"cp","name":"3.areaValue.1","suite":"scenario","value":34}
+{"id":"restart.getters/cp/3.areaValue.2","kind":"cp","name":"3.areaValue.2","suite":"scenario","value":34}
+{"id":"restart.getters/rcon/Console.allowMultipleFileLoad","kind":"rcon","name":"Console.allowMultipleFileLoad","suite":"scenario","value":"1\n"}
+{"id":"restart.getters/rcon/Console.echoErrors","kind":"rcon","name":"Console.echoErrors","suite":"scenario","value":"1\n"}
+{"id":"restart.getters/rcon/Console.maxCommandHistorySize","kind":"rcon","name":"Console.maxCommandHistorySize","suite":"scenario","value":"30\n"}
+{"id":"restart.getters/rcon/Console.maxHistorySize","kind":"rcon","name":"Console.maxHistorySize","suite":"scenario","value":"1024\n"}
+{"id":"restart.getters/rcon/Console.maxLineSize","kind":"rcon","name":"Console.maxLineSize","suite":"scenario","value":"128\n"}
+{"id":"restart.getters/rcon/Console.useRelativePaths","kind":"rcon","name":"Console.useRelativePaths","suite":"scenario","value":"1\n"}
+{"id":"restart.getters/rcon/admin.currentLevel","kind":"rcon","name":"admin.currentLevel","suite":"scenario","value":"0\n"}
+{"id":"restart.getters/rcon/admin.nextLevel","kind":"rcon","name":"admin.nextLevel","suite":"scenario","value":"1\n"}
+{"id":"restart.getters/rcon/admin.listPlayers","kind":"rcon","name":"admin.listPlayers","suite":"scenario","value":"\n"}
+{"id":"restart.getters/rcon/admin.listBannedAddresses","kind":"rcon","name":"admin.listBannedAddresses","suite":"scenario","value":"\n"}
+{"id":"restart.getters/rcon/admin.listBannedKeys","kind":"rcon","name":"admin.listBannedKeys","suite":"scenario","value":"\n"}
+{"id":"restart.getters/rcon/collisionManager.useDeferredLoading","kind":"rcon","name":"collisionManager.useDeferredLoading","suite":"scenario","value":"1\n"}
+{"id":"restart.getters/rcon/game.allowToggleFullscreen","kind":"rcon","name":"game.allowToggleFullscreen","suite":"scenario","value":"0\n"}
+{"id":"restart.getters/rcon/game.lockFps","kind":"rcon","name":"game.lockFps","suite":"scenario","value":"60\n"}
+{"id":"restart.getters/rcon/game.simulationRate","kind":"rcon","name":"game.simulationRate","suite":"scenario","value":"100\n"}
+{"id":"restart.getters/rcon/gameLogic.damageForBeingOutSideWorld","kind":"rcon","name":"gameLogic.damageForBeingOutSideWorld","suite":"scenario","value":"0\n"}
+{"id":"restart.getters/rcon/gameLogic.defaultLevel","kind":"rcon","name":"gameLogic.defaultLevel","suite":"scenario","value":"gulf_of_oman\n"}
+{"id":"restart.getters/rcon/gameLogic.defaultTimeToNextAIWave","kind":"rcon","name":"gameLogic.defaultTimeToNextAIWave","suite":"scenario","value":"0\n"}
+{"id":"restart.getters/rcon/gameLogic.enableVoHelp","kind":"rcon","name":"gameLogic.enableVoHelp","suite":"scenario","value":"1\n"}
+{"id":"restart.getters/rcon/gameLogic.extraUAVVehicleFlightHeight","kind":"rcon","name":"gameLogic.extraUAVVehicleFlightHeight","suite":"scenario","value":"0\n"}
+{"id":"restart.getters/rcon/gameLogic.feslEnvironment","kind":"rcon","name":"gameLogic.feslEnvironment","suite":"scenario","value":"0\n"}
+{"id":"restart.getters/rcon/gameLogic.hitIndicationThreshold","kind":"rcon","name":"gameLogic.hitIndicationThreshold","suite":"scenario","value":"0.02\n"}
+{"id":"restart.getters/rcon/gameLogic.maximumLevelViewDistance","kind":"rcon","name":"gameLogic.maximumLevelViewDistance","suite":"scenario","value":"140\n"}
+{"id":"restart.getters/rcon/gameLogic.outputPlayerStats","kind":"rcon","name":"gameLogic.outputPlayerStats","suite":"scenario","value":"0\n"}
+{"id":"restart.getters/rcon/gameLogic.roundNr","kind":"rcon","name":"gameLogic.roundNr","suite":"scenario","value":"1\n"}
+{"id":"restart.getters/rcon/gameLogic.spawnAtCameraPosition","kind":"rcon","name":"gameLogic.spawnAtCameraPosition","suite":"scenario","value":"0\n"}
+{"id":"restart.getters/rcon/gameLogic.spawnObjectSpeed","kind":"rcon","name":"gameLogic.spawnObjectSpeed","suite":"scenario","value":"0\n"}
+{"id":"restart.getters/rcon/gameLogic.spawnPlayers","kind":"rcon","name":"gameLogic.spawnPlayers","suite":"scenario","value":"1\n"}
+{"id":"restart.getters/rcon/gameLogic.supplyDropHeight","kind":"rcon","name":"gameLogic.supplyDropHeight","suite":"scenario","value":"50\n"}
+{"id":"restart.getters/rcon/gameLogic.supplyDropNumSecsToLive","kind":"rcon","name":"gameLogic.supplyDropNumSecsToLive","suite":"scenario","value":"300\n"}
+{"id":"restart.getters/rcon/gameLogic.timeAllowedOutSideWorld","kind":"rcon","name":"gameLogic.timeAllowedOutSideWorld","suite":"scenario","value":"0\n"}
+{"id":"restart.getters/rcon/gameLogic.timeToNextAIWave","kind":"rcon","name":"gameLogic.timeToNextAIWave","suite":"scenario","value":"0\n"}
+{"id":"restart.getters/rcon/gameLogic.vehicleDropHeight","kind":"rcon","name":"gameLogic.vehicleDropHeight","suite":"scenario","value":"50\n"}
+{"id":"restart.getters/rcon/gameLogic.getTicketLossAtEndPerMin","kind":"rcon","name":"gameLogic.getTicketLossAtEndPerMin","suite":"scenario","value":"200\n"}
+{"id":"restart.getters/rcon/gameLogic.getBeforeSpawnCameraPosition","kind":"rcon","name":"gameLogic.getBeforeSpawnCameraPosition","suite":"scenario","value":"-203/157/-27\n"}
+{"id":"restart.getters/rcon/gameLogic.getBeforeSpawnCameraDirection","kind":"rcon","name":"gameLogic.getBeforeSpawnCameraDirection","suite":"scenario","value":"-28/-12/0\n"}
+{"id":"restart.getters/rcon/gameLogic.getNumberOfTickets 1","kind":"rcon","name":"gameLogic.getNumberOfTickets 1","suite":"scenario","value":"100\n"}
+{"id":"restart.getters/rcon/gameLogic.getNumberOfTickets 2","kind":"rcon","name":"gameLogic.getNumberOfTickets 2","suite":"scenario","value":"110\n"}
+{"id":"restart.getters/rcon/gameLogic.getDefaultNumberOfTickets 1","kind":"rcon","name":"gameLogic.getDefaultNumberOfTickets 1","suite":"scenario","value":"100\n"}
+{"id":"restart.getters/rcon/gameLogic.getDefaultNumberOfTickets 2","kind":"rcon","name":"gameLogic.getDefaultNumberOfTickets 2","suite":"scenario","value":"110\n"}
+{"id":"restart.getters/rcon/gameLogic.getTicketLossPerMin 1","kind":"rcon","name":"gameLogic.getTicketLossPerMin 1","suite":"scenario","value":"10\n"}
+{"id":"restart.getters/rcon/gameLogic.getTicketLossPerMin 2","kind":"rcon","name":"gameLogic.getTicketLossPerMin 2","suite":"scenario","value":"10\n"}
+{"id":"restart.getters/rcon/gameLogic.getTeamName 1","kind":"rcon","name":"gameLogic.getTeamName 1","suite":"scenario","value":"MEC\n"}
+{"id":"restart.getters/rcon/gameLogic.getTeamName 2","kind":"rcon","name":"gameLogic.getTeamName 2","suite":"scenario","value":"US\n"}
+{"id":"restart.getters/rcon/gameLogic.getTeamLanguage 1","kind":"rcon","name":"gameLogic.getTeamLanguage 1","suite":"scenario","value":"Mec\n"}
+{"id":"restart.getters/rcon/gameLogic.getTeamLanguage 2","kind":"rcon","name":"gameLogic.getTeamLanguage 2","suite":"scenario","value":"English\n"}
+{"id":"restart.getters/rcon/gameLogic.getTeamDropVehicle 1","kind":"rcon","name":"gameLogic.getTeamDropVehicle 1","suite":"scenario","value":"jep_vodnik\n"}
+{"id":"restart.getters/rcon/gameLogic.getTeamDropVehicle 2","kind":"rcon","name":"gameLogic.getTeamDropVehicle 2","suite":"scenario","value":"usjep_hmmwv\n"}
+{"id":"restart.getters/rcon/maplist.list","kind":"rcon","name":"maplist.list","suite":"scenario","value":"0: \"strike_at_karkand\" gpm_cq 16\n1: \"gulf_of_oman\" gpm_cq 16\n"}
+{"id":"restart.getters/rcon/maplist.currentMap","kind":"rcon","name":"maplist.currentMap","suite":"scenario","value":"0\n"}
+{"id":"restart.getters/rcon/maplist.mapCount","kind":"rcon","name":"maplist.mapCount","suite":"scenario","value":"2\n"}
+{"id":"restart.getters/rcon/network.globalPredictionMode","kind":"rcon","name":"network.globalPredictionMode","suite":"scenario","value":"PMLinear\n"}
+{"id":"restart.getters/rcon/physics.airDensityZeroAtHeight","kind":"rcon","name":"physics.airDensityZeroAtHeight","suite":"scenario","value":"1000\n"}
+{"id":"restart.getters/rcon/physics.gravity","kind":"rcon","name":"physics.gravity","suite":"scenario","value":"-14.73\n"}
+{"id":"restart.getters/rcon/physics.wind","kind":"rcon","name":"physics.wind","suite":"scenario","value":"0/0/0\n"}
+{"id":"restart.getters/rcon/portal.debugLevel","kind":"rcon","name":"portal.debugLevel","suite":"scenario","value":"0\n"}
+{"id":"restart.getters/rcon/portal.showStats","kind":"rcon","name":"portal.showStats","suite":"scenario","value":"0\n"}
+{"id":"restart.getters/rcon/reservedSlots.list","kind":"rcon","name":"reservedSlots.list","suite":"scenario","value":"\n"}
+{"id":"restart.getters/rcon/scoreManager.TK","kind":"rcon","name":"scoreManager.TK","suite":"scenario","value":"-4\n"}
+{"id":"restart.getters/rcon/scoreManager.ammo","kind":"rcon","name":"scoreManager.ammo","suite":"scenario","value":"1\n"}
+{"id":"restart.getters/rcon/scoreManager.ammoScoreLimit","kind":"rcon","name":"scoreManager.ammoScoreLimit","suite":"scenario","value":"100\n"}
+{"id":"restart.getters/rcon/scoreManager.assistKill","kind":"rcon","name":"scoreManager.assistKill","suite":"scenario","value":"1\n"}
+{"id":"restart.getters/rcon/scoreManager.controlPointCapture","kind":"rcon","name":"scoreManager.controlPointCapture","suite":"scenario","value":"4\n"}
+{"id":"restart.getters/rcon/scoreManager.death","kind":"rcon","name":"scoreManager.death","suite":"scenario","value":"0\n"}
+{"id":"restart.getters/rcon/scoreManager.driverPassenger","kind":"rcon","name":"scoreManager.driverPassenger","suite":"scenario","value":"1\n"}
+{"id":"restart.getters/rcon/scoreManager.flagCapture","kind":"rcon","name":"scoreManager.flagCapture","suite":"scenario","value":"5\n"}
+{"id":"restart.getters/rcon/scoreManager.flagReturn","kind":"rcon","name":"scoreManager.flagReturn","suite":"scenario","value":"2\n"}
+{"id":"restart.getters/rcon/scoreManager.heal","kind":"rcon","name":"scoreManager.heal","suite":"scenario","value":"1\n"}
+{"id":"restart.getters/rcon/scoreManager.healScoreLimit","kind":"rcon","name":"scoreManager.healScoreLimit","suite":"scenario","value":"100\n"}
+{"id":"restart.getters/rcon/scoreManager.inDirectKill","kind":"rcon","name":"scoreManager.inDirectKill","suite":"scenario","value":"1\n"}
+{"id":"restart.getters/rcon/scoreManager.kill","kind":"rcon","name":"scoreManager.kill","suite":"scenario","value":"2\n"}
+{"id":"restart.getters/rcon/scoreManager.objective","kind":"rcon","name":"scoreManager.objective","suite":"scenario","value":"5\n"}
+{"id":"restart.getters/rcon/scoreManager.repair","kind":"rcon","name":"scoreManager.repair","suite":"scenario","value":"1\n"}
+{"id":"restart.getters/rcon/scoreManager.repairScoreLimit","kind":"rcon","name":"scoreManager.repairScoreLimit","suite":"scenario","value":"100\n"}
+{"id":"restart.getters/rcon/scoreManager.soldierRevive","kind":"rcon","name":"scoreManager.soldierRevive","suite":"scenario","value":"2\n"}
+{"id":"restart.getters/rcon/scoreManager.teamDamage","kind":"rcon","name":"scoreManager.teamDamage","suite":"scenario","value":"-2\n"}
+{"id":"restart.getters/rcon/scoreManager.teamDamageLimit","kind":"rcon","name":"scoreManager.teamDamageLimit","suite":"scenario","value":"50\n"}
+{"id":"restart.getters/rcon/scoreManager.teamVehicleDamage","kind":"rcon","name":"scoreManager.teamVehicleDamage","suite":"scenario","value":"-1\n"}
+{"id":"restart.getters/rcon/scoreManager.teamVehicleDamageLimit","kind":"rcon","name":"scoreManager.teamVehicleDamageLimit","suite":"scenario","value":"50\n"}
+{"id":"restart.getters/rcon/scoreManager.vehicleRevive","kind":"rcon","name":"scoreManager.vehicleRevive","suite":"scenario","value":"2\n"}
+{"id":"restart.getters/rcon/sv.adminScript","kind":"rcon","name":"sv.adminScript","suite":"scenario","value":"rr_scenario\n"}
+{"id":"restart.getters/rcon/sv.allowExternalViews","kind":"rcon","name":"sv.allowExternalViews","suite":"scenario","value":"1\n"}
+{"id":"restart.getters/rcon/sv.allowFreeCam","kind":"rcon","name":"sv.allowFreeCam","suite":"scenario","value":"1\n"}
+{"id":"restart.getters/rcon/sv.allowNATNegotiation","kind":"rcon","name":"sv.allowNATNegotiation","suite":"scenario","value":"0\n"}
+{"id":"restart.getters/rcon/sv.allowNoseCam","kind":"rcon","name":"sv.allowNoseCam","suite":"scenario","value":"1\n"}
+{"id":"restart.getters/rcon/sv.autoBalanceTeam","kind":"rcon","name":"sv.autoBalanceTeam","suite":"scenario","value":"0\n"}
+{"id":"restart.getters/rcon/sv.autoDemoHook","kind":"rcon","name":"sv.autoDemoHook","suite":"scenario","value":"\n"}
+{"id":"restart.getters/rcon/sv.autoRecord","kind":"rcon","name":"sv.autoRecord","suite":"scenario","value":"0\n"}
+{"id":"restart.getters/rcon/sv.communityLogoURL","kind":"rcon","name":"sv.communityLogoURL","suite":"scenario","value":"\n"}
+{"id":"restart.getters/rcon/sv.coopBotCount","kind":"rcon","name":"sv.coopBotCount","suite":"scenario","value":"1\n"}
+{"id":"restart.getters/rcon/sv.coopBotDifficulty","kind":"rcon","name":"sv.coopBotDifficulty","suite":"scenario","value":"50\n"}
+{"id":"restart.getters/rcon/sv.coopBotRatio","kind":"rcon","name":"sv.coopBotRatio","suite":"scenario","value":"50\n"}
+{"id":"restart.getters/rcon/sv.demoDownloadURL","kind":"rcon","name":"sv.demoDownloadURL","suite":"scenario","value":"\n"}
+{"id":"restart.getters/rcon/sv.demoIndexURL","kind":"rcon","name":"sv.demoIndexURL","suite":"scenario","value":"\n"}
+{"id":"restart.getters/rcon/sv.demoQuality","kind":"rcon","name":"sv.demoQuality","suite":"scenario","value":"1\n"}
+{"id":"restart.getters/rcon/sv.endDelay","kind":"rcon","name":"sv.endDelay","suite":"scenario","value":"15\n"}
+{"id":"restart.getters/rcon/sv.endOfRoundDelay","kind":"rcon","name":"sv.endOfRoundDelay","suite":"scenario","value":"15\n"}
+{"id":"restart.getters/rcon/sv.friendlyFireWithMines","kind":"rcon","name":"sv.friendlyFireWithMines","suite":"scenario","value":"0\n"}
+{"id":"restart.getters/rcon/sv.gameSpyPort","kind":"rcon","name":"sv.gameSpyPort","suite":"scenario","value":"29911\n"}
+{"id":"restart.getters/rcon/sv.hitIndicator","kind":"rcon","name":"sv.hitIndicator","suite":"scenario","value":"1\n"}
+{"id":"restart.getters/rcon/sv.interfaceIP","kind":"rcon","name":"sv.interfaceIP","suite":"scenario","value":"127.0.0.1\n"}
+{"id":"restart.getters/rcon/sv.internet","kind":"rcon","name":"sv.internet","suite":"scenario","value":"0\n"}
+{"id":"restart.getters/rcon/sv.manDownTime","kind":"rcon","name":"sv.manDownTime","suite":"scenario","value":"10\n"}
+{"id":"restart.getters/rcon/sv.maxConnectionType","kind":"rcon","name":"sv.maxConnectionType","suite":"scenario","value":"CTLanT1\n"}
+{"id":"restart.getters/rcon/sv.maxPlayers","kind":"rcon","name":"sv.maxPlayers","suite":"scenario","value":"16\n"}
+{"id":"restart.getters/rcon/sv.minPlayersForVoting","kind":"rcon","name":"sv.minPlayersForVoting","suite":"scenario","value":"2\n"}
+{"id":"restart.getters/rcon/sv.noVehicles","kind":"rcon","name":"sv.noVehicles","suite":"scenario","value":"0\n"}
+{"id":"restart.getters/rcon/sv.notEnoughPlayersRestartDelay","kind":"rcon","name":"sv.notEnoughPlayersRestartDelay","suite":"scenario","value":"5\n"}
+{"id":"restart.getters/rcon/sv.numPlayersNeededToStart","kind":"rcon","name":"sv.numPlayersNeededToStart","suite":"scenario","value":"1\n"}
+{"id":"restart.getters/rcon/sv.numReservedSlots","kind":"rcon","name":"sv.numReservedSlots","suite":"scenario","value":"0\n"}
+{"id":"restart.getters/rcon/sv.password","kind":"rcon","name":"sv.password","suite":"scenario","value":"\n"}
+{"id":"restart.getters/rcon/sv.punkBuster","kind":"rcon","name":"sv.punkBuster","suite":"scenario","value":"0\n"}
+{"id":"restart.getters/rcon/sv.radioBlockedDurationTime","kind":"rcon","name":"sv.radioBlockedDurationTime","suite":"scenario","value":"30\n"}
+{"id":"restart.getters/rcon/sv.radioMaxSpamFlagCount","kind":"rcon","name":"sv.radioMaxSpamFlagCount","suite":"scenario","value":"6\n"}
+{"id":"restart.getters/rcon/sv.radioSpamInterval","kind":"rcon","name":"sv.radioSpamInterval","suite":"scenario","value":"6\n"}
+{"id":"restart.getters/rcon/sv.ranked","kind":"rcon","name":"sv.ranked","suite":"scenario","value":"0\n"}
+{"id":"restart.getters/rcon/sv.roundsPerMap","kind":"rcon","name":"sv.roundsPerMap","suite":"scenario","value":"3\n"}
+{"id":"restart.getters/rcon/sv.scoreLimit","kind":"rcon","name":"sv.scoreLimit","suite":"scenario","value":"0\n"}
+{"id":"restart.getters/rcon/sv.serverIP","kind":"rcon","name":"sv.serverIP","suite":"scenario","value":"127.0.0.1\n"}
+{"id":"restart.getters/rcon/sv.serverName","kind":"rcon","name":"sv.serverName","suite":"scenario","value":"rr reference\n"}
+{"id":"restart.getters/rcon/sv.serverPort","kind":"rcon","name":"sv.serverPort","suite":"scenario","value":"16890\n"}
+{"id":"restart.getters/rcon/sv.soldierFriendlyFire","kind":"rcon","name":"sv.soldierFriendlyFire","suite":"scenario","value":"100\n"}
+{"id":"restart.getters/rcon/sv.soldierSplashFriendlyFire","kind":"rcon","name":"sv.soldierSplashFriendlyFire","suite":"scenario","value":"100\n"}
+{"id":"restart.getters/rcon/sv.spawnTime","kind":"rcon","name":"sv.spawnTime","suite":"scenario","value":"15\n"}
+{"id":"restart.getters/rcon/sv.sponsorLogoURL","kind":"rcon","name":"sv.sponsorLogoURL","suite":"scenario","value":"\n"}
+{"id":"restart.getters/rcon/sv.sponsorText","kind":"rcon","name":"sv.sponsorText","suite":"scenario","value":"\n"}
+{"id":"restart.getters/rcon/sv.startDelay","kind":"rcon","name":"sv.startDelay","suite":"scenario","value":"15\n"}
+{"id":"restart.getters/rcon/sv.teamRatioPercent","kind":"rcon","name":"sv.teamRatioPercent","suite":"scenario","value":"100\n"}
+{"id":"restart.getters/rcon/sv.teamVoteOnly","kind":"rcon","name":"sv.teamVoteOnly","suite":"scenario","value":"1\n"}
+{"id":"restart.getters/rcon/sv.ticketRatio","kind":"rcon","name":"sv.ticketRatio","suite":"scenario","value":"100\n"}
+{"id":"restart.getters/rcon/sv.timeBeforeRestartMap","kind":"rcon","name":"sv.timeBeforeRestartMap","suite":"scenario","value":"30\n"}
+{"id":"restart.getters/rcon/sv.timeLimit","kind":"rcon","name":"sv.timeLimit","suite":"scenario","value":"0\n"}
+{"id":"restart.getters/rcon/sv.tkNumPunishToKick","kind":"rcon","name":"sv.tkNumPunishToKick","suite":"scenario","value":"3\n"}
+{"id":"restart.getters/rcon/sv.tkPunishByDefault","kind":"rcon","name":"sv.tkPunishByDefault","suite":"scenario","value":"1\n"}
+{"id":"restart.getters/rcon/sv.tkPunishEnabled","kind":"rcon","name":"sv.tkPunishEnabled","suite":"scenario","value":"0\n"}
+{"id":"restart.getters/rcon/sv.useGlobalRank","kind":"rcon","name":"sv.useGlobalRank","suite":"scenario","value":"0\n"}
+{"id":"restart.getters/rcon/sv.useGlobalUnlocks","kind":"rcon","name":"sv.useGlobalUnlocks","suite":"scenario","value":"0\n"}
+{"id":"restart.getters/rcon/sv.vehicleFriendlyFire","kind":"rcon","name":"sv.vehicleFriendlyFire","suite":"scenario","value":"100\n"}
+{"id":"restart.getters/rcon/sv.vehicleSplashFriendlyFire","kind":"rcon","name":"sv.vehicleSplashFriendlyFire","suite":"scenario","value":"100\n"}
+{"id":"restart.getters/rcon/sv.voipBFClientPort","kind":"rcon","name":"sv.voipBFClientPort","suite":"scenario","value":"55123\n"}
+{"id":"restart.getters/rcon/sv.voipBFServerPort","kind":"rcon","name":"sv.voipBFServerPort","suite":"scenario","value":"55124\n"}
+{"id":"restart.getters/rcon/sv.voipEnabled","kind":"rcon","name":"sv.voipEnabled","suite":"scenario","value":"0\n"}
+{"id":"restart.getters/rcon/sv.voipQuality","kind":"rcon","name":"sv.voipQuality","suite":"scenario","value":"3\n"}
+{"id":"restart.getters/rcon/sv.voipServerPort","kind":"rcon","name":"sv.voipServerPort","suite":"scenario","value":"55125\n"}
+{"id":"restart.getters/rcon/sv.voipServerRemote","kind":"rcon","name":"sv.voipServerRemote","suite":"scenario","value":"0\n"}
+{"id":"restart.getters/rcon/sv.voipServerRemoteIP","kind":"rcon","name":"sv.voipServerRemoteIP","suite":"scenario","value":"\n"}
+{"id":"restart.getters/rcon/sv.voipSharedPassword","kind":"rcon","name":"sv.voipSharedPassword","suite":"scenario","value":"\n"}
+{"id":"restart.getters/rcon/sv.voteTime","kind":"rcon","name":"sv.voteTime","suite":"scenario","value":"60\n"}
+{"id":"restart.getters/rcon/sv.votingEnabled","kind":"rcon","name":"sv.votingEnabled","suite":"scenario","value":"0\n"}
+{"id":"restart.getters/rcon/sv.welcomeMessage","kind":"rcon","name":"sv.welcomeMessage","suite":"scenario","value":"\n"}
+{"id":"restart.getters/rcon/windManager.globalWindDirection","kind":"rcon","name":"windManager.globalWindDirection","suite":"scenario","value":"0/0/1\n"}
+{"id":"restart.getters/rcon/windManager.globalWindSpeed","kind":"rcon","name":"windManager.globalWindSpeed","suite":"scenario","value":"0\n"}
+{"id":"restart.getters/query/q2","kind":"query","name":"q2","suite":"scenario","value":"ready"}
+{"id":"restart.getters/query/q2#2","kind":"query","name":"q2","suite":"scenario","value":"done"}
+{"id":"after.admin.runNextLevel/action/admin.runNextLevel","kind":"action","name":"admin.runNextLevel","suite":"scenario","value":2}
+{"id":"after.admin.runNextLevel/event/TimeLimitReached","kind":"event","name":"TimeLimitReached","suite":"scenario","value":[0]}
+{"id":"after.admin.runNextLevel/status/gameStatus","kind":"status","name":"gameStatus","suite":"scenario","value":2}
+{"id":"after.admin.runNextLevel/rcon/admin.runNextLevel","kind":"rcon","name":"admin.runNextLevel","suite":"scenario","value":"\n"}
+{"id":"after.admin.runNextLevel/status/gameStatus#2","kind":"status","name":"gameStatus","suite":"scenario","value":3}
+{"id":"after.admin.runNextLevel/event/Reset","kind":"event","name":"Reset","suite":"scenario","value":[0]}
+{"id":"after.admin.runNextLevel/status/gameStatus#3","kind":"status","name":"gameStatus","suite":"scenario","value":1}
+{"id":"map2.getters/stage/map2","kind":"stage","name":"map2","suite":"scenario","value":"getters"}
+{"id":"map2.getters/host/sgl_getMapName","kind":"host","name":"sgl_getMapName","suite":"scenario","value":"gulf_of_oman"}
+{"id":"map2.getters/host/sgl_getModDirectory","kind":"host","name":"sgl_getModDirectory","suite":"scenario","value":"mods/bf2"}
+{"id":"map2.getters/host/sgl_getWorldSize","kind":"host","name":"sgl_getWorldSize","suite":"scenario","value":[2048,2048]}
+{"id":"map2.getters/host/sgl_getIsAIGame","kind":"host","name":"sgl_getIsAIGame","suite":"scenario","value":0}
+{"id":"map2.getters/host/pmgr_getNumberOfPlayers","kind":"host","name":"pmgr_getNumberOfPlayers","suite":"scenario","value":0}
+{"id":"map2.getters/host/pmgr_getPlayers","kind":"host","name":"pmgr_getPlayers","suite":"scenario","value":[]}
+{"id":"map2.getters/host/pmgr_getCommander 1","kind":"host","name":"pmgr_getCommander 1","suite":"scenario","value":-1}
+{"id":"map2.getters/host/pmgr_getCommander 2","kind":"host","name":"pmgr_getCommander 2","suite":"scenario","value":-1}
+{"id":"map2.getters/host/timer_getWallTime type","kind":"host","name":"timer_getWallTime type","suite":"scenario","value":"float"}
+{"id":"map2.getters/ss/ticketRatio","kind":"ss","name":"ticketRatio","suite":"scenario","value":100}
+{"id":"map2.getters/ss/teamRatioPct","kind":"ss","name":"teamRatioPct","suite":"scenario","value":100.0}
+{"id":"map2.getters/ss/maxPlayers","kind":"ss","name":"maxPlayers","suite":"scenario","value":16}
+{"id":"map2.getters/ss/gameMode","kind":"ss","name":"gameMode","suite":"scenario","value":"gpm_cq"}
+{"id":"map2.getters/ss/mapName","kind":"ss","name":"mapName","suite":"scenario","value":"gulf_of_oman"}
+{"id":"map2.getters/ss/timeLimit","kind":"ss","name":"timeLimit","suite":"scenario","value":0}
+{"id":"map2.getters/ss/scoreLimit","kind":"ss","name":"scoreLimit","suite":"scenario","value":0}
+{"id":"map2.getters/ss/autoBalance","kind":"ss","name":"autoBalance","suite":"scenario","value":0}
+{"id":"map2.getters/ss/tkpEnabled","kind":"ss","name":"tkpEnabled","suite":"scenario","value":0}
+{"id":"map2.getters/ss/tkpNeeded","kind":"ss","name":"tkpNeeded","suite":"scenario","value":3}
+{"id":"map2.getters/ss/tkpDefault","kind":"ss","name":"tkpDefault","suite":"scenario","value":1}
+{"id":"map2.getters/ss/globRank","kind":"ss","name":"globRank","suite":"scenario","value":0}
+{"id":"map2.getters/ss/globUnlocks","kind":"ss","name":"globUnlocks","suite":"scenario","value":0}
+{"id":"map2.getters/ss/noSuchKey","kind":"ss","name":"noSuchKey","suite":"scenario","value":["exception","RuntimeError","unknown serversetting"]}
+{"id":"map2.getters/sgl/teamName 0","kind":"sgl","name":"teamName 0","suite":"scenario","value":""}
+{"id":"map2.getters/sgl/teamName 1","kind":"sgl","name":"teamName 1","suite":"scenario","value":"MEC"}
+{"id":"map2.getters/sgl/teamName 2","kind":"sgl","name":"teamName 2","suite":"scenario","value":"US"}
+{"id":"map2.getters/sgl/ticketState 0","kind":"sgl","name":"ticketState 0","suite":"scenario","value":-1}
+{"id":"map2.getters/sgl/ticketState 1","kind":"sgl","name":"ticketState 1","suite":"scenario","value":0}
+{"id":"map2.getters/sgl/ticketState 2","kind":"sgl","name":"ticketState 2","suite":"scenario","value":0}
+{"id":"map2.getters/sgl/tickets 0","kind":"sgl","name":"tickets 0","suite":"scenario","value":0}
+{"id":"map2.getters/sgl/tickets 1","kind":"sgl","name":"tickets 1","suite":"scenario","value":100}
+{"id":"map2.getters/sgl/tickets 2","kind":"sgl","name":"tickets 2","suite":"scenario","value":100}
+{"id":"map2.getters/sgl/startTickets 0","kind":"sgl","name":"startTickets 0","suite":"scenario","value":0}
+{"id":"map2.getters/sgl/startTickets 1","kind":"sgl","name":"startTickets 1","suite":"scenario","value":100}
+{"id":"map2.getters/sgl/startTickets 2","kind":"sgl","name":"startTickets 2","suite":"scenario","value":100}
+{"id":"map2.getters/sgl/ticketChangePerSecond 0","kind":"sgl","name":"ticketChangePerSecond 0","suite":"scenario","value":-1.0}
+{"id":"map2.getters/sgl/ticketChangePerSecond 1","kind":"sgl","name":"ticketChangePerSecond 1","suite":"scenario","value":0.0}
+{"id":"map2.getters/sgl/ticketChangePerSecond 2","kind":"sgl","name":"ticketChangePerSecond 2","suite":"scenario","value":0.0}
+{"id":"map2.getters/sgl/defaultTicketLossPerMin 0","kind":"sgl","name":"defaultTicketLossPerMin 0","suite":"scenario","value":-1.0}
+{"id":"map2.getters/sgl/defaultTicketLossPerMin 1","kind":"sgl","name":"defaultTicketLossPerMin 1","suite":"scenario","value":7.0}
+{"id":"map2.getters/sgl/defaultTicketLossPerMin 2","kind":"sgl","name":"defaultTicketLossPerMin 2","suite":"scenario","value":7.0}
+{"id":"map2.getters/sgl/ticketLimit 1 0","kind":"sgl","name":"ticketLimit 1 0","suite":"scenario","value":0}
+{"id":"map2.getters/sgl/ticketLimit 1 1","kind":"sgl","name":"ticketLimit 1 1","suite":"scenario","value":0}
+{"id":"map2.getters/sgl/ticketLimit 1 2","kind":"sgl","name":"ticketLimit 1 2","suite":"scenario","value":10}
+{"id":"map2.getters/sgl/ticketLimit 2 0","kind":"sgl","name":"ticketLimit 2 0","suite":"scenario","value":0}
+{"id":"map2.getters/sgl/ticketLimit 2 1","kind":"sgl","name":"ticketLimit 2 1","suite":"scenario","value":0}
+{"id":"map2.getters/sgl/ticketLimit 2 2","kind":"sgl","name":"ticketLimit 2 2","suite":"scenario","value":10}
+{"id":"map2.getters/sgl/winner","kind":"sgl","name":"winner","suite":"scenario","value":0}
+{"id":"map2.getters/sgl/victoryType","kind":"sgl","name":"victoryType","suite":"scenario","value":4}
+{"id":"map2.getters/sgl/defaultTicketLossAtEndPerMin","kind":"sgl","name":"defaultTicketLossAtEndPerMin","suite":"scenario","value":200.0}
+{"id":"map2.getters/cp/count","kind":"cp","name":"count","suite":"scenario","value":4}
+{"id":"map2.getters/cp/0.templateName","kind":"cp","name":"0.templateName","suite":"scenario","value":"cpname_go_16_beach"}
+{"id":"map2.getters/cp/0.position","kind":"cp","name":"0.position","suite":"scenario","value":[33.95100021362305,37.5890007019043,-296.2239990234375]}
+{"id":"map2.getters/cp/0.rotation","kind":"cp","name":"0.rotation","suite":"scenario","value":[0.0,-0.0,0.0]}
+{"id":"map2.getters/cp/0.team","kind":"cp","name":"0.team","suite":"scenario","value":2}
+{"id":"map2.getters/cp/0.flag","kind":"cp","name":"0.flag","suite":"scenario","value":2}
+{"id":"map2.getters/cp/0.isHemisphere","kind":"cp","name":"0.isHemisphere","suite":"scenario","value":0}
+{"id":"map2.getters/cp/0.timeToGetControl","kind":"cp","name":"0.timeToGetControl","suite":"scenario","value":40.0}
+{"id":"map2.getters/cp/0.timeToLoseControl","kind":"cp","name":"0.timeToLoseControl","suite":"scenario","value":40.0}
+{"id":"map2.getters/cp/0.unableToChangeTeam","kind":"cp","name":"0.unableToChangeTeam","suite":"scenario","value":0}
+{"id":"map2.getters/cp/0.onlyTakeableByTeam","kind":"cp","name":"0.onlyTakeableByTeam","suite":"scenario","value":0}
+{"id":"map2.getters/cp/0.enemyTicketLossWhenCaptured","kind":"cp","name":"0.enemyTicketLossWhenCaptured","suite":"scenario","value":0}
+{"id":"map2.getters/cp/0.areaValue.1","kind":"cp","name":"0.areaValue.1","suite":"scenario","value":34}
+{"id":"map2.getters/cp/0.areaValue.2","kind":"cp","name":"0.areaValue.2","suite":"scenario","value":34}
+{"id":"map2.getters/cp/1.templateName","kind":"cp","name":"1.templateName","suite":"scenario","value":"cpname_go_16_city"}
+{"id":"map2.getters/cp/1.position","kind":"cp","name":"1.position","suite":"scenario","value":[124.79299926757812,37.790000915527344,-46.0890007019043]}
+{"id":"map2.getters/cp/1.rotation","kind":"cp","name":"1.rotation","suite":"scenario","value":[0.0,-0.0,0.0]}
+{"id":"map2.getters/cp/1.team","kind":"cp","name":"1.team","suite":"scenario","value":0}
+{"id":"map2.getters/cp/1.flag","kind":"cp","name":"1.flag","suite":"scenario","value":0}
+{"id":"map2.getters/cp/1.isHemisphere","kind":"cp","name":"1.isHemisphere","suite":"scenario","value":0}
+{"id":"map2.getters/cp/1.timeToGetControl","kind":"cp","name":"1.timeToGetControl","suite":"scenario","value":20.0}
+{"id":"map2.getters/cp/1.timeToLoseControl","kind":"cp","name":"1.timeToLoseControl","suite":"scenario","value":20.0}
+{"id":"map2.getters/cp/1.unableToChangeTeam","kind":"cp","name":"1.unableToChangeTeam","suite":"scenario","value":0}
+{"id":"map2.getters/cp/1.onlyTakeableByTeam","kind":"cp","name":"1.onlyTakeableByTeam","suite":"scenario","value":0}
+{"id":"map2.getters/cp/1.enemyTicketLossWhenCaptured","kind":"cp","name":"1.enemyTicketLossWhenCaptured","suite":"scenario","value":0}
+{"id":"map2.getters/cp/1.areaValue.1","kind":"cp","name":"1.areaValue.1","suite":"scenario","value":34}
+{"id":"map2.getters/cp/1.areaValue.2","kind":"cp","name":"1.areaValue.2","suite":"scenario","value":34}
+{"id":"map2.getters/cp/2.templateName","kind":"cp","name":"2.templateName","suite":"scenario","value":"cpname_go_16_village"}
+{"id":"map2.getters/cp/2.position","kind":"cp","name":"2.position","suite":"scenario","value":[10.262999534606934,33.09000015258789,-136.35899353027344]}
+{"id":"map2.getters/cp/2.rotation","kind":"cp","name":"2.rotation","suite":"scenario","value":[0.0,-0.0,0.0]}
+{"id":"map2.getters/cp/2.team","kind":"cp","name":"2.team","suite":"scenario","value":0}
+{"id":"map2.getters/cp/2.flag","kind":"cp","name":"2.flag","suite":"scenario","value":0}
+{"id":"map2.getters/cp/2.isHemisphere","kind":"cp","name":"2.isHemisphere","suite":"scenario","value":0}
+{"id":"map2.getters/cp/2.timeToGetControl","kind":"cp","name":"2.timeToGetControl","suite":"scenario","value":20.0}
+{"id":"map2.getters/cp/2.timeToLoseControl","kind":"cp","name":"2.timeToLoseControl","suite":"scenario","value":20.0}
+{"id":"map2.getters/cp/2.unableToChangeTeam","kind":"cp","name":"2.unableToChangeTeam","suite":"scenario","value":0}
+{"id":"map2.getters/cp/2.onlyTakeableByTeam","kind":"cp","name":"2.onlyTakeableByTeam","suite":"scenario","value":0}
+{"id":"map2.getters/cp/2.enemyTicketLossWhenCaptured","kind":"cp","name":"2.enemyTicketLossWhenCaptured","suite":"scenario","value":0}
+{"id":"map2.getters/cp/2.areaValue.1","kind":"cp","name":"2.areaValue.1","suite":"scenario","value":34}
+{"id":"map2.getters/cp/2.areaValue.2","kind":"cp","name":"2.areaValue.2","suite":"scenario","value":34}
+{"id":"map2.getters/cp/3.templateName","kind":"cp","name":"3.templateName","suite":"scenario","value":"CPNAME_GO_16_constructionsite"}
+{"id":"map2.getters/cp/3.position","kind":"cp","name":"3.position","suite":"scenario","value":[49.4370002746582,40.388999938964844,33.525001525878906]}
+{"id":"map2.getters/cp/3.rotation","kind":"cp","name":"3.rotation","suite":"scenario","value":[0.0,-0.0,0.0]}
+{"id":"map2.getters/cp/3.team","kind":"cp","name":"3.team","suite":"scenario","value":1}
+{"id":"map2.getters/cp/3.flag","kind":"cp","name":"3.flag","suite":"scenario","value":1}
+{"id":"map2.getters/cp/3.isHemisphere","kind":"cp","name":"3.isHemisphere","suite":"scenario","value":0}
+{"id":"map2.getters/cp/3.timeToGetControl","kind":"cp","name":"3.timeToGetControl","suite":"scenario","value":40.0}
+{"id":"map2.getters/cp/3.timeToLoseControl","kind":"cp","name":"3.timeToLoseControl","suite":"scenario","value":40.0}
+{"id":"map2.getters/cp/3.unableToChangeTeam","kind":"cp","name":"3.unableToChangeTeam","suite":"scenario","value":0}
+{"id":"map2.getters/cp/3.onlyTakeableByTeam","kind":"cp","name":"3.onlyTakeableByTeam","suite":"scenario","value":0}
+{"id":"map2.getters/cp/3.enemyTicketLossWhenCaptured","kind":"cp","name":"3.enemyTicketLossWhenCaptured","suite":"scenario","value":0}
+{"id":"map2.getters/cp/3.areaValue.1","kind":"cp","name":"3.areaValue.1","suite":"scenario","value":34}
+{"id":"map2.getters/cp/3.areaValue.2","kind":"cp","name":"3.areaValue.2","suite":"scenario","value":34}
+{"id":"map2.getters/rcon/Console.allowMultipleFileLoad","kind":"rcon","name":"Console.allowMultipleFileLoad","suite":"scenario","value":"1\n"}
+{"id":"map2.getters/rcon/Console.echoErrors","kind":"rcon","name":"Console.echoErrors","suite":"scenario","value":"1\n"}
+{"id":"map2.getters/rcon/Console.maxCommandHistorySize","kind":"rcon","name":"Console.maxCommandHistorySize","suite":"scenario","value":"30\n"}
+{"id":"map2.getters/rcon/Console.maxHistorySize","kind":"rcon","name":"Console.maxHistorySize","suite":"scenario","value":"1024\n"}
+{"id":"map2.getters/rcon/Console.maxLineSize","kind":"rcon","name":"Console.maxLineSize","suite":"scenario","value":"128\n"}
+{"id":"map2.getters/rcon/Console.useRelativePaths","kind":"rcon","name":"Console.useRelativePaths","suite":"scenario","value":"1\n"}
+{"id":"map2.getters/rcon/admin.currentLevel","kind":"rcon","name":"admin.currentLevel","suite":"scenario","value":"1\n"}
+{"id":"map2.getters/rcon/admin.nextLevel","kind":"rcon","name":"admin.nextLevel","suite":"scenario","value":"0\n"}
+{"id":"map2.getters/rcon/admin.listPlayers","kind":"rcon","name":"admin.listPlayers","suite":"scenario","value":"\n"}
+{"id":"map2.getters/rcon/admin.listBannedAddresses","kind":"rcon","name":"admin.listBannedAddresses","suite":"scenario","value":"\n"}
+{"id":"map2.getters/rcon/admin.listBannedKeys","kind":"rcon","name":"admin.listBannedKeys","suite":"scenario","value":"\n"}
+{"id":"map2.getters/rcon/collisionManager.useDeferredLoading","kind":"rcon","name":"collisionManager.useDeferredLoading","suite":"scenario","value":"1\n"}
+{"id":"map2.getters/rcon/game.allowToggleFullscreen","kind":"rcon","name":"game.allowToggleFullscreen","suite":"scenario","value":"0\n"}
+{"id":"map2.getters/rcon/game.lockFps","kind":"rcon","name":"game.lockFps","suite":"scenario","value":"60\n"}
+{"id":"map2.getters/rcon/game.simulationRate","kind":"rcon","name":"game.simulationRate","suite":"scenario","value":"100\n"}
+{"id":"map2.getters/rcon/gameLogic.damageForBeingOutSideWorld","kind":"rcon","name":"gameLogic.damageForBeingOutSideWorld","suite":"scenario","value":"0\n"}
+{"id":"map2.getters/rcon/gameLogic.defaultLevel","kind":"rcon","name":"gameLogic.defaultLevel","suite":"scenario","value":"gulf_of_oman\n"}
+{"id":"map2.getters/rcon/gameLogic.defaultTimeToNextAIWave","kind":"rcon","name":"gameLogic.defaultTimeToNextAIWave","suite":"scenario","value":"0\n"}
+{"id":"map2.getters/rcon/gameLogic.enableVoHelp","kind":"rcon","name":"gameLogic.enableVoHelp","suite":"scenario","value":"1\n"}
+{"id":"map2.getters/rcon/gameLogic.extraUAVVehicleFlightHeight","kind":"rcon","name":"gameLogic.extraUAVVehicleFlightHeight","suite":"scenario","value":"0\n"}
+{"id":"map2.getters/rcon/gameLogic.feslEnvironment","kind":"rcon","name":"gameLogic.feslEnvironment","suite":"scenario","value":"0\n"}
+{"id":"map2.getters/rcon/gameLogic.hitIndicationThreshold","kind":"rcon","name":"gameLogic.hitIndicationThreshold","suite":"scenario","value":"0.02\n"}
+{"id":"map2.getters/rcon/gameLogic.maximumLevelViewDistance","kind":"rcon","name":"gameLogic.maximumLevelViewDistance","suite":"scenario","value":"400\n"}
+{"id":"map2.getters/rcon/gameLogic.outputPlayerStats","kind":"rcon","name":"gameLogic.outputPlayerStats","suite":"scenario","value":"0\n"}
+{"id":"map2.getters/rcon/gameLogic.roundNr","kind":"rcon","name":"gameLogic.roundNr","suite":"scenario","value":"1\n"}
+{"id":"map2.getters/rcon/gameLogic.spawnAtCameraPosition","kind":"rcon","name":"gameLogic.spawnAtCameraPosition","suite":"scenario","value":"0\n"}
+{"id":"map2.getters/rcon/gameLogic.spawnObjectSpeed","kind":"rcon","name":"gameLogic.spawnObjectSpeed","suite":"scenario","value":"0\n"}
+{"id":"map2.getters/rcon/gameLogic.spawnPlayers","kind":"rcon","name":"gameLogic.spawnPlayers","suite":"scenario","value":"1\n"}
+{"id":"map2.getters/rcon/gameLogic.supplyDropHeight","kind":"rcon","name":"gameLogic.supplyDropHeight","suite":"scenario","value":"50\n"}
+{"id":"map2.getters/rcon/gameLogic.supplyDropNumSecsToLive","kind":"rcon","name":"gameLogic.supplyDropNumSecsToLive","suite":"scenario","value":"300\n"}
+{"id":"map2.getters/rcon/gameLogic.timeAllowedOutSideWorld","kind":"rcon","name":"gameLogic.timeAllowedOutSideWorld","suite":"scenario","value":"0\n"}
+{"id":"map2.getters/rcon/gameLogic.timeToNextAIWave","kind":"rcon","name":"gameLogic.timeToNextAIWave","suite":"scenario","value":"0\n"}
+{"id":"map2.getters/rcon/gameLogic.vehicleDropHeight","kind":"rcon","name":"gameLogic.vehicleDropHeight","suite":"scenario","value":"50\n"}
+{"id":"map2.getters/rcon/gameLogic.getTicketLossAtEndPerMin","kind":"rcon","name":"gameLogic.getTicketLossAtEndPerMin","suite":"scenario","value":"200\n"}
+{"id":"map2.getters/rcon/gameLogic.getBeforeSpawnCameraPosition","kind":"rcon","name":"gameLogic.getBeforeSpawnCameraPosition","suite":"scenario","value":"42/50/-187\n"}
+{"id":"map2.getters/rcon/gameLogic.getBeforeSpawnCameraDirection","kind":"rcon","name":"gameLogic.getBeforeSpawnCameraDirection","suite":"scenario","value":"18/15/0\n"}
+{"id":"map2.getters/rcon/gameLogic.getNumberOfTickets 1","kind":"rcon","name":"gameLogic.getNumberOfTickets 1","suite":"scenario","value":"100\n"}
+{"id":"map2.getters/rcon/gameLogic.getNumberOfTickets 2","kind":"rcon","name":"gameLogic.getNumberOfTickets 2","suite":"scenario","value":"100\n"}
+{"id":"map2.getters/rcon/gameLogic.getDefaultNumberOfTickets 1","kind":"rcon","name":"gameLogic.getDefaultNumberOfTickets 1","suite":"scenario","value":"100\n"}
+{"id":"map2.getters/rcon/gameLogic.getDefaultNumberOfTickets 2","kind":"rcon","name":"gameLogic.getDefaultNumberOfTickets 2","suite":"scenario","value":"100\n"}
+{"id":"map2.getters/rcon/gameLogic.getTicketLossPerMin 1","kind":"rcon","name":"gameLogic.getTicketLossPerMin 1","suite":"scenario","value":"7\n"}
+{"id":"map2.getters/rcon/gameLogic.getTicketLossPerMin 2","kind":"rcon","name":"gameLogic.getTicketLossPerMin 2","suite":"scenario","value":"7\n"}
+{"id":"map2.getters/rcon/gameLogic.getTeamName 1","kind":"rcon","name":"gameLogic.getTeamName 1","suite":"scenario","value":"MEC\n"}
+{"id":"map2.getters/rcon/gameLogic.getTeamName 2","kind":"rcon","name":"gameLogic.getTeamName 2","suite":"scenario","value":"US\n"}
+{"id":"map2.getters/rcon/gameLogic.getTeamLanguage 1","kind":"rcon","name":"gameLogic.getTeamLanguage 1","suite":"scenario","value":"MEC\n"}
+{"id":"map2.getters/rcon/gameLogic.getTeamLanguage 2","kind":"rcon","name":"gameLogic.getTeamLanguage 2","suite":"scenario","value":"English\n"}
+{"id":"map2.getters/rcon/gameLogic.getTeamDropVehicle 1","kind":"rcon","name":"gameLogic.getTeamDropVehicle 1","suite":"scenario","value":"jep_vodnik\n"}
+{"id":"map2.getters/rcon/gameLogic.getTeamDropVehicle 2","kind":"rcon","name":"gameLogic.getTeamDropVehicle 2","suite":"scenario","value":"usjep_hmmwv\n"}
+{"id":"map2.getters/rcon/maplist.list","kind":"rcon","name":"maplist.list","suite":"scenario","value":"0: \"strike_at_karkand\" gpm_cq 16\n1: \"gulf_of_oman\" gpm_cq 16\n"}
+{"id":"map2.getters/rcon/maplist.currentMap","kind":"rcon","name":"maplist.currentMap","suite":"scenario","value":"1\n"}
+{"id":"map2.getters/rcon/maplist.mapCount","kind":"rcon","name":"maplist.mapCount","suite":"scenario","value":"2\n"}
+{"id":"map2.getters/rcon/network.globalPredictionMode","kind":"rcon","name":"network.globalPredictionMode","suite":"scenario","value":"PMLinear\n"}
+{"id":"map2.getters/rcon/physics.airDensityZeroAtHeight","kind":"rcon","name":"physics.airDensityZeroAtHeight","suite":"scenario","value":"1000\n"}
+{"id":"map2.getters/rcon/physics.gravity","kind":"rcon","name":"physics.gravity","suite":"scenario","value":"-14.73\n"}
+{"id":"map2.getters/rcon/physics.wind","kind":"rcon","name":"physics.wind","suite":"scenario","value":"0/0/0\n"}
+{"id":"map2.getters/rcon/portal.debugLevel","kind":"rcon","name":"portal.debugLevel","suite":"scenario","value":"0\n"}
+{"id":"map2.getters/rcon/portal.showStats","kind":"rcon","name":"portal.showStats","suite":"scenario","value":"0\n"}
+{"id":"map2.getters/rcon/reservedSlots.list","kind":"rcon","name":"reservedSlots.list","suite":"scenario","value":"\n"}
+{"id":"map2.getters/rcon/scoreManager.TK","kind":"rcon","name":"scoreManager.TK","suite":"scenario","value":"-4\n"}
+{"id":"map2.getters/rcon/scoreManager.ammo","kind":"rcon","name":"scoreManager.ammo","suite":"scenario","value":"1\n"}
+{"id":"map2.getters/rcon/scoreManager.ammoScoreLimit","kind":"rcon","name":"scoreManager.ammoScoreLimit","suite":"scenario","value":"100\n"}
+{"id":"map2.getters/rcon/scoreManager.assistKill","kind":"rcon","name":"scoreManager.assistKill","suite":"scenario","value":"1\n"}
+{"id":"map2.getters/rcon/scoreManager.controlPointCapture","kind":"rcon","name":"scoreManager.controlPointCapture","suite":"scenario","value":"4\n"}
+{"id":"map2.getters/rcon/scoreManager.death","kind":"rcon","name":"scoreManager.death","suite":"scenario","value":"0\n"}
+{"id":"map2.getters/rcon/scoreManager.driverPassenger","kind":"rcon","name":"scoreManager.driverPassenger","suite":"scenario","value":"1\n"}
+{"id":"map2.getters/rcon/scoreManager.flagCapture","kind":"rcon","name":"scoreManager.flagCapture","suite":"scenario","value":"5\n"}
+{"id":"map2.getters/rcon/scoreManager.flagReturn","kind":"rcon","name":"scoreManager.flagReturn","suite":"scenario","value":"2\n"}
+{"id":"map2.getters/rcon/scoreManager.heal","kind":"rcon","name":"scoreManager.heal","suite":"scenario","value":"1\n"}
+{"id":"map2.getters/rcon/scoreManager.healScoreLimit","kind":"rcon","name":"scoreManager.healScoreLimit","suite":"scenario","value":"100\n"}
+{"id":"map2.getters/rcon/scoreManager.inDirectKill","kind":"rcon","name":"scoreManager.inDirectKill","suite":"scenario","value":"1\n"}
+{"id":"map2.getters/rcon/scoreManager.kill","kind":"rcon","name":"scoreManager.kill","suite":"scenario","value":"2\n"}
+{"id":"map2.getters/rcon/scoreManager.objective","kind":"rcon","name":"scoreManager.objective","suite":"scenario","value":"5\n"}
+{"id":"map2.getters/rcon/scoreManager.repair","kind":"rcon","name":"scoreManager.repair","suite":"scenario","value":"1\n"}
+{"id":"map2.getters/rcon/scoreManager.repairScoreLimit","kind":"rcon","name":"scoreManager.repairScoreLimit","suite":"scenario","value":"100\n"}
+{"id":"map2.getters/rcon/scoreManager.soldierRevive","kind":"rcon","name":"scoreManager.soldierRevive","suite":"scenario","value":"2\n"}
+{"id":"map2.getters/rcon/scoreManager.teamDamage","kind":"rcon","name":"scoreManager.teamDamage","suite":"scenario","value":"-2\n"}
+{"id":"map2.getters/rcon/scoreManager.teamDamageLimit","kind":"rcon","name":"scoreManager.teamDamageLimit","suite":"scenario","value":"50\n"}
+{"id":"map2.getters/rcon/scoreManager.teamVehicleDamage","kind":"rcon","name":"scoreManager.teamVehicleDamage","suite":"scenario","value":"-1\n"}
+{"id":"map2.getters/rcon/scoreManager.teamVehicleDamageLimit","kind":"rcon","name":"scoreManager.teamVehicleDamageLimit","suite":"scenario","value":"50\n"}
+{"id":"map2.getters/rcon/scoreManager.vehicleRevive","kind":"rcon","name":"scoreManager.vehicleRevive","suite":"scenario","value":"2\n"}
+{"id":"map2.getters/rcon/sv.adminScript","kind":"rcon","name":"sv.adminScript","suite":"scenario","value":"rr_scenario\n"}
+{"id":"map2.getters/rcon/sv.allowExternalViews","kind":"rcon","name":"sv.allowExternalViews","suite":"scenario","value":"1\n"}
+{"id":"map2.getters/rcon/sv.allowFreeCam","kind":"rcon","name":"sv.allowFreeCam","suite":"scenario","value":"1\n"}
+{"id":"map2.getters/rcon/sv.allowNATNegotiation","kind":"rcon","name":"sv.allowNATNegotiation","suite":"scenario","value":"0\n"}
+{"id":"map2.getters/rcon/sv.allowNoseCam","kind":"rcon","name":"sv.allowNoseCam","suite":"scenario","value":"1\n"}
+{"id":"map2.getters/rcon/sv.autoBalanceTeam","kind":"rcon","name":"sv.autoBalanceTeam","suite":"scenario","value":"0\n"}
+{"id":"map2.getters/rcon/sv.autoDemoHook","kind":"rcon","name":"sv.autoDemoHook","suite":"scenario","value":"\n"}
+{"id":"map2.getters/rcon/sv.autoRecord","kind":"rcon","name":"sv.autoRecord","suite":"scenario","value":"0\n"}
+{"id":"map2.getters/rcon/sv.communityLogoURL","kind":"rcon","name":"sv.communityLogoURL","suite":"scenario","value":"\n"}
+{"id":"map2.getters/rcon/sv.coopBotCount","kind":"rcon","name":"sv.coopBotCount","suite":"scenario","value":"1\n"}
+{"id":"map2.getters/rcon/sv.coopBotDifficulty","kind":"rcon","name":"sv.coopBotDifficulty","suite":"scenario","value":"50\n"}
+{"id":"map2.getters/rcon/sv.coopBotRatio","kind":"rcon","name":"sv.coopBotRatio","suite":"scenario","value":"50\n"}
+{"id":"map2.getters/rcon/sv.demoDownloadURL","kind":"rcon","name":"sv.demoDownloadURL","suite":"scenario","value":"\n"}
+{"id":"map2.getters/rcon/sv.demoIndexURL","kind":"rcon","name":"sv.demoIndexURL","suite":"scenario","value":"\n"}
+{"id":"map2.getters/rcon/sv.demoQuality","kind":"rcon","name":"sv.demoQuality","suite":"scenario","value":"1\n"}
+{"id":"map2.getters/rcon/sv.endDelay","kind":"rcon","name":"sv.endDelay","suite":"scenario","value":"15\n"}
+{"id":"map2.getters/rcon/sv.endOfRoundDelay","kind":"rcon","name":"sv.endOfRoundDelay","suite":"scenario","value":"15\n"}
+{"id":"map2.getters/rcon/sv.friendlyFireWithMines","kind":"rcon","name":"sv.friendlyFireWithMines","suite":"scenario","value":"0\n"}
+{"id":"map2.getters/rcon/sv.gameSpyPort","kind":"rcon","name":"sv.gameSpyPort","suite":"scenario","value":"29911\n"}
+{"id":"map2.getters/rcon/sv.hitIndicator","kind":"rcon","name":"sv.hitIndicator","suite":"scenario","value":"1\n"}
+{"id":"map2.getters/rcon/sv.interfaceIP","kind":"rcon","name":"sv.interfaceIP","suite":"scenario","value":"127.0.0.1\n"}
+{"id":"map2.getters/rcon/sv.internet","kind":"rcon","name":"sv.internet","suite":"scenario","value":"0\n"}
+{"id":"map2.getters/rcon/sv.manDownTime","kind":"rcon","name":"sv.manDownTime","suite":"scenario","value":"10\n"}
+{"id":"map2.getters/rcon/sv.maxConnectionType","kind":"rcon","name":"sv.maxConnectionType","suite":"scenario","value":"CTLanT1\n"}
+{"id":"map2.getters/rcon/sv.maxPlayers","kind":"rcon","name":"sv.maxPlayers","suite":"scenario","value":"16\n"}
+{"id":"map2.getters/rcon/sv.minPlayersForVoting","kind":"rcon","name":"sv.minPlayersForVoting","suite":"scenario","value":"2\n"}
+{"id":"map2.getters/rcon/sv.noVehicles","kind":"rcon","name":"sv.noVehicles","suite":"scenario","value":"0\n"}
+{"id":"map2.getters/rcon/sv.notEnoughPlayersRestartDelay","kind":"rcon","name":"sv.notEnoughPlayersRestartDelay","suite":"scenario","value":"5\n"}
+{"id":"map2.getters/rcon/sv.numPlayersNeededToStart","kind":"rcon","name":"sv.numPlayersNeededToStart","suite":"scenario","value":"1\n"}
+{"id":"map2.getters/rcon/sv.numReservedSlots","kind":"rcon","name":"sv.numReservedSlots","suite":"scenario","value":"0\n"}
+{"id":"map2.getters/rcon/sv.password","kind":"rcon","name":"sv.password","suite":"scenario","value":"\n"}
+{"id":"map2.getters/rcon/sv.punkBuster","kind":"rcon","name":"sv.punkBuster","suite":"scenario","value":"0\n"}
+{"id":"map2.getters/rcon/sv.radioBlockedDurationTime","kind":"rcon","name":"sv.radioBlockedDurationTime","suite":"scenario","value":"30\n"}
+{"id":"map2.getters/rcon/sv.radioMaxSpamFlagCount","kind":"rcon","name":"sv.radioMaxSpamFlagCount","suite":"scenario","value":"6\n"}
+{"id":"map2.getters/rcon/sv.radioSpamInterval","kind":"rcon","name":"sv.radioSpamInterval","suite":"scenario","value":"6\n"}
+{"id":"map2.getters/rcon/sv.ranked","kind":"rcon","name":"sv.ranked","suite":"scenario","value":"0\n"}
+{"id":"map2.getters/rcon/sv.roundsPerMap","kind":"rcon","name":"sv.roundsPerMap","suite":"scenario","value":"3\n"}
+{"id":"map2.getters/rcon/sv.scoreLimit","kind":"rcon","name":"sv.scoreLimit","suite":"scenario","value":"0\n"}
+{"id":"map2.getters/rcon/sv.serverIP","kind":"rcon","name":"sv.serverIP","suite":"scenario","value":"127.0.0.1\n"}
+{"id":"map2.getters/rcon/sv.serverName","kind":"rcon","name":"sv.serverName","suite":"scenario","value":"rr reference\n"}
+{"id":"map2.getters/rcon/sv.serverPort","kind":"rcon","name":"sv.serverPort","suite":"scenario","value":"16890\n"}
+{"id":"map2.getters/rcon/sv.soldierFriendlyFire","kind":"rcon","name":"sv.soldierFriendlyFire","suite":"scenario","value":"100\n"}
+{"id":"map2.getters/rcon/sv.soldierSplashFriendlyFire","kind":"rcon","name":"sv.soldierSplashFriendlyFire","suite":"scenario","value":"100\n"}
+{"id":"map2.getters/rcon/sv.spawnTime","kind":"rcon","name":"sv.spawnTime","suite":"scenario","value":"15\n"}
+{"id":"map2.getters/rcon/sv.sponsorLogoURL","kind":"rcon","name":"sv.sponsorLogoURL","suite":"scenario","value":"\n"}
+{"id":"map2.getters/rcon/sv.sponsorText","kind":"rcon","name":"sv.sponsorText","suite":"scenario","value":"\n"}
+{"id":"map2.getters/rcon/sv.startDelay","kind":"rcon","name":"sv.startDelay","suite":"scenario","value":"15\n"}
+{"id":"map2.getters/rcon/sv.teamRatioPercent","kind":"rcon","name":"sv.teamRatioPercent","suite":"scenario","value":"100\n"}
+{"id":"map2.getters/rcon/sv.teamVoteOnly","kind":"rcon","name":"sv.teamVoteOnly","suite":"scenario","value":"1\n"}
+{"id":"map2.getters/rcon/sv.ticketRatio","kind":"rcon","name":"sv.ticketRatio","suite":"scenario","value":"100\n"}
+{"id":"map2.getters/rcon/sv.timeBeforeRestartMap","kind":"rcon","name":"sv.timeBeforeRestartMap","suite":"scenario","value":"30\n"}
+{"id":"map2.getters/rcon/sv.timeLimit","kind":"rcon","name":"sv.timeLimit","suite":"scenario","value":"0\n"}
+{"id":"map2.getters/rcon/sv.tkNumPunishToKick","kind":"rcon","name":"sv.tkNumPunishToKick","suite":"scenario","value":"3\n"}
+{"id":"map2.getters/rcon/sv.tkPunishByDefault","kind":"rcon","name":"sv.tkPunishByDefault","suite":"scenario","value":"1\n"}
+{"id":"map2.getters/rcon/sv.tkPunishEnabled","kind":"rcon","name":"sv.tkPunishEnabled","suite":"scenario","value":"0\n"}
+{"id":"map2.getters/rcon/sv.useGlobalRank","kind":"rcon","name":"sv.useGlobalRank","suite":"scenario","value":"0\n"}
+{"id":"map2.getters/rcon/sv.useGlobalUnlocks","kind":"rcon","name":"sv.useGlobalUnlocks","suite":"scenario","value":"0\n"}
+{"id":"map2.getters/rcon/sv.vehicleFriendlyFire","kind":"rcon","name":"sv.vehicleFriendlyFire","suite":"scenario","value":"100\n"}
+{"id":"map2.getters/rcon/sv.vehicleSplashFriendlyFire","kind":"rcon","name":"sv.vehicleSplashFriendlyFire","suite":"scenario","value":"100\n"}
+{"id":"map2.getters/rcon/sv.voipBFClientPort","kind":"rcon","name":"sv.voipBFClientPort","suite":"scenario","value":"55123\n"}
+{"id":"map2.getters/rcon/sv.voipBFServerPort","kind":"rcon","name":"sv.voipBFServerPort","suite":"scenario","value":"55124\n"}
+{"id":"map2.getters/rcon/sv.voipEnabled","kind":"rcon","name":"sv.voipEnabled","suite":"scenario","value":"0\n"}
+{"id":"map2.getters/rcon/sv.voipQuality","kind":"rcon","name":"sv.voipQuality","suite":"scenario","value":"3\n"}
+{"id":"map2.getters/rcon/sv.voipServerPort","kind":"rcon","name":"sv.voipServerPort","suite":"scenario","value":"55125\n"}
+{"id":"map2.getters/rcon/sv.voipServerRemote","kind":"rcon","name":"sv.voipServerRemote","suite":"scenario","value":"0\n"}
+{"id":"map2.getters/rcon/sv.voipServerRemoteIP","kind":"rcon","name":"sv.voipServerRemoteIP","suite":"scenario","value":"\n"}
+{"id":"map2.getters/rcon/sv.voipSharedPassword","kind":"rcon","name":"sv.voipSharedPassword","suite":"scenario","value":"\n"}
+{"id":"map2.getters/rcon/sv.voteTime","kind":"rcon","name":"sv.voteTime","suite":"scenario","value":"60\n"}
+{"id":"map2.getters/rcon/sv.votingEnabled","kind":"rcon","name":"sv.votingEnabled","suite":"scenario","value":"0\n"}
+{"id":"map2.getters/rcon/sv.welcomeMessage","kind":"rcon","name":"sv.welcomeMessage","suite":"scenario","value":"\n"}
+{"id":"map2.getters/rcon/windManager.globalWindDirection","kind":"rcon","name":"windManager.globalWindDirection","suite":"scenario","value":"0/0/1\n"}
+{"id":"map2.getters/rcon/windManager.globalWindSpeed","kind":"rcon","name":"windManager.globalWindSpeed","suite":"scenario","value":"0\n"}
+{"id":"map2.getters/query/q3","kind":"query","name":"q3","suite":"scenario","value":"ready"}
+{"id":"map2.getters/query/q3#2","kind":"query","name":"q3","suite":"scenario","value":"done"}
+{"id":"after.quit/action/quit","kind":"action","name":"quit","suite":"scenario","value":3}
+{"id":"after.quit/rcon/quit","kind":"rcon","name":"quit","suite":"scenario","value":"*** Game will exit! ***\n"}
+{"id":"map1/qr2-all-split","replies":[{"fields":["splitnum","hex:80","hostname","rr reference","gamename","battlefield2","gamever","1.5.3153-802.0","mapname","Strike At Karkand","gametype","gpm_cq","gamevariant","bf2","numplayers","0","maxplayers","16","gamemode","openplaying","password","0","timelimit","0","roundtime","3","hostport","16890","bf2_dedicated","1","bf2_ranked","0","bf2_anticheat","0","bf2_os","linux","bf2_autorec","0","bf2_d_idx","","bf2_d_dl","","bf2_voip","0","bf2_autobalanced","0","bf2_friendlyfire","1","bf2_tkmode","No Punish","bf2_startdelay","15","bf2_spawntime","15.000000","bf2_sponsortext","","bf2_sponsorlogo_url","","bf2_communitylogo_url","","bf2_scorelimit","0","bf2_ticketratio","100","bf2_teamratio","100.000000","bf2_team1","MEC","bf2_team2","US","bf2_bots","0","bf2_pure","1","bf2_mapsize","16","bf2_globalunlocks","0","bf2_fps","*","bf2_plasma","0","bf2_reservedslots","0","bf2_coopbotratio","","bf2_coopbotcount","","bf2_coopbotdiff","","bf2_novehicles","0","","\u0001player_","","","score_","","","ping_","","","team_","","","deaths_","","","pid_","","","skill_","","","AIBot_","","","","\u0002team_t","","MEC","US","","score_t","","0","0","","",""],"hex":"005252513173706c69746e756d008000686f73746e616d65007272207265666572656e63650067616d656e616d6500626174746c656669656c64320067616d6576657200312e352e333135332d3830322e30006d61706e616d6500537472696b65204174204b61726b616e640067616d65747970650067706d5f63710067616d6576617269616e7400626632006e756d706c61796572730030006d6178706c61796572730031360067616d656d6f6465006f70656e706c6179696e670070617373776f726400300074696d656c696d6974003000726f756e6474696d65003300686f7374706f7274003136383930006266325f6465646963617465640031006266325f72616e6b65640030006266325f616e746963686561740030006266325f6f73006c696e7578006266325f6175746f7265630030006266325f645f69647800006266325f645f646c00006266325f766f69700030006266325f6175746f62616c616e6365640030006266325f667269656e646c79666972650031006266325f746b6d6f6465004e6f2050756e697368006266325f737461727464656c6179003135006266325f737061776e74696d650031352e303030303030006266325f73706f6e736f727465787400006266325f73706f6e736f726c6f676f5f75726c00006266325f636f6d6d756e6974796c6f676f5f75726c00006266325f73636f72656c696d69740030006266325f7469636b6574726174696f00313030006266325f7465616d726174696f003130302e303030303030006266325f7465616d31004d4543006266325f7465616d32005553006266325f626f74730030006266325f707572650031006266325f6d617073697a65003136006266325f676c6f62616c756e6c6f636b730030006266325f667073002a006266325f706c61736d610030006266325f7265736572766564736c6f74730030006266325f636f6f70626f74726174696f00006266325f636f6f70626f74636f756e7400006266325f636f6f70626f746469666600006266325f6e6f76656869636c65730030000001706c617965725f00000073636f72655f00000070696e675f0000007465616d5f0000006465617468735f0000007069645f000000736b696c6c5f0000004149426f745f00000000027465616d5f7400004d4543005553000073636f72655f740000300030000000","normalised":["bf2_fps"],"type":"00"}],"request":"fefd0052525131ffffff01","suite":"query"}
+{"id":"map1/qr2-all","replies":[],"request":"fefd0052525131ffffff","suite":"query"}
+{"id":"map1/qr2-all-single","replies":[{"fields":["hostname","rr reference","gamename","battlefield2","gamever","1.5.3153-802.0","mapname","Strike At Karkand","gametype","gpm_cq","gamevariant","bf2","numplayers","0","maxplayers","16","gamemode","openplaying","password","0","timelimit","0","roundtime","3","hostport","16890","bf2_dedicated","1","bf2_ranked","0","bf2_anticheat","0","bf2_os","linux","bf2_autorec","0","bf2_d_idx","","bf2_d_dl","","bf2_voip","0","bf2_autobalanced","0","bf2_friendlyfire","1","bf2_tkmode","No Punish","bf2_startdelay","15","bf2_spawntime","15.000000","bf2_sponsortext","","bf2_sponsorlogo_url","","bf2_communitylogo_url","","bf2_scorelimit","0","bf2_ticketratio","100","bf2_teamratio","100.000000","bf2_team1","MEC","bf2_team2","US","bf2_bots","0","bf2_pure","1","bf2_mapsize","16","bf2_globalunlocks","0","bf2_fps","*","bf2_plasma","0","bf2_reservedslots","0","bf2_coopbotratio","","bf2_coopbotcount","","bf2_coopbotdiff","","bf2_novehicles","0","","","","player_","score_","ping_","team_","deaths_","pid_","skill_","AIBot_","","","\u0002team_t","score_t","","MEC","0","US","0",""],"hex":"0052525131686f73746e616d65007272207265666572656e63650067616d656e616d6500626174746c656669656c64320067616d6576657200312e352e333135332d3830322e30006d61706e616d6500537472696b65204174204b61726b616e640067616d65747970650067706d5f63710067616d6576617269616e7400626632006e756d706c61796572730030006d6178706c61796572730031360067616d656d6f6465006f70656e706c6179696e670070617373776f726400300074696d656c696d6974003000726f756e6474696d65003300686f7374706f7274003136383930006266325f6465646963617465640031006266325f72616e6b65640030006266325f616e746963686561740030006266325f6f73006c696e7578006266325f6175746f7265630030006266325f645f69647800006266325f645f646c00006266325f766f69700030006266325f6175746f62616c616e6365640030006266325f667269656e646c79666972650031006266325f746b6d6f6465004e6f2050756e697368006266325f737461727464656c6179003135006266325f737061776e74696d650031352e303030303030006266325f73706f6e736f727465787400006266325f73706f6e736f726c6f676f5f75726c00006266325f636f6d6d756e6974796c6f676f5f75726c00006266325f73636f72656c696d69740030006266325f7469636b6574726174696f00313030006266325f7465616d726174696f003130302e303030303030006266325f7465616d31004d4543006266325f7465616d32005553006266325f626f74730030006266325f707572650031006266325f6d617073697a65003136006266325f676c6f62616c756e6c6f636b730030006266325f667073002a006266325f706c61736d610030006266325f7265736572766564736c6f74730030006266325f636f6f70626f74726174696f00006266325f636f6f70626f74636f756e7400006266325f636f6f70626f746469666600006266325f6e6f76656869636c6573003000000000706c617965725f0073636f72655f0070696e675f007465616d5f006465617468735f007069645f00736b696c6c5f004149426f745f000000027465616d5f740073636f72655f7400004d45430030005553003000","normalised":["bf2_fps"],"type":"00"}],"request":"fefd0052525131ffffff00","suite":"query"}
+{"id":"map1/qr2-server-only","replies":[],"request":"fefd0052525131ff0000","suite":"query"}
+{"id":"map1/qr2-players-only","replies":[],"request":"fefd005252513100ff00","suite":"query"}
+{"id":"map1/qr2-teams-only","replies":[],"request":"fefd00525251310000ff","suite":"query"}
+{"id":"map1/qr2-keys-1-5-6","replies":[{"fields":["rr reference","Strike At Karkand","gpm_cq",""],"hex":"00525251317272207265666572656e636500537472696b65204174204b61726b616e640067706d5f637100","type":"00"}],"request":"fefd0052525131030105060000","suite":"query"}
+{"id":"map1/qr2-keys-none","replies":[],"request":"fefd0052525131000000","suite":"query"}
+{"id":"map1/qr2-keys-none-flags","replies":[{"fields":[""],"hex":"0052525131","type":"00"}],"request":"fefd005252513100000000","suite":"query"}
+{"id":"map1/qr2-server-keys-all","replies":[{"fields":["rr reference","battlefield2","1.5.3153-802.0","16890","Strike At Karkand","gpm_cq","bf2","0","16","openplaying","0","3","0","1","0","0","linux","0","","","0","0","1","No Punish","15","15.000000","","","0","100","100.000000","MEC","US","0","1","16","0","*","","0","0","","","","0",""],"hex":"00525251317272207265666572656e636500626174746c656669656c643200312e352e333135332d3830322e3000313638393000537472696b65204174204b61726b616e640067706d5f6371006266320030003136006f70656e706c6179696e67003000330030003100300030006c696e757800300000003000300031004e6f2050756e6973680031350031352e3030303030300000003000313030003130302e303030303030004d4543005553003000310031360030002a0000300030000000003000","normalised":["key 75 (bf2_fps)"],"type":"00"}],"request":"fefd00525251312d01020304050607080a0b101113333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f5051520000","suite":"query"}
+{"id":"map1/qr2-player-team-keys","replies":[{"fields":["","","","\u0002MEC","0","US","0",""],"hex":"0052525131000000024d45430030005553003000","type":"00"}],"request":"fefd0052525131000815161718191a1b1e021c1d","suite":"query"}
+{"id":"map1/qr2-unregistered-keys","replies":[{"fields":["","","",""],"hex":"0052525131000000","type":"00"}],"request":"fefd005252513103090cc80000","suite":"query"}
+{"id":"map1/qr2-prequery","replies":[{"fields":["0",""],"hex":"09525251313000","type":"09"}],"request":"fefd0952525131","suite":"query"}
+{"id":"map1/qr2-short","replies":[],"request":"fefd0052525131","suite":"query"}
+{"id":"map1/qr2-unknown-type","replies":[],"request":"fefd4252525131ffffff","suite":"query"}
+{"id":"map1/gs1-basic","replies":[],"request":"5c62617369635c","suite":"query"}
+{"id":"map1/gs1-info","replies":[],"request":"5c696e666f5c","suite":"query"}
+{"id":"map1/gs1-rules","replies":[],"request":"5c72756c65735c","suite":"query"}
+{"id":"map1/gs1-players","replies":[],"request":"5c706c61796572735c","suite":"query"}
+{"id":"map1/gs1-status","replies":[],"request":"5c7374617475735c","suite":"query"}
+{"id":"map1/gs1-echo","replies":[],"request":"5c6563686f5c7272207265666572656e63655c","suite":"query"}
+{"id":"map1/gs1-secure","replies":[],"request":"5c7365637572655c414243444546","suite":"query"}
+{"id":"map1/gs1-unknown","replies":[],"request":"5c6e6f7375636871756572795c","suite":"query"}
+{"id":"map1/garbage-1","replies":[],"request":"00","suite":"query"}
+{"id":"map1/garbage-ascii","replies":[],"request":"68656c6c6f","suite":"query"}
+{"id":"restart/qr2-all-split","replies":[{"fields":["splitnum","hex:80","hostname","rr reference","gamename","battlefield2","gamever","1.5.3153-802.0","mapname","Strike At Karkand","gametype","gpm_cq","gamevariant","bf2","numplayers","0","maxplayers","16","gamemode","openplaying","password","0","timelimit","0","roundtime","3","hostport","16890","bf2_dedicated","1","bf2_ranked","0","bf2_anticheat","0","bf2_os","linux","bf2_autorec","0","bf2_d_idx","","bf2_d_dl","","bf2_voip","0","bf2_autobalanced","0","bf2_friendlyfire","1","bf2_tkmode","No Punish","bf2_startdelay","15","bf2_spawntime","15.000000","bf2_sponsortext","","bf2_sponsorlogo_url","","bf2_communitylogo_url","","bf2_scorelimit","0","bf2_ticketratio","100","bf2_teamratio","100.000000","bf2_team1","MEC","bf2_team2","US","bf2_bots","0","bf2_pure","1","bf2_mapsize","16","bf2_globalunlocks","0","bf2_fps","*","bf2_plasma","0","bf2_reservedslots","0","bf2_coopbotratio","","bf2_coopbotcount","","bf2_coopbotdiff","","bf2_novehicles","0","","\u0001player_","","","score_","","","ping_","","","team_","","","deaths_","","","pid_","","","skill_","","","AIBot_","","","","\u0002team_t","","MEC","US","","score_t","","0","0","","",""],"hex":"005252513173706c69746e756d008000686f73746e616d65007272207265666572656e63650067616d656e616d6500626174746c656669656c64320067616d6576657200312e352e333135332d3830322e30006d61706e616d6500537472696b65204174204b61726b616e640067616d65747970650067706d5f63710067616d6576617269616e7400626632006e756d706c61796572730030006d6178706c61796572730031360067616d656d6f6465006f70656e706c6179696e670070617373776f726400300074696d656c696d6974003000726f756e6474696d65003300686f7374706f7274003136383930006266325f6465646963617465640031006266325f72616e6b65640030006266325f616e746963686561740030006266325f6f73006c696e7578006266325f6175746f7265630030006266325f645f69647800006266325f645f646c00006266325f766f69700030006266325f6175746f62616c616e6365640030006266325f667269656e646c79666972650031006266325f746b6d6f6465004e6f2050756e697368006266325f737461727464656c6179003135006266325f737061776e74696d650031352e303030303030006266325f73706f6e736f727465787400006266325f73706f6e736f726c6f676f5f75726c00006266325f636f6d6d756e6974796c6f676f5f75726c00006266325f73636f72656c696d69740030006266325f7469636b6574726174696f00313030006266325f7465616d726174696f003130302e303030303030006266325f7465616d31004d4543006266325f7465616d32005553006266325f626f74730030006266325f707572650031006266325f6d617073697a65003136006266325f676c6f62616c756e6c6f636b730030006266325f667073002a006266325f706c61736d610030006266325f7265736572766564736c6f74730030006266325f636f6f70626f74726174696f00006266325f636f6f70626f74636f756e7400006266325f636f6f70626f746469666600006266325f6e6f76656869636c65730030000001706c617965725f00000073636f72655f00000070696e675f0000007465616d5f0000006465617468735f0000007069645f000000736b696c6c5f0000004149426f745f00000000027465616d5f7400004d4543005553000073636f72655f740000300030000000","normalised":["bf2_fps"],"type":"00"}],"request":"fefd0052525131ffffff01","suite":"query"}
+{"id":"restart/qr2-all","replies":[],"request":"fefd0052525131ffffff","suite":"query"}
+{"id":"restart/qr2-all-single","replies":[{"fields":["hostname","rr reference","gamename","battlefield2","gamever","1.5.3153-802.0","mapname","Strike At Karkand","gametype","gpm_cq","gamevariant","bf2","numplayers","0","maxplayers","16","gamemode","openplaying","password","0","timelimit","0","roundtime","3","hostport","16890","bf2_dedicated","1","bf2_ranked","0","bf2_anticheat","0","bf2_os","linux","bf2_autorec","0","bf2_d_idx","","bf2_d_dl","","bf2_voip","0","bf2_autobalanced","0","bf2_friendlyfire","1","bf2_tkmode","No Punish","bf2_startdelay","15","bf2_spawntime","15.000000","bf2_sponsortext","","bf2_sponsorlogo_url","","bf2_communitylogo_url","","bf2_scorelimit","0","bf2_ticketratio","100","bf2_teamratio","100.000000","bf2_team1","MEC","bf2_team2","US","bf2_bots","0","bf2_pure","1","bf2_mapsize","16","bf2_globalunlocks","0","bf2_fps","*","bf2_plasma","0","bf2_reservedslots","0","bf2_coopbotratio","","bf2_coopbotcount","","bf2_coopbotdiff","","bf2_novehicles","0","","","","player_","score_","ping_","team_","deaths_","pid_","skill_","AIBot_","","","\u0002team_t","score_t","","MEC","0","US","0",""],"hex":"0052525131686f73746e616d65007272207265666572656e63650067616d656e616d6500626174746c656669656c64320067616d6576657200312e352e333135332d3830322e30006d61706e616d6500537472696b65204174204b61726b616e640067616d65747970650067706d5f63710067616d6576617269616e7400626632006e756d706c61796572730030006d6178706c61796572730031360067616d656d6f6465006f70656e706c6179696e670070617373776f726400300074696d656c696d6974003000726f756e6474696d65003300686f7374706f7274003136383930006266325f6465646963617465640031006266325f72616e6b65640030006266325f616e746963686561740030006266325f6f73006c696e7578006266325f6175746f7265630030006266325f645f69647800006266325f645f646c00006266325f766f69700030006266325f6175746f62616c616e6365640030006266325f667269656e646c79666972650031006266325f746b6d6f6465004e6f2050756e697368006266325f737461727464656c6179003135006266325f737061776e74696d650031352e303030303030006266325f73706f6e736f727465787400006266325f73706f6e736f726c6f676f5f75726c00006266325f636f6d6d756e6974796c6f676f5f75726c00006266325f73636f72656c696d69740030006266325f7469636b6574726174696f00313030006266325f7465616d726174696f003130302e303030303030006266325f7465616d31004d4543006266325f7465616d32005553006266325f626f74730030006266325f707572650031006266325f6d617073697a65003136006266325f676c6f62616c756e6c6f636b730030006266325f667073002a006266325f706c61736d610030006266325f7265736572766564736c6f74730030006266325f636f6f70626f74726174696f00006266325f636f6f70626f74636f756e7400006266325f636f6f70626f746469666600006266325f6e6f76656869636c6573003000000000706c617965725f0073636f72655f0070696e675f007465616d5f006465617468735f007069645f00736b696c6c5f004149426f745f000000027465616d5f740073636f72655f7400004d45430030005553003000","normalised":["bf2_fps"],"type":"00"}],"request":"fefd0052525131ffffff00","suite":"query"}
+{"id":"restart/qr2-server-only","replies":[],"request":"fefd0052525131ff0000","suite":"query"}
+{"id":"restart/qr2-players-only","replies":[],"request":"fefd005252513100ff00","suite":"query"}
+{"id":"restart/qr2-teams-only","replies":[],"request":"fefd00525251310000ff","suite":"query"}
+{"id":"restart/qr2-keys-1-5-6","replies":[{"fields":["rr reference","Strike At Karkand","gpm_cq",""],"hex":"00525251317272207265666572656e636500537472696b65204174204b61726b616e640067706d5f637100","type":"00"}],"request":"fefd0052525131030105060000","suite":"query"}
+{"id":"restart/qr2-keys-none","replies":[],"request":"fefd0052525131000000","suite":"query"}
+{"id":"restart/qr2-keys-none-flags","replies":[{"fields":[""],"hex":"0052525131","type":"00"}],"request":"fefd005252513100000000","suite":"query"}
+{"id":"restart/qr2-server-keys-all","replies":[{"fields":["rr reference","battlefield2","1.5.3153-802.0","16890","Strike At Karkand","gpm_cq","bf2","0","16","openplaying","0","3","0","1","0","0","linux","0","","","0","0","1","No Punish","15","15.000000","","","0","100","100.000000","MEC","US","0","1","16","0","*","","0","0","","","","0",""],"hex":"00525251317272207265666572656e636500626174746c656669656c643200312e352e333135332d3830322e3000313638393000537472696b65204174204b61726b616e640067706d5f6371006266320030003136006f70656e706c6179696e67003000330030003100300030006c696e757800300000003000300031004e6f2050756e6973680031350031352e3030303030300000003000313030003130302e303030303030004d4543005553003000310031360030002a0000300030000000003000","normalised":["key 75 (bf2_fps)"],"type":"00"}],"request":"fefd00525251312d01020304050607080a0b101113333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f5051520000","suite":"query"}
+{"id":"restart/qr2-player-team-keys","replies":[{"fields":["","","","\u0002MEC","0","US","0",""],"hex":"0052525131000000024d45430030005553003000","type":"00"}],"request":"fefd0052525131000815161718191a1b1e021c1d","suite":"query"}
+{"id":"restart/qr2-unregistered-keys","replies":[{"fields":["","","",""],"hex":"0052525131000000","type":"00"}],"request":"fefd005252513103090cc80000","suite":"query"}
+{"id":"restart/qr2-prequery","replies":[{"fields":["0",""],"hex":"09525251313000","type":"09"}],"request":"fefd0952525131","suite":"query"}
+{"id":"restart/qr2-short","replies":[],"request":"fefd0052525131","suite":"query"}
+{"id":"restart/qr2-unknown-type","replies":[],"request":"fefd4252525131ffffff","suite":"query"}
+{"id":"restart/gs1-basic","replies":[],"request":"5c62617369635c","suite":"query"}
+{"id":"restart/gs1-info","replies":[],"request":"5c696e666f5c","suite":"query"}
+{"id":"restart/gs1-rules","replies":[],"request":"5c72756c65735c","suite":"query"}
+{"id":"restart/gs1-players","replies":[],"request":"5c706c61796572735c","suite":"query"}
+{"id":"restart/gs1-status","replies":[],"request":"5c7374617475735c","suite":"query"}
+{"id":"restart/gs1-echo","replies":[],"request":"5c6563686f5c7272207265666572656e63655c","suite":"query"}
+{"id":"restart/gs1-secure","replies":[],"request":"5c7365637572655c414243444546","suite":"query"}
+{"id":"restart/gs1-unknown","replies":[],"request":"5c6e6f7375636871756572795c","suite":"query"}
+{"id":"restart/garbage-1","replies":[],"request":"00","suite":"query"}
+{"id":"restart/garbage-ascii","replies":[],"request":"68656c6c6f","suite":"query"}
+{"id":"map2/qr2-all-split","replies":[{"fields":["splitnum","hex:80","hostname","rr reference","gamename","battlefield2","gamever","1.5.3153-802.0","mapname","Gulf Of Oman","gametype","gpm_cq","gamevariant","bf2","numplayers","0","maxplayers","16","gamemode","openplaying","password","0","timelimit","0","roundtime","3","hostport","16890","bf2_dedicated","1","bf2_ranked","0","bf2_anticheat","0","bf2_os","linux","bf2_autorec","0","bf2_d_idx","","bf2_d_dl","","bf2_voip","0","bf2_autobalanced","0","bf2_friendlyfire","1","bf2_tkmode","No Punish","bf2_startdelay","15","bf2_spawntime","15.000000","bf2_sponsortext","","bf2_sponsorlogo_url","","bf2_communitylogo_url","","bf2_scorelimit","0","bf2_ticketratio","100","bf2_teamratio","100.000000","bf2_team1","MEC","bf2_team2","US","bf2_bots","0","bf2_pure","1","bf2_mapsize","16","bf2_globalunlocks","0","bf2_fps","*","bf2_plasma","0","bf2_reservedslots","0","bf2_coopbotratio","","bf2_coopbotcount","","bf2_coopbotdiff","","bf2_novehicles","0","","\u0001player_","","","score_","","","ping_","","","team_","","","deaths_","","","pid_","","","skill_","","","AIBot_","","","","\u0002team_t","","MEC","US","","score_t","","0","0","","",""],"hex":"005252513173706c69746e756d008000686f73746e616d65007272207265666572656e63650067616d656e616d6500626174746c656669656c64320067616d6576657200312e352e333135332d3830322e30006d61706e616d650047756c66204f66204f6d616e0067616d65747970650067706d5f63710067616d6576617269616e7400626632006e756d706c61796572730030006d6178706c61796572730031360067616d656d6f6465006f70656e706c6179696e670070617373776f726400300074696d656c696d6974003000726f756e6474696d65003300686f7374706f7274003136383930006266325f6465646963617465640031006266325f72616e6b65640030006266325f616e746963686561740030006266325f6f73006c696e7578006266325f6175746f7265630030006266325f645f69647800006266325f645f646c00006266325f766f69700030006266325f6175746f62616c616e6365640030006266325f667269656e646c79666972650031006266325f746b6d6f6465004e6f2050756e697368006266325f737461727464656c6179003135006266325f737061776e74696d650031352e303030303030006266325f73706f6e736f727465787400006266325f73706f6e736f726c6f676f5f75726c00006266325f636f6d6d756e6974796c6f676f5f75726c00006266325f73636f72656c696d69740030006266325f7469636b6574726174696f00313030006266325f7465616d726174696f003130302e303030303030006266325f7465616d31004d4543006266325f7465616d32005553006266325f626f74730030006266325f707572650031006266325f6d617073697a65003136006266325f676c6f62616c756e6c6f636b730030006266325f667073002a006266325f706c61736d610030006266325f7265736572766564736c6f74730030006266325f636f6f70626f74726174696f00006266325f636f6f70626f74636f756e7400006266325f636f6f70626f746469666600006266325f6e6f76656869636c65730030000001706c617965725f00000073636f72655f00000070696e675f0000007465616d5f0000006465617468735f0000007069645f000000736b696c6c5f0000004149426f745f00000000027465616d5f7400004d4543005553000073636f72655f740000300030000000","normalised":["bf2_fps"],"type":"00"}],"request":"fefd0052525131ffffff01","suite":"query"}
+{"id":"map2/qr2-all","replies":[],"request":"fefd0052525131ffffff","suite":"query"}
+{"id":"map2/qr2-all-single","replies":[{"fields":["hostname","rr reference","gamename","battlefield2","gamever","1.5.3153-802.0","mapname","Gulf Of Oman","gametype","gpm_cq","gamevariant","bf2","numplayers","0","maxplayers","16","gamemode","openplaying","password","0","timelimit","0","roundtime","3","hostport","16890","bf2_dedicated","1","bf2_ranked","0","bf2_anticheat","0","bf2_os","linux","bf2_autorec","0","bf2_d_idx","","bf2_d_dl","","bf2_voip","0","bf2_autobalanced","0","bf2_friendlyfire","1","bf2_tkmode","No Punish","bf2_startdelay","15","bf2_spawntime","15.000000","bf2_sponsortext","","bf2_sponsorlogo_url","","bf2_communitylogo_url","","bf2_scorelimit","0","bf2_ticketratio","100","bf2_teamratio","100.000000","bf2_team1","MEC","bf2_team2","US","bf2_bots","0","bf2_pure","1","bf2_mapsize","16","bf2_globalunlocks","0","bf2_fps","*","bf2_plasma","0","bf2_reservedslots","0","bf2_coopbotratio","","bf2_coopbotcount","","bf2_coopbotdiff","","bf2_novehicles","0","","","","player_","score_","ping_","team_","deaths_","pid_","skill_","AIBot_","","","\u0002team_t","score_t","","MEC","0","US","0",""],"hex":"0052525131686f73746e616d65007272207265666572656e63650067616d656e616d6500626174746c656669656c64320067616d6576657200312e352e333135332d3830322e30006d61706e616d650047756c66204f66204f6d616e0067616d65747970650067706d5f63710067616d6576617269616e7400626632006e756d706c61796572730030006d6178706c61796572730031360067616d656d6f6465006f70656e706c6179696e670070617373776f726400300074696d656c696d6974003000726f756e6474696d65003300686f7374706f7274003136383930006266325f6465646963617465640031006266325f72616e6b65640030006266325f616e746963686561740030006266325f6f73006c696e7578006266325f6175746f7265630030006266325f645f69647800006266325f645f646c00006266325f766f69700030006266325f6175746f62616c616e6365640030006266325f667269656e646c79666972650031006266325f746b6d6f6465004e6f2050756e697368006266325f737461727464656c6179003135006266325f737061776e74696d650031352e303030303030006266325f73706f6e736f727465787400006266325f73706f6e736f726c6f676f5f75726c00006266325f636f6d6d756e6974796c6f676f5f75726c00006266325f73636f72656c696d69740030006266325f7469636b6574726174696f00313030006266325f7465616d726174696f003130302e303030303030006266325f7465616d31004d4543006266325f7465616d32005553006266325f626f74730030006266325f707572650031006266325f6d617073697a65003136006266325f676c6f62616c756e6c6f636b730030006266325f667073002a006266325f706c61736d610030006266325f7265736572766564736c6f74730030006266325f636f6f70626f74726174696f00006266325f636f6f70626f74636f756e7400006266325f636f6f70626f746469666600006266325f6e6f76656869636c6573003000000000706c617965725f0073636f72655f0070696e675f007465616d5f006465617468735f007069645f00736b696c6c5f004149426f745f000000027465616d5f740073636f72655f7400004d45430030005553003000","normalised":["bf2_fps"],"type":"00"}],"request":"fefd0052525131ffffff00","suite":"query"}
+{"id":"map2/qr2-server-only","replies":[],"request":"fefd0052525131ff0000","suite":"query"}
+{"id":"map2/qr2-players-only","replies":[],"request":"fefd005252513100ff00","suite":"query"}
+{"id":"map2/qr2-teams-only","replies":[],"request":"fefd00525251310000ff","suite":"query"}
+{"id":"map2/qr2-keys-1-5-6","replies":[{"fields":["rr reference","Gulf Of Oman","gpm_cq",""],"hex":"00525251317272207265666572656e63650047756c66204f66204f6d616e0067706d5f637100","type":"00"}],"request":"fefd0052525131030105060000","suite":"query"}
+{"id":"map2/qr2-keys-none","replies":[],"request":"fefd0052525131000000","suite":"query"}
+{"id":"map2/qr2-keys-none-flags","replies":[{"fields":[""],"hex":"0052525131","type":"00"}],"request":"fefd005252513100000000","suite":"query"}
+{"id":"map2/qr2-server-keys-all","replies":[{"fields":["rr reference","battlefield2","1.5.3153-802.0","16890","Gulf Of Oman","gpm_cq","bf2","0","16","openplaying","0","3","0","1","0","0","linux","0","","","0","0","1","No Punish","15","15.000000","","","0","100","100.000000","MEC","US","0","1","16","0","*","","0","0","","","","0",""],"hex":"00525251317272207265666572656e636500626174746c656669656c643200312e352e333135332d3830322e300031363839300047756c66204f66204f6d616e0067706d5f6371006266320030003136006f70656e706c6179696e67003000330030003100300030006c696e757800300000003000300031004e6f2050756e6973680031350031352e3030303030300000003000313030003130302e303030303030004d4543005553003000310031360030002a0000300030000000003000","normalised":["key 75 (bf2_fps)"],"type":"00"}],"request":"fefd00525251312d01020304050607080a0b101113333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f5051520000","suite":"query"}
+{"id":"map2/qr2-player-team-keys","replies":[{"fields":["","","","\u0002MEC","0","US","0",""],"hex":"0052525131000000024d45430030005553003000","type":"00"}],"request":"fefd0052525131000815161718191a1b1e021c1d","suite":"query"}
+{"id":"map2/qr2-unregistered-keys","replies":[{"fields":["","","",""],"hex":"0052525131000000","type":"00"}],"request":"fefd005252513103090cc80000","suite":"query"}
+{"id":"map2/qr2-prequery","replies":[{"fields":["0",""],"hex":"09525251313000","type":"09"}],"request":"fefd0952525131","suite":"query"}
+{"id":"map2/qr2-short","replies":[],"request":"fefd0052525131","suite":"query"}
+{"id":"map2/qr2-unknown-type","replies":[],"request":"fefd4252525131ffffff","suite":"query"}
+{"id":"map2/gs1-basic","replies":[],"request":"5c62617369635c","suite":"query"}
+{"id":"map2/gs1-info","replies":[],"request":"5c696e666f5c","suite":"query"}
+{"id":"map2/gs1-rules","replies":[],"request":"5c72756c65735c","suite":"query"}
+{"id":"map2/gs1-players","replies":[],"request":"5c706c61796572735c","suite":"query"}
+{"id":"map2/gs1-status","replies":[],"request":"5c7374617475735c","suite":"query"}
+{"id":"map2/gs1-echo","replies":[],"request":"5c6563686f5c7272207265666572656e63655c","suite":"query"}
+{"id":"map2/gs1-secure","replies":[],"request":"5c7365637572655c414243444546","suite":"query"}
+{"id":"map2/gs1-unknown","replies":[],"request":"5c6e6f7375636871756572795c","suite":"query"}
+{"id":"map2/garbage-1","replies":[],"request":"00","suite":"query"}
+{"id":"map2/garbage-ascii","replies":[],"request":"68656c6c6f","suite":"query"}
+{"id":"PlayerManager created","suite":"console","value":"PlayerManager created"}
+{"id":"ObjectManager created","suite":"console","value":"ObjectManager created"}
+{"id":"GameLogic created","suite":"console","value":"GameLogic created"}
+{"id":"Serversettings created","suite":"console","value":"Serversettings created"}
+{"id":"exit","suite":"run","value":0}
