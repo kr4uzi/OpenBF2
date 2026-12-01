@@ -750,10 +750,11 @@ file and the reason, and the process exits with code 42, for example:
 
 Continuing would send logins and heartbeats to a provider the user did not ask for.
 
-Logging: the start-up line names the provider, the file and the entries in effect, for example
+Logging: the client start-up line names the provider, the file and the entries in effect, for example
 `online services: provider BF2Hub, file /path/Provider.json; retail names; other names containing
 gamespy or under dice.se resolve with their retail domain replaced by bf2hub.p.bf2.org
 (services.*)`; without the option it reads `online services: retail names, resolved unchanged`.
+Dedicated startup does not print this summary; it still applies the same provider configuration.
 Each name the SDK looks up is reported once on stderr, as `online services: redirecting <name> to
 <address or host> (services.<key>)` or `online services: forwarding <name>`.
 
