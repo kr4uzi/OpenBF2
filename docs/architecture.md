@@ -687,6 +687,7 @@ require its voice-message owner. Player edits require an active player.
 
 | Commands | Arguments and result |
 | --- | --- |
+| `game.lockFps`, `game.allowToggleFullscreen` | Access-level-1 properties in client and dedicated images. Dedicated initialization sets the frame lock to 60; positive writes replace it and nonpositive writes are ignored in dedicated mode. Client mode converts nonpositive writes to zero. Fullscreen permission starts false and accepts Boolean writes; it does not toggle the display itself. Both properties require a live engine. |
 | `pythonHost.sendCommand` | One command string and up to eight optional strings; dispatches Python event `ConsoleSendCommand` (33) as `(command, argsTuple)`. Omissions are empty strings; only trailing empty arguments are trimmed. Access level 2; returns Boolean true even when no handler runs. |
 | `squadManager.changeSquadName` | Squad name and Boolean; returns void. Renames the local human player's squad; an absent local player or squad manager does nothing. The Boolean is accepted but ignored; the manager receives false. A refused rename posts HUD event 15. Access level 2, category 0; requires the global game and a live player manager. |
 | `squadManager.listSquadMembers` | Team and squad integers; returns members in player-manager order as `id:<id> <name>` lines, each ending in a newline. Access level 2, category 0; requires the global game and a live player manager. |

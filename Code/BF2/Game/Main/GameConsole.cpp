@@ -70,19 +70,11 @@ void enginePlayMovie(const std::string& name, int flag)
 BF2_CONSOLE_METHOD_2_ACTIVE(playMovie, enginePlayMovie, ::dice::hfe::bf2Engine != 0, std::string, int, kGameConsoleTag)
 #endif
 
-// lockFps belongs to the Vars console namespace.
 BF2_CONSOLE_OBJECT("Vars", 2, 0)
 
 // Sets a registered variable from script text. Discards Vars::set's return value,
 // as required by the console method's void result metadata.
 BF2_CONSOLE_METHOD_2(set, ::dice::hfe::Vars::set, std::string, std::string, kGameConsoleTag)
-
-// Dedicated binding for the frame-rate limiter. Nonpositive writes are ignored.
-// [UNRESOLVED] Original registration evidence places this under Game; the current
-// Vars placement remains until its dedicated executors are reconciled.
-#if DEDICATED
-BF2_CONSOLE_PROPERTY(lockFps, int, ::dice::hfe::bf2Engine, setLockFPS, getLockFPS, kGameConsoleTag)
-#endif
 
 // Game console methods at access level 2.
 BF2_CONSOLE_OBJECT("Game", 2, 0)
@@ -144,19 +136,16 @@ BF2_CONSOLE_METHOD_1_STATIC_ACTIVE(sayAll, gameSayAll, queryGameServer() != 0,
 BF2_CONSOLE_METHOD_2_STATIC_ACTIVE(sayTeam, gameSayTeam, queryGameServer() != 0,
                                    int, std::string, kGameConsoleTag)
 
-#if !DEDICATED
-// Client Game properties at access level 1. [UNRESOLVED] Dedicated registration
-// of these properties remains split pending executor verification; sayAll/sayTeam
-// remain unbound.
-BF2_CONSOLE_OBJECT("Game", 1, 0)
-
-// game.lockFps - PE ctor 0x434E10: the ELF's vars.lockFps property (above), under the client's name.
+// Registered in both images: ELF initializer 0x08570840 (0x08AD4980/0x08AD4A40),
+// dedicated PE constructors 0x4112D0/0x411480, BF2.exe 0x434E10/0x434F14.
+// The executors call setLockFPS/getLockFPS and read/write the fullscreen gate directly.
 BF2_CONSOLE_PROPERTY(lockFps, int, ::dice::hfe::bf2Engine, setLockFPS, getLockFPS, kGameConsoleTag)
 
 // Controls the Alt+Enter gate, initially disabled. Requires a live engine.
 BF2_CONSOLE_PROPERTY(allowToggleFullscreen, bool, ::dice::hfe::bf2Engine, setAllowToggleFullscreen,
                      getAllowToggleFullscreen, kGameConsoleTag)
 
+#if !DEDICATED
 // game.toggleFullscreen - PE ctor 0x435015: type 0, argc 0, "void", static. isObjectActive 0x435067
 // `bf2Engine->bf2Render != 0` - bf2Engine itself NOT tested; executor 0x435076: argc must be 0,
 // hasReturnValue cleared, then bf2Engine->bf2Render (+0x18, NOT the g_bf2Render global) vslot +0x20
