@@ -221,8 +221,8 @@ void Frustum::setOrtho(float width, float height, float nearDist, float farDist,
     }
 #else
 #if (defined(__APPLE__) || defined(BF2_NATIVE_X87))
-    // [CHOSEN, not recovered] Retain x87-width values on both Mac architectures.
-    const bf2x87::Real midpoint = (static_cast<bf2x87::Real>(nearDist) + farDist) * 0.5L;
+    // [CHOSEN, not recovered] Follow the shared numeric arm and explicit store boundaries.
+    const bf2x87::Real midpoint = (static_cast<bf2x87::Real>(nearDist) + farDist) * bf2x87::Real(0.5f);
     m_boundingRadius = static_cast<float>(midpoint);
     m_boundingRadiusSq = static_cast<float>(midpoint * midpoint);
     m_center.x = m_center.y = 0.0f;

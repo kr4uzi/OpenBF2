@@ -15,7 +15,8 @@ original arithmetic, including zero times infinity at endpoints.
 
 ELF `0x08201415..0x0820142C` keeps products, sum and division on the x87 stack,
 narrowing only at the sample store. POSIX uses the existing `Platform/X87Compat.h`
-numeric policy for those intermediates. MSVC retains the float expression.
+numeric policy for those intermediates: binary32 for GCC/Clang clients, extended for
+dedicated/AI and opt-in clients ([policy](macos-port.md#port-rules)). MSVC retains the float expression.
 
 The engine-source users are:
 
@@ -38,7 +39,7 @@ The previous implementation left an unauthored tail at its initialized value.
 Restoring generation changes vehicle and effect behavior for curves whose last
 authored key is below 100: `50/2` with default one holds two at samples 51 through
 101. Native interpolation can also differ in its last bit because intermediates
-retain x87 precision.
+follow the selected numeric arm.
 
 For defaults authored by shipped constructors, the changed curves are:
 

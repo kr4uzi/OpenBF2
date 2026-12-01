@@ -4,7 +4,7 @@
 #ifdef BF2_IMAGE_RENDDX9
 
 #if (defined(__APPLE__) || defined(BF2_NATIVE_X87))
-#include "../Platform/X87Compat.h" // [CHOSEN, not recovered] Retain x87 intermediates on native macOS.
+#include "../Platform/X87Compat.h" // [CHOSEN, not recovered] Shared native numeric policy.
 #endif
 
 #include "../../RendDX9Abi/PluginAbi.h"
@@ -2323,7 +2323,7 @@ void TerrainCuller::assignLegacyGridIndices(TerrainCullerNode* node, int x, int 
 
 namespace {
 
-    // [CHOSEN, not recovered] Native extended expressions preserve the PE's explicit stores.
+    // [CHOSEN, not recovered] The shared numeric arm preserves the PE's explicit stores.
 #if (defined(__APPLE__) || defined(BF2_NATIVE_X87))
 typedef bf2x87::Real LegacyTerrainReal;
 inline LegacyTerrainReal legacyWide(float value) { return bf2x87::wide(value); }
@@ -2333,7 +2333,9 @@ inline int legacyTruncate(LegacyTerrainReal value) { return bf2x87::toIntTruncat
 
 LegacyTerrainReal legacyRemainder(LegacyTerrainReal value, float divisor)
 {
-#if defined(__aarch64__) || defined(BF2_TEST_SOFT_EXTENDED)
+#if defined(BF2X87_CLIENT_FLOAT)
+    return std::fmod(value, divisor);
+#elif defined(BF2X87_SOFT_EXTENDED)
     // The denominator is the stored integer patch size. Binary long division keeps the
     // remainder exact without reducing an extended numerator to binary64 for libm.
     const LegacyTerrainReal zero = bf2x87::wide(0);

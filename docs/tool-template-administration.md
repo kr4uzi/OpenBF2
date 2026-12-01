@@ -52,7 +52,9 @@ without attaching geometry. The dedicated call still performs the subsequent
 component query and discarded geometry lookup. No renderer implementation is
 added to the server.
 
-The Linux scale arithmetic uses the existing `Platform/X87Compat.h` helpers:
+The Linux scale arithmetic uses the existing `Platform/X87Compat.h` helpers (extended for
+dedicated/AI and opt-in clients; binary32 for default GCC/Clang clients on every architecture,
+see [numeric policy](macos-port.md#port-rules)):
 the expansion is stored to float at `0x08331ED7`, but expanded axes remain in
 x87 registers through division (`0x08331F56..0x08331F86`). Discarded `FSTS`
 copies do not round those live values. Ratios remain extended through the

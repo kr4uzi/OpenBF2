@@ -3047,8 +3047,8 @@ void rendererSetDrawFps(int value)
         static_cast<unsigned int>(value);
 }
 
-// [CHOSEN, not recovered] Native arithmetic retains x87 intermediates until the
-// listing's float/double/integer stores. MSVC keeps the ordinary source expressions.
+// [CHOSEN, not recovered] Follow the shared numeric arm between the listing's
+// float/double/integer stores. MSVC keeps the ordinary source expressions.
 #if defined(_MSC_VER)
 using ProfilerReal = long double;
 #define RD9_PROF_WIDE(v) static_cast<ProfilerReal>(v)

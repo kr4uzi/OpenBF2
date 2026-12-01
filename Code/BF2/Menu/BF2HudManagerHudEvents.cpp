@@ -70,7 +70,7 @@ float stingerDelay(const char* name)
             }
 #else
 #if (defined(__APPLE__) || defined(BF2_NATIVE_X87))
-    // [CHOSEN, not recovered] Retain x87-width values on both Mac architectures.
+    // [CHOSEN, not recovered] Follow the shared numeric arm and explicit store boundaries.
             delay = static_cast<float>(static_cast<bf2x87::Real>(sample[2]) + sample[1] + sample[0]);
 #else
             delay = static_cast<float>(static_cast<long double>(sample[2]) + sample[1] + sample[0]);

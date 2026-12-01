@@ -256,6 +256,14 @@ These build commands do not run a client
 or server. On an Intel host the arm64 vtable probes compile but their executable
 checks are left for the M2; universal executable checks use the host slice.
 
+`[CHOSEN, not recovered]` GCC/Clang clients (`DEDICATED=0`) use binary32 arithmetic through
+`Platform/X87Compat.h` on both x86/x86-64 and ARM64, following retail's 24-bit x87 precision
+after D3D9 device creation. Dedicated servers and AI (`DEDICATED=1`) keep native extended
+arithmetic where `LDBL_MANT_DIG == 64`, software `ExtendedFloat` otherwise.
+`BF2X87_CLIENT_EXACT_EXTENDED` opts a client into that extended arm;
+`BF2_TEST_SOFT_EXTENDED` forces software extended and `BF2_TEST_CLIENT_FLOAT` forces binary32.
+MSVC is unchanged. See [numeric policy and evidence](macos-port.md#port-rules).
+
 `bf2_client` is the macOS client target ([CHOSEN, not recovered], package S2.0). Its
 renderer (Metal), movie and audio plugins are static libraries that are always linked into the
 executable; there is no build switch for them. Building `bf2_client` needs the native effect
@@ -410,7 +418,7 @@ build tree, and can be mixed only with each other.
 - **AI.** The native `aidll.dll` builds with the client and dedicated server and is packaged
   with both. It shares the host's native ABI; retail x86 AI DLLs cannot be used.
   Windows compilation, exports, strict linking and bot execution await coordinator validation.
-- **Floating point.** Recovered x87 inline assembly keeps its x86 body; the x64 arms use SSE2
+- **Floating point (MSVC).** Recovered x87 inline assembly keeps its x86 body; the x64 arms use SSE2
   with the same operation order, rounding and NaN handling, marked
   `[PLATFORM] x64: SSE2 arithmetic`. They match x87 at the CRT's 53-bit precision, not at the
   24-bit precision Direct3D selects on a device thread without `D3DCREATE_FPU_PRESERVE`.

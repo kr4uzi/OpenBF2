@@ -370,7 +370,7 @@ bool DebugTextWriter::project(Vec3& position)
     const Plane3& plane = view->getFrustumPtr()->m_planes[4];
 #if (defined(__APPLE__) || defined(BF2_NATIVE_X87))
     // [CHOSEN, not recovered] Preserve x87 operation order and the explicit single stores
-    // using the established native extended policy; retail PC=24 identity is not established.
+    // using the shared numeric policy; this caller's retail PC=24 identity is not established.
     using namespace bf2x87;
     const Real side = add(add(add(mul(wide(plane.normal.z), wide(position.z)),
                                  mul(wide(plane.normal.y), wide(position.y))),

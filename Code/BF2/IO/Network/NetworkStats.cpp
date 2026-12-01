@@ -155,7 +155,7 @@ void BasicNetworkStats::updateServerStats()
         m_streamManagerWriteBits[1] + m_streamManagerWriteBits[2];
 #else
 #if (defined(__APPLE__) || defined(BF2_NATIVE_X87))
-    // [CHOSEN, not recovered] Retain x87-width values on both Mac architectures.
+    // [CHOSEN, not recovered] Follow the shared numeric arm and explicit store boundaries.
     // ELF 847181E..847183C retains both totals in x87 and multiplies by 100 before division.
     bf2x87::Real readTotal = 0.0L;
     bf2x87::Real writeTotal = 0.0L;
@@ -180,9 +180,9 @@ void BasicNetworkStats::updateServerStats()
                 static_cast<long double>(m_streamManagerReadBits[i]) / readTotal * 100.0L);
 #else
 #if (defined(__APPLE__) || defined(BF2_NATIVE_X87))
-    // [CHOSEN, not recovered] Retain x87-width values on both Mac architectures.
+    // [CHOSEN, not recovered] Follow the shared numeric arm and explicit store boundaries.
             m_streamManagerReadPercent[i] = static_cast<float>(
-                static_cast<bf2x87::Real>(m_streamManagerReadBits[i]) * 100.0L / readTotal);
+                static_cast<bf2x87::Real>(m_streamManagerReadBits[i]) * bf2x87::Real(100.0f) / readTotal);
 #else
             m_streamManagerReadPercent[i] = static_cast<float>(
                 static_cast<long double>(m_streamManagerReadBits[i]) * 100.0L / readTotal);
@@ -195,9 +195,9 @@ void BasicNetworkStats::updateServerStats()
                 static_cast<long double>(m_streamManagerWriteBits[i]) / writeTotal * 100.0L);
 #else
 #if (defined(__APPLE__) || defined(BF2_NATIVE_X87))
-    // [CHOSEN, not recovered] Retain x87-width values on both Mac architectures.
+    // [CHOSEN, not recovered] Follow the shared numeric arm and explicit store boundaries.
             m_streamManagerWritePercent[i] = static_cast<float>(
-                static_cast<bf2x87::Real>(m_streamManagerWriteBits[i]) * 100.0L / writeTotal);
+                static_cast<bf2x87::Real>(m_streamManagerWriteBits[i]) * bf2x87::Real(100.0f) / writeTotal);
 #else
             m_streamManagerWritePercent[i] = static_cast<float>(
                 static_cast<long double>(m_streamManagerWriteBits[i]) * 100.0L / writeTotal);

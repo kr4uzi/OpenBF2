@@ -7567,7 +7567,7 @@ LightDistanceMap* LightManager::getVisibleLightsByDistance(unsigned int required
         const Vec3& position = light->getAbsolutePosition();
 #if (defined(__APPLE__) || defined(BF2_NATIVE_X87)) || defined(BF2_TEST_SOFT_EXTENDED)
         // [CHOSEN, not recovered] Preserve the PE's explicit x store and the retained y/z
-        // intermediates through the native extended-arithmetic policy.
+        // intermediates through the shared native numeric policy.
         const float x = bf2x87::store(bf2x87::sub(bf2x87::wide(camera->m[12]),
                                                bf2x87::wide(position.x)));
         const bf2x87::Real y = bf2x87::sub(bf2x87::wide(camera->m[13]), bf2x87::wide(position.y));

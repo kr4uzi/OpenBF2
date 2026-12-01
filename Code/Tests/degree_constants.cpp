@@ -65,7 +65,8 @@ bool checkTurnRates(bool singlePrecision, bool elf)
 }
 
 #if defined(BF2X87_NATIVE_EXTENDED)
-// [TEMP] Exercise the native x87 arm at the client's and both servers' precision controls.
+// [TEMP] Dedicated/AI and opt-in clients retain this native x87 arm. Also exercise PC24
+// as a processor reference for the default binary32 client check.
 // Restore the caller's control word after each set, as the other numeric checks do.
 struct ScopedPrecision {
     unsigned short saved;

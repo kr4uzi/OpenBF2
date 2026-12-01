@@ -483,9 +483,15 @@ x86-64 and must not be reused on ARM64. For a source build, the pinned DXVK rele
 [build definition](https://github.com/doitsujin/dxvk/blob/v3.1.1/meson.build) and
 [options](https://github.com/doitsujin/dxvk/blob/v3.1.1/meson_options.txt).
 
-Linux client images select the existing numeric adapters with `BF2_NATIVE_X87`. Linux ARM64's
-binary128 `long double` selects software 80-bit arithmetic, as Apple ARM64's binary64 does;
-using the host type directly would change intermediate rounding. Native/software x87
+Linux client images select the numeric adapters with `BF2_NATIVE_X87`.
+`[CHOSEN, not recovered]` All GCC/Clang clients (`DEDICATED=0`), including Linux x86-64,
+use binary32 (`BF2X87_CLIENT_FLOAT`) to follow retail's 24-bit x87 client precision after
+D3D9 device creation. Dedicated/AI (`DEDICATED=1`) retain extended arithmetic: native x87
+long double where `LDBL_MANT_DIG == 64`, software 80-bit otherwise. Linux ARM64's binary128
+and Apple ARM64's binary64 therefore select software extended for those images and for
+`BF2X87_CLIENT_EXACT_EXTENDED` opt-in clients. `BF2_TEST_SOFT_EXTENDED` forces software
+extended; `BF2_TEST_CLIENT_FLOAT` forces binary32; MSVC is unchanged.
+See [numeric policy and retail replay evidence](macos-port.md#port-rules). Native/software x87
 differential and BitStream boundary checks pass on x86-64, including format-selection checks
 for both binary64 and binary128. The binary128 constructor now converts directly into software
 x87 precision instead of first narrowing to `double`. GCC 14 AArch64 binaries running under

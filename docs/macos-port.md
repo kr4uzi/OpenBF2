@@ -33,6 +33,20 @@ These rules apply to every native (non-MSVC-x86) arm; source comments cite them.
   Guard an x87-precision arm with `#if defined(__APPLE__)` or `#if !defined(_MSC_VER)`, never as
   the `#else` of an `_M_IX86` test, which MSVC x64 would take. `python3 tools/tracks/x87_reach.py
   msvc-x64` must show no use of `wide`.
+- **Numeric selection.** `[CHOSEN, not recovered]` Every GCC/Clang client (`DEDICATED=0`),
+  including macOS Intel and Linux x86-64, uses `BF2X87_CLIENT_FLOAT` (binary32 arithmetic).
+  Retail's only `_controlfp` call sets CRT startup precision to 53 bits (BF2.exe `0x83DBBC`),
+  then D3D9 device creation with flags `0x50`, without `D3DCREATE_FPU_PRESERVE`
+  (`Geom/TerrainDraw.cpp`), leaves the rendering/game/menu thread at 24-bit precision.
+  The retail RendDX9Math replay matches 280/280 cases with binary32 and 107/280 with native
+  extended intermediates. Binary64 `Operand` keeps float, int32 and double loads exact through
+  `wideExact` until arithmetic; int64 loads beyond 2^53 can round, and binary32's exponent range
+  differs from x87. Dedicated servers and AI (`DEDICATED=1`) retain extended
+  arithmetic: native x87 `long double` when `LDBL_MANT_DIG == 64`, software `ExtendedFloat`
+  otherwise (Apple ARM64 binary64 and Linux AArch64 binary128 included).
+  `BF2X87_CLIENT_EXACT_EXTENDED` opts a client into that extended selection;
+  `BF2_TEST_SOFT_EXTENDED` forces software extended and `BF2_TEST_CLIENT_FLOAT` forces binary32.
+  MSVC selection is unchanged. `Platform/X87Compat.h` implements this shared policy.
 - **Inline assembly.** See [Inline assembly (S2.1)](#inline-assembly-s21).
 - **Raw vtable slots.** A cross-image call goes through a typed native interface or a named,
   audited adapter; see [c-raw-slots](macos-c-raw-slots.md) and the gate
@@ -809,9 +823,10 @@ syntax scan reports zero assembly errors. The rule behind every
 - Darwin x86_64 long-double sine/cosine were checked against host x87 instructions; out-of-range
   FSIN/FCOS operands are returned unchanged, as on x87.
  Other compile blockers still prevent a complete client build.
-S2.10 numeric compatibility consolidates conversions and
-comparisons in `Platform/X87Compat.h`, supplies software extended arithmetic on
-Apple silicon, and audits the 41 conversion files and nine long-double files.
+S2.10 numeric compatibility consolidates conversions and comparisons in
+`Platform/X87Compat.h`. The current [numeric selection](#port-rules) uses binary32 for all
+GCC/Clang clients and native/software extended for dedicated/AI and opt-in clients.
+The original audit covered 41 conversion files and nine long-double files.
 Intel hardware/software differential checks pass; the standalone arm64 test
 bundle is in `out/m2/numerics/`, with its M2 run still pending.
 

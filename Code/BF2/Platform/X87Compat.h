@@ -9,34 +9,32 @@
 #include <cstdio>
 #include <cstdlib>
 #include <limits>
-// The soft 80-bit Real (ExtendedFloat) replaces long double wherever long double is not the x87
-// extended format: Apple silicon, BF2_TEST_SOFT_EXTENDED test builds, and GCC/Clang targets
-// whose long double has a different significand precision (binary64 or binary128). Linux
-// AArch64 uses binary128, which would retain bits the x87 discards. [CHOSEN, not recovered]
-// Native numeric selection follows issue #36; retail is x87 throughout.
-//
-// BF2X87_NATIVE_EXTENDED: the compiler's long double is the x87 80-bit format (<cfloat>
-// LDBL_MANT_DIG == 64), x86 and x86-64 GCC/Clang; the bf2x87 arms run on the FPU there.
-//
-// [CHOSEN, not recovered] Client images without that format use binary32 instead
-// (BF2X87_CLIENT_FLOAT): Apple silicon and Linux AArch64 with DEDICATED=0. Retail's main thread
+// [CHOSEN, not recovered] Native numeric selection follows issue #36 and the owner's
+// client precision decision: every GCC/Clang client (DEDICATED=0), including x86/x86-64,
+// uses binary32 arithmetic (BF2X87_CLIENT_FLOAT). Retail's main thread
 // runs the x87 at 24-bit precision control. BF2.exe's only _controlfp call is the CRT startup
 // _controlfp(_PC_53, _MCW_PC) (0x83DBBC), and the client creates its D3D9 device with behaviour
 // flags 0x50, without D3DCREATE_FPU_PRESERVE (TerrainDraw.cpp), so Direct3D leaves single
 // precision in the control word: from then on every arithmetic result of the thread that runs
 // rendering, game logic, collisions, the local host and the menus is rounded to 24 bits. Loads of
 // int32, int64, float and double are still exact; only the exponent range of the intermediates
-// differs from binary32. The software ExtendedFloat cost hundreds of milliseconds on the first
-// bullet impacts on Apple silicon (kr4uzi/OpenBF2 issue #39). The dedicated server
-// (DEDICATED=1), the AI library (built as DEDICATED=1) and BF2_TEST_SOFT_EXTENDED test builds keep
-// the exact ExtendedFloat; BF2X87_CLIENT_EXACT_EXTENDED selects it for a client build too.
-// BF2_TEST_CLIENT_FLOAT selects the binary32 arm on any host (tests).
+// differs from binary32. The retail RendDX9Math replay matches 280/280 cases with binary32,
+// versus 107/280 with native extended intermediates. Software ExtendedFloat also cost hundreds
+// of milliseconds on the first bullet impacts on Apple silicon (kr4uzi/OpenBF2 issue #39).
+//
+// Dedicated servers and the AI library (DEDICATED=1) keep extended arithmetic: native x87
+// long double when LDBL_MANT_DIG == 64 (BF2X87_NATIVE_EXTENDED), software ExtendedFloat
+// otherwise (BF2X87_SOFT_EXTENDED). Apple ARM64 has binary64 long double; Linux AArch64 has
+// binary128, which retains bits x87 discards. BF2X87_CLIENT_EXACT_EXTENDED opts a client into
+// that same extended selection. BF2_TEST_SOFT_EXTENDED forces software extended, and
+// BF2_TEST_CLIENT_FLOAT forces binary32 on any host. MSVC selection is unchanged.
 #if !defined(_MSC_VER) && defined(LDBL_MANT_DIG) && LDBL_MANT_DIG == 64 \
-    && !defined(BF2_TEST_SOFT_EXTENDED) && !defined(BF2_TEST_CLIENT_FLOAT)
+    && !defined(BF2_TEST_SOFT_EXTENDED) && !defined(BF2_TEST_CLIENT_FLOAT) \
+    && (!defined(DEDICATED) || DEDICATED != 0 || defined(BF2X87_CLIENT_EXACT_EXTENDED))
 #define BF2X87_NATIVE_EXTENDED 1
 #endif
 #if defined(BF2_TEST_CLIENT_FLOAT) \
-    || (!defined(BF2X87_NATIVE_EXTENDED) && !defined(_MSC_VER) && !defined(BF2_TEST_SOFT_EXTENDED) \
+    || (!defined(_MSC_VER) && !defined(BF2_TEST_SOFT_EXTENDED) \
         && !defined(BF2X87_CLIENT_EXACT_EXTENDED) && defined(DEDICATED) && DEDICATED == 0)
 #define BF2X87_CLIENT_FLOAT 1
 #elif (defined(__APPLE__) && defined(__aarch64__)) || defined(BF2_TEST_SOFT_EXTENDED) \

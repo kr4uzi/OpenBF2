@@ -3,6 +3,28 @@
 #include "../BF2/Math/PortableX87.h"
 #include "../BF2/Math/Mat4.h"
 #include <climits>
+#include <type_traits>
+#if !defined(_MSC_VER)
+// [TEMP] Check policy selection independently of the arithmetic expectations below.
+#if defined(BF2_TEST_CLIENT_FLOAT) \
+    || (!defined(BF2_TEST_SOFT_EXTENDED) && !defined(BF2X87_CLIENT_EXACT_EXTENDED) && !DEDICATED)
+static_assert(std::is_same<bf2x87::Real, float>::value, "clients select binary32");
+static_assert(!std::is_same<bf2x87::Operand, float>::value, "loads stay exact until arithmetic");
+#if defined(BF2X87_NATIVE_EXTENDED) || defined(BF2X87_SOFT_EXTENDED)
+#error binary32 clients must not advertise an extended arm
+#endif
+#else
+static_assert(!std::is_same<bf2x87::Real, float>::value, "dedicated/AI and opt-in stay extended");
+#if defined(BF2X87_NATIVE_EXTENDED)
+static_assert(std::is_same<bf2x87::Real, long double>::value, "native extended keeps long double");
+static_assert(std::numeric_limits<bf2x87::Real>::digits == 64, "native extended keeps x87 precision");
+#elif defined(BF2X87_SOFT_EXTENDED)
+static_assert(std::is_same<bf2x87::Real, bf2x87::ExtendedFloat>::value, "software extended stays exact");
+#else
+#error dedicated/AI and opt-in builds must select an extended arm
+#endif
+#endif
+#endif
 #if defined(BF2X87_CLIENT_FLOAT) && defined(__x86_64__) && defined(__clang__)
 // [TEMP] Oracle for the binary32 client arm: the same expression arms again, in namespace
 // bf2x87_pc24, on the host x87 (long double), run below with 24-bit precision control as the
@@ -12,10 +34,12 @@
 #undef BF2_MATH_PORTABLEX87_H
 #undef BF2_TEST_CLIENT_FLOAT
 #undef BF2X87_CLIENT_FLOAT
+#define BF2X87_CLIENT_EXACT_EXTENDED 1
 #define bf2x87 bf2x87_pc24
 #include "../BF2/Platform/X87Compat.h"
 #include "../BF2/Math/PortableX87.h"
 #undef bf2x87
+#undef BF2X87_CLIENT_EXACT_EXTENDED
 #undef BF2X87_NATIVE_EXTENDED
 #define BF2X87_CLIENT_FLOAT 1
 #endif
