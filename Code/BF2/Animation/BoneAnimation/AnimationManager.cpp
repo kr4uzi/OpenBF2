@@ -3,11 +3,10 @@
 #include "AnimationManager.h"
 #include <sstream>
 
-#include <cstdio>       // [TEMP] fprintf/fflush - the postLoad sweep tracer
 #include "BoneAnimation.h"
 
-// [TEMP] [CHOSEN, not recovered] - the postLoad invocation counter, at file scope so the bonestage
-// probe can report it from the abort path. [RETIRE-WHEN: bone-staging-index]
+// [TEMP] [CHOSEN, not recovered] Used only by the invalid-staging abort diagnostic.
+// [RETIRE-WHEN: bone-staging-index] Remove after animation lifetime and staging indices are validated.
 namespace { int g_debugPostLoadCalls = 0; }
 
 namespace dice {
@@ -90,11 +89,7 @@ void AnimationManager::postLoad()
     if (!m_deferLoading)
         return;
 
-    // [TEMP] [CHOSEN, not recovered] Logs animation sweep state for the staging-index investigation.
-    // [RETIRE-WHEN: bone-staging-index] Remove after validating animation lifetime across repeated level loads.
-    const int callNumber = ++g_debugPostLoadCalls;
-    int swept = 0;
-    const size_t before = m_animations.size();
+    ++g_debugPostLoadCalls;
 
     // Pass 1 - the sweep.
     for (AnimationMap::iterator it = m_animations.begin(); it != m_animations.end(); )
@@ -106,15 +101,8 @@ void AnimationManager::postLoad()
         }
         if (it->second.animation)
             delete it->second.animation;
-        ++swept;                                   // [TEMP]
         m_animations.erase(it++);                  // dice restarts from begin(); same effect
     }
-
-    // [TEMP] - see above.
-    std::fprintf(stderr, "[TEMP][ANIMSWEEP] postLoad #%d: %u registered, %d swept, %u to load.\n",
-                 callNumber, static_cast<unsigned>(before), swept,
-                 static_cast<unsigned>(m_animations.size()));
-    std::fflush(stderr);
 
     // Pass 2 - the load, and the mark reset.
     for (AnimationMap::iterator it = m_animations.begin(); it != m_animations.end(); ++it)

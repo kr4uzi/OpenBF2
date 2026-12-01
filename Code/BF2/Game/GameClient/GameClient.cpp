@@ -371,14 +371,6 @@ bool GameClient::load()
     io::fileManager->setFileResolveMode(resolveMode);
     const int resolveMode2 = io::fileManager->getFileResolveMode();
     io::fileManager->setFileResolveMode(1);
-    // [TEMP] [CHOSEN, not recovered] - poster identity. [RETIRE-WHEN: bone-staging-index]
-    // The other poster of ECCore 3; see the twin note in GameServer::loadPath. Both posts are
-    // attested (this one from PE 4D2E90), and handleEvent has no re-entry guard, so whichever
-    // configuration runs both in one process destroys every loaded animation on the second pass.
-    std::fprintf(stderr, "[TEMP][ANIMSWEEP] ECCore 3 posted by GameClient::load (path=%s)\n",
-                 levelPath.c_str());
-    std::fflush(stderr);
-
     eventManager->postEvent(ECCore, 3, 0, 0.0f);
     eventManager->postEvent(ECCore, 7, 0, 0.0f);
     io::fileManager->setFileResolveMode(resolveMode2);

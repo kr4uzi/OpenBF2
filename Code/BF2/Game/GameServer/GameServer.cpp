@@ -731,12 +731,6 @@ bool GameServer::loadPath(const std::string& levelName)
     bool loaded = gameLogic->load(path);                    // IGameLogic +0x14 - THE .con files RUN
     if (!loaded)
         return handleUnloadLevel();                         // returns handleUnloadLevel's OWN bool
-                                                            // [TEMP] [CHOSEN, not recovered] [RETIRE-WHEN: bone-staging-index]
-                                                            // Identifies the deferred-animation event poster. A duplicate dispatch can sweep
-                                                            // animations still referenced by live bundles because loading is one-shot.
-    std::fprintf(stderr, "[TEMP][ANIMSWEEP] ECCore 3 posted by GameServer::loadPath (path=%s)\n",
-                 path.c_str());
-    std::fflush(stderr);
 
     eventManager->postEvent(static_cast<EventCategory>(5), 3, 0, 0.0f);
     eventManager->postEvent(static_cast<EventCategory>(5), 7, 0, 0.0f);

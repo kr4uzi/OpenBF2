@@ -2,7 +2,6 @@
 #include "AnimationSystem.h"
 
 #include <cmath>                          // fabsf - getPlayingAnimationLength's backward arm
-#include <cstdio>                         // [TEMP] fprintf/fflush - the short-circuit tracer
 #include <cstring>                        // strlen - create()
 #include <sstream>
 
@@ -393,24 +392,11 @@ void AnimationSystemTemplateManager::handleEvent(hfe::EventCategory category, un
                                 const_cast<char*>("Loading AnimationSystems.."), 0.0f);
     }
 
-    // [TEMP] [CHOSEN, not recovered] Traces deferred-load short circuits and template lifetime.
-    // [RETIRE-WHEN: bone-staging-index] Remove after repeated level loads preserve animation ownership and indices.
-    static int s_handleEventCalls = 0;
-    const int callNumber = ++s_handleEventCalls;
-    int reran = 0;
-
     for (std::map<std::string, AnimationSystemTemplate*, hfe::NoCaseStringCompare>::iterator it =
              m_templates.begin(); it != m_templates.end(); ++it)
     {
-        if (it->second->loadScript(it->first))  // the key is the path
-            ++reran;                            // [TEMP]
+        it->second->loadScript(it->first);     // the key is the path; result discarded
     }
-
-    // [TEMP] - see above.
-    std::fprintf(stderr, "[TEMP][ANIMSWEEP] handleEvent #%d: %u templates registered, %d re-read "
-                         "their script.\n",
-                 callNumber, static_cast<unsigned>(m_templates.size()), reran);
-    std::fflush(stderr);
 
     {
         hfe::NextLoadPart part = { animationManager->getNumAnimationsToLoad(), 0.5f, "Animations" };
