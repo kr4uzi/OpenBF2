@@ -3367,6 +3367,23 @@ if(BF2_BUILD_POSIX)
     endif()
 endif()
 
+# [TEMP] [CHOSEN, not recovered] Real qr2 parser with a send observer; no sockets or SDK startup.
+if(BF2_BUILD_POSIX)
+    add_executable(bf2_qr2_parse_check EXCLUDE_FROM_ALL Code/Tests/qr2_parse_runtime.c)
+    bf2_configure_c_target(bf2_qr2_parse_check)
+    bf2_set_image(bf2_qr2_parse_check 1)
+    target_link_libraries(bf2_qr2_parse_check PRIVATE bf2_recovered Threads::Threads ${CMAKE_DL_LIBS})
+    set_target_properties(bf2_qr2_parse_check PROPERTIES LINKER_LANGUAGE CXX)
+    if(APPLE)
+        target_link_options(bf2_qr2_parse_check PRIVATE -Wl,-dead_strip)
+    else()
+        target_link_options(bf2_qr2_parse_check PRIVATE -Wl,--gc-sections)
+    endif()
+    if(BUILD_TESTING)
+        add_test(NAME bf2_qr2_parse_check COMMAND bf2_qr2_parse_check)
+    endif()
+endif()
+
 # [TEMP] [CHOSEN, not recovered] Offline lifetime, patch forwarding and profile-presence checks; no SDK is linked.
 add_executable(bf2_online_services_check EXCLUDE_FROM_ALL
     Code/Tests/online_services_runtime.cpp
