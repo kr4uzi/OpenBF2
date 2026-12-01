@@ -6,7 +6,7 @@ One row per function in [the BF2.exe ledger](ledger.csv). The separate review ve
 
 Exact compiler-helper and identified-library classifications precede source ties. The remaining evidence is selected in this order: `pe-citation`, `server-symbol`, `name-map`, `console-source`, `ded-citation`, `kind-lib`, `review`. Only a row still without a body can use `server-twin`. All candidates with differing body classifications are listed below. Within one class, a comment's first address precedes extra address-list claims, then source path and symbol break ties deterministically.
 
-The scan searches 4,108 production source/header files under `Code/` and parses 3,350: all project sources plus upstream files with candidate citations or BF2/RD9 macro definitions. Test, archive and build directories are excluded. PE citations reuse `rend_ledger.claimed`: the first function-entry address in the attached comment and its explicit address lists. Header claims resolve by the same last-two-name-components and parameter-count rule. Declarations without definitions and callee-only citations do not tie a body. Stop and chosen classification reuse the renderer rules; conditional paths are not evaluated.
+The scan searches 4,109 production source/header files under `Code/` and parses 3,351: all project sources plus upstream files with candidate citations or BF2/RD9 macro definitions. Test, archive and build directories are excluded. PE citations reuse `rend_ledger.claimed`: the first function-entry address in the attached comment and its explicit address lists. Header claims resolve by the same last-two-name-components and parameter-count rule. Declarations without definitions and callee-only citations do not tie a body. Stop and chosen classification reuse the renderer rules; conditional paths are not evaluated.
 
 `server-symbol` is an exact Linux symbol join to the server ledger's final status, read by column name. Unverified sampled `skipped` client names, `todo` and jump-stub `skip` server rows supply no body tie. Unknown final statuses pass through unchanged. `name-map` joins the accepted symbol in [names.csv](names.csv) to that same server status table; quarantined candidates are never read. `console-source` reads decoded client console constructors and virtual hooks, requiring one source macro invocation or explicit binding-class construction with exactly the same public console spelling and compatible type and argument limits. Local wrappers must expand to the console metadata helper. It labels the macro body done at its invocation file. Every class owning a folded hook must have such a source tie; inherited base-interface methods are excluded. Handwritten classes follow explicit constructor parameters, base initializers and inherited constructors; unsupported expressions and incompatible metadata abstain. Repeated spellings in either image or source require a constructor's exact list insertion, a module init registering that list, and a source invocation tag resolved by the same module's accessor; static/dynamic constructor metadata must also be decoded in source and agree. The client module is identified by an installed primary vtable and its getClassList's exact registry spelling set, not by a server registration. Receiver CIDs veto known disagreements; own PE target citations and receiver-relative field offsets can distinguish remaining candidates. Source field offsets require an explicit PE/BF2.exe annotation inside the named class; generic and ELF-only layout comments supply no client offset. Relative order requires two monotone anchors identifying the original defaults block and current declaration block. Reordered blocks abstain. Equal multiplicity of identical invocations and identical complete constructor/virtual-hook instructions permits interchangeable source lines within an independently identified block. No generated binding-class number or current source line equality supplies a tie. One source invocation cannot credit two image registrations; unresolved multiplicity disagreements remain open. `ded-citation` uses the same claim grammar, accepting only explicit `bf2_w32ded[.exe]` or `w32ded` image tags; an unqualified PE address is not assumed to be dedicated. `kind-lib` is classification from the client table, not a source-file match. `review` is the ledger's recorded per-function source review: `present` with a file supplies `done`, and `deliberate` supplies `chosen`. It is not a mechanical binary tie; its selected counts are reported separately below.
 
@@ -61,9 +61,9 @@ Each cell is functions / retail bytes.
 | diff | 4,680 / 814,022 | 14 / 18,352 | 3 / 2,613 | 55 / 2,585 | 75 / 29,394 | 604 / 124,753 | 5,431 / 991,719 |
 | stub | 28 / 6,850 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 28 / 6,850 |
 | ded-extra | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 6 / 153 | 6 / 153 |
-| lib | 16 / 365 | 0 / 0 | 0 / 0 | 845 / 17,773 | 1,810 / 40,276 | 0 / 0 | 2,671 / 58,414 |
+| lib | 17 / 371 | 0 / 0 | 0 / 0 | 845 / 17,773 | 1,809 / 40,270 | 0 / 0 | 2,671 / 58,414 |
 | unmatched | 7,292 / 1,143,718 | 22 / 5,826 | 4 / 7,224 | 8,198 / 297,557 | 1,121 / 213,948 | 1,268 / 121,082 | 17,905 / 1,789,355 |
-| Total | 22,747 / 3,373,067 | 43 / 24,481 | 19 / 15,245 | 10,389 / 357,836 | 3,027 / 287,252 | 2,972 / 487,959 | 39,197 / 4,545,840 |
+| Total | 22,748 / 3,373,073 | 43 / 24,481 | 19 / 15,245 | 10,389 / 357,836 | 3,026 / 287,246 | 2,972 / 487,959 | 39,197 / 4,545,840 |
 
 ## Untied address hints
 
@@ -116,7 +116,7 @@ A run is a maximal sequence of consecutive untied ledger entries in address orde
 
 | status | done | chosen | stop | generated | library | untied | Total |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| none | 10,540 / 1,327,216 | 7 / 303 | 12 / 5,408 | 2,132 / 57,573 | 1,830 / 43,725 | 966 / 228,213 | 15,487 / 1,662,438 |
+| none | 10,541 / 1,327,222 | 7 / 303 | 12 / 5,408 | 2,132 / 57,573 | 1,829 / 43,719 | 966 / 228,213 | 15,487 / 1,662,438 |
 | todo | 7,123 / 1,072,108 | 20 / 2,947 | 3 / 1,991 | 8,198 / 297,557 | 1,120 / 213,872 | 1,164 / 121,082 | 17,628 / 1,709,557 |
 | present | 4,115 / 733,643 | 2 / 8,850 | 1 / 808 | 16 / 979 | 71 / 28,403 | 193 / 39,784 | 4,398 / 812,467 |
 | gap | 620 / 114,560 | 0 / 0 | 2 / 6,119 | 2 / 226 | 0 / 0 | 86 / 12,759 | 710 / 133,664 |
@@ -124,7 +124,7 @@ A run is a maximal sequence of consecutive untied ledger entries in address orde
 | cannot-tell | 61 / 35,571 | 0 / 0 | 1 / 919 | 35 / 1,301 | 1 / 76 | 160 / 23,019 | 258 / 60,886 |
 | client-tu | 48 / 42,803 | 1 / 2,464 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 49 / 45,267 |
 | skipped | 227 / 37,849 | 0 / 0 | 0 / 0 | 6 / 200 | 2 / 472 | 403 / 63,102 | 638 / 101,623 |
-| Total | 22,747 / 3,373,067 | 43 / 24,481 | 19 / 15,245 | 10,389 / 357,836 | 3,027 / 287,252 | 2,972 / 487,959 | 39,197 / 4,545,840 |
+| Total | 22,748 / 3,373,073 | 43 / 24,481 | 19 / 15,245 | 10,389 / 357,836 | 3,026 / 287,246 | 2,972 / 487,959 | 39,197 / 4,545,840 |
 
 ## Evidence
 
@@ -145,12 +145,12 @@ Available counts overlap; selected counts do not.
 | unique-library-string | 45 | 40,625 | 45 |
 | unique-constant-table | 10 | 12,682 | 10 |
 | reviewed-body | 1,066 | 163,347 | 1,066 |
-| pe-citation | 4,914 | 942,244 | 4,931 |
+| pe-citation | 4,915 | 942,250 | 4,932 |
 | server-symbol | 1,039 | 275,520 | 1,203 |
 | name-map | 3,983 | 548,474 | 5,382 |
 | console-source | 3,738 | 398,115 | 7,845 |
 | ded-citation | 0 | 0 | 3 |
-| kind-lib | 1,803 | 39,305 | 2,671 |
+| kind-lib | 1,802 | 39,299 | 2,671 |
 | review | 454 | 185,812 | 4,172 |
 | server-twin | 8,780 | 1,094,852 | 8,780 |
 
@@ -162,7 +162,7 @@ Library literals and numeric arrays are derived from the vendored sources, never
 
 | Library | Evidence | Functions | Retail bytes |
 | --- | --- | --- | --- |
-| unidentified (legacy) | kind-lib | 1,803 | 39,305 |
+| unidentified (legacy) | kind-lib | 1,802 | 39,299 |
 | GameSpy | name-map | 16 | 10,211 |
 | GameSpy | review | 58 | 15,899 |
 | GameSpy | reviewed-body | 269 | 39,106 |
@@ -434,7 +434,7 @@ Rows classified without a source file are excluded.
 | --- | --- |
 | Code/BF2/Menu | 2,508 |
 | Code/BF2/Game | 1,846 |
-| Code/BF2/Game/Objects/Game | 1,057 |
+| Code/BF2/Game/Objects/Game | 1,058 |
 | Code/BF2/External/BFMeme | 850 |
 | Code/BF2/Game/Objects/Base | 758 |
 | Code/BF2/Game/Objects/Weapons | 752 |
@@ -465,7 +465,7 @@ Rows classified without a source file are excluded.
 
 ## Conflicting body classifications
 
-1,490 client functions have differing candidates. The CSV uses the stated evidence order; the candidates below retain the disagreement.
+1,491 client functions have differing candidates. The CSV uses the stated evidence order; the candidates below retain the disagreement.
 
 | Client address | Candidates (evidence: body; file; symbol) |
 | --- | --- |
@@ -1947,6 +1947,7 @@ Rows classified without a source file are excluded.
 | 0x00828080 | scalar-deleting-destructor: generated; (no file); ; kind-lib: library; (no file);  |
 | 0x008342C0 | reviewed-generated: generated; (no file); ; pe-citation: done; Code/BF2/External/BFMeme/OperatorData.cpp; OperatorData::getObjectSize; pe-citation: done; Code/BF2/External/BFMeme/TimedActionNodes.cpp; CullEventTimeoutActionNode::getObjectSize; pe-citation: done; Code/BF2/External/BFMeme/TranslateNode.cpp; TranslateNode::getObjectSize; pe-citation: done; Code/BF2/Menu/BfMenuEffects.cpp; BfMultiplyColorEffect2::getObjectSize; pe-citation: done; Code/BF2/Menu/VariablePictureNode.cpp; VariablePictureNode::getObjectSize |
 | 0x00834A10 | reviewed-generated: generated; (no file); ; pe-citation: done; Code/BF2/External/BFMeme/PointerActions.cpp; LockPointerAction::getObjectSize; pe-citation: done; Code/BF2/External/BFMeme/PointerActions.cpp; PlayerInputIndexData::getObjectSize; pe-citation: done; Code/BF2/External/BFMeme/TranslateNode.cpp; ClipNode::getObjectSize; pe-citation: done; Code/BF2/External/BFMeme/VariableActions.cpp; ToggleVariableAction::getObjectSize; pe-citation: done; Code/BF2/Menu/BfGameMenu/BfListBoxNode.cpp; BfListBoxNode::getObjectSize |
+| 0x0083DA00 | pe-citation: done; Code/BF2/Game/Objects/Game/UAVVehicleMath.h; turnRatePE; kind-lib: library; (no file);  |
 | 0x0084376F | init-table: generated; (no file); ; pe-citation: done; Code/BF2/Game/Main/GameConsole.cpp; squadManager |
 | 0x0084381D | init-table: generated; (no file); ; pe-citation: done; Code/BF2/Game/Main/BF2RenderConsole.cpp; renderer |
 | 0x0084385D | init-table: generated; (no file); ; pe-citation: done; Code/BF2/Game/Main/GameConsole.cpp; pythonHost |

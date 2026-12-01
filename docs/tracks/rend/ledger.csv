@@ -12303,3 +12303,4 @@ BF2.exe,0x0083D270,1,AirDraftEffectBundle::initNetworkableComp,Code/BF2/Game/Obj
 BF2.exe,0x0083D280,30,MemoryOStream::setPosition,Code/BF2/External/BFMeme/ClassOStream.cpp,done,9fb95229,0,
 BF2.exe,0x0083D2E0,44,MemoryOStream::MemoryOStream,Code/BF2/External/BFMeme/ClassOStream.cpp,done,9fb95229,0,
 BF2.exe,0x0083D84C,117,FUN_0083d84c,Code/BF2/Game/Objects/Fx/Emitter.cpp,todo,,1,Code/BF2/Game/Objects/Fx/Emitter.cpp:294
+BF2.exe,0x0083DA00,6,turnRatePE,Code/BF2/Game/Objects/Game/UAVVehicleMath.h,skip,,0,

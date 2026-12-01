@@ -21,9 +21,9 @@ Body status counts:
 | Body status | Functions |
 | --- | --- |
 | chosen | 43 |
-| done | 22,747 |
+| done | 22,748 |
 | generated | 10,389 |
-| library | 3,027 |
+| library | 3,026 |
 | stop | 19 |
 | untied | 2,972 |
 
