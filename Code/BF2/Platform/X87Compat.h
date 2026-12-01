@@ -67,8 +67,8 @@ inline Real atanValue(Operand a, Operand b) { return static_cast<Real>(std::atan
 using Real = ExtendedFloat;
 inline bool isNaN(Real value) { return value.isNaN(); }
 inline bool isFinite(Real value) { return value.isFinite(); }
+inline Real squareRoot(Real value) { return value.squareRoot(); }
 // Presentation-only transcendentals use binary64 libm on Apple silicon.
-inline Real squareRoot(Real value) { return Real(std::sqrt(static_cast<double>(value))); }
 inline Real sinValue(Real value) { return Real(std::sin(static_cast<double>(value))); }
 inline Real cosValue(Real value) { return Real(std::cos(static_cast<double>(value))); }
 inline Real atanValue(Real a, Real b) { return Real(std::atan2(static_cast<double>(a), static_cast<double>(b))); }

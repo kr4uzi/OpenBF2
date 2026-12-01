@@ -78,6 +78,17 @@ report-and-continue exception is retired. Its strings, player-stat records and
 queued-mouse storage are std containers. This removal does not change movie formats or callback
 behavior.
 
+BitStream decoding preserves each image's floating-point expression and stores. The
+four-component quaternion decoder uses BF2.exe's expression on every client port;
+dedicated Windows and POSIX builds use their PE and ELF expressions respectively.
+The ELF spills scalar quotients to binary32 and divides quaternion components by an
+extended root; the PE retains scalar quotients and multiplies by one reciprocal.
+Normal-angle spills and three-component square ordering also differ.
+`Platform/X87Compat.h` supplies the native extended, software extended and binary32 numeric
+arms; software square root rounds directly to the 64-bit significand. The device-free
+`bf2_bitstream_{native,soft,float,pe,elf_float}_check` targets verify fixed output bits,
+including the PE PC53 and PC24 expressions, signed zero, unordered input and read overruns.
+
 ## Source map
 
 All engine paths below are relative to [Code/BF2](../Code/BF2/).

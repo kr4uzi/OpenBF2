@@ -1,16 +1,104 @@
 // Bit-level serialization and compressed vector and quaternion codecs.
 
 #include "BitStream.h"
-#if (defined(__APPLE__) || defined(BF2_NATIVE_X87))
-#include "../Platform/X87Compat.h" // [CHOSEN, not recovered] x86 conversion results on both Mac architectures.
+#if !defined(_MSC_VER)
+#include "../Platform/X87Compat.h"
 #endif
 #include <math.h>       // sqrtf, atan2f, acosf, sinf, cosf, fabsf — the vector and normal encoders
+#include <cfenv>
+#include <cmath>
 #include <cstring>      // std::memcpy — setData's payload copy
 #include "../Core/Debug.h"   // resetWritePosition's attested guard line
 
 namespace dice {
 namespace hfe {
 namespace io {
+
+namespace {
+#if defined(_MSC_VER)
+// [CHOSEN, not recovered] MSVC has no extended long double, and both MSVC targets
+// evaluate these expressions with SSE2, which ignores the x87 control word. The PE runs
+// at PC53 (dedicated: binary64 here) or PC24 after device creation (client: each
+// arithmetic result rounded to binary32 here).
+namespace codec {
+using Operand = double;
+inline double wideExact(double v) { return v; }
+inline double wideQuiet(float v) { return v; }
+inline double wide(float v) { return v; }
+inline double rounded(double v) {
+#if !DEDICATED
+    volatile float r = static_cast<float>(v);
+#else
+    volatile double r = v;
+#endif
+    return r;
+}
+inline double add(double a, double b) { return rounded(a + b); }
+inline double sub(double a, double b) { return rounded(a - b); }
+inline double mul(double a, double b) { return rounded(a * b); }
+inline double div(double a, double b) { return rounded(a / b); }
+inline double squareRoot(double v) { return rounded(std::sqrt(v)); }
+inline double abs(double v) { return std::fabs(v); }
+inline bool unordered(double a, double b) { return std::isnan(a) || std::isnan(b); }
+inline void compare(double a, double b) { if (unordered(a, b)) std::feraiseexcept(FE_INVALID); }
+inline bool less(double a, double b) { compare(a, b); return a < b; }
+inline bool greater(double a, double b) { compare(a, b); return a > b; }
+inline bool greaterEqual(double a, double b) { compare(a, b); return a >= b; }
+inline float store(double v) { volatile float r = static_cast<float>(v); return r; }
+}
+#else
+namespace codec = bf2x87;
+#endif
+
+#if !DEDICATED || defined(_MSC_VER) || defined(BF2_TEST_BITSTREAM_PE)
+// The client quaternion decoder follows BF2.exe on every port. Dedicated
+// images choose between the distinct Windows PE and Linux ELF expressions.
+constexpr bool peCodec = true;
+#else
+constexpr bool peCodec = false;
+#endif
+
+codec::Operand codecUnsigned(unsigned int value)
+{
+    // PE 0x4720C0..0x4720E0 / BF2.exe 0x4F9CA0..0x4F9CC0 uses signed
+    // FILD + 2^32 for high unsigned values. ELF uses a zero-extended FILD64.
+    if (peCodec && value > 0x7fffffffu)
+        return codec::add(codec::wideExact(static_cast<int>(value)),
+                          codec::wideExact(4294967296.0));
+    return codec::wideExact(value);
+}
+
+codec::Operand readMappedComponent(BitStream& stream, int nbits, bool snap)
+{
+    const unsigned int maximum = nbits == 32 ? 0xffffffffu : (1u << nbits) - 1u;
+    codec::Operand value;
+    if (nbits == 32) {
+        float raw = 0.0f;
+        stream.readBits(&raw, 32);
+        value = codec::wideQuiet(raw);
+    } else {
+        unsigned int q = 0;
+        stream.readBits(&q, nbits);
+        auto ratio = codec::div(codecUnsigned(q), codecUnsigned(maximum));
+        // ELF 0x8430CCE/0x8431DD0/0x843278A stores the quotient as float.
+        // PE 0x4720E0 / BF2.exe 0x4F9CC0 returns it on st0 without a spill.
+        if (!peCodec) ratio = codec::wide(codec::store(ratio));
+        value = codec::sub(codec::add(ratio, ratio), codec::wide(1.0f));
+    }
+    if (snap) {
+        const auto quantum = codec::div(codec::wide(2.0f), codecUnsigned(maximum));
+        // ELF compares the stored remap's magnitude, selecting its unspilled
+        // copy (0x8430CDF..0x8430D29 / 0x843279B..0x84327EB). PE's shared
+        // 0x47AE40 / BF2.exe 0x4FDA60 compares and returns the unspilled value.
+        const auto magnitude = peCodec ? codec::abs(value)
+            : codec::abs(codec::wide(codec::store(value)));
+        // The ELF's FUCOMI does not signal invalid for a quiet NaN; PE's FCOM does.
+        if ((peCodec || !codec::unordered(quantum, magnitude)) &&
+            codec::greaterEqual(quantum, magnitude)) value = codec::wide(0.0f);
+    }
+    return value;
+}
+} // namespace
 
 // Attaches a caller-owned buffer of sizeBytes and clears stream state.
 // Buffer capacity is measured in bytes; read/write positions and limits are measured in bits.
@@ -578,54 +666,68 @@ void BitStream::writeNormalAngle(float angle, int nbits)
 
 Vec3 BitStream::readNormalVector(int nbits)
 {
-    // Round both angles to float before trigonometry so x86 extended precision does not alter decoded values.
-    const volatile float azimuth   = readNormalAngle(nbits);
-    const volatile float elevation = readNormalAngle(nbits);
-
-    // The exact inverse of atan2f(y,x) / acosf(z): elevation is measured from +Z.
     Vec3 out;
-#if defined(_M_X64)
-    // [CHOSEN, not recovered] Native-port compatibility uses double trigonometry on rounded float inputs,
-    // then rounds each result to match the x86 evaluation.
-    out.x = static_cast<float>(cos(static_cast<double>(azimuth))) *
-            static_cast<float>(sin(static_cast<double>(elevation)));
-    out.y = static_cast<float>(sin(static_cast<double>(azimuth))) *
-            static_cast<float>(sin(static_cast<double>(elevation)));
-    out.z = static_cast<float>(cos(static_cast<double>(elevation)));
+    if (peCodec) {
+        // [PLATFORM] Dedicated PE 0x6626B0: only azimuth is stored as float.
+        // Elevation and all FSIN/FCOS results stay on the x87 stack.
+        const float azimuth = codec::store(codec::mul(
+            readMappedComponent(*this, nbits, true), codec::wide(3.1415927410125732f)));
+        const auto elevation = codec::mul(
+            readMappedComponent(*this, nbits, true), codec::wide(3.1415927410125732f));
+#if defined(_MSC_VER) && defined(_M_IX86)
+        const double angle = elevation;
+        float x, y, z;
+        __asm {
+            fld angle
+            fld st(0)
+            fsin
+            fld azimuth
+            fcos
+            fmul st(0), st(1)
+            fstp x
+            fld azimuth
+            fsin
+            fmul st(0), st(1)
+            fstp y
+            fstp st(0)
+            fcos
+            fstp z
+        }
+        out.x = x; out.y = y; out.z = z;
 #else
-    out.x = cosf(azimuth) * sinf(elevation);
-    out.y = sinf(azimuth) * sinf(elevation);
-    out.z = cosf(elevation);
+        // Native transcendental representation follows X87Compat's libm policy.
+#if defined(BF2X87_SOFT_EXTENDED)
+        const double nativeElevation = static_cast<double>(elevation);
+        const double nativeAzimuth = azimuth;
+#else
+        const auto nativeElevation = codec::wideExact(elevation);
+        const auto nativeAzimuth = codec::wideExact(azimuth);
 #endif
+        const auto sine = std::sin(nativeElevation);
+        out.x = codec::store(codec::mul(codec::wideExact(std::cos(nativeAzimuth)),
+                                        codec::wideExact(sine)));
+        out.y = codec::store(codec::mul(codec::wideExact(std::sin(nativeAzimuth)),
+                                        codec::wideExact(sine)));
+        out.z = codec::store(codec::wideExact(std::cos(nativeElevation)));
+#endif
+    } else {
+        // ELF 0x8430D2E stores azimuth after multiplying the unspilled remap
+        // by float pi (0x40490FDB). Elevation reloads the remap before that
+        // multiply (0x8430DDF..0x8430DEB); both libm arguments are float.
+        const float azimuth = readNormalAngle(nbits);
+        const float elevation = codec::store(codec::mul(
+            codec::wide(readQuatComponent(nbits)), codec::wide(3.1415927410125732f)));
+        out.x = cosf(azimuth) * sinf(elevation);
+        out.y = sinf(azimuth) * sinf(elevation);
+        out.z = cosf(elevation);
+    }
     return out;
 }
 
 float BitStream::readNormalAngle(int nbits)
 {
-    float value;
-
-    if (nbits == 32)
-    {
-        value = 0.0f;
-        readBits(&value, 32);                 // the raw float written by the 32-bit writer path
-    }
-    else
-    {
-        const unsigned int max = (1u << nbits) - 1u;
-        unsigned int q = 0;
-        readBits(&q, nbits);
-        // The reader divides by max where the writer multiplied by it — the same reciprocal-vs-
-        // direct asymmetry as the CompressedVector pair. Reproduce both literally.
-        value = ((float)q / (float)max) * 2.0f - 1.0f;
-    }
-
-    // Snap decoded values within one quantization step of zero to zero to compensate for rounding.
-    const unsigned int maxForQuantum = (nbits == 32) ? 0xFFFFFFFFu : ((1u << nbits) - 1u);
-    const float quantum = 2.0f / (float)maxForQuantum;
-    if (quantum >= fabsf(value))
-        value = 0.0f;
-
-    return value * 3.1415927410125732f;
+    return codec::store(codec::mul(readMappedComponent(*this, nbits, true),
+                                    codec::wide(3.1415927410125732f)));
 }
 
 // Encodes three quaternion components and the remaining component's sign.
@@ -690,36 +792,31 @@ Quat BitStream::readUnitQuaternion3Comp(int nbits)
 
     out.x = readQuatComponent(nbits);
     out.y = readQuatComponent(nbits);
-    out.z = readQuatComponent(nbits);
+    const auto z = readMappedComponent(*this, nbits, true);
+    out.z = codec::store(z);
 
-    float s = out.x*out.x + out.y*out.y + out.z*out.z;
-
-    // clamped before the sqrt. Quantisation can push the sum fractionally above 1, and sqrt of a
-    // negative is NaN. `fcmovbe` pins it at 1.0, so the worst case is w == 0.
-    if (1.0f <= s) s = 1.0f;
-
-    out.w = sqrtf(1.0f - s);
-    if (sign) out.w = -out.w;
+    // ELF 0x8432950..0x8432972: X^2 + Y^2 + Z^2, clamp (also unordered),
+    // subtract from 1 and FSQRT without an intervening store. Dedicated PE
+    // 0x662745..0x662778 instead sums X^2 + unspilled Z^2 + Y^2.
+    const auto xx = codec::mul(codec::wide(out.x), codec::wide(out.x));
+    const auto yy = codec::mul(codec::wide(out.y), codec::wide(out.y));
+    const auto zz = codec::mul(peCodec ? z : codec::wide(out.z),
+                               peCodec ? z : codec::wide(out.z));
+    auto sum = peCodec ? codec::add(codec::add(xx, zz), yy)
+                      : codec::add(codec::add(xx, yy), zz);
+    if ((!peCodec && codec::unordered(sum, sum)) || !codec::less(sum, codec::wide(1.0f)))
+        sum = codec::wide(1.0f);
+    auto root = codec::squareRoot(codec::sub(codec::wide(1.0f), sum));
+    // ELF 0x8432985..0x843299E / PE 0x66277D..0x66278A negates only a
+    // positive root: an overshoot with the sign bit set still produces +0.
+    if (sign == 1 && codec::greater(root, codec::wide(0.0f))) root = -root;
+    out.w = codec::store(root);
     return out;
 }
 
 float BitStream::readQuatComponent(int nbits)
 {
-    float value;
-    if (nbits == 32) { value = 0.0f; readBits(&value, 32); }
-    else
-    {
-        const unsigned int max = (1u << nbits) - 1u;
-        unsigned int qv = 0;
-        readBits(&qv, nbits);
-        value = ((float)qv / (float)max) * 2.0f - 1.0f;
-    }
-
-    // The same snap-to-zero dead zone as readNormalAngle — one quantum wide, decoder-only.
-    const unsigned int maxForQuantum = (nbits == 32) ? 0xFFFFFFFFu : ((1u << nbits) - 1u);
-    const float quantum = 2.0f / (float)maxForQuantum;
-    if (quantum >= fabsf(value)) value = 0.0f;
-    return value;
+    return codec::store(readMappedComponent(*this, nbits, true));
 }
 
 // Encodes all four quaternion components in W, X, Y, Z order.
@@ -747,12 +844,7 @@ void writeUnitQuatComponent(BitStream& s, float v, int nbits)
 
 float readUnitQuatComponent(BitStream& s, int nbits)
 {
-    if (nbits == 32) { float f = 0.0f; s.readBits(&f, 32); return f; }
-
-    const unsigned int max = (1u << nbits) - 1u;
-    unsigned int qv = 0;
-    s.readBits(&qv, nbits);
-    return ((float)qv / (float)max) * 2.0f - 1.0f;           // reciprocal decode, mirrors the encode
+    return codec::store(readMappedComponent(s, nbits, false));
 }
 
 } // anonymous namespace
@@ -798,11 +890,32 @@ Quat BitStream::readUnitQuaternion(int nbits)
     out.y = readUnitQuatComponent(*this, nbits);
     out.z = readUnitQuatComponent(*this, nbits);
 
-    // renormalise what was assembled - this subsumes the per-component dead zone the 3Comp reader has.
-    const float len = sqrtf(out.w*out.w + out.x*out.x + out.y*out.y + out.z*out.z);
-    if (len >= 1.1920928955078125e-07f)              // FLT_EPSILON
+    // ELF 0x8431EFE..0x8431F1D sums W/X/Y/Z and keeps the FSQRT result
+    // extended through all four divisions (0x8431F54..0x8431F6F).
+    // [PLATFORM] PE 0x6624EC -> 0x5E0B90 / BF2.exe 0x6B733C -> 0x62EBC0
+    // sums X/Y/Z/W, then multiplies each component by the unspilled reciprocal.
+    const auto ww = codec::mul(codec::wide(out.w), codec::wide(out.w));
+    const auto xx = codec::mul(codec::wide(out.x), codec::wide(out.x));
+    const auto yy = codec::mul(codec::wide(out.y), codec::wide(out.y));
+    const auto zz = codec::mul(codec::wide(out.z), codec::wide(out.z));
+    const auto sum = peCodec ? codec::add(codec::add(codec::add(xx, yy), zz), ww)
+                            : codec::add(codec::add(codec::add(ww, xx), yy), zz);
+    const auto len = codec::squareRoot(sum);
+    if ((!peCodec && codec::unordered(len, len)) ||
+        !codec::less(len, codec::wide(1.1920928955078125e-07f)))
     {
-        out.w /= len; out.x /= len; out.y /= len; out.z /= len;
+        if (peCodec) {
+            const auto reciprocal = codec::div(codec::wide(1.0f), len);
+            out.w = codec::store(codec::mul(codec::wide(out.w), reciprocal));
+            out.x = codec::store(codec::mul(codec::wide(out.x), reciprocal));
+            out.y = codec::store(codec::mul(codec::wide(out.y), reciprocal));
+            out.z = codec::store(codec::mul(codec::wide(out.z), reciprocal));
+        } else {
+            out.w = codec::store(codec::div(codec::wide(out.w), len));
+            out.x = codec::store(codec::div(codec::wide(out.x), len));
+            out.y = codec::store(codec::div(codec::wide(out.y), len));
+            out.z = codec::store(codec::div(codec::wide(out.z), len));
+        }
     }
     else
     {

@@ -2552,6 +2552,45 @@ if(BUILD_TESTING)
     add_test(NAME bf2_terrain_shader_source_check COMMAND bf2_terrain_shader_source_check)
 endif()
 
+# [TEMP] [CHOSEN, not recovered] Real BitStream decoders with fixed binary32
+# stores for the ELF and PE expressions, plus native, soft and binary32 arms.
+set(bf2_bitstream_arms native)
+if(NOT MSVC)
+    list(APPEND bf2_bitstream_arms soft float pe elf_float)
+endif()
+foreach(bf2_bitstream_arm IN LISTS bf2_bitstream_arms)
+    set(bf2_bitstream_target bf2_bitstream_${bf2_bitstream_arm}_check)
+    add_executable(${bf2_bitstream_target} EXCLUDE_FROM_ALL
+        Code/Tests/macos_bitstream_numeric.cpp
+        "${BF2_ROOT}/IO/BitStream.cpp"
+        "${BF2_ROOT}/Core/Debug.cpp"
+        "${BF2_ROOT}/Core/StringUtil.cpp")
+    bf2_configure_cpp_target(${bf2_bitstream_target})
+    bf2_set_platform_compat(${bf2_bitstream_target})
+    if(bf2_bitstream_arm STREQUAL "float")
+        bf2_set_image(${bf2_bitstream_target} 0)
+    else()
+        bf2_set_image(${bf2_bitstream_target} 1)
+    endif()
+    if(bf2_bitstream_arm MATCHES "float")
+        target_compile_definitions(${bf2_bitstream_target} PRIVATE BF2_TEST_CLIENT_FLOAT=1)
+    endif()
+    if(bf2_bitstream_arm STREQUAL "soft")
+        target_compile_definitions(${bf2_bitstream_target} PRIVATE BF2_TEST_SOFT_EXTENDED=1)
+    endif()
+    if(bf2_bitstream_arm MATCHES "^pe")
+        target_compile_definitions(${bf2_bitstream_target} PRIVATE BF2_TEST_BITSTREAM_PE=1)
+    endif()
+    if(NOT MSVC)
+        target_compile_definitions(${bf2_bitstream_target} PRIVATE BF2_NATIVE_X87=1)
+        target_compile_options(${bf2_bitstream_target} PRIVATE -frounding-math)
+    endif()
+    if(BUILD_TESTING)
+        add_test(NAME ${bf2_bitstream_target} COMMAND ${bf2_bitstream_target})
+        set_tests_properties(${bf2_bitstream_target} PROPERTIES SKIP_RETURN_CODE 77)
+    endif()
+endforeach()
+
 # [TEMP] Issue #33: content-free policy checks, with no renderer or gameplay claim.
 add_executable(bf2_hud_widescreen_check EXCLUDE_FROM_ALL
     Code/Tests/hud_widescreen_policy.cpp

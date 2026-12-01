@@ -254,6 +254,37 @@ public:
         }
         return pack(sign, quotient | (remainder != 0), a.exponent_ - b.exponent_ - 66);
     }
+    // Correctly rounded 64-bit FSQRT, without an intermediate binary64 root.
+    ExtendedFloat squareRoot() const
+    {
+        if (isNaN()) return *this;
+        if (negative_ && (significand_ || isInf())) return invalid();
+        if (!significand_ || isInf()) return *this; // includes signed zero
+
+        const int odd = exponent_ & 1;
+        UInt remainder = UInt(significand_) << (63 + odd);
+        UInt root = 0;
+        // Restoring integer square root: on exit remainder = radicand - root^2.
+        UInt bit = UInt(1) << 126;
+        while (bit > remainder) bit >>= 2;
+        while (bit) {
+            if (remainder >= root + bit) {
+                remainder -= root + bit;
+                root = (root >> 1) + bit;
+            } else root >>= 1;
+            bit >>= 2;
+        }
+        if (remainder) {
+            std::feraiseexcept(FE_INEXACT);
+            const int mode = std::fegetround();
+            // (root + 1/2)^2 = root^2 + root + 1/4: an integer
+            // radicand cannot be exactly halfway between two roots.
+            if (mode == FE_UPWARD || (mode == FE_TONEAREST && remainder > root)) ++root;
+        }
+        int exponent = (exponent_ - odd) / 2;
+        if (root >> 64) { root >>= 1; ++exponent; }
+        return raw(false, static_cast<std::uint64_t>(root), exponent);
+    }
     ExtendedFloat& operator+=(ExtendedFloat value) { return *this = *this + value; }
     template<class T> T integer(bool truncate) const
     {
