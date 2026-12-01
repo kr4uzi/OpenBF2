@@ -722,6 +722,15 @@ require its voice-message owner. Player edits require an active player.
 | `reservedSlots.addNick`, `reservedSlots.removeNick`, `reservedSlots.clear`, `reservedSlots.list` | Add/remove one nickname, clear, or return newline-separated nicknames. Administrator access level 1. |
 | `sv.maxConnectionType` | No argument reads the connection-class name; one name sets the ceiling. Names are case-sensitive: `CTConnecting`, `CTModem28Kbps`, `CTModem56Kbps`, `CTCable128Kbps`, `CTCable256Kbps`, `CTLanT1` (values 0 through 5). Unknown names, including numeric tokens, select 6 and print `CTNumTypes`. Administrator access level 1. |
 
+The legacy console reports argument limits as
+`Too few arguments, the min no of arguments is N!` and
+`Too many arguments, the max no of arguments is N!`. Read/write and set-only
+properties instead reject multiple arguments with `Properties only takes one argument!`.
+Refusals return error status 2. `quit` and `exit` invoke the optional exit callback
+and return status 0 with `*** Game will exit! ***`, including when no callback is installed.
+Conditional commands retain the shipped expression, argument-count and duplicate-`else`
+diagnostics; `run`/`include` without a filename report their shared argument requirement.
+
 Template queries `ObjectTemplate.getPosition` and `getRotation` return a child transform
 as `Math::Vec3`. Their optional integer index defaults to the Bundle template's shared
 child selection; an invalid index returns zero. `ObjectTemplate.pcoId` edits the camera

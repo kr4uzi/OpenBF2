@@ -503,10 +503,11 @@ int OldConsole::handleCommand(const std::string& cmd, std::string& result, Acces
     if (line.find("rem ", 0) == 0 || line == "rem")
         return 1;
 
-    // Handles conditional branches and script execution. Skipped branches only process nesting keywords.
+    // Conditional refusals: ELF 0x084470BC/0x08447609/0x0844798B/0x08447D4B;
+    // dedicated PE 0x6521B3..0x652410. Skipped branches only process nesting keywords.
     // [CHOSEN interim] Branch state is stored by parser depth; move it into Level when its [UNRESOLVED] tail fields are identified.
     {
-        struct BranchState { bool executing; bool branchTaken; int skipNesting; };
+        struct BranchState { bool executing; bool branchTaken; int skipNesting; bool elseSeen; };
         static std::vector<BranchState> s_branch[10 + 1];
         std::vector<BranchState>& stack = s_branch[(m_depth >= 0 && m_depth <= 10) ? m_depth : 0];
 
@@ -563,30 +564,35 @@ int OldConsole::handleCommand(const std::string& cmd, std::string& result, Acces
                 ++stack.back().skipNesting;              // nested if in a dead branch: count only
                 return 1;
             }
-            std::string lhs, op, rhs, value;
-            kin >> lhs; kin >> op; kin >> rhs;
-            if (exchangeVariable(lhs, value) || exchangeConstant(lhs, value)) lhs = value;
-            if (exchangeVariable(rhs, value) || exchangeConstant(rhs, value)) rhs = value;
-            std::string error;
-            const bool cond = console_expr(lhs, op, rhs, error);
+            std::string args[13], raw[13];
+            const int count = getArgs(kin, args, raw, 13, result, 0);
+            if (count < 0) return 2;
+            if (m_depth == 0) { result = "\"if\" not allowed on the highest level!"; return 2; }
+            if (count == 0) { result = "\"if\" requires a expression!"; return 2; }
+            if (count >= 4) { result = "Syntax error in boolean expression!"; return 2; }
+            bool cond;
+            if (!calcBooleanExpr(args[0], args[1], args[2], cond, result)) return 2;
             BranchState next;
             next.executing = cond;
             next.branchTaken = cond;
             next.skipNesting = 0;
+            next.elseSeen = false;
             stack.push_back(next);
             return 1;
         }
         if (compareIgnoreCase(kw, "elseIf") == 0)
         {
             if (skipping && stack.back().skipNesting > 0) return 1;
+            std::string args[13], raw[13];
+            const int count = getArgs(kin, args, raw, 13, result, 0);
+            if (count < 0) return 2;
             if (stack.empty()) { result = "Can not have an \"elseIf\" without an \"if\"!"; return 2; }
+            if (stack.back().elseSeen) { result = "Can not have an \"elseIf\" after an \"else\"!"; return 2; }
+            if (count == 0) { result = "\"elseIf\" requires a expression!"; return 2; }
+            if (count >= 4) { result = "Syntax error in boolean expression!"; return 2; }
             if (stack.back().branchTaken) { stack.back().executing = false; return 1; }
-            std::string lhs, op, rhs, value;
-            kin >> lhs; kin >> op; kin >> rhs;
-            if (exchangeVariable(lhs, value) || exchangeConstant(lhs, value)) lhs = value;
-            if (exchangeVariable(rhs, value) || exchangeConstant(rhs, value)) rhs = value;
-            std::string error;
-            const bool cond = console_expr(lhs, op, rhs, error);
+            bool cond;
+            if (!calcBooleanExpr(args[0], args[1], args[2], cond, result)) return 2;
             stack.back().executing = cond;
             stack.back().branchTaken = cond;
             return 1;
@@ -594,14 +600,24 @@ int OldConsole::handleCommand(const std::string& cmd, std::string& result, Acces
         if (compareIgnoreCase(kw, "else") == 0)
         {
             if (skipping && stack.back().skipNesting > 0) return 1;
+            std::string args[13], raw[13];
+            const int count = getArgs(kin, args, raw, 13, result, 0);
+            if (count < 0) return 2;
+            if (count > 0) { result = "\"else\" takes no arguments!"; return 2; }
             if (stack.empty()) { result = "Can not have an \"else\" without an \"if\"!"; return 2; }
+            if (stack.back().elseSeen) { result = "Can not have an \"else\" after an \"else\"!"; return 2; }
             stack.back().executing = !stack.back().branchTaken;
             stack.back().branchTaken = true;
+            stack.back().elseSeen = true;
             return 1;
         }
         if (compareIgnoreCase(kw, "endIf") == 0)
         {
             if (skipping && stack.back().skipNesting > 0) { --stack.back().skipNesting; return 1; }
+            std::string args[13], raw[13];
+            const int count = getArgs(kin, args, raw, 13, result, 0);
+            if (count < 0) return 2;
+            if (count > 0) { result = "\"endIf\" takes no arguments!"; return 2; }
             if (stack.empty()) { result = "Can not have an \"endIf\" without an \"if\"!"; return 2; }
             stack.pop_back();
             return 1;
@@ -633,13 +649,14 @@ int OldConsole::handleCommand(const std::string& cmd, std::string& result, Acces
             return 2;
         }
 
+        // ELF 0x08440A2C / dedicated PE 0x6538BD / BF2.exe 0x6A0CBE.
         // quit and exit invoke the optional exit callback, then report the same message unconditionally.
         // They work at any depth and return status 0 so executeLine can display the result.
         if (compareIgnoreCase(kw, "quit") == 0 || compareIgnoreCase(kw, "exit") == 0)
         {
             if (m_exitCallBack != 0)                       // +0x158
                 m_exitCallBack(m_exitCallBackData);        // +0x15C
-            result = "*** Game will exit! **";
+            result = "*** Game will exit! ***";
             return 0;
         }
 
@@ -648,11 +665,15 @@ int OldConsole::handleCommand(const std::string& cmd, std::string& result, Acces
         {
             std::string tokens[9], raw[9], argError;
             const int expandFrom = (m_currentLevel && m_currentLevel->m_unknown18) ? 11 : 1;
-            if (getArgs(kin, tokens, raw, 9, argError, expandFrom - 1) < 0)
+            const int count = getArgs(kin, tokens, raw, 9, argError, expandFrom - 1);
+            if (count < 0)
             {
                 result = argError;
-                return 0;
+                return 2;
             }
+            // ELF 0x08442996 / dedicated PE 0x652BBD.
+            if (count == 0)
+            { result = "\"run/include\" requires atleast 1 argument (filename [arg1 arg2 arg3 arg4])!"; return 2; }
             std::string out;
             run(tokens[0], tokens[1], tokens[2], tokens[3], tokens[4], tokens[5], tokens[6],
                 tokens[7], tokens[8], out);                                    // virtual, as the
@@ -666,11 +687,14 @@ int OldConsole::handleCommand(const std::string& cmd, std::string& result, Acces
             // include argument (0 of 1,968 in Objects_*.zip), so this one was latent, not measured.
             std::string tokens[9], raw[9], argError;
             const int expandFrom = (m_currentLevel && m_currentLevel->m_unknown18) ? 11 : 1;
-            if (getArgs(kin, tokens, raw, 9, argError, expandFrom - 1) < 0)
+            const int count = getArgs(kin, tokens, raw, 9, argError, expandFrom - 1);
+            if (count < 0)
             {
                 result = argError;
-                return 0;
+                return 2;
             }
+            if (count == 0)
+            { result = "\"run/include\" requires atleast 1 argument (filename [arg1 arg2 arg3 arg4])!"; return 2; }
             std::string out;
             include(tokens[0], tokens[1], tokens[2], tokens[3], tokens[4], tokens[5], tokens[6],
                     tokens[7], tokens[8], out);                                // virtual +0x30
@@ -697,36 +721,35 @@ int OldConsole::handleCommand(const std::string& cmd, std::string& result, Acces
         if ((in >> token) && !token.empty())
         {
             const std::string::size_type dot = token.find('.');
-            if (dot != std::string::npos && dot > 0 && dot + 1 < token.size())
+            if (dot != std::string::npos)
             {
                 const std::string objectName = token.substr(0, dot);
                 const std::string methodName = token.substr(dot + 1);
 
-                ConsoleObject* binding = mainConsoleObjects
-                    ? mainConsoleObjects->getConsoleObject(objectName, methodName) : 0;
-
-                if (!binding)
-                {
-                    result = "Unknown object or method!";          // 0x8440E79's null path
-                    return 0;
-                }
-
-                // Parses up to twelve method arguments. Expansion starts at expandFrom; an unknown variable or constant fails the line.
-                std::string args[12];
-                std::string rawArgs[12];
+                // ELF 0x08440C67: parse thirteen slots before looking up the binding.
+                std::string args[13];
+                std::string rawArgs[13];
                 const int expandFrom = (m_currentLevel && m_currentLevel->m_unknown18) ? 11 : 1;
                 std::string argError;
-                const int argc = getArgs(in, args, rawArgs, 12, argError, expandFrom - 1);
+                const int argc = getArgs(in, args, rawArgs, 13, argError, expandFrom - 1);
                 if (argc < 0)
                 {
                     result = argError;
-                    return 0;
+                    return 2;
+                }
+
+                ConsoleObject* binding = mainConsoleObjects
+                    ? mainConsoleObjects->getConsoleObject(objectName, methodName) : 0;
+                if (!binding)
+                {
+                    result = "Unknown object or method!";
+                    return 2;
                 }
 
                 if (!binding->isActive())                          // vtbl +0x30
                 {
                     result = "Method is not active!";
-                    return 0;
+                    return 2;
                 }
 
                 // Bindings carrying access bit 4 use the archive-specific policy; others require an intersecting caller access mask.
@@ -739,32 +762,39 @@ int OldConsole::handleCommand(const std::string& cmd, std::string& result, Acces
                 {
                     // The privileged policy: the script must have come from an archive and the
                     // caller must hold bit 2.
-                    if (!m_fromArchive)             { result = "Unauthorised method!"; return 0; }
-                    if (!(access & 2))              { result = "Unauthorised method!"; return 0; }
+                    if (!m_fromArchive)             { result = "Unauthorised method!"; return 2; }
+                    if (!(access & 2))              { result = "Unauthorised method!"; return 2; }
                 }
                 else if (!(static_cast<int>(access) & methodAccess))
                 {
                     result = "Unauthorised method!";
-                    return 0;
+                    return 2;
                 }
 
-                // getType() is called four times in the original; once into a local is behaviourally
-                // identical because the binding cannot change underneath it.
-                const int type = binding->getType();               // vtbl +0x14
-                if (type == 2 && argc != 0) { result = "Property is only readable!"; return 0; }
-                if (type == 3 && argc == 0) { result = "Property is only setable!";  return 0; }
-                // Properties accept zero arguments for a read or one for a write.
-                if (type == 1 && argc > 1)  { result = "Properties only takes one argument!"; return 0; }
+                // ELF handleCommand 0x0843E960; dedicated PE 0x6528B9..0x6529F7.
+                // Both read/write and set-only properties take at most one argument.
+                if (binding->getType() == 2 && argc != 0)
+                { result = "Property is only readable!"; return 2; }
+                if (binding->getType() == 3 && argc == 0)
+                { result = "Property is only setable!"; return 2; }
+                if ((binding->getType() == 1 || binding->getType() == 3) && argc > 1)
+                { result = "Properties only takes one argument!"; return 2; }
 
                 if (argc < binding->getMinNoArgs())                // vtbl +0x28
                 {
-                    result = "Too few arguments, " + token;
-                    return 0;
+                    std::ostringstream message;
+                    message << "Too few arguments, the min no of arguments is "
+                            << binding->getMinNoArgs() << "!";
+                    result = message.str();
+                    return 2;
                 }
                 if (argc > binding->getMaxNoArgs())                // vtbl +0x2C
                 {
-                    result = "Too many arguments, " + token;
-                    return 0;
+                    std::ostringstream message;
+                    message << "Too many arguments, the max no of arguments is "
+                            << binding->getMaxNoArgs() << "!";
+                    result = message.str();
+                    return 2;
                 }
 
                 // the noExecution gate, 0x8440F2F-0x8440F40. Every check above still runs and can
@@ -800,9 +830,9 @@ int OldConsole::handleCommand(const std::string& cmd, std::string& result, Acces
         }
     }
 
-    // [CHOSEN] the failure report. The original produces specific messages per failure mode.
-    result = "unknown command: " + line;
-    return 0;
+    // ELF 0x084452FA: a non-keyword command without an object/method separator.
+    result = "Wrong syntax!";
+    return 2;
 }
 
 
