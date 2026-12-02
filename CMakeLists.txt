@@ -2575,7 +2575,9 @@ endif()
 # [TEMP] [CHOSEN, not recovered] Retail constants, the AI constructor and UAV numeric arms,
 # without devices. Retire when these cases enter the retail reference suite.
 set(bf2_degree_check_arms client)
-if(NOT MSVC)
+if(MSVC)
+    list(APPEND bf2_degree_check_arms dedicated)
+else()
     list(APPEND bf2_degree_check_arms float soft dedicated exact)
 endif()
 foreach(bf2_degree_arm IN LISTS bf2_degree_check_arms)
@@ -2602,6 +2604,9 @@ foreach(bf2_degree_arm IN LISTS bf2_degree_check_arms)
         target_compile_definitions(${bf2_degree_target} PRIVATE BF2X87_CLIENT_EXACT_EXTENDED=1)
     endif()
     if(MSVC)
+        # [TEMP] Resolve references in Aimer's unused COMDATs before MSVC dead-strips them.
+        target_sources(${bf2_degree_target} PRIVATE
+            "${BF2_ROOT}/Core/Debug.cpp" "${BF2_ROOT}/Core/StringUtil.cpp")
         target_compile_options(${bf2_degree_target} PRIVATE /Gy /Gw)
         target_link_options(${bf2_degree_target} PRIVATE /OPT:REF)
     else()
