@@ -294,7 +294,8 @@ void Skeleton::setRelativeBoneTransform(int boneIndex, const hfe::Quat& rotation
             transform.m[13] = bf2x87::store(bf2x87::add(bf2x87::wide(y), bf2x87::wide(transform.m[13])));
             transform.m[14] = bf2x87::store(bf2x87::add(bf2x87::wide(z), bf2x87::wide(transform.m[14])));
 #else
-            // [CHOSEN, not recovered] MSVC keeps native float expressions; its long double is binary64.
+            // [CHOSEN, not recovered] MSVC keeps native float expressions here, including
+            // the binary32 client; this branch does not use bf2x87::Real.
             const float dx = position->x - previous.x;
             const float dy = position->y - previous.y;
             const float dz = position->z - previous.z;

@@ -1,3 +1,7 @@
+#if defined(_MSC_VER) && !defined(_M_IX86)
+#include "../Platform/NumericPolicyCheck.h"
+#endif
+
 // Terrain visibility, shader constants, diffuse passes and water rendering.
 // The grid-water path is selected when ShaderVersion is zero, as in stock shaders.
 // Ra water and spot-light profiling retain named boundaries. Older per-frame paths still omit

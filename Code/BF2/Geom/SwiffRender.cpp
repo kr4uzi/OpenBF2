@@ -1,3 +1,7 @@
+#if defined(_MSC_VER) && !defined(_M_IX86)
+#include "../Platform/NumericPolicyCheck.h"
+#endif
+
 // Flash rasterizer for menu frames, textures, masks, glyphs and credits.
 // [INFERRED] source placement. ModuleGeom publishes the singleton on core event (10,1)
 // and removes it on (10,2); beginFrame/endFrame bracket the menu's presentation.
@@ -45,7 +49,7 @@
 #include <time.h>
 #include <vector>
 #include "../Platform/MsvcRand.h"   // [CHOSEN, not recovered] MSVCR71 rand/srand (RAND_MAX 0x7FFF)
-#if !defined(_MSC_VER)
+#if !defined(_MSC_VER) || defined(BF2_NATIVE_X87)
 #include "../Platform/X87Compat.h"
 #endif
 
@@ -1134,7 +1138,7 @@ void applyStyleState(SwiffRender* s, SwiffStyle* style)
         }
         paramSetValue(s->paramDiffuse, diffuse, 0);
 
-#if !defined(_MSC_VER)
+#if !defined(_MSC_VER) || defined(BF2X87_CLIENT_FLOAT)
         // [CHOSEN, not recovered] FILD reads signed dimensions; reciprocals
         // remain in x87 registers until each texgen product is stored.
         const bf2x87::Real invW = bf2x87::div(bf2x87::wide(1), bf2x87::wide(style->texW));
@@ -1503,7 +1507,7 @@ void RD9_THUNK sr_beginDisplay(void* self RD9_THUNK_EDX, int bgUnused, int vpX, 
         device->Clear(count, margins, D3DCLEAR_TARGET, 0xff000000, 1.0f, 0);
     s->stencilRef = 1;
 
-#if !defined(_MSC_VER)
+#if !defined(_MSC_VER) || defined(BF2X87_CLIENT_FLOAT)
     // [CHOSEN, not recovered] Preserve the retail FILD precision and explicit
     // single-precision spills on native processors.
     using namespace bf2x87;

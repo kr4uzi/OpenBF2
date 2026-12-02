@@ -1,7 +1,18 @@
+#if defined(_MSC_VER) && !defined(_M_IX86)
+#include "../../Platform/NumericPolicyCheck.h"
+#endif
+
 // Network telemetry sampling, aggregation and graphical presentation.
 
 #if (defined(__APPLE__) || defined(BF2_NATIVE_X87))
 #include "../../Platform/X87Compat.h" // [CHOSEN, not recovered]
+#endif
+
+// [CHOSEN, not recovered] Keep the PE expression order with the selected client precision.
+#if defined(_MSC_VER) && !defined(_M_IX86) && !DEDICATED && defined(BF2X87_CLIENT_FLOAT)
+using NetworkStatsReal = bf2x87::Real;
+#else
+using NetworkStatsReal = long double;
 #endif
 #include "NetworkStats.h"
 #include "NetworkStatsGraph.h"
@@ -114,7 +125,7 @@ void BasicNetworkStats::updateClientStats()
         client->getConnectionStatus(m_connectionStatus);
 }
 
-// ELF 84717A0; PE 666640. The first local player terminates the scan (not continue).
+// ELF 84717A0; dedicated PE 666640; BF2.exe 6BAE90. The first local player terminates the scan.
 // Only successful status reads contribute, and only their four throughput fields are summed.
 void BasicNetworkStats::updateServerStats()
 {
@@ -147,11 +158,12 @@ void BasicNetworkStats::updateServerStats()
     }
 
 #if defined(_WIN32)
-    // [PLATFORM] Preserve float rounding boundaries and division-before-multiplication order.
-    // Extended precision varies by compiler, so native results may differ at x87 rounding edges.
+    // [PLATFORM] Dedicated PE 666705..6667EF / BF2.exe 6BAF55..6BB03F:
+    // read-total float spills, retained write total, then divide before multiplying by 100.
+    // ELF 847181E..84718CF multiplies before division; rounding edges can differ.
     float readTotal = m_streamManagerReadBits[0] + m_streamManagerReadBits[1];
     readTotal = readTotal + m_streamManagerReadBits[2];
-    const long double writeTotal = static_cast<long double>(m_streamManagerWriteBits[0]) +
+    const NetworkStatsReal writeTotal = static_cast<NetworkStatsReal>(m_streamManagerWriteBits[0]) +
         m_streamManagerWriteBits[1] + m_streamManagerWriteBits[2];
 #else
 #if (defined(__APPLE__) || defined(BF2_NATIVE_X87))
@@ -177,7 +189,7 @@ void BasicNetworkStats::updateServerStats()
         if (readTotal > 0.0f) {
 #if defined(_WIN32)
             m_streamManagerReadPercent[i] = static_cast<float>(
-                static_cast<long double>(m_streamManagerReadBits[i]) / readTotal * 100.0L);
+                static_cast<NetworkStatsReal>(m_streamManagerReadBits[i]) / readTotal * NetworkStatsReal(100.0f));
 #else
 #if (defined(__APPLE__) || defined(BF2_NATIVE_X87))
     // [CHOSEN, not recovered] Follow the shared numeric arm and explicit store boundaries.
@@ -192,7 +204,7 @@ void BasicNetworkStats::updateServerStats()
         if (writeTotal > 0.0f) {
 #if defined(_WIN32)
             m_streamManagerWritePercent[i] = static_cast<float>(
-                static_cast<long double>(m_streamManagerWriteBits[i]) / writeTotal * 100.0L);
+                static_cast<NetworkStatsReal>(m_streamManagerWriteBits[i]) / writeTotal * NetworkStatsReal(100.0f));
 #else
 #if (defined(__APPLE__) || defined(BF2_NATIVE_X87))
     // [CHOSEN, not recovered] Follow the shared numeric arm and explicit store boundaries.
@@ -354,10 +366,11 @@ void GraphicalNetworkStats::updateGraphs()
         if (!m_receivedGraph)
             initGraphs();
 #if defined(_WIN32)
-        // [PLATFORM] PE 0x00666868/0x0066687D multiplies by binary32 0.001;
+        // [PLATFORM] Dedicated PE 0x0066686E/0x00666883 and BF2.exe 0x006BB0BE/0x006BB0D3
+        // multiply by binary32 0.001 (BF2.exe constant 0x0089ABD4);
         // ELF 0x08472A82/0x08472AA4 divides by 1000 before the float store.
-        m_sentGraph->addSample(static_cast<float>(static_cast<long double>(m_connectionStatus.bytesSentPerSecond) * 0.001f));
-        m_receivedGraph->addSample(static_cast<float>(static_cast<long double>(m_connectionStatus.bytesReceivedPerSecond) * 0.001f));
+        m_sentGraph->addSample(static_cast<float>(static_cast<NetworkStatsReal>(m_connectionStatus.bytesSentPerSecond) * 0.001f));
+        m_receivedGraph->addSample(static_cast<float>(static_cast<NetworkStatsReal>(m_connectionStatus.bytesReceivedPerSecond) * 0.001f));
 #else
         m_sentGraph->addSample(m_connectionStatus.bytesSentPerSecond / 1000.0f);
         m_receivedGraph->addSample(m_connectionStatus.bytesReceivedPerSecond / 1000.0f);

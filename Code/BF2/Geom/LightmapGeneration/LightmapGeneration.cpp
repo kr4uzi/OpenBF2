@@ -1,3 +1,7 @@
+#if defined(_MSC_VER) && !defined(_M_IX86)
+#include "../../Platform/NumericPolicyCheck.h"
+#endif
+
 // The renderer's lightmap generator (LightmapGeneration.h), recovered from RendDX9.dll 1.50,
 // with both traces (intensity and colour).
 //

@@ -1,3 +1,7 @@
+#if defined(_MSC_VER) && !defined(_M_IX86)
+#include "../../Platform/NumericPolicyCheck.h"
+#endif
+
 // [INFERRED] Client tutorial implementation and placement. BF2.exe is the reference;
 // the symbolized dedicated ELF has no corresponding tutorial owner.
 #include <cmath>
@@ -63,7 +67,7 @@ bool showTutorialMessages()
 float helpRandom(float scale, float offset)
 {
     const int value = (static_cast<int>(Rand.getRaw() | 0x80u) >> 7) + 1;
-#if defined(_MSC_VER)
+#if defined(_MSC_VER) && !defined(BF2X87_CLIENT_FLOAT)
     return static_cast<float>(static_cast<long double>(value) * scale + offset);
 #else
     // [CHOSEN, not recovered] Apply the shared client precision policy to the exact integer load.
@@ -731,7 +735,7 @@ bool PlayerVOHelp::tryMessage(int id, float /*dt*/)
                         continue;
                     const float firstMagazine = static_cast<float>(weapon->getMag0Size());
                     const int magazine = weapon->getMagSize();
-#if defined(_MSC_VER)
+#if defined(_MSC_VER) && !defined(BF2X87_CLIENT_FLOAT)
                     if (static_cast<long double>(firstMagazine) / magazine < 0.3f && helpActive(help, 3))
 #else
                     if (bf2x87::div(firstMagazine, bf2x87::wideExact(magazine)) < 0.3f && helpActive(help, 3))

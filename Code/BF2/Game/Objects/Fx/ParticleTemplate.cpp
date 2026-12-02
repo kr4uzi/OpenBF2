@@ -1,3 +1,7 @@
+#if defined(_MSC_VER) && !defined(_M_IX86)
+#include "../../../Platform/NumericPolicyCheck.h"
+#endif
+
 // Path:     [INFERRED] - beside its header. Contents: recovered from bf2.i64.
 
 #include "ParticleTemplate.h"
@@ -431,7 +435,7 @@ void ParticleTemplate::setGravityModifier(ContRandDist distribution, float value
     m_gravityModifier.value = value;
     m_gravityModifier.relative = relative;
     m_gravityModifier.variation = variation;
-    // [CHOSEN, not recovered] Use the shared numeric arm; MSVC Real remains long double.
+    // [CHOSEN, not recovered] Use the shared numeric arm: binary32 on clients except MSVC x86.
     float sample;
     switch (distribution)
     {

@@ -1,3 +1,7 @@
+#if defined(_MSC_VER) && !defined(_M_IX86)
+#include "../Platform/NumericPolicyCheck.h"
+#endif
+
 // Path attested: BF2 1.50 RendDX9.dll string1021B300 names Geom/BundledMesh.cpp.
 // PE-only renderer. No dedicated ELF body exists.
 #ifdef BF2_IMAGE_RENDDX9

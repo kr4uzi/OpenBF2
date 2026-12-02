@@ -1,3 +1,7 @@
+#if defined(_MSC_VER) && !defined(_M_IX86)
+#include "../../Platform/NumericPolicyCheck.h"
+#endif
+
 // Path [INFERRED] beside the BFMeme Data family.
 #include "OperatorData.h"
 #if !DEDICATED

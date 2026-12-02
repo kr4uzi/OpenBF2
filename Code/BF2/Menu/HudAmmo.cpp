@@ -1,3 +1,7 @@
+#if defined(_MSC_VER) && !defined(_M_IX86)
+#include "../Platform/NumericPolicyCheck.h"
+#endif
+
 // Weapon status and ammunition display.
 #include "HudAmmo.h"
 #include "HudWidescreen.h"
@@ -1045,7 +1049,7 @@ bool abilityFlag(world::IAbilityGLComp* ability, unsigned index)
 }
 float armorAbilityRatio(float hitPoints, float maximum, float previous, bool blend)
 {
-#if defined(_WIN32)
+#if defined(_WIN32) && (!defined(_MSC_VER) || !defined(BF2X87_CLIENT_FLOAT))
     const float half = 0.5f;
 #if defined(_M_IX86)
     float result;
@@ -1061,13 +1065,13 @@ float armorAbilityRatio(float hitPoints, float maximum, float previous, bool ble
     }
     return result;
 #else
-    // [PLATFORM] x64: SSE2 arithmetic (x87 keeps 80-bit intermediates).
+    // [CHOSEN, not recovered] Legacy Windows fallback (MinGW, and MSVC native clients with explicit extended opt-in).
     double ratio = static_cast<double>(hitPoints) / maximum;
     if (blend) ratio = (ratio + previous) * half;
     return static_cast<float>(ratio);
 #endif
 #else
-// [CHOSEN, not recovered] Preserve the S2.1 POSIX numeric arm (docs/macos-port.md).
+// [CHOSEN, not recovered] Apply the shared client numeric policy (docs/macos-port.md).
     const float half = 0.5f;
     float result;
     // [CHOSEN, not recovered] Preserve x87 retained division and optional blend.
@@ -1077,7 +1081,7 @@ float armorAbilityRatio(float hitPoints, float maximum, float previous, bool ble
 }
 float ammoAbilityRatio(int status, float previous, bool blend)
 {
-#if defined(_WIN32)
+#if defined(_WIN32) && (!defined(_MSC_VER) || !defined(BF2X87_CLIENT_FLOAT))
     const float scale = 0.06666667014360428f; // PE934BB0, bits3D888889
     const float half = 0.5f;
 #if defined(_M_IX86)
@@ -1094,13 +1098,13 @@ float ammoAbilityRatio(int status, float previous, bool blend)
     }
     return result;
 #else
-    // [PLATFORM] x64: SSE2 arithmetic (x87 keeps 80-bit intermediates).
+    // [CHOSEN, not recovered] Legacy Windows fallback (MinGW, and MSVC native clients with explicit extended opt-in).
     double ratio = static_cast<double>(status) * scale;
     if (blend) ratio = (ratio + previous) * half;
     return static_cast<float>(ratio);
 #endif
 #else
-// [CHOSEN, not recovered] Preserve the S2.1 POSIX numeric arm (docs/macos-port.md).
+// [CHOSEN, not recovered] Apply the shared client numeric policy (docs/macos-port.md).
     const float scale = 0.06666667014360428f; // PE934BB0, bits3D888889
     const float half = 0.5f;
     float result;

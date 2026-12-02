@@ -1,3 +1,7 @@
+#if defined(_MSC_VER) && !defined(_M_IX86)
+#include "../Platform/NumericPolicyCheck.h"
+#endif
+
 // Owns undergrowth resources, settings, and wind state.
 // Loading and rendering are implemented in the companion translation units.
 

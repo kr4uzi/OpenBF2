@@ -144,7 +144,7 @@ void psmEmissionBox(float* output, void* descriptor, void* self, float* particle
 // PE10077DA0/E30/EC0 use the x87 fsincos on an explicitly rounded float angle.
 void psmEmissionRotation(Mat4& matrix, float degrees, unsigned int axis)
 {
-#if defined(_WIN32)
+#if defined(_WIN32) && (!defined(_MSC_VER) || !defined(BF2X87_CLIENT_FLOAT))
     const float radians=degrees*0.01745329238474369f;
     float sine,cosine;
 #if defined(_M_IX86)
@@ -156,7 +156,7 @@ void psmEmissionRotation(Mat4& matrix, float degrees, unsigned int axis)
         fstp sine
     }
 #else
-    // [PLATFORM] x64: SSE2 arithmetic (x87 keeps 80-bit intermediates).
+    // [CHOSEN, not recovered] Legacy Windows fallback (MinGW, and MSVC native clients with explicit extended opt-in).
     cosine=static_cast<float>(::cos(static_cast<double>(radians)));
     sine=static_cast<float>(::sin(static_cast<double>(radians)));
 #endif
@@ -165,7 +165,7 @@ void psmEmissionRotation(Mat4& matrix, float degrees, unsigned int axis)
     else if(axis==1){matrix.m[0]=cosine;matrix.m[2]=-sine;matrix.m[8]=sine;matrix.m[10]=cosine;}
     else{matrix.m[0]=cosine;matrix.m[1]=-sine;matrix.m[4]=sine;matrix.m[5]=cosine;}
 #else
-// [CHOSEN, not recovered] Preserve the S2.1 POSIX numeric arm (docs/macos-port.md).
+// [CHOSEN, not recovered] Apply the shared client numeric policy (docs/macos-port.md).
     const float radians=degrees*0.01745329238474369f;
     float sine,cosine;
     // [CHOSEN, not recovered] Preserve x87 rounded angle and float sin/cos stores.

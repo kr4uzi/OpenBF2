@@ -1,3 +1,7 @@
+#if defined(_MSC_VER) && !defined(_M_IX86)
+#include "../Platform/NumericPolicyCheck.h"
+#endif
+
 // Implementation belongs to the attested Geom/BundledMesh.cpp TU (1021B300).
 // [INFERRED] source split keeps its main draw beside the recovered instance owner.
 // RendDX9.dll 1.50: 10104F70..101063A9, all instructions read. No dedicated ELF body.

@@ -1,3 +1,7 @@
+#if defined(_MSC_VER) && !defined(_M_IX86)
+#include "../../Platform/NumericPolicyCheck.h"
+#endif
+
 // Object lifetime, identity, component routing, hierarchy, and dirty-state propagation.
 
 #include "../../Game/Objects/Object.h"
@@ -28,7 +32,7 @@
 #include <cstdlib>
 #include <sstream>
 #include <vector>
-#if !defined(_MSC_VER)
+#if !defined(_MSC_VER) || defined(BF2_NATIVE_X87)
 #include "../../Platform/X87Compat.h"
 #endif
 

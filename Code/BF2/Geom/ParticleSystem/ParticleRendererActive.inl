@@ -5,7 +5,7 @@
 // PE 1016F580 uses the current x87 rounding mode, not C++ truncation.
 static int psmParticleRound(float value)
 {
-#if defined(_WIN32)
+#if defined(_WIN32) && (!defined(_MSC_VER) || !defined(BF2X87_CLIENT_FLOAT))
 #if defined(_M_IX86)
     int rounded;
     __asm {
@@ -15,12 +15,12 @@ static int psmParticleRound(float value)
     }
     return rounded;
 #else
-    // [PLATFORM] x64: SSE2 arithmetic (x87 keeps 80-bit intermediates). cvtss2si rounds in the
+    // [CHOSEN, not recovered] Legacy Windows fallback (MinGW, and MSVC native clients with explicit extended opt-in). cvtss2si rounds in the
     // current (nearest-even) mode and yields 0x80000000 for NaN or out of range, like fistp.
     return _mm_cvtss_si32(_mm_set_ss(value));
 #endif
 #else
-// [CHOSEN, not recovered] Preserve the S2.1 POSIX numeric arm (docs/macos-port.md).
+// [CHOSEN, not recovered] Apply the shared client numeric policy (docs/macos-port.md).
     int rounded;
     // [CHOSEN, not recovered] Preserve x87 current-mode FRNDINT and integer indefinite.
     rounded = bf2x87::integer<int>(bf2x87::wide(value), false);

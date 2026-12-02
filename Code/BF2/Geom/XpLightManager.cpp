@@ -1,3 +1,7 @@
+#if defined(_MSC_VER) && !defined(_M_IX86)
+#include "../Platform/NumericPolicyCheck.h"
+#endif
+
 // Light ownership, active-light culling and shadow-map rendering.
 // [RETIRE-WHEN: the XpLightManager GPU resources, listener registration, XpLight coordinator and
 // complete 189-slot operational surface are recovered]

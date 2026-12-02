@@ -1,3 +1,7 @@
+#if defined(_MSC_VER) && !defined(_M_IX86)
+#include "../Platform/NumericPolicyCheck.h"
+#endif
+
 // HUD transform-node position and bounds. [INFERRED] Source placement.
 // Higher accessors use the documented native interface where original Node slots remain incomplete.
 #include "Bf2TransformNode.h"
@@ -20,7 +24,7 @@ void (*editorHudNodeUpdated)(Bf2TransformNode*, float, float, float, float) = nu
 namespace {
 bool sumNotLess(float first, float second, float limit) // 7C1ED1..7C1EEE, unordered passes
 {
-#if defined(_WIN32)
+#if defined(_WIN32) && (!defined(_MSC_VER) || !defined(BF2X87_CLIENT_FLOAT))
 #if defined(_M_IX86)
     bool result;
     __asm {
@@ -33,13 +37,13 @@ bool sumNotLess(float first, float second, float limit) // 7C1ED1..7C1EEE, unord
     }
     return result;
 #else
-    // [PLATFORM] x64: SSE2 arithmetic (x87 keeps 80-bit intermediates).
+    // [CHOSEN, not recovered] Legacy Windows fallback (MinGW, and MSVC native clients with explicit extended opt-in).
     // setp after test ah,5: false only for an ordered sum below the limit.
     const double sum = static_cast<double>(first) + second;
     return !(sum < limit);
 #endif
 #else
-// [CHOSEN, not recovered] Preserve the S2.1 POSIX numeric arm (docs/macos-port.md).
+// [CHOSEN, not recovered] Apply the shared client numeric policy (docs/macos-port.md).
     bool result;
     // [CHOSEN, not recovered] Preserve x87 unordered-or-not-less sum.
     result = bf2x87::sumNotLess(first, second, limit);
@@ -48,7 +52,7 @@ bool sumNotLess(float first, float second, float limit) // 7C1ED1..7C1EEE, unord
 }
 bool stateEnabled(float value) // 7C1EF3..7C1F24; decoded value stays in x87
 {
-#if defined(_WIN32)
+#if defined(_WIN32) && (!defined(_MSC_VER) || !defined(BF2X87_CLIENT_FLOAT))
 #if defined(_M_IX86)
     const float one = 1.0f;
     bool result;
@@ -69,13 +73,13 @@ bool stateEnabled(float value) // 7C1EF3..7C1F24; decoded value stays in x87
     }
     return result;
 #else
-    // [PLATFORM] x64: SSE2 arithmetic (x87 keeps 80-bit intermediates).
+    // [CHOSEN, not recovered] Legacy Windows fallback (MinGW, and MSVC native clients with explicit extended opt-in).
     // Only an ordered negative value is decoded; unordered compares pass.
     const double decoded = value < 0.0f ? -(static_cast<double>(value) + 1.0) : value;
     return !(decoded < 1.0);
 #endif
 #else
-// [CHOSEN, not recovered] Preserve the S2.1 POSIX numeric arm (docs/macos-port.md).
+// [CHOSEN, not recovered] Apply the shared client numeric policy (docs/macos-port.md).
     const float one = 1.0f;
     bool result;
     // [CHOSEN, not recovered] Preserve x87 unspilled decoded state comparison.

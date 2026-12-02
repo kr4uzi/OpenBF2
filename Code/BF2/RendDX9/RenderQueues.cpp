@@ -1,3 +1,7 @@
+#if defined(_MSC_VER) && !defined(_M_IX86)
+#include "../Platform/NumericPolicyCheck.h"
+#endif
+
 // Named mesh render queues and shared per-frame draw statistics.
 
 #ifdef BF2_IMAGE_RENDDX9
@@ -1263,7 +1267,7 @@ std::string queueProfilersFrameReport()
         for (unsigned int i = 0; i != 16; ++i)
         {
             // fild (unsigned), fmul by the float, fistp under a chop control word.
-#if !defined(_MSC_VER)
+#if !defined(_MSC_VER) || defined(BF2X87_CLIENT_FLOAT)
             // [CHOSEN, not recovered] Keep the x87 extended product ahead of the truncation.
             const int perSecond = bf2x87::toIntTruncate(bf2x87::mul(
                 bf2x87::wide(profiler->untouched20[i]), bf2x87::wide(profiler->framesPerSecond)));

@@ -1,3 +1,7 @@
+#if defined(_MSC_VER) && !defined(_M_IX86)
+#include "../../Platform/NumericPolicyCheck.h"
+#endif
+
 // Builds and owns decals in object space, projecting onto collision faces or terrain.
 // Geometry uses float rounding and the per-site arithmetic order of the renderer.
 

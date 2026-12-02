@@ -2,6 +2,9 @@
 
 `IO/Network/NetworkStats.cpp` contains the basic telemetry sampler, the graphical
 sampler and the registration-map helpers. The original ELF names that path.
+The [native numeric policy](native-client-numerics.md#per-image-operation-order)
+records the BF2.exe and dedicated PE operation order separately from the ELF order,
+including host differences at rounding edges.
 `Game/Main/HealthMonitor.cpp` is also directly attested. The ELF names
 `SafeStreamUtil.cpp` without a directory; its placement beside `IStream.h` under
 `IO/Stream/` is `[INFERRED]`, as are the corresponding header paths.
@@ -89,7 +92,7 @@ stream. Empty rings retain the original zero-count division and read extrema
 from their zero-filled backing storage. Float sums stay at x87 precision until
 the mean is materialized as double (`0x08146490`, accumulator `0x0813A8E0`);
 integer sums retain signed integer accumulation (`0x081465A0`). Native numeric
-arms use the shared numeric policy: binary32 for all GCC/Clang clients, extended for
+arms use the shared numeric policy: binary32 for all clients except MSVC x86, extended for
 dedicated/AI and opt-in clients ([policy](macos-port.md#port-rules)). Destruction
 (`0x08144BB0`/`0x08144EC0`) destroys the rings in reverse order and releases the
 file last, without writing a final record.

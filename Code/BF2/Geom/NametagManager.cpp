@@ -1,3 +1,7 @@
+#if defined(_MSC_VER) && !defined(_M_IX86)
+#include "../Platform/NumericPolicyCheck.h"
+#endif
+
 // Floating-tag lifecycle, event handling and item updates.
 // Profiling brackets are omitted except NametagManager::draw's. Reissued orders retain the original unchanged-item result.
 // OrderNametagItem::setOrder retains the shipped null-target fault.

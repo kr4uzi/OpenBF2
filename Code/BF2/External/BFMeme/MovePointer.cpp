@@ -1,3 +1,7 @@
+#if defined(_MSC_VER) && !defined(_M_IX86)
+#include "../../Platform/NumericPolicyCheck.h"
+#endif
+
 // Full operational instructions read from BF2.exe, including construction and the descriptor.
 // No raw Node suffix dispatch is introduced.
 #include "MovePointer.h"
@@ -16,7 +20,7 @@ namespace {
 // bits when the caller selects extended precision (82B302..82B384).
 float moveOffset(float value, float start, float origin)
 {
-#if defined(_WIN32)
+#if defined(_WIN32) && (!defined(_MSC_VER) || !defined(BF2X87_CLIENT_FLOAT))
 #if defined(_M_IX86)
     float result;
     __asm {
@@ -27,11 +31,11 @@ float moveOffset(float value, float start, float origin)
     }
     return result;
 #else
-    // [PLATFORM] x64: SSE2 arithmetic (x87 keeps 80-bit intermediates).
+    // [CHOSEN, not recovered] Legacy Windows fallback (MinGW, and MSVC native clients with explicit extended opt-in).
     return static_cast<float>(static_cast<double>(value) - start + origin);
 #endif
 #else
-// [CHOSEN, not recovered] Preserve the S2.1 POSIX numeric arm (docs/macos-port.md).
+// [CHOSEN, not recovered] Apply the shared client numeric policy (docs/macos-port.md).
     float result;
     // [CHOSEN, not recovered] Preserve x87 extended subtract/add.
     result = bf2x87::offset(value, start, origin);
@@ -40,7 +44,7 @@ float moveOffset(float value, float start, float origin)
 }
 float outlineThickness(float dimension) // 82B6D9..82B6EF and three repeated arms
 {
-#if defined(_WIN32)
+#if defined(_WIN32) && (!defined(_MSC_VER) || !defined(BF2X87_CLIENT_FLOAT))
 #if defined(_M_IX86)
     float result;
     __asm {
@@ -51,11 +55,11 @@ float outlineThickness(float dimension) // 82B6D9..82B6EF and three repeated arm
     }
     return result;
 #else
-    // [PLATFORM] x64: SSE2 arithmetic (x87 keeps 80-bit intermediates).
+    // [CHOSEN, not recovered] Legacy Windows fallback (MinGW, and MSVC native clients with explicit extended opt-in).
     return static_cast<float>(1.0 - dimension + dimension);
 #endif
 #else
-// [CHOSEN, not recovered] Preserve the S2.1 POSIX numeric arm (docs/macos-port.md).
+// [CHOSEN, not recovered] Apply the shared client numeric policy (docs/macos-port.md).
     float result;
     // [CHOSEN, not recovered] Preserve x87 extended cancellation.
     result = bf2x87::offset(1.0f, dimension, dimension);

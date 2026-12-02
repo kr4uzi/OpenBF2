@@ -1,3 +1,7 @@
+#if defined(_MSC_VER) && !defined(_M_IX86)
+#include "../../Platform/NumericPolicyCheck.h"
+#endif
+
 // Attested source: BF2.exe0x94EA50, External/BFMeme/Style.cpp.
 // Every written body was read instruction-by-instruction.
 #include "Style.h"

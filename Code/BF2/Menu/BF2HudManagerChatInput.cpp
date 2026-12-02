@@ -1,3 +1,7 @@
+#if defined(_MSC_VER) && !defined(_M_IX86)
+#include "../Platform/NumericPolicyCheck.h"
+#endif
+
 // HUD chat-input routing. [INFERRED] Source split. Named send and descriptor frontiers remain at their call sites.
 #include "BF2HudManager.h"
 #if !defined(_MSC_VER) || !defined(_M_IX86)
@@ -29,7 +33,7 @@ namespace {
 // The PE stores a qword then consumes its low dword; this helper currently converts to int directly.
 int chatSecondsRemaining(double deadline, double now)
 {
-#if defined(_WIN32)
+#if defined(_WIN32) && (!defined(_MSC_VER) || !defined(BF2X87_CLIENT_FLOAT))
 #if defined(_M_IX86)
     unsigned short original, truncating;
     int result;
@@ -46,12 +50,12 @@ int chatSecondsRemaining(double deadline, double now)
     }
     return result;
 #else
-    // [PLATFORM] x64: SSE2 arithmetic (x87 keeps 80-bit intermediates). cvttsd2si truncates
+    // [CHOSEN, not recovered] Legacy Windows fallback (MinGW, and MSVC native clients with explicit extended opt-in). cvttsd2si truncates
     // like the chopped fistp, including the 0x80000000 indefinite result.
     return _mm_cvttsd_si32(_mm_set_sd(deadline - now));
 #endif
 #else
-// [CHOSEN, not recovered] Preserve the S2.1 POSIX numeric arm (docs/macos-port.md).
+// [CHOSEN, not recovered] Apply the shared client numeric policy (docs/macos-port.md).
     unsigned short original, truncating;
     int result;
     // [CHOSEN, not recovered] Preserve x87 extended subtraction and truncation.

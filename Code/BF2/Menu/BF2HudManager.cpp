@@ -1,3 +1,7 @@
+#if defined(_MSC_VER) && !defined(_M_IX86)
+#include "../Platform/NumericPolicyCheck.h"
+#endif
+
 // Owns the HUD modules and their shared menu system.
 #include "BF2HudManager.h"
 #if !defined(_MSC_VER) || !defined(_M_IX86)
@@ -74,7 +78,7 @@ const std::string defaultSquadNames[27] = {
 // values. Only the rejected arm then materializes the double passed to ceil.
 bool commanderWaitRemaining(double last, double cooldown, double now, double& remaining)
 {
-#if defined(_WIN32)
+#if defined(_WIN32) && (!defined(_MSC_VER) || !defined(BF2X87_CLIENT_FLOAT))
     const double minutesPerSecond = 1.0 / 60.0;
     double value;
     bool denied;
@@ -96,7 +100,7 @@ bool commanderWaitRemaining(double last, double cooldown, double now, double& re
     wait_done:
     }
 #else
-    // [PLATFORM] x64: SSE2 arithmetic (x87 keeps 80-bit intermediates).
+    // [CHOSEN, not recovered] Legacy Windows fallback (MinGW, and MSVC native clients with explicit extended opt-in).
     // setp after test ah,41h: denied for a positive or unordered wait, not for <= 0.
     value = cooldown - (now - last) * minutesPerSecond;
     denied = !(value <= 0.0);
@@ -104,7 +108,7 @@ bool commanderWaitRemaining(double last, double cooldown, double now, double& re
     if (denied) remaining = value;
     return denied;
 #else
-// [CHOSEN, not recovered] Preserve the S2.1 POSIX numeric arm (docs/macos-port.md).
+// [CHOSEN, not recovered] Apply the shared client numeric policy (docs/macos-port.md).
     const double minutesPerSecond = 1.0 / 60.0;
     double value;
     bool denied;
@@ -116,7 +120,7 @@ bool commanderWaitRemaining(double last, double cooldown, double now, double& re
 }
 int commanderWaitInteger(double remaining)
 {
-#if defined(_WIN32)
+#if defined(_WIN32) && (!defined(_MSC_VER) || !defined(BF2X87_CLIENT_FLOAT))
     const double rounded = std::ceil(remaining);
 #if defined(_M_IX86)
     unsigned short original, truncating;
@@ -137,7 +141,7 @@ int commanderWaitInteger(double remaining)
     return _mm_cvttsd_si32(_mm_set_sd(rounded));
 #endif
 #else
-// [CHOSEN, not recovered] Preserve the S2.1 POSIX numeric arm (docs/macos-port.md).
+// [CHOSEN, not recovered] Apply the shared client numeric policy (docs/macos-port.md).
     const double rounded = std::ceil(remaining);
     unsigned short original, truncating;
     int result;

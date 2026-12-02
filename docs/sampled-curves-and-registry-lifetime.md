@@ -15,8 +15,9 @@ original arithmetic, including zero times infinity at endpoints.
 
 ELF `0x08201415..0x0820142C` keeps products, sum and division on the x87 stack,
 narrowing only at the sample store. POSIX uses the existing `Platform/X87Compat.h`
-numeric policy for those intermediates: binary32 for GCC/Clang clients, extended for
-dedicated/AI and opt-in clients ([policy](macos-port.md#port-rules)). MSVC retains the float expression.
+numeric policy for those intermediates: binary32 for clients except MSVC x86, extended for
+dedicated/AI and opt-in clients ([policy](macos-port.md#port-rules)). MSVC retains its
+float expression, already binary32 on x64.
 
 The engine-source users are:
 

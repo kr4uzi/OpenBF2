@@ -1,3 +1,7 @@
+#if defined(_MSC_VER) && !defined(_M_IX86)
+#include "../Platform/NumericPolicyCheck.h"
+#endif
+
 // Skinned geometry instances own bone palettes and per-material draw state.
 // The flat compatibility object publishes only its final vtable during construction
 // and destruction; there are no C++ base constructors requiring intermediate tables.

@@ -1,3 +1,7 @@
+#if defined(_MSC_VER) && !defined(_M_IX86)
+#include "../Platform/NumericPolicyCheck.h"
+#endif
+
 #include "BfNewListBoxNode.h"
 #if !defined(_MSC_VER) || !defined(_M_IX86)
 #include "../Math/PortableX87.h"
@@ -29,7 +33,7 @@ namespace {
 // Floors then converts to int with truncating x87 control, preserving NaN and out-of-range results.
 int floorToInt(double value)
 {
-#if defined(_WIN32)
+#if defined(_WIN32) && (!defined(_MSC_VER) || !defined(BF2X87_CLIENT_FLOAT))
     const double floored = std::floor(value);
 #if defined(_M_IX86)
     unsigned short original, truncating;
@@ -50,7 +54,7 @@ int floorToInt(double value)
     return _mm_cvttsd_si32(_mm_set_sd(floored));
 #endif
 #else
-// [CHOSEN, not recovered] Preserve the S2.1 POSIX numeric arm (docs/macos-port.md).
+// [CHOSEN, not recovered] Apply the shared client numeric policy (docs/macos-port.md).
     const double floored = std::floor(value);
     unsigned short original, truncating;
     int result;

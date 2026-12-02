@@ -1,3 +1,7 @@
+#if defined(_MSC_VER) && !defined(_M_IX86)
+#include "../Platform/NumericPolicyCheck.h"
+#endif
+
 // Diagnostic geometry pooling, sorting and frustum submission.
 // Source placement is attested by the PE's DebugRenderer.cpp diagnostic path.
 #ifdef BF2_IMAGE_RENDDX9

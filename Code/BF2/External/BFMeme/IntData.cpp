@@ -1,3 +1,7 @@
+#if defined(_MSC_VER) && !defined(_M_IX86)
+#include "../../Platform/NumericPolicyCheck.h"
+#endif
+
 // [INFERRED] path. Complete primary94AFC8, metadata94B0C0, constructor82D8C0,
 // factory82DB60, eager870360 and every differing body read before recovery.
 // The class is reachable from Bf2HudBuilder::setNodeLogicShowVariable, which

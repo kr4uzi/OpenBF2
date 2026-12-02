@@ -1,3 +1,7 @@
+#if defined(_MSC_VER) && !defined(_M_IX86)
+#include "../Platform/NumericPolicyCheck.h"
+#endif
+
 
 // Terrain patch geometry, detail layers and the quadtree culler that indexes them.
 

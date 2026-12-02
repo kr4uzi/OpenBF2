@@ -1,3 +1,7 @@
+#if defined(_MSC_VER) && !defined(_M_IX86)
+#include "../Platform/NumericPolicyCheck.h"
+#endif
+
 // Menu transform node. [INFERRED] Source placement.
 // Inherited unimplemented Node operations retain their diagnostic stops.
 #include "BfTransformNode.h"
@@ -40,7 +44,7 @@ public:
 
 float decodedState(float value) // 7D2FBD..7D2FFC /838F40, binary32 store
 {
-#if defined(_WIN32)
+#if defined(_WIN32) && (!defined(_MSC_VER) || !defined(BF2X87_CLIENT_FLOAT))
 #if defined(_M_IX86)
     float result;
     __asm {
@@ -57,14 +61,14 @@ float decodedState(float value) // 7D2FBD..7D2FFC /838F40, binary32 store
     }
     return result;
 #else
-    // [PLATFORM] x64: SSE2 arithmetic (x87 keeps 80-bit intermediates).
+    // [CHOSEN, not recovered] Legacy Windows fallback (MinGW, and MSVC native clients with explicit extended opt-in).
     // Only an ordered negative value is decoded; zero, positive and NaN pass through the
     // double round trip, which quiets a signalling NaN as fld/fstp does.
     const double loaded = value;
     return static_cast<float>(value < 0.0f ? -(loaded + 1.0) : loaded);
 #endif
 #else
-// [CHOSEN, not recovered] Preserve the S2.1 POSIX numeric arm (docs/macos-port.md).
+// [CHOSEN, not recovered] Apply the shared client numeric policy (docs/macos-port.md).
     float result;
     // [CHOSEN, not recovered] Preserve x87 negative-state decoding and float store.
     result = bf2x87::store(bf2x87::decoded(value));
@@ -81,7 +85,7 @@ float stateRate(const NodeState& state) // 838F40 ->82BD30; unused receivers
 }
 bool sumNotLess(float first, float second, float limit)
 {
-#if defined(_WIN32)
+#if defined(_WIN32) && (!defined(_MSC_VER) || !defined(BF2X87_CLIENT_FLOAT))
 #if defined(_M_IX86)
     bool result;
     __asm {
@@ -94,13 +98,13 @@ bool sumNotLess(float first, float second, float limit)
     }
     return result;
 #else
-    // [PLATFORM] x64: SSE2 arithmetic (x87 keeps 80-bit intermediates).
+    // [CHOSEN, not recovered] Legacy Windows fallback (MinGW, and MSVC native clients with explicit extended opt-in).
     // setp after test ah,5: false only for an ordered sum below the limit.
     const double sum = static_cast<double>(first) + second;
     return !(sum < limit);
 #endif
 #else
-// [CHOSEN, not recovered] Preserve the S2.1 POSIX numeric arm (docs/macos-port.md).
+// [CHOSEN, not recovered] Apply the shared client numeric policy (docs/macos-port.md).
     bool result;
     // [CHOSEN, not recovered] Preserve x87 unordered-or-not-less sum.
     result = bf2x87::sumNotLess(first, second, limit);
@@ -109,7 +113,7 @@ bool sumNotLess(float first, float second, float limit)
 }
 bool stateEnabled(float value) // 7D3230..7D325E; no float spill before comparison
 {
-#if defined(_WIN32)
+#if defined(_WIN32) && (!defined(_MSC_VER) || !defined(BF2X87_CLIENT_FLOAT))
 #if defined(_M_IX86)
     const float one = 1.0f;
     bool result;
@@ -130,13 +134,13 @@ bool stateEnabled(float value) // 7D3230..7D325E; no float spill before comparis
     }
     return result;
 #else
-    // [PLATFORM] x64: SSE2 arithmetic (x87 keeps 80-bit intermediates).
+    // [CHOSEN, not recovered] Legacy Windows fallback (MinGW, and MSVC native clients with explicit extended opt-in).
     // The decoded value is compared unrounded; unordered compares pass.
     const double decoded = value < 0.0f ? -(static_cast<double>(value) + 1.0) : value;
     return !(decoded < 1.0);
 #endif
 #else
-// [CHOSEN, not recovered] Preserve the S2.1 POSIX numeric arm (docs/macos-port.md).
+// [CHOSEN, not recovered] Apply the shared client numeric policy (docs/macos-port.md).
     const float one = 1.0f;
     bool result;
     // [CHOSEN, not recovered] Preserve x87 unspilled decoded state comparison.

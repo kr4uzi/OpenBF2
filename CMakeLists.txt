@@ -3546,6 +3546,60 @@ if(APPLE)
         C_VISIBILITY_PRESET hidden)
 endif()
 
+# [TEMP] [CHOSEN, not recovered] The actual compiler/image selection and forced arithmetic arms.
+# In particular, Windows x64 must test the real _MSC_VER/!_M_IX86 predicate; defining
+# _MSC_VER under Clang on another host would also fake standard-library compiler contracts.
+set(BF2_NUMERIC_POLICY_ARMS client dedicated aidll float exact)
+if(NOT MSVC)
+    # ExtendedFloat uses unsigned __int128 and compiler builtins; MSVC's retained
+    # dedicated/AI and opt-in arms use binary64 long double, not this implementation.
+    list(APPEND BF2_NUMERIC_POLICY_ARMS soft)
+endif()
+foreach(policy_arm IN LISTS BF2_NUMERIC_POLICY_ARMS)
+    set(policy_check "bf2_numeric_policy_${policy_arm}_check")
+    add_executable(${policy_check} EXCLUDE_FROM_ALL Code/Tests/numeric_policy_selection.cpp)
+    bf2_configure_cpp_target(${policy_check})
+    if(policy_arm STREQUAL "dedicated" OR policy_arm STREQUAL "aidll")
+        bf2_set_image(${policy_check} 1)
+    else()
+        bf2_set_image(${policy_check} 0)
+    endif()
+    if(policy_arm STREQUAL "aidll")
+        target_compile_definitions(${policy_check} PRIVATE BF2_IMAGE_AIDLL=1)
+    elseif(policy_arm STREQUAL "float")
+        target_compile_definitions(${policy_check} PRIVATE BF2_TEST_CLIENT_FLOAT=1)
+    elseif(policy_arm STREQUAL "soft")
+        target_compile_definitions(${policy_check} PRIVATE BF2_TEST_SOFT_EXTENDED=1)
+    elseif(policy_arm STREQUAL "exact")
+        target_compile_definitions(${policy_check} PRIVATE BF2X87_CLIENT_EXACT_EXTENDED=1)
+    endif()
+    if(BUILD_TESTING)
+        add_test(NAME ${policy_check} COMMAND ${policy_check})
+    endif()
+endforeach()
+
+# [TEMP] Exercise the selected client helpers and the production matrix/codec TUs.
+# The legacy MSVC x86 path has separate inline-x87 fixtures; portable_x87's host
+# extended expectations do not describe MSVC's binary64 long double.
+if(NOT MSVC OR CMAKE_SIZEOF_VOID_P EQUAL 8)
+    add_executable(bf2_portable_x87_client_check EXCLUDE_FROM_ALL
+        Code/Tests/portable_x87.cpp "${BF2_ROOT}/Math/Mat4Inverse.cpp")
+    add_executable(bf2_bitstream_numeric_client_check EXCLUDE_FROM_ALL
+        Code/Tests/macos_bitstream_numeric.cpp "${BF2_ROOT}/IO/BitStream.cpp"
+        "${BF2_ROOT}/Core/Debug.cpp" "${BF2_ROOT}/Core/StringUtil.cpp")
+    foreach(client_numeric_check bf2_portable_x87_client_check bf2_bitstream_numeric_client_check)
+        bf2_configure_cpp_target(${client_numeric_check})
+        bf2_set_platform_compat(${client_numeric_check})
+        bf2_set_image(${client_numeric_check} 0)
+        if(NOT MSVC)
+            target_compile_options(${client_numeric_check} PRIVATE -frounding-math)
+        endif()
+        if(BUILD_TESTING)
+            add_test(NAME ${client_numeric_check} COMMAND ${client_numeric_check})
+        endif()
+    endforeach()
+endif()
+
 # bf2_memory - the rebuilt Memory.dll (Code/BF2/Memory). Built on request only (EXCLUDE_FROM_ALL)
 # and linked into no game image (issue #7). Its tests join CTest when BF2_MEMORY_TESTS is ON.
 add_subdirectory(Code/BF2/Memory)
@@ -4167,24 +4221,25 @@ if(BUILD_TESTING AND MSVC)
 
     add_custom_target(bf2_run_checks
         COMMAND "${CMAKE_CTEST_COMMAND}" --output-on-failure -C $<CONFIG>
-        DEPENDS
-            bf2_bitstream_roundtrip
-            bf2_networkable_abi
-            bf2_bundle_template_core
-            bf2_bundle_serialization
-            bf2_runtime_pair
-            bf2_registry_dat_check
-            bf2_hud_widescreen_check
-            bf2_display_mode_policy_check
-            bf2_swiff_queued_mouse_check
-            bf2_antialiasing_policy_check
-            bf2_glyph_pixel_snap_check
-            bf2_terrain_shader_source_check
-            bf2_online_services_check
-            bf2_net_monitor_check
         WORKING_DIRECTORY "${CMAKE_BINARY_DIR}"
         USES_TERMINAL
         VERBATIM
     )
+    # [CHOSEN, not recovered] Build every registered executable check, including optional
+    # subdirectories. Executable tests use their target name; bf2_registry_dat_script uses
+    # the already registered bf2_registry_dat_check executable as well as PowerShell.
+    function(bf2_add_registered_check_dependencies directory)
+        get_property(checks DIRECTORY "${directory}" PROPERTY TESTS)
+        foreach(check IN LISTS checks)
+            if(TARGET "${check}")
+                add_dependencies(bf2_run_checks "${check}")
+            endif()
+        endforeach()
+        get_property(subdirectories DIRECTORY "${directory}" PROPERTY SUBDIRECTORIES)
+        foreach(subdirectory IN LISTS subdirectories)
+            bf2_add_registered_check_dependencies("${subdirectory}")
+        endforeach()
+    endfunction()
+    bf2_add_registered_check_dependencies("${CMAKE_CURRENT_SOURCE_DIR}")
     set_property(TARGET bf2_run_checks PROPERTY FOLDER "Checks")
 endif()

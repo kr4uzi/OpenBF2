@@ -1,3 +1,7 @@
+#if defined(_MSC_VER) && !defined(_M_IX86)
+#include "../../Platform/NumericPolicyCheck.h"
+#endif
+
 // All instructions read from BF2.exe. No matching dedicated ELF Data class.
 #if (defined(__APPLE__) || defined(BF2_NATIVE_X87))
 #include "../../Platform/X87Compat.h" // [CHOSEN, not recovered] x87 conversion results, including invalid inputs.
@@ -52,7 +56,7 @@ public:
 // BF2.exe 0x00737FD0
 void formatStringDataFloat(float value, char* output, int digits)
 {
-#if defined(_WIN32)
+#if defined(_WIN32) && (!defined(_MSC_VER) || !defined(BF2X87_CLIENT_FLOAT))
     double magnitude = value;
     char* cursor = output;
     if (value < 0.0f) {
@@ -120,7 +124,7 @@ void formatStringDataFloat(float value, char* output, int digits)
         mov cursor, edi
     }
 #else
-    // [PLATFORM] x64: SSE2 arithmetic (x87 keeps 80-bit intermediates).
+    // [CHOSEN, not recovered] Legacy Windows fallback (MinGW, and MSVC native clients with explicit extended opt-in).
     // The dec/jnz counter is unsigned: a nonpositive digit count runs 2^32 times, as shipped.
     {
         double fraction = magnitude - static_cast<double>(integral);
@@ -135,7 +139,7 @@ void formatStringDataFloat(float value, char* output, int digits)
 #endif
     *cursor = 0;
 #else
-// [CHOSEN, not recovered] Preserve the S2.1 POSIX numeric arm (docs/macos-port.md).
+// [CHOSEN, not recovered] Apply the shared client numeric policy (docs/macos-port.md).
     double magnitude = value;
     char* cursor = output;
     if (value < 0.0f) {

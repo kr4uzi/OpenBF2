@@ -1,3 +1,7 @@
+#if defined(_MSC_VER) && !defined(_M_IX86)
+#include "../Platform/NumericPolicyCheck.h"
+#endif
+
 // Queued debug text, flushed by the writer manager before the device ends its scene.
 // [INFERRED] Source placement.
 // [RETIRE-WHEN: RW-58] Confirm the original source file before removing the placement uncertainty.

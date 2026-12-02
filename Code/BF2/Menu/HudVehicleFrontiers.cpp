@@ -1,3 +1,7 @@
+#if defined(_MSC_VER) && !defined(_M_IX86)
+#include "../Platform/NumericPolicyCheck.h"
+#endif
+
 // Vehicle HUD layout, occupant display and warning handling.
 // [RETIRE-WHEN: hud-vehicle-leaf-frontiers] Complete and validate the corresponding HudVehicleFrontiers operation.
 #if (defined(__APPLE__) || defined(BF2_NATIVE_X87))

@@ -1,3 +1,7 @@
+#if defined(_MSC_VER) && !defined(_M_IX86)
+#include "../../Platform/NumericPolicyCheck.h"
+#endif
+
 // Transform-node state updates and metadata; unsupported Node suffix calls retain diagnostic stops.
 #include "TransformNode.h"
 #include "TransformLayout.h"
@@ -57,7 +61,7 @@ bool streamPair(hfe::Vec2& value, Stream* stream, const char* first, const char*
 }
 float decodedState(float value) // float stores in838F40 and82D340
 {
-#if defined(_WIN32)
+#if defined(_WIN32) && (!defined(_MSC_VER) || !defined(BF2X87_CLIENT_FLOAT))
 #if defined(_M_IX86)
     float result;
     __asm {
@@ -74,14 +78,14 @@ float decodedState(float value) // float stores in838F40 and82D340
     }
     return result;
 #else
-    // [PLATFORM] x64: SSE2 arithmetic (x87 keeps 80-bit intermediates).
+    // [CHOSEN, not recovered] Legacy Windows fallback (MinGW, and MSVC native clients with explicit extended opt-in).
     // Only an ordered negative value is decoded; zero, positive and NaN pass through the
     // double round trip, which quiets a signalling NaN as fld/fstp does.
     const double loaded = value;
     return static_cast<float>(value < 0.0f ? -(loaded + 1.0) : loaded);
 #endif
 #else
-// [CHOSEN, not recovered] Preserve the S2.1 POSIX numeric arm (docs/macos-port.md).
+// [CHOSEN, not recovered] Apply the shared client numeric policy (docs/macos-port.md).
     float result;
     // [CHOSEN, not recovered] Preserve x87 negative-state decoding and float store.
     result = bf2x87::store(bf2x87::decoded(value));
@@ -99,7 +103,7 @@ float stateRate(const NodeState& state) // 838F40 ->82BD30; System/Node receiver
 }
 bool sumNotLess(float first, float second, float limit) // 82D49E..4BB, unordered passes
 {
-#if defined(_WIN32)
+#if defined(_WIN32) && (!defined(_MSC_VER) || !defined(BF2X87_CLIENT_FLOAT))
 #if defined(_M_IX86)
     bool result;
     __asm {
@@ -112,13 +116,13 @@ bool sumNotLess(float first, float second, float limit) // 82D49E..4BB, unordere
     }
     return result;
 #else
-    // [PLATFORM] x64: SSE2 arithmetic (x87 keeps 80-bit intermediates).
+    // [CHOSEN, not recovered] Legacy Windows fallback (MinGW, and MSVC native clients with explicit extended opt-in).
     // setp after test ah,5: false only for an ordered sum below the limit.
     const double sum = static_cast<double>(first) + second;
     return !(sum < limit);
 #endif
 #else
-// [CHOSEN, not recovered] Preserve the S2.1 POSIX numeric arm (docs/macos-port.md).
+// [CHOSEN, not recovered] Apply the shared client numeric policy (docs/macos-port.md).
     bool result;
     // [CHOSEN, not recovered] Preserve x87 unordered-or-not-less sum.
     result = bf2x87::sumNotLess(first, second, limit);

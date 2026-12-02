@@ -1,3 +1,7 @@
+#if defined(_MSC_VER) && !defined(_M_IX86)
+#include "../../Platform/NumericPolicyCheck.h"
+#endif
+
 // Owns particle templates, runtime queues, pools and four embedded renderers.
 // Coordinates wind, pause and resource lifecycle events.
 
@@ -531,7 +535,7 @@ void* RD9_THUNK psm_deletingDtor(void* rawSelf RD9_THUNK_EDX, int flags)
 // singleton is required and is read again for the second callback.
 void psmRecomputeDerivedSettings(ParticleSystemManager* self)
 {
-#if defined(_WIN32)
+#if defined(_WIN32) && (!defined(_MSC_VER) || !defined(BF2X87_CLIENT_FLOAT))
     for (unsigned int i = 0; i < 3; ++i)
     {
         const float lodScale = self->m_lodScales[i];
@@ -574,7 +578,7 @@ void psmRecomputeDerivedSettings(ParticleSystemManager* self)
             fstp st(0)
         }
 #else
-        // [PLATFORM] x64: SSE2 arithmetic (x87 keeps 80-bit intermediates). The products stay
+        // [CHOSEN, not recovered] Legacy Windows fallback (MinGW, and MSVC native clients with explicit extended opt-in). The products stay
         // unrounded doubles; only the published copies are rounded to float, as with FST.
         const double product = static_cast<double>(lodScale) * view;
         *base = static_cast<float>(product);
@@ -600,7 +604,7 @@ void psmRecomputeDerivedSettings(ParticleSystemManager* self)
             it->second->refreshDerivedState();
     }
 #else
-// [CHOSEN, not recovered] Preserve the S2.1 POSIX numeric arm (docs/macos-port.md).
+// [CHOSEN, not recovered] Apply the shared client numeric policy (docs/macos-port.md).
     for (unsigned int i = 0; i < 3; ++i)
     {
         const float lodScale = self->m_lodScales[i];
@@ -1235,8 +1239,8 @@ void RD9_THUNK psm_onPathDraw(void* rawSelf RD9_THUNK_EDX, bool firstPerson, boo
         fstp effective
     }
 #else
-#if defined(_WIN32)
-    // [PLATFORM] x64: SSE2 arithmetic (x87 keeps 80-bit intermediates). Only an ordered
+#if defined(_WIN32) && (!defined(_MSC_VER) || !defined(BF2X87_CLIENT_FLOAT))
+    // [CHOSEN, not recovered] Legacy Windows fallback (MinGW, and MSVC native clients with explicit extended opt-in). Only an ordered
     // 200 < product keeps the product; NaN selects 200, as the C0/C2 parity test does.
     const double product = static_cast<double>(rendererDistance) * globalViewDistance * distanceFactor;
     effective = static_cast<double>(minimumDistance) < product ? static_cast<float>(product)

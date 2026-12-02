@@ -1,3 +1,7 @@
+#if defined(_MSC_VER) && !defined(_M_IX86)
+#include "../../Platform/NumericPolicyCheck.h"
+#endif
+
 // Path attested: RendDX9.dll 1.50 string10222428, RendMisc/EnvMapSystem/EnvMapManager.cpp.
 // Complete15-slot table102224FC plus the load/frame/lifetime collaborators used by BundledMesh.
 // PE-only.

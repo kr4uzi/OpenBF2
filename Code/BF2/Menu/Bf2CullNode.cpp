@@ -1,3 +1,7 @@
+#if defined(_MSC_VER) && !defined(_M_IX86)
+#include "../Platform/NumericPolicyCheck.h"
+#endif
+
 // Menu culling node. [INFERRED] Source placement.
 // Inherited unimplemented Node operations retain their diagnostic stops.
 #include "Bf2CullNode.h"
@@ -52,7 +56,7 @@ char* cloneCullNodeName(const char* name)
 // Names are [INFERRED]. Typed float storage avoids any cross-build field offset.
 void decreaseCullFade(float& current, float delta, float duration)
 {
-#if defined(_WIN32)
+#if defined(_WIN32) && (!defined(_MSC_VER) || !defined(BF2X87_CLIENT_FLOAT))
 #if defined(_M_IX86)
     const float zero = 0.0f;
     __asm {
@@ -69,14 +73,14 @@ void decreaseCullFade(float& current, float delta, float duration)
     decreased:
     }
 #else
-    // [PLATFORM] x64: SSE2 arithmetic (x87 keeps 80-bit intermediates).
+    // [CHOSEN, not recovered] Legacy Windows fallback (MinGW, and MSVC native clients with explicit extended opt-in).
     // The rounded value is stored first; only an ordered negative result then becomes +0.
     const double unrounded = static_cast<double>(current) - static_cast<double>(delta) / duration;
     current = static_cast<float>(unrounded);
     if (unrounded < 0.0) current = 0.0f;
 #endif
 #else
-// [CHOSEN, not recovered] Preserve the S2.1 POSIX numeric arm (docs/macos-port.md).
+// [CHOSEN, not recovered] Apply the shared client numeric policy (docs/macos-port.md).
     const float zero = 0.0f;
     // [CHOSEN, not recovered] Preserve x87 retained decrease comparison after store.
     bf2x87::fadeInPlace(current, delta, duration, false);
@@ -84,7 +88,7 @@ void decreaseCullFade(float& current, float delta, float duration)
 }
 void increaseCullFade(float& current, float delta, float duration)
 {
-#if defined(_WIN32)
+#if defined(_WIN32) && (!defined(_MSC_VER) || !defined(BF2X87_CLIENT_FLOAT))
 #if defined(_M_IX86)
     const float one = 1.0f;
     __asm {
@@ -101,14 +105,14 @@ void increaseCullFade(float& current, float delta, float duration)
     increased:
     }
 #else
-    // [PLATFORM] x64: SSE2 arithmetic (x87 keeps 80-bit intermediates).
+    // [CHOSEN, not recovered] Legacy Windows fallback (MinGW, and MSVC native clients with explicit extended opt-in).
     // The rounded value is stored first; only an ordered result above one is then clamped.
     const double unrounded = static_cast<double>(delta) / duration + current;
     current = static_cast<float>(unrounded);
     if (unrounded > 1.0) current = 1.0f;
 #endif
 #else
-// [CHOSEN, not recovered] Preserve the S2.1 POSIX numeric arm (docs/macos-port.md).
+// [CHOSEN, not recovered] Apply the shared client numeric policy (docs/macos-port.md).
     const float one = 1.0f;
     // [CHOSEN, not recovered] Preserve x87 retained increase comparison after store.
     bf2x87::fadeInPlace(current, delta, duration, true);

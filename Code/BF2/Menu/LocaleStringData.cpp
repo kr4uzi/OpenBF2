@@ -1,3 +1,7 @@
+#if defined(_MSC_VER) && !defined(_M_IX86)
+#include "../Platform/NumericPolicyCheck.h"
+#endif
+
 // Source placement [INFERRED] beside the client menu data classes.
 #include "LocaleStringData.h"
 #if !DEDICATED

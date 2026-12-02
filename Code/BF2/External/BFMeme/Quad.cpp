@@ -1,3 +1,7 @@
+#if defined(_MSC_VER) && !defined(_M_IX86)
+#include "../../Platform/NumericPolicyCheck.h"
+#endif
+
 #include "Quad.h"
 #include "Stream.h"
 #if !defined(_MSC_VER) || !defined(_M_IX86)
@@ -97,7 +101,7 @@ Quad::Quad(const Rect* bounds, const Rect* clipping, const Color* color)
 // BF2.exe 0x00800BE0
 void rotateQuad(Quad* quad, const float center[2], float radians)
 {
-#if defined(_WIN32)
+#if defined(_WIN32) && (!defined(_MSC_VER) || !defined(BF2X87_CLIENT_FLOAT))
     float cosine, sine;
 #if defined(_M_IX86)
     __asm {
@@ -121,7 +125,7 @@ void rotateQuad(Quad* quad, const float center[2], float radians)
         quad->corners[i].y = dy * cosine - dx * sine + center[1];
     }
 #else
-// [CHOSEN, not recovered] Preserve the S2.1 POSIX numeric arm (docs/macos-port.md).
+// [CHOSEN, not recovered] Apply the shared client numeric policy (docs/macos-port.md).
     float cosine, sine;
     // [CHOSEN, not recovered] Preserve x87 float trig stores.
     cosine = bf2x87::store(bf2x87::cosine(bf2x87::wide(radians)));

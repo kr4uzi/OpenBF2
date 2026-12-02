@@ -1,3 +1,7 @@
+#if defined(_MSC_VER) && !defined(_M_IX86)
+#include "../Platform/NumericPolicyCheck.h"
+#endif
+
 // Post-processing settings and device/event-listener owner. [INFERRED] source placement.
 // The published singleton is the owner's third interface (owner+8 on x86); preserve that adjustment.
 // [CHOSEN] named storage wraps the fixed owner layout. Also here: the mode selector (dword_1023F3D8)
@@ -323,7 +327,7 @@ void RD9_THUNK pp_setRange(void* self RD9_THUNK_EDX, const float* a2)
 
     const float farRange = a2[1], nearRange = a2[0];
     float range[4];
-    // MSVC x64 takes the float arm too: its long double is binary64, so bf2x87::wide stops there.
+    // MSVC x64 evaluates these ordinary float expressions in binary32; x86 keeps its legacy path.
 #if defined(_M_IX86) || defined(_MSC_VER)
     const float inverse = 1.0f / (farRange - nearRange);
     range[0] = inverse;
@@ -875,7 +879,7 @@ void* postProductionCreateSineTexture()
     const float kStep = 0.0245436933f;                       // 0x3CC90FDB, 2pi / 256
     for (int y = 0; y < 0x100; ++y)
     {
-#if !defined(_MSC_VER)
+#if !defined(_MSC_VER) || defined(BF2X87_CLIENT_FLOAT)
         // [CHOSEN, not recovered] fsin and the scale stay in the x87 register before _ftol2.
         const unsigned int blue = static_cast<unsigned int>(bf2x87::toIntTruncate(bf2x87::add(
             bf2x87::mul(bf2x87::sinValue(bf2x87::mul(bf2x87::wide(y), bf2x87::wide(kStep))),
@@ -887,7 +891,7 @@ void* postProductionCreateSineTexture()
 #endif
         for (int x = 0; x < 0x100; ++x)
         {
-#if !defined(_MSC_VER)
+#if !defined(_MSC_VER) || defined(BF2X87_CLIENT_FLOAT)
             const unsigned int green = static_cast<unsigned int>(bf2x87::toIntTruncate(bf2x87::add(
                 bf2x87::mul(bf2x87::cosValue(bf2x87::mul(bf2x87::wide(x), bf2x87::wide(kStep))),
                             bf2x87::wide(127.0f)),

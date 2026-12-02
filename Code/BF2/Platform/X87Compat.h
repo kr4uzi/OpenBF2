@@ -10,7 +10,7 @@
 #include <cstdlib>
 #include <limits>
 // [CHOSEN, not recovered] Native numeric selection follows issue #36 and the owner's
-// client precision decision: every GCC/Clang client (DEDICATED=0), including x86/x86-64,
+// client precision decision: every client (DEDICATED=0) except MSVC x86,
 // uses binary32 arithmetic (BF2X87_CLIENT_FLOAT). Retail's main thread
 // runs the x87 at 24-bit precision control. BF2.exe's only _controlfp call is the CRT startup
 // _controlfp(_PC_53, _MCW_PC) (0x83DBBC), and the client creates its D3D9 device with behaviour
@@ -27,20 +27,39 @@
 // otherwise (BF2X87_SOFT_EXTENDED). Apple ARM64 has binary64 long double; Linux AArch64 has
 // binary128, which retains bits x87 discards. BF2X87_CLIENT_EXACT_EXTENDED opts a client into
 // that same extended selection. BF2_TEST_SOFT_EXTENDED forces software extended, and
-// BF2_TEST_CLIENT_FLOAT forces binary32 on any host. MSVC selection is unchanged.
+// BF2_TEST_CLIENT_FLOAT forces binary32 on any host. MSVC x64 clients use this same
+// binary32 arm. MSVC x86 keeps inline x87 at the active control-word precision and
+// binary64 long double in C++ fallbacks; changing that legacy path is outside this policy.
+// MSVC dedicated/AI and explicit extended opt-in retain binary64 long double (MSVC has
+// no extended long double); their selection is unchanged. Software extended is unsupported
+// on plain MSVC. Explicit extended opt-in must also leave BF2_NATIVE_X87 undefined there.
+#if defined(_MSC_VER) && !defined(__clang__) && defined(BF2_TEST_SOFT_EXTENDED)
+#error "BF2_TEST_SOFT_EXTENDED requires unsigned __int128 and compiler builtins unavailable on MSVC"
+#endif
+#if defined(_MSC_VER) && !defined(_M_IX86) && defined(DEDICATED) && !DEDICATED \
+    && defined(BF2X87_CLIENT_EXACT_EXTENDED) && defined(BF2_NATIVE_X87)
+#error "MSVC extended opt-in must not enable BF2_NATIVE_X87 portable adapters"
+#endif
 #if !defined(_MSC_VER) && defined(LDBL_MANT_DIG) && LDBL_MANT_DIG == 64 \
     && !defined(BF2_TEST_SOFT_EXTENDED) && !defined(BF2_TEST_CLIENT_FLOAT) \
     && (!defined(DEDICATED) || DEDICATED != 0 || defined(BF2X87_CLIENT_EXACT_EXTENDED))
 #define BF2X87_NATIVE_EXTENDED 1
 #endif
 #if defined(BF2_TEST_CLIENT_FLOAT) \
-    || (!defined(_MSC_VER) && !defined(BF2_TEST_SOFT_EXTENDED) \
+    || ((!defined(_MSC_VER) || !defined(_M_IX86)) && !defined(BF2_TEST_SOFT_EXTENDED) \
         && !defined(BF2X87_CLIENT_EXACT_EXTENDED) && defined(DEDICATED) && DEDICATED == 0)
 #define BF2X87_CLIENT_FLOAT 1
 #elif (defined(__APPLE__) && defined(__aarch64__)) || defined(BF2_TEST_SOFT_EXTENDED) \
     || (defined(__LDBL_MANT_DIG__) && __LDBL_MANT_DIG__ != 64)
 #define BF2X87_SOFT_EXTENDED 1
 #include "ExtendedFloat.h"
+#endif
+// [CHOSEN, not recovered] Every numeric TU must see both halves of the client policy.
+// BuildConfig.h is force-included by engine builds; standalone tools must do the same.
+#if defined(_MSC_VER) && !defined(_M_IX86) && defined(DEDICATED) && !DEDICATED \
+    && !defined(BF2X87_CLIENT_EXACT_EXTENDED) && !defined(BF2_TEST_SOFT_EXTENDED) \
+    && (!defined(BF2X87_CLIENT_FLOAT) || !defined(BF2_NATIVE_X87))
+#error "MSVC native clients require BF2X87_CLIENT_FLOAT and BF2_NATIVE_X87; force-include Core/BuildConfig.h"
 #endif
 namespace bf2x87 {
 #if defined(BF2X87_CLIENT_FLOAT)
@@ -132,9 +151,9 @@ inline Operand wideQuiet(double value)
     return value;
 }
 #endif
-// MSVC is exempt: its long double is binary64, which is retail BF2.exe's own compiler semantics, and
-// the Windows arms never enter bf2x87 (inline x87 on x86, SSE2 on x64). MSVC defines no
-// __LDBL_MANT_DIG__, so it never selects the soft Real either - as before this check existed.
+// MSVC's legacy dedicated/AI, x86 and explicit extended opt-in arms remain exempt:
+// long double is binary64 there. MSVC defines no __LDBL_MANT_DIG__, so these arms
+// retain the existing long double selection rather than selecting software extended.
 #if !defined(BF2X87_SOFT_EXTENDED) && !defined(BF2X87_CLIENT_FLOAT) && !defined(_MSC_VER)
 static_assert(std::numeric_limits<long double>::digits == 64,
               "bf2x87: a non-x87 long double must select BF2X87_SOFT_EXTENDED");
