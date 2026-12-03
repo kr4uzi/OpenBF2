@@ -18,6 +18,7 @@
 #include <cstring>
 
 #include "GenericProjectileTemplate.h"
+#include "ProjectileFrame.h"
 #include "GrenadeTrace.h"
 #include "../../GameEvents/MissileInitEvent.h"
 #include "../../IGame.h"
@@ -180,6 +181,66 @@ void normaliseVec3(Vec3& v)
     const float inverse = 1.0f / sqrtf(lengthSq);
     v.x *= inverse; v.y *= inverse; v.z *= inverse;
 }
+
+#if DEDICATED && !defined(_MSC_VER)
+// ELF 0x08281B1C..0x0828207F. The threshold and normalizer share a live
+// (y*y+x*x)+z*z; the first cross product stays live into the second.
+bool projectileTracerBasis(Vec3& direction, Vec3& right, Vec3& up)
+{
+    const auto v = projectile_frame::load(direction);
+    const auto squared = bf2x87::add(bf2x87::add(bf2x87::mul(v.y,v.y),
+        bf2x87::mul(v.x,v.x)),bf2x87::mul(v.z,v.z));
+    if (!bf2x87::quietGreater(squared,bf2x87::wide(0.025f)))
+        return false;
+    projectile_frame::normalise(direction,squared,false);
+    if (std::fabs(direction.x) < 0.000099999997f && std::fabs(direction.z) < 0.000099999997f)
+    {
+        right = {1,0,0};
+        if (direction.y > 0.0f)
+        {
+            direction = {0,1,0};
+            up = {0,0,-1};
+        }
+        else
+        {
+            direction = {0,-1,0};
+            up = {0,0,1};
+        }
+    }
+    else
+    {
+        const auto d = projectile_frame::load(direction);
+        const auto r = projectile_frame::cross(projectile_frame::load(Vec3{0,1,0}),d);
+        right = projectile_frame::stored(r);
+        up = projectile_frame::stored(projectile_frame::cross(d,r));
+    }
+    return true;
+}
+
+// ELF 0x08281D76..0x08281F51: retain the speed root, spill the normalizer's
+// near-one difference and its scaled lanes, then keep the speed/dot product live.
+bool projectileAcceleration(const Vec3& input, const Vec3& forward, float maximum,
+                            float force, Vec3& acceleration)
+{
+    const auto v = projectile_frame::load(input);
+    const auto squared = bf2x87::add(bf2x87::add(bf2x87::mul(v.x,v.x),
+        bf2x87::mul(v.y,v.y)),bf2x87::mul(v.z,v.z));
+    auto speed = bf2x87::squareRoot(squared);
+    if (bf2x87::isNaN(speed))
+        speed = bf2x87::wide(std::sqrt(bf2x87::store(squared)));
+    Vec3 direction = input;
+    projectile_frame::normalise(direction,squared,true);
+    const auto d = projectile_frame::load(direction);
+    const auto f = projectile_frame::load(forward);
+    const auto along = bf2x87::mul(speed,bf2x87::add(bf2x87::add(
+        bf2x87::mul(d.x,f.x),bf2x87::mul(d.y,f.y)),bf2x87::mul(d.z,f.z)));
+    if (!bf2x87::greaterEqual(bf2x87::wide(maximum),along))
+        return false;
+    acceleration = projectile_frame::stored({bf2x87::mul(f.x,bf2x87::wide(force)),
+        bf2x87::mul(f.y,bf2x87::wide(force)),bf2x87::mul(f.z,bf2x87::wide(force))});
+    return true;
+}
+#endif
 
 } // namespace
 
@@ -567,12 +628,25 @@ void GenericProjectile::handleUpdate(float dt, unsigned int flags)
         && timeUntilCanDetonate <= 0.0f)
     {
         const Vec3& position = getAbsolutePosition();
+#if DEDICATED && !defined(_MSC_VER)
+        // ELF 0x08282386..0x082823D6: differences/squares stay live; the sum
+        // spills before the minimum-speed query, whose product with dt stays live.
+        const auto dx = bf2x87::sub(bf2x87::wide(position.x),bf2x87::wide(m_vec210.x));
+        const auto dy = bf2x87::sub(bf2x87::wide(position.y),bf2x87::wide(m_vec210.y));
+        const auto dz = bf2x87::sub(bf2x87::wide(position.z),bf2x87::wide(m_vec210.z));
+        const float distanceSquared = bf2x87::store(bf2x87::add(bf2x87::add(
+            bf2x87::mul(dx,dx),bf2x87::mul(dy,dy)),bf2x87::mul(dz,dz)));
+        const bool stopped = bf2x87::quietGreater(bf2x87::mul(
+            bf2x87::wide(getDetonateAfterProjectileStoppedMinSpeed()),bf2x87::wide(dt)),
+            bf2x87::wide(distanceSquared));
+#else
         const float dx = position.x - m_vec210.x;
         const float dy = position.y - m_vec210.y;
         const float dz = position.z - m_vec210.z;
         const float distanceSquared = dx * dx + dy * dy + dz * dz;
-        if (getDetonateAfterProjectileStoppedMinSpeed() * dt > distanceSquared
-            && !getDetonate())
+        const bool stopped = getDetonateAfterProjectileStoppedMinSpeed() * dt > distanceSquared;
+#endif
+        if (stopped && !getDetonate())
         {
             updateFlags(0, 0x800u);
             m_byte20C = false;
@@ -609,7 +683,7 @@ void GenericProjectile::handleUpdate(float dt, unsigned int flags)
         if (m_followComp)
         {
             m_followComp->setDelayTick(
-                static_cast<unsigned int>(m_dword1BC + seekTickOffset));
+                static_cast<unsigned int>(m_dword1BC) + static_cast<unsigned int>(seekTickOffset));
             m_followComp->setTargetObject(target);
             m_followComp->updateComponent(dt, flags);
         }
@@ -617,8 +691,10 @@ void GenericProjectile::handleUpdate(float dt, unsigned int flags)
         if (m_collisionComp)
             m_collisionComp->updateComponent(dt, flags);
 
-        if (m_dword1BC + m_template->m_armingDelayTicks
-            <= static_cast<int>(WorldPref::getTickCount()))
+        // ELF 0x08281956..0x08281971; dedicated PE 0x005B256B..0x005B2579 /
+        // client PE 0x006135CB..0x006135D9: wrapping addition and unsigned tick test.
+        if (static_cast<unsigned int>(m_dword1BC) + static_cast<unsigned int>(m_template->m_armingDelayTicks)
+            <= WorldPref::getTickCount())
         {
             if (m_detonationComp)
             {
@@ -641,20 +717,31 @@ void GenericProjectile::handleUpdate(float dt, unsigned int flags)
         // The ELF compares this projectile's template name against the literal
         // "AAV_TYPE95guns_Projectile" and gives that one - and only that one - the convergence
         // behaviour; every other projectile just copies its velocity onto the tracer.
-        // The ELF queries IID_IObject off the stored face; this tree reaches the same object by
-        // the downcast handleCollision already uses on the identical pointer a few lines above.
-        IObject* const tracerObject = static_cast<GenericProjectile*>(tracerFace);
+        // ELF 0x082819D3..0x082819F3; dedicated PE 0x005B25E0..0x005B25E5 /
+        // client PE 0x00613640..0x00613645 query IID_IObject through the stored face.
+        IObject* const tracerObject = static_cast<IObject*>(tracerFace->queryInterface(IID_IObject));
         IPhysicsNode* const tracerNode = objectPhysicsNode(tracerObject);
         IPhysicsNode* const ourNode = objectPhysicsNode(this);
 
         const Vec3& here = getAbsolutePosition();
+#if DEDICATED && !defined(_MSC_VER)
+        // ELF 0x08281A16..0x08281A6A: live differences, stored root.
+        const auto dx = bf2x87::sub(bf2x87::wide(m_startPos.x),bf2x87::wide(here.x));
+        const auto dy = bf2x87::sub(bf2x87::wide(m_startPos.y),bf2x87::wide(here.y));
+        const auto dz = bf2x87::sub(bf2x87::wide(m_startPos.z),bf2x87::wide(here.z));
+        const auto distanceSquared = bf2x87::add(bf2x87::add(bf2x87::mul(dx,dx),
+            bf2x87::mul(dy,dy)),bf2x87::mul(dz,dz));
+        float travelled = bf2x87::store(bf2x87::squareRoot(distanceSquared));
+        if (std::isnan(travelled)) travelled = std::sqrt(bf2x87::store(distanceSquared));
+#else
         const float travelled = sqrtf(
             (m_startPos.x - here.x) * (m_startPos.x - here.x) +
             (m_startPos.y - here.y) * (m_startPos.y - here.y) +
             (m_startPos.z - here.z) * (m_startPos.z - here.z));
+#endif
 
         const std::string special("AAV_TYPE95guns_Projectile");
-        if (compareIgnoreCase(getTemplate()->getName(), special) != 0)
+        if (compareIgnoreCase(object_detail::LayoutAccess::objectTemplate(this)->getName(), special) != 0)
         {
             // The ordinary path: hand the tracer our current velocity.
             if (ourNode)
@@ -701,14 +788,20 @@ void GenericProjectile::handleUpdate(float dt, unsigned int flags)
         if (tracerNode)
         {
             Vec3 direction = tracerNode->getPositionalSpeed();
+            Vec3 right;
+            Vec3 up;
+#if DEDICATED && !defined(_MSC_VER)
+            const bool hasBasis = projectileTracerBasis(direction,right,up);
+#else
             const float speedSquared = direction.y * direction.y + direction.x * direction.x
                                      + direction.z * direction.z;
-            if (speedSquared > 0.025f)
+            const bool hasBasis = speedSquared > 0.025f;
+#endif
+            if (hasBasis)
             {
+#if !DEDICATED || defined(_MSC_VER)
                 normaliseVec3(direction);
 
-                Vec3 right;
-                Vec3 up;
                 if (fabsf(direction.x) < 0.000099999997f && fabsf(direction.z) < 0.000099999997f)
                 {
                     right.x = 1.0f; right.y = 0.0f; right.z = 0.0f;
@@ -735,7 +828,7 @@ void GenericProjectile::handleUpdate(float dt, unsigned int flags)
                     up.y = direction.z * right.x - direction.x * right.z;
                     up.z = direction.x * right.y - direction.y * right.x;
                 }
-
+#endif
                 const Mat4& current = tracerObject->getAbsoluteTransformation();
                 Mat4 frame = Mat4::getIdentity();
                 frame.m[0] = right.x;     frame.m[1] = right.y;     frame.m[2] = right.z;
@@ -757,7 +850,8 @@ void GenericProjectile::handleUpdate(float dt, unsigned int flags)
     if (m_template->m_field1EC > 0.0f)
     {
         IPhysicsNode* const node = objectPhysicsNode(this);
-        if (node)
+        // ELF 0x08281D28/0x08281D6E; dedicated PE 0x005B28DE/0x005B290F /
+        // client PE 0x0061393E/0x0061396F dereference the cached node without a guard.
         {
             const Mat4& transform = getAbsoluteTransformation();
             Vec3 forward;
@@ -766,6 +860,11 @@ void GenericProjectile::handleUpdate(float dt, unsigned int flags)
             forward.z = transform.m[10];
 
             Vec3 velocity = node->getPositionalSpeed();
+#if DEDICATED && !defined(_MSC_VER)
+            Vec3 acceleration;
+            if (projectileAcceleration(velocity,forward,m_template->m_field1F0,m_template->m_field1EC,acceleration))
+                node->setPositionalAcceleration(acceleration);
+#else
             const float speed = sqrtf(velocity.x * velocity.x +
                                       velocity.y * velocity.y +
                                       velocity.z * velocity.z);
@@ -782,6 +881,7 @@ void GenericProjectile::handleUpdate(float dt, unsigned int flags)
                 acceleration.z = forward.z * m_template->m_field1EC;
                 node->setPositionalAcceleration(acceleration);
             }
+#endif
         }
     }
 }
@@ -1311,6 +1411,22 @@ void GenericProjectile::playTrailEffect()
     row2.x = basis.m[8]; row2.y = basis.m[9]; row2.z = basis.m[10];
 
     Vec3 row0;
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0x08285754..0x082859F3: both crosses feed their live values
+    // into the length; only the second near-one difference is spilled.
+    const auto right = projectile_frame::cross(projectile_frame::load(row1),
+                                                projectile_frame::load(row2));
+    row0 = projectile_frame::stored(right);
+    projectile_frame::normalise(row0, projectile_frame::lengthZYX(right), false);
+    const auto forward = projectile_frame::cross(projectile_frame::load(row0),
+                                                  projectile_frame::load(row1));
+    row2 = projectile_frame::stored(forward);
+    const auto squared = projectile_frame::add(projectile_frame::add(
+        projectile_frame::mul(forward.y, forward.y),
+        projectile_frame::mul(forward.x, forward.x)),
+        projectile_frame::mul(forward.z, forward.z));
+    projectile_frame::normalise(row2, squared, true);
+#else
     row0.x = row1.y * row2.z - row1.z * row2.y;
     row0.y = row1.z * row2.x - row1.x * row2.z;
     row0.z = row1.x * row2.y - row1.y * row2.x;
@@ -1320,6 +1436,7 @@ void GenericProjectile::playTrailEffect()
     row2.y = row0.z * row1.x - row1.z * row0.x;
     row2.z = row1.y * row0.x - row1.x * row0.y;
     normaliseVec3(row2);
+#endif
 
     basis.m[0] = row0.x; basis.m[1] = row0.y; basis.m[2] = row0.z;
     basis.m[8] = row2.x; basis.m[9] = row2.y; basis.m[10] = row2.z;

@@ -1,6 +1,8 @@
 // [TEMP] [CHOSEN, not recovered] Real console/receiver checks without engine startup.
 // Models input availability and authored descriptor state; it does not construct the GPU-owning
 // particle manager or exercise particle collection. Unused observer methods abort. Services live until exit.
+// This fixture is selected by the macOS console checks and uses POSIX process/file APIs.
+#if !defined(_WIN32)
 #include "../BF2/Core/ConsoleObjectMacro.h"
 #include "../BF2/Core/ClassManager.h"
 #include "../BF2/Core/EventManager.h"
@@ -80,7 +82,10 @@ extern IBase* squadManager;
 extern IBase* spawnManager;
 namespace io { extern IBase* inputDeviceManager; }
 namespace io { extern IBase* controlMapManager; }
-namespace world { extern IBase* heightmapCluster; }
+namespace world {
+extern IBase* heightmapCluster;
+ConsoleObjectList& objTemplFxConsoleObjects();
+}
 } }
 using namespace dice::hfe;
 using namespace dice::hfe::world;
@@ -222,6 +227,27 @@ template<class Template, class Descriptor> static void particleLight()
     propertyMetadata("isStaticSystem", 21, "bool");
     call("ObjectTemplate", "isStaticSystem", {"1"});
     check(call("ObjectTemplate", "isStaticSystem") == "1", "all four particle classes accept static flag");
+}
+
+template<class Template> static void particleReadRefusal()
+{
+    auto* particle = new Template;
+    objectTemplateManager->setActiveObjectTemplate(particle);
+    // ELF 0x0820DF10/0x0820E000 initialize +0x3C to null. The leaf initializers
+    // only replace it when ParticleSystemManager exists; no renderer is constructed here.
+    check(!particle->hasParticleSystemDescriptor(), "particle template starts without a descriptor");
+    for (const char* name : {"timeToLive", "randomTimeToLive", "emitSpeed", "QualityLevel",
+                             "LodDistance", "preWarmTime", "gravity", "gasCloudType"})
+    {
+        check(call("ObjectTemplate", name) == "Method is not active!",
+              "descriptor-less particle read uses the inactive console answer");
+        std::string output;
+        io::mainConsole->executeLine(std::string("ObjectTemplate.") + name, output,
+                                    false, false, false, false, true);
+        check(output == "Method is not active!", "particle read refusal reaches console dispatch");
+    }
+    check(call("ObjectTemplate", "timeToLive", {"3"}).empty(), "descriptor-less setter still accepts input");
+    check(call("ObjectTemplate", "emitterType") == "Standard", "local emitter type remains readable");
 }
 struct Device : io::IAdvancedInputDevice
 {
@@ -1122,7 +1148,8 @@ int main()
                             "world.objTemplFx", "world.object", "world.objectManager", "tool.moduleToolObject",
                             "world.physics", "world.physics.collisionManager", "world.physics.heightmap", "hfe.gameLogic",
                             "menu.swiffHost", "hfe.ai.kitTemplate"})
-        mainConsoleObjects->registerConsoleObjects(consoleBindingList(tag));
+        mainConsoleObjects->registerConsoleObjects(std::string(tag) == "world.objTemplFx"
+            ? world::objTemplFxConsoleObjects() : consoleBindingList(tag));
 
     console_bf_bindings::run(check);
 
@@ -1413,6 +1440,11 @@ int main()
     }
     check(descriptor->getNearCullingEnable(), "near flag reaches typed renderer descriptor slot");
     check(descriptor->getIsStaticSystem(), "static flag reaches typed renderer descriptor slot");
+    particleReadRefusal<ParticleSystemEmitterTemplate>();
+    particleReadRefusal<SpriteParticleSystemTemplate>();
+    particleReadRefusal<MeshParticleSystemTemplate>();
+    particleReadRefusal<TrailSystemTemplate>();
+    particleReadRefusal<NonScreenAlignedParticleSystemTemplate>();
     particleLight<SpriteParticleSystemTemplate, geom::SaveDescriptor0>();
     particleLight<MeshParticleSystemTemplate, geom::SaveDescriptor1>();
     particleLight<TrailSystemTemplate, geom::SaveDescriptor2>();
@@ -1590,3 +1622,4 @@ int main()
     std::printf("console bindings: %d checks, %d failures\n", checks, failures);
     return failures ? 1 : 0;
 }
+#endif

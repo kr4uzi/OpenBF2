@@ -42,6 +42,7 @@ public:
     ~RefillPlayerFixture();
     dice::hfe::world::IPlayer* get() const;
     unsigned int calls() const;
+    void defaultVehicleAnswer(dice::hfe::world::IObject* (*)(void*), void* context);
 private:
     struct State; State* m_state;
     RefillPlayerFixture(const RefillPlayerFixture&)=delete;

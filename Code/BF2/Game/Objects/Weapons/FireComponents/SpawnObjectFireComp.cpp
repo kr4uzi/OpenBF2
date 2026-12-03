@@ -182,7 +182,9 @@ bool SpawnObjectFireComp::isSelectable() const
     // Dedicated PE 0x005AE65E..0x005AE6B9: store z*z+y*y+x*x
     // before normalizing; retain the later root and complete zero-lane dot.
     const auto input=projectile_frame::load(direction);
-    const float squared=bf2x87::store(projectile_frame::lengthZYX(input));
+    const float squared=bf2x87::store(bf2x87::add(
+        bf2x87::add(bf2x87::mul(input.z,input.z),bf2x87::mul(input.y,input.y)),
+        bf2x87::mul(input.x,input.x)));
     projectile_frame::normalisePe(direction);
     const auto verticalSpeed=bf2x87::mul(bf2x87::squareRoot(bf2x87::wide(squared)),
         bf2x87::add(bf2x87::add(bf2x87::mul(bf2x87::wide(direction.z),bf2x87::wide(0)),

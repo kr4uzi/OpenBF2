@@ -41,7 +41,7 @@ Ledger and citation seeds are also checked directly against one another before o
 
 | Enabled classes | Holdout | Class | Pairs produced | Checked | Agreeing | Agreement |
 | --- | --- | --- | --- | --- | --- | --- |
-| direct cross-check | ledger | citation | 232 | 49 | 47 | 95.918% |
+| direct cross-check | ledger | citation | 233 | 49 | 47 | 95.918% |
 | direct cross-check | citation | ledger | 1,203 | 49 | 47 | 95.918% |
 | single-string diagnostic | ledger | string | 5,042 | 105 | 102 | 97.143% |
 | single-string diagnostic | citation | string | 5,042 | 39 | 39 | 100.000% |
@@ -88,9 +88,9 @@ Ledger and citation seeds are also checked directly against one another before o
 | console+string+slots | console | slots | 530 | 0 | 0 | unmeasured |
 | console+string+slots | console / BF2.exe | slots | 450 | 0 | 0 | unmeasured |
 | console+string+slots | console / Bf2_w32ded.exe | slots | 80 | 0 | 0 | unmeasured |
-| console+string+slots | fifth (seed 150) | slots | 4,917 | 71 | 71 | 100.000% |
-| console+string+slots | fifth (seed 150) / BF2.exe | slots | 2,775 | 54 | 54 | 100.000% |
-| console+string+slots | fifth (seed 150) / Bf2_w32ded.exe | slots | 2,142 | 17 | 17 | 100.000% |
+| console+string+slots | fifth (seed 150) | slots | 4,930 | 72 | 72 | 100.000% |
+| console+string+slots | fifth (seed 150) / BF2.exe | slots | 2,774 | 53 | 53 | 100.000% |
+| console+string+slots | fifth (seed 150) / Bf2_w32ded.exe | slots | 2,156 | 19 | 19 | 100.000% |
 | console+string+slots | bound targets BF2.exe | console | 94 | 24 | 24 | 100.000% |
 | console+string+slots | bound targets Bf2_w32ded.exe | console | 56 | 4 | 4 | 100.000% |
 | console+string+slots+shared | ledger | console | 7,365 | 3 | 3 | 100.000% |
@@ -147,9 +147,9 @@ Ledger and citation seeds are also checked directly against one another before o
 | console+string+slots+inheritance | console | inheritance | 0 | 0 | 0 | unmeasured |
 | console+string+slots+inheritance | console / BF2.exe | inheritance | 0 | 0 | 0 | unmeasured |
 | console+string+slots+inheritance | console / Bf2_w32ded.exe | inheritance | 0 | 0 | 0 | unmeasured |
-| console+string+slots+inheritance | fifth (seed 150) | slots | 4,917 | 71 | 71 | 100.000% |
-| console+string+slots+inheritance | fifth (seed 150) / BF2.exe | slots | 2,775 | 54 | 54 | 100.000% |
-| console+string+slots+inheritance | fifth (seed 150) / Bf2_w32ded.exe | slots | 2,142 | 17 | 17 | 100.000% |
+| console+string+slots+inheritance | fifth (seed 150) | slots | 4,930 | 72 | 72 | 100.000% |
+| console+string+slots+inheritance | fifth (seed 150) / BF2.exe | slots | 2,774 | 53 | 53 | 100.000% |
+| console+string+slots+inheritance | fifth (seed 150) / Bf2_w32ded.exe | slots | 2,156 | 19 | 19 | 100.000% |
 | console+string+slots+inheritance | fifth (seed 150) | inheritance | 0 | 0 | 0 | unmeasured |
 | console+string+slots+inheritance | fifth (seed 150) / BF2.exe | inheritance | 0 | 0 | 0 | unmeasured |
 | console+string+slots+inheritance | fifth (seed 150) / Bf2_w32ded.exe | inheritance | 0 | 0 | 0 | unmeasured |
@@ -178,9 +178,9 @@ Ledger and citation seeds are also checked directly against one another before o
 | console+string+slots+lifetime | console | lifetime | 69 | 0 | 0 | unmeasured |
 | console+string+slots+lifetime | console / BF2.exe | lifetime | 37 | 0 | 0 | unmeasured |
 | console+string+slots+lifetime | console / Bf2_w32ded.exe | lifetime | 32 | 0 | 0 | unmeasured |
-| console+string+slots+lifetime | fifth (seed 150) | slots | 4,917 | 71 | 71 | 100.000% |
-| console+string+slots+lifetime | fifth (seed 150) / BF2.exe | slots | 2,775 | 54 | 54 | 100.000% |
-| console+string+slots+lifetime | fifth (seed 150) / Bf2_w32ded.exe | slots | 2,142 | 17 | 17 | 100.000% |
+| console+string+slots+lifetime | fifth (seed 150) | slots | 4,930 | 72 | 72 | 100.000% |
+| console+string+slots+lifetime | fifth (seed 150) / BF2.exe | slots | 2,774 | 53 | 53 | 100.000% |
+| console+string+slots+lifetime | fifth (seed 150) / Bf2_w32ded.exe | slots | 2,156 | 19 | 19 | 100.000% |
 | console+string+slots+lifetime | fifth (seed 150) | lifetime | 69 | 0 | 0 | unmeasured |
 | console+string+slots+lifetime | fifth (seed 150) / BF2.exe | lifetime | 37 | 0 | 0 | unmeasured |
 | console+string+slots+lifetime | fifth (seed 150) / Bf2_w32ded.exe | lifetime | 32 | 0 | 0 | unmeasured |
@@ -209,9 +209,9 @@ Ledger and citation seeds are also checked directly against one another before o
 | console+string+slots+members | console | members | 3 | 0 | 0 | unmeasured |
 | console+string+slots+members | console / BF2.exe | members | 3 | 0 | 0 | unmeasured |
 | console+string+slots+members | console / Bf2_w32ded.exe | members | 0 | 0 | 0 | unmeasured |
-| console+string+slots+members | fifth (seed 150) | slots | 4,917 | 71 | 71 | 100.000% |
-| console+string+slots+members | fifth (seed 150) / BF2.exe | slots | 2,775 | 54 | 54 | 100.000% |
-| console+string+slots+members | fifth (seed 150) / Bf2_w32ded.exe | slots | 2,142 | 17 | 17 | 100.000% |
+| console+string+slots+members | fifth (seed 150) | slots | 4,930 | 72 | 72 | 100.000% |
+| console+string+slots+members | fifth (seed 150) / BF2.exe | slots | 2,774 | 53 | 53 | 100.000% |
+| console+string+slots+members | fifth (seed 150) / Bf2_w32ded.exe | slots | 2,156 | 19 | 19 | 100.000% |
 | console+string+slots+members | fifth (seed 150) | members | 3 | 0 | 0 | unmeasured |
 | console+string+slots+members | fifth (seed 150) / BF2.exe | members | 3 | 0 | 0 | unmeasured |
 | console+string+slots+members | fifth (seed 150) / Bf2_w32ded.exe | members | 0 | 0 | 0 | unmeasured |
@@ -240,11 +240,11 @@ Ledger and citation seeds are also checked directly against one another before o
 | console+string+slots+bridge | console | bridge | 64 | 0 | 0 | unmeasured |
 | console+string+slots+bridge | console / BF2.exe | bridge | 64 | 0 | 0 | unmeasured |
 | console+string+slots+bridge | console / Bf2_w32ded.exe | bridge | 0 | 0 | 0 | unmeasured |
-| console+string+slots+bridge | fifth (seed 150) | slots | 4,996 | 115 | 115 | 100.000% |
-| console+string+slots+bridge | fifth (seed 150) / BF2.exe | slots | 2,854 | 98 | 98 | 100.000% |
-| console+string+slots+bridge | fifth (seed 150) / Bf2_w32ded.exe | slots | 2,142 | 17 | 17 | 100.000% |
-| console+string+slots+bridge | fifth (seed 150) | bridge | 329 | 53 | 53 | 100.000% |
-| console+string+slots+bridge | fifth (seed 150) / BF2.exe | bridge | 329 | 53 | 53 | 100.000% |
+| console+string+slots+bridge | fifth (seed 150) | slots | 5,016 | 119 | 119 | 100.000% |
+| console+string+slots+bridge | fifth (seed 150) / BF2.exe | slots | 2,860 | 100 | 100 | 100.000% |
+| console+string+slots+bridge | fifth (seed 150) / Bf2_w32ded.exe | slots | 2,156 | 19 | 19 | 100.000% |
+| console+string+slots+bridge | fifth (seed 150) | bridge | 333 | 57 | 57 | 100.000% |
+| console+string+slots+bridge | fifth (seed 150) / BF2.exe | bridge | 333 | 57 | 57 | 100.000% |
 | console+string+slots+bridge | fifth (seed 150) / Bf2_w32ded.exe | bridge | 0 | 0 | 0 | unmeasured |
 | console+string+slots+bridge | bound targets BF2.exe | console | 94 | 24 | 24 | 100.000% |
 | console+string+slots+bridge | bound targets Bf2_w32ded.exe | console | 56 | 4 | 4 | 100.000% |
@@ -265,10 +265,10 @@ Ledger and citation seeds are also checked directly against one another before o
 | console+string+slots+calls | console / BF2.exe | slots | 454 | 0 | 0 | unmeasured |
 | console+string+slots+calls | console / Bf2_w32ded.exe | slots | 80 | 0 | 0 | unmeasured |
 | console+string+slots+calls | console | calls | 516 | 0 | 0 | unmeasured |
-| console+string+slots+calls | fifth (seed 150) | slots | 4,917 | 71 | 71 | 100.000% |
-| console+string+slots+calls | fifth (seed 150) / BF2.exe | slots | 2,775 | 54 | 54 | 100.000% |
-| console+string+slots+calls | fifth (seed 150) / Bf2_w32ded.exe | slots | 2,142 | 17 | 17 | 100.000% |
-| console+string+slots+calls | fifth (seed 150) | calls | 972 | 21 | 18 | 85.714% |
+| console+string+slots+calls | fifth (seed 150) | slots | 4,930 | 72 | 72 | 100.000% |
+| console+string+slots+calls | fifth (seed 150) / BF2.exe | slots | 2,774 | 53 | 53 | 100.000% |
+| console+string+slots+calls | fifth (seed 150) / Bf2_w32ded.exe | slots | 2,156 | 19 | 19 | 100.000% |
+| console+string+slots+calls | fifth (seed 150) | calls | 968 | 21 | 18 | 85.714% |
 | console+string+slots+calls | bound targets BF2.exe | console | 94 | 24 | 24 | 100.000% |
 | console+string+slots+calls | bound targets Bf2_w32ded.exe | console | 56 | 4 | 4 | 100.000% |
 | console+string+slots+pair | ledger | console | 7,365 | 3 | 3 | 100.000% |
@@ -288,10 +288,10 @@ Ledger and citation seeds are also checked directly against one another before o
 | console+string+slots+pair | console / BF2.exe | slots | 450 | 0 | 0 | unmeasured |
 | console+string+slots+pair | console / Bf2_w32ded.exe | slots | 80 | 0 | 0 | unmeasured |
 | console+string+slots+pair | console | pair | 200 | 7 | 7 | 100.000% |
-| console+string+slots+pair | fifth (seed 150) | slots | 5,012 | 123 | 123 | 100.000% |
-| console+string+slots+pair | fifth (seed 150) / BF2.exe | slots | 2,870 | 106 | 106 | 100.000% |
-| console+string+slots+pair | fifth (seed 150) / Bf2_w32ded.exe | slots | 2,142 | 17 | 17 | 100.000% |
-| console+string+slots+pair | fifth (seed 150) | pair | 601 | 90 | 90 | 100.000% |
+| console+string+slots+pair | fifth (seed 150) | slots | 5,026 | 124 | 124 | 100.000% |
+| console+string+slots+pair | fifth (seed 150) / BF2.exe | slots | 2,870 | 105 | 105 | 100.000% |
+| console+string+slots+pair | fifth (seed 150) / Bf2_w32ded.exe | slots | 2,156 | 19 | 19 | 100.000% |
+| console+string+slots+pair | fifth (seed 150) | pair | 597 | 88 | 88 | 100.000% |
 | console+string+slots+pair | bound targets BF2.exe | console | 94 | 24 | 24 | 100.000% |
 | console+string+slots+pair | bound targets Bf2_w32ded.exe | console | 56 | 4 | 4 | 100.000% |
 | console+string+slots | ledger | console | 7,365 | 3 | 3 | 100.000% |
@@ -308,9 +308,9 @@ Ledger and citation seeds are also checked directly against one another before o
 | console+string+slots | console | slots | 530 | 0 | 0 | unmeasured |
 | console+string+slots | console / BF2.exe | slots | 450 | 0 | 0 | unmeasured |
 | console+string+slots | console / Bf2_w32ded.exe | slots | 80 | 0 | 0 | unmeasured |
-| console+string+slots | fifth (seed 150) | slots | 4,917 | 71 | 71 | 100.000% |
-| console+string+slots | fifth (seed 150) / BF2.exe | slots | 2,775 | 54 | 54 | 100.000% |
-| console+string+slots | fifth (seed 150) / Bf2_w32ded.exe | slots | 2,142 | 17 | 17 | 100.000% |
+| console+string+slots | fifth (seed 150) | slots | 4,930 | 72 | 72 | 100.000% |
+| console+string+slots | fifth (seed 150) / BF2.exe | slots | 2,774 | 53 | 53 | 100.000% |
+| console+string+slots | fifth (seed 150) / Bf2_w32ded.exe | slots | 2,156 | 19 | 19 | 100.000% |
 | console+string+slots | bound targets BF2.exe | console | 94 | 24 | 24 | 100.000% |
 | console+string+slots | bound targets Bf2_w32ded.exe | console | 56 | 4 | 4 | 100.000% |
 | fixed-point slots | ledger | slots | 6,926 | 15 | 15 | 100.000% |
@@ -322,9 +322,9 @@ Ledger and citation seeds are also checked directly against one another before o
 | fixed-point slots | console | slots | 530 | 0 | 0 | unmeasured |
 | fixed-point slots | console / BF2.exe | slots | 450 | 0 | 0 | unmeasured |
 | fixed-point slots | console / Bf2_w32ded.exe | slots | 80 | 0 | 0 | unmeasured |
-| fixed-point slots | fifth (seed 150) | slots | 4,917 | 71 | 71 | 100.000% |
-| fixed-point slots | fifth (seed 150) / BF2.exe | slots | 2,775 | 54 | 54 | 100.000% |
-| fixed-point slots | fifth (seed 150) / Bf2_w32ded.exe | slots | 2,142 | 17 | 17 | 100.000% |
+| fixed-point slots | fifth (seed 150) | slots | 4,930 | 72 | 72 | 100.000% |
+| fixed-point slots | fifth (seed 150) / BF2.exe | slots | 2,774 | 53 | 53 | 100.000% |
+| fixed-point slots | fifth (seed 150) / Bf2_w32ded.exe | slots | 2,156 | 19 | 19 | 100.000% |
 | fixed-point shared | ledger | shared | 14 | 2 | 1 | 50.000% |
 | fixed-point shared | ledger / BF2.exe | shared | 13 | 2 | 1 | 50.000% |
 | fixed-point shared | ledger / Bf2_w32ded.exe | shared | 1 | 0 | 0 | unmeasured |
@@ -382,8 +382,8 @@ Ledger and citation seeds are also checked directly against one another before o
 | fixed-point bridge | console | bridge | 64 | 0 | 0 | unmeasured |
 | fixed-point bridge | console / BF2.exe | bridge | 64 | 0 | 0 | unmeasured |
 | fixed-point bridge | console / Bf2_w32ded.exe | bridge | 0 | 0 | 0 | unmeasured |
-| fixed-point bridge | fifth (seed 150) | bridge | 329 | 53 | 53 | 100.000% |
-| fixed-point bridge | fifth (seed 150) / BF2.exe | bridge | 329 | 53 | 53 | 100.000% |
+| fixed-point bridge | fifth (seed 150) | bridge | 333 | 57 | 57 | 100.000% |
+| fixed-point bridge | fifth (seed 150) / BF2.exe | bridge | 333 | 57 | 57 | 100.000% |
 | fixed-point bridge | fifth (seed 150) / Bf2_w32ded.exe | bridge | 0 | 0 | 0 | unmeasured |
 
 ## Class tables without RTTI
@@ -615,13 +615,13 @@ Unexplained disagreements leave the physical function unnamed and remove whole w
 
 | Iteration | Client tables | Dedicated tables | Client names | Dedicated names | Client class-rule names | Dedicated class-rule names |
 | --- | --- | --- | --- | --- | --- | --- |
-| 0 | 1,802 | 1,645 | 5,646 | 3,959 | 3,980 | 3,332 |
-| 1 | 1,802 | 1,645 | 5,646 | 3,959 | 3,980 | 3,332 |
+| 0 | 1,802 | 1,645 | 5,646 | 3,960 | 3,980 | 3,332 |
+| 1 | 1,802 | 1,645 | 5,646 | 3,960 | 3,980 | 3,332 |
 
 
 Fixed-point remeasurement uses the unchanged ledger/citation/console/fifth truth pools. Distinct checks count each image/address once across all trials. Lifetime requires at least 30 distinct checks and 99% in every nonempty trial; receiver members require 100.
 
-`slots`: 84 distinct checks; admitted.
+`slots`: 85 distinct checks; admitted.
 
 `shared`: 2 distinct checks; quarantined.
 

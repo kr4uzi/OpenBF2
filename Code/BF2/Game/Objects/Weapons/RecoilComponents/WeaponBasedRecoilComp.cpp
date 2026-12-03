@@ -288,20 +288,20 @@ void WeaponBasedRecoilComp::updateComponent(float, unsigned int)
     m_initObject->setRelativeTransformation(transform);
 }
 
-// , 493 B.  Ordering is significant: wake/apply force and the
+// ELF 0x0827EAB0; dedicated PE 0x005A8E40. Ordering is significant: wake/apply force and the
 // optional explosion precede the saved-relative-position snapshot and both timer writes; the PCO
 // walk and camera impulse come last.
 void WeaponBasedRecoilComp::postFire(WeaponFireEvent& event)
 {
     IObject* const root = getRootParent(m_initObject);
-    const float force = m_weaponTemplate->getRecoilForce();
-    if (force > 0.0f)
+    if (m_weaponTemplate->getRecoilForce() > 0.0f)
     {
         IPhysicsNode* const physics = static_cast<IPhysicsNode*>(
             object_detail::LayoutAccess::physicsNode(root));
         physics->setIsAwake();
 
         const Mat4& transform = m_initObject->getAbsoluteTransformation();
+        const float force = m_weaponTemplate->getRecoilForce();
         Vec3 acceleration;
         acceleration.x = -transform.m[8] * force;
         acceleration.y = -transform.m[9] * force;
@@ -309,12 +309,14 @@ void WeaponBasedRecoilComp::postFire(WeaponFireEvent& event)
         physics->addAccelerationAtAbsolutePosition(
             m_initObject->getAbsolutePosition(), acceleration);
 
-        if (force > 5.0f)
+        const float explosionForce = m_weaponTemplate->getRecoilForce();
+        if (explosionForce > 5.0f)
         {
-            const float explosionRadius = force > 12.0f ? 12.0f : force;
+            const float explosionRadius = explosionForce > 12.0f ? 12.0f : explosionForce;
+            const Vec3& position = m_initObject->getAbsolutePosition();
             GameLogicExplosion::handleExplosion(
-                m_initObject->getAbsolutePosition(), explosionRadius, 0, 0.0f,
-                0, 0, 0, 0, 0, force, 0, 0, 1.0f, true, false);
+                position, explosionRadius, 0, 0.0f,
+                0, 0, 0, 0, 0, m_weaponTemplate->getRecoilForce(), 0, 0, 1.0f, true, false);
         }
     }
 
@@ -336,10 +338,12 @@ void WeaponBasedRecoilComp::postFire(WeaponFireEvent& event)
     m_returnEndTick = m_recoilEndTick + returnTicks;
 
     IPlayerControlObject* pco = 0;
-    for (IObject* object = m_initObject; object && !pco; object = object->getParent())
+    for (IObject* object = m_initObject; object; object = object_detail::LayoutAccess::parent(object))
     {
         pco = static_cast<IPlayerControlObject*>(
             object->queryInterface(IID_IPlayerControlObject));
+        if (pco)
+            break;
     }
 
     if (pco)

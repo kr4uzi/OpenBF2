@@ -3,7 +3,9 @@
 
 [CHOSEN, not recovered] Bookkeeping only. Original images and read-only Ghidra
 exports remain external evidence inputs; no disposable CSV is an input prerequisite.
-BF2_RETAIL_GAME_DIR must name the original Windows 1.50 installation.
+BF2_RETAIL_GAME_DIR must name the original Windows 1.50 installation. Regeneration
+reads those external images and exports, and srv_ledger.py records git rev-parse
+HEAD in the generated ledger. --log-dir controls logs, not evidence input paths.
 """
 import argparse
 import os
@@ -18,7 +20,8 @@ def main():
     parser.add_argument("--pe-export", required=True, type=Path)
     parser.add_argument("--pe-evidence", required=True, type=Path)
     parser.add_argument("--renderer-export", required=True, type=Path)
-    parser.add_argument("--log-dir", type=Path, default=Path("out/build/server-recovery"))
+    parser.add_argument("--log-dir", type=Path, default=Path("out/tracks"),
+                        help="log destination, relative to the worktree or absolute (may be outside it); external evidence is still read")
     parser.add_argument("--start-at", help="resume at this step after its prerequisites passed for unchanged inputs")
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[2]

@@ -2588,9 +2588,12 @@ endif()
 # [TEMP] [CHOSEN, not recovered] Retail constants, the AI constructor and UAV numeric arms,
 # without devices. Retire when these cases enter the retail reference suite.
 set(bf2_degree_check_arms native)
-if(NOT MSVC)
+if(MSVC)
+    list(APPEND bf2_degree_check_arms dedicated)
+else()
     list(APPEND bf2_degree_check_arms float soft)
 endif()
+set(bf2_degree_check_targets)
 foreach(bf2_degree_arm IN LISTS bf2_degree_check_arms)
     if(bf2_degree_arm STREQUAL "native")
         set(bf2_degree_target bf2_degree_constants_check)
@@ -2602,13 +2605,21 @@ foreach(bf2_degree_arm IN LISTS bf2_degree_check_arms)
         "${BF2_ROOT}/AI/AIDLL/AI/AIBotActionPlan/Aimer.cpp")
     bf2_configure_cpp_target(${bf2_degree_target})
     bf2_set_platform_compat(${bf2_degree_target})
-    bf2_set_image(${bf2_degree_target} 0)
+    list(APPEND bf2_degree_check_targets ${bf2_degree_target})
+    if(bf2_degree_arm STREQUAL "dedicated")
+        bf2_set_image(${bf2_degree_target} 1)
+    else()
+        bf2_set_image(${bf2_degree_target} 0)
+    endif()
     if(bf2_degree_arm STREQUAL "float")
         target_compile_definitions(${bf2_degree_target} PRIVATE BF2_TEST_CLIENT_FLOAT=1)
     elseif(bf2_degree_arm STREQUAL "soft")
         target_compile_definitions(${bf2_degree_target} PRIVATE BF2_TEST_SOFT_EXTENDED=1)
     endif()
     if(MSVC)
+        # [TEMP] Resolve references in Aimer's unused COMDATs before MSVC dead-strips them.
+        target_sources(${bf2_degree_target} PRIVATE
+            "${BF2_ROOT}/Core/Debug.cpp" "${BF2_ROOT}/Core/StringUtil.cpp")
         target_compile_options(${bf2_degree_target} PRIVATE /Gy /Gw)
         target_link_options(${bf2_degree_target} PRIVATE /OPT:REF)
     else()
@@ -4391,6 +4402,7 @@ if(BUILD_TESTING AND MSVC)
             bf2_terrain_shader_source_check
             bf2_online_services_check
             bf2_net_monitor_check
+            ${bf2_degree_check_targets}
         WORKING_DIRECTORY "${CMAKE_BINARY_DIR}"
         USES_TERMINAL
         VERBATIM

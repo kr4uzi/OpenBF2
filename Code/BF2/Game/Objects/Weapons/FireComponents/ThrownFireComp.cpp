@@ -417,14 +417,10 @@ bool ThrownFireComp::launchProjectile()
         if (randomRotationSpeed > 0.0f)
         {
             Random random;
-#if DEDICATED && !defined(_MSC_VER)
-            // ELF 0x0826FA59..0x0826FA70 masks the initial high half before
-            // the first Lehmer step. Both draws use only this local copy;
-            // the projectile's +0x10 word is never written in this arm.
+            // ELF 0x0826FA67; client PE 0x0061032E; dedicated PE 0x005AF4EE:
+            // all three mask the initial high bit before the first Lehmer step.
+            // Both draws use a local copy; the projectile seed is not written back.
             random.m_seed = projectile->getObjectId() & 0x7fffffffu;
-#else
-            random.m_seed = projectile->getObjectId();
-#endif
 
             const unsigned int firstRaw = random.getRaw();
 #if DEDICATED && !defined(_MSC_VER)

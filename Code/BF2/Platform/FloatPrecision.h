@@ -83,6 +83,8 @@ inline float sub(double a, double b)
     return result;
 #else
     // FSUB propagates a NaN subtrahend with its own sign; FADD(a,-b) does not.
+    // [CHOSEN, not recovered] When both operands are NaN this carrier can retain
+    // the first payload; x87 selects the larger significand. NaN-bit parity is unverified.
     return storeRounded(oddDifference(a,b));
 #endif
 }

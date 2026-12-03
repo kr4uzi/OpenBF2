@@ -9,6 +9,9 @@
 #include "../../BF2/Game/Objects/Weapons/FireComponents/ThrownFireComp.h"
 #include "../../BF2/Game/Objects/Weapons/RecoilComponents/WeaponBasedRecoilComp.h"
 #include "../../BF2/Game/Objects/Projectiles/FollowComponents/DefaultFollowComp.h"
+#include "../../BF2/Game/Objects/Projectiles/DetonationComponents/DefaultDetonationComp.h"
+#include "../../BF2/Game/Objects/Base/Camera.h"
+#include "../../BF2/Game/Objects/Weapons/RecoilComponents/SoldierBasedRecoilComp.h"
 namespace retail_seam {
 struct AmmoState {
     std::vector<int> magazines; // ELF +0x14
@@ -27,6 +30,8 @@ void setAmmoTicks(dice::hfe::world::AmmoCompTemplate&, int reload, int first, in
 struct WeaponHeatState { float heat, baseline; int tick; }; // ELF +0x1A0, +0x1A4, +0x1A8
 void setWeaponHeat(dice::hfe::world::GenericFireArm&, const WeaponHeatState&);
 WeaponHeatState weaponHeat(const dice::hfe::world::GenericFireArm&);
+// Borrow the player in the real getPlayerByForce handle; clear before its destruction.
+void setWeaponForcedPlayer(dice::hfe::world::GenericFireArm&, dice::hfe::world::IPlayer*);
 struct ReplenishingState {
     bool stopped, releaseRequired; // ELF +0x6C, +0x6D
     float refreshTimer; // +0x74
@@ -60,6 +65,17 @@ void setWeaponRecoilState(dice::hfe::world::WeaponBasedRecoilComp&, const Weapon
 WeaponRecoilState weaponRecoilState(const dice::hfe::world::WeaponBasedRecoilComp&);
 // Set the stored periods directly, independently of the console speed setters.
 void setWeaponRecoilPeriods(dice::hfe::world::WeaponBasedRecoilCompTemplate&, float recoil, float returning);
+struct CameraRecoilState {
+    int viewMode; // ELF +0x1B8
+    bool update; // +0x2F4
+    float speed, size, horizontal; // +0x2F8, +0x2FC, +0x310
+};
+void setCameraRecoilState(dice::hfe::world::Camera&, const CameraRecoilState&);
+CameraRecoilState cameraRecoilState(const dice::hfe::world::Camera&);
+// Raw graph inputs avoid setter-triggered recalculation between replay fields.
+void setSoldierRecoilGraph(dice::hfe::world::SoldierBasedRecoilCompTemplate&,
+                           int frames, float exponent, float movement, bool goBack);
+void calculateSoldierRecoilGraph(dice::hfe::world::SoldierBasedRecoilCompTemplate&);
 struct FollowState {
     float yaw, pitch, initialSpeed; // ELF +0x1C, +0x20, +0x2C
     dice::hfe::Vec3 previousSpeed; // +0x34
@@ -69,8 +85,28 @@ struct FollowState {
 void setFollowState(dice::hfe::world::DefaultFollowComp&, const FollowState&);
 FollowState followState(const dice::hfe::world::DefaultFollowComp&);
 bool followTarget(dice::hfe::world::DefaultFollowComp&, dice::hfe::world::IObject*);
+struct DetonationState {
+    float pollTimer, triggerTimer; // ELF +0x24, +0x28
+    bool radiusTriggered; // +0x2C
+    float armingTimer; // +0x30
+};
+void setDetonationState(dice::hfe::world::DefaultDetonationComp&, const DetonationState&);
+DetonationState detonationState(const dice::hfe::world::DefaultDetonationComp&);
+bool checkDetonationTarget(dice::hfe::world::DefaultDetonationComp&, dice::hfe::world::IObject*);
 // Mutate only the right/up xyz rows; the full body is still driven by followTarget above.
 void followHorizontalBasis(dice::hfe::Mat4&);
+#if DEDICATED && !defined(_MSC_VER)
+struct FollowIntermediates {
+    dice::hfe::Vec3 initialDirection, predictedPosition, direction;
+    float arrivalTime, distance; // ELF locals -0x184 and -0x188
+};
+// The caller supplies both target-position callback answers and sampled velocities.
+// Predicted position corresponds to ELF -0x78..-0x70; node-present path only.
+FollowIntermediates followIntermediates(const dice::hfe::Vec3& origin,
+    const dice::hfe::Vec3& firstTarget, const dice::hfe::Vec3& secondTarget,
+    const dice::hfe::Vec3& projectileVelocity, const dice::hfe::Vec3& targetVelocity,
+    float predictionFactor);
+#endif
 // launchThrown executes FireComp::launchProjectile(-1) first. For tail-only replay,
 // use batchSize=0, preseed getFiredProjectiles(), and override getProjectileOrigin.
 // Owner/projectile/template are borrowed and must outlive the component.

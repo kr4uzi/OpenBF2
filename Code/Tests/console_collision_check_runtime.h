@@ -25,16 +25,17 @@ struct Observation
     Vec3 a, b, label;
     float duration, width;
     unsigned colour;
-    bool clearedMap, correctName;
+    bool clearedMap, correctName, skippedOutput;
 };
 struct Mesh : world::CollisionMesh
 {
     Observation& observed;
+    bool present = true;
     explicit Mesh(Observation& value) : CollisionMesh(static_cast<world::CollisionMeshTemplate*>(nullptr)), observed(value) {}
     world::CollisionFace faces[3] = {{0,1,2,0}, {1,0,3,0}, {0,1,4,0}};
     Vec3 vertices[5] = {{0,-2,0}, {1,-3,0}, {0,-4,1}, {0,-5,2}, {0,-6,3}};
     void read(int value) { if (observed.readCount < 8) observed.reads[observed.readCount++] = value; }
-    bool hasLod(int lod) override { read(10 + lod); return true; }
+    bool hasLod(int lod) override { read(present ? 10 + lod : -10 - lod); return present; }
     int getFaceCount(int lod) override { read(20 + lod); return 3; }
     const void* getFaceVector(int lod) override { read(30 + lod); return faces; }
     const void* getVertexVector(int lod) override { read(40 + lod); return vertices; }
@@ -117,6 +118,15 @@ template<class Check> void run(Check check)
     object->transform.m[12] = 10; object->transform.m[13] = 20; object->transform.m[14] = 30;
     world::object_detail::LayoutAccess::collisionMesh(object) = static_cast<world::ICollisionMesh*>(mesh);
     objects->objects[1] = object;
+    // [TEMP] Owner-approved retail fix, ELF 0x085820E4 -> 0x08582BFE;
+    // PE 0x004806D2 / client 0x00536AD6. A missing LOD precedes the valid mesh.
+    auto* missingMesh = new Mesh(*observed);
+    missingMesh->present = false;
+    auto* missingTemplate = new world::SimpleObjectTemplate;
+    missingTemplate->setName("missing collision lod");
+    auto* missingObject = new Object(missingTemplate);
+    world::object_detail::LayoutAccess::collisionMesh(missingObject) = static_cast<world::ICollisionMesh*>(missingMesh);
+    objects->objects[0] = missingObject;
     auto* drawer = new Drawer(objects, *observed);
     world::objectManager = objects;
     ai::CommonSingletonServer::m_iDPStaticCreator = drawer;
@@ -134,6 +144,13 @@ template<class Check> void run(Check check)
         std::signal(SIGBUS, [](int) { _exit(77); });
         std::string arg("2");
         command->execute(&arg, 1);
+        std::vector<std::string> lines;
+        io::OldConsole* const console = io::g_executingConsole ? io::g_executingConsole : io::mainConsole;
+        console->getLines(100, lines);
+        std::string output;
+        for (const auto& line : lines) output += line + '\n';
+        observed->skippedOutput = output.find("Checking collision mesh missing collision lod on lodlevel 2") != std::string::npos
+            && output.find("Skipping collision mesh: requested LOD is not available.") != std::string::npos;
         // Exercise the summary-only path as well after the callback cleared the map.
         command->execute(&arg, 1);
         _exit(0);
@@ -141,8 +158,10 @@ template<class Check> void run(Check check)
     int status = 0;
     check(child > 0 && waitpid(child, &status, 0) == child && WIFEXITED(status) && WEXITSTATUS(status) == 0,
           "CollisionCheck returns after populated and empty-map checks with an unopened report");
-    check(observed->readCount == 4 && observed->reads[0] == 12 && observed->reads[1] == 22 &&
-          observed->reads[2] == 32 && observed->reads[3] == 42, "CollisionCheck preserves LOD and query order");
+    check(observed->readCount == 5 && observed->reads[0] == -12 && observed->reads[1] == 12 &&
+          observed->reads[2] == 22 && observed->reads[3] == 32 && observed->reads[4] == 42,
+          "CollisionCheck visits the missing LOD then checks the valid mesh in query order");
+    check(observed->skippedOutput, "CollisionCheck reports the skipped mesh name, LOD and reason to the console");
     check(observed->lines == 1 && observed->texts == 1 && observed->clearedMap,
           "third edge use reports once and survives a callback clearing the source map");
     check(observed->a.x == 11 && observed->a.y == 17 && observed->a.z == 30 &&
