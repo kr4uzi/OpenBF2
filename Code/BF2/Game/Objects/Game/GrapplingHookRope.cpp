@@ -603,9 +603,14 @@ void GrapplingHookRope::applyForces()
     {
         if (!it->m_eventFlag)
         {
+#if DEDICATED && !defined(_MSC_VER)
+            // ELF 0x081786D6..0x081786DF only updates Y; X/Z retain their bits.
+            it->m_force.y += ropeGravity.y;
+#else
             it->m_force.x += ropeGravity.x;
             it->m_force.y += ropeGravity.y;
             it->m_force.z += ropeGravity.z;
+#endif
         }
     }
 }

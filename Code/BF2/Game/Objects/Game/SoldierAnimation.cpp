@@ -1544,6 +1544,11 @@ void Soldier::reviveAnimations()
         forward.z = 0.0f;
         right.makeOrthonormalBasis(forward, frameUp);          // return deliberately ignored
 
+#if DEDICATED && !defined(_MSC_VER)
+        // ELF 0x081B79A3..0x081B79E0 subtracts all three translation components.
+        revivedTransformation.m[12] -= 0.0f;
+        revivedTransformation.m[14] -= 0.0f;
+#endif
         revivedTransformation.m[13] -= -1.0f;                 // shipped spelling: move up 1 m
         setAbsoluteTransformation(revivedTransformation);
 

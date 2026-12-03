@@ -1,6 +1,7 @@
 // Point-physics motion, acceleration, sleep, and latency state.
 
 #include "PointPhysicsNode.h"
+#include "../Platform/X87Compat.h"
 
 #include <math.h>                                    // fabsf, sqrtf
 
@@ -156,15 +157,31 @@ void PointPhysicsNode::updatePhysics(float dt)
         return;
     if (m_drag > 0.0f)
     {
+#if DEDICATED && !defined(_MSC_VER)
+        // ELF 0x08362812..0x08362840: FCMOVBE clamps unordered to one.
+        using namespace bf2x87;
+        Real u = div(wide(m_underWater), wide(0.1f));
+        if (!quietLess(u, wide(1))) u = wide(1);
+        const float dragMod = store(add(sub(wide(1), u), mul(u, wide(25.0f))));
+#else
         float u = m_underWater / 0.1f;
         if (u >= 1.0f)
             u = 1.0f;
         const float dragMod = 1.0f - u + u * 25.0f;
+#endif
         updatePositionalDragSimple(0.1f, dragMod);
     }
     updatePositionalPhysics(dt);
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0x08362862..0x0836286B: no store between the product and accumulation.
+    const auto gravity = bf2x87::wide(physicsSystem()->getGravity());
+    m_positionalAcceleration.y = bf2x87::store(bf2x87::add(
+        bf2x87::mul(gravity, bf2x87::wide(m_gravityModifier)),
+        bf2x87::wide(m_positionalAcceleration.y)));
+#else
     m_positionalAcceleration.y = physicsSystem()->getGravity() * m_gravityModifier
                                + m_positionalAcceleration.y;
+#endif
 }
 
 // BF2.exe 0x00682AE0.
@@ -294,12 +311,25 @@ void PointPhysicsNode::postFrameUpdate()
 {
     const Vec3& pos = getAbsolutePosition();         // the virtual +0x48 call (-> the object's)
     const float px = pos.x, py = pos.y, pz = pos.z;
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0x08362B9C..0x08362C30: differences and scaled Y/Z remain live;
+    // X's epsilon test instead reads its binary32 copy.
+    using namespace bf2x87;
+    const Real wx = mul(wide(30.0f), sub(wide(px), wide(m_lastPosition.x)));
+    const Real wy = mul(wide(30.0f), sub(wide(py), wide(m_lastPosition.y)));
+    const Real wz = mul(wide(30.0f), sub(wide(pz), wide(m_lastPosition.z)));
+    float vx = store(wx), vy = store(wy), vz = store(wz);
+    if (quietLess(wide(std::fabs(vx)), wide(EPS))) vx = 0.0f;
+    if (quietLess(bf2x87::abs(wy), wide(EPS))) vy = 0.0f;
+    if (quietLess(bf2x87::abs(wz), wide(EPS))) vz = 0.0f;
+#else
     float vx = (px - m_lastPosition.x) * 30.0f;
     float vy = 30.0f * (py - m_lastPosition.y);
     float vz = 30.0f * (pz - m_lastPosition.z);
     if (fabsf(vx) < EPS) vx = 0.0f;
     if (fabsf(vy) < EPS) vy = 0.0f;
     if (fabsf(vz) < EPS) vz = 0.0f;
+#endif
     m_absolutePositionalSpeed.x = vx;
     m_absolutePositionalSpeed.y = vy;
     m_absolutePositionalSpeed.z = vz;
@@ -349,16 +379,31 @@ void PointPhysicsNode::updatePositionalPhysics(float dt)
     dv.y = dt * m_positionalAcceleration.y;
     dv.z = dt * m_positionalAcceleration.z;
     addPositionalSpeed(dv);
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0x08362A14..0x08362A6F: average the live sums, then store all axes.
+    using namespace bf2x87;
+    m_linearIntegrationVelocity.x = store(mul(add(wide(m_positionalSpeed.x), wide(ox)), wide(0.5f)));
+    m_linearIntegrationVelocity.y = store(mul(add(wide(m_positionalSpeed.y), wide(oy)), wide(0.5f)));
+    m_linearIntegrationVelocity.z = store(mul(wide(0.5f), add(wide(m_positionalSpeed.z), wide(oz))));
+#else
     m_linearIntegrationVelocity.x = (m_positionalSpeed.x + ox) * 0.5f;
     m_linearIntegrationVelocity.y = (m_positionalSpeed.y + oy) * 0.5f;
     m_linearIntegrationVelocity.z = 0.5f * (m_positionalSpeed.z + oz);
+#endif
     snapSmall(m_linearIntegrationVelocity);
 
     const Vec3& p = m_object->getAbsolutePosition();
     Vec3 np;
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0x08362AD6..0x08362B0E keeps each displacement through the position sum.
+    np.x = store(add(wide(p.x), mul(wide(dt), wide(m_linearIntegrationVelocity.x))));
+    np.y = store(add(wide(p.y), mul(wide(dt), wide(m_linearIntegrationVelocity.y))));
+    np.z = store(add(wide(p.z), mul(wide(dt), wide(m_linearIntegrationVelocity.z))));
+#else
     np.x = p.x + dt * m_linearIntegrationVelocity.x;
     np.y = p.y + dt * m_linearIntegrationVelocity.y;
     np.z = p.z + dt * m_linearIntegrationVelocity.z;
+#endif
     if (grenade_trace::selected(m_object))
     {
         grenade_trace::log(m_object, "physics",

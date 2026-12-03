@@ -636,6 +636,19 @@ bool Heightmap::intersectRayInWorldCoords(const Vec3& from, const Vec3& to, Vec3
                                           float& hitFraction, Vec3& hitNormal,
                                           unsigned char& material, bool twoSided)
 {
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0x0838056A..0x08380623 retains this offset across the local query.
+    const Vec3 offset = {static_cast<float>(m_posX), 0.0f, static_cast<float>(m_posZ)};
+    Vec3 localFrom = {from.x - offset.x, from.y - offset.y, from.z - offset.z};
+    Vec3 localTo = {to.x - offset.x, to.y - offset.y, to.z - offset.z};
+    if (!intersectRayInLocalCoords(localFrom, localTo, hitPoint, hitFraction,
+                                   hitNormal, material, twoSided))
+        return false;
+    hitPoint.x = offset.x + hitPoint.x;
+    hitPoint.y = offset.y + hitPoint.y;
+    hitPoint.z = offset.z + hitPoint.z;
+    return true;
+#else
     Vec3 localFrom;
     localFrom.x = from.x - static_cast<float>(m_posX);
     localFrom.y = from.y;
@@ -652,6 +665,7 @@ bool Heightmap::intersectRayInWorldCoords(const Vec3& from, const Vec3& to, Vec3
     hitPoint.x += static_cast<float>(m_posX);
     hitPoint.z += static_cast<float>(m_posZ);
     return true;
+#endif
 }
 
 bool Heightmap::intersectRayInLocalCoords(const Vec3& from, const Vec3& to, Vec3& hitPoint,
@@ -1405,7 +1419,14 @@ float Heightmap::getHeightInWorldCoords(float x, float z) const
 float Heightmap::getHeightInLocalCoords(const Vec3& p) const
 { return getHeightInLocalCoords(p.x, p.z); }
 float Heightmap::getHeightInWorldCoords(const Vec3& p) const
-{ return getHeightInWorldCoords(p.x, p.z); }
+{
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0x0837F06C..0x0837F09A dispatches directly to the scalar local slot.
+    return getHeightInLocalCoords(p.x - static_cast<float>(m_posX), p.z - static_cast<float>(m_posZ));
+#else
+    return getHeightInWorldCoords(p.x, p.z);
+#endif
+}
 
 // The water chain - quarter-resolution float grid, or the sea level when none is baked yet.
 // getWaterLevelFromGrid (0x83846B0, 88 B): width is (sizeX-1)/2, the incoming grid coords are
@@ -1432,7 +1453,14 @@ float Heightmap::getWaterLevelInWorldCoords(float x, float z) const
 float Heightmap::getWaterLevelInLocalCoords(const Vec3& p) const
 { return getWaterLevelInLocalCoords(p.x, p.z); }
 float Heightmap::getWaterLevelInWorldCoords(const Vec3& p) const
-{ return getWaterLevelInWorldCoords(p.x, p.z); }
+{
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0x083832CC..0x083832FA dispatches directly to the scalar local slot.
+    return getWaterLevelInLocalCoords(p.x - static_cast<float>(m_posX), p.z - static_cast<float>(m_posZ));
+#else
+    return getWaterLevelInWorldCoords(p.x, p.z);
+#endif
+}
 
 // Builds a reusable byte-valued maximum-height pyramid. Finest cells cover a 3x3 sample
 // stencil; 16-bit heights round upward when narrowed. Coarser cells take the maximum

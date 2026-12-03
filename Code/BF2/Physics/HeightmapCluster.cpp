@@ -1,6 +1,7 @@
 // Terrain-tile lifecycle and query dispatch for the heightmap cluster.
 
 #include "HeightmapCluster.h"
+#include "../Platform/X87Compat.h"
 
 #include <cmath>
 #include <iostream>     // not decorative - see the file-scope statics block below
@@ -200,13 +201,27 @@ void HeightmapCluster::setHeightmapSize(int size)
 
 int HeightmapCluster::getHeightmapSize() const
 {
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0x08386EF7: CVTTSS2SI, including integer indefinite on invalid input.
+    return bf2x87::toIntTruncate(bf2x87::wide(m_heightmapSize));
+#else
     return static_cast<int>(m_heightmapSize);             // cvttss2si - truncation, not rounding
+#endif
 }
 
 // Tiles across, times metres per tile.
 int HeightmapCluster::getWorldSize() const
 {
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0x08386F0A..0x08386F0F: truncate first, then low-word IMUL.
+    const unsigned size = static_cast<unsigned>(bf2x87::toIntTruncate(bf2x87::wide(m_heightmapSize)));
+    const unsigned product = size * static_cast<unsigned>(m_clusterSize);
+    int result;
+    std::memcpy(&result, &product, sizeof(result));
+    return result;
+#else
     return static_cast<int>(m_heightmapSize) * m_clusterSize;
+#endif
 }
 
 // Creates a tile after stripping the Editable class suffix. Requires a registered class
@@ -236,8 +251,15 @@ void HeightmapCluster::addHeightmap(const std::string& name, int sectorX, int se
         m_primaryHeightmap = heightmap;
 
     // Tile origin in grid units: sector index times tile size, truncated to int by the ABI.
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0x08384FA0..0x08385014 stores each product before CVTTSS2SI.
+    const int z = bf2x87::toIntTruncate(bf2x87::wide(static_cast<float>(sectorZ) * m_heightmapSize));
+    const int x = bf2x87::toIntTruncate(bf2x87::wide(static_cast<float>(sectorX) * m_heightmapSize));
+    heightmap->setPos(x, z);
+#else
     heightmap->setPos(static_cast<int>(sectorX * m_heightmapSize),
                       static_cast<int>(sectorZ * m_heightmapSize));      // vtable +0x34
+#endif
 }
 
 

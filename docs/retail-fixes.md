@@ -642,11 +642,15 @@ Each entry is a heading that names the fix, followed by these fields:
   [getter inventory](tracks/bf2/particle-template-reads.csv) records 105 unguarded
   descriptor reads: 42 base, 12 sprite-base, 15 Sprite, 4 Mesh, 13 Trail, 14 NSA and
   5 Emitter getters. It also records the seven descriptor getters with retail guards.
+  The Windows getter bodies have not been inspected; the crash evidence above is ELF-only.
 - **OpenBF2:** The common console binding read entry refuses these unavailable reads
   with exactly `Method is not active!`, the console's existing inactive-binding answer.
   No getter result is invented. Binding-scoped read policies leave setters, unrelated
   template properties, local emitter/view fields and the seven already guarded getters
   unchanged. Every read with an existing descriptor still calls its original getter.
+  Every zero-argument execution also performs a `std::map` lookup. An Fx property read
+  first calls `getType`, `getObjectName`, `compareIgnoreCase` and `activeParticleBase`
+  (up to five virtual calls); these queries have no side effects.
   This guard covers text commands and direct/binary binding execution; direct C++ getters
   and descriptor-dependent script saving retain their caller preconditions.
 - **Applies to:** Rebuilt BF2 client and dedicated engine images on every platform

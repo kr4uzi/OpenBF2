@@ -5,6 +5,50 @@ import physics_arithmetic as inventory
 
 
 class SelectionTests(unittest.TestCase):
+    def classify(self, *ops):
+        return inventory.triage([(0x1000 + i, *op.split(" ", 1))
+                                 if " " in op else (0x1000 + i, op, "")
+                                 for i, op in enumerate(ops)])[0]
+
+    def test_triage_float_store_then_reload_is_isolated(self):
+        self.assertEqual(self.classify("flds (%eax)", "fmuls (%edx)", "fstps (%ecx)",
+                                       "flds (%ecx)", "fldz", "fucompi %st(1), %st",
+                                       "fstp %st(0)", "retl"), "a")
+
+    def test_triage_nonpop_store_keeps_live_result(self):
+        self.assertEqual(self.classify("flds (%eax)", "fmuls (%edx)", "fsts (%ecx)",
+                                       "fadds (%ebx)", "fstps (%ecx)", "retl"), "b")
+
+    def test_triage_live_comparison_return_and_library_argument(self):
+        for tail in [("fldz", "fucompi %st(1), %st"), ("retl",),
+                     ("calll 0x2000 <sqrtf@plt>",), ("fstpl (%esp)",)]:
+            with self.subTest(tail=tail):
+                self.assertEqual(self.classify("flds (%eax)", "fmuls (%edx)", *tail), "b")
+
+    def test_triage_arithmetic_in_a_lower_stack_register(self):
+        self.assertEqual(self.classify("flds (%eax)", "flds (%ebx)",
+                                       "fmul %st, %st(1)", "fxch %st(1)",
+                                       "fadds (%edx)", "retl"), "b")
+
+    def test_triage_implicit_comparison_and_arithmetic_operands(self):
+        self.assertEqual(self.classify("flds (%eax)", "fmuls (%edx)", "fldz",
+                                       "fucompp", "retl"), "b")
+        self.assertEqual(self.classify("flds (%eax)", "flds (%edx)", "fmuls (%ebx)",
+                                       "fadd %st(1)", "fstps (%eax)", "retl"), "b")
+
+    def test_triage_atan_result_survives_its_pop(self):
+        self.assertEqual(self.classify("flds (%eax)", "fld1", "fpatan",
+                                       "fadds (%edx)", "fstps (%ecx)", "retl"), "b")
+
+    def test_triage_checks_both_sides_of_a_branch(self):
+        self.assertEqual(self.classify("flds (%eax)", "je 0x1004", "fmuls (%edx)",
+                                       "fstps (%eax)", "fmuls (%edx)", "retl"), "b")
+
+    def test_triage_unknown_effects_are_not_proofs(self):
+        for ops in [("fcmovb %st(1), %st",), ("fstps (%eax)",),
+                    ("jmp *%eax",), ("flds (%eax)", "je 0x1000")]:
+            with self.subTest(ops=ops): self.assertEqual(self.classify(*ops), "b")
+
     def test_instruction_families_and_single_operation(self):
         result = inventory.counts("fadd fadds faddl faddp fisubl fsubrp fdivrs fmull fsqrt fpatan fsin fcos frndint fistpl fistpll cvttss2si cvtsi2ssl cvtsd2ss fsts fcom movss addss".split())
         self.assertEqual(list(result.values()), [8, 5, 2, 3])
