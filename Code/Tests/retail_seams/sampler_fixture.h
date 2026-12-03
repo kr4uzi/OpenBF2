@@ -10,6 +10,7 @@ class FireCompTemplate;
 class GenericFireArm;
 class GenericFireArmTemplate;
 class IObject;
+class IPlayer;
 class GenericProjectile;
 class GenericProjectileTemplate;
 class Particle;
@@ -31,6 +32,8 @@ public:
     dice::hfe::world::GenericFireArm* owner() const;
     dice::hfe::world::GenericFireArmTemplate* ownerTemplate() const;
     dice::hfe::world::FireCompTemplate* componentTemplate() const;
+    // Return a borrowed player from the fixture weapon's real getPlayer slot.
+    void playerAnswer(dice::hfe::world::IPlayer*);
 private:
     struct State;
     State* m_state;
@@ -55,6 +58,8 @@ public:
     void resetSpeedArguments();
     unsigned int speedArgumentCount() const;
     void inputs(float launchTime, const dice::hfe::RandomDistribution& distribution);
+    // Optional borrowed answers for the inspected position/material query sequence.
+    void positionAnswers(const dice::hfe::Vec3& (*position)(void*), int (*material)(void*), void* context);
 private:
     struct State;
     State* m_state;

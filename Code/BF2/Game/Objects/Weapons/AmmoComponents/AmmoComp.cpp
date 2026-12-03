@@ -787,6 +787,13 @@ float AmmoComp::getReloadTimeLeftInPercent() const
     return bf2x87::store(bf2x87::div(bf2x87::wide(m_reloadDoneAtTick -
         static_cast<unsigned int>(WorldPref::getTickCount())),
         bf2x87::wide(static_cast<unsigned int>(m_template->getReloadTimeTimes30()))));
+#elif DEDICATED
+    // Dedicated PE 0x005C1643..0x005C1670: signed FILD plus 2^32
+    // for negative words zero-extends both operands exactly at PC53.
+    const unsigned int remaining=m_reloadDoneAtTick-
+        static_cast<unsigned int>(WorldPref::getTickCount());
+    return bf2x87::store(bf2x87::div(bf2x87::wide(remaining),
+        bf2x87::wide(static_cast<unsigned int>(m_template->getReloadTimeTimes30()))));
 #else
     return static_cast<float>(
                static_cast<int>(m_reloadDoneAtTick) - WorldPref::getTickCount()) /
@@ -811,6 +818,22 @@ float AmmoComp::getTotalReloadTimeLeftInPercent() const
     const unsigned int reloadedEnd = m_autoReloadStartTick +
         static_cast<unsigned int>(m_template->getReloadTimeTimes30());
     return reloadedEnd >= static_cast<unsigned int>(WorldPref::getTickCount()) ? percent : 0.0f;
+#elif DEDICATED
+    // Dedicated PE 0x005C1698..0x005C171E: retain the template across
+    // the first clock query, divide exact unsigned words at PC53, then
+    // store the ratio before the auto-reload test and second clock query.
+    const AmmoCompTemplate* const sampledTemplate=m_template;
+    const unsigned int tick=static_cast<unsigned int>(WorldPref::getTickCount());
+    const unsigned int remaining=static_cast<unsigned int>(m_template->getReloadTimeTimes30())-
+        tick+m_autoReloadStartTick;
+    const float percent=bf2x87::store(bf2x87::div(bf2x87::wide(remaining),
+        bf2x87::add(bf2x87::wide(static_cast<unsigned int>(sampledTemplate->getMinimumTimeToReloadTimes30())),
+                   bf2x87::wide(static_cast<unsigned int>(sampledTemplate->getReloadTimeTimes30())))));
+    if (!sampledTemplate->getAutoReload())
+        return getReloadTimeLeftInPercent();
+    const unsigned int end=m_autoReloadStartTick+
+        static_cast<unsigned int>(m_template->getReloadTimeTimes30());
+    return end>=static_cast<unsigned int>(WorldPref::getTickCount()) ? percent : 0.0f;
 #else
     if (!m_template->getAutoReload())
         return getReloadTimeLeftInPercent();

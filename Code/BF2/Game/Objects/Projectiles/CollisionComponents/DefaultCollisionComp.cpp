@@ -187,25 +187,9 @@ bool DefaultCollisionComp::handleCollision(IObject* target, const Vec3& velocity
         projectile_frame::add(projectile_frame::mul(n.x,n.x),projectile_frame::mul(n.y,n.y)),
         projectile_frame::mul(n.z,n.z)),true);
 #else
-    const float lengthSq = unitNormal.x * unitNormal.x +
-                           unitNormal.y * unitNormal.y +
-                           unitNormal.z * unitNormal.z;
-    if (fabsf(lengthSq - 1.0f) >= FLT_EPSILON)
-    {
-        if (fabsf(lengthSq) >= FLT_EPSILON)
-        {
-            const float inverse = 1.0f / sqrtf(lengthSq);
-            unitNormal.x *= inverse;
-            unitNormal.y *= inverse;
-            unitNormal.z *= inverse;
-        }
-        else
-        {
-            unitNormal.x = 0.0f;
-            unitNormal.y = 0.0f;
-            unitNormal.z = 0.0f;
-        }
-    }
+    // PE 0x00615F9E / 0x005B511E call the shared normalizer;
+    // length spills before both comparisons, reciprocal remains live.
+    projectile_frame::normalisePe(unitNormal);
 #endif
 
     if (!m_collisionHandled &&

@@ -36,4 +36,15 @@ private:
     ReplenishingFixture(const ReplenishingFixture&)=delete;
     ReplenishingFixture& operator=(const ReplenishingFixture&)=delete;
 };
+class RefillPlayerFixture {
+public:
+    RefillPlayerFixture(void (*stamp)(void*,unsigned int,bool), void* context);
+    ~RefillPlayerFixture();
+    dice::hfe::world::IPlayer* get() const;
+    unsigned int calls() const;
+private:
+    struct State; State* m_state;
+    RefillPlayerFixture(const RefillPlayerFixture&)=delete;
+    RefillPlayerFixture& operator=(const RefillPlayerFixture&)=delete;
+};
 }

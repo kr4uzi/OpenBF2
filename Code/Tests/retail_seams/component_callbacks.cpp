@@ -1,6 +1,7 @@
 // [TEMP] [CHOSEN, not recovered] Only callbacks are fixtures; component bodies stay real.
 #include "component_callbacks.h"
 #include "callback_boundaries.h"
+#include "refill_player_boundary.h"
 namespace retail_seam {
 using namespace dice::hfe;
 using namespace dice::hfe::world;
@@ -62,4 +63,20 @@ ReplenishingFixture::~ReplenishingFixture() { delete m_state; }
 ReplenishingAmmoComp* ReplenishingFixture::get() const { return &m_state->object; }
 ReplenishingAmmoCompTemplate* ReplenishingFixture::objectTemplate() const { return &m_state->objectTemplate; }
 unsigned int ReplenishingFixture::abilityCalls() const { return m_state->object.count; }
+struct RefillPlayerFixture::State : RefillPlayerBoundary {
+    void (*stamp)(void*,unsigned int,bool);
+    void* context;
+    unsigned int count=0;
+    State(void (*s)(void*,unsigned int,bool),void* c) : stamp(s),context(c) {}
+    void setGaveAmmoAtTick(unsigned int tick,bool giving) override {
+        // ELF refillPercent 0x08257501..0x08257515: player +0x230(tick, false).
+        if (!stamp) unexpectedCallback("RefillPlayerFixture::setGaveAmmoAtTick without observer");
+        ++count; stamp(context,tick,giving);
+    }
+};
+RefillPlayerFixture::RefillPlayerFixture(void (*s)(void*,unsigned int,bool),void* c)
+    : m_state(new State(s,c)) {}
+RefillPlayerFixture::~RefillPlayerFixture() { delete m_state; }
+IPlayer* RefillPlayerFixture::get() const { return m_state; }
+unsigned int RefillPlayerFixture::calls() const { return m_state->count; }
 }

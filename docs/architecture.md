@@ -755,10 +755,15 @@ previously deferred ELF arithmetic paths have native dedicated transcriptions;
 three more now cover projectile setup, thrown launch and weapon recoil updates.
 Their retail replay is pending and eleven paths remain deferred, including the
 force/camera remainder of recoil post-fire. Its timers are transcribed separately.
-The PE underwater setup arithmetic was inspected and corrected. The inspected
-PE zipline-radius, detonation-script rotation and debug ballistic paths still
-differ from the source; the per-image arithmetic table records those boundaries.
-Most other PE arms still need comparison. Fire/MultiFire
+The fifteen PE counterparts of the first arithmetic sweep and thrown launch have
+now been inspected in both images. Local MSVC dedicated sequences include unsigned reload ratios,
+spread stores, origin association and normalization; their Windows build and replay
+remain pending. Several PC24 models and PC53 expressions still differ, as the table
+records. Both PE debug ballistic arms retain queries without ballistic arithmetic.
+Default follow prediction and angles have a native transcription, while its final
+horizontal basis normalization remains deferred. Detonation normalizes a discarded
+copy in the ELF; its original normal registers still drive the push-out.
+Fire/MultiFire
 origins and collision normals reuse `ProjectileFrame.h` only where the live
 length, inverse and near-one spill match. Ammo's total reload percentage computes
 its ratio before checking auto-reload, adds zero-extended tick words in the
@@ -1180,6 +1185,19 @@ distribution and exposes its sampled field. Set `Rand.m_seed` and the `WorldPref
 clock before invoking process-global samplers. The same header exposes private recoil
 calculation and raw pitch/yaw samples; construct the real recoil component from its
 public template and supply an `IGame` whose input index controls its seed.
+`component_state.h` also exposes the weapon recoil periods, saved position and
+cumulative deadlines, and default-follow turns, speed, latches and private target
+invocation. To isolate recoil timers, initialize both attachment pointers to null
+and seed nonzero deadlines so the relative-frame snapshot is not entered.
+Projectile fixtures accept optional position/material callbacks for checking
+snapshot and repeated-query ordering; ordinary fixture calls retain real answers.
+`RefillPlayerFixture` accepts only the ammo-stamp callback; the fixture weapon's
+`playerAnswer` supplies that borrowed player. Combine it with `CoolingFixture` for
+the `isServer` response. Construct these callbacks after `FireDelayFixture` and
+destroy them first. A real `GameLogic` subclass registers event listeners and must
+unregister them before the fixture's event manager is destroyed; the typed
+`IGameLogic` boundary avoids those unrelated registrations. Unexpected callbacks
+report their method and abort.
 `deviation_table.h` exposes the lazy table guard, constructor, resulting generator
 state, four initial float fields, borrowed template and table contents. The
 constructor's initial seed remains fixed by retail. `normal_random.h` supplies a

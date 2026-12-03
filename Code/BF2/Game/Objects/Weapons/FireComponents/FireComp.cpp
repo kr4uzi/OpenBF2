@@ -250,6 +250,12 @@ IPlayerControlObject* findPlayerControlObject(IObject* object)
 
 void normalizeAxis(float& x, float& y, float& z)
 {
+#if DEDICATED
+    // Dedicated PE 0x005BFECA..0x005BFEE2 calls 0x0045BFA0.
+    Vec3 value{x,y,z};
+    projectile_frame::normalisePe(value);
+    x=value.x; y=value.y; z=value.z;
+#else
     const float lengthSquared = x * x + y * y + z * z;
     if (std::fabs(lengthSquared - 1.0f) < FLT_EPSILON)
         return;
@@ -267,6 +273,7 @@ void normalizeAxis(float& x, float& y, float& z)
         y = 0.0f;
         z = 0.0f;
     }
+#endif
 }
 
 float unitRandom(Random& random)
@@ -895,6 +902,23 @@ const Mat4& FireComp::getProjectileOrigin() const
             m_projectileOrigin.m[12+lane] = bf2x87::store(bf2x87::add(
                 bf2x87::mul(bf2x87::wide(m_projectileOrigin.m[axis*4+lane]),bf2x87::wide(offsets[axis])),
                 bf2x87::wide(m_projectileOrigin.m[12+lane])));
+#elif DEDICATED
+    normalizeAxis(m_projectileOrigin.m[8],m_projectileOrigin.m[9],m_projectileOrigin.m[10]);
+    normalizeAxis(m_projectileOrigin.m[4],m_projectileOrigin.m[5],m_projectileOrigin.m[6]);
+    normalizeAxis(m_projectileOrigin.m[0],m_projectileOrigin.m[1],m_projectileOrigin.m[2]);
+    // Dedicated PE 0x005BFEED..0x005BFFC3: Z, Y, X contributions;
+    // X product stays live, Y and Z products spill before their additions.
+    const Vec3& offset=m_template->getProjectileStartPosition();
+    const float offsets[3]={offset.x,offset.y,offset.z};
+    for (int axis=2;axis>=0;--axis) {
+        const auto scale=bf2x87::wide(offsets[axis]);
+        const auto x=bf2x87::mul(scale,bf2x87::wide(m_projectileOrigin.m[axis*4]));
+        const float y=bf2x87::store(bf2x87::mul(scale,bf2x87::wide(m_projectileOrigin.m[axis*4+1])));
+        const float z=bf2x87::store(bf2x87::mul(scale,bf2x87::wide(m_projectileOrigin.m[axis*4+2])));
+        m_projectileOrigin.m[12]=bf2x87::store(bf2x87::add(x,bf2x87::wide(m_projectileOrigin.m[12])));
+        m_projectileOrigin.m[13]=bf2x87::store(bf2x87::add(bf2x87::wide(y),bf2x87::wide(m_projectileOrigin.m[13])));
+        m_projectileOrigin.m[14]=bf2x87::store(bf2x87::add(bf2x87::wide(z),bf2x87::wide(m_projectileOrigin.m[14])));
+    }
 #else
     normalizeAxis(m_projectileOrigin.m[8], m_projectileOrigin.m[9],
                   m_projectileOrigin.m[10]);

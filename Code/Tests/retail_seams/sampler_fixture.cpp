@@ -54,6 +54,24 @@ struct ReplayFire : SingleFireComp
     explicit ReplayFire(SingleFireCompTemplate* value) : SingleFireComp(value) {}
     unsigned int randomState() const { return m_random.m_seed; }
 };
+struct ReplayWeapon : GenericFireArm
+{
+    explicit ReplayWeapon(GenericFireArmTemplate* value) : GenericFireArm(value) {}
+    IPlayer* answer=nullptr;
+    bool hasAnswer=false;
+    IPlayer* getPlayer() override { return hasAnswer ? answer : GenericFireArm::getPlayer(); }
+};
+struct ReplayProjectile : GenericProjectile
+{
+    explicit ReplayProjectile(GenericProjectileTemplate* value) : GenericProjectile(value) {}
+    const Vec3& (*positionAnswer)(void*)=nullptr;
+    int (*materialAnswer)(void*)=nullptr;
+    void* context=nullptr;
+    const Vec3& getAbsolutePosition() const override
+    { return positionAnswer ? positionAnswer(context) : GenericProjectile::getAbsolutePosition(); }
+    int getMaterial() const override
+    { return materialAnswer ? materialAnswer(context) : GenericProjectile::getMaterial(); }
+};
 // A real empty bundle supplies the existing real ObjectManager/culler fixture.
 // It receives no updates; it merely keeps that environment alive for the object.
 struct Environment
@@ -101,7 +119,7 @@ struct FireDelayFixture::State
     // Keep both services alive until after ownerTemplate is destroyed.
     FireEnvironment services;
     GenericFireArmTemplate ownerTemplate;
-    GenericFireArm owner{&ownerTemplate};
+    ReplayWeapon owner{&ownerTemplate};
     SingleFireCompTemplate objectTemplate;
     ReplayFire object{&objectTemplate};
     State() { object.setObject(&owner); object.WeaponComp::init(&owner); }
@@ -122,6 +140,8 @@ unsigned int FireDelayFixture::randomState() const { return m_state->object.rand
 GenericFireArm* FireDelayFixture::owner() const { return &m_state->owner; }
 GenericFireArmTemplate* FireDelayFixture::ownerTemplate() const { return &m_state->ownerTemplate; }
 FireCompTemplate* FireDelayFixture::componentTemplate() const { return &m_state->objectTemplate; }
+void FireDelayFixture::playerAnswer(IPlayer* player)
+{ m_state->owner.answer=player; m_state->owner.hasAnswer=true; }
 struct ProjectileLifetimeFixture::State
 {
     Environment environment;
@@ -130,7 +150,7 @@ struct ProjectileLifetimeFixture::State
     MaterialManager materials;
     PhysicsNodeManager nodes;
     GenericProjectileTemplate objectTemplate;
-    GenericProjectile* object;
+    ReplayProjectile* object;
     ReplayPointNode* physics;
     State()
     {
@@ -138,7 +158,7 @@ struct ProjectileLifetimeFixture::State
         materialManager = &materials;
         physicsNodeManager = &nodes;
         objectTemplate.m_field198 = materials.createMaterial("replay");
-        object = new GenericProjectile(&objectTemplate);
+        object = new ReplayProjectile(&objectTemplate);
         physics = new ReplayPointNode;
         physics->setObject(object);
         object->setComponent(IID_IPhysicsNode, physics);
@@ -159,6 +179,12 @@ GenericProjectile* ProjectileLifetimeFixture::get() const { return m_state->obje
 IPhysicsNode* ProjectileLifetimeFixture::physics() const { return m_state->physics; }
 MaterialManager* ProjectileLifetimeFixture::materials() const { return &m_state->materials; }
 GenericProjectileTemplate* ProjectileLifetimeFixture::objectTemplate() const { return &m_state->objectTemplate; }
+void ProjectileLifetimeFixture::positionAnswers(const Vec3& (*position)(void*),int (*material)(void*),void* context)
+{
+    m_state->object->positionAnswer=position;
+    m_state->object->materialAnswer=material;
+    m_state->object->context=context;
+}
 bool ProjectileLifetimeFixture::lastPostMessage(IObject*& object, unsigned int& message, float& delay) const
 { return m_state->environment.anchor.lastPostMessage(object,message,delay); }
 bool ProjectileLifetimeFixture::lastSpeedArgument(Vec3& value) const

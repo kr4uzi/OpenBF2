@@ -2153,7 +2153,14 @@ float GenericProjectile::getDamage(Vec3 point)
 
         if (distance > m_template->m_distToStartLoseDamage)
         {
-            if (distance <= m_template->m_distToMinDamage)
+#if DEDICATED && !defined(_MSC_VER)
+            // ELF 0x082849F7..0x082849FB: JBE includes unordered.
+            if (!(distance > m_template->m_distToMinDamage))
+#else
+            // PE 0x006129C1..0x006129CC / 0x005B1B81..0x005B1B8C:
+            // TEST AH,41/JNE likewise interpolates on unordered, after FCOMP.
+            if (!bf2x87::greater(distance, m_template->m_distToMinDamage))
+#endif
             {
 #if DEDICATED && !defined(_MSC_VER)
                 // ELF 0x08284A18..0x08284A47: divide the damage drop

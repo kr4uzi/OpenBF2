@@ -6,6 +6,8 @@
 #include "../../BF2/Game/Objects/Weapons/TargetComponents/TargetComp.h"
 #include "../../BF2/Game/Objects/Weapons/DeviationComponents/SoldierDeviationComp.h"
 #include "../../BF2/Game/Objects/Weapons/FireComponents/MultiFireComp.h"
+#include "../../BF2/Game/Objects/Weapons/RecoilComponents/WeaponBasedRecoilComp.h"
+#include "../../BF2/Game/Objects/Projectiles/FollowComponents/DefaultFollowComp.h"
 namespace retail_seam {
 struct AmmoState {
     std::vector<int> magazines; // ELF +0x14
@@ -49,4 +51,21 @@ dice::hfe::world::MultiFireComp* makeMultiFire(dice::hfe::world::MultiFireCompTe
 void destroyMultiFire(dice::hfe::world::MultiFireComp*);
 void setMultiBarrels(dice::hfe::world::MultiFireComp&, const std::vector<dice::hfe::world::IObject*>&);
 void multiBarrelOrigin(const dice::hfe::world::MultiFireComp&, int index, dice::hfe::Mat4& output);
+struct WeaponRecoilState {
+    dice::hfe::Vec3 savedPosition; // ELF +0x60
+    unsigned int recoilEnd, returnEnd; // +0x6C, +0x70
+};
+void setWeaponRecoilState(dice::hfe::world::WeaponBasedRecoilComp&, const WeaponRecoilState&);
+WeaponRecoilState weaponRecoilState(const dice::hfe::world::WeaponBasedRecoilComp&);
+// Set the stored periods directly, independently of the console speed setters.
+void setWeaponRecoilPeriods(dice::hfe::world::WeaponBasedRecoilCompTemplate&, float recoil, float returning);
+struct FollowState {
+    float yaw, pitch, initialSpeed; // ELF +0x1C, +0x20, +0x2C
+    dice::hfe::Vec3 previousSpeed; // +0x34
+    unsigned int delay; // +0x28
+    bool first, terminal, killDistance; // +0x30, +0x40, +0x41
+};
+void setFollowState(dice::hfe::world::DefaultFollowComp&, const FollowState&);
+FollowState followState(const dice::hfe::world::DefaultFollowComp&);
+bool followTarget(dice::hfe::world::DefaultFollowComp&, dice::hfe::world::IObject*);
 }

@@ -15,12 +15,14 @@
 #include <string>
 #include "../../../../IO/Stream/IStream.h"             // makeScript's sink
 #include "../GenericProjectile.h"
+#include "../ProjectileFrame.h"
 #include "../../ObjectLayoutAccess.h"                   // the projectile's +0x44 physics node
 #include "../../../Utility/Vars.h"                      // the five detonation console tunables
 #include "../../../IGameLogic.h"
 #include "../../../../Core/System.h"
 #include "../../../../Math/Mat4.h"
 #include "../../../../Platform/X87Compat.h"
+#include "../../../../Platform/FloatPrecision.h"
 #include "../../../../Physics/HeightmapCluster.h"
 #include "../../../../Physics/IPhysicsNode.h"
 #include "../../../../Physics/Material.h"
@@ -354,6 +356,27 @@ void DefaultDetonationComp::detonate(IObject* source, int collisionType, Vec3 po
         return;
     }
 
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0x0828ED74..0x0828EDD7 / 0x0828F3C0..0x0828F3EA
+    // normalizes a discarded copy. Original normal registers survive for push-out
+    // at 0x0828EE35..0x0828EE66; do not substitute the normalized copy there.
+    Vec3 normalizedNormal = normal;
+    const auto n = projectile_frame::load(normal);
+    const auto squared = bf2x87::add(bf2x87::add(bf2x87::mul(n.x,n.x),bf2x87::mul(n.y,n.y)),
+                                    bf2x87::mul(n.z,n.z));
+    if (!bf2x87::quietGreater(bf2x87::wide(FLT_EPSILON),
+                              bf2x87::abs(bf2x87::sub(squared,bf2x87::wide(1))))) {
+        if (bf2x87::quietGreater(bf2x87::wide(FLT_EPSILON),bf2x87::abs(squared))) {
+            normalizedNormal={0,0,0};
+        } else {
+            auto root=bf2x87::squareRoot(squared);
+            if (bf2x87::isNaN(root)) root=bf2x87::wide(std::sqrt(bf2x87::store(squared)));
+            const auto inverse=bf2x87::div(bf2x87::wide(1),root);
+            normalizedNormal=projectile_frame::stored({bf2x87::mul(n.x,inverse),
+                bf2x87::mul(n.y,inverse),bf2x87::mul(n.z,inverse)});
+        }
+    }
+#endif
     float t = fabsf(alongNormal) / *g_detonationSpeedCap;
     if (t > 1.0f)
         t = 1.0f;
@@ -508,8 +531,22 @@ void DefaultDetonationComp::updateComponent(float seconds, unsigned int)
     if (m_timeUntilCanDetonate > 0.0f)
         m_timeUntilCanDetonate -= seconds;
 
-    m_pollTimer -= seconds;
-    if (m_pollTimer >= 0.0f)
+#if DEDICATED
+    // ELF 0x0828DF34..0x0828DF43 and dedicated PE 0x005B7EC3..0x005B7ED7
+    // compare the live subtraction, retaining the separate binary32 store.
+    const auto pollTimer = bf2x87::sub(bf2x87::wide(m_pollTimer), bf2x87::wide(seconds));
+    m_pollTimer = bf2x87::store(pollTimer);
+#if !defined(_MSC_VER)
+    if (!bf2x87::quietLess(pollTimer, bf2x87::wide(0.0f)))
+#else
+    if (!bf2x87::less(pollTimer, bf2x87::wide(0.0f)))
+#endif
+#else
+    // Client PE 0x00618DD3..0x00618DE7 uses the same live comparison at PC24.
+    const double pollTimer = bf2fp24::subRegister(m_pollTimer, seconds);
+    m_pollTimer = static_cast<float>(pollTimer);
+    if (!bf2x87::less(bf2x87::wideExact(pollTimer), bf2x87::wide(0.0f)))
+#endif
         return;
 
     m_pollTimer = *g_detonationPollInterval;
@@ -519,13 +556,9 @@ void DefaultDetonationComp::updateComponent(float seconds, unsigned int)
         IObject* const target = m_targetHandle.get();
         if (target && m_timeUntilCanDetonate <= 0.0f)
         {
-#if DEDICATED && !defined(_MSC_VER)
-            // ELF 0x0828E122..0x0828E147 copies the projectile position
-            // before querying the target; that query may mutate its owner.
+            // ELF 0x0828E122..0x0828E147; PE 0x00618E3A..0x00618E65 /
+            // 0x005B7F2A..0x005B7F55: snapshot before the target query.
             const Vec3 projectilePosition = m_initObject->getAbsolutePosition();
-#else
-            const Vec3& projectilePosition = m_initObject->getAbsolutePosition();
-#endif
             const Vec3& targetPosition = target->getAbsolutePosition();
 #if DEDICATED && !defined(_MSC_VER)
             // ELF 0x0828E155..0x0828E1B4: FSTS leaves the differences
@@ -547,7 +580,11 @@ void DefaultDetonationComp::updateComponent(float seconds, unsigned int)
 #endif
             {
                 Vec3 normal = { 0.0f, 0.0f, 0.0f };
-                detonate(0, m_initObject->getMaterial(), projectilePosition, 0, normal, 0);
+                // ELF 0x0828E1CA..0x0828E218; PE 0x00618EAB..0x00618EDA /
+                // 0x005B7F9B..0x005B7FCA: sample again, then query material.
+                const Vec3 at = m_initObject->getAbsolutePosition();
+                const int material = m_initObject->getMaterial();
+                detonate(0, material, at, 0, normal, 0);
                 return;
             }
         }

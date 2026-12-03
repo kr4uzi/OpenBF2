@@ -47,6 +47,15 @@ void normalizeAxis(float& x, float& y, float& z, bool spillDifference = false)
     projectile_frame::normalise(value,projectile_frame::lengthZYX(registers),spillDifference);
     x = value.x; y = value.y; z = value.z;
 }
+#elif DEDICATED
+void normalizeAxis(float& x, float& y, float& z)
+{
+    // Dedicated PE 0x0045BFA0..0x0045C026: stored squared length,
+    // live PC53 root and reciprocal; three independently stored products.
+    Vec3 value{x,y,z};
+    projectile_frame::normalisePe(value);
+    x=value.x; y=value.y; z=value.z;
+}
 #else
 void normalizeAxis(float& x, float& y, float& z)
 {
@@ -441,13 +450,26 @@ void MultiFireComp::getProjectileOriginForBarrel(int index, Mat4& out) const
                             bf2x87::mul(bf2x87::wide(out.m[4+i]),bf2x87::wide(offset.y))),
                 bf2x87::mul(bf2x87::wide(out.m[8+i]),bf2x87::wide(offset.z))),
                 bf2x87::wide(out.m[12+i])));
+#elif DEDICATED
+        // Dedicated PE 0x005A2B2D..0x005A2B83: z/y/x products, then
+        // translation, all at PC53. Compute all lanes before storing them.
+        const auto lane=[&](int i) {
+            return bf2x87::store(bf2x87::add(bf2x87::add(bf2x87::add(
+                bf2x87::mul(bf2x87::wide(offset.z),bf2x87::wide(out.m[8+i])),
+                bf2x87::mul(bf2x87::wide(offset.y),bf2x87::wide(out.m[4+i]))),
+                bf2x87::mul(bf2x87::wide(offset.x),bf2x87::wide(out.m[i]))),
+                bf2x87::wide(out.m[12+i])));
+        };
+        const float z=lane(2), y=lane(1), x=lane(0);
+        out.m[12]=x; out.m[13]=y; out.m[14]=z;
 #else
-        const float x = out.m[0] * offset.x + out.m[4] * offset.y
-            + out.m[8] * offset.z + out.m[12];
-        const float y = out.m[1] * offset.x + out.m[5] * offset.y
-            + out.m[9] * offset.z + out.m[13];
-        const float z = out.m[2] * offset.x + out.m[6] * offset.y
-            + out.m[10] * offset.z + out.m[14];
+        // Client PE 0x00603CAD..0x00603D03 has the same order at PC24.
+        const float z = out.m[10] * offset.z + out.m[6] * offset.y
+            + out.m[2] * offset.x + out.m[14];
+        const float y = out.m[9] * offset.z + out.m[5] * offset.y
+            + out.m[1] * offset.x + out.m[13];
+        const float x = out.m[8] * offset.z + out.m[4] * offset.y
+            + out.m[0] * offset.x + out.m[12];
         out.m[12] = x;
         out.m[13] = y;
         out.m[14] = z;
@@ -505,6 +527,13 @@ const Mat4& MultiFireComp::getMediumProjectileOrigin()
     m_mediumProjectileOrigin.m[12] = bf2x87::store(bf2x87::mul(bf2x87::wide(x),inverseCount));
     m_mediumProjectileOrigin.m[13] = bf2x87::store(bf2x87::mul(bf2x87::wide(y),inverseCount));
     m_mediumProjectileOrigin.m[14] = bf2x87::store(bf2x87::mul(bf2x87::wide(z),inverseCount));
+#elif DEDICATED
+    // Dedicated PE 0x005A2C0C..0x005A2C44 loads the signed count
+    // exactly and never spills the reciprocal before its three products.
+    const auto inverseCount=bf2x87::div(bf2x87::wide(1),bf2x87::wide(barrelCount));
+    m_mediumProjectileOrigin.m[12]=bf2x87::store(bf2x87::mul(bf2x87::wide(x),inverseCount));
+    m_mediumProjectileOrigin.m[13]=bf2x87::store(bf2x87::mul(bf2x87::wide(y),inverseCount));
+    m_mediumProjectileOrigin.m[14]=bf2x87::store(bf2x87::mul(bf2x87::wide(z),inverseCount));
 #else
     const float inverseCount = 1.0f / static_cast<float>(barrelCount);
     m_mediumProjectileOrigin.m[12] = x * inverseCount;

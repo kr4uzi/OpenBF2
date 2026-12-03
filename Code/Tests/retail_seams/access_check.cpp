@@ -42,6 +42,8 @@
 #include "../../BF2/Game/Objects/Projectiles/GenericProjectile.h"
 #include "../../BF2/Game/Objects/Projectiles/GenericProjectileTemplate.h"
 #include "../../BF2/Game/Objects/Projectiles/ProjectileCompTemplates.h"
+#include "../../BF2/Game/Objects/Projectiles/DetonationComponents/DefaultDetonationComp.h"
+#include "../../BF2/Game/Objects/Projectiles/FollowComponents/DefaultFollowComp.h"
 #include "../../BF2/Game/Objects/Weapons/RecoilComponents/SoldierBasedRecoilComp.h"
 #include "../../BF2/Core/System.h"
 #include "../../BF2/Core/EventManager.h"
@@ -89,12 +91,135 @@ unsigned int bits(float value)
     std::memcpy(&result, &value, sizeof(result));
     return result;
 }
+struct DetonationProbe : dice::hfe::world::DefaultDetonationComp
+{
+    explicit DetonationProbe(dice::hfe::world::DefaultDetonationCompTemplate* t)
+        : DefaultDetonationComp(t) {}
+    unsigned int calls=0;
+    int material=-1;
+    dice::hfe::Vec3 at{0,0,0};
+    void detonate(dice::hfe::world::IObject*,int m,dice::hfe::Vec3 p,unsigned int,
+                  dice::hfe::Vec3,dice::hfe::world::CollisionFaceInfo*) override
+    { ++calls; material=m; at=p; }
+};
+struct PositionQueries {
+    dice::hfe::Vec3 owner{0,0,0};
+    unsigned int positions=0,materials=0;
+};
+struct MovingTarget : dice::hfe::world::GenericProjectile
+{
+    PositionQueries& queries;
+    dice::hfe::Vec3 position{0,0,0};
+    MovingTarget(dice::hfe::world::GenericProjectileTemplate* t,PositionQueries& q)
+        : GenericProjectile(t),queries(q) { updateFlags(0x01000000u,0); }
+    ~MovingTarget() { Object::destroy(false); }
+    const dice::hfe::Vec3& getAbsolutePosition() const override
+    { queries.owner.x=10.0f; return position; }
+};
 }
 
 int main()
 {
     using namespace retail_seam;
     using namespace dice::hfe;
+    {
+        world::WeaponBasedRecoilCompTemplate objectTemplate;
+        world::WeaponBasedRecoilComp object(&objectTemplate);
+        object.setObject(nullptr); object.WeaponComp::init(nullptr);
+        setWeaponRecoilState(object,{{1,2,3},1,1});
+        setWeaponRecoilPeriods(objectTemplate,0.1f,0.2f);
+        const auto oldTick=WorldPref::getTickCount();
+        const auto oldTime=WorldPref::getWorldTime();
+        WorldPref::resetTickCount(42);
+        world::WeaponFireEvent event{};
+        object.postFire(event);
+        const auto state=weaponRecoilState(object);
+        // ELF 0x0827EB07..0x0827EB73: trunc((0.1f*30)*0.5)=1,
+        // trunc(30*0.2f)=6, added to the first deadline.
+        check(state.recoilEnd==43 && state.returnEnd==49 && state.savedPosition.y==2,
+              "weapon recoil cumulative deadlines with null owner");
+        setWeaponRecoilPeriods(objectTemplate,std::numeric_limits<float>::quiet_NaN(),
+                              std::numeric_limits<float>::infinity());
+        object.postFire(event);
+        const auto indefinite=weaponRecoilState(object);
+        check(indefinite.recoilEnd==42 && indefinite.returnEnd==42,
+              "weapon recoil FISTP qword indefinite low words");
+        WorldPref::resetTickCount(oldTick); WorldPref::resetWorldTime(oldTime);
+    }
+    {
+        RandomDistribution distribution{};
+        FireDelayFixture fixture(1,distribution);
+        struct Stamp { unsigned int tick=0; bool giving=true; } stamp;
+        RefillPlayerFixture player([](void* p,unsigned int tick,bool giving) {
+            auto& s=*static_cast<Stamp*>(p); s.tick=tick; s.giving=giving;
+        },&stamp);
+        fixture.playerAnswer(player.get());
+        bool server=false;
+        CoolingFixture logic([](void* p) { return *static_cast<bool*>(p); },&server);
+        world::DefaultAmmoCompTemplate objectTemplate;
+        objectTemplate.setNrOfMags(1); objectTemplate.setMagSize(10);
+        world::DefaultAmmoComp object(&objectTemplate);
+        object.setObject(fixture.owner()); object.WeaponComp::init(fixture.owner());
+        AmmoState input{}; input.magazines={0};
+        const auto oldTick=WorldPref::getTickCount();
+        const auto oldTime=WorldPref::getWorldTime();
+        WorldPref::resetTickCount(17);
+        setAmmoState(object,input); object.refillPercent(100.0f,false);
+        // ELF 0x082574E1..0x08257515: nonserver omits player stamp.
+        check(player.calls()==0 && logic.calls()==1,"refill linked player on nonserver");
+        server=true; setAmmoState(object,input); object.refillPercent(100.0f,false);
+        check(player.calls()==1 && stamp.tick==17 && !stamp.giving && logic.calls()==2,
+              "refill linked player stamped after server query");
+        WorldPref::resetTickCount(oldTick); WorldPref::resetWorldTime(oldTime);
+    }
+    {
+        RandomDistribution distribution{};
+        ProjectileLifetimeFixture fixture(0.0f,distribution);
+        PositionQueries queries;
+        MovingTarget target(fixture.objectTemplate(),queries);
+        fixture.positionAnswers([](void* p)->const Vec3& {
+            auto& q=*static_cast<PositionQueries*>(p); ++q.positions; return q.owner;
+        },[](void* p) {
+            auto& q=*static_cast<PositionQueries*>(p); ++q.materials;
+            q.owner.x=30.0f; return 7;
+        },&queries);
+        world::DefaultDetonationCompTemplate objectTemplate;
+        objectTemplate.setEndEffect(fixture.objectTemplate());
+        objectTemplate.setWaterEndEffect(fixture.objectTemplate());
+        objectTemplate.setDetonateDistanceToTarget(1.0f);
+        {
+            DetonationProbe object(&objectTemplate);
+            object.init(fixture.get()); object.setTargetObject(&target);
+            object.updateComponent(std::numeric_limits<float>::quiet_NaN(),0);
+            // ELF 0x0828DF34..0x0828DF43; PE 0x618DD3 / 0x5B7EC3: unordered returns.
+            check(object.calls==0 && queries.positions==0,"detonation NaN poll timer returns");
+        }
+        {
+            DetonationProbe object(&objectTemplate);
+            object.init(fixture.get()); object.setTargetObject(&target);
+            object.updateComponent(1.0f,0);
+            // ELF 0x0828E122..0x0828E218: first copy survives target mutation;
+            // second copy precedes material mutation and supplies detonate.
+            check(object.calls==1 && object.at.x==10.0f && object.material==7 &&
+                  queries.positions==2 && queries.materials==1,"detonation fresh copied position before material");
+        }
+        fixture.positionAnswers(nullptr,nullptr,nullptr);
+        fixture.objectTemplate()->m_minDamage=5.0f;
+        fixture.objectTemplate()->m_distToStartLoseDamage=1.0f;
+        fixture.objectTemplate()->m_distToMinDamage=std::numeric_limits<float>::quiet_NaN();
+        fixture.get()->setStartPos({0,0,0});
+        // ELF 0x082849F7 JBE; PE 0x6129C1 / 0x5B1B81 FCOMP/TEST AH,41/JNE.
+        check(std::isnan(fixture.get()->getDamage({2,0,0})),"damage interpolates on unordered minimum range");
+        world::DefaultFollowCompTemplate followTemplate;
+        world::DefaultFollowComp follow(&followTemplate);
+        follow.init(fixture.get());
+        target.position={std::numeric_limits<float>::quiet_NaN(),0,1};
+        // ELF 0x0829646D..0x08296475 JBE zeros both turns on unordered local z.
+        const bool followed=followTarget(follow,&target);
+        const auto turns=followState(follow);
+        check(!followed && bits(turns.yaw)==0 && bits(turns.pitch)==0,
+              "follow unordered local direction does not rotate");
+    }
     {
         RandomDistribution distribution{};
         FireDelayFixture fixture(1,distribution);

@@ -178,15 +178,27 @@ bool SpawnObjectFireComp::isSelectable() const
     if (*s_spawnObjectSelectionOverride > 0 ||
         !bf2x87::quietGreater(verticalSpeed,bf2x87::wide(-10)))
         return self->canSpawn();
+#elif DEDICATED
+    // Dedicated PE 0x005AE65E..0x005AE6B9: store z*z+y*y+x*x
+    // before normalizing; retain the later root and complete zero-lane dot.
+    const auto input=projectile_frame::load(direction);
+    const float squared=bf2x87::store(projectile_frame::lengthZYX(input));
+    projectile_frame::normalisePe(direction);
+    const auto verticalSpeed=bf2x87::mul(bf2x87::squareRoot(bf2x87::wide(squared)),
+        bf2x87::add(bf2x87::add(bf2x87::mul(bf2x87::wide(direction.z),bf2x87::wide(0)),
+                                bf2x87::mul(bf2x87::wide(direction.x),bf2x87::wide(0))),
+                     bf2x87::wide(direction.y)));
+    if (*s_spawnObjectSelectionOverride>0 || !bf2x87::greater(verticalSpeed,bf2x87::wide(-10)))
+        return self->canSpawn();
 #else
     const float speed = std::sqrt(
-        direction.x * direction.x
-        + direction.y * direction.y
-        + direction.z * direction.z);
+        (direction.z * direction.z + direction.y * direction.y)
+        + direction.x * direction.x);
     normaliseLikeRetail(direction);
 
-    const float verticalSpeed = speed * direction.y;
-    if (*s_spawnObjectSelectionOverride > 0 || verticalSpeed <= -10.0f)
+    // Client PE 0x0060F705..0x0060F729 includes the zero lanes and unordered refusal test.
+    const float verticalSpeed = speed * ((direction.z * 0.0f + direction.x * 0.0f) + direction.y);
+    if (*s_spawnObjectSelectionOverride > 0 || !bf2x87::greater(verticalSpeed, -10.0f))
         return self->canSpawn();
 #endif
     return false;
