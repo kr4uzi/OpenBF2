@@ -6,8 +6,12 @@ namespace dice { namespace hfe {
 class IGame;
 namespace world {
 class FireComp;
+class FireCompTemplate;
+class GenericFireArm;
+class GenericFireArmTemplate;
 class IObject;
 class GenericProjectile;
+class GenericProjectileTemplate;
 class Particle;
 class IPhysicsNode;
 class MaterialManager;
@@ -24,6 +28,9 @@ public:
     dice::hfe::world::FireComp* get() const;
     void inputs(int ownerSeed, const dice::hfe::RandomDistribution& distribution);
     unsigned int randomState() const;
+    dice::hfe::world::GenericFireArm* owner() const;
+    dice::hfe::world::GenericFireArmTemplate* ownerTemplate() const;
+    dice::hfe::world::FireCompTemplate* componentTemplate() const;
 private:
     struct State;
     State* m_state;
@@ -41,9 +48,12 @@ public:
     // tick to control their tick % 1023 seed.
     dice::hfe::world::IPhysicsNode* physics() const;
     dice::hfe::world::MaterialManager* materials() const;
+    dice::hfe::world::GenericProjectileTemplate* objectTemplate() const;
     // Observe the arguments before the real queue insertion and node clamp/snap.
     bool lastPostMessage(dice::hfe::world::IObject*& object, unsigned int& message, float& delay) const;
     bool lastSpeedArgument(dice::hfe::Vec3& value) const;
+    void resetSpeedArguments();
+    unsigned int speedArgumentCount() const;
     void inputs(float launchTime, const dice::hfe::RandomDistribution& distribution);
 private:
     struct State;

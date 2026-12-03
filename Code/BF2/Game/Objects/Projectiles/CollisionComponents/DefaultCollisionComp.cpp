@@ -1,6 +1,7 @@
 // Routes projectile collisions to ServerGameLogic for resolution.
 
 #include "DefaultCollisionComp.h"
+#include "../ProjectileFrame.h"
 
 #include <cstddef>
 #include <cfloat>                                    // FLT_EPSILON
@@ -178,6 +179,14 @@ bool DefaultCollisionComp::handleCollision(IObject* target, const Vec3& velocity
         type = collisionTypeOverride;
 
     Vec3 unitNormal = normal;
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0x082887B2..0x08288909: x*x + y*y + z*z is live;
+    // only the near-one difference is stored before its epsilon test.
+    const auto n = projectile_frame::load(unitNormal);
+    projectile_frame::normalise(unitNormal,projectile_frame::add(
+        projectile_frame::add(projectile_frame::mul(n.x,n.x),projectile_frame::mul(n.y,n.y)),
+        projectile_frame::mul(n.z,n.z)),true);
+#else
     const float lengthSq = unitNormal.x * unitNormal.x +
                            unitNormal.y * unitNormal.y +
                            unitNormal.z * unitNormal.z;
@@ -197,6 +206,7 @@ bool DefaultCollisionComp::handleCollision(IObject* target, const Vec3& velocity
             unitNormal.z = 0.0f;
         }
     }
+#endif
 
     if (!m_collisionHandled &&
         static_cast<GenericProjectile*>(projectile)->getProjectileDamage() > 0 &&

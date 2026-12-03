@@ -25,6 +25,10 @@
 #include "squad_console.h"
 #include "effect_bundle_fixture.h"
 #include "sampler_fixture.h"
+#include "component_state.h"
+#include "../../BF2/Game/Objects/Weapons/AmmoComponents/DefaultAmmoComp.h"
+#include "../../BF2/Game/Objects/DefaultAmmoCompTemplate.h"
+#include "../../BF2/Physics/IPhysicsNode.h"
 #include "tracked_friction.h"
 #include "ricochet_random.h"
 #include "penetrate_random.h"
@@ -88,6 +92,55 @@ int main()
 {
     using namespace retail_seam;
     using namespace dice::hfe;
+    {
+        world::SoldierDeviationCompTemplate objectTemplate;
+        objectTemplate.setMinDev(1.0f);
+        world::SoldierDeviationComp object(&objectTemplate);
+        object.setObject(nullptr);
+        object.WeaponComp::init(nullptr);
+        const float base[4] = {0.0f,16777216.0f,0.0f,0.0f};
+        setDeviationFields(&object,base);
+        setSoldierDeviationState(object,{0.0f,-16777216.0f,0.0f,1.0f,1.0f,false,0.0f});
+        // ELF 0x0825E060..0x0825E07A adds 2^24 + 1 - 2^24
+        // before its first store. The no-owner path still computes the sum.
+        object.updateDeviation(io::PlayerInput{},false,true);
+        check(object.getDeviation()==1.0f,"soldier deviation live total");
+    }
+    {
+        world::DefaultAmmoCompTemplate objectTemplate;
+        world::DefaultAmmoComp object(&objectTemplate);
+        AmmoState input{};
+        input.magazines = {3,30};
+        setAmmoState(object,input);
+        objectTemplate.setAutoReload(true);
+        setAmmoTicks(objectTemplate,60,0,0,60);
+        const auto oldTick = WorldPref::getTickCount();
+        const auto oldTime = WorldPref::getWorldTime();
+        WorldPref::resetTickCount(30);
+        // ELF 0x08257C8B..0x08257CFD: float(60-30)/(60+60).
+        check(object.getTotalReloadTimeLeftInPercent()==0.25f,"ammo total reload ratio");
+        setAmmoTicks(objectTemplate,0x7fffffff,0,0,0x7fffffff);
+        WorldPref::resetTickCount(0x7ffffffe);
+        // ELF FILDLL zero extends both denominator words before FADDP.
+        check(bits(object.getTotalReloadTimeLeftInPercent())==0x2f800000u,
+              "ammo denominator does not wrap as an integer");
+        WorldPref::resetTickCount(0x80000000u);
+        check(bits(object.getTotalReloadTimeLeftInPercent())==0,"ammo unsigned expired deadline");
+        check(ammoState(object).magazines==input.magazines,"ammo progress preserves magazines");
+        WorldPref::resetTickCount(oldTick);
+        WorldPref::resetWorldTime(oldTime);
+    }
+    {
+        RandomDistribution distribution{};
+        ProjectileLifetimeFixture fixture(0.0f,distribution);
+        fixture.resetSpeedArguments();
+        Vec3 argument;
+        check(fixture.speedArgumentCount()==0 && !fixture.lastSpeedArgument(argument),"speed capture reset");
+        fixture.physics()->setPositionalSpeed(Vec3{0.0000001f,2.0f,3.0f});
+        fixture.physics()->setPositionalSpeed(Vec3{4.0f,5.0f,6.0f});
+        check(fixture.speedArgumentCount()==2 && fixture.lastSpeedArgument(argument) && argument.x==4.0f,
+              "speed capture counts calls after reset");
+    }
     {
         // ELF 0x082A10F7..0x082A120E: stored speed threshold, reload
         // after the query, signed turn store and three FADD components.

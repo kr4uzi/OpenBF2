@@ -519,13 +519,32 @@ void DefaultDetonationComp::updateComponent(float seconds, unsigned int)
         IObject* const target = m_targetHandle.get();
         if (target && m_timeUntilCanDetonate <= 0.0f)
         {
+#if DEDICATED && !defined(_MSC_VER)
+            // ELF 0x0828E122..0x0828E147 copies the projectile position
+            // before querying the target; that query may mutate its owner.
+            const Vec3 projectilePosition = m_initObject->getAbsolutePosition();
+#else
             const Vec3& projectilePosition = m_initObject->getAbsolutePosition();
+#endif
             const Vec3& targetPosition = target->getAbsolutePosition();
+#if DEDICATED && !defined(_MSC_VER)
+            // ELF 0x0828E155..0x0828E1B4: FSTS leaves the differences
+            // live; compare the unspilled root against the template radius.
+            const auto x = bf2x87::sub(bf2x87::wide(projectilePosition.x),bf2x87::wide(targetPosition.x));
+            const auto y = bf2x87::sub(bf2x87::wide(projectilePosition.y),bf2x87::wide(targetPosition.y));
+            const auto z = bf2x87::sub(bf2x87::wide(projectilePosition.z),bf2x87::wide(targetPosition.z));
+            const auto length = bf2x87::add(bf2x87::mul(z,z),
+                bf2x87::add(bf2x87::mul(y,y),bf2x87::mul(x,x)));
+            auto root = bf2x87::squareRoot(length);
+            if (bf2x87::isNaN(root)) root = bf2x87::wide(std::sqrt(bf2x87::store(length)));
+            if (bf2x87::quietGreater(bf2x87::wide(m_template->getDetonateDistanceToTarget()),root))
+#else
             Vec3 distance;
             distance.x = targetPosition.x - projectilePosition.x;
             distance.y = targetPosition.y - projectilePosition.y;
             distance.z = targetPosition.z - projectilePosition.z;
             if (vectorLength(distance) < m_template->getDetonateDistanceToTarget())
+#endif
             {
                 Vec3 normal = { 0.0f, 0.0f, 0.0f };
                 detonate(0, m_initObject->getMaterial(), projectilePosition, 0, normal, 0);
@@ -938,9 +957,22 @@ bool DefaultDetonationCompTemplate::makeScript(io::IStream* stream)
     if (m_showMineIndicationIcon)
         script << "ObjectTemplate.detonation.showMineIndicationIcon 1" << std::endl;
 
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0x0829002D..0x08290061 / 0x08290380: no length/root store
+    // before the zero comparison; sqrtf receives a float only on unordered.
+    const auto x = bf2x87::wide(m_effectRotation[0]);
+    const auto y = bf2x87::wide(m_effectRotation[1]);
+    const auto z = bf2x87::wide(m_effectRotation[2]);
+    const auto length = bf2x87::add(bf2x87::mul(z,z),
+        bf2x87::add(bf2x87::mul(y,y),bf2x87::mul(x,x)));
+    auto root = bf2x87::squareRoot(length);
+    if (bf2x87::isNaN(root)) root = bf2x87::wide(std::sqrt(bf2x87::store(length)));
+    if (bf2x87::quietGreater(root,bf2x87::wide(0)))
+#else
     if (sqrtf(m_effectRotation[0] * m_effectRotation[0]
             + m_effectRotation[1] * m_effectRotation[1]
             + m_effectRotation[2] * m_effectRotation[2]) > 0.0f)
+#endif
     {
         script << "ObjectTemplate.detonation.effectRotation "
                << m_effectRotation[0] << '/' << m_effectRotation[1] << '/' << m_effectRotation[2]

@@ -3,6 +3,7 @@
 #include "../../FireCompTemplate.h"
 #include "../../TickConversion.h"
 #include "FireComp.h"
+#include "../../Projectiles/ProjectileFrame.h"
 #include "SingleFireComp.h"
 
 #include "../GenericFireArm.h"
@@ -872,6 +873,29 @@ const Mat4& FireComp::getProjectileOrigin() const
         }
     }
 
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0x082648CB..0x08264C60: forward/up/right lengths stay
+    // live; only the right axis spills the near-one difference.
+    for (int axis = 2; axis >= 0; --axis)
+    {
+        Vec3 value{m_projectileOrigin.m[axis*4],m_projectileOrigin.m[axis*4+1],
+                   m_projectileOrigin.m[axis*4+2]};
+        projectile_frame::normalise(value,
+            projectile_frame::lengthZYX(projectile_frame::load(value)),axis == 0);
+        m_projectileOrigin.m[axis*4] = value.x;
+        m_projectileOrigin.m[axis*4+1] = value.y;
+        m_projectileOrigin.m[axis*4+2] = value.z;
+    }
+    // ELF 0x08264A30..0x08264B0E stores translation after each
+    // Z, Y, X contribution; FSTS copies never narrow the products.
+    const Vec3& offset = m_template->getProjectileStartPosition();
+    const float offsets[3] = {offset.x,offset.y,offset.z};
+    for (int axis = 2; axis >= 0; --axis)
+        for (int lane = 0; lane < 3; ++lane)
+            m_projectileOrigin.m[12+lane] = bf2x87::store(bf2x87::add(
+                bf2x87::mul(bf2x87::wide(m_projectileOrigin.m[axis*4+lane]),bf2x87::wide(offsets[axis])),
+                bf2x87::wide(m_projectileOrigin.m[12+lane])));
+#else
     normalizeAxis(m_projectileOrigin.m[8], m_projectileOrigin.m[9],
                   m_projectileOrigin.m[10]);
     normalizeAxis(m_projectileOrigin.m[4], m_projectileOrigin.m[5],
@@ -891,6 +915,7 @@ const Mat4& FireComp::getProjectileOrigin() const
     m_projectileOrigin.m[12] += m_projectileOrigin.m[0] * offset.x;
     m_projectileOrigin.m[13] += m_projectileOrigin.m[1] * offset.x;
     m_projectileOrigin.m[14] += m_projectileOrigin.m[2] * offset.x;
+#endif
 
     return m_projectileOrigin;
 }

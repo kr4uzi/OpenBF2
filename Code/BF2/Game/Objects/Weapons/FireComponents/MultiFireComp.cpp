@@ -4,6 +4,7 @@
 // (0x82679A0..0x826B21F) and cross-checked against bf2_w32ded.exe.
 
 #include "MultiFireComp.h"
+#include "../../Projectiles/ProjectileFrame.h"
 #include "../../../../Platform/X87Compat.h"
 
 #include <cstddef>
@@ -35,6 +36,18 @@ namespace world {
 
 namespace {
 
+#if DEDICATED && !defined(_MSC_VER)
+void normalizeAxis(float& x, float& y, float& z, bool spillDifference = false)
+{
+    // ELF 0x082699CF..0x08269C47 and 0x08269FD3..0x0826A242.
+    // Only the last axis stores its near-one difference. The vector loads
+    // are already binary32; the length and inverse never spill.
+    Vec3 value{x,y,z};
+    const auto registers = projectile_frame::load(value);
+    projectile_frame::normalise(value,projectile_frame::lengthZYX(registers),spillDifference);
+    x = value.x; y = value.y; z = value.z;
+}
+#else
 void normalizeAxis(float& x, float& y, float& z)
 {
     const float lengthSquared = x * x + y * y + z * z;
@@ -55,6 +68,7 @@ void normalizeAxis(float& x, float& y, float& z)
         z = 0.0f;
     }
 }
+#endif
 
 } // anonymous namespace
 
@@ -418,6 +432,16 @@ void MultiFireComp::getProjectileOriginForBarrel(int index, Mat4& out) const
           && std::fabs(offset.y) <= FLT_EPSILON
           && std::fabs(offset.z) <= FLT_EPSILON))
     {
+#if DEDICATED && !defined(_MSC_VER)
+        // ELF 0x08269DDB..0x08269E66: three affine dot products stay
+        // in registers until their final translation stores.
+        for (int i = 0; i < 3; ++i)
+            out.m[12+i] = bf2x87::store(bf2x87::add(bf2x87::add(
+                bf2x87::add(bf2x87::mul(bf2x87::wide(out.m[i]),bf2x87::wide(offset.x)),
+                            bf2x87::mul(bf2x87::wide(out.m[4+i]),bf2x87::wide(offset.y))),
+                bf2x87::mul(bf2x87::wide(out.m[8+i]),bf2x87::wide(offset.z))),
+                bf2x87::wide(out.m[12+i])));
+#else
         const float x = out.m[0] * offset.x + out.m[4] * offset.y
             + out.m[8] * offset.z + out.m[12];
         const float y = out.m[1] * offset.x + out.m[5] * offset.y
@@ -427,6 +451,7 @@ void MultiFireComp::getProjectileOriginForBarrel(int index, Mat4& out) const
         out.m[12] = x;
         out.m[13] = y;
         out.m[14] = z;
+#endif
     }
 }
 
@@ -449,7 +474,11 @@ const Mat4& MultiFireComp::getProjectileOrigin() const
     getProjectileOriginForBarrel(index, m_projectileOrigin);
     normalizeAxis(m_projectileOrigin.m[8], m_projectileOrigin.m[9], m_projectileOrigin.m[10]);
     normalizeAxis(m_projectileOrigin.m[4], m_projectileOrigin.m[5], m_projectileOrigin.m[6]);
+#if DEDICATED && !defined(_MSC_VER)
+    normalizeAxis(m_projectileOrigin.m[0], m_projectileOrigin.m[1], m_projectileOrigin.m[2], true);
+#else
     normalizeAxis(m_projectileOrigin.m[0], m_projectileOrigin.m[1], m_projectileOrigin.m[2]);
+#endif
     return m_projectileOrigin;
 }
 
@@ -468,17 +497,32 @@ const Mat4& MultiFireComp::getMediumProjectileOrigin()
     }
 
     // Retail has no empty-vector guard: zero barrels produce NaNs through 0 * (1 / 0).
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0x08269F7C..0x08269FD0: CVTSI2SS count, live reciprocal,
+    // three products stored directly to the translation fields.
+    const auto inverseCount = bf2x87::div(bf2x87::wide(1),
+        bf2x87::wide(static_cast<float>(barrelCount)));
+    m_mediumProjectileOrigin.m[12] = bf2x87::store(bf2x87::mul(bf2x87::wide(x),inverseCount));
+    m_mediumProjectileOrigin.m[13] = bf2x87::store(bf2x87::mul(bf2x87::wide(y),inverseCount));
+    m_mediumProjectileOrigin.m[14] = bf2x87::store(bf2x87::mul(bf2x87::wide(z),inverseCount));
+#else
     const float inverseCount = 1.0f / static_cast<float>(barrelCount);
     m_mediumProjectileOrigin.m[12] = x * inverseCount;
     m_mediumProjectileOrigin.m[13] = y * inverseCount;
     m_mediumProjectileOrigin.m[14] = z * inverseCount;
+#endif
 
     normalizeAxis(m_mediumProjectileOrigin.m[8], m_mediumProjectileOrigin.m[9],
                   m_mediumProjectileOrigin.m[10]);
     normalizeAxis(m_mediumProjectileOrigin.m[4], m_mediumProjectileOrigin.m[5],
                   m_mediumProjectileOrigin.m[6]);
+#if DEDICATED && !defined(_MSC_VER)
+    normalizeAxis(m_mediumProjectileOrigin.m[0], m_mediumProjectileOrigin.m[1],
+                  m_mediumProjectileOrigin.m[2], true);
+#else
     normalizeAxis(m_mediumProjectileOrigin.m[0], m_mediumProjectileOrigin.m[1],
                   m_mediumProjectileOrigin.m[2]);
+#endif
     return m_mediumProjectileOrigin;
 }
 

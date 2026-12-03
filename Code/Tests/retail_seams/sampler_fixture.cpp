@@ -82,12 +82,12 @@ struct FireEnvironment
 };
 struct ReplayPointNode : PointPhysicsNode
 {
-    bool speedWritten = false;
+    unsigned int speedWrites = 0;
     Vec3 speedArgument{0,0,0};
     void setPositionalSpeed(const Vec3& value) override
     {
         speedArgument = value;
-        speedWritten = true;
+        ++speedWrites;
         PointPhysicsNode::setPositionalSpeed(value);
     }
 };
@@ -119,6 +119,9 @@ void FireDelayFixture::inputs(int seed, const RandomDistribution& distribution)
     m_state->objectTemplate.setFireStartDelay(distribution); // template +0x08..+0x14
 }
 unsigned int FireDelayFixture::randomState() const { return m_state->object.randomState(); }
+GenericFireArm* FireDelayFixture::owner() const { return &m_state->owner; }
+GenericFireArmTemplate* FireDelayFixture::ownerTemplate() const { return &m_state->ownerTemplate; }
+FireCompTemplate* FireDelayFixture::componentTemplate() const { return &m_state->objectTemplate; }
 struct ProjectileLifetimeFixture::State
 {
     Environment environment;
@@ -155,13 +158,21 @@ ProjectileLifetimeFixture::~ProjectileLifetimeFixture() { delete m_state; }
 GenericProjectile* ProjectileLifetimeFixture::get() const { return m_state->object; }
 IPhysicsNode* ProjectileLifetimeFixture::physics() const { return m_state->physics; }
 MaterialManager* ProjectileLifetimeFixture::materials() const { return &m_state->materials; }
+GenericProjectileTemplate* ProjectileLifetimeFixture::objectTemplate() const { return &m_state->objectTemplate; }
 bool ProjectileLifetimeFixture::lastPostMessage(IObject*& object, unsigned int& message, float& delay) const
 { return m_state->environment.anchor.lastPostMessage(object,message,delay); }
 bool ProjectileLifetimeFixture::lastSpeedArgument(Vec3& value) const
 {
     value = m_state->physics->speedArgument;
-    return m_state->physics->speedWritten;
+    return m_state->physics->speedWrites != 0;
 }
+void ProjectileLifetimeFixture::resetSpeedArguments()
+{
+    m_state->physics->speedWrites = 0;
+    m_state->physics->speedArgument = Vec3{0,0,0};
+}
+unsigned int ProjectileLifetimeFixture::speedArgumentCount() const
+{ return m_state->physics->speedWrites; }
 void ProjectileLifetimeFixture::inputs(float launch, const RandomDistribution& distribution)
 {
     m_state->object->*member(LaunchTime{}) = launch; // ELF +0x190

@@ -741,6 +741,28 @@ An equal verdict concerns the local arithmetic and explicit stores, not all
 transitive callees, host libm results or an unspilled x87 return crossing a native
 float API. Native public float returns still materialize at their API width.
 
+The audit now records ELF, client PE and dedicated PE states separately. Fifteen
+previously deferred ELF arithmetic paths have native dedicated transcriptions;
+their retail replay is pending and fourteen remain deferred. The PE arms of those
+paths are unchanged and have not been inspected in this pass. Fire/MultiFire
+origins and collision normals reuse `ProjectileFrame.h` only where the live
+length, inverse and near-one spill match. Ammo's total reload percentage computes
+its ratio before checking auto-reload, adds zero-extended tick words in the
+denominator, then reloads the deadline and clock for an unsigned expiry test.
+Soldier deviation preserves the live accumulator comparisons and final sum.
+
+The [component replay table](tracks/bf2/retail-seams.csv) describes field access,
+clock/global inputs, inspected virtual slots and remaining fixture work. Accessors
+compile with production definitions and use real component methods. `AmmoState`
+requires a nonempty magazine vector. `FireDelayFixture::owner()` and
+`ownerTemplate()` expose its real weapon, and `componentTemplate()` exposes the
+fire template for origin replay. `multi_fire_state.cpp` constructs a real
+MultiFire component with borrowed barrel objects and invokes its real private
+barrel-origin method. `ProjectileLifetimeFixture::objectTemplate()`
+exposes its real projectile template. The node argument observer can be reset
+and counts calls since reset. Reset it after initial physics setup. These seams
+do not establish gameplay reach or retail equivalence without replay.
+
 The native dedicated tracked-turn arm stores its speed threshold before querying
 physics, then reloads the friction sum/count and template acceleration. It keeps
 `(rotationRatio * acceleration) * (sum / float(count))` extended until the signed

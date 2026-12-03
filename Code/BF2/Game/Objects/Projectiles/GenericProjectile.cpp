@@ -2110,10 +2110,24 @@ float GenericProjectile::getDamage(Vec3 point)
 
     if (damage > m_template->getMinDamage() && m_template->m_distToStartLoseDamage > 0.0f)
     {
+#if DEDICATED && !defined(_MSC_VER)
+        // ELF 0x08284956..0x082849BF: differences and squares stay
+        // live through FSQRT; the distance is then stored across the query.
+        const auto dx = bf2x87::sub(bf2x87::wide(m_startPos.x),bf2x87::wide(point.x));
+        const auto dy = bf2x87::sub(bf2x87::wide(m_startPos.y),bf2x87::wide(point.y));
+        const auto dz = bf2x87::sub(bf2x87::wide(m_startPos.z),bf2x87::wide(point.z));
+        const auto length = bf2x87::add(bf2x87::mul(dz,dz),
+            bf2x87::add(bf2x87::mul(dy,dy),bf2x87::mul(dx,dx)));
+        auto root = bf2x87::squareRoot(length);
+        if (bf2x87::isNaN(root))
+            root = bf2x87::wide(std::sqrt(bf2x87::store(length)));
+        float distance = bf2x87::store(root);
+#else
         const float dx = point.x - m_startPos.x;
         const float dy = point.y - m_startPos.y;
         const float dz = point.z - m_startPos.z;
         float distance = sqrtf(dx * dx + dy * dy + dz * dz);
+#endif
 
         if (getUnderWater() > 0.0f)                                      // +0x264
             distance = distance * 100.0f;                                // see the header block
@@ -2122,10 +2136,23 @@ float GenericProjectile::getDamage(Vec3 point)
         {
             if (distance <= m_template->m_distToMinDamage)
             {
+#if DEDICATED && !defined(_MSC_VER)
+                // ELF 0x08284A18..0x08284A47: divide the damage drop
+                // by the live range span, multiply by live travelled distance,
+                // then subtract. The FSTPS copies only the distance operand.
+                const auto drop = bf2x87::sub(bf2x87::wide(damage),
+                    bf2x87::wide(m_template->getMinDamage()));
+                const auto start = bf2x87::wide(m_template->m_distToStartLoseDamage);
+                const auto span = bf2x87::sub(bf2x87::wide(m_template->m_distToMinDamage),start);
+                const auto travelled = bf2x87::sub(bf2x87::wide(distance),start);
+                return bf2x87::store(bf2x87::sub(bf2x87::wide(damage),
+                    bf2x87::mul(bf2x87::div(drop,span),travelled)));
+#else
                 return damage
                      - (damage - m_template->getMinDamage())
                        / (m_template->m_distToMinDamage - m_template->m_distToStartLoseDamage)
                        * (distance - m_template->m_distToStartLoseDamage);
+#endif
             }
             return m_template->getMinDamage();
         }

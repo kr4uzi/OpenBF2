@@ -1,6 +1,7 @@
 // Firing component that spawns an object.
 
 #include "SpawnObjectFireComp.h"
+#include "../../Projectiles/ProjectileFrame.h"
 #include "../../../../Platform/X87Compat.h"
 
 #include <cfloat>
@@ -159,6 +160,25 @@ bool SpawnObjectFireComp::isSelectable() const
     (void)unusedForward;
 
     Vec3 direction = physicsNode->getPositionalSpeed();
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0x0826DD75..0x0826DEEE keeps speed live while normalizing
+    // the stored direction. Only the near-one difference spills.
+    const auto input = projectile_frame::load(direction);
+    const auto length = projectile_frame::lengthZYX(input);
+    auto speed = bf2x87::squareRoot(length);
+    if (bf2x87::isNaN(speed)) speed = bf2x87::wide(std::sqrt(bf2x87::store(length)));
+    projectile_frame::normalise(direction,length,true);
+    // ELF 0x0826DE40..0x0826DE60 retains the zero lanes of the dot
+    // product before multiplying by speed; they matter for infinities/NaNs.
+    const auto verticalSpeed = bf2x87::mul(speed,bf2x87::add(
+        bf2x87::mul(bf2x87::wide(direction.z),bf2x87::wide(0)),
+        bf2x87::add(bf2x87::wide(direction.y),
+            bf2x87::mul(bf2x87::wide(direction.x),bf2x87::wide(0)))));
+    // ELF 0x0826DE84..0x0826DE8E takes the spawn path on unordered.
+    if (*s_spawnObjectSelectionOverride > 0 ||
+        !bf2x87::quietGreater(verticalSpeed,bf2x87::wide(-10)))
+        return self->canSpawn();
+#else
     const float speed = std::sqrt(
         direction.x * direction.x
         + direction.y * direction.y
@@ -168,6 +188,7 @@ bool SpawnObjectFireComp::isSelectable() const
     const float verticalSpeed = speed * direction.y;
     if (*s_spawnObjectSelectionOverride > 0 || verticalSpeed <= -10.0f)
         return self->canSpawn();
+#endif
     return false;
 }
 

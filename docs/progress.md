@@ -100,7 +100,7 @@ Recorded ledger revisions (generation hashes, not a claim of current-source cove
 | Bot AI | `ea1da188` |
 | Renderer | `a7d3aef3` |
 | Menu player | unknown |
-| Server network, files, console | `ea1da188` |
+| Server network, files, console | `5664100d` |
 | Client program | `e976b82b` |
 
 ## Renderer open rows by attribution

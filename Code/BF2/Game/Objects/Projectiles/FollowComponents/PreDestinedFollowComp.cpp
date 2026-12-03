@@ -1,6 +1,7 @@
 // Delayed artillery ballistic tracing.
 
 #include "PreDestinedFollowComp.h"
+#include "../../../../Platform/X87Compat.h"
 
 #include <new>
 #include <sstream>
@@ -187,6 +188,21 @@ bool PreDestinedFollowComp::followTarget(IObject* target, float)
                                  currentPosition.y - startPosition.y,
                                  currentPosition.z - startPosition.z };
 
+#if DEDICATED && !defined(_MSC_VER)
+        // ELF 0x08298238..0x082982AB spills world time, keeps elapsed
+        // live, and stores predicted speed before the travel expression.
+        const auto elapsed = bf2x87::sub(bf2x87::wide(static_cast<float>(WorldPref::getWorldTime())),
+                                         bf2x87::wide(m_launchWorldTime));
+        const Vec3 predictedSpeed = {m_launchSpeed.x,
+            bf2x87::store(bf2x87::add(bf2x87::mul(bf2x87::wide(gravity),elapsed),
+                                     bf2x87::wide(m_launchSpeed.y))),m_launchSpeed.z};
+        const Vec3 predictedTravel = {
+            bf2x87::store(bf2x87::mul(bf2x87::wide(m_launchSpeed.x),elapsed)),
+            bf2x87::store(bf2x87::add(bf2x87::mul(bf2x87::wide(m_launchSpeed.y),elapsed),
+                bf2x87::mul(bf2x87::mul(bf2x87::mul(elapsed,elapsed),bf2x87::wide(gravity)),
+                            bf2x87::wide(0.5f)))),
+            bf2x87::store(bf2x87::mul(bf2x87::wide(m_launchSpeed.z),elapsed))};
+#else
         const float elapsed =
             static_cast<float>(WorldPref::getWorldTime()) - m_launchWorldTime;
         const Vec3 predictedSpeed = { m_launchSpeed.x,
@@ -196,6 +212,7 @@ bool PreDestinedFollowComp::followTarget(IObject* target, float)
                                        m_launchSpeed.y * elapsed
                                            + elapsed * elapsed * gravity * 0.5f,
                                        m_launchSpeed.z * elapsed };
+#endif
         (void)currentSpeed;
         (void)travelled;
         (void)predictedSpeed;

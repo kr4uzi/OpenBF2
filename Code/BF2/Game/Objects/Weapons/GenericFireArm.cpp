@@ -1426,11 +1426,26 @@ bool GenericFireArm::checkAreaToFireZipline(Soldier* soldier,
         if (object->getTemplate()->getClassID() == CID_ZiplineTemplate)
         {
             const Vec3& position = object->getAbsolutePosition();
+#if DEDICATED && !defined(_MSC_VER)
+            // ELF 0x08254C32..0x08254CC2: FSTS copies do not narrow the
+            // differences, squares or root before the quiet radius comparison.
+            const auto x = bf2x87::sub(bf2x87::wide(position.x),bf2x87::wide(centre.x));
+            const auto y = bf2x87::sub(bf2x87::wide(position.y),bf2x87::wide(centre.y));
+            const auto z = bf2x87::sub(bf2x87::wide(position.z),bf2x87::wide(centre.z));
+            const auto length = bf2x87::add(bf2x87::mul(z,z),
+                bf2x87::add(bf2x87::mul(x,x),bf2x87::mul(y,y)));
+            auto distance = bf2x87::squareRoot(length);
+            if (bf2x87::isNaN(distance))
+                distance = bf2x87::wide(std::sqrt(bf2x87::store(length)));
+            if (bf2x87::greaterEqual(bf2x87::wide(ziplineTemplate->m_entryRadius),distance))
+                return false;
+#else
             const float x = position.x - centre.x;
             const float y = position.y - centre.y;
             const float z = position.z - centre.z;
             if (radius >= std::sqrt(x * x + y * y + z * z))
                 return false;
+#endif
         }
     }
     return true;

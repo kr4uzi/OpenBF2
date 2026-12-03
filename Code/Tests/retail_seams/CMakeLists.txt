@@ -28,6 +28,7 @@ set(retail_seam_names
     ricochet_random
     penetrate_random
     tracked_friction
+    replenishing_state
 )
 if(UNIX)
     list(APPEND retail_seam_names unix_file_info)
@@ -101,6 +102,18 @@ set_property(TARGET bf2_retail_sampler_fixture PROPERTY MSVC_RUNTIME_LIBRARY
 target_link_libraries(bf2_retail_sampler_fixture PUBLIC bf2_retail_effect_bundle_fixture)
 add_dependencies(bf2_retail_seams bf2_retail_sampler_fixture)
 
+# Access-only fixture objects call the archive's real component definitions.
+add_library(bf2_retail_component_fixture STATIC EXCLUDE_FROM_ALL
+    ammo_state.cpp weapon_heat.cpp target_state.cpp soldier_deviation_state.cpp multi_fire_state.cpp)
+foreach(property COMPILE_DEFINITIONS COMPILE_OPTIONS COMPILE_FEATURES INCLUDE_DIRECTORIES)
+    set_property(TARGET bf2_retail_component_fixture PROPERTY ${property}
+        $<TARGET_PROPERTY:bf2_engine_objects,${property}>)
+endforeach()
+set_property(TARGET bf2_retail_component_fixture PROPERTY MSVC_RUNTIME_LIBRARY
+    $<TARGET_GENEX_EVAL:bf2_engine_objects,$<TARGET_PROPERTY:bf2_engine_objects,MSVC_RUNTIME_LIBRARY>>)
+target_link_libraries(bf2_retail_component_fixture PUBLIC bf2_retail_sampler_fixture)
+add_dependencies(bf2_retail_seams bf2_retail_component_fixture)
+
 if(UNIX)
     # Numeric-only check: no engine archive, static registrations or server entry point.
     add_executable(bf2_tick_conversion_check EXCLUDE_FROM_ALL ../tick_conversion_runtime.cpp)
@@ -117,7 +130,7 @@ if(UNIX)
     bf2_set_platform_compat(bf2_retail_access_check)
     bf2_set_image(bf2_retail_access_check 1)
     target_compile_definitions(bf2_retail_access_check PRIVATE BF2_MEMORY_BUILD)
-    target_link_libraries(bf2_retail_access_check PRIVATE ${retail_seam_targets} bf2_retail_sampler_fixture bf2_retail_effect_bundle_fixture
+    target_link_libraries(bf2_retail_access_check PRIVATE ${retail_seam_targets} bf2_retail_component_fixture bf2_retail_sampler_fixture bf2_retail_effect_bundle_fixture
         dice_py Threads::Threads ${CMAKE_DL_LIBS} ${CURSES_LIBRARIES})
     if(BUILD_TESTING)
         if(APPLE)

@@ -782,6 +782,22 @@ float AmmoComp::getReloadTimeLeftInPercent() const
 
 float AmmoComp::getTotalReloadTimeLeftInPercent() const
 {
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0x08257C8B..0x08257CFD computes and stores the ratio before
+    // checking autoReload, then reloads the deadline and calls the clock again.
+    const unsigned int end = m_autoReloadStartTick +
+        static_cast<unsigned int>(m_template->getReloadTimeTimes30());
+    const float remaining = static_cast<float>(end -
+        static_cast<unsigned int>(WorldPref::getTickCount()));
+    const float percent = bf2x87::store(bf2x87::div(bf2x87::wide(remaining),
+        bf2x87::add(bf2x87::wide(static_cast<unsigned int>(m_template->getReloadTimeTimes30())),
+                    bf2x87::wide(static_cast<unsigned int>(m_template->getMinimumTimeToReloadTimes30())))));
+    if (!m_template->getAutoReload())
+        return getReloadTimeLeftInPercent();
+    const unsigned int reloadedEnd = m_autoReloadStartTick +
+        static_cast<unsigned int>(m_template->getReloadTimeTimes30());
+    return reloadedEnd >= static_cast<unsigned int>(WorldPref::getTickCount()) ? percent : 0.0f;
+#else
     if (!m_template->getAutoReload())
         return getReloadTimeLeftInPercent();
 
@@ -793,6 +809,7 @@ float AmmoComp::getTotalReloadTimeLeftInPercent() const
     return static_cast<float>(endTick - WorldPref::getTickCount()) /
            static_cast<float>(m_template->getReloadTimeTimes30() +
                               m_template->getMinimumTimeToReloadTimes30());
+#endif
 }
 
 // the plain accessors

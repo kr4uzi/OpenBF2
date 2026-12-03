@@ -271,6 +271,16 @@ void LPTargetComp::reload(ReloadState state)
 
 void LPTargetComp::updateComponent(float dt, unsigned int tick)
 {
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0x08273A21..0x08273A58 / 0x08273AF7..0x08273B2E:
+    // both camera paths retain each direction product through the addition.
+    const auto endpoint = [](const Vec3& start, const Vec3& direction) {
+        return Vec3{
+            bf2x87::store(bf2x87::add(bf2x87::mul(bf2x87::wide(direction.x),bf2x87::wide(100)),bf2x87::wide(start.x))),
+            bf2x87::store(bf2x87::add(bf2x87::mul(bf2x87::wide(direction.y),bf2x87::wide(100)),bf2x87::wide(start.y))),
+            bf2x87::store(bf2x87::add(bf2x87::mul(bf2x87::wide(direction.z),bf2x87::wide(100)),bf2x87::wide(start.z)))};
+    };
+#endif
     if (getTargetSystem() == TSWireGuided
         && static_cast<unsigned int>(m_lpTemplate->getUpdateIntervalTicks()
                                      + WorldPref::getTickCount()) > m_lastUpdateTick)
@@ -284,16 +294,31 @@ void LPTargetComp::updateComponent(float dt, unsigned int tick)
             IObject* const cameraObject = camera
                 ? static_cast<IObject*>(camera->queryInterface(IID_IObject)) : 0;
             const Mat4& transform = cameraObject->getAbsoluteTransformation();
+#if DEDICATED && !defined(_MSC_VER)
+            const Vec3 direction = { transform.m[8], transform.m[9], transform.m[10] };
+            start = cameraObject->getAbsolutePosition();
+            // ELF 0x082739F7..0x08273A10 repeats the position query
+            // after copying start; the endpoint uses the second answer.
+            end = endpoint(cameraObject->getAbsolutePosition(), direction);
+#else
             start = cameraObject->getAbsolutePosition();
             Vec3 direction = { transform.m[8], transform.m[9], transform.m[10] };
             end = addScaled(start, direction, 100.0f);
+#endif
         }
         else
         {
             const Mat4& transform = firearm()->getAbsoluteTransformation();
+#if DEDICATED && !defined(_MSC_VER)
+            const Vec3 direction = { transform.m[8], transform.m[9], transform.m[10] };
+            start = firearm()->getAbsolutePosition();
+            // ELF 0x08273ACA..0x08273AE6 has the same two queries.
+            end = endpoint(firearm()->getAbsolutePosition(), direction);
+#else
             start = firearm()->getAbsolutePosition();
             Vec3 direction = { transform.m[8], transform.m[9], transform.m[10] };
             end = addScaled(start, direction, 100.0f);
+#endif
         }
         updateTargetObject(start, end);
     }
