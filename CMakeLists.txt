@@ -4192,3 +4192,33 @@ if(BUILD_TESTING AND MSVC)
     )
     set_property(TARGET bf2_run_checks PROPERTY FOLDER "Checks")
 endif()
+
+# [TEMP] [CHOSEN, not recovered] Device-free AddressSanitizer check of the last release of
+# StaticMesh and ZipArchiveHandler (docs/recovery-notes/final-release-lifetime.md). The two
+# production translation units are rebuilt with ASan and linked against the built client's other
+# objects; no game, device, audio, socket or game content is started or read.
+if(BF2_BUILD_MACOS)
+    set(bf2_release_fixture "${CMAKE_BINARY_DIR}/bin_macos/bf2_release_lifetime_asan")
+    add_custom_command(OUTPUT "${bf2_release_fixture}"
+        COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_SOURCE_DIR}/Code/Tests/release_lifetime_asan.py"
+            --build-dir "${CMAKE_BINARY_DIR}"
+        DEPENDS bf2_client "$<TARGET_FILE:bf2_client>"
+            Code/Tests/release_lifetime_asan.py Code/Tests/release_lifetime_runtime.cpp
+            "${BF2_ROOT}/Geom/StaticMesh.cpp" "${BF2_ROOT}/IO/File/ZipArchiveHandler.cpp"
+            "${CMAKE_BINARY_DIR}/compile_commands.json"
+        COMMENT "Building device-free final-release checks with AddressSanitizer"
+        VERBATIM)
+    add_custom_target(bf2_release_lifetime_asan DEPENDS "${bf2_release_fixture}")
+    add_custom_target(bf2_release_lifetime_asan_check
+        COMMAND "${CMAKE_COMMAND}" -E env
+            ASAN_OPTIONS=detect_leaks=0:halt_on_error=1 BF2_RENDDX9_FRONTIER=abort
+            "${bf2_release_fixture}" +noSound 1
+        DEPENDS bf2_release_lifetime_asan
+        VERBATIM)
+    if(BUILD_TESTING)
+        add_test(NAME bf2_release_lifetime_asan_check
+            COMMAND "${CMAKE_COMMAND}" -E env
+                ASAN_OPTIONS=detect_leaks=0:halt_on_error=1 BF2_RENDDX9_FRONTIER=abort
+                "${bf2_release_fixture}" +noSound 1)
+    endif()
+endif()
