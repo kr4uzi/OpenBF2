@@ -5,6 +5,8 @@
 
 
 #include "Soldier.h"
+#include "../../../Physics/SoldierArithmetic.h"
+#include "../../../Physics/DragArithmetic.h"
 #include "../GeometryPartAccess.h"   // named geometry operations (non-MSVC)
 
 #include <cmath>
@@ -1178,8 +1180,15 @@ void Soldier::stopDrowningSound()
 void Soldier::increaseSoldierCameraTransformation(float dx, float dy)
 {
     const float mod = getMouseSpeedMod();
+#if DEDICATED && !defined(_MSC_VER)
+    using namespace bf2x87;
+    // ELF 081AA1B0..081AA1D8: neither product is narrowed before the angle store.
+    m_cameraYaw=soldier_arithmetic::cameraAngle(dx,mod,g_lookFactorX,m_cameraYaw);
+    m_cameraPitch=soldier_arithmetic::cameraAngle(mod,dy,g_lookFactorY,m_cameraPitch);
+#else
     m_cameraYaw   += dx * mod * g_lookFactorX;
     m_cameraPitch += mod * dy * g_lookFactorY;
+#endif
     updateCameraTransformation();
 }
 
@@ -1411,7 +1420,11 @@ float Soldier::getFireDelayAfterJump() const     { return m_fireDelayAfterJump; 
 // all - it is only ever read here. Firing is blocked after a jump AND after whatever +0x3B4 counts.
 bool Soldier::getCanFireWeapon() const
 {
+#if DEDICATED && !defined(_MSC_VER)
+    if (bf2x87::greaterOrUnordered(bf2x87::wide(m_fireDelayAfterJump),bf2x87::wide(0)))
+#else
     if (m_fireDelayAfterJump > 0.0f)
+#endif
         return false;
     return m_float3B4 <= 0.0f;
 }
@@ -2421,7 +2434,12 @@ int Soldier::calcAmmoStatus()
     float current = 0.0f;
     float maximum = 0.0f;
 
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 081AF7D1 calls the no-argument flat-vector accessor (+0x1C4).
+    std::vector<IObject*>& primary=*static_cast<std::vector<IObject*>*>(getWeapons());
+#else
     std::vector<IObject*>& primary = m_weapons[0];                  // getWeapons(0), +0x1D0
+#endif
     for (std::vector<IObject*>::iterator it = primary.begin(); it != primary.end(); ++it)
     {
         IWeaponObject* const weaponObject = static_cast<IWeaponObject*>(
@@ -2449,6 +2467,9 @@ int Soldier::calcAmmoStatus()
             current -= 1.0f;
     }
 
+#if DEDICATED && !defined(_MSC_VER)
+    return soldier_arithmetic::ammoGauge(current,maximum);
+#else
     if (maximum < 1.0f)
         return 0;
 
@@ -2458,6 +2479,7 @@ int Soldier::calcAmmoStatus()
     else if (bar > 15.0f)
         bar = 15.0f;
     return static_cast<int>(std::floor(bar));
+#endif
 }
 
 // Returns true without a ragdoll; otherwise requires settlement and the configured tick delay.
@@ -2469,9 +2491,16 @@ bool Soldier::hasRagdollLanded() const
         return false;
     const SoldierTemplate* const objectTemplate =
         static_cast<const SoldierTemplate*>(getTemplate());
+#if DEDICATED && !defined(_MSC_VER)
+    using namespace bf2x87;
+    // ELF 081B73EF..081B7439: saved unsigned tick narrows; current unsigned tick stays exact.
+    const float landedTick=soldier_arithmetic::landedThreshold(static_cast<unsigned int>(m_dword224),objectTemplate->m_ragdollLandedDelay);
+    return greater(wide(static_cast<unsigned int>(WorldPref::getTickCount())),wide(landedTick));
+#else
     const float landedTick = 30.0f * objectTemplate->m_ragdollLandedDelay   // template +632
                            + static_cast<float>(m_dword224);
     return static_cast<float>(WorldPref::getTickCount()) > landedTick;
+#endif
 }
 
 // Creates and initializes an item from templateName. The index argument is unused.
@@ -2693,11 +2722,15 @@ Vec3 Soldier::getSkeletonRayTestPoint(SkeletonRayTestPoint point)
     const float z = bone.m[14];
     const Mat4& absolute = getAbsoluteTransformation();
 
+#if DEDICATED && !defined(_MSC_VER)
+    return soldier_arithmetic::skeletonPoint(absolute.m,Vec3{x,y,z});
+#else
     Vec3 result;
     result.x = absolute.m[0] * x + absolute.m[4] * y + absolute.m[8]  * z + absolute.m[12];
     result.y = absolute.m[1] * x + absolute.m[5] * y + absolute.m[9]  * z + absolute.m[13];
     result.z = absolute.m[2] * x + absolute.m[6] * y + absolute.m[10] * z + absolute.m[14];
     return result;
+#endif
 }
 
 // Registers a weapon and groups it by primary, alternate or flare input.
@@ -3751,9 +3784,14 @@ bool Soldier::soldierCanGoProne()
     IHeightmapCluster* cluster = reinterpret_cast<IHeightmapCluster*>(heightmapCluster);
     const float water = cluster->getWaterLevelInWorldCoords(here);          // slot 39 +0x9C
 
+#if DEDICATED && !defined(_MSC_VER)
+    return soldier_arithmetic::canGoProne(radius,here.y,g_proneWaterClearance,
+        bf2x87::wide(water),m_poseTimers[0],m_poseTimers[3]);
+#else
     if (water <= radius + here.y - g_proneWaterClearance && m_poseTimers[0] <= 0.0f)
         return m_poseTimers[3] <= 0.0f;
     return false;
+#endif
 }
 
 // Updates stance from prone-toggle and crouch-hold input, arming transition timers.
@@ -3768,14 +3806,29 @@ void Soldier::updateSoldierPose(bool prone, bool crouch)
         if (m_poseInputLatch & 2)
             return;                                          // already handled this press
 
-        const int pose = m_pose;
-        const int fallback = (pose < 2) ? pose : 0;          // prone -> stand, otherwise keep
+        int pose = m_pose;
+        const int fallback = (
+#if DEDICATED && !defined(_MSC_VER)
+            static_cast<unsigned int>(pose)<2u
+#else
+            pose < 2
+#endif
+            ) ? pose : 0;          // prone -> stand, otherwise keep
         int requested = fallback;
 
-        if (pose != 2 || m_poseTimers[2] > 0.0f)
+        if (pose != 2 ||
+#if DEDICATED && !defined(_MSC_VER)
+            !bf2x87::greaterEqual(bf2x87::wide(0),bf2x87::wide(m_poseTimers[2])))
+#else
+            m_poseTimers[2] > 0.0f)
+#endif
         {
             if (soldierCanGoProne())
                 requested = 2;
+#if DEDICATED && !defined(_MSC_VER)
+            // ELF 081AEEEF..081AEEF7 reloads pose after the prone query.
+            pose=m_pose;
+#endif
         }
 
         m_requestedPose = requested;
@@ -3860,6 +3913,70 @@ void Soldier::updateTransformation()
 void Soldier::updateSoldierSpeed(bool inAir, float forwardInput, const Vec3& forwardAxis,
                                  float strafeInput, const Vec3& strafeAxis, float dt)
 {
+#if DEDICATED && !defined(_MSC_VER)
+    using namespace bf2x87;
+    // ELF 081AE980..081AEE87. The pose blend and grounded speed stay live;
+    // the airborne node query spills speed before making the virtual call.
+    if (getIsSprinting() || m_isSwimming) strafeInput=0;
+    Real speed=wide(getSoldierSpeed(7));
+    if (greater(wide(m_poseChangeDuration),wide(m_poseChangeProgress))) {
+        const Real progress=add(wide(m_poseChangeProgress),wide(dt));
+        speed=soldier_arithmetic::poseSpeed(store(speed),m_soldierSpeed,progress,m_poseChangeDuration,m_poseChangeProgress);
+    }
+    float jumpSpeed=0;
+    if (inAir && m_float274<0 && m_float278>0) {
+        speed=mul(mul(wide(m_float278),wide(0.5f)),wide(g_jumpSpeedFactor));
+        jumpSpeed=store(speed);
+    }
+    const float fRate=forwardInput==0 ? g_inputReleaseRate : g_inputPressRate;
+    m_smoothedForward=store(soldier_arithmetic::smoothedInput(forwardInput,m_smoothedForward,fRate));
+    if (less(bf2x87::abs(wide(m_smoothedForward)),wide(0.001f))) m_smoothedForward=0;
+    const float sRate=strafeInput==0 ? g_inputReleaseRate : g_inputPressRate;
+    const Real strafe=soldier_arithmetic::smoothedInput(strafeInput,m_smoothedStrafe,sRate);
+    m_smoothedStrafe=store(strafe);
+    if (less(bf2x87::abs(strafe),wide(0.001f))) m_smoothedStrafe=0;
+    Vec3 dir=soldier_arithmetic::direction(forwardAxis,m_smoothedForward,strafeAxis,m_smoothedStrafe);
+    const Real directionSq=add(mul(wide(m_smoothedForward),wide(m_smoothedForward)),
+        mul(wide(m_smoothedStrafe),wide(m_smoothedStrafe)));
+    Real mag=squareRoot(directionSq);
+    if (isNaN(mag)) {
+        // ELF 081AEE30..081AEE4A spills speed across the SQRTF fallback.
+        speed=wide(store(speed));
+        mag=wide(::sqrtf(store(directionSq)));
+    }
+    if (greater(mag,wide(1))) {
+        const Real inverse=div(wide(1),mag);
+        dir.x=store(mul(wide(dir.x),inverse)); dir.y=store(mul(wide(dir.y),inverse)); dir.z=store(mul(wide(dir.z),inverse));
+    }
+    SoldierResponsePhysics* response=soldierResponsePhysics(this);
+    if (!response) abort();
+    if (inAir) {
+        if (m_float274<0 && m_float278>0) {
+            const float savedSpeed=store(speed);
+            PointPhysicsNode* node=soldierPhysicsNode(this);
+            const Vec3 before=node->getPositionalSpeed();
+            const float beforeHoriz=store(drag_arithmetic::root(add(add(mul(wide(before.z),wide(before.z)),wide(0)),
+                mul(wide(before.x),wide(before.x)))));
+            Vec3 added{store(mul(mul(wide(dir.x),wide(savedSpeed)),wide(g_speedToVelocity))),
+                store(mul(mul(wide(0),wide(savedSpeed)),wide(g_speedToVelocity))),
+                store(mul(mul(wide(dir.z),wide(savedSpeed)),wide(g_speedToVelocity)))};
+            node->addPositionalSpeed(added);
+            const Vec3 after=node->getPositionalSpeed();
+            const Real afterHoriz=drag_arithmetic::root(add(add(mul(wide(after.z),wide(after.z)),wide(0)),
+                mul(wide(after.x),wide(after.x))));
+            if (beforeHoriz>jumpSpeed && greater(afterHoriz,wide(beforeHoriz))) {
+                const Real k=div(wide(beforeHoriz),afterHoriz);
+                const Vec3 capped{store(mul(wide(after.x),k)),before.y,store(mul(wide(after.z),k))};
+                node->setPositionalSpeed(capped);
+            }
+        }
+    } else {
+        const Vec3 surface{store(mul(mul(wide(dir.x),speed),wide(g_speedToVelocity))),
+            store(mul(mul(wide(dir.y),speed),wide(g_speedToVelocity))),
+            store(mul(mul(wide(dir.z),speed),wide(g_speedToVelocity)))};
+        response->setSurfacePositionalSpeed(surface);
+    }
+#else
     if (getIsSprinting() || m_isSwimming)
         strafeInput = 0.0f;                                  // no strafing while sprinting/swimming
 
@@ -3948,6 +4065,7 @@ void Soldier::updateSoldierSpeed(bool inAir, float forwardInput, const Vec3& for
         surface.z = dir.z * speed * g_speedToVelocity;
         response->setSurfacePositionalSpeed(surface);        // slot +0x88
     }
+#endif
 }
 
 // Blends the camera toward the pose's eye height and applies clamped look angles.

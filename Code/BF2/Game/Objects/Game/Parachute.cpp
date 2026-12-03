@@ -1,6 +1,7 @@
 // Parachute lifecycle and player interaction.
 
 #include "Parachute.h"
+#include "../../../Platform/X87Compat.h"
 
 #include <cmath>
 
@@ -161,8 +162,15 @@ void Parachute::handleUpdate(float dt, unsigned int flags)
 {
     if (m_disableTimer > 0.0f)
     {
+#if DEDICATED && !defined(_MSC_VER)
+        // ELF 08194BF7..08194C06 tests the live difference after storing the timer.
+        const bf2x87::Real timer=bf2x87::sub(bf2x87::wide(m_disableTimer),bf2x87::wide(dt));
+        m_disableTimer=bf2x87::store(timer);
+        if (bf2x87::greaterEqual(bf2x87::wide(0),timer))
+#else
         m_disableTimer -= dt;
         if (m_disableTimer <= 0.0f)
+#endif
         {
             disable();
             m_disableTimer = -1.0f;

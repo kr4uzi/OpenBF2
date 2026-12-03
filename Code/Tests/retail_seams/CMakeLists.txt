@@ -44,6 +44,43 @@ if(UNIX)
     list(APPEND retail_seam_names unix_file_info)
 endif()
 
+# [TEMP] [CHOSEN, not recovered] Soldier/rotation replay archives and instruction checks.
+set(soldier_replay_names soldier_node_state soldier_contact_state soldier_movement_state
+    soldier_animation_state rotation_limits_state parachute_state)
+set(soldier_replay_targets)
+foreach(name IN LISTS soldier_replay_names)
+    set(target bf2_retail_seam_${name})
+    add_library(${target} STATIC EXCLUDE_FROM_ALL ${name}.cpp)
+    list(APPEND soldier_replay_targets ${target})
+    foreach(property COMPILE_DEFINITIONS COMPILE_OPTIONS COMPILE_FEATURES INCLUDE_DIRECTORIES)
+        set_property(TARGET ${target} PROPERTY ${property}
+            $<TARGET_PROPERTY:bf2_engine_objects,${property}>)
+    endforeach()
+    set_property(TARGET ${target} PROPERTY MSVC_RUNTIME_LIBRARY
+        $<TARGET_GENEX_EVAL:bf2_engine_objects,$<TARGET_PROPERTY:bf2_engine_objects,MSVC_RUNTIME_LIBRARY>>)
+    target_link_libraries(${target} PUBLIC bf2_recovered)
+    if(APPLE)
+        target_link_options(${target} INTERFACE -Wl,-dead_strip)
+    elseif(UNIX)
+        target_link_options(${target} INTERFACE -Wl,--gc-sections)
+    endif()
+endforeach()
+list(APPEND retail_seam_targets ${soldier_replay_targets})
+if(UNIX)
+    add_executable(bf2_soldier_arithmetic_check EXCLUDE_FROM_ALL ../soldier_arithmetic_runtime.cpp)
+    bf2_configure_cpp_target(bf2_soldier_arithmetic_check)
+    bf2_set_platform_compat(bf2_soldier_arithmetic_check)
+    bf2_set_image(bf2_soldier_arithmetic_check 1)
+    add_executable(bf2_soldier_fixture_check EXCLUDE_FROM_ALL soldier_fixture.cpp
+        "${bf2_tool_objects_entry}" ${bf2_voipserver_only_sources})
+    bf2_configure_cpp_target(bf2_soldier_fixture_check)
+    bf2_set_platform_compat(bf2_soldier_fixture_check)
+    bf2_set_image(bf2_soldier_fixture_check 1)
+    target_compile_definitions(bf2_soldier_fixture_check PRIVATE BF2_MEMORY_BUILD)
+    target_link_libraries(bf2_soldier_fixture_check PRIVATE ${soldier_replay_targets}
+        bf2_recovered dice_py Threads::Threads ${CMAKE_DL_LIBS} ${CURSES_LIBRARIES})
+endif()
+
 foreach(name IN LISTS retail_seam_names)
     set(target bf2_retail_seam_${name})
     add_library(${target} STATIC EXCLUDE_FROM_ALL ${name}.cpp)

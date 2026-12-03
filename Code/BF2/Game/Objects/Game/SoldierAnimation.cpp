@@ -3,6 +3,7 @@
 
 #include "Soldier.h"
 #include "SoldierTemplate.h"
+#include "../../../Physics/SoldierArithmetic.h"
 
 #include <cmath>            // asinf / fabsf / sqrtf
 #include <cfloat>           // FLT_EPSILON
@@ -1124,6 +1125,9 @@ bool Soldier::applyCameraAnimation(const Mat4& input, Mat4& output)
 // The ELF mangling proves (float, float&, float); PE passes the reference in ECX.
 void applySpringFunction(float stiffness, float& displacement, float dt)
 {
+#if DEDICATED && !defined(_MSC_VER)
+    displacement=soldier_arithmetic::spring(stiffness,displacement,dt,*anim_soldier_spring_clamp);
+#else
     float step = displacement * displacement * stiffness * dt;
     if (step < *anim_soldier_spring_clamp)
         step = *anim_soldier_spring_clamp;
@@ -1139,6 +1143,7 @@ void applySpringFunction(float stiffness, float& displacement, float dt)
         if (displacement >= -0.0001f)
             displacement = 0.0f;
     }
+#endif
 }
 
 // Soldier::updateFirstPersonAnimations - ELF 0x81B3D40 (2,560 B), client PE

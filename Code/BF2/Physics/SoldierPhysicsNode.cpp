@@ -3,6 +3,7 @@
 #include "SoldierPhysicsNode.h"
 #include "../Platform/X87Compat.h"
 #include "DragArithmetic.h"
+#include "SoldierArithmetic.h"
 
 #include <math.h>
 
@@ -172,6 +173,11 @@ void SoldierPhysicsNode::addFrictionAtAbsolutePosition(const Vec3&, const Vec3& 
 {
     if (!m_enabled)
         return;
+#if DEDICATED && !defined(_MSC_VER)
+    m_positionalFriction=soldier_arithmetic::frictionMean(m_positionalFriction,f,m_frictionCount);
+    const unsigned int next=static_cast<unsigned int>(m_frictionCount)+1u;
+    std::memcpy(&m_frictionCount,&next,sizeof(next));
+#else
     const float n = static_cast<float>(m_frictionCount);
     const float sz = m_positionalFriction.z * n + f.z;
     const float sx = m_positionalFriction.x * n + f.x;
@@ -181,6 +187,7 @@ void SoldierPhysicsNode::addFrictionAtAbsolutePosition(const Vec3&, const Vec3& 
     m_positionalFriction.y = sy * inv;
     m_positionalFriction.z = sz * inv;
     ++m_frictionCount;
+#endif
 }
 
 // / : this class's simple positional drag. Like the
@@ -557,7 +564,12 @@ void SoldierPhysicsNode::updateLatencyState()
 const Mat4& SoldierPhysicsNode::getLatencyCompensatedTransformation(float latency, int* pose)
 {
     const float samplePeriod = 0.033333335f;
-    if (!m_enabled || !m_latency || latency <= samplePeriod)
+    if (!m_enabled || !m_latency ||
+#if DEDICATED && !defined(_MSC_VER)
+        bf2x87::greaterEqual(bf2x87::wide(samplePeriod),bf2x87::wide(latency)))
+#else
+        latency <= samplePeriod)
+#endif
     {
         if (pose)
             *pose = -1;
@@ -565,17 +577,39 @@ const Mat4& SoldierPhysicsNode::getLatencyCompensatedTransformation(float latenc
     }
 
     float integralSamples = 0.0f;
-    const float fractionalSamples = modff(latency / samplePeriod, &integralSamples);
+    const float fractionalSamples = modff(
+#if DEDICATED && !defined(_MSC_VER)
+        bf2x87::store(bf2x87::div(bf2x87::wide(latency),bf2x87::wide(samplePeriod))),
+#else
+        latency / samplePeriod,
+#endif
+        &integralSamples);
+#if DEDICATED && !defined(_MSC_VER)
+    const float blend=bf2x87::store(bf2x87::sub(bf2x87::wide(1),bf2x87::wide(fractionalSamples)));
+    int sampleCount=bf2x87::toIntTruncate(bf2x87::wide(integralSamples));
+#else
     const float blend = 1.0f - fractionalSamples;
 
     int sampleCount = static_cast<int>(integralSamples);
+#endif
     if (sampleCount >= 15)
         sampleCount = 14;
 
-    int newerIndex = m_latencyIndex - sampleCount;
+    int newerIndex;
+#if DEDICATED && !defined(_MSC_VER)
+    const unsigned int indexBits=static_cast<unsigned int>(m_latencyIndex)-static_cast<unsigned int>(sampleCount);
+    std::memcpy(&newerIndex,&indexBits,sizeof(newerIndex));
+#else
+    newerIndex = m_latencyIndex - sampleCount;
+#endif
     if (newerIndex < 0)
         newerIndex += 16;
-    if (newerIndex >= 16)
+    if (
+#if DEDICATED && !defined(_MSC_VER)
+        static_cast<unsigned int>(newerIndex) >= 16u)
+#else
+        newerIndex >= 16)
+#endif
         newerIndex = 15;
 
     int olderIndex = newerIndex - 1;
@@ -591,12 +625,18 @@ const Mat4& SoldierPhysicsNode::getLatencyCompensatedTransformation(float latenc
 
     static Mat4 compensated = Mat4::getIdentity();
     rotation.toMat(compensated);
+#if DEDICATED && !defined(_MSC_VER)
+    compensated.m[12]=soldier_arithmetic::interpolate(m_latency[olderIndex].position.x,m_latency[newerIndex].position.x,blend);
+    compensated.m[13]=soldier_arithmetic::interpolate(m_latency[olderIndex].position.y,m_latency[newerIndex].position.y,blend);
+    compensated.m[14]=soldier_arithmetic::interpolate(m_latency[olderIndex].position.z,m_latency[newerIndex].position.z,blend);
+#else
     compensated.m[12] = m_latency[olderIndex].position.x
         + (m_latency[newerIndex].position.x - m_latency[olderIndex].position.x) * blend;
     compensated.m[13] = m_latency[olderIndex].position.y
         + (m_latency[newerIndex].position.y - m_latency[olderIndex].position.y) * blend;
     compensated.m[14] = m_latency[olderIndex].position.z
         + (m_latency[newerIndex].position.z - m_latency[olderIndex].position.z) * blend;
+#endif
 
     if (pose)
         *pose = m_latency[olderIndex].pose;

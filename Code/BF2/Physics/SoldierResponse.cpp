@@ -36,6 +36,8 @@
 #include "LatencyCompensation.h"
 #include "MaterialManager.h"
 #include "SoldierPhysicsNode.h"
+#include "SoldierArithmetic.h"
+#include "DragArithmetic.h"
 
 namespace dice {
 namespace hfe {
@@ -532,6 +534,9 @@ void SoldierResponsePhysics::internalImpulseOn(const Vec3& speed, const Vec3& no
 
     // the normal component of -speed
     Vec3 speedAdjust;
+#if DEDICATED && !defined(_MSC_VER)
+    speedAdjust=soldier_arithmetic::impulseProjection(speed,normal);
+#else
     const float nn = normal.y * normal.y + normal.x * normal.x + normal.z * normal.z;
     if (fabsf(nn) > FLT_EPSILON)
     {
@@ -544,6 +549,7 @@ void SoldierResponsePhysics::internalImpulseOn(const Vec3& speed, const Vec3& no
     {
         speedAdjust.x = speedAdjust.y = speedAdjust.z = 0.0f;
     }
+#endif
 
     Vec3 positionalAdjust;
     positionalAdjust.x = normal.x * -depth;
@@ -553,9 +559,20 @@ void SoldierResponsePhysics::internalImpulseOn(const Vec3& speed, const Vec3& no
     setAdjustVector(&m_positionalAdjusts1, &positionalAdjust);
     setAdjustVector(&m_positionalAdjusts2, &speedAdjust);
     addAdjustVector(&m_positionalAdjusts3, &speed, m_contactCount);
+#if DEDICATED && !defined(_MSC_VER)
+    const unsigned int nextCount=static_cast<unsigned int>(m_contactCount)+1u;
+    std::memcpy(&m_contactCount,&nextCount,sizeof(nextCount));
+#else
     ++m_contactCount;
+#endif
 
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0837AFDC..0837AFEE reloads flags after the virtual grip query.
+    const unsigned char grip=getPermanentGrip();
+    m_frictionFlags=static_cast<unsigned char>(grip|(m_frictionFlags&0x40));
+#else
     m_frictionFlags = static_cast<unsigned char>(getPermanentGrip() | (m_frictionFlags & 0x40));
+#endif
 
     if (ownMaterial)
     {
@@ -566,18 +583,45 @@ void SoldierResponsePhysics::internalImpulseOn(const Vec3& speed, const Vec3& no
         else
         {
             const float f0 =
+#if DEDICATED && !defined(_MSC_VER)
+                static_cast<MaterialManager*>(materialManager)->getFrictionForMaterial(static_cast<unsigned int>(ownMaterial));
+#else
                 materials->getFrictionForMaterial(static_cast<unsigned int>(ownMaterial));     // +0x6C
+#endif
             m_averageFriction =
+#if DEDICATED && !defined(_MSC_VER)
+                soldier_arithmetic::materialMean(f0,
+                    static_cast<MaterialManager*>(materialManager)->getFrictionForMaterial(static_cast<unsigned int>(otherMaterial)));
+#else
                 (materials->getFrictionForMaterial(static_cast<unsigned int>(otherMaterial)) + f0) * 0.5f;
+#endif
         }
         const float e0 =
+#if DEDICATED && !defined(_MSC_VER)
+            static_cast<MaterialManager*>(materialManager)->getElasticityForMaterial(static_cast<unsigned int>(ownMaterial));
+#else
             materials->getElasticityForMaterial(static_cast<unsigned int>(ownMaterial));       // +0x70
+#endif
         m_averageElasticity =
+#if DEDICATED && !defined(_MSC_VER)
+            soldier_arithmetic::materialMean(e0,
+                static_cast<MaterialManager*>(materialManager)->getElasticityForMaterial(static_cast<unsigned int>(otherMaterial)));
+#else
             (materials->getElasticityForMaterial(static_cast<unsigned int>(otherMaterial)) + e0) * 0.5f;
+#endif
         const float r0 =
+#if DEDICATED && !defined(_MSC_VER)
+            static_cast<MaterialManager*>(materialManager)->getResistanceForMaterial(static_cast<unsigned int>(ownMaterial));
+#else
             materials->getResistanceForMaterial(static_cast<unsigned int>(ownMaterial));       // +0x74
+#endif
         m_averageResistance =
+#if DEDICATED && !defined(_MSC_VER)
+            soldier_arithmetic::materialMean(r0,
+                static_cast<MaterialManager*>(materialManager)->getResistanceForMaterial(static_cast<unsigned int>(otherMaterial)));
+#else
             (materials->getResistanceForMaterial(static_cast<unsigned int>(otherMaterial)) + r0) * 0.5f;
+#endif
     }
 }
 
@@ -842,7 +886,11 @@ float SoldierResponsePhysics::getSoldierHeight(int* countOut, float* stepOut)
     }
 
     if (stepOut && countOut)
+#if DEDICATED && !defined(_MSC_VER)
+        *stepOut=soldier_arithmetic::heightStep(height,bf2x87::wide(radius),*countOut);
+#else
         *stepOut = (height - (radius + radius)) / (*countOut - 1);
+#endif
     return height;
 }
 
@@ -868,6 +916,43 @@ void SoldierResponsePhysics::checkSoldierVsSoldier(IObject* firstObject, IObject
         static_cast<SoldierResponsePhysics*>(L::responsePhysics(firstObject));
     SoldierResponsePhysics* const secondResponse =
         static_cast<SoldierResponsePhysics*>(L::responsePhysics(secondObject));
+#if DEDICATED && !defined(_MSC_VER)
+    using namespace bf2x87;
+    // ELF 083785C5..08378844: snapshot each position before the next query.
+    const Mat4& firstMatrix=firstObject->getAbsoluteTransformation();
+    const Vec3 first{firstMatrix.m[12],firstMatrix.m[13],firstMatrix.m[14]};
+    const Mat4& secondMatrix=secondObject->getAbsoluteTransformation();
+    const Vec3 second{secondMatrix.m[12],secondMatrix.m[13],secondMatrix.m[14]};
+    const float firstBottom=-*g_pivotHeight;
+    const float firstHeight=firstResponse->getSoldierHeight(0,0);
+    const float firstTop=store(sub(wide(firstHeight),wide(*g_pivotHeight)));
+    const float secondBottom=-*g_pivotHeight;
+    const Real secondHeight=wide(secondResponse->getSoldierHeight(0,0));
+    const Real secondTop=sub(secondHeight,wide(*g_pivotHeight));
+    const float firstMin=store(add(wide(firstBottom),wide(first.y)));
+    if (greater(wide(firstMin),add(secondTop,wide(second.y)))) return;
+    if (greater(add(wide(second.y),wide(secondBottom)),add(wide(first.y),wide(firstTop)))) return;
+    const Real dx=sub(wide(second.x),wide(first.x)),dz=sub(wide(second.z),wide(first.z));
+    Vec3 separation{store(dx),0,store(dz)};
+    const float distanceSq=store(add(add(mul(dx,dx),wide(0)),mul(dz,dz)));
+    Real diameter=mul(wide(static_cast<Soldier*>(firstObject)->getSoldierRadius()),wide(scale));
+    diameter=add(diameter,diameter);
+    if (greater(wide(distanceSq),mul(diameter,diameter))) return;
+    Real distance=squareRoot(wide(distanceSq));
+    if (isNaN(distance)) {
+        diameter=wide(store(diameter));
+        distance=wide(::sqrtf(distanceSq));
+    }
+    Vec3 normal;
+    if (!greater(wide(0.0099999998f),distance)) {
+        const Real inverse=div(wide(1),distance);
+        normal={store(mul(wide(separation.x),inverse)),store(mul(wide(separation.y),inverse)),store(mul(wide(separation.z),inverse))};
+    } else normal={0,0,1};
+    const float depth=store(sub(diameter,distance));
+    firstResponse->internalImpulseOn(Vec3::getZero(),normal,depth,47,47,false);
+    normal.x=-normal.x; normal.y=-normal.y; normal.z=-normal.z;
+    secondResponse->internalImpulseOn(Vec3::getZero(),normal,depth,47,47,false);
+#else
     const Mat4& firstTransformation = firstObject->getAbsoluteTransformation();
     const Mat4& secondTransformation = secondObject->getAbsoluteTransformation();
     const float pivotHeight = *g_pivotHeight;
@@ -912,6 +997,7 @@ void SoldierResponsePhysics::checkSoldierVsSoldier(IObject* firstObject, IObject
     normal.y = -normal.y;
     normal.z = -normal.z;
     secondResponse->internalImpulseOn(Vec3::getZero(), normal, depth, 47, 47, false);
+#endif
 
     // Shipped vestige: both ports materialise depth * normal after the calls and never read it.
 }
@@ -1576,6 +1662,43 @@ void SoldierResponsePhysics::addFriction(IPhysicsNode* node)
     }
 
     const float friction = m_averageFriction;
+#if DEDICATED && !defined(_MSC_VER)
+    using namespace bf2x87;
+    const float staticCap=soldier_arithmetic::frictionCap(friction,m_feetContactNormal.y,false);
+    const float kineticCap=soldier_arithmetic::frictionCap(friction,m_feetContactNormal.y,true);
+    Vec3 relative{store(sub(wide(m_positionalAdjusts3.x),wide(m_surfacePositionalSpeed.x))),
+        store(sub(wide(m_positionalAdjusts3.y),wide(m_surfacePositionalSpeed.y))),
+        store(sub(wide(m_positionalAdjusts3.z),wide(m_surfacePositionalSpeed.z)))};
+    const Real gravity=wide(static_cast<IPhysicsSystem*>(basicPhysicsSystem)->getGravity());
+    const Real liveY=add(div(gravity,wide(30)),wide(relative.y));
+    relative.y=store(liveY);
+    const Real nx=wide(m_feetContactNormal.x),ny=wide(m_feetContactNormal.y),nz=wide(m_feetContactNormal.z);
+    const Real nn=add(add(mul(ny,ny),mul(nx,nx)),mul(nz,nz));
+    Vec3 alongNormal{0,0,0};
+    if (!greaterEqual(wide(FLT_EPSILON),bf2x87::abs(nn))) {
+        const Real dot=add(add(mul(liveY,ny),mul(nx,wide(relative.x))),mul(wide(relative.z),nz));
+        const Real k=div(dot,nn);
+        alongNormal={store(mul(nx,k)),store(mul(ny,k)),store(mul(nz,k))};
+    }
+    const Real tx=sub(wide(relative.x),wide(alongNormal.x)),ty=sub(wide(relative.y),wide(alongNormal.y)),tz=sub(wide(relative.z),wide(alongNormal.z));
+    const Vec3 tangential{store(tx),store(ty),store(tz)};
+    if (m_averageResistance>0) {
+        const Vec3 resistance{store(mul(-tx,wide(m_averageResistance))),store(mul(-ty,wide(m_averageResistance))),
+            store(mul(wide(m_averageResistance),-tz))};
+        node->addAccelerationAtRelativePosition(Vec3::getZero(),resistance);
+    }
+    Vec3 demand{-tangential.x,-tangential.y,-tangential.z};
+    if (m_frictionFlags&0x40) {
+        if (soldier_arithmetic::clipFriction(demand,staticCap)) {
+            m_frictionFlags=static_cast<unsigned char>(m_frictionFlags&~0x40u);
+            soldier_arithmetic::clipFriction(demand,kineticCap);
+        }
+    } else if (!soldier_arithmetic::clipFriction(demand,kineticCap)) {
+        m_frictionFlags=static_cast<unsigned char>(m_frictionFlags|0x40u);
+    }
+    demand.x=store(mul(wide(demand.x),wide(30))); demand.y=store(mul(wide(demand.y),wide(30)));
+    demand.z=store(mul(wide(30),wide(demand.z)));
+#else
     const float n = m_feetContactNormal.y;
     const float n5 = n * (n * n * (n * n));
     const float staticCap  = friction * 7.1999998f * 9.8199997f * n5 / 30.0f;
@@ -1671,6 +1794,7 @@ void SoldierResponsePhysics::addFriction(IPhysicsNode* node)
     demand.x = demand.x * 30.0f;
     demand.y = demand.y * 30.0f;
     demand.z = 30.0f * demand.z;
+#endif
 
     Vec3 at = node->getAbsolutePosition();                                // +0x48
     node->addFrictionAtAbsolutePosition(at, demand);                      // +0x98

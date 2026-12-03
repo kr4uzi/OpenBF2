@@ -1,6 +1,7 @@
 // Rotational-bundle input, motion, and lifecycle.
 
 #include "RotationalBundle.h"
+#include "../../../Physics/RotationLimitArithmetic.h"
 #include "../GameLogicComp/IArmorGLComp.h"
 
 #include <cfloat>                                  // FLT_EPSILON - calculateAndClipAngle
@@ -54,9 +55,17 @@ RotationalBundle::RotationalBundle(const RotationalBundleTemplate* objectTemplat
     m_rotatesContinuously = false;                                                             // +0x196
     m_regulate.y = 0.0f;                                                                       // +0x1A8
     m_regulate.z = 0.0f;                                                                       // +0x1AC
-    m_inputOwner = 0;                                                                          // (untouched in the ELF)
+#if !DEDICATED || defined(_MSC_VER)
+    m_inputOwner = 0;
+#endif
+    // ELF constructors leave inputOwner (+0x19C) untouched.
     const Vec3& continuous = objectTemplate->m_continousRotationSpeed;                         // template +0x1D0
-    if (continuous.x * continuous.x + continuous.y * continuous.y + continuous.z * continuous.z > 0.000099999997f
+    if (
+#if DEDICATED && !defined(_MSC_VER)
+        bf2x87::greater(rotation_arithmetic::squared(continuous),bf2x87::wide(0.000099999997f))
+#else
+        continuous.x * continuous.x + continuous.y * continuous.y + continuous.z * continuous.z > 0.000099999997f
+#endif
         || objectTemplate->m_startAutoRotateOnEnter)                                           // template +0x1F4
         m_rotatesContinuously = true;
     if (m_autoRotating || m_rotatesContinuously)
@@ -87,7 +96,12 @@ void RotationalBundle::init()
     if (t->m_restoreRotationOnExit)                                                            // template +0x1EB
         m_restoreRotation = getCurrentRotation();                                              // vslot +0x184
     const Vec3& c = t->m_continousRotationSpeed;
-    if (std::sqrt(c.x * c.x + c.y * c.y + c.z * c.z) > 1.1920929e-07f)
+    if (
+#if DEDICATED && !defined(_MSC_VER)
+        bf2x87::greater(drag_arithmetic::root(rotation_arithmetic::squared(c)),bf2x87::wide(1.1920929e-07f)))
+#else
+        std::sqrt(c.x * c.x + c.y * c.y + c.z * c.z) > 1.1920929e-07f)
+#endif
         getRootParent(this)->updateFlags(0x4000000u, 0);                                       // root's +0x60
 }
 
@@ -127,7 +141,12 @@ void RotationalBundle::applyRotation(const Vec3& rotation)
     const RotationalBundleTemplate* t = static_cast<const RotationalBundleTemplate*>(m_template);
     const Math::Vec3& pivot = t->m_pivotPosition;                                  // template +404
 
-    if (std::sqrt(pivot.x * pivot.x + pivot.y * pivot.y + pivot.z * pivot.z) > 0.0)
+    if (
+#if DEDICATED && !defined(_MSC_VER)
+        !bf2x87::greaterEqual(bf2x87::wide(0),drag_arithmetic::root(rotation_arithmetic::squared(pivot))))
+#else
+        std::sqrt(pivot.x * pivot.x + pivot.y * pivot.y + pivot.z * pivot.z) > 0.0)
+#endif
     {
         Mat4 rotated = Mat4::getIdentity();
         setRotationZXY(rotated, -rotation.z, -rotation.y, -rotation.x);
@@ -136,9 +155,16 @@ void RotationalBundle::applyRotation(const Vec3& rotation)
         rotated.m[14] = pivot.z;
 
         Mat4 unpivot = Mat4::getIdentity();
+#if DEDICATED && !defined(_MSC_VER)
+        // ELF 081EC447..081EC49B adds each negated pivot to the zero translation.
+        unpivot.m[12]=bf2x87::store(bf2x87::add(-bf2x87::wide(pivot.x),bf2x87::wide(0)));
+        unpivot.m[13]=bf2x87::store(bf2x87::add(-bf2x87::wide(pivot.y),bf2x87::wide(0)));
+        unpivot.m[14]=bf2x87::store(bf2x87::add(-bf2x87::wide(pivot.z),bf2x87::wide(0)));
+#else
         unpivot.m[12] = -pivot.x;                    // and the operand is pulled back first
         unpivot.m[13] = -pivot.y;
         unpivot.m[14] = -pivot.z;
+#endif
 
         Mat4 recentred;
         recentred.mult(unpivot, rotated);
@@ -159,6 +185,31 @@ void RotationalBundle::applyRotation(const Vec3& rotation)
 // Compensates yaw for parent rotation relative to the root before applying the local rotation.
 void RotationalBundle::applyStabilizedRotation()
 {
+#if DEDICATED && !defined(_MSC_VER)
+    using namespace bf2x87;
+    const RotationalBundleTemplate* t=static_cast<const RotationalBundleTemplate*>(m_template);
+    IObject* const root=getRootParent(this);
+    IObject* const parent=object_detail::LayoutAccess::parent(this);
+    Vec3 rotation=m_currentRotation;
+    if (t->m_automaticYawStabilization) {
+        Real stabilization=wide(0);
+        if (root && parent!=root) {
+            const Mat4& parentAbs=parent->getAbsoluteTransformation();
+            const Mat4& rootAbs=root->getAbsoluteTransformation();
+            const float zDot=rotation_arithmetic::storedDot(rootAbs.m+8,parentAbs.m+8);
+            const Mat4& parentAbs2=parent->getAbsoluteTransformation();
+            const Mat4& rootAbs2=root->getAbsoluteTransformation();
+            Real xDot=rotation_arithmetic::dot(rootAbs2.m,parentAbs2.m+8);
+            if (greater(wide(-1),xDot)) xDot=wide(-1);
+            if (greater(xDot,wide(1))) xDot=wide(1);
+            // ELF 081EB21A..081EB245: ASINF takes float, degrees stay live into yaw.
+            stabilization=mul(wide(::asinf(store(xDot))),wide(57.295776f));
+            if (greater(wide(0),wide(zDot))) stabilization=sub(wide(180),stabilization);
+        }
+        rotation.x=store(sub(wide(rotation.x),stabilization));
+    }
+    applyRotation(rotation);
+#else
     const RotationalBundleTemplate* t = static_cast<const RotationalBundleTemplate*>(m_template);
     IObject* const root = getRootParent(this);
     float stabilization = 0.0f;
@@ -193,6 +244,7 @@ void RotationalBundle::applyStabilizedRotation()
         rotation.x -= stabilization;
     }
     applyRotation(rotation);
+#endif
 }
 
 // with automaticReset, each axis of the current rotation is clamped into
@@ -603,13 +655,27 @@ bool RotationalBundle::goToSleep(float deltaTime)
     {
         // "still turning?" is the continuous speed plus THE current speed, per axis, summed as
         // squares - so a bundle coasting to a stop keeps its tick until it really is stopped.
+#if !DEDICATED || defined(_MSC_VER)
         const float x = std::fabs(t->m_continousRotationSpeed.x) + std::fabs(m_currentRotationalSpeed.x);
         const float y = std::fabs(m_currentRotationalSpeed.y) + std::fabs(t->m_continousRotationSpeed.y);
         const float z = std::fabs(t->m_continousRotationSpeed.z) + std::fabs(m_currentRotationalSpeed.z);
-        if (y * y + x * x + z * z < 0.0000000099999991f)
+#endif
+        if (
+#if DEDICATED && !defined(_MSC_VER)
+            !bf2x87::greaterEqual(rotation_arithmetic::coastingSquared(t->m_continousRotationSpeed,m_currentRotationalSpeed),
+                bf2x87::wide(0.0000000099999991f)))
+#else
+            y * y + x * x + z * z < 0.0000000099999991f)
+#endif
         {
+#if DEDICATED && !defined(_MSC_VER)
+            const bf2x87::Real countdown=bf2x87::sub(bf2x87::wide(m_inputRegulateAmount),bf2x87::wide(deltaTime));
+            m_inputRegulateAmount=bf2x87::store(countdown);
+            if (bf2x87::greaterEqual(bf2x87::wide(0),countdown))
+#else
             m_inputRegulateAmount -= deltaTime;                     // +0x198 here a sleep countdown
             if (m_inputRegulateAmount <= 0.0f)
+#endif
             {
                 m_inputRegulateAmount = 0.0f;
                 if ((getFlags() & 0x800u) != 0)
@@ -674,9 +740,16 @@ void RotationalBundle::handleUpdate(float deltaTime, unsigned int flags)
     }
 
     // nothing below runs for a bundle whose template cannot rotate on any axis
-    if (!(std::fabs(t->m_maxSpeed.x) > 1.1920929e-07f
+    if (
+#if DEDICATED && !defined(_MSC_VER)
+        bf2x87::greaterEqual(bf2x87::wide(1.1920929e-07f),bf2x87::abs(bf2x87::wide(t->m_maxSpeed.x)))
+        && bf2x87::greaterEqual(bf2x87::wide(1.1920929e-07f),bf2x87::abs(bf2x87::wide(t->m_maxSpeed.y)))
+        && bf2x87::greaterEqual(bf2x87::wide(1.1920929e-07f),bf2x87::abs(bf2x87::wide(t->m_maxSpeed.z))))
+#else
+        !(std::fabs(t->m_maxSpeed.x) > 1.1920929e-07f
           || std::fabs(t->m_maxSpeed.y) > 1.1920929e-07f
           || std::fabs(t->m_maxSpeed.z) > 1.1920929e-07f))
+#endif
         return;
 
     if (t->m_lesserYawAtSpeedSet)                                   // template +0x1EF
@@ -686,6 +759,20 @@ void RotationalBundle::handleUpdate(float deltaTime, unsigned int flags)
         if (physics)
         {
             const Vec3& speed = physics->getPositionalSpeed();                   // +0x60
+#if DEDICATED && !defined(_MSC_VER)
+            // ELF 081EAEF6..081EAF70: speed squared and the first root spill.
+            // The final product updates current yaw (+0x140), rather than input (+0x158).
+            using namespace bf2x87;
+            const float speedSq=store(rotation_arithmetic::squared(speed));
+            const float firstLimit=t->getLesserYawAtSpeed();
+            const Real limitSquared=mul(wide(t->getLesserYawAtSpeed()),wide(firstLimit));
+            if (greater(wide(speedSq),limitSquared)) {
+                const float firstRoot=store(drag_arithmetic::root(wide(speedSq)));
+                const Real limit=wide(t->getLesserYawAtSpeed());
+                const Real secondRoot=drag_arithmetic::root(wide(firstRoot));
+                m_currentRotation.x=store(mul(mul(limit,secondRoot),wide(m_currentRotation.x)));
+            }
+#else
             const float speedSq = speed.x * speed.x + speed.y * speed.y + speed.z * speed.z;
             // the ELF calls an accessor here three times, never cached; this tree has no such
             // accessor on the template, so the field is read three times instead - same reads.
@@ -693,6 +780,7 @@ void RotationalBundle::handleUpdate(float deltaTime, unsigned int flags)
                 m_rotationInput.x = t->m_lesserYawAtSpeed
                                   * std::sqrt(std::sqrt(speedSq))
                                   * m_rotationInput.x;
+#endif
         }
         else
         {
@@ -715,9 +803,13 @@ void RotationalBundle::handleUpdate(float deltaTime, unsigned int flags)
     else
     {
         bool unchanged = false;
+#if DEDICATED && !defined(_MSC_VER)
+        unchanged=rotation_arithmetic::unchanged(m_currentRotation,before);
+#else
         if (std::fabs(m_currentRotation.x - before.x) <= 1.1920929e-07f
             && std::fabs(m_currentRotation.y - before.y) <= 1.1920929e-07f)
             unchanged = std::fabs(m_currentRotation.z - before.z) <= 1.1920929e-07f;
+#endif
         if (!unchanged)
             applyRotation(m_currentRotation);
     }
@@ -752,12 +844,38 @@ void RotationalBundle::updateRegulate(Vec3& out, float deltaTime) const
     const float perSecond[3] = { t->m_regulateYaw.y, t->m_regulatePitch.y, t->m_regulateRoll.y };
 
     Mat4 relative = Mat4::getIdentity();     // mult leaves the translation row alone - see Mat4.h
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 081EB9C5..081EB9FF obtains the root inverse before this transform.
+    const Mat4& rootInverse=getRootParent(this)->getInvAbsoluteTransformation();
+    const Mat4& absolute=getAbsoluteTransformation();
+    relative.mult(absolute,rootInverse);
+#else
     relative.mult(getAbsoluteTransformation(),
                   getRootParent(this)->getInvAbsoluteTransformation());
+#endif
 
     const Vec3& rotationalSpeed = physics->getRotationalSpeed();                 // +0x64
     const float sx = rotationalSpeed.x, sy = rotationalSpeed.y, sz = rotationalSpeed.z;
 
+#if DEDICATED && !defined(_MSC_VER)
+    using namespace bf2x87;
+    // ELF 081EBA0C..081EBA9C: local rotation stays live for inverse-dt scaling.
+    const Real lx=add(add(mul(wide(relative.m[4]),wide(sy)),mul(wide(relative.m[0]),wide(sx))),mul(wide(relative.m[8]),wide(sz)));
+    const Real ly=add(mul(wide(relative.m[9]),wide(sz)),add(mul(wide(relative.m[5]),wide(sy)),mul(wide(relative.m[1]),wide(sx))));
+    const Real lz=add(mul(wide(sz),wide(relative.m[10])),add(mul(wide(sy),wide(relative.m[6])),mul(wide(sx),wide(relative.m[2]))));
+    const Real inverseDt=div(wide(1),wide(deltaTime));
+    const Vec3 local{store(lx),store(ly),store(lz)};
+    const Vec3 acceleration{store(mul(lx,inverseDt)),store(mul(ly,inverseDt)),store(mul(inverseDt,lz))};
+    const Mat4& rootTransform=getRootParent(this)->getAbsoluteTransformation();
+    const int columns[3]={4,0,8};
+    float projectedSpeed[3],projectedAcceleration[3];
+    for (int i=0;i<3;++i) {
+        projectedSpeed[i]=store(rotation_arithmetic::dot(&local.x,rootTransform.m+columns[i]));
+        projectedAcceleration[i]=store(rotation_arithmetic::dot(&acceleration.x,rootTransform.m+columns[i]));
+    }
+    for (int i=0;i<3;++i)
+        (&out.x)[i]=rotation_arithmetic::regulated(projectedAcceleration[i],perSecond[i],projectedSpeed[i],scale[i]);
+#else
     // the root's rotation, in this bundle's frame
     const float lx = relative.m[0] * sx + relative.m[4] * sy + relative.m[8]  * sz;
     const float ly = relative.m[1] * sx + relative.m[5] * sy + relative.m[9]  * sz;
@@ -785,6 +903,7 @@ void RotationalBundle::updateRegulate(Vec3& out, float deltaTime) const
         const float value = (accel[i] * perSecond[i] + speed[i]) * scale[i];
         axis[i] = value < -1.0f ? -1.0f : (value > 1.0f ? 1.0f : value);
     }
+#endif
 }
 
 void RotationalBundle::handlePlayerInput(IPlayer* player, const io::PlayerInput& input,
@@ -832,7 +951,13 @@ void RotationalBundle::handlePlayerInput(IPlayer* player, const io::PlayerInput&
     m_rotationInput.y = readMappedInput(input, t->getInputToPitch());
     m_rotationInput.z = readMappedInput(input, t->getInputToRoll());
 
-    if (pcoIsRoot || !(flags & 4u))
+    if (
+#if DEDICATED && !defined(_MSC_VER)
+        (pcoObject && !pcoObject->getParent())
+#else
+        pcoIsRoot
+#endif
+        || !(flags & 4u))
     {
         float* in  = &m_rotationInput.x;
         float* reg = &m_regulate.x;
@@ -854,8 +979,13 @@ void RotationalBundle::handlePlayerInput(IPlayer* player, const io::PlayerInput&
     // flag 0x800 = byte +0x05, bit 3 of the flags word at +0x04
     if (!(getFlags() & 0x800u))
     {
+#if DEDICATED && !defined(_MSC_VER)
+        // ELF 081EB7DA/081EB7ED repeats the virtual query.
+        if (t->getClassID()!=CID_CameraTemplate && t->getClassID()!=CID_EngineTemplate)
+#else
         const unsigned int cid = t->getClassID();
         if (cid != CID_CameraTemplate && cid != CID_EngineTemplate)   // both exempt
+#endif
         {
             updateFlags(2048u, 0u);
             m_inputRegulateAmount = 0.5f;                    // +0x198
@@ -883,7 +1013,12 @@ void RotationalBundle::preHandlePlayerInput(io::PlayerInput& input, float dt) co
 
     static Vec3 regulate = {};
     updateRegulate(regulate, dt);
-    if (!(regulate.z * regulate.z + regulate.y * regulate.y + regulate.x * regulate.x > 0.0f))
+    if (
+#if DEDICATED && !defined(_MSC_VER)
+        bf2x87::greaterEqual(bf2x87::wide(0),rotation_arithmetic::squared(regulate)))
+#else
+        !(regulate.z * regulate.z + regulate.y * regulate.y + regulate.x * regulate.x > 0.0f))
+#endif
         return;
     const RotationalBundleTemplate* const t =
         static_cast<const RotationalBundleTemplate*>(m_template);

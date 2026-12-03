@@ -1,6 +1,7 @@
 // Vehicle lifecycle, input, occupancy, and camera behavior.
 
 #include "PlayerControlObject.h"
+#include "../../../Platform/X87Compat.h"
 #include "RemoteControlledObject.h"                 // setTeam per-child call
 #include "LadderContainer.h"                        // init's Ladder animation-system arm
 #include "GrapplingHookRopeContainer.h"             // init's independent SF rope arm
@@ -974,6 +975,33 @@ ICameraObject* PlayerControlObject::getNonCommanderCamera()
 
 int SprintState::handleUpdate(bool disable, float sprintFactor, float dt)
 {
+#if DEDICATED && !defined(_MSC_VER)
+    using namespace bf2x87;
+    // ELF 0808B510..0808B63A: drain keeps stamina live after its float store.
+    int result=71;
+    const bool disabled=greaterEqual(wide(FLT_EPSILON),wide(m_constant0)) || disable;
+    if (m_isSprinting) {
+        Real dissipation=wide(m_staminaDissipationFactor);
+        if (serverSettings->getNoVehicles()) dissipation=mul(dissipation,wide(0.5f));
+        Real stamina=sub(wide(m_stamina),div(mul(dissipation,wide(dt)),wide(m_constant0)));
+        if (greater(wide(0),stamina)) stamina=wide(0);
+        m_stamina=store(stamina);
+        if (!m_sprintRequested || greaterEqual(wide(0),stamina)) m_isSprinting=false;
+        if (disabled) m_isSprinting=false;
+        if (!m_isSprinting) result=43;
+    } else {
+        if (!greater(wide(m_constant1),wide(0))) m_stamina=1;
+        else if (greaterEqual(wide(0),wide(sprintFactor))) {
+            const Real stamina=add(div(wide(dt),wide(m_constant1)),wide(m_stamina));
+            m_stamina=store(greater(wide(1),stamina) ? stamina : wide(1));
+        }
+        if (m_sprintRequested && greaterEqual(wide(m_stamina),wide(m_constant2)) && !disabled) {
+            m_isSprinting=true; result=42;
+        }
+    }
+    m_sprintRequested=false;
+    return result;
+#else
     int result = 71;
     bool disabled = false;
     if (FLT_EPSILON >= m_constant0 || disable)
@@ -1016,6 +1044,7 @@ int SprintState::handleUpdate(bool disable, float sprintFactor, float dt)
     }
     m_sprintRequested = false;
     return result;
+#endif
 }
 
 namespace world {
