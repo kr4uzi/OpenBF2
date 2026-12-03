@@ -37,9 +37,21 @@ enum AuthResult
 typedef void (*AuthStatusCallback)(int localId, AuthResult result, void* context);
 
 // CD-key authenticator with callback, server context, and Internet/LAN mode.
-// [INFERRED] The data-free Authenticator base is folded into this concrete class.
+// Data-free polymorphic base; the ELF typeinfo names Authenticator.
+class Authenticator
+{
+public:
+    // ELF vtable 0x0888D960: two destructor entries and five operations are pure.
+    virtual ~Authenticator() = 0;
+    virtual void setStatusCallback(AuthStatusCallback, void*) = 0;
+    virtual const char* getChallengeString() = 0;
+    virtual unsigned int connectPlayer(int, int, unsigned int, const char*, const char*) = 0;
+    virtual void disconnectPlayer(int, int) = 0;
+    virtual void update() = 0;
+};
+
 // Preserve virtual declaration order; the original x86 layout is 16 bytes.
-class GameSpyCDKeyAuthenticator
+class GameSpyCDKeyAuthenticator : public Authenticator
 {
 public:
     explicit GameSpyCDKeyAuthenticator(bool internetServer);

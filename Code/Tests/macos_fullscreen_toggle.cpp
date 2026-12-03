@@ -24,7 +24,7 @@ bool resetComplete;
 struct WindowFixture : BF2Window
 {
     void toggleFullscreenStyle() override { m_fullscreen = !m_fullscreen; sequence.push_back(10); }
-    void resizeClient(int w, int h) override
+    void resize(int w, int h) override
     { hostWidth = w; hostHeight = h; sequence.push_back(20); }
 };
 

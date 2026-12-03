@@ -14,6 +14,12 @@ namespace dice {
 namespace hfe {
 namespace world {
 
+// ELF 0x081863D0: tail-calls the inherited BundleTemplate implementation.
+void KitTemplate::addTemplate(const std::string& name)
+{
+    BundleTemplate::addTemplate(name);
+}
+
 #if DEDICATED && !defined(_WIN32)
 // ELF 0x08185BE0: serialization terminates immediately through abort.
 bool KitTemplate::makeScript(io::IStream*) { std::abort(); }

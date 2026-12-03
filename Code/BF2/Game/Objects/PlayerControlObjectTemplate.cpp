@@ -28,6 +28,12 @@ bool PlayerControlObjectTemplate::watchesTargetObjectType(int type) const
     return m_targetObjectTypesToWatch.find(type) != m_targetObjectTypesToWatch.end();
 }
 
+// ELF 0x081A0F20: unique insertion into the set at +0x2C8.
+void PlayerControlObjectTemplate::addTargetObjectTypeToWatch(int type)
+{
+    m_targetObjectTypesToWatch.insert(type);
+}
+
 // Defined in Game/ModuleWorldObjTemplGame.cpp, their attested retail translation unit.
 std::ostream& operator<<(std::ostream&, VehicleCategory);
 std::ostream& operator<<(std::ostream&, VehicleType);

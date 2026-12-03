@@ -82,6 +82,27 @@ walking on its surface, firing into it, or colliding a vehicle with it. First us
 creates the sound; later contacts reuse it. These paths do not establish that any
 particular content set authors a sound for every material pair.
 
+## Static collision diagnostics
+
+`CollisionCheck.checkStaticCollisionMeshes <lod>` is the original always-active diagnostic
+command, registered last with the BF object-template commands. It copies the grid object map,
+skips objects without collision geometry and objects with mobile physics, then counts each
+undirected triangle edge. Every use after the second produces a diagnostic and, when the AI
+static-primitive creator exists, a red world-space line and an object-name label. The maximum
+label height starts at `FLT_MIN`, so an entirely negative mesh retains that positive minimum.
+
+The ELF body at `0x08581BF0` also retains two failure paths: a selected object without the
+requested collision LOD aborts, and the output `File` is never opened. Its first write
+dereferences the null stream, including the final summary write when no objects qualify.
+Recovering the command preserves these defects; the command does not successfully write a report.
+The console fixture observes edge counting, transform order, map-copy lifetime and the label
+before checking that the unopened-file fault occurs in a child process.
+
+`CollisionMeshTemplate::createDebugMesh` and `extractAdjacencyFromDebugMesh` are members;
+their face-color vector is passed by value. Debug resources carry the attested opaque
+`geom::IGeometry*` type. Their existing named native adapters remain until the complete
+geometry interface and both image tables have been verified.
+
 ## Focused validation
 
 `bf2_collision_persistence_check` uses synthetic streams, triangles, real registry/event

@@ -48,11 +48,12 @@ Vec3 projectileStatsColour()
     return c;
 }
 
-// getIsAttached - 0x8239440, 80 B, a TU-local free function in the ELF's own mangling
-// (dice::hfe::getIsAttached(IPhysicsNode*, GenericProjectile*)). "Attached" = parented (stuck to
+} // anonymous namespace
+
+// ELF 0x08239440: local dice::hfe helper. "Attached" = parented (stuck to
 // something), or physics-less, or parked out of the physics world (separate-update AND disabled).
 // setNetUpdate's apply arm refuses to teleport an attached projectile.
-bool getIsAttached(world::IPhysicsNode* node, world::GenericProjectile* projectile)
+static bool getIsAttached(world::IPhysicsNode* node, world::GenericProjectile* projectile)
 {
     typedef world::object_detail::LayoutAccess L;
     if (L::parent(projectile))
@@ -61,6 +62,8 @@ bool getIsAttached(world::IPhysicsNode* node, world::GenericProjectile* projecti
         return true;
     return node->getHasSeparatePhysicsUpdate() && !node->getEnabled();
 }
+
+namespace {
 
 // Build the identity-rotation matrix a record describes: quat -> rotation, position -> cols 12..14.
 Mat4 recordTransform(const GenericProjectileNetworkable::Record& record)

@@ -51,7 +51,8 @@ void triggerReadError(io::BitStream& stream,int line)
 }
 io::RegistredNetworkStats TriggerableTargetNetworkable::m_stats(
     "TriggerableTargetNetworkable",triggerableStatsColour());
-TriggerableTargetNetworkable::Record::Record()
+// ELF 0x0824D810 / 0x0824D850: zero logical fields, leaving padding untouched.
+TriggerableTargetNetworkable::UPDATE::UPDATE()
     : time(0),used(0),position{0,0,0},rotation{0,0,0},field14C(0),field154(0) {}
 TriggerableTargetNetworkable::TriggerableTargetNetworkable() : m_refCount(1),m_records(0) {}
 TriggerableTargetNetworkable::~TriggerableTargetNetworkable()

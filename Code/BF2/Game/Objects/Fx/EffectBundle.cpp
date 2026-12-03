@@ -38,7 +38,6 @@ bool EffectBundleTemplate::physicsUsed() const
     return m_byte338 || effectPropertiesUsed(); // short-circuit retained
 }
 
-#if !DEDICATED
 namespace {
 typedef object_detail::LayoutAccess L;
 IPhysicsNode* physics(IObject* object)
@@ -103,7 +102,10 @@ float geometryFov(void* geometry)
 }
 }
 
-IObject* EffectBundleTemplate::createObject() const // ; dedicated retains its null body
+// The dedicated ELF factory (0x081FBE00) remains in EffectBundleTemplate.cpp.
+// The runtime class below exists in that image even though this factory refuses it.
+#if !DEDICATED
+IObject* EffectBundleTemplate::createObject() const
 {
     if (isDedicated())
         return 0;
@@ -111,8 +113,11 @@ IObject* EffectBundleTemplate::createObject() const // ; dedicated retains its n
         preCacheGeoms();
     return new EffectBundle(this);
 }
-void EffectBundleTemplate::preCacheGeoms() const // ; ELF is empty
+#endif
+// ELF 0x081FBDF0 is empty in the dedicated image; BF2.exe 0x006417B0 warms client meshes.
+void EffectBundleTemplate::preCacheGeoms() const
 {
+#if !DEDICATED
     if (!isDedicated())
         for (std::vector<TemplateInfo*>::const_iterator i = m_templateInfos.begin(); i != m_templateInfos.end(); ++i)
         {
@@ -120,6 +125,7 @@ void EffectBundleTemplate::preCacheGeoms() const // ; ELF is empty
             if (child && child->getClassID() == CID_MeshParticleSystemTemplate)
                 child->preCache();
         }
+#endif
 }
 void EffectBundleTemplate::addBundleInstances(EffectBundle* bundle) const
 {
@@ -213,6 +219,13 @@ void EffectBundle::disableCachedObject()
     stopEffects();
     SimpleObject::disableCachedObject();
 }
+// ELF 0x081FB9E0 / Bf2_w32ded.exe 0x005F91A0: template at +0x14, vector at +0x318 / +0x3C8.
+// [INFERRED] Reference and constness; the instructions expose only its address.
+const std::vector<unsigned int>& EffectBundle::getWorkOnMaterials()
+{
+    return static_cast<const EffectBundleTemplate*>(L::objectTemplate(this))->m_vec318;
+}
+
 void EffectBundle::init()
 {
     Bundle::init();
@@ -264,10 +277,8 @@ void EffectBundle::decNumEmittersPlaying()
             static_cast<EffectBundle*>(parent)->decNumEmittersPlaying();
     }
 }
-IObject* EffectBundle::getObject() const { return const_cast<EffectBundle*>(this); }
 const Mat4& EffectBundle::getTransform() { return getAbsoluteTransformation(); }
 const Math::Vec3* EffectBundle::getVelocity() { return 0; } // genuine ELF 0x81FBA10 null
-void EffectBundle::overRideTimeToLive(bool enabled) { m_overrideTimeToLive = enabled; }
 void EffectBundle::addParticleSystemInstance(geom::IParticleSystemInstance* instance, unsigned char viewMask)
 {
     m_instances.push_back(instance);
@@ -396,7 +407,6 @@ void EffectBundle::togglePause()
     for (std::vector<geom::IParticleSystemInstance*>::iterator i = m_instances.begin(); i != m_instances.end(); ++i)
         (*i)->setPaused(m_paused);
 }
-#endif // !DEDICATED
 // Also present in dedicated PE 5F9470..5F95B0 / 5F9710 and ELF 81FA310..81FA4A0 /
 // 81FAA00. WheelEffectBundle uses these shared instance forwarders.
 #define EFFECT_SETTER(name, slot, type) \
@@ -415,7 +425,6 @@ void EffectBundle::setCollisionPlane(const Plane3& value)
     for (std::vector<geom::IParticleSystemInstance*>::iterator i = m_instances.begin(); i != m_instances.end(); ++i)
         (*i)->reserved18(&value);
 }
-#if !DEDICATED
 void EffectBundle::setPlayerForGasCloudType(IPlayer* player, int material, int gasCloudType)
 {
     for (std::vector<geom::IParticleSystemInstance*>::iterator i = m_instances.begin(); i != m_instances.end(); ++i)
@@ -679,5 +688,4 @@ void EffectBundle::updateEffectProperties()
             }
     }
 }
-#endif // !DEDICATED
 } } }

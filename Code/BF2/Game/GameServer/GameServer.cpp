@@ -2188,6 +2188,8 @@ class RadioMessageEW : public GameServer::IEventWrapper
 {
 public:
     explicit RadioMessageEW(RadioMessageReceivedEvent* event) : m_event(event) {}
+    // ELF 0x080B9600 / 0x080B9610: borrowed event; no member teardown.
+    virtual ~RadioMessageEW() = default;
     virtual int getSenderId() { return m_event->m_connectionId; }             //  +0x1C
     virtual int getChannel()  { return m_event->m_channel; }                  //  +0x24
     virtual int getFlags()    { return m_event->m_field0F; }                  //  +0x20
@@ -2220,6 +2222,8 @@ class ServerRadioMessageEW : public RadioMessageEW
 {
 public:
     explicit ServerRadioMessageEW(RadioMessageReceivedEvent* event) : RadioMessageEW(event) {}
+    // ELF 0x080B9750 / 0x080B9760.
+    virtual ~ServerRadioMessageEW() = default;
     virtual void sendMessage(ServerConnection*)
     {
         IGameServer* const serverInterface = game
@@ -2240,6 +2244,8 @@ class StringMessageEW : public GameServer::IEventWrapper
 {
 public:
     explicit StringMessageEW(StringReceivedEvent* event) : m_event(event) {}
+    // ELF 0x080B9800 / 0x080B9810: borrowed event; no member teardown.
+    virtual ~StringMessageEW() = default;
     virtual int  getSenderId() { return m_event->m_senderId; }              //   +0x1C
     virtual int  getTargetId() { return m_event->m_targetId; }              //   +0x20
     virtual int  getChannel()  { return m_event->m_channel; }               //   +0x28
@@ -2261,6 +2267,8 @@ class ServerStringMessageEW : public StringMessageEW
 {
 public:
     explicit ServerStringMessageEW(StringReceivedEvent* event) : StringMessageEW(event) {}
+    // ELF 0x080B9910 / 0x080B9920.
+    virtual ~ServerStringMessageEW() = default;
     virtual void sendMessage(ServerConnection*)
     {
         const std::string text(reinterpret_cast<const char*>(m_event->m_message),

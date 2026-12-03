@@ -29,6 +29,7 @@ initializer-list/module-init/source-tag ownership chain.
 """
 
 import collections
+import anonymous_tu
 import hashlib
 import os
 import re
@@ -1027,6 +1028,7 @@ def match_consoles(rows, files, paths, binary, cache, parser=None):
         # Original findInMultiMap 0x083bf1e0 calls lower_bound 0x083bf8b0;
         # its comparator calls strcasecmp at 0x083bf8fd. Case is not identity.
         all_candidates = [s for s in sites if reg and s["name"].lower() == reg["name"].lower() and
+                          anonymous_tu.allows(key[0], s["file"], paths) and
                           (not reg.get("prefix") or not s.get("prefix") or
                            reg["prefix"].lower() == s["prefix"].lower())]
         # Mutually exclusive image arms are distinct invocations. Prefer the

@@ -537,9 +537,9 @@ class TriggerableTargetNetworkable : public io::NetworkableBase, public io::Netw
           static io::RegistredNetworkStats m_stats;
 
     // Comparisons use the previous record only after getUpdateAndMarkUsed marks it valid.
-    struct Record
+    struct UPDATE
     {
-        Record();                                    // ELF824D850: zero all logical fields
+        UPDATE();                                    // ELF 0x0824D810 / 0x0824D850
         /* +0x00 */ float time;                     // the shared header
         /* +0x04 */ unsigned char used;             // the valid flag - see above
         /* +0x08 */ float position[3];              // the transform translation - bit 0
@@ -547,6 +547,7 @@ class TriggerableTargetNetworkable : public io::NetworkableBase, public io::Netw
         /* +0x20 */ int   field14C;                 // target motion state, ELF +14C / PE +17C, bit2
         /* +0x24 */ int   field154;                 // cycles remaining, ELF +154 / PE +184, bit3
     };
+    typedef UPDATE Record;
     Record* getUpdate(unsigned int slot);
     Record* getUpdateAndMarkUsed(unsigned int slot);
     /* +0x50 */ int     m_refCount;

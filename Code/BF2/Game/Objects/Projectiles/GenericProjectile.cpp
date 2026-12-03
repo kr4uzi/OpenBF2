@@ -240,25 +240,6 @@ void dropWeakBlock(void* block)
         ::operator delete(block);
 }
 
-// IProjectileObject::getWeakPtr - its non-virtual 74-byte producer is not declared on the
-// deliberately narrow interface header yet. This is the same {owner ref, returned ref} operation
-// as IObject::getWeakPtr and IPlayer::getWeakPtr, applied to the public control-block field.
-WeakPtr<IProjectileObject> getProjectileWeakPtr(IProjectileObject* projectile)
-{
-    if (!projectile->m_weakControl)
-    {
-        projectile->m_weakControl = static_cast<WeakPtr<IProjectileObject>::Ctrl*>(
-            ::operator new(sizeof(WeakPtr<IProjectileObject>::Ctrl)));
-        projectile->m_weakControl->refCount = 1;
-        projectile->m_weakControl->target = projectile;
-    }
-
-    WeakPtr<IProjectileObject> result;
-    result.m_ctrl = projectile->m_weakControl;
-    ++projectile->m_weakControl->refCount;
-    return result;
-}
-
 void assignProjectileWeakBlock(void*& destination,
                                const WeakPtr<IProjectileObject>& incoming)
 {
@@ -1911,11 +1892,11 @@ void GenericProjectile::turnIntoTracer(bool tracer)
     m_byte1FC = tracer;
 }
 
-// , 133 B. The interface owns the control block; this object keeps
+// ELF 0x08284790. The interface owns the control block; this object keeps
 // one weak reference at +0x1F0, then flags the geometry/state change on self and descendants.
 void GenericProjectile::setAssociatedTracer(IProjectileObject* tracer)
 {
-    WeakPtr<IProjectileObject> weak = getProjectileWeakPtr(tracer);
+    WeakPtr<IProjectileObject> weak = tracer->getWeakPtr();
     assignProjectileWeakBlock(m_associatedTracerWeak, weak);
     updateFlags(0x800u, 0);
     updateFlagsRecursive(0x800u, 0);

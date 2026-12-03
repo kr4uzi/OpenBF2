@@ -4,6 +4,7 @@
 
 
 #include "CollisionManager.h"
+#include "ModulePhysics.h"
 
 #include "CollisionMesh.h"           // getCollisionMeshPart's product
 #include "ICollisionMesh.h"           // drawDebugCollisionMeshRecursive's typed mesh dispatch
@@ -674,22 +675,6 @@ namespace {
 const char* const kCollisionManagerConsoleTag = "world.physics.collisionManager";
 typedef unsigned int U32;
 typedef unsigned int uint;
-
-// BF2.exe 0x006DEBB0
-void collisionManager_createTemplate(const std::string& name)
-{
-    CollisionMeshTemplate* meshTemplate =
-        collisionManager->getCollisionMeshTemplate(name);
-    if (meshTemplate)
-    {
-        meshTemplate->m_directory =
-            io::mainConsole->getWorkingPath() + std::string("Meshes/");
-    }
-    else
-    {
-        collisionManager->create(name);
-    }
-}
 
 } // namespace
 

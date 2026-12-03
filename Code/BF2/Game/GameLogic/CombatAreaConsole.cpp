@@ -1,14 +1,13 @@
 // Console bindings for authored combat boundaries and their active-area cursor.
+// [INFERRED] Split placement; ELF console helpers belong to ModuleGameLogic.cpp.
 // create/active select the area modified by subsequent properties; registration order is retained.
-// [CHOSEN, not recovered] Vehicle-category arguments use int: the shipped metadata names
-// world::VehicleCategory, but CombatAreaManager stores and exposes the value as int, so reflection
-// records the int the executors actually pass.
 #include "../../Core/BuildConfig.h"
 
 #include "../../Core/ConsoleObjectMacro.h"
 #include "../../Math/Vec3.h"                 // Vec2 and its stream operators
 #include "CombatArea.h"
 #include "CombatAreaManager.h"
+#include "../Objects/IPlayerControlObjectTemplate.h" // VehicleCategory token reader
 
 #include <string>
 
@@ -21,7 +20,8 @@ const char* const kCombatAreaConsoleTag = "gameLogic.combatArea";
 // `CAM_acc_active`. The manager singleton, then its authoring cursor.
 // TWO null checks are NOT the same thing: this returns 0 when there is no manager and also when
 // the manager has no active area, and the eight property rows below guard on the combined result.
-CombatArea* activeCombatArea()
+// ELF 0x085258F0, ModuleGameLogic.cpp: the global-keyed anonymous namespace shares gameLogic.
+CombatArea* CAM_acc_active()
 {
     CombatAreaManager* manager = CombatAreaManager::getInstance();   // ds:0x8AAC96C
     return manager ? manager->m_activeArea : 0;
@@ -43,21 +43,21 @@ std::string combatAreaActiveName()                    { return combatAreaManager
 // the executors do `*(area+4) = v.x; *(area+8) = v.y` and `*(area+12) = v.x; *(area+16) = v.y`.
 Vec2 combatAreaGetMin()
 {
-    CombatArea* a = activeCombatArea();
+    CombatArea* a = CAM_acc_active();
     Vec2 v; v.x = a->m_minX; v.y = a->m_minZ; return v;
 }
-void combatAreaSetMin(const Vec2& v)   { CombatArea* a = activeCombatArea(); a->m_minX = v.x; a->m_minZ = v.y; }
+void combatAreaSetMin(const Vec2& v)   { CombatArea* a = CAM_acc_active(); a->m_minX = v.x; a->m_minZ = v.y; }
 Vec2 combatAreaGetMax()
 {
-    CombatArea* a = activeCombatArea();
+    CombatArea* a = CAM_acc_active();
     Vec2 v; v.x = a->m_maxX; v.y = a->m_maxZ; return v;
 }
-void combatAreaSetMax(const Vec2& v)   { CombatArea* a = activeCombatArea(); a->m_maxX = v.x; a->m_maxZ = v.y; }
+void combatAreaSetMax(const Vec2& v)   { CombatArea* a = CAM_acc_active(); a->m_maxX = v.x; a->m_maxZ = v.y; }
 
 // Adding a third point permanently marks the area as a polygon; polygon tests ignore rectangle bounds.
 void combatAreaAddAreaPoint(const Vec2& point)
 {
-    CombatArea* area = activeCombatArea();
+    CombatArea* area = CAM_acc_active();
     area->m_points.push_back(point);
     if (area->m_points.size() > 2)
         area->m_isPolygon = 1;
@@ -71,8 +71,10 @@ float combatAreaManagerGetDamage()                     { return combatAreaManage
 void combatAreaManagerSetDamage(float v)               { combatAreaManager()->m_defaultDamage = v; }
 float combatAreaManagerGetTimeAllowedOutside()         { return combatAreaManager()->getTimeAllowedOutside(0); }
 void combatAreaManagerSetTimeAllowedOutside(float v)   { combatAreaManager()->m_defaultTimeAllowedOutside = v; }
-void combatAreaManagerAddVehicleDamage(int category, float damage)  { combatAreaManager()->addVehicleDamage(category, damage); }
-void combatAreaManagerAddVehicleTimer(int category, float seconds)  { combatAreaManager()->addVehicleTimer(category, seconds); }
+// ELF 0x0854F8C0: the first argument uses the VehicleCategory stream reader.
+void combatAreaManagerAddVehicleDamage(world::VehicleCategory category, float damage)  { combatAreaManager()->addVehicleDamage(category, damage); }
+// ELF 0x0854FE20: the same category reader, forwarding the grace period.
+void combatAreaManagerAddVehicleTimer(world::VehicleCategory category, float seconds)  { combatAreaManager()->addVehicleTimer(category, seconds); }
 
 } // namespace
 
@@ -98,33 +100,33 @@ BF2_CONSOLE_METHOD_0_RET_ACTIVE(getActiveCombatAreaName, combatAreaActiveName, s
 
 // the eight property rows, every one gated on the cursor
 // ConsoleClass304 - exec 0x854C9F0. +0x30, the AI layer. Constructor default 1.
-BF2_CONSOLE_FIELD(layer, int, activeCombatArea(), m_layer, kCombatAreaConsoleTag)
+BF2_CONSOLE_FIELD(layer, int, CAM_acc_active(), m_layer, kCombatAreaConsoleTag)
 
 // ConsoleClass305 - exec 0x854CF60. +0x1C, 0 = any team.
-BF2_CONSOLE_FIELD(team, int, activeCombatArea(), m_team, kCombatAreaConsoleTag)
+BF2_CONSOLE_FIELD(team, int, CAM_acc_active(), m_team, kCombatAreaConsoleTag)
 
 // ConsoleClass306 - exec 0x854D540. +0x04 / +0x08.
-BF2_CONSOLE_PROPERTY_FN(min, Vec2, activeCombatArea() != 0,
+BF2_CONSOLE_PROPERTY_FN(min, Vec2, CAM_acc_active() != 0,
                         combatAreaGetMin(), combatAreaSetMin, kCombatAreaConsoleTag)
 
 // ConsoleClass307 - exec 0x854DB50. +0x0C / +0x10.
-BF2_CONSOLE_PROPERTY_FN(max, Vec2, activeCombatArea() != 0,
+BF2_CONSOLE_PROPERTY_FN(max, Vec2, CAM_acc_active() != 0,
                         combatAreaGetMax(), combatAreaSetMax, kCombatAreaConsoleTag)
 
 // ConsoleClass308 - exec 0x854E0D0. +0x20, a byte. This is the exclusion flag: isPlayerInside runs
 // the inclusions first and the exclusions second, and being inside an exclusion clears the result.
-BF2_CONSOLE_FIELD(inverted, bool, activeCombatArea(), m_isExclusion, kCombatAreaConsoleTag)
+BF2_CONSOLE_FIELD(inverted, bool, CAM_acc_active(), m_isExclusion, kCombatAreaConsoleTag)
 
 // ConsoleClass309 - exec 0x854E640. +0x14, the vehicle-category filter. 4 = all, 5 = 2 and 3.
-BF2_CONSOLE_FIELD(vehicles, int, activeCombatArea(), m_vehicleCategory, kCombatAreaConsoleTag)
+BF2_CONSOLE_FIELD(vehicles, int, CAM_acc_active(), m_vehicleCategory, kCombatAreaConsoleTag)
 
 // ConsoleClass310 - exec 0x854EB90. +0x21, a byte, and the field directly beside `inverted` - see
 // the width note in CombatArea.h. It is the AI's filter: getAiCombatAreas copies out only the
 // areas whose byte is set.
-BF2_CONSOLE_FIELD(usedByPathFinding, bool, activeCombatArea(), m_usedByPathFinding, kCombatAreaConsoleTag)
+BF2_CONSOLE_FIELD(usedByPathFinding, bool, CAM_acc_active(), m_usedByPathFinding, kCombatAreaConsoleTag)
 
 // ConsoleClass311 - exec 0x854EF90, isObjectActive 0x854EC50. argc exactly 1, void, takes a Vec2.
-BF2_CONSOLE_METHOD_1_ACTIVE(addAreaPoint, combatAreaAddAreaPoint, activeCombatArea() != 0,
+BF2_CONSOLE_METHOD_1_ACTIVE(addAreaPoint, combatAreaAddAreaPoint, CAM_acc_active() != 0,
                             Vec2, kCombatAreaConsoleTag)
 
 // `CombatAreaManager` - ConsoleClass314..318, bases ds:0x8ACFE80..0x8AD0180. Defaults at 0x8528DCB.
@@ -138,11 +140,11 @@ BF2_CONSOLE_METHOD_1_ACTIVE(use, combatAreaManagerSetUse, combatAreaManager() !=
 
 // ConsoleClass315 - exec 0x854F8C0, isObjectActive 0x854F400. argc exactly 2. Writes the +0x1C map.
 BF2_CONSOLE_METHOD_2_ACTIVE(addVehicleDamage, combatAreaManagerAddVehicleDamage,
-                            combatAreaManager() != 0, int, float, kCombatAreaConsoleTag)
+                            combatAreaManager() != 0, world::VehicleCategory, float, kCombatAreaConsoleTag)
 
 // ConsoleClass316 - exec 0x854FE20, isObjectActive 0x854F960. argc exactly 2. Writes the +0x28 map.
 BF2_CONSOLE_METHOD_2_ACTIVE(addVehicleTimer, combatAreaManagerAddVehicleTimer,
-                            combatAreaManager() != 0, int, float, kCombatAreaConsoleTag)
+                            combatAreaManager() != 0, world::VehicleCategory, float, kCombatAreaConsoleTag)
 
 // ConsoleClass317 - exec 0x8550350. SET writes +0x18 directly; GET calls getDamage(NULL).
 BF2_CONSOLE_PROPERTY_FN(damage, float, combatAreaManager() != 0,

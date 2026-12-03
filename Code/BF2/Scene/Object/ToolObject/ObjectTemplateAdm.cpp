@@ -210,9 +210,7 @@ const world::IObjectTemplate* ObjectTemplateAdm::getTemplateFromName(const std::
     return world::objectTemplateManager->getTemplate(name);
 }
 
-namespace {
-
-// tool::makeConsoleScript (ELF 0x6a6dc0): resolve the object's IConsoleSaveable face and let it
+// ELF 0x08329D10: resolve the object's IConsoleSaveable face and let it
 // write the script into the stream. Returns whether a writer ran.
 bool makeConsoleScript(const IBase* object, io::IStream* stream)
 {
@@ -225,7 +223,7 @@ bool makeConsoleScript(const IBase* object, io::IStream* stream)
     return saveable->makeScript(stream);
 }
 
-// tool::getAsString (ELF 0x6a82d0): return the bytes the writer left in the stream.
+// ELF 0x08329D60: return the bytes the writer left in the stream.
 // [CHOSEN, not recovered] Retail fix "tool::getAsString no longer writes past its string"
 // (docs/retail-fixes.md). This body is deliberately not the shipped one. The shipped body sizes the
 // result with the strlen-based std::string(const char*) constructor, then writes a NUL at _M_p +
@@ -241,8 +239,6 @@ std::string getAsString(io::IMemStream* stream)
         return std::string();
     return std::string(static_cast<const char*>(stream->getPtr()), size);
 }
-
-} // namespace
 
 // ObjectTemplateAdm::getTemplateType (ELF 0x6a8060): the registered class name, or the shipped
 // miss text when no template is selected.

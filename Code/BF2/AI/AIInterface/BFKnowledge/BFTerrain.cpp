@@ -22,6 +22,14 @@ extern ClassManager* classManager;
 
 namespace ai {
 
+namespace {
+// ELF 0x0840C860.
+int edgesSize(int x, int z)
+{
+    return (x - 1) * z + (z - 1) * x + (x - 1) * (z - 1);
+}
+}
+
 // First wins in, exact match out.
 IAITerrain::IAITerrain()
 {
@@ -353,7 +361,7 @@ void BFTerrain::getAllTerrainPolygonsWithinBoundary(std::pair<Vec2, Vec2> bounds
     }
 
     // ELF 0x840C860: edgesSize(countX, countZ).
-    const int edgeCount = (countZ - 1) * (countX - 1) + (countZ - 1) * countX + countZ * (countX - 1);
+    const int edgeCount = edgesSize(countX, countZ);
     edges.reserve(static_cast<unsigned int>(edgeCount));
     std::vector<int> edgeMap;
     edgeMap.reserve(static_cast<unsigned int>(3 * countZ * countX));

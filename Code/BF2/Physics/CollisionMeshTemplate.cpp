@@ -32,33 +32,7 @@ extern ClassManager* classManager;
 #if !DEDICATED
 extern IBase* g_geometryTemplateManager;           // Game/Main/BF2Render.cpp
 #endif
-namespace geom {
-// Type name attested by ELF 0x83A6250/0x83A63D0. Field names are [INFERRED]; both engine
-// builders and RendDX9 0x10093590/0x10093330 use two ints followed by one Vec3 (20 bytes).
-struct DebugXMeshFaceColorInfo
-{
-    int firstIndex;
-    int indexCount;
-    Vec3 color;
-};
-static_assert(sizeof(DebugXMeshFaceColorInfo) == 20, "debug face-color record width");
-}
 namespace world {
-
-// Initializes LOD bounds, BSP, empty containers, and null debug/adjacency storage.
-CollisionLod::CollisionLod()
-{
-    maxBoundingRadius = 0.0f;
-    debugMesh = dwordB0 = dwordB4 = 0;
-    faceAdjacency = 0;
-}
-
-// Deletes adjacency storage before automatic member teardown. Debug references must
-// be released separately by CollisionMeshTemplate::destroyDebugMeshes.
-CollisionLod::~CollisionLod()
-{
-    delete[] faceAdjacency;
-}
 
 // Shared query settings and temporary face/debug vectors; collision queries are not reentrant.
 // [CHOSEN] static values replace value/pointer pairs that are never rebound.
@@ -539,7 +513,7 @@ namespace {
 // DebugXMeshTemplate owners. These are logical vtable ordinals, never retail byte offsets
 // divided by native pointer size. No partial virtual interface or renderer factory is published.
 template <typename Fn>
-Fn collisionDebugSlot(IBase* object, unsigned int ordinal)
+Fn collisionDebugSlot(void* object, unsigned int ordinal)
 {
     return reinterpret_cast<Fn>((*reinterpret_cast<void***>(object))[ordinal]);
 }
@@ -565,9 +539,10 @@ static const Vec3 collisionDebugColors[10] = {
     { .66f, .185f, .66f }, { .185f, .185f, .185f }, { 1.f, 1.f, 1.f }, { 0.f, 0.f, 0.f }
 };
 
-// PE 6BA9E0 / ELF 83A6250 (createDebugMesh). [CHOSEN, not recovered] The local helper
-// keeps the existing IBase ownership view until the complete IGeometry type is recovered.
-void createCollisionDebugMesh(IBase** output, const std::string& name, int vertexCount,
+} // anonymous namespace
+
+// PE 0x006BA9E0 / ELF 0x083A6250: member; output is [ebp+0xC], name [ebp+0x10].
+void CollisionMeshTemplate::createDebugMesh(geom::IGeometry** output, const std::string& name, int vertexCount,
                              int faceCount, unsigned char* vertices, unsigned short* indices,
                              std::vector<DebugFaceColor> colors)
 {
@@ -586,14 +561,14 @@ void createCollisionDebugMesh(IBase** output, const std::string& name, int verte
         collisionDebugSlot<CreateTemplate>(manager, 5)(
             manager, geom::CID_DebugXMeshTemplate, templateName));
 #endif
-    *output = static_cast<IBase*>(meshTemplate->createInstance());
+    *output = static_cast<geom::IGeometry*>(meshTemplate->createInstance());
 #if defined(_WIN32)
     const unsigned int setNameOrdinal = 26;       // PE +68; ELF +6C, after its extra dtor
 #else
     const unsigned int setNameOrdinal = 27;
 #endif
     // DebugXMesh +68 (RendDX9 10082D30) takes the shared std::string (issue #7).
-    typedef void (__thiscall* SetName)(IBase*, const std::string&);
+    typedef void (__thiscall* SetName)(geom::IGeometry*, const std::string&);
     collisionDebugSlot<SetName>(*output, setNameOrdinal)(*output, std::string("collisionMesh"));
     // RendDX9 template table 1020C5C0: +D8=10092AE0, +DC=10093590. The sixth
     // argument is a byte-tested optimization bool; the seventh is a VertexDeclaration*.
@@ -613,7 +588,7 @@ void createCollisionDebugMesh(IBase** output, const std::string& name, int verte
 // PE 6BAB00 / ELF 83A63D0 (extractAdjacencyFromDebugMesh). The name and colors parameters
 // are unused. The RendDX9 debug X-mesh template's +E0 returns the D3DX mesh's unsigned face count;
 // its +E4 takes float epsilon, ushort output[], unsigned count and narrows dword neighbours.
-void extractCollisionDebugAdjacency(const std::string&, int vertexCount, int faceCount,
+void CollisionMeshTemplate::extractAdjacencyFromDebugMesh(const std::string&, int vertexCount, int faceCount,
                                    unsigned char* vertices, unsigned short* indices,
                                    std::vector<DebugFaceColor>, unsigned short** output)
 {
@@ -659,6 +634,13 @@ void extractCollisionDebugAdjacency(const std::string&, int vertexCount, int fac
     typedef void (__thiscall* RemoveTemplate)(IBase*, const std::string&);
     collisionDebugSlot<RemoveTemplate>(manager, 9)(manager, name);
 #endif
+}
+
+namespace {
+// [CHOSEN, not recovered] Opaque IGeometry's IBase prefix; both tables have release at slot 2.
+void releaseCollisionDebugGeometry(geom::IGeometry* geometry)
+{
+    reinterpret_cast<IBase*>(geometry)->release();
 }
 
 Vec3 collisionDebugCorner(const LocalBoundingBox& box, int corner)
@@ -720,11 +702,11 @@ void CollisionMeshTemplate::buildDebugMesh(int geom, int lod, bool wreck)
     }
     if (wreck)
     {
-        extractCollisionDebugAdjacency("_debugMesh_", vertexCount, faceCount,
+        extractAdjacencyFromDebugMesh("_debugMesh_", vertexCount, faceCount,
             reinterpret_cast<unsigned char*>(vertices), indices, colors, &data->faceAdjacency);
         return;                                  // do not repair the shipped array leak
     }
-    createCollisionDebugMesh(&data->debugMesh, "_debugMesh_", vertexCount, faceCount,
+    createDebugMesh(&data->debugMesh, "_debugMesh_", vertexCount, faceCount,
         reinterpret_cast<unsigned char*>(vertices), indices, colors);
     colors.resize(0);
     delete[] indices;
@@ -758,7 +740,7 @@ void CollisionMeshTemplate::buildDebugMesh(int geom, int lod, bool wreck)
     const Vec3& boxColor = collisionDebugColors[0];
     DebugFaceColor color = { 0, 36, { boxColor.x * .5f, boxColor.y * .5f, boxColor.z * .5f } };
     colors.push_back(color);
-    createCollisionDebugMesh(&data->dwordB0, "_debugBoundingBox_",
+    createDebugMesh(&data->dwordB0, "_debugBoundingBox_",
         static_cast<int>(debugVertices.size() / 2), static_cast<int>(debugIndices.size() / 3),
         reinterpret_cast<unsigned char*>(debugVertices.data()), debugIndices.data(), colors);
 
@@ -806,7 +788,7 @@ void CollisionMeshTemplate::buildDebugMesh(int geom, int lod, bool wreck)
     }
     static const int vertexVecSize = static_cast<int>(debugVertices.size() / 2);
     static const int indexVecSize = static_cast<int>(debugIndices.size() / 3);
-    createCollisionDebugMesh(&data->dwordB4, "_debugPivot_", vertexVecSize, indexVecSize,
+    createDebugMesh(&data->dwordB4, "_debugPivot_", vertexVecSize, indexVecSize,
         reinterpret_cast<unsigned char*>(debugVertices.data()), debugIndices.data(), colors);
     ++collisionDebugMeshNumber;
 }
@@ -819,8 +801,8 @@ void CollisionMeshTemplate::drawDebugMesh(int geom, int lod, const Mat4& transfo
     if (!isLodValid(geom, lod))
         return;
     CollisionLod* data = getValidLod(geom, lod);
-    typedef void (__thiscall* Transform)(IBase*, const Mat4*);
-    typedef void (__thiscall* Draw)(IBase*, void*, void*, int);
+    typedef void (__thiscall* Transform)(geom::IGeometry*, const Mat4*);
+    typedef void (__thiscall* Draw)(geom::IGeometry*, void*, void*, int);
     if (mesh && data->debugMesh)
     {
         collisionDebugSlot<Transform>(data->debugMesh, 20)(data->debugMesh, &transform);
@@ -854,13 +836,13 @@ void CollisionMeshTemplate::destroyDebugMeshes(bool)
             CollisionLod* const data = getValidLod(static_cast<int>(geom), static_cast<int>(lod));
             if (data->debugMesh)
             {
-                data->debugMesh->release();
+                releaseCollisionDebugGeometry(data->debugMesh);
                 data->debugMesh = 0;
                 if (data->dwordB0)
-                    data->dwordB0->release();
+                    releaseCollisionDebugGeometry(data->dwordB0);
                 data->dwordB0 = 0;
                 if (data->dwordB4)
-                    data->dwordB4->release();
+                    releaseCollisionDebugGeometry(data->dwordB4);
                 data->dwordB4 = 0;
             }
         }

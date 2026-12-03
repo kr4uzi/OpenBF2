@@ -29,7 +29,7 @@ Vec3 pcoStatsColour()
 io::RegistredNetworkStats PlayerControlObjectNetworkable::m_stats("PlayerControlObjectNetworkable",
                                                                   pcoStatsColour());
 
-// Returns weapon's index in weapons, or logs an error and returns -1 when it is absent.
+// ELF 0x0823ED40: returns weapon's index, or logs an error and returns -1 when absent.
 int getWeaponIndex(const std::vector<world::IObject*>& weapons, world::IObject* weapon)
 {
     for (unsigned int i = 0; i < weapons.size(); ++i)

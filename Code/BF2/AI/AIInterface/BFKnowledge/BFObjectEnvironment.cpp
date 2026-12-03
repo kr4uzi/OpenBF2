@@ -59,6 +59,18 @@ namespace world { extern IBase* materialManager; }   // ds:0x8AD2820 - Core/Glob
 
 namespace ai {
 
+// ELF 0x0840A100: invalid signed indices leave the triple untouched.
+template<class T> void insert_in_triple(triple<T, T, T>& value, int index, const T& element)
+{
+    switch (index)
+    {
+    case 0: value.first = element; break;
+    case 1: value.second = element; break;
+    case 2: value.third = element; break;
+    default: break;
+    }
+}
+
 // ELF 0x8400A30 / 0x8400A50.
 TargetData::TargetData(unsigned int idValue, const Vec3& positionValue, IAIObject* objectValue)
     : id(idValue), position(positionValue), object(objectValue)
@@ -1438,10 +1450,7 @@ void BFObjectEnvironment::createMeshFromObject(world::ICollisionMesh* collision,
             const std::pair<std::set<Edge>::iterator, bool> inserted = uniqueEdges.insert(edge);
             if (inserted.second)
                 mesh.edges.push_back(std::make_pair(inserted.first->first, inserted.first->second));
-            // ELF 0x840A100: insert_in_triple(triangle, 2 - j, index).
-            if (j == 0) triangle.third = inserted.first->index;
-            else if (j == 1) triangle.second = inserted.first->index;
-            else triangle.first = inserted.first->index;
+            insert_in_triple(triangle, 2 - j, inserted.first->index);
             previous = current;
         }
         mesh.faces.push_back(triangle);

@@ -23,6 +23,11 @@ def row(name="dice::hfe::Thing::run()", **changes):
 
 
 class Policies(unittest.TestCase):
+    def test_local_macro_accepts_space_before_arguments(self):
+        text = '#define BODY(cls) bool cls::init() { return true; }\nBODY (Module) // original (ELF)\n'
+        defs = bf.bl.parse_file('fixture.cpp', text=bf.expand_local_macros(text))[0]
+        self.assertEqual([['Module', 'init']], [d['comps'] for d in defs])
+
     def test_precedence(self):
         for status in ("generated", "stop", "chosen", "done", "todo"):
             r = row(status=status)
@@ -44,6 +49,44 @@ class Policies(unittest.TestCase):
         self.assertEqual("crt", bf.library_of(row("_start"), files))
         self.assertIsNone(bf.tu_library("Game/zip.c"))
         self.assertEqual("zlib/minizip", bf.tu_library("External/zlib-1.2.3/contrib/minizip/zip.c"))
+
+    def test_punkbuster_sdk_requires_file_and_exact_identity(self):
+        sdk = row("stPbSv::LoadServerDll()", addr=0x084f6bd0,
+                  mangled="_ZN6stPbSv13LoadServerDllEv", fileno=None, weak=True)
+        wrong_symbol = dict(sdk, mangled="_ZN6stPbSv13OtherServerEv")
+        wrong_address = dict(sdk, addr=0x084f6bd1)
+        hook = row("(anonymous namespace)::HandleCommandHookPB(char const*, int)",
+                   addr=0x0812e690, mangled="HandleCommandHookPB", fileno=None, weak=False)
+        bf.refine_libraries([sdk, wrong_symbol, wrong_address, hook], ["pbsv.cpp"], {})
+        self.assertEqual("punkbuster", sdk["library"])
+        for r in (wrong_symbol, wrong_address, hook):
+            self.assertNotIn("library", r)
+        missing_file = dict(sdk)
+        missing_file.pop("library")
+        bf.refine_libraries([missing_file], ["PunkBuster.cpp"], {})
+        self.assertNotIn("library", missing_file)
+        self.assertEqual("punkbuster", bf.tu_library("pbmd5.cpp"))
+        self.assertIsNone(bf.tu_library("Game/pbsv.cpp"))
+
+    def test_punkbuster_md5_is_not_gamespy(self):
+        r = row("MD5Init(MD5_CTX*, unsigned long)", addr=0x084f5e20,
+                mangled="_Z7MD5InitP7MD5_CTXm", fileno=None,
+                file="Code/BF2/External/GameSpy/md5c.c", library="gamespy")
+        bf.refine_libraries([r], ["md5c.c", "pbmd5.cpp"], {})
+        self.assertEqual("punkbuster", r["library"])
+        self.assertEqual("pbmd5.cpp", r["tuname"])
+        self.assertEqual("", r["file"])
+        self.assertEqual("library", bf.status_of(r, r["library"]))
+
+    def test_matched_sdk_body_stays_done(self):
+        r = row("PbSvAddEvent", status="done", file="Code/BF2/Game/PunkBuster/PbServer.cpp")
+        self.assertEqual("done", bf.status_of(r, "punkbuster"))
+        r["library"] = "punkbuster"
+        actual = bf.make_ledger([r], [], {}, {}, "head")[0]
+        self.assertEqual("done", actual["status"])
+        self.assertEqual("feat", actual["owner"])
+        r.update(status="todo", file="")
+        self.assertEqual("library", bf.status_of(r, "punkbuster"))
 
     def test_owner_exceptions(self):
         for path, expected in (("Game/GameServer/GameServer.cpp", "srv"),

@@ -131,6 +131,25 @@
 #include <map>
 #endif
 
+#include <cctype>
+
+namespace {
+// ELF 0x0812E690 / BF2.exe 0x00402FD0: the engine's console pre-dispatch hook.
+bool HandleCommandHookPB(const char* command, int length)
+{
+    if (length < 3 || std::toupper(command[0]) != 'P' || std::toupper(command[1]) != 'B' || command[2] != '_')
+        return false;
+    if (length >= 6 && std::toupper(command[3]) == 'S' && std::toupper(command[4]) == 'V' && command[5] == '_') {
+        PbServerTrapConsole(const_cast<char*>(command), length);
+        return true;
+    }
+#if !DEDICATED
+    PbClientTrapConsole(const_cast<char*>(command), length);
+#endif
+    return true;
+}
+} // namespace
+
 // Middleware attribution functions have global scope. Preserve their startup call order.
 void openAlCreditNotice();
 void oggVorbisCreditNotice();

@@ -4,6 +4,7 @@
 #include "../../../Core/StringUtil.h"
 #include "../../../Scene/Object/ObjectTemplateUtil.h"     // world::getActiveTemplate
 #include "../EngineTemplate.h"
+#include "../Base/BundleTemplate.h"
 #include "../TemplateLeaves.h"                        // SpringTemplate - the suspension pair
 #include "../RotationalBundleLeaves.h"                // WingTemplate
 #include "../LandingGearTemplate.h"
@@ -461,19 +462,18 @@ static ConsoleClassEngineGetHeatBarType s_consoleEngineGetHeatBarType;
 // template's accessor pair).
 BF2_CONSOLE_PROPERTY(propRotAxis, int, activeEngine(), setPropRotAxis, getPropRotAxis,
                      kObjTemplVehicleConsoleTag)
-// Engine input bindings. [CHOSEN, not recovered] The shipped console metadata presents accumulate
-// as a Boolean and remoteEngineInput as an int, but the recovered accessors are a float
-// (EngineTemplate::setAccumulate) and an io::PlayerInputMap. The accessor-matching types are kept
-// so each command binds the function signature it actually calls; a bool would discard the stored
-// magnitude and an int the mapping identity, so the retail metadata spelling is not reproduced.
+// ELF 0x08793170 / 0x08793340: integer extraction and direct enum storage, not the
+// PlayerInputMap token reader used by other input bindings.
 namespace {
-io::PlayerInputMap objTemplGetRemoteEngineInput()
+// ELF 0x08793388: integer read from the active engine's remote-input field.
+int objTemplGetRemoteEngineInput()
 {
     return VehicleTemplateConsoleAccess::getRemoteEngineInput(activeEngine());
 }
-void objTemplSetRemoteEngineInput(io::PlayerInputMap input)
+// ELF 0x08793365: integer write to the same enum field without token conversion.
+void objTemplSetRemoteEngineInput(int input)
 {
-    VehicleTemplateConsoleAccess::setRemoteEngineInput(activeEngine(), input);
+    VehicleTemplateConsoleAccess::setRemoteEngineInput(activeEngine(), static_cast<io::PlayerInputMap>(input));
 }
 bool objTemplGetCanReverse()
 {
@@ -485,7 +485,8 @@ void objTemplSetCanReverse(bool canReverse)
 }
 } // namespace
 
-BF2_CONSOLE_PROPERTY(accumulate, float, activeEngine(), setAccumulate, getAccumulate, kObjTemplVehicleConsoleTag)
+// ELF 0x08789F20 / 0x0878A0F0 / 0x08789C30: parse/format bool; convert to/from the float accessors.
+BF2_CONSOLE_PROPERTY(accumulate, bool, activeEngine(), setAccumulate, getAccumulate, kObjTemplVehicleConsoleTag)
 BF2_CONSOLE_PROPERTY_FN(canReverse, bool, activeEngine() != 0, objTemplGetCanReverse(), objTemplSetCanReverse, kObjTemplVehicleConsoleTag)
 
 // ELF ConsoleClass94..97, executors 0x08790260/0x087907C0/0x08790D20/0x08791280:
@@ -545,9 +546,8 @@ BF2_CONSOLE_PROPERTY_FN_NAMED("audio.transformationRelativeRoot", bool, activeEn
 BF2_CONSOLE_METHOD_0_ACTIVE(audioReset, objTemplAudioReset, activeEngine() != 0,
                             kObjTemplVehicleConsoleTag)
 
-// [CHOSEN, not recovered] Retail registers remoteEngineInput as int; the accessor is the
-// io::PlayerInputMap enum, so the enum is kept (see the binding note above).
-BF2_CONSOLE_PROPERTY_FN_RANGED(remoteEngineInput, io::PlayerInputMap,
+// ELF 0x08793130: optional clamping to the inclusive integer range 0..64.
+BF2_CONSOLE_PROPERTY_FN_RANGED(remoteEngineInput, int,
     activeEngine() != 0, objTemplGetRemoteEngineInput(), objTemplSetRemoteEngineInput, 0, 64, kObjTemplVehicleConsoleTag)
 
 // ELF ConsoleClass105..110, executors 0x087938A0/0x08793E00/0x08794360/0x087948C0/
@@ -782,6 +782,17 @@ BF2_CONSOLE_FIELD(sinkingSpeedMod, float, activeFloater(), m_sinkingSpeedMod, kO
 BF2_CONSOLE_OBJECT("Sound", 2, 0)
 BF2_CONSOLE_PROPERTY_STATIC(startEngines, bool, VehicleTemplateConsoleAccess::getAlwaysPlaySound(),
     VehicleTemplateConsoleAccess::setAlwaysPlaySound, kObjTemplVehicleConsoleTag)
+
+namespace {
+std::string objTemplBundleListTemplates()
+{
+    return static_cast<BundleTemplate*>(getActiveTemplate(CID_BundleTemplate))->listTemplates();
+}
+}
+// ELF Vehicle TU ConsoleClass181; defaults at 0x08783DDB use category 1.
+BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 1)
+BF2_CONSOLE_METHOD_0_RET_ACTIVE(listTemplates, objTemplBundleListTemplates, std::string,
+                                getActiveTemplate(CID_BundleTemplate) != 0, kObjTemplVehicleConsoleTag)
 
 // Handed to the console registry by GameLogicObjTemplVehicleModule::init, the way the original
 // registers 0x8B11904.

@@ -181,16 +181,19 @@ void mergeBoundingEndpoints(LocalBoundingBox*& box, const Vec3& minimum, const V
     setBoundingEndpoints(box, mergedMinimum, mergedMaximum);
 }
 
-void updateDescendantFlags(IObject* object, unsigned int set, unsigned int clear)
+// ELF 0x08307A50.
+void uf_recurseHelper(IObject* object, unsigned int set, unsigned int clear)
 {
-    for (IObject* child = object->getChild(); child; child = child->getSibling())
+    for (IObject* child = object->getChild(); child;
+         child = object_detail::LayoutAccess::sibling(child))
     {
         child->updateFlags(set, clear);
-        updateDescendantFlags(child, set, clear);
+        uf_recurseHelper(child, set, clear);
     }
 }
 
-void updateDirectChildrenFlags(IObject* object, unsigned int set, unsigned int clear)
+// ELF 0x08307A00.
+void uf_childrenHelper(IObject* object, unsigned int set, unsigned int clear)
 {
     for (IObject* child = object->getChild(); child;
          child = object_detail::LayoutAccess::sibling(child))
@@ -855,14 +858,14 @@ void Object::updateFlags(unsigned int set, unsigned int clear)
         setTransformationIsDirty(this);
 
     if ((newlySet & 8u) != 0)
-        updateDirectChildrenFlags(this, 0x10u, 0);
+        uf_childrenHelper(this, 0x10u, 0);
     else if ((newlyCleared & 8u) != 0)
-        updateDirectChildrenFlags(this, 0, 0x10u);
+        uf_childrenHelper(this, 0, 0x10u);
 
     if ((newlySet & 0x10u) != 0)
-        updateDirectChildrenFlags(this, 0x10u, 0);
+        uf_childrenHelper(this, 0x10u, 0);
     else if ((newlyCleared & 0x10u) != 0 && (m_flags & 8u) == 0)
-        updateDirectChildrenFlags(this, 0, 0x10u);
+        uf_childrenHelper(this, 0, 0x10u);
 
     if (!m_parent)
     {
@@ -1760,7 +1763,7 @@ bool Object::makeScript(io::IStream* stream)
 
 void Object::updateFlagsRecursive(unsigned int set, unsigned int clear)
 {
-    updateDescendantFlags(this, set, clear);
+    uf_recurseHelper(this, set, clear);
 }
 
 // PE 0x0071EB50; ELF 0x0830A1D0. Null is not accepted; flag 0x200 is required before release.

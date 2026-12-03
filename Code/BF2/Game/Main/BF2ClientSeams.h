@@ -8,8 +8,6 @@
 
 #include "../../Core/BuildConfig.h"
 
-#if !DEDICATED
-
 #include <string>
 #include <vector>
 
@@ -70,6 +68,14 @@ private:
 #if defined(_M_IX86)
 static_assert(sizeof(BF2Render) == 0x20, "BF2Render must retain the retail x86 allocation size");
 #endif
+
+} // namespace hfe
+} // namespace dice
+
+#if !DEDICATED
+
+namespace dice {
+namespace hfe {
 
 namespace hud {
 class BF2HudManager; // Menu/BF2HudManager.h: recovered construction, incomplete virtual surface

@@ -199,7 +199,11 @@ cl %FLAGS% "%~dp0..\BF2\Game\Objects\Fx\ExplosionEffectTearGas.cpp"
 if errorlevel 1 set /a RC+=1
 cl %FLAGS% "%~dp0..\BF2\Game\Objects\Fx\ExplosionEffectMolotovCocktail.cpp"
 if errorlevel 1 set /a RC+=1
+cl %FLAGS% "%~dp0..\BF2\Game\Objects\Game\PlayerControlObjectUtils.cpp"
+if errorlevel 1 set /a RC+=1
 cl %FLAGS% "%~dp0..\BF2\IO\Input\InputManager.cpp"
+if errorlevel 1 set /a RC+=1
+cl %FLAGS% "%~dp0..\BF2\IO\Input\InputHandler.cpp"
 if errorlevel 1 set /a RC+=1
 cl %FLAGS% "%~dp0..\BF2\Game\GameServer\ServerSettings.cpp"
 if errorlevel 1 set /a RC+=1
@@ -380,6 +384,8 @@ if errorlevel 1 set /a RC+=1
 cl %FLAGS% "%~dp0..\BF2\Game\Objects\Game\PlayerControlObject.cpp"
 if errorlevel 1 set /a RC+=1
 cl %FLAGS% "%~dp0..\BF2\Game\Objects\Projectiles\GenericProjectile.cpp"
+if errorlevel 1 set /a RC+=1
+cl %FLAGS% "%~dp0..\BF2\Game\Objects\Projectiles\IProjectileObject.cpp"
 if errorlevel 1 set /a RC+=1
 cl %FLAGS% "%~dp0..\BF2\Game\Objects\Weapons\GenericFireArm.cpp"
 if errorlevel 1 set /a RC+=1
@@ -888,7 +894,7 @@ cl %FLAGS% "%~dp0..\BF2\IO\Input\InputEnums.cpp"
 if errorlevel 1 set /a RC+=1
 cl %FLAGS% "%~dp0..\BF2\IO\Input\ControlMapManager.cpp"
 if errorlevel 1 set /a RC+=1
-cl %FLAGS% "%~dp0..\BF2\IO\Input\ControlMapConsole.cpp"
+cl %FLAGS% "%~dp0..\BF2\IO\Module.cpp"
 if errorlevel 1 set /a RC+=1
 cl %FLAGS% "%~dp0..\BF2\IO\Input\NullInputDeviceManager.cpp"
 if errorlevel 1 set /a RC+=1
@@ -1214,11 +1220,15 @@ cl %FLAGS0% "%~dp0..\BF2\Game\Objects\Networkables\GenericProjectileNetworkable.
 if errorlevel 1 set /a RC+=1
 cl %FLAGS0% "%~dp0..\BF2\Game\Objects\Projectiles\GenericProjectile.cpp"
 if errorlevel 1 set /a RC+=1
+cl %FLAGS0% "%~dp0..\BF2\Game\Objects\Projectiles\IProjectileObject.cpp"
+if errorlevel 1 set /a RC+=1
 @rem Console.cpp likewise: BF2.exe carries OldConsole::executeLine (0x6A0D50), whose "rcon " branch
 @rem posts the event GameClient's ECNetwork 18 arm consumes (RW-226).
 cl %FLAGS0% "%~dp0..\BF2\IO\Console\Console.cpp"
 if errorlevel 1 set /a RC+=1
 cl %FLAGS0% "%~dp0..\BF2\Game\Main\BF2Window.cpp"
+if errorlevel 1 set /a RC+=1
+cl %FLAGS% "%~dp0..\BF2\Game\Main\BF2Window.cpp"
 if errorlevel 1 set /a RC+=1
 cl %FLAGS0% "%~dp0..\BF2\Game\Main\BF2FrameInterpolator.cpp"
 if errorlevel 1 set /a RC+=1
@@ -1227,6 +1237,8 @@ if errorlevel 1 set /a RC+=1
 cl %FLAGS0% "%~dp0..\BF2\Game\Main\BF2Render.cpp"
 if errorlevel 1 set /a RC+=1
 cl %FLAGS0% "%~dp0..\BF2\Game\Main\BF2RenderConsole.cpp"
+if errorlevel 1 set /a RC+=1
+cl %FLAGS% "%~dp0..\BF2\Game\Main\BF2RenderConsole.cpp"
 if errorlevel 1 set /a RC+=1
 cl %FLAGS0% "%~dp0..\BF2\Menu\BF2HudManager.cpp"
 if errorlevel 1 set /a RC+=1
@@ -1710,7 +1722,7 @@ cl %FLAGS0% "%~dp0..\BF2\Platform\InputScript.cpp"
 if errorlevel 1 set /a RC+=1
 cl %FLAGS0% "%~dp0..\BF2\Platform\Windows\WinInputScript.cpp"
 if errorlevel 1 set /a RC+=1
-cl %FLAGS0% "%~dp0..\BF2\IO\Input\ControlMapConsole.cpp"
+cl %FLAGS0% "%~dp0..\BF2\IO\Module.cpp"
 if errorlevel 1 set /a RC+=1
 cl %FLAGS0% "%~dp0..\BF2\IO\Input\GameControllerDevice.cpp"
 if errorlevel 1 set /a RC+=1
@@ -1782,8 +1794,6 @@ cl %FLAGS0% "%~dp0..\BF2\Game\PunkBuster\PbServer.cpp"
 if errorlevel 1 set /a RC+=1
 @rem Ledger N2 17a: the Soldier's control-box profile switch (client body only).
 cl %FLAGS0% "%~dp0..\BF2\Game\Objects\Game\SoldierHapticProfile.cpp"
-if errorlevel 1 set /a RC+=1
-cl %FLAGS0% "%~dp0..\BF2\Game\PunkBuster\PbCommandHook.cpp"
 if errorlevel 1 set /a RC+=1
 cl %FLAGS0% "%~dp0..\BF2\Game\DistributedLightRenderer\DistributedLightRenderer.cpp"
 if errorlevel 1 set /a RC+=1
@@ -2835,6 +2845,12 @@ if errorlevel 1 set /a RC+=1
 cl %FLAGS0% "%~dp0..\BF2\Platform\Gfx\D3D9Forward\GeneratedNative\ForwardFunctions.cpp"
 if errorlevel 1 set /a RC+=1
 cl %FLAGS0% "%~dp0..\BF2\Platform\Gfx\D3D9Forward\GeneratedNative\ForwardWrappers.cpp"
+if errorlevel 1 set /a RC+=1
+
+rem Shared Python trigger argument helper (both images).
+cl %FLAGS% "%~dp0..\BF2\Game\Python\py_Triggers.cpp"
+if errorlevel 1 set /a RC+=1
+cl %FLAGS0% "%~dp0..\BF2\Game\Python\py_Triggers.cpp"
 if errorlevel 1 set /a RC+=1
 
 rem Content-free terrain shader source correction check (client image).

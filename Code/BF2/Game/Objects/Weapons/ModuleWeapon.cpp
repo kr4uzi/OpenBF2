@@ -905,9 +905,8 @@ BF2_CONSOLE_PROPERTY(animation.useShiftAnimation, bool, activeDefaultAnimationCo
                      setUseShiftAnimation, getUseShiftAnimation, kWeaponConsoleTag)
 BF2_CONSOLE_PROPERTY(animation.shiftDelay, float, activeDefaultAnimationCompTemplate(),
                      setShiftDelay, getShiftDelay, kWeaponConsoleTag)
-// [CHOSEN, not recovered] The shipped metadata registers loopingFire as float, but the accessor is
-// a bool; bool is kept so the command binds the accessor it calls.
-BF2_CONSOLE_PROPERTY(animation.loopingFire, bool, activeDefaultAnimationCompTemplate(),
+// ELF 0x085EDEB0 / 0x085EE020 / 0x085EDC50: float extraction/formatting around Boolean accessors.
+BF2_CONSOLE_PROPERTY(animation.loopingFire, float, activeDefaultAnimationCompTemplate(),
                      setLoopingFire, getLoopingFire, kWeaponConsoleTag)
 
 // Target component family in retail registration order. The base PE executors resolve

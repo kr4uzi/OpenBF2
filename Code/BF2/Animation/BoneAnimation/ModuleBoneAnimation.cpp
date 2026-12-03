@@ -220,10 +220,17 @@ Vec2 atGetIdleTime()
     Vec2 v; v.x = t->m_idleTimeMin; v.y = t->m_idleTimeMax; return v;
 }
 
-// Returns the manager's active BoneAnimation for console property access, or null.
-anim::BoneAnimation* activeAnimation()
+// ELF 0x08818740.
+anim::AnimationManager* getActiveAnimationManager()
 {
-    return anim::animationManager ? anim::animationManager->getActiveAnimation() : 0;
+    return anim::animationManager;
+}
+
+// ELF 0x08818750.
+anim::BoneAnimation* getActiveAnimation()
+{
+    anim::AnimationManager* const manager = getActiveAnimationManager();
+    return manager ? manager->getActiveAnimation() : 0;
 }
 
 anim::BoneAnimation* animSysCreateAnimation(const std::string& n) { return anim::animationManager->getAnimation(n); }
@@ -233,13 +240,13 @@ void animSysSetActiveAnimation(const std::string& n)
     anim::animationManager->setActiveAnimationFile(n);
 }
 
-void amSetLength(float v)              { activeAnimation()->setLength(v); }
-void amSetLooping(bool v)              { activeAnimation()->looping = v; }
+void amSetLength(float v)              { getActiveAnimation()->setLength(v); }
+void amSetLooping(bool v)              { getActiveAnimation()->looping = v; }
 // Console accessors for animation fade and jitter settings.
-void amSetFadeInTime(float v)              { activeAnimation()->m_blendInTime = v; }       // +0x10
-void amSetIgnoreMotherOrientation(int v)   { activeAnimation()->m_baseBone = v; }          // +0x24
-void amSetNoiceFreq(int v)                 { activeAnimation()->m_jitterChance = v; }      // +0x44
-void amSetNoiceAmplitude(float v)          { activeAnimation()->m_jitterAmplitude = v; }   // +0x48
+void amSetFadeInTime(float v)              { getActiveAnimation()->m_blendInTime = v; }       // +0x10
+void amSetIgnoreMotherOrientation(int v)   { getActiveAnimation()->m_baseBone = v; }          // +0x24
+void amSetNoiceFreq(int v)                 { getActiveAnimation()->m_jitterChance = v; }      // +0x44
+void amSetNoiceAmplitude(float v)          { getActiveAnimation()->m_jitterAmplitude = v; }   // +0x48
 
 } // namespace
 
@@ -400,8 +407,8 @@ BF2_CONSOLE_PROPERTY_FN(idleTime, Vec2, activeIdleTrigger() != 0,
 
 BF2_CONSOLE_OBJECT("AnimationManager", 2, 0)
 
-BF2_CONSOLE_PROPERTY_FN(length, float, activeAnimation() != 0,
-                        activeAnimation()->length, amSetLength, kBoneAnimConsoleTag)
+BF2_CONSOLE_PROPERTY_FN(length, float, getActiveAnimation() != 0,
+                        getActiveAnimation()->length, amSetLength, kBoneAnimConsoleTag)
 
 // Read-only animation property binding. Writes are rejected by the console before execution.
 #define BF2_BONEANIM_CONSOLE_READONLY_FN(fnName, T, typeName, activeExpr, getExpr, listTag)        \
@@ -426,22 +433,22 @@ private:                                                                        
 static BF2_CC_NAME BF2_CC_INSTANCE;                                                                \
 }
 
-BF2_BONEANIM_CONSOLE_READONLY_FN(originalLength, float, "float", activeAnimation() != 0,
-                                 activeAnimation()->originalLength, kBoneAnimConsoleTag)
+BF2_BONEANIM_CONSOLE_READONLY_FN(originalLength, float, "float", getActiveAnimation() != 0,
+                                 getActiveAnimation()->originalLength, kBoneAnimConsoleTag)
 #undef BF2_BONEANIM_CONSOLE_READONLY_FN
 
-BF2_CONSOLE_PROPERTY_FN(looping, bool, activeAnimation() != 0,
-                        activeAnimation()->looping, amSetLooping, kBoneAnimConsoleTag)
+BF2_CONSOLE_PROPERTY_FN(looping, bool, getActiveAnimation() != 0,
+                        getActiveAnimation()->looping, amSetLooping, kBoneAnimConsoleTag)
 
 // Zero arguments read a property; one argument writes it.
-BF2_CONSOLE_PROPERTY_FN(fadeInTime, float, activeAnimation() != 0,
-                        activeAnimation()->m_blendInTime, amSetFadeInTime, kBoneAnimConsoleTag)
-BF2_CONSOLE_PROPERTY_FN(ignoreMotherOrientation, int, activeAnimation() != 0,
-                        activeAnimation()->m_baseBone, amSetIgnoreMotherOrientation, kBoneAnimConsoleTag)
-BF2_CONSOLE_PROPERTY_FN(noiceFreq, int, activeAnimation() != 0,
-                        activeAnimation()->m_jitterChance, amSetNoiceFreq, kBoneAnimConsoleTag)
-BF2_CONSOLE_PROPERTY_FN(noiceAmplitude, float, activeAnimation() != 0,
-                        activeAnimation()->m_jitterAmplitude, amSetNoiceAmplitude, kBoneAnimConsoleTag)
+BF2_CONSOLE_PROPERTY_FN(fadeInTime, float, getActiveAnimation() != 0,
+                        getActiveAnimation()->m_blendInTime, amSetFadeInTime, kBoneAnimConsoleTag)
+BF2_CONSOLE_PROPERTY_FN(ignoreMotherOrientation, int, getActiveAnimation() != 0,
+                        getActiveAnimation()->m_baseBone, amSetIgnoreMotherOrientation, kBoneAnimConsoleTag)
+BF2_CONSOLE_PROPERTY_FN(noiceFreq, int, getActiveAnimation() != 0,
+                        getActiveAnimation()->m_jitterChance, amSetNoiceFreq, kBoneAnimConsoleTag)
+BF2_CONSOLE_PROPERTY_FN(noiceAmplitude, float, getActiveAnimation() != 0,
+                        getActiveAnimation()->m_jitterAmplitude, amSetNoiceAmplitude, kBoneAnimConsoleTag)
 
 // Preserve exact command spelling (including noiceFreq/noiceAmplitude), argument types
 // and active-object checks; these are consumed by shipped animation scripts.

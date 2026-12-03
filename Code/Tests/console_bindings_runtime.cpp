@@ -41,10 +41,13 @@
 #include "../BF2/Game/Objects/Fx/ParticleSystemTemplates.h"
 #include "../BF2/Game/Objects/Base/BundleTemplate.h"
 #include "../BF2/Game/Objects/EngineTemplate.h"
+#include "../BF2/Game/Objects/Object.h"
+#include "../BF2/Game/Objects/Game/PlayerControlObjectUtils.h"
 #include "../BF2/Game/Objects/RotationalBundleTemplate.h"
 #include "../BF2/Game/Objects/Game/SoldierTemplate.h"
 #include "../BF2/Game/Objects/Projectiles/ProjectileCompTemplates.h"
 #include "../BF2/Game/Objects/Weapons/RecoilComponents/SoldierBasedRecoilComp.h"
+#include "../BF2/Game/Objects/Weapons/AnimationComponents/DefaultAnimationComp.h"
 #include "../BF2/Game/Objects/ForceObjectTemplate.h"
 #include "../BF2/Game/Objects/CameraTemplate.h"
 #include "../BF2/Game/Objects/Fx/EffectBundle.h"
@@ -81,6 +84,8 @@ namespace world { extern IBase* heightmapCluster; }
 } }
 using namespace dice::hfe;
 using namespace dice::hfe::world;
+#include "retail_record_checks.h"
+
 static int checks, failures;
 static void check(bool value, const char* text)
 { ++checks; if (!value) { ++failures; std::fprintf(stderr, "FAIL %s\n", text); } }
@@ -621,10 +626,59 @@ static void commandMetadata(const char* object, const char* name, int category, 
           && binding->getMaxNoArgs() == 1 && std::string(binding->getReturnType()) == "void"
           && std::string(binding->getArgType(0)) == type, "template command metadata");
 }
+// [TEMP] Only model the hierarchy links the ELF engine search reads. Never publish these
+// objects to a manager or run object lifecycle callbacks; the fixture owns them until exit.
+struct EngineSearchObject : Object
+{
+    explicit EngineSearchObject(const IObjectTemplate* t) : Object(nullptr)
+    { m_template = t; m_sibling = nullptr; }
+    IObject* child = nullptr;
+    IObject* getChild() const override { return child; }
+    void sibling(IObject* value) { m_sibling = value; }
+    void objectTemplate(const IObjectTemplate* value) { m_template = value; }
+};
+
 static void templateBindingChecks(SimpleObjectTemplate* simple)
 {
     auto* engine = new EngineFields;
+    // ELF 0x082A61F4..0x082A6201 and table 0x088C1C38: adjusted IBase + seven pairs.
+    auto* face = static_cast<IEngineTemplate*>(engine->queryInterface(0x8C230));
+    check(face == static_cast<IEngineTemplate*>(engine), "engine query returns its secondary interface");
+    const int originalType = engine->getEngineType();
+    if (face) {
+        face->setEngineType(33);
+        check(face->getEngineType() == 33 && engine->getEngineType() == 33,
+              "secondary engine setter/getter dispatch to the real template fields");
+        // ELF 0x081A3B90: self first, sibling recursion before virtual child lookup.
+        auto* root = new EngineSearchObject(nullptr);
+        auto* sibling = new EngineSearchObject(engine);
+        auto* child = new EngineSearchObject(engine);
+        root->sibling(sibling); root->child = child;
+        check(!findHelicopterMainEngineObject(nullptr), "engine search accepts null");
+        check(findHelicopterMainEngineObject(root) == sibling, "engine search visits sibling before child");
+        root->sibling(nullptr);
+        check(findHelicopterMainEngineObject(root) == child, "engine search falls through to child");
+        root->objectTemplate(engine);
+        check(findHelicopterMainEngineObject(root) == root, "engine search prefers self");
+        face->setEngineType(1);
+        check(!findHelicopterMainEngineObject(root), "engine search requires type 33");
+        face->setEngineType(originalType);
+    }
     objectTemplateManager->setActiveObjectTemplate(engine);
+    check(std::string(row("ObjectTemplate", "accumulate")->getArgType(0)) == "bool",
+          "accumulate parses Boolean despite its float target signature");
+    call("ObjectTemplate", "accumulate", {"1"});
+    check(call("ObjectTemplate", "accumulate") == "1" && engine->getAccumulate() == 1,
+          "accumulate formats its Boolean result");
+    call("ObjectTemplate", "accumulate", {"0.5"});
+    check(call("ObjectTemplate", "accumulate") == "0" && engine->getAccumulate() == 0,
+          "accumulate reads the integer Boolean prefix of a fractional token");
+    check(std::string(row("ObjectTemplate", "remoteEngineInput")->getArgType(0)) == "int",
+          "remote engine input parses integers");
+    call("ObjectTemplate", "remoteEngineInput", {"9"});
+    check(call("ObjectTemplate", "remoteEngineInput") == "9", "remote input formats an integer");
+    call("ObjectTemplate", "remoteEngineInput", {"PIThrottle"});
+    check(call("ObjectTemplate", "remoteEngineInput") == "9", "remote input rejects named input tokens");
     const struct { const char* name; float EngineFields::*member; } floats[] = {
         {"heatIncrement", &EngineFields::m_heatIncrement},
         {"coolingFactor", &EngineFields::m_coolingFactor},
@@ -878,6 +932,17 @@ static void bindingShapeChecks()
           "console reflection publishes numeric enum bounds");
 
     auto* componentOwner = new ShapeComponentOwner;
+    auto* animation = new DefaultAnimationCompTemplate;
+    componentOwner->iid = IID_IWeaponAnimationCompTemplate;
+    componentOwner->component = animation;
+    objectTemplateManager->setActiveObjectTemplate(componentOwner);
+    check(std::string(row("ObjectTemplate", "animation.loopingFire")->getArgType(0)) == "float",
+          "loopingFire parses float despite its Boolean target");
+    call("ObjectTemplate", "animation.loopingFire", {"0.25"});
+    check(animation->getLoopingFire() && call("ObjectTemplate", "animation.loopingFire") == "1",
+          "nonzero loopingFire float becomes true and formats numerically");
+    call("ObjectTemplate", "animation.loopingFire", {"0"});
+    check(!animation->getLoopingFire(), "zero loopingFire float becomes false");
     auto* seek = new SeekClosestTargetCompTemplate;
     auto* recoil = new SoldierBasedRecoilCompTemplate;
     auto* soldier = new SoldierTemplate;
@@ -967,6 +1032,18 @@ static void bindingShapeChecks()
 
 static void bindingModuleOwnership()
 {
+    // ELF 0x0852592F/0x085259B7 owns the whole 0x08ACC02C list, including setKit.
+    auto* kitBinding = declared("hfe.gameLogic", "setKit");
+    const auto& registered = mainConsoleObjects->getConsoleObjects();
+    const auto kitBefore = std::count(registered.begin(), registered.end(), kitBinding);
+    ModuleGameLogic logicModule;
+    logicModule.init();
+    check(std::count(registered.begin(), registered.end(), kitBinding) == kitBefore + 1,
+          "ModuleGameLogic publishes the gameLogic kit binding");
+    logicModule.close();
+    check(std::count(registered.begin(), registered.end(), kitBinding) == kitBefore,
+          "ModuleGameLogic withdraws the same gameLogic kit binding");
+
     for (const char* tag : {"world.objTemplGame", "world.objectManager"})
         for (auto* binding : consoleBindingList(tag))
             check(std::string(binding->getFunctionName()) != "maxTriggerDistance"
@@ -1023,6 +1100,7 @@ static void bindingModuleOwnership()
 
 int main()
 {
+    checkRetailRecordChecks(check);
     console_tool_bindings::run(check);
     eventManager = new EventManager;
     settings = new SettingsRepostitory;
@@ -1334,7 +1412,9 @@ int main()
     objectTemplateManager->registerTemplateClass(10, "First"); objectTemplateManager->registerTemplateClass(20, "Second");
     check(call("ObjectTemplate", "listTemplateClasses") == "First\nSecond\n", "template class listing");
     playerManager->registerPlayerClass(10, "PlayerFirst");
-    check(call("Player", "listPlayerClasses") == "PlayerFirst\n", "player class listing");
+    // The module-ownership check registered retail's Player class (ELF CID 0xC3EA),
+    // which sorts after this fixture's id 10 in PlayerManager's class map.
+    check(call("Player", "listPlayerClasses") == "PlayerFirst\nPlayer\n", "player class listing");
     call("Terrain", "refreshTerrainSampling");
     check(call("Editor", "getActiveObjectTemplate") == "simple", "active template proxy");
     check(call("Editor", "getActiveObject") == "NoObject", "null active object proxy");

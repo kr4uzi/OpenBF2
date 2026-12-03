@@ -6,6 +6,7 @@
 #include "HeightmapClusterEditable.h"
 #include "Heightmap.h"
 #include "HeightmapEditable.h"
+#include "ModulePhysics.h"
 #include "../Core/ClassManager.h"
 #include "../Core/Ids.h"
 #include <string>
@@ -54,7 +55,7 @@ inline IHeightmapCluster* cluster()
 inline IHeightmap* activeHeightmap()
 {
     // ELF 0x8841730: the shared selector tolerates an absent cluster.
-    return heightmapCluster ? cluster()->getActiveHeightmap() : 0;
+    return getActiveHeightmap();
 }
 
 // PE 0x006DF574; ELF 0x088494E0. Zero arguments, no returned console value.
@@ -66,6 +67,9 @@ void consoleClusterCompileWaterMeshesIntoHeightmap() { cluster()->compileWaterMe
 // names do nothing, including the stock "HeighmapCluster" spelling.
 void consoleClusterCreate(const std::string& className)
 {
+#if !(defined(BF2_IMAGE_EDITOR) && BF2_IMAGE_EDITOR)
+    heightmapCluster_create(className);
+#else
     std::string base = className.substr(0, className.rfind("Editable"));
 #if defined(BF2_IMAGE_EDITOR) && BF2_IMAGE_EDITOR
     // The editor image only (this TU is compiled a second time for it, Code/Tools/BF2Editor/
@@ -81,6 +85,7 @@ void consoleClusterCreate(const std::string& className)
                               IID_IHeightmapCluster, cid, 2};
         classManager->registerSingleton(info);
     }
+#endif
 }
 
 void consoleClusterAddHeightmap(const std::string& name, int sectorX, int sectorZ)

@@ -213,6 +213,9 @@ public:
     explicit GenericProjectile(const GenericProjectileTemplate* objectTemplate);
                                                      // C2 0x827F890, 845 B / C1 0x827FBE0 - read in full
     virtual ~GenericProjectile();
+    // [CHOSEN, not recovered] Source using-declaration: the primary vtable retains IObject::getWeakPtr
+    // (ELF 0x088BC364), while the projectile-face weak getter is nonvirtual.
+    using IObject::getWeakPtr;
 
     // the quartet, its OWN refcount at +0x148
     virtual void  addRef();
@@ -241,9 +244,8 @@ public:
 
     // THE retail ELF additions, +0x180..+0x2EC, in the primary vtable's own order (walked from
     // _ZTVN4dice3hfe5world17GenericProjectileE @ 0x88BC340). [P] documents a corresponding retail
-    // IProjectileObject slot (thunks _ZThn316_); that interface remains deliberately undeclared
-    // past its destructor in this tree because a known-prefix-only declaration produces a hybrid
-    // MSVC vtable. getTransform/getVelocity are the two ISoundNode slots (_ZThn324_).
+    // IProjectileObject slot (thunks _ZThn316_); its complete secondary face is declared
+    // in ELF slot order. getTransform/getVelocity are the two ISoundNode slots (_ZThn324_).
     // Return types on unread accessors are [CHOSEN] from body size and the template field behind
     // them; parameter lists come from the mangled names.
     virtual void initComponents();                   // +0x180

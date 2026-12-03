@@ -156,6 +156,9 @@ int EngineTemplate::release()
 // the Bundle-chain hop plus this class's own interface at +0x214.
 void* EngineTemplate::queryInterface(unsigned int iid) const
 {
+    // ELF 0x082A61F4..0x082A6201: return the adjusted secondary receiver for 0x8C230.
+    if (iid == 0x8C230)
+        return static_cast<IEngineTemplate*>(const_cast<EngineTemplate*>(this));
     return RotationalBundleTemplate::queryInterface(iid);
 }
 
@@ -344,9 +347,8 @@ bool EngineTemplate::makeScript(io::IStream* stream)
         out << "ObjectTemplate.newCar2.wheelLatMinDynamicFriction " << m_newCar2WheelLatMinDynamicFriction << std::endl;
         out << "ObjectTemplate.newCar2.wheelLatScale " << m_newCar2WheelLatScale << std::endl;
     }
-    // EngineSoundTemplate::serialize, ELF 83F2600 / PE 703980: only these two flags.
-    if (m_engineSound.m_byte00) out << "ObjectTemplate.audio.newStyleAudio 1" << std::endl;
-    if (m_engineSound.m_byte01) out << "ObjectTemplate.audio.transformationRelativeRoot 1" << std::endl;
+    // ELF 0x082A4FE9: serialize through the sound-template member.
+    m_engineSound.serialize(out);
     const std::string text = out.str();
     return stream->write(text.c_str(), static_cast<unsigned int>(text.size())) == text.size();
 }

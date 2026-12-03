@@ -242,9 +242,7 @@ set(bf2_client_only_sources
     "${BF2_ROOT}/Game/PunkBuster/PbClient.cpp" # BF2.exe 0x435900..0x436434; the ELF has only the server half
     "${BF2_ROOT}/Game/GameLogic/PlayerVOHelp.cpp" # BF2.exe client tutorial owner; placement inferred
     "${BF2_ROOT}/Math/Mat4Inverse.cpp" # client PE inverse; explicitly reused by x86 bf2_aidll below
-    "${BF2_ROOT}/Game/Main/BF2Window.cpp"    # the game window (2026-09-02); its body is #if !DEDICATED as well
     "${BF2_ROOT}/Game/Main/BF2Render.cpp"    # attested client-only renderer host; bootstrap recovered 2026-09-04
-    "${BF2_ROOT}/Game/Main/BF2RenderConsole.cpp"    # [CHOSEN] file: BF2.exe's two renderer.* console bindings (2026-09-27)
     "${BF2_ROOT}/Game/SettingsConsole.cpp"    # [CHOSEN] file: the five profile-file console objects (2026-09-27)
     "${BF2_ROOT}/Menu/BetweenRoundsLogic.cpp" # attested client-only loading-screen menu logic
     "${BF2_ROOT}/Menu/EndOfRoundLogic.cpp"
@@ -2850,6 +2848,9 @@ if(APPLE)
     bf2_configure_cpp_target(bf2_game_frontier_check)
     bf2_set_platform_compat(bf2_game_frontier_check)
     bf2_set_image(bf2_game_frontier_check 0)
+    # [CHOSEN, not recovered] This macOS fixture compiles renderer-facing terrain headers
+    # against the same native plugin contract as bf2_client_objects.
+    target_compile_definitions(bf2_game_frontier_check PRIVATE BF2_STATIC_PLUGINS=1 _ITERATOR_DEBUG_LEVEL=0)
     set_source_files_properties(Code/Tests/game_frontier_x87_narrow.cpp PROPERTIES
         COMPILE_OPTIONS "-Wno-builtin-macro-redefined;-U__LDBL_MANT_DIG__;-D__LDBL_MANT_DIG__=53;-DBF2X87_CLIENT_EXACT_EXTENDED")
     target_link_options(bf2_game_frontier_check PRIVATE "-Wl,-undefined,dynamic_lookup")
@@ -2990,14 +2991,41 @@ endif()
 if(APPLE)
     add_executable(bf2_punkbuster_client_check EXCLUDE_FROM_ALL
         Code/Tests/punkbuster_client_runtime.cpp
-        "${BF2_ROOT}/Game/PunkBuster/PbClient.cpp"
-        "${BF2_ROOT}/Game/PunkBuster/PbCommandHook.cpp")
+        Code/Tests/punkbuster_hook_seam.cpp
+        "${BF2_ROOT}/Game/PunkBuster/PbClient.cpp")
     bf2_configure_cpp_target(bf2_punkbuster_client_check)
     bf2_set_platform_compat(bf2_punkbuster_client_check)
     bf2_set_image(bf2_punkbuster_client_check 0)
+    target_include_directories(bf2_punkbuster_client_check PRIVATE ${BF2_PYTHON_INCLUDE_DIRS})
+    target_compile_definitions(bf2_punkbuster_client_check PRIVATE BF2_STATIC_PLUGINS=1 _ITERATOR_DEBUG_LEVEL=0)
+    target_link_options(bf2_punkbuster_client_check PRIVATE -Wl,-dead_strip)
     if(BUILD_TESTING)
-        add_test(NAME bf2_punkbuster_client_check COMMAND bf2_punkbuster_client_check)
+        add_test(NAME bf2_punkbuster_client_check COMMAND bf2_punkbuster_client_check +noSound 1)
     endif()
+endif()
+
+if(APPLE)
+    # [TEMP] The hook fixture never initializes a client/server or opens devices/sockets.
+    foreach(pb_image IN ITEMS 0 1)
+        add_executable(bf2_pb_hook_${pb_image}_check EXCLUDE_FROM_ALL
+            Code/Tests/punkbuster_hook_runtime.cpp Code/Tests/punkbuster_hook_seam.cpp)
+        bf2_configure_cpp_target(bf2_pb_hook_${pb_image}_check)
+        bf2_set_platform_compat(bf2_pb_hook_${pb_image}_check)
+        bf2_set_image(bf2_pb_hook_${pb_image}_check ${pb_image})
+        target_include_directories(bf2_pb_hook_${pb_image}_check PRIVATE ${BF2_PYTHON_INCLUDE_DIRS})
+        target_compile_definitions(bf2_pb_hook_${pb_image}_check PRIVATE BF2_STATIC_PLUGINS=1 _ITERATOR_DEBUG_LEVEL=0)
+        target_link_options(bf2_pb_hook_${pb_image}_check PRIVATE -Wl,-dead_strip)
+        if(BUILD_TESTING)
+            if(pb_image EQUAL 1)
+                add_test(NAME bf2_pb_hook_1_check COMMAND /usr/bin/sandbox-exec
+                    -D "REFERENCE=$ENV{HOME}/Applications"
+                    -f "${CMAKE_CURRENT_SOURCE_DIR}/Code/Tests/macos_stage1a/offline.sb"
+                    $<TARGET_FILE:bf2_pb_hook_1_check>)
+            else()
+                add_test(NAME bf2_pb_hook_0_check COMMAND bf2_pb_hook_0_check +noSound 1)
+            endif()
+        endif()
+    endforeach()
 endif()
 
 # [TEMP] The BF2-side PunkBuster functions (Code/Tests/punkbuster_game_runtime.cpp) against fake games,
@@ -3152,6 +3180,7 @@ if(APPLE)
         "${BF2_ROOT}/Core/Mutex.cpp"
         "${BF2_ROOT}/Core/Timer.cpp"
         "${BF2_ROOT}/Core/SystemInfo.cpp"
+        "${BF2_ROOT}/Core/Debug.cpp"
         "${BF2_ROOT}/Core/StringUtil.cpp")
     bf2_configure_cpp_target(bf2_voip_server_shutdown_check)
     bf2_set_platform_compat(bf2_voip_server_shutdown_check)
@@ -3543,12 +3572,29 @@ endif()
 # bf2_memory - the rebuilt Memory.dll (Code/BF2/Memory). Built on request only (EXCLUDE_FROM_ALL)
 # and linked into no game image (issue #7). Its tests join CTest when BF2_MEMORY_TESTS is ON.
 add_subdirectory(Code/BF2/Memory)
+add_subdirectory(Code/Tests/retail_seams)
 
 # [TEMP] [CHOSEN, not recovered] Content-free checks of the recovered diagnostics and event codecs.
 add_executable(bf2_memory_diagnostics_check EXCLUDE_FROM_ALL Code/Tests/memory/memory_internal.cpp)
 target_compile_features(bf2_memory_diagnostics_check PRIVATE cxx_std_14)
 target_compile_definitions(bf2_memory_diagnostics_check PRIVATE BF2_MEMORY_BUILD)
 target_link_libraries(bf2_memory_diagnostics_check PRIVATE bf2_memory_internal)
+
+if(APPLE)
+    # [TEMP] Null nametag, tick and dormant input contracts; no game lifecycle or devices.
+    add_executable(bf2_server_open_check EXCLUDE_FROM_ALL
+        Code/Tests/server_open_contracts.cpp
+        "${BF2_ROOT}/Game/Objects/Fx/ExplosionEffectMolotovCocktail.cpp"
+        "${BF2_ROOT}/IO/Input/InputHandler.cpp")
+    bf2_configure_cpp_target(bf2_server_open_check)
+    bf2_set_platform_compat(bf2_server_open_check)
+    bf2_set_image(bf2_server_open_check 0)
+    target_compile_definitions(bf2_server_open_check PRIVATE BF2_STATIC_PLUGINS=1 _ITERATOR_DEBUG_LEVEL=0)
+    target_link_options(bf2_server_open_check PRIVATE -Wl,-dead_strip)
+    if(BUILD_TESTING)
+        add_test(NAME bf2_server_open_check COMMAND bf2_server_open_check +noSound 1)
+    endif()
+endif()
 
 if(UNIX)
     # [TEMP] These native ABI fixtures need no renderer SDK or configured client image.

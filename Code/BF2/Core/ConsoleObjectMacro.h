@@ -15,6 +15,8 @@
 namespace dice {
 namespace hfe {
 
+namespace world { enum VehicleCategory : int; }
+
 typedef std::list<ConsoleObject*> ConsoleObjectList;
 
 // [CHOSEN] shape. In the original each translation unit has its OWN file-scope list and the owning
@@ -43,7 +45,11 @@ const char*   consoleDefaultStaticName();
 // therefore read through a local that starts as the stored value and stored only when the read
 // succeeds, which gives the retail result on every library. Every other type (std::string, the Vec
 // types, the template proxies) is extracted in place, partial component writes included, as retail.
-template<class T, bool IsScalar = std::is_scalar<T>::value>
+// VehicleCategory's reader always writes its result, including the no-category
+// sentinel after a failed token read (ELF 0x0857CE60). Its binding extracts directly
+// into the static and publishes that same address (0x0854F7DC..0x0854F7F5).
+template<class T, bool IsScalar = std::is_scalar<T>::value &&
+                                  !std::is_same<T, world::VehicleCategory>::value>
 struct ConsoleArgumentSlot
 {
     explicit ConsoleArgumentSlot(T& stored) : m_target(stored) {}

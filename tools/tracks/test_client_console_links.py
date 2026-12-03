@@ -46,6 +46,8 @@ class ClientConsoleLinks(unittest.TestCase):
         for r in expected:
             self.assertIn(r['file'], {file for _, file, _ in claims.get(int(r['address'], 16), [])}, r['address'])
         by_constructor = {r['constructor']: r for r in bindings if r['image'] == c.CLIENT}
+        # Both listTemplates invocations now exist: Base list 0x009C8498 and
+        # Vehicle list 0x009DEB30 (PE insert 0x0057DD04, register 0x00576C2F).
         with (root / 'tools/tracks/fixtures/client-console-exceptions.csv').open() as f:
             for expected in csv.DictReader(f):
                 r = by_constructor[expected['constructor']]

@@ -6,6 +6,7 @@
 #include "../../../Core/Types.h"                          // U32 - the metadata's spelling
 #include "../../../Scene/Object/ObjectTemplateUtil.h"     // world::getActiveTemplate
 #include "../../../Scene/Object/ObjectManager.h"          // objectManager->getActiveObject() - the spawner block
+#include "../../../Scene/Object/ObjectPredicator.h"
 #include "../../../Math/Vec3.h"                           // Vec2 / Vec3 and their text forms
 #include "../../../IO/Input/Input.h"                     // specialToggleWeaponInput enum parsing
 #include "../AnimatedBundleTemplate.h"
@@ -34,6 +35,15 @@
 #include "Trigger.h"
 #include "TemplateValueTypes.h"
 #include "AreaObject.h"
+#include "../ObjectLayoutAccess.h"
+#include "../../../Core/SettingsRepostitory.h"
+#include "../../../IO/File/File.h"
+#include "../../../Physics/ICollisionMesh.h"
+#include "../../../Physics/IPhysicsNode.h"
+#include "../../../Physics/CollisionGeometry.h"
+#include "../../../AI/AIDLL/AI/Main/CommonSingletonServer.h"
+#include "../../../AI/AIDLL/AI/DrawPrimitives/DPManager.h"
+#include <cfloat>
 #include <cstdio>
 #include <cstdlib>
 #include <string>
@@ -806,7 +816,8 @@ struct GameTemplateConsoleAccess
     // addTargetObjectTypeToWatch appends to the watched-type set; duplicates collapse.
     static void addTargetObjectTypeToWatch(int type)
     {
-        playerControlObject()->m_targetObjectTypesToWatch.insert(type);
+        // ELF 0x08638F40: preserve the call to the template member.
+        playerControlObject()->addTargetObjectTypeToWatch(type);
     }
     // Seat name and rotation limits dispatch through the template's own accessors, matching retail's
     // virtual seat-component set/get pair (dedicated PE executors 0x4B27B0 / 0x4B34A0 / 0x4B3670).
@@ -2080,10 +2091,6 @@ BF2_CONSOLE_PROPERTY_FN(abilityInVehicleMaterial, int, getActiveTemplate(CID_Kit
 // Destructible-object respawn, walkability and bounds properties.
 BF2_CONSOLE_FIELD(respawnDelay, float, static_cast<DestroyableObjectTemplate*>(getActiveTemplate(CID_DestroyableObjectTemplate)),
                   respawnDelay, kObjTemplGameConsoleTag)
-// BF2.exe 0x555786; dedicated PE 0x4E84C0. GameLogic copies this delay into the object's spawner.
-BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 14)
-BF2_CONSOLE_FIELD(respawnDelay, float, static_cast<DynamicBundleTemplate*>(getActiveTemplate(CID_DynamicBundleTemplate)),
-                  respawnDelay, kObjTemplGameConsoleTag)
 BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 9)
 BF2_CONSOLE_FIELD(nrOfRespawns, int, static_cast<DestroyableObjectTemplate*>(getActiveTemplate(CID_DestroyableObjectTemplate)),
                   nrOfRespawns, kObjTemplGameConsoleTag)
@@ -2202,6 +2209,155 @@ BF2_CONSOLE_FIELD(delayBeforeStart, float, activeTriggerableTargetTemplate(), m_
 BF2_CONSOLE_FIELD(delayBeforeCycle, float, activeTriggerableTargetTemplate(), m_delayBeforeCycle, kObjTemplGameConsoleTag)
 BF2_CONSOLE_FIELD(delayBeforeEnd, float, activeTriggerableTargetTemplate(), m_delayBeforeEnd, kObjTemplGameConsoleTag)
 BF2_CONSOLE_FIELD(cycles, int, activeTriggerableTargetTemplate(), m_cycles, kObjTemplGameConsoleTag)
+
+namespace {
+class ObjectChecker
+{
+public:
+    static void checkStaticCollisionMeshes(int lod);
+};
+
+// ModuleWorldObjTemplBF.cpp's predicate, distinct from the ai-namespace version.
+// [INFERRED] Placement beside this tree's ObjectChecker split of that original TU.
+class NoMobilePredicate : public ObjectPredicator
+{
+public:
+    // ELF 0x085B6FD0: cached collision mesh, then optional physics node.
+    virtual bool predicate(IObject* object)
+    {
+        if (!object_detail::LayoutAccess::collisionMesh(object))
+            return false;
+        IPhysicsNode* const node = static_cast<IPhysicsNode*>(object_detail::LayoutAccess::physicsNode(object));
+        return !node || !node->getIsMobile();
+    }
+    // ELF 0x085B7010.
+    virtual unsigned int getFlags() const { return 0x1000000; }
+    // ELF 0x085B7020.
+    virtual bool performCulling(IObject*) { return true; }
+};
+
+// ELF 0x08581BF0: static member (lod is [ebp+8]), from ModuleWorldObjTemplBF.cpp.
+// [INFERRED] Placement in this tree's split of that TU, beside its existing bindings.
+void ObjectChecker::checkStaticCollisionMeshes(int lod)
+{
+    const std::string& level = settings->stringGet("GSLoadLevel", "");
+    const std::string path = settings->stringGet("GSLevelDirectory", "") + level;
+    // Retail never opens this File. Its first write dereferences a null stream
+    // (ELF 0x08435070 / 0x08435960), including the final write for an empty map.
+    io::File file;
+    const std::map<unsigned int, IObject*> objects = objectManager->getAllObjectsFromGrid();
+    std::stringstream text;
+    int errors = 0;
+    ai::IDPStaticCreator* const drawer =
+        static_cast<ai::IDPStaticCreator*>(ai::CommonSingletonServer::m_iDPStaticCreator);
+    NoMobilePredicate predicate;
+    for (std::map<unsigned int, IObject*>::const_iterator object = objects.begin(); object != objects.end(); ++object)
+    {
+        IObject* const current = object->second;
+        if (!predicate.predicate(current))
+            continue;
+
+        std::map<std::pair<int, int>, int> edges;
+        text.str("");
+        text << std::endl << "Checking collision mesh "
+             << object_detail::LayoutAccess::objectTemplate(current)->getName()
+             << " on lodlevel " << lod << std::endl;
+        const Mat4& transform = current->getAbsoluteTransformation();
+        if (!current->hasCollisionLod(lod))
+            std::abort();
+        ICollisionMesh* const mesh = static_cast<ICollisionMesh*>(object_detail::LayoutAccess::collisionMesh(current));
+        const int faceCount = mesh->getFaceCount(lod);
+        const CollisionFace* const faces = static_cast<const CollisionFace*>(mesh->getFaceVector(lod));
+        const Vec3* const vertices = static_cast<const Vec3*>(mesh->getVertexVector(lod));
+        float maxY = FLT_MIN;
+        bool drewLine = false;
+        for (int face = 0; face < faceCount; ++face)
+        {
+            const unsigned short indices[3] = { static_cast<unsigned short>(faces[face].v0),
+                static_cast<unsigned short>(faces[face].v1), static_cast<unsigned short>(faces[face].v2) };
+            int previous = indices[2];
+            for (int edge = 0; edge < 3; ++edge)
+            {
+                const int vertex = indices[edge];
+                const std::pair<int, int> key = vertex < previous
+                    ? std::make_pair(vertex, previous) : std::make_pair(previous, vertex);
+                const std::pair<std::map<std::pair<int, int>, int>::iterator, bool> inserted =
+                    edges.insert(std::make_pair(key, 1));
+                // ELF fucomi/fcmovbe retains maxY for equal, lower or unordered input.
+                if (vertices[previous].y > maxY)
+                    maxY = vertices[previous].y;
+                if (!inserted.second && ++inserted.first->second > 2)
+                {
+                    const Vec3& a = vertices[vertex];
+                    const Vec3& b = vertices[previous];
+                    text << "ERROR: " << inserted.first->second << " found using edge "
+                         << a.x << '/' << a.y << '/' << a.z << "\t\t"
+                         << b.x << '/' << b.y << '/' << b.z << std::endl;
+                    if (drawer)
+                    {
+                        // [INFERRED] Inline spelling of the two inlined affine transforms.
+                        Vec3 endpoints[2] = { a, b };
+                        for (int i = 0; i < 2; ++i)
+                        {
+                            const Vec3 p = endpoints[i];
+                            endpoints[i].x = (transform.m[0] * p.x + transform.m[4] * p.y) + transform.m[8] * p.z + transform.m[12];
+                            endpoints[i].y = (transform.m[1] * p.x + transform.m[5] * p.y) + transform.m[9] * p.z + transform.m[13];
+                            endpoints[i].z = (p.x * transform.m[2] + p.y * transform.m[6]) + p.z * transform.m[10] + transform.m[14];
+                        }
+                        drawer->createStaticLine(1000000000.0f, 0xffff0000u, endpoints[0], endpoints[1], 0.1f);
+                        drewLine = true;
+                    }
+                    ++errors;
+                }
+                previous = vertex;
+            }
+        }
+        if (drewLine && drawer)
+        {
+            const std::string& name = object_detail::LayoutAccess::objectTemplate(current)->getName();
+            const Vec3& position = current->getAbsolutePosition();
+            const float height = maxY + 1.0f;
+            const Vec3 label = { position.x + 0.0f, height + position.y, position.z + 0.0f };
+            drawer->createStatic3dText(1000000000.0f, 0xffff0000u, label, name, 0,
+                static_cast<ai::AITextAlignmentX>(0), static_cast<ai::AITextAlignmentY>(0));
+        }
+        file.write(text.str());
+    }
+    text.str("");
+    text << std::endl << "Total number of errors: " << errors << std::endl;
+    file.write(text.str());
+    file.close();
+}
+} // namespace
+
+// ELF 0x08585EAF / 0x08585F5D: final binding in list 0x08AD54F8.
+BF2_CONSOLE_OBJECT("CollisionCheck", 2, 0)
+namespace {
+class ConsoleCheckStaticCollisionMeshes : public ConsoleObjectBaseImpl
+{
+public:
+    ConsoleCheckStaticCollisionMeshes()
+    {
+        // ELF 0x08585EE7 uses the original static name, preserving its initial capital.
+        m_objectName = "CollisionCheck"; m_functionName = "checkStaticCollisionMeshes";
+        m_access = 2; m_category = 0; m_type = 0;
+        m_minNoArgs = m_maxNoArgs = 1; m_returnType = "void";
+        m_hasReturnValue = false; m_isDynamic = false;
+        m_argTypes[0] = "int"; m_argNeedsConversion[0] = -1;
+        consoleBindingList(kObjTemplGameConsoleTag).push_back(this);
+    }
+    bool isObjectActive() const { return true; }
+    void executeObjectMethod()
+    {
+        if (m_argCount != 1) return;
+        m_hasReturnValue = false;
+        ObjectChecker::checkStaticCollisionMeshes(BF2_CC_ARG(int, 0));
+    }
+    void setArgFromString(int index, const std::string& value) { BF2_CC_CONVERT(int, 1) }
+    BF2_CC_NO_RETURN_AS_STRING
+    BF2_CC_COMMON_HOOKS
+} s_collisionCheck;
+} // namespace
 
 // Handed to the console registry by GameLogicObjTemplBFModule::init, the way the original
 // registers 0x8AD54F8.

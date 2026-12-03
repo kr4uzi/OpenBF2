@@ -1,4 +1,5 @@
 image,address,symbol,elf_address,evidence,via
+BF2.exe,0x00402FD0,"(anonymous namespace)::HandleCommandHookPB(char const*, int)",0x0812E690,citation,Code/BF2/Game/Main/BF2Engine.cpp:138
 BF2.exe,0x00403150,dice::hfe::BF2Engine::stopRecording(),0x08131370,console,out/name-map/console-pairs.csv;relations=1
 BF2.exe,0x00403190,"dice::hfe::BF2Engine::updateInput(int, float)",0x08137130,ledger,client-ledger
 BF2.exe,0x00403240,"dice::hfe::BF2Engine::updateMenuInput(int, float)",0x08137140,ledger,client-ledger
@@ -608,11 +609,11 @@ BF2.exe,0x0045D540,"dice::hfe::SquadManager::addOrderMarker(int, dice::hfe::Squa
 BF2.exe,0x0045E160,"dice::hfe::SquadManager::getSquadLeader(int, int)",0x0811D310,ledger,client-ledger
 BF2.exe,0x0045EB10,dice::hfe::python::PythonHost::initializeAdminMod(std::string const&),0x0815DE40,ledger,client-ledger
 BF2.exe,0x0045EEB0,dice::hfe::python::PythonHost::initializeGameMode(std::string const&),0x0815E480,string,sha256:0b032e6a10ee625756f6921a2b3512525bc00bde5f798062f60c834503de7e1b+265ec9d5efb42cdae7f1e33e6b539b68eb9f1c985805f0e91cdb8f5cc584d498+30b052a2c18a8de78e2fa247a05fb2151ecaacb341d0a2dda49b04b1b5bacb12+37b4e1eee5067190d26c25d67ad11f660577a4e4725642d2cbbb1c318ffd980b+97ef72e22fceb272132751b68dea072f8ff2a8d4d50af5730a3a8d9a2ccd81d7+ce2246d088d5fdf4e60fd0cbd8c6c08da1c9449334fd2bb39ce535837b0e4877+cf5f1e29ad3e19bffbef9755d5c0501cd8b39d6f1717ef9740b4618bf465653e+d7c0524571eebe99d8cbb1418bdfbdf38aab719e9d706d79b6d78e5961e68644+dba3bd9f9e163807ddd8049aa1c2e49982087db4e857d3fd427e72c8d1a7635e
-BF2.exe,0x0045F9C0,"dice::hfe::python::PythonHost::consoleSendCommand(std::string, std::string, std::string, std::string, std::string, std::string, std::string, std::string, std::string)",0x081611D0,citation,Code/BF2/Game/Python/PythonHost.cpp:833
+BF2.exe,0x0045F9C0,"dice::hfe::python::PythonHost::consoleSendCommand(std::string, std::string, std::string, std::string, std::string, std::string, std::string, std::string, std::string)",0x081611D0,citation,Code/BF2/Game/Python/PythonHost.cpp:849
 BF2.exe,0x00461940,dice::hfe::python::PythonHost::updateTimers(),0x0815FF00,string,sha256:31e30ed244a35af02e5dc4e6aa02ddbd097947bdda785f6ecdd8b811efdb18bb+3fe1406a8254afd471de2bdd53483501f947004cd3d174e6a607648638ae1a3e
 BF2.exe,0x00461EC0,"dice::hfe::python::registerHandler(_object*, _object*)",0x08161940,string,sha256:3aa5270424419788e44b713d8be31c2e13a61a22dfb1a683f1dae0cb9597b188+9000be421b8ef67a0e9376982097ea4f3b2a974a10e94812775f6f82884ce1dc
 BF2.exe,0x004630F0,dice::hfe::python::PythonHost::initialize(bool),0x0815D1D0,ledger,client-ledger
-BF2.exe,0x004637E0,dice::hfe::python::PythonHost::reinitialize(),0x0815F530,citation,Code/BF2/Game/Python/PythonHost.cpp:2304
+BF2.exe,0x004637E0,dice::hfe::python::PythonHost::reinitialize(),0x0815F530,citation,Code/BF2/Game/Python/PythonHost.cpp:2320
 BF2.exe,0x00468430,"dice::hfe::GameLogic::AddInvalidDropVehicleObject(std::string, bool)",0x080D9CA0,ledger,client-ledger
 BF2.exe,0x0046B5B0,"dice::hfe::DistributedLightRenderer::performTraceObject(void*, unsigned int)",0x080C2D60,slots,dice::hfe::DistributedLightRenderer;0x0089FB40;0x0888E280
 BF2.exe,0x0046BA30,"dice::hfe::DistributedLightRenderer::assignWorkItem(int, dice::hfe::DLRWorkItem*)",0x080C3460,string,sha256:78ca7e5fe73b4469ef31dc53d9106a4d1831ccf0f5eec2b3c97db5beaa3b17bf+90debbed4ffdddfe932803dd7c7c8ecec5391b95bf8eea54dcde7e0cca5ae64c
@@ -847,6 +848,8 @@ BF2.exe,0x004EA650,"dice::hfe::ClientSquadManager::setCommander(int, int)",0x081
 BF2.exe,0x004EA9C0,dice::hfe::CombatAreaManager::setActiveCombatArea(std::string const&),0x08125280,console,out/name-map/console-pairs.csv;relations=1
 BF2.exe,0x004EB3E0,dice::hfe::CombatAreaManager::getTimeAllowedOutside(dice::hfe::world::IObject*),0x08125770,console,out/name-map/console-pairs.csv;relations=1
 BF2.exe,0x004EB460,dice::hfe::CombatAreaManager::getDamage(dice::hfe::world::IObject*),0x08125810,console,out/name-map/console-pairs.csv;relations=1
+BF2.exe,0x004EB640,"dice::hfe::CombatAreaManager::addVehicleTimer(dice::hfe::world::VehicleCategory, float)",0x08125670,citation,Code/BF2/Game/GameLogic/CombatAreaManager.cpp:294
+BF2.exe,0x004EB6A0,"dice::hfe::CombatAreaManager::addVehicleDamage(dice::hfe::world::VehicleCategory, float)",0x081256F0,citation,Code/BF2/Game/GameLogic/CombatAreaManager.cpp:283
 BF2.exe,0x004EB700,"dice::hfe::CombatAreaManager::getAiCombatAreas(std::vector<dice::hfe::CombatArea*, std::allocator<dice::hfe::CombatArea*>>&) const",0x08125A00,citation,Code/BF2/Game/GameLogic/CombatAreaManager.cpp:305
 BF2.exe,0x004EB7B0,dice::hfe::CombatAreaManager::createCombatArea(std::string const&),0x08124FF0,console,out/name-map/console-pairs.csv;relations=1
 BF2.exe,0x004EBB40,dice::hfe::CombatAreaManager::deleteActiveCombatArea(),0x08125180,console,out/name-map/console-pairs.csv;relations=1
@@ -1201,7 +1204,7 @@ BF2.exe,0x0050D060,dice::hfe::world::(anonymous namespace)::ConsoleClass303::exe
 BF2.exe,0x0050D261,"dice::hfe::world::(anonymous namespace)::ConsoleClass309::setArgFromString(int, std::string const&)",0x085C2150,console,out/name-map/console-pairs.csv;relations=1
 BF2.exe,0x0050D2AE,dice::hfe::world::(anonymous namespace)::ConsoleClass309::executeObjectMethod(),0x085C22C0,console,out/name-map/console-pairs.csv;relations=1
 BF2.exe,0x0050D47F,"dice::hfe::world::(anonymous namespace)::ConsoleClass311::setArgFromString(int, std::string const&)",0x085C2A30,console,out/name-map/console-pairs.csv;relations=1
-BF2.exe,0x0050D4CC,dice::hfe::world::(anonymous namespace)::ConsoleClass311::executeObjectMethod(),0x085C2BA0,citation,Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp:2162
+BF2.exe,0x0050D4CC,dice::hfe::world::(anonymous namespace)::ConsoleClass311::executeObjectMethod(),0x085C2BA0,citation,Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp:2172
 BF2.exe,0x0050D5B6,"dice::hfe::world::(anonymous namespace)::ConsoleClass314::setArgFromString(int, std::string const&)",0x085C2ED0,console,out/name-map/console-pairs.csv;relations=1
 BF2.exe,0x0050D603,dice::hfe::world::(anonymous namespace)::ConsoleClass314::executeObjectMethod(),0x085C3040,console,out/name-map/console-pairs.csv;relations=1
 BF2.exe,0x0050D6CA,dice::hfe::world::(anonymous namespace)::ConsoleClass315::executeObjectMethod(),0x085C33D0,console,out/name-map/console-pairs.csv;relations=1
@@ -1737,7 +1740,7 @@ BF2.exe,0x00523081,dice::hfe::world::(anonymous namespace)::ConsoleClass903::exe
 BF2.exe,0x005231BE,"dice::hfe::world::(anonymous namespace)::ConsoleClass904::setArgFromString(int, std::string const&)",0x08618860,console,out/name-map/console-pairs.csv;relations=1
 BF2.exe,0x00523231,dice::hfe::world::(anonymous namespace)::ConsoleClass904::executeObjectMethod(),0x08618A60,console,out/name-map/console-pairs.csv;relations=1
 BF2.exe,0x00523479,"dice::hfe::world::(anonymous namespace)::ConsoleClass909::setArgFromString(int, std::string const&)",0x08619240,console,out/name-map/console-pairs.csv;relations=1
-BF2.exe,0x005234EC,dice::hfe::world::(anonymous namespace)::ConsoleClass909::executeObjectMethod(),0x08619440,citation,Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp:1440
+BF2.exe,0x005234EC,dice::hfe::world::(anonymous namespace)::ConsoleClass909::executeObjectMethod(),0x08619440,citation,Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp:1450
 BF2.exe,0x00523633,dice::hfe::world::(anonymous namespace)::ConsoleClass910::executeObjectMethod(),0x086199B0,console,out/name-map/console-pairs.csv;relations=1
 BF2.exe,0x005236C4,"dice::hfe::world::(anonymous namespace)::ConsoleClass910::setArgFromString(int, std::string const&)",0x08619800,console,out/name-map/console-pairs.csv;relations=1
 BF2.exe,0x005237AA,"dice::hfe::world::(anonymous namespace)::ConsoleClass912::setArgFromString(int, std::string const&)",0x08619D30,console,out/name-map/console-pairs.csv;relations=1
@@ -1869,7 +1872,7 @@ BF2.exe,0x00529BD3,dice::hfe::world::(anonymous namespace)::ConsoleClass1031::ex
 BF2.exe,0x00529C9A,"dice::hfe::world::(anonymous namespace)::ConsoleClass1032::setArgFromString(int, std::string const&)",0x086319C0,console,out/name-map/console-pairs.csv;relations=1
 BF2.exe,0x00529CE7,dice::hfe::world::(anonymous namespace)::ConsoleClass1032::executeObjectMethod(),0x08631B30,console,out/name-map/console-pairs.csv;relations=1
 BF2.exe,0x00529DAE,"dice::hfe::world::(anonymous namespace)::ConsoleClass1033::setArgFromString(int, std::string const&)",0x08631E30,console,out/name-map/console-pairs.csv;relations=1
-BF2.exe,0x00529DFB,dice::hfe::world::(anonymous namespace)::ConsoleClass1033::executeObjectMethod(),0x08631FA0,citation,Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp:1218
+BF2.exe,0x00529DFB,dice::hfe::world::(anonymous namespace)::ConsoleClass1033::executeObjectMethod(),0x08631FA0,citation,Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp:1228
 BF2.exe,0x00529E5A,"__static_initialization_and_destruction_0(int, int)",0x08582C10,string,sha256:88f57a544f762b6dd20f3454f08eca41482d0ff46424e09d3afeb3ae1221b2a4+a793b2e5ace2badad81f88ba606c5671c952ced57d4c4b9b16b3c16d2122ab28
 BF2.exe,0x00529ECB,dice::hfe::world::(anonymous namespace)::ConsoleClass1035::checkObjectRange(bool),0x086324F0,console,out/name-map/console-pairs.csv;relations=1
 BF2.exe,0x00529EFE,dice::hfe::world::(anonymous namespace)::ConsoleClass1035::executeObjectMethod(),0x086326B0,console,out/name-map/console-pairs.csv;relations=1
@@ -1878,7 +1881,7 @@ BF2.exe,0x00529FBD,dice::hfe::world::(anonymous namespace)::ConsoleClass1035::ge
 BF2.exe,0x00529FE1,dice::hfe::world::(anonymous namespace)::ConsoleClass1035::getObjectRangeAsString() const,0x086321F0,console,out/name-map/console-pairs.csv;relations=1
 BF2.exe,0x0052A0A4,"dice::hfe::world::(anonymous namespace)::ConsoleClass1035::setArgFromString(int, std::string const&)",0x08632540,console,out/name-map/console-pairs.csv;relations=1
 BF2.exe,0x0052A162,"dice::hfe::world::(anonymous namespace)::ConsoleClass1036::setArgFromString(int, std::string const&)",0x086329B0,console,out/name-map/console-pairs.csv;relations=1
-BF2.exe,0x0052A1AF,dice::hfe::world::(anonymous namespace)::ConsoleClass1036::executeObjectMethod(),0x08632B20,citation,Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp:1484
+BF2.exe,0x0052A1AF,dice::hfe::world::(anonymous namespace)::ConsoleClass1036::executeObjectMethod(),0x08632B20,citation,Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp:1494
 BF2.exe,0x0052A2AE,"dice::hfe::world::(anonymous namespace)::ConsoleClass1038::setArgFromString(int, std::string const&)",0x08632D10,console,out/name-map/console-pairs.csv;relations=1
 BF2.exe,0x0052A383,dice::hfe::world::(anonymous namespace)::ConsoleClass1038::executeObjectMethod(),0x08633140,console,out/name-map/console-pairs.csv;relations=1
 BF2.exe,0x0052A465,"dice::hfe::world::(anonymous namespace)::ConsoleClass1039::setArgFromString(int, std::string const&)",0x08633490,console,out/name-map/console-pairs.csv;relations=1
@@ -1888,7 +1891,7 @@ BF2.exe,0x0052A65A,dice::hfe::world::(anonymous namespace)::ConsoleClass1040::ex
 BF2.exe,0x0052A755,"dice::hfe::world::(anonymous namespace)::ConsoleClass1042::setArgFromString(int, std::string const&)",0x08633F60,console,out/name-map/console-pairs.csv;relations=1
 BF2.exe,0x0052A7A2,dice::hfe::world::(anonymous namespace)::ConsoleClass1042::executeObjectMethod(),0x086340D0,console,out/name-map/console-pairs.csv;relations=1
 BF2.exe,0x0052AC09,"dice::hfe::world::(anonymous namespace)::ConsoleClass1049::setArgFromString(int, std::string const&)",0x08635200,console,out/name-map/console-pairs.csv;relations=1
-BF2.exe,0x0052AC56,dice::hfe::world::(anonymous namespace)::ConsoleClass1049::executeObjectMethod(),0x08635370,citation,Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp:1596
+BF2.exe,0x0052AC56,dice::hfe::world::(anonymous namespace)::ConsoleClass1049::executeObjectMethod(),0x08635370,citation,Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp:1606
 BF2.exe,0x0052B1BD,"dice::hfe::world::(anonymous namespace)::ConsoleClass1055::setArgFromString(int, std::string const&)",0x086367E0,console,out/name-map/console-pairs.csv;relations=1
 BF2.exe,0x0052B20A,dice::hfe::world::(anonymous namespace)::ConsoleClass1055::executeObjectMethod(),0x08636950,console,out/name-map/console-pairs.csv;relations=1
 BF2.exe,0x0052B2D1,"dice::hfe::world::(anonymous namespace)::ConsoleClass1056::setArgFromString(int, std::string const&)",0x08636EC0,console,out/name-map/console-pairs.csv;relations=1
@@ -1930,7 +1933,7 @@ BF2.exe,0x0052CA3C,dice::hfe::world::(anonymous namespace)::ConsoleClass1084::ex
 BF2.exe,0x0052CB1C,"dice::hfe::world::(anonymous namespace)::ConsoleClass1085::setArgFromString(int, std::string const&)",0x0863D2C0,console,out/name-map/console-pairs.csv;relations=1
 BF2.exe,0x0052CB69,dice::hfe::world::(anonymous namespace)::ConsoleClass1085::executeObjectMethod(),0x0863D430,console,out/name-map/console-pairs.csv;relations=1
 BF2.exe,0x0052CC49,"dice::hfe::world::(anonymous namespace)::ConsoleClass1086::setArgFromString(int, std::string const&)",0x0863D740,console,out/name-map/console-pairs.csv;relations=1
-BF2.exe,0x0052CC96,dice::hfe::world::(anonymous namespace)::ConsoleClass1086::executeObjectMethod(),0x0863D8B0,citation,Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp:1498
+BF2.exe,0x0052CC96,dice::hfe::world::(anonymous namespace)::ConsoleClass1086::executeObjectMethod(),0x0863D8B0,citation,Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp:1508
 BF2.exe,0x0052CD76,"dice::hfe::world::(anonymous namespace)::ConsoleClass1087::setArgFromString(int, std::string const&)",0x0863DBC0,console,out/name-map/console-pairs.csv;relations=1
 BF2.exe,0x0052CDC3,dice::hfe::world::(anonymous namespace)::ConsoleClass1087::executeObjectMethod(),0x0863DD30,console,out/name-map/console-pairs.csv;relations=1
 BF2.exe,0x0052CE8A,"dice::hfe::world::(anonymous namespace)::ConsoleClass1089::setArgFromString(int, std::string const&)",0x0863E030,console,out/name-map/console-pairs.csv;relations=1
@@ -1946,7 +1949,7 @@ BF2.exe,0x0052D4C7,dice::hfe::world::(anonymous namespace)::ConsoleClass1102::ex
 BF2.exe,0x0052D597,"dice::hfe::world::(anonymous namespace)::ConsoleClass1103::setArgFromString(int, std::string const&)",0x0863FB80,console,out/name-map/console-pairs.csv;relations=1
 BF2.exe,0x0052D5E4,dice::hfe::world::(anonymous namespace)::ConsoleClass1103::executeObjectMethod(),0x0863FCF0,console,out/name-map/console-pairs.csv;relations=1
 BF2.exe,0x0052D6B4,"dice::hfe::world::(anonymous namespace)::ConsoleClass1104::setArgFromString(int, std::string const&)",0x0863FFE0,console,out/name-map/console-pairs.csv;relations=1
-BF2.exe,0x0052D701,dice::hfe::world::(anonymous namespace)::ConsoleClass1104::executeObjectMethod(),0x08640150,citation,Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp:1390
+BF2.exe,0x0052D701,dice::hfe::world::(anonymous namespace)::ConsoleClass1104::executeObjectMethod(),0x08640150,citation,Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp:1400
 BF2.exe,0x0052D7DD,"dice::hfe::world::(anonymous namespace)::ConsoleClass1105::setArgFromString(int, std::string const&)",0x08640450,console,out/name-map/console-pairs.csv;relations=1
 BF2.exe,0x0052D82A,dice::hfe::world::(anonymous namespace)::ConsoleClass1105::executeObjectMethod(),0x086405C0,console,out/name-map/console-pairs.csv;relations=1
 BF2.exe,0x0052D8FA,dice::hfe::world::(anonymous namespace)::ConsoleClass1109::isObjectActive() const,0x086407A0,console,out/name-map/console-pairs.csv;relations=1
@@ -2130,7 +2133,7 @@ BF2.exe,0x005354D5,dice::hfe::world::(anonymous namespace)::ConsoleClass1276::ex
 BF2.exe,0x005355F3,"dice::hfe::world::(anonymous namespace)::ConsoleClass1277::setArgFromString(int, std::string const&)",0x0865EF70,console,out/name-map/console-pairs.csv;relations=1
 BF2.exe,0x005356B2,dice::hfe::world::(anonymous namespace)::ConsoleClass1277::executeObjectMethod(),0x0865F3A0,console,out/name-map/console-pairs.csv;relations=1
 BF2.exe,0x005358B2,"dice::hfe::world::(anonymous namespace)::ConsoleClass1286::setArgFromString(int, std::string const&)",0x0865FB80,console,out/name-map/console-pairs.csv;relations=1
-BF2.exe,0x005358FF,dice::hfe::world::(anonymous namespace)::ConsoleClass1286::executeObjectMethod(),0x0865FCF0,citation,Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp:1792
+BF2.exe,0x005358FF,dice::hfe::world::(anonymous namespace)::ConsoleClass1286::executeObjectMethod(),0x0865FCF0,citation,Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp:1802
 BF2.exe,0x005359D1,dice::hfe::world::(anonymous namespace)::ConsoleClass1287::checkObjectRange(bool),0x08660230,console,out/name-map/console-pairs.csv;relations=1
 BF2.exe,0x00535A03,dice::hfe::world::(anonymous namespace)::ConsoleClass1287::executeObjectMethod(),0x086603E0,console,out/name-map/console-pairs.csv;relations=1
 BF2.exe,0x00535ABC,dice::hfe::world::(anonymous namespace)::ConsoleClass1287::getObjectRange() const,0x0865FF10,console,out/name-map/console-pairs.csv;relations=1
@@ -2152,7 +2155,7 @@ BF2.exe,0x0053630E,"dice::hfe::world::(anonymous namespace)::ConsoleClass1307::s
 BF2.exe,0x0053635B,dice::hfe::world::(anonymous namespace)::ConsoleClass1307::executeObjectMethod(),0x08661E90,console,out/name-map/console-pairs.csv;relations=1
 BF2.exe,0x005363F9,"dice::hfe::world::(anonymous namespace)::ConsoleClass1332::setArgFromString(int, std::string const&)",0x08662040,console,out/name-map/console-pairs.csv;relations=1
 BF2.exe,0x00536489,dice::hfe::world::(anonymous namespace)::ConsoleClass361::executeObjectMethod(),0x085CCD50,console,out/name-map/console-pairs.csv;relations=1
-BF2.exe,0x0053690F,dice::hfe::world::(anonymous namespace)::ObjectChecker::checkStaticCollisionMeshes(int),0x08581BF0,string,sha256:06656d80933fd6d616e4f19fcd42214c934b01619c0c5048f2469d3c1ee3e9b5+522fe093e4c6039475fd3a3c62c4b852331a1636f0c6a461600008d80eee3bd3+671582ce0dd9d8c29dedeec644fde451d957239a0055447bd5cad79f9820db54+9bfceb183ca60a2569814fe2fbeaa933ecb4d9e09d50095eb3683897dc19fc86
+BF2.exe,0x0053690F,dice::hfe::world::(anonymous namespace)::ObjectChecker::checkStaticCollisionMeshes(int),0x08581BF0,console,out/name-map/console-pairs.csv;relations=1
 BF2.exe,0x005370D2,dice::hfe::world::(anonymous namespace)::ConsoleClass1332::executeObjectMethod(),0x086621B0,console,out/name-map/console-pairs.csv;relations=1
 BF2.exe,0x005370EE,"dice::hfe::world::ClassFactory<dice::hfe::world::DropVehicleTemplate>::create(unsigned int, dice::hfe::IBase*)",0x085B5EA0,ledger,client-ledger
 BF2.exe,0x00537221,"dice::hfe::world::ClassFactory<dice::hfe::world::LadderTemplate>::create(unsigned int, dice::hfe::IBase*)",0x085B5870,ledger,client-ledger
@@ -3589,7 +3592,7 @@ BF2.exe,0x00591D90,"dice::hfe::python::object_cp_setParam(_object*, _object*)",0
 BF2.exe,0x00592470,dice::hfe::world::AnimatedBundleTemplate::skeleton(std::string const&),0x08168110,ledger,client-ledger
 BF2.exe,0x00593240,"dice::hfe::python::pmgr_p_get(_object*, _object*)",0x0815A0D0,ledger,client-ledger
 BF2.exe,0x00593FA0,"dice::hfe::python::pmgr_getScore(_object*, _object*)",0x0815AB50,ledger,client-ledger
-BF2.exe,0x00594A10,dice::hfe::world::KitTemplate::addBundleChilds(dice::hfe::world::IObject*) const,0x08185CE0,citation,Code/BF2/Game/Objects/Game/KitTemplate.cpp:72
+BF2.exe,0x00594A10,dice::hfe::world::KitTemplate::addBundleChilds(dice::hfe::world::IObject*) const,0x08185CE0,citation,Code/BF2/Game/Objects/Game/KitTemplate.cpp:78
 BF2.exe,0x00596540,dice::hfe::world::ItemTemplate::queryInterface(unsigned int) const,0x081832B0,citation,Code/BF2/Game/Objects/ItemTemplate.cpp:33
 BF2.exe,0x005965B0,dice::hfe::world::PlayerManager::setActivePlayer(dice::hfe::world::IPlayer*),0x08303610,ledger,client-ledger
 BF2.exe,0x005965C0,dice::hfe::world::ItemTemplate::setTeam(int),0x08183450,citation,Code/BF2/Game/Objects/ItemTemplate.cpp:61
@@ -4026,7 +4029,7 @@ BF2.exe,0x00675D40,gpiProcessRecvBuddyMessage,0x084D64D0,string,sha256:c8cab3109
 BF2.exe,0x00677130,gpiProcessPeers,0x084DD000,string,sha256:943da356874c0c337c7f2463afdd5b00736f1a004721b01191525b04a7691214+ebde8adeb4f4a14d5b7c066dc93b98fdba5671ecf1bdc0ab1556e0afcde7bcd2
 BF2.exe,0x00677F20,gpiHandleTransferMessage,0x084E3EA0,string,sha256:7f219c0f51bf3cf73995594210b970002bb0851b62a00b326165002334a73056+e3fb7a6316c38b38dbcef6a26cb7ca9bfd21bbbffb638e922dcecccb9ebbca66+f7e236cd148f795d0364f9ade448db5093043f27dfb79c81ce338f3d5d7a84e2
 BF2.exe,0x0067A060,"dice::hfe::GameEventManager::writeGameEvent(dice::hfe::io::BitStream*, dice::hfe::SmartPtr<dice::hfe::GameEvent> const&)",0x0808FB40,string,sha256:0bc978399f2cbf7ba2917a3d2bcbe9fe459d392f2f42fbff64f84e05f7fd92dd+1c2747dec8c710cf859c76d30dd00656ec5cd48ef23916b4d466596676da0960
-BF2.exe,0x0067CBF0,"dice::hfe::world::CExplosionEffectMolotovCocktail::CExplosionEffectMolotovCocktail(dice::hfe::Vec3 const&, dice::hfe::world::IProjectileObject const*)",0x0812CE90,citation,Code/BF2/Game/Objects/Fx/ExplosionEffectMolotovCocktail.cpp:6
+BF2.exe,0x0067CBF0,"dice::hfe::world::CExplosionEffectMolotovCocktail::CExplosionEffectMolotovCocktail(dice::hfe::Vec3 const&, dice::hfe::world::IProjectileObject const*)",0x0812CE90,citation,Code/BF2/Game/Objects/Fx/ExplosionEffectMolotovCocktail.cpp:8
 BF2.exe,0x0067CE40,dice::hfe::world::ZoomCompTemplate::makeScript(dice::hfe::io::IStream*),0x0829ECA0,string,sha256:504e1f9f4034994b92815041464e08d19d00e9e76f093bb835b305f36ff5dfd6+646ba208910ed3a35c66f088f0e1400fa39fc6ea4609e4a7b2fc7fc9a9f818a9
 BF2.exe,0x0067D080,dice::hfe::world::PortalPassing::getSector() const,0x08328B10,ledger,client-ledger
 BF2.exe,0x0067D1D0,dice::hfe::world::AnimationCompTemplate::makeScript(dice::hfe::io::IStream*),0x08279E00,ledger,client-ledger

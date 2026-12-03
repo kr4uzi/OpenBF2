@@ -55,6 +55,8 @@ extern std::vector<Vec3> collisionIntersectFaces;
 namespace {
 float s_cullRadiusScale     = 0.06f;
 float s_unresolvedFloatB4   = 3.0f;                     // 0x8ABABB4  [UNRESOLVED]
+// [CHOSEN, not recovered] Direct mutable storage replaces the ELF's global-anonymous
+// const float& g_lodCollisionMinLodDistance at 0x08ABABC0 and its temporary at 0x08ABABBC.
 float s_cullMinRadius       = 25.0f;
 int   s_unresolvedIntC4     = 0;                        // 0x8ABABC4  [UNRESOLVED]
 int   s_useBoxPrefilter     = 1;
@@ -67,6 +69,13 @@ std::vector<IObject*> s_soldierCandidates;
 int   s_obbStageEntered     = 0;                        // 0x8ABAC0C  [CHOSEN] name
 int   s_obbStagePassed      = 0;                        // 0x8ABAC10  [CHOSEN] name
 
+} // anonymous namespace
+} } } // dice::hfe::world
+
+namespace {
+using namespace dice::hfe;
+using namespace dice::hfe::world;
+
 // Client collision culler; true means skip. Servers and locally created objects always remain.
 // Uses camera distance, exempting projectiles when the radius is nonpositive.
 struct CollisionTestCuller
@@ -75,7 +84,8 @@ struct CollisionTestCuller
     Vec3  m_cameraPosition;                             // +0x04
     float m_radiusSq;                                   // +0x10  = (s_cullRadiusScale * fov)^2
 
-    bool cull(IObject* object, float radius) const
+    // ELF 0x08372AA0: non-const member in the global anonymous namespace.
+    bool cull(IObject* object, float radius)
     {
         typedef object_detail::LayoutAccess L;
 
@@ -100,12 +110,14 @@ struct CollisionTestCuller
         const float dy = p.y - m_cameraPosition.y;
         const float dz = p.z - m_cameraPosition.z;
         float r2 = s_cullMinRadius * s_cullMinRadius;
-        if (r2 <= m_radiusSq)
+        if (!(r2 > m_radiusSq))
             r2 = m_radiusSq;
         return dz * dz + dy * dy + dx * dx > r2;
     }
 };
 } // namespace
+
+namespace dice { namespace hfe { namespace world {
 
 // Returns the first object with response physics and flag 0x100, checking self then
 // descendants depth-first. Returns null when none qualifies.

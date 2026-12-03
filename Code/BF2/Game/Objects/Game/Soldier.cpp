@@ -2796,6 +2796,7 @@ void Soldier::setActiveWeapon(IObject* weapon, int slot)
         if (gameLogic->isServer() && getOccupingPlayer())
         {
             IPlayer* const player = getOccupingPlayer();
+            // ELF 0x081AE766: event 6 carries player, old weapon and new weapon objects.
             python::PyRef args = python::buildArgs(player, m_activeWeapons[slot], weapon);
             python::pythonHost()->handleEvent(static_cast<ScriptEvent>(6), args.get());   // PlayerChangeWeapon
         }

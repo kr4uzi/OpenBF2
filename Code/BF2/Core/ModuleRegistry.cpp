@@ -24,18 +24,18 @@ std::list<ConsoleObject*>& serverSettingsConsoleObjects();  // Game/GameServer/S
 std::list<ConsoleObject*>& mapListConsoleObjects();         // Game/MapListConsole.cpp
 std::list<ConsoleObject*>& gameLogicConsoleObjects();       // Game/GameLogic/GameLogicConsole.cpp
 std::list<ConsoleObject*>& combatAreaConsoleObjects();      // Game/GameLogic/CombatAreaConsole.cpp
+std::list<ConsoleObject*>& bf2RenderConsoleObjects();       // Game/Main/BF2RenderConsole.cpp, renderer.*
 #if !DEDICATED
 std::list<ConsoleObject*>& menuTeamConsoleObjects();        // client PE ModuleGame list 0x98913C
 std::list<ConsoleObject*>& swiffHostConsoleObjects();       // client gameModes.con binding
 std::list<ConsoleObject*>& localProfileConsoleObjects();    // Game/LocalProfileConsole.cpp, the Profile.con object
-std::list<ConsoleObject*>& bf2RenderConsoleObjects();       // Game/Main/BF2RenderConsole.cpp, renderer.*
 std::list<ConsoleObject*>& settingsConsoleObjects();        // Game/SettingsConsole.cpp, the five profile-file objects
 #endif
 std::list<ConsoleObject*>& banListConsoleObjects();         // Game/GameServer/BanListConsole.cpp
 std::list<ConsoleObject*>& spawnSystemConsoleObjects();     // Game/GameLogic/SpawnSystem/SpawnSystemConsole.cpp
 namespace io {
 std::list<ConsoleObject*>& fileManagerConsoleObjects();     // IO/File/FileManagerConsole.cpp
-std::list<ConsoleObject*>& controlMapConsoleObjects();      // IO/Input/ControlMapConsole.cpp
+std::list<ConsoleObject*>& controlMapConsoleObjects();      // IO/Module.cpp
 std::list<ConsoleObject*>& networkConsoleObjects();         // IO/Network/NetworkConsole.cpp
 }
 namespace world {
@@ -1014,20 +1014,16 @@ bool ModuleGame::init()
     consoleObjects()->registerConsoleObjects(serverSettingsConsoleObjects());
     // Map-list bindings execute maplist.con commands.
     consoleObjects()->registerConsoleObjects(mapListConsoleObjects());
-    // the `GameLogic` object - and it is load-bearing, not cosmetic: `gameLogic.setKit` is
-    // driven fourteen times per level from server/Init.con, and without this registration those
-    // lines are a silent no-op (an unmatched console object is not an error) and the kit maps
-    // stay empty. See Game/GameLogic/GameLogicConsole.cpp.
-    consoleObjects()->registerConsoleObjects(gameLogicConsoleObjects());
-    // Combat-area bindings apply the authored battlefield boundaries from level scripts.
-    consoleObjects()->registerConsoleObjects(combatAreaConsoleObjects());
     consoleObjects()->registerConsoleObjects(moduleGameConsoleObjects());
+#if DEDICATED
+    // ELF 0x087AB0C2: includes the inactive renderer rows on the dedicated image too.
+    consoleObjects()->registerConsoleObjects(bf2RenderConsoleObjects());
+#endif
 #if !DEDICATED
     // PE4107C3 registers list 0x98913C before the event handlers. These four
     // static command constructors append to that same ModuleGame list.
     consoleObjects()->registerConsoleObjects(menuTeamConsoleObjects());
     consoleObjects()->registerConsoleObjects(swiffHostConsoleObjects());
-    // Renderer screen-mode console bindings.
     consoleObjects()->registerConsoleObjects(bf2RenderConsoleObjects());
     // Profile-file bindings populate account names and settings. [INFERRED] Module placement.
     consoleObjects()->registerConsoleObjects(localProfileConsoleObjects());
@@ -1163,9 +1159,10 @@ bool ModuleGame::close()
     consoleObjects()->unregisterConsoleObjects(listAt(0x8B1704C));
     consoleObjects()->unregisterConsoleObjects(serverSettingsConsoleObjects());
     consoleObjects()->unregisterConsoleObjects(mapListConsoleObjects());
-    consoleObjects()->unregisterConsoleObjects(gameLogicConsoleObjects());
-    consoleObjects()->unregisterConsoleObjects(combatAreaConsoleObjects());
     consoleObjects()->unregisterConsoleObjects(moduleGameConsoleObjects());
+#if DEDICATED
+    consoleObjects()->unregisterConsoleObjects(bf2RenderConsoleObjects());
+#endif
 #if !DEDICATED
     consoleObjects()->unregisterConsoleObjects(menuTeamConsoleObjects());
     consoleObjects()->unregisterConsoleObjects(localProfileConsoleObjects());
@@ -1179,8 +1176,14 @@ bool ModuleGame::close()
 bool ModuleGameLogic::init()
 {
     consoleObjects()->registerConsoleObjects(listAt(0x8ACC02C));
-    // Register admin level, ban, kick and player-list commands in their original order.
+    // ELF 0x0852592F registers one list containing all three groups. initModules
+    // finishes before GameLogic::load runs server/Init.con (including setKit).
+    // [CHOSEN, not recovered] Split-TU lists put all gameLogic/player/reservedSlots
+    // rows before admin, then combat. Retail interleaves gameLogic around admin
+    // and combat. Names are distinct: only console enumeration order differs.
+    consoleObjects()->registerConsoleObjects(gameLogicConsoleObjects());
     consoleObjects()->registerConsoleObjects(banListConsoleObjects());
+    consoleObjects()->registerConsoleObjects(combatAreaConsoleObjects());
     // Register the player class used by game logic.
     world::playerManager->registerPlayerClass(world::CID_Player, std::string("Player"));
     return true;
@@ -1188,10 +1191,13 @@ bool ModuleGameLogic::init()
 bool ModuleGameLogic::close()
 {
     consoleObjects()->unregisterConsoleObjects(listAt(0x8ACC02C));
+    consoleObjects()->unregisterConsoleObjects(gameLogicConsoleObjects());
     consoleObjects()->unregisterConsoleObjects(banListConsoleObjects());
+    consoleObjects()->unregisterConsoleObjects(combatAreaConsoleObjects());
     return true;
 }
 
+// ELF 0x08778900.
 BF2_MODULE_NOOP_INIT (ModuleNetworkables)
 BF2_MODULE_NOOP_CLOSE(ModuleNetworkables)
 
@@ -1418,6 +1424,7 @@ bool ModuleIO::init()
 }
 BF2_MODULE_CONSOLE_CLOSE(ModuleIO, 0x8AC8CB0)
 
+// ELF 0x084FD170.
 BF2_MODULE_NOOP_INIT (FileModule)
 BF2_MODULE_NOOP_CLOSE(FileModule)
 
@@ -1436,6 +1443,7 @@ bool NetworkModule::close()
 }
 
 // PE57E764 supplies both slots; ELF84FDA00/84FDA10 also return true without work.
+// ELF 0x084FDA00.
 BF2_MODULE_NOOP_INIT (InputDX8Module)
 BF2_MODULE_NOOP_CLOSE(InputDX8Module)
 
@@ -1719,6 +1727,7 @@ bool ObjTemplPortalModule::close()
     return true;
 }
 
+// ELF 0x087FA870.
 BF2_MODULE_CONSOLE_INIT (ObjTemplBaseModule, 0x8B1ED68)
 BF2_MODULE_CONSOLE_CLOSE(ObjTemplBaseModule, 0x8B1ED68)
 
@@ -1747,6 +1756,7 @@ bool BFMaterialSystemModule::init()
     consoleObjects()->registerConsoleObjects(materialSystemConsoleObjects());
     return true;
 }
+// ELF 0x08561370.
 BF2_MODULE_NOOP_CLOSE   (BFMaterialSystemModule)          //  registers, never unregisters   (PE 0x4DA630: `mov al, 1`)
 
 // Registers score-system console commands.
@@ -1756,6 +1766,7 @@ bool ScoreSystemModule::init()
     consoleObjects()->registerConsoleObjects(scoreSystemConsoleObjects());
     return true;
 }
+// ELF 0x08557990.
 BF2_MODULE_NOOP_CLOSE   (ScoreSystemModule)               //  registers, never unregisters
 
 // Registers HUD component commands. Dedicated builds include only the shared strategic properties.

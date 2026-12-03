@@ -17,7 +17,7 @@ out = build / ("control_maps_check_asan" if sanitize else "control_maps_check")
 out.mkdir(exist_ok=True)
 database = json.loads((build / "compile_commands.json").read_text())
 sources = ["IO/Input/ControlMap.cpp", "IO/Input/ControlMapManager.cpp",
-           "IO/Input/ControlMapConsole.cpp", "IO/Input/InputEnums.cpp",
+           "IO/Module.cpp", "IO/Input/InputEnums.cpp",
            "IO/Input/InputMapStream.cpp", "Core/ConsoleObjectBase.cpp",
            "Core/ConsoleObjects.cpp", "Core/StringUtil.cpp"]
 objects = []

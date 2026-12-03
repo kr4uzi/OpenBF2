@@ -193,8 +193,11 @@ process C-library random stream, initializes it with wall-clock time on first us
 skips sampling for probabilities at or below `0.00001` (`0x83AF610..0x83AF777`).
 `MD5String` stores sixteen digest bytes; its shipped less/greater comparisons test for
 any smaller/larger byte, so they must not be used as an ordered-container comparator
-(`0x83C5120..0x83C5232`). The implementation uses the existing RSA Data Security, Inc.
-MD5 Message-Digest Algorithm dependency for digest calculation.
+(`0x83C5120..0x83C5232`). Digest calculation uses the engine's C++ `MD5Update`,
+`MD5Final`, `MD5Transform`, `MD5Encode` and `MD5Decode` in `Core/MD5String.cpp`
+(`0x083C5240..0x083C5BEA`), derived from the RSA Data Security, Inc. MD5
+Message-Digest Algorithm. Unlike the GameSpy C copy, finalization does not wipe
+the context and transformation does not zero its temporary words.
 
 `BinTreeCuller` also has a separate iterative leaf collector with fixed traversal scratch
 and no predicator test (`0x8304D90`). Its dedicated save/load methods perform no I/O
@@ -209,6 +212,14 @@ The production entry in `Game/Main/BF2.cpp` creates `BF2`, calls `init`, runs `B
 until it returns false, then destroys the application. `BF2Engine` owns engine startup,
 command-line settings, the main loop, and shutdown. `Core/Module` and `ClassManager`
 provide registered factories and named singletons used during assembly.
+
+`ClassManager` derives from the canonical `IClassManager` in `Core/ClassManager.h`;
+rebuilt plugins include that same declaration through `PluginAbi.h`. Its `IBase`
+quartet precedes a real virtual destructor and the registry methods. The native
+Itanium table has 27 slots; MSVC has one destructor slot instead of two. The vtable
+audit pins the ELF order independently of the shared declaration and checks all
+three `createInstance` overloads. The retained plugin pointer form of `getClassID`
+forwards to the reference-taking virtual method.
 
 The [sampled-curve and registry contracts](sampled-curves-and-registry-lifetime.md)
 describe authored tail generation, its engine and effect users, singleton ownership,
@@ -674,6 +685,50 @@ callers in that image; their legacy text forms do not add accepted words to thos
 bindings. `setToolTipType` and `setHeatBarType` do call enum readers (bindings at ELF
 `0x8660FF0`/`0x87892A0`, BF2.exe `0x535F81`/`0x578150`), and both are set-only
 commands with no formatted result.
+
+`ObjectTemplate.accumulate` parses and formats a Boolean around its float accessors
+(ELF `0x08789F20`, `0x0878A0F0`, `0x08789C30`).
+`ObjectTemplate.remoteEngineInput` instead uses integer extraction and formatting,
+with the inclusive range 0 through 64; it does not accept the input-name vocabulary
+(`0x08793170`, `0x08793340`, `0x08793130`).
+`ObjectTemplate.animation.loopingFire` parses a float, converts nonzero values to
+true for its Boolean setter, and formats its Boolean getter as a float
+(`0x085EDEB0`, `0x085EE020`, `0x085EDC50`).
+The combat-area `addVehicleDamage` and `addVehicleTimer` commands use the
+`VehicleCategory` reader, accepting names such as `VCAir` and `Sea`
+(`0x0854F510`, `0x0854FA70`). The dedicated image also registers
+`renderer.listScreenModes` and `renderer.screenMode`; both are inactive
+(`0x087B7040`, `0x087B73B0`), so normal command dispatch never calls their null receiver.
+
+`VehicleCategory` conversion writes directly into the persistent console argument: empty
+and unknown tokens replace the previous category with `VCNoVehicleCategory` even when
+the stream reports failure. Combat-area bindings register with `ModuleGameLogic` and its
+original list `0x08ACC02C`, together with the gameLogic, player, reservedSlots and admin
+commands. Module initialization completes before `server/Init.con` executes.
+`[CHOSEN, not recovered]` The split source lists enumerate all gameLogic bindings,
+then admin, then combat; retail interleaves gameLogic around the other two groups.
+The distinct names retain the same lookup and execution behavior.
+
+The null nametag manager shares only the `INametagManager` prefix with the renderer.
+Its own destructor and four tail methods remain on the concrete null class; they do
+not extend the renderer interface. `IEngineTemplate`, by contrast, is a real secondary
+interface queried with id `0x8C230`; helicopter engine lookup dispatches its type getter
+through that adjusted receiver.
+
+The dedicated ELF also defines the full `EffectBundle` runtime, including the material
+vector getter. Those bodies compile in both images, even where dedicated factories
+select a different product. The independent Memory image follows the ELF on Linux:
+`pthread_self` identities, an unconditional-abort error callback, and no chunk-pool
+activation: its main-thread identity remains zero and allocations use the CRT heap.
+The pool bodies remain available for direct tests. Other platforms
+follow the PE's continuable-error flow: Windows keeps its thread id, message box and
+conditional fault; macOS keeps its numeric thread-id API and reports to stderr before
+the conditional fault. No game image links the Memory image.
+
+The dedicated `BF2Window` is a standalone class with a destructor, `open`, `resize` and
+`toggleFullscreenStyle`; it has no `Window` base or handle setter. Its methods have no
+effects and `open` returns true. The client keeps its stateful `Window` base, using the
+same recovered `open` and `resize` names for the engine-specific methods.
 
 `FileManager` resolves loose paths and mounted archives. The working directory, mod path,
 archive order, and level directory all affect lookup. Diagnose a missing command or resource

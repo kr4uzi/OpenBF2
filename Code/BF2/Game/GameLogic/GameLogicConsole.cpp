@@ -1,5 +1,6 @@
 // GameLogic console bindings used by level scripts. [CHOSEN] Separate translation
 // unit; the object name is normalized to gameLogic by console registration.
+// ELF places these helpers with CombatAreaConsole's in ModuleGameLogic.cpp; split placement [INFERRED].
 // togglePause uses access level 1; the following setters use access level 2.
 #include "../../Core/ConsoleObjectMacro.h"
 #include "../../Core/SettingsRepostitory.h"   // settings->boolGet("GSIsServer") - the getters' gate
@@ -266,7 +267,8 @@ U32 gameLogicGetNumberOfTickets(U32 team)
 }
 
 // BF2.exe 0x437460; dedicated PE 0x413A10. A missing setting defaults to false.
-SquadManager* serverSquadManager()
+// ELF 0x08525860, ModuleGameLogic.cpp: settings receiver +0x50, then squadManager.
+SquadManager* getServerSquadManager()
 {
     if (!settings->boolGet(std::string("GSIsServer"), false))
         return 0;
@@ -844,9 +846,9 @@ BF2_CONSOLE_METHOD_0_RET_ACTIVE(list, reservedSlots->list, std::string,
 // BF2.exe 0x43CEAC/0x43CFB5; dedicated PE 0x41CE40/0x41D000;
 // ELF accessors 0x811EF20..0x811EF5D. Both delays are raw, unranged floats.
 BF2_CONSOLE_OBJECT("LocalPlayer", 2, 0)
-BF2_CONSOLE_PROPERTY(firstCommanderSelectDelay, float, serverSquadManager(),
+BF2_CONSOLE_PROPERTY(firstCommanderSelectDelay, float, getServerSquadManager(),
                      setFirstCommanderSelectDelay, getFirstCommanderSelectDelay, kGameLogicConsoleTag)
-BF2_CONSOLE_PROPERTY(commanderSelectDelay, float, serverSquadManager(),
+BF2_CONSOLE_PROPERTY(commanderSelectDelay, float, getServerSquadManager(),
                      setCommanderSelectDelay, getCommanderSelectDelay, kGameLogicConsoleTag)
 
 } // namespace hfe

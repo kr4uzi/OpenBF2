@@ -967,6 +967,7 @@ void objTemplBundleSetActiveTemplate(int index)
     static_cast<BundleTemplate*>(getActiveTemplate(CID_BundleTemplate))->setActiveTemplate(index);
 }
 } // namespace
+// ELF Base TU ConsoleClass184, distinct from Vehicle TU ConsoleClass181.
 BF2_CONSOLE_METHOD_0_RET_ACTIVE(listTemplates, objTemplBundleListTemplates, std::string,
                                 getActiveTemplate(CID_BundleTemplate) != 0, kObjTemplBaseConsoleTag)
 BF2_CONSOLE_METHOD_0_STATIC_ACTIVE(clearTemplateList, objTemplBundleClearTemplateList,
@@ -1107,6 +1108,11 @@ BF2_CONSOLE_PROPERTY(ik.poleVectorLeft, Vec3, activeIk(), setPoleVectorLeft, get
 BF2_CONSOLE_PROPERTY(ik.positionRight, Vec3, activeIk(), setPositionRight, getPositionRight, kObjTemplBaseConsoleTag)
 BF2_CONSOLE_PROPERTY(ik.rotationRight, Vec3, activeIk(), setRotationRight, getRotationRight, kObjTemplBaseConsoleTag)
 BF2_CONSOLE_PROPERTY(ik.poleVectorRight, Vec3, activeIk(), setPoleVectorRight, getPoleVectorRight, kObjTemplBaseConsoleTag)
+
+// ELF Base TU ConsoleClass207; BF2.exe 0x555786, dedicated PE 0x4E84C0.
+BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 14)
+BF2_CONSOLE_FIELD(respawnDelay, float, static_cast<DynamicBundleTemplate*>(getActiveTemplate(CID_DynamicBundleTemplate)),
+                  respawnDelay, kObjTemplBaseConsoleTag)
 
 // Handed to the console registry by GameLogicObjTemplBaseModule::init, the way the original
 // registers 0x8AF17A4.

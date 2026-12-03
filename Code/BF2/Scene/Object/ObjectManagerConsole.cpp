@@ -127,20 +127,22 @@ bool consolePlayerSetVehicleWithInputId(IObject_ptrproxy value, int inputId)
 { return playerManager->getActivePlayer()->setVehicle(value.ptr, inputId); }
 
 // BF2.exe 0x7156EC/0x7157A8: preserve manager order and the trailing newline per class.
-std::string consoleListTemplateClasses()
+// ELF 0x087DAF90, ModuleWorld.cpp (objectManager-keyed namespace); manager slot +0x18.
+std::string objectTemplateManager_listTemplateClasses()
 {
     std::list<std::pair<unsigned int, std::string> > classes;
     objectTemplateManager->getTemplateClasses(classes);
     std::string result;
-    for (const auto& entry : classes) result += entry.second + "\n";
+    for (const auto& entry : classes) { result += entry.second; result += "\n"; }
     return result;
 }
-std::string consoleListPlayerClasses()
+// ELF 0x087DB110, ModuleWorld.cpp; player-manager slot +0x6C, same append order.
+std::string playerManager_listTemplateClasses()
 {
     std::list<std::pair<unsigned int, std::string> > classes;
     playerManager->getPlayerClasses(classes);
     std::string result;
-    for (const auto& entry : classes) result += entry.second + "\n";
+    for (const auto& entry : classes) { result += entry.second; result += "\n"; }
     return result;
 }
 // BF2.exe 0x007104D1
@@ -179,10 +181,10 @@ IObjectTemplate* consoleObjectTemplateCreate(const std::string& className, const
 
 // BF2.exe 0x713A2E/0x714D49: file-static class listings have no receiver-availability guard.
 BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 0)
-BF2_CONSOLE_METHOD_0_RET_STATIC_ACTIVE(listTemplateClasses, consoleListTemplateClasses, std::string,
+BF2_CONSOLE_METHOD_0_RET_STATIC_ACTIVE(listTemplateClasses, objectTemplateManager_listTemplateClasses, std::string,
                                        true, kObjectManagerConsoleTag)
 BF2_CONSOLE_OBJECT("Player", 2, 0)
-BF2_CONSOLE_METHOD_0_RET_STATIC_ACTIVE(listPlayerClasses, consoleListPlayerClasses, std::string,
+BF2_CONSOLE_METHOD_0_RET_STATIC_ACTIVE(listPlayerClasses, playerManager_listTemplateClasses, std::string,
                                        true, kObjectManagerConsoleTag)
 // Registers ObjectTemplate creation under category 11 (Flags).
 BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 11)

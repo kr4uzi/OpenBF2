@@ -8,9 +8,9 @@ Recovered means a source body exists and is tied to the original function, or a 
 
 | Image | Platform | Functions | Recovered body | Deliberate replacement | Compiler-emitted (generated) | Library | Jump stubs (skip) | Stops | Open | Tied / untied | Client review verdicts |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| bf2 | Linux ia-32 | 48,733 | 37,773 | 47 | 4,435 | 3,071 | 3,141 | 19 | 247 | — | — |
+| bf2 | Linux ia-32 | 48,733 | 37,972 | 83 | 4,430 | 3,088 | 3,141 | 19 | 0 | — | — |
 | libaidll.so | Linux ia-32 | 12,170 | 10,961 | 0 | 0 | 1,209 | 0 | 0 | 0 | — | — |
-| BF2.exe | Windows ia-32 | 39,197 | 22,748 | 43 | 10,389 | 3,026 | 0 | 19 | 2,972 | 36,225 / 2,972 | none: 15,487; todo: 17,628; present: 4,398; gap: 710; deliberate: 29; cannot-tell: 258; client-tu: 49; skipped: 638 |
+| BF2.exe | Windows ia-32 | 39,197 | 22,749 | 44 | 10,389 | 3,026 | 0 | 19 | 2,970 | 36,227 / 2,970 | none: 15,487; todo: 17,628; present: 4,398; gap: 710; deliberate: 29; cannot-tell: 258; client-tu: 49; skipped: 638 |
 | RendDX9.dll | Windows ia-32 | 9,762 | 5,680 | 89 | 1,346 | 1,938 | 76 | 3 | 630 | — | — |
 | SwiffPlayer.dll | Windows ia-32 | 2,168 | 1,940 | 85 | 0 | 0 | 0 | 3 | 140 | — | — |
 | BF2Audio.dll | Windows ia-32 | 1,732 | 419 | 4 | 174 | 855 | 144 | 0 | 136 | — | — |
@@ -24,10 +24,10 @@ BF2.exe body figures come from the separate [source-body table](tracks/client/bo
 
 | Client recovery evidence | Functions | Retail bytes |
 | --- | --- | --- |
-| Direct source ties | 13,590 | 2,120,861 |
-| Recorded source reviews (review) | 378 | 157,360 |
-| server-twin | 8,780 | 1,094,852 |
-| Recovered total | 22,748 | 3,373,073 |
+| Direct source ties | 13,592 | 2,122,138 |
+| Recorded source reviews (review) | 382 | 157,702 |
+| server-twin | 8,775 | 1,094,633 |
+| Recovered total | 22,749 | 3,374,473 |
 
 `server-twin` is the same code as the paired `bf2_w32ded.exe` function, counted as recovered through the dedicated server (owner decision 2026-11-29). The tie to a particular Linux function is not established per row. It is a fallback only for ledger `kind=same` with a server entry; all existing body evidence wins. The [body summary](tracks/client/bodies-summary.md#server-twins) explains the imported comparison's unspecified basis and reports the optional masked-byte image recheck. Direct source ties and recorded reviews remain separate from this server route.
 
@@ -79,8 +79,8 @@ Other original builds and files (from [binaries.csv](tracks/binaries.csv)):
 | Bot AI | libaidll.so | 12,170 | 10,961 | 0 | 0 | 1,209 | 0 | 0.0% |
 | Renderer | RendDX9.dll | 9,762 | 5,680 | 89 | 3 | 76 | 3,914 | 25.8% |
 | Menu player | SwiffPlayer.dll | 2,168 | 1,940 | 85 | 3 | 0 | 140 | 1.0% |
-| Server network, files, console | bf2 | 1,882 | 1,667 | 4 | 0 | 0 | 211 | 2.3% |
-| Client program | BF2.exe | 39,197 | 22,748 | 43 | 19 | 2,671 | 19,234 | 44.1% |
+| Server network, files, console | bf2 | 1,882 | 1,679 | 36 | 0 | 0 | 167 | 2.0% |
+| Client program | BF2.exe | 39,197 | 22,749 | 44 | 19 | 2,671 | 19,234 | 44.1% |
 
 Key (the ledgers' own words):
 
@@ -98,9 +98,9 @@ Recorded ledger revisions (generation hashes, not a claim of current-source cove
 | Part | Recorded revision |
 | --- | --- |
 | Bot AI | `327274d9` |
-| Renderer | `f56c710c` |
+| Renderer | `6d7f4b45` |
 | Menu player | unknown |
-| Server network, files, console | `f56c710c` |
+| Server network, files, console | `4473ded5` |
 | Client program | `e976b82b` |
 
 ## Renderer open rows by attribution
@@ -171,25 +171,25 @@ These are source marker findings from the committed [marker table](tracks/marker
 
 | Marker kind | Findings | Meaning |
 | --- | --- | --- |
-| abort | 81 | A definition or namespace-scope macro that stops at a live frontier. |
-| free | 39 | A frontier comment attached to no function (for example a field or file header). |
-| decl | 31 | A frontier-tagged declaration with a matching non-stopping definition in the scanned files. |
-| partial | 28 | A non-stopping definition with a frontier comment inside its body; execution continues past a documented gap. |
+| abort | 90 | A definition or namespace-scope macro that stops at a live frontier. |
+| free | 27 | A frontier comment attached to no function (for example a field or file header). |
+| decl | 28 | A frontier-tagged declaration with a matching non-stopping definition in the scanned files. |
+| partial | 10 | A non-stopping definition with a frontier comment inside its body; execution continues past a documented gap. |
 | stale | 2 | A frontier-tagged definition with neither a stop nor frontier text in its body; it may be a stale tag, a cross-reference or a silent partial body. |
 | seam | 0 | A definition calling a report-and-continue seam helper. |
-| Total | 181 | Source marker findings |
+| Total | 157 | Source marker findings |
 
 | Directory under Code/BF2 | Findings |
 | --- | --- |
-| Animation | 15 |
+| Animation | 12 |
 | Core | 5 |
-| Game | 100 |
-| IO | 5 |
-| Menu | 11 |
-| Physics | 24 |
-| Scene | 20 |
+| Game | 89 |
+| IO | 4 |
+| Menu | 13 |
+| Physics | 12 |
+| Scene | 21 |
 | Sound | 1 |
-| Total | 181 |
+| Total | 157 |
 
 ## Not measured yet
 

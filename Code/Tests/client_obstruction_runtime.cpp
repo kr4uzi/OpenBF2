@@ -40,7 +40,7 @@ struct Logic : GameLogic {
     UNUSED_SLOT(bool, handleCollisionForReplenisher, (bool, world::IObject*, world::IObject*, const Vec3&, const Vec3&, const Vec3&, int, int))
     UNUSED_SLOT(bool, handleCollisionForResurrecter, (world::IObject*, world::IObject*, float, float, const Vec3&, const Vec3&, const Vec3&, int, int))
     UNUSED_SLOT(void, handleCollision, (world::IObject*, world::IObject*, const Vec3&, const Vec3&, const Vec3&, int, int, world::CollisionFaceInfo*, world::CollisionFaceInfo*))
-    UNUSED_SLOT(void, spawnMultipleObjects, (const world::IObjectTemplate*, int))
+    UNUSED_SLOT(const std::vector<dice::hfe::world::IObject*>&, spawnMultipleObjects, (const world::IObjectTemplate*, int))
     UNUSED_SLOT(world::IObject*, spawnObject, (const std::string&, Vec3, Vec3, int))
     UNUSED_SLOT(world::IObject*, spawnObject, (const world::IObjectTemplate*, Vec3, Vec3, int))
     UNUSED_SLOT(void, checkPlayerTriggers, (world::IPlayer*, world::IObject*, io::PlayerInput, bool))

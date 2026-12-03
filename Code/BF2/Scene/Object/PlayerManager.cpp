@@ -658,20 +658,25 @@ IPlayer* PlayerManager::getPlayerFromName(const std::string& name)
     return 0;
 }
 
-// ELF 0x8302920 / PE 0x44FF50; isUint: ELF 0x83028E0 / PE 0x44FF00.
-// Names take precedence over numeric IDs. The shipped digits-only test accepts the empty string
-// (atoi then selects ID 0); signs and whitespace fail. Preserve atoi's conversion semantics.
+namespace {
+// ELF 0x083028E0 / PE 0x44FF00: empty strings pass; the length comparison is signed.
+bool isUint(const std::string& id)
+{
+    const int length = static_cast<int>(id.size());
+    for (int i = 0; i < length; ++i)
+        if (id[i] < '0' || id[i] > '9')
+            return false;
+    return true;
+}
+}
+
+// ELF 0x08302920 / PE 0x44FF50: names take precedence over numeric IDs.
 IPlayer* PlayerManager::getPlayerFromIdString(const std::string& id)
 {
     IPlayer* player = getPlayerFromName(id);
     if (player)
         return player;
-    // ELF 0x83028EB / PE 0x44FF03: the length comparison is signed.
-    const int length = static_cast<int>(id.size());
-    for (int i = 0; i < length; ++i)
-        if (id[i] < '0' || id[i] > '9')
-            return 0;
-    return getPlayerFromId(std::atoi(id.c_str()));
+    return isUint(id) ? getPlayerFromId(std::atoi(id.c_str())) : 0;
 }
 
 // ELF 0x8301F70 / PE 0x450310: one team query per live list entry, without filtering.

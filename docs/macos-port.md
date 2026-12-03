@@ -55,7 +55,8 @@ HideMenuBar`), which stayed on the desktop's Space. The rules are in
 `Code/BF2/Platform/macOS/NativeFullscreen.h`; `CocoaHost.mm` starts the transitions it answers.
 
 - **Display mode and drawable.** Unchanged: the display mode is never switched, the drawable
-  keeps the back-buffer size the engine set (`resizeClient` -> `updateDrawable`) and Core
+  keeps the back-buffer size the engine set (`BF2Window::resize` through
+  `ClientHost::resizeClient` to `updateDrawable`) and Core
   Animation scales it to the Space's view, nearest-neighbour at whole-number factors and linear
   otherwise (`updateMagnification`, re-run when the window's size or backing scale changes). On a
   display with a camera housing the view ends below the menu-bar strip, as AppKit lays out

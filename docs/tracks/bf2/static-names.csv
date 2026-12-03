@@ -2,7 +2,6 @@ address,original_name,source_name,file
 0x0898a560,dice::hfe::unlockKits,unlockItems,Code/BF2/Game/Persistence/PlayerUnlocks.cpp
 0x08aaa660,dice::hfe::Game::m_gameEventsRegistered,g_gameEventsRegistered,Code/BF2/Game/Main/Game.cpp
 0x08aab6a4,dice::hfe::banList,_instance,Code/BF2/Game/GameServer/BanList.h
-0x08aac260,"dice::hfe::ClientGameLogic::spawnMultipleObjects(dice::hfe::world::IObjectTemplate const*, int)::dummy",spawned,Code/BF2/Game/GameLogic/ClientGameLogic.cpp
 0x08aac26c,dice::hfe::ClientGameLogic::reset()::clientResetCalledAlready,s_inReset,Code/BF2/Game/GameLogic/ClientGameLogic.cpp
 0x08aac270,dice::hfe::world::CommanderToolsManager::m_instance,commanderToolsManager,Code/BF2/Core/Globals.cpp
 0x08aac270,dice::hfe::world::CommanderToolsManager::m_instance,commanderToolsManager,Code/BF2/Game/Objects/Game/CommanderToolsManager.h
@@ -10,8 +9,6 @@ address,original_name,source_name,file
 0x08aac318,dice::hfe::emptyString,s_noTeamFlag,Code/BF2/Game/GameLogic/GameLogic.cpp
 0x08aac318,dice::hfe::emptyString,s_noTeamLanguage,Code/BF2/Game/GameLogic/GameLogic.cpp
 0x08aac680,dice::hfe::g_godMode,g_damageDebugLocalPlayer,Code/BF2/Game/Objects/Weapons/GenericFireArm.cpp
-0x08aac718,"dice::hfe::ServerGameLogic::spawnMultipleObjects(dice::hfe::world::IObjectTemplate const*, int)::dummy",g_defaultTicketsBySize,Code/BF2/Game/GameLogic/ServerGameLogic.cpp
-0x08aac718,"dice::hfe::ServerGameLogic::spawnMultipleObjects(dice::hfe::world::IObjectTemplate const*, int)::dummy",spawned,Code/BF2/Game/GameLogic/ServerGameLogic.cpp
 0x08aac800,dice::hfe::simulateNoControlPoints,g_spawnPointDynamicVeto,Code/BF2/Game/Objects/SpawnPoint.cpp
 0x08aac980,dice::hfe::VoipServerConnection::_instance,s_instance,Code/BF2/Game/GameServer/VoipServerConnection.cpp
 0x08aaca20,dice::hfe::ClientVoteManager::_instance,s_instance,Code/BF2/Game/Common/ClientVoteManager.h
