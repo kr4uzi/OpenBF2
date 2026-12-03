@@ -24,6 +24,10 @@ int main()
     check(stored(infinity)==std::numeric_limits<int>::min(),"CVTTSS2SI overflow");
     check(unspilled(nan)==0,"FISTPLL NaN low word");
     check(unspilled(infinity)==0,"FISTPLL overflow low word");
-    if (!failures) std::puts("tick conversion: 10 image-derived cases passed");
+    // WeaponBasedRecoilComp::postFire ELF 0x0827EB07..0x0827EB70.
+    check(recoil(0.7f)==10u && recoilReturn(0.7f)==20u,"recoil unspilled periods");
+    check(recoil(-0.7f)==0u-10u && recoilReturn(-0.7f)==0u-20u,"recoil negative periods");
+    check(recoil(nan)==0u && recoilReturn(infinity)==0u,"recoil FISTPLL indefinite");
+    if (!failures) std::puts("tick conversion: 13 image-derived cases passed");
     return failures ? 1 : 0;
 }

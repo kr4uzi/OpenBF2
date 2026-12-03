@@ -313,12 +313,7 @@ float SoldierDeviationComp::getMinDeviation() const
 float SoldierDeviationComp::getMaxDeviation() const
 {
 #if DEDICATED && !defined(_MSC_VER)
-    // ELF 0x0825E56A..0x0825E579: four additions and the scale have no spills.
-    using namespace bf2x87;
-    return store(mul(add(add(add(add(wide(m_soldierTemplate->getFireDevMax()),
-        wide(m_soldierTemplate->getMinDev())),wide(m_soldierTemplate->getTurnDevMax())),
-        wide(m_soldierTemplate->getSpeedDevMax())),wide(m_soldierTemplate->getMiscDevMax())),
-        wide(m_soldierTemplate->getDevModStand())));
+    return bf2x87::store(getMaxDeviationExtended());
 #else
     return (m_soldierTemplate->getFireDevMax()
           + m_soldierTemplate->getMinDev()
@@ -328,6 +323,18 @@ float SoldierDeviationComp::getMaxDeviation() const
           * m_soldierTemplate->getDevModStand();
 #endif
 }
+
+#if DEDICATED && !defined(_MSC_VER)
+bf2x87::Real SoldierDeviationComp::getMaxDeviationExtended() const
+{
+    // ELF 0x0825E56A..0x0825E579: four additions and the scale have no spills.
+    using namespace bf2x87;
+    return mul(add(add(add(add(wide(m_soldierTemplate->getFireDevMax()),
+        wide(m_soldierTemplate->getMinDev())),wide(m_soldierTemplate->getTurnDevMax())),
+        wide(m_soldierTemplate->getSpeedDevMax())),wide(m_soldierTemplate->getMiscDevMax())),
+        wide(m_soldierTemplate->getDevModStand()));
+}
+#endif
 
 void SoldierDeviationComp::setAIDeviation(float deviation)
 {

@@ -8,6 +8,7 @@
 #define GAME_OBJECTS_PROJECTILES_GENERICPROJECTILE_H
 
 #include <list>
+#include "../../../Platform/X87Compat.h"
 
 #include "../Base/Bundle.h"
 #include "IProjectileObject.h"
@@ -310,6 +311,10 @@ public:
     // 7A7A3A - `fdiv`s st0 straight after the call. IProjectileObject subtable slot ELF +0xB8 /
     // PE +0xB4: the world::projectileTimeToLive seam (GenericProjectile.cpp).
     virtual float getTimeToLive();                   // +0x234 [P]
+#if DEDICATED && !defined(_MSC_VER)
+    // [CHOSEN, not recovered] Native carrier; the original virtual slot stays float.
+    bf2x87::Real getTimeToLiveExtended();
+#endif
     virtual const Mat4& getTransform();              // +0x238 [ISoundNode] 0x82843B0, 24 B
     virtual const Math::Vec3* getVelocity();         // +0x23C [ISoundNode] 0x82843D0, 30 B
     virtual int  getTracerInterval() const;          // +0x240 [P]

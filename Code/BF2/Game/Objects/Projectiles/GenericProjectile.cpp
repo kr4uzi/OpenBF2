@@ -5,6 +5,7 @@
 // Specialized client/effect branches retain named [FRONTIER] boundaries.
 
 #include "GenericProjectile.h"
+#include "../../../Platform/FloatPrecision.h"
 #include "../GeometryPartAccess.h"   // named geometry operations (non-MSVC)
 #include "../../../Geom/IScaleable.h"
 #if defined(BF2_STATIC_PLUGINS) && !defined(_MSC_VER)
@@ -2095,7 +2096,25 @@ bool GenericProjectile::canTK()
 {
     if (m_template->m_timeToRemoveTK == -1.0f)
         return true;
-    return m_template->m_timeToRemoveTK > (static_cast<float>(WorldPref::getWorldTime()) - m_worldLaunchTime);
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0x08284357..0x0828436B: double clock load, live FSUBS,
+    // then FUCOMPI/SETA. No float spill of either clock or difference.
+    return bf2x87::quietGreater(bf2x87::wide(m_template->m_timeToRemoveTK),
+        bf2x87::sub(bf2x87::wideExact(WorldPref::getWorldTime()),
+                    bf2x87::wide(m_worldLaunchTime)));
+#elif DEDICATED
+    // Dedicated PE 0x005B1061..0x005B1071: PC53 subtraction, FCOM.
+    return bf2x87::greater(bf2x87::wide(m_template->m_timeToRemoveTK),
+        bf2x87::sub(bf2x87::wide(WorldPref::getWorldTime()),bf2x87::wide(m_worldLaunchTime)));
+#elif !DEDICATED && defined(_MSC_VER) && defined(_M_IX86)
+    // Keep the client PE comparison in ST(0), including its exponent range.
+    return bf2fp24::greaterAfterSub(m_template->m_timeToRemoveTK,
+        WorldPref::getWorldTime(),m_worldLaunchTime);
+#else
+    // Client PE 0x00611ED1..0x00611EE1: the same loads at PC24.
+    return bf2x87::greater(bf2x87::wide(m_template->m_timeToRemoveTK),
+        bf2x87::wideExact(bf2fp24::subRegister(WorldPref::getWorldTime(),m_worldLaunchTime)));
+#endif
 }
 
 // Returns damage at point using linear falloff from m_startPos; water multiplies distance by 100.
@@ -2163,29 +2182,34 @@ float GenericProjectile::getDamage(Vec3 point)
 // Returns a fresh lifetime sample plus launch time minus current world time, as a float.
 // [PLATFORM] This body follows ELF rounding of world time to float and draws a relative sign after
 // the sampled value; the PE keeps world-time precision and draws the sign first.
+#if DEDICATED && !defined(_MSC_VER)
+bf2x87::Real GenericProjectile::getTimeToLiveExtended()
+{
+    // ELF 0x08284498..0x082844F1: sample+launch stores first;
+    // subtract the float clock spill and return live ST(0). The FSTS at
+    // 0x082844AF does not narrow that returned register.
+    const float total=bf2x87::store(bf2x87::add(
+        sampleRandomDistribution(m_template->m_timeToLive),bf2x87::wide(m_worldLaunchTime)));
+    return bf2x87::sub(bf2x87::wide(total),bf2x87::wide(static_cast<float>(WorldPref::getWorldTime())));
+}
+#endif
 float GenericProjectile::getTimeToLive()
 {
-#if DEDICATED
-    // ELF 0x08284498..0x082844F1: add launch time before the first float store;
-    // then FSUBRS subtracts float world time in ST(0). The FSTS at 0x082844AF
-    // writes a dead local without narrowing ST(0); this public float API
-    // materializes that register as binary32 on return.
+#if DEDICATED && !defined(_MSC_VER)
+    return bf2x87::store(getTimeToLiveExtended());
+#elif DEDICATED
+    // Dedicated PE stores sample+launch before the clock query.
     const float total = bf2x87::store(bf2x87::add(
         sampleRandomDistribution(m_template->m_timeToLive), bf2x87::wide(m_worldLaunchTime)));
-#if defined(_MSC_VER)
     // [PLATFORM] Dedicated PE 0x005B10FD..0x005B1105 stores the sum,
     // then subtracts the double world-time return without the ELF float spill.
     return bf2x87::store(bf2x87::sub(bf2x87::wide(total),
         bf2x87::wide(WorldPref::getWorldTime())));
 #else
-    return bf2x87::store(bf2x87::sub(bf2x87::wide(total),
-        bf2x87::wide(static_cast<float>(WorldPref::getWorldTime()))));
-#endif
-#else
     // BF2.exe 0x00611F45..0x00611F55 stores the sum, then subtracts
     // the double world-time load in one PC24 operation.
     const float total = sampleRandomDistribution(m_template->m_timeToLive) + m_worldLaunchTime;
-    return static_cast<float>(static_cast<double>(total) - WorldPref::getWorldTime());
+    return bf2fp24::sub(total, WorldPref::getWorldTime());
 #endif
 }
 

@@ -25,5 +25,35 @@ inline int unspilled(float seconds)
     return static_cast<int>(seconds * 30.0f);
 #endif
 }
+// ELF postFire 0x0827EB07..0x0827EB70 adds low(FISTPLL(period*30*0.5))
+// and low(FISTPLL(returnPeriod*30)). Both products stay live.
+// PE client 0x0060A506..0x0060A55C / dedicated 0x005A8F70..0x005A8FC6
+// instead subtract FISTPLL(period*-30*0.5), then FISTPL(returnPeriod*-30).
+inline unsigned int recoil(float period)
+{
+#if DEDICATED && !defined(_MSC_VER)
+    return static_cast<unsigned int>(bf2x87::toInt64Truncate(bf2x87::mul(
+        bf2x87::mul(bf2x87::wide(period),bf2x87::wide(30)),bf2x87::wide(0.5f))));
+#elif DEDICATED
+    return 0u - static_cast<unsigned int>(bf2x87::toInt64Truncate(
+        bf2x87::wide((static_cast<double>(period)*-30.0)*0.5)));
+#else
+    volatile float product = period * -30.0f;
+    return 0u - static_cast<unsigned int>(bf2x87::toInt64Truncate(
+        bf2x87::wideExact(product * 0.5f)));
+#endif
+}
+inline unsigned int recoilReturn(float period)
+{
+#if DEDICATED && !defined(_MSC_VER)
+    return static_cast<unsigned int>(unspilled(period));
+#elif DEDICATED
+    return 0u - static_cast<unsigned int>(bf2x87::toIntTruncate(
+        bf2x87::wide(static_cast<double>(period)*-30.0)));
+#else
+    volatile float product = period * -30.0f;
+    return 0u - static_cast<unsigned int>(bf2x87::toIntTruncate(bf2x87::wideExact(product)));
+#endif
+}
 } } } }
 #endif

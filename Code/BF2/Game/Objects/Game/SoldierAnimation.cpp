@@ -1208,10 +1208,19 @@ void Soldier::updateFirstPersonAnimations(float dt)
     displacement.y += (speed.z * movement.m[6] + speed.y * movement.m[5]
                        + speed.x * movement.m[4]) * spring.move.y * dt;
 
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0x081B4124..0x081B418B: recoil*dt and the three spring
+    // products stay live through their displacement additions.
+    const auto recoil=bf2x87::mul(getRecoilExtended(true),bf2x87::wide(dt));
+    displacement.x=bf2x87::store(bf2x87::add(bf2x87::mul(bf2x87::wide(spring.fire.x),recoil),bf2x87::wide(displacement.x)));
+    displacement.y=bf2x87::store(bf2x87::add(bf2x87::mul(bf2x87::wide(spring.fire.y),recoil),bf2x87::wide(displacement.y)));
+    displacement.z=bf2x87::store(bf2x87::add(bf2x87::mul(bf2x87::wide(spring.fire.z),recoil),bf2x87::wide(displacement.z)));
+#else
     const float recoil = getPitchRecoil() * dt;
     displacement.x += spring.fire.x * recoil;
     displacement.y += spring.fire.y * recoil;
     displacement.z += spring.fire.z * recoil;
+#endif
     for (int axis = 0; axis != 3; ++axis)
     {
         float& value = component(displacement, axis);

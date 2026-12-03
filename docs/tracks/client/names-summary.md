@@ -6,6 +6,8 @@ One row per original `BF2.exe` function with an established Linux ia-32 server f
 
 Accepted: 5,642 client functions. Quarantined: 3,875 client functions (possibly multiple candidate rows). Evidence precedence selects the displayed reason only; two distinct admitted ELF candidates suppress the function entirely.
 
+`--skip-growth-diagnostics` omits only the post-gate single-string, unfiltered-registry and unfiltered-pair controls with grown anchors. Every standard admission gate, ledger/citation/console/fifth hold-out, fixed-point remeasurement and lifetime check still runs. Candidate inventories remain available. The omitted controls cannot admit names.
+
 ## Evidence
 
 `ledger` uses an exact existing Linux name, including exact same-address aliases. Rows marked `skipped` are not individually verified and supply neither anchors nor validation truth. `citation` parses definition/declaration/macro-attached source comments with explicit client or dedicated and ELF labels, matching parallel lists of known function entries. Bare PE labels, ranges, unequal lists, offsets and callee prose are dropped. List counts are checked inside each attached comment; unrelated one-sided citations elsewhere in a file do not suppress valid pairs. `rtti` reads primary MSVC RTTI tables and ELF `_ZTV` symbols, collapses the GCC destructor pair, reverses contiguous exact overload groups, and requires equal whole-table counts and agreement at every known slot. Destructors, template RTTI names, secondary bases and adjustment thunks are excluded. `string` requires at least two distinct identical string hashes to identify the same pair, each referenced by only one function in each image (at least four characters). Single-string matches failed the agreement gate and remain candidates only; the diagnostic trial below shows their agreement. Literal text is never emitted. `calls` uses equal-length lists of distinct direct callees in instruction-address order of first use, with agreement at every known callee, iterating to a fixed point. Indirect calls and tail jumps do not enter the lists; direct calls to thunks retain the thunk. `pair` transfers only same/layout/minor client-ledger counterparts from established dedicated functions; `via` records the dedicated address, evidence class and that pair's evidence locator. Propagation is rebuilt after a conflict, so descendants of revoked anchors cannot survive.
@@ -383,17 +385,6 @@ Ledger and citation seeds are also checked directly against one another before o
 | fixed-point bridge | fifth (seed 150) | bridge | 337 | 54 | 54 | 100.000% |
 | fixed-point bridge | fifth (seed 150) / BF2.exe | bridge | 337 | 54 | 54 | 100.000% |
 | fixed-point bridge | fifth (seed 150) / Bf2_w32ded.exe | bridge | 0 | 0 | 0 | unmeasured |
-| single-string with final anchors | ledger | string | 5,042 | 105 | 102 | 97.143% |
-| single-string with final anchors | citation | string | 5,042 | 39 | 39 | 100.000% |
-| single-string with final anchors | console | string | 5,042 | 26 | 26 | 100.000% |
-| unfiltered registry-table diagnostic | ledger | vtable | 76 | 4 | 3 | 75.000% |
-| unfiltered registry-table diagnostic | citation | vtable | 38 | 0 | 0 | unmeasured |
-| unfiltered registry-table diagnostic | console | vtable | 177 | 3 | 0 | 0.000% |
-| unfiltered registry-table diagnostic | fifth (seed 150) | vtable | 38 | 0 | 0 | unmeasured |
-| unfiltered pair diagnostic | ledger | pair | 733 | 54 | 51 | 94.444% |
-| unfiltered pair diagnostic | citation | pair | 707 | 5 | 5 | 100.000% |
-| unfiltered pair diagnostic | console | pair | 200 | 7 | 7 | 100.000% |
-| unfiltered pair diagnostic | fifth (seed 150) | pair | 644 | 103 | 102 | 99.029% |
 
 ## Class tables without RTTI
 
@@ -427,12 +418,10 @@ A second negative filter recognizes complete six-instruction MSVC single-field s
 
 The unfiltered diagnostic repeats pair transfer without the minimum-body filter, using the final admitted anchors. It does not admit its results. Both candidates for every disagreement are below. A byte-identical small getter can implement unrelated methods at one folded PE address; neither its client ledger name nor the console slot name is thereby disproved. The transfer cannot choose a unique ELF identity. Pair transfer now abstains on client bodies shorter than 16 bytes before inspecting names, then must pass the same 99% hold-out gate. Length is a negative filter, never positive identity evidence. Exact decoded console-slot owners also veto a pairing when the owner sets are disjoint and each has an alternative peer in the other image. This records a contradicted client-ledger pairing without rewriting that ledger. Folded slots retain every owner; no name is chosen from a disjoint set.
 
+The unfiltered pair control was not run in this report (`--skip-growth-diagnostics`); the empty table below is not a zero-disagreement result.
+
 | Holdout | Client | Dedicated | Bytes | Transferred candidate | Held-out candidate | Binary finding |
 | --- | --- | --- | --- | --- | --- | --- |
-| fifth (seed 150) | 0x005466C0 | 0x00546670 | 4 | 0x083BE7D0 dice::hfe::ConsoleObjectBaseImpl::getReturnType() const | 0x08116560 dice::hfe::world::IObject::getNetworkable() const | identical four-byte field getter; folded identity, no unique name |
-| ledger | 0x005466C0 | 0x00546670 | 4 | 0x083BE7D0 dice::hfe::ConsoleObjectBaseImpl::getReturnType() const | 0x08116560 dice::hfe::world::IObject::getNetworkable() const | identical four-byte field getter; folded identity, no unique name |
-| ledger | 0x0063C1C0 | 0x005EE000 | 26 | 0x08110DD0 dice::hfe::world::MaterialManager::release() | 0x08110DB0 dice::hfe::world::MaterialManager::addRef() | identical PE bytes; identity unresolved |
-| ledger | 0x0068AED0 | 0x005386B0 | 4 | 0x083BE7A0 dice::hfe::ConsoleObjectBaseImpl::getType() const | 0x08325D30 dice::hfe::world::PortalEvent::getType() const | identical four-byte field getter; folded identity, no unique name |
 
 6 ledger pairings are excluded by contradictory console-slot ownership:
 
@@ -451,8 +440,8 @@ Registration and source counts include all decoded classes, even when their func
 
 | Image | Bindings | Unique Linux class ties | Compatible source invocations | Neither |
 | --- | --- | --- | --- | --- |
-| BF2.exe | 2,723 | 1,871 | 2,583 | 11 |
-| Bf2_w32ded.exe | 2,026 | 1,776 | 1,838 | 58 |
+| BF2.exe | 2,723 | 1,871 | 2,585 | 11 |
+| Bf2_w32ded.exe | 2,026 | 1,776 | 1,840 | 58 |
 
 | Image | Slot/target relations | Distinct PE functions | Folded functions with multiple ELF identities |
 | --- | --- | --- | --- |
@@ -550,7 +539,7 @@ python3 tools/tracks/console_bindings.py
 The optional entry list comes only from actual `_initterm` ranges and console vtables identified by their two name accessor instruction bodies. Ghidra creates those functions and direct callees in memory and discards changes on close. `console-calls.tsv` supplements missing call-list entries without replacing any earlier function's call list. The dedicated image needs supplementation; all client registrations already have entries. Console constructors are read with constant propagation across register copies and known base-constructor stores. Calls clobber volatile registers; unknown writes and branches discard values. Actual CRT initializer order supplies defaults, including static versus lowercase-first dynamic prefixes. Unknown metadata refuses generation.
 
 ```text
-python3 tools/tracks/name_map.py --export out/name-map/exports \
+python3 tools/tracks/name_map.py --skip-growth-diagnostics --export out/name-map/exports \
   --functions 'out/name-map/exports/BF2exe/functions.tsv'
 python3 tools/tracks/class_registry.py
 python3 tools/tracks/client_classify.py

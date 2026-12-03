@@ -205,7 +205,13 @@ bool SpawnObjectFireComp::checkHeight()
     const float terrainHeight = cluster->getHeightInWorldCoords(position.x, position.z);
     const float waterHeight = cluster->getWaterLevelInWorldCoords(position.x, position.z);
     const float surfaceHeight = terrainHeight < waterHeight ? waterHeight : terrainHeight;
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0x0826DF92..0x0826DFA1 compares the live sum.
+    if (bf2x87::quietGreater(bf2x87::add(bf2x87::wide(surfaceHeight),bf2x87::wide(2)),
+                            bf2x87::wide(position.y)))
+#else
     if (surfaceHeight + 2.0f > position.y)
+#endif
         return false;
 
     ObjectIgnorePredicator predicator(0x100u, player->getDefaultVehicle());

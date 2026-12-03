@@ -11,6 +11,8 @@
 #include "AmmoComponents/AmmoComp.h"           // IWeaponAmmoComp - the typed ammo delegates
 #include "AnimationComponents/AnimationComp.h"
 #include "RecoilComponents/WeaponBasedRecoilComp.h"
+#include "RecoilComponents/SoldierBasedRecoilComp.h"
+#include <typeinfo>
 #include "ZoomComponents/ZoomComp.h"
 
 #include "../../../AI/AIInterface/AIInstance.h"
@@ -750,9 +752,19 @@ bool GenericFireArm::enableItem()
         return true;
     }
 
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0x082534D3..0x08253506: subtract as a word, zero-extend
+    // into FILDLL and compare the live quotient; no binary32 tick load.
+    const unsigned int elapsedTicks = static_cast<unsigned int>(WorldPref::getTickCount())
+                                   - static_cast<unsigned int>(m_enableTick);
+    const auto elapsedSeconds=bf2x87::div(bf2x87::wide(elapsedTicks),bf2x87::wide(kTicksPerSecond));
+    if (m_soundComp && bf2x87::quietGreater(
+            elapsedSeconds,bf2x87::wide(kRedeployInterval)))
+#else
     const int elapsedTicks = WorldPref::getTickCount() - m_enableTick;
     if (m_soundComp
         && static_cast<float>(elapsedTicks) / kTicksPerSecond > kRedeployInterval)
+#endif
     {
         m_soundComp->disable();
         m_soundComp->enable();
@@ -2233,6 +2245,21 @@ float GenericFireArm::getYawRecoil()
 {
     return m_recoilComp ? m_recoilComp->getYawRecoil() : 0.0f;
 }
+
+#if DEDICATED && !defined(_MSC_VER)
+bf2x87::Real GenericFireArm::getRecoilExtended(bool pitch)
+{
+    // [CHOSEN, not recovered] Native dispatch for the two shipped recoil
+    // families. RecoilComp/WeaponBased return zero; SoldierBased owns the
+    // extended implementation. Other test/native implementations retain
+    // their declared float API. No retail vtable or object layout changes.
+    // ELF forwarding bodies 0x08253680/0x082536B0 do not store ST(0).
+    if (!m_recoilComp) return bf2x87::wide(0);
+    if (typeid(*m_recoilComp)==typeid(SoldierBasedRecoilComp))
+        return static_cast<SoldierBasedRecoilComp*>(m_recoilComp)->getRecoilExtended(pitch);
+    return bf2x87::wide(pitch ? m_recoilComp->getPitchRecoil() : m_recoilComp->getYawRecoil());
+}
+#endif
 
 int GenericFireArm::getPrevCameraId() const
 {

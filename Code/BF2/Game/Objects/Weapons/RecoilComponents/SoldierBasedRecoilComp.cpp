@@ -193,6 +193,18 @@ unsigned int SoldierBasedRecoilComp::tickAtRetailIndex(int index) const
 // the newest non-future history entry drives a reverse-indexed recoil graph sample.
 float SoldierBasedRecoilComp::getRecoil(float recoil)
 {
+#if DEDICATED && !defined(_MSC_VER)
+    return bf2x87::store(getRecoilValueExtended(recoil));
+}
+
+bf2x87::Real SoldierBasedRecoilComp::getRecoilExtended(bool pitch)
+{
+    return getRecoilValueExtended(pitch ? m_pitchRecoil : m_yawRecoil);
+}
+
+bf2x87::Real SoldierBasedRecoilComp::getRecoilValueExtended(float recoil)
+{
+#endif
     if (!getHasRandomRecoilForce())
         return 0.0f;
 
@@ -217,7 +229,12 @@ float SoldierBasedRecoilComp::getRecoil(float recoil)
         >= startTick + static_cast<unsigned int>(getRecoilVector().size()))
         return 0.0f;
 
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0x0827D2E1..0x0827D2F0 subtracts as a word before the signed index test.
+    const int elapsed=bf2x87::lowWord(static_cast<unsigned int>(WorldPref::getTickCount())-startTick);
+#else
     const int elapsed = WorldPref::getTickCount() - static_cast<int>(startTick);
+#endif
     if (elapsed >= static_cast<int>(getRecoilVector().size()) - 1)
         return 0.0f;
 
@@ -225,7 +242,14 @@ float SoldierBasedRecoilComp::getRecoil(float recoil)
                                   - static_cast<std::size_t>(elapsed) - 1u;
     const float graphedRecoil = recoil * getRecoilVector()[vectorIndex];
     // The scale is the firearm's getDevMod (always 1.0), not its zoom mouse-speed modifier.
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0x0827D334..0x0827D347 stores the graph product before
+    // the modifier query, then returns the final multiply live in ST(0).
+    return bf2x87::mul(bf2x87::wide(static_cast<GenericFireArm*>(m_initObject)->getDevMod()),
+                       bf2x87::wide(graphedRecoil));
+#else
     return static_cast<GenericFireArm*>(m_initObject)->getDevMod() * graphedRecoil;
+#endif
 }
 
 // .  The ancestor walk starts at the weapon's parent (not the weapon),

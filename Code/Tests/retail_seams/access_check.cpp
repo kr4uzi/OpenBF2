@@ -26,6 +26,8 @@
 #include "effect_bundle_fixture.h"
 #include "sampler_fixture.h"
 #include "component_state.h"
+#include "component_callbacks.h"
+#include "../../BF2/Game/Objects/GenericFireArmTemplate.h"
 #include "../../BF2/Game/Objects/Weapons/AmmoComponents/DefaultAmmoComp.h"
 #include "../../BF2/Game/Objects/DefaultAmmoCompTemplate.h"
 #include "../../BF2/Physics/IPhysicsNode.h"
@@ -38,6 +40,7 @@
 #include "../../BF2/Game/Objects/Weapons/DeviationComponents/SimpleDeviationComp.h"
 #include "../../BF2/Game/Objects/Weapons/FireComponents/FireComp.h"
 #include "../../BF2/Game/Objects/Projectiles/GenericProjectile.h"
+#include "../../BF2/Game/Objects/Projectiles/GenericProjectileTemplate.h"
 #include "../../BF2/Game/Objects/Projectiles/ProjectileCompTemplates.h"
 #include "../../BF2/Game/Objects/Weapons/RecoilComponents/SoldierBasedRecoilComp.h"
 #include "../../BF2/Core/System.h"
@@ -93,6 +96,56 @@ int main()
     using namespace retail_seam;
     using namespace dice::hfe;
     {
+        RandomDistribution distribution{};
+        FireDelayFixture fixture(1,distribution);
+        bool answer=false;
+        CoolingFixture logic([](void* p) { return *static_cast<bool*>(p); },&answer);
+        fixture.ownerTemplate()->m_coolDownPerSec=0.25f;
+        const auto tick=WorldPref::getTickCount();
+        const auto time=WorldPref::getWorldTime();
+        WorldPref::resetTickCount(30);
+        setWeaponHeat(*fixture.owner(),{0.0f,1.0f,0});
+        fixture.owner()->coolWeapon(0.0f);
+        auto state=weaponHeat(*fixture.owner());
+        // ELF 0x08254805..0x08254843 leaves baseline/tick on refusal.
+        check(state.heat==0.75f && state.baseline==1.0f && state.tick==0 && logic.calls()==1,
+              "cooling caller supplied nonserver response");
+        answer=true;
+        fixture.owner()->coolWeapon(0.0f);
+        state=weaponHeat(*fixture.owner());
+        // ELF 0x08254850..0x08254861 commits baseline/tick after true.
+        check(state.heat==0.75f && state.baseline==0.75f && state.tick==30 && logic.calls()==2,
+              "cooling caller supplied server response");
+        WorldPref::resetTickCount(tick); WorldPref::resetWorldTime(time);
+    }
+    {
+        struct Calls { std::vector<unsigned int> slots; int count=0,index=-1,rounds=-1,mags=-1; } calls;
+        AmmoLinkFixture link([](void* p,unsigned int index,int rounds) {
+            auto& c=*static_cast<Calls*>(p); c.slots.push_back(0x50); ++c.count; c.index=index; c.rounds=rounds;
+        },[](void* p,int mags) {
+            auto& c=*static_cast<Calls*>(p); c.slots.push_back(0x9c); ++c.count; c.mags=mags;
+        },&calls);
+        world::DefaultAmmoCompTemplate objectTemplate;
+        objectTemplate.setNrOfMags(2); objectTemplate.setMagSize(10);
+        world::DefaultAmmoComp object(&objectTemplate);
+        AmmoState state{}; state.magazines={2}; state.linkedWeapon=link.get();
+        setAmmoState(object,state);
+        // ELF 0x082575E3/0x08257607: +0x9C(size), then +0x50(0,mag[0]).
+        check(object.refillAbsolute(1,false)==0 && calls.count==2 && calls.slots[0]==0x9c &&
+            calls.slots[1]==0x50 && calls.mags==2 && calls.index==0 && calls.rounds==2,
+            "ammo linked weapon callbacks and order");
+    }
+    {
+        float ability=0.7f;
+        ReplenishingFixture fixture([](void* p) { return *static_cast<float*>(p); },&ability);
+        fixture.objectTemplate()->setNrOfMags(20); fixture.objectTemplate()->setAbilityCost(0.1f);
+        AmmoState state{}; state.magazines={1}; setAmmoState(*fixture.get(),state);
+        // ELF 0x0825B25A..0x0825B288: trunc(1/float(0.1))+1 = 10.
+        check(fixture.get()->getMaxNrOfMags()==10 && fixture.abilityCalls()==0,"replenishing max magazines");
+        // ELF 0x0825B2ED..0x0825B318: store(float(0.7)/float(0.1)+1-1) = 7.
+        check(fixture.get()->getMagVectorSize()==7 && fixture.abilityCalls()==1,"replenishing supplied ability");
+    }
+    {
         world::SoldierDeviationCompTemplate objectTemplate;
         objectTemplate.setMinDev(1.0f);
         world::SoldierDeviationComp object(&objectTemplate);
@@ -105,6 +158,12 @@ int main()
         // before its first store. The no-owner path still computes the sum.
         object.updateDeviation(io::PlayerInput{},false,true);
         check(object.getDeviation()==1.0f,"soldier deviation live total");
+        objectTemplate.setFireDevMax(16777216.0f); objectTemplate.setTurnDevMax(0.0f);
+        objectTemplate.setSpeedDevMax(0.0f); objectTemplate.setMiscDevMax(0.0f);
+        objectTemplate.setDevModStand(1.0f);
+        // ELF 0x0825E56A..0x0825E579 returns the live sum, not a float store.
+        check(object.getMaxDeviationExtended()==bf2x87::wide(16777217) &&
+              object.getMaxDeviation()==16777216.0f,"soldier maximum register and stored widths");
     }
     {
         world::DefaultAmmoCompTemplate objectTemplate;
@@ -127,12 +186,29 @@ int main()
         WorldPref::resetTickCount(0x80000000u);
         check(bits(object.getTotalReloadTimeLeftInPercent())==0,"ammo unsigned expired deadline");
         check(ammoState(object).magazines==input.magazines,"ammo progress preserves magazines");
+        input.reloadDone=30; input.reloadState=static_cast<world::ReloadState>(3);
+        setAmmoState(object,input); setAmmoTicks(objectTemplate,60,0,0,0);
+        WorldPref::resetTickCount(31);
+        // ELF 0x08257C54..0x08257C75: unsigned(30-31)/unsigned(60).
+        check(bits(object.getReloadTimeLeftInPercent())==0x4c888889u,"ammo wrapped reload numerator");
         WorldPref::resetTickCount(oldTick);
         WorldPref::resetWorldTime(oldTime);
     }
     {
         RandomDistribution distribution{};
         ProjectileLifetimeFixture fixture(0.0f,distribution);
+        const auto time=WorldPref::getWorldTime();
+        fixture.objectTemplate()->m_timeToRemoveTK=0.1f;
+        WorldPref::resetWorldTime(0.1);
+        // ELF 0x08284357..0x0828436B: double 0.1 is below float 0.1.
+        check(fixture.get()->canTK(),"team kill window compares double world time");
+        fixture.inputs(1.0f,distribution);
+        WorldPref::resetWorldTime(std::ldexp(1.0,-25));
+        // ELF 0x082844A9..0x082844AF returns 1 - 2^-25 live.
+        check(fixture.get()->getTimeToLiveExtended()==bf2x87::sub(bf2x87::wide(1),
+                  bf2x87::wide(std::ldexp(1.0,-25))) && fixture.get()->getTimeToLive()==1.0f,
+              "projectile lifetime register and float widths");
+        WorldPref::resetWorldTime(time);
         fixture.resetSpeedArguments();
         Vec3 argument;
         check(fixture.speedArgumentCount()==0 && !fixture.lastSpeedArgument(argument),"speed capture reset");
@@ -152,6 +228,11 @@ int main()
         check(trackedFriction(input,output) && output.y==-2.0f,"tracked friction reverse turn");
         input.rotationalSpeedY=1.5f;
         check(!trackedFriction(input,output) && output.y==-2.0f,"tracked friction strict stored threshold");
+        input.rotationalSpeedY=1.0f;
+        const auto stored=trackedFrictionState(input);
+        check(stored.ratio==0.5f && stored.threshold==1.5f && stored.turn==-4.0f &&
+              stored.callCount==3 && stored.nodeCalls[0]==0x64 && stored.nodeCalls[1]==0xB0 &&
+              stored.nodeCalls[2]==0x7C,"tracked friction production composition stores and calls");
     }
     {
         io::OldConsole console;

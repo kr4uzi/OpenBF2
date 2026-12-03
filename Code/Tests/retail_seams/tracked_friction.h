@@ -1,6 +1,7 @@
 // [TEMP] [CHOSEN, not recovered] Arithmetic replay of the dedicated tracked-turn arm.
 #pragma once
 #include "../../BF2/Math/Vec3.h"
+#include <array>
 namespace retail_seam {
 struct TrackedFrictionInput {
     // ELF Engine +0x210/+0x214, template +0x604, before getRotationalSpeed.
@@ -19,4 +20,12 @@ struct TrackedFrictionInput {
 };
 // Returns whether +0x7C receives the output vector; leaves output untouched on refusal.
 bool trackedFriction(const TrackedFrictionInput&, dice::hfe::Vec3& output);
+struct TrackedFrictionResult {
+    float ratio, threshold, turn; // ELF -0x160; threshold and later turn reuse -0x198
+    bool applied;
+    dice::hfe::Vec3 acceleration;
+    std::array<unsigned int,3> nodeCalls;
+    unsigned int callCount;
+};
+TrackedFrictionResult trackedFrictionState(const TrackedFrictionInput&);
 }

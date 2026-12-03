@@ -104,7 +104,7 @@ add_dependencies(bf2_retail_seams bf2_retail_sampler_fixture)
 
 # Access-only fixture objects call the archive's real component definitions.
 add_library(bf2_retail_component_fixture STATIC EXCLUDE_FROM_ALL
-    ammo_state.cpp weapon_heat.cpp target_state.cpp soldier_deviation_state.cpp multi_fire_state.cpp)
+    ammo_state.cpp weapon_heat.cpp target_state.cpp soldier_deviation_state.cpp multi_fire_state.cpp component_callbacks.cpp)
 foreach(property COMPILE_DEFINITIONS COMPILE_OPTIONS COMPILE_FEATURES INCLUDE_DIRECTORIES)
     set_property(TARGET bf2_retail_component_fixture PROPERTY ${property}
         $<TARGET_PROPERTY:bf2_engine_objects,${property}>)
@@ -115,6 +115,10 @@ target_link_libraries(bf2_retail_component_fixture PUBLIC bf2_retail_sampler_fix
 add_dependencies(bf2_retail_seams bf2_retail_component_fixture)
 
 if(UNIX)
+    add_executable(bf2_client_float_check EXCLUDE_FROM_ALL ../client_float_runtime.cpp)
+    bf2_configure_cpp_target(bf2_client_float_check)
+    bf2_set_platform_compat(bf2_client_float_check)
+    bf2_set_image(bf2_client_float_check 0)
     # Numeric-only check: no engine archive, static registrations or server entry point.
     add_executable(bf2_tick_conversion_check EXCLUDE_FROM_ALL ../tick_conversion_runtime.cpp)
     bf2_configure_cpp_target(bf2_tick_conversion_check)

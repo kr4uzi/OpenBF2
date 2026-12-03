@@ -657,7 +657,13 @@ float AmmoComp::refillPercent(float percent, bool testOnly)
             result = static_cast<float>(refillInternal(static_cast<unsigned int>(whole), testOnly));
     }
 
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0x08257489..0x0825749F zero-extends the word before FILDLL.
+    if (total > m_refillCarry || bf2x87::quietGreater(
+            bf2x87::wide(static_cast<unsigned int>(whole)),bf2x87::wide(result)))
+#else
     if (total > m_refillCarry || static_cast<float>(whole) > result)
+#endif
         result = 0.0f;
 
     if (testOnly)
@@ -765,8 +771,8 @@ bool AmmoComp::busy()
 }
 
 // The reload-progress pair - 0x8257C30 / 0x8257C80. Both feed the HUD bar.
-// neither clamps. getReloadTimeLeftInPercent goes negative once the done tick has passed but the
-// state has not yet been cleared, and its denominator is reloadTimeTimes30 even for a shell reload
+// Neither clamps. The ELF zero-extends the wrapped deadline difference after expiry;
+// its denominator is reloadTimeTimes30 even for a shell reload
 // whose real duration is the extra-first/extra-last time. Shipped as-is.
 // getTotalReloadTimeLeftInPercent is the auto-reload variant and measures against the whole
 // gate-plus-reload window; a manual weapon falls straight through to the other one.
@@ -775,9 +781,17 @@ float AmmoComp::getReloadTimeLeftInPercent() const
     if (!getIsReloading())
         return 0.0f;
 
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0x08257C54..0x08257C75: both tick words use zero-extended
+    // FILDLL loads and FDIVRP returns live ST(0).
+    return bf2x87::store(bf2x87::div(bf2x87::wide(m_reloadDoneAtTick -
+        static_cast<unsigned int>(WorldPref::getTickCount())),
+        bf2x87::wide(static_cast<unsigned int>(m_template->getReloadTimeTimes30()))));
+#else
     return static_cast<float>(
                static_cast<int>(m_reloadDoneAtTick) - WorldPref::getTickCount()) /
            static_cast<float>(m_template->getReloadTimeTimes30());
+#endif
 }
 
 float AmmoComp::getTotalReloadTimeLeftInPercent() const

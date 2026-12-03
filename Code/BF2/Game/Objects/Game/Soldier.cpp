@@ -18,6 +18,7 @@
 #include "../Item.h"                       // IItemObject faces - addItem / enableItem / setActiveWeapon
 #include "../GenericFireArmTemplate.h"     // isSelectable / the gas-mask + NVG device flags
 #include "../Weapons/GenericFireArm.h"     // primary-vtable firearm calls
+#include <typeinfo>
 #include "../IItemTemplate.h"              // addWeapon's default-weapon match
 #include "../../../Core/Debug.h"           // the four attested Soldier.cpp Debug lines
 #include "../../../Scene/Object/ObjectUtil.h"   // world::updateFlagsRecursive
@@ -3542,6 +3543,23 @@ float Soldier::getPitchRecoil()
     return weaponGetPitchRecoil(weapon);                        // +0xF8
 }
 
+#if DEDICATED && !defined(_MSC_VER)
+bf2x87::Real Soldier::getRecoilExtended(bool pitch)
+{
+    // ELF 0x081AF120/0x081AF190 forward the weapon result without a store.
+    if (m_activeItemIndex==-1) return bf2x87::wide(0);
+    IObject* item=getItem(m_activeItemIndex);
+    if (!item) return bf2x87::wide(0);
+    auto* weapon=static_cast<IWeaponObject*>(item->queryInterface(IID_IWeaponObject));
+    if (!weaponHasRecoil(weapon)) return bf2x87::wide(0);
+    // [CHOSEN, not recovered] Native width dispatch; GenericFireArm is the
+    // shipped weapon implementation. Preserve the float API for other types.
+    if (typeid(*weapon)==typeid(GenericFireArm))
+        return static_cast<GenericFireArm*>(weapon)->getRecoilExtended(pitch);
+    return bf2x87::wide(pitch ? weapon->getPitchRecoil() : weapon->getYawRecoil());
+}
+#endif
+
 // Returns the configured movement speed for speedState; 7 selects the current state.
 // Requires a valid table index. An occupied soldier in pose 1 also applies the mouse-speed modifier.
 float Soldier::getSoldierSpeed(int speedState) const
@@ -4136,14 +4154,26 @@ void Soldier::handlePlayerInput(IPlayer* player, const io::PlayerInput& input,
         lookY *= mouseSpeedMod;
     }
 
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0x081A8F81..0x081A8FD0: yaw spills across pitch query;
+    // pitch's FSTS copy does not narrow the following angle addition.
+    const float yawDelta=bf2x87::store(bf2x87::add(getRecoilExtended(false),bf2x87::wide(lookX)));
+    const auto pitchDeltaRegister=bf2x87::add(getRecoilExtended(true),bf2x87::wide(lookY));
+    const float pitchDelta=bf2x87::store(pitchDeltaRegister);
+#else
     const float yawDelta   = getYawRecoil()   + lookX;
     const float pitchRecoil = getPitchRecoil();
     const float pitchDelta = pitchRecoil + lookY;
+#endif
     // BF2.exe 0x5AE335..0x5AE72B (ledger N2 17b) feeds the Falcon's "Recoil" force here; it needs a
     // device (archived, Code/Archive/NovintFalcon).
     m_pitchDeltaThisTick = pitchDelta;                                // +0x298
     m_yawDeltaThisTick = yawDelta;                                    // +0x294
+#if DEDICATED && !defined(_MSC_VER)
+    m_lookUpDownAngle=bf2x87::store(bf2x87::add(pitchDeltaRegister,bf2x87::wide(m_lookUpDownAngle)));
+#else
     m_lookUpDownAngle += pitchDelta;
+#endif
 #if !defined(_WIN32)
     {
         // [TEMP] BF2_LOOK_TRACE=1: per-call pitch inputs (sustained-fire view climb diagnosis).

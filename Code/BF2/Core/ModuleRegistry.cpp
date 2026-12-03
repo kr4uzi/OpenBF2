@@ -6,6 +6,7 @@
 #include <sstream>
 #include <cstdlib>
 #include <cstdio>
+#include "../Platform/FloatPrecision.h"
 #if defined(_MSC_VER)
 #include <intrin.h>
 #endif
@@ -1108,7 +1109,9 @@ void ModuleGame::handleEvent(EventCategory category, unsigned int id, EventNode*
                 const float played =
                     static_cast<ILocalProfileManager*>(g_localProfileManager)->getTotalPlayedTime();   // +0xB4
                 static_cast<ILocalProfileManager*>(g_localProfileManager)->setTotalPlayedTime(
-                    static_cast<float>(WorldPref::getWorldTime() + played));                           // +0xB8
+                    // BF2.exe 0x00410A0A..0x00410A19: FADDS at PC24,
+                    // then the argument store; the double clock load is exact.
+                    bf2fp24::add(WorldPref::getWorldTime(), played));                                  // +0xB8
             }
         }
     }

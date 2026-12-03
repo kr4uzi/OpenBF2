@@ -1123,10 +1123,12 @@ IObject* FireComp::setupProjectile(const Mat4& transform, Vec3& velocity)
         m_firedProjectiles.push_back(object);
         IObject* const rootParent = getRootParent(firearm());
 
-        const Vec3& position = object->getAbsolutePosition();
+        // ELF 0x08263648..0x08263677 / client 0x006214C1..0x006214DF /
+        // dedicated PE 0x005C0861..0x005C087F snapshot before the water query.
+        const Vec3 position = object->getAbsolutePosition();
         const float aboveWater = position.y
             - static_cast<IHeightmapCluster*>(heightmapCluster)
-                ->getHeightInWorldCoords(position.x, position.z);
+                ->getWaterLevelInWorldCoords(position.x, position.z);
         if (aboveWater < 0.0f)
         {
             // Both ports fetch and copy the transformation here even though the copied value is
@@ -1134,17 +1136,53 @@ IObject* FireComp::setupProjectile(const Mat4& transform, Vec3& velocity)
             const Mat4 underwaterTransform = object->getAbsoluteTransformation();
             (void)underwaterTransform;
 
-            const float speed = std::sqrt(
-                velocity.x * velocity.x
-                + velocity.y * velocity.y
-                + velocity.z * velocity.z);
-            const float underwaterSpeed =
-                projectile->getWaterVelocityDecreaseMod() * speed;
-
-            normalizeAxis(velocity.x, velocity.y, velocity.z);
+#if DEDICATED && !defined(_MSC_VER)
+            using namespace bf2x87;
+            // ELF 0x08263784..0x082637AE: FSQRT stays extended until
+            // the speed store across getWaterVelocityDecreaseMod. Only its
+            // unordered fallback calls sqrtf with a float argument/result.
+            auto lanes = projectile_frame::load(velocity);
+            auto length = add(add(mul(lanes.x,lanes.x),mul(lanes.y,lanes.y)),mul(lanes.z,lanes.z));
+            auto root = squareRoot(length);
+            if (isNaN(root)) root=wide(::sqrtf(store(length)));
+            const float speed=store(root);
+            const float underwaterSpeed=store(mul(wide(projectile->getWaterVelocityDecreaseMod()),wide(speed)));
+            // 0x082637DF..0x0826385F / 0x0826424A..0x082642AC:
+            // recompute length after the virtual query. Normalized lanes
+            // remain live through the final underwater-speed multiplications;
+            // FSTS copies of those lanes do not narrow them.
+            lanes=projectile_frame::load(velocity);
+            length=add(add(mul(lanes.x,lanes.x),mul(lanes.y,lanes.y)),mul(lanes.z,lanes.z));
+            if (!quietGreater(wide(FLT_EPSILON),bf2x87::abs(sub(length,wide(1)))))
+            {
+                if (quietGreater(wide(FLT_EPSILON),bf2x87::abs(length)))
+                    lanes={wide(0),wide(0),wide(0)};
+                else
+                {
+                    root=squareRoot(length);
+                    if (isNaN(root)) root=wide(::sqrtf(store(length)));
+                    const auto inverse=div(wide(1),root);
+                    lanes={mul(lanes.x,inverse),mul(lanes.y,inverse),mul(lanes.z,inverse)};
+                }
+            }
+            velocity=projectile_frame::stored({mul(lanes.x,wide(underwaterSpeed)),
+                mul(lanes.y,wide(underwaterSpeed)),mul(lanes.z,wide(underwaterSpeed))});
+#else
+            // Client 0x0062151D..0x00621557 / dedicated PE
+            // 0x005C08BD..0x005C08F7: store squared length across
+            // the modifier query, FSQRT, live multiply, then store speed.
+            const auto lanes=projectile_frame::load(velocity);
+            const float length=projectile_frame::store(projectile_frame::add(
+                projectile_frame::add(projectile_frame::mul(lanes.x,lanes.x),
+                    projectile_frame::mul(lanes.y,lanes.y)),projectile_frame::mul(lanes.z,lanes.z)));
+            const float modifier=projectile->getWaterVelocityDecreaseMod();
+            const float underwaterSpeed=projectile_frame::store(projectile_frame::mul(
+                projectile_frame::Real(modifier),projectile_frame::squareRoot(projectile_frame::Real(length))));
+            projectile_frame::normalisePe(velocity);
             velocity.x *= underwaterSpeed;
             velocity.y *= underwaterSpeed;
             velocity.z *= underwaterSpeed;
+#endif
             projectile->setUnderWater(-aboveWater);
         }
 

@@ -36,6 +36,13 @@ extern IBase* heightmapCluster;                              // ds:0x8ABAF24 - C
 
 namespace {
 #if DEDICATED && !defined(_MSC_VER)
+    float trackRotationRatio(float rotation, float maximum)
+    {
+        // ELF 0x082A0BFB loads zero; the three FUCOMPI tests consume
+        // their other operands. That zero is still ST(1) at 0x082A0C53.
+        return bf2x87::quietGreater(bf2x87::wide(maximum),bf2x87::wide(0))
+            ? bf2x87::store(bf2x87::div(bf2x87::wide(rotation),bf2x87::wide(maximum))) : 0.0f;
+    }
     // ELF 0x082A1108..0x082A1133: CVTSI2SS stores the clamped count;
     // the quotient stays extended until the speed-limit product is stored.
     float trackTurnLimit(float sum, int count, float speed)
@@ -63,6 +70,26 @@ namespace {
         return {store(add(wide(acceleration.x),wide(0))),
                 store(add(wide(turn),wide(acceleration.y))),
                 store(add(wide(0),wide(acceleration.z)))};
+    }
+
+    struct TrackTurnResult { float threshold, turn; bool applied; };
+    struct TrackTurnFields { float acceleration, sum; int count; };
+    template<class Node, class Reload>
+    TrackTurnResult applyTrackTurn(float ratio, float sum, int count,
+        float speedLimit, float input, Node& node, Reload reload)
+    {
+        // Reload the template pointer and friction fields after the query.
+        TrackTurnResult result{trackTurnLimit(sum,count,speedLimit),0.0f,false};
+        if (bf2x87::quietGreater(bf2x87::wide(result.threshold),
+                bf2x87::abs(bf2x87::wide(node.getRotationalSpeed().y))))
+        {
+            const TrackTurnFields fields=reload();
+            result.turn = trackTurn(ratio,fields.acceleration,fields.sum,fields.count,input);
+            const Vec3 next = addTrackTurn(node.getRotationalAcceleration(),result.turn);
+            node.setRotationalAcceleration(next);
+            result.applied = true;
+        }
+        return result;
     }
 #endif
     // in image order. The debug/show pair and brake-only values are retained by the
@@ -204,8 +231,12 @@ void Engine::handleUpdate(float dt, unsigned int flags)
     // MSVC-layout counterpart at +0x238. Using m_minRotation.x here made the authored positive
     // tank yaw range (`setMaxRotation 1/0/1`) normalize to zero and disabled both differential
     // track RPM and the direct tracked-turn acceleration below.
+#if DEDICATED && !defined(_MSC_VER)
+    xRotationRatio = trackRotationRatio(m_currentRotation.x,m_template->m_maxRotation.x);
+#else
     if (m_template->m_maxRotation.x > 0.0f)
         xRotationRatio = m_currentRotation.x / m_template->m_maxRotation.x;
+#endif
 
     if ((flags & 4u) == 0 && m_soundInput > 0.0f)
     {
@@ -245,15 +276,10 @@ void Engine::handleUpdate(float dt, unsigned int flags)
     if (tracked && std::fabs(nextInput) > 0.01f && (m_trackContact & 3u) == 3u)
     {
 #if DEDICATED && !defined(_MSC_VER)
-        const float limit = trackTurnLimit(m_dword210,m_dword214,m_template->m_trackTurnSpeed);
-        if (bf2x87::quietGreater(bf2x87::wide(limit),
-                bf2x87::abs(bf2x87::wide(physicsNode->getRotationalSpeed().y))))
-        {
-            const float turn = trackTurn(xRotationRatio,m_template->m_trackTurnAcceleration,
-                                         m_dword210,m_dword214,nextInput);
-            const Vec3 acceleration = addTrackTurn(physicsNode->getRotationalAcceleration(),turn);
-            physicsNode->setRotationalAcceleration(acceleration);
-        }
+        applyTrackTurn(xRotationRatio,m_dword210,m_dword214,m_template->m_trackTurnSpeed,
+            nextInput,*physicsNode,[this] {
+                return TrackTurnFields{m_template->m_trackTurnAcceleration,m_dword210,m_dword214};
+            });
 #else
         const int contactCount = m_dword214 < 1 ? 1 : m_dword214;
         const float meanFriction = m_dword210 / static_cast<float>(contactCount);

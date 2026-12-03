@@ -740,16 +740,46 @@ outside that inventory except for the tracked-turn computation below.
 An equal verdict concerns the local arithmetic and explicit stores, not all
 transitive callees, host libm results or an unspilled x87 return crossing a native
 float API. Native public float returns still materialize at their API width.
+Nonvirtual native companions preserve the inspected soldier recoil chain through
+the weapon and soldier forwarding methods. Input yaw spills across the pitch query;
+the pitch member copy leaves the value live for the angle addition. First-person
+animation keeps recoil, time-step and spring products live through displacement
+addition. The native dispatch recognizes the shipped component/weapon classes and
+keeps other implementations on their declared float API; existing virtual slots
+and layouts are unchanged. Projectile lifetime also has an extended companion.
+The [extended-return audit](tracks/bf2/extended-returns.csv) records caller addresses,
+stores and remaining indirect-caller coverage gaps for lifetime and maximum deviation.
 
 The audit now records ELF, client PE and dedicated PE states separately. Fifteen
 previously deferred ELF arithmetic paths have native dedicated transcriptions;
-their retail replay is pending and fourteen remain deferred. The PE arms of those
-paths are unchanged and have not been inspected in this pass. Fire/MultiFire
+three more now cover projectile setup, thrown launch and weapon recoil updates.
+Their retail replay is pending and eleven paths remain deferred, including the
+force/camera remainder of recoil post-fire. Its timers are transcribed separately.
+The PE underwater setup arithmetic was inspected and corrected. The inspected
+PE zipline-radius, detonation-script rotation and debug ballistic paths still
+differ from the source; the per-image arithmetic table records those boundaries.
+Most other PE arms still need comparison. Fire/MultiFire
 origins and collision normals reuse `ProjectileFrame.h` only where the live
 length, inverse and near-one spill match. Ammo's total reload percentage computes
 its ratio before checking auto-reload, adds zero-extended tick words in the
 denominator, then reloads the deadline and clock for an unsigned expiry test.
 Soldier deviation preserves the live accumulator comparisons and final sum.
+Its nonvirtual `getMaxDeviationExtended` companion exposes the ELF register return
+for native dedicated consumers and replay. The original float API narrows explicitly;
+this does not complete the indirect-caller audit. The arithmetic table also records
+all 27 single-operation functions previously omitted from the sweep, including
+signedness, integer conversion stores and live comparisons. Return boundaries that
+still narrow are identified separately from equal stored outputs.
+
+The team-kill window subtracts the float launch time from the exact double clock:
+extended in the ELF, PC53 in the dedicated PE and PC24 in the client PE. Client
+projectile timing and the played-time update share `Platform/FloatPrecision.h`.
+It rounds a double sum to odd before conversion to float, avoiding a second
+ties-to-even rounding at a binary32 midpoint. The numeric-only
+`bf2_client_float_check` compares this with PC24 x87 instructions on Intel hosts.
+Projectile setup snapshots position before querying water level, rather than
+terrain height. ELF normalization keeps the scaled lanes live through the
+underwater-speed products; both PE normalizers store those lanes first.
 
 The [component replay table](tracks/bf2/retail-seams.csv) describes field access,
 clock/global inputs, inspected virtual slots and remaining fixture work. Accessors
@@ -762,14 +792,25 @@ barrel-origin method. `ProjectileLifetimeFixture::objectTemplate()`
 exposes its real projectile template. The node argument observer can be reset
 and counts calls since reset. Reset it after initial physics setup. These seams
 do not establish gameplay reach or retail equivalence without replay.
+`component_callbacks.h` supplies typed, test-controlled responses for cooling's
+game-logic server query, linked-ammo writes and replenishing ability queries.
+Every unrelated virtual call diagnoses and aborts. The replenishing fixture owns
+its real template/component; the test sets magazines and template fields with
+the existing typed accessors. The cooling fixture restores the previous global
+game-logic pointer on destruction. Full player/pose/target orchestration remains
+outside these narrow callback fixtures.
 
 The native dedicated tracked-turn arm stores its speed threshold before querying
 physics, then reloads the friction sum/count and template acceleration. It keeps
 `(rotationRatio * acceleration) * (sum / float(count))` extended until the signed
 turn store, and adds all three lanes of Vec3(0,turn,0). The `tracked_friction`
 replay seam accepts pre-query and post-query field snapshots with their ELF
-offsets and exposes the stored vector. It isolates this arithmetic, not the
-rest of Engine::handleUpdate or a live physics callback.
+offsets and calls the same ratio and composition helpers as `Engine::handleUpdate`.
+It exposes the stored ratio, threshold and turn, final vector and the speed/get/set
+node call order. The original guard compares maximum rotation X with zero: the
+earlier zero load survives the three angle comparisons on the x87 stack.
+The surrounding engine update, contact/input gates and a real physics callback
+remain outside this seam.
 
 The replay projectile fixture observes `postMessage` arguments before forwarding
 to the real queue and records node speed before the real clamp and snap. Its fire

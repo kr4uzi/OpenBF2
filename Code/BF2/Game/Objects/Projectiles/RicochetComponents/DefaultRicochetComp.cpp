@@ -1,6 +1,7 @@
 // Ricochet decisions use a random stream separate from penetration.
 
 #include "DefaultRicochetComp.h"
+#include "../../../../Platform/FloatPrecision.h"
 #include "../../../../Core/RandomSample.h"
 
 #include <cfloat>       // FLT_EPSILON
@@ -287,9 +288,12 @@ bool DefaultRicochetComp::ricochet(const Vec3& impactOffset,
 #if DEDICATED && !defined(_MSC_VER)
     const float remaining = bf2x87::store(bf2x87::sub(bf2x87::wide(total),
         bf2x87::wide(static_cast<float>(WorldPref::getWorldTime()))));
-#else
-    // Both PE images subtract the unspilled double world-time return.
+#elif DEDICATED
+    // Dedicated PE subtracts at PC53.
     const float remaining = static_cast<float>(static_cast<double>(total) - WorldPref::getWorldTime());
+#else
+    // BF2.exe 0x0061A57A: one PC24 subtraction of exact double loads.
+    const float remaining = bf2fp24::sub(total, WorldPref::getWorldTime());
 #endif
     objectManager->postMessage(projectile, static_cast<TemplateMessage>(29), remaining);
 
