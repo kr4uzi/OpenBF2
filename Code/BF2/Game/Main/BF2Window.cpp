@@ -2,7 +2,7 @@
 
 #include "BF2Window.h"
 
-#if DEDICATED
+#if DEDICATED && !defined(_WIN32)
 namespace dice { namespace hfe {
 // ELF 0x081414C0/D0 and 0x081414E0/F0/1500: vptr only; deleting dtor frees this.
 BF2Window::BF2Window() {}

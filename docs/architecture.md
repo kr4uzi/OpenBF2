@@ -913,10 +913,16 @@ follow the PE's continuable-error flow: Windows keeps its thread id, message box
 conditional fault; macOS keeps its numeric thread-id API and reports to stderr before
 the conditional fault. No game image links the Memory image.
 
-The dedicated `BF2Window` is a standalone class with a destructor, `open`, `resize` and
+The ELF dedicated `BF2Window` is a standalone class with a destructor, `open`, `resize` and
 `toggleFullscreenStyle`; it has no `Window` base or handle setter. Its methods have no
 effects and `open` returns true. The client keeps its stateful `Window` base, using the
 same recovered `open` and `resize` names for the engine-specific methods.
+No `BF2Window` implementation or vtable is attested in the Windows dedicated PE. Its engine
+initializes the window field to null (0x403FA7), while its message pump retains a
+null-guarded focus call through slot +0x08 and input-manager update through +0x18
+(0x401350..0x401371). That image uses a `Window` pointer for this field/accessor;
+the source-level type is inferred from the surviving dispatch, not an attested
+dedicated `BF2Window` inheritance relationship. Client declarations stay unchanged.
 
 `FileManager` resolves loose paths and mounted archives. The working directory, mod path,
 archive order, and level directory all affect lookup. Diagnose a missing command or resource

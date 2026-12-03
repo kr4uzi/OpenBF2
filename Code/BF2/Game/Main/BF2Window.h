@@ -1,5 +1,5 @@
-// Client window and engine-specific window subclass. The dedicated BF2Window is
-// standalone and has no window state; dedicated code keeps its window pointer null.
+// Client window and engine-specific window subclass. The ELF dedicated BF2Window
+// is standalone; dedicated code keeps its window pointer null.
 // [INFERRED] BF2Window.cpp placement follows link order.
 // [UNRESOLVED] The base window class's original source location is unknown.
 
@@ -72,6 +72,10 @@ protected:
 };
 
 #if DEDICATED
+// [PLATFORM] ELF vtable 0x08893220 and typeinfo below attest this class.
+// The dedicated PE retains a Window-compatible null field and focus dispatch
+// (0x403FA7 / 0x401350..0x401371); no BF2Window vtable or bodies are attested there.
+#if !defined(_WIN32)
 // ELF 0x08893220: destructor pair, open, resize, toggleFullscreenStyle.
 // Typeinfo 0x0889323C is __class_type_info, with no Window base.
 class BF2Window
@@ -84,6 +88,7 @@ public:
     virtual void resize(int width, int height);
     virtual void toggleFullscreenStyle();
 };
+#endif
 #else
 class BF2Window : public Window
 {
