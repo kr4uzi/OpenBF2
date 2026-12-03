@@ -195,6 +195,7 @@ float SoldierBasedRecoilComp::getRecoil(float recoil)
 
 // .  The ancestor walk starts at the weapon's parent (not the weapon),
 // and the freshly calculated sample precedes both the ring advance and its tick write.
+// BF2.exe 0x006092B0.
 void SoldierBasedRecoilComp::postFire(WeaponFireEvent& event)
 {
     IObject* soldierObject = 0;

@@ -90,6 +90,12 @@ HRESULT WINAPI D3DXDisassembleEffect(ID3DXEffect* pEffect, BOOL EnableColorCode,
     ID3DXBuffer** ppDisassembly);
 HRESULT WINAPI D3DXGetShaderConstantTable(const DWORD* pFunction,
     ID3DXConstantTable** ppConstantTable);
+// Windows SDK entry used by the native x64 single-level DXT1 workaround.
+HRESULT WINAPI D3DXCreateTextureFromFileInMemoryEx(IDirect3DDevice9* pDevice,
+    LPCVOID pSrcData, UINT SrcDataSize, UINT Width, UINT Height, UINT MipLevels,
+    DWORD Usage, D3DFORMAT Format, D3DPOOL Pool, DWORD Filter, DWORD MipFilter,
+    D3DCOLOR ColorKey, D3DXIMAGE_INFO* pSrcInfo, PALETTEENTRY* pPalette,
+    IDirect3DTexture9** ppTexture);
 // SwiffFont's Win32 arms (the native subset builds these matrices inline).
 D3DXMATRIX* WINAPI D3DXMatrixScaling(D3DXMATRIX* pOut, FLOAT sx, FLOAT sy, FLOAT sz);
 D3DXMATRIX* WINAPI D3DXMatrixTranslation(D3DXMATRIX* pOut, FLOAT x, FLOAT y, FLOAT z);
@@ -123,6 +129,7 @@ BF2_D3DX_IMPORT(D3DXCreateSphere, 24)
 BF2_D3DX_IMPORT(D3DXCreateTexture, 32)
 BF2_D3DX_IMPORT(D3DXCreateTextureFromFileExA, 56)
 BF2_D3DX_IMPORT(D3DXCreateTextureFromFileInMemory, 16)
+BF2_D3DX_IMPORT(D3DXCreateTextureFromFileInMemoryEx, 60)
 BF2_D3DX_IMPORT(D3DXCreateTorus, 28)
 BF2_D3DX_IMPORT(D3DXDisassembleEffect, 12)
 BF2_D3DX_IMPORT(D3DXFillTexture, 12)

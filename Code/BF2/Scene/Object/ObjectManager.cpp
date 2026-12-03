@@ -11,10 +11,7 @@
 
 #include "ObjectManager.h"
 #include "../../Game/Objects/GeometryPartAccess.h"   // named geometry operations (non-MSVC)
-#if defined(BF2_STATIC_PLUGINS) && !defined(_MSC_VER)
-// [CHOSEN, not recovered] One native scale-interface declaration in every image.
 #include "../../Geom/IScaleable.h"
-#endif
 #if defined(BF2_STATIC_PLUGINS) && !defined(_MSC_VER)
 // [CHOSEN, not recovered] Native static geometry tables retain PE slot order.
 #include "../../Geom/NativeGeometrySlots.h"
@@ -85,21 +82,57 @@ extern IBase* g_renderer;
 
 namespace world {
 
+// ELF 0x083128D0 returns fldz without reading the object.
+float ObjectManager::getObjectIntensity(IObject*)
+{
+    return 0.0f;
+}
+
+// ELF 0x08313090 computes all five points before appending them. The direction is not
+// normalized, and neither input nor the existing output elements are changed.
+void ObjectManager::getSamplePoints(Vec3& direction, Vec3& origin, float distance,
+                                     std::vector<Vec3>& out)
+{
+    Mat4 rotation = {{1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1}};
+    const Vec3 scaled = {
+        static_cast<float>((static_cast<long double>(direction.x) * distance) * 1.1f),
+        static_cast<float>((static_cast<long double>(direction.y) * distance) * 1.1f),
+        static_cast<float>((static_cast<long double>(direction.z) * distance) * 1.1f)
+    };
+    const auto sample = [&]() -> Vec3 {
+        return Vec3{
+            static_cast<float>((static_cast<long double>(rotation.m[0]) * scaled.x +
+                static_cast<long double>(rotation.m[4]) * scaled.y +
+                static_cast<long double>(rotation.m[8]) * scaled.z) + origin.x),
+            static_cast<float>((static_cast<long double>(rotation.m[1]) * scaled.x +
+                static_cast<long double>(rotation.m[5]) * scaled.y +
+                static_cast<long double>(rotation.m[9]) * scaled.z) + origin.y),
+            static_cast<float>((static_cast<long double>(rotation.m[2]) * scaled.x +
+                static_cast<long double>(rotation.m[6]) * scaled.y +
+                static_cast<long double>(rotation.m[10]) * scaled.z) + origin.z)
+        };
+    };
+    setRotateYDeg(rotation, -22.5f);
+    const Vec3 first = sample();
+    setRotateYDeg(rotation, -13.5f);
+    const Vec3 second = sample();
+    setRotateYDeg(rotation, -4.5f);
+    const Vec3 third = sample();
+    setRotateYDeg(rotation, 4.5f);
+    const Vec3 fourth = sample();
+    setRotateYDeg(rotation, 13.5f);
+    const Vec3 fifth = sample();
+    out.push_back(first);
+    out.push_back(second);
+    out.push_back(third);
+    out.push_back(fourth);
+    out.push_back(fifth);
+}
+
 void setBoundRadiusIsDirty(IObject* object); // 0x831B870, implemented in Scene/Object/Object.cpp
 extern IBase* heightmapCluster;              // ds:0x8ABAF24, defined in Core/Globals.cpp
 
 namespace {
-
-#if defined(BF2_STATIC_PLUGINS) && !defined(_MSC_VER)
-using IScaleable = geom::IScaleable;
-#else
-class IScaleable : public IBase
-{
-public:
-    virtual void setScale(const Vec3&) = 0;       // +0x10
-    virtual const Vec3& getScale() const = 0;     // +0x14
-};
-#endif
 
 // IGeometry remains opaque. Its destructor adds one table entry on Itanium.
 inline geom::IGeometryTemplate* geometryTemplate(IBase* geometry)
@@ -255,9 +288,10 @@ inline bool hasNonIdentityScale(IObject* object)
     IBase* geometry = static_cast<IBase*>(object_detail::LayoutAccess::geometry(object));
     if (!geometry || !geometryTemplate(geometry)->isLoaded())
         return false;
-    IScaleable* scaleable = static_cast<IScaleable*>(geometry->queryInterface(geom::IID_IScaleable));
+    geom::IScaleable* scaleable = static_cast<geom::IScaleable*>(geometry->queryInterface(geom::IID_IScaleable));
     if (!scaleable)
         return false;
+    // ELF 0x8312BB9/0x8312CD0 and PE 0x72181D/0x7218B7 call the getter at +0x14.
     const Vec3& scale = scaleable->getScale();
     return std::fabs(scale.x - 1.0f) > 0.00000011920929f
         || std::fabs(scale.y - 1.0f) > 0.00000011920929f
@@ -1531,6 +1565,7 @@ void ObjectManager::getObjectsFromGridRendInternal(std::vector<IObject*>& out,
     }
 }
 
+// ELF 0x08316320.
 void ObjectManager::addChildrenRend(const std::vector<IObject*>& in,
                                     std::vector<IObject*>& out,
                                     LocalBoundingBox* bounds,
@@ -1558,6 +1593,7 @@ void ObjectManager::addChildrenRend(const std::vector<IObject*>& in,
     }
 }
 
+// ELF 0x08316590.
 void ObjectManager::addChildrenRend(IObject* object,
                                     std::vector<IObject*>& out,
                                     LocalBoundingBox* bounds,

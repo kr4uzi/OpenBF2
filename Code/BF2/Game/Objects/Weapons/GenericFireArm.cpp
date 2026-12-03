@@ -63,6 +63,9 @@ namespace hfe {
 
 namespace world {
 
+// ELF 0x08254FA0: the firearm template performs no initialization here.
+void GenericFireArmTemplate::templateInitialize() {}
+
 // ds:0x8ABAF24 (ELF) / dword_899500 (PE), published by Core/Globals.cpp.
 extern IBase* heightmapCluster;
 
@@ -1435,6 +1438,7 @@ bool GenericFireArm::checkAreaToFireZipline(Soldier* soldier,
 // .  The complete dispatcher.  WeaponFireEvent is the exact 0x3C-byte POD passed
 // to every component's common +0x38 slot.  Retail deliberately leaves its padding and the sound-
 // only maximum word untouched until those arms need them.
+// BF2.exe 0x005E28D0.
 void GenericFireArm::postFire(FireState requestedState,
                               int fireCount,
                               int dummyShots,

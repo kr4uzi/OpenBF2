@@ -22,13 +22,17 @@ class AlphaFadeEffectTypeDescriptor : public TypeDescriptor
 public:
     AlphaFadeEffectTypeDescriptor() : TypeDescriptor("dice::meme::AlphaFadeEffect") {}
     TypeDescriptor* getBaseType() override { return Effect::getClassType(); }
+    // BF2.exe 0x00835810
     RuntimeObject* create() override
     {
         void* allocation = ::operator new(sizeof(AlphaFadeEffect));
         return allocation ? new(allocation) AlphaFadeEffect : nullptr;
     }
+    // BF2.exe 0x008354C0
     void addInstance() override { ++alphaFadeEffectInstances; }
+    // BF2.exe 0x008354D0
     void removeInstance() override { --alphaFadeEffectInstances; }
+    // BF2.exe 0x008354E0
     int getInstanceCount() override { return alphaFadeEffectInstances; }
     unsigned int getInstanceSize() override { return sizeof(AlphaFadeEffect); }
 };
@@ -73,6 +77,7 @@ void multiplyAlpha(float* alpha, const float* factor)
 }
 }
 
+// BF2.exe 0x008355D0
 TypeDescriptor* AlphaFadeEffect::getClassType()
 {
     static AlphaFadeEffectTypeDescriptor type;
@@ -85,6 +90,7 @@ namespace {
 TypeDescriptor* const registeredAlphaFadeEffectType = AlphaFadeEffect::getClassType();
 }
 
+// BF2.exe 0x00834F10
 bool AlphaFadeEffect::drawCharacter(System* system, int character, FontHandle font,
                                     int elementIndex, Quad* quad, RenderContext* context)
 {
@@ -94,6 +100,7 @@ bool AlphaFadeEffect::drawCharacter(System* system, int character, FontHandle fo
         multiplyAlpha(&corner.color.a, &context->field18);
     return Effect::drawCharacter(system, character, font, elementIndex, quad, context);
 }
+// BF2.exe 0x00834F70
 bool AlphaFadeEffect::drawTexture(System* system, TextureHandle texture, Quad* quad,
                                   RenderContext* context)
 {

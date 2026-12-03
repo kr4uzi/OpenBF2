@@ -533,12 +533,14 @@ IObjectComponent* ThrownFireCompTemplate::createComponent()
     return new ThrownFireComp(this);
 }
 
+// BF2.exe 0x0060CAD0.
 void ThrownFireCompTemplate::setFireLaunchDelaySoft(float value)
 {
     m_fireLaunchDelaySoft = value;
     m_fireLaunchDelaySoftTimes30 = static_cast<int>(value * 30.0f);
 }
 
+// BF2.exe 0x0060CAD0.
 void ThrownFireCompTemplate::setShowWeaponAfterReloadDelay(float value)
 {
     m_showWeaponAfterReloadDelay = value;

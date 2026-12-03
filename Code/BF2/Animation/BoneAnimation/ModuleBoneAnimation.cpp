@@ -167,28 +167,26 @@ float abGetAnimLength(const std::string& n) { return getActiveBundle()->getAnima
 float abGetEventStart(const std::string& n) { return getActiveBundle()->getEventStartTime(n); }
 
 // Returns the active trigger of the required type; the base trigger type accepts any subclass.
+// ELF 0x088187D0: the manager selector is called again after the null test.
+anim::Trigger* getActiveTrigger(anim::Trigger::TriggerType type)
+{
+    return getActiveTriggerManager() ? getActiveTriggerManager()->getActiveTriggerPtr(type) : 0;
+}
 anim::Trigger* activeTrigger()
 {
-    anim::TriggerManager* m = getActiveTriggerManager();
-    return m ? m->getActiveTriggerPtr(anim::Trigger::TRIGGERTYPE_BASE) : 0;
+    return getActiveTrigger(anim::Trigger::TRIGGERTYPE_BASE);
 }
 anim::MovementTrigger* activeMovementTrigger()
 {
-    anim::TriggerManager* m = getActiveTriggerManager();
-    return m ? static_cast<anim::MovementTrigger*>(
-                   m->getActiveTriggerPtr(anim::Trigger::TRIGGERTYPE_MOVEMENT)) : 0;
+    return static_cast<anim::MovementTrigger*>(getActiveTrigger(anim::Trigger::TRIGGERTYPE_MOVEMENT));
 }
 anim::IdleTrigger* activeIdleTrigger()
 {
-    anim::TriggerManager* m = getActiveTriggerManager();
-    return m ? static_cast<anim::IdleTrigger*>(
-                   m->getActiveTriggerPtr(anim::Trigger::TRIGGERTYPE_IDLE)) : 0;
+    return static_cast<anim::IdleTrigger*>(getActiveTrigger(anim::Trigger::TRIGGERTYPE_IDLE));
 }
 anim::MessageTrigger* activeMessageTrigger()
 {
-    anim::TriggerManager* m = getActiveTriggerManager();
-    return m ? static_cast<anim::MessageTrigger*>(
-                   m->getActiveTriggerPtr(anim::Trigger::TRIGGERTYPE_MESSAGE)) : 0;
+    return static_cast<anim::MessageTrigger*>(getActiveTrigger(anim::Trigger::TRIGGERTYPE_MESSAGE));
 }
 
 // Returns the active trigger's virtual type name.
@@ -276,7 +274,7 @@ BF2_CONSOLE_METHOD_2_RET_ACTIVE(createTrigger, animSysCreateTrigger, anim::Trigg
                                 getActiveTriggerManager() != 0, std::string, std::string, kBoneAnimConsoleTag)
 BF2_CONSOLE_METHOD_0_ACTIVE(deleteActiveTrigger, animSysDeleteActiveTrigger, getActiveTriggerManager() != 0, kBoneAnimConsoleTag)
 BF2_CONSOLE_METHOD_0_RET_ACTIVE(listTriggers, animSysListTriggers, std::string, getActiveTriggerManager() != 0, kBoneAnimConsoleTag)
-BF2_CONSOLE_METHOD_0_RET_ACTIVE(listTriggerTypes, animSysListTriggerTypes, std::string, true, kBoneAnimConsoleTag)
+BF2_CONSOLE_METHOD_0_RET_STATIC_ACTIVE(listTriggerTypes, animSysListTriggerTypes, std::string, true, kBoneAnimConsoleTag)
 BF2_CONSOLE_PROPERTY_FN(activeTrigger, std::string, getActiveTriggerManager() != 0,
                         getActiveTriggerManager()->getActiveTrigger(),
                         animSysSetActiveTrigger, kBoneAnimConsoleTag)

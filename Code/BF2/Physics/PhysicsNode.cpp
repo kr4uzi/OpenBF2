@@ -190,12 +190,14 @@ const Vec3& PhysicsNode::getRotationalSpeed() const
     return m_rotationalSpeed;
 }
 
+// BF2.exe 0x00682E20.
 void PhysicsNode::setRotationalSpeed(const Vec3& v)
 {
     m_rotationalSpeed = v;
     snapSmall(m_rotationalSpeed);
 }
 
+// BF2.exe 0x00682D90.
 void PhysicsNode::addRotationalSpeed(const Vec3& v)
 {
     m_rotationalSpeed.x += v.x; m_rotationalSpeed.y += v.y; m_rotationalSpeed.z += v.z;
@@ -208,6 +210,7 @@ void PhysicsNode::setRotationalAcceleration(const Vec3& v)
     snapSmall(m_rotationalAcceleration);
 }
 
+// BF2.exe 0x00682EA0.
 void PhysicsNode::setPositionalFriction(const Vec3& v)
 {
     m_positionalFriction = v;
@@ -526,6 +529,7 @@ const Vec3& PhysicsNode::getRotationalAcceleration() const { return m_rotational
 const Vec3& PhysicsNode::getPositionalFriction() const     { return m_positionalFriction; }
 const Vec3& PhysicsNode::getRotationalFriction() const     { return m_rotationalFriction; }
 
+// BF2.exe 0x00683030.
 void PhysicsNode::setDragOffset(const Vec3& v)             { m_dragOffset = v; }
 const Vec3& PhysicsNode::getDragOffset() const             { return m_dragOffset; }
 void PhysicsNode::setDragModifier(const Vec3& v)           { m_dragModifier = v; }
@@ -670,6 +674,7 @@ IPhysicsNode* PhysicsNode::getRootNode()
 
 const Vec3& PhysicsNode::getAngularIntegrationVelocity() const { return m_angularIntegrationVelocity; }
 void PhysicsNode::setAngularIntegrationVelocity(const Vec3& v) { m_angularIntegrationVelocity = v; }
+// BF2.exe 0x006830E0.
 void PhysicsNode::setLocalAngularSpeed(const Vec3& v)          { m_localAngularSpeed = v; }
 const Vec3& PhysicsNode::getLocalAngularSpeed() const          { return m_localAngularSpeed; }
 

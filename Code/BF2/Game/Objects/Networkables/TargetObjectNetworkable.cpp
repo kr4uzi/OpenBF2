@@ -45,6 +45,7 @@ IBase* TargetObjectNetworkable::create(unsigned int iid, IBase* outer)
 }
 
 // Inlined into both shipped factories.
+// BF2.exe 0x0054D609.
 TargetObjectNetworkable::TargetObjectNetworkable()
     : m_refCount(1)
     , m_baselines(0)

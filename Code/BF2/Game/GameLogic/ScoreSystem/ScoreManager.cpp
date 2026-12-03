@@ -70,6 +70,81 @@ int& teamInt(unsigned char* team, unsigned int offset)
 
 } // anonymous namespace
 
+// ELF 0x08105DA0. History uses sign + three magnitude bits, independently of the
+// wider live score replication codec. Rounds won (+0x88) and scratch are omitted.
+bool TeamScore::writeStateToStream(io::BitStream* stream)
+{
+    const auto writeScore = [stream](int value) {
+        const unsigned int sign = value < 0 ? 1u : 0u;
+        stream->writeBits(&sign, 1);
+        const unsigned int magnitude = value < 0
+            ? 0u - static_cast<unsigned int>(value) : static_cast<unsigned int>(value);
+        stream->writeBits(&magnitude, 3);
+    };
+    writeScore(m_block[0]);
+    writeScore(m_block[1]);
+    writeScore(m_block[2]);
+    writeScore(m_block[3]);
+    writeScore(m_block[4]);
+    writeScore(m_block[5]);
+    writeScore(m_block[6]);
+    writeScore(m_block[7]);
+    writeScore(m_block[8]);
+    writeScore(m_block[9]);
+    writeScore(m_block[10]);
+    writeScore(m_block[11]);
+    writeScore(m_block[12]);
+    writeScore(m_tickets);
+    writeScore(m_block[13]);
+    writeScore(m_block[14]);
+    writeScore(m_block[15]);
+    writeScore(m_ticketState);
+    const unsigned int bleed = m_ticketBleed ? 1u : 0u;
+    stream->writeBits(&bleed, 1);
+    if (stream->hasError())
+    {
+        Debug(DebugTypeError, "Game/GameLogic/ScoreSystem/ScoreManager.cpp", 96, "")
+            << "Error writing stateToStream";
+        stream->clearError();
+        return false;
+    }
+    return true;
+}
+
+// ELF 0x08106990. Stores each field immediately, without setters or HUD events.
+bool TeamScore::readStateFromStream(io::BitStream* stream)
+{
+    m_block[0] = readSignedMagnitude(*stream, 4);
+    m_block[1] = readSignedMagnitude(*stream, 4);
+    m_block[2] = readSignedMagnitude(*stream, 4);
+    m_block[3] = readSignedMagnitude(*stream, 4);
+    m_block[4] = readSignedMagnitude(*stream, 4);
+    m_block[5] = readSignedMagnitude(*stream, 4);
+    m_block[6] = readSignedMagnitude(*stream, 4);
+    m_block[7] = readSignedMagnitude(*stream, 4);
+    m_block[8] = readSignedMagnitude(*stream, 4);
+    m_block[9] = readSignedMagnitude(*stream, 4);
+    m_block[10] = readSignedMagnitude(*stream, 4);
+    m_block[11] = readSignedMagnitude(*stream, 4);
+    m_block[12] = readSignedMagnitude(*stream, 4);
+    m_tickets = readSignedMagnitude(*stream, 4);
+    m_block[13] = readSignedMagnitude(*stream, 4);
+    m_block[14] = readSignedMagnitude(*stream, 4);
+    m_block[15] = readSignedMagnitude(*stream, 4);
+    m_ticketState = readSignedMagnitude(*stream, 4);
+    unsigned int bleed = 0;
+    stream->readBits(&bleed, 1);
+    m_ticketBleed = bleed == 1;
+    if (stream->hasError())
+    {
+        Debug(DebugTypeError, "Game/GameLogic/ScoreSystem/ScoreManager.cpp", 131, "")
+            << "Error reading stateToStream";
+        stream->clearError();
+        return false;
+    }
+    return true;
+}
+
 int ScoreManager::getDeath()                  { return m_death; }                  // +0x44
 int ScoreManager::getKill()                   { return m_kill; }                   // +0x48
 int ScoreManager::getAssistKill()             { return m_assistKill; }             // +0x4C

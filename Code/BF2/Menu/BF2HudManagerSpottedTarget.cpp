@@ -251,6 +251,7 @@ void pullHitTowardOrigin(const Vec3& hit, const Vec3& origin, Vec3& output)
 }
 }
 
+// BF2.exe 0x00755870
 bool BF2HudManager::findSpottedTarget(world::IObject*& object, Vec3& position,
                                     float distance, bool vehiclePosition)
 {

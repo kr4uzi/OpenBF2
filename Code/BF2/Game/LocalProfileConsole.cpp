@@ -61,20 +61,30 @@ void consoleGlobalSetNamePrefix(const std::string& value)  { globalSettings()->s
 // case-insensitive, so the scripts' exact spelling does not matter.
 BF2_CONSOLE_OBJECT("LocalProfile", 1, 0)
 
-BF2_CONSOLE_METHOD_1_ACTIVE(setName, consoleProfileSetName,
-                            g_localProfileManager != 0, std::string, kLocalProfileConsoleTag)
-BF2_CONSOLE_METHOD_1_ACTIVE(setNick, consoleProfileSetNick,
-                            g_localProfileManager != 0, std::string, kLocalProfileConsoleTag)
-BF2_CONSOLE_METHOD_1_ACTIVE(setGamespyNick, consoleProfileSetGamespyNick,
-                            g_localProfileManager != 0, std::string, kLocalProfileConsoleTag)
-BF2_CONSOLE_METHOD_1_ACTIVE(setEmail, consoleProfileSetEmail,
-                            g_localProfileManager != 0, std::string, kLocalProfileConsoleTag)
-BF2_CONSOLE_METHOD_1_ACTIVE(setPassword, consoleProfileSetPassword,
-                            g_localProfileManager != 0, std::string, kLocalProfileConsoleTag)
+// BF2.exe 0x00412043, 0x004120C0, 0x00412137.
+BF2_CONSOLE_PROPERTY_FN(setName, std::string, g_localProfileManager != 0,
+                        localProfiles()->getName(), consoleProfileSetName, kLocalProfileConsoleTag)
+// BF2.exe 0x004121AC, 0x00412229, 0x004122A3.
+BF2_CONSOLE_PROPERTY_FN(setNick, std::string, g_localProfileManager != 0,
+                        localProfiles()->getNick(), consoleProfileSetNick, kLocalProfileConsoleTag)
+// BF2.exe 0x00412318, 0x00412395, 0x0041240F.
+BF2_CONSOLE_PROPERTY_FN(setGamespyNick, std::string, g_localProfileManager != 0,
+                        localProfiles()->getGamespyNick(), consoleProfileSetGamespyNick, kLocalProfileConsoleTag)
+// BF2.exe 0x00412484, 0x00412501, 0x0041250D, 0x00412587.
+BF2_CONSOLE_PROPERTY_FN(setEmail, std::string, g_localProfileManager != 0,
+                        localProfiles()->getEmail(), consoleProfileSetEmail, kLocalProfileConsoleTag)
+// BF2.exe 0x004125FC, 0x0041267C, 0x004126BD.
+BF2_CONSOLE_PROPERTY_SETONLY_REQUIRED(setPassword, std::string, g_localProfileManager != 0,
+                                     consoleProfileSetPassword, kLocalProfileConsoleTag)
 BF2_CONSOLE_METHOD_1_ACTIVE(setTotalPlayedTime, consoleProfileSetTotalPlayedTime,
                             g_localProfileManager != 0, float, kLocalProfileConsoleTag)
-BF2_CONSOLE_METHOD_1_ACTIVE(setNumTimesLoggedIn, consoleProfileSetNumTimesLoggedIn,
-                            g_localProfileManager != 0, int, kLocalProfileConsoleTag)
+// BF2.exe 0x00412732, 0x004127A3, 0x004127F0.
+BF2_CONSOLE_PROPERTY_FN(setNumTimesLoggedIn, int, g_localProfileManager != 0,
+                        localProfiles()->getNumTimesLoggedIn(), consoleProfileSetNumTimesLoggedIn, kLocalProfileConsoleTag)
+// BF2.exe constructor 0x412839, executor 0x41288C, gate 0x412501: the manager's +0x40 Boolean result.
+// BF2.exe 0x00412839, 0x0041288C.
+BF2_CONSOLE_METHOD_0_RET_ACTIVE(save, localProfiles()->saveCurrentProfile, bool,
+                                g_localProfileManager != 0, kLocalProfileConsoleTag)
 BF2_CONSOLE_METHOD_4(addDemoBookmark, consoleProfileAddDemoBookmark,
                      g_localProfileManager != 0,
                      std::string, std::string, std::string, std::string, kLocalProfileConsoleTag)

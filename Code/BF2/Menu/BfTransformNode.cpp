@@ -29,8 +29,11 @@ public:
         return allocation ? new(allocation) BfTransformNode : nullptr;
     }
     // Inherited descriptor destruction does not unlink; description is null.
+    // BF2.exe 0x007D33A0
     void addInstance() override { ++bfTransformNodeInstances; }
+    // BF2.exe 0x007D33B0
     void removeInstance() override { --bfTransformNodeInstances; }
+    // BF2.exe 0x007D33C0
     int getInstanceCount() override { return bfTransformNodeInstances; }
     unsigned int getInstanceSize() override { return sizeof(BfTransformNode); }
 };
@@ -148,6 +151,7 @@ BfTransformNode::BfTransformNode() // initialization inline in7D34E0
       m_transformedSize{20.0f, 20.0f}, m_transformedState{1.0f, 1.0f},
       m_xData(nullptr), m_yData(nullptr), m_widthData(nullptr), m_heightData(nullptr) {}
 
+// BF2.exe 0x007D3460
 TypeDescriptor* BfTransformNode::getClassType()
 {
     static BfTransformNodeTypeDescriptor type;
@@ -162,8 +166,10 @@ TypeDescriptor* const registeredBfTransformNodeType = BfTransformNode::getClassT
 
 unsigned int BfTransformNode::getObjectSize() { return sizeof(BfTransformNode); }
 NodeState* BfTransformNode::getState() { return &m_transformedState; }
+// BF2.exe 0x007D3180
 Node*& BfTransformNode::getChild(int index) // 7D3180; all other indices alias next
 { return index == 1 ? m_transformedChild : m_next; }
+// BF2.exe 0x007D2EC0
 void BfTransformNode::setChild(int index, Node* child)
 {
     if (index == 0) m_next = child;
@@ -176,6 +182,7 @@ void BfTransformNode::sampleData(System* system) // inline7D30D1 and7D3126
     if (m_widthData) m_transformedSize.x = m_widthData->getFloat(system);
     if (m_heightData) m_transformedSize.y = m_heightData->getFloat(system);
 }
+// BF2.exe 0x007D3050
 bool BfTransformNode::streamProperties(System* system, Stream* stream)
 {
     // Width/Height stream the local floats; their optional Data links are only sampled.
@@ -189,6 +196,7 @@ bool BfTransformNode::streamProperties(System* system, Stream* stream)
     sampleData(system);
     return true;
 }
+// BF2.exe 0x007D2EF0
 void BfTransformNode::visitChildren(System* system, NodeState* state,
                                   const Rect* bounds, NodeVisitor* visitor)
 {
@@ -198,6 +206,7 @@ void BfTransformNode::visitChildren(System* system, NodeState* state,
     visitor->traverse0x08(system, m_transformedChild, &transformed, &m_transformedState);
     visitor->visit(system, m_next, bounds, state);
 }
+// BF2.exe 0x007D2F60
 void BfTransformNode::paint(System* system, const NodeState* state, const Rect* bounds,
                           const Rect* clip, RenderContext* context)
 {
@@ -218,6 +227,7 @@ void BfTransformNode::paint(System* system, const NodeState* state, const Rect* 
     }
     if (m_next) m_next->paint(system, state, bounds, clip, context);
 }
+// BF2.exe 0x007D31A0
 bool BfTransformNode::update(System* system, const NodeState* state,
                            const Rect* bounds, float delta)
 {
@@ -239,6 +249,7 @@ bool BfTransformNode::update(System* system, const NodeState* state,
         return false;
     return Node::update(system, state, bounds, delta);
 }
+// BF2.exe 0x007D3120
 bool BfTransformNode::updateSelf(System* system, const NodeState*, const Rect*, float)
 {
     sampleData(system);

@@ -14,6 +14,11 @@ namespace dice {
 namespace hfe {
 namespace world {
 
+#if DEDICATED && !defined(_WIN32)
+// ELF 0x08185BE0: serialization terminates immediately through abort.
+bool KitTemplate::makeScript(io::IStream*) { std::abort(); }
+#endif
+
 // Initializes kit defaults, including an unassigned creation index and disabled ability meter.
 // The unidentified word before vehicle mods remains uninitialized.
 KitTemplate::KitTemplate()

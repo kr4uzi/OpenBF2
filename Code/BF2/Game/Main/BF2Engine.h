@@ -138,6 +138,7 @@ public:
     friend class LoadGameLogic;
     friend class SwiffHost;
     friend class AutoRecorder;
+    friend class HealthMonitor; // Reads frameTime directly, as in the original sampler.
     friend class BF2FrameInterpolator;
     // [TEMP] Client startup fixture installs setup without running init.
     friend struct BF2EngineFixture;

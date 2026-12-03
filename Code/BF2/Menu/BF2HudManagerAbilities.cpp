@@ -156,6 +156,7 @@ void beginVehicleCooldown(double now, const float& duration, float& remaining,
 }
 }
 
+// BF2.exe 0x007B22C0
 void BF2HudManager::artillery()
 {
     if (launchArtillery(false)) {
@@ -174,6 +175,7 @@ void BF2HudManager::artillery()
     g_bfSound->playSound(std::string("mapAction"));
 }
 
+// BF2.exe 0x007B2490
 bool BF2HudManager::launchArtillery(bool silent)
 {
     world::IPlayer* player = world::playerManager->getLocalHumanPlayer();
@@ -215,6 +217,7 @@ bool BF2HudManager::launchArtillery(bool silent)
     return true;
 }
 
+// BF2.exe 0x007B2BC0
 bool BF2HudManager::satellite(bool silent)
 {
     if (!isCommanderShown())
@@ -249,6 +252,7 @@ bool BF2HudManager::satellite(bool silent)
     return false;
 }
 
+// BF2.exe 0x007B2860
 bool BF2HudManager::supplies(bool silent)
 {
     if (!hudMap)
@@ -281,6 +285,7 @@ bool BF2HudManager::supplies(bool silent)
     return false;
 }
 
+// BF2.exe 0x007B29D0
 bool BF2HudManager::uav(bool silent)
 {
     if (!hudMap)
@@ -321,6 +326,7 @@ bool BF2HudManager::uav(bool silent)
     return false;
 }
 
+// BF2.exe 0x007B2660
 bool BF2HudManager::vehicleDrop(bool silent)
 {
     if (!hudMap || !(m_field2d0 > 0.0f))

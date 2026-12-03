@@ -16,6 +16,9 @@ namespace dice {
 namespace hfe {
 namespace world {
 
+void implicitEulerSpring(float& position, float& velocity, float dt, float stiffness,
+                         float damping, float initialPosition, float initialVelocity);
+
 class Camera : public RotationalBundle, public ICameraObject
 {
 public:

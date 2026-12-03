@@ -61,6 +61,7 @@ int truncateListWidth(double value)
 }
 }
 ListBoxData::ListBoxData(const char* name) : Data(name), m_row(0) {}
+// BF2.exe 0x007C33A0
 TypeDescriptor* ListBoxData::getClassType()
 {
     static ClassTypeDescriptor<ListBoxData, Data> type("dice::meme::ListBoxData");
@@ -76,6 +77,7 @@ void ListBoxData::setColumn(int column) { m_column = column; }
 bool ListBoxData::activateSelection(System*) { return false; }
 bool ListBoxData::updateSelection(System*, const Rect*, const NodeState*) { return false; }
 
+// BF2.exe 0x007C2D10
 ListBoxCell::ListBoxCell(std::wstring text, float r, float g, float b, float a, int value)
     : narrow(), wide()
 {
@@ -94,6 +96,7 @@ ListBoxCell::ListBoxCell(std::wstring text, float r, float g, float b, float a, 
 // Both strings are default-constructed first, then `narrow` is assigned
 // (87F318 operator=, not a copy-construct) - the shipped order, and the reason
 // the wide member exists but stays empty on a narrow cell.
+// BF2.exe 0x007C2B70
 ListBoxCell::ListBoxCell(std::string text, float r, float g, float b, float a, int value)
     : narrow(), wide()
 {
@@ -113,6 +116,7 @@ ListBoxCell::ListBoxCell(std::string text, float r, float g, float b, float a, i
 // default-constructed, then `narrow` assigned - and the same defaults, except that imageX/imageY
 // take the caller's offset. isImage stays false and texture stays 0, so this is still a text
 // cell; the two image fields are being reused as a text offset.
+// BF2.exe 0x007C2BF0
 ListBoxCell::ListBoxCell(std::string text, float x, float y, float r, float g, float b, float a,
     int value) : narrow(), wide()
 {
@@ -130,6 +134,7 @@ ListBoxCell::ListBoxCell(std::string text, float x, float y, float r, float g, f
     field090 = 0;
 }
 // 7C2C80, the wide twin of 7C2BF0: `wide` is assigned and isWide is true.
+// BF2.exe 0x007C2C80
 ListBoxCell::ListBoxCell(std::wstring text, float x, float y, float r, float g, float b, float a,
     int value) : narrow(), wide()
 {
@@ -149,6 +154,7 @@ ListBoxCell::ListBoxCell(std::wstring text, float x, float y, float r, float g, 
 ListBoxColumn::ListBoxColumn(int number, int size, bool flag, bool flag2)
     : index(number), cells(), width(size), enabled(true), field019(flag),
       field01a(flag2), field01c(0), field020(-1) {}
+// BF2.exe 0x007C2DA0
 ListBoxCell::ListBoxCell(TextureHandle image, float width, float height, float x, float y,
     float r, float g, float b, float a) : narrow(), wide()
 {
@@ -158,6 +164,7 @@ ListBoxCell::ListBoxCell(TextureHandle image, float width, float height, float x
     field06c = false; isWide = false; field064 = 0; field090 = 0;
     isImage = true; resourceIndex = -1; field068 = 1;
 }
+// BF2.exe 0x007C7FD0
 BfListBoxData::BfListBoxData(const char* name)
     : ListBoxData(name), m_node(nullptr), m_createAction(nullptr), m_createString(nullptr),
       m_profileName(nullptr), m_outline(false), m_field021(true), m_field022(true),
@@ -169,6 +176,7 @@ BfListBoxData::BfListBoxData(const char* name)
     m_row = -1;
     addColumn(0, true, false);
 }
+// BF2.exe 0x007C57E0
 BfListBoxData::~BfListBoxData()
 {
     // 7C57E0 releases pointer-vector storage before resource release. It never
@@ -178,31 +186,37 @@ BfListBoxData::~BfListBoxData()
     if (m_resource) m_resource->release();
 }
 unsigned int BfListBoxData::getObjectSize() { return sizeof(BfListBoxData); }
+// BF2.exe 0x007C3360
 TypeDescriptor* BfListBoxData::getClassType()
 {
     static ClassTypeDescriptor<BfListBoxData, ListBoxData> type("dice::meme::BfListBoxData");
     return &type;
 }
 TypeDescriptor* BfListBoxData::getType() { return getClassType(); }
+// BF2.exe 0x007C5700
 void BfListBoxData::selectRow(int row, bool notify)
 {
     const bool emit = (row != m_row || !m_field023) && notify;
     m_row = row;
     if (m_node && emit) m_node->enqueueEvent(7);
 }
+// BF2.exe 0x007C30C0
 int BfListBoxData::getFirstVisibleRow() { return m_node ? m_node->m_firstRow : 0; }
+// BF2.exe 0x007C3950
 void BfListBoxData::selectActiveColumnForNode(unsigned int index)
 {
     m_activeColumn = index < m_columns.size() ? m_columns[index] : nullptr;
 }
 // The node guard wraps both the store and the event, so there is no pending row at all
 // until a node is attached. Event 8 is this pair's counterpart to selectRow's event 7.
+// BF2.exe 0x007C5740
 void BfListBoxData::setFirstVisibleRow(int row)
 {
     if (!m_node) return;
     m_field028 = row;
     m_node->enqueueEvent(8);
 }
+// BF2.exe 0x007C30D0
 bool BfListBoxData::streamProperties(System* system, Stream* stream)
 {
     if (!Data::streamProperties(system, stream)) return false;
@@ -210,6 +224,7 @@ bool BfListBoxData::streamProperties(System* system, Stream* stream)
     if (!stream->streamData(system, m_createString, "Create new string", nullptr)) return false;
     return stream->streamData(system, m_profileName, "Profile name", nullptr) != false;
 }
+// BF2.exe 0x007C4830
 int BfListBoxData::getCharacterElement(System*, int index, int character)
 {
     if (!m_activeColumn || static_cast<unsigned int>(index) >= m_activeColumn->cells.size()) return 0;
@@ -220,13 +235,16 @@ int BfListBoxData::getCharacterElement(System*, int index, int character)
     return cell->isWide ? static_cast<unsigned short>(cell->wide.c_str()[character])
                         : static_cast<signed char>(cell->narrow.c_str()[character]);
 }
+// BF2.exe 0x007C36E0
 int BfListBoxData::getElementCount(System*)
 {
     ListBoxColumn* column = m_columns[0]; // Shipped missing outer-vector guard.
     return column ? static_cast<int>(column->cells.size()) : 0;
 }
+// BF2.exe 0x007C3700
 int BfListBoxData::getRowCount()
 { return static_cast<int>(m_columns[0]->cells.size()); }
+// BF2.exe 0x007C3030
 bool BfListBoxData::activateSelection(System* system)
 {
     if (m_row != 0) return false;
@@ -238,11 +256,78 @@ bool BfListBoxData::activateSelection(System* system)
     }
     return true;
 }
+// BF2.exe 0x007C3140
 bool BfListBoxData::updateSelection(System* system, const Rect*, const NodeState*)
 {
     if (m_row >= getElementCount(system)) m_row = 0;
     return false;
 }
+// BF2.exe 0x007C5090
+void BfListBoxData::getCellColor(unsigned int column, unsigned int row,
+                                 float* r, float* g, float* b, float* a)
+{
+    if (column < m_columns.size()) {
+        ListBoxColumn* const selected = m_columns[column];
+        if (selected && row < selected->cells.size()) {
+            ListBoxCell* const cell = selected->cells[row];
+            if (cell) {
+                *r = cell->color.r;
+                *g = cell->color.g;
+                *b = cell->color.b;
+                *a = cell->color.a;
+            }
+        }
+    }
+}
+// BF2.exe 0x007C5100
+bool BfListBoxData::isImageCell(unsigned int column, unsigned int row)
+{
+    if (column < m_columns.size()) {
+        ListBoxColumn* const selected = m_columns[column];
+        if (selected && row < selected->cells.size()) {
+            ListBoxCell* const cell = selected->cells[row];
+            if (cell) return cell->isImage;
+        }
+    }
+    return false;
+}
+// BF2.exe 0x007C5160
+float BfListBoxData::getCellImageX(unsigned int column, unsigned int row)
+{
+    if (column < m_columns.size()) {
+        ListBoxColumn* const selected = m_columns[column];
+        if (selected && row < selected->cells.size()) {
+            ListBoxCell* const cell = selected->cells[row];
+            if (cell) return cell->imageX;
+        }
+    }
+    return 0.0f;
+}
+// BF2.exe 0x007C51C0
+int BfListBoxData::getCellField064(unsigned int column, unsigned int row)
+{
+    if (column < m_columns.size()) {
+        ListBoxColumn* const selected = m_columns[column];
+        if (selected && row < selected->cells.size()) {
+            ListBoxCell* const cell = selected->cells[row];
+            if (cell) return cell->field064;
+        }
+    }
+    return 0;
+}
+// BF2.exe 0x007C5220
+int BfListBoxData::getCellField068(unsigned int column, unsigned int row)
+{
+    if (column < m_columns.size()) {
+        ListBoxColumn* const selected = m_columns[column];
+        if (selected && row < selected->cells.size()) {
+            ListBoxCell* const cell = selected->cells[row];
+            if (cell) return cell->field068;
+        }
+    }
+    return 1;
+}
+// BF2.exe 0x007C5850
 bool BfListBoxData::addColumn(int width, bool flag, bool flag2)
 {
     void* allocation = ::operator new(sizeof(ListBoxColumn));
@@ -251,6 +336,7 @@ bool BfListBoxData::addColumn(int width, bool flag, bool flag2)
     ++m_columnCount;
     return true;
 }
+// BF2.exe 0x007C8340
 bool BfListBoxData::appendWideCell(int index, std::wstring text, float r, float g, float b, float a, int value)
 {
     if (static_cast<unsigned int>(index) < m_columns.size()) {
@@ -267,6 +353,7 @@ bool BfListBoxData::appendWideCell(int index, std::wstring text, float r, float 
 // It returns true unconditionally: the `mov al,1` sits past the join point, so
 // a column index at or past the end, a null column and a failed allocation are
 // all reported as success. A failed allocation still appends a null cell.
+// BF2.exe 0x007C8090
 bool BfListBoxData::appendCell(int index, std::string text, float r, float g, float b, float a, int value)
 {
     if (static_cast<unsigned int>(index) < m_columns.size()) {
@@ -281,14 +368,17 @@ bool BfListBoxData::appendCell(int index, std::string text, float r, float g, fl
 }
 // pure forwarders, every argument re-pushed unchanged (the
 // string re-copied). Same treatment as setWideCell0x7c87f0 above.
+// BF2.exe 0x007C81C0
 bool BfListBoxData::appendCell0x7c81c0(int index, std::string text,
     float r, float g, float b, float a, int value)
 { return appendCell(index, text, r, g, b, a, value); }
+// BF2.exe 0x007C8300
 bool BfListBoxData::appendImageCell0x7c8300(int index, TextureHandle texture, float width, float height,
     float x, float y, float r, float g, float b, float a)
 { return appendImageCell(index, texture, width, height, x, y, r, g, b, a); }
 // 7C8120 / 7C83D0 and their forwarders. See BfListBoxData.h for the shape and the two inherited
 // quirks; the only difference from appendCell / appendWideCell is the constructor selected.
+// BF2.exe 0x007C8120
 bool BfListBoxData::appendPositionedCell(int index, std::string text, float x, float y,
     float r, float g, float b, float a, int value)
 {
@@ -303,6 +393,7 @@ bool BfListBoxData::appendPositionedCell(int index, std::string text, float x, f
     }
     return true;
 }
+// BF2.exe 0x007C83D0
 bool BfListBoxData::appendPositionedWideCell(int index, std::wstring text, float x, float y,
     float r, float g, float b, float a, int value)
 {
@@ -317,12 +408,15 @@ bool BfListBoxData::appendPositionedWideCell(int index, std::wstring text, float
     }
     return true;
 }
+// BF2.exe 0x007C8210
 bool BfListBoxData::appendPositionedCell0x7c8210(int index, std::string text, float x, float y,
     float r, float g, float b, float a, int value)
 { return appendPositionedCell(index, text, x, y, r, g, b, a, value); }
+// BF2.exe 0x007C8470
 bool BfListBoxData::appendPositionedWideCell0x7c8470(int index, std::wstring text, float x, float y,
     float r, float g, float b, float a, int value)
 { return appendPositionedWideCell(index, text, x, y, r, g, b, a, value); }
+// BF2.exe 0x007C59B0
 bool BfListBoxData::addHiddenColumn()
 {
     // unlike addColumn, the new column's enabled byte is false.
@@ -333,6 +427,7 @@ bool BfListBoxData::addHiddenColumn()
     ++m_columnCount;
     return true;
 }
+// BF2.exe 0x007C5900
 bool BfListBoxData::addIconColumn(int width, int height, bool flag)
 {
     void* allocation = ::operator new(sizeof(ListBoxColumn));
@@ -342,6 +437,7 @@ bool BfListBoxData::addIconColumn(int width, int height, bool flag)
     ++m_columnCount;
     return true;
 }
+// BF2.exe 0x007C48D0
 std::string BfListBoxData::getSelectedString(int index)
 {
     if (static_cast<unsigned int>(index) < m_columns.size()) {
@@ -353,6 +449,7 @@ std::string BfListBoxData::getSelectedString(int index)
     }
     return "";
 }
+// BF2.exe 0x007C4950
 std::wstring BfListBoxData::getWideCell(int index, int row)
 {
     if (static_cast<unsigned int>(index) < m_columns.size()) {
@@ -364,6 +461,7 @@ std::wstring BfListBoxData::getWideCell(int index, int row)
     }
     return L"";
 }
+// BF2.exe 0x007C8260
 bool BfListBoxData::appendImageCell(int index, TextureHandle texture, float width, float height,
     float x, float y, float r, float g, float b, float a)
 {
@@ -377,6 +475,7 @@ bool BfListBoxData::appendImageCell(int index, TextureHandle texture, float widt
     }
     return true;
 }
+// BF2.exe 0x007C8840
 bool BfListBoxData::setImageCell(int index, int row, TextureHandle texture, float width, float height,
     float x, float y, float r, float g, float b, float a, int extra)
 {
@@ -404,6 +503,7 @@ bool BfListBoxData::setImageCell(int index, int row, TextureHandle texture, floa
     appendImageCell(index, texture, width, height, x, y, 1,1,1,1);
     return true;
 }
+// BF2.exe 0x007C86A0
 bool BfListBoxData::setWideCell(int index, int row, std::wstring text,
     float r, float g, float b, float a, int value, int extra)
 {
@@ -429,10 +529,12 @@ bool BfListBoxData::setWideCell(int index, int row, std::wstring text,
     appendWideCell(index, text, r, g, b, a, value); // requested row/extra discarded in retail
     return true;
 }
+// BF2.exe 0x007C87F0
 bool BfListBoxData::setWideCell0x7c87f0(int index, int row, std::wstring text,
     float r, float g, float b, float a, int value, int extra)
 { return setWideCell(index, row, text, r, g, b, a, value, extra); }
 // Updates a positioned cell. Unequal or unordered floating-point comparisons trigger writes.
+// BF2.exe 0x007C84C0
 bool BfListBoxData::setPositionedCell(int index, int row, std::string text, float x, float y,
     float r, float g, float b, float a, int value, int extra)
 {
@@ -461,9 +563,11 @@ bool BfListBoxData::setPositionedCell(int index, int row, std::string text, floa
     return true;
 }
 // 7C8640 (88 B): the pure forwarder, every argument re-pushed and the string re-copied.
+// BF2.exe 0x007C8640
 bool BfListBoxData::setPositionedCell0x7c8640(int index, int row, std::string text, float x,
     float y, float r, float g, float b, float a, int value, int extra)
 { return setPositionedCell(index, row, text, x, y, r, g, b, a, value, extra); }
+// BF2.exe 0x007C89B0
 bool BfListBoxData::clearRows()
 {
     for (int index = 0; index < m_columnCount; ++index) {
@@ -480,7 +584,8 @@ bool BfListBoxData::clearRows()
 }
 // 7C4AF0 and its forwarder 7C4BA0. The column walk is the same shape clearRow uses below, but the
 // cell lookup is the vector's own iteration rather than an index, and a column whose cell vector is
-// shorter than `row` is simply skipped.
+// shorter than `row` is simply skipped. Stops after the first matching cell.
+// BF2.exe 0x007C4AF0
 bool BfListBoxData::setRowHighlight(int row, float r, float g, float b, float a,
     float field084, float field088, float field080)
 {
@@ -498,19 +603,22 @@ bool BfListBoxData::setRowHighlight(int row, float r, float g, float b, float a,
             cell->field06c = true;
             cell->highlightField088 = field088;
             cell->highlightField080 = field080;
-            break;
+            return true; // BF2.exe 7C4B83 falls through to the return at 7C4B89.
         }
     }
     return true;
 }
+// BF2.exe 0x007C4BA0
 bool BfListBoxData::setRowHighlight0x7c4ba0(int row, float r, float g, float b, float a,
     float field084, float field088, float field080)
 { return setRowHighlight(row, r, g, b, a, field084, field088, field080); }
+// BF2.exe 0x007C5790
 bool BfListBoxData::clearRow(int row)
 {
     for (int index = 0; index < m_columnCount; ++index) clearCell(index, row);
     return true;
 }
+// BF2.exe 0x007C4C40
 bool BfListBoxData::clearCell(int index, int row)
 {
     if (static_cast<unsigned int>(index) < m_columns.size()) {
@@ -530,6 +638,7 @@ bool BfListBoxData::clearCell(int index, int row)
     }
     return true;
 }
+// BF2.exe 0x007C49D0
 bool BfListBoxData::copyCell(int index, int row, const ListBoxCell* source)
 {
     if (static_cast<unsigned int>(index) < m_columns.size() && m_columns[index]) {
@@ -554,6 +663,7 @@ bool BfListBoxData::copyCell(int index, int row, const ListBoxCell* source)
     }
     return true;
 }
+// BF2.exe 0x007C4BD0
 bool BfListBoxData::copyRow(int from, int to)
 {
     for (int index = 0; index < m_columnCount; ++index) {
@@ -569,12 +679,14 @@ bool BfListBoxData::copyRow(int from, int to)
     }
     return true;
 }
+// BF2.exe 0x007C5BF0
 bool BfListBoxData::moveRow(int from, int to)
 {
     copyRow(from, to);
     for (int index = 0; index < m_columnCount; ++index) clearCell(index, from);
     return true;
 }
+// BF2.exe 0x007C4D20
 int BfListBoxData::getColumnRightEdge(int index)
 {
     const int right = m_node->m_border ? m_node->m_right : 0; // no node guard
@@ -602,6 +714,7 @@ int BfListBoxData::getColumnRightEdge(int index)
     }
     return result;
 }
+// BF2.exe 0x007C4EB0
 int BfListBoxData::getAvailableWidth(int alignment)
 {
     const int left = m_node->m_border ? m_node->m_left : 0;
@@ -617,6 +730,7 @@ int BfListBoxData::getAvailableWidth(int alignment)
     }
     return getColumnRightEdge(m_activeColumn->index + 1) - start;
 }
+// BF2.exe 0x007C4F90
 int BfListBoxData::getAvailableWidth(int index, int alignment)
 {
     const int left = m_node->m_border ? m_node->m_left : 0;
@@ -643,6 +757,7 @@ int BfListBoxData::getAvailableWidth(int index, int alignment)
 // insertion at end() is refused, allocation failure still inserts null, and
 // the return is true on every path. Wrapped text also loses its alignment;
 // both constructors receive the shipped hard-coded zero.
+// BF2.exe 0x007C5A50
 bool BfListBoxData::insertCell(int index, int row, std::string text,
     float r, float g, float b, float a)
 {
@@ -666,6 +781,7 @@ bool BfListBoxData::insertCell(int index, int row, std::string text,
     return true;
 }
 
+// BF2.exe 0x007C5B20
 bool BfListBoxData::insertWideCell(int index, int row, std::wstring text,
     float r, float g, float b, float a)
 {
@@ -688,6 +804,7 @@ bool BfListBoxData::insertWideCell(int index, int row, std::wstring text,
     }
     return true;
 }
+// BF2.exe 0x007C5280
 int BfListBoxData::measureText(System* system, std::wstring text, int column, int row, int* fontMode)
 {
 #if defined(_WIN32)

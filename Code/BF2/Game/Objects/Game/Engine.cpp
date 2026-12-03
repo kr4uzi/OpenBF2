@@ -652,6 +652,7 @@ void Engine::feedbackLoop(Vec3 force, const Vec3& direction)
     }
 }
 
+// BF2.exe 0x00680150.
 void Engine::setTrackHasContact(float side)
 {
     if (side >= 0.0f)

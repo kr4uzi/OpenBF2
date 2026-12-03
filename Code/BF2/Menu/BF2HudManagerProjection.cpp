@@ -143,6 +143,7 @@ void projectToScreen(const Vec3& clip, float halfWidth, float height, Vec3& resu
 }
 }
 
+// BF2.exe 0x007B2EB0.
 Vec3 BF2HudManager::screenToWorld(Vec2 position)
 {
     Vec3 result(Vec3::getZero());
@@ -164,6 +165,7 @@ Vec3 BF2HudManager::screenToWorld(Vec2 position)
     return result;
 }
 
+// BF2.exe 0x007B3080; unlike screenToWorld, the local player is required.
 Vec3 BF2HudManager::worldToScreen(Vec3 position)
 {
     Vec3 result(Vec3::getZero());

@@ -74,10 +74,10 @@ void* EnvMapManager::queryInterface(unsigned int iid) const
 void EnvMapManager::reset()
 { m_currentTexture=0; m_templateCount=0; m_perPixelEnabled=true; }
 // PE 0x101BFA10
-EnvMapObject* EnvMapManager::createObject(EnvMapObjectTemplate* objectTemplate)
+EnvMapObject* EnvMapManager::createObject(world::EditableEnvMapObject* owner)
 {
     void* storage=::renddx9abi::engineAlloc(sizeof(EnvMapObject));
-    EnvMapObject* object=storage ? new(storage) EnvMapObject(objectTemplate):0;
+    EnvMapObject* object=storage ? new(storage) EnvMapObject(owner):0;
     m_objects.push_back(object);
     return object;
 }

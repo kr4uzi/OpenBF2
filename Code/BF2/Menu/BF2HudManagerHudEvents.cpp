@@ -85,6 +85,7 @@ float stingerDelay(const char* name)
 }
 
 // Converts HUD text to wide characters using a buffer sized from the narrow string length.
+// BF2.exe 0x0074DC00
 std::wstring convertHudEventText(const std::string& text)
 {
     wchar_t* buffer = new wchar_t[text.size() + 1];
@@ -95,6 +96,7 @@ std::wstring convertHudEventText(const std::string& text)
     return result;
 }
 
+// BF2.exe 0x00759E50
 void BF2HudManager::handleHudEvent(unsigned int id, EventNode*, void* data)
 {
     if (!game) return;

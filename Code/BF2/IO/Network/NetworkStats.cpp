@@ -1,9 +1,12 @@
-// Network telemetry sampling and aggregation. Graphical statistics retain a client rendering frontier.
+// Network telemetry sampling, aggregation and graphical presentation.
 
 #if (defined(__APPLE__) || defined(BF2_NATIVE_X87))
 #include "../../Platform/X87Compat.h" // [CHOSEN, not recovered]
 #endif
 #include "NetworkStats.h"
+#include "NetworkStatsGraph.h"
+#include "../../Core/ClassManager.h"
+#include "../../Core/Debug.h"
 #include "../../Core/Ids.h"
 #include "../../Game/IGame.h"
 #include "../../Game/IGameClient.h"
@@ -12,9 +15,11 @@
 #include "../../Game/Common/IStreamManager.h"
 #include "../../Game/Objects/IPlayer.h"
 #include "../../Scene/Object/PlayerManager.h"
+#include <new>
 
 namespace dice {
 namespace hfe {
+extern ClassManager* classManager;
 namespace io {
 
 // ELF C2 8470FE0 / C1 8471140; PE 6669D0. Both construct four empty vectors, resize
@@ -210,6 +215,163 @@ void BasicNetworkStats::update()
 {
     updateClientStats();
     updateServerStats();
+}
+
+// ELF 0x08471990.
+unsigned int getStatsSize()
+{
+    return static_cast<unsigned int>(RegistredNetworkStats::getNetworkStatsMap()->size());
+}
+
+// ELF 0x084719B0. No normalization or clamping of registered RGB components.
+bool getNetworkableColors(unsigned int* colors)
+{
+    std::map<std::string, RegistredNetworkStats*>* stats = RegistredNetworkStats::getNetworkStatsMap();
+    unsigned int index = 0;
+    for (std::map<std::string, RegistredNetworkStats*>::iterator it = stats->begin(); it != stats->end(); ++it) {
+        const Vec3& color = it->second->m_colour;
+        colors[index++] = 0xff000000u | ((static_cast<int>(color.x) & 0xffu) << 16) |
+            ((static_cast<int>(color.y) & 0xffu) << 8) | (static_cast<int>(color.z) & 0xffu);
+    }
+    return true;
+}
+
+// ELF C2 0x08471A40 / C1 0x08471A80.
+GraphicalNetworkStats::GraphicalNetworkStats()
+    : m_sentGraph(0), m_receivedGraph(0), m_streamGraph(0), m_ghostGraph(0)
+{
+}
+
+// ELF D2 0x08471AC0 / D1 0x08471B20 / D0 0x08471B80. These are plain
+// deallocations, without release, graph destructors or renderer removal.
+GraphicalNetworkStats::~GraphicalNetworkStats()
+{
+    if (m_sentGraph) {
+        ::operator delete(m_sentGraph);
+        ::operator delete(m_receivedGraph);
+        ::operator delete(m_streamGraph);
+        ::operator delete(m_ghostGraph);
+    }
+}
+
+// ELF 0x08471BE0. The sent pointer gates the whole initialization, including
+// the shipped second graph without a name and the final Unknown legend.
+void GraphicalNetworkStats::initGraphs()
+{
+    if (m_sentGraph)
+        return;
+    NetworkGraphRenderer* renderer = static_cast<NetworkGraphRenderer*>(
+        classManager->getSingleton(std::string("DebugLineGraphRenderer")));
+    m_sentGraph = static_cast<NetworkLineGraph*>(
+        classManager->createInstance(geom::CID_DebugLineGraphD3D, geom::IID_IDebugGraph, 0));
+    if (!m_sentGraph)
+        Debug(DebugTypeError, "IO/Network/NetworkStats.cpp", 259, "") << "Failed to create sentgraph";
+    m_sentGraph->setHistorySize(200);
+    m_sentGraph->setName(std::string("BandWidth [Kb/s]"));
+    const float bandwidthRect[] = { 10.0f, 400.0f, 200.0f, 80.0f };
+    m_sentGraph->setRect(bandwidthRect);
+    m_sentGraph->setColors(0xffffc8c8u, 0xffffc8c8u, 0xffffc8c8u);
+    m_sentGraph->addLegend(std::string("Sent"), 0xffffc8c8u);
+    m_sentGraph->addLegend(std::string("Rcvd"), 0xffc8ffc8u);
+    m_sentGraph->setRange(0.0f, 12.0f);
+    m_sentGraph->setEnabled(1);
+    m_sentGraph->setBounds(0.0f, 12.0f);
+    m_sentGraph->addSample(1.0f);
+    m_sentGraph->setDrawValue(1);
+    m_sentGraph->setValueSuffix(std::string("kB/s"));
+    m_sentGraph->setValuePosition(0, 80);
+    if (renderer)
+        renderer->addGraph(m_sentGraph);
+
+    m_receivedGraph = static_cast<NetworkLineGraph*>(
+        classManager->createInstance(geom::CID_DebugLineGraphD3D, geom::IID_IDebugGraph, 0));
+    if (!m_receivedGraph)
+        Debug(DebugTypeError, "IO/Network/NetworkStats.cpp", 287, "") << "Failed to create sentgraph";
+    m_receivedGraph->setHistorySize(200);
+    const float receivedRect[] = { 10.0f, 400.0f, 200.0f, 80.0f };
+    m_receivedGraph->setRect(receivedRect);
+    m_receivedGraph->setColors(0xffc8ffc8u, 0xffc8ffc8u, 0xffc8ffc8u);
+    m_receivedGraph->setRange(0.0f, 12.0f);
+    m_receivedGraph->setEnabled(1);
+    m_receivedGraph->setBounds(0.0f, 12.0f);
+    m_receivedGraph->addSample(1.0f);
+    m_receivedGraph->setDrawValue(1);
+    m_receivedGraph->setValueSuffix(std::string("kB/s"));
+    m_receivedGraph->setValuePosition(100, 80);
+    if (renderer)
+        renderer->addGraph(m_receivedGraph);
+
+    m_streamGraph = static_cast<NetworkBlockGraph*>(
+        classManager->createInstance(geom::CID_DebugBlockGraphD3D, geom::IID_IDebugGraph, 0));
+    if (!m_streamGraph)
+        Debug(DebugTypeError, "IO/Network/NetworkStats.cpp", 306, "") << "Failed to create rcvdMngrGraph";
+    m_streamGraph->initialize(200, 3);
+    m_streamGraph->setName(std::string("StreamManagers rcvd"));
+    m_streamGraph->setColor(0xffffffffu);
+    const unsigned int streamColors[] = { 0xffff0000u, 0xff00ff00u, 0xff0000ffu };
+    m_streamGraph->setColors(streamColors);
+    m_streamGraph->addLegend(std::string("Player"), streamColors[0]);
+    m_streamGraph->addLegend(std::string("Event"), streamColors[1]);
+    m_streamGraph->addLegend(std::string("Ghost"), streamColors[2]);
+    const float streamRect[] = { 10.0f, 250.0f, 200.0f, 80.0f };
+    m_streamGraph->setRect(streamRect);
+    m_streamGraph->setRange(0.0f, 5120.0f);
+    if (renderer)
+        renderer->addGraph(m_streamGraph);
+
+    m_ghostGraph = static_cast<NetworkBlockGraph*>(
+        classManager->createInstance(geom::CID_DebugBlockGraphD3D, geom::IID_IDebugGraph, 0));
+    if (!m_ghostGraph)
+        Debug(DebugTypeError, "IO/Network/NetworkStats.cpp", 324, "") << "Failed to create sentgraph";
+    m_ghostGraph->initialize(200, getStatsSize());
+    m_ghostGraph->setName(std::string("GhostGraph"));
+    m_ghostGraph->setColor(0xffffffffu);
+    const float ghostRect[] = { 10.0f, 10.0f, 200.0f, 80.0f };
+    m_ghostGraph->setRect(ghostRect);
+    unsigned int* colors = new unsigned int[getStatsSize()];
+    if (getNetworkableColors(colors)) {
+        colors[getStatsSize() - 1] = 0xffffffffu;
+        m_ghostGraph->setColors(colors);
+    }
+    delete[] colors;
+    std::map<std::string, RegistredNetworkStats*>* stats = RegistredNetworkStats::getNetworkStatsMap();
+    for (std::map<std::string, RegistredNetworkStats*>::iterator it = stats->begin(); it != stats->end(); ++it) {
+        const Vec3& color = it->second->m_colour;
+        m_ghostGraph->addLegend(it->first, 0xff000000u |
+            ((static_cast<int>(color.x) & 0xffu) << 16) |
+            ((static_cast<int>(color.y) & 0xffu) << 8) | (static_cast<int>(color.z) & 0xffu));
+    }
+    m_ghostGraph->addLegend(std::string("Unknown"), 0xffffffffu);
+    m_ghostGraph->setRange(0.0f, 5120.0f);
+    if (renderer)
+        renderer->addGraph(m_ghostGraph);
+}
+
+// ELF 0x08472A60. A nonempty read sample vector gates lazy creation and all four updates.
+void GraphicalNetworkStats::updateGraphs()
+{
+    if (!m_networkableReadBits.empty()) {
+        if (!m_receivedGraph)
+            initGraphs();
+#if defined(_WIN32)
+        // [PLATFORM] PE 0x00666868/0x0066687D multiplies by binary32 0.001;
+        // ELF 0x08472A82/0x08472AA4 divides by 1000 before the float store.
+        m_sentGraph->addSample(static_cast<float>(static_cast<long double>(m_connectionStatus.bytesSentPerSecond) * 0.001f));
+        m_receivedGraph->addSample(static_cast<float>(static_cast<long double>(m_connectionStatus.bytesReceivedPerSecond) * 0.001f));
+#else
+        m_sentGraph->addSample(m_connectionStatus.bytesSentPerSecond / 1000.0f);
+        m_receivedGraph->addSample(m_connectionStatus.bytesReceivedPerSecond / 1000.0f);
+#endif
+        m_ghostGraph->addSamples(&m_networkableReadBits[0]);
+        m_streamGraph->addSamples(&m_streamManagerReadBits[0]);
+    }
+}
+
+// ELF 0x08472B00.
+void GraphicalNetworkStats::update()
+{
+    BasicNetworkStats::update();
+    updateGraphs();
 }
 
 // the guarded function-local static - libstdc++'s allocator dance around the

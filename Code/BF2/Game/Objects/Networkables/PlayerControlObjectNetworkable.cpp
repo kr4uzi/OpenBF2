@@ -412,6 +412,7 @@ unsigned int PlayerControlObjectNetworkable::getMinimumBitSize() const
 }
 
 // -1 - a control object claims every ghost-state bit.
+// BF2.exe 0x0054D3A0.
 unsigned int PlayerControlObjectNetworkable::getGhostStateMask() const
 {
     return 0xFFFFFFFFu;

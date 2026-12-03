@@ -149,6 +149,7 @@ std::ostream& operator<<(std::ostream& stream, ReplenishingType type)
     return stream;
 }
 
+// BF2.exe 0x005098BF.
 std::istream& operator>>(std::istream& stream, ReplenishingType& type)
 {
     std::string token;
@@ -550,12 +551,12 @@ BF2_CONSOLE_PROPERTY(fire.fireStartDelay, RandomDistribution, activeFireCompTemp
                      setFireStartDelay, getFireStartDelay, kWeaponConsoleTag)
 BF2_CONSOLE_PROPERTY(fire.fireLaunchDelay, float, activeFireCompTemplate(),
                      setFireLaunchDelay, getFireLaunchDelay, kWeaponConsoleTag)
-BF2_CONSOLE_PROPERTY(fire.fireInput, io::PlayerInputMap, activeFireCompTemplate(),
-                     setFireInput, getFireInput, kWeaponConsoleTag)
-BF2_CONSOLE_PROPERTY(fire.altFireInput, io::PlayerInputMap, activeFireCompTemplate(),
-                     setAltFireInput, getAltFireInput, kWeaponConsoleTag)
-BF2_CONSOLE_PROPERTY(fire.ignoreFireButton, io::PlayerInputMap, activeFireCompTemplate(),
-                     setIgnoreFireButton, getIgnoreFireButton, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY_RANGED(fire.fireInput, io::PlayerInputMap,
+    activeFireCompTemplate(), setFireInput, getFireInput, 0, 64, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY_RANGED(fire.altFireInput, io::PlayerInputMap,
+    activeFireCompTemplate(), setAltFireInput, getAltFireInput, 0, 64, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY_RANGED(fire.ignoreFireButton, io::PlayerInputMap,
+    activeFireCompTemplate(), setIgnoreFireButton, getIgnoreFireButton, 0, 64, kWeaponConsoleTag)
 BF2_CONSOLE_PROPERTY(fire.batchSize, int, activeFireCompTemplate(),
                      setBatchSize, getBatchSize, kWeaponConsoleTag)
 BF2_CONSOLE_PROPERTY(fire.burstSize, int, activeFireCompTemplate(),
@@ -579,7 +580,7 @@ BF2_CONSOLE_PROPERTY(fire.maxProjectilesInWorld, int, activeFireCompTemplate(),
 namespace {                                                                                        \
 class BF2_CC_NAME : public ::dice::hfe::ConsoleObjectBaseImpl                                     \
 {                                                                                                  \
-    BF2_CC_HEAD(fnName, 0, 3, 3, "void", true)                                                    \
+    BF2_CC_HEAD(fnName, 0, 3, 3, "void", false)                                                   \
         m_argTypes[0] = #A0;                                                                       \
         m_argTypes[1] = #A1;                                                                       \
         m_argTypes[2] = #A2;                                                                       \
@@ -730,8 +731,8 @@ BF2_CONSOLE_PROPERTY(ammo.abilityRadius, float, activeReplenishingAmmoCompTempla
                      setAbilityRadius, getAbilityRadius, kWeaponConsoleTag)
 BF2_CONSOLE_PROPERTY(ammo.abilityStrength, float, activeReplenishingAmmoCompTemplate(),
                      setAbilityStrength, getAbilityStrength, kWeaponConsoleTag)
-BF2_CONSOLE_PROPERTY(ammo.replenishingType, ReplenishingType, activeReplenishingAmmoCompTemplate(),
-                     setReplenishingType, getReplenishingType, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY_RANGED(ammo.replenishingType, ReplenishingType,
+    activeReplenishingAmmoCompTemplate(), setReplenishingType, getReplenishingType, 0, 2, kWeaponConsoleTag)
 BF2_CONSOLE_PROPERTY(ammo.onlyActiveWhileFiring, bool, activeReplenishingAmmoCompTemplate(),
                      setOnlyActiveWhileFiring, getOnlyActiveWhileFiring, kWeaponConsoleTag)
 
@@ -745,11 +746,15 @@ BF2_CONSOLE_PROPERTY(deviation.minDev, float, activeDeviationCompTemplate(),
                      setMinDev, getMinDev, kWeaponConsoleTag)
 BF2_CONSOLE_PROPERTY(deviation.subProjectileDev, float, activeDeviationCompTemplate(),
                      setSubProjectileDev, getSubProjectileDev, kWeaponConsoleTag)
-BF2_CONSOLE_PROPERTY(deviation.fireDevMax, float, activeDeviationCompTemplate(),
+// ELF ConsoleClass441, executor 0x085DCCD0: IID_IWeaponDeviationCompTemplate,
+// CID_SimpleDeviationCompTemplate; direct maximum field at +0x10.
+BF2_CONSOLE_PROPERTY(deviation.fireDevMax, float, activeSimpleDeviationCompTemplate(),
                      setFireDevMax, getFireDevMax, kWeaponConsoleTag)
-BF2_CONSOLE_PROPERTY(deviation.fireDevAdd, float, activeDeviationCompTemplate(),
+// ELF ConsoleClass442, executor 0x085DD150: SimpleDeviationCompTemplate +0x08.
+BF2_CONSOLE_PROPERTY(deviation.fireDevAdd, float, activeSimpleDeviationCompTemplate(),
                      setFireDevAdd, getFireDevAdd, kWeaponConsoleTag)
-BF2_CONSOLE_PROPERTY(deviation.fireDevSub, float, activeDeviationCompTemplate(),
+// ELF ConsoleClass443, executor 0x085DD5D0: SimpleDeviationCompTemplate +0x0C.
+BF2_CONSOLE_PROPERTY(deviation.fireDevSub, float, activeSimpleDeviationCompTemplate(),
                      setFireDevSub, getFireDevSub, kWeaponConsoleTag)
 
 // TargetDeviation's one leaf field. Retail gates it through the same deviation IID and concrete
@@ -800,13 +805,21 @@ BF2_CONSOLE_PROPERTY(deviation.devModLie, float, activeSoldierDeviationCompTempl
 // deviation.devMod; this dedicated-server rebuild follows the PE console ABI.
 BF2_CONSOLE_PROPERTY(deviation.devModZoom, float, activeSoldierDeviationCompTemplate(),
                      setDevModZoom, getDevModZoom, kWeaponConsoleTag)
+// ELF ConsoleClass467..469, executors 0x085E3790/0x085E3C10/0x085E4090:
+// the soldier receiver has separate registrations for the inherited +0x08/+0x0C/+0x10 fields.
+BF2_CONSOLE_PROPERTY(deviation.fireDevAdd, float, activeSoldierDeviationCompTemplate(),
+                     setFireDevAdd, getFireDevAdd, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(deviation.fireDevSub, float, activeSoldierDeviationCompTemplate(),
+                     setFireDevSub, getFireDevSub, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(deviation.fireDevMax, float, activeSoldierDeviationCompTemplate(),
+                     setFireDevMax, getFireDevMax, kWeaponConsoleTag)
 
 // DefaultZoomCompTemplate.  PE generated executors gate the base two properties through
 // IID 50440/CID 38104 and the seven leaf properties through IID 50440/CID 38117.
 // The spelling mismatch is shipped: the standalone command registered here is `zoomInput`, while
 // ZoomCompTemplate::makeScript emits `cameraInput`. Preserve both rather than normalising them.
-BF2_CONSOLE_PROPERTY(zoom.zoomInput, io::PlayerInputMap, activeZoomCompTemplate(),
-                     setCameraInput, getCameraInput, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY_RANGED(zoom.zoomInput, io::PlayerInputMap,
+    activeZoomCompTemplate(), setCameraInput, getCameraInput, 0, 64, kWeaponConsoleTag)
 BF2_CONSOLE_PROPERTY(zoom.onlyZoomWhenProne, bool, activeZoomCompTemplate(),
                      setOnlyZoomWhenProne, getOnlyZoomWhenProne, kWeaponConsoleTag)
 BF2_CONSOLE_METHOD_1_ACTIVE(zoom.addZoomFactor, objTemplZoomAddZoomFactor,
@@ -864,9 +877,8 @@ BF2_CONSOLE_PROPERTY(recoil.zoomModifier, float, activeSoldierBasedRecoilCompTem
 BF2_CONSOLE_PROPERTY(recoil.recoilGraphFrameCount, int,
                      activeSoldierBasedRecoilCompTemplate(),
                      setRecoilGraphNumFrames, getRecoilGraphFrameCount, kWeaponConsoleTag)
-BF2_CONSOLE_PROPERTY(recoil.recoilGraphExponent, float,
-                     activeSoldierBasedRecoilCompTemplate(),
-                     setRecoilGraphExponent, getRecoilGraphExponent, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY_FN_RANGED_FLOAT(recoil.recoilGraphExponent, float,
+    activeSoldierBasedRecoilCompTemplate() != 0, activeSoldierBasedRecoilCompTemplate()->getRecoilGraphExponent(), activeSoldierBasedRecoilCompTemplate()->setRecoilGraphExponent, 0.0f, 10.0f, kWeaponConsoleTag)
 BF2_CONSOLE_PROPERTY(recoil.recoilGraphTotalMovement, float,
                      activeSoldierBasedRecoilCompTemplate(),
                      setRecoilGraphTotalMove, getRecoilGraphTotalMovement, kWeaponConsoleTag)
@@ -884,10 +896,10 @@ BF2_CONSOLE_PROPERTY(recoil.cameraRecoilSpeed, float, activeWeaponBasedRecoilCom
 BF2_CONSOLE_PROPERTY(recoil.cameraRecoilSize, float, activeWeaponBasedRecoilCompTemplate(),
                      setCameraRecoilSize, getCameraRecoilSize, kWeaponConsoleTag)
 
-// AnimationCompTemplate and DefaultAnimationCompTemplate.  The generated PE constructors occur
-// in this order (property strings 0x79A9E4..0x79ABC4); the base command resolves IID 50436/CID
-// 38105 and the three leaf commands require concrete CID 38120.
-BF2_CONSOLE_PROPERTY(animation.animateOnZoom, bool, activeAnimationCompTemplate(),
+// ELF ConsoleClass517, executor 0x085ED250 and gate 0x085ECFC0: IID 50436/CID 38120,
+// DefaultAnimationCompTemplate, calling the inherited animate-on-zoom virtual pair.
+// BF2.exe executor 0x00518266/gate 0x0051859E loads the same CID from 0x0091C2A4.
+BF2_CONSOLE_PROPERTY(animation.animateOnZoom, bool, activeDefaultAnimationCompTemplate(),
                      setAnimateOnZoom, getAnimateOnZoom, kWeaponConsoleTag)
 BF2_CONSOLE_PROPERTY(animation.useShiftAnimation, bool, activeDefaultAnimationCompTemplate(),
                      setUseShiftAnimation, getUseShiftAnimation, kWeaponConsoleTag)
@@ -901,14 +913,14 @@ BF2_CONSOLE_PROPERTY(animation.loopingFire, bool, activeDefaultAnimationCompTemp
 // Target component family in retail registration order. The base PE executors resolve
 // IID 50444/CID 38106; the three leaf groups require their concrete CIDs. The two-argument
 // onLockChangeToWeapon command is the shipped bool/string method rather than a scalar property.
-BF2_CONSOLE_PROPERTY(target.targetInput, io::PlayerInputMap, activeTargetCompTemplate(),
-                     setTargetInput, getTargetInput, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY_RANGED(target.targetInput, io::PlayerInputMap,
+    activeTargetCompTemplate(), setTargetInput, getTargetInput, 0, 64, kWeaponConsoleTag)
 BF2_CONSOLE_METHOD_2_ACTIVE(target.onLockChangeToWeapon,
                             objTemplTargetSetOnLockChangeToWeapon,
                             activeTargetCompTemplate() != 0,
                             bool, std::string, kWeaponConsoleTag)
-BF2_CONSOLE_PROPERTY(target.targetSystem, TargetSystem, activeTargetCompTemplate(),
-                     setTargetSystem, getTargetSystem, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY_RANGED(target.targetSystem, TargetSystem,
+    activeTargetCompTemplate(), setTargetSystem, getTargetSystem, 0, 6, kWeaponConsoleTag)
 BF2_CONSOLE_PROPERTY(target.maxDistance, float, activeTargetCompTemplate(),
                      setMaxDistance, getMaxDistance, kWeaponConsoleTag)
 BF2_CONSOLE_PROPERTY(target.setTargetAtMaxDistance, bool, activeTargetCompTemplate(),

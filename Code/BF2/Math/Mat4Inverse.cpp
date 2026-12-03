@@ -183,6 +183,7 @@ void divideByDeterminant(const float* input, float* output)
 #endif
 }
 // RendDX9.dll copy PE 0x10078270 (instruction-identical to AIDLL.dll 0x10123490, see the file comment).
+// BF2Audio.dll 0x1000E3F0.
 void fullInvert(const Mat4& source, Mat4& destination)
 {
     // Every input is captured before the first output store, including aliases.

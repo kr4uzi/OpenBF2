@@ -23,6 +23,11 @@ struct GameTemplateConsoleAccess;
 class SoldierTemplate : public BundleTemplate, public ISoldierTemplate
 {
 public:
+    // Shared renderer diagnostic settings; ELF .bss 0x08AADA00/01/04.
+    static bool m_drawSkeleton;
+    static bool m_drawCollision;
+    static int m_debugCharacterMode;
+
     // Soldier reads its template configuration directly.
     friend class Soldier;
     friend class ::dice::hfe::Player;
@@ -172,12 +177,15 @@ public:
     float getRidingWithDistMod() const        { return m_ridingWithDistMod; }
     int   getItemContainerType() const        { return m_itemContainerType; }
     int   getInventorySize() const            { return m_inventorySize; }   // `mov eax,[eax+1A4h]`
+    // BF2.exe 0x005F4910.
     const std::string& getSoundFilter() const { return m_soundFilter; }
+    // BF2.exe 0x005F4920.
     void setSoundFilter(const std::string& f) { m_soundFilter = f; }
 
     // The setter does not validate pose; callers must supply an index in 0..3.
     // stores the Vec3 and then forces x and z back to zero, so only the authored height
     // survives. Content such as `poseCameraPosition 0 0/0.47/0.1` therefore yields (0, 0.47, 0).
+    // BF2.exe 0x005F49F0.
     void poseCameraPosition(int pose, const Vec3& p)
     {
         m_poseCameraPosition[pose].x = 0.0f;

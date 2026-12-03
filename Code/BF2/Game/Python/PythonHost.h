@@ -49,13 +49,14 @@ public:
     // first byte: `return *(bool*)m_data;`. PythonHostData +0x00 is the initialised flag.
     bool isInitialized() const;
     // Initializes the embedded interpreter and host module; GameServer requests the full, non-minimal path.
-    bool initialize(bool);                               //   [CHOSEN] return
+    bool initialize(bool minimal);
     // THE only Py_Finalize IN THE image IS here (0x815F928), guarded by Py_IsInitialized. The
     // destructor does NOT call it — so teardown is shutdown() first, then the atexit destructor.
     // shutdown clears most of the pimpl's PyObject handles first, but NOT +0x10 and NOT +0x48, which
     // the destructor then decrefs after the interpreter is gone. Shipped, and preserved.
-    void shutdown();                                     // (the clean-exit path)
-    void reinitialize();
+    bool shutdown();                                    // returns true after finalization (ELF 0x0815F7B0)
+    // Resets game logic, restarts Python with its saved mode, then imports the current mode and admin module.
+    bool reinitialize();
 
     // Initializes a game mode after lowercasing and validating its name against
     // alphanumerics and underscore before generating Python source. Preserve this

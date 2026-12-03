@@ -90,6 +90,7 @@ bool chooseSoftValue(float current, float target, float delta, float speed, floa
 }
 }
 SetVariableSoftAction::SetVariableSoftAction() : m_speed(100.0f) {} // 8331A0..AC
+// BF2.exe 0x00833050
 TypeDescriptor* SetVariableSoftAction::getClassType()
 {
     static ClassTypeDescriptor<SetVariableSoftAction, SetVariableAction>
@@ -102,11 +103,13 @@ namespace {
 // CRT96E17C ->870F70; same descriptorA39DA4, independent counterA39D44.
 TypeDescriptor* const registeredSetVariableSoftActionType = SetVariableSoftAction::getClassType();
 }
+// BF2.exe 0x008329F0
 bool SetVariableSoftAction::streamProperties(System* system, Stream* stream)
 {
     if (!SetVariableAction::streamProperties(system, stream)) return false;
     return stream->streamFloat(&m_speed, "Speed") != false;
 }
+// BF2.exe 0x00832A30
 bool SetVariableSoftAction::execute(System* system, const Rect*, const NodeState*,
                                     const NodeInputEvent* event)
 {

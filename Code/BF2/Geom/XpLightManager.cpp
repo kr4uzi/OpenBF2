@@ -143,6 +143,8 @@ LightShadowRecord::LightShadowRecord()
 }
 
 // Vector growth and the +0x7CC -> +0x7DC range append each copy a record with its own caster set.
+// PE 0x100F7550. Retail copies a list of casters in insertion order; this set copy changes
+// ordering and removes duplicates. The body is retained for a separate renderer review.
 LightShadowRecord::LightShadowRecord(const LightShadowRecord& other)
     : frustum(other.frustum), geometry(0), source(0), casters()
 {

@@ -7,6 +7,7 @@
 #include <cstdlib>                     // rand - initChallengeString
 #include "IStreamManager.h"
 #include "PlayerActionManager.h"
+#include "../GameLogic/ActionBuffer.h"
 #include "GameEventManager.h"                    // ditto
 
 #include <cmath>                                 // the ping guard - see bf2IsFinite below
@@ -85,8 +86,7 @@ const int g_connectionTypes[6][6] =
 const int* connectionTypeRow(int type) { return g_connectionTypes[type]; }
 
 
-// A static. handlePacketStatusNotification's auto-ping arm is gated on it; nothing recovered
-// writes it, so on this build it is false and the arm never runs. [UNRESOLVED] its writer.
+// The ELF's zero-initialized switch has only a read reference in packet-status handling.
 bool ClientConnection::m_useAutoPingAdjust = false;
 
 // Creates connection-owned streams and managers according to live, recording or playback mode.
@@ -144,9 +144,7 @@ ClientConnection::ClientConnection(ConnectionDemoMode demoMode)
     // 3. the GhostManager, and the recording arm is where demoQuality lands.
     if (m_demoMode == 1)
     {
-        // [FRONTIER] ds:0x8AAB7A0's demoQuality. The three derived values are recorded in the
-        // block above; the two dead intermediate products are not reproduced.
-        const int quality = demoQualityFromSettings() - 1;                   // [FRONTIER]
+        const int quality = demoQualityFromSettings() - 1;
         m_dword14            = quality + 4;
         m_packetSizeOverride = quality + 260;
         m_ghostManager = new GhostManager(static_cast<GhostManagerMode>(1),
@@ -286,7 +284,6 @@ void ClientConnection::debugShowActiveGhosts()
 {
     if (m_ghostManager)
         m_ghostManager->debugShowActiveGhosts();         //  tail-jump -> 0x8099030
-                                                         // [FRONTIER] - the body is unwritten
 }
 
 // Stores the connection ID and forwards it to every stream manager for packet generation.
@@ -449,7 +446,8 @@ bool ClientConnection::processReceivedPacket(io::BitStream* stream)
 
 
 // Retire the oldest packet status after notifying its selected stream managers.
-// Return false for an empty status queue or a non-finite smoothed ping.
+// Return false for an empty status queue, a non-finite smoothed ping, or a
+// negative ping during local automatic latency adjustment.
 // Delivered packets contribute samples in seconds; smoothing retains falling
 // samples and publishes the remote player's ping in milliseconds.
 bool ClientConnection::handlePacketStatusNotification(bool& delivered)
@@ -503,8 +501,45 @@ bool ClientConnection::handlePacketStatusNotification(bool& delivered)
             ++m_dword114;
             m_curPingIndex = 0;
 
-            // [FRONTIER] Local auto-ping adjustment requires m_useAutoPingAdjust. It averages
-            // action-buffer depth every eight passes before updating latency.
+            // Sample the local queue even when automatic adjustment is disabled.
+            // ELF 0x08085075..0x080850D2; BF2.exe 0x005B222F..0x005B2261.
+            if (m_player && !m_player->getIsRemote())
+            {
+                m_float168 += static_cast<float>(m_player->getActionBuffer()->m_entries.size());
+                ++m_dword16C;
+            }
+
+            if (m_dword114 > 7)
+            {
+                if (m_player && !m_player->getIsRemote() && m_useAutoPingAdjust)
+                {
+                    const double now = g_system->getExactTime();
+                    const double elapsed = now - m_lastUpdateTime;
+                    m_lastUpdateTime = now;
+                    const unsigned int packetTimeMs = static_cast<unsigned int>(
+                        elapsed / m_nbProcessedPackets * 1000.0);
+                    m_nbProcessedPackets = 0;
+                    // [PLATFORM] ELF truncates through 64 bits and takes the low word;
+                    // PE truncates this queue term directly to a signed 32-bit int.
+                    // [CHOSEN, not recovered] Native POSIX builds select the ELF conversion.
+#if defined(_MSC_VER)
+                    const unsigned int queueTimeMs = static_cast<int>(
+#else
+                    const unsigned int queueTimeMs = static_cast<unsigned int>(
+#endif
+                        m_float168 / static_cast<float>(m_dword16C) * 1000.0f / 30.0f);
+                    m_dword16C = 0;
+                    m_float168 = 0.0f;
+
+                    // Counters clear before this failure; the status stays queued.
+                    // ELF 0x08084F8A..0x0808506D; BF2.exe 0x005B2298..0x005B2348.
+                    if (m_pingValue < 0.0)
+                        return false;
+                    io::networkManager->setInterpolationTime(static_cast<int>(packetTimeMs + queueTimeMs));
+                    io::networkManager->setExtrapolationTime(io::networkManager->getInterpolationTime());
+                }
+                m_dword114 = 0;
+            }
 
             if (m_player && m_player->getIsRemote())
                 m_player->setPing(static_cast<int>(1000.0 * m_pingValue));   // back to ms

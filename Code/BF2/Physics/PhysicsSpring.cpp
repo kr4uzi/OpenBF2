@@ -71,6 +71,7 @@ void* PhysicsSpring::queryInterface(unsigned int iid) const
 }
 
 
+// BF2.exe 0x00683B20.
 void PhysicsSpring::setRelationToParentPosition(const Vec3& position)
 {
     m_relationToParentPosition = position;

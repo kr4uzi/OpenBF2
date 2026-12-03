@@ -62,6 +62,7 @@ float outlineThickness(float dimension) // 82B6D9..82B6EF and three repeated arm
     return result;
 #endif
 }
+// BF2.exe 0x0082B560
 TransformNode* asTransform(Node* node)
 {
     if (!node) return nullptr;
@@ -78,6 +79,7 @@ class SelectTransformVisitor : public NodeVisitor
 public:
     SelectTransformVisitor(TransformNode** selected, float* position)
         : NodeVisitor(0), m_selected(selected), m_position(position) {}
+    // BF2.exe 0x0082B5A0
     void visit(System* system, Node*& node, const Rect* bounds, NodeState* state) override
     {
         if (!node || !(state->target < 0.0f)) return;
@@ -103,6 +105,7 @@ class PaintTransformVisitor : public NodeVisitor
 public:
     PaintTransformVisitor(TransformNode** selected, bool* next)
         : NodeVisitor(0), m_selected(selected), m_next(next) {}
+    // BF2.exe 0x0082B660
     void visit(System* system, Node*& node, const Rect* bounds, NodeState* state) override
     {
         if (*m_next) {
@@ -166,6 +169,7 @@ MovePointer::MovePointer()
 MovePointer::~MovePointer() {} // 82B8D0, inherited Pointer owns no graphic
 // 82B900: guarded "dice::meme::MovePointer" descriptor (table 94A04C). Its table 949FF0 overrides
 // exactly the slots declared in MovePointer.h; the rest are Pointer's.
+// BF2.exe 0x0082B900
 TypeDescriptor* MovePointer::getClassType()
 {
     static ClassTypeDescriptor<MovePointer, Pointer> type("dice::meme::MovePointer");
@@ -173,6 +177,7 @@ TypeDescriptor* MovePointer::getClassType()
 }
 TypeDescriptor* MovePointer::getType() { return getClassType(); }
 unsigned int MovePointer::getObjectSize() { return sizeof(MovePointer); }
+// BF2.exe 0x0082B240
 bool MovePointer::paint(System* system)
 {
     if (!Pointer::paint(system)) return false;
@@ -185,6 +190,7 @@ bool MovePointer::paint(System* system)
     }
     return true;
 }
+// BF2.exe 0x0082B2C0
 bool MovePointer::setPosition(System* system, float x, float y)
 {
     if (!Pointer::setPosition(system, x, y)) return false;
@@ -219,6 +225,7 @@ bool MovePointer::setPosition(System* system, float x, float y)
     }
     return true;
 }
+// BF2.exe 0x0082B3F0
 bool MovePointer::event1(System* system, int first, int, int) // 82B3F0; no enabled guard
 {
     system->lockPointer();
@@ -248,6 +255,7 @@ bool MovePointer::event1(System* system, int first, int, int) // 82B3F0; no enab
     m_resizing = first == 4;
     return true;
 }
+// BF2.exe 0x0082B940
 bool MovePointer::event2(System* system, int, int) // 82B940; no enabled guard
 {
     system->unlockPointer();

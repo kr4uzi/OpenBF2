@@ -18,7 +18,9 @@ class Bf2CullNodeTypeDescriptor final : public TypeDescriptor
 {
 public:
     Bf2CullNodeTypeDescriptor() : TypeDescriptor("dice::meme::Bf2CullNode") {}
+    // BF2.exe 0x007CE1A0
     TypeDescriptor* getBaseType() override { return CullNode::getClassType(); }
+    // BF2.exe 0x007CE2A0
     RuntimeObject* create() override
     {
         // [CHOSEN, not recovered] [RETIRE-WHEN: node-native-prefix-publication]
@@ -27,8 +29,11 @@ public:
         return allocation ? new(allocation) Bf2CullNode(nullptr, nullptr) : nullptr;
     }
     // Inherited destructor/description are the recovered no-unlink/null bodies.
+    // BF2.exe 0x007CE1B0
     void addInstance() override { ++bf2CullNodeInstances; }
+    // BF2.exe 0x007CE1C0
     void removeInstance() override { --bf2CullNodeInstances; } // 7CE1C0, no zero guard
+    // BF2.exe 0x007CE1D0
     int getInstanceCount() override { return bf2CullNodeInstances; }
     unsigned int getInstanceSize() override { return sizeof(Bf2CullNode); }
 };
@@ -111,6 +116,7 @@ void increaseCullFade(float& current, float delta, float duration)
 }
 }
 
+// BF2.exe 0x007CE1F0
 Bf2CullNode::Bf2CullNode(const char* name, Data* data) : m_name(nullptr)
 {
     ::operator delete(m_name); // 737EE0, clear even the initially null name
@@ -125,6 +131,7 @@ Bf2CullNode::~Bf2CullNode()
     m_name = nullptr;
     // Successor and Data remain borrowed, without counter changes or unlinking.
 }
+// BF2.exe 0x007CE300
 TypeDescriptor* Bf2CullNode::getClassType()
 {
     static Bf2CullNodeTypeDescriptor type;
@@ -137,8 +144,10 @@ namespace {
 // the descriptor's function-local lifetime, registration and teardown.
 TypeDescriptor* const registeredBf2CullNodeType = Bf2CullNode::getClassType();
 }
+// BF2.exe 0x007CE1E0
 unsigned int Bf2CullNode::getObjectSize() { return sizeof(Bf2CullNode); }
 const char* Bf2CullNode::getName() { return m_name; }
+// BF2.exe 0x007CDFD0
 bool Bf2CullNode::setName(const char* name)
 {
     ::operator delete(m_name);
@@ -148,13 +157,17 @@ bool Bf2CullNode::setName(const char* name)
 }
 bool Bf2CullNode::slot_0x24() { return true; }
 Data* Bf2CullNode::getDataForHud() { return m_data; }
+// BF2.exe 0x007CDFC0
 bool Bf2CullNode::setDataForHud(Data* data)
 { m_data = data; return true; }
+// BF2.exe 0x007CE240
 bool Bf2CullNode::setOutTimeForHud(float value)
 { m_outTime = value; return true; }
+// BF2.exe 0x007CE250
 bool Bf2CullNode::setInTimeForHud(float value)
 { m_inTime = value; return true; }
 
+// BF2.exe 0x007CDFF0
 bool Bf2CullNode::update(System* system, const NodeState* state,
                         const Rect* bounds, float delta)
 {

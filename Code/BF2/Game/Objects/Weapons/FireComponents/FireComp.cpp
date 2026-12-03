@@ -105,6 +105,7 @@ void FireCompTemplate::setRoundsPerMinute(int roundsPerMinute)
 }
 
 // PE 0x5BF9E0.  Both ports truncate toward zero after multiplying seconds by 30.
+// BF2.exe 0x00622610
 void FireCompTemplate::setFireLaunchDelay(float delay)
 {
     m_fireLaunchDelay = delay;

@@ -243,7 +243,7 @@ public:
     virtual bool getAirMouseInverted() { return false; }
     virtual void setAirMouseSensitivity(float) {}
     virtual float getAirMouseSensitivity() { return 0; }
-    virtual void becomeSquadLeader(bool) {}
+    virtual bool becomeSquadLeader(bool) { return false; }
     // TicketHistory storage is also real on ServerGameLogic; do not replace it in the probe.
     virtual void setHitIndicationThreshold(float) {}
     virtual float getHitIndicationThreshold() { return 0; }

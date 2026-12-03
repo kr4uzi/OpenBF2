@@ -36,6 +36,7 @@ int clampCategory(int category)
     if (category > 6) return 6;
     return category;
 }
+// BF2.exe 0x00787FF0
 void replyWithoutQuestion(bool affirmative) // PE787FF0, complete100 bytes
 {
     if (game) {
@@ -98,6 +99,7 @@ int voteMinutes(float seconds)
 }
 }
 
+// BF2.exe 0x00787630
 void HudQuestionManager::displayQuestion(HudQuestion* question)
 {
     if (!question) return;
@@ -205,6 +207,7 @@ void HudQuestionManager::displayQuestion(HudQuestion* question)
     }
 }
 
+// BF2.exe 0x00788F00
 void HudQuestionManager::expireQuestion(HudQuestion* question)
 {
     if (!question) return;
@@ -222,6 +225,7 @@ void HudQuestionManager::expireQuestion(HudQuestion* question)
     hudManager->addServerChat(hudManager->getLocalizedString(message), 0);
 }
 
+// BF2.exe 0x00788600
 void HudQuestionManager::replyQuestion(HudQuestion* question, bool affirmative,
                                       bool silent, bool redisplay)
 {
@@ -356,11 +360,13 @@ void HudQuestionManager::replyQuestion(HudQuestion* question, bool affirmative,
     }
 }
 
+// BF2.exe 0x007891D0
 void HudQuestionManager::reply(bool affirmative)
 {
     replyQuestion(selectQuestion(), affirmative, false, true);
 }
 
+// BF2.exe 0x007891F0
 void HudQuestionManager::replyAll(bool affirmative) // 7891F0, complete 78 bytes
 {
     if (!world::playerManager->getLocalHumanPlayer()) clear();
@@ -368,6 +374,7 @@ void HudQuestionManager::replyAll(bool affirmative) // 7891F0, complete 78 bytes
         replyQuestion(question, affirmative, true, false);
 }
 
+// BF2.exe 0x00789240
 void HudQuestionManager::replyCategory(int category, bool affirmative,
                                       bool silent, bool redisplay)
 {
@@ -382,6 +389,7 @@ void HudQuestionManager::replyCategory(int category, bool affirmative,
     clearCategory(category);
 }
 
+// BF2.exe 0x00788540
 HudQuestionManager::HudQuestionManager()
     : m_durations{20.0, 20.0, 30.0, 20.0, -1.0, 15.0, -1.0},
       m_displayDelay(0.0)
@@ -393,16 +401,19 @@ HudQuestionManager::HudQuestionManager()
 // not deleted; preserve the shipped lifetime behavior with native STL members.
 HudQuestionManager::~HudQuestionManager() = default;
 
+// BF2.exe 0x00788060
 void HudQuestionManager::setDuration(int category, double duration)
 {
     m_durations[clampCategory(category)] = duration;
 }
 
+// BF2.exe 0x00788090
 int HudQuestionManager::getCount(int category)
 {
     return static_cast<int>(m_questions[clampCategory(category)].size());
 }
 
+// BF2.exe 0x007880D0
 HudQuestion* HudQuestionManager::selectQuestion()
 {
     HudQuestion* selected = nullptr;
@@ -428,6 +439,7 @@ HudQuestion* HudQuestionManager::selectQuestion()
     return selected;
 }
 
+// BF2.exe 0x00788400
 void HudQuestionManager::removeQuestion(HudQuestion* question, bool redisplay)
 {
     if (question) {
@@ -446,17 +458,20 @@ void HudQuestionManager::removeQuestion(HudQuestion* question, bool redisplay)
     if (redisplay) displayQuestion(selectQuestion());
 }
 
+// BF2.exe 0x00788490
 void HudQuestionManager::clearCategory(int category)
 {
     // Retail releases the backing allocation, rather than retaining capacity.
     std::vector<HudQuestion*>().swap(m_questions[clampCategory(category)]);
 }
 
+// BF2.exe 0x007884E0
 void HudQuestionManager::clear()
 {
     for (int category = 0; category < 7; ++category) clearCategory(category);
 }
 
+// BF2.exe 0x00789020
 void HudQuestionManager::update(float elapsed)
 {
     for (int category = 0; category != 7; ++category) {
@@ -476,6 +491,7 @@ void HudQuestionManager::update(float elapsed)
     }
 }
 
+// BF2.exe 0x007890E0
 void HudQuestionManager::removeMatchingQuestions(int category, int id)
 {
     auto& questions = m_questions[category];
@@ -489,6 +505,7 @@ void HudQuestionManager::removeMatchingQuestions(int category, int id)
     }
 }
 
+// BF2.exe 0x00789140
 void HudQuestionManager::removeQuestions(int category, int id,
                                         bool redisplay, float delay)
 {
@@ -503,6 +520,7 @@ void HudQuestionManager::removeQuestions(int category, int id,
     }
 }
 
+// BF2.exe 0x007892F0
 void HudQuestionManager::addQuestion(int category, int id, bool redisplay)
 {
     category = clampCategory(category);

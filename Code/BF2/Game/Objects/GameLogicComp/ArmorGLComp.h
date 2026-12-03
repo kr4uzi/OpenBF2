@@ -133,9 +133,9 @@ public:
     // the DamageEffects of
     // the damage state just entered, 0 without a state change. `state` is read by neither image.
     DamageEffects* getEffect(int state);
-    // dead IN both images: the ELF body (0x821AD50, 349 B) has zero references and BF2.exe has
-    // no copy at all - the client never reads m_wreckEffects. Declared only, deliberately unwritten.
-    DamageEffects* getWreckEffect(int state);            // [FRONTIER] - no caller
+    // Selects the smallest wreck-effect key >= a positive state, or an exact nonpositive key
+    // with key zero as fallback. Returns null for an empty table or above its greatest key.
+    DamageEffects* getWreckEffect(int state);
     // NO caller IN either image (ELF 0x821B780: zero references; BF2.exe carries no copy). It is
     // the only writer that raises m_byte25C, so playEffect's m_byte25C test never fires on a
     // reset in practice - only on the constructor's leftover byte.

@@ -64,7 +64,7 @@ inline Real ld(float value) { return static_cast<Real>(value); }
 inline float st(Real value) { return static_cast<float>(value); }
 
 // float 0x3C8EFA35 (.data 0x10238738), the degrees-to-radians factor the rotation copies load.
-const float kDegreesToRadians = 0.0174533f;
+const float kDegreesToRadians = 0.01745329238474369049072265625f;
 // float 0x34000000 (.rdata 0x10208958), FLT_EPSILON.
 const float kEpsilon = 1.1920929e-07f;
 
@@ -185,7 +185,7 @@ inline Mat4& mult(Mat4& out, const Mat4& lhs, const Mat4& rhs)
 }
 
 // PE 0x10077EC0 [INFERRED] setRotateZDeg copy: identity, then the z rotation from the float
-// radians (degrees * 0.0174533f): m[0] = cos, m[1] = -sin, m[4] = sin, m[5] = cos.
+// radians (degrees * kDegreesToRadians): m[0] = cos, m[1] = -sin, m[4] = sin, m[5] = cos.
 inline Mat4& setRotateZDeg(Mat4& m, float degrees)
 {
     const float radians = st(ld(kDegreesToRadians) * ld(degrees));

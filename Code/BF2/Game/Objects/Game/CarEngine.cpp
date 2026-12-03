@@ -134,6 +134,7 @@ void CarEngine::revDownEngine(float targetInput, float dt)
 
 // , 117 B. Both values are classified into reverse, neutral or
 // forward. Opposing directions and the neutral/neutral case engage the brake latch.
+// BF2.exe 0x006818A0.
 void CarEngine::applyBrakes(float throttle, float threshold)
 {
     const int requested = throttle < -threshold ? -1 : (throttle > threshold ? 1 : 0);

@@ -134,7 +134,9 @@ bool chooseSineValue(float current, float target, float delta, float speed,
 #endif
 }
 }
+// BF2.exe 0x008330D0
 SetVariableSineAction::SetVariableSineAction() : m_brakingDistance(0.0f) {}
+// BF2.exe 0x00833090
 TypeDescriptor* SetVariableSineAction::getClassType()
 {
     static ClassTypeDescriptor<SetVariableSineAction, SetVariableSoftAction>
@@ -147,12 +149,14 @@ namespace {
 // CRT96E180 ->870FC0; same descriptorA39DB8, independent counterA39D48.
 TypeDescriptor* const registeredSetVariableSineActionType = SetVariableSineAction::getClassType();
 }
+// BF2.exe 0x00832AF0
 bool SetVariableSineAction::streamProperties(System* system, Stream* stream)
 {
     // The PE inlines Soft's property visitor: SetVariableAction, Speed, then braking.
     if (!SetVariableSoftAction::streamProperties(system, stream)) return false;
     return stream->streamFloat(&m_brakingDistance, "Braking distance") != false;
 }
+// BF2.exe 0x00832B40
 bool SetVariableSineAction::execute(System* system, const Rect*, const NodeState*,
                                     const NodeInputEvent* event)
 {

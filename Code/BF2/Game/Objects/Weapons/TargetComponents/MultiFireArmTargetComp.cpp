@@ -307,6 +307,7 @@ void* MultiFireArmTargetCompTemplate::queryImplementation(unsigned int classId)
     return 0;
 }
 
+// BF2.exe 0x0060CAD0.
 void MultiFireArmTargetCompTemplate::setLockDelay(float seconds)
 {
     m_lockDelay = seconds;

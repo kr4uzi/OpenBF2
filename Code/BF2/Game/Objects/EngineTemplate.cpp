@@ -17,6 +17,27 @@ namespace hfe {
 
 namespace world {
 
+// ELF 0x082A3C10 / BF2.exe 0x00650AE0: unknown engine values append nothing.
+std::ostream& operator<<(std::ostream& stream, EngineType type)
+{
+    switch (static_cast<int>(type))
+    {
+    case 1: stream << "c_ETPlane"; break;
+    case 2: stream << "c_ETCar"; break;
+    case 6: stream << "c_ETTank"; break;
+    case 9: stream << "c_ETShip"; break;
+    case 17: stream << "c_ETRocket"; break;
+    case 25: stream << "c_ETTorpedo"; break;
+    case 33: stream << "c_ETHelicopter"; break;
+    case 66: stream << "c_ETNewCar"; break;
+    case 70: stream << "c_ETNewTank"; break;
+    case 194: stream << "c_ETNewCar2"; break;
+    }
+    return stream;
+}
+
+bool EngineTemplate::m_alwaysPlaySound = false;
+
 // Initializes engine tuning and seeds each authored distribution key before generating its curve.
 EngineTemplate::EngineTemplate()
 {
@@ -171,16 +192,20 @@ void EngineTemplate::setEngineType(int v)               // , 27 B
         m_engineType = v;
 }
 int  EngineTemplate::getEngineType() const              { return m_engineType; }
+// BF2.exe 0x00650D40: IEngineTemplate face +0x2C4, store at face +0x390.
 void EngineTemplate::setPropRotAxis(int v)              { m_propRotAxis = v; }
 int  EngineTemplate::getPropRotAxis() const             { return m_propRotAxis; }
+// BF2.exe 0x00650D60: secondary-face store at +0x39C.
 void EngineTemplate::setMaxAngleOfAttack(float v)       { m_maxAngleOfAttack = v; }
 float EngineTemplate::getMaxAngleOfAttack() const       { return m_maxAngleOfAttack; }
+// BF2.exe 0x00650D70: secondary-face store at +0x3A0.
 void EngineTemplate::setDefaultAngleOfAttack(float v)   { m_defaultAngleOfAttack = v; }
 float EngineTemplate::getDefaultAngleOfAttack() const   { return m_defaultAngleOfAttack; }
 void EngineTemplate::setAccumulate(float v)             { m_accumulate = (v != 0.0f); }
 float EngineTemplate::getAccumulate() const             { return m_accumulate ? 1.0f : 0.0f; }
 void EngineTemplate::setPureRotational(bool v)          { m_pureRotational = v; }
 bool EngineTemplate::getPureRotational() const          { return m_pureRotational != 0; }
+// BF2.exe 0x00650DE0: secondary-face store at +0x398.
 void EngineTemplate::setHorizontalSpeedMagnifier(float v){ m_horizontalSpeedMagnifier = v; }
 float EngineTemplate::getHorizontalSpeedMagnifier() const{ return m_horizontalSpeedMagnifier; }
 
@@ -195,6 +220,7 @@ IObject* EngineTemplate::createObject() const
 // . Author five keys at 20/40/60/80/100,
 // regenerating after each write, as in both shipped bodies. Gear count does not
 // change these key positions; getGearRatio samples the resulting curve below.
+// BF2.exe 0x00651E10
 void EngineTemplate::setGearRatios(float a, float b, float c, float d, float e)
 {
     m_distributionB.setKey(20, a);
@@ -243,20 +269,7 @@ bool EngineTemplate::makeScript(io::IStream* stream)
     std::ostringstream out;
     if (!RotationalBundleTemplate::makeScript(stream)) return false;
     out << "ObjectTemplate.setEngineType ";
-    // Inlined token writer: ELF 82A3C10 / PE 609140. Unknown values emit no token.
-    switch (m_engineType)
-    {
-    case 1: out << "c_ETPlane"; break;
-    case 2: out << "c_ETCar"; break;
-    case 6: out << "c_ETTank"; break;
-    case 9: out << "c_ETShip"; break;
-    case 17: out << "c_ETRocket"; break;
-    case 25: out << "c_ETTorpedo"; break;
-    case 33: out << "c_ETHelicopter"; break;
-    case 66: out << "c_ETNewCar"; break;
-    case 70: out << "c_ETNewTank"; break;
-    case 194: out << "c_ETNewCar2"; break;
-    }
+    out << static_cast<EngineType>(m_engineType);
     out << std::endl;
     out << "ObjectTemplate.setTorque " << m_torque << std::endl;
     out << "ObjectTemplate.setDifferential " << m_differential << std::endl;

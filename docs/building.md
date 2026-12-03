@@ -420,6 +420,11 @@ build tree, and can be mixed only with each other.
   runtime (d3dx9_25.dll, 64-bit) is missing; run the OpenBF2 installer or the Microsoft
   DirectX End-User Runtime") and exits with code 1, instead of failing to load
   `RendDX9.dll` with a system error.
+  `[CHOSEN, not recovered]` With real D3DX on Windows x64, Swiff menu pictures identified
+  successfully as DXT1 with at most one stored level and an extent larger than 1x1 request
+  A8R8G8B8 and a full mip chain. This avoids the x64 library's DXT1 encoder fault while
+  generating missing levels. Other loads keep the retail call. See
+  [the decision and texture-memory/pixel differences](reconstruction-choices.md#uncompressed-mipmaps-for-single-level-dxt1-menu-pictures).
 - **AI.** The native `aidll.dll` builds with the client and dedicated server and is packaged
   with both. It shares the host's native ABI; retail x86 AI DLLs cannot be used.
   Windows compilation, exports, strict linking and bot execution await coordinator validation.
@@ -504,7 +509,7 @@ selected.
 With the fallback:
 
 - **Import library.** `d3dx9_25.lib` is generated with `lib /def /machine:<arch>` from
-  `Code/RendDX9Abi/D3dx9_25.def`. The `.def` lists the 37 names the rebuilt images call,
+  `Code/RendDX9Abi/D3dx9_25.def`. The `.def` lists the names the rebuilt images call,
   without ordinals. The x86 and x64 DLLs export the same 323 names, but four names have
   different ordinals on x64. On x86 the D3DX functions are `__stdcall`, so callers reference
   `_Name@bytes` while the DLL exports `Name`. `lib.exe` cannot produce that pairing, so
@@ -602,6 +607,17 @@ mode and AI settings for the scenario being tested. Set an unused game port expl
 The production executable runs until normal shutdown. `BF2_FRAMES` and other harness
 controls belong to `Code/Build/bootmain.cpp` and do not limit production run targets.
 `bf2_client_run` uses `BF2_GAME_DIR` and the `BF2_CLIENT_RUN_ARGS` semicolon list.
+
+On POSIX, `bf2_tool_objects_check` runs content-free layer, script, sampling,
+template-deletion and entry-point-display checks. Build that target and run
+`<build>/bf2_tool_objects_check`; no game startup or content is needed. See
+[Tool template administration](tool-template-administration.md) for the preserved
+behavior and remaining boundaries.
+
+`bf2_game_animation_helpers_check` checks synthetic bone sampling and relative
+transform application. `bf2_load_progress_check` checks the production callback's
+first zero-percent report and duplicate suppression. Build each target and run its
+executable from the build directory; neither check loads game content or starts a game.
 
 ### Online services
 

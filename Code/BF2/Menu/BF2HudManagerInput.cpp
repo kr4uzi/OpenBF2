@@ -147,6 +147,7 @@ void clampInputCoordinate(float& value, float origin, float extent)
 }
 }
 
+// BF2.exe 0x00752B00
 void BF2HudManager::handleGameInput(float /*delta*/, io::GameInput& input)
 {
     if (!ref2System) return;

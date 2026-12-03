@@ -145,18 +145,21 @@ std::istream& operator>>(std::istream& stream, CombatStrengthType& type)
 }
 
 // Returns the active AI template, or null when its manager is absent.
+// BF2.exe 0x00801065.
 AITemplate* getActiveAITemplate()
 {
     return AITemplateManager::m_instance ? AITemplateManager::m_instance->getActiveTemplate() : 0;
 }
 
 // the weaponTemplate bindings' gate and target, the same shape.
+// BF2.exe 0x00801077.
 WeaponTemplate* getActiveWeaponTemplate()
 {
     return WeaponTemplateManager::m_instance ? WeaponTemplateManager::m_instance->getActiveTemplate() : 0;
 }
 
 // PE inlined into and the setter executors.
+// BF2.exe 0x00801089.
 KitTemplate* getActiveKitTemplate()
 {
     return KitTemplateManager::m_instance ? KitTemplateManager::m_instance->getActiveTemplate() : 0;
@@ -257,6 +260,7 @@ std::string consoleAITemplateAddPlugIn(std::string name)
 // manager or no active plug-in. Every `aiTemplatePlugIn.<field>` binding gates on it and then asks
 // it again for the object it writes, so each property line costs two lookups, as shipped. A class
 // template with one static member, named and nested exactly as the mangled names spell it.
+// BF2.exe 0x008032F3 folds these instantiations: manager, active plug-in, then virtual id check.
 template<class T>
 struct getActiveTemplatePlugInIfMatch
 {
@@ -419,11 +423,7 @@ void consoleKitTemplateSetBattleStrength(CombatStrengthType type, int strength)
 }
 } // anonymous namespace
 
-// ELF ConsoleClass251/254/256: /;
-// PE executors /. Defaults
-// access 2, category 0. Only create is dynamic. The module's
-// existing list registration owns all three; the other four kit commands remain
-// unregistered pending their bindings. [RETIRE-WHEN: aidll-03b-templates]
+// AIInterfaceModule's console arguments use its enum parsers and raw string arguments.
 #pragma push_macro("BF2_CC_CONVERT")
 #undef BF2_CC_CONVERT
 #define BF2_CC_CONVERT(T, oneBasedIndex)                                              \
@@ -677,19 +677,28 @@ BF2_AI_WEAPON_FIELD(optimalRangePercentage, float, m_optimalRangePercentage)
 BF2_AI_WEAPON_FIELD(explosionRadius, float, m_explosionRadius)
 BF2_AI_WEAPON_FIELD(allowedDeviation, float, m_allowedDeviation)
 BF2_AI_WEAPON_FIELD(firesThroughTransparent, bool, m_firesThroughTransparent)
-#undef BF2_AI_CONSOLE_DEAD_GETTER_1
 #undef BF2_AI_WEAPON_FIELD
 
 BF2_CONSOLE_OBJECT("kitTemplate", 2, 0)
 BF2_CONSOLE_METHOD_2_RET_ACTIVE(create, consoleKitTemplateCreate, std::string,
     KitTemplateManager::m_instance != 0, std::string, KitType, kKitTemplateConsoleTag)
+// ELF ConsoleClass252 executor 0x0887C510; BF2.exe 0x80805C. Selection is by value.
+BF2_CONSOLE_PROPERTY(active, std::string, KitTemplateManager::m_instance,
+    setActive, getActive, kKitTemplateConsoleTag)
+// ELF ConsoleClass253/255 0x0887C960 / 0x0887D250; BF2.exe 0x80821D / 0x80843D.
+// Both call the indexed virtual getter but discard its result; metadata still says int.
+BF2_AI_CONSOLE_DEAD_GETTER_1(getStrategicStrength, getActiveKitTemplate()->getStrategicStrength, "int",
+    getActiveKitTemplate() != 0, int, kKitTemplateConsoleTag)
+BF2_CONSOLE_METHOD_2_STATIC_ACTIVE(setStrategicStrength, consoleKitTemplateSetStrategicStrength,
+    getActiveKitTemplate() != 0, int, int, kKitTemplateConsoleTag)
+BF2_AI_CONSOLE_DEAD_GETTER_1(getBattleStrength, getActiveKitTemplate()->getBattleStrength, "int",
+    getActiveKitTemplate() != 0, CombatStrengthType, kKitTemplateConsoleTag)
+BF2_CONSOLE_METHOD_2_STATIC_ACTIVE(setBattleStrength, consoleKitTemplateSetBattleStrength,
+    getActiveKitTemplate() != 0, CombatStrengthType, int, kKitTemplateConsoleTag)
 // BF2.exe 0x8085A5 / 0x808650: dynamic KitType result from the active kit's virtual getter.
 BF2_CONSOLE_METHOD_0_RET_ACTIVE(getType, getActiveKitTemplate()->getType, KitType,
     getActiveKitTemplate() != 0, kKitTemplateConsoleTag)
-BF2_CONSOLE_METHOD_2_STATIC_ACTIVE(setStrategicStrength, consoleKitTemplateSetStrategicStrength,
-    getActiveKitTemplate() != 0, int, int, kKitTemplateConsoleTag)
-BF2_CONSOLE_METHOD_2_STATIC_ACTIVE(setBattleStrength, consoleKitTemplateSetBattleStrength,
-    getActiveKitTemplate() != 0, CombatStrengthType, int, kKitTemplateConsoleTag)
+#undef BF2_AI_CONSOLE_DEAD_GETTER_1
 #pragma pop_macro("BF2_CC_CONVERT")
 
 // aiComm (ConsoleClass262, bf2 0x887E470): access 2, category 0; active while the console exists.
@@ -703,6 +712,12 @@ void consoleAddAIRadioMessage(std::string name, float modifier, float maxSendPer
 BF2_CONSOLE_OBJECT("aiComm", 2, 0)
 BF2_CONSOLE_METHOD_4_STATIC_ACTIVE(addAIRadioMessage, consoleAddAIRadioMessage, BFConsole::m_instance != 0,
     std::string, float, float, float, kKitTemplateConsoleTag)
+
+// ELF ConsoleClass268 0x0887EAC0; BF2.exe 0x808953. The shipped singleton getter
+// returns null in both images (ELF 0x08881B50 / BF2.exe 0x80D430), so this stays inactive.
+BF2_CONSOLE_OBJECT("aiCheats", 2, 0)
+BF2_CONSOLE_METHOD_1_RET_ACTIVE(code, static_cast<BFConsole*>(BFConsole::getSinglePlayerInstance())->code,
+    std::string, BFConsole::getSinglePlayerInstance() != 0, std::string, kKitTemplateConsoleTag)
 
 ConsoleObjectList& kitTemplateConsoleObjects()
 {

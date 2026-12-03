@@ -113,6 +113,42 @@ extern IBase* materialManager; // Core/Globals.cpp, ELF 8AD2820 / PE 861820.
 
 extern IBase* heightmapCluster;                  // ds:0x8ABAF24 - Core/Globals.cpp
 
+// ELF 0x081991E0: traverses siblings before children and fetches a nonnull child twice.
+void debug(IObject* object)
+{
+    if (object_detail::LayoutAccess::sibling(object))
+        debug(object_detail::LayoutAccess::sibling(object));
+    if (object->getChild())
+        debug(object->getChild());
+}
+
+// ELF 0x0819C5A0: applies server damage to each soldier in the child/sibling tree.
+void damageAllAttachedSoldiers(IObject* object, float damage)
+{
+    if (object && gameLogic->isServer())
+    {
+        do
+        {
+            if (object_detail::LayoutAccess::objectTemplate(object)->getClassID()
+                == CID_SoldierTemplate)
+            {
+                const Vec3 direction = {0.0f, 1.0f, 0.0f};
+                const Vec3 position = object->getAbsolutePosition();
+                gameLogic->giveDamage(object, damage, 0, 0, 0, -1, 0, 0,
+                                      position, direction, -1, false, true, false);
+            }
+            damageAllAttachedSoldiers(object->getChild(), damage);
+            object = object_detail::LayoutAccess::sibling(object);
+        } while (object);
+    }
+}
+
+// ELF 0x0819DD50: the optional carrier is at +0x28C, its material at +0x08.
+int PlayerControlObject::getContactMaterial() const
+{
+    return m_groundContactSound ? m_groundContactSound->m_material : 0;
+}
+
 
 // Shared initialization helpers.
 void postInitPcoId(IObject* root);
@@ -1325,6 +1361,7 @@ void PlayerControlObject::setProperKitGeometry()
     }
 }
 
+// BF2.exe 0x005FAA10.
 void PlayerControlObject::handleUpdate(float deltaTime, unsigned int flags)
 {
     // 1.
@@ -1386,6 +1423,15 @@ void PlayerControlObject::handleUpdate(float deltaTime, unsigned int flags)
             if (node)
             {
                 const Vec3& v = node->getAbsolutePositionalSpeed();               // slot +0x14C
+#if !DEDICATED
+                // BF2.exe 0x005FAB96..0x005FAC01: (y*y + z*z) + x*x, positive-only
+                // lower clamp (including unordered), then multiply by the stored float reciprocal.
+                const float speed = std::sqrt((v.y * v.y + v.z * v.z) + v.x * v.x);
+                float obstruction = std::fabs(speed) - 0.1f;
+                if (!(obstruction > 0.0f)) obstruction = 0.0f;
+                obstruction *= 0.033333335f;
+#else
+                // Dedicated ELF 0x0819CC7C..0x0819CCD8 sums x/y first and divides by 30.
                 float speed = std::sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
 
                 float obstruction = std::fabs(speed) - 0.1f;
@@ -1394,6 +1440,7 @@ void PlayerControlObject::handleUpdate(float deltaTime, unsigned int flags)
                 obstruction *= 0.033333335f;
 #else
                 obstruction /= 30.0f;
+#endif
 #endif
                 if (obstruction > 1.0f) obstruction = 1.0f;
                 m_listener3DObstruction = obstruction;

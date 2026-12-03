@@ -18,6 +18,8 @@
 #include "../IGameLogic.h"              // the gameLogic singleton both per-frame gates read
 #include "../IGame.h"                   // persistence wrappers query IGameServer
 #include "../IGameServer.h"
+#include "../MapList.h"
+#include "../GameServer/ServerSettings.h"
 #include "../GameLogic/ServerGameLogic.h" // pers_plrSetUnlocks
 #include "../Persistence/PlayerUnlocks.h"
 #include "../Persistence/PlayerStats.h"
@@ -2120,8 +2122,15 @@ void createHostModule()
 {
     PythonHostData* const d = pyHostData();
 
-    d->m_hostModule = Py_InitModule4(const_cast<char*>("host"), method_table,
-                                     0, 0, PYTHON_API_VERSION);   // 1012 for 2.3
+    // ELF 0x0815CB34..0x0815CB6A / BF2.exe 0x45E9D0: Py_InitModule4 returns
+    // a borrowed reference. The temporary PyRef and assignment retain it for shutdown.
+    {
+        PyRef module(Py_InitModule4(const_cast<char*>("host"), method_table,
+                                   0, 0, PYTHON_API_VERSION));
+        Py_XDECREF(d->m_hostModule);
+        d->m_hostModule = module.get();
+        Py_XINCREF(d->m_hostModule);
+    }
     if (!d->m_hostModule || PyErr_Occurred())
     {
         Debug(DEBUGTYPE_6, "Game/Python/PythonHost.cpp", 175)
@@ -2194,7 +2203,14 @@ bool PythonHost::initialize(bool minimal)
         PyObject* const bf2Dict = PyModule_GetDict(d->m_bf2Module);
 
         // bf2.playerConvFunc
-        d->m_playerConvFunc = PyDict_GetItemString(bf2Dict, "playerConvFunc");   // +0x0C
+        // ELF initialize 0x0815D1D0 / BF2.exe 0x4635DE..0x463629: retain the borrowed dictionary entry through
+        // a temporary PyRef and its assignment before testing callability.
+        {
+            PyRef converter(PyDict_GetItemString(bf2Dict, "playerConvFunc"));
+            Py_XDECREF(d->m_playerConvFunc);
+            d->m_playerConvFunc = converter.get();
+            Py_XINCREF(d->m_playerConvFunc);
+        }
         if (!PyCallable_Check(d->m_playerConvFunc))
         {
             Debug(DEBUGTYPE_6, "Game/Python/PythonHost.cpp", 271)
@@ -2239,7 +2255,7 @@ bool PythonHost::isInitialized() const
 // queues, unregister events, then finalize Python. Run this before destroying
 // the host. m_objectClass and m_gameModeDeinit are left for the destructor; a
 // failed game-mode deinit may retain its reference through finalization.
-void PythonHost::shutdown()
+bool PythonHost::shutdown()
 {
     if (m_data->m_dword44)                                   // +0x44
     {
@@ -2280,6 +2296,29 @@ void PythonHost::shutdown()
     eventManager->unregisterEventHandler(static_cast<EventCategory>(0), this);   // vt +0x30
     if (Py_IsInitialized())
         Py_Finalize();
+    return true;                                             // ELF 0x0815F91E
+}
+
+// ELF 0x0815F530 / BF2.exe 0x4637E0. The game reset precedes shutdown; mode and
+// admin names are copied only after each preceding initialization succeeds.
+bool PythonHost::reinitialize()
+{
+    gameLogic->reset();
+    if (!shutdown())
+    {
+        Debug(DEBUGTYPE_6, "Game/Python/PythonHost.cpp", 414, "")
+            << "failed to shut down python host; undefined behaviour";
+        return false;
+    }
+    if (!initialize(m_data->m_byte01))
+        return false;
+    const std::string gameMode = mapList->getEntry(mapList->getCurrentMap())->gameMode;
+    if (!initializeGameMode(gameMode))
+        return false;
+    const std::string adminScript = serverSettings->m_adminScript;
+    if (!initializeAdminMod(adminScript))
+        return false;
+    return true;
 }
 
 //  / PE 0x42A370. Import, retain init/shutdown/update in that order, validate all
@@ -2906,6 +2945,16 @@ void PythonHost::uninitializeGameMode()
     }
     Py_XDECREF(result);
 }
+
+// ELF 0x0815F780: the debug command returns a message without executing its input.
+std::string PythonHost::execute(const std::string&)
+{
+    return "tl: This was only a debug feature!";
+}
+
+// ELF 0x0815FB40 / 0x0815FD20.
+bool PythonHost::exceptionOccured() const { return PyErr_Occurred() != 0; }
+void PythonHost::clearExceptions() { PyErr_Clear(); }
 
 // Captures and clears the pending Python exception through the host's output hook.
 // The temporary output stream is borrowed only during PyErr_Print.
