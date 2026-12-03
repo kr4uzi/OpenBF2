@@ -366,7 +366,12 @@ void Particle::init()
         {
             // [PLATFORM] BF2.exe multiplies the x87 sample by the count (fimul), floors it as a
             // double (msvcr71 floor) and truncates; the ELF uses floorf on the float product.
-#if DEDICATED
+#if DEDICATED && defined(_MSC_VER)
+            // Dedicated PE 0x00601AAF..0x00601AB8: integer count,
+            // double store of the product, then floor(double).
+            const double product = static_cast<double>(sampleDistribution(partDistribution) * partCount);
+            const int part = bf2x87::toIntTruncate(std::floor(product));
+#elif DEDICATED
             // ELF 0x08208782..0x0820879E: CVTSI2SS rounds the count before
             // multiplying ST(0); store the product for floorf, then truncate.
             const float product = bf2x87::store(bf2x87::mul(

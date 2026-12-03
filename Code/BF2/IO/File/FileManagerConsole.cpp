@@ -345,14 +345,7 @@ class BF2_CC_NAME : public ConsoleObjectBaseImpl { \
 }; \
 static BF2_CC_NAME BF2_CC_INSTANCE; \
 }
-CONSOLE_STATE(workingPath, std::string, setWorkingPath, getWorkingPath)
-CONSOLE_STATE(echo, bool, setEcho, getEcho)
-CONSOLE_STATE(echoErrors, bool, setEchoErrors, getEchoErrors)
-CONSOLE_STATE(maxLineSize, int, setMaxLineSize, getMaxLineSize)
-CONSOLE_STATE(maxHistorySize, int, setMaxHistorySize, getMaxHistorySize)
-CONSOLE_STATE(maxCommandHistorySize, int, setMaxCommandHistorySize, getMaxCommandHistorySize)
-CONSOLE_STATE(useRelativePaths, bool, setUseRelativePaths, getUseRelativePaths)
-#undef CONSOLE_STATE
+
 
 namespace {
 std::string consoleListVariables(const std::string& prefix) { return mainConsole->listVariables(prefix); }
@@ -378,9 +371,8 @@ class BF2_CC_NAME : public ConsoleObjectBaseImpl { \
 }; \
 static BF2_CC_NAME BF2_CC_INSTANCE; \
 }
-CONSOLE_LIST(listVariables, consoleListVariables, "v_")
-CONSOLE_LIST(listConstants, consoleListConstants, "c_")
-#undef CONSOLE_LIST
+
+
 // The returning two-argument generator is dynamic; this retail row is file-static.
 namespace {
 class ConsoleBindKey : public ConsoleObjectBaseImpl
@@ -413,7 +405,6 @@ public:
 private:
     bool m_returnValue;
 };
-static ConsoleBindKey s_consoleBindKey;
 
 // BF2.exe 0x691655/0x691744: one to five strings; omitted arguments are empty.
 // The bool returned by run is streamed into a string, and the script output is discarded.
@@ -454,7 +445,6 @@ public:
 private:
     std::string m_returnValue;
 };
-static ConsoleRun s_consoleRun;
 }
 
 // Shared two-string reflection binding. Explicit class-name suffixes avoid collisions with line-generated names.
@@ -503,7 +493,6 @@ private:                                                                        
 static ClassName s_##ClassName;                                                                    \
 }
 
-BF2_IO_CONSOLE_REFLECTION_ROW_2(ConsoleClass443_getArgumentTypes, "getArgumentTypes", Console_getArgumentTypes)
 
 // Console.getEnumName <object> <member> <int> - ConsoleClass444: argc exactly 3, the third argument
 // converted as an int (setArgFromString index 3, ELF 0x8510510) and read before hasReturnValue is set.
@@ -554,19 +543,8 @@ public:
 private:
     std::string m_returnValue;                                     // +0xA4
 };
-static ConsoleClass444_getEnumName s_consoleClass444;
 } // namespace
 
-BF2_IO_CONSOLE_REFLECTION_ROW_2(ConsoleClass445_getRange,           "getRange",           Console_getRange)
-BF2_IO_CONSOLE_REFLECTION_ROW_2(ConsoleClass446_getReturnType,      "getReturnType",      Console_getReturnType)
-BF2_IO_CONSOLE_REFLECTION_ROW_2(ConsoleClass447_getDelta,           "getDelta",           Console_getDelta)
-BF2_IO_CONSOLE_REFLECTION_ROW_2(ConsoleClass448_hasBundledType,     "hasBundledType",     Console_hasBundledType)
-BF2_IO_CONSOLE_REFLECTION_ROW_2(ConsoleClass449_getTypeDescription, "getTypeDescription", Console_getTypeDescription)
-BF2_IO_CONSOLE_REFLECTION_ROW_2(ConsoleClass450_isDynamic,          "isDynamic",          Console_isDynamic)
-BF2_IO_CONSOLE_REFLECTION_ROW_2(ConsoleClass451_isSetGet,           "isSetGet",           Console_isSetGet)
-BF2_IO_CONSOLE_REFLECTION_ROW_2(ConsoleClass452_hasRange,           "hasRange",           Console_hasRange)
-BF2_IO_CONSOLE_REFLECTION_ROW_2(ConsoleClass453_getCategory,        "getCategory",        Console_getCategory)
-#undef BF2_IO_CONSOLE_REFLECTION_ROW_2
 
 // Console.getActiveMethods <object>[.<member>] - ConsoleClass454: argc exactly 1.
 namespace {
@@ -609,7 +587,6 @@ public:
 private:
     std::string m_returnValue;                                     // +0xA4
 };
-static ConsoleClass454_getActiveMethods s_consoleClass454;
 } // namespace
 
 // console.allowMultipleFileLoad - dedicated PE defaults 0x770C50 ("Console", 2, 0); ctor 0x646B37
@@ -659,7 +636,6 @@ public:
 private:
     bool m_returnValue;
 };
-static ConsoleClass_allowMultipleFileLoad s_consoleAllowMultipleFileLoad;
 } // namespace
 
 // Binding defaults are set independently for each console object.
@@ -706,7 +682,6 @@ public:
 private:
     bool m_returnValue;
 };
-static ConsoleClass503 s_settingsStringSet;
 }
 
 #if DEDICATED
@@ -784,7 +759,6 @@ public:
 private:
     bool m_returnValue;
 };
-static ConsoleClass_boolSet s_settingsBoolSet;
 
 class ConsoleClass_floatGet : public ConsoleObjectBaseImpl
 {
@@ -910,26 +884,6 @@ private: T m_returnValue; \
 }; \
 static Settings_##method s_settings_##method;
 
-#if !DEDICATED
-SETTINGS_SET_BINDING(boolSet, bool, boolGet, boolSet, false)
-#endif
-SETTINGS_SET_BINDING(intSet, int, intGet, intSet, -1)
-SETTINGS_SET_BINDING(floatSet, float, floatGet, floatSet, -1.0f)
-SETTINGS_SET_BINDING(U32Set, U32, U32Get, U32Set, 0u)
-SETTINGS_GET_BINDING(stringGet, std::string, stringGet, std::string("UnSet"))
-SETTINGS_GET_BINDING(boolGet, bool, boolGet, false)
-SETTINGS_GET_BINDING(intGet, int, intGet, -1)
-#if !DEDICATED
-SETTINGS_GET_BINDING(floatGet, float, floatGet, -1.0f)
-#endif
-#if DEDICATED
-// ELF instance 0x08ACA4C0 (ConsoleClass512) follows intGet.
-static ConsoleClass_floatGet s_settingsFloatGet;
-#endif
-SETTINGS_GET_BINDING(U32Get, U32, U32Get, 0u)
-
-#undef SETTINGS_SET_BINDING
-#undef SETTINGS_GET_BINDING
 } // namespace
 
 BF2_CONSOLE_OBJECT("FileManager", 2, 0)
@@ -940,26 +894,15 @@ bool consoleDeleteFile(const std::string& path) { return fileManager->deleteFile
 bool consoleMoveFile(const std::string& from, const std::string& to) { return fileManager->moveFile(from, to); }
 bool consoleCopyFile(const std::string& from, const std::string& to) { return fileManager->copyFile(from, to, true); }
 }
-// BF2.exe 0x6979C7: file-static addPath. 0x697E91/0x697FC4/0x69818A:
-// dynamic file operations, active only with fileManager; copyFile passes a literal true flag.
-BF2_CONSOLE_METHOD_1_STATIC_ACTIVE(addPath, consoleAddPath, fileManager != 0, std::string, kFileConsoleTag)
-BF2_CONSOLE_METHOD_1_RET_ACTIVE(deleteFile, consoleDeleteFile, bool, fileManager != 0,
-                                std::string, kFileConsoleTag)
-BF2_CONSOLE_METHOD_2_RET_ACTIVE(moveFile, consoleMoveFile, bool, fileManager != 0,
-                                std::string, std::string, kFileConsoleTag)
-BF2_CONSOLE_METHOD_2_RET_ACTIVE(copyFile, consoleCopyFile, bool, fileManager != 0,
-                                std::string, std::string, kFileConsoleTag)
 
-// mountArchive accepts an optional contentCheck argument.
-BF2_CONSOLE_METHOD_2_3_ACTIVE(mountArchive, consoleMountArchive, fileManager != 0, std::string, std::string, bool, kFileConsoleTag)
+
 // fileManager.fileExists - dedicated PE defaults 0x771186 ("FileManager", access 2, category 0);
 // ctor 0x64AC82 (vtable off_7F2D70, method, m_isDynamic = 1). isObjectActive 0x64B16F is
 // `fileManager != 0`; executor 0x64ACF6 dispatches IFileManager +0x1C (FileManager::fileExists).
 namespace {
 bool consoleFileExists(const std::string& name) { return fileManager->fileExists(name); }
 } // namespace
-BF2_CONSOLE_METHOD_1_RET_ACTIVE(fileExists, consoleFileExists, bool, fileManager != 0,
-                                std::string, kFileConsoleTag)
+
 // Returns the file-manager command list registered by ModuleIO.
 // unmountArchive is available only through C++, with no console binding.
 ConsoleObjectList& fileManagerConsoleObjects()
@@ -970,3 +913,76 @@ ConsoleObjectList& fileManagerConsoleObjects()
 } // namespace io
 } // namespace hfe
 } // namespace dice
+
+// Registration order follows the original ELF list instances.
+namespace dice { namespace hfe { namespace io {
+BF2_CONSOLE_OBJECT("Console", 2, 0)
+CONSOLE_STATE(workingPath, std::string, setWorkingPath, getWorkingPath)
+namespace { ConsoleRun s_consoleRun; }
+CONSOLE_STATE(echo, bool, setEcho, getEcho)
+CONSOLE_STATE(echoErrors, bool, setEchoErrors, getEchoErrors)
+CONSOLE_LIST(listVariables, consoleListVariables, "v_")
+CONSOLE_LIST(listConstants, consoleListConstants, "c_")
+namespace { ConsoleBindKey s_consoleBindKey; }
+BF2_IO_CONSOLE_REFLECTION_ROW_2(ConsoleClass443_getArgumentTypes, "getArgumentTypes", Console_getArgumentTypes)
+namespace { ConsoleClass444_getEnumName s_consoleClass444; }
+BF2_IO_CONSOLE_REFLECTION_ROW_2(ConsoleClass445_getRange,           "getRange",           Console_getRange)
+BF2_IO_CONSOLE_REFLECTION_ROW_2(ConsoleClass446_getReturnType,      "getReturnType",      Console_getReturnType)
+BF2_IO_CONSOLE_REFLECTION_ROW_2(ConsoleClass447_getDelta,           "getDelta",           Console_getDelta)
+BF2_IO_CONSOLE_REFLECTION_ROW_2(ConsoleClass448_hasBundledType,     "hasBundledType",     Console_hasBundledType)
+BF2_IO_CONSOLE_REFLECTION_ROW_2(ConsoleClass449_getTypeDescription, "getTypeDescription", Console_getTypeDescription)
+BF2_IO_CONSOLE_REFLECTION_ROW_2(ConsoleClass450_isDynamic,          "isDynamic",          Console_isDynamic)
+BF2_IO_CONSOLE_REFLECTION_ROW_2(ConsoleClass451_isSetGet,           "isSetGet",           Console_isSetGet)
+BF2_IO_CONSOLE_REFLECTION_ROW_2(ConsoleClass452_hasRange,           "hasRange",           Console_hasRange)
+BF2_IO_CONSOLE_REFLECTION_ROW_2(ConsoleClass453_getCategory,        "getCategory",        Console_getCategory)
+namespace { ConsoleClass454_getActiveMethods s_consoleClass454; }
+CONSOLE_STATE(maxLineSize, int, setMaxLineSize, getMaxLineSize)
+CONSOLE_STATE(maxHistorySize, int, setMaxHistorySize, getMaxHistorySize)
+CONSOLE_STATE(maxCommandHistorySize, int, setMaxCommandHistorySize, getMaxCommandHistorySize)
+CONSOLE_STATE(useRelativePaths, bool, setUseRelativePaths, getUseRelativePaths)
+namespace { ConsoleClass_allowMultipleFileLoad s_consoleAllowMultipleFileLoad; }
+BF2_CONSOLE_OBJECT("SettingsManager", 1, 0)
+namespace { ConsoleClass503 s_settingsStringSet; }
+#if DEDICATED
+namespace { ConsoleClass_boolSet s_settingsBoolSet; }
+#endif
+#if !DEDICATED
+namespace { SETTINGS_SET_BINDING(boolSet, bool, boolGet, boolSet, false) }
+#endif
+SETTINGS_SET_BINDING(intSet, int, intGet, intSet, -1)
+SETTINGS_SET_BINDING(floatSet, float, floatGet, floatSet, -1.0f)
+SETTINGS_SET_BINDING(U32Set, U32, U32Get, U32Set, 0u)
+SETTINGS_GET_BINDING(stringGet, std::string, stringGet, std::string("UnSet"))
+SETTINGS_GET_BINDING(boolGet, bool, boolGet, false)
+SETTINGS_GET_BINDING(intGet, int, intGet, -1)
+#if DEDICATED
+namespace {
+// ELF instance 0x08ACA4C0 (ConsoleClass512) follows intGet.
+ConsoleClass_floatGet s_settingsFloatGet;
+}
+#endif
+#if !DEDICATED
+namespace { SETTINGS_GET_BINDING(floatGet, float, floatGet, -1.0f) }
+#endif
+SETTINGS_GET_BINDING(U32Get, U32, U32Get, 0u)
+BF2_CONSOLE_OBJECT("fileManager", 2, 0)
+// BF2.exe 0x6979C7: file-static addPath. 0x697E91/0x697FC4/0x69818A:
+// dynamic file operations, active only with fileManager; copyFile passes a literal true flag.
+BF2_CONSOLE_METHOD_1_STATIC_ACTIVE(addPath, consoleAddPath, fileManager != 0, std::string, kFileConsoleTag)
+// mountArchive accepts an optional contentCheck argument.
+BF2_CONSOLE_METHOD_2_3_ACTIVE(mountArchive, consoleMountArchive, fileManager != 0, std::string, std::string, bool, kFileConsoleTag)
+BF2_CONSOLE_METHOD_1_RET_ACTIVE(fileExists, consoleFileExists, bool, fileManager != 0,
+                                std::string, kFileConsoleTag)
+BF2_CONSOLE_METHOD_1_RET_ACTIVE(deleteFile, consoleDeleteFile, bool, fileManager != 0,
+                                std::string, kFileConsoleTag)
+BF2_CONSOLE_METHOD_2_RET_ACTIVE(moveFile, consoleMoveFile, bool, fileManager != 0,
+                                std::string, std::string, kFileConsoleTag)
+BF2_CONSOLE_METHOD_2_RET_ACTIVE(copyFile, consoleCopyFile, bool, fileManager != 0,
+                                std::string, std::string, kFileConsoleTag)
+BF2_CONSOLE_OBJECT("FileManager", 2, 0)
+} } } // namespace dice::hfe::io
+#undef CONSOLE_STATE
+#undef CONSOLE_LIST
+#undef BF2_IO_CONSOLE_REFLECTION_ROW_2
+#undef SETTINGS_SET_BINDING
+#undef SETTINGS_GET_BINDING

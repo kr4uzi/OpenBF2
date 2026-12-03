@@ -68,7 +68,9 @@ struct FireDelayFixture::State
     SingleFireCompTemplate objectTemplate;
     ReplayFire object{&objectTemplate};
     State() { object.setObject(&owner); object.WeaponComp::init(&owner); }
-    ~State() { owner.Object::destroy(true); }
+    // This owner has automatic storage. Mark it destroyed without adding its
+    // address to the manager's deferred destruction queue; member teardown owns it.
+    ~State() { owner.Object::destroy(false); }
 };
 FireDelayFixture::FireDelayFixture(int seed, const RandomDistribution& distribution) : m_state(new State)
 { inputs(seed, distribution); }

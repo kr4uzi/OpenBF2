@@ -3,6 +3,7 @@
 #include <iostream>
 
 #include "AIRandom.h"
+#include "../../../../Platform/X87Compat.h"
 
 #include "CommonSingletonServer.h"
 #include "../../../AIInterface/BFKnowledge/BFTimer.h"   // IBFTimer::getWallClockTime
@@ -48,7 +49,15 @@ void AIRandom::init()
     {
         // Use the AI timer's wall clock for automatic seeding.
         const IBFTimer* const timer = static_cast<const IBFTimer*>(CommonSingletonServer::m_iBFTimer);
-        m_seed = static_cast<int>(timer->getWallClockTime() * 1000000.0);
+        // ELF 0x003B35E5..0x003B35FF / AIDLL.dll 0x1003595B..0x10035977:
+        // truncate to a qword, then retain its low word.
+#if defined(_MSC_VER)
+        const auto microseconds = bf2x87::toInt64Truncate(timer->getWallClockTime() * 1000000.0);
+#else
+        const auto microseconds = bf2x87::toInt64Truncate(bf2x87::mul(
+            bf2x87::wide(timer->getWallClockTime()), bf2x87::wide(1000000.0f)));
+#endif
+        m_seed = static_cast<int>(static_cast<unsigned int>(microseconds));
     }
 
     int x = m_seed & 0x7FFFFFFF;

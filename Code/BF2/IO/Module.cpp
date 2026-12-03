@@ -123,10 +123,6 @@ void consoleAddAxisToTriggerMapping(int triggerId, int secondaryId, InputDeviceF
 
 } // namespace
 
-// `ControlMap` - constructors 0x69567A..0x6978B5 in BF2.exe, defaults at 0x85F890 (access 1,
-// category 0). Rows in the binary's constructor order.
-BF2_CONSOLE_OBJECT("ControlMap", 1, 0)
-
 // `InputDevices` - SetConsoleClassDefaults 0x770F56 ("InputDevices", access 1, category 0). The
 // device-axis-scale command (PE ctor 0x64831F, argc 3, return bool) lives on this object, not on
 // ControlMap; it is registered in both images.

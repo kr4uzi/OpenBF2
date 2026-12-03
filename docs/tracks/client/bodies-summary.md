@@ -10,9 +10,9 @@ The scan searches 4,116 production source/header files under `Code/` and parses 
 
 `server-symbol` is an exact Linux symbol join to the server ledger's final status, read by column name. Unverified sampled `skipped` client names, `todo` and jump-stub `skip` server rows supply no body tie. Unknown final statuses pass through unchanged. `name-map` joins the accepted symbol in [names.csv](names.csv) to that same server status table; quarantined candidates are never read. A decoded console owner excludes name-map matches to another source file: anonymous numbered ConsoleClass names repeat across original TUs. `console-source` reads decoded client console constructors and virtual hooks, requiring one source macro invocation or explicit binding-class construction with exactly the same public console spelling and compatible type and argument limits. Local wrappers must expand to the console metadata helper. It labels the macro body done at its invocation file. Every class owning a folded hook must have such a source tie; inherited base-interface methods are excluded. Handwritten classes follow explicit constructor parameters, base initializers and inherited constructors; unsupported expressions and incompatible metadata abstain. Repeated spellings in either image or source require a constructor's exact list insertion, a module init registering that list, and a source invocation tag resolved by the same module's accessor; static/dynamic constructor metadata must also be decoded in source and agree. The client module is identified by an installed primary vtable and its getClassList's exact registry spelling set, not by a server registration. Receiver CIDs veto known disagreements; own PE target citations and receiver-relative field offsets can distinguish remaining candidates. Source field offsets require an explicit PE/BF2.exe annotation inside the named class; generic and ELF-only layout comments supply no client offset. Relative order requires two monotone anchors identifying the original defaults block and current declaration block. Reordered blocks abstain. Equal multiplicity of identical invocations and identical complete constructor/virtual-hook instructions permits interchangeable source lines within an independently identified block. No generated binding-class number or current source line equality supplies a tie. One source invocation cannot credit two image registrations; unresolved multiplicity disagreements remain open. `ded-citation` uses the same claim grammar, accepting only explicit `bf2_w32ded[.exe]` or `w32ded` image tags; an unqualified PE address is not assumed to be dedicated. `kind-lib` is classification from the client table, not a source-file match. `review` is the ledger's recorded per-function source review: `present` with a file supplies `done`, and `deliberate` supplies `chosen`. It is not a mechanical binary tie; its selected counts are reported separately below.
 
-Tied or classified: 36,234 functions. Untied: 2,963 functions / 485,821 retail bytes. Bytes sum function sizes, not disjoint image coverage.
+Tied or classified: 36,237 functions. Untied: 2,960 functions / 485,518 retail bytes. Bytes sum function sizes, not disjoint image coverage.
 
-Recorded reviews supply 427 of those classifications / 183,281 retail bytes; they are counted separately from mechanical evidence in the Evidence table.
+Recorded reviews supply 426 of those classifications / 183,206 retail bytes; they are counted separately from mechanical evidence in the Evidence table.
 
 ## Server twins
 
@@ -24,9 +24,9 @@ The ledger imports `kind` verbatim from the private quoted review TSV (`client_l
 
 | Evidence | Functions | Retail bytes |
 | --- | --- | --- |
-| server-twin | 8,763 | 1,094,221 |
+| server-twin | 8,762 | 1,094,193 |
 
-Image recheck: all 9,730 fallback candidates checked; 8,763 passed, 967 refused and left untied.
+Image recheck: all 9,729 fallback candidates checked; 8,762 passed, 967 refused and left untied.
 
 | Refusal reason | Functions |
 | --- | --- |
@@ -58,12 +58,12 @@ Each cell is functions / retail bytes.
 | same | 10,531 / 1,330,400 | 8 / 395 | 12 / 5,408 | 1,291 / 39,921 | 20 / 3,449 | 967 / 230,612 | 12,829 / 1,610,185 |
 | layout | 1 / 180 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 1 / 180 |
 | minor | 198 / 77,440 | 0 / 0 | 0 / 0 | 0 / 0 | 1 / 185 | 127 / 11,359 | 326 / 88,984 |
-| diff | 4,685 / 815,836 | 14 / 18,352 | 3 / 2,613 | 53 / 2,359 | 75 / 29,394 | 601 / 123,165 | 5,431 / 991,719 |
+| diff | 4,687 / 816,026 | 14 / 18,352 | 3 / 2,613 | 53 / 2,359 | 75 / 29,394 | 599 / 122,975 | 5,431 / 991,719 |
 | stub | 28 / 6,850 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 28 / 6,850 |
 | ded-extra | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 6 / 153 | 6 / 153 |
 | lib | 17 / 371 | 0 / 0 | 0 / 0 | 845 / 17,773 | 1,809 / 40,270 | 0 / 0 | 2,671 / 58,414 |
-| unmatched | 7,305 / 1,145,126 | 22 / 5,826 | 4 / 7,224 | 8,191 / 296,699 | 1,121 / 213,948 | 1,262 / 120,532 | 17,905 / 1,789,355 |
-| Total | 22,765 / 3,376,203 | 44 / 24,573 | 19 / 15,245 | 10,380 / 356,752 | 3,026 / 287,246 | 2,963 / 485,821 | 39,197 / 4,545,840 |
+| unmatched | 7,306 / 1,145,239 | 22 / 5,826 | 4 / 7,224 | 8,191 / 296,699 | 1,121 / 213,948 | 1,261 / 120,419 | 17,905 / 1,789,355 |
+| Total | 22,768 / 3,376,506 | 44 / 24,573 | 19 / 15,245 | 10,380 / 356,752 | 3,026 / 287,246 | 2,960 / 485,518 | 39,197 / 4,545,840 |
 
 ## Untied address hints
 
@@ -91,13 +91,13 @@ Each cell is functions / retail bytes.
 | Code/BF2/Physics | 1 / 53 | 10 / 500 | 0 / 0 |
 | Code/BF2/Scene | 4 / 1,819 | 6 / 913 | 8 / 394 |
 | Code/BF2/Sound | 0 / 0 | 0 / 0 | 2 / 122 |
-| no hint | 935 / 221,530 | 620 / 121,477 | 882 / 100,586 |
+| no hint | 935 / 221,530 | 618 / 121,287 | 881 / 100,473 |
 
 ## Runs without tied functions
 
 A run is a maximal sequence of consecutive untied ledger entries in address order; an intervening tied entry ends it. Addresses are entry points, not assumed contiguous function ranges. The end below is the last entry, not an exact coverage boundary.
 
-1,781 runs contain 2,963 untied functions / 485,821 retail bytes; 2,442 untied functions have no two-sided hint. The ten largest runs by summed function bytes are:
+1,779 runs contain 2,960 untied functions / 485,518 retail bytes; 2,439 untied functions have no two-sided hint. The ten largest runs by summed function bytes are:
 
 | First entry | Last entry | Functions | Retail bytes | Entry span |
 | --- | --- | --- | --- | --- |
@@ -117,14 +117,14 @@ A run is a maximal sequence of consecutive untied ledger entries in address orde
 | status | done | chosen | stop | generated | library | untied | Total |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | none | 10,540 / 1,327,130 | 8 / 395 | 12 / 5,408 | 2,132 / 57,573 | 1,829 / 43,719 | 966 / 228,213 | 15,487 / 1,662,438 |
-| todo | 7,136 / 1,073,516 | 20 / 2,947 | 3 / 1,991 | 8,191 / 296,699 | 1,120 / 213,872 | 1,158 / 120,532 | 17,628 / 1,709,557 |
+| todo | 7,137 / 1,073,629 | 20 / 2,947 | 3 / 1,991 | 8,191 / 296,699 | 1,120 / 213,872 | 1,157 / 120,419 | 17,628 / 1,709,557 |
 | present | 4,115 / 733,744 | 2 / 8,850 | 1 / 808 | 15 / 866 | 71 / 28,403 | 194 / 39,796 | 4,398 / 812,467 |
-| gap | 622 / 116,007 | 0 / 0 | 2 / 6,119 | 1 / 113 | 0 / 0 | 85 / 11,425 | 710 / 133,664 |
+| gap | 624 / 116,197 | 0 / 0 | 2 / 6,119 | 1 / 113 | 0 / 0 | 83 / 11,235 | 710 / 133,664 |
 | deliberate | 13 / 9,317 | 13 / 9,917 | 0 / 0 | 0 / 0 | 3 / 704 | 0 / 0 | 29 / 19,938 |
 | cannot-tell | 62 / 35,653 | 0 / 0 | 1 / 919 | 35 / 1,301 | 1 / 76 | 159 / 22,937 | 258 / 60,886 |
 | client-tu | 48 / 42,803 | 1 / 2,464 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 49 / 45,267 |
 | skipped | 229 / 38,033 | 0 / 0 | 0 / 0 | 6 / 200 | 2 / 472 | 401 / 62,918 | 638 / 101,623 |
-| Total | 22,765 / 3,376,203 | 44 / 24,573 | 19 / 15,245 | 10,380 / 356,752 | 3,026 / 287,246 | 2,963 / 485,821 | 39,197 / 4,545,840 |
+| Total | 22,768 / 3,376,506 | 44 / 24,573 | 19 / 15,245 | 10,380 / 356,752 | 3,026 / 287,246 | 2,960 / 485,518 | 39,197 / 4,545,840 |
 
 ## Evidence
 
@@ -145,14 +145,14 @@ Available counts overlap; selected counts do not.
 | unique-library-string | 45 | 40,625 | 45 |
 | unique-constant-table | 10 | 12,682 | 10 |
 | reviewed-body | 1,066 | 163,347 | 1,066 |
-| pe-citation | 4,918 | 942,401 | 4,935 |
+| pe-citation | 4,919 | 942,514 | 4,936 |
 | server-symbol | 1,039 | 275,520 | 1,205 |
-| name-map | 4,006 | 551,117 | 5,422 |
-| console-source | 3,765 | 400,621 | 7,927 |
+| name-map | 4,008 | 551,222 | 5,424 |
+| console-source | 3,767 | 400,809 | 7,942 |
 | ded-citation | 0 | 0 | 3 |
 | kind-lib | 1,802 | 39,299 | 2,671 |
-| review | 427 | 183,281 | 4,172 |
-| server-twin | 8,763 | 1,094,221 | 8,763 |
+| review | 426 | 183,206 | 4,172 |
+| server-twin | 8,762 | 1,094,193 | 8,762 |
 
 ## Compiler and linked-library classifications
 
@@ -183,7 +183,7 @@ Library literals and numeric arrays are derived from the vendored sources, never
 
 ## Console bindings
 
-Decoded: 2,723 client registrations. Unique Linux class ties: 1,871. Source-tied registrations: 2,575. Neither: 18. 434 distinct constructor/hook functions have at least one owner without a proved compatible source invocation and supply no console-source tie. These counts are registrations and distinct functions respectively; they are not summed.
+Decoded: 2,723 client registrations. Unique Linux class ties: 1,871. Source-tied registrations: 2,580. Neither: 14. 419 distinct constructor/hook functions have at least one owner without a proved compatible source invocation and supply no console-source tie. These counts are registrations and distinct functions respectively; they are not summed.
 
 Reader-facing source locators and proved targets are in [console-bindings.csv](console-bindings.csv). `out/name-map/console-bindings-raw.csv` retains instance/vtable addresses, slots and raw operands. `out/name-map/console-pairs.csv` retains each Linux slot relation, including multiple classes folded into one PE function. No name/size similarity is used.
 
@@ -193,18 +193,18 @@ Source matching rules count registrations. Selected function groups count each p
 
 | Rule | Source-tied registrations |
 | --- | --- |
-| unique | 2,339 |
+| unique | 2,340 |
 | list | 74 |
 | receiver-cid | 150 |
 | target | 5 |
 | field | 0 |
-| declaration-order | 7 |
+| declaration-order | 11 |
 | identical-multiplicity | 0 |
 
 
 | Owner rules | Selected physical functions |
 | --- | --- |
-| declaration-order | 1 |
+| declaration-order | 2 |
 | declaration-order + list + receiver-cid + unique | 2 |
 | declaration-order + receiver-cid + target + unique | 1 |
 | declaration-order + receiver-cid + unique | 1 |
@@ -215,7 +215,7 @@ Source matching rules count registrations. Selected function groups count each p
 | receiver-cid + target + unique | 2 |
 | receiver-cid + unique | 19 |
 | target | 3 |
-| unique | 3,580 |
+| unique | 3,581 |
 
 ## Decoded console members
 
@@ -223,7 +223,7 @@ Physical ledger functions may occur in several rows below when folding shares a 
 
 | Member | Physical ledger functions | Tied or classified | Untied | Untied retail bytes |
 | --- | --- | --- | --- | --- |
-| constructor | 2,723 | 2,657 | 66 | 7,583 |
+| constructor | 2,723 | 2,659 | 64 | 7,357 |
 | ~ConsoleClass | 6 | 6 | 0 | 0 |
 | getObject | 1 | 1 | 0 | 0 |
 | getObjectName | 1 | 1 | 0 | 0 |
@@ -249,7 +249,7 @@ Physical ledger functions may occur in several rows below when folding shares a 
 | isObjectActive | 248 | 247 | 1 | 12 |
 | executeObjectMethod | 2,697 | 2,637 | 60 | 7,186 |
 | getReturnValueAsString | 43 | 40 | 3 | 264 |
-| setArgFromString | 2,563 | 2,528 | 35 | 4,389 |
+| setArgFromString | 2,563 | 2,529 | 34 | 4,312 |
 | objectHasRange | 4 | 4 | 0 | 0 |
 | getObjectRange | 24 | 23 | 1 | 17 |
 | getObjectDeltaAsString | 8 | 7 | 1 | 24 |
@@ -265,7 +265,6 @@ Exact case-sensitive public spellings with no supported source construction in t
 | Console name | Registrations |
 | --- | --- |
 | AnimationSystem.listTriggerTypes | 1 |
-| CollisionCheck.checkStaticCollisionMeshes | 1 |
 | Console.allowMultipleFileLoad | 1 |
 | Console.bindKeyToConsoleScript | 1 |
 | Console.echo | 1 |
@@ -403,12 +402,8 @@ Exact case-sensitive public spellings with no supported source construction in t
 | --- | --- |
 | object.setIsInTweakModeRecursive | registration list/module is unproved or ambiguous |
 | objectTemplate.castsDynamicShadow | registration list/module is unproved or ambiguous |
-| objectTemplate.randomSize | duplicate name within proved module |
-| objectTemplate.seatInformation | source invocation multiplicity disagreement: 2 registrations, one invocation |
+| objectTemplate.seatInformation | duplicate name within proved module |
 | objectTemplate.setMinSpawnHeight | registration list/module is unproved or ambiguous |
-| objectTemplate.showInFirstPerson | duplicate name within proved module |
-| objectTemplate.showInThirdPerson | duplicate name within proved module |
-| objectTemplate.timeToLive | duplicate name within proved module |
 | objectTemplate.transparencyGraph | duplicate name within proved module |
 | renderer.listScreenModes | registration list/module is unproved or ambiguous |
 | renderer.screenMode | registration list/module is unproved or ambiguous |
@@ -421,14 +416,14 @@ Rows classified without a source file are excluded.
 | --- | --- |
 | Code/BF2/Menu | 2,508 |
 | Code/BF2/Game | 1,874 |
-| Code/BF2/Game/Objects/Game | 929 |
+| Code/BF2/Game/Objects/Game | 932 |
 | Code/BF2/External/BFMeme | 850 |
 | Code/BF2/Game/Objects/Fx | 804 |
 | Code/BF2/Game/GameLogic | 615 |
 | Code/BF2/Game/Objects/Weapons | 540 |
 | Code/BF2/Game/Objects/Base | 531 |
 | Code/BF2/Game/GameServer | 385 |
-| Code/BF2/Scene/Object | 378 |
+| Code/BF2/Scene/Object | 379 |
 | Code/BF2/Game/Objects | 340 |
 | Code/BF2/AI/AIInterface/Module | 338 |
 | Code/BF2/Game/Objects/Vehicle | 335 |
@@ -452,7 +447,7 @@ Rows classified without a source file are excluded.
 
 ## Conflicting body classifications
 
-1,518 client functions have differing candidates. The CSV uses the stated evidence order; the candidates below retain the disagreement.
+1,529 client functions have differing candidates. The CSV uses the stated evidence order; the candidates below retain the disagreement.
 
 | Client address | Candidates (evidence: body; file; symbol) |
 | --- | --- |
@@ -1142,6 +1137,12 @@ Rows classified without a source file are excluded.
 | 0x00566C20 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.transparencyGraph::setArgFromString |
 | 0x005677AA | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.mapMaterial::ConsoleClass |
 | 0x005678B2 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.mapMaterial::setArgFromString |
+| 0x00569EDB | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.showInFirstPerson::ConsoleClass |
+| 0x00569F4C | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.showInFirstPerson::setArgFromString |
+| 0x00569F99 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.showInFirstPerson::executeObjectMethod |
+| 0x00569FE3 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.showInThirdPerson::ConsoleClass |
+| 0x0056A054 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.showInThirdPerson::setArgFromString |
+| 0x0056A0A1 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.showInThirdPerson::executeObjectMethod |
 | 0x0056A27A | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.drawOrder::ConsoleClass |
 | 0x0056A382 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.drawOrder::setArgFromString |
 | 0x0056A691 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.drawOrder::ConsoleClass |
@@ -1223,12 +1224,17 @@ Rows classified without a source file are excluded.
 | 0x0056CEE4 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.animationFrameCountX::ConsoleClass |
 | 0x0056CF55 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.animationFrameCountX::setArgFromString |
 | 0x0056CFA2 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.animationFrameCountX::executeObjectMethod |
+| 0x0056CFF6 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.timeToLive::ConsoleClass |
+| 0x0056D067 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.timeToLive::setArgFromString |
 | 0x0056DEF2 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.selfShadowIntensity::ConsoleClass |
 | 0x0056DF63 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.selfShadowIntensity::setArgFromString |
 | 0x0056DFB0 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.selfShadowIntensity::executeObjectMethod |
 | 0x0056E007 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.selfShadowIntensity::ConsoleClass |
 | 0x0056E078 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.selfShadowIntensity::setArgFromString |
 | 0x0056E0C5 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.selfShadowIntensity::executeObjectMethod |
+| 0x0056E437 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.randomSize::ConsoleClass |
+| 0x0056E4A8 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.randomSize::setArgFromString |
+| 0x0056E4F5 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.randomSize::executeObjectMethod |
 | 0x0056E8E5 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.randomRotationSpeed::ConsoleClass |
 | 0x0056E96A | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.randomRotationSpeed::setArgFromString |
 | 0x0056E9DD | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.randomRotationSpeed::executeObjectMethod |

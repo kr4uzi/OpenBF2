@@ -1,6 +1,7 @@
 // Ricochet decisions use a random stream separate from penetration.
 
 #include "DefaultRicochetComp.h"
+#include "../../../../Core/RandomSample.h"
 
 #include <cfloat>       // FLT_EPSILON
 #include <cmath>
@@ -31,11 +32,10 @@ namespace {
 // every bounce and every penetration deviation the game rolls. See RW-68.
 int g_ricochetRandomState = 0;                                 // ds:0x8AB0660
 
-int ricochetRandomStep(int seed)
+unsigned int ricochetRandomHalfStep(unsigned int value, int factor, bool maskHigh)
 {
     // ELF 0x082992E2..0x0829935C: only the first high half masks bit 31.
     // Each reduction adds the low 16 product bits, not the full product.
-    const auto step = [](unsigned int value, int factor, bool maskHigh) {
         const unsigned int low = (value & 0xFFFFu) * static_cast<unsigned int>(factor);
         const int high = (static_cast<int>(maskHigh ? value & 0x7FFFFFFFu : value) >> 16) * factor;
         const int carry = static_cast<int>(low >> 16) + high;
@@ -44,8 +44,12 @@ int ricochetRandomStep(int seed)
             + static_cast<unsigned int>(carry >> 15);
         const int reduced = static_cast<int>(next - 0x7FFFFFFFu);
         return reduced < 0 ? next : static_cast<unsigned int>(reduced);
-    };
-    return static_cast<int>(step(step(static_cast<unsigned int>(seed), 24112, true), 26143, false));
+}
+
+int ricochetRandomStep(int seed)
+{
+    return static_cast<int>(ricochetRandomHalfStep(ricochetRandomHalfStep(
+        static_cast<unsigned int>(seed), 24112, true), 26143, false));
 }
 
 // THE cone IS A fixed 0.2 here. DefaultPenetrateComp scales its identical draw by the surface
@@ -53,10 +57,17 @@ int ricochetRandomStep(int seed)
 // the same for every surface in the game.
 const float kRicochetConeScale = 0.2f;
 
-float ricochetRandomDeviation(int state)
+RandomSample ricochetRandomDeviation(int state)
 {
     const float raw = static_cast<float>(((state >> 7) | 1) + 1);
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0x082993A3..0x082993E5: no deviation store before multiplication.
+    return bf2x87::mul(bf2x87::sub(bf2x87::wide(0.5f),
+        bf2x87::mul(bf2x87::wide(raw), bf2x87::wide(5.9604645e-8f))),
+        bf2x87::wide(kRicochetConeScale));
+#else
     return (0.5f - raw * 5.9604645e-8f) * kRicochetConeScale;
+#endif
 }
 
 void normaliseInPlace(Vec3& v)
@@ -198,12 +209,22 @@ bool DefaultRicochetComp::ricochet(const Vec3& impactOffset,
     const int second = ricochetRandomStep(first);
     g_ricochetRandomState = second;
 
-    const float deviationA = ricochetRandomDeviation(first);
-    const float deviationB = ricochetRandomDeviation(second);
+    const auto deviationA = ricochetRandomDeviation(first);
+    const auto deviationB = ricochetRandomDeviation(second);
 
-    row2.x += row0.x * deviationA + row1.x * deviationB;
-    row2.y += row0.y * deviationA + row1.y * deviationB;
-    row2.z += row0.z * deviationA + row1.z * deviationB;
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0x0829940D..0x082994BD: add row0 first. Only X's first
+    // partial is popped to float (0x0829942F), then reloaded at 0x08299483.
+    const float partialX = bf2x87::store(bf2x87::add(bf2x87::mul(bf2x87::wide(row0.x), deviationA), bf2x87::wide(row2.x)));
+    row2.x = bf2x87::store(bf2x87::add(bf2x87::mul(bf2x87::wide(row1.x), deviationB), bf2x87::wide(partialX)));
+    row2.y = bf2x87::store(bf2x87::add(bf2x87::add(bf2x87::mul(bf2x87::wide(row0.y), deviationA), bf2x87::wide(row2.y)), bf2x87::mul(bf2x87::wide(row1.y), deviationB)));
+    row2.z = bf2x87::store(bf2x87::add(bf2x87::add(bf2x87::mul(bf2x87::wide(row0.z), deviationA), bf2x87::wide(row2.z)), bf2x87::mul(bf2x87::wide(row1.z), deviationB)));
+#else
+    // PE 0x0061A3E9..0x0061A464: store after each vector addition.
+    row2.x = (row2.x + row0.x * deviationA) + row1.x * deviationB;
+    row2.y = (row2.y + row0.y * deviationA) + row1.y * deviationB;
+    row2.z = (row2.z + row0.z * deviationA) + row1.z * deviationB;
+#endif
     normaliseInPlace(row2);
 
     row0 = cross(row1, row2);

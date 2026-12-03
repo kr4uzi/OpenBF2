@@ -126,7 +126,7 @@ BF2_CONSOLE_METHOD_2_STATIC_ACTIVE(sayTeam, gameSayTeam, queryGameServer() != 0,
 // limited to toggleFullscreen below.
 BF2_CONSOLE_OBJECT("Game", 1, 0)
 
-// game.lockFps - PE ctor 0x434E10: the ELF's vars.lockFps property (above), under the client's name.
+// game.lockFps - PE ctor 0x434E10; the ELF also names it game.lockFps.
 BF2_CONSOLE_PROPERTY(lockFps, int, ::dice::hfe::bf2Engine, setLockFPS, getLockFPS, kGameConsoleTag)
 
 // Controls the Alt+Enter gate, initially disabled. Requires a live engine.

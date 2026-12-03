@@ -9,4 +9,7 @@ const float* deviationNormalTable(); // 1024 float stores, ELF 0x0825C306..0x082
 dice::hfe::world::DeviationComp* makeDeviation(dice::hfe::world::DeviationCompTemplate* objectTemplate);
 void destroyDeviation(dice::hfe::world::DeviationComp* object);
 unsigned int deviationRandomState(const dice::hfe::world::DeviationComp* object);
+// Constructor fields at ELF +0x14, +0x18, +0x1C, +0x20, and +0x28.
+void deviationFields(const dice::hfe::world::DeviationComp* object, float (&values)[4],
+                     dice::hfe::world::DeviationCompTemplate*& objectTemplate);
 }

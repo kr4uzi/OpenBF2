@@ -38,18 +38,23 @@ class RegisteredSets(unittest.TestCase):
                   dict(list_tag='sound', object='sound', member='second')]
         counts, errors = r.compare_order([second, other, first], actual)
         self.assertFalse(errors)
-        self.assertEqual((2, 2, 0), counts['Fixture.cpp', '0x100'])
+        self.assertEqual((2, 2, 0, 0), counts['Fixture.cpp', '0x100'])
         actual[0], actual[2] = actual[2], actual[0]
-        self.assertEqual((2, 2, 2), r.compare_order([first, second, other], actual)[0]['Fixture.cpp', '0x100'])
+        self.assertEqual((2, 2, 2, 1), r.compare_order([first, second, other], actual)[0]['Fixture.cpp', '0x100'])
         self.assertTrue(r.compare_order([first, second, other], actual)[1])
 
     def test_static_order_abstains_on_ambiguous_declarations(self):
         first = dict(tu='Fixture.cpp', file='fixture.cpp', console_name='sound.first',
                      instance='0x300', line='20')
         second = dict(first, console_name='sound.second', instance='0x400', line='10')
-        self.assertEqual([2, 2, 0], r.compare_source_order([first, second])[0]['Fixture.cpp'])
+        self.assertEqual([2, 2, 0, 1], r.compare_source_order([first, second])[0]['Fixture.cpp'])
         second['line'] = '20'
-        self.assertEqual([2, 0, 2], r.compare_source_order([first, second])[0]['Fixture.cpp'])
+        self.assertEqual([2, 0, 2, 0], r.compare_source_order([first, second])[0]['Fixture.cpp'])
+
+    def test_block_moves_are_not_position_mismatches(self):
+        self.assertEqual(2, r.moves([2, 3, 4, 0, 1]))
+        self.assertEqual(0, r.moves([0, 1, 2]))
+        self.assertEqual(2, r.moves([2, 1, 0]))
 
 
 if __name__ == '__main__':

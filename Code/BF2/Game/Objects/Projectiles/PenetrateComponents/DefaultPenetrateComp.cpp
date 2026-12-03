@@ -2,6 +2,7 @@
 // Random penetration decisions use a separate stream from ricochet.
 
 #include "DefaultPenetrateComp.h"
+#include "../../../../Core/RandomSample.h"
 
 #include <cfloat>       // FLT_EPSILON
 #include <cmath>
@@ -44,10 +45,9 @@ namespace {
 // Preserve its tick-derived seed and combined multiplicative step; sharing Random would change deviation draws.
 int g_penetrateRandomState = 0;                      // ds:0x8AB0700
 
-int penetrateRandomStep(int seed)
+unsigned int penetrateRandomHalfStep(unsigned int value, int factor, bool maskHigh)
 {
     // ELF 0x0829A89B..0x0829A915: first high half masked, then signed high half.
-    const auto step = [](unsigned int value, int factor, bool maskHigh) {
         const unsigned int low = (value & 0xFFFFu) * static_cast<unsigned int>(factor);
         const int high = (static_cast<int>(maskHigh ? value & 0x7FFFFFFFu : value) >> 16) * factor;
         const int carry = static_cast<int>(low >> 16) + high;
@@ -56,15 +56,25 @@ int penetrateRandomStep(int seed)
             + static_cast<unsigned int>(carry >> 15);
         const int reduced = static_cast<int>(next - 0x7FFFFFFFu);
         return reduced < 0 ? next : static_cast<unsigned int>(reduced);
-    };
-    return static_cast<int>(step(step(static_cast<unsigned int>(seed), 24112, true), 26143, false));
+}
+
+int penetrateRandomStep(int seed)
+{
+    return static_cast<int>(penetrateRandomHalfStep(penetrateRandomHalfStep(
+        static_cast<unsigned int>(seed), 24112, true), 26143, false));
 }
 
 // The signed deviation the cone uses: centred on zero, scaled by the material's deviation.
-float penetrateRandomDeviation(int state, float scale)
+RandomSample penetrateRandomDeviation(int state, float scale)
 {
     const float raw = static_cast<float>(((state >> 7) | 1) + 1);
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0x0829A96D..0x0829AA10: keep the deviation extended.
+    return bf2x87::mul(bf2x87::sub(bf2x87::wide(0.5f),
+        bf2x87::mul(bf2x87::wide(raw), bf2x87::wide(5.9604645e-8f))), bf2x87::wide(scale));
+#else
     return (0.5f - raw * 5.9604645e-8f) * scale;
+#endif
 }
 
 // Renormalise in place with the epsilon guard this tree uses everywhere: a length-squared already
@@ -207,16 +217,25 @@ bool DefaultPenetrateComp::penetrate(IObject* target, const Vec3& direction,
     const int second = penetrateRandomStep(first);
     g_penetrateRandomState = second;
 
-    const float deviationA = penetrateRandomDeviation(first, deviation);
-    const float deviationB = penetrateRandomDeviation(second, deviation);
+    const auto deviationA = penetrateRandomDeviation(first, deviation);
+    const auto deviationB = penetrateRandomDeviation(second, deviation);
 
     // THE cone IS built ON THE projectile'S OWN frame. Mat4 is a flat float[16] in this tree, so
     // the rows are m[0..3], m[4..7], m[8..11], m[12..15]. Row 2 is the direction of travel; rows 0
     // and 1 are the two axes the deviation is spread across.
     Vec3 forward;
-    forward.x = transform.m[0] * deviationA + transform.m[4] * deviationB + transform.m[8];
-    forward.y = transform.m[1] * deviationA + transform.m[5] * deviationB + transform.m[9];
-    forward.z = transform.m[2] * deviationA + transform.m[6] * deviationB + transform.m[10];
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0x0829A9CD..0x0829AA76: (row0 * A + row2) + row1 * B.
+    for (int i = 0; i != 3; ++i)
+        (&forward.x)[i] = bf2x87::store(bf2x87::add(bf2x87::add(
+            bf2x87::mul(bf2x87::wide(transform.m[i]), deviationA), bf2x87::wide(transform.m[8 + i])),
+            bf2x87::mul(bf2x87::wide(transform.m[4 + i]), deviationB)));
+#else
+    // PE 0x00619BFC..0x00619C76: store after each vector addition.
+    forward.x = (transform.m[8] + transform.m[0] * deviationA) + transform.m[4] * deviationB;
+    forward.y = (transform.m[9] + transform.m[1] * deviationA) + transform.m[5] * deviationB;
+    forward.z = (transform.m[10] + transform.m[2] * deviationA) + transform.m[6] * deviationB;
+#endif
     normaliseInPlace(forward);
 
     // rebuild THE frame around THE NEW direction - cross with the OLD row 1 first, then cross

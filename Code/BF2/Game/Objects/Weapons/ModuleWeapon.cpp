@@ -448,9 +448,7 @@ ItemTemplate* activeItemTemplate()
     return static_cast<ItemTemplate*>(getActiveTemplate(CID_ItemTemplate));
 }
 }
-// ELF initializes ConsoleClass308 at 0x085AE563 before yawSpeed at 0x085AE42F.
-// Its executors 0x085C1E7A/0x085C1EA8 select CID_ItemTemplate.
-BF2_CONSOLE_PROPERTY(itemType, int, activeItemTemplate(), setItemType, getItemType, kWeaponConsoleTag)
+
 
 // BF2.exe 0x50D2AE: the obsolete Item yaw property only selects the template.
 namespace {
@@ -464,8 +462,7 @@ void objectTemplateSetYawSpeed(float)
     getActiveTemplate(CID_ItemTemplate);
 }
 }
-BF2_CONSOLE_PROPERTY_FN(yawSpeed, float, getActiveTemplate(CID_ItemTemplate) != 0,
-                        objectTemplateGetYawSpeed(), objectTemplateSetYawSpeed, kWeaponConsoleTag)
+
 
 // GenericFireArmTemplate's item identity properties. The generated executors are attested in the
 // PE at 0x489AF0 (itemIndex) and the adjacent itemType class; the ELF accessors are
@@ -473,117 +470,7 @@ BF2_CONSOLE_PROPERTY_FN(yawSpeed, float, getActiveTemplate(CID_ItemTemplate) != 
 // firearm retains -1, so the retail duplicate-index assertion sees the second weapon as a duplicate.
 // ELF defaults 0x085ADE11.
 BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 16)
-BF2_CONSOLE_PROPERTY(itemIndex, int, activeFireArmItemTemplate(),
-                     setItemIndex, getItemIndex, kWeaponConsoleTag)
 
-BF2_CONSOLE_PROPERTY(itemType, int, activeFireArmItemTemplate(),
-                     setItemType, getItemType, kWeaponConsoleTag)
-
-BF2_CONSOLE_PROPERTY_FN(projectileTemplate, std::string,
-                        getActiveTemplate(CID_GenericFireArmTemplate) != 0,
-                        activeFireArm()->m_projectileTemplateName,
-                        objTemplProjectileTemplateSet, kWeaponConsoleTag)
-
-// Firearm template properties. delayToUse and overheatPenalty call setters with side effects;
-// the remaining rows directly update their authored values.
-BF2_CONSOLE_PROPERTY_FN(velocity, float,
-                        getActiveTemplate(CID_GenericFireArmTemplate) != 0,
-                        activeFireArm()->m_velocity,
-                        objTemplVelocitySet, kWeaponConsoleTag)
-
-BF2_CONSOLE_PROPERTY_FN(secondaryProjectileTemplate, std::string,
-                        getActiveTemplate(CID_GenericFireArmTemplate) != 0,
-                        activeFireArm()->m_secondaryProjectileTemplateName,
-                        objTemplSecondaryProjectileTemplateSet, kWeaponConsoleTag)
-
-BF2_CONSOLE_PROPERTY_FN(keepProjectiles, float,
-                        getActiveTemplate(CID_GenericFireArmTemplate) != 0,
-                        activeFireArm()->m_keepProjectiles,
-                        objTemplKeepProjectilesSet, kWeaponConsoleTag)
-
-// The GET arm reads the float at +412 directly; only the SET arm goes through the method that
-// also refreshes the +416 tick cache. That asymmetry is the executor's, not ours.
-BF2_CONSOLE_PROPERTY_FN(delayToUse, float,
-                        getActiveTemplate(CID_GenericFireArmTemplate) != 0,
-                        activeFireArm()->m_delayToUse,
-                        objTemplDelayToUseSet, kWeaponConsoleTag)
-
-// the overheat model. All four were dead, which is why GenericFireArm::postFire's heat
-// arithmetic has never had an effect: heatAddWhenFire stayed 0.0f on every weapon.
-BF2_CONSOLE_PROPERTY_FN(heatAddWhenFire, float,
-                        getActiveTemplate(CID_GenericFireArmTemplate) != 0,
-                        activeFireArm()->m_heatAddWhenFire,
-                        objTemplHeatAddWhenFireSet, kWeaponConsoleTag)
-
-BF2_CONSOLE_PROPERTY_FN(coolDownPerSec, float,
-                        getActiveTemplate(CID_GenericFireArmTemplate) != 0,
-                        activeFireArm()->m_coolDownPerSec,
-                        objTemplCoolDownPerSecSet, kWeaponConsoleTag)
-
-// Same GET/SET asymmetry as delayToUse: the read is the raw field, the write is clamped at 10.
-BF2_CONSOLE_PROPERTY_FN(overheatPenalty, float,
-                        getActiveTemplate(CID_GenericFireArmTemplate) != 0,
-                        activeFireArm()->m_overheatPenalty,
-                        objTemplOverheatPenaltySet, kWeaponConsoleTag)
-
-BF2_CONSOLE_PROPERTY_FN(inheritHeatFromPrimary, bool,
-                        getActiveTemplate(CID_GenericFireArmTemplate) != 0,
-                        activeFireArm()->m_inheritHeatFromPrimary,
-                        objTemplInheritHeatFromPrimarySet, kWeaponConsoleTag)
-
-BF2_CONSOLE_PROPERTY_FN(isSelectable, bool,
-                        getActiveTemplate(CID_GenericFireArmTemplate) != 0,
-                        activeFireArm()->m_isSelectable,
-                        objTemplIsSelectableSet, kWeaponConsoleTag)
-
-// The .con spelling and the member name differ - see the header's note on this field.
-BF2_CONSOLE_PROPERTY_FN(forceSustainedFire, bool,
-                        getActiveTemplate(CID_GenericFireArmTemplate) != 0,
-                        activeFireArm()->m_canInternalHandleMessage,
-                        objTemplForceSustainedFireSet, kWeaponConsoleTag)
-
-// registered AS `hideFirstPerson`, which is the bare property string at 0x88FEE16 - NOT the
-// `setHideFirstPerson` spelling makeScript writes. Registering the parser's name is what makes a
-// .con file load; retail's save side emits a line its own parser rejects. No stock file writes it.
-BF2_CONSOLE_PROPERTY_FN(hideFirstPerson, bool,
-                        getActiveTemplate(CID_GenericFireArmTemplate) != 0,
-                        activeFireArm()->m_setHideFirstPerson,
-                        objTemplHideFirstPersonSet, kWeaponConsoleTag)
-
-BF2_CONSOLE_PROPERTY_FN(blockInputOnRotBundle, std::string,
-                        getActiveTemplate(CID_GenericFireArmTemplate) != 0,
-                        activeFireArm()->m_blockInputOnRotBundle,
-                        objTemplBlockInputOnRotBundleSet, kWeaponConsoleTag)
-
-// Common fire-component template surface.  The PE generated executors are 0x48BA40..0x48D040;
-// all gate through getActiveTemplateComponent(50417, 38100).  `addFireRate` is exactly an `int`
-// method argument in the generated constructor (0x48C7E0), not an unresolved FireRate parser.
-BF2_CONSOLE_PROPERTY(fire.roundsPerMinute, int, activeFireCompTemplate(),
-                     setRoundsPerMinute, getRoundsPerMinute, kWeaponConsoleTag)
-BF2_CONSOLE_PROPERTY(fire.fireStartDelay, RandomDistribution, activeFireCompTemplate(),
-                     setFireStartDelay, getFireStartDelay, kWeaponConsoleTag)
-BF2_CONSOLE_PROPERTY(fire.fireLaunchDelay, float, activeFireCompTemplate(),
-                     setFireLaunchDelay, getFireLaunchDelay, kWeaponConsoleTag)
-BF2_CONSOLE_PROPERTY_RANGED(fire.fireInput, io::PlayerInputMap,
-    activeFireCompTemplate(), setFireInput, getFireInput, 0, 64, kWeaponConsoleTag)
-BF2_CONSOLE_PROPERTY_RANGED(fire.altFireInput, io::PlayerInputMap,
-    activeFireCompTemplate(), setAltFireInput, getAltFireInput, 0, 64, kWeaponConsoleTag)
-BF2_CONSOLE_PROPERTY_RANGED(fire.ignoreFireButton, io::PlayerInputMap,
-    activeFireCompTemplate(), setIgnoreFireButton, getIgnoreFireButton, 0, 64, kWeaponConsoleTag)
-BF2_CONSOLE_PROPERTY(fire.batchSize, int, activeFireCompTemplate(),
-                     setBatchSize, getBatchSize, kWeaponConsoleTag)
-BF2_CONSOLE_PROPERTY(fire.burstSize, int, activeFireCompTemplate(),
-                     setBurstSize, getBurstSize, kWeaponConsoleTag)
-BF2_CONSOLE_METHOD_1_ACTIVE(fire.addFireRate, objTemplFireAddFireRate,
-                            activeFireCompTemplate() != 0, int, kWeaponConsoleTag)
-BF2_CONSOLE_PROPERTY(fire.projectileStartPosition, Vec3, activeFireCompTemplate(),
-                     setProjectileStartPosition, getProjectileStartPosition, kWeaponConsoleTag)
-BF2_CONSOLE_PROPERTY(fire.fireInCameraDof, bool, activeFireCompTemplate(),
-                     setFireInCameraDof, getFireInCameraDof, kWeaponConsoleTag)
-BF2_CONSOLE_PROPERTY(fire.fireInCameraDofLocked, bool, activeFireCompTemplate(),
-                     setFireInCameraDofLocked, getFireInCameraDofLocked, kWeaponConsoleTag)
-BF2_CONSOLE_PROPERTY(fire.maxProjectilesInWorld, int, activeFireCompTemplate(),
-                     setMaxProjectilesInWorld, getMaxProjectilesInWorld, kWeaponConsoleTag)
 
 // `fire.addTimeEvent` is the one recovered three-argument active method in this slice.  Spell the
 // local generated class out because the shared macro family currently has active forms only up to
@@ -617,12 +504,141 @@ class BF2_CC_NAME : public ::dice::hfe::ConsoleObjectBaseImpl                   
 static BF2_CC_NAME BF2_CC_INSTANCE;                                                               \
 }
 
+
+// ToggleCameraCompTemplate's six camera-switch properties (IID 50440/CID 38118).
+// BF2.exe 0x51688F/0x516C28 binds the two view modes with CameraViewMode metadata.
+namespace {
+CameraViewMode getChangeViewMode() { return static_cast<CameraViewMode>(activeToggleCameraCompTemplate()->getChangeCameraViewMode()); }
+void setChangeViewMode(CameraViewMode value) { activeToggleCameraCompTemplate()->setChangeCameraViewMode(value); }
+CameraViewMode getStartViewMode() { return static_cast<CameraViewMode>(activeToggleCameraCompTemplate()->getStartCameraViewMode()); }
+void setStartViewMode(CameraViewMode value) { activeToggleCameraCompTemplate()->setStartCameraViewMode(value); }
+}
+
+
+} // namespace world
+} // namespace hfe
+} // namespace dice
+
+// ELF 0x08585EAF: final defaults of this original TU.
+BF2_CONSOLE_OBJECT("CollisionCheck", 2, 0)
+
+// Registration order follows the original ELF list instances.
+namespace dice { namespace hfe { namespace world {
+BF2_CONSOLE_OBJECT("objectTemplate", 2, 0)
+// ELF initializes ConsoleClass308 at 0x085AE563 before yawSpeed at 0x085AE42F.
+// Its executors 0x085C1E7A/0x085C1EA8 select CID_ItemTemplate.
+BF2_CONSOLE_PROPERTY(itemType, int, activeItemTemplate(), setItemType, getItemType, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY_FN(yawSpeed, float, getActiveTemplate(CID_ItemTemplate) != 0,
+                        objectTemplateGetYawSpeed(), objectTemplateSetYawSpeed, kWeaponConsoleTag)
+BF2_CONSOLE_OBJECT("objectTemplate", 2, 16)
+BF2_CONSOLE_PROPERTY_FN(projectileTemplate, std::string,
+                        getActiveTemplate(CID_GenericFireArmTemplate) != 0,
+                        activeFireArm()->m_projectileTemplateName,
+                        objTemplProjectileTemplateSet, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY_FN(secondaryProjectileTemplate, std::string,
+                        getActiveTemplate(CID_GenericFireArmTemplate) != 0,
+                        activeFireArm()->m_secondaryProjectileTemplateName,
+                        objTemplSecondaryProjectileTemplateSet, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY_FN(keepProjectiles, float,
+                        getActiveTemplate(CID_GenericFireArmTemplate) != 0,
+                        activeFireArm()->m_keepProjectiles,
+                        objTemplKeepProjectilesSet, kWeaponConsoleTag)
+// Firearm template properties. delayToUse and overheatPenalty call setters with side effects;
+// the remaining rows directly update their authored values.
+BF2_CONSOLE_PROPERTY_FN(velocity, float,
+                        getActiveTemplate(CID_GenericFireArmTemplate) != 0,
+                        activeFireArm()->m_velocity,
+                        objTemplVelocitySet, kWeaponConsoleTag)
+// Class-gated firearm properties for equipment type, deployment and HUD behavior.
+BF2_CONSOLE_FIELD(weaponType,          int,   activeFireArm(), m_weaponType,          kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(itemIndex, int, activeFireArmItemTemplate(),
+                     setItemIndex, getItemIndex, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(itemType, int, activeFireArmItemTemplate(),
+                     setItemType, getItemType, kWeaponConsoleTag)
+// the overheat model. All four were dead, which is why GenericFireArm::postFire's heat
+// arithmetic has never had an effect: heatAddWhenFire stayed 0.0f on every weapon.
+BF2_CONSOLE_PROPERTY_FN(heatAddWhenFire, float,
+                        getActiveTemplate(CID_GenericFireArmTemplate) != 0,
+                        activeFireArm()->m_heatAddWhenFire,
+                        objTemplHeatAddWhenFireSet, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY_FN(coolDownPerSec, float,
+                        getActiveTemplate(CID_GenericFireArmTemplate) != 0,
+                        activeFireArm()->m_coolDownPerSec,
+                        objTemplCoolDownPerSecSet, kWeaponConsoleTag)
+// Same GET/SET asymmetry as delayToUse: the read is the raw field, the write is clamped at 10.
+BF2_CONSOLE_PROPERTY_FN(overheatPenalty, float,
+                        getActiveTemplate(CID_GenericFireArmTemplate) != 0,
+                        activeFireArm()->m_overheatPenalty,
+                        objTemplOverheatPenaltySet, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY_FN(inheritHeatFromPrimary, bool,
+                        getActiveTemplate(CID_GenericFireArmTemplate) != 0,
+                        activeFireArm()->m_inheritHeatFromPrimary,
+                        objTemplInheritHeatFromPrimarySet, kWeaponConsoleTag)
+// registered AS `hideFirstPerson`, which is the bare property string at 0x88FEE16 - NOT the
+// `setHideFirstPerson` spelling makeScript writes. Registering the parser's name is what makes a
+// .con file load; retail's save side emits a line its own parser rejects. No stock file writes it.
+BF2_CONSOLE_PROPERTY_FN(hideFirstPerson, bool,
+                        getActiveTemplate(CID_GenericFireArmTemplate) != 0,
+                        activeFireArm()->m_setHideFirstPerson,
+                        objTemplHideFirstPersonSet, kWeaponConsoleTag)
+// The GET arm reads the float at +412 directly; only the SET arm goes through the method that
+// also refreshes the +416 tick cache. That asymmetry is the executor's, not ours.
+BF2_CONSOLE_PROPERTY_FN(delayToUse, float,
+                        getActiveTemplate(CID_GenericFireArmTemplate) != 0,
+                        activeFireArm()->m_delayToUse,
+                        objTemplDelayToUseSet, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY_FN(isSelectable, bool,
+                        getActiveTemplate(CID_GenericFireArmTemplate) != 0,
+                        activeFireArm()->m_isSelectable,
+                        objTemplIsSelectableSet, kWeaponConsoleTag)
+// The .con spelling and the member name differ - see the header's note on this field.
+BF2_CONSOLE_PROPERTY_FN(forceSustainedFire, bool,
+                        getActiveTemplate(CID_GenericFireArmTemplate) != 0,
+                        activeFireArm()->m_canInternalHandleMessage,
+                        objTemplForceSustainedFireSet, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY_FN(blockInputOnRotBundle, std::string,
+                        getActiveTemplate(CID_GenericFireArmTemplate) != 0,
+                        activeFireArm()->m_blockInputOnRotBundle,
+                        objTemplBlockInputOnRotBundleSet, kWeaponConsoleTag)
+BF2_CONSOLE_FIELD(isGasMask,           bool,  activeFireArm(), m_isGasMask,           kWeaponConsoleTag)
+BF2_CONSOLE_FIELD(isNightVision,       bool,  activeFireArm(), m_isNightVision,       kWeaponConsoleTag)
+BF2_CONSOLE_FIELD(deployAnimationTime, float, activeFireArm(), m_deployAnimationTime, kWeaponConsoleTag)
+BF2_CONSOLE_FIELD(canFireGuiIndex,     int,   activeFireArm(), m_canFireGuiIndex,     kWeaponConsoleTag)
+BF2_CONSOLE_FIELD(cannotFireGuiIndex,  int,   activeFireArm(), m_cannotFireGuiIndex,  kWeaponConsoleTag)
+BF2_CONSOLE_FIELD(cannotFireTimer,     float, activeFireArm(), m_cannotFireTimer,     kWeaponConsoleTag)
+BF2_CONSOLE_FIELD(crosshairFireTime,   float, activeFireArm(), m_crosshairFireTime,   kWeaponConsoleTag)
+// Common fire-component template surface.  The PE generated executors are 0x48BA40..0x48D040;
+// all gate through getActiveTemplateComponent(50417, 38100).  `addFireRate` is exactly an `int`
+// method argument in the generated constructor (0x48C7E0), not an unresolved FireRate parser.
+BF2_CONSOLE_PROPERTY(fire.roundsPerMinute, int, activeFireCompTemplate(),
+                     setRoundsPerMinute, getRoundsPerMinute, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(fire.fireStartDelay, RandomDistribution, activeFireCompTemplate(),
+                     setFireStartDelay, getFireStartDelay, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(fire.fireLaunchDelay, float, activeFireCompTemplate(),
+                     setFireLaunchDelay, getFireLaunchDelay, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY_RANGED(fire.fireInput, io::PlayerInputMap,
+    activeFireCompTemplate(), setFireInput, getFireInput, 0, 64, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY_RANGED(fire.altFireInput, io::PlayerInputMap,
+    activeFireCompTemplate(), setAltFireInput, getAltFireInput, 0, 64, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY_RANGED(fire.ignoreFireButton, io::PlayerInputMap,
+    activeFireCompTemplate(), setIgnoreFireButton, getIgnoreFireButton, 0, 64, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(fire.batchSize, int, activeFireCompTemplate(),
+                     setBatchSize, getBatchSize, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(fire.burstSize, int, activeFireCompTemplate(),
+                     setBurstSize, getBurstSize, kWeaponConsoleTag)
+BF2_CONSOLE_METHOD_1_ACTIVE(fire.addFireRate, objTemplFireAddFireRate,
+                            activeFireCompTemplate() != 0, int, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(fire.projectileStartPosition, Vec3, activeFireCompTemplate(),
+                     setProjectileStartPosition, getProjectileStartPosition, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(fire.fireInCameraDof, bool, activeFireCompTemplate(),
+                     setFireInCameraDof, getFireInCameraDof, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(fire.fireInCameraDofLocked, bool, activeFireCompTemplate(),
+                     setFireInCameraDofLocked, getFireInCameraDofLocked, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(fire.maxProjectilesInWorld, int, activeFireCompTemplate(),
+                     setMaxProjectilesInWorld, getMaxProjectilesInWorld, kWeaponConsoleTag)
 BF2_WEAPON_METHOD_3_ACTIVE(fire.addTimeEvent, objTemplFireAddTimeEvent,
                            activeSingleFireCompTemplate() != 0,
                            WeaponTrigger, WeaponAction, float, kWeaponConsoleTag)
-
-#undef BF2_WEAPON_METHOD_3_ACTIVE
-
 // SingleFireCompTemplate surface.  These bindings all gate CID 38107 in the PE executors
 // (0x48D4B0..0x48E2B0); the five delay properties call the named time-event wrappers while the
 // four scalar properties directly address the recovered leaf fields.
@@ -649,7 +665,6 @@ BF2_CONSOLE_PROPERTY(fire.busyUntilButtonRelease, bool, activeSingleFireCompTemp
                      setBusyUntilButtonRelease, getBusyUntilButtonRelease, kWeaponConsoleTag)
 BF2_CONSOLE_PROPERTY(fire.onlyFireWhenProne, bool, activeSingleFireCompTemplate(),
                      setOnlyFireWhenProne, getOnlyFireWhenProne, kWeaponConsoleTag)
-
 // MultiFireCompTemplate and LPFireCompTemplate.  The first three entries are genuine methods:
 // add/remove mutate the authored barrel-name list and isBarrel returns a bool.  `radioMessageDelay`
 // belongs to LPFire, despite sitting beside MultiFire's registrations in the retail weapons TU.
@@ -666,7 +681,6 @@ BF2_CONSOLE_PROPERTY(fire.useDummyProjectiles, bool, activeMultiFireCompTemplate
                      setUseDummyProjectiles, getUseDummyProjectiles, kWeaponConsoleTag)
 BF2_CONSOLE_PROPERTY(fire.radioMessageDelay, float, activeLPFireCompTemplate(),
                      setRadioMessageDelay, getRadioMessageDelay, kWeaponConsoleTag)
-
 // ThrownFireCompTemplate.  The property constructors at PE 0x48EC60..0x48F600 spell all scalar
 // arguments `float`, except the exact `Vec3` spelling for projectileStartRotation.  Their
 // executors gate CID 38110.  In particular, projectileStartRotation writes the leaf's own Vec3 at
@@ -685,7 +699,6 @@ BF2_CONSOLE_PROPERTY(fire.projectileStartRotation, Vec3, activeThrownFireCompTem
                      setProjectileStartRotation, getProjectileStartRotation, kWeaponConsoleTag)
 BF2_CONSOLE_PROPERTY(fire.randomRotationSpeed, float, activeThrownFireCompTemplate(),
                      setRandomRotationSpeed, getRandomRotationSpeed, kWeaponConsoleTag)
-
 // ExplosivesFireCompTemplate. PE constructors 0x48F7C0/0x48F9A0/0x48FB70/0x48FDC0 in .CRT
 // declaration order and their
 // generated executors gate CID 38111; detonatorObject is the recovered direct std::string field
@@ -699,7 +712,6 @@ BF2_CONSOLE_PROPERTY(fire.detonatorObject, std::string, activeExplosivesFireComp
 BF2_CONSOLE_PROPERTY(fire.showWeaponAfterReloadDelay, float, activeExplosivesFireCompTemplate(),
                      setShowWeaponAfterReloadDelay, getShowWeaponAfterReloadDelay,
                      kWeaponConsoleTag)
-
 // AmmoCompTemplate's fourteen common properties.  The generated executors gate the abstract base
 // implementation CID so both concrete ammo leaves inherit this surface.  Duration/fraction fields
 // use the recovered setters: they preserve the clamped `changeMagAt` and the truncated 30 Hz caches.
@@ -731,7 +743,6 @@ BF2_CONSOLE_PROPERTY(ammo.toggleWhenNoAmmo, bool, activeAmmoCompTemplate(),
                      setToggleWhenNoAmmo, getToggleWhenNoAmmo, kWeaponConsoleTag)
 BF2_CONSOLE_PROPERTY(ammo.reloadWithoutPlayer, bool, activeAmmoCompTemplate(),
                      setReloadWithoutPlayer, getReloadWithoutPlayer, kWeaponConsoleTag)
-
 // ReplenishingAmmoCompTemplate's seven leaf properties.  abilityDrain/abilityStrength use their
 // cache-updating setters; replenishingType is the recovered RTHeal/RTAmmo enum parser above.
 BF2_CONSOLE_PROPERTY(ammo.abilityDrain, float, activeReplenishingAmmoCompTemplate(),
@@ -748,7 +759,6 @@ BF2_CONSOLE_PROPERTY_RANGED(ammo.replenishingType, ReplenishingType,
     activeReplenishingAmmoCompTemplate(), setReplenishingType, getReplenishingType, 0, 2, kWeaponConsoleTag)
 BF2_CONSOLE_PROPERTY(ammo.onlyActiveWhileFiring, bool, activeReplenishingAmmoCompTemplate(),
                      setOnlyActiveWhileFiring, getOnlyActiveWhileFiring, kWeaponConsoleTag)
-
 // Common deviation surface. The generated executors resolve the base implementation through
 // IID 50428/CID 38102, so all three leaves inherit it. Registration order is the PE's .CRT order;
 // each grouped method preserves retail's non-obvious `maximum`-first argument order.
@@ -769,12 +779,10 @@ BF2_CONSOLE_PROPERTY(deviation.fireDevAdd, float, activeSimpleDeviationCompTempl
 // ELF ConsoleClass443, executor 0x085DD5D0: SimpleDeviationCompTemplate +0x0C.
 BF2_CONSOLE_PROPERTY(deviation.fireDevSub, float, activeSimpleDeviationCompTemplate(),
                      setFireDevSub, getFireDevSub, kWeaponConsoleTag)
-
 // TargetDeviation's one leaf field. Retail gates it through the same deviation IID and concrete
 // CID 38126, then addresses the template's +0x20 radius.
 BF2_CONSOLE_PROPERTY(deviation.radius, float, activeTargetDeviationCompTemplate(),
                      setRadius, getRadius, kWeaponConsoleTag)
-
 // SoldierDeviationCompTemplate. The four-argument setters store maximum last in memory (at the
 // highest field offset); the three-argument misc setter follows the same maximum-first contract.
 BF2_CONSOLE_METHOD_4(deviation.setTurnDev, objTemplSoldierDeviationSetTurnDev,
@@ -826,7 +834,6 @@ BF2_CONSOLE_PROPERTY(deviation.fireDevSub, float, activeSoldierDeviationCompTemp
                      setFireDevSub, getFireDevSub, kWeaponConsoleTag)
 BF2_CONSOLE_PROPERTY(deviation.fireDevMax, float, activeSoldierDeviationCompTemplate(),
                      setFireDevMax, getFireDevMax, kWeaponConsoleTag)
-
 // DefaultZoomCompTemplate.  PE generated executors gate the base two properties through
 // IID 50440/CID 38104 and the seven leaf properties through IID 50440/CID 38117.
 // The spelling mismatch is shipped: the standalone command registered here is `zoomInput`, while
@@ -849,15 +856,6 @@ BF2_CONSOLE_PROPERTY(zoom.mouseSpeedMod, float, activeDefaultZoomCompTemplate(),
                      setMouseSpeedMod, getMouseSpeedMod, kWeaponConsoleTag)
 BF2_CONSOLE_PROPERTY(zoom.disableMuzzleWhenZoomed, bool, activeDefaultZoomCompTemplate(),
                      setDisableMuzzleWhenZoomed, getDisableMuzzleWhenZoomed, kWeaponConsoleTag)
-
-// ToggleCameraCompTemplate's six camera-switch properties (IID 50440/CID 38118).
-// BF2.exe 0x51688F/0x516C28 binds the two view modes with CameraViewMode metadata.
-namespace {
-CameraViewMode getChangeViewMode() { return static_cast<CameraViewMode>(activeToggleCameraCompTemplate()->getChangeCameraViewMode()); }
-void setChangeViewMode(CameraViewMode value) { activeToggleCameraCompTemplate()->setChangeCameraViewMode(value); }
-CameraViewMode getStartViewMode() { return static_cast<CameraViewMode>(activeToggleCameraCompTemplate()->getStartCameraViewMode()); }
-void setStartViewMode(CameraViewMode value) { activeToggleCameraCompTemplate()->setStartCameraViewMode(value); }
-}
 BF2_CONSOLE_PROPERTY(zoom.changeCameraId, int, activeToggleCameraCompTemplate(),
                      setChangeCameraId, getChangeCameraId, kWeaponConsoleTag)
 BF2_CONSOLE_PROPERTY_FN_RANGED(zoom.changeCameraViewMode, CameraViewMode, activeToggleCameraCompTemplate() != 0,
@@ -870,7 +868,6 @@ BF2_CONSOLE_PROPERTY(zoom.useProjectileCamera, bool, activeToggleCameraCompTempl
                      setUseProjectileCamera, getUseProjectileCamera, kWeaponConsoleTag)
 BF2_CONSOLE_PROPERTY(zoom.allowUntoggledFire, bool, activeToggleCameraCompTemplate(),
                      setAllowUntoggledFire, getAllowUntoggledFire, kWeaponConsoleTag)
-
 // SoldierBasedRecoilCompTemplate's eight properties come first in the retail registration order.
 // The following six WeaponBased properties resolve the same recoil-template secondary identity
 // (IID 50424), then require their respective concrete CID. Cache-updating setters retain the
@@ -895,7 +892,6 @@ BF2_CONSOLE_PROPERTY_FN_RANGED_FLOAT(recoil.recoilGraphExponent, float,
 BF2_CONSOLE_PROPERTY(recoil.recoilGraphTotalMovement, float,
                      activeSoldierBasedRecoilCompTemplate(),
                      setRecoilGraphTotalMove, getRecoilGraphTotalMovement, kWeaponConsoleTag)
-
 BF2_CONSOLE_PROPERTY(recoil.recoilSize, float, activeWeaponBasedRecoilCompTemplate(),
                      setRecoilSize, getRecoilSize, kWeaponConsoleTag)
 BF2_CONSOLE_PROPERTY(recoil.recoilSpeed, float, activeWeaponBasedRecoilCompTemplate(),
@@ -908,7 +904,6 @@ BF2_CONSOLE_PROPERTY(recoil.cameraRecoilSpeed, float, activeWeaponBasedRecoilCom
                      setCameraRecoilSpeed, getCameraRecoilSpeed, kWeaponConsoleTag)
 BF2_CONSOLE_PROPERTY(recoil.cameraRecoilSize, float, activeWeaponBasedRecoilCompTemplate(),
                      setCameraRecoilSize, getCameraRecoilSize, kWeaponConsoleTag)
-
 // ELF ConsoleClass517, executor 0x085ED250 and gate 0x085ECFC0: IID 50436/CID 38120,
 // DefaultAnimationCompTemplate, calling the inherited animate-on-zoom virtual pair.
 // BF2.exe executor 0x00518266/gate 0x0051859E loads the same CID from 0x0091C2A4.
@@ -921,7 +916,6 @@ BF2_CONSOLE_PROPERTY(animation.shiftDelay, float, activeDefaultAnimationCompTemp
 // ELF 0x085EDEB0 / 0x085EE020 / 0x085EDC50: float extraction/formatting around Boolean accessors.
 BF2_CONSOLE_PROPERTY(animation.loopingFire, float, activeDefaultAnimationCompTemplate(),
                      setLoopingFire, getLoopingFire, kWeaponConsoleTag)
-
 // Target component family in retail registration order. The base PE executors resolve
 // IID 50444/CID 38106; the three leaf groups require their concrete CIDs. The two-argument
 // onLockChangeToWeapon command is the shipped bool/string method rather than a scalar property.
@@ -947,14 +941,12 @@ BF2_CONSOLE_PROPERTY(target.useCameraDirectionToTarget, bool, activeTargetCompTe
                      kWeaponConsoleTag)
 BF2_CONSOLE_PROPERTY(target.sendVehicleLockWarning, bool, activeTargetCompTemplate(),
                      setSendVehicleLockWarning, getSendVehicleLockWarning, kWeaponConsoleTag)
-
 BF2_CONSOLE_PROPERTY(target.lockDelay, float, activeMultiFireArmTargetCompTemplate(),
                      setLockDelay, getLockDelay, kWeaponConsoleTag)
 BF2_CONSOLE_PROPERTY(target.loseLockDelay, float, activeMultiFireArmTargetCompTemplate(),
                      setLoseLockDelay, getLoseLockDelay, kWeaponConsoleTag)
 BF2_CONSOLE_PROPERTY(target.lockAngle, float, activeMultiFireArmTargetCompTemplate(),
                      setLockAngle, getLockAngle, kWeaponConsoleTag)
-
 BF2_CONSOLE_PROPERTY(target.targetObjectTemplate, std::string, activeLPTargetCompTemplate(),
                      setTargetObjectTemplate, getTargetObjectTemplateName, kWeaponConsoleTag)
 BF2_CONSOLE_PROPERTY(target.updateInterval, float, activeLPTargetCompTemplate(),
@@ -964,7 +956,6 @@ BF2_CONSOLE_PROPERTY(target.disableFireWhenActiveMissile, bool, activeLPTargetCo
                      kWeaponConsoleTag)
 BF2_CONSOLE_PROPERTY(target.disableGuidanceOnReload, bool, activeLPTargetCompTemplate(),
                      setDisableGuidanceOnReload, getDisableGuidanceOnReload, kWeaponConsoleTag)
-
 BF2_CONSOLE_PROPERTY(target.useDynamicVelocity, bool, activeSimpleTargetCompTemplate(),
                      setUseDynamicVelocity, getUseDynamicVelocity, kWeaponConsoleTag)
 BF2_CONSOLE_PROPERTY(target.minVelocity, float, activeSimpleTargetCompTemplate(),
@@ -973,27 +964,12 @@ BF2_CONSOLE_PROPERTY(target.maxVelocity, float, activeSimpleTargetCompTemplate()
                      setMaxVelocity, getMaxVelocity, kWeaponConsoleTag)
 BF2_CONSOLE_PROPERTY(target.velocityModifier, float, activeSimpleTargetCompTemplate(),
                      setVelocityModifier, getVelocityModifier, kWeaponConsoleTag)
-
 // DefaultSoundCompTemplate. The generated PE executors gate both properties through
 // IID 50432/CID 38119 and address the template's own +0x0C/+0x10 fields through these accessors.
 BF2_CONSOLE_PROPERTY(sound.noisy, bool, activeDefaultSoundCompTemplate(),
                      setNoisy, getNoisy, kWeaponConsoleTag)
 BF2_CONSOLE_PROPERTY(sound.maxSoundsPerBurst, int, activeDefaultSoundCompTemplate(),
                      setMaxSoundsPerBurst, getMaxSoundsPerBurst, kWeaponConsoleTag)
-
-// Class-gated firearm properties for equipment type, deployment and HUD behavior.
-BF2_CONSOLE_FIELD(weaponType,          int,   activeFireArm(), m_weaponType,          kWeaponConsoleTag)
-BF2_CONSOLE_FIELD(isGasMask,           bool,  activeFireArm(), m_isGasMask,           kWeaponConsoleTag)
-BF2_CONSOLE_FIELD(isNightVision,       bool,  activeFireArm(), m_isNightVision,       kWeaponConsoleTag)
-BF2_CONSOLE_FIELD(deployAnimationTime, float, activeFireArm(), m_deployAnimationTime, kWeaponConsoleTag)
-BF2_CONSOLE_FIELD(canFireGuiIndex,     int,   activeFireArm(), m_canFireGuiIndex,     kWeaponConsoleTag)
-BF2_CONSOLE_FIELD(cannotFireGuiIndex,  int,   activeFireArm(), m_cannotFireGuiIndex,  kWeaponConsoleTag)
-BF2_CONSOLE_FIELD(cannotFireTimer,     float, activeFireArm(), m_cannotFireTimer,     kWeaponConsoleTag)
-BF2_CONSOLE_FIELD(crosshairFireTime,   float, activeFireArm(), m_crosshairFireTime,   kWeaponConsoleTag)
-
-} // namespace world
-} // namespace hfe
-} // namespace dice
-
-// ELF 0x08585EAF: final defaults of this original TU.
 BF2_CONSOLE_OBJECT("CollisionCheck", 2, 0)
+} } } // namespace dice::hfe::world
+#undef BF2_WEAPON_METHOD_3_ACTIVE

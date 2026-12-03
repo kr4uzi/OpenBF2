@@ -287,12 +287,11 @@ public:
         // [UNRESOLVED] Neither construction nor reset initializes this field.
         int  m_unknown14;
 
-        // +0x18. reset() zeroes it; the constructor does not. [UNRESOLVED] role.
+        // Recording flag: handleCommand stores raw lines while it is set.
+        // reset clears it; no loop-start or replay arm exists in OldConsole.
         bool m_unknown18;
 
-        // +0x1C. Constructed empty, cleared by reset(). [UNRESOLVED] role - it sits beside the
-        // while-nesting counter below, which invites the guess that it records a loop body, but
-        // nothing in these two bodies shows what is pushed into it, so the guess is not made here.
+        // Recorded loop lines, including nested delimiters and the outer endWhile.
         std::list<std::string> m_lines1C;
 
         // +0x20  while-block nesting depth - not an iteration count (see the block above).

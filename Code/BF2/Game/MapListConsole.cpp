@@ -87,45 +87,6 @@ void mapListSetConfigFile(const std::string& path)
 // SetConsoleClassDefaults("maplist", 1, 0) - see the header block for where both values are read.
 BF2_CONSOLE_OBJECT("maplist", 1, 0)
 
-// mapList.append takes a map, mode, and optional size, returning success.
-// Omitting the size records zero; it does not select a default map size.
-BF2_CONSOLE_METHOD_2_3_RET_ACTIVE(append, mapListAppend, bool,
-                                  MapList::consoleWriteAccess() != 0,
-                                  std::string, std::string, int, 0,
-                                  kMapListConsoleTag)
-
-BF2_CONSOLE_METHOD_0_RET_ACTIVE(list, mapListList, std::string,
-                                MapList::consoleReadAccess() != 0, kMapListConsoleTag)
-BF2_CONSOLE_METHOD_0_RET_ACTIVE(currentMap, mapListCurrentMap, int,
-                                MapList::consoleReadAccess() != 0, kMapListConsoleTag)
-
-// maplist.load runs through the write receiver, maplist.save through the read receiver,
-// matching the shipped executors' gates.
-BF2_CONSOLE_METHOD_0_RET_ACTIVE(load, mapListLoad, bool,
-                                MapList::consoleWriteAccess() != 0, kMapListConsoleTag)
-BF2_CONSOLE_METHOD_0_RET_ACTIVE(save, mapListSave, bool,
-                                MapList::consoleReadAccess() != 0, kMapListConsoleTag)
-
-// maplist.configFile - set or read the rotation filename.
-BF2_CONSOLE_PROPERTY_FN(configFile, std::string, MapList::consoleReadAccess() != 0,
-                        mapListGetConfigFile(), mapListSetConfigFile, kMapListConsoleTag)
-
-// maplist.mapCount - entry count, gated on the read receiver.
-BF2_CONSOLE_METHOD_0_RET_ACTIVE(mapCount, mapListMapCount, int,
-                                MapList::consoleReadAccess() != 0, kMapListConsoleTag)
-
-// maplist.clear - empties the rotation through the write receiver.
-BF2_CONSOLE_METHOD_0_RET_ACTIVE(clear, mapListClear, bool,
-                                MapList::consoleWriteAccess() != 0, kMapListConsoleTag)
-
-// maplist.remove - drops an entry by index; success is reported as 1.
-BF2_CONSOLE_METHOD_1_RET_ACTIVE(remove, mapListRemove, int,
-                                MapList::consoleWriteAccess() != 0, int, kMapListConsoleTag)
-
-// maplist.insert - index, map, mode and optional size; the size defaults to zero.
-BF2_CONSOLE_METHOD_3_4_RET_ACTIVE(insert, mapListInsert, bool,
-                                  MapList::consoleWriteAccess() != 0,
-                                  int, std::string, std::string, int, 0, kMapListConsoleTag)
 
 // Handed to the console registry by ModuleGame::init, the way the original registers its own list.
 ConsoleObjectList& mapListConsoleObjects()
@@ -135,3 +96,41 @@ ConsoleObjectList& mapListConsoleObjects()
 
 } // namespace hfe
 } // namespace dice
+
+// Registration order follows the original ELF list instances.
+namespace dice { namespace hfe {
+BF2_CONSOLE_OBJECT("maplist", 1, 0)
+// maplist.load runs through the write receiver, maplist.save through the read receiver,
+// matching the shipped executors' gates.
+BF2_CONSOLE_METHOD_0_RET_ACTIVE(load, mapListLoad, bool,
+                                MapList::consoleWriteAccess() != 0, kMapListConsoleTag)
+BF2_CONSOLE_METHOD_0_RET_ACTIVE(save, mapListSave, bool,
+                                MapList::consoleReadAccess() != 0, kMapListConsoleTag)
+// maplist.configFile - set or read the rotation filename.
+BF2_CONSOLE_PROPERTY_FN(configFile, std::string, MapList::consoleReadAccess() != 0,
+                        mapListGetConfigFile(), mapListSetConfigFile, kMapListConsoleTag)
+// maplist.mapCount - entry count, gated on the read receiver.
+BF2_CONSOLE_METHOD_0_RET_ACTIVE(mapCount, mapListMapCount, int,
+                                MapList::consoleReadAccess() != 0, kMapListConsoleTag)
+BF2_CONSOLE_METHOD_0_RET_ACTIVE(currentMap, mapListCurrentMap, int,
+                                MapList::consoleReadAccess() != 0, kMapListConsoleTag)
+// maplist.clear - empties the rotation through the write receiver.
+BF2_CONSOLE_METHOD_0_RET_ACTIVE(clear, mapListClear, bool,
+                                MapList::consoleWriteAccess() != 0, kMapListConsoleTag)
+// maplist.remove - drops an entry by index; success is reported as 1.
+BF2_CONSOLE_METHOD_1_RET_ACTIVE(remove, mapListRemove, int,
+                                MapList::consoleWriteAccess() != 0, int, kMapListConsoleTag)
+BF2_CONSOLE_METHOD_0_RET_ACTIVE(list, mapListList, std::string,
+                                MapList::consoleReadAccess() != 0, kMapListConsoleTag)
+// mapList.append takes a map, mode, and optional size, returning success.
+// Omitting the size records zero; it does not select a default map size.
+BF2_CONSOLE_METHOD_2_3_RET_ACTIVE(append, mapListAppend, bool,
+                                  MapList::consoleWriteAccess() != 0,
+                                  std::string, std::string, int, 0,
+                                  kMapListConsoleTag)
+// maplist.insert - index, map, mode and optional size; the size defaults to zero.
+BF2_CONSOLE_METHOD_3_4_RET_ACTIVE(insert, mapListInsert, bool,
+                                  MapList::consoleWriteAccess() != 0,
+                                  int, std::string, std::string, int, 0, kMapListConsoleTag)
+BF2_CONSOLE_OBJECT("maplist", 1, 0)
+} } // namespace dice::hfe

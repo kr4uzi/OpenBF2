@@ -255,160 +255,26 @@ void amSetNoiceAmplitude(float v)          { getActiveAnimation()->m_jitterAmpli
 
 BF2_CONSOLE_OBJECT("AnimationSystem", 2, 0)
 
-BF2_CONSOLE_METHOD_1_ACTIVE(create, animSysCreate, animSysMgrReady(), std::string, kBoneAnimConsoleTag)
-BF2_CONSOLE_PROPERTY_FN(active, std::string, animSysMgrReady(),
-                        anim::animationSystemTemplateManager->getActiveSystem(),
-                        animSysSetActive, kBoneAnimConsoleTag)
-BF2_CONSOLE_METHOD_0_RET_ACTIVE(list, animSysList, std::string, animSysMgrReady(), kBoneAnimConsoleTag)
-BF2_CONSOLE_METHOD_0_ACTIVE(hide, animSysHide, animSysMgrReady(), kBoneAnimConsoleTag)
-BF2_CONSOLE_PROPERTY_FN(playbackModifier, float, animSysMgrReady(),
-                        anim::animationSystemTemplateManager->getPlaybackModifier(),
-                        animSysSetPlayback, kBoneAnimConsoleTag)
-
-BF2_CONSOLE_METHOD_0_ACTIVE(saveActive, animSysSaveActive, activeTemplate() != 0, kBoneAnimConsoleTag)
-BF2_CONSOLE_METHOD_1_ACTIVE(save, animSysSave, activeTemplate() != 0, std::string, kBoneAnimConsoleTag)
-BF2_CONSOLE_METHOD_0_ACTIVE(reloadScript, animSysReloadScript, activeTemplate() != 0, kBoneAnimConsoleTag)
-
-BF2_CONSOLE_METHOD_1_RET_ACTIVE(createBundle, animSysCreateBundle, anim::Bundle*,
-                                getActiveBundleManager() != 0, std::string, kBoneAnimConsoleTag)
-BF2_CONSOLE_METHOD_0_ACTIVE(deleteActiveBundle, animSysDeleteActiveBundle, getActiveBundleManager() != 0, kBoneAnimConsoleTag)
-BF2_CONSOLE_METHOD_0_RET_ACTIVE(listBundles, animSysListBundles, std::string, getActiveBundleManager() != 0, kBoneAnimConsoleTag)
-BF2_CONSOLE_PROPERTY_FN(activeBundle, std::string, getActiveBundleManager() != 0,
-                        getActiveBundleManager()->getActiveBundle(),
-                        animSysSetActiveBundle, kBoneAnimConsoleTag)
-
-BF2_CONSOLE_METHOD_2_RET_ACTIVE(createTrigger, animSysCreateTrigger, anim::Trigger*,
-                                getActiveTriggerManager() != 0, std::string, std::string, kBoneAnimConsoleTag)
-BF2_CONSOLE_METHOD_0_ACTIVE(deleteActiveTrigger, animSysDeleteActiveTrigger, getActiveTriggerManager() != 0, kBoneAnimConsoleTag)
-BF2_CONSOLE_METHOD_0_RET_ACTIVE(listTriggers, animSysListTriggers, std::string, getActiveTriggerManager() != 0, kBoneAnimConsoleTag)
-BF2_CONSOLE_METHOD_0_RET_STATIC_ACTIVE(listTriggerTypes, animSysListTriggerTypes, std::string, true, kBoneAnimConsoleTag)
-BF2_CONSOLE_PROPERTY_FN(activeTrigger, std::string, getActiveTriggerManager() != 0,
-                        getActiveTriggerManager()->getActiveTrigger(),
-                        animSysSetActiveTrigger, kBoneAnimConsoleTag)
-
-BF2_CONSOLE_METHOD_1_RET_ACTIVE(createAnimation, animSysCreateAnimation, anim::BoneAnimation*,
-                                anim::animationManager != 0, std::string, kBoneAnimConsoleTag)
-BF2_CONSOLE_METHOD_0_RET_ACTIVE(listAnimations, animSysListAnimations, std::string, anim::animationManager != 0, kBoneAnimConsoleTag)
-BF2_CONSOLE_PROPERTY_FN(activeAnimation, std::string, anim::animationManager != 0,
-                        anim::animationManager->getActiveAnimationFile(),
-                        animSysSetActiveAnimation, kBoneAnimConsoleTag)
-BF2_CONSOLE_METHOD_1_ACTIVE(createValueHolder, animSysCreateValueHolder, anim::valueHolderManager != 0, std::string, kBoneAnimConsoleTag)
-BF2_CONSOLE_METHOD_0_RET_ACTIVE(listValueHolders, animSysListValueHolders, std::string, anim::valueHolderManager != 0, kBoneAnimConsoleTag)
-BF2_CONSOLE_METHOD_0_ACTIVE(saveValueHolders, animSysSaveValueHolders, anim::valueHolderManager != 0, kBoneAnimConsoleTag)
-BF2_CONSOLE_PROPERTY_FN(activeValueHolder, std::string, anim::valueHolderManager != 0,
-                        anim::valueHolderManager->getActiveByName(),
-                        animSysSetActiveValueHolder, kBoneAnimConsoleTag)
-
-// the dotted names are dice'S, not a nested object: the console class at cc161 stores the literal
-// "cameraSpring.use" as its method name. The console splits on the first dot only, so the object is
-// AnimationSystem and the method is `cameraSpring.use`, dot and all.
-BF2_CONSOLE_PROPERTY_FN(cameraSpring.use, bool, activeTemplate() != 0,
-                        activeTemplate()->getUseCameraSpring(), animSpringUse, kBoneAnimConsoleTag)
-BF2_CONSOLE_PROPERTY_FN(cameraSpring.amplitude, Vec3, getActiveCameraSpring() != 0,
-                        getActiveCameraSpring()->amplitude, animSpringAmplitude, kBoneAnimConsoleTag)
-BF2_CONSOLE_PROPERTY_FN(cameraSpring.zoomDamping, Vec3, getActiveCameraSpring() != 0,
-                        getActiveCameraSpring()->zoomDamping, animSpringZoomDamping, kBoneAnimConsoleTag)
-BF2_CONSOLE_PROPERTY_FN(cameraSpring.stiffness, Vec3, getActiveCameraSpring() != 0,
-                        getActiveCameraSpring()->stiffness, animSpringStiffness, kBoneAnimConsoleTag)
-BF2_CONSOLE_PROPERTY_FN(cameraSpring.move, Vec3, getActiveCameraSpring() != 0,
-                        getActiveCameraSpring()->move, animSpringMove, kBoneAnimConsoleTag)
-BF2_CONSOLE_PROPERTY_FN(cameraSpring.hit, Vec3, getActiveCameraSpring() != 0,
-                        getActiveCameraSpring()->hit, animSpringHit, kBoneAnimConsoleTag)
-BF2_CONSOLE_PROPERTY_FN(cameraSpring.fire, Vec3, getActiveCameraSpring() != 0,
-                        getActiveCameraSpring()->fire, animSpringFire, kBoneAnimConsoleTag)
-BF2_CONSOLE_PROPERTY_FN(cameraSpring.look, Vec2, getActiveCameraSpring() != 0,
-                        getActiveCameraSpring()->look, animSpringLook, kBoneAnimConsoleTag)
-
 
 // Console properties for the active value holder.
 
 BF2_CONSOLE_OBJECT("AnimationValueHolder", 2, 0)
-
-BF2_CONSOLE_METHOD_0_RET_ACTIVE(getFilename, anim::ValueHolderManager::getFilename, std::string,
-                                anim::valueHolderManager != 0, kBoneAnimConsoleTag)
-BF2_CONSOLE_METHOD_3(values, valuesSet, getActiveValueHolder() != 0, float, float, float, kBoneAnimConsoleTag)
-BF2_CONSOLE_PROPERTY_FN(min, float, getActiveValueHolder() != 0,
-                        getActiveValueHolder()->min, vhSetMin, kBoneAnimConsoleTag)
-BF2_CONSOLE_PROPERTY_FN(max, float, getActiveValueHolder() != 0,
-                        getActiveValueHolder()->max, vhSetMax, kBoneAnimConsoleTag)
-BF2_CONSOLE_PROPERTY_FN(normal, float, getActiveValueHolder() != 0,
-                        getActiveValueHolder()->normal, vhSetNormal, kBoneAnimConsoleTag)
-BF2_CONSOLE_PROPERTY_FN(passOnMessage, unsigned int, getActiveValueHolder() != 0,
-                        getActiveValueHolder()->passOnMessage, vhSetPassOn, kBoneAnimConsoleTag)
-BF2_CONSOLE_PROPERTY_FN(stopOnMessage, unsigned int, getActiveValueHolder() != 0,
-                        getActiveValueHolder()->stopOnMessage, vhSetStopOn, kBoneAnimConsoleTag)
 
 
 // Animation-bundle properties and animation/event timeline operations.
 
 BF2_CONSOLE_OBJECT("AnimationBundle", 2, 0)
 
-BF2_CONSOLE_PROPERTY_FN(length, float, getActiveBundle() != 0,
-                        getActiveBundle()->length, abSetLength, kBoneAnimConsoleTag)
-BF2_CONSOLE_PROPERTY_FN(fadeInTime, float, getActiveBundle() != 0,
-                        getActiveBundle()->fadeInTime, abSetFadeInTime, kBoneAnimConsoleTag)
-BF2_CONSOLE_PROPERTY_FN(fadeOutTime, float, getActiveBundle() != 0,
-                        getActiveBundle()->fadeOutTime, abSetFadeOutTime, kBoneAnimConsoleTag)
-BF2_CONSOLE_PROPERTY_FN(playBackward, bool, getActiveBundle() != 0,
-                        getActiveBundle()->playBackward, abSetPlayBackward, kBoneAnimConsoleTag)
-BF2_CONSOLE_PROPERTY_FN(jumpToLastAnimationAtStop, bool, getActiveBundle() != 0,
-                        getActiveBundle()->jumpToLastAnimationAtStop, abSetJumpToLast, kBoneAnimConsoleTag)
-BF2_CONSOLE_PROPERTY_FN(playForever, bool, getActiveBundle() != 0,
-                        getActiveBundle()->playForever, abSetPlayForever, kBoneAnimConsoleTag)
-BF2_CONSOLE_PROPERTY_FN(isLooping, bool, getActiveBundle() != 0,
-                        getActiveBundle()->isLooping, abSetIsLooping, kBoneAnimConsoleTag)
-BF2_CONSOLE_PROPERTY_FN(abruptPlayback, bool, getActiveBundle() != 0,
-                        getActiveBundle()->abruptPlayback, abSetAbruptPlayback, kBoneAnimConsoleTag)
-BF2_CONSOLE_PROPERTY_FN(useSpeedAsTime, bool, getActiveBundle() != 0,
-                        getActiveBundle()->useSpeedAsTime, abSetUseSpeedAsTime, kBoneAnimConsoleTag)
-
-BF2_CONSOLE_METHOD_0_RET_ACTIVE(listAnimations, abListAnimations, std::string, getActiveBundle() != 0, kBoneAnimConsoleTag)
-BF2_CONSOLE_METHOD_0_RET_ACTIVE(listEvents, abListEvents, std::string, getActiveBundle() != 0, kBoneAnimConsoleTag)
-BF2_CONSOLE_METHOD_1_ACTIVE(addAnimation, abAddAnimation, getActiveBundle() != 0, std::string, kBoneAnimConsoleTag)
-BF2_CONSOLE_METHOD_1_ACTIVE(removeAnimation, abRemoveAnimation, getActiveBundle() != 0, std::string, kBoneAnimConsoleTag)
-BF2_CONSOLE_METHOD_2_ACTIVE(setAnimationStartTime, abSetAnimStart, getActiveBundle() != 0, std::string, float, kBoneAnimConsoleTag)
-// Timeline getters take an animation or event name and return its timing value.
-BF2_CONSOLE_METHOD_1_RET_ACTIVE(getAnimationStartTime, abGetAnimStart, float, getActiveBundle() != 0, std::string, kBoneAnimConsoleTag)
-BF2_CONSOLE_METHOD_2_ACTIVE(setAnimationLength, abSetAnimLength, getActiveBundle() != 0, std::string, float, kBoneAnimConsoleTag)
-BF2_CONSOLE_METHOD_1_RET_ACTIVE(getAnimationLength, abGetAnimLength, float, getActiveBundle() != 0, std::string, kBoneAnimConsoleTag)
-BF2_CONSOLE_METHOD_1_ACTIVE(addEvent, abAddEvent, getActiveBundle() != 0, std::string, kBoneAnimConsoleTag)
-BF2_CONSOLE_METHOD_1_ACTIVE(removeEvent, abRemoveEvent, getActiveBundle() != 0, std::string, kBoneAnimConsoleTag)
-BF2_CONSOLE_METHOD_2_ACTIVE(setEventStartTime, abSetEventStart, getActiveBundle() != 0, std::string, float, kBoneAnimConsoleTag)
-BF2_CONSOLE_METHOD_1_RET_ACTIVE(getEventStartTime, abGetEventStart, float, getActiveBundle() != 0, std::string, kBoneAnimConsoleTag)
-
 
 // Animation-trigger properties, child relationships and value-holder bindings.
 
 BF2_CONSOLE_OBJECT("AnimationTrigger", 2, 0)
-
-// Exposes the active trigger's type name to editor tooling.
-BF2_CONSOLE_METHOD_0_RET_ACTIVE(getTypeName, atGetTypeName, std::string, activeTrigger() != 0, kBoneAnimConsoleTag)
-BF2_CONSOLE_METHOD_1_ACTIVE(addChild, atAddChild, activeTrigger() != 0, std::string, kBoneAnimConsoleTag)
-BF2_CONSOLE_METHOD_1_ACTIVE(removeChild, atRemoveChild, activeTrigger() != 0, std::string, kBoneAnimConsoleTag)
-BF2_CONSOLE_METHOD_1_ACTIVE(addBundle, atAddBundle, activeTrigger() != 0, std::string, kBoneAnimConsoleTag)
-BF2_CONSOLE_METHOD_1_ACTIVE(removeBundle, atRemoveBundle, activeTrigger() != 0, std::string, kBoneAnimConsoleTag)
-BF2_CONSOLE_METHOD_0_RET_ACTIVE(listBundles, atListBundles, std::string, activeTrigger() != 0, kBoneAnimConsoleTag)
-BF2_CONSOLE_PROPERTY_FN(fadeInTime, float, activeTrigger() != 0,
-                        activeTrigger()->fadeInTime, atSetFadeInTime, kBoneAnimConsoleTag)
-BF2_CONSOLE_PROPERTY_FN(message, int, activeMessageTrigger() != 0,
-                        activeMessageTrigger()->m_message, atSetMessage, kBoneAnimConsoleTag)
-BF2_CONSOLE_PROPERTY_FN(valueHolder, std::string, activeMovementTrigger() != 0,
-                        activeMovementTrigger()->getValueHolder(), atSetValueHolder, kBoneAnimConsoleTag)
-BF2_CONSOLE_METHOD_0_ACTIVE(clearValueHolder, atClearValueHolder, activeMovementTrigger() != 0, kBoneAnimConsoleTag)
-BF2_CONSOLE_PROPERTY_FN(useDirection, bool, activeMovementTrigger() != 0,
-                        activeMovementTrigger()->getUseDirection(), atSetUseDirection, kBoneAnimConsoleTag)
-BF2_CONSOLE_PROPERTY_FN(triggerOnAcceleration, bool, activeMovementTrigger() != 0,
-                        activeMovementTrigger()->getTriggerOnAcceleration(), atSetTriggerOnAccel, kBoneAnimConsoleTag)
-BF2_CONSOLE_PROPERTY_FN(idleTime, Vec2, activeIdleTrigger() != 0,
-                        atGetIdleTime(), atSetIdleTime, kBoneAnimConsoleTag)
 
 
 // Console bindings for the selected bone animation.
 
 BF2_CONSOLE_OBJECT("AnimationManager", 2, 0)
 
-BF2_CONSOLE_PROPERTY_FN(length, float, getActiveAnimation() != 0,
-                        getActiveAnimation()->length, amSetLength, kBoneAnimConsoleTag)
 
 // Read-only animation property binding. Writes are rejected by the console before execution.
 #define BF2_BONEANIM_CONSOLE_READONLY_FN(fnName, T, typeName, activeExpr, getExpr, listTag)        \
@@ -433,22 +299,6 @@ private:                                                                        
 static BF2_CC_NAME BF2_CC_INSTANCE;                                                                \
 }
 
-BF2_BONEANIM_CONSOLE_READONLY_FN(originalLength, float, "float", getActiveAnimation() != 0,
-                                 getActiveAnimation()->originalLength, kBoneAnimConsoleTag)
-#undef BF2_BONEANIM_CONSOLE_READONLY_FN
-
-BF2_CONSOLE_PROPERTY_FN(looping, bool, getActiveAnimation() != 0,
-                        getActiveAnimation()->looping, amSetLooping, kBoneAnimConsoleTag)
-
-// Zero arguments read a property; one argument writes it.
-BF2_CONSOLE_PROPERTY_FN(fadeInTime, float, getActiveAnimation() != 0,
-                        getActiveAnimation()->m_blendInTime, amSetFadeInTime, kBoneAnimConsoleTag)
-BF2_CONSOLE_PROPERTY_FN(ignoreMotherOrientation, int, getActiveAnimation() != 0,
-                        getActiveAnimation()->m_baseBone, amSetIgnoreMotherOrientation, kBoneAnimConsoleTag)
-BF2_CONSOLE_PROPERTY_FN(noiceFreq, int, getActiveAnimation() != 0,
-                        getActiveAnimation()->m_jitterChance, amSetNoiceFreq, kBoneAnimConsoleTag)
-BF2_CONSOLE_PROPERTY_FN(noiceAmplitude, float, getActiveAnimation() != 0,
-                        getActiveAnimation()->m_jitterAmplitude, amSetNoiceAmplitude, kBoneAnimConsoleTag)
 
 // Preserve exact command spelling (including noiceFreq/noiceAmplitude), argument types
 // and active-object checks; these are consumed by shipped animation scripts.
@@ -489,6 +339,23 @@ void rdAddDistanceLessThanConstraint(int a, int b, float d)
 
 BF2_CONSOLE_OBJECT("RagDoll", 2, 0)
 
+
+// Returns the console list registered by AnimModule.
+ConsoleObjectList& boneAnimationConsoleObjects()
+{
+    return consoleBindingList(kBoneAnimConsoleTag);
+}
+
+} // namespace animationTools
+} // namespace hfe
+} // namespace dice
+
+// ELF 0x08819D11: final defaults of this original TU.
+BF2_CONSOLE_OBJECT("AnimationTrigger", 2, 0)
+
+// Registration order follows the original ELF list instances.
+namespace dice { namespace hfe { namespace animationTools {
+BF2_CONSOLE_OBJECT("ragDoll", 2, 0)
 BF2_CONSOLE_METHOD_0_ACTIVE(reset, rdReset, ragDollTemplate() != 0, kBoneAnimConsoleTag)
 BF2_CONSOLE_METHOD_0_ACTIVE(save, rdSave, ragDollTemplate() != 0, kBoneAnimConsoleTag)
 BF2_CONSOLE_METHOD_1_ACTIVE(active, rdActive, ragDollTemplate() != 0, bool, kBoneAnimConsoleTag)
@@ -509,16 +376,150 @@ BF2_CONSOLE_METHOD_2_ACTIVE(addForce, rdAddForce, ragDollTemplate() != 0, int, V
 BF2_CONSOLE_METHOD_2_ACTIVE(setParticleCollisionCriteria, rdSetParticleCollisionCriteria, ragDollTemplate() != 0, float, float, kBoneAnimConsoleTag)
 BF2_CONSOLE_METHOD_2_ACTIVE(addJointConstraint, rdAddJointConstraint, ragDollTemplate() != 0, int, int, kBoneAnimConsoleTag)
 BF2_CONSOLE_METHOD_3(addDistanceLessThanConstraint, rdAddDistanceLessThanConstraint, ragDollTemplate() != 0, int, int, float, kBoneAnimConsoleTag)
-
-// Returns the console list registered by AnimModule.
-ConsoleObjectList& boneAnimationConsoleObjects()
-{
-    return consoleBindingList(kBoneAnimConsoleTag);
-}
-
-} // namespace animationTools
-} // namespace hfe
-} // namespace dice
-
-// ELF 0x08819D11: final defaults of this original TU.
+BF2_CONSOLE_OBJECT("animationSystem", 2, 0)
+BF2_CONSOLE_METHOD_1_ACTIVE(create, animSysCreate, animSysMgrReady(), std::string, kBoneAnimConsoleTag)
+BF2_CONSOLE_PROPERTY_FN(active, std::string, animSysMgrReady(),
+                        anim::animationSystemTemplateManager->getActiveSystem(),
+                        animSysSetActive, kBoneAnimConsoleTag)
+BF2_CONSOLE_METHOD_0_RET_ACTIVE(list, animSysList, std::string, animSysMgrReady(), kBoneAnimConsoleTag)
+BF2_CONSOLE_PROPERTY_FN(playbackModifier, float, animSysMgrReady(),
+                        anim::animationSystemTemplateManager->getPlaybackModifier(),
+                        animSysSetPlayback, kBoneAnimConsoleTag)
+BF2_CONSOLE_METHOD_0_ACTIVE(saveActive, animSysSaveActive, activeTemplate() != 0, kBoneAnimConsoleTag)
+BF2_CONSOLE_METHOD_1_ACTIVE(save, animSysSave, activeTemplate() != 0, std::string, kBoneAnimConsoleTag)
+BF2_CONSOLE_METHOD_0_ACTIVE(reloadScript, animSysReloadScript, activeTemplate() != 0, kBoneAnimConsoleTag)
+BF2_CONSOLE_METHOD_1_RET_ACTIVE(createBundle, animSysCreateBundle, anim::Bundle*,
+                                getActiveBundleManager() != 0, std::string, kBoneAnimConsoleTag)
+BF2_CONSOLE_METHOD_0_ACTIVE(deleteActiveBundle, animSysDeleteActiveBundle, getActiveBundleManager() != 0, kBoneAnimConsoleTag)
+BF2_CONSOLE_METHOD_2_RET_ACTIVE(createTrigger, animSysCreateTrigger, anim::Trigger*,
+                                getActiveTriggerManager() != 0, std::string, std::string, kBoneAnimConsoleTag)
+BF2_CONSOLE_METHOD_0_ACTIVE(deleteActiveTrigger, animSysDeleteActiveTrigger, getActiveTriggerManager() != 0, kBoneAnimConsoleTag)
+BF2_CONSOLE_OBJECT("AnimationSystem", 2, 0)
+BF2_CONSOLE_METHOD_0_RET_STATIC_ACTIVE(listTriggerTypes, animSysListTriggerTypes, std::string, true, kBoneAnimConsoleTag)
+BF2_CONSOLE_OBJECT("animationSystem", 2, 0)
+BF2_CONSOLE_PROPERTY_FN(activeBundle, std::string, getActiveBundleManager() != 0,
+                        getActiveBundleManager()->getActiveBundle(),
+                        animSysSetActiveBundle, kBoneAnimConsoleTag)
+BF2_CONSOLE_METHOD_0_RET_ACTIVE(listBundles, animSysListBundles, std::string, getActiveBundleManager() != 0, kBoneAnimConsoleTag)
+BF2_CONSOLE_PROPERTY_FN(activeTrigger, std::string, getActiveTriggerManager() != 0,
+                        getActiveTriggerManager()->getActiveTrigger(),
+                        animSysSetActiveTrigger, kBoneAnimConsoleTag)
+BF2_CONSOLE_METHOD_0_RET_ACTIVE(listTriggers, animSysListTriggers, std::string, getActiveTriggerManager() != 0, kBoneAnimConsoleTag)
+BF2_CONSOLE_METHOD_0_ACTIVE(hide, animSysHide, animSysMgrReady(), kBoneAnimConsoleTag)
+BF2_CONSOLE_METHOD_1_RET_ACTIVE(createAnimation, animSysCreateAnimation, anim::BoneAnimation*,
+                                anim::animationManager != 0, std::string, kBoneAnimConsoleTag)
+BF2_CONSOLE_METHOD_0_RET_ACTIVE(listAnimations, animSysListAnimations, std::string, anim::animationManager != 0, kBoneAnimConsoleTag)
+BF2_CONSOLE_PROPERTY_FN(activeAnimation, std::string, anim::animationManager != 0,
+                        anim::animationManager->getActiveAnimationFile(),
+                        animSysSetActiveAnimation, kBoneAnimConsoleTag)
+BF2_CONSOLE_METHOD_1_ACTIVE(createValueHolder, animSysCreateValueHolder, anim::valueHolderManager != 0, std::string, kBoneAnimConsoleTag)
+BF2_CONSOLE_METHOD_0_RET_ACTIVE(listValueHolders, animSysListValueHolders, std::string, anim::valueHolderManager != 0, kBoneAnimConsoleTag)
+BF2_CONSOLE_METHOD_0_ACTIVE(saveValueHolders, animSysSaveValueHolders, anim::valueHolderManager != 0, kBoneAnimConsoleTag)
+BF2_CONSOLE_PROPERTY_FN(activeValueHolder, std::string, anim::valueHolderManager != 0,
+                        anim::valueHolderManager->getActiveByName(),
+                        animSysSetActiveValueHolder, kBoneAnimConsoleTag)
+// the dotted names are dice'S, not a nested object: the console class at cc161 stores the literal
+// "cameraSpring.use" as its method name. The console splits on the first dot only, so the object is
+// AnimationSystem and the method is `cameraSpring.use`, dot and all.
+BF2_CONSOLE_PROPERTY_FN(cameraSpring.use, bool, activeTemplate() != 0,
+                        activeTemplate()->getUseCameraSpring(), animSpringUse, kBoneAnimConsoleTag)
+BF2_CONSOLE_PROPERTY_FN(cameraSpring.amplitude, Vec3, getActiveCameraSpring() != 0,
+                        getActiveCameraSpring()->amplitude, animSpringAmplitude, kBoneAnimConsoleTag)
+BF2_CONSOLE_PROPERTY_FN(cameraSpring.zoomDamping, Vec3, getActiveCameraSpring() != 0,
+                        getActiveCameraSpring()->zoomDamping, animSpringZoomDamping, kBoneAnimConsoleTag)
+BF2_CONSOLE_PROPERTY_FN(cameraSpring.stiffness, Vec3, getActiveCameraSpring() != 0,
+                        getActiveCameraSpring()->stiffness, animSpringStiffness, kBoneAnimConsoleTag)
+BF2_CONSOLE_PROPERTY_FN(cameraSpring.look, Vec2, getActiveCameraSpring() != 0,
+                        getActiveCameraSpring()->look, animSpringLook, kBoneAnimConsoleTag)
+BF2_CONSOLE_PROPERTY_FN(cameraSpring.move, Vec3, getActiveCameraSpring() != 0,
+                        getActiveCameraSpring()->move, animSpringMove, kBoneAnimConsoleTag)
+BF2_CONSOLE_PROPERTY_FN(cameraSpring.hit, Vec3, getActiveCameraSpring() != 0,
+                        getActiveCameraSpring()->hit, animSpringHit, kBoneAnimConsoleTag)
+BF2_CONSOLE_PROPERTY_FN(cameraSpring.fire, Vec3, getActiveCameraSpring() != 0,
+                        getActiveCameraSpring()->fire, animSpringFire, kBoneAnimConsoleTag)
+BF2_CONSOLE_OBJECT("animationValueHolder", 2, 0)
+BF2_CONSOLE_METHOD_0_RET_ACTIVE(getFilename, anim::ValueHolderManager::getFilename, std::string,
+                                anim::valueHolderManager != 0, kBoneAnimConsoleTag)
+BF2_CONSOLE_METHOD_3(values, valuesSet, getActiveValueHolder() != 0, float, float, float, kBoneAnimConsoleTag)
+BF2_CONSOLE_PROPERTY_FN(min, float, getActiveValueHolder() != 0,
+                        getActiveValueHolder()->min, vhSetMin, kBoneAnimConsoleTag)
+BF2_CONSOLE_PROPERTY_FN(normal, float, getActiveValueHolder() != 0,
+                        getActiveValueHolder()->normal, vhSetNormal, kBoneAnimConsoleTag)
+BF2_CONSOLE_PROPERTY_FN(max, float, getActiveValueHolder() != 0,
+                        getActiveValueHolder()->max, vhSetMax, kBoneAnimConsoleTag)
+BF2_CONSOLE_PROPERTY_FN(passOnMessage, unsigned int, getActiveValueHolder() != 0,
+                        getActiveValueHolder()->passOnMessage, vhSetPassOn, kBoneAnimConsoleTag)
+BF2_CONSOLE_PROPERTY_FN(stopOnMessage, unsigned int, getActiveValueHolder() != 0,
+                        getActiveValueHolder()->stopOnMessage, vhSetStopOn, kBoneAnimConsoleTag)
+BF2_CONSOLE_OBJECT("animationManager", 2, 0)
+BF2_CONSOLE_PROPERTY_FN(length, float, getActiveAnimation() != 0,
+                        getActiveAnimation()->length, amSetLength, kBoneAnimConsoleTag)
+BF2_BONEANIM_CONSOLE_READONLY_FN(originalLength, float, "float", getActiveAnimation() != 0,
+                                 getActiveAnimation()->originalLength, kBoneAnimConsoleTag)
+BF2_CONSOLE_PROPERTY_FN(looping, bool, getActiveAnimation() != 0,
+                        getActiveAnimation()->looping, amSetLooping, kBoneAnimConsoleTag)
+// Zero arguments read a property; one argument writes it.
+BF2_CONSOLE_PROPERTY_FN(fadeInTime, float, getActiveAnimation() != 0,
+                        getActiveAnimation()->m_blendInTime, amSetFadeInTime, kBoneAnimConsoleTag)
+BF2_CONSOLE_PROPERTY_FN(ignoreMotherOrientation, int, getActiveAnimation() != 0,
+                        getActiveAnimation()->m_baseBone, amSetIgnoreMotherOrientation, kBoneAnimConsoleTag)
+BF2_CONSOLE_PROPERTY_FN(noiceFreq, int, getActiveAnimation() != 0,
+                        getActiveAnimation()->m_jitterChance, amSetNoiceFreq, kBoneAnimConsoleTag)
+BF2_CONSOLE_PROPERTY_FN(noiceAmplitude, float, getActiveAnimation() != 0,
+                        getActiveAnimation()->m_jitterAmplitude, amSetNoiceAmplitude, kBoneAnimConsoleTag)
+BF2_CONSOLE_OBJECT("animationBundle", 2, 0)
+BF2_CONSOLE_PROPERTY_FN(length, float, getActiveBundle() != 0,
+                        getActiveBundle()->length, abSetLength, kBoneAnimConsoleTag)
+BF2_CONSOLE_PROPERTY_FN(playBackward, bool, getActiveBundle() != 0,
+                        getActiveBundle()->playBackward, abSetPlayBackward, kBoneAnimConsoleTag)
+BF2_CONSOLE_PROPERTY_FN(jumpToLastAnimationAtStop, bool, getActiveBundle() != 0,
+                        getActiveBundle()->jumpToLastAnimationAtStop, abSetJumpToLast, kBoneAnimConsoleTag)
+BF2_CONSOLE_PROPERTY_FN(playForever, bool, getActiveBundle() != 0,
+                        getActiveBundle()->playForever, abSetPlayForever, kBoneAnimConsoleTag)
+BF2_CONSOLE_PROPERTY_FN(isLooping, bool, getActiveBundle() != 0,
+                        getActiveBundle()->isLooping, abSetIsLooping, kBoneAnimConsoleTag)
+BF2_CONSOLE_PROPERTY_FN(abruptPlayback, bool, getActiveBundle() != 0,
+                        getActiveBundle()->abruptPlayback, abSetAbruptPlayback, kBoneAnimConsoleTag)
+BF2_CONSOLE_PROPERTY_FN(useSpeedAsTime, bool, getActiveBundle() != 0,
+                        getActiveBundle()->useSpeedAsTime, abSetUseSpeedAsTime, kBoneAnimConsoleTag)
+BF2_CONSOLE_PROPERTY_FN(fadeInTime, float, getActiveBundle() != 0,
+                        getActiveBundle()->fadeInTime, abSetFadeInTime, kBoneAnimConsoleTag)
+BF2_CONSOLE_PROPERTY_FN(fadeOutTime, float, getActiveBundle() != 0,
+                        getActiveBundle()->fadeOutTime, abSetFadeOutTime, kBoneAnimConsoleTag)
+BF2_CONSOLE_METHOD_0_RET_ACTIVE(listAnimations, abListAnimations, std::string, getActiveBundle() != 0, kBoneAnimConsoleTag)
+BF2_CONSOLE_METHOD_1_ACTIVE(addAnimation, abAddAnimation, getActiveBundle() != 0, std::string, kBoneAnimConsoleTag)
+BF2_CONSOLE_METHOD_1_ACTIVE(removeAnimation, abRemoveAnimation, getActiveBundle() != 0, std::string, kBoneAnimConsoleTag)
+BF2_CONSOLE_METHOD_2_ACTIVE(setAnimationStartTime, abSetAnimStart, getActiveBundle() != 0, std::string, float, kBoneAnimConsoleTag)
+// Timeline getters take an animation or event name and return its timing value.
+BF2_CONSOLE_METHOD_1_RET_ACTIVE(getAnimationStartTime, abGetAnimStart, float, getActiveBundle() != 0, std::string, kBoneAnimConsoleTag)
+BF2_CONSOLE_METHOD_2_ACTIVE(setAnimationLength, abSetAnimLength, getActiveBundle() != 0, std::string, float, kBoneAnimConsoleTag)
+BF2_CONSOLE_METHOD_1_RET_ACTIVE(getAnimationLength, abGetAnimLength, float, getActiveBundle() != 0, std::string, kBoneAnimConsoleTag)
+BF2_CONSOLE_METHOD_0_RET_ACTIVE(listEvents, abListEvents, std::string, getActiveBundle() != 0, kBoneAnimConsoleTag)
+BF2_CONSOLE_METHOD_1_ACTIVE(addEvent, abAddEvent, getActiveBundle() != 0, std::string, kBoneAnimConsoleTag)
+BF2_CONSOLE_METHOD_1_ACTIVE(removeEvent, abRemoveEvent, getActiveBundle() != 0, std::string, kBoneAnimConsoleTag)
+BF2_CONSOLE_METHOD_2_ACTIVE(setEventStartTime, abSetEventStart, getActiveBundle() != 0, std::string, float, kBoneAnimConsoleTag)
+BF2_CONSOLE_METHOD_1_RET_ACTIVE(getEventStartTime, abGetEventStart, float, getActiveBundle() != 0, std::string, kBoneAnimConsoleTag)
+BF2_CONSOLE_OBJECT("animationTrigger", 2, 0)
+// Exposes the active trigger's type name to editor tooling.
+BF2_CONSOLE_METHOD_0_RET_ACTIVE(getTypeName, atGetTypeName, std::string, activeTrigger() != 0, kBoneAnimConsoleTag)
+BF2_CONSOLE_METHOD_0_RET_ACTIVE(listBundles, atListBundles, std::string, activeTrigger() != 0, kBoneAnimConsoleTag)
+BF2_CONSOLE_PROPERTY_FN(fadeInTime, float, activeTrigger() != 0,
+                        activeTrigger()->fadeInTime, atSetFadeInTime, kBoneAnimConsoleTag)
+BF2_CONSOLE_METHOD_1_ACTIVE(addChild, atAddChild, activeTrigger() != 0, std::string, kBoneAnimConsoleTag)
+BF2_CONSOLE_METHOD_1_ACTIVE(removeChild, atRemoveChild, activeTrigger() != 0, std::string, kBoneAnimConsoleTag)
+BF2_CONSOLE_METHOD_1_ACTIVE(addBundle, atAddBundle, activeTrigger() != 0, std::string, kBoneAnimConsoleTag)
+BF2_CONSOLE_METHOD_1_ACTIVE(removeBundle, atRemoveBundle, activeTrigger() != 0, std::string, kBoneAnimConsoleTag)
+BF2_CONSOLE_PROPERTY_FN(message, int, activeMessageTrigger() != 0,
+                        activeMessageTrigger()->m_message, atSetMessage, kBoneAnimConsoleTag)
+BF2_CONSOLE_PROPERTY_FN(valueHolder, std::string, activeMovementTrigger() != 0,
+                        activeMovementTrigger()->getValueHolder(), atSetValueHolder, kBoneAnimConsoleTag)
+BF2_CONSOLE_PROPERTY_FN(useDirection, bool, activeMovementTrigger() != 0,
+                        activeMovementTrigger()->getUseDirection(), atSetUseDirection, kBoneAnimConsoleTag)
+BF2_CONSOLE_PROPERTY_FN(triggerOnAcceleration, bool, activeMovementTrigger() != 0,
+                        activeMovementTrigger()->getTriggerOnAcceleration(), atSetTriggerOnAccel, kBoneAnimConsoleTag)
+BF2_CONSOLE_METHOD_0_ACTIVE(clearValueHolder, atClearValueHolder, activeMovementTrigger() != 0, kBoneAnimConsoleTag)
+BF2_CONSOLE_PROPERTY_FN(idleTime, Vec2, activeIdleTrigger() != 0,
+                        atGetIdleTime(), atSetIdleTime, kBoneAnimConsoleTag)
 BF2_CONSOLE_OBJECT("AnimationTrigger", 2, 0)
+} } } // namespace dice::hfe::animationTools
+#undef BF2_BONEANIM_CONSOLE_READONLY_FN

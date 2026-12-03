@@ -903,9 +903,9 @@ int FireComp::getFireStartDelayInTicks()
     m_random.m_seed = (static_cast<unsigned int>(seed) + 3323u) & 0x7FFFFFFFu;
 
     const RandomDistribution& distribution = m_template->getFireStartDelay();
-#if DEDICATED && defined(_MSC_VER)
-    // [PLATFORM] Dedicated PE's RandomDistribution helper 0x00588B30
-    // draws the relative sign before calling its sampler at 0x00588AD0.
+#if !DEDICATED || defined(_MSC_VER)
+    // PE helpers 0x005E74B0 (client) / 0x00588B30 (dedicated) draw
+    // the relative sign before calling the distribution sampler.
     const double sign = distribution.relative && unitRandom(m_random) <= 0.5f ? -1.0 : 1.0;
 #endif
     RandomSample sample = 0.0f;
@@ -947,7 +947,7 @@ int FireComp::getFireStartDelayInTicks()
         break;
     }
 
-#if DEDICATED && defined(_MSC_VER)
+#if !DEDICATED || defined(_MSC_VER)
     sample *= sign;
 #else
     if (distribution.relative)

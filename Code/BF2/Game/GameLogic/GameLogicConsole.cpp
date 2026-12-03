@@ -368,97 +368,9 @@ struct GameLogicConsoleAccess
 
 BF2_CONSOLE_OBJECT("GameLogic", 1, 0)
 
-// ELF ConsoleClass137 0x08531560 / BF2.exe 0x43785F; access 1, server-setting gate.
-BF2_CONSOLE_METHOD_0_STATIC_ACTIVE(togglePause, serverGameLogic()->togglePause,
-                                   serverGameLogic() != 0, kGameLogicConsoleTag)
+
 BF2_CONSOLE_OBJECT("GameLogic", 2, 0)
 
-// ConsoleClass142
-BF2_CONSOLE_PROPERTY(maximumLevelViewDistance, float, gameLogic,
-                     setMaximumLevelViewDistance, getMaximumLevelViewDistance,
-                     kGameLogicConsoleTag)
-
-// PE executors 0x414C00/0x415D40/0x415EF0/0x4160A0: argc 1 calls the virtual setter, argc 0
-// calls the virtual getter and publishes the float return value.
-BF2_CONSOLE_PROPERTY(extraUAVVehicleFlightHeight, float, gameLogic,
-                     setExtraUAVVehicleFlightHeight, getExtraUAVVehicleFlightHeight,
-                     kGameLogicConsoleTag)
-
-// ELF ConsoleClass144 0x08532270 / BF2.exe 0x437B1B; isServer is a virtual query,
-// unlike the GSIsServer setting used by togglePause and the server field properties.
-BF2_CONSOLE_METHOD_0_STATIC_ACTIVE(reset, authoritativeGameLogic()->reset,
-                                   authoritativeGameLogic() != 0, kGameLogicConsoleTag)
-
-// ELF ConsoleClass147 0x08532440 / BF2.exe 0x437B89.
-BF2_CONSOLE_METHOD_0_STATIC_ACTIVE(refreshTriggerables, gameLogic->refreshTriggerables,
-                                   gameLogic != 0, kGameLogicConsoleTag)
-
-BF2_CONSOLE_METHOD_2_STATIC_ACTIVE(setTeamLanguage, gameLogicSetTeamLanguage, gameLogic != 0,
-                                   int, std::string, kGameLogicConsoleTag)
-
-BF2_CONSOLE_METHOD_1_RET_ACTIVE(getTeamLanguage, gameLogicGetTeamLanguage, std::string,
-                                gameLogic != 0, int, kGameLogicConsoleTag)
-
-BF2_CONSOLE_METHOD_2_STATIC_ACTIVE(setTeamName, gameLogicSetTeamName, gameLogic != 0,
-                                   int, std::string, kGameLogicConsoleTag)
-
-BF2_CONSOLE_METHOD_1_RET_ACTIVE(getTeamName, gameLogicGetTeamName, std::string,
-                                gameLogic != 0, int, kGameLogicConsoleTag)
-
-BF2_CONSOLE_METHOD_2_STATIC_ACTIVE(setTeamFlag, gameLogicSetTeamFlag, gameLogic != 0,
-                                   int, std::string, kGameLogicConsoleTag)
-
-// ELF ConsoleClass155 0x085346F0 / BF2.exe 0x438303.
-BF2_CONSOLE_METHOD_1_RET_ACTIVE(becomeSquadLeader, gameLogic->becomeSquadLeader, bool,
-                                gameLogic != 0, bool, kGameLogicConsoleTag)
-
-// ELF ConsoleClass156 0x8534C40 / PE executor 0x4383FF. The write arm calls the nonvirtual
-// GameLogic::setEnableVoHelp; the read arm dispatches IGameLogic +0x22C.
-BF2_CONSOLE_PROPERTY(enableVoHelp, bool, static_cast<GameLogic*>(gameLogic),
-                     setEnableVoHelp, getEnableVoHelp, kGameLogicConsoleTag)
-
-BF2_CONSOLE_PROPERTY(supplyDropHeight, float, gameLogic,
-                     setSupplyDropHeight, getSupplyDropHeight,
-                     kGameLogicConsoleTag)
-
-BF2_CONSOLE_PROPERTY(supplyDropNumSecsToLive, float, gameLogic,
-                     setSupplyDropNumSecsToLive, getSupplyDropNumSecsToLive,
-                     kGameLogicConsoleTag)
-
-BF2_CONSOLE_PROPERTY(vehicleDropHeight, float, gameLogic,
-                     setVehicleDropHeight, getVehicleDropHeight, kGameLogicConsoleTag)
-
-// ELF ConsoleClass160/161 0x085361C0 / 0x08536740; BF2.exe 0x438840 / 0x43894F.
-BF2_CONSOLE_PROPERTY(hitIndicationThreshold, float, gameLogic,
-                     setHitIndicationThreshold, getHitIndicationThreshold, kGameLogicConsoleTag)
-
-BF2_CONSOLE_PROPERTY(feslEnvironment, int, gameLogic,
-                     setFeslEnvironment, getFeslEnvironment, kGameLogicConsoleTag)
-
-BF2_CONSOLE_METHOD_2_STATIC_ACTIVE(setTeamDropVehicle, gameLogicSetTeamDropVehicle, gameLogic != 0,
-                                   int, std::string, kGameLogicConsoleTag)
-
-BF2_CONSOLE_METHOD_1_RET_ACTIVE(getTeamDropVehicle, gameLogicGetTeamDropVehicle, std::string,
-                                gameLogic != 0, int, kGameLogicConsoleTag)
-
-BF2_CONSOLE_METHOD_2_STATIC_ACTIVE(setNumDropVehiclesForTeam,
-                                   gameLogicSetNumDropVehiclesForTeam, gameLogic != 0,
-                                   int, int, kGameLogicConsoleTag)
-
-BF2_CONSOLE_METHOD_2_STATIC_ACTIVE(setDropVehicleDeviationRadius,
-                                   gameLogicSetDropVehicleDeviationRadius, gameLogic != 0,
-                                   int, int, kGameLogicConsoleTag)
-
-// Commander vehicle-drop commands. The mixed dynamic flags are shipped behavior: the getter
-// stores a return value and is dynamic, while the four mutation-only methods are not.
-BF2_CONSOLE_METHOD_2_STATIC_ACTIVE(AddInvalidDropVehicleObject,
-                                   gameLogicAddInvalidDropVehicleObject, gameLogic != 0,
-                                   std::string, bool, kGameLogicConsoleTag)
-
-// Adds a vehicle template to the no-vehicles omission list. Matching spawners use
-// the dummy template when the server setting or game mode disables vehicles.
-BF2_CONSOLE_METHOD_1_STATIC_ACTIVE(noVehiclesOmit, gameLogicNoVehiclesOmit, gameLogic != 0,
-                                   std::string, kGameLogicConsoleTag)
 
 // Voice-message commands belong to gamelogic with a messages. method prefix.
 // They are active only after the voice registry exists. addRadioVoice accepts three
@@ -505,26 +417,6 @@ int messagesPlayHelpMessage(const std::string& key)
 
 } // namespace
 
-// ConsoleClass171 - exec 0x8538DE0, isObjectActive 0x8538920, argc exactly 2, returns void.
-// Unlike the four return-valued adders below, its PE/ELF constructor stores m_isDynamic=false.
-BF2_CONSOLE_METHOD_2_STATIC_ACTIVE(messages.setVolumes, messagesSetVolumes, getVoiceMessages() != 0,
-                                   float, float, kGameLogicConsoleTag)
-// ConsoleClass172 - exec 0x8539390, isObjectActive 0x8539060, argc exactly 1, returns int.
-BF2_CONSOLE_METHOD_1_RET_ACTIVE(messages.addMessage, messagesAddMessage, int,
-                                getVoiceMessages() != 0, std::string, kGameLogicConsoleTag)
-// ConsoleClass173 - exec 0x853A170, isObjectActive 0x8539650, argc 3..5, returns int.
-BF2_CONSOLE_METHOD_3_5_RET_ACTIVE(messages.addRadioVoice, messagesAddRadioVoice, int,
-                                  getVoiceMessages() != 0,
-                                  std::string, std::string, std::string, std::string, int,
-                                  std::string(), 0, kGameLogicConsoleTag)
-// ConsoleClass174 - exec 0x853ABC0, isObjectActive 0x853A680, argc exactly 2, returns int.
-BF2_CONSOLE_METHOD_2_RET_ACTIVE(messages.addRadioFilter, messagesAddRadioFilter, int,
-                                getVoiceMessages() != 0, std::string, std::string,
-                                kGameLogicConsoleTag)
-// ConsoleClass175 - exec 0x853B400, isObjectActive 0x853AEC0, argc exactly 2, returns int.
-BF2_CONSOLE_METHOD_2_RET_ACTIVE(messages.addHelpMessage, messagesAddHelpMessage, int,
-                                getVoiceMessages() != 0, std::string, std::string,
-                                kGameLogicConsoleTag)
 
 // BF2.exe 0x439BF7 / 0x439CBF: dynamic int result, four arguments, voice-owner gate.
 namespace {
@@ -567,11 +459,8 @@ public:
 private:
     int m_returnValue;
 };
-static ConsoleClassPlayRadioMessage s_consolePlayRadioMessage;
 }
-// BF2.exe 0x439EB2 / 0x439F31: same gate, one string argument and int result.
-BF2_CONSOLE_METHOD_1_RET_ACTIVE(messages.playHelpMessage, messagesPlayHelpMessage, int,
-                                getVoiceMessages() != 0, std::string, kGameLogicConsoleTag)
+
 
 std::list<ConsoleObject*>& gameLogicConsoleObjects()
 {
@@ -624,27 +513,8 @@ public:
     std::string getReturnValueAsString() const { return std::string(); }
     BF2_CC_COMMON_HOOKS
 };
-static ConsoleClassSetKit s_consoleSetKit;
 }
 
-// ELF ConsoleClass181 0x0853D310 / BF2.exe 0x43A2C4.
-BF2_CONSOLE_METHOD_0_STATIC_ACTIVE(teleport, serverGameLogic()->moveLocalHumanPlayerToCamera,
-                                   serverGameLogic() != 0, kGameLogicConsoleTag)
-
-// BF2.exe 0x43A422 / 0x43A53C / 0x43B9BC; gate 0x43C019 resolves the
-// GSIsServer receiver (0x437813). Dedicated executors 0x418C30 / 0x418DF0 / 0x41ADA0.
-BF2_CONSOLE_METHOD_1_STATIC_ACTIVE(teleportTo, gameLogicTeleportTo,
-                                   serverGameLogic() != 0, Vec3, kGameLogicConsoleTag)
-
-BF2_CONSOLE_METHOD_1_STATIC_ACTIVE(teleportCameraTo, gameLogicTeleportCameraTo,
-                                   serverGameLogic() != 0, Vec3, kGameLogicConsoleTag)
-
-// ELF ConsoleClass190/191 0x0853E0E0 / 0x0853E610; BF2.exe 0x43A635 / 0x43A71E.
-BF2_CONSOLE_METHOD_1_STATIC_ACTIVE(setAirMouseInverted, static_cast<GameLogic*>(gameLogic)->setAirMouseInverted,
-                                   gameLogic != 0, bool, kGameLogicConsoleTag)
-
-BF2_CONSOLE_PROPERTY(setAirMouseSensitivity, float, gameLogic,
-                     setAirMouseSensitivity, getAirMouseSensitivity, kGameLogicConsoleTag)
 
 // ELF ConsoleClass193 0x0853F2A0 / BF2.exe 0x43A984. Omitted arguments are zero.
 #define BF2_CONSOLE_REMOTE_COMMAND(fnName, listTag)                                               \
@@ -676,114 +546,12 @@ private:                                                                        
 };                                                                                               \
 static BF2_CC_NAME BF2_CC_INSTANCE;                                                              \
 }
-BF2_CONSOLE_REMOTE_COMMAND(remoteCommand, kGameLogicConsoleTag)
-#undef BF2_CONSOLE_REMOTE_COMMAND
 
-// ConsoleClass195 - exec 0x419710, gate 0x418D60 (GSIsServer && gameLogic), argc exactly 1,
-// returns void. Only caller of ServerGameLogic::createObject.
-BF2_CONSOLE_METHOD_1_STATIC_ACTIVE(createObject, gameLogicCreateObject,
-                                   serverGameLogic() != 0, std::string, kGameLogicConsoleTag)
-
-// ELF ConsoleClass196..198 0x0853FED0 / 0x08540590 / 0x08540C40;
-// BF2.exe 0x43AC89 / 0x43ADA2 / 0x43AEAA. The latter two access raw bool fields.
-BF2_CONSOLE_PROPERTY(outputPlayerStats, bool, serverGameLogic(),
-                     setOutputPlayerStats, getOutputPlayerStats, kGameLogicConsoleTag)
-
-BF2_CONSOLE_PROPERTY_FN(spawnPlayers, bool, serverGameLogic() != 0,
-    GameLogicConsoleAccess::spawnPlayers(), GameLogicConsoleAccess::setSpawnPlayers, kGameLogicConsoleTag)
-
-BF2_CONSOLE_PROPERTY_FN(spawnAtCameraPosition, bool, serverGameLogic() != 0,
-    GameLogicConsoleAccess::spawnAtCameraPosition(), GameLogicConsoleAccess::setSpawnAtCameraPosition, kGameLogicConsoleTag)
-
-BF2_CONSOLE_METHOD_2_STATIC_ACTIVE(setBeforeSpawnCamera, gameLogicSetBeforeSpawnCamera,
-                                   gameLogic != 0, Vec3, Vec3, kGameLogicConsoleTag)
-
-// ELF ConsoleClass200 0x08541630 / BF2.exe 0x43B0F2.
-BF2_CONSOLE_METHOD_0_STATIC_ACTIVE(printCameraCoordToConsole, serverGameLogic()->printCameraCoordToConsole,
-                                   serverGameLogic() != 0, kGameLogicConsoleTag)
-
-// ConsoleClass201/202 - exec 0x88F7C0 / 0x88F620, 0 args, dynamic, return Vec3; active only while
-// GSIsServer is set. The setter above uses the plain gameLogic check instead.
-BF2_CONSOLE_METHOD_0_RET_ACTIVE(getBeforeSpawnCameraPosition,
-                                gameLogicGetBeforeSpawnCameraPosition, Vec3,
-                                serverGameLogic() != 0, kGameLogicConsoleTag)
-
-BF2_CONSOLE_METHOD_0_RET_ACTIVE(getBeforeSpawnCameraDirection,
-                                gameLogicGetBeforeSpawnCameraDirection, Vec3,
-                                serverGameLogic() != 0, kGameLogicConsoleTag)
-
-BF2_CONSOLE_METHOD_2_STATIC_ACTIVE(setDefaultNumberOfTickets,
-                                   gameLogicSetDefaultNumberOfTickets, gameLogic != 0,
-                                   U32, U32, kGameLogicConsoleTag)
-
-// ELF ConsoleClass204 0x08542AC0 / BF2.exe 0x43B4AA.
-BF2_CONSOLE_METHOD_1_RET_ACTIVE(getDefaultNumberOfTickets, gameLogic->getDefaultNumberOfTickets, U32,
-                                gameLogic != 0, U32, kGameLogicConsoleTag)
-
-BF2_CONSOLE_METHOD_3_STATIC_ACTIVE(setDefaultNumberOfTicketsEx,
-                                   gameLogicSetDefaultNumberOfTicketsEx, gameLogic != 0,
-                                   U32, U32, U32, kGameLogicConsoleTag)
-
-BF2_CONSOLE_METHOD_2_RET_ACTIVE(getDefaultNumberOfTicketsEx,
-                                gameLogicGetDefaultNumberOfTicketsEx, U32,
-                                gameLogic != 0, U32, U32, kGameLogicConsoleTag)
-
-// ELF ConsoleClass209 0x08543F10 / BF2.exe 0x43B8D6.
-BF2_CONSOLE_METHOD_2_STATIC_ACTIVE(setNumberOfTickets, serverGameLogic()->setNumberOfTickets,
-                                   serverGameLogic() != 0, U32, U32, kGameLogicConsoleTag)
-
-BF2_CONSOLE_METHOD_1_RET_ACTIVE(getNumberOfTickets, gameLogicGetNumberOfTickets, U32,
-                                serverGameLogic() != 0, U32, kGameLogicConsoleTag)
-
-// ELF ConsoleClass211/212 0x08544B00 / 0x085450D0; BF2.exe 0x43BAA9 / 0x43BBB8.
-BF2_CONSOLE_PROPERTY(defaultTimeToNextAIWave, float, gameLogic,
-                     setDefaultTimeToNextAIWave, getDefaultTimeToNextAIWave, kGameLogicConsoleTag)
-
-BF2_CONSOLE_PROPERTY_FN(timeToNextAIWave, float, serverGameLogic() != 0,
-    GameLogicConsoleAccess::timeToNextAIWave(), GameLogicConsoleAccess::setTimeToNextAIWave, kGameLogicConsoleTag)
-
-BF2_CONSOLE_METHOD_1_STATIC_ACTIVE(setTicketLossAtEndPerMin,
-                                   gameLogicSetTicketLossAtEndPerMin, gameLogic != 0,
-                                   float, kGameLogicConsoleTag)
-
-// Client PE ctor 0x0043BCF0, executor 0x0043BD43, gate 0x004390AB; dedicated executor
-// 0x0041B350: zero arguments, virtual float getter, active while gameLogic is live.
-BF2_CONSOLE_METHOD_0_RET_ACTIVE(getTicketLossAtEndPerMin,
-                                gameLogicGetTicketLossAtEndPerMin, float,
-                                gameLogic != 0, kGameLogicConsoleTag)
-
-BF2_CONSOLE_METHOD_2_STATIC_ACTIVE(setTicketLossPerMin, gameLogicSetTicketLossPerMin,
-                                   gameLogic != 0, U32, float, kGameLogicConsoleTag)
-
-// ELF ConsoleClass216 0x08546380 / BF2.exe 0x43BF75.
-BF2_CONSOLE_METHOD_1_RET_ACTIVE(getTicketLossPerMin, gameLogic->getTicketLossPerMin, float,
-                                gameLogic != 0, U32, kGameLogicConsoleTag)
-
-BF2_CONSOLE_PROPERTY_FN(damageForBeingOutSideWorld, float, serverGameLogic() != 0,
-    gameLogicOutsideWorldValue(), gameLogicSetOutsideWorldValue, kGameLogicConsoleTag)
-
-BF2_CONSOLE_PROPERTY_FN(timeAllowedOutSideWorld, float, serverGameLogic() != 0,
-    gameLogicOutsideWorldValue(), gameLogicSetOutsideWorldValue, kGameLogicConsoleTag)
-
-// ELF ConsoleClass220/221 0x08547630 / 0x08547CE0; BF2.exe 0x43C225 / 0x43C32F.
-// roundNr exposes a one-based view of the update path's completed-round counter.
-BF2_CONSOLE_PROPERTY_FN(roundNr, int, serverGameLogic() != 0,
-    static_cast<int>(static_cast<U32>(GameLogicConsoleAccess::roundsPlayed()) + 1),
-    GameLogicConsoleAccess::setRoundNr, kGameLogicConsoleTag)
-
-BF2_CONSOLE_PROPERTY_FN(spawnObjectSpeed, float, serverGameLogic() != 0,
-    GameLogicConsoleAccess::spawnObjectSpeed(), GameLogicConsoleAccess::setSpawnObjectSpeed, kGameLogicConsoleTag)
-
-// BF2.exe 0x43C382 / 0x43C3FF: dynamic string property, gated only by gameLogic.
-BF2_CONSOLE_PROPERTY(defaultLevel, std::string, gameLogic,
-                     setDefaultLevel, getDefaultLevel, kGameLogicConsoleTag)
 
 // Renderer fog property backed by game logic. Level scripts use this Vec4 setter
 // to update both settings and the renderer's fog range.
 BF2_CONSOLE_OBJECT("Renderer", 2, 0)
 
-BF2_CONSOLE_PROPERTY(fogStartEndAndBase, Vec4, gameLogic,
-                     setFogStartEndAndBase, getFogStartEndAndBase, kGameLogicConsoleTag)
 
 // player.kit - reads or sets the active player's kit index. Dedicated PE defaults 0x75A5C0; ctor
 // 0x41C520 (vtable off_7886E8, +0xA1 = 1); the shared gate 0x41C040 is `playerManager &&
@@ -808,6 +576,211 @@ std::string gameLogicPlayerMoveTo(const Vec3& position)
     return static_cast<Player*>(activeGamePlayer())->moveTo(position);
 }
 } // namespace
+
+
+// BF2.exe 0x43F237..0x43F7EE, active iff reservedSlots exists (0x43F28A).
+// These share the game-logic command list and are available at administrator access level 1.
+BF2_CONSOLE_OBJECT("reservedSlots", 1, 0)
+
+
+// BF2.exe 0x43CEAC/0x43CFB5; dedicated PE 0x41CE40/0x41D000;
+// ELF accessors 0x811EF20..0x811EF5D. Both delays are raw, unranged floats.
+BF2_CONSOLE_OBJECT("LocalPlayer", 2, 0)
+
+
+} // namespace hfe
+} // namespace dice
+
+// ELF 0x0852712F: final defaults of this original TU.
+BF2_CONSOLE_OBJECT("Renderer", 2, 0)
+
+// Registration order follows the original ELF list instances.
+namespace dice { namespace hfe {
+BF2_CONSOLE_OBJECT("gameLogic", 1, 0)
+// ELF ConsoleClass137 0x08531560 / BF2.exe 0x43785F; access 1, server-setting gate.
+BF2_CONSOLE_METHOD_0_STATIC_ACTIVE(togglePause, serverGameLogic()->togglePause,
+                                   serverGameLogic() != 0, kGameLogicConsoleTag)
+BF2_CONSOLE_OBJECT("gameLogic", 2, 0)
+// ConsoleClass142
+BF2_CONSOLE_PROPERTY(maximumLevelViewDistance, float, gameLogic,
+                     setMaximumLevelViewDistance, getMaximumLevelViewDistance,
+                     kGameLogicConsoleTag)
+// PE executors 0x414C00/0x415D40/0x415EF0/0x4160A0: argc 1 calls the virtual setter, argc 0
+// calls the virtual getter and publishes the float return value.
+BF2_CONSOLE_PROPERTY(extraUAVVehicleFlightHeight, float, gameLogic,
+                     setExtraUAVVehicleFlightHeight, getExtraUAVVehicleFlightHeight,
+                     kGameLogicConsoleTag)
+// ELF ConsoleClass144 0x08532270 / BF2.exe 0x437B1B; isServer is a virtual query,
+// unlike the GSIsServer setting used by togglePause and the server field properties.
+BF2_CONSOLE_METHOD_0_STATIC_ACTIVE(reset, authoritativeGameLogic()->reset,
+                                   authoritativeGameLogic() != 0, kGameLogicConsoleTag)
+// ELF ConsoleClass147 0x08532440 / BF2.exe 0x437B89.
+BF2_CONSOLE_METHOD_0_STATIC_ACTIVE(refreshTriggerables, gameLogic->refreshTriggerables,
+                                   gameLogic != 0, kGameLogicConsoleTag)
+BF2_CONSOLE_METHOD_2_STATIC_ACTIVE(setTeamLanguage, gameLogicSetTeamLanguage, gameLogic != 0,
+                                   int, std::string, kGameLogicConsoleTag)
+BF2_CONSOLE_METHOD_1_RET_ACTIVE(getTeamLanguage, gameLogicGetTeamLanguage, std::string,
+                                gameLogic != 0, int, kGameLogicConsoleTag)
+BF2_CONSOLE_METHOD_2_STATIC_ACTIVE(setTeamName, gameLogicSetTeamName, gameLogic != 0,
+                                   int, std::string, kGameLogicConsoleTag)
+BF2_CONSOLE_METHOD_1_RET_ACTIVE(getTeamName, gameLogicGetTeamName, std::string,
+                                gameLogic != 0, int, kGameLogicConsoleTag)
+BF2_CONSOLE_METHOD_2_STATIC_ACTIVE(setTeamFlag, gameLogicSetTeamFlag, gameLogic != 0,
+                                   int, std::string, kGameLogicConsoleTag)
+// ELF ConsoleClass155 0x085346F0 / BF2.exe 0x438303.
+BF2_CONSOLE_METHOD_1_RET_ACTIVE(becomeSquadLeader, gameLogic->becomeSquadLeader, bool,
+                                gameLogic != 0, bool, kGameLogicConsoleTag)
+// ELF ConsoleClass156 0x8534C40 / PE executor 0x4383FF. The write arm calls the nonvirtual
+// GameLogic::setEnableVoHelp; the read arm dispatches IGameLogic +0x22C.
+BF2_CONSOLE_PROPERTY(enableVoHelp, bool, static_cast<GameLogic*>(gameLogic),
+                     setEnableVoHelp, getEnableVoHelp, kGameLogicConsoleTag)
+BF2_CONSOLE_PROPERTY(supplyDropHeight, float, gameLogic,
+                     setSupplyDropHeight, getSupplyDropHeight,
+                     kGameLogicConsoleTag)
+BF2_CONSOLE_PROPERTY(supplyDropNumSecsToLive, float, gameLogic,
+                     setSupplyDropNumSecsToLive, getSupplyDropNumSecsToLive,
+                     kGameLogicConsoleTag)
+BF2_CONSOLE_PROPERTY(vehicleDropHeight, float, gameLogic,
+                     setVehicleDropHeight, getVehicleDropHeight, kGameLogicConsoleTag)
+// ELF ConsoleClass160/161 0x085361C0 / 0x08536740; BF2.exe 0x438840 / 0x43894F.
+BF2_CONSOLE_PROPERTY(hitIndicationThreshold, float, gameLogic,
+                     setHitIndicationThreshold, getHitIndicationThreshold, kGameLogicConsoleTag)
+BF2_CONSOLE_PROPERTY(feslEnvironment, int, gameLogic,
+                     setFeslEnvironment, getFeslEnvironment, kGameLogicConsoleTag)
+BF2_CONSOLE_METHOD_2_STATIC_ACTIVE(setTeamDropVehicle, gameLogicSetTeamDropVehicle, gameLogic != 0,
+                                   int, std::string, kGameLogicConsoleTag)
+BF2_CONSOLE_METHOD_1_RET_ACTIVE(getTeamDropVehicle, gameLogicGetTeamDropVehicle, std::string,
+                                gameLogic != 0, int, kGameLogicConsoleTag)
+BF2_CONSOLE_METHOD_2_STATIC_ACTIVE(setNumDropVehiclesForTeam,
+                                   gameLogicSetNumDropVehiclesForTeam, gameLogic != 0,
+                                   int, int, kGameLogicConsoleTag)
+BF2_CONSOLE_METHOD_2_STATIC_ACTIVE(setDropVehicleDeviationRadius,
+                                   gameLogicSetDropVehicleDeviationRadius, gameLogic != 0,
+                                   int, int, kGameLogicConsoleTag)
+// Commander vehicle-drop commands. The mixed dynamic flags are shipped behavior: the getter
+// stores a return value and is dynamic, while the four mutation-only methods are not.
+BF2_CONSOLE_METHOD_2_STATIC_ACTIVE(AddInvalidDropVehicleObject,
+                                   gameLogicAddInvalidDropVehicleObject, gameLogic != 0,
+                                   std::string, bool, kGameLogicConsoleTag)
+// Adds a vehicle template to the no-vehicles omission list. Matching spawners use
+// the dummy template when the server setting or game mode disables vehicles.
+BF2_CONSOLE_METHOD_1_STATIC_ACTIVE(noVehiclesOmit, gameLogicNoVehiclesOmit, gameLogic != 0,
+                                   std::string, kGameLogicConsoleTag)
+// ConsoleClass171 - exec 0x8538DE0, isObjectActive 0x8538920, argc exactly 2, returns void.
+// Unlike the four return-valued adders below, its PE/ELF constructor stores m_isDynamic=false.
+BF2_CONSOLE_METHOD_2_STATIC_ACTIVE(messages.setVolumes, messagesSetVolumes, getVoiceMessages() != 0,
+                                   float, float, kGameLogicConsoleTag)
+// ConsoleClass172 - exec 0x8539390, isObjectActive 0x8539060, argc exactly 1, returns int.
+BF2_CONSOLE_METHOD_1_RET_ACTIVE(messages.addMessage, messagesAddMessage, int,
+                                getVoiceMessages() != 0, std::string, kGameLogicConsoleTag)
+// ConsoleClass173 - exec 0x853A170, isObjectActive 0x8539650, argc 3..5, returns int.
+BF2_CONSOLE_METHOD_3_5_RET_ACTIVE(messages.addRadioVoice, messagesAddRadioVoice, int,
+                                  getVoiceMessages() != 0,
+                                  std::string, std::string, std::string, std::string, int,
+                                  std::string(), 0, kGameLogicConsoleTag)
+// ConsoleClass174 - exec 0x853ABC0, isObjectActive 0x853A680, argc exactly 2, returns int.
+BF2_CONSOLE_METHOD_2_RET_ACTIVE(messages.addRadioFilter, messagesAddRadioFilter, int,
+                                getVoiceMessages() != 0, std::string, std::string,
+                                kGameLogicConsoleTag)
+// ConsoleClass175 - exec 0x853B400, isObjectActive 0x853AEC0, argc exactly 2, returns int.
+BF2_CONSOLE_METHOD_2_RET_ACTIVE(messages.addHelpMessage, messagesAddHelpMessage, int,
+                                getVoiceMessages() != 0, std::string, std::string,
+                                kGameLogicConsoleTag)
+namespace { ConsoleClassPlayRadioMessage s_consolePlayRadioMessage; }
+// BF2.exe 0x439EB2 / 0x439F31: same gate, one string argument and int result.
+BF2_CONSOLE_METHOD_1_RET_ACTIVE(messages.playHelpMessage, messagesPlayHelpMessage, int,
+                                getVoiceMessages() != 0, std::string, kGameLogicConsoleTag)
+namespace { ConsoleClassSetKit s_consoleSetKit; }
+// ELF ConsoleClass181 0x0853D310 / BF2.exe 0x43A2C4.
+BF2_CONSOLE_METHOD_0_STATIC_ACTIVE(teleport, serverGameLogic()->moveLocalHumanPlayerToCamera,
+                                   serverGameLogic() != 0, kGameLogicConsoleTag)
+// BF2.exe 0x43A422 / 0x43A53C / 0x43B9BC; gate 0x43C019 resolves the
+// GSIsServer receiver (0x437813). Dedicated executors 0x418C30 / 0x418DF0 / 0x41ADA0.
+BF2_CONSOLE_METHOD_1_STATIC_ACTIVE(teleportTo, gameLogicTeleportTo,
+                                   serverGameLogic() != 0, Vec3, kGameLogicConsoleTag)
+BF2_CONSOLE_METHOD_1_STATIC_ACTIVE(teleportCameraTo, gameLogicTeleportCameraTo,
+                                   serverGameLogic() != 0, Vec3, kGameLogicConsoleTag)
+// ELF ConsoleClass190/191 0x0853E0E0 / 0x0853E610; BF2.exe 0x43A635 / 0x43A71E.
+BF2_CONSOLE_METHOD_1_STATIC_ACTIVE(setAirMouseInverted, static_cast<GameLogic*>(gameLogic)->setAirMouseInverted,
+                                   gameLogic != 0, bool, kGameLogicConsoleTag)
+BF2_CONSOLE_PROPERTY(setAirMouseSensitivity, float, gameLogic,
+                     setAirMouseSensitivity, getAirMouseSensitivity, kGameLogicConsoleTag)
+BF2_CONSOLE_REMOTE_COMMAND(remoteCommand, kGameLogicConsoleTag)
+// ConsoleClass195 - exec 0x419710, gate 0x418D60 (GSIsServer && gameLogic), argc exactly 1,
+// returns void. Only caller of ServerGameLogic::createObject.
+BF2_CONSOLE_METHOD_1_STATIC_ACTIVE(createObject, gameLogicCreateObject,
+                                   serverGameLogic() != 0, std::string, kGameLogicConsoleTag)
+// ELF ConsoleClass196..198 0x0853FED0 / 0x08540590 / 0x08540C40;
+// BF2.exe 0x43AC89 / 0x43ADA2 / 0x43AEAA. The latter two access raw bool fields.
+BF2_CONSOLE_PROPERTY(outputPlayerStats, bool, serverGameLogic(),
+                     setOutputPlayerStats, getOutputPlayerStats, kGameLogicConsoleTag)
+BF2_CONSOLE_PROPERTY_FN(spawnPlayers, bool, serverGameLogic() != 0,
+    GameLogicConsoleAccess::spawnPlayers(), GameLogicConsoleAccess::setSpawnPlayers, kGameLogicConsoleTag)
+BF2_CONSOLE_PROPERTY_FN(spawnAtCameraPosition, bool, serverGameLogic() != 0,
+    GameLogicConsoleAccess::spawnAtCameraPosition(), GameLogicConsoleAccess::setSpawnAtCameraPosition, kGameLogicConsoleTag)
+BF2_CONSOLE_METHOD_2_STATIC_ACTIVE(setBeforeSpawnCamera, gameLogicSetBeforeSpawnCamera,
+                                   gameLogic != 0, Vec3, Vec3, kGameLogicConsoleTag)
+// ELF ConsoleClass200 0x08541630 / BF2.exe 0x43B0F2.
+BF2_CONSOLE_METHOD_0_STATIC_ACTIVE(printCameraCoordToConsole, serverGameLogic()->printCameraCoordToConsole,
+                                   serverGameLogic() != 0, kGameLogicConsoleTag)
+// ConsoleClass201/202 - exec 0x88F7C0 / 0x88F620, 0 args, dynamic, return Vec3; active only while
+// GSIsServer is set. The setter above uses the plain gameLogic check instead.
+BF2_CONSOLE_METHOD_0_RET_ACTIVE(getBeforeSpawnCameraPosition,
+                                gameLogicGetBeforeSpawnCameraPosition, Vec3,
+                                serverGameLogic() != 0, kGameLogicConsoleTag)
+BF2_CONSOLE_METHOD_0_RET_ACTIVE(getBeforeSpawnCameraDirection,
+                                gameLogicGetBeforeSpawnCameraDirection, Vec3,
+                                serverGameLogic() != 0, kGameLogicConsoleTag)
+BF2_CONSOLE_METHOD_2_STATIC_ACTIVE(setDefaultNumberOfTickets,
+                                   gameLogicSetDefaultNumberOfTickets, gameLogic != 0,
+                                   U32, U32, kGameLogicConsoleTag)
+// ELF ConsoleClass204 0x08542AC0 / BF2.exe 0x43B4AA.
+BF2_CONSOLE_METHOD_1_RET_ACTIVE(getDefaultNumberOfTickets, gameLogic->getDefaultNumberOfTickets, U32,
+                                gameLogic != 0, U32, kGameLogicConsoleTag)
+BF2_CONSOLE_METHOD_3_STATIC_ACTIVE(setDefaultNumberOfTicketsEx,
+                                   gameLogicSetDefaultNumberOfTicketsEx, gameLogic != 0,
+                                   U32, U32, U32, kGameLogicConsoleTag)
+BF2_CONSOLE_METHOD_2_RET_ACTIVE(getDefaultNumberOfTicketsEx,
+                                gameLogicGetDefaultNumberOfTicketsEx, U32,
+                                gameLogic != 0, U32, U32, kGameLogicConsoleTag)
+// ELF ConsoleClass209 0x08543F10 / BF2.exe 0x43B8D6.
+BF2_CONSOLE_METHOD_2_STATIC_ACTIVE(setNumberOfTickets, serverGameLogic()->setNumberOfTickets,
+                                   serverGameLogic() != 0, U32, U32, kGameLogicConsoleTag)
+BF2_CONSOLE_METHOD_1_RET_ACTIVE(getNumberOfTickets, gameLogicGetNumberOfTickets, U32,
+                                serverGameLogic() != 0, U32, kGameLogicConsoleTag)
+// ELF ConsoleClass211/212 0x08544B00 / 0x085450D0; BF2.exe 0x43BAA9 / 0x43BBB8.
+BF2_CONSOLE_PROPERTY(defaultTimeToNextAIWave, float, gameLogic,
+                     setDefaultTimeToNextAIWave, getDefaultTimeToNextAIWave, kGameLogicConsoleTag)
+BF2_CONSOLE_PROPERTY_FN(timeToNextAIWave, float, serverGameLogic() != 0,
+    GameLogicConsoleAccess::timeToNextAIWave(), GameLogicConsoleAccess::setTimeToNextAIWave, kGameLogicConsoleTag)
+BF2_CONSOLE_METHOD_1_STATIC_ACTIVE(setTicketLossAtEndPerMin,
+                                   gameLogicSetTicketLossAtEndPerMin, gameLogic != 0,
+                                   float, kGameLogicConsoleTag)
+// Client PE ctor 0x0043BCF0, executor 0x0043BD43, gate 0x004390AB; dedicated executor
+// 0x0041B350: zero arguments, virtual float getter, active while gameLogic is live.
+BF2_CONSOLE_METHOD_0_RET_ACTIVE(getTicketLossAtEndPerMin,
+                                gameLogicGetTicketLossAtEndPerMin, float,
+                                gameLogic != 0, kGameLogicConsoleTag)
+BF2_CONSOLE_METHOD_2_STATIC_ACTIVE(setTicketLossPerMin, gameLogicSetTicketLossPerMin,
+                                   gameLogic != 0, U32, float, kGameLogicConsoleTag)
+// ELF ConsoleClass216 0x08546380 / BF2.exe 0x43BF75.
+BF2_CONSOLE_METHOD_1_RET_ACTIVE(getTicketLossPerMin, gameLogic->getTicketLossPerMin, float,
+                                gameLogic != 0, U32, kGameLogicConsoleTag)
+BF2_CONSOLE_PROPERTY_FN(damageForBeingOutSideWorld, float, serverGameLogic() != 0,
+    gameLogicOutsideWorldValue(), gameLogicSetOutsideWorldValue, kGameLogicConsoleTag)
+BF2_CONSOLE_PROPERTY_FN(timeAllowedOutSideWorld, float, serverGameLogic() != 0,
+    gameLogicOutsideWorldValue(), gameLogicSetOutsideWorldValue, kGameLogicConsoleTag)
+// ELF ConsoleClass220/221 0x08547630 / 0x08547CE0; BF2.exe 0x43C225 / 0x43C32F.
+// roundNr exposes a one-based view of the update path's completed-round counter.
+BF2_CONSOLE_PROPERTY_FN(roundNr, int, serverGameLogic() != 0,
+    static_cast<int>(static_cast<U32>(GameLogicConsoleAccess::roundsPlayed()) + 1),
+    GameLogicConsoleAccess::setRoundNr, kGameLogicConsoleTag)
+BF2_CONSOLE_PROPERTY_FN(spawnObjectSpeed, float, serverGameLogic() != 0,
+    GameLogicConsoleAccess::spawnObjectSpeed(), GameLogicConsoleAccess::setSpawnObjectSpeed, kGameLogicConsoleTag)
+// BF2.exe 0x43C382 / 0x43C3FF: dynamic string property, gated only by gameLogic.
+BF2_CONSOLE_PROPERTY(defaultLevel, std::string, gameLogic,
+                     setDefaultLevel, getDefaultLevel, kGameLogicConsoleTag)
+BF2_CONSOLE_OBJECT("player", 2, 0)
 // ELF ConsoleClass255..257 0x085489A0 / 0x08548F60 / 0x08549530;
 // BF2.exe 0x43C5C2 / 0x43C6F7 / 0x43C82C. Team writes pass false to setTeam.
 BF2_CONSOLE_PROPERTY(isAlive, bool, activeGamePlayer(), setIsAlive, getIsAlive, kGameLogicConsoleTag)
@@ -824,9 +797,11 @@ BF2_CONSOLE_METHOD_2_STATIC_ACTIVE(setFov, activeGamePlayer()->setFov,
                                    activeGamePlayer() != 0, float, float, kGameLogicConsoleTag)
 BF2_CONSOLE_METHOD_1_RET_ACTIVE(moveTo, gameLogicPlayerMoveTo, std::string,
                                 activeGamePlayer() != 0, Vec3, kGameLogicConsoleTag)
-
-// BF2.exe 0x43F237..0x43F7EE, active iff reservedSlots exists (0x43F28A).
-// These share the game-logic command list and are available at administrator access level 1.
+BF2_CONSOLE_OBJECT("localPlayer", 2, 0)
+BF2_CONSOLE_PROPERTY(firstCommanderSelectDelay, float, getServerSquadManager(),
+                     setFirstCommanderSelectDelay, getFirstCommanderSelectDelay, kGameLogicConsoleTag)
+BF2_CONSOLE_PROPERTY(commanderSelectDelay, float, getServerSquadManager(),
+                     setCommanderSelectDelay, getCommanderSelectDelay, kGameLogicConsoleTag)
 BF2_CONSOLE_OBJECT("reservedSlots", 1, 0)
 BF2_CONSOLE_METHOD_0_RET_ACTIVE(load, reservedSlots->load, bool,
                                 reservedSlots != 0, kGameLogicConsoleTag)
@@ -842,17 +817,9 @@ BF2_CONSOLE_METHOD_0_STATIC_ACTIVE(clear, reservedSlots->clear,
                                    reservedSlots != 0, kGameLogicConsoleTag)
 BF2_CONSOLE_METHOD_0_RET_ACTIVE(list, reservedSlots->list, std::string,
                                 reservedSlots != 0, kGameLogicConsoleTag)
-
-// BF2.exe 0x43CEAC/0x43CFB5; dedicated PE 0x41CE40/0x41D000;
-// ELF accessors 0x811EF20..0x811EF5D. Both delays are raw, unranged floats.
-BF2_CONSOLE_OBJECT("LocalPlayer", 2, 0)
-BF2_CONSOLE_PROPERTY(firstCommanderSelectDelay, float, getServerSquadManager(),
-                     setFirstCommanderSelectDelay, getFirstCommanderSelectDelay, kGameLogicConsoleTag)
-BF2_CONSOLE_PROPERTY(commanderSelectDelay, float, getServerSquadManager(),
-                     setCommanderSelectDelay, getCommanderSelectDelay, kGameLogicConsoleTag)
-
-} // namespace hfe
-} // namespace dice
-
-// ELF 0x0852712F: final defaults of this original TU.
+BF2_CONSOLE_OBJECT("renderer", 2, 0)
+BF2_CONSOLE_PROPERTY(fogStartEndAndBase, Vec4, gameLogic,
+                     setFogStartEndAndBase, getFogStartEndAndBase, kGameLogicConsoleTag)
 BF2_CONSOLE_OBJECT("Renderer", 2, 0)
+} } // namespace dice::hfe
+#undef BF2_CONSOLE_REMOTE_COMMAND

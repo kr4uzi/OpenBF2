@@ -556,6 +556,27 @@ int OldConsole::handleCommand(const std::string& cmd, std::string& result, Acces
 
         const bool skipping = !stack.empty() && !stack.back().executing;
 
+        // ELF 0x08440387..0x08440565; BF2.exe 0x0069F1DB..0x0069F266;
+        // dedicated PE 0x00651D6E..0x00651DF9. Record the original line before
+        // counting nested while/endWhile tokens. The outer endWhile falls
+        // through to dispatch; these OldConsole images have no replay arm.
+        if (!skipping && m_currentLevel->m_unknown18)
+        {
+            m_currentLevel->m_lines1C.push_back(cmd);
+            if (compareIgnoreCase(kw, "while") == 0)
+            {
+                ++m_currentLevel->m_whileDepth;
+                return 1;
+            }
+            if (compareIgnoreCase(kw, "endWhile") != 0)
+                return 1;
+            if (m_currentLevel->m_whileDepth > 0)
+            {
+                --m_currentLevel->m_whileDepth;
+                return 1;
+            }
+        }
+
         if (compareIgnoreCase(kw, "if") == 0)
         {
             if (skipping)

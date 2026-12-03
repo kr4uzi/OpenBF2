@@ -28,6 +28,8 @@
 #include "ricochet_random.h"
 #include "penetrate_random.h"
 #include "deviation_table.h"
+#include "normal_random.h"
+#include "../../BF2/IO/Console/Console.h"
 #include "../../BF2/Game/Objects/Weapons/DeviationComponents/SimpleDeviationComp.h"
 #include "../../BF2/Game/Objects/Weapons/FireComponents/FireComp.h"
 #include "../../BF2/Game/Objects/Projectiles/GenericProjectile.h"
@@ -57,6 +59,15 @@ void register_err_callback(void (*)(bool, const char*));
 } } }
 
 namespace {
+// [TEMP] Observe the legacy recording state without changing its production ABI.
+template<class Tag, typename Tag::Type Member> struct MemberAccess
+{ friend typename Tag::Type member(Tag) { return Member; } };
+struct LegacyLevel
+{
+    using Type = dice::hfe::io::OldConsole::Level* dice::hfe::io::OldConsole::*;
+    friend Type member(LegacyLevel);
+};
+template struct MemberAccess<LegacyLevel, &dice::hfe::io::OldConsole::m_currentLevel>;
 int failures;
 void check(bool condition, const char* message)
 {
@@ -74,6 +85,41 @@ int main()
 {
     using namespace retail_seam;
     using namespace dice::hfe;
+    {
+        io::OldConsole console;
+        auto* level = console.*member(LegacyLevel{});
+        level->m_unknown18 = true;
+        std::string result;
+        const auto access = static_cast<AccessType>(2);
+        // ELF 0x08440391..0x084403B8 stores the supplied string unchanged;
+        // 0x084403C0..0x08440565 counts delimiters before argument parsing.
+        check(console.handleCommand("  WhIlE v_x\n", result, access) == 1 &&
+              level->m_whileDepth == 1 && level->m_lines1C.back() == "  WhIlE v_x\n",
+              "legacy while records raw delimiter");
+        check(console.handleCommand("quit", result, access) == 1 && result.empty(),
+              "legacy recording swallows body");
+        check(console.handleCommand("endWhile ignored", result, access) == 1 && level->m_whileDepth == 0,
+              "legacy nested endWhile counts before argument parsing");
+        // ELF 0x08440554 -> 0x084406A0 falls through on the outer delimiter.
+        // There is no replay handler in OldConsole; normal dispatch rejects it.
+        console.handleCommand("endWhile", result, access);
+        check(level->m_lines1C.size() == 4 && level->m_lines1C.back() == "endWhile" &&
+              level->m_whileDepth == 0 && level->m_unknown18,
+              "legacy outer endWhile falls through without replay");
+    }
+    {
+        bool previousValid, valid;
+        float previousValue, value;
+        normalRandomCache(previousValid, previousValue);
+        setNormalRandomCache(true, 0.25f);
+        Random random;
+        random.m_seed = 17;
+        // ELF 0x08166D76..0x08166D9A consumes the cached float without a draw.
+        check(random.getNormal() == 0.25f && random.m_seed == 17, "normal cached deviate and seed");
+        normalRandomCache(valid, value);
+        check(!valid && value == 0.25f, "normal cache reader preserves invalid value");
+        setNormalRandomCache(previousValid, previousValue);
+    }
     // ELF 0x08372AA0: disabled culling returns before reading the object.
     Vec3 origin = {0, 0, 0};
     check(!collisionCull(false, origin, 0, nullptr, 1), "disabled culler");
@@ -107,6 +153,31 @@ int main()
     // independently models the instructions without reusing their halves form.
     for (unsigned int seed = 0; seed != 1023; ++seed)
     {
+        unsigned int ricochetSteps[4], penetrateSteps[4];
+        float ricochetRaw[2], penetrateRaw[2];
+        ricochetRandomDraws(seed, ricochetSteps, ricochetRaw);
+        penetrateRandomDraws(seed, penetrateSteps, penetrateRaw);
+        unsigned long long expected = seed;
+        for (int i = 0; i != 4; ++i)
+        {
+            expected = expected * (i % 2 == 0 ? 24112u : 26143u) % 0x7fffffffu;
+            check(ricochetSteps[i] == expected && penetrateSteps[i] == expected,
+                  "projectile generator all four reductions");
+            if (i % 2 != 0)
+            {
+                const float raw = static_cast<float>(((expected >> 7) | 1u) + 1u);
+                check(ricochetRaw[i / 2] == raw && penetrateRaw[i / 2] == raw,
+                      "projectile raw draw floats");
+                // ELF 0x082993A3..0x082993E5 and 0x0829A96D..0x0829A98D:
+                // exact binary operands; no deviation spill before the vector products.
+                // 0.2f = 13421773 / 2^26; the integer numerator fits 48 bits.
+                const auto numerator = std::int64_t(13421773) * (8388608 - std::int64_t(raw));
+                const bf2x87::Real deviation = bf2x87::Real(numerator) / bf2x87::Real(std::uint64_t(1) << 50);
+                check(ricochetRandomDeviationExtended(expected) == deviation &&
+                      penetrateRandomDeviationExtended(expected, 0.2f) == deviation,
+                      "projectile extended deviation seam");
+            }
+        }
         const unsigned int first = static_cast<unsigned int>((static_cast<unsigned long long>(seed)
             * 24112u * 26143u) % 0x7fffffffu);
         check(ricochetRandomStep(seed) == static_cast<int>(first) &&
@@ -212,6 +283,12 @@ int main()
         world::SimpleDeviationCompTemplate deviationTemplate;
         world::DeviationComp* deviation = makeDeviation(&deviationTemplate);
         check(deviationRandomState(deviation) == 0x759dc150u, "deviation subsequent constructor");
+        float fields[4];
+        world::DeviationCompTemplate* storedTemplate;
+        deviationFields(deviation, fields, storedTemplate);
+        // ELF 0x0825C2B0: four zero float fields and the borrowed template.
+        check(fields[0] == 0 && fields[1] == 0 && fields[2] == 0 && fields[3] == 0 &&
+              storedTemplate == &deviationTemplate, "deviation constructor field readers");
         destroyDeviation(deviation);
         setDeviationTableInitialized(false);
         deviation = makeDeviation(&deviationTemplate);

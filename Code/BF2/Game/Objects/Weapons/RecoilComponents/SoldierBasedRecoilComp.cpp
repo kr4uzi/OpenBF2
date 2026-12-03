@@ -61,7 +61,11 @@ float sampleDistribution(const RandomDistribution& distribution, Random& random)
 #elif DEDICATED
         result = static_cast<float>(-distribution.value * std::log(static_cast<double>(randomUnit(random))));
 #else
-        result = -distribution.value * std::log(randomUnit(random));
+        // BF2.exe 0x005E7381..0x005E7386: FYL2X is not narrowed
+        // before the PC24 multiply. Host log(double) retains that extra
+        // precision; exact transcendental parity remains unverified.
+        result = static_cast<float>(-static_cast<double>(distribution.value)
+            * std::log(static_cast<double>(randomUnit(random))));
 #endif
         break;
     case CRD_NORMAL:

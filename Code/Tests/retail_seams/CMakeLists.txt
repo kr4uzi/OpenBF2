@@ -25,6 +25,7 @@ set(retail_seam_names
     input_console
     squad_console
     deviation_table
+    normal_random
     ricochet_random
     penetrate_random
 )

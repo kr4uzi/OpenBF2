@@ -71,8 +71,8 @@ float unitRandom(Random& random)
 // embedded in the distribution. Relative uses an independent sign draw in the image's order.
 RandomSample sampleRandomDistribution(const RandomDistribution& distribution)
 {
-#if DEDICATED && defined(_MSC_VER)
-    // [PLATFORM] Dedicated PE 0x00588B30 draws the relative sign first.
+#if !DEDICATED || defined(_MSC_VER)
+    // PE 0x005E74B0 (client) / 0x00588B30 (dedicated): sign first.
     const double sign = distribution.relative && unitRandom(Rand) <= 0.5f ? -1.0 : 1.0;
 #endif
     RandomSample sample;
@@ -111,7 +111,7 @@ RandomSample sampleRandomDistribution(const RandomDistribution& distribution)
         break;
     }
 
-#if DEDICATED && defined(_MSC_VER)
+#if !DEDICATED || defined(_MSC_VER)
     sample *= sign;
 #else
     if (distribution.relative)
@@ -2119,7 +2119,8 @@ float GenericProjectile::getTimeToLive()
 #if DEDICATED
     // ELF 0x08284498..0x082844F1: add launch time before the first float store;
     // then FSUBRS subtracts float world time in ST(0). The FSTS at 0x082844AF
-    // writes a dead local without narrowing the returned register.
+    // writes a dead local without narrowing ST(0); this public float API
+    // materializes that register as binary32 on return.
     const float total = bf2x87::store(bf2x87::add(
         sampleRandomDistribution(m_template->m_timeToLive), bf2x87::wide(m_worldLaunchTime)));
 #if defined(_MSC_VER)

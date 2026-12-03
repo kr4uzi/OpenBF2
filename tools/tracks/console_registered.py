@@ -6,6 +6,7 @@ The generated ELF table supplies original TU/list ownership and argument shapes.
 Duplicates retain their multiplicity. Inactive and null-object bindings still count.
 """
 import argparse
+import bisect
 import collections
 import csv
 import os
@@ -16,6 +17,18 @@ import subprocess
 
 EXCLUDED = {'game.lockFps', 'game.allowToggleFullscreen'}
 FIELDS = 'list_tag object member access category kind min max dynamic arguments'.split()
+
+
+def moves(sequence):
+    """Minimum removals/reinsertions to sort unique registration ranks (n - LIS)."""
+    tails = []
+    for value in sequence:
+        index = bisect.bisect_left(tails, value)
+        if index == len(tails):
+            tails.append(value)
+        else:
+            tails[index] = value
+    return len(sequence) - len(tails)
 
 
 def type_name(value):
@@ -108,7 +121,16 @@ def compare_order(rows, manifest):
         normal = lambda name: (name.split('.', 1)[0].lower(), name.split('.', 1)[1])
         mismatches = sum(normal(a) != normal(b) for a, b in zip(wanted, actual_names))
         mismatches += abs(len(wanted) - len(actual_names))
-        counts[key] = (len(wanted), len(actual_names), mismatches)
+        # Equal spellings retain occurrence order; missing/extra rows are
+        # reported by compare() and cannot be assigned an invented ELF rank.
+        ranks = collections.defaultdict(collections.deque)
+        for index, name in enumerate(wanted):
+            ranks[normal(name)].append(index)
+        sequence = []
+        for name in actual_names:
+            if ranks[normal(name)]:
+                sequence.append(ranks[normal(name)].popleft())
+        counts[key] = (len(wanted), len(actual_names), mismatches, moves(sequence))
         if mismatches:
             errors.append(f'{key[0]} {key[1]} ({tag}): {mismatches} order positions differ; '
                           f'ELF={wanted!r}; compiled={actual_names!r}')
@@ -126,7 +148,7 @@ def compare_source_order(rows):
         if row['console_name'] not in EXCLUDED:
             address = re.match(r'list (0x[0-9a-f]+)\b', row.get('list_evidence', ''))
             groups[row['tu'], address[1] if address else '', row['file']].append(row)
-    counts = collections.defaultdict(lambda: [0, 0, 0])
+    counts = collections.defaultdict(lambda: [0, 0, 0, 0])
     errors = []
     for (tu, address, path), bindings in sorted(groups.items()):
         counts[tu][0] += len(bindings)
@@ -137,9 +159,10 @@ def compare_source_order(rows):
             if row.get('macro', '').startswith('handwritten '):
                 cls = row['macro'].split(' ', 1)[1]
                 raw = Path(path).read_text()
-                sites = list(re.finditer(r'^\s*(?:static\s+)?' + re.escape(cls)
-                    + r'\s+\w+\s*(?:\([^;{}]*\))?\s*;', raw, re.M))
-                row['line'] = str(raw.count('\n', 0, sites[0].start()) + 1) if len(sites) == 1 else ''
+                sites = list(re.finditer(r'\b' + re.escape(cls)
+                    + r'(?:<[^;{}]+>)?\s+\w+\s*(?:\([^;{}]*\))?\s*;', raw))
+                lines = [str(raw.count('\n', 0, site.start()) + 1) for site in sites]
+                row['line'] = row['line'] if row['line'] in lines else lines[0] if len(lines) == 1 else ''
         declarations = [r.get('line', '') for r in bindings]
         if not path or any(not d.isdecimal() for d in declarations) or len(set(declarations)) != len(declarations):
             counts[tu][2] += len(bindings)
@@ -148,6 +171,8 @@ def compare_source_order(rows):
         source = [r['instance'] for r in sorted(bindings, key=lambda r: int(r['line']))]
         differences = sum(a != b for a, b in zip(original, source))
         counts[tu][1] += differences
+        ranks = {value: index for index, value in enumerate(original)}
+        counts[tu][3] += moves([ranks[value] for value in source])
         if differences:
             errors.append(f'{tu} ({path}): {differences} within-file order positions differ')
     return dict(sorted(counts.items())), errors
@@ -164,7 +189,7 @@ def main():
     rows = list(csv.DictReader(args.bindings.open()))
     if args.source_order:
         counts, errors = compare_source_order(rows)
-        print('original TU | ELF bindings | within-file order differences | unverified bindings')
+        print('original TU | ELF bindings | within-file order differences | unverified bindings | n - LIS')
         for tu, count in counts.items():
             print(tu + ' | ' + ' | '.join(map(str, count)))
         for error in errors:
@@ -193,7 +218,7 @@ def main():
     for error in errors:
         print(error)
     orders, order_errors = compare_order(rows, manifest)
-    print('original TU | list | ELF | compiled dedicated | order differences')
+    print('original TU | list | ELF | compiled dedicated | order differences | n - LIS')
     for (tu, address), count in orders.items():
         print(tu + ' | ' + address + ' | ' + ' | '.join(map(str, count)))
     for error in order_errors:

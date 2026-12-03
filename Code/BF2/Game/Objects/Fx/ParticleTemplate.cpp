@@ -36,6 +36,10 @@ namespace hfe {
 // , read in full. Two Lehmer steps x' = a*x mod (2^31 - 1), a = 24112 then 26143,
 // each in the classic overflow-free 16-bit-halves form, on the persistent state.
 namespace {
+// Shared by all Random instances. Names are chosen; storage and lifetime follow
+// ELF 0x08987784 (valid byte) / 0x08AACDEC (cached float).
+bool normalSecondIsValid = false;
+float normalSecond = 0.0f;
 inline unsigned int lehmerStep(unsigned int x, unsigned int factor)
 {
     const unsigned int lo = (x & 0xFFFFu) * factor;
@@ -62,12 +66,10 @@ unsigned int Random::getRaw()
 bf2x87::Real randomNormalExtended(Random& random)
 {
     using namespace bf2x87;
-    static bool secondIsValid = false;
-    static float second = 0.0f;
-    if (secondIsValid)
+    if (normalSecondIsValid)
     {
-        secondIsValid = false;
-        return wide(second);
+        normalSecondIsValid = false;
+        return wide(normalSecond);
     }
 
     Real firstUniform, secondUniform, radiusSquared;
@@ -91,8 +93,8 @@ bf2x87::Real randomNormalExtended(Random& random)
     // Host libm materializes binary64 here; extended libm parity is unverified.
     const Real quotient = div(mul(wide(std::log(radius)), wide(-2.0f)), wide(radius));
     const float scale = store(squareRoot(quotient));
-    secondIsValid = true;
-    second = store(mul(wide(last), wide(scale)));
+    normalSecondIsValid = true;
+    normalSecond = store(mul(wide(last), wide(scale)));
     // ELF 0x08166F25..0x08166F31: only the cached product has an FSTPS.
     return mul(wide(first), wide(scale));
 }
@@ -106,13 +108,10 @@ float Random::getNormal()
 #if DEDICATED
     return bf2x87::store(randomNormalExtended(*this));
 #else
-    static bool secondIsValid = false;
-    static float second = 0.0f;
-
-    if (secondIsValid)
+    if (normalSecondIsValid)
     {
-        secondIsValid = false;
-        return second;
+        normalSecondIsValid = false;
+        return normalSecond;
     }
 
     float firstUniform;
@@ -136,8 +135,8 @@ float Random::getNormal()
     while (radiusSquared > 1.0f);
 
     const float scale = std::sqrt(std::log(radiusSquared) * -2.0f / radiusSquared);
-    secondIsValid = true;
-    second = secondUniform * scale;
+    normalSecondIsValid = true;
+    normalSecond = secondUniform * scale;
     return firstUniform * scale;
 #endif
 }

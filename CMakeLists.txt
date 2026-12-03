@@ -691,6 +691,23 @@ elseif(BF2_BUILD_MACOS)
     find_package(Curses REQUIRED)
 endif()
 
+# ModulePhysics.cpp's ELF list (0x08B278D8) registers the basic-physics,
+# heightmap, then collision bindings. These three split parts are contiguous
+# in that order; preserve it in both CMake image manifests.
+function(bf2_order_physics_sources variable)
+    set(sources ${${variable}})
+    set(collision "${BF2_ROOT}/Physics/CollisionManager.cpp")
+    list(REMOVE_ITEM sources "${collision}")
+    list(FIND sources "${BF2_ROOT}/Physics/HeightmapConsole.cpp" heightmap_index)
+    if(heightmap_index LESS 0)
+        message(FATAL_ERROR "Physics registration ordering requires HeightmapConsole.cpp")
+    endif()
+    math(EXPR collision_index "${heightmap_index} + 1")
+    list(INSERT sources ${collision_index} "${collision}")
+    set(${variable} ${sources} PARENT_SCOPE)
+endfunction()
+bf2_order_physics_sources(bf2_engine_sources)
+
 add_library(bf2_engine_objects OBJECT
     ${bf2_engine_sources}
     ${bf2_engine_headers}
@@ -728,6 +745,7 @@ set(bf2_client_sources
 )
 list(REMOVE_DUPLICATES bf2_client_sources)
 list(SORT bf2_client_sources)
+bf2_order_physics_sources(bf2_client_sources)
 if(BF2_BUILD_MACOS OR BF2_LINUX_CLIENT)
     # [CHOSEN, not recovered] Native clients share the portable input adapters;
     # Cocoa and SDL implement their host interface (Linux: issue #36).

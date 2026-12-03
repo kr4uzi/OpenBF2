@@ -988,6 +988,26 @@ original list against ascending ELF instance addresses, reporting every original
 order within each reconstructed file; it does not establish order across files or
 replace a compiled dump, and ambiguous source sites remain unverified.
 
+Both order reports include `n - LIS`, the minimum number of bindings that must be
+removed and reinserted to obtain the original order. Member spelling remains case
+sensitive when comparing duplicates. CMake orders the three contiguous Physics parts
+as BasicPhysicsSystem, HeightmapConsole and CollisionManager. Other split original
+lists interleave bindings from multiple files; sorting whole source files cannot
+reproduce those interleavings. A static within-file pass does not prove those lists.
+
+Legacy `OldConsole::handleCommand` retains the recording arm at ELF
+`0x08440387..0x08440565`, BF2.exe `0x0069F1DB..0x0069F266` and dedicated PE
+`0x00651D6E..0x00651DF9`. While the level's recording flag is set, it appends the
+original input string, counts nested `while`/`endWhile` tokens and suppresses body
+dispatch. The outer `endWhile` falls through to ordinary dispatch. These three
+OldConsole bodies contain no loop-start or replay handler; reset clears the flag.
+The separate `console::Parser` implements loop recording and replay (`0x0845B380`);
+copying that behavior into OldConsole would change retail behavior. OldConsole's
+existing interim redirection, comment/conditional state, tokenization and dispatch
+differences remain outside this recovery. Its legacy `var`, `const` and `return`
+keyword arms are still absent; unknown-command text/status and repeated virtual
+query counts also differ. The recording check does not claim those paths are recovered.
+
 Dedicated normal-distribution callers retain `Random::getNormal`'s extended x87
 return through subsequent arithmetic and narrow at the original stores. Relative
 samples narrow before drawing their sign. Projectile lifetime adds launch time
@@ -1008,6 +1028,9 @@ helpers preserve PE signaling comparisons.
 Recoil also retains the input-index mask before its discarded random draw; both
 original images mask that seed. Its client and dedicated MSVC paths draw relative
 signs first, while native dedicated keeps the ELF's sample-first order.
+Client exponential recoil retains `log(double)` through the multiply, matching
+BF2.exe's unspilled FYL2X result before its PC24 multiply. An isolated x86
+instruction model matched 4,194,300 cases; full transcendental parity is unverified.
 
 `Code/Tests/retail_seams/sampler_fixture.h` constructs real fire, projectile and
 Particle objects in content-free manager environments. Fire delay accepts the owner
@@ -1019,13 +1042,21 @@ clock before invoking process-global samplers. The same header exposes private r
 calculation and raw pitch/yaw samples; construct the real recoil component from its
 public template and supply an `IGame` whose input index controls its seed.
 `deviation_table.h` exposes the lazy table guard, constructor, resulting generator
-state and table contents. The constructor's initial seed remains fixed by retail;
-its normal cache remains process-wide, so first-cache tests require a fresh process.
+state, four initial float fields, borrowed template and table contents. The
+constructor's initial seed remains fixed by retail. `normal_random.h` supplies a
+setter and reader for the process-wide valid byte and cached float, including the
+retained float while invalid, so cached-deviate table tests can set their initial state.
 `ricochet_random.h` and `penetrate_random.h` expose the file-local draws and attached
 component construction. Their production methods reseed from `tick % 1023` and keep
-separate static streams. All these targets, including the EffectBundle fixture, take
+separate static streams. The seams expose all four reductions, both raw draw floats
+and deviations at the ELF's extended width. Native dedicated vector sums keep
+`(row0 * deviationA + row2) + row1 * deviationB`, with ricochet's first X partial
+stored as float. PE paths store each vector addition. All these targets, including
+the EffectBundle fixture, take
 compile definitions and options from `bf2_engine_objects`; link seam archives before
 `bf2_recovered` so the production symbols and exposed file-local state share one TU.
+The generator checks do not validate subsequent normalization, cross products or
+complete ricochet/penetration trajectories.
 
 The live `Object` light properties (`direction`, `scale`, attenuation ranges, `color`,
 `HDRIntensity`, cone angles and `fov`) require an exact LightSource runtime class.

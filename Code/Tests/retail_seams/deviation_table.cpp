@@ -18,6 +18,14 @@ struct ConstructorOnlyDeviation : DeviationComp
         const auto field = &ConstructorOnlyDeviation::m_random;
         return (value->*field).m_seed;
     }
+    static void fields(const DeviationComp* value, float (&values)[4], DeviationCompTemplate*& objectTemplate)
+    {
+        values[0] = value->*&ConstructorOnlyDeviation::m_deviation;
+        values[1] = value->*&ConstructorOnlyDeviation::m_fireDeviation;
+        values[2] = value->*&ConstructorOnlyDeviation::m_cachedDeviationX;
+        values[3] = value->*&ConstructorOnlyDeviation::m_cachedDeviationY;
+        objectTemplate = value->*&ConstructorOnlyDeviation::m_template;
+    }
 };
 }
 void setDeviationTableInitialized(bool value) { dice::hfe::world::g_normalTableInitialized = value; }
@@ -26,4 +34,6 @@ DeviationComp* makeDeviation(DeviationCompTemplate* value) { return new Construc
 void destroyDeviation(DeviationComp* value) { delete value; }
 unsigned int deviationRandomState(const DeviationComp* value)
 { return ConstructorOnlyDeviation::seed(value); }
+void deviationFields(const DeviationComp* value, float (&values)[4], DeviationCompTemplate*& objectTemplate)
+{ ConstructorOnlyDeviation::fields(value, values, objectTemplate); }
 }
