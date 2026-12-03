@@ -1,6 +1,8 @@
 // [TEMP] [CHOSEN, not recovered] Real console/receiver checks without engine startup.
 // Models input availability and authored descriptor state; it does not construct the GPU-owning
 // particle manager or exercise particle collection. Unused observer methods abort. Services live until exit.
+// This fixture is selected by the macOS console checks and uses POSIX process/file APIs.
+#if !defined(_WIN32)
 #include "../BF2/Core/ConsoleObjectMacro.h"
 #include "../BF2/Core/ClassManager.h"
 #include "../BF2/Core/EventManager.h"
@@ -1620,3 +1622,4 @@ int main()
     std::printf("console bindings: %d checks, %d failures\n", checks, failures);
     return failures ? 1 : 0;
 }
+#endif

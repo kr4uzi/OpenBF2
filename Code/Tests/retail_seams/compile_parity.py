@@ -39,8 +39,8 @@ def main():
     args = parser.parse_args()
     entries = json.loads((args.build / 'compile_commands.json').read_text())
     seams = [e for e in entries if re.search(r'bf2_retail_seam_\w+\.dir', e['command'])]
-    if len(seams) != 30:
-        raise ValueError(f'expected 26 engine + 4 Memory seams, found {len(seams)}')
+    if len(seams) != 36:
+        raise ValueError(f'expected 32 engine + 4 Memory seams, found {len(seams)}')
     failed = 0
     for seam in seams:
         wrapper = Path(seam['file'])

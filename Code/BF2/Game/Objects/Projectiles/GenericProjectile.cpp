@@ -1411,6 +1411,22 @@ void GenericProjectile::playTrailEffect()
     row2.x = basis.m[8]; row2.y = basis.m[9]; row2.z = basis.m[10];
 
     Vec3 row0;
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0x08285754..0x082859F3: both crosses feed their live values
+    // into the length; only the second near-one difference is spilled.
+    const auto right = projectile_frame::cross(projectile_frame::load(row1),
+                                                projectile_frame::load(row2));
+    row0 = projectile_frame::stored(right);
+    projectile_frame::normalise(row0, projectile_frame::lengthZYX(right), false);
+    const auto forward = projectile_frame::cross(projectile_frame::load(row0),
+                                                  projectile_frame::load(row1));
+    row2 = projectile_frame::stored(forward);
+    const auto squared = projectile_frame::add(projectile_frame::add(
+        projectile_frame::mul(forward.y, forward.y),
+        projectile_frame::mul(forward.x, forward.x)),
+        projectile_frame::mul(forward.z, forward.z));
+    projectile_frame::normalise(row2, squared, true);
+#else
     row0.x = row1.y * row2.z - row1.z * row2.y;
     row0.y = row1.z * row2.x - row1.x * row2.z;
     row0.z = row1.x * row2.y - row1.y * row2.x;
@@ -1420,6 +1436,7 @@ void GenericProjectile::playTrailEffect()
     row2.y = row0.z * row1.x - row1.z * row0.x;
     row2.z = row1.y * row0.x - row1.x * row0.y;
     normaliseVec3(row2);
+#endif
 
     basis.m[0] = row0.x; basis.m[1] = row0.y; basis.m[2] = row0.z;
     basis.m[8] = row2.x; basis.m[9] = row2.y; basis.m[10] = row2.z;

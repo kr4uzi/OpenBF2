@@ -621,7 +621,8 @@ Each entry is a heading that names the fix, followed by these fields:
   an unavailable LOD from a malformed mesh. The active console receives that report;
   an open report file receives it too. Retail's per-object stream has no visible file
   output while the file remains unopened. No faces or vertices of the missing LOD are read.
-- **Applies to:** Client and server; all platforms containing the command.
+- **Applies to:** Rebuilt BF2 client and dedicated engine images on every platform
+  containing the command (retail references: BF2.exe, bf2_w32ded.exe and Linux ia-32 bf2).
 - **Retail clients:** This local diagnostic changes no collision simulation, network
   messages, content formats or session behavior. Unmodified retail clients are unaffected.
 - **Source:** `Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp`;
@@ -648,7 +649,8 @@ Each entry is a heading that names the fix, followed by these fields:
   unchanged. Every read with an existing descriptor still calls its original getter.
   This guard covers text commands and direct/binary binding execution; direct C++ getters
   and descriptor-dependent script saving retain their caller preconditions.
-- **Applies to:** Client and server; all platforms. A client with a descriptor retains
+- **Applies to:** Rebuilt BF2 client and dedicated engine images on every platform
+  (BF2.exe, bf2_w32ded.exe and native bf2). A client with a descriptor retains
   its retail read behavior; a client missing its renderer receives the same refusal.
 - **Retail clients:** Only local authoring-console reads without renderer resources differ.
   Setters, content loading, descriptor layout, file formats, network messages and gameplay

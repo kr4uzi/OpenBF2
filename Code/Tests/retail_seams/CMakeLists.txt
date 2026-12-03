@@ -14,6 +14,9 @@ set(retail_seam_names
     projectile_update
     detonation_math
     target_position
+    laser_target
+    sticky_collision
+    physics_state
     object_flags
     map_list
     object_environment

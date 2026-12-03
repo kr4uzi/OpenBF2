@@ -5,6 +5,7 @@
 
 #include "LPTargetComp.h"
 #include "../../TickConversion.h"
+#include "../../Projectiles/ProjectileFrame.h"
 
 #include <cfloat>
 #include <cmath>
@@ -402,6 +403,131 @@ io::PlayerInputMap LPTargetComp::getTargetInput() const
 
 void LPTargetComp::updateTargetObject(Vec3 start, Vec3 end)
 {
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0x08273D30..0x0827492C. Ray-query return bytes, repeated radius
+    // calls and weak-handle reloads are part of the callback contract.
+    using namespace projectile_frame;
+    m_lastUpdateTick = static_cast<unsigned int>(WorldPref::getTickCount());
+    const auto dx = bf2x87::wide(store(sub(Real(start.x),Real(end.x))));
+    if (bf2x87::lessEqual(abs(dx),Real(FLT_EPSILON)) &&
+        bf2x87::lessEqual(abs(sub(Real(start.y),Real(end.y))),Real(FLT_EPSILON)) &&
+        bf2x87::lessEqual(abs(sub(Real(start.z),Real(end.z))),Real(FLT_EPSILON)))
+        return;
+
+    bool lockCandidate = false;
+    Vec3 hitPoint{0,0,0}, hitNormal{0,0,0};
+    float fraction = 0;
+    unsigned char material = 0;
+    IObject* hitObject = nullptr;
+    int hitPart = 0;
+    const auto terrain = [&](const Vec3& from, const Vec3& to) {
+        return static_cast<IHeightmapCluster*>(heightmapCluster)->intersectRayInWorldCoords(
+            from,to,hitPoint,fraction,hitNormal,material,true);
+    };
+    const auto clearLock = [&]() { setTargetObject(getTargetObject(),false,nullptr); };
+
+    if (m_lpTemplate->getTargetSystem() != TSWireGuided) {
+        lockCandidate = true;
+    } else if (m_currentProjectile.get()) {
+        const Vec3 position = m_currentProjectile.get()->getAbsolutePosition();
+        IObject* const root = getRootParent(firearm());
+        const Registers delta{sub(Real(position.x),Real(start.x)),
+                              sub(Real(position.y),Real(start.y)),
+                              sub(Real(position.z),Real(start.z))};
+        const Vec3 storedDelta = stored(delta);
+        // 0x082745D1..0x08274635: FSQRT is stored before both tests.
+        const float distance = speed(add(add(mul(delta.y,delta.y),mul(delta.x,delta.x)),
+                                        mul(delta.z,delta.z)));
+        if (distance > m_lpTemplate->getMaxDistance()) { clearLock(); return; }
+        bool obstructed = terrain(start,position);
+        if (!obstructed) {
+            const float rootRadius = root->getPhysicBoundingRadius();
+            const float radiusSum = store(add(Real(m_currentProjectile.get()->getPhysicBoundingRadius()),
+                                               Real(rootRadius)));
+            if (distance > radiusSum) {
+                // 0x08274724..0x08274831: divide radius by the stored
+                // distance, then multiply the stored deltas; no unit-vector spill.
+                const Real rootScale = div(Real(root->getPhysicBoundingRadius()),Real(distance));
+                const Registers d = load(storedDelta);
+                const Vec3 lineStart = stored({add(mul(d.x,rootScale),Real(start.x)),
+                                              add(mul(d.y,rootScale),Real(start.y)),
+                                              add(mul(d.z,rootScale),Real(start.z))});
+                const Real projectileScale = div(Real(m_currentProjectile.get()->getPhysicBoundingRadius()),Real(distance));
+                const Registers lineEnd{sub(Real(position.x),mul(d.x,projectileScale)),
+                                        sub(Real(position.y),mul(d.y,projectileScale)),
+                                        sub(Real(position.z),mul(d.z,projectileScale))};
+                const Vec3 lineDirection = stored({sub(lineEnd.x,Real(lineStart.x)),
+                                                  sub(lineEnd.y,Real(lineStart.y)),
+                                                  sub(lineEnd.z,Real(lineStart.z))});
+                ProjectileVsTargetPredicator predicator(0x100,0,getRootParent(firearm()),m_currentProjectile.get());
+                obstructed = objectManager->intersectLine(hitObject,hitPoint,hitNormal,hitPart,
+                    lineStart,lineDirection,&predicator,true,false,false,true,0);
+                if (hitObject == m_currentProjectile.get()) obstructed = false;
+            }
+        }
+        if (obstructed) { clearLock(); return; }
+        lockCandidate = true;
+    }
+    if (!m_targetObject.get()) { setTargetObject(nullptr,false,nullptr); return; }
+
+    // 0x08273E32..0x08273F43: live differences feed the length; stored
+    // differences are scaled. The near-one difference alone is rounded.
+    Registers d{sub(Real(end.x),Real(start.x)),sub(Real(end.y),Real(start.y)),
+                sub(Real(end.z),Real(start.z))};
+    Vec3 direction = stored(d);
+    normalise(direction,lengthZYX(d),true);
+    d = load(direction);
+    const Real maximum = Real(m_lpTemplate->getMaxDistance());
+    const Vec3 maximumEnd = stored({add(mul(d.x,maximum),Real(start.x)),
+                                    add(mul(d.y,maximum),Real(start.y)),
+                                    add(mul(d.z,maximum),Real(start.z))});
+    const bool hitTerrain = terrain(start,maximumEnd);
+    const Vec3 rayEnd = hitTerrain ? hitPoint : maximumEnd;
+    const Vec3 rayDirection = stored({sub(Real(rayEnd.x),Real(start.x)),
+                                      sub(Real(rayEnd.y),Real(start.y)),
+                                      sub(Real(rayEnd.z),Real(start.z))});
+    ProjectileVsTargetPredicator predicator(0x100,0,getRootParent(firearm()),m_currentProjectile.get());
+    bool hit = objectManager->intersectLine(hitObject,hitPoint,hitNormal,hitPart,
+        start,rayDirection,&predicator,true,false,false,true,0);
+    if (hit) {
+        IPlayerControlObject* const hitPco = findPco(getRootParent(hitObject));
+        IPlayerControlObject* const weaponPco = findPco(firearm());
+        if (weaponPco && hitPco) {
+            const int weaponTeam = weaponPco->getTeam();
+            if (weaponTeam == hitPco->getTeam()) hit = false;
+        }
+    }
+    Vec3 chosen{0,0,0};
+    if (hit) {
+        chosen = hitPoint;
+        IObject* const root = getRootParent(hitObject);
+        setTargetObject(getTargetObject(),lockCandidate,root);
+    } else if (hitTerrain) {
+        chosen = hitPoint;
+        setTargetObject(getTargetObject(),lockCandidate,nullptr);
+    } else if (!m_lpTemplate->getSetTargetAtMaxDistance()) {
+        clearLock();
+    } else {
+        float targetDistance = 1000.0f;
+        if (m_currentProjectile.get()) {
+            IProjectileObject* const projectile = static_cast<IProjectileObject*>(
+                m_currentProjectile.get()->queryInterface(IID_IProjectileObject));
+            if (projectile) targetDistance = projectile->getMaxTargetDistance();
+        }
+        // 0x0827413F..0x08274293 recomputes the direction, with a
+        // different length association, before querying the root's radius.
+        Registers delta{sub(Real(end.x),Real(start.x)),sub(Real(end.y),Real(start.y)),
+                        sub(Real(end.z),Real(start.z))};
+        direction = stored(delta);
+        normalise(direction,add(add(mul(delta.y,delta.y),mul(delta.x,delta.x)),mul(delta.z,delta.z)),true);
+        const Real scale = sub(Real(targetDistance),Real(getRootParent(firearm())->getPhysicBoundingRadius()));
+        d = load(direction);
+        chosen = stored({add(mul(d.x,scale),Real(start.x)),add(mul(d.y,scale),Real(start.y)),
+                         add(mul(d.z,scale),Real(start.z))});
+        setTargetObject(getTargetObject(),lockCandidate,nullptr);
+    }
+    if (m_targetObject.get()) m_targetObject.get()->setAbsolutePosition(chosen);
+#else
     // use the supplied camera/fire ray origin for both the
     // projectile-distance test and the obstruction segment. The weapon root is retained for its
     // bounding radius and the intersection predicator, but is not the segment origin.
@@ -524,6 +650,7 @@ void LPTargetComp::updateTargetObject(Vec3 start, Vec3 end)
 
     if (getTargetObject())
         getTargetObject()->setAbsolutePosition(chosen);
+#endif
 }
 
 LPTargetCompTemplate::LPTargetCompTemplate()

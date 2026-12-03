@@ -130,6 +130,22 @@ The `bf2_physics_geometry_check` and `bf2_physics_geometry_native_check` targets
 synthetic stream, geometry and renderer-queue fixtures, including the original ELF and
 native static renderer slot orders. They do not validate gameplay or renderer output.
 
+The dedicated movement arithmetic inventory is selected from the original ia-32 ELF,
+including functions with just one arithmetic instruction. Its [file set](tracks/bf2/physics-arithmetic-files.csv),
+[instruction counts](tracks/bf2/physics-arithmetic-selection.csv) and
+[comparison states](tracks/bf2/physics-arithmetic.csv) distinguish selection from comparison.
+There are 3,461 attributed ELF functions in 91 files, including 366 candidates;
+two candidates are compared and corrected, with 364 still not compared.
+Regenerate the selection and file set with `python3 tools/tracks/physics_arithmetic.py
+--binary <original-ia32-ELF>`; the ledger supplies file attribution, while instruction counts
+and sizes come from local `objdump` over that image.
+The native dedicated `PhysicsNode::updatePhysics` and `updatePositionalPhysics` arms retain
+the image's live x87 history sums, thresholds, drag areas, gravity accumulation and position
+integration. Windows dedicated and client arithmetic retain their separate implementations.
+`Code/Tests/retail_seams/physics_state.h` exposes motion fields, history rings and live tuning
+values for replay; the fixture checks alone do not establish production movement or retail parity.
+The software extended square root and native libm return carriers remain separate limitations.
+
 The physics-module manager selectors release and clear the previous singleton before
 calling the class factory; a failed replacement leaves it null. Object intersection
 helpers retain the original LOD selection: object-versus-object rays count LOD-2 vertices

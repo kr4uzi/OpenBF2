@@ -1,4 +1,6 @@
 // [TEMP] [CHOSEN, not recovered] Content-free seam linkage and ELF-derived checks.
+// CMake selects this entry point only on UNIX; Windows builds the seam archives.
+#if !defined(_WIN32)
 #include "collision_culler.h"
 #include "demo_camera.h"
 #include "sound_quality.h"
@@ -11,6 +13,11 @@
 #include "helicopter_engine.h"
 #include "projectile_attachment.h"
 #include "projectile_update.h"
+#include "laser_target.h"
+#include "sticky_collision.h"
+#include "physics_state.h"
+#include "../../BF2/Physics/BasicPhysicsSystem.h"
+#include "../../BF2/IO/Stream/MemStream.h"
 #include "detonation_math.h"
 #include "object_flags.h"
 #include "map_list.h"
@@ -119,12 +126,138 @@ struct MovingTarget : dice::hfe::world::GenericProjectile
     const dice::hfe::Vec3& getAbsolutePosition() const override
     { queries.owner.x=10.0f; return position; }
 };
+struct LaserProbe : dice::hfe::world::LPTargetComp
+{
+    explicit LaserProbe(dice::hfe::world::LPTargetCompTemplate* t) : LPTargetComp(t) {}
+    unsigned calls=0;
+    void setTargetObject(dice::hfe::world::IObject* object, bool locked,
+                         dice::hfe::world::IObject* vehicle) override
+    { check(!object && !locked && !vehicle,"laser null-target callback arguments"); ++calls; }
+};
+struct MotionProbe : dice::hfe::world::PhysicsNode
+{
+    dice::hfe::Vec3 position{10,20,30};
+    unsigned adds=0, positions=0;
+    const dice::hfe::Vec3& getAbsolutePosition() const override { return position; }
+    void setAbsolutePosition(const dice::hfe::Vec3& value) override { position=value; ++positions; }
+    // Models only the two virtual additions observed at 0x0835FCBA/0x0835FD41.
+    void addPositionalSpeed(const dice::hfe::Vec3& value) override
+    { m_positionalSpeed.x+=value.x; m_positionalSpeed.y+=value.y; m_positionalSpeed.z+=value.z; ++adds; }
+};
+struct TrailProbe : dice::hfe::world::Object
+{
+    explicit TrailProbe(const dice::hfe::world::IObjectTemplate* t) : Object(t) {}
+    ~TrailProbe() { Object::destroy(false); }
+    dice::hfe::Mat4 transform=dice::hfe::Mat4::getIdentity();
+    unsigned phase=0;
+    void setAbsoluteTransformation(const dice::hfe::Mat4& value) override
+    { check(phase==0,"trail transform first"); transform=value; phase=1; }
+    void init() override { check(phase==1,"trail initializes after transform"); phase=2; }
+    void handleMessage(dice::hfe::world::TemplateMessage message,dice::hfe::world::IPlayer* player,bool flag) override
+    { check(phase==2 && static_cast<int>(message)==0 && !player && !flag,"trail start message arguments"); phase=3; }
+};
+struct PhysicsTickProbe : MotionProbe
+{
+    dice::hfe::world::IPhysicsNode* getRootNode() override { return this; }
+    bool getIsSleeping() const override { return false; }
+    bool getShouldGravityCompensateOnContact() const override { return false; }
+};
 }
 
 int main()
 {
     using namespace retail_seam;
     using namespace dice::hfe;
+    {
+        // ELF 0x08273D74..0x08273DE7 updates the tick even for a zero ray;
+        // 0x0827455B..0x08274578 calls the setter for a missing target.
+        world::LPTargetCompTemplate objectTemplate;
+        objectTemplate.setTargetSystem(world::TSLaserGuided);
+        LaserProbe component(&objectTemplate);
+        updateLaserTarget(component,{1,2,3},{1,2,3});
+        check(component.calls==0 && laserTargetTick(component)==static_cast<unsigned>(WorldPref::getTickCount()),
+              "laser zero ray publishes tick before returning");
+        updateLaserTarget(component,{0,0,0},{0,0,1});
+        check(component.calls==1,"laser missing target clears lock");
+    }
+#if DEDICATED && !defined(_MSC_VER)
+    {
+        RandomDistribution distribution{};
+        ProjectileLifetimeFixture fixture(0,distribution);
+        TrailProbe trail(fixture.objectTemplate());
+        auto state=projectileUpdateState(*fixture.get());
+        const auto saved=state;
+        state.trail=&trail;
+        setProjectileUpdateState(*fixture.get(),state);
+        Mat4 frame=Mat4::getIdentity();
+        frame.m[5]=-2; // ELF 0x0828577F..0x082857A2 replaces the entire up row.
+        fixture.get()->setAbsoluteTransformation(frame);
+        fixture.get()->playTrailEffect();
+        // ELF 0x082858D0..0x0828592B orders transform, init, message(0,0,false).
+        check(trail.phase==3 && trail.transform.m[0]==1 && trail.transform.m[5]==1 &&
+              trail.transform.m[10]==1,"trail frame discards original up scale");
+        setProjectileUpdateState(*fixture.get(),saved);
+    }
+    {
+        // ELF 0x0828C0C3..0x0828C385: X cross Y = Z and Y cross Z = X;
+        // exact unit lengths leave all three rows unchanged.
+        Mat4 frame=Mat4::getIdentity();
+        rebuildStickyFrame(frame,{0,1,0});
+        check(frame.m[0]==1 && frame.m[5]==1 && frame.m[10]==1 &&
+              frame.m[1]==0 && frame.m[4]==0,"sticky unit frame");
+        // ELF 0x0828C55C..0x0828C5A1: zero plus 0.125*(2,0,-2).
+        translateStickyFrame(frame,0.125f,{2,0,-2});
+        check(frame.m[12]==0.25f && frame.m[13]==0 && frame.m[14]==-0.25f,
+              "sticky translation keeps the original collision normal");
+        world::StickyCollisionCompTemplate objectTemplate;
+        setStickyCosine(objectTemplate,std::numeric_limits<float>::quiet_NaN());
+        auto* stream=new io::MemStream;
+        stream->setMaxSize(4096);
+        // ELF 0x0828D0EF..0x0828D0F3: JB also emits an unordered angle.
+        check(objectTemplate.makeScript(static_cast<io::IMemStream*>(stream)),"sticky unordered script write");
+        const std::string script(static_cast<const char*>(stream->getPtr()),stream->getSize());
+        check(script.find("ObjectTemplate.collision.maxStickAngle ")!=std::string::npos,
+              "sticky unordered angle is emitted");
+        stream->release();
+    }
+    {
+        // ELF 0x0835FCBA..0x0835FF45: two adds, trapezoidal position,
+        // then all force/impulse accumulators clear after the position callback.
+        RandomDistribution distribution{};
+        ProjectileLifetimeFixture environment(0,distribution);
+        MotionProbe node;
+        const auto tuning=exchangePhysicsTuning({1,0.5f,0.5f,1,0.1f});
+        setPhysicsMotion(node,{{2,4,6},{1,2,3},{0,0,0},{-1,-1,-1},{1,0,-1},{4,5,6},true,false});
+        node.updatePositionalPhysics(0.5f);
+        const auto state=physicsMotion(node);
+        check(node.adds==2 && node.positions==1 && node.position.x==11.25f &&
+              node.position.y==22.25f && node.position.z==33.25f,"rigid-body positional integration");
+        check(state.acceleration.x==0 && state.friction.x==0 && state.localLinear.y==0 &&
+              state.localAngular.z==0 && state.integration.x==2.5f,"rigid-body consumed accumulators");
+        exchangePhysicsTuning(tuning);
+    }
+    {
+        RandomDistribution distribution{};
+        ProjectileLifetimeFixture environment(0,distribution);
+        world::BasicPhysicsSystem system;
+        system.setGravity(-2);
+        IBase* const previous=world::basicPhysicsSystem;
+        world::basicPhysicsSystem=&system;
+        PhysicsTickProbe node;
+        node.setObject(environment.get());
+        node.setSleepiness(-1);
+        node.setGravityModifier(0.5f);
+        node.setHasContact(true);
+        node.setIsInAir(false);
+        setPhysicsMotion(node,{{0,0,0},{0,3,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},true,true});
+        // ELF 0x0835D870..0x0835D8CF: platform integration helpers return;
+        // the tick still adds gravity and resets contact/airborne state.
+        node.updatePhysics(0.5f);
+        check(physicsMotion(node).acceleration.y==2 && !node.getHasContact() && node.getIsInAir() &&
+              node.adds==0 && node.positions==0,"rigid-body platform tick retains gravity ordering");
+        world::basicPhysicsSystem=previous;
+    }
+#endif
     {
         // ELF 0x0827D740..0x0827D955: powf(i+1,0)=1, stored divisor=1;
         // go-back values 2,-1,-1,-1,-1 have live totals 2/-4 and scale 0.5.
@@ -877,3 +1010,4 @@ int main()
     std::printf("retail seam access: %s\n", failures ? "FAIL" : "PASS");
     return failures ? 1 : 0;
 }
+#endif
