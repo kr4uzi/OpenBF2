@@ -2,6 +2,7 @@
 // Path attested by __FILE__; query bodies cross-checked against the dedicated PE.
 
 #include "Heightmap.h"
+#include "../Platform/X87Compat.h"
 
 #include <float.h>
 #include <math.h>
@@ -1441,8 +1442,14 @@ float Heightmap::getWaterLevelInLocalCoords(float x, float z) const
 {
     if (!m_waterData)
         return m_seaWaterLevel;
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0x083831F2..0x0838322E: binary32 products, CVTTSS2SI (including integer indefinite), signed halves.
+    const int gx=bf2x87::toIntTruncate(m_invScale.x*x);
+    const int gz=bf2x87::toIntTruncate(m_invScale.z*z);
+#else
     const int gx = static_cast<int>(m_invScale.x * x);   // truncation, as the raw shows
     const int gz = static_cast<int>(m_invScale.z * z);
+#endif
     return getWaterLevelFromGrid(gx / 2, gz / 2);
 }
 float Heightmap::getWaterLevelInWorldCoords(float x, float z) const

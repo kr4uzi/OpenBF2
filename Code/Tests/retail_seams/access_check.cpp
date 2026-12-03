@@ -18,6 +18,9 @@
 #include "physics_state.h"
 #include "movement_state.h"
 #include "force_state.h"
+#include "response_state.h"
+#include "spring_state.h"
+#include "../../BF2/Game/Objects/TemplateLeaves.h"
 #include "../../BF2/Physics/BasicPhysicsSystem.h"
 #include "../../BF2/IO/Stream/MemStream.h"
 #include "detonation_math.h"
@@ -198,6 +201,35 @@ int main()
 {
     using namespace retail_seam;
     using namespace dice::hfe;
+    {
+        world::PointResponsePhysics response;
+        auto contact=pointContactState(response);
+        contact.depth=4; contact.point={1,2,3}; contact.speed={4,5,6}; contact.underwater=0.25f;
+        setPointContactState(response,contact);
+        check(pointContactState(response).point.z==3 && pointContactState(response).underwater==0.25f,
+              "point response raw contact replay access");
+        const auto tuning=exchangePointResponseTuning({0.125f,5,100});
+        const auto changed=exchangePointResponseTuning(tuning);
+        check(changed.wakeSpeed==0.125f && changed.nudge==5 && changed.debugDistance==100,
+              "point response replay tuning exchange");
+        world::ResponsePhysics mesh;
+        auto state=responseContactState(mesh);
+        state.count=3; state.positionAdjust={1,2,3};
+        world::ResponsePhysics::Contact record{}; record.normalSpeed=4;
+        state.contacts.push_back(record);
+        setResponseContactState(mesh,state);
+        check(responseContactState(mesh).contacts[0].normalSpeed==4 && responseContactState(mesh).count==3,
+              "mesh response raw contact-vector replay access");
+        world::SpringTemplate objectTemplate;
+        world::PhysicsSpring spring(&objectTemplate,nullptr);
+        setSpringState(spring,{{1,2,3},{4,5,6},7,8,9});
+        check(springState(spring).deflection.y==5 && springState(spring).angle==9,
+              "spring raw deflection and wheel-angle replay access");
+        const auto overrides=exchangeSpringTuning({1,0});
+        const auto changedOverrides=exchangeSpringTuning(overrides);
+        check(changedOverrides.forceSleeping==1 && changedOverrides.forceAwake==0,
+              "spring replay sleep override exchange");
+    }
     {
         // ELF 0x08273D74..0x08273DE7 updates the tick even for a zero ray;
         // 0x0827455B..0x08274578 calls the setter for a missing target.

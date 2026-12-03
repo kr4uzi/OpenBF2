@@ -1,6 +1,7 @@
 // Wheel-spring integration and wheel rotation. [INFERRED] Source path.
 
 #include "PhysicsSpring.h"
+#include "MomentArithmetic.h"
 
 #include <math.h>
 
@@ -126,6 +127,11 @@ void PhysicsSpring::setSleepiness(int sleepiness)
             m_object->updateFlags(0u, 0x800u);
             const Mat4& inv = m_object->getParent()->getInvAbsoluteTransformation();  // parent's slot 34
             const float* m = inv.m;
+#if DEDICATED && !defined(_MSC_VER)
+            // ELF 0x082AB3F2..0x082AB47D: X/Y/Z products stay live through relation subtraction.
+            using namespace moment_arithmetic;
+            const Vec3 rest=springRest(m,m_deflection,m_relationToParentPosition);
+#else
             Vec3 d;
             d.x = m[0] * m_deflection.x + m[4] * m_deflection.y + m[8]  * m_deflection.z;
             d.y = m[1] * m_deflection.x + m[5] * m_deflection.y + m[9]  * m_deflection.z;
@@ -134,6 +140,7 @@ void PhysicsSpring::setSleepiness(int sleepiness)
             rest.x = m_relationToParentPosition.x - d.x;
             rest.y = m_relationToParentPosition.y - d.y;
             rest.z = m_relationToParentPosition.z - d.z;
+#endif
             m_object->setRelativePosition(rest);                                     // slot 57
             m_wheelAngle = 0.0f;
         }
@@ -176,6 +183,20 @@ void PhysicsSpring::setIsAwake()
 // in the image); stored as the y of a (0, y, 0) default position, which is returned.
 const Vec3& PhysicsSpring::calcDefaultPosition(const SpringTemplate* springTemplate, const IObject*)
 {
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0x082AB5B0..0x082AB667. Strength spills across gravity; quotient/clamps remain live.
+    using namespace bf2x87;
+    const float strength=springTemplate->getStrength();
+    Real y=wide(0.15000001f);
+    if (greater(wide(strength),wide(0)))
+        y=mul(div(-wide(static_cast<IPhysicsSystem*>(basicPhysicsSystem)->getGravity()),
+            mul(wide(strength),wide(4))),wide(1.5f));
+    if (greater(y,wide(1))) y=wide(1);
+    if (less(y,wide(0))) y=wide(0);
+    m_deflection.x=m_deflection.z=0;
+    m_deflection.y=store(mul(y,wide(-1)));
+    return m_deflection;
+#else
     static const float mod = -1.0f;                                                  // calcDefaultPosition(...)::mod
     const float strength = springTemplate->getStrength();                            // template +0x198
     float y;
@@ -189,13 +210,19 @@ const Vec3& PhysicsSpring::calcDefaultPosition(const SpringTemplate* springTempl
     m_deflection.z = 0.0f;
     m_deflection.y = y * mod;
     return m_deflection;
+#endif
 }
 
 // the object's physics bounding radius, at least 0.1.
 float PhysicsSpring::getWheelRadius() const
 {
     const float r = m_object->getPhysicBoundingRadius();                             // slot 38
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0x082AB2AD: unordered FCMOVBE selects the radius, preserving its NaN.
+    return r < 0.1f ? 0.1f : r;
+#else
     return r >= 0.1f ? r : 0.1f;
+#endif
 }
 
 // Applies suspension force to the root, reseats the wheel and advances its spin for dt.
@@ -344,6 +371,23 @@ void PhysicsSpring::updatePhysics(float dt)
 // and the absolute transform otherwise.
 void PhysicsSpring::rotateWheel(float angularStep, float dt)
 {
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0x082AB030..0x082AB284. Both wrap tests and wrap arithmetic consume the live angle.
+    using namespace bf2x87;
+    m_wheelAngle=moment_arithmetic::wheelAngle(m_wheelAngle,angularStep,dt);
+    if (static_cast<const SpringTemplate*>(object_detail::LayoutAccess::objectTemplate(m_object))->m_rotateUV) return;
+    const float degrees=store(mul(wide(57.295776f),wide(m_wheelAngle)));
+    Mat4 transform=m_object->getParent() ? m_object->getRelativeTransformation() : m_object->getAbsoluteTransformation();
+    if (greater(bf2x87::abs(wide(degrees)),wide(1.19209290e-7f))) {
+        Mat4 rotation=Mat4::getIdentity();
+        const Vec3 axis{transform.m[0],transform.m[1],transform.m[2]};
+        setRotateAboutLine(rotation,degrees,axis);
+        const Mat4 before=transform;
+        transform.rotMult(before,rotation);
+    }
+    if (m_object->getParent()) m_object->setRelativeTransformation(transform);
+    else m_object->setAbsoluteTransformation(transform);
+#else
     const float advanced = dt * angularStep + m_wheelAngle;
     m_wheelAngle = advanced;
     if (advanced <= -3.1415927f)
@@ -381,6 +425,7 @@ void PhysicsSpring::rotateWheel(float angularStep, float dt)
         m_object->setRelativeTransformation(transform);                              // slot 59
     else
         m_object->setAbsoluteTransformation(transform);                              // slot 35
+#endif
 }
 
 } // namespace world

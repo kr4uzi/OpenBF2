@@ -2,6 +2,7 @@
 // [INFERRED] Source path.
 
 #include "ResponsePhysics.h"
+#include "MomentArithmetic.h"
 
 #include <float.h>
 #include <math.h>
@@ -352,6 +353,9 @@ bool ResponsePhysics::getShouldTestDeathMaterial()
 // magnitude, and opposite signs add.
 void setAdjust(float& accumulator, float value)
 {
+#if DEDICATED && !defined(_MSC_VER)
+    accumulator=moment_arithmetic::adjusted(accumulator,value);
+#else
     const float current = accumulator;
     if (current == 0.0f)
     {
@@ -376,6 +380,7 @@ void setAdjust(float& accumulator, float value)
     }
     if (!(current <= value))
         accumulator = value;
+#endif
 }
 
 // world::setAdjustVector(Vec3*, const Vec3*) - 0x8365470, 115 B: setAdjust per component, x y z.
@@ -395,6 +400,9 @@ void setAdjustVector(Vec3* accumulator, const Vec3* value)
 // Adds value to the running mean over count prior samples, snapping components below 1e-6 to zero.
 void addAdjustVector(Vec3* accumulator, const Vec3* value, int count)
 {
+#if DEDICATED && !defined(_MSC_VER)
+    *accumulator=moment_arithmetic::adjustmentMean(*accumulator,*value,count);
+#else
     const float n  = static_cast<float>(count);
     const float n1 = static_cast<float>(count + 1);
     float x = (accumulator->x * n + value->x) / n1;
@@ -406,6 +414,7 @@ void addAdjustVector(Vec3* accumulator, const Vec3* value, int count)
     accumulator->y = y;
     if (fabsf(z) < 0.000001f) z = 0.0f;
     accumulator->z = z;
+#endif
 }
 
 // Records a contact and accumulates position/speed adjustments and mean material properties.
@@ -414,6 +423,55 @@ void addAdjustVector(Vec3* accumulator, const Vec3* value, int count)
 void ResponsePhysics::impulseOn(const Vec3& position, const Vec3& speed, const Vec3& normal,
                                 float depth, int ownMaterial, int otherMaterial)
 {
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0x083654F0..0x083659C6. The closing dot spills after each add, unlike the projection.
+    using namespace moment_arithmetic;
+    if (!m_enabled) return;
+    const Vec3 negative{-speed.x,-speed.y,-speed.z};
+    float closing=store(mul(wide(speed.x),wide(normal.x)));
+    closing=store(add(mul(wide(normal.y),wide(speed.y)),wide(closing)));
+    closing=-store(add(mul(wide(normal.z),wide(speed.z)),wide(closing)));
+    const float ownElasticity=static_cast<MaterialManager*>(materialManager)->getElasticityForMaterial(ownMaterial);
+    const float elasticity=store(mul(add(wide(static_cast<MaterialManager*>(materialManager)->getElasticityForMaterial(otherMaterial)),
+        wide(ownElasticity)),wide(0.5f)));
+    const float ownFriction=static_cast<MaterialManager*>(materialManager)->getFrictionForMaterial(ownMaterial);
+    const Real friction=add(wide(ownFriction),
+        wide(static_cast<MaterialManager*>(materialManager)->getFrictionForMaterial(otherMaterial)));
+    Contact contact;
+    contact.position=position; contact.normal=normal; contact.negativeSpeed=negative;
+    contact.normalSpeed=closing; contact.elasticity=elasticity; contact.friction=store(mul(friction,wide(0.5f)));
+    m_contacts.push_back(contact);
+    const Real nn=squared(load(normal));
+    Vec3 speedAdjust{0,0,0};
+    // JB enters projection for unordered denominators too; comparison uses the binary32 copy.
+    if (!lessEqual(bf2x87::abs(wide(store(nn))),wide(FLT_EPSILON))) {
+        const Real dot=add(add(mul(wide(-speed.x),wide(normal.x)),mul(wide(-speed.y),wide(normal.y))),
+            mul(wide(-speed.z),wide(normal.z)));
+        const Real k=div(dot,nn);
+        speedAdjust={store(mul(wide(normal.x),k)),store(mul(wide(normal.y),k)),store(mul(k,wide(normal.z)))};
+    }
+    const Vec3 positionalAdjust{store(mul(wide(normal.x),-wide(depth))),
+        store(mul(wide(normal.y),-wide(depth))),store(mul(wide(normal.z),-wide(depth)))};
+    setAdjustVector(&m_positionalAdjusts,&positionalAdjust);
+    setAdjustVector(&m_speedAdjusts,&speedAdjust);
+    addAdjustVector(&m_averageNormal,&normal,m_contactCount);
+    addAdjustVector(&m_averagePosition,&position,m_contactCount);
+    addAdjustVector(&m_averageSpeed,&speed,m_contactCount);
+    const unsigned char permanent=getPermanentGrip();
+    m_grip=static_cast<unsigned char>(permanent|(m_grip&0x40));
+    const float f=static_cast<MaterialManager*>(materialManager)->getFrictionForMaterial(ownMaterial);
+    m_averageFriction=store(mul(add(wide(f),
+        wide(static_cast<MaterialManager*>(materialManager)->getFrictionForMaterial(otherMaterial))),wide(0.5f)));
+    const float e=static_cast<MaterialManager*>(materialManager)->getElasticityForMaterial(ownMaterial);
+    m_averageElasticity=store(mul(add(wide(e),
+        wide(static_cast<MaterialManager*>(materialManager)->getElasticityForMaterial(otherMaterial))),wide(0.5f)));
+    const float r=static_cast<MaterialManager*>(materialManager)->getResistanceForMaterial(ownMaterial);
+    m_averageResistance=store(mul(add(wide(r),
+        wide(static_cast<MaterialManager*>(materialManager)->getResistanceForMaterial(otherMaterial))),wide(0.5f)));
+    IResponsePhysics* root=getRootResponse();
+    if (root && root!=this) m_rootPositionalAdjusts=root->getPositionalAdjusts();
+    m_contactCount=increment(m_contactCount);
+#else
     if (!m_enabled)
         return;
 
@@ -471,6 +529,7 @@ void ResponsePhysics::impulseOn(const Vec3& position, const Vec3& speed, const V
     if (root && root != this)
         m_rootPositionalAdjusts = root->getPositionalAdjusts();                            // +0x90
     ++m_contactCount;
+#endif
 }
 
 // ResponsePhysics::addEffect(ownMaterial, otherMaterial, speed, speedSq, point, normal)

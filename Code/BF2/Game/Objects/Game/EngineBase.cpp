@@ -1,6 +1,7 @@
 // Engine input, lifecycle, and sound-template setup.
 
 #include "EngineBase.h"
+#include "../../../Physics/EngineArithmetic.h"
 #include "../GameLogicComp/IArmorGLComp.h"        // isSendingMessage - message 24
 
 #include <cmath>
@@ -197,16 +198,23 @@ void EngineBase::handleFrameUpdate(float dt)
 // is algebraically this degrees-to-radians form.
 float EngineBase::mapInputToWantedAngle(float input, float maxAngle, float defaultAngle)
 {
+#if DEDICATED && !defined(_MSC_VER)
+    return bf2x87::store(engine_arithmetic::wantedAngle(input,maxAngle,defaultAngle));
+#else
     if (input < -1.0f)
         input = -1.0f;
     else if (input > 1.0f)
         input = 1.0f;
     return (defaultAngle + input * (maxAngle - defaultAngle)) * 0.01745329251994329577f;
+#endif
 }
 
 // . Approach the wanted angle by at most speed degrees per second this tick.
 float EngineBase::mapWantedAngleToAngle(float wantedAngle, float dt, float angle, float speed)
 {
+#if DEDICATED && !defined(_MSC_VER)
+    return bf2x87::store(engine_arithmetic::approachAngle(wantedAngle,dt,angle,speed));
+#else
     const float step = 0.01745329251994329577f * speed * dt;
     if (angle <= wantedAngle)
     {
@@ -216,6 +224,7 @@ float EngineBase::mapWantedAngleToAngle(float wantedAngle, float dt, float angle
 
     const float advanced = angle - step;
     return wantedAngle <= advanced ? advanced : wantedAngle;
+#endif
 }
 
 // . The player argument is unused in retail. Accumulation applies only to z and
