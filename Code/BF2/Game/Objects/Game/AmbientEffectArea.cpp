@@ -178,8 +178,12 @@ bf2x87::Real ambientLifetimeSample(const RandomDistribution& distribution)
 double ambientLifetimeSample(const RandomDistribution& distribution)
 #endif
 {
-#if !DEDICATED
+#if !DEDICATED || defined(_MSC_VER)
+    // [PLATFORM] Dedicated PE 0x00588B30, like BF2.exe 0x005E74B0,
+    // draws the sign first. The ELF's later sign draw must not replace it.
     const double sign = distribution.relative && ambientUnitRandom() <= 0.5 ? -1.0 : 1.0;
+#endif
+#if !DEDICATED
     double value;
 #else
     bf2x87::Real value;
@@ -188,16 +192,32 @@ double ambientLifetimeSample(const RandomDistribution& distribution)
     {
     case CRD_NONE: value = distribution.value; break;
     case CRD_UNIFORM:
+#if DEDICATED
+        // ELF 0x08165BAE..0x08165BE9 keeps all three operations extended.
+        value = bf2x87::add(bf2x87::mul(
+            bf2x87::sub(bf2x87::wide(distribution.variation), bf2x87::wide(distribution.value)),
+            bf2x87::wide(ambientUnitRandom())), bf2x87::wide(distribution.value));
+#else
         value = distribution.value + (double(distribution.variation) - distribution.value) * ambientUnitRandom();
+#endif
         break;
-    case CRD_EXPONENTIAL: value = -double(distribution.value) * std::log(ambientUnitRandom()); break;
+    case CRD_EXPONENTIAL:
+#if DEDICATED && !defined(_MSC_VER)
+        // ELF 0x08165B83..0x08165B94 spills log(double) to float only.
+        value = bf2x87::mul(bf2x87::wide(static_cast<float>(std::log(ambientUnitRandom()))),
+                            bf2x87::wide(-distribution.value));
+#else
+        // Dedicated PE 0x005889FD..0x00588A06 retains FYL2X through the product.
+        value = -double(distribution.value) * std::log(ambientUnitRandom());
+#endif
+        break;
     case CRD_NORMAL:
         // ELF keeps ST(0); BF2.exe 0x005E7487..0x005E748F uses PC24.
         value = normalSample(Rand, distribution.value, distribution.variation);
         break;
     default: value = 0; break;
     }
-#if !DEDICATED
+#if !DEDICATED || defined(_MSC_VER)
     return value * sign;
 #else
     if (distribution.relative)

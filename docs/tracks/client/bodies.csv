@@ -15556,7 +15556,7 @@ BF2.exe,0x00608F50,8,library,kind-lib,,,,,
 BF2.exe,0x00608F60,23,done,server-twin,,,,,0x005A87F0
 BF2.exe,0x00608F80,80,done,server-twin,,,,,0x005A81A0
 BF2.exe,0x00608FD0,46,,,,,,,
-BF2.exe,0x00609000,155,done,server-twin,,,,,0x005A81F0
+BF2.exe,0x00609000,155,done,pe-citation,Code/BF2/Game/Objects/Weapons/RecoilComponents/SoldierBasedRecoilComp.cpp,SoldierBasedRecoilComp::calcRecoil,,,
 BF2.exe,0x006090A0,34,done,server-twin,,,,,0x005A8300
 BF2.exe,0x006090D0,8,library,kind-lib,,,,,
 BF2.exe,0x006090E0,8,library,kind-lib,,,,,

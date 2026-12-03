@@ -30,6 +30,11 @@ float randomUnit(Random& random)
 
 float sampleDistribution(const RandomDistribution& distribution, Random& random)
 {
+#if !DEDICATED || defined(_MSC_VER)
+    // [PLATFORM] BF2.exe 0x0060904F calls 0x005E74B0; dedicated PE
+    // uses 0x00588B30. Both draw the relative sign before the sample.
+    const float sign = distribution.relative && randomUnit(random) <= 0.5f ? -1.0f : 1.0f;
+#endif
     float result;
     switch (distribution.distribution)
     {
@@ -38,11 +43,26 @@ float sampleDistribution(const RandomDistribution& distribution, Random& random)
         break;
     case CRD_UNIFORM:
         // Retail treats `value` and `variation` as the two endpoints, not centre/radius.
+#if DEDICATED
+        // ELF 0x0827D1B9..0x0827D1DA: subtract/product/sum before FSTPS.
+        result = bf2x87::store(bf2x87::add(bf2x87::mul(
+            bf2x87::sub(bf2x87::wide(distribution.variation), bf2x87::wide(distribution.value)),
+            bf2x87::wide(randomUnit(random))), bf2x87::wide(distribution.value)));
+#else
         result = distribution.value
                + (distribution.variation - distribution.value) * randomUnit(random);
+#endif
         break;
     case CRD_EXPONENTIAL:
+#if DEDICATED && !defined(_MSC_VER)
+        // ELF 0x0827D190..0x0827D19B: log(double) spills to float, then FMUL.
+        result = bf2x87::store(bf2x87::mul(bf2x87::wide(-distribution.value),
+            bf2x87::wide(static_cast<float>(std::log(static_cast<double>(randomUnit(random)))))));
+#elif DEDICATED
+        result = static_cast<float>(-distribution.value * std::log(static_cast<double>(randomUnit(random))));
+#else
         result = -distribution.value * std::log(randomUnit(random));
+#endif
         break;
     case CRD_NORMAL:
         // ELF 0x0827CFD1/0x0827D14B: FMUL/FADD, then FSTPS at 0x0827CED6/0x0827CE29.
@@ -53,8 +73,12 @@ float sampleDistribution(const RandomDistribution& distribution, Random& random)
         break;
     }
 
+#if !DEDICATED || defined(_MSC_VER)
+    result *= sign;
+#else
     if (distribution.relative && randomUnit(random) <= 0.5f)
         result = -result;
+#endif
     return result;
 }
 
@@ -119,14 +143,19 @@ void SoldierBasedRecoilComp::updateComponent(float, unsigned int flags)
 
 // .  One Lehmer draw is deliberately discarded after seeding so the
 // two distributions start at the same points as retail prediction.
+// ELF 0x0827CCD0 / BF2.exe 0x00609000.
 void SoldierBasedRecoilComp::calcRecoil()
 {
     if (!getHasRandomRecoilForce())
         return;
 
     Random random;
-    random.m_seed = static_cast<unsigned int>(game->getCurrentInputIndex());
+    // ELF 0x0827CD0A..0x0827CD1E masks the first high half before SAR;
+    // 0x0827CD86 masks the discarded draw's result before later samples.
+    // BF2.exe 0x00609027/0x00609039 has the same two masks.
+    random.m_seed = static_cast<unsigned int>(game->getCurrentInputIndex()) & 0x7FFFFFFFu;
     (void)random.getRaw();
+    random.m_seed &= 0x7FFFFFFFu;
 
     m_pitchRecoil = sampleDistribution(getRandomRecoilForceUp(), random)
                   * getRecoilForceModifier();

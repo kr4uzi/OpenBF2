@@ -167,13 +167,13 @@ void consoleHmLoadMaterialData(const std::string& name) { activeHeightmap()->loa
 // ELF defaults 0x08845BDC name this block "heightmapcluster".
 BF2_CONSOLE_OBJECT("heightmapcluster", 2, 0)
 BF2_CONSOLE_METHOD_1(create, consoleClusterCreate, std::string, kHeightmapConsoleTag)
-BF2_CONSOLE_METHOD_3(addHeightmap, consoleClusterAddHeightmap, heightmapCluster != 0,
-                     std::string, int, int, kHeightmapConsoleTag)
 BF2_CONSOLE_METHOD_1_ACTIVE(setClusterSize, consoleClusterSetClusterSize, heightmapCluster != 0, int, kHeightmapConsoleTag)
 BF2_CONSOLE_METHOD_1_ACTIVE(setHeightmapSize, consoleClusterSetHeightmapSize, heightmapCluster != 0, int, kHeightmapConsoleTag)
-BF2_CONSOLE_METHOD_1_ACTIVE(setSeaWaterLevel, consoleClusterSetSeaWaterLevel, heightmapCluster != 0, float, kHeightmapConsoleTag)
+BF2_CONSOLE_METHOD_3(addHeightmap, consoleClusterAddHeightmap, heightmapCluster != 0,
+                     std::string, int, int, kHeightmapConsoleTag)
 BF2_CONSOLE_METHOD_0_STATIC_ACTIVE(intersectCameraRay, consoleClusterIntersectCameraRay,
                                    heightmapCluster != 0, kHeightmapConsoleTag)
+BF2_CONSOLE_METHOD_1_ACTIVE(setSeaWaterLevel, consoleClusterSetSeaWaterLevel, heightmapCluster != 0, float, kHeightmapConsoleTag)
 // ELF ConsoleClass152, executor 0x8849A10; BF2.exe 0x6DF674/0x6DF6D2.
 BF2_CONSOLE_METHOD_0_STATIC_ACTIVE(compileWaterMeshesIntoHeightmap, consoleClusterCompileWaterMeshesIntoHeightmap,
                                    heightmapCluster != 0, kHeightmapConsoleTag)

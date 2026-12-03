@@ -24,9 +24,9 @@ The ledger imports `kind` verbatim from the private quoted review TSV (`client_l
 
 | Evidence | Functions | Retail bytes |
 | --- | --- | --- |
-| server-twin | 8,764 | 1,094,376 |
+| server-twin | 8,763 | 1,094,221 |
 
-Image recheck: all 9,731 fallback candidates checked; 8,764 passed, 967 refused and left untied.
+Image recheck: all 9,730 fallback candidates checked; 8,763 passed, 967 refused and left untied.
 
 | Refusal reason | Functions |
 | --- | --- |
@@ -145,14 +145,14 @@ Available counts overlap; selected counts do not.
 | unique-library-string | 45 | 40,625 | 45 |
 | unique-constant-table | 10 | 12,682 | 10 |
 | reviewed-body | 1,066 | 163,347 | 1,066 |
-| pe-citation | 4,917 | 942,246 | 4,934 |
+| pe-citation | 4,918 | 942,401 | 4,935 |
 | server-symbol | 1,039 | 275,520 | 1,205 |
 | name-map | 4,006 | 551,117 | 5,422 |
 | console-source | 3,765 | 400,621 | 7,927 |
 | ded-citation | 0 | 0 | 3 |
 | kind-lib | 1,802 | 39,299 | 2,671 |
 | review | 427 | 183,281 | 4,172 |
-| server-twin | 8,764 | 1,094,376 | 8,764 |
+| server-twin | 8,763 | 1,094,221 | 8,763 |
 
 ## Compiler and linked-library classifications
 

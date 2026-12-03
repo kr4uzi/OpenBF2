@@ -981,7 +981,12 @@ real null sound facade/engine on a dedicated server. Registration metadata can b
 compared with the ELF per original translation unit using
 `tools/tracks/console_registered.py` and `bf2_console_registration_dump`; the dumper
 only inspects static registrations and must use the offline server sandbox on macOS.
-`bf2_ledger.py --registered <manifest.tsv>` checks that manifest during regeneration.
+The comparison checks metadata, multiplicity and registration order within each
+original list against ascending ELF instance addresses, reporting every original TU.
+`bf2_ledger.py --registered <manifest.tsv>` enforces those checks during regeneration.
+`console_registered.py --source-order` is a separate static diagnostic of declaration
+order within each reconstructed file; it does not establish order across files or
+replace a compiled dump, and ambiguous source sites remain unverified.
 
 Dedicated normal-distribution callers retain `Random::getNormal`'s extended x87
 return through subsequent arithmetic and narrow at the original stores. Relative
@@ -993,6 +998,34 @@ the original process-wide cached float with the public float API. Host `log`/`lo
 results still materialize at their C++ return width; glibc x87 transcendental parity
 is unverified. `Code/Tests/retail_seams/effect_bundle_fixture.h` supplies a real
 ObjectManager and real cullers for content-free bundle replay, without engine startup.
+The fire-delay, projectile-lifetime, ambient-lifetime, recoil and legacy Particle samplers
+also retain the ELF uniform intermediates. Their exponential arms preserve each
+site's `log`/`logf` return spill before the extended product. Dedicated MSVC arms
+retain the dedicated PE's sign-first sampling, unspilled logarithm and double
+world-time subtraction for projectile TTL. Dedicated
+native comparison helpers use quiet unordered tests throughout; client and MSVC
+helpers preserve PE signaling comparisons.
+Recoil also retains the input-index mask before its discarded random draw; both
+original images mask that seed. Its client and dedicated MSVC paths draw relative
+signs first, while native dedicated keeps the ELF's sample-first order.
+
+`Code/Tests/retail_seams/sampler_fixture.h` constructs real fire, projectile and
+Particle objects in content-free manager environments. Fire delay accepts the owner
+seed and start-delay distribution. Projectile lifetime accepts launch time and its
+distribution, and provides a real point node and material manager for attaching
+ricochet or penetration components. Particle lifetime accepts the constructor's TTL
+distribution and exposes its sampled field. Set `Rand.m_seed` and the `WorldPref`
+clock before invoking process-global samplers. The same header exposes private recoil
+calculation and raw pitch/yaw samples; construct the real recoil component from its
+public template and supply an `IGame` whose input index controls its seed.
+`deviation_table.h` exposes the lazy table guard, constructor, resulting generator
+state and table contents. The constructor's initial seed remains fixed by retail;
+its normal cache remains process-wide, so first-cache tests require a fresh process.
+`ricochet_random.h` and `penetrate_random.h` expose the file-local draws and attached
+component construction. Their production methods reseed from `tick % 1023` and keep
+separate static streams. All these targets, including the EffectBundle fixture, take
+compile definitions and options from `bf2_engine_objects`; link seam archives before
+`bf2_recovered` so the production symbols and exposed file-local state share one TU.
 
 The live `Object` light properties (`direction`, `scale`, attenuation ranges, `color`,
 `HDRIntensity`, cone angles and `fov`) require an exact LightSource runtime class.

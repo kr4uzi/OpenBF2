@@ -24,6 +24,9 @@ set(retail_seam_names
     bone_animation
     input_console
     squad_console
+    deviation_table
+    ricochet_random
+    penetrate_random
 )
 if(UNIX)
     list(APPEND retail_seam_names unix_file_info)
@@ -78,11 +81,24 @@ endforeach()
 add_custom_target(bf2_retail_seams DEPENDS ${retail_seam_targets})
 
 add_library(bf2_retail_effect_bundle_fixture STATIC EXCLUDE_FROM_ALL effect_bundle_fixture.cpp)
-bf2_configure_cpp_target(bf2_retail_effect_bundle_fixture)
-bf2_set_platform_compat(bf2_retail_effect_bundle_fixture)
-bf2_set_image(bf2_retail_effect_bundle_fixture 1)
+foreach(property COMPILE_DEFINITIONS COMPILE_OPTIONS COMPILE_FEATURES INCLUDE_DIRECTORIES)
+    set_property(TARGET bf2_retail_effect_bundle_fixture PROPERTY ${property}
+        $<TARGET_PROPERTY:bf2_engine_objects,${property}>)
+endforeach()
+set_property(TARGET bf2_retail_effect_bundle_fixture PROPERTY MSVC_RUNTIME_LIBRARY
+    $<TARGET_GENEX_EVAL:bf2_engine_objects,$<TARGET_PROPERTY:bf2_engine_objects,MSVC_RUNTIME_LIBRARY>>)
 target_link_libraries(bf2_retail_effect_bundle_fixture PUBLIC bf2_recovered)
 add_dependencies(bf2_retail_seams bf2_retail_effect_bundle_fixture)
+
+add_library(bf2_retail_sampler_fixture STATIC EXCLUDE_FROM_ALL sampler_fixture.cpp)
+foreach(property COMPILE_DEFINITIONS COMPILE_OPTIONS COMPILE_FEATURES INCLUDE_DIRECTORIES)
+    set_property(TARGET bf2_retail_sampler_fixture PROPERTY ${property}
+        $<TARGET_PROPERTY:bf2_engine_objects,${property}>)
+endforeach()
+set_property(TARGET bf2_retail_sampler_fixture PROPERTY MSVC_RUNTIME_LIBRARY
+    $<TARGET_GENEX_EVAL:bf2_engine_objects,$<TARGET_PROPERTY:bf2_engine_objects,MSVC_RUNTIME_LIBRARY>>)
+target_link_libraries(bf2_retail_sampler_fixture PUBLIC bf2_retail_effect_bundle_fixture)
+add_dependencies(bf2_retail_seams bf2_retail_sampler_fixture)
 
 if(UNIX)
     add_executable(bf2_retail_access_check EXCLUDE_FROM_ALL access_check.cpp
@@ -91,7 +107,7 @@ if(UNIX)
     bf2_set_platform_compat(bf2_retail_access_check)
     bf2_set_image(bf2_retail_access_check 1)
     target_compile_definitions(bf2_retail_access_check PRIVATE BF2_MEMORY_BUILD)
-    target_link_libraries(bf2_retail_access_check PRIVATE ${retail_seam_targets} bf2_retail_effect_bundle_fixture
+    target_link_libraries(bf2_retail_access_check PRIVATE ${retail_seam_targets} bf2_retail_sampler_fixture bf2_retail_effect_bundle_fixture
         dice_py Threads::Threads ${CMAKE_DL_LIBS} ${CURSES_LIBRARIES})
     if(BUILD_TESTING)
         if(APPLE)

@@ -46,19 +46,18 @@ int g_penetrateRandomState = 0;                      // ds:0x8AB0700
 
 int penetrateRandomStep(int seed)
 {
-    int state = (((24112 * seed) >> 16) + 24112 * ((seed & 0x7FFFFFFF) >> 16)) >> 15;
-    state += (((24112 * (seed & 0x7FFFFFFF)) >> 16) & 0x7FFF) << 16;
-    state += 24112 * seed;
-    if (state - 0x7FFFFFFF >= 0)
-        state -= 0x7FFFFFFF;
-
-    int next = ((((26143 * state) >> 16) + 26143 * (state >> 16)) >> 15);
-    next += ((((26143 * state) >> 16) & 0x7FFF) << 16);
-    next += 26143 * state;
-    if (next - 0x7FFFFFFF >= 0)
-        next -= 0x7FFFFFFF;
-
-    return next;
+    // ELF 0x0829A89B..0x0829A915: first high half masked, then signed high half.
+    const auto step = [](unsigned int value, int factor, bool maskHigh) {
+        const unsigned int low = (value & 0xFFFFu) * static_cast<unsigned int>(factor);
+        const int high = (static_cast<int>(maskHigh ? value & 0x7FFFFFFFu : value) >> 16) * factor;
+        const int carry = static_cast<int>(low >> 16) + high;
+        const unsigned int next = (low & 0xFFFFu)
+            + ((static_cast<unsigned int>(carry) & 0x7FFFu) << 16)
+            + static_cast<unsigned int>(carry >> 15);
+        const int reduced = static_cast<int>(next - 0x7FFFFFFFu);
+        return reduced < 0 ? next : static_cast<unsigned int>(reduced);
+    };
+    return static_cast<int>(step(step(static_cast<unsigned int>(seed), 24112, true), 26143, false));
 }
 
 // The signed deviation the cone uses: centred on zero, scaled by the material's deviation.

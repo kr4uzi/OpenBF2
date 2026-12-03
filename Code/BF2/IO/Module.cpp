@@ -127,14 +127,6 @@ void consoleAddAxisToTriggerMapping(int triggerId, int secondaryId, InputDeviceF
 // category 0). Rows in the binary's constructor order.
 BF2_CONSOLE_OBJECT("ControlMap", 1, 0)
 
-// ctor 0x69567A, exec 0x6956EB. argc exactly 1. Registered in both images (ELF 0x8506D93).
-BF2_CONSOLE_METHOD_1_ACTIVE(create, consoleCreate, controlMapManager != 0,
-                            std::string, kControlMapConsoleTag)
-// The active map's own axis-scale override (PE ctor 0x649F8A, metadata io::InputDeviceAxes/float,
-// return void). Registered in both images.
-BF2_CONSOLE_METHOD_2_ACTIVE(setAxisScale, consoleSetAxisScale, getActiveControlMap() != 0,
-                            io::InputDeviceAxes, float, kControlMapConsoleTag)
-
 // `InputDevices` - SetConsoleClassDefaults 0x770F56 ("InputDevices", access 1, category 0). The
 // device-axis-scale command (PE ctor 0x64831F, argc 3, return bool) lives on this object, not on
 // ControlMap; it is registered in both images.
@@ -184,6 +176,9 @@ BF2_CONSOLE_METHOD_3_RET_ACTIVE(setAxisScale, inputDevice_setAxisScale, bool, tr
                                 InputDeviceFlags, InputDeviceAxes, float, kControlMapConsoleTag)
 
 BF2_CONSOLE_OBJECT("ControlMap", 1, 0)
+// ctor 0x69567A, exec 0x6956EB; ELF instance 0x08ACA7C0 follows InputDevices.
+BF2_CONSOLE_METHOD_1_ACTIVE(create, consoleCreate, controlMapManager != 0,
+                            std::string, kControlMapConsoleTag)
 // ctor 0x69579F, exec 0x69581C.
 BF2_CONSOLE_METHOD_1_ACTIVE(setActive, consoleSetActive, controlMapManager != 0,
                             std::string, kControlMapConsoleTag)
@@ -232,6 +227,9 @@ BF2_CONSOLE_METHOD_4_5_ACTIVE(AddKeyToTriggerMapping, consoleAddKeyToTriggerMapp
                               kControlMapConsoleTag)
 
 // ctor 0x6971F6, exec 0x6972B4.
+// ELF instance 0x08ACB240 follows AddKeyToTriggerMapping (0x08ACB180).
+BF2_CONSOLE_METHOD_2_ACTIVE(setAxisScale, consoleSetAxisScale, getActiveControlMap() != 0,
+                            io::InputDeviceAxes, float, kControlMapConsoleTag)
 BF2_CONSOLE_METHOD_1_ACTIVE(setYawFactor, consoleSetYawFactor, getActiveControlMap() != 0,
                             float, kControlMapConsoleTag)
 // ctor 0x6972DC, exec 0x69739A.

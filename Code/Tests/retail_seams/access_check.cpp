@@ -24,6 +24,16 @@
 #include "input_console.h"
 #include "squad_console.h"
 #include "effect_bundle_fixture.h"
+#include "sampler_fixture.h"
+#include "ricochet_random.h"
+#include "penetrate_random.h"
+#include "deviation_table.h"
+#include "../../BF2/Game/Objects/Weapons/DeviationComponents/SimpleDeviationComp.h"
+#include "../../BF2/Game/Objects/Weapons/FireComponents/FireComp.h"
+#include "../../BF2/Game/Objects/Projectiles/GenericProjectile.h"
+#include "../../BF2/Game/Objects/Projectiles/ProjectileCompTemplates.h"
+#include "../../BF2/Game/Objects/Weapons/RecoilComponents/SoldierBasedRecoilComp.h"
+#include "../../BF2/Core/System.h"
 #include "../../BF2/Game/Objects/Fx/EffectBundleTemplate.h"
 #include "../../BF2/Core/ConsoleObject.h"
 
@@ -91,6 +101,123 @@ int main()
         check(&fixture.get()->getWorkOnMaterials() == &objectTemplate.m_vec318, "bundle material ownership");
         fixture.speed(Vec3{1, 2, 3}, true, 4);
         fixture.get()->setSpeedForAllEffects();
+    }
+    // ELF 0x082992E2..0x082993F6 / 0x0829A89B..0x0829A9E9:
+    // two reductions per draw; for bounded seeds the 64-bit modular product
+    // independently models the instructions without reusing their halves form.
+    for (unsigned int seed = 0; seed != 1023; ++seed)
+    {
+        const unsigned int first = static_cast<unsigned int>((static_cast<unsigned long long>(seed)
+            * 24112u * 26143u) % 0x7fffffffu);
+        check(ricochetRandomStep(seed) == static_cast<int>(first) &&
+              penetrateRandomStep(seed) == static_cast<int>(first), "projectile generator first draw");
+        const unsigned int second = static_cast<unsigned int>((static_cast<unsigned long long>(first)
+            * 24112u % 0x7fffffffu) * 26143u % 0x7fffffffu);
+        check(ricochetRandomStep(first) == static_cast<int>(second) &&
+              penetrateRandomStep(first) == static_cast<int>(second), "projectile generator second draw");
+    }
+    check(ricochetRandomStep(1) == 0x259287d0 && penetrateRandomStep(1) == 0x259287d0,
+          "ELF seed one regression");
+    {
+        RandomDistribution distribution;
+        distribution.value = 0.7f;
+        // ELF 0x08265264..0x0826527F: binary32 0.7 * 30 in extended,
+        // truncate, yields 20. The owner seed is replaced on each call.
+        FireDelayFixture fixture(17, distribution);
+        check(fixture.get()->getFireStartDelayInTicks() == 20 && fixture.randomState() == 3340,
+              "fire constant delay and owner seed");
+        distribution.distribution = CRD_UNIFORM;
+        distribution.variation = 0.7f;
+        fixture.inputs(19, distribution);
+        check(fixture.get()->getFireStartDelayInTicks() == 20 && fixture.randomState() != 3342,
+              "fire uniform extended delay");
+        // ELF 0x082653D8..0x082653F9 and 0x08265264..0x08265279:
+        // seed 3329 -> raw 0x16781BA1; exact binary operands put the extended
+        // sample above 0.7, while a premature float store rounds it below.
+        distribution.variation = 0.7000001f; // 0x3F333335; value is 0x3F333333.
+        fixture.inputs(6, distribution);
+        check(fixture.get()->getFireStartDelayInTicks() == 21, "fire uniform avoids premature sample store");
+        distribution.distribution = CRD_NONE;
+        distribution.value = -1;
+        fixture.inputs(17, distribution);
+        check(fixture.get()->getFireStartDelayInTicks() == 0, "fire negative clamp");
+    }
+    {
+        const double previousTime = WorldPref::getWorldTime();
+        WorldPref::resetWorldTime(1.0);
+        RandomDistribution distribution;
+        distribution.value = 0.75f;
+        ProjectileLifetimeFixture fixture(0.5f, distribution);
+        // ELF 0x08284498..0x082844AF: round sampled lifetime + launch,
+        // subtract float world time, return ST(0).
+        check(fixture.get()->getTimeToLive() == 0.25f, "projectile lifetime fixture");
+        // ELF 0x08284608..0x08284632 -> FADDS/FSTPS 0x08284498/9E.
+        // Exact binary rational evaluation of those instructions gives 0x3E0EB2AA.
+        distribution.distribution = CRD_UNIFORM;
+        distribution.value = 0.1f;
+        distribution.variation = 0.2f;
+        fixture.inputs(0.01f, distribution);
+        const unsigned int previousSeed = Rand.m_seed;
+        Rand.m_seed = 1;
+        WorldPref::resetWorldTime(0);
+        check(bits(fixture.get()->getTimeToLive()) == 0x3e0eb2aa, "projectile uniform and launch spill");
+        Rand.m_seed = previousSeed;
+        world::DefaultRicochetCompTemplate ricochetTemplate;
+        auto* ricochet = makeRicochet(&ricochetTemplate, fixture.get());
+        float time = 0, damage = 100;
+        Vec3 position{};
+        // ELF 0x08298E80: zero retained damage fails before touching physics/RNG.
+        check(!ricochet->ricochet(Vec3{}, Vec3{0, 0, 10}, Vec3{0, 1, 0},
+                                 0, 10, 1, time, position, damage) && damage == 0,
+              "ricochet attached fixture refusal");
+        destroyRicochet(ricochet);
+        world::DefaultPenetrateCompTemplate penetrateTemplate;
+        auto* penetrate = makePenetrate(&penetrateTemplate, fixture.get());
+        // ELF 0x0829A560: a null target and non-water material refuse before damage.
+        check(!penetrate->penetrate(nullptr, Vec3{}, 0, 0, 1, 0, 1, time, position, damage),
+              "penetration attached fixture refusal");
+        destroyPenetrate(penetrate);
+        WorldPref::resetWorldTime(previousTime);
+    }
+    {
+        RandomDistribution distribution;
+        distribution.value = 0.75f;
+        ParticleLifetimeFixture fixture(distribution);
+        // ELF C2 0x08205FC0, TTL store 0x08206136.
+        check(fixture.get() && fixture.lifetime() == 0.75f, "particle constructor TTL fixture");
+    }
+    {
+        const unsigned int previousSeed = Rand.m_seed;
+        Rand.m_seed = 6;
+        RandomDistribution distribution;
+        distribution.distribution = CRD_UNIFORM;
+        distribution.value = 0.1f;
+        distribution.variation = 0.2f;
+        ParticleLifetimeFixture fixture(distribution);
+        // ELF 0x082071A5 onward -> FSTPS 0x08206136; the instruction
+        // operands evaluate to 0x3E3458F3 with no intermediate float stores.
+        check(bits(fixture.lifetime()) == 0x3e3458f3, "particle uniform constructor spill");
+        Rand.m_seed = previousSeed;
+    }
+    {
+        world::SoldierBasedRecoilCompTemplate objectTemplate;
+        world::SoldierBasedRecoilComp object(&objectTemplate);
+        // ELF 0x0827CCD0: disabled random force returns before reading game.
+        calculateRecoil(object, nullptr, false);
+        float pitch, yaw;
+        recoilSamples(object, pitch, yaw);
+        check(pitch == 0 && yaw == 0, "recoil private body access");
+        // ELF C2 0x0825C2B0: a populated table leaves the default Random seed.
+        setDeviationTableInitialized(true);
+        world::SimpleDeviationCompTemplate deviationTemplate;
+        world::DeviationComp* deviation = makeDeviation(&deviationTemplate);
+        check(deviationRandomState(deviation) == 0x759dc150u, "deviation subsequent constructor");
+        destroyDeviation(deviation);
+        setDeviationTableInitialized(false);
+        deviation = makeDeviation(&deviationTemplate);
+        check(deviationRandomState(deviation) != 0x759dc150u && deviationNormalTable(),
+              "deviation first constructor table access");
+        destroyDeviation(deviation);
     }
     // ELF 0x08154630/0x08154690: (1-t)*a+t*b, including extrapolation.
     check(lerpFloat(2, 10, 0.25f) == 4 && lerpFloat(2, 10, 2) == 18, "scalar lerp");

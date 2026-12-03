@@ -61,7 +61,7 @@ float unitRandom()
 
 RandomSample sampleDistribution(const RandomDistribution& distribution)
 {
-#if !DEDICATED
+#if !DEDICATED || defined(_MSC_VER)
     const float sign = (distribution.relative && unitRandom() <= 0.5f) ? -1.0f : 1.0f;
 #endif
     RandomSample value;
@@ -71,11 +71,26 @@ RandomSample sampleDistribution(const RandomDistribution& distribution)
         value = distribution.value;
         break;
     case CRD_UNIFORM:                                  // (variation - value) * u + value
+#if DEDICATED
+        // ELF C2 0x0820708C..0x082070D3: no store before the relative arm.
+        value = bf2x87::add(bf2x87::mul(
+            bf2x87::sub(bf2x87::wide(distribution.variation), bf2x87::wide(distribution.value)),
+            bf2x87::wide(unitRandom())), bf2x87::wide(distribution.value));
+#else
         value = (distribution.variation - distribution.value) * unitRandom() + distribution.value;
+#endif
         break;
     case CRD_EXPONENTIAL:                              // -(ln u * value), fyl2x in x87
+#if DEDICATED && !defined(_MSC_VER)
+        // ELF C2 0x08207059..0x0820706A: log(double) spills, product stays extended.
+        value = bf2x87::mul(bf2x87::wide(static_cast<float>(std::log(static_cast<double>(unitRandom())))),
+                            bf2x87::wide(-distribution.value));
+#elif DEDICATED
+        value = -std::log(static_cast<double>(unitRandom())) * distribution.value;
+#else
         value = static_cast<float>(-(std::log(static_cast<double>(unitRandom()))
                                      * distribution.value));
+#endif
         break;
     case CRD_NORMAL:                                   // (getNormal) * variation + value
 #if DEDICATED
@@ -88,7 +103,7 @@ RandomSample sampleDistribution(const RandomDistribution& distribution)
         value = 0.0f;
         break;
     }
-#if DEDICATED
+#if DEDICATED && !defined(_MSC_VER)
     // ELF 0x082060B6..0x0820612C (C1 +0x1230): store before the relative sign draw.
     if (distribution.relative)
     {
@@ -352,10 +367,10 @@ void Particle::init()
             // [PLATFORM] BF2.exe multiplies the x87 sample by the count (fimul), floors it as a
             // double (msvcr71 floor) and truncates; the ELF uses floorf on the float product.
 #if DEDICATED
-            // ELF 0x08208782..0x0820879E: multiply ST(0) by the integer count,
-            // store the float product for floorf, then truncate its result.
+            // ELF 0x08208782..0x0820879E: CVTSI2SS rounds the count before
+            // multiplying ST(0); store the product for floorf, then truncate.
             const float product = bf2x87::store(bf2x87::mul(
-                sampleDistribution(partDistribution), bf2x87::wide(partCount)));
+                sampleDistribution(partDistribution), bf2x87::wide(static_cast<float>(partCount))));
             const int part = bf2x87::toIntTruncate(bf2x87::wide(std::floor(product)));
 #else
             const float sample = sampleDistribution(partDistribution);

@@ -893,7 +893,7 @@ const Mat4& FireComp::getProjectileOrigin() const
     return m_projectileOrigin;
 }
 
-// .  `relative` means a second random sign choice in retail; the final clamp
+// `relative` adds an independent random sign choice; the final clamp
 // consequently turns its negative half into a zero-tick delay rather than taking an absolute value.
 int FireComp::getFireStartDelayInTicks()
 {
@@ -903,6 +903,11 @@ int FireComp::getFireStartDelayInTicks()
     m_random.m_seed = (static_cast<unsigned int>(seed) + 3323u) & 0x7FFFFFFFu;
 
     const RandomDistribution& distribution = m_template->getFireStartDelay();
+#if DEDICATED && defined(_MSC_VER)
+    // [PLATFORM] Dedicated PE's RandomDistribution helper 0x00588B30
+    // draws the relative sign before calling its sampler at 0x00588AD0.
+    const double sign = distribution.relative && unitRandom(m_random) <= 0.5f ? -1.0 : 1.0;
+#endif
     RandomSample sample = 0.0f;
 
     switch (distribution.distribution)
@@ -911,12 +916,28 @@ int FireComp::getFireStartDelayInTicks()
         sample = distribution.value;
         break;
     case CRD_UNIFORM:
+#if DEDICATED
+        // ELF 0x082653D8..0x082653F9: no binary32 store before the clamp.
+        sample = bf2x87::add(bf2x87::mul(
+            bf2x87::sub(bf2x87::wide(distribution.variation), bf2x87::wide(distribution.value)),
+            bf2x87::wide(unitRandom(m_random))), bf2x87::wide(distribution.value));
+#else
         sample = distribution.value
             + (distribution.variation - distribution.value) * unitRandom(m_random);
+#endif
         break;
     case CRD_EXPONENTIAL:
+#if DEDICATED && defined(_MSC_VER)
+        // Dedicated PE 0x005889FD..0x00588A06 has no float log spill.
+        sample = -std::log(static_cast<double>(unitRandom(m_random))) * distribution.value;
+#elif DEDICATED
+        // ELF 0x082653AE..0x082653BC: log(double) spills to float; product does not.
+        sample = bf2x87::mul(bf2x87::wide(static_cast<float>(std::log(static_cast<double>(unitRandom(m_random))))),
+                             bf2x87::wide(-distribution.value));
+#else
         sample = static_cast<float>(std::log(unitRandom(m_random)))
             * -distribution.value;
+#endif
         break;
     case CRD_NORMAL:
         sample = normalSample(m_random, distribution.value, distribution.variation);
@@ -926,11 +947,15 @@ int FireComp::getFireStartDelayInTicks()
         break;
     }
 
+#if DEDICATED && defined(_MSC_VER)
+    sample *= sign;
+#else
     if (distribution.relative)
     {
         const float rounded = static_cast<float>(sample); // ELF 0x08265204
         sample = unitRandom(m_random) <= 0.5f ? -rounded : rounded;
     }
+#endif
 
 #if DEDICATED
     // ELF 0x08265259..0x0826527C: clamp and multiply while still in ST(0).

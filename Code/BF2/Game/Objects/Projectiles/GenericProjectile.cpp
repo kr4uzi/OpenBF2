@@ -68,9 +68,13 @@ float unitRandom(Random& random)
 }
 
 // activate and the trail-template arm both use the process-global generator, not the Random
-// embedded in the distribution. Relative is a second independent draw that chooses the sign.
+// embedded in the distribution. Relative uses an independent sign draw in the image's order.
 RandomSample sampleRandomDistribution(const RandomDistribution& distribution)
 {
+#if DEDICATED && defined(_MSC_VER)
+    // [PLATFORM] Dedicated PE 0x00588B30 draws the relative sign first.
+    const double sign = distribution.relative && unitRandom(Rand) <= 0.5f ? -1.0 : 1.0;
+#endif
     RandomSample sample;
     switch (distribution.distribution)
     {
@@ -78,11 +82,26 @@ RandomSample sampleRandomDistribution(const RandomDistribution& distribution)
         sample = distribution.value;
         break;
     case CRD_UNIFORM:
+#if DEDICATED
+        // ELF 0x08284539/0x08284608: subtract, multiply and add in ST(0).
+        sample = bf2x87::add(bf2x87::mul(
+            bf2x87::sub(bf2x87::wide(distribution.variation), bf2x87::wide(distribution.value)),
+            bf2x87::wide(unitRandom(Rand))), bf2x87::wide(distribution.value));
+#else
         sample = distribution.value
             + (distribution.variation - distribution.value) * unitRandom(Rand);
+#endif
         break;
     case CRD_EXPONENTIAL:
+#if DEDICATED && defined(_MSC_VER)
+        sample = -distribution.value * std::log(static_cast<double>(unitRandom(Rand)));
+#elif DEDICATED
+        // ELF 0x08284515 calls logf, then retains its product in ST(0).
+        sample = bf2x87::mul(bf2x87::wide(-distribution.value),
+                             bf2x87::wide(std::log(unitRandom(Rand))));
+#else
         sample = -distribution.value * static_cast<float>(std::log(unitRandom(Rand)));
+#endif
         break;
     case CRD_NORMAL:
         sample = normalSample(Rand, distribution.value, distribution.variation);
@@ -92,12 +111,16 @@ RandomSample sampleRandomDistribution(const RandomDistribution& distribution)
         break;
     }
 
+#if DEDICATED && defined(_MSC_VER)
+    sample *= sign;
+#else
     if (distribution.relative)
     {
         // ELF 0x0828443F: only the relative arm stores before the sign draw.
         const float rounded = static_cast<float>(sample);
         sample = unitRandom(Rand) <= 0.5f ? -rounded : rounded;
     }
+#endif
     return sample;
 }
 
@@ -2095,10 +2118,19 @@ float GenericProjectile::getTimeToLive()
 {
 #if DEDICATED
     // ELF 0x08284498..0x082844F1: add launch time before the first float store;
-    // then subtract the float world time using scalar-single arithmetic.
+    // then FSUBRS subtracts float world time in ST(0). The FSTS at 0x082844AF
+    // writes a dead local without narrowing the returned register.
     const float total = bf2x87::store(bf2x87::add(
         sampleRandomDistribution(m_template->m_timeToLive), bf2x87::wide(m_worldLaunchTime)));
-    return total - static_cast<float>(WorldPref::getWorldTime());
+#if defined(_MSC_VER)
+    // [PLATFORM] Dedicated PE 0x005B10FD..0x005B1105 stores the sum,
+    // then subtracts the double world-time return without the ELF float spill.
+    return bf2x87::store(bf2x87::sub(bf2x87::wide(total),
+        bf2x87::wide(WorldPref::getWorldTime())));
+#else
+    return bf2x87::store(bf2x87::sub(bf2x87::wide(total),
+        bf2x87::wide(static_cast<float>(WorldPref::getWorldTime()))));
+#endif
 #else
     return sampleRandomDistribution(m_template->m_timeToLive)
          + m_worldLaunchTime

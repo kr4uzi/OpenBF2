@@ -171,10 +171,20 @@ inline double storeDouble(Real value) { volatile double r = static_cast<double>(
 inline bool unordered(Operand a, Operand b) { return isNaN(a) || isNaN(b); }
 inline bool ordered(Operand a, Operand b) { return !unordered(a,b); }
 inline void compare(Operand a, Operand b) { if (unordered(a,b)) std::feraiseexcept(FE_INVALID); }
+// [PLATFORM] The dedicated ELF uses FUCOM*/UCOMISS throughout (for example
+// Random::getNormal 0x08166ECE and collision culler 0x08372B52). PE images
+// also use FCOM; retain their signaling comparisons in client/MSVC arms.
+#if DEDICATED && !defined(_MSC_VER)
+inline bool less(Operand a, Operand b) { return ordered(a,b) && a < b; }
+inline bool lessEqual(Operand a, Operand b) { return ordered(a,b) && a <= b; }
+inline bool greater(Operand a, Operand b) { return ordered(a,b) && a > b; }
+inline bool greaterEqual(Operand a, Operand b) { return ordered(a,b) && a >= b; }
+#else
 inline bool less(Operand a, Operand b) { compare(a,b); return a < b; }
 inline bool lessEqual(Operand a, Operand b) { compare(a,b); return a <= b; }
 inline bool greater(Operand a, Operand b) { compare(a,b); return a > b; }
 inline bool greaterEqual(Operand a, Operand b) { compare(a,b); return a >= b; }
+#endif
 // FUCOMI/FUCOMPI leave unordered flags without FCOM's invalid exception for a
 // quiet NaN. Loading a signaling NaN remains the responsibility of wideQuiet.
 inline bool quietLess(Operand a, Operand b) { return !isNaN(a) && !isNaN(b) && a < b; }

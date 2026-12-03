@@ -822,7 +822,6 @@ public:
 private:
     float m_returnValue;
 };
-static ConsoleClass_floatGet s_settingsFloatGet;
 } // namespace
 #endif
 
@@ -922,6 +921,10 @@ SETTINGS_GET_BINDING(boolGet, bool, boolGet, false)
 SETTINGS_GET_BINDING(intGet, int, intGet, -1)
 #if !DEDICATED
 SETTINGS_GET_BINDING(floatGet, float, floatGet, -1.0f)
+#endif
+#if DEDICATED
+// ELF instance 0x08ACA4C0 (ConsoleClass512) follows intGet.
+static ConsoleClass_floatGet s_settingsFloatGet;
 #endif
 SETTINGS_GET_BINDING(U32Get, U32, U32Get, 0u)
 

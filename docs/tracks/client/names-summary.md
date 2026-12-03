@@ -440,8 +440,8 @@ Registration and source counts include all decoded classes, even when their func
 
 | Image | Bindings | Unique Linux class ties | Compatible source invocations | Neither |
 | --- | --- | --- | --- | --- |
-| BF2.exe | 2,723 | 1,871 | 2,559 | 18 |
-| Bf2_w32ded.exe | 2,026 | 1,776 | 1,825 | 54 |
+| BF2.exe | 2,723 | 1,871 | 2,575 | 18 |
+| Bf2_w32ded.exe | 2,026 | 1,776 | 1,841 | 54 |
 
 | Image | Slot/target relations | Distinct PE functions | Folded functions with multiple ELF identities |
 | --- | --- | --- | --- |

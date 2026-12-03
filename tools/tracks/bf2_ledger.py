@@ -878,11 +878,17 @@ def main():
     if args.registered:
         import console_registered
         with open(args.bindings, newline="") as source, open(args.registered, newline="") as compiled:
-            counts, errors = console_registered.compare(list(csv.DictReader(source)),
-                list(csv.DictReader(compiled, delimiter="\t")))
+            bindings = list(csv.DictReader(source))
+            manifest = list(csv.DictReader(compiled, delimiter="\t"))
+            counts, errors = console_registered.compare(bindings, manifest)
+            orders, order_errors = console_registered.compare_order(bindings, manifest)
+            errors += order_errors
         print("Original TU | ELF | compiled dedicated | missing | extra")
         for tu, count in counts.items():
             print(tu + " | " + " | ".join(map(str, count)))
+        print("Original TU | list | ELF | compiled dedicated | order differences")
+        for (tu, address), count in orders.items():
+            print(tu + " | " + address + " | " + " | ".join(map(str, count)))
         if errors:
             raise ValueError("compiled console registration disagreement:\n" + "\n".join(errors))
     print("%d rows: %s" % (len(rows), ", ".join("%s %d" % kv for kv in sorted(

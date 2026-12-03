@@ -27,6 +27,30 @@ class RegisteredSets(unittest.TestCase):
         actual = dict(zip(r.FIELDS, ('sound', 'sound', 'test', '2', '17', '0', '0', '0', '0', '')))
         self.assertFalse(r.compare([original, inherited], [actual, dict(actual, member='other')])[1])
 
+    def test_order_uses_instances_and_keeps_lists_independent(self):
+        first = dict(tu='Fixture.cpp', console_name='sound.first', source_list_tag='sound',
+                     list_evidence='list 0x100 insert 0x200', instance='0x300')
+        second = dict(first, console_name='sound.second', instance='0x400')
+        other = dict(first, console_name='other.first', source_list_tag='other',
+                     list_evidence='list 0x500 insert 0x600', instance='0x200')
+        actual = [dict(list_tag='sound', object='sound', member='first'),
+                  dict(list_tag='other', object='other', member='first'),
+                  dict(list_tag='sound', object='sound', member='second')]
+        counts, errors = r.compare_order([second, other, first], actual)
+        self.assertFalse(errors)
+        self.assertEqual((2, 2, 0), counts['Fixture.cpp', '0x100'])
+        actual[0], actual[2] = actual[2], actual[0]
+        self.assertEqual((2, 2, 2), r.compare_order([first, second, other], actual)[0]['Fixture.cpp', '0x100'])
+        self.assertTrue(r.compare_order([first, second, other], actual)[1])
+
+    def test_static_order_abstains_on_ambiguous_declarations(self):
+        first = dict(tu='Fixture.cpp', file='fixture.cpp', console_name='sound.first',
+                     instance='0x300', line='20')
+        second = dict(first, console_name='sound.second', instance='0x400', line='10')
+        self.assertEqual([2, 2, 0], r.compare_source_order([first, second])[0]['Fixture.cpp'])
+        second['line'] = '20'
+        self.assertEqual([2, 0, 2], r.compare_source_order([first, second])[0]['Fixture.cpp'])
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -54,7 +54,9 @@ void AIRandom::init()
     int x = m_seed & 0x7FFFFFFF;
     for (int i = 0; i < kStateSize; ++i)
     {
-        unsigned int p = static_cast<unsigned int>(24112 * x);
+        // ELF 0x003B3530..0x003B35A1 / dedicated PE 0x10082D90 ->
+        // 0x10082BD0: wrapping product bits, with a nonnegative masked seed.
+        unsigned int p = 24112u * static_cast<unsigned int>(x);
         unsigned int v = ((static_cast<unsigned int>(24112 * (x & 0xFFFF)) >> 16)
                           + static_cast<unsigned int>(24112 * (x >> 16))) >> 15;
         v += ((p >> 16) & 0x7FFF) << 16;
@@ -63,7 +65,7 @@ void AIRandom::init()
         if (y < 0)
             y = static_cast<int>(v);
 
-        p = static_cast<unsigned int>(26143 * y);
+        p = 26143u * static_cast<unsigned int>(y);
         v = ((static_cast<unsigned int>(26143 * (y & 0xFFFF)) >> 16)
              + static_cast<unsigned int>(26143 * (y >> 16))) >> 15;
         v += ((p >> 16) & 0x7FFF) << 16;
