@@ -407,6 +407,11 @@ build tree, and can be mixed only with each other.
   runtime (d3dx9_25.dll, 64-bit) is missing; run the OpenBF2 installer or the Microsoft
   DirectX End-User Runtime") and exits with code 1, instead of failing to load
   `RendDX9.dll` with a system error.
+  `[CHOSEN, not recovered]` With real D3DX on Windows x64, Swiff menu pictures identified
+  successfully as DXT1 with at most one stored level and an extent larger than 1x1 request
+  A8R8G8B8 and a full mip chain. This avoids the x64 library's DXT1 encoder fault while
+  generating missing levels. Other loads keep the retail call. See
+  [the decision and texture-memory/pixel differences](reconstruction-choices.md#uncompressed-mipmaps-for-single-level-dxt1-menu-pictures).
 - **AI.** The native `aidll.dll` builds with the client and dedicated server and is packaged
   with both. It shares the host's native ABI; retail x86 AI DLLs cannot be used.
   Windows compilation, exports, strict linking and bot execution await coordinator validation.
@@ -491,7 +496,7 @@ selected.
 With the fallback:
 
 - **Import library.** `d3dx9_25.lib` is generated with `lib /def /machine:<arch>` from
-  `Code/RendDX9Abi/D3dx9_25.def`. The `.def` lists the 37 names the rebuilt images call,
+  `Code/RendDX9Abi/D3dx9_25.def`. The `.def` lists the names the rebuilt images call,
   without ordinals. The x86 and x64 DLLs export the same 323 names, but four names have
   different ordinals on x64. On x86 the D3DX functions are `__stdcall`, so callers reference
   `_Name@bytes` while the DLL exports `Name`. `lib.exe` cannot produce that pairing, so
