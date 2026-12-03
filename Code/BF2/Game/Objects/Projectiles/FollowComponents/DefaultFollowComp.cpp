@@ -9,6 +9,7 @@
 #include <string>
 
 #include "../ProjectileCompTemplates.h"
+#include "../ProjectileFrame.h"
 #include "../../Base/BundleTemplate.h"
 #include "../../IObject.h"
 #include "../../IObjectTemplate.h"
@@ -46,6 +47,34 @@ bf2x87::Real followRoot(bf2x87::Real squared)
 }
 bf2x87::Real followLength(const Vec3& v)
 { const auto a=followLoad(v); return followRoot(followDot(a,a)); }
+float followArrivalTime(const Vec3& direction, const Vec3& velocity)
+{
+    // ELF 0x08295FFA..0x08296051.
+    auto speedRoot=followLength(velocity);
+    const auto d=followLoad(direction);
+    const auto squared=followDot(d,d);
+    auto distanceRoot=bf2x87::squareRoot(squared);
+    if (bf2x87::isNaN(distanceRoot)) {
+        speedRoot=bf2x87::wide(bf2x87::store(speedRoot));
+        distanceRoot=bf2x87::wide(std::sqrt(bf2x87::store(squared)));
+    }
+    return bf2x87::store(bf2x87::div(distanceRoot,speedRoot));
+}
+struct FollowPrediction { Vec3 position, direction; };
+FollowPrediction followPrediction(const Vec3& origin, const Vec3& target,
+                                  const Vec3& velocity, float arrival, float factor)
+{
+    // ELF 0x0829605F..0x0829610C: FSTS copies preserve the live sums
+    // into subtraction. The stored predicted position is a replay output.
+    using namespace bf2x87;
+    const auto lane=[&](float speed,float at) {
+        return add(mul(mul(wide(arrival),wide(speed)),wide(factor)),wide(at));
+    };
+    const FollowVector prediction={lane(velocity.x,target.x),lane(velocity.y,target.y),
+                                   lane(velocity.z,target.z)};
+    return {followStore(prediction),followStore({sub(prediction.x,wide(origin.x)),
+        sub(prediction.y,wide(origin.y)),sub(prediction.z,wide(origin.z))})};
+}
 #endif
 
 float* const g_predictionFactor =
@@ -107,7 +136,8 @@ float clampUnit(float value)
     return value;
 }
 
-// bf2_w32ded.exe outlines this operation twice at 0x5BB490/0x5BB500; the ELF inlines it. Parent state is
+// bf2_w32ded.exe 0x005BB490/0x005BB500.
+// The PE outlines this operation twice; the ELF inlines it. Parent state is
 // sampled independently for pitch and yaw, and even an epsilon-small angle writes the unchanged
 // transformation back through the corresponding setter.
 void rotateObject(IObject* object, float degrees, unsigned int axisOffset)
@@ -432,40 +462,34 @@ bool DefaultFollowComp::followTarget(IObject* target)
         const Math::Vec3* const projectileVelocity =
             static_cast<GenericProjectile*>(m_initObject)->getVelocity();
 #if DEDICATED && !defined(_MSC_VER)
-        // ELF 0x08295FFA..0x08296051: speed root first; live division, then store.
-        auto speedRoot=followLength(*projectileVelocity);
-        const auto directionValue=followLoad(direction);
-        const auto distanceSquared=followDot(directionValue,directionValue);
-        auto distanceRoot=bf2x87::squareRoot(distanceSquared);
-        if (bf2x87::isNaN(distanceRoot)) {
-            speedRoot=bf2x87::wide(bf2x87::store(speedRoot));
-            distanceRoot=bf2x87::wide(std::sqrt(bf2x87::store(distanceSquared)));
-        }
-        const float arrivalTime=bf2x87::store(bf2x87::div(distanceRoot,speedRoot));
+        const float arrivalTime=followArrivalTime(direction,*projectileVelocity);
 #else
-        const float arrivalTime = length(direction) / length(*projectileVelocity);
+        // Dedicated PE 0x005BAE1B..0x005BAE7F / client 0x0061B82B..0x0061B88F:
+        // direction length is (x*x+z*z)+y*y; both roots and the quotient remain live.
+        using namespace projectile_frame;
+        const auto d = load(direction);
+        const auto v = load(*projectileVelocity);
+        const auto arrivalTime = div(squareRoot(add(add(mul(d.x,d.x),mul(d.z,d.z)),mul(d.y,d.y))),
+                                     squareRoot(add(add(mul(v.x,v.x),mul(v.y,v.y)),mul(v.z,v.z))));
+        const auto predictedX = mul(arrivalTime,Real(targetVelocity.x));
+        const float predictedY = store(mul(arrivalTime,Real(targetVelocity.y)));
+        const float predictedZ = store(mul(arrivalTime,Real(targetVelocity.z)));
+        const Vec3 prediction = {store(mul(predictedX,Real(*g_predictionFactor))),
+            store(mul(Real(predictedY),Real(*g_predictionFactor))),
+            store(mul(Real(predictedZ),Real(*g_predictionFactor)))};
 #endif
 
         // Retail calls getAbsolutePosition on the target again here rather than reusing the first
         // result; keep that observable virtual call.
         const Vec3& targetPosition = target->getAbsolutePosition();
 #if DEDICATED && !defined(_MSC_VER)
-        // ELF 0x0829605F..0x0829610C multiplies arrival by each velocity
-        // before the prediction factor; FSTS copies do not narrow the chain.
-        const auto predict=[&](float velocity,float at,float origin) {
-            return bf2x87::store(bf2x87::sub(bf2x87::add(
-                bf2x87::mul(bf2x87::mul(bf2x87::wide(arrivalTime),bf2x87::wide(velocity)),
-                            bf2x87::wide(*g_predictionFactor)),bf2x87::wide(at)),bf2x87::wide(origin)));
-        };
-        direction={predict(targetVelocity.x,targetPosition.x,projectilePosition.x),
-                   predict(targetVelocity.y,targetPosition.y,projectilePosition.y),
-                   predict(targetVelocity.z,targetPosition.z,projectilePosition.z)};
+        direction=followPrediction(projectilePosition,targetPosition,targetVelocity,
+                                   arrivalTime,*g_predictionFactor).direction;
 #else
-        const float predictionScale = arrivalTime * *g_predictionFactor;
         const Vec3 predictedPosition = {
-            targetPosition.x + targetVelocity.x * predictionScale,
-            targetPosition.y + targetVelocity.y * predictionScale,
-            targetPosition.z + targetVelocity.z * predictionScale
+            targetPosition.x + prediction.x,
+            targetPosition.y + prediction.y,
+            targetPosition.z + prediction.z
         };
         direction.x = predictedPosition.x - projectilePosition.x;
         direction.y = predictedPosition.y - projectilePosition.y;
@@ -477,7 +501,10 @@ bool DefaultFollowComp::followTarget(IObject* target)
     // ELF 0x0829610F..0x08296147: the distance itself is a binary32 spill.
     const float distance=bf2x87::store(followLength(direction));
 #else
-    const float distance = length(direction);
+    const auto d = projectile_frame::load(direction);
+    const float distance = projectile_frame::store(projectile_frame::squareRoot(
+        projectile_frame::add(projectile_frame::add(projectile_frame::mul(d.x,d.x),
+            projectile_frame::mul(d.z,d.z)),projectile_frame::mul(d.y,d.y))));
 #endif
     const Mat4& transformation = m_initObject->getAbsoluteTransformation();
 
@@ -497,6 +524,9 @@ bool DefaultFollowComp::followTarget(IObject* target)
                                     bf2x87::mul(local.z,inverse)});
     }
     // ELF 0x082963ED..0x08296465: asinf takes float; degree products spill.
+    // asinf@GLIBC_2.0 at 0x082963F0/0x08296440 leaves ST0 live into the
+    // degree multiply. The native float API narrows a possible excess-precision
+    // libm return; parity depends on the bound libm, as for recoil's sinf.
     const float yawAngle=bf2x87::store(bf2x87::mul(
         bf2x87::wide(std::asin(clampUnit(localDirection.x))),bf2x87::wide(57.2957763671875f)));
     const float pitchAngle=std::fabs(bf2x87::store(bf2x87::mul(
@@ -528,7 +558,8 @@ bool DefaultFollowComp::followTarget(IObject* target)
     const float pitchAngle =
         std::fabs(std::asin(clampUnit(localDirection.y)) * 57.2957763671875f);
 
-    // Dedicated PE 0x005BAFBB..0x005BAFC6 also zeros turns on unordered.
+    // Dedicated PE 0x005BAFBB..0x005BAFC6 / client PE 0x0061B9C8..0x0061B9D6
+    // also zero both turns on unordered.
     if (!bf2x87::greater(localDirection.z, 0.0f))
 #endif
     {

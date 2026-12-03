@@ -16282,7 +16282,7 @@ BF2.exe,0x0061B420,13,done,server-twin,,,,,0x00698530
 BF2.exe,0x0061B430,355,done,name-map,Code/BF2/Game/Objects/Projectiles/FollowComponents/DefaultFollowComp.cpp,dice::hfe::world::DefaultFollowCompTemplate::makeScript(dice::hfe::io::IStream*),,,
 BF2.exe,0x0061B5A0,34,done,server-twin,,,,,0x005BB460
 BF2.exe,0x0061B5D0,97,done,ded-citation,Code/BF2/Game/Objects/Projectiles/FollowComponents/DefaultFollowComp.cpp,rotateObject,,,
-BF2.exe,0x0061B640,96,done,server-twin,,,,,0x005BB500
+BF2.exe,0x0061B640,96,done,ded-citation,Code/BF2/Game/Objects/Projectiles/FollowComponents/DefaultFollowComp.cpp,rotateObject,,,
 BF2.exe,0x0061B6A0,1473,done,server-twin,,,,,0x005BAC90
 BF2.exe,0x0061BC70,89,done,server-twin,,,,,0x005BB260
 BF2.exe,0x0061BCD0,6,done,server-twin,,,,,0x005BB560

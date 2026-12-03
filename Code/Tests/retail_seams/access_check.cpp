@@ -10,6 +10,8 @@
 #include "null_nametag.h"
 #include "helicopter_engine.h"
 #include "projectile_attachment.h"
+#include "projectile_update.h"
+#include "detonation_math.h"
 #include "object_flags.h"
 #include "map_list.h"
 #include "object_environment.h"
@@ -124,6 +126,30 @@ int main()
     using namespace retail_seam;
     using namespace dice::hfe;
     {
+        // ELF 0x0827D740..0x0827D955: powf(i+1,0)=1, stored divisor=1;
+        // go-back values 2,-1,-1,-1,-1 have live totals 2/-4 and scale 0.5.
+        world::SoldierBasedRecoilCompTemplate objectTemplate;
+        setSoldierRecoilGraph(objectTemplate,4,0,4,true);
+        calculateSoldierRecoilGraph(objectTemplate);
+        check(objectTemplate.getRecoilGraph()==std::vector<float>({-1,-1,-1,-1}),
+              "soldier recoil complete forward graph");
+        const std::vector<float> expected{4,-1,-1,-1,-1};
+        check(objectTemplate.getRecoilGraphGoBack()==expected,"soldier recoil go-back reduction");
+        setSoldierRecoilGraph(objectTemplate,1,0,2,false);
+        calculateSoldierRecoilGraph(objectTemplate);
+        check(objectTemplate.getRecoilGraph()==std::vector<float>({-2})
+              && objectTemplate.getRecoilGraphGoBack()==expected,
+              "soldier recoil disabled go-back retains old vector");
+#if DEDICATED && !defined(_MSC_VER)
+        // ELF 0x08295F50..0x08296149: arrival=5/5=1; prediction=(1*2)*0.5+5=6.
+        const auto follow=followIntermediates({1,2,3},{4,2,7},{5,2,8},{0,0,5},{2,0,0},0.5f);
+        check(follow.initialDirection.x==3 && follow.initialDirection.z==4
+              && follow.arrivalTime==1 && follow.predictedPosition.x==6
+              && follow.direction.x==5 && follow.direction.z==5
+              && bits(follow.distance)==0x40E24630u,"follow prediction intermediates");
+#endif
+    }
+    {
         world::WeaponBasedRecoilCompTemplate objectTemplate;
         world::WeaponBasedRecoilComp object(&objectTemplate);
         object.setObject(nullptr); object.WeaponComp::init(nullptr);
@@ -175,6 +201,31 @@ int main()
         WorldPref::resetTickCount(oldTick); WorldPref::resetWorldTime(oldTime);
     }
     {
+#if DEDICATED && !defined(_MSC_VER)
+        // ELF 0x0828EE35..0x0828EE66 scales the original, non-unit normal.
+        const Vec3 pushed = detonationOffset(Vec3{1,0,0},Vec3{2,0,0},0,500,0,0.125f);
+        check(pushed.x==1.25f && pushed.y==0 && pushed.z==0,
+              "detonation push-out retains the non-unit collision normal");
+        // ELF 0x08281C20..0x08281C47 / 0x08281F56..0x08281F80:
+        // vertical tracer directions select fixed, oppositely signed up rows.
+        Vec3 direction{0,2,0}, right{-7,-7,-7}, up{-7,-7,-7};
+        check(projectileTracerBasis(direction,right,up) && direction.y==1 &&
+              right.x==1 && right.y==0 && right.z==0 && up.x==0 && up.y==0 && up.z==-1,
+              "projectile upward tracer basis");
+        direction={0,-2,0};
+        check(projectileTracerBasis(direction,right,up) && direction.y==-1 && up.z==1,
+              "projectile downward tracer basis");
+        // ELF 0x08281E9D..0x08281EEC: equality calls the acceleration setter;
+        // a lower cap does not. No output argument is written on refusal.
+        Vec3 acceleration{-7,-7,-7};
+        check(projectileAcceleration(Vec3{0,0,2},Vec3{0,0,1},2,3,acceleration) &&
+              acceleration.x==0 && acceleration.y==0 && acceleration.z==3,
+              "projectile acceleration accepts cap equality");
+        acceleration={-7,-7,-7};
+        check(!projectileAcceleration(Vec3{0,0,2},Vec3{0,0,1},1,3,acceleration) &&
+              acceleration.x==-7 && acceleration.y==-7 && acceleration.z==-7,
+              "projectile acceleration refuses a lower cap without a write");
+#endif
         RandomDistribution distribution{};
         ProjectileLifetimeFixture fixture(0.0f,distribution);
         PositionQueries queries;
@@ -204,6 +255,25 @@ int main()
             // second copy precedes material mutation and supplies detonate.
             check(object.calls==1 && object.at.x==10.0f && object.material==7 &&
                   queries.positions==2 && queries.materials==1,"detonation fresh copied position before material");
+        }
+        {
+            DetonationProbe object(&objectTemplate);
+            object.init(fixture.get());
+            setDetonationState(object,{0.125f,0.25f,true,0.5f});
+            const auto state = detonationState(object);
+            check(state.pollTimer==0.125f && state.triggerTimer==0.25f &&
+                  state.radiusTriggered && state.armingTimer==0.5f,"detonation state setters cover four retail fields");
+            // ELF 0x0828E3A5..0x0828E3B1 refuses a null candidate before any callbacks.
+            check(!checkDetonationTarget(object,nullptr),"detonation trigger refuses a null target");
+            auto* expired = new MovingTarget(fixture.objectTemplate(),queries);
+            object.setTargetObject(expired);
+            delete expired;
+            queries = PositionQueries{};
+            setDetonationState(object,{0,0,false,0});
+            object.updateComponent(1.0f,0);
+            // ELF 0x0828DF5D..0x0828DF6B skips proximity queries when the weak target expired.
+            check(object.calls==0 && queries.positions==0 && queries.materials==0,
+                  "detonation update ignores a dangling target handle");
         }
         fixture.positionAnswers(nullptr,nullptr,nullptr);
         fixture.objectTemplate()->m_minDamage=5.0f;
@@ -350,8 +420,10 @@ int main()
         objectTemplate.setDevModStand(1.0f);
         // ELF 0x0825E56A..0x0825E579 returns the live sum, not a float store.
         // Hand-derived extended-return expectation, not a retail recording.
+#if DEDICATED && !defined(_MSC_VER)
         check(object.getMaxDeviationExtended()==bf2x87::wide(16777217) &&
               object.getMaxDeviation()==16777216.0f,"soldier maximum register and stored widths");
+#endif
     }
     {
         world::DefaultAmmoCompTemplate objectTemplate;
@@ -392,10 +464,13 @@ int main()
         check(fixture.get()->canTK(),"team kill window compares double world time");
         fixture.inputs(1.0f,distribution);
         WorldPref::resetWorldTime(std::ldexp(1.0,-25));
-        // ELF 0x082844A9..0x082844AF returns 1 - 2^-25 live.
-        check(fixture.get()->getTimeToLiveExtended()==bf2x87::sub(bf2x87::wide(1),
-                  bf2x87::wide(std::ldexp(1.0,-25))) && fixture.get()->getTimeToLive()==1.0f,
+        // ELF 0x08284498..0x082844AF: template 1 + RandomDistribution default 1,
+        // then subtract 2^-25 live. Only the public float accessor rounds to 2.
+#if DEDICATED && !defined(_MSC_VER)
+        check(fixture.get()->getTimeToLiveExtended()==bf2x87::sub(bf2x87::wide(2),
+                  bf2x87::wide(std::ldexp(1.0,-25))) && fixture.get()->getTimeToLive()==2.0f,
               "projectile lifetime register and float widths");
+#endif
         WorldPref::resetWorldTime(time);
         fixture.resetSpeedArguments();
         Vec3 argument;

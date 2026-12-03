@@ -24,9 +24,9 @@ BF2.exe body figures come from the separate [source-body table](tracks/client/bo
 
 | Client recovery evidence | Functions | Retail bytes |
 | --- | --- | --- |
-| Direct source ties | 13,662 | 2,128,291 |
+| Direct source ties | 13,663 | 2,128,387 |
 | Recorded source reviews (review) | 345 | 154,247 |
-| server-twin | 8,758 | 1,093,902 |
+| server-twin | 8,757 | 1,093,806 |
 | Recovered total | 22,765 | 3,376,440 |
 
 `server-twin` is the same code as the paired `bf2_w32ded.exe` function, counted as recovered through the dedicated server (owner decision 2026-11-29). The tie to a particular Linux function is not established per row. It is a fallback only for ledger `kind=same` with a server entry; all existing body evidence wins. The [body summary](tracks/client/bodies-summary.md#server-twins) explains the imported comparison's unspecified basis and reports the optional masked-byte image recheck. Direct source ties and recorded reviews remain separate from this server route.
@@ -98,9 +98,9 @@ Recorded ledger revisions (generation hashes, not a claim of current-source cove
 | Part | Recorded revision |
 | --- | --- |
 | Bot AI | `7a26de2b` |
-| Renderer | `1ae6974a` |
+| Renderer | `c3f4f081` |
 | Menu player | unknown |
-| Server network, files, console | `1ae6974a` |
+| Server network, files, console | `c3f4f081` |
 | Client program | `e976b82b` |
 
 ## Renderer open rows by attribution

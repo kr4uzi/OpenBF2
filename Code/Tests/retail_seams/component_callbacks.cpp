@@ -64,10 +64,16 @@ ReplenishingAmmoComp* ReplenishingFixture::get() const { return &m_state->object
 ReplenishingAmmoCompTemplate* ReplenishingFixture::objectTemplate() const { return &m_state->objectTemplate; }
 unsigned int ReplenishingFixture::abilityCalls() const { return m_state->object.count; }
 struct RefillPlayerFixture::State : RefillPlayerBoundary {
+    IObject* (*vehicle)(void*)=nullptr;
+    void* vehicleContext=nullptr;
     void (*stamp)(void*,unsigned int,bool);
     void* context;
     unsigned int count=0;
     State(void (*s)(void*,unsigned int,bool),void* c) : stamp(s),context(c) {}
+    IObject* getDefaultVehicle() override {
+        if (!vehicle) unexpectedCallback("RefillPlayerFixture::getDefaultVehicle without answer");
+        return vehicle(vehicleContext);
+    }
     void setGaveAmmoAtTick(unsigned int tick,bool giving) override {
         // ELF refillPercent 0x08257501..0x08257515: player +0x230(tick, false).
         if (!stamp) unexpectedCallback("RefillPlayerFixture::setGaveAmmoAtTick without observer");
@@ -79,4 +85,6 @@ RefillPlayerFixture::RefillPlayerFixture(void (*s)(void*,unsigned int,bool),void
 RefillPlayerFixture::~RefillPlayerFixture() { delete m_state; }
 IPlayer* RefillPlayerFixture::get() const { return m_state; }
 unsigned int RefillPlayerFixture::calls() const { return m_state->count; }
+void RefillPlayerFixture::defaultVehicleAnswer(IObject* (*answer)(void*),void* context)
+{ m_state->vehicle=answer; m_state->vehicleContext=context; }
 }

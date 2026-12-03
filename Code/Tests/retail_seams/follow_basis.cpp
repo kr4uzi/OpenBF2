@@ -7,4 +7,20 @@ void followHorizontalBasis(dice::hfe::Mat4& frame)
 {
     dice::hfe::world::makeHorizontalBasis(frame);
 }
+#if DEDICATED && !defined(_MSC_VER)
+FollowIntermediates followIntermediates(const dice::hfe::Vec3& origin,
+    const dice::hfe::Vec3& first, const dice::hfe::Vec3& second,
+    const dice::hfe::Vec3& projectileVelocity, const dice::hfe::Vec3& targetVelocity,
+    float factor)
+{
+    using namespace dice::hfe::world;
+    using namespace bf2x87;
+    const dice::hfe::Vec3 initial=followStore({sub(wide(first.x),wide(origin.x)),
+        sub(wide(first.y),wide(origin.y)),sub(wide(first.z),wide(origin.z))});
+    const float arrival=followArrivalTime(initial,projectileVelocity);
+    const auto prediction=followPrediction(origin,second,targetVelocity,arrival,factor);
+    return {initial,prediction.position,prediction.direction,arrival,
+            store(followLength(prediction.direction))};
+}
+#endif
 }

@@ -416,6 +416,57 @@ void SoldierBasedRecoilCompTemplate::setTemplate(IObjectTemplate*)
 // zero total movement and indices produced from authored negative values retain retail behavior.
 void SoldierBasedRecoilCompTemplate::calcRecoilVectors()
 {
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0x0827D6D0..0x0827D98A. The first reduction spills on each
+    // iteration; the go-back reductions and their quotient remain live.
+    using namespace bf2x87;
+    m_recoilGraph.resize(static_cast<std::size_t>(m_recoilGraphFrameCount), 0.0f);
+    float total = 0.0f;
+    for (int i = 0; i < m_recoilGraphFrameCount; ++i)
+    {
+        const float argument = store(add(wide(static_cast<float>(i)), wide(1)));
+        total = store(add(wide(std::pow(argument, m_recoilGraphExponent)), wide(total)));
+    }
+    const float divisor = store(div(wide(total), wide(m_recoilGraphTotalMovement)));
+    for (int i = 0; i < m_recoilGraphFrameCount; ++i)
+    {
+        const float argument = store(add(wide(static_cast<float>(i)), wide(1)));
+        m_recoilGraph[static_cast<std::size_t>(i)] = store(div(
+            -wide(std::pow(argument, m_recoilGraphExponent)), wide(divisor)));
+    }
+    // The dynamically bound powf returns in ST0 at 0x0827D769/0x0827D94D.
+    // The native float API narrows any excess libm return; that parity is unverified.
+    if (m_goBackOnRecoil)
+    {
+        const float halfLast = store(mul(wide(-0.5f),
+            wide(m_recoilGraph[static_cast<std::size_t>(m_recoilGraphFrameCount - 1)])));
+        const int extraFrames = toIntTruncate(wide(store(mul(
+            wide(static_cast<float>(m_recoilGraphFrameCount)), wide(0.25f)))));
+        const int graphSize = lowWord(static_cast<unsigned int>(m_recoilGraphFrameCount)
+                                   + static_cast<unsigned int>(extraFrames));
+        m_recoilGraphGoBack.resize(static_cast<std::size_t>(graphSize), 0.0f);
+        Real positiveTotal = wide(0), nonPositiveTotal = wide(0);
+        for (int i = 0; i < graphSize; ++i)
+        {
+            const Real scaled = mul(add(wide(0.5f), wide(1)), wide(m_recoilGraph[
+                static_cast<std::size_t>(i >= extraFrames ? i - extraFrames : extraFrames - i)]));
+            const float value = store(i >= extraFrames
+                ? add(scaled, wide(halfLast)) : sub(wide(halfLast), scaled));
+            m_recoilGraphGoBack[static_cast<std::size_t>(i)] = value;
+            if (quietGreater(wide(value), wide(0)))
+                positiveTotal = add(wide(value), positiveTotal);
+            else
+                nonPositiveTotal = add(wide(value), nonPositiveTotal);
+        }
+        const Real positiveScale = div(positiveTotal, -nonPositiveTotal);
+        for (int i = 0; i < graphSize; ++i)
+        {
+            float& value = m_recoilGraphGoBack[static_cast<std::size_t>(i)];
+            if (quietGreater(wide(value), wide(0)))
+                value = store(div(wide(value), positiveScale));
+        }
+    }
+#else
     m_recoilGraph.resize(static_cast<std::size_t>(m_recoilGraphFrameCount), 0.0f);
 
     float total = 0.0f;
@@ -469,6 +520,7 @@ void SoldierBasedRecoilCompTemplate::calcRecoilVectors()
         }
     }
     // When goBackOnRecoil is false, retail deliberately leaves any prior go-back graph intact.
+#endif
 }
 
 bool SoldierBasedRecoilCompTemplate::makeScript(io::IStream* stream)

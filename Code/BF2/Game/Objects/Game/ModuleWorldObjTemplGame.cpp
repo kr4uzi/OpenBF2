@@ -2,6 +2,7 @@
 // Console bindings for gameplay object templates. Module registration lives in Core/ModuleRegistry.cpp.
 // [INFERRED] Source filename.
 #include "../../../Core/ConsoleObjectMacro.h"
+#include "../../../IO/Console/Console.h"
 #include "../../../Core/Ids.h"                            // CID_TriggerTemplate
 #include "../../../Core/StringUtil.h"                     // equalsIgnoreCase
 #include "../../../Core/Types.h"                          // U32 - the metadata's spelling
@@ -1424,7 +1425,18 @@ void ObjectChecker::checkStaticCollisionMeshes(int lod)
              << " on lodlevel " << lod << std::endl;
         const Mat4& transform = current->getAbsoluteTransformation();
         if (!current->hasCollisionLod(lod))
-            std::abort();
+        {
+            // [CHOSEN, not recovered] Retail fix: Collision checks skip missing LODs
+            // (docs/retail-fixes.md). ELF 0x085820E4 -> abort 0x08582BFE;
+            // dedicated PE INT3 0x004806D2; client PE INT3 0x00536AD6.
+            text << "Skipping collision mesh: requested LOD is not available." << std::endl;
+            io::OldConsole* const console = io::g_executingConsole ? io::g_executingConsole : io::mainConsole;
+            if (console)
+                console->output(text.str());
+            if (file.isOpen())
+                file.write(text.str());
+            continue;
+        }
         ICollisionMesh* const mesh = static_cast<ICollisionMesh*>(object_detail::LayoutAccess::collisionMesh(current));
         const int faceCount = mesh->getFaceCount(lod);
         const CollisionFace* const faces = static_cast<const CollisionFace*>(mesh->getFaceVector(lod));

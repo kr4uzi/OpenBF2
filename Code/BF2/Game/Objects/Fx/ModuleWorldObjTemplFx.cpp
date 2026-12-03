@@ -3,6 +3,7 @@
 // Source path is attested by the ELF anonymous namespace.
 #include "../../../Core/ConsoleObjectMacro.h"
 #include "../../../Core/Ids.h"
+#include "../../../Core/StringUtil.h"
 #include "../../../Scene/Object/ObjectTemplateUtil.h"
 #include "../TemplateLeaves.h"
 #include "DecalTemplate.h"                                // the Decal block's accessor receivers
@@ -16,6 +17,7 @@ namespace dice { namespace hfe { namespace world {
 typedef unsigned int uint;
 namespace {
 const char* const kObjTemplFxConsoleTag = "world.objTemplFx";
+bool particleConsoleReadAvailable(const ConsoleObject* binding);
 // ELF 0x086ACD10: exact template class, not queryImplementation; subclasses are refused.
 // BF2.exe 0x0055F21B.
 EffectBundle* getActiveEffectBundle()
@@ -584,6 +586,31 @@ ParticleSystemEmitterTemplate* activeParticleEmitter()
 {
     return static_cast<ParticleSystemEmitterTemplate*>(getActiveTemplate(CID_ParticleSystemEmitterTemplate));
 }
+
+// [CHOSEN, not recovered] Retail fix: Particle template reads refuse absent descriptors
+// (docs/retail-fixes.md). ELF getter/initializer inventory: particle-template-reads.csv.
+// Setters and reads with a descriptor never change. Preserve the shipped null-safe getters too.
+bool particleConsoleReadAvailable(const ConsoleObject* binding)
+{
+    if (binding->getType() != 1 || compareIgnoreCase(binding->getObjectName(), "ObjectTemplate") != 0)
+        return true;
+    const ParticleSystemTemplateBase* const particle = activeParticleBase();
+    if (!particle || particle->hasParticleSystemDescriptor())
+        return true;
+    const char* const name = binding->getFunctionName();
+    if (compareIgnoreCase(name, "emitterType") == 0 ||
+        compareIgnoreCase(name, "showInFirstPerson") == 0 ||
+        compareIgnoreCase(name, "showInThirdPerson") == 0)
+        return true;
+    // ELF 0x082130D0/0x082131D0/0x08213250/0x08213340 already guard m_impl.
+    if (activeSpriteParticle() && (compareIgnoreCase(name, "particleType") == 0 ||
+        compareIgnoreCase(name, "drawOrder") == 0 || compareIgnoreCase(name, "textureName") == 0 ||
+        compareIgnoreCase(name, "randomRotationSpeed") == 0))
+        return true;
+    // ELF 0x08203E40/0x08204630/0x08204690 already guard m_impl.
+    return activeMeshParticle() && (compareIgnoreCase(name, "blendMode") == 0 ||
+        compareIgnoreCase(name, "drawOrder") == 0 || compareIgnoreCase(name, "geometry") == 0);
+}
 }
 
 // Mesh overloads: ELF ConsoleClass309 blendMode (+0x12C/+0x130), 310 drawOrder (+0x138/+0x13C),
@@ -980,6 +1007,18 @@ BF2_CONSOLE_PROPERTY_FN(effectChangeWaterHeight, float, activeEffectBundle() != 
 BF2_CONSOLE_OBJECT("Particles", 2, 0)
 BF2_EFFECT_ENABLE_BINDING()
 BF2_OLD_PARTICLES_ENABLE_BINDING()
+namespace {
+// [CHOSEN, not recovered] Retail fix: Particle template reads refuse absent descriptors.
+// All this TU's binding objects exist before policies are attached. Other modules keep their policy.
+struct ParticleConsoleReadPolicies {
+    ParticleConsoleReadPolicies()
+    {
+        for (const ConsoleObject* binding : consoleBindingList(kObjTemplFxConsoleTag))
+            registerConsoleReadAvailability(binding, particleConsoleReadAvailable);
+    }
+};
+ParticleConsoleReadPolicies particleConsoleReadPolicies;
+}
 } } } // namespace dice::hfe::world
 
 BF2_CONSOLE_OBJECT("Particles", 2, 0)
