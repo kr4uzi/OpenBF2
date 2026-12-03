@@ -143,6 +143,69 @@ void rotateObject(IObject* object, float degrees, unsigned int axisOffset)
 // translation row remain exactly as the current absolute transformation supplied them.
 void makeHorizontalBasis(Mat4& transformation)
 {
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0x082969E6..0x08296AD7: retain the cross products through the
+    // squared length, but scale their stored copies. Do not fold the zero products.
+    const auto forward = followLoad({transformation.m[8], transformation.m[9],
+                                     transformation.m[10]});
+    const auto zero = bf2x87::wide(0);
+    const auto one = bf2x87::wide(1);
+    const auto epsilon = bf2x87::wide(FLT_EPSILON);
+    const FollowVector right = {
+        bf2x87::sub(forward.z, bf2x87::mul(forward.y, zero)),
+        bf2x87::sub(bf2x87::mul(forward.x, zero), bf2x87::mul(zero, forward.z)),
+        bf2x87::sub(bf2x87::mul(forward.y, zero), forward.x)
+    };
+    Vec3 storedRight = followStore(right);
+    const auto rightSquared = bf2x87::add(
+        bf2x87::add(bf2x87::mul(right.y, right.y), bf2x87::mul(right.x, right.x)),
+        bf2x87::mul(right.z, right.z));
+    if (!bf2x87::quietLess(bf2x87::abs(bf2x87::sub(rightSquared, one)), epsilon))
+    {
+        if (bf2x87::quietLess(bf2x87::abs(rightSquared), epsilon))
+            storedRight = {0.0f, 0.0f, 0.0f};
+        else
+        {
+            const auto inverse = bf2x87::div(one, followRoot(rightSquared));
+            const auto stored = followLoad(storedRight);
+            storedRight = followStore({bf2x87::mul(stored.x, inverse),
+                                      bf2x87::mul(stored.y, inverse),
+                                      bf2x87::mul(stored.z, inverse)});
+        }
+    }
+
+    // ELF 0x08296AD7..0x08296D75: the second cross uses the stored right
+    // row and live forward lanes. Only this near-one difference spills to float.
+    const auto r = followLoad(storedRight);
+    const FollowVector up = {
+        bf2x87::sub(bf2x87::mul(r.z, forward.y), bf2x87::mul(r.y, forward.z)),
+        bf2x87::sub(bf2x87::mul(r.x, forward.z), bf2x87::mul(forward.x, r.z)),
+        bf2x87::sub(bf2x87::mul(forward.x, r.y), bf2x87::mul(forward.y, r.x))
+    };
+    Vec3 storedUp = followStore(up);
+    const auto upSquared = bf2x87::add(bf2x87::mul(up.z, up.z),
+        bf2x87::add(bf2x87::mul(up.x, up.x), bf2x87::mul(up.y, up.y)));
+    const float difference = bf2x87::store(bf2x87::sub(upSquared, one));
+    if (!bf2x87::quietLess(bf2x87::wide(std::fabs(difference)), epsilon))
+    {
+        if (bf2x87::quietLess(bf2x87::abs(upSquared), epsilon))
+            storedUp = {0.0f, 0.0f, 0.0f};
+        else
+        {
+            const auto inverse = bf2x87::div(one, followRoot(upSquared));
+            const auto stored = followLoad(storedUp);
+            storedUp = followStore({bf2x87::mul(stored.x, inverse),
+                                   bf2x87::mul(stored.y, inverse),
+                                   bf2x87::mul(stored.z, inverse)});
+        }
+    }
+    transformation.m[0] = storedRight.x;
+    transformation.m[1] = storedRight.y;
+    transformation.m[2] = storedRight.z;
+    transformation.m[4] = storedUp.x;
+    transformation.m[5] = storedUp.y;
+    transformation.m[6] = storedUp.z;
+#else
     Vec3 forward = {
         transformation.m[8], transformation.m[9], transformation.m[10]
     };
@@ -158,6 +221,7 @@ void makeHorizontalBasis(Mat4& transformation)
     transformation.m[4] = correctedUp.x;
     transformation.m[5] = correctedUp.y;
     transformation.m[6] = correctedUp.z;
+#endif
 }
 
 void makeDownwardBasis(Mat4& transformation)
@@ -290,11 +354,10 @@ bool DefaultFollowComp::followTarget(IObject* target)
     {
         const IObjectTemplate* const parentTemplate =
             object_detail::LayoutAccess::objectTemplate(targetParent);
-        BundleTemplate* const bundleTemplate = parentTemplate
-            ? static_cast<BundleTemplate*>(
-                  const_cast<IObjectTemplate*>(parentTemplate)
-                      ->queryImplementation(CID_BundleTemplate))
-            : 0;
+        // ELF 0x08295E63..0x08295E75; both PEs 0x0061B6E4 / 0x005BACD4:
+        // a parent must have a template; only the implementation result is tested.
+        BundleTemplate* const bundleTemplate = static_cast<BundleTemplate*>(
+            const_cast<IObjectTemplate*>(parentTemplate)->queryImplementation(CID_BundleTemplate));
         if (bundleTemplate && bundleTemplate->getKillHeatSeekingMissile())
         {
             // ELF 0x08296FCE..0x08297067; client PE 0x0061B700..0x0061B71D /

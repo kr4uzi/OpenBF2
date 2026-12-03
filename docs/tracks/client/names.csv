@@ -4420,6 +4420,8 @@ BF2.exe,0x006B9AF0,"dice::hfe::io::NetServer::getPing(int, int*) const",0x084787
 BF2.exe,0x006B9B40,"dice::hfe::io::NetServer::init(std::string const&, unsigned int, bool)",0x08474060,slots,dice::hfe::io::NetServer;0x00913418;0x088DDA00
 BF2.exe,0x006BA500,dice::hfe::io::NetServer::update(int*),0x08474D30,slots,dice::hfe::io::NetServer;0x00913418;0x088DDA00
 BF2.exe,0x006BA630,dice::hfe::io::GraphicalNetworkStats::initGraphs(),0x08471BE0,string,sha256:354241ea00b56f4638d28a805c409055e20e7fe150cc6ac01e8c091b62ff1570+4064a449580c96419ac587a4eb6eca2d0d5ebd2ea206e15cb496b96e53dfa7f0+4e21b6a622b825dfed7a0d6c4189dba49952380d30e813c4c73c1dc9afd0398d+db00e6af8df60088f63ee7e26ca1e768eb91f26f1d71056c02334ffcc9ba5efa+df1bc4984a055e10b2863eb03abf11701cb63a1e2371dc398889e8291812fb80
+BF2.exe,0x006BADD0,"dice::hfe::io::BasicNetworkStats::sampleStreamManagerReadStats(dice::hfe::IClientConnection*, bool)",0x08471680,citation,Code/BF2/IO/Network/NetworkStats.cpp:73
+BF2.exe,0x006BAE30,"dice::hfe::io::BasicNetworkStats::sampleStreamManagerWriteStats(dice::hfe::IClientConnection*, bool)",0x08471710,citation,Code/BF2/IO/Network/NetworkStats.cpp:95
 BF2.exe,0x006BC9A0,dice::hfe::world::StrategicObjectComp::release(),0x08228C60,ledger,client-ledger
 BF2.exe,0x006C3540,dice::hfe::io::NullResourceManager::queryInterface(unsigned int) const,0x08435CE0,ledger,client-ledger
 BF2.exe,0x006C3570,dice::hfe::io::ControlMapManager::deleteControlMap(std::string const&),0x084975E0,slots,dice::hfe::io::ControlMapManager;0x00913BC8;0x088E01E0

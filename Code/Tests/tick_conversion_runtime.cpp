@@ -1,4 +1,5 @@
 // [TEMP] [CHOSEN, not recovered] Numeric-only check; no engine startup or services.
+// Expectations are hand-derived from the cited image instructions, not retail recordings.
 #include "../BF2/Game/Objects/TickConversion.h"
 #include <cstdio>
 #include <limits>

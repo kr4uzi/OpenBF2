@@ -247,8 +247,11 @@ void WeaponBasedRecoilComp::updateComponent(float, unsigned int)
         static_cast<unsigned int>(WorldPref::getTickCount()));
     Mat4 transform = m_initObject->getRelativeTransformation();
     // ELF FSTPS at 0x0827E72F/0x0827E735/0x0827E743 spills all
-    // three displacements across sinf. Its argument is binary32; the called
-    // symbol is sinf, with a float result returned in ST(0).
+    // three displacements across sinf. Its argument is binary32. At
+    // 0x0827E758..0x0827E771 the ELF consumes ST(0) without a result store.
+    // sinf@GLIBC_2.0 binds at runtime: a libm using FSIN can return excess
+    // precision, whereas this native float API narrows it. Retail parity depends
+    // on the bound libm; the nominal return type does not prove a float-exact value.
     const float x = bf2x87::store(recoilDisplacement(transform.m[8],m_weaponTemplate->getRecoilSize()));
     const float y = bf2x87::store(recoilDisplacement(transform.m[9],m_weaponTemplate->getRecoilSize()));
     const float z = bf2x87::store(recoilDisplacement(transform.m[10],m_weaponTemplate->getRecoilSize()));

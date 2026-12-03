@@ -55,6 +55,7 @@ public:
     // Observe the arguments before the real queue insertion and node clamp/snap.
     bool lastPostMessage(dice::hfe::world::IObject*& object, unsigned int& message, float& delay) const;
     bool lastSpeedArgument(dice::hfe::Vec3& value) const;
+    bool lastRotationArgument(dice::hfe::Vec3& value) const;
     void resetSpeedArguments();
     unsigned int speedArgumentCount() const;
     void inputs(float launchTime, const dice::hfe::RandomDistribution& distribution);

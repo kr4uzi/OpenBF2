@@ -216,11 +216,18 @@ bool SpawnObjectFireComp::checkHeight()
         static_cast<IHeightmapCluster*>(heightmapCluster);
     const float terrainHeight = cluster->getHeightInWorldCoords(position.x, position.z);
     const float waterHeight = cluster->getWaterLevelInWorldCoords(position.x, position.z);
+    // ELF 0x0826DF81 returns water in ST0; FLD terrain then FXCH at
+    // 0x0826DF87..0x0826DF90 makes FCMOVBE retain terrain on unordered.
+    // Both PE selections also retain terrain on unordered.
     const float surfaceHeight = terrainHeight < waterHeight ? waterHeight : terrainHeight;
 #if DEDICATED && !defined(_MSC_VER)
     // ELF 0x0826DF92..0x0826DFA1 compares the live sum.
     if (bf2x87::quietGreater(bf2x87::add(bf2x87::wide(surfaceHeight),bf2x87::wide(2)),
                             bf2x87::wide(position.y)))
+#elif DEDICATED
+    // Dedicated PE 0x005AE205..0x005AE228 keeps terrain on unordered,
+    // then adds +2 at PC53 without a float store.
+    if (static_cast<double>(surfaceHeight) + 2.0 > static_cast<double>(position.y))
 #else
     if (surfaceHeight + 2.0f > position.y)
 #endif

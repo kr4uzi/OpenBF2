@@ -28,6 +28,7 @@
 #include "component_state.h"
 #include "component_callbacks.h"
 #include "../../BF2/Game/Objects/GenericFireArmTemplate.h"
+#include "../../BF2/Game/Objects/ThrownFireCompTemplate.h"
 #include "../../BF2/Game/Objects/Weapons/AmmoComponents/DefaultAmmoComp.h"
 #include "../../BF2/Game/Objects/DefaultAmmoCompTemplate.h"
 #include "../../BF2/Physics/IPhysicsNode.h"
@@ -134,7 +135,8 @@ int main()
         world::WeaponFireEvent event{};
         object.postFire(event);
         const auto state=weaponRecoilState(object);
-        // ELF 0x0827EB07..0x0827EB73: trunc((0.1f*30)*0.5)=1,
+        // Hand-derived from ELF 0x0827EB07..0x0827EB73, not a retail recording:
+        // trunc((0.1f*30)*0.5)=1,
         // trunc(30*0.2f)=6, added to the first deadline.
         check(state.recoilEnd==43 && state.returnEnd==49 && state.savedPosition.y==2,
               "weapon recoil cumulative deadlines with null owner");
@@ -221,6 +223,65 @@ int main()
               "follow unordered local direction does not rotate");
     }
     {
+        // Hand-derived expectations from ELF 0x082969E6..0x08296D75,
+        // not retail recordings. Zero products and unordered branches are observable.
+        Mat4 frame = Mat4::getIdentity();
+        frame.m[8] = 3.0f; frame.m[9] = 0.0f; frame.m[10] = 4.0f;
+        frame.m[3] = 7.0f; frame.m[7] = 8.0f; frame.m[11] = 9.0f;
+        frame.m[12] = 10.0f; frame.m[13] = 11.0f; frame.m[14] = 12.0f;
+        const Mat4 original = frame;
+        followHorizontalBasis(frame);
+        check(bits(frame.m[0])==bits(0.8f) && bits(frame.m[2])==bits(-0.6f) &&
+              frame.m[1]==0.0f && frame.m[4]==0.0f && frame.m[5]==1.0f && frame.m[6]==0.0f,
+              "follow basis scales stored cross rows by live reciprocal");
+        for (unsigned int i=0; i<16; ++i)
+            if (i!=0 && i!=1 && i!=2 && i!=4 && i!=5 && i!=6)
+                check(bits(frame.m[i])==bits(original.m[i]),"follow basis preserves other lanes");
+        frame = Mat4::getIdentity();
+        frame.m[8] = 0.0f; frame.m[9] = 1.0f; frame.m[10] = 0.0f;
+        followHorizontalBasis(frame);
+        check(frame.m[0]==0 && frame.m[1]==0 && frame.m[2]==0 &&
+              frame.m[4]==0 && frame.m[5]==0 && frame.m[6]==0,"follow vertical basis degenerates to zero");
+        frame = Mat4::getIdentity();
+        frame.m[9] = std::numeric_limits<float>::infinity();
+        followHorizontalBasis(frame);
+        check(std::isnan(frame.m[0]) && std::isnan(frame.m[1]) && std::isnan(frame.m[2]) &&
+              std::isnan(frame.m[4]) && std::isnan(frame.m[5]) && std::isnan(frame.m[6]),
+              "follow basis keeps zero times infinity and normalizes unordered length");
+    }
+    {
+        RandomDistribution distribution{};
+        FireDelayFixture weapon(1,distribution);
+        ProjectileLifetimeFixture projectile(0,distribution);
+        struct Throw : world::ThrownFireComp {
+            Mat4 origin=Mat4::getIdentity();
+            explicit Throw(world::ThrownFireCompTemplate* t) : ThrownFireComp(t) {}
+            const Mat4& getProjectileOrigin() const override { return origin; }
+        };
+        world::ThrownFireCompTemplate objectTemplate;
+        objectTemplate.setBatchSize(0); // Base launch still runs; no projectile creation in this fixture.
+        objectTemplate.setRandomRotationSpeed(4.0f);
+        objectTemplate.setProjectileStartRotation({0,0,0});
+        Throw object(&objectTemplate);
+        object.setObject(weapon.owner()); object.WeaponComp::init(weapon.owner());
+        weapon.ownerTemplate()->m_velocity=10.0f;
+        object.getFiredProjectiles()->push_back(projectile.get());
+        setThrownStrength(object,0.5f);
+        const auto savedSeed=projectile.get()->getObjectId();
+        setThrownProjectileSeed(*projectile.get(),0x80000001u);
+        projectile.resetSpeedArguments();
+        const bool result=launchThrown(object);
+        Vec3 speed{},spin{};
+        // ELF 0x0826F977..0x0826F9DF: direction*10, then strength*0.5 + (0,+0,0).
+        // 0x0826FA59..0x0826FC36 masks seed to 1; draws 630360016,1549035330;
+        // ceil(4*u) is 2,3, so stored spin is (0,-1,1.5). No +0x10 writeback.
+        check(!result && projectile.lastSpeedArgument(speed) && speed.x==0 && speed.y==0 && speed.z==5,
+              "thrown launch executes base refusal then live strength tail");
+        check(projectile.lastRotationArgument(spin) && bits(spin.x)==0 && spin.y==-1 && spin.z==1.5f &&
+              projectile.get()->getObjectId()==0x80000001u,"thrown local seed mask and double ceil");
+        setThrownProjectileSeed(*projectile.get(),savedSeed);
+    }
+    {
         RandomDistribution distribution{};
         FireDelayFixture fixture(1,distribution);
         bool answer=false;
@@ -265,7 +326,8 @@ int main()
         ReplenishingFixture fixture([](void* p) { return *static_cast<float*>(p); },&ability);
         fixture.objectTemplate()->setNrOfMags(20); fixture.objectTemplate()->setAbilityCost(0.1f);
         AmmoState state{}; state.magazines={1}; setAmmoState(*fixture.get(),state);
-        // ELF 0x0825B25A..0x0825B288: trunc(1/float(0.1))+1 = 10.
+        // Hand-derived from ELF 0x0825B25A..0x0825B288, not a retail recording:
+        // trunc(1/float(0.1))+1 = 10.
         check(fixture.get()->getMaxNrOfMags()==10 && fixture.abilityCalls()==0,"replenishing max magazines");
         // ELF 0x0825B2ED..0x0825B318: store(float(0.7)/float(0.1)+1-1) = 7.
         check(fixture.get()->getMagVectorSize()==7 && fixture.abilityCalls()==1,"replenishing supplied ability");
@@ -287,6 +349,7 @@ int main()
         objectTemplate.setSpeedDevMax(0.0f); objectTemplate.setMiscDevMax(0.0f);
         objectTemplate.setDevModStand(1.0f);
         // ELF 0x0825E56A..0x0825E579 returns the live sum, not a float store.
+        // Hand-derived extended-return expectation, not a retail recording.
         check(object.getMaxDeviationExtended()==bf2x87::wide(16777217) &&
               object.getMaxDeviation()==16777216.0f,"soldier maximum register and stored widths");
     }
@@ -343,6 +406,7 @@ int main()
               "speed capture counts calls after reset");
     }
     {
+        // Hand-derived expectations, not retail recordings.
         // ELF 0x082A10F7..0x082A120E: stored speed threshold, reload
         // after the query, signed turn store and three FADD components.
         TrackedFrictionInput input{1.0f,2,3.0f,1.0f,6.0f,3,4.0f,0.5f,1.0f,1.0f,{-0.0f,2.0f,-0.0f}};

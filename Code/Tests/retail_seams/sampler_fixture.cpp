@@ -102,11 +102,19 @@ struct ReplayPointNode : PointPhysicsNode
 {
     unsigned int speedWrites = 0;
     Vec3 speedArgument{0,0,0};
+    unsigned int rotationWrites = 0;
+    Vec3 rotationArgument{0,0,0};
     void setPositionalSpeed(const Vec3& value) override
     {
         speedArgument = value;
         ++speedWrites;
         PointPhysicsNode::setPositionalSpeed(value);
+    }
+    void setRotationalSpeed(const Vec3& value) override
+    {
+        rotationArgument = value;
+        ++rotationWrites;
+        PointPhysicsNode::setRotationalSpeed(value);
     }
 };
 }
@@ -192,10 +200,17 @@ bool ProjectileLifetimeFixture::lastSpeedArgument(Vec3& value) const
     value = m_state->physics->speedArgument;
     return m_state->physics->speedWrites != 0;
 }
+bool ProjectileLifetimeFixture::lastRotationArgument(Vec3& value) const
+{
+    value = m_state->physics->rotationArgument;
+    return m_state->physics->rotationWrites != 0;
+}
 void ProjectileLifetimeFixture::resetSpeedArguments()
 {
     m_state->physics->speedWrites = 0;
     m_state->physics->speedArgument = Vec3{0,0,0};
+    m_state->physics->rotationWrites = 0;
+    m_state->physics->rotationArgument = Vec3{0,0,0};
 }
 unsigned int ProjectileLifetimeFixture::speedArgumentCount() const
 { return m_state->physics->speedWrites; }

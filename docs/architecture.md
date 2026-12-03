@@ -753,15 +753,19 @@ stores and remaining indirect-caller coverage gaps for lifetime and maximum devi
 The audit now records ELF, client PE and dedicated PE states separately. Fifteen
 previously deferred ELF arithmetic paths have native dedicated transcriptions;
 three more now cover projectile setup, thrown launch and weapon recoil updates.
-Their retail replay is pending and eleven paths remain deferred, including the
+Their retail replay is pending and ten paths remain deferred, including the
 force/camera remainder of recoil post-fire. Its timers are transcribed separately.
 The fifteen PE counterparts of the first arithmetic sweep and thrown launch have
 now been inspected in both images. Local MSVC dedicated sequences include unsigned reload ratios,
 spread stores, origin association and normalization; their Windows build and replay
 remain pending. Several PC24 models and PC53 expressions still differ, as the table
 records. Both PE debug ballistic arms retain queries without ballistic arithmetic.
-Default follow prediction and angles have a native transcription, while its final
-horizontal basis normalization remains deferred. Detonation normalizes a discarded
+Default follow is complete in the native dedicated arm. Its horizontal basis keeps
+the first near-one difference extended, spills the second difference to float,
+and normalizes stored lanes using live squared lengths and reciprocals. The typed
+follow-state invocation drives the complete function; `followHorizontalBasis`
+also drives the actual basis helper without object callbacks. PE follow arithmetic
+and retail replay remain pending. Detonation normalizes a discarded
 copy in the ELF; its original normal registers still drive the push-out.
 Fire/MultiFire
 origins and collision normals reuse `ProjectileFrame.h` only where the live
@@ -782,9 +786,27 @@ projectile timing and the played-time update share `Platform/FloatPrecision.h`.
 It rounds a double sum to odd before conversion to float, avoiding a second
 ties-to-even rounding at a binary32 midpoint. The numeric-only
 `bf2_client_float_check` compares this with PC24 x87 instructions on Intel hosts.
+Subtraction has its own error-free difference path so a NaN subtrahend retains
+its sign. Client network read/write counters also use this PC24 carrier for the
+exact integer load plus stored float; native dedicated keeps the ELF's integer
+conversion to float before addition, and Windows dedicated keeps PC53.
 Projectile setup snapshots position before querying water level, rather than
 terrain height. ELF normalization keeps the scaled lanes live through the
 underwater-speed products; both PE normalizers store those lanes first.
+The inspected water return is float-exact: the cluster forwards the heightmap's
+local query, which returns either its float sea-level field or a float grid cell.
+`checkHeight` keeps terrain on unordered selection in all three images. The ELF
+instruction-byte oracle confirms the stack order; it contradicts the earlier
+review's proposed water-on-unordered selection. Both dedicated arms add two
+without a float spill; the Windows dedicated arm uses PC53. The extended-return
+audit also excludes `PlayerControlObject::regulateInput`'s candidate: its receiver
+is the root object's physics node and the slot is `getGravityModifier`.
+
+An unspilled libm return is not necessarily float-exact despite its declared type.
+The ELF recoil update passes a float to dynamically bound `sinf@GLIBC_2.0` and
+uses ST0 without a result store. A libm implemented with FSIN can return excess
+precision. The native float API still narrows this return, so parity depends on
+the bound libm and remains unverified; no arithmetic change was made at this site.
 
 The [component replay table](tracks/bf2/retail-seams.csv) describes field access,
 clock/global inputs, inspected virtual slots and remaining fixture work. Accessors
@@ -804,6 +826,24 @@ its real template/component; the test sets magazines and template fields with
 the existing typed accessors. The cooling fixture restores the previous global
 game-logic pointer on destruction. Full player/pose/target orchestration remains
 outside these narrow callback fixtures.
+
+`launchThrown` invokes the real private launch, including `FireComp::launchProjectile(-1)`.
+For replay of its post-launch arm, use the real template with batch size zero,
+preseed `getFiredProjectiles()` and supply a frame through the virtual origin query.
+The base returns its actual refusal in that configuration; the existing projectile
+still receives the tail's node calls. `setThrownStrength` exposes ELF +0x12C and
+`setThrownProjectileSeed` supplies the projectile's +0x10 word, which the caller
+restores before teardown. `ProjectileLifetimeFixture` observes positional and
+rotational speed arguments before the real node clamps them. Template setters
+supply random rotation +0x98 and starting rotation +0x9C..+0xA4. The native arm
+masks the initial seed's high bit, draws twice from a local copy, rounds each
+`ceil` argument to binary64 and never writes the projectile's seed back.
+The recoil state access reads/writes +0x6C/+0x70 through real
+`WeaponBasedRecoilComp` construction; its default template has nonpositive +0x0C
+and bypasses the force remainder. Its `RefillPlayerFixture` already supplies the
+player's +0x230 callback and observes `(tick, false)` through the weapon fixture.
+These component assertions have compiled; their required sandbox execution has
+not succeeded.
 
 The native dedicated tracked-turn arm stores its speed threshold before querying
 physics, then reloads the friction sum/count and template acceleration. It keeps

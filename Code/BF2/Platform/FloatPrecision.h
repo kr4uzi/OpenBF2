@@ -23,6 +23,36 @@ inline double oddSum(double a, double b)
         odd = std::nextafter(odd, error > 0.0 ? INFINITY : -INFINITY);
     return odd;
 }
+inline double oddDifference(double a, double b)
+{
+    volatile double difference = a - b;
+    if (!(std::isfinite)(difference)) return difference;
+    volatile double virtualB = a - difference;
+    volatile double virtualA = difference + virtualB;
+    volatile double errorB = virtualB - b;
+    volatile double errorA = a - virtualA;
+    const double error = errorA + errorB;
+    double odd = difference;
+    std::uint64_t bits;
+    std::memcpy(&bits, &odd, sizeof(bits));
+    if (error != 0.0 && (bits & 1u) == 0)
+        odd = std::nextafter(odd, error > 0.0 ? INFINITY : -INFINITY);
+    return odd;
+}
+inline float storeRounded(double sum)
+{
+    if (!(std::isfinite)(sum))
+        return static_cast<float>(sum);
+    if (sum != 0.0 && std::fabs(sum) < FLT_MIN)
+    {
+        // PC24 rounds the operation before a subnormal float store rounds again.
+        int exponent;
+        std::frexp(sum,&exponent);
+        const float rounded=static_cast<float>(std::ldexp(sum,-exponent));
+        return static_cast<float>(std::ldexp(static_cast<double>(rounded),exponent));
+    }
+    return static_cast<float>(sum);
+}
 // [CHOSEN, not recovered] Native carrier for one PC24 addition of exact
 // binary64 loads. TwoSum retains the rounding error; rounding the binary64
 // sum to odd prevents a second ties-to-even rounding from changing the result.
@@ -38,23 +68,24 @@ inline float add(double a, double b)
     }
     return result;
 #else
-    const double sum = oddSum(a,b);
-    if (!(std::isfinite)(sum))
-        return static_cast<float>(sum);
-    if (sum != 0.0 && std::fabs(sum) < FLT_MIN)
-    {
-        // PC24 keeps the x87 exponent range. A subnormal float store
-        // rounds again, after the operation rounded to 24 significant bits.
-        // Scale both exact loads into the normal range to retain that step.
-        int exponent;
-        std::frexp(sum,&exponent);
-        const float rounded=static_cast<float>(std::ldexp(sum,-exponent));
-        return static_cast<float>(std::ldexp(static_cast<double>(rounded),exponent));
-    }
-    return static_cast<float>(sum);
+    return storeRounded(oddSum(a,b));
 #endif
 }
-inline float sub(double a, double b) { return add(a, -b); }
+inline float sub(double a, double b)
+{
+#if defined(_MSC_VER) && defined(_M_IX86)
+    float result;
+    __asm {
+        fld qword ptr a
+        fsub qword ptr b
+        fstp dword ptr result
+    }
+    return result;
+#else
+    // FSUB propagates a NaN subtrahend with its own sign; FADD(a,-b) does not.
+    return storeRounded(oddDifference(a,b));
+#endif
+}
 
 // A comparison consumes PC24 ST(0) without a float store. Retain its
 // wider exponent range in a comparison carrier. Finite results outside double
@@ -71,7 +102,7 @@ inline double subRegister(double a, double b)
     }
     return result;
 #else
-    const double odd=oddSum(a,-b);
+    const double odd=oddDifference(a,b);
     if (odd==0.0) return odd;
     if (!(std::isfinite)(odd)) {
         if (std::isinf(odd) && (std::isfinite)(a) && (std::isfinite)(b))

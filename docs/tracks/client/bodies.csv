@@ -20379,8 +20379,8 @@ BF2.exe,0x006BA4D0,33,generated,scalar-deleting-destructor,,,,,
 BF2.exe,0x006BA500,51,done,name-map,Code/BF2/IO/Network/ProtocolLayer/NetServer.cpp,dice::hfe::io::NetServer::update(int*),,,
 BF2.exe,0x006BA540,234,done,server-twin,,,,,0x00665CF0
 BF2.exe,0x006BA630,1940,done,name-map,Code/BF2/IO/Network/NetworkStats.cpp,dice::hfe::io::GraphicalNetworkStats::initGraphs(),,,
-BF2.exe,0x006BADD0,91,done,server-twin,,,,,0x00666580
-BF2.exe,0x006BAE30,91,done,server-twin,,,,,0x006665E0
+BF2.exe,0x006BADD0,91,done,name-map,Code/BF2/IO/Network/NetworkStats.cpp,"dice::hfe::io::BasicNetworkStats::sampleStreamManagerReadStats(dice::hfe::IClientConnection*, bool)",,,
+BF2.exe,0x006BAE30,91,done,name-map,Code/BF2/IO/Network/NetworkStats.cpp,"dice::hfe::io::BasicNetworkStats::sampleStreamManagerWriteStats(dice::hfe::IClientConnection*, bool)",,,
 BF2.exe,0x006BAE90,454,done,server-twin,,,,,0x00666640
 BF2.exe,0x006BB060,48,done,server-twin,,,,,0x00666810
 BF2.exe,0x006BB090,117,done,server-twin,,,,,0x00666840

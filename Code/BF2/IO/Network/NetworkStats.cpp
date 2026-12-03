@@ -4,6 +4,7 @@
 #include "../../Platform/X87Compat.h" // [CHOSEN, not recovered]
 #endif
 #include "NetworkStats.h"
+#include "../../Platform/FloatPrecision.h"
 #include "NetworkStatsGraph.h"
 #include "../../Core/ClassManager.h"
 #include "../../Core/Debug.h"
@@ -67,7 +68,7 @@ void BasicNetworkStats::sampleNetworkableReadStats()
     }
 }
 
-// ELF 8471680 / PE 666580. The bool is accumulate (ELF mangling ends EPNS0_17IClientConnectionEb),
+// ELF 8471680 / dedicated PE 666580 / client PE 6BADD0. The bool is accumulate (ELF mangling ends EPNS0_17IClientConnectionEb),
 // not a stream index. Both images acquire each stream manager twice, with no null guards.
 void BasicNetworkStats::sampleStreamManagerReadStats(IClientConnection* connection, bool accumulate)
 {
@@ -76,8 +77,11 @@ void BasicNetworkStats::sampleStreamManagerReadStats(IClientConnection* connecti
             m_streamManagerReadBits[i] = 0.0f;
         float& sample = m_streamManagerReadBits[i];
         const int bits = connection->getStreamManager(i)->getReadBits();
-#if defined(_WIN32)
-        // [PLATFORM] PE 6665B4 fild adds the signed integer before storing a float. ELF
+#if !DEDICATED
+        // BF2.exe 0x006BAE04..0x006BAE0C: exact FILD, PC24 FADD, float store.
+        sample = bf2fp24::add(static_cast<double>(bits), static_cast<double>(sample));
+#elif defined(_MSC_VER)
+        // [PLATFORM] Dedicated PE 6665B4 fild adds at PC53 before storing a float. ELF
         // 84716D6 cvtsi2ss rounds the integer to float before the addition (84716E3).
         sample = static_cast<float>(static_cast<double>(bits) + sample);
 #else
@@ -87,7 +91,7 @@ void BasicNetworkStats::sampleStreamManagerReadStats(IClientConnection* connecti
     }
 }
 
-// ELF 8471710 / PE 6665E0; same acquisition/accumulation contract, using the +8 counter.
+// ELF 8471710 / dedicated PE 6665E0 / client PE 6BAE30; same contract, using the +8 counter.
 void BasicNetworkStats::sampleStreamManagerWriteStats(IClientConnection* connection, bool accumulate)
 {
     for (unsigned int i = 0; i < 3; ++i) {
@@ -95,7 +99,10 @@ void BasicNetworkStats::sampleStreamManagerWriteStats(IClientConnection* connect
             m_streamManagerWriteBits[i] = 0.0f;
         float& sample = m_streamManagerWriteBits[i];
         const int bits = connection->getStreamManager(i)->getWriteBits();
-#if defined(_WIN32)
+#if !DEDICATED
+        // BF2.exe 0x006BAE64..0x006BAE6C: the same PC24 accumulation.
+        sample = bf2fp24::add(static_cast<double>(bits), static_cast<double>(sample));
+#elif defined(_MSC_VER)
         sample = static_cast<float>(static_cast<double>(bits) + sample);
 #else
         sample = static_cast<float>(bits) + sample;

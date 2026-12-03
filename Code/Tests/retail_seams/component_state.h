@@ -6,6 +6,7 @@
 #include "../../BF2/Game/Objects/Weapons/TargetComponents/TargetComp.h"
 #include "../../BF2/Game/Objects/Weapons/DeviationComponents/SoldierDeviationComp.h"
 #include "../../BF2/Game/Objects/Weapons/FireComponents/MultiFireComp.h"
+#include "../../BF2/Game/Objects/Weapons/FireComponents/ThrownFireComp.h"
 #include "../../BF2/Game/Objects/Weapons/RecoilComponents/WeaponBasedRecoilComp.h"
 #include "../../BF2/Game/Objects/Projectiles/FollowComponents/DefaultFollowComp.h"
 namespace retail_seam {
@@ -68,4 +69,12 @@ struct FollowState {
 void setFollowState(dice::hfe::world::DefaultFollowComp&, const FollowState&);
 FollowState followState(const dice::hfe::world::DefaultFollowComp&);
 bool followTarget(dice::hfe::world::DefaultFollowComp&, dice::hfe::world::IObject*);
+// Mutate only the right/up xyz rows; the full body is still driven by followTarget above.
+void followHorizontalBasis(dice::hfe::Mat4&);
+// launchThrown executes FireComp::launchProjectile(-1) first. For tail-only replay,
+// use batchSize=0, preseed getFiredProjectiles(), and override getProjectileOrigin.
+// Owner/projectile/template are borrowed and must outlive the component.
+void setThrownStrength(dice::hfe::world::ThrownFireComp&, float); // ELF +0x12C
+void setThrownProjectileSeed(dice::hfe::world::IObject&, unsigned int); // ELF +0x10; restored by caller
+bool launchThrown(dice::hfe::world::ThrownFireComp&);
 }
