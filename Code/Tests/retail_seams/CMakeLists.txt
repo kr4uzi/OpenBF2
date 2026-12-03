@@ -20,6 +20,10 @@ set(retail_seam_names
     memory_trace
     memory_pools
     md5
+    combat_area
+    bone_animation
+    input_console
+    squad_console
 )
 if(UNIX)
     list(APPEND retail_seam_names unix_file_info)
@@ -73,6 +77,13 @@ foreach(name memory_allocator memory_alloc_info memory_trace memory_pools)
 endforeach()
 add_custom_target(bf2_retail_seams DEPENDS ${retail_seam_targets})
 
+add_library(bf2_retail_effect_bundle_fixture STATIC EXCLUDE_FROM_ALL effect_bundle_fixture.cpp)
+bf2_configure_cpp_target(bf2_retail_effect_bundle_fixture)
+bf2_set_platform_compat(bf2_retail_effect_bundle_fixture)
+bf2_set_image(bf2_retail_effect_bundle_fixture 1)
+target_link_libraries(bf2_retail_effect_bundle_fixture PUBLIC bf2_recovered)
+add_dependencies(bf2_retail_seams bf2_retail_effect_bundle_fixture)
+
 if(UNIX)
     add_executable(bf2_retail_access_check EXCLUDE_FROM_ALL access_check.cpp
         "${bf2_tool_objects_entry}" ${bf2_voipserver_only_sources})
@@ -80,7 +91,7 @@ if(UNIX)
     bf2_set_platform_compat(bf2_retail_access_check)
     bf2_set_image(bf2_retail_access_check 1)
     target_compile_definitions(bf2_retail_access_check PRIVATE BF2_MEMORY_BUILD)
-    target_link_libraries(bf2_retail_access_check PRIVATE ${retail_seam_targets}
+    target_link_libraries(bf2_retail_access_check PRIVATE ${retail_seam_targets} bf2_retail_effect_bundle_fixture
         dice_py Threads::Threads ${CMAKE_DL_LIBS} ${CURSES_LIBRARIES})
     if(BUILD_TESTING)
         if(APPLE)

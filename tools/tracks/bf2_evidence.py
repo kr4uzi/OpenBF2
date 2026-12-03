@@ -458,6 +458,7 @@ def source_bindings(paths, repo):
                 name = literal[1]
             result.append(dict(site, file=rel, line=raw.count("\n", 0, m.start()) + 1,
                                macro="handwritten " + m[1], args=[], params=[],
+                               instance_line=raw.count("\n", 0, location) + 1,
                                prefix_block=defaults[-1].start() if defaults else None,
                                prefix=name[:1].lower() + name[1:]))
         from bf2_console_links import literal_tag
@@ -466,7 +467,7 @@ def source_bindings(paths, repo):
         raw_lines = raw.splitlines()
         for site in result[first_site:]:
             line = site["line"] - 1
-            site["dedicated"] = bool(dedicated_lines[line].strip())
+            site["dedicated"] = bool(dedicated_lines[site.get("instance_line", site["line"]) - 1].strip())
             expression = site.get("list_expression")
             if expression is None:
                 # Handwritten constructors register through the same accessor.

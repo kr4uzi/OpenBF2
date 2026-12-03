@@ -1003,8 +1003,10 @@ namespace {
     inline unsigned int lehmerStep(unsigned int x, unsigned int factor)
     {
         const unsigned int lo = (x & 0xFFFFu) * factor;
-        const unsigned int hi = (x >> 16) * factor;
-        const int carry = static_cast<int>(lo >> 16) + static_cast<int>(hi);
+        // ELF 0x0821C816 starts with a 16-bit seed (the first high term
+        // folds to zero); the second step's high half is arithmetic-shifted.
+        const int hi = (static_cast<int>(x) >> 16) * static_cast<int>(factor);
+        const int carry = static_cast<int>(lo >> 16) + hi;
         unsigned int r = (lo & 0xFFFFu)
                        + ((static_cast<unsigned int>(carry) & 0x7FFFu) << 16)
                        + static_cast<unsigned int>(carry >> 15);

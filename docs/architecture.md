@@ -974,6 +974,26 @@ discarded `1.0f` argument. `EnvMapTemplate` continues to return null from its fa
 dedicated image. `bf2_fx_sound_check` exercises content-free distributions, curves, script
 formatting and particle lifecycle calls; it does not establish renderer output or gameplay.
 
+The dedicated image registers the HUD-component, input-map, typed settings and sound
+console bindings present in the ELF, including bindings whose current receiver is
+absent. Activity checks still select the target at dispatch. Sound commands use the
+real null sound facade/engine on a dedicated server. Registration metadata can be
+compared with the ELF per original translation unit using
+`tools/tracks/console_registered.py` and `bf2_console_registration_dump`; the dumper
+only inspects static registrations and must use the offline server sandbox on macOS.
+`bf2_ledger.py --registered <manifest.tsv>` checks that manifest during regeneration.
+
+Dedicated normal-distribution callers retain `Random::getNormal`'s extended x87
+return through subsequent arithmetic and narrow at the original stores. Relative
+samples narrow before drawing their sign. Projectile lifetime adds launch time
+before narrowing, fire delay clamps/multiplies before integer conversion, and emitter
+intensity retains the sample through its curve products. Client samplers follow
+BF2.exe's single-precision arithmetic and sign-draw order. The native carrier shares
+the original process-wide cached float with the public float API. Host `log`/`logf`
+results still materialize at their C++ return width; glibc x87 transcendental parity
+is unverified. `Code/Tests/retail_seams/effect_bundle_fixture.h` supplies a real
+ObjectManager and real cullers for content-free bundle replay, without engine startup.
+
 The live `Object` light properties (`direction`, `scale`, attenuation ranges, `color`,
 `HDRIntensity`, cone angles and `fov`) require an exact LightSource runtime class.
 `absolutePositionSecondary` exposes vector bounds of -4096 through 4096 and a 0.001

@@ -826,7 +826,6 @@ static ConsoleClass_floatGet s_settingsFloatGet;
 } // namespace
 #endif
 
-#if !DEDICATED
 namespace {
 // Typed settings commands only expose names registered by SettingsManager. Setters still
 // store equal values but publish the setting-change event only when the value changes.
@@ -912,20 +911,23 @@ private: T m_returnValue; \
 }; \
 static Settings_##method s_settings_##method;
 
+#if !DEDICATED
 SETTINGS_SET_BINDING(boolSet, bool, boolGet, boolSet, false)
+#endif
 SETTINGS_SET_BINDING(intSet, int, intGet, intSet, -1)
 SETTINGS_SET_BINDING(floatSet, float, floatGet, floatSet, -1.0f)
 SETTINGS_SET_BINDING(U32Set, U32, U32Get, U32Set, 0u)
 SETTINGS_GET_BINDING(stringGet, std::string, stringGet, std::string("UnSet"))
 SETTINGS_GET_BINDING(boolGet, bool, boolGet, false)
 SETTINGS_GET_BINDING(intGet, int, intGet, -1)
+#if !DEDICATED
 SETTINGS_GET_BINDING(floatGet, float, floatGet, -1.0f)
+#endif
 SETTINGS_GET_BINDING(U32Get, U32, U32Get, 0u)
 
 #undef SETTINGS_SET_BINDING
 #undef SETTINGS_GET_BINDING
 } // namespace
-#endif
 
 BF2_CONSOLE_OBJECT("FileManager", 2, 0)
 

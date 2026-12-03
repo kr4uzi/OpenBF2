@@ -103,7 +103,7 @@ struct CollisionTestCuller
         }
         const Vec3& p = object->getAbsolutePosition();
         // ELF 0x08372B03..0x08372BA2: FSTS spills do not pop/reload the
-        // differences. Products and (y*y+x*x)+z*z remain extended through FCOM.
+        // differences. Products and (y*y+x*x)+z*z remain extended through FUCOMI.
         const Real dx = sub(wide(p.x), wide(m_cameraPosition.x));
         const Real dy = sub(wide(p.y), wide(m_cameraPosition.y));
         const Real dz = sub(wide(p.z), wide(m_cameraPosition.z));
@@ -113,10 +113,10 @@ struct CollisionTestCuller
         {
             threshold = mul(wide(s_cullMinRadius), wide(s_cullMinRadius));
             // FCMOVBE selects the stored radius also for unordered comparisons.
-            if (!greater(threshold, wide(m_radiusSq)))
+            if (!quietGreater(threshold, wide(m_radiusSq)))
                 threshold = wide(m_radiusSq);
         }
-        return greater(distance, threshold);
+        return quietGreater(distance, threshold);
 #else
         if (radius > 0.0f)
         {

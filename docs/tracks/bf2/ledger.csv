@@ -20009,56 +20009,56 @@ bf2,0x083e84b0,174,dice::hfe::(anonymous namespace)::ConsoleClass151::getObjectR
 bf2,0x083e8560,7,dice::hfe::(anonymous namespace)::ConsoleClass151::checkObjectRange(bool),Code/BF2/Sound/BfSound.cpp,done,59185024,BfSound.cpp,game,,0,console-binding
 bf2,0x083e8570,462,"dice::hfe::(anonymous namespace)::ConsoleClass151::setArgFromString(int, std::string const&)",Code/BF2/Sound/BfSound.cpp,done,59185024,BfSound.cpp,game,,0,console-binding
 bf2,0x083e8740,104,dice::hfe::(anonymous namespace)::ConsoleClass151::executeObjectMethod(),Code/BF2/Sound/BfSound.cpp,done,59185024,BfSound.cpp,game,,0,console-binding
-bf2,0x083e87b0,21,dice::hfe::(anonymous namespace)::ConsoleClass159::~ConsoleClass159(),Code/BF2/Sound/BfSound.cpp,done,59185024,BfSound.cpp,game,,0,console-name
-bf2,0x083e87d0,14,dice::hfe::(anonymous namespace)::ConsoleClass159::~ConsoleClass159(),Code/BF2/Sound/BfSound.cpp,done,59185024,BfSound.cpp,game,,0,console-name
-bf2,0x083e87e0,474,dice::hfe::(anonymous namespace)::ConsoleClass159::getReturnValueAsString() const,Code/BF2/Sound/BfSound.cpp,done,59185024,BfSound.cpp,game,,0,console-name
-bf2,0x083e89c0,23,dice::hfe::(anonymous namespace)::ConsoleClass159::isObjectActive() const,Code/BF2/Sound/BfSound.cpp,done,59185024,BfSound.cpp,game,,0,console-name
-bf2,0x083e89e0,7,dice::hfe::(anonymous namespace)::ConsoleClass159::objectHasRange() const,Code/BF2/Sound/BfSound.cpp,done,59185024,BfSound.cpp,game,,0,console-name
-bf2,0x083e89f0,23,dice::hfe::(anonymous namespace)::ConsoleClass159::getObjectRange() const,Code/BF2/Sound/BfSound.cpp,done,59185024,BfSound.cpp,game,,0,console-name
-bf2,0x083e8a10,174,dice::hfe::(anonymous namespace)::ConsoleClass159::getObjectRangeAsString() const,Code/BF2/Sound/BfSound.cpp,done,59185024,BfSound.cpp,game,,0,console-name
-bf2,0x083e8ac0,7,dice::hfe::(anonymous namespace)::ConsoleClass159::checkObjectRange(bool),Code/BF2/Sound/BfSound.cpp,done,59185024,BfSound.cpp,game,,0,console-name
-bf2,0x083e8ad0,462,"dice::hfe::(anonymous namespace)::ConsoleClass159::setArgFromString(int, std::string const&)",Code/BF2/Sound/BfSound.cpp,done,59185024,BfSound.cpp,game,,0,console-name
-bf2,0x083e8ca0,104,dice::hfe::(anonymous namespace)::ConsoleClass159::executeObjectMethod(),Code/BF2/Sound/BfSound.cpp,done,59185024,BfSound.cpp,game,,0,console-name
-bf2,0x083e8d10,21,dice::hfe::(anonymous namespace)::ConsoleClass160::~ConsoleClass160(),Code/BF2/Sound/BfSound.cpp,done,59185024,BfSound.cpp,game,,0,console-name
-bf2,0x083e8d30,14,dice::hfe::(anonymous namespace)::ConsoleClass160::~ConsoleClass160(),Code/BF2/Sound/BfSound.cpp,done,59185024,BfSound.cpp,game,,0,console-name
-bf2,0x083e8d40,474,dice::hfe::(anonymous namespace)::ConsoleClass160::getReturnValueAsString() const,Code/BF2/Sound/BfSound.cpp,done,59185024,BfSound.cpp,game,,0,console-name
-bf2,0x083e8f20,23,dice::hfe::(anonymous namespace)::ConsoleClass160::isObjectActive() const,Code/BF2/Sound/BfSound.cpp,done,59185024,BfSound.cpp,game,,0,console-name
-bf2,0x083e8f40,7,dice::hfe::(anonymous namespace)::ConsoleClass160::objectHasRange() const,Code/BF2/Sound/BfSound.cpp,done,59185024,BfSound.cpp,game,,0,console-name
-bf2,0x083e8f50,23,dice::hfe::(anonymous namespace)::ConsoleClass160::getObjectRange() const,Code/BF2/Sound/BfSound.cpp,done,59185024,BfSound.cpp,game,,0,console-name
-bf2,0x083e8f70,174,dice::hfe::(anonymous namespace)::ConsoleClass160::getObjectRangeAsString() const,Code/BF2/Sound/BfSound.cpp,done,59185024,BfSound.cpp,game,,0,console-name
-bf2,0x083e9020,7,dice::hfe::(anonymous namespace)::ConsoleClass160::checkObjectRange(bool),Code/BF2/Sound/BfSound.cpp,done,59185024,BfSound.cpp,game,,0,console-name
-bf2,0x083e9030,462,"dice::hfe::(anonymous namespace)::ConsoleClass160::setArgFromString(int, std::string const&)",Code/BF2/Sound/BfSound.cpp,done,59185024,BfSound.cpp,game,,0,console-name
-bf2,0x083e9200,104,dice::hfe::(anonymous namespace)::ConsoleClass160::executeObjectMethod(),Code/BF2/Sound/BfSound.cpp,done,59185024,BfSound.cpp,game,,0,console-name
-bf2,0x083e9270,21,dice::hfe::(anonymous namespace)::ConsoleClass161::~ConsoleClass161(),Code/BF2/Sound/BfSound.cpp,done,59185024,BfSound.cpp,game,,0,console-name
-bf2,0x083e9290,14,dice::hfe::(anonymous namespace)::ConsoleClass161::~ConsoleClass161(),Code/BF2/Sound/BfSound.cpp,done,59185024,BfSound.cpp,game,,0,console-name
-bf2,0x083e92a0,474,dice::hfe::(anonymous namespace)::ConsoleClass161::getReturnValueAsString() const,Code/BF2/Sound/BfSound.cpp,done,59185024,BfSound.cpp,game,,0,console-name
-bf2,0x083e9480,23,dice::hfe::(anonymous namespace)::ConsoleClass161::isObjectActive() const,Code/BF2/Sound/BfSound.cpp,done,59185024,BfSound.cpp,game,,0,console-name
-bf2,0x083e94a0,7,dice::hfe::(anonymous namespace)::ConsoleClass161::objectHasRange() const,Code/BF2/Sound/BfSound.cpp,done,59185024,BfSound.cpp,game,,0,console-name
-bf2,0x083e94b0,23,dice::hfe::(anonymous namespace)::ConsoleClass161::getObjectRange() const,Code/BF2/Sound/BfSound.cpp,done,59185024,BfSound.cpp,game,,0,console-name
-bf2,0x083e94d0,174,dice::hfe::(anonymous namespace)::ConsoleClass161::getObjectRangeAsString() const,Code/BF2/Sound/BfSound.cpp,done,59185024,BfSound.cpp,game,,0,console-name
-bf2,0x083e9580,7,dice::hfe::(anonymous namespace)::ConsoleClass161::checkObjectRange(bool),Code/BF2/Sound/BfSound.cpp,done,59185024,BfSound.cpp,game,,0,console-name
-bf2,0x083e9590,462,"dice::hfe::(anonymous namespace)::ConsoleClass161::setArgFromString(int, std::string const&)",Code/BF2/Sound/BfSound.cpp,done,59185024,BfSound.cpp,game,,0,console-name
-bf2,0x083e9760,104,dice::hfe::(anonymous namespace)::ConsoleClass161::executeObjectMethod(),Code/BF2/Sound/BfSound.cpp,done,59185024,BfSound.cpp,game,,0,console-name
-bf2,0x083e97d0,21,dice::hfe::(anonymous namespace)::ConsoleClass162::~ConsoleClass162(),Code/BF2/Sound/BfSound.cpp,done,bf99d466,BfSound.cpp,game,,0,console-name
-bf2,0x083e97f0,14,dice::hfe::(anonymous namespace)::ConsoleClass162::~ConsoleClass162(),Code/BF2/Sound/BfSound.cpp,done,bf99d466,BfSound.cpp,game,,0,console-name
-bf2,0x083e9800,33,dice::hfe::(anonymous namespace)::ConsoleClass162::getReturnValueAsString() const,Code/BF2/Sound/BfSound.cpp,done,bf99d466,BfSound.cpp,game,,0,console-name
-bf2,0x083e9830,23,dice::hfe::(anonymous namespace)::ConsoleClass162::isObjectActive() const,Code/BF2/Sound/BfSound.cpp,done,bf99d466,BfSound.cpp,game,,0,console-name
-bf2,0x083e9850,7,dice::hfe::(anonymous namespace)::ConsoleClass162::objectHasRange() const,Code/BF2/Sound/BfSound.cpp,done,bf99d466,BfSound.cpp,game,,0,console-name
-bf2,0x083e9860,23,dice::hfe::(anonymous namespace)::ConsoleClass162::getObjectRange() const,Code/BF2/Sound/BfSound.cpp,done,bf99d466,BfSound.cpp,game,,0,console-name
-bf2,0x083e9880,174,dice::hfe::(anonymous namespace)::ConsoleClass162::getObjectRangeAsString() const,Code/BF2/Sound/BfSound.cpp,done,bf99d466,BfSound.cpp,game,,0,console-name
-bf2,0x083e9930,7,dice::hfe::(anonymous namespace)::ConsoleClass162::checkObjectRange(bool),Code/BF2/Sound/BfSound.cpp,done,bf99d466,BfSound.cpp,game,,0,console-name
-bf2,0x083e9940,5,"dice::hfe::(anonymous namespace)::ConsoleClass162::setArgFromString(int, std::string const&)",Code/BF2/Sound/BfSound.cpp,done,bf99d466,BfSound.cpp,game,,0,console-name
-bf2,0x083e9950,44,dice::hfe::(anonymous namespace)::ConsoleClass162::executeObjectMethod(),Code/BF2/Sound/BfSound.cpp,done,bf99d466,BfSound.cpp,game,,0,console-name
-bf2,0x083e9980,21,dice::hfe::(anonymous namespace)::ConsoleClass163::~ConsoleClass163(),Code/BF2/Sound/BfSound.cpp,done,59185024,BfSound.cpp,game,,0,console-name
-bf2,0x083e99a0,14,dice::hfe::(anonymous namespace)::ConsoleClass163::~ConsoleClass163(),Code/BF2/Sound/BfSound.cpp,done,59185024,BfSound.cpp,game,,0,console-name
-bf2,0x083e99b0,475,dice::hfe::(anonymous namespace)::ConsoleClass163::getReturnValueAsString() const,Code/BF2/Sound/BfSound.cpp,done,59185024,BfSound.cpp,game,,0,console-name
-bf2,0x083e9b90,23,dice::hfe::(anonymous namespace)::ConsoleClass163::isObjectActive() const,Code/BF2/Sound/BfSound.cpp,done,59185024,BfSound.cpp,game,,0,console-name
-bf2,0x083e9bb0,7,dice::hfe::(anonymous namespace)::ConsoleClass163::objectHasRange() const,Code/BF2/Sound/BfSound.cpp,done,59185024,BfSound.cpp,game,,0,console-name
-bf2,0x083e9bc0,23,dice::hfe::(anonymous namespace)::ConsoleClass163::getObjectRange() const,Code/BF2/Sound/BfSound.cpp,done,59185024,BfSound.cpp,game,,0,console-name
-bf2,0x083e9be0,174,dice::hfe::(anonymous namespace)::ConsoleClass163::getObjectRangeAsString() const,Code/BF2/Sound/BfSound.cpp,done,59185024,BfSound.cpp,game,,0,console-name
-bf2,0x083e9c90,7,dice::hfe::(anonymous namespace)::ConsoleClass163::checkObjectRange(bool),Code/BF2/Sound/BfSound.cpp,done,59185024,BfSound.cpp,game,,0,console-name
-bf2,0x083e9ca0,462,"dice::hfe::(anonymous namespace)::ConsoleClass163::setArgFromString(int, std::string const&)",Code/BF2/Sound/BfSound.cpp,done,59185024,BfSound.cpp,game,,0,console-name
-bf2,0x083e9e70,117,dice::hfe::(anonymous namespace)::ConsoleClass163::executeObjectMethod(),Code/BF2/Sound/BfSound.cpp,done,59185024,BfSound.cpp,game,,0,console-name
+bf2,0x083e87b0,21,dice::hfe::(anonymous namespace)::ConsoleClass159::~ConsoleClass159(),Code/BF2/Sound/BfSound.cpp,done,59185024,BfSound.cpp,game,,0,console-binding
+bf2,0x083e87d0,14,dice::hfe::(anonymous namespace)::ConsoleClass159::~ConsoleClass159(),Code/BF2/Sound/BfSound.cpp,done,59185024,BfSound.cpp,game,,0,console-binding
+bf2,0x083e87e0,474,dice::hfe::(anonymous namespace)::ConsoleClass159::getReturnValueAsString() const,Code/BF2/Sound/BfSound.cpp,done,59185024,BfSound.cpp,game,,0,console-binding
+bf2,0x083e89c0,23,dice::hfe::(anonymous namespace)::ConsoleClass159::isObjectActive() const,Code/BF2/Sound/BfSound.cpp,done,59185024,BfSound.cpp,game,,0,console-binding
+bf2,0x083e89e0,7,dice::hfe::(anonymous namespace)::ConsoleClass159::objectHasRange() const,Code/BF2/Sound/BfSound.cpp,done,59185024,BfSound.cpp,game,,0,console-binding
+bf2,0x083e89f0,23,dice::hfe::(anonymous namespace)::ConsoleClass159::getObjectRange() const,Code/BF2/Sound/BfSound.cpp,done,59185024,BfSound.cpp,game,,0,console-binding
+bf2,0x083e8a10,174,dice::hfe::(anonymous namespace)::ConsoleClass159::getObjectRangeAsString() const,Code/BF2/Sound/BfSound.cpp,done,59185024,BfSound.cpp,game,,0,console-binding
+bf2,0x083e8ac0,7,dice::hfe::(anonymous namespace)::ConsoleClass159::checkObjectRange(bool),Code/BF2/Sound/BfSound.cpp,done,59185024,BfSound.cpp,game,,0,console-binding
+bf2,0x083e8ad0,462,"dice::hfe::(anonymous namespace)::ConsoleClass159::setArgFromString(int, std::string const&)",Code/BF2/Sound/BfSound.cpp,done,59185024,BfSound.cpp,game,,0,console-binding
+bf2,0x083e8ca0,104,dice::hfe::(anonymous namespace)::ConsoleClass159::executeObjectMethod(),Code/BF2/Sound/BfSound.cpp,done,59185024,BfSound.cpp,game,,0,console-binding
+bf2,0x083e8d10,21,dice::hfe::(anonymous namespace)::ConsoleClass160::~ConsoleClass160(),Code/BF2/Sound/BfSound.cpp,done,59185024,BfSound.cpp,game,,0,console-binding
+bf2,0x083e8d30,14,dice::hfe::(anonymous namespace)::ConsoleClass160::~ConsoleClass160(),Code/BF2/Sound/BfSound.cpp,done,59185024,BfSound.cpp,game,,0,console-binding
+bf2,0x083e8d40,474,dice::hfe::(anonymous namespace)::ConsoleClass160::getReturnValueAsString() const,Code/BF2/Sound/BfSound.cpp,done,59185024,BfSound.cpp,game,,0,console-binding
+bf2,0x083e8f20,23,dice::hfe::(anonymous namespace)::ConsoleClass160::isObjectActive() const,Code/BF2/Sound/BfSound.cpp,done,59185024,BfSound.cpp,game,,0,console-binding
+bf2,0x083e8f40,7,dice::hfe::(anonymous namespace)::ConsoleClass160::objectHasRange() const,Code/BF2/Sound/BfSound.cpp,done,59185024,BfSound.cpp,game,,0,console-binding
+bf2,0x083e8f50,23,dice::hfe::(anonymous namespace)::ConsoleClass160::getObjectRange() const,Code/BF2/Sound/BfSound.cpp,done,59185024,BfSound.cpp,game,,0,console-binding
+bf2,0x083e8f70,174,dice::hfe::(anonymous namespace)::ConsoleClass160::getObjectRangeAsString() const,Code/BF2/Sound/BfSound.cpp,done,59185024,BfSound.cpp,game,,0,console-binding
+bf2,0x083e9020,7,dice::hfe::(anonymous namespace)::ConsoleClass160::checkObjectRange(bool),Code/BF2/Sound/BfSound.cpp,done,59185024,BfSound.cpp,game,,0,console-binding
+bf2,0x083e9030,462,"dice::hfe::(anonymous namespace)::ConsoleClass160::setArgFromString(int, std::string const&)",Code/BF2/Sound/BfSound.cpp,done,59185024,BfSound.cpp,game,,0,console-binding
+bf2,0x083e9200,104,dice::hfe::(anonymous namespace)::ConsoleClass160::executeObjectMethod(),Code/BF2/Sound/BfSound.cpp,done,59185024,BfSound.cpp,game,,0,console-binding
+bf2,0x083e9270,21,dice::hfe::(anonymous namespace)::ConsoleClass161::~ConsoleClass161(),Code/BF2/Sound/BfSound.cpp,done,59185024,BfSound.cpp,game,,0,console-binding
+bf2,0x083e9290,14,dice::hfe::(anonymous namespace)::ConsoleClass161::~ConsoleClass161(),Code/BF2/Sound/BfSound.cpp,done,59185024,BfSound.cpp,game,,0,console-binding
+bf2,0x083e92a0,474,dice::hfe::(anonymous namespace)::ConsoleClass161::getReturnValueAsString() const,Code/BF2/Sound/BfSound.cpp,done,59185024,BfSound.cpp,game,,0,console-binding
+bf2,0x083e9480,23,dice::hfe::(anonymous namespace)::ConsoleClass161::isObjectActive() const,Code/BF2/Sound/BfSound.cpp,done,59185024,BfSound.cpp,game,,0,console-binding
+bf2,0x083e94a0,7,dice::hfe::(anonymous namespace)::ConsoleClass161::objectHasRange() const,Code/BF2/Sound/BfSound.cpp,done,59185024,BfSound.cpp,game,,0,console-binding
+bf2,0x083e94b0,23,dice::hfe::(anonymous namespace)::ConsoleClass161::getObjectRange() const,Code/BF2/Sound/BfSound.cpp,done,59185024,BfSound.cpp,game,,0,console-binding
+bf2,0x083e94d0,174,dice::hfe::(anonymous namespace)::ConsoleClass161::getObjectRangeAsString() const,Code/BF2/Sound/BfSound.cpp,done,59185024,BfSound.cpp,game,,0,console-binding
+bf2,0x083e9580,7,dice::hfe::(anonymous namespace)::ConsoleClass161::checkObjectRange(bool),Code/BF2/Sound/BfSound.cpp,done,59185024,BfSound.cpp,game,,0,console-binding
+bf2,0x083e9590,462,"dice::hfe::(anonymous namespace)::ConsoleClass161::setArgFromString(int, std::string const&)",Code/BF2/Sound/BfSound.cpp,done,59185024,BfSound.cpp,game,,0,console-binding
+bf2,0x083e9760,104,dice::hfe::(anonymous namespace)::ConsoleClass161::executeObjectMethod(),Code/BF2/Sound/BfSound.cpp,done,59185024,BfSound.cpp,game,,0,console-binding
+bf2,0x083e97d0,21,dice::hfe::(anonymous namespace)::ConsoleClass162::~ConsoleClass162(),Code/BF2/Sound/BfSound.cpp,done,bf99d466,BfSound.cpp,game,,0,console-binding
+bf2,0x083e97f0,14,dice::hfe::(anonymous namespace)::ConsoleClass162::~ConsoleClass162(),Code/BF2/Sound/BfSound.cpp,done,bf99d466,BfSound.cpp,game,,0,console-binding
+bf2,0x083e9800,33,dice::hfe::(anonymous namespace)::ConsoleClass162::getReturnValueAsString() const,Code/BF2/Sound/BfSound.cpp,done,bf99d466,BfSound.cpp,game,,0,console-binding
+bf2,0x083e9830,23,dice::hfe::(anonymous namespace)::ConsoleClass162::isObjectActive() const,Code/BF2/Sound/BfSound.cpp,done,bf99d466,BfSound.cpp,game,,0,console-binding
+bf2,0x083e9850,7,dice::hfe::(anonymous namespace)::ConsoleClass162::objectHasRange() const,Code/BF2/Sound/BfSound.cpp,done,bf99d466,BfSound.cpp,game,,0,console-binding
+bf2,0x083e9860,23,dice::hfe::(anonymous namespace)::ConsoleClass162::getObjectRange() const,Code/BF2/Sound/BfSound.cpp,done,bf99d466,BfSound.cpp,game,,0,console-binding
+bf2,0x083e9880,174,dice::hfe::(anonymous namespace)::ConsoleClass162::getObjectRangeAsString() const,Code/BF2/Sound/BfSound.cpp,done,bf99d466,BfSound.cpp,game,,0,console-binding
+bf2,0x083e9930,7,dice::hfe::(anonymous namespace)::ConsoleClass162::checkObjectRange(bool),Code/BF2/Sound/BfSound.cpp,done,bf99d466,BfSound.cpp,game,,0,console-binding
+bf2,0x083e9940,5,"dice::hfe::(anonymous namespace)::ConsoleClass162::setArgFromString(int, std::string const&)",Code/BF2/Sound/BfSound.cpp,done,bf99d466,BfSound.cpp,game,,0,console-binding
+bf2,0x083e9950,44,dice::hfe::(anonymous namespace)::ConsoleClass162::executeObjectMethod(),Code/BF2/Sound/BfSound.cpp,done,bf99d466,BfSound.cpp,game,,0,console-binding
+bf2,0x083e9980,21,dice::hfe::(anonymous namespace)::ConsoleClass163::~ConsoleClass163(),Code/BF2/Sound/BfSound.cpp,done,59185024,BfSound.cpp,game,,0,console-binding
+bf2,0x083e99a0,14,dice::hfe::(anonymous namespace)::ConsoleClass163::~ConsoleClass163(),Code/BF2/Sound/BfSound.cpp,done,59185024,BfSound.cpp,game,,0,console-binding
+bf2,0x083e99b0,475,dice::hfe::(anonymous namespace)::ConsoleClass163::getReturnValueAsString() const,Code/BF2/Sound/BfSound.cpp,done,59185024,BfSound.cpp,game,,0,console-binding
+bf2,0x083e9b90,23,dice::hfe::(anonymous namespace)::ConsoleClass163::isObjectActive() const,Code/BF2/Sound/BfSound.cpp,done,59185024,BfSound.cpp,game,,0,console-binding
+bf2,0x083e9bb0,7,dice::hfe::(anonymous namespace)::ConsoleClass163::objectHasRange() const,Code/BF2/Sound/BfSound.cpp,done,59185024,BfSound.cpp,game,,0,console-binding
+bf2,0x083e9bc0,23,dice::hfe::(anonymous namespace)::ConsoleClass163::getObjectRange() const,Code/BF2/Sound/BfSound.cpp,done,59185024,BfSound.cpp,game,,0,console-binding
+bf2,0x083e9be0,174,dice::hfe::(anonymous namespace)::ConsoleClass163::getObjectRangeAsString() const,Code/BF2/Sound/BfSound.cpp,done,59185024,BfSound.cpp,game,,0,console-binding
+bf2,0x083e9c90,7,dice::hfe::(anonymous namespace)::ConsoleClass163::checkObjectRange(bool),Code/BF2/Sound/BfSound.cpp,done,59185024,BfSound.cpp,game,,0,console-binding
+bf2,0x083e9ca0,462,"dice::hfe::(anonymous namespace)::ConsoleClass163::setArgFromString(int, std::string const&)",Code/BF2/Sound/BfSound.cpp,done,59185024,BfSound.cpp,game,,0,console-binding
+bf2,0x083e9e70,117,dice::hfe::(anonymous namespace)::ConsoleClass163::executeObjectMethod(),Code/BF2/Sound/BfSound.cpp,done,59185024,BfSound.cpp,game,,0,console-binding
 bf2,0x083e9ef0,21,dice::hfe::(anonymous namespace)::ConsoleClass165::~ConsoleClass165(),Code/BF2/Sound/BfSound.cpp,done,bf99d466,BfSound.cpp,game,,0,console-name
 bf2,0x083e9f10,14,dice::hfe::(anonymous namespace)::ConsoleClass165::~ConsoleClass165(),Code/BF2/Sound/BfSound.cpp,done,bf99d466,BfSound.cpp,game,,0,console-name
 bf2,0x083e9f20,33,dice::hfe::(anonymous namespace)::ConsoleClass165::getReturnValueAsString() const,Code/BF2/Sound/BfSound.cpp,done,bf99d466,BfSound.cpp,game,,0,console-name

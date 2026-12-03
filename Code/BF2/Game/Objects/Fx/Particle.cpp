@@ -8,6 +8,7 @@
 #endif
 #include "../../../Geom/IScaleable.h"
 #include "Particle.h"
+#include "../../../Core/RandomSample.h"
 #include "ParticleTemplate.h"
 #include "Emitter.h"                               // fx2_emitter's world::Emitter (playParticleCollisionSound)
 #include "../GeometryPartAccess.h"                 // geometry_part::count / setTransform / slot
@@ -43,7 +44,7 @@ int Particle::mNoParticlesDebug = 0;
 
 namespace {
 
-// the RandomDistribution sampler, client order
+// The RandomDistribution sampler, with each image's sign-draw order.
 // BF2.exe 0x5E74B0 (121 B) on the process-global Random (ds:977F88; the ELF's Rand 0x8ABBCB0, this
 // tree's Rand): when `relative` is set it draws the sign first - u <= 0.5 (compared as a double
 // 0.5) gives -1 - and only then 0x5E7450 draws the value; the product is the result. [PLATFORM] The
@@ -58,10 +59,12 @@ float unitRandom()
          * 0.000000059604645f;
 }
 
-float sampleDistribution(const RandomDistribution& distribution)
+RandomSample sampleDistribution(const RandomDistribution& distribution)
 {
+#if !DEDICATED
     const float sign = (distribution.relative && unitRandom() <= 0.5f) ? -1.0f : 1.0f;
-    float value;
+#endif
+    RandomSample value;
     switch (distribution.distribution)                 // `cmp eax, 3; ja` -> 0.0
     {
     case CRD_NONE:
@@ -75,13 +78,27 @@ float sampleDistribution(const RandomDistribution& distribution)
                                      * distribution.value));
         break;
     case CRD_NORMAL:                                   // (getNormal) * variation + value
+#if DEDICATED
+        value = normalSample(Rand, distribution.value, distribution.variation);
+#else
         value = Rand.getNormal() * distribution.variation + distribution.value;
+#endif
         break;
     default:
         value = 0.0f;
         break;
     }
+#if DEDICATED
+    // ELF 0x082060B6..0x0820612C (C1 +0x1230): store before the relative sign draw.
+    if (distribution.relative)
+    {
+        const float rounded = bf2x87::store(value);
+        return bf2x87::wide(unitRandom() <= 0.5f ? -rounded : rounded);
+    }
+    return value;
+#else
     return value * sign;
+#endif
 }
 
 // the transparency graph
@@ -191,18 +208,25 @@ Particle::Particle(const ParticleTemplate* objectTemplate)
     // ) and nothing ever writes or reads it. Kept: the shipped body has it.
     std::string unused;
 
-    m_timeToLive = sampleDistribution(objectTemplate->m_timeToLive);     // template +0xB4 / PE +0x114
-    if (m_timeToLive < 0.0f)                       // ELF `fucompi; ja` / PE `fcomp; test ah,5; jp`
+    const RandomSample lifetime = sampleDistribution(objectTemplate->m_timeToLive);
+#if DEDICATED
+    const bool negativeLifetime = bf2x87::quietLess(lifetime, bf2x87::wide(0.0f));
+    m_timeToLive = bf2x87::store(lifetime); // ELF 0x08206134/36: compare, then store.
+    if (negativeLifetime)
+#else
+    m_timeToLive = lifetime;
+    if (m_timeToLive < 0.0f)
+#endif
     {
         // Debug type 6 - aborts in this tree. See the file header: unreachable with stock content.
         Debug(DebugTypeError, kParticleFile, 79, "")
             << "mTimeToLive should be positive for particles";
         m_timeToLive = 0.5f;
     }
-    m_size            = sampleDistribution(objectTemplate->m_size);             // +0xC8 +0x128
-    m_transparency    = sampleDistribution(objectTemplate->m_transparency);     // +0xDC +0x13C
-    m_gravityModifier = sampleDistribution(objectTemplate->m_gravityModifier);  // +0xF0 +0x150
-    m_drag            = sampleDistribution(objectTemplate->m_drag);             // +0x104 +0x164
+    m_size            = static_cast<float>(sampleDistribution(objectTemplate->m_size));
+    m_transparency    = static_cast<float>(sampleDistribution(objectTemplate->m_transparency));
+    m_gravityModifier = static_cast<float>(sampleDistribution(objectTemplate->m_gravityModifier));
+    m_drag            = static_cast<float>(sampleDistribution(objectTemplate->m_drag));
 
     // OFHasMobilePhysics | OFHasUpdates | OFHasFrameUpdates. Both images call Object::updateFlags
     // directly (ELF 0x8206468, PE 0x649E19 -> 0x71D680), not through the table.
@@ -327,6 +351,13 @@ void Particle::init()
         {
             // [PLATFORM] BF2.exe multiplies the x87 sample by the count (fimul), floors it as a
             // double (msvcr71 floor) and truncates; the ELF uses floorf on the float product.
+#if DEDICATED
+            // ELF 0x08208782..0x0820879E: multiply ST(0) by the integer count,
+            // store the float product for floorf, then truncate its result.
+            const float product = bf2x87::store(bf2x87::mul(
+                sampleDistribution(partDistribution), bf2x87::wide(partCount)));
+            const int part = bf2x87::toIntTruncate(bf2x87::wide(std::floor(product)));
+#else
             const float sample = sampleDistribution(partDistribution);
 #if (defined(__APPLE__) || defined(BF2_NATIVE_X87))
             const int part = bf2x87::toIntTruncate(std::floor(static_cast<double>(sample)
@@ -334,6 +365,7 @@ void Particle::init()
 #else
             const int part = static_cast<int>(std::floor(static_cast<double>(sample)
                                                          * static_cast<double>(partCount)));
+#endif
 #endif
             m_geometryPart = part;
             m_assignedGeometryPart = part;

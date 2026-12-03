@@ -80,6 +80,12 @@ int main()
     const float nan = std::numeric_limits<float>::quiet_NaN();
     const float inf = std::numeric_limits<float>::infinity();
     const float large = std::numeric_limits<float>::max();
+    // ELF FUCOMI/FUCOMPI at 0x08166ECE / 0x08372B52: quiet NaN -> unordered,
+    // without FCOM's FE_INVALID. The input load is already quiet.
+    const auto quietNan = wide(nan);
+    std::feclearexcept(FE_ALL_EXCEPT);
+    CHECK(!quietGreater(quietNan, wide(1)) && !quietLess(quietNan, wide(1)));
+    CHECK(!std::fetestexcept(FE_INVALID));
     const float samples[] = {nan,0.0f,-0.0f,inf,-inf,0.5f,-0.5f,1.5f,2.5f,large,-large};
 
     // FISTP invalid produces the signed minimum, never a C++ out-of-range cast.

@@ -1278,13 +1278,12 @@ BF2_CONSOLE_PROPERTY_FN_RANGED_T(globalEffectLevel, float, soundTemplate() != 0 
 BF2_CONSOLE_PROPERTY_FN(volumeGroup, int, soundTemplate() != 0 && soundImpl() != 0,
                         soundImpl()->getVolumeGroup(), soundImpl()->setVolumeGroup, kBfSoundConsoleTag)
 
-#if !DEDICATED
 namespace {
 
 inline bool facadeActive() { return g_bfSound != 0; }
 inline bool engineActive() { return getSoundEngineAccess() != 0; }
 
-void consoleRemoveAllTriggers()                              { g_bfSound->engine()->removeAllTriggers(); }
+void consoleRemoveAllTriggers()                              { getSoundEngineAccess()->removeAllTriggers(); }
 void consoleAddSound(const std::string& name)                { g_bfSound->addSound(name); }
 void consolePlaySound(const std::string& name)               { g_bfSound->playSound(name); }
 void consoleStopSound(const std::string& name)               { g_bfSound->stopSound(name); }
@@ -1449,7 +1448,7 @@ public:
     {
         if (m_argCount != 0) return;
         m_hasReturnValue = false;
-        g_bfSound->engine()->playMusic();
+        getSoundEngineAccess()->playMusic();
     }
     virtual void setArgFromString(int, const std::string&) {}
 };
@@ -1464,7 +1463,7 @@ public:
     {
         if (m_argCount != 1) return;
         m_hasReturnValue = false;
-        g_bfSound->engine()->stopMusic(BF2_CC_ARG(float, 0));
+        getSoundEngineAccess()->stopMusic(BF2_CC_ARG(float, 0));
     }
     virtual void setArgFromString(int index, const std::string& value) { BF2_CC_CONVERT(float, 1) }
 };
@@ -1488,14 +1487,14 @@ public:
 // Register engine properties before facade properties.
 BF2_CONSOLE_OBJECT("Sound", 2, 17)
 BF2_CONSOLE_PROPERTY_FN(masterVolume, float, engineActive(),
-                        g_bfSound->engine()->getMasterVolume(), g_bfSound->engine()->setMasterVolume, kBfSoundConsoleTag)
+                        getSoundEngineAccess()->getMasterVolume(), getSoundEngineAccess()->setMasterVolume, kBfSoundConsoleTag)
 BF2_CONSOLE_PROPERTY_FN(listenerReverb, float, engineActive(),
-                        g_bfSound->engine()->getListenerReverb(), g_bfSound->engine()->setListenerReverb, kBfSoundConsoleTag)
+                        getSoundEngineAccess()->getListenerReverb(), getSoundEngineAccess()->setListenerReverb, kBfSoundConsoleTag)
 BF2_CONSOLE_PROPERTY_FN(dopplerEffect, float, engineActive(),
-                        g_bfSound->engine()->getDopplerEffect(), g_bfSound->engine()->setDopplerEffect, kBfSoundConsoleTag)
+                        getSoundEngineAccess()->getDopplerEffect(), getSoundEngineAccess()->setDopplerEffect, kBfSoundConsoleTag)
 BF2_CONSOLE_METHOD_0_ACTIVE(removeAllTriggers, consoleRemoveAllTriggers, engineActive(), kBfSoundConsoleTag)
 BF2_CONSOLE_PROPERTY_FN(interactiveMode, bool, engineActive(),
-                        g_bfSound->engine()->getInteractiveMode(), g_bfSound->engine()->setInteractiveMode, kBfSoundConsoleTag)
+                        getSoundEngineAccess()->getInteractiveMode(), getSoundEngineAccess()->setInteractiveMode, kBfSoundConsoleTag)
 namespace { SoundInitializeBinding s_soundInitializeBinding; }
 BF2_CONSOLE_METHOD_1_ACTIVE(addSound, consoleAddSound, facadeActive(), std::string, kBfSoundConsoleTag)
 namespace { SoundAddMenuSoundBinding s_soundAddMenuSoundBinding; }
@@ -1518,7 +1517,6 @@ namespace { SoundPlayMusicBinding s_soundPlayMusicBinding; }
 namespace { SoundStopMusicBinding s_soundStopMusicBinding; }
 BF2_CONSOLE_METHOD_2_ACTIVE(setVolumeForGroup, consoleSetVolumeForGroup, facadeActive(), int, float, kBfSoundConsoleTag)
 namespace { SoundGetVolumeForGroupBinding s_soundGetVolumeForGroupBinding; }
-#endif // !DEDICATED
 
 ConsoleObjectList& bfSoundConsoleObjects() { return consoleBindingList(kBfSoundConsoleTag); }
 

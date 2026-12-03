@@ -192,8 +192,10 @@ inline unsigned int lehmerStep(unsigned int x, unsigned int factor)
 {
     // (x * factor) mod (2^31 - 1), the ELF's exact operation order and widths.
     const unsigned int lo = (x & 0xFFFFu) * factor;             // movzx / imul
-    const unsigned int hi = (x >> 16) * factor;                 // shr 16 / imul
-    const int carry = static_cast<int>(lo >> 16) + static_cast<int>(hi);   // lea ebx,[edx+eax]
+    // ELF 0x081C253B uses SHR for the bounded first seed; the second step
+    // uses SAR. Both reachable inputs are below 2^31, so the shifts agree.
+    const int hi = (static_cast<int>(x) >> 16) * static_cast<int>(factor);
+    const int carry = static_cast<int>(lo >> 16) + hi;           // lea ebx,[edx+eax]
     unsigned int r = (lo & 0xFFFFu)
                    + ((static_cast<unsigned int>(carry) & 0x7FFFu) << 16)
                    + static_cast<unsigned int>(carry >> 15);

@@ -9,6 +9,11 @@ import console_defaults as defaults
 
 
 class ConsoleDefaults(unittest.TestCase):
+    def test_handwritten_defaults_at_instance(self):
+        raw = ('BF2_CONSOLE_OBJECT("old", 2, 17)\nclass Binding {};\n'
+               'BF2_CONSOLE_OBJECT("heightmapcluster", 2, 0)\nBinding instance;\n')
+        self.assertEqual((2, 0), defaults.source_values(dict(line=2, instance_line=4), raw))
+
     def test_descending_blocks_and_out_of_line_constructor(self):
         # Synthetic instruction fixture follows the Base initializer's shape
         # (ELF 0x08663D10): initialization branches to the highest block first.
@@ -47,6 +52,16 @@ class ConsoleDefaults(unittest.TestCase):
             self.assertEqual([], defaults.compare([entry], [site], traces, root)[1])
             path.write_text(path.read_text().replace('2, 0)', '2, 14)'))
             self.assertIn('TU-final', defaults.compare([entry], [site], traces, root)[1][0])
+
+    def test_image_exclusion_is_not_a_registered_binding(self):
+        with tempfile.TemporaryDirectory() as root:
+            Path(root, 'Fixture.cpp').write_text('BF2_CONSOLE_OBJECT("Sound", 2, 17)\nBIND()\n')
+            entry = dict(file='Fixture.cpp', source_line=2, tu='Sound.cpp', name='run', prefix='sound',
+                         defaults=('sound', 2, 17), init=10)
+            site = dict(file='Fixture.cpp', line=2, dedicated=False)
+            counts, errors = defaults.compare([entry], [site], {}, root)
+            self.assertEqual(0, counts['Sound.cpp']['dedicated'])
+            self.assertTrue(any('excluded from DEDICATED=1' in error for error in errors))
 
 
 if __name__ == '__main__':

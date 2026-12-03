@@ -1,6 +1,7 @@
 // [TEMP] [CHOSEN, not recovered] Synthetic curves, script lists and renderer inputs.
 // Uses the production dedicated bodies without game startup, files, sockets or content.
 #include "Core/Ids.h"
+#include "Core/RandomSample.h"
 #include "Core/ClassManager.h"
 #include "Core/EventManager.h"
 #include "Game/Objects/Base/SimpleSoundTemplate.h"
@@ -214,6 +215,34 @@ void particleLifecycle(Services& services)
               Rand.m_seed == 0x6227807au && other.m_seed == 77,
               "normal carrier retains the first product and shares the float cache");
         Rand.m_seed = saved;
+    }
+    {
+        // ELF 0x08166CF3/0x08166D2D use SAR for state high halves.
+        // Recorded original 0x08166D70 results, rounded only for this float check.
+        const unsigned int seeds[] = {0x80000000u, 0xffffffffu};
+        const unsigned int expected[] = {0xbf5ee730u, 0x3f777015u};
+        for (unsigned int i = 0; i != 2; ++i)
+        {
+            Random random;
+            random.m_seed = seeds[i];
+            const float value = random.getNormal();
+            unsigned int result;
+            std::memcpy(&result, &value, sizeof(result));
+            check(result == expected[i], "normal generator accepts high-bit seeds with arithmetic shifts");
+            random.getNormal(); // Consume the shared cached float before the next seed.
+        }
+    }
+    {
+        Random random;
+        random.m_seed = 12345;
+        // ELF 0x08166F25..0x08166F31 returns the exact first product
+        // 0x3FE7C56D006F6800 (binary64 carrier); 0x082845AB/AE multiply
+        // by binary32 0.2 and add binary32 -0.1 before the first float store.
+        const float sampled = bf2x87::store(normalSample(random, -0.1f, 0.2f));
+        unsigned int result;
+        std::memcpy(&result, &sampled, sizeof(result));
+        check(result == 0x3d46f14d, "normal distribution keeps the extended return through multiply and add");
+        random.getNormal();
     }
     {
         EffectBundleTemplate t;

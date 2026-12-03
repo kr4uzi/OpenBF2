@@ -11,9 +11,7 @@
 #include "../IGame.h"           // IGame::queryInterface - demo.*'s IGameClient lookup
 #include "../Utility/Vars.h"    // vars.set's receiver - Vars::set(std::string, std::string)
 #include "../../Scene/Object/PlayerManager.h"   // game.radioMessage's sender - the local human
-#if !DEDICATED
 #include "BF2ClientSeams.h"     // BF2Render::toggleFullscreen - game.toggleFullscreen's target
-#endif
 #include <string>
 
 namespace dice {
@@ -143,9 +141,9 @@ BF2_CONSOLE_METHOD_2_STATIC_ACTIVE(sayTeam, gameSayTeam, queryGameServer() != 0,
                                    int, std::string, kGameConsoleTag)
 
 #if !DEDICATED
-// Client Game properties at access level 1. [UNRESOLVED] Dedicated registration
-// of these properties remains split pending executor verification; sayAll/sayTeam
-// remain unbound.
+// Client Game properties at access level 1. Dedicated registration of these two
+// properties is handled on fix/retail-server-console; keep this branch's change
+// limited to toggleFullscreen below.
 BF2_CONSOLE_OBJECT("Game", 1, 0)
 
 // game.lockFps - PE ctor 0x434E10: the ELF's vars.lockFps property (above), under the client's name.
@@ -154,6 +152,7 @@ BF2_CONSOLE_PROPERTY(lockFps, int, ::dice::hfe::bf2Engine, setLockFPS, getLockFP
 // Controls the Alt+Enter gate, initially disabled. Requires a live engine.
 BF2_CONSOLE_PROPERTY(allowToggleFullscreen, bool, ::dice::hfe::bf2Engine, setAllowToggleFullscreen,
                      getAllowToggleFullscreen, kGameConsoleTag)
+#endif
 
 // game.toggleFullscreen - PE ctor 0x435015: type 0, argc 0, "void", static. isObjectActive 0x435067
 // `bf2Engine->bf2Render != 0` - bf2Engine itself NOT tested; executor 0x435076: argc must be 0,
@@ -167,7 +166,6 @@ void gameToggleFullscreen()
 } // namespace
 BF2_CONSOLE_METHOD_0_STATIC_ACTIVE(toggleFullscreen, gameToggleFullscreen,
                                    ::dice::hfe::bf2Engine->getBF2Render() != 0, kGameConsoleTag)
-#endif
 
 // demo.recordDemo / demo.stopRecording - dedicated PE defaults 0x759A2E ("demo", access 1,
 // category 0); ctors 0x411970 / 0x411B40 (vtable off_785498 / off_785528), both file-static and

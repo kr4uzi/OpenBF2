@@ -57,7 +57,7 @@ abort,Code/BF2/Game/Objects/Game/Soldier.cpp,3937,Soldier::updateCameraTransform
 abort,Code/BF2/Game/Objects/Game/Soldier.cpp,4020,Soldier::handlePlayerInput,
 abort,Code/BF2/Game/Objects/Game/Soldier.cpp,4402,Soldier::onEnter,findInverseKinamaticObject(); // [FRONTIER]
 abort,Code/BF2/Game/Objects/Game/TriggerableTarget.cpp,99,TriggerableTarget::initNetworkableComp,
-abort,Code/BF2/Game/Objects/GameLogicComp/ArmorGLComp.cpp,1969,ArmorGLComp::setSoldierIsRevived,
+abort,Code/BF2/Game/Objects/GameLogicComp/ArmorGLComp.cpp,1971,ArmorGLComp::setSoldierIsRevived,
 abort,Code/BF2/Game/Objects/MaskObjectTemplate.cpp,45,MaskObjectTemplate::makeScript,
 abort,Code/BF2/Game/Objects/Networkables/PlayerControlObjectNetworkable.cpp,216,PlayerControlObjectNetworkable::getNetUpdate,
 abort,Code/BF2/IO/Network/NetworkManager.cpp,94,NetworkManager::clear,

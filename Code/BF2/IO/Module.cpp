@@ -1,7 +1,7 @@
 // IO/Module.cpp: original FILE basename attested; directory [INFERRED].
 // Console bindings for the active control map and its manager.
 // The console checks object activity before invoking executors; executors require a live target.
-// Only create and both setAxisScale overloads are available in the dedicated image.
+// ELF 0x08503A90 registers the complete input binding list in the dedicated image.
 // Preserve command spelling, omitted-argument defaults and the declared overload order.
 // [PLATFORM] manager names are passed by value in PE and by const reference in ELF;
 // these typed bindings use the ELF declarations.
@@ -183,7 +183,6 @@ static ConsoleSetInvertAxis s_consoleSetInvertAxis;
 BF2_CONSOLE_METHOD_3_RET_ACTIVE(setAxisScale, inputDevice_setAxisScale, bool, true,
                                 InputDeviceFlags, InputDeviceAxes, float, kControlMapConsoleTag)
 
-#if !DEDICATED
 BF2_CONSOLE_OBJECT("ControlMap", 1, 0)
 // ctor 0x69579F, exec 0x69581C.
 BF2_CONSOLE_METHOD_1_ACTIVE(setActive, consoleSetActive, controlMapManager != 0,
@@ -252,7 +251,6 @@ BF2_CONSOLE_PROPERTY_FN(mouseSensitivity, float, getActiveControlMap() != 0,
 // ctor 0x6978B5, exec 0x697973 - type 1, argc 0..1, returnType "float".
 BF2_CONSOLE_PROPERTY_FN(keyboardSensitivity, float, getActiveControlMap() != 0,
                         consoleGetKeyboardSensitivity(), consoleSetKeyboardSensitivity, kControlMapConsoleTag)
-#endif // !dedicated
 
 // Handed to the console registry by ModuleIO::init (Core/ModuleRegistry.cpp), beside the
 // FileManager list from the same retail translation unit.

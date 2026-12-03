@@ -46,6 +46,7 @@
 #include "../Fx/EffectBundleTemplate.h"              // activate samples the trail template
 #include "../../../Physics/PhysicsUtil.h"            // reset/disabled/reenable launch sequence
 #include "../../../Scene/Object/ObjectManager.h"     // objectManager - resetProjectile's weak targets
+#include "../../../Core/RandomSample.h"
 #include "../../../Scene/Object/ObjectUtil.h"        // world::setNetworkableComp
 #include "../../../Scene/Object/PlayerManager.h"
 #include "../../../Scene/Object/ObjectTypes/Base/ObjectTemplateManager.h"
@@ -68,9 +69,9 @@ float unitRandom(Random& random)
 
 // activate and the trail-template arm both use the process-global generator, not the Random
 // embedded in the distribution. Relative is a second independent draw that chooses the sign.
-float sampleRandomDistribution(const RandomDistribution& distribution)
+RandomSample sampleRandomDistribution(const RandomDistribution& distribution)
 {
-    float sample;
+    RandomSample sample;
     switch (distribution.distribution)
     {
     case CRD_NONE:
@@ -84,15 +85,19 @@ float sampleRandomDistribution(const RandomDistribution& distribution)
         sample = -distribution.value * static_cast<float>(std::log(unitRandom(Rand)));
         break;
     case CRD_NORMAL:
-        sample = distribution.value + Rand.getNormal() * distribution.variation;
+        sample = normalSample(Rand, distribution.value, distribution.variation);
         break;
     default:
         sample = 0.0f;
         break;
     }
 
-    if (distribution.relative && unitRandom(Rand) <= 0.5f)
-        sample = -sample;
+    if (distribution.relative)
+    {
+        // ELF 0x0828443F: only the relative arm stores before the sign draw.
+        const float rounded = static_cast<float>(sample);
+        sample = unitRandom(Rand) <= 0.5f ? -rounded : rounded;
+    }
     return sample;
 }
 
@@ -1140,7 +1145,7 @@ void GenericProjectile::activate()
     else
         objectManager->postMessage(this, static_cast<TemplateMessage>(0), startDelay);
 
-    float timeToLive = sampleRandomDistribution(m_template->m_timeToLive);
+    float timeToLive = static_cast<float>(sampleRandomDistribution(m_template->m_timeToLive));
     if (getLocalPredict())
         timeToLive = 1.0f;
     objectManager->postMessage(this, static_cast<TemplateMessage>(29), timeToLive);
@@ -2088,9 +2093,17 @@ float GenericProjectile::getDamage(Vec3 point)
 // the sampled value; the PE keeps world-time precision and draws the sign first.
 float GenericProjectile::getTimeToLive()
 {
+#if DEDICATED
+    // ELF 0x08284498..0x082844F1: add launch time before the first float store;
+    // then subtract the float world time using scalar-single arithmetic.
+    const float total = bf2x87::store(bf2x87::add(
+        sampleRandomDistribution(m_template->m_timeToLive), bf2x87::wide(m_worldLaunchTime)));
+    return total - static_cast<float>(WorldPref::getWorldTime());
+#else
     return sampleRandomDistribution(m_template->m_timeToLive)
          + m_worldLaunchTime
          - static_cast<float>(WorldPref::getWorldTime());
+#endif
 }
 
 // Attempts ricochet, allowing the component to update launch time, origin and damage by reference.
@@ -2103,7 +2116,7 @@ bool GenericProjectile::ricochet(const Vec3& impactOffset, const Vec3& incomingV
 
     if (m_ricochetComp)
     {
-        const float sampledLifetime = sampleRandomDistribution(m_template->m_timeToLive);
+        const float sampledLifetime = static_cast<float>(sampleRandomDistribution(m_template->m_timeToLive));
 
         bounced = m_ricochetComp->ricochet(
             impactOffset, incomingVelocity, surfaceNormal, retainedFraction,
@@ -2154,7 +2167,7 @@ bool GenericProjectile::penetrate(IObject* target, const Vec3& offset,
 
     if (m_penetrateComp)
     {
-        const float sampledLifetime = sampleRandomDistribution(m_template->m_timeToLive);
+        const float sampledLifetime = static_cast<float>(sampleRandomDistribution(m_template->m_timeToLive));
 
         penetrated = m_penetrateComp->penetrate(
             target, offset, materialA, materialB, retainedFraction,

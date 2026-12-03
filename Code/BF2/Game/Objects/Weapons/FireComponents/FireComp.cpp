@@ -21,6 +21,7 @@
 #include "../../../Utility/Vars.h"
 
 #include "../../../../Core/EventManager.h"
+#include "../../../../Core/RandomSample.h"
 #include "../../../../Core/System.h"
 #include "../../../../Physics/HeightmapCluster.h"
 #include "../../../../Physics/IPhysicsNode.h"
@@ -902,7 +903,7 @@ int FireComp::getFireStartDelayInTicks()
     m_random.m_seed = (static_cast<unsigned int>(seed) + 3323u) & 0x7FFFFFFFu;
 
     const RandomDistribution& distribution = m_template->getFireStartDelay();
-    float sample = 0.0f;
+    RandomSample sample = 0.0f;
 
     switch (distribution.distribution)
     {
@@ -918,20 +919,31 @@ int FireComp::getFireStartDelayInTicks()
             * -distribution.value;
         break;
     case CRD_NORMAL:
-        sample = distribution.value + m_random.getNormal() * distribution.variation;
+        sample = normalSample(m_random, distribution.value, distribution.variation);
         break;
     default:
         sample = 0.0f;
         break;
     }
 
-    if (distribution.relative && unitRandom(m_random) <= 0.5f)
-        sample = -sample;
+    if (distribution.relative)
+    {
+        const float rounded = static_cast<float>(sample); // ELF 0x08265204
+        sample = unitRandom(m_random) <= 0.5f ? -rounded : rounded;
+    }
 
+#if DEDICATED
+    // ELF 0x08265259..0x0826527C: clamp and multiply while still in ST(0).
+    const auto zero = bf2x87::wide(0.0f);
+    // FCMOVBE also selects the sample on unordered: NaN reaches FISTPLL.
+    const auto nonNegative = !bf2x87::quietGreater(zero, sample) ? sample : zero;
+    return static_cast<int>(bf2x87::toInt64Truncate(bf2x87::mul(nonNegative, bf2x87::wide(30.0f))));
+#else
     float nonNegative = 0.0f;
     if (nonNegative <= sample)
         nonNegative = sample;
     return static_cast<int>(nonNegative * 30.0f);
+#endif
 }
 
 // PE 0x5C0E00.  The ignored-network arm still counts as a launched round and adds a

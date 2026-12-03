@@ -19,11 +19,20 @@
 #include "memory_trace.h"
 #include "memory_pools.h"
 #include "md5.h"
+#include "combat_area.h"
+#include "bone_animation.h"
+#include "input_console.h"
+#include "squad_console.h"
+#include "effect_bundle_fixture.h"
+#include "../../BF2/Game/Objects/Fx/EffectBundleTemplate.h"
 #include "../../BF2/Core/ConsoleObject.h"
 
 #include <cstdio>
 #include <cstring>
 #include <list>
+#include <cfenv>
+#include <limits>
+#include "../../BF2/Platform/X87Compat.h"
 
 namespace dice { namespace hfe { namespace world {
 // [TEMP] Production list accessors already declared in ModuleRegistry.cpp.
@@ -58,6 +67,31 @@ int main()
     // ELF 0x08372AA0: disabled culling returns before reading the object.
     Vec3 origin = {0, 0, 0};
     check(!collisionCull(false, origin, 0, nullptr, 1), "disabled culler");
+    // ELF 0x08166ECE / 0x08372B52: FUCOMI/FUCOMPI with quiet NaN does not raise invalid.
+    const auto nan = bf2x87::wide(std::numeric_limits<float>::quiet_NaN());
+    std::feclearexcept(FE_ALL_EXCEPT);
+    check(!bf2x87::quietGreater(nan, bf2x87::wide(1)) &&
+          !bf2x87::quietLess(nan, bf2x87::wide(1)) && !std::fetestexcept(FE_INVALID),
+          "quiet unordered comparisons");
+    // ELF 0x085258F0/0x08818750/0x084FF670..0x084FF730: absent owners.
+    check(!activeCombatArea() && !activeAnimationManager() && !activeAnimation(), "absent authoring cursors");
+    check(!inputDevice(static_cast<io::InputDeviceFlags>(0)) &&
+          !inputDeviceSetInvertAxis(static_cast<io::InputDeviceFlags>(0), static_cast<io::InputDeviceAxes>(0), true) &&
+          !inputDeviceSetAxisScale(static_cast<io::InputDeviceFlags>(0), static_cast<io::InputDeviceAxes>(0), 2),
+          "absent input devices");
+    auto volatile controlMap = &activeControlMap;
+    auto volatile squads = &serverSquadManager;
+    (void)controlMap; (void)squads;
+    {
+        world::EffectBundleTemplate objectTemplate;
+        objectTemplate.m_vec318.push_back(17);
+        EffectBundleFixture fixture(&objectTemplate);
+        // ELF 0x081FB9E0 returns the template vector; 0x081FA110 visits no
+        // particle instances when its instance vector is empty.
+        check(&fixture.get()->getWorkOnMaterials() == &objectTemplate.m_vec318, "bundle material ownership");
+        fixture.speed(Vec3{1, 2, 3}, true, 4);
+        fixture.get()->setSpeedForAllEffects();
+    }
     // ELF 0x08154630/0x08154690: (1-t)*a+t*b, including extrapolation.
     check(lerpFloat(2, 10, 0.25f) == 4 && lerpFloat(2, 10, 2) == 18, "scalar lerp");
     Vec3 a = {2, 4, 6}, b = {10, 12, 14};
@@ -66,10 +100,11 @@ int main()
     // ELF 0x08154690/0x08154630 retains (1-t), both products and the sum.
     // The original instruction sequence rounds 0.1/0.2/0.3 once to 0x3E051EB9.
     check(bits(lerpFloat(0.1f, 0.2f, 0.3f)) == 0x3e051eb9, "scalar lerp extended precision");
-    a = Vec3{0.1f, -0.5f, 0.2f};
-    b = Vec3{0.2f, 0.4f, 0.3f};
+    a = Vec3{0.1f, -0.8f, 0.5f};
+    b = Vec3{0.2f, 1.1f, -0.5f};
     v = lerpVec3(a, b, 0.3f);
-    check(bits(v.x) == 0x3e051eb9, "vector lerp extended precision");
+    check(bits(v.x) == 0x3e051eb9 && bits(v.y) == 0xbe6b851d && bits(v.z) == 0x3e4ccccc,
+          "vector lerp extended precision");
     // ELF 0x083D6AC0: only 0, 1 and 2 have named qualities.
     check(std::strcmp(retail_seam::qualityToString(static_cast<SoundQuality>(0)), "High") == 0 &&
           std::strcmp(retail_seam::qualityToString(static_cast<SoundQuality>(1)), "Medium") == 0 &&

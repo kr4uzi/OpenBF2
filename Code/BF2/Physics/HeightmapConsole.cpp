@@ -120,8 +120,6 @@ void consoleClusterStitchEdges()
 // the return type (ELF 0x884538C) where every sibling says "void", yet the executor stores no value
 // (m_hasReturnValue false, the call's answer dropped) - a shape no family macro carries. Otherwise
 // the family 1a / static layout: argc exactly 1, the raw string slot.
-// ELF defaults 0x08845BDC.
-BF2_CONSOLE_OBJECT("heightmapcluster", 2, 0)
 class ConsoleClassImportSurroundingRawHeightMap : public ::dice::hfe::ConsoleObjectBaseImpl
 {
 public:
@@ -166,9 +164,8 @@ void consoleHmLoadMaterialData(const std::string& name) { activeHeightmap()->loa
 
 } // namespace
 
-// The registered object names, as the ELF's strings spell them ("HeightmapCluster", "HeightMap");
-// console dispatch is case-insensitive, so content's lowercase lines match.
-BF2_CONSOLE_OBJECT("HeightmapCluster", 2, 0)
+// ELF defaults 0x08845BDC name this block "heightmapcluster".
+BF2_CONSOLE_OBJECT("heightmapcluster", 2, 0)
 BF2_CONSOLE_METHOD_1(create, consoleClusterCreate, std::string, kHeightmapConsoleTag)
 BF2_CONSOLE_METHOD_3(addHeightmap, consoleClusterAddHeightmap, heightmapCluster != 0,
                      std::string, int, int, kHeightmapConsoleTag)
@@ -189,7 +186,7 @@ BF2_CONSOLE_METHOD_3_STATIC_ACTIVE(smoothEdges, consoleClusterSmoothEdges,
 BF2_CONSOLE_METHOD_0_STATIC_ACTIVE(stitchEdges, consoleClusterStitchEdges,
                                    getHeightmapClusterEditable() != 0, kHeightmapConsoleTag)
 
-BF2_CONSOLE_OBJECT("HeightMap", 2, 0)
+BF2_CONSOLE_OBJECT("heightmap", 2, 0)
 BF2_CONSOLE_METHOD_2_ACTIVE(setSize, consoleHmSetSize, activeHeightmap() != 0, int, int, kHeightmapConsoleTag)
 BF2_CONSOLE_METHOD_1_ACTIVE(setBitResolution, consoleHmSetBitResolution, activeHeightmap() != 0, int, kHeightmapConsoleTag)
 BF2_CONSOLE_METHOD_1_ACTIVE(setScale, consoleHmSetScale, activeHeightmap() != 0, Vec3, kHeightmapConsoleTag)

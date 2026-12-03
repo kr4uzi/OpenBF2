@@ -76,9 +76,9 @@ void normalize(Vec3& value)
                                  mul(wide(value.x), wide(value.x))),
                              mul(wide(value.z), wide(value.z)));
     // JA at 0x081FA1DE skips only an ordered epsilon > abs(squared-1).
-    if (!greater(wide(FLT_EPSILON), wide(std::fabs(store(sub(squared, wide(1.0f)))))))
+    if (!quietGreater(wide(FLT_EPSILON), wide(std::fabs(store(sub(squared, wide(1.0f)))))))
     {
-        if (less(bf2x87::abs(squared), wide(FLT_EPSILON)))
+        if (quietLess(bf2x87::abs(squared), wide(FLT_EPSILON)))
             value = Vec3{0, 0, 0};
         else
         {
@@ -135,7 +135,8 @@ DistributionValue sampleValue(const RandomDistribution& distribution)
         break;
     case CRD_EXPONENTIAL:
 #if DEDICATED
-        // ELF 0x081F9400..0x081F9408: float logf argument/result, extended product.
+        // ELF 0x081F9400..0x081F9408: logf argument is float; ST(0)'s result
+        // depends on the shipped glibc. Host logf materializes binary32 here.
         result = bf2x87::mul(-bf2x87::wide(distribution.value), bf2x87::wide(std::log(unitRandom())));
 #else
         result = -distribution.value * std::log(unitRandom());
@@ -267,7 +268,7 @@ EffectBundle::EffectBundle(const EffectBundleTemplate* objectTemplate)
     // FSTS publishes the float TTL but the subsequent comparison retains ST(0).
     const bf2x87::Real timeToLive = sampleValue(objectTemplate->m_dist2E0);
     m_timeToLive = bf2x87::store(timeToLive);
-    if (bf2x87::greater(timeToLive, bf2x87::wide(0.0f)) || objectTemplate->m_field2D8 >= 0.0f || objectTemplate->physicsUsed())
+    if (bf2x87::quietGreater(timeToLive, bf2x87::wide(0.0f)) || objectTemplate->m_field2D8 >= 0.0f || objectTemplate->physicsUsed())
 #else
     if (m_timeToLive > 0.0f || objectTemplate->m_field2D8 >= 0.0f || objectTemplate->physicsUsed())
 #endif
@@ -457,7 +458,7 @@ void EffectBundle::startEffects()
         const Real dx = sub(wide(position.x), wide(camera.m[12]));
         const Real dy = sub(wide(position.y), wide(camera.m[13]));
         const Real dz = sub(wide(position.z), wide(camera.m[14]));
-        if (greater(add(add(mul(dx, dx), mul(dy, dy)), mul(dz, dz)),
+        if (quietGreater(add(add(mul(dx, dx), mul(dy, dy)), mul(dz, dz)),
                     mul(wide(farDistance), wide(farDistance))))
 #else
         if (x*x + y*y + z*z > farDistance * farDistance)

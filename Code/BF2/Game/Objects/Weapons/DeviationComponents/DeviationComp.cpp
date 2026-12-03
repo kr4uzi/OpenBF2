@@ -3,6 +3,7 @@
 // the Win32 dedicated-server image.
 
 #include "DeviationComp.h"
+#include "../../../../Core/RandomSample.h"
 
 #include <string>
 
@@ -46,7 +47,14 @@ DeviationComp::DeviationComp(DeviationCompTemplate* objectTemplate)
     {
         m_random.m_seed = 135150u;
         for (int i = 0; i != 1024; ++i)
+        {
+#if DEDICATED
+            // ELF C2 0x0825C306..0x0825C310 / C1 0x0825C396: add +0 in ST(0).
+            g_normalTable[i] = bf2x87::store(bf2x87::add(randomNormalExtended(m_random), bf2x87::wide(0.0f)));
+#else
             g_normalTable[i] = m_random.getNormal();
+#endif
+        }
         g_normalTableInitialized = true;
     }
 }

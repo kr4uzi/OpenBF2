@@ -3260,7 +3260,7 @@ if(BF2_BUILD_POSIX)
     bf2_set_platform_compat(bf2_fx_sound_check)
     bf2_set_image(bf2_fx_sound_check 1)
     target_include_directories(bf2_fx_sound_check PRIVATE "${BF2_ROOT}")
-    target_link_libraries(bf2_fx_sound_check PRIVATE bf2_recovered dice_py
+    target_link_libraries(bf2_fx_sound_check PRIVATE bf2_retail_seam_collision_culler bf2_recovered dice_py
         Threads::Threads ${CMAKE_DL_LIBS} ${CURSES_LIBRARIES})
     if(BUILD_TESTING)
         if(APPLE)
@@ -3582,8 +3582,15 @@ endif()
 # and linked into no game image (issue #7). Its tests join CTest when BF2_MEMORY_TESTS is ON.
 add_subdirectory(Code/BF2/Memory)
 add_subdirectory(Code/Tests/retail_seams)
-if(TARGET bf2_fx_sound_check)
-    target_link_libraries(bf2_fx_sound_check PRIVATE bf2_retail_seam_collision_culler)
+if(UNIX)
+    add_executable(bf2_console_registration_dump EXCLUDE_FROM_ALL
+        Code/Tests/console_registration_runtime.cpp "${bf2_tool_objects_entry}" ${bf2_voipserver_only_sources})
+    bf2_configure_cpp_target(bf2_console_registration_dump)
+    bf2_set_platform_compat(bf2_console_registration_dump)
+    bf2_set_image(bf2_console_registration_dump 1)
+    target_include_directories(bf2_console_registration_dump PRIVATE "${BF2_ROOT}")
+    target_link_libraries(bf2_console_registration_dump PRIVATE bf2_recovered dice_py
+        Threads::Threads ${CMAKE_DL_LIBS} ${CURSES_LIBRARIES})
 endif()
 
 # [TEMP] [CHOSEN, not recovered] Content-free checks of the recovered diagnostics and event codecs.

@@ -1,0 +1,61 @@
+// [TEMP] [CHOSEN, not recovered] Only the environment is a fixture; all bundle
+// construction, flags, effect updates and destruction execute production bodies.
+#include "effect_bundle_fixture.h"
+#include "../../BF2/Core/ClassManager.h"
+#include "../../BF2/Core/Ids.h"
+#include "../../BF2/Scene/Object/ObjectManager.h"
+#include "../../BF2/Scene/Object/BinTreeCuller.h"
+#include "../../BF2/Scene/Object/QuadTreeCuller.h"
+#include <cstdlib>
+namespace dice { namespace hfe { extern ClassManager* classManager; } }
+namespace retail_seam {
+using namespace dice::hfe;
+using namespace dice::hfe::world;
+namespace {
+struct CullerFactories : ClassManager
+{
+    IBase* createInstance(unsigned int cid, unsigned int iid, IBase* outer) override
+    {
+        if (cid == CID_BinTreeCuller) return BinTreeCuller::create(iid, outer);
+        if (cid == CID_QuadTreeCuller) return QuadTreeCuller::create(iid, outer);
+        std::abort();
+    }
+};
+struct ReplayBundle : EffectBundle
+{
+    explicit ReplayBundle(const EffectBundleTemplate* value) : EffectBundle(value) {}
+    void speed(const Vec3& value, bool hasSpeed, float acceleration)
+    { m_speed = value; m_hasSpeed = hasSpeed; m_maxAcceleration = acceleration; }
+};
+}
+struct EffectBundleFixture::State
+{
+    ClassManager* previousClasses = classManager;
+    ObjectManager* previousObjects = objectManager;
+    ObjectManager* previousCache = Object::mObjectManager;
+    CullerFactories factories;
+    ObjectManager* objects;
+    ReplayBundle* bundle;
+    explicit State(const EffectBundleTemplate* value)
+    {
+        classManager = &factories;
+        objects = new ObjectManager;
+        objectManager = Object::mObjectManager = objects;
+        bundle = new ReplayBundle(value);
+    }
+    ~State()
+    {
+        bundle->destroy(true);
+        delete bundle;
+        delete objects;
+        objectManager = previousObjects;
+        Object::mObjectManager = previousCache;
+        classManager = previousClasses;
+    }
+};
+EffectBundleFixture::EffectBundleFixture(const EffectBundleTemplate* value) : m_state(new State(value)) {}
+EffectBundleFixture::~EffectBundleFixture() { delete m_state; }
+EffectBundle* EffectBundleFixture::get() const { return m_state->bundle; }
+void EffectBundleFixture::speed(const Vec3& value, bool hasSpeed, float acceleration)
+{ m_state->bundle->speed(value, hasSpeed, acceleration); }
+}

@@ -222,7 +222,7 @@ bool isObjectWithinCone(IObject* object, IObject* sourceProjectile)
 #if DEDICATED
     // ELF 0x080E21FD..0x080E2218: the half-extent product and subtraction
     // are not stored to float before the comparison.
-    if (greater(sub(wide(fabsf(localPosition.x)), mul(wide(firstSize.x), wide(0.5f))), wide(coneRadius)))
+    if (quietGreater(sub(wide(fabsf(localPosition.x)), mul(wide(firstSize.x), wide(0.5f))), wide(coneRadius)))
 #else
     if (fabsf(localPosition.x) - firstSize.x * 0.5f > coneRadius)
 #endif
@@ -234,7 +234,7 @@ bool isObjectWithinCone(IObject* object, IObject* sourceProjectile)
     const Vec3& secondSize = secondBox->getSize();
     // ELF 0x080E228B..0x080E228F: setbe also accepts an unordered comparison.
 #if DEDICATED
-    return !greater(sub(wide(fabsf(localPosition.y)), mul(wide(0.5f), wide(secondSize.y))), wide(secondConeRadius));
+    return !quietGreater(sub(wide(fabsf(localPosition.y)), mul(wide(0.5f), wide(secondSize.y))), wide(secondConeRadius));
 #else
     return !(fabsf(localPosition.y) - secondSize.y * 0.5f > secondConeRadius);
 #endif

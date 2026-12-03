@@ -622,9 +622,15 @@ def summary(rows, files, syms, head, ambiguous, conflicts, original_rows=None, s
                   "the TU-final object name/access/category. The initializer control flow is followed "
                   "with initialize=1 and priority=65535; blocks are not assumed to execute in "
                   "ascending address order. Split files leave the original TU's final defaults.", ""]
-        lines += table(["original TU", "bindings", "access/category mismatches", "unlocated"], [
-            [tu, count["bindings"], count["mismatches"], count["unlocated"]]
+        lines += table(["original TU", "ELF bindings", "dedicated declarations", "access/category mismatches", "unlocated"], [
+            [tu, count["bindings"], count["dedicated"], count["mismatches"], count["unlocated"]]
             for tu, count in sorted(console_report.get("defaults_counts", {}).items())])
+        lines += ["", "Dedicated declarations select literal DEDICATED branches; this is not execution "
+                  "of static constructors. `--registered <manifest.tsv>` additionally compares the "
+                  "compiled registry dump from `console_registered.py`, including object/member, access, "
+                  "category, argument shape and list, with multiplicity per original TU. "
+                  "`game.lockFps` and `game.allowToggleFullscreen` are excluded from that comparison "
+                  "because they belong to `fix/retail-server-console`.", ""]
         lines += ["", "%d binding or TU-final defaults disagreements." %
                   len(console_report.get("defaults_errors", [])), ""]
         counts = collections.Counter(r["evidence"] or "open" for r in cs)
@@ -789,6 +795,7 @@ def main():
     ap.add_argument("--cache", default=os.path.join(REPO, "out/ledger-round2"))
     ap.add_argument("--check-console-defaults", action="store_true",
                     help="reject access/category and TU-final defaults differences from executed ELF initializers")
+    ap.add_argument("--registered", help="compiled DEDICATED=1 metadata TSV from console_registered.py")
     args = ap.parse_args()
     head = subprocess.run(["git", "-C", REPO, "rev-parse", "--short", "HEAD"], check=True,
                           capture_output=True, text=True).stdout.strip()
@@ -868,6 +875,16 @@ def main():
                              "/".join("0x%08x" % a for a in sorted(r.get("receiver_citations", set())))] +
                             list(r.get("defaults", (None, "", ""))[1:]) +
                             list(r.get("source_defaults", ("", ""))))
+    if args.registered:
+        import console_registered
+        with open(args.bindings, newline="") as source, open(args.registered, newline="") as compiled:
+            counts, errors = console_registered.compare(list(csv.DictReader(source)),
+                list(csv.DictReader(compiled, delimiter="\t")))
+        print("Original TU | ELF | compiled dedicated | missing | extra")
+        for tu, count in counts.items():
+            print(tu + " | " + " | ".join(map(str, count)))
+        if errors:
+            raise ValueError("compiled console registration disagreement:\n" + "\n".join(errors))
     print("%d rows: %s" % (len(rows), ", ".join("%s %d" % kv for kv in sorted(
         collections.Counter(r["status"] for r in rows).items()))))
 

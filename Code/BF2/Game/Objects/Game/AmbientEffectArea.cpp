@@ -1,6 +1,7 @@
 // Ambient effect-area activation, template settings and area registration.
 
 #include "AmbientEffectArea.h"
+#include "../../../Core/RandomSample.h"
 #include "../../../IO/Stream/IStream.h"
 #include <sstream>
 #include "AmbientEffectAreaManager.h"
@@ -171,12 +172,18 @@ double ambientUnitRandom()
     return static_cast<double>((static_cast<int>(Rand.getRaw() | 0x80u) >> 7) + 1)
         * (1.0 / 16777216.0);
 }
+#if DEDICATED
+bf2x87::Real ambientLifetimeSample(const RandomDistribution& distribution)
+#else
 double ambientLifetimeSample(const RandomDistribution& distribution)
-{
-#if defined(_WIN32)
-    const double sign = distribution.relative && ambientUnitRandom() <= 0.5 ? -1.0 : 1.0;
 #endif
+{
+#if !DEDICATED
+    const double sign = distribution.relative && ambientUnitRandom() <= 0.5 ? -1.0 : 1.0;
     double value;
+#else
+    bf2x87::Real value;
+#endif
     switch (distribution.distribution)
     {
     case CRD_NONE: value = distribution.value; break;
@@ -184,15 +191,18 @@ double ambientLifetimeSample(const RandomDistribution& distribution)
         value = distribution.value + (double(distribution.variation) - distribution.value) * ambientUnitRandom();
         break;
     case CRD_EXPONENTIAL: value = -double(distribution.value) * std::log(ambientUnitRandom()); break;
-    case CRD_NORMAL: value = distribution.value + double(Rand.getNormal()) * distribution.variation; break;
+    case CRD_NORMAL:
+        // ELF keeps ST(0); BF2.exe 0x005E7487..0x005E748F uses PC24.
+        value = normalSample(Rand, distribution.value, distribution.variation);
+        break;
     default: value = 0; break;
     }
-#if defined(_WIN32)
+#if !DEDICATED
     return value * sign;
 #else
     if (distribution.relative)
     {
-        value = static_cast<float>(value);
+        value = bf2x87::wide(bf2x87::store(value));
         if (ambientUnitRandom() <= 0.5) value = -value;
     }
     return value;
@@ -515,7 +525,7 @@ void AmbientEffectArea::playEffect(Vec3& position, int effectIndex, IObject* eve
     effect->init();
     const EffectBundleTemplate* t = static_cast<const EffectBundleTemplate*>(
         object_detail::LayoutAccess::objectTemplate(effect));
-    const double lifetime = ambientLifetimeSample(t->m_dist2E0);
+    const auto lifetime = ambientLifetimeSample(t->m_dist2E0);
     if (lifetime == -1.0 || lifetime == 30.0)
         effect->destroy(true);
     else

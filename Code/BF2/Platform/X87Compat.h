@@ -65,6 +65,8 @@ inline Real cosValue(Operand value) { return static_cast<Real>(std::cos(value));
 inline Real atanValue(Operand a, Operand b) { return static_cast<Real>(std::atan2(a, b)); }
 #elif defined(BF2X87_SOFT_EXTENDED)
 using Real = ExtendedFloat;
+// Make ExtendedFloat's inline friend visible to qualified callers as well as ADL.
+Real abs(Real value);
 inline bool isNaN(Real value) { return value.isNaN(); }
 inline bool isFinite(Real value) { return value.isFinite(); }
 // Presentation-only transcendentals use binary64 libm on Apple silicon.
@@ -134,9 +136,10 @@ inline Operand wideQuiet(double value)
     return value;
 }
 #endif
-// MSVC is exempt: its long double is binary64, which is retail BF2.exe's own compiler semantics, and
-// the Windows arms never enter bf2x87 (inline x87 on x86, SSE2 on x64). MSVC defines no
-// __LDBL_MANT_DIG__, so it never selects the soft Real either - as before this check existed.
+// MSVC is exempt from this assertion: its long double is binary64. Dedicated
+// expression arms do enter bf2x87 there, so their extended intermediates remain
+// unverified against the dedicated PE. MSVC defines no __LDBL_MANT_DIG__ and does
+// not select the soft Real. Client x86 arms may instead use inline x87.
 #if !defined(BF2X87_SOFT_EXTENDED) && !defined(BF2X87_CLIENT_FLOAT) && !defined(_MSC_VER)
 static_assert(std::numeric_limits<long double>::digits == 64,
               "bf2x87: a non-x87 long double must select BF2X87_SOFT_EXTENDED");
@@ -172,6 +175,10 @@ inline bool less(Operand a, Operand b) { compare(a,b); return a < b; }
 inline bool lessEqual(Operand a, Operand b) { compare(a,b); return a <= b; }
 inline bool greater(Operand a, Operand b) { compare(a,b); return a > b; }
 inline bool greaterEqual(Operand a, Operand b) { compare(a,b); return a >= b; }
+// FUCOMI/FUCOMPI leave unordered flags without FCOM's invalid exception for a
+// quiet NaN. Loading a signaling NaN remains the responsibility of wideQuiet.
+inline bool quietLess(Operand a, Operand b) { return !isNaN(a) && !isNaN(b) && a < b; }
+inline bool quietGreater(Operand a, Operand b) { return !isNaN(a) && !isNaN(b) && a > b; }
 inline bool notLess(Operand a, Operand b) { return !less(a,b); }
 inline bool greaterOrUnordered(Operand a, Operand b) { return !lessEqual(a,b); }
 

@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-"""[TEMP] [CHOSEN, not recovered] Preprocess only the 20 replay production TUs.
+"""[TEMP] [CHOSEN, not recovered] Preprocess only the replay production TUs.
 
 Compare each production source under its seam target's compilation environment
 and its engine/Memory environment. Namespace isolation in memory wrappers is
 deliberately outside this production-source comparison.
+The wrapper itself is not preprocessed: this cannot detect wrapper-dependent
+__FILE__ strings (for example GameServer.cpp and UnixFileSystem.cpp diagnostics).
 """
 import argparse
 import difflib
@@ -37,8 +39,8 @@ def main():
     args = parser.parse_args()
     entries = json.loads((args.build / 'compile_commands.json').read_text())
     seams = [e for e in entries if re.search(r'bf2_retail_seam_\w+\.dir', e['command'])]
-    if len(seams) != 20:
-        raise ValueError(f'expected 16 engine + 4 Memory seams, found {len(seams)}')
+    if len(seams) != 24:
+        raise ValueError(f'expected 20 engine + 4 Memory seams, found {len(seams)}')
     failed = 0
     for seam in seams:
         wrapper = Path(seam['file'])

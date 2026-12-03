@@ -18,8 +18,6 @@ const char* const hudCompConsoleTag = "world.hudComp"; // PE9E8940 / ELF8B0CC84
 // PE8525C6 installs these defaults before the first generated constructor.
 BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 0)
 
-#if !DEDICATED
-
 // BF2.exe 5846DC..58BEF7: 92 generated bindings. The ordinary rows use the
 // shared generator's get/set or fixed-arity method bodies. All 92 tables also
 // override getObjectDeltaAsString with PE 410C61 ("No Delta"), so this TU keeps
@@ -314,7 +312,6 @@ HUD_PROPERTY(helpHud.lowAmmoHelpSoundKey, std::string, activeHelpHud(), setLowAm
 #undef HUD_PROPERTY_FN
 #undef HUD_PROPERTY
 #undef HUD_CC_TAIL
-#endif
 
 StrategicObjectCompTemplate* activeStrategicObject()
 {

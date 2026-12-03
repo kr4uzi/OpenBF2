@@ -4,6 +4,7 @@
 #include "Emitter.h"
 #include "../../../IO/Stream/IStream.h"
 #include "../../../Core/OverTimeDistribution.h"
+#include "../../../Core/RandomSample.h"
 #include "../../../Core/StringUtil.h"
 #include "../../../Platform/X87Compat.h"
 #include "../../../Physics/PhysicsType.h"
@@ -38,8 +39,9 @@ namespace {
 inline unsigned int lehmerStep(unsigned int x, unsigned int factor)
 {
     const unsigned int lo = (x & 0xFFFFu) * factor;
-    const unsigned int hi = (x >> 16) * factor;
-    const int carry = static_cast<int>(lo >> 16) + static_cast<int>(hi);
+    // ELF 0x08166CF3/0x08166D2D; BF2.exe 0x0043FFB0/0x0043FFF5: SAR.
+    const int hi = (static_cast<int>(x) >> 16) * static_cast<int>(factor);
+    const int carry = static_cast<int>(lo >> 16) + hi;
     unsigned int r = (lo & 0xFFFFu)
                    + ((static_cast<unsigned int>(carry) & 0x7FFFu) << 16)
                    + static_cast<unsigned int>(carry >> 15);
@@ -79,12 +81,14 @@ bf2x87::Real randomNormalExtended(Random& random)
         secondUniform = sub(add(secondUnit, secondUnit), wide(1.0f));
         // ELF 0x08166EA2..0x08166ECE: retain both squares and their sum.
         radiusSquared = add(mul(firstUniform, firstUniform), mul(secondUniform, secondUniform));
-    } while (greater(radiusSquared, wide(1.0f)));
+    } while (quietGreater(radiusSquared, wide(1.0f)));
 
     // ELF 0x08166EE6..0x08166F18 stores the radius as double for log,
     // the uniforms as float, then the scale as float after division and FSQRT.
     const double radius = storeDouble(radiusSquared);
     const float first = store(firstUniform), last = store(secondUniform);
+    // log@plt returns in ST(0); its precision depends on the original glibc.
+    // Host libm materializes binary64 here; extended libm parity is unverified.
     const Real quotient = div(mul(wide(std::log(radius)), wide(-2.0f)), wide(radius));
     const float scale = store(squareRoot(quotient));
     secondIsValid = true;
@@ -205,7 +209,7 @@ ParticleTemplate::ParticleTemplate()
                      * std::log(float(((Rand.getRaw() >> 7) | 1) + 1) * 0.000000059604645f);
             break;
         case 3:
-            sample = m_gravityModifier.value + Rand.getNormal() * m_gravityModifier.variation;
+            sample = static_cast<float>(normalSample(Rand, m_gravityModifier.value, m_gravityModifier.variation));
             break;
         default:
             sample = 0.0f;
@@ -227,7 +231,7 @@ ParticleTemplate::ParticleTemplate()
                      * std::log(float(((Rand.getRaw() >> 7) | 1) + 1) * 0.000000059604645f);
             break;
         case 3:
-            sample = m_gravityModifier.value + Rand.getNormal() * m_gravityModifier.variation;
+            sample = static_cast<float>(normalSample(Rand, m_gravityModifier.value, m_gravityModifier.variation));
             break;
         default:
             sample = 0.0f;
@@ -495,7 +499,12 @@ void ParticleTemplate::setGravityModifier(ContRandDist distribution, float value
         break;
     }
     case CRD_NORMAL:
-        sample = static_cast<float>(static_cast<long double>(Rand.getNormal()) * variation + value);
+#if DEDICATED
+        sample = bf2x87::store(normalSample(Rand, value, variation));
+#else
+        // BF2.exe 0x005E7487..0x005E748F: the client multiplies/adds at PC24.
+        sample = normalSample(Rand, value, variation);
+#endif
         break;
     default:
         sample = 0.0f;

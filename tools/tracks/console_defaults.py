@@ -17,7 +17,7 @@ def blocks(raw):
 
 
 def source_values(site, raw):
-    position = sum(map(len, raw.splitlines(True)[:site["line"] - 1]))
+    position = sum(map(len, raw.splitlines(True)[:site.get("instance_line", site["line"]) - 1]))
     preceding = [m for m in blocks(raw) if m.start() < position]
     values = [int(preceding[-1][i]) if preceding else None for i in (2, 3)]
     # Handwritten constructors can set metadata independently of the defaults.
@@ -52,6 +52,13 @@ def compare(classes, sites, traces, root):
             errors.append(f'{tu} {entry["name"]}: no source location for metadata comparison')
             continue
         actual = source_values(site, raw[file])
+        # This detects image exclusions, independently of matching a source
+        # declaration. The compiled-registry manifest is checked separately by
+        # bf2_ledger --registered (including argument shape and list identity).
+        counts[tu]["dedicated"] += bool(site.get("dedicated", True))
+        if not site.get("dedicated", True) and (entry.get("prefix", "") + "." + entry["name"]).lower() not in (
+                "game.lockfps", "game.allowtogglefullscreen"):
+            errors.append(f'{file}:{site["line"]} {entry["name"]}: excluded from DEDICATED=1')
         entry["source_defaults"] = actual
         if actual != expected[1:]:
             counts[tu]["mismatches"] += 1

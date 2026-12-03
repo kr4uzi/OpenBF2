@@ -11,6 +11,7 @@
 #include "../GenericFireArm.h"
 #include "../../IObject.h"
 #include "../../../../Core/Ids.h"
+#include "../../../../Core/RandomSample.h"
 #include "../../../../Core/System.h"
 #include "../../../IGame.h"
 #include "../../../../IO/Stream/IStream.h"
@@ -44,7 +45,8 @@ float sampleDistribution(const RandomDistribution& distribution, Random& random)
         result = -distribution.value * std::log(randomUnit(random));
         break;
     case CRD_NORMAL:
-        result = distribution.value + random.getNormal() * distribution.variation;
+        // ELF 0x0827CFD1/0x0827D14B: FMUL/FADD, then FSTPS at 0x0827CED6/0x0827CE29.
+        result = static_cast<float>(normalSample(random, distribution.value, distribution.variation));
         break;
     default:
         result = 0.0f;
