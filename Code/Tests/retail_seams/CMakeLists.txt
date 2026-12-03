@@ -113,7 +113,7 @@ add_dependencies(bf2_retail_seams bf2_retail_sampler_fixture)
 add_library(bf2_retail_component_fixture STATIC EXCLUDE_FROM_ALL
     ammo_state.cpp weapon_heat.cpp target_state.cpp soldier_deviation_state.cpp multi_fire_state.cpp
     weapon_recoil_state.cpp follow_state.cpp thrown_state.cpp detonation_state.cpp spawn_height.cpp component_callbacks.cpp
-    movement_state.cpp)
+    movement_state.cpp force_state.cpp)
 foreach(property COMPILE_DEFINITIONS COMPILE_OPTIONS COMPILE_FEATURES INCLUDE_DIRECTORIES)
     set_property(TARGET bf2_retail_component_fixture PROPERTY ${property}
         $<TARGET_PROPERTY:bf2_engine_objects,${property}>)
@@ -134,6 +134,12 @@ if(UNIX)
     bf2_set_platform_compat(bf2_tick_conversion_check)
     bf2_set_image(bf2_tick_conversion_check 1)
     target_include_directories(bf2_tick_conversion_check PRIVATE "${BF2_ROOT}")
+    # Numeric-only production Math and drag helpers; no server entry point or engine services.
+    add_executable(bf2_per_tick_arithmetic_check EXCLUDE_FROM_ALL ../per_tick_arithmetic_runtime.cpp)
+    bf2_configure_cpp_target(bf2_per_tick_arithmetic_check)
+    bf2_set_platform_compat(bf2_per_tick_arithmetic_check)
+    bf2_set_image(bf2_per_tick_arithmetic_check 1)
+    target_link_libraries(bf2_per_tick_arithmetic_check PRIVATE bf2_recovered)
 endif()
 
 if(UNIX)
@@ -143,7 +149,8 @@ if(UNIX)
     bf2_set_platform_compat(bf2_retail_access_check)
     bf2_set_image(bf2_retail_access_check 1)
     target_compile_definitions(bf2_retail_access_check PRIVATE BF2_MEMORY_BUILD)
-    target_link_libraries(bf2_retail_access_check PRIVATE ${retail_seam_targets} bf2_retail_component_fixture bf2_retail_sampler_fixture bf2_retail_effect_bundle_fixture
+    # Keep consumers before ncurses: Linux --as-needed otherwise drops it before the archive's status monitor.
+    target_link_libraries(bf2_retail_access_check PRIVATE ${retail_seam_targets} bf2_retail_component_fixture bf2_retail_sampler_fixture bf2_retail_effect_bundle_fixture bf2_recovered
         dice_py Threads::Threads ${CMAKE_DL_LIBS} ${CURSES_LIBRARIES})
     if(BUILD_TESTING)
         if(APPLE)

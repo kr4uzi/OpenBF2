@@ -157,6 +157,23 @@ void RotationalPointPhysicsNode::reset(bool full)
 // virtual adder, no snap): acc -= pi * r^2 * drag / mass * (speed * mod - wind).
 void RotationalPointPhysicsNode::updatePositionalDragSimple(float radius, float dragMod)
 {
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0x083734B0..0x083735DA. Scaled velocity spills before getWind; later products stay live.
+    using namespace bf2x87;
+    if (!m_enabled) return;
+    const Vec3 scaled{store(mul(wide(m_positionalSpeed.x),wide(dragMod))),
+        store(mul(wide(m_positionalSpeed.y),wide(dragMod))),
+        store(mul(wide(dragMod),wide(m_positionalSpeed.z)))};
+    const Vec3 wind=physicsSystem()->getWind();
+    const Real inv=div(wide(1),wide(m_mass));
+    const auto drag=[&](float v,float w) {
+        return mul(mul(mul(mul(mul(sub(wide(v),wide(w)),wide(3.1415927f)),wide(radius)),
+            wide(radius)),wide(m_drag)),inv);
+    };
+    m_positionalAcceleration.x=store(sub(wide(m_positionalAcceleration.x),drag(scaled.x,wind.x)));
+    m_positionalAcceleration.y=store(sub(wide(m_positionalAcceleration.y),drag(scaled.y,wind.y)));
+    m_positionalAcceleration.z=store(sub(wide(m_positionalAcceleration.z),drag(scaled.z,wind.z)));
+#else
     if (!m_enabled)
         return;
     const Vec3 wind = physicsSystem()->getWind();
@@ -170,11 +187,22 @@ void RotationalPointPhysicsNode::updatePositionalDragSimple(float radius, float 
     m_positionalAcceleration.x = m_positionalAcceleration.x - ax * invMass;
     m_positionalAcceleration.y = m_positionalAcceleration.y - ay * invMass;
     m_positionalAcceleration.z = m_positionalAcceleration.z - az * invMass;
+#endif
 }
 
 // the angular twin, no wind.
 void RotationalPointPhysicsNode::updateRotationalDragSimple(float radius, float dragMod)
 {
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0x083735E0..0x08373675. The reciprocal mass multiplies each live component product.
+    using namespace bf2x87;
+    if (!m_enabled) return;
+    const Real k=mul(mul(mul(wide(radius),mul(wide(radius),wide(3.1415927f))),wide(m_drag)),wide(dragMod));
+    const Real inv=div(wide(1),wide(m_mass));
+    m_rotationalAcceleration.x=store(sub(wide(m_rotationalAcceleration.x),mul(mul(wide(m_rotationalSpeed.x),k),inv)));
+    m_rotationalAcceleration.y=store(sub(wide(m_rotationalAcceleration.y),mul(mul(wide(m_rotationalSpeed.y),k),inv)));
+    m_rotationalAcceleration.z=store(sub(wide(m_rotationalAcceleration.z),mul(mul(wide(m_rotationalSpeed.z),k),inv)));
+#else
     if (!m_enabled)
         return;
     const float k = radius * (radius * 3.1415927f) * m_drag * dragMod;
@@ -182,6 +210,7 @@ void RotationalPointPhysicsNode::updateRotationalDragSimple(float radius, float 
     m_rotationalAcceleration.x = m_rotationalAcceleration.x - (m_rotationalSpeed.x * k) * invMass;
     m_rotationalAcceleration.y = m_rotationalAcceleration.y - (m_rotationalSpeed.y * k) * invMass;
     m_rotationalAcceleration.z = m_rotationalAcceleration.z - (m_rotationalSpeed.z * k) * invMass;
+#endif
 }
 
 // / The rotational point is treated as a sphere with

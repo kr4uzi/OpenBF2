@@ -21,15 +21,18 @@ OBJECT_FILES = {
         "PlayerControlObject", "PlayerControlObjectHelpers", "PlayerControlObjectUtils",
         "AntennaObject", "DropVehicle", "GrapplingHookRope", "GrapplingHookRopeContainer",
         "RopeLink", "Zipline", "ZiplineContainer", "ZiplineRope",
-        "RemoteControlledObject", "TurnableRemoteControlledObject", "UAVVehicle", "UAVVehicleManager")
+        "RemoteControlledObject", "TurnableRemoteControlledObject", "UAVVehicle", "UAVVehicleManager",
+        "Ladder", "LadderContainer")
 } | {name + ".cpp" for name in (
     "EngineTemplate", "LandingGearTemplate", "RotationalBundleLeaves",
-    "RotationalBundleTemplate", "TemplateLeaves", "Base/SimpleObjectTemplate")}
+    "RotationalBundleTemplate", "TemplateLeaves", "Base/SimpleObjectTemplate",
+    "Base/SimpleObject", "Base/Bundle", "WindAffector")}
 OBJECT_FILES |= {"Game/SoldierTemplate.h", "Game/PlayerControlObject.h",
                  "RotationalBundleTemplate.h", "TemplateLeaves.h",
                  "Base/SimpleObjectTemplate.h", "Game/GrapplingHookRope.h"}
 ARITHMETIC = re.compile(r"^fi?(?:add|subr?|mul|divr?)(?:p|s|l)?$")
 SPECIAL = {"fsqrt", "fpatan", "fsin", "fcos", "frndint"}
+COMPARE = re.compile(r"^(?:f(?:u?com|tst)|fcmov)")
 CONVERSION = re.compile(r"^(?:cvtt?|vcvtt?)(?:ss|sd|si|usi)2(?:ss|sd|si|usi)(?:l|q)?$")
 INSTRUCTION = re.compile(r"^\s*([0-9a-fA-F]+):\s+(?:(?:[0-9a-fA-F]{2})\s+)+([a-z][a-z0-9]*)\b")
 
@@ -150,25 +153,41 @@ def triage_table(binary, table, selection, sequences=None):
 
 
 def in_scope(file):
-    return file.startswith("Code/BF2/Physics/") or (
+    return (file.startswith(("Code/BF2/Physics/", "Code/BF2/Game/Objects/Networkables/"))
+        or file in {f"Code/BF2/Math/{name}.{extension}" for name in
+                    ("Mat4", "Vec3", "Quat", "Mat3", "LocalBoundingBox", "Intersect", "Plane3", "TriangleToAABBIntersection")
+                    for extension in ("cpp", "h")}
+        or file in {f"Code/BF2/Animation/BoneAnimation/{name}.cpp" for name in ("RagDoll", "RagDollTemplate")}
+        or (
         file.startswith("Code/BF2/Game/Objects/") and
-        file.removeprefix("Code/BF2/Game/Objects/") in OBJECT_FILES)
+        file.removeprefix("Code/BF2/Game/Objects/") in OBJECT_FILES))
 
 
 def counts(mnemonics):
     result = dict(x87_arithmetic=0, x87_special=0, x87_integer_store=0,
-                  sse_scalar_conversion=0)
+                  sse_scalar_conversion=0, x87_compare_select=0, x87_sign=0, sse_scalar_compare=0)
     for mnemonic in mnemonics:
         if ARITHMETIC.fullmatch(mnemonic): result["x87_arithmetic"] += 1
         if mnemonic in SPECIAL: result["x87_special"] += 1
         if mnemonic.startswith("fistp"): result["x87_integer_store"] += 1
         if CONVERSION.fullmatch(mnemonic): result["sse_scalar_conversion"] += 1
+        if COMPARE.match(mnemonic): result["x87_compare_select"] += 1
+        if mnemonic in ("fabs", "fchs"): result["x87_sign"] += 1
+        if mnemonic in ("ucomiss", "ucomisd", "comiss", "comisd", "vucomiss", "vucomisd", "vcomiss", "vcomisd"):
+            result["sse_scalar_compare"] += 1
     return result
 
 
 def priority(function, file):
     method = function.split("(",1)[0].rsplit("::",1)[-1].lower()
     area = file + " " + function.split("(",1)[0]
+    if "/Networkables/" in file: return 11
+    if "PhysicsNode" in area and method in (
+            "updatephysics", "updatepositionalphysics", "updaterotationalphysics", "postframeupdate",
+            "getdragmod", "updatepositionaldragsimple", "updaterotationaldragsimple",
+            "updatepositionaldragadvanced", "updaterotationaldragadvanced", "addpositionalspeed"):
+        return 1
+    if "Mat4" in area and method in ("rotmult", "setrotateaboutline"): return 1
     if "Soldier" in area: return 8
     if "ForceObject" in area: return 2
     if any(x in area for x in ("PhysicsNode", "PhysicsNodeManager")):

@@ -4,6 +4,7 @@
 #include <iostream>
 
 #include "Mat4.h"
+#include "../Platform/X87Compat.h"
 
 #include <cfloat>
 #include <istream>      // the console Mat4 text form
@@ -76,6 +77,19 @@ void Mat4::fullMult(const Mat4& lhs, const Mat4& rhs)
 // BF2Audio.dll 0x1000DDA0.
 void Mat4::mult(const Mat4& lhs, const Mat4& rhs)
 {
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0x083B5FB0. Three live products; affine translation adds before the final store.
+    using namespace bf2x87;
+    for (int col=0; col<3; ++col)
+        for (int row=0; row<4; ++row) {
+            Real value=add(add(mul(wide(rhs.m[col+4]),wide(lhs.m[row*4+1])),
+                mul(wide(rhs.m[col]),wide(lhs.m[row*4]))),
+                mul(wide(rhs.m[col+8]),wide(lhs.m[row*4+2])));
+            if (row==3) value=add(value,wide(rhs.m[col+12]));
+            m[row*4+col]=store(value);
+        }
+    m[3]=m[7]=m[11]=0; m[15]=1;
+#else
     // Unlike operator*, this is the engine's affine fast path: the final column is restored to
     // (0,0,0,1), and only the right-hand translation is added to the transformed left-hand one.
     m[0]  = lhs.m[0]  * rhs.m[0] + lhs.m[1]  * rhs.m[4] + lhs.m[2]  * rhs.m[8];
@@ -95,11 +109,33 @@ void Mat4::mult(const Mat4& lhs, const Mat4& rhs)
 
     m[3] = m[7] = m[11] = 0.0f;
     m[15] = 1.0f;
+#endif
 }
 
 // ELF 0x499220.
 void Mat4::setInverse(const Mat4& source)
 {
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0x083B5900. Retain loaded rotation lanes across transposed stores, including aliases.
+    using namespace bf2x87;
+    const Real a00=wide(source.m[0]); m[0]=store(a00);
+    const Real a10=wide(source.m[4]); m[1]=store(a10);
+    const Real a20=wide(source.m[8]); m[2]=store(a20);
+    const Real a01=wide(source.m[1]); m[4]=store(a01);
+    const Real a11=wide(source.m[5]); m[5]=store(a11);
+    const float a21=source.m[9]; m[6]=a21;
+    const Real a02=wide(source.m[2]); m[8]=store(a02);
+    const Real a12=wide(source.m[6]); m[9]=store(a12);
+    const Real a22=wide(source.m[10]); m[10]=store(a22);
+    const auto translation=[&](Real x,Real y,Real z) {
+        return store(-add(mul(z,wide(source.m[14])),
+            add(mul(y,wide(source.m[13])),mul(x,wide(source.m[12])))));
+    };
+    m[12]=translation(a00,a01,a02);
+    m[13]=translation(a10,a11,a12);
+    m[14]=translation(a20,wide(a21),a22);
+    m[11]=m[7]=m[3]=0; m[15]=1;
+#else
     // BF2's ordinary transform inverse assumes an orthonormal 3x3 rotation.  A separate
     // fullInvert helper serves general matrices in the shipped Math translation unit.
     m[0] = source.m[0];
@@ -124,6 +160,7 @@ void Mat4::setInverse(const Mat4& source)
               source.m[9] * source.m[13] +
               source.m[10] * source.m[14]);
     m[15] = 1.0f;
+#endif
 }
 
 // ELF 0x4990D0; bf2 0x83B57B0. Reload factors for each sequential store, including aliases.
@@ -456,6 +493,16 @@ void setRotateZDeg(Mat4& m, float degrees)
 // BF2Audio.dll 0x1000E300.
 void Mat4::rotMult(const Mat4& lhs, const Mat4& rhs)
 {
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0x083B75D0. Column-major publication matters when this aliases an input.
+    using namespace bf2x87;
+    for (int col = 0; col < 3; ++col)
+        for (int row = 0; row < 3; ++row)
+            m[row * 4 + col] = store(add(add(
+                mul(wide(rhs.m[col + 4]), wide(lhs.m[row * 4 + 1])),
+                mul(wide(rhs.m[col]), wide(lhs.m[row * 4]))),
+                mul(wide(rhs.m[col + 8]), wide(lhs.m[row * 4 + 2]))));
+#else
     for (int row = 0; row < 3; ++row)
     {
         for (int col = 0; col < 3; ++col)
@@ -465,6 +512,7 @@ void Mat4::rotMult(const Mat4& lhs, const Mat4& rhs)
                              + lhs.m[row * 4 + 2] * rhs.m[2 * 4 + col];
         }
     }
+#endif
 }
 
 // The change-of-basis rotation about an arbitrary line - see the header for the
@@ -473,6 +521,7 @@ void Mat4::rotMult(const Mat4& lhs, const Mat4& rhs)
 // BF2Audio.dll 0x1000ECC0.
 void setRotateAboutLine(Mat4& m, float degrees, const Vec3& axis)
 {
+    // ELF 0x083B6C30: basis, inverse, Z rotation, rotational multiply, then affine multiply.
     Vec3 up;
     up.x = 0.0f; up.y = 0.0f; up.z = 1.0f;
 

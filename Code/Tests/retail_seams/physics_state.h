@@ -18,6 +18,9 @@ struct PhysicsTuning {
 };
 void setPhysicsMotion(dice::hfe::world::PhysicsNode&, const PhysicsMotion&);
 PhysicsMotion physicsMotion(const dice::hfe::world::PhysicsNode&);
+// Raw ELF +0x94 and +0x5C; bypass speed clamps and underwater setters during replay.
+dice::hfe::Vec3& physicsRotationalSpeed(dice::hfe::world::PhysicsNode&);
+float& physicsUnderWater(dice::hfe::world::PhysicsNode&);
 void setPhysicsHistory(dice::hfe::world::PhysicsNode&, const PhysicsHistory&);
 PhysicsHistory physicsHistory(const dice::hfe::world::PhysicsNode&);
 // Restore the returned values after each replay; these are live production tuning values.

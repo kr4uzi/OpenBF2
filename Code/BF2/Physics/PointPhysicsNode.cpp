@@ -99,6 +99,25 @@ void PointPhysicsNode::setPositionalSpeed(const Vec3& v)
 // the additive twin - same clamp, same snap, on the SUM.
 void PointPhysicsNode::addPositionalSpeed(const Vec3& v)
 {
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0x08362E10. FSTS publishes each sum, but its unrounded value drives the length.
+    using namespace bf2x87;
+    const Real x = add(wide(v.x), wide(m_positionalSpeed.x));
+    m_positionalSpeed.x = store(x);
+    const Real y = add(wide(v.y), wide(m_positionalSpeed.y));
+    m_positionalSpeed.y = store(y);
+    const Real z = add(wide(v.z), wide(m_positionalSpeed.z));
+    m_positionalSpeed.z = store(z);
+    const Real sq = add(add(mul(y,y), mul(x,x)), mul(z,z));
+    const Real max = wide(s_maxPositionalSpeed);
+    if (greater(sq, mul(max,max))) {
+        const Real k = div(max, squareRoot(sq));
+        m_positionalSpeed.x = store(mul(wide(m_positionalSpeed.x), k));
+        m_positionalSpeed.y = store(mul(wide(m_positionalSpeed.y), k));
+        m_positionalSpeed.z = store(mul(k, wide(m_positionalSpeed.z)));
+    }
+    snapSmall(m_positionalSpeed);
+#else
     m_positionalSpeed.x += v.x;
     m_positionalSpeed.y += v.y;
     m_positionalSpeed.z += v.z;
@@ -114,6 +133,7 @@ void PointPhysicsNode::addPositionalSpeed(const Vec3& v)
         m_positionalSpeed.z *= k;
     }
     snapSmall(m_positionalSpeed);
+#endif
 }
 
 // store + snap (no clamp on accelerations).
@@ -351,6 +371,22 @@ void  PointPhysicsNode::setSleepTimeout(int v)               { m_sleepTimeout = 
 // times (speed * dragMod - wind), component-wise.
 void PointPhysicsNode::updatePositionalDragSimple(float radius, float dragMod)
 {
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0x08362880. Only scaled velocity and the final acceleration argument spill.
+    using namespace bf2x87;
+    if (!m_enabled) return;
+    const Vec3 scaled = {store(mul(wide(m_positionalSpeed.x), wide(dragMod))),
+        store(mul(wide(m_positionalSpeed.y), wide(dragMod))),
+        store(mul(wide(dragMod), wide(m_positionalSpeed.z)))};
+    const Vec3 wind = physicsSystem()->getWind();
+    const Real r2 = mul(wide(radius), wide(radius));
+    const Real inv = div(wide(1), wide(m_mass));
+    const auto drag = [&](float v, float w) {
+        return store(mul(mul(mul(mul(sub(wide(v), wide(w)), wide(-3.1415927f)), r2), wide(m_drag)), inv));
+    };
+    const Vec3 a = {drag(scaled.x,wind.x), drag(scaled.y,wind.y), drag(scaled.z,wind.z)};
+    addAccelerationAtAbsolutePosition(Vec3::getZero(), a);
+#else
     if (!m_enabled)
         return;
     const Vec3 wind = physicsSystem()->getWind();
@@ -364,6 +400,7 @@ void PointPhysicsNode::updatePositionalDragSimple(float radius, float dragMod)
     a.y = (ry * -3.1415927f) * r2 * m_drag * invMass;
     a.z = (rz * -3.1415927f) * r2 * m_drag * invMass;
     addAccelerationAtAbsolutePosition(Vec3::getZero(), a);
+#endif
 }
 
 // the trapezoidal step. Both speed additions go through the virtual

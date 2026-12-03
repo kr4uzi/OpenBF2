@@ -101,11 +101,12 @@ struct FollowIntermediates {
     float arrivalTime, distance; // ELF locals -0x184 and -0x188
 };
 // The caller supplies both target-position callback answers and sampled velocities.
-// Predicted position corresponds to ELF -0x78..-0x70; node-present path only.
+// Predicted position corresponds to ELF -0x78..-0x70 on the node-present path.
+// With no node, position is the first target answer and arrivalTime is an unused fixture zero.
 FollowIntermediates followIntermediates(const dice::hfe::Vec3& origin,
     const dice::hfe::Vec3& firstTarget, const dice::hfe::Vec3& secondTarget,
     const dice::hfe::Vec3& projectileVelocity, const dice::hfe::Vec3& targetVelocity,
-    float predictionFactor);
+    float predictionFactor, bool targetNodePresent = true);
 #endif
 // launchThrown executes FireComp::launchProjectile(-1) first. For tail-only replay,
 // use batchSize=0, preseed getFiredProjectiles(), and override getProjectileOrigin.
