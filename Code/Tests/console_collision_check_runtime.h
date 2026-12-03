@@ -124,8 +124,9 @@ template<class Check> void run(Check check)
     check(command && command->isActive() && command->getMinNoArgs() == 1 && command->getMaxNoArgs() == 1,
           "CollisionCheck has its always-active, one-int binding");
     check(command && std::string(command->getObjectName()) == "CollisionCheck", "CollisionCheck preserves static object-name case");
-    // The shipped checker never opens its File. Catch its eventual null-stream fault
-    // in a child; never repair or shadow File::write merely to let the check return.
+    // ELF 0x0858236D/0x0858250F, PE 0x00480A61/0x00480B72 and client
+    // 0x00536D55/0x00536E00 write an unopened File. The owner-approved retail fix
+    // skips those writes. A child still catches any regression to the retail fault.
     const pid_t child = fork();
     if (child == 0)
     {
@@ -133,11 +134,13 @@ template<class Check> void run(Check check)
         std::signal(SIGBUS, [](int) { _exit(77); });
         std::string arg("2");
         command->execute(&arg, 1);
-        _exit(78);
+        // Exercise the summary-only path as well after the callback cleared the map.
+        command->execute(&arg, 1);
+        _exit(0);
     }
     int status = 0;
-    check(child > 0 && waitpid(child, &status, 0) == child && WIFEXITED(status) && WEXITSTATUS(status) == 77,
-          "CollisionCheck retains the shipped unopened-file fault after its diagnostics");
+    check(child > 0 && waitpid(child, &status, 0) == child && WIFEXITED(status) && WEXITSTATUS(status) == 0,
+          "CollisionCheck returns after populated and empty-map checks with an unopened report");
     check(observed->readCount == 4 && observed->reads[0] == 12 && observed->reads[1] == 22 &&
           observed->reads[2] == 32 && observed->reads[3] == 42, "CollisionCheck preserves LOD and query order");
     check(observed->lines == 1 && observed->texts == 1 && observed->clearedMap,

@@ -169,8 +169,6 @@ cl %FLAGS% "%~dp0..\BF2\Game\GameLogic\CombatArea.cpp"
 if errorlevel 1 set /a RC+=1
 cl %FLAGS% "%~dp0..\BF2\Game\GameLogic\CombatAreaManager.cpp"
 if errorlevel 1 set /a RC+=1
-cl %FLAGS% "%~dp0..\BF2\Game\GameLogic\CombatAreaConsole.cpp"
-if errorlevel 1 set /a RC+=1
 cl %FLAGS% "%~dp0..\BF2\Physics\Heightmap.cpp"
 if errorlevel 1 set /a RC+=1
 cl %FLAGS% "%~dp0..\BF2\Physics\SoldierResponse.cpp"
@@ -209,15 +207,11 @@ cl %FLAGS% "%~dp0..\BF2\IO\Input\InputHandler.cpp"
 if errorlevel 1 set /a RC+=1
 cl %FLAGS% "%~dp0..\BF2\Game\GameServer\ServerSettings.cpp"
 if errorlevel 1 set /a RC+=1
-cl %FLAGS% "%~dp0..\BF2\Game\GameServer\ServerSettingsConsole.cpp"
-if errorlevel 1 set /a RC+=1
 cl %FLAGS% "%~dp0..\BF2\Game\GameServer\VoipServerConnection.cpp"
 if errorlevel 1 set /a RC+=1
 cl %FLAGS% "%~dp0..\BF2\Game\GameServer\ReservedSlots.cpp"
 if errorlevel 1 set /a RC+=1
 cl %FLAGS% "%~dp0..\BF2\Game\GameServer\AutoRecorder.cpp"
-if errorlevel 1 set /a RC+=1
-cl %FLAGS% "%~dp0..\BF2\Game\MapListConsole.cpp"
 if errorlevel 1 set /a RC+=1
 cl %FLAGS% "%~dp0..\BF2\Game\Utility\XMLDocument.cpp"
 if errorlevel 1 set /a RC+=1
@@ -286,10 +280,6 @@ if errorlevel 1 set /a RC+=1
 cl %FLAGS% "%~dp0..\BF2\Game\Objects\Fx\ParticleTemplate.cpp"
 if errorlevel 1 set /a RC+=1
 cl %FLAGS% "%~dp0..\BF2\Game\Objects\Fx\ModuleWorldObjTemplFx.cpp"
-if errorlevel 1 set /a RC+=1
-cl %FLAGS% "%~dp0..\BF2\Game\Objects\Fx\ModuleWorldObjTemplFxEffect.cpp"
-if errorlevel 1 set /a RC+=1
-cl %FLAGS% "%~dp0..\BF2\Game\Objects\Fx\ModuleWorldObjTemplFxParticles.cpp"
 if errorlevel 1 set /a RC+=1
 cl %FLAGS% "%~dp0..\BF2\Scene\Object\ObjectPriorityCalculator.cpp"
 if errorlevel 1 set /a RC+=1
@@ -469,8 +459,6 @@ cl %FLAGS% "%~dp0..\BF2\Game\Objects\Projectiles\FollowComponents\DefaultFollowC
 if errorlevel 1 set /a RC+=1
 cl %FLAGS% "%~dp0..\BF2\Game\Objects\Projectiles\RicochetComponents\DefaultRicochetComp.cpp"
 if errorlevel 1 set /a RC+=1
-cl %FLAGS% "%~dp0..\BF2\Game\Objects\Projectiles\ModuleProjectileComp.cpp"
-if errorlevel 1 set /a RC+=1
 cl %FLAGS% "%~dp0..\BF2\Game\Objects\Weapons\FireComponents\SpawnObjectFireComp.cpp"
 if errorlevel 1 set /a RC+=1
 cl %FLAGS% "%~dp0..\BF2\Game\Objects\Weapons\FireComponents\ThrownFireComp.cpp"
@@ -597,8 +585,6 @@ if errorlevel 1 set /a RC+=1
 cl %FLAGS% "%~dp0..\BF2\Game\Objects\Networkables\GenericProjectileNetworkable.cpp"
 cl %FLAGS% "%~dp0..\BF2\Game\Objects\Projectiles\GenericProjectileTemplate.cpp"
 if errorlevel 1 set /a RC+=1
-cl %FLAGS% "%~dp0..\BF2\Game\Objects\Weapons\ModuleWeapon.cpp"
-if errorlevel 1 set /a RC+=1
 cl %FLAGS% "%~dp0..\BF2\Game\Objects\Game\Parachute.cpp"
 if errorlevel 1 set /a RC+=1
 cl %FLAGS% "%~dp0..\BF2\Core\DllStlAllocator.cpp"
@@ -617,8 +603,6 @@ if errorlevel 1 set /a RC+=1
 cl %FLAGS% "%~dp0..\BF2\Game\GameServer\ServerVoteManager.cpp"
 if errorlevel 1 set /a RC+=1
 cl %FLAGS% "%~dp0..\BF2\Game\GameServer\BanList.cpp"
-if errorlevel 1 set /a RC+=1
-cl %FLAGS% "%~dp0..\BF2\Game\GameServer\BanListConsole.cpp"
 if errorlevel 1 set /a RC+=1
 cl %FLAGS% "%~dp0..\BF2\Game\Main\OpenBF2Console.cpp"
 if errorlevel 1 set /a RC+=1
@@ -1238,10 +1222,6 @@ cl %FLAGS% "%~dp0..\BF2\Game\Main\BF2FrameInterpolator.cpp"
 if errorlevel 1 set /a RC+=1
 cl %FLAGS0% "%~dp0..\BF2\Game\Main\BF2Render.cpp"
 if errorlevel 1 set /a RC+=1
-cl %FLAGS0% "%~dp0..\BF2\Game\Main\BF2RenderConsole.cpp"
-if errorlevel 1 set /a RC+=1
-cl %FLAGS% "%~dp0..\BF2\Game\Main\BF2RenderConsole.cpp"
-if errorlevel 1 set /a RC+=1
 cl %FLAGS0% "%~dp0..\BF2\Menu\BF2HudManager.cpp"
 if errorlevel 1 set /a RC+=1
 cl %FLAGS0% "%~dp0..\BF2\Menu\BF2HudManagerConfiguration.cpp"
@@ -1307,10 +1287,6 @@ if errorlevel 1 set /a RC+=1
 cl %FLAGS0% "%~dp0..\BF2\Game\LocalProfileManagerDiscovery.cpp"
 if errorlevel 1 set /a RC+=1
 cl %FLAGS0% "%~dp0..\BF2\Game\LocalProfileManagerFields.cpp"
-if errorlevel 1 set /a RC+=1
-cl %FLAGS0% "%~dp0..\BF2\Game\LocalProfileConsole.cpp"
-if errorlevel 1 set /a RC+=1
-cl %FLAGS0% "%~dp0..\BF2\Game\SettingsConsole.cpp"
 if errorlevel 1 set /a RC+=1
 cl %FLAGS0% "%~dp0..\BF2\Game\LocalProfileManagerSuffix.cpp"
 if errorlevel 1 set /a RC+=1
@@ -1724,6 +1700,16 @@ cl %FLAGS0% "%~dp0..\BF2\Platform\InputScript.cpp"
 if errorlevel 1 set /a RC+=1
 cl %FLAGS0% "%~dp0..\BF2\Platform\Windows\WinInputScript.cpp"
 if errorlevel 1 set /a RC+=1
+cl %FLAGS0% %PYINC% "%~dp0..\BF2\Game\Module.cpp"
+if errorlevel 1 set /a RC+=1
+cl %FLAGS% "%~dp0..\BF2\Game\GameLogic\GameLogicConsole.cpp"
+if errorlevel 1 set /a RC+=1
+cl %FLAGS0% "%~dp0..\BF2\Game\GameLogic\GameLogicConsole.cpp"
+if errorlevel 1 set /a RC+=1
+cl %FLAGS% "%~dp0..\BF2\Game\Objects\Game\ModuleWorldObjTemplGame.cpp"
+if errorlevel 1 set /a RC+=1
+cl %FLAGS0% "%~dp0..\BF2\Game\Objects\Game\ModuleWorldObjTemplGame.cpp"
+if errorlevel 1 set /a RC+=1
 cl %FLAGS0% "%~dp0..\BF2\IO\Module.cpp"
 if errorlevel 1 set /a RC+=1
 cl %FLAGS0% "%~dp0..\BF2\IO\Input\GameControllerDevice.cpp"
@@ -1742,10 +1728,6 @@ cl %FLAGS0% "%~dp0..\BF2\Menu\MenuTeamManager.cpp"
 if errorlevel 1 set RC=1
 cl %FLAGS0% "%~dp0..\BF2\Menu\MenuTeamManagerData.cpp"
 if errorlevel 1 set RC=1
-cl %FLAGS0% "%~dp0..\BF2\Menu\MenuTeamManagerConsole.cpp"
-if errorlevel 1 set RC=1
-cl %FLAGS0% "%~dp0..\BF2\Menu\SwiffHostConsole.cpp"
-if errorlevel 1 set /a RC+=1
 cl %FLAGS0% "%~dp0..\BF2\Core\ModuleRegistry.cpp"
 if errorlevel 1 set /a RC+=1
 cl %FLAGS% "%~dp0..\BF2\Game\Objects\Game\Trigger.cpp"
@@ -1818,8 +1800,6 @@ if errorlevel 1 set /a RC+=1
 cl %FLAGS0% "%~dp0..\BF2\Game\Objects\Fx\ModuleWorldObjTemplFx.cpp"
 if errorlevel 1 set /a RC+=1
 cl %FLAGS0% "%~dp0..\BF2\Scene\Object\ModuleWorldObject.cpp"
-if errorlevel 1 set /a RC+=1
-cl %FLAGS0% "%~dp0..\BF2\Game\Objects\Fx\ModuleWorldObjTemplFxEffect.cpp"
 if errorlevel 1 set /a RC+=1
 cl %FLAGS0% "%~dp0..\BF2\Game\Objects\Fx\EffectBundle.cpp"
 if errorlevel 1 set /a RC+=1

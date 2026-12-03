@@ -1,3 +1,4 @@
+// One translation unit owns this original console list; registration follows ELF instance addresses.
 // Console bindings for gameplay object templates. Module registration lives in Core/ModuleRegistry.cpp.
 // [INFERRED] Source filename.
 #include "../../../Core/ConsoleObjectMacro.h"
@@ -1096,47 +1097,25 @@ void objTemplTriggerChanceSet(float v)
 } // namespace
 
 // The game-object template block - SetConsoleClassDefaults("ObjectTemplate", 2, 9) at 0x8586958.
-BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 0)
-
 
 // Stock vehicle seats opt into passive kit abilities with an integer normalized to a Boolean.
 // ELF defaults 0x085933A2.
-BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 15)
-
 
 // ELF defaults 0x08586958.
-BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 9)
-
 
 // Occupant entry/exit policy, ducking and seat setup. Retail registers each as a plain ObjectTemplate
 // property (or, for addTargetObjectTypeToWatch, a one-int method) gated on CID_PlayerControlObjectTemplate.
 // ELF defaults 0x085933A2.
-BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 15)
-
 
 // ConsoleClass1033: ELF 0x08631FA0, direct +0x208 float; BF2.exe 0x00529DFB, +0x2D0.
-BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 15)
-
-BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 15)
-
 
 // ELF ConsoleClass1003, executor 0x0862C480: ObstacleTemplate float +0x17C.
-BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 0)
 
 // ELF ConsoleClass1016, executor 0x0862D1A0: PCO virtual +0x1FC/+0x200.
-BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 15)
-
-BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 15)
-
 
 // BF2.exe executors 0x52D170/0x52D28D/0x52D3AA/0x52D5E4/0x52D82A;
 // dedicated PE 0x4B9210/0x4B93D0/0x4B9590/0x4B9910/0x4B9CB0.
 // These are the placement and entry fields read by ZiplineTemplate, not per-rope state.
-BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 15)
-
-
-BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 15)
-
 
 // Destroyable-window bundle fields exposed as plain ObjectTemplate properties.
 namespace {
@@ -1153,18 +1132,10 @@ void objectTemplateSetNumWindows(int count)
 }
 } // namespace
 // ELF defaults 0x08598FB5.
-BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 0)
 
 // BF2.exe 0x523395: separate from the destroyable-object and dynamic-bundle overloads.
-BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 0)
-
-
-BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 0)
-
 
 // Stock parachutes preserve the soldier's camera pitch when entering and leaving the seat.
-BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 15)
-
 
 // BF2.exe 0x529E5A/0x529EFE: player-control secondary interface, ranged -1..3.
 namespace {
@@ -1173,9 +1144,6 @@ CameraShakeTriggers getVehicleShake()
 void setVehicleShake(CameraShakeTriggers value)
 { GameTemplateConsoleAccess::playerControlObject()->setVehicleCameraShake(value); }
 }
-
-
-BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 9)
 
 // BF2.exe 0x535EE2/0x535F53: set-only method on the player-control secondary interface.
 namespace {
@@ -1219,22 +1187,12 @@ public:
 // Stock parachutes name themselves as the seat parent; without this registration enter()
 // instead takes the no-seat-parent fallback and sets the carried soldier's disabled flag.
 // ELF defaults 0x085933A2.
-BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 15)
-
 
 // ELF ConsoleClass1046, executor 0x08634EC0: PCO virtual getter +0x220/setter +0x224.
-BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 15)
-
-BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 15)
-
 
 // Stock vehicle scripts configure stabilization through these live template properties.
 // Input mappings include PINone; gain pairs and attitude thresholds are stored without clamping.
 // ConsoleClass1049: ELF 0x08635370 stores +0x21C; BF2.exe 0x0052AC56 stores +0x2E4.
-BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 15)
-
-BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 15)
-
 
 // Ambient effect properties. playAtEventPosition and playAtPlayerPosition address the same field.
 namespace {
@@ -1243,7 +1201,6 @@ AmbientEffectAreaTemplate* activeAmbientArea()
     return static_cast<AmbientEffectAreaTemplate*>(getActiveTemplate(CID_AmbientEffectAreaTemplate));
 }
 } // namespace
-
 
 // Capture-point properties and supply-group methods.
 // team sets the starting team; supplyGroupNeeded accepts an optional boolean defaulting to false.
@@ -1259,16 +1216,12 @@ void objTemplCPSupplyGroupNeeded(int team, int group, bool needed = false)
 }
 } // namespace
 
-
 // Vehicle and control categories select input maps and gameplay classification.
 // Vehicle type uses a one-argument method; categories use getter/setter properties.
 // ELF ConsoleClass1285, executor 0x0865F860: PCO virtual +0x140/+0x144.
 // ELF defaults 0x08586958.
-BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 9)
-
 
 // Spawner-template methods and properties. spawnDelay and setSpawnDelay both set minimum and maximum delay.
-BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 0)
 
 // KitPart executors: PE 0x4ACFB0 / 0x4AD230 / 0x4AD4A0; map insert helper 0x4AD510.
 // Repeated setTeamGeometry for a team preserves the first entry (map::insert, not assignment).
@@ -1281,7 +1234,6 @@ SupplyDepotTemplate* activeSupplyDepot()
 { return static_cast<SupplyDepotTemplate*>(getActiveTemplate(CID_SupplyDepotTemplate)); }
 }
 
-
 // LadderTemplate::seatAnimationSystem - ConsoleClass1095, ELF executor 0x863E6C0; PE executor
 // . This is the first binding after the category-0 defaults call at ELF 0x85933A2.
 // Both executors gate on CID_LadderTemplate and call the concrete non-virtual pair directly.
@@ -1292,9 +1244,6 @@ LadderTemplate* activeLadderTempl()
 }
 } // namespace
 // ELF ConsoleClass1095, executor 0x0863E6C0: category 15, LadderTemplate only.
-BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 15)
-
-BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 0)
 
 namespace {
 ObjectSpawnerTemplate* activeSpawner()
@@ -1309,10 +1258,9 @@ void objTemplSpawnerSpawnDelay(float v)    { activeSpawner()->spawnDelay(v); }  
 void objTemplSpawnerSetSpawnDelay(float v) { activeSpawner()->setSpawnDelay(v); }     // +0x124
 } // namespace
 
-
 // Live spawner properties, available only when the active object has an ObjectSpawnerTemplate.
 // Control-point id links the spawner to its capture point.
-BF2_CONSOLE_OBJECT("Object", 2, 0)
+
 namespace {
 ObjectSpawner* activeSpawnerObject()
 {
@@ -1332,14 +1280,10 @@ int  objSpawnerGetVisibleTeam()          { return activeSpawnerObject()->getVisi
 int  objSpawnerGetControlPointId()       { return activeSpawnerObject()->getControlPointId(); }
 } // namespace
 
-
 // ConsoleClass257..259: ELF 0x085B9630/0x085B9A60/0x085B9EB0;
 // BF2.exe 0x0050AC6D/0x0050AD61/0x0050AE55. Static, always-active, unranged properties.
-BF2_CONSOLE_OBJECT("Renderer", 2, 0)
-
 
 // Restore the console object before registering ObjectTemplate properties.
-BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 0)
 
 // Soldier rig, inventory, sprint and collision-bone authoring.
 // Rig setters are methods; numeric properties expose both read and write forms.
@@ -1364,14 +1308,8 @@ void objTemplSoldierCollisionBone(std::string name, int material, Vec3 offset,
 }
 } // namespace
 
-
 // ConsoleClass275/276: ELF 0x085BD220/0x085BD690, primary +0x158..+0x164;
 // BF2.exe 0x0050BD5D/0x0050BE86. Both float pairs have no range or clamping.
-BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 0)
-
-
-BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 0)
-
 
 // AnimatedBundleTemplate - the three retail method bindings immediately following the Soldier
 // rig block. PE generated executors: skeleton 0x4875C0, animationSystem1P 0x487790 and
@@ -1396,10 +1334,6 @@ void objTemplAnimatedBundleAnimSystem3P(const std::string& n)
 }
 } // namespace
 
-
-BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 0)
-
-
 // AreaObjectTemplate: ELF ConsoleClass1007/1008 executors 0x862C820/0x862CC70;
 // /0x4B2430. addLinePoint is a one-argument Vec2 method; radius is a property.
 namespace {
@@ -1409,8 +1343,6 @@ AreaObjectTemplate* activeAreaObjectTemplate()
 }
 void addAreaLinePoint(const Vec2& point) { activeAreaObjectTemplate()->addLinePoint(point); }
 }
-BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 0)
-
 
 namespace {
 // BF2.exe 0x50AB62 selects by the active object's template class, not its runtime class.
@@ -1425,10 +1357,6 @@ AreaObject* activeAreaObject()
 void addAreaAbsolutePoint() { activeAreaObject()->addAbsolutePoint(); }
 }
 // BF2.exe 0x50AB04/0x50AB93; dedicated PE 0x484BA0. Zero arguments, no result.
-BF2_CONSOLE_OBJECT("Object", 2, 0)
-
-BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 0)
-
 
 // Triggerable object and target authoring.
 // The target input key is type, while its serializer emits targetType. addTriggerableTarget takes one name.
@@ -1442,8 +1370,6 @@ void objTemplAddTriggerableTarget(std::string name)
 { activeTriggerableTemplate()->addTriggerableTarget(name); }
 }
 // ELF defaults 0x085933A2.
-BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 15)
-
 
 namespace {
 class ObjectChecker
@@ -1477,8 +1403,7 @@ void ObjectChecker::checkStaticCollisionMeshes(int lod)
 {
     const std::string& level = settings->stringGet("GSLoadLevel", "");
     const std::string path = settings->stringGet("GSLevelDirectory", "") + level;
-    // Retail never opens this File. Its first write dereferences a null stream
-    // (ELF 0x08435070 / 0x08435960), including the final write for an empty map.
+    // Retail never opens this File (ELF 0x08435070 / 0x08435960).
     io::File file;
     const std::map<unsigned int, IObject*> objects = objectManager->getAllObjectsFromGrid();
     std::stringstream text;
@@ -1556,17 +1481,25 @@ void ObjectChecker::checkStaticCollisionMeshes(int lod)
             drawer->createStatic3dText(1000000000.0f, 0xffff0000u, label, name, 0,
                 static_cast<ai::AITextAlignmentX>(0), static_cast<ai::AITextAlignmentY>(0));
         }
-        file.write(text.str());
+        // [CHOSEN, not recovered] Retail fix: Collision checks skip unopened report files
+        // (docs/retail-fixes.md). Unguarded write: ELF 0x0858236D,
+        // dedicated PE 0x00480A61, BF2.exe 0x00536D55.
+        if (file.isOpen())
+            file.write(text.str());
     }
     text.str("");
     text << std::endl << "Total number of errors: " << errors << std::endl;
-    file.write(text.str());
+    // [CHOSEN, not recovered] Retail fix: Collision checks skip unopened report files.
+    // Unguarded summary write: ELF 0x0858250F, dedicated PE 0x00480B72,
+    // BF2.exe 0x00536E00; keep the check and its other output intact.
+    if (file.isOpen())
+        file.write(text.str());
     file.close();
 }
 } // namespace
 
 // ELF 0x08585EAF / 0x08585F5D: final binding in list 0x08AD54F8.
-BF2_CONSOLE_OBJECT("CollisionCheck", 2, 0)
+
 namespace {
 class ConsoleCheckStaticCollisionMeshes : public ConsoleObjectBaseImpl
 {
@@ -1603,6 +1536,1025 @@ ConsoleObjectList& objTemplGameConsoleObjects()
 }
 
 // Preserve ascending ELF instance order within this part of the original list.
+
+// BF2.exe 0x50A47D; dedicated PE 0x483FA0: set the live spawner team through its typed interface.
+
+// Antenna sway properties. maxSwayAngle contains separate X and Z limits.
+// BF2.exe 0x50C9E7; dedicated PE 0x487B50: shared skeleton property.
+
+// ELF ConsoleClass310, executor 0x085C2730: ItemTemplate primary +0x158/+0x15C.
+
+// ConsoleClass311: ELF 0x085C2BA0, ItemTemplate primary +0x160/+0x164;
+// BF2.exe 0x0050D4CC, primary +0x110/+0x114. Select ItemTemplate, not IItemTemplate.
+
+// Item-container unlock level and replacement-item bindings.
+
+// Destructible-object respawn, walkability and bounds properties.
+
+// ConsoleClass909: ELF 0x08619440, Vec3 at +0x18C; BF2.exe 0x005234EC, +0x23C.
+
+// BF2.exe 0x523633: direct string get/set on the window bundle.
+
+// objectTemplate.setNumWindows - dedicated PE gate 0x4AAAF0 =
+// `getActiveTemplate(0xC4DC = CID_DestroyableWindowsBundleTemplate) != 0`; ctor 0x4AAA00,
+// executor 0x4AAB70, one int argument, void, file-static. Set-only: the shipped executor's only
+// arm is argc 1.
+
+// Kit loadout, geometry, ability and unlock properties. addKitVehicleMod takes a template name and modification value.
+
+// ConsoleClass968/969: ELF exec 0x8624DA0/0x86252F0, PE 0x4AF020/0x4AF2C0.
+// maskType calls the typed getter/setter; maskOffset reads/writes Vec3 directly, without a clamp.
+
+// SupplyDepot executors PE 0x4AF520..0x4B03C2. Float radius, int team, two booleans and
+// the three fixed-argument authoring methods match the template's ELF symbols.
+
+// Commander gameplay templates. All four groups self-register into this TU's retail list
+// (ELF 0x8AD54F8, static initializer _522); each generated isObjectActive narrows the current
+// template by the CID named below. The executors are direct field reads/writes except
+// TargetObject.timeToLive, whose SET calls setTimeToLive so its cached 30-Hz tick count stays in
+// sync, and SupplyObject.addVehicleType, whose method appends without de-duplication.
+// SupplyObjectTemplate: PE active gate 0x4B1290. `3dMapIcon` is retail's literal spelling.
+
+// BF2.exe 0x528C0C/0x528D90; dedicated PE 0x4B2A60/0x4B2C80.
+// Preserve the typed seat accessors, including getSeatRotation's first-call cache.
+
+// The second attested instance retains the same receiver and argument types.
+
+// Vehicle exit position, orientation, restrictions and inherited-speed settings.
+
+// ConsoleClass1036: ELF 0x08632B20, primary +0x1E0/+0x1E4; BF2.exe 0x0052A1AF.
+
+// Vehicle cockpit LOD and geometry settings used by the local occupant's inside camera.
+
+// BF2.exe 0x52BB49; dedicated PE 0x4B6FC0. PlayerControlObject::getShakeFactor reads this field.
+
+// Vehicle sprint and afterburner properties use range-checked setters and raw getters.
+// Soldier bindings with the same names are separate plain stores. Category metadata currently differs from retail.
+
+// ConsoleClass1077: ELF exec 0x863B4D0 reads/writes template +0x2EC; PE 0x4B7C80
+// does the same at +0x3E8. Both advertise PlayerInputMap range 0..64. Stock attack-helicopter
+// gunner seats bind PIAltFire here; leaving the constructor's PINone rejects their weapon toggle.
+
+// BF2.exe 0x52C471/0x52C5A2/0x52C6D8; dedicated PE 0x4B7E30/0x4B8000/0x4B81D0.
+
+// ConsoleClass1086: ELF 0x0863D8B0, primary +0x240/+0x244; BF2.exe 0x0052CC96.
+
+// ConsoleClass1104: ELF 0x08640150 reads +0x178 and calls setZiplineSoldierHeight;
+// BF2.exe 0x0052D701 reads +0x23C and calls 0x005DA080 (shared height, then member).
+
+// BF2.exe 0x52D959; dedicated PE 0x4B9E90. Zipline::init scales link geometry with this value.
+
+// BF2.exe 0x52DA76/0x52DB93; dedicated PE 0x4BA050/0x4BA210.
+// GrapplingHookRope::initialize reads these to size its particles and links.
+
+// The template self-removal timeout, a float->float property at PE +0x240 of two different templates.
+// Retail registers it twice: `timeout` gated on the active GrapplingHookRopeTemplate (PE ctor
+// 0x4BA270, gate 0x4BC4A0, executor 0x4BA3C0) and `Timeout` gated on the active ZiplineTemplate (PE
+// ctor 0x4B9600, gate 0x4B9C30, executor 0x4B9750). The spellings differ only in case because retail
+// is case-sensitive; the registry lookup is not, so both rows share one key and the active template's
+// gate selects the matching one.
+
+// Grappling-rope simulation constants. Retail registers each as a float->float ObjectTemplate
+// property gated on the active GrapplingHookRopeTemplate (CID 40013; PE gate 0x4BC4A0, executor
+// field writes at PE +0x244..+0x290 and +0x294). The values drive the recovered rope simulation.
+
+// Phase-1 deferred command, same rope block (PE +0x280).
+
+// TargetObjectTemplate: PE active gate 0x4BCA00. The TargetType metadata range really is 0..4;
+// value 4 is accepted even though the named TargetType writer stops at TTUnique (3).
+
+// RemoteControlledObjectTemplate: PE active gate 0x4BD310; turnVelocity is the derived template's
+// own block at 0x4BE250. rcType advertises retail's seemingly odd inclusive 0..6 range.
+
+// DropVehicleTemplate: PE gate sub_4BE080 = getActiveTemplate(40020); the int executor stores the
+// recovered m_destroyVehicleTime at PE +0x210 (int -> int).
+
+// Trigger timing, radius and event properties. chance uses its validating setter.
+
+// ConsoleClass1286: ELF 0x0865FCF0, primary +0x148/+0x14C; BF2.exe 0x005358FF.
+// The int console type preserves signed formatting; the setter ORs the supplied bits.
+
+namespace {  }
+// ConsoleClass1296/1307: ELF 0x086615A0/0x08661E90; BF2.exe 0x0053608C/0x0053635B.
+
+// BF2.exe 0x005361ED: only the player-control template is active for this property;
+// GET/SET dispatch through IPlayerControlObjectTemplate's typed offset accessors.
+
+namespace {  }
+
+} // namespace world
+} // namespace hfe
+} // namespace dice
+
+// ELF 0x08585EAF: final defaults of this original TU.
+
+
+// Registers projectile collision, detonation, seek/follow and penetration console properties.
+// Collision siblings share names and are selected through IID/CID-qualified active-component queries.
+// The authored Default collision property is bouncing, while the accessor is getIsBouncing.
+// [CHOSEN] ObjectTemplate access/category defaults are inherited from the sibling component bindings;
+// original registration-unit placement is [INFERRED].
+
+#include "../../../Core/ConsoleObjectMacro.h"
+#include "../../../Core/Ids.h"                            // the two IIDs and their CIDs
+#include "../../../Scene/Object/ObjectTemplateUtil.h"     // world::getActiveTemplateComponent
+#include "../Projectiles/GenericProjectileTemplate.h"
+#include "../Projectiles/ProjectileCompTemplates.h"
+#include "../../../Core/StringUtil.h"
+#include <cstdlib>
+#include <sstream>
+
+namespace dice {
+namespace hfe {
+namespace world {
+
+// (writer), ELF 0x8581100 / PE 0x4800A0 (reader).
+// Full instructions ConsoleClass663::setArgFromString (ELF 0x8608E80)
+// calls this enum reader for the +0x70 trigger type; stock MTYPco must not use integer extraction.
+// BF2.exe 0x00506A9D.
+std::ostream& operator<<(std::ostream& stream, RadiusTriggerType type)
+{
+    switch (type)
+    {
+    case MTYNone:      stream << "MTYNone"; break;
+    case MTYPersonnel: stream << "MTYPersonnel"; break;
+    case MTYVehicle:   stream << "MTYVehicle"; break;
+    case MTYPco:       stream << "MTYPco"; break;
+    default: break;
+    }
+    return stream;
+}
+
+std::istream& operator>>(std::istream& stream, RadiusTriggerType& type)
+{
+    std::string token;
+    stream >> token;
+    std::ostringstream normalized;
+    if (token.length() == 1)
+    {
+        normalized << static_cast<RadiusTriggerType>(std::atoi(token.c_str()));
+        token = normalized.str();
+    }
+    if (equalsIgnoreCase(token, "MTYNone"))
+        type = MTYNone;
+    // Shipped defect in both images: reads RTAmmo for value 1, while the writer emits
+    // MTYPersonnel. Consequently "1" and "MTYPersonnel" leave the destination unchanged.
+    else if (equalsIgnoreCase(token, "RTAmmo"))
+        type = MTYPersonnel;
+    else if (equalsIgnoreCase(token, "MTYVehicle"))
+        type = MTYVehicle;
+    else if (equalsIgnoreCase(token, "MTYPco"))
+        type = MTYPco;
+    return stream;
+}
+
+namespace {
+// Retail inserts these generated objects into the same list as GameLogicObjTemplBFModule and the
+// weapon vocabulary (ELF list 0x8AD54F8). A private projectile-only tag produces an orphan list
+// that no module ever registers, so the properties parse and silently disappear.
+const char* const kProjectileCompConsoleTag = "world.objTemplGame";
+
+GenericProjectileTemplate* activeGenericProjectile()
+{
+    return static_cast<GenericProjectileTemplate*>(
+        getActiveTemplate(CID_GenericProjectileTemplate));
+}
+
+void setGenericProjectileTimeToLive(const RandomDistribution& value)
+{
+    activeGenericProjectile()->m_timeToLive = value;
+}
+
+void setGenericProjectileMinDamage(float value)
+{
+    activeGenericProjectile()->m_minDamage = value;
+}
+
+// armingDelay's SET arm goes through the accessor because setArmingDelay does two stores - the
+// seconds at +0x1CC and the int(seconds * 30) tick count at +0x1D0 - while its GET arm reads
+// +0x1CC raw. Writing the field directly here would leave the tick count stale, which is the whole
+// reason retail's executor is asymmetric.
+void setGenericProjectileArmingDelay(float value)
+{
+    activeGenericProjectile()->setArmingDelay(value);
+}
+
+// `3dMapIcon` begins with a digit, so it can only be bound through the _NAMED property macro, and
+// that macro takes a setter call. Retail's SET arm is a plain store (ELF 0x85FBC60 writes +0x1FC,
+// BF2.exe 0x51BDB9 writes +0x2DC), so this is one too.
+void setGenericProjectile3dMapIcon(int value)
+{
+    activeGenericProjectile()->m_field1FC = value;
+}
+
+// Returns the active collision component only if it implements the Default class ID.
+// Checking IID alone would accept sibling layouts and make the concrete cast unsafe.
+DefaultCollisionCompTemplate* activeCollision()
+{
+    return static_cast<DefaultCollisionCompTemplate*>(
+        getActiveTemplateComponent(IID_IProjectileCollisionCompTemplate,      // 50507
+                                   CID_DefaultCollisionCompTemplate));        // 38202
+}
+
+ReplenishCollisionCompTemplate* activeReplenishCollision()
+{
+    return static_cast<ReplenishCollisionCompTemplate*>(
+        getActiveTemplateComponent(IID_IProjectileCollisionCompTemplate,
+                                   CID_ReplenishCollisionCompTemplate));
+}
+
+ResurrectCollisionCompTemplate* activeResurrectCollision()
+{
+    return static_cast<ResurrectCollisionCompTemplate*>(
+        getActiveTemplateComponent(IID_IProjectileCollisionCompTemplate,
+                                   CID_ResurrectCollisionCompTemplate));
+}
+
+StickyCollisionCompTemplate* activeStickyCollision()
+{
+    return static_cast<StickyCollisionCompTemplate*>(
+        getActiveTemplateComponent(IID_IProjectileCollisionCompTemplate,
+                                   CID_StickyCollisionCompTemplate));
+}
+
+// All three penetration executors use retail's two-id form. The interface id selects the
+// projectile-penetration component and the class id prevents a future sibling implementation from
+// being cast to DefaultPenetrateCompTemplate. PE 0x4A15D0 and ELF 0x8601D90/0x8602200/0x8602680
+// agree on IID 50531 and CID 38206.
+DefaultPenetrateCompTemplate* activePenetrate()
+{
+    return static_cast<DefaultPenetrateCompTemplate*>(
+        getActiveTemplateComponent(IID_IProjectilePenetrateCompTemplate,     // 50531
+                                   CID_DefaultPenetrateCompTemplate));       // 38206
+}
+
+// Requires the DefaultDetonationCompTemplate class as well as the component interface.
+// invisibleAtEndEffect and stopAtEndEffect have inert setters and false getters, so are omitted.
+// waterEndEffectTemplate is serialized without a parser binding.
+DefaultDetonationCompTemplate* activeDetonation()
+{
+    return static_cast<DefaultDetonationCompTemplate*>(
+        getActiveTemplateComponent(IID_IProjectileDetonationCompTemplate,     // 50511
+                                   CID_DefaultDetonationCompTemplate));       // 38203
+}
+
+// effectRotation is one Vec3 console argument over the template's three-float array. The generated
+// executor copies x/y/z to +0x74/+0x78/+0x7C in both ports (ELF 0x8609E50, PE 0x4A4660).
+Vec3 detonationEffectRotationGet()
+{
+    DefaultDetonationCompTemplate* component = activeDetonation();
+    Vec3 value;
+    value.x = component->getEffectRotation(0);
+    value.y = component->getEffectRotation(1);
+    value.z = component->getEffectRotation(2);
+    return value;
+}
+
+void detonationEffectRotationSet(const Vec3& value)
+{
+    activeDetonation()->setEffectRotation(value.x, value.y, value.z);
+}
+
+// ELF 0x08608010/0x08608480, BF2.exe shared executor 0x0051EF0F:
+// both obsolete properties select the component but ignore writes and return false.
+bool detonationEndEffectFlagGet()
+{
+    activeDetonation();
+    return false;
+}
+void detonationEndEffectFlagSet(bool)
+{
+    activeDetonation();
+}
+
+// The replenishing leaf inherits the complete DefaultDetonation surface, so the base receiver above
+// deliberately continues to answer for its common properties through queryImplementation(38203).
+// Its two additional fields use the concrete CID, matching both ports' generated executors.
+ReplenishDetonationCompTemplate* activeReplenishDetonation()
+{
+    return static_cast<ReplenishDetonationCompTemplate*>(
+        getActiveTemplateComponent(IID_IProjectileDetonationCompTemplate,
+                                   CID_ReplenishDetonationCompTemplate));
+}
+
+// Retail's two FixedTarget executors use this exact two-id receiver: the shared seek interface is
+// not enough, because SeekClosestTargetCompTemplate implements it as well.
+FixedTargetCompTemplate* activeFixedTarget()
+{
+    return static_cast<FixedTargetCompTemplate*>(
+        getActiveTemplateComponent(IID_IProjectileSeekCompTemplate,           // 50519
+                                   CID_FixedTargetCompTemplate));             // 38209
+}
+
+SeekClosestTargetCompTemplate* activeSeekClosestTarget()
+{
+    return static_cast<SeekClosestTargetCompTemplate*>(
+        getActiveTemplateComponent(IID_IProjectileSeekCompTemplate,
+                                   CID_SeekClosestTargetCompTemplate));
+}
+
+DefaultFollowCompTemplate* activeDefaultFollow()
+{
+    return static_cast<DefaultFollowCompTemplate*>(
+        getActiveTemplateComponent(IID_IProjectileFollowCompTemplate,
+                                   CID_DefaultFollowCompTemplate));
+}
+} // namespace
+
+   // +0x0D
+   // +0x0C
+
+// ConsoleClass660/661, ELF initializer 0x08582C10: dynamic, unranged bool properties.
+
+                                        // +0x84
+  // +0xDC
+
+} // namespace world
+} // namespace hfe
+} // namespace dice
+
+// ELF 0x08585EAF: final defaults of this original TU.
+
+// Registration order follows the original ELF list instances.
+namespace dice { namespace hfe { namespace world {
+
+// The remaining stock TOW lifetime/direct-impact surface. timeToLive is a full five-word
+// RandomDistribution (ELF executor 0x85F5540 / PE 0x49C690), not a scalar. minDamage has a raw SET
+// but its GET calls getMinDamage so the shipped -1 sentinel falls back to damage. damage,
+// hasOnTimeEffect and damageOwner are plain direct fields in both images.
+
+// ConsoleClass569 (ELF 0x85F6750 / PE 0x49CE50) dispatches the template's bool
+// setter/getter. The stock defibrillator enables this property so its point projectile
+// reaches a disabled soldier's collision skeleton (ELF template byte +0x1F9 / PE +0x2D9).
+
+// Generic projectile properties use the active-template class gate and zero/one arguments for get/set.
+// armingDelay's setter also updates ticks; tracerTemplate's setter invalidates its cache.
+// The trailEffectTemplate store is known, but its wet/dry label conflicts with activation's selector;
+// verify that pairing before relying on the labels.
+
+// GenericProjectile's motor scalars are distinct from RotationalBundle's same-named Vec3
+// properties. Retail selects between them with the active-template CID. Both ports' generated
+// executors are direct field reads/writes: startDelay is ELF +0x1D4 / PE +0x2B4
+// (0x85FB370 / 0x49EC40), acceleration is +0x1EC / +0x2CC (0x85FC0C0 / 0x49F160), and maxSpeed
+// is +0x1F0 / +0x2D0 (0x85FC520 / 0x49F320). startDelay controls the launch effect only; the
+// recovered GenericProjectile::handleUpdate motor consumes acceleration and maxSpeed directly.
+
+// Projectile map-marker properties share their spelling with SupplyObject properties.
+// The active-template class gate selects the correct receiver; both bindings are required.
+
+// name                        T     receiver            setter                  getter                  tag
+
+// The three sibling collision templates are independent implementations rather than subclasses of
+// DefaultCollision. Retail therefore registers separate active-CID executors for their shared two
+// names; duplicate console spellings are selected by isObjectActive, as in the fire-component table.
+
+// PE/ELF executors write the solid and liquid bytes at +0x0C/+0x0D. neverPenetrate is a shipped
+// dead property: SET resolves the receiver but stores nothing, while GET always returns true.
+
+// The two that clamp - see the defect note on setExplosionConeAngle in DefaultDetonationComp.cpp:
+// an authored angle of 180 or more is stored as zero, not clamped to 180.
+
+// The two virtual accessors retail really has (+0x30/+0x34 and +0x38/+0x3C).
+
+// The registered effect-template name. Setting it clears its resolved-pointer cache, which the
+// component constructor refills lazily; without that a renamed effect would keep the old target.
+// waterEndEffectTemplate is makeScript-only in retail; see the shipped-asymmetry note above.
+
+// The two settled by their executors this sitting.
+
+// The 21 flashbang channels.
+
+// ReplenishDetonationCompTemplate's leaf fields. Type is the shared RTHeal/RTAmmo vocabulary used
+// by ReplenishingAmmoComp; makeScript emits replenishingType unconditionally and strength when nonzero.
+
+// SeekClosest has its own generated bindings for the two shared names plus four leaf properties.
+// The angle setter converts degrees to the stored radians; both time setters refresh 30 Hz caches.
+
+// FixedTarget ConsoleClass715/714 in retail. targetType writes +0x0C directly; trackingDelay calls
+// setTrackingDelay so the authored seconds and derived 30 Hz tick count change atomically.
+
+} } } // namespace dice::hfe::world
+
+// Registers firearm and weapon-component console properties in startup declaration order.
+// projectileTemplate stores the name and clears the cached pointer, allowing later precaching to reserve projectile IDs.
+// Original translation-unit placement is [INFERRED].
+
+#include <cstdlib>
+#include <istream>
+#include <ostream>
+#include <sstream>
+#include <string>
+
+#include "../FireCompTemplate.h"
+#include "../ExplosivesFireCompTemplate.h"
+#include "../GenericFireArmTemplate.h"
+#include "../ItemTemplate.h"
+#include "../SingleFireCompTemplate.h"
+#include "../ThrownFireCompTemplate.h"
+#include "../AmmoCompTemplate.h"
+#include "../Weapons/FireComponents/FireComp.h"
+#include "../Weapons/FireComponents/LPFireComp.h"
+#include "../Weapons/FireComponents/MultiFireComp.h"
+#include "../Weapons/AmmoComponents/ReplenishingAmmoComp.h"
+#include "../Weapons/AnimationComponents/DefaultAnimationComp.h"
+#include "../Weapons/DeviationComponents/TargetDeviationComp.h"
+#include "../Weapons/DeviationComponents/SimpleDeviationComp.h"
+#include "../Weapons/DeviationComponents/SoldierDeviationComp.h"
+#include "../Weapons/RecoilComponents/SoldierBasedRecoilComp.h"
+#include "../Weapons/RecoilComponents/WeaponBasedRecoilComp.h"
+#include "../Weapons/SoundComponents/DefaultSoundComp.h"
+#include "../Weapons/TargetComponents/LPTargetComp.h"
+#include "../Weapons/TargetComponents/MultiFireArmTargetComp.h"
+#include "../Weapons/TargetComponents/SimpleTargetComp.h"
+#include "../Weapons/ZoomComponents/DefaultZoomComp.h"
+#include "../Weapons/ZoomComponents/ToggleCameraComp.h"
+#include "../ICameraObject.h"
+#include "../../../Core/ConsoleObjectMacro.h"
+#include "../../../Core/Ids.h"
+#include "../../../Core/StringUtil.h"
+#include "../../../Scene/Object/ObjectTemplateUtil.h"     // world::getActiveTemplate
+
+namespace dice {
+namespace hfe {
+namespace world {
+
+// BF2.exe 0x506AD7/0x509B12: one-character numbers normalize through the writer;
+// unknown names leave the destination untouched. The comparison is case-insensitive.
+std::ostream& operator<<(std::ostream& stream, CameraViewMode mode)
+{
+    static const char* const names[] = {"CVMFirstPerson", "CVMInside", "CVMNose", "CVMChase",
+        "CVMFrontChase", "CVMFlyBy", "CVMTrace", "CVMExternTrace"};
+    const unsigned int index = static_cast<unsigned int>(mode);
+    if (index < 8) stream << names[index];
+    return stream;
+}
+
+std::istream& operator>>(std::istream& stream, CameraViewMode& mode)
+{
+    std::string token;
+    stream >> token;
+    if (token.size() == 1)
+    {
+        std::ostringstream text;
+        text << static_cast<CameraViewMode>(std::atoi(token.c_str()));
+        token = text.str();
+    }
+    static const char* const names[] = {"CVMFirstPerson", "CVMInside", "CVMNose", "CVMChase",
+        "CVMFrontChase", "CVMFlyBy", "CVMTrace", "CVMExternTrace"};
+    for (int i = 0; i < 8; ++i)
+        if (equalsIgnoreCase(token, names[i])) { mode = static_cast<CameraViewMode>(i); break; }
+    return stream;
+}
+
+// /0x8580020 and 0x85803F0/0x8580450.  These enum stream pairs are part of this
+// weapons-vocabulary TU in retail.  The readers intentionally leave an unknown token unchanged
+// and accept a one-character numeric spelling by round-tripping it through the matching writer.
+std::ostream& operator<<(std::ostream& stream, WeaponTrigger trigger)
+{
+    switch (trigger)
+    {
+    case WTPostFire:     stream << "WTPostFire";     break;
+    case WTFireComplete: stream << "WTFireComplete"; break;
+    case WTReload:       stream << "WTReload";       break;
+    default:                                            break;
+    }
+    return stream;
+}
+
+std::istream& operator>>(std::istream& stream, WeaponTrigger& trigger)
+{
+    std::string token;
+    stream >> token;
+    if (token.length() == 1)
+    {
+        std::ostringstream normalized;
+        normalized << static_cast<WeaponTrigger>(std::atoi(token.c_str()));
+        token = normalized.str();
+    }
+
+    if (equalsIgnoreCase(token, "WTPostFire"))
+        trigger = WTPostFire;
+    else if (equalsIgnoreCase(token, "WTReload"))
+        trigger = WTReload;
+    else if (equalsIgnoreCase(token, "WTFireComplete"))
+        trigger = WTFireComplete;
+    return stream;
+}
+
+std::ostream& operator<<(std::ostream& stream, WeaponAction action)
+{
+    switch (action)
+    {
+    case WAShow: stream << "WAShow"; break;
+    case WAHide: stream << "WAHide"; break;
+    case WADrop: stream << "WADrop"; break;
+    default:                         break;
+    }
+    return stream;
+}
+
+std::istream& operator>>(std::istream& stream, WeaponAction& action)
+{
+    std::string token;
+    stream >> token;
+    if (token.length() == 1)
+    {
+        std::ostringstream normalized;
+        normalized << static_cast<WeaponAction>(std::atoi(token.c_str()));
+        token = normalized.str();
+    }
+
+    if (equalsIgnoreCase(token, "WAShow"))
+        action = WAShow;
+    else if (equalsIgnoreCase(token, "WAHide"))
+        action = WAHide;
+    else if (equalsIgnoreCase(token, "WADrop"))
+        action = WADrop;
+    return stream;
+}
+
+// /0x8580D30. As with the weapon action/trigger readers above, retail accepts a
+// one-character numeric spelling by normalising it through the matching writer first; an unknown
+// token leaves the destination unchanged.
+std::ostream& operator<<(std::ostream& stream, ReplenishingType type)
+{
+    switch (type)
+    {
+    case RTHeal: stream << "RTHeal"; break;
+    case RTAmmo: stream << "RTAmmo"; break;
+    default:                         break;
+    }
+    return stream;
+}
+
+// BF2.exe 0x005098BF.
+std::istream& operator>>(std::istream& stream, ReplenishingType& type)
+{
+    std::string token;
+    stream >> token;
+    if (token.length() == 1)
+    {
+        std::ostringstream normalized;
+        normalized << static_cast<ReplenishingType>(std::atoi(token.c_str()));
+        token = normalized.str();
+    }
+
+    if (equalsIgnoreCase(token, "RTHeal"))
+        type = RTHeal;
+    else if (equalsIgnoreCase(token, "RTAmmo"))
+        type = RTAmmo;
+    return stream;
+}
+
+namespace {
+
+// Weapon bindings join the shared BF object-template list; no separate weapons module registers a list.
+// Keep this tag equal to the one registered by GameLogicObjTemplBFModule.
+const char* const kWeaponConsoleTag = "world.objTemplGame";
+
+GenericFireArmTemplate* activeFireArm()
+{
+    return static_cast<GenericFireArmTemplate*>(getActiveTemplate(CID_GenericFireArmTemplate));
+}
+
+IItemTemplate* activeFireArmItemTemplate()
+{
+    // The PE executors explicitly adjust to the secondary IItemTemplate face. The ELF emits the
+    // equivalent calls through GenericFireArmTemplate's appended primary override slots; this
+    // source spelling preserves the PE dispatch while reaching the same four retail bodies.
+    return static_cast<IItemTemplate*>(activeFireArm());
+}
+
+FireCompTemplate* activeFireCompTemplate()
+{
+    return static_cast<FireCompTemplate*>(
+        getActiveTemplateComponent(IID_IWeaponFireCompTemplate, CID_FireCompTemplate));
+}
+
+SingleFireCompTemplate* activeSingleFireCompTemplate()
+{
+    return static_cast<SingleFireCompTemplate*>(
+        getActiveTemplateComponent(IID_IWeaponFireCompTemplate, CID_SingleFireCompTemplate));
+}
+
+ThrownFireCompTemplate* activeThrownFireCompTemplate()
+{
+    return static_cast<ThrownFireCompTemplate*>(
+        getActiveTemplateComponent(IID_IWeaponFireCompTemplate, CID_ThrownFireCompTemplate));
+}
+
+ExplosivesFireCompTemplate* activeExplosivesFireCompTemplate()
+{
+    return static_cast<ExplosivesFireCompTemplate*>(
+        getActiveTemplateComponent(IID_IWeaponFireCompTemplate, CID_ExplosivesFireCompTemplate));
+}
+
+MultiFireCompTemplate* activeMultiFireCompTemplate()
+{
+    return static_cast<MultiFireCompTemplate*>(
+        getActiveTemplateComponent(IID_IWeaponFireCompTemplate, CID_MultiFireCompTemplate));
+}
+
+LPFireCompTemplate* activeLPFireCompTemplate()
+{
+    return static_cast<LPFireCompTemplate*>(
+        getActiveTemplateComponent(IID_IWeaponFireCompTemplate, CID_LPFireCompTemplate));
+}
+
+AmmoCompTemplate* activeAmmoCompTemplate()
+{
+    return static_cast<AmmoCompTemplate*>(
+        getActiveTemplateComponent(IID_IWeaponAmmoCompTemplate, CID_AmmoCompTemplate));
+}
+
+ReplenishingAmmoCompTemplate* activeReplenishingAmmoCompTemplate()
+{
+    return static_cast<ReplenishingAmmoCompTemplate*>(
+        getActiveTemplateComponent(IID_IWeaponAmmoCompTemplate,
+                                   CID_ReplenishingAmmoCompTemplate));
+}
+
+ZoomCompTemplate* activeZoomCompTemplate()
+{
+    return static_cast<ZoomCompTemplate*>(
+        getActiveTemplateComponent(IID_IWeaponZoomCompTemplate, CID_ZoomCompTemplate));
+}
+
+DefaultZoomCompTemplate* activeDefaultZoomCompTemplate()
+{
+    return static_cast<DefaultZoomCompTemplate*>(
+        getActiveTemplateComponent(IID_IWeaponZoomCompTemplate, CID_DefaultZoomCompTemplate));
+}
+
+ToggleCameraCompTemplate* activeToggleCameraCompTemplate()
+{
+    return static_cast<ToggleCameraCompTemplate*>(
+        getActiveTemplateComponent(IID_IWeaponZoomCompTemplate,
+                                   CID_ToggleCameraCompTemplate));
+}
+
+DefaultSoundCompTemplate* activeDefaultSoundCompTemplate()
+{
+    return static_cast<DefaultSoundCompTemplate*>(
+        getActiveTemplateComponent(IID_IWeaponSoundCompTemplate,
+                                   CID_DefaultSoundCompTemplate));
+}
+
+AnimationCompTemplate* activeAnimationCompTemplate()
+{
+    return static_cast<AnimationCompTemplate*>(
+        getActiveTemplateComponent(IID_IWeaponAnimationCompTemplate,
+                                   CID_AnimationCompTemplate));
+}
+
+DefaultAnimationCompTemplate* activeDefaultAnimationCompTemplate()
+{
+    return static_cast<DefaultAnimationCompTemplate*>(
+        getActiveTemplateComponent(IID_IWeaponAnimationCompTemplate,
+                                   CID_DefaultAnimationCompTemplate));
+}
+
+WeaponBasedRecoilCompTemplate* activeWeaponBasedRecoilCompTemplate()
+{
+    return static_cast<WeaponBasedRecoilCompTemplate*>(
+        getActiveTemplateComponent(IID_IWeaponRecoilCompTemplate,
+                                   CID_WeaponBasedRecoilCompTemplate));
+}
+
+SoldierBasedRecoilCompTemplate* activeSoldierBasedRecoilCompTemplate()
+{
+    return static_cast<SoldierBasedRecoilCompTemplate*>(
+        getActiveTemplateComponent(IID_IWeaponRecoilCompTemplate,
+                                   CID_SoldierBasedRecoilCompTemplate));
+}
+
+DeviationCompTemplate* activeDeviationCompTemplate()
+{
+    return static_cast<DeviationCompTemplate*>(
+        getActiveTemplateComponent(IID_IWeaponDeviationCompTemplate,
+                                   CID_DeviationCompTemplate));
+}
+
+TargetDeviationCompTemplate* activeTargetDeviationCompTemplate()
+{
+    return static_cast<TargetDeviationCompTemplate*>(
+        getActiveTemplateComponent(IID_IWeaponDeviationCompTemplate,
+                                   CID_TargetDeviationCompTemplate));
+}
+
+SimpleDeviationCompTemplate* activeSimpleDeviationCompTemplate()
+{
+    return static_cast<SimpleDeviationCompTemplate*>(
+        getActiveTemplateComponent(IID_IWeaponDeviationCompTemplate,
+                                   CID_SimpleDeviationCompTemplate));
+}
+
+SoldierDeviationCompTemplate* activeSoldierDeviationCompTemplate()
+{
+    return static_cast<SoldierDeviationCompTemplate*>(
+        getActiveTemplateComponent(IID_IWeaponDeviationCompTemplate,
+                                   CID_SoldierDeviationCompTemplate));
+}
+
+TargetCompTemplate* activeTargetCompTemplate()
+{
+    return static_cast<TargetCompTemplate*>(
+        getActiveTemplateComponent(IID_IWeaponTargetCompTemplate,
+                                   CID_TargetCompTemplate));
+}
+
+MultiFireArmTargetCompTemplate* activeMultiFireArmTargetCompTemplate()
+{
+    return static_cast<MultiFireArmTargetCompTemplate*>(
+        getActiveTemplateComponent(IID_IWeaponTargetCompTemplate,
+                                   CID_MultiFireArmTargetCompTemplate));
+}
+
+LPTargetCompTemplate* activeLPTargetCompTemplate()
+{
+    return static_cast<LPTargetCompTemplate*>(
+        getActiveTemplateComponent(IID_IWeaponTargetCompTemplate,
+                                   CID_LPTargetCompTemplate));
+}
+
+SimpleTargetCompTemplate* activeSimpleTargetCompTemplate()
+{
+    return static_cast<SimpleTargetCompTemplate*>(
+        getActiveTemplateComponent(IID_IWeaponTargetCompTemplate,
+                                   CID_SimpleTargetCompTemplate));
+}
+
+void objTemplDeviationSetFireDev(float maximum, float add, float subtract)
+{
+    activeDeviationCompTemplate()->setFireDev(maximum, add, subtract);
+}
+
+void objTemplFireAddFireRate(int fireRate)
+{
+    activeFireCompTemplate()->addFireRate(fireRate);
+}
+
+void objTemplFireAddTimeEvent(WeaponTrigger trigger, WeaponAction action, float seconds)
+{
+    activeSingleFireCompTemplate()->addWeaponTimeEvent(trigger, action, seconds);
+}
+
+void objTemplZoomAddZoomFactor(float factor)
+{
+    activeDefaultZoomCompTemplate()->addZoomFactor(factor);
+}
+
+void objTemplTargetSetOnLockChangeToWeapon(bool enabled, std::string weaponName)
+{
+    activeTargetCompTemplate()->setOnLockChangeToWeapon(enabled, weaponName);
+}
+
+void objTemplMultiFireAddBarrelName(std::string name)
+{
+    activeMultiFireCompTemplate()->addBarrelName(name);
+}
+
+void objTemplMultiFireRemoveBarrelName(std::string name)
+{
+    activeMultiFireCompTemplate()->removeBarrelName(name);
+}
+
+bool objTemplMultiFireIsBarrel(std::string name)
+{
+    return activeMultiFireCompTemplate()->isBarrel(name);
+}
+
+void objTemplSoldierDeviationSetTurnDev(float maximum, float pitch, float yaw, float subtract)
+{
+    activeSoldierDeviationCompTemplate()->setTurnDev(maximum, pitch, yaw, subtract);
+}
+
+void objTemplSoldierDeviationSetSpeedDev(float maximum, float forward, float strafe, float subtract)
+{
+    activeSoldierDeviationCompTemplate()->setSpeedDev(maximum, forward, strafe, subtract);
+}
+
+void objTemplSoldierDeviationSetMiscDev(float maximum, float jump, float subtract)
+{
+    activeSoldierDeviationCompTemplate()->setMiscDev(maximum, jump, subtract);
+}
+
+// The SET arm, as the retail exec has it: assign the authored name, null the resolved cache.
+void objTemplProjectileTemplateSet(const std::string& templateName)
+{
+    GenericFireArmTemplate* const fireArm = activeFireArm();
+    fireArm->m_projectileTemplateName = templateName;
+    fireArm->m_projectileTemplate = 0;
+}
+
+// ConsoleClass324, 0x85C3E80 - the exact mirror of the primary above, on +476/+484.
+void objTemplSecondaryProjectileTemplateSet(const std::string& templateName)
+{
+    GenericFireArmTemplate* const fireArm = activeFireArm();
+    fireArm->m_secondaryProjectileTemplateName = templateName;
+    fireArm->m_secondaryProjectileTemplate = 0;
+}
+
+// the ten raw-field SET arms
+// Each generated executor stores straight into the field off getActiveTemplate(...) with no setter
+// symbol in between; the offset each one writes is in the comment. See GenericFireArmTemplate.h's
+// public-island block for the whole table.
+void objTemplVelocitySet(float v)               { activeFireArm()->m_velocity = v; }               // +456
+void objTemplKeepProjectilesSet(float v)        { activeFireArm()->m_keepProjectiles = v; }        // +488
+void objTemplHeatAddWhenFireSet(float v)        { activeFireArm()->m_heatAddWhenFire = v; }        // +432
+void objTemplCoolDownPerSecSet(float v)         { activeFireArm()->m_coolDownPerSec = v; }         // +436
+void objTemplInheritHeatFromPrimarySet(bool v)  { activeFireArm()->m_inheritHeatFromPrimary = v; } // +444
+void objTemplIsSelectableSet(bool v)            { activeFireArm()->m_isSelectable = v; }           // +492
+void objTemplForceSustainedFireSet(bool v)      { activeFireArm()->m_canInternalHandleMessage = v; } // +493
+void objTemplHideFirstPersonSet(bool v)         { activeFireArm()->m_setHideFirstPerson = v; }     // +424
+void objTemplBlockInputOnRotBundleSet(const std::string& v)
+                                                { activeFireArm()->m_blockInputOnRotBundle = v; }  // +500
+
+// the two that route through a real method
+void objTemplDelayToUseSet(float v)      { activeFireArm()->setDelayToUse(v); }        // also caches x30
+void objTemplOverheatPenaltySet(float v) { activeFireArm()->setOverheatPenalty(v); }   // clamped at 10
+
+} // namespace
+
+// Item defaults are category 0; the following firearm block uses category 16.
+
+namespace {
+ItemTemplate* activeItemTemplate()
+{
+    return static_cast<ItemTemplate*>(getActiveTemplate(CID_ItemTemplate));
+}
+}
+
+// BF2.exe 0x50D2AE: the obsolete Item yaw property only selects the template.
+namespace {
+float objectTemplateGetYawSpeed()
+{
+    getActiveTemplate(CID_ItemTemplate);
+    return 0.0f;
+}
+void objectTemplateSetYawSpeed(float)
+{
+    getActiveTemplate(CID_ItemTemplate);
+}
+}
+
+// GenericFireArmTemplate's item identity properties. The generated executors are attested in the
+// PE at 0x489AF0 (itemIndex) and the adjacent itemType class; the ELF accessors are
+// ..0x8256D40. These are load-bearing for Kit::init: without itemIndex registration every
+// firearm retains -1, so the retail duplicate-index assertion sees the second weapon as a duplicate.
+// ELF defaults 0x085ADE11.
+
+// `fire.addTimeEvent` is the one recovered three-argument active method in this slice.  Spell the
+// local generated class out because the shared macro family currently has active forms only up to
+// arity two.  Constructor metadata and executor are PE 0x48D0A0 / 0x48D230; the type spellings are
+// exactly WeaponTrigger, WeaponAction, float and the active concrete CID is 38107.
+#define BF2_WEAPON_METHOD_3_ACTIVE(fnName, target, activeExpr, A0, A1, A2, listTag)                \
+namespace {                                                                                        \
+class BF2_CC_NAME : public ::dice::hfe::ConsoleObjectBaseImpl                                     \
+{                                                                                                  \
+    BF2_CC_HEAD(fnName, 0, 3, 3, "void", false)                                                   \
+        m_argTypes[0] = #A0;                                                                       \
+        m_argTypes[1] = #A1;                                                                       \
+        m_argTypes[2] = #A2;                                                                       \
+    BF2_CC_TAIL(3, listTag)                                                                        \
+    virtual bool isObjectActive() const { return (activeExpr); }                                   \
+    virtual void executeObjectMethod()                                                             \
+    {                                                                                              \
+        if (m_argCount != 3) return;                                                               \
+        m_hasReturnValue = false;                                                                  \
+        target(BF2_CC_ARG(A0, 0), BF2_CC_ARG(A1, 1), BF2_CC_ARG(A2, 2));                          \
+    }                                                                                              \
+    virtual void setArgFromString(int index, const std::string& value)                            \
+    {                                                                                              \
+        BF2_CC_CONVERT(A0, 1)                                                                      \
+        BF2_CC_CONVERT(A1, 2)                                                                      \
+        BF2_CC_CONVERT(A2, 3)                                                                      \
+    }                                                                                              \
+    BF2_CC_NO_RETURN_AS_STRING                                                                     \
+    BF2_CC_COMMON_HOOKS                                                                            \
+};                                                                                                 \
+static BF2_CC_NAME BF2_CC_INSTANCE;                                                               \
+}
+
+// ToggleCameraCompTemplate's six camera-switch properties (IID 50440/CID 38118).
+// BF2.exe 0x51688F/0x516C28 binds the two view modes with CameraViewMode metadata.
+namespace {
+CameraViewMode getChangeViewMode() { return static_cast<CameraViewMode>(activeToggleCameraCompTemplate()->getChangeCameraViewMode()); }
+void setChangeViewMode(CameraViewMode value) { activeToggleCameraCompTemplate()->setChangeCameraViewMode(value); }
+CameraViewMode getStartViewMode() { return static_cast<CameraViewMode>(activeToggleCameraCompTemplate()->getStartCameraViewMode()); }
+void setStartViewMode(CameraViewMode value) { activeToggleCameraCompTemplate()->setStartCameraViewMode(value); }
+}
+
+} // namespace world
+} // namespace hfe
+} // namespace dice
+
+// ELF 0x08585EAF: final defaults of this original TU.
+
+// Registration order follows the original ELF list instances.
+namespace dice { namespace hfe { namespace world {
+
+// ELF initializes ConsoleClass308 at 0x085AE563 before yawSpeed at 0x085AE42F.
+// Its executors 0x085C1E7A/0x085C1EA8 select CID_ItemTemplate.
+
+// Firearm template properties. delayToUse and overheatPenalty call setters with side effects;
+// the remaining rows directly update their authored values.
+
+// Class-gated firearm properties for equipment type, deployment and HUD behavior.
+
+// the overheat model. All four were dead, which is why GenericFireArm::postFire's heat
+// arithmetic has never had an effect: heatAddWhenFire stayed 0.0f on every weapon.
+
+// Same GET/SET asymmetry as delayToUse: the read is the raw field, the write is clamped at 10.
+
+// registered AS `hideFirstPerson`, which is the bare property string at 0x88FEE16 - NOT the
+// `setHideFirstPerson` spelling makeScript writes. Registering the parser's name is what makes a
+// .con file load; retail's save side emits a line its own parser rejects. No stock file writes it.
+
+// The GET arm reads the float at +412 directly; only the SET arm goes through the method that
+// also refreshes the +416 tick cache. That asymmetry is the executor's, not ours.
+
+// The .con spelling and the member name differ - see the header's note on this field.
+
+// Common fire-component template surface.  The PE generated executors are 0x48BA40..0x48D040;
+// all gate through getActiveTemplateComponent(50417, 38100).  `addFireRate` is exactly an `int`
+// method argument in the generated constructor (0x48C7E0), not an unresolved FireRate parser.
+
+// SingleFireCompTemplate surface.  These bindings all gate CID 38107 in the PE executors
+// (0x48D4B0..0x48E2B0); the five delay properties call the named time-event wrappers while the
+// four scalar properties directly address the recovered leaf fields.
+
+// MultiFireCompTemplate and LPFireCompTemplate.  The first three entries are genuine methods:
+// add/remove mutate the authored barrel-name list and isBarrel returns a bool.  `radioMessageDelay`
+// belongs to LPFire, despite sitting beside MultiFire's registrations in the retail weapons TU.
+
+// ThrownFireCompTemplate.  The property constructors at PE 0x48EC60..0x48F600 spell all scalar
+// arguments `float`, except the exact `Vec3` spelling for projectileStartRotation.  Their
+// executors gate CID 38110.  In particular, projectileStartRotation writes the leaf's own Vec3 at
+// PE +0xA0; it is not a guessed alias of FireCompTemplate's earlier rotation member.
+
+// ExplosivesFireCompTemplate. PE constructors 0x48F7C0/0x48F9A0/0x48FB70/0x48FDC0 in .CRT
+// declaration order and their
+// generated executors gate CID 38111; detonatorObject is the recovered direct std::string field
+// binding while the three times use their cache-updating named setters.
+
+// AmmoCompTemplate's fourteen common properties.  The generated executors gate the abstract base
+// implementation CID so both concrete ammo leaves inherit this surface.  Duration/fraction fields
+// use the recovered setters: they preserve the clamped `changeMagAt` and the truncated 30 Hz caches.
+
+// ReplenishingAmmoCompTemplate's seven leaf properties.  abilityDrain/abilityStrength use their
+// cache-updating setters; replenishingType is the recovered RTHeal/RTAmmo enum parser above.
+
+// Common deviation surface. The generated executors resolve the base implementation through
+// IID 50428/CID 38102, so all three leaves inherit it. Registration order is the PE's .CRT order;
+// each grouped method preserves retail's non-obvious `maximum`-first argument order.
+
+// ELF ConsoleClass441, executor 0x085DCCD0: IID_IWeaponDeviationCompTemplate,
+// CID_SimpleDeviationCompTemplate; direct maximum field at +0x10.
+
+// ELF ConsoleClass442, executor 0x085DD150: SimpleDeviationCompTemplate +0x08.
+
+// ELF ConsoleClass443, executor 0x085DD5D0: SimpleDeviationCompTemplate +0x0C.
+
+// TargetDeviation's one leaf field. Retail gates it through the same deviation IID and concrete
+// CID 38126, then addresses the template's +0x20 radius.
+
+// SoldierDeviationCompTemplate. The four-argument setters store maximum last in memory (at the
+// highest field offset); the three-argument misc setter follows the same maximum-first contract.
+
+// [PLATFORM] Win32 registers devModZoom. The Linux ELF's corresponding string is the shorter
+// deviation.devMod; this dedicated-server rebuild follows the PE console ABI.
+
+// ELF ConsoleClass467..469, executors 0x085E3790/0x085E3C10/0x085E4090:
+// the soldier receiver has separate registrations for the inherited +0x08/+0x0C/+0x10 fields.
+
+// DefaultZoomCompTemplate.  PE generated executors gate the base two properties through
+// IID 50440/CID 38104 and the seven leaf properties through IID 50440/CID 38117.
+// The spelling mismatch is shipped: the standalone command registered here is `zoomInput`, while
+// ZoomCompTemplate::makeScript emits `cameraInput`. Preserve both rather than normalising them.
+
+// SoldierBasedRecoilCompTemplate's eight properties come first in the retail registration order.
+// The following six WeaponBased properties resolve the same recoil-template secondary identity
+// (IID 50424), then require their respective concrete CID. Cache-updating setters retain the
+// derived periods and recoil graph consumed by the runtimes.
+
+// ELF ConsoleClass517, executor 0x085ED250 and gate 0x085ECFC0: IID 50436/CID 38120,
+// DefaultAnimationCompTemplate, calling the inherited animate-on-zoom virtual pair.
+// BF2.exe executor 0x00518266/gate 0x0051859E loads the same CID from 0x0091C2A4.
+
+// ELF 0x085EDEB0 / 0x085EE020 / 0x085EDC50: float extraction/formatting around Boolean accessors.
+
+// Target component family in retail registration order. The base PE executors resolve
+// IID 50444/CID 38106; the three leaf groups require their concrete CIDs. The two-argument
+// onLockChangeToWeapon command is the shipped bool/string method rather than a scalar property.
+
+// DefaultSoundCompTemplate. The generated PE executors gate both properties through
+// IID 50432/CID 38119 and address the template's own +0x0C/+0x10 fields through these accessors.
+
+} } } // namespace dice::hfe::world
+
+// Static declarations retain the original list order in every image.
+namespace dice { namespace hfe { namespace world {
 BF2_CONSOLE_OBJECT("object", 2, 0)
 // BF2.exe 0x50A47D; dedicated PE 0x483FA0: set the live spawner team through its typed interface.
 BF2_CONSOLE_METHOD_1_STATIC_ACTIVE(setTeam, objSpawnerSetTeam, activeSpawnerObject() != 0, int, kObjTemplGameConsoleTag)
@@ -1702,6 +2654,11 @@ BF2_CONSOLE_PROPERTY_FN_NAMED("antenna.accelerationFactor", float, getActiveTemp
 BF2_CONSOLE_PROPERTY_FN_NAMED("antenna.speedFactor", float, getActiveTemplate(CID_AntennaObjectTemplate) != 0,
                               GameTemplateConsoleAccess::getAntennaSpeedFactor(),
                               GameTemplateConsoleAccess::setAntennaSpeedFactor, kObjTemplGameConsoleTag)
+// ELF initializes ConsoleClass308 at 0x085AE563 before yawSpeed at 0x085AE42F.
+// Its executors 0x085C1E7A/0x085C1EA8 select CID_ItemTemplate.
+BF2_CONSOLE_PROPERTY(itemType, int, activeItemTemplate(), setItemType, getItemType, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY_FN(yawSpeed, float, getActiveTemplate(CID_ItemTemplate) != 0,
+                        objectTemplateGetYawSpeed(), objectTemplateSetYawSpeed, kWeaponConsoleTag)
 // ELF ConsoleClass310, executor 0x085C2730: ItemTemplate primary +0x158/+0x15C.
 BF2_CONSOLE_PROPERTY(team, int, static_cast<ItemTemplate*>(getActiveTemplate(CID_ItemTemplate)),
                      setTeam, getTeam, kObjTemplGameConsoleTag)
@@ -1717,6 +2674,627 @@ BF2_CONSOLE_PROPERTY_FN(unlockLevel, int, getActiveTemplate(CID_ItemContainerTem
 BF2_CONSOLE_METHOD_1_STATIC_ACTIVE(replaceItem, GameTemplateConsoleAccess::replaceItem,
                                    getActiveTemplate(CID_ItemContainerTemplate) != 0,
                                    std::string, kObjTemplGameConsoleTag)
+BF2_CONSOLE_OBJECT("objectTemplate", 2, 16)
+BF2_CONSOLE_PROPERTY_FN(projectileTemplate, std::string,
+                        getActiveTemplate(CID_GenericFireArmTemplate) != 0,
+                        activeFireArm()->m_projectileTemplateName,
+                        objTemplProjectileTemplateSet, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY_FN(secondaryProjectileTemplate, std::string,
+                        getActiveTemplate(CID_GenericFireArmTemplate) != 0,
+                        activeFireArm()->m_secondaryProjectileTemplateName,
+                        objTemplSecondaryProjectileTemplateSet, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY_FN(keepProjectiles, float,
+                        getActiveTemplate(CID_GenericFireArmTemplate) != 0,
+                        activeFireArm()->m_keepProjectiles,
+                        objTemplKeepProjectilesSet, kWeaponConsoleTag)
+// Firearm template properties. delayToUse and overheatPenalty call setters with side effects;
+// the remaining rows directly update their authored values.
+BF2_CONSOLE_PROPERTY_FN(velocity, float,
+                        getActiveTemplate(CID_GenericFireArmTemplate) != 0,
+                        activeFireArm()->m_velocity,
+                        objTemplVelocitySet, kWeaponConsoleTag)
+// Class-gated firearm properties for equipment type, deployment and HUD behavior.
+BF2_CONSOLE_FIELD(weaponType,          int,   activeFireArm(), m_weaponType,          kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(itemIndex, int, activeFireArmItemTemplate(),
+                     setItemIndex, getItemIndex, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(itemType, int, activeFireArmItemTemplate(),
+                     setItemType, getItemType, kWeaponConsoleTag)
+// the overheat model. All four were dead, which is why GenericFireArm::postFire's heat
+// arithmetic has never had an effect: heatAddWhenFire stayed 0.0f on every weapon.
+BF2_CONSOLE_PROPERTY_FN(heatAddWhenFire, float,
+                        getActiveTemplate(CID_GenericFireArmTemplate) != 0,
+                        activeFireArm()->m_heatAddWhenFire,
+                        objTemplHeatAddWhenFireSet, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY_FN(coolDownPerSec, float,
+                        getActiveTemplate(CID_GenericFireArmTemplate) != 0,
+                        activeFireArm()->m_coolDownPerSec,
+                        objTemplCoolDownPerSecSet, kWeaponConsoleTag)
+// Same GET/SET asymmetry as delayToUse: the read is the raw field, the write is clamped at 10.
+BF2_CONSOLE_PROPERTY_FN(overheatPenalty, float,
+                        getActiveTemplate(CID_GenericFireArmTemplate) != 0,
+                        activeFireArm()->m_overheatPenalty,
+                        objTemplOverheatPenaltySet, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY_FN(inheritHeatFromPrimary, bool,
+                        getActiveTemplate(CID_GenericFireArmTemplate) != 0,
+                        activeFireArm()->m_inheritHeatFromPrimary,
+                        objTemplInheritHeatFromPrimarySet, kWeaponConsoleTag)
+// registered AS `hideFirstPerson`, which is the bare property string at 0x88FEE16 - NOT the
+// `setHideFirstPerson` spelling makeScript writes. Registering the parser's name is what makes a
+// .con file load; retail's save side emits a line its own parser rejects. No stock file writes it.
+BF2_CONSOLE_PROPERTY_FN(hideFirstPerson, bool,
+                        getActiveTemplate(CID_GenericFireArmTemplate) != 0,
+                        activeFireArm()->m_setHideFirstPerson,
+                        objTemplHideFirstPersonSet, kWeaponConsoleTag)
+// The GET arm reads the float at +412 directly; only the SET arm goes through the method that
+// also refreshes the +416 tick cache. That asymmetry is the executor's, not ours.
+BF2_CONSOLE_PROPERTY_FN(delayToUse, float,
+                        getActiveTemplate(CID_GenericFireArmTemplate) != 0,
+                        activeFireArm()->m_delayToUse,
+                        objTemplDelayToUseSet, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY_FN(isSelectable, bool,
+                        getActiveTemplate(CID_GenericFireArmTemplate) != 0,
+                        activeFireArm()->m_isSelectable,
+                        objTemplIsSelectableSet, kWeaponConsoleTag)
+// The .con spelling and the member name differ - see the header's note on this field.
+BF2_CONSOLE_PROPERTY_FN(forceSustainedFire, bool,
+                        getActiveTemplate(CID_GenericFireArmTemplate) != 0,
+                        activeFireArm()->m_canInternalHandleMessage,
+                        objTemplForceSustainedFireSet, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY_FN(blockInputOnRotBundle, std::string,
+                        getActiveTemplate(CID_GenericFireArmTemplate) != 0,
+                        activeFireArm()->m_blockInputOnRotBundle,
+                        objTemplBlockInputOnRotBundleSet, kWeaponConsoleTag)
+BF2_CONSOLE_FIELD(isGasMask,           bool,  activeFireArm(), m_isGasMask,           kWeaponConsoleTag)
+BF2_CONSOLE_FIELD(isNightVision,       bool,  activeFireArm(), m_isNightVision,       kWeaponConsoleTag)
+BF2_CONSOLE_FIELD(deployAnimationTime, float, activeFireArm(), m_deployAnimationTime, kWeaponConsoleTag)
+BF2_CONSOLE_FIELD(canFireGuiIndex,     int,   activeFireArm(), m_canFireGuiIndex,     kWeaponConsoleTag)
+BF2_CONSOLE_FIELD(cannotFireGuiIndex,  int,   activeFireArm(), m_cannotFireGuiIndex,  kWeaponConsoleTag)
+BF2_CONSOLE_FIELD(cannotFireTimer,     float, activeFireArm(), m_cannotFireTimer,     kWeaponConsoleTag)
+BF2_CONSOLE_FIELD(crosshairFireTime,   float, activeFireArm(), m_crosshairFireTime,   kWeaponConsoleTag)
+// Common fire-component template surface.  The PE generated executors are 0x48BA40..0x48D040;
+// all gate through getActiveTemplateComponent(50417, 38100).  `addFireRate` is exactly an `int`
+// method argument in the generated constructor (0x48C7E0), not an unresolved FireRate parser.
+BF2_CONSOLE_PROPERTY(fire.roundsPerMinute, int, activeFireCompTemplate(),
+                     setRoundsPerMinute, getRoundsPerMinute, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(fire.fireStartDelay, RandomDistribution, activeFireCompTemplate(),
+                     setFireStartDelay, getFireStartDelay, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(fire.fireLaunchDelay, float, activeFireCompTemplate(),
+                     setFireLaunchDelay, getFireLaunchDelay, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY_RANGED(fire.fireInput, io::PlayerInputMap,
+    activeFireCompTemplate(), setFireInput, getFireInput, 0, 64, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY_RANGED(fire.altFireInput, io::PlayerInputMap,
+    activeFireCompTemplate(), setAltFireInput, getAltFireInput, 0, 64, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY_RANGED(fire.ignoreFireButton, io::PlayerInputMap,
+    activeFireCompTemplate(), setIgnoreFireButton, getIgnoreFireButton, 0, 64, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(fire.batchSize, int, activeFireCompTemplate(),
+                     setBatchSize, getBatchSize, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(fire.burstSize, int, activeFireCompTemplate(),
+                     setBurstSize, getBurstSize, kWeaponConsoleTag)
+BF2_CONSOLE_METHOD_1_ACTIVE(fire.addFireRate, objTemplFireAddFireRate,
+                            activeFireCompTemplate() != 0, int, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(fire.projectileStartPosition, Vec3, activeFireCompTemplate(),
+                     setProjectileStartPosition, getProjectileStartPosition, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(fire.fireInCameraDof, bool, activeFireCompTemplate(),
+                     setFireInCameraDof, getFireInCameraDof, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(fire.fireInCameraDofLocked, bool, activeFireCompTemplate(),
+                     setFireInCameraDofLocked, getFireInCameraDofLocked, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(fire.maxProjectilesInWorld, int, activeFireCompTemplate(),
+                     setMaxProjectilesInWorld, getMaxProjectilesInWorld, kWeaponConsoleTag)
+BF2_WEAPON_METHOD_3_ACTIVE(fire.addTimeEvent, objTemplFireAddTimeEvent,
+                           activeSingleFireCompTemplate() != 0,
+                           WeaponTrigger, WeaponAction, float, kWeaponConsoleTag)
+// SingleFireCompTemplate surface.  These bindings all gate CID 38107 in the PE executors
+// (0x48D4B0..0x48E2B0); the five delay properties call the named time-event wrappers while the
+// four scalar properties directly address the recovered leaf fields.
+BF2_CONSOLE_PROPERTY(fire.hideWeaponAfterFiringDelay, float, activeSingleFireCompTemplate(),
+                     setHideWeaponAfterFiringDelay, getHideWeaponAfterFiringDelay,
+                     kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(fire.dropWeaponAfterFiringDelay, float, activeSingleFireCompTemplate(),
+                     setDropWeaponAfterFiringDelay, getDropWeaponAfterFiringDelay,
+                     kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(fire.showWeaponAfterReloadDelay, float, activeSingleFireCompTemplate(),
+                     setShowWeaponAfterReloadDelay, getShowWeaponAfterReloadDelay,
+                     kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(fire.dropWeaponAfterReloadDelay, float, activeSingleFireCompTemplate(),
+                     setDropWeaponAfterReloadDelay, getDropWeaponAfterReloadDelay,
+                     kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(fire.hideWeaponAfterReloadDelay, float, activeSingleFireCompTemplate(),
+                     setHideWeaponAfterReloadDelay, getHideWeaponAfterReloadDelay,
+                     kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(fire.dropLod, int, activeSingleFireCompTemplate(),
+                     setDropLod, getDropLod, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(fire.hideLod, int, activeSingleFireCompTemplate(),
+                     setHideLod, getHideLod, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(fire.busyUntilButtonRelease, bool, activeSingleFireCompTemplate(),
+                     setBusyUntilButtonRelease, getBusyUntilButtonRelease, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(fire.onlyFireWhenProne, bool, activeSingleFireCompTemplate(),
+                     setOnlyFireWhenProne, getOnlyFireWhenProne, kWeaponConsoleTag)
+// MultiFireCompTemplate and LPFireCompTemplate.  The first three entries are genuine methods:
+// add/remove mutate the authored barrel-name list and isBarrel returns a bool.  `radioMessageDelay`
+// belongs to LPFire, despite sitting beside MultiFire's registrations in the retail weapons TU.
+BF2_CONSOLE_METHOD_1_ACTIVE(fire.addBarrelName, objTemplMultiFireAddBarrelName,
+                            activeMultiFireCompTemplate() != 0,
+                            std::string, kWeaponConsoleTag)
+BF2_CONSOLE_METHOD_1_ACTIVE(fire.removeBarrelName, objTemplMultiFireRemoveBarrelName,
+                            activeMultiFireCompTemplate() != 0,
+                            std::string, kWeaponConsoleTag)
+BF2_CONSOLE_METHOD_1_RET_ACTIVE(fire.isBarrel, objTemplMultiFireIsBarrel, bool,
+                                activeMultiFireCompTemplate() != 0,
+                                std::string, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(fire.useDummyProjectiles, bool, activeMultiFireCompTemplate(),
+                     setUseDummyProjectiles, getUseDummyProjectiles, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(fire.radioMessageDelay, float, activeLPFireCompTemplate(),
+                     setRadioMessageDelay, getRadioMessageDelay, kWeaponConsoleTag)
+// ThrownFireCompTemplate.  The property constructors at PE 0x48EC60..0x48F600 spell all scalar
+// arguments `float`, except the exact `Vec3` spelling for projectileStartRotation.  Their
+// executors gate CID 38110.  In particular, projectileStartRotation writes the leaf's own Vec3 at
+// PE +0xA0; it is not a guessed alias of FireCompTemplate's earlier rotation member.
+BF2_CONSOLE_PROPERTY(fire.fireLaunchDelaySoft, float, activeThrownFireCompTemplate(),
+                     setFireLaunchDelaySoft, getFireLaunchDelaySoft, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(fire.timeToReachMaxStrengthSlow, float, activeThrownFireCompTemplate(),
+                     setTimeToReachMaxStrengthSlow, getTimeToReachMaxStrengthSlow,
+                     kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(fire.pullbackTime, float, activeThrownFireCompTemplate(),
+                     setPullbackTime, getPullbackTime, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(fire.showWeaponAfterReloadDelay, float, activeThrownFireCompTemplate(),
+                     setShowWeaponAfterReloadDelay, getShowWeaponAfterReloadDelay,
+                     kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(fire.projectileStartRotation, Vec3, activeThrownFireCompTemplate(),
+                     setProjectileStartRotation, getProjectileStartRotation, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(fire.randomRotationSpeed, float, activeThrownFireCompTemplate(),
+                     setRandomRotationSpeed, getRandomRotationSpeed, kWeaponConsoleTag)
+// ExplosivesFireCompTemplate. PE constructors 0x48F7C0/0x48F9A0/0x48FB70/0x48FDC0 in .CRT
+// declaration order and their
+// generated executors gate CID 38111; detonatorObject is the recovered direct std::string field
+// binding while the three times use their cache-updating named setters.
+BF2_CONSOLE_PROPERTY(fire.toggleWeaponTime, float, activeExplosivesFireCompTemplate(),
+                     setToggleWeaponTime, getToggleWeaponTime, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(fire.triggerChargesTime, float, activeExplosivesFireCompTemplate(),
+                     setTriggerChargesTime, getTriggerChargesTime, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(fire.detonatorObject, std::string, activeExplosivesFireCompTemplate(),
+                     setDetonatorObject, getDetonatorObject, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(fire.showWeaponAfterReloadDelay, float, activeExplosivesFireCompTemplate(),
+                     setShowWeaponAfterReloadDelay, getShowWeaponAfterReloadDelay,
+                     kWeaponConsoleTag)
+// AmmoCompTemplate's fourteen common properties.  The generated executors gate the abstract base
+// implementation CID so both concrete ammo leaves inherit this surface.  Duration/fraction fields
+// use the recovered setters: they preserve the clamped `changeMagAt` and the truncated 30 Hz caches.
+BF2_CONSOLE_PROPERTY(ammo.autoReload, bool, activeAmmoCompTemplate(),
+                     setAutoReload, getAutoReload, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(ammo.instantReloadOnEnable, bool, activeAmmoCompTemplate(),
+                     setInstantReloadOnEnable, getInstantReloadOnEnable, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(ammo.ammoType, int, activeAmmoCompTemplate(),
+                     setAmmoType, getAmmoType, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(ammo.magSize, int, activeAmmoCompTemplate(),
+                     setMagSize, getMagSize, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(ammo.nrOfMags, int, activeAmmoCompTemplate(),
+                     setNrOfMags, getNrOfMags, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(ammo.reloadAmount, int, activeAmmoCompTemplate(),
+                     setReloadAmount, getReloadAmount, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(ammo.reloadTime, float, activeAmmoCompTemplate(),
+                     setReloadTime, getReloadTime, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(ammo.firstShotExtraTime, float, activeAmmoCompTemplate(),
+                     setExtraReloadTimeFirst, getFirstShotExtraTime, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(ammo.lastShotExtraTime, float, activeAmmoCompTemplate(),
+                     setExtraReloadTimeLast, getLastShotExtraTime, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(ammo.changeMagAt, float, activeAmmoCompTemplate(),
+                     setChangeMagAt, getChangeMagAt, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(ammo.magLinkWeapon, std::string, activeAmmoCompTemplate(),
+                     setMagLinkWeapon, getMagLinkWeapon, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(ammo.minimumTimeUntilReload, float, activeAmmoCompTemplate(),
+                     setMinimumTimeToReload, getMinimumTimeUntilReload, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(ammo.toggleWhenNoAmmo, bool, activeAmmoCompTemplate(),
+                     setToggleWhenNoAmmo, getToggleWhenNoAmmo, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(ammo.reloadWithoutPlayer, bool, activeAmmoCompTemplate(),
+                     setReloadWithoutPlayer, getReloadWithoutPlayer, kWeaponConsoleTag)
+// ReplenishingAmmoCompTemplate's seven leaf properties.  abilityDrain/abilityStrength use their
+// cache-updating setters; replenishingType is the recovered RTHeal/RTAmmo enum parser above.
+BF2_CONSOLE_PROPERTY(ammo.abilityDrain, float, activeReplenishingAmmoCompTemplate(),
+                     setAbilityDrain, getAbilityDrain, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(ammo.abilityCost, float, activeReplenishingAmmoCompTemplate(),
+                     setAbilityCost, getAbilityCost, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(ammo.abilityMaterial, int, activeReplenishingAmmoCompTemplate(),
+                     setAbilityMaterial, getAbilityMaterial, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(ammo.abilityRadius, float, activeReplenishingAmmoCompTemplate(),
+                     setAbilityRadius, getAbilityRadius, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(ammo.abilityStrength, float, activeReplenishingAmmoCompTemplate(),
+                     setAbilityStrength, getAbilityStrength, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY_RANGED(ammo.replenishingType, ReplenishingType,
+    activeReplenishingAmmoCompTemplate(), setReplenishingType, getReplenishingType, 0, 2, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(ammo.onlyActiveWhileFiring, bool, activeReplenishingAmmoCompTemplate(),
+                     setOnlyActiveWhileFiring, getOnlyActiveWhileFiring, kWeaponConsoleTag)
+// Common deviation surface. The generated executors resolve the base implementation through
+// IID 50428/CID 38102, so all three leaves inherit it. Registration order is the PE's .CRT order;
+// each grouped method preserves retail's non-obvious `maximum`-first argument order.
+BF2_CONSOLE_METHOD_3(deviation.setFireDev, objTemplDeviationSetFireDev,
+                     activeDeviationCompTemplate() != 0,
+                     float, float, float, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(deviation.minDev, float, activeDeviationCompTemplate(),
+                     setMinDev, getMinDev, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(deviation.subProjectileDev, float, activeDeviationCompTemplate(),
+                     setSubProjectileDev, getSubProjectileDev, kWeaponConsoleTag)
+// ELF ConsoleClass441, executor 0x085DCCD0: IID_IWeaponDeviationCompTemplate,
+// CID_SimpleDeviationCompTemplate; direct maximum field at +0x10.
+BF2_CONSOLE_PROPERTY(deviation.fireDevMax, float, activeSimpleDeviationCompTemplate(),
+                     setFireDevMax, getFireDevMax, kWeaponConsoleTag)
+// ELF ConsoleClass442, executor 0x085DD150: SimpleDeviationCompTemplate +0x08.
+BF2_CONSOLE_PROPERTY(deviation.fireDevAdd, float, activeSimpleDeviationCompTemplate(),
+                     setFireDevAdd, getFireDevAdd, kWeaponConsoleTag)
+// ELF ConsoleClass443, executor 0x085DD5D0: SimpleDeviationCompTemplate +0x0C.
+BF2_CONSOLE_PROPERTY(deviation.fireDevSub, float, activeSimpleDeviationCompTemplate(),
+                     setFireDevSub, getFireDevSub, kWeaponConsoleTag)
+// TargetDeviation's one leaf field. Retail gates it through the same deviation IID and concrete
+// CID 38126, then addresses the template's +0x20 radius.
+BF2_CONSOLE_PROPERTY(deviation.radius, float, activeTargetDeviationCompTemplate(),
+                     setRadius, getRadius, kWeaponConsoleTag)
+// SoldierDeviationCompTemplate. The four-argument setters store maximum last in memory (at the
+// highest field offset); the three-argument misc setter follows the same maximum-first contract.
+BF2_CONSOLE_METHOD_4(deviation.setTurnDev, objTemplSoldierDeviationSetTurnDev,
+                     activeSoldierDeviationCompTemplate() != 0,
+                     float, float, float, float, kWeaponConsoleTag)
+BF2_CONSOLE_METHOD_4(deviation.setSpeedDev, objTemplSoldierDeviationSetSpeedDev,
+                     activeSoldierDeviationCompTemplate() != 0,
+                     float, float, float, float, kWeaponConsoleTag)
+BF2_CONSOLE_METHOD_3(deviation.setMiscDev, objTemplSoldierDeviationSetMiscDev,
+                     activeSoldierDeviationCompTemplate() != 0,
+                     float, float, float, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(deviation.turnDevAddPitch, float, activeSoldierDeviationCompTemplate(),
+                     setTurnDevAddPitch, getTurnDevAddPitch, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(deviation.turnDevAddYaw, float, activeSoldierDeviationCompTemplate(),
+                     setTurnDevAddYaw, getTurnDevAddYaw, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(deviation.turnDevSub, float, activeSoldierDeviationCompTemplate(),
+                     setTurnDevSub, getTurnDevSub, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(deviation.turnDevMax, float, activeSoldierDeviationCompTemplate(),
+                     setTurnDevMax, getTurnDevMax, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(deviation.speedDevAddForward, float, activeSoldierDeviationCompTemplate(),
+                     setSpeedDevAddForward, getSpeedDevAddForward, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(deviation.speedDevAddStrafe, float, activeSoldierDeviationCompTemplate(),
+                     setSpeedDevAddStrafe, getSpeedDevAddStrafe, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(deviation.speedDevSub, float, activeSoldierDeviationCompTemplate(),
+                     setSpeedDevSub, getSpeedDevSub, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(deviation.speedDevMax, float, activeSoldierDeviationCompTemplate(),
+                     setSpeedDevMax, getSpeedDevMax, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(deviation.miscDevAddJump, float, activeSoldierDeviationCompTemplate(),
+                     setMiscDevAddJump, getMiscDevAddJump, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(deviation.miscDevSub, float, activeSoldierDeviationCompTemplate(),
+                     setMiscDevSub, getMiscDevSub, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(deviation.miscDevMax, float, activeSoldierDeviationCompTemplate(),
+                     setMiscDevMax, getMiscDevMax, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(deviation.devModStand, float, activeSoldierDeviationCompTemplate(),
+                     setDevModStand, getDevModStand, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(deviation.devModCrouch, float, activeSoldierDeviationCompTemplate(),
+                     setDevModCrouch, getDevModCrouch, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(deviation.devModLie, float, activeSoldierDeviationCompTemplate(),
+                     setDevModLie, getDevModLie, kWeaponConsoleTag)
+// [PLATFORM] Win32 registers devModZoom. The Linux ELF's corresponding string is the shorter
+// deviation.devMod; this dedicated-server rebuild follows the PE console ABI.
+BF2_CONSOLE_PROPERTY(deviation.devModZoom, float, activeSoldierDeviationCompTemplate(),
+                     setDevModZoom, getDevModZoom, kWeaponConsoleTag)
+// ELF ConsoleClass467..469, executors 0x085E3790/0x085E3C10/0x085E4090:
+// the soldier receiver has separate registrations for the inherited +0x08/+0x0C/+0x10 fields.
+BF2_CONSOLE_PROPERTY(deviation.fireDevAdd, float, activeSoldierDeviationCompTemplate(),
+                     setFireDevAdd, getFireDevAdd, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(deviation.fireDevSub, float, activeSoldierDeviationCompTemplate(),
+                     setFireDevSub, getFireDevSub, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(deviation.fireDevMax, float, activeSoldierDeviationCompTemplate(),
+                     setFireDevMax, getFireDevMax, kWeaponConsoleTag)
+// DefaultZoomCompTemplate.  PE generated executors gate the base two properties through
+// IID 50440/CID 38104 and the seven leaf properties through IID 50440/CID 38117.
+// The spelling mismatch is shipped: the standalone command registered here is `zoomInput`, while
+// ZoomCompTemplate::makeScript emits `cameraInput`. Preserve both rather than normalising them.
+BF2_CONSOLE_PROPERTY_RANGED(zoom.zoomInput, io::PlayerInputMap,
+    activeZoomCompTemplate(), setCameraInput, getCameraInput, 0, 64, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(zoom.onlyZoomWhenProne, bool, activeZoomCompTemplate(),
+                     setOnlyZoomWhenProne, getOnlyZoomWhenProne, kWeaponConsoleTag)
+BF2_CONSOLE_METHOD_1_ACTIVE(zoom.addZoomFactor, objTemplZoomAddZoomFactor,
+                            activeDefaultZoomCompTemplate() != 0, float, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(zoom.zoomDelay, float, activeDefaultZoomCompTemplate(),
+                     setZoomDelay, getZoomDelay, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(zoom.zoomLod, int, activeDefaultZoomCompTemplate(),
+                     setZoomLod, getZoomLod, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(zoom.changeFovDelay, float, activeDefaultZoomCompTemplate(),
+                     setChangeFovDelay, getChangeFovDelay, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(zoom.zoomOutAfterFire, bool, activeDefaultZoomCompTemplate(),
+                     setZoomOutAfterFire, getZoomOutAfterFire, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(zoom.mouseSpeedMod, float, activeDefaultZoomCompTemplate(),
+                     setMouseSpeedMod, getMouseSpeedMod, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(zoom.disableMuzzleWhenZoomed, bool, activeDefaultZoomCompTemplate(),
+                     setDisableMuzzleWhenZoomed, getDisableMuzzleWhenZoomed, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(zoom.changeCameraId, int, activeToggleCameraCompTemplate(),
+                     setChangeCameraId, getChangeCameraId, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY_FN_RANGED(zoom.changeCameraViewMode, CameraViewMode, activeToggleCameraCompTemplate() != 0,
+                               getChangeViewMode(), setChangeViewMode, 0, 8, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(zoom.startCameraId, int, activeToggleCameraCompTemplate(),
+                     setStartCameraId, getStartCameraId, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY_FN_RANGED(zoom.startCameraViewMode, CameraViewMode, activeToggleCameraCompTemplate() != 0,
+                               getStartViewMode(), setStartViewMode, 0, 8, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(zoom.useProjectileCamera, bool, activeToggleCameraCompTemplate(),
+                     setUseProjectileCamera, getUseProjectileCamera, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(zoom.allowUntoggledFire, bool, activeToggleCameraCompTemplate(),
+                     setAllowUntoggledFire, getAllowUntoggledFire, kWeaponConsoleTag)
+// SoldierBasedRecoilCompTemplate's eight properties come first in the retail registration order.
+// The following six WeaponBased properties resolve the same recoil-template secondary identity
+// (IID 50424), then require their respective concrete CID. Cache-updating setters retain the
+// derived periods and recoil graph consumed by the runtimes.
+BF2_CONSOLE_PROPERTY(recoil.hasRecoilForce, bool, activeSoldierBasedRecoilCompTemplate(),
+                     setHasRecoilForce, getHasRecoilForce, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(recoil.goBackOnRecoil, bool, activeSoldierBasedRecoilCompTemplate(),
+                     setGoBackOnRecoil, getGoBackOnRecoil, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(recoil.recoilForceUp, RandomDistribution,
+                     activeSoldierBasedRecoilCompTemplate(),
+                     setRecoilForceUp, getRecoilForceUp, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(recoil.recoilForceLeftRight, RandomDistribution,
+                     activeSoldierBasedRecoilCompTemplate(),
+                     setRecoilForceLeftRight, getRecoilForceLeftRight, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(recoil.zoomModifier, float, activeSoldierBasedRecoilCompTemplate(),
+                     setZoomModifier, getZoomModifier, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(recoil.recoilGraphFrameCount, int,
+                     activeSoldierBasedRecoilCompTemplate(),
+                     setRecoilGraphNumFrames, getRecoilGraphFrameCount, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY_FN_RANGED_FLOAT(recoil.recoilGraphExponent, float,
+    activeSoldierBasedRecoilCompTemplate() != 0, activeSoldierBasedRecoilCompTemplate()->getRecoilGraphExponent(), activeSoldierBasedRecoilCompTemplate()->setRecoilGraphExponent, 0.0f, 10.0f, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(recoil.recoilGraphTotalMovement, float,
+                     activeSoldierBasedRecoilCompTemplate(),
+                     setRecoilGraphTotalMove, getRecoilGraphTotalMovement, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(recoil.recoilSize, float, activeWeaponBasedRecoilCompTemplate(),
+                     setRecoilSize, getRecoilSize, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(recoil.recoilSpeed, float, activeWeaponBasedRecoilCompTemplate(),
+                     setRecoilSpeed, getRecoilSpeed, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(recoil.recoilSpeedGB, float, activeWeaponBasedRecoilCompTemplate(),
+                     setRecoilSpeedGB, getRecoilSpeedGB, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(recoil.recoilForce, float, activeWeaponBasedRecoilCompTemplate(),
+                     setRecoilForce, getRecoilForce, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(recoil.cameraRecoilSpeed, float, activeWeaponBasedRecoilCompTemplate(),
+                     setCameraRecoilSpeed, getCameraRecoilSpeed, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(recoil.cameraRecoilSize, float, activeWeaponBasedRecoilCompTemplate(),
+                     setCameraRecoilSize, getCameraRecoilSize, kWeaponConsoleTag)
+// ELF ConsoleClass517, executor 0x085ED250 and gate 0x085ECFC0: IID 50436/CID 38120,
+// DefaultAnimationCompTemplate, calling the inherited animate-on-zoom virtual pair.
+// BF2.exe executor 0x00518266/gate 0x0051859E loads the same CID from 0x0091C2A4.
+BF2_CONSOLE_PROPERTY(animation.animateOnZoom, bool, activeDefaultAnimationCompTemplate(),
+                     setAnimateOnZoom, getAnimateOnZoom, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(animation.useShiftAnimation, bool, activeDefaultAnimationCompTemplate(),
+                     setUseShiftAnimation, getUseShiftAnimation, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(animation.shiftDelay, float, activeDefaultAnimationCompTemplate(),
+                     setShiftDelay, getShiftDelay, kWeaponConsoleTag)
+// ELF 0x085EDEB0 / 0x085EE020 / 0x085EDC50: float extraction/formatting around Boolean accessors.
+BF2_CONSOLE_PROPERTY(animation.loopingFire, float, activeDefaultAnimationCompTemplate(),
+                     setLoopingFire, getLoopingFire, kWeaponConsoleTag)
+// Target component family in retail registration order. The base PE executors resolve
+// IID 50444/CID 38106; the three leaf groups require their concrete CIDs. The two-argument
+// onLockChangeToWeapon command is the shipped bool/string method rather than a scalar property.
+BF2_CONSOLE_PROPERTY_RANGED(target.targetInput, io::PlayerInputMap,
+    activeTargetCompTemplate(), setTargetInput, getTargetInput, 0, 64, kWeaponConsoleTag)
+BF2_CONSOLE_METHOD_2_ACTIVE(target.onLockChangeToWeapon,
+                            objTemplTargetSetOnLockChangeToWeapon,
+                            activeTargetCompTemplate() != 0,
+                            bool, std::string, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY_RANGED(target.targetSystem, TargetSystem,
+    activeTargetCompTemplate(), setTargetSystem, getTargetSystem, 0, 6, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(target.maxDistance, float, activeTargetCompTemplate(),
+                     setMaxDistance, getMaxDistance, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(target.setTargetAtMaxDistance, bool, activeTargetCompTemplate(),
+                     setSetTargetAtMaxDistance, getSetTargetAtMaxDistance, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(target.connectionEffect, std::string, activeTargetCompTemplate(),
+                     setConnectionEffect, getConnectionEffect, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(target.connectionEffectOnlyWhenZoomed, bool, activeTargetCompTemplate(),
+                     setConnectionEffectOnlyWhenZoomed, getConnectionEffectOnlyWhenZoomed,
+                     kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(target.useCameraDirectionToTarget, bool, activeTargetCompTemplate(),
+                     setUseCameraDirectionToTarget, getUseCameraDirectionToTarget,
+                     kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(target.sendVehicleLockWarning, bool, activeTargetCompTemplate(),
+                     setSendVehicleLockWarning, getSendVehicleLockWarning, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(target.lockDelay, float, activeMultiFireArmTargetCompTemplate(),
+                     setLockDelay, getLockDelay, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(target.loseLockDelay, float, activeMultiFireArmTargetCompTemplate(),
+                     setLoseLockDelay, getLoseLockDelay, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(target.lockAngle, float, activeMultiFireArmTargetCompTemplate(),
+                     setLockAngle, getLockAngle, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(target.targetObjectTemplate, std::string, activeLPTargetCompTemplate(),
+                     setTargetObjectTemplate, getTargetObjectTemplateName, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(target.updateInterval, float, activeLPTargetCompTemplate(),
+                     setUpdateInterval, getUpdateInterval, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(target.disableFireWhenActiveMissile, bool, activeLPTargetCompTemplate(),
+                     setDisableFireWhenActiveMissile, getDisableFireWhenActiveMissile,
+                     kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(target.disableGuidanceOnReload, bool, activeLPTargetCompTemplate(),
+                     setDisableGuidanceOnReload, getDisableGuidanceOnReload, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(target.useDynamicVelocity, bool, activeSimpleTargetCompTemplate(),
+                     setUseDynamicVelocity, getUseDynamicVelocity, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(target.minVelocity, float, activeSimpleTargetCompTemplate(),
+                     setMinVelocity, getMinVelocity, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(target.maxVelocity, float, activeSimpleTargetCompTemplate(),
+                     setMaxVelocity, getMaxVelocity, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(target.velocityModifier, float, activeSimpleTargetCompTemplate(),
+                     setVelocityModifier, getVelocityModifier, kWeaponConsoleTag)
+// DefaultSoundCompTemplate. The generated PE executors gate both properties through
+// IID 50432/CID 38119 and address the template's own +0x0C/+0x10 fields through these accessors.
+BF2_CONSOLE_PROPERTY(sound.noisy, bool, activeDefaultSoundCompTemplate(),
+                     setNoisy, getNoisy, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY(sound.maxSoundsPerBurst, int, activeDefaultSoundCompTemplate(),
+                     setMaxSoundsPerBurst, getMaxSoundsPerBurst, kWeaponConsoleTag)
+BF2_CONSOLE_OBJECT("objectTemplate", 2, 20)
+BF2_CONSOLE_FIELD(hasOnTimeEffect, bool, activeGenericProjectile(), m_hasOnTimeEffect, kProjectileCompConsoleTag)
+// The remaining stock TOW lifetime/direct-impact surface. timeToLive is a full five-word
+// RandomDistribution (ELF executor 0x85F5540 / PE 0x49C690), not a scalar. minDamage has a raw SET
+// but its GET calls getMinDamage so the shipped -1 sentinel falls back to damage. damage,
+// hasOnTimeEffect and damageOwner are plain direct fields in both images.
+BF2_CONSOLE_PROPERTY_FN(timeToLive, RandomDistribution,
+                        getActiveTemplate(CID_GenericProjectileTemplate) != 0,
+                        activeGenericProjectile()->getTimeToLive(),
+                        setGenericProjectileTimeToLive, kProjectileCompConsoleTag)
+BF2_CONSOLE_FIELD(invisible,             bool,  activeGenericProjectile(), m_invisible,             kProjectileCompConsoleTag)
+BF2_CONSOLE_PROPERTY_FN(minDamage, float,
+                        getActiveTemplate(CID_GenericProjectileTemplate) != 0,
+                        activeGenericProjectile()->getMinDamage(),
+                        setGenericProjectileMinDamage, kProjectileCompConsoleTag)
+BF2_CONSOLE_FIELD(damage, float, activeGenericProjectile(), m_projectileDamage, kProjectileCompConsoleTag)
+// ConsoleClass569 (ELF 0x85F6750 / PE 0x49CE50) dispatches the template's bool
+// setter/getter. The stock defibrillator enables this property so its point projectile
+// reaches a disabled soldier's collision skeleton (ELF template byte +0x1F9 / PE +0x2D9).
+BF2_CONSOLE_PROPERTY(damageMandownSoldiers, bool, activeGenericProjectile(), setDamageMandownSoldiers, getDamageMandownSoldiers, kProjectileCompConsoleTag)
+// Generic projectile properties use the active-template class gate and zero/one arguments for get/set.
+// armingDelay's setter also updates ticks; tracerTemplate's setter invalidates its cache.
+// The trailEffectTemplate store is known, but its wet/dry label conflicts with activation's selector;
+// verify that pairing before relying on the labels.
+BF2_CONSOLE_FIELD(distToStartLoseDamage, float, activeGenericProjectile(), m_distToStartLoseDamage, kProjectileCompConsoleTag)
+BF2_CONSOLE_FIELD(distToMinDamage,       float, activeGenericProjectile(), m_distToMinDamage,       kProjectileCompConsoleTag)
+BF2_CONSOLE_FIELD(damageOwner, bool, activeGenericProjectile(), m_byte1F8, kProjectileCompConsoleTag)
+BF2_CONSOLE_FIELD(timeToRemoveTK,        float, activeGenericProjectile(), m_timeToRemoveTK,        kProjectileCompConsoleTag)
+BF2_CONSOLE_FIELD(addToProjectileList,   bool,  activeGenericProjectile(), m_addToProjectileList,   kProjectileCompConsoleTag)
+BF2_CONSOLE_PROPERTY(localPredictOnClient, bool, activeGenericProjectile(),
+                     setLocalPredictOnClient, getLocalPredictOnClient, kProjectileCompConsoleTag)
+BF2_CONSOLE_FIELD(detonateAfterProjectileStopped, bool, activeGenericProjectile(),
+                  m_detonateAfterProjectileStopped, kProjectileCompConsoleTag)
+BF2_CONSOLE_FIELD(detonateAfterProjectileStoppedMinSpeed, float, activeGenericProjectile(),
+                  m_detonateAfterProjectileStoppedMinSpeed, kProjectileCompConsoleTag)
+BF2_CONSOLE_PROPERTY(tracerTemplate, std::string, activeGenericProjectile(),
+                     setTracerTemplateName, getTracerTemplateName, kProjectileCompConsoleTag)
+BF2_CONSOLE_PROPERTY(tracerInterval, int, activeGenericProjectile(),
+                     setTracerInterval, getTracerInterval, kProjectileCompConsoleTag)
+BF2_CONSOLE_FIELD(tracerScaler,           float, activeGenericProjectile(), m_tracerScaler,           kProjectileCompConsoleTag)
+BF2_CONSOLE_FIELD(maxTracerScaler,        float, activeGenericProjectile(), m_maxTracerScaler,        kProjectileCompConsoleTag)
+BF2_CONSOLE_FIELD(minTracerScaler,        float, activeGenericProjectile(), m_minTracerScaler,        kProjectileCompConsoleTag)
+BF2_CONSOLE_FIELD(tracerSizeModifier,     float, activeGenericProjectile(), m_tracerSizeModifier,     kProjectileCompConsoleTag)
+BF2_CONSOLE_FIELD(tracerConvergeDistance, float, activeGenericProjectile(), m_tracerConvergeDistance, kProjectileCompConsoleTag)
+BF2_CONSOLE_PROPERTY_FN(armingDelay, float, getActiveTemplate(CID_GenericProjectileTemplate) != 0,
+                        activeGenericProjectile()->m_armingDelay,
+                        setGenericProjectileArmingDelay, kProjectileCompConsoleTag)
+// GenericProjectile's motor scalars are distinct from RotationalBundle's same-named Vec3
+// properties. Retail selects between them with the active-template CID. Both ports' generated
+// executors are direct field reads/writes: startDelay is ELF +0x1D4 / PE +0x2B4
+// (0x85FB370 / 0x49EC40), acceleration is +0x1EC / +0x2CC (0x85FC0C0 / 0x49F160), and maxSpeed
+// is +0x1F0 / +0x2D0 (0x85FC520 / 0x49F320). startDelay controls the launch effect only; the
+// recovered GenericProjectile::handleUpdate motor consumes acceleration and maxSpeed directly.
+BF2_CONSOLE_FIELD(startDelay,   float, activeGenericProjectile(), m_field1D4, kProjectileCompConsoleTag)
+// Projectile map-marker properties share their spelling with SupplyObject properties.
+// The active-template class gate selects the correct receiver; both bindings are required.
+BF2_CONSOLE_FIELD(visibleOn3dMap, bool, activeGenericProjectile(), m_byte1FA, kProjectileCompConsoleTag)
+BF2_CONSOLE_PROPERTY_FN_NAMED("3dMapIcon", int,
+                              getActiveTemplate(CID_GenericProjectileTemplate) != 0,
+                              activeGenericProjectile()->m_field1FC,
+                              setGenericProjectile3dMapIcon, kProjectileCompConsoleTag)
+BF2_CONSOLE_FIELD(acceleration, float, activeGenericProjectile(), m_field1EC, kProjectileCompConsoleTag)
+BF2_CONSOLE_FIELD(maxSpeed,     float, activeGenericProjectile(), m_field1F0, kProjectileCompConsoleTag)
+BF2_CONSOLE_FIELD(useProjectileCamera,   bool,  activeGenericProjectile(), m_useProjectileCamera,   kProjectileCompConsoleTag)
+BF2_CONSOLE_FIELD(trailEffectTemplate, std::string, activeGenericProjectile(), m_string208, kProjectileCompConsoleTag)
+BF2_CONSOLE_FIELD(canPickup,             bool,  activeGenericProjectile(), m_canPickup,             kProjectileCompConsoleTag)
+BF2_CONSOLE_PROPERTY(collision.hasCollisionEffect, bool, activeCollision(), setHasCollisionEffect,  getHasCollisionEffect,  kProjectileCompConsoleTag)
+// name                        T     receiver            setter                  getter                  tag
+BF2_CONSOLE_PROPERTY(collision.bouncing,           bool, activeCollision(), setIsBouncing,          getIsBouncing,          kProjectileCompConsoleTag)
+BF2_CONSOLE_PROPERTY(collision.hasCollisionEffect, bool, activeReplenishCollision(), setHasCollisionEffect, getHasCollisionEffect, kProjectileCompConsoleTag)
+// The three sibling collision templates are independent implementations rather than subclasses of
+// DefaultCollision. Retail therefore registers separate active-CID executors for their shared two
+// names; duplicate console spellings are selected by isObjectActive, as in the fire-component table.
+BF2_CONSOLE_PROPERTY(collision.bouncing, bool, activeReplenishCollision(), setIsBouncing, getIsBouncing, kProjectileCompConsoleTag)
+BF2_CONSOLE_PROPERTY(collision.replenishingType, ReplenishingType, activeReplenishCollision(), setReplenishingType, getReplenishingType, kProjectileCompConsoleTag)
+BF2_CONSOLE_PROPERTY(collision.replenishingStrength, float, activeReplenishCollision(), setReplenishingStrength, getReplenishingStrength, kProjectileCompConsoleTag)
+BF2_CONSOLE_PROPERTY(collision.hasCollisionEffect, bool, activeResurrectCollision(), setHasCollisionEffect, getHasCollisionEffect, kProjectileCompConsoleTag)
+BF2_CONSOLE_PROPERTY(collision.bouncing, bool, activeResurrectCollision(), setIsBouncing, getIsBouncing, kProjectileCompConsoleTag)
+BF2_CONSOLE_PROPERTY(collision.resurrectDamage, float, activeResurrectCollision(), setResurrectDamage, getResurrectDamage, kProjectileCompConsoleTag)
+BF2_CONSOLE_PROPERTY(collision.restoreHP, float, activeResurrectCollision(), setRestoreHP, getRestoreHP, kProjectileCompConsoleTag)
+BF2_CONSOLE_PROPERTY(collision.hasCollisionEffect, bool, activeStickyCollision(), setHasCollisionEffect, getHasCollisionEffect, kProjectileCompConsoleTag)
+BF2_CONSOLE_PROPERTY(collision.bouncing, bool, activeStickyCollision(), setIsBouncing, getIsBouncing, kProjectileCompConsoleTag)
+BF2_CONSOLE_PROPERTY(collision.maxStickAngle, float, activeStickyCollision(), setMaxStickAngle, getMaxStickAngleDegrees, kProjectileCompConsoleTag)
+BF2_CONSOLE_PROPERTY(collision.stickToTerrain, bool, activeStickyCollision(), setStickToTerrain, getStickToTerrain, kProjectileCompConsoleTag)
+BF2_CONSOLE_PROPERTY(collision.stickToStaticObjects, bool, activeStickyCollision(), setStickToStaticObjects, getStickToStaticObjects, kProjectileCompConsoleTag)
+BF2_CONSOLE_PROPERTY(collision.stickToVehicles, bool, activeStickyCollision(), setStickToVehicles, getStickToVehicles, kProjectileCompConsoleTag)
+// PE/ELF executors write the solid and liquid bytes at +0x0C/+0x0D. neverPenetrate is a shipped
+// dead property: SET resolves the receiver but stores nothing, while GET always returns true.
+BF2_CONSOLE_PROPERTY(penetrate.neverPenetrate, bool, activePenetrate(), setNeverPenetrate, getNeverPenetrate, kProjectileCompConsoleTag)
+BF2_CONSOLE_PROPERTY(penetrate.allowSolidPenetration, bool, activePenetrate(), setAllowSolidPenetration, getAllowSolidPenetration, kProjectileCompConsoleTag)
+BF2_CONSOLE_PROPERTY(penetrate.allowLiquidPenetration, bool, activePenetrate(), setAllowLiquidPenetration, getAllowLiquidPenetration, kProjectileCompConsoleTag)
+BF2_CONSOLE_PROPERTY(detonation.explosionMaterial, int, activeDetonation(), setExplosionMaterial, getExplosionMaterial, kProjectileCompConsoleTag)
+BF2_CONSOLE_PROPERTY(detonation.explosionRadius, float, activeDetonation(), setExplosionRadius, getExplosionRadius, kProjectileCompConsoleTag)
+BF2_CONSOLE_PROPERTY(detonation.explosionInnerConeRadius, float, activeDetonation(), setExplosionInnerConeRadius, getExplosionInnerConeRadius, kProjectileCompConsoleTag)
+BF2_CONSOLE_PROPERTY(detonation.flashbangRadiusWithNightVision, float, activeDetonation(), setFlashbangRadiusWithNightVision, getFlashbangRadiusWithNightVision, kProjectileCompConsoleTag)
+BF2_CONSOLE_PROPERTY(detonation.explosionSoldierLineOfSight, float, activeDetonation(), setExplosionSoldierLineOfSight, getExplosionSoldierLineOfSight, kProjectileCompConsoleTag)
+BF2_CONSOLE_PROPERTY(detonation.explosionSoldierLineOfSightTimer, float, activeDetonation(), setExplosionSoldierLineOfSightTimer, getExplosionSoldierLineOfSightTimer, kProjectileCompConsoleTag)
+BF2_CONSOLE_PROPERTY(detonation.explosionSoldierLineOfSightHealRate, float, activeDetonation(), setExplosionSoldierLineOfSightHealRate, getExplosionSoldierLineOfSightHealRate, kProjectileCompConsoleTag)
+BF2_CONSOLE_PROPERTY(detonation.explosionLineOfSightMinimumDamage, float, activeDetonation(), setExplosionLineOfSightMinimumDamage, getExplosionLineOfSightMinimumDamage, kProjectileCompConsoleTag)
+// The two that clamp - see the defect note on setExplosionConeAngle in DefaultDetonationComp.cpp:
+// an authored angle of 180 or more is stored as zero, not clamped to 180.
+BF2_CONSOLE_PROPERTY(detonation.explosionConeAngle, float, activeDetonation(), setExplosionConeAngle, getExplosionConeAngle, kProjectileCompConsoleTag)
+BF2_CONSOLE_PROPERTY(detonation.explosionYMod, float, activeDetonation(), setExplosionYMod, getExplosionYMod, kProjectileCompConsoleTag)
+BF2_CONSOLE_PROPERTY(detonation.explosionForce, float, activeDetonation(), setExplosionForce, getExplosionForce, kProjectileCompConsoleTag)
+BF2_CONSOLE_PROPERTY(detonation.explosionDamage, float, activeDetonation(), setExplosionDamage, getExplosionDamage, kProjectileCompConsoleTag)
+// The two virtual accessors retail really has (+0x30/+0x34 and +0x38/+0x3C).
+BF2_CONSOLE_PROPERTY(detonation.detectionRadius, float, activeDetonation(), setDetectionRadius, getDetectionRadius, kProjectileCompConsoleTag)
+BF2_CONSOLE_PROPERTY(detonation.showMineIndicationIcon, bool, activeDetonation(), setShowMineIndicationIcon, getShowMineIndicationIcon, kProjectileCompConsoleTag)
+BF2_CONSOLE_PROPERTY(detonation.detonateDistanceToTarget, float, activeDetonation(), setDetonateDistanceToTarget, getDetonateDistanceToTarget, kProjectileCompConsoleTag)
+BF2_CONSOLE_PROPERTY(detonation.minDetonationSpeed, float, activeDetonation(), setMinDetonationSpeed, getMinDetonationSpeed, kProjectileCompConsoleTag)
+// The registered effect-template name. Setting it clears its resolved-pointer cache, which the
+// component constructor refills lazily; without that a renamed effect would keep the old target.
+// waterEndEffectTemplate is makeScript-only in retail; see the shipped-asymmetry note above.
+BF2_CONSOLE_PROPERTY(detonation.endEffectTemplate, std::string, activeDetonation(), setEndEffectName, getEndEffectName, kProjectileCompConsoleTag)
+BF2_CONSOLE_PROPERTY(detonation.useMMOnEndEffect, bool, activeDetonation(), setUseMMOnEndEffect, getUseMMOnEndEffect, kProjectileCompConsoleTag)
+BF2_CONSOLE_PROPERTY_FN(detonation.invisibleAtEndEffect, bool, activeDetonation() != 0,
+                        detonationEndEffectFlagGet(), detonationEndEffectFlagSet, kProjectileCompConsoleTag)
+BF2_CONSOLE_PROPERTY_FN(detonation.stopAtEndEffect, bool, activeDetonation() != 0,
+                        detonationEndEffectFlagGet(), detonationEndEffectFlagSet, kProjectileCompConsoleTag)
+BF2_CONSOLE_PROPERTY(detonation.triggerRadius, float, activeDetonation(), setTriggerRadius, getTriggerRadius, kProjectileCompConsoleTag)
+BF2_CONSOLE_PROPERTY_FN_RANGED(detonation.triggerType, RadiusTriggerType,
+    activeDetonation() != 0, static_cast<RadiusTriggerType>(activeDetonation()->getTriggerType()), activeDetonation()->setTriggerType, 0, 4, kProjectileCompConsoleTag)
+BF2_CONSOLE_PROPERTY(detonation.triggerVictimMinSpeed, float, activeDetonation(), setTriggerVictimMinSpeed, getTriggerVictimMinSpeed, kProjectileCompConsoleTag)
+BF2_CONSOLE_PROPERTY(detonation.detonateOnWaterCollision, bool, activeDetonation(), setDetonateOnWaterCollision, getDetonateOnWaterCollision, kProjectileCompConsoleTag)
+BF2_CONSOLE_PROPERTY_FN(detonation.effectRotation, Vec3, activeDetonation() != 0, detonationEffectRotationGet(), detonationEffectRotationSet, kProjectileCompConsoleTag)
+BF2_CONSOLE_PROPERTY(detonation.useCollisionNormal, bool, activeDetonation(), setUseCollisionNormal, getUseCollisionNormal, kProjectileCompConsoleTag)
+BF2_CONSOLE_PROPERTY(detonation.triggerAngle, float, activeDetonation(), setTriggerAngle, getTriggerAngle, kProjectileCompConsoleTag)
+// The two settled by their executors this sitting.
+BF2_CONSOLE_PROPERTY(detonation.triggerTime, float, activeDetonation(), setTriggerTime, getTriggerTime, kProjectileCompConsoleTag)
+BF2_CONSOLE_PROPERTY(detonation.playMaterialEffectAtSurface, bool, activeDetonation(), setPlayMaterialEffectAtSurface, getPlayMaterialEffectAtSurface, kProjectileCompConsoleTag)
+BF2_CONSOLE_PROPERTY(detonation.maxDepthForExplosion, float, activeDetonation(), setMaxDepthForExplosion, getMaxDepthForExplosion, kProjectileCompConsoleTag)
+BF2_CONSOLE_PROPERTY(detonation.radiusDetonateWithAirVehicles, bool, activeDetonation(), setRadiusDetonateWithAirVehicles, getRadiusDetonateWithAirVehicles, kProjectileCompConsoleTag)
+// The 21 flashbang channels.
+BF2_CONSOLE_PROPERTY(detonation.flashbangBillboardMinAlpha, float, activeDetonation(), setFlashbangBillboardMinAlpha, getFlashbangBillboardMinAlpha, kProjectileCompConsoleTag)
+BF2_CONSOLE_PROPERTY(detonation.flashbangBillboardMaxAlpha, float, activeDetonation(), setFlashbangBillboardMaxAlpha, getFlashbangBillboardMaxAlpha, kProjectileCompConsoleTag)
+BF2_CONSOLE_PROPERTY(detonation.flashbangBillboardMaxRampTime, float, activeDetonation(), setFlashbangBillboardMaxRampTime, getFlashbangBillboardMaxRampTime, kProjectileCompConsoleTag)
+BF2_CONSOLE_PROPERTY(detonation.flashbangBillboardMinHoldTime, float, activeDetonation(), setFlashbangBillboardMinHoldTime, getFlashbangBillboardMinHoldTime, kProjectileCompConsoleTag)
+BF2_CONSOLE_PROPERTY(detonation.flashbangBillboardMaxHoldTime, float, activeDetonation(), setFlashbangBillboardMaxHoldTime, getFlashbangBillboardMaxHoldTime, kProjectileCompConsoleTag)
+BF2_CONSOLE_PROPERTY(detonation.flashbangBillboardMinHealTime, float, activeDetonation(), setFlashbangBillboardMinHealTime, getFlashbangBillboardMinHealTime, kProjectileCompConsoleTag)
+BF2_CONSOLE_PROPERTY(detonation.flashbangBillboardMaxHealTime, float, activeDetonation(), setFlashbangBillboardMaxHealTime, getFlashbangBillboardMaxHealTime, kProjectileCompConsoleTag)
+BF2_CONSOLE_PROPERTY(detonation.flashbangAdditiveGlowMinAlpha, float, activeDetonation(), setFlashbangAdditiveGlowMinAlpha, getFlashbangAdditiveGlowMinAlpha, kProjectileCompConsoleTag)
+BF2_CONSOLE_PROPERTY(detonation.flashbangAdditiveGlowMaxAlpha, float, activeDetonation(), setFlashbangAdditiveGlowMaxAlpha, getFlashbangAdditiveGlowMaxAlpha, kProjectileCompConsoleTag)
+BF2_CONSOLE_PROPERTY(detonation.flashbangAdditiveGlowMaxRampTime, float, activeDetonation(), setFlashbangAdditiveGlowMaxRampTime, getFlashbangAdditiveGlowMaxRampTime, kProjectileCompConsoleTag)
+BF2_CONSOLE_PROPERTY(detonation.flashbangAdditiveGlowMinHoldTime, float, activeDetonation(), setFlashbangAdditiveGlowMinHoldTime, getFlashbangAdditiveGlowMinHoldTime, kProjectileCompConsoleTag)
+BF2_CONSOLE_PROPERTY(detonation.flashbangAdditiveGlowMaxHoldTime, float, activeDetonation(), setFlashbangAdditiveGlowMaxHoldTime, getFlashbangAdditiveGlowMaxHoldTime, kProjectileCompConsoleTag)
+BF2_CONSOLE_PROPERTY(detonation.flashbangAdditiveGlowMinHealTime, float, activeDetonation(), setFlashbangAdditiveGlowMinHealTime, getFlashbangAdditiveGlowMinHealTime, kProjectileCompConsoleTag)
+BF2_CONSOLE_PROPERTY(detonation.flashbangAdditiveGlowMaxHealTime, float, activeDetonation(), setFlashbangAdditiveGlowMaxHealTime, getFlashbangAdditiveGlowMaxHealTime, kProjectileCompConsoleTag)
+BF2_CONSOLE_PROPERTY(detonation.flashbangMotionBlurMinAlpha, float, activeDetonation(), setFlashbangMotionBlurMinAlpha, getFlashbangMotionBlurMinAlpha, kProjectileCompConsoleTag)
+BF2_CONSOLE_PROPERTY(detonation.flashbangMotionBlurMaxAlpha, float, activeDetonation(), setFlashbangMotionBlurMaxAlpha, getFlashbangMotionBlurMaxAlpha, kProjectileCompConsoleTag)
+BF2_CONSOLE_PROPERTY(detonation.flashbangMotionBlurMaxRampTime, float, activeDetonation(), setFlashbangMotionBlurMaxRampTime, getFlashbangMotionBlurMaxRampTime, kProjectileCompConsoleTag)
+BF2_CONSOLE_PROPERTY(detonation.flashbangMotionBlurMinHoldTime, float, activeDetonation(), setFlashbangMotionBlurMinHoldTime, getFlashbangMotionBlurMinHoldTime, kProjectileCompConsoleTag)
+BF2_CONSOLE_PROPERTY(detonation.flashbangMotionBlurMaxHoldTime, float, activeDetonation(), setFlashbangMotionBlurMaxHoldTime, getFlashbangMotionBlurMaxHoldTime, kProjectileCompConsoleTag)
+BF2_CONSOLE_PROPERTY(detonation.flashbangMotionBlurMinHealTime, float, activeDetonation(), setFlashbangMotionBlurMinHealTime, getFlashbangMotionBlurMinHealTime, kProjectileCompConsoleTag)
+BF2_CONSOLE_PROPERTY(detonation.flashbangMotionBlurMaxHealTime, float, activeDetonation(), setFlashbangMotionBlurMaxHealTime, getFlashbangMotionBlurMaxHealTime, kProjectileCompConsoleTag)
+BF2_CONSOLE_PROPERTY(detonation.allowFriendlyFireDetonation, bool, activeDetonation(), setAllowFriendlyFireDetonation, getAllowFriendlyFireDetonation, kProjectileCompConsoleTag)
+BF2_CONSOLE_PROPERTY(detonation.timeUntilCanDetonate, float, activeDetonation(), setTimeUntilCanDetonate, getTimeUntilCanDetonate, kProjectileCompConsoleTag)
+BF2_CONSOLE_PROPERTY(detonation.replenishingType, ReplenishingType, activeReplenishDetonation(), setReplenishingType, getReplenishingType, kProjectileCompConsoleTag)
+// ReplenishDetonationCompTemplate's leaf fields. Type is the shared RTHeal/RTAmmo vocabulary used
+// by ReplenishingAmmoComp; makeScript emits replenishingType unconditionally and strength when nonzero.
+BF2_CONSOLE_PROPERTY(detonation.replenishingStrength, float, activeReplenishDetonation(), setReplenishingStrength, getReplenishingStrength, kProjectileCompConsoleTag)
+BF2_CONSOLE_PROPERTY(seek.maxAngleLock, float, activeSeekClosestTarget(), setMaxAngleLock, getMaxAngleLock, kProjectileCompConsoleTag)
+BF2_CONSOLE_PROPERTY(seek.maxDistLock, float, activeSeekClosestTarget(), setMaxTargetDistance, getMaxTargetDistance, kProjectileCompConsoleTag)
+BF2_CONSOLE_PROPERTY(seek.trackingDelay, float, activeSeekClosestTarget(), setTrackingDelay, getTrackingDelay, kProjectileCompConsoleTag)
+BF2_CONSOLE_PROPERTY(seek.reLockTime, float, activeSeekClosestTarget(), setReLockDelay, getReLockDelay, kProjectileCompConsoleTag)
+// SeekClosest has its own generated bindings for the two shared names plus four leaf properties.
+// The angle setter converts degrees to the stored radians; both time setters refresh 30 Hz caches.
+BF2_CONSOLE_PROPERTY_RANGED(seek.targetType, TargetType,
+    activeSeekClosestTarget(), setTargetType, getTargetType, 0, 4, kProjectileCompConsoleTag)
+BF2_CONSOLE_PROPERTY_FN_RANGED_FLOAT(seek.directionBonus, float,
+    activeSeekClosestTarget() != 0, activeSeekClosestTarget()->getDirectionBonus(), activeSeekClosestTarget()->setDirectionBonus, 0.0f, 1.0f, kProjectileCompConsoleTag)
+BF2_CONSOLE_PROPERTY(seek.trackingDelay, float, activeFixedTarget(), setTrackingDelay, getTrackingDelay, kProjectileCompConsoleTag)
+// FixedTarget ConsoleClass715/714 in retail. targetType writes +0x0C directly; trackingDelay calls
+// setTrackingDelay so the authored seconds and derived 30 Hz tick count change atomically.
+BF2_CONSOLE_PROPERTY_RANGED(seek.targetType, TargetType,
+    activeFixedTarget(), setTargetType, getTargetType, 0, 4, kProjectileCompConsoleTag)
+BF2_CONSOLE_PROPERTY(follow.maxYaw, float, activeDefaultFollow(), setMaxYaw, getMaxYaw, kProjectileCompConsoleTag)
+BF2_CONSOLE_PROPERTY(follow.maxPitch, float, activeDefaultFollow(), setMaxPitch, getMaxPitch, kProjectileCompConsoleTag)
+BF2_CONSOLE_PROPERTY(follow.changeYaw, float, activeDefaultFollow(), setChangeYaw, getChangeYaw, kProjectileCompConsoleTag)
+BF2_CONSOLE_PROPERTY(follow.changePitch, float, activeDefaultFollow(), setChangePitch, getChangePitch, kProjectileCompConsoleTag)
+BF2_CONSOLE_PROPERTY(follow.minDist, float, activeDefaultFollow(), setMinDist, getMinDist, kProjectileCompConsoleTag)
+BF2_CONSOLE_OBJECT("objectTemplate", 2, 0)
 // Destructible-object respawn, walkability and bounds properties.
 BF2_CONSOLE_FIELD(respawnDelay, float, static_cast<DestroyableObjectTemplate*>(getActiveTemplate(CID_DestroyableObjectTemplate)),
                   respawnDelay, kObjTemplGameConsoleTag)
@@ -2424,8 +4002,12 @@ BF2_CONSOLE_METHOD_1_STATIC_ACTIVE(addPcoPosId,
                                    int, kObjTemplGameConsoleTag)
 BF2_CONSOLE_OBJECT("CollisionCheck", 2, 0)
 namespace { ConsoleCheckStaticCollisionMeshes s_collisionCheck; }
+} } } // namespace dice::hfe::world
 
-namespace {
+BF2_CONSOLE_OBJECT("CollisionCheck", 2, 0)
+#undef BF2_WEAPON_METHOD_3_ACTIVE
+
+namespace dice { namespace hfe { namespace world { namespace {
 // ELF 0x08577040: exact names, no numeric arm; failed reads also select spawn groups.
 std::istream& operator>>(std::istream& stream, ControlPointType& type)
 {
@@ -2437,11 +4019,4 @@ std::istream& operator>>(std::istream& stream, ControlPointType& type)
     else if (token == "CPAreaValue") type = static_cast<ControlPointType>(16);
     return stream;
 }
-}
-
-} // namespace world
-} // namespace hfe
-} // namespace dice
-
-// ELF 0x08585EAF: final defaults of this original TU.
-BF2_CONSOLE_OBJECT("CollisionCheck", 2, 0)
+} } } }

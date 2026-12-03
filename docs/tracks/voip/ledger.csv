@@ -364,18 +364,18 @@ BF2VoipServer.dll,0x1000D2D0,8,FUN_1000d2d0,,todo,,,,,
 BF2VoipServer.dll,0x1000D2E0,4,System::getFpuErrorCount,Code/BF2/Core/System.cpp,done,c9ed3b58,0,,,address-comment
 BF2VoipServer.dll,0x1000D2F0,8,System::resetFpuErrorCount,Code/BF2/Core/System.cpp,done,c9ed3b58,0,,,address-comment
 BF2VoipServer.dll,0x1000D2F8,48,FUN_1000d2f8,,todo,,,,,
-BF2VoipServer.dll,0x1000D328,101,consoleNameBeforeDot,Code/BF2/IO/File/FileManagerConsole.cpp,done,c9ed3b58,0,,,address-comment
-BF2VoipServer.dll,0x1000D38D,108,consoleNameAfterDot,Code/BF2/IO/File/FileManagerConsole.cpp,done,c9ed3b58,0,,,address-comment
-BF2VoipServer.dll,0x1000D3F9,177,Console_getArgumentTypes,Code/BF2/IO/File/FileManagerConsole.cpp,done,c9ed3b58,0,,,address-comment
-BF2VoipServer.dll,0x1000D4AA,153,Console_getRange,Code/BF2/IO/File/FileManagerConsole.cpp,done,c9ed3b58,0,,,address-comment
-BF2VoipServer.dll,0x1000D543,114,Console_getDelta,Code/BF2/IO/File/FileManagerConsole.cpp,done,c9ed3b58,0,,,address-comment
-BF2VoipServer.dll,0x1000D5B5,116,Console_hasBundledType,Code/BF2/IO/File/FileManagerConsole.cpp,done,c9ed3b58,0,,,address-comment
-BF2VoipServer.dll,0x1000D629,114,Console_getTypeDescription,Code/BF2/IO/File/FileManagerConsole.cpp,done,c9ed3b58,0,,,address-comment
-BF2VoipServer.dll,0x1000D69B,98,Console_getReturnType,Code/BF2/IO/File/FileManagerConsole.cpp,done,c9ed3b58,0,,,address-comment
-BF2VoipServer.dll,0x1000D6FD,126,Console_isDynamic,Code/BF2/IO/File/FileManagerConsole.cpp,done,c9ed3b58,0,,,address-comment
-BF2VoipServer.dll,0x1000D77B,126,Console_isSetGet,Code/BF2/IO/File/FileManagerConsole.cpp,done,c9ed3b58,0,,,address-comment
-BF2VoipServer.dll,0x1000D7F9,126,Console_hasRange,Code/BF2/IO/File/FileManagerConsole.cpp,done,c9ed3b58,0,,,address-comment
-BF2VoipServer.dll,0x1000D877,413,Console_getCategory,Code/BF2/IO/File/FileManagerConsole.cpp,done,c9ed3b58,0,,,address-comment
+BF2VoipServer.dll,0x1000D328,101,consoleNameBeforeDot,Code/BF2/IO/Module.cpp,done,c9ed3b58,0,,,address-comment
+BF2VoipServer.dll,0x1000D38D,108,consoleNameAfterDot,Code/BF2/IO/Module.cpp,done,c9ed3b58,0,,,address-comment
+BF2VoipServer.dll,0x1000D3F9,177,Console_getArgumentTypes,Code/BF2/IO/Module.cpp,done,c9ed3b58,0,,,address-comment
+BF2VoipServer.dll,0x1000D4AA,153,Console_getRange,Code/BF2/IO/Module.cpp,done,c9ed3b58,0,,,address-comment
+BF2VoipServer.dll,0x1000D543,114,Console_getDelta,Code/BF2/IO/Module.cpp,done,c9ed3b58,0,,,address-comment
+BF2VoipServer.dll,0x1000D5B5,116,Console_hasBundledType,Code/BF2/IO/Module.cpp,done,c9ed3b58,0,,,address-comment
+BF2VoipServer.dll,0x1000D629,114,Console_getTypeDescription,Code/BF2/IO/Module.cpp,done,c9ed3b58,0,,,address-comment
+BF2VoipServer.dll,0x1000D69B,98,Console_getReturnType,Code/BF2/IO/Module.cpp,done,c9ed3b58,0,,,address-comment
+BF2VoipServer.dll,0x1000D6FD,126,Console_isDynamic,Code/BF2/IO/Module.cpp,done,c9ed3b58,0,,,address-comment
+BF2VoipServer.dll,0x1000D77B,126,Console_isSetGet,Code/BF2/IO/Module.cpp,done,c9ed3b58,0,,,address-comment
+BF2VoipServer.dll,0x1000D7F9,126,Console_hasRange,Code/BF2/IO/Module.cpp,done,c9ed3b58,0,,,address-comment
+BF2VoipServer.dll,0x1000D877,413,Console_getCategory,Code/BF2/IO/Module.cpp,done,c9ed3b58,0,,,address-comment
 BF2VoipServer.dll,0x1000DA98,23,FUN_1000da98,,generated,,,,,"implicit-destructor:reviewed-body:0x1000DA98; folded implicit destructor of string-result console bindings; Destroy string member+A4, restore base vptr100239E8; no user effect beyond member/base destruction. Shared by workingPath/run/listVariables and reflection classes. Listing SHA256 1dd8d3b03c2a4f846cdee70a4085b78b17e12d91da4e13682592bd8ba698618c.; sha256 06b66699959d3ed2dad9aef8637857075c5b4a13dcbed0783ff322fedf3f10de"
 BF2VoipServer.dll,0x1000DAAF,11,getActiveControlMap,Code/BF2/IO/Module.cpp,done,c9ed3b58,0,,,address-comment
 BF2VoipServer.dll,0x1000DABA,19,FUN_1000daba,,todo,,,,,
@@ -403,8 +403,8 @@ BF2VoipServer.dll,0x1000DB95,21,ConsoleObjectBaseImpl::getTypeDescription,Code/B
 BF2VoipServer.dll,0x1000DBAA,24,ConsoleObjectBaseImpl::getObjectDeltaAsString,Code/BF2/Core/ConsoleObjectBase.cpp,done,c9ed3b58,0,,Code/BF2/Core/ConsoleObjectBase.cpp:179,address-comment
 BF2VoipServer.dll,0x1000DBC2,24,ConsoleObjectBaseImpl::getObjectTypeDescription,Code/BF2/Core/ConsoleObjectBase.cpp,done,c9ed3b58,0,,,address-comment
 BF2VoipServer.dll,0x1000DBDA,18,ConsoleObjectBaseImpl::getRangeAsString,Code/BF2/Core/ConsoleObjectBase.cpp,done,c9ed3b58,0,,Code/BF2/Core/ConsoleObjectBase.cpp:143,address-comment
-BF2VoipServer.dll,0x1000DBEC,342,Console_getEnumName,Code/BF2/IO/File/FileManagerConsole.cpp,done,c9ed3b58,0,,,address-comment
-BF2VoipServer.dll,0x1000DD42,341,Console_getActiveMethods,Code/BF2/IO/File/FileManagerConsole.cpp,done,c9ed3b58,0,,,address-comment
+BF2VoipServer.dll,0x1000DBEC,342,Console_getEnumName,Code/BF2/IO/Module.cpp,done,c9ed3b58,0,,,address-comment
+BF2VoipServer.dll,0x1000DD42,341,Console_getActiveMethods,Code/BF2/IO/Module.cpp,done,c9ed3b58,0,,,address-comment
 BF2VoipServer.dll,0x1000DE97,81,FUN_1000de97,,library,,,stl,,stl:reviewed-body:0x1000DE97; DllStlAllocator list<pointer> node creation; Allocate12; copy previous/next/payload pointer; null allocation arm retained; EH catch1000DEE8 frees allocation. Listing SHA256 b86038e757710ec98417d005a095abbde7075381e55006dbff30af14a10ebec6.; sha256 06b66699959d3ed2dad9aef8637857075c5b4a13dcbed0783ff322fedf3f10de
 BF2VoipServer.dll,0x1000DEE8,18,Catch@1000dee8,,generated,,,,,"cleanup:reviewed-body:0x1000DEE8; list node construction catch; Free EBP-14 allocation through1000A070 then _CxxThrowException(0,0); associated parent1000DE97. Listing SHA256 e084b526e5f06cea21aeb947c2d00a9d94ff912221c91b1ab19dd2d45c8f34c8.; sha256 06b66699959d3ed2dad9aef8637857075c5b4a13dcbed0783ff322fedf3f10de"
 BF2VoipServer.dll,0x1000DEFB,74,FUN_1000defb,,library,,,stl,,stl:reviewed-body:0x1000DEFB; list size growth check; Unsigned 0x3FFFFFFF-size<count throws length_error with list<T> too long; else add count. Listing SHA256 1832e13a5887a9f97d25ce26b569ca14cf2a15d1e8ccc171b042ad36ad1bbe44.; sha256 06b66699959d3ed2dad9aef8637857075c5b4a13dcbed0783ff322fedf3f10de
@@ -413,9 +413,9 @@ BF2VoipServer.dll,0x1000DF76,27,FUN_1000df76,,todo,,,,,
 BF2VoipServer.dll,0x1000DF91,125,FUN_1000df91,,todo,,,,,
 BF2VoipServer.dll,0x1000E00E,112,FUN_1000e00e,,todo,,,,,
 BF2VoipServer.dll,0x1000E07E,117,FUN_1000e07e,,todo,,,,,
-BF2VoipServer.dll,0x1000E0F3,239,ConsoleRun::ConsoleRun,Code/BF2/IO/File/FileManagerConsole.cpp,done,c9ed3b58,0,,,address-comment
-BF2VoipServer.dll,0x1000E1E2,1479,ConsoleRun::executeObjectMethod,Code/BF2/IO/File/FileManagerConsole.cpp,done,c9ed3b58,0,,,address-comment
-BF2VoipServer.dll,0x1000E7A9,501,ConsoleRun::setArgFromString,Code/BF2/IO/File/FileManagerConsole.cpp,done,c9ed3b58,0,,,address-comment
+BF2VoipServer.dll,0x1000E0F3,239,ConsoleRun::ConsoleRun,Code/BF2/IO/Module.cpp,done,c9ed3b58,0,,,address-comment
+BF2VoipServer.dll,0x1000E1E2,1479,ConsoleRun::executeObjectMethod,Code/BF2/IO/Module.cpp,done,c9ed3b58,0,,,address-comment
+BF2VoipServer.dll,0x1000E7A9,501,ConsoleRun::setArgFromString,Code/BF2/IO/Module.cpp,done,c9ed3b58,0,,,address-comment
 BF2VoipServer.dll,0x1000E99E,113,FUN_1000e99e,,todo,,,,,
 BF2VoipServer.dll,0x1000EA0F,77,FUN_1000ea0f,,todo,,,,,
 BF2VoipServer.dll,0x1000EA5C,81,FUN_1000ea5c,,todo,,,,,
@@ -428,16 +428,16 @@ BF2VoipServer.dll,0x1000ECF0,117,FUN_1000ecf0,,todo,,,,,
 BF2VoipServer.dll,0x1000ED65,126,FUN_1000ed65,,todo,,,,,
 BF2VoipServer.dll,0x1000EDE3,182,FUN_1000ede3,,todo,,,,,
 BF2VoipServer.dll,0x1000EE99,117,FUN_1000ee99,,todo,,,,,
-BF2VoipServer.dll,0x1000EF0E,145,ConsoleBindKey::ConsoleBindKey,Code/BF2/IO/File/FileManagerConsole.cpp,done,c9ed3b58,0,,,address-comment
-BF2VoipServer.dll,0x1000EF9F,83,ConsoleBindKey::executeObjectMethod,Code/BF2/IO/File/FileManagerConsole.cpp,done,c9ed3b58,0,,,address-comment
-BF2VoipServer.dll,0x1000EFF2,173,ConsoleBindKey::setArgFromString,Code/BF2/IO/File/FileManagerConsole.cpp,done,c9ed3b58,0,,,address-comment
+BF2VoipServer.dll,0x1000EF0E,145,ConsoleBindKey::ConsoleBindKey,Code/BF2/IO/Module.cpp,done,c9ed3b58,0,,,address-comment
+BF2VoipServer.dll,0x1000EF9F,83,ConsoleBindKey::executeObjectMethod,Code/BF2/IO/Module.cpp,done,c9ed3b58,0,,,address-comment
+BF2VoipServer.dll,0x1000EFF2,173,ConsoleBindKey::setArgFromString,Code/BF2/IO/Module.cpp,done,c9ed3b58,0,,,address-comment
 BF2VoipServer.dll,0x1000F09F,148,FUN_1000f09f,,todo,,,,,
 BF2VoipServer.dll,0x1000F133,112,FUN_1000f133,,todo,,,,,
 BF2VoipServer.dll,0x1000F1A3,213,FUN_1000f1a3,,todo,,,,,
-BF2VoipServer.dll,0x1000F278,183,ConsoleClass444_getEnumName::ConsoleClass444_getEnumName,Code/BF2/IO/File/FileManagerConsole.cpp,done,c9ed3b58,0,,,address-comment
-BF2VoipServer.dll,0x1000F32F,118,ConsoleClass444_getEnumName::executeObjectMethod,Code/BF2/IO/File/FileManagerConsole.cpp,done,c9ed3b58,0,,,address-comment
+BF2VoipServer.dll,0x1000F278,183,ConsoleClass444_getEnumName::ConsoleClass444_getEnumName,Code/BF2/IO/Module.cpp,done,c9ed3b58,0,,,address-comment
+BF2VoipServer.dll,0x1000F32F,118,ConsoleClass444_getEnumName::executeObjectMethod,Code/BF2/IO/Module.cpp,done,c9ed3b58,0,,,address-comment
 BF2VoipServer.dll,0x1000F3A5,92,FUN_1000f3a5,,todo,,,,,
-BF2VoipServer.dll,0x1000F401,269,ConsoleClass444_getEnumName::setArgFromString,Code/BF2/IO/File/FileManagerConsole.cpp,done,c9ed3b58,0,,,address-comment
+BF2VoipServer.dll,0x1000F401,269,ConsoleClass444_getEnumName::setArgFromString,Code/BF2/IO/Module.cpp,done,c9ed3b58,0,,,address-comment
 BF2VoipServer.dll,0x1000F50E,148,FUN_1000f50e,,todo,,,,,
 BF2VoipServer.dll,0x1000F5A2,112,FUN_1000f5a2,,todo,,,,,
 BF2VoipServer.dll,0x1000F612,213,FUN_1000f612,,todo,,,,,
@@ -466,9 +466,9 @@ BF2VoipServer.dll,0x10010341,213,FUN_10010341,,todo,,,,,
 BF2VoipServer.dll,0x10010416,148,FUN_10010416,,todo,,,,,
 BF2VoipServer.dll,0x100104AA,123,FUN_100104aa,,todo,,,,,
 BF2VoipServer.dll,0x10010525,213,FUN_10010525,,todo,,,,,
-BF2VoipServer.dll,0x100105FA,123,ConsoleClass454_getActiveMethods::ConsoleClass454_getActiveMethods,Code/BF2/IO/File/FileManagerConsole.cpp,done,c9ed3b58,0,,,address-comment
-BF2VoipServer.dll,0x10010675,117,ConsoleClass454_getActiveMethods::setArgFromString,Code/BF2/IO/File/FileManagerConsole.cpp,done,c9ed3b58,0,,,address-comment
-BF2VoipServer.dll,0x100106EA,87,ConsoleClass454_getActiveMethods::executeObjectMethod,Code/BF2/IO/File/FileManagerConsole.cpp,done,c9ed3b58,0,,,address-comment
+BF2VoipServer.dll,0x100105FA,123,ConsoleClass454_getActiveMethods::ConsoleClass454_getActiveMethods,Code/BF2/IO/Module.cpp,done,c9ed3b58,0,,,address-comment
+BF2VoipServer.dll,0x10010675,117,ConsoleClass454_getActiveMethods::setArgFromString,Code/BF2/IO/Module.cpp,done,c9ed3b58,0,,,address-comment
+BF2VoipServer.dll,0x100106EA,87,ConsoleClass454_getActiveMethods::executeObjectMethod,Code/BF2/IO/Module.cpp,done,c9ed3b58,0,,,address-comment
 BF2VoipServer.dll,0x10010741,113,FUN_10010741,,todo,,,,,
 BF2VoipServer.dll,0x100107B2,89,FUN_100107b2,,todo,,,,,
 BF2VoipServer.dll,0x1001080B,77,FUN_1001080b,,todo,,,,,
@@ -484,19 +484,19 @@ BF2VoipServer.dll,0x10010A66,70,FUN_10010a66,,todo,,,,,
 BF2VoipServer.dll,0x10010AAC,113,FUN_10010aac,,todo,,,,,
 BF2VoipServer.dll,0x10010B1D,77,FUN_10010b1d,,todo,,,,,
 BF2VoipServer.dll,0x10010B6A,81,FUN_10010b6a,,todo,,,,,
-BF2VoipServer.dll,0x10010BBB,113,ConsoleClass_allowMultipleFileLoad::ConsoleClass_allowMultipleFileLoad,Code/BF2/IO/File/FileManagerConsole.cpp,done,c9ed3b58,0,,,address-comment
-BF2VoipServer.dll,0x10010C2C,77,ConsoleClass_allowMultipleFileLoad::setArgFromString,Code/BF2/IO/File/FileManagerConsole.cpp,done,c9ed3b58,0,,,address-comment
-BF2VoipServer.dll,0x10010C79,84,ConsoleClass_allowMultipleFileLoad::executeObjectMethod,Code/BF2/IO/File/FileManagerConsole.cpp,done,c9ed3b58,0,,,address-comment
-BF2VoipServer.dll,0x10010CCD,140,ConsoleClass503::ConsoleClass503,Code/BF2/IO/File/FileManagerConsole.cpp,done,c9ed3b58,0,,,address-comment
-BF2VoipServer.dll,0x10010D59,213,ConsoleClass503::setArgFromString,Code/BF2/IO/File/FileManagerConsole.cpp,done,c9ed3b58,0,,,address-comment
-BF2VoipServer.dll,0x10010E2E,100,ConsoleClass503::executeObjectMethod,Code/BF2/IO/File/FileManagerConsole.cpp,done,c9ed3b58,0,,,address-comment
-BF2VoipServer.dll,0x10010E92,157,consoleSettingsStringSet,Code/BF2/IO/File/FileManagerConsole.cpp,done,c9ed3b58,0,,,address-comment
+BF2VoipServer.dll,0x10010BBB,113,ConsoleClass_allowMultipleFileLoad::ConsoleClass_allowMultipleFileLoad,Code/BF2/IO/Module.cpp,done,c9ed3b58,0,,,address-comment
+BF2VoipServer.dll,0x10010C2C,77,ConsoleClass_allowMultipleFileLoad::setArgFromString,Code/BF2/IO/Module.cpp,done,c9ed3b58,0,,,address-comment
+BF2VoipServer.dll,0x10010C79,84,ConsoleClass_allowMultipleFileLoad::executeObjectMethod,Code/BF2/IO/Module.cpp,done,c9ed3b58,0,,,address-comment
+BF2VoipServer.dll,0x10010CCD,140,ConsoleClass503::ConsoleClass503,Code/BF2/IO/Module.cpp,done,c9ed3b58,0,,,address-comment
+BF2VoipServer.dll,0x10010D59,213,ConsoleClass503::setArgFromString,Code/BF2/IO/Module.cpp,done,c9ed3b58,0,,,address-comment
+BF2VoipServer.dll,0x10010E2E,100,ConsoleClass503::executeObjectMethod,Code/BF2/IO/Module.cpp,done,c9ed3b58,0,,,address-comment
+BF2VoipServer.dll,0x10010E92,157,consoleSettingsStringSet,Code/BF2/IO/Module.cpp,done,c9ed3b58,0,,,address-comment
 BF2VoipServer.dll,0x10010F2F,68,FUN_10010f2f,,library,,,stl,,"stl:reviewed-body:0x10010F2F; set<string>::find; Call lower_bound10010F73; nil+29; imported string less(input,candidate.key) rejects non-equal candidate; hidden iterator result. Listing SHA256 5a22c6d7cf53abefd883a573d17452ee382a8904ccb8b9f5162e62850afcfb0d.; sha256 06b66699959d3ed2dad9aef8637857075c5b4a13dcbed0783ff322fedf3f10de"
 BF2VoipServer.dll,0x10010F73,57,FUN_10010f73,,library,,,stl,,"stl:reviewed-body:0x10010F73; set<string>::lower_bound; Root/head+4, nil+29; imported string less(node.key,input) goes right else save candidate/left; return head if absent. Listing SHA256 ce790e2ac40b48f2bc499e209419a6327fc1dc82ea61838bb8e1bcc2834b39b9.; sha256 06b66699959d3ed2dad9aef8637857075c5b4a13dcbed0783ff322fedf3f10de"
-BF2VoipServer.dll,0x10010FAC,141,ConsoleClass_boolSet::ConsoleClass_boolSet,Code/BF2/IO/File/FileManagerConsole.cpp,done,c9ed3b58,0,,,address-comment
-BF2VoipServer.dll,0x10011039,173,ConsoleClass_boolSet::setArgFromString,Code/BF2/IO/File/FileManagerConsole.cpp,done,c9ed3b58,0,,,address-comment
-BF2VoipServer.dll,0x100110E6,87,ConsoleClass_boolSet::executeObjectMethod,Code/BF2/IO/File/FileManagerConsole.cpp,done,c9ed3b58,0,,,address-comment
-BF2VoipServer.dll,0x1001113D,123,consoleSettingsBoolSet,Code/BF2/IO/File/FileManagerConsole.cpp,done,c9ed3b58,0,,,address-comment
+BF2VoipServer.dll,0x10010FAC,141,ConsoleClass_boolSet::ConsoleClass_boolSet,Code/BF2/IO/Module.cpp,done,c9ed3b58,0,,,address-comment
+BF2VoipServer.dll,0x10011039,173,ConsoleClass_boolSet::setArgFromString,Code/BF2/IO/Module.cpp,done,c9ed3b58,0,,,address-comment
+BF2VoipServer.dll,0x100110E6,87,ConsoleClass_boolSet::executeObjectMethod,Code/BF2/IO/Module.cpp,done,c9ed3b58,0,,,address-comment
+BF2VoipServer.dll,0x1001113D,123,consoleSettingsBoolSet,Code/BF2/IO/Module.cpp,done,c9ed3b58,0,,,address-comment
 BF2VoipServer.dll,0x100111B8,145,FUN_100111b8,,todo,,,,,
 BF2VoipServer.dll,0x10011249,173,FUN_10011249,,todo,,,,,
 BF2VoipServer.dll,0x100112F6,87,FUN_100112f6,,todo,,,,,
@@ -522,10 +522,10 @@ BF2VoipServer.dll,0x10011B81,113,FUN_10011b81,,todo,,,,,
 BF2VoipServer.dll,0x10011BF2,117,FUN_10011bf2,,todo,,,,,
 BF2VoipServer.dll,0x10011C67,75,FUN_10011c67,,todo,,,,,
 BF2VoipServer.dll,0x10011CB2,69,FUN_10011cb2,,todo,,,,,
-BF2VoipServer.dll,0x10011CF7,113,ConsoleClass_floatGet::ConsoleClass_floatGet,Code/BF2/IO/File/FileManagerConsole.cpp,done,c9ed3b58,0,,,address-comment
-BF2VoipServer.dll,0x10011D68,117,ConsoleClass_floatGet::setArgFromString,Code/BF2/IO/File/FileManagerConsole.cpp,done,c9ed3b58,0,,,address-comment
-BF2VoipServer.dll,0x10011DDD,75,ConsoleClass_floatGet::executeObjectMethod,Code/BF2/IO/File/FileManagerConsole.cpp,done,c9ed3b58,0,,,address-comment
-BF2VoipServer.dll,0x10011E28,75,consoleSettingsFloatGet,Code/BF2/IO/File/FileManagerConsole.cpp,done,c9ed3b58,0,,,address-comment
+BF2VoipServer.dll,0x10011CF7,113,ConsoleClass_floatGet::ConsoleClass_floatGet,Code/BF2/IO/Module.cpp,done,c9ed3b58,0,,,address-comment
+BF2VoipServer.dll,0x10011D68,117,ConsoleClass_floatGet::setArgFromString,Code/BF2/IO/Module.cpp,done,c9ed3b58,0,,,address-comment
+BF2VoipServer.dll,0x10011DDD,75,ConsoleClass_floatGet::executeObjectMethod,Code/BF2/IO/Module.cpp,done,c9ed3b58,0,,,address-comment
+BF2VoipServer.dll,0x10011E28,75,consoleSettingsFloatGet,Code/BF2/IO/Module.cpp,done,c9ed3b58,0,,,address-comment
 BF2VoipServer.dll,0x10011E73,113,FUN_10011e73,,todo,,,,,
 BF2VoipServer.dll,0x10011EE4,89,FUN_10011ee4,,todo,,,,,
 BF2VoipServer.dll,0x10011F3D,117,FUN_10011f3d,,todo,,,,,
@@ -1853,25 +1853,25 @@ BF2VoipServer.exe,0x00416440,7,OldConsole::getAccess,Code/BF2/IO/Console/Console
 BF2VoipServer.exe,0x00416450,16,OldConsole::setHandleCommandHook,Code/BF2/IO/Console/Console.cpp,done,c9ed3b58,0,,Code/BF2/IO/Console/Console.cpp:1727,address-comment
 BF2VoipServer.exe,0x00416460,485,OldConsole::OldConsole,Code/BF2/IO/Console/Console.cpp,done,c9ed3b58,0,,Code/BF2/IO/Console/Console.cpp:893,address-comment
 BF2VoipServer.exe,0x00416650,33,FUN_00416650,,generated,,,,,"scalar-deleting-destructor:reviewed-body:0x00416650; OldConsole scalar deleting destructor; Named constructor/vtable instruction correspondence to BF2VoipServer.dll:0x1001C770: 14 instructions, template SHA2566ff2d1c45c69141e4a28d2067b2f86638813c9818f103fe96270bfbfae20891c; owner OldConsole vslot00; substitutions 0x1000a070=0x0040f6e0;0x1001c310=0x004161f0;0x1001c78a=0x0041666a. Complete instructions, imported decorated names, ASCII literals, local branch targets, consistent named-table/global mappings checked in binding-pair-proof.json. /Oy-different terminal callees have separate prior reviews (list insert, stream string I/O, conversion helper, CRT constructor iterator and atexit); this does not claim their instruction equality. Transferred DLL decision, instruction sites translated where paired: CALL1001C310 destructor; flags bit0 delete1000A070; receiver result RET4. Existing exact per-body membership retained. Listing SHA256 06422ec18a8e995d7a7e4b33ff4af2fd55b6e363d1a08b96b20b554281d792fb. Listing SHA256 a96c3bb355f3edf1f23326d23a67ec97f81e85ea5ccfae65c536d31baff607c9.; sha256 f56d6eb2d4010866f5e1b86345954da515201f3dd9a1ae0563db917492ec3a1a"
-BF2VoipServer.exe,0x00416671,101,FUN_00416671,,todo,,,,Code/BF2/IO/File/FileManagerConsole.cpp:59,
-BF2VoipServer.exe,0x004166D6,108,FUN_004166d6,,todo,,,,Code/BF2/IO/File/FileManagerConsole.cpp:72,
-BF2VoipServer.exe,0x00416742,177,FUN_00416742,,todo,,,,Code/BF2/IO/File/FileManagerConsole.cpp:91,
-BF2VoipServer.exe,0x004167F3,153,FUN_004167f3,,todo,,,,Code/BF2/IO/File/FileManagerConsole.cpp:137,
-BF2VoipServer.exe,0x0041688C,114,FUN_0041688c,,todo,,,,Code/BF2/IO/File/FileManagerConsole.cpp:153,
-BF2VoipServer.exe,0x004168FE,116,FUN_004168fe,,todo,,,,Code/BF2/IO/File/FileManagerConsole.cpp:166,
-BF2VoipServer.exe,0x00416972,114,FUN_00416972,,todo,,,,Code/BF2/IO/File/FileManagerConsole.cpp:179,
-BF2VoipServer.exe,0x004169E4,98,FUN_004169e4,,todo,,,,Code/BF2/IO/File/FileManagerConsole.cpp:192,
-BF2VoipServer.exe,0x00416A46,126,FUN_00416a46,,todo,,,,Code/BF2/IO/File/FileManagerConsole.cpp:206,
-BF2VoipServer.exe,0x00416AC4,126,FUN_00416ac4,,todo,,,,Code/BF2/IO/File/FileManagerConsole.cpp:219,
-BF2VoipServer.exe,0x00416B42,126,FUN_00416b42,,todo,,,,Code/BF2/IO/File/FileManagerConsole.cpp:232,
-BF2VoipServer.exe,0x00416BC0,413,FUN_00416bc0,,todo,,,,Code/BF2/IO/File/FileManagerConsole.cpp:247,
+BF2VoipServer.exe,0x00416671,101,FUN_00416671,,todo,,,,Code/BF2/IO/Module.cpp:60,
+BF2VoipServer.exe,0x004166D6,108,FUN_004166d6,,todo,,,,Code/BF2/IO/Module.cpp:73,
+BF2VoipServer.exe,0x00416742,177,FUN_00416742,,todo,,,,Code/BF2/IO/Module.cpp:92,
+BF2VoipServer.exe,0x004167F3,153,FUN_004167f3,,todo,,,,Code/BF2/IO/Module.cpp:138,
+BF2VoipServer.exe,0x0041688C,114,FUN_0041688c,,todo,,,,Code/BF2/IO/Module.cpp:154,
+BF2VoipServer.exe,0x004168FE,116,FUN_004168fe,,todo,,,,Code/BF2/IO/Module.cpp:167,
+BF2VoipServer.exe,0x00416972,114,FUN_00416972,,todo,,,,Code/BF2/IO/Module.cpp:180,
+BF2VoipServer.exe,0x004169E4,98,FUN_004169e4,,todo,,,,Code/BF2/IO/Module.cpp:193,
+BF2VoipServer.exe,0x00416A46,126,FUN_00416a46,,todo,,,,Code/BF2/IO/Module.cpp:207,
+BF2VoipServer.exe,0x00416AC4,126,FUN_00416ac4,,todo,,,,Code/BF2/IO/Module.cpp:220,
+BF2VoipServer.exe,0x00416B42,126,FUN_00416b42,,todo,,,,Code/BF2/IO/Module.cpp:233,
+BF2VoipServer.exe,0x00416BC0,413,FUN_00416bc0,,todo,,,,Code/BF2/IO/Module.cpp:248,
 BF2VoipServer.exe,0x00416DE1,23,FUN_00416de1,,generated,,,,,"implicit-destructor:reviewed-body:0x00416DE1; folded implicit destructor of string-result console bindings; Named constructor/vtable instruction correspondence to BF2VoipServer.dll:0x1000DA98: 7 instructions, template SHA2561f4f3d03601418ddd72367eafe96ba3f55b5c130ab918e7d71b171360ef67b70; owner callee of 10010322/00417959; substitutions 0x10022068=0x004230ec;0x100239e8=0x4238d0. Complete instructions, imported decorated names, ASCII literals, local branch targets, consistent named-table/global mappings checked in binding-pair-proof.json. /Oy-different terminal callees have separate prior reviews (list insert, stream string I/O, conversion helper, CRT constructor iterator and atexit); this does not claim their instruction equality. Transferred DLL decision, instruction sites translated where paired: Destroy string member+A4, restore base vptr100239E8; no user effect beyond member/base destruction. Shared by workingPath/run/listVariables and reflection classes. Listing SHA256 1dd8d3b03c2a4f846cdee70a4085b78b17e12d91da4e13682592bd8ba698618c. Source location tools/tracks/pe_ledger.py:126. Listing SHA256 2d2789716a4718d2453634c0ee25f5b3c37a09542b723cba9dd71ff9c0e7efcb.; sha256 f56d6eb2d4010866f5e1b86345954da515201f3dd9a1ae0563db917492ec3a1a"
-BF2VoipServer.exe,0x00416DF8,11,FUN_00416df8,,todo,,,,Code/BF2/IO/Module.cpp:35,
+BF2VoipServer.exe,0x00416DF8,11,FUN_00416df8,,todo,,,,Code/BF2/IO/Module.cpp:982,
 BF2VoipServer.exe,0x00416E03,19,FUN_00416e03,,todo,,,,,
-BF2VoipServer.exe,0x00416E16,37,FUN_00416e16,,todo,,,,Code/BF2/IO/Module.cpp:66,
-BF2VoipServer.exe,0x00416E3B,41,FUN_00416e3b,,todo,,,,Code/BF2/IO/Module.cpp:53,
-BF2VoipServer.exe,0x00416E64,342,FUN_00416e64,,todo,,,,Code/BF2/IO/File/FileManagerConsole.cpp:114,
-BF2VoipServer.exe,0x00416FBA,341,FUN_00416fba,,todo,,,,Code/BF2/IO/File/FileManagerConsole.cpp:300,
+BF2VoipServer.exe,0x00416E16,37,FUN_00416e16,,todo,,,,Code/BF2/IO/Module.cpp:1013,
+BF2VoipServer.exe,0x00416E3B,41,FUN_00416e3b,,todo,,,,Code/BF2/IO/Module.cpp:1000,
+BF2VoipServer.exe,0x00416E64,342,FUN_00416e64,,todo,,,,Code/BF2/IO/Module.cpp:115,
+BF2VoipServer.exe,0x00416FBA,341,FUN_00416fba,,todo,,,,Code/BF2/IO/Module.cpp:301,
 BF2VoipServer.exe,0x0041710F,27,FUN_0041710f,,todo,,,,,
 BF2VoipServer.exe,0x0041712A,125,FUN_0041712a,,todo,,,,,
 BF2VoipServer.exe,0x004171A7,3,FUN_004171a7,,todo,,,,,
@@ -1953,13 +1953,13 @@ BF2VoipServer.exe,0x00419DCA,84,FUN_00419dca,,todo,,,,,
 BF2VoipServer.exe,0x00419E1E,140,FUN_00419e1e,,todo,,,,,
 BF2VoipServer.exe,0x00419EAA,213,FUN_00419eaa,,todo,,,,,
 BF2VoipServer.exe,0x00419F7F,100,FUN_00419f7f,,todo,,,,,
-BF2VoipServer.exe,0x00419FE3,157,FUN_00419fe3,,todo,,,,Code/BF2/IO/File/FileManagerConsole.cpp:26,
+BF2VoipServer.exe,0x00419FE3,157,FUN_00419fe3,,todo,,,,Code/BF2/IO/Module.cpp:27,
 BF2VoipServer.exe,0x0041A080,68,FUN_0041a080,,library,,,stl,,"stl:reviewed-body:0x0041A080; set<string>::find; Exact whole-instruction/call-graph pair BF2VoipServer.dll:0x10010F2F, 29 instructions; template SHA2561d6248bd7e305fc8b3687e293698d78e2039335669e3c6b1b5e5708d932b7e60; substitutions 0x10010f5e=0x0041a0af;0x10010f67=0x0041a0b8;0x10010f73=0x0041a0c4;0x10022174=0x004231b8. Transferred decision: Call lower_bound10010F73; nil+29; imported string less(input,candidate.key) rejects non-equal candidate; hidden iterator result. Listing SHA256 5a22c6d7cf53abefd883a573d17452ee382a8904ccb8b9f5162e62850afcfb0d. Listing SHA256 7421a91c8d5c81803eacce59800db31e2c7566ef6fca24c3e3e7f3fd9796cdcb.; sha256 f56d6eb2d4010866f5e1b86345954da515201f3dd9a1ae0563db917492ec3a1a"
 BF2VoipServer.exe,0x0041A0C4,57,FUN_0041a0c4,,library,,,stl,,"stl:reviewed-body:0x0041A0C4; set<string>::lower_bound; Exact whole-instruction/call-graph pair BF2VoipServer.dll:0x10010F73, 27 instructions; template SHA2563050034d5184bd7b8b3f06b15652edac1f4cc6e9ab1071cd028d8cbe30f3db83; substitutions 0x10010f82=0x0041a0d3;0x10010f9a=0x0041a0eb;0x10010f9e=0x0041a0ef;0x10022174=0x004231b8. Transferred decision: Root/head+4, nil+29; imported string less(node.key,input) goes right else save candidate/left; return head if absent. Listing SHA256 ce790e2ac40b48f2bc499e209419a6327fc1dc82ea61838bb8e1bcc2834b39b9. Listing SHA256 0267af4aa5134ced937e6eb50ee5afc9053f7a4aad9e074a3fb142428b91bc25.; sha256 f56d6eb2d4010866f5e1b86345954da515201f3dd9a1ae0563db917492ec3a1a"
 BF2VoipServer.exe,0x0041A0FD,141,FUN_0041a0fd,,todo,,,,,
 BF2VoipServer.exe,0x0041A18A,173,FUN_0041a18a,,todo,,,,,
 BF2VoipServer.exe,0x0041A237,87,FUN_0041a237,,todo,,,,,
-BF2VoipServer.exe,0x0041A28E,123,FUN_0041a28e,,todo,,,,Code/BF2/IO/File/FileManagerConsole.cpp:697,
+BF2VoipServer.exe,0x0041A28E,123,FUN_0041a28e,,todo,,,,Code/BF2/IO/Module.cpp:693,
 BF2VoipServer.exe,0x0041A309,145,FUN_0041a309,,todo,,,,,
 BF2VoipServer.exe,0x0041A39A,173,FUN_0041a39a,,todo,,,,,
 BF2VoipServer.exe,0x0041A447,87,FUN_0041a447,,todo,,,,,
@@ -1989,7 +1989,7 @@ BF2VoipServer.exe,0x0041AE22,69,FUN_0041ae22,,todo,,,,,
 BF2VoipServer.exe,0x0041AE67,113,FUN_0041ae67,,todo,,,,,
 BF2VoipServer.exe,0x0041AED8,117,FUN_0041aed8,,todo,,,,,
 BF2VoipServer.exe,0x0041AF4D,75,FUN_0041af4d,,todo,,,,,
-BF2VoipServer.exe,0x0041AF98,75,FUN_0041af98,,todo,,,,Code/BF2/IO/File/FileManagerConsole.cpp:710,
+BF2VoipServer.exe,0x0041AF98,75,FUN_0041af98,,todo,,,,Code/BF2/IO/Module.cpp:706,
 BF2VoipServer.exe,0x0041AFE3,113,FUN_0041afe3,,todo,,,,,
 BF2VoipServer.exe,0x0041B054,89,FUN_0041b054,,todo,,,,,
 BF2VoipServer.exe,0x0041B0AD,117,FUN_0041b0ad,,todo,,,,,

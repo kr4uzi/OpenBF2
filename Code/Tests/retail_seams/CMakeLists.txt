@@ -23,7 +23,6 @@ set(retail_seam_names
     combat_area
     bone_animation
     input_console
-    squad_console
     deviation_table
     normal_random
     ricochet_random

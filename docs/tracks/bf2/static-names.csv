@@ -85,16 +85,15 @@ address,original_name,source_name,file
 0x08ac4104,dice::hfe::io::InputHandler::mHead,consoleCharRead,Code/BF2/Game/Main/BF2Console.cpp
 0x08ac4108,dice::hfe::io::InputHandler::mTail,consoleCharWrite,Code/BF2/Game/Main/BF2Console.cpp
 0x08ac85c0,dice::hfe::_mainConsoleObjects,g_mainConsoleObjects,Code/BF2/Core/ConsoleObjects.cpp
-0x08aca4c0,dice::hfe::io::(anonymous namespace)::consoleObject512,s_settingsFloatGet,Code/BF2/IO/File/FileManagerConsole.cpp
 0x08ad1748,dice::hfe::world::(anonymous namespace)::ScoreSystemList,kScoreSystemConsoleTag,Code/BF2/Game/GameLogic/ScoreSystem/ModuleScoreSystem.cpp
 0x08ad2828,dice::hfe::world::(anonymous namespace)::BFMaterialManagerList,kMaterialSystemConsoleTag,Code/BF2/Game/GameLogic/MaterialSystem/ModuleMaterialSystem.cpp
 0x08ad3a08,dice::hfe::(anonymous namespace)::SpawnSystemList,kSpawnSystemConsoleTag,Code/BF2/Game/GameLogic/SpawnSystem/SpawnSystemConsole.cpp
 0x08ad45a8,dice::hfe::(anonymous namespace)::myList,kGameConsoleTag,Code/BF2/Game/Main/GameConsole.cpp
-0x08ad54f8,dice::hfe::world::(anonymous namespace)::objTemplBFList,kProjectileCompConsoleTag,Code/BF2/Game/Objects/Projectiles/ModuleProjectileComp.cpp
+0x08ad54f8,dice::hfe::world::(anonymous namespace)::objTemplBFList,kProjectileCompConsoleTag,Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp
 0x08af17a4,dice::hfe::world::(anonymous namespace)::gameLogicObjTemplBaseList,kObjTemplBaseConsoleTag,Code/BF2/Game/Objects/Base/ModuleWorldObjTemplBase.cpp
 0x08b0a564,dice::hfe::world::(anonymous namespace)::gameLogicCompTemplList,kGameLogicCompConsoleTag,Code/BF2/Game/Objects/GameLogicComp/ModuleGameLogicComp.cpp
 0x08b11904,dice::hfe::world::(anonymous namespace)::objTemplVehicleList,kObjTemplVehicleConsoleTag,Code/BF2/Game/Objects/Vehicle/ModuleWorldObjTemplVehicle.cpp
-0x08b1704c,dice::hfe::(anonymous namespace)::gameList,kBF2RenderConsoleTag,Code/BF2/Game/Main/BF2RenderConsole.cpp
-0x08b1704c,dice::hfe::(anonymous namespace)::gameList,kSvConsoleTag,Code/BF2/Game/GameServer/ServerSettingsConsole.cpp
+0x08b1704c,dice::hfe::(anonymous namespace)::gameList,kBF2RenderConsoleTag,Code/BF2/Game/Module.cpp
+0x08b1704c,dice::hfe::(anonymous namespace)::gameList,kSvConsoleTag,Code/BF2/Game/Module.cpp
 0x08b1b944,dice::hfe::world::(anonymous namespace)::myList,kObjectManagerConsoleTag,Code/BF2/Scene/Object/ObjectManagerConsole.cpp
 0x08b1ef24,dice::hfe::tool::(anonymous namespace)::myList,kToolObjectConsoleTag,Code/BF2/Scene/Object/ToolObject/ModuleToolObject.cpp

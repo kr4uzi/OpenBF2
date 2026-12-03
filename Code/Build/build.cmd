@@ -199,12 +199,9 @@ for /r "%ROOT%" %%F in (*.cpp) do (
             rem The Linux server contains BF2FrameInterpolator; bf2_w32ded.exe does not carry its diagnostic text.
             if /i "%%~fF"=="%ROOT%\Game\Main\BF2FrameInterpolator.cpp" set "ENGINE_OBJECT=0"
             if /i "%%~fF"=="%ROOT%\Game\Main\BF2Render.cpp" set "ENGINE_OBJECT=0"
-            if /i "%%~fF"=="%ROOT%\Game\SettingsConsole.cpp" set "ENGINE_OBJECT=0"
             if /i "%%~fF"=="%ROOT%\Sound\BfSound\MusicPlayer.cpp" set "ENGINE_OBJECT=0"
             if /i "%%~fF"=="%ROOT%\Menu\MenuTeamManager.cpp" set "ENGINE_OBJECT=0"
             if /i "%%~fF"=="%ROOT%\Menu\MenuTeamManagerData.cpp" set "ENGINE_OBJECT=0"
-            if /i "%%~fF"=="%ROOT%\Menu\MenuTeamManagerConsole.cpp" set "ENGINE_OBJECT=0"
-            if /i "%%~fF"=="%ROOT%\Menu\SwiffHostConsole.cpp" set "ENGINE_OBJECT=0"
             rem 2026-11-13: the PunkBuster client glue exists only in BF2.exe (0x435900..0x436434); the
             rem ELF dedicated server has only the server half (PbServer.cpp). Every caller is #if !DEDICATED.
             if /i "%%~fF"=="%ROOT%\Game\PunkBuster\PbClient.cpp" set "ENGINE_OBJECT=0"

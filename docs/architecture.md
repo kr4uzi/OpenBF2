@@ -991,9 +991,24 @@ replace a compiled dump, and ambiguous source sites remain unverified.
 Both order reports include `n - LIS`, the minimum number of bindings that must be
 removed and reinserted to obtain the original order. Member spelling remains case
 sensitive when comparing duplicates. CMake orders the three contiguous Physics parts
-as BasicPhysicsSystem, HeightmapConsole and CollisionManager. Other split original
-lists interleave bindings from multiple files; sorting whole source files cannot
-reproduce those interleavings. A static within-file pass does not prove those lists.
+as BasicPhysicsSystem, HeightmapConsole and CollisionManager. The IO, Game,
+GameLogic, BF-template and Fx lists each have one owning translation unit again:
+`IO/Module.cpp`, `Game/Module.cpp`, `Game/GameLogic/GameLogicConsole.cpp`,
+`Game/Objects/Game/ModuleWorldObjTemplGame.cpp` and
+`Game/Objects/Fx/ModuleWorldObjTemplFx.cpp`. Their static declarations follow
+ascending ELF instance addresses, without sorting or initializer priorities.
+IO, Game and GameLogic each publish and remove one shared list at module init/close.
+The Game list retains the existing internal `menu.swiffHost` key so that literal
+binding arguments stay unchanged; the key is not a public console object name.
+
+The client's Game list puts the 356 retail client-only bindings before the 94
+shared bindings, following BF2.exe's CRT entries `0x00841837..0x00843FE5` and
+constructor insertions into `0x0098913C` (registered at `0x004107D2`). MenuTeam
+is interleaved within the profile settings sequence. The two existing chosen
+tutorial-option commands retain their position between GeneralSettings and
+HapticSettings; they have no retail counterpart. Client bindings remain under
+`#if !DEDICATED`. Compiled metadata checks establish static registration, not
+production startup or gameplay.
 
 Legacy `OldConsole::handleCommand` retains the recording arm at ELF
 `0x08440387..0x08440565`, BF2.exe `0x0069F1DB..0x0069F266` and dedicated PE

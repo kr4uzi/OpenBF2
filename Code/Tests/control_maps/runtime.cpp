@@ -129,8 +129,9 @@ struct DumpMap : ControlMap {
 
 int main(int argc, char** argv)
 {
-    check(argc == 2, "output Controls.con path supplied");
-    if (argc != 2) return 2;
+    check(argc == 4 && std::string(argv[2]) == "+noSound" && std::string(argv[3]) == "1",
+          "output Controls.con path and silent-client arguments supplied");
+    if (argc != 4) return 2;
     SampleManager devices;
     FixtureManager manager;
     inputDeviceManager = &devices;
@@ -217,7 +218,7 @@ int main(int argc, char** argv)
         { std::ofstream file(argv[1]); file << text; check(file.good(), "Controls.con written"); }
         original.reset();
         ConsoleObjects registry;
-        registry.registerConsoleObjects(consoleBindingList("io.ControlMap"));
+        registry.registerConsoleObjects(consoleBindingList("io.FileManager"));
         std::ifstream file(argv[1]); std::string line;
         while (std::getline(file, line)) {
             std::istringstream row(line); std::string command; if (!(row >> command)) continue;

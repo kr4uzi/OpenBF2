@@ -22,16 +22,8 @@ RENAMES = {
         "Memory.dll-oriented split; ELF 0x08051210 / PE 0x100029D0"),
 }
 
-# The original Fx module's console list is deliberately split into these three
-# source files, all using the same consoleBindingList tag, which
-# GameLogicObjTemplFxModule registers; each console table row retains its
-# original initializer, executor and registration-list evidence.
-SPLITS = {
-    "Game_Objects_Fx_ModuleWorldObjTemplFx.cpp": (
-        "Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp",
-        "Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp",
-        "Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxEffect.cpp"),
-}
+# The Fx list and its anonymous helpers now share the original single TU.
+SPLITS = {}
 
 
 def key(mangled):

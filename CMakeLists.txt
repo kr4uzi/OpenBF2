@@ -243,7 +243,6 @@ set(bf2_client_only_sources
     "${BF2_ROOT}/Game/GameLogic/PlayerVOHelp.cpp" # BF2.exe client tutorial owner; placement inferred
     "${BF2_ROOT}/Math/Mat4Inverse.cpp" # client PE inverse; explicitly reused by x86 bf2_aidll below
     "${BF2_ROOT}/Game/Main/BF2Render.cpp"    # attested client-only renderer host; bootstrap recovered 2026-09-04
-    "${BF2_ROOT}/Game/SettingsConsole.cpp"    # [CHOSEN] file: the five profile-file console objects (2026-09-27)
     "${BF2_ROOT}/Menu/BetweenRoundsLogic.cpp" # attested client-only loading-screen menu logic
     "${BF2_ROOT}/Menu/EndOfRoundLogic.cpp"
     "${BF2_ROOT}/Menu/LoadGameLogic.cpp"
@@ -461,8 +460,6 @@ set(bf2_client_only_sources
     "${BF2_ROOT}/Sound/BfSound/MusicPlayer.cpp"    # attested client-only TU (2026-09-02); body #if !DEDICATED as well
     "${BF2_ROOT}/Menu/MenuTeamManager.cpp"
     "${BF2_ROOT}/Menu/MenuTeamManagerData.cpp"
-    "${BF2_ROOT}/Menu/MenuTeamManagerConsole.cpp"
-    "${BF2_ROOT}/Menu/SwiffHostConsole.cpp"
 )
 if(WIN32)
     # The Linux server contains BF2FrameInterpolator (ELF 0x0813C450..0x0813D050), so the file is part of the

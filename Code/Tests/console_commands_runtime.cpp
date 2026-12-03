@@ -449,11 +449,8 @@ extern "C" int bf2ConsoleCommandsMain(int, char**)
     io::fileManager = files;
     mainConsoleObjects->registerConsoleObjects(gameLogicConsoleObjects());
     mainConsoleObjects->registerConsoleObjects(moduleGameConsoleObjects());
-    mainConsoleObjects->registerConsoleObjects(serverSettingsConsoleObjects());
     mainConsoleObjects->registerConsoleObjects(world::objectManagerConsoleObjects());
     mainConsoleObjects->registerConsoleObjects(ai::kitTemplateConsoleObjects());
-    mainConsoleObjects->registerConsoleObjects(combatAreaConsoleObjects());
-    mainConsoleObjects->registerConsoleObjects(bf2RenderConsoleObjects());
     for (const char* command : {"listScreenModes", "screenMode"})
         check(!row("renderer", command)->isActive(), "renderer commands remain registered but inactive without a receiver");
     auto* combatAreas = new CombatAreaManager;

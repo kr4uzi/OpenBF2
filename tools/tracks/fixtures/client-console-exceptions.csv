@@ -5,5 +5,5 @@ constructor,console_name,source,reason
 0x0050DEF0,objectTemplate.itemType,tied,receiver-cid
 0x00554950,objectTemplate.listTemplates,tied,list
 0x0057DCAE,objectTemplate.listTemplates,tied,list
-0x00528E1C,objectTemplate.seatInformation,open,"source invocation multiplicity disagreement: 2 registrations, one invocation"
-0x0052907B,objectTemplate.seatInformation,open,"source invocation multiplicity disagreement: 2 registrations, one invocation"
+0x00528E1C,objectTemplate.seatInformation,open,duplicate name within proved module
+0x0052907B,objectTemplate.seatInformation,open,duplicate name within proved module

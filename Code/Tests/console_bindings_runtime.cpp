@@ -1118,10 +1118,10 @@ int main()
     io::fileManager = new io::FileManager;
     io::fileManager->setBaseSystem(new io::UnixFileSystem);
     bindingModuleOwnership();
-    for (const char* tag : {"io.FileManager", "io.ControlMap", "world.objTemplBase", "world.objTemplGame", "world.objTemplVehicle",
+    for (const char* tag : {"io.FileManager", "world.objTemplBase", "world.objTemplGame", "world.objTemplVehicle",
                             "world.objTemplFx", "world.object", "world.objectManager", "tool.moduleToolObject",
                             "world.physics", "world.physics.collisionManager", "world.physics.heightmap", "hfe.gameLogic",
-                            "hfe.moduleGame", "hfe.ai.kitTemplate"})
+                            "menu.swiffHost", "hfe.ai.kitTemplate"})
         mainConsoleObjects->registerConsoleObjects(consoleBindingList(tag));
 
     console_bf_bindings::run(check);

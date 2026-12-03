@@ -1,14 +1,22 @@
-// [TEMP] [CHOSEN, not recovered] Inspect the actual dedicated static registrations.
+// [TEMP] [CHOSEN, not recovered] Inspect the actual image's static registrations.
 // Metadata only: never call isActive/executors or enter the game entry point.
-#include "Core/ConsoleObjectMacro.h"
+#include "../BF2/Core/ConsoleObjectMacro.h"
 #include <cstdio>
 #include <cstring>
+#if DEDICATED
 int bf2ToolObjectsUnusedMain(int, const char**, const char**);
+#else
+int bf2_fixture_unused_main(int, const char**);
+#endif
 int main(int argc, char** argv)
 {
     // Keep the production entry's dependency graph in this strict link, so all
     // module-owned registration TUs are pulled from the engine archive.
+#if DEDICATED
     auto volatile entry = &bf2ToolObjectsUnusedMain;
+#else
+    auto volatile entry = &bf2_fixture_unused_main;
+#endif
     (void)entry;
     using namespace dice::hfe;
     for (int i = 1; i < argc; ++i)

@@ -16,7 +16,7 @@
 namespace dice { namespace hfe {
 class ConsoleObject;                                        // Core/ConsoleObject.h
 std::list<ConsoleObject*>& gameConsoleObjects();            // Game/Main/GameConsole.cpp
-std::list<ConsoleObject*>& moduleGameConsoleObjects();      // Game/Main/GameConsole.cpp
+std::list<ConsoleObject*>& moduleGameConsoleObjects();      // Game/Module.cpp
 #if DEDICATED
 std::list<ConsoleObject*>& openBf2ConsoleObjects();         // Game/Main/OpenBF2Console.cpp [CHOSEN, not recovered]
 #endif
@@ -1008,28 +1008,8 @@ bool ModuleBF2::close()
 // BF2.exe 0x004107C3.
 bool ModuleGame::init()
 {
-    consoleObjects()->registerConsoleObjects(listAt(0x8B1704C));
-    // 0x8B1704C is the hudInformationLayer TU's list (map/sv/python/renderer/SquadManager
-    // defaults); this tree's recovered sv bindings live in Game/GameServer/ServerSettingsConsole.cpp.
-    consoleObjects()->registerConsoleObjects(serverSettingsConsoleObjects());
-    // Map-list bindings execute maplist.con commands.
-    consoleObjects()->registerConsoleObjects(mapListConsoleObjects());
+    // ELF 0x087AB0C2 / BF2.exe 0x004107D2: one list, in its static declaration order.
     consoleObjects()->registerConsoleObjects(moduleGameConsoleObjects());
-#if DEDICATED
-    // ELF 0x087AB0C2: includes the inactive renderer rows on the dedicated image too.
-    consoleObjects()->registerConsoleObjects(bf2RenderConsoleObjects());
-#endif
-#if !DEDICATED
-    // PE4107C3 registers list 0x98913C before the event handlers. These four
-    // static command constructors append to that same ModuleGame list.
-    consoleObjects()->registerConsoleObjects(menuTeamConsoleObjects());
-    consoleObjects()->registerConsoleObjects(swiffHostConsoleObjects());
-    consoleObjects()->registerConsoleObjects(bf2RenderConsoleObjects());
-    // Profile-file bindings populate account names and settings. [INFERRED] Module placement.
-    consoleObjects()->registerConsoleObjects(localProfileConsoleObjects());
-    // Bindings used by Audio, Video, General, Haptic and ServerSettings profile files.
-    consoleObjects()->registerConsoleObjects(settingsConsoleObjects());
-#endif
     eventManager->registerEventHandler((EventCategory)10, this, 0);
     eventManager->registerEventHandler((EventCategory)0,  this, 0);
     eventManager->registerEventHandler((EventCategory)5,  this, 0);
@@ -1156,44 +1136,23 @@ bool ModuleGame::close()
     eventManager->unregisterEventHandler((EventCategory)5,  this);
     eventManager->unregisterEventHandler((EventCategory)0,  this);
     eventManager->unregisterEventHandler((EventCategory)10, this);
-    consoleObjects()->unregisterConsoleObjects(listAt(0x8B1704C));
-    consoleObjects()->unregisterConsoleObjects(serverSettingsConsoleObjects());
-    consoleObjects()->unregisterConsoleObjects(mapListConsoleObjects());
+    // ELF 0x087AB1AB: unregister that same list after the event handlers.
     consoleObjects()->unregisterConsoleObjects(moduleGameConsoleObjects());
-#if DEDICATED
-    consoleObjects()->unregisterConsoleObjects(bf2RenderConsoleObjects());
-#endif
-#if !DEDICATED
-    consoleObjects()->unregisterConsoleObjects(menuTeamConsoleObjects());
-    consoleObjects()->unregisterConsoleObjects(localProfileConsoleObjects());
-    consoleObjects()->unregisterConsoleObjects(swiffHostConsoleObjects());
-    consoleObjects()->unregisterConsoleObjects(bf2RenderConsoleObjects());
-    consoleObjects()->unregisterConsoleObjects(settingsConsoleObjects());
-#endif
     return true;
 }
 
 bool ModuleGameLogic::init()
 {
-    consoleObjects()->registerConsoleObjects(listAt(0x8ACC02C));
-    // ELF 0x0852592F registers one list containing all three groups. initModules
-    // finishes before GameLogic::load runs server/Init.con (including setKit).
-    // [CHOSEN, not recovered] Split-TU lists put all gameLogic/player/reservedSlots
-    // rows before admin, then combat. Retail interleaves gameLogic around admin
-    // and combat. Names are distinct: only console enumeration order differs.
+    // ELF 0x0852592F: all three groups share this list and its declaration order.
     consoleObjects()->registerConsoleObjects(gameLogicConsoleObjects());
-    consoleObjects()->registerConsoleObjects(banListConsoleObjects());
-    consoleObjects()->registerConsoleObjects(combatAreaConsoleObjects());
     // Register the player class used by game logic.
     world::playerManager->registerPlayerClass(world::CID_Player, std::string("Player"));
     return true;
 }
 bool ModuleGameLogic::close()
 {
-    consoleObjects()->unregisterConsoleObjects(listAt(0x8ACC02C));
+    // ELF 0x085259B7.
     consoleObjects()->unregisterConsoleObjects(gameLogicConsoleObjects());
-    consoleObjects()->unregisterConsoleObjects(banListConsoleObjects());
-    consoleObjects()->unregisterConsoleObjects(combatAreaConsoleObjects());
     return true;
 }
 
@@ -1335,12 +1294,8 @@ void addConstantFloatHelper(const std::string& name, float value)
 
 bool ModuleIO::init()
 {
-    consoleObjects()->registerConsoleObjects(listAt(0x8AC8CB0));
-
-    // [CHOSEN] ModuleIO registers file-manager commands until their original owning module is identified.
+    // ELF 0x084FF753: reflection/settings, input, then file operations share one list.
     consoleObjects()->registerConsoleObjects(io::fileManagerConsoleObjects());
-    // Registers control-map commands alongside the file-manager commands from the same source unit.
-    consoleObjects()->registerConsoleObjects(io::controlMapConsoleObjects());
 
     consoleObjects()->registerTypeConversion("string", "std::string");
     g_system->resetExactTime();
@@ -1422,7 +1377,12 @@ bool ModuleIO::init()
 
     return true;
 }
-BF2_MODULE_CONSOLE_CLOSE(ModuleIO, 0x8AC8CB0)
+// ELF 0x085029E7.
+bool ModuleIO::close()
+{
+    consoleObjects()->unregisterConsoleObjects(io::fileManagerConsoleObjects());
+    return true;
+}
 
 // ELF 0x084FD170.
 BF2_MODULE_NOOP_INIT (FileModule)

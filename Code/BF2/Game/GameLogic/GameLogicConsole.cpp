@@ -1,6 +1,143 @@
-// GameLogic console bindings used by level scripts. [CHOSEN] Separate translation
-// unit; the object name is normalized to gameLogic by console registration.
-// ELF places these helpers with CombatAreaConsole's in ModuleGameLogic.cpp; split placement [INFERRED].
+// One translation unit owns this original console list; registration follows ELF instance addresses.
+// Console bindings for authored combat boundaries and their active-area cursor.
+// ELF console helpers belong to ModuleGameLogic.cpp; current filename [INFERRED].
+// create/active select the area modified by subsequent properties; registration order is retained.
+#include "../../Core/BuildConfig.h"
+
+#include "../../Core/ConsoleObjectMacro.h"
+#include "../../Math/Vec3.h"                 // Vec2 and its stream operators
+#include "CombatArea.h"
+#include "CombatAreaManager.h"
+#include "../Objects/IPlayerControlObjectTemplate.h" // VehicleCategory token reader
+
+#include <string>
+
+namespace dice {
+namespace hfe {
+namespace {
+
+const char* const kCombatAreaConsoleTag = "hfe.gameLogic";
+
+// `CAM_acc_active`. The manager singleton, then its authoring cursor.
+// TWO null checks are NOT the same thing: this returns 0 when there is no manager and also when
+// the manager has no active area, and the eight property rows below guard on the combined result.
+// ELF 0x085258F0, ModuleGameLogic.cpp: the global-keyed anonymous namespace shares gameLogic.
+CombatArea* CAM_acc_active()
+{
+    CombatAreaManager* manager = CombatAreaManager::getInstance();   // ds:0x8AAC96C
+    return manager ? manager->m_activeArea : 0;
+}
+
+// The four authoring verbs guard on the manager alone (their isObjectActive bodies are a bare
+// `MEMORY[0x8AAC96C] != 0`), because `create` is what produces an active area in the first place.
+CombatAreaManager* combatAreaManager()
+{
+    return CombatAreaManager::getInstance();
+}
+
+void combatAreaCreate(const std::string& name)        { combatAreaManager()->createCombatArea(name); }
+void combatAreaSetActive(const std::string& name)     { combatAreaManager()->setActiveCombatArea(name); }
+void combatAreaDeleteActive()                         { combatAreaManager()->deleteActiveCombatArea(); }
+std::string combatAreaActiveName()                    { return combatAreaManager()->getActiveCombatAreaName(); }
+
+// `min` and `max` are each ONE console property over TWO adjacent floats, not a stored Vec2:
+// the executors do `*(area+4) = v.x; *(area+8) = v.y` and `*(area+12) = v.x; *(area+16) = v.y`.
+Vec2 combatAreaGetMin()
+{
+    CombatArea* a = CAM_acc_active();
+    Vec2 v; v.x = a->m_minX; v.y = a->m_minZ; return v;
+}
+void combatAreaSetMin(const Vec2& v)   { CombatArea* a = CAM_acc_active(); a->m_minX = v.x; a->m_minZ = v.y; }
+Vec2 combatAreaGetMax()
+{
+    CombatArea* a = CAM_acc_active();
+    Vec2 v; v.x = a->m_maxX; v.y = a->m_maxZ; return v;
+}
+void combatAreaSetMax(const Vec2& v)   { CombatArea* a = CAM_acc_active(); a->m_maxX = v.x; a->m_maxZ = v.y; }
+
+// Adding a third point permanently marks the area as a polygon; polygon tests ignore rectangle bounds.
+void combatAreaAddAreaPoint(const Vec2& point)
+{
+    CombatArea* area = CAM_acc_active();
+    area->m_points.push_back(point);
+    if (area->m_points.size() > 2)
+        area->m_isPolygon = 1;
+}
+
+// The manager rows. `use` writes the byte at +0x10 directly; the two defaults are written directly
+// on the set path but read back through THE getters with a null object, which is the arm of each
+// getter that returns exactly that field. Both getters null-guard, so the get path is safe.
+void combatAreaManagerSetUse(bool use)                 { combatAreaManager()->m_useCombatAreas = use; }
+float combatAreaManagerGetDamage()                     { return combatAreaManager()->getDamage(0); }
+void combatAreaManagerSetDamage(float v)               { combatAreaManager()->m_defaultDamage = v; }
+float combatAreaManagerGetTimeAllowedOutside()         { return combatAreaManager()->getTimeAllowedOutside(0); }
+void combatAreaManagerSetTimeAllowedOutside(float v)   { combatAreaManager()->m_defaultTimeAllowedOutside = v; }
+// ELF 0x0854F8C0: the first argument uses the VehicleCategory stream reader.
+void combatAreaManagerAddVehicleDamage(world::VehicleCategory category, float damage)  { combatAreaManager()->addVehicleDamage(category, damage); }
+// ELF 0x0854FE20: the same category reader, forwarding the grace period.
+void combatAreaManagerAddVehicleTimer(world::VehicleCategory category, float seconds)  { combatAreaManager()->addVehicleTimer(category, seconds); }
+
+} // namespace
+
+// `CombatArea` - ConsoleClass294..311, bases ds:0x8ACF580..0x8ACFDC0. Defaults at 0x8529B3F.
+
+// ConsoleClass294 - exec 0x854BA90, isObjectActive 0x854B760. Find-or-create, then make active.
+
+// ConsoleClass295 - exec 0x854BC80, isObjectActive 0x854BB60. argc exactly 0.
+
+// ConsoleClass296 - exec 0x854C040, isObjectActive 0x854BD10.
+// A name that matches nothing clears THE cursor; see CombatAreaManager::setActiveCombatArea.
+
+// ConsoleClass297 - exec 0x854C460, isObjectActive 0x854C340. argc exactly 0, returns std::string.
+
+// the eight property rows, every one gated on the cursor
+// ConsoleClass304 - exec 0x854C9F0. +0x30, the AI layer. Constructor default 1.
+
+// ConsoleClass305 - exec 0x854CF60. +0x1C, 0 = any team.
+
+// ConsoleClass306 - exec 0x854D540. +0x04 / +0x08.
+
+// ConsoleClass307 - exec 0x854DB50. +0x0C / +0x10.
+
+// ConsoleClass308 - exec 0x854E0D0. +0x20, a byte. This is the exclusion flag: isPlayerInside runs
+// the inclusions first and the exclusions second, and being inside an exclusion clears the result.
+
+// ConsoleClass309 - exec 0x854E640. +0x14, the vehicle-category filter. 4 = all, 5 = 2 and 3.
+
+// ConsoleClass310 - exec 0x854EB90. +0x21, a byte, and the field directly beside `inverted` - see
+// the width note in CombatArea.h. It is the AI's filter: getAiCombatAreas copies out only the
+// areas whose byte is set.
+
+// ConsoleClass311 - exec 0x854EF90, isObjectActive 0x854EC50. argc exactly 1, void, takes a Vec2.
+
+// `CombatAreaManager` - ConsoleClass314..318, bases ds:0x8ACFE80..0x8AD0180. Defaults at 0x8528DCB.
+// Every row here guards on the manager, never on the cursor.
+
+// Set-only console method. Enables authored combat areas; disabled mode uses
+// heightmap bounds instead.
+
+// ConsoleClass315 - exec 0x854F8C0, isObjectActive 0x854F400. argc exactly 2. Writes the +0x1C map.
+
+// ConsoleClass316 - exec 0x854FE20, isObjectActive 0x854F960. argc exactly 2. Writes the +0x28 map.
+
+// ConsoleClass317 - exec 0x8550350. SET writes +0x18 directly; GET calls getDamage(NULL).
+
+// ConsoleClass318 - exec 0x85508A0. SET writes +0x14 directly; GET calls getTimeAllowedOutside(NULL).
+
+std::list<ConsoleObject*>& combatAreaConsoleObjects()
+{
+    return consoleBindingList(kCombatAreaConsoleTag);
+}
+
+} // namespace hfe
+} // namespace dice
+
+// ELF 0x0852712F: final defaults of this original TU.
+
+
+// GameLogic console bindings used by level scripts. The object name is normalized
+// to gameLogic by console registration. These helpers share the original list
+// with the combat-area and ban-list bindings.
 // togglePause uses access level 1; the following setters use access level 2.
 #include "../../Core/ConsoleObjectMacro.h"
 #include "../../Core/SettingsRepostitory.h"   // settings->boolGet("GSIsServer") - the getters' gate
@@ -366,12 +503,6 @@ struct GameLogicConsoleAccess
     static void setSpawnObjectSpeed(float value) { spawnObjectSpeed() = value; }
 };
 
-BF2_CONSOLE_OBJECT("GameLogic", 1, 0)
-
-
-BF2_CONSOLE_OBJECT("GameLogic", 2, 0)
-
-
 // Voice-message commands belong to gamelogic with a messages. method prefix.
 // They are active only after the voice registry exists. addRadioVoice accepts three
 // to five arguments, defaulting the local sample to empty and flags to zero.
@@ -417,7 +548,6 @@ int messagesPlayHelpMessage(const std::string& key)
 
 } // namespace
 
-
 // BF2.exe 0x439BF7 / 0x439CBF: dynamic int result, four arguments, voice-owner gate.
 namespace {
 class ConsoleClassPlayRadioMessage : public ConsoleObjectBaseImpl
@@ -460,7 +590,6 @@ private:
     int m_returnValue;
 };
 }
-
 
 std::list<ConsoleObject*>& gameLogicConsoleObjects()
 {
@@ -515,7 +644,6 @@ public:
 };
 }
 
-
 // ELF ConsoleClass193 0x0853F2A0 / BF2.exe 0x43A984. Omitted arguments are zero.
 #define BF2_CONSOLE_REMOTE_COMMAND(fnName, listTag)                                               \
 namespace {                                                                                     \
@@ -547,17 +675,14 @@ private:                                                                        
 static BF2_CC_NAME BF2_CC_INSTANCE;                                                              \
 }
 
-
 // Renderer fog property backed by game logic. Level scripts use this Vec4 setter
 // to update both settings and the renderer's fog range.
-BF2_CONSOLE_OBJECT("Renderer", 2, 0)
-
 
 // player.kit - reads or sets the active player's kit index. Dedicated PE defaults 0x75A5C0; ctor
 // 0x41C520 (vtable off_7886E8, +0xA1 = 1); the shared gate 0x41C040 is `playerManager &&
 // getActivePlayer() != 0`; executor 0x41C670 dispatches IPlayer::getKit / setKit on the active
 // player. Retail appends this binding to the same gameLogic list (0x83C4EC).
-BF2_CONSOLE_OBJECT("Player", 2, 0)
+
 namespace {
 world::IPlayer* activeGamePlayer()
 {
@@ -577,24 +702,259 @@ std::string gameLogicPlayerMoveTo(const Vec3& position)
 }
 } // namespace
 
-
 // BF2.exe 0x43F237..0x43F7EE, active iff reservedSlots exists (0x43F28A).
 // These share the game-logic command list and are available at administrator access level 1.
-BF2_CONSOLE_OBJECT("reservedSlots", 1, 0)
-
 
 // BF2.exe 0x43CEAC/0x43CFB5; dedicated PE 0x41CE40/0x41D000;
 // ELF accessors 0x811EF20..0x811EF5D. Both delays are raw, unranged floats.
-BF2_CONSOLE_OBJECT("LocalPlayer", 2, 0)
-
 
 } // namespace hfe
 } // namespace dice
 
 // ELF 0x0852712F: final defaults of this original TU.
-BF2_CONSOLE_OBJECT("Renderer", 2, 0)
 
 // Registration order follows the original ELF list instances.
+namespace dice { namespace hfe {
+
+// ELF ConsoleClass137 0x08531560 / BF2.exe 0x43785F; access 1, server-setting gate.
+
+// ConsoleClass142
+
+// PE executors 0x414C00/0x415D40/0x415EF0/0x4160A0: argc 1 calls the virtual setter, argc 0
+// calls the virtual getter and publishes the float return value.
+
+// ELF ConsoleClass144 0x08532270 / BF2.exe 0x437B1B; isServer is a virtual query,
+// unlike the GSIsServer setting used by togglePause and the server field properties.
+
+// ELF ConsoleClass147 0x08532440 / BF2.exe 0x437B89.
+
+// ELF ConsoleClass155 0x085346F0 / BF2.exe 0x438303.
+
+// ELF ConsoleClass156 0x8534C40 / PE executor 0x4383FF. The write arm calls the nonvirtual
+// GameLogic::setEnableVoHelp; the read arm dispatches IGameLogic +0x22C.
+
+// ELF ConsoleClass160/161 0x085361C0 / 0x08536740; BF2.exe 0x438840 / 0x43894F.
+
+// Commander vehicle-drop commands. The mixed dynamic flags are shipped behavior: the getter
+// stores a return value and is dynamic, while the four mutation-only methods are not.
+
+// Adds a vehicle template to the no-vehicles omission list. Matching spawners use
+// the dummy template when the server setting or game mode disables vehicles.
+
+// ConsoleClass171 - exec 0x8538DE0, isObjectActive 0x8538920, argc exactly 2, returns void.
+// Unlike the four return-valued adders below, its PE/ELF constructor stores m_isDynamic=false.
+
+// ConsoleClass172 - exec 0x8539390, isObjectActive 0x8539060, argc exactly 1, returns int.
+
+// ConsoleClass173 - exec 0x853A170, isObjectActive 0x8539650, argc 3..5, returns int.
+
+// ConsoleClass174 - exec 0x853ABC0, isObjectActive 0x853A680, argc exactly 2, returns int.
+
+// ConsoleClass175 - exec 0x853B400, isObjectActive 0x853AEC0, argc exactly 2, returns int.
+
+namespace {  }
+// BF2.exe 0x439EB2 / 0x439F31: same gate, one string argument and int result.
+
+namespace {  }
+// ELF ConsoleClass181 0x0853D310 / BF2.exe 0x43A2C4.
+
+// BF2.exe 0x43A422 / 0x43A53C / 0x43B9BC; gate 0x43C019 resolves the
+// GSIsServer receiver (0x437813). Dedicated executors 0x418C30 / 0x418DF0 / 0x41ADA0.
+
+// ELF ConsoleClass190/191 0x0853E0E0 / 0x0853E610; BF2.exe 0x43A635 / 0x43A71E.
+
+// ConsoleClass195 - exec 0x419710, gate 0x418D60 (GSIsServer && gameLogic), argc exactly 1,
+// returns void. Only caller of ServerGameLogic::createObject.
+
+// ELF ConsoleClass196..198 0x0853FED0 / 0x08540590 / 0x08540C40;
+// BF2.exe 0x43AC89 / 0x43ADA2 / 0x43AEAA. The latter two access raw bool fields.
+
+// ELF ConsoleClass200 0x08541630 / BF2.exe 0x43B0F2.
+
+// ConsoleClass201/202 - exec 0x88F7C0 / 0x88F620, 0 args, dynamic, return Vec3; active only while
+// GSIsServer is set. The setter above uses the plain gameLogic check instead.
+
+// ELF ConsoleClass204 0x08542AC0 / BF2.exe 0x43B4AA.
+
+// ELF ConsoleClass209 0x08543F10 / BF2.exe 0x43B8D6.
+
+// ELF ConsoleClass211/212 0x08544B00 / 0x085450D0; BF2.exe 0x43BAA9 / 0x43BBB8.
+
+// Client PE ctor 0x0043BCF0, executor 0x0043BD43, gate 0x004390AB; dedicated executor
+// 0x0041B350: zero arguments, virtual float getter, active while gameLogic is live.
+
+// ELF ConsoleClass216 0x08546380 / BF2.exe 0x43BF75.
+
+// ELF ConsoleClass220/221 0x08547630 / 0x08547CE0; BF2.exe 0x43C225 / 0x43C32F.
+// roundNr exposes a one-based view of the update path's completed-round counter.
+
+// BF2.exe 0x43C382 / 0x43C3FF: dynamic string property, gated only by gameLogic.
+
+// ELF ConsoleClass255..257 0x085489A0 / 0x08548F60 / 0x08549530;
+// BF2.exe 0x43C5C2 / 0x43C6F7 / 0x43C82C. Team writes pass false to setTeam.
+
+// BF2.exe 0x43CA45 / 0x43CD6F, shared active-player predicate 0x43C555.
+
+// ELF ConsoleClass260 0x0854A520 / BF2.exe 0x43CC2B.
+
+} } // namespace dice::hfe
+
+// Admin console bindings registered by ModuleGameLogic at access level 1.
+// [CHOSEN, not recovered] Separate translation unit beside the receivers.
+// runNextLevel performs the action; nextLevel is its property, and no runLevel binding exists.
+
+#include "../../Core/ConsoleObjectMacro.h"
+#include "../../Core/Ids.h"
+#include "../../Core/SettingsRepostitory.h"
+#include "../IGame.h"
+#include "../IGameLogic.h"
+#include "../IGameServer.h"
+#include "ServerGameLogic.h"
+#include "../GameServer/BanList.h"
+
+#include <list>
+#include <string>
+
+namespace dice {
+namespace hfe {
+
+namespace {
+
+const char* const kBanListConsoleTag = "hfe.gameLogic";
+
+// ConsoleClass322..325 use this exact server-game-logic selection: the GSIsServer setting first,
+// then the published gameLogic pointer. The executor trusts the console's active-object gate.
+ServerGameLogic* adminServerGameLogic()
+{
+    if (!settings->boolGet(std::string("GSIsServer"), false))
+        return 0;
+    return static_cast<ServerGameLogic*>(gameLogic);
+}
+
+void adminRunNextLevel()
+{
+    adminServerGameLogic()->runNextLevel();
+}
+
+int adminCurrentLevel()
+{
+    return adminServerGameLogic()->getCurrentLevel();
+}
+
+int adminNextLevel()
+{
+    return adminServerGameLogic()->getNextLevel();
+}
+
+void adminSetNextLevel(int index)
+{
+    adminServerGameLogic()->setNextLevel(index);
+}
+
+void adminRestartMap()
+{
+    adminServerGameLogic()->restartMap();
+}
+
+std::string adminBanPlayer(const std::string& id)
+{
+    return BanList::getInstance()->consoleBanPlayer(id);
+}
+
+std::string adminBanPlayer(const std::string& id, const std::string& time)
+{
+    return BanList::getInstance()->consoleBanPlayer(id, time);
+}
+
+std::string adminBanPlayerKey(const std::string& id)
+{
+    return BanList::getInstance()->consoleBanPlayerKey(id);
+}
+
+std::string adminBanPlayerKey(const std::string& id, const std::string& time)
+{
+    return BanList::getInstance()->consoleBanPlayerKey(id, time);
+}
+
+void adminAddAddressToBanList(const std::string& address)
+{
+    BanList::getInstance()->consoleAddAddressToBanList(address);
+}
+
+void adminAddAddressToBanList(const std::string& address, const std::string& time)
+{
+    BanList::getInstance()->consoleAddAddressToBanList(address, time);
+}
+
+void adminAddKeyToBanList(const std::string& key)
+{
+    BanList::getInstance()->consoleAddKeyToBanList(key);
+}
+
+void adminAddKeyToBanList(const std::string& key, const std::string& time)
+{
+    BanList::getInstance()->consoleAddKeyToBanList(key, time);
+}
+
+void adminRemoveAddressFromBanList(const std::string& address)
+{
+    BanList::getInstance()->consoleRemoveAddressFromBanList(address);
+}
+
+void adminRemoveKeyFromBanList(const std::string& key)
+{
+    BanList::getInstance()->consoleRemoveKeyFromBanList(key);
+}
+
+void adminClearBanList()
+{
+    BanList::getInstance()->consoleClearBanList();
+}
+
+std::string adminListBannedAddresses()
+{
+    return BanList::getInstance()->consoleListBannedAddresses();
+}
+
+std::string adminListBannedKeys()
+{
+    return BanList::getInstance()->consoleListBannedKeys();
+}
+
+IGameServer* adminGameServer()
+{
+    return game ? static_cast<IGameServer*>(game->queryInterface(IID_IGameServer)) : 0;
+}
+
+IGame* adminGame()
+{
+    return game ? static_cast<IGame*>(game->queryInterface(IID_IGame)) : 0;
+}
+
+std::string adminKickPlayer(const std::string& id)
+{
+    return adminGameServer()->consoleKickPlayer(id);
+}
+
+std::string adminListPlayers()
+{
+    return adminGame()->listPlayers();
+}
+
+} // anonymous namespace
+
+std::list<ConsoleObject*>& banListConsoleObjects()
+{
+    return consoleBindingList(kBanListConsoleTag);
+}
+
+} // namespace hfe
+} // namespace dice
+
+// ELF 0x0852712F: final defaults of this original TU.
+
+
+// Static declarations retain the original list order in every image.
 namespace dice { namespace hfe {
 BF2_CONSOLE_OBJECT("gameLogic", 1, 0)
 // ELF ConsoleClass137 0x08531560 / BF2.exe 0x43785F; access 1, server-setting gate.
@@ -802,6 +1162,101 @@ BF2_CONSOLE_PROPERTY(firstCommanderSelectDelay, float, getServerSquadManager(),
                      setFirstCommanderSelectDelay, getFirstCommanderSelectDelay, kGameLogicConsoleTag)
 BF2_CONSOLE_PROPERTY(commanderSelectDelay, float, getServerSquadManager(),
                      setCommanderSelectDelay, getCommanderSelectDelay, kGameLogicConsoleTag)
+BF2_CONSOLE_OBJECT("CombatArea", 2, 0)
+// ConsoleClass294 - exec 0x854BA90, isObjectActive 0x854B760. Find-or-create, then make active.
+BF2_CONSOLE_METHOD_1_ACTIVE(create, combatAreaCreate, combatAreaManager() != 0,
+                            std::string, kCombatAreaConsoleTag)
+// ConsoleClass295 - exec 0x854BC80, isObjectActive 0x854BB60. argc exactly 0.
+BF2_CONSOLE_METHOD_0_ACTIVE(deleteActiveCombatArea, combatAreaDeleteActive, combatAreaManager() != 0,
+                            kCombatAreaConsoleTag)
+// ConsoleClass296 - exec 0x854C040, isObjectActive 0x854BD10.
+// A name that matches nothing clears THE cursor; see CombatAreaManager::setActiveCombatArea.
+BF2_CONSOLE_METHOD_1_ACTIVE(active, combatAreaSetActive, combatAreaManager() != 0,
+                            std::string, kCombatAreaConsoleTag)
+// ConsoleClass297 - exec 0x854C460, isObjectActive 0x854C340. argc exactly 0, returns std::string.
+BF2_CONSOLE_METHOD_0_RET_ACTIVE(getActiveCombatAreaName, combatAreaActiveName, std::string,
+                                combatAreaManager() != 0, kCombatAreaConsoleTag)
+// the eight property rows, every one gated on the cursor
+// ConsoleClass304 - exec 0x854C9F0. +0x30, the AI layer. Constructor default 1.
+BF2_CONSOLE_FIELD(layer, int, CAM_acc_active(), m_layer, kCombatAreaConsoleTag)
+// ConsoleClass305 - exec 0x854CF60. +0x1C, 0 = any team.
+BF2_CONSOLE_FIELD(team, int, CAM_acc_active(), m_team, kCombatAreaConsoleTag)
+// ConsoleClass306 - exec 0x854D540. +0x04 / +0x08.
+BF2_CONSOLE_PROPERTY_FN(min, Vec2, CAM_acc_active() != 0,
+                        combatAreaGetMin(), combatAreaSetMin, kCombatAreaConsoleTag)
+// ConsoleClass307 - exec 0x854DB50. +0x0C / +0x10.
+BF2_CONSOLE_PROPERTY_FN(max, Vec2, CAM_acc_active() != 0,
+                        combatAreaGetMax(), combatAreaSetMax, kCombatAreaConsoleTag)
+// ConsoleClass308 - exec 0x854E0D0. +0x20, a byte. This is the exclusion flag: isPlayerInside runs
+// the inclusions first and the exclusions second, and being inside an exclusion clears the result.
+BF2_CONSOLE_FIELD(inverted, bool, CAM_acc_active(), m_isExclusion, kCombatAreaConsoleTag)
+// ConsoleClass309 - exec 0x854E640. +0x14, the vehicle-category filter. 4 = all, 5 = 2 and 3.
+BF2_CONSOLE_FIELD(vehicles, int, CAM_acc_active(), m_vehicleCategory, kCombatAreaConsoleTag)
+// ConsoleClass310 - exec 0x854EB90. +0x21, a byte, and the field directly beside `inverted` - see
+// the width note in CombatArea.h. It is the AI's filter: getAiCombatAreas copies out only the
+// areas whose byte is set.
+BF2_CONSOLE_FIELD(usedByPathFinding, bool, CAM_acc_active(), m_usedByPathFinding, kCombatAreaConsoleTag)
+// ConsoleClass311 - exec 0x854EF90, isObjectActive 0x854EC50. argc exactly 1, void, takes a Vec2.
+BF2_CONSOLE_METHOD_1_ACTIVE(addAreaPoint, combatAreaAddAreaPoint, CAM_acc_active() != 0,
+                            Vec2, kCombatAreaConsoleTag)
+BF2_CONSOLE_OBJECT("CombatAreaManager", 2, 0)
+// Set-only console method. Enables authored combat areas; disabled mode uses
+// heightmap bounds instead.
+BF2_CONSOLE_METHOD_1_ACTIVE(use, combatAreaManagerSetUse, combatAreaManager() != 0,
+                            bool, kCombatAreaConsoleTag)
+// ConsoleClass315 - exec 0x854F8C0, isObjectActive 0x854F400. argc exactly 2. Writes the +0x1C map.
+BF2_CONSOLE_METHOD_2_ACTIVE(addVehicleDamage, combatAreaManagerAddVehicleDamage,
+                            combatAreaManager() != 0, world::VehicleCategory, float, kCombatAreaConsoleTag)
+// ConsoleClass316 - exec 0x854FE20, isObjectActive 0x854F960. argc exactly 2. Writes the +0x28 map.
+BF2_CONSOLE_METHOD_2_ACTIVE(addVehicleTimer, combatAreaManagerAddVehicleTimer,
+                            combatAreaManager() != 0, world::VehicleCategory, float, kCombatAreaConsoleTag)
+// ConsoleClass317 - exec 0x8550350. SET writes +0x18 directly; GET calls getDamage(NULL).
+BF2_CONSOLE_PROPERTY_FN(damage, float, combatAreaManager() != 0,
+                        combatAreaManagerGetDamage(), combatAreaManagerSetDamage,
+                        kCombatAreaConsoleTag)
+// ConsoleClass318 - exec 0x85508A0. SET writes +0x14 directly; GET calls getTimeAllowedOutside(NULL).
+BF2_CONSOLE_PROPERTY_FN(timeAllowedOutside, float, combatAreaManager() != 0,
+                        combatAreaManagerGetTimeAllowedOutside(), combatAreaManagerSetTimeAllowedOutside,
+                        kCombatAreaConsoleTag)
+BF2_CONSOLE_OBJECT("admin", 1, 0)
+BF2_CONSOLE_METHOD_0_STATIC_ACTIVE(runNextLevel, adminRunNextLevel,
+                                    adminServerGameLogic() != 0, kBanListConsoleTag)
+BF2_CONSOLE_METHOD_0_RET_ACTIVE(currentLevel, adminCurrentLevel, int,
+                                adminServerGameLogic() != 0, kBanListConsoleTag)
+BF2_CONSOLE_PROPERTY_FN(nextLevel, int, adminServerGameLogic() != 0,
+                        adminNextLevel(), adminSetNextLevel, kBanListConsoleTag)
+BF2_CONSOLE_METHOD_0_STATIC_ACTIVE(restartMap, adminRestartMap,
+                                    adminServerGameLogic() != 0, kBanListConsoleTag)
+BF2_CONSOLE_METHOD_1_2_RET_ACTIVE(banPlayer, adminBanPlayer, std::string,
+                                  BanList::getInstance() != 0,
+                                  std::string, std::string, kBanListConsoleTag)
+BF2_CONSOLE_METHOD_1_2_RET_ACTIVE(banPlayerKey, adminBanPlayerKey, std::string,
+                                  BanList::getInstance() != 0,
+                                  std::string, std::string, kBanListConsoleTag)
+BF2_CONSOLE_METHOD_1_2_STATIC_ACTIVE(addAddressToBanList, adminAddAddressToBanList,
+                                     BanList::getInstance() != 0,
+                                     std::string, std::string, kBanListConsoleTag)
+BF2_CONSOLE_METHOD_1_2_STATIC_ACTIVE(addKeyToBanList, adminAddKeyToBanList,
+                                     BanList::getInstance() != 0,
+                                     std::string, std::string, kBanListConsoleTag)
+BF2_CONSOLE_METHOD_1_STATIC_ACTIVE(removeAddressFromBanList,
+                                   adminRemoveAddressFromBanList,
+                                   BanList::getInstance() != 0,
+                                   std::string, kBanListConsoleTag)
+BF2_CONSOLE_METHOD_1_STATIC_ACTIVE(removeKeyFromBanList,
+                                   adminRemoveKeyFromBanList,
+                                   BanList::getInstance() != 0,
+                                   std::string, kBanListConsoleTag)
+BF2_CONSOLE_METHOD_0_STATIC_ACTIVE(clearBanList, adminClearBanList,
+                                    BanList::getInstance() != 0, kBanListConsoleTag)
+BF2_CONSOLE_METHOD_0_RET_ACTIVE(listBannedAddresses, adminListBannedAddresses, std::string,
+                                BanList::getInstance() != 0, kBanListConsoleTag)
+BF2_CONSOLE_METHOD_0_RET_ACTIVE(listBannedKeys, adminListBannedKeys, std::string,
+                                BanList::getInstance() != 0, kBanListConsoleTag)
+BF2_CONSOLE_METHOD_1_RET_ACTIVE(kickPlayer, adminKickPlayer, std::string,
+                                adminGameServer() != 0, std::string, kBanListConsoleTag)
+BF2_CONSOLE_METHOD_0_RET_ACTIVE(listPlayers, adminListPlayers, std::string,
+                                adminGame() != 0, kBanListConsoleTag)
 BF2_CONSOLE_OBJECT("reservedSlots", 1, 0)
 BF2_CONSOLE_METHOD_0_RET_ACTIVE(load, reservedSlots->load, bool,
                                 reservedSlots != 0, kGameLogicConsoleTag)
@@ -820,6 +1275,7 @@ BF2_CONSOLE_METHOD_0_RET_ACTIVE(list, reservedSlots->list, std::string,
 BF2_CONSOLE_OBJECT("renderer", 2, 0)
 BF2_CONSOLE_PROPERTY(fogStartEndAndBase, Vec4, gameLogic,
                      setFogStartEndAndBase, getFogStartEndAndBase, kGameLogicConsoleTag)
-BF2_CONSOLE_OBJECT("Renderer", 2, 0)
 } } // namespace dice::hfe
+
+BF2_CONSOLE_OBJECT("Renderer", 2, 0)
 #undef BF2_CONSOLE_REMOTE_COMMAND

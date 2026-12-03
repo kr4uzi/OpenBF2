@@ -172,7 +172,7 @@ class CompilerEvidence(unittest.TestCase):
         self.assertTrue(bf.evidence.receiver_type_agrees("TrailSystemTemplate", "ParticleSystemTemplateBase", parents))
         self.assertFalse(bf.evidence.receiver_type_agrees("DecalTemplate", "TrailSystemTemplate", parents))
 
-    def test_split_tu_binding_requires_the_called_receiver_type(self):
+    def test_binding_requires_the_called_receiver_type_within_original_tu(self):
         from types import SimpleNamespace
         ev = bf.evidence
         namespace = "_GLOBAL__N_Game_Objects_Fx_ModuleWorldObjTemplFx.cppABC123"
@@ -183,12 +183,11 @@ class CompilerEvidence(unittest.TestCase):
                     addr=20, mangled="trail"),
                 row("dice::hfe::world::DecalTemplate::setAnimationFrameWidthRelative(float)",
                     addr=30, mangled="decal")]
-        sites = [dict(file="Code/BF2/Game/Objects/Fx/" + file, line=1, name="setAnimationFrameWidthRelative",
+        sites = [dict(file="Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp", line=line, name="setAnimationFrameWidthRelative",
                       macro="BF2_CONSOLE_METHOD_1_STATIC_ACTIVE", receiver_type=receiver,
                       args=["setAnimationFrameWidthRelative", "active()->setAnimationFrameWidthRelative"],
-                      members={"executeObjectMethod"}) for file, receiver in (
-                          ("ModuleWorldObjTemplFx.cpp", "DecalTemplate"),
-                          ("ModuleWorldObjTemplFxParticles.cpp", "TrailSystemTemplate"))]
+                      members={"executeObjectMethod"}) for line, receiver in (
+                          (1, "DecalTemplate"), (2, "TrailSystemTemplate"))]
         elf = SimpleNamespace(syms=[dict(addr=n, size=8, mangled="_ZTI" + name,
                                         dem="typeinfo for " + name) for n, name in (
                                             (100, "DecalTemplate"), (200, "TrailSystemTemplate"))],
@@ -200,9 +199,10 @@ class CompilerEvidence(unittest.TestCase):
                 mock.patch.object(ev, "source_bindings", return_value=sites), \
                 mock.patch.object(ev, "virtual_targets", return_value={}), \
                 mock.patch.object(ev.gc, "demangle", return_value=[rows[1]["symbol"]]):
-            ev.match_consoles(rows, ["ModuleWorldObjTemplFx.cpp"], [], "unused", "unused")
+            report = ev.match_consoles(rows, ["ModuleWorldObjTemplFx.cpp"], [], "unused", "unused")
         self.assertEqual("console-binding", rows[0]["evidence"])
         self.assertEqual(sites[1]["file"], rows[0]["file"])
+        self.assertEqual(sites[1]["line"], report["classes"][0]["source_line"])
 
     def test_out_of_line_constructor_stores_are_relative_to_proven_this(self):
         make = lambda mn, ops: bf.evidence.gc.Insn(0, mn, ops)

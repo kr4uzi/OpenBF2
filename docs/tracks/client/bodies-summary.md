@@ -6,11 +6,11 @@ One row per function in [the BF2.exe ledger](ledger.csv). The separate review ve
 
 Exact compiler-helper and identified-library classifications precede source ties. The remaining evidence is selected in this order: `pe-citation`, `server-symbol`, `name-map`, `console-source`, `ded-citation`, `kind-lib`, `review`. Only a row still without a body can use `server-twin`. All candidates with differing body classifications are listed below. Within one class, a comment's first address precedes extra address-list claims, then source path and symbol break ties deterministically.
 
-The scan searches 4,116 production source/header files under `Code/` and parses 3,358: all project sources plus upstream files with candidate citations or BF2/RD9 macro definitions. Test, archive and build directories are excluded. PE citations reuse `rend_ledger.claimed`: the first function-entry address in the attached comment and its explicit address lists. Header claims resolve by the same last-two-name-components and parameter-count rule. Declarations without definitions and callee-only citations do not tie a body. Stop and chosen classification reuse the renderer rules; conditional paths are not evaluated.
+The scan searches 4,102 production source/header files under `Code/` and parses 3,344: all project sources plus upstream files with candidate citations or BF2/RD9 macro definitions. Test, archive and build directories are excluded. PE citations reuse `rend_ledger.claimed`: the first function-entry address in the attached comment and its explicit address lists. Header claims resolve by the same last-two-name-components and parameter-count rule. Declarations without definitions and callee-only citations do not tie a body. Stop and chosen classification reuse the renderer rules; conditional paths are not evaluated.
 
 `server-symbol` is an exact Linux symbol join to the server ledger's final status, read by column name. Unverified sampled `skipped` client names, `todo` and jump-stub `skip` server rows supply no body tie. Unknown final statuses pass through unchanged. `name-map` joins the accepted symbol in [names.csv](names.csv) to that same server status table; quarantined candidates are never read. A decoded console owner excludes name-map matches to another source file: anonymous numbered ConsoleClass names repeat across original TUs. `console-source` reads decoded client console constructors and virtual hooks, requiring one source macro invocation or explicit binding-class construction with exactly the same public console spelling and compatible type and argument limits. Local wrappers must expand to the console metadata helper. It labels the macro body done at its invocation file. Every class owning a folded hook must have such a source tie; inherited base-interface methods are excluded. Handwritten classes follow explicit constructor parameters, base initializers and inherited constructors; unsupported expressions and incompatible metadata abstain. Repeated spellings in either image or source require a constructor's exact list insertion, a module init registering that list, and a source invocation tag resolved by the same module's accessor; static/dynamic constructor metadata must also be decoded in source and agree. The client module is identified by an installed primary vtable and its getClassList's exact registry spelling set, not by a server registration. Receiver CIDs veto known disagreements; own PE target citations and receiver-relative field offsets can distinguish remaining candidates. Source field offsets require an explicit PE/BF2.exe annotation inside the named class; generic and ELF-only layout comments supply no client offset. Relative order requires two monotone anchors identifying the original defaults block and current declaration block. Reordered blocks abstain. Equal multiplicity of identical invocations and identical complete constructor/virtual-hook instructions permits interchangeable source lines within an independently identified block. No generated binding-class number or current source line equality supplies a tie. One source invocation cannot credit two image registrations; unresolved multiplicity disagreements remain open. `ded-citation` uses the same claim grammar, accepting only explicit `bf2_w32ded[.exe]` or `w32ded` image tags; an unqualified PE address is not assumed to be dedicated. `kind-lib` is classification from the client table, not a source-file match. `review` is the ledger's recorded per-function source review: `present` with a file supplies `done`, and `deliberate` supplies `chosen`. It is not a mechanical binary tie; its selected counts are reported separately below.
 
-Tied or classified: 36,237 functions. Untied: 2,960 functions / 485,518 retail bytes. Bytes sum function sizes, not disjoint image coverage.
+Tied or classified: 36,233 functions. Untied: 2,964 functions / 485,705 retail bytes. Bytes sum function sizes, not disjoint image coverage.
 
 Recorded reviews supply 426 of those classifications / 183,206 retail bytes; they are counted separately from mechanical evidence in the Evidence table.
 
@@ -58,12 +58,12 @@ Each cell is functions / retail bytes.
 | same | 10,531 / 1,330,400 | 8 / 395 | 12 / 5,408 | 1,291 / 39,921 | 20 / 3,449 | 967 / 230,612 | 12,829 / 1,610,185 |
 | layout | 1 / 180 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 1 / 180 |
 | minor | 198 / 77,440 | 0 / 0 | 0 / 0 | 0 / 0 | 1 / 185 | 127 / 11,359 | 326 / 88,984 |
-| diff | 4,687 / 816,026 | 14 / 18,352 | 3 / 2,613 | 53 / 2,359 | 75 / 29,394 | 599 / 122,975 | 5,431 / 991,719 |
+| diff | 4,684 / 815,864 | 14 / 18,352 | 3 / 2,613 | 53 / 2,359 | 75 / 29,394 | 602 / 123,137 | 5,431 / 991,719 |
 | stub | 28 / 6,850 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 28 / 6,850 |
 | ded-extra | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 6 / 153 | 6 / 153 |
 | lib | 17 / 371 | 0 / 0 | 0 / 0 | 845 / 17,773 | 1,809 / 40,270 | 0 / 0 | 2,671 / 58,414 |
-| unmatched | 7,306 / 1,145,239 | 22 / 5,826 | 4 / 7,224 | 8,191 / 296,699 | 1,121 / 213,948 | 1,261 / 120,419 | 17,905 / 1,789,355 |
-| Total | 22,768 / 3,376,506 | 44 / 24,573 | 19 / 15,245 | 10,380 / 356,752 | 3,026 / 287,246 | 2,960 / 485,518 | 39,197 / 4,545,840 |
+| unmatched | 7,305 / 1,145,214 | 22 / 5,826 | 4 / 7,224 | 8,191 / 296,699 | 1,121 / 213,948 | 1,262 / 120,444 | 17,905 / 1,789,355 |
+| Total | 22,764 / 3,376,319 | 44 / 24,573 | 19 / 15,245 | 10,380 / 356,752 | 3,026 / 287,246 | 2,964 / 485,705 | 39,197 / 4,545,840 |
 
 ## Untied address hints
 
@@ -83,7 +83,7 @@ Each cell is functions / retail bytes.
 | Code/BF2/External + Code/BF2/Game | 0 / 0 | 0 / 0 | 4 / 67 |
 | Code/BF2/External + Code/BF2/Menu | 0 / 0 | 0 / 0 | 2 / 55 |
 | Code/BF2/External + Code/BF2/Scene | 0 / 0 | 0 / 0 | 1 / 43 |
-| Code/BF2/Game | 19 / 5,795 | 58 / 7,380 | 100 / 10,741 |
+| Code/BF2/Game | 19 / 5,795 | 61 / 7,542 | 100 / 10,741 |
 | Code/BF2/Game + Code/BF2/Physics | 0 / 0 | 3 / 247 | 0 / 0 |
 | Code/BF2/Game + Code/BF2/Scene | 0 / 0 | 0 / 0 | 2 / 331 |
 | Code/BF2/IO | 5 / 717 | 8 / 1,506 | 4 / 738 |
@@ -91,13 +91,13 @@ Each cell is functions / retail bytes.
 | Code/BF2/Physics | 1 / 53 | 10 / 500 | 0 / 0 |
 | Code/BF2/Scene | 4 / 1,819 | 6 / 913 | 8 / 394 |
 | Code/BF2/Sound | 0 / 0 | 0 / 0 | 2 / 122 |
-| no hint | 935 / 221,530 | 618 / 121,287 | 881 / 100,473 |
+| no hint | 935 / 221,530 | 618 / 121,287 | 882 / 100,498 |
 
 ## Runs without tied functions
 
 A run is a maximal sequence of consecutive untied ledger entries in address order; an intervening tied entry ends it. Addresses are entry points, not assumed contiguous function ranges. The end below is the last entry, not an exact coverage boundary.
 
-1,779 runs contain 2,960 untied functions / 485,518 retail bytes; 2,439 untied functions have no two-sided hint. The ten largest runs by summed function bytes are:
+1,778 runs contain 2,964 untied functions / 485,705 retail bytes; 2,440 untied functions have no two-sided hint. The ten largest runs by summed function bytes are:
 
 | First entry | Last entry | Functions | Retail bytes | Entry span |
 | --- | --- | --- | --- | --- |
@@ -117,14 +117,14 @@ A run is a maximal sequence of consecutive untied ledger entries in address orde
 | status | done | chosen | stop | generated | library | untied | Total |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | none | 10,540 / 1,327,130 | 8 / 395 | 12 / 5,408 | 2,132 / 57,573 | 1,829 / 43,719 | 966 / 228,213 | 15,487 / 1,662,438 |
-| todo | 7,137 / 1,073,629 | 20 / 2,947 | 3 / 1,991 | 8,191 / 296,699 | 1,120 / 213,872 | 1,157 / 120,419 | 17,628 / 1,709,557 |
+| todo | 7,136 / 1,073,604 | 20 / 2,947 | 3 / 1,991 | 8,191 / 296,699 | 1,120 / 213,872 | 1,158 / 120,444 | 17,628 / 1,709,557 |
 | present | 4,115 / 733,744 | 2 / 8,850 | 1 / 808 | 15 / 866 | 71 / 28,403 | 194 / 39,796 | 4,398 / 812,467 |
-| gap | 624 / 116,197 | 0 / 0 | 2 / 6,119 | 1 / 113 | 0 / 0 | 83 / 11,235 | 710 / 133,664 |
+| gap | 621 / 116,035 | 0 / 0 | 2 / 6,119 | 1 / 113 | 0 / 0 | 86 / 11,397 | 710 / 133,664 |
 | deliberate | 13 / 9,317 | 13 / 9,917 | 0 / 0 | 0 / 0 | 3 / 704 | 0 / 0 | 29 / 19,938 |
 | cannot-tell | 62 / 35,653 | 0 / 0 | 1 / 919 | 35 / 1,301 | 1 / 76 | 159 / 22,937 | 258 / 60,886 |
 | client-tu | 48 / 42,803 | 1 / 2,464 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 49 / 45,267 |
 | skipped | 229 / 38,033 | 0 / 0 | 0 / 0 | 6 / 200 | 2 / 472 | 401 / 62,918 | 638 / 101,623 |
-| Total | 22,768 / 3,376,506 | 44 / 24,573 | 19 / 15,245 | 10,380 / 356,752 | 3,026 / 287,246 | 2,960 / 485,518 | 39,197 / 4,545,840 |
+| Total | 22,764 / 3,376,319 | 44 / 24,573 | 19 / 15,245 | 10,380 / 356,752 | 3,026 / 287,246 | 2,964 / 485,705 | 39,197 / 4,545,840 |
 
 ## Evidence
 
@@ -145,10 +145,10 @@ Available counts overlap; selected counts do not.
 | unique-library-string | 45 | 40,625 | 45 |
 | unique-constant-table | 10 | 12,682 | 10 |
 | reviewed-body | 1,066 | 163,347 | 1,066 |
-| pe-citation | 4,919 | 942,514 | 4,936 |
+| pe-citation | 4,893 | 940,366 | 4,907 |
 | server-symbol | 1,039 | 275,520 | 1,205 |
-| name-map | 4,008 | 551,222 | 5,424 |
-| console-source | 3,767 | 400,809 | 7,942 |
+| name-map | 4,016 | 551,899 | 5,426 |
+| console-source | 3,781 | 402,093 | 7,952 |
 | ded-citation | 0 | 0 | 3 |
 | kind-lib | 1,802 | 39,299 | 2,671 |
 | review | 426 | 183,206 | 4,172 |
@@ -183,7 +183,7 @@ Library literals and numeric arrays are derived from the vendored sources, never
 
 ## Console bindings
 
-Decoded: 2,723 client registrations. Unique Linux class ties: 1,871. Source-tied registrations: 2,580. Neither: 14. 419 distinct constructor/hook functions have at least one owner without a proved compatible source invocation and supply no console-source tie. These counts are registrations and distinct functions respectively; they are not summed.
+Decoded: 2,723 client registrations. Unique Linux class ties: 1,871. Source-tied registrations: 2,583. Neither: 11. 409 distinct constructor/hook functions have at least one owner without a proved compatible source invocation and supply no console-source tie. These counts are registrations and distinct functions respectively; they are not summed.
 
 Reader-facing source locators and proved targets are in [console-bindings.csv](console-bindings.csv). `out/name-map/console-bindings-raw.csv` retains instance/vtable addresses, slots and raw operands. `out/name-map/console-pairs.csv` retains each Linux slot relation, including multiple classes folded into one PE function. No name/size similarity is used.
 
@@ -193,7 +193,7 @@ Source matching rules count registrations. Selected function groups count each p
 
 | Rule | Source-tied registrations |
 | --- | --- |
-| unique | 2,340 |
+| unique | 2,343 |
 | list | 74 |
 | receiver-cid | 150 |
 | target | 5 |
@@ -211,11 +211,11 @@ Source matching rules count registrations. Selected function groups count each p
 | list | 36 |
 | list + receiver-cid + unique | 7 |
 | list + unique | 6 |
-| receiver-cid | 107 |
+| receiver-cid | 108 |
 | receiver-cid + target + unique | 2 |
 | receiver-cid + unique | 19 |
 | target | 3 |
-| unique | 3,581 |
+| unique | 3,594 |
 
 ## Decoded console members
 
@@ -247,7 +247,7 @@ Physical ledger functions may occur in several rows below when folding shares a 
 | getTypeDescription | 1 | 1 | 0 | 0 |
 | execute | 1 | 1 | 0 | 0 |
 | isObjectActive | 248 | 247 | 1 | 12 |
-| executeObjectMethod | 2,697 | 2,637 | 60 | 7,186 |
+| executeObjectMethod | 2,697 | 2,634 | 63 | 7,348 |
 | getReturnValueAsString | 43 | 40 | 3 | 264 |
 | setArgFromString | 2,563 | 2,529 | 34 | 4,312 |
 | objectHasRange | 4 | 4 | 0 | 0 |
@@ -392,9 +392,6 @@ Exact case-sensitive public spellings with no supported source construction in t
 | heightmapcluster.importSurroundingRawHeightMap | 1 |
 | objectTemplate.ParticleMaxSize | 1 |
 | objectTemplate.QualityLevel | 1 |
-| swiffHost.enableScroller | 1 |
-| swiffHost.loadImage | 1 |
-| swiffHost.serverBrowserFrameSkips | 1 |
 
 ### Ambiguous or incompatible invocations
 
@@ -414,40 +411,40 @@ Rows classified without a source file are excluded.
 
 | Source directory | Functions |
 | --- | --- |
-| Code/BF2/Menu | 2,508 |
-| Code/BF2/Game | 1,874 |
-| Code/BF2/Game/Objects/Game | 932 |
+| Code/BF2/Menu | 2,465 |
+| Code/BF2/Game | 2,145 |
+| Code/BF2/Game/Objects/Game | 1,781 |
 | Code/BF2/External/BFMeme | 850 |
 | Code/BF2/Game/Objects/Fx | 804 |
-| Code/BF2/Game/GameLogic | 615 |
-| Code/BF2/Game/Objects/Weapons | 540 |
+| Code/BF2/Game/GameLogic | 655 |
 | Code/BF2/Game/Objects/Base | 531 |
-| Code/BF2/Game/GameServer | 385 |
 | Code/BF2/Scene/Object | 379 |
 | Code/BF2/Game/Objects | 340 |
 | Code/BF2/AI/AIInterface/Module | 338 |
 | Code/BF2/Game/Objects/Vehicle | 335 |
-| Code/BF2/Game/Objects/Projectiles | 330 |
 | Code/BF2/Animation/BoneAnimation | 325 |
 | Code/BF2/Core | 305 |
 | Code/BF2/Game/Objects/HudComp | 301 |
 | Code/BF2/Sound | 248 |
 | Code/BF2/Physics | 211 |
 | Code/BF2/Game/Objects/GameLogicComp | 202 |
-| Code/BF2/Game/Main | 184 |
-| Code/BF2/IO/File | 148 |
+| Code/BF2/Game/Main | 179 |
+| Code/BF2/IO | 136 |
 | Code/BF2/IO/Input | 134 |
+| Code/BF2/Game/GameServer | 121 |
 | Code/BF2/AI/AIInterface/BFKnowledge | 101 |
 | Code/BF2/Game/VoipClient | 95 |
+| Code/BF2/IO/File | 84 |
 | Code/BF2/Game/GameLogic/MaterialSystem | 74 |
 | Code/BF2/Game/GameLogic/ScoreSystem | 73 |
-| Code/BF2/IO | 72 |
 | Code/BF2/IO/Network/ProtocolLayer | 72 |
 | Code/BF2/Game/Persistence | 62 |
+| Code/BF2/Scene/Object/ToolObject | 58 |
+| Code/BF2/Game/DemoRecorder | 52 |
 
 ## Conflicting body classifications
 
-1,529 client functions have differing candidates. The CSV uses the stated evidence order; the candidates below retain the disagreement.
+1,527 client functions have differing candidates. The CSV uses the stated evidence order; the candidates below retain the disagreement.
 
 | Client address | Candidates (evidence: body; file; symbol) |
 | --- | --- |
@@ -679,7 +676,7 @@ Rows classified without a source file are excluded.
 | 0x0050C12B | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.sprintLimit::ConsoleClass |
 | 0x0050C19C | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.sprintLimit::setArgFromString |
 | 0x0050C1E9 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.sprintLimit::executeObjectMethod |
-| 0x0050C248 | reviewed-generated: generated; (no file); ; name-map: done; Code/BF2/Game/Objects/Projectiles/ModuleProjectileComp.cpp; dice::hfe::world::(anonymous namespace)::ConsoleClass711::getObjectRange() const; console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.sprintLimit::getObjectRange; console-source: done; Code/BF2/Game/Objects/Projectiles/ModuleProjectileComp.cpp; objectTemplate.seek.directionBonus::getObjectRange |
+| 0x0050C248 | reviewed-generated: generated; (no file); ; name-map: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; dice::hfe::world::(anonymous namespace)::ConsoleClass711::getObjectRange() const; console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.seek.directionBonus::getObjectRange; console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.sprintLimit::getObjectRange |
 | 0x0050C633 | reviewed-generated: generated; (no file); ; name-map: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; dice::hfe::world::(anonymous namespace)::ConsoleClass292::isObjectActive() const; console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.animationSystem1P::isObjectActive; console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.animationSystem3P::isObjectActive; console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.skeleton::isObjectActive |
 | 0x0050C700 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.animationSystem1P::ConsoleClass |
 | 0x0050C771 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.animationSystem1P::executeObjectMethod |
@@ -689,69 +686,69 @@ Rows classified without a source file are excluded.
 | 0x0050C8E3 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.animationSystem3P::setArgFromString |
 | 0x0050D2F1 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.team::ConsoleClass |
 | 0x0050D362 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.team::setArgFromString |
-| 0x005105A4 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Weapons/ModuleWeapon.cpp; objectTemplate.fire.showWeaponAfterReloadDelay::ConsoleClass |
-| 0x00510615 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Weapons/ModuleWeapon.cpp; objectTemplate.fire.showWeaponAfterReloadDelay::setArgFromString |
-| 0x0051172B | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Weapons/ModuleWeapon.cpp; objectTemplate.fire.showWeaponAfterReloadDelay::ConsoleClass |
-| 0x0051179C | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Weapons/ModuleWeapon.cpp; objectTemplate.fire.showWeaponAfterReloadDelay::setArgFromString |
-| 0x005117E9 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Weapons/ModuleWeapon.cpp; objectTemplate.fire.showWeaponAfterReloadDelay::executeObjectMethod |
-| 0x00511F25 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Weapons/ModuleWeapon.cpp; objectTemplate.fire.showWeaponAfterReloadDelay::ConsoleClass |
-| 0x00511F96 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Weapons/ModuleWeapon.cpp; objectTemplate.fire.showWeaponAfterReloadDelay::setArgFromString |
-| 0x00511FE3 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Weapons/ModuleWeapon.cpp; objectTemplate.fire.showWeaponAfterReloadDelay::executeObjectMethod |
-| 0x0051852D | console-source: done; Code/BF2/Game/Objects/Weapons/ModuleWeapon.cpp; objectTemplate.animation.loopingFire::ConsoleClass; review: chosen; Code/BF2/Game/Objects/Weapons/ModuleWeapon.cpp;  |
-| 0x005185B6 | name-map: done; Code/BF2/Game/Objects/Weapons/ModuleWeapon.cpp; dice::hfe::world::(anonymous namespace)::ConsoleClass520::setArgFromString(int, std::string const&); console-source: done; Code/BF2/Game/Objects/Weapons/ModuleWeapon.cpp; objectTemplate.animation.loopingFire::setArgFromString; review: chosen; Code/BF2/Game/Objects/Weapons/ModuleWeapon.cpp;  |
-| 0x00518603 | name-map: done; Code/BF2/Game/Objects/Weapons/ModuleWeapon.cpp; dice::hfe::world::(anonymous namespace)::ConsoleClass520::executeObjectMethod(); console-source: done; Code/BF2/Game/Objects/Weapons/ModuleWeapon.cpp; objectTemplate.animation.loopingFire::executeObjectMethod; review: chosen; Code/BF2/Game/Objects/Weapons/ModuleWeapon.cpp;  |
-| 0x0051A2BD | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Projectiles/ModuleProjectileComp.cpp; objectTemplate.timeToLive::ConsoleClass |
-| 0x0051A34A | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Projectiles/ModuleProjectileComp.cpp; objectTemplate.timeToLive::executeObjectMethod |
-| 0x0051A3C3 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Projectiles/ModuleProjectileComp.cpp; objectTemplate.timeToLive::setArgFromString |
-| 0x0051BACA | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Projectiles/ModuleProjectileComp.cpp; objectTemplate.startDelay::ConsoleClass |
-| 0x0051BB3B | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Projectiles/ModuleProjectileComp.cpp; objectTemplate.startDelay::setArgFromString |
-| 0x0051BBE7 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Projectiles/ModuleProjectileComp.cpp; objectTemplate.visibleOn3dMap::ConsoleClass |
-| 0x0051BC58 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Projectiles/ModuleProjectileComp.cpp; objectTemplate.visibleOn3dMap::setArgFromString |
-| 0x0051BCFB | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Projectiles/ModuleProjectileComp.cpp; objectTemplate.3dMapIcon::ConsoleClass |
-| 0x0051BD6C | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Projectiles/ModuleProjectileComp.cpp; objectTemplate.3dMapIcon::setArgFromString |
-| 0x0051BE0F | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Projectiles/ModuleProjectileComp.cpp; objectTemplate.acceleration::ConsoleClass |
-| 0x0051BE80 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Projectiles/ModuleProjectileComp.cpp; objectTemplate.acceleration::setArgFromString |
-| 0x0051BECD | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Projectiles/ModuleProjectileComp.cpp; objectTemplate.acceleration::executeObjectMethod |
-| 0x0051BF2C | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Projectiles/ModuleProjectileComp.cpp; objectTemplate.maxSpeed::ConsoleClass |
-| 0x0051BF9D | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Projectiles/ModuleProjectileComp.cpp; objectTemplate.maxSpeed::setArgFromString |
-| 0x0051BFEA | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Projectiles/ModuleProjectileComp.cpp; objectTemplate.maxSpeed::executeObjectMethod |
-| 0x0051C3DE | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Projectiles/ModuleProjectileComp.cpp; objectTemplate.collision.hasCollisionEffect::ConsoleClass |
-| 0x0051C44F | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Projectiles/ModuleProjectileComp.cpp; objectTemplate.collision.hasCollisionEffect::setArgFromString |
-| 0x0051C49C | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Projectiles/ModuleProjectileComp.cpp; objectTemplate.collision.hasCollisionEffect::executeObjectMethod |
-| 0x0051C4F8 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Projectiles/ModuleProjectileComp.cpp; objectTemplate.collision.bouncing::ConsoleClass |
-| 0x0051C581 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Projectiles/ModuleProjectileComp.cpp; objectTemplate.collision.bouncing::setArgFromString |
-| 0x0051C5CE | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Projectiles/ModuleProjectileComp.cpp; objectTemplate.collision.bouncing::executeObjectMethod |
-| 0x0051C62A | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Projectiles/ModuleProjectileComp.cpp; objectTemplate.collision.hasCollisionEffect::ConsoleClass |
-| 0x0051C69B | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Projectiles/ModuleProjectileComp.cpp; objectTemplate.collision.hasCollisionEffect::setArgFromString |
-| 0x0051C6E8 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Projectiles/ModuleProjectileComp.cpp; objectTemplate.collision.hasCollisionEffect::executeObjectMethod |
-| 0x0051C744 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Projectiles/ModuleProjectileComp.cpp; objectTemplate.collision.bouncing::ConsoleClass |
-| 0x0051C7B5 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Projectiles/ModuleProjectileComp.cpp; objectTemplate.collision.bouncing::setArgFromString |
-| 0x0051C802 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Projectiles/ModuleProjectileComp.cpp; objectTemplate.collision.bouncing::executeObjectMethod |
-| 0x0051CAB3 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Projectiles/ModuleProjectileComp.cpp; objectTemplate.collision.hasCollisionEffect::ConsoleClass |
-| 0x0051CB24 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Projectiles/ModuleProjectileComp.cpp; objectTemplate.collision.hasCollisionEffect::setArgFromString |
-| 0x0051CB71 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Projectiles/ModuleProjectileComp.cpp; objectTemplate.collision.hasCollisionEffect::executeObjectMethod |
-| 0x0051CBCD | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Projectiles/ModuleProjectileComp.cpp; objectTemplate.collision.bouncing::ConsoleClass |
-| 0x0051CC3E | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Projectiles/ModuleProjectileComp.cpp; objectTemplate.collision.bouncing::setArgFromString |
-| 0x0051CC8B | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Projectiles/ModuleProjectileComp.cpp; objectTemplate.collision.bouncing::executeObjectMethod |
-| 0x0051CF45 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Projectiles/ModuleProjectileComp.cpp; objectTemplate.collision.hasCollisionEffect::ConsoleClass |
-| 0x0051CFB6 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Projectiles/ModuleProjectileComp.cpp; objectTemplate.collision.hasCollisionEffect::setArgFromString |
-| 0x0051D003 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Projectiles/ModuleProjectileComp.cpp; objectTemplate.collision.hasCollisionEffect::executeObjectMethod |
-| 0x0051D05F | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Projectiles/ModuleProjectileComp.cpp; objectTemplate.collision.bouncing::ConsoleClass |
-| 0x0051D0D0 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Projectiles/ModuleProjectileComp.cpp; objectTemplate.collision.bouncing::setArgFromString |
-| 0x0051D11D | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Projectiles/ModuleProjectileComp.cpp; objectTemplate.collision.bouncing::executeObjectMethod |
-| 0x00521D40 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Projectiles/ModuleProjectileComp.cpp; objectTemplate.seek.trackingDelay::ConsoleClass |
-| 0x00521DB1 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Projectiles/ModuleProjectileComp.cpp; objectTemplate.seek.trackingDelay::setArgFromString |
-| 0x00521DFE | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Projectiles/ModuleProjectileComp.cpp; objectTemplate.seek.trackingDelay::executeObjectMethod |
-| 0x00521F80 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Projectiles/ModuleProjectileComp.cpp; objectTemplate.seek.targetType::ConsoleClass |
-| 0x00522009 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.controlsCategory::checkObjectRange; console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.targetType::checkObjectRange; console-source: done; Code/BF2/Game/Objects/Projectiles/ModuleProjectileComp.cpp; objectTemplate.detonation.triggerType::checkObjectRange; console-source: done; Code/BF2/Game/Objects/Projectiles/ModuleProjectileComp.cpp; objectTemplate.seek.targetType::checkObjectRange |
-| 0x00522097 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Projectiles/ModuleProjectileComp.cpp; objectTemplate.seek.targetType::setArgFromString |
-| 0x00522155 | reviewed-generated: generated; (no file); ; name-map: done; Code/BF2/Game/Objects/Projectiles/ModuleProjectileComp.cpp; dice::hfe::world::(anonymous namespace)::ConsoleClass711::checkObjectRange(bool); console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.sprintLimit::checkObjectRange; console-source: done; Code/BF2/Game/Objects/Projectiles/ModuleProjectileComp.cpp; objectTemplate.seek.directionBonus::checkObjectRange |
-| 0x0052224B | reviewed-generated: generated; (no file); ; name-map: done; Code/BF2/Game/Objects/Projectiles/ModuleProjectileComp.cpp; dice::hfe::world::(anonymous namespace)::ConsoleClass711::getObjectRangeAsString() const; console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.sprintLimit::getObjectRangeAsString; console-source: done; Code/BF2/Game/Objects/Projectiles/ModuleProjectileComp.cpp; objectTemplate.seek.directionBonus::getObjectRangeAsString |
-| 0x00522317 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Projectiles/ModuleProjectileComp.cpp; objectTemplate.seek.trackingDelay::ConsoleClass |
-| 0x00522388 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Projectiles/ModuleProjectileComp.cpp; objectTemplate.seek.trackingDelay::setArgFromString |
-| 0x00522437 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Projectiles/ModuleProjectileComp.cpp; objectTemplate.seek.targetType::ConsoleClass |
-| 0x005224C0 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Projectiles/ModuleProjectileComp.cpp; objectTemplate.seek.targetType::executeObjectMethod |
-| 0x0052251C | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Projectiles/ModuleProjectileComp.cpp; objectTemplate.seek.targetType::setArgFromString |
+| 0x005105A4 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.fire.showWeaponAfterReloadDelay::ConsoleClass |
+| 0x00510615 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.fire.showWeaponAfterReloadDelay::setArgFromString |
+| 0x0051172B | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.fire.showWeaponAfterReloadDelay::ConsoleClass |
+| 0x0051179C | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.fire.showWeaponAfterReloadDelay::setArgFromString |
+| 0x005117E9 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.fire.showWeaponAfterReloadDelay::executeObjectMethod |
+| 0x00511F25 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.fire.showWeaponAfterReloadDelay::ConsoleClass |
+| 0x00511F96 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.fire.showWeaponAfterReloadDelay::setArgFromString |
+| 0x00511FE3 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.fire.showWeaponAfterReloadDelay::executeObjectMethod |
+| 0x0051852D | console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.animation.loopingFire::ConsoleClass; review: chosen; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp;  |
+| 0x005185B6 | name-map: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; dice::hfe::world::(anonymous namespace)::ConsoleClass520::setArgFromString(int, std::string const&); console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.animation.loopingFire::setArgFromString; review: chosen; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp;  |
+| 0x00518603 | name-map: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; dice::hfe::world::(anonymous namespace)::ConsoleClass520::executeObjectMethod(); console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.animation.loopingFire::executeObjectMethod; review: chosen; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp;  |
+| 0x0051A2BD | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.timeToLive::ConsoleClass |
+| 0x0051A34A | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.timeToLive::executeObjectMethod |
+| 0x0051A3C3 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.timeToLive::setArgFromString |
+| 0x0051BACA | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.startDelay::ConsoleClass |
+| 0x0051BB3B | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.startDelay::setArgFromString |
+| 0x0051BBE7 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.visibleOn3dMap::ConsoleClass |
+| 0x0051BC58 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.visibleOn3dMap::setArgFromString |
+| 0x0051BCFB | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.3dMapIcon::ConsoleClass |
+| 0x0051BD6C | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.3dMapIcon::setArgFromString |
+| 0x0051BE0F | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.acceleration::ConsoleClass |
+| 0x0051BE80 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.acceleration::setArgFromString |
+| 0x0051BECD | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.acceleration::executeObjectMethod |
+| 0x0051BF2C | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.maxSpeed::ConsoleClass |
+| 0x0051BF9D | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.maxSpeed::setArgFromString |
+| 0x0051BFEA | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.maxSpeed::executeObjectMethod |
+| 0x0051C3DE | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.collision.hasCollisionEffect::ConsoleClass |
+| 0x0051C44F | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.collision.hasCollisionEffect::setArgFromString |
+| 0x0051C49C | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.collision.hasCollisionEffect::executeObjectMethod |
+| 0x0051C4F8 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.collision.bouncing::ConsoleClass |
+| 0x0051C581 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.collision.bouncing::setArgFromString |
+| 0x0051C5CE | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.collision.bouncing::executeObjectMethod |
+| 0x0051C62A | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.collision.hasCollisionEffect::ConsoleClass |
+| 0x0051C69B | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.collision.hasCollisionEffect::setArgFromString |
+| 0x0051C6E8 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.collision.hasCollisionEffect::executeObjectMethod |
+| 0x0051C744 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.collision.bouncing::ConsoleClass |
+| 0x0051C7B5 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.collision.bouncing::setArgFromString |
+| 0x0051C802 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.collision.bouncing::executeObjectMethod |
+| 0x0051CAB3 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.collision.hasCollisionEffect::ConsoleClass |
+| 0x0051CB24 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.collision.hasCollisionEffect::setArgFromString |
+| 0x0051CB71 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.collision.hasCollisionEffect::executeObjectMethod |
+| 0x0051CBCD | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.collision.bouncing::ConsoleClass |
+| 0x0051CC3E | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.collision.bouncing::setArgFromString |
+| 0x0051CC8B | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.collision.bouncing::executeObjectMethod |
+| 0x0051CF45 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.collision.hasCollisionEffect::ConsoleClass |
+| 0x0051CFB6 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.collision.hasCollisionEffect::setArgFromString |
+| 0x0051D003 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.collision.hasCollisionEffect::executeObjectMethod |
+| 0x0051D05F | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.collision.bouncing::ConsoleClass |
+| 0x0051D0D0 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.collision.bouncing::setArgFromString |
+| 0x0051D11D | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.collision.bouncing::executeObjectMethod |
+| 0x00521D40 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.seek.trackingDelay::ConsoleClass |
+| 0x00521DB1 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.seek.trackingDelay::setArgFromString |
+| 0x00521DFE | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.seek.trackingDelay::executeObjectMethod |
+| 0x00521F80 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.seek.targetType::ConsoleClass |
+| 0x00522009 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.controlsCategory::checkObjectRange; console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.detonation.triggerType::checkObjectRange; console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.seek.targetType::checkObjectRange; console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.targetType::checkObjectRange |
+| 0x00522097 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.seek.targetType::setArgFromString |
+| 0x00522155 | reviewed-generated: generated; (no file); ; name-map: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; dice::hfe::world::(anonymous namespace)::ConsoleClass711::checkObjectRange(bool); console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.seek.directionBonus::checkObjectRange; console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.sprintLimit::checkObjectRange |
+| 0x0052224B | reviewed-generated: generated; (no file); ; name-map: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; dice::hfe::world::(anonymous namespace)::ConsoleClass711::getObjectRangeAsString() const; console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.seek.directionBonus::getObjectRangeAsString; console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.sprintLimit::getObjectRangeAsString |
+| 0x00522317 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.seek.trackingDelay::ConsoleClass |
+| 0x00522388 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.seek.trackingDelay::setArgFromString |
+| 0x00522437 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.seek.targetType::ConsoleClass |
+| 0x005224C0 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.seek.targetType::executeObjectMethod |
+| 0x0052251C | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.seek.targetType::setArgFromString |
 | 0x00522B30 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.respawnDelay::ConsoleClass |
 | 0x00522BA1 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.respawnDelay::setArgFromString |
 | 0x005232D7 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.respawnDelay::ConsoleClass |
@@ -822,7 +819,7 @@ Rows classified without a source file are excluded.
 | 0x0052BD99 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.sprintDissipationTime::executeObjectMethod |
 | 0x0052BE0E | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.sprintLimit::ConsoleClass |
 | 0x0052BE7F | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.sprintLimit::setArgFromString |
-| 0x0052F540 | reviewed-generated: generated; (no file); ; name-map: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; dice::hfe::world::(anonymous namespace)::ConsoleClass1164::getReturnValueAsString() const; console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.targetType::getReturnValueAsString; console-source: done; Code/BF2/Game/Objects/Projectiles/ModuleProjectileComp.cpp; objectTemplate.seek.targetType::getReturnValueAsString |
+| 0x0052F540 | reviewed-generated: generated; (no file); ; name-map: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; dice::hfe::world::(anonymous namespace)::ConsoleClass1164::getReturnValueAsString() const; console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.seek.targetType::getReturnValueAsString; console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.targetType::getReturnValueAsString |
 | 0x0052F5E5 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.timeToLive::ConsoleClass |
 | 0x0052F656 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.timeToLive::setArgFromString |
 | 0x0052F6A3 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.timeToLive::executeObjectMethod |
@@ -882,8 +879,8 @@ Rows classified without a source file are excluded.
 | 0x00532C78 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.team::setArgFromString |
 | 0x00533E80 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.controlPointId::ConsoleClass |
 | 0x00533EF1 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.controlPointId::setArgFromString |
-| 0x00535CC2 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.controlsCategory::getObjectRange; console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.targetType::getObjectRange; console-source: done; Code/BF2/Game/Objects/Projectiles/ModuleProjectileComp.cpp; objectTemplate.detonation.triggerType::getObjectRange; console-source: done; Code/BF2/Game/Objects/Projectiles/ModuleProjectileComp.cpp; objectTemplate.seek.targetType::getObjectRange |
-| 0x00535CE6 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.controlsCategory::getObjectRangeAsString; console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.targetType::getObjectRangeAsString; console-source: done; Code/BF2/Game/Objects/Projectiles/ModuleProjectileComp.cpp; objectTemplate.detonation.triggerType::getObjectRangeAsString; console-source: done; Code/BF2/Game/Objects/Projectiles/ModuleProjectileComp.cpp; objectTemplate.seek.targetType::getObjectRangeAsString |
+| 0x00535CC2 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.controlsCategory::getObjectRange; console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.detonation.triggerType::getObjectRange; console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.seek.targetType::getObjectRange; console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.targetType::getObjectRange |
+| 0x00535CE6 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.controlsCategory::getObjectRangeAsString; console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.detonation.triggerType::getObjectRangeAsString; console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.seek.targetType::getObjectRangeAsString; console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.targetType::getObjectRangeAsString |
 | 0x005366A4 | eh-catch-funclet: generated; (no file); ; kind-lib: library; (no file);  |
 | 0x005366AD | eh-catch-funclet: generated; (no file); ; kind-lib: library; (no file);  |
 | 0x005367D1 | eh-catch-funclet: generated; (no file); ; kind-lib: library; (no file);  |
@@ -1065,7 +1062,7 @@ Rows classified without a source file are excluded.
 | 0x00562326 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.intensity::ConsoleClass |
 | 0x005623B3 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.intensity::executeObjectMethod |
 | 0x00562427 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.intensity::setArgFromString |
-| 0x00562B47 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.Transparency::getReturnValueAsString; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.delay::getReturnValueAsString; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.drag::getReturnValueAsString; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.gravityModifier::getReturnValueAsString; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.intensity::getReturnValueAsString; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.positionalSpeedInDof::getReturnValueAsString; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.positionalSpeedInRight::getReturnValueAsString; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.positionalSpeedInUp::getReturnValueAsString; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.relativePositionInDof::getReturnValueAsString; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.relativePositionInRight::getReturnValueAsString; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.relativePositionInUp::getReturnValueAsString; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.rotationalSpeedInDof::getReturnValueAsString; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.rotationalSpeedInRight::getReturnValueAsString; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.rotationalSpeedInUp::getReturnValueAsString; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.size::getReturnValueAsString; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.startRotation::getReturnValueAsString; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.timeToLive::getReturnValueAsString; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.zRotation::getReturnValueAsString; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxEffect.cpp; objectTemplate.randomAgeFactor::getReturnValueAsString; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxEffect.cpp; objectTemplate.timeToLive::getReturnValueAsString; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.emitRangeX::getReturnValueAsString; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.emitRangeY::getReturnValueAsString; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.emitRangeZ::getReturnValueAsString; console-source: done; Code/BF2/Game/Objects/Projectiles/ModuleProjectileComp.cpp; objectTemplate.timeToLive::getReturnValueAsString; console-source: done; Code/BF2/Game/Objects/Weapons/ModuleWeapon.cpp; objectTemplate.fire.fireStartDelay::getReturnValueAsString; console-source: done; Code/BF2/Game/Objects/Weapons/ModuleWeapon.cpp; objectTemplate.recoil.recoilForceLeftRight::getReturnValueAsString; console-source: done; Code/BF2/Game/Objects/Weapons/ModuleWeapon.cpp; objectTemplate.recoil.recoilForceUp::getReturnValueAsString |
+| 0x00562B47 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.Transparency::getReturnValueAsString; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.delay::getReturnValueAsString; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.drag::getReturnValueAsString; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.emitRangeX::getReturnValueAsString; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.emitRangeY::getReturnValueAsString; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.emitRangeZ::getReturnValueAsString; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.gravityModifier::getReturnValueAsString; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.intensity::getReturnValueAsString; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.positionalSpeedInDof::getReturnValueAsString; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.positionalSpeedInRight::getReturnValueAsString; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.positionalSpeedInUp::getReturnValueAsString; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.randomAgeFactor::getReturnValueAsString; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.relativePositionInDof::getReturnValueAsString; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.relativePositionInRight::getReturnValueAsString; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.relativePositionInUp::getReturnValueAsString; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.rotationalSpeedInDof::getReturnValueAsString; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.rotationalSpeedInRight::getReturnValueAsString; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.rotationalSpeedInUp::getReturnValueAsString; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.size::getReturnValueAsString; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.startRotation::getReturnValueAsString; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.timeToLive::getReturnValueAsString; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.zRotation::getReturnValueAsString; console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.fire.fireStartDelay::getReturnValueAsString; console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.recoil.recoilForceLeftRight::getReturnValueAsString; console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.recoil.recoilForceUp::getReturnValueAsString; console-source: done; Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp; objectTemplate.timeToLive::getReturnValueAsString |
 | 0x00563905 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.showInFirstPerson::ConsoleClass |
 | 0x00563976 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.showInFirstPerson::setArgFromString |
 | 0x005639C3 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.showInFirstPerson::executeObjectMethod |
@@ -1137,153 +1134,154 @@ Rows classified without a source file are excluded.
 | 0x00566C20 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.transparencyGraph::setArgFromString |
 | 0x005677AA | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.mapMaterial::ConsoleClass |
 | 0x005678B2 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.mapMaterial::setArgFromString |
-| 0x00569EDB | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.showInFirstPerson::ConsoleClass |
-| 0x00569F4C | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.showInFirstPerson::setArgFromString |
-| 0x00569F99 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.showInFirstPerson::executeObjectMethod |
-| 0x00569FE3 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.showInThirdPerson::ConsoleClass |
-| 0x0056A054 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.showInThirdPerson::setArgFromString |
-| 0x0056A0A1 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.showInThirdPerson::executeObjectMethod |
-| 0x0056A27A | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.drawOrder::ConsoleClass |
-| 0x0056A382 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.drawOrder::setArgFromString |
-| 0x0056A691 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.drawOrder::ConsoleClass |
-| 0x0056A799 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.drawOrder::setArgFromString |
-| 0x0056A80E | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.textureName::ConsoleClass |
-| 0x0056A88B | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.textureName::executeObjectMethod |
-| 0x0056A903 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.textureName::setArgFromString |
-| 0x0056A978 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.textureName::ConsoleClass |
-| 0x0056A9F5 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.animationEnable::isObjectActive; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.animationFrameCount::isObjectActive; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.animationFrameCountX::isObjectActive; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.animationFrameHeight::isObjectActive; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.animationFrameWidth::isObjectActive; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.animationPlayOnce::isObjectActive; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.animationRandomizedStartFrame::isObjectActive; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.animationSpeed::isObjectActive; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.pivotOffset::isObjectActive; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.randomRotation::isObjectActive; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.randomRotationSpeed::isObjectActive; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.rotationSpeed::isObjectActive; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.selfShadowIntensity::isObjectActive; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.setAnimationFrameHeightRelative::isObjectActive; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.setAnimationFrameWidthRelative::isObjectActive; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.textureName::isObjectActive |
-| 0x0056AA07 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.textureName::executeObjectMethod |
-| 0x0056AA7F | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.textureName::setArgFromString |
-| 0x0056AAF4 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.textureName::ConsoleClass |
-| 0x0056AB83 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.textureName::executeObjectMethod |
-| 0x0056ABFB | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.textureName::setArgFromString |
-| 0x0056AFAC | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.geometry::ConsoleClass |
-| 0x0056B029 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.geometry::executeObjectMethod |
-| 0x0056B0A7 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.geometry::setArgFromString |
-| 0x0056B29E | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.animationEnable::ConsoleClass |
-| 0x0056B30F | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.animationEnable::setArgFromString |
-| 0x0056B35C | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.animationEnable::executeObjectMethod |
-| 0x0056B3BB | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.animationPlayOnce::ConsoleClass |
-| 0x0056B42C | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.animationPlayOnce::setArgFromString |
-| 0x0056B479 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.animationPlayOnce::executeObjectMethod |
-| 0x0056B4D8 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.animationSpeed::ConsoleClass |
-| 0x0056B549 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.animationSpeed::setArgFromString |
-| 0x0056B596 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.animationSpeed::executeObjectMethod |
-| 0x0056B811 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.setAnimationFrameWidthRelative::ConsoleClass |
-| 0x0056B882 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.setAnimationFrameWidthRelative::setArgFromString |
-| 0x0056B8CF | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.setAnimationFrameWidthRelative::executeObjectMethod |
-| 0x0056B8FA | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.setAnimationFrameHeightRelative::ConsoleClass |
-| 0x0056B96B | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.setAnimationFrameHeightRelative::setArgFromString |
-| 0x0056B9B8 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.setAnimationFrameHeightRelative::executeObjectMethod |
-| 0x0056B9E3 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.animationRandomizedStartFrame::ConsoleClass |
-| 0x0056BA54 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.animationRandomizedStartFrame::setArgFromString |
-| 0x0056BAA1 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.animationRandomizedStartFrame::executeObjectMethod |
-| 0x0056BB00 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.animationFrameCount::ConsoleClass |
-| 0x0056BB71 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.animationFrameCount::setArgFromString |
-| 0x0056BC12 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.animationFrameCountX::ConsoleClass |
-| 0x0056BC83 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.animationFrameCountX::setArgFromString |
-| 0x0056BD24 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.animationEnable::ConsoleClass |
-| 0x0056BD95 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.animationEnable::setArgFromString |
-| 0x0056BDE2 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.animationEnable::executeObjectMethod |
-| 0x0056BE41 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.animationSpeed::ConsoleClass |
-| 0x0056BEB2 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.animationSpeed::setArgFromString |
-| 0x0056BEFF | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.animationSpeed::executeObjectMethod |
-| 0x0056C17A | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.setAnimationFrameWidthRelative::ConsoleClass |
-| 0x0056C1EB | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.setAnimationFrameWidthRelative::setArgFromString |
-| 0x0056C238 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.setAnimationFrameWidthRelative::executeObjectMethod |
-| 0x0056C263 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.setAnimationFrameHeightRelative::ConsoleClass |
-| 0x0056C2D4 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.setAnimationFrameHeightRelative::setArgFromString |
-| 0x0056C321 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.setAnimationFrameHeightRelative::executeObjectMethod |
-| 0x0056C34C | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.animationFrameCount::ConsoleClass |
-| 0x0056C3BD | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.animationFrameCount::setArgFromString |
-| 0x0056C40A | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.animationFrameCount::executeObjectMethod |
-| 0x0056C45E | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.animationFrameCountX::ConsoleClass |
-| 0x0056C4CF | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.animationFrameCountX::setArgFromString |
-| 0x0056C51C | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.animationFrameCountX::executeObjectMethod |
-| 0x0056C570 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.animationEnable::ConsoleClass |
-| 0x0056C5E1 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.animationEnable::setArgFromString |
-| 0x0056C62E | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.animationEnable::executeObjectMethod |
-| 0x0056C68D | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.animationPlayOnce::ConsoleClass |
-| 0x0056C6FE | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.animationPlayOnce::setArgFromString |
-| 0x0056C74B | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.animationPlayOnce::executeObjectMethod |
-| 0x0056C7AA | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.animationSpeed::ConsoleClass |
-| 0x0056C81B | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.animationSpeed::setArgFromString |
-| 0x0056C868 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.animationSpeed::executeObjectMethod |
-| 0x0056CAE3 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.setAnimationFrameWidthRelative::ConsoleClass |
-| 0x0056CB54 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.setAnimationFrameWidthRelative::setArgFromString |
-| 0x0056CBA1 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.setAnimationFrameWidthRelative::executeObjectMethod |
-| 0x0056CBCC | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.setAnimationFrameHeightRelative::ConsoleClass |
-| 0x0056CC3D | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.setAnimationFrameHeightRelative::setArgFromString |
-| 0x0056CC8A | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.setAnimationFrameHeightRelative::executeObjectMethod |
-| 0x0056CCB5 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.animationRandomizedStartFrame::ConsoleClass |
-| 0x0056CD26 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.animationRandomizedStartFrame::setArgFromString |
-| 0x0056CD73 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.animationRandomizedStartFrame::executeObjectMethod |
-| 0x0056CDD2 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.animationFrameCount::ConsoleClass |
-| 0x0056CE43 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.animationFrameCount::setArgFromString |
-| 0x0056CE90 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.animationFrameCount::executeObjectMethod |
-| 0x0056CEE4 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.animationFrameCountX::ConsoleClass |
-| 0x0056CF55 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.animationFrameCountX::setArgFromString |
-| 0x0056CFA2 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.animationFrameCountX::executeObjectMethod |
-| 0x0056CFF6 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.timeToLive::ConsoleClass |
-| 0x0056D067 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.timeToLive::setArgFromString |
-| 0x0056DEF2 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.selfShadowIntensity::ConsoleClass |
-| 0x0056DF63 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.selfShadowIntensity::setArgFromString |
-| 0x0056DFB0 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.selfShadowIntensity::executeObjectMethod |
-| 0x0056E007 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.selfShadowIntensity::ConsoleClass |
-| 0x0056E078 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.selfShadowIntensity::setArgFromString |
-| 0x0056E0C5 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.selfShadowIntensity::executeObjectMethod |
-| 0x0056E437 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.randomSize::ConsoleClass |
-| 0x0056E4A8 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.randomSize::setArgFromString |
-| 0x0056E4F5 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.randomSize::executeObjectMethod |
-| 0x0056E8E5 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.randomRotationSpeed::ConsoleClass |
-| 0x0056E96A | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.randomRotationSpeed::setArgFromString |
-| 0x0056E9DD | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.randomRotationSpeed::executeObjectMethod |
-| 0x0056EA77 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.rotationSpeed::ConsoleClass |
-| 0x0056EAFC | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.rotationSpeed::setArgFromString |
-| 0x0056EB6F | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.rotationSpeed::executeObjectMethod |
-| 0x0056EC09 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.randomRotationSpeed::ConsoleClass |
-| 0x0056EC8E | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.randomRotationSpeed::setArgFromString |
-| 0x0056ED01 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.randomRotationSpeed::executeObjectMethod |
-| 0x0056ED9B | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.rotationSpeed::ConsoleClass |
-| 0x0056EE20 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.rotationSpeed::setArgFromString |
-| 0x0056EE93 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.rotationSpeed::executeObjectMethod |
-| 0x0056EF2D | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.randomRotationSpeed::ConsoleClass |
-| 0x0056EF9E | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.randomRotationSpeed::setArgFromString |
-| 0x0056EFEB | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.randomRotationSpeed::executeObjectMethod |
-| 0x0056F042 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.rotationSpeed::ConsoleClass |
-| 0x0056F0B3 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.rotationSpeed::setArgFromString |
-| 0x0056F100 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.rotationSpeed::executeObjectMethod |
-| 0x0056F157 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.randomRotation::ConsoleClass |
-| 0x0056F1DC | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.randomRotation::setArgFromString |
-| 0x0056F24F | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.randomRotation::executeObjectMethod |
-| 0x0056F2E9 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.randomRotation::ConsoleClass |
-| 0x0056F36E | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.randomRotation::setArgFromString |
-| 0x0056F3E1 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.randomRotation::executeObjectMethod |
-| 0x0056F47B | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.randomRotationSpeed::ConsoleClass |
-| 0x0056F4EC | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.randomRotationSpeed::setArgFromString |
-| 0x0056F539 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.randomRotationSpeed::executeObjectMethod |
-| 0x0056F590 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.rotationSpeed::ConsoleClass |
-| 0x0056F601 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.rotationSpeed::setArgFromString |
-| 0x0056F64E | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.rotationSpeed::executeObjectMethod |
-| 0x0056F6A5 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.randomRotation::ConsoleClass |
-| 0x0056F716 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.randomRotation::setArgFromString |
-| 0x0056F763 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.randomRotation::executeObjectMethod |
-| 0x0056F7BA | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.pivotOffset::ConsoleClass |
-| 0x0056F83A | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.pivotOffset::setArgFromString |
-| 0x0056F8A5 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.pivotOffset::executeObjectMethod |
-| 0x0056F91A | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.randomRotation::ConsoleClass |
-| 0x0056F98B | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.randomRotation::setArgFromString |
-| 0x0056F9D8 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.randomRotation::executeObjectMethod |
-| 0x0056FA2F | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.pivotOffset::ConsoleClass |
-| 0x0056FAAF | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.pivotOffset::setArgFromString |
-| 0x0056FB1A | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp; objectTemplate.pivotOffset::executeObjectMethod |
-| 0x005712B8 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxEffect.cpp; objectTemplate.timeToLive::ConsoleClass |
-| 0x00571357 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxEffect.cpp; objectTemplate.timeToLive::executeObjectMethod |
-| 0x005713CB | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxEffect.cpp; objectTemplate.timeToLive::setArgFromString |
-| 0x005718B8 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxEffect.cpp; objectTemplate.startAtCreation::ConsoleClass |
-| 0x00571929 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxEffect.cpp; objectTemplate.startAtCreation::setArgFromString |
-| 0x0057620A | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxEffect.cpp; objectTemplate.lodDistance::ConsoleClass |
-| 0x0057627B | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxEffect.cpp; objectTemplate.lodDistance::setArgFromString |
+| 0x0056963D | pe-citation: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; gasCloudType; name-map: generated; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; __static_initialization_and_destruction_0(int, int); console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.gasCloudType::ConsoleClass |
+| 0x00569EDB | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.showInFirstPerson::ConsoleClass |
+| 0x00569F4C | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.showInFirstPerson::setArgFromString |
+| 0x00569F99 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.showInFirstPerson::executeObjectMethod |
+| 0x00569FE3 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.showInThirdPerson::ConsoleClass |
+| 0x0056A054 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.showInThirdPerson::setArgFromString |
+| 0x0056A0A1 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.showInThirdPerson::executeObjectMethod |
+| 0x0056A27A | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.drawOrder::ConsoleClass |
+| 0x0056A382 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.drawOrder::setArgFromString |
+| 0x0056A691 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.drawOrder::ConsoleClass |
+| 0x0056A799 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.drawOrder::setArgFromString |
+| 0x0056A80E | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.textureName::ConsoleClass |
+| 0x0056A88B | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.textureName::executeObjectMethod |
+| 0x0056A903 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.textureName::setArgFromString |
+| 0x0056A978 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.textureName::ConsoleClass |
+| 0x0056A9F5 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.animationEnable::isObjectActive; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.animationFrameCount::isObjectActive; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.animationFrameCountX::isObjectActive; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.animationFrameHeight::isObjectActive; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.animationFrameWidth::isObjectActive; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.animationPlayOnce::isObjectActive; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.animationRandomizedStartFrame::isObjectActive; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.animationSpeed::isObjectActive; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.pivotOffset::isObjectActive; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.randomRotation::isObjectActive; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.randomRotationSpeed::isObjectActive; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.rotationSpeed::isObjectActive; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.selfShadowIntensity::isObjectActive; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.setAnimationFrameHeightRelative::isObjectActive; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.setAnimationFrameWidthRelative::isObjectActive; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.textureName::isObjectActive |
+| 0x0056AA07 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.textureName::executeObjectMethod |
+| 0x0056AA7F | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.textureName::setArgFromString |
+| 0x0056AAF4 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.textureName::ConsoleClass |
+| 0x0056AB83 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.textureName::executeObjectMethod |
+| 0x0056ABFB | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.textureName::setArgFromString |
+| 0x0056AFAC | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.geometry::ConsoleClass |
+| 0x0056B029 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.geometry::executeObjectMethod |
+| 0x0056B0A7 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.geometry::setArgFromString |
+| 0x0056B29E | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.animationEnable::ConsoleClass |
+| 0x0056B30F | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.animationEnable::setArgFromString |
+| 0x0056B35C | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.animationEnable::executeObjectMethod |
+| 0x0056B3BB | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.animationPlayOnce::ConsoleClass |
+| 0x0056B42C | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.animationPlayOnce::setArgFromString |
+| 0x0056B479 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.animationPlayOnce::executeObjectMethod |
+| 0x0056B4D8 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.animationSpeed::ConsoleClass |
+| 0x0056B549 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.animationSpeed::setArgFromString |
+| 0x0056B596 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.animationSpeed::executeObjectMethod |
+| 0x0056B811 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.setAnimationFrameWidthRelative::ConsoleClass |
+| 0x0056B882 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.setAnimationFrameWidthRelative::setArgFromString |
+| 0x0056B8CF | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.setAnimationFrameWidthRelative::executeObjectMethod |
+| 0x0056B8FA | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.setAnimationFrameHeightRelative::ConsoleClass |
+| 0x0056B96B | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.setAnimationFrameHeightRelative::setArgFromString |
+| 0x0056B9B8 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.setAnimationFrameHeightRelative::executeObjectMethod |
+| 0x0056B9E3 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.animationRandomizedStartFrame::ConsoleClass |
+| 0x0056BA54 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.animationRandomizedStartFrame::setArgFromString |
+| 0x0056BAA1 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.animationRandomizedStartFrame::executeObjectMethod |
+| 0x0056BB00 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.animationFrameCount::ConsoleClass |
+| 0x0056BB71 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.animationFrameCount::setArgFromString |
+| 0x0056BC12 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.animationFrameCountX::ConsoleClass |
+| 0x0056BC83 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.animationFrameCountX::setArgFromString |
+| 0x0056BD24 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.animationEnable::ConsoleClass |
+| 0x0056BD95 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.animationEnable::setArgFromString |
+| 0x0056BDE2 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.animationEnable::executeObjectMethod |
+| 0x0056BE41 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.animationSpeed::ConsoleClass |
+| 0x0056BEB2 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.animationSpeed::setArgFromString |
+| 0x0056BEFF | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.animationSpeed::executeObjectMethod |
+| 0x0056C17A | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.setAnimationFrameWidthRelative::ConsoleClass |
+| 0x0056C1EB | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.setAnimationFrameWidthRelative::setArgFromString |
+| 0x0056C238 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.setAnimationFrameWidthRelative::executeObjectMethod |
+| 0x0056C263 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.setAnimationFrameHeightRelative::ConsoleClass |
+| 0x0056C2D4 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.setAnimationFrameHeightRelative::setArgFromString |
+| 0x0056C321 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.setAnimationFrameHeightRelative::executeObjectMethod |
+| 0x0056C34C | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.animationFrameCount::ConsoleClass |
+| 0x0056C3BD | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.animationFrameCount::setArgFromString |
+| 0x0056C40A | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.animationFrameCount::executeObjectMethod |
+| 0x0056C45E | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.animationFrameCountX::ConsoleClass |
+| 0x0056C4CF | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.animationFrameCountX::setArgFromString |
+| 0x0056C51C | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.animationFrameCountX::executeObjectMethod |
+| 0x0056C570 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.animationEnable::ConsoleClass |
+| 0x0056C5E1 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.animationEnable::setArgFromString |
+| 0x0056C62E | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.animationEnable::executeObjectMethod |
+| 0x0056C68D | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.animationPlayOnce::ConsoleClass |
+| 0x0056C6FE | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.animationPlayOnce::setArgFromString |
+| 0x0056C74B | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.animationPlayOnce::executeObjectMethod |
+| 0x0056C7AA | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.animationSpeed::ConsoleClass |
+| 0x0056C81B | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.animationSpeed::setArgFromString |
+| 0x0056C868 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.animationSpeed::executeObjectMethod |
+| 0x0056CAE3 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.setAnimationFrameWidthRelative::ConsoleClass |
+| 0x0056CB54 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.setAnimationFrameWidthRelative::setArgFromString |
+| 0x0056CBA1 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.setAnimationFrameWidthRelative::executeObjectMethod |
+| 0x0056CBCC | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.setAnimationFrameHeightRelative::ConsoleClass |
+| 0x0056CC3D | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.setAnimationFrameHeightRelative::setArgFromString |
+| 0x0056CC8A | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.setAnimationFrameHeightRelative::executeObjectMethod |
+| 0x0056CCB5 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.animationRandomizedStartFrame::ConsoleClass |
+| 0x0056CD26 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.animationRandomizedStartFrame::setArgFromString |
+| 0x0056CD73 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.animationRandomizedStartFrame::executeObjectMethod |
+| 0x0056CDD2 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.animationFrameCount::ConsoleClass |
+| 0x0056CE43 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.animationFrameCount::setArgFromString |
+| 0x0056CE90 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.animationFrameCount::executeObjectMethod |
+| 0x0056CEE4 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.animationFrameCountX::ConsoleClass |
+| 0x0056CF55 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.animationFrameCountX::setArgFromString |
+| 0x0056CFA2 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.animationFrameCountX::executeObjectMethod |
+| 0x0056CFF6 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.timeToLive::ConsoleClass |
+| 0x0056D067 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.timeToLive::setArgFromString |
+| 0x0056DEF2 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.selfShadowIntensity::ConsoleClass |
+| 0x0056DF63 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.selfShadowIntensity::setArgFromString |
+| 0x0056DFB0 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.selfShadowIntensity::executeObjectMethod |
+| 0x0056E007 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.selfShadowIntensity::ConsoleClass |
+| 0x0056E078 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.selfShadowIntensity::setArgFromString |
+| 0x0056E0C5 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.selfShadowIntensity::executeObjectMethod |
+| 0x0056E437 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.randomSize::ConsoleClass |
+| 0x0056E4A8 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.randomSize::setArgFromString |
+| 0x0056E4F5 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.randomSize::executeObjectMethod |
+| 0x0056E8E5 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.randomRotationSpeed::ConsoleClass |
+| 0x0056E96A | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.randomRotationSpeed::setArgFromString |
+| 0x0056E9DD | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.randomRotationSpeed::executeObjectMethod |
+| 0x0056EA77 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.rotationSpeed::ConsoleClass |
+| 0x0056EAFC | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.rotationSpeed::setArgFromString |
+| 0x0056EB6F | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.rotationSpeed::executeObjectMethod |
+| 0x0056EC09 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.randomRotationSpeed::ConsoleClass |
+| 0x0056EC8E | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.randomRotationSpeed::setArgFromString |
+| 0x0056ED01 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.randomRotationSpeed::executeObjectMethod |
+| 0x0056ED9B | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.rotationSpeed::ConsoleClass |
+| 0x0056EE20 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.rotationSpeed::setArgFromString |
+| 0x0056EE93 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.rotationSpeed::executeObjectMethod |
+| 0x0056EF2D | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.randomRotationSpeed::ConsoleClass |
+| 0x0056EF9E | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.randomRotationSpeed::setArgFromString |
+| 0x0056EFEB | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.randomRotationSpeed::executeObjectMethod |
+| 0x0056F042 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.rotationSpeed::ConsoleClass |
+| 0x0056F0B3 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.rotationSpeed::setArgFromString |
+| 0x0056F100 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.rotationSpeed::executeObjectMethod |
+| 0x0056F157 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.randomRotation::ConsoleClass |
+| 0x0056F1DC | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.randomRotation::setArgFromString |
+| 0x0056F24F | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.randomRotation::executeObjectMethod |
+| 0x0056F2E9 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.randomRotation::ConsoleClass |
+| 0x0056F36E | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.randomRotation::setArgFromString |
+| 0x0056F3E1 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.randomRotation::executeObjectMethod |
+| 0x0056F47B | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.randomRotationSpeed::ConsoleClass |
+| 0x0056F4EC | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.randomRotationSpeed::setArgFromString |
+| 0x0056F539 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.randomRotationSpeed::executeObjectMethod |
+| 0x0056F590 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.rotationSpeed::ConsoleClass |
+| 0x0056F601 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.rotationSpeed::setArgFromString |
+| 0x0056F64E | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.rotationSpeed::executeObjectMethod |
+| 0x0056F6A5 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.randomRotation::ConsoleClass |
+| 0x0056F716 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.randomRotation::setArgFromString |
+| 0x0056F763 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.randomRotation::executeObjectMethod |
+| 0x0056F7BA | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.pivotOffset::ConsoleClass |
+| 0x0056F83A | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.pivotOffset::setArgFromString |
+| 0x0056F8A5 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.pivotOffset::executeObjectMethod |
+| 0x0056F91A | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.randomRotation::ConsoleClass |
+| 0x0056F98B | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.randomRotation::setArgFromString |
+| 0x0056F9D8 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.randomRotation::executeObjectMethod |
+| 0x0056FA2F | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.pivotOffset::ConsoleClass |
+| 0x0056FAAF | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.pivotOffset::setArgFromString |
+| 0x0056FB1A | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.pivotOffset::executeObjectMethod |
+| 0x005712B8 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.timeToLive::ConsoleClass |
+| 0x00571357 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.timeToLive::executeObjectMethod |
+| 0x005713CB | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.timeToLive::setArgFromString |
+| 0x005718B8 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.startAtCreation::ConsoleClass |
+| 0x00571929 | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.startAtCreation::setArgFromString |
+| 0x0057620A | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.lodDistance::ConsoleClass |
+| 0x0057627B | reviewed-generated: generated; (no file); ; console-source: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp; objectTemplate.lodDistance::setArgFromString |
 | 0x005780B7 | name-map: generated; Code/BF2/Game/Objects/Vehicle/ModuleWorldObjTemplVehicle.cpp; __static_initialization_and_destruction_0(int, int); console-source: done; Code/BF2/Game/Objects/Vehicle/ModuleWorldObjTemplVehicle.cpp; objectTemplate.setHeatBarType::ConsoleClass |
 | 0x00578329 | console-source: done; Code/BF2/Game/Objects/Vehicle/ModuleWorldObjTemplVehicle.cpp; objectTemplate.accumulate::ConsoleClass; review: chosen; Code/BF2/Game/Objects/Vehicle/ModuleWorldObjTemplVehicle.cpp;  |
 | 0x0057839A | name-map: done; Code/BF2/Game/Objects/Vehicle/ModuleWorldObjTemplVehicle.cpp; dice::hfe::world::(anonymous namespace)::ConsoleClass76::setArgFromString(int, std::string const&); console-source: done; Code/BF2/Game/Objects/Vehicle/ModuleWorldObjTemplVehicle.cpp; objectTemplate.accumulate::setArgFromString; review: chosen; Code/BF2/Game/Objects/Vehicle/ModuleWorldObjTemplVehicle.cpp;  |
@@ -1968,12 +1966,9 @@ Rows classified without a source file are excluded.
 | 0x008342C0 | reviewed-generated: generated; (no file); ; pe-citation: done; Code/BF2/External/BFMeme/OperatorData.cpp; OperatorData::getObjectSize; pe-citation: done; Code/BF2/External/BFMeme/TimedActionNodes.cpp; CullEventTimeoutActionNode::getObjectSize; pe-citation: done; Code/BF2/External/BFMeme/TranslateNode.cpp; TranslateNode::getObjectSize; pe-citation: done; Code/BF2/Menu/BfMenuEffects.cpp; BfMultiplyColorEffect2::getObjectSize; pe-citation: done; Code/BF2/Menu/VariablePictureNode.cpp; VariablePictureNode::getObjectSize |
 | 0x00834A10 | reviewed-generated: generated; (no file); ; pe-citation: done; Code/BF2/External/BFMeme/PointerActions.cpp; LockPointerAction::getObjectSize; pe-citation: done; Code/BF2/External/BFMeme/PointerActions.cpp; PlayerInputIndexData::getObjectSize; pe-citation: done; Code/BF2/External/BFMeme/TranslateNode.cpp; ClipNode::getObjectSize; pe-citation: done; Code/BF2/External/BFMeme/VariableActions.cpp; ToggleVariableAction::getObjectSize; pe-citation: done; Code/BF2/Menu/BfGameMenu/BfListBoxNode.cpp; BfListBoxNode::getObjectSize |
 | 0x0083DA00 | pe-citation: done; Code/BF2/Game/Objects/Game/UAVVehicleMath.h; turnRatePE; kind-lib: library; (no file);  |
-| 0x0084376F | init-table: generated; (no file); ; pe-citation: done; Code/BF2/Game/Module.cpp; squadManager |
-| 0x0084381D | init-table: generated; (no file); ; pe-citation: done; Code/BF2/Game/Main/BF2RenderConsole.cpp; renderer |
-| 0x0084385D | init-table: generated; (no file); ; pe-citation: done; Code/BF2/Game/Module.cpp; pythonHost |
-| 0x00844418 | init-table: generated; (no file); ; review: done; Code/BF2/Game/GameServer/BanListConsole.cpp;  |
+| 0x00844418 | init-table: generated; (no file); ; review: done; Code/BF2/Game/GameLogic/GameLogicConsole.cpp;  |
 | 0x0084E96C | init-table: generated; (no file); ; pe-citation: done; Code/BF2/Game/Objects/Base/ModuleWorldObjTemplBase.cpp; animatedUVTranslation |
-| 0x00850082 | init-table: generated; (no file); ; review: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFxParticles.cpp;  |
+| 0x00850082 | init-table: generated; (no file); ; review: done; Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp;  |
 | 0x0085FBA9 | init-table: generated; (no file); ; review: done; Code/BF2/IO/Network/NetworkConsole.cpp;  |
 | 0x0085FCB6 | init-table: generated; (no file); ; review: done; Code/BF2/Physics/HeightmapConsole.cpp;  |
 | 0x00861542 | init-table: generated; (no file); ; review: done; Code/BF2/Scene/Object/ObjectManagerConsole.cpp;  |

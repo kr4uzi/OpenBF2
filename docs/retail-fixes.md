@@ -590,6 +590,25 @@ Each entry is a heading that names the fix, followed by these fields:
 
 ## Client and server
 
+### Collision checks skip unopened report files
+
+- **Retail:** `CollisionCheck.checkStaticCollisionMeshes` constructs a default `io::File`
+  without opening it, then writes each checked mesh report and a final summary. The writes
+  are unguarded at Linux ia-32 `0x0858236D` / `0x0858250F`, dedicated PE
+  `0x00480A61` / `0x00480B72`, and `BF2.exe` `0x00536D55` / `0x00536E00`.
+  `File::write` dereferences the null stream (ELF `0x08435982`, dedicated PE
+  `0x00660345` / `0x00660356`, client `0x006ACF05` / `0x006ACF16`), so even
+  an empty map crashes when the summary is written.
+- **OpenBF2:** Skips each write while the file is not open. The command still runs its
+  collision checks, formats its diagnostics and submits its lines and labels. A console
+  diagnostic must not take the program down. The missing-LOD abort remains unchanged.
+- **Applies to:** Client and server; all platforms containing the command.
+- **Retail clients:** Only this local diagnostic's unopened-file writes differ. Network
+  messages, collision simulation, content formats and client/server session behavior do
+  not change; unmodified retail clients and servers are unaffected.
+- **Source:** `Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp`;
+  fixture `Code/Tests/console_collision_check_runtime.h`.
+
 ### Windows computer names keep all 15 characters
 
 - **Retail:** `GetComputerNameA` receives capacity 15 (`BF2.exe` `0x004C4717`,

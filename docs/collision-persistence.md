@@ -91,12 +91,12 @@ undirected triangle edge. Every use after the second produces a diagnostic and, 
 static-primitive creator exists, a red world-space line and an object-name label. The maximum
 label height starts at `FLT_MIN`, so an entirely negative mesh retains that positive minimum.
 
-The ELF body at `0x08581BF0` also retains two failure paths: a selected object without the
-requested collision LOD aborts, and the output `File` is never opened. Its first write
-dereferences the null stream, including the final summary write when no objects qualify.
-Recovering the command preserves these defects; the command does not successfully write a report.
-The console fixture observes edge counting, transform order, map-copy lifetime and the label
-before checking that the unopened-file fault occurs in a child process.
+The ELF body at `0x08581BF0` aborts when a selected object lacks the requested collision LOD.
+It also writes an unopened output `File`, dereferencing a null stream even for the summary
+when no objects qualify. The [retail fix](retail-fixes.md#collision-checks-skip-unopened-report-files)
+guards only those writes; the command still does not produce a report file. The console
+fixture observes edge counting, transform order, map-copy lifetime and the label, then
+checks that both a populated check and the empty-map summary return in a child process.
 
 `CollisionMeshTemplate::createDebugMesh` and `extractAdjacencyFromDebugMesh` are members;
 their face-color vector is passed by value. Debug resources carry the attested opaque

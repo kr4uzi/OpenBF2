@@ -6,6 +6,7 @@ Pass --sanitize for AddressSanitizer. No game, window, input hardware or audio d
 """
 import json
 from pathlib import Path
+import re
 import shlex
 import subprocess
 import sys
@@ -36,6 +37,19 @@ for source in sources + [None]:
         path = Path(__file__).with_name("runtime.cpp")
         command = base[:]
         command[-1] = str(path)
+    if source == "IO/Module.cpp":
+        # [TEMP] Select only the attested input slice of the consolidated production TU.
+        # Reflection/file/settings bindings need unrelated services this fixture does not model.
+        raw = path.read_text()
+        helpers = raw[raw.index("// IO/Module.cpp:"):raw.index("// ELF 0x08504765:")]
+        start = raw.index('BF2_CONSOLE_OBJECT("InputDevices", 1, 0)', raw.index("// Static declarations"))
+        end = raw.index('BF2_CONSOLE_OBJECT("fileManager", 2, 0)', start)
+        selected = helpers + '\nnamespace dice { namespace hfe { namespace io {\n' + raw[start:end] + '\n} } }\n'
+        selected = re.sub(r'(#include\s*)"([^"]+)"',
+                          lambda m: m[1] + '"' + str((path.parent / m[2]).resolve()) + '"', selected)
+        selected_path = out / "input_console.cpp"
+        selected_path.write_text("// [TEMP] Verbatim production input helpers and registrations only.\n" + selected)
+        command[command.index(str(path))] = str(selected_path)
     obj = out / (path.stem + ".o")
     command[command.index("-o") + 1] = str(obj)
     if sanitize:
@@ -45,4 +59,4 @@ for source in sources + [None]:
 exe = out / "control_maps_check"
 link_flags = ["-fsanitize=address"] if sanitize else []
 subprocess.run([compiler, *link_flags, "-Wl,-dead_strip", *objects, "-o", str(exe)], check=True)
-subprocess.run([str(exe), str(out / "Controls.con")], check=True)
+subprocess.run([str(exe), str(out / "Controls.con"), "+noSound", "1"], check=True)
