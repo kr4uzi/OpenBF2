@@ -1,0 +1,202 @@
+{"meta":{"container":"localhost/bf2-retail-i386:1","dice_py_sha256":"5ada3455f6e2a4db163234cec9beb04f2c52e5991b78ab4abd6b5c84551b8129","format":1,"generator":"tools/retail_reference/scenario_server.py","image":"bf2","image_sha256":"375142257fd35ccef948701755ec133015251664eb8bdf8b5c1ef0b95379d675","network":"none","ports":[16890,29911],"scenario_sha256":{"maplist.con":"933f515829a135c82f81f411fb18fafb0b17f07de64b58ec57191c958efb1ecf","query.py":"b83ee745b663e74cafa7cd17c27751bd2f9d8c65e4ef19a2fe7dd5970d059f5d","rr_open1.py":"453d8b75ea0b892d5ec720d5311105cc3cb3ba923308e7a8fd7c8374e84b448c","serversettings.con":"84d2d71e70f97a96210287d9bd1be72eed673efbc8ffe038eb2345c1e5ea6bba"},"server":"retail","suite":"server_scenario","variant":"open1"}}
+{"id":"boot/admin/init","kind":"admin","name":"init","suite":"scenario","value":0}
+{"id":"boot.commands/stage/boot","kind":"stage","name":"boot","suite":"scenario","value":"commands"}
+{"id":"boot.commands/rcon/renderer.listScreenModes","kind":"rcon","name":"renderer.listScreenModes","suite":"scenario","value":"Unknown object or method!\n"}
+{"id":"boot.commands/rcon/renderer.screenMode","kind":"rcon","name":"renderer.screenMode","suite":"scenario","value":"Unknown object or method!\n"}
+{"id":"boot.commands/rcon/combatAreaManager.damage","kind":"rcon","name":"combatAreaManager.damage","suite":"scenario","value":"Unknown object or method!\n"}
+{"id":"boot.commands/rcon/combatAreaManager.addVehicleDamage 0 0.5","kind":"rcon","name":"combatAreaManager.addVehicleDamage 0 0.5","suite":"scenario","value":"Unknown object or method!\n"}
+{"id":"boot.commands/rcon/combatAreaManager.addVehicleTimer 0 0.5","kind":"rcon","name":"combatAreaManager.addVehicleTimer 0 0.5","suite":"scenario","value":"Unknown object or method!\n"}
+{"id":"boot.commands/rcon/objectTemplate.accumulate","kind":"rcon","name":"objectTemplate.accumulate","suite":"scenario","value":"Unknown object or method!\n"}
+{"id":"boot.commands/rcon/objectTemplate.remoteEngineInput","kind":"rcon","name":"objectTemplate.remoteEngineInput","suite":"scenario","value":"Unknown object or method!\n"}
+{"id":"boot.commands/rcon/objectTemplate.animation.loopingFire","kind":"rcon","name":"objectTemplate.animation.loopingFire","suite":"scenario","value":"Unknown object or method!\n"}
+{"id":"boot.commands/status/gameStatus","kind":"status","name":"gameStatus","suite":"scenario","value":3}
+{"id":"boot.commands/status/gameStatus#2","kind":"status","name":"gameStatus","suite":"scenario","value":1}
+{"id":"boot.commands/params/open1","kind":"params","name":"open1","suite":"scenario","value":["1","0"]}
+{"id":"map1.commands/stage/map1","kind":"stage","name":"map1","suite":"scenario","value":"commands"}
+{"id":"map1.commands/rcon/pb_sv_ver","kind":"rcon","name":"pb_sv_ver","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/PB_SV_VER","kind":"rcon","name":"PB_SV_VER","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/pb_cl_ver","kind":"rcon","name":"pb_cl_ver","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/pb_","kind":"rcon","name":"pb_","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/pb","kind":"rcon","name":"pb","suite":"scenario","value":"Wrong syntax!\n"}
+{"id":"map1.commands/rcon/pbsv_ver","kind":"rcon","name":"pbsv_ver","suite":"scenario","value":"Wrong syntax!\n"}
+{"id":"map1.commands/rcon/pb_sv_","kind":"rcon","name":"pb_sv_","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/renderer.listScreenModes","kind":"rcon","name":"renderer.listScreenModes","suite":"scenario","value":"Unknown object or method!\n"}
+{"id":"map1.commands/rcon/renderer.listScreenModes extra","kind":"rcon","name":"renderer.listScreenModes extra","suite":"scenario","value":"Unknown object or method!\n"}
+{"id":"map1.commands/rcon/renderer.screenMode","kind":"rcon","name":"renderer.screenMode","suite":"scenario","value":"Unknown object or method!\n"}
+{"id":"map1.commands/rcon/renderer.screenMode 1","kind":"rcon","name":"renderer.screenMode 1","suite":"scenario","value":"Unknown object or method!\n"}
+{"id":"map1.commands/rcon/renderer.screenMode#2","kind":"rcon","name":"renderer.screenMode","suite":"scenario","value":"Unknown object or method!\n"}
+{"id":"map1.commands/rcon/combatAreaManager.use","kind":"rcon","name":"combatAreaManager.use","suite":"scenario","value":"Too few arguments, the min no of arguments is 1!\n"}
+{"id":"map1.commands/rcon/combatAreaManager.damage","kind":"rcon","name":"combatAreaManager.damage","suite":"scenario","value":"20\n"}
+{"id":"map1.commands/rcon/combatAreaManager.timeAllowedOutside","kind":"rcon","name":"combatAreaManager.timeAllowedOutside","suite":"scenario","value":"10\n"}
+{"id":"map1.commands/rcon/combatAreaManager.addVehicleDamage 0 0.5","kind":"rcon","name":"combatAreaManager.addVehicleDamage 0 0.5","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/combatAreaManager.addVehicleDamage 1 2","kind":"rcon","name":"combatAreaManager.addVehicleDamage 1 2","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/combatAreaManager.addVehicleDamage Land 1","kind":"rcon","name":"combatAreaManager.addVehicleDamage Land 1","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/combatAreaManager.addVehicleDamage VCAir 1.5","kind":"rcon","name":"combatAreaManager.addVehicleDamage VCAir 1.5","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/combatAreaManager.addVehicleDamage Helicopter -1","kind":"rcon","name":"combatAreaManager.addVehicleDamage Helicopter -1","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/combatAreaManager.addVehicleDamage Sea 0","kind":"rcon","name":"combatAreaManager.addVehicleDamage Sea 0","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/combatAreaManager.addVehicleDamage NoVehicleCategory 3","kind":"rcon","name":"combatAreaManager.addVehicleDamage NoVehicleCategory 3","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/combatAreaManager.addVehicleDamage VCNoVehicleCategory 3","kind":"rcon","name":"combatAreaManager.addVehicleDamage VCNoVehicleCategory 3","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/combatAreaManager.addVehicleDamage 4 1","kind":"rcon","name":"combatAreaManager.addVehicleDamage 4 1","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/combatAreaManager.addVehicleDamage 99 1","kind":"rcon","name":"combatAreaManager.addVehicleDamage 99 1","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/combatAreaManager.addVehicleDamage -1 1","kind":"rcon","name":"combatAreaManager.addVehicleDamage -1 1","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/combatAreaManager.addVehicleDamage land 1","kind":"rcon","name":"combatAreaManager.addVehicleDamage land 1","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/combatAreaManager.addVehicleDamage abc 1","kind":"rcon","name":"combatAreaManager.addVehicleDamage abc 1","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/combatAreaManager.addVehicleDamage 0 abc","kind":"rcon","name":"combatAreaManager.addVehicleDamage 0 abc","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/combatAreaManager.addVehicleDamage 0 1e40","kind":"rcon","name":"combatAreaManager.addVehicleDamage 0 1e40","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/combatAreaManager.addVehicleDamage 0","kind":"rcon","name":"combatAreaManager.addVehicleDamage 0","suite":"scenario","value":"Too few arguments, the min no of arguments is 2!\n"}
+{"id":"map1.commands/rcon/combatAreaManager.addVehicleDamage 0 1 2","kind":"rcon","name":"combatAreaManager.addVehicleDamage 0 1 2","suite":"scenario","value":"Too many arguments, the max no of arguments is 2!\n"}
+{"id":"map1.commands/rcon/combatAreaManager.addVehicleDamage","kind":"rcon","name":"combatAreaManager.addVehicleDamage","suite":"scenario","value":"Too few arguments, the min no of arguments is 2!\n"}
+{"id":"map1.commands/rcon/combatAreaManager.addVehicleTimer 0 0.5","kind":"rcon","name":"combatAreaManager.addVehicleTimer 0 0.5","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/combatAreaManager.addVehicleTimer 1 2","kind":"rcon","name":"combatAreaManager.addVehicleTimer 1 2","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/combatAreaManager.addVehicleTimer Land 1","kind":"rcon","name":"combatAreaManager.addVehicleTimer Land 1","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/combatAreaManager.addVehicleTimer VCAir 1.5","kind":"rcon","name":"combatAreaManager.addVehicleTimer VCAir 1.5","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/combatAreaManager.addVehicleTimer Helicopter -1","kind":"rcon","name":"combatAreaManager.addVehicleTimer Helicopter -1","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/combatAreaManager.addVehicleTimer Sea 0","kind":"rcon","name":"combatAreaManager.addVehicleTimer Sea 0","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/combatAreaManager.addVehicleTimer NoVehicleCategory 3","kind":"rcon","name":"combatAreaManager.addVehicleTimer NoVehicleCategory 3","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/combatAreaManager.addVehicleTimer VCNoVehicleCategory 3","kind":"rcon","name":"combatAreaManager.addVehicleTimer VCNoVehicleCategory 3","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/combatAreaManager.addVehicleTimer 4 1","kind":"rcon","name":"combatAreaManager.addVehicleTimer 4 1","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/combatAreaManager.addVehicleTimer 99 1","kind":"rcon","name":"combatAreaManager.addVehicleTimer 99 1","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/combatAreaManager.addVehicleTimer -1 1","kind":"rcon","name":"combatAreaManager.addVehicleTimer -1 1","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/combatAreaManager.addVehicleTimer land 1","kind":"rcon","name":"combatAreaManager.addVehicleTimer land 1","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/combatAreaManager.addVehicleTimer abc 1","kind":"rcon","name":"combatAreaManager.addVehicleTimer abc 1","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/combatAreaManager.addVehicleTimer 0 abc","kind":"rcon","name":"combatAreaManager.addVehicleTimer 0 abc","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/combatAreaManager.addVehicleTimer 0 1e40","kind":"rcon","name":"combatAreaManager.addVehicleTimer 0 1e40","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/combatAreaManager.addVehicleTimer 0","kind":"rcon","name":"combatAreaManager.addVehicleTimer 0","suite":"scenario","value":"Too few arguments, the min no of arguments is 2!\n"}
+{"id":"map1.commands/rcon/combatAreaManager.addVehicleTimer 0 1 2","kind":"rcon","name":"combatAreaManager.addVehicleTimer 0 1 2","suite":"scenario","value":"Too many arguments, the max no of arguments is 2!\n"}
+{"id":"map1.commands/rcon/combatAreaManager.addVehicleTimer","kind":"rcon","name":"combatAreaManager.addVehicleTimer","suite":"scenario","value":"Too few arguments, the min no of arguments is 2!\n"}
+{"id":"map1.commands/rcon/combatAreaManager.damage#2","kind":"rcon","name":"combatAreaManager.damage","suite":"scenario","value":"20\n"}
+{"id":"map1.commands/rcon/combatAreaManager.timeAllowedOutside#2","kind":"rcon","name":"combatAreaManager.timeAllowedOutside","suite":"scenario","value":"10\n"}
+{"id":"map1.commands/rcon/objectTemplate.accumulate","kind":"rcon","name":"objectTemplate.accumulate","suite":"scenario","value":"Unknown object or method!\n"}
+{"id":"map1.commands/rcon/objectTemplate.remoteEngineInput","kind":"rcon","name":"objectTemplate.remoteEngineInput","suite":"scenario","value":"Unknown object or method!\n"}
+{"id":"map1.commands/rcon/objectTemplate.animation.loopingFire","kind":"rcon","name":"objectTemplate.animation.loopingFire","suite":"scenario","value":"Unknown object or method!\n"}
+{"id":"map1.commands/rcon/ObjectTemplate.create GenericFireArm rr_open_gun","kind":"rcon","name":"ObjectTemplate.create GenericFireArm rr_open_gun","normalised":["object address"],"suite":"scenario","value":"*"}
+{"id":"map1.commands/rcon/objectTemplate.accumulate#2","kind":"rcon","name":"objectTemplate.accumulate","suite":"scenario","value":"Unknown object or method!\n"}
+{"id":"map1.commands/rcon/objectTemplate.accumulate 1","kind":"rcon","name":"objectTemplate.accumulate 1","suite":"scenario","value":"Unknown object or method!\n"}
+{"id":"map1.commands/rcon/objectTemplate.remoteEngineInput#2","kind":"rcon","name":"objectTemplate.remoteEngineInput","suite":"scenario","value":"Unknown object or method!\n"}
+{"id":"map1.commands/rcon/objectTemplate.remoteEngineInput 3","kind":"rcon","name":"objectTemplate.remoteEngineInput 3","suite":"scenario","value":"Unknown object or method!\n"}
+{"id":"map1.commands/rcon/objectTemplate.animation.loopingFire#2","kind":"rcon","name":"objectTemplate.animation.loopingFire","suite":"scenario","value":"Unknown object or method!\n"}
+{"id":"map1.commands/rcon/objectTemplate.animation.loopingFire 1","kind":"rcon","name":"objectTemplate.animation.loopingFire 1","suite":"scenario","value":"Unknown object or method!\n"}
+{"id":"map1.commands/rcon/ObjectTemplate.createComponent DefaultAnimationComp","kind":"rcon","name":"ObjectTemplate.createComponent DefaultAnimationComp","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/objectTemplate.animation.loopingFire#3","kind":"rcon","name":"objectTemplate.animation.loopingFire","suite":"scenario","value":"0\n"}
+{"id":"map1.commands/rcon/objectTemplate.animation.loopingFire 1#2","kind":"rcon","name":"objectTemplate.animation.loopingFire 1","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/objectTemplate.animation.loopingFire#4","kind":"rcon","name":"objectTemplate.animation.loopingFire","suite":"scenario","value":"1\n"}
+{"id":"map1.commands/rcon/objectTemplate.animation.loopingFire 0","kind":"rcon","name":"objectTemplate.animation.loopingFire 0","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/objectTemplate.animation.loopingFire#5","kind":"rcon","name":"objectTemplate.animation.loopingFire","suite":"scenario","value":"0\n"}
+{"id":"map1.commands/rcon/objectTemplate.animation.loopingFire 0.5","kind":"rcon","name":"objectTemplate.animation.loopingFire 0.5","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/objectTemplate.animation.loopingFire#6","kind":"rcon","name":"objectTemplate.animation.loopingFire","suite":"scenario","value":"1\n"}
+{"id":"map1.commands/rcon/objectTemplate.animation.loopingFire 2","kind":"rcon","name":"objectTemplate.animation.loopingFire 2","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/objectTemplate.animation.loopingFire#7","kind":"rcon","name":"objectTemplate.animation.loopingFire","suite":"scenario","value":"1\n"}
+{"id":"map1.commands/rcon/objectTemplate.animation.loopingFire -1","kind":"rcon","name":"objectTemplate.animation.loopingFire -1","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/objectTemplate.animation.loopingFire#8","kind":"rcon","name":"objectTemplate.animation.loopingFire","suite":"scenario","value":"1\n"}
+{"id":"map1.commands/rcon/objectTemplate.animation.loopingFire 1e-30","kind":"rcon","name":"objectTemplate.animation.loopingFire 1e-30","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/objectTemplate.animation.loopingFire#9","kind":"rcon","name":"objectTemplate.animation.loopingFire","suite":"scenario","value":"1\n"}
+{"id":"map1.commands/rcon/objectTemplate.animation.loopingFire -0","kind":"rcon","name":"objectTemplate.animation.loopingFire -0","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/objectTemplate.animation.loopingFire#10","kind":"rcon","name":"objectTemplate.animation.loopingFire","suite":"scenario","value":"0\n"}
+{"id":"map1.commands/rcon/objectTemplate.animation.loopingFire true","kind":"rcon","name":"objectTemplate.animation.loopingFire true","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/objectTemplate.animation.loopingFire#11","kind":"rcon","name":"objectTemplate.animation.loopingFire","suite":"scenario","value":"0\n"}
+{"id":"map1.commands/rcon/objectTemplate.animation.loopingFire abc","kind":"rcon","name":"objectTemplate.animation.loopingFire abc","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/objectTemplate.animation.loopingFire#12","kind":"rcon","name":"objectTemplate.animation.loopingFire","suite":"scenario","value":"0\n"}
+{"id":"map1.commands/rcon/objectTemplate.animation.loopingFire 0#2","kind":"rcon","name":"objectTemplate.animation.loopingFire 0","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/objectTemplate.animation.loopingFire#13","kind":"rcon","name":"objectTemplate.animation.loopingFire","suite":"scenario","value":"0\n"}
+{"id":"map1.commands/rcon/objectTemplate.animation.loopingFire 1 2","kind":"rcon","name":"objectTemplate.animation.loopingFire 1 2","suite":"scenario","value":"Properties only takes one argument!\n"}
+{"id":"map1.commands/rcon/objectTemplate.animation.loopingFire#14","kind":"rcon","name":"objectTemplate.animation.loopingFire","suite":"scenario","value":"0\n"}
+{"id":"map1.commands/rcon/ObjectTemplate.create Engine rr_open_engine","kind":"rcon","name":"ObjectTemplate.create Engine rr_open_engine","normalised":["object address"],"suite":"scenario","value":"*"}
+{"id":"map1.commands/rcon/objectTemplate.animation.loopingFire#15","kind":"rcon","name":"objectTemplate.animation.loopingFire","suite":"scenario","value":"Unknown object or method!\n"}
+{"id":"map1.commands/rcon/objectTemplate.accumulate#3","kind":"rcon","name":"objectTemplate.accumulate","suite":"scenario","value":"0\n"}
+{"id":"map1.commands/rcon/objectTemplate.accumulate 1#2","kind":"rcon","name":"objectTemplate.accumulate 1","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/objectTemplate.accumulate#4","kind":"rcon","name":"objectTemplate.accumulate","suite":"scenario","value":"1\n"}
+{"id":"map1.commands/rcon/objectTemplate.accumulate 0","kind":"rcon","name":"objectTemplate.accumulate 0","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/objectTemplate.accumulate#5","kind":"rcon","name":"objectTemplate.accumulate","suite":"scenario","value":"0\n"}
+{"id":"map1.commands/rcon/objectTemplate.accumulate 0.5","kind":"rcon","name":"objectTemplate.accumulate 0.5","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/objectTemplate.accumulate#6","kind":"rcon","name":"objectTemplate.accumulate","suite":"scenario","value":"0\n"}
+{"id":"map1.commands/rcon/objectTemplate.accumulate true","kind":"rcon","name":"objectTemplate.accumulate true","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/objectTemplate.accumulate#7","kind":"rcon","name":"objectTemplate.accumulate","suite":"scenario","value":"0\n"}
+{"id":"map1.commands/rcon/objectTemplate.accumulate 2","kind":"rcon","name":"objectTemplate.accumulate 2","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/objectTemplate.accumulate#8","kind":"rcon","name":"objectTemplate.accumulate","suite":"scenario","value":"0\n"}
+{"id":"map1.commands/rcon/objectTemplate.accumulate -1","kind":"rcon","name":"objectTemplate.accumulate -1","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/objectTemplate.accumulate#9","kind":"rcon","name":"objectTemplate.accumulate","suite":"scenario","value":"0\n"}
+{"id":"map1.commands/rcon/objectTemplate.accumulate abc","kind":"rcon","name":"objectTemplate.accumulate abc","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/objectTemplate.accumulate#10","kind":"rcon","name":"objectTemplate.accumulate","suite":"scenario","value":"0\n"}
+{"id":"map1.commands/rcon/objectTemplate.accumulate 1#3","kind":"rcon","name":"objectTemplate.accumulate 1","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/objectTemplate.accumulate#11","kind":"rcon","name":"objectTemplate.accumulate","suite":"scenario","value":"1\n"}
+{"id":"map1.commands/rcon/objectTemplate.accumulate 0 1","kind":"rcon","name":"objectTemplate.accumulate 0 1","suite":"scenario","value":"Properties only takes one argument!\n"}
+{"id":"map1.commands/rcon/objectTemplate.accumulate#12","kind":"rcon","name":"objectTemplate.accumulate","suite":"scenario","value":"1\n"}
+{"id":"map1.commands/rcon/objectTemplate.remoteEngineInput#3","kind":"rcon","name":"objectTemplate.remoteEngineInput","suite":"scenario","value":"64\n"}
+{"id":"map1.commands/rcon/objectTemplate.remoteEngineInput 5","kind":"rcon","name":"objectTemplate.remoteEngineInput 5","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/objectTemplate.remoteEngineInput#4","kind":"rcon","name":"objectTemplate.remoteEngineInput","suite":"scenario","value":"5\n"}
+{"id":"map1.commands/rcon/objectTemplate.remoteEngineInput 64","kind":"rcon","name":"objectTemplate.remoteEngineInput 64","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/objectTemplate.remoteEngineInput#5","kind":"rcon","name":"objectTemplate.remoteEngineInput","suite":"scenario","value":"64\n"}
+{"id":"map1.commands/rcon/objectTemplate.remoteEngineInput 65","kind":"rcon","name":"objectTemplate.remoteEngineInput 65","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/objectTemplate.remoteEngineInput#6","kind":"rcon","name":"objectTemplate.remoteEngineInput","suite":"scenario","value":"64\n"}
+{"id":"map1.commands/rcon/objectTemplate.remoteEngineInput -1","kind":"rcon","name":"objectTemplate.remoteEngineInput -1","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/objectTemplate.remoteEngineInput#7","kind":"rcon","name":"objectTemplate.remoteEngineInput","suite":"scenario","value":"0\n"}
+{"id":"map1.commands/rcon/objectTemplate.remoteEngineInput 0","kind":"rcon","name":"objectTemplate.remoteEngineInput 0","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/objectTemplate.remoteEngineInput#8","kind":"rcon","name":"objectTemplate.remoteEngineInput","suite":"scenario","value":"0\n"}
+{"id":"map1.commands/rcon/objectTemplate.remoteEngineInput 2.7","kind":"rcon","name":"objectTemplate.remoteEngineInput 2.7","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/objectTemplate.remoteEngineInput#9","kind":"rcon","name":"objectTemplate.remoteEngineInput","suite":"scenario","value":"2\n"}
+{"id":"map1.commands/rcon/objectTemplate.remoteEngineInput abc","kind":"rcon","name":"objectTemplate.remoteEngineInput abc","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/objectTemplate.remoteEngineInput#10","kind":"rcon","name":"objectTemplate.remoteEngineInput","suite":"scenario","value":"2\n"}
+{"id":"map1.commands/rcon/objectTemplate.remoteEngineInput 12","kind":"rcon","name":"objectTemplate.remoteEngineInput 12","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/objectTemplate.remoteEngineInput#11","kind":"rcon","name":"objectTemplate.remoteEngineInput","suite":"scenario","value":"12\n"}
+{"id":"map1.commands/rcon/objectTemplate.remoteEngineInput 2147483648","kind":"rcon","name":"objectTemplate.remoteEngineInput 2147483648","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/objectTemplate.remoteEngineInput#12","kind":"rcon","name":"objectTemplate.remoteEngineInput","suite":"scenario","value":"12\n"}
+{"id":"map1.commands/rcon/objectTemplate.remoteEngineInput 63 1","kind":"rcon","name":"objectTemplate.remoteEngineInput 63 1","suite":"scenario","value":"Properties only takes one argument!\n"}
+{"id":"map1.commands/rcon/objectTemplate.remoteEngineInput#13","kind":"rcon","name":"objectTemplate.remoteEngineInput","suite":"scenario","value":"12\n"}
+{"id":"map1.commands/rcon/ObjectTemplate.active rr_open_gun","kind":"rcon","name":"ObjectTemplate.active rr_open_gun","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/objectTemplate.animation.loopingFire#16","kind":"rcon","name":"objectTemplate.animation.loopingFire","suite":"scenario","value":"0\n"}
+{"id":"map1.commands/rcon/objectTemplate.accumulate#13","kind":"rcon","name":"objectTemplate.accumulate","suite":"scenario","value":"Unknown object or method!\n"}
+{"id":"map1.commands/rcon/objectTemplate.remoteEngineInput#14","kind":"rcon","name":"objectTemplate.remoteEngineInput","suite":"scenario","value":"Unknown object or method!\n"}
+{"id":"map1.commands/rcon/ObjectTemplate.active rr_open_engine","kind":"rcon","name":"ObjectTemplate.active rr_open_engine","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/objectTemplate.accumulate#14","kind":"rcon","name":"objectTemplate.accumulate","suite":"scenario","value":"1\n"}
+{"id":"map1.commands/rcon/objectTemplate.remoteEngineInput#15","kind":"rcon","name":"objectTemplate.remoteEngineInput","suite":"scenario","value":"12\n"}
+{"id":"map1.commands/rcon/objectTemplate.animation.loopingFire#17","kind":"rcon","name":"objectTemplate.animation.loopingFire","suite":"scenario","value":"Unknown object or method!\n"}
+{"id":"map1.commands/rcon/ObjectTemplate.create Engine rr_open_engine2","kind":"rcon","name":"ObjectTemplate.create Engine rr_open_engine2","normalised":["object address"],"suite":"scenario","value":"*"}
+{"id":"map1.commands/rcon/objectTemplate.accumulate 0#2","kind":"rcon","name":"objectTemplate.accumulate 0","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/objectTemplate.remoteEngineInput 7","kind":"rcon","name":"objectTemplate.remoteEngineInput 7","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/ObjectTemplate.active rr_open_engine#2","kind":"rcon","name":"ObjectTemplate.active rr_open_engine","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/objectTemplate.accumulate 1#4","kind":"rcon","name":"objectTemplate.accumulate 1","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/objectTemplate.remoteEngineInput 33","kind":"rcon","name":"objectTemplate.remoteEngineInput 33","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/ObjectTemplate.active rr_open_engine2","kind":"rcon","name":"ObjectTemplate.active rr_open_engine2","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/objectTemplate.accumulate#15","kind":"rcon","name":"objectTemplate.accumulate","suite":"scenario","value":"0\n"}
+{"id":"map1.commands/rcon/objectTemplate.remoteEngineInput#16","kind":"rcon","name":"objectTemplate.remoteEngineInput","suite":"scenario","value":"7\n"}
+{"id":"map1.commands/rcon/ObjectTemplate.active rr_open_engine#3","kind":"rcon","name":"ObjectTemplate.active rr_open_engine","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/objectTemplate.accumulate#16","kind":"rcon","name":"objectTemplate.accumulate","suite":"scenario","value":"1\n"}
+{"id":"map1.commands/rcon/objectTemplate.remoteEngineInput#17","kind":"rcon","name":"objectTemplate.remoteEngineInput","suite":"scenario","value":"33\n"}
+{"id":"map1.commands/rcon/ObjectTemplate.active rr_open_engine2#2","kind":"rcon","name":"ObjectTemplate.active rr_open_engine2","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/objectTemplate.accumulate#17","kind":"rcon","name":"objectTemplate.accumulate","suite":"scenario","value":"0\n"}
+{"id":"map1.commands/rcon/objectTemplate.remoteEngineInput#18","kind":"rcon","name":"objectTemplate.remoteEngineInput","suite":"scenario","value":"7\n"}
+{"id":"map1.commands/rcon/ObjectTemplate.create GenericFireArm rr_open_gun2","kind":"rcon","name":"ObjectTemplate.create GenericFireArm rr_open_gun2","normalised":["object address"],"suite":"scenario","value":"*"}
+{"id":"map1.commands/rcon/ObjectTemplate.createComponent DefaultAnimationComp#2","kind":"rcon","name":"ObjectTemplate.createComponent DefaultAnimationComp","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/objectTemplate.animation.loopingFire 1#3","kind":"rcon","name":"objectTemplate.animation.loopingFire 1","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/ObjectTemplate.active rr_open_gun#2","kind":"rcon","name":"ObjectTemplate.active rr_open_gun","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/objectTemplate.animation.loopingFire 0#3","kind":"rcon","name":"objectTemplate.animation.loopingFire 0","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/ObjectTemplate.active rr_open_gun2","kind":"rcon","name":"ObjectTemplate.active rr_open_gun2","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/objectTemplate.animation.loopingFire#18","kind":"rcon","name":"objectTemplate.animation.loopingFire","suite":"scenario","value":"1\n"}
+{"id":"map1.commands/rcon/ObjectTemplate.active rr_open_gun#3","kind":"rcon","name":"ObjectTemplate.active rr_open_gun","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/objectTemplate.animation.loopingFire#19","kind":"rcon","name":"objectTemplate.animation.loopingFire","suite":"scenario","value":"0\n"}
+{"id":"map1.commands/rcon/ObjectTemplate.active rr_open_gun2#2","kind":"rcon","name":"ObjectTemplate.active rr_open_gun2","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/objectTemplate.animation.loopingFire#20","kind":"rcon","name":"objectTemplate.animation.loopingFire","suite":"scenario","value":"1\n"}
+{"id":"map1.commands/rcon/ObjectTemplate.active rr_open_gun#4","kind":"rcon","name":"ObjectTemplate.active rr_open_gun","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/objectTemplate.animation.loopingFire 2#2","kind":"rcon","name":"objectTemplate.animation.loopingFire 2","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/objectTemplate.animation.loopingFire true#2","kind":"rcon","name":"objectTemplate.animation.loopingFire true","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/objectTemplate.animation.loopingFire#21","kind":"rcon","name":"objectTemplate.animation.loopingFire","suite":"scenario","value":"1\n"}
+{"id":"map1.commands/rcon/objectTemplate.animation.loopingFire 0#4","kind":"rcon","name":"objectTemplate.animation.loopingFire 0","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/objectTemplate.animation.loopingFire abc#2","kind":"rcon","name":"objectTemplate.animation.loopingFire abc","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/objectTemplate.animation.loopingFire#22","kind":"rcon","name":"objectTemplate.animation.loopingFire","suite":"scenario","value":"0\n"}
+{"id":"map1.commands/rcon/ObjectTemplate.active rr_open_engine#4","kind":"rcon","name":"ObjectTemplate.active rr_open_engine","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/objectTemplate.accumulate 1#5","kind":"rcon","name":"objectTemplate.accumulate 1","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/objectTemplate.accumulate abc#2","kind":"rcon","name":"objectTemplate.accumulate abc","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/objectTemplate.accumulate#18","kind":"rcon","name":"objectTemplate.accumulate","suite":"scenario","value":"1\n"}
+{"id":"map1.commands/rcon/objectTemplate.accumulate 0#3","kind":"rcon","name":"objectTemplate.accumulate 0","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/objectTemplate.accumulate abc#3","kind":"rcon","name":"objectTemplate.accumulate abc","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/objectTemplate.accumulate#19","kind":"rcon","name":"objectTemplate.accumulate","suite":"scenario","value":"0\n"}
+{"id":"map1.commands/rcon/objectTemplate.remoteEngineInput 9","kind":"rcon","name":"objectTemplate.remoteEngineInput 9","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/objectTemplate.remoteEngineInput abc#2","kind":"rcon","name":"objectTemplate.remoteEngineInput abc","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/objectTemplate.remoteEngineInput#19","kind":"rcon","name":"objectTemplate.remoteEngineInput","suite":"scenario","value":"9\n"}
+{"id":"map1.commands/rcon/objectTemplate.remoteEngineInput 0#2","kind":"rcon","name":"objectTemplate.remoteEngineInput 0","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/objectTemplate.remoteEngineInput abc#3","kind":"rcon","name":"objectTemplate.remoteEngineInput abc","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/objectTemplate.remoteEngineInput#20","kind":"rcon","name":"objectTemplate.remoteEngineInput","suite":"scenario","value":"0\n"}
+{"id":"map1.commands/rcon/CollisionCheck.checkStaticCollisionMeshes","kind":"rcon","name":"CollisionCheck.checkStaticCollisionMeshes","suite":"scenario","value":"Too few arguments, the min no of arguments is 1!\n"}
+{"id":"map1.collision/stage/map1","kind":"stage","name":"map1","suite":"scenario","value":"collision"}
+{"id":"map1.collision/send/CollisionCheck.checkStaticCollisionMeshes 0","kind":"send","name":"CollisionCheck.checkStaticCollisionMeshes 0","suite":"scenario","value":"before the call"}
+{"id":"exit","suite":"run","value":139}

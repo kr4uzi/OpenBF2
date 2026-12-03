@@ -1,0 +1,156 @@
+{"meta":{"container":"localhost/bf2-retail-i386:1","dice_py_sha256":"5ada3455f6e2a4db163234cec9beb04f2c52e5991b78ab4abd6b5c84551b8129","format":1,"generator":"tools/retail_reference/scenario_server.py","image":"bf2","image_sha256":"375142257fd35ccef948701755ec133015251664eb8bdf8b5c1ef0b95379d675","network":"none","ports":[16890,29911],"scenario_sha256":{"maplist.con":"933f515829a135c82f81f411fb18fafb0b17f07de64b58ec57191c958efb1ecf","query.py":"b83ee745b663e74cafa7cd17c27751bd2f9d8c65e4ef19a2fe7dd5970d059f5d","rr_open2.py":"4af8b1cff0386b61c854535a92fe887530917e00e1adc06e6752cb52ac926c51","serversettings.con":"84d2d71e70f97a96210287d9bd1be72eed673efbc8ffe038eb2345c1e5ea6bba"},"server":"retail","suite":"server_scenario","variant":"open2"}}
+{"id":"boot/admin/init","kind":"admin","name":"init","suite":"scenario","value":0}
+{"id":"boot/params/open2","kind":"params","name":"open2","suite":"scenario","value":["1"]}
+{"id":"boot.commands/stage/boot","kind":"stage","name":"boot","suite":"scenario","value":"commands"}
+{"id":"boot.commands/rcon/ObjectTemplate.listTemplateClasses","kind":"rcon","name":"ObjectTemplate.listTemplateClasses","suite":"scenario","value":"Bundle\nCamera\nEffectBundle\nEmitter\nEngine\nEntryPoint\nFloatingBundle\nParticle\nRotationalBundle\nSimpleObject\nSpriteParticle\nSpring\nWing\nWheelEffectBundle\nAirDraftEffectBundle\nGroundEffectBundle\nDecal\nEnvMap\nForceObject\nSpawnPoint\nFreeCamera\nOverheadCamera\nItem\nSoldier\nKit\nMaskObject\nItemContainer\nFlag\nAnimatedBundle\nAntennaObject\nObjectSpawner\nFlagBase\nKitPart\nSupplyDepot\nControlPoint\nLandingGear\nObstacle\nAreaObject\nDestroyTargetObjectiveTemplate\nANDCompositeObjectiveTemplate\nTimerObjectiveTemplate\nTargetObject\nLightSource\nRotor\nSpriteParticleSystem\nMeshParticleSystem\nTrailSystem\nParticleSystemEmitter\nGenericFireArm\nNonScreenAlignedParticleSystem\nGenericProjectile\nLadder\nDynamicBundle\nRemoteControlledObject\nTurnableRemoteControlledObject\nAmbientEffectArea\nTrigger\nLadderContainer\nSupplyObject\nZiplineContainer\nZipline\nTriggerable\nZiplineRope\nGrapplingHookRope\nRopeLink\nGrapplingHookRopeContainer\nTriggerableTarget\nHookLink\nUAVVehicle\nDropVehicle\nPlayerControlObject\nDestroyableObject\nDestroyableWindowsBundle\nDestroyableWindow\nParachute\nSound\n"}
+{"id":"boot.commands/rcon/Player.listPlayerClasses","kind":"rcon","name":"Player.listPlayerClasses","suite":"scenario","value":"Player\n"}
+{"id":"boot.commands/rcon/heightmapcluster.setClusterSize","kind":"rcon","name":"heightmapcluster.setClusterSize","suite":"scenario","value":"Too few arguments, the min no of arguments is 1!\n"}
+{"id":"boot.commands/rcon/heightmap.setModified","kind":"rcon","name":"heightmap.setModified","suite":"scenario","value":"Unknown object or method!\n"}
+{"id":"boot.commands/rcon/heightmap.setSize","kind":"rcon","name":"heightmap.setSize","suite":"scenario","value":"Unknown object or method!\n"}
+{"id":"boot.commands/rcon/controlMap.setButtonRiseTime","kind":"rcon","name":"controlMap.setButtonRiseTime","suite":"scenario","value":"Unknown object or method!\n"}
+{"id":"boot.commands/rcon/animationSystem.createBundle","kind":"rcon","name":"animationSystem.createBundle","suite":"scenario","value":"Unknown object or method!\n"}
+{"id":"boot.commands/rcon/animationManager.length","kind":"rcon","name":"animationManager.length","suite":"scenario","value":"Unknown object or method!\n"}
+{"id":"boot.commands/rcon/combatArea.addAreaPoint","kind":"rcon","name":"combatArea.addAreaPoint","suite":"scenario","value":"Unknown object or method!\n"}
+{"id":"boot.commands/rcon/combatArea.layer","kind":"rcon","name":"combatArea.layer","suite":"scenario","value":"Unknown object or method!\n"}
+{"id":"boot.commands/rcon/localPlayer.commanderSelectDelay","kind":"rcon","name":"localPlayer.commanderSelectDelay","suite":"scenario","value":"Unknown object or method!\n"}
+{"id":"boot.commands/rcon/heightmapcluster.create NoSuchClass","kind":"rcon","name":"heightmapcluster.create NoSuchClass","suite":"scenario","value":"\n"}
+{"id":"boot.commands/rcon/heightmapcluster.setClusterSize#2","kind":"rcon","name":"heightmapcluster.setClusterSize","suite":"scenario","value":"Too few arguments, the min no of arguments is 1!\n"}
+{"id":"boot.commands/rcon/heightmapcluster.create EditableHeightmapCluster","kind":"rcon","name":"heightmapcluster.create EditableHeightmapCluster","suite":"scenario","value":"\n"}
+{"id":"boot.commands/rcon/heightmapcluster.setClusterSize#3","kind":"rcon","name":"heightmapcluster.setClusterSize","suite":"scenario","value":"Too few arguments, the min no of arguments is 1!\n"}
+{"id":"boot.commands/rcon/heightmapcluster.create","kind":"rcon","name":"heightmapcluster.create","suite":"scenario","value":"Too few arguments, the min no of arguments is 1!\n"}
+{"id":"boot.commands/rcon/heightmapcluster.setClusterSize#4","kind":"rcon","name":"heightmapcluster.setClusterSize","suite":"scenario","value":"Too few arguments, the min no of arguments is 1!\n"}
+{"id":"boot.commands/rcon/InputDevices.setInvertAxis IDFMouse IDAxis_1 1","kind":"rcon","name":"InputDevices.setInvertAxis IDFMouse IDAxis_1 1","suite":"scenario","value":"0\n"}
+{"id":"boot.commands/rcon/InputDevices.setAxisScale IDFMouse IDAxis_1 0.5","kind":"rcon","name":"InputDevices.setAxisScale IDFMouse IDAxis_1 0.5","suite":"scenario","value":"0\n"}
+{"id":"boot.commands/status/gameStatus","kind":"status","name":"gameStatus","suite":"scenario","value":3}
+{"id":"boot.commands/status/gameStatus#2","kind":"status","name":"gameStatus","suite":"scenario","value":1}
+{"id":"map1.commands/stage/map1","kind":"stage","name":"map1","suite":"scenario","value":"commands"}
+{"id":"map1.commands/rcon/ObjectTemplate.listTemplateClasses","kind":"rcon","name":"ObjectTemplate.listTemplateClasses","suite":"scenario","value":"Bundle\nCamera\nEffectBundle\nEmitter\nEngine\nEntryPoint\nFloatingBundle\nParticle\nRotationalBundle\nSimpleObject\nSpriteParticle\nSpring\nWing\nWheelEffectBundle\nAirDraftEffectBundle\nGroundEffectBundle\nDecal\nEnvMap\nForceObject\nSpawnPoint\nFreeCamera\nOverheadCamera\nItem\nSoldier\nKit\nMaskObject\nItemContainer\nFlag\nAnimatedBundle\nAntennaObject\nObjectSpawner\nFlagBase\nKitPart\nSupplyDepot\nControlPoint\nLandingGear\nObstacle\nAreaObject\nDestroyTargetObjectiveTemplate\nANDCompositeObjectiveTemplate\nTimerObjectiveTemplate\nTargetObject\nLightSource\nRotor\nSpriteParticleSystem\nMeshParticleSystem\nTrailSystem\nParticleSystemEmitter\nGenericFireArm\nNonScreenAlignedParticleSystem\nGenericProjectile\nLadder\nDynamicBundle\nRemoteControlledObject\nTurnableRemoteControlledObject\nAmbientEffectArea\nTrigger\nLadderContainer\nSupplyObject\nZiplineContainer\nZipline\nTriggerable\nZiplineRope\nGrapplingHookRope\nRopeLink\nGrapplingHookRopeContainer\nTriggerableTarget\nHookLink\nUAVVehicle\nDropVehicle\nPlayerControlObject\nDestroyableObject\nDestroyableWindowsBundle\nDestroyableWindow\nParachute\nSound\n"}
+{"id":"map1.commands/rcon/Player.listPlayerClasses","kind":"rcon","name":"Player.listPlayerClasses","suite":"scenario","value":"Player\n"}
+{"id":"map1.commands/rcon/heightmapcluster.setClusterSize","kind":"rcon","name":"heightmapcluster.setClusterSize","suite":"scenario","value":"Too few arguments, the min no of arguments is 1!\n"}
+{"id":"map1.commands/rcon/heightmap.setModified","kind":"rcon","name":"heightmap.setModified","suite":"scenario","value":"Too few arguments, the min no of arguments is 1!\n"}
+{"id":"map1.commands/rcon/heightmap.setSize","kind":"rcon","name":"heightmap.setSize","suite":"scenario","value":"Too few arguments, the min no of arguments is 2!\n"}
+{"id":"map1.commands/rcon/controlMap.setButtonRiseTime","kind":"rcon","name":"controlMap.setButtonRiseTime","suite":"scenario","value":"Unknown object or method!\n"}
+{"id":"map1.commands/rcon/animationSystem.createBundle","kind":"rcon","name":"animationSystem.createBundle","suite":"scenario","value":"Too few arguments, the min no of arguments is 1!\n"}
+{"id":"map1.commands/rcon/animationManager.length","kind":"rcon","name":"animationManager.length","suite":"scenario","value":"5.04167\n"}
+{"id":"map1.commands/rcon/combatArea.addAreaPoint","kind":"rcon","name":"combatArea.addAreaPoint","suite":"scenario","value":"Too few arguments, the min no of arguments is 1!\n"}
+{"id":"map1.commands/rcon/combatArea.layer","kind":"rcon","name":"combatArea.layer","suite":"scenario","value":"5\n"}
+{"id":"map1.commands/rcon/localPlayer.commanderSelectDelay","kind":"rcon","name":"localPlayer.commanderSelectDelay","suite":"scenario","value":"10\n"}
+{"id":"map1.commands/rcon/combatArea.getActiveCombatAreaName","kind":"rcon","name":"combatArea.getActiveCombatAreaName","suite":"scenario","value":"CombatArea_73_16\n"}
+{"id":"map1.commands/rcon/combatArea.layer#2","kind":"rcon","name":"combatArea.layer","suite":"scenario","value":"5\n"}
+{"id":"map1.commands/rcon/combatArea.team","kind":"rcon","name":"combatArea.team","suite":"scenario","value":"0\n"}
+{"id":"map1.commands/rcon/combatArea.min","kind":"rcon","name":"combatArea.min","suite":"scenario","value":"0/0\n"}
+{"id":"map1.commands/rcon/combatArea.max","kind":"rcon","name":"combatArea.max","suite":"scenario","value":"0/0\n"}
+{"id":"map1.commands/rcon/combatArea.inverted","kind":"rcon","name":"combatArea.inverted","suite":"scenario","value":"0\n"}
+{"id":"map1.commands/rcon/combatArea.vehicles","kind":"rcon","name":"combatArea.vehicles","suite":"scenario","value":"0\n"}
+{"id":"map1.commands/rcon/combatArea.usedByPathFinding","kind":"rcon","name":"combatArea.usedByPathFinding","suite":"scenario","value":"0\n"}
+{"id":"map1.commands/rcon/combatArea.create rr_area","kind":"rcon","name":"combatArea.create rr_area","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/combatArea.getActiveCombatAreaName#2","kind":"rcon","name":"combatArea.getActiveCombatAreaName","suite":"scenario","value":"rr_area\n"}
+{"id":"map1.commands/rcon/combatArea.layer#3","kind":"rcon","name":"combatArea.layer","suite":"scenario","value":"1\n"}
+{"id":"map1.commands/rcon/combatArea.team#2","kind":"rcon","name":"combatArea.team","suite":"scenario","value":"0\n"}
+{"id":"map1.commands/rcon/combatArea.min#2","kind":"rcon","name":"combatArea.min","suite":"scenario","value":"0/0\n"}
+{"id":"map1.commands/rcon/combatArea.max#2","kind":"rcon","name":"combatArea.max","suite":"scenario","value":"0/0\n"}
+{"id":"map1.commands/rcon/combatArea.inverted#2","kind":"rcon","name":"combatArea.inverted","suite":"scenario","value":"0\n"}
+{"id":"map1.commands/rcon/combatArea.vehicles#2","kind":"rcon","name":"combatArea.vehicles","suite":"scenario","value":"4\n"}
+{"id":"map1.commands/rcon/combatArea.usedByPathFinding#2","kind":"rcon","name":"combatArea.usedByPathFinding","suite":"scenario","value":"0\n"}
+{"id":"map1.commands/rcon/combatArea.layer#4","kind":"rcon","name":"combatArea.layer","suite":"scenario","value":"1\n"}
+{"id":"map1.commands/rcon/combatArea.layer 2","kind":"rcon","name":"combatArea.layer 2","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/combatArea.layer#5","kind":"rcon","name":"combatArea.layer","suite":"scenario","value":"2\n"}
+{"id":"map1.commands/rcon/combatArea.layer -1","kind":"rcon","name":"combatArea.layer -1","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/combatArea.layer#6","kind":"rcon","name":"combatArea.layer","suite":"scenario","value":"-1\n"}
+{"id":"map1.commands/rcon/combatArea.layer 0.5","kind":"rcon","name":"combatArea.layer 0.5","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/combatArea.layer#7","kind":"rcon","name":"combatArea.layer","suite":"scenario","value":"0\n"}
+{"id":"map1.commands/rcon/combatArea.layer abc","kind":"rcon","name":"combatArea.layer abc","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/combatArea.layer#8","kind":"rcon","name":"combatArea.layer","suite":"scenario","value":"0\n"}
+{"id":"map1.commands/rcon/combatArea.team#3","kind":"rcon","name":"combatArea.team","suite":"scenario","value":"0\n"}
+{"id":"map1.commands/rcon/combatArea.team 1","kind":"rcon","name":"combatArea.team 1","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/combatArea.team#4","kind":"rcon","name":"combatArea.team","suite":"scenario","value":"1\n"}
+{"id":"map1.commands/rcon/combatArea.team 3","kind":"rcon","name":"combatArea.team 3","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/combatArea.team#5","kind":"rcon","name":"combatArea.team","suite":"scenario","value":"3\n"}
+{"id":"map1.commands/rcon/combatArea.min#3","kind":"rcon","name":"combatArea.min","suite":"scenario","value":"0/0\n"}
+{"id":"map1.commands/rcon/combatArea.min 1/2","kind":"rcon","name":"combatArea.min 1/2","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/combatArea.min#4","kind":"rcon","name":"combatArea.min","suite":"scenario","value":"1/2\n"}
+{"id":"map1.commands/rcon/combatArea.min -3.5/4","kind":"rcon","name":"combatArea.min -3.5/4","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/combatArea.min#5","kind":"rcon","name":"combatArea.min","suite":"scenario","value":"-3.5/4\n"}
+{"id":"map1.commands/rcon/combatArea.max#3","kind":"rcon","name":"combatArea.max","suite":"scenario","value":"0/0\n"}
+{"id":"map1.commands/rcon/combatArea.max 10/20","kind":"rcon","name":"combatArea.max 10/20","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/combatArea.max#4","kind":"rcon","name":"combatArea.max","suite":"scenario","value":"10/20\n"}
+{"id":"map1.commands/rcon/combatArea.max 1e3/0","kind":"rcon","name":"combatArea.max 1e3/0","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/combatArea.max#5","kind":"rcon","name":"combatArea.max","suite":"scenario","value":"1000/0\n"}
+{"id":"map1.commands/rcon/combatArea.inverted#3","kind":"rcon","name":"combatArea.inverted","suite":"scenario","value":"0\n"}
+{"id":"map1.commands/rcon/combatArea.inverted 1","kind":"rcon","name":"combatArea.inverted 1","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/combatArea.inverted#4","kind":"rcon","name":"combatArea.inverted","suite":"scenario","value":"1\n"}
+{"id":"map1.commands/rcon/combatArea.inverted 0","kind":"rcon","name":"combatArea.inverted 0","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/combatArea.inverted#5","kind":"rcon","name":"combatArea.inverted","suite":"scenario","value":"0\n"}
+{"id":"map1.commands/rcon/combatArea.inverted 2","kind":"rcon","name":"combatArea.inverted 2","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/combatArea.inverted#6","kind":"rcon","name":"combatArea.inverted","suite":"scenario","value":"0\n"}
+{"id":"map1.commands/rcon/combatArea.vehicles#3","kind":"rcon","name":"combatArea.vehicles","suite":"scenario","value":"4\n"}
+{"id":"map1.commands/rcon/combatArea.vehicles 3","kind":"rcon","name":"combatArea.vehicles 3","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/combatArea.vehicles#4","kind":"rcon","name":"combatArea.vehicles","suite":"scenario","value":"3\n"}
+{"id":"map1.commands/rcon/combatArea.vehicles 0","kind":"rcon","name":"combatArea.vehicles 0","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/combatArea.vehicles#5","kind":"rcon","name":"combatArea.vehicles","suite":"scenario","value":"0\n"}
+{"id":"map1.commands/rcon/combatArea.usedByPathFinding#3","kind":"rcon","name":"combatArea.usedByPathFinding","suite":"scenario","value":"0\n"}
+{"id":"map1.commands/rcon/combatArea.usedByPathFinding 0","kind":"rcon","name":"combatArea.usedByPathFinding 0","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/combatArea.usedByPathFinding#4","kind":"rcon","name":"combatArea.usedByPathFinding","suite":"scenario","value":"0\n"}
+{"id":"map1.commands/rcon/combatArea.usedByPathFinding 1","kind":"rcon","name":"combatArea.usedByPathFinding 1","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/combatArea.usedByPathFinding#5","kind":"rcon","name":"combatArea.usedByPathFinding","suite":"scenario","value":"1\n"}
+{"id":"map1.commands/rcon/combatArea.addAreaPoint 5/6","kind":"rcon","name":"combatArea.addAreaPoint 5/6","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/combatArea.addAreaPoint 7/-8","kind":"rcon","name":"combatArea.addAreaPoint 7/-8","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/combatArea.addAreaPoint#2","kind":"rcon","name":"combatArea.addAreaPoint","suite":"scenario","value":"Too few arguments, the min no of arguments is 1!\n"}
+{"id":"map1.commands/rcon/combatArea.getActiveCombatAreaName#3","kind":"rcon","name":"combatArea.getActiveCombatAreaName","suite":"scenario","value":"rr_area\n"}
+{"id":"map1.commands/rcon/combatArea.layer#9","kind":"rcon","name":"combatArea.layer","suite":"scenario","value":"0\n"}
+{"id":"map1.commands/rcon/combatArea.team#6","kind":"rcon","name":"combatArea.team","suite":"scenario","value":"3\n"}
+{"id":"map1.commands/rcon/combatArea.min#6","kind":"rcon","name":"combatArea.min","suite":"scenario","value":"-3.5/4\n"}
+{"id":"map1.commands/rcon/combatArea.max#6","kind":"rcon","name":"combatArea.max","suite":"scenario","value":"1000/0\n"}
+{"id":"map1.commands/rcon/combatArea.inverted#7","kind":"rcon","name":"combatArea.inverted","suite":"scenario","value":"0\n"}
+{"id":"map1.commands/rcon/combatArea.vehicles#6","kind":"rcon","name":"combatArea.vehicles","suite":"scenario","value":"0\n"}
+{"id":"map1.commands/rcon/combatArea.usedByPathFinding#6","kind":"rcon","name":"combatArea.usedByPathFinding","suite":"scenario","value":"1\n"}
+{"id":"map1.commands/rcon/localPlayer.commanderSelectDelay#2","kind":"rcon","name":"localPlayer.commanderSelectDelay","suite":"scenario","value":"10\n"}
+{"id":"map1.commands/rcon/localPlayer.commanderSelectDelay 5","kind":"rcon","name":"localPlayer.commanderSelectDelay 5","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/localPlayer.commanderSelectDelay#3","kind":"rcon","name":"localPlayer.commanderSelectDelay","suite":"scenario","value":"5\n"}
+{"id":"map1.commands/rcon/localPlayer.commanderSelectDelay 0.25","kind":"rcon","name":"localPlayer.commanderSelectDelay 0.25","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/localPlayer.commanderSelectDelay#4","kind":"rcon","name":"localPlayer.commanderSelectDelay","suite":"scenario","value":"0.25\n"}
+{"id":"map1.commands/rcon/localPlayer.commanderSelectDelay -1","kind":"rcon","name":"localPlayer.commanderSelectDelay -1","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/localPlayer.commanderSelectDelay#5","kind":"rcon","name":"localPlayer.commanderSelectDelay","suite":"scenario","value":"-1\n"}
+{"id":"map1.commands/rcon/localPlayer.commanderSelectDelay abc","kind":"rcon","name":"localPlayer.commanderSelectDelay abc","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/localPlayer.commanderSelectDelay#6","kind":"rcon","name":"localPlayer.commanderSelectDelay","suite":"scenario","value":"-1\n"}
+{"id":"map1.commands/rcon/localPlayer.firstCommanderSelectDelay","kind":"rcon","name":"localPlayer.firstCommanderSelectDelay","suite":"scenario","value":"15\n"}
+{"id":"map1.commands/rcon/localPlayer.firstCommanderSelectDelay 7","kind":"rcon","name":"localPlayer.firstCommanderSelectDelay 7","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/localPlayer.firstCommanderSelectDelay#2","kind":"rcon","name":"localPlayer.firstCommanderSelectDelay","suite":"scenario","value":"7\n"}
+{"id":"map1.commands/rcon/localPlayer.firstCommanderSelectDelay 0","kind":"rcon","name":"localPlayer.firstCommanderSelectDelay 0","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/localPlayer.firstCommanderSelectDelay#3","kind":"rcon","name":"localPlayer.firstCommanderSelectDelay","suite":"scenario","value":"0\n"}
+{"id":"map1.commands/rcon/InputDevices.setInvertAxis IDFMouse IDAxis_1 1","kind":"rcon","name":"InputDevices.setInvertAxis IDFMouse IDAxis_1 1","suite":"scenario","value":"0\n"}
+{"id":"map1.commands/rcon/InputDevices.setInvertAxis IDFKeyboard IDAxis_0 0","kind":"rcon","name":"InputDevices.setInvertAxis IDFKeyboard IDAxis_0 0","suite":"scenario","value":"0\n"}
+{"id":"map1.commands/rcon/InputDevices.setInvertAxis 1 1 1","kind":"rcon","name":"InputDevices.setInvertAxis 1 1 1","suite":"scenario","value":"0\n"}
+{"id":"map1.commands/rcon/InputDevices.setInvertAxis IDFNone IDAxis_9 true","kind":"rcon","name":"InputDevices.setInvertAxis IDFNone IDAxis_9 true","suite":"scenario","value":"0\n"}
+{"id":"map1.commands/rcon/InputDevices.setAxisScale IDFMouse IDAxis_1 0.5","kind":"rcon","name":"InputDevices.setAxisScale IDFMouse IDAxis_1 0.5","suite":"scenario","value":"0\n"}
+{"id":"map1.commands/rcon/InputDevices.setAxisScale IDFAll IDAxis_2 -2","kind":"rcon","name":"InputDevices.setAxisScale IDFAll IDAxis_2 -2","suite":"scenario","value":"0\n"}
+{"id":"map1.commands/rcon/InputDevices.setAxisScale nonsense IDAxis_2 1","kind":"rcon","name":"InputDevices.setAxisScale nonsense IDAxis_2 1","suite":"scenario","value":"0\n"}
+{"id":"map1.commands/rcon/admin.kickPlayer 0","kind":"rcon","name":"admin.kickPlayer 0","suite":"scenario","value":"Player not found.\n"}
+{"id":"map1.commands/rcon/admin.kickPlayer 12","kind":"rcon","name":"admin.kickPlayer 12","suite":"scenario","value":"Player not found.\n"}
+{"id":"map1.commands/rcon/admin.kickPlayer 4294967296","kind":"rcon","name":"admin.kickPlayer 4294967296","suite":"scenario","value":"Player not found.\n"}
+{"id":"map1.commands/rcon/admin.kickPlayer -1","kind":"rcon","name":"admin.kickPlayer -1","suite":"scenario","value":"Player not found.\n"}
+{"id":"map1.commands/rcon/admin.kickPlayer 1a","kind":"rcon","name":"admin.kickPlayer 1a","suite":"scenario","value":"Player not found.\n"}
+{"id":"map1.commands/rcon/admin.kickPlayer abc","kind":"rcon","name":"admin.kickPlayer abc","suite":"scenario","value":"Player not found.\n"}
+{"id":"map1.commands/rcon/admin.kickPlayer","kind":"rcon","name":"admin.kickPlayer","suite":"scenario","value":"Too few arguments, the min no of arguments is 1!\n"}
+{"id":"map1.commands/rcon/admin.kickPlayer \" 1\"","kind":"rcon","name":"admin.kickPlayer \" 1\"","suite":"scenario","value":"Player not found.\n"}
+{"id":"map1.commands/rcon/collisionManager.createTemplate rr_mesh","kind":"rcon","name":"collisionManager.createTemplate rr_mesh","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/collisionManager.createTemplate rr_mesh#2","kind":"rcon","name":"collisionManager.createTemplate rr_mesh","suite":"scenario","value":"\n"}
+{"id":"map1.commands/rcon/collisionManager.createTemplate rr_mesh2","kind":"rcon","name":"collisionManager.createTemplate rr_mesh2","suite":"scenario","value":"\n"}
+{"id":"map1.timers/stage/map1","kind":"stage","name":"map1","suite":"scenario","value":"timers"}
+{"id":"map1.timers/timer/due","kind":"timer","name":"due","suite":"scenario","value":"created"}
+{"id":"map1.timers/timer/due-always0","kind":"timer","name":"due-always0","suite":"scenario","value":"created"}
+{"id":"map1.timers/timer/future","kind":"timer","name":"future","suite":"scenario","value":"created"}
+{"id":"map1.timers/timer/int-time","kind":"timer","name":"int-time","suite":"scenario","value":"created"}
+{"id":"map1.timers/timer/int-interval","kind":"timer","name":"int-interval","suite":"scenario","value":"created"}
+{"id":"map1.timers/timer/bool-always","kind":"timer","name":"bool-always","suite":"scenario","value":"created"}
+{"id":"map1.timers/timer/bool-always-false","kind":"timer","name":"bool-always-false","suite":"scenario","value":"created"}
+{"id":"map1.timers/timers/fired","kind":"timers","name":"fired","suite":"scenario","value":[["bool-always",1],["bool-always-false",0],["due",1],["due-always0",0],["future",0],["int-interval",1],["int-time",1]]}
+{"id":"map1.end/stage/map1","kind":"stage","name":"map1","suite":"scenario","value":"end"}
+{"id":"map1.end/rcon/sv.serverName","kind":"rcon","name":"sv.serverName","suite":"scenario","value":"rr reference\n"}
+{"id":"after.quit/action/quit","kind":"action","name":"quit","suite":"scenario","value":1}
+{"id":"after.quit/rcon/quit","kind":"rcon","name":"quit","suite":"scenario","value":"*** Game will exit! ***\n"}
+{"id":"PlayerManager created","suite":"console","value":"PlayerManager created"}
+{"id":"ObjectManager created","suite":"console","value":"ObjectManager created"}
+{"id":"GameLogic created","suite":"console","value":"GameLogic created"}
+{"id":"Serversettings created","suite":"console","value":"Serversettings created"}
+{"id":"exit","suite":"run","value":0}

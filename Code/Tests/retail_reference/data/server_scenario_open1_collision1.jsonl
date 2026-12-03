@@ -1,0 +1,17 @@
+{"meta":{"container":"localhost/bf2-retail-i386:1","dice_py_sha256":"5ada3455f6e2a4db163234cec9beb04f2c52e5991b78ab4abd6b5c84551b8129","format":1,"generator":"tools/retail_reference/scenario_server.py","image":"bf2","image_sha256":"375142257fd35ccef948701755ec133015251664eb8bdf8b5c1ef0b95379d675","network":"none","ports":[16890,29911],"scenario_sha256":{"maplist.con":"933f515829a135c82f81f411fb18fafb0b17f07de64b58ec57191c958efb1ecf","query.py":"b83ee745b663e74cafa7cd17c27751bd2f9d8c65e4ef19a2fe7dd5970d059f5d","rr_open1.py":"453d8b75ea0b892d5ec720d5311105cc3cb3ba923308e7a8fd7c8374e84b448c","serversettings.con":"84d2d71e70f97a96210287d9bd1be72eed673efbc8ffe038eb2345c1e5ea6bba"},"server":"retail","suite":"server_scenario","variant":"open1-collision1"}}
+{"id":"boot/admin/init","kind":"admin","name":"init","suite":"scenario","value":0}
+{"id":"boot.commands/stage/boot","kind":"stage","name":"boot","suite":"scenario","value":"commands"}
+{"id":"boot.commands/rcon/renderer.listScreenModes","kind":"rcon","name":"renderer.listScreenModes","suite":"scenario","value":"Unknown object or method!\n"}
+{"id":"boot.commands/rcon/renderer.screenMode","kind":"rcon","name":"renderer.screenMode","suite":"scenario","value":"Unknown object or method!\n"}
+{"id":"boot.commands/rcon/combatAreaManager.damage","kind":"rcon","name":"combatAreaManager.damage","suite":"scenario","value":"Unknown object or method!\n"}
+{"id":"boot.commands/rcon/combatAreaManager.addVehicleDamage 0 0.5","kind":"rcon","name":"combatAreaManager.addVehicleDamage 0 0.5","suite":"scenario","value":"Unknown object or method!\n"}
+{"id":"boot.commands/rcon/combatAreaManager.addVehicleTimer 0 0.5","kind":"rcon","name":"combatAreaManager.addVehicleTimer 0 0.5","suite":"scenario","value":"Unknown object or method!\n"}
+{"id":"boot.commands/rcon/objectTemplate.accumulate","kind":"rcon","name":"objectTemplate.accumulate","suite":"scenario","value":"Unknown object or method!\n"}
+{"id":"boot.commands/rcon/objectTemplate.remoteEngineInput","kind":"rcon","name":"objectTemplate.remoteEngineInput","suite":"scenario","value":"Unknown object or method!\n"}
+{"id":"boot.commands/rcon/objectTemplate.animation.loopingFire","kind":"rcon","name":"objectTemplate.animation.loopingFire","suite":"scenario","value":"Unknown object or method!\n"}
+{"id":"boot.commands/status/gameStatus","kind":"status","name":"gameStatus","suite":"scenario","value":3}
+{"id":"boot.commands/status/gameStatus#2","kind":"status","name":"gameStatus","suite":"scenario","value":1}
+{"id":"boot.commands/params/open1","kind":"params","name":"open1","suite":"scenario","value":["0","1"]}
+{"id":"map1.collision/stage/map1","kind":"stage","name":"map1","suite":"scenario","value":"collision"}
+{"id":"map1.collision/send/CollisionCheck.checkStaticCollisionMeshes 1","kind":"send","name":"CollisionCheck.checkStaticCollisionMeshes 1","suite":"scenario","value":"before the call"}
+{"id":"exit","suite":"run","value":139}

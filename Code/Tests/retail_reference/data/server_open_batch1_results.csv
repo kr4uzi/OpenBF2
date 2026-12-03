@@ -1,0 +1,153 @@
+address,symbol,test,result
+0x08057600,dice::hfe::TicketHistory::Ticket::Ticket(dice::hfe::TicketHistory::Ticket const&),open1.ticketCopy empty|typical|extremes|embedded-nul,exact
+0x080c5630,"dice::hfe::ClientGameLogic::spawnMultipleObjects(dice::hfe::world::IObjectTemplate const*, int)",none,not tested (client game logic; no retail record)
+0x080ccce0,"dice::hfe::GameLogic::spawnMultipleObjects(dice::hfe::world::IObjectTemplate const*, int)",open1.gameLogic spawnMultipleObjects,"exact (GameLogic test subclass with a real EventManager, child process; teardown not exercised)"
+0x080d9aa0,"dice::hfe::GameLogic::reportMapEntitlement(char const*, char const*, int)",open1.gameLogic reportMapEntitlement/0|1,"exact (GameLogic test subclass with a real EventManager, child process; teardown not exercised)"
+0x080e18f0,"dice::hfe::python::PyRef dice::hfe::python::buildArgs<dice::hfe::world::IPlayer*, dice::hfe::world::IPlayer*, dice::hfe::world::IObject*, std::map<dice::hfe::world::IPlayer*, int, std::less<dice::hfe::world::IPlayer*>, std::allocator<std::pair<dice::hfe::world::IPlayer* const, int>>>, dice::hfe::world::IObject*>(dice::hfe::world::IPlayer* const&, dice::hfe::world::IPlayer* const&, dice::hfe::world::IObject* const&, std::map<dice::hfe::world::IPlayer*, int, std::less<dice::hfe::world::IPlayer*>, std::allocator<std::pair<dice::hfe::world::IPlayer* const, int>>> const&, dice::hfe::world::IObject* const&)",open1.pythonArgs buildArgs5/host-uninitialised|host-initialised,exact (uninitialised host); initialised host pending: the check links the real Python runtime
+0x080e1de0,"_object* dice::hfe::python::to_py<dice::hfe::world::IPlayer*, int>(std::map<dice::hfe::world::IPlayer*, int, std::less<dice::hfe::world::IPlayer*>, std::allocator<std::pair<dice::hfe::world::IPlayer* const, int>>> const&)",open1.pythonArgs to_py_map/empty|one|three,pending: needs an initialised Python host (real runtime linked); no unattended server run
+0x080fbff0,"dice::hfe::ServerGameLogic::spawnMultipleObjects(dice::hfe::world::IObjectTemplate const*, int)",none,not tested (no retail record)
+0x08124710,dice::hfe::CombatAreaManager::CombatAreaManager(),"used by open1.combatArea (manager constructed, seeded maps cleared)","executed, not compared to retail"
+0x08124920,dice::hfe::CombatAreaManager::CombatAreaManager(),used by open1.combatArea,"executed, not compared to retail"
+0x08124e20,dice::hfe::CombatAreaManager::reset(),none,not tested
+0x08125670,"dice::hfe::CombatAreaManager::addVehicleTimer(dice::hfe::world::VehicleCategory, float)",open1.combatArea combatAreaManager.addVehicleTimer/*,exact
+0x081256f0,"dice::hfe::CombatAreaManager::addVehicleDamage(dice::hfe::world::VehicleCategory, float)",open1.combatArea combatAreaManager.addVehicleDamage/*,exact
+0x08125770,dice::hfe::CombatAreaManager::getTimeAllowedOutside(dice::hfe::world::IObject*),scenario open1 combatAreaManager.timeAllowedOutside (reads 10 before and after the adds),scenario match (null object path only)
+0x08125810,dice::hfe::CombatAreaManager::getDamage(dice::hfe::world::IObject*),scenario open1 combatAreaManager.damage (reads 20 before and after the adds),scenario match (null object path only)
+0x0812ce60,dice::hfe::world::CExplosionEffectMolotovCocktail::CExplosionEffectMolotovCocktail(dice::hfe::world::CExplosionEffectMolotovCocktail const&),open1.explosionCopy CExplosionEffectMolotovCocktail/C2,not executable: layout record (excluded)
+0x0812ce70,dice::hfe::world::CExplosionEffectMolotovCocktail::CExplosionEffectMolotovCocktail(dice::hfe::world::CExplosionEffectMolotovCocktail const&),open1.explosionCopy CExplosionEffectMolotovCocktail/C1,not executable: layout record (excluded)
+0x0812d0b0,dice::hfe::world::CExplosionEffectTearGas::CExplosionEffectTearGas(dice::hfe::world::CExplosionEffectTearGas const&),open1.explosionCopy CExplosionEffectTearGas/C2,not executable: layout record (excluded)
+0x0812d0c0,dice::hfe::world::CExplosionEffectTearGas::CExplosionEffectTearGas(dice::hfe::world::CExplosionEffectTearGas const&),open1.explosionCopy CExplosionEffectTearGas/C1,not executable: layout record (excluded)
+0x0812e690,"(anonymous namespace)::HandleCommandHookPB(char const*, int)","open1.pbHook 00..24 (bf2_retail_reference_pbhook_check, PunkBuster hook seam; recording PbServerTrapConsole)","exact (result and forwarded server traps in order, text and length)"
+0x081414c0,dice::hfe::BF2Window::BF2Window(),used by open1.bf2Window,"executed, not compared to retail"
+0x081414d0,dice::hfe::BF2Window::BF2Window(),used by open1.bf2Window,"executed, not compared to retail"
+0x081414e0,dice::hfe::BF2Window::~BF2Window(),used by open1.bf2Window,"executed, not compared to retail"
+0x081414f0,dice::hfe::BF2Window::~BF2Window(),used by open1.bf2Window,"executed, not compared to retail"
+0x08141500,dice::hfe::BF2Window::~BF2Window(),none,not tested
+0x08141520,"dice::hfe::BF2Window::open(std::string const&, int, int, bool, bool, int)",open1.bf2Window open/0..2,exact
+0x08141530,"dice::hfe::BF2Window::resize(int, int)",open1.bf2Window resize/0..2,exact
+0x08141540,dice::hfe::BF2Window::toggleFullscreenStyle(),none,not tested
+0x081863d0,dice::hfe::world::KitTemplate::addTemplate(std::string const&),open1.kitForward addTemplate,"exact: one forward, same object and same string (recorded through the callee createTemplateInfo hook); effect: the name appended and the active index 0 as retail BundleTemplate::addTemplate sets it (ELF 0x081D96F5)"
+0x081a0f20,dice::hfe::world::PlayerControlObjectTemplate::addTargetObjectTypeToWatch(int),open1.targetTypes single..mixed,exact
+0x081ae420,"dice::hfe::world::Soldier::setActiveWeapon(dice::hfe::world::IObject*, int)",none (see open1.pythonArgs buildArgs3 for the argument tuple),not executable unattended: bots do not spawn without a human player
+0x081b0f60,"dice::hfe::python::PyRef dice::hfe::python::buildArgs<dice::hfe::world::IPlayer*, dice::hfe::world::IObject*, dice::hfe::world::IObject*>(dice::hfe::world::IPlayer* const&, dice::hfe::world::IObject* const&, dice::hfe::world::IObject* const&)",open1.pythonArgs buildArgs3/*,"exact (uninitialised host, two cases); initialised host pending; server: not reachable unattended (bots do not spawn)"
+0x081fb9e0,dice::hfe::world::EffectBundle::getWorkOnMaterials(),"open1.effectBundle getWorkOnMaterials/0..2 (retail_seam::EffectBundleFixture, child)","exact 2/3: returns the template's material vector (retail template + 0x318 = m_vec318); nothing written (every byte of the bundle object, of the template object and of the vector's elements compared before and after the call; retail's record covers the 0x40-byte receiver); /2 (null template) pending: the C++ member reference through a null template is undefined"
+0x0823ed40,"dice::hfe::getWeaponIndex(std::vector<dice::hfe::world::IObject*, std::allocator<dice::hfe::world::IObject*>> const&, dice::hfe::world::IObject*)",open1.weaponIndex (14 cases incl. 4 abort cases in a child),exact
+0x08284790,dice::hfe::world::GenericProjectile::setAssociatedTracer(dice::hfe::world::IProjectileObject*),none,not tested
+0x08287550,dice::hfe::world::IProjectileObject::getDecalSizeModifier() const,open1.projectile getDecalSizeModifier,exact
+0x082a47a0,dice::hfe::world::EngineTemplate::makeScript(dice::hfe::io::IStream*),none (open1.engineSoundSerialize covers its audio lines),not tested
+0x08329520,dice::hfe::world::IProjectileObject::IProjectileObject(),used by open1.projectile / open1.weakPtr,"executed, not compared to retail"
+0x08329540,dice::hfe::world::IProjectileObject::IProjectileObject(),used by open1.projectile / open1.weakPtr,"executed, not compared to retail"
+0x08329560,dice::hfe::world::IProjectileObject::~IProjectileObject(),used by open1.projectile / open1.weakPtr,"executed, not compared to retail"
+0x083295a0,dice::hfe::world::IProjectileObject::~IProjectileObject(),used by open1.projectile / open1.weakPtr,"executed, not compared to retail"
+0x083295e0,dice::hfe::world::IProjectileObject::~IProjectileObject(),none,not tested
+0x08329630,dice::hfe::world::IProjectileObject::getWeakPtr(),open1.weakPtr three-calls,"exact (counts, identity; the 8-byte block size is x86 layout)"
+0x08329700,dice::hfe::world::IProjectileObject::setLauncherWeapon(dice::hfe::world::IObject*),open1.projectile setLauncherWeapon/debug-on|debug-off,exact
+0x083297f0,dice::hfe::world::IProjectileObject::getLauncherWeapon() const,open1.projectile getLauncherWeapon/debug-on|debug-off,exact
+0x083298e0,dice::hfe::world::IProjectileObject::setAssociatedTracer(dice::hfe::world::IProjectileObject*),open1.projectile setAssociatedTracer/debug-on|debug-off,exact
+0x083299d0,dice::hfe::world::IProjectileObject::getMaxTargetDistance() const,open1.projectile getMaxTargetDistance/debug-on|debug-off,exact
+0x08329ac0,dice::hfe::world::IProjectileObject::getMaxTargetAngle() const,open1.projectile getMaxTargetAngle/debug-on|debug-off,exact
+0x08329bb0,dice::hfe::world::IProjectileObject::getPlayedImpactEffectAtTick() const,open1.projectile getPlayedImpactEffectAtTick,exact
+0x08329bc0,dice::hfe::world::IProjectileObject::setPlayedImpactEffectAtTick(unsigned int),open1.projectile setPlayedImpactEffectAtTick/0|12345,exact
+0x083a1900,"dice::hfe::world::CollisionMeshTemplate::drawDebugMesh(int, int, dice::hfe::Mat4 const&, bool, bool, bool)",none,not tested
+0x083a45b0,dice::hfe::world::CollisionMeshTemplate::destroyDebugMeshes(bool),none,not tested
+0x083a46c0,"dice::hfe::world::CollisionMeshTemplate::buildDebugMesh(int, int, bool)",none,"not tested (would reach the null-manager fault, as open1.debugMesh)"
+0x083a6250,"dice::hfe::world::CollisionMeshTemplate::createDebugMesh(dice::hfe::geom::IGeometry**, std::string const&, int, int, unsigned char*, unsigned short*, std::vector<dice::hfe::geom::DebugXMeshFaceColorInfo, std::allocator<dice::hfe::geom::DebugXMeshFaceColorInfo>>)","open1.debugMesh createDebugMesh (child process, SA_SIGINFO)","exact for the fault: template constructed, then the call faults at address 0 (retail: 0x00000000); the x86 eip and the library calls before the fault are not compared"
+0x083a63d0,"dice::hfe::world::CollisionMeshTemplate::extractAdjacencyFromDebugMesh(std::string const&, int, int, unsigned char*, unsigned short*, std::vector<dice::hfe::geom::DebugXMeshFaceColorInfo, std::allocator<dice::hfe::geom::DebugXMeshFaceColorInfo>>, unsigned short**)","open1.debugMesh extractAdjacencyFromDebugMesh (child process, SA_SIGINFO)","exact for the fault: template constructed, then the call faults at address 0 (retail: 0x00000000); the x86 eip is not compared"
+0x083f2600,dice::hfe::EngineSoundTemplate::serialize(std::ostream&),open1.engineSoundSerialize 0-0..0-255,"exact (text, and the flush count through a counting stream buffer)"
+0x08417590,"dice::hfe::ai::AITemplateMobile::AITemplateMobile(int, float, float, float)",open1.aiTemplate AITemplateMobile/C2/0..4,exact
+0x084175f0,"dice::hfe::ai::AITemplateMobile::AITemplateMobile(int, float, float, float)",open1.aiTemplate AITemplateMobile/C1/0..4,exact
+0x08418d80,"dice::hfe::ai::AITemplateUnit::AITemplateUnit(int, int*, int*, int)",open1.aiTemplate AITemplateUnit/C2/*,exact
+0x08418dd0,"dice::hfe::ai::AITemplateUnit::AITemplateUnit(int, int*, int*, int)",open1.aiTemplate AITemplateUnit/C1/*,exact
+0x0841a750,"dice::hfe::ai::AITemplatePhysical::AITemplatePhysical(float, float, float, float, int)",open1.aiTemplate AITemplatePhysical/C2/0..4,exact
+0x0841a790,"dice::hfe::ai::AITemplatePhysical::AITemplatePhysical(float, float, float, float, int)",open1.aiTemplate AITemplatePhysical/C1/0..4,exact
+0x084212b0,"dice::hfe::ai::AITemplate::AITemplate(int, float, float, float, bool, std::string const&)",open1.aiTemplate AITemplate/C2/0..4,exact
+0x08421310,"dice::hfe::ai::AITemplate::AITemplate(int, float, float, float, bool, std::string const&)",open1.aiTemplate AITemplate/C1/0..4,exact
+0x08525910,dice::hfe::ModuleGameLogic::init(),every scenario variant (registers the combat-area bindings that answer),scenario match (indirect)
+0x085259a0,dice::hfe::ModuleGameLogic::close(),every scenario variant (server shutdown),not compared (shutdown records only)
+0x0854f3a0,dice::hfe::(anonymous namespace)::ConsoleClass315::~ConsoleClass315(),open1.console combatAreaManager.addVehicleDamage/D0,"pending: the recorded deallocation is observable natively, but the generated class is an anonymous-namespace static (needs a construction seam)"
+0x0854f3c0,dice::hfe::(anonymous namespace)::ConsoleClass315::~ConsoleClass315(),open1.console combatAreaManager.addVehicleDamage/D1,"not executable: vptr store only, a layout record of the x86 image (excluded)"
+0x0854f3d0,dice::hfe::(anonymous namespace)::ConsoleClass315::getReturnValueAsString() const,open1.console combatAreaManager.addVehicleDamage/getReturnValueAsString/held-0|held-1,exact
+0x0854f400,dice::hfe::(anonymous namespace)::ConsoleClass315::isObjectActive() const,open1.console combatAreaManager.addVehicleDamage/isObjectActive/manager-null|manager-set; scenario open1 boot/map1,exact; scenario match
+0x0854f420,dice::hfe::(anonymous namespace)::ConsoleClass315::objectHasRange() const,open1.console combatAreaManager.addVehicleDamage/objectHasRange,exact
+0x0854f430,dice::hfe::(anonymous namespace)::ConsoleClass315::getObjectRange() const,open1.console combatAreaManager.addVehicleDamage/getObjectRange,exact
+0x0854f450,dice::hfe::(anonymous namespace)::ConsoleClass315::getObjectRangeAsString() const,open1.console combatAreaManager.addVehicleDamage/getObjectRangeAsString,exact
+0x0854f500,dice::hfe::(anonymous namespace)::ConsoleClass315::checkObjectRange(bool),"open1.console combatAreaManager.addVehicleDamage/checkObjectRange/argc1-5-clamp{0,1}",exact
+0x0854f510,"dice::hfe::(anonymous namespace)::ConsoleClass315::setArgFromString(int, std::string const&)",open1.console combatAreaManager.addVehicleDamage/setArgFromString (index 3); parse: scenario open1 replies,exact; scenario replies match except the argument-count error texts differ (expected: fixed on fix/retail-server-console)
+0x0854f8c0,dice::hfe::(anonymous namespace)::ConsoleClass315::executeObjectMethod(),open1.combatArea combatAreaManager.addVehicleDamage/single..argc3; scenario open1 replies,exact; scenario replies match except the argument-count error texts differ (expected: fixed on fix/retail-server-console)
+0x0854f900,dice::hfe::(anonymous namespace)::ConsoleClass316::~ConsoleClass316(),open1.console combatAreaManager.addVehicleTimer/D0,"pending: the recorded deallocation is observable natively, but the generated class is an anonymous-namespace static (needs a construction seam)"
+0x0854f920,dice::hfe::(anonymous namespace)::ConsoleClass316::~ConsoleClass316(),open1.console combatAreaManager.addVehicleTimer/D1,"not executable: vptr store only, a layout record of the x86 image (excluded)"
+0x0854f930,dice::hfe::(anonymous namespace)::ConsoleClass316::getReturnValueAsString() const,open1.console combatAreaManager.addVehicleTimer/getReturnValueAsString/held-0|held-1,exact
+0x0854f960,dice::hfe::(anonymous namespace)::ConsoleClass316::isObjectActive() const,open1.console combatAreaManager.addVehicleTimer/isObjectActive/manager-null|manager-set; scenario open1 boot/map1,exact; scenario match
+0x0854f980,dice::hfe::(anonymous namespace)::ConsoleClass316::objectHasRange() const,open1.console combatAreaManager.addVehicleTimer/objectHasRange,exact
+0x0854f990,dice::hfe::(anonymous namespace)::ConsoleClass316::getObjectRange() const,open1.console combatAreaManager.addVehicleTimer/getObjectRange,exact
+0x0854f9b0,dice::hfe::(anonymous namespace)::ConsoleClass316::getObjectRangeAsString() const,open1.console combatAreaManager.addVehicleTimer/getObjectRangeAsString,exact
+0x0854fa60,dice::hfe::(anonymous namespace)::ConsoleClass316::checkObjectRange(bool),"open1.console combatAreaManager.addVehicleTimer/checkObjectRange/argc1-5-clamp{0,1}",exact
+0x0854fa70,"dice::hfe::(anonymous namespace)::ConsoleClass316::setArgFromString(int, std::string const&)",open1.console combatAreaManager.addVehicleTimer/setArgFromString (index 3); parse: scenario open1 replies,exact; scenario replies match except the argument-count error texts differ (expected: fixed on fix/retail-server-console)
+0x0854fe20,dice::hfe::(anonymous namespace)::ConsoleClass316::executeObjectMethod(),open1.combatArea combatAreaManager.addVehicleTimer/single..argc3; scenario open1 replies,exact; scenario replies match except the argument-count error texts differ (expected: fixed on fix/retail-server-console)
+0x08581bf0,dice::hfe::world::(anonymous namespace)::ObjectChecker::checkStaticCollisionMeshes(int),scenario open1 + open1-collision1,scenario match: both servers exit 139 inside the call
+0x085edc20,dice::hfe::world::(anonymous namespace)::ConsoleClass520::~ConsoleClass520(),open1.console objectTemplate.animation.loopingFire/D0,"pending: the recorded deallocation is observable natively, but the generated class is an anonymous-namespace static (needs a construction seam)"
+0x085edc40,dice::hfe::world::(anonymous namespace)::ConsoleClass520::~ConsoleClass520(),open1.console objectTemplate.animation.loopingFire/D1,"not executable: vptr store only, a layout record of the x86 image (excluded)"
+0x085edc50,dice::hfe::world::(anonymous namespace)::ConsoleClass520::getReturnValueAsString() const,open1.console objectTemplate.animation.loopingFire/getReturnValueAsString/held-0 (held-1 stops in libstdc++ in retail); scenario open1 read-backs,exact (held-0); scenario open1 getters: match
+0x085edd90,dice::hfe::world::(anonymous namespace)::ConsoleClass520::isObjectActive() const,scenario open1 activity steps (rr_open_gun / rr_open_engine switches),scenario match
+0x085eddc0,dice::hfe::world::(anonymous namespace)::ConsoleClass520::objectHasRange() const,open1.console objectTemplate.animation.loopingFire/objectHasRange,exact
+0x085eddd0,dice::hfe::world::(anonymous namespace)::ConsoleClass520::getObjectRange() const,open1.console objectTemplate.animation.loopingFire/getObjectRange,exact
+0x085eddf0,dice::hfe::world::(anonymous namespace)::ConsoleClass520::getObjectRangeAsString() const,open1.console objectTemplate.animation.loopingFire/getObjectRangeAsString,exact
+0x085edea0,dice::hfe::world::(anonymous namespace)::ConsoleClass520::checkObjectRange(bool),"open1.console objectTemplate.animation.loopingFire/checkObjectRange/argc1-5-clamp{0,1}",exact
+0x085edeb0,"dice::hfe::world::(anonymous namespace)::ConsoleClass520::setArgFromString(int, std::string const&)",open1.console objectTemplate.animation.loopingFire/setArgFromString (indices outside the argument list); parse: scenario open1 set/get,exact; scenario match
+0x085ee020,dice::hfe::world::(anonymous namespace)::ConsoleClass520::executeObjectMethod(),"scenario open1 set/get, two templates switched, invalid text after nonzero",scenario match
+0x0862bea0,"dice::hfe::world::(anonymous namespace)::ConsoleClass998::setArgFromString(int, std::string const&)",none,not tested
+0x08638f00,dice::hfe::world::(anonymous namespace)::ConsoleClass1065::executeObjectMethod(),none,not tested
+0x08660270,"dice::hfe::world::(anonymous namespace)::ConsoleClass1287::setArgFromString(int, std::string const&)",none,not tested
+0x08660960,"dice::hfe::world::(anonymous namespace)::ConsoleClass1288::setArgFromString(int, std::string const&)",none,not tested
+0x08661ee0,dice::hfe::world::(anonymous namespace)::ConsoleClass1332::~ConsoleClass1332(),open1.console CollisionCheck.checkStaticCollisionMeshes/D0,"pending: the recorded deallocation is observable natively, but the generated class is an anonymous-namespace static (needs a construction seam)"
+0x08661f00,dice::hfe::world::(anonymous namespace)::ConsoleClass1332::~ConsoleClass1332(),open1.console CollisionCheck.checkStaticCollisionMeshes/D1,"not executable: vptr store only, a layout record of the x86 image (excluded)"
+0x08661f10,dice::hfe::world::(anonymous namespace)::ConsoleClass1332::getReturnValueAsString() const,open1.console CollisionCheck.checkStaticCollisionMeshes/getReturnValueAsString/held-0|held-1,exact
+0x08661f40,dice::hfe::world::(anonymous namespace)::ConsoleClass1332::isObjectActive() const,open1.console CollisionCheck.checkStaticCollisionMeshes/isObjectActive,exact
+0x08661f50,dice::hfe::world::(anonymous namespace)::ConsoleClass1332::objectHasRange() const,open1.console CollisionCheck.checkStaticCollisionMeshes/objectHasRange,exact
+0x08661f60,dice::hfe::world::(anonymous namespace)::ConsoleClass1332::getObjectRange() const,open1.console CollisionCheck.checkStaticCollisionMeshes/getObjectRange,exact
+0x08661f80,dice::hfe::world::(anonymous namespace)::ConsoleClass1332::getObjectRangeAsString() const,open1.console CollisionCheck.checkStaticCollisionMeshes/getObjectRangeAsString,exact
+0x08662030,dice::hfe::world::(anonymous namespace)::ConsoleClass1332::checkObjectRange(bool),"open1.console CollisionCheck.checkStaticCollisionMeshes/checkObjectRange/argc1-5-clamp{0,1}",exact
+0x08662040,"dice::hfe::world::(anonymous namespace)::ConsoleClass1332::setArgFromString(int, std::string const&)",open1.console CollisionCheck.checkStaticCollisionMeshes/setArgFromString (indices 2/3); parse: scenario open1 / open1-collision1,exact; scenario: the argument-count error texts differ (expected: fixed on fix/retail-server-console); with 0 and 1 both servers exit 139
+0x086621b0,dice::hfe::world::(anonymous namespace)::ConsoleClass1332::executeObjectMethod(),scenario open1 + open1-collision1,scenario match: both exit 139 inside the call (unopened io::File written)
+0x08789c00,dice::hfe::world::(anonymous namespace)::ConsoleClass76::~ConsoleClass76(),open1.console objectTemplate.accumulate/D0,"pending: the recorded deallocation is observable natively, but the generated class is an anonymous-namespace static (needs a construction seam)"
+0x08789c20,dice::hfe::world::(anonymous namespace)::ConsoleClass76::~ConsoleClass76(),open1.console objectTemplate.accumulate/D1,"not executable: vptr store only, a layout record of the x86 image (excluded)"
+0x08789c30,dice::hfe::world::(anonymous namespace)::ConsoleClass76::getReturnValueAsString() const,open1.console objectTemplate.accumulate/getReturnValueAsString/held-0 (held-1 stops in libstdc++ in retail); scenario open1 read-backs,exact (held-0); scenario open1 getters: match
+0x08789e10,dice::hfe::world::(anonymous namespace)::ConsoleClass76::isObjectActive() const,scenario open1 activity steps (rr_open_gun / rr_open_engine switches),scenario match
+0x08789e30,dice::hfe::world::(anonymous namespace)::ConsoleClass76::objectHasRange() const,open1.console objectTemplate.accumulate/objectHasRange,exact
+0x08789e40,dice::hfe::world::(anonymous namespace)::ConsoleClass76::getObjectRange() const,open1.console objectTemplate.accumulate/getObjectRange,exact
+0x08789e60,dice::hfe::world::(anonymous namespace)::ConsoleClass76::getObjectRangeAsString() const,open1.console objectTemplate.accumulate/getObjectRangeAsString,exact
+0x08789f10,dice::hfe::world::(anonymous namespace)::ConsoleClass76::checkObjectRange(bool),"open1.console objectTemplate.accumulate/checkObjectRange/argc1-5-clamp{0,1}",exact
+0x08789f20,"dice::hfe::world::(anonymous namespace)::ConsoleClass76::setArgFromString(int, std::string const&)",open1.console objectTemplate.accumulate/setArgFromString (indices outside the argument list); parse: scenario open1 set/get,exact; scenario match
+0x0878a0f0,dice::hfe::world::(anonymous namespace)::ConsoleClass76::executeObjectMethod(),"scenario open1 set/get, two templates switched, invalid text after nonzero",scenario match
+0x08792a50,dice::hfe::world::(anonymous namespace)::ConsoleClass103::~ConsoleClass103(),open1.console objectTemplate.remoteEngineInput/D0,"pending: the recorded deallocation is observable natively, but the generated class is an anonymous-namespace static (needs a construction seam)"
+0x08792a70,dice::hfe::world::(anonymous namespace)::ConsoleClass103::~ConsoleClass103(),open1.console objectTemplate.remoteEngineInput/D1,"not executable: vptr store only, a layout record of the x86 image (excluded)"
+0x08792a80,dice::hfe::world::(anonymous namespace)::ConsoleClass103::getReturnValueAsString() const,open1.console objectTemplate.remoteEngineInput/getReturnValueAsString/held-0 (held-1 stops in libstdc++ in retail); scenario open1 read-backs,exact (held-0); scenario open1 getters: match
+0x08792c80,dice::hfe::world::(anonymous namespace)::ConsoleClass103::isObjectActive() const,scenario open1 activity steps (rr_open_gun / rr_open_engine switches),scenario match
+0x08792ca0,dice::hfe::world::(anonymous namespace)::ConsoleClass103::objectHasRange() const,open1.console objectTemplate.remoteEngineInput/objectHasRange,exact
+0x08792cb0,dice::hfe::world::(anonymous namespace)::ConsoleClass103::getObjectRange() const,open1.console objectTemplate.remoteEngineInput/getObjectRange,exact
+0x08792cf0,dice::hfe::world::(anonymous namespace)::ConsoleClass103::getObjectRangeAsString() const,none (retail emulation stops in libstdc++; not visible through the console),not executable
+0x08793130,dice::hfe::world::(anonymous namespace)::ConsoleClass103::checkObjectRange(bool),"open1.console objectTemplate.remoteEngineInput/checkObjectRange/argc{-1,0,1,2}-<value>-clamp{0,1}; scenario open1 remoteEngineInput 65 / -1",exact; scenario match
+0x08793170,"dice::hfe::world::(anonymous namespace)::ConsoleClass103::setArgFromString(int, std::string const&)",open1.console objectTemplate.remoteEngineInput/setArgFromString (indices outside the argument list); parse: scenario open1 set/get,exact; scenario match
+0x08793340,dice::hfe::world::(anonymous namespace)::ConsoleClass103::executeObjectMethod(),"scenario open1 set/get, two templates switched, invalid text after nonzero",scenario match
+0x087ab0a0,dice::hfe::ModuleGame::init(),every scenario variant (registers the renderer bindings),scenario match (indirect)
+0x087ab140,dice::hfe::ModuleGame::close(),every scenario variant (server shutdown),not compared (shutdown records only)
+0x087b6fe0,dice::hfe::(anonymous namespace)::ConsoleClass607::~ConsoleClass607(),open1.console renderer.listScreenModes/D0,"pending: the recorded deallocation is observable natively, but the generated class is an anonymous-namespace static (needs a construction seam)"
+0x087b7000,dice::hfe::(anonymous namespace)::ConsoleClass607::~ConsoleClass607(),open1.console renderer.listScreenModes/D1,"not executable: vptr store only, a layout record of the x86 image (excluded)"
+0x087b7010,dice::hfe::(anonymous namespace)::ConsoleClass607::getReturnValueAsString() const,open1.console renderer.listScreenModes/getReturnValueAsString/held-0|held-1,exact
+0x087b7040,dice::hfe::(anonymous namespace)::ConsoleClass607::isObjectActive() const,open1.console renderer.listScreenModes/isObjectActive,exact; scenario match (renderer: Unknown object or method!)
+0x087b7050,dice::hfe::(anonymous namespace)::ConsoleClass607::objectHasRange() const,open1.console renderer.listScreenModes/objectHasRange,exact
+0x087b7060,dice::hfe::(anonymous namespace)::ConsoleClass607::getObjectRange() const,open1.console renderer.listScreenModes/getObjectRange,exact
+0x087b7080,dice::hfe::(anonymous namespace)::ConsoleClass607::getObjectRangeAsString() const,open1.console renderer.listScreenModes/getObjectRangeAsString,exact
+0x087b7130,dice::hfe::(anonymous namespace)::ConsoleClass607::checkObjectRange(bool),"open1.console renderer.listScreenModes/checkObjectRange/argc1-5-clamp{0,1}",exact
+0x087b7140,"dice::hfe::(anonymous namespace)::ConsoleClass607::setArgFromString(int, std::string const&)",open1.console renderer.listScreenModes/setArgFromString/1-1|2-0.5|3-1,exact
+0x087b7150,dice::hfe::(anonymous namespace)::ConsoleClass607::executeObjectMethod(),scenario open1,not executable: never active on the dedicated server (refusal matches)
+0x087b7180,dice::hfe::(anonymous namespace)::ConsoleClass608::~ConsoleClass608(),open1.console renderer.screenMode/D0,"pending: the recorded deallocation is observable natively, but the generated class is an anonymous-namespace static (needs a construction seam)"
+0x087b71a0,dice::hfe::(anonymous namespace)::ConsoleClass608::~ConsoleClass608(),open1.console renderer.screenMode/D1,"not executable: vptr store only, a layout record of the x86 image (excluded)"
+0x087b71b0,dice::hfe::(anonymous namespace)::ConsoleClass608::getReturnValueAsString() const,open1.console renderer.screenMode/getReturnValueAsString/held-0 (held-1 stops in libstdc++ in retail); scenario open1,exact (held-0); scenario open1: never active on the dedicated server (refusal matches)
+0x087b73b0,dice::hfe::(anonymous namespace)::ConsoleClass608::isObjectActive() const,open1.console renderer.screenMode/isObjectActive,exact; scenario match (renderer: Unknown object or method!)
+0x087b73c0,dice::hfe::(anonymous namespace)::ConsoleClass608::objectHasRange() const,open1.console renderer.screenMode/objectHasRange,exact
+0x087b73d0,dice::hfe::(anonymous namespace)::ConsoleClass608::getObjectRange() const,open1.console renderer.screenMode/getObjectRange,exact
+0x087b73f0,dice::hfe::(anonymous namespace)::ConsoleClass608::getObjectRangeAsString() const,open1.console renderer.screenMode/getObjectRangeAsString,exact
+0x087b74a0,dice::hfe::(anonymous namespace)::ConsoleClass608::checkObjectRange(bool),"open1.console renderer.screenMode/checkObjectRange/argc1-5-clamp{0,1}",exact
+0x087b74b0,"dice::hfe::(anonymous namespace)::ConsoleClass608::setArgFromString(int, std::string const&)",open1.console renderer.screenMode/setArgFromString (indices 2/3); parse: never reached (binding inactive),exact; parse not executable on the dedicated server
+0x087b7680,dice::hfe::(anonymous namespace)::ConsoleClass608::executeObjectMethod(),scenario open1,not executable: never active on the dedicated server (refusal matches)

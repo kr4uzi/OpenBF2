@@ -1,0 +1,34 @@
+{"meta":{"container":"localhost/bf2-retail-i386:1","dice_py_sha256":"5ada3455f6e2a4db163234cec9beb04f2c52e5991b78ab4abd6b5c84551b8129","format":1,"generator":"tools/retail_reference/scenario_server.py","image":"bf2","image_sha256":"375142257fd35ccef948701755ec133015251664eb8bdf8b5c1ef0b95379d675","network":"none","ports":[16890,29911],"scenario_sha256":{"maplist.con":"933f515829a135c82f81f411fb18fafb0b17f07de64b58ec57191c958efb1ecf","query.py":"b83ee745b663e74cafa7cd17c27751bd2f9d8c65e4ef19a2fe7dd5970d059f5d","rr_while.py":"36dd003cdc1935051e8cb0d5cc4fbdba324683dcc4ffdc5554f3ce0d86b0a81f","serversettings.con":"84d2d71e70f97a96210287d9bd1be72eed673efbc8ffe038eb2345c1e5ea6bba"},"server":"retail","suite":"server_scenario","variant":"while"}}
+{"id":"boot/admin/init","kind":"admin","name":"init","suite":"scenario","value":0}
+{"id":"boot.while/stage/boot","kind":"stage","name":"boot","suite":"scenario","value":"while"}
+{"id":"boot.while/rcon/sv.welcomeMessage rr_start","kind":"rcon","name":"sv.welcomeMessage rr_start","suite":"scenario","value":"\n"}
+{"id":"boot.while/rcon/sv.serverName rr_start","kind":"rcon","name":"sv.serverName rr_start","suite":"scenario","value":"\n"}
+{"id":"boot.while/rcon/sv.welcomeMessage","kind":"rcon","name":"sv.welcomeMessage","suite":"scenario","value":"rr_start\n"}
+{"id":"boot.while/rcon/sv.serverName","kind":"rcon","name":"sv.serverName","suite":"scenario","value":"rr_start\n"}
+{"id":"boot.while/rcon/Console.run rr_out/while_once.con","kind":"rcon","name":"Console.run rr_out/while_once.con","suite":"scenario","value":"\u0001\n"}
+{"id":"boot.while/rcon/sv.welcomeMessage#2","kind":"rcon","name":"sv.welcomeMessage","suite":"scenario","value":"rr_once_body\n"}
+{"id":"boot.while/rcon/sv.serverName#2","kind":"rcon","name":"sv.serverName","suite":"scenario","value":"rr_once_after\n"}
+{"id":"boot.while/rcon/Console.run rr_out/while_nested.con","kind":"rcon","name":"Console.run rr_out/while_nested.con","suite":"scenario","value":"\u0001\n"}
+{"id":"boot.while/rcon/sv.welcomeMessage#3","kind":"rcon","name":"sv.welcomeMessage","suite":"scenario","value":"rr_nested_outer\n"}
+{"id":"boot.while/rcon/sv.serverName#3","kind":"rcon","name":"sv.serverName","suite":"scenario","value":"rr_nested_inner\n"}
+{"id":"boot.while/rcon/Console.run rr_out/while_false.con","kind":"rcon","name":"Console.run rr_out/while_false.con","suite":"scenario","value":"\u0001\n"}
+{"id":"boot.while/rcon/sv.welcomeMessage#4","kind":"rcon","name":"sv.welcomeMessage","suite":"scenario","value":"rr_false_after\n"}
+{"id":"boot.while/rcon/sv.serverName#4","kind":"rcon","name":"sv.serverName","suite":"scenario","value":"rr_false_body\n"}
+{"id":"boot.while/rcon/Console.run rr_out/while_const.con","kind":"rcon","name":"Console.run rr_out/while_const.con","suite":"scenario","value":"\u0001\n"}
+{"id":"boot.while/rcon/sv.welcomeMessage#5","kind":"rcon","name":"sv.welcomeMessage","suite":"scenario","value":"rr_false_after\n"}
+{"id":"boot.while/rcon/sv.serverName#5","kind":"rcon","name":"sv.serverName","suite":"scenario","value":"rr_const_body\n"}
+{"id":"boot.while/rcon/Console.run rr_out/while_open.con","kind":"rcon","name":"Console.run rr_out/while_open.con","suite":"scenario","value":"\u0001\n"}
+{"id":"boot.while/rcon/sv.welcomeMessage#6","kind":"rcon","name":"sv.welcomeMessage","suite":"scenario","value":"rr_open_body\n"}
+{"id":"boot.while/rcon/sv.serverName#6","kind":"rcon","name":"sv.serverName","suite":"scenario","value":"rr_const_body\n"}
+{"id":"boot.while/rcon/Console.run rr_out/while_stray_end.con","kind":"rcon","name":"Console.run rr_out/while_stray_end.con","suite":"scenario","value":"\u0001\n"}
+{"id":"boot.while/rcon/sv.welcomeMessage#7","kind":"rcon","name":"sv.welcomeMessage","suite":"scenario","value":"rr_stray_after\n"}
+{"id":"boot.while/rcon/sv.serverName#7","kind":"rcon","name":"sv.serverName","suite":"scenario","value":"rr_stray_before\n"}
+{"id":"boot.while/status/gameStatus","kind":"status","name":"gameStatus","suite":"scenario","value":3}
+{"id":"boot.while/status/gameStatus#2","kind":"status","name":"gameStatus","suite":"scenario","value":1}
+{"id":"after.quit/action/quit","kind":"action","name":"quit","suite":"scenario","value":1}
+{"id":"after.quit/rcon/quit","kind":"rcon","name":"quit","suite":"scenario","value":"*** Game will exit! ***\n"}
+{"id":"PlayerManager created","suite":"console","value":"PlayerManager created"}
+{"id":"ObjectManager created","suite":"console","value":"ObjectManager created"}
+{"id":"GameLogic created","suite":"console","value":"GameLogic created"}
+{"id":"Serversettings created","suite":"console","value":"Serversettings created"}
+{"id":"exit","suite":"run","value":0}
