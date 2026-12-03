@@ -1,6 +1,7 @@
 // Shared vectors, basis construction, coordinate helpers, and text serialization.
 
 #include "Vec3.h"
+#include "../Platform/X87Compat.h"
 #include <cmath>        // makeOrthonormalBasis
 #include <istream>      // the console Vec3 text form below
 #include <ostream>
@@ -74,6 +75,38 @@ void snapSmall(Vec3& v)
 
 int Vec3::makeOrthonormalBasis(Vec3& forward, Vec3& up)
 {
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0x083B9840..0x083B9D69. Cross-product stores leave their values live for squared lengths.
+    using namespace bf2x87;
+    const auto squared=[](Real x,Real y,Real z) { return add(add(mul(x,x),mul(y,y)),mul(z,z)); };
+    const auto length=[&](const Vec3& v) { return squared(wide(v.x),wide(v.y),wide(v.z)); };
+    const auto crossLength=[&](Vec3& out,const Vec3& a,const Vec3& b) {
+        const Real x=sub(mul(wide(b.z),wide(a.y)),mul(wide(b.y),wide(a.z))); out.x=store(x);
+        const Real y=sub(mul(wide(b.x),wide(a.z)),mul(wide(b.z),wide(a.x))); out.y=store(y);
+        const Real z=sub(mul(wide(b.y),wide(a.x)),mul(wide(b.x),wide(a.y))); out.z=store(z);
+        return squared(x,y,z);
+    };
+    const auto normalize=[&](Vec3& v,Real sq,bool liveDifference) {
+        Real difference=sub(sq,wide(1));
+        if (!liveDifference) difference=wide(store(difference));
+        if (less(bf2x87::abs(difference),wide(BASIS_EPS))) return true;
+        if (less(bf2x87::abs(sq),wide(BASIS_EPS))) return false;
+        Real root=squareRoot(sq);
+        if (isNaN(root)) root=wide(std::sqrt(store(sq)));
+        const Real inv=div(wide(1),root);
+        v.x=store(mul(wide(v.x),inv));
+        v.y=store(mul(wide(v.y),inv));
+        v.z=store(mul(inv,wide(v.z)));
+        return true;
+    };
+    if (!normalize(forward,length(forward),false)) { zero(forward); return -20003; }
+    if (!normalize(up,length(up),false)) { zero(up); return -20003; }
+    if (!normalize(*this,crossLength(*this,forward,up),false)) { zero(*this); return -20003; }
+    if (!normalize(up,crossLength(up,*this,forward),true)) zero(up);
+    if (!normalize(forward,crossLength(forward,up,*this),false)) { zero(forward); return -20003; }
+    snapSmall(*this); snapSmall(forward); snapSmall(up);
+    return 0;
+#else
     if (!normaliseIfNeeded(forward)) { zero(forward); return -20003; }
     if (!normaliseIfNeeded(up))      { zero(up);      return -20003; }
 
@@ -92,6 +125,7 @@ int Vec3::makeOrthonormalBasis(Vec3& forward, Vec3& up)
     snapSmall(forward);
     snapSmall(up);
     return 0;
+#endif
 }
 
 const Vec3& Vec3::getIdentity()

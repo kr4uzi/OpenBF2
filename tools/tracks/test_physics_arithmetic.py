@@ -51,8 +51,25 @@ class SelectionTests(unittest.TestCase):
 
     def test_instruction_families_and_single_operation(self):
         result = inventory.counts("fadd fadds faddl faddp fisubl fsubrp fdivrs fmull fsqrt fpatan fsin fcos frndint fistpl fistpll cvttss2si cvtsi2ssl cvtsd2ss fsts fcom movss addss".split())
-        self.assertEqual(list(result.values()), [8, 5, 2, 3])
+        self.assertEqual(list(result.values()), [8, 5, 2, 3, 1, 0, 0])
         self.assertEqual(sum(inventory.counts(["fsubs"]).values()), 1)
+
+    def test_compare_select_and_sign_only_functions_are_candidates(self):
+        self.assertEqual(inventory.counts(["fucompi", "fcmovbe", "ftst"])["x87_compare_select"], 3)
+        self.assertEqual(inventory.counts(["fabs", "fchs"])["x87_sign"], 2)
+        self.assertEqual(inventory.counts(["ucomiss", "comisd"])["sse_scalar_compare"], 2)
+
+    def test_per_tick_and_quantisation_groups(self):
+        for name in ("SoldierPhysicsNode::updatePositionalDragAdvanced", "PhysicsNode::getDragMod",
+                     "PointPhysicsNode::addPositionalSpeed", "Mat4::rotMult", "setRotateAboutLine"):
+            self.assertEqual(inventory.priority("dice::hfe::" + name + "()", "Code/BF2/Math/Mat4.cpp"), 1)
+        self.assertEqual(inventory.priority("read()", "Code/BF2/Game/Objects/Networkables/SoldierNetworkable.cpp"), 11)
+        for file in ("Math/Mat4", "Math/Vec3", "Math/TriangleToAABBIntersection", "Animation/BoneAnimation/RagDoll",
+                     "Game/Objects/Game/Ladder", "Game/Objects/WindAffector",
+                     "Game/Objects/Base/SimpleObject", "Game/Objects/Base/Bundle",
+                     "Game/Objects/Networkables/SimpleObjectNetworkable"):
+            self.assertTrue(inventory.in_scope("Code/BF2/" + file + ".cpp"))
+        self.assertTrue(inventory.in_scope("Code/BF2/Math/LocalBoundingBox.h"))
 
     def test_elf_ranges_and_zero_count_are_retained(self):
         symbols = "00001000 g F .text 00000004 body\n00001004 g F .text 00000002 next\n"

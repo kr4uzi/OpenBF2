@@ -2,6 +2,7 @@
 #pragma once
 #include "../../BF2/Physics/PhysicsNode.h"
 #include "../../BF2/Physics/RotationalPointPhysicsNode.h"
+#include "../../BF2/Physics/SoldierPhysicsNode.h"
 #include "../../BF2/Physics/HeightmapEditable.h"
 #include "../../BF2/Physics/HeightmapCluster.h"
 #include "../../BF2/Game/Objects/Game/GrapplingHookRope.h"
@@ -27,6 +28,11 @@ struct PointMotion {
 };
 PointMotion pointMotion(const dice::hfe::world::PointPhysicsNode&);
 void setPointMotion(dice::hfe::world::PointPhysicsNode&, const PointMotion&);
+// Soldier-specific ELF +0xA0 and +0xAC; inherited point state uses PointMotion.
+dice::hfe::Vec3& soldierPositionalFriction(dice::hfe::world::SoldierPhysicsNode&);
+int& soldierFrictionCount(dice::hfe::world::SoldierPhysicsNode&);
+struct SoldierTuning { float damping, waterDamping; int print; };
+SoldierTuning exchangeSoldierTuning(const SoldierTuning&);
 // Restore these production tuning handles after replay: ELF 08ABA490/08ABA4A0/08ABA4C0.
 struct AngularTuning { float damping, waterDamping, inertiaScale; };
 AngularTuning exchangeAngularTuning(const AngularTuning&);

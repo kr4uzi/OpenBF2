@@ -14,6 +14,8 @@ RETAIL_MEMBER(MotionFriction, PhysicsNode, Vec3, m_positionalFriction)
 RETAIL_MEMBER(MotionLocalAngular, PhysicsNode, Vec3, m_localAngularSpeed)
 RETAIL_MEMBER(MotionEnabled, StaticPhysicsNode, bool, m_enabled)
 RETAIL_MEMBER(MotionPlatform, PhysicsNode, bool, m_isPlatformPhysics)
+RETAIL_MEMBER(MotionRotationalSpeed, PhysicsNode, Vec3, m_rotationalSpeed)
+RETAIL_MEMBER(MotionUnderWater, PointPhysicsNode, float, m_underWater)
 RETAIL_MEMBER(HistoryOldPosition, PhysicsNode, Vec3, m_oldPosition)
 RETAIL_MEMBER(HistoryLinearSum, PhysicsNode, Vec3, m_vec1A0)
 RETAIL_MEMBER(HistoryAngularSum, PhysicsNode, Vec3, m_vec154)
@@ -27,6 +29,8 @@ RETAIL_MEMBER(HistoryInitialized, PhysicsNode, bool, m_byte144)
 } }
 namespace retail_seam {
 using namespace access;
+Vec3& physicsRotationalSpeed(PhysicsNode& node) { return node.*member(MotionRotationalSpeed{}); }
+float& physicsUnderWater(PhysicsNode& node) { return node.*member(MotionUnderWater{}); }
 AngularTuning exchangeAngularTuning(const AngularTuning& state)
 {
     AngularTuning previous{*g_rotDamping, *g_rotDampingWater, *g_inertiaScale};

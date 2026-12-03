@@ -1,6 +1,7 @@
 // [TEMP] [CHOSEN, not recovered] Access only; calls retain the archive's real bodies.
 #include "movement_state.h"
 #include "member_access.h"
+#include "../../BF2/Game/Utility/Vars.h"
 using namespace dice::hfe;
 using namespace dice::hfe::world;
 namespace retail_seam { namespace access {
@@ -26,6 +27,8 @@ RETAIL_MEMBER(PointDrag, PointPhysicsNode, float, m_drag)
 RETAIL_MEMBER(PointMass, PointPhysicsNode, float, m_mass)
 RETAIL_MEMBER(PointGravity, PointPhysicsNode, float, m_gravityModifier)
 RETAIL_MEMBER(PointWater, PointPhysicsNode, float, m_underWater)
+RETAIL_MEMBER(SoldierFriction, SoldierPhysicsNode, Vec3, m_positionalFriction)
+RETAIL_MEMBER(SoldierFrictionCounter, SoldierPhysicsNode, int, m_frictionCount)
 RETAIL_MEMBER(TerrainInverse, Heightmap, Vec3, m_invScale)
 RETAIL_MEMBER(TerrainData, Heightmap, void*, m_heightData)
 RETAIL_MEMBER(TerrainEdit, HeightmapEditable, unsigned char*, m_editBuffer)
@@ -42,6 +45,18 @@ RETAIL_MEMBER(ReviveHelmet, Soldier, int, m_dword2D4)
 } }
 namespace retail_seam {
 using namespace access;
+Vec3& soldierPositionalFriction(SoldierPhysicsNode& node) { return node.*member(SoldierFriction{}); }
+int& soldierFrictionCount(SoldierPhysicsNode& node) { return node.*member(SoldierFrictionCounter{}); }
+SoldierTuning exchangeSoldierTuning(const SoldierTuning& state)
+{
+    // Vars returns the production TU's registered handles; its const pointer names are TU-local.
+    float* const damping=Vars::getFloat("p-pos-damp",0.99000001f);
+    float* const water=Vars::getFloat("p-pos-damp-water",0.89999998f);
+    int* const print=Vars::getInt("phy-print",-1);
+    const SoldierTuning previous{*damping,*water,*print};
+    *damping=state.damping; *water=state.waterDamping; *print=state.print;
+    return previous;
+}
 AngularMotion physicsAngularMotion(const PhysicsNode& n)
 {
     return {n.*member(AngularSpeed{}), n.*member(AngularAcceleration{}),

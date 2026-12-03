@@ -2,6 +2,7 @@
 
 #include "PhysicsNode.h"
 #include "../Platform/X87Compat.h"
+#include "DragArithmetic.h"
 
 #include <math.h>
 
@@ -698,7 +699,13 @@ PhysicsNode* PhysicsNode::getTopFixParent()
 
 float PhysicsNode::getDragMod(float u)
 {
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0x083612C0; the drag caller stores the live return to its float argument.
+    using namespace bf2x87;
+    return store(sub(add(mul(wide(u), wide(25)), wide(1)), wide(u)));
+#else
     return u * 25.0f + 1.0f - u;
+#endif
 }
 
 // Physics integration tunables retain value/pointer pairs. Local names are [CHOSEN].
@@ -1050,6 +1057,23 @@ void PhysicsNode::updatePositionalPhysics(float dt)
 // and mass. Disabled and platform nodes do nothing.
 void PhysicsNode::updatePositionalDragSimple(float radius, float factor)
 {
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0x0835EF30. Scaled velocity spills before the wind callback; subsequent products stay live.
+    using namespace bf2x87;
+    if (!m_enabled || m_isPlatformPhysics) return;
+    const Vec3 scaled = {store(mul(wide(m_positionalSpeed.x), wide(factor))),
+        store(mul(wide(m_positionalSpeed.y), wide(factor))),
+        store(mul(wide(m_positionalSpeed.z), wide(factor)))};
+    const Vec3 wind = static_cast<IPhysicsSystem*>(basicPhysicsSystem)->getWind();
+    const Real inv = div(wide(1), wide(m_mass));
+    const auto drag = [&](float v, float w) {
+        return mul(mul(mul(mul(mul(sub(wide(v), wide(w)), wide(3.1415927f)),
+            wide(radius)), wide(radius)), wide(m_drag)), inv);
+    };
+    m_positionalAcceleration.x = store(sub(wide(m_positionalAcceleration.x), drag(scaled.x, wind.x)));
+    m_positionalAcceleration.y = store(sub(wide(m_positionalAcceleration.y), drag(scaled.y, wind.y)));
+    m_positionalAcceleration.z = store(sub(wide(m_positionalAcceleration.z), drag(scaled.z, wind.z)));
+#else
     if (!m_enabled || m_isPlatformPhysics)
         return;
     const Vec3 wind = static_cast<IPhysicsSystem*>(basicPhysicsSystem)->getWind();  // +0x28
@@ -1061,6 +1085,7 @@ void PhysicsNode::updatePositionalDragSimple(float radius, float factor)
     m_positionalAcceleration.x -= rx * k * invMass;
     m_positionalAcceleration.y -= ry * k * invMass;
     m_positionalAcceleration.z -= rz * k * invMass;
+#endif
 }
 
 // Caches whether contact should compensate gravity: only root, non-player-control
@@ -1130,6 +1155,17 @@ const Vec3& PhysicsNode::getInverseInertia()
 // The regular physics tick currently selects other drag paths.
 void PhysicsNode::updateRotationalDragSimple(float radius, float factor)
 {
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0x0835F070; no product spills before accumulation.
+    using namespace bf2x87;
+    if (!m_enabled || m_isPlatformPhysics) return;
+    const Real k = div(mul(mul(mul(mul(wide(radius), wide(radius)), wide(-3.1415927f)),
+        wide(m_drag)), wide(factor)), wide(m_mass));
+    m_rotationalAcceleration.x = store(add(mul(wide(m_rotationalSpeed.x), k), wide(m_rotationalAcceleration.x)));
+    m_rotationalAcceleration.y = store(add(mul(wide(m_rotationalSpeed.y), k), wide(m_rotationalAcceleration.y)));
+    m_rotationalAcceleration.z = store(add(mul(k, wide(m_rotationalSpeed.z)), wide(m_rotationalAcceleration.z)));
+    snapSmall(m_rotationalAcceleration);
+#else
     if (!m_enabled || m_isPlatformPhysics)
         return;
 
@@ -1138,6 +1174,7 @@ void PhysicsNode::updateRotationalDragSimple(float radius, float factor)
     m_rotationalAcceleration.y += m_rotationalSpeed.y * k;
     m_rotationalAcceleration.z += m_rotationalSpeed.z * k;
     snapSmall(m_rotationalAcceleration);
+#endif
 }
 
 // updatePositionalDragAdvanced - / The velocity relative
@@ -1148,6 +1185,39 @@ void PhysicsNode::updateRotationalDragSimple(float radius, float factor)
 void PhysicsNode::updatePositionalDragAdvanced(float areaZ, float areaY, float areaX,
                                                 float velocityFactor)
 {
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0x0835F170..0x0835F730. Each projection and accumulated axis has its own float stores.
+    using namespace drag_arithmetic;
+    if (!m_enabled || m_isPlatformPhysics) return;
+    const Mat4& transformation=getAbsoluteTransformation();
+    const Vec3 scaled{store(mul(wide(m_positionalSpeed.x),wide(velocityFactor))),
+        store(mul(wide(m_positionalSpeed.y),wide(velocityFactor))),
+        store(mul(wide(velocityFactor),wide(m_positionalSpeed.z)))};
+    const Vec3 wind=static_cast<IPhysicsSystem*>(basicPhysicsSystem)->getWind();
+    const Vector live{sub(wide(scaled.x),wide(wind.x)),sub(wide(scaled.y),wide(wind.y)),
+        sub(wide(scaled.z),wide(wind.z))};
+    const Vec3 relative{store(live.x),store(live.y),store(live.z)};
+    const float scale=store(div(mul(root(squared(live)),wide(m_drag)),wide(m_mass)));
+    Vec3 sum{0,0,0};
+    accumulate(sum,project(relative,transformation.m,true),mul(wide(scale),wide(areaX)));
+    accumulate(sum,project(relative,transformation.m+4,false),mul(wide(scale),wide(areaY)));
+    const Vector step=lastStep(sum,project(relative,transformation.m+8,false),mul(wide(scale),wide(areaZ)));
+    const Vec3 drag{store(mul(wide(clipped(m_positionalSpeed.x,step.x)),wide(30))),
+        store(mul(wide(clipped(m_positionalSpeed.y,step.y)),wide(30))),
+        store(mul(wide(clipped(m_positionalSpeed.z,step.z)),wide(30)))};
+    const Vec3 acceleration{-drag.x,-drag.y,-drag.z};
+    if (!m_object->hasCollisionLod(1)) {
+        addAccelerationAtRelativePosition(Vec3::getZero(),acceleration);
+        return;
+    }
+    const auto* box=static_cast<ICollisionMesh*>(L::collisionMesh(m_object))->getBoundingBox(1);
+    const Real x=mul(add(wide(box->m_min.x),wide(box->m_max.x)),wide(0.5f));
+    const Real z=mul(add(wide(box->m_min.z),wide(box->m_max.z)),wide(0.5f));
+    const auto lane=[&](int i) { return store(add(add(mul(wide(transformation.m[i]),x),
+        mul(wide(transformation.m[i+4]),wide(0))),mul(wide(transformation.m[i+8]),z))); };
+    const Vec3 position{lane(0),lane(1),lane(2)};
+    addAccelerationAtRelativePosition(position,acceleration);
+#else
     if (!m_enabled || m_isPlatformPhysics)
         return;
 
@@ -1203,6 +1273,7 @@ void PhysicsNode::updatePositionalDragAdvanced(float areaZ, float areaY, float a
 
     const Vec3 acceleration = { -drag.x, -drag.y, -drag.z };
     addAccelerationAtRelativePosition(applicationPosition, acceleration);
+#endif
 }
 
 // updateRotationalDragAdvanced - / The angular-speed
@@ -1212,6 +1283,33 @@ void PhysicsNode::updatePositionalDragAdvanced(float areaZ, float areaY, float a
 void PhysicsNode::updateRotationalDragAdvanced(float areaZ, float areaY, float areaX,
                                                 float velocityFactor)
 {
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0x0835F740..0x0835FBBF. Drag*factor and final scale spill independently.
+    using namespace drag_arithmetic;
+    if (!m_enabled || m_isPlatformPhysics) return;
+    const Mat4& transformation=getAbsoluteTransformation();
+    const float coefficient=store(mul(wide(velocityFactor),wide(m_drag)));
+    const Vec3 speed=m_rotationalSpeed;
+    const float scale=store(div(mul(root(squared({wide(speed.x),wide(speed.y),wide(speed.z)})),
+        wide(coefficient)),wide(m_mass)));
+    const Vec3 px=project(speed,transformation.m,true);
+    const Real sx=mul(add(wide(areaZ),wide(areaY)),wide(scale));
+    Vec3 sum{store(mul(wide(px.x),sx)),store(mul(wide(px.y),sx)),store(mul(sx,wide(px.z)))};
+    const Real yz=add(wide(areaZ),wide(areaX));
+    accumulate(sum,project(speed,transformation.m+4,false),mul(yz,wide(scale)));
+    const Vector step=lastStep(sum,project(speed,transformation.m+8,false),mul(wide(scale),wide(store(yz))));
+    const Real dx=mul(wide(clipped(speed.x,step.x)),wide(30));
+    const Real dy=mul(wide(clipped(speed.y,step.y)),wide(30));
+    const Real dz=mul(wide(clipped(speed.z,step.z)),wide(30));
+    const Real x=add(-dx,wide(m_rotationalAcceleration.x));
+    m_rotationalAcceleration.x=store(x);
+    m_rotationalAcceleration.y=store(add(-dy,wide(m_rotationalAcceleration.y)));
+    m_rotationalAcceleration.z=store(add(-dz,wide(m_rotationalAcceleration.z)));
+    // The X epsilon comparison consumes the live sum; Y and Z reload their fields.
+    if (less(bf2x87::abs(x),wide(EPS))) m_rotationalAcceleration.x=0;
+    if (fabsf(m_rotationalAcceleration.y)<EPS) m_rotationalAcceleration.y=0;
+    if (fabsf(m_rotationalAcceleration.z)<EPS) m_rotationalAcceleration.z=0;
+#else
     if (!m_enabled || m_isPlatformPhysics)
         return;
 
@@ -1247,6 +1345,7 @@ void PhysicsNode::updateRotationalDragAdvanced(float areaZ, float areaY, float a
     m_rotationalAcceleration.y -= drag.y;
     m_rotationalAcceleration.z -= drag.z;
     snapSmall(m_rotationalAcceleration);
+#endif
 }
 
 // Integrates angular velocity and updates the object's absolute transform.

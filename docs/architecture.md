@@ -132,24 +132,27 @@ native static renderer slot orders. They do not validate gameplay or renderer ou
 
 The dedicated movement arithmetic inventory's [file set](tracks/bf2/physics-arithmetic-files.csv),
 [instruction counts](tracks/bf2/physics-arithmetic-selection.csv) and
-[comparison states](tracks/bf2/physics-arithmetic.csv) cover 3,461 attributed ia-32 ELF functions
-in 91 files, including 366 candidates: 58 compared (17 corrected, 40 equal by structure,
-one differing construction path), 308 not yet compared. Local `objdump` stack-flow triage
-classifies 50 as isolated binary32 operations and 316 as chains or conservative full-comparison
-candidates, including the two previously corrected functions. Regenerate selection with
-`python3 tools/tracks/physics_arithmetic.py --binary <original-ia32-ELF>`; add
-`--triage-table docs/tracks/bf2/physics-arithmetic.csv` to classify every candidate without
-changing its comparison verdict. Native dedicated integration retains live x87 projection,
-inertia, damping, gravity, displacement and rejection arithmetic, stored versus live comparisons
-and unordered branches; Windows dedicated and client arms retain their separate implementations.
-`Code/Tests/retail_seams/physics_state.h` and `movement_state.h` expose raw motion, history,
-tuning and terrain state with [per-class replay contracts](tracks/bf2/retail-seams.csv).
-Isolated corrections retain rope X/Z bits, full translation/ray operations, direct local terrain
-dispatch, invalid integer conversions and the original 8-bit flat-grid input. The mobile
-`SimpleObjectTemplate::setPhysicsNodeComponent` path still repeats `queryImplementation`
-through its split helpers; it is recorded as differing. Fixture checks do not establish
-production movement or retail parity; float return carriers, native libm and software extended
-square root remain limitations, and full replay requires the offline sandbox.
+[comparison states](tracks/bf2/physics-arithmetic.csv) cover 4,290 attributed ia-32 ELF functions
+in 124 files, including 613 candidates: 80 compared (36 corrected, 43 equal, one differing
+construction path), 533 not inspected. Selection includes compare/select/sign instructions,
+including scalar SSE comparisons, Math, ladders, wind, simple objects, bundles, ragdolls and
+networkable state quantisation (group 11); group 1 contains the 24 per-node/soldier tick paths.
+The dedicated ELF constructs and updates ragdolls through `Soldier::enableRagDoll`
+(`0x081B6976`, `0x081B6D7D`) and `RagDollTemplate::updateInstances` (`0x08340534`).
+Local `objdump` stack-flow triage classifies 123 candidates as isolated binary32 operations
+and 490 as chains or conservative full-comparison candidates; triage does not prove source
+equivalence. Regenerate with `tools/tracks/physics_arithmetic.py --binary <original-ia32-ELF>`
+and `--triage-table docs/tracks/bf2/physics-arithmetic.csv`. A corrected row must name its
+live-result callees and their comparison states. Native dedicated drag, clamps, soldier
+integration, matrix products and basis construction preserve live registers, explicit stores,
+alias ordering and unordered selections; client and Windows arms retain their text. Dedicated
+Math callers in engine and AI images change together. The [replay contracts](tracks/bf2/retail-seams.csv)
+expose raw motion, underwater/rotational state, tuning, force settings and node-absent follow.
+`bf2_per_tick_arithmetic_check` checks numeric subsets against x87 instruction oracles without
+engine services; full node replay requires the offline sandbox. Signalling-NaN copy quieting,
+native libm, arbitrary floating-return overrides and software extended square root remain
+limitations. `SimpleObjectTemplate::setPhysicsNodeComponent` still differs in repeated interface
+queries; neither compile success nor these fixtures establishes production movement or gameplay.
 
 The physics-module manager selectors release and clear the previous singleton before
 calling the class factory; a failed replacement leaves it null. Object intersection

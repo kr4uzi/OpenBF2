@@ -17,6 +17,7 @@
 #include "sticky_collision.h"
 #include "physics_state.h"
 #include "movement_state.h"
+#include "force_state.h"
 #include "../../BF2/Physics/BasicPhysicsSystem.h"
 #include "../../BF2/IO/Stream/MemStream.h"
 #include "detonation_math.h"
@@ -255,6 +256,29 @@ int main()
         RandomDistribution distribution{};
         ProjectileLifetimeFixture environment(0,distribution);
         MotionProbe node;
+        // ELF 0x083612C3..0x083612D7 and 0x083765C3..0x083765D7: one final float store.
+        const unsigned dragInputBits=0x3ccce093u;
+        float dragInput; std::memcpy(&dragInput,&dragInputBits,sizeof(dragInput));
+        world::SoldierPhysicsNode soldierNode;
+        const auto soldierTuning=exchangeSoldierTuning({1,0.5f,-1});
+        const auto changedSoldierTuning=exchangeSoldierTuning(soldierTuning);
+        check(changedSoldierTuning.damping==1 && changedSoldierTuning.waterDamping==0.5f,
+              "soldier tuning replay handle exchange");
+        check(bits(node.getDragMod(dragInput))==0x3fccd437u &&
+              bits(soldierNode.getDragMod(dragInput))==0x3fccd437u,"ELF drag modifier live expression");
+        soldierPositionalFriction(soldierNode)={3,4,5}; soldierFrictionCount(soldierNode)=7;
+        check(soldierPositionalFriction(soldierNode).y==4 && soldierFrictionCount(soldierNode)==7,
+              "soldier drag replay raw friction access");
+        world::ForceObjectTemplate forceTemplate;
+        setForceSettings(forceTemplate,{64,0,{0,0,0},0,0,false,false,false});
+        world::ForceObject forceObject(&forceTemplate);
+        forceInput(forceObject)=0.25f; forceDeadline(forceObject)=42;
+        check(forceInput(forceObject)==0.25f && forceDeadline(forceObject)==42,
+              "force input and deadline replay access");
+        physicsRotationalSpeed(node)={1,2,3}; physicsUnderWater(node)=0.375f;
+        check(physicsRotationalSpeed(node).y==2 && physicsUnderWater(node)==0.375f,
+              "raw rigid-body rotational speed and underwater replay access");
+        physicsRotationalSpeed(node)={0,0,0}; physicsUnderWater(node)=0;
         const auto tuning=exchangePhysicsTuning({1,0.5f,0.5f,1,0.1f});
         setPhysicsMotion(node,{{2,4,6},{1,2,3},{0,0,0},{-1,-1,-1},{1,0,-1},{4,5,6},true,false});
         node.updatePositionalPhysics(0.5f);
@@ -406,6 +430,9 @@ int main()
               && follow.arrivalTime==1 && follow.predictedPosition.x==6
               && follow.direction.x==5 && follow.direction.z==5
               && bits(follow.distance)==0x40E24630u,"follow prediction intermediates");
+        const auto absent=followIntermediates({1,2,3},{4,2,7},{99,99,99},{0,0,0},{99,99,99},nanf(""),false);
+        check(absent.direction.x==3 && absent.direction.z==4 && absent.distance==5,
+              "ELF 08295FD3 node-absent follow bypasses prediction and velocity roots");
 #endif
     }
     {
