@@ -264,3 +264,6 @@ ConsoleObjectList& controlMapConsoleObjects()
 } // namespace io
 } // namespace hfe
 } // namespace dice
+
+// ELF 0x08504765: final defaults of this original TU.
+BF2_CONSOLE_OBJECT("FileManager", 2, 0)

@@ -338,7 +338,7 @@ def analyse(files, syms, paths=None, whole=False, parser=None):
         if len(cands) == 1:
             decl_frontier.add(next(iter(cands)))
 
-    conflicts = []
+    conflicts = collections.defaultdict(set)
     for sig, ms in matched.items():
         for r in groups[sig]:
             eligible = [(d, h) for d, h in ms if anonymous_tu.allows(r["mangled"], d["file"], paths)]
@@ -348,7 +348,7 @@ def analyse(files, syms, paths=None, whole=False, parser=None):
             own = [f for f in fs if owned_path(f)]
             pick = own or fs
             if len(set(stem(f) for f in pick)) > 1 and len(pick) > 1:
-                conflicts.append((sig, "`%s`: %s" % (sig[:100], ", ".join(fs))))
+                conflicts[sig].update(fs)
             best = [(d, h) for d, h in eligible if d["file"] == pick[0]]
             stop = any(bl.frontier_in(d["body"]) for d, _ in eligible)
             chosen = all(CHOSEN in d["comment"] for d, _ in eligible)
@@ -502,7 +502,8 @@ def analyse(files, syms, paths=None, whole=False, parser=None):
     bf2_identity.match(ledger, defs, paths, REPO)
     listed = {r["info"]["sig"] for r in ledger}
     ambiguous = [text for cands, text in ambiguous if cands & listed and (whole or owned_path(text))]
-    conflicts = [text for sig, text in conflicts if sig in listed]
+    conflicts = ["`%s`: %s" % (sig[:100], ", ".join(sorted(fs)))
+                 for sig, fs in conflicts.items() if sig in listed]
 
     anonymous_tu.check(ledger, paths)
     return ledger, owner, ambiguous, conflicts, ambiguous_tu, excluded_partial

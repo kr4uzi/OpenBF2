@@ -33,6 +33,20 @@ OWNED = {'fixture': {('FixtureModule', 'source', 1, 'accessor', 2)}}
 
 
 class ClientConsoleLinks(unittest.TestCase):
+    def test_dedicated_receiver_requires_exact_known_unique_source_cid(self):
+        r = row(1)
+        r['image'] = c.DED
+        a, b = source(10, cids={0x9483}), source(20, cids={0x9480})
+        with patch.object(l, 'receiver_evidence', return_value=({0x9483}, set(), set())):
+            l.dedicated_receivers(None, {}, [r], [a, b])
+        self.assertEqual((10, 'receiver-cid'), (r['line'], r['source_rule']))
+        r = row(1)
+        r['image'] = c.DED
+        b['cids'] = set()
+        with patch.object(l, 'receiver_evidence', return_value=({0x9483}, set(), set())):
+            l.dedicated_receivers(None, {}, [r], [a, b])
+        self.assertFalse(r['file'])
+
     @unittest.skipUnless(os.environ.get('BF2_RETAIL_GAME_DIR'), 'retail input not configured')
     def test_console_function_fixture_has_primary_source_claims(self):
         """96 physical functions with repeated public names keep their source ties."""
@@ -200,6 +214,15 @@ class ClientConsoleLinks(unittest.TestCase):
                 ins('MOV', 'EAX', 'dword ptr [ESI + 0x20]'),
                 ins('MOV', 'EAX', 'dword ptr [EAX + 0x50]')]
         self.assertEqual(l.receiver_evidence(PE(), {a: body}, r), ({123}, {64}, {0x71d140}))
+
+    def test_disabled_component_query_cannot_match_an_indirect_call(self):
+        r = row(1)
+        a = int(r['slots'].split(';')[23], 16)
+        body = [ins('MOV', 'EDX', '123'), ins('CALL', 'dword ptr [EAX + 0x40]'),
+                ins('MOV', 'EDX', 'dword ptr [EAX + 0x50]')]
+        self.assertEqual(l.receiver_evidence(None, {a: body}, r,
+                                            active_template=0x6db3e0, active_component=None),
+                         (set(), set(), set()))
 
     def test_list_argument_cannot_survive_an_intervening_call(self):
         r = row(1)

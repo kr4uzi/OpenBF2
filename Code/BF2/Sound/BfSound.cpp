@@ -1524,3 +1524,6 @@ ConsoleObjectList& bfSoundConsoleObjects() { return consoleBindingList(kBfSoundC
 
 } // namespace hfe
 } // namespace dice
+
+// ELF 0x083D94C4: final defaults of this original TU.
+BF2_CONSOLE_OBJECT("Sound", 2, 17)

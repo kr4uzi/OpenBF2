@@ -495,7 +495,8 @@ extern "C" int bf2ConsoleCommandsMain(int, char**)
         {"kitTemplate", "active", 1, 0, 1, "std::string", true, 2},
         {"kitTemplate", "getStrategicStrength", 0, 1, 1, "int", false, 2},
         {"kitTemplate", "getBattleStrength", 0, 1, 1, "int", false, 2},
-        {"aiCheats", "code", 0, 1, 1, "std::string", true, 2},
+        // ELF defaults 0x08852A14 set aiCheats access to 1.
+        {"aiCheats", "code", 0, 1, 1, "std::string", true, 1},
         {"gameLogic", "togglePause", 0, 0, 0, "void", false, 1},
         {"gameLogic", "reset", 0, 0, 0, "void", false, 2},
         {"gameLogic", "refreshTriggerables", 0, 0, 0, "void", false, 2},

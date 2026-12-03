@@ -190,3 +190,6 @@ std::list<ConsoleObject*>& banListConsoleObjects()
 
 } // namespace hfe
 } // namespace dice
+
+// ELF 0x0852712F: final defaults of this original TU.
+BF2_CONSOLE_OBJECT("Renderer", 2, 0)

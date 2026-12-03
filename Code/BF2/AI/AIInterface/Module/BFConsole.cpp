@@ -715,7 +715,7 @@ BF2_CONSOLE_METHOD_4_STATIC_ACTIVE(addAIRadioMessage, consoleAddAIRadioMessage, 
 
 // ELF ConsoleClass268 0x0887EAC0; BF2.exe 0x808953. The shipped singleton getter
 // returns null in both images (ELF 0x08881B50 / BF2.exe 0x80D430), so this stays inactive.
-BF2_CONSOLE_OBJECT("aiCheats", 2, 0)
+BF2_CONSOLE_OBJECT("aiCheats", 1, 0)
 BF2_CONSOLE_METHOD_1_RET_ACTIVE(code, static_cast<BFConsole*>(BFConsole::getSinglePlayerInstance())->code,
     std::string, BFConsole::getSinglePlayerInstance() != 0, std::string, kKitTemplateConsoleTag)
 
@@ -1153,3 +1153,6 @@ typedef char BFModuleCourier_is_one_pointer[
 } // namespace ai
 } // namespace hfe
 } // namespace dice
+
+// ELF 0x08852A14: final defaults of this original TU.
+BF2_CONSOLE_OBJECT("aiCheats", 1, 0)

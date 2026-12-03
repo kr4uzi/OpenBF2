@@ -274,6 +274,8 @@ BF2_CONSOLE_PROPERTY_FN(preCacheObject, bool, objectTemplateManager->getActiveOb
 
 // Creates a template from exactly two strings: registered class name and template name.
 // Returns the template pointer formatted as text.
+// ELF defaults 0x087DE039.
+BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 0)
 BF2_CONSOLE_METHOD_2_RET(create, consoleObjectTemplateCreate, IObjectTemplate*, std::string, std::string, kObjectManagerConsoleTag)
 
 // the `Object` block - SetConsoleClassDefaults("Object", 2, 0) at 0x87E0AC7. Receiver: the active
@@ -734,3 +736,6 @@ ConsoleObjectList& objectManagerConsoleObjects()
 } // namespace world
 } // namespace hfe
 } // namespace dice
+
+// ELF 0x087DCCFD: final defaults of this original TU.
+BF2_CONSOLE_OBJECT("Player", 2, 0)

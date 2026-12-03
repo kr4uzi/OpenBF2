@@ -1,5 +1,6 @@
 // Queued explosion processing and authoritative damage/force application.
 #include "GameLogicExplosion.h"
+#include "../../Platform/X87Compat.h"
 
 #include <cmath>
 #include <cfloat>
@@ -193,8 +194,22 @@ bool isObjectWithinCone(IObject* object, IObject* sourceProjectile)
 
     const Vec3 objectPosition = object->getAbsolutePosition();
     sourceProjectile->getAbsolutePosition(); // shipped, result discarded
-    const Vec3 localPosition =
-        transformPoint(sourceProjectile->getInvAbsoluteTransformation(), objectPosition);
+    const Mat4& inverse = sourceProjectile->getInvAbsoluteTransformation();
+#if DEDICATED
+    using namespace bf2x87;
+    Vec3 localPosition;
+    // ELF 0x080E20EB..0x080E2166: FLDS operands, register products/sums,
+    // then exactly three FSTPS stores to the local position.
+    float* components[] = {&localPosition.x, &localPosition.y, &localPosition.z};
+    for (int component = 0; component < 3; ++component)
+        *components[component] = store(add(add(add(
+            mul(wide(inverse.m[component + 4]), wide(objectPosition.y)),
+            mul(wide(inverse.m[component]), wide(objectPosition.x))),
+            mul(wide(inverse.m[component + 8]), wide(objectPosition.z))),
+            wide(inverse.m[component + 12])));
+#else
+    const Vec3 localPosition = transformPoint(inverse, objectPosition);
+#endif
 
     if (!object->hasCollisionLod(1) || localPosition.z < 0.0f)
         return false;
@@ -204,7 +219,13 @@ bool isObjectWithinCone(IObject* object, IObject* sourceProjectile)
     LocalBoundingBox* const firstBox = const_cast<LocalBoundingBox*>(
         collisionMesh(object)->getBoundingBox(1));
     const Vec3& firstSize = firstBox->getSize();
+#if DEDICATED
+    // ELF 0x080E21FD..0x080E2218: the half-extent product and subtraction
+    // are not stored to float before the comparison.
+    if (greater(sub(wide(fabsf(localPosition.x)), mul(wide(firstSize.x), wide(0.5f))), wide(coneRadius)))
+#else
     if (fabsf(localPosition.x) - firstSize.x * 0.5f > coneRadius)
+#endif
         return false;
 
     const float secondConeRadius = fabsf(tanf(radians) * localPosition.z);
@@ -212,7 +233,11 @@ bool isObjectWithinCone(IObject* object, IObject* sourceProjectile)
         collisionMesh(object)->getBoundingBox(1));
     const Vec3& secondSize = secondBox->getSize();
     // ELF 0x080E228B..0x080E228F: setbe also accepts an unordered comparison.
+#if DEDICATED
+    return !greater(sub(wide(fabsf(localPosition.y)), mul(wide(0.5f), wide(secondSize.y))), wide(secondConeRadius));
+#else
     return !(fabsf(localPosition.y) - secondSize.y * 0.5f > secondConeRadius);
+#endif
 }
 // handleExplosion - ELF 0x80E4080, 1,240 B / PE 0x56CCB0, 878 B. The common presentation half:
 // notify gameplay triggers, shake remote occupants of the directly affected vehicle, then drive

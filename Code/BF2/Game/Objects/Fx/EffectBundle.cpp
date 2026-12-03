@@ -2,6 +2,7 @@
 // Runtime recovered from complete client PE 0x641360..0x643632 and symbolized ELF
 
 #include "EffectBundle.h"
+#include "../../../Platform/X87Compat.h"
 #include "EffectBundleTemplate.h"
 #include "ParticleSystemTemplates.h"
 #include "Emitter.h"                                  // init's LOD cap - Emitter::m_lodDistance
@@ -29,6 +30,10 @@
 
 namespace dice { namespace hfe {
 extern ClassManager* classManager;
+#if DEDICATED
+// Native carrier for Random::getNormal's extended return; shared float cache.
+bf2x87::Real randomNormalExtended(Random& random);
+#endif
 namespace world {
 bool g_effectsDisabled = false;
 extern IBase* heightmapCluster;
@@ -51,10 +56,39 @@ geom::IParticleSystemManager* particleManager()
 }
 float length(const Vec3& value)
 {
+#if DEDICATED
+    // ELF 0x081FB3ED..0x081FB418: extended products, sum and square root.
+    using namespace bf2x87;
+    return store(squareRoot(add(add(mul(wide(value.y), wide(value.y)),
+                                    mul(wide(value.x), wide(value.x))),
+                                mul(wide(value.z), wide(value.z)))));
+#else
     return std::sqrt(value.x * value.x + value.y * value.y + value.z * value.z);
+#endif
 }
 void normalize(Vec3& value)
 {
+#if DEDICATED
+    using namespace bf2x87;
+    // ELF 0x081FA197..0x081FA277: only squared-1 spills before the tests;
+    // the reciprocal stays extended through all three component stores.
+    const Real squared = add(add(mul(wide(value.y), wide(value.y)),
+                                 mul(wide(value.x), wide(value.x))),
+                             mul(wide(value.z), wide(value.z)));
+    // JA at 0x081FA1DE skips only an ordered epsilon > abs(squared-1).
+    if (!greater(wide(FLT_EPSILON), wide(std::fabs(store(sub(squared, wide(1.0f)))))))
+    {
+        if (less(bf2x87::abs(squared), wide(FLT_EPSILON)))
+            value = Vec3{0, 0, 0};
+        else
+        {
+            const Real inverse = div(wide(1.0f), squareRoot(squared));
+            value.x = store(mul(wide(value.x), inverse));
+            value.y = store(mul(wide(value.y), inverse));
+            value.z = store(mul(wide(value.z), inverse));
+        }
+    }
+#else
     const float squared = value.x * value.x + value.y * value.y + value.z * value.z;
     if (std::fabs(squared - 1.0f) >= FLT_EPSILON)
     {
@@ -66,6 +100,7 @@ void normalize(Vec3& value)
             value.x *= inverse; value.y *= inverse; value.z *= inverse;
         }
     }
+#endif
 }
 float unitRandom()
 {
@@ -73,22 +108,71 @@ float unitRandom()
     return static_cast<float>((static_cast<int>(Rand.getRaw() | 0x80u) >> 7) + 1)
         * 0.000000059604645f;
 }
-float sample(const RandomDistribution& distribution)
+#if DEDICATED
+using DistributionValue = bf2x87::Real;
+#else
+using DistributionValue = float;
+#endif
+DistributionValue sampleValue(const RandomDistribution& distribution)
 {
-    // > 0x5E7450. The relative-sign draw occurs before the distribution draw.
+    // BF2.exe 0x5E74B0..0x5E7508 draws the relative sign before the sample.
+#if !DEDICATED
     const float sign = distribution.relative && unitRandom() <= 0.5f ? -1.0f : 1.0f;
-    float result;
+#endif
+    DistributionValue result;
     switch (distribution.distribution)
     {
     case CRD_NONE: result = distribution.value; break;
     case CRD_UNIFORM:
+#if DEDICATED
+        // ELF 0x081F942A..0x081F944B (C1 twin 0x081F987A): one final store.
+        result = bf2x87::add(bf2x87::mul(
+            bf2x87::sub(bf2x87::wide(distribution.variation), bf2x87::wide(distribution.value)),
+            bf2x87::wide(unitRandom())), bf2x87::wide(distribution.value));
+#else
         result = distribution.value + (distribution.variation - distribution.value) * unitRandom();
+#endif
         break;
-    case CRD_EXPONENTIAL: result = -distribution.value * std::log(unitRandom()); break;
-    case CRD_NORMAL: result = distribution.value + Rand.getNormal() * distribution.variation; break;
+    case CRD_EXPONENTIAL:
+#if DEDICATED
+        // ELF 0x081F9400..0x081F9408: float logf argument/result, extended product.
+        result = bf2x87::mul(-bf2x87::wide(distribution.value), bf2x87::wide(std::log(unitRandom())));
+#else
+        result = -distribution.value * std::log(unitRandom());
+#endif
+        break;
+    case CRD_NORMAL:
+#if DEDICATED
+        // ELF 0x081F93BF/0x081F93C2 keeps the normal product before addition.
+        result = bf2x87::add(
+            bf2x87::mul(randomNormalExtended(Rand), bf2x87::wide(distribution.variation)),
+            bf2x87::wide(distribution.value));
+#else
+        result = distribution.value + Rand.getNormal() * distribution.variation;
+#endif
+        break;
     default: result = 0.0f; break;
     }
+#if DEDICATED
+    if (distribution.relative)
+    {
+        // ELF C2 0x081F9130/0x081F913A (C1 +0x450), and age scale
+        // 0x081FBF50/0x081FBF5D: store the sample before drawing its sign.
+        const float sampled = bf2x87::store(result);
+        return bf2x87::wide(unitRandom() <= 0.5f ? -sampled : sampled);
+    }
+    return result;
+#else
     return result * sign;
+#endif
+}
+float sample(const RandomDistribution& distribution)
+{
+#if DEDICATED
+    return bf2x87::store(sampleValue(distribution));
+#else
+    return sampleValue(distribution);
+#endif
 }
 float geometryFov(void* geometry)
 {
@@ -170,12 +254,23 @@ void EffectBundleTemplate::addBundleInstances(EffectBundle* bundle) const
 
 EffectBundle::EffectBundle(const EffectBundleTemplate* objectTemplate)
     : Bundle(objectTemplate), m_startOnNextUpdate(false), m_keepUpdating(false),
-      m_effectsPlaying(false), m_numEmittersPlaying(0), m_timeToLive(sample(objectTemplate->m_dist2E0)),
+      m_effectsPlaying(false), m_numEmittersPlaying(0),
+#if !DEDICATED
+      m_timeToLive(sample(objectTemplate->m_dist2E0)),
+#endif
       m_startSound(0), m_paused(false), m_speed{0, 0, 0}, m_hasSpeed(false),
       m_maxAcceleration(0), m_overrideTimeToLive(false), m_soundIntensity(0),
       m_fovOverride(false), m_firstPerson(false)
 {
+#if DEDICATED
+    // ELF C1 0x081F95DE/0x081F95EC (C2 0x081F918E/0x081F919C):
+    // FSTS publishes the float TTL but the subsequent comparison retains ST(0).
+    const bf2x87::Real timeToLive = sampleValue(objectTemplate->m_dist2E0);
+    m_timeToLive = bf2x87::store(timeToLive);
+    if (bf2x87::greater(timeToLive, bf2x87::wide(0.0f)) || objectTemplate->m_field2D8 >= 0.0f || objectTemplate->physicsUsed())
+#else
     if (m_timeToLive > 0.0f || objectTemplate->m_field2D8 >= 0.0f || objectTemplate->physicsUsed())
+#endif
     {
         Object::updateFlags(0x800, 0);
         m_keepUpdating = true;
@@ -355,7 +450,18 @@ void EffectBundle::startEffects()
                      position.x, position.y, position.z, camera.m[12], camera.m[13], camera.m[14],
                      std::sqrt(x*x + y*y + z*z), farDistance,
                      x*x + y*y + z*z > farDistance * farDistance ? "REFUSED (beyond far)" : "go");
+#if DEDICATED
+        // ELF 0x081FA86E..0x081FA8AB retains differences after FSTS and
+        // compares extended squared distance against extended farDistance^2.
+        using namespace bf2x87;
+        const Real dx = sub(wide(position.x), wide(camera.m[12]));
+        const Real dy = sub(wide(position.y), wide(camera.m[13]));
+        const Real dz = sub(wide(position.z), wide(camera.m[14]));
+        if (greater(add(add(mul(dx, dx), mul(dy, dy)), mul(dz, dz)),
+                    mul(wide(farDistance), wide(farDistance))))
+#else
         if (x*x + y*y + z*z > farDistance * farDistance)
+#endif
             return;
     }
     if (m_instances.empty())
@@ -444,7 +550,15 @@ void EffectBundle::setSpeedForAllEffects()
         if (root && root != this && physics(root))
             speed = physics(root)->getTangentSpeed(getAbsolutePosition());
     }
+#if DEDICATED
+    using namespace bf2x87;
+    // ELF 0x081FA152..0x081FA183: both FSQRTs precede the first float store.
+    const float magnitude = store(squareRoot(squareRoot(add(
+        add(mul(wide(speed.y), wide(speed.y)), mul(wide(speed.x), wide(speed.x))),
+        mul(wide(speed.z), wide(speed.z))))));
+#else
     const float magnitude = std::sqrt(length(speed)); // shipped fourth root, not ordinary speed
+#endif
     normalize(speed);
     for (std::vector<geom::IParticleSystemInstance*>::iterator i = m_instances.begin(); i != m_instances.end(); ++i)
     {
@@ -506,7 +620,12 @@ void EffectBundle::handleMessage(TemplateMessage message, IPlayer*, bool)
     if (t->m_byte339)
     {
         const float water = heights()->getWaterLevelInWorldCoords(getAbsolutePosition());
+#if DEDICATED
+        // ELF 0x081FAC7B..0x081FAC8F: compare before narrowing the depth.
+        const bf2x87::Real depth = bf2x87::sub(bf2x87::wide(water), bf2x87::wide(getAbsolutePosition().y));
+#else
         const float depth = water - getAbsolutePosition().y;
+#endif
         float threshold;
         std::memcpy(&threshold, &t->m_field33C, sizeof(threshold));
         if ((depth > threshold && !t->m_byte33A) || (depth <= threshold && t->m_byte33A))
@@ -571,7 +690,12 @@ void EffectBundle::handleUpdate(float deltaTime, unsigned int flags)
         if (!outside)
         {
             const float water = heights()->getWaterLevelInWorldCoords(getAbsolutePosition());
+#if DEDICATED
+            // ELF 0x081FAEC6..0x081FAEE7 retains the depth for all three tests.
+            const bf2x87::Real depth = bf2x87::sub(bf2x87::wide(water), bf2x87::wide(getAbsolutePosition().y));
+#else
             const float depth = water - getAbsolutePosition().y;
+#endif
             outside = depth < 0 || depth < t->m_field2D8 || depth > t->m_field2DC;
         }
         if (outside)
@@ -624,7 +748,16 @@ void EffectBundle::updateEffectProperties()
         }
     }
     const Mat4& transform = getAbsoluteTransformation();
+#if DEDICATED
+    using namespace bf2x87;
+    // ELF 0x081FB295..0x081FB2DA: store x product, store y product+x,
+    // then store z product+that sum. The individual y/z products stay extended.
+    float forward = store(mul(wide(speed.x), wide(transform.m[8])));
+    forward = store(add(mul(wide(speed.y), wide(transform.m[9])), wide(forward)));
+    forward = store(add(mul(wide(speed.z), wide(transform.m[10])), wide(forward)));
+#else
     float forward = speed.x*transform.m[8] + speed.y*transform.m[9] + speed.z*transform.m[10];
+#endif
     float speedMagnitude = -100000, accelerationMagnitude = -100000, rotationMagnitude = -100000;
     const float accelerationLength = length(acceleration);
     m_maxAcceleration = accelerationLength > m_maxAcceleration ? accelerationLength : m_maxAcceleration;
@@ -673,9 +806,18 @@ void EffectBundle::updateEffectProperties()
             factors[a] = t->updateVar(value, t->getProperty(static_cast<EffectProperty>(i), static_cast<EffectAffector>(a)));
             used = true;
         }
+#if DEDICATED
+        // ELF 0x081FB744..0x081FB776 uses the affector evaluation order,
+        // retaining the range subtraction and all six products until the sum.
+        Real scaled = sub(wide(t->m_range[i].y), wide(t->m_range[i].x));
+        for (int index = 0; index != 6; ++index)
+            scaled = mul(scaled, wide(factors[order[index]]));
+        const float value = store(add(scaled, wide(t->m_range[i].x)));
+#else
         // PE multiplication order is right-to-left across the six factors.
         const float value = t->m_range[i].x + (t->m_range[i].y-t->m_range[i].x)
             * factors[5]*factors[1]*factors[2]*factors[4]*factors[3]*factors[0];
+#endif
         if (used)
             switch (i)
             {

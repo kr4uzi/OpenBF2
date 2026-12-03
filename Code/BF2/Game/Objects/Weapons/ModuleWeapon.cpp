@@ -11,6 +11,7 @@
 #include "../FireCompTemplate.h"
 #include "../ExplosivesFireCompTemplate.h"
 #include "../GenericFireArmTemplate.h"
+#include "../ItemTemplate.h"
 #include "../SingleFireCompTemplate.h"
 #include "../ThrownFireCompTemplate.h"
 #include "../AmmoCompTemplate.h"
@@ -438,8 +439,8 @@ void objTemplOverheatPenaltySet(float v) { activeFireArm()->setOverheatPenalty(v
 
 } // namespace
 
-// The retail defaults for this property block: ("ObjectTemplate", access 2, category 0x10).
-BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 16)
+// Item defaults are category 0; the following firearm block uses category 16.
+BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 0)
 
 // BF2.exe 0x50D2AE: the obsolete Item yaw property only selects the template.
 namespace {
@@ -456,10 +457,22 @@ void objectTemplateSetYawSpeed(float)
 BF2_CONSOLE_PROPERTY_FN(yawSpeed, float, getActiveTemplate(CID_ItemTemplate) != 0,
                         objectTemplateGetYawSpeed(), objectTemplateSetYawSpeed, kWeaponConsoleTag)
 
+namespace {
+ItemTemplate* activeItemTemplate()
+{
+    return static_cast<ItemTemplate*>(getActiveTemplate(CID_ItemTemplate));
+}
+}
+// ELF ConsoleClass308 0x085C1E7A/0x085C1EA8 selects CID_ItemTemplate,
+// unlike the firearm's independently registered itemType below.
+BF2_CONSOLE_PROPERTY(itemType, int, activeItemTemplate(), setItemType, getItemType, kWeaponConsoleTag)
+
 // GenericFireArmTemplate's item identity properties. The generated executors are attested in the
 // PE at 0x489AF0 (itemIndex) and the adjacent itemType class; the ELF accessors are
 // ..0x8256D40. These are load-bearing for Kit::init: without itemIndex registration every
 // firearm retains -1, so the retail duplicate-index assertion sees the second weapon as a duplicate.
+// ELF defaults 0x085ADE11.
+BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 16)
 BF2_CONSOLE_PROPERTY(itemIndex, int, activeFireArmItemTemplate(),
                      setItemIndex, getItemIndex, kWeaponConsoleTag)
 
@@ -981,3 +994,6 @@ BF2_CONSOLE_FIELD(crosshairFireTime,   float, activeFireArm(), m_crosshairFireTi
 } // namespace world
 } // namespace hfe
 } // namespace dice
+
+// ELF 0x08585EAF: final defaults of this original TU.
+BF2_CONSOLE_OBJECT("CollisionCheck", 2, 0)

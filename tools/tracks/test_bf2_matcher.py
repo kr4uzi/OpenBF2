@@ -17,6 +17,17 @@ from test_bf2_ledger import row, symbol
 
 
 class DefaultedMembers(unittest.TestCase):
+    def test_constructor_aliases_report_one_source_conflict_per_signature(self):
+        paths = ['Code/BF2/Core/First.cpp', 'Code/BF2/Core/Second.cpp']
+        definitions = {p: bf.bl.parse_file(p, text='namespace n { Thing::Thing() {} }') for p in paths}
+        symbols = [symbol(n, 'n::Thing::Thing()', fileno=0) for n in (10, 20)]
+        with mock.patch.object(bf.srv, 'span_owner', return_value={0: 'Core'}):
+            result = bf.srv.analyse(['First.cpp'], symbols, paths=paths,
+                                    parser=definitions.__getitem__, whole=True)
+        self.assertEqual(1, len(result[3]))
+        for path in paths:
+            self.assertIn(path, result[3][0])
+
     def test_inline_members_of_a_separately_defined_nested_class_keep_full_scope(self):
         source = '''namespace n {
         struct Outer { struct Inner; };
@@ -282,8 +293,9 @@ class ConsoleOwnership(unittest.TestCase):
         r.update(status="todo", evidence="")
         site["receiver_type"] = "Base"
         run()
-        self.assertEqual("console-name", r["evidence"])
+        self.assertEqual("todo", r["status"])
         r.update(status="todo", evidence="")
+        site["receiver_type"] = "Right"
         other["receiver_type"] = "unknown_without_CID"
         report = run()
         self.assertEqual("todo", r["status"])
@@ -350,6 +362,26 @@ class ConsoleOwnership(unittest.TestCase):
 
 
 class ReceiverTypes(unittest.TestCase):
+    def test_value_returning_adapter_retains_its_literal_receiver_query(self):
+        with tempfile.TemporaryDirectory() as root:
+            path = os.path.join(root, "Split.cpp")
+            with open(path, "w") as f:
+                f.write('std::string adapter() { return static_cast<BundleTemplate*>('
+                        'getActiveTemplate(CID_BundleTemplate))->listTemplates(); }')
+            sites = [dict(file="Split.cpp", line=1, macro="BF2_CONSOLE_METHOD_0_RET_ACTIVE",
+                          args=["listTemplates", "adapter", "std::string", "true", '"tag"'])]
+            with mock.patch.object(bf.bl, "REPO", root):
+                bf.evidence.virtual_targets(SimpleNamespace(syms=[]), sites, root,
+                                            ["Split.cpp"], parser=bf.bl.parse_file)
+            self.assertEqual({"BundleTemplate"}, sites[0]["receiver_query_types"])
+
+    def test_pure_secondary_interface_forwarder_retains_the_concrete_cid(self):
+        helpers = {'activeFace': ['{ return static_cast<IItem*>(activeConcrete()); }'],
+                   'activeConcrete': ['{ return static_cast<Concrete*>(getActiveTemplate(CID_Concrete)); }']}
+        self.assertEqual({'Concrete'}, bf.evidence.receiver_queries('activeFace()', helpers))
+        helpers['activeFace'] = ['{ update(); return activeConcrete(); }']
+        self.assertEqual(set(), bf.evidence.receiver_queries('activeFace()', helpers))
+
     def test_externs_qualified_getters_adapters_and_rtti_interface_slots(self):
         ev = bf.evidence
         with tempfile.TemporaryDirectory() as root:

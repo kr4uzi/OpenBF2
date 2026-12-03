@@ -210,7 +210,7 @@ DefaultFollowCompTemplate* activeDefaultFollow()
 }
 } // namespace
 
-BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 0)
+BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 20)
 
 // GenericProjectile's motor scalars are distinct from RotationalBundle's same-named Vec3
 // properties. Retail selects between them with the active-template CID. Both ports' generated
@@ -356,7 +356,7 @@ BF2_CONSOLE_PROPERTY_FN(detonation.invisibleAtEndEffect, bool, activeDetonation(
                         detonationEndEffectFlagGet(), detonationEndEffectFlagSet, kProjectileCompConsoleTag)
 BF2_CONSOLE_PROPERTY_FN(detonation.stopAtEndEffect, bool, activeDetonation() != 0,
                         detonationEndEffectFlagGet(), detonationEndEffectFlagSet, kProjectileCompConsoleTag)
-BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 0)
+BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 20)
 BF2_CONSOLE_PROPERTY(detonation.triggerRadius, float, activeDetonation(), setTriggerRadius, getTriggerRadius, kProjectileCompConsoleTag)
 BF2_CONSOLE_PROPERTY_FN_RANGED(detonation.triggerType, RadiusTriggerType,
     activeDetonation() != 0, static_cast<RadiusTriggerType>(activeDetonation()->getTriggerType()), activeDetonation()->setTriggerType, 0, 4, kProjectileCompConsoleTag)
@@ -417,3 +417,6 @@ BF2_CONSOLE_PROPERTY(detonation.flashbangMotionBlurMaxHealTime, float, activeDet
 } // namespace world
 } // namespace hfe
 } // namespace dice
+
+// ELF 0x08585EAF: final defaults of this original TU.
+BF2_CONSOLE_OBJECT("CollisionCheck", 2, 0)

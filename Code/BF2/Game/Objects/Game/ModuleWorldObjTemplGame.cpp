@@ -1096,7 +1096,7 @@ void objTemplTriggerChanceSet(float v)
 } // namespace
 
 // The game-object template block - SetConsoleClassDefaults("ObjectTemplate", 2, 9) at 0x8586958.
-BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 9)
+BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 0)
 
 // ConsoleClass968/969: ELF exec 0x8624DA0/0x86252F0, PE 0x4AF020/0x4AF2C0.
 // maskType calls the typed getter/setter; maskOffset reads/writes Vec3 directly, without a clamp.
@@ -1166,6 +1166,8 @@ BF2_CONSOLE_METHOD_1_ACTIVE(addVehicleType, GameTemplateConsoleAccess::addVehicl
                             VehicleCategory, kObjTemplGameConsoleTag)
 
 // Stock vehicle seats opt into passive kit abilities with an integer normalized to a Boolean.
+// ELF defaults 0x085933A2.
+BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 15)
 BF2_CONSOLE_PROPERTY_FN(autoUseAbility, int,
                         getActiveTemplate(CID_PlayerControlObjectTemplate) != 0,
                         GameTemplateConsoleAccess::getAutoUseAbility(),
@@ -1196,6 +1198,8 @@ BF2_CONSOLE_PROPERTY(soldierExitRotation, Vec3,
                      GameTemplateConsoleAccess::playerControlObject(),
                      setSoldierExitRotation, getSoldierExitRotation, kObjTemplGameConsoleTag)
 
+// ELF defaults 0x08586958.
+BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 9)
 // BF2.exe 0x005361ED: only the player-control template is active for this property;
 // GET/SET dispatch through IPlayerControlObjectTemplate's typed offset accessors.
 BF2_CONSOLE_PROPERTY(nameTagOffset, Vec3,
@@ -1204,6 +1208,8 @@ BF2_CONSOLE_PROPERTY(nameTagOffset, Vec3,
 
 // Occupant entry/exit policy, ducking and seat setup. Retail registers each as a plain ObjectTemplate
 // property (or, for addTargetObjectTypeToWatch, a one-int method) gated on CID_PlayerControlObjectTemplate.
+// ELF defaults 0x085933A2.
+BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 15)
 BF2_CONSOLE_PROPERTY_FN(allowDucking, bool,
                         getActiveTemplate(CID_PlayerControlObjectTemplate) != 0,
                         GameTemplateConsoleAccess::getAllowDucking(),
@@ -1231,7 +1237,7 @@ BF2_CONSOLE_PROPERTY_FN(damageForBeingOutSideWorld, float,
                         GameTemplateConsoleAccess::playerControlObject() != 0,
                         GameTemplateConsoleAccess::getDamageForBeingOutSideWorld(),
                         GameTemplateConsoleAccess::setDamageForBeingOutSideWorld, kObjTemplGameConsoleTag)
-BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 9)
+BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 15)
 BF2_CONSOLE_PROPERTY_FN(disableSpawnPointsOnEnter, bool,
                         getActiveTemplate(CID_PlayerControlObjectTemplate) != 0,
                         GameTemplateConsoleAccess::getDisableSpawnPointsOnEnter(),
@@ -1266,7 +1272,7 @@ BF2_CONSOLE_FIELD(damage, float, static_cast<ObstacleTemplate*>(getActiveTemplat
 BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 15)
 BF2_CONSOLE_PROPERTY(seatAnimationSystem, std::string, GameTemplateConsoleAccess::playerControlObject(),
                      setSeatAnimationSystem, getSeatAnimationSystem, kObjTemplGameConsoleTag)
-BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 9)
+BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 15)
 BF2_CONSOLE_PROPERTY_FN(seatParent, std::string,
                         getActiveTemplate(CID_PlayerControlObjectTemplate) != 0,
                         GameTemplateConsoleAccess::getSeatParent(),
@@ -1418,7 +1424,7 @@ BF2_CONSOLE_PROPERTY_FN(NumberOfLinks, int,
                         GameTemplateConsoleAccess::grapplingHookRope() != 0,
                         GameTemplateConsoleAccess::getNumberOfLinks(),
                         GameTemplateConsoleAccess::setNumberOfLinks, kObjTemplGameConsoleTag)
-BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 9)
+BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 15)
 
 // DropVehicleTemplate: PE gate sub_4BE080 = getActiveTemplate(40020); the int executor stores the
 // recovered m_destroyVehicleTime at PE +0x210 (int -> int).
@@ -1441,6 +1447,8 @@ void objectTemplateSetNumWindows(int count)
     activeDestroyableWindowsBundle()->numWindows = count;
 }
 } // namespace
+// ELF defaults 0x08598FB5.
+BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 0)
 BF2_CONSOLE_FIELD(clientHitDetection, bool, activeDestroyableWindowsBundle(),
                   clientHitDetection, kObjTemplGameConsoleTag)
 // BF2.exe 0x523395: separate from the destroyable-object and dynamic-bundle overloads.
@@ -1450,7 +1458,7 @@ BF2_CONSOLE_FIELD(respawnDelay, float, activeDestroyableWindowsBundle(),
 // ConsoleClass909: ELF 0x08619440, Vec3 at +0x18C; BF2.exe 0x005234EC, +0x23C.
 BF2_CONSOLE_FIELD(windowSizeVector, Vec3, activeDestroyableWindowsBundle(),
                   windowSizeVector, kObjTemplGameConsoleTag)
-BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 9)
+BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 0)
 // BF2.exe 0x523633: direct string get/set on the window bundle.
 BF2_CONSOLE_FIELD(effectTemplateBaseName, std::string, activeDestroyableWindowsBundle(),
                   effectTemplateBaseName, kObjTemplGameConsoleTag)
@@ -1552,6 +1560,8 @@ static ConsoleSetToolTipType s_consoleSetToolTipType;
 // dispatch seatInformation. The duplicate retail converters have the same argument types.
 // Stock parachutes name themselves as the seat parent; without this registration enter()
 // instead takes the no-seat-parent fallback and sets the carried soldier's disabled flag.
+// ELF defaults 0x085933A2.
+BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 15)
 BF2_CONSOLE_METHOD_3(seatInformation, GameTemplateConsoleAccess::seatInformation,
                      getActiveTemplate(CID_PlayerControlObjectTemplate) != 0,
                      std::string, Vec3, Vec3, kObjTemplGameConsoleTag)
@@ -1569,7 +1579,7 @@ BF2_CONSOLE_PROPERTY_FN(cockpitSubGeom, U32,
 BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 15)
 BF2_CONSOLE_PROPERTY(soundFilter, std::string, GameTemplateConsoleAccess::playerControlObject(),
                      setSoundFilter, getSoundFilter, kObjTemplGameConsoleTag)
-BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 9)
+BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 15)
 
 // Vehicle sprint and afterburner properties use range-checked setters and raw getters.
 // Soldier bindings with the same names are separate plain stores. Category metadata currently differs from retail.
@@ -1609,7 +1619,7 @@ BF2_CONSOLE_PROPERTY_FN(regWhenMinInput, float,
                         GameTemplateConsoleAccess::playerControlObject() != 0,
                         GameTemplateConsoleAccess::getRegWhenMinInput(),
                         GameTemplateConsoleAccess::setRegWhenMinInput, kObjTemplGameConsoleTag)
-BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 9)
+BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 15)
 BF2_CONSOLE_PROPERTY_FN_RANGED(regulateYawInput, io::PlayerInputMap,
                                getActiveTemplate(CID_PlayerControlObjectTemplate) != 0,
                                GameTemplateConsoleAccess::getRegulateYawInput(),
@@ -1796,6 +1806,8 @@ BF2_CONSOLE_PROPERTY(minimapNameOffset, Vec2, activeCP(), setMinimapNameOffset, 
 // Vehicle and control categories select input maps and gameplay classification.
 // Vehicle type uses a one-argument method; categories use getter/setter properties.
 // ELF ConsoleClass1285, executor 0x0865F860: PCO virtual +0x140/+0x144.
+// ELF defaults 0x08586958.
+BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 9)
 BF2_CONSOLE_PROPERTY(pcoId, int, GameTemplateConsoleAccess::playerControlObject(),
                      setPcoId, getPcoId, kObjTemplGameConsoleTag)
 // ConsoleClass1286: ELF 0x0865FCF0, primary +0x148/+0x14C; BF2.exe 0x005358FF.
@@ -1933,7 +1945,7 @@ BF2_CONSOLE_PROPERTY_STATIC(soldier.debugCharacterMode, int, SoldierTemplate::m_
     [](int value) { SoldierTemplate::m_debugCharacterMode = value; }, kObjTemplGameConsoleTag)
 
 // Restore the console object before registering ObjectTemplate properties.
-BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 9)
+BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 0)
 
 // Soldier rig, inventory, sprint and collision-bone authoring.
 // Rig setters are methods; numeric properties expose both read and write forms.
@@ -1983,7 +1995,7 @@ BF2_CONSOLE_PROPERTY(manDownCameraOffsetInDof, float, activeSoldierTempl(),
                      setManDownCameraOffsetInDof, getManDownCameraOffsetInDof, kObjTemplGameConsoleTag)
 BF2_CONSOLE_PROPERTY(manDownCameraOffsetInUp, float, activeSoldierTempl(),
                      setManDownCameraOffsetInUp, getManDownCameraOffsetInUp, kObjTemplGameConsoleTag)
-BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 9)
+BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 0)
 BF2_CONSOLE_PROPERTY_FN(sprintRecoverTime, float,
                         getActiveTemplate(CID_SoldierTemplate) != 0,
                         GameTemplateConsoleAccess::getSoldierSprintRecoverTime(),
@@ -2091,7 +2103,7 @@ BF2_CONSOLE_PROPERTY_FN(abilityInVehicleMaterial, int, getActiveTemplate(CID_Kit
 // Destructible-object respawn, walkability and bounds properties.
 BF2_CONSOLE_FIELD(respawnDelay, float, static_cast<DestroyableObjectTemplate*>(getActiveTemplate(CID_DestroyableObjectTemplate)),
                   respawnDelay, kObjTemplGameConsoleTag)
-BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 9)
+BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 0)
 BF2_CONSOLE_FIELD(nrOfRespawns, int, static_cast<DestroyableObjectTemplate*>(getActiveTemplate(CID_DestroyableObjectTemplate)),
                   nrOfRespawns, kObjTemplGameConsoleTag)
 BF2_CONSOLE_PROPERTY_FN(usedByAi, bool, getActiveTemplate(CID_DestroyableObjectTemplate) != 0,
@@ -2188,6 +2200,8 @@ void objTemplTriggerableChance(float value) { activeTriggerableTemplate()->setCh
 void objTemplAddTriggerableTarget(std::string name)
 { activeTriggerableTemplate()->addTriggerableTarget(name); }
 }
+// ELF defaults 0x085933A2.
+BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 15)
 BF2_CONSOLE_FIELD(radius, float, activeTriggerableTemplate(), m_radius, kObjTemplGameConsoleTag)
 BF2_CONSOLE_FIELD(triggerId, int, activeTriggerableTemplate(), m_triggerId, kObjTemplGameConsoleTag)
 BF2_CONSOLE_FIELD(events, int, activeTriggerableTemplate(), m_types, kObjTemplGameConsoleTag)
@@ -2383,3 +2397,6 @@ std::istream& operator>>(std::istream& stream, ControlPointType& type)
 } // namespace world
 } // namespace hfe
 } // namespace dice
+
+// ELF 0x08585EAF: final defaults of this original TU.
+BF2_CONSOLE_OBJECT("CollisionCheck", 2, 0)

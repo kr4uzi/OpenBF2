@@ -120,6 +120,8 @@ void consoleClusterStitchEdges()
 // the return type (ELF 0x884538C) where every sibling says "void", yet the executor stores no value
 // (m_hasReturnValue false, the call's answer dropped) - a shape no family macro carries. Otherwise
 // the family 1a / static layout: argc exactly 1, the raw string slot.
+// ELF defaults 0x08845BDC.
+BF2_CONSOLE_OBJECT("heightmapcluster", 2, 0)
 class ConsoleClassImportSurroundingRawHeightMap : public ::dice::hfe::ConsoleObjectBaseImpl
 {
 public:
@@ -205,3 +207,6 @@ ConsoleObjectList& heightmapConsoleObjects()
 } // namespace world
 } // namespace hfe
 } // namespace dice
+
+// ELF 0x088445D5: final defaults of this original TU.
+BF2_CONSOLE_OBJECT("collisionManager", 2, 0)

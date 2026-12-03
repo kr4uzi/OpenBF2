@@ -5,6 +5,9 @@ import re
 
 # Original encoded paths -> intentional source splits, with their placement basis.
 RENAMES = {
+    "Memory_CallStack.cpp": (
+        "Code/BF2/Memory/Callstack.cpp",
+        "Current filename case; ELF anonymous TU key at 0x0804FF10"),
     "Physics_ResponseManager.cpp": (
         "Code/BF2/Physics/ResponsePhysicsManager.cpp",
         "Current class-based filename; original path attested in source and ELF 0x08372AA0"),

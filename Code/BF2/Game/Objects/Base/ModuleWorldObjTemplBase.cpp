@@ -608,9 +608,9 @@ BF2_CONSOLE_PROPERTY_FN(height, float, getActiveTemplate(CID_OverheadCameraTempl
                         BaseTemplateConsoleAccess::getHeight(),
                         BaseTemplateConsoleAccess::setHeight, kObjTemplBaseConsoleTag)
 
-// The physics sub-table - SetConsoleClassDefaults("ObjectTemplate", 2, 23), the block between
-// and 0x8671A9A in the TU's init.
-BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 23)
+// Physics defaults at ELF 0x08671A9A precede these bindings in execution order;
+// the initializer later descends to the animation defaults at 0x086701BE.
+BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 1)
 
 // objectTemplate.hasCollisionPhysics - ConsoleClass119 (ctor site 0x8671983). GET is the mask
 // test ((flags & 4) != 0), bool into the +0xA2 return member.
@@ -749,7 +749,9 @@ BF2_CONSOLE_PROPERTY_FN(otherCollisionLod, int, getActiveTemplate(CID_SimpleObje
                         BaseTemplateConsoleAccess::getOtherCollisionLod(),
                         BaseTemplateConsoleAccess::setOtherCollisionLod, kObjTemplBaseConsoleTag)
 
-// The animated-UV properties, in shipped registration order, all under the physics sub-table's
+// ELF defaults 0x086701BE.
+BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 23)
+// The animated-UV properties, in shipped registration order, all under the animation category's
 // defaults ("ObjectTemplate", 2, 23 - the BF2.exe TU initializer constructs them at 0x84E96C..
 // 0x84EA8F right after that SetConsoleClassDefaults call). PE constructors 0x553485, 0x553599,
 // 0x5536FA, 0x55386E, 0x5539E2, 0x553AF6, 0x553C0A, 0x553D24, 0x553E38, 0x553FAC, 0x5540C9,
@@ -802,12 +804,18 @@ BF2_CONSOLE_PROPERTY_FN(rotateAsAnimatedUVReverse, bool, getActiveTemplate(CID_S
                         BaseTemplateConsoleAccess::getRotateAsAnimatedUVReverse(),
                         BaseTemplateConsoleAccess::setRotateAsAnimatedUVReverse, kObjTemplBaseConsoleTag)
 
+// ELF defaults 0x08671A9A.
+BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 1)
 BF2_CONSOLE_PROPERTY_FN(physicsFrequency, int, getActiveTemplate(CID_SimpleObjectTemplate) != 0,
                         BaseTemplateConsoleAccess::getPhysicsFrequency(),
                         BaseTemplateConsoleAccess::setPhysicsFrequency, kObjTemplBaseConsoleTag)
+// ELF defaults 0x08672FF5.
+BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 0)
 BF2_CONSOLE_PROPERTY_FN(handleCollisionSpeed, float, getActiveTemplate(CID_SimpleObjectTemplate) != 0,
                         BaseTemplateConsoleAccess::getHandleCollisionSpeed(),
                         BaseTemplateConsoleAccess::setHandleCollisionSpeed, kObjTemplBaseConsoleTag)
+// ELF defaults 0x0866EFB4.
+BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 14)
 BF2_CONSOLE_PROPERTY_FN(isPortalPassing, bool, getActiveTemplate(CID_SimpleObjectTemplate) != 0,
                         BaseTemplateConsoleAccess::getIsPortalPassing(),
                         BaseTemplateConsoleAccess::setIsPortalPassing, kObjTemplBaseConsoleTag)
@@ -820,16 +828,20 @@ BF2_CONSOLE_PROPERTY_FN(portalPassingPosition, Vec3, getActiveTemplate(CID_Simpl
 // ConsoleClass114  relativePositionOffset  Vec3    virtual +0x104 set / +0x108 get (by value)
 // ConsoleClass124  treeCollisionDiameter   float   NON-virtual pair, 0x81F2BE0 / 0x81F2C00, and
 // the setter clamps negatives to 0
+// ELF defaults 0x08672FF5.
+BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 0)
 BF2_CONSOLE_PROPERTY(anchorOffset, Vec3, activeSimple(), setAnchorOffset, getAnchorOffset, kObjTemplBaseConsoleTag)
 // ELF ConsoleClass113, executor 0x086794A0: inherited virtual slots +0xB4/+0xB8.
-BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 1)
+BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 0)
 BF2_CONSOLE_PROPERTY(isOvergrowth, bool, activeSimple(), setIsOvergrowth, getIsOvergrowth, kObjTemplBaseConsoleTag)
-BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 23)
+BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 0)
 BF2_CONSOLE_PROPERTY(relativePositionOffset, Vec3, activeSimple(), setRelativePositionOffset, getRelativePositionOffset, kObjTemplBaseConsoleTag)
+// ELF defaults 0x08671A9A.
+BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 1)
 BF2_CONSOLE_PROPERTY(treeCollisionDiameter, float, activeSimple(), setTreeCollisionDiameter, getTreeCollisionDiameter, kObjTemplBaseConsoleTag)
 
-// The general sub-table - SetConsoleClassDefaults("ObjectTemplate", 2, 1) at 0x8671A9A.
-BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 1)
+// General defaults at ELF 0x08672FF5 precede the physics block in execution order.
+BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 0)
 
 // objectTemplate.collisionMesh - ConsoleClass105 (ctor site 0x86723C9). A void one-argument method
 // in the shipped PE (metadata argc 1..1, return void); a bare read does nothing and answers nothing.
@@ -858,6 +870,8 @@ BF2_CONSOLE_PROPERTY(geometry, std::string, activeSimple(), setGeometry, getGeom
 
 // ConsoleClass166 is an accessor property in both ports, not a raw store: ELF 0x86844C0 dispatches
 // setMaterial/getMaterial at primary slots +0xC4/+0xC8; PE 0x4E6A70 uses +0xC0/+0xC4.
+// ELF defaults 0x0866F10D.
+BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 2)
 BF2_CONSOLE_PROPERTY(material, int, activeSimple(), setMaterial, getMaterial, kObjTemplBaseConsoleTag)
 
 // objectTemplate.anchor - ConsoleClass111 (ctor site 0x8671FA3, exec 0x8678A80): a Vec3 property -
@@ -866,6 +880,8 @@ BF2_CONSOLE_PROPERTY(material, int, activeSimple(), setMaterial, getMaterial, kO
 // operators in Math/Vec3.{h,cpp}. The shipped PE registers the metadata type as "Vec3" (the ELF
 // uses "Math::Vec3"); the dedicated-server dump follows the PE. The 12-byte return member and the
 // '/'-joined GET reply come free from the property family once those operators exist.
+// ELF defaults 0x08672FF5.
+BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 0)
 BF2_CONSOLE_PROPERTY(anchor, Vec3, activeSimple(), setAnchor, getAnchor, kObjTemplBaseConsoleTag)
 
 // objectTemplate.mapMaterial - ConsoleClass107 (ctor site 0x86721D8, exec 0x86780B0): argc
@@ -882,6 +898,8 @@ BF2_CONSOLE_METHOD_3(mapMaterial, objTemplMapMaterialSet, getActiveTemplate(CID_
 
 // Network descriptor, mobile-physics and child-template bindings, selected by the active template class.
 BF2_CONSOLE_PROPERTY(networkableInfo, std::string, activeSimple(), setNetworkableInfo, getNetworkableInfo, kObjTemplBaseConsoleTag)
+// ELF defaults 0x08671A9A.
+BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 1)
 BF2_CONSOLE_PROPERTY(hasMobilePhysics, bool, activeSimple(), setHasMobilePhysics, getHasMobilePhysics, kObjTemplBaseConsoleTag)
 namespace {
 void objTemplBundleAddTemplate(const std::string& templateName)
@@ -889,6 +907,8 @@ void objTemplBundleAddTemplate(const std::string& templateName)
     static_cast<BundleTemplate*>(getActiveTemplate(CID_BundleTemplate))->addTemplate(templateName);
 }
 } // namespace
+// ELF defaults 0x0866EFB4.
+BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 14)
 BF2_CONSOLE_METHOD_1_ACTIVE(addTemplate, objTemplBundleAddTemplate, getActiveTemplate(CID_BundleTemplate) != 0, std::string, kObjTemplBaseConsoleTag)
 
 // objectTemplate.setPosition / setRotation - ConsoleClass193/194, generated executors
@@ -983,6 +1003,8 @@ BF2_CONSOLE_PROPERTY_FN(killHeatSeekingMissile, bool, getActiveTemplate(CID_Bund
                         BaseTemplateConsoleAccess::setKillHeatSeekingMissile, kObjTemplBaseConsoleTag)
 
 // Entry-point reach in ordinary world units. Content may use the console set-prefix spelling.
+// ELF defaults 0x0866BFDB.
+BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 8)
 BF2_CONSOLE_FIELD(entryRadius, float, static_cast<EntryPointTemplate*>(getActiveTemplate(CID_EntryPointTemplate)),
                   m_entryRadius, kObjTemplBaseConsoleTag)
 
@@ -993,6 +1015,8 @@ void objTemplCreateComponent(const std::string& name)
     static_cast<SimpleObjectTemplate*>(getActiveTemplate(CID_SimpleObjectTemplate))->createComponent(name);
 }
 } // namespace
+// ELF defaults 0x08672FF5.
+BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 0)
 BF2_CONSOLE_METHOD_1_ACTIVE(createComponent, objTemplCreateComponent, getActiveTemplate(CID_SimpleObjectTemplate) != 0, std::string, kObjTemplBaseConsoleTag)
 
 // Rotational settings also determine whether network properties may be shared between vehicle members.
@@ -1006,6 +1030,8 @@ RotationalBundleTemplate* activeRotBundle()
 
 // ConsoleClass225 - the pivot the whole bundle rotates about, +404, raw store. ;
 // the field was already in the public island and carried the console name in its comment.
+// ELF defaults 0x0866DDAE.
+BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 7)
 BF2_CONSOLE_FIELD(PivotPosition,  Math::Vec3,         activeRotBundle(), m_pivotPosition,  kObjTemplBaseConsoleTag)
 BF2_CONSOLE_FIELD_RANGED(inputToYaw, io::PlayerInputMap,
     activeRotBundle(), m_inputToYaw, 0, 64, kObjTemplBaseConsoleTag)
@@ -1124,3 +1150,6 @@ ConsoleObjectList& objTemplBaseConsoleObjects()
 } // namespace world
 } // namespace hfe
 } // namespace dice
+
+// ELF 0x086653A6: final defaults of this original TU.
+BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 0)

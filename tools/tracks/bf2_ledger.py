@@ -616,6 +616,17 @@ def summary(rows, files, syms, head, ambiguous, conflicts, original_rows=None, s
               "Allowed differences from srv todo: " + (", ".join("%s: %d" % kv for kv in sorted(differences.items())) or "none") + "."]
     if console_report:
         cs = console_report["classes"]
+        lines += ["", "## Console defaults", "",
+                  "`--check-console-defaults` compares each binding's executed ELF access/category "
+                  "stores with its source declaration (including handwritten overrides), and checks "
+                  "the TU-final object name/access/category. The initializer control flow is followed "
+                  "with initialize=1 and priority=65535; blocks are not assumed to execute in "
+                  "ascending address order. Split files leave the original TU's final defaults.", ""]
+        lines += table(["original TU", "bindings", "access/category mismatches", "unlocated"], [
+            [tu, count["bindings"], count["mismatches"], count["unlocated"]]
+            for tu, count in sorted(console_report.get("defaults_counts", {}).items())])
+        lines += ["", "%d binding or TU-final defaults disagreements." %
+                  len(console_report.get("defaults_errors", [])), ""]
         counts = collections.Counter(r["evidence"] or "open" for r in cs)
         missing = [r for r in cs if r["reason"] == "no invocation"]
         unresolved = [r for r in cs if r["reason"] and r["reason"] != "no invocation"]
@@ -651,7 +662,9 @@ def summary(rows, files, syms, head, ambiguous, conflicts, original_rows=None, s
                   "receiver/activity calls are excluded. Repeated method names require an agreeing receiver "
                   "type, with base relationships read from original RTTI. Original CID loads reject "
                   "incompatible known receiver candidates in both the target and name/shape passes; "
-                  "RTTI-proved base receivers remain compatible with derived CIDs. A CID alone does not "
+                  "a broader source receiver cannot stand in for the binary's more specific CID. "
+                  "Literal CIDs also survive pure pointer-cast forwarding getters, including secondary "
+                  "interfaces. A CID alone does not "
                   "prove an operation. A current file sharing the original TU's basename "
                   "does not override contradictory shape evidence. console-name ties one invocation by object/member "
                   "name, original TU, method/property kind, argument count, static/dynamic flag, return presence, "
@@ -774,6 +787,8 @@ def main():
     ap.add_argument("--open-functions", default=OPEN_FUNCTIONS)
     ap.add_argument("--static-names", default=STATIC_NAMES)
     ap.add_argument("--cache", default=os.path.join(REPO, "out/ledger-round2"))
+    ap.add_argument("--check-console-defaults", action="store_true",
+                    help="reject access/category and TU-final defaults differences from executed ELF initializers")
     args = ap.parse_args()
     head = subprocess.run(["git", "-C", REPO, "rev-parse", "--short", "HEAD"], check=True,
                           capture_output=True, text=True).stdout.strip()
@@ -793,6 +808,8 @@ def main():
     body_matches = bf2_open.match_bodies(all_rows, paths, open_parser, scoped_at)
     console_report = evidence.match_consoles(all_rows, files, paths, args.binary, args.cache,
                                            parser=whole_parser)
+    if args.check_console_defaults and console_report["defaults_errors"]:
+        raise ValueError("console defaults disagreement:\n" + "\n".join(console_report["defaults_errors"]))
     body_matches += bf2_memory.match(all_rows, console_report["elf"], whole_parser)
     # Explicit pins can replace or reopen generic matches. Count each surviving body once.
     body_matches = list({r["addr"]: r for r in body_matches
@@ -831,7 +848,7 @@ def main():
         writer.writeheader()
         writer.writerows(open_functions)
     with open(args.bindings, "w", newline="", encoding="utf-8") as f:
-        cols = "namespace,class,tu,initializer,instance,vtable,console_name,file,line,macro,evidence,target,open_reason,executor,binary_calls,receiver_slots,receiver_fields,receiver_cids,target_proved,binary_shape,source_shape,tu_evidence,list_evidence,source_list_tag,original_declaration,source_declaration,source_citations,receiver_citations".split(",")
+        cols = "namespace,class,tu,initializer,instance,vtable,console_name,file,line,macro,evidence,target,open_reason,executor,binary_calls,receiver_slots,receiver_fields,receiver_cids,target_proved,binary_shape,source_shape,tu_evidence,list_evidence,source_list_tag,original_declaration,source_declaration,source_citations,receiver_citations,original_access,original_category,source_access,source_category".split(",")
         writer = csv.writer(f, lineterminator="\n")
         writer.writerow(cols)
         for r in console_report["classes"]:
@@ -848,7 +865,9 @@ def main():
                              "0x%08x" % r["declaration"] if r.get("declaration") is not None else "",
                              r.get("source_declaration") or "",
                              "/".join("0x%08x" % a for a in sorted(r.get("source_citations", set()))),
-                             "/".join("0x%08x" % a for a in sorted(r.get("receiver_citations", set())))])
+                             "/".join("0x%08x" % a for a in sorted(r.get("receiver_citations", set())))] +
+                            list(r.get("defaults", (None, "", ""))[1:]) +
+                            list(r.get("source_defaults", ("", ""))))
     print("%d rows: %s" % (len(rows), ", ".join("%s %d" % kv for kv in sorted(
         collections.Counter(r["status"] for r in rows).items()))))
 

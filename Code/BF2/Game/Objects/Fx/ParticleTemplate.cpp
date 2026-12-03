@@ -5,6 +5,7 @@
 #include "../../../IO/Stream/IStream.h"
 #include "../../../Core/OverTimeDistribution.h"
 #include "../../../Core/StringUtil.h"
+#include "../../../Platform/X87Compat.h"
 #include "../../../Physics/PhysicsType.h"
 #include <sstream>
 #include <cstring>
@@ -53,11 +54,54 @@ unsigned int Random::getRaw()
     return m_seed;
 }
 
+#if DEDICATED
+// [CHOSEN, not recovered] Native carrier name/signature for the x87 return value.
+// The body follows ELF 0x08166D70..0x08166F4C; both entry points share its cache.
+bf2x87::Real randomNormalExtended(Random& random)
+{
+    using namespace bf2x87;
+    static bool secondIsValid = false;
+    static float second = 0.0f;
+    if (secondIsValid)
+    {
+        secondIsValid = false;
+        return wide(second);
+    }
+
+    Real firstUniform, secondUniform, radiusSquared;
+    do
+    {
+        const unsigned int firstRaw = ((random.getRaw() >> 7) | 1u) + 1u;
+        const Real firstUnit = mul(wide(static_cast<float>(static_cast<int>(firstRaw))), wide(0.000000059604645f));
+        firstUniform = sub(add(firstUnit, firstUnit), wide(1.0f));
+        const unsigned int secondRaw = ((random.getRaw() >> 7) | 1u) + 1u;
+        const Real secondUnit = mul(wide(static_cast<float>(static_cast<int>(secondRaw))), wide(0.000000059604645f));
+        secondUniform = sub(add(secondUnit, secondUnit), wide(1.0f));
+        // ELF 0x08166EA2..0x08166ECE: retain both squares and their sum.
+        radiusSquared = add(mul(firstUniform, firstUniform), mul(secondUniform, secondUniform));
+    } while (greater(radiusSquared, wide(1.0f)));
+
+    // ELF 0x08166EE6..0x08166F18 stores the radius as double for log,
+    // the uniforms as float, then the scale as float after division and FSQRT.
+    const double radius = storeDouble(radiusSquared);
+    const float first = store(firstUniform), last = store(secondUniform);
+    const Real quotient = div(mul(wide(std::log(radius)), wide(-2.0f)), wide(radius));
+    const float scale = store(squareRoot(quotient));
+    secondIsValid = true;
+    second = store(mul(wide(last), wide(scale)));
+    // ELF 0x08166F25..0x08166F31: only the cached product has an FSTPS.
+    return mul(wide(first), wide(scale));
+}
+#endif
+
 // .  Marsaglia's polar Box-Muller transform with a function-static second sample:
-// that cache is shared by all Random instances, exactly as the two ELF statics at 0x8AACDE8/cdec
+// that cache is shared by all Random instances, exactly as the ELF flag 0x08987784 and float 0x08AACDEC
 // show.  Retail rejects only radii greater than one; it does not add the customary zero guard.
 float Random::getNormal()
 {
+#if DEDICATED
+    return bf2x87::store(randomNormalExtended(*this));
+#else
     static bool secondIsValid = false;
     static float second = 0.0f;
 
@@ -91,6 +135,7 @@ float Random::getNormal()
     secondIsValid = true;
     second = secondUniform * scale;
     return firstUniform * scale;
+#endif
 }
 
 namespace world {

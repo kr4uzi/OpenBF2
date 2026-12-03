@@ -53,7 +53,7 @@ float getEffectWaterHeight()
 }
 void setParticlesEnabled(bool enabled) { g_effectsDisabled = !enabled; }
 }
-BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 0)
+BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 25)
 BF2_CONSOLE_FIELD(timeToLive, RandomDistribution, activeEffectBundle(), m_dist2E0, kEffectConsoleTag)
 BF2_CONSOLE_FIELD(randomAgeFactor, RandomDistribution, activeEffectBundle(), m_dist2F4, kEffectConsoleTag)
 BF2_CONSOLE_METHOD_1_ACTIVE(addWorkOnMaterial, addWorkOnMaterial, activeEffectBundle() != 0, int, kEffectConsoleTag)
@@ -61,6 +61,8 @@ BF2_CONSOLE_FIELD(startOnEffects, int, activeEffectBundle(), m_field330, kEffect
 BF2_CONSOLE_FIELD(stopOnEffects, int, activeEffectBundle(), m_field334, kEffectConsoleTag)
 BF2_CONSOLE_FIELD(startAtCreation, bool, activeEffectBundle(), m_byte314, kEffectConsoleTag)
 BF2_CONSOLE_FIELD(speedFromPhysics, bool, activeEffectBundle(), m_byte338, kEffectConsoleTag)
+// ELF defaults 0x086B0559.
+BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 32)
 BF2_CONSOLE_PROPERTY(emitFrequencyScaleFactorLowerBound, float, activeEffectBundle(),
     setEmitFrequencyScaleFactorLowerBound, getEmitFrequencyScaleFactorLowerBound, kEffectConsoleTag)
 BF2_CONSOLE_FIELD(startLodPercentageOfLodDistance, float, activeEffectBundle(), m_field310, kEffectConsoleTag)
@@ -76,6 +78,8 @@ BF2_CONSOLE_PROPERTY_FN(effectChangeWaterHeight, float, activeEffectBundle() != 
 // `getActiveTemplate(0x9485 = CID_AirDraftEffectBundleTemplate) != 0`; executors 0x512400 / 0x512080
 // / 0x512240 read and write the PE floats +904 / +908 / +912, which are openBF2 m_field2C4 / m_field2C8
 // / m_field2CC (the constant +0xC4 delta). All three are set/get properties with m_isDynamic = 1.
+// ELF defaults 0x086B750C.
+BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 1)
 BF2_CONSOLE_PROPERTY_FN(engineInfluence, float, activeAirDraftEffectBundle() != 0,
     activeAirDraftEffectBundle()->m_field2C4, setAirDraftEngineInfluence, kEffectConsoleTag)
 BF2_CONSOLE_PROPERTY_FN(startDistance, float, activeAirDraftEffectBundle() != 0,
@@ -86,6 +90,8 @@ BF2_CONSOLE_PROPERTY_FN(maxDistance, float, activeAirDraftEffectBundle() != 0,
 // The generated Vec2 and bool executor streams are identical except for their two virtual
 // call offsets. All 48 pairs were compared against ELF 871C2B0/871C840, including the
 // separate SpeedInDof slot and AgeScaleFactor's capitalized script spelling.
+// ELF defaults 0x086B406C.
+BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 26)
 BF2_CONSOLE_PROPERTY(alphaIntensityRange, Vec2, activeEffectProperties(), setAlphaIntensityRange, getAlphaIntensityRange, kEffectConsoleTag)
 BF2_CONSOLE_PROPERTY(alphaIntensityUsed, bool, activeEffectProperties(), setAlphaIntensityUsed, getAlphaIntensityUsed, kEffectConsoleTag)
 BF2_CONSOLE_PROPERTY(alphaIntensityFromSpeed, Vec2, activeEffectProperties(), setAlphaIntensityFromSpeed, getAlphaIntensityFromSpeed, kEffectConsoleTag)
@@ -95,6 +101,8 @@ BF2_CONSOLE_PROPERTY(alphaIntensityFromAcceleration, Vec2, activeEffectPropertie
 BF2_CONSOLE_PROPERTY(alphaIntensityFromAltitude, Vec2, activeEffectProperties(), setAlphaIntensityFromAltitude, getAlphaIntensityFromAltitude, kEffectConsoleTag)
 BF2_CONSOLE_PROPERTY(alphaIntensityFromEngine, Vec2, activeEffectProperties(), setAlphaIntensityFromEngine, getAlphaIntensityFromEngine, kEffectConsoleTag)
 
+// ELF defaults 0x086B3691.
+BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 27)
 BF2_CONSOLE_PROPERTY(emitScaleFactorRange, Vec2, activeEffectProperties(), setEmitScaleFactorRange, getEmitScaleFactorRange, kEffectConsoleTag)
 BF2_CONSOLE_PROPERTY(emitScaleFactorUsed, bool, activeEffectProperties(), setEmitScaleFactorUsed, getEmitScaleFactorUsed, kEffectConsoleTag)
 BF2_CONSOLE_PROPERTY(emitScaleFactorFromSpeed, Vec2, activeEffectProperties(), setEmitScaleFactorFromSpeed, getEmitScaleFactorFromSpeed, kEffectConsoleTag)
@@ -104,6 +112,8 @@ BF2_CONSOLE_PROPERTY(emitScaleFactorFromAcceleration, Vec2, activeEffectProperti
 BF2_CONSOLE_PROPERTY(emitScaleFactorFromAltitude, Vec2, activeEffectProperties(), setEmitScaleFactorFromAltitude, getEmitScaleFactorFromAltitude, kEffectConsoleTag)
 BF2_CONSOLE_PROPERTY(emitScaleFactorFromEngine, Vec2, activeEffectProperties(), setEmitScaleFactorFromEngine, getEmitScaleFactorFromEngine, kEffectConsoleTag)
 
+// ELF defaults 0x086B2CB6.
+BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 28)
 BF2_CONSOLE_PROPERTY(emitSpeedScaleRange, Vec2, activeEffectProperties(), setEmitSpeedScaleRange, getEmitSpeedScaleRange, kEffectConsoleTag)
 BF2_CONSOLE_PROPERTY(emitSpeedScaleUsed, bool, activeEffectProperties(), setEmitSpeedScaleUsed, getEmitSpeedScaleUsed, kEffectConsoleTag)
 BF2_CONSOLE_PROPERTY(emitSpeedScaleFromSpeed, Vec2, activeEffectProperties(), setEmitSpeedScaleFromSpeed, getEmitSpeedScaleFromSpeed, kEffectConsoleTag)
@@ -113,6 +123,8 @@ BF2_CONSOLE_PROPERTY(emitSpeedScaleFromAcceleration, Vec2, activeEffectPropertie
 BF2_CONSOLE_PROPERTY(emitSpeedScaleFromAltitude, Vec2, activeEffectProperties(), setEmitSpeedScaleFromAltitude, getEmitSpeedScaleFromAltitude, kEffectConsoleTag)
 BF2_CONSOLE_PROPERTY(emitSpeedScaleFromEngine, Vec2, activeEffectProperties(), setEmitSpeedScaleFromEngine, getEmitSpeedScaleFromEngine, kEffectConsoleTag)
 
+// ELF defaults 0x086B22DB.
+BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 29)
 BF2_CONSOLE_PROPERTY(startAgeRange, Vec2, activeEffectProperties(), setStartAgeRange, getStartAgeRange, kEffectConsoleTag)
 BF2_CONSOLE_PROPERTY(startAgeUsed, bool, activeEffectProperties(), setStartAgeUsed, getStartAgeUsed, kEffectConsoleTag)
 BF2_CONSOLE_PROPERTY(startAgeFromSpeed, Vec2, activeEffectProperties(), setStartAgeFromSpeed, getStartAgeFromSpeed, kEffectConsoleTag)
@@ -122,6 +134,8 @@ BF2_CONSOLE_PROPERTY(startAgeFromAcceleration, Vec2, activeEffectProperties(), s
 BF2_CONSOLE_PROPERTY(startAgeFromAltitude, Vec2, activeEffectProperties(), setStartAgeFromAltitude, getStartAgeFromAltitude, kEffectConsoleTag)
 BF2_CONSOLE_PROPERTY(startAgeFromEngine, Vec2, activeEffectProperties(), setStartAgeFromEngine, getStartAgeFromEngine, kEffectConsoleTag)
 
+// ELF defaults 0x086B1900.
+BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 30)
 BF2_CONSOLE_PROPERTY(soundIntensityRange, Vec2, activeEffectProperties(), setSoundIntensityRange, getSoundIntensityRange, kEffectConsoleTag)
 BF2_CONSOLE_PROPERTY(soundIntensityUsed, bool, activeEffectProperties(), setSoundIntensityUsed, getSoundIntensityUsed, kEffectConsoleTag)
 BF2_CONSOLE_PROPERTY(soundIntensityFromSpeed, Vec2, activeEffectProperties(), setSoundIntensityFromSpeed, getSoundIntensityFromSpeed, kEffectConsoleTag)
@@ -131,6 +145,8 @@ BF2_CONSOLE_PROPERTY(soundIntensityFromAcceleration, Vec2, activeEffectPropertie
 BF2_CONSOLE_PROPERTY(soundIntensityFromAltitude, Vec2, activeEffectProperties(), setSoundIntensityFromAltitude, getSoundIntensityFromAltitude, kEffectConsoleTag)
 BF2_CONSOLE_PROPERTY(soundIntensityFromEngine, Vec2, activeEffectProperties(), setSoundIntensityFromEngine, getSoundIntensityFromEngine, kEffectConsoleTag)
 
+// ELF defaults 0x086B0F25.
+BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 31)
 BF2_CONSOLE_PROPERTY(AgeScaleFactorRange, Vec2, activeEffectProperties(), setAgeScaleFactorRange, getAgeScaleFactorRange, kEffectConsoleTag)
 BF2_CONSOLE_PROPERTY(AgeScaleFactorUsed, bool, activeEffectProperties(), setAgeScaleFactorUsed, getAgeScaleFactorUsed, kEffectConsoleTag)
 BF2_CONSOLE_PROPERTY(AgeScaleFactorFromSpeed, Vec2, activeEffectProperties(), setAgeScaleFactorFromSpeed, getAgeScaleFactorFromSpeed, kEffectConsoleTag)
@@ -197,3 +213,6 @@ static BF2_CC_NAME BF2_CC_INSTANCE; \
 BF2_OLD_PARTICLES_ENABLE_BINDING()
 #undef BF2_OLD_PARTICLES_ENABLE_BINDING
 } } } // namespace dice::hfe::world
+
+// ELF 0x086AFBE7: final defaults of this original TU.
+BF2_CONSOLE_OBJECT("Particles", 2, 0)

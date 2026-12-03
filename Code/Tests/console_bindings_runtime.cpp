@@ -767,7 +767,8 @@ static void templateBindingChecks(SimpleObjectTemplate* simple)
     }
     auto* overgrowth = new OvergrowthTemplate;
     objectTemplateManager->setActiveObjectTemplate(overgrowth);
-    propertyMetadata("isOvergrowth", 1, "bool");
+    // ELF ConsoleClass113: defaults 0x08672FF5, category 0.
+    propertyMetadata("isOvergrowth", 0, "bool");
     call("ObjectTemplate", "isOvergrowth", {"1"});
     check(overgrowth->writes == 1 && call("ObjectTemplate", "isOvergrowth") == "1", "overgrowth virtual dispatch");
     objectTemplateManager->setActiveObjectTemplate(simple);
@@ -779,7 +780,8 @@ static void templateBindingChecks(SimpleObjectTemplate* simple)
 
     auto* air = new AirDraftEffectBundleTemplate;
     objectTemplateManager->setActiveObjectTemplate(air);
-    propertyMetadata("alignEffectTransformation", 0, "bool");
+    // ELF ConsoleClass437: defaults 0x086B750C, category 1.
+    propertyMetadata("alignEffectTransformation", 1, "bool");
     for (const char* value : {"1", "0"})
     {
         call("ObjectTemplate", "alignEffectTransformation", {value});
@@ -788,7 +790,8 @@ static void templateBindingChecks(SimpleObjectTemplate* simple)
     }
     auto* wheel = new WheelEffectTemplate;
     objectTemplateManager->setActiveObjectTemplate(wheel);
-    propertyMetadata("emitDirectionZFromSpeedDof", 0, "bool");
+    // ELF ConsoleClass483: defaults 0x086B4A1A, category 25.
+    propertyMetadata("emitDirectionZFromSpeedDof", 25, "bool");
     for (const char* value : {"0", "1"})
     {
         call("ObjectTemplate", "emitDirectionZFromSpeedDof", {value});
@@ -1434,7 +1437,8 @@ int main()
     auto* bundle = new BundleTemplate;
     bundle->setName("bundle"); objectTemplateManager->setActiveObjectTemplate(bundle);
     auto* childQuery = row("ObjectTemplate", "getTemplate");
-    check(childQuery->getAccess() == 2 && childQuery->getCategory() == 1 && childQuery->isDynamic()
+    // ELF ConsoleClass186/195/196: defaults 0x0866EFB4, category 14.
+    check(childQuery->getAccess() == 2 && childQuery->getCategory() == 14 && childQuery->isDynamic()
           && childQuery->getMinNoArgs() == 0 && childQuery->getMaxNoArgs() == 1
           && std::string(childQuery->getReturnType()) == "std::string", "child query metadata");
     check(call("ObjectTemplate", "getTemplate").empty(), "empty bundle child query");
@@ -1446,7 +1450,7 @@ int main()
     for (const char* name : {"getPosition", "getRotation"})
     {
         auto* query = row("ObjectTemplate", name);
-        check(query->getAccess() == 2 && query->getCategory() == 1 && query->isDynamic()
+        check(query->getAccess() == 2 && query->getCategory() == 14 && query->isDynamic()
               && !query->isSetGet() && !query->hasRange() && query->getMinNoArgs() == 0
               && query->getMaxNoArgs() == 1 && std::string(query->getArgType(0)) == "int"
               && std::string(query->getReturnType()) == "Math::Vec3", "bundle vector query metadata");

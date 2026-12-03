@@ -1186,3 +1186,6 @@ void CollisionManager::postFrameUpdate()
 
 // Debug geometry still requires the complete geometry backend. Line drawing retains
 // its named interface frontiers; manager helpers do not replace downstream resource work.
+
+// ELF 0x088445D5: final defaults of this original TU.
+BF2_CONSOLE_OBJECT("collisionManager", 2, 0)

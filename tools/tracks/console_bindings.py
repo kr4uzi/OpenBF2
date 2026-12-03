@@ -558,7 +558,9 @@ def generate_rows(root, export=None, game=None):
     sites = source_sites(root)
     enrich(rows, funcs, sites, linux)
     import client_console_links
-    return client_console_links.enrich(root, PE(game / CLIENT), funcs[CLIENT], rows, sites)
+    client_console_links.enrich(root, PE(game / CLIENT), funcs[CLIENT], rows, sites)
+    client_console_links.dedicated_receivers(PE(game / DED), funcs[DED], rows, sites)
+    return rows
 
 
 def public_csv(rows, linux):

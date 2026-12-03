@@ -4,7 +4,6 @@
 #include "../../../Core/StringUtil.h"
 #include "../../../Scene/Object/ObjectTemplateUtil.h"     // world::getActiveTemplate
 #include "../EngineTemplate.h"
-#include "../Base/BundleTemplate.h"
 #include "../TemplateLeaves.h"                        // SpringTemplate - the suspension pair
 #include "../RotationalBundleLeaves.h"                // WingTemplate
 #include "../LandingGearTemplate.h"
@@ -724,6 +723,16 @@ BF2_CONSOLE_PROPERTY_FN(rotationAxle, int, activeRotor() != 0, activeRotor()->m_
 // enables the regulator; setWingToRegulatorRatio does not. The Vec3 remains three
 // signed floats, using the shared slash-delimited stream conversion.
 
+namespace {
+std::string objTemplWingListTemplates()
+{
+    return activeWing()->listTemplates();
+}
+}
+// ELF ConsoleClass181 0x087A4D40/0x087A4E83 and BF2.exe 0x57DD0D/0x57DD3F
+// select CID_WingTemplate; the inherited operation is BundleTemplate::listTemplates.
+BF2_CONSOLE_METHOD_0_RET_ACTIVE(listTemplates, objTemplWingListTemplates, std::string,
+                                activeWing() != 0, kObjTemplVehicleConsoleTag)
 BF2_CONSOLE_FIELD(pitchOffset, float, activeWing(), m_pitchOffset, kObjTemplVehicleConsoleTag)
 BF2_CONSOLE_FIELD(positionOffset, Math::Vec3, activeWing(), m_positionOffset, kObjTemplVehicleConsoleTag)
 BF2_CONSOLE_FIELD(wingLift, float, activeWing(), m_wingLift, kObjTemplVehicleConsoleTag)
@@ -783,16 +792,8 @@ BF2_CONSOLE_OBJECT("Sound", 2, 0)
 BF2_CONSOLE_PROPERTY_STATIC(startEngines, bool, VehicleTemplateConsoleAccess::getAlwaysPlaySound(),
     VehicleTemplateConsoleAccess::setAlwaysPlaySound, kObjTemplVehicleConsoleTag)
 
-namespace {
-std::string objTemplBundleListTemplates()
-{
-    return static_cast<BundleTemplate*>(getActiveTemplate(CID_BundleTemplate))->listTemplates();
-}
-}
-// ELF Vehicle TU ConsoleClass181; defaults at 0x08783DDB use category 1.
-BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 1)
-BF2_CONSOLE_METHOD_0_RET_ACTIVE(listTemplates, objTemplBundleListTemplates, std::string,
-                                getActiveTemplate(CID_BundleTemplate) != 0, kObjTemplVehicleConsoleTag)
+// ELF 0x0877BB54: the TU's last defaults survive into subsequent initializers.
+BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 17)
 
 // Handed to the console registry by GameLogicObjTemplVehicleModule::init, the way the original
 // registers 0x8B11904.

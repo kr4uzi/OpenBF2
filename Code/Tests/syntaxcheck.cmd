@@ -91,6 +91,8 @@ cl %FLAGS% "%SRC%\BF2EngineSetup.cpp"
 if errorlevel 1 set /a RC+=1
 cl %FLAGS% "%~dp0..\BF2\Game\Main\Game.cpp"
 if errorlevel 1 set /a RC+=1
+cl %FLAGS% %PYINC% "%~dp0..\BF2\Game\Module.cpp"
+if errorlevel 1 set /a RC+=1
 cl %FLAGS% "%~dp0..\BF2\Scene\Object\Object.cpp"
 if errorlevel 1 set /a RC+=1
 cl %FLAGS% "%~dp0..\BF2\Scene\Object\ObjectManager.cpp"

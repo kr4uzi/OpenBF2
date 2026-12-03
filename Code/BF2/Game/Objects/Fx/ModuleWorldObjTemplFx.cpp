@@ -417,6 +417,8 @@ BF2_CONSOLE_METHOD_3_STATIC_ACTIVE(mapMaterial, particleMapMaterial, activeParti
     uint, std::string, uint, kObjTemplFxConsoleTag)
 
 // ELF ConsoleClass437, executor 0x08718590: AirDraftEffectBundleTemplate byte +0x2D0.
+// ELF defaults 0x086B750C.
+BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 1)
 BF2_CONSOLE_FIELD(alignEffectTransformation, bool, activeAirDraft(), m_byte2D0, kObjTemplFxConsoleTag)
 // ELF ConsoleClass438, executor 0x08718BD0: AirDraftEffectBundleTemplate string +0x2C0.
 BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 1)
@@ -425,8 +427,11 @@ BF2_CONSOLE_FIELD(engineName, std::string, activeAirDraft(), m_string2C0, kObjTe
 // BF2.exe 0x00571259 / dedicated PE 0x005129A0: the same field at +0x210.
 BF2_CONSOLE_FIELD(maxTriggerDistance, float, activeGroundEffectBundle(),
                   m_maxTriggerDistance, kObjTemplFxConsoleTag)
-BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 0)
+BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 25)
 // ELF ConsoleClass483, executor 0x0871BCA0: virtual setter/getter at +0x114/+0x118.
 BF2_CONSOLE_PROPERTY(emitDirectionZFromSpeedDof, bool, activeWheelEffect(),
     setEmitDirectionZFromSpeedDof, getEmitDirectionZFromSpeedDof, kObjTemplFxConsoleTag)
 } } } // namespace dice::hfe::world
+
+// ELF 0x086AFBE7: final defaults of this original TU.
+BF2_CONSOLE_OBJECT("Particles", 2, 0)

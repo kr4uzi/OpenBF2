@@ -3263,7 +3263,16 @@ if(BF2_BUILD_POSIX)
     target_link_libraries(bf2_fx_sound_check PRIVATE bf2_recovered dice_py
         Threads::Threads ${CMAKE_DL_LIBS} ${CURSES_LIBRARIES})
     if(BUILD_TESTING)
-        add_test(NAME bf2_fx_sound_check COMMAND bf2_fx_sound_check)
+        if(APPLE)
+            # [CHOSEN, not recovered] Apply the offline policy to this server fixture too.
+            add_test(NAME bf2_fx_sound_check COMMAND /usr/bin/sandbox-exec
+                -D "REFERENCE=$ENV{HOME}/Applications"
+                -f "${CMAKE_SOURCE_DIR}/Code/Tests/macos_stage1a/offline.sb"
+                /usr/bin/env "DYLD_LIBRARY_PATH=${CMAKE_BINARY_DIR}/bin_macos"
+                $<TARGET_FILE:bf2_fx_sound_check> +port 16890 +noSound 1)
+        else()
+            add_test(NAME bf2_fx_sound_check COMMAND bf2_fx_sound_check)
+        endif()
     endif()
 
     # [TEMP] Original collision persistence, private legacy queries and sound dispatch with synthetic inputs.
@@ -3573,6 +3582,9 @@ endif()
 # and linked into no game image (issue #7). Its tests join CTest when BF2_MEMORY_TESTS is ON.
 add_subdirectory(Code/BF2/Memory)
 add_subdirectory(Code/Tests/retail_seams)
+if(TARGET bf2_fx_sound_check)
+    target_link_libraries(bf2_fx_sound_check PRIVATE bf2_retail_seam_collision_culler)
+endif()
 
 # [TEMP] [CHOSEN, not recovered] Content-free checks of the recovered diagnostics and event codecs.
 add_executable(bf2_memory_diagnostics_check EXCLUDE_FROM_ALL Code/Tests/memory/memory_internal.cpp)

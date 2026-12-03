@@ -150,6 +150,8 @@ namespace {
 // [PLATFORM] ELF ChunkPools::init (0x0804FFA0) has no caller or runtime pointer.
 // mainThreadId (0x08991F60) is never written; its only reads are 0x08050861
 // and 0x080509E4. Omit the load hook, so bf_malloc uses the CRT heap on Linux.
+// ChunkPools::release 0x08050130 and CallStack::finish 0x0804FE80 also
+// have no ELF caller; do not introduce a Linux unload hook either.
 #else
 // [CHOSEN, not recovered] The native load hook replaces DllMain attach.
 __attribute__((constructor)) void memoryLibraryLoad()
@@ -157,8 +159,6 @@ __attribute__((constructor)) void memoryLibraryLoad()
     ChunkPools::init();
     s_mainThreadId = currentThreadId();
 }
-#endif
-
 // [CHOSEN, not recovered] The native unload hook replaces DllMain detach.
 __attribute__((destructor)) void memoryLibraryUnload()
 {
@@ -168,6 +168,7 @@ __attribute__((destructor)) void memoryLibraryUnload()
         dumpLeaks(0, false);
     }
 }
+#endif // !__linux__: the ELF has no unload call to ChunkPools or CallStack.
 
 } // namespace
 #endif

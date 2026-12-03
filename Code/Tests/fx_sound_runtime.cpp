@@ -8,6 +8,8 @@
 #include "Game/Objects/Fx/ParticleTemplate.h"
 #include "Game/Objects/Fx/ParticleSystemBase.h"
 #include "Game/Objects/Fx/ParticleSystemTemplates.h"
+#include "Game/Objects/Fx/EffectBundle.h"
+#include "Game/Objects/Fx/EffectBundleTemplate.h"
 #include "Game/Objects/Fx/EditableEnvMapObject.h"
 #include "Game/Objects/TemplateLeaves.h"
 #include "Geom/ParticleSystem/ParticleSystemManager.h"
@@ -18,6 +20,8 @@
 #include "Scene/Object/ObjectManager.h"
 #include "Scene/Object/BinTreeCuller.h"
 #include "Scene/Object/QuadTreeCuller.h"
+#include "retail_seams/collision_culler.h"
+#include "Platform/X87Compat.h"
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -30,6 +34,7 @@
 #include <unistd.h>
 
 namespace dice { namespace hfe { extern ClassManager* classManager; } }
+namespace dice { namespace hfe { bf2x87::Real randomNormalExtended(Random& random); } }
 namespace dice { namespace hfe { namespace world { extern ResponsePhysicsManager* responsePhysicsManager; } } }
 using namespace dice::hfe;
 using namespace dice::hfe::world;
@@ -167,6 +172,22 @@ struct System : ParticleSystemBase
     }
 };
 
+// [TEMP] Only the two virtual queries made by the positive-radius culler arm.
+struct CullerPosition : Object
+{
+    explicit CullerPosition(const IObjectTemplate* t) : Object(t) {}
+    Vec3 position = {1.0f, 0.0001220703125f, 0.0f};
+    const Vec3& getAbsolutePosition() const override { return position; }
+    bool isCreatedByLocalPlayer() const override { return false; }
+};
+
+// [TEMP] Expose only the constructor's sampled TTL for the instruction-derived case.
+struct SampledBundle : EffectBundle
+{
+    explicit SampledBundle(const EffectBundleTemplate* t) : EffectBundle(t) {}
+    float timeToLive() const { return m_timeToLive; }
+};
+
 void particleLifecycle(Services& services)
 {
     ResponsePhysicsManager responses;
@@ -174,6 +195,51 @@ void particleLifecycle(Services& services)
     ObjectManager manager;
     objectManager = &manager;
     SpriteParticleSystemTemplate objectTemplate;
+    {
+        const unsigned int saved = Rand.m_seed;
+        Rand.m_seed = 12345;
+        bf2x87::Real first = randomNormalExtended(Rand);
+        if (Rand.m_seed == 12345) // Consume a pre-existing shared cached sample.
+            first = randomNormalExtended(Rand);
+        const double carrier = bf2x87::storeDouble(first);
+        unsigned long long bits;
+        std::memcpy(&bits, &carrier, sizeof(bits));
+        Random other; other.m_seed = 77;
+        const float second = other.getNormal();
+        unsigned int cachedBits;
+        std::memcpy(&cachedBits, &second, sizeof(cachedBits));
+        // ELF 0x08166EE6..0x08166F31: double radius, float scale,
+        // extended first product; float second product shared across instances.
+        check(bits == 0x3fe7c56d006f6800ULL && cachedBits == 0x3f8ca43fu &&
+              Rand.m_seed == 0x6227807au && other.m_seed == 77,
+              "normal carrier retains the first product and shares the float cache");
+        Rand.m_seed = saved;
+    }
+    {
+        EffectBundleTemplate t;
+        t.m_dist2E0.distribution = CRD_UNIFORM;
+        t.m_dist2E0.value = 2; t.m_dist2E0.variation = 4; t.m_dist2E0.relative = true;
+        const unsigned int saved = Rand.m_seed;
+        Rand.m_seed = 12345;
+        SampledBundle value(&t);
+        unsigned int bits;
+        const float ttl = value.timeToLive();
+        std::memcpy(&bits, &ttl, sizeof(bits));
+        // ELF 0x08166CE0: draws 0x57174B77 then 0x6227807A. C2
+        // 0x081F9349..0x081F937E samples first, 0x081F913A draws the sign.
+        check(bits == 0x4057174c && Rand.m_seed == 0x6227807a,
+              "relative bundle sample rounds before its later sign draw");
+        value.destroy(true);
+        Rand.m_seed = saved;
+    }
+    {
+        CullerPosition value(&objectTemplate);
+        // ELF 0x08372B83..0x08372BA2 keeps 1 + 2^-26 above radius^2=1;
+        // binary32 intermediate arithmetic rounds that sum to 1 and misses it.
+        check(retail_seam::collisionCull(true, Vec3{0, 0, 0}, 0, &value, 1),
+              "collision culler keeps extended squared distance");
+        value.destroy(true);
+    }
     {
         System value(&objectTemplate);
         check(!value.getParticleSystemInstance() && (value.getFlags() & 0x1802) == 0x1802,

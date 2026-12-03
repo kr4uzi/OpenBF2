@@ -4,6 +4,7 @@
 // duplicate collision pairs until the next generation.
 
 #include "ResponsePhysicsManager.h"
+#include "../Platform/X87Compat.h"
 
 #include <string.h>
 
@@ -92,6 +93,31 @@ struct CollisionTestCuller
         if (!m_enabled || object->isCreatedByLocalPlayer())          // IObject slot 84
             return false;
 
+#if DEDICATED
+        using namespace bf2x87;
+        if (!(radius > 0.0f))
+        {
+            const IObjectTemplate* t = L::objectTemplate(object);
+            if (t && t->getClassID() == CID_GenericProjectileTemplate)
+                return false;
+        }
+        const Vec3& p = object->getAbsolutePosition();
+        // ELF 0x08372B03..0x08372BA2: FSTS spills do not pop/reload the
+        // differences. Products and (y*y+x*x)+z*z remain extended through FCOM.
+        const Real dx = sub(wide(p.x), wide(m_cameraPosition.x));
+        const Real dy = sub(wide(p.y), wide(m_cameraPosition.y));
+        const Real dz = sub(wide(p.z), wide(m_cameraPosition.z));
+        const Real distance = add(mul(dz, dz), add(mul(dy, dy), mul(dx, dx)));
+        Real threshold = mul(wide(radius), wide(radius));
+        if (!(radius > 0.0f))
+        {
+            threshold = mul(wide(s_cullMinRadius), wide(s_cullMinRadius));
+            // FCMOVBE selects the stored radius also for unordered comparisons.
+            if (!greater(threshold, wide(m_radiusSq)))
+                threshold = wide(m_radiusSq);
+        }
+        return greater(distance, threshold);
+#else
         if (radius > 0.0f)
         {
             const Vec3& p = object->getAbsolutePosition();           // slot 27
@@ -113,6 +139,7 @@ struct CollisionTestCuller
         if (!(r2 > m_radiusSq))
             r2 = m_radiusSq;
         return dz * dz + dy * dy + dx * dx > r2;
+#endif
     }
 };
 } // namespace

@@ -71,3 +71,6 @@ ConsoleObjectList& bf2RenderConsoleObjects()
 
 } // namespace hfe
 } // namespace dice
+
+// ELF 0x087ACBB7: final defaults of this original TU.
+BF2_CONSOLE_OBJECT("maplist", 1, 0)

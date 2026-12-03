@@ -675,6 +675,28 @@ for the client vtable, lifecycle, stock aircraft references and validation limit
 shared object definitions; instantiated world objects carry live state. Registration and
 load order determine which names and resources a script can use.
 
+Console category and access are separate metadata. `Console.getCategory` returns the
+category's name for inspection/help grouping (ELF `0x084FEDB0`, getter `0x083BE7C0`);
+command permission checks read access instead. Console defaults are global: original
+initializers execute their registration blocks by control flow, usually from higher
+addresses to lower ones, and their final defaults persist into later TUs. The console
+table generator's `--check-console-defaults` follows that execution order and checks
+each binding plus the final defaults of every source split. Game/Module bindings live
+in `Game/Module.cpp`, separately from the ModuleBF2 bindings in `Game/Main/GameConsole.cpp`,
+because those original TUs leave different final defaults.
+
+Dedicated demo-camera interpolation and the collision culler use `bf2x87` for the ELF's
+register intermediates. The cone test stores its transformed position once per component
+and keeps each half-extent subtraction extended until comparison. EffectBundle retains
+extended distribution results, distance/normalization intermediates and range products;
+relative distributions retain the ELF's sample store before the later sign draw. The client
+draws that sign first, as BF2.exe does. The forward dot product preserves the ELF's three
+explicit float stores. Dedicated normal sampling shares a float cache across Random instances;
+an internal `bf2x87::Real` carrier preserves its first extended return through EffectBundle's
+distribution multiply/add without changing Random's public float API. Client arithmetic
+keeps the BF2.exe path and its normal 24-bit precision. Numeric checks distinguish these
+stores from FSTS spills that leave the extended value live in a register.
+
 Stream overloads alone do not establish a console argument's type. `ObjectTemplate.engineType`
 uses integer extraction and formatting (ELF `0x8784DA0`/`0x8784A90`, BF2.exe
 `0x577278`/`0x439A64`); `EngineTemplate::makeScript` uses the separate named

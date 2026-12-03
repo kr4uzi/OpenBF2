@@ -31,11 +31,23 @@ std::list<ConsoleObject*>& objTemplBaseConsoleObjects();
 std::list<ConsoleObject*>& objTemplVehicleConsoleObjects();
 } } }
 
+namespace dice { namespace hfe { namespace memory {
+// The engine's CRT instrumentation hooks, independently defined in BF2Log/BF2Engine.
+void nextVisualFrame();
+void register_err_callback(void (*)(bool, const char*));
+} } }
+
 namespace {
 int failures;
 void check(bool condition, const char* message)
 {
     if (!condition) { ++failures; std::fprintf(stderr, "FAIL %s\n", message); }
+}
+unsigned int bits(float value)
+{
+    unsigned int result;
+    std::memcpy(&result, &value, sizeof(result));
+    return result;
 }
 }
 
@@ -51,6 +63,13 @@ int main()
     Vec3 a = {2, 4, 6}, b = {10, 12, 14};
     Vec3 v = lerpVec3(a, b, 0.25f);
     check(v.x == 4 && v.y == 6 && v.z == 8, "vector lerp");
+    // ELF 0x08154690/0x08154630 retains (1-t), both products and the sum.
+    // The original instruction sequence rounds 0.1/0.2/0.3 once to 0x3E051EB9.
+    check(bits(lerpFloat(0.1f, 0.2f, 0.3f)) == 0x3e051eb9, "scalar lerp extended precision");
+    a = Vec3{0.1f, -0.5f, 0.2f};
+    b = Vec3{0.2f, 0.4f, 0.3f};
+    v = lerpVec3(a, b, 0.3f);
+    check(bits(v.x) == 0x3e051eb9, "vector lerp extended precision");
     // ELF 0x083D6AC0: only 0, 1 and 2 have named qualities.
     check(std::strcmp(retail_seam::qualityToString(static_cast<SoundQuality>(0)), "High") == 0 &&
           std::strcmp(retail_seam::qualityToString(static_cast<SoundQuality>(1)), "Medium") == 0 &&
@@ -82,17 +101,23 @@ int main()
     for (ConsoleObject* binding : world::objTemplBaseConsoleObjects()) {
         if (std::strcmp(binding->getFunctionName(), "listTemplates") == 0) {
             ++baseLists;
+            check(binding->getAccess() == 2 && binding->getCategory() == 14, "Base list metadata");
         }
         if (std::strcmp(binding->getFunctionName(), "respawnDelay") == 0) {
             ++baseRespawns;
             check(binding->getAccess() == 2 && binding->getCategory() == 14, "Base respawn metadata");
         }
     }
-    for (ConsoleObject* binding : world::objTemplVehicleConsoleObjects())
+    bool sawWingList = false;
+    for (ConsoleObject* binding : world::objTemplVehicleConsoleObjects()) {
         if (std::strcmp(binding->getFunctionName(), "listTemplates") == 0) {
             ++vehicleLists;
+            sawWingList = true;
             check(binding->getAccess() == 2 && binding->getCategory() == 1, "Vehicle list metadata");
         }
+        if (std::strcmp(binding->getFunctionName(), "pitchOffset") == 0)
+            check(sawWingList, "Wing list precedes pitchOffset");
+    }
     check(baseLists == 1 && vehicleLists == 1 && baseRespawns == 1, "separate console list ownership");
     // ELF 0x080B9600/9750/9800/9910 and deleting variants: borrowed events.
     destroyRadioMessageEW(makeRadioMessageEW(nullptr));
@@ -158,9 +183,15 @@ int main()
     // ELF 0x0804F5B0/0x08050710/0x08051210 use the same current-thread primitive.
     check(allocInfoThreadId() == memoryThreadId() && memoryTraceThreadId() == memoryThreadId(),
           "TU thread helpers");
+    // Force both sets of symbols into this strict link, including under dead stripping.
+    auto volatile engineFrame = &memory::nextVisualFrame;
+    auto volatile replayFrame = &memory_image::nextVisualFrame;
+    auto volatile engineCallback = &memory::register_err_callback;
+    auto volatile replayCallback = &memory_image::register_err_callback;
+    check(engineFrame != replayFrame && engineCallback != replayCallback, "independent allocator image hooks");
     // Direct pool access is test-only. Linux retail leaves these inactive at startup.
-    if (!memory::ChunkPools::isActive()) memory::ChunkPools::init();
-    memory::MemoryPool* oldHead = setChunkPoolFreeHead(32, nullptr);
+    if (!memory_image::ChunkPools::isActive()) memory_image::ChunkPools::init();
+    memory_image::MemoryPool* oldHead = setChunkPoolFreeHead(32, nullptr);
     check(chunkPoolForSize(32)->m_freeHead == nullptr, "preset free head");
     setChunkPoolFreeHead(32, oldHead);
     // ELF 0x083C5B30/0x083C5B90: little-endian words, unsigned bytes.
