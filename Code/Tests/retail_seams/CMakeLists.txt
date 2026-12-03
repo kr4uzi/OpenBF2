@@ -17,6 +17,9 @@ set(retail_seam_names
     laser_target
     sticky_collision
     physics_state
+    point_response_state
+    response_state
+    spring_state
     object_flags
     map_list
     object_environment

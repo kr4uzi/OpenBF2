@@ -17,6 +17,7 @@
 #include "../../Physics/ResponsePhysicsManager.h"
 #include "../../Physics/ICollisionMesh.h"          // checkIfObjectIntersects
 #include "../../Physics/IPhysicsNode.h"
+#include "../../Physics/MomentArithmetic.h"
 #include "../../Physics/IResponsePhysics.h"        // checkIfObjectIntersectsSoldier
 #include "../../Physics/HeightmapCluster.h"        // isObjectCloseToGround
 #include "ObjectPredicator.h"                    // getChilds' two predicators
@@ -1269,6 +1270,33 @@ float Object::getVisualBoundingRadius() const
 
 float Object::getPhysicBoundingRadius() const
 {
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0x0830A7F0..0x0830A935. The spring radius query consumes this cached float return.
+    using namespace world::moment_arithmetic;
+    Object* self=const_cast<Object*>(this);
+    if (self->m_flags&1u) {
+        self->m_physicBoundingRadius=0;
+        self->m_flags|=0x20000000u;
+        return 0;
+    }
+    if (!(self->m_flags&0x20000000u)) return self->m_physicBoundingRadius;
+    float candidate=self->m_collisionMesh ? static_cast<ICollisionMesh*>(self->m_collisionMesh)->getMaxBoundingRadius() : 0;
+    candidate=store(add(wide(getBoundingRadiusModifier()),wide(candidate)));
+    for (IObject* child=getChild();child;child=object_detail::LayoutAccess::sibling(child)) {
+        const float radius=child->getPhysicBoundingRadius();
+        if (radius>0) {
+            const Real extent=add(root(squaredXYZ(load(child->getRelativePosition()))),wide(radius));
+            candidate=store(greater(extent,wide(candidate)) ? extent : wide(candidate));
+        }
+    }
+    const float delta=store(sub(wide(candidate),wide(self->m_physicBoundingRadius)));
+    if (std::fabs(delta)>0.0001f) {
+        self->m_flags|=0x00100000u;
+        self->m_physicBoundingRadius=candidate;
+    }
+    self->m_flags&=~0x20000000u;
+    return self->m_physicBoundingRadius;
+#else
     Object* self = const_cast<Object*>(this);
     if ((self->m_flags & 1u) != 0)
     {
@@ -1298,6 +1326,7 @@ float Object::getPhysicBoundingRadius() const
     }
     self->m_flags &= ~0x20000000u;
     return self->m_physicBoundingRadius;
+#endif
 }
 
 float Object::getBoundingRadiusModifier() const { return 0.0f; }

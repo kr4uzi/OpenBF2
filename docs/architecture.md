@@ -133,8 +133,8 @@ native static renderer slot orders. They do not validate gameplay or renderer ou
 The dedicated movement arithmetic inventory's [file set](tracks/bf2/physics-arithmetic-files.csv),
 [instruction counts](tracks/bf2/physics-arithmetic-selection.csv) and
 [comparison states](tracks/bf2/physics-arithmetic.csv) cover 4,290 attributed ia-32 ELF functions
-in 124 files, including 613 candidates: 80 compared (36 corrected, 43 equal, one differing
-construction path), 533 not inspected. Selection includes compare/select/sign instructions,
+in 124 files, including 613 candidates: 127 compared (67 corrected, 59 equal, one differing
+construction path), 486 not inspected. Selection includes compare/select/sign instructions,
 including scalar SSE comparisons, Math, ladders, wind, simple objects, bundles, ragdolls and
 networkable state quantisation (group 11); group 1 contains the 24 per-node/soldier tick paths.
 The dedicated ELF constructs and updates ragdolls through `Soldier::enableRagDoll`
@@ -153,6 +153,15 @@ engine services; full node replay requires the offline sandbox. Signalling-NaN c
 native libm, arbitrary floating-return overrides and software extended square root remain
 limitations. `SimpleObjectTemplate::setPhysicsNodeComponent` still differs in repeated interface
 queries; neither compile success nor these fixtures establishes production movement or gameplay.
+Force moments retain live lever arms and cross products through angular accumulation, with each
+function's stored or live epsilon test. Contact means retain the ELF's count conversions, callback
+reloads and unordered selections. Separate point-response, mesh-response and spring access archives
+expose contact records, suspension fields and TU-local tuning without replacing production bodies;
+they link before the engine archive. Engine angle maps retain their doubled-angle/pi/division order,
+wing lift retains distinct live and stored direction dots, and floating-template serialization emits
+unordered differences. Object-radius and local-water callees are compared with their live consumers;
+the radius returns its stored cache and water returns a stored grid sample. Public native scalar
+returns still narrow, and arbitrary virtual overrides and host libm/formatting remain unverified.
 
 The physics-module manager selectors release and clear the previous singleton before
 calling the class factory; a failed replacement leaves it null. Object intersection

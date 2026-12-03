@@ -4,6 +4,7 @@
 // have been read in both shipped ports.
 
 #include "Engine.h"
+#include "../../../Physics/EngineArithmetic.h"
 #include "../../../Platform/X87Compat.h"
 
 #include <algorithm>
@@ -615,11 +616,16 @@ void Engine::updatePhysics(float dt)
 // 1 - clamp(height / airDensityZeroAtHeight, 0, 1); a negative ratio -> 1.
 float Engine::getAirDensity(float height) const
 {
+#if DEDICATED && !defined(_MSC_VER)
+    return bf2x87::store(engine_arithmetic::airDensity(height,
+        bf2x87::wide(static_cast<IPhysicsSystem*>(basicPhysicsSystem)->getAirDensityZeroAtHeight())));
+#else
     const float zeroAt = static_cast<IPhysicsSystem*>(basicPhysicsSystem)->getAirDensityZeroAtHeight();   // +0x30
     const float ratio = height / zeroAt;
     if (ratio < 0.0f)
         return 1.0f;
     return 1.0f - (ratio <= 1.0f ? ratio : 1.0f);
+#endif
 }
 
 // v = |input| * 0.1 + |arg + input| * (arg + input); the absolute transform's
@@ -724,6 +730,11 @@ void Engine::feedbackLoop(Vec3 force, const Vec3& direction)
 // BF2.exe 0x00680150.
 void Engine::setTrackHasContact(float side)
 {
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0x082A2710..0x082A2741: both unordered comparisons leave the mask unchanged.
+    if (side<0.0f) m_trackContact|=1u;
+    else if (side>0.0f) m_trackContact|=2u;
+#else
     if (side >= 0.0f)
     {
         if (side > 0.0f)
@@ -731,6 +742,7 @@ void Engine::setTrackHasContact(float side)
     }
     else
         m_trackContact |= 1u;
+#endif
 }
 
 // the forward row's y (m[9]) smoothed into m_slope by the phy-engine-slope var.

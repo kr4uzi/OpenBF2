@@ -3,6 +3,7 @@
 #include "PhysicsNode.h"
 #include "../Platform/X87Compat.h"
 #include "DragArithmetic.h"
+#include "MomentArithmetic.h"
 
 #include <math.h>
 
@@ -231,6 +232,18 @@ void PhysicsNode::setRotationalFriction(const Vec3& v)
 // the virtual getParent call in that arm; that observable ordering is kept.
 void PhysicsNode::addSpeedAtAbsolutePosition(const Vec3& absolutePosition, const Vec3& speed)
 {
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0x0835E280..0x0835E38A: the radius stays live through the moment products.
+    using namespace moment_arithmetic;
+    if (!m_enabled) return;
+    if (getParent() && m_fixToParent) {
+        getParent()->addSpeedAtAbsolutePosition(absolutePosition,speed); return;
+    }
+    addPositionalSpeed(speed);
+    const Vector radius=difference(absolutePosition,getAbsolutePosition());
+    const Vec3 moment=stored(cross(radius,speed));
+    addRotationalSpeed(moment);
+#else
     if (!m_enabled)
         return;
 
@@ -251,6 +264,7 @@ void PhysicsNode::addSpeedAtAbsolutePosition(const Vec3& absolutePosition, const
     moment.y = rz * speed.x - rx * speed.z;
     moment.z = rx * speed.y - ry * speed.x;
     addRotationalSpeed(moment);
+#endif
 }
 
 // addSpeedAtRelativePosition - / The relative-position
@@ -258,6 +272,17 @@ void PhysicsNode::addSpeedAtAbsolutePosition(const Vec3& absolutePosition, const
 // made. The fixed-child forwarding and repeated parent lookup are identical in both ports.
 void PhysicsNode::addSpeedAtRelativePosition(const Vec3& relativePosition, const Vec3& speed)
 {
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0x0835E390..0x0835E449: no product narrows before the three moment stores.
+    using namespace moment_arithmetic;
+    if (!m_enabled) return;
+    if (getParent() && m_fixToParent) {
+        getParent()->addSpeedAtRelativePosition(relativePosition,speed); return;
+    }
+    addPositionalSpeed(speed);
+    const Vec3 moment=stored(cross(load(relativePosition),speed));
+    addRotationalSpeed(moment);
+#else
     if (!m_enabled)
         return;
 
@@ -274,12 +299,27 @@ void PhysicsNode::addSpeedAtRelativePosition(const Vec3& relativePosition, const
     moment.y = relativePosition.z * speed.x - relativePosition.x * speed.z;
     moment.z = relativePosition.x * speed.y - relativePosition.y * speed.x;
     addRotationalSpeed(moment);
+#endif
 }
 
 // Adds linear acceleration and its moment about the center of mass; disabled nodes ignore it.
 // A fixed child forwards to its parent with the relative offset unchanged.
 void PhysicsNode::addAccelerationAtRelativePosition(const Vec3& relativePosition, const Vec3& acceleration)
 {
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0x0835E9A0..0x0835EB81: repeat the parent query; live lever arm and angular X test.
+    using namespace moment_arithmetic;
+    if (!m_enabled) return;
+    if (getParent() && m_fixToParent) {
+        getParent()->addAccelerationAtRelativePosition(relativePosition,acceleration); return;
+    }
+    m_positionalAcceleration.x=store(add(wide(acceleration.x),wide(m_positionalAcceleration.x)));
+    m_positionalAcceleration.y=store(add(wide(acceleration.y),wide(m_positionalAcceleration.y)));
+    m_positionalAcceleration.z=store(add(wide(acceleration.z),wide(m_positionalAcceleration.z)));
+    snapSmall(m_positionalAcceleration);
+    const Vector radius=difference(relativePosition,m_centerOfMassOffset);
+    addMoment(m_rotationalAcceleration,cross(radius,acceleration),true);
+#else
     if (!m_enabled)                                                                  // byte +0x0C
         return;
 
@@ -304,12 +344,29 @@ void PhysicsNode::addAccelerationAtRelativePosition(const Vec3& relativePosition
     m_rotationalAcceleration.y += rz * acceleration.x - rx * acceleration.z;
     m_rotationalAcceleration.z += rx * acceleration.y - ry * acceleration.x;
     snapSmall(m_rotationalAcceleration);
+#endif
 }
 
 // Adds acceleration at an absolute position, measuring its lever arm from the node
 // position and center of mass.
 void PhysicsNode::addAccelerationAtAbsolutePosition(const Vec3& absolutePosition, const Vec3& acceleration)
 {
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0x0835E780..0x0835E995: both subtractions stay live; no moment spill before addition.
+    using namespace moment_arithmetic;
+    if (!m_enabled) return;
+    if (getParent() && m_fixToParent) {
+        getParent()->addAccelerationAtAbsolutePosition(absolutePosition,acceleration); return;
+    }
+    m_positionalAcceleration.x=store(add(wide(acceleration.x),wide(m_positionalAcceleration.x)));
+    m_positionalAcceleration.y=store(add(wide(acceleration.y),wide(m_positionalAcceleration.y)));
+    m_positionalAcceleration.z=store(add(wide(acceleration.z),wide(m_positionalAcceleration.z)));
+    snapSmall(m_positionalAcceleration);
+    Vector radius=difference(absolutePosition,getAbsolutePosition());
+    radius={sub(radius.x,wide(m_centerOfMassOffset.x)),sub(radius.y,wide(m_centerOfMassOffset.y)),
+        sub(radius.z,wide(m_centerOfMassOffset.z))};
+    addMoment(m_rotationalAcceleration,cross(radius,acceleration),true);
+#else
     if (!m_enabled)                                                                  // byte +0x0C
         return;
 
@@ -334,6 +391,7 @@ void PhysicsNode::addAccelerationAtAbsolutePosition(const Vec3& absolutePosition
     m_rotationalAcceleration.y += rz * acceleration.x - rx * acceleration.z;
     m_rotationalAcceleration.z += rx * acceleration.y - ry * acceleration.x;
     snapSmall(m_rotationalAcceleration);
+#endif
 }
 
 // addPositionalAccelerationToRootParent - / Recursively
@@ -364,6 +422,18 @@ void PhysicsNode::addPositionalAccelerationToRootParent(const Vec3& acceleration
 void PhysicsNode::addRotationalAccelerationAtAbsolutePosition(const Vec3& absolutePosition,
                                                                const Vec3& acceleration)
 {
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0x0835EC70..0x0835EDF8: angular X is stored before its epsilon comparison.
+    using namespace moment_arithmetic;
+    if (!m_enabled) return;
+    if (getParent() && m_fixToParent) {
+        getParent()->addRotationalAccelerationAtAbsolutePosition(absolutePosition,acceleration); return;
+    }
+    Vector radius=difference(absolutePosition,getAbsolutePosition());
+    radius={sub(radius.x,wide(m_centerOfMassOffset.x)),sub(radius.y,wide(m_centerOfMassOffset.y)),
+        sub(radius.z,wide(m_centerOfMassOffset.z))};
+    addMoment(m_rotationalAcceleration,cross(radius,acceleration),false);
+#else
     if (!m_enabled)
         return;
 
@@ -381,6 +451,7 @@ void PhysicsNode::addRotationalAccelerationAtAbsolutePosition(const Vec3& absolu
     m_rotationalAcceleration.y += rz * acceleration.x - rx * acceleration.z;
     m_rotationalAcceleration.z += rx * acceleration.y - ry * acceleration.x;
     snapSmall(m_rotationalAcceleration);
+#endif
 }
 
 // Accumulates a local impulse and position-cross-impulse moment, snapping components
@@ -388,6 +459,19 @@ void PhysicsNode::addRotationalAccelerationAtAbsolutePosition(const Vec3& absolu
 // The lever arm uses relativePosition directly, without a center-of-mass adjustment.
 void PhysicsNode::addRelativeImpulse(const Vec3& relativePosition, const Vec3& impulse)
 {
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0x08360EB0..0x08361055: repeat parent lookup; live moment sum compares X before reload.
+    using namespace moment_arithmetic;
+    if (!m_enabled) return;
+    if (getParent() && m_fixToParent) {
+        getParent()->addRelativeImpulse(relativePosition,impulse); return;
+    }
+    m_localLinearSpeed.x=store(add(wide(impulse.x),wide(m_localLinearSpeed.x)));
+    m_localLinearSpeed.y=store(add(wide(impulse.y),wide(m_localLinearSpeed.y)));
+    m_localLinearSpeed.z=store(add(wide(impulse.z),wide(m_localLinearSpeed.z)));
+    snapSmall(m_localLinearSpeed);
+    addMoment(m_localAngularSpeed,cross(load(relativePosition),impulse),true);
+#else
     if (!m_enabled)                                                                  // byte +0x0C
         return;
 
@@ -410,12 +494,27 @@ void PhysicsNode::addRelativeImpulse(const Vec3& relativePosition, const Vec3& i
     m_localAngularSpeed.z = relativePosition.x * impulse.y - impulse.x * relativePosition.y
                           + m_localAngularSpeed.z;
     snapSmall(m_localAngularSpeed);
+#endif
 }
 
 // Accumulates mean linear and rotational friction for this step, using the moment
 // about absolute position. Disabled nodes ignore it; parent-fixed nodes warn and apply nothing.
 void PhysicsNode::addFrictionAtAbsolutePosition(const Vec3& absolutePosition, const Vec3& friction)
 {
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0x0835E450..0x0835E777. Count is rounded by CVTSI2SS and reloaded after the callback.
+    using namespace moment_arithmetic;
+    if (!m_enabled) return;
+    if (getParent() && m_fixToParent) {
+        Debug(DEBUGTYPE_6,"Physics/PhysicsNode.cpp",451) << "addFriction only works on rootParents.";
+        return;
+    }
+    m_positionalFriction=mean(m_positionalFriction,load(friction),m_dwordF4);
+    const Vector radius=difference(absolutePosition,getAbsolutePosition());
+    const Vector moment=cross(radius,friction);
+    m_rotationalFriction=mean(m_rotationalFriction,moment,m_dwordF4);
+    m_dwordF4=increment(m_dwordF4);
+#else
     if (!m_enabled)                                                                  // byte +0x0C
         return;
 
@@ -454,12 +553,32 @@ void PhysicsNode::addFrictionAtAbsolutePosition(const Vec3& absolutePosition, co
     m_rotationalFriction.y = sum2.y * inv2;
     m_rotationalFriction.z = inv2 * sum2.z;
     ++m_dwordF4;
+#endif
 }
 
 // Returns root linear velocity plus angular velocity crossed with the point's lever arm.
 // The result references scratch storage overwritten by the next call; no root returns the shared zero vector.
 const Vec3& PhysicsNode::getTangentSpeed(const Vec3& absolutePosition)
 {
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0x0835DEC0..0x0835E027. Radius spills across getRotationalSpeed; each moment stores once.
+    using namespace moment_arithmetic;
+    IPhysicsNode* root=getRootNode();
+    if (!root) return Vec3::getZero();
+    const Vec3 radius=stored(difference(absolutePosition,root->getAbsolutePosition()));
+    const Vec3& w=root->getRotationalSpeed();
+    const Real rz=wide(radius.z),ry=wide(radius.y);
+    m_vec12C.x=store(sub(mul(wide(w.y),rz),mul(wide(w.z),ry)));
+    const Real wz=wide(w.z),rx=wide(radius.x),wx=wide(w.x);
+    m_vec12C.y=store(sub(mul(wz,rx),mul(rz,wx)));
+    m_vec12C.z=store(sub(mul(ry,wx),mul(rx,wide(w.y))));
+    snapSmall(m_vec12C);
+    const Vec3& v=root->getPositionalSpeed();
+    m_vec12C.x=store(add(wide(v.x),wide(m_vec12C.x)));
+    m_vec12C.y=store(add(wide(v.y),wide(m_vec12C.y)));
+    m_vec12C.z=store(add(wide(v.z),wide(m_vec12C.z)));
+    return m_vec12C;
+#else
     IPhysicsNode* root = getRootNode();                                              // +0x150
     if (!root)
         return Vec3::getZero();
@@ -480,6 +599,7 @@ const Vec3& PhysicsNode::getTangentSpeed(const Vec3& absolutePosition)
     m_vec12C.y += v.y;
     m_vec12C.z += v.z;
     return m_vec12C;
+#endif
 }
 
 // getTangentAcceleration - / Acceleration at a world
@@ -492,6 +612,37 @@ const Vec3& PhysicsNode::getTangentSpeed(const Vec3& absolutePosition)
 // port null-checks getRootNode before dereferencing it.
 const Vec3& PhysicsNode::getTangentAcceleration(const Vec3& absolutePosition)
 {
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0x0835E030..0x0835E27E. Inner omega cross radius stays live through the outer cross.
+    using namespace moment_arithmetic;
+    IPhysicsNode* root=getRootNode();
+    const Vec3 radius=stored(difference(absolutePosition,root->getAbsolutePosition()));
+    const Vector r=load(radius);
+    const Vec3& a=root->getRotationalAcceleration();
+    Vector tangent{ sub(mul(wide(a.y),r.z),mul(wide(a.z),r.y)),
+        sub(mul(wide(a.z),r.x),mul(wide(a.x),r.z)),
+        sub(mul(wide(a.x),r.y),mul(wide(a.y),r.x)) };
+    Vec3 tangential=stored(tangent);
+    if (less(bf2x87::abs(wide(tangential.x)),wide(EPS))) tangential.x=0;
+    if (less(bf2x87::abs(tangent.y),wide(EPS))) tangential.y=0;
+    if (less(bf2x87::abs(tangent.z),wide(EPS))) tangential.z=0;
+    const Vec3& w=root->getRotationalSpeed();
+    const Vector inner{ sub(mul(wide(w.y),r.z),mul(wide(w.z),r.y)),
+        sub(mul(wide(w.z),r.x),mul(wide(w.x),r.z)),
+        sub(mul(wide(w.x),r.y),mul(wide(w.y),r.x)) };
+    Vector outer{ sub(mul(wide(w.y),inner.z),mul(wide(w.z),inner.y)),
+        sub(mul(wide(w.z),inner.x),mul(wide(w.x),inner.z)),
+        sub(mul(wide(w.x),inner.y),mul(wide(w.y),inner.x)) };
+    if (less(bf2x87::abs(outer.x),wide(EPS))) outer.x=wide(0);
+    if (less(bf2x87::abs(outer.y),wide(EPS))) outer.y=wide(0);
+    if (less(bf2x87::abs(outer.z),wide(EPS))) outer.z=wide(0);
+    const Vec3 centripetal=stored(outer);
+    const Vec3& linear=root->getPositionalAcceleration();
+    m_vec138.x=store(add(add(wide(centripetal.x),wide(linear.x)),wide(tangential.x)));
+    m_vec138.y=store(add(add(wide(centripetal.y),wide(linear.y)),wide(tangential.y)));
+    m_vec138.z=store(add(add(wide(centripetal.z),wide(linear.z)),wide(tangential.z)));
+    return m_vec138;
+#else
     IPhysicsNode* const root = getRootNode();
     const Vec3& rootPosition = root->getAbsolutePosition();
     const float rx = absolutePosition.x - rootPosition.x;
@@ -525,6 +676,7 @@ const Vec3& PhysicsNode::getTangentAcceleration(const Vec3& absolutePosition)
     m_vec138.y = (centripetal.y + linear.y) + tangential.y;
     m_vec138.z = (centripetal.z + linear.z) + tangential.z;
     return m_vec138;
+#endif
 }
 
 const Vec3& PhysicsNode::getRotationalAcceleration() const { return m_rotationalAcceleration; }
@@ -1092,6 +1244,25 @@ void PhysicsNode::updatePositionalDragSimple(float radius, float factor)
 // objects with LOD 1 bounds below 0.5 on every axis qualify.
 bool PhysicsNode::getShouldGravityCompensateOnContact() const
 {
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0x083612E0..0x083613DD: reload m_object after queryInterface; unordered size rejects.
+    if (m_gravityCompensateOnContact<0) {
+        PhysicsNode* self=const_cast<PhysicsNode*>(this);
+        self->m_gravityCompensateOnContact=0;
+        IObject* object=self->getObject();
+        IObject* root=getRootParent(object);
+        if (root==object && !root->queryInterface(IID_IPlayerControlObject)) {
+            if (!m_object->hasCollisionLod(1)) return false;
+            auto* box=const_cast<LocalBoundingBox*>(static_cast<const LocalBoundingBox*>(
+                static_cast<ICollisionMesh*>(L::collisionMesh(m_object))->getBoundingBox(1)));
+            if (box->m_derivedDataDirty) box->calcRadius();
+            const float cap=*g_gravityCompSize;
+            if (cap>box->m_size.x && cap>box->m_size.y && cap>box->m_size.z)
+                self->m_gravityCompensateOnContact=1;
+        }
+    }
+    return m_gravityCompensateOnContact>0;
+#else
     if (m_gravityCompensateOnContact < 0)
     {
         PhysicsNode* self = const_cast<PhysicsNode*>(this);
@@ -1112,6 +1283,7 @@ bool PhysicsNode::getShouldGravityCompensateOnContact() const
         }
     }
     return m_gravityCompensateOnContact > 0;
+#endif
 }
 
 
@@ -1140,12 +1312,17 @@ const Vec3& PhysicsNode::getInverseInertia()
         const float sx = box->getSize().x;
         const float sy = box->getSize().y;
         const float sz = box->getSize().z;
+#if DEDICATED && !defined(_MSC_VER)
+        // ELF 0x08360CDF..0x08360D2F: only the X square is reloaded from binary32.
+        m_inverseInertia=moment_arithmetic::inverseInertia(sx,sy,sz);
+#else
         const float zz = sz * sz;
         const float xx = sx * sx;
 
         m_inverseInertia.x = 3.0f / (sy * sy + zz);
         m_inverseInertia.y = 3.0f / (zz + xx);
         m_inverseInertia.z = 3.0f / (sy * sy + xx);
+#endif
         m_inverseInertiaValid = true;
     }
     return m_inverseInertia;

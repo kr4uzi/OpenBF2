@@ -1,6 +1,7 @@
 // Wing and floating-bundle template behavior.
 
 #include "RotationalBundleLeaves.h"
+#include "../../Platform/X87Compat.h"
 #include "../../IO/Stream/IStream.h"
 #include <sstream>
 #include <cmath>
@@ -107,9 +108,29 @@ void FloatingBundleTemplate::setPhysicsNodeComponent(IObject* object) const
     physicsNodeManager->addPhysicsNode(node);                                   // +0x1C
 }
 
-// ELF 82A6A90 / dedicated PE 60AB60: float epsilon comparisons, including NaN suppression.
+// ELF 82A6A90 / dedicated PE 60AB60: epsilon comparisons; ELF emits unordered differences.
 bool FloatingBundleTemplate::makeScript(io::IStream* stream)
 {
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0x082A6A90..0x082A70E9. JB emits unordered differences; only waterHeight's test spills.
+    using namespace bf2x87;
+    std::ostringstream out;
+    if (!RotationalBundleTemplate::makeScript(stream)) return false;
+    if (!lessEqual(bf2x87::abs(wide(store(sub(wide(m_waterHeight),wide(0))))),wide(FLT_EPSILON)))
+        out << "ObjectTemplate.setWaterHeight " << m_waterHeight << std::endl;
+    if (!lessEqual(bf2x87::abs(sub(wide(m_hullHeight),wide(1))),wide(FLT_EPSILON)))
+        out << "ObjectTemplate.setHullHeight " << m_hullHeight << std::endl;
+    if (!lessEqual(bf2x87::abs(sub(wide(m_floatMaxLift),wide(10))),wide(FLT_EPSILON)))
+        out << "ObjectTemplate.setFloatMaxLift " << m_floatMaxLift << std::endl;
+    if (!lessEqual(bf2x87::abs(sub(wide(m_floatMinLift),wide(10))),wide(FLT_EPSILON)))
+        out << "ObjectTemplate.setFloatMinLift " << m_floatMinLift << std::endl;
+    if (!lessEqual(bf2x87::abs(sub(wide(m_dragModifier),wide(400))),wide(FLT_EPSILON)))
+        out << "ObjectTemplate.setDragModifier " << m_dragModifier << std::endl;
+    if (!lessEqual(bf2x87::abs(sub(wide(m_sinkingSpeedMod),wide(1))),wide(FLT_EPSILON)))
+        out << "ObjectTemplate.setSinkingSpeedMod " << m_sinkingSpeedMod << std::endl;
+    const std::string text=out.str();
+    return stream->write(text.c_str(),static_cast<unsigned int>(text.size()))==text.size();
+#else
     std::ostringstream out;
     if (!RotationalBundleTemplate::makeScript(stream)) return false;
     if (std::fabs(m_waterHeight - 0.0f) > 1.1920929e-7f)
@@ -126,6 +147,7 @@ bool FloatingBundleTemplate::makeScript(io::IStream* stream)
         out << "ObjectTemplate.setSinkingSpeedMod " << m_sinkingSpeedMod << std::endl;
     const std::string text = out.str();
     return stream->write(text.c_str(), static_cast<unsigned int>(text.size())) == text.size();
+#endif
 }
 
 // ELF 82AF820 / dedicated PE 60B310: positionOffset is unconditional.

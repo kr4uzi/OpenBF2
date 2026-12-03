@@ -1,6 +1,7 @@
 // Point-physics motion, acceleration, sleep, and latency state.
 
 #include "PointPhysicsNode.h"
+#include "DragArithmetic.h"
 #include "../Platform/X87Compat.h"
 
 #include <math.h>                                    // fabsf, sqrtf
@@ -83,6 +84,23 @@ const Vec3&   PointPhysicsNode::getPositionalSpeed() const { return m_positional
 // store, clamp the magnitude to the max speed, snap.
 void PointPhysicsNode::setPositionalSpeed(const Vec3& v)
 {
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0x08362F20..0x08363021. Input lanes are loaded before publication; length stays live.
+    using namespace drag_arithmetic;
+    const Vector input{wide(v.x),wide(v.y),wide(v.z)};
+    m_positionalSpeed={store(input.x),store(input.y),store(input.z)};
+    const Real sq=squared(input);
+    Real maximum=wide(s_maxPositionalSpeed);
+    if (greater(sq,mul(maximum,maximum))) {
+        Real length=squareRoot(sq);
+        if (isNaN(length)) { length=wide(std::sqrt(store(sq))); maximum=wide(s_maxPositionalSpeed); }
+        const Real k=div(maximum,length);
+        m_positionalSpeed.x=store(mul(wide(m_positionalSpeed.x),k));
+        m_positionalSpeed.y=store(mul(wide(m_positionalSpeed.y),k));
+        m_positionalSpeed.z=store(mul(k,wide(m_positionalSpeed.z)));
+    }
+    snapSmall(m_positionalSpeed);
+#else
     m_positionalSpeed = v;
     const float max = s_maxPositionalSpeed;
     const float sq  = v.y * v.y + v.x * v.x + v.z * v.z;
@@ -94,6 +112,7 @@ void PointPhysicsNode::setPositionalSpeed(const Vec3& v)
         m_positionalSpeed.z *= k;
     }
     snapSmall(m_positionalSpeed);
+#endif
 }
 
 // the additive twin - same clamp, same snap, on the SUM.

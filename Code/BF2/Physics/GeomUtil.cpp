@@ -1,6 +1,7 @@
 // Primitive collision tests; Physics/GeomUtil.cpp is attested by a diagnostic source path.
 
 #include "GeomUtil.h"
+#include "MomentArithmetic.h"
 
 #include <cfloat>
 #include <cmath>
@@ -17,6 +18,9 @@ namespace world {
 // the separate conversion of along-distance into a segment fraction.
 float getClosestDistanceToLine(const Vec3& point, const Vec3* start, const Vec3* end)
 {
+#if DEDICATED && !defined(_MSC_VER)
+    return bf2x87::store(moment_arithmetic::closestDistance(point,start,end));
+#else
     const Vec3 direction = {end->x - start->x, end->y - start->y, end->z - start->z};
     Vec3 offset = {point.x - start->x, point.y - start->y, point.z - start->z};
     const float length = sqrtf(direction.z * direction.z + direction.y * direction.y + direction.x * direction.x);
@@ -31,6 +35,7 @@ float getClosestDistanceToLine(const Vec3& point, const Vec3* start, const Vec3*
                       point.y - (direction.y * along * inverseLength + start->y),
                       point.z - (direction.z * along * inverseLength + start->z)};
     return sqrtf(offset.z * offset.z + offset.y * offset.y + offset.x * offset.x);
+#endif
 }
 
 // ELF 0x083A99F0. The output is a direction, not the distance returned by the other overloads.

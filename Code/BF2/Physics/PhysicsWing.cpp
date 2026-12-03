@@ -1,6 +1,7 @@
 // Wing lift and airflow integration. [INFERRED] Source path.
 
 #include "PhysicsWing.h"
+#include "WingArithmetic.h"
 
 #include <math.h>
 
@@ -146,6 +147,9 @@ void PhysicsWing::setIsAwake()
 // BF2.exe 0x00684C60.
 float calculateLift(const Vec3& airflow, const Vec3&, const Vec3& surfaceNormal, float scale)
 {
+#if DEDICATED && !defined(_MSC_VER)
+    return bf2x87::store(wing_arithmetic::lift(airflow,surfaceNormal,scale));
+#else
     const float speed = sqrtf(airflow.x * airflow.x + airflow.y * airflow.y + airflow.z * airflow.z);
     if (speed == 0.0f)
         return 0.0f;
@@ -174,6 +178,7 @@ float calculateLift(const Vec3& airflow, const Vec3&, const Vec3& surfaceNormal,
     }
 
     return (curve * 0.75f + dot * 0.25f) * speed * speed * scale * 0.0024999999f;
+#endif
 }
 
 // Applies lift along the wing's local Y axis after its optional start delay; dt is unused.
