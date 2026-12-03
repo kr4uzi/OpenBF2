@@ -297,13 +297,35 @@ def sh_cases():
     return cases
 
 
-def verify(path):
+# Records each suite must hold (the generators' case counts). A missing, short or duplicated suite fails the
+# verification; with --cases the record ids must also equal the generators' ids in order (slow: the searches rerun).
+EXPECTED = {"arith.positionalPhysics": 44, "arith.sleepHistory": 36}
+
+
+def coverage(by, expected, generated=None):
+    ok = True
+    for suite, count in sorted(expected.items()):
+        ids = [r["id"] for r in by.get(suite, [])]
+        if len(ids) != count or len(set(ids)) != len(ids):
+            print("COVERAGE %s: %d records (%d distinct ids), expected %d" % (suite, len(ids), len(set(ids)), count))
+            ok = False
+        if generated is not None and ids != generated[suite]:
+            print("COVERAGE %s: record ids differ from the generator's" % suite)
+            ok = False
+    return ok
+
+
+def verify(path, check_ids=False):
     recs = [json.loads(l) for l in open(path) if l.strip()]
     by = {}
     for r in recs:
         if r.get("suite") in ("arith.positionalPhysics", "arith.sleepHistory"):
             by.setdefault(r["suite"], []).append(r)
-    ok = True
+    generated = None
+    if check_ids:
+        generated = {"arith.positionalPhysics": [c["id"] for c in pp_cases()],
+                     "arith.sleepHistory": [c["id"] for c in sh_cases()]}
+    ok = coverage(by, EXPECTED, generated)
     for suite, model, variants, keys in (
             ("arith.positionalPhysics", pp_model, PP_VARIANTS, ("speed", "integration", "calls", "acc_at_add2", "fric_at_add2")),
             ("arith.sleepHistory", sh_model, SH_VARIANTS, ("old_after", "sum3", "ring3", "index3", "sum5", "ring5",
@@ -330,6 +352,7 @@ def verify(path):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) > 1:
-        sys.exit(0 if verify(sys.argv[1]) else 1)
+    args = [a for a in sys.argv[1:] if a != "--cases"]
+    if args:
+        sys.exit(0 if verify(args[0], "--cases" in sys.argv[1:]) else 1)
     print(len(pp_cases()), "positionalPhysics cases;", len(sh_cases()), "sleepHistory cases")

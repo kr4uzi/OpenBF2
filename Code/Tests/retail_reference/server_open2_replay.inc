@@ -1320,6 +1320,10 @@ Open2Runner open2RunnerFor(const std::string& suite)
     if (suite == "arith.rotationalPhysics") return rr_doubles::runRotationalPhysics;
     if (suite == "arith.rotationTransform") return rr_doubles::runRotationTransform;
     if (suite == "arith.pointPositional") return rr_doubles::runPointPositional;
+    if (suite == "arith.addPositionalSpeed") return rr_doubles::runAddPositionalSpeed;
+    if (suite == "arith.dragModifier") return rr_doubles::runDragModifier;
+    if (suite == "arith.rotMult" || suite == "arith.matMult" || suite == "arith.setInverse") return rr_doubles::runMatrix;
+    if (suite == "arith.orthonormalBasis") return rr_doubles::runOrthonormalBasis;
     if (suite == "arith.timeToLive") return rr_doubles::runTimeToLive;
     if (suite == "arith.recoil") return rr_doubles::runRecoil;
     if (suite == "arith.deviationTable") return rr_doubles::runDeviationTable;

@@ -9,7 +9,10 @@
 //     "transcendental" (the retail path executed FSIN/FCOS/FPATAN or similar, whose low bits
 //     differ between CPUs, C libraries and the emulator), where 1 ulp is accepted;
 //   - cases of functions this tree does not have yet (server_open_batch1/2.jsonl) are counted as
-//     "pending" with the function they wait for, and do not fail the check.
+//     "pending" with the function they wait for; a pending case does not fail the check while its
+//     suite replays at least one case, but a suite with pending cases and no replayed case (exact,
+//     within tolerance or documented deviation) fails it ("ONLY PENDING"); suites another check
+//     replays are counted as "replayed by another check", not as pending.
 //
 // One binary per image: built with DEDICATED=1 it replays the server suites (Linux dedicated
 // server, 64-bit x87 precision), with DEDICATED=0 the client suites (RendDX9 at 24-bit
@@ -234,8 +237,9 @@ unsigned int ulpDistance(unsigned int a, unsigned int b)
 
 struct Tally
 {
-    int exact, tolerated, failed, skipped, pending, excluded, ineligible, documented;
-    Tally() : exact(0), tolerated(0), failed(0), skipped(0), pending(0), excluded(0), ineligible(0), documented(0) {}
+    int exact, tolerated, failed, skipped, pending, excluded, ineligible, documented, elsewhere;
+    Tally() : exact(0), tolerated(0), failed(0), skipped(0), pending(0), excluded(0), ineligible(0), documented(0),
+              elsewhere(0) {}
 };
 
 bool g_verbose = false;
@@ -247,7 +251,8 @@ public:
     CaseCheck(const Json& record)
         : m_suite(record["suite"].text), m_id(record["id"].text),
           m_tolerance(record["transcendental"].boolean ? 1u : 0u), m_worst(0), m_failed(false),
-          m_pending(false), m_excluded(false), m_ineligible(false), m_documented(false), m_compared(0) {}
+          m_pending(false), m_excluded(false), m_ineligible(false), m_documented(false), m_elsewhere(false),
+          m_compared(0) {}
 
     void floats(const char* what, const Json& expected, const float* actual, size_t count)
     {
@@ -311,6 +316,13 @@ public:
         if (g_verbose) note((std::string("pending: ") + function).c_str());
     }
 
+    // A record another check binary replays (named in the reason); not pending here.
+    void elsewhere(const char* reason)
+    {
+        m_elsewhere = true;
+        if (g_verbose) note((std::string("replayed by another check: ") + reason).c_str());
+    }
+
     // A record that is never replayed by design (layout-only facts of the x86 image).
     void exclude(const char* reason)
     {
@@ -338,10 +350,11 @@ public:
     {
         // A case that neither compared anything nor was marked pending / excluded must not count as
         // exact: an adapter that returned early without recording a failure lands here.
-        if (!m_failed && !m_pending && !m_excluded && !m_ineligible && !m_documented && m_compared == 0)
+        if (!m_failed && !m_pending && !m_excluded && !m_ineligible && !m_documented && !m_elsewhere && m_compared == 0)
             mismatch("no comparison made (adapter returned without a result)", 0);
         Tally& tally = g_tallies[m_suite];
-        if (m_documented && !m_failed) ++tally.documented;
+        if (m_elsewhere && !m_failed) ++tally.elsewhere;
+        else if (m_documented && !m_failed) ++tally.documented;
         else if (m_ineligible && !m_failed) ++tally.ineligible;
         else if (m_excluded && !m_failed) ++tally.excluded;
         else if (m_pending && !m_failed) ++tally.pending;
@@ -363,7 +376,7 @@ private:
 
     std::string m_suite, m_id;
     unsigned int m_tolerance, m_worst;
-    bool m_failed, m_pending, m_excluded, m_ineligible, m_documented;
+    bool m_failed, m_pending, m_excluded, m_ineligible, m_documented, m_elsewhere;
     int m_compared;
     int m_reported = 0;
 };
@@ -812,7 +825,8 @@ int main(int argc, char** argv)
     for (size_t i = 0; i < sizeof files / sizeof files[0]; ++i)
         ok = runFile(directory + "/" + files[i]) && ok;
 
-    int failed = 0;
+    int failed = 0, pendingTotal = 0;
+    std::vector<std::string> onlyPending;
     std::printf("retail reference (%s image)\n", image);
     for (std::map<std::string, Tally>::const_iterator it = g_tallies.begin(); it != g_tallies.end(); ++it)
     {
@@ -823,8 +837,15 @@ int main(int argc, char** argv)
         if (it->second.excluded) std::printf("  excluded (layout only) %4d", it->second.excluded);
         if (it->second.ineligible) std::printf("  ineligible %4d", it->second.ineligible);
         if (it->second.documented) std::printf("  documented deviation %4d", it->second.documented);
+        if (it->second.elsewhere) std::printf("  replayed by another check %4d", it->second.elsewhere);
         std::printf("\n");
         failed += it->second.failed;
+        pendingTotal += it->second.pending;
+        if (it->second.pending && it->second.exact + it->second.tolerated + it->second.documented == 0)
+            onlyPending.push_back(it->first);
     }
-    return ok && failed == 0 ? 0 : 1;
+    std::printf("  pending in all suites: %d (not failures while their suite replays a case)\n", pendingTotal);
+    for (size_t i = 0; i < onlyPending.size(); ++i)
+        std::printf("  ONLY PENDING %s: no case of the suite was replayed (fails the check)\n", onlyPending[i].c_str());
+    return ok && failed == 0 && onlyPending.empty() ? 0 : 1;
 }

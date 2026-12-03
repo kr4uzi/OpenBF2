@@ -1356,7 +1356,9 @@ const OpenPending* openPending(const std::string& suite)
 
 void runOpenPending(const Json& record, CaseCheck& check)
 {
-    check.pending(openPending(record["suite"].text)->reason);
+    const std::string& suite = record["suite"].text;
+    if (suite == "open1.pbHook") check.elsewhere(openPending(suite)->reason);   // its own check binary
+    else check.pending(openPending(suite)->reason);
 }
 
 typedef void (*OpenRunner)(const Json&, CaseCheck&);

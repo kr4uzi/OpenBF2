@@ -341,9 +341,25 @@ def pt_cases():
     return cases
 
 
-def verify(path):
+# Records each suite must hold (the generators' case counts; rotationTransform comes from the rotational cases). A
+# missing, short or duplicated suite fails the verification; with --cases the record ids must also equal the
+# generators' ids in order (slow: the rotational search reruns).
+EXPECTED = {"arith.rotationalPhysics": 44, "arith.pointPositional": 30, "arith.rotationTransform": 44}
+
+
+def verify(path, check_ids=False):
+    from arith6_models import coverage
     recs = [json.loads(l) for l in open(path) if l.strip()]
-    ok = True
+    by = {}
+    for r in recs:
+        if r.get("suite") in EXPECTED:
+            by.setdefault(r["suite"], []).append(r)
+    generated = None
+    if check_ids:
+        rp = [c["id"] for c in rp_cases()]
+        generated = {"arith.rotationalPhysics": rp, "arith.rotationTransform": rp,
+                     "arith.pointPositional": [c["id"] for c in pt_cases()]}
+    ok = coverage(by, EXPECTED, generated)
     rows = [r for r in recs if r.get("suite") == "arith.rotationalPhysics"]
     bad = 0
     wrong = dict((k, 0) for k in RP_VARIANTS)
@@ -393,7 +409,8 @@ def verify(path):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) > 1:
-        sys.exit(0 if verify(sys.argv[1]) else 1)
+    args = [a for a in sys.argv[1:] if a != "--cases"]
+    if args:
+        sys.exit(0 if verify(args[0], "--cases" in sys.argv[1:]) else 1)
     cs = rp_cases()
     print(len(cs), "rotationalPhysics cases")

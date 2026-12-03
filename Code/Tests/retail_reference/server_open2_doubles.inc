@@ -3068,7 +3068,7 @@ struct HeightRay : ObjectManager
     {
         trace->add("collision", 0x68);
         hitObject = reinterpret_cast<IObject*>(static_cast<uintptr_t>(hits));
-        return hits != 0;
+        return false;   // the extraction fake's answer (eax 0) whatever it writes to the hit output
     }
 };
 #endif
@@ -3197,10 +3197,131 @@ std::vector<std::string> vecWords(const char* label, const char* slot, const Vec
     e.push_back(hex8(bitsOf(v.x))); e.push_back(hex8(bitsOf(v.y))); e.push_back(hex8(bitsOf(v.z)));
     return e;
 }
-struct PositionalProbe : PhysicsNode
+// Strict node base for the physics probes: every IPhysicsNode virtual (slots +0x18..+0x1BC) is overridden; while
+// armed (only around the function under test) a call that the probe does not configure enters the call trace as
+// {"node", slot, "unexpected"} and then runs the real body, so the trace comparison fails exactly as the extraction
+// fake, which answers only its configured slots, would have refused the call. Configured callbacks override these.
+template <class Base>
+struct StrictNode : Base
+{
+    mutable std::vector<std::vector<std::string> > calls;
+    bool armed = false;
+    void unexpected(const char* slot) const
+    {
+        if (armed) calls.push_back(std::vector<std::string>{"node", slot, "unexpected"});
+    }
+#define RR_STRICT_NODE(R, N, P, A, C, S) R N P C override { unexpected(S); return Base::N A; }
+    RR_STRICT_NODE(void, setEnabled, (bool a0), (a0), , "0x18")
+    RR_STRICT_NODE(bool, getEnabled, (), (), const, "0x1c")
+    RR_STRICT_NODE(void, setIsDamaged, (bool a0), (a0), , "0x20")
+    RR_STRICT_NODE(bool, getIsDamaged, (), (), const, "0x24")
+    RR_STRICT_NODE(void, setObject, (IObject* a0), (a0), , "0x28")
+    RR_STRICT_NODE(IObject*, getObject, (), (), const, "0x2c")
+    RR_STRICT_NODE(void, setParent, (IPhysicsNode* a0), (a0), , "0x30")
+    RR_STRICT_NODE(IPhysicsNode*, getParent, (), (), const, "0x34")
+    RR_STRICT_NODE(float, getBoundingRadius, (), (), const, "0x38")
+    RR_STRICT_NODE(const Mat4&, getAbsoluteTransformation, (), (), const, "0x3c")
+    RR_STRICT_NODE(void, setAbsoluteTransformation, (const Mat4& a0), (a0), , "0x40")
+    RR_STRICT_NODE(const Mat4&, getRelativeTransformation, (), (), const, "0x44")
+    RR_STRICT_NODE(const Vec3&, getAbsolutePosition, (), (), const, "0x48")
+    RR_STRICT_NODE(void, setAbsolutePosition, (const Vec3& a0), (a0), , "0x4c")
+    RR_STRICT_NODE(const Mat4&, getPrevTransformation, (), (), const, "0x50")
+    RR_STRICT_NODE(void, setPrevTransformation, (const Mat4& a0), (a0), , "0x54")
+    RR_STRICT_NODE(void, setOldPosition, (const Vec3& a0), (a0), , "0x58")
+    RR_STRICT_NODE(const Vec3&, getRelativePosition, (), (), const, "0x5c")
+    RR_STRICT_NODE(const Vec3&, getPositionalSpeed, (), (), const, "0x60")
+    RR_STRICT_NODE(const Vec3&, getRotationalSpeed, (), (), const, "0x64")
+    RR_STRICT_NODE(void, setPositionalSpeed, (const Vec3& a0), (a0), , "0x68")
+    RR_STRICT_NODE(void, setRotationalSpeed, (const Vec3& a0), (a0), , "0x6c")
+    RR_STRICT_NODE(void, addPositionalSpeed, (const Vec3& a0), (a0), , "0x70")
+    RR_STRICT_NODE(void, addRotationalSpeed, (const Vec3& a0), (a0), , "0x74")
+    RR_STRICT_NODE(void, setPositionalAcceleration, (const Vec3& a0), (a0), , "0x78")
+    RR_STRICT_NODE(void, setRotationalAcceleration, (const Vec3& a0), (a0), , "0x7c")
+    RR_STRICT_NODE(void, setPositionalFriction, (const Vec3& a0), (a0), , "0x80")
+    RR_STRICT_NODE(void, setRotationalFriction, (const Vec3& a0), (a0), , "0x84")
+    RR_STRICT_NODE(void, addSpeedAtAbsolutePosition, (const Vec3& a0, const Vec3& a1), (a0, a1), , "0x88")
+    RR_STRICT_NODE(void, addSpeedAtRelativePosition, (const Vec3& a0, const Vec3& a1), (a0, a1), , "0x8c")
+    RR_STRICT_NODE(void, addAccelerationAtAbsolutePosition, (const Vec3& a0, const Vec3& a1), (a0, a1), , "0x90")
+    RR_STRICT_NODE(void, addAccelerationAtRelativePosition, (const Vec3& a0, const Vec3& a1), (a0, a1), , "0x94")
+    RR_STRICT_NODE(void, addFrictionAtAbsolutePosition, (const Vec3& a0, const Vec3& a1), (a0, a1), , "0x98")
+    RR_STRICT_NODE(void, addPositionalAccelerationToRootParent, (const Vec3& a0), (a0), , "0x9c")
+    RR_STRICT_NODE(void, addRotationalAccelerationAtAbsolutePosition, (const Vec3& a0, const Vec3& a1), (a0, a1), , "0xa0")
+    RR_STRICT_NODE(const Vec3&, getTangentSpeed, (const Vec3& a0), (a0), , "0xa4")
+    RR_STRICT_NODE(const Vec3&, getTangentAcceleration, (const Vec3& a0), (a0), , "0xa8")
+    RR_STRICT_NODE(const Vec3&, getPositionalAcceleration, (), (), const, "0xac")
+    RR_STRICT_NODE(const Vec3&, getRotationalAcceleration, (), (), const, "0xb0")
+    RR_STRICT_NODE(const Vec3&, getPositionalFriction, (), (), const, "0xb4")
+    RR_STRICT_NODE(const Vec3&, getRotationalFriction, (), (), const, "0xb8")
+    RR_STRICT_NODE(void, updatePhysics, (float a0), (a0), , "0xbc")
+    RR_STRICT_NODE(void, setDrag, (float a0), (a0), , "0xc0")
+    RR_STRICT_NODE(float, getDrag, (), (), const, "0xc4")
+    RR_STRICT_NODE(void, setDragOffset, (const Vec3& a0), (a0), , "0xc8")
+    RR_STRICT_NODE(const Vec3&, getDragOffset, (), (), const, "0xcc")
+    RR_STRICT_NODE(void, setDragModifier, (const Vec3& a0), (a0), , "0xd0")
+    RR_STRICT_NODE(const Vec3&, getDragModifier, (), (), const, "0xd4")
+    RR_STRICT_NODE(void, setMass, (float a0), (a0), , "0xd8")
+    RR_STRICT_NODE(float, getMass, (), (), const, "0xdc")
+    RR_STRICT_NODE(void, setCenterOfMassOffset, (const Vec3& a0), (a0), , "0xe0")
+    RR_STRICT_NODE(const Vec3&, getCenterOfMassOffset, (), (), const, "0xe4")
+    RR_STRICT_NODE(void, setCenterOfCollisionOffset, (const Vec3& a0), (a0), , "0xe8")
+    RR_STRICT_NODE(const Vec3&, getCenterOfCollisionOffset, (), (), const, "0xec")
+    RR_STRICT_NODE(void, setInertiaModifier, (const Vec3& a0), (a0), , "0xf0")
+    RR_STRICT_NODE(const Vec3&, getInertiaModifier, (), (), const, "0xf4")
+    RR_STRICT_NODE(void, setGravityModifier, (float a0), (a0), , "0xf8")
+    RR_STRICT_NODE(float, getGravityModifier, (), (), const, "0xfc")
+    RR_STRICT_NODE(void, setHasSeparatePhysicsUpdate, (bool a0), (a0), , "0x100")
+    RR_STRICT_NODE(bool, getHasSeparatePhysicsUpdate, (), (), const, "0x104")
+    RR_STRICT_NODE(void, setUnderWater, (float a0), (a0), , "0x108")
+    RR_STRICT_NODE(float, getUnderWater, (), (), const, "0x10c")
+    RR_STRICT_NODE(void, setUnderwaterYComponent, (float a0), (a0), , "0x110")
+    RR_STRICT_NODE(bool, getIsTreadingWater, (), (), const, "0x114")
+    RR_STRICT_NODE(void, reset, (bool a0), (a0), , "0x118")
+    RR_STRICT_NODE(bool, getIsSleeping, (), (), const, "0x11c")
+    RR_STRICT_NODE(void, setIsSleeping, (), (), , "0x120")
+    RR_STRICT_NODE(void, setSleepiness, (int a0), (a0), , "0x124")
+    RR_STRICT_NODE(int, getSleepiness, (), (), const, "0x128")
+    RR_STRICT_NODE(void, setIsSleepier, (), (), , "0x12c")
+    RR_STRICT_NODE(void, setIsAwake, (), (), , "0x130")
+    RR_STRICT_NODE(bool, getIsMobile, (), (), const, "0x134")
+    RR_STRICT_NODE(bool, getIsPoint, (), (), const, "0x138")
+    RR_STRICT_NODE(void, initLatencyCompensation, (), (), , "0x13c")
+    RR_STRICT_NODE(bool, hasLatencyCompensation, (), (), , "0x140")
+    RR_STRICT_NODE(void, updateLatencyState, (), (), , "0x144")
+    RR_STRICT_NODE(const Mat4&, getLatencyCompensatedTransformation, (float a0, int* a1), (a0, a1), , "0x148")
+    RR_STRICT_NODE(const Vec3&, getAbsolutePositionalSpeed, (), (), , "0x14c")
+    RR_STRICT_NODE(IPhysicsNode*, getRootNode, (), (), , "0x150")
+    RR_STRICT_NODE(void, setHandleCollisionSpeed, (float a0), (a0), , "0x154")
+    RR_STRICT_NODE(float, getHandleCollisionSpeed, (), (), const, "0x158")
+    RR_STRICT_NODE(const Vec3&, getInverseInertia, (), (), , "0x15c")
+    RR_STRICT_NODE(void, addRelativeImpulse, (const Vec3& a0, const Vec3& a1), (a0, a1), , "0x160")
+    RR_STRICT_NODE(void, setFloaterMod, (float a0), (a0), , "0x164")
+    RR_STRICT_NODE(float, getFloaterMod, (), (), const, "0x168")
+    RR_STRICT_NODE(const Vec3&, getLinearIntegrationVelocity, (), (), const, "0x16c")
+    RR_STRICT_NODE(void, setLinearIntegrationVelocity, (const Vec3& a0), (a0), , "0x170")
+    RR_STRICT_NODE(const Vec3&, getAngularIntegrationVelocity, (), (), const, "0x174")
+    RR_STRICT_NODE(void, setAngularIntegrationVelocity, (const Vec3& a0), (a0), , "0x178")
+    RR_STRICT_NODE(void, setTreeCollisionRadius, (float a0), (a0), , "0x17c")
+    RR_STRICT_NODE(float, getTreeCollisionRadius, (), (), const, "0x180")
+    RR_STRICT_NODE(void, postFrameUpdate, (), (), , "0x184")
+    RR_STRICT_NODE(void, setLocalLinearSpeed, (const Vec3& a0), (a0), , "0x188")
+    RR_STRICT_NODE(const Vec3&, getLocalLinearSpeed, (), (), const, "0x18c")
+    RR_STRICT_NODE(void, setLocalAngularSpeed, (const Vec3& a0), (a0), , "0x190")
+    RR_STRICT_NODE(const Vec3&, getLocalAngularSpeed, (), (), const, "0x194")
+    RR_STRICT_NODE(void, setOtherCollisionLod, (int a0), (a0), , "0x198")
+    RR_STRICT_NODE(int, getOtherCollisionLod, (), (), const, "0x19c")
+    RR_STRICT_NODE(bool, getShouldGravityCompensateOnContact, (), (), const, "0x1a0")
+    RR_STRICT_NODE(void, setHasContact, (bool a0), (a0), , "0x1a4")
+    RR_STRICT_NODE(bool, getHasContact, (), (), const, "0x1a8")
+    RR_STRICT_NODE(void, setIsInAir, (bool a0), (a0), , "0x1ac")
+    RR_STRICT_NODE(bool, getIsInAir, (), (), const, "0x1b0")
+    RR_STRICT_NODE(void, setSleepTimeout, (int a0), (a0), , "0x1b4")
+    RR_STRICT_NODE(void, setIsPlatformPhysics, (bool a0), (a0), , "0x1b8")
+    RR_STRICT_NODE(bool, getIsPlatformPhysics, (), (), const, "0x1bc")
+#undef RR_STRICT_NODE
+};
+struct PositionalProbe : StrictNode<PhysicsNode>
 {
     Vec3 position;
-    mutable std::vector<std::vector<std::string> > calls;
     int adds = 0;
     retail_seam::PhysicsMotion atSecond{};
     const Vec3& getAbsolutePosition() const override { calls.push_back(std::vector<std::string>{"node", "0x48"}); return position; }
@@ -3240,7 +3361,9 @@ void runPositionalPhysics(const Json& record, CaseCheck& check)
             const float filler = floatBits(0xa5a5a5a5u);
             const auto tuning = retail_seam::exchangePhysicsTuning({damping, 0.5f, 0.5f, ydamping, 0.1f});
             retail_seam::setPhysicsMotion(node, {speed, acc, local, Vec3{filler, filler, filler}, fric, Vec3{1, 2, 3}, true, false});
+            node.armed = true;
             node.updatePositionalPhysics(dt);
+            node.armed = false;
             retail_seam::exchangePhysicsTuning(tuning);
             const retail_seam::PhysicsMotion after = retail_seam::physicsMotion(node);
             bool cleared = true;
@@ -3265,17 +3388,17 @@ void runPositionalPhysics(const Json& record, CaseCheck& check)
 }
 
 // ---- arith.sleepHistory: PhysicsNode::updatePhysics (ELF 0x0835D6C0), whole function on the sleeping path, on a real
-// node (retail_seam::setPhysicsHistory; rotational speed through the real setter, read back) whose virtuals answer
+// node (retail_seam::setPhysicsHistory; rotational speed +0x94 written raw through retail_seam::physicsRotationalSpeed,
+// so components below the setter's snap stay as recorded) whose virtuals answer
 // as the record's fake: getRootNode the node itself, getIsSleeping true, getSleepiness 0, getAbsolutePosition the
 // record's position; setIsAwake / setIsSleepier / setSleepiness / reset / getObject are recorded. The object is the
 // fixture's projectile (its template is not the soldier template) with a PointResponsePhysics, whose class ends
 // the function as the record's response fake does. Compared: the history after the call, the decision and the
 // node's ordered virtual calls.
 #if BF2_RR_SEAMS && !defined(_WIN32)
-struct SleepProbe : PhysicsNode
+struct SleepProbe : StrictNode<PhysicsNode>
 {
     Vec3 position;
-    mutable std::vector<std::vector<std::string> > calls;
     void note(const char* slot) const { calls.push_back(std::vector<std::string>{"node", slot}); }
     IPhysicsNode* getRootNode() override { note("0x150"); return this; }
     IObject* getObject() const override { note("0x2c"); return PhysicsNode::getObject(); }
@@ -3320,13 +3443,15 @@ void runSleepHistory(const Json& record, CaseCheck& check)
             SleepProbe node;
             node.setObject(environment.get());
             node.PhysicsNode::setSleepiness(0);
-            node.setRotationalSpeed(rot);
-            const Vec3 rotRead = node.getRotationalSpeed();
+            retail_seam::physicsRotationalSpeed(node) = rot;
+            const Vec3 rotRead = retail_seam::physicsRotationalSpeed(node);
             retail_seam::setPhysicsHistory(node, history);
             node.position = pos;
             const auto tuning = retail_seam::exchangePhysicsTuning({0.99f, sleep, rotSleep, 0.5f, 0.1f});
             node.calls.clear();
-            node.updatePhysics(dt);
+            node.armed = true;
+            node.PhysicsNode::updatePhysics(dt);    // the entry itself, not through the strict +0xBC override
+            node.armed = false;
             retail_seam::exchangePhysicsTuning(tuning);
             const retail_seam::PhysicsHistory h = retail_seam::physicsHistory(node);
             std::string ring3, ring5;
@@ -3346,12 +3471,7 @@ void runSleepHistory(const Json& record, CaseCheck& check)
     std::string ring3, ring5;
     for (int k = 0; k < 3; ++k) ring3 += (k ? " " : "") + vecJson(o["ring3"][k]);
     for (int k = 0; k < 5; ++k) ring5 += (k ? " " : "") + vecJson(o["ring5"][k]);
-    if (r["rot"] != vecText(rot))
-    {
-        // the real setter snaps tiny components; physics_state has no raw rotational-speed field (+0x94)
-        check.pending("rotational speed below the setter's snap: needs raw +0x94 access in the physics_state seam");
-        return;
-    }
+    check.text("rotational speed +0x94 as set (raw)", vecText(rot), r["rot"]);
     check.text("old position +0x148 after", vecJson(o["old_after"]), r["old"]);
     check.text("linear sum +0x1A0", vecJson(o["sum3"]), r["sum3"]);
     check.text("linear ring +0x1AC", ring3, r["ring3"]);
@@ -3379,11 +3499,10 @@ void runSleepHistory(const Json& record, CaseCheck& check)
 // tolerance: the rotation comes from sinf/cosf). setRotateAboutLine's angle and axis are recorded but not
 // observable here (a free function called directly).
 #if BF2_RR_SEAMS && !defined(_WIN32)
-struct RotationalProbe : PhysicsNode
+struct RotationalProbe : StrictNode<PhysicsNode>
 {
     Vec3 inverse;
     Mat4 matrix;
-    mutable std::vector<std::vector<std::string> > calls;
     int adds = 0;
     retail_seam::AngularMotion atSecond{};
     const Vec3& getInverseInertia() override { calls.push_back(std::vector<std::string>{"node", "0x15c"}); return inverse; }
@@ -3432,7 +3551,9 @@ bool runRotationalChild(const Json& record, CaseCheck& check, std::string& repor
             retail_seam::setPhysicsMotion(node, {zero, zero, zero, zero, zero, local, true, false});
             retail_seam::setPhysicsAngularMotion(node, {speed, acc, fric, Vec3{filler, filler, filler}, inertia, 0x55});
             const auto tuning = retail_seam::exchangeAngularTuning({damping, 0.25f, iscale});
+            node.armed = true;
             node.updateRotationalPhysics(dt);
+            node.armed = false;
             retail_seam::exchangeAngularTuning(tuning);
             const retail_seam::AngularMotion after = retail_seam::physicsAngularMotion(node);
             const bool cleared = bitsOf(after.acceleration.x) == 0 && bitsOf(after.acceleration.y) == 0 &&
@@ -3516,9 +3637,8 @@ void runRotationTransform(const Json& record, CaseCheck& check)
 // Compared: the node's ordered calls with their vectors, the position written, speed and integration velocity
 // after the call, and that acceleration and local linear speed are cleared.
 #if BF2_RR_SEAMS && !defined(_WIN32)
-struct PointProbe : PointPhysicsNode
+struct PointProbe : StrictNode<PointPhysicsNode>
 {
-    mutable std::vector<std::vector<std::string> > calls;
     void addPositionalSpeed(const Vec3& value) override
     {
         calls.push_back(vecWords("node", "0x70", value));
@@ -3561,7 +3681,9 @@ void runPointPositional(const Json& record, CaseCheck& check)
             const float filler = floatBits(0xa5a5a5a5u);
             const Vec3 fill{filler, filler, filler};
             retail_seam::setPointMotion(node, {speed, acc, local, fill, fill, fill, true, 0.0f, 1.0f, 1.0f, 0.0f});
+            node.armed = true;
             node.updatePositionalPhysics(dt);
+            node.armed = false;
             const retail_seam::PointMotion after = retail_seam::pointMotion(node);
             const bool cleared = bitsOf(after.acceleration.x) == 0 && bitsOf(after.acceleration.y) == 0 &&
                                  bitsOf(after.acceleration.z) == 0 && bitsOf(after.local.x) == 0 &&
@@ -3579,6 +3701,122 @@ void runPointPositional(const Json& record, CaseCheck& check)
     check.integer("accumulators cleared", o["cleared"].boolean ? 1 : 0, std::strtoll(r["cleared"].c_str(), 0, 10));
 #else
     check.pending("needs the movement_state seam (BF2_RR_SEAMS) and a child process (POSIX)");
+#endif
+}
+
+// ---- arith.addPositionalSpeed: PointPhysicsNode::addPositionalSpeed (ELF 0x08362E10), whole function on a real
+// point node (retail_seam::setPointMotion for +0x20). The image reads the maximum through g_maxSpeed (a reference to
+// a 1500.0f temporary); the tree has the same constant, so a record with another maximum is a failure, not a skip.
+// Compared: the speed after the call.
+void runAddPositionalSpeed(const Json& record, CaseCheck& check)
+{
+    static const char* const in[] = { "speed_x", "speed_y", "speed_z", "v_x", "v_y", "v_z", "max", 0 };
+    static const char* const out[] = { "speed", 0 };
+    if (!needArith(record, check, in, out)) return;
+#if BF2_RR_SEAMS && !defined(_WIN32)
+    const Json& i = record["in"];
+    const auto f = [&](const char* k) { return floatBits(word(i[k])); };
+    check.text("maximum speed (g_maxSpeed, 1500)", i["max"].text, "44bb8000");
+    const Vec3 speed{f("speed_x"), f("speed_y"), f("speed_z")}, add{f("v_x"), f("v_y"), f("v_z")};
+    std::string report;
+    if (!childText(check, [=]() {
+            RandomDistribution distribution{};
+            retail_seam::ProjectileLifetimeFixture environment(0, distribution);
+            PointPhysicsNode node;
+            retail_seam::PointMotion motion = retail_seam::pointMotion(node);
+            motion.speed = speed;
+            retail_seam::setPointMotion(node, motion);
+            node.PointPhysicsNode::addPositionalSpeed(add);
+            childReport(line2("speed", vecText(retail_seam::pointMotion(node).speed)));
+        }, report))
+        return;
+    check.text("speed +0x20 after", vecJson(record["out"]["speed"]), reportMap(report)["speed"]);
+#else
+    check.pending("needs the movement_state seam (BF2_RR_SEAMS) and a child process (POSIX)");
+#endif
+}
+
+// ---- arith.dragModifier: PhysicsNode::getDragMod (0x083612C0, ids physics/...) and SoldierPhysicsNode::getDragMod
+// (0x083765C0, ids soldier/...). The image returns st(0) unrounded; the tree returns its binary32 rounding, which is
+// what every caller in the image stores (FSTP to the drag argument, or FSTP st(0) for the discarded call). Compared:
+// the binary32 value against the record's rounding of st(0).
+void runDragModifier(const Json& record, CaseCheck& check)
+{
+    static const char* const in[] = { "u", 0 };
+    static const char* const out[] = { "st0", "stored", 0 };
+    if (!needArith(record, check, in, out)) return;
+#if BF2_RR_SEAMS && !defined(_WIN32)
+    const float u = floatBits(word(record["in"]["u"]));
+    const bool soldier = idStarts(record["id"].text, "soldier/");
+    std::string report;
+    if (!childText(check, [=]() {
+            RandomDistribution distribution{};
+            retail_seam::ProjectileLifetimeFixture environment(0, distribution);
+            float value;
+            if (soldier) { SoldierPhysicsNode node; value = node.getDragMod(u); }
+            else { PhysicsNode node; value = node.getDragMod(u); }
+            childReport(line2("value", hex8(bitsOf(value))));
+        }, report))
+        return;
+    check.text(soldier ? "SoldierPhysicsNode::getDragMod, stored" : "PhysicsNode::getDragMod, stored",
+               record["out"]["stored"].text, reportMap(report)["value"]);
+#else
+    check.pending("needs a child process (POSIX) for the node constructors");
+#endif
+}
+
+// ---- arith.rotMult / arith.matMult / arith.setInverse: Mat4::rotMult (0x083B75D0), Mat4::mult (0x083B5FB0),
+// Mat4::setInverse (0x083B5900) as pure functions on three matrices, this aliasing the left or right operand as the
+// record's "alias" says. Compared: this's 16 floats after the call (exact).
+void runMatrix(const Json& record, CaseCheck& check)
+{
+    static const char* const in[] = { "t", "l", "alias", 0 };
+    static const char* const out[] = { "m", 0 };
+    static const char* const rhsKey[] = { "r", 0 };
+    if (!needArith(record, check, in, out)) return;
+#if BF2_RR_SEAMS && !defined(_WIN32)
+    const Json& i = record["in"];
+    const std::string& suite = record["suite"].text;
+    const bool withRhs = suite != "arith.setInverse";
+    if (withRhs && !needKeys(check, i, rhsKey)) return;
+    Mat4 t, l, r;
+    for (int k = 0; k < 16; ++k)
+    {
+        t.m[k] = floatBits(word(i["t"][k]));
+        l.m[k] = floatBits(word(i["l"][k]));
+        r.m[k] = withRhs ? floatBits(word(i["r"][k])) : 0.0f;
+    }
+    const std::string alias = i["alias"].text;
+    Mat4* target = alias == "lhs" ? &l : alias == "rhs" ? &r : &t;
+    if (suite == "arith.rotMult") target->rotMult(l, r);
+    else if (suite == "arith.matMult") target->mult(l, r);
+    else target->setInverse(l);
+    check.text("this after the call", matJson(record["out"]["m"]), matText(target->m, 16));
+#else
+    (void)rhsKey;
+    check.pending("uses the text helpers of the seam runners (BF2_RR_SEAMS, POSIX)");
+#endif
+}
+
+// ---- arith.orthonormalBasis: Vec3::makeOrthonormalBasis (0x083B9840) as a pure function on three vectors. Compared:
+// the return value and the three vectors after the call (exact).
+void runOrthonormalBasis(const Json& record, CaseCheck& check)
+{
+    static const char* const in[] = { "t", "f", "u", 0 };
+    static const char* const out[] = { "ret", "this", "forward", "up", 0 };
+    if (!needArith(record, check, in, out)) return;
+#if BF2_RR_SEAMS && !defined(_WIN32)
+    const Json& i = record["in"];
+    const Json& o = record["out"];
+    const auto v3 = [&](const char* k) { return Vec3{floatBits(word(i[k][0])), floatBits(word(i[k][1])), floatBits(word(i[k][2]))}; };
+    Vec3 t = v3("t"), f = v3("f"), u = v3("u");
+    const int ret = t.makeOrthonormalBasis(f, u);
+    check.integer("return value", static_cast<long long>(o["ret"].number), ret);
+    check.text("this after", vecJson(o["this"]), vecText(t));
+    check.text("forward after", vecJson(o["forward"]), vecText(f));
+    check.text("up after", vecJson(o["up"]), vecText(u));
+#else
+    check.pending("uses the text helpers of the seam runners (BF2_RR_SEAMS, POSIX)");
 #endif
 }
 

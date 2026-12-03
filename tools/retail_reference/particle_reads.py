@@ -17,8 +17,9 @@ Ours (no output file; prints the comparison, exit 1 on a difference):
     python3 tools/retail_reference/particle_reads.py ours --install <same root> --image <image> \
         --bin <build>/bin_linux --work <folder>
 
-runs our server once over all properties and once for the writes, and requires: where retail answers,
-the same answer; where retail crashes, "Method is not active!" (docs/retail-fixes.md).
+runs our server once over all properties and once for the writes, and requires: both runs and their
+wrapper end with exit 0; where retail answers, the same answer; where retail crashes, exactly
+"Method is not active!" (docs/retail-fixes.md).
 """
 import argparse
 import json
@@ -28,7 +29,9 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "..", "..", "Code", "Tests", "retail_reference", "data", "server_scenario_particle.jsonl")
-INACTIVE = "Method is not active!"
+# The refusal as the rcon reply carries it: the console answer plus the line end every rcon reply
+# ends with (retail's answers are "1\n", "Standard\n").
+INACTIVE = "Method is not active!\n"
 
 
 def run(args, kind, start, extra, name):
@@ -41,9 +44,13 @@ def run(args, kind, start, extra, name):
         cmd += ["--image", args.image, "--bin", args.bin]
     elif args.image:
         cmd += ["--image", args.image]
-    subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    if os.path.exists(out):
+        os.remove(out)              # a run that writes nothing must not leave an earlier file in place
+    wrapper = subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode
+    if not os.path.exists(out):
+        raise SystemExit("%s: scenario_server.py exited %s without a result file" % (name, wrapper))
     records = [json.loads(line) for line in open(out)]
-    return records
+    return records, wrapper
 
 
 def parse(records):
@@ -72,7 +79,7 @@ def retail(args):
     os.makedirs(args.work, exist_ok=True)
     start, n, names, result, runs = 0, 0, None, {}, []
     while True:
-        records = run(args, "retail", start, [], "retail-%02d" % n)
+        records, _ = run(args, "retail", start, [], "retail-%02d" % n)
         got, reads, status = parse(records)
         names = names or got
         runs.append({"start": start, "exit": status, "reads": len(reads)})
@@ -94,7 +101,7 @@ def retail(args):
         if start >= len(names):
             break
     writable = [p for p in names if p in result and result[p]["read"] != "crash"]
-    records = run(args, "retail", len(names), ["set=" + ",".join(writable)], "retail-set")
+    records, _ = run(args, "retail", len(names), ["set=" + ",".join(writable)], "retail-set")
     _, sets, status = parse(records)
     runs.append({"start": len(names), "set": len(writable), "exit": status})
     apply_sets(result, sets)
@@ -130,16 +137,24 @@ def ours(args):
     meta = lines[0]["meta"]
     retail_rows = dict((r["id"], r) for r in lines[1:])
     names = meta["properties"]
-    records = run(args, "ours", 0, [], "ours-reads")
+    records, wrapper = run(args, "ours", 0, [], "ours-reads")
     got, reads, status = parse(records)
     result = {}
     for name, answer in reads:
         result[name] = {"read": answer if answer is not None else "crash"}
     writable = [p for p in names if retail_rows.get(p, {}).get("read") not in ("crash", None)]
-    records = run(args, "ours", len(names), ["set=" + ",".join(writable)], "ours-set")
+    records, set_wrapper = run(args, "ours", len(names), ["set=" + ",".join(writable)], "ours-set")
     _, sets, set_status = parse(records)
     apply_sets(result, sets)
     bad = 0
+    # Our server answers every read (no crash replaces a retail crash), so both runs must end
+    # with exit 0 (a crash, a time-out or a missing run record is a failure), and so must the
+    # wrapper that started them.
+    for label, run_status, run_wrapper in (("reads", status, wrapper), ("writes", set_status, set_wrapper)):
+        if run_status != 0 or run_wrapper != 0:
+            print("run %-6s server exit %r, scenario_server.py exit %r (both must be 0)"
+                  % (label, run_status, run_wrapper))
+            bad += 1
     if got != names:
         print("property list differs: retail %d names, ours %s" % (len(names), got and len(got)))
         bad += 1
@@ -147,8 +162,7 @@ def ours(args):
         want = retail_rows[name]
         have = result.get(name, {"read": "not reached"})
         expect = INACTIVE if want["read"] == "crash" else want["read"]
-        if have["read"] != expect and not (want["read"] == "crash" and isinstance(have["read"], str)
-                                           and have["read"].strip() == INACTIVE):
+        if have["read"] != expect:          # exact, also for the refusal text
             print("read %-32s retail %-24r ours %r" % (name, want["read"], have["read"]))
             bad += 1
         for key in ("set_reply", "after_set"):
