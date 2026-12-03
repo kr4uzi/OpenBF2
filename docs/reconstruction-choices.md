@@ -29,13 +29,26 @@ the four-argument loader at `0x101BA29C..0x101BA2A0` through `0x101C4AD4`
 supported. The deliberate difference is the uncompressed destination format: a
 1024x1024 full chain occupies about 5.3 MiB rather than 0.7 MiB in DXT1, excluding
 driver overhead. Filtered pixels can differ because the generated levels are no longer
-recompressed to DXT1. Dimensions, ownership and the full-chain request stay the same.
+recompressed to DXT1; the top level can differ slightly too, because D3DX decodes it once
+instead of the graphics hardware sampling DXT1 blocks. Dimensions, ownership and the
+full-chain request stay the same.
 There is no protocol or file-format change. 32-bit Windows, graphics seam builds,
 macOS and Linux are unaffected.
 
 The pure selection rule lives in `Geom/SwiffTextureLoadPolicy.h` and is checked without
 Direct3D by `bf2_swiff_texture_load_policy_check`, registered with CTest and the Windows
-`bf2_run_checks` target. Windows validation must still check imports, the real texture
-load and its mip chain, the loading screen and a join. Before accepting a cause for the
-fault, compare the original call with default MXCSR (`0x1F80`) and record the actual
-MXCSR and x87 control word on the calling thread; this change does not modify either.
+`bf2_run_checks` target; it passes on Windows x86 and x64. Validated on Windows x64 with
+the real D3DX: without this choice the client ends at `d3dx9_25.dll+0x1667AF` while
+loading Strike at Karkand (16 players); with it the level loads, the client joins and a
+soldier spawns. The x86 import table is unchanged.
+
+Still exposed, because the cause inside the library is unknown and none of these has been
+observed to fault:
+
+- single-level DXT3 and DXT5 pictures through the same loader;
+- DXT1 pictures that store more than one level but not the full chain: their missing levels
+  are still generated through the retail call;
+- texture atlas regeneration from loose source pictures and other renderer loads through
+  `D3DXCreateTextureFromFileExA` with a full mip chain; normal play loads cached atlases.
+
+Tracked in [issue 88](https://github.com/kr4uzi/OpenBF2/issues/88).
