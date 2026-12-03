@@ -3366,6 +3366,222 @@ void runSleepHistory(const Json& record, CaseCheck& check)
 #endif
 }
 
+// ---- arith.rotationalPhysics / arith.rotationTransform: PhysicsNode::updateRotationalPhysics (ELF 0x0835FFA0),
+// whole function on a real node (retail_seam::setPhysicsMotion for the local angular speed,
+// setPhysicsAngularMotion for +0x94/+0xA0/+0xD0/+0xB8/+0x110/+0xF4, exchangeAngularTuning for the damping and
+// inertia-scale globals) whose virtuals answer as the record's fake: getInverseInertia the record's vector,
+// getAbsoluteTransformation the node's own matrix, addRotationalSpeed records its vector (at the second call
+// also the acceleration and friction) and adds it at binary32, setAbsoluteTransformation is recorded.
+// Under-water depth 0 (constructor value). rotationalPhysics compares the calls with their vectors, both fields
+// at the second add, speed, integration velocity and inertia modifier after the call, the cleared
+// accumulators and the counter. rotationTransform compares this tree's Mat4::rotMult on the record's own rotMult
+// inputs with the retail matrix (exact), then the node's matrix after the whole function (the record's
+// tolerance: the rotation comes from sinf/cosf). setRotateAboutLine's angle and axis are recorded but not
+// observable here (a free function called directly).
+#if BF2_RR_SEAMS && !defined(_WIN32)
+struct RotationalProbe : PhysicsNode
+{
+    Vec3 inverse;
+    Mat4 matrix;
+    mutable std::vector<std::vector<std::string> > calls;
+    int adds = 0;
+    retail_seam::AngularMotion atSecond{};
+    const Vec3& getInverseInertia() override { calls.push_back(std::vector<std::string>{"node", "0x15c"}); return inverse; }
+    const Mat4& getAbsoluteTransformation() const override { calls.push_back(std::vector<std::string>{"node", "0x3c"}); return matrix; }
+    void setAbsoluteTransformation(const Mat4&) override { calls.push_back(std::vector<std::string>{"node", "0x40"}); }
+    void addRotationalSpeed(const Vec3& value) override
+    {
+        calls.push_back(vecWords("node", "0x74", value));
+        retail_seam::AngularMotion motion = retail_seam::physicsAngularMotion(*this);
+        if (++adds == 2) atSecond = motion;
+        motion.speed.x += value.x; motion.speed.y += value.y; motion.speed.z += value.z;
+        retail_seam::setPhysicsAngularMotion(*this, motion);
+    }
+};
+std::string matText(const float* m, int count)
+{
+    std::string s;
+    for (int k = 0; k < count; ++k) s += (k ? " " : "") + hex8(bitsOf(m[k]));
+    return s;
+}
+std::string matJson(const Json& a)
+{
+    std::string s;
+    for (size_t k = 0; k < a.items.size(); ++k) s += (k ? " " : "") + a[k].text;
+    return s;
+}
+// Runs the whole function in a child; the report carries the state after the call and the node's matrix.
+bool runRotationalChild(const Json& record, CaseCheck& check, std::string& report)
+{
+    const Json& i = record["in"];
+    const auto f = [&](const std::string& k) { return floatBits(word(i[k.c_str()])); };
+    const auto v3 = [&](const std::string& p) { return Vec3{f(p + "_x"), f(p + "_y"), f(p + "_z")}; };
+    const Vec3 acc = v3("acc"), fric = v3("fric"), inertia = v3("inertia"), local = v3("local"), speed = v3("speed"),
+               inv = v3("inv");
+    Mat4 matrix;
+    for (int k = 0; k < 16; ++k) matrix.m[k] = f("m" + std::to_string(k));
+    const float dt = f("dt"), iscale = f("iscale"), damping = f("damping");
+    return childText(check, [=]() {
+            RandomDistribution distribution{};
+            retail_seam::ProjectileLifetimeFixture environment(0, distribution);
+            RotationalProbe node;
+            node.inverse = inv;
+            node.matrix = matrix;
+            const Vec3 zero{0, 0, 0};
+            const float filler = floatBits(0xa5a5a5a5u);
+            retail_seam::setPhysicsMotion(node, {zero, zero, zero, zero, zero, local, true, false});
+            retail_seam::setPhysicsAngularMotion(node, {speed, acc, fric, Vec3{filler, filler, filler}, inertia, 0x55});
+            const auto tuning = retail_seam::exchangeAngularTuning({damping, 0.25f, iscale});
+            node.updateRotationalPhysics(dt);
+            retail_seam::exchangeAngularTuning(tuning);
+            const retail_seam::AngularMotion after = retail_seam::physicsAngularMotion(node);
+            const bool cleared = bitsOf(after.acceleration.x) == 0 && bitsOf(after.acceleration.y) == 0 &&
+                                 bitsOf(after.acceleration.z) == 0 && bitsOf(after.friction.x) == 0 &&
+                                 bitsOf(after.friction.y) == 0 && bitsOf(after.friction.z) == 0;
+            childReport(line2("speed", vecText(after.speed)) + line2("integration", vecText(after.integration)) +
+                        line2("inertia", vecText(after.inertia)) +
+                        line2("acc2", node.adds >= 2 ? vecText(node.atSecond.acceleration) : "-") +
+                        line2("fric2", node.adds >= 2 ? vecText(node.atSecond.friction) : "-") +
+                        line2("cleared", cleared ? "1" : "0") + line2("counter", std::to_string(after.counter)) +
+                        line2("calls", joinCalls(node.calls)) + line2("matrix", matText(node.matrix.m, 16)));
+        }, report);
+}
+#endif
+void runRotationalPhysics(const Json& record, CaseCheck& check)
+{
+    static const char* const in[] = { "acc_x", "fric_x", "inertia_x", "local_x", "speed_x", "inv_x", "m0", "m15", "dt",
+                                      "iscale", "damping", 0 };
+    static const char* const out[] = { "speed", "integration", "inertia", "calls", "acc_at_add2", "fric_at_add2",
+                                       "cleared", "counter", 0 };
+    if (!needArith(record, check, in, out)) return;
+#if BF2_RR_SEAMS && !defined(_WIN32)
+    const Json& o = record["out"];
+    std::vector<std::vector<std::string> > retail;
+    if (!recordedCalls(check, o["calls"], retail)) return;
+    std::string report;
+    if (!runRotationalChild(record, check, report)) return;
+    std::map<std::string, std::string> r = reportMap(report);
+    check.text("ordered calls (+0x15C, +0x3C, +0x74 vectors, +0x40)", joinCalls(retail), r["calls"]);
+    check.text("acceleration +0xA0 at the second add", o["acc_at_add2"].kind == Json::Array ? vecJson(o["acc_at_add2"]) : "-", r["acc2"]);
+    check.text("friction +0xD0 at the second add", o["fric_at_add2"].kind == Json::Array ? vecJson(o["fric_at_add2"]) : "-", r["fric2"]);
+    check.text("rotational speed +0x94 after", vecJson(o["speed"]), r["speed"]);
+    check.text("angular integration velocity +0xB8 after", vecJson(o["integration"]), r["integration"]);
+    check.text("inertia modifier +0x110 after", vecJson(o["inertia"]), r["inertia"]);
+    check.integer("accumulators cleared", o["cleared"].boolean ? 1 : 0, std::strtoll(r["cleared"].c_str(), 0, 10));
+    check.integer("counter +0xF4", static_cast<long long>(o["counter"].number), std::strtoll(r["counter"].c_str(), 0, 10));
+#else
+    check.pending("needs the movement_state / physics_state seams (BF2_RR_SEAMS) and a child process (POSIX)");
+#endif
+}
+
+void runRotationTransform(const Json& record, CaseCheck& check)
+{
+    static const char* const out[] = { "rotation_args", "rotmult_before", "rotmult_rotation", "matrix_after", 0 };
+    if (!needInOut(check, record) || !needKeys(check, record["out"], out)) return;
+#if BF2_RR_SEAMS && !defined(_WIN32)
+    const Json& o = record["out"];
+    if (o["rotmult_before"].kind == Json::Array)
+    {
+        Mat4 before, rotation, product;
+        for (int k = 0; k < 16; ++k)
+        {
+            before.m[k] = floatBits(word(o["rotmult_before"][k]));
+            rotation.m[k] = floatBits(word(o["rotmult_rotation"][k]));
+        }
+        product = before;   // rotMult writes the nine rotation elements; the rest keep this matrix
+        product.rotMult(before, rotation);
+        check.text("Mat4::rotMult on the record's inputs (ELF 0x083B75D0)", matJson(o["matrix_after"]), matText(product.m, 16));
+    }
+    std::string report;
+    if (!runRotationalChild(record, check, report)) return;
+    std::map<std::string, std::string> r = reportMap(report);
+    float after[16];
+    std::istringstream words(r["matrix"]);
+    for (int k = 0; k < 16; ++k)
+    {
+        std::string w;
+        words >> w;
+        after[k] = floatBits(static_cast<unsigned int>(std::strtoul(w.c_str(), 0, 16)));
+    }
+    check.floats("node matrix after the whole function", o["matrix_after"], after, 16);
+#else
+    check.pending("needs the movement_state / physics_state seams (BF2_RR_SEAMS) and a child process (POSIX)");
+#endif
+}
+
+// ---- arith.pointPositional: PointPhysicsNode::updatePositionalPhysics (ELF 0x08362990), whole function on a real
+// point node (retail_seam::setPointMotion for +0x20/+0x2C/+0x38/+0x44 and enabled) whose addPositionalSpeed records
+// its vector and adds it at binary32. The object is the fixture's projectile (no parent): its position is set
+// before the call and read back after it, which is the vector the record's object fake received through +0x70.
+// Compared: the node's ordered calls with their vectors, the position written, speed and integration velocity
+// after the call, and that acceleration and local linear speed are cleared.
+#if BF2_RR_SEAMS && !defined(_WIN32)
+struct PointProbe : PointPhysicsNode
+{
+    mutable std::vector<std::vector<std::string> > calls;
+    void addPositionalSpeed(const Vec3& value) override
+    {
+        calls.push_back(vecWords("node", "0x70", value));
+        retail_seam::PointMotion motion = retail_seam::pointMotion(*this);
+        motion.speed.x += value.x; motion.speed.y += value.y; motion.speed.z += value.z;
+        retail_seam::setPointMotion(*this, motion);
+    }
+};
+#endif
+void runPointPositional(const Json& record, CaseCheck& check)
+{
+    static const char* const in[] = { "acc_x", "acc_y", "acc_z", "local_x", "local_y", "local_z", "speed_x", "speed_y",
+                                      "speed_z", "pos_x", "pos_y", "pos_z", "dt", 0 };
+    static const char* const out[] = { "speed", "integration", "calls", "cleared", 0 };
+    if (!needArith(record, check, in, out)) return;
+#if BF2_RR_SEAMS && !defined(_WIN32)
+    const Json& i = record["in"];
+    const Json& o = record["out"];
+    const auto f = [&](const std::string& k) { return floatBits(word(i[k.c_str()])); };
+    const auto v3 = [&](const std::string& p) { return Vec3{f(p + "_x"), f(p + "_y"), f(p + "_z")}; };
+    const Vec3 acc = v3("acc"), local = v3("local"), speed = v3("speed"), pos = v3("pos");
+    const float dt = f("dt");
+    std::vector<std::vector<std::string> > retailAll, retailNode;
+    if (!recordedCalls(check, o["calls"], retailAll)) return;
+    std::string written = "-";
+    for (size_t k = 0; k < retailAll.size(); ++k)
+    {
+        if (retailAll[k][0] == "node") retailNode.push_back(retailAll[k]);
+        if (retailAll[k][0] == "object" && retailAll[k][1] == "0x70" && retailAll[k].size() == 5)
+            written = retailAll[k][2] + " " + retailAll[k][3] + " " + retailAll[k][4];
+    }
+    std::string report;
+    if (!childText(check, [=]() {
+            RandomDistribution distribution{};
+            retail_seam::ProjectileLifetimeFixture environment(0, distribution);
+            IObject* object = environment.get();
+            object->setAbsolutePosition(pos);
+            PointProbe node;
+            node.setObject(object);
+            const float filler = floatBits(0xa5a5a5a5u);
+            const Vec3 fill{filler, filler, filler};
+            retail_seam::setPointMotion(node, {speed, acc, local, fill, fill, fill, true, 0.0f, 1.0f, 1.0f, 0.0f});
+            node.updatePositionalPhysics(dt);
+            const retail_seam::PointMotion after = retail_seam::pointMotion(node);
+            const bool cleared = bitsOf(after.acceleration.x) == 0 && bitsOf(after.acceleration.y) == 0 &&
+                                 bitsOf(after.acceleration.z) == 0 && bitsOf(after.local.x) == 0 &&
+                                 bitsOf(after.local.y) == 0 && bitsOf(after.local.z) == 0;
+            childReport(line2("speed", vecText(after.speed)) + line2("integration", vecText(after.integration)) +
+                        line2("cleared", cleared ? "1" : "0") + line2("calls", joinCalls(node.calls)) +
+                        line2("position", vecText(object->getAbsolutePosition())));
+        }, report))
+        return;
+    std::map<std::string, std::string> r = reportMap(report);
+    check.text("ordered calls on the node (+0x70 vectors)", joinCalls(retailNode), r["calls"]);
+    check.text("position written through the object's +0x70", written, r["position"]);
+    check.text("speed +0x20 after", vecJson(o["speed"]), r["speed"]);
+    check.text("integration velocity +0x44 after", vecJson(o["integration"]), r["integration"]);
+    check.integer("accumulators cleared", o["cleared"].boolean ? 1 : 0, std::strtoll(r["cleared"].c_str(), 0, 10));
+#else
+    check.pending("needs the movement_state seam (BF2_RR_SEAMS) and a child process (POSIX)");
+#endif
+}
+
 void runRicochetRandom(const Json& record, CaseCheck& check)
 {
     static const char* const in[] = { "tick", 0 };

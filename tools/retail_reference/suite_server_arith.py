@@ -432,3 +432,5 @@ def run(machine, writer):
     suite_server_arith5.run(host, writer)
     import suite_server_arith6
     suite_server_arith6.run(host, writer)
+    import suite_server_arith7
+    suite_server_arith7.run(host, writer)

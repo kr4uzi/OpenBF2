@@ -156,6 +156,7 @@ extern "C" float logf(float x) RR_LIBM_THROW
 #include "../retail_seams/refill_player_boundary.h"
 #include "../retail_seams/spawn_height.h"
 #include "../retail_seams/physics_state.h"
+#include "../retail_seams/movement_state.h"
 #include "../../BF2/Physics/PointResponsePhysics.h"
 #include "../../BF2/Game/Objects/SpawnObjectFireCompTemplate.h"
 #include "../../BF2/Scene/Object/ObjectManager.h"

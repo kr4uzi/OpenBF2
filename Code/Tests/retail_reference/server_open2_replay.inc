@@ -1317,6 +1317,9 @@ Open2Runner open2RunnerFor(const std::string& suite)
     if (suite == "arith.followSegment") return rr_doubles::runFollowSegment;
     if (suite == "arith.positionalPhysics") return rr_doubles::runPositionalPhysics;
     if (suite == "arith.sleepHistory") return rr_doubles::runSleepHistory;
+    if (suite == "arith.rotationalPhysics") return rr_doubles::runRotationalPhysics;
+    if (suite == "arith.rotationTransform") return rr_doubles::runRotationTransform;
+    if (suite == "arith.pointPositional") return rr_doubles::runPointPositional;
     if (suite == "arith.timeToLive") return rr_doubles::runTimeToLive;
     if (suite == "arith.recoil") return rr_doubles::runRecoil;
     if (suite == "arith.deviationTable") return rr_doubles::runDeviationTable;
