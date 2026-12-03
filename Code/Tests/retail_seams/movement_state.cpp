@@ -2,9 +2,12 @@
 #include "movement_state.h"
 #include "member_access.h"
 #include "../../BF2/Game/Utility/Vars.h"
+#include "../../BF2/Game/Objects/ObjectLayoutAccess.h"
 using namespace dice::hfe;
 using namespace dice::hfe::world;
 namespace retail_seam { namespace access {
+RETAIL_MEMBER(SimpleFloater, SimpleObjectTemplate, float, m_floaterMod)
+RETAIL_MEMBER(ParticleFloater, ParticleTemplate, float, m_floaterMod)
 RETAIL_MEMBER(AngularSpeed, PhysicsNode, Vec3, m_rotationalSpeed)
 RETAIL_MEMBER(AngularAcceleration, PhysicsNode, Vec3, m_rotationalAcceleration)
 RETAIL_MEMBER(AngularFriction, PhysicsNode, Vec3, m_rotationalFriction)
@@ -45,6 +48,19 @@ RETAIL_MEMBER(ReviveHelmet, Soldier, int, m_dword2D4)
 } }
 namespace retail_seam {
 using namespace access;
+float& templateFloater(SimpleObjectTemplate& t) { return t.*member(SimpleFloater{}); }
+float& templateFloater(ParticleTemplate& t) { return t.*member(ParticleFloater{}); }
+const LocalBoundingBox* PhysicsBoxFixture::getBoundingBox(int lod)
+{
+    if (lod != 1) std::abort();
+    ++queries;
+    return &box;
+}
+void setPhysicsObjectLinks(IObject& object, ICollisionMesh* mesh, IPhysicsNode* node)
+{
+    object_detail::LayoutAccess::collisionMesh(&object)=mesh;
+    object_detail::LayoutAccess::physicsNode(&object)=node;
+}
 Vec3& soldierPositionalFriction(SoldierPhysicsNode& node) { return node.*member(SoldierFriction{}); }
 int& soldierFrictionCount(SoldierPhysicsNode& node) { return node.*member(SoldierFrictionCounter{}); }
 SoldierTuning exchangeSoldierTuning(const SoldierTuning& state)

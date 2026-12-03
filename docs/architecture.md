@@ -133,8 +133,8 @@ native static renderer slot orders. They do not validate gameplay or renderer ou
 The dedicated movement arithmetic inventory's [file set](tracks/bf2/physics-arithmetic-files.csv),
 [instruction counts](tracks/bf2/physics-arithmetic-selection.csv) and
 [comparison states](tracks/bf2/physics-arithmetic.csv) cover 4,290 attributed ia-32 ELF functions
-in 124 files, including 613 candidates: 127 compared (67 corrected, 59 equal, one differing
-construction path), 486 not inspected. Selection includes compare/select/sign instructions,
+in 124 files, including 613 candidates: 128 compared (68 corrected, 59 equal, one differing
+construction path), 485 not inspected. Selection includes compare/select/sign instructions,
 including scalar SSE comparisons, Math, ladders, wind, simple objects, bundles, ragdolls and
 networkable state quantisation (group 11); group 1 contains the 24 per-node/soldier tick paths.
 The dedicated ELF constructs and updates ragdolls through `Soldier::enableRagDoll`
@@ -162,6 +162,16 @@ wing lift retains distinct live and stored direction dots, and floating-template
 unordered differences. Object-radius and local-water callees are compared with their live consumers;
 the radius returns its stored cache and water returns a stored grid sample. Public native scalar
 returns still narrow, and arbitrary virtual overrides and host libm/formatting remain unverified.
+
+The editable terrain fill reads the truncated height/scale quotient from the reused argument slot
+for both byte and word grids; the byte regression case is 300/2 -> 0x96. Movement replay can
+observe line-rotation degrees/axis while retaining the Math body, set both supported template
+floaters, and answer LOD-1 bounds, gravity and wind through typed fixtures. Saved-position
+FLD/FST quieting in PointPhysicsNode::postFrameUpdate remains recorded with the integrator
+copy limitations. ResponsePhysics::solveImpulse retains live contact arithmetic and wheel
+projections, unordered weights, scratch-store exceptions and effect-field reloads across callbacks.
+Its contact arithmetic matches one million relocated ELF-instruction cases, two exception cases
+and three scalar cases; full service replay and host SQRTF fallback width remain unverified.
 
 The physics-module manager selectors release and clear the previous singleton before
 calling the class factory; a failed replacement leaves it null. Object intersection

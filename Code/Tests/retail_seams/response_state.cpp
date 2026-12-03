@@ -16,11 +16,36 @@ RETAIL_MEMBER(Friction,ResponsePhysics,float,m_averageFriction)
 RETAIL_MEMBER(Elasticity,ResponsePhysics,float,m_averageElasticity)
 RETAIL_MEMBER(Resistance,ResponsePhysics,float,m_averageResistance)
 RETAIL_MEMBER(Grip,ResponsePhysics,unsigned char,m_grip)
+RETAIL_MEMBER(Peak,ResponsePhysics,float,m_peakAdjustSq)
+RETAIL_MEMBER(HardPush,ResponsePhysics,float,m_hardPush)
+RETAIL_MEMBER(PushLevel,ResponsePhysics,int,m_pushLevel)
+RETAIL_MEMBER(FirstEffect,ResponsePhysics,ResponsePhysics::EffectRecord,m_effect0)
+RETAIL_MEMBER(SecondEffect,ResponsePhysics,ResponsePhysics::EffectRecord,m_effect1)
 using Contacts=std::vector<ResponsePhysics::Contact>;
 RETAIL_MEMBER(ContactVector,ResponsePhysics,Contacts,m_contacts)
 } }
 namespace retail_seam {
 using namespace access;
+ResponseSolveState responseSolveState(const ResponsePhysics& n)
+{
+    return {n.*member(Peak{}),n.*member(HardPush{}),n.*member(PushLevel{}),
+        n.*member(FirstEffect{}),n.*member(SecondEffect{})};
+}
+void setResponseSolveState(ResponsePhysics& n,const ResponseSolveState& s)
+{
+    n.*member(Peak{})=s.peak; n.*member(HardPush{})=s.hardPush; n.*member(PushLevel{})=s.pushLevel;
+    n.*member(FirstEffect{})=s.first; n.*member(SecondEffect{})=s.second;
+}
+ResponseSolveTuning exchangeResponseSolveTuning(const ResponseSolveTuning& s)
+{
+    ResponseSolveTuning old{s_maxImpulseSq,s_frictionScale,s_elasticityScale,s_hardPushAdjust,
+        s_hardPushScale,s_contactsForHasContact,s_wheelAdjustAlongNormal,s_hardPushLevel};
+    s_maxImpulseSq=s.maximumImpulse; s_frictionScale=s.frictionScale; s_elasticityScale=s.elasticityScale;
+    s_hardPushAdjust=s.hardPushAdjust; s_hardPushScale=s.hardPushScale;
+    s_contactsForHasContact=s.contactsForContact; s_wheelAdjustAlongNormal=s.wheelAlongNormal;
+    s_hardPushLevel=s.hardPushLevel;
+    return old;
+}
 ResponseContactState responseContactState(const ResponsePhysics& n)
 {
     return {n.*member(PositionAdjust{}),n.*member(RootAdjust{}),n.*member(SpeedAdjust{}),

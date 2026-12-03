@@ -2,6 +2,9 @@
 #pragma once
 #include "../../BF2/Physics/PhysicsNode.h"
 namespace retail_seam {
+// Observes the float arguments, then forwards to the real Math body. Restore after replay.
+using RotationObserver = void (*)(float, const dice::hfe::Vec3&);
+RotationObserver exchangeRotationObserver(RotationObserver);
 struct PhysicsMotion {
     dice::hfe::Vec3 speed, acceleration, localLinear, integration; // ELF +0x20,+0x2C,+0x38,+0x44
     dice::hfe::Vec3 friction, localAngular; // +0xC4,+0xAC

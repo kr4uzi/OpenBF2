@@ -26,4 +26,17 @@ struct ResponseContactState {
 };
 ResponseContactState responseContactState(const dice::hfe::world::ResponsePhysics&);
 void setResponseContactState(dice::hfe::world::ResponsePhysics&,const ResponseContactState&);
+struct ResponseSolveState {
+    float peak,hardPush;
+    int pushLevel;
+    dice::hfe::world::ResponsePhysics::EffectRecord first,second;
+};
+ResponseSolveState responseSolveState(const dice::hfe::world::ResponsePhysics&);
+void setResponseSolveState(dice::hfe::world::ResponsePhysics&,const ResponseSolveState&);
+struct ResponseSolveTuning {
+    float maximumImpulse,frictionScale,elasticityScale,hardPushAdjust,hardPushScale;
+    int contactsForContact,wheelAlongNormal,hardPushLevel;
+};
+// Restores the production TU's mutable tuning when called with the returned state.
+ResponseSolveTuning exchangeResponseSolveTuning(const ResponseSolveTuning&);
 }

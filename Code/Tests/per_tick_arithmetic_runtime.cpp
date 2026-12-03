@@ -4,6 +4,8 @@
 #include "../BF2/Physics/MomentArithmetic.h"
 #include "../BF2/Physics/EngineArithmetic.h"
 #include "../BF2/Physics/WingArithmetic.h"
+#include "../BF2/Physics/ResponseArithmetic.h"
+#include "response_impulse_oracle.h"
 #include <cstdio>
 #include <cstring>
 #include <initializer_list>
@@ -333,6 +335,53 @@ int main()
     unsigned short previous,extended;
     __asm__ volatile("fnstcw %0":"=m"(previous)); extended=(previous&~0x300u)|0x300u;
     __asm__ volatile("fldcw %0"::"m"(extended));
+#endif
+#if !defined(_MSC_VER) && defined(__x86_64__)
+    const unsigned contactInitialState=state;
+    for (int i=0;i<1000000;++i) {
+        // Verbatim relocated ELF arithmetic supplies every expected result.
+        float c[12]={0,0,0,sample(),sample(),sample(),sample(),sample(),sample(),sample(),sample(),sample()};
+        float tuning[9]={std::fabs(sample()),1,1,1000,0,0.001f,1,-0.0f,FLT_EPSILON};
+        Vec3 expected;
+        bf2ContactImpulseOracle(c,tuning,&expected.x);
+        const auto actual=world::response_arithmetic::contactImpulse({c[6],c[7],c[8]},
+            {c[3],c[4],c[5]},c[9],tuning[0],c[10],c[11],tuning[1],tuning[2],tuning[3]);
+        check(same(actual.x,expected.x) && same(actual.y,expected.y) && same(actual.z,expected.z),
+              "ELF contact impulse instruction oracle");
+    }
+    for (float speed : {std::numeric_limits<float>::max(),1.0e-37f}) {
+        const float w=speed>1 ? 10.0f : 0.0001f;
+        float c[12]={0,0,0,0,0,0,speed,0,0,w,0,0};
+        float tuning[9]={speed>1 ? 0.01f : 10000.0f,1,1,1000,0,0.001f,1,-0.0f,FLT_EPSILON};
+        Vec3 expected;
+        std::feclearexcept(FE_ALL_EXCEPT);
+        bf2ContactImpulseOracle(c,tuning,&expected.x);
+        const int flags=std::fetestexcept(FE_ALL_EXCEPT);
+        std::feclearexcept(FE_ALL_EXCEPT);
+        const auto actual=world::response_arithmetic::contactImpulse({speed,0,0},{0,0,0},
+            w,tuning[0],0,0,1,1,1000);
+        check(same(actual.x,expected.x) && same(actual.y,expected.y) && same(actual.z,expected.z) &&
+              std::fetestexcept(FE_ALL_EXCEPT)==flags,"ELF contact scratch-store exceptions");
+    }
+    state=contactInitialState;
+#endif
+#if DEDICATED && !defined(_MSC_VER)
+    {
+        using namespace dice::hfe::world::response_arithmetic;
+        // ELF 08365D40..08365E5D, 08366520..08366538 and 08365F91..08366099:
+        // w=2, inverse=.5, s=2, tangent=0, elasticity=0 -> impulse (2,0,0).
+        const Vec3 impulse=contactImpulse({2,0,0},{1,0,0},2,0.5f,0,0,1,1,1000);
+        check(impulse.x==2 && impulse.y==0 && impulse.z==0,"ELF normal contact impulse");
+        // ELF 083666A0..083666E8: a zero mean normal selects world up.
+        Vec3 normal{0,0,0}; wheelNormal(normal);
+        check(normal.x==0 && normal.y==1 && normal.z==0,"ELF empty wheel normal");
+        // ELF 08366737..083667BA: (.5 - .25) along world up survives both clamps.
+        const float axis[3]={0,1,0};
+        const Vector adjustment=wheelAdjust({0,0.5f,0},{0,0.25f,0},axis);
+        check(store(adjustment.y)==0.25f,"ELF wheel root adjustment projection");
+    }
+#endif
+#if !defined(_MSC_VER) && (defined(__i386__) || defined(__x86_64__))
     matrixChecks(); projectionChecks(); momentChecks();
     __asm__ volatile("fldcw %0"::"m"(previous));
 #else

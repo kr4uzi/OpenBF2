@@ -3,6 +3,7 @@
 
 #include "ResponsePhysics.h"
 #include "MomentArithmetic.h"
+#include "ResponseArithmetic.h"
 
 #include <float.h>
 #include <math.h>
@@ -883,6 +884,105 @@ void ResponsePhysics::checkVsTerrain(float /*dt*/)
 // typed interface: overload slot order differs between MSVC and Itanium.
 void ResponsePhysics::solveImpulse(IPhysicsNode* node)
 {
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0x08365AE0..0x083668A1. Float scratch stores do not replace the live x87 values.
+    using namespace response_arithmetic;
+    typedef object_detail::LayoutAccess L;
+    if (!m_enabled) return;
+    m_hardPush=0;
+    const std::uint32_t levelBits=static_cast<std::uint32_t>(m_pushLevel)-1u;
+    int level; std::memcpy(&level,&levelBits,sizeof(level));
+    m_pushLevel=level < -1 ? -1 : level >= 4 ? 3 : level;
+    if (m_contactCount>0 && L::objectTemplate(getObject())->getClassID()==CID_SpringTemplate) {
+        wheelNormal(m_averageNormal);
+        const float* direction=s_wheelAdjustAlongNormal==1 ? &m_averageNormal.x :
+            getRootParent(m_object)->getAbsoluteTransformation().m+4;
+        const Vector live=wheelAdjust(m_positionalAdjusts,m_rootPositionalAdjusts,direction);
+        Vec3 adjust=stored(live);
+        if (isNaN(live.x) || isNaN(live.y) || isNaN(live.z) ||
+            live.x!=wide(0) || live.y!=wide(0) || live.z!=wide(0)) {
+            const Vec3& position=node->getAbsolutePosition();
+            adjust.x=store(add(wide(position.x),wide(adjust.x)));
+            adjust.y=store(add(wide(position.y),wide(adjust.y)));
+            adjust.z=store(add(wide(position.z),wide(adjust.z)));
+            node->setAbsolutePosition(adjust);
+        }
+    } else {
+        Vec3 adjust{store(wide(m_positionalAdjusts.x)),store(wide(m_positionalAdjusts.y)),
+            store(wide(m_positionalAdjusts.z))};
+        if (!(adjust.x==0 && adjust.z==0 && adjust.y==0)) {
+            if (gameLogic->isServer()==true) {
+                const Real length=squaredXYZ(load(adjust));
+                if (greater(length,mul(wide(s_hardPushAdjust),wide(s_hardPushAdjust))))
+                    m_pushLevel=increment(increment(m_pushLevel));
+                const Real peak=wide(m_peakAdjustSq);
+                const Real maximum=!greater(peak,length) ? length : peak;
+                if (m_pushLevel>=s_hardPushLevel)
+                    m_hardPush=store(mul(sub(root(maximum),wide(s_hardPushAdjust)),wide(s_hardPushScale)));
+                m_peakAdjustSq=store(maximum);
+            }
+            IObject* const object=getObject();
+            IObject* const rootObject=getRootParent(getObject());
+            if (object!=rootObject)
+                node=static_cast<IPhysicsNode*>(L::physicsNode(getRootParent(getObject())));
+            const Vec3& position=node->getAbsolutePosition();
+            adjust.x=store(add(wide(position.x),wide(adjust.x)));
+            adjust.y=store(add(wide(position.y),wide(adjust.y)));
+            adjust.z=store(add(wide(position.z),wide(adjust.z)));
+            node->setAbsolutePosition(adjust);
+            const int count=static_cast<int>(m_contacts.size());
+            float total=0;
+            for (int i=0;i<count;++i) {
+                const Real speed=wide(m_contacts[i].normalSpeed);
+                total=store(add(greater(speed,wide(0)) ? speed : wide(0),wide(total)));
+            }
+            if (total>0.000099999997f) total=store(div(wide(1),wide(total)));
+            for (int i=0;i<count;++i) {
+                const Contact& c=m_contacts[i];
+                const Vec3 impulse=contactImpulse(c.negativeSpeed,c.normal,c.normalSpeed,total,
+                    c.elasticity,c.friction,s_frictionScale,s_elasticityScale,s_maxImpulseSq);
+                node->addRelativeImpulse(c.position,impulse);
+            }
+            if (node->getShouldGravityCompensateOnContact() && count>=s_contactsForHasContact)
+                node->setHasContact(true);
+            m_contactCount=0;
+            zero(m_averageNormal); zero(m_averageSpeed); zero(m_averagePosition);
+        }
+    }
+    zero(m_positionalAdjusts); zero(m_rootPositionalAdjusts); zero(m_speedAdjusts);
+    m_contacts.resize(0);
+    if (m_effect0.active==1) {
+        const IObjectTemplate* const effect=static_cast<const IObjectTemplate*>(
+            static_cast<MaterialManager*>(materialManager)->getEffectTemplate(
+                static_cast<unsigned>(m_effect0.id0),static_cast<unsigned>(m_effect0.id1),0));
+        if (effect) {
+            playCollisionEffect(m_effect0.position,effect,m_effect0.normal,m_effect0.direction);
+            m_effect0.active=2;
+        }
+    }
+    if (m_effect1.active==1) {
+        const int id=m_effect1.id0;
+        if (id!=61 && id!=67) {
+            ISound* const sound=static_cast<ISound*>(static_cast<MaterialManager*>(materialManager)->getSound(
+                static_cast<unsigned>(id),static_cast<unsigned>(m_effect1.id1),0,true));
+            if (sound) {
+                sound->setSoundFlags(1);
+                const Vec3 at{store(add(mul(wide(m_effect1.normal.x),wide(0.050000001f)),wide(m_effect1.position.x))),
+                    store(add(mul(wide(m_effect1.normal.y),wide(0.050000001f)),wide(m_effect1.position.y))),
+                    store(add(mul(wide(0.050000001f),wide(m_effect1.normal.z)),wide(m_effect1.position.z)))};
+                sound->playAt(at,1);
+                m_effect1.active=2;
+            }
+            const IObjectTemplate* const effect=static_cast<const IObjectTemplate*>(
+                static_cast<MaterialManager*>(materialManager)->getEffectTemplate(
+                    static_cast<unsigned>(m_effect1.id0),static_cast<unsigned>(m_effect1.id1),0));
+            if (effect) {
+                playCollisionEffect(m_effect1.position,effect,m_effect1.normal,m_effect1.direction);
+                m_effect0.active=2;
+            }
+        }
+    }
+#else
     typedef object_detail::LayoutAccess L;
 
     if (!m_enabled)
@@ -1117,6 +1217,7 @@ void ResponsePhysics::solveImpulse(IPhysicsNode* node)
             }
         }
     }
+#endif
 }
 
 // Friction tuning values; flattened pointer pairs and descriptive names are [CHOSEN].

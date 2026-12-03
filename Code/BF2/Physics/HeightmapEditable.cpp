@@ -171,12 +171,9 @@ bool HeightmapEditable::createHeightData(int height)
     for (int i = 0; i < m_sizeX * m_sizeZ; ++i)
     {
         if (m_bitResolution == 8)
-#if DEDICATED && !defined(_MSC_VER)
-            // ELF 0x0838BF90 takes the original integer's low byte, not the quotient.
-            static_cast<unsigned char*>(m_heightData)[i] = static_cast<unsigned char>(height);
-#else
+            // ELF 0x0838BDDE replaces the argument slot with the truncated quotient;
+            // 0x0838BF90 then loads that quotient's low byte.
             static_cast<unsigned char*>(m_heightData)[i] = static_cast<unsigned char>(value);
-#endif
         else if (m_bitResolution == 16)
             static_cast<unsigned short*>(m_heightData)[i] = value;
         else

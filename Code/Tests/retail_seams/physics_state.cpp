@@ -1,10 +1,26 @@
 // [TEMP] [CHOSEN, not recovered] Includes the real integrator and its live tuning handles.
+#include "../../BF2/Math/Mat4.h"
+namespace dice { namespace hfe {
+void observePhysicsRotation(Mat4&, float, const Vec3&);
+} }
+#define setRotateAboutLine observePhysicsRotation
 #include "../../BF2/Physics/PhysicsNode.cpp"
+#undef setRotateAboutLine
 #include "physics_state.h"
 #include "movement_state.h"
 #include "member_access.h"
 using namespace dice::hfe;
 using namespace dice::hfe::world;
+namespace {
+retail_seam::RotationObserver rotationObserver = nullptr;
+}
+namespace dice { namespace hfe {
+void observePhysicsRotation(Mat4& out, float degrees, const Vec3& axis)
+{
+    if (rotationObserver) rotationObserver(degrees, axis);
+    setRotateAboutLine(out, degrees, axis);
+}
+} }
 namespace retail_seam { namespace access {
 RETAIL_MEMBER(MotionSpeed, PointPhysicsNode, Vec3, m_positionalSpeed)
 RETAIL_MEMBER(MotionAcceleration, PointPhysicsNode, Vec3, m_positionalAcceleration)
@@ -29,6 +45,12 @@ RETAIL_MEMBER(HistoryInitialized, PhysicsNode, bool, m_byte144)
 } }
 namespace retail_seam {
 using namespace access;
+RotationObserver exchangeRotationObserver(RotationObserver observer)
+{
+    const auto previous = rotationObserver;
+    rotationObserver = observer;
+    return previous;
+}
 Vec3& physicsRotationalSpeed(PhysicsNode& node) { return node.*member(MotionRotationalSpeed{}); }
 float& physicsUnderWater(PhysicsNode& node) { return node.*member(MotionUnderWater{}); }
 AngularTuning exchangeAngularTuning(const AngularTuning& state)

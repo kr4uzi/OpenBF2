@@ -182,6 +182,7 @@ struct AngularProbe : dice::hfe::world::PhysicsNode
     unsigned adds=0;
     const dice::hfe::Vec3& getInverseInertia() override { return inverse; }
     const dice::hfe::Mat4& getAbsoluteTransformation() const override { return matrix; }
+    void setAbsoluteTransformation(const dice::hfe::Mat4& value) override { matrix=value; }
     void addRotationalSpeed(const dice::hfe::Vec3& value) override
     { m_rotationalSpeed.x+=value.x; m_rotationalSpeed.y+=value.y; m_rotationalSpeed.z+=value.z; ++adds; }
 };
@@ -195,12 +196,56 @@ struct GravityProbe : dice::hfe::world::BasicPhysicsSystem
         return 3;
     }
 };
+unsigned rotationCalls;
+float rotationDegrees;
+dice::hfe::Vec3 rotationAxis;
+void observeRotation(float degrees, const dice::hfe::Vec3& axis)
+{ ++rotationCalls; rotationDegrees=degrees; rotationAxis=axis; }
 }
 
 int main()
 {
     using namespace retail_seam;
     using namespace dice::hfe;
+    {
+        world::SimpleObjectTemplate simple;
+        world::ParticleTemplate particle;
+        templateFloater(simple)=0.25f;
+        templateFloater(particle)=0.5f;
+        check(simple.getClassID()==0x947e && particle.getClassID()==0x947b &&
+              templateFloater(simple)==0.25f && templateFloater(particle)==0.5f,
+              "underwater template class and floater replay access");
+        PhysicsBoxFixture mesh;
+        mesh.box.m_min={-1,-2,-3}; mesh.box.m_max={4,5,6};
+        check(mesh.getBoundingBox(1)->m_max.z==6 && mesh.queries==1,
+              "LOD-1 drag-area box replay answer");
+        PhysicsEnvironmentFixture system;
+        system.gravity=-3; system.wind={1,2,3};
+        check(system.getGravity()==-3 && system.getWind().y==2 &&
+              system.gravityQueries==1 && system.windQueries==1,
+              "gravity and wind replay answers");
+        PointObjectProbe object(&simple);
+        world::PhysicsNode node;
+        setPhysicsObjectLinks(object,&mesh,&node);
+        setPhysicsObjectLinks(object,nullptr,nullptr);
+        AngularProbe angular;
+        angular.setObject(&object);
+        angular.matrix=Mat4::getIdentity();
+        setPhysicsMotion(angular,{{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},true,false});
+        setPhysicsAngularMotion(angular,{{0,0,1},{0,0,0},{0,0,0},{0,0,0},{1,1,1},0});
+        physicsUnderWater(angular)=1;
+        const auto tuning=exchangeAngularTuning({1,0.5f,1});
+        const auto observer=exchangeRotationObserver(observeRotation);
+        rotationCalls=0;
+        angular.updateRotationalPhysics(0.5f);
+        exchangeRotationObserver(observer);
+        exchangeAngularTuning(tuning);
+        // ELF 083609CC..08360A42 selects water damping; 08360678..083606E2
+        // gives speed .5 and integration .75; 083607EC..0836086C passes .375*57.295776.
+        check(physicsAngularMotion(angular).speed.z==0.5f && rotationCalls==1 &&
+              bits(rotationDegrees)==0x41abe328u && rotationAxis.x==0 &&
+              rotationAxis.y==0 && rotationAxis.z==1,"water damping and rotation argument observer");
+    }
     {
         world::PointResponsePhysics response;
         auto contact=pointContactState(response);
@@ -220,6 +265,28 @@ int main()
         setResponseContactState(mesh,state);
         check(responseContactState(mesh).contacts[0].normalSpeed==4 && responseContactState(mesh).count==3,
               "mesh response raw contact-vector replay access");
+        auto solve=responseSolveState(mesh);
+        solve.pushLevel=2; solve.peak=9; solve.hardPush=7;
+        setResponseSolveState(mesh,solve);
+        check(responseSolveState(mesh).pushLevel==2 && responseSolveState(mesh).peak==9 &&
+              responseSolveState(mesh).hardPush==7,"mesh response push and effect replay access");
+        const auto solveTuning=exchangeResponseSolveTuning({100,2,3,0.25f,10,4,0,5});
+        const auto changedSolveTuning=exchangeResponseSolveTuning(solveTuning);
+        check(changedSolveTuning.frictionScale==2 && changedSolveTuning.wheelAlongNormal==0 &&
+              changedSolveTuning.hardPushLevel==5,"mesh response solve tuning exchange");
+        world::ResponsePhysics cold;
+        auto coldState=responseSolveState(cold);
+        coldState.pushLevel=std::numeric_limits<int>::min(); coldState.hardPush=17;
+        setResponseSolveState(cold,coldState);
+        // ELF 08365AF5..08365AF9 returns before touching the disabled response.
+        cold.setEnabled(false); cold.solveImpulse(nullptr);
+        check(responseSolveState(cold).pushLevel==std::numeric_limits<int>::min() &&
+              responseSolveState(cold).hardPush==17,"disabled mesh response preserves solve state");
+        // ELF 08365B1B DEC wraps INT_MIN to INT_MAX; 08365B31..08365B45 clamps to three.
+        // With no positional correction, 0836660A skips all node/service calls.
+        cold.setEnabled(true); cold.solveImpulse(nullptr);
+        check(responseSolveState(cold).pushLevel==3 && responseSolveState(cold).hardPush==0,
+              "mesh response wraps and clamps push countdown without a contact");
         world::SpringTemplate objectTemplate;
         world::PhysicsSpring spring(&objectTemplate,nullptr);
         setSpringState(spring,{{1,2,3},{4,5,6},7,8,9});
@@ -422,10 +489,10 @@ int main()
         terrain.setSize(3,3);
         terrain.setBitResolution(8);
         terrain.setScale({1,2,1});
-        // ELF 0838BF90 loads the original height argument's byte.
-        check(terrain.createHeightData(7),"editable flat grid allocation");
+        // ELF 0838BDDA/0838BDDE replaces the argument before 0838BF90 loads its byte.
+        check(terrain.createHeightData(300),"editable flat grid allocation");
         const auto* data=static_cast<unsigned char*>(terrainHeightData(terrain));
-        check(data && data[0]==7 && data[8]==7,"editable byte heights use original input");
+        check(data && data[0]==0x96 && data[8]==0x96,"editable byte heights use truncated quotient");
         // The shipped destructor does not own this edit-buffer cleanup.
         delete[] terrainEditBuffer(terrain);
     }

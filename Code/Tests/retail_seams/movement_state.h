@@ -7,10 +7,34 @@
 #include "../../BF2/Physics/HeightmapCluster.h"
 #include "../../BF2/Game/Objects/Game/GrapplingHookRope.h"
 #include "../../BF2/Game/Objects/Game/Soldier.h"
+#include "../../BF2/Game/Objects/Base/SimpleObjectTemplate.h"
+#include "../../BF2/Game/Objects/Fx/ParticleTemplate.h"
+#include "../../BF2/Physics/CollisionMesh.h"
+#include "../../BF2/Physics/BasicPhysicsSystem.h"
+#include "../../BF2/Math/LocalBoundingBox.h"
 #if DEDICATED && !defined(_MSC_VER)
 #include "../../BF2/Platform/X87Compat.h"
 #endif
 namespace retail_seam {
+float& templateFloater(dice::hfe::world::SimpleObjectTemplate&);
+float& templateFloater(dice::hfe::world::ParticleTemplate&);
+// Only the LOD-1 box query is modelled; other mesh methods retain production behavior.
+struct PhysicsBoxFixture : dice::hfe::world::CollisionMesh {
+    PhysicsBoxFixture() : CollisionMesh(nullptr) {}
+    dice::hfe::LocalBoundingBox box{};
+    unsigned queries = 0;
+    const dice::hfe::LocalBoundingBox* getBoundingBox(int lod) override;
+};
+struct PhysicsEnvironmentFixture : dice::hfe::world::BasicPhysicsSystem {
+    float gravity = 0;
+    dice::hfe::Vec3 wind{0,0,0};
+    unsigned gravityQueries = 0, windQueries = 0;
+    float getGravity() override { ++gravityQueries; return gravity; }
+    dice::hfe::Vec3 getWind() override { ++windQueries; return wind; }
+};
+// Borrowed mesh/node pointers; detach before the owning Object is destroyed.
+void setPhysicsObjectLinks(dice::hfe::world::IObject&, dice::hfe::world::ICollisionMesh*,
+                           dice::hfe::world::IPhysicsNode*);
 struct AngularMotion {
     dice::hfe::Vec3 speed, acceleration, friction, integration, inertia;
     int counter;
