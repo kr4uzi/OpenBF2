@@ -3020,23 +3020,350 @@ void runDetonationUpdate(const Json& record, CaseCheck& check)
 #endif
 }
 
-// ---- arith.checkHeight: SpawnObjectFireComp::checkHeight (ELF 0x0826DF10): no seam reaches it
-void runCheckHeightPending(const Json& record, CaseCheck& check)
+// ---- arith.checkHeight: SpawnObjectFireComp::checkHeight (ELF 0x0826DF10), whole function through
+// retail_seam::checkSpawnHeight: the real component on the FireDelayFixture weapon. The weapon's player field (read by
+// the tree's inline getPlayerByForce; a stubbed out-of-line call in the record, so that first record entry is not
+// compared) holds a test player whose +0xA4 answers an object double; the object's +0x6C answers the record's
+// position; heightmap double +0x6C / +0x98 (x, z) answer terrain and water; the object manager's +0x68 writes the
+// record's hit count through its first argument (a non-zero count is a non-null hit object). Compared: the bool
+// result, whether the ray was cast, and the ordered calls after getPlayerByForce.
+#if BF2_RR_SEAMS && !defined(_WIN32)
+struct HeightPlayer : RefillPlayerBoundary
 {
-    if (needInOut(check, record))
-        check.pending("needs a seam: SpawnObjectFireComp::checkHeight with the owner's getPlayerByForce answer (player +0xA4 -> "
-                      "object +0x6C position), the heightmap global (0x08ABAF24) +0x6C / +0x98 answers and the collision "
-                      "manager (0x08B1B920) +0x68 hit count answerable");
+    RrTrace* trace = nullptr;
+    IObject* vehicle = nullptr;
+    WeakPtr<IPlayer> self;
+    HeightPlayer()
+    {
+        self.m_ctrl = static_cast<WeakPtr<IPlayer>::Ctrl*>(::operator new(sizeof(WeakPtr<IPlayer>::Ctrl)));
+        self.m_ctrl->refCount = 1;
+        self.m_ctrl->target = this;
+    }
+    WeakPtr<IPlayer> getWeakPtr() override { return self; }
+    IObject* getDefaultVehicle() override { trace->add("player", 0xA4); return vehicle; }
+};
+struct HeightObject : RrObject
+{
+    Vec3 position;
+    HeightObject(RrTrace& t) : RrObject(t, "soldier"), position() {}
+    const Vec3& getAbsolutePosition() const override { rrTrace().add(rrLabel(), 0x6C); return position; }
+};
+struct HeightCluster : StrictIHeightmapCluster
+{
+    float terrain, water;
+    HeightCluster(RrTrace& t, float a, float b) : StrictIHeightmapCluster(t, "heightmap"), terrain(a), water(b) {}
+    float getHeightInWorldCoords(float x, float z) const override
+    { rrTrace().add(rrLabel(), 0x6C, hex8(bitsOf(x)), hex8(bitsOf(z))); return terrain; }
+    float getWaterLevelInWorldCoords(float x, float z) const override
+    { rrTrace().add(rrLabel(), 0x98, hex8(bitsOf(x)), hex8(bitsOf(z))); return water; }
+    using StrictIHeightmapCluster::getHeightInWorldCoords;
+    using StrictIHeightmapCluster::getWaterLevelInWorldCoords;
+};
+struct HeightRay : ObjectManager
+{
+    RrTrace* trace = nullptr;
+    unsigned int hits = 0;
+    bool intersectLine(IObject*& hitObject, Vec3&, Vec3&, int&, const Vec3&, const Vec3&, ObjectPredicator*, bool, bool,
+                       bool, bool, unsigned int) override
+    {
+        trace->add("collision", 0x68);
+        hitObject = reinterpret_cast<IObject*>(static_cast<uintptr_t>(hits));
+        return hits != 0;
+    }
+};
+#endif
+void runCheckHeight(const Json& record, CaseCheck& check)
+{
+    static const char* const in[] = { "hits", "terrain", "water", "x", "y", "z", 0 };
+    static const char* const out[] = { "calls", "eax", "raycast", 0 };
+    if (!needArith(record, check, in, out)) return;
+#if BF2_RR_SEAMS && !defined(_WIN32)
+    const Json& i = record["in"];
+    const Json& o = record["out"];
+    std::vector<std::vector<std::string> > retail;
+    if (!recordedCalls(check, o["calls"], retail)) return;
+    if (retail.empty() || retail.front().empty() || retail.front()[0] != "getPlayerByForce")
+    {
+        check.text("first recorded call", "getPlayerByForce", retail.empty() || retail.front().empty() ? "-" : retail.front()[0]);
+        return;
+    }
+    retail.erase(retail.begin());
+    const unsigned int hits = static_cast<unsigned int>(i["hits"].number);
+    const float terrain = floatBits(word(i["terrain"])), water = floatBits(word(i["water"]));
+    const Vec3 position{floatBits(word(i["x"])), floatBits(word(i["y"])), floatBits(word(i["z"]))};
+    std::string report;
+    const auto body = [=]() {
+            RrTrace trace;
+            RandomDistribution distribution{};
+            retail_seam::FireDelayFixture weapon(1, distribution);
+            HeightPlayer player;
+            player.trace = &trace;
+            HeightObject soldier(trace);
+            soldier.position = position;
+            player.vehicle = &soldier;
+            weapon.owner()->setPlayer(&player);
+            SpawnObjectFireCompTemplate objectTemplate;
+            SpawnObjectFireComp object(&objectTemplate);
+            object.setObject(weapon.owner());
+            object.WeaponComp::init(weapon.owner());   // this +0x0C (m_initObject): the firearm
+            HeightCluster cluster(trace, terrain, water);
+            HeightRay* ray = new HeightRay;   // never released (child process)
+            ray->trace = &trace;
+            ray->hits = hits;
+            trace.entries.clear();
+            const bool result = retail_seam::checkSpawnHeight(object, cluster, *ray);
+            bool cast = false;
+            for (size_t k = 0; k < trace.entries.size(); ++k) cast = cast || trace.entries[k][0] == "collision";
+            childReport(line2("result", result ? "1" : "0") + line2("raycast", cast ? "1" : "0") +
+                        line2("calls", joinCalls(trace.entries)));
+        };
+    if (!childText(check, body, report))
+        return;
+    std::map<std::string, std::string> r = reportMap(report);
+    check.integer("result (al)", static_cast<long long>(o["eax"].number) & 0xFF, std::strtoll(r["result"].c_str(), 0, 10));
+    check.integer("ray cast", o["raycast"].boolean ? 1 : 0, std::strtoll(r["raycast"].c_str(), 0, 10));
+    check.text("ordered calls after getPlayerByForce", joinCalls(retail), r["calls"]);
+#else
+    check.pending("needs the component fixture (BF2_RR_SEAMS) and a child process (POSIX)");
+#endif
 }
 
-// ---- arith.followSegment: DefaultFollowComp::followTarget fragment 0x08295F50..0x08296149 (direction, arrival time,
-// prediction, distance): the seam drives the whole function only; these intermediates are not observable
-void runFollowSegmentPending(const Json& record, CaseCheck& check)
+// ---- arith.followSegment: DefaultFollowComp::followTarget fragment 0x08295F50..0x08296149 through
+// retail_seam::followIntermediates, which composes the production helpers of the fragment (first difference, arrival
+// time, prediction, distance) for the node-present path: o = owner position, t1 / t2 = the target's first and second
+// position answers, v = owner +0x23C, w = root node +0x14C, k = the prediction factor. The node-absent path
+// (direction = d1, distance of d1) goes through the same helpers with a prediction that adds exactly zero
+// (second target = first, w = 0, k = 0, v = (1, 0, 0)), valid while the arrival time |d1| is finite; otherwise the
+// case stays pending. Compared: direction, stored distance, and with a node the arrival time and predicted position.
+// The recorded virtual-call order is not observable through this seam.
+void runFollowSegment(const Json& record, CaseCheck& check)
 {
-    if (needInOut(check, record))
-        check.pending("needs a seam: the follow fragment's direction (ELF [ebp-0x48..-0x40]), arrival time ([ebp-0x184]), "
-                      "predicted position ([ebp-0x78..-0x70]) and stored distance ([ebp-0x188]) observable, or a whole-function "
-                      "retail recording of followTarget");
+    static const char* const in[] = { "k", "node", "o_x", "o_y", "o_z", "t1_x", "t1_y", "t1_z", "t2_x", "t2_y", "t2_z",
+                                      "v_x", "v_y", "v_z", "w_x", "w_y", "w_z", 0 };
+    static const char* const out[] = { "direction", "distance", 0 };
+    if (!needArith(record, check, in, out)) return;
+#if BF2_RR_SEAMS && !defined(_WIN32) && DEDICATED
+    const Json& i = record["in"];
+    const Json& o = record["out"];
+    const auto v3 = [&](const char* p) {
+        const std::string s(p);
+        return Vec3{floatBits(word(i[(s + "_x").c_str()])), floatBits(word(i[(s + "_y").c_str()])),
+                    floatBits(word(i[(s + "_z").c_str()]))};
+    };
+    const bool node = i["node"].number != 0;
+    const Vec3 origin = v3("o"), first = v3("t1");
+    retail_seam::FollowIntermediates got;
+    if (node)
+    {
+        if (!needMember(check, o, "time", 's') || !need(check, o, "predicted", Json::Array)) return;
+        got = retail_seam::followIntermediates(origin, first, v3("t2"), v3("v"), v3("w"), floatBits(word(i["k"])));
+        check.text("arrival time [ebp-0x184]", o["time"].text, hex8(bitsOf(got.arrivalTime)));
+        check.text("predicted position [ebp-0x78..-0x70]",
+                   o["predicted"][0].text + " " + o["predicted"][1].text + " " + o["predicted"][2].text,
+                   hex8(bitsOf(got.predictedPosition.x)) + " " + hex8(bitsOf(got.predictedPosition.y)) + " " +
+                       hex8(bitsOf(got.predictedPosition.z)));
+    }
+    else
+    {
+        got = retail_seam::followIntermediates(origin, first, first, Vec3{1, 0, 0}, Vec3{0, 0, 0}, 0.0f);
+        if (!std::isfinite(got.arrivalTime))
+        {
+            check.pending("node-absent path with a non-finite first difference: no seam for that path");
+            return;
+        }
+    }
+    check.text("direction [ebp-0x48..-0x40]", o["direction"][0].text + " " + o["direction"][1].text + " " + o["direction"][2].text,
+               hex8(bitsOf(got.direction.x)) + " " + hex8(bitsOf(got.direction.y)) + " " + hex8(bitsOf(got.direction.z)));
+    check.text("stored distance [ebp-0x188]", o["distance"].text, hex8(bitsOf(got.distance)));
+#else
+    check.pending("needs retail_seam::followIntermediates (BF2_RR_SEAMS, native dedicated)");
+#endif
+}
+
+// ---- arith.positionalPhysics: PhysicsNode::updatePositionalPhysics (ELF 0x0835FBC0), whole function on a real node
+// (retail_seam::setPhysicsMotion for the raw fields, exchangePhysicsTuning for the two damping globals) whose
+// +0x70 / +0x48 / +0x4C answer as the record's fake: addPositionalSpeed records its vector (at the second call also
+// the acceleration and friction fields) and adds it to the speed lane by lane at binary32; getAbsolutePosition
+// answers the record's position; setAbsolutePosition records its vector. Under-water depth 0 (constructor value).
+// Compared: the ordered calls with their vectors, both fields at the second add, speed and integration velocity
+// after the call, and that acceleration, friction and both local speeds are cleared.
+#if BF2_RR_SEAMS && !defined(_WIN32)
+std::string vecText(const Vec3& v) { return hex8(bitsOf(v.x)) + " " + hex8(bitsOf(v.y)) + " " + hex8(bitsOf(v.z)); }
+std::string vecJson(const Json& a) { return a[0].text + " " + a[1].text + " " + a[2].text; }
+std::vector<std::string> vecWords(const char* label, const char* slot, const Vec3& v)
+{
+    std::vector<std::string> e;
+    e.push_back(label); e.push_back(slot);
+    e.push_back(hex8(bitsOf(v.x))); e.push_back(hex8(bitsOf(v.y))); e.push_back(hex8(bitsOf(v.z)));
+    return e;
+}
+struct PositionalProbe : PhysicsNode
+{
+    Vec3 position;
+    mutable std::vector<std::vector<std::string> > calls;
+    int adds = 0;
+    retail_seam::PhysicsMotion atSecond{};
+    const Vec3& getAbsolutePosition() const override { calls.push_back(std::vector<std::string>{"node", "0x48"}); return position; }
+    void setAbsolutePosition(const Vec3& value) override { calls.push_back(vecWords("node", "0x4c", value)); }
+    void addPositionalSpeed(const Vec3& value) override
+    {
+        calls.push_back(vecWords("node", "0x70", value));
+        if (++adds == 2) atSecond = retail_seam::physicsMotion(*this);
+        m_positionalSpeed.x += value.x; m_positionalSpeed.y += value.y; m_positionalSpeed.z += value.z;
+    }
+};
+#endif
+void runPositionalPhysics(const Json& record, CaseCheck& check)
+{
+    static const char* const in[] = { "acc_x", "acc_y", "acc_z", "fric_x", "fric_y", "fric_z", "local_x", "local_y", "local_z",
+                                      "speed_x", "speed_y", "speed_z", "pos_x", "pos_y", "pos_z", "dt", "damping", "ydamping", 0 };
+    static const char* const out[] = { "speed", "integration", "calls", "acc_at_add2", "fric_at_add2", "cleared", 0 };
+    if (!needArith(record, check, in, out)) return;
+#if BF2_RR_SEAMS && !defined(_WIN32)
+    const Json& i = record["in"];
+    const Json& o = record["out"];
+    const auto f = [&](const char* k) { return floatBits(word(i[k])); };
+    const auto v3 = [&](const char* p) {
+        const std::string s(p);
+        return Vec3{f((s + "_x").c_str()), f((s + "_y").c_str()), f((s + "_z").c_str())};
+    };
+    const Vec3 acc = v3("acc"), fric = v3("fric"), local = v3("local"), speed = v3("speed"), pos = v3("pos");
+    const float dt = f("dt"), damping = f("damping"), ydamping = f("ydamping");
+    std::vector<std::vector<std::string> > retail;
+    if (!recordedCalls(check, o["calls"], retail)) return;
+    std::string report;
+    if (!childText(check, [=]() {
+            RandomDistribution distribution{};
+            retail_seam::ProjectileLifetimeFixture environment(0, distribution);
+            PositionalProbe node;
+            node.position = pos;
+            const float filler = floatBits(0xa5a5a5a5u);
+            const auto tuning = retail_seam::exchangePhysicsTuning({damping, 0.5f, 0.5f, ydamping, 0.1f});
+            retail_seam::setPhysicsMotion(node, {speed, acc, local, Vec3{filler, filler, filler}, fric, Vec3{1, 2, 3}, true, false});
+            node.updatePositionalPhysics(dt);
+            retail_seam::exchangePhysicsTuning(tuning);
+            const retail_seam::PhysicsMotion after = retail_seam::physicsMotion(node);
+            bool cleared = true;
+            for (const Vec3* p : {&after.acceleration, &after.friction, &after.localLinear, &after.localAngular})
+                cleared = cleared && bitsOf(p->x) == 0 && bitsOf(p->y) == 0 && bitsOf(p->z) == 0;
+            childReport(line2("speed", vecText(after.speed)) + line2("integration", vecText(after.integration)) +
+                        line2("acc2", node.adds >= 2 ? vecText(node.atSecond.acceleration) : "-") +
+                        line2("fric2", node.adds >= 2 ? vecText(node.atSecond.friction) : "-") +
+                        line2("cleared", cleared ? "1" : "0") + line2("calls", joinCalls(node.calls)));
+        }, report))
+        return;
+    std::map<std::string, std::string> r = reportMap(report);
+    check.text("ordered calls (+0x70 vectors, +0x48, +0x4C vector)", joinCalls(retail), r["calls"]);
+    check.text("acceleration +0x2C at the second add", o["acc_at_add2"].kind == Json::Array ? vecJson(o["acc_at_add2"]) : "-", r["acc2"]);
+    check.text("friction +0xC4 at the second add", o["fric_at_add2"].kind == Json::Array ? vecJson(o["fric_at_add2"]) : "-", r["fric2"]);
+    check.text("speed +0x20 after", vecJson(o["speed"]), r["speed"]);
+    check.text("integration velocity +0x44 after", vecJson(o["integration"]), r["integration"]);
+    check.integer("accumulators cleared", o["cleared"].boolean ? 1 : 0, std::strtoll(r["cleared"].c_str(), 0, 10));
+#else
+    check.pending("needs the physics_state seam (BF2_RR_SEAMS) and a child process (POSIX)");
+#endif
+}
+
+// ---- arith.sleepHistory: PhysicsNode::updatePhysics (ELF 0x0835D6C0), whole function on the sleeping path, on a real
+// node (retail_seam::setPhysicsHistory; rotational speed through the real setter, read back) whose virtuals answer
+// as the record's fake: getRootNode the node itself, getIsSleeping true, getSleepiness 0, getAbsolutePosition the
+// record's position; setIsAwake / setIsSleepier / setSleepiness / reset / getObject are recorded. The object is the
+// fixture's projectile (its template is not the soldier template) with a PointResponsePhysics, whose class ends
+// the function as the record's response fake does. Compared: the history after the call, the decision and the
+// node's ordered virtual calls.
+#if BF2_RR_SEAMS && !defined(_WIN32)
+struct SleepProbe : PhysicsNode
+{
+    Vec3 position;
+    mutable std::vector<std::vector<std::string> > calls;
+    void note(const char* slot) const { calls.push_back(std::vector<std::string>{"node", slot}); }
+    IPhysicsNode* getRootNode() override { note("0x150"); return this; }
+    IObject* getObject() const override { note("0x2c"); return PhysicsNode::getObject(); }
+    const Vec3& getAbsolutePosition() const override { note("0x48"); return position; }
+    bool getIsSleeping() const override { note("0x11c"); return true; }
+    int getSleepiness() const override { note("0x128"); return 0; }
+    void setSleepiness(int) override { note("0x124"); }
+    void setIsAwake() override { note("0x130"); }
+    void setIsSleepier() override { note("0x12c"); }
+    void reset(bool) override { note("0x118"); }
+};
+#endif
+void runSleepHistory(const Json& record, CaseCheck& check)
+{
+    static const char* const out[] = { "old_after", "sum3", "ring3", "index3", "sum5", "ring5", "index5", "decision", "calls", 0 };
+    if (!needInOut(check, record) || !needKeys(check, record["out"], out)) return;
+#if BF2_RR_SEAMS && !defined(_WIN32)
+    const Json& i = record["in"];
+    const Json& o = record["out"];
+    const auto f = [&](const std::string& k) { return floatBits(word(i[k.c_str()])); };
+    const auto v3 = [&](const std::string& p) { return Vec3{f(p + "_x"), f(p + "_y"), f(p + "_z")}; };
+    retail_seam::PhysicsHistory history{};
+    history.oldPosition = v3("old");
+    history.linearSum = v3("sum3");
+    history.angularSum = v3("sum5");
+    for (int k = 0; k < 3; ++k) history.linear[k] = v3("ring3_" + std::to_string(k));
+    for (int k = 0; k < 5; ++k) history.angular[k] = v3("ring5_" + std::to_string(k));
+    history.linearIndex = static_cast<int>(i["index3"].number);
+    history.angularIndex = static_cast<int>(i["index5"].number);
+    history.initialized = true;
+    const Vec3 pos = v3("pos"), rot = v3("rot");
+    const float dt = f("dt"), sleep = f("sleep"), rotSleep = f("rot_sleep");
+    std::vector<std::vector<std::string> > retailAll, retail;
+    if (!recordedCalls(check, o["calls"], retailAll)) return;
+    for (size_t k = 0; k < retailAll.size(); ++k)
+        if (!retailAll[k].empty() && retailAll[k][0] == "node") retail.push_back(retailAll[k]);
+    std::string report;
+    if (!childText(check, [=]() {
+            RandomDistribution distribution{};
+            retail_seam::ProjectileLifetimeFixture environment(0, distribution);
+            environment.get()->setComponent(IID_IResponsePhysics, new PointResponsePhysics);   // never released (child)
+            SleepProbe node;
+            node.setObject(environment.get());
+            node.PhysicsNode::setSleepiness(0);
+            node.setRotationalSpeed(rot);
+            const Vec3 rotRead = node.getRotationalSpeed();
+            retail_seam::setPhysicsHistory(node, history);
+            node.position = pos;
+            const auto tuning = retail_seam::exchangePhysicsTuning({0.99f, sleep, rotSleep, 0.5f, 0.1f});
+            node.calls.clear();
+            node.updatePhysics(dt);
+            retail_seam::exchangePhysicsTuning(tuning);
+            const retail_seam::PhysicsHistory h = retail_seam::physicsHistory(node);
+            std::string ring3, ring5;
+            for (int k = 0; k < 3; ++k) ring3 += (k ? " " : "") + vecText(h.linear[k]);
+            for (int k = 0; k < 5; ++k) ring5 += (k ? " " : "") + vecText(h.angular[k]);
+            std::string decision = "-";
+            for (size_t k = 0; k < node.calls.size(); ++k)
+                if (node.calls[k][1] == "0x130" || node.calls[k][1] == "0x12c") decision = node.calls[k][1];
+            childReport(line2("rot", vecText(rotRead)) + line2("old", vecText(h.oldPosition)) + line2("sum3", vecText(h.linearSum)) +
+                        line2("ring3", ring3) + line2("index3", std::to_string(h.linearIndex)) +
+                        line2("sum5", vecText(h.angularSum)) + line2("ring5", ring5) +
+                        line2("index5", std::to_string(h.angularIndex)) + line2("decision", decision) +
+                        line2("calls", joinCalls(node.calls)));
+        }, report))
+        return;
+    std::map<std::string, std::string> r = reportMap(report);
+    std::string ring3, ring5;
+    for (int k = 0; k < 3; ++k) ring3 += (k ? " " : "") + vecJson(o["ring3"][k]);
+    for (int k = 0; k < 5; ++k) ring5 += (k ? " " : "") + vecJson(o["ring5"][k]);
+    if (r["rot"] != vecText(rot))
+    {
+        // the real setter snaps tiny components; physics_state has no raw rotational-speed field (+0x94)
+        check.pending("rotational speed below the setter's snap: needs raw +0x94 access in the physics_state seam");
+        return;
+    }
+    check.text("old position +0x148 after", vecJson(o["old_after"]), r["old"]);
+    check.text("linear sum +0x1A0", vecJson(o["sum3"]), r["sum3"]);
+    check.text("linear ring +0x1AC", ring3, r["ring3"]);
+    check.integer("linear index +0x1D0", static_cast<long long>(o["index3"].number), std::strtoll(r["index3"].c_str(), 0, 10));
+    check.text("angular sum +0x154", vecJson(o["sum5"]), r["sum5"]);
+    check.text("angular ring +0x160", ring5, r["ring5"]);
+    check.integer("angular index +0x19C", static_cast<long long>(o["index5"].number), std::strtoll(r["index5"].c_str(), 0, 10));
+    check.text("sleep decision (+0x130 awake / +0x12C sleepier)", o["decision"].text, r["decision"]);
+    check.text("ordered virtual calls on the node", joinCalls(retail), r["calls"]);
+#else
+    check.pending("needs the physics_state seam (BF2_RR_SEAMS) and a child process (POSIX)");
+#endif
 }
 
 void runRicochetRandom(const Json& record, CaseCheck& check)

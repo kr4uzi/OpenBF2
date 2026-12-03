@@ -89,6 +89,10 @@ VARIANTS = {
                      "rr_registration.py", 0, {}),
     # Console while blocks in scripts run with Console.run at boot (rr_while.py).
     "while": ("serversettings.con", "maplist.con", [], "server_scenario_while.jsonl", "rr_while.py", 0, {}),
+    # Property reads of a particle-system template without a descriptor (rr_particle.py), from the read
+    # index given with --param start=<n>; tools/retail_reference/particle_reads.py drives the runs.
+    "particle": ("serversettings.con", "maplist.con", [], "server_scenario_particle_run.jsonl", "rr_particle.py",
+                 0, {"start": "0"}),
 }
 # Run-dependent console replies, by command prefix: ObjectTemplate.create answers with the new
 # template's address.
@@ -105,8 +109,9 @@ def sha256(path):
     return h.hexdigest()
 
 
-def run_container(kind, install, bindir, image, work, variant):
+def run_container(kind, install, bindir, image, work, variant, overrides=None):
     settings, maplist, extra, _, admin, windows, params = VARIANTS[variant]
+    params = dict(params, **(overrides or {}))
     out = os.path.join(work, "rr_out")
     os.makedirs(out)
     if params:
@@ -297,7 +302,15 @@ def main():
     parser.add_argument("--out", help="result file (default: the retail file in the data folder)")
     parser.add_argument("--keep", help="copy the raw run folder here")
     parser.add_argument("--variant", choices=sorted(VARIANTS), default="base")
+    parser.add_argument("--param", action="append", default=[], metavar="KEY=VALUE",
+                        help="admin module parameter (rr_out/params), overriding the variant's default")
     args = parser.parse_args()
+    overrides = {}
+    for item in args.param:
+        if "=" not in item:
+            parser.error("--param needs KEY=VALUE")
+        key, value = item.split("=", 1)
+        overrides[key] = value
 
     install = os.path.realpath(args.install)
     if args.server == "ours" and not (args.bin and args.image):
@@ -314,6 +327,8 @@ def main():
             "scenario_sha256": {n: sha256(os.path.join(SCENARIO, n)) for n in
                                 (VARIANTS[args.variant][4], "query.py") +
                                 tuple(VARIANTS[args.variant][:2])}}
+    if overrides:
+        meta["params"] = dict(VARIANTS[args.variant][6], **overrides)
     if args.server == "retail":
         meta["image"] = "bf2"
         meta["image_sha256"] = sha256(binary)
@@ -322,7 +337,7 @@ def main():
     work = tempfile.mkdtemp(prefix="rr-scenario-")
     try:
         status = run_container(args.server, install, args.bin and os.path.realpath(args.bin),
-                               image, work, args.variant)
+                               image, work, args.variant, overrides)
         out = os.path.join(work, "rr_out")
         records = []
         log = os.path.join(out, "scenario.log")

@@ -1313,8 +1313,10 @@ Open2Runner open2RunnerFor(const std::string& suite)
     if (suite == "arith.getDamage") return rr_doubles::runGetDamage;
     if (suite == "arith.thrownLaunch") return rr_doubles::runThrownLaunch;
     if (suite == "arith.detonationUpdate") return rr_doubles::runDetonationUpdate;
-    if (suite == "arith.checkHeight") return rr_doubles::runCheckHeightPending;
-    if (suite == "arith.followSegment") return rr_doubles::runFollowSegmentPending;
+    if (suite == "arith.checkHeight") return rr_doubles::runCheckHeight;
+    if (suite == "arith.followSegment") return rr_doubles::runFollowSegment;
+    if (suite == "arith.positionalPhysics") return rr_doubles::runPositionalPhysics;
+    if (suite == "arith.sleepHistory") return rr_doubles::runSleepHistory;
     if (suite == "arith.timeToLive") return rr_doubles::runTimeToLive;
     if (suite == "arith.recoil") return rr_doubles::runRecoil;
     if (suite == "arith.deviationTable") return rr_doubles::runDeviationTable;

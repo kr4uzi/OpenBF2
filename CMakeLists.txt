@@ -3400,6 +3400,7 @@ if(BF2_BUILD_POSIX)
         bf2_retail_seam_combat_area bf2_retail_seam_bone_animation bf2_retail_seam_input_console
         bf2_retail_seam_deviation_table bf2_retail_seam_tracked_friction
         bf2_retail_seam_ricochet_random bf2_retail_seam_penetrate_random bf2_retail_seam_normal_random
+        bf2_retail_seam_follow_basis bf2_retail_seam_physics_state
         bf2_retail_component_fixture bf2_retail_sampler_fixture
         bf2_retail_effect_bundle_fixture bf2_recovered dice_py Threads::Threads ${CMAKE_DL_LIBS} ${CURSES_LIBRARIES})
 
