@@ -10,7 +10,7 @@ Recovered means a source body exists and is tied to the original function, or a 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | bf2 | Linux ia-32 | 48,733 | 37,972 | 83 | 4,430 | 3,088 | 3,141 | 19 | 0 | — | — |
 | libaidll.so | Linux ia-32 | 12,170 | 10,961 | 0 | 0 | 1,209 | 0 | 0 | 0 | — | — |
-| BF2.exe | Windows ia-32 | 39,197 | 22,764 | 44 | 10,380 | 3,026 | 0 | 19 | 2,964 | 36,233 / 2,964 | none: 15,487; todo: 17,628; present: 4,398; gap: 710; deliberate: 29; cannot-tell: 258; client-tu: 49; skipped: 638 |
+| BF2.exe | Windows ia-32 | 39,197 | 22,765 | 44 | 10,380 | 3,026 | 0 | 19 | 2,963 | 36,234 / 2,963 | none: 15,487; todo: 17,628; present: 4,398; gap: 710; deliberate: 29; cannot-tell: 258; client-tu: 49; skipped: 638 |
 | RendDX9.dll | Windows ia-32 | 9,762 | 5,680 | 89 | 1,346 | 1,938 | 76 | 3 | 630 | — | — |
 | SwiffPlayer.dll | Windows ia-32 | 2,168 | 1,940 | 85 | 0 | 0 | 0 | 3 | 140 | — | — |
 | BF2Audio.dll | Windows ia-32 | 1,732 | 419 | 4 | 174 | 855 | 144 | 0 | 136 | — | — |
@@ -24,10 +24,10 @@ BF2.exe body figures come from the separate [source-body table](tracks/client/bo
 
 | Client recovery evidence | Functions | Retail bytes |
 | --- | --- | --- |
-| Direct source ties | 13,652 | 2,127,372 |
-| Recorded source reviews (review) | 350 | 154,754 |
-| server-twin | 8,762 | 1,094,193 |
-| Recovered total | 22,764 | 3,376,319 |
+| Direct source ties | 13,659 | 2,128,012 |
+| Recorded source reviews (review) | 345 | 154,247 |
+| server-twin | 8,761 | 1,094,181 |
+| Recovered total | 22,765 | 3,376,440 |
 
 `server-twin` is the same code as the paired `bf2_w32ded.exe` function, counted as recovered through the dedicated server (owner decision 2026-11-29). The tie to a particular Linux function is not established per row. It is a fallback only for ledger `kind=same` with a server entry; all existing body evidence wins. The [body summary](tracks/client/bodies-summary.md#server-twins) explains the imported comparison's unspecified basis and reports the optional masked-byte image recheck. Direct source ties and recorded reviews remain separate from this server route.
 
@@ -80,7 +80,7 @@ Other original builds and files (from [binaries.csv](tracks/binaries.csv)):
 | Renderer | RendDX9.dll | 9,762 | 5,680 | 89 | 3 | 76 | 3,914 | 25.8% |
 | Menu player | SwiffPlayer.dll | 2,168 | 1,940 | 85 | 3 | 0 | 140 | 1.0% |
 | Server network, files, console | bf2 | 1,882 | 1,679 | 36 | 0 | 0 | 167 | 2.0% |
-| Client program | BF2.exe | 39,197 | 22,764 | 44 | 19 | 2,671 | 19,234 | 44.1% |
+| Client program | BF2.exe | 39,197 | 22,765 | 44 | 19 | 2,671 | 19,234 | 44.1% |
 
 Key (the ledgers' own words):
 
@@ -97,10 +97,10 @@ Recorded ledger revisions (generation hashes, not a claim of current-source cove
 
 | Part | Recorded revision |
 | --- | --- |
-| Bot AI | `a613a0b1` |
+| Bot AI | `28022b2f` |
 | Renderer | `a7d3aef3` |
 | Menu player | unknown |
-| Server network, files, console | `a613a0b1` |
+| Server network, files, console | `28022b2f` |
 | Client program | `e976b82b` |
 
 ## Renderer open rows by attribution

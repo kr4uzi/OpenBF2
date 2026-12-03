@@ -36,6 +36,8 @@
 #include "../../BF2/Game/Objects/Projectiles/ProjectileCompTemplates.h"
 #include "../../BF2/Game/Objects/Weapons/RecoilComponents/SoldierBasedRecoilComp.h"
 #include "../../BF2/Core/System.h"
+#include "../../BF2/Core/EventManager.h"
+#include "../../BF2/Animation/BoneAnimation/AnimationSystem.h"
 #include "../../BF2/Game/Objects/Fx/EffectBundleTemplate.h"
 #include "../../BF2/Core/ConsoleObject.h"
 
@@ -91,6 +93,12 @@ int main()
         level->m_unknown18 = true;
         std::string result;
         const auto access = static_cast<AccessType>(2);
+        // ELF 0x0843EE44..0x08440024 handles directives before recording.
+        check(console.handleCommand("beginRem", result, access) == 2 &&
+              level->m_lines1C.empty(), "recording preserves top-level beginRem rejection");
+        check(console.handleCommand("REM ignored", result, access) == 1 &&
+              level->m_lines1C.empty(), "recording excludes case-insensitive rem");
+        result.clear();
         // ELF 0x08440391..0x084403B8 stores the supplied string unchanged;
         // 0x084403C0..0x08440565 counts delimiters before argument parsing.
         check(console.handleCommand("  WhIlE v_x\n", result, access) == 1 &&
@@ -189,6 +197,8 @@ int main()
     }
     check(ricochetRandomStep(1) == 0x259287d0 && penetrateRandomStep(1) == 0x259287d0,
           "ELF seed one regression");
+    auto* previousAnimations = dice::anim::animationSystemTemplateManager;
+    auto* previousEvents = eventManager;
     {
         RandomDistribution distribution;
         distribution.value = 0.7f;
@@ -213,6 +223,8 @@ int main()
         fixture.inputs(17, distribution);
         check(fixture.get()->getFireStartDelayInTicks() == 0, "fire negative clamp");
     }
+    check(dice::anim::animationSystemTemplateManager == previousAnimations &&
+          eventManager == previousEvents, "fire fixture teardown restores services");
     {
         const double previousTime = WorldPref::getWorldTime();
         WorldPref::resetWorldTime(1.0);

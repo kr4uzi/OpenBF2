@@ -376,7 +376,7 @@ BF2_CONSOLE_METHOD_2_ACTIVE(addForce, rdAddForce, ragDollTemplate() != 0, int, V
 BF2_CONSOLE_METHOD_2_ACTIVE(setParticleCollisionCriteria, rdSetParticleCollisionCriteria, ragDollTemplate() != 0, float, float, kBoneAnimConsoleTag)
 BF2_CONSOLE_METHOD_2_ACTIVE(addJointConstraint, rdAddJointConstraint, ragDollTemplate() != 0, int, int, kBoneAnimConsoleTag)
 BF2_CONSOLE_METHOD_3(addDistanceLessThanConstraint, rdAddDistanceLessThanConstraint, ragDollTemplate() != 0, int, int, float, kBoneAnimConsoleTag)
-BF2_CONSOLE_OBJECT("animationSystem", 2, 0)
+BF2_CONSOLE_OBJECT("AnimationSystem", 2, 0)
 BF2_CONSOLE_METHOD_1_ACTIVE(create, animSysCreate, animSysMgrReady(), std::string, kBoneAnimConsoleTag)
 BF2_CONSOLE_PROPERTY_FN(active, std::string, animSysMgrReady(),
                         anim::animationSystemTemplateManager->getActiveSystem(),
@@ -396,7 +396,7 @@ BF2_CONSOLE_METHOD_2_RET_ACTIVE(createTrigger, animSysCreateTrigger, anim::Trigg
 BF2_CONSOLE_METHOD_0_ACTIVE(deleteActiveTrigger, animSysDeleteActiveTrigger, getActiveTriggerManager() != 0, kBoneAnimConsoleTag)
 BF2_CONSOLE_OBJECT("AnimationSystem", 2, 0)
 BF2_CONSOLE_METHOD_0_RET_STATIC_ACTIVE(listTriggerTypes, animSysListTriggerTypes, std::string, true, kBoneAnimConsoleTag)
-BF2_CONSOLE_OBJECT("animationSystem", 2, 0)
+BF2_CONSOLE_OBJECT("AnimationSystem", 2, 0)
 BF2_CONSOLE_PROPERTY_FN(activeBundle, std::string, getActiveBundleManager() != 0,
                         getActiveBundleManager()->getActiveBundle(),
                         animSysSetActiveBundle, kBoneAnimConsoleTag)

@@ -27,6 +27,21 @@ struct ReplayBundle : EffectBundle
     void speed(const Vec3& value, bool hasSpeed, float acceleration)
     { m_speed = value; m_hasSpeed = hasSpeed; m_maxAcceleration = acceleration; }
 };
+struct ReplayObjectManager : ObjectManager
+{
+    IObject* messageObject = nullptr;
+    unsigned int messageId = 0;
+    float messageDelay = 0;
+    bool messageWritten = false;
+    void postMessage(IObject* object, TemplateMessage message, float delay) override
+    {
+        messageObject = object;
+        messageId = static_cast<unsigned int>(message);
+        messageDelay = delay;
+        messageWritten = true;
+        ObjectManager::postMessage(object,message,delay);
+    }
+};
 }
 struct EffectBundleFixture::State
 {
@@ -34,12 +49,12 @@ struct EffectBundleFixture::State
     ObjectManager* previousObjects = objectManager;
     ObjectManager* previousCache = Object::mObjectManager;
     CullerFactories factories;
-    ObjectManager* objects;
+    ReplayObjectManager* objects;
     ReplayBundle* bundle;
     explicit State(const EffectBundleTemplate* value)
     {
         classManager = &factories;
-        objects = new ObjectManager;
+        objects = new ReplayObjectManager;
         objectManager = Object::mObjectManager = objects;
         bundle = new ReplayBundle(value);
     }
@@ -58,4 +73,11 @@ EffectBundleFixture::~EffectBundleFixture() { delete m_state; }
 EffectBundle* EffectBundleFixture::get() const { return m_state->bundle; }
 void EffectBundleFixture::speed(const Vec3& value, bool hasSpeed, float acceleration)
 { m_state->bundle->speed(value, hasSpeed, acceleration); }
+bool EffectBundleFixture::lastPostMessage(IObject*& object, unsigned int& message, float& delay) const
+{
+    object = m_state->objects->messageObject;
+    message = m_state->objects->messageId;
+    delay = m_state->objects->messageDelay;
+    return m_state->objects->messageWritten;
+}
 }

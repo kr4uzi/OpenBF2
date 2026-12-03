@@ -1703,12 +1703,12 @@ objectTemplate.MaxZiplineLength,BF2.exe,Code/BF2/Game/Objects/Game/ModuleWorldOb
 objectTemplate.MaxZiplineLength,Bf2_w32ded.exe,Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp,3699,BF2_CONSOLE_FIELD,source+linux,,unique
 objectTemplate.NumberOfLinks,BF2.exe,Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp,3729,BF2_CONSOLE_PROPERTY_FN,source+linux,,unique
 objectTemplate.NumberOfLinks,Bf2_w32ded.exe,Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp,3729,BF2_CONSOLE_PROPERTY_FN,source+linux,,unique
-objectTemplate.ParticleMaxSize,BF2.exe,,,,linux,,
-objectTemplate.ParticleMaxSize,Bf2_w32ded.exe,,,,linux,,
+objectTemplate.ParticleMaxSize,BF2.exe,Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp,884,BF2_CONSOLE_PROPERTY,source+linux,,unique
+objectTemplate.ParticleMaxSize,Bf2_w32ded.exe,Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp,884,BF2_CONSOLE_PROPERTY,source+linux,,unique
 objectTemplate.PivotPosition,BF2.exe,Code/BF2/Game/Objects/Base/ModuleWorldObjTemplBase.cpp,944,BF2_CONSOLE_FIELD,source+linux,,unique
 objectTemplate.PivotPosition,Bf2_w32ded.exe,Code/BF2/Game/Objects/Base/ModuleWorldObjTemplBase.cpp,944,BF2_CONSOLE_FIELD,source+linux,,unique
-objectTemplate.QualityLevel,BF2.exe,,,,linux,,
-objectTemplate.QualityLevel,Bf2_w32ded.exe,,,,linux,,
+objectTemplate.QualityLevel,BF2.exe,Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp,794,BF2_CONSOLE_PROPERTY,source+linux,,unique
+objectTemplate.QualityLevel,Bf2_w32ded.exe,Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp,794,BF2_CONSOLE_PROPERTY,source+linux,,unique
 objectTemplate.Timeout,BF2.exe,Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp,3705,BF2_CONSOLE_PROPERTY_FN,source+linux,,unique
 objectTemplate.Timeout,Bf2_w32ded.exe,Code/BF2/Game/Objects/Game/ModuleWorldObjTemplGame.cpp,3705,BF2_CONSOLE_PROPERTY_FN,source+linux,,unique
 objectTemplate.Transparency,BF2.exe,Code/BF2/Game/Objects/Fx/ModuleWorldObjTemplFx.cpp,769,BF2_CONSOLE_FIELD,source+linux,,unique

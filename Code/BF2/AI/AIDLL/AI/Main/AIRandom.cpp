@@ -51,6 +51,10 @@ void AIRandom::init()
         const IBFTimer* const timer = static_cast<const IBFTimer*>(CommonSingletonServer::m_iBFTimer);
         // ELF 0x003B35E5..0x003B35FF / AIDLL.dll 0x1003595B..0x10035977:
         // truncate to a qword, then retain its low word.
+        // The ELF timer (0x0841C0F0 -> 0x083D24A9) returns its quotient
+        // unstored; IBFTimer's double interface materializes it here. The PE
+        // FMUL QWORD uses the caller's precision control; the client thread's
+        // control word at this seed site has not been measured.
 #if defined(_MSC_VER)
         const auto microseconds = bf2x87::toInt64Truncate(timer->getWallClockTime() * 1000000.0);
 #else

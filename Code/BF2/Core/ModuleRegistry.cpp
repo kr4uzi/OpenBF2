@@ -1918,15 +1918,20 @@ bool GameLogicObjTemplBFModule::init()
         { CID_DropVehicleTemplate,              "DropVehicle" },
     };
 
-    // [UNRESOLVED] Numeric values and registration call for these Boolean and collision-group constants.
-    static const char* const kConstants[] = { "c_True", "c_False", "c_CGLandscape",
-        "c_CGStaticObjects", "c_CGLadders", "c_CGProjectiles" };
-    (void)kConstants;
-
     // Game-object and weapon template bindings share the same registration list.
     consoleObjects()->registerConsoleObjects(objTemplGameConsoleObjects());
+    consoleObjects()->registerConsoleObjects(listAt(0x8AD54F8));
 
-    BF2_REGISTER_TEMPLATE_NAMES(0x8AD54F8, n)
+    // ELF 0x08577D94..0x08577ED5, after template class publication.
+    for (unsigned i = 0; i < sizeof(n) / sizeof(n[0]); ++i)
+        objectTemplateManager->registerTemplateClass(n[i].cid,std::string(n[i].name));
+    addConstantHelper("c_True",1);
+    addConstantHelper("c_False",0);
+    addConstantHelper("c_CGLandscape",1);
+    addConstantHelper("c_CGStaticObjects",2);
+    addConstantHelper("c_CGLadders",4);
+    addConstantHelper("c_CGProjectiles",8);
+    return true;
 }
 bool GameLogicObjTemplBFModule::close()
 {

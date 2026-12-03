@@ -499,10 +499,6 @@ int OldConsole::handleCommand(const std::string& cmd, std::string& result, Acces
     if (line.empty())
         return 1;
 
-    // [CHOSEN] `rem` handling here. The real function has a full keyword table.
-    if (line.find("rem ", 0) == 0 || line == "rem")
-        return 1;
-
     // Handles conditional branches and script execution. Skipped branches only process nesting keywords.
     // [CHOSEN interim] Branch state is stored by parser depth; move it into Level when its [UNRESOLVED] tail fields are identified.
     {
@@ -521,6 +517,7 @@ int OldConsole::handleCommand(const std::string& cmd, std::string& result, Acces
         std::istringstream kin(line);
         std::string kw;
         kin >> kw;
+        if (compareIgnoreCase(kw, "rem") == 0) return 1;
 
         // An active block comment swallows everything except its own nesting tokens
         if (remDepth > 0)
@@ -555,6 +552,34 @@ int OldConsole::handleCommand(const std::string& cmd, std::string& result, Acces
         }
 
         const bool skipping = !stack.empty() && !stack.back().executing;
+
+        // ELF 0x0843EE44..0x08440024 handles these keywords before the
+        // legacy recording gate, including at the top level.
+        if (!skipping)
+        {
+            if (compareIgnoreCase(kw, "beginRem") == 0)
+            {
+                if (m_depth == 0) { result = "\"beginRem\" not allowed on the highest level!"; return 2; }
+                ++remDepth;
+                return 1;
+            }
+            if (compareIgnoreCase(kw, "endRem") == 0)
+            {
+                result = "Can not have a \"endRem\" without a \"beginRem\"!";
+                return 2;
+            }
+            if (compareIgnoreCase(kw, "beginNoExecution") == 0)
+            {
+                if (m_depth == 0) { result = "\"beginNoExecution\" not allowed on the highest level!"; return 2; }
+                ++noExecDepth;
+                return 1;
+            }
+            if (compareIgnoreCase(kw, "endNoExecution") == 0)
+            {
+                result = "Can not have a \"endNoExecution\" without a \"beginNoExecution\"!";
+                return 2;
+            }
+        }
 
         // ELF 0x08440387..0x08440565; BF2.exe 0x0069F1DB..0x0069F266;
         // dedicated PE 0x00651D6E..0x00651DF9. Record the original line before
@@ -630,29 +655,6 @@ int OldConsole::handleCommand(const std::string& cmd, std::string& result, Acces
 
         if (skipping)
             return 1;                                    // a dead branch swallows every other line
-                                                         // Block-comment directives are handled only on an executing branch.
-        if (compareIgnoreCase(kw, "beginRem") == 0)
-        {
-            if (m_depth == 0) { result = "\"beginRem\" not allowed on the highest level!"; return 2; }
-            ++remDepth;
-            return 1;
-        }
-        if (compareIgnoreCase(kw, "endRem") == 0)
-        {
-            result = "Can not have a \"endRem\" without a \"beginRem\"!";
-            return 2;
-        }
-        if (compareIgnoreCase(kw, "beginNoExecution") == 0)
-        {
-            if (m_depth == 0) { result = "\"beginNoExecution\" not allowed on the highest level!"; return 2; }
-            ++noExecDepth;
-            return 1;
-        }
-        if (compareIgnoreCase(kw, "endNoExecution") == 0)
-        {
-            result = "Can not have a \"endNoExecution\" without a \"beginNoExecution\"!";
-            return 2;
-        }
 
         // quit and exit invoke the optional exit callback, then report the same message unconditionally.
         // They work at any depth and return status 0 so executeLine can display the result.
@@ -660,7 +662,7 @@ int OldConsole::handleCommand(const std::string& cmd, std::string& result, Acces
         {
             if (m_exitCallBack != 0)                       // +0x158
                 m_exitCallBack(m_exitCallBackData);        // +0x15C
-            result = "*** Game will exit! **";
+            result = "*** Game will exit! ***";
             return 0;
         }
 
@@ -779,12 +781,21 @@ int OldConsole::handleCommand(const std::string& cmd, std::string& result, Acces
 
                 if (argc < binding->getMinNoArgs())                // vtbl +0x28
                 {
-                    result = "Too few arguments, " + token;
+                    // ELF 0x0844381B..0x08443873 repeats the metadata
+                    // call and formats the count, followed by '!'.
+                    std::ostringstream text;
+                    text << "Too few arguments, the min no of arguments is "
+                         << binding->getMinNoArgs() << '!';
+                    result = text.str();
                     return 0;
                 }
                 if (argc > binding->getMaxNoArgs())                // vtbl +0x2C
                 {
-                    result = "Too many arguments, " + token;
+                    // ELF 0x08443398..0x084433F0.
+                    std::ostringstream text;
+                    text << "Too many arguments, the max no of arguments is "
+                         << binding->getMaxNoArgs() << '!';
+                    result = text.str();
                     return 0;
                 }
 

@@ -139,7 +139,9 @@ DistributionValue sampleValue(const RandomDistribution& distribution)
         // depends on the shipped glibc. Host logf materializes binary32 here.
         result = bf2x87::mul(-bf2x87::wide(distribution.value), bf2x87::wide(std::log(unitRandom())));
 #else
-        result = -distribution.value * std::log(unitRandom());
+        // BF2.exe 0x00642587 / 0x00642CC8 -> 0x005E7360.
+        result = static_cast<float>(-static_cast<double>(distribution.value)
+            * std::log(static_cast<double>(unitRandom())));
 #endif
         break;
     case CRD_NORMAL:

@@ -20,6 +20,7 @@
 #include "../../BF2/Physics/ResponsePhysicsManager.h"
 #include "../../BF2/Scene/Object/ObjectTypes/Base/ObjectTemplateManager.h"
 #include "../../BF2/Core/EventManager.h"
+#include "../../BF2/Animation/BoneAnimation/AnimationSystem.h"
 #include "../../BF2/Core/Ids.h"
 #include "../../BF2/Game/IGame.h"
 namespace dice { namespace hfe { namespace world {
@@ -30,6 +31,7 @@ extern IBase* materialManager;
 namespace retail_seam {
 using namespace dice::hfe;
 using namespace dice::hfe::world;
+namespace anim = dice::anim;
 namespace {
 // Explicit instantiation's access exemption exposes member pointers without
 // changing production headers, layouts, virtual dispatch, or compiler options.
@@ -59,10 +61,44 @@ struct Environment
     EffectBundleTemplate anchorTemplate;
     EffectBundleFixture anchor{&anchorTemplate};
 };
+struct FireEnvironment
+{
+    EventManager* previousEvents = eventManager;
+    anim::AnimationSystemTemplateManager* previousAnimations = anim::animationSystemTemplateManager;
+    EventManager events;
+    anim::AnimationSystemTemplateManager* animations;
+    FireEnvironment()
+    {
+        eventManager = &events;
+        animations = new anim::AnimationSystemTemplateManager;
+        anim::animationSystemTemplateManager = animations;
+    }
+    ~FireEnvironment()
+    {
+        delete animations;
+        anim::animationSystemTemplateManager = previousAnimations;
+        eventManager = previousEvents;
+    }
+};
+struct ReplayPointNode : PointPhysicsNode
+{
+    bool speedWritten = false;
+    Vec3 speedArgument{0,0,0};
+    void setPositionalSpeed(const Vec3& value) override
+    {
+        speedArgument = value;
+        speedWritten = true;
+        PointPhysicsNode::setPositionalSpeed(value);
+    }
+};
 }
 struct FireDelayFixture::State
 {
     Environment environment;
+    // AnimatedBundleTemplate's destructor dispatches release(0) twice through
+    // this manager (ELF 0x08167A50, PE 0x00592160); its ctor needs ECCore events.
+    // Keep both services alive until after ownerTemplate is destroyed.
+    FireEnvironment services;
     GenericFireArmTemplate ownerTemplate;
     GenericFireArm owner{&ownerTemplate};
     SingleFireCompTemplate objectTemplate;
@@ -91,7 +127,7 @@ struct ProjectileLifetimeFixture::State
     PhysicsNodeManager nodes;
     GenericProjectileTemplate objectTemplate;
     GenericProjectile* object;
-    PointPhysicsNode* physics;
+    ReplayPointNode* physics;
     State()
     {
         // Real material cache, avoiding unrelated global material lookup in C1.
@@ -99,7 +135,7 @@ struct ProjectileLifetimeFixture::State
         physicsNodeManager = &nodes;
         objectTemplate.m_field198 = materials.createMaterial("replay");
         object = new GenericProjectile(&objectTemplate);
-        physics = new PointPhysicsNode;
+        physics = new ReplayPointNode;
         physics->setObject(object);
         object->setComponent(IID_IPhysicsNode, physics);
         physics->release(); // The real object owns the node from here.
@@ -118,6 +154,13 @@ ProjectileLifetimeFixture::~ProjectileLifetimeFixture() { delete m_state; }
 GenericProjectile* ProjectileLifetimeFixture::get() const { return m_state->object; }
 IPhysicsNode* ProjectileLifetimeFixture::physics() const { return m_state->physics; }
 MaterialManager* ProjectileLifetimeFixture::materials() const { return &m_state->materials; }
+bool ProjectileLifetimeFixture::lastPostMessage(IObject*& object, unsigned int& message, float& delay) const
+{ return m_state->environment.anchor.lastPostMessage(object,message,delay); }
+bool ProjectileLifetimeFixture::lastSpeedArgument(Vec3& value) const
+{
+    value = m_state->physics->speedArgument;
+    return m_state->physics->speedWritten;
+}
 void ProjectileLifetimeFixture::inputs(float launch, const RandomDistribution& distribution)
 {
     m_state->object->*member(LaunchTime{}) = launch; // ELF +0x190

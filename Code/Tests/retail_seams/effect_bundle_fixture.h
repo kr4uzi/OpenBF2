@@ -11,6 +11,7 @@ public:
     ~EffectBundleFixture();
     dice::hfe::world::EffectBundle* get() const;
     void speed(const dice::hfe::Vec3& value, bool hasSpeed, float maxAcceleration);
+    bool lastPostMessage(dice::hfe::world::IObject*& object, unsigned int& message, float& delay) const;
 private:
     struct State;
     State* m_state;

@@ -935,8 +935,9 @@ int FireComp::getFireStartDelayInTicks()
         sample = bf2x87::mul(bf2x87::wide(static_cast<float>(std::log(static_cast<double>(unitRandom(m_random))))),
                              bf2x87::wide(-distribution.value));
 #else
-        sample = static_cast<float>(std::log(unitRandom(m_random)))
-            * -distribution.value;
+        // BF2.exe 0x006205A7 -> 0x005E7360: FYL2X has no float spill.
+        sample = static_cast<float>(-static_cast<double>(distribution.value)
+            * std::log(static_cast<double>(unitRandom(m_random))));
 #endif
         break;
     case CRD_NORMAL:

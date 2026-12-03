@@ -240,7 +240,15 @@ RandomSample sampleDistribution(const RandomDistribution& distribution, Random& 
     {
     case CRD_NONE:        result = distribution.value; break;
     case CRD_UNIFORM:     result = distribution.value + (distribution.variation - distribution.value) * unitDraw(random); break;
-    case CRD_EXPONENTIAL: result = -distribution.value * std::log(unitDraw(random)); break;
+    case CRD_EXPONENTIAL:
+#if DEDICATED
+        result = -distribution.value * std::log(unitDraw(random));
+#else
+        // BF2.exe's 19 emitter sites call 0x005E7360; FYL2X is unspilled.
+        result = static_cast<float>(-static_cast<double>(distribution.value)
+            * std::log(static_cast<double>(unitDraw(random))));
+#endif
+        break;
     case CRD_NORMAL:      result = normalSample(random, distribution.value, distribution.variation); break;
     default:              result = 0.0f; break;
     }

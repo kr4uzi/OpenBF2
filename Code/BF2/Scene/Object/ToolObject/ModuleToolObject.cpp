@@ -490,13 +490,6 @@ BF2_CONSOLE_METHOD_0_1_RET_STATIC_ACTIVE(type, objectTemplateAdm.getTemplateType
                                          world::objectTemplateManager->getActiveObjectTemplate(),
                                          kToolObjectConsoleTag)
 
-// ObjectTemplate.listObjectsOfTemplate (ELF ConsoleClass137 at 0xaca3a0, executor 0xaca2a0): the
-// same object rows as the Object binding, keyed on the named or active template.
-BF2_CONSOLE_METHOD_0_1_RET_STATIC_ACTIVE(listObjectsOfTemplate, objectTemplateAdm.listObjectsOfTemplate,
-                                         std::string, true, world::IObjectTemplate_ptrproxy,
-                                         world::objectTemplateManager->getActiveObjectTemplate(),
-                                         kToolObjectConsoleTag)
-
 BF2_CONSOLE_OBJECT("Editor", 2, 0)
 // ELF ConsoleClass169, executor 0x0880BA10: required destination, Boolean result.
 BF2_CONSOLE_METHOD_1_RET_STATIC_ACTIVE(saveAllUsedTemplates, objectTemplateAdm.saveAllUsedTemplates,

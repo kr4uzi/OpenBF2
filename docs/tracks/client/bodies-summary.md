@@ -6,13 +6,13 @@ One row per function in [the BF2.exe ledger](ledger.csv). The separate review ve
 
 Exact compiler-helper and identified-library classifications precede source ties. The remaining evidence is selected in this order: `pe-citation`, `server-symbol`, `name-map`, `console-source`, `ded-citation`, `kind-lib`, `review`. Only a row still without a body can use `server-twin`. All candidates with differing body classifications are listed below. Within one class, a comment's first address precedes extra address-list claims, then source path and symbol break ties deterministically.
 
-The scan searches 4,102 production source/header files under `Code/` and parses 3,344: all project sources plus upstream files with candidate citations or BF2/RD9 macro definitions. Test, archive and build directories are excluded. PE citations reuse `rend_ledger.claimed`: the first function-entry address in the attached comment and its explicit address lists. Header claims resolve by the same last-two-name-components and parameter-count rule. Declarations without definitions and callee-only citations do not tie a body. Stop and chosen classification reuse the renderer rules; conditional paths are not evaluated.
+The scan searches 4,103 production source/header files under `Code/` and parses 3,345: all project sources plus upstream files with candidate citations or BF2/RD9 macro definitions. Test, archive and build directories are excluded. PE citations reuse `rend_ledger.claimed`: the first function-entry address in the attached comment and its explicit address lists. Header claims resolve by the same last-two-name-components and parameter-count rule. Declarations without definitions and callee-only citations do not tie a body. Stop and chosen classification reuse the renderer rules; conditional paths are not evaluated.
 
 `server-symbol` is an exact Linux symbol join to the server ledger's final status, read by column name. Unverified sampled `skipped` client names, `todo` and jump-stub `skip` server rows supply no body tie. Unknown final statuses pass through unchanged. `name-map` joins the accepted symbol in [names.csv](names.csv) to that same server status table; quarantined candidates are never read. A decoded console owner excludes name-map matches to another source file: anonymous numbered ConsoleClass names repeat across original TUs. `console-source` reads decoded client console constructors and virtual hooks, requiring one source macro invocation or explicit binding-class construction with exactly the same public console spelling and compatible type and argument limits. Local wrappers must expand to the console metadata helper. It labels the macro body done at its invocation file. Every class owning a folded hook must have such a source tie; inherited base-interface methods are excluded. Handwritten classes follow explicit constructor parameters, base initializers and inherited constructors; unsupported expressions and incompatible metadata abstain. Repeated spellings in either image or source require a constructor's exact list insertion, a module init registering that list, and a source invocation tag resolved by the same module's accessor; static/dynamic constructor metadata must also be decoded in source and agree. The client module is identified by an installed primary vtable and its getClassList's exact registry spelling set, not by a server registration. Receiver CIDs veto known disagreements; own PE target citations and receiver-relative field offsets can distinguish remaining candidates. Source field offsets require an explicit PE/BF2.exe annotation inside the named class; generic and ELF-only layout comments supply no client offset. Relative order requires two monotone anchors identifying the original defaults block and current declaration block. Reordered blocks abstain. Equal multiplicity of identical invocations and identical complete constructor/virtual-hook instructions permits interchangeable source lines within an independently identified block. No generated binding-class number or current source line equality supplies a tie. One source invocation cannot credit two image registrations; unresolved multiplicity disagreements remain open. `ded-citation` uses the same claim grammar, accepting only explicit `bf2_w32ded[.exe]` or `w32ded` image tags; an unqualified PE address is not assumed to be dedicated. `kind-lib` is classification from the client table, not a source-file match. `review` is the ledger's recorded per-function source review: `present` with a file supplies `done`, and `deliberate` supplies `chosen`. It is not a mechanical binary tie; its selected counts are reported separately below.
 
-Tied or classified: 36,233 functions. Untied: 2,964 functions / 485,705 retail bytes. Bytes sum function sizes, not disjoint image coverage.
+Tied or classified: 36,234 functions. Untied: 2,963 functions / 485,584 retail bytes. Bytes sum function sizes, not disjoint image coverage.
 
-Recorded reviews supply 426 of those classifications / 183,206 retail bytes; they are counted separately from mechanical evidence in the Evidence table.
+Recorded reviews supply 421 of those classifications / 182,699 retail bytes; they are counted separately from mechanical evidence in the Evidence table.
 
 ## Server twins
 
@@ -24,9 +24,9 @@ The ledger imports `kind` verbatim from the private quoted review TSV (`client_l
 
 | Evidence | Functions | Retail bytes |
 | --- | --- | --- |
-| server-twin | 8,762 | 1,094,193 |
+| server-twin | 8,761 | 1,094,181 |
 
-Image recheck: all 9,729 fallback candidates checked; 8,762 passed, 967 refused and left untied.
+Image recheck: all 9,728 fallback candidates checked; 8,761 passed, 967 refused and left untied.
 
 | Refusal reason | Functions |
 | --- | --- |
@@ -58,12 +58,12 @@ Each cell is functions / retail bytes.
 | same | 10,531 / 1,330,400 | 8 / 395 | 12 / 5,408 | 1,291 / 39,921 | 20 / 3,449 | 967 / 230,612 | 12,829 / 1,610,185 |
 | layout | 1 / 180 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 1 / 180 |
 | minor | 198 / 77,440 | 0 / 0 | 0 / 0 | 0 / 0 | 1 / 185 | 127 / 11,359 | 326 / 88,984 |
-| diff | 4,684 / 815,864 | 14 / 18,352 | 3 / 2,613 | 53 / 2,359 | 75 / 29,394 | 602 / 123,137 | 5,431 / 991,719 |
+| diff | 4,685 / 815,985 | 14 / 18,352 | 3 / 2,613 | 53 / 2,359 | 75 / 29,394 | 601 / 123,016 | 5,431 / 991,719 |
 | stub | 28 / 6,850 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 28 / 6,850 |
 | ded-extra | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 6 / 153 | 6 / 153 |
 | lib | 17 / 371 | 0 / 0 | 0 / 0 | 845 / 17,773 | 1,809 / 40,270 | 0 / 0 | 2,671 / 58,414 |
 | unmatched | 7,305 / 1,145,214 | 22 / 5,826 | 4 / 7,224 | 8,191 / 296,699 | 1,121 / 213,948 | 1,262 / 120,444 | 17,905 / 1,789,355 |
-| Total | 22,764 / 3,376,319 | 44 / 24,573 | 19 / 15,245 | 10,380 / 356,752 | 3,026 / 287,246 | 2,964 / 485,705 | 39,197 / 4,545,840 |
+| Total | 22,765 / 3,376,440 | 44 / 24,573 | 19 / 15,245 | 10,380 / 356,752 | 3,026 / 287,246 | 2,963 / 485,584 | 39,197 / 4,545,840 |
 
 ## Untied address hints
 
@@ -83,7 +83,7 @@ Each cell is functions / retail bytes.
 | Code/BF2/External + Code/BF2/Game | 0 / 0 | 0 / 0 | 4 / 67 |
 | Code/BF2/External + Code/BF2/Menu | 0 / 0 | 0 / 0 | 2 / 55 |
 | Code/BF2/External + Code/BF2/Scene | 0 / 0 | 0 / 0 | 1 / 43 |
-| Code/BF2/Game | 19 / 5,795 | 61 / 7,542 | 100 / 10,741 |
+| Code/BF2/Game | 19 / 5,795 | 60 / 7,421 | 100 / 10,741 |
 | Code/BF2/Game + Code/BF2/Physics | 0 / 0 | 3 / 247 | 0 / 0 |
 | Code/BF2/Game + Code/BF2/Scene | 0 / 0 | 0 / 0 | 2 / 331 |
 | Code/BF2/IO | 5 / 717 | 8 / 1,506 | 4 / 738 |
@@ -97,7 +97,7 @@ Each cell is functions / retail bytes.
 
 A run is a maximal sequence of consecutive untied ledger entries in address order; an intervening tied entry ends it. Addresses are entry points, not assumed contiguous function ranges. The end below is the last entry, not an exact coverage boundary.
 
-1,778 runs contain 2,964 untied functions / 485,705 retail bytes; 2,440 untied functions have no two-sided hint. The ten largest runs by summed function bytes are:
+1,777 runs contain 2,963 untied functions / 485,584 retail bytes; 2,440 untied functions have no two-sided hint. The ten largest runs by summed function bytes are:
 
 | First entry | Last entry | Functions | Retail bytes | Entry span |
 | --- | --- | --- | --- | --- |
@@ -123,8 +123,8 @@ A run is a maximal sequence of consecutive untied ledger entries in address orde
 | deliberate | 13 / 9,317 | 13 / 9,917 | 0 / 0 | 0 / 0 | 3 / 704 | 0 / 0 | 29 / 19,938 |
 | cannot-tell | 62 / 35,653 | 0 / 0 | 1 / 919 | 35 / 1,301 | 1 / 76 | 159 / 22,937 | 258 / 60,886 |
 | client-tu | 48 / 42,803 | 1 / 2,464 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 49 / 45,267 |
-| skipped | 229 / 38,033 | 0 / 0 | 0 / 0 | 6 / 200 | 2 / 472 | 401 / 62,918 | 638 / 101,623 |
-| Total | 22,764 / 3,376,319 | 44 / 24,573 | 19 / 15,245 | 10,380 / 356,752 | 3,026 / 287,246 | 2,964 / 485,705 | 39,197 / 4,545,840 |
+| skipped | 230 / 38,154 | 0 / 0 | 0 / 0 | 6 / 200 | 2 / 472 | 400 / 62,797 | 638 / 101,623 |
+| Total | 22,765 / 3,376,440 | 44 / 24,573 | 19 / 15,245 | 10,380 / 356,752 | 3,026 / 287,246 | 2,963 / 485,584 | 39,197 / 4,545,840 |
 
 ## Evidence
 
@@ -147,12 +147,12 @@ Available counts overlap; selected counts do not.
 | reviewed-body | 1,066 | 163,347 | 1,066 |
 | pe-citation | 4,893 | 940,366 | 4,907 |
 | server-symbol | 1,039 | 275,520 | 1,205 |
-| name-map | 4,016 | 551,899 | 5,426 |
-| console-source | 3,781 | 402,093 | 7,952 |
+| name-map | 4,020 | 552,289 | 5,430 |
+| console-source | 3,784 | 402,343 | 7,959 |
 | ded-citation | 0 | 0 | 3 |
 | kind-lib | 1,802 | 39,299 | 2,671 |
-| review | 426 | 183,206 | 4,172 |
-| server-twin | 8,762 | 1,094,193 | 8,762 |
+| review | 421 | 182,699 | 4,172 |
+| server-twin | 8,761 | 1,094,181 | 8,761 |
 
 ## Compiler and linked-library classifications
 
@@ -183,7 +183,7 @@ Library literals and numeric arrays are derived from the vendored sources, never
 
 ## Console bindings
 
-Decoded: 2,723 client registrations. Unique Linux class ties: 1,871. Source-tied registrations: 2,583. Neither: 11. 409 distinct constructor/hook functions have at least one owner without a proved compatible source invocation and supply no console-source tie. These counts are registrations and distinct functions respectively; they are not summed.
+Decoded: 2,723 client registrations. Unique Linux class ties: 1,871. Source-tied registrations: 2,585. Neither: 11. 402 distinct constructor/hook functions have at least one owner without a proved compatible source invocation and supply no console-source tie. These counts are registrations and distinct functions respectively; they are not summed.
 
 Reader-facing source locators and proved targets are in [console-bindings.csv](console-bindings.csv). `out/name-map/console-bindings-raw.csv` retains instance/vtable addresses, slots and raw operands. `out/name-map/console-pairs.csv` retains each Linux slot relation, including multiple classes folded into one PE function. No name/size similarity is used.
 
@@ -193,7 +193,7 @@ Source matching rules count registrations. Selected function groups count each p
 
 | Rule | Source-tied registrations |
 | --- | --- |
-| unique | 2,343 |
+| unique | 2,345 |
 | list | 74 |
 | receiver-cid | 150 |
 | target | 5 |
@@ -208,6 +208,7 @@ Source matching rules count registrations. Selected function groups count each p
 | declaration-order + list + receiver-cid + unique | 2 |
 | declaration-order + receiver-cid + target + unique | 1 |
 | declaration-order + receiver-cid + unique | 1 |
+| declaration-order + unique | 1 |
 | list | 36 |
 | list + receiver-cid + unique | 7 |
 | list + unique | 6 |
@@ -215,7 +216,7 @@ Source matching rules count registrations. Selected function groups count each p
 | receiver-cid + target + unique | 2 |
 | receiver-cid + unique | 19 |
 | target | 3 |
-| unique | 3,594 |
+| unique | 3,596 |
 
 ## Decoded console members
 
@@ -247,7 +248,7 @@ Physical ledger functions may occur in several rows below when folding shares a 
 | getTypeDescription | 1 | 1 | 0 | 0 |
 | execute | 1 | 1 | 0 | 0 |
 | isObjectActive | 248 | 247 | 1 | 12 |
-| executeObjectMethod | 2,697 | 2,634 | 63 | 7,348 |
+| executeObjectMethod | 2,697 | 2,635 | 62 | 7,227 |
 | getReturnValueAsString | 43 | 40 | 3 | 264 |
 | setArgFromString | 2,563 | 2,529 | 34 | 4,312 |
 | objectHasRange | 4 | 4 | 0 | 0 |
@@ -390,8 +391,6 @@ Exact case-sensitive public spellings with no supported source construction in t
 | Sound.startEngines | 1 |
 | Vars.set | 1 |
 | heightmapcluster.importSurroundingRawHeightMap | 1 |
-| objectTemplate.ParticleMaxSize | 1 |
-| objectTemplate.QualityLevel | 1 |
 
 ### Ambiguous or incompatible invocations
 
@@ -415,7 +414,7 @@ Rows classified without a source file are excluded.
 | Code/BF2/Game | 2,145 |
 | Code/BF2/Game/Objects/Game | 1,781 |
 | Code/BF2/External/BFMeme | 850 |
-| Code/BF2/Game/Objects/Fx | 804 |
+| Code/BF2/Game/Objects/Fx | 806 |
 | Code/BF2/Game/GameLogic | 655 |
 | Code/BF2/Game/Objects/Base | 531 |
 | Code/BF2/Scene/Object | 379 |

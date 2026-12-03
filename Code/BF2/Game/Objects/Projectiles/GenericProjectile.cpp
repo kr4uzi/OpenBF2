@@ -100,7 +100,9 @@ RandomSample sampleRandomDistribution(const RandomDistribution& distribution)
         sample = bf2x87::mul(bf2x87::wide(-distribution.value),
                              bf2x87::wide(std::log(unitRandom(Rand))));
 #else
-        sample = -distribution.value * static_cast<float>(std::log(unitRandom(Rand)));
+        // BF2.exe 0x00611E02 et al. -> 0x005E7360: multiply before narrowing.
+        sample = static_cast<float>(-static_cast<double>(distribution.value)
+            * std::log(static_cast<double>(unitRandom(Rand))));
 #endif
         break;
     case CRD_NORMAL:
@@ -2133,9 +2135,10 @@ float GenericProjectile::getTimeToLive()
         bf2x87::wide(static_cast<float>(WorldPref::getWorldTime()))));
 #endif
 #else
-    return sampleRandomDistribution(m_template->m_timeToLive)
-         + m_worldLaunchTime
-         - static_cast<float>(WorldPref::getWorldTime());
+    // BF2.exe 0x00611F45..0x00611F55 stores the sum, then subtracts
+    // the double world-time load in one PC24 operation.
+    const float total = sampleRandomDistribution(m_template->m_timeToLive) + m_worldLaunchTime;
+    return static_cast<float>(static_cast<double>(total) - WorldPref::getWorldTime());
 #endif
 }
 

@@ -405,7 +405,7 @@ private:
 };
 
 // BF2.exe 0x691655/0x691744: one to five strings; omitted arguments are empty.
-// The bool returned by run is streamed into a string, and the script output is discarded.
+// The bool returned by run is assigned as one character; script output is discarded.
 class ConsoleRun : public ConsoleObjectBaseImpl
 {
 public:
@@ -427,10 +427,10 @@ public:
         std::string args[5];
         for (int i = 0; i < m_argCount; ++i) args[i] = BF2_CC_ARG(std::string, i);
         m_hasReturnValue = true;
-        std::ostringstream result;
-        result << mainConsole->run(args[0], args[1], args[2], args[3], args[4],
-                                  "", "", "", "", Console::ignoredString_);
-        m_returnValue = result.str();
+        // ELF 0x0850D006..0x0850D042: signed AL, replace(begin,end,1,char).
+        // BF2.exe 0x0069181A..0x00691820 calls string::operator=(char).
+        m_returnValue.assign(1,static_cast<char>(mainConsole->run(
+            args[0],args[1],args[2],args[3],args[4],"","","","",Console::ignoredString_)));
     }
     // BF2VoipServer.dll 0x1000E7A9
     void setArgFromString(int index, const std::string& value)

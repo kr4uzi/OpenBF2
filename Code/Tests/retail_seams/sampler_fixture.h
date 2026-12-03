@@ -1,10 +1,12 @@
 // [TEMP] [CHOSEN, not recovered] Content-free access to real sampler objects.
 #pragma once
 #include "../../BF2/Core/Random.h"
+#include "../../BF2/Math/Vec3.h"
 namespace dice { namespace hfe {
 class IGame;
 namespace world {
 class FireComp;
+class IObject;
 class GenericProjectile;
 class Particle;
 class IPhysicsNode;
@@ -39,6 +41,9 @@ public:
     // tick to control their tick % 1023 seed.
     dice::hfe::world::IPhysicsNode* physics() const;
     dice::hfe::world::MaterialManager* materials() const;
+    // Observe the arguments before the real queue insertion and node clamp/snap.
+    bool lastPostMessage(dice::hfe::world::IObject*& object, unsigned int& message, float& delay) const;
+    bool lastSpeedArgument(dice::hfe::Vec3& value) const;
     void inputs(float launchTime, const dice::hfe::RandomDistribution& distribution);
 private:
     struct State;

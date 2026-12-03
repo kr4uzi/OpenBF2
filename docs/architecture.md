@@ -685,6 +685,16 @@ each binding plus the final defaults of every source split. Game/Module bindings
 in `Game/Module.cpp`, separately from the ModuleBF2 bindings in `Game/Main/GameConsole.cpp`,
 because those original TUs leave different final defaults.
 
+`Console.getActiveMethods` walks the registry's insertion list, filtering activity
+and object/member names without sorting (ELF `0x084FF323..0x084FF36E`). Method
+lookup is case-insensitive, while listings retain the authored `QualityLevel` and
+`ParticleMaxSize` spellings. `listObjectsOfTemplate` belongs to `Object` and
+`Editor`. Game-template module initialization registers `c_True=1`, `c_False=0`
+and the Landscape/StaticObjects/Ladders/Projectiles collision constants as
+1/2/4/8 after publishing template names (`0x08577D94..0x08577ED5`). `Console.run`
+returns one raw Boolean byte as a string (`0x0850D006..0x0850D042`), including a
+NUL byte on failure; it does not format a number.
+
 Dedicated demo-camera interpolation and the collision culler use `bf2x87` for the ELF's
 register intermediates. The cone test stores its transformed position once per component
 and keeps each half-extent subtraction extended until comparison. EffectBundle retains
@@ -696,6 +706,25 @@ an internal `bf2x87::Real` carrier preserves its first extended return through E
 distribution multiply/add without changing Random's public float API. Client arithmetic
 keeps the BF2.exe path and its normal 24-bit precision. Numeric checks distinguish these
 stores from FSTS spills that leave the extended value live in a register.
+
+Ricochet and penetration rebuild their frames in the arithmetic of the selected
+image: ELF extended registers on native dedicated builds, dedicated PE 53-bit
+registers under MSVC, and client PE 24-bit operations. `ProjectileFrame.h` keeps
+the stored vectors separate from the register values used to calculate their
+lengths. The ELF forward length is `z*z + (y*y + x*x)` before narrowing;
+normalization scales the stored floats by an unspilled reciprocal square root.
+Penetration spills the first product of the up-row x component before subtraction,
+then reloads its stored x for the length; ricochet retains both register values.
+Their up-row near-one tests narrow the difference to float. Both PE images store
+length before testing it and store each deviation addition separately. The
+ricochet PE also spills the y/z deviation products. The client exponential
+samplers retain the logarithm through multiplication, and projectile lifetime
+subtracts double world time only after storing sample plus launch time.
+
+The replay projectile fixture observes `postMessage` arguments before forwarding
+to the real queue and records node speed before the real clamp and snap. Its fire
+fixture provides real event and animation-template managers through destruction:
+`AnimatedBundleTemplate` dispatches `release(0)` twice even for an empty template.
 
 Stream overloads alone do not establish a console argument's type. `ObjectTemplate.engineType`
 uses integer extraction and formatting (ELF `0x8784DA0`/`0x8784A90`, BF2.exe

@@ -1188,8 +1188,10 @@ int main()
     check(call("FileManager", "deleteFile", {"moved.txt"}) == "1", "real file delete");
     check(call("FileManager", "deleteFile", {"moved.txt"}) == "0", "missing delete refused");
     std::ofstream("files/script.con") << "Console.maxLineSize v_arg1\n";
-    check(call("Console", "run", {"script.con", "87"}) == "1" && console->getMaxLineSize() == 87, "run forwards script arguments");
-    check(call("Console", "run", {"missing.con"}) == "0", "run reports missing script");
+    // ELF 0x0850D015..0x0850D042; BF2.exe 0x0069181A..0x00691820:
+    // assigning the Boolean as char yields one raw byte, including NUL on failure.
+    check(call("Console", "run", {"script.con", "87"}) == std::string(1,'\1') && console->getMaxLineSize() == 87, "run forwards script arguments");
+    check(call("Console", "run", {"missing.con"}) == std::string(1,'\0'), "run reports missing script");
 
     io::inputDeviceManager = 0;
     check(call("InputDevices", "setInvertAxis", {"IDFGameController_0", "IDAxis_7", "1"}) == "0", "missing device manager");
@@ -1229,6 +1231,20 @@ int main()
     call("ObjectTemplate", "grip", {""}); check(simple->grip() == 1, "empty grip uses the reader fallback");
 
     auto* pco = new Pco; pco->setName("pco"); objectTemplateManager->setActiveObjectTemplate(pco);
+    // ELF 0x0844381B..0x08443873 / 0x08443398..0x084433F0 format
+    // the second min/max metadata read, including the trailing exclamation.
+    std::string arityText;
+    check(console->handleCommand("ObjectTemplate.seatInformation",arityText,static_cast<AccessType>(2)) == 0 &&
+          arityText == "Too few arguments, the min no of arguments is 3!", "seatInformation minimum text");
+    check(console->handleCommand("ObjectTemplate.seatInformation a b c d",arityText,static_cast<AccessType>(2)) == 0 &&
+          arityText == "Too many arguments, the max no of arguments is 3!", "seatInformation maximum text");
+    // ELF string 0x088DBD63; no exit callback is installed by this fixture.
+    check(console->handleCommand("quit",arityText,static_cast<AccessType>(2)) == 0 &&
+          arityText == "*** Game will exit! ***", "quit reply text");
+    // ELF 0x08805120 / 0x08811B60 bind Object / Editor; dedicated PE
+    // constructors 0x006D26B0 / 0x006D66E0 agree on those owners.
+    check(!mainConsoleObjects->getConsoleObject("ObjectTemplate","listObjectsOfTemplate"),
+          "instance-list binding belongs to Object and Editor");
     call("ObjectTemplate", "setToolTipType", {"TTHeavyTank"}); check(pco->getToolTipType() == 0, "tooltip full name");
     call("ObjectTemplate", "setToolTipType", {"M3GMC"}); check(pco->getToolTipType() == 21, "tooltip short name");
     const char* const tooltipNames[] = {"HeavyTank", "LightTank", "Artillery", "Apc", "ScoutCar", "Fighter",
@@ -1324,7 +1340,7 @@ int main()
     std::ofstream("files/rope.con") << "ObjectTemplate.setMaxZiplineLength 75.0\n"
         "ObjectTemplate.setEntryRadius 3.0\nObjectTemplate.collisionStartRadius 1.5\n"
         "ObjectTemplate.heightOffset -1.0\nObjectTemplate.distanceCannotEnter 3.5\n";
-    check(call("Console", "run", {"rope.con"}) == "1", "zipline content script opens");
+    check(call("Console", "run", {"rope.con"}) == std::string(1,'\1'), "zipline content script opens");
     check(zipline->m_searchRadius == 75 && zipline->m_entryRadius == 3
           && zipline->m_collisionStartRadius == 1.5f && zipline->m_creationHeightOffset == -1
           && zipline->m_minZiplineLength == 3.5f, "zipline script reaches placement and entry inputs");
