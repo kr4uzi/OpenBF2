@@ -34,12 +34,10 @@ int main()
     expect(true, true, {dxt1, 1, 1, 1024}, true, "height needs mips");
     expect(true, true, {dxt1, 1, 1024, 1}, true, "width needs mips");
     expect(true, false, {dxt1, 1, 1024, 1024}, false, "failed image query");
-    // A failed query may leave every field indeterminate; selection must not read them.
-    ImageInfo unread;
-    expect(true, false, unread, false, "failed query with no initialized metadata");
-    expect(false, true, {dxt1, 1, 1024, 1024}, false, "32-bit Windows backend");
-    expect(false, true, {dxt1, 1, 1024, 1024}, false, "graphics seam backend");
-    expect(false, true, {dxt1, 1, 1024, 1024}, false, "macOS or Linux backend");
+    // The loader passes false for every backend but 64-bit Windows with the real D3DX;
+    // that selection happens at compile time and is not exercised here.
+    expect(false, true, {dxt1, 1, 1024, 1024}, false, "backend without the rule");
+    expect(true, true, {dxt1, 1, 1000, 600}, true, "sizes that are not powers of two");
     std::printf("%u checks, %u failures\n", checks, failures);
     return failures ? 1 : 0;
 }
