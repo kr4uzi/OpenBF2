@@ -739,6 +739,29 @@ Vec3 projectOntoAxis(const Vec3& v, const float* row)
     return out;
 }
 
+#if DEDICATED && !defined(_MSC_VER)
+// The six projections in ELF 0x08360136..0x08360BB6 retain their denominator
+// and dot product, but reload the projected components from binary32 stores.
+Vec3 projectAngularAxis(bf2x87::Real x, bf2x87::Real y, bf2x87::Real z,
+                       const float* row, bool storedLengthTest, bool forceOrder)
+{
+    using namespace bf2x87;
+    const Real length = add(add(mul(wide(row[1]), wide(row[1])),
+                                mul(wide(row[0]), wide(row[0]))),
+                            mul(wide(row[2]), wide(row[2])));
+    const Real tested = storedLengthTest ? wide(store(bf2x87::abs(length))) : bf2x87::abs(length);
+    // UCOMISS/FUCOMI followed by JB accepts unordered as well as epsilon < length.
+    if (!isNaN(tested) && !quietLess(wide(1.19209290e-7f), tested))
+        return Vec3{0, 0, 0};
+    const Real xy = add(mul(y, wide(row[1])), mul(x, wide(row[0])));
+    const Real zz = mul(z, wide(row[2]));
+    const Real scale = div(forceOrder ? add(zz, xy) : add(xy, zz), length);
+    return Vec3{store(mul(wide(row[0]), scale)),
+                store(mul(wide(row[1]), scale)),
+                store(mul(wide(row[2]), scale))};
+}
+#endif
+
 } // namespace
 
 // Advances node sleep tracking and integration for dt; disabled nodes do nothing.
@@ -1234,6 +1257,139 @@ void PhysicsNode::updateRotationalDragAdvanced(float areaZ, float areaY, float a
 // Clears angular acceleration, friction and local input after the step.
 void PhysicsNode::updateRotationalPhysics(float dt)
 {
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0x0835FFA0..0x08360BEA. Keep live values distinct from their float copies.
+    using namespace bf2x87;
+    if (!m_enabled || m_isPlatformPhysics)
+        return;
+
+    const Real accelerationSquared = add(add(
+        mul(wide(m_rotationalAcceleration.y), wide(m_rotationalAcceleration.y)),
+        mul(wide(m_rotationalAcceleration.x), wide(m_rotationalAcceleration.x))),
+        mul(wide(m_rotationalAcceleration.z), wide(m_rotationalAcceleration.z)));
+    if (quietGreater(accelerationSquared, wide(1000000.0f)))
+    {
+        Real root = squareRoot(accelerationSquared);
+        if (isNaN(root)) root = wide(sqrtf(store(accelerationSquared)));
+        const Real scale = div(wide(1000.0f), root);
+        m_rotationalAcceleration.y = store(mul(wide(m_rotationalAcceleration.y), scale));
+        m_rotationalAcceleration.x = store(mul(wide(m_rotationalAcceleration.x), scale));
+        m_rotationalAcceleration.z = store(mul(wide(m_rotationalAcceleration.z), scale));
+    }
+    const Vec3& inverse = getInverseInertia();
+    const float* const matrix = getAbsoluteTransformation().m;
+    const Real frictionSquared = add(add(
+        mul(wide(m_rotationalFriction.x), wide(m_rotationalFriction.x)),
+        mul(wide(m_rotationalFriction.y), wide(m_rotationalFriction.y))),
+        mul(wide(m_rotationalFriction.z), wide(m_rotationalFriction.z)));
+    if (quietGreater(frictionSquared, wide(40000.0f)))
+        zero(m_rotationalFriction);
+
+    const Real inertiaScale = wide(*g_inertiaScale);
+    m_inertiaModifier.x = store(mul(wide(m_inertiaModifier.x), inertiaScale));
+    m_inertiaModifier.y = store(mul(wide(m_inertiaModifier.y), inertiaScale));
+    m_inertiaModifier.z = store(mul(wide(m_inertiaModifier.z), inertiaScale));
+    const Vec3 local = m_localAngularSpeed;
+    const auto component = [](const Vec3& value, int axis) {
+        return axis == 0 ? value.x : axis == 1 ? value.y : value.z;
+    };
+    Vec3 delta;
+    for (int axis = 2; axis >= 0; --axis)
+    {
+        const Vec3 projected = projectAngularAxis(wide(local.x), wide(local.y), wide(local.z),
+                                                  matrix + axis * 4, axis == 2, false);
+        const Real scale = div(wide(component(inverse, axis)), wide(component(m_inertiaModifier, axis)));
+        const Real x = mul(wide(projected.x), scale);
+        const Real y = mul(wide(projected.y), scale);
+        const Real z = mul(scale, wide(projected.z));
+        if (axis == 2)
+            delta = Vec3{store(x), store(y), store(z)};
+        else
+            delta = Vec3{store(add(x, wide(delta.x))), store(add(y, wide(delta.y))),
+                         store(add(z, wide(delta.z)))};
+    }
+    addRotationalSpeed(delta);
+
+    // The second pass keeps the force sums live through the dot products. X's
+    // acceleration/friction operands are saved separately; Y/Z reload each pass.
+    const float accelerationX = m_rotationalAcceleration.x;
+    const float frictionX = m_rotationalFriction.x;
+    for (int axis = 2; axis >= 0; --axis)
+    {
+        const Real x = add(wide(accelerationX), wide(frictionX));
+        const Real y = add(wide(m_rotationalFriction.y), wide(m_rotationalAcceleration.y));
+        const Real z = add(wide(m_rotationalFriction.z), wide(m_rotationalAcceleration.z));
+        const Vec3 projected = projectAngularAxis(x, y, z, matrix + axis * 4, true, true);
+        const Real scale = div(mul(wide(dt), wide(component(inverse, axis))),
+                               wide(component(m_inertiaModifier, axis)));
+        const Real dx = mul(wide(projected.x), scale);
+        const Real dy = mul(wide(projected.y), scale);
+        const Real dz = mul(scale, wide(projected.z));
+        if (axis == 2)
+            delta = Vec3{store(dx), store(dy), store(dz)};
+        else
+            delta = Vec3{store(add(dx, wide(delta.x))), store(add(dy, wide(delta.y))),
+                         store(add(dz, wide(delta.z)))};
+    }
+    const Real unscale = div(wide(1), wide(*g_inertiaScale));
+    m_inertiaModifier.x = store(mul(wide(m_inertiaModifier.x), unscale));
+    m_inertiaModifier.y = store(mul(wide(m_inertiaModifier.y), unscale));
+    m_inertiaModifier.z = store(mul(wide(m_inertiaModifier.z), unscale));
+    const Vec3 previous = m_rotationalSpeed;
+    addRotationalSpeed(delta);
+
+    float damping = *g_rotDamping;
+    if (quietGreater(wide(m_underWater), wide(0.050000001f)))
+    {
+        const unsigned cid = L::objectTemplate(m_object)->getClassID();
+        bool heavy = false;
+        if (cid == CID_SimpleObjectTemplate)
+            heavy = quietGreater(wide(static_cast<const SimpleObjectTemplate*>(
+                L::objectTemplate(m_object))->m_floaterMod), wide(0.0099999998f));
+        else if (cid == CID_ParticleTemplate)
+            heavy = quietGreater(wide(static_cast<const ParticleTemplate*>(
+                L::objectTemplate(m_object))->m_floaterMod), wide(0.0099999998f));
+        if (heavy) damping = *g_rotDampingWater;
+    }
+    const Real sx = mul(wide(m_rotationalSpeed.x), wide(damping));
+    const Real sy = mul(wide(m_rotationalSpeed.y), wide(damping));
+    const Real sz = mul(wide(m_rotationalSpeed.z), wide(damping));
+    m_rotationalSpeed = Vec3{store(sx), store(sy), store(sz)};
+    m_angularIntegrationVelocity = Vec3{
+        store(mul(add(sx, wide(previous.x)), wide(0.5f))),
+        store(mul(add(sy, wide(previous.y)), wide(0.5f))),
+        store(mul(wide(0.5f), add(wide(previous.z), sz)))};
+    snapSmall(m_angularIntegrationVelocity);
+
+    const Real x = wide(m_angularIntegrationVelocity.x);
+    const Real squared = add(add(mul(wide(m_angularIntegrationVelocity.y), wide(m_angularIntegrationVelocity.y)),
+                                  mul(x, x)),
+                              mul(wide(m_angularIntegrationVelocity.z), wide(m_angularIntegrationVelocity.z)));
+    if (quietGreater(squared, wide(0.0000010000001f)))
+    {
+        Real root = squareRoot(squared);
+        if (isNaN(root)) root = wide(sqrtf(store(squared)));
+        const Real inverseRoot = div(wide(1), root);
+        const Vec3 axis = {store(mul(x, inverseRoot)),
+                           store(mul(wide(m_angularIntegrationVelocity.y), inverseRoot)),
+                           store(mul(inverseRoot, wide(m_angularIntegrationVelocity.z)))};
+        const float length = store(root); // Spill across the transformation callback.
+        Mat4& transform = const_cast<Mat4&>(getAbsoluteTransformation());
+        const Real angle = mul(mul(wide(length), wide(dt)), wide(57.295776f));
+        const float degrees = store(angle);
+        if (quietGreater(wide(std::fabs(degrees)), wide(1.19209290e-7f)))
+        {
+            Mat4 rotation = Mat4::getIdentity();
+            setRotateAboutLine(rotation, degrees, axis);
+            const Mat4 before = transform;
+            transform.rotMult(before, rotation);
+        }
+        setAbsoluteTransformation(transform);
+    }
+    zero(m_rotationalAcceleration);
+    zero(m_rotationalFriction);
+    m_dwordF4 = 0;
+#else
     if (!m_enabled || m_isPlatformPhysics)                                           // +0x0C, +0x215
         return;
 
@@ -1364,6 +1520,7 @@ void PhysicsNode::updateRotationalPhysics(float dt)
     m_rotationalAcceleration.x = 0.0f; m_rotationalAcceleration.y = 0.0f; m_rotationalAcceleration.z = 0.0f;
     m_rotationalFriction.x = 0.0f;     m_rotationalFriction.y = 0.0f;     m_rotationalFriction.z = 0.0f;
     m_dwordF4 = 0;                                                                   // +0xF4
+#endif
 }
 
 } // namespace world

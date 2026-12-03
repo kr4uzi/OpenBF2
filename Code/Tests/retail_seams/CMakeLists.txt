@@ -112,7 +112,8 @@ add_dependencies(bf2_retail_seams bf2_retail_sampler_fixture)
 # Access-only fixture objects call the archive's real component definitions.
 add_library(bf2_retail_component_fixture STATIC EXCLUDE_FROM_ALL
     ammo_state.cpp weapon_heat.cpp target_state.cpp soldier_deviation_state.cpp multi_fire_state.cpp
-    weapon_recoil_state.cpp follow_state.cpp thrown_state.cpp detonation_state.cpp spawn_height.cpp component_callbacks.cpp)
+    weapon_recoil_state.cpp follow_state.cpp thrown_state.cpp detonation_state.cpp spawn_height.cpp component_callbacks.cpp
+    movement_state.cpp)
 foreach(property COMPILE_DEFINITIONS COMPILE_OPTIONS COMPILE_FEATURES INCLUDE_DIRECTORIES)
     set_property(TARGET bf2_retail_component_fixture PROPERTY ${property}
         $<TARGET_PROPERTY:bf2_engine_objects,${property}>)

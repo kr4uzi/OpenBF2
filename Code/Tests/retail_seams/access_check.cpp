@@ -16,6 +16,7 @@
 #include "laser_target.h"
 #include "sticky_collision.h"
 #include "physics_state.h"
+#include "movement_state.h"
 #include "../../BF2/Physics/BasicPhysicsSystem.h"
 #include "../../BF2/IO/Stream/MemStream.h"
 #include "detonation_math.h"
@@ -162,6 +163,34 @@ struct PhysicsTickProbe : MotionProbe
     bool getIsSleeping() const override { return false; }
     bool getShouldGravityCompensateOnContact() const override { return false; }
 };
+struct PointObjectProbe : dice::hfe::world::Object
+{
+    explicit PointObjectProbe(const dice::hfe::world::IObjectTemplate* t) : Object(t) {}
+    ~PointObjectProbe() { Object::destroy(false); }
+    dice::hfe::Vec3 position{-1,-1,-1};
+    const dice::hfe::Vec3& getAbsolutePosition() const override { return position; }
+    void setAbsolutePosition(const dice::hfe::Vec3& value) override { position=value; }
+};
+struct AngularProbe : dice::hfe::world::PhysicsNode
+{
+    dice::hfe::Vec3 inverse{1,1,1};
+    dice::hfe::Mat4 matrix{};
+    unsigned adds=0;
+    const dice::hfe::Vec3& getInverseInertia() override { return inverse; }
+    const dice::hfe::Mat4& getAbsoluteTransformation() const override { return matrix; }
+    void addRotationalSpeed(const dice::hfe::Vec3& value) override
+    { m_rotationalSpeed.x+=value.x; m_rotationalSpeed.y+=value.y; m_rotationalSpeed.z+=value.z; ++adds; }
+};
+struct GravityProbe : dice::hfe::world::BasicPhysicsSystem
+{
+    dice::hfe::world::PointPhysicsNode* point=nullptr;
+    float getGravity() override
+    {
+        point->setGravityModifier(2);
+        point->setPositionalAcceleration({0,0.5f,0});
+        return 3;
+    }
+};
 }
 
 int main()
@@ -256,6 +285,103 @@ int main()
         check(physicsMotion(node).acceleration.y==2 && !node.getHasContact() && node.getIsInAir() &&
               node.adds==0 && node.positions==0,"rigid-body platform tick retains gravity ordering");
         world::basicPhysicsSystem=previous;
+    }
+    {
+        RandomDistribution distribution{};
+        ProjectileLifetimeFixture environment(0,distribution);
+        PointObjectProbe object(environment.get()->getTemplate());
+        world::PointPhysicsNode node;
+        node.setObject(&object);
+        const float speed=1.0f+std::ldexp(1.0f,-23);
+        setPointMotion(node,{{speed,speed,speed},{0,0,0},{0,0,0},{0,0,0},
+                            {0,0,0},{0,0,0},true,0,1,1,0});
+        // ELF 08362AD6..08362B0E: (1+2^-23)*(1-2^-24)-1 stays live
+        // until the position store, giving 2^-24-2^-47 rather than zero.
+        node.updatePositionalPhysics(1.0f-std::ldexp(1.0f,-24));
+        check(bits(object.position.x)==0x337FFFFEu && bits(object.position.y)==0x337FFFFEu &&
+              bits(object.position.z)==0x337FFFFEu,"point live displacement before position sum");
+        auto state=pointMotion(node);
+        object.position={1,1,1};
+        const float old=std::ldexp(1.0f,-25)*(1.0f+std::ldexp(1.0f,-23));
+        state.previousPosition={old,old,old};
+        setPointMotion(node,state);
+        // ELF 08362B9C..08362BBB multiplies the unrounded differences by 30.
+        node.postFrameUpdate();
+        state=pointMotion(node);
+        check(state.absoluteSpeed.x==30 && state.absoluteSpeed.y==30 && state.absoluteSpeed.z==30,
+              "point measured speed retains differences");
+        GravityProbe system;
+        system.point=&node;
+        IBase* const previous=world::basicPhysicsSystem;
+        world::basicPhysicsSystem=&system;
+        // ELF 08362862..0836286B loads modifier/accumulation after the callback.
+        node.updatePhysics(0);
+        check(pointMotion(node).acceleration.y==6.5f,"point gravity callback precedes field loads");
+        world::RotationalPointPhysicsNode rotational;
+        rotational.setObject(&object);
+        setPointMotion(rotational,{{0,0,0},{0,0,0},{0,0,0},{0,0,0},
+                                   {0,0,0},{0,0,0},true,0,1,1,0});
+        system.point=&rotational;
+        // ELF 08372EAB..08372EB4 uses the same callback/load ordering.
+        rotational.updatePhysics(0);
+        check(pointMotion(rotational).acceleration.y==6.5f,"rotational point gravity callback precedes field loads");
+        world::basicPhysicsSystem=previous;
+    }
+    {
+        world::RotationalPointPhysicsNode node;
+        const float mass=1.5f-std::ldexp(1.0f,-23);
+        setPointMotion(node,{{0,0,0},{0,0,0},{0,0,0},{0,0,0},
+                            {0,0,0},{0,0,0},true,0,mass,1,0});
+        setPointAngularMotion(node,{{0,0,0},{10,0,0},{0,0,0},{-1,-1,-1},{0,0,0},7});
+        // ELF 08373077..083730ED: delta X is 1000.000019868..., whose
+        // float copy is 1000. The live square exceeds 1,000,000 and is rejected.
+        node.updateRotationalPhysics(1);
+        const auto state=pointAngularMotion(node);
+        check(state.speed.x==0 && state.integration.x==0 && state.acceleration.x==0 &&
+              state.counter==0,"rotational point rejects live excessive delta");
+    }
+    {
+        AngularProbe node;
+        Mat4 basis{};
+        basis.m[0]=basis.m[1]=1;
+        // ELF 08360355..08360386 / 08360A44..08360A79: the force dot uses
+        // x=1+2^-30, y=-1, z=0 without narrowing x. Length is 2; result is 2^-31.
+        const auto projected=physicsAngularProjection(
+            bf2x87::add(bf2x87::wide(1),bf2x87::wide(std::ldexp(1.0f,-30))),
+            bf2x87::wide(-1),bf2x87::wide(0),basis,0,true);
+        check(projected.x==std::ldexp(1.0f,-31) && projected.y==std::ldexp(1.0f,-31) &&
+              projected.z==0,"rigid-body projection retains force sum");
+        setPhysicsMotion(node,{{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{1,2,3},true,false});
+        setPhysicsAngularMotion(node,{{0,0,0},{0,0,0},{0,0,0},{0,0,0},{1,1,1},7});
+        node.matrix.m[8]=std::numeric_limits<float>::quiet_NaN();
+        // ELF 0836016A..0836016D and 083603BD..083603C0 take JB on unordered:
+        // the projection divides by the NaN length instead of publishing zero.
+        node.updateRotationalPhysics(0.5f);
+        const auto state=physicsAngularMotion(node);
+        check(node.adds==2 && std::isnan(state.speed.x) && state.counter==0 && state.friction.x==0,
+              "rigid-body unordered axis projects instead of zeroing");
+    }
+    {
+        world::HeightmapEditable terrain;
+        terrain.setSize(3,3);
+        terrain.setBitResolution(8);
+        terrain.setScale({1,2,1});
+        // ELF 0838BF90 loads the original height argument's byte.
+        check(terrain.createHeightData(7),"editable flat grid allocation");
+        const auto* data=static_cast<unsigned char*>(terrainHeightData(terrain));
+        check(data && data[0]==7 && data[8]==7,"editable byte heights use original input");
+        // The shipped destructor does not own this edit-buffer cleanup.
+        delete[] terrainEditBuffer(terrain);
+    }
+    {
+        RandomDistribution distribution{};
+        ProjectileLifetimeFixture environment(0,distribution);
+        world::HeightmapCluster terrain;
+        terrainTileSize(terrain)=std::numeric_limits<float>::quiet_NaN();
+        // ELF 08386EF7/08386F0A: invalid CVTTSS2SI is INT_MIN; IMUL wraps.
+        check(terrain.getHeightmapSize()==std::numeric_limits<int>::min(),"terrain invalid size conversion");
+        terrain.setClusterSize(3);
+        check(terrain.getWorldSize()==std::numeric_limits<int>::min(),"terrain world size low-word multiply");
     }
 #endif
     {

@@ -130,21 +130,26 @@ The `bf2_physics_geometry_check` and `bf2_physics_geometry_native_check` targets
 synthetic stream, geometry and renderer-queue fixtures, including the original ELF and
 native static renderer slot orders. They do not validate gameplay or renderer output.
 
-The dedicated movement arithmetic inventory is selected from the original ia-32 ELF,
-including functions with just one arithmetic instruction. Its [file set](tracks/bf2/physics-arithmetic-files.csv),
+The dedicated movement arithmetic inventory's [file set](tracks/bf2/physics-arithmetic-files.csv),
 [instruction counts](tracks/bf2/physics-arithmetic-selection.csv) and
-[comparison states](tracks/bf2/physics-arithmetic.csv) distinguish selection from comparison.
-There are 3,461 attributed ELF functions in 91 files, including 366 candidates;
-two candidates are compared and corrected, with 364 still not compared.
-Regenerate the selection and file set with `python3 tools/tracks/physics_arithmetic.py
---binary <original-ia32-ELF>`; the ledger supplies file attribution, while instruction counts
-and sizes come from local `objdump` over that image.
-The native dedicated `PhysicsNode::updatePhysics` and `updatePositionalPhysics` arms retain
-the image's live x87 history sums, thresholds, drag areas, gravity accumulation and position
-integration. Windows dedicated and client arithmetic retain their separate implementations.
-`Code/Tests/retail_seams/physics_state.h` exposes motion fields, history rings and live tuning
-values for replay; the fixture checks alone do not establish production movement or retail parity.
-The software extended square root and native libm return carriers remain separate limitations.
+[comparison states](tracks/bf2/physics-arithmetic.csv) cover 3,461 attributed ia-32 ELF functions
+in 91 files, including 366 candidates: 58 compared (17 corrected, 40 equal by structure,
+one differing construction path), 308 not yet compared. Local `objdump` stack-flow triage
+classifies 50 as isolated binary32 operations and 316 as chains or conservative full-comparison
+candidates, including the two previously corrected functions. Regenerate selection with
+`python3 tools/tracks/physics_arithmetic.py --binary <original-ia32-ELF>`; add
+`--triage-table docs/tracks/bf2/physics-arithmetic.csv` to classify every candidate without
+changing its comparison verdict. Native dedicated integration retains live x87 projection,
+inertia, damping, gravity, displacement and rejection arithmetic, stored versus live comparisons
+and unordered branches; Windows dedicated and client arms retain their separate implementations.
+`Code/Tests/retail_seams/physics_state.h` and `movement_state.h` expose raw motion, history,
+tuning and terrain state with [per-class replay contracts](tracks/bf2/retail-seams.csv).
+Isolated corrections retain rope X/Z bits, full translation/ray operations, direct local terrain
+dispatch, invalid integer conversions and the original 8-bit flat-grid input. The mobile
+`SimpleObjectTemplate::setPhysicsNodeComponent` path still repeats `queryImplementation`
+through its split helpers; it is recorded as differing. Fixture checks do not establish
+production movement or retail parity; float return carriers, native libm and software extended
+square root remain limitations, and full replay requires the offline sandbox.
 
 The physics-module manager selectors release and clear the previous singleton before
 calling the class factory; a failed replacement leaves it null. Object intersection

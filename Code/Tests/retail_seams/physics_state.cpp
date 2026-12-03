@@ -1,6 +1,7 @@
 // [TEMP] [CHOSEN, not recovered] Includes the real integrator and its live tuning handles.
 #include "../../BF2/Physics/PhysicsNode.cpp"
 #include "physics_state.h"
+#include "movement_state.h"
 #include "member_access.h"
 using namespace dice::hfe;
 using namespace dice::hfe::world;
@@ -26,6 +27,21 @@ RETAIL_MEMBER(HistoryInitialized, PhysicsNode, bool, m_byte144)
 } }
 namespace retail_seam {
 using namespace access;
+AngularTuning exchangeAngularTuning(const AngularTuning& state)
+{
+    AngularTuning previous{*g_rotDamping, *g_rotDampingWater, *g_inertiaScale};
+    *g_rotDamping=state.damping; *g_rotDampingWater=state.waterDamping;
+    *g_inertiaScale=state.inertiaScale;
+    return previous;
+}
+#if DEDICATED && !defined(_MSC_VER)
+Vec3 physicsAngularProjection(bf2x87::Real x, bf2x87::Real y, bf2x87::Real z,
+                              const Mat4& basis, int axis, bool force)
+{
+    if (axis < 0 || axis > 2) std::abort();
+    return projectAngularAxis(x, y, z, basis.m + 4 * axis, force || axis == 2, force);
+}
+#endif
 void setPhysicsMotion(PhysicsNode& node, const PhysicsMotion& state)
 {
     node.*member(MotionSpeed{})=state.speed;

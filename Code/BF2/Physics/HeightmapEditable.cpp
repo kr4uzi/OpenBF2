@@ -2,6 +2,7 @@
 // Game cluster creation strips the Editable suffix. Source path is attested by __FILE__.
 
 #include "HeightmapEditable.h"
+#include "../Platform/X87Compat.h"
 
 #include <algorithm>
 #include <cmath>
@@ -159,12 +160,23 @@ bool HeightmapEditable::createHeightData(int height)
     if (!m_heightData || !m_editBuffer)
         return false;
 
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0x0838BDB4..0x0838BDDA stores the quotient before CVTTSS2SI.
+    const unsigned short value = static_cast<unsigned short>(
+        bf2x87::toIntTruncate(bf2x87::wide(static_cast<float>(height) / m_scale.y)));
+#else
     const unsigned short value =
         static_cast<unsigned short>(static_cast<int>(static_cast<float>(height) / m_scale.y));
+#endif
     for (int i = 0; i < m_sizeX * m_sizeZ; ++i)
     {
         if (m_bitResolution == 8)
+#if DEDICATED && !defined(_MSC_VER)
+            // ELF 0x0838BF90 takes the original integer's low byte, not the quotient.
+            static_cast<unsigned char*>(m_heightData)[i] = static_cast<unsigned char>(height);
+#else
             static_cast<unsigned char*>(m_heightData)[i] = static_cast<unsigned char>(value);
+#endif
         else if (m_bitResolution == 16)
             static_cast<unsigned short*>(m_heightData)[i] = value;
         else

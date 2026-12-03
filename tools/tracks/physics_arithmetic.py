@@ -34,6 +34,121 @@ CONVERSION = re.compile(r"^(?:cvtt?|vcvtt?)(?:ss|sd|si|usi)2(?:ss|sd|si|usi)(?:l
 INSTRUCTION = re.compile(r"^\s*([0-9a-fA-F]+):\s+(?:(?:[0-9a-fA-F]{2})\s+)+([a-z][a-z0-9]*)\b")
 
 
+def triage(instructions):
+    """Conservatively prove isolated binary32 operations along every local path.
+
+    Stack entries record whether arithmetic has occurred since a memory load.
+    A store without a pop does not erase that fact. Unknown stack effects, joins
+    with different depths and floating returns from calls require full comparison.
+    This classifies precision risk, never source equivalence.
+    """
+    if not instructions:
+        raise ValueError("empty ELF instruction range")
+    by_address = {address: i for i, (address, _, _) in enumerate(instructions)}
+    pending, seen = [(0, ())], {}
+    while pending:
+        index, incoming = pending.pop()
+        if index in seen:
+            if seen[index] != incoming:
+                return "b", f"x87 stack state differs at join {instructions[index][0]:08X}"
+            continue
+        seen[index] = incoming
+        address, op, operands = instructions[index]
+        stack = list(incoming)
+        regs = [int(n or 0) for n in re.findall(r"%st(?:\((\d+)\))?", operands)]
+        def fail(reason):
+            return "b", f"{reason} at {address:08X} ({op})"
+        try:
+            if op in ("flds", "fldl", "fldt", "filds", "fildl", "fildll", "fldz", "fld1", "fldpi", "fldl2e", "fldl2t", "fldln2", "fldlg2"):
+                stack.insert(0, False)
+            elif op == "fld":
+                stack.insert(0, stack[regs[0]])
+            elif op == "fxch":
+                n = regs[0] if regs else 1
+                stack[0], stack[n] = stack[n], stack[0]
+            elif op in ("fst", "fstp"):
+                stack[regs[0]] = stack[0]
+                if op == "fstp": stack.pop(0)
+            elif op.startswith(("fsts", "fstps", "fstpl", "fstpt", "fstl", "fstt", "fist")):
+                if not stack: return fail("unmodelled floating call return or stack underflow")
+                if stack[0] and not op.startswith(("fsts", "fstps")):
+                    return fail("arithmetic reaches a non-binary32 store")
+                if op.startswith(("fstp", "fistp")): stack.pop(0)
+            elif ARITHMETIC.fullmatch(op) or op in SPECIAL:
+                used = list(set([0] + regs))
+                if op == "fpatan": used = [0, 1]
+                if any(stack[n] for n in used):
+                    return fail("arithmetic consumes a live arithmetic result")
+                if op.endswith("p") and len(regs) != 2:
+                    return fail("implicit popping arithmetic operands require comparison")
+                dest = 1 if op == "fpatan" else regs[-1] if len(regs) == 2 else 0
+                stack[dest] = True
+                if op.endswith("p") or op == "fpatan": stack.pop(0)
+            elif op.startswith(("fcom", "fucom", "ftst")):
+                used = [0, 1] if op in ("fcompp", "fucompp") else list(set([0] + regs))
+                if any(stack[n] for n in used):
+                    return fail("comparison consumes a live arithmetic result")
+                if op in ("fcompp", "fucompp"): stack.pop(0); stack.pop(0)
+                elif op in ("fcomp", "fcomps", "fcompl", "fucomp", "fcomip", "fucomip", "fcompi", "fucompi"): stack.pop(0)
+            elif op in ("fabs", "fchs"):
+                stack[0] = stack[0]
+            elif op.startswith("f") and op not in ("fnstsw", "fstsw", "fnstcw", "fstcw", "fldcw", "fwait", "fnclex", "fclex", "fnop"):
+                return fail("unmodelled x87 instruction")
+            elif op.startswith("call") and stack:
+                return fail("x87 value live across call")
+            elif op.startswith("ret"):
+                if any(stack): return fail("live arithmetic return")
+                continue
+        except IndexError:
+            return fail("unmodelled floating call return or stack underflow")
+        outgoing = tuple(stack)
+        if op.startswith("j"):
+            target = re.match(r"(?:0x)?([0-9a-fA-F]+)\b", operands)
+            if not target or int(target[1], 16) not in by_address:
+                return fail("nonlocal or indirect branch")
+            pending.append((by_address[int(target[1], 16)], outgoing))
+            if op.startswith("jmp"): continue
+        if index + 1 < len(instructions): pending.append((index + 1, outgoing))
+    return "a", "Every modelled arithmetic result is stored to binary32 before reuse; comparisons/conversions use loaded values; no live arithmetic crosses calls or returns."
+
+
+def triage_table(binary, table, selection, sequences=None):
+    """Extract every candidate range once, preserving existing comparison states."""
+    import bisect
+    disassembly = subprocess.check_output(["objdump", "-d", str(binary)], text=True)
+    instructions = []
+    for line in disassembly.splitlines():
+        match = INSTRUCTION.match(line)
+        if match:
+            instructions.append((int(match[1], 16), match[2], line[match.end():].strip()))
+    addresses = [instruction[0] for instruction in instructions]
+    with selection.open(newline="") as stream:
+        sizes = {row["elf_address"]: int(row["size"]) for row in csv.DictReader(stream)}
+    with table.open(newline="") as stream:
+        reader = csv.DictReader(stream)
+        fields, rows = list(reader.fieldnames), list(reader)
+    for field in ("triage_class", "triage_reason"):
+        if field not in fields: fields.append(field)
+    extracted = []
+    for row in rows:
+        start = int(row["elf_address"], 16)
+        begin = bisect.bisect_left(addresses, start)
+        end = bisect.bisect_left(addresses, start + sizes[row["elf_address"]])
+        body = instructions[begin:end]
+        row["triage_class"], row["triage_reason"] = triage(body)
+        extracted.append(dict(function=row["function"], elf_address=row["elf_address"],
+                              instructions=body,
+                              x87=[item for item in body if item[1].startswith("f")]))
+    with table.open("w", newline="") as stream:
+        writer = csv.DictWriter(stream, fieldnames=fields, lineterminator="\n")
+        writer.writeheader(); writer.writerows(rows)
+    if sequences:
+        import json
+        sequences.write_text(json.dumps(extracted, indent=2) + "\n")
+    from collections import Counter
+    print(dict(Counter(row["triage_class"] for row in rows)))
+
+
 def in_scope(file):
     return file.startswith("Code/BF2/Physics/") or (
         file.startswith("Code/BF2/Game/Objects/") and
@@ -113,7 +228,13 @@ def main():
     parser.add_argument("--ledger", type=Path, default=ROOT / "docs/tracks/bf2/ledger.csv")
     parser.add_argument("--output", type=Path, default=ROOT / "docs/tracks/bf2/physics-arithmetic-selection.csv")
     parser.add_argument("--files-output", type=Path, default=ROOT / "docs/tracks/bf2/physics-arithmetic-files.csv")
+    parser.add_argument("--triage-table", type=Path,
+                        help="classify the comparison table instead of regenerating selection")
+    parser.add_argument("--sequences", type=Path, help="optional scratch JSON of extracted instructions")
     args = parser.parse_args()
+    if args.triage_table:
+        triage_table(args.binary, args.triage_table, args.output, args.sequences)
+        return
     with args.ledger.open(newline="") as stream: rows = inventory(args.binary, csv.DictReader(stream))
     with args.output.open("w", newline="") as stream:
         writer = csv.DictWriter(stream, fieldnames=list(rows[0]), lineterminator="\n")
