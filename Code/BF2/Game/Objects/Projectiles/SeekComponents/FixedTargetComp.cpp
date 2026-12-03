@@ -1,6 +1,7 @@
 // Delayed weak-target tracking for artillery projectiles.
 
 #include "FixedTargetComp.h"
+#include "../../TickConversion.h"
 
 #include <cstdlib>
 #include <new>
@@ -224,8 +225,9 @@ void* FixedTargetCompTemplate::queryImplementation(unsigned int classId)
 
 void FixedTargetCompTemplate::setTrackingDelay(float seconds)
 {
+    // ELF 0x082935a0: FISTPLL truncates the live product.
     m_trackingDelay = seconds;
-    m_trackingDelayTick = static_cast<int>(seconds * 30.0f);
+    m_trackingDelayTick = tick_conversion::unspilled(seconds);
 }
 
 bool FixedTargetCompTemplate::makeScript(io::IStream* stream)

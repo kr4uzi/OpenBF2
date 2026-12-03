@@ -256,7 +256,8 @@ BF2_CONSOLE_METHOD_0_1_RET_STATIC_ACTIVE(printScript, objectTemplateAdm.printObj
                                          std::string, true, world::IObject_ptrproxy,
                                          world::objectManager->getActiveObject(), kToolObjectConsoleTag)
 
-// Object.listObjectsOfTemplate (ELF ConsoleClass195 at 0xac7660, executor 0xac7560): every grid
+// Object.listObjectsOfTemplate (ELF ConsoleClass137, instance 0x08B1F480,
+// executor 0x08805120): every grid
 // object whose template pointer matches the named or active template, one row per line.
 BF2_CONSOLE_METHOD_0_1_RET_STATIC_ACTIVE(listObjectsOfTemplate, objectTemplateAdm.listObjectsOfTemplate,
                                          std::string, true, world::IObjectTemplate_ptrproxy,

@@ -341,9 +341,20 @@ bool DefaultPenetrateComp::penetrate(IObject* target, const Vec3& direction,
     outPosition = exit;
 
     // The remaining time-to-live, posted to the object manager as TemplateMessage 29.
-    const float remaining = timeScale * damageScale +
-        static_cast<GenericProjectile*>(projectile)->getWorldLaunchTime() -
-        static_cast<float>(WorldPref::getWorldTime());
+    // ELF 0x0829AEB6..0x0829AEE8: the product stays extended through
+    // the addition. PE client 0x00619F94..0x00619FB7 / dedicated
+    // 0x005B93C4..0x005B93E7 retain it at their own precision as well.
+    const float total = projectile_frame::store(projectile_frame::add(
+        projectile_frame::mul(projectile_frame::Real(timeScale),
+                              projectile_frame::Real(damageScale)),
+        projectile_frame::Real(static_cast<GenericProjectile*>(projectile)->getWorldLaunchTime())));
+#if DEDICATED && !defined(_MSC_VER)
+    const float remaining = bf2x87::store(bf2x87::sub(bf2x87::wide(total),
+        bf2x87::wide(static_cast<float>(WorldPref::getWorldTime()))));
+#else
+    // Both PE images subtract the unspilled double world-time return.
+    const float remaining = static_cast<float>(static_cast<double>(total) - WorldPref::getWorldTime());
+#endif
     objectManager->postMessage(projectile, static_cast<TemplateMessage>(29), remaining);
 
     outTime = static_cast<float>(g_system->getExactTime());

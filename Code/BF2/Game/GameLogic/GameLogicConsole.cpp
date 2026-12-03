@@ -81,48 +81,10 @@ void combatAreaManagerAddVehicleTimer(world::VehicleCategory category, float sec
 
 // `CombatArea` - ConsoleClass294..311, bases ds:0x8ACF580..0x8ACFDC0. Defaults at 0x8529B3F.
 
-// ConsoleClass294 - exec 0x854BA90, isObjectActive 0x854B760. Find-or-create, then make active.
-
-// ConsoleClass295 - exec 0x854BC80, isObjectActive 0x854BB60. argc exactly 0.
-
-// ConsoleClass296 - exec 0x854C040, isObjectActive 0x854BD10.
-// A name that matches nothing clears THE cursor; see CombatAreaManager::setActiveCombatArea.
-
-// ConsoleClass297 - exec 0x854C460, isObjectActive 0x854C340. argc exactly 0, returns std::string.
-
-// the eight property rows, every one gated on the cursor
-// ConsoleClass304 - exec 0x854C9F0. +0x30, the AI layer. Constructor default 1.
-
-// ConsoleClass305 - exec 0x854CF60. +0x1C, 0 = any team.
-
-// ConsoleClass306 - exec 0x854D540. +0x04 / +0x08.
-
-// ConsoleClass307 - exec 0x854DB50. +0x0C / +0x10.
-
-// ConsoleClass308 - exec 0x854E0D0. +0x20, a byte. This is the exclusion flag: isPlayerInside runs
-// the inclusions first and the exclusions second, and being inside an exclusion clears the result.
-
-// ConsoleClass309 - exec 0x854E640. +0x14, the vehicle-category filter. 4 = all, 5 = 2 and 3.
-
-// ConsoleClass310 - exec 0x854EB90. +0x21, a byte, and the field directly beside `inverted` - see
-// the width note in CombatArea.h. It is the AI's filter: getAiCombatAreas copies out only the
-// areas whose byte is set.
-
-// ConsoleClass311 - exec 0x854EF90, isObjectActive 0x854EC50. argc exactly 1, void, takes a Vec2.
 
 // `CombatAreaManager` - ConsoleClass314..318, bases ds:0x8ACFE80..0x8AD0180. Defaults at 0x8528DCB.
 // Every row here guards on the manager, never on the cursor.
 
-// Set-only console method. Enables authored combat areas; disabled mode uses
-// heightmap bounds instead.
-
-// ConsoleClass315 - exec 0x854F8C0, isObjectActive 0x854F400. argc exactly 2. Writes the +0x1C map.
-
-// ConsoleClass316 - exec 0x854FE20, isObjectActive 0x854F960. argc exactly 2. Writes the +0x28 map.
-
-// ConsoleClass317 - exec 0x8550350. SET writes +0x18 directly; GET calls getDamage(NULL).
-
-// ConsoleClass318 - exec 0x85508A0. SET writes +0x14 directly; GET calls getTimeAllowedOutside(NULL).
 
 std::list<ConsoleObject*>& combatAreaConsoleObjects()
 {
@@ -131,8 +93,6 @@ std::list<ConsoleObject*>& combatAreaConsoleObjects()
 
 } // namespace hfe
 } // namespace dice
-
-// ELF 0x0852712F: final defaults of this original TU.
 
 
 // GameLogic console bindings used by level scripts. The object name is normalized
@@ -711,91 +671,15 @@ std::string gameLogicPlayerMoveTo(const Vec3& position)
 } // namespace hfe
 } // namespace dice
 
-// ELF 0x0852712F: final defaults of this original TU.
 
 // Registration order follows the original ELF list instances.
 namespace dice { namespace hfe {
 
-// ELF ConsoleClass137 0x08531560 / BF2.exe 0x43785F; access 1, server-setting gate.
-
-// ConsoleClass142
-
-// PE executors 0x414C00/0x415D40/0x415EF0/0x4160A0: argc 1 calls the virtual setter, argc 0
-// calls the virtual getter and publishes the float return value.
-
-// ELF ConsoleClass144 0x08532270 / BF2.exe 0x437B1B; isServer is a virtual query,
-// unlike the GSIsServer setting used by togglePause and the server field properties.
-
-// ELF ConsoleClass147 0x08532440 / BF2.exe 0x437B89.
-
-// ELF ConsoleClass155 0x085346F0 / BF2.exe 0x438303.
-
-// ELF ConsoleClass156 0x8534C40 / PE executor 0x4383FF. The write arm calls the nonvirtual
-// GameLogic::setEnableVoHelp; the read arm dispatches IGameLogic +0x22C.
-
-// ELF ConsoleClass160/161 0x085361C0 / 0x08536740; BF2.exe 0x438840 / 0x43894F.
-
-// Commander vehicle-drop commands. The mixed dynamic flags are shipped behavior: the getter
-// stores a return value and is dynamic, while the four mutation-only methods are not.
-
-// Adds a vehicle template to the no-vehicles omission list. Matching spawners use
-// the dummy template when the server setting or game mode disables vehicles.
-
-// ConsoleClass171 - exec 0x8538DE0, isObjectActive 0x8538920, argc exactly 2, returns void.
-// Unlike the four return-valued adders below, its PE/ELF constructor stores m_isDynamic=false.
-
-// ConsoleClass172 - exec 0x8539390, isObjectActive 0x8539060, argc exactly 1, returns int.
-
-// ConsoleClass173 - exec 0x853A170, isObjectActive 0x8539650, argc 3..5, returns int.
-
-// ConsoleClass174 - exec 0x853ABC0, isObjectActive 0x853A680, argc exactly 2, returns int.
-
-// ConsoleClass175 - exec 0x853B400, isObjectActive 0x853AEC0, argc exactly 2, returns int.
 
 namespace {  }
-// BF2.exe 0x439EB2 / 0x439F31: same gate, one string argument and int result.
 
 namespace {  }
-// ELF ConsoleClass181 0x0853D310 / BF2.exe 0x43A2C4.
 
-// BF2.exe 0x43A422 / 0x43A53C / 0x43B9BC; gate 0x43C019 resolves the
-// GSIsServer receiver (0x437813). Dedicated executors 0x418C30 / 0x418DF0 / 0x41ADA0.
-
-// ELF ConsoleClass190/191 0x0853E0E0 / 0x0853E610; BF2.exe 0x43A635 / 0x43A71E.
-
-// ConsoleClass195 - exec 0x419710, gate 0x418D60 (GSIsServer && gameLogic), argc exactly 1,
-// returns void. Only caller of ServerGameLogic::createObject.
-
-// ELF ConsoleClass196..198 0x0853FED0 / 0x08540590 / 0x08540C40;
-// BF2.exe 0x43AC89 / 0x43ADA2 / 0x43AEAA. The latter two access raw bool fields.
-
-// ELF ConsoleClass200 0x08541630 / BF2.exe 0x43B0F2.
-
-// ConsoleClass201/202 - exec 0x88F7C0 / 0x88F620, 0 args, dynamic, return Vec3; active only while
-// GSIsServer is set. The setter above uses the plain gameLogic check instead.
-
-// ELF ConsoleClass204 0x08542AC0 / BF2.exe 0x43B4AA.
-
-// ELF ConsoleClass209 0x08543F10 / BF2.exe 0x43B8D6.
-
-// ELF ConsoleClass211/212 0x08544B00 / 0x085450D0; BF2.exe 0x43BAA9 / 0x43BBB8.
-
-// Client PE ctor 0x0043BCF0, executor 0x0043BD43, gate 0x004390AB; dedicated executor
-// 0x0041B350: zero arguments, virtual float getter, active while gameLogic is live.
-
-// ELF ConsoleClass216 0x08546380 / BF2.exe 0x43BF75.
-
-// ELF ConsoleClass220/221 0x08547630 / 0x08547CE0; BF2.exe 0x43C225 / 0x43C32F.
-// roundNr exposes a one-based view of the update path's completed-round counter.
-
-// BF2.exe 0x43C382 / 0x43C3FF: dynamic string property, gated only by gameLogic.
-
-// ELF ConsoleClass255..257 0x085489A0 / 0x08548F60 / 0x08549530;
-// BF2.exe 0x43C5C2 / 0x43C6F7 / 0x43C82C. Team writes pass false to setTeam.
-
-// BF2.exe 0x43CA45 / 0x43CD6F, shared active-player predicate 0x43C555.
-
-// ELF ConsoleClass260 0x0854A520 / BF2.exe 0x43CC2B.
 
 } } // namespace dice::hfe
 
@@ -950,8 +834,6 @@ std::list<ConsoleObject*>& banListConsoleObjects()
 
 } // namespace hfe
 } // namespace dice
-
-// ELF 0x0852712F: final defaults of this original TU.
 
 
 // Static declarations retain the original list order in every image.

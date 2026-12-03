@@ -317,22 +317,6 @@ static BF2_CC_NAME BF2_CC_INSTANCE;                                             
 // below. The ELF dispatcher at 0x87ABCF4 proves that order. Registration order below is the PE
 // initializer table's (VA, not file offsets), slot by slot from 0x82AC74 to 0x82AD8C.
 
-// > ctor 0x4CE930 / executor 0x4CE9C0. Method, not a property: argc 0 only, bool reply.
-
-// Saves server settings and returns whether the write succeeded.
-
-// > ctor 0x4CEB10 / executor 0x4CEC00. Raw std::string both ways, no side effect: this
-// only names the file a later sv.load would run, it does not run it.
-
-// serverName: 0x82AC80 -> ctor 0x4CED40; ELF registration 0x87B202F, executor 0x87BCA40.
-
-// password: 0x82AC84 -> ctor 0x4CEF80 / executor 0x4CF0F0. Status-string family. GET streams the
-// RAW field through the executor's own ostringstream (helper PE 0x4CF1F0) - it does NOT call
-// getPassword(), so the console shows a ranked server's configured password even though every
-// other consumer, including io::NetServer, receives the empty string.
-
-// internet: 0x82AC88 -> ctor 0x4CF240 / executor 0x4CF390. Type 0, argc 0..1;
-// SET returns setInternet's status string, GET reads the raw field.
 
 // Internet-server connection-type ceiling; the LAN path ignores it.
 // BF2.exe 0x42A573 converts even when extraction fails; 0x42A5C0 snapshots the
@@ -387,132 +371,14 @@ private:
 };
 }
 
-// welcomeMessage: 0x82AC90 -> ctor 0x4CF6F0 / executor 0x4CF7E0. SET calls setWelcomeMessage, which
-// publishes into ServerInfo's welcome list (truncating to 256 chars) before storing the untruncated
-// text here - so GET can return a longer string than the browser ever sees.
-
-// serverIP: ConsoleClass656. ELF registration 0x87B1A1C / executor 0x87BEDE0;
-// PE slot 0x82AC94 -> ctor 0x4CF920 / executor 0x4CFA10. String field +0x1C ELF / +0x7C PE.
-// Empty still means INADDR_ANY. No address validation or live-listener rebind is performed.
-
-// serverPort: ConsoleClass657, 0x82AC98 -> ctor 0x4CFB60 / executor 0x4CFCB0. Status-string family.
-// It configures the stored port only: GameServer reads m_serverPort
-// when it builds the listener, so a SET after startServer is refused by the setter's own
-// running-server gate rather than rebinding anything, and CLI `+port` still wins where it is used.
-
-// SET updates ServerInfo and marks it dirty; GET reads the stored setting directly.
-
-// The other three mirror-and-dirty view flags, 0x82ACA0 / 0x82ACA4 / 0x82ACA8 ->
-// ctors 0x4CFFE0 / 0x4D01F0 / 0x4D0400, executors 0x4D0130 / 0x4D0340 / 0x4D0550. Same shape as
-// allowFreeCam in both ports: setter on SET, stored setting on GET.
-
-// maxPlayers: ConsoleClass665, PE slot 0x82ACAC -> ctor 0x4D0610; ELF executor 0x87C1370.
-// Type 0 with argc 0..1 and std::string reply. GET bypasses the effective ranked getter.
-
-// numReservedSlots: ConsoleClass666, 0x82ACB0 -> ctor 0x4D0880 / executor 0x4D09D0 (GET helper
-// ). Status-string family. The setter caps the request at getMaxPlayers()/4, and because
-// getMaxPlayers has a ranked floor of 16 the effective cap on a ranked server is never below 4.
-
-// numPlayersNeededToStart: ConsoleClass668, PE slot 0x82ACB4 -> ctor 0x4D0AF0 / exec 0x4D0C40;
-// ELF registration 0x87B109A / executor 0x87C22A0. Retail SET is a raw field write; GET uses
-// the effective ranked getter. The helper keeps that raw write.
-
-// > ctor 0x4D0CE0 / executor 0x4D0E30. Raw float both ways, no clamp and no accessor -
-// the value is bit-copied out of the argument static exactly as the executor does it.
-
-// > ctor 0x4D0EE0 / executor 0x4D1030. Raw int both ways.
-
-// > ctor 0x4D10D0 / executor 0x4D1220. SET goes through setEndDelay, whose floor of 10
-// is why a config asking for less still ends rounds at ten seconds. GET shows the stored value,
-// so a `sv.endDelay 5` followed by a read reports 10 - the clamp is visible from the console.
-
-//  / 0x82ACC8 -> ctors 0x4D12C0 / 0x4D14D0, executors 0x4D1410 / 0x4D1620. Ranked-override
-// getters on GET (15.0f each while ranked), raw field writes on SET.
-
-// > ctor 0x4D16E0 / executor 0x4D1830. setEndOfRoundDelay clamps to [15, 30] - the only
-// two-sided clamp among the delay setters.
-
-// > ctor 0x4D18D0 / executor 0x4D1A20. getTicketRatio returns 100 while ranked.
-
-// > ctor 0x4D1AC0 / executor 0x4D1C10. Raw int both ways.
-
-// > ctor 0x4D1CB0 / executor 0x4D1E00. THE only sv.* property that reaches THE live
-// round: setTimeLimit floors at zero, shifts the round's end tick by 30 * delta while playing, and
-// broadcasts a BeginRoundEvent so connected clients re-sync their countdown. GET is the raw field.
-
-// > ctor 0x4D1EA0 / executor 0x4D1FF0. Raw int both ways - no round-side effect, unlike
-// its neighbour.
-
-// The four friendly-fire percentages, 0x82ACE0..0x82ACEC -> ctors 0x4D2090 / 0x4D2290 / 0x4D2490 /
-// executors 0x4D21E0 / 0x4D23E0 / 0x4D25E0 / 0x4D27E0. No setters exist; the [0, 100]
-// clamp lives in the generated executor itself and all four are byte-identical bar the offset.
-
-//  / 0x82ACF4 -> ctors 0x4D2890 / 0x4D2A80, executors 0x4D29E0 / 0x4D2BD0. Raw both ways:
-// neither the enable flag nor the kick threshold is mirrored into ServerInfo.
-
-// > ctor 0x4D2C70 / executor 0x4D2DC0. The console name says ByDefault and the field is
-// m_tkPunishDefault; the setter mirrors it into ServerInfo and marks the block dirty.
-
-// > ctor 0x4D2E80 / executor 0x4D2FD0. setVotingEnabled is the one mirror that
-// normalises its byte (setnz) before publishing it.
-
-//  / 0x82AD04 -> ctors 0x4D3090 / 0x4D3280, executors 0x4D31E0 / 0x4D33D0. Raw both ways.
-
-// > ctor 0x4D3470 / executor 0x4D35C0. Mirror-and-dirty.
-
-// voipEnabled: PE slot 0x82AD0C -> ctor 0x4D3680 / executor 0x4D37D0; direct bool field. The rest
-// of the VoIP block (0x82AD10..0x82AD28) is raw both ways too - not one of them has a setter, so
-// none of them is mirrored into ServerInfo or refused while the server runs.
-
-// gameSpyPort: ConsoleClass705. ELF registration 0x87AED8B / executor 0x87CD540;
-// PE slot 0x82AD2C -> ctor 0x4D46D0 / executor 0x4D4820. Signed int +0xA8 ELF / +0x168 PE.
-// No range, narrowing, dirty notification or running-state guard belongs to this binding.
-
-// > ctor 0x4D48C0 / executor 0x4D4A10. Raw bool.
-
-// interfaceIP: ConsoleClass707. ELF registration 0x87AEB24 / executor 0x87CE1A0;
-// PE slot 0x82AD34 -> ctor 0x4D4AB0 / executor 0x4D4BA0. String +0xA4 ELF / +0x14C PE.
-// GameSpyBackend copies it when constructed; a later SET does not rebind the existing socket.
-
-//  / 0x82AD3C -> ctors 0x4D4CF0 / 0x4D4EF0, executors 0x4D4E40 / 0x4D5040. Raw both ways.
-
-// > ctor 0x4D50E0 / executor 0x4D5230. getTeamRatioPercent returns 100.0f while ranked.
-
-// The coop trio, 0x82AD44 / 0x82AD48 / 0x82AD4C -> ctors 0x4D52F0 / 0x4D5500 / 0x4D56F0,
-// executors 0x4D5440 / 0x4D5650 / 0x4D5840. All three GET through ranked-overriding accessors
-// (50.0f / 16 / 50.0f while ranked). The two floats clamp in the binding; the count has a real
-// setter which clamps to [1, 48] and republishes into the "GeneralSettings" singleton.
-
-// noVehicles: ConsoleClass718, 0x82AD50 -> ctor 0x4D5900 / executor 0x4D5A50. Declared "float",
-// means bool, and swallows its setter's refusal string - see svNoVehiclesSet above.
-
-// The demo block, 0x82AD54..0x82AD64 -> ctors 0x4D5B10 / 0x4D5D00 / 0x4D5F80 / 0x4D61C0 / 0x4D6400.
-// Raw except demoQuality, whose executor clamps to [1, 10] the same way the friendly-fire four do.
-
-// ..0x82AD74 -> ctors 0x4D6610 / 0x4D6850 / 0x4D6A90 / 0x4D6CD0. Raw std::string both ways.
-
-// The radio spam limits, 0x82AD78..0x82AD80 -> ctors 0x4D6F10 / 0x4D7100 / 0x4D72F0. All three go
-// through mirror-and-dirty setters; all three GET the stored field. The console property is
-// spelled radioBlockedDurationTime while the field it reaches is m_radioBlockedDuration.
-
-//  / 0x82AD88 -> ctors 0x4D74E0 / 0x4D76D0, executors 0x4D7630 / 0x4D7820. Both GET through
-// compound accessors and SET raw: getUseGlobalRank is `ranked && internet && field`, and
-// getUseGlobalUnlocks is `ranked || (internet && field)`. So on a LAN server both report false (rank)
-// and false (unlocks) whatever the config said, and the console shows that rather than the setting.
-
-// > ctor 0x4D78C0 / executor 0x4D7A10. Its setter mirrors into ServerInfo but is the
-// ONE mirror in the class that does NOT mark the block dirty - reproduced, not fixed.
 
 // access 2 begins only here: PE slot 0x82AD90 -> 0x761AC0, ELF 0x87ACFCB. Two bindings, then the
 // table moves on to `maplist` at 0x82AD9C.
 
-// ranked: PE slot 0x82AD94 -> ctor 0x4D7AD0 / executor 0x4D7C20; ELF executor 0x87D7080.
-// The property uses the effective ranked getter and the recovered gated setter.
 
-// punkBuster: PE slot 0x82AD98 -> ctor 0x4D7CE0 / executor 0x4D7E30. SET writes the raw field;
-// GET also considers internet/ranked through getSvPunkBuster().
-
-// Handed to the console registry by ModuleGame::init, the way the original registers 0x8B1704C.
+// Compatibility accessor: aliases the entire ModuleGame list, as do every
+// other *ConsoleObjects accessor in this TU. Register moduleGameConsoleObjects
+// once; registering two aliases would duplicate every binding.
 ConsoleObjectList& serverSettingsConsoleObjects()
 {
     return consoleBindingList(kSvConsoleTag);
@@ -520,8 +386,6 @@ ConsoleObjectList& serverSettingsConsoleObjects()
 
 } // namespace hfe
 } // namespace dice
-
-// ELF 0x087ACBB7: final defaults of this original TU.
 
 
 // Client console bindings for renderer.listScreenModes and renderer.screenMode.
@@ -540,8 +404,7 @@ namespace hfe {
 
 namespace {
 
-// Stands in for the original's file-scope list (ELF 0x8B1704C, shared with maplist and sv, whose
-// tree halves keep their own tags too). ModuleGame::init must register it - see the accessor below.
+// The shared ModuleGame list retains this internal key for all its bindings.
 const char* const kBF2RenderConsoleTag = "menu.swiffHost";
 
 // ConsoleClass607's target, read from the PE executor 0x428CFB: `if (argCount == 0)
@@ -572,17 +435,13 @@ void rendererSetScreenMode(int index) { static_cast<BF2Render*>(0)->setDisplayMo
 // Builds the renderer's mode list when a renderer exists. The original listing
 // output is compiled out, so this zero-argument command prints nothing.
 #if DEDICATED
-// ELF 0x087B7040 / 0x087B73B0: both active predicates return false.
 
 #else
 
-// Gets or selects the renderer's display-mode index. An out-of-range write is fatal;
-// 1 is the initial unselected value, not a valid mode to set.
 
 #endif
 
-// Handed to the console registry by ModuleGame::init / close (Core/ModuleRegistry.cpp) beside the
-// other halves of the 0x8B1704C list in both images.
+// Compatibility alias of moduleGameConsoleObjects; do not register separately.
 ConsoleObjectList& bf2RenderConsoleObjects()
 {
     return consoleBindingList(kBF2RenderConsoleTag);
@@ -590,8 +449,6 @@ ConsoleObjectList& bf2RenderConsoleObjects()
 
 } // namespace hfe
 } // namespace dice
-
-// ELF 0x087ACBB7: final defaults of this original TU.
 
 
 // The maplist console object: append, list and currentMap. Entry insertion still obeys
@@ -682,7 +539,7 @@ void mapListSetConfigFile(const std::string& path)
 
 // SetConsoleClassDefaults("maplist", 1, 0) - see the header block for where both values are read.
 
-// Handed to the console registry by ModuleGame::init, the way the original registers its own list.
+// Compatibility alias of moduleGameConsoleObjects; do not register separately.
 ConsoleObjectList& mapListConsoleObjects()
 {
     return consoleBindingList(kMapListConsoleTag);
@@ -694,21 +551,6 @@ ConsoleObjectList& mapListConsoleObjects()
 // Registration order follows the original ELF list instances.
 namespace dice { namespace hfe {
 
-// maplist.load runs through the write receiver, maplist.save through the read receiver,
-// matching the shipped executors' gates.
-
-// maplist.configFile - set or read the rotation filename.
-
-// maplist.mapCount - entry count, gated on the read receiver.
-
-// maplist.clear - empties the rotation through the write receiver.
-
-// maplist.remove - drops an entry by index; success is reported as 1.
-
-// mapList.append takes a map, mode, and optional size, returning success.
-// Omitting the size records zero; it does not select a default map size.
-
-// maplist.insert - index, map, mode and optional size; the size defaults to zero.
 
 } } // namespace dice::hfe
 
@@ -727,9 +569,6 @@ namespace { const char* const kModuleGameConsoleTag = "menu.swiffHost"; }
 // parsers 0x4CCF80/0x4CD170/0x4CD360, executors 0x4CCF10/0x4CD210/0x4CD3C0.
 // Both images dispatch directly through game; their shared gate tests only that pointer.
 
-// ELF ConsoleClass590..593 executors 0x087B5310 / 0x087B5690 / 0x087B5850 /
-// 0x087B5BC0; BF2.exe 0x42862C / 0x42870E / 0x428784 / 0x428860.
-// Static, void commands; the shared gate tests only the global game pointer.
 
 namespace {
 // The executor copies the name before passing it by reference to the game.
@@ -743,7 +582,6 @@ void squadChangeSquadName(std::string name, bool flag)
 // converter 0x429A14; dedicated PE 0x4CD740/0x4CD9E0/0x4CE520.
 // Every accepted arity passes nine strings by value, padding omitted arguments empty.
 
-// ELF ConsoleClass624 executor 0x087B7A20; BF2.exe 0x428E79.
 
 namespace {
 class PythonSendCommandConsole : public ConsoleObjectBaseImpl
@@ -806,7 +644,6 @@ ConsoleObjectList& moduleGameConsoleObjects()
     return consoleBindingList(kModuleGameConsoleTag);
 }
 
-// ELF 0x087ACBB7: final defaults of the original Game/Module.cpp TU.
 
 } }
 
@@ -1144,9 +981,7 @@ void consoleGlobalSetNamePrefix(const std::string& value)  { globalSettings()->s
 // : SetConsoleClassDefaults("GlobalSettings", access 1, category 0). Both objects share
 // one binding list, as HeightmapConsole.cpp's pair does, so one registration covers them.
 
-// Handed to the console registry by ModuleGame::init (Core/ModuleRegistry.cpp), which is the module
-// that registers the LocalProfileManager class and singleton in the first place. The list carries
-// both objects.
+// Compatibility alias of moduleGameConsoleObjects; do not register separately.
 ConsoleObjectList& localProfileConsoleObjects()
 {
     return consoleBindingList(kLocalProfileConsoleTag);
@@ -1898,8 +1733,7 @@ void gameServerSetNoVehicles(float value)
 
 // setNoVehicles: ctor 428473, exec 428531 -> +0x1B4, conv 4284E4
 
-// Handed to the console registry by ModuleGame::init / close (Core/ModuleRegistry.cpp), beside the
-// other slices of the 0x98913C list, under `#if !DEDICATED`.
+// Compatibility alias of moduleGameConsoleObjects; do not register separately.
 ConsoleObjectList& settingsConsoleObjects()
 {
     return consoleBindingList(kSettingsConsoleTag);

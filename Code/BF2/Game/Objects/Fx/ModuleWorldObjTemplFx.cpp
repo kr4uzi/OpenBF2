@@ -109,12 +109,6 @@ void decalSetAnimationFrameHeightRelative(float height)
 // _ZN...8setColorERKNS0_4Vec3E).
 typedef Math::Vec3 Vec3ColorFloat;
 
-// ELF ConsoleClass83, executor 0x086C9D40: EnvMapTemplate's accessor pair.
-
-// the Emitter block
-// Every Emitter row below is a dynamic, zero-or-one-argument property. Distribution fields are
-// assigned whole; these console executors deliberately do not invoke the separate clipping setter
-// methods.
 
 namespace {
 // [CHOSEN] class spelling, recovered ConsoleClass124 behavior. The generic conversion macro
@@ -284,30 +278,18 @@ private:
 };
 } // namespace
 
-// the 37 rows, in the ELF line order (166..206) = the retail registration order
-
-// Registered as "Transparency" - capital T - in both images (BF2.exe metadata; the ELF row writes
-// +0xDC). Console names compare case-insensitively, so stock `ObjectTemplate.transparency` lines
-// (444 of them) land here.
 
 namespace {
 
 } // namespace
-// The retail metadata spells both numeric argTypes "uint"; the local alias above registers it.
 
 // ELF ConsoleClass437, executor 0x08718590: AirDraftEffectBundleTemplate byte +0x2D0.
 // ELF defaults 0x086B750C.
 
 // ELF ConsoleClass438, executor 0x08718BD0: AirDraftEffectBundleTemplate string +0x2C0.
 
-// ELF ConsoleClass443, executor 0x08719180: GroundEffectBundleTemplate float +0x164.
-// BF2.exe 0x00571259 / dedicated PE 0x005129A0: the same field at +0x210.
-
-// ELF ConsoleClass483, executor 0x0871BCA0: virtual setter/getter at +0x114/+0x118.
 
 } } } // namespace dice::hfe::world
-
-// ELF 0x086AFBE7: final defaults of this original TU.
 
 
 // Effect-bundle helpers from the original ModuleWorldObjTemplFx.cpp.
@@ -445,7 +427,6 @@ static BF2_CC_NAME BF2_CC_INSTANCE; \
 
 } } } // namespace dice::hfe::world
 
-// ELF 0x086AFBE7: final defaults of this original TU.
 
 // Registration order follows the original ELF list instances.
 namespace dice { namespace hfe { namespace world {
@@ -624,20 +605,10 @@ ParticleSystemEmitterTemplate* activeParticleEmitter()
 
 } } } // namespace dice::hfe::world
 
-// ELF 0x086AFBE7: final defaults of this original TU.
 
 // Registration order follows the original ELF list instances.
 namespace dice { namespace hfe { namespace world {
 
-// Tear-gas cloud properties: ELF ConsoleClass293..299 (ObjectTemplate order 123..129) / client PE
-// ctor 0x56963D.. (executor 0x569782 -> 0x64F300/0x64F340). gasCloudType advertises the inclusive
-// integer range 0..1 (PE 0x5697CA) and clamps through it.
-
-// Ordinary sprites have their own retail overloads and descriptor-tail slots.
-// ELF ConsoleClass312/313 (86F8C60/86F9310); client PE 56A591/56A70E.
-// Stock muzzle flashes author Additive here; the template's constructor default is Sorted.
-
-// BF2.exe 0x570A33/0x570B48: only the sprite-system template accepts these shared properties.
 
 } } } // namespace dice::hfe::world
 

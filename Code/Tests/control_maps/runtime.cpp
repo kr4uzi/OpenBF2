@@ -129,6 +129,8 @@ struct DumpMap : ControlMap {
 
 int main(int argc, char** argv)
 {
+    // This fixture links the client image. Supplying the client's silent option
+    // keeps the shared Mac quiet if initialization reaches its sound facade.
     check(argc == 4 && std::string(argv[2]) == "+noSound" && std::string(argv[3]) == "1",
           "output Controls.con path and silent-client arguments supplied");
     if (argc != 4) return 2;

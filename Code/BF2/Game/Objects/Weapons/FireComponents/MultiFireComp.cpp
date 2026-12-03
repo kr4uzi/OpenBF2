@@ -4,6 +4,7 @@
 // (0x82679A0..0x826B21F) and cross-checked against bf2_w32ded.exe.
 
 #include "MultiFireComp.h"
+#include "../../../../Platform/X87Compat.h"
 
 #include <cstddef>
 #include <cfloat>
@@ -352,11 +353,20 @@ bool MultiFireComp::launchProjectile(int index)
             inherited = rootNode->getPositionalSpeed();
 
         const float muzzleVelocity = firearm()->getVelocity();
+#if DEDICATED && !defined(_MSC_VER)
+        // ELF 0x082693BB..0x0826941C keeps each muzzle product live.
+        Vec3 velocity;
+        for (int i = 0; i < 3; ++i)
+            (&velocity.x)[i] = bf2x87::store(bf2x87::add(
+                bf2x87::mul(bf2x87::wide(origin.m[8+i]),bf2x87::wide(muzzleVelocity)),
+                bf2x87::wide((&inherited.x)[i])));
+#else
         Vec3 velocity = {
             origin.m[8] * muzzleVelocity + inherited.x,
             origin.m[9] * muzzleVelocity + inherited.y,
             origin.m[10] * muzzleVelocity + inherited.z
         };
+#endif
 
         // The second projectile-template query is observable in both shipped ports.
         if (!ignoreNetworkedProjectileOnClient(firearm()->getProjectileTemplate()))

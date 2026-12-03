@@ -1,6 +1,8 @@
 // Single-shot firing and template properties.
 
 #include "SingleFireComp.h"
+#include "../../TickConversion.h"
+#include "../../../../Platform/X87Compat.h"
 #include "../../GeometryPartAccess.h"   // named geometry operations (non-MSVC)
 #if defined(BF2_STATIC_PLUGINS) && !defined(_MSC_VER)
 // [CHOSEN, not recovered] Native static geometry tables retain PE slot order.
@@ -165,12 +167,24 @@ void SingleFireComp::updateComponent(float seconds, unsigned int flags)
         const unsigned int elapsed =
             static_cast<unsigned int>(WorldPref::getTickCount()) - m_dropWeaponFxAtTick;
         const Vec3& absolutePosition = firearm()->getAbsolutePosition();
+#if DEDICATED && !defined(_MSC_VER)
+        // ELF 0x0826BBFE..0x0826BC4F stores the converted tick count,
+        // then retains the reciprocal and each subtraction through scaling.
+        const bf2x87::Real multiplier = bf2x87::div(bf2x87::wide(1),
+            bf2x87::wide(static_cast<float>(elapsed)));
+        Vec3 velocity;
+        for (int i = 0; i < 3; ++i)
+            (&velocity.x)[i] = bf2x87::store(bf2x87::mul(bf2x87::sub(
+                bf2x87::wide((&m_dropWeaponFxPosition.x)[i]),
+                bf2x87::wide((&absolutePosition.x)[i])),multiplier));
+#else
         const float multiplier = 1.0f / static_cast<float>(elapsed);
         Vec3 velocity = {
             (m_dropWeaponFxPosition.x - absolutePosition.x) * multiplier,
             (m_dropWeaponFxPosition.y - absolutePosition.y) * multiplier,
             (m_dropWeaponFxPosition.z - absolutePosition.z) * multiplier
         };
+#endif
 
         IPlayer* const player = firearm()->getPlayer();
         if (player)
@@ -567,11 +581,12 @@ void SingleFireCompTemplate::addWeaponTimeEvent(WeaponTrigger trigger,
                                                  WeaponAction action,
                                                  float value)
 {
+    // ELF 0x0826c8d0: FISTPLL truncates the live product.
     WEventStruct event = {
         action,
         trigger,
         value,
-        static_cast<int>(value * 30.0f)
+        tick_conversion::unspilled(value)
     };
 
     // Preserve the shipped iterator restart exactly.  erase's returned iterator is discarded;

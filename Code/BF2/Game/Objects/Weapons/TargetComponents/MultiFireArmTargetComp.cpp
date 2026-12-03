@@ -3,6 +3,7 @@
 // symbolized Linux ELF and cross-checked against the Win32 dedicated-server PE.
 
 #include "MultiFireArmTargetComp.h"
+#include "../../TickConversion.h"
 
 #include <sstream>
 
@@ -310,14 +311,16 @@ void* MultiFireArmTargetCompTemplate::queryImplementation(unsigned int classId)
 // BF2.exe 0x0060CAD0.
 void MultiFireArmTargetCompTemplate::setLockDelay(float seconds)
 {
+    // ELF 0x08276340: FSTPS precedes CVTTSS2SI.
     m_lockDelay = seconds;
-    m_lockDelayTicks = static_cast<int>(seconds * 30.0f);
+    m_lockDelayTicks = tick_conversion::stored(seconds);
 }
 
 void MultiFireArmTargetCompTemplate::setLoseLockDelay(float seconds)
 {
+    // ELF 0x08276370: FSTPS precedes CVTTSS2SI.
     m_loseLockDelay = seconds;
-    m_loseLockDelayTicks = static_cast<int>(seconds * 30.0f);
+    m_loseLockDelayTicks = tick_conversion::stored(seconds);
 }
 
 bool MultiFireArmTargetCompTemplate::makeScript(io::IStream* stream)

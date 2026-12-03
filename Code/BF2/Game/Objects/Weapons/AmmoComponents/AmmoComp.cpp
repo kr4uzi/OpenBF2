@@ -1,6 +1,8 @@
 // m_magazines[0] is the loaded magazine; later entries are spares. A loaded count of -1 means infinite ammo.
 
 #include "AmmoComp.h"
+#include "../../TickConversion.h"
+#include "../../../../Platform/X87Compat.h"
 
 #include <sstream>
 #include <string>
@@ -355,8 +357,15 @@ void AmmoComp::queueReload() { ++m_reloadStepsLeft; }
 void AmmoComp::doReload(unsigned int startTick)
 {
     const int reloadTicks = m_template->getReloadTimeTimes30();
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0x08257B1B..0x08257B39 (also 0x08257BA3 / 0x08257BEF):
+    // zero-extended ticks reach FILDLL, FMUL, then truncating FISTPLL.
+    const int swapOffset = bf2x87::lowWord(bf2x87::toInt64Truncate(bf2x87::mul(
+        bf2x87::wide(static_cast<unsigned int>(reloadTicks)),bf2x87::wide(m_template->getChangeMagAt()))));
+#else
     const int swapOffset =
         static_cast<int>(static_cast<float>(reloadTicks) * m_template->getChangeMagAt());
+#endif
 
     if (m_template->getReloadAmount())
     {
@@ -620,14 +629,29 @@ float AmmoComp::refillPercent(float percent, bool testOnly)
         carry = 0.0f;
     }
 
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0x08257413..0x0825744D: percentage and amount each spill;
+    // the unsigned refill amount is loaded exactly before multiplication.
+    const float fraction = bf2x87::store(bf2x87::mul(bf2x87::wide(percent),bf2x87::wide(0.01f)));
+    const float amount = bf2x87::store(bf2x87::mul(
+        bf2x87::wide(static_cast<unsigned int>(getMaxRefillAmount())),bf2x87::wide(fraction)));
+    float total = bf2x87::store(bf2x87::add(
+        bf2x87::sub(bf2x87::wide(amount),bf2x87::wide(0)),bf2x87::wide(carry)));
+#else
     const float amount = static_cast<float>(getMaxRefillAmount()) * (percent * 0.01f);
     float total = amount + carry;
+#endif
 
     float result = percent;
     int whole = 0;
     if (total > 1.0f)
     {
+#if DEDICATED && !defined(_MSC_VER)
+        // ELF 0x0825745E: CVTTSS2SI, including integer indefinite.
+        whole = bf2x87::toIntTruncate(bf2x87::wide(total));
+#else
         whole = static_cast<int>(total);
+#endif
         total -= static_cast<float>(whole);
         if (whole)
             result = static_cast<float>(refillInternal(static_cast<unsigned int>(whole), testOnly));
@@ -814,8 +838,9 @@ AmmoCompTemplate::AmmoCompTemplate()
     , m_toggleWhenNoAmmo(false)
     , m_reloadWithoutPlayer(true)         // the one bool that starts true
 {
+    // ELF 0x082582c0: FSTPS precedes CVTTSS2SI.
     m_reloadTime = 2.0f;
-    m_reloadTimeTimes30 = static_cast<int>(m_reloadTime * 30.0f);
+    m_reloadTimeTimes30 = tick_conversion::stored(m_reloadTime);
     setMinimumTimeToReload(0.0f);
     setExtraReloadTimeFirst(0.0f);
     setExtraReloadTimeLast(0.0f);
@@ -863,26 +888,30 @@ void AmmoCompTemplate::setChangeMagAt(float value)
 
 void AmmoCompTemplate::setReloadTime(float seconds)
 {
+    // ELF 0x08258450: FSTPS precedes CVTTSS2SI.
     m_reloadTime = seconds;
-    m_reloadTimeTimes30 = static_cast<int>(seconds * 30.0f);
+    m_reloadTimeTimes30 = tick_conversion::stored(seconds);
 }
 
 void AmmoCompTemplate::setExtraReloadTimeFirst(float seconds)
 {
+    // ELF 0x08258480: FSTPS precedes CVTTSS2SI.
     m_firstShotExtraTime = seconds;
-    m_extraReloadTimeFirstTimes30 = static_cast<int>(seconds * 30.0f);
+    m_extraReloadTimeFirstTimes30 = tick_conversion::stored(seconds);
 }
 
 void AmmoCompTemplate::setExtraReloadTimeLast(float seconds)
 {
+    // ELF 0x082584b0: FSTPS precedes CVTTSS2SI.
     m_lastShotExtraTime = seconds;
-    m_lastShotExtraTimeTimes30 = static_cast<int>(seconds * 30.0f);
+    m_lastShotExtraTimeTimes30 = tick_conversion::stored(seconds);
 }
 
 void AmmoCompTemplate::setMinimumTimeToReload(float seconds)
 {
+    // ELF 0x082584e0: FSTPS precedes CVTTSS2SI.
     m_minimumTimeUntilReload = seconds;
-    m_minimumTimeToReloadTimes30 = static_cast<int>(seconds * 30.0f);
+    m_minimumTimeToReloadTimes30 = tick_conversion::stored(seconds);
 }
 
 // (1,996 B) / PE 0x5C1CF0 (855 B).  Both ports emit the same fourteen properties in

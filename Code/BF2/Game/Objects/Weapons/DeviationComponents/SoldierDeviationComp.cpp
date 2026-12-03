@@ -4,6 +4,7 @@
 // Linux ELF (0x825DE70..0x825F1BA) and PE (0x5A9340..0x5A9C22).
 
 #include "SoldierDeviationComp.h"
+#include "../../../../Platform/X87Compat.h"
 
 #include <cmath>
 #include <cstddef>
@@ -248,12 +249,21 @@ float SoldierDeviationComp::getMinDeviation() const
 
 float SoldierDeviationComp::getMaxDeviation() const
 {
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0x0825E56A..0x0825E579: four additions and the scale have no spills.
+    using namespace bf2x87;
+    return store(mul(add(add(add(add(wide(m_soldierTemplate->getFireDevMax()),
+        wide(m_soldierTemplate->getMinDev())),wide(m_soldierTemplate->getTurnDevMax())),
+        wide(m_soldierTemplate->getSpeedDevMax())),wide(m_soldierTemplate->getMiscDevMax())),
+        wide(m_soldierTemplate->getDevModStand())));
+#else
     return (m_soldierTemplate->getFireDevMax()
           + m_soldierTemplate->getMinDev()
           + m_soldierTemplate->getTurnDevMax()
           + m_soldierTemplate->getSpeedDevMax()
           + m_soldierTemplate->getMiscDevMax())
           * m_soldierTemplate->getDevModStand();
+#endif
 }
 
 void SoldierDeviationComp::setAIDeviation(float deviation)

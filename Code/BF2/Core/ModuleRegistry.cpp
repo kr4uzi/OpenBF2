@@ -20,21 +20,10 @@ std::list<ConsoleObject*>& moduleGameConsoleObjects();      // Game/Module.cpp
 #if DEDICATED
 std::list<ConsoleObject*>& openBf2ConsoleObjects();         // Game/Main/OpenBF2Console.cpp [CHOSEN, not recovered]
 #endif
-std::list<ConsoleObject*>& serverSettingsConsoleObjects();  // Game/GameServer/ServerSettingsConsole.cpp
-std::list<ConsoleObject*>& mapListConsoleObjects();         // Game/MapListConsole.cpp
 std::list<ConsoleObject*>& gameLogicConsoleObjects();       // Game/GameLogic/GameLogicConsole.cpp
-std::list<ConsoleObject*>& combatAreaConsoleObjects();      // Game/GameLogic/CombatAreaConsole.cpp
-std::list<ConsoleObject*>& bf2RenderConsoleObjects();       // Game/Main/BF2RenderConsole.cpp, renderer.*
-#if !DEDICATED
-std::list<ConsoleObject*>& menuTeamConsoleObjects();        // client PE ModuleGame list 0x98913C
-std::list<ConsoleObject*>& swiffHostConsoleObjects();       // client gameModes.con binding
-std::list<ConsoleObject*>& localProfileConsoleObjects();    // Game/LocalProfileConsole.cpp, the Profile.con object
-std::list<ConsoleObject*>& settingsConsoleObjects();        // Game/SettingsConsole.cpp, the five profile-file objects
-#endif
-std::list<ConsoleObject*>& banListConsoleObjects();         // Game/GameServer/BanListConsole.cpp
 std::list<ConsoleObject*>& spawnSystemConsoleObjects();     // Game/GameLogic/SpawnSystem/SpawnSystemConsole.cpp
 namespace io {
-std::list<ConsoleObject*>& fileManagerConsoleObjects();     // IO/File/FileManagerConsole.cpp
+std::list<ConsoleObject*>& fileManagerConsoleObjects();     // IO/Module.cpp
 std::list<ConsoleObject*>& controlMapConsoleObjects();      // IO/Module.cpp
 std::list<ConsoleObject*>& networkConsoleObjects();         // IO/Network/NetworkConsole.cpp
 }

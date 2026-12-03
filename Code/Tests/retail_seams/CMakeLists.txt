@@ -27,6 +27,7 @@ set(retail_seam_names
     normal_random
     ricochet_random
     penetrate_random
+    tracked_friction
 )
 if(UNIX)
     list(APPEND retail_seam_names unix_file_info)
@@ -99,6 +100,15 @@ set_property(TARGET bf2_retail_sampler_fixture PROPERTY MSVC_RUNTIME_LIBRARY
     $<TARGET_GENEX_EVAL:bf2_engine_objects,$<TARGET_PROPERTY:bf2_engine_objects,MSVC_RUNTIME_LIBRARY>>)
 target_link_libraries(bf2_retail_sampler_fixture PUBLIC bf2_retail_effect_bundle_fixture)
 add_dependencies(bf2_retail_seams bf2_retail_sampler_fixture)
+
+if(UNIX)
+    # Numeric-only check: no engine archive, static registrations or server entry point.
+    add_executable(bf2_tick_conversion_check EXCLUDE_FROM_ALL ../tick_conversion_runtime.cpp)
+    bf2_configure_cpp_target(bf2_tick_conversion_check)
+    bf2_set_platform_compat(bf2_tick_conversion_check)
+    bf2_set_image(bf2_tick_conversion_check 1)
+    target_include_directories(bf2_tick_conversion_check PRIVATE "${BF2_ROOT}")
+endif()
 
 if(UNIX)
     add_executable(bf2_retail_access_check EXCLUDE_FROM_ALL access_check.cpp

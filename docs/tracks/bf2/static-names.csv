@@ -93,7 +93,6 @@ address,original_name,source_name,file
 0x08af17a4,dice::hfe::world::(anonymous namespace)::gameLogicObjTemplBaseList,kObjTemplBaseConsoleTag,Code/BF2/Game/Objects/Base/ModuleWorldObjTemplBase.cpp
 0x08b0a564,dice::hfe::world::(anonymous namespace)::gameLogicCompTemplList,kGameLogicCompConsoleTag,Code/BF2/Game/Objects/GameLogicComp/ModuleGameLogicComp.cpp
 0x08b11904,dice::hfe::world::(anonymous namespace)::objTemplVehicleList,kObjTemplVehicleConsoleTag,Code/BF2/Game/Objects/Vehicle/ModuleWorldObjTemplVehicle.cpp
-0x08b1704c,dice::hfe::(anonymous namespace)::gameList,kBF2RenderConsoleTag,Code/BF2/Game/Module.cpp
 0x08b1704c,dice::hfe::(anonymous namespace)::gameList,kSvConsoleTag,Code/BF2/Game/Module.cpp
 0x08b1b944,dice::hfe::world::(anonymous namespace)::myList,kObjectManagerConsoleTag,Code/BF2/Scene/Object/ObjectManagerConsole.cpp
 0x08b1ef24,dice::hfe::tool::(anonymous namespace)::myList,kToolObjectConsoleTag,Code/BF2/Scene/Object/ToolObject/ModuleToolObject.cpp

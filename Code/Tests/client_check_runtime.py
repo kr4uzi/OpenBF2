@@ -41,7 +41,7 @@ if args.baseline:
         "client_edit_font_runtime.cpp": "Menu/Bf2HudBuilder.cpp",
         "client_voice_busy_runtime.cpp": "Game/VoipClient/BF2VoipClient.cpp",
         "client_transmit_runtime.cpp": "Game/GameClient/GameClient.cpp",
-        "client_profile_bindings_runtime.cpp": "Game/LocalProfileConsole.cpp",
+        "client_profile_bindings_runtime.cpp": "Game/Module.cpp",
         "client_message_params_runtime.cpp": "Game/Main/BF2.cpp",
     }
     source = sources.get(args.source)

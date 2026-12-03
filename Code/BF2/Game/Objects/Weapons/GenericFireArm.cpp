@@ -4,6 +4,7 @@
 // [RETIRE-WHEN: unrecovered-factories-registered] Register remaining factories only once their required bodies exist.
 
 #include "GenericFireArm.h"
+#include "../../../Platform/X87Compat.h"
 #include "../GeometryPartAccess.h"   // named geometry operations (non-MSVC)
 #include "../Game/TriggerManager.h"
 #include "FireComponents/FireComp.h"
@@ -1912,10 +1913,18 @@ void GenericFireArm::coolWeapon(float)
     const unsigned int elapsedTicks =
         static_cast<unsigned int>(WorldPref::getTickCount())
         - static_cast<unsigned int>(m_heatSetTick);
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0x08254805..0x0825482B compares the unspilled subtraction.
+    const bf2x87::Real heat = bf2x87::sub(bf2x87::wide(m_float1A4),
+        bf2x87::mul(bf2x87::div(bf2x87::wide(elapsedTicks),bf2x87::wide(kTicksPerSecond)),
+                    bf2x87::wide(m_template->m_coolDownPerSec)));
+    m_heat = bf2x87::store(bf2x87::quietGreater(bf2x87::wide(0),heat) ? bf2x87::wide(0) : heat);
+#else
     m_heat = m_float1A4
            - (static_cast<float>(elapsedTicks) / kTicksPerSecond) * m_template->m_coolDownPerSec;
     if (m_heat < 0.0f)
         m_heat = 0.0f;
+#endif
 
     if (gameLogic->isServer())
     {
@@ -1974,7 +1983,12 @@ unsigned int GenericFireArm::updateAcceptStateSyncAtTick(bool includeDelays)
     {
         const unsigned int weightedPing =
             static_cast<unsigned int>(*g_weaponDelayPingFactor) * m_player.get()->getPing();
+#if DEDICATED && !defined(_MSC_VER)
+        // ELF 0x082502A5..0x082502B1 loads the unsigned product exactly.
+        pingDelay = bf2x87::store(bf2x87::div(bf2x87::wide(weightedPing),bf2x87::wide(1000)));
+#else
         pingDelay = static_cast<float>(weightedPing) / 1000.0f;
+#endif
     }
 
     float componentDelay = 0.0f;
@@ -1986,7 +2000,16 @@ unsigned int GenericFireArm::updateAcceptStateSyncAtTick(bool includeDelays)
             componentDelay += m_fireComp->getAcceptDelay(true);
     }
 
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0x082502DE..0x08250303 multiplies each delay before adding,
+    // stores binary32, then CVTTSS2SI truncates that stored value.
+    const float ticks = bf2x87::store(bf2x87::add(
+        bf2x87::mul(bf2x87::wide(pingDelay),bf2x87::wide(kTicksPerSecond)),
+        bf2x87::mul(bf2x87::wide(componentDelay),bf2x87::wide(kTicksPerSecond))));
+    int delayTicks = bf2x87::toIntTruncate(bf2x87::wide(ticks));
+#else
     int delayTicks = static_cast<int>((pingDelay + componentDelay) * kTicksPerSecond);
+#endif
     if (*g_weaponDelayTicks >= delayTicks)
         delayTicks = *g_weaponDelayTicks;
 

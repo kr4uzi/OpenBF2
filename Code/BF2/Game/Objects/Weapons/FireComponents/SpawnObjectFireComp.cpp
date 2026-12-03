@@ -1,6 +1,7 @@
 // Firing component that spawns an object.
 
 #include "SpawnObjectFireComp.h"
+#include "../../../../Platform/X87Compat.h"
 
 #include <cfloat>
 #include <cmath>
@@ -253,6 +254,20 @@ const Mat4& SpawnObjectFireComp::getProjectileOrigin() const
     self->m_projectileOrigin = soldier->getAbsoluteTransformation();
 
     const Vec3& offset = m_spawnObjectTemplate->getProjectileStartPosition();
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0x0826E375..0x0826E42E: add Z, then Y, then X. Each
+    // stage spills the Y/Z products; the X product stays live through FADD.
+    for (int row = 2; row >= 0; --row)
+    {
+        const bf2x87::Real scale = bf2x87::wide((&offset.x)[row]);
+        const bf2x87::Real x = bf2x87::mul(bf2x87::wide(self->m_projectileOrigin.m[row*4]),scale);
+        const float y = bf2x87::store(bf2x87::mul(bf2x87::wide(self->m_projectileOrigin.m[row*4+1]),scale));
+        const float z = bf2x87::store(bf2x87::mul(bf2x87::wide(self->m_projectileOrigin.m[row*4+2]),scale));
+        self->m_projectileOrigin.m[12] = bf2x87::store(bf2x87::add(x,bf2x87::wide(self->m_projectileOrigin.m[12])));
+        self->m_projectileOrigin.m[13] = bf2x87::store(bf2x87::add(bf2x87::wide(y),bf2x87::wide(self->m_projectileOrigin.m[13])));
+        self->m_projectileOrigin.m[14] = bf2x87::store(bf2x87::add(bf2x87::wide(z),bf2x87::wide(self->m_projectileOrigin.m[14])));
+    }
+#else
     self->m_projectileOrigin.m[12] +=
         self->m_projectileOrigin.m[0] * offset.x
         + self->m_projectileOrigin.m[4] * offset.y
@@ -265,6 +280,7 @@ const Mat4& SpawnObjectFireComp::getProjectileOrigin() const
         self->m_projectileOrigin.m[2] * offset.x
         + self->m_projectileOrigin.m[6] * offset.y
         + self->m_projectileOrigin.m[10] * offset.z;
+#endif
     return self->m_projectileOrigin;
 }
 

@@ -721,10 +721,39 @@ ricochet PE also spills the y/z deviation products. The client exponential
 samplers retain the logarithm through multiplication, and projectile lifetime
 subtracts double world time only after storing sample plus launch time.
 
+Ricochet and penetration message 29 timing retains the lifetime product through
+the launch-time addition before storing the total. Native dedicated follows the
+ELF's float world-time spill; both PE paths subtract the double world-time return.
+The soft extended square root still uses binary64 libm, so its normalization is
+not bit-exact with every x87 FSQRT input.
+
+Dedicated tick conversions distinguish a stored float product followed by
+CVTTSS2SI from an unspilled product followed by truncating FISTPLL. The shared
+`TickConversion.h` helpers preserve those stores and integer-indefinite results.
+The numeric-only `bf2_tick_conversion_check` starts no engine services. The
+[dedicated arithmetic audit](tracks/bf2/dedicated-arithmetic.csv) records which
+functions were compared instruction by instruction and which received only a
+structural comparison; deferred rows are known remaining differences, not
+equivalence claims. Its scope is Projectiles, Weapons and the actual singular
+Vehicle directory (console bindings); vehicle implementations under Game are
+outside that inventory except for the tracked-turn computation below.
+An equal verdict concerns the local arithmetic and explicit stores, not all
+transitive callees, host libm results or an unspilled x87 return crossing a native
+float API. Native public float returns still materialize at their API width.
+
+The native dedicated tracked-turn arm stores its speed threshold before querying
+physics, then reloads the friction sum/count and template acceleration. It keeps
+`(rotationRatio * acceleration) * (sum / float(count))` extended until the signed
+turn store, and adds all three lanes of Vec3(0,turn,0). The `tracked_friction`
+replay seam accepts pre-query and post-query field snapshots with their ELF
+offsets and exposes the stored vector. It isolates this arithmetic, not the
+rest of Engine::handleUpdate or a live physics callback.
+
 The replay projectile fixture observes `postMessage` arguments before forwarding
 to the real queue and records node speed before the real clamp and snap. Its fire
 fixture provides real event and animation-template managers through destruction:
-`AnimatedBundleTemplate` dispatches `release(0)` twice even for an empty template.
+`AnimatedBundleTemplate` calls its animation-template manager's +0x10 slot
+with its +0x184 and +0x188 fields when +0x180 is clear, even for an empty template.
 
 Stream overloads alone do not establish a console argument's type. `ObjectTemplate.engineType`
 uses integer extraction and formatting (ELF `0x8784DA0`/`0x8784A90`, BF2.exe
@@ -1029,6 +1058,9 @@ ascending ELF instance addresses, without sorting or initializer priorities.
 IO, Game and GameLogic each publish and remove one shared list at module init/close.
 The Game list retains the existing internal `menu.swiffHost` key so that literal
 binding arguments stay unchanged; the key is not a public console object name.
+The older Game-list accessors are compatibility aliases of the entire list;
+register `moduleGameConsoleObjects()` once. Registering two aliases would duplicate
+the list. Production module initialization uses only the owning accessor.
 
 The client's Game list puts the 356 retail client-only bindings before the 94
 shared bindings, following BF2.exe's CRT entries `0x00841837..0x00843FE5` and

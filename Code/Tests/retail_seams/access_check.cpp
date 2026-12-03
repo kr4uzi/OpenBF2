@@ -25,6 +25,7 @@
 #include "squad_console.h"
 #include "effect_bundle_fixture.h"
 #include "sampler_fixture.h"
+#include "tracked_friction.h"
 #include "ricochet_random.h"
 #include "penetrate_random.h"
 #include "deviation_table.h"
@@ -87,6 +88,18 @@ int main()
 {
     using namespace retail_seam;
     using namespace dice::hfe;
+    {
+        // ELF 0x082A10F7..0x082A120E: stored speed threshold, reload
+        // after the query, signed turn store and three FADD components.
+        TrackedFrictionInput input{1.0f,2,3.0f,1.0f,6.0f,3,4.0f,0.5f,1.0f,1.0f,{-0.0f,2.0f,-0.0f}};
+        Vec3 output{9.0f,9.0f,9.0f};
+        check(trackedFriction(input,output) && bits(output.x)==0 &&
+              output.y==6.0f && bits(output.z)==0,"tracked friction reload and FADD zero lanes");
+        input.nextInput=-1.0f;
+        check(trackedFriction(input,output) && output.y==-2.0f,"tracked friction reverse turn");
+        input.rotationalSpeedY=1.5f;
+        check(!trackedFriction(input,output) && output.y==-2.0f,"tracked friction strict stored threshold");
+    }
     {
         io::OldConsole console;
         auto* level = console.*member(LegacyLevel{});

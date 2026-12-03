@@ -4,6 +4,7 @@
 // have been read in both shipped ports.
 
 #include "Engine.h"
+#include "../../../Platform/X87Compat.h"
 
 #include <algorithm>
 #include <cmath>
@@ -34,6 +35,36 @@ extern IBase* basicPhysicsSystem;                            // ds:0x8B2784C - C
 extern IBase* heightmapCluster;                              // ds:0x8ABAF24 - Core/Globals.cpp
 
 namespace {
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0x082A1108..0x082A1133: CVTSI2SS stores the clamped count;
+    // the quotient stays extended until the speed-limit product is stored.
+    float trackTurnLimit(float sum, int count, float speed)
+    {
+        using namespace bf2x87;
+        const float divisor = static_cast<float>(count > 0 ? count : 1);
+        return store(mul(div(wide(sum),wide(divisor)),wide(speed)));
+    }
+
+    // ELF 0x082A1159..0x082A120E. Called after the rotational-speed query:
+    // reload the friction fields, multiply ratio*acceleration first, and store
+    // only the signed turn before querying the current acceleration vector.
+    float trackTurn(float ratio, float acceleration, float sum, int count, float input)
+    {
+        using namespace bf2x87;
+        const float divisor = static_cast<float>(count > 0 ? count : 1);
+        const Real turn = mul(mul(wide(ratio),wide(acceleration)),div(wide(sum),wide(divisor)));
+        return store(quietGreater(wide(0),wide(input)) ? -turn : turn);
+    }
+
+    Vec3 addTrackTurn(const Vec3& acceleration, float turn)
+    {
+        using namespace bf2x87;
+        // The ELF adds Vec3(0,turn,0); copying x/z would retain -0 and sNaNs.
+        return {store(add(wide(acceleration.x),wide(0))),
+                store(add(wide(turn),wide(acceleration.y))),
+                store(add(wide(0),wide(acceleration.z)))};
+    }
+#endif
     // in image order. The debug/show pair and brake-only values are retained by the
     // static initialiser but are not read by this class's recovered bodies.
     int*   const g_debugEngine          = hfe::Vars::getInt("debug-engine", 0);
@@ -213,6 +244,17 @@ void Engine::handleUpdate(float dt, unsigned int flags)
 
     if (tracked && std::fabs(nextInput) > 0.01f && (m_trackContact & 3u) == 3u)
     {
+#if DEDICATED && !defined(_MSC_VER)
+        const float limit = trackTurnLimit(m_dword210,m_dword214,m_template->m_trackTurnSpeed);
+        if (bf2x87::quietGreater(bf2x87::wide(limit),
+                bf2x87::abs(bf2x87::wide(physicsNode->getRotationalSpeed().y))))
+        {
+            const float turn = trackTurn(xRotationRatio,m_template->m_trackTurnAcceleration,
+                                         m_dword210,m_dword214,nextInput);
+            const Vec3 acceleration = addTrackTurn(physicsNode->getRotationalAcceleration(),turn);
+            physicsNode->setRotationalAcceleration(acceleration);
+        }
+#else
         const int contactCount = m_dword214 < 1 ? 1 : m_dword214;
         const float meanFriction = m_dword210 / static_cast<float>(contactCount);
         if (meanFriction * m_template->m_trackTurnSpeed
@@ -226,6 +268,7 @@ void Engine::handleUpdate(float dt, unsigned int flags)
             acceleration.y += turnAcceleration;
             physicsNode->setRotationalAcceleration(acceleration);
         }
+#endif
     }
     resetTrackFriction();
 

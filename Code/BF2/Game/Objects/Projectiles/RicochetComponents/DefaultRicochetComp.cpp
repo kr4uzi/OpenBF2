@@ -277,9 +277,20 @@ bool DefaultRicochetComp::ricochet(const Vec3& impactOffset,
 
     ricochetWorldPosition = world;
 
-    const float remaining = sampledLifetime * retainedFraction +
-        static_cast<GenericProjectile*>(projectile)->getWorldLaunchTime() -
-        static_cast<float>(WorldPref::getWorldTime());
+    // ELF 0x082997A9..0x082997E0: FSTS copies the product without
+    // narrowing its live register. PE 0x0061A562..0x0061A585 (client) /
+    // 0x005B9A92..0x005B9AB5 (dedicated) also keeps the product live.
+    const float total = projectile_frame::store(projectile_frame::add(
+        projectile_frame::mul(projectile_frame::Real(sampledLifetime),
+                              projectile_frame::Real(retainedFraction)),
+        projectile_frame::Real(static_cast<GenericProjectile*>(projectile)->getWorldLaunchTime())));
+#if DEDICATED && !defined(_MSC_VER)
+    const float remaining = bf2x87::store(bf2x87::sub(bf2x87::wide(total),
+        bf2x87::wide(static_cast<float>(WorldPref::getWorldTime()))));
+#else
+    // Both PE images subtract the unspilled double world-time return.
+    const float remaining = static_cast<float>(static_cast<double>(total) - WorldPref::getWorldTime());
+#endif
     objectManager->postMessage(projectile, static_cast<TemplateMessage>(29), remaining);
 
     lastRicochetTime = static_cast<float>(g_system->getExactTime());

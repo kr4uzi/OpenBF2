@@ -1,6 +1,7 @@
 // Shared firing component and template behavior.
 
 #include "../../FireCompTemplate.h"
+#include "../../TickConversion.h"
 #include "FireComp.h"
 #include "SingleFireComp.h"
 
@@ -109,8 +110,9 @@ void FireCompTemplate::setRoundsPerMinute(int roundsPerMinute)
 // BF2.exe 0x00622610
 void FireCompTemplate::setFireLaunchDelay(float delay)
 {
+    // ELF 0x08265620: FSTPS precedes CVTTSS2SI.
     m_fireLaunchDelay = delay;
-    m_fireLaunchDelayTimes30 = static_cast<int>(delay * 30.0f);
+    m_fireLaunchDelayTimes30 = tick_conversion::stored(delay);
 }
 
 unsigned int FireCompTemplate::getClassID() const

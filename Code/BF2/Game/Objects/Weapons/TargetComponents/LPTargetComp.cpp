@@ -4,6 +4,7 @@
 // ..0x82759CF and cross-checked against the Win32 PE.
 
 #include "LPTargetComp.h"
+#include "../../TickConversion.h"
 
 #include <cfloat>
 #include <cmath>
@@ -566,8 +567,9 @@ IObjectTemplate* LPTargetCompTemplate::getTargetObjectTemplate() const
 
 void LPTargetCompTemplate::setUpdateInterval(float seconds)
 {
+    // ELF 0x08274d60: FSTPS precedes CVTTSS2SI.
     m_updateInterval = seconds;
-    m_updateIntervalTicks = static_cast<int>(seconds * 30.0f);
+    m_updateIntervalTicks = tick_conversion::stored(seconds);
 }
 
 bool LPTargetCompTemplate::makeScript(io::IStream* stream)

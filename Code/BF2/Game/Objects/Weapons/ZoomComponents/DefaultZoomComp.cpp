@@ -4,6 +4,7 @@
 // (changeZoom: PE 0x606C20, ELF 0x829C2B0).
 
 #include "DefaultZoomComp.h"
+#include "../../TickConversion.h"
 #if defined(BF2_STATIC_PLUGINS) && !defined(_MSC_VER)
 // [CHOSEN, not recovered] Native static geometry tables retain PE slot order.
 #include "../../../../Geom/NativeGeometrySlots.h"
@@ -493,15 +494,17 @@ void DefaultZoomCompTemplate::addZoomFactor(float value)
 // BF2.exe 0x006068A0.
 void DefaultZoomCompTemplate::setZoomDelay(float value)
 {
+    // ELF 0x0829ca30: FSTPS precedes CVTTSS2SI.
     m_zoomDelay = value;
-    m_zoomDelayInTicks = static_cast<int>(value * 30.0f);
+    m_zoomDelayInTicks = tick_conversion::stored(value);
 }
 
 // BF2.exe 0x006068E0.
 void DefaultZoomCompTemplate::setChangeFovDelay(float value)
 {
+    // ELF 0x0829ca60: FSTPS precedes CVTTSS2SI.
     m_changeFovDelay = value;
-    m_changeFovDelayInTicks = static_cast<int>(value * 30.0f);
+    m_changeFovDelayInTicks = tick_conversion::stored(value);
 }
 
 bool DefaultZoomCompTemplate::makeScript(io::IStream* stream)

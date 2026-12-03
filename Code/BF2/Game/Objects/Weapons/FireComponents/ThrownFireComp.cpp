@@ -1,6 +1,8 @@
 // Thrown-projectile firing and template properties.
 
 #include "ThrownFireComp.h"
+#include "../../TickConversion.h"
+#include "../../../../Platform/X87Compat.h"
 
 #include <cfloat>
 #include <cmath>
@@ -438,6 +440,16 @@ const Mat4& ThrownFireComp::getProjectileOrigin() const
     m_thrownProjectileOrigin = originObject->getAbsoluteTransformation();
 
     const Vec3& position = m_thrownTemplate->getProjectileStartPosition();
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0x08270009..0x082700CC: all products stay live until each
+    // translation addition; translations spill after Z, Y and X in order.
+    for (int row = 2; row >= 0; --row)
+        for (int lane = 0; lane < 3; ++lane)
+            m_thrownProjectileOrigin.m[12+lane] = bf2x87::store(bf2x87::add(
+                bf2x87::mul(bf2x87::wide(m_thrownProjectileOrigin.m[row*4+lane]),
+                            bf2x87::wide((&position.x)[row])),
+                bf2x87::wide(m_thrownProjectileOrigin.m[12+lane])));
+#else
     m_thrownProjectileOrigin.m[12] += position.z * m_thrownProjectileOrigin.m[8];
     m_thrownProjectileOrigin.m[13] += position.z * m_thrownProjectileOrigin.m[9];
     m_thrownProjectileOrigin.m[14] += position.z * m_thrownProjectileOrigin.m[10];
@@ -447,6 +459,7 @@ const Mat4& ThrownFireComp::getProjectileOrigin() const
     m_thrownProjectileOrigin.m[12] += position.x * m_thrownProjectileOrigin.m[0];
     m_thrownProjectileOrigin.m[13] += position.x * m_thrownProjectileOrigin.m[1];
     m_thrownProjectileOrigin.m[14] += position.x * m_thrownProjectileOrigin.m[2];
+#endif
     return m_thrownProjectileOrigin;
 }
 
@@ -536,21 +549,24 @@ IObjectComponent* ThrownFireCompTemplate::createComponent()
 // BF2.exe 0x0060CAD0.
 void ThrownFireCompTemplate::setFireLaunchDelaySoft(float value)
 {
+    // ELF 0x08270230: FSTPS precedes CVTTSS2SI.
     m_fireLaunchDelaySoft = value;
-    m_fireLaunchDelaySoftTimes30 = static_cast<int>(value * 30.0f);
+    m_fireLaunchDelaySoftTimes30 = tick_conversion::stored(value);
 }
 
 // BF2.exe 0x0060CAD0.
 void ThrownFireCompTemplate::setShowWeaponAfterReloadDelay(float value)
 {
+    // ELF 0x08270260: FSTPS precedes CVTTSS2SI.
     m_showWeaponAfterReloadDelay = value;
-    m_showWeaponAfterReloadDelayTimes30 = static_cast<int>(value * 30.0f);
+    m_showWeaponAfterReloadDelayTimes30 = tick_conversion::stored(value);
 }
 
 void ThrownFireCompTemplate::setPullbackTime(float value)
 {
+    // ELF 0x082702c0: FSTPS precedes CVTTSS2SI.
     m_pullbackTime = value;
-    m_pullbackTimeTimes30 = static_cast<int>(value * 30.0f);
+    m_pullbackTimeTimes30 = tick_conversion::stored(value);
 }
 
 void ThrownFireCompTemplate::setTimeToReachMaxStrengthSlow(float value)
@@ -558,7 +574,13 @@ void ThrownFireCompTemplate::setTimeToReachMaxStrengthSlow(float value)
     m_timeToReachMaxStrengthSlow = value;
     // No zero guard exists in retail; authored zero deliberately produces the platform's ieee
     // divide-by-zero result.
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0x082702F6..0x08270308: no spill between multiply and divide.
+    m_inverseStrengthPerTick = bf2x87::store(bf2x87::div(bf2x87::wide(1),
+        bf2x87::mul(bf2x87::wide(value),bf2x87::wide(30))));
+#else
     m_inverseStrengthPerTick = 1.0f / (value * 30.0f);
+#endif
 }
 
 // (1,769 B), PE 0x5AEFC0 (577 B).  PE confirms the same six gates/order and the

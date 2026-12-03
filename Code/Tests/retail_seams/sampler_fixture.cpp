@@ -95,8 +95,9 @@ struct ReplayPointNode : PointPhysicsNode
 struct FireDelayFixture::State
 {
     Environment environment;
-    // AnimatedBundleTemplate's destructor dispatches release(0) twice through
-    // this manager (ELF 0x08167A50, PE 0x00592160); its ctor needs ECCore events.
+    // With +0x180 clear, AnimatedBundleTemplate's destructor calls manager
+    // vtable +0x10 with this+0x184, then this+0x188 (ELF 0x08167A88..0x08167AB5).
+    // Its ctor needs ECCore events.
     // Keep both services alive until after ownerTemplate is destroyed.
     FireEnvironment services;
     GenericFireArmTemplate ownerTemplate;

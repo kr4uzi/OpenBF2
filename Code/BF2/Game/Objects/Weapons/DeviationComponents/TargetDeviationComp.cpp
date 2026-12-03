@@ -3,6 +3,7 @@
 // and cross-checked against bf2_w32ded.exe.
 
 #include "TargetDeviationComp.h"
+#include "../../../../Platform/X87Compat.h"
 
 #include <cmath>
 #include <sstream>
@@ -123,9 +124,20 @@ void TargetDeviationComp::postFire(WeaponFireEvent& event)
     IPhysicsNode* const node = static_cast<IPhysicsNode*>(
         object_detail::LayoutAccess::physicsNode(event.projectile));
     const Vec3& velocity = node->getPositionalSpeed();
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0x0825F87B..0x0825F8B2: unspilled (y*y+x*x)+z*z and
+    // FSQRT, followed by the speed spill across the map lookup.
+    using namespace bf2x87;
+    const Real squared = add(add(mul(wide(velocity.y),wide(velocity.y)),
+        mul(wide(velocity.x),wide(velocity.x))),mul(wide(velocity.z),wide(velocity.z)));
+    Real root = squareRoot(squared);
+    if (isNaN(root)) root = wide(std::sqrt(store(squared)));
+    const float speed = store(root);
+#else
     const float speed = std::sqrt(velocity.x * velocity.x
                                 + velocity.y * velocity.y
                                 + velocity.z * velocity.z);
+#endif
     const Vec3& direction = m_fixedDeviations[event.sequenceNumber];
     Vec3 redirected = { direction.x * speed, direction.y * speed, direction.z * speed };
     node->setPositionalSpeed(redirected);

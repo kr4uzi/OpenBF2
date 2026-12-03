@@ -1537,116 +1537,15 @@ ConsoleObjectList& objTemplGameConsoleObjects()
 
 // Preserve ascending ELF instance order within this part of the original list.
 
-// BF2.exe 0x50A47D; dedicated PE 0x483FA0: set the live spawner team through its typed interface.
-
-// Antenna sway properties. maxSwayAngle contains separate X and Z limits.
-// BF2.exe 0x50C9E7; dedicated PE 0x487B50: shared skeleton property.
-
-// ELF ConsoleClass310, executor 0x085C2730: ItemTemplate primary +0x158/+0x15C.
-
-// ConsoleClass311: ELF 0x085C2BA0, ItemTemplate primary +0x160/+0x164;
-// BF2.exe 0x0050D4CC, primary +0x110/+0x114. Select ItemTemplate, not IItemTemplate.
-
-// Item-container unlock level and replacement-item bindings.
-
-// Destructible-object respawn, walkability and bounds properties.
-
-// ConsoleClass909: ELF 0x08619440, Vec3 at +0x18C; BF2.exe 0x005234EC, +0x23C.
-
-// BF2.exe 0x523633: direct string get/set on the window bundle.
-
-// objectTemplate.setNumWindows - dedicated PE gate 0x4AAAF0 =
-// `getActiveTemplate(0xC4DC = CID_DestroyableWindowsBundleTemplate) != 0`; ctor 0x4AAA00,
-// executor 0x4AAB70, one int argument, void, file-static. Set-only: the shipped executor's only
-// arm is argc 1.
-
-// Kit loadout, geometry, ability and unlock properties. addKitVehicleMod takes a template name and modification value.
-
-// ConsoleClass968/969: ELF exec 0x8624DA0/0x86252F0, PE 0x4AF020/0x4AF2C0.
-// maskType calls the typed getter/setter; maskOffset reads/writes Vec3 directly, without a clamp.
-
-// SupplyDepot executors PE 0x4AF520..0x4B03C2. Float radius, int team, two booleans and
-// the three fixed-argument authoring methods match the template's ELF symbols.
-
-// Commander gameplay templates. All four groups self-register into this TU's retail list
-// (ELF 0x8AD54F8, static initializer _522); each generated isObjectActive narrows the current
-// template by the CID named below. The executors are direct field reads/writes except
-// TargetObject.timeToLive, whose SET calls setTimeToLive so its cached 30-Hz tick count stays in
-// sync, and SupplyObject.addVehicleType, whose method appends without de-duplication.
-// SupplyObjectTemplate: PE active gate 0x4B1290. `3dMapIcon` is retail's literal spelling.
-
-// BF2.exe 0x528C0C/0x528D90; dedicated PE 0x4B2A60/0x4B2C80.
-// Preserve the typed seat accessors, including getSeatRotation's first-call cache.
-
-// The second attested instance retains the same receiver and argument types.
-
-// Vehicle exit position, orientation, restrictions and inherited-speed settings.
-
-// ConsoleClass1036: ELF 0x08632B20, primary +0x1E0/+0x1E4; BF2.exe 0x0052A1AF.
-
-// Vehicle cockpit LOD and geometry settings used by the local occupant's inside camera.
-
-// BF2.exe 0x52BB49; dedicated PE 0x4B6FC0. PlayerControlObject::getShakeFactor reads this field.
-
-// Vehicle sprint and afterburner properties use range-checked setters and raw getters.
-// Soldier bindings with the same names are separate plain stores. Category metadata currently differs from retail.
-
-// ConsoleClass1077: ELF exec 0x863B4D0 reads/writes template +0x2EC; PE 0x4B7C80
-// does the same at +0x3E8. Both advertise PlayerInputMap range 0..64. Stock attack-helicopter
-// gunner seats bind PIAltFire here; leaving the constructor's PINone rejects their weapon toggle.
-
-// BF2.exe 0x52C471/0x52C5A2/0x52C6D8; dedicated PE 0x4B7E30/0x4B8000/0x4B81D0.
-
-// ConsoleClass1086: ELF 0x0863D8B0, primary +0x240/+0x244; BF2.exe 0x0052CC96.
-
-// ConsoleClass1104: ELF 0x08640150 reads +0x178 and calls setZiplineSoldierHeight;
-// BF2.exe 0x0052D701 reads +0x23C and calls 0x005DA080 (shared height, then member).
-
-// BF2.exe 0x52D959; dedicated PE 0x4B9E90. Zipline::init scales link geometry with this value.
-
-// BF2.exe 0x52DA76/0x52DB93; dedicated PE 0x4BA050/0x4BA210.
-// GrapplingHookRope::initialize reads these to size its particles and links.
-
-// The template self-removal timeout, a float->float property at PE +0x240 of two different templates.
-// Retail registers it twice: `timeout` gated on the active GrapplingHookRopeTemplate (PE ctor
-// 0x4BA270, gate 0x4BC4A0, executor 0x4BA3C0) and `Timeout` gated on the active ZiplineTemplate (PE
-// ctor 0x4B9600, gate 0x4B9C30, executor 0x4B9750). The spellings differ only in case because retail
-// is case-sensitive; the registry lookup is not, so both rows share one key and the active template's
-// gate selects the matching one.
-
-// Grappling-rope simulation constants. Retail registers each as a float->float ObjectTemplate
-// property gated on the active GrapplingHookRopeTemplate (CID 40013; PE gate 0x4BC4A0, executor
-// field writes at PE +0x244..+0x290 and +0x294). The values drive the recovered rope simulation.
-
-// Phase-1 deferred command, same rope block (PE +0x280).
-
-// TargetObjectTemplate: PE active gate 0x4BCA00. The TargetType metadata range really is 0..4;
-// value 4 is accepted even though the named TargetType writer stops at TTUnique (3).
-
-// RemoteControlledObjectTemplate: PE active gate 0x4BD310; turnVelocity is the derived template's
-// own block at 0x4BE250. rcType advertises retail's seemingly odd inclusive 0..6 range.
-
-// DropVehicleTemplate: PE gate sub_4BE080 = getActiveTemplate(40020); the int executor stores the
-// recovered m_destroyVehicleTime at PE +0x210 (int -> int).
-
-// Trigger timing, radius and event properties. chance uses its validating setter.
-
-// ConsoleClass1286: ELF 0x0865FCF0, primary +0x148/+0x14C; BF2.exe 0x005358FF.
-// The int console type preserves signed formatting; the setter ORs the supplied bits.
 
 namespace {  }
-// ConsoleClass1296/1307: ELF 0x086615A0/0x08661E90; BF2.exe 0x0053608C/0x0053635B.
 
-// BF2.exe 0x005361ED: only the player-control template is active for this property;
-// GET/SET dispatch through IPlayerControlObjectTemplate's typed offset accessors.
 
 namespace {  }
 
 } // namespace world
 } // namespace hfe
 } // namespace dice
-
-// ELF 0x08585EAF: final defaults of this original TU.
 
 
 // Registers projectile collision, detonation, seek/follow and penetration console properties.
@@ -1873,65 +1772,10 @@ DefaultFollowCompTemplate* activeDefaultFollow()
 } // namespace hfe
 } // namespace dice
 
-// ELF 0x08585EAF: final defaults of this original TU.
 
 // Registration order follows the original ELF list instances.
 namespace dice { namespace hfe { namespace world {
 
-// The remaining stock TOW lifetime/direct-impact surface. timeToLive is a full five-word
-// RandomDistribution (ELF executor 0x85F5540 / PE 0x49C690), not a scalar. minDamage has a raw SET
-// but its GET calls getMinDamage so the shipped -1 sentinel falls back to damage. damage,
-// hasOnTimeEffect and damageOwner are plain direct fields in both images.
-
-// ConsoleClass569 (ELF 0x85F6750 / PE 0x49CE50) dispatches the template's bool
-// setter/getter. The stock defibrillator enables this property so its point projectile
-// reaches a disabled soldier's collision skeleton (ELF template byte +0x1F9 / PE +0x2D9).
-
-// Generic projectile properties use the active-template class gate and zero/one arguments for get/set.
-// armingDelay's setter also updates ticks; tracerTemplate's setter invalidates its cache.
-// The trailEffectTemplate store is known, but its wet/dry label conflicts with activation's selector;
-// verify that pairing before relying on the labels.
-
-// GenericProjectile's motor scalars are distinct from RotationalBundle's same-named Vec3
-// properties. Retail selects between them with the active-template CID. Both ports' generated
-// executors are direct field reads/writes: startDelay is ELF +0x1D4 / PE +0x2B4
-// (0x85FB370 / 0x49EC40), acceleration is +0x1EC / +0x2CC (0x85FC0C0 / 0x49F160), and maxSpeed
-// is +0x1F0 / +0x2D0 (0x85FC520 / 0x49F320). startDelay controls the launch effect only; the
-// recovered GenericProjectile::handleUpdate motor consumes acceleration and maxSpeed directly.
-
-// Projectile map-marker properties share their spelling with SupplyObject properties.
-// The active-template class gate selects the correct receiver; both bindings are required.
-
-// name                        T     receiver            setter                  getter                  tag
-
-// The three sibling collision templates are independent implementations rather than subclasses of
-// DefaultCollision. Retail therefore registers separate active-CID executors for their shared two
-// names; duplicate console spellings are selected by isObjectActive, as in the fire-component table.
-
-// PE/ELF executors write the solid and liquid bytes at +0x0C/+0x0D. neverPenetrate is a shipped
-// dead property: SET resolves the receiver but stores nothing, while GET always returns true.
-
-// The two that clamp - see the defect note on setExplosionConeAngle in DefaultDetonationComp.cpp:
-// an authored angle of 180 or more is stored as zero, not clamped to 180.
-
-// The two virtual accessors retail really has (+0x30/+0x34 and +0x38/+0x3C).
-
-// The registered effect-template name. Setting it clears its resolved-pointer cache, which the
-// component constructor refills lazily; without that a renamed effect would keep the old target.
-// waterEndEffectTemplate is makeScript-only in retail; see the shipped-asymmetry note above.
-
-// The two settled by their executors this sitting.
-
-// The 21 flashbang channels.
-
-// ReplenishDetonationCompTemplate's leaf fields. Type is the shared RTHeal/RTAmmo vocabulary used
-// by ReplenishingAmmoComp; makeScript emits replenishingType unconditionally and strength when nonzero.
-
-// SeekClosest has its own generated bindings for the two shared names plus four leaf properties.
-// The angle setter converts degrees to the stored radians; both time setters refresh 30 Hz caches.
-
-// FixedTarget ConsoleClass715/714 in retail. targetType writes +0x0C directly; trackingDelay calls
-// setTrackingDelay so the authored seconds and derived 30 Hz tick count change atomically.
 
 } } } // namespace dice::hfe::world
 
@@ -2449,107 +2293,10 @@ void setStartViewMode(CameraViewMode value) { activeToggleCameraCompTemplate()->
 } // namespace hfe
 } // namespace dice
 
-// ELF 0x08585EAF: final defaults of this original TU.
 
 // Registration order follows the original ELF list instances.
 namespace dice { namespace hfe { namespace world {
 
-// ELF initializes ConsoleClass308 at 0x085AE563 before yawSpeed at 0x085AE42F.
-// Its executors 0x085C1E7A/0x085C1EA8 select CID_ItemTemplate.
-
-// Firearm template properties. delayToUse and overheatPenalty call setters with side effects;
-// the remaining rows directly update their authored values.
-
-// Class-gated firearm properties for equipment type, deployment and HUD behavior.
-
-// the overheat model. All four were dead, which is why GenericFireArm::postFire's heat
-// arithmetic has never had an effect: heatAddWhenFire stayed 0.0f on every weapon.
-
-// Same GET/SET asymmetry as delayToUse: the read is the raw field, the write is clamped at 10.
-
-// registered AS `hideFirstPerson`, which is the bare property string at 0x88FEE16 - NOT the
-// `setHideFirstPerson` spelling makeScript writes. Registering the parser's name is what makes a
-// .con file load; retail's save side emits a line its own parser rejects. No stock file writes it.
-
-// The GET arm reads the float at +412 directly; only the SET arm goes through the method that
-// also refreshes the +416 tick cache. That asymmetry is the executor's, not ours.
-
-// The .con spelling and the member name differ - see the header's note on this field.
-
-// Common fire-component template surface.  The PE generated executors are 0x48BA40..0x48D040;
-// all gate through getActiveTemplateComponent(50417, 38100).  `addFireRate` is exactly an `int`
-// method argument in the generated constructor (0x48C7E0), not an unresolved FireRate parser.
-
-// SingleFireCompTemplate surface.  These bindings all gate CID 38107 in the PE executors
-// (0x48D4B0..0x48E2B0); the five delay properties call the named time-event wrappers while the
-// four scalar properties directly address the recovered leaf fields.
-
-// MultiFireCompTemplate and LPFireCompTemplate.  The first three entries are genuine methods:
-// add/remove mutate the authored barrel-name list and isBarrel returns a bool.  `radioMessageDelay`
-// belongs to LPFire, despite sitting beside MultiFire's registrations in the retail weapons TU.
-
-// ThrownFireCompTemplate.  The property constructors at PE 0x48EC60..0x48F600 spell all scalar
-// arguments `float`, except the exact `Vec3` spelling for projectileStartRotation.  Their
-// executors gate CID 38110.  In particular, projectileStartRotation writes the leaf's own Vec3 at
-// PE +0xA0; it is not a guessed alias of FireCompTemplate's earlier rotation member.
-
-// ExplosivesFireCompTemplate. PE constructors 0x48F7C0/0x48F9A0/0x48FB70/0x48FDC0 in .CRT
-// declaration order and their
-// generated executors gate CID 38111; detonatorObject is the recovered direct std::string field
-// binding while the three times use their cache-updating named setters.
-
-// AmmoCompTemplate's fourteen common properties.  The generated executors gate the abstract base
-// implementation CID so both concrete ammo leaves inherit this surface.  Duration/fraction fields
-// use the recovered setters: they preserve the clamped `changeMagAt` and the truncated 30 Hz caches.
-
-// ReplenishingAmmoCompTemplate's seven leaf properties.  abilityDrain/abilityStrength use their
-// cache-updating setters; replenishingType is the recovered RTHeal/RTAmmo enum parser above.
-
-// Common deviation surface. The generated executors resolve the base implementation through
-// IID 50428/CID 38102, so all three leaves inherit it. Registration order is the PE's .CRT order;
-// each grouped method preserves retail's non-obvious `maximum`-first argument order.
-
-// ELF ConsoleClass441, executor 0x085DCCD0: IID_IWeaponDeviationCompTemplate,
-// CID_SimpleDeviationCompTemplate; direct maximum field at +0x10.
-
-// ELF ConsoleClass442, executor 0x085DD150: SimpleDeviationCompTemplate +0x08.
-
-// ELF ConsoleClass443, executor 0x085DD5D0: SimpleDeviationCompTemplate +0x0C.
-
-// TargetDeviation's one leaf field. Retail gates it through the same deviation IID and concrete
-// CID 38126, then addresses the template's +0x20 radius.
-
-// SoldierDeviationCompTemplate. The four-argument setters store maximum last in memory (at the
-// highest field offset); the three-argument misc setter follows the same maximum-first contract.
-
-// [PLATFORM] Win32 registers devModZoom. The Linux ELF's corresponding string is the shorter
-// deviation.devMod; this dedicated-server rebuild follows the PE console ABI.
-
-// ELF ConsoleClass467..469, executors 0x085E3790/0x085E3C10/0x085E4090:
-// the soldier receiver has separate registrations for the inherited +0x08/+0x0C/+0x10 fields.
-
-// DefaultZoomCompTemplate.  PE generated executors gate the base two properties through
-// IID 50440/CID 38104 and the seven leaf properties through IID 50440/CID 38117.
-// The spelling mismatch is shipped: the standalone command registered here is `zoomInput`, while
-// ZoomCompTemplate::makeScript emits `cameraInput`. Preserve both rather than normalising them.
-
-// SoldierBasedRecoilCompTemplate's eight properties come first in the retail registration order.
-// The following six WeaponBased properties resolve the same recoil-template secondary identity
-// (IID 50424), then require their respective concrete CID. Cache-updating setters retain the
-// derived periods and recoil graph consumed by the runtimes.
-
-// ELF ConsoleClass517, executor 0x085ED250 and gate 0x085ECFC0: IID 50436/CID 38120,
-// DefaultAnimationCompTemplate, calling the inherited animate-on-zoom virtual pair.
-// BF2.exe executor 0x00518266/gate 0x0051859E loads the same CID from 0x0091C2A4.
-
-// ELF 0x085EDEB0 / 0x085EE020 / 0x085EDC50: float extraction/formatting around Boolean accessors.
-
-// Target component family in retail registration order. The base PE executors resolve
-// IID 50444/CID 38106; the three leaf groups require their concrete CIDs. The two-argument
-// onLockChangeToWeapon command is the shipped bool/string method rather than a scalar property.
-
-// DefaultSoundCompTemplate. The generated PE executors gate both properties through
-// IID 50432/CID 38119 and address the template's own +0x0C/+0x10 fields through these accessors.
 
 } } } // namespace dice::hfe::world
 

@@ -930,7 +930,6 @@ namespace {  }
 
 #if DEDICATED
 namespace {
-// ELF instance 0x08ACA4C0 (ConsoleClass512) follows intGet.
 
 }
 #endif
@@ -938,10 +937,6 @@ namespace {
 namespace {  }
 #endif
 
-// BF2.exe 0x6979C7: file-static addPath. 0x697E91/0x697FC4/0x69818A:
-// dynamic file operations, active only with fileManager; copyFile passes a literal true flag.
-
-// mountArchive accepts an optional contentCheck argument.
 
 } } } // namespace dice::hfe::io
 
@@ -1115,46 +1110,6 @@ public:
 };
 }
 
-// ctor 0x69567A, exec 0x6956EB; ELF instance 0x08ACA7C0 follows InputDevices.
-
-// ctor 0x69579F, exec 0x69581C.
-
-// ctor 0x6958D0, exec 0x695941.
-
-// ctor 0x6959F5, exec 0x695A47. argc exactly 0; the executor passes a literal 1 to dump(bool).
-
-// ctor 0x695A68, exec 0x695B26.
-
-// ctor 0x695B4B, exec 0x695C09.
-
-// ctor 0x695C2E, exec 0x695CEC.
-
-// ctor 0x695D11, exec 0x695F47. argTypes {int, InputDeviceFlags, InputDeviceAxes, bool, bool}.
-
-// ctor 0x695FC8, exec 0x6961F2. {int, InputDeviceFlags, InputDeviceButtons, InputDeviceButtons, bool}.
-
-// ctor 0x696273, exec 0x6964F9. {int, InputDeviceFlags, InputDeviceKeys, InputDeviceFlags, InputDeviceButtons, bool}.
-
-// ctor 0x696591, exec 0x696817. {int, InputDeviceFlags, InputDeviceButtons, InputDeviceFlags, InputDeviceKeys, bool}.
-
-// ctor 0x6968AF, exec 0x696AD9. {int, InputDeviceFlags, InputDeviceKeys, InputDeviceKeys, bool}.
-
-// ctor 0x696B5A, exec 0x696D8C. {int, InputDeviceFlags, InputDeviceButtons, float, bool}.
-
-// Preserve the command's capital A; lookup is case-insensitive.
-
-// ctor 0x6971F6, exec 0x6972B4.
-// ELF instance 0x08ACB240 follows AddKeyToTriggerMapping (0x08ACB180).
-
-// ctor 0x6972DC, exec 0x69739A.
-
-// ctor 0x6973C2, exec 0x6975EF. {int, int, InputDeviceFlags, InputDeviceAxes, bool}.
-
-// ctor 0x69768A, exec 0x697748 - type 1, argc 0..1, returnType "bool". dice's capital I is kept.
-
-// ctor 0x6977A3, exec 0x697861 - type 1, argc 0..1, returnType "float".
-
-// ctor 0x6978B5, exec 0x697973 - type 1, argc 0..1, returnType "float".
 
 // Handed to the console registry by ModuleIO::init (Core/ModuleRegistry.cpp), beside the
 // FileManager list from the same retail translation unit.
@@ -1166,8 +1121,6 @@ ConsoleObjectList& controlMapConsoleObjects()
 } // namespace io
 } // namespace hfe
 } // namespace dice
-
-// ELF 0x08504765: final defaults of this original TU.
 
 
 // Static declarations retain the original list order in every image.
@@ -1203,7 +1156,9 @@ namespace { ConsoleClass503 s_settingsStringSet; }
 namespace { ConsoleClass_boolSet s_settingsBoolSet; }
 #endif
 #if !DEDICATED
+namespace {
 SETTINGS_SET_BINDING(boolSet, bool, boolGet, boolSet, false)
+}
 #endif
 SETTINGS_SET_BINDING(intSet, int, intGet, intSet, -1)
 SETTINGS_SET_BINDING(floatSet, float, floatGet, floatSet, -1.0f)
@@ -1216,7 +1171,9 @@ SETTINGS_GET_BINDING(intGet, int, intGet, -1)
 namespace { ConsoleClass_floatGet s_settingsFloatGet; }
 #endif
 #if !DEDICATED
+namespace {
 SETTINGS_GET_BINDING(floatGet, float, floatGet, -1.0f)
+}
 #endif
 SETTINGS_GET_BINDING(U32Get, U32, U32Get, 0u)
 BF2_CONSOLE_OBJECT("InputDevices", 1, 0)

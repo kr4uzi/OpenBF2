@@ -816,9 +816,22 @@ void GenericProjectile::handleMessage(TemplateMessage message, IPlayer* player, 
             if (node)
             {
                 const Vec3& speed = node->getPositionalSpeed();
+#if DEDICATED && !defined(_MSC_VER)
+                // ELF 0x082815C6..0x082815F6: (x*x+y*y)+z*z and
+                // FSQRT stay live through the comparison with one.
+                const bf2x87::Real squared = bf2x87::add(bf2x87::add(
+                    bf2x87::mul(bf2x87::wide(speed.x),bf2x87::wide(speed.x)),
+                    bf2x87::mul(bf2x87::wide(speed.y),bf2x87::wide(speed.y))),
+                    bf2x87::mul(bf2x87::wide(speed.z),bf2x87::wide(speed.z)));
+                bf2x87::Real magnitude = bf2x87::squareRoot(squared);
+                if (bf2x87::isNaN(magnitude)) magnitude = bf2x87::wide(std::sqrt(bf2x87::store(squared)));
+                const bool moving = bf2x87::quietGreater(magnitude,bf2x87::wide(1));
+#else
                 const float speedMagnitude = static_cast<float>(std::sqrt(
                     speed.x * speed.x + speed.y * speed.y + speed.z * speed.z));
-                if (speedMagnitude > 1.0f
+                const bool moving = speedMagnitude > 1.0f;
+#endif
+                if (moving
                     && m_tick1C8 + 10 < static_cast<int>(WorldPref::getTickCount()))
                 {
                     m_dword1C4 = 0;
@@ -1338,8 +1351,15 @@ void GenericProjectile::updateTracer()
     Vec3 scale;
     scale.x = m_template->m_tracerSizeModifier;
     scale.y = m_template->m_tracerSizeModifier;
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0x08281811..0x08281845: the FSTS of the half-sum is only a copy.
+    scale.z = bf2x87::store(bf2x87::mul(bf2x87::mul(bf2x87::add(
+        bf2x87::wide(m_template->m_maxTracerScaler),bf2x87::wide(m_template->m_minTracerScaler)),
+        bf2x87::wide(0.5f)),bf2x87::wide(m_template->m_tracerSizeModifier)));
+#else
     scale.z = ((m_template->m_maxTracerScaler + m_template->m_minTracerScaler) * 0.5f)
         * m_template->m_tracerSizeModifier;
+#endif
     // ELF 0x8281851 / PE 0x6127EB use the same shared scale face as activation.
     scaleable->setScale(scale);
 }

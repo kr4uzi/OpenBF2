@@ -61,6 +61,8 @@ inline float speed(Real length)
 // ELF 0x082994C3..0x082994F3 / 0x082998FF..0x08299926 and
 // 0x0829AA7C..0x0829AA96 / 0x0829B2E0..0x0829B310. Length and
 // inverse stay in registers; the scale multiplies the already stored vector.
+// The soft extended arm's squareRoot currently uses binary64 sqrt; unlike
+// native x87 FSQRT, that arm is not bit-exact for all extended inputs.
 inline void normalise(Vec3& v, Real length, bool spillDifference)
 {
     const Real difference = sub(length,Real(1));
