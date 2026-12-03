@@ -3020,6 +3020,19 @@ if(APPLE)
 endif()
 
 if(APPLE)
+    # [TEMP] Retail reference, server work batch 1: open1.pbHook against the hook seam (own image).
+    add_executable(bf2_retail_reference_pbhook_check EXCLUDE_FROM_ALL
+        Code/Tests/retail_reference/retail_reference_check.cpp Code/Tests/punkbuster_hook_seam.cpp)
+    bf2_configure_cpp_target(bf2_retail_reference_pbhook_check)
+    bf2_set_platform_compat(bf2_retail_reference_pbhook_check)
+    bf2_set_image(bf2_retail_reference_pbhook_check 1)
+    target_include_directories(bf2_retail_reference_pbhook_check PRIVATE ${BF2_PYTHON_INCLUDE_DIRS})
+    target_compile_definitions(bf2_retail_reference_pbhook_check PRIVATE BF2_STATIC_PLUGINS=1 _ITERATOR_DEBUG_LEVEL=0
+        BF2_RR_PBHOOK=1 "BF2_RETAIL_REFERENCE_DATA=\"${BF2_STUB_ROOT}/retail_reference/data\"")
+    target_link_options(bf2_retail_reference_pbhook_check PRIVATE -Wl,-dead_strip)
+endif()
+
+if(APPLE)
     # [TEMP] The hook fixture never initializes a client/server or opens devices/sockets.
     foreach(pb_image IN ITEMS 0 1)
         add_executable(bf2_pb_hook_${pb_image}_check EXCLUDE_FROM_ALL
@@ -3344,6 +3357,49 @@ if(BF2_BUILD_POSIX)
     if(BUILD_TESTING)
         add_test(NAME bf2_server_utils_check COMMAND bf2_server_utils_check)
     endif()
+
+    # Retail reference, server work batch 1 (Code/Tests/retail_reference/data/server_open_batch1.jsonl):
+    # the recovered functions replayed against the retail results through the production bodies,
+    # linked like the content-free checks above (the whole dedicated engine archive).
+    add_executable(bf2_retail_reference_server_open_check EXCLUDE_FROM_ALL
+        "${BF2_STUB_ROOT}/retail_reference/retail_reference_check.cpp"
+        "${bf2_tool_objects_entry}" ${bf2_voipserver_only_sources})
+    bf2_configure_cpp_target(bf2_retail_reference_server_open_check)
+    bf2_set_platform_compat(bf2_retail_reference_server_open_check)
+    bf2_set_image(bf2_retail_reference_server_open_check 1)
+    target_compile_definitions(bf2_retail_reference_server_open_check PRIVATE BF2_RR_SERVER_OPEN=1
+        "BF2_RETAIL_REFERENCE_DATA=\"${BF2_STUB_ROOT}/retail_reference/data\"")
+    target_include_directories(bf2_retail_reference_server_open_check PRIVATE "${BF2_ROOT}")
+    # [TEMP] The replay sees the engine headers exactly as the engine archive was compiled
+    # (BF2_PLATFORM_POSIX, _MACOSX/_LINUX, ...): the definitions of the production target.
+    target_compile_definitions(bf2_retail_reference_server_open_check PRIVATE
+        $<TARGET_PROPERTY:bf2_engine_objects,COMPILE_DEFINITIONS>)
+    # [TEMP] Per-file test seams (Code/Tests/retail_seams) for the file-local batch-2 functions. Each
+    # seam archive holds a whole production TU, so it is linked BEFORE the engine archive: a
+    # single-pass linker (GNU ld) then takes that TU's symbols from the seam member and never loads
+    # the engine's copy of it (otherwise both members load and every symbol is defined twice).
+    target_compile_definitions(bf2_retail_reference_server_open_check PRIVATE BF2_RR_SEAMS=1 BF2_RR_SEAM_MAPLIST=1)
+    target_link_libraries(bf2_retail_reference_server_open_check PRIVATE bf2_retail_seam_demo_camera
+        bf2_retail_seam_sound_quality bf2_retail_seam_terrain_edges bf2_retail_seam_player_id
+        bf2_retail_seam_unix_file_info bf2_retail_seam_message_wrappers bf2_retail_seam_null_nametag
+        bf2_retail_seam_map_list bf2_retail_seam_object_environment bf2_retail_seam_python_fields
+        bf2_retail_seam_memory_allocator bf2_retail_seam_memory_alloc_info bf2_retail_seam_memory_trace
+        bf2_retail_seam_memory_pools bf2_retail_seam_object_predicate bf2_retail_seam_collision_culler
+        bf2_retail_seam_helicopter_engine bf2_retail_seam_projectile_attachment bf2_retail_seam_object_flags
+        bf2_retail_seam_combat_area bf2_retail_seam_bone_animation bf2_retail_seam_input_console
+        bf2_retail_seam_deviation_table bf2_retail_seam_tracked_friction
+        bf2_retail_seam_ricochet_random bf2_retail_seam_penetrate_random bf2_retail_seam_normal_random
+        bf2_retail_component_fixture bf2_retail_sampler_fixture
+        bf2_retail_effect_bundle_fixture bf2_recovered dice_py Threads::Threads ${CMAKE_DL_LIBS} ${CURSES_LIBRARIES})
+
+    # [TEMP] Retail reference, server work batch 2, Memory.dll suite: the recovered Memory.dll
+    # (bf2_memory_internal) is its own image, so its records replay in their own binary.
+    add_executable(bf2_retail_reference_memory_check EXCLUDE_FROM_ALL
+        "${BF2_STUB_ROOT}/retail_reference/retail_reference_check.cpp")
+    target_compile_features(bf2_retail_reference_memory_check PRIVATE cxx_std_17)
+    target_compile_definitions(bf2_retail_reference_memory_check PRIVATE BF2_RR_MEMORY=1 BF2_MEMORY_BUILD
+        "BF2_RETAIL_REFERENCE_DATA=\"${BF2_STUB_ROOT}/retail_reference/data\"")
+    target_link_libraries(bf2_retail_reference_memory_check PRIVATE bf2_memory_internal)
 
     # [TEMP] Synthetic animation samples, wreck-effect lookup and dedicated target diagnostics.
     add_executable(bf2_game_animation_helpers_check EXCLUDE_FROM_ALL
@@ -4093,6 +4149,85 @@ if(UNIX)
         add_test(NAME bf2_string_manager_event_check COMMAND bf2_string_manager_event_check)
     endif()
 endif()
+
+# Retail reference result set (Code/Tests/retail_reference/data, written from the retail images by
+# tools/retail_reference/extract.py), replayed against this tree: one check per image, because the
+# image define selects the numeric arm (Platform/X87Compat.h) that the comparison is about. Not yet
+# part of bf2_run_checks: the MSVC builds are unverified and some cases record known deviations.
+set(BF2_RETAIL_REFERENCE_DIR "${BF2_STUB_ROOT}/retail_reference")
+add_executable(bf2_retail_reference_server_check EXCLUDE_FROM_ALL
+    "${BF2_RETAIL_REFERENCE_DIR}/retail_reference_check.cpp"
+    "${BF2_ROOT}/Core/OverTimeDistribution.cpp"
+    "${BF2_ROOT}/IO/BitStream.cpp"
+    "${BF2_ROOT}/Core/Debug.cpp"
+    "${BF2_ROOT}/Core/StringUtil.cpp")
+bf2_set_image(bf2_retail_reference_server_check 1)
+# The same server cases through the software 80-bit arm that ARM64 servers use, on any host.
+add_executable(bf2_retail_reference_server_soft_check EXCLUDE_FROM_ALL
+    "${BF2_RETAIL_REFERENCE_DIR}/retail_reference_check.cpp"
+    "${BF2_ROOT}/Core/OverTimeDistribution.cpp"
+    "${BF2_ROOT}/IO/BitStream.cpp"
+    "${BF2_ROOT}/Core/Debug.cpp"
+    "${BF2_ROOT}/Core/StringUtil.cpp")
+bf2_set_image(bf2_retail_reference_server_soft_check 1)
+target_compile_definitions(bf2_retail_reference_server_soft_check PRIVATE BF2_TEST_SOFT_EXTENDED=1)
+add_executable(bf2_retail_reference_client_check EXCLUDE_FROM_ALL
+    "${BF2_RETAIL_REFERENCE_DIR}/retail_reference_check.cpp")
+bf2_set_image(bf2_retail_reference_client_check 0)
+# The same client cases through the binary32 arm that ARM64 clients use (X87Compat.h), on any host.
+add_executable(bf2_retail_reference_client_float_check EXCLUDE_FROM_ALL
+    "${BF2_RETAIL_REFERENCE_DIR}/retail_reference_check.cpp")
+bf2_set_image(bf2_retail_reference_client_float_check 0)
+target_compile_definitions(bf2_retail_reference_client_float_check PRIVATE BF2_TEST_CLIENT_FLOAT=1)
+# The menu cases paint real nodes, so this one links the BFMeme node, effect and quad code.
+add_executable(bf2_retail_reference_menu_check EXCLUDE_FROM_ALL
+    "${BF2_RETAIL_REFERENCE_DIR}/retail_reference_check.cpp"
+    "${BF2_RETAIL_REFERENCE_DIR}/menu_link_stand_ins.cpp"
+    "${BF2_ROOT}/Menu/Bf2CompassNode.cpp"
+    "${BF2_ROOT}/Menu/Bf2BarNode.cpp"
+    "${BF2_ROOT}/Menu/Bf2PictureNode.cpp"
+    "${BF2_ROOT}/External/BFMeme/PictureNode.cpp"
+    "${BF2_ROOT}/External/BFMeme/Pointer.cpp"
+    "${BF2_ROOT}/External/BFMeme/Style.cpp"
+    "${BF2_ROOT}/External/BFMeme/System.cpp"
+    "${BF2_ROOT}/External/BFMeme/NamedObjectRegistry.cpp"
+    "${BF2_ROOT}/External/BFMeme/EventQueue.cpp"
+    "${BF2_ROOT}/External/BFMeme/Node.cpp"
+    "${BF2_ROOT}/External/BFMeme/NodeState.cpp"
+    "${BF2_ROOT}/External/BFMeme/InputNodeVisitors.cpp"
+    "${BF2_ROOT}/External/BFMeme/Stream.cpp"
+    "${BF2_ROOT}/External/BFMeme/Action.cpp"
+    "${BF2_ROOT}/External/BFMeme/Event.cpp"
+    "${BF2_ROOT}/External/BFMeme/Effect.cpp"
+    "${BF2_ROOT}/External/BFMeme/Quad.cpp"
+    "${BF2_ROOT}/External/BFMeme/Data.cpp"
+    "${BF2_ROOT}/External/BFMeme/Object.cpp"
+    "${BF2_ROOT}/External/BFMeme/TypeDescriptor.cpp"
+    "${BF2_ROOT}/Core/Debug.cpp"
+    "${BF2_ROOT}/Core/StringUtil.cpp")
+bf2_set_image(bf2_retail_reference_menu_check 0)
+target_compile_definitions(bf2_retail_reference_menu_check PRIVATE BF2_RR_MENU=1)
+if(NOT MSVC)
+    target_compile_options(bf2_retail_reference_menu_check PRIVATE -ffunction-sections -fdata-sections)
+    if(APPLE)
+        target_link_options(bf2_retail_reference_menu_check PRIVATE -Wl,-dead_strip)
+    else()
+        target_link_options(bf2_retail_reference_menu_check PRIVATE -Wl,--gc-sections)
+    endif()
+endif()
+foreach(check bf2_retail_reference_server_check bf2_retail_reference_server_soft_check
+        bf2_retail_reference_client_check bf2_retail_reference_client_float_check
+        bf2_retail_reference_menu_check)
+    bf2_configure_cpp_target(${check})
+    bf2_set_platform_compat(${check})
+    target_compile_definitions(${check} PRIVATE
+        "BF2_RETAIL_REFERENCE_DATA=\"${BF2_RETAIL_REFERENCE_DIR}/data\""
+        "$<$<NOT:$<CXX_COMPILER_ID:MSVC>>:BF2_NATIVE_X87=1>")
+    set_property(TARGET ${check} PROPERTY FOLDER "Checks")
+    if(BUILD_TESTING)
+        add_test(NAME ${check} COMMAND ${check})
+    endif()
+endforeach()
 # The MSVC check target (bf2_run_checks) does not build this one: its objects use the DLL runtime.
 if(BUILD_TESTING AND NOT MSVC)
     add_test(NAME bf2_memory_diagnostics_check COMMAND bf2_memory_diagnostics_check)
