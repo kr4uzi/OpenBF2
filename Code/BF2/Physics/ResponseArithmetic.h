@@ -65,6 +65,38 @@ inline Vec3 snappedDifference(const Vec3& a,const Vec3& b)
     const auto lane=[](Real x) { return less(bf2x87::abs(x),wide(0.001f)) ? 0.0f : store(x); };
     return {lane(d.x),lane(d.y),lane(d.z)};
 }
+// ELF 0836C9AE..0836CA09: ratio scratch spills but the first square is live.
+inline float contactDrive(Real slip,float spin,float y,float slopeGain)
+{
+    float drive=store(slip);
+    if (std::fabs(spin)>0.1f) {
+        const Real ratio=div(slip,wide(spin));
+        const float saved=store(ratio);
+        drive=store(mul(mul(mul(ratio,ratio),wide(saved)),wide(spin)));
+    }
+    Real gain=wide(y);
+    if (!less(gain,wide(1))) gain=wide(1);
+    if (less(gain,wide(-1))) gain=wide(-1);
+    return store(mul(add(mul(gain,wide(slopeGain)),wide(1)),wide(drive)));
+}
+// ELF 0836CCDE..0836CCFE: no store in the normal-power loop.
+inline Real contactNormalPower(float normal,int extra)
+{
+    const Real ny=less(wide(normal),wide(0)) ? wide(0) : wide(normal);
+    Real power=ny;
+    for (int i=extra;i>0;--i) power=mul(power,ny);
+    return power;
+}
+// ELF 0836CD0D..0836CDB5 / 0836D0D4..0836D176: test live lanes, scale saved lanes.
+inline bool clipContactFriction(Vec3& saved,const Vector& live,Real limit)
+{
+    const Real length=squaredXYZ(live);
+    if (!greater(length,mul(limit,limit)) || !greater(length,wide(0.0000010000001f))) return false;
+    Real denominator=squareRoot(length);
+    if (isNaN(denominator)) { limit=wide(store(limit)); denominator=wide(::sqrtf(store(length))); }
+    saved=stored(times(load(saved),div(bf2x87::abs(limit),denominator)));
+    return true;
+}
 // ELF 0836B090..0836B123: both curve arms return live in ST(0).
 inline Real frictionCurveExtended(float slip,float peakAt,float minimum)
 {

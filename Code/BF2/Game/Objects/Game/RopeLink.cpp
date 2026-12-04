@@ -7,6 +7,7 @@
 #include "GrapplingHookRope.h"
 #include "../TemplateLeaves.h"
 #include "../../../Core/Ids.h"
+#include "../../../Physics/MomentArithmetic.h"
 
 #include <cmath>
 
@@ -34,6 +35,10 @@ RopeLink::~RopeLink()
 // . Explicit components preserve the shipped subtraction, half-scale, then add.
 Vec3 RopeLink::getMidpoint()
 {
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 081A519B..081A51EA: difference and half-step stay live to the final sum.
+    return moment_arithmetic::ropeMidpoint(m_startParticle->m_position,m_endParticle->m_position);
+#else
     Vec3 midpoint;
     midpoint.x = (m_endParticle->m_position.x - m_startParticle->m_position.x) * 0.5f
                + m_startParticle->m_position.x;
@@ -42,6 +47,7 @@ Vec3 RopeLink::getMidpoint()
     midpoint.z = (m_endParticle->m_position.z - m_startParticle->m_position.z) * 0.5f
                + m_startParticle->m_position.z;
     return midpoint;
+#endif
 }
 
 // . Hook links place their model 60 percent along the segment and retain its forward

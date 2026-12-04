@@ -153,6 +153,23 @@ bool FloatingBundleTemplate::makeScript(io::IStream* stream)
 // ELF 82AF820 / dedicated PE 60B310: positionOffset is unconditional.
 bool WingTemplate::makeScript(io::IStream* stream)
 {
+#if DEDICATED && !defined(_MSC_VER)
+    using namespace bf2x87;
+    if (!RotationalBundleTemplate::makeScript(stream)) return false;
+    std::ostringstream out;
+    // ELF 082AFA6B..082AFB22: only wingLift's difference spills; JB emits unordered differences.
+    const auto differs=[](Real difference) { return !lessEqual(bf2x87::abs(difference),wide(FLT_EPSILON)); };
+    if (m_pitchOffset!=0) out << "ObjectTemplate.setPitchOffset " << m_pitchOffset << std::endl;
+    out << "ObjectTemplate.setPositionOffset " << m_positionOffset.x << '/' << m_positionOffset.y << '/' << m_positionOffset.z << std::endl;
+    if (differs(wide(store(sub(wide(m_wingLift),wide(1)))))) out << "ObjectTemplate.setWingLift " << m_wingLift << std::endl;
+    if (differs(sub(wide(m_flapLift),wide(0.1f)))) out << "ObjectTemplate.setFlapLift " << m_flapLift << std::endl;
+    if (m_liftRegulated) out << "ObjectTemplate.setLiftRegulated " << (m_liftRegulated!=0) << std::endl;
+    if (differs(sub(wide(m_regulateToLift),wide(4.91f)))) out << "ObjectTemplate.setRegulateToLift " << m_regulateToLift << std::endl;
+    if (differs(sub(wide(m_wingToRegulatorRatio),wide(1)))) out << "ObjectTemplate.setWingToRegulatorRatio " << m_wingToRegulatorRatio << std::endl;
+    if (m_startDelay!=0) out << "ObjectTemplate.startDelay " << m_startDelay << std::endl;
+    const std::string text=out.str();
+    return stream->write(text.c_str(),static_cast<unsigned int>(text.size()))==text.size();
+#else
     if (!RotationalBundleTemplate::makeScript(stream)) return false;
     std::ostringstream out;
     if (m_pitchOffset != 0.0f) out << "ObjectTemplate.setPitchOffset " << m_pitchOffset << std::endl;
@@ -165,6 +182,7 @@ bool WingTemplate::makeScript(io::IStream* stream)
     if (m_startDelay != 0.0f) out << "ObjectTemplate.startDelay " << m_startDelay << std::endl;
     const std::string text = out.str();
     return stream->write(text.c_str(), static_cast<unsigned int>(text.size())) == text.size();
+#endif
 }
 
 } // namespace world

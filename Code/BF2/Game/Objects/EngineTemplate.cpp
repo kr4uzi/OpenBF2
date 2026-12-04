@@ -327,12 +327,24 @@ bool EngineTemplate::makeScript(io::IStream* stream)
     if (m_airFlowAffect != 0.0f) out << "ObjectTemplate.airFlowAffect " << m_airFlowAffect << std::endl;
     if (m_noEffectAtPerpSpeed != 10000.0f) out << "ObjectTemplate.noEffectAtPerpSpeed " << m_noEffectAtPerpSpeed << std::endl;
     if (!m_canReverse) out << "ObjectTemplate.canReverse 0" << std::endl;
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 082A4EE6..082A4FC0: first difference spills; later differences remain live; JB emits unordered.
+    using namespace bf2x87;
+    const auto differs=[](Real value) { return !lessEqual(bf2x87::abs(value),wide(1.1920929e-7f)); };
+    if (differs(wide(store(sub(wide(m_trackTurnLowAmplitude),wide(2)))))) out << "ObjectTemplate.trackTurnLowAmplitude " << m_trackTurnLowAmplitude << std::endl;
+    if (differs(sub(wide(m_trackTurnLowOffset),wide(-1.5f)))) out << "ObjectTemplate.trackTurnLowOffset " << m_trackTurnLowOffset << std::endl;
+    if (differs(sub(wide(m_trackTurnHighAmplitude),wide(1.3f)))) out << "ObjectTemplate.trackTurnHighAmplitude " << m_trackTurnHighAmplitude << std::endl;
+    if (differs(sub(wide(m_trackTurnHighOffset),wide(0.45f)))) out << "ObjectTemplate.trackTurnHighOffset " << m_trackTurnHighOffset << std::endl;
+    if (differs(sub(wide(m_trackTurnAcceleration),wide(120)))) out << "ObjectTemplate.trackTurnAcceleration " << m_trackTurnAcceleration << std::endl;
+    if (differs(sub(wide(m_trackTurnSpeed),wide(1.5f)))) out << "ObjectTemplate.trackTurnSpeed " << m_trackTurnSpeed << std::endl;
+#else
     if (std::fabs(static_cast<double>(m_trackTurnLowAmplitude) - 2.0f) > 1.1920929e-7f) out << "ObjectTemplate.trackTurnLowAmplitude " << m_trackTurnLowAmplitude << std::endl;
     if (std::fabs(static_cast<double>(m_trackTurnLowOffset) - -1.5f) > 1.1920929e-7f) out << "ObjectTemplate.trackTurnLowOffset " << m_trackTurnLowOffset << std::endl;
     if (std::fabs(static_cast<double>(m_trackTurnHighAmplitude) - 1.3f) > 1.1920929e-7f) out << "ObjectTemplate.trackTurnHighAmplitude " << m_trackTurnHighAmplitude << std::endl;
     if (std::fabs(static_cast<double>(m_trackTurnHighOffset) - 0.45f) > 1.1920929e-7f) out << "ObjectTemplate.trackTurnHighOffset " << m_trackTurnHighOffset << std::endl;
     if (std::fabs(static_cast<double>(m_trackTurnAcceleration) - 120.0f) > 1.1920929e-7f) out << "ObjectTemplate.trackTurnAcceleration " << m_trackTurnAcceleration << std::endl;
     if (std::fabs(static_cast<double>(m_trackTurnSpeed) - 1.5f) > 1.1920929e-7f) out << "ObjectTemplate.trackTurnSpeed " << m_trackTurnSpeed << std::endl;
+#endif
     if ((m_engineType & 0xC2) == 0xC2)
     {
         out << "ObjectTemplate.newCar2.minRpm " << m_newCar2MinRpm << std::endl;

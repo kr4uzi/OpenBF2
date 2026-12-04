@@ -5,6 +5,7 @@
 
 #include "CarEngine.h"
 #include "../../../Physics/EngineArithmetic.h"
+#include "../../../Physics/ResponseArithmetic.h"
 
 #include <cmath>
 #include <cstring>
@@ -167,11 +168,20 @@ void CarEngine::applyBrakes(float throttle, float threshold)
 // int, so spelling those tests as ordinary signed-int comparisons changes the model completely.
 void CarEngine::handleUpdate(float dt, unsigned int flags)
 {
+#if DEDICATED && !defined(_MSC_VER)
+    using namespace engine_arithmetic;
+#endif
     const bool skipSound = (flags & 4u) != 0;
     if (!skipSound && m_float1F4 > 0.0f)
     {
+#if DEDICATED && !defined(_MSC_VER)
+        const Real remaining=sub(wide(m_float1F4),wide(dt));
+        m_float1F4=store(remaining);
+        if (lessEqual(remaining,wide(0)))
+#else
         m_float1F4 -= dt;
         if (m_float1F4 <= 0.0f)
+#endif
         {
             m_float1F4 = -1.0f;
             updateFlags(0u, 0x800u);
@@ -280,6 +290,13 @@ void CarEngine::handleUpdate(float dt, unsigned int flags)
                         m_gearChange = 1;
                 }
 
+#if DEDICATED && !defined(_MSC_VER)
+                Real wheelInput=div(sub(wide(std::fabs(averageRpm)),wide(m_template->m_newCar2MinRpm)),
+                    sub(wide(m_template->m_newCar2MaxRpm),wide(m_template->m_newCar2MinRpm)));
+                if (!greater(wheelInput,wide(0))) wheelInput=wide(0);
+                nextInput=store(add(mul(wheelInput,wide(m_soundInput)),
+                    mul(wide(std::fabs(m_input)),sub(wide(1),wide(m_soundInput)))));
+#else
                 float wheelInput = (std::fabs(averageRpm) - m_template->m_newCar2MinRpm)
                                  / (m_template->m_newCar2MaxRpm
                                     - m_template->m_newCar2MinRpm);
@@ -287,6 +304,7 @@ void CarEngine::handleUpdate(float dt, unsigned int flags)
                     wheelInput = 0.0f;                              // shipped: no upper clamp
                 nextInput = wheelInput * m_soundInput
                           + std::fabs(m_input) * (1.0f - m_soundInput);
+#endif
                 if (m_gear == 0)
                     nextInput = -nextInput;
             }
@@ -334,18 +352,36 @@ void CarEngine::handleUpdate(float dt, unsigned int flags)
         }
     }
 
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0829F7F0..0829F814 selects 1.2 on an unordered upper comparison.
+    nextInput=nextInput<1.2f ? nextInput : 1.2f;
+    if (nextInput<-1) nextInput=-1;
+#else
     nextInput = clampFloat(nextInput, -1.0f, 1.2f);
+#endif
     if (m_template->m_heatIncrement > 0.0f)
     {
+#if DEDICATED && !defined(_MSC_VER)
+        Real heat=add(mul(wide(m_template->m_heatIncrement),wide(std::fabs(nextInput))),wide(m_heat));
+        m_heat=store(heat);
+        heat=sub(heat,wide(m_template->m_coolingFactor));
+        m_heat=store(heat);
+        if (greaterEqual(heat,wide(1)))
+#else
         m_heat += m_template->m_heatIncrement * std::fabs(nextInput);
         m_heat -= m_template->m_coolingFactor;
         if (m_heat >= 1.0f)
+#endif
         {
             m_engineRunning = false;
             nextInput = 0.0f;
             m_heat = 1.0f;
         }
+#if DEDICATED && !defined(_MSC_VER)
+        else if (less(heat,wide(0)))
+#else
         else if (m_heat < 0.0f)
+#endif
         {
             m_heat = 0.0f;
         }
@@ -353,8 +389,13 @@ void CarEngine::handleUpdate(float dt, unsigned int flags)
 
     if (!m_byte208)
     {
+#if DEDICATED && !defined(_MSC_VER)
+        m_float1D4=xRotationRatio;
+        m_input=nextInput;
+#else
         m_input = nextInput;
         m_float1D4 = xRotationRatio; // [PLATFORM] ELF schedules this store before m_input; PE after
+#endif
     }
 
     // The compiler retains this pre-adjustment value through the clutch update and pending-change
@@ -362,6 +403,19 @@ void CarEngine::handleUpdate(float dt, unsigned int flags)
     const int pendingChange = m_gearChange;
     if (m_soundInput < 1.0f || pendingChange != 0 || m_byte1DC == true)
     {
+#if DEDICATED && !defined(_MSC_VER)
+        // ELF 0829FFA1..0829FFAF: FSTS reuses the dt argument, not the divisor result.
+        const Real clutchStep=engine_arithmetic::clutchStep(dt,m_template->m_gearChangeTime);
+        if (pendingChange!=0 || m_byte1DC==true) {
+            const Real next=sub(wide(m_soundInput),clutchStep);
+            m_soundInput=store(greater(next,wide(0)) ? next : wide(0));
+        } else {
+            Real next=add(wide(m_soundInput),clutchStep);
+            if (!less(next,wide(1))) next=wide(1);
+            if (greater(next,wide(0.95f))) m_gearChangeRatio=1;
+            m_soundInput=store(next);
+        }
+#else
         const float clutchStep = 2.0f * dt / m_template->m_gearChangeTime;
         if (pendingChange != 0 || m_byte1DC == true)
         {
@@ -377,6 +431,7 @@ void CarEngine::handleUpdate(float dt, unsigned int flags)
             if (m_soundInput > 0.95f)
                 m_gearChangeRatio = 1.0f;
         }
+#endif
     }
 
     if (!m_byte208 && m_byte1DC == true
@@ -385,7 +440,11 @@ void CarEngine::handleUpdate(float dt, unsigned int flags)
 
     if (pendingChange != 0 && m_soundInput <= 0.05f)
     {
+#if DEDICATED && !defined(_MSC_VER)
+        m_gear=shiftedGear(m_gear,pendingChange);
+#else
         m_gear += pendingChange;
+#endif
         m_gearChange = 0;
     }
 
@@ -401,8 +460,13 @@ void CarEngine::handleUpdate(float dt, unsigned int flags)
             object_detail::LayoutAccess::physicsNode(getRootParent(this)));
         const Mat4& transform = getAbsoluteTransformation();
         const Vec3 forward = { transform.m[8], transform.m[9], transform.m[10] };
+#if DEDICATED && !defined(_MSC_VER)
+        if (forward.y<g_upshiftSlope || lessEqual(response_arithmetic::dot(
+                moment_arithmetic::load(rootPhysicsNode->getPositionalSpeed()),moment_arithmetic::load(forward)),wide(0)))
+#else
         if (forward.y < g_upshiftSlope
             || dot3(rootPhysicsNode->getPositionalSpeed(), forward) <= 0.0f)
+#endif
         {
             m_gearChange = 1;
             // [PLATFORM] ELF evaluates target first; PE evaluates current first.
@@ -445,10 +509,18 @@ void CarEngine::handleUpdate(float dt, unsigned int flags)
     if (m_lightSource)
     {
         const LightSourceTemplate* const lightTemplate =
+#if DEDICATED && !defined(_MSC_VER)
+            static_cast<const LightSourceTemplate*>(object_detail::LayoutAccess::objectTemplate(m_lightSource));
+#else
             static_cast<const LightSourceTemplate*>(m_lightSource->getTemplate());
+#endif
         if (lightTemplate->getAffectingType() == 2)
             static_cast<LightSource*>(m_lightSource)->setAttenuationIntensity(
+#if DEDICATED && !defined(_MSC_VER)
+                store(add(mul(wide(std::fabs(m_soundRpm)),wide(0.9f)),wide(0.1f))));
+#else
                 std::fabs(m_soundRpm) * 0.9f + 0.1f);
+#endif
     }
 
     m_float1CC = m_float1C8;
@@ -491,12 +563,23 @@ void CarEngine::handleUpdate(float dt, unsigned int flags)
         case 5: gearDampen = m_template->m_sprintGear5Dampen; break;
         default: break;
     }
+#if DEDICATED && !defined(_MSC_VER)
+    const Real sprintScale=gearDampen>0 ? div(wide(12),wide(gearDampen)) : wide(0);
+    sprintForce=moment_arithmetic::stored(response_arithmetic::times(moment_arithmetic::load(sprintForce),sprintScale));
+#else
     const float sprintScale = gearDampen > 0.0f ? 12.0f / gearDampen : 0.0f;
     sprintForce = scaled(sprintForce, sprintScale);
+#endif
     sprintForce = scaled(sprintForce, pco->getSprintFactor());
 
     if (m_gear == m_template->m_numberOfGears)
+#if DEDICATED && !defined(_MSC_VER)
+        // ELF 0829FD34..0829FD7E keeps one minus the clamped input live.
+        sprintForce=moment_arithmetic::stored(response_arithmetic::times(moment_arithmetic::load(sprintForce),
+            sub(wide(1),wide(clampFloat(m_input,0.0f,1.0f)))));
+#else
         sprintForce = scaled(sprintForce, 1.0f - clampFloat(m_input, 0.0f, 1.0f));
+#endif
 
     float inAirModifier = 1.0f;
     ICollisionMesh* const collisionMesh = static_cast<ICollisionMesh*>(
@@ -505,7 +588,11 @@ void CarEngine::handleUpdate(float dt, unsigned int flags)
     {
         const LocalBoundingBox* const box = collisionMesh->getBoundingBox(1);
         const Vec3& rootPosition = getRootParent(this)->getAbsolutePosition();
+#if DEDICATED && !defined(_MSC_VER)
+        if (greater(sub(add(wide(box->m_min.y),wide(rootPosition.y)),wide(1)),wide(terrain)))
+#else
         if (box->m_min.y + rootPosition.y - 1.0f > terrain)
+#endif
             inAirModifier = m_template->m_dampenSprintRotationalForceInAirMod;
     }
 

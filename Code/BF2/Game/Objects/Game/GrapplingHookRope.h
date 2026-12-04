@@ -64,7 +64,7 @@ public:
     void attachSoldier(Soldier* soldier, int segmentIndex, float entryAngle);
     void initContainer(GrapplingHookRopeContainer*, Soldier*, int, float);
     bool checkForEntry(IPlayer* player);
-    void detachSoldier(ISoldier* soldier);
+    bool detachSoldier(ISoldier* soldier);
     void setAwake();
     void destroyGrapplingHook();
 

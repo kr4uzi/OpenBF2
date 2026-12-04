@@ -3738,7 +3738,7 @@ BF2.exe,0x005F4830,dice::hfe::world::SoldierTemplate::templateInitialize(),0x081
 BF2.exe,0x005F4870,dice::hfe::world::SoldierTemplate::makeScript(dice::hfe::io::IStream*),0x081B8C60,citation,Code/BF2/Game/Objects/Game/SoldierTemplate.cpp:82
 BF2.exe,0x005F4970,dice::hfe::world::SoldierTemplate::setNameTagOffset(dice::hfe::Vec3),0x081B90C0,citation,Code/BF2/Game/Objects/Game/SoldierTemplate.cpp:69
 BF2.exe,0x005F49A0,dice::hfe::world::SoldierTemplate::setRidingWithOffset(dice::hfe::Vec3),0x081B9110,citation,Code/BF2/Game/Objects/Game/SoldierTemplate.cpp:75
-BF2.exe,0x005F4DD0,dice::hfe::world::GroundContactSound::updateState(),0x081A2430,citation,Code/BF2/Game/Objects/Game/PlayerControlObject.cpp:1247
+BF2.exe,0x005F4DD0,dice::hfe::world::GroundContactSound::updateState(),0x081A2430,citation,Code/BF2/Game/Objects/Game/PlayerControlObject.cpp:1271
 BF2.exe,0x005F5210,dice::hfe::world::PlayerControlObject::getBoundingRadiusModifier() const,0x0819DFE0,ledger,client-ledger
 BF2.exe,0x005F6E30,dice::hfe::world::PlayerControlObject::enableCachedObject(),0x08197950,ledger,client-ledger
 BF2.exe,0x005F7BF0,dice::hfe::world::PlayerControlObject::disableCachedObject(),0x081978E0,ledger,client-ledger
@@ -3806,7 +3806,7 @@ BF2.exe,0x0061A790,dice::hfe::world::SeekClosestTargetCompTemplate::makeScript(d
 BF2.exe,0x0061B430,dice::hfe::world::DefaultFollowCompTemplate::makeScript(dice::hfe::io::IStream*),0x08297140,string,sha256:19abd9b933e49b15fd7a73c9f15d66dc7d26f3a7b937b175b98d5f2dae8075b0+59a6a3a33c70626afd3be44be5f1de642f0d7ac79b1e824a2eb7032d16d480b6+fc1992df02fb2b4c2ef1795d4c198f1fc83d9cd58b01d5ae1191ac39c13ed3bb+fe266954de348fb20be07766925098b36d13bb62ab8b8b416a73426ea3ab4ed5
 BF2.exe,0x0061C2E0,"dice::hfe::world::PreDestinedFollowComp::followTarget(dice::hfe::world::IObject*, float)",0x08298120,ledger,client-ledger
 BF2.exe,0x0061C7F0,dice::hfe::world::Soldier::playDamageAnimations(),0x081B7440,string,sha256:1caef66c1fee0cef225a437090c54d22a16434b6ff40c54c9c7d77cb5a2ce8b7+3c964b25f5d3e4453ebe6c7b571fcbd701538510dcdc407aa9090faa0f2c15e6+543636920512618e7c5350468024d4fddcbf59ddb79aad5200f657b6c8eb20bf+605b1f3971627c1809bc7bcab1ea8f73a9f67c0f063142f1dcd460278d9a5eb4+9d40bce1dde8fbfc7a68405fcfbc85315edc9ace14cdbebeb4816a838c9959ef+ce9fc5411a413c978188360f48320ee8f631f7c04dd7eb5c3070cbab516d0cee+d5f240e9b8ff2071b12748333a2fa3991aedc0624b7c3561bd1f012c9aa5b756+f16c3fdc6f3aed2a0a120b7cd4ba1e2a1023f24d103390c7753b87c7b7756575
-BF2.exe,0x0061CA50,"dice::hfe::world::applySpringFunction(float, float&, float)",0x081B3CD0,citation,Code/BF2/Game/Objects/Game/SoldierAnimation.cpp:1140
+BF2.exe,0x0061CA50,"dice::hfe::world::applySpringFunction(float, float&, float)",0x081B3CD0,citation,Code/BF2/Game/Objects/Game/SoldierAnimation.cpp:1213
 BF2.exe,0x0061D210,dice::hfe::world::Soldier::dropHelmetFx(),0x081B6E60,ledger,client-ledger
 BF2.exe,0x0061D8A0,dice::hfe::world::Soldier::updateFirstPersonAnimations(float),0x081B3D40,ledger,client-ledger
 BF2.exe,0x00620820,"dice::hfe::world::FireComp::createProjectile(dice::hfe::world::IObjectTemplate const*, dice::hfe::Mat4 const&)",0x08264540,ledger,client-ledger

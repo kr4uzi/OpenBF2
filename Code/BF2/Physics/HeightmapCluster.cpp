@@ -443,7 +443,7 @@ int HeightmapCluster::getHeightFromGrid(int /*x*/, int /*z*/) const
 }
 
 
-float HeightmapCluster::getHeightInWorldCoords(float x, float z) const
+TerrainContactHeight HeightmapCluster::getHeightInWorldCoords(float x, float z) const
 {
     if (isInsideHeightmapCluster(x, z) != true)                          // vtable +0xA0
         return 0.0f;
@@ -455,13 +455,13 @@ float HeightmapCluster::getHeightInWorldCoords(float x, float z) const
 
 // Y is discarded - the vector's X and Z are the ground-plane coordinates.
 // Virtual re-dispatch to the (float,float) form, vtable +0x6C.
-float HeightmapCluster::getHeightInWorldCoords(const Vec3& p) const
+TerrainContactHeight HeightmapCluster::getHeightInWorldCoords(const Vec3& p) const
 {
     return getHeightInWorldCoords(p.x, p.z);
 }
 
 // Same shape, tile vtable +0xAC.
-float HeightmapCluster::getWorldScaledHeightInWorldCoords(float x, float z) const
+TerrainContactHeight HeightmapCluster::getWorldScaledHeightInWorldCoords(float x, float z) const
 {
     if (isInsideHeightmapCluster(x, z) != true)
         return 0.0f;
@@ -472,7 +472,7 @@ float HeightmapCluster::getWorldScaledHeightInWorldCoords(float x, float z) cons
 }
 
 
-float HeightmapCluster::getWorldScaledHeightInWorldCoords(const Vec3& p) const
+TerrainContactHeight HeightmapCluster::getWorldScaledHeightInWorldCoords(const Vec3& p) const
 {
     return getWorldScaledHeightInWorldCoords(p.x, p.z);                  // vtable +0x74
 }

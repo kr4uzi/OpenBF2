@@ -52,6 +52,7 @@
 #include "../../../IO/Input/PlayerInput.h"         // io::PlayerInput - the unmanned-input arm
 #include "../../../Physics/IPhysicsNode.h"         // getIsSleeping / getAbsolutePositionalSpeed
 #include "../../../Physics/BasicPhysicsSystem.h"   // regulateInput's gravity compensation
+#include "../../../Physics/PlayerControlMotionArithmetic.h"
 #include "../../../Physics/HeightmapCluster.h"     // restricted-exit terrain queries
 #include "../../../Physics/ICollisionMesh.h"       // exit-ray start from the root collision bounds
 #include "../../../Physics/PhysicsUtil.h"          // getWheelMaterials
@@ -896,8 +897,12 @@ void PlayerControlObject::updateTimeToLiveUnused()
         // the distance is computed even when the template is not a spawner's - as compiled.
         const Vec3& home = spawner->getAbsolutePosition();                       // slot 27
         const Vec3& here = getAbsolutePosition();
+#if DEDICATED && !defined(_MSC_VER)
+        const float distance=bf2x87::store(drag_arithmetic::root(player_control_motion_arithmetic::distanceSquared(home,here)));
+#else
         const float dx = here.x - home.x, dy = here.y - home.y, dz = here.z - home.z;
         const float distance = sqrtf(dz * dz + dy * dy + dx * dx);
+#endif
 
         if (spawnerTemplate
             && const_cast<ObjectSpawnerTemplate*>(spawnerTemplate)->getDistance() > distance)   // +0x150
@@ -912,7 +917,12 @@ void PlayerControlObject::updateTimeToLiveUnused()
     const void* armor = m_template->getComponentFromClassID(CID_ArmorGLCompTemplate);
     const float radius = const_cast<ArmorGLCompTemplate*>(
                              static_cast<const ArmorGLCompTemplate*>(armor))->getExplosionRadius(); // +0x60
+#if DEDICATED && !defined(_MSC_VER)
+    const auto radius3=bf2x87::mul(bf2x87::wide(radius),bf2x87::wide(3));
+    const float radius3sq=bf2x87::store(bf2x87::mul(radius3,radius3));
+#else
     const float radius3sq = (radius * 3.0f) * (radius * 3.0f);
+#endif
 
     const std::list<IPlayer*>& players = playerManager->getPlayers();
     for (std::list<IPlayer*>::const_iterator it = players.begin(); it != players.end(); ++it)
@@ -925,9 +935,13 @@ void PlayerControlObject::updateTimeToLiveUnused()
             continue;
 
         const Vec3& here = getAbsolutePosition();
-        const Vec3& them = vehicle->getAbsolutePosition();
+        const Vec3& them = player->getVehicle()->getAbsolutePosition();
+#if DEDICATED && !defined(_MSC_VER)
+        if (bf2x87::greater(bf2x87::wide(radius3sq),player_control_motion_arithmetic::distanceSquared(here,them)))
+#else
         const float dx = them.x - here.x, dy = them.y - here.y, dz = them.z - here.z;
         if (radius3sq > dz * dz + dy * dy + dx * dx)
+#endif
         {
             objectManager->postMessage(this, static_cast<TemplateMessage>(29), 5.0f);
             return;                                                              // somebody is near
@@ -936,8 +950,14 @@ void PlayerControlObject::updateTimeToLiveUnused()
 
     // Abandoned and away from home: bleed the clock.
     objectManager->postMessage(this, static_cast<TemplateMessage>(29), 0.5f);
+#if DEDICATED && !defined(_MSC_VER)
+    const auto remaining=bf2x87::sub(bf2x87::wide(m_timeToLiveUnused),bf2x87::wide(0.5f));
+    m_timeToLiveUnused=bf2x87::store(remaining);
+    if (!bf2x87::greater(remaining,bf2x87::wide(0)))
+#else
     m_timeToLiveUnused -= 0.5f;
     if (m_timeToLiveUnused <= 0.0f)
+#endif
     {
         float damage = 0.5f;
         if (spawnerTemplate)
@@ -1195,6 +1215,9 @@ namespace {
 
     inline Vec3 pcoRotateIntoLocal(const Mat4& transform, const Vec3& vector)
     {
+#if DEDICATED && !defined(_MSC_VER)
+        return player_control_motion_arithmetic::local(transform,vector);
+#else
         Vec3 out;
         out.x = transform.m[0] * vector.x + transform.m[1] * vector.y +
                 transform.m[2] * vector.z;
@@ -1203,6 +1226,7 @@ namespace {
         out.z = transform.m[8] * vector.x + transform.m[9] * vector.y +
                 transform.m[10] * vector.z;
         return out;
+#endif
     }
 
     // PE emits this parent walk as sub_433340; the ELF inlines the identical loop at each use.
@@ -1613,12 +1637,20 @@ void PlayerControlObject::regulateInput(io::PlayerInput& playerInput, float delt
 
             const Vec3& rotationalSpeedRef = physicsNode->getRotationalSpeed();
             const Vec3 rotationalSpeed = rotationalSpeedRef;
+#if DEDICATED && !defined(_MSC_VER)
+            const auto inverseDeltaTime=bf2x87::div(bf2x87::wide(1),bf2x87::wide(deltaTime));
+            const Vec3 rotationalSpeedPerDelta={
+                bf2x87::store(bf2x87::mul(bf2x87::wide(rotationalSpeed.x),inverseDeltaTime)),
+                bf2x87::store(bf2x87::mul(bf2x87::wide(rotationalSpeed.y),inverseDeltaTime)),
+                bf2x87::store(bf2x87::mul(bf2x87::wide(rotationalSpeed.z),inverseDeltaTime))};
+#else
             const float inverseDeltaTime = 1.0f / deltaTime;
             const Vec3 rotationalSpeedPerDelta = {
                 rotationalSpeed.x * inverseDeltaTime,
                 rotationalSpeed.y * inverseDeltaTime,
                 rotationalSpeed.z * inverseDeltaTime
             };
+#endif
 
             // Retail copies the matrix before the later physics-node calls.
             const Mat4 transformation = getRootParent(this)->getAbsoluteTransformation();
@@ -1626,7 +1658,11 @@ void PlayerControlObject::regulateInput(io::PlayerInput& playerInput, float delt
                 pcoRotateIntoLocal(transformation, rotationalSpeed);
             const float positionalSpeed = physicsNode->getPositionalSpeed().y;
             const Vec3 localRotationalSpeedPerDelta =
+#if DEDICATED && !defined(_MSC_VER)
+                player_control_motion_arithmetic::local(transformation,rotationalSpeedPerDelta,true);
+#else
                 pcoRotateIntoLocal(transformation, rotationalSpeedPerDelta);
+#endif
             const float positionalAcceleration = physicsNode->getPositionalAcceleration().y;
 
             const float localSpeed[4] = {
@@ -1650,10 +1686,15 @@ void PlayerControlObject::regulateInput(io::PlayerInput& playerInput, float delt
 
                 if (axis == 3)
                 {
+#if DEDICATED && !defined(_MSC_VER)
+                    const float maxAngleCos=player_control_motion_arithmetic::angle(objectTemplate->m_maxVertRegAngle);
+                    const float noAngleCos=player_control_motion_arithmetic::angle(objectTemplate->m_noVertRegAngle);
+#else
                     const float maxAngleCos = cosf(
                         objectTemplate->m_maxVertRegAngle * 6.2831855f / 360.0f);
                     const float noAngleCos = cosf(
                         objectTemplate->m_noVertRegAngle * 6.2831855f / 360.0f);
+#endif
                     const float up = transformation.m[5];
                     if (up > noAngleCos)
                     {
@@ -1661,22 +1702,39 @@ void PlayerControlObject::regulateInput(io::PlayerInput& playerInput, float delt
                         const float gravity = static_cast<IPhysicsSystem*>(basicPhysicsSystem)
                                                   ->getGravity();
                         const float gravityModifier = physicsNode->getGravityModifier();
+#if DEDICATED && !defined(_MSC_VER)
+                        regulated[axis]=player_control_motion_arithmetic::regulate(localAcceleration[axis],
+                            accelerationScale[axis],localSpeed[axis],scale[axis],
+                            bf2x87::mul(bf2x87::wide(gravityModifier),bf2x87::wide(gravity)));
+#else
                         regulated[axis] = pcoClampUnit(
                             ((localAcceleration[axis] - gravityModifier * gravity) *
                                  accelerationScale[axis] +
                              localSpeed[axis]) * scale[axis]);
+#endif
                         if (up < maxAngleCos)
                         {
+#if DEDICATED && !defined(_MSC_VER)
+                            regulated[axis]=player_control_motion_arithmetic::fade(up,noAngleCos,maxAngleCos,regulated[axis]);
+#else
                             regulated[axis] = (up - noAngleCos) /
                                 (maxAngleCos - noAngleCos) * regulated[axis];
+#endif
                         }
                     }
                 }
                 else
                 {
+#if DEDICATED && !defined(_MSC_VER)
+                    // The nonvertical arm has no subtraction, including for signed zero.
+                    regulated[axis]=bf2x87::store(player_control_motion_arithmetic::unit(bf2x87::mul(
+                        bf2x87::add(bf2x87::mul(bf2x87::wide(localAcceleration[axis]),bf2x87::wide(accelerationScale[axis])),
+                            bf2x87::wide(localSpeed[axis])),bf2x87::wide(scale[axis]))));
+#else
                     regulated[axis] = pcoClampUnit(
                         (localAcceleration[axis] * accelerationScale[axis] +
                          localSpeed[axis]) * scale[axis]);
+#endif
                 }
 
                 if ((current[axis] > regulated[axis] && current[axis] <= 0.0f) ||
@@ -1687,7 +1745,11 @@ void PlayerControlObject::regulateInput(io::PlayerInput& playerInput, float delt
                 playerInput.setInput(static_cast<io::PlayerInputMap>(inputIds[axis]), current[axis]);
             }
 
+#if DEDICATED && !defined(_MSC_VER)
+            pcoRegulationTick=bf2x87::lowWord(static_cast<unsigned>(pcoRegulationTick)+1u);
+#else
             ++pcoRegulationTick;
+#endif
             if (pcoRegulationDebug && pcoRegulationTick == 6)
                 pcoRegulationTick = 0;
         }

@@ -11,6 +11,26 @@ inline Vector difference(const Vec3& a,const Vec3& b)
 inline Real squaredXYZ(const Vector& v)
 { return add(add(mul(v.x,v.x),mul(v.y,v.y)),mul(v.z,v.z)); }
 inline Vec3 stored(const Vector& v) { return {store(v.x),store(v.y),store(v.z)}; }
+// ELF 081A519B..081A51EA: no store between segment difference and midpoint sum.
+inline Vec3 ropeMidpoint(const Vec3& start,const Vec3& end)
+{
+    const Vector d=difference(end,start);
+    stored(d); // FSTS copies raise binary32 exceptions without narrowing the live differences.
+    const Vector half{mul(d.x,wide(0.5f)),mul(d.y,wide(0.5f)),mul(d.z,wide(0.5f))};
+    stored(half);
+    return {store(add(half.x,wide(start.x))),store(add(half.y,wide(start.y))),
+        store(add(half.z,wide(start.z)))};
+}
+// ELF 082ACAD5..082ACAEA: the saved timer and live quotient have different widths.
+inline float rotorCoast(float& timer,float dt,float speed)
+{
+    const Real remaining=sub(wide(timer),wide(dt));
+    timer=store(remaining);
+    return store(mul(div(remaining,wide(3)),wide(speed)));
+}
+// ELF 082ACB4D..082ACB58: only the final accumulated rotation spills.
+inline float rotorStep(float angle,float modifier,float rate,float frameScale)
+{ return store(add(mul(mul(wide(modifier),wide(rate)),wide(frameScale)),wide(angle))); }
 // ELF 082AB40B..082AB47D: matrix products are not narrowed before the final differences.
 inline Vec3 springRest(const float* m,const Vec3& deflection,const Vec3& relation)
 {

@@ -6,6 +6,7 @@
 #include "Engine.h"
 #include <typeinfo>
 #include "../../../Physics/EngineArithmetic.h"
+#include "../../../Physics/ResponseArithmetic.h"
 #include "../../../Platform/X87Compat.h"
 
 #include <algorithm>
@@ -173,10 +174,19 @@ void Engine::reset()
 // wake policy. Both shipped ports were read; typed virtual calls replace their ABI-specific slots.
 void Engine::handleUpdate(float dt, unsigned int flags)
 {
+#if DEDICATED && !defined(_MSC_VER)
+    using namespace engine_arithmetic;
+#endif
     if ((flags & 4u) == 0 && m_float1F4 > 0.0f)
     {
+#if DEDICATED && !defined(_MSC_VER)
+        const Real remaining=sub(wide(m_float1F4),wide(dt));
+        m_float1F4=store(remaining);
+        if (lessEqual(remaining,wide(0)))
+#else
         m_float1F4 -= dt;
         if (m_float1F4 <= 0.0f)
+#endif
         {
             m_float1F4 = -1.0f;
             updateFlags(0u, 0x800u);
@@ -208,8 +218,14 @@ void Engine::handleUpdate(float dt, unsigned int flags)
         }
         else
         {
+#if DEDICATED && !defined(_MSC_VER)
+            const float initial=m_template->getDefaultAngleOfAttack();
+            const float maximum=m_template->getMaxAngleOfAttack();
+            wantedAngle=store(mapInputToWantedAngle(direction*m_rotationInput.z,maximum,initial));
+#else
             wantedAngle = mapInputToWantedAngle(direction * m_rotationInput.z,
                 m_template->getMaxAngleOfAttack(), m_template->getDefaultAngleOfAttack());
+#endif
             attackSpeed = m_template->m_attackSpeed;
         }
 #if DEDICATED && !defined(_MSC_VER)
@@ -223,7 +239,11 @@ void Engine::handleUpdate(float dt, unsigned int flags)
         m_rotationInput.z = m_template->m_acceleration.z > 0.0f ? 1.0f : -1.0f;
     }
 
+#if DEDICATED && !defined(_MSC_VER)
+    if ((m_template->getEngineType()&0x10)!=0)
+#else
     if ((engineType & 0x10) != 0)
+#endif
         m_rotationInput.z = 1.0f;
 
     if (!getParent())
@@ -247,11 +267,24 @@ void Engine::handleUpdate(float dt, unsigned int flags)
 
     if ((flags & 4u) == 0 && m_soundInput > 0.0f)
     {
+#if DEDICATED && !defined(_MSC_VER)
+        const Real next=sub(wide(m_soundInput),div(wide(dt),wide(m_template->m_gearChangeTime)));
+        m_soundInput=store(less(next,wide(0)) ? wide(0) : next);
+#else
         m_soundInput -= dt / m_template->m_gearChangeTime;
         if (m_soundInput < 0.0f)
             m_soundInput = 0.0f;
+#endif
     }
 
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 082A0CA6/082A0CBE load binary64 thresholds, not float literals.
+    m_byte1DC=braking(m_rotationInput.z,m_input);
+    const bool tracked=(m_template->getEngineType()&6)==6;
+    float feedback=m_float1C8;
+    Real nextInput;
+    if ((m_template->getEngineType()&0x20)!=0 && m_template->m_constantRpm)
+#else
     m_byte1DC = (m_rotationInput.z < -0.1f && m_input > 0.0f)
              || (m_rotationInput.z >  0.1f && m_input < 0.0f);
 
@@ -259,6 +292,7 @@ void Engine::handleUpdate(float dt, unsigned int flags)
     float feedback = m_float1C8;
     float nextInput;
     if ((engineType & 0x20) != 0 && m_template->m_constantRpm)
+#endif
     {
         nextInput = 1.0f;
     }
@@ -267,24 +301,42 @@ void Engine::handleUpdate(float dt, unsigned int flags)
         float inertia;
         if (tracked)
         {
+#if DEDICATED && !defined(_MSC_VER)
+            feedback=store(mul(wide(feedback),wide(*g_feedbackModifier)));
+            const Real speed=drag_arithmetic::root(moment_arithmetic::squaredXYZ(moment_arithmetic::load(physicsNode->getPositionalSpeed())));
+            static float c1=store(mul(wide(0.75f),wide(m_template->m_differential)));
+            Real factor=sub(wide(1),div(speed,wide(c1)));
+            if (less(factor,wide(0))) factor=wide(0);
+            if (greater(factor,wide(1))) factor=wide(1);
+            feedback=store(mul(factor,wide(feedback)));
+#else
             feedback *= *g_feedbackModifier;
             const float speed = length3(physicsNode->getPositionalSpeed());
             static float c1 = 0.75f * m_template->m_differential;
             feedback *= clampFloat(1.0f - speed / c1, 0.0f, 1.0f);
+#endif
             inertia = *g_phyTankEngineInertia;
         }
         else
         {
             inertia = *g_phyEngineInertia;
         }
+#if DEDICATED && !defined(_MSC_VER)
+        nextInput=add(wide(m_input),mul(sub(sub(wide(turnRatio),wide(feedback)),mul(wide(m_input),wide(0.5f))),wide(inertia)));
+#else
         nextInput = m_input + inertia * (turnRatio - feedback - m_input * 0.5f);
+#endif
     }
 
+#if DEDICATED && !defined(_MSC_VER)
+    if (tracked && std::fabs(store(nextInput))>0.01f && (m_trackContact&3u)==3u)
+#else
     if (tracked && std::fabs(nextInput) > 0.01f && (m_trackContact & 3u) == 3u)
+#endif
     {
 #if DEDICATED && !defined(_MSC_VER)
         applyTrackTurn(xRotationRatio,m_dword210,m_dword214,m_template->m_trackTurnSpeed,
-            nextInput,*physicsNode,[this] {
+            store(nextInput),*physicsNode,[this] {
                 return TrackTurnFields{m_template->m_trackTurnAcceleration,m_dword210,m_dword214};
             });
 #else
@@ -303,6 +355,9 @@ void Engine::handleUpdate(float dt, unsigned int flags)
         }
 #endif
     }
+#if DEDICATED && !defined(_MSC_VER)
+    nextInput=wide(store(nextInput));
+#endif
     resetTrackFriction();
 
     if (!m_engineRunning)
@@ -318,30 +373,56 @@ void Engine::handleUpdate(float dt, unsigned int flags)
     // ..0x62A9BE). Stock transport-helicopter helper engines have a zero
     // maxRotation.z, so turnRatio can be 0/0 on entry. A conventional lower/upper
     // clamp preserves that NaN and poisons thrust and the root vehicle's position.
+#if DEDICATED && !defined(_MSC_VER)
+    if (!less(nextInput,wide(1.2f))) nextInput=wide(1.2f);
+    if (less(nextInput,wide(-1))) nextInput=wide(-1);
+#else
     nextInput = nextInput < 1.2f ? nextInput : 1.2f;
     if (nextInput < -1.0f)
         nextInput = -1.0f;
+#endif
     if (m_template->m_heatIncrement > 0.0f)
     {
+#if DEDICATED && !defined(_MSC_VER)
+        Real heat=add(mul(wide(m_template->m_heatIncrement),bf2x87::abs(nextInput)),wide(m_heat));
+        m_heat=store(heat);
+        heat=sub(heat,wide(m_template->m_coolingFactor));
+        m_heat=store(heat);
+        if (greaterEqual(heat,wide(1)))
+#else
         m_heat += m_template->m_heatIncrement * std::fabs(nextInput);
         m_heat -= m_template->m_coolingFactor;
         if (m_heat >= 1.0f)
+#endif
         {
             m_engineRunning = false;
             nextInput = 0.0f;
             m_heat = 1.0f;
         }
+#if DEDICATED && !defined(_MSC_VER)
+        else if (less(heat,wide(0)))
+#else
         else if (m_heat < 0.0f)
+#endif
         {
             m_heat = 0.0f;
         }
     }
+#if DEDICATED && !defined(_MSC_VER)
+    if (std::fabs(store(nextInput))<0.01f) nextInput=wide(0);
+    m_input=store(nextInput);
+#else
     if (std::fabs(nextInput) < 0.01f)
         nextInput = 0.0f;
     m_input = nextInput;
+#endif
     m_float1D4 = xRotationRatio;
 
+#if DEDICATED && !defined(_MSC_VER)
+    if (greater(nextInput,wide(m_template->m_gearUp)) && m_soundInput==0
+#else
     if (m_input > m_template->m_gearUp && m_soundInput == 0.0f
+#endif
         && m_gear < m_template->m_numberOfGears)
         ++m_gear;
     if (m_input < m_template->m_gearDown && m_gear > 1)
@@ -353,10 +434,18 @@ void Engine::handleUpdate(float dt, unsigned int flags)
     if (m_lightSource)
     {
         const LightSourceTemplate* const lightTemplate =
+#if DEDICATED && !defined(_MSC_VER)
+            static_cast<const LightSourceTemplate*>(object_detail::LayoutAccess::objectTemplate(m_lightSource));
+#else
             static_cast<const LightSourceTemplate*>(m_lightSource->getTemplate());
+#endif
         if (lightTemplate->getAffectingType() == 2)
             static_cast<LightSource*>(m_lightSource)->setAttenuationIntensity(
+#if DEDICATED && !defined(_MSC_VER)
+                store(add(mul(wide(std::fabs(m_soundRpm)),wide(0.9f)),wide(0.1f))));
+#else
                 std::fabs(m_soundRpm) * 0.9f + 0.1f);
+#endif
     }
 
     m_float1CC = m_float1C8;
@@ -395,6 +484,9 @@ void Engine::handleUpdate(float dt, unsigned int flags)
 // preserve the shipped virtual operations while avoiding the different ELF/MSVC vtable offsets.
 void Engine::updatePhysics(float dt)
 {
+#if DEDICATED && !defined(_MSC_VER)
+#include "EnginePhysics.inl"
+#else
     (void)dt;                                                                  // shipped parameter is unused
 
     IObject* const root = getRootParent(this);
@@ -638,6 +730,7 @@ void Engine::updatePhysics(float dt)
             }
         }
     }
+#endif
 }
 
 // 1 - clamp(height / airDensityZeroAtHeight, 0, 1); a negative ratio -> 1.

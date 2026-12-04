@@ -3,6 +3,7 @@
 #include "PhysicsSpring.h"
 #include "EngineArithmetic.h"
 #include "MomentArithmetic.h"
+#include "ResponseArithmetic.h"
 
 #include <math.h>
 
@@ -261,7 +262,12 @@ void PhysicsSpring::updatePhysics(float dt)
             << "\" not mobile, but have a child of type spring.";
     }
 
+#if DEDICATED && !defined(_MSC_VER)
+    using namespace response_arithmetic;
+    const int follow=bf2x87::lowWord(static_cast<std::int64_t>(root->getSleepiness())-1);
+#else
     const int follow = root->getSleepiness() - 1;                                    // +0x128
+#endif
     setSleepiness(follow >= 0 ? follow : 0);
     if (getIsSleeping())                                                             // +0x11C
         return;
@@ -271,12 +277,17 @@ void PhysicsSpring::updatePhysics(float dt)
     // The anchor: the parent's 3x3 applied to the relation, plus the parent's position.
     const float* const pm = m_object->getParent()->getAbsoluteTransformation().m;    // parent's slot 33
     Vec3 offset;
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 082AA8CC..082AA93A: each matrix row spills only after its three products.
+    offset=stored(rotate(*reinterpret_cast<const Mat4*>(pm),m_relationToParentPosition));
+#else
     offset.x = pm[0] * m_relationToParentPosition.x + pm[4] * m_relationToParentPosition.y
              + pm[8]  * m_relationToParentPosition.z;
     offset.y = pm[1] * m_relationToParentPosition.x + pm[5] * m_relationToParentPosition.y
              + pm[9]  * m_relationToParentPosition.z;
     offset.z = pm[2] * m_relationToParentPosition.x + pm[6] * m_relationToParentPosition.y
              + pm[10] * m_relationToParentPosition.z;
+#endif
 
     const Vec3& parentPosition = m_object->getParent()->getAbsolutePosition();        // slot 27
     Vec3 anchor;
@@ -301,6 +312,10 @@ void PhysicsSpring::updatePhysics(float dt)
     m_deflection.x = anchor.x - wheelPosition.x;
     m_deflection.y = anchor.y - wheelPosition.y;
     m_deflection.z = anchor.z - wheelPosition.z;
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 082AAA40..082AAA61 retains a local copy across the transform and tuning callbacks.
+    const Vec3 deflection=m_deflection;
+#endif
 
     // The wheel goes back to its rest offset - identity, translated by the relation.
     Mat4 seat = Mat4::getIdentity();
@@ -309,17 +324,33 @@ void PhysicsSpring::updatePhysics(float dt)
     seat.m[14] = m_relationToParentPosition.z;
     m_object->setRelativeTransformation(seat);                                       // slot 59
 
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 082AAB37..082AAB84: reciprocal and differences remain live until velocity stores.
+    const Real invDt=div(wide(1),wide(dt));
+    const Vec3 velocity=stored(times(difference(deflection,previous),invDt));
+#else
     const float invDt = 1.0f / dt;
     Vec3 velocity;
     velocity.x = (m_deflection.x - previous.x) * invDt;
     velocity.y = (m_deflection.y - previous.y) * invDt;
     velocity.z = (m_deflection.z - previous.z) * invDt;
+#endif
 
     const float strength = m_template->getStrength();                                // template +0x198
+#if DEDICATED && !defined(_MSC_VER)
+    const float k=store(mul(div(wide(static_cast<IPhysicsSystem*>(basicPhysicsSystem)->getGravity()),
+        wide(-9.8199997f)),wide(strength)));
+#else
     const float k = static_cast<IPhysicsSystem*>(basicPhysicsSystem)->getGravity()    // +0x20
                   / -9.8199997f * strength;
+#endif
     const float damping = m_template->getDamping();                                  // template +0x194
 
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 082AAC05..082AAC92: negate the live spring/damping sum before the argument store.
+    const Vector force=plus(times(load(deflection),wide(k)),times(load(velocity),wide(damping)));
+    const Vec3 reaction=stored(times(force,wide(-1)));
+#else
     Vec3 force;
     force.x = k * m_deflection.x + damping * velocity.x;
     force.y = k * m_deflection.y + damping * velocity.y;
@@ -329,6 +360,7 @@ void PhysicsSpring::updatePhysics(float dt)
     reaction.x = -force.x;
     reaction.y = -force.y;
     reaction.z = -force.z;
+#endif
     root->addAccelerationAtRelativePosition(arm, reaction);                          // +0x94
 
     EngineBase* engine = static_cast<EngineBase*>(spring->getEngine());              // Spring's own slot +0x180
@@ -350,8 +382,14 @@ void PhysicsSpring::updatePhysics(float dt)
         float spin = m_wheelSpin;
         if (engine->m_byte1DC)                                                       // engine +0x1DC
         {
+#if DEDICATED && !defined(_MSC_VER)
+            // ELF 082AAD40..082AAD90 tests the scaled copy, including unordered selection.
+            const float scaled=store(mul(wide(m_wheelSpin),mul(mul(wide(dt),wide(30)),wide(0.89999998f))));
+            spin=!(std::fabs(scaled)<0.1f) ? scaled : 0.0f;
+#else
             const float scaled = m_wheelSpin * (dt * 30.0f * 0.89999998f);
             spin = fabsf(m_wheelSpin) >= 0.1f ? scaled : 0.0f;
+#endif
         }
 
 #if DEDICATED && !defined(_MSC_VER)

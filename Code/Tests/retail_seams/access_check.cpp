@@ -23,8 +23,17 @@
 #include "response_fixture.h"
 #include "wing_state.h"
 #include "spring_state.h"
+#include "vehicle_state.h"
+#include "../../BF2/Game/Objects/LandingGearTemplate.h"
+#include "../../BF2/Game/Objects/RotationalBundleLeaves.h"
 #include "../../BF2/Game/Objects/TemplateLeaves.h"
 #include "../../BF2/Physics/BasicPhysicsSystem.h"
+#include "../../BF2/Physics/RotationalPointResponsePhysics.h"
+#include "../../BF2/Physics/CollisionManager.h"
+#include "../../BF2/Physics/ResponsePhysicsManager.h"
+#include "../../BF2/Physics/MaterialManager.h"
+#include "../../BF2/Physics/Material.h"
+#include "../../BF2/Physics/MMCell.h"
 #include "../../BF2/Game/Objects/Game/CarEngine.h"
 #include "../../BF2/IO/Stream/MemStream.h"
 #include "detonation_math.h"
@@ -340,6 +349,31 @@ int main()
               "mesh response wraps and clamps push countdown without a contact");
         const auto frictionTuning=exchangeResponseFrictionTuning({0.8f,1.2f,1,1,5,1,1,0,3,0,false});
         exchangeResponseFrictionTuning(frictionTuning);
+        // Reuse the passing particle-lifetime helper's scoped template manager:
+        // ObjectTemplate::makeScript requires it even for an unnamed template.
+        ParticleLifetimeFixture scriptEnvironment(environmentDistribution);
+        struct EngineScriptTemplate : world::EngineTemplate {
+            using EngineTemplate::m_trackTurnLowAmplitude;
+            using EngineTemplate::m_trackTurnLowOffset;
+            using EngineTemplate::m_trackTurnHighAmplitude;
+            using EngineTemplate::m_trackTurnHighOffset;
+            using EngineTemplate::m_trackTurnAcceleration;
+            using EngineTemplate::m_trackTurnSpeed;
+        } scriptTemplate;
+        scriptTemplate.m_trackTurnLowAmplitude=scriptTemplate.m_trackTurnLowOffset=
+            scriptTemplate.m_trackTurnHighAmplitude=scriptTemplate.m_trackTurnHighOffset=
+            scriptTemplate.m_trackTurnAcceleration=scriptTemplate.m_trackTurnSpeed=
+            std::numeric_limits<float>::quiet_NaN();
+        auto* engineStream=new io::MemStream;
+        engineStream->setMaxSize(16384);
+        check(scriptTemplate.makeScript(static_cast<io::IMemStream*>(engineStream)),"engine unordered script write");
+        const std::string engineScript(static_cast<const char*>(engineStream->getPtr()),engineStream->getSize());
+        // ELF 082A4EE6..082A4FC0: JB emits all six unordered epsilon differences.
+        for (const char* field : {"trackTurnLowAmplitude","trackTurnLowOffset","trackTurnHighAmplitude",
+                                 "trackTurnHighOffset","trackTurnAcceleration","trackTurnSpeed"})
+            check(engineScript.find(std::string("ObjectTemplate.")+field+" ")!=std::string::npos,
+                  "engine unordered track-turn difference is emitted");
+        engineStream->release();
         world::EngineTemplate engineTemplate;
         engineTemplate.setEngineType(0xc0);
         engineTemplate.m_numberOfGears=3;
@@ -353,6 +387,8 @@ int main()
               bits(bf2x87::store(engineTemplate.getTorque(0x1.555556p-2f)))==0x3faaaab3u,
               "engine curve replay accesses and live interpolation");
         world::CarEngine engine(&engineTemplate);
+        engineHeat(engine)=0.25f;
+        check(engineHeat(engine)==0.25f,"engine heat replay access");
         setResponseEngineState(engine,{0,0,0.5f,{0,0,0.5f},false,3,7});
         // ELF 082A0727..082A072C multiplies the unspilled gear-one result by 1.2.
         check(bits(engine.getGearRatio(0))==0x3fcccccdu && responseEngineState(engine).feedbackCount==7,
@@ -412,6 +448,96 @@ int main()
         const auto changedOverrides=exchangeSpringTuning(overrides);
         check(changedOverrides.forceSleeping==1 && changedOverrides.forceAwake==0,
               "spring replay sleep override exchange");
+        world::LandingGearTemplate gearTemplate;
+        world::RotationalPointResponsePhysics rotationalPoint;
+        PointContactState rotationalContact{};
+        rotationalContact.depth=7; rotationalContact.normal={0,1,0};
+        setPointContactState(rotationalPoint,rotationalContact);
+        check(pointContactState(rotationalPoint).depth==7 && pointContactState(rotationalPoint).normal.y==1,
+              "rotational point inherited contact replay access");
+        world::ResponsePhysicsManager responseManager;
+        cachedCollisionObjectsDirty(responseManager)=false;
+        responseManager.resetCachedCollisionObjects();
+        check(cachedCollisionObjectsDirty(responseManager),"response collision cache replay access");
+        world::CollisionManager collisionManager;
+        collisionManager.drawForces(true);
+        collisionManager.drawPrimitives(true);
+        collisionManager.drawForce({1,2,3},{0,0,0},0xffu);
+        // ELF 0839B3A3..0839B431: shaft and last-tenth segment, even at zero force.
+        check(collisionLines(collisionManager).size()==4 &&
+              collisionLines(collisionManager)[0].x==1 && collisionLines(collisionManager)[1].y==2,
+              "force debug line replay access");
+        world::LandingGear gear(&gearTemplate);
+        setLandingGearState(gear,{1,2,true,7});
+        check(landingGearState(gear).upDelay==1 && landingGearState(gear).downDelay==2 &&
+              landingGearState(gear).up && landingGearState(gear).tick==7,"landing gear replay access");
+        world::WingTemplate wingTemplate;
+        world::Wing wing(&wingTemplate);
+        wingRegulator(wing)=0.25f;
+        check(wingRegulator(wing)==0.25f,"wing regulator replay access");
+        wingTemplate.m_flapLift=wingTemplate.m_wingLift=wingTemplate.m_regulateToLift=
+            wingTemplate.m_wingToRegulatorRatio=std::numeric_limits<float>::quiet_NaN();
+        auto* wingStream=new io::MemStream;
+        wingStream->setMaxSize(4096);
+        check(wingTemplate.makeScript(static_cast<io::IMemStream*>(wingStream)),"wing unordered script write");
+        const std::string wingScript(static_cast<const char*>(wingStream->getPtr()),wingStream->getSize());
+        // ELF 082AFA8F/082AFAB1/082AFB06/082AFB22: JB emits each unordered difference.
+        check(wingScript.find("ObjectTemplate.setWingLift ")!=std::string::npos &&
+              wingScript.find("ObjectTemplate.setFlapLift ")!=std::string::npos &&
+              wingScript.find("ObjectTemplate.setRegulateToLift ")!=std::string::npos &&
+              wingScript.find("ObjectTemplate.setWingToRegulatorRatio ")!=std::string::npos,"wing unordered differences are emitted");
+        wingStream->release();
+        world::FloatingBundleTemplate floatingTemplate;
+        world::FloatingBundle floating(&floatingTemplate);
+        floaterAngle(floating)=-50;
+        check(floaterAngle(floating)==-50,"floating bundle replay access");
+        world::PhysicsFloatingBundle floatingNode(&floatingTemplate,nullptr);
+        setFloatingState(floatingNode,{1,2,3});
+        check(floatingState(floatingNode).angle==1 && floatingState(floatingNode).offset==2 &&
+              floatingState(floatingNode).step==3,"floating physics replay access");
+        world::RotorTemplate rotorTemplate;
+        world::Rotor rotor(&rotorTemplate);
+        setRotorState(rotor,{1,2,3,{4,5,6}});
+        check(rotorState(rotor).geometry==1 && rotorState(rotor).timer==2 &&
+              rotorState(rotor).speed==3 && rotorState(rotor).rotation.z==6,"rotor replay access");
+        gear.Object::destroy(false); wing.Object::destroy(false);
+        floating.Object::destroy(false); rotor.Object::destroy(false);
+    }
+    {
+        // Existing material fixtures construct the real manager with owned cells/materials.
+        world::MaterialManager materials;
+        materials.setDefaultDamage(7);
+        check(materials.getDamageMod(1,2)==7,"missing damage cell uses manager default");
+        auto* fallback=materials.getCreateCell(1,0);
+        fallback->setDamageMod(3);
+        check(materials.getDamageMod(1,2)==3,"missing damage cell uses attacker fallback");
+        auto* exact=materials.getCreateCell(1,2);
+        exact->setDamageMod(-1);
+        check(materials.getDamageMod(1,2)==3,"minus-one damage cell uses attacker fallback");
+        exact->setDamageMod(std::numeric_limits<float>::quiet_NaN());
+        // ELF 0810EDA5/0810EDA7: unordered returns the exact cell, without fallback.
+        check(std::isnan(materials.getDamageMod(1,2)),"unordered damage cell bypasses fallback");
+        auto* material=materials.createMaterial("surface");
+        material->setDamageLoss(std::numeric_limits<float>::quiet_NaN());
+        material->setMinDamageLoss(std::numeric_limits<float>::quiet_NaN());
+        auto* stream=new io::MemStream;
+        stream->setMaxSize(8192);
+        check(materials.saveMaterials(static_cast<io::IMemStream*>(stream)),"material script write");
+        const std::string script(static_cast<const char*>(stream->getPtr()),stream->getSize());
+        // ELF 0810F836/0810FA61 emit unordered != defaults.
+        check(script.find("Material.damageLoss ")!=std::string::npos &&
+              script.find("Material.minDamageLoss ")!=std::string::npos,"unordered material properties are emitted");
+        stream->release();
+        materials.setAttMaterial(2); materials.setAttMaterial(1); materials.setDefMaterial(2);
+        fallback->setDamageMod(-1);
+        stream=new io::MemStream;
+        stream->setMaxSize(8192);
+        check(materials.saveCells(static_cast<io::IMemStream*>(stream)),"material cell script write");
+        const std::string cells(static_cast<const char*>(stream->getPtr()),stream->getSize());
+        // ELF 0810FDD8: ordered JAE excludes the unordered damage modifier.
+        check(cells.find("MaterialManager.createCell 1 2")!=std::string::npos &&
+              cells.find("MaterialManager.damageMod ")==std::string::npos,"unordered cell damage is omitted");
+        stream->release();
     }
     {
         // ELF 0x08273D74..0x08273DE7 updates the tick even for a zero ray;

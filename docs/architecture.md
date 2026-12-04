@@ -133,8 +133,8 @@ native static renderer slot orders. They do not validate gameplay or renderer ou
 The dedicated movement arithmetic inventory's [file set](tracks/bf2/physics-arithmetic-files.csv),
 [instruction counts](tracks/bf2/physics-arithmetic-selection.csv) and
 [comparison states](tracks/bf2/physics-arithmetic.csv) cover 4,290 attributed ia-32 ELF functions
-in 124 files, including 613 candidates: 221 compared (143 corrected, 77 equal, one differing
-construction path), 392 not inspected. Selection includes compare/select/sign instructions,
+in 124 files, including 613 candidates: 294 compared (200 corrected, 84 equal, 10 differing
+paths), 319 not inspected. Selection includes compare/select/sign instructions,
 including scalar SSE comparisons, Math, ladders, wind, simple objects, bundles, ragdolls and
 networkable state quantisation (group 11); group 1 contains the 24 per-node/soldier tick paths.
 The dedicated ELF constructs and updates ragdolls through `Soldier::enableRagDoll`
@@ -169,9 +169,29 @@ they link before the engine archive. Engine angle maps retain their doubled-angl
 wing lift retains distinct live and stored direction dots, and floating-template serialization emits
 unordered differences. Object-radius and local-water callees are compared with their live consumers;
 the radius returns its stored cache and water returns a stored grid sample. Native nonvirtual
-scalar returns retain the extended result through their consumers; virtual APIs keep binary32
-declarations with exact-class native carriers where required. Arbitrary virtual overrides and
+scalar returns retain the extended result through their consumers; most virtual APIs keep binary32
+declarations with exact-class native carriers where required, while terrain queries use their
+native dedicated carrier throughout the interface. Arbitrary virtual overrides and
 host libm/formatting remain unverified.
+
+Vehicle attachment and collision comparisons retain live suspension force, rotor coast, wing flap,
+buoyancy, culler and rotational-point slide arithmetic through the observed stores. Vehicle raw
+access and serializer NaN assertions extend the existing access fixture; the rotor/flap numeric
+subsets pass independent x87 instruction cases. Full service replay remains pending. The contact
+friction body and three drivetrain update bodies now retain the ELF's live wheel forces,
+clutch/heat comparisons, binary64 brake thresholds and thrust chains. Scalar terrain interpolation
+and its world/cluster forwarding preserve the existing extended carrier into landing-gear clearance;
+its scalar query is distinct from the combined height/normal carrier. Full vehicle replay is pending.
+Group-10 inspection follows a direct ELF caller schedule recorded in `server_order`,
+`server_frequency` and `elf_callers`; this is an inferred inspection priority, not a runtime profile.
+Fifteen functions in that order have complete comparisons: four corrected, three equal for their
+documented dedicated inputs, and eight differing geometry, latency or Euler paths. Their
+additional matrix-product callee also differs. Pure Math and
+rope-midpoint subsets have instruction-derived numeric cases; these do not establish whole-object
+replay or gameplay. Material serialization
+and damage fallback match stored-value structure, with host formatting and arbitrary overrides
+unverified. A native drag companion now carries the live scalar result into buoyancy without
+changing the ordinary float interface.
 
 The editable terrain fill reads the truncated height/scale quotient from the reused argument slot
 for both byte and word grids; the byte regression case is 300/2 -> 0x96. Movement replay can

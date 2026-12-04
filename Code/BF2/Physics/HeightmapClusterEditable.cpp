@@ -163,7 +163,7 @@ IHeightmap* HeightmapClusterEditable::getHeightmapInWorldCoords(float x, float z
 }
 
 
-float HeightmapClusterEditable::getHeightInWorldCoords(float x, float z) const
+TerrainContactHeight HeightmapClusterEditable::getHeightInWorldCoords(float x, float z) const
 {
     if (m_disabled)
         return 0.0f;
@@ -171,7 +171,7 @@ float HeightmapClusterEditable::getHeightInWorldCoords(float x, float z) const
 }
 
 
-float HeightmapClusterEditable::getWorldScaledHeightInWorldCoords(float x, float z) const
+TerrainContactHeight HeightmapClusterEditable::getWorldScaledHeightInWorldCoords(float x, float z) const
 {
     if (m_disabled)
         return 0.0f;

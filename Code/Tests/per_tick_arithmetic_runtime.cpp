@@ -5,6 +5,10 @@
 #include "../BF2/Physics/EngineArithmetic.h"
 #include "../BF2/Physics/WingArithmetic.h"
 #include "../BF2/Physics/ResponseArithmetic.h"
+#include "../BF2/Physics/GeomUtil.h"
+#include "../BF2/Math/Intersect.h"
+#include "../BF2/Math/Plane3.h"
+#include "../BF2/Math/Ray3.h"
 #include "response_impulse_oracle.h"
 #include <cstdio>
 #include <cstring>
@@ -395,6 +399,26 @@ int main()
     Mat4 rotation=Mat4::getIdentity();
     setRotateAboutLine(rotation,0,{0,0,1});
     for (int i=0;i<16;++i) check(rotation.m[i]==Mat4::getIdentity().m[i],"ELF line rotation at zero degrees");
+    // ELF 083B2737..083B279D: plane Y=2 intersects a unit-up ray at (1,2,3).
+    Plane3 plane; plane.normal={0,1,0}; plane.d=-2;
+    Ray3 ray; ray.origin={1,0,3}; ray.direction={0,1,0};
+    Vec3 intersection{7,8,9};
+    check(findIntersection(plane,ray,intersection) && intersection.x==1 && intersection.y==2 && intersection.z==3,
+          "ELF plane intersection point");
+    ray.direction={1,0,0}; intersection={7,8,9};
+    check(!findIntersection(plane,ray,intersection) && intersection.y==8,"ELF parallel ray leaves output untouched");
+    // ELF 083AAFD0..083AB0ED: normalized Z chooses the X/Z reciprocal branch.
+    Vec3 basisX{},basisY{},basisZ{0,0,2};
+    world::generateOrthonormalBasis(basisX,basisY,basisZ,false);
+    check(basisZ.z==1 && basisX.x==-1 && basisY.y==-1,"ELF normalized Z basis");
+    // ELF 083AB0F0..083AB169: Y chooses the Y/Z reciprocal branch.
+    basisZ={0,1,0};
+    world::generateOrthonormalBasis(basisX,basisY,basisZ,true);
+    check(basisX.z==-1 && basisY.x==-1,"ELF Y basis");
+    // ELF 083AB075..083AB098 reloads X after each Y lane store.
+    basisZ={0,0,1};
+    world::generateOrthonormalBasis(basisX,basisX,basisZ,true);
+    check(basisX.x==0 && basisX.y==0 && basisX.z==0,"ELF aliased basis output store order");
     std::printf("per-tick numeric checks: %d failures\n",failures);
     return failures!=0;
 }

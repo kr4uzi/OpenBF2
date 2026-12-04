@@ -546,18 +546,25 @@ bool GrapplingHookRope::checkForEntry(IPlayer* player)
     return true;
 }
 
-// . The list search is deliberately unchecked: retail erases end() if
-// its id/list invariants disagree. The two occupying-player calls are distinct virtual calls.
-void GrapplingHookRope::detachSoldier(ISoldier* soldier)
+// Returns false for a null soldier or a different rope id, true after detaching.
+bool GrapplingHookRope::detachSoldier(ISoldier* soldier)
 {
+    // ELF 0817B90C/0817BA76, dedicated PE 00576BB0/00576BBA and client
+    // PE 005D70A0/005D70AA materialize the Boolean; inspected callers discard it.
     if (!soldier || soldier->getGrapplingHookId() != static_cast<unsigned int>(m_networkableId))
-        return;
+        return false;
 
     std::list<ISoldier*>::iterator found = m_soldiers.begin();
     while (found != m_soldiers.end() && *found != soldier)
         ++found;
     m_soldierIterator = found;
-    m_soldiers.erase(found);                         // no end() guard in either shipped port
+    // [PLATFORM] ELF 0817B993 -> 081803B0 erases unchecked. Both PEs
+    // guard their end iterator before unlinking (00576AD6 / 005D6FC6).
+#if DEDICATED && !defined(_MSC_VER)
+    m_soldiers.erase(found);
+#else
+    if (found!=m_soldiers.end()) m_soldiers.erase(found);
+#endif
 
     IObject* soldierObject = static_cast<IObject*>(soldier->queryInterface(IID_IObject));
     IObject* parent = soldierObject->getParent();
@@ -582,6 +589,7 @@ void GrapplingHookRope::detachSoldier(ISoldier* soldier)
             disablePhysics(soldierObject, false);
         }
     }
+    return true;
 }
 
 // . Links zero and size-1 are fixed endpoints; only the interior links rebuild their

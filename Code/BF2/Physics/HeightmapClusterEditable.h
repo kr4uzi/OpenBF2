@@ -35,10 +35,10 @@ public:
     virtual bool  getSimulateWater()                                               = 0;
     virtual void  setSimulatedWaterDepth(float depth)                              = 0;
     virtual float getSimulatedWaterDepth()                                         = 0;
-    virtual float getHeightInWorldCoords(float x, float z) const                   = 0;
+    virtual TerrainContactHeight getHeightInWorldCoords(float x, float z) const = 0;
     virtual void  setHeightInWorldCoords(float x, float z, float height)           = 0;
     virtual void  addHeightInWorldCoords(float x, float z, float delta)            = 0;
-    virtual float getWorldScaledHeightInWorldCoords(float x, float z) const        = 0;
+    virtual TerrainContactHeight getWorldScaledHeightInWorldCoords(float x, float z) const = 0;
     virtual void  setWorldScaledHeightInWorldCoords(float x, float z, float height, int flags) = 0;
     virtual void  addWorldScaledHeightInWorldCoords(float x, float z, float delta, int flags)  = 0;
     virtual bool  importSurroundingRawHeightMap(std::string fileName)              = 0;
@@ -75,10 +75,10 @@ public:
     virtual bool  getSimulateWater();
     virtual void  setSimulatedWaterDepth(float depth);
     virtual float getSimulatedWaterDepth();
-    virtual float getHeightInWorldCoords(float x, float z) const;
+    virtual TerrainContactHeight getHeightInWorldCoords(float x, float z) const;
     virtual void  setHeightInWorldCoords(float x, float z, float height);
     virtual void  addHeightInWorldCoords(float x, float z, float delta);
-    virtual float getWorldScaledHeightInWorldCoords(float x, float z) const;
+    virtual TerrainContactHeight getWorldScaledHeightInWorldCoords(float x, float z) const;
     virtual void  setWorldScaledHeightInWorldCoords(float x, float z, float height, int flags);
 
     virtual void  addWorldScaledHeightInWorldCoords(float x, float z, float delta, int flags);

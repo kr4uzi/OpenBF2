@@ -35,6 +35,7 @@ RETAIL_MEMBER(EngineBrake,EngineBase,bool,m_byte1DC)
 RETAIL_MEMBER(EngineFeedback,EngineBase,float,m_dword1EC)
 RETAIL_MEMBER(EngineFeedbackCount,EngineBase,int,m_dword1F0)
 RETAIL_MEMBER(EngineRunning,EngineBase,bool,m_engineRunning)
+RETAIL_MEMBER(EngineHeat,EngineBase,float,m_heat)
 RETAIL_MEMBER(EngineWrecked,EngineBase,bool,m_wrecked)
 RETAIL_MEMBER(EngineTimer,EngineBase,float,m_runningTimer)
 RETAIL_MEMBER(EngineAccumulated,EngineBase,float,m_accumulatedInput)
@@ -62,6 +63,7 @@ void setEngineControlState(EngineBase& e,const EngineControlState& s)
     e.*member(EngineStopTimer{})=s.stopTimer;
 }
 float& carGearChangeRatio(CarEngine& e) { return e.*member(CarChangeRatio{}); }
+float& engineHeat(EngineBase& e) { return e.*member(EngineHeat{}); }
 float* engineTorqueSamples(EngineTemplate& t) { return (t.*member(TorqueCurve{})).m_samples; }
 float* engineGearSamples(EngineTemplate& t) { return (t.*member(GearCurve{})).m_samples; }
 unsigned char& engineTorqueClutch(EngineTemplate& t) { return t.*member(TorqueClutch{}); }

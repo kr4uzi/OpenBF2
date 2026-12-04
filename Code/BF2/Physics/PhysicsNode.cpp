@@ -854,11 +854,20 @@ float PhysicsNode::getDragMod(float u)
 #if DEDICATED && !defined(_MSC_VER)
     // ELF 0x083612C0; the drag caller stores the live return to its float argument.
     using namespace bf2x87;
-    return store(sub(add(mul(wide(u), wide(25)), wide(1)), wide(u)));
+    return store(getDragModLive(u));
 #else
     return u * 25.0f + 1.0f - u;
 #endif
 }
+
+#if DEDICATED && !defined(_MSC_VER)
+// ELF 083612C0..083612D7; the floating-bundle caller consumes ST0 without a float store.
+bf2x87::Real PhysicsNode::getDragModLive(float u)
+{
+    using namespace bf2x87;
+    return sub(add(mul(wide(u),wide(25)),wide(1)),wide(u));
+}
+#endif
 
 // Physics integration tunables retain value/pointer pairs. Local names are [CHOSEN].
 namespace {

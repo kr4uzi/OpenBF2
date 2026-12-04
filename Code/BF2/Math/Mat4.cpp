@@ -60,6 +60,15 @@ Mat4 Mat4::operator*(const Mat4& rhs) const
 // BF2Audio.dll 0x1000DB80.
 void Mat4::fullMult(const Mat4& lhs, const Mat4& rhs)
 {
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 083B5D70..083B5FA4 / libaidll.so 004996D0..00499904: live products, final stores.
+    using namespace bf2x87;
+    for (int column=0;column<4;++column)
+        for (int row=0;row<4;++row)
+            m[row*4+column]=store(add(add(add(mul(wide(rhs.m[4+column]),wide(lhs.m[row*4+1])),
+                mul(wide(rhs.m[column]),wide(lhs.m[row*4]))),mul(wide(rhs.m[8+column]),wide(lhs.m[row*4+2]))),
+                mul(wide(rhs.m[12+column]),wide(lhs.m[row*4+3]))));
+#else
     for (int column = 0; column < 4; ++column)
     {
         for (int row = 0; row < 4; ++row)
@@ -71,6 +80,7 @@ void Mat4::fullMult(const Mat4& lhs, const Mat4& rhs)
                 lhs.m[row * 4 + 3] * rhs.m[12 + column];
         }
     }
+#endif
 }
 
 // ELF 0x499910.

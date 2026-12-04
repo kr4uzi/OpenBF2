@@ -16,6 +16,8 @@ struct Samples {
     {
         auto& self=*static_cast<Samples*>(p);
         self.calls.push_back({1,x,z});
+        // The NaN-coordinate case checks the query index, not a height at INT_MIN.
+        if (x==std::numeric_limits<int>::min() || z==std::numeric_limits<int>::min()) return 0;
         return 4+4*x+8*z;
     }
     static unsigned char material(void* p,int x,int z)
@@ -59,6 +61,30 @@ int main()
     const int old=retail_seam::exchangeSoldierBoxPrefilter(0);
     check(retail_seam::exchangeSoldierBoxPrefilter(old)==0,"box filter tuning restoration");
     check(retail_seam::soldierResolutionObjects().empty()&&retail_seam::soldierResolutionCandidates().empty(),"candidate vector access");
+    // ELF 0837ED2F/0837ED5D/0837EDA3: scalar lower-triangle sample order.
+    samples.calls.clear();
+    const auto scalar=query->getHeightInLocalCoords(.25f,.25f);
+#if DEDICATED && !defined(_MSC_VER)
+    check(scalar==bf2x87::mul(bf2x87::wide(7),bf2x87::wide(0.1f)),"0837EDD0..0837EDE5 scalar live sum and scale");
+    check(scalar!=bf2x87::wide(bf2x87::store(scalar)),"scalar return remains extended");
+#endif
+    check(samples.calls.size()==3 && samples.calls[0].x==0 && samples.calls[0].z==0 &&
+          samples.calls[1].x==0 && samples.calls[1].z==1 && samples.calls[2].x==1 && samples.calls[2].z==0,
+          "0837ED2F..0837EDA3 scalar lower sample order");
+    check(query->getHeightInWorldCoords(8.25f,-3.75f)==scalar,"0837EFE0 scalar world carrier");
+    check(query->getHeightInWorldCoords(Vec3{8.25f,99,-3.75f})==scalar,"0837F060 vector world carrier");
+    samples.calls.clear();
+    query->getHeightInLocalCoords(0,0);
+    check(samples.calls.size()==1 && samples.calls[0].x==0 && samples.calls[0].z==0,"0837EFA6 scalar exact corner");
+    samples.calls.clear();
+    query->getHeightInLocalCoords(.75f,.75f);
+    check(samples.calls.size()==3 && samples.calls[0].x==1 && samples.calls[0].z==1 &&
+          samples.calls[1].x==1 && samples.calls[1].z==0 && samples.calls[2].x==0 && samples.calls[2].z==1,
+          "0837EE1B..0837EE97 scalar upper sample order");
+    samples.calls.clear();
+    query->getHeightInLocalCoords(std::numeric_limits<float>::quiet_NaN(),0);
+    check(samples.calls.size()==1 && samples.calls[0].x==std::numeric_limits<int>::min(),
+          "0837EC7B/0837ECE3 unordered scalar uses CVTT indefinite and corner arm");
     std::printf("terrain contact fixture: %d checks, %d failures\n",checks,failures);
     return failures?1:0;
 }

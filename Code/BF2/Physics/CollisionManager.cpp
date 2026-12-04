@@ -4,6 +4,7 @@
 
 
 #include "CollisionManager.h"
+#include "ResponseArithmetic.h"
 #include "ModulePhysics.h"
 
 #include "CollisionMesh.h"           // getCollisionMeshPart's product
@@ -340,6 +341,10 @@ void debugWater(std::vector<Vec3>& out, int extent)
     Vec3 centre = { transform.m[12], transform.m[13], transform.m[14] };
     centre.y = static_cast<IHeightmapCluster*>(heightmapCluster)
                    ->getWaterLevelInWorldCoords(centre);
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0839A803..0839A82D: every vertex adds the zero Y offset.
+    centre.y=bf2x87::store(bf2x87::add(bf2x87::wide(centre.y),bf2x87::wide(0)));
+#endif
 
     const float distance = static_cast<float>(extent);
     const float minX = centre.x - distance;
@@ -916,9 +921,15 @@ void CollisionManager::drawForce(const Vec3& origin, const Vec3& force, unsigned
         drawLine(origin, tip, color);                   // 0x839B3B4, call [eax+78h]
 
         Vec3 neck;
+#if DEDICATED && !defined(_MSC_VER)
+        // ELF 0839B3D3..0839B412: the 0.9 products stay live through origin addition.
+        using namespace response_arithmetic;
+        neck=stored(plus(times(response_arithmetic::load(force),wide(0.9f)),response_arithmetic::load(origin)));
+#else
         neck.x = origin.x + force.x * 0.9f;
         neck.y = origin.y + force.y * 0.9f;
         neck.z = origin.z + force.z * 0.9f;
+#endif
 
         drawLine(neck, tip, 0xFF0000FFu);               // 0x839B429, colour literal at 0x839B41B
     }
@@ -1100,6 +1111,22 @@ void CollisionManager::debugHeightmap(std::vector<Vec3>& out, int mode) const
     const Mat4& cameraTransform = camera->getTransformation(0.0f);
     IHeightmap* heightmap = static_cast<IHeightmapCluster*>(heightmapCluster)->getPrimaryHeightmap();
     const float step = heightmap->getScale().x;
+#if DEDICATED && !defined(_MSC_VER)
+    using namespace bf2x87;
+    // ELF 083998A8..0839997F: every CVTTSS2SI consumes a stored float; grid quotient and half stay live.
+    const auto index=[](Real value) { return toIntTruncate(wide(store(value))); };
+    const auto cell=[&](float position) {
+        return index(mul(wide(static_cast<float>(index(add(div(wide(position),wide(step)),wide(0.5f))))),wide(step)));
+    };
+    mode=index(mul(wide(static_cast<float>(mode)),wide(step)));
+    const int centerX=cell(cameraTransform.m[12]),centerZ=cell(cameraTransform.m[14]);
+    const float oneThird=store(div(wide(step),wide(3)));
+    const float twoThirds=store(div(add(wide(step),wide(step)),wide(3)));
+    const int start=lowWord(-static_cast<std::int64_t>(mode))/2;
+    const int increment=index(wide(step));
+    for (int x=start;x<mode/2;x=lowWord(static_cast<std::int64_t>(x)+increment))
+        for (int z=start;z<mode/2;z=lowWord(static_cast<std::int64_t>(z)+increment))
+#else
     mode = static_cast<int>(static_cast<float>(mode) * step);
     const int centerX = static_cast<int>(static_cast<float>(
         static_cast<int>(cameraTransform.m[12] / step + 0.5f)) * step);
@@ -1109,9 +1136,15 @@ void CollisionManager::debugHeightmap(std::vector<Vec3>& out, int mode) const
     const float twoThirds = (2.0f * step) / 3.0f;
     for (int x = -mode / 2; x < mode / 2; x += static_cast<int>(step))
         for (int z = -mode / 2; z < mode / 2; z += static_cast<int>(step))
+#endif
         {
+#if DEDICATED && !defined(_MSC_VER)
+            const float cellX=static_cast<float>(lowWord(static_cast<std::int64_t>(centerX)+x));
+            const float cellZ=static_cast<float>(lowWord(static_cast<std::int64_t>(centerZ)+z));
+#else
             const float cellX = static_cast<float>(centerX + x);
             const float cellZ = static_cast<float>(centerZ + z);
+#endif
             Vec3 normal = {0.0f, 0.0f, 0.0f};
             Vec3 a = {cellX + oneThird, 0.0f, cellZ + oneThird};
             Vec3 b = {cellX + twoThirds, 0.0f, cellZ + twoThirds};

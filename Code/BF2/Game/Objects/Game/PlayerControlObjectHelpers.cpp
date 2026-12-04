@@ -26,6 +26,7 @@
 #include <cmath>                                           // the distance
 #include <cstdio>                                          // [TEMP] BF2_ENTRY_TRACE
 #include <cstdlib>                                         // [TEMP] BF2_ENTRY_TRACE
+#include "../../../Physics/PlayerControlMotionArithmetic.h"
 #include <vector>
 
 #if defined(_MSC_VER)
@@ -520,17 +521,23 @@ IPlayerControlObject* BFfindEntryPoint(const Vec3& position, float radius, int t
             continue;
 
         // gate 3/4: how far away is it
+        const Vec3& absolute = object->getAbsolutePosition();                        // +0x6C
         Vec3 from;
         from.x = position.x; from.y = position.y; from.z = position.z;
-        const Vec3& absolute = object->getAbsolutePosition();                        // +0x6C
         Vec3 to;
         to.x = absolute.x; to.y = absolute.y; to.z = absolute.z;
+#if DEDICATED && !defined(_MSC_VER)
+        // ELF 081A32EC..081A3358: the differences and squared sum stay live
+        // until FSQRT; its binary32 copy is used by every distance gate.
+        const float distance=bf2x87::store(drag_arithmetic::root(player_control_motion_arithmetic::distanceSquared(from,to)));
+#else
         Vec3 delta;
         delta.x = to.x - from.x;
         delta.y = to.y - from.y;
         delta.z = to.z - from.z;
         const float distance =
             std::sqrt(delta.x * delta.x + delta.y * delta.y + delta.z * delta.z);
+#endif
 
         if (useEntryPointRadius)
         {

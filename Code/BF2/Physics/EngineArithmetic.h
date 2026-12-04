@@ -4,6 +4,23 @@
 #if DEDICATED && !defined(_MSC_VER)
 namespace dice { namespace hfe { namespace world { namespace engine_arithmetic {
 using namespace bf2x87;
+// ELF 082A0CA0..082A0CDC uses FLDL for both brake thresholds.
+inline bool braking(float throttle,float input)
+{ return (less(wide(throttle),wide(-0.1)) && input>0) || (greater(wide(throttle),wide(0.1)) && input<0); }
+// ELF 0829FF9F..0829FFF9. The doubled dt spills, its quotient does not.
+inline Real clutchStep(float& dt,float duration)
+{
+    const Real doubled=add(wide(dt),wide(dt));
+    dt=store(doubled);
+    return div(doubled,wide(duration));
+}
+// ELF 082A244E..082A24C3: the quadratic term spills; its input and dot do not.
+inline Real propellerScalar(float input,float density,Real projection,float noEffectAt)
+{
+    const Real relative=sub(wide(input),div(mul(wide(density),projection),wide(noEffectAt)));
+    const float quadratic=store(mul(bf2x87::abs(relative),relative));
+    return add(mul(wide(std::fabs(input)),wide(0.1f)),wide(quadratic));
+}
 // ELF 082A0685..082A068B and 0829F960 use wrapping 32-bit gear arithmetic.
 inline int shiftedGear(int gear,int change)
 {

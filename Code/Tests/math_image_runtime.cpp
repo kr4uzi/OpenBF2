@@ -90,6 +90,18 @@ int main()
 #else
         if (actual!=server || !equal(r,sr) || !equal(f,sf) || !equal(u,su)) ++failures;
 #endif
+        // Engine ELF 083B5D7C..083B5FA0: full matrix products spill only at outputs.
+        Mat4 left,right,product;
+        for (int k=0;k<16;++k) { left.m[k]=sample(); right.m[k]=sample(); }
+        product.fullMult(left,right);
+        for (int column=0;column<4;++column) for (int row=0;row<4;++row) {
+            const float* a=&left.m[row*4];
+            const float* b=&right.m[column];
+            float expected;
+            __asm__ volatile("flds 4(%1); fmuls 16(%2); flds (%1); fmuls (%2); faddp; flds 8(%1); fmuls 32(%2); faddp; flds 12(%1); fmuls 48(%2); faddp; fstps %0"
+                : "=m"(expected) : "r"(a),"r"(b) : "st","st(1)");
+            if (bits(product.m[row*4+column])!=bits(expected)) ++failures;
+        }
     }
     if (!divergent) ++failures;
     // ELF 083B5951..083B596F / libaidll.so 00499277..00499297: inverse translation.
@@ -97,6 +109,11 @@ int main()
     source.m[0]=2; source.m[12]=3;
     out.setInverse(source);
     if (out.m[0]!=2 || out.m[12]!=-6 || out.m[15]!=1) ++failures;
+    // ELF 083B6120/083B61C0: zero degrees still writes the full identity matrix.
+    setRotateXDeg(out,0);
+    for (int k=0;k<16;++k) if (out.m[k]!=(k%5==0 ? 1 : 0)) ++failures;
+    setRotateYDeg(out,0);
+    for (int k=0;k<16;++k) if (out.m[k]!=(k%5==0 ? 1 : 0)) ++failures;
     __asm__ volatile("fldcw %0"::"m"(old));
     std::printf("Math image checks: %d failures; %u image-distinguishing cases\n",failures,divergent);
 #else

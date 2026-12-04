@@ -72,4 +72,5 @@ struct EngineControlState {
 EngineControlState engineControlState(const dice::hfe::world::EngineBase&);
 void setEngineControlState(dice::hfe::world::EngineBase&,const EngineControlState&);
 float& carGearChangeRatio(dice::hfe::world::CarEngine&);
+float& engineHeat(dice::hfe::world::EngineBase&);
 }

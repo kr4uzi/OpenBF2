@@ -2,6 +2,7 @@
 
 #include "GeomUtil.h"
 #include "MomentArithmetic.h"
+#include "ResponseArithmetic.h"
 
 #include <cfloat>
 #include <cmath>
@@ -261,6 +262,26 @@ static Vec3 normalizedLikeEngine(const Vec3& value)
 // this with an already-normalised z axis.
 void generateOrthonormalBasis(Vec3& x, Vec3& y, Vec3& z, bool alreadyNormalized)
 {
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 083AAF90..083AB16C: live normalization, reciprocal and cross products.
+    using namespace response_arithmetic;
+    if (!alreadyNormalized) normalize(z);
+    if (!greaterEqual(wide(std::fabs(z.x)),wide(std::fabs(z.y)))) {
+        const Real inverse=div(wide(1),root(bf2x87::add(mul(wide(z.y),wide(z.y)),mul(wide(z.z),wide(z.z)))));
+        x.x=0;
+        x.y=store(mul(wide(z.z),inverse));
+        x.z=store(mul(-wide(z.y),inverse));
+    } else {
+        const Real inverse=div(wide(1),root(bf2x87::add(mul(wide(z.x),wide(z.x)),mul(wide(z.z),wide(z.z)))));
+        const Real negativeZ=-wide(z.z);
+        x.y=0;
+        x.x=store(mul(negativeZ,inverse));
+        x.z=store(mul(wide(z.x),inverse));
+    }
+    y.x=store(sub(mul(wide(z.y),wide(x.z)),mul(wide(z.z),wide(x.y))));
+    y.y=store(sub(mul(wide(z.z),wide(x.x)),mul(wide(z.x),wide(x.z))));
+    y.z=store(sub(mul(wide(z.x),wide(x.y)),mul(wide(z.y),wide(x.x))));
+#else
     if (!alreadyNormalized)
         z = normalizedLikeEngine(z);
 
@@ -282,6 +303,7 @@ void generateOrthonormalBasis(Vec3& x, Vec3& y, Vec3& z, bool alreadyNormalized)
     y.x = z.y * x.z - z.z * x.y;
     y.y = z.z * x.x - z.x * x.z;
     y.z = z.x * x.y - z.y * x.x;
+#endif
 }
 
 // Closest distance between two finite line segments. This is the target's

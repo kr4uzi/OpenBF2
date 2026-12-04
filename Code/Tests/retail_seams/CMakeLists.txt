@@ -21,6 +21,7 @@ set(retail_seam_names
     response_state
     spring_state
     wing_state
+    vehicle_state
     object_flags
     map_list
     object_environment
@@ -41,6 +42,34 @@ set(retail_seam_names
     replenishing_state
     follow_basis
 )
+
+# [TEMP] [CHOSEN, not recovered] Network-state replay access and x87 oracles.
+list(APPEND retail_seam_names soldier_network_state simple_object_network_state
+    rotation_network_state engine_network_state camera_network_state projectile_network_state)
+if(UNIX)
+    add_executable(bf2_network_state_arithmetic_check EXCLUDE_FROM_ALL ../network_state_arithmetic_runtime.cpp)
+    bf2_configure_cpp_target(bf2_network_state_arithmetic_check)
+    bf2_set_platform_compat(bf2_network_state_arithmetic_check)
+    bf2_set_image(bf2_network_state_arithmetic_check 1)
+    add_executable(bf2_network_state_fixture_check EXCLUDE_FROM_ALL network_state_fixture.cpp
+        "${bf2_tool_objects_entry}" ${bf2_voipserver_only_sources})
+    bf2_configure_cpp_target(bf2_network_state_fixture_check)
+    bf2_set_platform_compat(bf2_network_state_fixture_check)
+    bf2_set_image(bf2_network_state_fixture_check 1)
+    target_compile_definitions(bf2_network_state_fixture_check PRIVATE BF2_MEMORY_BUILD)
+    target_link_libraries(bf2_network_state_fixture_check PRIVATE
+        bf2_retail_seam_soldier_network_state bf2_retail_seam_rotation_network_state
+        bf2_retail_effect_bundle_fixture bf2_recovered dice_py Threads::Threads ${CMAKE_DL_LIBS} ${CURSES_LIBRARIES})
+endif()
+
+# [TEMP] [CHOSEN, not recovered] Independent soldier input instruction oracles.
+list(APPEND retail_seam_names soldier_motion_state zipline_motion_state spring_codec_state control_point_codec_state)
+if(UNIX)
+    add_executable(bf2_soldier_motion_arithmetic_check EXCLUDE_FROM_ALL ../soldier_motion_arithmetic_runtime.cpp)
+    bf2_configure_cpp_target(bf2_soldier_motion_arithmetic_check)
+    bf2_set_platform_compat(bf2_soldier_motion_arithmetic_check)
+    bf2_set_image(bf2_soldier_motion_arithmetic_check 1)
+endif()
 if(UNIX)
     list(APPEND retail_seam_names unix_file_info)
 endif()

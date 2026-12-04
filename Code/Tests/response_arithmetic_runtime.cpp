@@ -7,6 +7,7 @@
 #include <cstring>
 #include <limits>
 #include <initializer_list>
+#include <cfenv>
 #if DEDICATED && !defined(_MSC_VER)
 using namespace dice::hfe;
 using namespace dice::hfe::world::response_arithmetic;
@@ -47,6 +48,72 @@ int main()
         if (accumulated < -1) accumulated=-1;
         else if (accumulated > 1) accumulated=1;
         check(same(accumulated,world::engine_arithmetic::accumulatedInput(previous,input,dt)),"ELF live accumulated input");
+        // ELF 082ACAD5..082ACAEA: FSTS timer does not pop before division by three.
+        const float timer=sample(),coastSpeed=sample(),three=3;
+        float savedTimer,coast;
+        __asm__ volatile("flds %2; fsubs %3; fsts %0; fdivs %4; fmuls %5; fstps %1"
+            : "=m"(savedTimer),"=m"(coast) : "m"(timer),"m"(dt),"m"(three),"m"(coastSpeed) : "st");
+        float actualTimer=timer;
+        check(bits(world::moment_arithmetic::rotorCoast(actualTimer,dt,coastSpeed))==bits(coast) &&
+              bits(actualTimer)==bits(savedTimer),"ELF rotor timer store and live coast");
+        // ELF 082ACB4D..082ACB58, in instruction order.
+        const float modifier=sample(),rate=sample(),frame=sample();
+        float angle;
+        __asm__ volatile("flds %1; fmuls %2; fmuls %3; fadds %4; fstps %0"
+            : "=m"(angle) : "m"(modifier),"m"(rate),"m"(frame),"m"(previous) : "st");
+        check(bits(world::moment_arithmetic::rotorStep(previous,modifier,rate,frame))==bits(angle),"ELF rotor accumulated angle");
+        // ELF 082AEF06..082AEF28, before its ordered +/-360 clamp and argument store.
+        const float flap=std::fabs(sample()),wing=std::fabs(sample()),offset=sample();
+        long double flapAngle;
+        __asm__ volatile("flds %1; fmuls %2; flds %2; fadds %3; fdivrp; fsubs %4; fstpt %0"
+            : "=m"(flapAngle) : "m"(previous),"m"(flap),"m"(wing),"m"(offset) : "st");
+        if (flapAngle < -360) flapAngle=-360;
+        else if (flapAngle > 360) flapAngle=360;
+        check(bits(world::wing_arithmetic::flapDeflection(previous,flap,wing,offset))==bits(static_cast<float>(flapAngle)),
+              "ELF flap quotient and clamp");
+        // ELF 082A8993..082A89A0 and 083717A2..083717BA: live norm before threshold/sweep consumers.
+        const Vec3 velocity{sample(),sample(),sample()};
+        long double norm;
+        __asm__ volatile("flds %1; fmul %%st(0),%%st; flds %2; fmul %%st(0),%%st; faddp; flds %3; fmul %%st(0),%%st; faddp; fstpt %0"
+            : "=m"(norm) : "m"(velocity.x),"m"(velocity.y),"m"(velocity.z) : "st");
+        check(same(norm,squaredXYZ(load(velocity))),"ELF live squared speed");
+        // ELF 081A519B..081A51EA: subtract, multiply by one half, then add start.
+        const float half=0.5f;
+        float midpoint;
+        __asm__ volatile("flds %1; fsubs %2; fmuls %3; fadds %2; fstps %0"
+            : "=m"(midpoint) : "m"(input),"m"(previous),"m"(half) : "st");
+        check(bits(world::moment_arithmetic::ropeMidpoint({previous,0,0},{input,0,0}).x)==bits(midpoint),
+              "ELF rope midpoint instruction oracle");
+        // ELF 0829FFA1..0829FFAF: doubled argument store followed by live quotient.
+        const float duration=std::fabs(sample());
+        float doubled;
+        long double step;
+        __asm__ volatile("flds %2; fadd %%st(0),%%st; fsts %0; fdivs %3; fstpt %1"
+            : "=m"(doubled),"=m"(step) : "m"(dt),"m"(duration) : "st");
+        float actualDt=dt;
+        check(same(step,world::engine_arithmetic::clutchStep(actualDt,duration)) && bits(actualDt)==bits(doubled),
+              "ELF clutch argument reuse and live quotient");
+        // ELF 0836C9BA..0836C9D4: FSTS saves one ratio factor without popping.
+        const float spin=std::fabs(sample())+1,slip=sample();
+        float savedRatio,cubic;
+        __asm__ volatile("flds %2; fdivs %3; fsts %0; fmul %%st(0),%%st; fmuls %0; fmuls %3; fstps %1"
+            : "=m"(savedRatio),"=m"(cubic) : "m"(slip),"m"(spin) : "st");
+        check(bits(contactDrive(wide(slip),spin,0,1))==bits(cubic),"ELF geared slip ratio store");
+        // ELF 0836CCF3..0836CCFE: four repeated factors with no binary32 store.
+        const float normal=std::fabs(sample());
+        long double power;
+        __asm__ volatile("flds %1; fmuls %1; fmuls %1; fmuls %1; fstpt %0"
+            : "=m"(power) : "m"(normal) : "st");
+        check(same(power,contactNormalPower(normal,3)),"ELF live friction normal power");
+        // ELF 082A2480..082A24C3: relative input stays live through its square;
+        // the signed quadratic narrows before addition of |input|*0.1f.
+        const float density=sample(),projection=sample(),noEffect=std::fabs(sample()),tenth=0.1f;
+        float quadratic;
+        long double propeller;
+        __asm__ volatile("flds %3; fmuls %4; fdivs %5; fsubrs %2; fld %%st(0); fabs; fmulp; fstps %0; flds %2; fabs; fmuls %6; fadds %0; fstpt %1"
+            : "=m"(quadratic),"=m"(propeller) : "m"(input),"m"(density),"m"(projection),"m"(noEffect),"m"(tenth) : "st");
+        check(same(propeller,world::engine_arithmetic::propellerScalar(input,density,wide(projection),noEffect)),
+              "ELF ordinary propeller quadratic spill");
     }
     for (float slip : {0.0f,-0.0f,1.0f,-1.0f,std::numeric_limits<float>::quiet_NaN()}) {
         float a[7]={slip,0.1f,0.7f,1,0,-1,-0.0f};
@@ -91,6 +158,23 @@ int main()
     // ELF 082A1703..082A1723 returns 1-height/zeroAt without a float store.
     const Real density=world::engine_arithmetic::airDensity(1,wide(3));
     check(density==sub(wide(1),div(wide(1),wide(3))) && density!=wide(store(density)),"ELF live density return");
+    // ELF 082A0CA6/082A0CBE: binary32 +/-0.1 lie outside binary64 +/-0.1.
+    check(world::engine_arithmetic::braking(0.1f,-1) && world::engine_arithmetic::braking(-0.1f,1),
+          "ELF binary64 brake boundaries");
+    check(!world::engine_arithmetic::braking(std::nextafter(0.1f,0.0f),-1),"ELF brake interior");
+    // ELF 0836D0D4..0836D176: reclip tests the original norm and scales the first output.
+    const Vec3 originalForce{10,0,0};
+    Vec3 clipped=originalForce;
+    check(clipContactFriction(clipped,load(originalForce),wide(4)) && clipped.x==4,
+          "ELF gripping clamp");
+    check(clipContactFriction(clipped,load(originalForce),wide(2)) && bits(clipped.x)==bits(0.8f),
+          "ELF sliding reclip retains original norm");
+    // ELF 081A51A9/081A51B0 spill differences even when the midpoint is finite.
+    const float maximum=std::numeric_limits<float>::max();
+    std::feclearexcept(FE_ALL_EXCEPT);
+    const Vec3 cancelling=world::moment_arithmetic::ropeMidpoint({maximum,0,0},{-maximum,0,0});
+    check(cancelling.x==0 && (std::fetestexcept(FE_OVERFLOW)&FE_OVERFLOW)!=0,
+          "ELF rope difference scratch-store overflow");
     std::printf("collision numeric checks: %d failures\n",failures);
     return failures!=0;
 }

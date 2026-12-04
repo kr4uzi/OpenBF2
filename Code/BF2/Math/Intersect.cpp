@@ -3,6 +3,7 @@
 #include "Intersect.h"
 #include "Frustum.h"
 #include "Ray3.h"
+#include "../Physics/ResponseArithmetic.h"
 
 #include <cfloat>
 #include <cmath>
@@ -17,6 +18,17 @@ namespace hfe {
 // below differs in the last float bit only. An unordered denominator proceeds, as the PE does.
 bool findIntersection(const Plane3& plane, const Ray3& ray, Vec3& position)
 {
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 083B26D0..083B27B5: float epsilon test, live denominator and ray step.
+    using namespace world::response_arithmetic;
+    const Real denominator=dot(load(plane.normal),load(ray.direction));
+    if (std::fabs(store(denominator))<FLT_EPSILON) return false;
+    const Real amount=div(-add(dot(load(plane.normal),load(ray.origin)),wide(plane.d)),denominator);
+    const Vector step=times(load(ray.direction),amount);
+    stored(step); // ELF 083B2762..083B276C scratch stores do not pop the products.
+    position=stored(plus(load(ray.origin),step));
+    return true;
+#else
     const float denominator = plane.normal.x * ray.direction.x
                             + plane.normal.y * ray.direction.y
                             + plane.normal.z * ray.direction.z;
@@ -31,6 +43,7 @@ bool findIntersection(const Plane3& plane, const Ray3& ray, Vec3& position)
     result.z = ray.origin.z + ray.direction.z * amount;
     position = result;
     return true;
+#endif
 }
 
 // ELF 0x495F20; engine ELF 0x83B27C0.

@@ -76,10 +76,10 @@ public:
     // Returns an integer sample. Normal/triangle callers convert it as signed; min/max
     // logic uses unsigned comparisons. Stored grid values are unsigned 8- or 16-bit samples.
     virtual int   getHeightFromGrid(int x, int z) const                     = 0;
-    virtual float getHeightInLocalCoords(float x, float z) const            = 0;
-    virtual float getHeightInWorldCoords(float x, float z) const            = 0;
-    virtual float getHeightInLocalCoords(const Vec3& p) const               = 0;
-    virtual float getHeightInWorldCoords(const Vec3& p) const               = 0;
+    virtual TerrainContactHeight getHeightInLocalCoords(float x, float z) const = 0;
+    virtual TerrainContactHeight getHeightInWorldCoords(float x, float z) const = 0;
+    virtual TerrainContactHeight getHeightInLocalCoords(const Vec3& p) const = 0;
+    virtual TerrainContactHeight getHeightInWorldCoords(const Vec3& p) const = 0;
 
     // Writes the normal through the output reference; returns no query value.
     virtual void  getNormalInLocalCoords(float x, float z, Vec3& normal) const     = 0;
@@ -88,8 +88,8 @@ public:
     virtual void  getNormalInWorldCoords(const Vec3& p, Vec3& normal) const        = 0;
 
     // World-scaled heights, ELF slots 43-44
-    virtual float getWorldScaledHeightInWorldCoords(float x, float z) const        = 0;
-    virtual float getWorldScaledHeightInWorldCoords(const Vec3& p) const           = 0;
+    virtual TerrainContactHeight getWorldScaledHeightInWorldCoords(float x, float z) const = 0;
+    virtual TerrainContactHeight getWorldScaledHeightInWorldCoords(const Vec3& p) const = 0;
 
     // Combined queries, ELF slots 45-49. The API is shaped to avoid re-walking the grid.
     virtual TerrainContactHeight getHeightAndNormalInLocalCoords(float x, float z, Vec3& normal,
@@ -192,18 +192,18 @@ public:
 
     // Heights
     virtual int   getHeightFromGrid(int x, int z) const;     // 406 B - 8/16-bit arms + the fatal
-    virtual float getHeightInLocalCoords(float x, float z) const;   // Interpolates four grid samples across the diagonal, scaled by scale.y.
-    virtual float getHeightInWorldCoords(float x, float z) const;   // 66 B - world - pos, local
-    virtual float getHeightInLocalCoords(const Vec3& p) const;
-    virtual float getHeightInWorldCoords(const Vec3& p) const;
+    virtual TerrainContactHeight getHeightInLocalCoords(float x, float z) const;
+    virtual TerrainContactHeight getHeightInWorldCoords(float x, float z) const;
+    virtual TerrainContactHeight getHeightInLocalCoords(const Vec3& p) const;
+    virtual TerrainContactHeight getHeightInWorldCoords(const Vec3& p) const;
 
     virtual void  getNormalInLocalCoords(float x, float z, Vec3& normal) const;   // 800 B recovered
     virtual void  getNormalInWorldCoords(float x, float z, Vec3& normal) const;   // 77 B  recovered
     virtual void  getNormalInLocalCoords(const Vec3& p, Vec3& normal) const;      // 53 B  recovered
     virtual void  getNormalInWorldCoords(const Vec3& p, Vec3& normal) const;      // 75 B  recovered
 
-    virtual float getWorldScaledHeightInWorldCoords(float x, float z) const;      // 66 B  recovered
-    virtual float getWorldScaledHeightInWorldCoords(const Vec3& p) const;         // 46 B  recovered
+    virtual TerrainContactHeight getWorldScaledHeightInWorldCoords(float x, float z) const;
+    virtual TerrainContactHeight getWorldScaledHeightInWorldCoords(const Vec3& p) const;
 
     virtual TerrainContactHeight getHeightAndNormalInLocalCoords(float x, float z, Vec3& normal,
                                                   unsigned char& material) const; // 1,037 B - written

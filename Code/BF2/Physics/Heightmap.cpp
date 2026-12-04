@@ -354,11 +354,11 @@ void Heightmap::getMinMaxHeightInWorldCoords(float x0, float z0, float x1, float
 
 // ELF 0x837F0B0,0x837F100 / PE 0x6A89F0,0x6A8A20. The scalar overload dispatches to the
 // local height query; the Vec3 overload dispatches to this scalar overload, as shipped.
-float Heightmap::getWorldScaledHeightInWorldCoords(float x, float z) const
+TerrainContactHeight Heightmap::getWorldScaledHeightInWorldCoords(float x, float z) const
 {
     return getHeightInLocalCoords(x - static_cast<float>(m_posX), z - static_cast<float>(m_posZ));
 }
-float Heightmap::getWorldScaledHeightInWorldCoords(const Vec3& p) const
+TerrainContactHeight Heightmap::getWorldScaledHeightInWorldCoords(const Vec3& p) const
 {
     return getWorldScaledHeightInWorldCoords(p.x, p.z);
 }
@@ -1387,8 +1387,50 @@ int Heightmap::getHeightFromGrid(int x, int z) const
 // Samples the cell's two triangles according to 1-fx <= fz, collapsing exact edges and
 // corners to fewer samples. Uses virtual getHeightFromGrid for editable overrides and
 // scales the result by scale.y.
-float Heightmap::getHeightInLocalCoords(float x, float z) const
+TerrainContactHeight Heightmap::getHeightInLocalCoords(float x, float z) const
 {
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0837EC30..0837EFDB. FSTS at the return does not narrow ST0.
+    using namespace bf2x87;
+    const float gx=store(mul(wide(m_invScale.x),wide(x)));
+    const float gz=store(mul(wide(m_invScale.z),wide(z)));
+    const int ix=toIntTruncate(wide(::floorf(gx)));
+    const int iz=toIntTruncate(wide(::floorf(gz)));
+    const float fx=store(sub(wide(gx),wide(static_cast<float>(ix))));
+    const float fz=store(sub(wide(gz),wide(static_cast<float>(iz))));
+    const auto next=[](int value) {
+        const std::uint32_t word=static_cast<std::uint32_t>(value)+1u;
+        int result; std::memcpy(&result,&word,sizeof(result)); return result;
+    };
+    float base;
+    Real blend;
+    if (!greater(wide(fx),wide(0))) {
+        base=static_cast<float>(getHeightFromGrid(ix,iz));
+        blend=greater(wide(fz),wide(0))
+            ? mul(sub(wide(static_cast<float>(getHeightFromGrid(ix,next(iz)))),wide(base)),wide(fz))
+            : wide(0);
+    } else if (!greater(wide(fz),wide(0))) {
+        base=static_cast<float>(getHeightFromGrid(ix,iz));
+        blend=mul(sub(wide(static_cast<float>(getHeightFromGrid(next(ix),iz))),wide(base)),wide(fx));
+    } else {
+        const float inverseX=store(sub(wide(1),wide(fx)));
+        if (greater(wide(inverseX),wide(fz))) {
+            base=static_cast<float>(getHeightFromGrid(ix,iz));
+            const float first=store(mul(sub(wide(static_cast<float>(getHeightFromGrid(ix,next(iz)))),wide(base)),wide(fz)));
+            blend=add(mul(sub(wide(static_cast<float>(getHeightFromGrid(next(ix),iz))),wide(base)),wide(fx)),wide(first));
+        } else {
+            base=static_cast<float>(getHeightFromGrid(next(ix),next(iz)));
+            const float inverseZ=store(sub(wide(1),wide(fz)));
+            const float first=store(mul(sub(wide(static_cast<float>(getHeightFromGrid(next(ix),iz))),wide(base)),wide(inverseZ)));
+            blend=add(mul(sub(wide(static_cast<float>(getHeightFromGrid(ix,next(iz)))),wide(base)),wide(inverseX)),wide(first));
+        }
+    }
+    const Real sum=add(blend,wide(base));
+    store(sum);
+    const Real height=mul(sum,wide(m_scale.y));
+    store(height);
+    return height;
+#else
     const float gx = m_invScale.x * x;
     const float gz = m_invScale.z * z;
     const int ix = static_cast<int>(floorf(gx));
@@ -1433,18 +1475,19 @@ float Heightmap::getHeightInLocalCoords(float x, float z) const
         }
     }
     return (blend + base) * m_scale.y;
+#endif
 }
 
 // world = local + pos: the world wrappers subtract the tile offset and re-enter virtually (the
 // local variant is a vtable slot; the Editable chain depends on the dispatch).
-float Heightmap::getHeightInWorldCoords(float x, float z) const
+TerrainContactHeight Heightmap::getHeightInWorldCoords(float x, float z) const
 {
     return getHeightInLocalCoords(x - static_cast<float>(m_posX),
                                   z - static_cast<float>(m_posZ));
 }
-float Heightmap::getHeightInLocalCoords(const Vec3& p) const
+TerrainContactHeight Heightmap::getHeightInLocalCoords(const Vec3& p) const
 { return getHeightInLocalCoords(p.x, p.z); }
-float Heightmap::getHeightInWorldCoords(const Vec3& p) const
+TerrainContactHeight Heightmap::getHeightInWorldCoords(const Vec3& p) const
 {
 #if DEDICATED && !defined(_MSC_VER)
     // ELF 0x0837F06C..0x0837F09A dispatches directly to the scalar local slot.

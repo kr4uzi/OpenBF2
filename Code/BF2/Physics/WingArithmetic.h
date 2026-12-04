@@ -6,6 +6,14 @@ namespace dice { namespace hfe { namespace world { namespace wing_arithmetic {
 using namespace moment_arithmetic;
 using AsinAnswer=Real (*)(float);
 inline Real hostAsin(float value) { return wide(std::asin(value)); }
+// ELF 082AEF06..082AEF84: the quotient and pitch subtraction stay live through both clamps.
+inline float flapDeflection(float rotation,float flap,float wing,float offset)
+{
+    Real angle=sub(div(mul(wide(rotation),wide(flap)),add(wide(flap),wide(wing))),wide(offset));
+    if (less(angle,wide(-360))) angle=wide(-360);
+    else if (greater(angle,wide(360))) angle=wide(360);
+    return store(angle);
+}
 // ELF 082ABB8F..082ABBA8: (ny*sy + nx*sx) + nz*sz.
 inline Real storedDirectionDot(const Vec3& normal,const Vec3& saved)
 {

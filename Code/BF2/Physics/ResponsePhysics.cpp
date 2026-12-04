@@ -2256,6 +2256,9 @@ void ResponsePhysics::computeFriction(Vec3* out, float* outLong, float* outLat,
 // Updates engine feedback, wheel animation and contact state in order, then clears the accumulators.
 void ResponsePhysics::addFriction(IPhysicsNode* node)
 {
+#if DEDICATED && !defined(_MSC_VER)
+#include "ResponseContactFriction.inl"
+#else
     typedef object_detail::LayoutAccess L;
     static float lat_lim = 1.0f;                                          // 0x898BC04, the ELF's name
 
@@ -2618,6 +2621,7 @@ void ResponsePhysics::addFriction(IPhysicsNode* node)
     m_averageNormal.x = m_averageNormal.y = m_averageNormal.z = 0.0f;
     m_averageSpeed.x = m_averageSpeed.y = m_averageSpeed.z = 0.0f;
     m_averagePosition.x = m_averagePosition.y = m_averagePosition.z = 0.0f;
+#endif
 }
 
 // Computes newCar2 wheel friction; the spring must have an engine.
