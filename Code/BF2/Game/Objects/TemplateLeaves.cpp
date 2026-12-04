@@ -2,6 +2,7 @@
 // Unimplemented factories retain named boundaries beside their definitions.
 
 #include "TemplateLeaves.h"
+#include "TemplateArithmetic.h"
 #include "Game/TriggerableManager.h"
 #include "Game/Triggerable.h"
 #include "../../IO/Stream/IStream.h"
@@ -47,6 +48,7 @@
 #include "../../Animation/BoneAnimation/AnimationSystem.h"
 #include "../../Core/StringUtil.h"
 #include "../../IO/Input/Input.h"
+#include "../../Platform/X87Compat.h"
 
 #include <cmath>
 #include <cstring>
@@ -607,7 +609,13 @@ bool ZiplineTemplate::checkForRopeCreation(IPlayer* player,
         return false;
 
     Vec3 raisedStart = soldierPosition;
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 081D18EB..081D191F: the height sum stays live until the argument store.
+    raisedStart.y = bf2x87::store(bf2x87::add(bf2x87::wide(soldierPosition.y),
+        bf2x87::add(bf2x87::wide(m_creationHeightOffset), bf2x87::wide(2))));
+#else
     raisedStart.y += m_creationHeightOffset + 2.0f;
+#endif
     return findRopeCollisionPoint(
         player, raisedStart, hitPoint, endpoint, fromFireComp, firearm);
 }
@@ -775,8 +783,13 @@ void AreaObjectTemplate::addLinePoint(const Vec2& point)
     // . Expand away from zero by twice the trigger radius.
     m_linePoints.push_back(point);
     Vec3 expanded = {point.x, 0, point.y};
+#if DEDICATED && !defined(_MSC_VER)
+    expanded.x=template_arithmetic::expandedPoint(point.x,m_triggerRadius);
+    expanded.z=template_arithmetic::expandedPoint(point.y,m_triggerRadius);
+#else
     expanded.x += point.x < 0.0f ? -2.0f * m_triggerRadius : 2.0f * m_triggerRadius;
     expanded.z += point.y < 0.0f ? -2.0f * m_triggerRadius : 2.0f * m_triggerRadius;
+#endif
     m_areaBounds.expand(expanded);
 }
 // BF2.exe 0x005FF4E0.

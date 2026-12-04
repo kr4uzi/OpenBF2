@@ -771,6 +771,18 @@ bool Heightmap::intersectRayInLocalCoords(const Vec3& from, const Vec3& to, Vec3
 bool Heightmap::splitVerticalRay(float fromX, float fromY, float fromZ, float splitZ,
                                  float& outX, float& outY, float& outZ) const
 {
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 083830C0..0838313F: live delta; unordered epsilon test proceeds.
+    using namespace bf2x87;
+    const Real delta=sub(wide(splitZ),wide(fromZ));
+    outY=store(add(mul(wide(m_rayDyOverDz),delta),wide(fromY)));
+    outZ=splitZ;
+    Real x=wide(fromX);
+    if (!m_rayZeroDeltaX) x=add(x,mul(wide(m_rayDxOverDz),delta));
+    const float tested=store(sub(delta,wide(0)));
+    outX=store(x);
+    return !greaterEqual(wide(FLT_EPSILON),wide(std::fabs(tested)));
+#else
     const float delta = splitZ - fromZ;
     outY = m_rayDyOverDz * delta + fromY;
     outZ = splitZ;
@@ -778,11 +790,24 @@ bool Heightmap::splitVerticalRay(float fromX, float fromY, float fromZ, float sp
     if (!m_rayZeroDeltaX)
         outX += m_rayDxOverDz * delta;
     return fabsf(delta) > FLT_EPSILON;
+#endif
 }
 
 bool Heightmap::splitHorizontalRay(float fromX, float fromY, float fromZ, float splitX,
                                    float& outX, float& outY, float& outZ) const
 {
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 08383140..083831BF: live delta; unordered epsilon test proceeds.
+    using namespace bf2x87;
+    const Real delta=sub(wide(splitX),wide(fromX));
+    outY=store(add(mul(wide(m_rayDyOverDx),delta),wide(fromY)));
+    outX=splitX;
+    Real z=wide(fromZ);
+    if (!m_rayZeroDeltaZ) z=add(z,mul(wide(m_rayDzOverDx),delta));
+    const float tested=store(sub(delta,wide(0)));
+    outZ=store(z);
+    return !greaterEqual(wide(FLT_EPSILON),wide(std::fabs(tested)));
+#else
     const float delta = splitX - fromX;
     outY = m_rayDyOverDx * delta + fromY;
     outX = splitX;
@@ -790,6 +815,7 @@ bool Heightmap::splitHorizontalRay(float fromX, float fromY, float fromZ, float 
     if (!m_rayZeroDeltaZ)
         outZ += m_rayDzOverDx * delta;
     return fabsf(delta) > FLT_EPSILON;
+#endif
 }
 
 bool Heightmap::intersectRay(int level, int cellX, int cellZ,

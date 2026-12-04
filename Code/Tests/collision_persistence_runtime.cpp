@@ -11,6 +11,7 @@
 #include <vector>
 #define private public
 #include "Physics/CollisionManager.h"
+#include "../BF2/Physics/Bsp.h"
 #undef private
 #include "../BF2/Physics/CollisionManager.cpp"
 #include "../BF2/Physics/CollisionMeshTemplate.cpp"
@@ -165,6 +166,35 @@ void legacyQueries()
     ++s_legacyStamp; output.clear();
     check(leaf.getCollidingFacesInsideSphere() && output==std::vector<const BspNode::Face*>({&front,&tangent}),
           "sphere unordered facing dot is accepted");
+    ++s_legacyStamp; output.clear();
+    check(leaf.getCollidingFacesInsideCapsule() && output==std::vector<const BspNode::Face*>({&front,&tangent}),
+          "0838F2C9 capsule unordered facing dot is accepted");
+    // ELF 0838F2A4..0838F2C9 and 0838F0C4..0838F0ED: live dot is -2^-46,
+    // although rounding either product to binary32 would make it zero.
+    s_legacyDir={1+0x1p-23f,1,0};
+    front.normal={1-0x1p-23f,-1,0}; tangent.normal={0,0,0};
+    ++s_legacyStamp; output.clear();
+    check(leaf.getCollidingFacesInsideCapsule() && output==std::vector<const BspNode::Face*>({&front}),
+          "0838F2C9 live capsule facing dot");
+    ++s_legacyStamp; output.clear();
+    check(leaf.getCollidingFacesInsideSphere() && output==std::vector<const BspNode::Face*>({&front}),
+          "0838F0ED live sphere facing dot");
+    s_legacyDir={1,0,0};
+
+    // ELF 0838DF5B..0838DF92 classifies all three live vertex dots before allocating.
+    {
+        const std::vector<Vec3> vertices(3,Vec3{1+0x1p-23f,1,0});
+        Bsp builder;
+        builder.m_buildVertices=&vertices; builder.m_totalFaceRefs=1;
+        BspNode::Face face{}; face.v0=0; face.v1=1; face.v2=2;
+        builder.bspNode.planeNormal={1-0x1p-23f,-1,0};
+        builder.bspNode.faceCount=1;
+        builder.bspNode.faces=new BspNode::Face*[1]{&face};
+        builder.bspNode.createChildNodesFromSplitPlane(builder);
+        check(builder.bspNode.childNode1 && !builder.bspNode.childNode2 &&
+              builder.bspNode.faceCount==0 && builder.m_totalFaceRefs==1,
+              "0838DF92 live face sides select only the negative child");
+    }
 
     BspNode root, left, right;
     BspNode::Face a = {}, b = {};
@@ -180,6 +210,12 @@ void legacyQueries()
     check(sphere() && output==std::vector<const BspNode::Face*>({&a,&b}), "sphere touching plane visits left then right");
     origin.x=std::numeric_limits<float>::quiet_NaN();
     check(sphere() && output==std::vector<const BspNode::Face*>({&b}), "sphere unordered plane distance selects right child");
+    // ELF 0838E940..0838E980: both unordered segment endpoints select child 2.
+    end.x=origin.x;
+    ++s_legacyStamp; output.clear();
+    check(root.getCollidingFaces(true) && output==std::vector<const BspNode::Face*>({&b}),
+          "segment unordered endpoints select right child");
+    end.x=-2;
     origin.x=3; root.childNode2=nullptr;
     check(!sphere() && output.empty(), "sphere missing selected child");
     origin.x=0;
@@ -197,6 +233,37 @@ void legacyQueries()
     root.childNode1=root.childNode2=nullptr;
     check(!root.getAllFaces(true), "getAllFaces empty internal node");
     s_legacyResult=nullptr; s_legacyP0=s_legacyP1=nullptr;
+}
+
+void versionEightQueries()
+{
+    BspV8 tree;
+    tree.m_queryCounter=1;
+    tree.m_faces.resize(2); tree.m_faceIndices={0,1};
+    BspV8::Node node{};
+    node.flags=4u|8u|(1u<<16)|(1u<<24); node.child[0]=0; node.child[1]=1;
+    std::vector<const BspNode::Face*> output;
+    BspV8::SearchContext context{};
+    context.result=&output; context.collectAll=1; context.noFacingFilter=true;
+    context.origin={std::numeric_limits<float>::quiet_NaN(),0,0}; context.radius=1;
+    // ELF 083958F4..083958F8 rejects only an ordered greater comparison.
+    tree.getSphereCollidingFaces(node,&context);
+    check(output.size()==2 && output[0]==&tree.m_faces[0] && output[1]==&tree.m_faces[1],
+          "V8 unordered sphere plane visits both leaves in order");
+    output.clear(); ++tree.m_queryCounter;
+    context.origin={0,0,0}; context.dir={1,0,0}; context.radius=0;
+    context.epsilon=std::numeric_limits<float>::quiet_NaN();
+    // ELF 08395580 selects zero for the unordered lower window; 0839559B
+    // does not reject the unordered upper window. Near leaf is child one.
+    tree.getCollidingFaces(node,0,1,&context);
+    check(output.size()==1 && output[0]==&tree.m_faces[1],"V8 unordered segment window still visits near leaf");
+    output.clear(); ++tree.m_queryCounter;
+    context.noFacingFilter=false; context.backFaces=false;
+    context.dir={1.0f+std::ldexp(1.0f,-23),1,0};
+    tree.m_faces[0].normal={1.0f-std::ldexp(1.0f,-23),-1,0};
+    // ELF 08395A2A..08395A54 keeps (1+2^-23)*(1-2^-23)-1 = -2^-46.
+    tree.copyCollidingFaces(&context,0,1);
+    check(output.size()==1 && output[0]==&tree.m_faces[0],"V8 facing filter retains live dot sign");
 }
 
 struct Renderer : geom::IDebugRenderer
@@ -357,7 +424,20 @@ void sounds()
 
 int main()
 {
-    persistence(); legacyQueries(); sounds();
+    persistence(); legacyQueries(); versionEightQueries(); sounds();
+    {
+        // ELF 083A0DEC..083A0DF3 stops after layer 1. A vertical face's
+        // normal Y is zero, so all three edge pairs pass the original threshold.
+        CollisionMeshTemplate mesh;
+        CollisionLod* first=triangle(mesh);
+        first->vertices={{0,0,0},{0,2,0},{0,0,2}};
+        CollisionLod* second=new CollisionLod;
+        second->vertices=first->vertices; second->faces=first->faces;
+        mesh.m_lods[0].lods.push_back(second); mesh.m_lods[0].colRemap[2]=1;
+        mesh.buildEdgeInfo();
+        check(first->edgeIndices==std::vector<unsigned short>({0,1,1,2,2,0}) && second->edgeIndices.empty(),
+              "wall edge pairs visit only collision layer one");
+    }
     EventManager events; EventManager* previousEvents=eventManager; eventManager=&events;
     ClassManager registry; ClassManager* previousRegistry=classManager; classManager=&registry;
     {

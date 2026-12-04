@@ -2,6 +2,7 @@
 // The additional initialized file-static words have [UNRESOLVED] meaning.
 
 #include "Ladder.h"
+#include "TraversalArithmetic.h"
 #include "LadderContainer.h"
 #include "Soldier.h"
 
@@ -21,6 +22,7 @@
 #include "../../../Physics/HeightmapCluster.h"
 #include "../../../Physics/ICollisionMesh.h"
 #include "../../../Physics/PhysicsUtil.h"
+#include "../../../Physics/ResponseArithmetic.h"
 #include "../../../Scene/Object/ObjectManager.h"
 #include "../../../Scene/Object/ObjectPredicator.h"
 #include "../../../Scene/Object/ObjectTypes/Base/ObjectTemplateManager.h"
@@ -191,10 +193,14 @@ float Ladder::getCurrentState(ISoldier* soldier)
         return 0.0f;
     const float y = root->getAbsolutePosition().y;
     const float bottom = getAbsoluteBottom();
+#if DEDICATED && !defined(_MSC_VER)
+    return traversal_arithmetic::ladderState(y,bottom,getLadderHeight());
+#else
     const float state = (y - bottom) / getLadderHeight();
     if (state < 0.0f) return 0.0f;
     if (state > 1.0f) return 1.0f;
     return state;
+#endif
 }
 
 // put the soldier's root at (x, bottom + height * state, z) - x/z kept.
@@ -206,7 +212,11 @@ void Ladder::setCurrentState(ISoldier* soldier, float state)
     if (!root)
         return;
     const float bottom = getAbsoluteBottom();
+#if DEDICATED && !defined(_MSC_VER)
+    const float y=traversal_arithmetic::ladderPosition(bottom,getLadderHeight(),state);
+#else
     const float y = getLadderHeight() * state + bottom;
+#endif
     const Vec3& current = root->getAbsolutePosition();      // +0x6C
     Vec3 position;
     position.x = current.x;
@@ -307,7 +317,11 @@ void Ladder::recalcBounds()
 {
     const LocalBoundingBox* bounds = static_cast<const LocalBoundingBox*>(
         static_cast<ICollisionMesh*>(m_collisionMesh)->getBoundingBox(2));
+#if DEDICATED && !defined(_MSC_VER)
+    const Vec3 position = getAbsolutePosition();
+#else
     const Vec3& position = getAbsolutePosition();
+#endif
 
     m_ladderHeight = bounds->m_max.y - bounds->m_min.y;
     m_absoluteTop = position.y + bounds->m_max.y;
@@ -316,13 +330,32 @@ void Ladder::recalcBounds()
 
     IHeightmapCluster* cluster = static_cast<IHeightmapCluster*>(heightmapCluster);
     const float terrain = cluster->getHeightInWorldCoords(position.x, position.z);
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 08189683..081896A8: both selections consume the live water difference.
+    using namespace bf2x87;
+    const Real water=sub(wide(cluster->getWaterLevelInWorldCoords(position.x,position.z)),wide(*ladderWaterLimit));
+    Real floorHeight=greater(water,wide(terrain)) ? water : wide(terrain);
+    if (!greater(floorHeight,wide(m_absoluteBottom))) floorHeight=wide(m_absoluteBottom);
+    m_absoluteBottom=store(floorHeight);
+#else
     const float water = cluster->getWaterLevelInWorldCoords(position.x, position.z) - *ladderWaterLimit;
     float floorHeight = water > terrain ? water : terrain;
     if (floorHeight < m_absoluteBottom)
         floorHeight = m_absoluteBottom;
     m_absoluteBottom = floorHeight;
+#endif
 
     const Mat4& transform = getAbsoluteTransformation();
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 081896C3..08189756: X/Z products stay live through each subtraction.
+    const auto endpoint=[&](float height) {
+        const Real scale=wide(*ladderSoldierDist);
+        const Real x=mul(wide(transform.m[8]),scale),z=mul(scale,wide(transform.m[10]));
+        store(x); store(mul(wide(transform.m[9]),scale)); store(z);
+        return Vec3{store(sub(wide(transform.m[12]),x)),height,store(sub(wide(transform.m[14]),z))};
+    };
+    Vec3 from=endpoint(m_absoluteTop),to=endpoint(m_absoluteBottom);
+#else
     Vec3 offset = { transform.m[8] * *ladderSoldierDist,
                     transform.m[9] * *ladderSoldierDist,
                     transform.m[10] * *ladderSoldierDist };
@@ -330,6 +363,7 @@ void Ladder::recalcBounds()
                   transform.m[14] - offset.z };
     Vec3 to = { transform.m[12] - offset.x, m_absoluteBottom,
                 transform.m[14] - offset.z };
+#endif
     Vec3 direction = { to.x - from.x, to.y - from.y, to.z - from.z };
 
     ObjectFlagPredicatorEx predicator(0x100, 8);
@@ -346,9 +380,14 @@ void Ladder::recalcBounds()
     {
         if ((hitObject->getTemplate()->getSpecialMaterials() & 2) != 0)
         {
+#if DEDICATED && !defined(_MSC_VER)
+            const Real candidate=sub(wide(hitPoint.y),wide(*ladderWaterLimit));
+            m_absoluteBottom=store(greater(candidate,wide(m_absoluteBottom)) ? candidate : wide(m_absoluteBottom));
+#else
             const float candidate = hitPoint.y - *ladderWaterLimit;
             if (candidate > m_absoluteBottom)
                 m_absoluteBottom = candidate;
+#endif
         }
         else
         {
@@ -361,6 +400,18 @@ void Ladder::recalcBounds()
 // . Values 1/2/3 are consumed directly as LadderExitType by the container.
 LadderExitType Ladder::checkLimits(const Mat4& transform, bool climbingUp, bool climbingDown)
 {
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 08189900..081899D7: threshold differences and water selection stay live.
+    using namespace bf2x87;
+    LadderExitType result=LadderExitNone;
+    if (greater(wide(transform.m[13]),sub(wide(getAbsoluteTop()),wide(*ladderOffsetTop))) && climbingUp) result=LadderExitTop;
+    if (greater(sub(wide(getAbsoluteBottom()),wide(*ladderBottomMarginal)),wide(transform.m[13])) && climbingDown) result=LadderExitBottom;
+    const auto cluster=[]() { return static_cast<IHeightmapCluster*>(heightmapCluster); };
+    const float terrain=store(wide(cluster()->getHeightInWorldCoords(transform.m[12],transform.m[14])));
+    Real surface=sub(wide(cluster()->getWaterLevelInWorldCoords(transform.m[12],transform.m[14])),wide(*ladderWaterLimit));
+    if (!greater(surface,wide(terrain))) surface=wide(terrain);
+    return greater(surface,wide(transform.m[13])) ? LadderExitSide : result;
+#else
     LadderExitType result = LadderExitNone;
     if (transform.m[13] > getAbsoluteTop() - *ladderOffsetTop)
         result = climbingUp ? LadderExitTop : LadderExitNone;
@@ -376,6 +427,7 @@ LadderExitType Ladder::checkLimits(const Mat4& transform, bool climbingUp, bool 
     if (surface > transform.m[13])
         return LadderExitSide;
     return result;
+#endif
 }
 
 // Named class and inheritance are emitted in the ELF RTTI/vtable. It excludes soldiers from the
@@ -406,7 +458,17 @@ int Ladder::checkCollision(const Mat4& transform, LadderContainer* container)
                   0.0f };
     const Vec3 start = { transform.m[12], transform.m[13], transform.m[14] };
     Vec3 away = { -transform.m[8], -transform.m[9], -transform.m[10] };
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 08189B13..08189BCF: only the near-one difference spills before normalization.
+    using namespace response_arithmetic;
+    const Real length=squaredXYZ(load(away));
+    if (!less(wide(std::fabs(store(sub(length,wide(1))))),wide(FLT_EPSILON))) {
+        if (less(bf2x87::abs(length),wide(FLT_EPSILON))) away={0,0,0};
+        else away=stored(times(load(away),div(wide(1),root(length))));
+    }
+#else
     normalizeLikeEngine(away);
+#endif
     away.x *= *ladderExitOffset;
     away.y *= *ladderExitOffset;
     away.z *= *ladderExitOffset;
@@ -436,6 +498,16 @@ int Ladder::checkCollision(const Mat4& transform, LadderContainer* container)
 
     if (!container || container->m_climbingUp || *ladderRayDebug)
     {
+#if DEDICATED && !defined(_MSC_VER)
+        // ELF 08189D90..08189EA5: the target retains the pre-store start sums.
+        const Vector base=plus(load(start),load(away));
+        Vec3 rayStart=stored(base);
+        if (container) rayStart.y=store(add(base.y,wide(*ladderUpRayMagSkid)));
+        const Vector target{add(base.x,wide(0)),add(add(base.y,wide(*ladderUpRayMagSkid)),wide(.2f)),
+            add(base.z,wide(0))};
+        stored(target);
+        Vec3 direction=stored(minus(target,load(rayStart)));
+#else
         Vec3 rayStart = { start.x + away.x, start.y + away.y, start.z + away.z };
         if (container)
             rayStart.y += *ladderUpRayMagSkid;
@@ -444,6 +516,7 @@ int Ladder::checkCollision(const Mat4& transform, LadderContainer* container)
                         start.z + away.z };
         Vec3 direction = { target.x - rayStart.x, target.y - rayStart.y,
                            target.z - rayStart.z };
+#endif
         if (!objectManager->intersectLine(hitObject, hitPoint, hitNormal, hitPart,
                                           rayStart, direction, &predicator,
                                           true, false, false, true, 0))
@@ -460,7 +533,11 @@ int Ladder::checkCollision(const Mat4& transform, LadderContainer* container)
         }
         else
         {
+#if DEDICATED && !defined(_MSC_VER)
+            const float distanceToTop=store(sub(wide(getAbsoluteTop()),wide(transform.m[13])));
+#else
             const float distanceToTop = getAbsoluteTop() - start.y;
+#endif
             if (*ladderSoldierStartGetoff > 0.0f &&
                 *ladderSoldierStartGetoff > distanceToTop)
             {
@@ -482,12 +559,27 @@ int Ladder::checkCollision(const Mat4& transform, LadderContainer* container)
                 if (!validTopExit)
                 {
                     Vec3 fallback = getAbsolutePosition();
+#if DEDICATED && !defined(_MSC_VER)
+                    const Real quotient=div(wide(distanceToTop),wide(*ladderSoldierStartGetoff));
+                    store(quotient);
+                    Real liveFactor=sub(wide(1),quotient);
+                    if (!greater(liveFactor,wide(*ladderGetoffRayMin))) liveFactor=wide(*ladderGetoffRayMin);
+                    const float factor=store(liveFactor);
+#else
                     float factor = 1.0f - distanceToTop / *ladderSoldierStartGetoff;
                     if (factor <= *ladderGetoffRayMin)
                         factor = *ladderGetoffRayMin;
+#endif
                     fallback.y = getAbsoluteTop() + factor;
 
                     const Mat4& ladderTransform = getAbsoluteTransformation();
+#if DEDICATED && !defined(_MSC_VER)
+                    const Real scale=mul(wide(factor),wide(*ladderTopExitOffset));
+                    const Vector liveForward{mul(wide(ladderTransform.m[8]),scale),
+                        mul(wide(ladderTransform.m[9]),scale),mul(wide(ladderTransform.m[10]),scale)};
+                    Vec3 scaledForward=stored(liveForward);
+                    Vec3 fallbackDirection=stored(minus(liveForward,load(away)));
+#else
                     const float scale = factor * *ladderTopExitOffset;
                     Vec3 scaledForward = { ladderTransform.m[8] * scale,
                                            ladderTransform.m[9] * scale,
@@ -495,6 +587,7 @@ int Ladder::checkCollision(const Mat4& transform, LadderContainer* container)
                     Vec3 fallbackDirection = { scaledForward.x - away.x,
                                                scaledForward.y - away.y,
                                                scaledForward.z - away.z };
+#endif
                     if (objectManager->intersectLine(hitObject, hitPoint, hitNormal, hitPart,
                                                      fallback, fallbackDirection, &predicator,
                                                      true, false, false, true, 0))
@@ -524,7 +617,17 @@ bool Ladder::handleCollision(IObject* other, const Vec3& a, const Vec3& b, const
                              int d, int e, CollisionFaceInfo* f, CollisionFaceInfo* g)
 {
     ISoldier* soldier = static_cast<ISoldier*>(other->queryInterface(IID_ISoldier));
+#if DEDICATED && !defined(_MSC_VER)
+    using namespace bf2x87;
+    bool below=false;
+    if (soldier) {
+        const Vec3& position=other->getAbsolutePosition();
+        below=greater(wide(getAbsoluteBottom()),wide(position.y));
+    }
+    if (!soldier || below)
+#else
     if (!soldier || getAbsoluteBottom() > other->getAbsolutePosition().y)
+#endif
         return SimpleObject::handleCollision(other, a, b, c, d, e, f, g);
 
     Mat4 candidate = other->getAbsoluteTransformation();
@@ -534,15 +637,26 @@ bool Ladder::handleCollision(IObject* other, const Vec3& a, const Vec3& b, const
     candidate.m[13] = snapped.y;
     candidate.m[14] = getAbsolutePosition().z;
 
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 08189034..08189055 repeats ISoldier, then uses its owning primary.
+    Soldier* primary=static_cast<Soldier*>(static_cast<ISoldier*>(other->queryInterface(IID_ISoldier)));
+    soldier=primary;
+    IPlayerControlObject* pco=primary;
+#else
     IPlayerControlObject* pco = static_cast<IPlayerControlObject*>(
         other->queryInterface(IID_IPlayerControlObject));
+#endif
     if (!pco->getActiveCamera() || soldier->getIsSkyDiving())
         return SimpleObject::handleCollision(other, a, b, c, d, e, f, g);
 
     IObject* cameraObject = static_cast<IObject*>(
         pco->getActiveCamera()->queryInterface(IID_IObject));
     const Mat4& ladderTransform = getAbsoluteTransformation();
+#if DEDICATED && !defined(_MSC_VER)
+    const Mat4& soldierTransform=primary->getAbsoluteTransformation();
+#else
     const Mat4& soldierTransform = other->getAbsoluteTransformation();
+#endif
     Vec3 ladderForward = { ladderTransform.m[8], ladderTransform.m[9], ladderTransform.m[10] };
     Vec3 soldierForward = { soldierTransform.m[8], soldierTransform.m[9], soldierTransform.m[10] };
 
@@ -552,6 +666,12 @@ bool Ladder::handleCollision(IObject* other, const Vec3& a, const Vec3& b, const
 
     const Vec3& soldierPosition = other->getAbsolutePosition();
     const Vec3& ladderPosition = getAbsolutePosition();
+#if DEDICATED && !defined(_MSC_VER)
+    const Vec3 toLadder=traversal_arithmetic::normalisedDifference(ladderPosition,soldierPosition);
+    const bool fromFront=greater(traversal_arithmetic::dot(toLadder,ladderForward),wide(0));
+    const bool nearTop=greater(wide(candidate.m[13]),sub(wide(getAbsoluteTop()),wide(1.2f)));
+    const Real facing=traversal_arithmetic::dot(ladderForward,soldierForward);
+#else
     Vec3 toLadder = { ladderPosition.x - soldierPosition.x,
                       ladderPosition.y - soldierPosition.y,
                       ladderPosition.z - soldierPosition.z };
@@ -559,10 +679,13 @@ bool Ladder::handleCollision(IObject* other, const Vec3& a, const Vec3& b, const
 
     const bool fromFront = dot(toLadder, ladderForward) > 0.0f;
     const float facing = dot(ladderForward, soldierForward);
+#endif
     float pitchSign = cameraPitch > 0.0f ? 1.0f : 0.0f;
     if (cameraPitch < 0.0f)
         pitchSign = -1.0f;
+#if !DEDICATED || defined(_MSC_VER)
     const bool nearTop = candidate.m[13] > getAbsoluteTop() - 1.2f;
+#endif
 
     if ((facing < 0.5f && fromFront) || (facing > -0.5f && !fromFront))
         return SimpleObject::handleCollision(other, a, b, c, d, e, f, g);

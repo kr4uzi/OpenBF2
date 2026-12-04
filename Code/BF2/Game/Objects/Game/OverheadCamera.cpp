@@ -299,6 +299,14 @@ bool OverheadCamera::requestNewPosition(const Vec3& pos)
 
 float OverheadCamera::getMaxSpeed() const
 { return m_speedScale * static_cast<const OverheadCameraTemplate*>(m_template)->m_speed; }
+#if DEDICATED && !defined(_MSC_VER)
+bf2x87::Real OverheadCamera::getMaxSpeedExtended() const
+{
+    // ELF 081E875A..081E8766: FLD / FMUL / RET, with no store.
+    return bf2x87::mul(bf2x87::wide(m_speedScale),
+        bf2x87::wide(static_cast<const OverheadCameraTemplate*>(m_template)->m_speed));
+}
+#endif
 
 // the camera surface, slots 96..133 - tiny bodies, all read
 const Mat4& OverheadCamera::getTransformation(float) { return getAbsoluteTransformation(); }

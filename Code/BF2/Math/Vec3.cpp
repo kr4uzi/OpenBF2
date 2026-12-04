@@ -18,6 +18,25 @@ std::ios_base::Init boxStreamInit;
 std::ios_base::Init coordinateStreamInit;
 // static init: ELF 0x49C8D0 / 0x49C930 / 0x49C960; engine 0x83B9DD0 / 0x83B9E20 / 0x83B9E30.
 std::ios_base::Init basisStreamInit;
+#if DEDICATED && !defined(_MSC_VER)
+// ELF 083FB1D0/083FB240/083FB2B0 and AI 0036BF10/0036BF90/0036C010.
+bf2x87::Real coordinateSquare(float a,float b,float c,float d)
+{
+    using namespace bf2x87;
+    const Real first=sub(wide(a),wide(b)),second=sub(wide(c),wide(d));
+    return add(mul(first,first),mul(second,second));
+}
+// ELF 083FB310/083FB360/083FB3B0 and AI 0036C080/0036C0E0/0036C140.
+bf2x87::Real coordinateMagnitudeSquare(float a,float b)
+{ return bf2x87::add(bf2x87::mul(bf2x87::wide(a),bf2x87::wide(a)),bf2x87::mul(bf2x87::wide(b),bf2x87::wide(b))); }
+// ELF 083FB190/083FB200/083FB270/083FB2E0/083FB330/083FB380;
+// AI 0036BEC0/0036BF40/0036BFC0/0036C040/0036C0A0/0036C100.
+bf2x87::Real coordinateRoot(bf2x87::Real value)
+{
+    const auto root=bf2x87::squareRoot(value);
+    return bf2x87::isNaN(root) ? bf2x87::wide(::sqrtf(bf2x87::store(value))) : root;
+}
+#endif
 }
 
 namespace Math {
@@ -299,17 +318,29 @@ void rotateXZ(const Vec3& in, Vec3& out, float radians)
 {
     out.y = 0.0f;
     const float c = std::cos(radians);
+#if DEDICATED && !defined(_MSC_VER)
+    // bf2 083FB440..083FB4A1; libaidll 0036C1E0..0036C256.
+    using namespace bf2x87;
+    const Real s=wide(::sinf(radians));
+    out.x=store(sub(mul(wide(in.x),wide(c)),mul(wide(in.z),s)));
+    out.z=store(add(mul(s,wide(in.x)),mul(wide(c),wide(in.z))));
+#else
     const float s = std::sin(radians);
     out.x = in.x * c - in.z * s;
     out.z = s * in.x + c * in.z;
+#endif
 }
 
 // ELF 0x36BF10; engine ELF 0x83FB1D0. Float arithmetic is explicit in the amd-64 SSE body.
-float distXZSqr(const Vec3& a, const Vec3& b)
+CoordinateScalar distXZSqr(const Vec3& a, const Vec3& b)
 {
+#if DEDICATED && !defined(_MSC_VER)
+    return static_cast<CoordinateScalar>(coordinateSquare(a.x,b.x,a.z,b.z));
+#else
     const float dx = a.x - b.x;
     const float dz = a.z - b.z;
     return dx * dx + dz * dz;
+#endif
 }
 
 // libaidll.so 0x36AF30 (the engine's Math TU, beside vec3ToVec2XZ).
@@ -660,15 +691,30 @@ void getIntersection(const Vec2& minimum, const Vec2& maximum, const Vec2& norma
     }
 }
 
-// libaidll.so 0x36C470 (recovered by ai-w1-b-entries for the mouse-turret entries). The cosine is
+// libaidll.so 0x0036C470; engine ELF 0x083FB680. The cosine is
 // clamped twice in the image (same value); the angle to the left normal gives the magnitude, and
 // a negative dot product folds it onto the far half circle.
-float getSignedDiffAngleToDir(const Vec2& a, const Vec2& b)
+CoordinateScalar getSignedDiffAngleToDir(const Vec2& a, const Vec2& b)
 {
     Vec2 normal;
     normal.x = 0.0f;
     normal.y = 0.0f;
     getNormal(a, normal);
+#if DEDICATED && !defined(_MSC_VER)
+    // bf2 083FB680..083FB748; libaidll 0036C470..0036C564.
+    using namespace bf2x87;
+    Real c=add(mul(wide(b.y),wide(normal.y)),mul(wide(b.x),wide(normal.x)));
+    // Both ordered clamps preserve an unordered cosine.
+    for (int i=0;i<2;++i) {
+        if (greater(wide(-1),c)) c=wide(-1);
+        else if (greater(c,wide(1))) c=wide(1);
+    }
+    const Real angle=sub(wide(1.57079637f),wide(::acosf(store(c))));
+    const Real dot=add(mul(wide(b.y),wide(a.y)),mul(wide(b.x),wide(a.x)));
+    if (greaterEqual(dot,wide(0))) return static_cast<CoordinateScalar>(angle);
+    const Real sign=greater(angle,wide(0)) ? wide(1) : less(angle,wide(0)) ? wide(-1) : wide(0);
+    return static_cast<CoordinateScalar>(sub(mul(sign,wide(3.14159274f)),angle));
+#else
     float c = b.x * normal.x + b.y * normal.y;
     if (!(-1.0f <= c))
         c = -1.0f;
@@ -683,12 +729,27 @@ float getSignedDiffAngleToDir(const Vec2& a, const Vec2& b)
         angle = sign * 3.14159274f - angle;
     }
     return angle;
+#endif
 }
 
 // libaidll.so 0x36C570 (listing). As getSignedDiffAngleToDir with `normal` supplied; the dot product
 // is clamped only when it is ordered and outside [-1, 1], and the flip applies unless b.a >= 0.
-float getSignedDiffAngleToDirWithNormal(const Vec2& a, const Vec2& normal, const Vec2& b)
+CoordinateScalar getSignedDiffAngleToDirWithNormal(const Vec2& a, const Vec2& normal, const Vec2& b)
 {
+#if DEDICATED && !defined(_MSC_VER)
+    // bf2 083FB750..083FB804; libaidll 0036C570..0036C648.
+    using namespace bf2x87;
+    Real c=add(mul(wide(b.x),wide(normal.x)),mul(wide(b.y),wide(normal.y)));
+    for (int i=0;i<2;++i) {
+        if (greater(wide(-1),c)) c=wide(-1);
+        else if (greater(c,wide(1))) c=wide(1);
+    }
+    const Real angle=sub(wide(1.57079637f),wide(::acosf(store(c))));
+    const Real dot=add(mul(wide(b.y),wide(a.y)),mul(wide(b.x),wide(a.x)));
+    if (greaterEqual(dot,wide(0))) return static_cast<CoordinateScalar>(angle);
+    const Real sign=greater(angle,wide(0)) ? wide(1) : less(angle,wide(0)) ? wide(-1) : wide(0);
+    return static_cast<CoordinateScalar>(sub(mul(sign,wide(3.14159274f)),angle));
+#else
     float c = b.y * normal.y + b.x * normal.x;
     if (-1.0f > c)
         c = -1.0f;
@@ -703,10 +764,11 @@ float getSignedDiffAngleToDirWithNormal(const Vec2& a, const Vec2& normal, const
         angle = sign * 3.14159274f - angle;
     }
     return angle;
+#endif
 }
 
-// libaidll.so 0x36C3B0
-float getSignedDiffAngleToDirXZ(const Vec3& a, const Vec3& b)
+// ELF 083FB5E0..083FB623; libaidll 0036C3B0..0036C404: forward ST(0) without a store.
+CoordinateScalar getSignedDiffAngleToDirXZ(const Vec3& a, const Vec3& b)
 {
     Vec2 a2;
     a2.x = a.x;
@@ -717,8 +779,8 @@ float getSignedDiffAngleToDirXZ(const Vec3& a, const Vec3& b)
     return getSignedDiffAngleToDir(a2, b2);
 }
 
-// libaidll.so 0x36C410
-float getSignedDiffAngleToDirYZ(const Vec3& a, const Vec3& b)
+// ELF 083FB630..083FB675; libaidll 0036C410..0036C466: forward ST(0) without a store.
+CoordinateScalar getSignedDiffAngleToDirYZ(const Vec3& a, const Vec3& b)
 {
     Vec2 a2;
     a2.x = a.y;
@@ -774,73 +836,117 @@ void flipVec3XZ(Vec3& value)
 }
 
 // ELF 0x36BEC0; engine ELF 0x83FB190.
-float distXZ(const Vec3& a, const Vec3& b)
+CoordinateScalar distXZ(const Vec3& a, const Vec3& b)
 {
+#if DEDICATED && !defined(_MSC_VER)
+    return static_cast<CoordinateScalar>(coordinateRoot(coordinateSquare(a.x,b.x,a.z,b.z)));
+#else
     return std::sqrt(distXZSqr(a, b));
+#endif
 }
 
 // ELF 0x36BF40; engine ELF 0x83FB200.
-float distXY(const Vec3& a, const Vec3& b)
+CoordinateScalar distXY(const Vec3& a, const Vec3& b)
 {
+#if DEDICATED && !defined(_MSC_VER)
+    return static_cast<CoordinateScalar>(coordinateRoot(coordinateSquare(a.x,b.x,a.y,b.y)));
+#else
     return std::sqrt(distXYSqr(a, b));
+#endif
 }
 
 // ELF 0x36BF90; engine ELF 0x83FB240.
-float distXYSqr(const Vec3& a, const Vec3& b)
+CoordinateScalar distXYSqr(const Vec3& a, const Vec3& b)
 {
+#if DEDICATED && !defined(_MSC_VER)
+    return static_cast<CoordinateScalar>(coordinateSquare(a.x,b.x,a.y,b.y));
+#else
     const float x = a.x - b.x;
     const float y = a.y - b.y;
     return x * x + y * y;
+#endif
 }
 
 // ELF 0x36BFC0; engine ELF 0x83FB270.
-float distYZ(const Vec3& a, const Vec3& b)
+CoordinateScalar distYZ(const Vec3& a, const Vec3& b)
 {
+#if DEDICATED && !defined(_MSC_VER)
+    return static_cast<CoordinateScalar>(coordinateRoot(coordinateSquare(a.y,b.y,a.z,b.z)));
+#else
     return std::sqrt(distYZSqr(a, b));
+#endif
 }
 
 // ELF 0x36C010; engine ELF 0x83FB2B0.
-float distYZSqr(const Vec3& a, const Vec3& b)
+CoordinateScalar distYZSqr(const Vec3& a, const Vec3& b)
 {
+#if DEDICATED && !defined(_MSC_VER)
+    return static_cast<CoordinateScalar>(coordinateSquare(a.y,b.y,a.z,b.z));
+#else
     const float y = a.y - b.y;
     const float z = a.z - b.z;
     return y * y + z * z;
+#endif
 }
 
 // ELF 0x36C040; engine ELF 0x83FB2E0.
-float magnitudeXY(const Vec3& value)
+CoordinateScalar magnitudeXY(const Vec3& value)
 {
+#if DEDICATED && !defined(_MSC_VER)
+    return static_cast<CoordinateScalar>(coordinateRoot(coordinateMagnitudeSquare(value.x,value.y)));
+#else
     return std::sqrt(magnitudeXYSqr(value));
+#endif
 }
 
 // ELF 0x36C080; engine ELF 0x83FB310.
-float magnitudeXYSqr(const Vec3& value)
+CoordinateScalar magnitudeXYSqr(const Vec3& value)
 {
+#if DEDICATED && !defined(_MSC_VER)
+    return static_cast<CoordinateScalar>(coordinateMagnitudeSquare(value.x,value.y));
+#else
     return value.x * value.x + value.y * value.y;
+#endif
 }
 
 // ELF 0x36C0A0; engine ELF 0x83FB330.
-float magnitudeXZ(const Vec3& value)
+CoordinateScalar magnitudeXZ(const Vec3& value)
 {
+#if DEDICATED && !defined(_MSC_VER)
+    return static_cast<CoordinateScalar>(coordinateRoot(coordinateMagnitudeSquare(value.x,value.z)));
+#else
     return std::sqrt(magnitudeXZSqr(value));
+#endif
 }
 
 // ELF 0x36C0E0; engine ELF 0x83FB360.
-float magnitudeXZSqr(const Vec3& value)
+CoordinateScalar magnitudeXZSqr(const Vec3& value)
 {
+#if DEDICATED && !defined(_MSC_VER)
+    return static_cast<CoordinateScalar>(coordinateMagnitudeSquare(value.x,value.z));
+#else
     return value.x * value.x + value.z * value.z;
+#endif
 }
 
 // ELF 0x36C100; engine ELF 0x83FB380.
-float magnitudeYZ(const Vec3& value)
+CoordinateScalar magnitudeYZ(const Vec3& value)
 {
+#if DEDICATED && !defined(_MSC_VER)
+    return static_cast<CoordinateScalar>(coordinateRoot(coordinateMagnitudeSquare(value.y,value.z)));
+#else
     return std::sqrt(magnitudeYZSqr(value));
+#endif
 }
 
 // ELF 0x36C140; engine ELF 0x83FB3B0.
-float magnitudeYZSqr(const Vec3& value)
+CoordinateScalar magnitudeYZSqr(const Vec3& value)
 {
+#if DEDICATED && !defined(_MSC_VER)
+    return static_cast<CoordinateScalar>(coordinateMagnitudeSquare(value.y,value.z));
+#else
     return value.y * value.y + value.z * value.z;
+#endif
 }
 
 // ELF 0x36C160; engine ELF 0x83FB3D0.
@@ -848,9 +954,17 @@ void rotateXY(const Vec3& in, Vec3& out, float radians)
 {
     out.z = 0.0f;
     const float c = std::cos(radians);
+#if DEDICATED && !defined(_MSC_VER)
+    // bf2 083FB3D0..083FB431; libaidll 0036C160..0036C1D6.
+    using namespace bf2x87;
+    const Real s=wide(::sinf(radians));
+    out.x=store(sub(mul(wide(in.x),wide(c)),mul(wide(in.y),s)));
+    out.y=store(add(mul(s,wide(in.x)),mul(wide(c),wide(in.y))));
+#else
     const float s = std::sin(radians);
     out.x = in.x * c - in.y * s;
     out.y = s * in.x + c * in.y;
+#endif
 }
 
 // ELF 0x36C260; engine ELF 0x83FB4B0.
@@ -858,9 +972,17 @@ void rotateYZ(const Vec3& in, Vec3& out, float radians)
 {
     out.x = 0.0f;
     const float c = std::cos(radians);
+#if DEDICATED && !defined(_MSC_VER)
+    // bf2 083FB4B0..083FB513; libaidll 0036C260..0036C2D8.
+    using namespace bf2x87;
+    const Real s=wide(::sinf(radians));
+    out.y=store(sub(mul(wide(in.y),wide(c)),mul(wide(in.z),s)));
+    out.z=store(add(mul(s,wide(in.y)),mul(wide(c),wide(in.z))));
+#else
     const float s = std::sin(radians);
     out.y = in.y * c - in.z * s;
     out.z = s * in.y + c * in.z;
+#endif
 }
 
 namespace {

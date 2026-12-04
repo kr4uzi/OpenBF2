@@ -4,6 +4,7 @@
 #include "../../../Platform/X87Compat.h"
 #include "../../../Physics/SoldierInputArithmetic.h"
 #include "../../../Physics/SoldierContactArithmetic.h"
+#include "ExitArithmetic.h"
 #include "RemoteControlledObject.h"                 // setTeam per-child call
 #include "LadderContainer.h"                        // init's Ladder animation-system arm
 #include "GrapplingHookRopeContainer.h"             // init's independent SF rope arm
@@ -935,10 +936,11 @@ void PlayerControlObject::updateTimeToLiveUnused()
             continue;
 
         const Vec3& here = getAbsolutePosition();
-        const Vec3& them = player->getVehicle()->getAbsolutePosition();
 #if DEDICATED && !defined(_MSC_VER)
+        const Vec3& them = player->getVehicle()->getAbsolutePosition();
         if (bf2x87::greater(bf2x87::wide(radius3sq),player_control_motion_arithmetic::distanceSquared(here,them)))
 #else
+        const Vec3& them = vehicle->getAbsolutePosition();
         const float dx = them.x - here.x, dy = them.y - here.y, dz = them.z - here.z;
         if (radius3sq > dz * dz + dy * dy + dx * dx)
 #endif
@@ -1077,8 +1079,12 @@ int PlayerControlObject::calcAmmoStatus()
 {
     float running = 1.0f;
     bool first = true;
+#if DEDICATED && !defined(_MSC_VER)
     // ELF 0819DE96 queries the virtual flat weapon list before visiting it.
     std::vector<IObject*>& weapons=*static_cast<std::vector<IObject*>*>(getWeapons());
+#else
+    std::vector<IObject*>& weapons=m_weapons;
+#endif
     for (std::vector<IObject*>::iterator it = weapons.begin(); it != weapons.end(); ++it)
     {
         IWeaponObject* weapon = static_cast<IWeaponObject*>(
@@ -1484,19 +1490,10 @@ void PlayerControlObject::handleUpdate(float deltaTime, unsigned int flags)
         }
 
         // b. sprint
-#if DEDICATED && !defined(_MSC_VER)
-        // ELF 0819CC23..0819CE56: the queried factor is stored as the second argument.
-        const float sprintFactor=getSprintFactor();
-        if (sprintFactor > 0.0f)
-#else
+        // ELF 0819CC32 pops the queried factor; 0819CE4B passes the remaining zero.
         if (getSprintFactor() > 0.0f)
-#endif
         {
-#if DEDICATED && !defined(_MSC_VER)
-            const int message = m_sprintState.handleUpdate(false,sprintFactor,deltaTime);
-#else
-            const int message = m_sprintState.handleUpdate(false, 0.0f, deltaTime);   // 0.0: see the note
-#endif
+            const int message = m_sprintState.handleUpdate(false, 0.0f, deltaTime);
             if (static_cast<unsigned int>(message - 42) <= 1u)
                 Bundle::handleMessage(static_cast<TemplateMessage>(message), 0, false);
         }
@@ -2061,12 +2058,19 @@ bool PlayerControlObject::isAllowedToExit()
         const float localX = m_altExitPosition[0];
         const float localY = m_altExitPosition[1];
         const float localZ = m_altExitPosition[2];
+#if DEDICATED && !defined(_MSC_VER)
+        const Vec3 position=exit_arithmetic::transformed(transformation.m,{localX,localY,localZ});
+        m_altExitPosition[0]=position.x;
+        m_altExitPosition[1]=position.y;
+        m_altExitPosition[2]=position.z;
+#else
         m_altExitPosition[0] = transformation.m[0] * localX +
             transformation.m[4] * localY + transformation.m[8] * localZ + transformation.m[12];
         m_altExitPosition[1] = transformation.m[1] * localX +
             transformation.m[5] * localY + transformation.m[9] * localZ + transformation.m[13];
         m_altExitPosition[2] = transformation.m[2] * localX +
             transformation.m[6] * localY + transformation.m[10] * localZ + transformation.m[14];
+#endif
         return true;
     }
 
@@ -2088,6 +2092,9 @@ bool PlayerControlObject::isAllowedToExit()
             continue;
 
         const Vec3& absolutePosition = getAbsolutePosition();
+#if DEDICATED && !defined(_MSC_VER)
+        const Vec3 outward=exit_arithmetic::outward(exitPosition,absolutePosition);
+#else
         Vec3 outward = {
             exitPosition.x - absolutePosition.x,
             exitPosition.y - absolutePosition.y,
@@ -2112,11 +2119,16 @@ bool PlayerControlObject::isAllowedToExit()
             }
         }
 
+#endif
         const Vec3 rayStart = getExitPosRayTestStart(exitPosition);
         objectManager->setOverrideLineTestLod(*pcoExitPositionTestLod);
         if (!checkIfRayHitAnyObject(rayStart, exitPosition, getRootParent(this), true))
         {
+#if DEDICATED && !defined(_MSC_VER)
+            const float clearance=exit_arithmetic::clearance(exitPosition.y);
+#else
             const float clearance = exitPosition.y - 0.5f;
+#endif
             if (clearance > static_cast<IHeightmapCluster*>(heightmapCluster)
                                 ->getHeightInWorldCoords(exitPosition.x, exitPosition.z))
             {
@@ -2140,6 +2152,10 @@ bool PlayerControlObject::isAllowedToExit()
                         foundValidSoldierPosition = true;
                         fallbackPosition = exitPosition;
 
+#if DEDICATED && !defined(_MSC_VER)
+                        Vec3 downwardRayStart,downwardRayEnd;
+                        exit_arithmetic::supportRay(exitPosition,outward,downwardRayStart,downwardRayEnd);
+#else
                         Vec3 downwardRayStart = {
                             exitPosition.x + outward.x * 0.25f,
                             exitPosition.y + outward.y * 0.25f,
@@ -2147,6 +2163,7 @@ bool PlayerControlObject::isAllowedToExit()
                         };
                         Vec3 downwardRayEnd = downwardRayStart;
                         downwardRayEnd.y -= 5.0f;
+#endif
                         Vec3 terrainHit = { 0.0f, 0.0f, 0.0f };
                         Vec3 terrainNormal = { 0.0f, 0.0f, 0.0f };
                         float terrainFraction;

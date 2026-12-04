@@ -256,6 +256,8 @@ int main()
     std::fprintf(stderr,"x87 instruction oracle requires an x86 host\n");
     return 77;
 #endif
+    extern int soldierTraversalArithmeticChecks();
+    failures+=soldierTraversalArithmeticChecks();
     std::printf("soldier arithmetic: %d checks, %d failures\n",checks,failures);
     return failures?1:0;
 }

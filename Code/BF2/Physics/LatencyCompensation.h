@@ -3,6 +3,7 @@
 
 #ifndef PHYSICS_LATENCYCOMPENSATION_H     // [INFERRED] guard style
 #define PHYSICS_LATENCYCOMPENSATION_H
+#include "LiveScalar.h"
 
 namespace dice {
 namespace hfe {
@@ -18,6 +19,9 @@ public:
     static float getMaxLatency();
     static float getLocalLatency(IPlayer* player);
     static float getLatency(IPlayer* player);
+#if DEDICATED && !defined(_MSC_VER)
+    static bf2x87::Real getLatencyLive(IPlayer* player);
+#endif
     static float convertLatency(float latency);
 };
 

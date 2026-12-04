@@ -662,6 +662,7 @@ int OldConsole::handleCommand(const std::string& cmd, std::string& result, Acces
         {
             if (m_exitCallBack != 0)                       // +0x158
                 m_exitCallBack(m_exitCallBackData);        // +0x15C
+            // BF2.exe 00910BF4; dedicated PE 007F3740; ELF 088DBD63 (08440A2C).
             result = "*** Game will exit! ***";
             return 0;
         }

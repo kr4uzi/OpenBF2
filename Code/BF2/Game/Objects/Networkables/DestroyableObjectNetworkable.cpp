@@ -2,6 +2,7 @@
 // Static ghosts consume deterministic network ids during map loading, shared by client and server.
 
 #include "Networkables.h"
+#include "../../../Physics/StateHistoryArithmetic.h"
 
 #include <cmath>
 
@@ -44,18 +45,41 @@ void DestroyableObjectNetworkable::updateStateMask(unsigned int* stateMask)
     world::ArmorGLComp* const armorComp = static_cast<world::ArmorGLComp*>(armor);
     BaseLine* const ring = m_baselines;
 
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 08232622..08232649: float spill, CVTTSS2SI, integer comparison.
+    float& healthSlot=ring[m_next].hitPoints;
+    const int hitPoints=state_history_arithmetic::integer(armorComp->getHitPoints());
+    state_history_arithmetic::health(healthSlot,hitPoints);
+    if (state_history_arithmetic::health(m_baselines[m_next].hitPoints)
+        != state_history_arithmetic::health(m_baselines[m_prev].hitPoints))
+#else
     ring[m_next].hitPoints = armorComp->getHitPoints();                 // vtable +0x3C
     if (ring[m_next].hitPoints != ring[m_prev].hitPoints)
+#endif
         *stateMask |= 0x01;
 
+#if DEDICATED && !defined(_MSC_VER)
+    Vec3& hitDirection=m_baselines[m_next].lastHitDirection;
+    hitDirection=armorComp->getLastHitDirection();
+#else
     ring[m_next].lastHitDirection = armorComp->getLastHitDirection();   // vtable +0xC0
+#endif
 
+#if DEDICATED && !defined(_MSC_VER)
+    const Vec3& next=m_baselines[m_next].lastHitDirection;
+    const Vec3& prev=m_baselines[m_prev].lastHitDirection;
+#else
     const Vec3& next = ring[m_next].lastHitDirection;
     const Vec3& prev = ring[m_prev].lastHitDirection;
+#endif
     const float eps  = 1.1920929e-7f;
+#if DEDICATED && !defined(_MSC_VER)
+    const bool same=object_network_arithmetic::unchanged(next,prev);
+#else
     const bool same  = std::fabs(next.x - prev.x) <= eps
                     && std::fabs(next.y - prev.y) <= eps
                     && std::fabs(next.z - prev.z) <= eps;
+#endif
     if (!same)
         *stateMask |= 0x02;
 }
@@ -140,8 +164,14 @@ bool DestroyableObjectNetworkable::init(void* object)
     world::IObjectComponent* const armor = m_object->getArmorComponent();        // object +0x3C, raw
     if (armor)
     {
+#if DEDICATED && !defined(_MSC_VER)
+        // ELF 082325B7..082325CB: CEIL takes double, then float spill/CVTTSS2SI.
+        state_history_arithmetic::health(ring[0].hitPoints,
+            object_network_arithmetic::ceiledHealth(static_cast<world::ArmorGLComp*>(armor)->getHitPoints()));
+#else
         ring[0].hitPoints = static_cast<float>(
             std::ceil(static_cast<world::ArmorGLComp*>(armor)->getHitPoints())); // ceiled here only
+#endif
     }
     return m_baselines != 0;
 }
@@ -165,6 +195,19 @@ bool DestroyableObjectNetworkable::getNetUpdate(io::BitStream& stream, io::BaseL
         if (stateMask & 0x1)
         {
             // the inlined BitStream.inl:59 ranged write
+#if DEDICATED && !defined(_MSC_VER)
+            using namespace state_history_arithmetic;
+            const BaseLine* const current=&m_baselines[m_next];
+            const int band=integer(armor->getMaxWreckHitPoints());
+            const unsigned value=static_cast<unsigned>(object_network_arithmetic::addInteger(
+                band,health(current->hitPoints)));
+            const int negative=integer(-armor->getMaxWreckHitPoints());
+            const int positive=integer(armor->getMaxWreckHitPoints());
+            const unsigned lower=static_cast<unsigned>(object_network_arithmetic::addInteger(negative,positive));
+            const int maximum=integer(armor->getMaxHitPoints());
+            const int wreck=integer(armor->getMaxWreckHitPoints());
+            const unsigned upper=static_cast<unsigned>(object_network_arithmetic::addInteger(maximum,wreck));
+#else
             const unsigned int value = static_cast<unsigned int>(
                 m_baselines[m_next].hitPoints + armor->getMaxWreckHitPoints());
             const unsigned int lower = static_cast<unsigned int>(
@@ -173,9 +216,13 @@ bool DestroyableObjectNetworkable::getNetUpdate(io::BitStream& stream, io::BaseL
             const unsigned int upper = static_cast<unsigned int>(
                   static_cast<int>( armor->getMaxHitPoints())
                 + static_cast<int>( armor->getMaxWreckHitPoints()));
+#endif
             if (value >= lower && value <= upper)
             {
                 const unsigned int range = upper - lower;
+#if DEDICATED && !defined(_MSC_VER)
+                const unsigned bits=object_network_arithmetic::rangeBits(range);
+#else
                 unsigned int bits = 0;
                 if (range != 0xFFFFFFFFu)
                 {
@@ -183,6 +230,7 @@ bool DestroyableObjectNetworkable::getNetUpdate(io::BitStream& stream, io::BaseL
                         ++bits;
                     while (range + 1 > (1u << bits) - 1);
                 }
+#endif
                 unsigned int scratch = value - lower;
                 stream.writeBits(&scratch, bits);
             }
@@ -250,6 +298,18 @@ void DestroyableObjectNetworkable::setNetUpdate(io::BitStream& stream, float upd
     {
         if (mask & 0x1)
         {
+#if DEDICATED && !defined(_MSC_VER)
+            using namespace state_history_arithmetic;
+            float& healthSlot=m_baselines[m_next].hitPoints;
+            const int negative=integer(-armor->getMaxWreckHitPoints());
+            const int positive=integer(armor->getMaxWreckHitPoints());
+            const int lower=object_network_arithmetic::addInteger(negative,positive);
+            const int maximum=integer(armor->getMaxHitPoints());
+            const int wreck=integer(armor->getMaxWreckHitPoints());
+            const int range=object_network_arithmetic::subtractInteger(
+                object_network_arithmetic::addInteger(maximum,wreck),lower);
+            const unsigned bits=object_network_arithmetic::rangeBits(static_cast<unsigned>(range));
+#else
             const int lower = static_cast<int>(-armor->getMaxWreckHitPoints())
                             + static_cast<int>( armor->getMaxWreckHitPoints());  // zero, at runtime
             const int range = static_cast<int>( armor->getMaxHitPoints())
@@ -261,11 +321,18 @@ void DestroyableObjectNetworkable::setNetUpdate(io::BitStream& stream, float upd
                     ++bits;
                 while (static_cast<unsigned int>(range) + 1 > (1u << bits) - 1);
             }
+#endif
             unsigned int raw = 0;
             stream.readBits(&raw, bits);
             // the int-in-a-float-slot store - see the block comment.
+#if DEDICATED && !defined(_MSC_VER)
+            const int offset=object_network_arithmetic::addInteger(bf2x87::lowWord(raw),lower);
+            const int damage=integer(armor->getMaxWreckHitPoints());
+            health(healthSlot,object_network_arithmetic::subtractInteger(offset,damage));
+#else
             *reinterpret_cast<int*>(&m_baselines[m_next].hitPoints) =
                 static_cast<int>(raw) + lower - static_cast<int>(armor->getMaxWreckHitPoints());
+#endif
         }
         if (mask & 0x2)
         {
@@ -295,8 +362,12 @@ void DestroyableObjectNetworkable::setNetUpdate(io::BitStream& stream, float upd
         if (mask & 0x2)
             armor->setLastHitDirection(m_baselines[m_next].lastHitDirection, true);   // +0xBC forced
         if (mask & 0x1)
+#if DEDICATED && !defined(_MSC_VER)
+            armor->setHitPoints(static_cast<float>(state_history_arithmetic::health(m_baselines[m_next].hitPoints)));
+#else
             armor->setHitPoints(static_cast<float>(
                 *reinterpret_cast<const int*>(&m_baselines[m_next].hitPoints)));      // +0x38
+#endif
     }
 }
 
@@ -306,11 +377,16 @@ void DestroyableObjectNetworkable::predict(float)
 }
 
 // newest minus oldest over the count - the base ring's average update interval.
-float DestroyableObjectNetworkable::getAverageUpdateDeltaTime() const
+io::UpdateInterval DestroyableObjectNetworkable::getAverageUpdateDeltaTime() const
 {
+#if DEDICATED && !defined(_MSC_VER)
+    if (!m_count) return bf2x87::wide(0);
+    return state_history_arithmetic::interval(m_baselines[m_head].time,m_baselines[m_tail].time,static_cast<unsigned>(m_count));
+#else
     if (m_count == 0)
         return 0.0f;
     return (m_baselines[m_head].time - m_baselines[m_tail].time) / static_cast<float>(m_count);
+#endif
 }
 
 // SIX bits - the two mask bits and change.

@@ -2,6 +2,7 @@
 // Optional acknowledged baselines delta-compress position and primary physics vectors.
 
 #include "Networkables.h"
+#include "../../../Physics/StateHistoryArithmetic.h"
 #include "../../../Physics/ObjectNetworkArithmetic.h"
 
 #include <cmath>
@@ -1312,11 +1313,16 @@ void SimpleObjectNetworkable::printInfo()
 }
 
 // the shared shape over the 188-byte stride.
-float SimpleObjectNetworkable::getAverageUpdateDeltaTime() const
+io::UpdateInterval SimpleObjectNetworkable::getAverageUpdateDeltaTime() const
 {
+#if DEDICATED && !defined(_MSC_VER)
+    if (!m_count) return bf2x87::wide(0);
+    return state_history_arithmetic::interval(m_records[m_head].time,m_records[m_tail].time,static_cast<unsigned>(m_count));
+#else
     if (!m_count)
         return 0.0f;
     return (m_records[m_head].time - m_records[m_tail].time) / static_cast<float>(m_count);
+#endif
 }
 
 // 0x50 - eighty bits of descriptor headroom, the widest in the directory.

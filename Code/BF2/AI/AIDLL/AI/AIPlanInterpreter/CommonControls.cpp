@@ -270,7 +270,8 @@ bool CommonControls::checkCollisions(Bot* bot, Information* info, IPIPhysical* p
         else if (ratio > 1.0f)
             clamped = 1.0f;
         avoidAngle = std::asin(clamped);
-        const float angle = getSignedDiffAngleToDir(forward, toTargetAhead);
+        // ELF 002AFEBF..002AFEE9 stores a copy to tangentAngle without popping ST(0).
+        const CoordinateScalar angle = getSignedDiffAngleToDir(forward, toTargetAhead);
         tangentAngle = angle;
         if (side == static_cast<AvoidSide>(2))
             avoidAngle = angle + avoidAngle;

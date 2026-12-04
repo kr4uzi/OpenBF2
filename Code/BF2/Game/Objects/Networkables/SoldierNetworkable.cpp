@@ -5,6 +5,7 @@
 // only receive updates maintain the count used by prediction.
 
 #include "Networkables.h"
+#include "../../../Physics/StateHistoryArithmetic.h"
 #include "../../../Physics/SoldierNetworkArithmetic.h"
 #include "../../../Physics/ObjectNetworkArithmetic.h"
 
@@ -252,11 +253,16 @@ unsigned int SoldierNetworkable::getMinimumBitSize() const
 
 // newest minus oldest over the count; the ring pointer is NOT null-tested
 // (m_count is only ever nonzero after setNetUpdate ran, which implies init did).
-float SoldierNetworkable::getAverageUpdateDeltaTime() const
+io::UpdateInterval SoldierNetworkable::getAverageUpdateDeltaTime() const
 {
+#if DEDICATED && !defined(_MSC_VER)
+    if (!m_count) return bf2x87::wide(0);
+    return state_history_arithmetic::interval(m_updates[m_head].time,m_updates[m_tail].time,static_cast<unsigned>(m_count));
+#else
     if (m_count == 0)
         return 0.0f;
     return (m_updates[m_head].time - m_updates[m_tail].time) / static_cast<float>(m_count);
+#endif
 }
 
 // / 0x8246140, 47 B: the ring accessors the wire pair goes through

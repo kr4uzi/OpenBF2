@@ -108,7 +108,7 @@ bool checkSweptSphereToSweptSphereCollision(const Vec3& p0, const Vec3& p1,
     const Vec3& q0, const Vec3& q1, float radius0, float radius1,
     float& along0, float& along1, float& distance)
 {
-    const float closest = getClosestDistanceBetweenLines(p0, p1, q0, q1, along0, along1);
+    const float closest = static_cast<float>(getClosestDistanceBetweenLines(p0, p1, q0, q1, along0, along1));
     distance = closest;
     return closest <= radius0 + radius1;
 }
@@ -127,6 +127,60 @@ bool checkFaceAndEdgeCollision(const Vec3& v0, const Vec3& v1, const Vec3& v2, c
                                float& outAlong, bool twoSided, float /*unusedTolerance*/)
 {
     ++collisionStatsData->faceAndEdgeChecks;                            // inc [edx+28h]
+
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 083A9C40..083AA193: endpoint distance and direction XY sum spill;
+    // start distance stays live. Projected second hit lane is live for edges 1/2.
+    using namespace bf2x87;
+    const response_arithmetic::Vector delta=response_arithmetic::difference(p1,p0);
+    const Vec3 direction=response_arithmetic::stored(delta);
+    if (!isNaN(delta.x) && !isNaN(delta.y) && !isNaN(delta.z) &&
+        delta.x==wide(0) && delta.y==wide(0) && delta.z==wide(0)) return false;
+    const Real ex=sub(wide(p1.x),wide(v0.x)),ey=sub(wide(p1.y),wide(v0.y)),ez=sub(wide(p1.z),wide(v0.z));
+    store(ex); store(ey); store(ez);
+    const float endDistance=store(add(add(mul(ex,wide(normal.x)),mul(ey,wide(normal.y))),mul(ez,wide(normal.z))));
+    if (endDistance>0) return false;
+    const Real sx=sub(wide(p0.x),wide(v0.x)),sy=sub(wide(p0.y),wide(v0.y)),sz=sub(wide(p0.z),wide(v0.z));
+    store(sx); store(sy); store(sz);
+    const Real startDistance=add(add(mul(sy,wide(normal.y)),mul(sx,wide(normal.x))),mul(sz,wide(normal.z)));
+    if (greater(wide(0),startDistance)) return false;
+    const float xy=store(add(mul(wide(normal.x),wide(direction.x)),mul(wide(direction.y),wide(normal.y))));
+    const Real directionDistance=add(mul(wide(direction.z),wide(normal.z)),wide(xy));
+    const float savedDistance=store(directionDistance);
+    if (!twoSided && greaterEqual(directionDistance,wide(0))) return false;
+    const float t=store(div(startDistance,wide(-savedDistance)));
+    int i0,i1,i2;
+    if (!(std::fabs(normal.y)<0.7f)) { i0=0; i1=2; i2=1; }
+    else if (!(std::fabs(normal.z)>0.3f)) { i0=1; i1=2; i2=0; }
+    else { i0=0; i1=1; i2=2; }
+    const float* P=&p0.x; const float* D=&direction.x;
+    const float* A=&v0.x; const float* B=&v1.x; const float* C=&v2.x;
+    float* H=&outHit.x;
+    H[i0]=store(add(mul(wide(t),wide(D[i0])),wide(P[i0])));
+    const Real hit1=add(mul(wide(t),wide(D[i1])),wide(P[i1]));
+    H[i1]=store(hit1);
+    const Real h0=wide(H[i0]);
+    const Real c1=sub(mul(sub(wide(B[i1]),wide(A[i1])),sub(h0,wide(A[i0]))),
+        mul(sub(wide(B[i0]),wide(A[i0])),sub(hit1,wide(A[i1]))));
+    const Real c2=sub(mul(sub(h0,wide(B[i0])),sub(wide(C[i1]),wide(B[i1]))),
+        mul(sub(hit1,wide(B[i1])),sub(wide(C[i0]),wide(B[i0]))));
+    const Real epsilon=wide(FLT_EPSILON),negativeEpsilon=wide(-FLT_EPSILON);
+    if (less(c1,negativeEpsilon) && greater(c2,epsilon)) return false;
+    if (greater(c1,epsilon) && less(c2,negativeEpsilon)) return false;
+    const Real c3=sub(mul(sub(wide(H[i0]),wide(C[i0])),sub(wide(A[i1]),wide(C[i1]))),
+        mul(sub(wide(H[i1]),wide(C[i1])),sub(wide(A[i0]),wide(C[i0]))));
+    if (less(c1,negativeEpsilon) && greater(c3,epsilon)) return false;
+    if (greater(c1,epsilon) && less(c3,negativeEpsilon)) return false;
+    H[i2]=store(add(mul(wide(t),wide(D[i2])),wide(P[i2])));
+    outPlaneDist=endDistance;
+    const float fraction=store(sub(wide(t),wide(1)));
+    const Real lengthSquared=add(mul(wide(direction.y),wide(direction.y)),
+        add(mul(wide(direction.z),wide(direction.z)),mul(wide(direction.x),wide(direction.x))));
+    Real length=squareRoot(lengthSquared);
+    if (isNaN(length)) length=wide(::sqrtf(store(lengthSquared)));
+    outAlong=store(mul(length,wide(fraction)));
+    return true;
+#else
 
     // d = p1 - p0; a zero-length segment is no hit.
     const float d[3] = { p1.x - p0.x, p1.y - p0.y, p1.z - p0.z };
@@ -183,6 +237,7 @@ bool checkFaceAndEdgeCollision(const Vec3& v0, const Vec3& v1, const Vec3& v2, c
     outPlaneDist = dEnd;
     outAlong     = sqrtf(dz * dz + dy * dy + dx * dx) * (t - 1.0f);
     return true;
+#endif
 }
 
 
@@ -309,10 +364,35 @@ void generateOrthonormalBasis(Vec3& x, Vec3& y, Vec3& z, bool alreadyNormalized)
 // Closest distance between two finite line segments. This is the target's
 // complete nine-region solver; its unusually broad 0.001 determinant threshold is present in both
 // the ELF and PE (PE 0x6B6260).
-float getClosestDistanceBetweenLines(const Vec3& p0, const Vec3& p1,
+LiveScalar getClosestDistanceBetweenLines(const Vec3& p0, const Vec3& p1,
                                      const Vec3& q0, const Vec3& q1,
                                      float& outP, float& outQ)
 {
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 083AA8A3..083AA9CB: selective component and coefficient spills.
+    using namespace bf2x87;
+    using bf2x87::add;
+    using DistanceScalar=Real;
+    const Real dx=sub(wide(p1.x),wide(p0.x)),dy=sub(wide(p1.y),wide(p0.y)),dz=sub(wide(p1.z),wide(p0.z));
+    store(dx); store(dy); store(dz);
+    const Real ex=sub(wide(q1.x),wide(q0.x));
+    const float ey=store(sub(wide(q1.y),wide(q0.y))),ez=store(sub(wide(q1.z),wide(q0.z)));
+    store(ex);
+    const Real x=sub(wide(p0.x),wide(q0.x)),y=sub(wide(p0.y),wide(q0.y)),z=sub(wide(p0.z),wide(q0.z));
+    store(x); store(y); store(z);
+    const auto accumulate=[](Real first,Real second,Real third) {
+        const float a=store(first),b=store(add(second,wide(a)));
+        return wide(store(add(third,wide(b))));
+    };
+    const Real a00=accumulate(mul(dx,dx),mul(dy,dy),mul(dz,dz));
+    const Real a01=-accumulate(mul(dx,ex),mul(wide(ey),dy),mul(wide(ez),dz));
+    const Real a11=accumulate(mul(ex,ex),mul(wide(ey),wide(ey)),mul(wide(ez),wide(ez)));
+    const Real b0=add(add(mul(dx,x),mul(dy,y)),mul(dz,z));
+    const Real c=wide(store(add(mul(z,z),wide(store(add(mul(x,x),mul(y,y)))))));
+    const Real determinant=wide(std::fabs(store(sub(mul(a00,a11),mul(a01,a01)))));
+    const auto otherProduct=[&]() { return -add(mul(z,wide(ez)),add(mul(y,wide(ey)),mul(ex,x))); };
+#else
+    using DistanceScalar=float;
     const Vec3 direction0 = subtract(p1, p0);
     const Vec3 direction1 = subtract(q1, q0);
     const Vec3 difference = subtract(p0, q0);
@@ -322,16 +402,18 @@ float getClosestDistanceBetweenLines(const Vec3& p0, const Vec3& p1,
     const float b0 = dot(difference, direction0);
     const float c = dot(difference, difference);
     const float determinant = fabsf(a00 * a11 - a01 * a01);
-    float b1;
-    float s;
-    float t;
-    float squaredDistance;
+    const auto otherProduct=[&]() { return -dot(difference,direction1); };
+#endif
+    DistanceScalar b1;
+    DistanceScalar s;
+    DistanceScalar t;
+    DistanceScalar squaredDistance;
 
     if (determinant >= 0.001f)
     {
-        b1 = -dot(difference, direction1);
-        const float sNumerator = a01 * b1 - a11 * b0;
-        const float tNumerator = a01 * b0 - a00 * b1;
+        b1 = otherProduct();
+        const DistanceScalar sNumerator = a01 * b1 - a11 * b0;
+        const DistanceScalar tNumerator = a01 * b0 - a00 * b1;
         if (sNumerator >= 0.0f)
         {
             if (sNumerator <= determinant)
@@ -340,7 +422,7 @@ float getClosestDistanceBetweenLines(const Vec3& p0, const Vec3& p1,
                 {
                     if (tNumerator <= determinant)                         // region 0
                     {
-                        const float inverseDeterminant = 1.0f / determinant;
+                        const DistanceScalar inverseDeterminant = 1.0f / determinant;
                         s = sNumerator * inverseDeterminant;
                         t = tNumerator * inverseDeterminant;
                         squaredDistance = s * (a00 * s + a01 * t + 2.0f * b0)
@@ -349,7 +431,7 @@ float getClosestDistanceBetweenLines(const Vec3& p0, const Vec3& p1,
                     else                                                    // region 3
                     {
                         t = 1.0f;
-                        const float temporary = a01 + b0;
+                        const DistanceScalar temporary = a01 + b0;
                         if (temporary >= 0.0f)
                         {
                             s = 0.0f;
@@ -395,7 +477,7 @@ float getClosestDistanceBetweenLines(const Vec3& p0, const Vec3& p1,
                     if (tNumerator <= determinant)                         // region 1
                     {
                         s = 1.0f;
-                        const float temporary = a01 + b1;
+                        const DistanceScalar temporary = a01 + b1;
                         if (temporary >= 0.0f)
                         {
                             t = 0.0f;
@@ -415,7 +497,7 @@ float getClosestDistanceBetweenLines(const Vec3& p0, const Vec3& p1,
                     }
                     else                                                    // region 2
                     {
-                        const float temporary = a01 + b0;
+                        const DistanceScalar temporary = a01 + b0;
                         if (-temporary <= a00)
                         {
                             t = 1.0f;
@@ -433,7 +515,7 @@ float getClosestDistanceBetweenLines(const Vec3& p0, const Vec3& p1,
                         else
                         {
                             s = 1.0f;
-                            const float side = a01 + b1;
+                            const DistanceScalar side = a01 + b1;
                             if (side >= 0.0f)
                             {
                                 t = 0.0f;
@@ -472,7 +554,7 @@ float getClosestDistanceBetweenLines(const Vec3& p0, const Vec3& p1,
                     else
                     {
                         s = 1.0f;
-                        const float temporary = a01 + b1;
+                        const DistanceScalar temporary = a01 + b1;
                         if (temporary >= 0.0f)
                         {
                             t = 0.0f;
@@ -518,7 +600,7 @@ float getClosestDistanceBetweenLines(const Vec3& p0, const Vec3& p1,
                 }
                 else                                                        // region 4
                 {
-                    const float temporary = a01 + b0;
+                    const DistanceScalar temporary = a01 + b0;
                     if (temporary < 0.0f)
                     {
                         t = 1.0f;
@@ -612,9 +694,9 @@ float getClosestDistanceBetweenLines(const Vec3& p0, const Vec3& p1,
             }
             else
             {
-                b1 = -dot(difference, direction1);
+                b1 = otherProduct();
                 s = 1.0f;
-                const float temporary = a00 + b0;
+                const DistanceScalar temporary = a00 + b0;
                 if (-temporary >= a01)
                 {
                     t = 1.0f;
@@ -645,7 +727,7 @@ float getClosestDistanceBetweenLines(const Vec3& p0, const Vec3& p1,
             else
             {
                 s = 0.0f;
-                b1 = -dot(difference, direction1);
+                b1 = otherProduct();
                 if (b0 >= -a01)
                 {
                     t = 1.0f;
@@ -660,9 +742,17 @@ float getClosestDistanceBetweenLines(const Vec3& p0, const Vec3& p1,
         }
     }
 
+#if DEDICATED && !defined(_MSC_VER)
+    const Real magnitude=bf2x87::abs(squaredDistance);
+    const Real distance=squareRoot(magnitude);
+    outP=store(s); outQ=store(t);
+    // ELF 083AAAA5..083AAACC stores both parameters before the sqrtf fallback.
+    return isNaN(distance) ? wide(sqrtf(store(magnitude))) : distance;
+#else
     outP = s;
     outQ = t;
     return sqrtf(fabsf(squaredDistance));
+#endif
 }
 
 // Times are fractions of `axis`, not world distances.
@@ -670,6 +760,9 @@ int getIntersectionOfCapsAndEdgeInternal(const Vec3& start, const Vec3& axis,
                                          const Vec3& edgeStart, const Vec3& edgeAxis,
                                          float radius, float* times)
 {
+#if DEDICATED && !defined(_MSC_VER)
+#include "CapsuleEdgeIntersection.inl"
+#else
     const float edgeLength = sqrtf(lengthSquared(edgeAxis));
     if (edgeLength <= FLT_EPSILON)
         return 0;
@@ -783,6 +876,7 @@ int getIntersectionOfCapsAndEdgeInternal(const Vec3& start, const Vec3& axis,
         }
     }
     return count;
+#endif
 }
 
 
@@ -807,8 +901,20 @@ int getIntersectionOfCapsAndEdgeNew(const Vec3& start, const Vec3& axis,
         const float time = candidateTimes[i];
         if (time >= 0.0f && time <= 1.0f)
         {
+#if DEDICATED && !defined(_MSC_VER)
+            // ELF 083ABAC9..083ABB23: live products, point stores, then the time store.
+            using namespace bf2x87;
+            using bf2x87::add;
+            const Real x=mul(wide(axis.x),wide(time)),y=mul(wide(axis.y),wide(time)),z=mul(wide(time),wide(axis.z));
+            store(x); store(y); store(z);
+            const Real px=add(x,wide(start.x)),py=add(y,wide(start.y)),pz=add(z,wide(start.z));
+            store(px); store(py); store(pz);
+            points[count]={store(px),store(py),store(pz)};
+            times[count]=candidateTimes[i];
+#else
             times[count] = time;
             points[count] = add(start, scaled(axis, time));
+#endif
             ++count;
         }
     }
@@ -1131,7 +1237,7 @@ bool capsuleVsCapsuleCollision(const Vec3& p0, const Vec3& p1, const Vec3& q0, c
 {
     float s = 0.0f;
     float t = 0.0f;
-    const float d = getClosestDistanceBetweenLines(p0, p1, q0, q1, s, t);
+    const float d = static_cast<float>(getClosestDistanceBetweenLines(p0, p1, q0, q1, s, t));
 
     const float px = p1.x - p0.x;
     const float py = p1.y - p0.y;

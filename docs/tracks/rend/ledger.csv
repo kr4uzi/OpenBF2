@@ -11083,9 +11083,9 @@ BF2.exe,0x006D8570,373,MouseDevice::update,Code/BF2/IO/Input/MouseDevice.cpp,don
 BF2.exe,0x006D86F0,31,MouseDevice::release,Code/BF2/IO/Input/MouseDevice.cpp,done,9fb95229,0,
 BF2.exe,0x006D9CC0,235,FUN_006d9cc0,Code/BF2/Game/Objects/Fx/Emitter.cpp,todo,,1,Code/BF2/Game/Objects/Fx/Emitter.cpp:275
 BF2.exe,0x006DA7E0,306,FUN_006da7e0,Code/BF2/Game/Objects/Fx/Emitter.cpp,todo,,1,Code/BF2/Game/Objects/Fx/Emitter.cpp:275
-BF2.exe,0x006DADF0,1411,FUN_006dadf0,Code/BF2/Math/LocalBoundingBox.cpp,todo,,1,Code/BF2/Math/LocalBoundingBox.cpp:128
-BF2.exe,0x006DB430,220,FUN_006db430,Code/BF2/Math/LocalBoundingBox.h,todo,,1,Code/BF2/Math/LocalBoundingBox.h:130
-BF2.exe,0x006DB6E0,1743,FUN_006db6e0,Code/BF2/Math/LocalBoundingBox.cpp,todo,,1,Code/BF2/Math/LocalBoundingBox.cpp:257
+BF2.exe,0x006DADF0,1411,FUN_006dadf0,Code/BF2/Math/LocalBoundingBox.cpp,todo,,1,Code/BF2/Math/LocalBoundingBox.cpp:147
+BF2.exe,0x006DB430,220,FUN_006db430,Code/BF2/Math/LocalBoundingBox.h,todo,,1,Code/BF2/Math/LocalBoundingBox.h:186
+BF2.exe,0x006DB6E0,1743,FUN_006db6e0,Code/BF2/Math/LocalBoundingBox.cpp,todo,,1,Code/BF2/Math/LocalBoundingBox.cpp:280
 BF2.exe,0x006DBDB0,39,PController::PController,Code/BF2/Math/Math.cpp,done,9fb95229,0,
 BF2.exe,0x006DBDE0,150,PController::update,Code/BF2/Math/Math.cpp,done,9fb95229,0,
 BF2.exe,0x006DE951,25,getHeightmapClusterEditable,Code/BF2/Physics/HeightmapConsole.cpp,done,9fb95229,0,

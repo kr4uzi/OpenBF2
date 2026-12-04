@@ -31,6 +31,20 @@ int main()
 {
     Samples samples;
     retail_seam::TerrainContactFixture tile;
+    // ELF 083830C0..083831BF: Y, split axis, then remaining axis; unordered
+    // epsilon test succeeds. The slope products consume the unrounded delta.
+    tile.setRaySlopes(2,3,4,5,false,false);
+    float sx,sy,sz;
+    check(tile.splitVerticalRay(1,2,3,7,sx,sy,sz) && sx==13 && sy==22 && sz==7,
+          "083830D1..0838313F vertical split stores");
+    check(tile.splitHorizontalRay(1,2,3,7,sx,sy,sz) && sx==7 && sy==26 && sz==15,
+          "08383151..083831BF horizontal split stores");
+    const float nan=std::numeric_limits<float>::quiet_NaN();
+    check(tile.splitVerticalRay(1,2,3,nan,sx,sy,sz) && std::isnan(sx) && std::isnan(sy) && std::isnan(sz),
+          "08383130..0838313A unordered vertical test");
+    tile.setRaySlopes(2,3,4,5,true,true);
+    check(tile.splitHorizontalRay(1,2,3,nan,sx,sy,sz) && std::isnan(sx) && std::isnan(sy) && sz==3,
+          "08383168/083831B0 unordered horizontal test and zero-Z flag");
     tile.context=&samples; tile.sample=Samples::height; tile.material=Samples::material;
     tile.setQueryState(8,-4,{1,0.1f,1},{1,10,1},false);
     IHeightmap* query=&tile;

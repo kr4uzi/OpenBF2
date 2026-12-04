@@ -56,6 +56,37 @@ class RegisteredSets(unittest.TestCase):
         self.assertEqual(0, r.moves([0, 1, 2]))
         self.assertEqual(2, r.moves([2, 1, 0]))
 
+    def test_object_normalization_preserves_internal_case(self):
+        self.assertEqual('objectTemplate', r.object_name('ObjectTemplate'))
+        self.assertEqual('objectTemplate', r.object_name('objectTemplate'))
+        first = dict(tu='Fixture.cpp', console_name='ObjectTemplate.first', source_list_tag='fixture',
+                     list_evidence='list 0x100 insert 0x200', instance='0x300')
+        actual = dict(list_tag='fixture', object='objectTemplate', member='first')
+        self.assertFalse(r.compare_order([first], [actual])[1])
+        self.assertTrue(r.compare_order([first], [dict(actual, object='objecttemplate')])[1])
+
+    def test_physics_publication_joins_split_lists(self):
+        from pathlib import Path
+        source = Path('Code/BF2/Core/ModuleRegistry.cpp').read_text()
+        publication = r.physics_publication_order(source)
+        order = publication['0x08b278d8']
+        self.assertEqual(['world.physics', 'world.physics.heightmap',
+                          'world.physics.collisionManager'], order)
+        rows = [dict(tu='ModulePhysics.cpp', console_name='physics.' + str(i), source_list_tag=tag,
+                     list_evidence='list 0x08b278d8 insert 0x200', instance=hex(0x300+i))
+                for i, tag in enumerate(order)]
+        # Manifest list traversal is independent of publication order.
+        manifest = [dict(list_tag=tag, object='physics', member=str(i))
+                    for i, tag in reversed(list(enumerate(order)))]
+        key = ('ModulePhysics.cpp', '0x08b278d8')
+        self.assertEqual((3, 3, 0, 0), r.compare_order(rows, manifest, publication)[0][key])
+        reversed_order = {'0x08b278d8': list(reversed(order))}
+        self.assertTrue(r.compare_order(rows, manifest, reversed_order)[1])
+        bad_close = source.replace('unregisterConsoleObjects(physicsConsoleObjects())',
+                                   'unregisterConsoleObjects(heightmapConsoleObjects())')
+        with self.assertRaisesRegex(ValueError, 'missing or duplicate'):
+            r.physics_publication_order(bad_close)
+
 
 if __name__ == '__main__':
     unittest.main()

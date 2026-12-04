@@ -2230,7 +2230,8 @@ void Soldier::handleUpdate(float deltaTime, unsigned int flags)
                     const float damage=bf2x87::store(bf2x87::mul(bf2x87::div(bf2x87::wide(100),
                         bf2x87::wide(*g_soldierDrownDamageVar)),bf2x87::wide(deltaTime)));
 #else
-                    const float damage = 100.0f / *g_soldierDrownDamageVar * deltaTime;
+                    // BF2.exe 005ABB88..005ABBAE; dedicated PE 00552E58..00552E7E.
+                    const float damage = (deltaTime / *g_soldierDrownDamageVar) * 100.0f;
 #endif
                     Vec3 at = getAbsolutePosition();
                     Vec3 zero;
@@ -2432,7 +2433,12 @@ void Soldier::handleUpdate(float deltaTime, unsigned int flags)
         int material = -1;
         m_soldierSound->update(deltaTime, &material);
         if (!getLadderId() && !getGrapplingHookId())
+#if !DEDICATED || !defined(_MSC_VER)
+            // Client PE 005AC08C..005AC094; ELF 081ABB90. Dedicated PE omits the call.
             triggerFootStepEffect(5500, material);
+#else
+            triggerFootStepEffect(material, 5500);
+#endif
     }
 
     if (SoldierResponsePhysics* const response = soldierResponsePhysics(this))
@@ -3549,8 +3555,12 @@ void Soldier::handleMessage(TemplateMessage message, IPlayer* player, bool remot
             }
 
             // trace THE killer - but never yourself.
+#if DEDICATED && !defined(_MSC_VER)
             armor=objectArmorComp(this);
             IPlayer* killer = armor ? armor->getLastHitPlayer() : nullptr;
+#else
+            IPlayer* killer = armor->getLastHitPlayer();
+#endif
 
             if (killer && killer->getIsAlive() && occupant != killer)
                 occupant->setTracePlayerId(armor->getLastHitPlayer()->getId());
@@ -4734,7 +4744,11 @@ void Soldier::handlePlayerInput(IPlayer* player, const io::PlayerInput& input,
         rotation.y = appliedYaw / dt;
         rotation.z = 0.0f;
         // SoldierPhysicsNode consumes only Y; typed dispatch preserves each platform's vtable ABI.
+#if DEDICATED && !defined(_MSC_VER)
         soldierPhysicsNode(this)->setRotationalSpeed(rotation);
+#else
+        node->setRotationalSpeed(rotation);
+#endif
         // BF2.exe 0x5AECE8..0x5AF3F6 (ledger N2 17b) feeds the Falcon's "CraftPhysics" forces here; they
         // need a device (archived, Code/Archive/NovintFalcon).
 

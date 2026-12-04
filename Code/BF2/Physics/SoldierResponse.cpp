@@ -1723,11 +1723,13 @@ void SoldierResponsePhysics::checkIfCrushedByVehicle()
     const Vec3& probeVelocity = Vec3::getZero();
     IPhysicsNode* const node = static_cast<IPhysicsNode*>(L::physicsNode(m_object));
 
+#if DEDICATED && !defined(_MSC_VER)
     // ELF 08377AF9..08377B4B: results accumulate across all samples and responses.
     std::vector<Vec3> outNormals;
     std::vector<Vec3> outPositions;
     std::vector<float> outDistancesA;
     std::vector<float> outDistancesB;
+#endif
 
     for (std::vector<IObject*>::iterator it = objects.begin(); it != objects.end(); ++it)
     {
@@ -1777,6 +1779,12 @@ void SoldierResponsePhysics::checkIfCrushedByVehicle()
 #endif
                     probe.z = transformation.m[14];
 
+#if !DEDICATED || defined(_MSC_VER)
+                    std::vector<Vec3> outNormals;
+                    std::vector<Vec3> outPositions;
+                    std::vector<float> outDistancesA;
+                    std::vector<float> outDistancesB;
+#endif
                     // ELF 0x8377E33 / PE 0x6A2A92: use this response's mesh with its transforms.
                     // The grid candidate can be the root of a chain of offset vehicle parts.
                     ICollisionMesh* const mesh =

@@ -106,6 +106,14 @@ void builder()
     std::vector<CollisionFace> faces(1);
     faces[0].v0 = 0; faces[0].v1 = 1; faces[0].v2 = 2;
     BspBuilder builder(vertices, faces, 0);
+    // ELF 08392CA0..08392CDD: XZ+XY+ZY, then unsigned face count.
+    AABB costBounds; costBounds.mins={0,0,0}; costBounds.maxs={2,3,5};
+    check(builder.computeCost(costBounds,2)==62 &&
+          builder.computeCost(costBounds,0xffffffffu)==0x1.fp36f,"builder unsigned surface cost");
+    // ELF 083945E0..08394673: ordered extrema reject an unordered lane.
+    const Vec3 samples[]={{std::numeric_limits<float>::quiet_NaN(),5,-2},{2,-1,3},{-4,4,1}};
+    AABB fitted; fitted.fitPointSet(samples,3);
+    check(same(fitted.mins,{-4,-1,-2}) && same(fitted.maxs,{2,5,3}),"point-set ordered extrema");
     BspBuilderNode node;
     node.bounds.mins = Vec3{0,0,0}; node.bounds.maxs = Vec3{10,4,4};
     BspBuilderFace face;
@@ -273,6 +281,18 @@ void closestFaces()
 
 void distances()
 {
+    // ELF 083A9CFC..083A9D02 refuses a zero segment; 083AA06B..083AA0DD
+    // writes the accepted plane point, endpoint distance and signed along value.
+    const Vec3 a={-2,-2,0},b={2,-2,0},c={0,2,0},normal={0,0,1};
+    Vec3 hit={7,8,9}; float plane=10,hitAlong=11;
+    check(!checkFaceAndEdgeCollision(a,b,c,normal,{0,0,1},{0,0,1},hit,plane,hitAlong,false,0)
+          && same(hit,{7,8,9}) && plane==10 && hitAlong==11,"face edge zero segment preserves outputs");
+    check(checkFaceAndEdgeCollision(a,b,c,normal,{0,0,1},{0,0,-1},hit,plane,hitAlong,false,0)
+          && same(hit,{0,0,0}) && plane==-1 && hitAlong==-1,"face edge plane crossing outputs");
+    // ELF 083A9E33..083A9E65 admits coplanar interpolation only in two-sided mode.
+    check(checkFaceAndEdgeCollision(a,b,c,normal,{0,0,0},{1,0,0},hit,plane,hitAlong,true,0)
+          && std::isnan(hit.x) && std::isnan(hit.y) && std::isnan(hit.z) && std::isnan(hitAlong),
+          "face edge coplanar unordered interpolation");
     check(same(Vec3::getZero(),Vec3{0,0,0}) && &Vec3::getZero()==&Vec3::getZero(),"shared zero vector");
     check(same(Vec3::getIdentity(),Vec3{1,1,1}) && &Vec3::getIdentity()==&Vec3::getIdentity(),"shared identity vector");
     const Vec3 start={0,0,0}, end={4,0,0}, point={1,3,0};

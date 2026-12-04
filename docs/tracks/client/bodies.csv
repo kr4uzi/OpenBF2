@@ -21164,7 +21164,7 @@ BF2.exe,0x006DE8BE,63,done,server-symbol,Code/BF2/Physics/HeightmapClusterEditab
 BF2.exe,0x006DE8FD,66,done,server-symbol,Code/BF2/Physics/CollisionManager.cpp,"dice::hfe::world::CollisionManager::create(unsigned int, dice::hfe::IBase*)",,,
 BF2.exe,0x006DE93F,18,done,server-twin,,,,,0x00691930
 BF2.exe,0x006DE951,25,done,pe-citation,Code/BF2/Physics/HeightmapConsole.cpp,getHeightmapClusterEditable,,,
-BF2.exe,0x006DE96A,19,done,name-map,Code/BF2/Core/ModuleRegistry.cpp,dice::hfe::world::PhysicsModule::init(),,,
+BF2.exe,0x006DE96A,19,done,pe-citation,Code/BF2/Core/ModuleRegistry.cpp,PhysicsModule::init,,,
 BF2.exe,0x006DE97D,19,done,name-map,Code/BF2/Core/ModuleRegistry.cpp,dice::hfe::world::PhysicsModule::close(),,,
 BF2.exe,0x006DE990,63,done,server-symbol,Code/BF2/Core/ClassFactory.h,"dice::hfe::world::ClassFactory<dice::hfe::world::BasicPhysicsSystem>::create(unsigned int, dice::hfe::IBase*)",,,
 BF2.exe,0x006DE9CF,66,done,server-symbol,Code/BF2/Core/ClassFactory.h,"dice::hfe::world::ClassFactory<dice::hfe::world::PhysicsNode>::create(unsigned int, dice::hfe::IBase*)",,,

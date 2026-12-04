@@ -1,6 +1,7 @@
 // Grappling-rope lifecycle, simulation, traversal and shared object registry. [INFERRED] Source placement.
 
 #include "GrapplingHookRope.h"
+#include "RopeForceArithmetic.h"
 
 #include "GrapplingHookRopeContainer.h"
 #include "Ladder.h"
@@ -15,6 +16,7 @@
 #include "../../../Core/System.h"
 #include "../../../IO/Network/INetworkable.h"
 #include "../../../Physics/PhysicsUtil.h"
+#include "../../../Physics/ResponseArithmetic.h"
 #include "../../../Scene/Object/ObjectManager.h"
 #include "../../../Scene/Object/ObjectPredicator.h"
 #include "../../../Scene/Object/ObjectTypes/Base/ObjectTemplateManager.h"
@@ -244,6 +246,9 @@ void normalizeRopeVector(Vec3& value)
         }
     }
 }
+#if DEDICATED && !defined(_MSC_VER)
+#include "RopeCollisionArithmetic.inl"
+#endif
 } // namespace
 
 // . This is the complete construction pass: establish the rope id/map
@@ -263,7 +268,12 @@ void GrapplingHookRope::initialize()
 
     _float164 = m_ropeTemplate->_float174;
     _dword168 = m_ropeTemplate->_dword178;
+#if DEDICATED && !defined(_MSC_VER)
+    _dword170=bf2x87::toIntTruncate(bf2x87::wide(bf2x87::store(bf2x87::mul(
+        bf2x87::wide(static_cast<float>(_dword168)),bf2x87::wide(0.8f)))));
+#else
     _dword170 = static_cast<int>(static_cast<float>(_dword168) * 0.8f);
+#endif
     m_ropeLinks.clear();
     _dword16C = _dword168 + 1;
     m_particles.resize(static_cast<std::size_t>(_dword16C));
@@ -305,8 +315,12 @@ void GrapplingHookRope::initialize()
         m_ropeLinks.push_back(link);
     }
 
+#if DEDICATED && !defined(_MSC_VER)
+    rope_force_arithmetic::segmentLength(_float164,_dword168,_float174,_float178);
+#else
     _float174 = _float164 / static_cast<float>(_dword168);
     _float178 = _float174 * _float174;
+#endif
     _float19C = m_ropeTemplate->m_elasticity;
     _float1F8 = m_ropeTemplate->m_awakeTime;
 
@@ -318,7 +332,12 @@ void GrapplingHookRope::initialize()
     }
 
     _particle1C4 = &m_particles[m_particles.size() - 3];
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 08178038..08178042: unordered also selects throwRope.
+    if (!bf2x87::less(bf2x87::wide(m_creationScalar),bf2x87::wide(0.8f)))
+#else
     if (m_creationScalar >= 0.8f)
+#endif
         throwRope();
     else
         dropRope();
@@ -635,12 +654,26 @@ void GrapplingHookRope::doPhysics()
         if (!it->m_eventFlag)
         {
             const Vec3 oldPosition = it->m_position;
+#if DEDICATED && !defined(_MSC_VER)
+            // ELF 081787AB..08178837: differences and sums live; Y/Z spill before final addition.
+            using namespace response_arithmetic;
+            const Vector delta=difference(it->m_position,it->m_previousPosition);
+            stored(delta);
+            const Vector damped=times(delta,wide(damping)); stored(damped);
+            const Vector force=plus(damped,load(it->m_force)); stored(force);
+            const Vector total=plus(force,load(m_globalForce));
+            const Vec3 saved=stored(total);
+            it->m_position.x=store(add(total.x,wide(oldPosition.x)));
+            it->m_position.y=store(add(wide(saved.y),wide(oldPosition.y)));
+            it->m_position.z=store(add(wide(saved.z),wide(oldPosition.z)));
+#else
             it->m_position.x += (it->m_position.x - it->m_previousPosition.x) * damping +
                               it->m_force.x + m_globalForce.x;
             it->m_position.y += (it->m_position.y - it->m_previousPosition.y) * damping +
                               it->m_force.y + m_globalForce.y;
             it->m_position.z += (it->m_position.z - it->m_previousPosition.z) * damping +
                               it->m_force.z + m_globalForce.z;
+#endif
             it->m_previousPosition = oldPosition;
         }
         else
@@ -656,6 +689,35 @@ void GrapplingHookRope::doPhysics()
 // correction weights. Later interior links divide correction evenly. No size guards exist.
 void GrapplingHookRope::constrainParticles()
 {
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 08178870..08178A62: hook correction live for the start, stored for the end;
+    // interior links retain only X through the start's addition.
+    using namespace response_arithmetic;
+    const auto correction=[&](RopeParticle* start,RopeParticle* end) {
+        const Vector delta=difference(end->m_position,start->m_position);
+        const Real factor=sub(wide(0.5f),div(wide(_float178),add(squaredXYZ(delta),wide(_float178))));
+        return times(delta,factor);
+    };
+    const auto apply=[](Vec3& position,const Vector& value,bool subtracting) {
+        const Vec3 saved=stored(value);
+        position.x=store(subtracting ? sub(wide(position.x),value.x) : add(value.x,wide(position.x)));
+        position.y=store(subtracting ? sub(wide(position.y),wide(saved.y)) : add(wide(saved.y),wide(position.y)));
+        position.z=store(subtracting ? sub(wide(position.z),wide(saved.z)) : add(wide(saved.z),wide(position.z)));
+    };
+    RopeParticle* start=m_ropeLinks[1]->m_startParticle;
+    RopeParticle* end=m_ropeLinks[1]->m_endParticle;
+    const Vector hook=correction(start,end);
+    const Vec3 savedHook=stored(hook);
+    if (!start->m_eventFlag) apply(start->m_position,times(hook,wide(0.7f)),false);
+    if (!end->m_eventFlag) apply(end->m_position,times(load(savedHook),sub(wide(2),wide(0.7f))),true);
+    for (auto it=m_ropeLinks.begin()+2;it!=m_ropeLinks.end()-1;++it) {
+        start=(*it)->m_startParticle; end=(*it)->m_endParticle;
+        const Vector value=correction(start,end);
+        const Vec3 saved=stored(value);
+        if (!start->m_eventFlag) apply(start->m_position,{value.x,wide(saved.y),wide(saved.z)},false);
+        if (!end->m_eventFlag) end->m_position=stored(minus(load(end->m_position),load(saved)));
+    }
+#else
     static const float hookWeight = 0.7f; // ds:0x8987A18
 
     RopeLink* hookLink = m_ropeLinks[1];
@@ -709,6 +771,7 @@ void GrapplingHookRope::constrainParticles()
             end->m_position.z -= correction.z;
         }
     }
+#endif
 }
 // . The hook probes nine 5 cm offsets in shared-table order, accepts
 // only a sufficiently upward-facing non-PCO/non-trigger root, and otherwise applies the same
@@ -738,11 +801,18 @@ void GrapplingHookRope::handleHookCollision(int depth)
     for (int direction = 0; direction <= 8; ++direction)
     {
         const Vec3& basis = kGrapplingHookDirections[direction];
+#if DEDICATED && !defined(_MSC_VER)
+        using namespace response_arithmetic;
+        const Vector offset=times(load(basis),wide(.05f));
+        stored(offset);
+        Vec3 from=stored(plus(load(particle.m_previousPosition),offset));
+#else
         Vec3 from = {
             particle.m_previousPosition.x + basis.x * 0.05f,
             particle.m_previousPosition.y + basis.y * 0.05f,
             particle.m_previousPosition.z + basis.z * 0.05f
         };
+#endif
         if (objectManager->intersectLine(
                 hitObject, hitPoint, hitNormal, hitPart,
                 from, velocity, &predicator,
@@ -770,6 +840,9 @@ void GrapplingHookRope::handleHookCollision(int depth)
     }
 
     const float surfaceOffset = hitPart == 1 ? 0.01f : 0.00001f;
+#if DEDICATED && !defined(_MSC_VER)
+    reflectRopeParticle(particle,hitPoint,hitNormal,velocity,surfaceOffset,_float19C);
+#else
     hitPoint.x += hitNormal.x * surfaceOffset;
     hitPoint.y += hitNormal.y * surfaceOffset;
     hitPoint.z += hitNormal.z * surfaceOffset;
@@ -802,11 +875,15 @@ void GrapplingHookRope::handleHookCollision(int depth)
     particle.m_position.x = particle.m_previousPosition.x + velocity.x * _float19C;
     particle.m_position.y = particle.m_previousPosition.y + velocity.y * _float19C;
     particle.m_position.z = particle.m_previousPosition.z + velocity.z * _float19C;
+#endif
 
     if (root)
         handleHookCollision(++depth);
     if (depth == 1)
     {
+#if DEDICATED && !defined(_MSC_VER)
+        applyRopeFriction(particle,hitNormal,m_kineticFriction,m_staticFriction,true);
+#else
         velocity.x = particle.m_position.x - particle.m_previousPosition.x;
         velocity.y = particle.m_position.y - particle.m_previousPosition.y;
         velocity.z = particle.m_position.z - particle.m_previousPosition.z;
@@ -827,6 +904,7 @@ void GrapplingHookRope::handleHookCollision(int depth)
         {
             particle.m_position = particle.m_previousPosition;
         }
+#endif
     }
 }
 
@@ -851,7 +929,13 @@ void GrapplingHookRope::handleParticleCollision(
     int hitPart; // intersectLine output; neither shipped port initializes it before the call.
     ObjectFlagPredicator predicator(0x100u);
 
+#if DEDICATED && !defined(_MSC_VER)
+    using namespace response_arithmetic;
+    const Real speedSquared=squaredXYZ(load(velocity));
+    if ((ordered(speedSquared,wide(0)) && speedSquared==wide(0)) ||
+#else
     if (velocity.x * velocity.x + velocity.y * velocity.y + velocity.z * velocity.z == 0.0f ||
+#endif
         !objectManager->intersectLine(
             hitObject, hitPoint, hitNormal, hitPart,
             particle->m_previousPosition, velocity, &predicator,
@@ -861,6 +945,9 @@ void GrapplingHookRope::handleParticleCollision(
     }
 
     const float surfaceOffset = hitPart == 1 ? 0.01f : 0.00001f;
+#if DEDICATED && !defined(_MSC_VER)
+    reflectRopeParticle(*particle,hitPoint,hitNormal,velocity,surfaceOffset,_float19C);
+#else
     hitPoint.x += hitNormal.x * surfaceOffset;
     hitPoint.y += hitNormal.y * surfaceOffset;
     hitPoint.z += hitNormal.z * surfaceOffset;
@@ -893,11 +980,15 @@ void GrapplingHookRope::handleParticleCollision(
     particle->m_position.x = particle->m_previousPosition.x + velocity.x * _float19C;
     particle->m_position.y = particle->m_previousPosition.y + velocity.y * _float19C;
     particle->m_position.z = particle->m_previousPosition.z + velocity.z * _float19C;
+#endif
 
     const int nextDepth = depth + 1;
     handleParticleCollision(particle, nextDepth);
     if (nextDepth == 1)
     {
+#if DEDICATED && !defined(_MSC_VER)
+        applyRopeFriction(*particle,hitNormal,m_kineticFriction,m_staticFriction,false);
+#else
         velocity.x = particle->m_position.x - particle->m_previousPosition.x;
         velocity.y = particle->m_position.y - particle->m_previousPosition.y;
         velocity.z = particle->m_position.z - particle->m_previousPosition.z;
@@ -918,6 +1009,7 @@ void GrapplingHookRope::handleParticleCollision(
         {
             particle->m_position = particle->m_previousPosition;
         }
+#endif
     }
 }
 
@@ -926,6 +1018,9 @@ void GrapplingHookRope::handleParticleCollision(
 // first template to enter this routine supplies both cached thresholds, as in retail.
 void GrapplingHookRope::handleLinkCollision()
 {
+#if DEDICATED && !defined(_MSC_VER)
+    using namespace response_arithmetic;
+#endif
     static const float lowMotionThreshold = m_ropeTemplate->m_linkAttachMovement;
     static const float hookDelay = m_ropeTemplate->m_linkAttachTime;
 
@@ -966,6 +1061,21 @@ void GrapplingHookRope::handleLinkCollision()
 
             for (;;)
             {
+#if DEDICATED && !defined(_MSC_VER)
+                // ELF 08179680..081797B8: neither the quotient nor samples narrow
+                // before both directional differences are formed.
+                const Real time=div(wide(sampleIndex),wide(5));
+                const Vector startStep=times(load(startVelocity),time);
+                stored(startStep);
+                const Vector liveStart=plus(load(start->m_previousPosition),startStep);
+                startSample=stored(liveStart);
+                const Vector endStep=times(load(endVelocity),time);
+                stored(endStep);
+                const Vector liveEnd=plus(load(end->m_previousPosition),endStep);
+                endSample=stored(liveEnd);
+                const Vec3 forwardDirection=stored(minus(liveEnd,liveStart));
+                const Vec3 backwardDirection=stored(minus(liveStart,liveEnd));
+#else
                 const float time = static_cast<float>(sampleIndex) / 5.0f;
                 startSample.x = start->m_previousPosition.x + startVelocity.x * time;
                 startSample.y = start->m_previousPosition.y + startVelocity.y * time;
@@ -984,6 +1094,7 @@ void GrapplingHookRope::handleLinkCollision()
                     startSample.y - endSample.y,
                     startSample.z - endSample.z
                 };
+#endif
                 const bool forwardCollision = objectManager->intersectLine(
                     forwardHit, hitPoint, forwardNormal, hitPart,
                     startSample, forwardDirection, &predicator,
@@ -997,10 +1108,20 @@ void GrapplingHookRope::handleLinkCollision()
                 if (sampleIndex == 0)
                     break;
 
+#if DEDICATED && !defined(_MSC_VER)
+                const Vector normal=plus(load(backwardNormal),load(forwardNormal));
+                combinedNormal=stored(normal);
+                const Real length=squaredXYZ(normal);
+                if (!less(wide(std::fabs(store(sub(wide(1),length)))),wide(FLT_EPSILON))) {
+                    if (less(bf2x87::abs(length),wide(FLT_EPSILON))) combinedNormal={0,0,0};
+                    else combinedNormal=stored(times(load(combinedNormal),div(wide(1),root(length))));
+                }
+#else
                 combinedNormal.x = forwardNormal.x + backwardNormal.x;
                 combinedNormal.y = forwardNormal.y + backwardNormal.y;
                 combinedNormal.z = forwardNormal.z + backwardNormal.z;
                 normalizeRopeVector(combinedNormal);
+#endif
                 selectedHit = forwardCollision ? forwardHit : backwardHit;
                 --sampleIndex;
             }
@@ -1009,15 +1130,27 @@ void GrapplingHookRope::handleLinkCollision()
             {
                 if (!start->m_eventFlag)
                 {
+#if DEDICATED && !defined(_MSC_VER)
+                    const Vector shift=times(load(combinedNormal),wide(.0001f));
+                    stored(shift);
+                    start->m_position=stored(plus(load(startSample),shift));
+#else
                     start->m_position.x = startSample.x + combinedNormal.x * 0.0001f;
                     start->m_position.y = startSample.y + combinedNormal.y * 0.0001f;
                     start->m_position.z = startSample.z + combinedNormal.z * 0.0001f;
+#endif
                 }
                 if (!end->m_eventFlag)
                 {
+#if DEDICATED && !defined(_MSC_VER)
+                    const Vector shift=times(load(combinedNormal),wide(.0001f));
+                    stored(shift);
+                    end->m_position=stored(plus(load(endSample),shift));
+#else
                     end->m_position.x = endSample.x + combinedNormal.x * 0.0001f;
                     end->m_position.y = endSample.y + combinedNormal.y * 0.0001f;
                     end->m_position.z = endSample.z + combinedNormal.z * 0.0001f;
+#endif
                 }
 
                 if (!_byte1C8)
@@ -1026,6 +1159,15 @@ void GrapplingHookRope::handleLinkCollision()
                     if (root->getTemplate()->getClassID() != CID_PlayerControlObjectTemplate &&
                         root->getTemplate()->getClassID() != CID_TriggerableTargetTemplate)
                     {
+#if DEDICATED && !defined(_MSC_VER)
+                        const Vector currentStartVelocity=difference(start->m_position,start->m_previousPosition);
+                        stored(currentStartVelocity);
+                        const Vec3 currentEndVelocity=stored(difference(end->m_position,end->m_previousPosition));
+                        // ELF 08179B9C..08179C8E: start norm consumes live differences;
+                        // end norm reloads its float copies.
+                        if (greater(wide(lowMotionThreshold),add(mul(currentStartVelocity.z,currentStartVelocity.z),
+                            add(mul(currentStartVelocity.x,currentStartVelocity.x),mul(currentStartVelocity.y,currentStartVelocity.y)))))
+#else
                         const Vec3 currentStartVelocity = {
                             start->m_position.x - start->m_previousPosition.x,
                             start->m_position.y - start->m_previousPosition.y,
@@ -1039,13 +1181,18 @@ void GrapplingHookRope::handleLinkCollision()
                         if (currentStartVelocity.x * currentStartVelocity.x +
                             currentStartVelocity.y * currentStartVelocity.y +
                             currentStartVelocity.z * currentStartVelocity.z < lowMotionThreshold)
+#endif
                         {
                             start->_state24 += m_deltaTime;
                             startSlow = true;
                         }
+#if DEDICATED && !defined(_MSC_VER)
+                        if (greater(wide(lowMotionThreshold),squaredXYZ(load(currentEndVelocity))))
+#else
                         if (currentEndVelocity.x * currentEndVelocity.x +
                             currentEndVelocity.y * currentEndVelocity.y +
                             currentEndVelocity.z * currentEndVelocity.z < lowMotionThreshold)
+#endif
                         {
                             end->_state24 += m_deltaTime;
                             endSlow = true;
@@ -1091,7 +1238,12 @@ void GrapplingHookRope::handleTimers(float deltaTime)
     if (gameLogic->isServer())
     {
         static const float maximumUnusedLifetime = m_ropeTemplate->m_ropeUnusedLifetime;
+#if DEDICATED && !defined(_MSC_VER)
+        // ELF 08179E1E..08179E31: JB also takes the unused-lifetime arm unordered.
+        if (!bf2x87::greaterEqual(bf2x87::wide(m_unusedLifetime), bf2x87::wide(maximumUnusedLifetime)))
+#else
         if (m_unusedLifetime < maximumUnusedLifetime)
+#endif
         {
             if (m_riderCount)
                 m_unusedLifetime = 0.0f;
@@ -1111,10 +1263,17 @@ void GrapplingHookRope::handleTimers(float deltaTime)
         for (std::vector<RopeParticle>::iterator it = m_particles.begin() + 1;
              it != m_particles.end(); ++it)
         {
+#if DEDICATED && !defined(_MSC_VER)
+            using namespace response_arithmetic;
+            const Vector delta = difference(it->m_position,it->m_previousPosition);
+            stored(delta);
+            if (greater(squaredXYZ(delta),wide(0.000002f)))
+#else
             const float dx = it->m_position.x - it->m_previousPosition.x;
             const float dy = it->m_position.y - it->m_previousPosition.y;
             const float dz = it->m_position.z - it->m_previousPosition.z;
             if (dx * dx + dy * dy + dz * dz > 0.000002f)
+#endif
             {
                 particlesAtRest = false;
                 break;
@@ -1130,8 +1289,15 @@ void GrapplingHookRope::handleTimers(float deltaTime)
 
     if (_byte1C8 && m_awake)
     {
+#if DEDICATED && !defined(_MSC_VER)
+        // ELF 08179F25..08179F43: compare the live sum after saving its float copy.
+        const bf2x87::Real next = bf2x87::add(bf2x87::wide(m_hookedAwakeTime),bf2x87::wide(m_deltaTime));
+        m_hookedAwakeTime = bf2x87::store(next);
+        if (bf2x87::greater(next,bf2x87::wide(_float1F8)))
+#else
         m_hookedAwakeTime += m_deltaTime;
         if (m_hookedAwakeTime > _float1F8)
+#endif
         {
             m_awake = false;
             _byte204 = true;
@@ -1151,7 +1317,11 @@ void GrapplingHookRope::handleTimers(float deltaTime)
             const unsigned short ropeId = static_cast<unsigned short>(m_networkableId);
             unsigned int index = 0;
             for (std::vector<RopeParticle>::iterator it = m_particles.begin();
+#if DEDICATED && !defined(_MSC_VER)
+                 static_cast<int>(index) < _dword16C; ++it, ++index)
+#else
                  it != m_particles.end(); ++it, ++index)
+#endif
             {
                 GrapplingHookUpdateEvent* event = new GrapplingHookUpdateEvent;
                 event->m_ropeNetId = ropeId;
@@ -1212,6 +1382,25 @@ void GrapplingHookRope::pullBackRope()
     if (!m_hookParticle || !_byte20C)
         return;
 
+#if DEDICATED && !defined(_MSC_VER)
+    using namespace response_arithmetic;
+    // ELF 0817A3BA..0817A4C2 / 0817A4FB..0817A625: first near-one test is live;
+    // the next two test a float copy. Normalization scales saved component copies.
+    const auto normalized=[](const Vector& value,bool spillTest) {
+        Vec3 saved=stored(value);
+        const Real length=squaredXYZ(value);
+        Real near=bf2x87::abs(sub(length,wide(1)));
+        if (spillTest) near=wide(store(near));
+        if (!less(near,wide(FLT_EPSILON))) {
+            if (less(bf2x87::abs(length),wide(FLT_EPSILON))) saved={0,0,0};
+            else saved=stored(times(load(saved),div(wide(1),root(length))));
+        }
+        return saved;
+    };
+    Vec3 pull=normalized(difference(m_creationPosition,m_hookPosition),false);
+    pull=normalized({add(wide(pull.x),wide(0)),add(wide(pull.y),wide(1)),
+        add(wide(pull.z),wide(0))},true);
+#else
     Vec3 pull = {
         m_creationPosition.x - m_hookPosition.x,
         m_creationPosition.y - m_hookPosition.y,
@@ -1220,6 +1409,7 @@ void GrapplingHookRope::pullBackRope()
     normalizeRopeVector(pull);
     pull.y += 1.0f;
     normalizeRopeVector(pull);
+#endif
 
     RopeParticle* particle = m_hookParticle;
     while (particle != &m_particles.back() && particle != _particle1C4)
@@ -1227,6 +1417,17 @@ void GrapplingHookRope::pullBackRope()
         RopeParticle* next = particle + 1;
         next->m_position = next->m_previousPosition;
 
+#if DEDICATED && !defined(_MSC_VER)
+        const Vec3 segment=normalized(difference(next->m_previousPosition,particle->m_position),true);
+        particle=next;
+        const Vector sum=plus(load(segment),load(pull));
+        stored(sum);
+        const Vector force=times(sum,wide(.08f));
+        const Vec3 saved=stored(force);
+        particle->m_force.x=store(add(force.x,wide(particle->m_force.x)));
+        particle->m_force.y=store(add(wide(saved.y),wide(particle->m_force.y)));
+        particle->m_force.z=store(add(wide(saved.z),wide(particle->m_force.z)));
+#else
         Vec3 segment = {
             next->m_previousPosition.x - particle->m_position.x,
             next->m_previousPosition.y - particle->m_position.y,
@@ -1238,6 +1439,7 @@ void GrapplingHookRope::pullBackRope()
         particle->m_force.x += (segment.x + pull.x) * 0.08f;
         particle->m_force.y += (segment.y + pull.y) * 0.08f;
         particle->m_force.z += (segment.z + pull.z) * 0.08f;
+#endif
     }
 
     _byte20C = false;
@@ -1314,8 +1516,12 @@ int GrapplingHookRope::findLinkIndexWithinHeightRange(
     for (;;)
     {
         const Vec3 midpoint = (*walk)->getMidpoint();
+#if DEDICATED && !defined(_MSC_VER)
+        if (rope_force_arithmetic::heightInRange(midpoint.y,height,minimum,maximum))
+#else
         const float relativeHeight = midpoint.y - height;
         if (relativeHeight >= minimum && relativeHeight <= maximum)
+#endif
             return index;
 
         ++index;
@@ -1402,15 +1608,26 @@ void GrapplingHookRope::throwRope()
     static float firstAttenuation = m_ropeTemplate->m_degradeThrowStrength;
 
     Vec3 direction = m_creationDirection;
+#if DEDICATED && !defined(_MSC_VER)
+    using namespace rope_force_arithmetic;
+    direction.y=throwY(direction.y,firstVerticalBias);
+    Real impulse=mul(mul(wide(firstForce),wide(550)),wide(m_creationScalar));
+#else
     direction.y += std::fabs(direction.y) * firstVerticalBias;
     float impulse = firstForce * 550.0f * m_creationScalar;
+#endif
     for (std::vector<RopeParticle>::iterator it = m_particles.begin();
          it != m_particles.begin() + _dword170; ++it)
     {
+#if DEDICATED && !defined(_MSC_VER)
+        impulse=mul(impulse,wide(firstAttenuation));
+        addImpulse(it->m_force,direction,impulse);
+#else
         impulse *= firstAttenuation;
         it->m_force.x += direction.x * impulse;
         it->m_force.y += direction.y * impulse;
         it->m_force.z += direction.z * impulse;
+#endif
     }
 
     static float secondForce = m_ropeTemplate->m_throwStrength2;
@@ -1418,15 +1635,25 @@ void GrapplingHookRope::throwRope()
     static float secondAttenuation = m_ropeTemplate->m_degradeThrowStrength2;
 
     direction = m_creationDirection;
+#if DEDICATED && !defined(_MSC_VER)
+    direction.y=throwY(direction.y,secondVerticalBias);
+    impulse=mul(mul(wide(550),wide(secondForce)),wide(m_creationScalar));
+#else
     direction.y += std::fabs(direction.y) * secondVerticalBias;
     impulse = 550.0f * secondForce * m_creationScalar;
+#endif
     for (std::vector<RopeParticle>::iterator it = m_particles.begin();
          it != m_particles.begin() + _dword170; ++it)
     {
+#if DEDICATED && !defined(_MSC_VER)
+        impulse=mul(impulse,wide(secondAttenuation));
+        addImpulse(it->m_force,direction,impulse);
+#else
         impulse *= secondAttenuation;
         it->m_force.x += direction.x * impulse;
         it->m_force.y += direction.y * impulse;
         it->m_force.z += direction.z * impulse;
+#endif
     }
 }
 
@@ -1434,18 +1661,32 @@ void GrapplingHookRope::throwRope()
 // impulse; index three is the exclusive stop. The first particle is then pinned with -0.4 on Y.
 void GrapplingHookRope::dropRope()
 {
+#if DEDICATED && !defined(_MSC_VER)
+    using namespace rope_force_arithmetic;
+    Real impulse=wide(m_ropeTemplate->m_dropStrength);
+#else
     float impulse = m_ropeTemplate->m_dropStrength;
+#endif
     static float verticalBias = m_ropeTemplate->m_upDropBoost;
     static float attenuation = m_ropeTemplate->m_degradeDropStrength;
 
+#if DEDICATED && !defined(_MSC_VER)
+    m_creationDirection.y=dropY(m_creationDirection.y,verticalBias);
+#else
     m_creationDirection.y = m_creationDirection.y * 0.1f + verticalBias;
+#endif
     for (std::vector<RopeParticle>::iterator it = m_particles.end() - 1;
          it != m_particles.begin() + 3; --it)
     {
+#if DEDICATED && !defined(_MSC_VER)
+        impulse=mul(impulse,wide(attenuation));
+        addImpulse(it->m_force,m_creationDirection,impulse);
+#else
         impulse *= attenuation;
         it->m_force.x += m_creationDirection.x * impulse;
         it->m_force.y += m_creationDirection.y * impulse;
         it->m_force.z += m_creationDirection.z * impulse;
+#endif
     }
 
     m_particles.front().m_force.x = 0.0f;
@@ -1554,15 +1795,24 @@ Vec3 GrapplingHookRope::getDismountPosition(
         };
         for (int radiusIndex = 0; radiusIndex <= 5; ++radiusIndex)
         {
+#if !DEDICATED || defined(_MSC_VER)
             const float scale = radius * static_cast<float>(radiusIndex + 1);
+#endif
             for (int directionIndex = 0; directionIndex <= 16; ++directionIndex)
             {
                 const Vec3& basis = kGrapplingHookDirections[directionIndex];
+#if DEDICATED && !defined(_MSC_VER)
+                // ELF 0817BCC0..0817BD3E / 0817BEFC..0817BF76: basis * radius, then count.
+                using namespace response_arithmetic;
+                const Vector base=times(load(basis),wide(radius)); stored(base);
+                const Vec3 direction=stored(times(base,add(wide(static_cast<float>(radiusIndex)),wide(1))));
+#else
                 const Vec3 direction = {
                     basis.x * scale,
                     basis.y * scale,
                     basis.z * scale
                 };
+#endif
                 if (objectManager->intersectLine(
                         hitObject, hitPoint, hitNormal, hitPart,
                         shelf, direction, &predicator,
@@ -1580,11 +1830,21 @@ Vec3 GrapplingHookRope::getDismountPosition(
                         hitObject, hitPoint, hitNormal, hitPart,
                         candidate, floorProbe, &predicator,
                         false, false, true, true, 0) ||
+#if DEDICATED && !defined(_MSC_VER)
+                    !bf2x87::greater(bf2x87::wide(hitNormal.y),bf2x87::wide(up)))
+#else
                     hitNormal.y <= up)
+#endif
                 {
                     continue;
                 }
 
+#if DEDICATED && !defined(_MSC_VER)
+                // ELF 0817C01F..0817C0DD / 0817C516..0817C5D4: live candidate sums.
+                const Vector liveCandidate=plus(load(shelf),load(direction));
+                const Vec3 fromStart=stored(minus(liveCandidate,load(link.m_startParticle->m_position)));
+                const Vec3 fromEnd=stored(minus(liveCandidate,load(link.m_endParticle->m_position)));
+#else
                 const Vec3 fromStart = {
                     candidate.x - link.m_startParticle->m_position.x,
                     candidate.y - link.m_startParticle->m_position.y,
@@ -1595,6 +1855,7 @@ Vec3 GrapplingHookRope::getDismountPosition(
                     candidate.y - link.m_endParticle->m_position.y,
                     candidate.z - link.m_endParticle->m_position.z
                 };
+#endif
                 if (objectManager->intersectLine(
                         hitObject, hitPoint, hitNormal, hitPart,
                         link.m_startParticle->m_position, fromStart, &predicator,
@@ -1603,7 +1864,13 @@ Vec3 GrapplingHookRope::getDismountPosition(
                         hitObject, hitPoint, hitNormal, hitPart,
                         link.m_endParticle->m_position, fromEnd, &predicator,
                         false, false, true, true, 0) ||
-                    wireBoxCheckForCollision(candidate, radius, up))
+                    wireBoxCheckForCollision(candidate,
+#if DEDICATED && !defined(_MSC_VER)
+                        0.3f,1.5f) // ELF 08987A1C/08987A20, not the template search offsets.
+#else
+                        radius, up)
+#endif
+                    )
                 {
                     continue;
                 }
@@ -1618,10 +1885,18 @@ Vec3 GrapplingHookRope::getDismountPosition(
                     if ((*objectIt)->getTemplate()->getClassID() != CID_LadderTemplate)
                         continue;
                     const Vec3& ladderPosition = (*objectIt)->getAbsolutePosition();
+#if DEDICATED && !defined(_MSC_VER)
+                    // ELF 0817C388..0817C43D / 0817C865..0817C91A.
+                    const Vector current=plus(load(shelf),load(direction));
+                    const Vector delta{sub(current.x,wide(ladderPosition.x)),sub(current.y,current.y),sub(current.z,wide(ladderPosition.z))};
+                    stored(delta);
+                    if (greater(wide(0.6f),root(squaredXYZ(delta))))
+#else
                     const float dx = candidate.x - ladderPosition.x;
                     const float dy = candidate.y - candidate.y;
                     const float dz = candidate.z - ladderPosition.z;
                     if (std::sqrt(dx * dx + dy * dy + dz * dz) < 0.6f)
+#endif
                     {
                         besideLadder = true;
                         break;
@@ -1629,8 +1904,14 @@ Vec3 GrapplingHookRope::getDismountPosition(
                 }
                 if (!besideLadder)
                 {
+#if DEDICATED && !defined(_MSC_VER)
+                    // ELF 0817C804..0817C84F retains Y through the final offset addition.
+                    const Vector current=plus(load(shelf),load(direction));
+                    result=stored(current); result.y=store(add(current.y,wide(_float208)));
+#else
                     result = candidate;
                     result.y += _float208;
+#endif
                     return result;
                 }
             }
@@ -1656,15 +1937,24 @@ Vec3 GrapplingHookRope::getDismountPosition(
 
         for (int radiusIndex = 0; radiusIndex <= 5; ++radiusIndex)
         {
+#if !DEDICATED || defined(_MSC_VER)
             const float scale = radius * static_cast<float>(radiusIndex + 1);
+#endif
             for (int directionIndex = 0; directionIndex <= 16; ++directionIndex)
             {
                 const Vec3& basis = kGrapplingHookDirections[directionIndex];
+#if DEDICATED && !defined(_MSC_VER)
+                // ELF 0817BCC0..0817BD3E / 0817BEFC..0817BF76: basis * radius, then count.
+                using namespace response_arithmetic;
+                const Vector base=times(load(basis),wide(radius)); stored(base);
+                const Vec3 direction=stored(times(base,add(wide(static_cast<float>(radiusIndex)),wide(1))));
+#else
                 const Vec3 direction = {
                     basis.x * scale,
                     basis.y * scale,
                     basis.z * scale
                 };
+#endif
                 if (objectManager->intersectLine(
                         hitObject, hitPoint, hitNormal, hitPart,
                         shelf, direction, &predicator,
@@ -1678,6 +1968,12 @@ Vec3 GrapplingHookRope::getDismountPosition(
                     shelf.y + direction.y,
                     shelf.z + direction.z
                 };
+#if DEDICATED && !defined(_MSC_VER)
+                // ELF 0817C01F..0817C0DD / 0817C516..0817C5D4: live candidate sums.
+                const Vector liveCandidate=plus(load(shelf),load(direction));
+                const Vec3 fromStart=stored(minus(liveCandidate,load(link.m_startParticle->m_position)));
+                const Vec3 fromEnd=stored(minus(liveCandidate,load(link.m_endParticle->m_position)));
+#else
                 const Vec3 fromStart = {
                     candidate.x - link.m_startParticle->m_position.x,
                     candidate.y - link.m_startParticle->m_position.y,
@@ -1688,6 +1984,7 @@ Vec3 GrapplingHookRope::getDismountPosition(
                     candidate.y - link.m_endParticle->m_position.y,
                     candidate.z - link.m_endParticle->m_position.z
                 };
+#endif
                 if (objectManager->intersectLine(
                         hitObject, hitPoint, hitNormal, hitPart,
                         link.m_startParticle->m_position, fromStart, &predicator,
@@ -1696,7 +1993,13 @@ Vec3 GrapplingHookRope::getDismountPosition(
                         hitObject, hitPoint, hitNormal, hitPart,
                         link.m_endParticle->m_position, fromEnd, &predicator,
                         false, false, true, true, 0) ||
-                    wireBoxCheckForCollision(candidate, radius, up))
+                    wireBoxCheckForCollision(candidate,
+#if DEDICATED && !defined(_MSC_VER)
+                        0.3f,1.5f) // ELF 08987A1C/08987A20, not the template search offsets.
+#else
+                        radius, up)
+#endif
+                    )
                 {
                     continue;
                 }
@@ -1711,10 +2014,18 @@ Vec3 GrapplingHookRope::getDismountPosition(
                     if ((*objectIt)->getTemplate()->getClassID() != CID_LadderTemplate)
                         continue;
                     const Vec3& ladderPosition = (*objectIt)->getAbsolutePosition();
+#if DEDICATED && !defined(_MSC_VER)
+                    // ELF 0817C388..0817C43D / 0817C865..0817C91A.
+                    const Vector current=plus(load(shelf),load(direction));
+                    const Vector delta{sub(current.x,wide(ladderPosition.x)),sub(current.y,current.y),sub(current.z,wide(ladderPosition.z))};
+                    stored(delta);
+                    if (greater(wide(0.6f),root(squaredXYZ(delta))))
+#else
                     const float dx = candidate.x - ladderPosition.x;
                     const float dy = candidate.y - candidate.y;
                     const float dz = candidate.z - ladderPosition.z;
                     if (std::sqrt(dx * dx + dy * dy + dz * dz) < 0.6f)
+#endif
                     {
                         besideLadder = true;
                         break;
@@ -1722,8 +2033,14 @@ Vec3 GrapplingHookRope::getDismountPosition(
                 }
                 if (!besideLadder)
                 {
+#if DEDICATED && !defined(_MSC_VER)
+                    // ELF 0817C804..0817C84F retains Y through the final offset addition.
+                    const Vector current=plus(load(shelf),load(direction));
+                    result=stored(current); result.y=store(add(current.y,wide(_float208)));
+#else
                     result = candidate;
                     result.y += _float208;
+#endif
                     return result;
                 }
             }

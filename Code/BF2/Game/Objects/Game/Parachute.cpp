@@ -3,6 +3,7 @@
 #include "Parachute.h"
 #include "../../../Platform/X87Compat.h"
 #include "../../../Physics/SoldierContactArithmetic.h"
+#include "ExitArithmetic.h"
 
 #include <cmath>
 
@@ -404,6 +405,12 @@ void Parachute::updateAnimationState()
 {
     if (game->queryInterface(IID_IGameServer))
     {
+#if DEDICATED && !defined(_MSC_VER)
+        const Vec3 p = getAbsolutePosition();
+        const bf2x87::Real height=static_cast<IHeightmapCluster*>(heightmapCluster)
+            ->getHeightInWorldCoords(p.x,p.z);
+        setTriggerMessage(exit_arithmetic::parachuteTrigger(p.y,height,m_disableTimer,kOpenAnimationHeight));
+#else
         const Vec3& p = getAbsolutePosition();
         const float clearance = p.y - static_cast<IHeightmapCluster*>(heightmapCluster)
                                             ->getHeightInWorldCoords(p.x, p.z);
@@ -413,14 +420,23 @@ void Parachute::updateAnimationState()
             setTriggerMessage(1);
         else
             setTriggerMessage(2);
+#endif
     }
 
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0819543B..081954AD reloads the active system after every callback.
+    static_cast<anim::IAnimationSystem*>(m_activeAnimationSystem)->clearTriggerMessage(1);
+    static_cast<anim::IAnimationSystem*>(m_activeAnimationSystem)->clearTriggerMessage(2);
+    static_cast<anim::IAnimationSystem*>(m_activeAnimationSystem)->clearTriggerMessage(4);
+    static_cast<anim::IAnimationSystem*>(m_activeAnimationSystem)->setTriggerMessage(static_cast<unsigned int>(m_triggerMessage));
+#else
     anim::IAnimationSystem* const animationSystem =
         static_cast<anim::IAnimationSystem*>(m_activeAnimationSystem);
     animationSystem->clearTriggerMessage(1);
     animationSystem->clearTriggerMessage(2);
     animationSystem->clearTriggerMessage(4);
     animationSystem->setTriggerMessage(static_cast<unsigned int>(m_triggerMessage));
+#endif
 
     for (IObject* child = getChild(); child; child = object_detail::LayoutAccess::sibling(child))
     {

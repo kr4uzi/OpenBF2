@@ -835,7 +835,7 @@ void Engine::feedbackLoop(Vec3 force, const Vec3& direction)
         }
     }
     if (m_template->getEngineType()&4) {
-        if (less(wide(m_input),wide(0)) ? greater(wide(ratio),wide(m_float1C8)) : greater(wide(m_float1C8),wide(ratio)))
+        if (less(wide(m_input),wide(0)) ? greater(wide(m_float1C8),wide(ratio)) : greater(wide(ratio),wide(m_float1C8)))
             m_float1C8=ratio;
     } else {
         const Real n=wide(m_float1D0);

@@ -1,6 +1,7 @@
 // Registers kits for network ids without replicating state; CreateKitEvent carries their creation data.
 
 #include "Networkables.h"
+#include "../../../Physics/StateHistoryArithmetic.h"
 
 #include "../../../Core/Ids.h"       // IID_IBase / io::IID_INetworkable / io::IID_INetworkableObject
 
@@ -126,12 +127,17 @@ unsigned int KitNetworkable::getMinimumBitSize() const
 // the ring over the update count. For a kit m_count never leaves 0 - updateStateMask is empty
 // and nothing else advances the ring - so the first arm always answers. The full body is
 // transcribed anyway because it is what the ELF compiled, 40-byte stride and all.
-float KitNetworkable::getAverageUpdateDeltaTime() const
+io::UpdateInterval KitNetworkable::getAverageUpdateDeltaTime() const
 {
+#if DEDICATED && !defined(_MSC_VER)
+    if (!m_count) return bf2x87::wide(0);
+    return state_history_arithmetic::interval(m_baselines[m_head].time,m_baselines[m_tail].time,static_cast<unsigned>(m_count));
+#else
     if (!m_count)                                    // +0x24 forever 0 here
         return 0.0f;
     return (m_baselines[m_head].time - m_baselines[m_tail].time)     // +0x28 +0x2C, stride 40
            / static_cast<float>(m_count);
+#endif
 }
 
 } // namespace hfe

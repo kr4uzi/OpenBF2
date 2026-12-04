@@ -286,6 +286,11 @@ void backendChecks()
         std::list<ConsoleObject*> bindings{&legacy};
         legacyRegistry.registerConsoleObjects(bindings);
         io::OldConsole old;
+        // ELF 08440A18..08440A5D; dedicated PE 006538A8..006538C2.
+        check(old.handleCommand("quit",out,access)==0 && out=="*** Game will exit! ***",
+              "OldConsole quit keyword text");
+        check(old.handleCommand("exit",out,access)==0 && out=="*** Game will exit! ***",
+              "OldConsole exit keyword text");
         member.converted = nullptr;
         property.active = &receiver;
         check(old.handleCommand("legacy.call value", out, access) == 0 && out == "value" && member.receiver == &receiver,

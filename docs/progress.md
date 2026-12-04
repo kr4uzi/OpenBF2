@@ -8,7 +8,7 @@ Recovered means a source body exists and is tied to the original function, or a 
 
 | Image | Platform | Functions | Recovered body | Deliberate replacement | Compiler-emitted (generated) | Library | Jump stubs (skip) | Stops | Open | Tied / untied | Client review verdicts |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| bf2 | Linux ia-32 | 48,733 | 37,972 | 83 | 4,430 | 3,088 | 3,141 | 19 | 0 | — | — |
+| bf2 | Linux ia-32 | 48,733 | 37,973 | 82 | 4,430 | 3,088 | 3,141 | 19 | 0 | — | — |
 | libaidll.so | Linux ia-32 | 12,170 | 10,961 | 0 | 0 | 1,209 | 0 | 0 | 0 | — | — |
 | BF2.exe | Windows ia-32 | 39,197 | 22,765 | 44 | 10,380 | 3,026 | 0 | 19 | 2,963 | 36,234 / 2,963 | none: 15,487; todo: 17,628; present: 4,398; gap: 710; deliberate: 29; cannot-tell: 258; client-tu: 49; skipped: 638 |
 | RendDX9.dll | Windows ia-32 | 9,762 | 5,680 | 89 | 1,346 | 1,938 | 76 | 3 | 630 | — | — |
@@ -97,10 +97,10 @@ Recorded ledger revisions (generation hashes, not a claim of current-source cove
 
 | Part | Recorded revision |
 | --- | --- |
-| Bot AI | `1e2475eb` |
-| Renderer | `86709cd5` |
+| Bot AI | `ed5f8904` |
+| Renderer | `9ec2419b` |
 | Menu player | unknown |
-| Server network, files, console | `86709cd5` |
+| Server network, files, console | `9ec2419b` |
 | Client program | `e976b82b` |
 
 ## Renderer open rows by attribution

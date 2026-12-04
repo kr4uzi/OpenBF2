@@ -123,7 +123,7 @@
         const Real magnitude=greater(wide(fabsf(spin2)),maxSpin) ? maxSpin : wide(fabsf(spin2));
         Real kept=mul(wide(sign),magnitude);
         Real rpm=mul(rpmFactor,kept);
-        const bool agrees=engine->m_gear<=0 ? lessEqual(rpm,wide(0)) : greaterEqual(rpm,wide(0));
+        const bool agrees=engine->m_gear<=0 ? !greater(rpm,wide(0)) : !less(rpm,wide(0));
         if (!agrees)
         {
             rpm=wide(0);

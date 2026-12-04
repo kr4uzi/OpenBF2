@@ -25,6 +25,7 @@
 #include "../IO/Stream/IStream.h"                // INonlinearStream - the parser's input
 #include "CollisionManager.h"                    // ICollisionManager::drawTriangle/drawLine (debug)
 #include "GeomUtil.h"                            // checkCapsuleEdgesCollision - the capsule query
+#include "../Platform/X87Compat.h"
 
 namespace dice {
 namespace hfe {
@@ -850,7 +851,7 @@ void CollisionMeshTemplate::destroyDebugMeshes(bool)
 }
 
 // Builds wall-edge index pairs for collision layer 1, using the normal-Y threshold.
-// Visits layers 1 and 2 for every valid geometry; degenerate faces use normal Y=1.
+// Visits layer 1 for every valid geometry; degenerate faces use normal Y=1.
 // Preserve the discarded getValidLod call. The manager invokes this only on mesh part 0.
 void CollisionMeshTemplate::buildEdgeInfo()
 {
@@ -858,7 +859,7 @@ void CollisionMeshTemplate::buildEdgeInfo()
     {
         if (!isGeomValid(static_cast<int>(geom)))
             continue;
-        for (int lod = 1; lod <= 2; ++lod)
+        for (int lod = 1; lod <= 1; ++lod)
         {
             if (!isLodValid(static_cast<int>(geom), lod))
                 continue;
@@ -874,6 +875,41 @@ void CollisionMeshTemplate::buildEdgeInfo()
                 const Vec3& p0 = verts[idx[0]];
                 const Vec3& p1 = verts[idx[1]];
                 const Vec3& p2 = verts[idx[2]];
+#if DEDICATED && !defined(_MSC_VER)
+                // ELF 083A0F1F..083A1285: lengths use live differences; the cross
+                // reloads their float copies and retains its own lanes for the norm.
+                using namespace bf2x87;
+                const Real dx=sub(wide(p1.x),wide(p0.x)),dy=sub(wide(p1.y),wide(p0.y)),dz=sub(wide(p1.z),wide(p0.z));
+                const Vec3 e1={store(dx),store(dy),store(dz)};
+                const Real sq1=add(mul(dz,dz),add(mul(dy,dy),mul(dx,dx)));
+                Real len1=squareRoot(sq1);
+                if (isNaN(len1)) len1=wide(::sqrtf(store(sq1)));
+                const Real ex=sub(wide(p2.x),wide(p0.x)),ey=sub(wide(p2.y),wide(p0.y)),ez=sub(wide(p2.z),wide(p0.z));
+                const Vec3 e2={store(ex),store(ey),store(ez)};
+                const Real sq2=add(add(mul(ey,ey),mul(ex,ex)),mul(ez,ez));
+                Real len2=squareRoot(sq2);
+                if (isNaN(len2)) { len1=wide(store(len1)); len2=wide(::sqrtf(store(sq2))); }
+                float ny;
+                if (!greaterEqual(wide(0.000099999997f),len1) && !greaterEqual(wide(0.000099999997f),len2)) {
+                    const Real nx=sub(mul(wide(e1.y),wide(e2.z)),mul(wide(e1.z),wide(e2.y)));
+                    const Real cy=sub(mul(wide(e1.z),wide(e2.x)),mul(wide(e2.z),wide(e1.x)));
+                    const Real nz=sub(mul(wide(e2.y),wide(e1.x)),mul(wide(e2.x),wide(e1.y)));
+                    const Vec3 normal={store(nx),store(cy),store(nz)};
+                    const Real l2=add(mul(nz,nz),add(mul(cy,cy),mul(nx,nx)));
+                    ny=normal.y;
+                    if (!greater(wide(FLT_EPSILON),wide(std::fabs(store(sub(l2,wide(1))))))) {
+                        if (greater(wide(FLT_EPSILON),bf2x87::abs(l2))) ny=0;
+                        else {
+                            Real root=squareRoot(l2);
+                            if (isNaN(root)) root=wide(::sqrtf(store(l2)));
+                            const Real inverse=div(wide(1),root);
+                            store(mul(wide(normal.x),inverse));
+                            ny=store(mul(wide(normal.y),inverse));
+                            store(mul(inverse,wide(normal.z)));
+                        }
+                    }
+                } else { if (!degenerateSeen) degenerateSeen=true; ny=1; }
+#else
                 const float e1x = p1.x - p0.x, e1y = p1.y - p0.y, e1z = p1.z - p0.z;
                 const float e2x = p2.x - p0.x, e2y = p2.y - p0.y, e2z = p2.z - p0.z;
                 const float len1 = sqrtf(e1z * e1z + e1y * e1y + e1x * e1x);
@@ -898,6 +934,7 @@ void CollisionMeshTemplate::buildEdgeInfo()
                     if (!degenerateSeen) degenerateSeen = true;
                     ny = 1.0f;
                 }
+#endif
                 if (lod == 1 && s_edgeMaxNormalY >= fabsf(ny))
                 {
                     addEdgeIndex(static_cast<int>(geom), 1, idx[0]);

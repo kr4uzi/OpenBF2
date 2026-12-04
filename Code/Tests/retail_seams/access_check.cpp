@@ -24,6 +24,8 @@
 #include "wing_state.h"
 #include "spring_state.h"
 #include "vehicle_state.h"
+#include "traversal_state.h"
+#include "../../BF2/Game/Objects/GrapplingHookRopeTemplate.h"
 #include "../../BF2/Game/Objects/LandingGearTemplate.h"
 #include "../../BF2/Game/Objects/RotationalBundleLeaves.h"
 #include "../../BF2/Game/Objects/TemplateLeaves.h"
@@ -31,6 +33,9 @@
 #include "../../BF2/Physics/RotationalPointResponsePhysics.h"
 #include "../../BF2/Physics/CollisionManager.h"
 #include "../../BF2/Physics/ResponsePhysicsManager.h"
+#include "../../BF2/Physics/LatencyCompensation.h"
+#include "../../BF2/Physics/HeightmapClusterEditable.h"
+#include "../../BF2/Game/Utility/Vars.h"
 #include "../../BF2/Physics/MaterialManager.h"
 #include "../../BF2/Physics/Material.h"
 #include "../../BF2/Physics/MMCell.h"
@@ -76,6 +81,8 @@
 #include "../../BF2/Core/System.h"
 #include "../../BF2/Core/EventManager.h"
 #include "../../BF2/Animation/BoneAnimation/AnimationSystem.h"
+#include "../../BF2/Animation/BoneAnimation/RagDoll.h"
+#include "../../BF2/Animation/BoneAnimation/RagDollTemplate.h"
 #include "../../BF2/Game/Objects/Fx/EffectBundleTemplate.h"
 #include "../../BF2/Core/ConsoleObject.h"
 
@@ -229,7 +236,125 @@ int main()
     EventManager* const initialEvents=eventManager;
     eventManager=&events;
     {
+        // ELF 08389150..083895D6: zero-sized cluster visits sector (0,0),
+        // normalized centre maps to sample (1,1); stored height quotient truncates.
+        struct EditableCluster : world::HeightmapClusterEditable {
+            world::IHeightmap* tile;
+            explicit EditableCluster(world::IHeightmap* value) : tile(value) {}
+            world::IHeightmap* getHeightmapInSector(int x,int z) const override
+            { check(x==0 && z==0,"editable cluster sector arguments"); return tile; }
+        };
+        for (int resolution : {8,16}) {
+            world::HeightmapEditable tile;
+            tile.setBitResolution(resolution); tile.setSize(3,3);
+            tile.setScale({1,2,1}); tile.setPos(0,0); tile.createHeightData(0);
+            EditableCluster cluster(&tile);
+            cluster._setHeight(0,0,300);
+            check(tile.getHeightFromGrid(0,0)==150 && tile.getHeightFromGrid(-1,-1)==0,
+                "editable cluster centre height sample and scale");
+            cluster._setHeight(std::numeric_limits<float>::quiet_NaN(),0,12);
+            check(tile.getHeightFromGrid(0,0)==150,"editable cluster unordered coordinate refusal");
+            delete[] terrainEditBuffer(tile);
+        }
+    }
+    {
+        float* debug=Vars::getFloat("phy-latencyComp-debug",-1);
+        float* maximum=Vars::getFloat("phy-latencyComp-max",.3f);
+        const float previousDebug=*debug,previousMaximum=*maximum;
+        const bool enabled=world::LatencyCompensation::m_isEnabled;
+        world::LatencyCompensation::m_isEnabled=false; *debug=.2f; *maximum=.3f;
+        // ELF 0835C5B0..0835C673: debug precedes enabled/null gates and the upper clamp.
+        check(world::LatencyCompensation::getLatency(nullptr)==.2f,"latency debug overrides disabled/null");
+        *debug=-1;
+        check(world::LatencyCompensation::getLatency(nullptr)==0,"latency disabled/null refusal");
+        *debug=std::numeric_limits<float>::quiet_NaN();
+        check(std::isnan(world::LatencyCompensation::getLatency(nullptr)),"latency unordered debug bypasses refusal");
+        *debug=previousDebug; *maximum=previousMaximum; world::LatencyCompensation::m_isEnabled=enabled;
+    }
+    {
+        dice::anim::RagDollTemplate pose;
+        pose.m_particleIndexes[31]=0; pose.m_particleIndexes[1]=1; pose.m_particleIndexes[6]=2;
+        dice::anim::RagDoll body(pose);
+        body.m_particles.emplace_back(Vec3{0,0,0},31,1,.1f);
+        body.m_particles.emplace_back(Vec3{-1,0,0},1,1,.1f);
+        body.m_particles.emplace_back(Vec3{0,1,0},6,1,.1f);
+        // ELF 08345E70: (H6-S) cross (S-H1), normalized, points along negative Z.
+        const Vec3 forward=body.getForward();
+        check(forward.x==0 && forward.y==0 && forward.z==-1,"ragdoll forward cross-product order");
+        // ELF 08341B30: a nonnegative bone receives the supplied force once.
+        body.addForce(31,{2,3,4}); body.addForce(31,{8,9,10});
+        check(body.m_particles[0].m_force.x==2 && body.m_particles[0].m_force.y==3 &&
+            body.m_particles[0].m_force.z==4 && body.m_forceApplied,"ragdoll force one-shot latch");
+    }
+    {
+        struct RopeReplay : world::GrapplingHookRope {
+            explicit RopeReplay(const world::GrapplingHookRopeTemplate* t) : GrapplingHookRope(t) {}
+            ~RopeReplay() { Object::destroy(false); }
+        };
+        world::GrapplingHookRopeTemplate definition;
+        RopeReplay rope(&definition);
+        RopeSimulationState state{};
+        state.particles.resize(2); state.force={1,2,3}; state.awake=true;
+        state.particles[0].m_position={2,3,4}; state.particles[0].m_previousPosition={1,1,1};
+        state.particles[0].m_force={2,3,4}; state.particles[1].m_eventFlag=true;
+        state.particles[1].m_position={8,9,10}; state.particles[1].m_force={4,5,6};
+        state.particles[1].m_previousPosition={5,6,7};
+        setRopeSimulationState(rope,state); ropeDoPhysics(rope);
+        const auto next=ropeSimulationState(rope);
+        // ELF 0817874A..08178759: pinned particles restore their previous position.
+        // ELF 08178765..0817876F: both paths clear force; unhooked damping is one.
+        check(next.particles[0].m_position.x==6 && next.particles[0].m_position.y==10 &&
+            next.particles[0].m_position.z==14 && next.particles[0].m_previousPosition.x==2 &&
+            next.particles[0].m_force.x==0 && next.particles[1].m_position.x==5 &&
+            next.particles[1].m_position.y==6 && next.particles[1].m_position.z==7 &&
+            next.particles[1].m_previousPosition.x==5 && next.particles[1].m_force.x==0,
+            "rope real fixed-step particle and pinned paths");
+    }
+    {
+        struct LadderReplay : world::Ladder {
+            explicit LadderReplay(const world::LadderTemplate* t) : Ladder(t),matrix(Mat4::getIdentity()) {}
+            ~LadderReplay() { Object::destroy(false); }
+            Mat4 matrix;
+            Vec3 position{2,3,4};
+            const Vec3& getAbsolutePosition() const override { return position; }
+            const Mat4& getAbsoluteTransformation() const override { return matrix; }
+        };
+        world::LadderTemplate definition;
+        LadderReplay ladder(&definition); setLadderBounds(ladder,10,13,3);
+        const Vec3 exit=world::LadderContainer::_getExitPosition(&ladder,{5,6,7},world::LadderExitNone);
+        // ELF 0818C240..0818C4D4: even the no-exit case receives the unconditional Y bias.
+        check(exit.x==5 && exit.y==6+1.01f && exit.z==7,"ladder container no-exit Y bias");
+    }
+    {
+        EngineFeedbackFixture fixture;
+        fixture.objectTemplate.setEngineType(4);
+        const float cases[][3]={{0.5f,0.7f,0.7f},{0.5f,0.1f,0.3f},
+            {-0.5f,0.7f,0.3f},{-0.5f,0.1f,0.1f}};
+        for (const auto& c:cases) {
+            setResponseEngineState(fixture.engine,{1,c[0],0,{},false,0,0});
+            auto state=engineControlState(fixture.engine);
+            state.load=0.3f; setEngineControlState(fixture.engine,state);
+            fixture.engine.feedbackLoop({c[1],0,0},{1,0,0});
+            // ELF 082A15CD..082A15E5 / 082A1644..082A1650.
+            check(engineControlState(fixture.engine).load==c[2],"engine feedback minimum/maximum selection");
+        }
+    }
+    {
         PointResponseFixture fixture;
+        ResponseHeightmapFixture terrain;
+        dice::hfe::world::ResponsePhysics terrainResponse;
+        terrainResponse.setObject(&fixture.own);
+        IBase* const previousTerrain=dice::hfe::world::heightmapCluster;
+        dice::hfe::world::heightmapCluster=&terrain;
+        terrain.height=3;
+        fixture.own.position={2,-1,4};
+        terrainResponse.checkVsTerrain(0);
+        dice::hfe::world::heightmapCluster=previousTerrain;
+        // ELF 08369E50: height query and lift precede the zero-vertex return.
+        check(fixture.own.position.y==3 && terrain.queries.size()==1 &&
+            terrain.queries[0].kind==0 && terrain.queries[0].x==2 && terrain.queries[0].z==4,
+            "terrain response heightmap replay lift and zero-vertex exit");
+        fixture.own.position={0,0,0};
         setPhysicsFixToParent(fixture.ownNode,false);
         fixture.mesh.box.m_derivedDataDirty=false;
         fixture.mesh.box.m_size={2,4,6};
@@ -255,6 +380,16 @@ int main()
               fixture.impulse.acceleration.y==5 && fixture.impulse.direction.y==-1 &&
               fixture.impulse.depth==0 && fixture.impulse.ownMaterial==0 && fixture.impulse.otherMaterial==0,
               "point response complete typed collision and impulse graph");
+        for (unsigned cid:{world::CID_SpringTemplate,world::CID_SoldierTemplate}) {
+            fixture.otherTemplate.classId=cid;
+            fixture.otherNode.wakes=fixture.impulse.calls=0;
+            setPointContactState(fixture.response,state);
+            fixture.response.solveImpulse(&fixture.ownNode);
+            // ELF 08363B01..08363B31: class refusals follow contact-depth reset.
+            check(pointContactState(fixture.response).depth==-1 && !fixture.otherNode.wakes &&
+                  !fixture.impulse.calls,"point response template-class early return");
+        }
+        fixture.otherTemplate.classId=0;
         setPhysicsMotion(fixture.ownNode,{{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},true,false});
         physicsUnderWater(fixture.ownNode)=0.25f;
         // ELF 0835FF66 reads the real object's template class in the underwater arm.
@@ -436,9 +571,10 @@ int main()
         setResponseSolveState(mesh,countdown);
         mesh.updateEffect(std::numeric_limits<float>::quiet_NaN());
         countdown=responseSolveState(mesh);
-        // ELF 0836E198..0836E1AC / 0836E1F3..0836E209: unordered expiry clears both records.
-        check(!countdown.first.active && !countdown.second.active && !countdown.first.speedSq &&
-              !countdown.second.speedSq,"mesh effect unordered expiry");
+        // ELF 0836E19A..0836E19E / 0836E1F3..0836E1FB: unordered expiry keeps both records.
+        check(countdown.first.active==2 && countdown.second.active==2 && countdown.first.speedSq==9 &&
+              countdown.second.speedSq==9 && std::isnan(countdown.first.timer) &&
+              std::isnan(countdown.second.timer),"mesh effect unordered expiry");
         world::SpringTemplate objectTemplate;
         world::PhysicsSpring spring(&objectTemplate,nullptr);
         setSpringState(spring,{{1,2,3},{4,5,6},7,8,9});
@@ -684,6 +820,14 @@ int main()
         // ELF 08362862..0836286B loads modifier/accumulation after the callback.
         node.updatePhysics(0);
         check(pointMotion(node).acceleration.y==6.5f,"point gravity callback precedes field loads");
+        // ELF 08362740..083627E9: full reset copies owner position and clears
+        // underwater state; partial reset uses the gravity callback's new modifier.
+        node.PointPhysicsNode::reset(true);
+        state=pointMotion(node);
+        check(state.speed.x==0 && state.acceleration.y==0 && state.underWater==0 &&
+            state.previousPosition.x==object.position.x,"point full reset state and position");
+        node.PointPhysicsNode::reset(false);
+        check(pointMotion(node).acceleration.y==6,"point partial reset gravity callback");
         world::RotationalPointPhysicsNode rotational;
         rotational.setObject(&object);
         setPointMotion(rotational,{{0,0,0},{0,0,0},{0,0,0},{0,0,0},

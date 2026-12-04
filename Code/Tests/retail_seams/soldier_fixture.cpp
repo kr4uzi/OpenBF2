@@ -1,6 +1,11 @@
 // [TEMP] [CHOSEN, not recovered] Real-body access checks; no game startup or sockets.
 #include "soldier_state.h"
 #include "physics_node_fixture.h"
+#include "soldier_tick_state.h"
+#include "effect_bundle_fixture.h"
+#include "callback_boundaries.h"
+#include "../../BF2/Game/Objects/Fx/EffectBundleTemplate.h"
+#include "../../BF2/Game/Objects/PlayerControlObjectTemplate.h"
 #include "../../BF2/Game/Objects/RotationalBundleTemplate.h"
 #include <cmath>
 #include <cstdio>
@@ -10,6 +15,14 @@ using namespace dice::hfe::world;
 namespace {
 int failures;
 void check(bool value,const char* name) { if (!value) { std::fprintf(stderr,"FAIL %s\n",name); ++failures; } }
+struct RechargeControl : PlayerControlObject {
+    explicit RechargeControl(const PlayerControlObjectTemplate* t) : PlayerControlObject(t) {}
+    ~RechargeControl() { Object::destroy(false); }
+    float getSprintFactor() override { return 2.0f; }
+};
+struct ControlUpdateLogicBoundary : CoolingLogicBoundary {
+    bool isServer() const override { return false; }
+};
 }
 int main()
 {
@@ -48,6 +61,24 @@ int main()
     // ELF 0808B555..0808B572: NaN recharge factor skips the update.
     sprint.handleUpdate(false,std::nanf(""),0.2f);
     check(sprint.m_stamina==0.5f,"sprint unordered recharge refusal");
+    // Reuse the real object-manager/culler environment of network_state_fixture.cpp.
+    EffectBundleTemplate anchorTemplate;
+    EffectBundleFixture anchor(&anchorTemplate);
+    PlayerControlObjectTemplate controlTemplate;
+    ControlUpdateLogicBoundary logic;
+    auto* previousLogic=gameLogic;
+    gameLogic=&logic;
+    {
+        RechargeControl control(&controlTemplate);
+        auto& state=controlSprintState(control);
+        state.m_constant0=1; state.m_constant1=2; state.m_stamina=0.5f;
+        state.m_sprintRequested=false; state.m_isSprinting=false;
+        // ELF 0819CE4B passes zero; 0808B555..0808B572 adds dt/recoveryTime.
+        control.handleUpdate(0.25f,0);
+        check(control.getSprintStamina()==0.625f && !control.getIsSprinting(),
+              "idle control with positive sprint factor recharges");
+    }
+    gameLogic=previousLogic;
     std::printf("soldier fixture: %d failures\n",failures);
     return failures?1:0;
 }

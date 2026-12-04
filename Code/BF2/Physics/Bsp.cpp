@@ -14,6 +14,8 @@
 #include "../IO/Stream/IStream.h"
 #include "CollisionGeometry.h"
 #include "GeomUtil.h"
+#include "../Platform/X87Compat.h"
+#include "ResponseArithmetic.h"
 
 namespace dice {
 namespace hfe {
@@ -202,7 +204,23 @@ void BspNode::createChildNodesFromSplitPlane(Bsp& bsp)
     std::vector<Face*> left, right;
     for (unsigned int i = 0; i < static_cast<unsigned int>(faceCount); ++i)
     {
+#if DEDICATED && !defined(_MSC_VER)
+        // ELF 0838DF10..0838DFBB: live vertex differences feed SETBE (zero <= dot).
+        using namespace response_arithmetic;
+        const Face& face=*faces[i];
+        const unsigned short indices[]={face.v0,face.v1,face.v2};
+        unsigned int sides=0;
+        for (int vertex=0;vertex<3;++vertex) {
+            const Vector delta=difference((*bsp.m_buildVertices)[indices[vertex]],planePoint);
+            stored(delta);
+            const Real distance=dot(delta,response_arithmetic::load(planeNormal));
+            const unsigned int side=1+!greater(wide(0),distance);
+            if (vertex && sides!=side) { sides=3; break; }
+            sides=side;
+        }
+#else
         const unsigned int sides = legacyFaceSides(*faces[i], *bsp.m_buildVertices, planePoint, planeNormal);
+#endif
         if (sides & 1) left.push_back(faces[i]);
         if (sides & 2) right.push_back(faces[i]);
     }
@@ -285,21 +303,42 @@ bool BspNode::getCollidingFaces(bool frontFaces) const
 {
     if (faceCount)
     {
-        for (int i = 0; i < faceCount; ++i)
+        for (unsigned int i = 0; i < static_cast<unsigned int>(faceCount); ++i)
         {
             Face* f = faces[i];
             if (f->lastQueryStamp == s_legacyStamp)
                 continue;
             f->lastQueryStamp = s_legacyStamp;
+#if DEDICATED && !defined(_MSC_VER)
+            // ELF 0838EA04..0838EA48: dot is tested without a binary32 store.
+            using namespace bf2x87;
+            const Real dot=add(add(mul(wide(s_legacyDir.y),wide(f->normal.y)),
+                mul(wide(s_legacyDir.x),wide(f->normal.x))),mul(wide(s_legacyDir.z),wide(f->normal.z)));
+            if (!lessEqual(dot,wide(0)) || !greaterEqual(dot,wide(0))) {
+                if (frontFaces!=greater(dot,wide(0))) s_legacyResult->push_back(f);
+            }
+#else
             const float dot = s_legacyDir.y * f->normal.y + s_legacyDir.x * f->normal.x
                             + s_legacyDir.z * f->normal.z;
             if (dot != 0.0f && frontFaces != (dot > 0.0f))
                 s_legacyResult->push_back(f);
+#endif
         }
         return true;
     }
 
     // side of p0 (bit 1) / p1 (bit 2): equal sides -> that side only, else both (3)
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0838E8E9..0838E980: live differences and dots; SETBE includes unordered.
+    using namespace bf2x87;
+    const auto side=[&](const Vec3& p) {
+        const Real x=sub(wide(p.x),wide(planePoint.x)),y=sub(wide(p.y),wide(planePoint.y)),z=sub(wide(p.z),wide(planePoint.z));
+        store(x); store(y); store(z);
+        return !greater(wide(0),add(add(mul(y,wide(planeNormal.y)),mul(x,wide(planeNormal.x))),mul(z,wide(planeNormal.z))));
+    };
+    const int first=side(*s_legacyP0)+1,second=side(*s_legacyP1)+1;
+    int sides=first==second ? first : 3;
+#else
     const float s0 = (s_legacyP0->y - planePoint.y) * planeNormal.y
                    + (s_legacyP0->x - planePoint.x) * planeNormal.x
                    + (s_legacyP0->z - planePoint.z) * planeNormal.z;
@@ -309,6 +348,7 @@ bool BspNode::getCollidingFaces(bool frontFaces) const
     int sides = 3;
     if ((s0 >= 0.0f) + 1 == (s1 >= 0.0f) + 1)
         sides = (s0 >= 0.0f) + 1;
+#endif
     bool found = false;
     if ((sides & 1) && childNode1)
         found = childNode1->getCollidingFaces(frontFaces);
@@ -329,14 +369,31 @@ bool BspNode::getCollidingFacesInsideCapsule() const
             if (face->lastQueryStamp == s_legacyStamp)
                 continue;
             face->lastQueryStamp = s_legacyStamp;
+#if DEDICATED && !defined(_MSC_VER)
+            // ELF 0838F2A4..0838F2CD: JB accepts an unordered facing dot.
+            using namespace response_arithmetic;
+            if (!greaterEqual(dot(response_arithmetic::load(s_legacyDir),response_arithmetic::load(face->normal)),wide(0)))
+                s_legacyResult->push_back(face);
+#else
             const float dot = s_legacyDir.y * face->normal.y + s_legacyDir.x * face->normal.x
                             + s_legacyDir.z * face->normal.z;
             if (dot < 0.0f)
                 s_legacyResult->push_back(face);
+#endif
         }
         return true; // A leaf reports true even if no face passed its facing/stamp tests.
     }
 
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0838F156..0838F213: first absolute-distance test spills, second stays live.
+    using namespace response_arithmetic;
+    const Vector first=difference(*s_legacyP0,planePoint),second=difference(*s_legacyP1,planePoint);
+    stored(first); stored(second);
+    const Real s0=dot(first,response_arithmetic::load(planeNormal)),s1=dot(second,response_arithmetic::load(planeNormal));
+    const bool overlaps=greaterEqual(wide(s_legacyRadius),wide(std::fabs(store(s0)))) ||
+        greaterEqual(wide(s_legacyRadius),bf2x87::abs(s1));
+    if (overlaps)
+#else
     const float s0 = (s_legacyP0->y - planePoint.y) * planeNormal.y
                    + (s_legacyP0->x - planePoint.x) * planeNormal.x
                    + (s_legacyP0->z - planePoint.z) * planeNormal.z;
@@ -344,6 +401,7 @@ bool BspNode::getCollidingFacesInsideCapsule() const
                    + (s_legacyP1->x - planePoint.x) * planeNormal.x
                    + (s_legacyP1->z - planePoint.z) * planeNormal.z;
     if (std::fabs(s0) <= s_legacyRadius || std::fabs(s1) <= s_legacyRadius)
+#endif
     {
         bool found = false;
         if (childNode1)
@@ -354,7 +412,11 @@ bool BspNode::getCollidingFacesInsideCapsule() const
     }
     // Retail quirk: a crossing segment with both endpoints outside the radius still chooses
     // only child 1. Do not replace this with a geometric segment/plane intersection test.
+#if DEDICATED && !defined(_MSC_VER)
+    const BspNode* child=(greater(wide(0),s0) || greater(wide(0),s1)) ? childNode1 : childNode2;
+#else
     const BspNode* child = (s0 < 0.0f || s1 < 0.0f) ? childNode1 : childNode2;
+#endif
     return child ? child->getCollidingFacesInsideCapsule() : false;
 }
 
@@ -370,20 +432,40 @@ bool BspNode::getCollidingFacesInsideSphere() const
             if (face->lastQueryStamp == s_legacyStamp)
                 continue;
             face->lastQueryStamp = s_legacyStamp;
+#if DEDICATED && !defined(_MSC_VER)
+            // ELF 0838F0C4..0838F0ED: live facing dot, unordered accepted.
+            using namespace response_arithmetic;
+            if (!greaterEqual(dot(response_arithmetic::load(s_legacyDir),response_arithmetic::load(face->normal)),wide(0)))
+                s_legacyResult->push_back(face);
+#else
             const float dot = s_legacyDir.y * face->normal.y + s_legacyDir.x * face->normal.x
                             + s_legacyDir.z * face->normal.z;
             if (!(dot >= 0.0f))
                 s_legacyResult->push_back(face);
+#endif
         }
         return true;
     }
 
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0838EFD6..0838F08E: absolute-distance test spills; side test stays live.
+    using namespace response_arithmetic;
+    const Vector delta=difference(*s_legacyP0,planePoint);
+    stored(delta);
+    const Real distance=dot(delta,response_arithmetic::load(planeNormal));
+    if (!greaterEqual(wide(s_legacyRadius),wide(std::fabs(store(distance)))))
+#else
     const float distance = (s_legacyP0->y - planePoint.y) * planeNormal.y
                          + (s_legacyP0->x - planePoint.x) * planeNormal.x
                          + (s_legacyP0->z - planePoint.z) * planeNormal.z;
     if (!(s_legacyRadius >= std::fabs(distance)))
+#endif
     {
+#if DEDICATED && !defined(_MSC_VER)
+        const BspNode* child=greater(wide(0),distance) ? childNode1 : childNode2;
+#else
         const BspNode* child = distance < 0.0f ? childNode1 : childNode2;
+#endif
         return child ? child->getCollidingFacesInsideSphere() : false;
     }
     bool found = false;

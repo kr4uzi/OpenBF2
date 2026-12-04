@@ -74,6 +74,12 @@ No player action, map or mode is established as a production trigger for these t
 entries. They require an already prepared shared query context if called directly.
 The Windows client callers for these two legacy entries have not been established.
 
+`BspBuilder::build2` (`0x08391DF0`) likewise has no dedicated entry: its only code references
+are the recursive calls at `0x0839270D` and `0x08392726`, with no immediate address load or
+entry pointer in allocated non-executable ELF sections. The constructor calls `build` at
+`0x08390945`; the source's private nonvirtual `build2` also has only self-calls. This establishes
+dedicated unreachability, not arithmetic equality for a direct tool invocation.
+
 Material-pair scripts bind sounds through MaterialManager and IMMCell on both images.
 Collision response and impulse effects query cached sounds on the server as well as
 the client; the dedicated backend is silent. On the client, projectile impacts and

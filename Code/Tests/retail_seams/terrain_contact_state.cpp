@@ -10,6 +10,13 @@ void TerrainContactFixture::setQueryState(int x,int z,const dice::hfe::Vec3& sca
 }
 int TerrainContactFixture::getHeightFromGrid(int x,int z) const
 { return sample ? sample(context,x,z) : Heightmap::getHeightFromGrid(x,z); }
+void TerrainContactFixture::setRaySlopes(float dzdx,float dxdz,float dydx,float dydz,
+                                       bool zeroX,bool zeroZ)
+{
+    m_rayDzOverDx=dzdx; m_rayDxOverDz=dxdz;
+    m_rayDyOverDx=dydx; m_rayDyOverDz=dydz;
+    m_rayZeroDeltaX=zeroX; m_rayZeroDeltaZ=zeroZ;
+}
 unsigned char TerrainContactFixture::getMaterialFromGrid(int x,int z) const
 { return material ? material(context,x,z) : Heightmap::getMaterialFromGrid(x,z); }
 }

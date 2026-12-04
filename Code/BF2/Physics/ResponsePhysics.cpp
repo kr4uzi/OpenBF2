@@ -158,7 +158,7 @@ void ResponsePhysics::updateEffect(float dt)
         const Real step=m_contacts.empty() ? mul(wide(dt),wide(4)) : wide(dt);
         const Real next=sub(wide(record->timer),step);
         record->timer=store(next);
-        if (!greater(next,wide(0))) { record->speedSq=0; record->active=0; }
+        if (greaterEqual(wide(0),next)) { record->speedSq=0; record->active=0; }
     }
 #else
     if (m_effect0.timer > 0.0f)

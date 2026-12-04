@@ -11,6 +11,7 @@ RETAIL_MEMBER(ControlUnmannedTick,PlayerControlObject,unsigned int,m_unmannedInp
 RETAIL_MEMBER(ControlOccupant,PlayerControlObject,int*,m_occupyingPlayer)
 RETAIL_MEMBER(ControlObstruction,PlayerControlObject,float,m_listener3DObstruction)
 RETAIL_MEMBER(ControlTimeout,PlayerControlObject,float,m_handleUpdateTimeout)
+RETAIL_MEMBER(ControlSprint,PlayerControlObject,SprintState,m_sprintState)
 RETAIL_MEMBER(ControlUnmannedEnabled,PlayerControlObject,bool,m_giveUnmannedInput)
 RETAIL_MEMBER(ControlAmbient,PlayerControlObject,void*,m_ambientSoundFromTemplate)
 RETAIL_MEMBER(ControlDamaged,PlayerControlObject,void*,m_ambientDamagedSoundFromTemplate)
@@ -38,6 +39,7 @@ unsigned& controlUnmannedTick(PlayerControlObject& n) { return n.*member(Control
 int*& controlOccupyingPlayer(PlayerControlObject& n) { return n.*member(ControlOccupant{}); }
 float& controlListenerObstruction(PlayerControlObject& n) { return n.*member(ControlObstruction{}); }
 float& controlUpdateTimeout(PlayerControlObject& n) { return n.*member(ControlTimeout{}); }
+SprintState& controlSprintState(PlayerControlObject& n) { return n.*member(ControlSprint{}); }
 bool& controlUnmannedInputEnabled(PlayerControlObject& n) { return n.*member(ControlUnmannedEnabled{}); }
 void*& controlAmbientSound(PlayerControlObject& n) { return n.*member(ControlAmbient{}); }
 void*& controlDamagedSound(PlayerControlObject& n) { return n.*member(ControlDamaged{}); }

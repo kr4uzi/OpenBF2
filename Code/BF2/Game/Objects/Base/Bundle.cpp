@@ -9,6 +9,7 @@
 #include "../../../Physics/CollisionManager.h"
 #include "../../../Physics/ICollisionMesh.h"
 #include "../../../Physics/IPhysicsNode.h"
+#include "../../../Physics/ResponseArithmetic.h"
 #include "../GameLogicComp/IArmorGLComp.h"
 #if !DEDICATED
 #include "../../Main/Game.h"
@@ -231,6 +232,24 @@ void Bundle::handleMessage(TemplateMessage message, IPlayer* player, bool flag)
             {
                 parent->removeChild(this);
 
+#if DEDICATED && !defined(_MSC_VER)
+                // ELF 081D7680..081D78DA: double radius spills across the position call;
+                // differences stay live through the norm, but normalization scales saved lanes.
+                using namespace response_arithmetic;
+                const Real radius=wide(getRootParent(parent)->getPhysicBoundingRadius());
+                const float doubled=store(add(radius,radius));
+                const Vec3& position=getAbsolutePosition();
+                Vec3 launch{position.x,store(add(wide(doubled),wide(position.y))),position.z};
+                const Vec3& rootPosition=getRootParent(parent)->getAbsolutePosition();
+                const Vector delta=difference(launch,rootPosition);
+                launch=stored(delta);
+                const Real length=squaredXYZ(delta);
+                if (!less(wide(std::fabs(store(sub(length,wide(1))))),wide(FLT_EPSILON))) {
+                    if (less(bf2x87::abs(length),wide(FLT_EPSILON))) launch={0,0,0};
+                    else launch=stored(times(load(launch),div(wide(1),root(length))));
+                }
+                launch=stored(times(load(launch),wide(10)));
+#else
                 const float radius =
                     getRootParent(parent)->getPhysicBoundingRadius();
 
@@ -246,6 +265,7 @@ void Bundle::handleMessage(TemplateMessage message, IPlayer* player, bool flag)
                 launch.x *= 10.0f;
                 launch.y *= 10.0f;
                 launch.z *= 10.0f;
+#endif
 
                 if (m_physicsNode)
                     static_cast<IPhysicsNode*>(m_physicsNode)->getIsMobile();

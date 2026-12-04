@@ -25,6 +25,7 @@
 #include "../IO/Stream/IStream.h"
 #include "Heightmap.h"
 #include "HeightmapEditable.h"
+#include "../Platform/X87Compat.h"
 
 namespace dice {
 namespace hfe {
@@ -302,6 +303,30 @@ void HeightmapClusterEditable::_setHeight(float x, float z, float height)
             const Vec3 scale = tile->getScale();
             int sizeX, sizeZ;
             tile->getSize(sizeX, sizeZ);
+#if DEDICATED && !defined(_MSC_VER)
+            // ELF 08389221..083895D6: dimensions spill before truncation;
+            // fractions remain live through bounds tests and the first FLOOR.
+            using namespace bf2x87;
+            const int cellsX=lowWord(static_cast<std::int64_t>(sizeX)-1);
+            const int cellsZ=lowWord(static_cast<std::int64_t>(sizeZ)-1);
+            const int width=toIntTruncate(wide(store(mul(wide(static_cast<float>(cellsX)),wide(scale.x)))));
+            const int depth=toIntTruncate(wide(store(mul(wide(static_cast<float>(cellsZ)),wide(scale.z)))));
+            int posX,posZ; tile->getPos(posX,posZ);
+            const Real u=div(sub(add(wide(static_cast<float>(width/2)),wide(x)),wide(static_cast<float>(posX))),wide(static_cast<float>(width)));
+            const Real v=div(sub(add(wide(static_cast<float>(depth/2)),wide(z)),wide(static_cast<float>(posZ))),wide(static_cast<float>(depth)));
+            if (greaterEqual(u,wide(0)) && lessEqual(u,wide(1)) && greaterEqual(v,wide(0)) && lessEqual(v,wide(1))) {
+                const float savedU=store(u);
+                const int row=toIntTruncate(wide(static_cast<float>(std::floor(storeDouble(add(mul(wide(static_cast<float>(cellsZ)),v),wide(0.5f)))))));
+                const int column=toIntTruncate(wide(static_cast<float>(std::floor(storeDouble(add(mul(wide(static_cast<float>(cellsX)),wide(savedU)),wide(0.5f)))))));
+                const int index=lowWord(static_cast<std::int64_t>(column)+static_cast<std::int64_t>(sizeX)*row);
+                if (tile->m_bitResolution==8)
+                    static_cast<unsigned char*>(tile->m_heightData)[index]=static_cast<unsigned char>(toIntTruncate(wide(store(div(wide(height),wide(scale.y))))));
+                else if (tile->m_bitResolution==16)
+                    static_cast<unsigned short*>(tile->m_heightData)[index]=static_cast<unsigned short>(toIntTruncate(wide(store(div(wide(height),wide(scale.y))))));
+                else Debug(DEBUGTYPE_6,"Physics/HeightmapClusterEditable.cpp",445,__FUNCTION__)
+                    << "Heightmap bit depth of " << tile->m_bitResolution << " is not supported.";
+            }
+#else
             const int width = static_cast<int>(static_cast<float>(sizeX - 1) * scale.x);
             const int depth = static_cast<int>(static_cast<float>(sizeZ - 1) * scale.z);
             const int halfWidth = width / 2;
@@ -330,6 +355,7 @@ void HeightmapClusterEditable::_setHeight(float x, float z, float height)
                     Debug(DEBUGTYPE_6, "Physics/HeightmapClusterEditable.cpp", 445, __FUNCTION__)
                         << "Heightmap bit depth of " << tile->m_bitResolution << " is not supported.";
             }
+#endif
         }
     }
 }

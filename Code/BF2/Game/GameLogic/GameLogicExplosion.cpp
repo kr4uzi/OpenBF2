@@ -804,7 +804,11 @@ bool GameLogicExplosion::serverHandleExplosion(
         queryProjectile = projectileFromObject(sourceProjectile);
 
     if (queryProjectile
+#if DEDICATED && !defined(_MSC_VER)
+        && LatencyCompensation::getLatencyLive(queryProjectile->getPlayer()) > bf2x87::wide(0))
+#else
         && LatencyCompensation::getLatency(queryProjectile->getPlayer()) > 0.0f)
+#endif
     {
         objectManager->getObjectsFromGridWithLatency(position, radius, objects, &rootsOnly);
     }

@@ -45,11 +45,31 @@ Mat4 Mat4::operator*(const Mat4& rhs) const
     {
         for (int column = 0; column != 4; ++column)
         {
+#if DEDICATED && !defined(_MSC_VER)
+            // bf2 083B5460..083B57A3; libaidll 00498D50..004990C2.
+            using namespace bf2x87;
+            const Real a=mul(wide(m[row*4]),wide(rhs.m[column]));
+            const Real b=mul(wide(m[row*4+1]),wide(rhs.m[4+column]));
+            const Real c=mul(wide(m[row*4+2]),wide(rhs.m[8+column]));
+            const Real d=mul(wide(m[row*4+3]),wide(rhs.m[12+column]));
+            if (row==0 && column==3) {
+                // The first result in the last column alone spills at every step.
+                const float first=store(a);
+                const float second=store(add(b,wide(first)));
+                const float third=store(add(c,wide(second)));
+                result.m[column*4+row]=store(add(d,wide(third)));
+            } else {
+                const Real first=row==1 ? add(a,b) : add(b,a);
+                const Real second=row==1 ? add(first,c) : add(c,first);
+                result.m[column*4+row]=store(row==1 ? add(second,d) : add(d,second));
+            }
+#else
             result.m[column * 4 + row] =
                 m[row * 4]     * rhs.m[column] +
                 m[row * 4 + 1] * rhs.m[4 + column] +
                 m[row * 4 + 2] * rhs.m[8 + column] +
                 m[row * 4 + 3] * rhs.m[12 + column];
+#endif
         }
     }
     return result;
@@ -236,6 +256,22 @@ const Mat4& Mat4::getTexScaleBias()
 int calcProjectionMatrix(Mat4& m, float fov, float aspectScale,
                          float nearDistance, float farDistance)
 {
+#if DEDICATED && !defined(_MSC_VER)
+    // bf2 083B6FB0..083B7158; libaidll 0049AA60..0049AC0F.
+    using namespace bf2x87;
+    const float distance=store(sub(wide(farDistance),wide(nearDistance)));
+    if (less(wide(distance),wide(FLT_EPSILON))) return -20000;
+    const float half=store(mul(wide(fov),wide(0.5f)));
+    const float sine=::sinf(half);
+    const Real cosine=wide(::cosf(half));
+    const Real depth=div(wide(farDistance),wide(distance));
+    const Real cotangent=div(cosine,wide(sine));
+    const Real x=mul(cotangent,wide(aspectScale));
+    const Real z=depth==wide(1) ? -wide(nearDistance) : mul(-depth,wide(nearDistance));
+    store(x); store(cotangent); store(depth); store(z);
+    m=Mat4{{store(x),0,0,0,0,store(cotangent),0,0,0,0,store(depth),1,0,0,store(z),0}};
+    return 0;
+#else
     const float distance = farDistance - nearDistance;
     if (distance < FLT_EPSILON)
         return -20000;
@@ -261,6 +297,7 @@ int calcProjectionMatrix(Mat4& m, float fov, float aspectScale,
                   0.0f, 0.0f, -depth * nearDistance, 0.0f}};
     }
     return 0;
+#endif
 }
 
 // ELF 0x49AC20; bf2 0x83B7160.
@@ -268,6 +305,30 @@ int calcProjectionMatrix(Mat4& m, float fov, float aspectScale,
 Mat4& calcRotationMatrixFromAllVectors(Mat4& m, const Vec3& forward, const Vec3& up,
                                        const Vec3& right, const Vec3& eye)
 {
+#if DEDICATED && !defined(_MSC_VER)
+    // bf2 083B7160..083B722D; libaidll 0049AC20..0049ACFD.
+    using namespace bf2x87;
+    const auto offset=[&](const Vec3& axis) {
+        const Real sum=add(add(mul(wide(eye.y),wide(axis.y)),mul(wide(eye.x),wide(axis.x))),
+            mul(wide(eye.z),wide(axis.z)));
+#if defined(BF2X87_NATIVE_EXTENDED)
+        volatile Real value=-sum;
+        return Real(value);
+#else
+        return -sum;
+#endif
+    };
+    m.m[0]=right.x; m.m[4]=right.y; m.m[8]=right.z;
+    m.m[12]=store(offset(right));
+    m.m[1]=up.x; m.m[5]=up.y; m.m[9]=up.z;
+    m.m[13]=store(offset(up));
+    m.m[2]=forward.x; m.m[6]=forward.y; m.m[10]=forward.z;
+    const Real z=offset(forward);
+    m.m[3]=m.m[7]=m.m[11]=0;
+    m.m[15]=1;
+    m.m[14]=store(z);
+    return m;
+#else
     m.m[0] = right.x;
     m.m[4] = right.y;
     m.m[8] = right.z;
@@ -284,6 +345,7 @@ Mat4& calcRotationMatrixFromAllVectors(Mat4& m, const Vec3& forward, const Vec3&
     m.m[15] = 1.0f;
     m.m[14] = z;
     return m;
+#endif
 }
 
 namespace {
@@ -313,10 +375,19 @@ Rotation3 multiply(const Rotation3& lhs, const Rotation3& rhs)
     {
         for (int column = 0; column != 3; ++column)
         {
+#if DEDICATED && !defined(_MSC_VER)
+            // bf2 083B5240; libaidll 00498AF0: the first two products add Y then X.
+            using namespace bf2x87;
+            result.m[row*3+column]=store(add(add(
+                mul(wide(lhs.m[row*3+1]),wide(rhs.m[3+column])),
+                mul(wide(lhs.m[row*3]),wide(rhs.m[column]))),
+                mul(wide(lhs.m[row*3+2]),wide(rhs.m[6+column]))));
+#else
             result.m[row * 3 + column] =
                 lhs.m[row * 3 + 0] * rhs.m[0 * 3 + column] +
                 lhs.m[row * 3 + 1] * rhs.m[1 * 3 + column] +
                 lhs.m[row * 3 + 2] * rhs.m[2 * 3 + column];
+#endif
         }
     }
     return result;
@@ -411,6 +482,35 @@ void setRotationZXY(Mat4& matrix, float zDegrees, float xDegrees, float yDegrees
 // BF2Audio.dll 0x1000E0A0.
 void getRotationZXY(const Mat4& matrix, float& zDegrees, float& xDegrees, float& yDegrees)
 {
+#if DEDICATED && !defined(_MSC_VER)
+    // bf2 083B6980..083B6C26; libaidll 0049A380..0049A646.
+    using namespace bf2x87;
+    const auto direction=[](float a,float b) {
+        return !less(wide(std::fabs(a)),wide(FLT_EPSILON))
+            || !less(wide(std::fabs(b)),wide(FLT_EPSILON));
+    };
+    const auto angle=[](float y,float x,bool negative) {
+        Real value=wide(atan2f(y,x));
+        if (negative) value=-value;
+        return store(mul(value,wide(s_radiansToDegrees)));
+    };
+    const Real sine=wide(matrix.m[9]);
+    if (!greater(wide(1),sine)) {
+        zDegrees=direction(matrix.m[2],matrix.m[0]) ? angle(matrix.m[2],matrix.m[0],false) : 0;
+        xDegrees=90; yDegrees=0;
+    } else if (!greater(sine,wide(-1))) {
+        zDegrees=direction(matrix.m[2],matrix.m[0]) ? angle(matrix.m[2],matrix.m[0],true) : 0;
+        xDegrees=-90; yDegrees=0;
+    } else {
+        zDegrees=direction(matrix.m[1],matrix.m[5]) ? angle(-matrix.m[1],matrix.m[5],false) : 0;
+        // Reload after the Z store: the outputs may alias the source matrix.
+        Real argument=wide(matrix.m[9]);
+        if (greater(wide(-1),argument)) argument=wide(-1);
+        else if (greater(argument,wide(1))) argument=wide(1);
+        xDegrees=store(mul(wide(asinf(store(argument))),wide(s_radiansToDegrees)));
+        yDegrees=direction(matrix.m[8],matrix.m[10]) ? angle(-matrix.m[8],matrix.m[10],false) : 0;
+    }
+#else
     const float sineX = matrix.m[9];
 
     if (sineX >= 1.0f)
@@ -440,6 +540,7 @@ void getRotationZXY(const Mat4& matrix, float& zDegrees, float& xDegrees, float&
     yDegrees = hasDirection(matrix.m[8], matrix.m[10])
         ? atan2f(-matrix.m[8], matrix.m[10]) * s_radiansToDegrees
         : 0.0f;
+#endif
 }
 
 
@@ -603,6 +704,73 @@ std::ostream& operator<<(std::ostream& out, const Mat4& m)
 // BF2Audio.dll 0x1000EF60.
 void calcLookAtMatrix(Mat4& m, const Vec3& eye, const Vec3& target, const Vec3& up)
 {
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 083B7230..083B75C8 / AI 0049AD00..0049B0CD: live forward
+    // products feed the dot and first cross; the second cross retains forward X.
+    using namespace bf2x87;
+    m=Mat4::getIdentity();
+    const Real fy=sub(wide(target.y),wide(eye.y)),fz=sub(wide(target.z),wide(eye.z)),fx=sub(wide(target.x),wide(eye.x));
+    store(fx); store(fy); store(fz);
+    m.m[8]=store(fx); m.m[9]=store(fy); m.m[10]=store(fz);
+    const Real square=add(mul(fz,fz),add(mul(fy,fy),mul(fx,fx)));
+    const auto root=[](Real value) {
+        const Real result=squareRoot(value);
+        return isNaN(result) ? wide(::sqrtf(store(value))) : result;
+    };
+    const Real length=root(square),epsilon=wide(FLT_EPSILON);
+    if (greater(epsilon,length)) { m=Mat4::getIdentity(); return; }
+    const Real inverse=div(wide(1),length);
+    Real forwardX=mul(wide(m.m[8]),inverse);
+    const Real forwardY=mul(wide(m.m[9]),inverse),forwardZ=mul(inverse,wide(m.m[10]));
+    m.m[8]=store(forwardX); m.m[9]=store(forwardY); m.m[10]=store(forwardZ);
+    const Real dot=add(add(mul(forwardY,wide(up.y)),mul(forwardX,wide(up.x))),mul(forwardZ,wide(up.z)));
+    if (greater(epsilon,bf2x87::abs(sub(dot,wide(1)))) ||
+        greater(epsilon,bf2x87::abs(add(dot,wide(1))))) return;
+    const Real rx=sub(mul(wide(up.y),forwardZ),mul(wide(up.z),forwardY));
+    m.m[0]=store(rx);
+    const Real ry=sub(mul(wide(up.z),forwardX),mul(forwardZ,wide(up.x)));
+    m.m[1]=store(ry);
+    const Real rz=sub(mul(forwardY,wide(up.x)),mul(wide(up.y),forwardX));
+    m.m[2]=store(rz);
+    const Real rightSquare=add(add(mul(ry,ry),mul(rx,rx)),mul(rz,rz));
+    if (!greater(epsilon,bf2x87::abs(sub(rightSquare,wide(1))))) {
+        if (greater(epsilon,bf2x87::abs(rightSquare))) m.m[0]=m.m[1]=m.m[2]=0;
+        else {
+            Real denominator=squareRoot(rightSquare);
+            if (isNaN(denominator)) {
+                forwardX=wide(m.m[8]);
+                denominator=wide(::sqrtf(store(rightSquare)));
+            }
+            const Real k=div(wide(1),denominator);
+            m.m[0]=store(mul(wide(m.m[0]),k));
+            m.m[1]=store(mul(wide(m.m[1]),k)); m.m[2]=store(mul(k,wide(m.m[2])));
+        }
+    }
+    const Real ux=sub(mul(wide(m.m[9]),wide(m.m[2])),mul(wide(m.m[1]),wide(m.m[10])));
+    const Real uy=sub(mul(wide(m.m[0]),wide(m.m[10])),mul(wide(m.m[2]),forwardX));
+    m.m[4]=store(ux); m.m[5]=store(uy);
+    const Real uz=sub(mul(forwardX,wide(m.m[1])),mul(wide(m.m[9]),wide(m.m[0])));
+    m.m[6]=store(uz);
+    const Real upSquare=add(add(mul(ux,ux),mul(uy,uy)),mul(uz,uz));
+#if defined(BF2_IMAGE_AIDLL)
+    // AI 0049AF8A..0049AFB5: live difference, stored magnitude test.
+    const Real difference=sub(upSquare,wide(1));
+    const Real magnitude=wide(store(upSquare));
+#else
+    // Server 083B748F..083B74BA: stored difference, live magnitude test.
+    const Real difference=wide(store(sub(upSquare,wide(1))));
+    const Real magnitude=upSquare;
+#endif
+    if (!greater(epsilon,bf2x87::abs(difference))) {
+        if (greater(epsilon,bf2x87::abs(magnitude))) m.m[4]=m.m[5]=m.m[6]=0;
+        else {
+            const Real k=div(wide(1),root(upSquare));
+            m.m[4]=store(mul(wide(m.m[4]),k));
+            m.m[5]=store(mul(wide(m.m[5]),k)); m.m[6]=store(mul(k,wide(m.m[6])));
+        }
+    }
+    m.m[12]=eye.x; m.m[13]=eye.y; m.m[14]=eye.z;
+#else
     float* f = m.m;
     for (int i = 0; i < 16; ++i)
         f[i] = 0.0f;
@@ -669,6 +837,7 @@ void calcLookAtMatrix(Mat4& m, const Vec3& eye, const Vec3& target, const Vec3& 
             f[i] = 0.0f;
         f[0] = 1.0f; f[5] = 1.0f; f[10] = 1.0f; f[15] = 1.0f;
     }
+#endif
 }
 
 } // namespace hfe

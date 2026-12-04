@@ -5,7 +5,42 @@
 #include "response_state.h"
 #include "../../BF2/Game/Objects/Object.h"
 #include "../../BF2/Game/Objects/ObjectLayoutAccess.h"
+#include "../../BF2/Game/Objects/Game/Engine.h"
+namespace dice { namespace hfe { namespace world { extern IBase* heightmapCluster; } } }
 namespace retail_seam {
+struct ResponseReplayTemplate : dice::hfe::world::SimpleObjectTemplate {
+    unsigned classId=0;
+    unsigned getClassID() const override { return classId ? classId : SimpleObjectTemplate::getClassID(); }
+};
+struct EngineReplay : dice::hfe::world::Engine {
+    explicit EngineReplay(const dice::hfe::world::EngineTemplate* t) : Engine(t) {}
+    ~EngineReplay() { Object::destroy(false); }
+    float ratio=1,torque=1;
+    float getCurrentRatio() const override { return ratio; }
+    float getCurrentTorque() const override { return torque; }
+};
+struct EngineFeedbackFixture {
+    dice::hfe::world::EngineTemplate objectTemplate;
+    EngineReplay engine;
+    EngineFeedbackFixture() : engine(&objectTemplate) {}
+};
+// Only the terrain queries consumed by ResponsePhysics::checkVsTerrain are modelled.
+struct ResponseHeightmapFixture : dice::hfe::world::HeightmapCluster {
+    struct Query { int kind; float x,z; };
+    mutable std::vector<Query> queries;
+    float height=0,water=-100;
+    dice::hfe::Vec3 normal{0,1,0};
+    unsigned char material=0;
+    dice::hfe::world::TerrainContactHeight getHeightInWorldCoords(const dice::hfe::Vec3& p) const override
+    { queries.push_back({0,p.x,p.z}); return height; }
+    dice::hfe::world::TerrainContactHeight getHeightInWorldCoords(float x,float z) const override
+    { queries.push_back({0,x,z}); return height; }
+    dice::hfe::world::TerrainContactHeight getHeightAndNormalInWorldCoords(float x,float z,
+        dice::hfe::Vec3& n,unsigned char& m) const override
+    { queries.push_back({1,x,z}); n=normal; m=material; return height; }
+    float getWaterLevelInWorldCoords(float x,float z) const override
+    { queries.push_back({2,x,z}); return water; }
+};
 struct ResponseReplayObject : dice::hfe::world::Object {
     explicit ResponseReplayObject(const dice::hfe::world::IObjectTemplate*);
     ~ResponseReplayObject();
@@ -43,11 +78,15 @@ struct ResponseReplayImpulse : dice::hfe::world::StaticResponsePhysics {
     void impulseOn(const dice::hfe::Vec3&,const dice::hfe::Vec3&,
         const dice::hfe::Vec3&,float,int,int) override;
 };
+// Empty LOD-1 mesh exercises the terrain lift before the vertex-count early return.
+struct ResponseTerrainMesh : PhysicsBoxFixture {
+    unsigned getVertexCount(int lod) override { return lod==1 ? 0 : PhysicsBoxFixture::getVertexCount(lod); }
+};
 struct PointResponseFixture {
-    dice::hfe::world::SimpleObjectTemplate ownTemplate,otherTemplate;
+    ResponseReplayTemplate ownTemplate,otherTemplate;
     ResponseReplayObject own,other;
     ResponseReplayNode ownNode,otherNode;
-    PhysicsBoxFixture mesh;
+    ResponseTerrainMesh mesh;
     dice::hfe::world::PointResponsePhysics response;
     ResponseReplayImpulse impulse;
     PointResponseFixture();

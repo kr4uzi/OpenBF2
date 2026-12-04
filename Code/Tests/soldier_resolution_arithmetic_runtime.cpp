@@ -217,6 +217,10 @@ int main()
     settings.minimumRotation=std::nanf(""); rotation=200;
     rotation_axis_arithmetic::step(settings,0,.25f,0,30,rotation,speed,excess,settled);
     check(rotation==200&&!settled,"081EA619 unordered minimum retains bounded path");
+    settings={1,1,0,std::nanf(""),90,-90,false,false,true,false,true};
+    rotation=0; speed=0; excess=0; settled=true;
+    rotation_axis_arithmetic::step(settings,1,1,1,1,rotation,speed,excess,settled);
+    check(rotation==1,"081EA8C9 unordered lower cap keeps finite target");
     check(rotation_sound_arithmetic::target({3,1,2},{0,0,0},{std::nanf(""),4,4})==0,
         "081EBF17 unordered range refusal");
     float invalidVelocity=0;

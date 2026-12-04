@@ -3,6 +3,7 @@
 #include "RagDoll.h"
 #include "RagDollTemplate.h"
 #include "Skeleton.h"
+#include "RagDollConstraintArithmetic.h"
 
 #include <cfloat>       // FLT_EPSILON - the inlined Vec3::normalize guard
 #include <cmath>        // sqrtf / fabsf
@@ -26,6 +27,7 @@
 #include "../../Physics/HeightmapCluster.h"        // IHeightmapCluster + the heightmapCluster global
 #include "../../Physics/GeomUtil.h"                // capsuleVsCapsuleCollision
 #include "../../Math/LocalBoundingBox.h"
+#include "../../Physics/ResponseArithmetic.h"
 #include "../../IO/BitStream.h"
 #include "../../Core/IBase.h"
 #include "../../Core/SmartItf.h"                 // classManager - the DebugRenderer singleton
@@ -230,6 +232,10 @@ void RagDoll::addForce(int bone, const Vec3& force)
         return;
     m_forceApplied = true;
     wakeUp();
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 08341B7C..08341B91 snapshots the supplied force before any particle writes.
+    const Vec3 supplied=force;
+#endif
 
     if (bone < 0)
     {
@@ -251,9 +257,20 @@ void RagDoll::addForce(int bone, const Vec3& force)
             else
             {
                 const float s = *rd_expRotateForce;
+#if DEDICATED && !defined(_MSC_VER)
+                // 08341C80..08341CBB: only the X product stays live through addition.
+                using namespace bf2x87;
+                const Real x=mul(wide(supplied.x),wide(s));
+                const float y=store(mul(wide(supplied.y),wide(s))),z=store(mul(wide(s),wide(supplied.z)));
+                store(x);
+                p.m_force.x=store(add(x,wide(p.m_force.x)));
+                p.m_force.y=store(add(wide(y),wide(p.m_force.y)));
+                p.m_force.z=store(add(wide(z),wide(p.m_force.z)));
+#else
                 p.m_force.x += force.x * s;
                 p.m_force.y += force.y * s;
                 p.m_force.z += force.z * s;
+#endif
             }
         }
         return;
@@ -359,6 +376,20 @@ void RagDoll::accumulateForces()
 void RagDoll::addHitImpact(Particle& particle, const Vec3& normal, int material)
 {
     const RagDollTemplate* const t = m_template;
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 083421DD..08342238: the Y/X sum, Z addition and negation stay live
+    // through both strength comparisons; only the accepted impact spills.
+    using namespace bf2x87;
+    const Real impact=-constraint_arithmetic::dot(normal,particle.m_lastMove);
+    if (greaterEqual(wide(m_collisionTimer),wide(t->m_particleCollisionCriteria2)) &&
+        greaterEqual(impact,wide(t->m_particleCollisionCriteria1))) {
+        if (!m_hasCollision) { m_hasCollision=true; m_particleCollision.m_strength=0.0f; }
+        if (greater(impact,wide(m_particleCollision.m_strength))) {
+            m_particleCollision.m_strength=store(impact);
+            m_particleCollision.m_material=material;
+        }
+    }
+#else
     const float impact = -(normal.z * particle.m_lastMove.z
                          + normal.y * particle.m_lastMove.y
                          + normal.x * particle.m_lastMove.x);
@@ -375,6 +406,7 @@ void RagDoll::addHitImpact(Particle& particle, const Vec3& normal, int material)
             m_particleCollision.m_material = material;
         }
     }
+#endif
 }
 
 
@@ -397,6 +429,9 @@ void RagDoll::checkCapsuleConstraints()
     if (hfe::world::capsuleVsCapsuleCollision(a.m_position, b.m_position, c.m_position, d.m_position,
                                               *rd_boneSize, contact, normal, depth))
     {
+#if DEDICATED && !defined(_MSC_VER)
+        constraint_arithmetic::capsuleMove(a.m_position,b.m_position,c.m_position,d.m_position,normal,depth);
+#else
         const float penetration = -depth;
         const float px = normal.x * 0.5f * penetration * 0.5f;
         const float py = normal.y * 0.5f * penetration * 0.5f;
@@ -405,6 +440,7 @@ void RagDoll::checkCapsuleConstraints()
         b.m_position.x += px; b.m_position.y += py; b.m_position.z += pz;
         c.m_position.x -= px; c.m_position.y -= py; c.m_position.z -= pz;
         d.m_position.x -= px; d.m_position.y -= py; d.m_position.z -= pz;
+#endif
     }
 }
 
@@ -440,6 +476,16 @@ void RagDoll::getCollidingObjects()
             static_cast<const hfe::LocalBoundingBox*>(mesh->getBoundingBox(2));
         const Mat4& abs = object->getAbsoluteTransformation();
         const Mat4& inv = object->getInvAbsoluteTransformation();
+#if DEDICATED && !defined(_MSC_VER)
+        // ELF 083425AF..0834263D: the relative coordinates and all dot sums stay live.
+        using namespace hfe::world::response_arithmetic;
+        const Vector delta = difference(centre,*reinterpret_cast<const Vec3*>(&abs.m[12]));
+        stored(delta);
+        Vec3 local;
+        for (int lane=0;lane<3;++lane)
+            (&local.x)[lane]=store(add(add(mul(wide(inv.m[4+lane]),delta.y),
+                mul(wide(inv.m[lane]),delta.x)),mul(wide(inv.m[8+lane]),delta.z)));
+#else
         const float dy = centre.y - abs.m[13];
         const float dx = centre.x - abs.m[12];
         const float dz = centre.z - abs.m[14];
@@ -447,6 +493,7 @@ void RagDoll::getCollidingObjects()
         local.x = inv.m[4] * dy + inv.m[0] * dx + inv.m[8] * dz;
         local.y = inv.m[5] * dy + inv.m[1] * dx + inv.m[9] * dz;
         local.z = dy * inv.m[6] + dx * inv.m[2] + dz * inv.m[10];
+#endif
         if (!box->intersectSphere(local, *rd_completeCollRadius))
             m_objects[i] = 0;
     }
@@ -508,6 +555,21 @@ void RagDoll::checkCollisionCapsulesAgainstObjects()
             for (size_t k = 0; k < intersectNormal.size(); ++k)
             {
                 const float depth = vecPassedByProjectedOnNormal[k];
+#if DEDICATED && !defined(_MSC_VER)
+                // ELF 08342ABF: JB includes unordered depth; the first X update
+                // consumes the live product, while B reloads its float copy.
+                if (!bf2x87::greaterEqual(bf2x87::wide(depth),bf2x87::wide(0))) {
+                    const Vec3& normal=intersectNormal[k];
+                    using namespace bf2x87;
+                    const Real penetration=-wide(depth);
+                    const Real x=mul(penetration,wide(normal.x));
+                    const Vec3 correction{store(x),store(mul(penetration,wide(normal.y))),store(mul(penetration,wide(normal.z)))};
+                    a.m_position={store(add(x,wide(a.m_position.x))),store(add(wide(correction.y),wide(a.m_position.y))),store(add(wide(correction.z),wide(a.m_position.z)))};
+                    a.m_oldPosition=a.m_position;
+                    constraint_arithmetic::addStored(b.m_position,correction,false);
+                    b.m_oldPosition=b.m_position;
+                }
+#else
                 if (depth < 0.0f)
                 {
                     const Vec3& n = intersectNormal[k];
@@ -520,6 +582,7 @@ void RagDoll::checkCollisionCapsulesAgainstObjects()
                     b.m_position.z += n.z * -depth;
                     b.m_oldPosition = b.m_position;
                 }
+#endif
             }
         }
     }
@@ -561,6 +624,13 @@ void RagDoll::checkCollisionConstraints()
                 hfe::world::ICollisionMesh* const mesh =
                     static_cast<hfe::world::ICollisionMesh*>(L::collisionMesh(object));
 
+#if DEDICATED && !defined(_MSC_VER)
+                const constraint_arithmetic::Motion motion=constraint_arithmetic::motion(p.m_oldPosition,p.m_position,radius,false);
+                const Vec3& start=motion.start;
+                const Vec3& n=motion.normal;
+                const Vec3& sweep=motion.sweep;
+                const Vec3& rayEnd=motion.end;
+#else
                 Vec3 start = p.m_oldPosition;
                 const Vec3 end = p.m_position;
                 Vec3 dir;
@@ -586,19 +656,32 @@ void RagDoll::checkCollisionConstraints()
                 rayEnd.x = end.x + radius * n.x;
                 rayEnd.y = radius * n.y + end.y;
                 rayEnd.z = end.z + radius * n.z;
+#endif
 
                 Vec3 normal;
                 Vec3 point;
                 float planeDist = 0.0f;
                 float along = 0.0f;
                 int material = 0;
+#if DEDICATED && !defined(_MSC_VER)
+                const Mat4& inv=object->getInvAbsoluteTransformation();
+                const Mat4& abs=object->getAbsoluteTransformation();
+#else
                 const Mat4& abs = object->getAbsoluteTransformation();
                 const Mat4& inv = object->getInvAbsoluteTransformation();
+#endif
                 const bool hit = mesh->getDistance(2, false, abs, inv, start, sweep, normal, point,
                                                    planeDist, along, &material, 0, true, true);
+#if DEDICATED && !defined(_MSC_VER)
+                if (hit && bf2x87::greater(bf2x87::wide(0),constraint_arithmetic::dot(normal,n)))
+#else
                 if (hit && 0.0f > normal.y * n.y + normal.x * n.x + normal.z * n.z)
+#endif
                 {
                     p.m_collided = true;
+#if DEDICATED && !defined(_MSC_VER)
+                    p.m_position=constraint_arithmetic::collisionPosition(rayEnd,normal,along,radius,n);
+#else
                     Vec3 hitPos;
                     hitPos.x = rayEnd.x - normal.x * along;
                     hitPos.y = rayEnd.y - normal.y * along;
@@ -606,6 +689,7 @@ void RagDoll::checkCollisionConstraints()
                     p.m_position.x = hitPos.x - radius * n.x;
                     p.m_position.y = hitPos.y - radius * n.y;
                     p.m_position.z = hitPos.z - radius * n.z;
+#endif
                     p.m_oldPosition = p.m_position;
                     m_settled = true;
                     addHitImpact(p, normal, material);
@@ -633,6 +717,12 @@ void RagDoll::checkCollisionConstraints()
                 continue;
 
             const float radius = p.m_size;
+#if DEDICATED && !defined(_MSC_VER)
+            const constraint_arithmetic::Motion motion=constraint_arithmetic::motion(p.m_oldPosition,p.m_position,radius,true);
+            const Vec3& start=motion.start;
+            const Vec3& n=motion.normal;
+            const Vec3& rayEnd=motion.end;
+#else
             Vec3 start = p.m_oldPosition;
             const Vec3 end = p.m_position;
             Vec3 dir;
@@ -654,6 +744,7 @@ void RagDoll::checkCollisionConstraints()
             rayEnd.x = end.x + radius * n.x;
             rayEnd.y = radius * n.y + end.y;
             rayEnd.z = end.z + radius * n.z;
+#endif
 
             Vec3 hitPoint;
             float fraction = 0.0f;
@@ -663,8 +754,15 @@ void RagDoll::checkCollisionConstraints()
                                                                 normal, material, true);
             if (hit && material != 1)
             {
+#if DEDICATED && !defined(_MSC_VER)
+                if (bf2x87::greater(bf2x87::wide(0),constraint_arithmetic::dot(n,normal)))
+#else
                 if (0.0f > n.y * normal.y + n.x * normal.x + n.z * normal.z)
+#endif
                 {
+#if DEDICATED && !defined(_MSC_VER)
+                    p.m_position=constraint_arithmetic::collisionPosition(rayEnd,normal,fraction,radius,n);
+#else
                     Vec3 hitPos;
                     hitPos.x = rayEnd.x - normal.x * fraction;
                     hitPos.y = rayEnd.y - normal.y * fraction;
@@ -672,6 +770,7 @@ void RagDoll::checkCollisionConstraints()
                     p.m_position.x = hitPos.x - radius * n.x;
                     p.m_position.y = hitPos.y - radius * n.y;
                     p.m_position.z = hitPos.z - radius * n.z;
+#endif
                     p.m_oldPosition = p.m_position;
                     m_settled = true;
                     addHitImpact(p, normal, material);
@@ -680,10 +779,18 @@ void RagDoll::checkCollisionConstraints()
             }
 
             const float waterLevel = cluster->getWaterLevelInWorldCoords(p.m_position);
+#if DEDICATED && !defined(_MSC_VER)
+            if (!bf2x87::greater(bf2x87::wide(waterLevel),bf2x87::wide(p.m_position.y)))
+#else
             if (waterLevel <= p.m_position.y)
+#endif
                 continue;
             // Under water: drift toward (x, waterLevel, z) by one percent, velocity zeroed.
+#if DEDICATED && !defined(_MSC_VER)
+            constraint_arithmetic::waterMove(p.m_position,waterLevel);
+#else
             p.m_position.y += (waterLevel - p.m_position.y) * 0.01f;
+#endif
             p.m_oldPosition = p.m_position;
         }
     }
@@ -697,6 +804,23 @@ void RagDoll::checkCollisionConstraints()
 
 void RagDoll::checkDistanceConstraints()
 {
+#if DEDICATED && !defined(_MSC_VER)
+    using namespace constraint_arithmetic;
+    auto& constraints=m_template->m_distanceConstraints;
+    for (auto it=constraints.begin();it!=constraints.end();++it) {
+        Particle& a=m_particles[it->m_a];
+        Particle& b=m_particles[it->m_b];
+        if (m_isClient&&a.m_netControlled&&b.m_netControlled) continue;
+        const Pair p=pair(a.m_position,b.m_position);
+        // ELF 08343BD9..08343BDB: JB includes unordered.
+        if (greaterEqual(wide(0.0001f),p.length)) continue;
+        const Real inverseA=div(wide(1),wide(a.m_mass));
+        const Real inverseB=div(wide(1),wide(b.m_mass));
+        const Real f=factor(p.length,it->m_length,inverseA,inverseB);
+        if (!(m_isClient&&a.m_netControlled)) move(a.m_position,p.delta,f,inverseA,false);
+        if (!(m_isClient&&b.m_netControlled)) move(b.m_position,p.delta,f,inverseB,true);
+    }
+#else
     std::list<RagDollTemplate::Constraint>& constraints = m_template->m_distanceConstraints;
     for (std::list<RagDollTemplate::Constraint>::iterator it = constraints.begin(); it != constraints.end(); ++it)
     {
@@ -728,12 +852,30 @@ void RagDoll::checkDistanceConstraints()
             }
         }
     }
+#endif
 }
 
 // The same projection, applied only while the pair is closer than its limit -
 // it keeps two particles apart (ragDollConstraints.inc calls them "no less than" constraints).
 void RagDoll::checkDistanceLessThanConstraints()
 {
+#if DEDICATED && !defined(_MSC_VER)
+    using namespace constraint_arithmetic;
+    auto& constraints=m_template->m_distanceLessThanConstraints;
+    for (auto it=constraints.begin();it!=constraints.end();++it) {
+        Particle& a=m_particles[it->m_a];
+        Particle& b=m_particles[it->m_b];
+        if (m_isClient&&a.m_netControlled&&b.m_netControlled) continue;
+        const Pair p=pair(a.m_position,b.m_position);
+        if (greaterEqual(wide(0.0001f),p.length)) continue;
+        if (!greater(wide(it->m_minDistance),p.length)) continue;
+        const Real inverseA=div(wide(1),wide(a.m_mass));
+        const Real inverseB=div(wide(1),wide(b.m_mass));
+        const Real f=factor(p.length,it->m_minDistance,inverseA,inverseB);
+        if (!(m_isClient&&a.m_netControlled)) move(a.m_position,p.delta,f,inverseA,false);
+        if (!(m_isClient&&b.m_netControlled)) move(b.m_position,p.delta,f,inverseB,true);
+    }
+#else
     std::list<RagDollTemplate::DistanceLessThanConstraint>& constraints = m_template->m_distanceLessThanConstraints;
     for (std::list<RagDollTemplate::DistanceLessThanConstraint>::iterator it = constraints.begin();
          it != constraints.end(); ++it)
@@ -766,8 +908,8 @@ void RagDoll::checkDistanceLessThanConstraints()
             }
         }
     }
+#endif
 }
-
 
 // Constraint debug drawing: each segment is the renderer's debug cylinder (CID 81016) stretched
 // between its two points, 0.002 thick, coloured through the mesh's IID 80007 interface.
@@ -856,13 +998,49 @@ void RagDoll::drawConstraints()
 
 
 // Enforces angular constraints by projecting endpoint distance, then restoring adjacent segment lengths.
-// Positive targets are exact; negative targets are maxima. Original inverse-mass weighting is preserved.
+// Positive targets are minima with the shipped 9999 upper bound; negative targets are maxima.
+// Original inverse-mass weighting is preserved.
 
 void RagDoll::checkAngularConstraints()
 {
     if (!*rd_useAngularConstraints)
         return;
 
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 083443B0..08344922: inverse masses and their sum remain independent
+    // live values; the AB sqrtf fallback spills all three, the BC fallback only C.
+    using namespace constraint_arithmetic;
+    const Real epsilon=wide(0.0001f);
+    for (auto& constraint : m_template->m_angularConstraints) {
+        Particle& a=m_particles[constraint.m_a];
+        Particle& c=m_particles[constraint.m_c];
+        const Pair ac=pair(a.m_position,c.m_position,nullptr,nullptr,nullptr,true);
+        if (greaterEqual(epsilon,ac.length)) continue;
+        const float target=less(wide(constraint.m_distAC),wide(0)) ? -constraint.m_distAC : constraint.m_distAC;
+        const Real low=less(wide(constraint.m_distAC),wide(0)) ? wide(0) : wide(target);
+        const Real high=less(wide(constraint.m_distAC),wide(0)) ? wide(target) : wide(9999);
+        if (!(greater(low,ac.length) || greater(ac.length,high))) continue;
+        Real inverseA=div(wide(1),wide(a.m_mass));
+        Real inverseC=div(wide(1),wide(c.m_mass));
+        Real sum=add(inverseA,inverseC);
+        const Real f=div(sub(ac.length,wide(target)),mul(sum,ac.length));
+        if (!(m_isClient && a.m_netControlled)) move(a.m_position,ac.delta,f,inverseA,false);
+        if (!(m_isClient && c.m_netControlled)) move(c.m_position,ac.delta,f,inverseC,true);
+
+        Particle& b=m_particles[constraint.m_b];
+        const Pair ab=pair(b.m_position,a.m_position,&inverseA,&inverseC,&sum);
+        if (greaterEqual(epsilon,ab.length)) continue;
+        const Real fab=div(sub(ab.length,wide(constraint.m_distAB)),mul(sum,ab.length));
+        if (!(m_isClient && b.m_netControlled)) move(b.m_position,ab.delta,fab,inverseC,false);
+        if (!(m_isClient && a.m_netControlled)) move(a.m_position,ab.delta,fab,inverseA,true);
+
+        const Pair cb=pair(c.m_position,b.m_position,&inverseC);
+        if (greaterEqual(epsilon,cb.length)) continue;
+        const Real fcb=factor(cb.length,constraint.m_distBC,inverseC,inverseC);
+        if (!(m_isClient && c.m_netControlled)) move(c.m_position,cb.delta,fcb,inverseC,false);
+        if (!(m_isClient && b.m_netControlled)) move(b.m_position,cb.delta,fcb,inverseC,true);
+    }
+#else
     std::list<RagDollTemplate::AngleConstraint>& constraints = m_template->m_angularConstraints;
     for (std::list<RagDollTemplate::AngleConstraint>::iterator it = constraints.begin(); it != constraints.end(); ++it)
     {
@@ -954,6 +1132,7 @@ void RagDoll::checkAngularConstraints()
             }
         }
     }
+#endif
 }
 
 
@@ -961,6 +1140,45 @@ void RagDoll::checkAngularConstraints()
 
 void RagDoll::checkLegAngularConstraints()
 {
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 08344930..08344E98: cross products and both dot products consume
+    // live intermediates; each normalization has its own comparison width.
+    using namespace constraint_arithmetic;
+    const Vec3 forward=getForward();
+    const Vec3 right=getRight();
+    for (int bone : {1,6}) {
+        const int ia=m_template->findParticleIndex(bone);
+        const int ib=m_template->findParticleIndex(bone+1);
+        const int ic=m_template->findParticleIndex(bone+3);
+        Particle& a=m_particles[ia];
+        Particle& b=m_particles[ib];
+        Particle& c=m_particles[ic];
+        const Vector delta{sub(wide(b.m_position.x),wide(a.m_position.x)),
+            sub(wide(b.m_position.y),wide(a.m_position.y)),sub(wide(b.m_position.z),wide(a.m_position.z))};
+        const Vector cross{sub(mul(wide(right.y),delta.z),mul(wide(right.z),delta.y)),
+            sub(mul(wide(right.z),delta.x),mul(delta.z,wide(right.x))),
+            sub(mul(wide(right.x),delta.y),mul(wide(right.y),delta.x))};
+        const Vec3 side=normalised(cross,false);
+        const Vec3 leg=normalised(delta,true);
+        const Real dot=add(add(mul(wide(forward.y),wide(leg.y)),mul(wide(forward.x),wide(leg.x))),mul(wide(forward.z),wide(leg.z)));
+        Real correction=wide(0);
+        const Real factor=wide(*rd_legForwardFactor);
+        if (factor!=wide(0)) {
+            if (greater(wide(*rd_legBackAngle),dot)) correction=mul(sub(wide(*rd_legBackAngle),dot),factor);
+            else if (greater(dot,wide(*rd_legForwardAngle))) correction=mul(sub(wide(*rd_legForwardAngle),dot),factor);
+        }
+        if (correction!=wide(0)) legMove(a.m_position,b.m_position,side,correction,true);
+        if (*rd_legPointForwardFactor!=0.0f) {
+            const Vec3 shin=normalised({sub(wide(c.m_position.x),wide(b.m_position.x)),
+                sub(wide(c.m_position.y),wide(b.m_position.y)),sub(wide(c.m_position.z),wide(b.m_position.z))},false);
+            const Real dot2=-add(add(mul(wide(shin.y),wide(side.y)),mul(wide(shin.x),wide(side.x))),mul(wide(shin.z),wide(side.z)));
+            if (greater(wide(*rd_legPointForwardAngle),dot2)) {
+                const Real k=mul(sub(wide(*rd_legPointForwardAngle),dot2),wide(*rd_legPointForwardFactor));
+                legMove(b.m_position,c.m_position,side,k,false);
+            }
+        }
+    }
+#else
     static const int leg[2] = { 1, 6 };
 
     const Vec3 forward = getForward();
@@ -1026,6 +1244,7 @@ void RagDoll::checkLegAngularConstraints()
             }
         }
     }
+#endif
 }
 
 
@@ -1037,6 +1256,46 @@ void RagDoll::checkDihedralAngleConstraints()
     if (!*rd_useAngularConstraints)
         return;
 
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 08344EA0..08345699: inverse B/C spill immediately; A/D survive live
+    // until a sqrtf fallback needs to preserve them across its call.
+    using namespace constraint_arithmetic;
+    const Real epsilon=wide(0.0001f);
+    for (auto& constraint : m_template->m_dihedralAngleConstraints) {
+        Particle& a=m_particles[constraint.m_a];
+        Particle& b=m_particles[constraint.m_b];
+        Particle& c=m_particles[constraint.m_c];
+        Particle& d=m_particles[constraint.m_d];
+        const Pair w=dihedral(a.m_position,b.m_position,c.m_position,d.m_position);
+        if (greaterEqual(epsilon,w.length) || !greater(wide(constraint.m_targetAD),w.length)) continue;
+        const float inverseB=store(div(wide(1),wide(b.m_mass)));
+        Real inverseA=div(wide(1),wide(a.m_mass));
+        const float inverseC=store(div(wide(1),wide(c.m_mass)));
+        Real inverseD=div(wide(1),wide(d.m_mass));
+        const Real f=factor(w.length,constraint.m_targetAD,inverseA,inverseD);
+        if (!(m_isClient && a.m_netControlled)) move(a.m_position,w.delta,f,inverseA,false);
+        // ELF 083450E4..083450EE tests C's network flag for this D update.
+        if (!(m_isClient && c.m_netControlled)) move(d.m_position,w.delta,f,inverseD,true);
+
+        const Pair ab=pair(b.m_position,a.m_position,&inverseA,&inverseD);
+        if (greaterEqual(epsilon,ab.length)) continue;
+        const Real fab=factor(ab.length,constraint.m_distAB,wide(inverseB),inverseA);
+        if (!(m_isClient && b.m_netControlled)) move(b.m_position,ab.delta,fab,wide(inverseB),false);
+        if (!(m_isClient && a.m_netControlled)) move(a.m_position,ab.delta,fab,inverseA,true);
+
+        const Pair cd=pair(d.m_position,c.m_position,&inverseD,nullptr,nullptr,true);
+        if (greaterEqual(epsilon,cd.length)) continue;
+        const Real fcd=factor(cd.length,constraint.m_distCD,wide(inverseC),inverseD);
+        if (!(m_isClient && d.m_netControlled)) move(d.m_position,cd.delta,fcd,inverseD,false);
+        if (!(m_isClient && c.m_netControlled)) move(c.m_position,cd.delta,fcd,wide(inverseC),true);
+
+        const Pair bc=pair(c.m_position,b.m_position);
+        if (greaterEqual(epsilon,bc.length)) continue;
+        const Real fbc=factor(bc.length,constraint.m_distBC,wide(inverseB),wide(inverseC));
+        if (!(m_isClient && c.m_netControlled)) move(c.m_position,bc.delta,fbc,wide(inverseC),false);
+        if (!(m_isClient && b.m_netControlled)) move(b.m_position,bc.delta,fbc,wide(inverseB),true);
+    }
+#else
     std::list<RagDollTemplate::DihedralAngleConstraint>& constraints = m_template->m_dihedralAngleConstraints;
     for (std::list<RagDollTemplate::DihedralAngleConstraint>::iterator it = constraints.begin();
          it != constraints.end(); ++it)
@@ -1137,6 +1396,7 @@ void RagDoll::checkDihedralAngleConstraints()
             b.m_position.z -= hz * f3 * invB;
         }
     }
+#endif
 }
 
 
@@ -1199,6 +1459,20 @@ Vec3 RagDoll::getForward()
     const Particle& h1 = m_particles[m_template->findParticleIndex(1)];
     const Particle& h6 = m_particles[m_template->findParticleIndex(6)];
 
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 08345F2D..08346037: live differences/cross products and live norm.
+    using namespace hfe::world::response_arithmetic;
+    const Vector w=difference(s.m_position,h1.m_position),u=difference(h6.m_position,s.m_position);
+    const Vector cross{sub(mul(u.y,w.z),mul(u.z,w.y)),sub(mul(u.z,w.x),mul(w.z,u.x)),
+        sub(mul(u.x,w.y),mul(u.y,w.x))};
+    Vec3 forward=stored(cross);
+    const Real length=add(mul(cross.z,cross.z),add(mul(cross.y,cross.y),mul(cross.x,cross.x)));
+    if (!less(wide(std::fabs(store(sub(wide(1),length)))),wide(FLT_EPSILON))) {
+        if (less(bf2x87::abs(length),wide(FLT_EPSILON))) forward={0,0,0};
+        else forward=stored(times(load(forward),div(wide(1),root(length))));
+    }
+    return forward;
+#else
     const float wx = s.m_position.x - h1.m_position.x;
     const float wy = s.m_position.y - h1.m_position.y;
     const float wz = s.m_position.z - h1.m_position.z;
@@ -1212,30 +1486,46 @@ Vec3 RagDoll::getForward()
     forward.z = ux * wy - uy * wx;
     normalizeShipped(forward);
     return forward;
+#endif
 }
 
 Vec3 RagDoll::getRight()
 {
     const Particle& h1 = m_particles[m_template->findParticleIndex(1)];
     const Particle& h6 = m_particles[m_template->findParticleIndex(6)];
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 083460D3..083461AA: norm uses live differences, scaling reloads fields.
+    using namespace constraint_arithmetic;
+    return normalised({sub(wide(h1.m_position.x),wide(h6.m_position.x)),
+        sub(wide(h1.m_position.y),wide(h6.m_position.y)),sub(wide(h1.m_position.z),wide(h6.m_position.z))},true);
+#else
     Vec3 right;
     right.x = h1.m_position.x - h6.m_position.x;
     right.y = h1.m_position.y - h6.m_position.y;
     right.z = h1.m_position.z - h6.m_position.z;
     normalizeShipped(right);
     return right;
+#endif
 }
 
 Vec3 RagDoll::getUp()
 {
     const Vec3 right = getRight();
     const Vec3 forward = getForward();
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 083461DF..083462CA: cross products remain live through the norm.
+    using namespace constraint_arithmetic;
+    return normalised({sub(mul(wide(right.y),wide(forward.z)),mul(wide(right.z),wide(forward.y))),
+        sub(mul(wide(right.z),wide(forward.x)),mul(wide(right.x),wide(forward.z))),
+        sub(mul(wide(forward.y),wide(right.x)),mul(wide(forward.x),wide(right.y)))},true);
+#else
     Vec3 up;
     up.x = right.y * forward.z - right.z * forward.y;
     up.y = right.z * forward.x - forward.z * right.x;
     up.z = forward.y * right.x - forward.x * right.y;
     normalizeShipped(up);
     return up;
+#endif
 }
 
 
@@ -1286,6 +1576,9 @@ void RagDoll::reset(const Mat4& transform, const Vec3& velocity)
 const Vec3& RagDoll::update(float dt)
 {
     typedef hfe::world::object_detail::LayoutAccess L;
+#if DEDICATED && !defined(_MSC_VER)
+    using namespace hfe::world::response_arithmetic;
+#endif
 
     float step = *rd_dT;
     if (m_updateMode > 0)
@@ -1316,8 +1609,14 @@ const Vec3& RagDoll::update(float dt)
         awake = m_awake;
         if (awake && m_clientTimer > 0.0f)
         {
+#if DEDICATED && !defined(_MSC_VER)
+            const Real next=sub(wide(m_clientTimer),wide(scaled));
+            m_clientTimer=store(next);
+            if (greaterEqual(wide(0),next))
+#else
             m_clientTimer -= scaled;
             if (m_clientTimer <= 0.0f)
+#endif
             {
                 m_clientTimer = 0.0f;
                 setIsClient(false);
@@ -1328,18 +1627,39 @@ const Vec3& RagDoll::update(float dt)
 
     if (awake)
     {
+#if DEDICATED && !defined(_MSC_VER)
+        // ELF 08346898..083468EC: FSTS preserves the accumulator for the quotient/remainder.
+        const Real accumulator=add(wide(m_stepAccumulator),wide(scaled));
+        m_stepAccumulator=store(accumulator);
+#else
         m_stepAccumulator += scaled;
+#endif
         m_collisionTimer += scaled;
+#if DEDICATED && !defined(_MSC_VER)
+        if (greaterEqual(accumulator,wide(step)))
+#else
         if (m_stepAccumulator >= step)
+#endif
         {
+#if DEDICATED && !defined(_MSC_VER)
+            int n=toIntTruncate(wide(store(div(accumulator,wide(step)))));
+            m_stepAccumulator=store(sub(accumulator,mul(wide(store(wide(n))),wide(step))));
+#else
             int n = static_cast<int>(m_stepAccumulator / step);
             m_stepAccumulator -= static_cast<float>(n) * step;
+#endif
             for (; n > 0; --n)
             {
                 if (m_gravityOverTime > 0.0f)
                 {
+#if DEDICATED && !defined(_MSC_VER)
+                    const Real next=add(wide(m_gravityTime),wide(step));
+                    m_gravityTime=store(next);
+                    if (greaterEqual(next,wide(m_gravityOverTime)))
+#else
                     m_gravityTime += step;
                     if (m_gravityTime >= m_gravityOverTime)
+#endif
                         m_gravityTime = m_gravityOverTime;
                 }
                 accumulateForces();
@@ -1349,24 +1669,41 @@ const Vec3& RagDoll::update(float dt)
         }
 
         const Vec3 centre = getCenter().m_position;
+#if DEDICATED && !defined(_MSC_VER)
+        if (!greater(wide(*rd_sleep),wide(0)))
+#else
         if (*rd_sleep <= 0.0f)
+#endif
         {
             m_awake = true;
         }
         else
         {
+#if DEDICATED && !defined(_MSC_VER)
+            const Vector delta=difference(centre,m_position);
+            stored(delta);
+            const Real limit=wide(*rd_sleepDelta);
+            if (greater(add(mul(delta.z,delta.z),add(mul(delta.x,delta.x),mul(delta.y,delta.y))),mul(limit,limit)))
+#else
             const float mx = centre.x - m_position.x;
             const float my = centre.y - m_position.y;
             const float mz = centre.z - m_position.z;
             const float delta = *rd_sleepDelta;
             if (mz * mz + my * my + mx * mx > delta * delta)
+#endif
             {
                 wakeUp();
             }
             else
             {
+#if DEDICATED && !defined(_MSC_VER)
+                const Real next=sub(wide(m_sleepTimer),wide(scaled));
+                m_sleepTimer=store(next);
+                if (greaterEqual(wide(0),next))
+#else
                 m_sleepTimer -= scaled;
                 if (m_sleepTimer <= 0.0f)
+#endif
                 {
                     m_sleepTimer = 0.0f;
                     if (m_awake)
@@ -1378,8 +1715,14 @@ const Vec3& RagDoll::update(float dt)
     }
     else
     {
+#if DEDICATED && !defined(_MSC_VER)
+        const Real next=add(wide(m_stepAccumulator),wide(scaled));
+        m_stepAccumulator=store(next);
+        if (greaterEqual(next,wide(0.033333335f)))
+#else
         m_stepAccumulator += scaled;
         if (m_stepAccumulator >= 0.033333335f)
+#endif
         {
             m_stepAccumulator = 0.0f;
             getCollidingObjects();
@@ -1399,7 +1742,13 @@ const Vec3& RagDoll::update(float dt)
                 if (!node->getIsMobile())
                     continue;
                 const Vec3& speed = node->getPositionalSpeed();
+#if DEDICATED && !defined(_MSC_VER)
+                const Vector velocity=load(speed);
+                stored(velocity);
+                if (greater(wide(0.001f),add(mul(velocity.z,velocity.z),add(mul(velocity.y,velocity.y),mul(velocity.x,velocity.x)))))
+#else
                 if (speed.z * speed.z + speed.y * speed.y + speed.x * speed.x < 0.001f)
+#endif
                     continue;
                 wakeUp();
             }
@@ -1747,7 +2096,12 @@ Vec3 RagDoll::getLowestVisiblePosition()
     if (lowest.y > foot4.y)
         lowest = foot4;
     const Vec3& head = m_particles[t->findParticleIndex(47)].m_position;
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 08348A1B..08348A40 retains the selected foot on unordered (JBE).
+    if (lowest.y > head.y)
+#else
     if (!(lowest.y <= head.y))
+#endif
         lowest = head;
     return lowest;
 }

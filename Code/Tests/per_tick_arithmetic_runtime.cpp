@@ -9,6 +9,7 @@
 #include "../BF2/Math/Intersect.h"
 #include "../BF2/Math/Plane3.h"
 #include "../BF2/Math/Ray3.h"
+#include "../BF2/Math/LocalBoundingBox.h"
 #include "response_impulse_oracle.h"
 #include <cstdio>
 #include <cstring>
@@ -419,6 +420,30 @@ int main()
     basisZ={0,0,1};
     world::generateOrthonormalBasis(basisX,basisX,basisZ,true);
     check(basisX.x==0 && basisX.y==0 && basisX.z==0,"ELF aliased basis output store order");
+    // ELF 083AA9DD..083AAD41: parallel and interior nine-region selections.
+    float first=-1,second=-1;
+    check(static_cast<float>(world::getClosestDistanceBetweenLines({0,0,0},{1,0,0},{0,2,0},{1,2,0},first,second))==2
+          && first==0 && second==0,"ELF parallel segment pair");
+    check(static_cast<float>(world::getClosestDistanceBetweenLines({0,0,0},{4,0,0},{2,3,-1},{2,3,1},first,second))==3
+          && first==0.5f && second==0.5f,"ELF segment interior pair");
+    // ELF 083AB4E7..083AB62F: two cylinder roots, then 083ABAFD..083ABB23 point/time stores.
+    float times[2]{}; Vec3 points[2]{};
+    check(world::getIntersectionOfCapsAndEdgeNew({-2,0,0},{4,0,0},{0,-1,0},{0,2,0},0.5f,times,points)==2
+          && times[0]==0.375f && times[1]==0.625f && points[0].x==-0.5f && points[1].x==0.5f,
+          "ELF capsule cylinder roots and points");
+    check(world::getIntersectionOfCapsAndEdgeInternal({0,-2,0},{0,4,0},{0,-1,0},{0,2,0},0.5f,times)==2
+          && times[0]==0.125f && times[1]==0.875f,"ELF parallel capsule roots");
+    check(world::getIntersectionOfCapsAndEdgeInternal({0,0,0},{1,0,0},{0,0,0},{0,0,0},1,times)==0,
+          "ELF zero-length capsule edge");
+    check(world::getIntersectionOfCapsAndEdgeNew({-2,0,0},{4,0,0},{0,-1,0},{0,2,0},0.5f,&points[0].x,points)==2
+          && points[0].x==0.375f && points[0].y==0.625f,"ELF aliased points precede times");
+    // ELF 083B3B15..083B3B55: the negative X face is the entering face.
+    LocalBoundingBox box; box.m_min={-1,-1,-1}; box.m_max={1,1,1};
+    ray.origin={-2,0,0}; ray.direction={1,0,0}; Vec3 normal;
+    check(box.intersectRay(ray,intersection,&normal) && intersection.x==-1 && normal.x==-1,
+          "ELF box entering ray");
+    ray.origin={0,0,0};
+    check(!box.intersectRay(ray,intersection,&normal),"ELF box interior ray has no entering hit");
     std::printf("per-tick numeric checks: %d failures\n",failures);
     return failures!=0;
 }

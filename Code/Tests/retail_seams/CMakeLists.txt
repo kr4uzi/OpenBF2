@@ -1,5 +1,6 @@
 # [TEMP] [CHOSEN, not recovered] Separately compiled retail replay access.
-# Each archive includes exactly one production TU. Never add its source to a game manifest.
+# Archives expose a normal linked body or include one production TU for local access.
+# Never add a seam source to a game manifest.
 set(retail_seam_names
     collision_culler
     demo_camera
@@ -149,8 +150,65 @@ if(UNIX)
     bf2_set_platform_compat(bf2_soldier_fixture_check)
     bf2_set_image(bf2_soldier_fixture_check 1)
     target_compile_definitions(bf2_soldier_fixture_check PRIVATE BF2_MEMORY_BUILD)
-    target_link_libraries(bf2_soldier_fixture_check PRIVATE ${soldier_replay_targets}
+    target_link_libraries(bf2_soldier_fixture_check PRIVATE ${soldier_replay_targets} bf2_retail_effect_bundle_fixture
         bf2_recovered dice_py Threads::Threads ${CMAKE_DL_LIBS} ${CURSES_LIBRARIES})
+endif()
+
+# [TEMP] [CHOSEN, not recovered] History-return and remaining state-codec replay.
+list(APPEND retail_seam_names history_network_state)
+if(UNIX)
+    add_executable(bf2_state_history_arithmetic_check EXCLUDE_FROM_ALL ../state_history_arithmetic_runtime.cpp)
+    bf2_configure_cpp_target(bf2_state_history_arithmetic_check)
+    bf2_set_platform_compat(bf2_state_history_arithmetic_check)
+    bf2_set_image(bf2_state_history_arithmetic_check 1)
+    add_executable(bf2_history_network_fixture_check EXCLUDE_FROM_ALL history_network_fixture.cpp
+        "${bf2_tool_objects_entry}" ${bf2_voipserver_only_sources})
+    bf2_configure_cpp_target(bf2_history_network_fixture_check)
+    bf2_set_platform_compat(bf2_history_network_fixture_check)
+    bf2_set_image(bf2_history_network_fixture_check 1)
+    target_compile_definitions(bf2_history_network_fixture_check PRIVATE BF2_MEMORY_BUILD)
+    target_link_libraries(bf2_history_network_fixture_check PRIVATE bf2_retail_seam_history_network_state
+        bf2_retail_seam_soldier_network_state bf2_retail_effect_bundle_fixture
+        bf2_recovered dice_py Threads::Threads ${CMAKE_DL_LIBS} ${CURSES_LIBRARIES})
+endif()
+
+# [TEMP] [CHOSEN, not recovered] Exit/trigger and wind replay access and ELF instruction oracles.
+list(APPEND retail_seam_names exit_state parachute_trigger_state wind_affector_state
+    zipline_input_state ladder_input_state grapple_input_state mission_state zipline_deployment_state ragdoll_constraint_state)
+if(UNIX)
+    add_executable(bf2_exit_wind_arithmetic_check EXCLUDE_FROM_ALL ../exit_wind_arithmetic_runtime.cpp)
+    bf2_configure_cpp_target(bf2_exit_wind_arithmetic_check)
+    bf2_set_platform_compat(bf2_exit_wind_arithmetic_check)
+    bf2_set_image(bf2_exit_wind_arithmetic_check 1)
+    add_executable(bf2_deployment_arithmetic_check EXCLUDE_FROM_ALL ../deployment_arithmetic_runtime.cpp)
+    bf2_configure_cpp_target(bf2_deployment_arithmetic_check)
+    bf2_set_platform_compat(bf2_deployment_arithmetic_check)
+    bf2_set_image(bf2_deployment_arithmetic_check 1)
+    add_executable(bf2_ragdoll_arithmetic_check EXCLUDE_FROM_ALL ../ragdoll_arithmetic_runtime.cpp)
+    bf2_configure_cpp_target(bf2_ragdoll_arithmetic_check)
+    bf2_set_platform_compat(bf2_ragdoll_arithmetic_check)
+    bf2_set_image(bf2_ragdoll_arithmetic_check 1)
+    add_executable(bf2_exit_wind_fixture_check EXCLUDE_FROM_ALL exit_wind_fixture.cpp
+        "${bf2_tool_objects_entry}" ${bf2_voipserver_only_sources})
+    bf2_configure_cpp_target(bf2_exit_wind_fixture_check)
+    bf2_set_platform_compat(bf2_exit_wind_fixture_check)
+    bf2_set_image(bf2_exit_wind_fixture_check 1)
+    target_compile_definitions(bf2_exit_wind_fixture_check PRIVATE BF2_MEMORY_BUILD)
+    target_link_libraries(bf2_exit_wind_fixture_check PRIVATE bf2_retail_seam_exit_state
+        bf2_retail_seam_parachute_trigger_state bf2_retail_seam_wind_affector_state
+        bf2_retail_seam_zipline_input_state bf2_retail_seam_ladder_input_state bf2_retail_seam_grapple_input_state
+        bf2_retail_seam_mission_state bf2_retail_seam_zipline_deployment_state bf2_retail_seam_ragdoll_constraint_state
+        bf2_retail_effect_bundle_fixture bf2_recovered dice_py Threads::Threads ${CMAKE_DL_LIBS} ${CURSES_LIBRARIES})
+endif()
+
+# [TEMP] [CHOSEN, not recovered] Traversal and rope impulse instruction cases.
+list(APPEND retail_seam_names ladder_traversal_state rope_force_state zipline_traversal_state zipline_update_state
+    template_geometry_state simple_template_script grapple_traversal_state host_rotation_state)
+if(UNIX)
+    target_sources(bf2_soldier_arithmetic_check PRIVATE ../soldier_traversal_arithmetic_runtime.cpp)
+    get_target_property(exit_wind_libraries bf2_exit_wind_fixture_check LINK_LIBRARIES)
+    set_property(TARGET bf2_exit_wind_fixture_check PROPERTY LINK_LIBRARIES
+        bf2_retail_seam_host_rotation_state bf2_retail_seam_template_geometry_state ${exit_wind_libraries})
 endif()
 
 foreach(name IN LISTS retail_seam_names)
@@ -225,7 +283,7 @@ add_dependencies(bf2_retail_seams bf2_retail_sampler_fixture)
 add_library(bf2_retail_component_fixture STATIC EXCLUDE_FROM_ALL
     ammo_state.cpp weapon_heat.cpp target_state.cpp soldier_deviation_state.cpp multi_fire_state.cpp
     weapon_recoil_state.cpp follow_state.cpp thrown_state.cpp detonation_state.cpp spawn_height.cpp component_callbacks.cpp
-    movement_state.cpp force_state.cpp response_fixture.cpp)
+    movement_state.cpp force_state.cpp response_fixture.cpp traversal_state.cpp)
 foreach(property COMPILE_DEFINITIONS COMPILE_OPTIONS COMPILE_FEATURES INCLUDE_DIRECTORIES)
     set_property(TARGET bf2_retail_component_fixture PROPERTY ${property}
         $<TARGET_PROPERTY:bf2_engine_objects,${property}>)
@@ -259,12 +317,22 @@ if(UNIX)
     foreach(image server aidll)
         set(target bf2_${image}_math_check)
         add_executable(${target} EXCLUDE_FROM_ALL ../math_image_runtime.cpp
-            ../../BF2/Math/Mat4.cpp ../../BF2/Math/Vec3.cpp)
+            ../../BF2/Math/Mat4.cpp ../../BF2/Math/Mat3.cpp ../../BF2/Math/Vec3.cpp
+            ../../BF2/Math/Intersect.cpp ../../BF2/Math/Plane3.cpp ../../BF2/Math/LocalBoundingBox.cpp
+            ../../BF2/Math/Frustum.cpp)
         bf2_configure_cpp_target(${target})
         bf2_set_platform_compat(${target})
         bf2_set_image(${target} 1)
+        if(APPLE)
+            target_link_options(${target} PRIVATE -Wl,-dead_strip)
+        else()
+            target_compile_options(${target} PRIVATE -ffunction-sections -fdata-sections)
+            target_link_options(${target} PRIVATE -Wl,--gc-sections)
+        endif()
         if(image STREQUAL "aidll")
             target_compile_definitions(${target} PRIVATE BF2_IMAGE_AIDLL=1)
+        else()
+            target_sources(${target} PRIVATE ../../BF2/Math/Quat.cpp)
         endif()
     endforeach()
 endif()

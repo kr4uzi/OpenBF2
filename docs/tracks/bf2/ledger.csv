@@ -10641,7 +10641,7 @@ bf2,0x082362b0,290,dice::hfe::FreeCameraNetworkable::init(void*),Code/BF2/Game/O
 bf2,0x082363e0,548,dice::hfe::FreeCameraNetworkable::updateStateMask(unsigned int*),Code/BF2/Game/Objects/Networkables/FreeCameraNetworkable.cpp,done,2445d0c0,FreeCameraNetworkable.cpp,game,,0,
 bf2,0x08236610,536,"dice::hfe::FreeCameraNetworkable::getNetUpdate(dice::hfe::io::BitStream&, dice::hfe::io::BaseLineData*, unsigned int, int)",Code/BF2/Game/Objects/Networkables/FreeCameraNetworkable.cpp,done,2445d0c0,FreeCameraNetworkable.cpp,game,,0,
 bf2,0x08236830,1457,"dice::hfe::FreeCameraNetworkable::setNetUpdate(dice::hfe::io::BitStream&, float, bool, dice::hfe::io::BaseLineData*, int)",Code/BF2/Game/Objects/Networkables/FreeCameraNetworkable.cpp,done,2445d0c0,FreeCameraNetworkable.cpp,game,,0,
-bf2,0x08236df0,1701,dice::hfe::FreeCameraNetworkable::predict(float),Code/BF2/Game/Objects/Networkables/FreeCameraNetworkable.cpp,chosen,,FreeCameraNetworkable.cpp,game,,0,
+bf2,0x08236df0,1701,dice::hfe::FreeCameraNetworkable::predict(float),Code/BF2/Game/Objects/Networkables/FreeCameraNetworkable.cpp,done,a4a89a49,FreeCameraNetworkable.cpp,game,,0,
 bf2,0x082374a0,219,"__static_initialization_and_destruction_0(int, int)",Code/BF2/Game/Objects/Networkables/FreeCameraNetworkable.cpp,generated,,FreeCameraNetworkable.cpp,game,,1,static-helper
 bf2,0x08237580,16,__tcf_0,Code/BF2/Game/Objects/Networkables/FreeCameraNetworkable.cpp,generated,,FreeCameraNetworkable.cpp,game,,1,static-helper
 bf2,0x08237590,62,__tcf_1,Code/BF2/Game/Objects/Networkables/FreeCameraNetworkable.cpp,generated,,FreeCameraNetworkable.cpp,game,,1,static-helper
@@ -17105,13 +17105,13 @@ bf2,0x08346050,348,dice::anim::RagDoll::getRight(),Code/BF2/Animation/BoneAnimat
 bf2,0x083461b0,284,dice::anim::RagDoll::getUp(),Code/BF2/Animation/BoneAnimation/RagDoll.cpp,done,2445d0c0,RagDoll.cpp,game,,0,
 bf2,0x083462d0,1258,"dice::anim::RagDoll::reset(dice::hfe::Mat4 const&, dice::hfe::Vec3 const&)",Code/BF2/Animation/BoneAnimation/RagDoll.cpp,done,2445d0c0,RagDoll.cpp,game,,0,
 bf2,0x083467c0,983,dice::anim::RagDoll::update(float),Code/BF2/Animation/BoneAnimation/RagDoll.cpp,done,2445d0c0,RagDoll.cpp,game,,0,
-bf2,0x08346ba0,333,dice::anim::RagDoll::setIsClient(bool),Code/BF2/Animation/BoneAnimation/RagDoll.cpp,done,2445d0c0,RagDoll.cpp,game,,0,
-bf2,0x08346cf0,75,dice::anim::RagDoll::skipCurrentState(dice::hfe::io::BitStream*),Code/BF2/Animation/BoneAnimation/RagDoll.cpp,done,2445d0c0,RagDoll.cpp,game,,0,
-bf2,0x08346d40,744,dice::anim::RagDoll::writeCurrentState(dice::hfe::io::BitStream*),Code/BF2/Animation/BoneAnimation/RagDoll.cpp,done,2445d0c0,RagDoll.cpp,game,,0,
-bf2,0x08347030,514,dice::anim::RagDoll::readCurrentState(dice::hfe::io::BitStream*),Code/BF2/Animation/BoneAnimation/RagDoll.cpp,done,2445d0c0,RagDoll.cpp,game,,0,
-bf2,0x08347240,68,dice::anim::RagDoll::getCenter(),Code/BF2/Animation/BoneAnimation/RagDoll.cpp,done,2445d0c0,RagDoll.cpp,game,,0,
-bf2,0x08347290,5860,dice::anim::RagDoll::applyOnSkeleton(),Code/BF2/Animation/BoneAnimation/RagDoll.cpp,done,2445d0c0,RagDoll.cpp,game,,0,
-bf2,0x08348980,196,dice::anim::RagDoll::getLowestVisiblePosition() const,Code/BF2/Animation/BoneAnimation/RagDoll.cpp,done,2445d0c0,RagDoll.cpp,game,,0,
+bf2,0x08346ba0,333,dice::anim::RagDoll::setIsClient(bool),Code/BF2/Animation/BoneAnimation/RagDoll.cpp,done,a4a89a49,RagDoll.cpp,game,,0,
+bf2,0x08346cf0,75,dice::anim::RagDoll::skipCurrentState(dice::hfe::io::BitStream*),Code/BF2/Animation/BoneAnimation/RagDoll.cpp,done,a4a89a49,RagDoll.cpp,game,,0,
+bf2,0x08346d40,744,dice::anim::RagDoll::writeCurrentState(dice::hfe::io::BitStream*),Code/BF2/Animation/BoneAnimation/RagDoll.cpp,done,a4a89a49,RagDoll.cpp,game,,0,
+bf2,0x08347030,514,dice::anim::RagDoll::readCurrentState(dice::hfe::io::BitStream*),Code/BF2/Animation/BoneAnimation/RagDoll.cpp,done,a4a89a49,RagDoll.cpp,game,,0,
+bf2,0x08347240,68,dice::anim::RagDoll::getCenter(),Code/BF2/Animation/BoneAnimation/RagDoll.cpp,done,a4a89a49,RagDoll.cpp,game,,0,
+bf2,0x08347290,5860,dice::anim::RagDoll::applyOnSkeleton(),Code/BF2/Animation/BoneAnimation/RagDoll.cpp,done,a4a89a49,RagDoll.cpp,game,,0,
+bf2,0x08348980,196,dice::anim::RagDoll::getLowestVisiblePosition() const,Code/BF2/Animation/BoneAnimation/RagDoll.cpp,done,a4a89a49,RagDoll.cpp,game,,0,
 bf2,0x08348a50,1329,"__static_initialization_and_destruction_0(int, int)",Code/BF2/Animation/BoneAnimation/RagDoll.cpp,generated,,RagDoll.cpp,game,,1,static-helper
 bf2,0x08348f90,85,__tcf_1,Code/BF2/Animation/BoneAnimation/RagDoll.cpp,generated,,RagDoll.cpp,game,,1,static-helper
 bf2,0x08348ff0,85,__tcf_2,Code/BF2/Animation/BoneAnimation/RagDoll.cpp,generated,,RagDoll.cpp,game,,1,static-helper

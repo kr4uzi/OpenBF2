@@ -133,8 +133,8 @@ native static renderer slot orders. They do not validate gameplay or renderer ou
 The dedicated movement arithmetic inventory's [file set](tracks/bf2/physics-arithmetic-files.csv),
 [instruction counts](tracks/bf2/physics-arithmetic-selection.csv) and
 [comparison states](tracks/bf2/physics-arithmetic.csv) cover 4,290 attributed ia-32 ELF functions
-in 124 files, including 613 candidates: 294 compared (200 corrected, 84 equal, 10 differing
-paths), 319 not inspected. Selection includes compare/select/sign instructions,
+in 124 files, including 613 candidates: 424 compared (327 corrected, 97 equal),
+one without a dedicated entry and 188 not inspected. Selection includes compare/select/sign instructions,
 including scalar SSE comparisons, Math, ladders, wind, simple objects, bundles, ragdolls and
 networkable state quantisation (group 11); group 1 contains the 24 per-node/soldier tick paths.
 The dedicated ELF constructs and updates ragdolls through `Soldier::enableRagDoll`
@@ -184,14 +184,23 @@ and its world/cluster forwarding preserve the existing extended carrier into lan
 its scalar query is distinct from the combined height/normal carrier. Full vehicle replay is pending.
 Group-10 inspection follows a direct ELF caller schedule recorded in `server_order`,
 `server_frequency` and `elf_callers`; this is an inferred inspection priority, not a runtime profile.
-Fifteen functions in that order have complete comparisons: four corrected, three equal for their
-documented dedicated inputs, and eight differing geometry, latency or Euler paths. Their
-additional matrix-product callee also differs. Pure Math and
+The general group has 141 complete comparisons: 105 corrected and 36 equal for their
+documented dedicated inputs, one function without a dedicated entry, and 186 functions not inspected. Pure Math and
 rope-midpoint subsets have instruction-derived numeric cases; these do not establish whole-object
 replay or gameplay. Material serialization
 and damage fallback match stored-value structure, with host formatting and arbitrary overrides
 unverified. A native drag companion now carries the live scalar result into buoyancy without
 changing the ordinary float interface.
+
+Dedicated slab, sphere, local-containment, plane, matrix and quaternion queries retain the
+ELF's live intermediates, selective stores, unordered branches and alias-sensitive publication.
+The two Math image checks replay complete instruction blocks and directed rejection cases;
+negated stores retain FCHS before narrowing under directed rounding. Terrain split queries expose
+their stored slopes through the terrain fixture, and legacy BSP partition/sphere/capsule cases
+use real owned trees and the original shared context. The AI projectile pass test consumes
+`distXZSqr` directly across the maximum-height store; binary64 repetition can misclassify the
+threshold. Signed-angle wrappers preserve the native extended return. Host libm excess returns,
+other scalar-return ABIs, signalling-NaN payloads and full service/gameplay replay remain unverified.
 
 The editable terrain fill reads the truncated height/scale quotient from the reused argument slot
 for both byte and word grids; the byte regression case is 300/2 -> 0x96. Movement replay can
@@ -1265,7 +1274,11 @@ replace a compiled dump, and ambiguous source sites remain unverified.
 Both order reports include `n - LIS`, the minimum number of bindings that must be
 removed and reinserted to obtain the original order. Member spelling remains case
 sensitive when comparing duplicates. CMake orders the three contiguous Physics parts
-as BasicPhysicsSystem, HeightmapConsole and CollisionManager. The IO, Game,
+as BasicPhysicsSystem, HeightmapConsole and CollisionManager. `PhysicsModule` publishes and
+withdraws those lists in that order; the compiled audit joins them before comparing the original
+44-entry ELF list. The original insertion at `0x0884614F..0x0884616E` appends at `end()`.
+Console object normalization changes only the first character, preserving internal case.
+The IO, Game,
 GameLogic, BF-template and Fx lists each have one owning translation unit again:
 `IO/Module.cpp`, `Game/Module.cpp`, `Game/GameLogic/GameLogicConsole.cpp`,
 `Game/Objects/Game/ModuleWorldObjTemplGame.cpp` and

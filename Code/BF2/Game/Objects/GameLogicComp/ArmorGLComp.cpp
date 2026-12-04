@@ -691,15 +691,30 @@ bool ArmorGLComp::isCloseToGround(Vec3& normal)
     IHeightmapCluster* cluster = static_cast<IHeightmapCluster*>(heightmapCluster);
 
     unsigned char material = 0;
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0821CD7D..0821CD85 / 0821CDE1..0821CDEB: clearance never spills.
+    if (bf2x87::greater(bf2x87::wide(cluster->getWaterLevelInWorldCoords(pos.x, pos.z)),
+                       bf2x87::sub(bf2x87::wide(pos.y),bf2x87::wide(radius)))
+        || bf2x87::greater(cluster->getHeightAndNormalInWorldCoords(pos.x, pos.z, normal, material),
+                          bf2x87::sub(bf2x87::wide(pos.y),bf2x87::wide(radius))))
+#else
     if (cluster->getWaterLevelInWorldCoords(pos.x, pos.z) > pos.y - radius
         || cluster->getHeightAndNormalInWorldCoords(pos.x, pos.z, normal, material) > pos.y - radius)
+#endif
     {
         normal.x = 0.0f; normal.y = 1.0f; normal.z = 0.0f;
         return true;
     }
 
     Vec3 from = pos;
-    Vec3 to = pos; to.y = pos.y - (radius + radius);
+    Vec3 to = pos;
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0821CDF5..0821CE36: doubled radius and subtraction stay live until to.y.
+    to.y=bf2x87::store(bf2x87::sub(bf2x87::wide(pos.y),
+        bf2x87::add(bf2x87::wide(radius),bf2x87::wide(radius))));
+#else
+    to.y = pos.y - (radius + radius);
+#endif
     if (!checkIfRayHitAnyObject(from, to, m_object, true))
         return false;
     normal.x = 0.0f; normal.y = 1.0f; normal.z = 0.0f;

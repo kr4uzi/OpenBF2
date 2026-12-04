@@ -19,6 +19,40 @@ EXCLUDED = {'game.lockFps', 'game.allowToggleFullscreen'}
 FIELDS = 'list_tag object member access category kind min max dynamic arguments'.split()
 
 
+def object_name(name):
+    """Console macro normalization changes only the first character."""
+    return name[:1].lower() + name[1:]
+
+
+def physics_publication_order(source):
+    """Read publication and removal order from the actual module bodies.
+
+    ELF 0x08842870 inserts at end() (0x0884614F..0x0884616E);
+    PE 0x006DEC27 likewise inserts before the sentinel.
+    """
+    helpers = dict(physicsConsoleObjects='world.physics',
+                   heightmapConsoleObjects='world.physics.heightmap',
+                   collisionManagerConsoleObjects='world.physics.collisionManager')
+    orders = []
+    for method, operation in [('init', 'registerConsoleObjects'), ('close', 'unregisterConsoleObjects')]:
+        body = re.search(r'bool PhysicsModule::' + method + r'\(\)\s*\{([^{}]*)\}', source)
+        if not body:
+            raise ValueError('missing PhysicsModule::' + method)
+        calls = re.findall(operation + r'\(([^;]+)\);', body[1])
+        if not calls or calls[0].lower() != 'listat(0x8b278d8)':
+            raise ValueError('unknown physics original list')
+        try:
+            order = [helpers[call.removesuffix('()')] for call in calls[1:]]
+        except KeyError as error:
+            raise ValueError('unknown physics publication helper: ' + str(error)) from error
+        if sorted(order) != sorted(helpers.values()):
+            raise ValueError('missing or duplicate physics publication helper')
+        orders.append(order)
+    if orders[0] != orders[1]:
+        raise ValueError('physics registration and closing order differ')
+    return {'0x08b278d8': orders[0]}
+
+
 def moves(sequence):
     """Minimum removals/reinsertions to sort unique registration ranks (n - LIS)."""
     tails = []
@@ -40,13 +74,13 @@ def type_name(value):
 def expected(row):
     shape = dict(part.split('=', 1) for part in row['binary_shape'].split('; ') if '=' in part)
     obj, member = row['console_name'].split('.', 1)
-    return (row['source_list_tag'], obj, member, row['original_access'],
+    return (row['source_list_tag'], object_name(obj), member, row['original_access'],
             row['original_category'], shape['kind'], shape['min'], shape['max'], shape['dynamic'],
             ';'.join(type_name(shape['arg' + str(i)]) for i in range(1, int(shape['max']) + 1)))
 
 
 def actual(row):
-    return (row['list_tag'], row['object'], row['member'],
+    return (row['list_tag'], object_name(row['object']), row['member'],
             *(row[k] for k in ('access', 'category', 'kind', 'min', 'max', 'dynamic')),
             ';'.join(type_name(t) for t in row['arguments'].split(';')))
 
@@ -75,7 +109,7 @@ def compare(rows, manifest):
         owners[row['source_list_tag']].add(row['tu'])
     observed = collections.defaultdict(collections.Counter)
     for row in manifest:
-        if (row['object'] + '.' + row['member']).lower() in {s.lower() for s in EXCLUDED}:
+        if object_name(row['object']) + '.' + row['member'] in EXCLUDED:
             continue
         tus = owners.get(row['list_tag'], set())
         if len(tus) != 1:
@@ -91,11 +125,12 @@ def compare(rows, manifest):
     return counts, errors
 
 
-def compare_order(rows, manifest):
+def compare_order(rows, manifest, publication=None):
     """Compare each original list in instance-address order, retaining duplicates.
 
     Source TUs can be split across files, so executable order is authoritative.
-    Separate lists in one original TU have independent insertion orders.
+    Separate lists in one original TU have independent insertion orders. Split
+    source lists are joined where the module's publication order is known.
     """
     groups = collections.defaultdict(list)
     tags = collections.defaultdict(set)
@@ -107,18 +142,38 @@ def compare_order(rows, manifest):
     observed = collections.defaultdict(list)
     for row in manifest:
         name = row['object'] + '.' + row['member']
-        if name.lower() not in {s.lower() for s in EXCLUDED}:
+        if object_name(row['object']) + '.' + row['member'] not in EXCLUDED:
             observed[row['list_tag']].append(name)
     counts, errors = {}, []
     for key, bindings in sorted(groups.items()):
-        if len(tags[key]) != 1:
+        if not tags[key]:
             raise ValueError('ambiguous ELF/source list: ' + repr(key))
+        if len(tags[key]) > 1:
+            order = (publication or {}).get(key[1])
+            if order is not None:
+                if set(order) != tags[key]:
+                    raise ValueError('publication tags differ from ELF/source lists: ' + repr(key))
+                joined = [dict(row, source_list_tag='published') for row in bindings]
+                compiled = [dict(row, list_tag='published') for tag in order
+                            for row in manifest if row['list_tag'] == tag]
+                subcounts, suberrors = compare_order(joined, compiled)
+                counts[key] = subcounts[key]
+                errors.extend(suberrors)
+                continue
+            totals = [0, 0, 0, 0]
+            for tag in sorted(tags[key]):
+                subset = [r for r in bindings if r['source_list_tag'] == tag]
+                compiled = [r for r in manifest if r['list_tag'] == tag]
+                subcounts, suberrors = compare_order(subset, compiled)
+                totals = [a + b for a, b in zip(totals, subcounts[key])]
+                errors.extend(suberrors)
+            counts[key] = tuple(totals)
+            continue
         tag = next(iter(tags[key]))
         wanted = [r['console_name'] for r in sorted(bindings, key=lambda r: int(r['instance'], 16))
                   if r['console_name'] not in EXCLUDED]
         actual_names = observed[tag]
-        # Console object spelling is case-insensitive; member spelling is not.
-        normal = lambda name: (name.split('.', 1)[0].lower(), name.split('.', 1)[1])
+        normal = lambda name: (object_name(name.split('.', 1)[0]), name.split('.', 1)[1])
         mismatches = sum(normal(a) != normal(b) for a, b in zip(wanted, actual_names))
         mismatches += abs(len(wanted) - len(actual_names))
         # Equal spellings retain occurrence order; missing/extra rows are
@@ -217,12 +272,15 @@ def main():
         print(tu + ' | ' + ' | '.join(map(str, count)))
     for error in errors:
         print(error)
-    orders, order_errors = compare_order(rows, manifest)
+    publication = physics_publication_order(Path('Code/BF2/Core/ModuleRegistry.cpp').read_text())
+    orders, order_errors = compare_order(rows, manifest, publication)
     print('original TU | list | ELF | compiled dedicated | order differences | n - LIS')
     for (tu, address), count in orders.items():
         print(tu + ' | ' + address + ' | ' + ' | '.join(map(str, count)))
     for error in order_errors:
         print(error)
+    print('Physics split lists: joined in module registration/closing order and compared with the original list. '
+          'Other split lists: inter-list publication order remains unverified.')
     errors += order_errors
     return bool(errors)
 

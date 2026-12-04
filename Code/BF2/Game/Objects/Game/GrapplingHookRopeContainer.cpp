@@ -3,6 +3,9 @@
 // bf2.i64 and bf2_w32ded.exe.
 
 #include "GrapplingHookRopeContainer.h"
+#include "TraversalArithmetic.h"
+#include "ContainerEntry.h"
+#include "ContainerArithmetic.h"
 
 #include "GrapplingHookRope.h"
 #include "RopeLink.h"
@@ -133,9 +136,13 @@ void GrapplingHookRopeContainer::initialize(Soldier* soldier,
     setAbsolutePosition(m_segment->getMidpoint());
 
     static const float firstTemplateDistance = rope->m_ropeTemplate->m_climbingSpeed;
+#if DEDICATED && !defined(_MSC_VER)
+    _float3DC=traversal_arithmetic::segmentStep(firstTemplateDistance,rope->_float174);
+#else
     _float3DC = firstTemplateDistance / (100.0f * rope->_float174);
     if (_float3DC > 1.0f)
         _float3DC = 1.0f;
+#endif
 
     m_segmentProgress = 0.5f;
     _float3FC = -10.0f;
@@ -288,7 +295,11 @@ bool GrapplingHookRopeContainer::_enter(IPlayer* player)
         activeCamera->queryInterface(IID_IObject));
     Vec3 savedRotation = { 0.0f, 0.0f, 0.0f };
     if (activeCameraObject)
+#if DEDICATED && !defined(_MSC_VER)
+        savedRotation=container_entry::cameraRotation(activeCameraObject);
+#else
         savedRotation = getObjectRotation(activeCameraObject);
+#endif
     const CameraViewMode savedViewMode = activeCamera->getViewMode();
 
     vehiclePco->onEnter(this);
@@ -300,6 +311,17 @@ bool GrapplingHookRopeContainer::_enter(IPlayer* player)
         occupant->updateFlags(0, 1);
         updateFlags(0x2000u, 1u);
 
+#if DEDICATED && !defined(_MSC_VER)
+        // ELF 0817E05B..0817E107: components are optional, and the weak target
+        // is reloaded after each callback before the next component access.
+        if (object_detail::LayoutAccess::physicsNode(grappleWeakTarget<IObject>(m_occupyingObject)))
+            static_cast<IPhysicsNode*>(object_detail::LayoutAccess::physicsNode(grappleWeakTarget<IObject>(m_occupyingObject)))->reset(true);
+        if (object_detail::LayoutAccess::responsePhysics(grappleWeakTarget<IObject>(m_occupyingObject))) {
+            static_cast<IResponsePhysics*>(object_detail::LayoutAccess::responsePhysics(grappleWeakTarget<IObject>(m_occupyingObject)))->reset();
+            const Vec3 stop={0,0,0};
+            static_cast<IResponsePhysics*>(object_detail::LayoutAccess::responsePhysics(grappleWeakTarget<IObject>(m_occupyingObject)))->setSurfacePositionalSpeed(stop);
+        }
+#else
         IPhysicsNode* physicsNode = static_cast<IPhysicsNode*>(
             object_detail::LayoutAccess::physicsNode(occupant));
         physicsNode->reset(true);
@@ -309,6 +331,7 @@ bool GrapplingHookRopeContainer::_enter(IPlayer* player)
         response->reset();
         const Vec3 stop = { 0.0f, 0.0f, 0.0f };
         response->setSurfacePositionalSpeed(stop);
+#endif
     }
 
     // Retail repeats getCamera for each operation, including a discarded IObject query.
@@ -321,7 +344,11 @@ bool GrapplingHookRopeContainer::_enter(IPlayer* player)
         camera->setViewMode(savedViewMode, 0, false);
 
         Vec3 rotation = { 0.0f, savedRotation.y, 0.0f };
+#if DEDICATED && !defined(_MSC_VER)
+        container_entry::setCameraRotation(getCamera(),rotation);
+#else
         setObjectRotation(getCamera(), rotation);
+#endif
         static_cast<RotationalBundle*>(getCamera())->setCurrentRotation(rotation);
     }
 
@@ -426,11 +453,15 @@ void GrapplingHookRopeContainer::handlePlayerInput(IPlayer* player,
                     const Vec3 midpoint = candidate->getMidpoint();
                     const Vec3& soldierPosition =
                         player->getDefaultVehicle()->getAbsolutePosition();
+#if DEDICATED && !defined(_MSC_VER)
+                    if (container_arithmetic::withinRadius(midpoint,soldierPosition,m_containerTemplate->m_float30C))
+#else
                     const float dx = midpoint.x - soldierPosition.x;
                     const float dy = midpoint.y - soldierPosition.y;
                     const float dz = midpoint.z - soldierPosition.z;
                     const float radius = m_containerTemplate->m_float30C;
                     if (radius * radius > dz * dz + dy * dy + dx * dx)
+#endif
                     {
                         Vec3 endpoint = candidate->m_startParticle->m_position;
                         if (candidate->m_endParticle->m_position.y

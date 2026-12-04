@@ -98,6 +98,24 @@ bool LocalBoundingBox::inside(const Frustum& frustum) const
 bool LocalBoundingBox::isInside(const Vec3& point, const Vec3& ownerPosition,
                                const Mat4& ownerInverse) const
 {
+#if DEDICATED && !defined(_MSC_VER)
+    // bf2 083B49B0..083B4A98; libaidll 004981F0..004982D8.
+    using namespace bf2x87;
+    const Real dx=sub(wide(point.x),wide(ownerPosition.x));
+    const Real dy=sub(wide(point.y),wide(ownerPosition.y));
+    const Real dz=sub(wide(point.z),wide(ownerPosition.z));
+    const float* m=ownerInverse.m;
+    const Real x=add(add(mul(wide(m[4]),dy),mul(wide(m[0]),dx)),mul(wide(m[8]),dz));
+    const Real y=add(add(mul(wide(m[5]),dy),mul(wide(m[1]),dx)),mul(wide(m[9]),dz));
+    const Real z=add(add(mul(wide(m[6]),dy),mul(wide(m[2]),dx)),mul(wide(m[10]),dz));
+    store(x); store(y); store(z);
+    if (!greaterEqual(x,wide(m_min.x))) return false;
+    if (!greaterEqual(wide(m_max.x),x)) return false;
+    if (!greaterEqual(y,wide(m_min.y))) return false;
+    if (!greaterEqual(wide(m_max.y),y)) return false;
+    if (!greaterEqual(z,wide(m_min.z))) return false;
+    return greaterEqual(wide(m_max.z),z);
+#else
     const float dx = point.x - ownerPosition.x;
     const float dy = point.y - ownerPosition.y;
     const float dz = point.z - ownerPosition.z;
@@ -111,6 +129,7 @@ bool LocalBoundingBox::isInside(const Vec3& point, const Vec3& ownerPosition,
     if (!(m_max.y >= ly)) return false;
     if (!(lz >= m_min.z)) return false;
     return m_max.z >= lz;
+#endif
 }
 
 // ELF 0x496A70; RendDX9.dll copy PE 0x101C6050 (unreachable there: no code or data references; the
@@ -128,6 +147,9 @@ bool LocalBoundingBox::intersectRay(const Ray3& ray, Vec3& position, Vec3* norma
 bool LocalBoundingBox::intersectRay(const Ray3& ray, const Mat4& transform,
                                     Vec3& position, Vec3* normal) const
 {
+#if DEDICATED && !defined(_MSC_VER)
+#include "BoxRayIntersection.inl"
+#else
     const Vec3 worldMin = transformPoint(transform, m_min);
     const Vec3 worldMax = transformPoint(transform, m_max);
 
@@ -249,6 +271,7 @@ bool LocalBoundingBox::intersectRay(const Ray3& ray, const Mat4& transform,
     if (normal)
         *normal = planes[entryPlane].normal;
     return true;
+#endif
 }
 
 // ELF 0x497600; RendDX9.dll copy PE 0x101C6080 (unreachable there: no code or data references;

@@ -52,7 +52,7 @@ inline void step(const Settings& t,float input,float dt,int oldModel,float capMo
             const Real cap=mul(wide(t.maximumSpeed),wide(capModifier));
             const Real negativeCap=mul(-wide(t.maximumSpeed),wide(capModifier));
             if (greater(target,cap)) target=cap;
-            if (!greater(target,negativeCap)) target=negativeCap;
+            if (greater(negativeCap,target)) target=negativeCap;
         }
         float& value=t.automatic ? rotation : speed;
         if (greater(target,wide(value))) ramp(value,target,t.acceleration,dt,true,true);

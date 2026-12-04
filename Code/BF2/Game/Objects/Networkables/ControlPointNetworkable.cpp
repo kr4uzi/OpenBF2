@@ -1,6 +1,7 @@
 // Control-point replication and baseline state.
 
 #include "ControlPointNetworkable.h"
+#include "../../../Physics/StateHistoryArithmetic.h"
 #include "../../../Physics/ControlPointStateArithmetic.h"
 
 #include <cmath>
@@ -277,11 +278,16 @@ void ControlPointNetworkable::setNetUpdate(io::BitStream& stream, float /*update
 // / 59 B / 5 B.
 unsigned int ControlPointNetworkable::getMinimumBitSize() const { return 6; }
 
-float ControlPointNetworkable::getAverageUpdateDeltaTime() const
+io::UpdateInterval ControlPointNetworkable::getAverageUpdateDeltaTime() const
 {
+#if DEDICATED && !defined(_MSC_VER)
+    if (!m_count) return bf2x87::wide(0);
+    return state_history_arithmetic::interval(m_baselines[m_head].time,m_baselines[m_tail].time,static_cast<unsigned>(m_count));
+#else
     if (m_count == 0)
         return 0.0f;
     return (m_baselines[m_head].time - m_baselines[m_tail].time) / static_cast<float>(m_count);
+#endif
 }
 
 void ControlPointNetworkable::predict(float) {}

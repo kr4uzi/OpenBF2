@@ -1683,21 +1683,22 @@ bool ObjTemplPortalModule::close()
 BF2_MODULE_CONSOLE_INIT (ObjTemplBaseModule, 0x8B1ED68)
 BF2_MODULE_CONSOLE_CLOSE(ObjTemplBaseModule, 0x8B1ED68)
 
-// Registers terrain and collision-template console commands.
+// ELF 0x08841990/0x088419C0; BF2.exe 0x006DE96A/0x006DE97D.
+// Both original lists append physics, heightmap, then collision-manager bindings.
 bool PhysicsModule::init()
 {
     consoleObjects()->registerConsoleObjects(listAt(0x8B278D8));
+    consoleObjects()->registerConsoleObjects(physicsConsoleObjects());
     consoleObjects()->registerConsoleObjects(heightmapConsoleObjects());
     consoleObjects()->registerConsoleObjects(collisionManagerConsoleObjects());
-    consoleObjects()->registerConsoleObjects(physicsConsoleObjects());
     return true;
 }
 bool PhysicsModule::close()
 {
     consoleObjects()->unregisterConsoleObjects(listAt(0x8B278D8));
+    consoleObjects()->unregisterConsoleObjects(physicsConsoleObjects());
     consoleObjects()->unregisterConsoleObjects(heightmapConsoleObjects());
     consoleObjects()->unregisterConsoleObjects(collisionManagerConsoleObjects());
-    consoleObjects()->unregisterConsoleObjects(physicsConsoleObjects());
     return true;
 }
 

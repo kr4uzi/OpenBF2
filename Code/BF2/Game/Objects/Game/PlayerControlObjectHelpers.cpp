@@ -521,9 +521,14 @@ IPlayerControlObject* BFfindEntryPoint(const Vec3& position, float radius, int t
             continue;
 
         // gate 3/4: how far away is it
+#if DEDICATED && !defined(_MSC_VER)
         const Vec3& absolute = object->getAbsolutePosition();                        // +0x6C
+#endif
         Vec3 from;
         from.x = position.x; from.y = position.y; from.z = position.z;
+#if !DEDICATED || defined(_MSC_VER)
+        const Vec3& absolute = object->getAbsolutePosition();
+#endif
         Vec3 to;
         to.x = absolute.x; to.y = absolute.y; to.z = absolute.z;
 #if DEDICATED && !defined(_MSC_VER)

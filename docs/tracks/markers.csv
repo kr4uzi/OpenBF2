@@ -1,7 +1,7 @@
 kind,file,line,function,note
-abort,Code/BF2/Animation/BoneAnimation/RagDoll.cpp,415,RagDoll::getCollidingObjects,
-abort,Code/BF2/Animation/BoneAnimation/RagDoll.cpp,1534,RagDoll::getCenter,
-abort,Code/BF2/Animation/BoneAnimation/RagDoll.cpp,1545,RagDoll::applyOnSkeleton,
+abort,Code/BF2/Animation/BoneAnimation/RagDoll.cpp,431,RagDoll::getCollidingObjects,
+abort,Code/BF2/Animation/BoneAnimation/RagDoll.cpp,1635,RagDoll::getCenter,
+abort,Code/BF2/Animation/BoneAnimation/RagDoll.cpp,1646,RagDoll::applyOnSkeleton,
 abort,Code/BF2/Animation/BoneAnimation/RagDollTemplate.cpp,128,RagDollTemplate::~RagDollTemplate,
 abort,Code/BF2/Animation/BoneAnimation/RagDollTemplate.cpp,316,RagDollTemplate::addParticle,
 abort,Code/BF2/Animation/BoneAnimation/Skeleton.cpp,954,stagingIndexIsSane,
@@ -38,25 +38,25 @@ abort,Code/BF2/Game/Objects/Game/KitTemplate.cpp,25,KitTemplate::makeScript,
 abort,Code/BF2/Game/Objects/Game/KitTemplate.cpp,128,KitTemplate::setAbilityRestoreRate,
 abort,Code/BF2/Game/Objects/Game/ObjectSpawner.cpp,266,ObjectSpawner::getCollisionMesh,
 abort,Code/BF2/Game/Objects/Game/PlayerControlObject.cpp,467,PlayerControlObject::disableCachedObject,
-abort,Code/BF2/Game/Objects/Game/PlayerControlObject.cpp,1882,PlayerControlObject::updateTeam,
-abort,Code/BF2/Game/Objects/Game/PlayerControlObject.cpp,2476,PlayerControlObject::enter,
+abort,Code/BF2/Game/Objects/Game/PlayerControlObject.cpp,1878,PlayerControlObject::updateTeam,
+abort,Code/BF2/Game/Objects/Game/PlayerControlObject.cpp,2472,PlayerControlObject::enter,
 abort,Code/BF2/Game/Objects/Game/Soldier.cpp,789,Soldier::disableCachedObject,resetInstance(); // [FRONTIER]
 abort,Code/BF2/Game/Objects/Game/Soldier.cpp,826,Soldier::initNetworkableComp,
 abort,Code/BF2/Game/Objects/Game/Soldier.cpp,1286,Soldier::getPoseCameraPosition,
 abort,Code/BF2/Game/Objects/Game/Soldier.cpp,1482,Soldier::getMovementMatrix,
 abort,Code/BF2/Game/Objects/Game/Soldier.cpp,1728,Soldier::resetInstance,
 abort,Code/BF2/Game/Objects/Game/Soldier.cpp,2114,Soldier::handleUpdate,
-abort,Code/BF2/Game/Objects/Game/Soldier.cpp,2943,Soldier::pickupKit,
-abort,Code/BF2/Game/Objects/Game/Soldier.cpp,3011,Soldier::dropKit,
-abort,Code/BF2/Game/Objects/Game/Soldier.cpp,3481,Soldier::handleMessage,
-abort,Code/BF2/Game/Objects/Game/Soldier.cpp,3728,Soldier::updateSpeedState,
-abort,Code/BF2/Game/Objects/Game/Soldier.cpp,3803,Soldier::getMouseSpeedMod,
-abort,Code/BF2/Game/Objects/Game/Soldier.cpp,4016,Soldier::updateSoldierSpeed,
-abort,Code/BF2/Game/Objects/Game/Soldier.cpp,4176,Soldier::updateCameraTransformation,
-abort,Code/BF2/Game/Objects/Game/Soldier.cpp,4285,Soldier::handlePlayerInput,
-abort,Code/BF2/Game/Objects/Game/Soldier.cpp,4785,Soldier::onEnter,findInverseKinamaticObject(); // [FRONTIER]
+abort,Code/BF2/Game/Objects/Game/Soldier.cpp,2949,Soldier::pickupKit,
+abort,Code/BF2/Game/Objects/Game/Soldier.cpp,3017,Soldier::dropKit,
+abort,Code/BF2/Game/Objects/Game/Soldier.cpp,3487,Soldier::handleMessage,
+abort,Code/BF2/Game/Objects/Game/Soldier.cpp,3738,Soldier::updateSpeedState,
+abort,Code/BF2/Game/Objects/Game/Soldier.cpp,3813,Soldier::getMouseSpeedMod,
+abort,Code/BF2/Game/Objects/Game/Soldier.cpp,4026,Soldier::updateSoldierSpeed,
+abort,Code/BF2/Game/Objects/Game/Soldier.cpp,4186,Soldier::updateCameraTransformation,
+abort,Code/BF2/Game/Objects/Game/Soldier.cpp,4295,Soldier::handlePlayerInput,
+abort,Code/BF2/Game/Objects/Game/Soldier.cpp,4799,Soldier::onEnter,findInverseKinamaticObject(); // [FRONTIER]
 abort,Code/BF2/Game/Objects/Game/TriggerableTarget.cpp,99,TriggerableTarget::initNetworkableComp,
-abort,Code/BF2/Game/Objects/GameLogicComp/ArmorGLComp.cpp,1971,ArmorGLComp::setSoldierIsRevived,
+abort,Code/BF2/Game/Objects/GameLogicComp/ArmorGLComp.cpp,1986,ArmorGLComp::setSoldierIsRevived,
 abort,Code/BF2/Game/Objects/MaskObjectTemplate.cpp,45,MaskObjectTemplate::makeScript,
 abort,Code/BF2/Game/Objects/Networkables/PlayerControlObjectNetworkable.cpp,216,PlayerControlObjectNetworkable::getNetUpdate,
 abort,Code/BF2/IO/Network/NetworkManager.cpp,94,NetworkManager::clear,
@@ -64,13 +64,13 @@ abort,Code/BF2/IO/Network/ProtocolLayer/NetClient.cpp,1061,NetClient::stopReceiv
 abort,Code/BF2/Menu/LocaleStringData.cpp,15,localeLookupFrontier,"// [FRONTIER] [TEMP] [CHOSEN, not recovered]"
 abort,Code/BF2/Menu/LocaleStringData.cpp,67,LocaleStringData::getCharacter,
 abort,Code/BF2/Menu/ProfileConsoleBindings.cpp,282,ProfileConsoleBinding::isObjectActive,
-abort,Code/BF2/Physics/CollisionMeshTemplate.cpp,209,CollisionMeshTemplate::load,
+abort,Code/BF2/Physics/CollisionMeshTemplate.cpp,210,CollisionMeshTemplate::load,
 abort,Code/BF2/Physics/Heightmap.cpp,251,Heightmap::getMaterialFromGrid,
 abort,Code/BF2/Physics/IPhysicsNode.cpp,26,IPhysicsNode::~IPhysicsNode,
 abort,Code/BF2/Physics/MaterialManager.cpp,102,MaterialManager::removeMaterial,
 abort,Code/BF2/Physics/MaterialManager.cpp,315,MaterialManager::setAttMaterial,
 abort,Code/BF2/Physics/MaterialManager.cpp,338,MaterialManager::setDefMaterial,
-abort,Code/BF2/Physics/ResponsePhysicsManager.cpp,488,ResponsePhysicsManager::checkPointObjectVsObjects,
+abort,Code/BF2/Physics/ResponsePhysicsManager.cpp,493,ResponsePhysicsManager::checkPointObjectVsObjects,
 abort,Code/BF2/Physics/SoldierResponse.cpp,1398,SoldierResponsePhysics::checkSoldierVsPoint,
 abort,Code/BF2/Scene/Object/Object.cpp,120,objectLifecycleInvariantFailure,
 abort,Code/BF2/Scene/Object/Object.cpp,1185,Object::getVisualBoundingRadius,
@@ -102,8 +102,8 @@ decl,Code/BF2/Game/Objects/Base/Camera.h,92,Camera::disableCachedObject,defined 
 decl,Code/BF2/Game/Objects/DestroyableObjectTemplate.h,25,DestroyableObjectTemplate::createObject,defined at Code/BF2/Game/Objects/DestroyableObjectTemplate.cpp:78
 decl,Code/BF2/Game/Objects/FreeCameraTemplate.h,25,FreeCameraTemplate::createObject,defined at Code/BF2/Game/Objects/PerClassTemplateBodies.cpp:268
 decl,Code/BF2/Game/Objects/Game/DestroyableObject.h,38,DestroyableObject::initNetworkableComp,defined at Code/BF2/Game/Objects/Game/DestroyableObject.cpp:79
-decl,Code/BF2/Game/Objects/Game/Soldier.h,131,Soldier::addItem,"defined at Code/BF2/Game/Objects/Game/Soldier.cpp:2574, Code/BF2/Game/Objects/Game/Soldier.cpp:2595"
-decl,Code/BF2/Game/Objects/Game/Soldier.h,146,Soldier::disableItem,defined at Code/BF2/Game/Objects/Game/Soldier.cpp:2685
+decl,Code/BF2/Game/Objects/Game/Soldier.h,131,Soldier::addItem,"defined at Code/BF2/Game/Objects/Game/Soldier.cpp:2580, Code/BF2/Game/Objects/Game/Soldier.cpp:2601"
+decl,Code/BF2/Game/Objects/Game/Soldier.h,146,Soldier::disableItem,defined at Code/BF2/Game/Objects/Game/Soldier.cpp:2691
 decl,Code/BF2/Game/Objects/SpawnPoint.h,39,SpawnPoint::spawn,defined at Code/BF2/Game/Objects/SpawnPoint.cpp:172
 decl,Code/BF2/Game/Objects/SpawnPoint.h,43,SpawnPoint::getActive,defined at Code/BF2/Game/Objects/SpawnPoint.cpp:236
 decl,Code/BF2/Game/Objects/Visual/LightSource.h,66,LightSource::copySettings,defined at Code/BF2/Game/Objects/Visual/LightSource.cpp:471
@@ -128,7 +128,7 @@ free,Code/BF2/Game/Objects/Projectiles/GenericProjectile.cpp,5,,// Specialized c
 free,Code/BF2/Game/Objects/RotationalBundleLeaves.h,13,,// ctor 139 B. createObject: new(0x1B8) Wing(this) [FRONTIER].
 free,Code/BF2/Game/Objects/RotationalBundleLeaves.h,40,,// ctor 114 B. createObject: new(0x1B4) FloatingBundle(this) [FRONTIER].
 free,Code/BF2/Game/Objects/SpawnPoint.cpp,211,,"// [FRONTIER] - the spawn-selection engine: getActive (862 B), getObjectToEnter (224 B),"
-free,Code/BF2/Game/Objects/TemplateLeaves.cpp,129,,// size is the ELF's. Declared-unwritten [FRONTIER]: the body would need the object class.
+free,Code/BF2/Game/Objects/TemplateLeaves.cpp,130,,// size is the ELF's. Declared-unwritten [FRONTIER]: the body would need the object class.
 free,Code/BF2/Game/Objects/Weapons/GenericFireArm.cpp,3,,// Unimplemented reachable behavior stops at a named [FRONTIER].
 free,Code/BF2/IO/Network/NetworkManager.h,5,,// [FRONTIER] markers identify incomplete paths; registration alone does not prove replication.
 free,Code/BF2/IO/Network/ProtocolLayer/NetClient.cpp,1,,// Client protocol connection. Integer obfuscation is omitted; PunkBuster activation retains a named [FRONTIER] stop.
@@ -150,8 +150,8 @@ partial,Code/BF2/Game/Objects/Game/RotationalBundle.cpp,274,RotationalBundle::ha
 partial,Code/BF2/Game/Objects/Game/Soldier.cpp,505,Soldier::Soldier,initAnimation(); // [FRONTIER]
 partial,Code/BF2/Game/Objects/Game/Soldier.cpp,734,Soldier::destroy,resetInstance(); // [FRONTIER]
 partial,Code/BF2/Game/Objects/Game/Soldier.cpp,1556,Soldier::setIsSkyDiving,executePoseChange(); // [FRONTIER]
-partial,Code/BF2/Game/Objects/Game/Soldier.cpp,3251,Soldier::setCharacterMode,"applyAnimationsOnSkeleton(0.0f, true); // [FRONTIER]"
-partial,Code/BF2/Game/Objects/Game/Soldier.cpp,3979,Soldier::updateTransformation,"setRotateYDeg(yaw, m_facingDegrees); // +0x1F0 [FRONTIER]"
+partial,Code/BF2/Game/Objects/Game/Soldier.cpp,3257,Soldier::setCharacterMode,"applyAnimationsOnSkeleton(0.0f, true); // [FRONTIER]"
+partial,Code/BF2/Game/Objects/Game/Soldier.cpp,3989,Soldier::updateTransformation,"setRotateYDeg(yaw, m_facingDegrees); // +0x1F0 [FRONTIER]"
 partial,Code/BF2/Game/Objects/Game/Wing.cpp,64,Wing::handleUpdate,"calculateAndClipAngle(wingTemplate, 1, deltaTime); // [FRONTIER] - 2,074 B"
 stale,Code/BF2/Animation/BoneAnimation/AnimationSystem.cpp,546,AnimationSystem::createBundlePlayer,// it does not ADD the player to m_players. The caller does; playBundle is [FRONTIER] and is where
 stale,Code/BF2/Game/Main/BF2Engine.cpp,220,CheckServerAliveThread::run,// [FRONTIER] CheckServerAliveThread::run remains unwritten; the recovered watchdog algorithm

@@ -165,12 +165,15 @@ inline Vec3 contactImpulse(const Vec3& negativeSpeed,const Vec3& normal,float no
         mul(weighted.z,wide(inverseTotal))};
     const Vec3 saved=stored(v);
     const Real s=mul(mul(w,wide(normalSpeed)),wide(inverseTotal));
-    store(mul(wide(normal.x),s));
-    const Vector tangent{sub(v.x,mul(wide(normal.x),s)),sub(v.y,mul(wide(normal.y),s)),
-        sub(v.z,mul(wide(normal.z),s))};
+    const Vector normalPart=times(load(normal),s);
+    store(normalPart.x);
+    const Vector tangent=minus(v,normalPart);
     Vec3 direction=stored(tangent);
-    const Real tangentSquared=add(mul(tangent.z,tangent.z),
-        add(mul(tangent.y,tangent.y),mul(tangent.x,tangent.x)));
+    const Real xy=add(mul(tangent.y,tangent.y),mul(tangent.x,tangent.x));
+    const Real zz=mul(tangent.z,tangent.z);
+    store(normalPart.y); // ELF 08365E47: FSTP binary32 scratch copy.
+    const Real tangentSquared=add(zz,xy);
+    store(normalPart.z); // ELF 08365E53: FSTP binary32 scratch copy.
     if (!greater(tangentSquared,wide(0.001f))) direction={0,0,0};
     else {
         const Real inverse=div(wide(1),root(tangentSquared));

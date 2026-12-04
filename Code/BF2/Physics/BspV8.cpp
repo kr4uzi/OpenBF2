@@ -12,6 +12,7 @@
 #include "../Math/Intersect.h"
 #include "CollisionGeometry.h"
 #include "GeomUtil.h"
+#include "../Platform/X87Compat.h"
 
 namespace dice {
 namespace hfe {
@@ -210,18 +211,37 @@ bool BspV8::getCollidingFaces(const Node& node, float tMin, float tMax, SearchCo
     const unsigned int flags = node.flags;
     const int axis = static_cast<int>(flags & 3);
 
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0839555E..0839559B: live window, unordered lower selects zero;
+    // unordered window comparison continues into traversal.
+    using namespace bf2x87;
+    Real t0=sub(wide(tMin),wide(ctx->epsilon));
+    if (!greater(t0,wide(0))) t0=wide(0);
+    Real t1=add(wide(ctx->epsilon),wide(tMax));
+    if (greater(t1,wide(1))) t1=wide(1);
+    if (greaterEqual(t0,t1)) return result;
+#else
     float t0 = tMin - ctx->epsilon;  if (t0 <= 0.0f) t0 = 0.0f;
     float t1 = ctx->epsilon + tMax;  if (t1 >  1.0f) t1 = 1.0f;
     if (!(t0 < t1))
         return result;
+#endif
 
     const float* dir = &ctx->dir.x;
     const float* org = &ctx->origin.x;
     float p[3], seg[3];
+#if DEDICATED && !defined(_MSC_VER)
+    const Real interval=sub(t1,t0);
+#endif
     for (int i = 0; i < 3; ++i)
     {
+#if DEDICATED && !defined(_MSC_VER)
+        p[i]=store(add(mul(wide(dir[i]),t0),wide(org[i])));
+        seg[i]=store(mul(wide(dir[i]),interval));
+#else
         p[i]   = dir[i] * t0 + org[i];
         seg[i] = dir[i] * (t1 - t0);
+#endif
     }
     const float split = node.split;
     const unsigned int near = (p[axis] >= split) ? 1u : 0u;
@@ -243,6 +263,26 @@ bool BspV8::getCollidingFaces(const Node& node, float tMin, float tMax, SearchCo
         return result;
 
     // The far child
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 08395667..083957EF: offset planes/quotients stay live; callback
+    // completion precedes fresh split/radius/flags reads for the far child.
+    Real tSplit=wide(tMin);
+    if (near==0) {
+        const Real plane=sub(wide(node.split),wide(ctx->radius));
+        if (greater(plane,wide(p[axis]))) {
+            if (greaterEqual(wide(0),wide(dir[axis]))) return result;
+            if (greater(sub(plane,wide(p[axis])),wide(seg[axis]))) return result;
+            tSplit=div(sub(plane,wide(org[axis])),wide(dir[axis]));
+        }
+    } else {
+        const Real plane=add(wide(ctx->radius),wide(node.split));
+        if (greaterEqual(wide(p[axis]),plane)) {
+            if (greaterEqual(wide(dir[axis]),wide(0))) return result;
+            if (greaterEqual(wide(seg[axis]),sub(plane,wide(p[axis])))) return result;
+            tSplit=div(sub(plane,wide(org[axis])),wide(dir[axis]));
+        }
+    }
+#else
     float tSplit = tMin;
     if (near == 0)
     {
@@ -264,18 +304,23 @@ bool BspV8::getCollidingFaces(const Node& node, float tMin, float tMax, SearchCo
             tSplit = (plane - org[axis]) / dir[axis];
         }
     }
+#endif
 
     const unsigned int far = 1u - near;
-    if (flags & (4u << far))
+    if (node.flags & (4u << far))
     {
-        const unsigned int count = (flags >> (8 * far + 16)) & 0xFF;
+        const unsigned int count = (node.flags >> (8 * far + 16)) & 0xFF;
         result = ctx->collectAll
                ? copyCollidingFaces(ctx, node.child[far], count)
                : findClosestFace(node, far, ctx, node.child[far], count);
     }
     else
     {
+#if DEDICATED && !defined(_MSC_VER)
+        result = getCollidingFaces(m_nodes[node.child[far]],store(tSplit),tMax,ctx);
+#else
         result = getCollidingFaces(m_nodes[node.child[far]], tSplit, tMax, ctx);
+#endif
     }
     return result;
 }
@@ -295,12 +340,20 @@ bool BspV8::getSphereCollidingFaces(const Node& node, SearchContext* ctx) const
     else
         result = getSphereCollidingFaces(m_nodes[node.child[near]], ctx);
 
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 083958E3..083958F8 / 08395974..08395983: live offset and
+    // ordered JA rejection, so unordered also descends into the far child.
+    using namespace bf2x87;
+    const bool overlapsFar=near ? !greater(wide(c),add(wide(ctx->radius),wide(node.split)))
+                               : !greater(sub(wide(node.split),wide(ctx->radius)),wide(c));
+#else
     const bool overlapsFar = near ? (c <= ctx->radius + split) : (split - ctx->radius <= c);
+#endif
     if (overlapsFar)
     {
         const unsigned int far = 1u - near;
-        if (flags & (4u << far))
-            result = copyCollidingFaces(ctx, node.child[far], (flags >> (8 * far + 16)) & 0xFF);
+        if (node.flags & (4u << far))
+            result = copyCollidingFaces(ctx, node.child[far], (node.flags >> (8 * far + 16)) & 0xFF);
         else
             result = getSphereCollidingFaces(m_nodes[node.child[far]], ctx);
     }
@@ -317,9 +370,18 @@ bool BspV8::copyCollidingFaces(SearchContext* ctx, unsigned int start, unsigned 
         BspNode::Face& f = m_faces[m_faceIndices[i]];             // m_faces is mutable
         if (f.lastQueryStamp == m_queryCounter)
             continue;
+#if DEDICATED && !defined(_MSC_VER)
+        // ELF 08395A2A..08395A54: X/Y/Z dot remains live through SETAE.
+        using namespace bf2x87;
+        const bool facing=ctx->noFacingFilter || (greaterEqual(add(add(
+            mul(wide(ctx->dir.x),wide(f.normal.x)),mul(wide(ctx->dir.y),wide(f.normal.y))),
+            mul(wide(ctx->dir.z),wide(f.normal.z))),wide(0))==ctx->backFaces);
+        if (facing)
+#else
         if (ctx->noFacingFilter
             || ((ctx->dir.x * f.normal.x + ctx->dir.y * f.normal.y + ctx->dir.z * f.normal.z >= 0.0f)
                 == ctx->backFaces))
+#endif
         {
             ctx->result->push_back(&f);
             pushed = true;

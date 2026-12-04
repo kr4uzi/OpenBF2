@@ -8,6 +8,7 @@
 #include <vector>
 
 #include "../Math/Vec3.h"
+#include "LiveScalar.h"
 
 namespace dice {
 namespace hfe {
@@ -40,7 +41,7 @@ bool checkFaceAndEdgeCollisionDoubleSided(const Vec3& v0, const Vec3& v1, const 
 
 // The exported helper closure used by the swept-sphere edge fallback. These are external world
 // symbols in the ELF, not TU-local implementation details.
-float getClosestDistanceBetweenLines(const Vec3&, const Vec3&, const Vec3&, const Vec3&,
+LiveScalar getClosestDistanceBetweenLines(const Vec3&, const Vec3&, const Vec3&, const Vec3&,
                                      float&, float&);
 void generateOrthonormalBasis(Vec3&, Vec3&, Vec3&, bool);
 int getIntersectionOfCapsAndEdgeInternal(const Vec3&, const Vec3&, const Vec3&, const Vec3&,

@@ -8,6 +8,7 @@ unsigned& controlUnmannedTick(PlayerControlObject&); // +2A0
 int*& controlOccupyingPlayer(PlayerControlObject&); // +158; borrowed weak control block
 float& controlListenerObstruction(PlayerControlObject&); // +288
 float& controlUpdateTimeout(PlayerControlObject&); // +14C
+dice::hfe::SprintState& controlSprintState(PlayerControlObject&); // +260
 bool& controlUnmannedInputEnabled(PlayerControlObject&); // +3B8
 void*& controlAmbientSound(PlayerControlObject&); // +280
 void*& controlDamagedSound(PlayerControlObject&); // +284
