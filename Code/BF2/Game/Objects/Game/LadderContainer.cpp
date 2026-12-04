@@ -3,6 +3,7 @@
 #include "LadderContainer.h"
 #include "ContainerArithmetic.h"
 #include "ContainerEntry.h"
+#include "LadderUpdateArithmetic.h"
 
 #include "../../../Core/Ids.h"
 #include "../../../Animation/BoneAnimation/AnimationSystem.h"
@@ -445,9 +446,22 @@ void LadderContainer::handleUpdate(float deltaTime, unsigned int flags)
         }
     }
 
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0818B7D0..0818B847 uses the absolute camera transform unconditionally.
+    float cameraZ,cameraX,cameraY;
+    getRotationZXY(cameraObject->getAbsoluteTransformation(),cameraZ,cameraX,cameraY);
+    const Vec3 cameraRotation={-cameraY,-cameraX,-cameraZ};
+#else
     const Vec3 cameraRotation = getObjectRotation(cameraObject);
+#endif
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0818B84D..0818B858: unordered selects the downward direction too.
+    const float climbDirection = !bf2x87::greater(bf2x87::wide(*ladder_detail::ladderDownAngleLimit),
+        bf2x87::wide(cameraRotation.y)) ? -1.0f : 1.0f;
+#else
     const float climbDirection = cameraRotation.y >= *ladder_detail::ladderDownAngleLimit
         ? -1.0f : 1.0f;
+#endif
     const float directedThrottle = climbDirection * m_throttle;
     m_climbingUp = directedThrottle > 0.0f;
     m_climbingDown = directedThrottle < 0.0f;
@@ -462,15 +476,29 @@ void LadderContainer::handleUpdate(float deltaTime, unsigned int flags)
 
     if (m_throttle != 0.0f)
     {
+#if DEDICATED && !defined(_MSC_VER)
+        using ladder_update_arithmetic::climb;
+        next.m[12]=climb(next.m[12],next.m[4],m_throttle,motionDirection,*ladder_detail::ladderClimbSpeedMod,deltaTime,speedModifier);
+        next.m[13]=climb(next.m[13],next.m[5],m_throttle,motionDirection,*ladder_detail::ladderClimbSpeedMod,deltaTime,speedModifier);
+        next.m[14]=climb(next.m[14],next.m[6],m_throttle,motionDirection,*ladder_detail::ladderClimbSpeedMod,deltaTime,speedModifier);
+#else
         const float distance = m_throttle * motionDirection
             * *ladder_detail::ladderClimbSpeedMod * deltaTime * 30.0f * speedModifier;
         next.m[12] += next.m[4] * distance;
         next.m[13] += next.m[5] * distance;
         next.m[14] += next.m[6] * distance;
+#endif
     }
 
     if (m_force != 0.0f)
     {
+#if DEDICATED && !defined(_MSC_VER)
+        using ladder_update_arithmetic::force;
+        next.m[12]=force(next.m[12],next.m[4],m_force);
+        next.m[13]=force(next.m[13],next.m[5],m_force);
+        next.m[14]=force(next.m[14],next.m[6],m_force);
+        m_force=ladder_update_arithmetic::decay(m_force);
+#else
         const float forceScale = m_force * 0.00050000002f;
         next.m[12] += next.m[4] * forceScale;
         next.m[13] += next.m[5] * forceScale;
@@ -488,6 +516,7 @@ void LadderContainer::handleUpdate(float deltaTime, unsigned int flags)
             if (m_force > -1.0f)
                 m_force = 0.0f;
         }
+#endif
     }
 
     const LadderExitType limit = m_ladder->checkLimits(

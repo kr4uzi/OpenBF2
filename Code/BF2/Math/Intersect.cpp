@@ -128,7 +128,7 @@ inline bool slabTest(const Vec3& origin, const Vec3& dir, const float* lo, const
         if (i==0) { nearValue=nearAxis; farValue=farAxis; }
         else {
             if (greater(nearValue,farAxis) || greater(nearAxis,farValue)) return false;
-            if (!lessEqual(nearAxis,nearValue)) nearValue=nearAxis;
+            if (greater(nearAxis,nearValue)) nearValue=nearAxis;
             if (greater(farValue,farAxis)) farValue=farAxis;
         }
     }

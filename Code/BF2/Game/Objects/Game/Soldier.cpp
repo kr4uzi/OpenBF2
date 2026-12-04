@@ -2432,12 +2432,14 @@ void Soldier::handleUpdate(float deltaTime, unsigned int flags)
     {
         int material = -1;
         m_soldierSound->update(deltaTime, &material);
-        if (!getLadderId() && !getGrapplingHookId())
 #if !DEDICATED || !defined(_MSC_VER)
+        if (!getLadderId() && !getGrapplingHookId())
             // Client PE 005AC08C..005AC094; ELF 081ABB90. Dedicated PE omits the call.
             triggerFootStepEffect(5500, material);
 #else
-            triggerFootStepEffect(material, 5500);
+        // Dedicated PE 00553336..0055334F retains just the two queries.
+        if (!getLadderId())
+            (void)getGrapplingHookId();
 #endif
     }
 

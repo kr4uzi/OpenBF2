@@ -23,7 +23,7 @@ float getClosestDistanceToLine(const Vec3& point, const Vec3* start, const Vec3*
 void getClosestDistanceToLine(const Vec3& point, const Vec3* start, const Vec3* end, Vec3& direction);
 // Writes the unbounded projected distance; the interior distance calculation uses that distance
 // directly as the multiplier of end-start, without dividing by the segment length again.
-float getClosestDistanceToLine(const Vec3& point, const Vec3& start, const Vec3& end, float& along);
+LiveScalar getClosestDistanceToLine(const Vec3& point, const Vec3& start, const Vec3& end, float& along);
 
 // Tests segment p0->p1 against the triangle plane and projected edges; false on no accepted hit.
 // Both sidedness modes require a front-to-back plane crossing. twoSided additionally admits coplanar

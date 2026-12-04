@@ -2,6 +2,7 @@
 // Arithmetic follows the ELF's single-precision expression shape; loop coordinates accumulate as floats.
 
 #include "HeightmapClusterEditable.h"
+#include "../Platform/X87Compat.h"
 
 #include <cmath>
 #include <cstdlib>
@@ -261,7 +262,13 @@ void HeightmapClusterEditable::setHeightInWorldCoords(float x, float z, float he
 // ; PE 0x6ACF50. Both calls through the primary table.
 void HeightmapClusterEditable::addHeightInWorldCoords(float x, float z, float delta)
 {
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 08388975..0838898C: add to the live terrain return before the setter argument store.
+    const auto height=getHeightInWorldCoords(x,z);
+    setHeightInWorldCoords(x,z,bf2x87::store(bf2x87::add(height,bf2x87::wide(delta))));
+#else
     setHeightInWorldCoords(x, z, getHeightInWorldCoords(x, z) + delta);
+#endif
 }
 
 // ; Only inside the cluster (`== 1` in both images), and
@@ -283,7 +290,13 @@ void HeightmapClusterEditable::setWorldScaledHeightInWorldCoords(float x, float 
 void HeightmapClusterEditable::addWorldScaledHeightInWorldCoords(float x, float z, float delta,
                                                                  int flags)
 {
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 083889C5..083889E3: preserve the live height until the float setter argument.
+    const auto height=getWorldScaledHeightInWorldCoords(x,z);
+    setWorldScaledHeightInWorldCoords(x,z,bf2x87::store(bf2x87::add(height,bf2x87::wide(delta))),flags);
+#else
     setWorldScaledHeightInWorldCoords(x, z, getWorldScaledHeightInWorldCoords(x, z) + delta, flags);
+#endif
 }
 
 // ; Write one world height into every tile whose

@@ -4,6 +4,8 @@
 #include "RagDollTemplate.h"
 #include "Skeleton.h"
 #include "RagDollConstraintArithmetic.h"
+#include "RagDollSimulationArithmetic.h"
+#include "RagDollSkeletonArithmetic.h"
 
 #include <cfloat>       // FLT_EPSILON - the inlined Vec3::normalize guard
 #include <cmath>        // sqrtf / fabsf
@@ -306,7 +308,12 @@ const Vec3& RagDoll::getParticleSpeed(int bone)
 // Hands the pending collision out once (clears the flag and restarts the debounce).
 const RagDoll::ParticleCollision* RagDoll::getParticleCollision()
 {
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 08341DAB..08341DB0: JB also refuses an unordered criterion.
+    if (!bf2x87::greaterEqual(bf2x87::wide(m_template->m_particleCollisionCriteria1),bf2x87::wide(0)))
+#else
     if (m_template->m_particleCollisionCriteria1 < 0.0f)
+#endif
         return 0;
     if (!m_hasCollision)
         return 0;
@@ -328,21 +335,33 @@ void RagDoll::verlet(float dt)
         {
             const Vec3 cur = p.m_position;
             const float k = *rd_netInterpolate;
+#if DEDICATED && !defined(_MSC_VER)
+            p.m_position.x=simulation_arithmetic::interpolate(cur.x,p.m_netPosition.x,k,true);
+            p.m_position.y=simulation_arithmetic::interpolate(cur.y,p.m_netPosition.y,k,false);
+            p.m_position.z=simulation_arithmetic::interpolate(cur.z,p.m_netPosition.z,k,false);
+#else
             p.m_position.x = (p.m_netPosition.x - cur.x) * k + cur.x;
             p.m_position.y = (p.m_netPosition.y - cur.y) * k + cur.y;
             p.m_position.z = (p.m_netPosition.z - cur.z) * k + cur.z;
+#endif
             p.m_oldPosition = cur;
         }
         else
         {
             const Vec3 cur = p.m_position;
             Vec3 d;
+#if DEDICATED && !defined(_MSC_VER)
+            p.m_position.x=simulation_arithmetic::integrate(cur.x,p.m_oldPosition.x,p.m_acceleration.x,dt,p.m_lastMove.x,d.x,true);
+            p.m_position.y=simulation_arithmetic::integrate(cur.y,p.m_oldPosition.y,p.m_acceleration.y,dt,p.m_lastMove.y,d.y,false);
+            p.m_position.z=simulation_arithmetic::integrate(cur.z,p.m_oldPosition.z,p.m_acceleration.z,dt,p.m_lastMove.z,d.z,false);
+#else
             d.x = cur.x - p.m_oldPosition.x + p.m_acceleration.x * dt * dt;
             d.y = cur.y - p.m_oldPosition.y + p.m_acceleration.y * dt * dt;
             d.z = cur.z - p.m_oldPosition.z + p.m_acceleration.z * dt * dt;
             p.m_position.x = cur.x + (d.x + p.m_lastMove.x) * 0.5f;
             p.m_position.y = cur.y + (d.y + p.m_lastMove.y) * 0.5f;
             p.m_position.z = cur.z + (d.z + p.m_lastMove.z) * 0.5f;
+#endif
             p.m_oldPosition = cur;
             p.m_lastMove = d;
         }
@@ -355,6 +374,14 @@ void RagDoll::verlet(float dt)
 // (a full 1.0 when the ramp length is not positive).
 void RagDoll::accumulateForces()
 {
+#if DEDICATED && !defined(_MSC_VER)
+    using namespace bf2x87;
+    const Real fraction=greater(wide(m_gravityOverTime),wide(0))
+        ? div(wide(m_gravityTime),wide(m_gravityOverTime)) : wide(1);
+    for (auto& p : m_particles)
+        p.m_acceleration=simulation_arithmetic::acceleration(p.m_acceleration,p.m_force,p.m_mass,
+            mul(wide(m_template->m_gravity),fraction));
+#else
     float gravityFraction = 1.0f;
     if (m_gravityOverTime > 0.0f)
         gravityFraction = m_gravityTime / m_gravityOverTime;
@@ -368,6 +395,7 @@ void RagDoll::accumulateForces()
         p.m_acceleration.z += p.m_force.z * invMass;
         p.m_acceleration.y += m_template->m_gravity * gravityFraction;
     }
+#endif
 }
 
 // The impact strength is the particle's last displacement projected against the
@@ -937,7 +965,7 @@ hfe::geom::IDebugRenderer* debugRenderer()
 // times the orthonormal basis built from d, translated to the midpoint, queued and coloured. The
 // renderer and the acquired geometry are used unchecked; only the colour interface is tested.
 void queueSegment(hfe::geom::IDebugRenderer* renderer, const hfe::Vec3& from, const hfe::Vec3& to,
-                  const hfe::Vec4& colour)
+                  const hfe::Vec4& colour, bool constraint = false)
 {
     hfe::Vec3 d;
     d.x = to.x - from.x;
@@ -948,6 +976,14 @@ void queueSegment(hfe::geom::IDebugRenderer* renderer, const hfe::Vec3& from, co
     hfe::Vec3 thickness;
     thickness.x = 0.002f;
     thickness.y = 0.002f;
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 08345A04..08345AE0: debug constraint length reloads the saved delta.
+    if (constraint) {
+        using namespace bf2x87;
+        thickness.z=store(constraint_arithmetic::rootAcross(add(add(mul(wide(d.x),wide(d.x)),
+            mul(wide(d.y),wide(d.y))),mul(wide(d.z),wide(d.z)))));
+    } else
+#endif
     thickness.z = std::sqrt(d.z * d.z + d.y * d.y + d.x * d.x);
     transform.scale(thickness);
 
@@ -960,9 +996,21 @@ void queueSegment(hfe::geom::IDebugRenderer* renderer, const hfe::Vec3& from, co
     basis.m[0]  = right.x;   basis.m[1]  = right.y;   basis.m[2]  = right.z;
     basis.m[4]  = up.x;      basis.m[5]  = up.y;      basis.m[6]  = up.z;
     basis.m[8]  = forward.x; basis.m[9]  = forward.y; basis.m[10] = forward.z;
+#if DEDICATED && !defined(_MSC_VER)
+    if (constraint) {
+        using namespace bf2x87;
+        // ELF 08345BE9..08345C41: midpoint products survive their FSTS copies.
+        basis.m[12]=store(add(mul(wide(d.x),wide(0.5f)),wide(from.x)));
+        basis.m[13]=store(add(mul(wide(d.y),wide(0.5f)),wide(from.y)));
+        basis.m[14]=store(add(mul(wide(0.5f),wide(d.z)),wide(from.z)));
+    } else {
+#endif
     basis.m[12] = d.x * 0.5f + from.x;
     basis.m[13] = d.y * 0.5f + from.y;
     basis.m[14] = d.z * 0.5f + from.z;
+#if DEDICATED && !defined(_MSC_VER)
+    }
+#endif
 
     const hfe::Mat4 scaled = transform;
     transform.mult(scaled, basis);
@@ -993,7 +1041,7 @@ void RagDoll::drawConstraints()
     red.x = 1.0f; red.y = 0.0f; red.z = 0.0f; red.w = 1.0f;
     for (std::list<RagDollTemplate::Constraint>::iterator it = m_template->m_distanceConstraints.begin();
          it != m_template->m_distanceConstraints.end(); ++it)
-        queueSegment(renderer, m_particles[it->m_a].m_position, m_particles[it->m_b].m_position, red);
+        queueSegment(renderer, m_particles[it->m_a].m_position, m_particles[it->m_b].m_position, red, true);
 }
 
 
@@ -1467,7 +1515,7 @@ Vec3 RagDoll::getForward()
         sub(mul(u.x,w.y),mul(u.y,w.x))};
     Vec3 forward=stored(cross);
     const Real length=add(mul(cross.z,cross.z),add(mul(cross.y,cross.y),mul(cross.x,cross.x)));
-    if (!less(wide(std::fabs(store(sub(wide(1),length)))),wide(FLT_EPSILON))) {
+    if (!less(wide(std::fabs(store(sub(length,wide(1))))),wide(FLT_EPSILON))) {
         if (less(bf2x87::abs(length),wide(FLT_EPSILON))) forward={0,0,0};
         else forward=stored(times(load(forward),div(wide(1),root(length))));
     }
@@ -1553,15 +1601,26 @@ void RagDoll::reset(const Mat4& transform, const Vec3& velocity)
         const float bz = boneMat.m[14];
         const float* const t = transform.m;
         Vec3 world;
+#if DEDICATED && !defined(_MSC_VER)
+        const auto live=simulation_arithmetic::worldPoint(t,Vec3{bx,by,bz});
+        world={bf2x87::store(live.x),bf2x87::store(live.y),bf2x87::store(live.z)};
+#else
         world.y = t[9] * bz + t[5] * by + t[1] * bx + t[13];
         world.x = t[4] * by + t[0] * bx + t[8] * bz + t[12];
         world.z = bz * t[10] + bx * t[2] + by * t[6] + t[14];
+#endif
 
         Particle p = source[k];
         p.m_position = world;
+#if DEDICATED && !defined(_MSC_VER)
+        p.m_oldPosition={bf2x87::store(bf2x87::sub(live.x,bf2x87::wide(inherit.x))),
+            bf2x87::store(bf2x87::sub(live.y,bf2x87::wide(inherit.y))),
+            bf2x87::store(bf2x87::sub(live.z,bf2x87::wide(inherit.z)))};
+#else
         p.m_oldPosition.x = world.x - inherit.x;
         p.m_oldPosition.y = world.y - inherit.y;
         p.m_oldPosition.z = world.z - inherit.z;
+#endif
         if ((bone == 1 && (mask & 1)) || (bone == 6 && (mask & 2))
             || (bone == 15 && (mask & 4)) || (bone == 31 && (mask & 8)))
             p.m_netControlled = true;
@@ -1954,31 +2013,46 @@ void RagDoll::applyOnSkeleton()
             else
                 pb = localSpaceCoords[ic];
 
+#if DEDICATED && !defined(_MSC_VER)
+            dir=skeleton_arithmetic::normal(skeleton_arithmetic::difference(pb,pa));
+#else
             dir.x = pb.x - pa.x;
             dir.y = pb.y - pa.y;
             dir.z = pb.z - pa.z;
             normalizeShipped(dir);
+#endif
             if (!(partA < 0 || partB < 0))
             {
+#if DEDICATED && !defined(_MSC_VER)
+                translation=skeleton_arithmetic::translate(pa,dir,t->getBoneDistance(partA,bone < 0 ? -bone : bone));
+#else
                 const float dist = t->getBoneDistance(partA, bone < 0 ? -bone : bone);
                 translation.x = pa.x + dir.x * dist;
                 translation.y = pa.y + dir.y * dist;
                 translation.z = pa.z + dir.z * dist;
+#endif
             }
         }
         else
         {
             if (partA >= 0 && partB >= 0)
                 translation = localSpaceCoords[ia];
+#if DEDICATED && !defined(_MSC_VER)
+            dir=skeleton_arithmetic::normal(skeleton_arithmetic::difference(localSpaceCoords[ic],localSpaceCoords[ib]));
+#else
             dir.x = localSpaceCoords[ic].x - localSpaceCoords[ib].x;
             dir.y = localSpaceCoords[ic].y - localSpaceCoords[ib].y;
             dir.z = localSpaceCoords[ic].z - localSpaceCoords[ib].z;
             normalizeShipped(dir);
+#endif
 
             if (bone == 1 || bone == 6)
             {
                 const int i2 = t->findParticleIndex(bone + 1);
                 const int i4 = t->findParticleIndex(bone + 3);
+#if DEDICATED && !defined(_MSC_VER)
+                legPlaneNormal=skeleton_arithmetic::legNormal(localSpaceCoords[i2],localSpaceCoords[i4],translation);
+#else
                 const float ax = localSpaceCoords[i2].x - translation.x;
                 const float ay = localSpaceCoords[i2].y - translation.y;
                 const float az = localSpaceCoords[i2].z - translation.z;
@@ -1989,6 +2063,7 @@ void RagDoll::applyOnSkeleton()
                 legPlaneNormal.y = bz * ax - az * bx;
                 legPlaneNormal.z = bx * ay - ax * by;
                 normalizeShipped(legPlaneNormal);
+#endif
             }
         }
 
@@ -2005,6 +2080,10 @@ void RagDoll::applyOnSkeleton()
             const int i31 = t->findParticleIndex(31);
             const int i32 = t->findParticleIndex(32);
             const int i34 = t->findParticleIndex(34);
+#if DEDICATED && !defined(_MSC_VER)
+            const Vec3 n=skeleton_arithmetic::armNormal(localSpaceCoords[i32],localSpaceCoords[i34],localSpaceCoords[i31]);
+            upHint=skeleton_arithmetic::hint(n,dir);
+#else
             const float ax = localSpaceCoords[i32].x - localSpaceCoords[i31].x;
             const float ay = localSpaceCoords[i32].y - localSpaceCoords[i31].y;
             const float az = localSpaceCoords[i32].z - localSpaceCoords[i31].z;
@@ -2019,12 +2098,17 @@ void RagDoll::applyOnSkeleton()
             upHint.x = n.y * dir.z - n.z * dir.y;
             upHint.y = n.z * dir.x - dir.z * n.x;
             upHint.z = dir.y * n.x - dir.x * n.y;
+#endif
         }
         if (bone >= 15 && bone <= 19)
         {
             const int i15 = t->findParticleIndex(15);
             const int i16 = t->findParticleIndex(16);
             const int i19 = t->findParticleIndex(19);
+#if DEDICATED && !defined(_MSC_VER)
+            const Vec3 n=skeleton_arithmetic::armNormal(localSpaceCoords[i16],localSpaceCoords[i19],localSpaceCoords[i15]);
+            upHint=skeleton_arithmetic::hint(n,dir);
+#else
             const float ax = localSpaceCoords[i16].x - localSpaceCoords[i15].x;
             const float ay = localSpaceCoords[i16].y - localSpaceCoords[i15].y;
             const float az = localSpaceCoords[i16].z - localSpaceCoords[i15].z;
@@ -2039,6 +2123,7 @@ void RagDoll::applyOnSkeleton()
             upHint.x = n.y * dir.z - n.z * dir.y;
             upHint.y = n.z * dir.x - dir.z * n.x;
             upHint.z = dir.y * n.x - dir.x * n.y;
+#endif
         }
 
         Vec3 row0 = upHint;                       // makeOrthonormalBasis(forward = hint, up = axis)

@@ -3,6 +3,7 @@
 
 #include "TemplateLeaves.h"
 #include "TemplateArithmetic.h"
+#include "Game/ZiplinePlacementArithmetic.h"
 #include "Game/TriggerableManager.h"
 #include "Game/Triggerable.h"
 #include "../../IO/Stream/IStream.h"
@@ -634,12 +635,16 @@ bool ZiplineTemplate::findRopeCollisionPoint(IPlayer* /*player*/,
     bool terrainHit = false;
     ObjectFlagPredicator collisionPredicator(0x100u);
 
+#if DEDICATED && !defined(_MSC_VER)
+    Vec3 direction=traversal_arithmetic::normalisedDifference(coarsePoint,start,false);
+#else
     Vec3 direction = {
         coarsePoint.x - start.x,
         coarsePoint.y - start.y,
         coarsePoint.z - start.z
     };
     normalizeZiplinePlacementVector(direction);
+#endif
     direction.x *= m_searchRadius;
     direction.y *= m_searchRadius;
     direction.z *= m_searchRadius;
@@ -716,6 +721,10 @@ bool ZiplineTemplate::checkForVerticalObstruction(Soldier* soldier) const
 
     const Vec3& position = soldier->getAbsolutePosition();
     const Mat4& transformation = soldier->getAbsoluteTransformation();
+#if DEDICATED && !defined(_MSC_VER)
+    Vec3 firstFrom,firstDirection;
+    zipline_placement_arithmetic::firstRay(position,transformation.m,forwardOffset,firstFrom,firstDirection);
+#else
     const Vec3 centre = {
         position.x + transformation.m[8] * forwardOffset,
         position.y + transformation.m[9] * forwardOffset,
@@ -726,6 +735,7 @@ bool ZiplineTemplate::checkForVerticalObstruction(Soldier* soldier) const
     const Vec3 firstDirection = {
         firstTo.x - firstFrom.x, firstTo.y - firstFrom.y, firstTo.z - firstFrom.z
     };
+#endif
 
     ObjectFlagPredicator predicator(0x100u);
     IObject* hitObject = 0;
@@ -737,6 +747,10 @@ bool ZiplineTemplate::checkForVerticalObstruction(Soldier* soldier) const
         true, false, false, true, CID_SoldierTemplate);
 
     const Vec3& secondPosition = soldier->getAbsolutePosition();
+#if DEDICATED && !defined(_MSC_VER)
+    Vec3 secondFrom,secondDirection;
+    zipline_placement_arithmetic::secondRay(secondPosition,secondFrom,secondDirection);
+#else
     const Vec3 secondFrom = {
         secondPosition.x, secondPosition.y - 1.0f, secondPosition.z
     };
@@ -748,6 +762,7 @@ bool ZiplineTemplate::checkForVerticalObstruction(Soldier* soldier) const
         secondTo.y - secondFrom.y,
         secondTo.z - secondFrom.z
     };
+#endif
     const bool secondHit = objectManager->intersectLine(
         hitObject, hitPoint, hitNormal, hitPart, secondFrom, secondDirection, &predicator,
         true, false, false, true, CID_SoldierTemplate);

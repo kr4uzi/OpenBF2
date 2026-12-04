@@ -1,7 +1,7 @@
 kind,file,line,function,note
-abort,Code/BF2/Animation/BoneAnimation/RagDoll.cpp,431,RagDoll::getCollidingObjects,
-abort,Code/BF2/Animation/BoneAnimation/RagDoll.cpp,1635,RagDoll::getCenter,
-abort,Code/BF2/Animation/BoneAnimation/RagDoll.cpp,1646,RagDoll::applyOnSkeleton,
+abort,Code/BF2/Animation/BoneAnimation/RagDoll.cpp,451,RagDoll::getCollidingObjects,
+abort,Code/BF2/Animation/BoneAnimation/RagDoll.cpp,1883,RagDoll::getCenter,
+abort,Code/BF2/Animation/BoneAnimation/RagDoll.cpp,1894,RagDoll::applyOnSkeleton,
 abort,Code/BF2/Animation/BoneAnimation/RagDollTemplate.cpp,128,RagDollTemplate::~RagDollTemplate,
 abort,Code/BF2/Animation/BoneAnimation/RagDollTemplate.cpp,316,RagDollTemplate::addParticle,
 abort,Code/BF2/Animation/BoneAnimation/Skeleton.cpp,954,stagingIndexIsSane,
@@ -37,9 +37,9 @@ abort,Code/BF2/Game/Objects/Game/Kit.cpp,533,Kit::initNetworkableComp,
 abort,Code/BF2/Game/Objects/Game/KitTemplate.cpp,25,KitTemplate::makeScript,
 abort,Code/BF2/Game/Objects/Game/KitTemplate.cpp,128,KitTemplate::setAbilityRestoreRate,
 abort,Code/BF2/Game/Objects/Game/ObjectSpawner.cpp,266,ObjectSpawner::getCollisionMesh,
-abort,Code/BF2/Game/Objects/Game/PlayerControlObject.cpp,467,PlayerControlObject::disableCachedObject,
-abort,Code/BF2/Game/Objects/Game/PlayerControlObject.cpp,1878,PlayerControlObject::updateTeam,
-abort,Code/BF2/Game/Objects/Game/PlayerControlObject.cpp,2472,PlayerControlObject::enter,
+abort,Code/BF2/Game/Objects/Game/PlayerControlObject.cpp,468,PlayerControlObject::disableCachedObject,
+abort,Code/BF2/Game/Objects/Game/PlayerControlObject.cpp,1879,PlayerControlObject::updateTeam,
+abort,Code/BF2/Game/Objects/Game/PlayerControlObject.cpp,2493,PlayerControlObject::enter,
 abort,Code/BF2/Game/Objects/Game/Soldier.cpp,789,Soldier::disableCachedObject,resetInstance(); // [FRONTIER]
 abort,Code/BF2/Game/Objects/Game/Soldier.cpp,826,Soldier::initNetworkableComp,
 abort,Code/BF2/Game/Objects/Game/Soldier.cpp,1286,Soldier::getPoseCameraPosition,
@@ -128,7 +128,7 @@ free,Code/BF2/Game/Objects/Projectiles/GenericProjectile.cpp,5,,// Specialized c
 free,Code/BF2/Game/Objects/RotationalBundleLeaves.h,13,,// ctor 139 B. createObject: new(0x1B8) Wing(this) [FRONTIER].
 free,Code/BF2/Game/Objects/RotationalBundleLeaves.h,40,,// ctor 114 B. createObject: new(0x1B4) FloatingBundle(this) [FRONTIER].
 free,Code/BF2/Game/Objects/SpawnPoint.cpp,211,,"// [FRONTIER] - the spawn-selection engine: getActive (862 B), getObjectToEnter (224 B),"
-free,Code/BF2/Game/Objects/TemplateLeaves.cpp,130,,// size is the ELF's. Declared-unwritten [FRONTIER]: the body would need the object class.
+free,Code/BF2/Game/Objects/TemplateLeaves.cpp,131,,// size is the ELF's. Declared-unwritten [FRONTIER]: the body would need the object class.
 free,Code/BF2/Game/Objects/Weapons/GenericFireArm.cpp,3,,// Unimplemented reachable behavior stops at a named [FRONTIER].
 free,Code/BF2/IO/Network/NetworkManager.h,5,,// [FRONTIER] markers identify incomplete paths; registration alone does not prove replication.
 free,Code/BF2/IO/Network/ProtocolLayer/NetClient.cpp,1,,// Client protocol connection. Integer obfuscation is omitted; PunkBuster activation retains a named [FRONTIER] stop.

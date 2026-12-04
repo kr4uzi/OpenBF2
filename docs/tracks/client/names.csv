@@ -3695,11 +3695,11 @@ BF2.exe,0x005D1590,dice::hfe::world::ObjectSpawner::queryInterface(unsigned int)
 BF2.exe,0x005D1E80,dice::hfe::world::ObjectSpawnerTemplate::queryInterface(unsigned int) const,0x08192AA0,ledger,client-ledger
 BF2.exe,0x005D1FA0,dice::hfe::Game::getCurrentType(),0x0805E600,ledger,client-ledger
 BF2.exe,0x005D3DB0,dice::hfe::world::GroundEffectBundle::init(),0x08202A70,citation,Code/BF2/Game/Objects/Fx/GroundEffectBundle.cpp:31
-BF2.exe,0x005DA080,dice::hfe::world::ZiplineTemplate::setZiplineSoldierHeight(float),0x081D2840,citation,Code/BF2/Game/Objects/TemplateLeaves.cpp:517
+BF2.exe,0x005DA080,dice::hfe::world::ZiplineTemplate::setZiplineSoldierHeight(float),0x081D2840,citation,Code/BF2/Game/Objects/TemplateLeaves.cpp:518
 BF2.exe,0x005DAF50,dice::hfe::world::ZiplineContainerTemplate::createObject() const,0x081D7000,ledger,client-ledger
 BF2.exe,0x005DB0D0,dice::hfe::world::ZiplineContainer::_enter(dice::hfe::world::IPlayer*),0x081D2C70,ledger,client-ledger
 BF2.exe,0x005DD350,dice::hfe::world::Zipline::init(),0x081CE2A0,ledger,client-ledger
-BF2.exe,0x005DF330,dice::hfe::world::SimpleObjectTemplate::getDestroyableWindowsTemplate() const,0x081F2BB0,citation,Code/BF2/Game/Objects/Base/SimpleObjectTemplate.cpp:785
+BF2.exe,0x005DF330,dice::hfe::world::SimpleObjectTemplate::getDestroyableWindowsTemplate() const,0x081F2BB0,citation,Code/BF2/Game/Objects/Base/SimpleObjectTemplate.cpp:793
 BF2.exe,0x005DF360,dice::hfe::SpawnPoint::queryInterface(unsigned int) const,0x081168E0,ledger,client-ledger
 BF2.exe,0x005DF570,"dice::hfe::SpawnPoint::findValidSpawnPos(dice::hfe::Vec3 const&, dice::hfe::Vec3&)",0x081156F0,ledger,client-ledger
 BF2.exe,0x005E1890,dice::hfe::world::GenericFireArmTemplate::queryInterface(unsigned int) const,0x08256BE0,ledger,client-ledger
@@ -3724,7 +3724,7 @@ BF2.exe,0x005ECF10,dice::hfe::world::ItemTemplate::addRef(),0x08183180,citation,
 BF2.exe,0x005F15A0,"dice::hfe::world::Item::handlePickup(dice::hfe::world::IPlayer*, dice::hfe::world::IObject*)",0x081829E0,ledger,client-ledger
 BF2.exe,0x005F1730,dice::hfe::world::ItemTemplate::setRank(int),0x08182D50,citation,Code/BF2/Game/Objects/ItemTemplate.cpp:57
 BF2.exe,0x005F1740,dice::hfe::world::ItemTemplate::getRank() const,0x08182D70,citation,Code/BF2/Game/Objects/ItemTemplate.cpp:57
-BF2.exe,0x005F1F50,dice::hfe::world::DestroyableWindowsBundleTemplate::queryInterface(unsigned int) const,0x08176870,citation,Code/BF2/Game/Objects/TemplateLeaves.cpp:846
+BF2.exe,0x005F1F50,dice::hfe::world::DestroyableWindowsBundleTemplate::queryInterface(unsigned int) const,0x08176870,citation,Code/BF2/Game/Objects/TemplateLeaves.cpp:852
 BF2.exe,0x005F2260,dice::hfe::world::DestroyableWindowsBundleTemplate::makeScript(dice::hfe::io::IStream*),0x08175ED0,ledger,client-ledger
 BF2.exe,0x005F2A30,dice::hfe::world::DestroyableObjectTemplate::makeScript(dice::hfe::io::IStream*),0x08173AA0,string,sha256:23246f4fbcd4c89cf37c42353286234381824b851942e2f3b6ebee9e8ef63474+2782cdc4521df85c32d4c17d8a6fa04220033e5ca181fca3fe25c21923e01844+3d2f598f90a711b0be0567994ddb33fce5aa58504f5137aa1ade0cfd7e4fb0ef+4e4d218b9fa30bf46ca50677c192f9db22e2cd7c3014e07e37d3a51fb9a46339+e1bdb09f380691468413cffcbf0aa387a1ce35c6c7d6b5754102bd0563bd9a94
 BF2.exe,0x005F2E60,dice::hfe::world::AnimatedBundle::queryInterface(unsigned int) const,0x081683B0,ledger,client-ledger
@@ -3738,7 +3738,7 @@ BF2.exe,0x005F4830,dice::hfe::world::SoldierTemplate::templateInitialize(),0x081
 BF2.exe,0x005F4870,dice::hfe::world::SoldierTemplate::makeScript(dice::hfe::io::IStream*),0x081B8C60,citation,Code/BF2/Game/Objects/Game/SoldierTemplate.cpp:82
 BF2.exe,0x005F4970,dice::hfe::world::SoldierTemplate::setNameTagOffset(dice::hfe::Vec3),0x081B90C0,citation,Code/BF2/Game/Objects/Game/SoldierTemplate.cpp:69
 BF2.exe,0x005F49A0,dice::hfe::world::SoldierTemplate::setRidingWithOffset(dice::hfe::Vec3),0x081B9110,citation,Code/BF2/Game/Objects/Game/SoldierTemplate.cpp:75
-BF2.exe,0x005F4DD0,dice::hfe::world::GroundContactSound::updateState(),0x081A2430,citation,Code/BF2/Game/Objects/Game/PlayerControlObject.cpp:1276
+BF2.exe,0x005F4DD0,dice::hfe::world::GroundContactSound::updateState(),0x081A2430,citation,Code/BF2/Game/Objects/Game/PlayerControlObject.cpp:1277
 BF2.exe,0x005F5210,dice::hfe::world::PlayerControlObject::getBoundingRadiusModifier() const,0x0819DFE0,ledger,client-ledger
 BF2.exe,0x005F6E30,dice::hfe::world::PlayerControlObject::enableCachedObject(),0x08197950,ledger,client-ledger
 BF2.exe,0x005F7BF0,dice::hfe::world::PlayerControlObject::disableCachedObject(),0x081978E0,ledger,client-ledger
@@ -4584,7 +4584,7 @@ BF2.exe,0x006E16F3,dice::hfe::world::(anonymous namespace)::ConsoleClass195::exe
 BF2.exe,0x006E1711,"dice::hfe::world::PhysicsModule::getSingletonList(std::vector<dice::hfe::SingletonRegInfo, std::allocator<dice::hfe::SingletonRegInfo>>&)",0x088419F0,ledger,client-ledger
 BF2.exe,0x006E1883,"dice::hfe::world::PhysicsModule::getClassList(std::vector<dice::hfe::ClassRegInfo, std::allocator<dice::hfe::ClassRegInfo>>&)",0x08841EF0,ledger,client-ledger
 BF2.exe,0x006E2300,dice::hfe::world::HeightmapCluster::queryInterface(unsigned int) const,0x08386EA0,ledger,client-ledger
-BF2.exe,0x006E3580,dice::hfe::world::HeightmapCluster::compileWaterMeshesIntoHeightmap(),0x08386A30,citation,Code/BF2/Physics/HeightmapCluster.cpp:830
+BF2.exe,0x006E3580,dice::hfe::world::HeightmapCluster::compileWaterMeshesIntoHeightmap(),0x08386A30,citation,Code/BF2/Physics/HeightmapCluster.cpp:882
 BF2.exe,0x006E6C80,dice::hfe::world::ResponsePhysics::solveImpulse(dice::hfe::world::IPhysicsNode*),0x08365AE0,ledger,client-ledger
 BF2.exe,0x006E7500,"dice::hfe::world::ResponsePhysics::checkObjectVsObject(dice::hfe::world::IObject*, dice::hfe::world::IObject*, float, bool)",0x083668B0,ledger,client-ledger
 BF2.exe,0x006E93F0,"dice::hfe::world::findDriveWheels(dice::hfe::WeakPtr<dice::hfe::world::IObject>*, dice::hfe::WeakPtr<dice::hfe::world::IObject>*, dice::hfe::world::IObject*)",0x08361E00,ledger,client-ledger

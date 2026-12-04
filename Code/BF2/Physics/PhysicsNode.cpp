@@ -788,15 +788,26 @@ const Mat4& PhysicsNode::getLatencyCompensatedTransformation(float latency, int*
     const float fractionalSamples = modff(latency / samplePeriod, &integralSamples);
     const float blend = 1.0f - fractionalSamples;
 
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0836112E..08361162: CVTTSS2SI, wrapping subtraction, unsigned final clamp.
+    int sampleCount=bf2x87::toIntTruncate(integralSamples);
+#else
     int sampleCount = static_cast<int>(integralSamples);
+#endif
     if (sampleCount >= 15)
         sampleCount = 14;
 
+#if DEDICATED && !defined(_MSC_VER)
+    int newerIndex=static_cast<int>(static_cast<unsigned int>(m_latencyIndex)-static_cast<unsigned int>(sampleCount));
+    if (newerIndex<0) newerIndex=static_cast<int>(static_cast<unsigned int>(newerIndex)+16u);
+    if (static_cast<unsigned int>(newerIndex)>=16u) newerIndex=15;
+#else
     int newerIndex = m_latencyIndex - sampleCount;
     if (newerIndex < 0)
         newerIndex += 16;
     if (newerIndex >= 16)
         newerIndex = 15;
+#endif
 
     int olderIndex = newerIndex - 1;
     if (olderIndex < 0)
@@ -811,12 +822,25 @@ const Mat4& PhysicsNode::getLatencyCompensatedTransformation(float latency, int*
 
     static Mat4 compensated = Mat4::getIdentity();
     rotation.toMat(compensated);
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0836122A..083612A8: publish the older sample before reloading the newer;
+    // differences and products retain their registers through the three final stores.
+    using namespace bf2x87;
+    const Vec3 older=m_latencyPositions[olderIndex];
+    compensated.m[12]=older.x; compensated.m[13]=older.y; compensated.m[14]=older.z;
+    const Vec3 newer=m_latencyPositions[newerIndex];
+    const Real px=add(wide(older.x),mul(sub(wide(newer.x),wide(older.x)),wide(blend)));
+    const Real py=add(wide(older.y),mul(sub(wide(newer.y),wide(older.y)),wide(blend)));
+    const Real pz=add(wide(older.z),mul(sub(wide(newer.z),wide(older.z)),wide(blend)));
+    compensated.m[12]=store(px); compensated.m[13]=store(py); compensated.m[14]=store(pz);
+#else
     compensated.m[12] = m_latencyPositions[olderIndex].x
         + (m_latencyPositions[newerIndex].x - m_latencyPositions[olderIndex].x) * blend;
     compensated.m[13] = m_latencyPositions[olderIndex].y
         + (m_latencyPositions[newerIndex].y - m_latencyPositions[olderIndex].y) * blend;
     compensated.m[14] = m_latencyPositions[olderIndex].z
         + (m_latencyPositions[newerIndex].z - m_latencyPositions[olderIndex].z) * blend;
+#endif
     return compensated;
 }
 

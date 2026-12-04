@@ -1,5 +1,6 @@
 // Triangle/aabb separating-axis test without epsilon or degenerate-triangle rejection.
 #include "TriangleToAABBIntersection.h"
+#include "../Platform/X87Compat.h"
 #include <cmath>
 
 namespace dice { namespace hfe {
@@ -21,7 +22,16 @@ int planeBoxOverlap(float* normal, float distance, float* halfSize)
     }
     // [PLATFORM] PE 68D901..68D939 adds X,Z,Y; ELF 83B8D8E..83B8DC2 adds X,Y,Z.
     // Keep the ordered > rejection followed by >= acceptance (also for NaNs).
-#if defined(_WIN32)
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 083B8D8E..083B8DC6 retains both dot products and distance live.
+    using namespace bf2x87;
+    const auto distanceAt=[&](const float* corner) {
+        return add(add(add(mul(wide(normal[0]),wide(corner[0])),mul(wide(normal[1]),wide(corner[1]))),
+                       mul(wide(normal[2]),wide(corner[2]))),wide(distance));
+    };
+    if (greater(distanceAt(vmin),wide(0))) return 0;
+    return greaterEqual(distanceAt(vmax),wide(0));
+#elif defined(_WIN32)
     if (normal[0] * vmin[0] + normal[2] * vmin[2] + normal[1] * vmin[1] + distance > 0.0f)
         return 0;
     return normal[0] * vmax[0] + normal[2] * vmax[2] + normal[1] * vmax[1] + distance >= 0.0f;
@@ -114,10 +124,20 @@ bool triangleToAABBIntersection(const Vec3& boxMin, const Vec3& boxMax,
                                 const Vec3& v0, const Vec3& v1, const Vec3& v2)
 {
     float triangle[3][3] = {{v0.x, v0.y, v0.z}, {v1.x, v1.y, v1.z}, {v2.x, v2.y, v2.z}};
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 083B9674..083B96F6: all sums/differences stay live through halving.
+    using namespace bf2x87;
+    float center[3],halfSize[3];
+    for (int axis=0;axis<3;++axis) {
+        center[axis]=store(mul(add(wide((&boxMax.x)[axis]),wide((&boxMin.x)[axis])),wide(.5f)));
+        halfSize[axis]=store(mul(sub(wide((&boxMax.x)[axis]),wide((&boxMin.x)[axis])),wide(.5f)));
+    }
+#else
     float center[3] = {(boxMax.x + boxMin.x)*0.5f, (boxMax.y + boxMin.y)*0.5f,
                        (boxMax.z + boxMin.z)*0.5f};
     float halfSize[3] = {(boxMax.x - boxMin.x)*0.5f, (boxMax.y - boxMin.y)*0.5f,
                          (boxMax.z - boxMin.z)*0.5f};
+#endif
     return triangleToAABBIntersection(center, halfSize, triangle);
 }
 

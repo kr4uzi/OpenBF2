@@ -3,6 +3,7 @@
 // bf2.i64 and bf2_w32ded.exe.
 
 #include "GrapplingHookRopeContainer.h"
+#include "RopeContainerArithmetic.h"
 #include "TraversalArithmetic.h"
 #include "ContainerEntry.h"
 #include "ContainerArithmetic.h"
@@ -514,24 +515,41 @@ void GrapplingHookRopeContainer::updateClimbAnimation()
         float length;
         float time;
         m_activeAnimationSystem->getPlayingAnimationLength(length, time, false);
+#if DEDICATED && !defined(_MSC_VER)
+        // ELF 0817EBCC..0817EBCE: JB selects the returned time on unordered too.
+        if (!bf2x87::greaterEqual(bf2x87::wide(m_animationTime),bf2x87::wide(time)))
+#else
         if (time > m_animationTime)
+#endif
             m_animationTime = time;
+#if DEDICATED && !defined(_MSC_VER)
+        else if (!bf2x87::greater(bf2x87::wide(m_eventField18),bf2x87::wide(0)))
+#else
         else if (m_eventField18 <= 0.0f)
+#endif
             setState(AnimationState_4);
         else
             setState(AnimationState_1);
 
+#if DEDICATED && !defined(_MSC_VER)
+        _float40C=rope_container_arithmetic::animationStep(_float40C,_float3C0,false);
+#else
         _float40C -= _float3C0;
         if (_float40C < 0.0f)
             _float40C = 0.0f;
+#endif
         return;
     }
 
     if (m_animationState == AnimationState_2)
     {
+#if DEDICATED && !defined(_MSC_VER)
+        _float40C=rope_container_arithmetic::animationStep(_float40C,_float3C0,true);
+#else
         _float40C += _float3C0 * 3.0f;
         if (_float40C > 8.0f)
             _float40C = 8.0f;
+#endif
 
         if (m_eventField18 > 0.0f)
             setState(AnimationState_1);
@@ -559,15 +577,26 @@ void GrapplingHookRopeContainer::handleClimber()
             continue;
 
         const int direction = m_segment->m_climbDirection;
+#if DEDICATED && !defined(_MSC_VER)
+        const bf2x87::Real step=bf2x87::mul(bf2x87::mul(bf2x87::wide(_float3C0),bf2x87::wide(2.5f)),bf2x87::wide(30));
+#endif
         if (m_animationState == AnimationState_1)
         {
+#if DEDICATED && !defined(_MSC_VER)
+            m_segmentProgress=rope_container_arithmetic::progress(m_segmentProgress,step,_float40C,_float3DC,direction,true);
+#else
             m_segmentProgress += _float3C0 * 2.5f * 30.0f
                 * (_float40C * _float3DC) * static_cast<float>(direction);
+#endif
         }
         if (m_animationState == AnimationState_2)
         {
+#if DEDICATED && !defined(_MSC_VER)
+            m_segmentProgress=rope_container_arithmetic::progress(m_segmentProgress,step,_float40C,_float3DC,direction,false);
+#else
             m_segmentProgress -= _float40C * _float3DC
                 * static_cast<float>(direction);
+#endif
         }
 
         if (m_segmentProgress < 0.0f)
@@ -606,6 +635,9 @@ void GrapplingHookRopeContainer::handleClimber()
         {
             const Vec3& start = m_segment->m_startParticle->m_position;
             const Vec3& end = m_segment->m_endParticle->m_position;
+#if DEDICATED && !defined(_MSC_VER)
+            const Vec3 position=rope_container_arithmetic::point(start,end,m_segmentProgress);
+#else
             Vec3 direction = {
                 end.x - start.x,
                 end.y - start.y,
@@ -622,6 +654,7 @@ void GrapplingHookRopeContainer::handleClimber()
                 scaled.y + base.y,
                 scaled.z + base.z
             };
+#endif
             setAbsolutePosition(position);
             game->sendGameEventToAllPlaying(new GrapplingHookContainerUpdateEvent(
                 m_soldier->getOccupingPlayer()->getId(),
@@ -639,8 +672,12 @@ void GrapplingHookRopeContainer::handleDismount(
         return;
 
     Vec3 raisedPosition = getAbsolutePosition();
+#if DEDICATED && !defined(_MSC_VER)
+    raisedPosition.y=rope_container_arithmetic::raised(raisedPosition.y,m_rope->_float174,m_rope->m_ropeTemplate->m_climbableAngle);
+#else
     const float linkHeight = m_rope->_float174 * m_rope->m_ropeTemplate->m_climbableAngle;
     raisedPosition.y += linkHeight + linkHeight;
+#endif
 
     const int runLength = m_rope->findUnclimbableIndexFromLink(link, direction);
     RopeLink* candidate = *(link + direction * runLength);

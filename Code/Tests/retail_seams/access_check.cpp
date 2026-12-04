@@ -236,6 +236,70 @@ int main()
     EventManager* const initialEvents=eventManager;
     eventManager=&events;
     {
+        // ELF 083851A0/083852F0/08386990/08386BD0: real cluster queries with borrowed tiles.
+        struct ClusterProbe : world::HeightmapCluster {
+            explicit ClusterProbe(world::IHeightmap* tile) {
+                m_clusterSize=3; m_heightmapSize=0x1.000006p0f;
+                m_heightmaps=new world::IHeightmap*[9];
+                for (int i=0;i<9;++i) m_heightmaps[i]=tile;
+            }
+            ~ClusterProbe() { for (int i=0;i<9;++i) m_heightmaps[i]=nullptr; }
+        };
+        world::Heightmap tile;
+        ClusterProbe cluster(&tile);
+        check(cluster.getHeightmapInWorldCoords(0x1.800008p0f,0)==&tile,
+            "083851E2 cluster bound retains half-ulp excess");
+        check(!cluster.isInsideHeightmapCluster(std::numeric_limits<float>::quiet_NaN(),0),
+            "083869D5 unordered cluster coordinate refused");
+        int sx=99,sz=99;
+        cluster.getSectorOfWorldCoords(4,-4,&sx,&sz);
+        check(sx==4 && sz==-4,"083852F0 repeated sector traversal");
+        Vec3 clipped{3,1,0};
+        cluster.clipRay({0,-1,0},clipped,1,0);
+        check(clipped.x==1 && clipped.y==-0x1.555556p-2f && clipped.z==0,
+            "08386C3C..08386C6A live one-third clip quotient");
+    }
+    {
+        // ELF 08388975..083889E3: dispatch both height getters and setter float arguments.
+        struct HeightForwardProbe : world::HeightmapClusterEditable {
+            float saved=0; int flags=-1; unsigned calls=0;
+            world::TerrainContactHeight value() const {
+#if DEDICATED && !defined(_MSC_VER)
+                return bf2x87::add(bf2x87::wide(1),bf2x87::wide(0x1p-24f));
+#else
+                return 1;
+#endif
+            }
+            world::TerrainContactHeight getHeightInWorldCoords(float,float) const override { return value(); }
+            world::TerrainContactHeight getWorldScaledHeightInWorldCoords(float,float) const override { return value(); }
+            void setHeightInWorldCoords(float x,float z,float y) override {
+                check(x==2 && z==3,"0838898C height setter coordinates"); saved=y; ++calls;
+            }
+            void setWorldScaledHeightInWorldCoords(float x,float z,float y,int f) override {
+                check(x==2 && z==3,"083889E3 scaled height setter coordinates"); saved=y; flags=f; ++calls;
+            }
+        } cluster;
+        cluster.addHeightInWorldCoords(2,3,-1);
+        check(cluster.saved==0x1p-24f && cluster.calls==1,"08388982 live height addition");
+        cluster.addWorldScaledHeightInWorldCoords(2,3,-1,7);
+        check(cluster.saved==0x1p-24f && cluster.calls==2 && cluster.flags==7,
+            "083889D1 scaled height addition and flags");
+    }
+    {
+        // ELF 083610E0..083612B8: owned history arrays and real quaternion/matrix consumers.
+        struct LatencyTransformProbe : world::PhysicsNode {
+            LatencyTransformProbe() {
+                m_latencyPositions=new Vec3[16]{}; m_latencyRotations=new Quat[16]{};
+                for (int i=0;i<16;++i) m_latencyRotations[i].w=1;
+                m_latencyPositions[0]={-1,5,3}; m_latencyPositions[1]={3,9,7}; m_latencyIndex=2;
+            }
+        } node;
+        const Mat4& interpolated=node.getLatencyCompensatedTransformation(.05f,nullptr);
+        check(interpolated.m[12]==1 && interpolated.m[13]==7 && interpolated.m[14]==5 &&
+            interpolated.m[0]==1 && interpolated.m[5]==1 && interpolated.m[10]==1,
+            "0836122A latency ring interpolation and quaternion dispatch");
+    }
+    {
         // ELF 08389150..083895D6: zero-sized cluster visits sector (0,0),
         // normalized centre maps to sample (1,1); stored height quotient truncates.
         struct EditableCluster : world::HeightmapClusterEditable {
@@ -262,7 +326,19 @@ int main()
         float* maximum=Vars::getFloat("phy-latencyComp-max",.3f);
         const float previousDebug=*debug,previousMaximum=*maximum;
         const bool enabled=world::LatencyCompensation::m_isEnabled;
+        float* defaultLatency=Vars::getFloat("phy-latencyComp-default",.05f);
+        const float savedDefault=*defaultLatency;
+        // ELF 0835C694..0835C6A6 keeps the sum live and retains unordered input.
+        world::LatencyCompensation::m_isEnabled=true; *defaultLatency=.1f; *maximum=2;
+#if DEDICATED && !defined(_MSC_VER)
+        check(world::LatencyCompensation::convertLatency(1)==bf2x87::add(bf2x87::wide(1),bf2x87::wide(.1f)),
+            "0835C694 live converted latency");
+#endif
+        check(std::isnan(static_cast<float>(world::LatencyCompensation::convertLatency(std::numeric_limits<float>::quiet_NaN()))),
+            "0835C6A1 unordered converted latency");
+        *defaultLatency=savedDefault;
         world::LatencyCompensation::m_isEnabled=false; *debug=.2f; *maximum=.3f;
+        check(world::LatencyCompensation::convertLatency(1)==0,"0835C6A9 disabled converted latency");
         // ELF 0835C5B0..0835C673: debug precedes enabled/null gates and the upper clamp.
         check(world::LatencyCompensation::getLatency(nullptr)==.2f,"latency debug overrides disabled/null");
         *debug=-1;
@@ -281,6 +357,33 @@ int main()
         // ELF 08345E70: (H6-S) cross (S-H1), normalized, points along negative Z.
         const Vec3 forward=body.getForward();
         check(forward.x==0 && forward.y==0 && forward.z==-1,"ragdoll forward cross-product order");
+#if DEDICATED && !defined(_MSC_VER)
+        // ELF 08345FAD..08345FD4: store length-1 before clearing its sign.
+        // These positions give the live cross (1,a,b); upward rounding enters
+        // normalization, whose component stores round back to these values.
+        const int rounding=std::fegetround();
+        std::fesetround(FE_UPWARD);
+        const float a=0x1.ffffe2p-13f,b=0x1.00000ep-12f;
+        body.m_particles[0].m_position={0,0,1};
+        body.m_particles[1].m_position={b,0,0};
+        body.m_particles[2].m_position={-a,1,1};
+        const Vec3 nearUnit=body.getForward();
+        check(nearUnit.x==1 && nearUnit.y==a && nearUnit.z==b,
+            "ragdoll forward signed near-unit store under upward rounding");
+        // The opposite rounding direction also changes the returned components.
+        std::fesetround(FE_DOWNWARD);
+        const float downA=0x1.fffe02p-13f,downB=0x1.0000fep-12f;
+        body.m_particles[0].m_position={0,0,0};
+        body.m_particles[1].m_position={-downA,-1,0};
+        body.m_particles[2].m_position={downB,0,1};
+        const Vec3 normalized=body.getForward();
+        check(normalized.x==-1 && normalized.y==downA && normalized.z==downB,
+            "ragdoll forward returned components under downward rounding");
+        std::fesetround(rounding);
+        body.m_particles[0].m_position={0,0,0};
+        body.m_particles[1].m_position={-1,0,0};
+        body.m_particles[2].m_position={0,1,0};
+#endif
         // ELF 08341B30: a nonnegative bone receives the supplied force once.
         body.addForce(31,{2,3,4}); body.addForce(31,{8,9,10});
         check(body.m_particles[0].m_force.x==2 && body.m_particles[0].m_force.y==3 &&

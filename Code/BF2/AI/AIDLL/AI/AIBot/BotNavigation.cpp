@@ -764,7 +764,13 @@ bool BotNavigation::getLargestAngleDiff(float& out)
                 dir.x = dir.x * inv; dir.y = inv * dir.y;
             }
         }
-        const float diff = std::fabs(getSignedDiffAngleToDir(facing, dir));
+        // ELF 00194566 narrows the signed result before ANDNPS clears its sign.
+#if DEDICATED && !defined(_MSC_VER)
+        const float signedDiff = bf2x87::store(getSignedDiffAngleToDir(facing, dir));
+#else
+        const float signedDiff = getSignedDiffAngleToDir(facing, dir);
+#endif
+        const float diff = std::fabs(signedDiff);
         if (out < diff)
             out = diff;
     }

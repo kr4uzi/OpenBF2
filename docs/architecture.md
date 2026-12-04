@@ -133,8 +133,8 @@ native static renderer slot orders. They do not validate gameplay or renderer ou
 The dedicated movement arithmetic inventory's [file set](tracks/bf2/physics-arithmetic-files.csv),
 [instruction counts](tracks/bf2/physics-arithmetic-selection.csv) and
 [comparison states](tracks/bf2/physics-arithmetic.csv) cover 4,290 attributed ia-32 ELF functions
-in 124 files, including 613 candidates: 424 compared (327 corrected, 97 equal),
-one without a dedicated entry and 188 not inspected. Selection includes compare/select/sign instructions,
+in 124 files, including 613 candidates: 419 corrected, 111 marked equal or equal by structure,
+eight marked not run on the server and 75 not inspected. Selection includes compare/select/sign instructions,
 including scalar SSE comparisons, Math, ladders, wind, simple objects, bundles, ragdolls and
 networkable state quantisation (group 11); group 1 contains the 24 per-node/soldier tick paths.
 The dedicated ELF constructs and updates ragdolls through `Soldier::enableRagDoll`
@@ -184,8 +184,8 @@ and its world/cluster forwarding preserve the existing extended carrier into lan
 its scalar query is distinct from the combined height/normal carrier. Full vehicle replay is pending.
 Group-10 inspection follows a direct ELF caller schedule recorded in `server_order`,
 `server_frequency` and `elf_callers`; this is an inferred inspection priority, not a runtime profile.
-The general group has 141 complete comparisons: 105 corrected and 36 equal for their
-documented dedicated inputs, one function without a dedicated entry, and 186 functions not inspected. Pure Math and
+The general group has 195 corrected rows and 50 marked equal or equal by structure for their
+documented dedicated inputs, eight marked not run on the server, and 75 functions not inspected. Pure Math and
 rope-midpoint subsets have instruction-derived numeric cases; these do not establish whole-object
 replay or gameplay. Material serialization
 and damage fallback match stored-value structure, with host formatting and arbitrary overrides
@@ -201,6 +201,38 @@ use real owned trees and the original shared context. The AI projectile pass tes
 `distXZSqr` directly across the maximum-height store; binary64 repetition can misclassify the
 threshold. Signed-angle wrappers preserve the native extended return. Host libm excess returns,
 other scalar-return ABIs, signalling-NaN payloads and full service/gameplay replay remain unverified.
+
+Terrain boundaries compute position plus or minus the scaled half-size and preserve their
+native dedicated scalar return through the caller's observed float or double store. Square
+queries retain grid callback order and live corner arithmetic; Phong normals preserve their
+selective slope stores. BSP construction, partition and closest-face queries retain live
+classification, normalization and split tolerances. Sphere, capsule, line and triangle helpers
+preserve their observed comparison and output order, including unordered refusals. Frustum
+corner transforms, plane-box overlap and triangle-box wrapper bounds have image-derived
+numeric cases in both Math checks; the AI frustum copy has the same instruction pattern.
+The terrain and latency access cases compile but still require offline sandbox replay.
+
+Three-plane intersection retains both images' live cross products, scaled offsets, numerator
+sums and reciprocal until its three result stores; dependent planes still divide by zero.
+The dedicated and AI Math checks each compare 40,000 complete instruction cases in four
+rounding modes. Ragdoll forward normalization stores the signed `length-1` difference before
+clearing its sign; reversing that subtraction can select a different path under directed
+rounding. Slab near-value updates retain an unordered first-axis value. The complete AI planar
+distance, magnitude and signed-angle caller audit records each live comparison, copied store,
+root consumer and return-forwarding boundary in the test table; navigation narrows the signed
+angle before clearing its sign. Numeric cases remain separate from real-object replay, which
+needs the offline sandbox. Arithmetic-table regeneration rejects malformed CSV rows before opening the
+output for writing, preserving the inventory when a note contains an unquoted comma.
+
+BSP query setup, copied face normals, polygon clipping and mesh box unions retain their live
+norms, selective stores and unordered selections. Planar line intersections preserve the live
+denominator across aliased output stores; polygon tests retain their distinct 2D live-normal and
+3D stored-normal patterns in both ELF images. Terrain sector walks and ray clipping retain live
+coordinates, material queries store only after world subtraction and scaling, and min/max queries
+convert unsigned samples exactly before scaling. Latency history interpolation retains its stored
+blend and live position arithmetic; editable height forwarding uses the existing terrain return
+carrier. Instruction-derived numeric checks and owned replay fixtures cover these boundaries;
+full service replay, host libm excess returns and gameplay remain separate validation requirements.
 
 The editable terrain fill reads the truncated height/scale quotient from the reused argument slot
 for both byte and word grids; the byte regression case is 300/2 -> 0x96. Movement replay can

@@ -97,10 +97,10 @@ Recorded ledger revisions (generation hashes, not a claim of current-source cove
 
 | Part | Recorded revision |
 | --- | --- |
-| Bot AI | `ed5f8904` |
-| Renderer | `9ec2419b` |
+| Bot AI | `a11bb437` |
+| Renderer | `8e828d07` |
 | Menu player | unknown |
-| Server network, files, console | `9ec2419b` |
+| Server network, files, console | `8e828d07` |
 | Client program | `e976b82b` |
 
 ## Renderer open rows by attribution

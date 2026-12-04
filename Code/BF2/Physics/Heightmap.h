@@ -42,10 +42,10 @@ public:
     virtual void  getSize(int& x, int& z) const                    = 0;
     virtual void  setPos(int x, int z)                             = 0;   // 0x837E4F0  addHeightmap calls this
     virtual void  getPos(int& x, int& z) const                     = 0;
-    virtual float getLowBoundaryX() const                          = 0;   // 0x8384AB0  fsubp - float
-    virtual float getHighBoundaryX() const                         = 0;   // 0x8384AE0  float
-    virtual float getLowBoundaryZ() const                          = 0;   // 0x8384B10  float
-    virtual float getHighBoundaryZ() const                         = 0;   // 0x8384B40  float
+    virtual TerrainContactHeight getLowBoundaryX() const           = 0;
+    virtual TerrainContactHeight getHighBoundaryX() const          = 0;
+    virtual TerrainContactHeight getLowBoundaryZ() const           = 0;
+    virtual TerrainContactHeight getHighBoundaryZ() const          = 0;
 
     // Resolution and scale, ELF slots 19-22
     virtual void        setBitResolution(int bits)                 = 0;
@@ -165,10 +165,10 @@ public:
     virtual void  getSize(int& x, int& z) const;
     virtual void  setPos(int x, int z);              // +0x10/+0x14 - the tile's world offset
     virtual void  getPos(int& x, int& z) const;
-    virtual float getLowBoundaryX() const;           // (pos - half) * scale, per axis
-    virtual float getHighBoundaryX() const;
-    virtual float getLowBoundaryZ() const;
-    virtual float getHighBoundaryZ() const;
+    virtual TerrainContactHeight getLowBoundaryX() const;
+    virtual TerrainContactHeight getHighBoundaryX() const;
+    virtual TerrainContactHeight getLowBoundaryZ() const;
+    virtual TerrainContactHeight getHighBoundaryZ() const;
 
     virtual void  setBitResolution(int bits);        // +0x20
     virtual int   getBitResolution() const;

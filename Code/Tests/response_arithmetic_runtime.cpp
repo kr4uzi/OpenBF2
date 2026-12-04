@@ -128,6 +128,56 @@ int main()
     const Vec3 v{0x1.fffffep-1f,1,0};
     const Vector r=rotate(m,v);
     check(bits(store(r.x))==0x337ffffeu,"ELF live collision transform");
+#if defined(__i386__) || defined(__x86_64__)
+    // ELF 083AA09E..083AA0C4: spills at -A8/-AC/-A4 are Dy/Dz/Dx.
+    // The pair Dy^2+Dx^2 is formed before the final addition of Dz^2.
+    const float dx=0x1p-32f,dy=1,dz=0x1p-32f;
+    long double edgeSquare;
+    __asm__ volatile("flds %1; flds %2; fxch; fmul %%st(0); fxch; fmul %%st(0); fxch; "
+        "flds %3; fmul %%st(0); faddp; faddp; fstpt %0"
+        : "=m"(edgeSquare) : "m"(dy),"m"(dz),"m"(dx) : "st","st(1)","st(2)");
+    check(edgeSquare==1 && add(add(mul(wide(dy),wide(dy)),mul(wide(dx),wide(dx))),
+        mul(wide(dz),wide(dz)))==wide(edgeSquare),"ELF face-edge length association");
+    check(add(mul(wide(dy),wide(dy)),add(mul(wide(dz),wide(dz)),mul(wide(dx),wide(dx))))>
+        wide(edgeSquare),"face-edge reassociation distinguishes live sums");
+#endif
+    // ELF 08345FAD..08345FD4: Z+(Y+X), then a signed length-1 float store,
+    // then ANDNPS clears its sign. Reversing the subtraction changes the decision.
+    const int rounding=std::fegetround();
+    std::fesetround(FE_UPWARD);
+    const float a=0x1.ffffe2p-13f,b=0x1.00000ep-12f;
+    const Real length=add(mul(wide(b),wide(b)),add(mul(wide(a),wide(a)),wide(1)));
+    check(bits(std::fabs(store(sub(length,wide(1)))))==0x34000000u,
+        "ELF ragdoll signed near-unit difference");
+    check(bits(std::fabs(store(sub(wide(1),length))))==0x33ffffffu,
+        "ragdoll reversed subtraction distinction");
+#if defined(__i386__) || defined(__x86_64__)
+    std::fesetround(FE_DOWNWARD);
+    const Vec3 crossValue{-1,0x1.fffe02p-13f,0x1.0000fep-12f};
+    Vec3 normalized;
+    float difference;
+    // ELF 08345F9B..08345FB5 and 08346000..08346028, after the cross stores.
+    // No sqrtf fallback is reached for this positive finite squared length.
+    __asm__ volatile(
+        "flds (%2); fmul %%st(0); flds 4(%2); fmul %%st(0); faddp; "
+        "flds 8(%2); fmul %%st(0); faddp; fld1; .byte 0xd8,0xe9; fstps %1; "
+        "fsqrt; fld1; fdivp; flds (%2); fmul %%st(1); fstps (%3); "
+        "flds 4(%2); fmul %%st(1); fstps 4(%3); fmuls 8(%2); fstps 8(%3)"
+        : "=m"(normalized),"=m"(difference) : "r"(&crossValue),"r"(&normalized)
+        : "memory","st","st(1)");
+    const Real downLength=add(mul(wide(crossValue.z),wide(crossValue.z)),
+        add(mul(wide(crossValue.y),wide(crossValue.y)),wide(1)));
+    check(bits(std::fabs(difference))==0x33ffffffu &&
+        bits(std::fabs(store(sub(downLength,wide(1)))))==0x33ffffffu &&
+        bits(std::fabs(store(sub(wide(1),downLength))))==0x34000000u,
+        "ELF ragdoll downward rounding retains the near-unit vector");
+    check(normalized.x==-1 && normalized.y==0x1.fffep-13f && normalized.z==0x1.0000fcp-12f,
+        "ELF ragdoll downward rounding changes returned components");
+    const Vec3 nativeNormal=stored(times(load(crossValue),div(wide(1),root(downLength))));
+    check(bits(nativeNormal.x)==bits(normalized.x) && bits(nativeNormal.y)==bits(normalized.y) &&
+        bits(nativeNormal.z)==bits(normalized.z),"ELF ragdoll normalization native helpers");
+#endif
+    std::fesetround(rounding);
     // ELF 08368FB5..08368FEC explicitly spills the same first tree vertex's X products.
     check(store(firstTreeVertex(m,v).x)==0,"ELF first tree vertex X spills");
     // ELF 0836B56E..0836B5A8: rounded epsilon test rejects a live denominator just above epsilon.

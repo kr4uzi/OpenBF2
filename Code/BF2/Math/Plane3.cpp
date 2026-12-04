@@ -134,6 +134,28 @@ bool Plane3::intersectLine(const Vec3& a, const Vec3& b, Vec3& out, bool& inside
 // ELF 0x493FD0; engine ELF 0x83B0B50. Originally emitted in Frustum.cpp.
 Vec3 intersect(const Plane3& p1, const Plane3& p2, const Plane3& p3)
 {
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 083B0B50..083B0C9D; AI 00493FD0..0049412A: no intermediate stores.
+    using namespace bf2x87;
+    const Real n1x=wide(p1.normal.x),n1y=wide(p1.normal.y),n1z=wide(p1.normal.z);
+    const Real n2x=wide(p2.normal.x),n2y=wide(p2.normal.y),n2z=wide(p2.normal.z);
+    const Real n3x=wide(p3.normal.x),n3y=wide(p3.normal.y),n3z=wide(p3.normal.z);
+    const Real d1=-wide(p1.d),d2=-wide(p2.d),d3=-wide(p3.d);
+    const Real c1=sub(mul(n3z,n2y),mul(n3y,n2z));
+    const Real c2=sub(mul(n3x,n2z),mul(n3z,n2x));
+    const Real c3=sub(mul(n3y,n2x),mul(n3x,n2y));
+    const Real x=add(mul(sub(mul(n1z,n3y),mul(n1y,n3z)),d2),mul(c1,d1));
+    const Real y=add(mul(sub(mul(n1x,n3z),mul(n1z,n3x)),d2),mul(c2,d1));
+    const Real z=add(mul(sub(mul(n1y,n3x),mul(n1x,n3y)),d2),mul(d1,c3));
+    const Real nx=add(mul(sub(mul(n2z,n1y),mul(n2y,n1z)),d3),x);
+    const Real ny=add(mul(sub(mul(n2x,n1z),mul(n2z,n1x)),d3),y);
+    const Real nz=add(z,mul(sub(mul(n2y,n1x),mul(n2x,n1y)),d3));
+    const Real determinantX=sub(mul(n3z,n2y),mul(n3y,n2z));
+    const Real determinantY=sub(mul(n3x,n2z),mul(n3z,n2x));
+    const Real determinantZ=sub(mul(n3y,n2x),mul(n3x,n2y));
+    const Real inverse=div(wide(1),add(add(mul(determinantY,n1y),mul(determinantX,n1x)),mul(determinantZ,n1z)));
+    return {store(mul(nx,inverse)),store(mul(ny,inverse)),store(mul(nz,inverse))};
+#else
     const float n1x = p1.normal.x, n1y = p1.normal.y, n1z = p1.normal.z;
     const float n2x = p2.normal.x, n2y = p2.normal.y, n2z = p2.normal.z;
     const float n3x = p3.normal.x, n3y = p3.normal.y, n3z = p3.normal.z;
@@ -149,6 +171,7 @@ Vec3 intersect(const Plane3& p1, const Plane3& p2, const Plane3& p3)
     r.y = ((n2x * n1z - n2z * n1x) * md3 + v10) * inv;
     r.z = (v11 + (n2y * n1x - n2x * n1y) * md3) * inv;
     return r;
+#endif
 }
 
 } // namespace hfe

@@ -316,6 +316,27 @@ IHeightmap* HeightmapCluster::getHeightmapInWorldCoords(float x, float z) const
     if (m_heightmaps == 0)
         return 0;
 
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 083851AF..083852E9: half-size, bound and repeated coordinate updates stay live.
+    using namespace bf2x87;
+    const Real size=wide(m_heightmapSize),half=mul(size,wide(0.5f));
+    const Real bound=mul(wide(static_cast<float>(m_clusterSize)),half);
+    if (greaterEqual(-bound,wide(x)) || greaterEqual(wide(x),bound) ||
+        greaterEqual(-bound,wide(z)) || greaterEqual(wide(z),bound)) return 0;
+    int sectorX=0,sectorZ=0;
+    Real px=wide(x),pz=wide(z);
+    if (greater(wide(0),px)) {
+        while (greater(-half,px)) { px=add(px,size); --sectorX; }
+    } else {
+        while (greaterEqual(px,half)) { px=sub(px,size); ++sectorX; }
+    }
+    if (greater(wide(0),pz)) {
+        while (greater(-half,pz)) { pz=add(pz,size); --sectorZ; }
+    } else {
+        while (greaterEqual(pz,half)) { pz=sub(pz,size); ++sectorZ; }
+    }
+    return m_heightmaps[getGridIndex(sectorX,sectorZ)];
+#else
     const float half  = 0.5f * m_heightmapSize;
     const float bound = std::fabs(static_cast<float>(m_clusterSize)) * half;
 
@@ -349,12 +370,35 @@ IHeightmap* HeightmapCluster::getHeightmapInWorldCoords(float x, float z) const
     }
 
     return m_heightmaps[getGridIndex(sectorX, sectorZ)];
+#endif
 }
 
 // The same walk without the cluster bounds check - it will happily report a
 // sector outside the cluster.
 void HeightmapCluster::getSectorOfWorldCoords(float x, float z, int* sectorX, int* sectorZ) const
 {
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 083852F0..083853FD: initial negative tests use a signed float copy of half.
+    // The repeated tests and coordinates retain the live half-size and additions.
+    using namespace bf2x87;
+    const Real half=mul(wide(0.5f),wide(m_heightmapSize));
+    *sectorX=0;
+    Real px=wide(x);
+    if (greater(wide(0),px)) {
+        if (greater(wide(-store(half)),px))
+            do { --*sectorX; px=add(px,wide(m_heightmapSize)); } while (greater(-half,px));
+    } else {
+        while (greaterEqual(px,half)) { ++*sectorX; px=sub(px,wide(m_heightmapSize)); }
+    }
+    *sectorZ=0;
+    Real pz=wide(z);
+    if (greater(wide(0),pz)) {
+        if (greater(wide(-store(half)),pz))
+            do { --*sectorZ; pz=add(pz,wide(m_heightmapSize)); } while (greater(-half,pz));
+    } else {
+        while (greaterEqual(pz,half)) { ++*sectorZ; pz=sub(pz,wide(m_heightmapSize)); }
+    }
+#else
     const float half = 0.5f * m_heightmapSize;
 
     *sectorX = 0;
@@ -380,6 +424,7 @@ void HeightmapCluster::getSectorOfWorldCoords(float x, float z, int* sectorX, in
         for (float v = z; -half > v; v += m_heightmapSize)
             --*sectorZ;
     }
+#endif
 }
 
 // scale - ELF slots 22-23
@@ -746,6 +791,12 @@ float HeightmapCluster::getWaterLevelInWorldCoords(const Vec3& p) const
 // fail getHeightmapInWorldCoords' strict boundary check; retain that distinction.
 bool HeightmapCluster::isInsideHeightmapCluster(float x, float z) const
 {
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 08386996..083869E7: the count is signed; JB/JAE refuse unordered bounds.
+    using namespace bf2x87;
+    const Real half=mul(mul(wide(0.5f),wide(m_heightmapSize)),wide(static_cast<float>(m_clusterSize)));
+    return greaterEqual(half,wide(std::fabs(x))) && greaterEqual(half,bf2x87::abs(wide(z)));
+#else
     const float half = 0.5f * m_heightmapSize * std::fabs(static_cast<float>(m_clusterSize));
 
     if (half < std::fabs(x))
@@ -753,6 +804,7 @@ bool HeightmapCluster::isInsideHeightmapCluster(float x, float z) const
     if (half < std::fabs(z))
         return false;
     return true;
+#endif
 }
 
 // PE 0x006E2A70; ELF 0x08386110. The console discards the result (PE 0x006DF574).
@@ -926,6 +978,18 @@ float* HeightmapCluster::clipRay(const Vec3& from, Vec3& to, float plane, int ax
     const int next = (axis + 1) % 3;
     const int prev = (axis + 2) % 3;
 
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 08386C27..08386C6A: live quotient; publish the plane before other input reloads.
+    using namespace bf2x87;
+    const Real base=wide(in[axis]),delta=sub(wide(out[axis]),base);
+    const Real numerator=sub(wide(plane),base);
+    out[axis]=plane;
+    const Real t=div(numerator,delta);
+    const Real nextBase=wide(in[next]);
+    out[next]=store(add(nextBase,mul(sub(wide(out[next]),nextBase),t)));
+    const Real prevBase=wide(in[prev]);
+    out[prev]=store(add(prevBase,mul(sub(wide(out[prev]),prevBase),t)));
+#else
     const float base  = in[axis];
     const float delta = out[axis] - base;
     out[axis] = plane;
@@ -933,6 +997,7 @@ float* HeightmapCluster::clipRay(const Vec3& from, Vec3& to, float plane, int ax
 
     out[next] = in[next] + (out[next] - in[next]) * t;
     out[prev] = in[prev] + (out[prev] - in[prev]) * t;
+#endif
     return &out[prev];
 }
 

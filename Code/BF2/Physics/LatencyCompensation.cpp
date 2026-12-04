@@ -65,15 +65,22 @@ float LatencyCompensation::getLocalLatency(IPlayer* player)
 // Returns zero when disabled; otherwise adds default latency and clamps only the upper
 // bound. Negative results remain negative. Unlike getLatency, debug latency cannot
 // override the disabled state here.
-float LatencyCompensation::convertLatency(float latency)
+LiveScalar LatencyCompensation::convertLatency(float latency)
 {
     if (!m_isEnabled)
         return 0.0f;
 
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0835C694..0835C6A6: FCMOVNBE selects the maximum only for
+    // ordered overflow. The sum remains live, including on unordered input.
+    const auto result=bf2x87::add(bf2x87::wide(latency),bf2x87::wide(*g_defaultLatency));
+    return bf2x87::greater(result,bf2x87::wide(*g_maxLatency)) ? bf2x87::wide(*g_maxLatency) : result;
+#else
     latency += *g_defaultLatency;
     if (latency > *g_maxLatency)
         return *g_maxLatency;
     return latency;
+#endif
 }
 
 // Returns player compensation with an upper bound only; negative results remain possible.

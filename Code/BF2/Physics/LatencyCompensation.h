@@ -22,7 +22,7 @@ public:
 #if DEDICATED && !defined(_MSC_VER)
     static bf2x87::Real getLatencyLive(IPlayer* player);
 #endif
-    static float convertLatency(float latency);
+    static LiveScalar convertLatency(float latency);
 };
 
 } // namespace world

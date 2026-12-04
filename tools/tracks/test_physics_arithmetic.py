@@ -1,10 +1,26 @@
 """[CHOSEN, not recovered] Verify selection boundaries without original images."""
 import unittest
+import tempfile
+from pathlib import Path
 from unittest.mock import patch
 import physics_arithmetic as inventory
 
 
 class SelectionTests(unittest.TestCase):
+    def test_malformed_triage_row_does_not_truncate_table(self):
+        with tempfile.TemporaryDirectory() as directory:
+            table=Path(directory)/"triage.csv"
+            selection=Path(directory)/"selection.csv"
+            selection.write_text("elf_address,size\n0x1000,4\n")
+            for row in ("body,0x1000,unquoted,comma\n", "body,0x1000\n"):
+                with self.subTest(row=row):
+                    text="function,elf_address,note\n"+row
+                    table.write_text(text)
+                    with patch.object(inventory.subprocess,"check_output",return_value=""):
+                        with self.assertRaisesRegex(ValueError,"row does not match the CSV header"):
+                            inventory.triage_table("unused",table,selection)
+                    self.assertEqual(table.read_text(),text)
+
     def classify(self, *ops):
         return inventory.triage([(0x1000 + i, *op.split(" ", 1))
                                  if " " in op else (0x1000 + i, op, "")

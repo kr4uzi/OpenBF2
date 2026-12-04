@@ -5,6 +5,8 @@
 #include "RopeLink.h"
 
 #include "GrapplingHookRope.h"
+#include "ZiplineCollisionArithmetic.h"
+#include "ObjectMotionArithmetic.h"
 #include "../TemplateLeaves.h"
 #include "../../../Core/Ids.h"
 #include "../../../Physics/MomentArithmetic.h"
@@ -63,6 +65,11 @@ void RopeLink::setTransformation()
         end.z - start.z
     };
     Vec3 direction = rawDirection;
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 081A521D..081A5280 computes a discarded root from live differences.
+    (void)traversal_arithmetic::root(object_motion_arithmetic::squaredDifference(end,start));
+    direction=zipline_collision_arithmetic::normal(direction);
+#else
     const float lengthSquared = direction.x * direction.x +
                                 direction.y * direction.y +
                                 direction.z * direction.z;
@@ -81,20 +88,35 @@ void RopeLink::setTransformation()
             direction.x = direction.y = direction.z = 0.0f;
         }
     }
+#endif
 
     Mat4 transformation = Mat4::getIdentity();
     if (getTemplate()->getClassID() == CID_HookLinkTemplate)
     {
         static const float percent = 0.6f; // ds:0x8987DA4
+#if DEDICATED && !defined(_MSC_VER)
+        using namespace bf2x87;
+        transformation.m[12]=store(add(mul(wide(rawDirection.x),wide(percent)),wide(start.x)));
+        transformation.m[13]=store(add(mul(wide(rawDirection.y),wide(percent)),wide(start.y)));
+        transformation.m[14]=store(add(mul(wide(percent),wide(rawDirection.z)),wide(start.z)));
+#else
         transformation.m[12] = start.x + rawDirection.x * percent;
         transformation.m[13] = start.y + rawDirection.y * percent;
         transformation.m[14] = start.z + rawDirection.z * percent;
+#endif
     }
     else
     {
+#if DEDICATED && !defined(_MSC_VER)
+        using namespace bf2x87;
+        transformation.m[12]=store(add(mul(wide(rawDirection.x),wide(0.5f)),wide(start.x)));
+        transformation.m[13]=store(add(mul(wide(rawDirection.y),wide(0.5f)),wide(start.y)));
+        transformation.m[14]=store(add(mul(wide(0.5f),wide(rawDirection.z)),wide(start.z)));
+#else
         transformation.m[12] = start.x + rawDirection.x * 0.5f;
         transformation.m[13] = start.y + rawDirection.y * 0.5f;
         transformation.m[14] = start.z + rawDirection.z * 0.5f;
+#endif
         direction.x *= -1.0f;
         direction.y *= -1.0f;
         direction.z *= -1.0f;

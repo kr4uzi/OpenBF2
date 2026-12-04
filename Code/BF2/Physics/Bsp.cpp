@@ -159,6 +159,58 @@ void BspNode::autoSplit(const LocalBoundingBox& bounds, Bsp& bsp)
 // ELF 0x0838DBE0. The upper bound uses max + tolerance, as shipped.
 bool BspNode::findSplitPlane(const LocalBoundingBox& bounds, Bsp& bsp)
 {
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0838DBE0..0838DEA3: split updates retain the just-halved step only
+    // on the add arm. The subtract arm reloads its binary32 copy.
+    using namespace response_arithmetic;
+    if (faceCount && static_cast<unsigned int>(faceCount)<static_cast<unsigned int>(bsp.m_minSplitFaces)) return false;
+    const int axis=bounds.getMajorAxis();
+    const Vec3& size=const_cast<LocalBoundingBox&>(bounds).getSize();
+    float step=(&size.x)[axis];
+    if (step<bsp.m_minSplitSize) return false;
+    const Vec3 axes[]={{1,0,0},{0,1,0},{0,0,1}};
+    const float minimum=(&bounds.m_min.x)[axis];
+    planePoint={store(mul(wide(axes[axis].x),wide(minimum))),
+                store(mul(wide(axes[axis].y),wide(minimum))),
+                store(mul(wide(axes[axis].z),wide(minimum)))};
+    planeNormal=axes[axis];
+    const Real half=mul(wide(.5f),wide(step));
+    step=store(half);
+    float& split=(&planePoint.x)[axis];
+    split=store(add(half,wide(split)));
+    const float tolerance=store(div(wide(bsp.m_minSplitSize),wide(25)));
+    int leftCount=-1,previous;
+    do {
+        previous=leftCount; leftCount=0;
+        for (unsigned int i=0;i<static_cast<unsigned int>(faceCount);++i) {
+            const Face& face=*faces[i];
+            const unsigned short indices[]={face.v0,face.v1,face.v2};
+            unsigned int sides=0;
+            for (int vertex=0;vertex<3;++vertex) {
+                const Vector delta=difference((*bsp.m_buildVertices)[indices[vertex]],planePoint);
+                stored(delta);
+                const Real distance=dot(delta,response_arithmetic::load(planeNormal));
+                const unsigned int side=1+!greater(wide(0),distance);
+                if (vertex && sides!=side) { sides=3; break; }
+                sides=side;
+            }
+            leftCount+=sides&1;
+        }
+        const Real next=mul(wide(.5f),wide(step));
+        step=store(next);
+        if (step<tolerance) break;
+        const int halfCount=static_cast<unsigned int>(faceCount)>>1;
+        if (leftCount<halfCount) split=store(add(next,wide(split)));
+        else {
+            if (leftCount<=halfCount) break;
+            split=store(sub(wide(split),wide(step)));
+        }
+    } while (leftCount!=previous);
+    if (less(wide(split),add(wide(tolerance),wide((&bounds.m_min.x)[axis])))) return false;
+    if (less(add(wide(tolerance),wide((&bounds.m_max.x)[axis])),wide(split))) return false;
+    return bsp.m_minSplitFaces/2<leftCount &&
+        leftCount<static_cast<int>(static_cast<unsigned int>(faceCount)-(static_cast<unsigned int>(bsp.m_minSplitFaces)>>1));
+#else
     if (faceCount != 0 && static_cast<unsigned int>(faceCount) < static_cast<unsigned int>(bsp.m_minSplitFaces))
         return false;
     const int axis = bounds.getMajorAxis();
@@ -196,6 +248,7 @@ bool BspNode::findSplitPlane(const LocalBoundingBox& bounds, Bsp& bsp)
     return bsp.m_minSplitFaces / 2 < leftCount
         && leftCount < static_cast<int>(static_cast<unsigned int>(faceCount)
                        - (static_cast<unsigned int>(bsp.m_minSplitFaces) >> 1));
+#endif
 }
 
 // ELF 0x0838DEB0. Faces crossing the plane are retained by both children.
@@ -269,16 +322,49 @@ void BspNode::autoAddSplitPlane(const std::vector<Vec3>& vertices, const Vec3& m
             int leftCount = 0, rightCount = 0;
             for (unsigned int i = 0; i < count; ++i)
             {
+#if DEDICATED && !defined(_MSC_VER)
+                // ELF 0838E47D..0838E4E0 classifies live differences, X/Y/Z.
+                using namespace response_arithmetic;
+                const Face& face=*faces[i];
+                const unsigned short indices[]={face.v0,face.v1,face.v2};
+                unsigned int sides=0;
+                for (int vertex=0;vertex<3;++vertex) {
+                    const Vector delta=difference(vertices[indices[vertex]],point);
+                    stored(delta);
+                    const unsigned int side=1+!greater(wide(0),dot(delta,response_arithmetic::load(candidateNormal)));
+                    if (vertex && sides!=side) { sides=3; break; }
+                    sides=side;
+                }
+#else
                 const unsigned int sides = legacyFaceSides(*faces[i], vertices, point, candidateNormal);
+#endif
                 leftCount += sides & 1;
                 if (sides & 2) ++rightCount;
             }
+#if DEDICATED && !defined(_MSC_VER)
+            // ELF 0838E539..0838E600: rounded signed numerator, exact unsigned
+            // denominator; only a winning cost is stored for the next comparison.
+            using namespace bf2x87;
+            const auto costFor=[&](int n) {
+                return bf2x87::abs(sub(div(wide(static_cast<float>(n)),wide(static_cast<unsigned int>(faceCount))),wide(.5f)));
+            };
+            Real cost=costFor(leftCount);
+            if (less(cost,wide(bestCost))) { best=SplitPlane{point,candidateNormal}; bestCost=store(cost); }
+            cost=costFor(rightCount);
+            if (less(cost,wide(bestCost))) { best=SplitPlane{point,candidateNormal}; bestCost=store(cost); }
+            // ELF 0838E66D..0838E6AF stores copies but compares the live sums.
+            const Real px=add(wide(point.x),wide(increment.x)),py=add(wide(point.y),wide(increment.y)),
+                       pz=add(wide(point.z),wide(increment.z));
+            point={store(px),store(py),store(pz)};
+            if (greater(px,wide(maximum.x)) || greater(py,wide(maximum.y)) || greater(pz,wide(maximum.z)))
+#else
             float cost = std::fabs(static_cast<float>(leftCount) / static_cast<float>(faceCount) - 0.5f);
             if (cost < bestCost) { best = SplitPlane{point, candidateNormal}; bestCost = cost; }
             cost = std::fabs(static_cast<float>(rightCount) / static_cast<float>(faceCount) - 0.5f);
             if (cost < bestCost) { best = SplitPlane{point, candidateNormal}; bestCost = cost; }
             point.x += increment.x; point.y += increment.y; point.z += increment.z;
             if (maximum.x < point.x || maximum.y < point.y || maximum.z < point.z)
+#endif
             {
                 if (bestCost == 10.0f)
                     Debug(DebugTypeError, "Physics/Bsp.cpp", 0x304, "") << "no splitplane found";
@@ -488,10 +574,17 @@ bool BspNode::getAllFaces(bool frontFaces) const
             if (face->lastQueryStamp == s_legacyStamp)
                 continue;
             face->lastQueryStamp = s_legacyStamp;
+#if DEDICATED && !defined(_MSC_VER)
+            // ELF 0838F3A4..0838F3CD: Y+X+Z dot remains live; JB accepts unordered.
+            using namespace response_arithmetic;
+            if (!greaterEqual(dot(response_arithmetic::load(s_legacyDir),response_arithmetic::load(face->normal)),wide(0)))
+                s_legacyResult->push_back(face);
+#else
             const float dot = s_legacyDir.y * face->normal.y + s_legacyDir.x * face->normal.x
                             + s_legacyDir.z * face->normal.z;
             if (!(dot >= 0.0f))
                 s_legacyResult->push_back(face);
+#endif
         }
         return true;
     }
@@ -642,8 +735,18 @@ const BspNode::Face* Bsp::getClosestFace(Vec3* outPoint, float* outT, float* out
     context.end = Vec3{p0.x + dir.x, p0.y + dir.y, p0.z + dir.z};
     for (int axis = 0; axis < 3; ++axis)
         (&context.inverseDirection.x)[axis] = 1.0f / (&dir.x)[axis];
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0838D300..0838D332: live squared sum/root through the epsilon comparison.
+    using namespace bf2x87;
+    const Real square=add(mul(wide(dir.z),wide(dir.z)),
+        add(mul(wide(dir.x),wide(dir.x)),mul(wide(dir.y),wide(dir.y))));
+    Real length=squareRoot(square);
+    if (isNaN(length)) length=wide(::sqrtf(store(square)));
+    if (!greater(length,wide(FLT_EPSILON))) return 0;
+#else
     const float length = sqrtf(dir.z * dir.z + dir.x * dir.x + dir.y * dir.y);
     if (!(length > FLT_EPSILON)) return 0;
+#endif
     context.vertices = &verts;
     context.backFaces = backFaces;
     context.noFacingFilter = noFacingFilter;
@@ -662,6 +765,25 @@ const BspNode::Face* Bsp::getClosestFace(Vec3* outPoint, float* outT, float* out
 bool rayIntersectsBoundingBox(const Vec3& origin, const Vec3& inverseDirection,
                                const LocalBoundingBox& bounds)
 {
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0838EA90..0838EB9E: reciprocal inputs and all slab intervals remain live.
+    using namespace bf2x87;
+    Real minimum=wide(0),maximum=wide(0);
+    for (int axis=0;axis<3;++axis) {
+        const Real inverse=wide((&inverseDirection.x)[axis]);
+        const bool negative=!greaterEqual(inverse,wide(0));
+        const Real base=wide((&origin.x)[axis]);
+        const Real low=mul(sub(wide((negative ? &bounds.m_max.x : &bounds.m_min.x)[axis]),base),inverse);
+        const Real high=mul(sub(wide((negative ? &bounds.m_min.x : &bounds.m_max.x)[axis]),base),inverse);
+        if (!axis) { minimum=low; maximum=high; }
+        else {
+            if (greater(minimum,high) || greater(low,maximum)) return false;
+            if (greater(low,minimum)) minimum=low;
+            if (greater(maximum,high)) maximum=high;
+        }
+    }
+    return greaterEqual(wide(1),minimum) && greaterEqual(maximum,wide(0));
+#else
     float minimum, maximum;
     if (!(inverseDirection.x >= 0.0f))
     {
@@ -703,6 +825,7 @@ bool rayIntersectsBoundingBox(const Vec3& origin, const Vec3& inverseDirection,
     if (high < maximum) maximum = high;
     if (!(low <= 1.0f)) return false;
     return maximum >= 0.0f;
+#endif
 }
 
 // ELF 0x0838EBA0. Stops at the first child containing any hit; each leaf resets its distance.
@@ -712,9 +835,17 @@ const BspNode::Face* BspNode::getClosestFace(Context& context, const LocalBoundi
     if (!faceCount)
     {
         LocalBoundingBox boxes[2];
+#if DEDICATED && !defined(_MSC_VER)
+        // ELF 0838EC73..0838ECC0 keeps the differences live and adds X/Y/Z.
+        using namespace bf2x87;
+        const Real side=add(add(mul(sub(wide(context.origin.x),wide(planePoint.x)),wide(planeNormal.x)),
+                                mul(sub(wide(context.origin.y),wide(planePoint.y)),wide(planeNormal.y))),
+                            mul(sub(wide(context.origin.z),wide(planePoint.z)),wide(planeNormal.z)));
+#else
         const Vec3 offset = {context.origin.x - planePoint.x, context.origin.y - planePoint.y,
                               context.origin.z - planePoint.z};
         const float side = offset.z * planeNormal.z + offset.x * planeNormal.x + offset.y * planeNormal.y;
+#endif
         const BspNode* children[2];
         const SplitPlane plane = {planePoint, planeNormal};
         if (!(side >= 0.0f))

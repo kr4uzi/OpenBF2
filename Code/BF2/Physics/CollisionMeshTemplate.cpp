@@ -859,6 +859,8 @@ void CollisionMeshTemplate::buildEdgeInfo()
     {
         if (!isGeomValid(static_cast<int>(geom)))
             continue;
+        // The same bound is shipped in bf2 083A0DEC..083A0DF3,
+        // Bf2_w32ded.exe 006BA9B8..006BA9C1 and BF2.exe 007044A8..007044B1.
         for (int lod = 1; lod <= 1; ++lod)
         {
             if (!isLodValid(static_cast<int>(geom), lod))
@@ -1052,9 +1054,16 @@ bool CollisionMeshTemplate::getBoundingBoxMinMax(Vec3& outMin, Vec3& outMax) con
                 if (outMin.x > bb.m_min.x) outMin.x = bb.m_min.x;
                 if (outMin.y > bb.m_min.y) outMin.y = bb.m_min.y;
                 if (outMin.z > bb.m_min.z) outMin.z = bb.m_min.z;
+#if DEDICATED && !defined(_MSC_VER)
+                // ELF 083A688C..083A68AD: FCMOVBE also takes the candidate on unordered.
+                if (!(outMax.x > bb.m_max.x)) outMax.x = bb.m_max.x;
+                if (!(outMax.y > bb.m_max.y)) outMax.y = bb.m_max.y;
+                if (!(outMax.z > bb.m_max.z)) outMax.z = bb.m_max.z;
+#else
                 if (outMax.x <= bb.m_max.x) outMax.x = bb.m_max.x;
                 if (outMax.y <= bb.m_max.y) outMax.y = bb.m_max.y;
                 if (outMax.z <= bb.m_max.z) outMax.z = bb.m_max.z;
+#endif
             }
         }
     }

@@ -39,12 +39,23 @@ float distanceBetween(const Vec3& a, const Vec3& b)
 Vec3 transformPoint(const Mat4& transform, const Vec3& point)
 {
     Vec3 result;
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 083B2D33..083B2D9B / AI 00496521..00496586: each lane
+    // retains its three products and translation until the argument store.
+    using namespace bf2x87;
+    for (int lane=0;lane<3;++lane)
+        (&result.x)[lane]=store(add(add(add(mul(wide(transform.m[lane]),wide(point.x)),
+                                           mul(wide(transform.m[lane+4]),wide(point.y))),
+                                       mul(wide(transform.m[lane+8]),wide(point.z))),
+                                   wide(transform.m[lane+12])));
+#else
     result.x = transform.m[0] * point.x + transform.m[4] * point.y
              + transform.m[8] * point.z + transform.m[12];
     result.y = transform.m[1] * point.x + transform.m[5] * point.y
              + transform.m[9] * point.z + transform.m[13];
     result.z = transform.m[2] * point.x + transform.m[6] * point.y
              + transform.m[10] * point.z + transform.m[14];
+#endif
     return result;
 }
 

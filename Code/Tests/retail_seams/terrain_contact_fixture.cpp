@@ -2,6 +2,7 @@
 #include "terrain_contact_state.h"
 #include "soldier_resolution_state.h"
 #include <cstdio>
+#include <cfenv>
 #include <vector>
 using namespace dice::hfe;
 using namespace dice::hfe::world;
@@ -48,7 +49,41 @@ int main()
     tile.context=&samples; tile.sample=Samples::height; tile.material=Samples::material;
     tile.setQueryState(8,-4,{1,0.1f,1},{1,10,1},false);
     IHeightmap* query=&tile;
+    // ELF 08384AD3..08384B69 scales only the half size, leaving the
+    // world-space position outside the product.
+    tile.setSize(8,10);
+    tile.setQueryState(8,-4,{2,3,4},{.5f,1.0f/3,.25f},false);
+    check(query->getLowBoundaryX()==0 && query->getHighBoundaryX()==16 &&
+          query->getLowBoundaryZ()==-24 && query->getHighBoundaryZ()==16,"08384AD9..08384B69 boundary order");
+#if DEDICATED && !defined(_MSC_VER)
+    tile.setSize(2,2); tile.setQueryState(1,1,{.1f,1,.1f},{10,1,10},false);
+    const auto boundary=query->getHighBoundaryX();
+    check(boundary==bf2x87::add(bf2x87::wide(1),bf2x87::wide(.1f)) &&
+        boundary!=bf2x87::wide(bf2x87::store(boundary)),"08384B09 live virtual boundary return");
+#endif
+    tile.setQueryState(8,-4,{1,.1f,1},{1,10,1},false);
+    samples.calls.clear();
+    Vec3 square[4]; bool flipped=false;
+    // ELF 0837FF44 / 083800BD: diagonal selection and 00/10/01/11 sampling.
+    tile.getSquareInLocalCoords(.25f,.25f,square,flipped);
+    check(flipped && square[0].x==0 && square[1].x==1 && square[2].z==1 && square[3].x==1 && square[3].z==1,
+        "083800BD square coordinates");
+    check(samples.calls.size()==4 && samples.calls[0].x==0 && samples.calls[0].z==0 &&
+        samples.calls[1].x==1 && samples.calls[1].z==0 && samples.calls[2].x==0 && samples.calls[2].z==1 &&
+        samples.calls[3].x==1 && samples.calls[3].z==1,"0837FF79..0838008D square sample order");
+    samples.calls.clear();
     Vec3 normal; unsigned char material=0;
+    tile.setQueryState(0,0,{1,1,1},{1,1,1},false);
+    // ELF 08383FFC/08384020/08384056 samples 00/10/01 and normalizes
+    // their forward-difference normal (-4,1,-8), whose length is nine.
+    tile.internalPhongGetNormal(0,0,normal);
+    check(std::fabs(normal.x+4.0f/9)<0.000001f && std::fabs(normal.y-1.0f/9)<0.000001f &&
+        std::fabs(normal.z+8.0f/9)<0.000001f,"08384140 forward difference normal");
+    check(samples.calls.size()==3 && samples.calls[0].x==0 && samples.calls[0].z==0 &&
+        samples.calls[1].x==1 && samples.calls[1].z==0 && samples.calls[2].x==0 && samples.calls[2].z==1,
+        "08384056 normal sample order");
+    tile.setQueryState(8,-4,{1,.1f,1},{1,10,1},false);
+    samples.calls.clear();
     // ELF 0837F651..0837F733: lower triangle 4 + .25*4 + .25*8, then live * scaleY.
     const auto local=query->getHeightAndNormalInLocalCoords(.25f,.25f,normal,material);
 #if DEDICATED && !defined(_MSC_VER)
@@ -99,6 +134,30 @@ int main()
     query->getHeightInLocalCoords(std::numeric_limits<float>::quiet_NaN(),0);
     check(samples.calls.size()==1 && samples.calls[0].x==std::numeric_limits<int>::min(),
           "0837EC7B/0837ECE3 unordered scalar uses CVTT indefinite and corner arm");
+    // ELF 08384726..0838475F: round only after world subtraction times inverse scale.
+    samples.calls.clear();
+    tile.setQueryState(-16777216,0,{1,1,1},{1-0x1p-23f,1,1},false);
+    check(query->getMaterialInWorldCoords(1,0)==19 && samples.calls.size()==1 &&
+        samples.calls[0].x==16777215 && samples.calls[0].z==0,"0838472F live material coordinate product");
+    samples.calls.clear();
+    query->getMaterialInWorldCoords(nan,0);
+    check(samples.calls.size()==1 && samples.calls[0].x==std::numeric_limits<int>::min(),
+        "08384737 invalid material coordinate conversion");
+    tile.setSize(3,3);
+    tile.setQueryState(0,0,{1,1,1},{1,1,1},false);
+    samples.calls.clear();
+    float low=0,high=0;
+    // ELF 0837EBC0..0837EC29: exclusive upper bounds, direct grid getter dispatch.
+    tile.getMinMaxHeightInLocalCoords(0,0,1,1,low,high);
+    check(low==4 && high==4 && samples.calls.size()==1 && samples.calls[0].x==0 &&
+        samples.calls[0].z==0,"0837EA60 min/max rectangle and sample order");
+    const int rounding=std::fegetround();
+    std::fesetround(FE_DOWNWARD);
+    tile.setQueryState(0,0,{1,-1,1},{1,-1,1},false);
+    // ELF 0837EBD7..0837EBE3: UINT_MAX is exact at FILD, then multiplied by -1.
+    tile.getMinMaxHeightInLocalCoords(0,0,0,0,low,high);
+    check(low==-0x1p32f && high==0,"0837EBD7 exact unsigned empty-rectangle sentinel");
+    std::fesetround(rounding);
     std::printf("terrain contact fixture: %d checks, %d failures\n",checks,failures);
     return failures?1:0;
 }

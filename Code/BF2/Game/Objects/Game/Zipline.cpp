@@ -3,6 +3,7 @@
 // hand-off, cross-checked between the symbolized ELF and Win32 dedicated-server PE.
 
 #include "Zipline.h"
+#include "WireBoxArithmetic.h"
 #include "TraversalArithmetic.h"
 #include "ZiplineEntryArithmetic.h"
 #include "ZiplineInitArithmetic.h"
@@ -392,11 +393,15 @@ bool Zipline::wireBoxCheckForCollision(const Vec3& position, const float& radius
     for (int directionIndex = 0; directionIndex <= 8; ++directionIndex)
     {
         const Vec3& basis = kZiplineSearchDirections[directionIndex];
+#if DEDICATED && !defined(_MSC_VER)
+        Vec3 from=wire_box_arithmetic::origin(position,basis,radius);
+#else
         Vec3 from = {
             position.x + basis.x * radius,
             position.y + basis.y * radius,
             position.z + basis.z * radius
         };
+#endif
         if (objectManager->intersectLine(hitObject, hitPoint, hitNormal, hitPart,
                                          from, vertical, &predicator,
                                          false, false, true, true, 0))
@@ -407,7 +412,11 @@ bool Zipline::wireBoxCheckForCollision(const Vec3& position, const float& radius
     {
         Vec3 from = {
             position.x,
+#if DEDICATED && !defined(_MSC_VER)
+            wire_box_arithmetic::height(position.y,heightIndex,up),
+#else
             position.y + static_cast<float>(heightIndex) * 0.25f * up,
+#endif
             position.z
         };
         for (int directionIndex = 0; directionIndex <= 8; ++directionIndex)
@@ -945,7 +954,12 @@ void Zipline::handleVisualUpdate(float deltaTime, float interpolation)
 // for destruction and zeroes the accumulator.
 void Zipline::updateTimeOut(float deltaTime)
 {
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 081D0F10..081D0F14: JB takes unordered into the counting arm.
+    if (!bf2x87::greaterEqual(bf2x87::wide(m_timeout),bf2x87::wide(m_template->_float17C)))
+#else
     if (m_timeout < m_template->_float17C)
+#endif
     {
         if (m_riderCount)
             m_timeout = 0.0f;

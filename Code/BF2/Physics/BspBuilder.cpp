@@ -47,10 +47,19 @@ bool clipPolyToPlane(Vec3* output, unsigned int* count, const Vec3* input,
     for (unsigned int i = 0; i < inputCount; ++i)
     {
         const Vec3* current = input + i;
+#if DEDICATED && !defined(_MSC_VER)
+        // ELF 0838F837..0838F856: classify the live coordinate differences.
+        using namespace bf2x87;
+        const Real a=sub(wide((&previous->x)[axis]),wide(plane));
+        const Real b=sub(wide((&current->x)[axis]),wide(plane));
+        const bool previousInside=positiveSide ? greaterEqual(a,wide(0)) : greaterEqual(wide(0),a);
+        const bool currentInside=positiveSide ? greaterEqual(b,wide(0)) : greaterEqual(wide(0),b);
+#else
         const float a = (&previous->x)[axis] - plane;
         const float b = (&current->x)[axis] - plane;
         const bool previousInside = positiveSide ? a >= 0.0f : a <= 0.0f;
         const bool currentInside = positiveSide ? b >= 0.0f : b <= 0.0f;
+#endif
         if (previousInside)
         {
             if (output) output[size] = *previous;
@@ -60,10 +69,19 @@ bool clipPolyToPlane(Vec3* output, unsigned int* count, const Vec3* input,
         {
             if (output)
             {
+#if DEDICATED && !defined(_MSC_VER)
+                // ELF 0838F88F..0838F8FE: all lanes are computed before output publication.
+                const Real fraction=div(a,sub(a,b));
+                const auto lane=[&](float c,float p) { return add(mul(sub(wide(c),wide(p)),fraction),wide(p)); };
+                const Real px=lane(current->x,previous->x),py=lane(current->y,previous->y),pz=lane(current->z,previous->z);
+                store(px); store(py); store(pz);
+                output[size]={store(px),store(py),store(pz)};
+#else
                 const float fraction = a / (a - b);
                 output[size].x = (current->x - previous->x) * fraction + previous->x;
                 output[size].y = (current->y - previous->y) * fraction + previous->y;
                 output[size].z = (current->z - previous->z) * fraction + previous->z;
+#endif
                 (&output[size].x)[axis] = plane;
             }
             ++size;
@@ -132,6 +150,16 @@ BspBuilder::BspBuilder(const std::vector<Vec3>& vertices,
       m_minDepth(~0u), m_deepestDepth(0), m_totalDepth(0), m_depthSamples(0),
       m_leafCount(0), m_emptyLeaves(0), m_numFaceReferences(0)
 {
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 08390477..083904E8 / 08390B26..08390B99: the first logarithm's
+    // quotient spills, the second logarithm's affine expression does not.
+    using namespace bf2x87;
+    m_minImprovement=mode ? .05f : .1f;
+    const float count=static_cast<float>(faces.size());
+    const float argument=store(div(wide(count),wide(::logf(2))));
+    const Real depth=add(mul(wide(::logf(argument)),wide(mode ? 1.7f : 1.2f)),wide(mode ? 3 : 2));
+    m_maxDepth=static_cast<unsigned int>(toInt64Truncate(depth))+1u;
+#else
     if (mode)
     {
         m_minImprovement = 0.05f;
@@ -144,6 +172,7 @@ BspBuilder::BspBuilder(const std::vector<Vec3>& vertices,
         m_maxDepth = static_cast<unsigned int>(static_cast<int>(
             logf(static_cast<float>(faces.size()) / logf(2.0f)) * 1.2f + 2.0f) + 1);
     }
+#endif
     m_leafThreshold = 6;
     m_smallNodeSize = 16;
     m_maxLeafSize = 255;
@@ -159,6 +188,30 @@ BspBuilder::BspBuilder(const std::vector<Vec3>& vertices,
             vertices[static_cast<unsigned short>(faces[i].v2)]};
         face.bounds.fitPointSet(triangle, 3);
         face.index = i;
+#if DEDICATED && !defined(_MSC_VER)
+        // ELF 083906A5..08390721: X uses live edge differences, Y/Z reload
+        // their saved copies. Normalization squares the published normal lanes.
+        Real a[3],b[3]; float savedA[3],savedB[3];
+        for (int lane=0;lane<3;++lane) {
+            a[lane]=sub(wide((&triangle[2].x)[lane]),wide((&triangle[1].x)[lane]));
+            b[lane]=sub(wide((&triangle[1].x)[lane]),wide((&triangle[0].x)[lane]));
+            savedA[lane]=store(a[lane]); savedB[lane]=store(b[lane]);
+        }
+        face.normal.x=store(sub(mul(a[1],b[2]),mul(a[2],b[1])));
+        face.normal.y=store(sub(mul(wide(savedB[0]),wide(savedA[2])),mul(wide(savedB[2]),wide(savedA[0]))));
+        face.normal.z=store(sub(mul(wide(savedB[1]),wide(savedA[0])),mul(wide(savedB[0]),wide(savedA[1]))));
+        const Real nx=wide(face.normal.x),ny=wide(face.normal.y),nz=wide(face.normal.z);
+        const Real nn=add(add(mul(ny,ny),mul(nx,nx)),mul(nz,nz));
+        if (!greater(wide(FLT_EPSILON),wide(std::fabs(store(sub(nn,wide(1))))))) {
+            if (greater(wide(FLT_EPSILON),bf2x87::abs(nn))) face.normal={0,0,0};
+            else {
+                Real root=squareRoot(nn);
+                if (isNaN(root)) root=wide(::sqrtf(store(nn)));
+                const Real inverse=div(wide(1),root);
+                face.normal={store(mul(nx,inverse)),store(mul(ny,inverse)),store(mul(nz,inverse))};
+            }
+        }
+#else
         const Vec3 a = {triangle[2].x - triangle[1].x, triangle[2].y - triangle[1].y,
                         triangle[2].z - triangle[1].z};
         const Vec3 b = {triangle[1].x - triangle[0].x, triangle[1].y - triangle[0].y,
@@ -181,6 +234,7 @@ BspBuilder::BspBuilder(const std::vector<Vec3>& vertices,
                 face.normal.z *= inverse;
             }
         }
+#endif
     }
     m_root = new BspBuilderNode;
     m_root->bounds.fitPointSet(vertices.data(), static_cast<unsigned int>(vertices.size()));
@@ -483,9 +537,17 @@ unsigned int BspBuilder::classifyFace(const BspBuilderFace& face, const BspBuild
     if (minimum < split) sides |= 1;
     if (minimum == split && minimum == maximum)
     {
+#if DEDICATED && !defined(_MSC_VER)
+        // ELF 083927D2..083927E1: both child spans reach CMOVBE without a store.
+        using namespace bf2x87;
+        if (!greater(sub(wide((&node.bounds.maxs.x)[axis]),wide(split)),
+                     sub(wide(split),wide((&node.bounds.mins.x)[axis])))) sides|=2;
+        else sides|=1;
+#else
         if (!((&node.bounds.maxs.x)[axis] - split > split - (&node.bounds.mins.x)[axis]))
             sides |= 2;
         else sides |= 1;
+#endif
     }
     return sides;
 }
@@ -499,8 +561,16 @@ void BspBuilder::partition(const std::vector<BspBuilderFace*>& faces, const AABB
     for (unsigned int i = 0; i < faces.size(); ++i)
     {
         const AABB& bounds = faces[i]->bounds;
+#if DEDICATED && !defined(_MSC_VER)
+        // ELF 08392895..083928E1 keeps the minimum difference live, while
+        // the maximum difference crosses a binary32 spill before clearing its sign.
+        using namespace bf2x87;
+        if (greater(wide(m_coplanarEpsilon),bf2x87::abs(sub(wide((&bounds.mins.x)[axis]),wide(split))))
+            && greater(wide(m_coplanarEpsilon),wide(std::fabs(store(sub(wide((&bounds.maxs.x)[axis]),wide(split)))))))
+#else
         if (fabsf((&bounds.mins.x)[axis] - split) < m_coplanarEpsilon
             && fabsf((&bounds.maxs.x)[axis] - split) < m_coplanarEpsilon)
+#endif
         {
             coplanar.push_back(faces[i]);
             continue;
@@ -509,6 +579,18 @@ void BspBuilder::partition(const std::vector<BspBuilderFace*>& faces, const AABB
         for (int a = 0; a < 3; ++a)
         {
             const float low = (&bounds.mins.x)[a];
+#if DEDICATED && !defined(_MSC_VER)
+            // ELF 083929B0..08392A34: the thin-face and epsilon-expanded
+            // boundary tests consume live differences/sums, with ordered containment.
+            if (greater(wide(m_epsilon),bf2x87::abs(sub(wide((&bounds.maxs.x)[a]),wide(low))))) {
+                if (greaterEqual(wide(low),sub(wide((&left.mins.x)[a]),wide(m_epsilon))) &&
+                    greaterEqual(add(wide((&left.maxs.x)[a]),wide(m_epsilon)),wide(low)))
+                    { (&testLeft.mins.x)[a]=-1e9f; (&testLeft.maxs.x)[a]=1e9f; }
+                if (greaterEqual(wide(low),sub(wide((&right.mins.x)[a]),wide(m_epsilon))) &&
+                    greaterEqual(add(wide((&right.maxs.x)[a]),wide(m_epsilon)),wide(low)))
+                    { (&testRight.mins.x)[a]=-1e9f; (&testRight.maxs.x)[a]=1e9f; }
+            }
+#else
             if (fabsf((&bounds.maxs.x)[a] - low) < m_epsilon)
             {
                 if (low >= (&left.mins.x)[a] - m_epsilon && (&left.maxs.x)[a] + m_epsilon >= low)
@@ -516,6 +598,7 @@ void BspBuilder::partition(const std::vector<BspBuilderFace*>& faces, const AABB
                 if (low >= (&right.mins.x)[a] - m_epsilon && (&right.maxs.x)[a] + m_epsilon >= low)
                 { (&testRight.mins.x)[a] = -1e9f; (&testRight.maxs.x)[a] = 1e9f; }
             }
+#endif
         }
         const bool intersectsLeft = bounds.maxs.x > testLeft.mins.x && testLeft.maxs.x > bounds.mins.x
             && bounds.maxs.y > testLeft.mins.y && testLeft.maxs.y > bounds.mins.y

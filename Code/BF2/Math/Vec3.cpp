@@ -363,12 +363,29 @@ void getVec2NormalFromVec3XZ(const Vec3& in, Vec2& out)
 // libaidll.so 0x36C2E0.
 bool lineIntersect(const Vec2& a, const Vec2& b, const Vec2& c, const Vec2& d, float& t, float& s)
 {
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 083FB533..083FB5DC; AI 0036C2FF..0036C3AC: denominator remains live
+    // across t's store; s then reloads its inputs, including any alias of t.
+    using namespace bf2x87;
+    const Real denominator=sub(mul(sub(wide(b.x),wide(a.x)),sub(wide(d.y),wide(c.y))),
+        mul(sub(wide(d.x),wide(c.x)),sub(wide(b.y),wide(a.y))));
+    if (!isNaN(denominator) && denominator==wide(0)) return false;
+    const Real first=mul(sub(wide(a.y),wide(c.y)),sub(wide(d.x),wide(c.x)));
+    const Real second=mul(sub(wide(d.y),wide(c.y)),sub(wide(a.x),wide(c.x)));
+    const Real numerator=sub(first,second);
+    store(second);
+    t=store(div(numerator,denominator));
+    s=store(div(sub(mul(sub(wide(a.y),wide(c.y)),sub(wide(b.x),wide(a.x))),
+        mul(sub(wide(a.x),wide(c.x)),sub(wide(b.y),wide(a.y)))),denominator));
+    return true;
+#else
     const float denominator = (b.x - a.x) * (d.y - c.y) - (b.y - a.y) * (d.x - c.x);
     if (denominator == 0.0f)
         return false;
     t = ((a.y - c.y) * (d.x - c.x) - (d.y - c.y) * (a.x - c.x)) / denominator;
     s = ((a.y - c.y) * (b.x - a.x) - (a.x - c.x) * (b.y - a.y)) / denominator;
     return true;
+#endif
 }
 
 // ELF libaidll 0x36B0F0; engine bf2 0x83FA4C0. The temporary output is stored before the
@@ -471,16 +488,29 @@ bool pointWithinPolygon2d(const Vec3& point, Vec3* polygon, int count)
         ++i;
         Vec2 b = { 0.0f, 0.0f };
         vec3ToVec2XZ(polygon[i % count], b);
+#if DEDICATED && !defined(_MSC_VER)
+        // ELF 083FB882..083FB8B9 / AI 0036C6E6..0036C724: FCHS before the normal store.
+        using namespace bf2x87;
+        const Vec2 normal{store(sub(wide(b.y),wide(a.y))),store(-sub(wide(b.x),wide(a.x)))};
+#else
         Vec2 edge;
         edge.x = b.x - a.x;
         edge.y = b.y - a.y;
         Vec2 normal;
         getNormal(edge, normal);
+#endif
         Vec2 p = { 0.0f, 0.0f };
         vec3ToVec2XZ(point, p);
+#if DEDICATED && !defined(_MSC_VER)
+        // ELF 083FB8D2..083FB900 / AI 0036C739..0036C767: offsets and dot stay live.
+        const Real dot=add(mul(sub(wide(p.x),wide(a.x)),wide(normal.x)),
+            mul(sub(wide(p.y),wide(a.y)),wide(normal.y)));
+        if (greater(wide(0),dot)) return false;
+#else
         const float dot = (p.x - a.x) * normal.x + (p.y - a.y) * normal.y;
         if (0.0f > dot)
             return false;
+#endif
     }
     return true;
 }
@@ -488,6 +518,20 @@ bool pointWithinPolygon2d(const Vec3& point, Vec3* polygon, int count)
 // libaidll.so 0x36C790. The same test on 2D vertices; the point is read once.
 bool pointWithinPolygon2d(const Vec2& point, Vec2* polygon, int count)
 {
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 083FB946..083FB9D2 / AI 0036C7BC..0036C858: no normal or offset spill
+    // before either product; the point is captured before the first edge.
+    using namespace bf2x87;
+    const Real px=wide(point.x),py=wide(point.y);
+    for (int i=0;i<count;) {
+        const Vec2& a=polygon[i++];
+        const Vec2& b=polygon[i%count];
+        const Real dx=sub(wide(b.x),wide(a.x)),dy=sub(wide(b.y),wide(a.y));
+        const Real dot=add(mul(sub(px,wide(a.x)),dy),mul(-dx,sub(py,wide(a.y))));
+        if (greater(wide(0),dot)) return false;
+    }
+    return true;
+#else
     for (int i = 0; i < count;)
     {
         const Vec2& a = polygon[i];
@@ -503,14 +547,22 @@ bool pointWithinPolygon2d(const Vec2& point, Vec2* polygon, int count)
             return false;
     }
     return true;
+#endif
 }
 
-// Computes (centre - minimum) + centre in double precision before each float store.
+// Computes (centre - minimum) + centre before each float store.
 // Stores x before reading y; output may alias either input. Returns output.
 Vec2& getBoxMaxCorner(const Vec2& minimum, const Vec2& centre, Vec2& output)
 {
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 083F7AFC..083F7B10 / AI 00366D8C..00366DA0: no intermediate store.
+    using namespace bf2x87;
+    output.x=store(add(sub(wide(centre.x),wide(minimum.x)),wide(centre.x)));
+    output.y=store(add(sub(wide(centre.y),wide(minimum.y)),wide(centre.y)));
+#else
     output.x = static_cast<float>((static_cast<double>(centre.x) - minimum.x) + centre.x);
     output.y = static_cast<float>((static_cast<double>(centre.y) - minimum.y) + centre.y);
+#endif
     return output;
 }
 
@@ -537,8 +589,15 @@ bool insideCornerBox(const Vec2& point, const Vec2& minimum, const Vec2& maximum
 // libaidll.so 0x366DB0.
 void getBoxCentre(const Vec2& minimum, Vec2& centre, const Vec2& maximum)
 {
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 083F7B32..083F7B42 / AI 00366DCE..00366DDE: sum stays live through halving.
+    using namespace bf2x87;
+    centre.x=store(mul(add(wide(maximum.x),wide(minimum.x)),wide(0.5f)));
+    centre.y=store(mul(add(wide(maximum.y),wide(minimum.y)),wide(0.5f)));
+#else
     centre.x = (maximum.x + minimum.x) * 0.5f;
     centre.y = (maximum.y + minimum.y) * 0.5f;
+#endif
 }
 
 // ELF 0x366F60 (libaidll.so), engine ELF 0x83F7CC0: preserve the early axis collapses.

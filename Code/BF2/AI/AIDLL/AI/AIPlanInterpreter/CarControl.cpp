@@ -260,8 +260,10 @@ int CarControl::actionStatusDecision(Bot* bot, Information* info, const Vec2& di
     }
     const float nearDistance = radius * 10.0f;
     const float dot = desired.x * forward.x + desired.y * forward.y;
-    angle = getSignedDiffAngleToDirWithNormal(forward, normal, desired);
-    const bool angleNegative = 0.0f > angle;
+    // ELF 002ABBEB..002ABBFD tests the live result before its float store.
+    const CoordinateScalar liveAngle = getSignedDiffAngleToDirWithNormal(forward, normal, desired);
+    const bool angleNegative = 0.0f > liveAngle;
+    angle = liveAngle;
     const float speedMagnitude = mobile->getSpeedMagnitude();
     const Vec3& velocity = mobile->getSpeed();
     const Vec3 facing = info->getFaceing();

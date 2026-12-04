@@ -130,6 +130,9 @@ def triage_table(binary, table, selection, sequences=None):
     with table.open(newline="") as stream:
         reader = csv.DictReader(stream)
         fields, rows = list(reader.fieldnames), list(reader)
+    for line, row in enumerate(rows, 2):
+        if None in row or None in row.values():
+            raise ValueError(f"{table}:{line}: row does not match the CSV header; table was not changed")
     for field in ("triage_class", "triage_reason"):
         if field not in fields: fields.append(field)
     extracted = []

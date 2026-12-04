@@ -179,6 +179,9 @@ void legacyQueries()
     ++s_legacyStamp; output.clear();
     check(leaf.getCollidingFacesInsideSphere() && output==std::vector<const BspNode::Face*>({&front}),
           "0838F0ED live sphere facing dot");
+    ++s_legacyStamp; output.clear();
+    check(leaf.getAllFaces(false) && output==std::vector<const BspNode::Face*>({&front}),
+          "0838F3C9 live all-face dot retains negative cancellation residual");
     s_legacyDir={1,0,0};
 
     // ELF 0838DF5B..0838DF92 classifies all three live vertex dots before allocating.
@@ -425,6 +428,29 @@ void sounds()
 int main()
 {
     persistence(); legacyQueries(); versionEightQueries(); sounds();
+    {
+        // ELF 083A6853..083A68AD: min preserves unordered; max takes the candidate.
+        CollisionMeshTemplate mesh;
+        CollisionLod* first=triangle(mesh);
+        CollisionLod* second=new CollisionLod;
+        mesh.m_lods[0].lods.push_back(second); mesh.m_lods[0].colRemap[1]=1;
+        const float nan=std::numeric_limits<float>::quiet_NaN();
+        first->boundingBox.m_min={nan,0,0}; first->boundingBox.m_max={nan,1,1};
+        second->boundingBox.m_min={-2,-2,-2}; second->boundingBox.m_max={2,2,nan};
+        Vec3 low{},high{};
+        check(mesh.getBoundingBoxMinMax(low,high) && std::isnan(low.x) && low.y==-2 &&
+            high.x==2 && std::isnan(high.z),"083A688E unordered max selection");
+    }
+    {
+        // ELF 083953EF..0839551C: owned face pool, orientation and degenerate normal.
+        std::vector<Vec3> vertices{{0,0,0},{1,0,0},{1,1,0}};
+        std::vector<CollisionFace> faces{{0,1,2,7},{0,0,0,9}};
+        BspV8 tree;
+        tree.m_vertices=&vertices; tree.copyFaces(&faces);
+        check(tree.m_faces.size()==2 && same(tree.m_faces[0].normal,{0,0,-1}) &&
+            same(tree.m_faces[1].normal,{0,0,0}) && tree.m_faces[0].material==7 &&
+            tree.m_faces[0].lastQueryStamp==0,"08395310 copied face normals and metadata");
+    }
     {
         // ELF 083A0DEC..083A0DF3 stops after layer 1. A vertical face's
         // normal Y is zero, so all three edge pairs pass the original threshold.

@@ -1,6 +1,9 @@
 // Grappling-rope lifecycle, simulation, traversal and shared object registry. [INFERRED] Source placement.
 
 #include "GrapplingHookRope.h"
+#include "WireBoxArithmetic.h"
+#include "RopeCollisionArithmetic.h"
+#include "TraversalArithmetic.h"
 #include "RopeForceArithmetic.h"
 
 #include "GrapplingHookRopeContainer.h"
@@ -1018,9 +1021,6 @@ void GrapplingHookRope::handleParticleCollision(
 // first template to enter this routine supplies both cached thresholds, as in retail.
 void GrapplingHookRope::handleLinkCollision()
 {
-#if DEDICATED && !defined(_MSC_VER)
-    using namespace response_arithmetic;
-#endif
     static const float lowMotionThreshold = m_ropeTemplate->m_linkAttachMovement;
     static const float hookDelay = m_ropeTemplate->m_linkAttachTime;
 
@@ -1062,19 +1062,9 @@ void GrapplingHookRope::handleLinkCollision()
             for (;;)
             {
 #if DEDICATED && !defined(_MSC_VER)
-                // ELF 08179680..081797B8: neither the quotient nor samples narrow
-                // before both directional differences are formed.
-                const Real time=div(wide(sampleIndex),wide(5));
-                const Vector startStep=times(load(startVelocity),time);
-                stored(startStep);
-                const Vector liveStart=plus(load(start->m_previousPosition),startStep);
-                startSample=stored(liveStart);
-                const Vector endStep=times(load(endVelocity),time);
-                stored(endStep);
-                const Vector liveEnd=plus(load(end->m_previousPosition),endStep);
-                endSample=stored(liveEnd);
-                const Vec3 forwardDirection=stored(minus(liveEnd,liveStart));
-                const Vec3 backwardDirection=stored(minus(liveStart,liveEnd));
+                Vec3 forwardDirection,backwardDirection;
+                rope_collision_arithmetic::samples(start->m_previousPosition,startVelocity,
+                    end->m_previousPosition,endVelocity,sampleIndex,startSample,endSample,forwardDirection,backwardDirection);
 #else
                 const float time = static_cast<float>(sampleIndex) / 5.0f;
                 startSample.x = start->m_previousPosition.x + startVelocity.x * time;
@@ -1109,13 +1099,7 @@ void GrapplingHookRope::handleLinkCollision()
                     break;
 
 #if DEDICATED && !defined(_MSC_VER)
-                const Vector normal=plus(load(backwardNormal),load(forwardNormal));
-                combinedNormal=stored(normal);
-                const Real length=squaredXYZ(normal);
-                if (!less(wide(std::fabs(store(sub(wide(1),length)))),wide(FLT_EPSILON))) {
-                    if (less(bf2x87::abs(length),wide(FLT_EPSILON))) combinedNormal={0,0,0};
-                    else combinedNormal=stored(times(load(combinedNormal),div(wide(1),root(length))));
-                }
+                combinedNormal=rope_collision_arithmetic::normalSum(backwardNormal,forwardNormal);
 #else
                 combinedNormal.x = forwardNormal.x + backwardNormal.x;
                 combinedNormal.y = forwardNormal.y + backwardNormal.y;
@@ -1131,9 +1115,7 @@ void GrapplingHookRope::handleLinkCollision()
                 if (!start->m_eventFlag)
                 {
 #if DEDICATED && !defined(_MSC_VER)
-                    const Vector shift=times(load(combinedNormal),wide(.0001f));
-                    stored(shift);
-                    start->m_position=stored(plus(load(startSample),shift));
+                    start->m_position=rope_collision_arithmetic::offset(startSample,combinedNormal);
 #else
                     start->m_position.x = startSample.x + combinedNormal.x * 0.0001f;
                     start->m_position.y = startSample.y + combinedNormal.y * 0.0001f;
@@ -1143,9 +1125,7 @@ void GrapplingHookRope::handleLinkCollision()
                 if (!end->m_eventFlag)
                 {
 #if DEDICATED && !defined(_MSC_VER)
-                    const Vector shift=times(load(combinedNormal),wide(.0001f));
-                    stored(shift);
-                    end->m_position=stored(plus(load(endSample),shift));
+                    end->m_position=rope_collision_arithmetic::offset(endSample,combinedNormal);
 #else
                     end->m_position.x = endSample.x + combinedNormal.x * 0.0001f;
                     end->m_position.y = endSample.y + combinedNormal.y * 0.0001f;
@@ -1160,24 +1140,22 @@ void GrapplingHookRope::handleLinkCollision()
                         root->getTemplate()->getClassID() != CID_TriggerableTargetTemplate)
                     {
 #if DEDICATED && !defined(_MSC_VER)
-                        const Vector currentStartVelocity=difference(start->m_position,start->m_previousPosition);
-                        stored(currentStartVelocity);
-                        const Vec3 currentEndVelocity=stored(difference(end->m_position,end->m_previousPosition));
-                        // ELF 08179B9C..08179C8E: start norm consumes live differences;
-                        // end norm reloads its float copies.
-                        if (greater(wide(lowMotionThreshold),add(mul(currentStartVelocity.z,currentStartVelocity.z),
-                            add(mul(currentStartVelocity.x,currentStartVelocity.x),mul(currentStartVelocity.y,currentStartVelocity.y)))))
+                        const auto startSquared=rope_collision_arithmetic::startSquared(start->m_position,start->m_previousPosition);
 #else
                         const Vec3 currentStartVelocity = {
                             start->m_position.x - start->m_previousPosition.x,
                             start->m_position.y - start->m_previousPosition.y,
                             start->m_position.z - start->m_previousPosition.z
                         };
+#endif
                         const Vec3 currentEndVelocity = {
                             end->m_position.x - end->m_previousPosition.x,
                             end->m_position.y - end->m_previousPosition.y,
                             end->m_position.z - end->m_previousPosition.z
                         };
+#if DEDICATED && !defined(_MSC_VER)
+                        if (bf2x87::greater(bf2x87::wide(lowMotionThreshold),startSquared))
+#else
                         if (currentStartVelocity.x * currentStartVelocity.x +
                             currentStartVelocity.y * currentStartVelocity.y +
                             currentStartVelocity.z * currentStartVelocity.z < lowMotionThreshold)
@@ -1187,7 +1165,7 @@ void GrapplingHookRope::handleLinkCollision()
                             startSlow = true;
                         }
 #if DEDICATED && !defined(_MSC_VER)
-                        if (greater(wide(lowMotionThreshold),squaredXYZ(load(currentEndVelocity))))
+                        if (bf2x87::greater(bf2x87::wide(lowMotionThreshold),rope_collision_arithmetic::endSquared(currentEndVelocity)))
 #else
                         if (currentEndVelocity.x * currentEndVelocity.x +
                             currentEndVelocity.y * currentEndVelocity.y +
@@ -1457,6 +1435,9 @@ void GrapplingHookRope::setClimbablePartsOfRope()
         RopeLink* link = *it;
         const Vec3& start = link->m_startParticle->m_position;
         const Vec3& end = link->m_endParticle->m_position;
+#if DEDICATED && !defined(_MSC_VER)
+        const float normalizedY=traversal_arithmetic::normalisedDifference(end,start,false,false).y;
+#else
         const float dx = end.x - start.x;
         float normalizedY = end.y - start.y;
         const float dz = end.z - start.z;
@@ -1468,6 +1449,7 @@ void GrapplingHookRope::setClimbablePartsOfRope()
             else
                 normalizedY = 0.0f;
         }
+#endif
 
         if (normalizedY > maxVerticalComponent)
             link->m_climbDirection = 1;
@@ -1712,11 +1694,15 @@ bool GrapplingHookRope::wireBoxCheckForCollision(
     for (int directionIndex = 0; directionIndex <= 8; ++directionIndex)
     {
         const Vec3& basis = kGrapplingHookDirections[directionIndex];
+#if DEDICATED && !defined(_MSC_VER)
+        const Vec3 from=wire_box_arithmetic::origin(position,basis,radius);
+#else
         const Vec3 from = {
             position.x + basis.x * radius,
             position.y + basis.y * radius,
             position.z + basis.z * radius
         };
+#endif
         if (objectManager->intersectLine(
                 hitObject, hitPoint, hitNormal, hitPart,
                 from, vertical, &predicator,
@@ -1730,7 +1716,11 @@ bool GrapplingHookRope::wireBoxCheckForCollision(
     {
         const Vec3 from = {
             position.x,
+#if DEDICATED && !defined(_MSC_VER)
+            wire_box_arithmetic::height(position.y,heightIndex,up),
+#else
             position.y + static_cast<float>(heightIndex) * 0.25f * up,
+#endif
             position.z
         };
         for (int directionIndex = 0; directionIndex <= 8; ++directionIndex)

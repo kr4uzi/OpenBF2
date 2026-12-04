@@ -4,6 +4,8 @@
 // SystemFieldTwin is temporary access to the CPU frequency; remove it when System exposes it.
 
 #include "RagDollTemplate.h"
+#include "RagDollSimulationArithmetic.h"
+#include "RagDollSkeletonArithmetic.h"
 
 #include "../../Core/System.h"
 #include "../../Game/Utility/Vars.h"  // dice::hfe::Vars::getFloat - the cvar handle pattern
@@ -260,6 +262,9 @@ void RagDollTemplate::updateInstances(bool sortFromViewer, const hfe::Vec3& view
 RagDoll* RagDollTemplate::makeInstance(const hfe::Mat4& transform, const hfe::Vec3& velocity,
                                        Skeleton& skeleton)
 {
+#if DEDICATED && !defined(_MSC_VER)
+    const hfe::Vec3 v=simulation_arithmetic::inherited(velocity,*g_ragdollMaxInheritSpeed);
+#else
     hfe::Vec3 v = velocity;
     const float speed = sqrtf(velocity.y * velocity.y + velocity.x * velocity.x + velocity.z * velocity.z);
     const float maxSpeed = *g_ragdollMaxInheritSpeed;
@@ -270,6 +275,7 @@ RagDoll* RagDollTemplate::makeInstance(const hfe::Mat4& transform, const hfe::Ve
         v.y *= k;
         v.z *= k;
     }
+#endif
     RagDoll* const instance = new RagDoll(*this);
     instance->m_skeleton = &skeleton;
     instance->reset(transform, v);
@@ -291,14 +297,20 @@ void RagDollTemplate::addForce(int bone, const hfe::Vec3& force)
 
 // Distance between two bones' rest positions on the reference skeleton (identity
 // for a negative bone id).
-float RagDollTemplate::getBoneDistance(int boneA, int boneB)
+RagDollBoneDistance RagDollTemplate::getBoneDistance(int boneA, int boneB)
 {
     const hfe::Mat4& a = boneA < 0 ? hfe::Mat4::getIdentity() : m_skeleton->m_transforms[boneA];
     const hfe::Mat4& b = boneB < 0 ? hfe::Mat4::getIdentity() : m_skeleton->m_transforms[boneB];
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0834066F..083406BF: FSTS copies, live differences, live FSQRT return.
+    return skeleton_arithmetic::distance({a.m[12],a.m[13],a.m[14]},
+        {b.m[12],b.m[13],b.m[14]});
+#else
     const float dy = a.m[13] - b.m[13];
     const float dx = a.m[12] - b.m[12];
     const float dz = a.m[14] - b.m[14];
     return sqrtf(dy * dy + dx * dx + dz * dz);
+#endif
 }
 
 // Marks an inclusive bone range as locked: applyOnSkeleton recomputes those from
@@ -372,8 +384,8 @@ void RagDollTemplate::addAngularConstraint(int a, int b, int c, float angleDeg)
     k.m_a = ia;
     k.m_b = ib;
     k.m_c = ic;
-    k.m_distAB = getBoneDistance(a, b);
-    k.m_distBC = getBoneDistance(b, c);
+    k.m_distAB = static_cast<float>(getBoneDistance(a, b));
+    k.m_distBC = static_cast<float>(getBoneDistance(b, c));
     const float radians = fabsf(angleDeg) * 0.017453292f;
     float dAC = sqrtf(k.m_distBC * k.m_distBC + k.m_distAB * k.m_distAB
                       - cosf(radians) * (k.m_distAB * k.m_distBC + k.m_distAB * k.m_distBC));
@@ -409,9 +421,9 @@ void RagDollTemplate::addDihedralAngleConstraint(int a, int b, int c, int d, flo
     k.m_b = ib;
     k.m_c = ic;
     k.m_d = id;
-    k.m_distAB = getBoneDistance(a, b);
-    k.m_distBC = getBoneDistance(b, c);
-    k.m_distCD = getBoneDistance(c, d);
+    k.m_distAB = static_cast<float>(getBoneDistance(a, b));
+    k.m_distBC = static_cast<float>(getBoneDistance(b, c));
+    k.m_distCD = static_cast<float>(getBoneDistance(c, d));
     const float radians = angleDeg * 0.017453292f;
     k.m_targetAD = sqrtf(k.m_distCD * k.m_distCD + k.m_distAB * k.m_distAB
                          - cosf(radians) * (k.m_distAB * k.m_distCD + k.m_distAB * k.m_distCD));
@@ -458,7 +470,7 @@ void RagDollTemplate::addDistanceConstraint(int a, int b)
     const int ib = findParticleIndex(b);
     if (ia < 0 || ib < 0)
         return;
-    const float length = getBoneDistance(a, b);
+    const float length = static_cast<float>(getBoneDistance(a, b));
     std::list<Constraint>::iterator it = findConstraint(ia, ib);
     if (it == m_distanceConstraints.end())
     {

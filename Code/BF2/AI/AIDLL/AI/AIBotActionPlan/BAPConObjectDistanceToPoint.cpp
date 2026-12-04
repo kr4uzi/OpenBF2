@@ -42,7 +42,8 @@ bool BAPConObjectDistanceToPoint::evaluate(Bot*)
     Information* object = bapinline::info(m_object);
     if (!object)
         return true;
-    float distanceSqr;
+    // ELF 001EDC9B stores a copy; both bounds still compare the live result.
+    CoordinateScalar distanceSqr;
     if (m_estimate) {
         IPIMobile* mobile = object->getMobile();
         Vec3 position = bapinline::vec3(0.0f, 0.0f, 0.0f);

@@ -211,6 +211,21 @@ if(UNIX)
         bf2_retail_seam_host_rotation_state bf2_retail_seam_template_geometry_state ${exit_wind_libraries})
 endif()
 
+# [TEMP] [CHOSEN, not recovered] Object-motion replay and independent instruction cases.
+list(APPEND retail_seam_names object_motion_state rope_motion_state ragdoll_simulation_state)
+if(UNIX)
+    target_sources(bf2_soldier_arithmetic_check PRIVATE ../object_motion_arithmetic_runtime.cpp)
+    add_executable(bf2_object_motion_fixture_check EXCLUDE_FROM_ALL object_motion_fixture.cpp
+        "${bf2_tool_objects_entry}" ${bf2_voipserver_only_sources})
+    bf2_configure_cpp_target(bf2_object_motion_fixture_check)
+    bf2_set_platform_compat(bf2_object_motion_fixture_check)
+    bf2_set_image(bf2_object_motion_fixture_check 1)
+    target_compile_definitions(bf2_object_motion_fixture_check PRIVATE BF2_MEMORY_BUILD)
+    target_link_libraries(bf2_object_motion_fixture_check PRIVATE bf2_retail_seam_object_motion_state
+        bf2_retail_seam_rope_motion_state bf2_retail_seam_ragdoll_simulation_state
+        bf2_retail_effect_bundle_fixture bf2_recovered dice_py Threads::Threads ${CMAKE_DL_LIBS} ${CURSES_LIBRARIES})
+endif()
+
 foreach(name IN LISTS retail_seam_names)
     set(target bf2_retail_seam_${name})
     add_library(${target} STATIC EXCLUDE_FROM_ALL ${name}.cpp)
@@ -316,7 +331,7 @@ if(UNIX)
     bf2_set_image(bf2_response_arithmetic_check 1)
     foreach(image server aidll)
         set(target bf2_${image}_math_check)
-        add_executable(${target} EXCLUDE_FROM_ALL ../math_image_runtime.cpp
+        add_executable(${target} EXCLUDE_FROM_ALL ../math_image_runtime.cpp triangle_aabb_state.cpp
             ../../BF2/Math/Mat4.cpp ../../BF2/Math/Mat3.cpp ../../BF2/Math/Vec3.cpp
             ../../BF2/Math/Intersect.cpp ../../BF2/Math/Plane3.cpp ../../BF2/Math/LocalBoundingBox.cpp
             ../../BF2/Math/Frustum.cpp)
@@ -345,7 +360,7 @@ if(UNIX)
     bf2_set_image(bf2_retail_access_check 1)
     target_compile_definitions(bf2_retail_access_check PRIVATE BF2_MEMORY_BUILD)
     # Keep consumers before ncurses: Linux --as-needed otherwise drops it before the archive's status monitor.
-    target_link_libraries(bf2_retail_access_check PRIVATE ${retail_seam_targets} bf2_retail_component_fixture bf2_retail_sampler_fixture bf2_retail_effect_bundle_fixture bf2_recovered
+    target_link_libraries(bf2_retail_access_check PRIVATE ${retail_seam_targets} bf2_retail_component_fixture bf2_retail_sampler_fixture bf2_retail_effect_bundle_fixture bf2_retail_memory_support bf2_recovered
         dice_py Threads::Threads ${CMAKE_DL_LIBS} ${CURSES_LIBRARIES})
     if(BUILD_TESTING)
         if(APPLE)

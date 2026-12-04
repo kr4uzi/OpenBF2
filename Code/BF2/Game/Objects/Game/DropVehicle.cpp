@@ -1,6 +1,7 @@
 // Commander vehicle-drop behavior.
 
 #include "DropVehicle.h"
+#include "ObjectMotionArithmetic.h"
 
 #include "CommanderToolsManager.h"
 #include "PlayerControlObject.h"
@@ -126,11 +127,15 @@ void DropVehicle::handleUpdate(float deltaTime, unsigned int)
         m_landed = currentArmor->isDestroyed() || m_landed;
 
     const Vec3& currentPosition = getAbsolutePosition();
+#if DEDICATED && !defined(_MSC_VER)
+    if (object_motion_arithmetic::stationary(m_previousPosition,currentPosition))
+#else
     const float deltaX = currentPosition.x - m_previousPosition.x;
     const float deltaY = currentPosition.y - m_previousPosition.y;
     const float deltaZ = currentPosition.z - m_previousPosition.z;
     const float movementSquared = deltaX * deltaX + deltaY * deltaY + deltaZ * deltaZ;
     if (movementSquared < 0.01f)
+#endif
         m_stationaryTime += deltaTime;
     else
         m_stationaryTime = 0.0f;

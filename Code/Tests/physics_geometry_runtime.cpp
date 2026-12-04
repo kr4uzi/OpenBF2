@@ -89,6 +89,11 @@ void clipping()
     check(!clipPolyToPlane(nullptr, &counted, nullptr, 0, 0, 0, true) && counted == 0,
           "empty polygon resets count");
     check(clipPolyToPlane(nullptr, nullptr, triangle, 3, 0, 0, false), "optional plane count");
+    // ELF 0838F89C..0838F8F3: retain the one-third fraction through the Y sum.
+    const Vec3 thirdCrossing[]={{0,-1,0},{3,1,0}};
+    check(clipPolyToPlane(polygon,&count,thirdCrossing,2,1,0,true) && count==3 &&
+        polygon[1].x==1 && polygon[1].y==-0x1.555556p-2f,
+        "0838F89C live plane crossing quotient");
     const Vec3 crossing[3] = {{-2,-2,0}, {2,-2,0}, {0,2,0}};
     const AABB box = [] { AABB b; b.mins = Vec3{-1,-1,-1}; b.maxs = Vec3{1,1,1}; return b; }();
     AABB fitted;
@@ -106,6 +111,15 @@ void builder()
     std::vector<CollisionFace> faces(1);
     faces[0].v0 = 0; faces[0].v1 = 1; faces[0].v2 = 2;
     BspBuilder builder(vertices, faces, 0);
+    // ELF 083906FB..08390721 stores the cross product, then normalizes it.
+    check(same(builder.m_faces[0].normal,{0,0,-1}),"08390721 constructor face normal");
+#if DEDICATED && !defined(_MSC_VER)
+    const std::vector<CollisionFace> noFaces;
+    BspBuilder empty(vertices,noFaces,0),emptyAlternate(vertices,noFaces,1);
+    // ELF 083904C7 / 08390B78: FISTP qword of -Inf has low word zero;
+    // the subsequent 32-bit increment sets the depth limit to one.
+    check(empty.m_maxDepth==1 && emptyAlternate.m_maxDepth==1,"083904E7 empty constructor depth");
+#endif
     // ELF 08392CA0..08392CDD: XZ+XY+ZY, then unsigned face count.
     AABB costBounds; costBounds.mins={0,0,0}; costBounds.maxs={2,3,5};
     check(builder.computeCost(costBounds,2)==62 &&
@@ -123,6 +137,23 @@ void builder()
     check(builder.classifyFace(face, node, 2, 0) == 1, "coplanar selects shorter left span");
     face.clippedBounds.mins.x = 1; face.clippedBounds.maxs.x = 8;
     check(builder.classifyFace(face, node, 4, 0) == 3, "straddling face classification");
+    // ELF 083927D2..083927E1: two float differences compare in registers.
+    node.bounds.mins.x=-2; node.bounds.maxs.x=0x1p-25f;
+    face.clippedBounds.mins.x=face.clippedBounds.maxs.x=-1;
+    check(builder.classifyFace(face,node,-1,0)==1,"083927DD live unequal child spans");
+    // ELF 08392895..083928E1 compares the live minimum difference and
+    // the stored maximum difference. |-1 - (-2^-25)| is below one.
+#if DEDICATED && !defined(_MSC_VER)
+    BspBuilderFace coplanarFace;
+    coplanarFace.face=&faces[0]; coplanarFace.bounds.mins={-1,-1,-1}; coplanarFace.bounds.maxs={0,1,1};
+    std::vector<BspBuilderFace*> input{&coplanarFace},leftFaces,rightFaces,coplanar;
+    const float previousEpsilon=builder.m_coplanarEpsilon;
+    builder.m_coplanarEpsilon=1;
+    builder.partition(input,coplanarFace.bounds,coplanarFace.bounds,leftFaces,
+        coplanarFace.bounds,rightFaces,0,-0x1p-25f,coplanar);
+    check(coplanar.size()==1 && leftFaces.empty() && rightFaces.empty(),"083928C0 live coplanar minimum");
+    builder.m_coplanarEpsilon=previousEpsilon;
+#endif
 
     // Six faces on each side: build2 must recurse, retain input ordering and account for all references.
     std::vector<Vec3> points;
@@ -241,6 +272,23 @@ void closestFaces()
                                       {-1,-1,0.5f},{1,-1,0.5f},{0,1,0.5f}};
     BspNode::Face face = {};
     face.normal = Vec3{0,0,1}; face.v0=0; face.v1=1; face.v2=2;
+    {
+        std::vector<CollisionFace> meshFaces(2);
+        for (int i=0;i<2;++i) { meshFaces[i].v0=3*i; meshFaces[i].v1=3*i+2; meshFaces[i].v2=3*i+1; }
+        Bsp packed;
+        packed.build(&vertices,&meshFaces,0);
+        Vec3 packedHit; float packedAlong,packedPlane;
+        const auto* expected=&packed.bspV8->getFaceVector()[1];
+        // ELF 08395BCF..08395D88: both facing-policy paths reach the same
+        // accepted leaf hits and publish the stored point/distance fields;
+        // 08395D8E..08395D9C stops on the first face when firstHit is set.
+        check(packed.getClosestFace(&packedHit,&packedAlong,&packedPlane,{0,0,1},{.1f,.1f,-2},box,
+            vertices,true,false,false)==expected && same(packedHit,{.025f,.025f,.5f}),
+            "08395D84 packed closest leaf without facing filter");
+        check(packed.getClosestFace(nullptr,nullptr,nullptr,{0,0,1},{.1f,.1f,-2},box,
+            vertices,false,false,true)==&packed.bspV8->getFaceVector()[0],
+            "08395D8E packed closest leaf facing and first hit");
+    }
     Bsp bsp;
     bsp.bspNode.faces = new BspNode::Face*[1]; bsp.bspNode.addFace(&face);
     Vec3 hit = {9,9,9}; float along=9, plane=9;
@@ -281,6 +329,13 @@ void closestFaces()
 
 void distances()
 {
+    // ELF 083ADA63..083ADA89: the live squared distance exceeds radius squared.
+    Vec3 pointHit{7,8,9},pointNormal{4,5,6}; float pointDistance=3;
+    const Vec3 spherePoint{0,0,0};
+    check(!checkSpherePointCollision({1,0x1p-13f,0},1,&spherePoint,pointHit,pointNormal,pointDistance) &&
+        same(pointHit,{7,8,9}) && pointDistance==3,"083ADA85 live sphere-point rejection");
+    check(checkSpherePointCollision({3,4,0},5,&spherePoint,pointHit,pointNormal,pointDistance) &&
+        same(pointNormal,{.6f,.8f,0}) && pointDistance==0,"083ADAB4 sphere-point normalization");
     // ELF 083A9CFC..083A9D02 refuses a zero segment; 083AA06B..083AA0DD
     // writes the accepted plane point, endpoint distance and signed along value.
     const Vec3 a={-2,-2,0},b={2,-2,0},c={0,2,0},normal={0,0,1};
@@ -324,6 +379,44 @@ void distances()
           && near(d,2) && near(t,0.5f) && near(s,0), "swept spheres include tangency and forward parameters");
     check(!checkSweptSphereToSweptSphereCollision(Vec3{0,0,0},Vec3{2,0,0},Vec3{1,2,0},Vec3{1,2,2},0.9f,1,t,s,d)
           && near(d,2), "swept sphere miss still writes distance");
+    // ELF 083AA9B5/083AA9BF store c: 2 + 2^-26 rounds to 2 before the
+    // endpoint-distance expression and FSQRT (083AAAAA). This case is tangent.
+    check(checkSweptSphereToSweptSphereCollision({-1,0,0},{1,0,0},{0,1,0x1p-13f},{0,1,1},
+        .5f,.5f,t,s,d) && d==1,"083AA9BF stored coefficient removes tiny offset");
+    // With c rounded to 1 + 2^-23 instead, FSQRT returns a live value above
+    // one that rounds to one at 083AAE87; FUCOMIP at 083AAE91 still rejects.
+    check(!checkSweptSphereToSweptSphereCollision({0,0,0},{2,0,0},{0,1,0x1.6a09e6p-12f},{0,1,1},
+        .5f,.5f,t,s,d) && d==1,"083AAE91 live swept-sphere distance exceeds stored one");
+    Vec3 contact{7,8,9},contactNormal{4,5,6}; float depth=10;
+    // ELF 083AA7BE rejects positive depth; 083AA801..083AA85B publishes
+    // the tangent contact, normal and zero depth only on acceptance.
+    check(capsuleVsCapsuleCollision({0,0,0},{2,0,0},{1,2,0},{1,2,2},1,contact,contactNormal,depth)
+        && same(contact,{1,1,0}) && same(contactNormal,{0,-1,0}) && depth==0,"083AA85B capsule tangency");
+    const Vec3 previousContact=contact;
+    check(!capsuleVsCapsuleCollision({0,0,0},{2,0,0},{1,2,0},{1,2,2},.9f,contact,contactNormal,depth)
+        && same(contact,previousContact),"083AA7CF capsule miss preserves outputs");
+    int endpoint=-1;
+    const Vec3 edgeStart{0,0,0},edgeEnd{2,0,0};
+    check(checkSphereLineCollision({1,.5f,0},1,&edgeStart,&edgeEnd,contact,contactNormal,depth,endpoint)
+        && same(contact,{1,0,0}) && same(contactNormal,{0,1,0}) && depth==-.5f,
+        "083AD9CD sphere line interior contact");
+    check(!checkSphereLineCollision({-1,.5f,0},1,&edgeStart,&edgeEnd,contact,contactNormal,depth,endpoint)
+        && endpoint==0,"083AD8CA sphere line start endpoint");
+    check(!checkSphereLineCollision({3,.5f,0},1,&edgeStart,&edgeEnd,contact,contactNormal,depth,endpoint)
+        && endpoint==1,"083AD8F5 sphere line end endpoint");
+    const Vec3 tri[]={{-1,-1,0},{1,-1,0},{0,1,0}};
+    const Vec3* triangle[]={&tri[0],&tri[1],&tri[2]};
+    check(classifyPointToTriEdges(triangle,{0,0,1},{0,0,0})==7,"083AD7AB inside edge mask");
+    check(classifyPointToTriEdges(triangle,{0,0,1},{4,0,0})!=7,"083AD7AB outside edge mask");
+    check(checkSphereTriCollision(triangle,{0,0,1},{0,0,.5f},1,contact,contactNormal,depth)
+        && same(contact,{0,0,0}) && same(contactNormal,{0,0,1}) && depth==-.5f,
+        "083ADD13 sphere triangle interior contact");
+    check(!checkSphereTriCollision(triangle,{0,0,1},{0,0,2},1,contact,contactNormal,depth),
+        "083ADB9C sphere triangle radius rejection");
+    float shiftedPlane=0,shiftedAlong=0;
+    check(checkShiftedFaceCollision(tri[0],tri[1],tri[2],{0,0,1},{0,0,2},{0,0,-2},.5f,
+        contact,shiftedPlane,shiftedAlong,Mat4::getIdentity()) && same(contact,{0,0,0}),
+        "083ABE16 shifted face restores contact position");
     debugOn[DebugTypeError] = false;
     Vec3 untouched={7,8,9}; float first=10, second=11;
     check(!checkFaceAndSphereCollision(nullptr,nullptr,nullptr,start,end,1,untouched,first,second,false)

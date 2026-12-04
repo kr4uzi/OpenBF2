@@ -271,8 +271,15 @@ unsigned char Heightmap::getMaterialFromGrid(int x, int z) const
 // ELF 0x8384710 / PE 0x6A9070: truncation toward zero, not the floor used by height queries.
 unsigned char Heightmap::getMaterialInWorldCoords(float x, float z) const
 {
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 08384726..0838475F: subtraction and scaling are live; CVTTSS2SI reads the copy.
+    using namespace bf2x87;
+    const int ix=toIntTruncate(store(mul(sub(wide(x),wide(static_cast<float>(m_posX))),wide(m_invScale.x))));
+    const int iz=toIntTruncate(store(mul(sub(wide(z),wide(static_cast<float>(m_posZ))),wide(m_invScale.z))));
+#else
     const int ix = static_cast<int>((x - static_cast<float>(m_posX)) * m_invScale.x);
     const int iz = static_cast<int>((z - static_cast<float>(m_posZ)) * m_invScale.z);
+#endif
     return getMaterialFromGrid(ix, iz);
 }
 
@@ -323,10 +330,18 @@ void Heightmap::getMinMaxHeightInLocalCoords(float x0, float z0, float x1, float
 {
     const float gx0 = x0 * m_invScale.x, gz0 = z0 * m_invScale.z;
     const float gx1 = x1 * m_invScale.x, gz1 = z1 * m_invScale.z;
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0837EAA2..0837EAF7: all four libm results spill before CVTTSS2SI.
+    const int ix0=bf2x87::toIntTruncate(floorf(gx0));
+    const int iz0=bf2x87::toIntTruncate(floorf(gz0));
+    const int ix1=bf2x87::toIntTruncate(ceilf(gx1));
+    const int iz1=bf2x87::toIntTruncate(ceilf(gz1));
+#else
     const int ix0 = static_cast<int>(floorf(gx0));
     const int iz0 = static_cast<int>(floorf(gz0));
     const int ix1 = static_cast<int>(ceilf(gx1));
     const int iz1 = static_cast<int>(ceilf(gz1));
+#endif
     const int firstX = clampHeightmapQueryIndex(ix0, -m_sizeX / 2, m_sizeX / 2);
     const int firstZ = clampHeightmapQueryIndex(iz0, -m_sizeX / 2, m_sizeZ / 2);
     const int lastX = clampHeightmapQueryIndex(ix1, -m_sizeX / 2, m_sizeX / 2);
@@ -339,8 +354,14 @@ void Heightmap::getMinMaxHeightInLocalCoords(float x0, float z0, float x1, float
             if (height < low) low = height;
             if (height > high) high = height;
         }
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0837EBD7..0837EBF6 converts unsigned samples exactly through FILD qword.
+    minY=bf2x87::store(bf2x87::mul(bf2x87::wide(low),bf2x87::wide(m_scale.y)));
+    maxY=bf2x87::store(bf2x87::mul(bf2x87::wide(high),bf2x87::wide(m_scale.y)));
+#else
     minY = static_cast<float>(low) * m_scale.y;
     maxY = static_cast<float>(high) * m_scale.y;
+#endif
 }
 
 // ELF 0x837E9E0 / PE 0x6A86E0: world position is subtracted directly, without another scale.
@@ -458,6 +479,32 @@ void Heightmap::getTriangleAndNormalAndMaterialInWorldCoords(
 // is the query point's strict lower-triangle selector, not an alternating cell-parity flag.
 void Heightmap::getSquareInLocalCoords(float x, float z, Vec3* corners, bool& flipped) const
 {
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0837FF01..0837FF58 stores the scaled coordinates and floor results,
+    // then keeps the diagonal comparison live. X is captured before each query.
+    using namespace bf2x87;
+    const float gx=store(mul(wide(m_invScale.x),wide(x)));
+    const float gz=store(mul(wide(m_invScale.z),wide(z)));
+    const float bx=::floorf(gx),bz=::floorf(gz);
+    const int ix=toIntTruncate(bx),iz=toIntTruncate(bz);
+    flipped=greater(sub(wide(1),sub(wide(gx),wide(bx))),sub(wide(gz),wide(bz)));
+    const float x0=store(mul(wide(bx),wide(m_scale.x)));
+    const float h00=static_cast<float>(getHeightFromGrid(ix,iz));
+    corners[0]={x0,store(mul(wide(h00),wide(m_scale.y))),store(mul(wide(bz),wide(m_scale.z)))};
+    const Real nextX=add(wide(1),wide(bx));
+    const float savedNextX=store(nextX);
+    const float x1=store(mul(nextX,wide(m_scale.x)));
+    const float h10=static_cast<float>(getHeightFromGrid(ix+1,iz));
+    corners[1]={x1,store(mul(wide(h10),wide(m_scale.y))),store(mul(wide(bz),wide(m_scale.z)))};
+    const float x2=store(mul(wide(bx),wide(m_scale.x)));
+    const float h01=static_cast<float>(getHeightFromGrid(ix,iz+1));
+    const Real nextZ=add(wide(bz),wide(1));
+    const float savedNextZ=store(nextZ);
+    corners[2]={x2,store(mul(wide(h01),wide(m_scale.y))),store(mul(nextZ,wide(m_scale.z)))};
+    const float x3=store(mul(wide(savedNextX),wide(m_scale.x)));
+    const float h11=static_cast<float>(getHeightFromGrid(ix+1,iz+1));
+    corners[3]={x3,store(mul(wide(h11),wide(m_scale.y))),store(mul(wide(savedNextZ),wide(m_scale.z)))};
+#else
     const float gx = x * m_invScale.x, gz = z * m_invScale.z;
     const float bx = floorf(gx), bz = floorf(gz);
     const int ix = static_cast<int>(bx), iz = static_cast<int>(bz);
@@ -471,6 +518,7 @@ void Heightmap::getSquareInLocalCoords(float x, float z, Vec3* corners, bool& fl
     corners[3] = Vec3{(bx + 1.0f) * m_scale.x,
                       static_cast<float>(getHeightFromGrid(ix + 1, iz + 1)) * m_scale.y,
                       (bz + 1.0f) * m_scale.z};
+#endif
 }
 
 // ELF 0x83800D0 / PE 0x6A8E50: the local square helper is nonvirtual.
@@ -489,6 +537,32 @@ void Heightmap::getSquareInWorldCoords(float x, float z, Vec3* corners, bool& fl
 // [PLATFORM] The conditional captures below preserve PE/ELF operand-evaluation ordering.
 void Heightmap::internalPhongGetNormal(int x, int z, Vec3& normal) const
 {
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 08384002..083840C9 spills the first slope across the last sample
+    // callback; the second slope and all three cross products remain live.
+    using namespace bf2x87;
+    const float height=static_cast<float>(getHeightFromGrid(x,z));
+    const float edgeX=m_scale.x;
+    const float heightX=static_cast<float>(getHeightFromGrid(x+1,z));
+    const float dyX=store(mul(sub(wide(heightX),wide(height)),wide(m_scale.y)));
+    const float heightZ=static_cast<float>(getHeightFromGrid(x,z+1));
+    const Real dyZ=mul(sub(wide(heightZ),wide(height)),wide(m_scale.y));
+    const Real edgeZ=wide(m_scale.x),zero=wide(0);
+    const Real nx=sub(mul(dyZ,zero),mul(edgeZ,wide(dyX)));
+    const Real ny=sub(mul(edgeZ,wide(edgeX)),mul(zero,zero));
+    const Real nz=sub(mul(wide(dyX),zero),mul(dyZ,wide(edgeX)));
+    normal={store(nx),store(ny),store(nz)};
+    // ELF 083840CB..08384140: Y/X/Z squared sum, stored signed nn-1,
+    // live magnitude and reciprocal; normalization reloads the published lanes.
+    const Real nn=add(add(mul(ny,ny),mul(nx,nx)),mul(nz,nz));
+    const Real epsilon=wide(FLT_EPSILON);
+    if (greater(epsilon,wide(std::fabs(store(sub(nn,wide(1))))))) return;
+    if (greater(epsilon,bf2x87::abs(nn))) { normal={0,0,0}; return; }
+    Real root=squareRoot(nn);
+    if (isNaN(root)) root=wide(::sqrtf(store(nn)));
+    const Real inverse=div(wide(1),root);
+    normal={store(mul(wide(normal.x),inverse)),store(mul(wide(normal.y),inverse)),store(mul(inverse,wide(normal.z)))};
+#else
     const float height = static_cast<float>(getHeightFromGrid(x, z));
 #if !defined(_WIN32)
     const float edgeX = m_scale.x; // ELF evaluates this operand before the next virtual call.
@@ -509,6 +583,7 @@ void Heightmap::internalPhongGetNormal(int x, int z, Vec3& normal) const
     normal.y = edgeZ * edgeX - 0.0f * 0.0f;
     normal.z = dyX * 0.0f - dyZ * edgeX;
     normalizeHeightmapQueryNormal(normal);
+#endif
 }
 
 // ELF 0x8384160 / PE 0x6AB250. Normalize each X interpolation before the final normalized
@@ -1348,15 +1423,44 @@ void Heightmap::getSize(int& x, int& z) const { x = m_sizeX; z = m_sizeZ; }
 void Heightmap::setPos(int x, int z) { m_posX = x; m_posZ = z; }
 void Heightmap::getPos(int& x, int& z) const { x = m_posX; z = m_posZ; }
 
-// (pos - half) * scale / (pos + half) * scale, per axis - raw-read shape.
-float Heightmap::getLowBoundaryX() const
-{ return (static_cast<float>(m_posX) - static_cast<float>(m_halfSizeX)) * m_scale.x; }
-float Heightmap::getHighBoundaryX() const
-{ return (static_cast<float>(m_posX) + static_cast<float>(m_halfSizeX)) * m_scale.x; }
-float Heightmap::getLowBoundaryZ() const
-{ return (static_cast<float>(m_posZ) - static_cast<float>(m_halfSizeZ)) * m_scale.z; }
-float Heightmap::getHighBoundaryZ() const
-{ return (static_cast<float>(m_posZ) + static_cast<float>(m_halfSizeZ)) * m_scale.z; }
+// ELF 08384AB0..08384B6B converts the two integers separately to binary32,
+// multiplies only the half size, and returns the live sum/difference.
+TerrainContactHeight Heightmap::getLowBoundaryX() const
+{
+#if DEDICATED && !defined(_MSC_VER)
+    return bf2x87::sub(bf2x87::wide(static_cast<float>(m_posX)),
+        bf2x87::mul(bf2x87::wide(static_cast<float>(m_halfSizeX)),bf2x87::wide(m_scale.x)));
+#else
+    return static_cast<float>(m_posX) - static_cast<float>(m_halfSizeX) * m_scale.x;
+#endif
+}
+TerrainContactHeight Heightmap::getHighBoundaryX() const
+{
+#if DEDICATED && !defined(_MSC_VER)
+    return bf2x87::add(bf2x87::wide(static_cast<float>(m_posX)),
+        bf2x87::mul(bf2x87::wide(static_cast<float>(m_halfSizeX)),bf2x87::wide(m_scale.x)));
+#else
+    return static_cast<float>(m_posX) + static_cast<float>(m_halfSizeX) * m_scale.x;
+#endif
+}
+TerrainContactHeight Heightmap::getLowBoundaryZ() const
+{
+#if DEDICATED && !defined(_MSC_VER)
+    return bf2x87::sub(bf2x87::wide(static_cast<float>(m_posZ)),
+        bf2x87::mul(bf2x87::wide(static_cast<float>(m_halfSizeZ)),bf2x87::wide(m_scale.z)));
+#else
+    return static_cast<float>(m_posZ) - static_cast<float>(m_halfSizeZ) * m_scale.z;
+#endif
+}
+TerrainContactHeight Heightmap::getHighBoundaryZ() const
+{
+#if DEDICATED && !defined(_MSC_VER)
+    return bf2x87::add(bf2x87::wide(static_cast<float>(m_posZ)),
+        bf2x87::mul(bf2x87::wide(static_cast<float>(m_halfSizeZ)),bf2x87::wide(m_scale.z)));
+#else
+    return static_cast<float>(m_posZ) + static_cast<float>(m_halfSizeZ) * m_scale.z;
+#endif
+}
 
 void Heightmap::setBitResolution(int bits) { m_bitResolution = bits; }
 int  Heightmap::getBitResolution() const   { return m_bitResolution; }

@@ -8,6 +8,9 @@
 #include "../BF2/Math/Frustum.h"
 #include "quaternion_instruction_oracle.h"
 #include "math_query_instruction_oracle.h"
+#include "plane_intersection_oracle.h"
+#include "retail_seams/triangle_aabb_state.h"
+#include "../BF2/Math/TriangleToAABBIntersection.h"
 #include <cmath>
 #include <cfenv>
 #include <cstdio>
@@ -73,6 +76,50 @@ long double coordinateRootOracle(long double square)
     __asm__ volatile("fldt %1; fsqrt; fstpt %0" : "=m"(result) : "m"(square) : "st");
     return result;
 }
+// ELF 083FB533..083FB568 / AI 0036C2FF..0036C338; numerator blocks use
+// the same difference/product/subtraction instructions with their own lane loads.
+long double productDifferenceOracle(const float* v)
+{
+    long double result;
+    __asm__ volatile("flds (%1); fsubs 4(%1); flds 8(%1); fsubs 12(%1); fmulp; "
+        "flds 16(%1); fsubs 20(%1); flds 24(%1); fsubs 28(%1); fmulp; fsubrp; fstpt %0"
+        : "=m"(result) : "r"(v) : "st","st(1)","st(2)");
+    return result;
+}
+float quotientOracle(long double numerator,long double denominator)
+{
+    float result;
+    __asm__ volatile("fldt %1; fldt %2; .byte 0xde,0xf9; fstps %0"
+        : "=m"(result) : "m"(numerator),"m"(denominator) : "st","st(1)");
+    return result;
+}
+bool lineOracle(const Vec2& a,const Vec2& b,const Vec2& c,const Vec2& d,float& t,float& s)
+{
+    const float denominatorValues[]={b.x,a.x,d.y,c.y,d.x,c.x,b.y,a.y};
+    const long double denominator=productDifferenceOracle(denominatorValues);
+    if (denominator==0) return false;
+    const float firstValues[]={a.y,c.y,d.x,c.x,d.y,c.y,a.x,c.x};
+    t=quotientOracle(productDifferenceOracle(firstValues),denominator);
+    // ELF 083FB59A..083FB5BF / AI 0036C36A..0036C38F reload after t's store.
+    const float secondValues[]={a.y,c.y,b.x,a.x,a.x,c.x,b.y,a.y};
+    s=quotientOracle(productDifferenceOracle(secondValues),denominator);
+    return true;
+}
+float boxLaneOracle(float first,float second,bool maximum)
+{
+    float result;
+    if (maximum) {
+        // ELF 083F7AFC..083F7B04 / AI 00366D8C..00366D94.
+        __asm__ volatile("flds %2; fld %%st(0); fsubs %1; faddp; fstps %0"
+            : "=m"(result) : "m"(first),"m"(second) : "st","st(1)");
+    } else {
+        const float half=0.5f;
+        // ELF 083F7B32..083F7B38 / AI 00366DCE..00366DD4.
+        __asm__ volatile("flds %2; fadds %1; fmuls %3; fstps %0"
+            : "=m"(result) : "m"(first),"m"(second),"m"(half) : "st");
+    }
+    return result;
+}
 // ELF 083B8747..083B8755 -> 083B86B1..083B8731: negative linear arm
 // negates the second scale before XYZ multiplication, then adds the products.
 float negativeQuaternionBlendOracle(float a,float b,float t)
@@ -131,6 +178,76 @@ int main()
         float x; std::memcpy(&x,&u,4); return x;
     };
 #if defined(__x86_64__)
+    unsigned planeCases=0;
+    for (int mode : {FE_TONEAREST,FE_DOWNWARD,FE_UPWARD,FE_TOWARDZERO}) {
+        std::fesetround(mode);
+        for (unsigned i=0;i<10000;++i) {
+            Plane3 a,b,c;
+            a.normal={sample(),sample(),sample()}; a.d=sample();
+            b.normal={sample(),sample(),sample()}; b.d=sample();
+            c.normal={sample(),sample(),sample()}; c.d=sample();
+            if (!equal(intersect(a,b,c),threePlaneOracle(a,b,c))) ++failures;
+            ++planeCases;
+        }
+    }
+    std::fesetround(FE_TONEAREST);
+    Plane3 axisX,axisY,axisZ;
+    axisX.normal={1,0,0}; axisX.d=-2;
+    axisY.normal={0,1,0}; axisY.d=-3;
+    axisZ.normal={0,0,1}; axisZ.d=-4;
+    if (!equal(intersect(axisX,axisY,axisZ),Vec3{2,3,4})) ++failures;
+    // Both images divide by zero for dependent planes; there is no refusal guard.
+    const Vec3 singular=intersect(axisX,axisX,axisX);
+    if (!std::isnan(singular.x) || !std::isnan(singular.y) || !std::isnan(singular.z)) ++failures;
+    std::printf("three-plane instruction cases: %u\n",planeCases);
+    unsigned planarCases=0;
+    for (int mode : {FE_TONEAREST,FE_DOWNWARD,FE_UPWARD,FE_TOWARDZERO}) {
+        std::fesetround(mode);
+        for (unsigned i=0;i<10000;++i) {
+            const Vec2 a{sample(),sample()},b{sample(),sample()},c{sample(),sample()},d{sample(),sample()};
+            for (int alias=0;alias<3;++alias) {
+                Vec2 actual=a,expected=a;
+                float at=9,as=10,et=9,es=10;
+                float& actualT=alias==1 ? actual.x : at;
+                float& expectedT=alias==1 ? expected.x : et;
+                float& actualS=alias==2 ? actualT : as;
+                float& expectedS=alias==2 ? expectedT : es;
+                const bool want=lineOracle(expected,b,c,d,expectedT,expectedS);
+                const bool got=lineIntersect(actual,b,c,d,actualT,actualS);
+                if (want!=got || bits(actualT)!=bits(expectedT) || bits(actualS)!=bits(expectedS)) ++failures;
+                Vec2 maximum=actual,centre=actual;
+                getBoxMaxCorner(actual,b,maximum); getBoxCentre(actual,centre,b);
+                if (bits(maximum.x)!=bits(boxLaneOracle(actual.x,b.x,true)) ||
+                    bits(maximum.y)!=bits(boxLaneOracle(actual.y,b.y,true)) ||
+                    bits(centre.x)!=bits(boxLaneOracle(actual.x,b.x,false)) ||
+                    bits(centre.y)!=bits(boxLaneOracle(actual.y,b.y,false))) ++failures;
+            }
+            ++planarCases;
+        }
+    }
+    std::fesetround(FE_TONEAREST);
+    std::printf("Planar line and box instruction cases: %u\n",planarCases);
+    // ELF 083FB8D2..083FB900 / AI 0036C739..0036C767 and
+    // ELF 083FB96F..083FB9B1 / AI 0036C7F5..0036C837: live dot is -2^-46.
+    Vec2 polygon2[]={{0,0},{1,1-0x1p-23f}};
+    Vec3 polygon3[]={{0,0,0},{1,0,1-0x1p-23f}};
+    if (pointWithinPolygon2d(Vec2{1+0x1p-23f,1},polygon2,2) ||
+        pointWithinPolygon2d(Vec3{1+0x1p-23f,0,1},polygon3,2) ||
+        !pointWithinPolygon2d(Vec2{0,0},nullptr,0) || !pointWithinPolygon2d(Vec3{0,0,0},nullptr,0)) ++failures;
+    Vec2 largeCentre;
+    const float largest=std::numeric_limits<float>::max();
+    getBoxCentre({largest,largest},largeCentre,{largest,largest});
+    if (largeCentre.x!=largest || largeCentre.y!=largest) ++failures;
+    // AI 00194566..00194574 stores the signed angle before clearing its sign.
+    // The far-quadrant result is halfway between two negative binary32 values.
+    std::fesetround(FE_DOWNWARD);
+    const long double navigationAngle=getSignedDiffAngleToDir({1,0},{-.6f,.8f});
+    float savedNavigationAngle,absoluteFirst;
+    __asm__ volatile("fldt %2; fstps %0; fldt %2; fabs; fstps %1"
+        : "=m"(savedNavigationAngle),"=m"(absoluteFirst) : "m"(navigationAngle) : "st");
+    if (!(std::fabs(savedNavigationAngle)>absoluteFirst) ||
+        bits(std::fabs(bf2x87::store(navigationAngle)))!=bits(std::fabs(savedNavigationAngle))) ++failures;
+    std::fesetround(FE_TONEAREST);
     unsigned queryCases=0,queryFailures[8]={};
     for (int mode : {FE_TONEAREST,FE_DOWNWARD,FE_UPWARD,FE_TOWARDZERO}) {
         std::fesetround(mode);
@@ -224,6 +341,18 @@ int main()
     float nearValue=-1,farValue=-1;
     if (rayIntersectsAABB(rayOrigin,rayDirection,minimum,maximum,nearValue,farValue) || nearValue!=1) ++failures;
     if (rayRadiusIntersectsAABB(rayOrigin,rayDirection,0,minimum,maximum,nearValue,farValue) || nearValue!=1) ++failures;
+    // ELF 083B2945..083B2949 / 083B2B65 and AI 004960A5 / 004962E5:
+    // FUCOMI/FCMOVBE keeps the first near value when either operand is NaN.
+    const Vec3 parallelDirection{0,1,1},parallelMin{0,-1,-1},parallelMax{1,1,1};
+    if (rayIntersectsAABB(zero,parallelDirection,parallelMin,parallelMax,nearValue,farValue) ||
+        !std::isnan(nearValue) || farValue!=1) ++failures;
+    if (rayRadiusIntersectsAABB(zero,parallelDirection,0,parallelMin,parallelMax,nearValue,farValue) ||
+        !std::isnan(nearValue) || farValue!=1) ++failures;
+    // AI 001EDC9B..001EDCB0 stores a copy while comparing the live distance.
+    // AI 0035D42A..0035D435 compares before the best-distance store.
+    const CoordinateScalar outsideDistance=distXZSqr({1,0,0x1p-13f},zero);
+    if (outsideDistance<=1 || static_cast<float>(outsideDistance)!=1 ||
+        static_cast<float>(distXZSqr(projectileStart,projectilePosition))!=1) ++failures;
     // 083B49C3..083B4A72 / AI 00498203..004982B2: live transformed centre.
     Mat4 inverse=Mat4::getIdentity(); inverse.m[0]=1-0x1p-23f;
     // 083B7190..083B7225 / AI 0049AC5E..0049ACF3: live dot, FCHS, store.
@@ -256,6 +385,24 @@ int main()
     if (intersect(frustum,pointBox)) ++failures;
     frustum.m_planes[2].d=std::numeric_limits<float>::quiet_NaN();
     if (!intersect(frustum,pointBox)) ++failures;
+    // ELF 083B2D33..083B2D9B / AI 00496521..00496586: retain the
+    // product (1-u)*(1+u) through cancellation before the point argument store.
+    LocalBoundingBox tinyBox;
+    tinyBox.m_min=tinyBox.m_max={1-0x1p-23f,1,0};
+    Mat4 tinyTransform=Mat4::getIdentity();
+    tinyTransform.m[0]=1+0x1p-23f; tinyTransform.m[4]=-1;
+    Frustum tinyFrustum{};
+    for (int k=0;k<6;++k) { tinyFrustum.m_planes[k].normal={0,0,0}; tinyFrustum.m_planes[k].d=0; }
+    tinyFrustum.m_planes[0].normal={-1,0,0};
+    if (tinyBox.inside(&tinyFrustum,&tinyTransform,1)) ++failures;
+    // ELF 083B8D8E..083B8DC6: the live maximum dot is -u^2,
+    // despite its two binary32 terms cancelling when rounded prematurely.
+    float planeNormal[]={1+0x1p-23f,1,0},halfSize[]={1-0x1p-23f,0,0};
+    if (retail_seam::trianglePlaneBoxOverlap(planeNormal,-1,halfSize)) ++failures;
+    // ELF 083B9674..083B96F6: halve the sum before storing the centre;
+    // two FLT_MAX coordinates therefore retain a finite centre.
+    const Vec3 farPoint{std::numeric_limits<float>::max(),0,0};
+    if (!triangleToAABBIntersection(farPoint,farPoint,farPoint,farPoint,farPoint)) ++failures;
     // 083FB6C5..083FB6E6 / AI 0036C4C8..0036C4F3 retain an unordered cosine.
     const Vec2 axis{1,0},nanDirection{std::numeric_limits<float>::quiet_NaN(),0};
     if (!bf2x87::isNaN(getSignedDiffAngleToDir(axis,nanDirection)) ||

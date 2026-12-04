@@ -258,6 +258,8 @@ int main()
 #endif
     extern int soldierTraversalArithmeticChecks();
     failures+=soldierTraversalArithmeticChecks();
+    extern int objectMotionArithmeticChecks();
+    failures+=objectMotionArithmeticChecks();
     std::printf("soldier arithmetic: %d checks, %d failures\n",checks,failures);
     return failures?1:0;
 }
