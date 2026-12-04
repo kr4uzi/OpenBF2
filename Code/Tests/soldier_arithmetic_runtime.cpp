@@ -260,6 +260,10 @@ int main()
     failures+=soldierTraversalArithmeticChecks();
     extern int objectMotionArithmeticChecks();
     failures+=objectMotionArithmeticChecks();
+    extern int heightmapRayArithmeticChecks();
+    failures+=heightmapRayArithmeticChecks();
+    extern int vehicleConstraintArithmeticChecks();
+    failures+=vehicleConstraintArithmeticChecks();
     std::printf("soldier arithmetic: %d checks, %d failures\n",checks,failures);
     return failures?1:0;
 }

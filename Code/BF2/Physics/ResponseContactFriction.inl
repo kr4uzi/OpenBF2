@@ -14,7 +14,7 @@
     Vec3 speed=m_averageSpeed;
     const Real speedY=add(div(wide(static_cast<IPhysicsSystem*>(basicPhysicsSystem)->getGravity()),wide(30)),wide(speed.y));
     speed.y=store(speedY);
-    const Vec3 normalPart=stored(projectOn({wide(speed.x),speedY,wide(speed.z)},load(m_averageNormal)));
+    const Vec3 normalPart=stored(vehicle_friction_arithmetic::project({wide(speed.x),speedY,wide(speed.z)},load(m_averageNormal)));
     const Vec3 tangent=stored(difference(speed,normalPart));
     IObject* const parent=L::parent(m_object);
     const Mat4& transform=parent ? parent->getAbsoluteTransformation() : m_object->getAbsoluteTransformation();
@@ -30,34 +30,31 @@
         if (!engine) haveForce=false;
         else if ((engine->getEngineType()&0x40)!=0) {
             const float spin=static_cast<PhysicsSpring*>(L::physicsNode(m_object))->m_wheelSpin;
-            Vec3 np=stored(projectOn(load(forward),load(m_averageNormal)));
+            Vec3 np=stored(vehicle_friction_arithmetic::project(load(forward),load(m_averageNormal)));
             for (float* p : {&np.x,&np.y,&np.z}) if (std::fabs(*p)<0.001f) *p=0;
+            stored(difference(forward,np)); // ELF 0836C7A2..0836C7BE copies before snapping.
             Vec3 dir=snappedDifference(forward,np);
             normalize(dir);
             force=stored(times(load(dir),wide(spin)));
-            Real slope=greaterEqual(wide(spin),wide(0)) ? wide(dir.y) : -wide(dir.y);
-            // FCMOV clamps unordered slope to the upper bound.
-            if (!less(slope,wide(1))) slope=wide(1);
-            if (less(slope,wide(-1))) slope=wide(-1);
+            const Real slope=vehicle_friction_arithmetic::clampSlope(
+                greaterEqual(wide(spin),wide(0)) ? wide(dir.y) : -wide(dir.y));
             const Real reduction=sub(wide(1),mul(slope,wide(s_uphillDriveReduction)));
             force=stored(times(load(force),reduction));
             relative=stored(difference(force,tangent));
             const Real slip=sub(wide(spin),dot(load(dir),load(tangent)));
-            drive=contactDrive(slip,spin,dir.y,s_slopeDriveGain);
+            drive=vehicle_friction_arithmetic::drive(slip,spin,dir.y,s_slopeDriveGain);
         } else {
             const float numerator=store(mul(wide(3.5f),wide(engine->m_template->m_differential)));
             const float ratio=store(div(wide(numerator),engine->getGearRatioLive(engine->m_gear)));
             const Real rpm=mul(engine->getCurrentDifferentialRPM(node->getRelativePosition().x),wide(ratio));
             if (engine->m_byte1DC!=true) {
                 const Real k=sub(wide(1),mul(wide(engine->m_soundInput),wide(0.5f)));
-                force=stored(times(times(load(forward),rpm),k));
+                const Vector powered=times(load(forward),rpm);
+                stored(powered); // ELF 0836D77D..0836D797 copies before the throttle factor.
+                force=stored(times(powered,k));
             }
-            const Vec3 alongForward=stored(projectOn(load(tangent),load(forward)));
-            const Real half=mul(wide(engine->m_soundInput),wide(0.5f));
-            const Vector added=plus(load(force),times(load(alongForward),half));
-            force=stored(added);
-            // X/Y are reloaded at the projection, but Z is retained through FSTS.
-            const Vec3 np=stored(projectOn({wide(force.x),wide(force.y),added.z},load(m_averageNormal)));
+            const Vec3 alongForward=stored(vehicle_friction_arithmetic::project(load(tangent),load(forward)));
+            const Vec3 np=vehicle_friction_arithmetic::trackNormalPart(force,alongForward,engine->m_soundInput,m_averageNormal);
             const Vector liveForce=difference(force,np);
             force=stored(liveForce);
             relative=stored(minus(liveForce,load(tangent)));
@@ -80,11 +77,9 @@
     } else if ((grip&4)!=0) {
         const Mat4& first=node->getAbsoluteTransformation();
         const Vec3 right{first.m[0],first.m[1],first.m[2]};
-        const Vec3 np=stored(projectOn(load(right),load(m_averageNormal)));
+        const Vec3 np=stored(vehicle_friction_arithmetic::project(load(right),load(m_averageNormal)));
         const Mat4& second=node->getAbsoluteTransformation();
-        Vector lateral=minus({wide(second.m[0]),wide(second.m[1]),wide(second.m[2])},load(np));
-        lateral.z=wide(store(lateral.z));
-        const Vec3 part=stored(projectOn(load(tangent),lateral));
+        const Vec3 part=vehicle_friction_arithmetic::lateralPart(tangent,{second.m[0],second.m[1],second.m[2]},np);
         relative={-part.x,-part.y,-part.z};
         force=stored(difference(tangent,part));
         if (L::objectTemplate(getObject())->getClassID()==CID_SpringTemplate)
@@ -95,9 +90,11 @@
         const float along=store(dot(load(relative),load(forward)));
         if (std::fabs(along)>lat_lim) {
             const Vector right{wide(transform.m[0]),wide(transform.m[1]),wide(transform.m[2])};
-            const Vec3 side=stored(projectOn(load(relative),right,false));
+            const Vec3 side=stored(vehicle_friction_arithmetic::project(load(relative),right,false));
             const Real gain=sub(wide(s_lateralAmplification),wide(1));
-            relative=stored(plus(load(relative),times(load(side),gain)));
+            const Vector amplified=times(load(side),gain);
+            stored(amplified); // ELF 0836CB88..0836CBB4 copies before the additions.
+            relative=stored(plus(load(relative),amplified));
         }
     }
     Vec3 out;
@@ -115,9 +112,7 @@
         if ((m_grip&0x40)!=0) {
             if (clipContactFriction(out,live,limit(s_grippingFrictionFactor))) {
                 m_grip=static_cast<unsigned char>(m_grip&~0x40u);
-                // ELF 0836D0D4 reloads the original lanes for the second norm,
-                // while 0836D161 scales the already gripping-clamped output.
-                clipContactFriction(out,load(original),limit(s_slidingFrictionFactor));
+                vehicle_friction_arithmetic::slidingAfterGrip(out,original,limit(s_slidingFrictionFactor));
             }
         } else if (!clipContactFriction(out,live,limit(s_slidingFrictionFactor))) m_grip=static_cast<unsigned char>(m_grip|0x40u);
     } else {
@@ -139,7 +134,7 @@
             engine->m_dword1EC=store(add(feedback,wide(engine->m_dword1EC)));
             engine->m_dword1F0=increment(engine->m_dword1F0);
         } else {
-            if (s_projectTrackForce) out=stored(projectOn(load(out),load(forward)));
+            if (s_projectTrackForce) out=stored(vehicle_friction_arithmetic::project(load(out),load(forward)));
             Engine* const tracked=static_cast<Engine*>(engine);
             tracked->feedbackLoop(out,forward);
             tracked->m_dword210=store(add(wide(tracked->m_dword210),wide(m_averageFriction)));

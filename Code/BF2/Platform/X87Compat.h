@@ -70,7 +70,19 @@ Real abs(Real value);
 inline bool isNaN(Real value) { return value.isNaN(); }
 inline bool isFinite(Real value) { return value.isFinite(); }
 // Presentation-only transcendentals use binary64 libm on Apple silicon.
-inline Real squareRoot(Real value) { return Real(std::sqrt(static_cast<double>(value))); }
+inline Real squareRoot(Real value)
+{
+#if DEDICATED
+    // FSQRT tests the live argument before any library-argument narrowing.
+    // In particular, a negative value below binary64's range still raises
+    // invalid and reaches the caller's SQRT/SQRTF fallback and spill path.
+    if (!value.isNaN() && value < Real(0)) {
+        std::feraiseexcept(FE_INVALID);
+        return Real(-std::numeric_limits<double>::quiet_NaN());
+    }
+#endif
+    return Real(std::sqrt(static_cast<double>(value)));
+}
 inline Real sinValue(Real value) { return Real(std::sin(static_cast<double>(value))); }
 inline Real cosValue(Real value) { return Real(std::cos(static_cast<double>(value))); }
 inline Real atanValue(Real a, Real b) { return Real(std::atan2(static_cast<double>(a), static_cast<double>(b))); }
@@ -79,7 +91,19 @@ using Real = long double;
 inline bool isNaN(Real value) { return std::isnan(value); }
 inline bool isFinite(Real value) { return (std::isfinite)(value); } // (): tu_math.h defines an isfinite macro
 inline Real abs(Real value) { return std::fabs(value); }
-inline Real squareRoot(Real value) { return std::sqrt(value); }
+inline Real squareRoot(Real value)
+{
+#if DEDICATED && defined(BF2X87_NATIVE_EXTENDED) && (defined(__i386__) || defined(__x86_64__))
+    // [CHOSEN, not recovered] Native x87 instruction carrier. ELF callers
+    // (for example 08382819/0838285A) call libm only after unordered FSQRT.
+    // A host sqrtl call here could set errno before SQRTF receives -0.
+    Real result;
+    __asm__ volatile("fsqrt" : "=t"(result) : "0"(value));
+    return result;
+#else
+    return std::sqrt(value);
+#endif
+}
 inline Real sinValue(Real value) { return std::sin(value); }
 inline Real cosValue(Real value) { return std::cos(value); }
 inline Real atanValue(Real a, Real b) { return std::atan2(a,b); }
@@ -165,6 +189,22 @@ inline Real div(Real a, Real b) { volatile Real r = a / b; return r; }
 #endif
 inline float store(Real value) { volatile float r = static_cast<float>(value); return r; }
 inline double storeDouble(Real value) { volatile double r = static_cast<double>(value); return r; }
+#endif
+
+#if DEDICATED && !defined(_MSC_VER)
+// ELF 08382819..08382875 and 08166F0C..08166F4C: FSQRT leaves its
+// argument live for the unordered arm, which replaces the root with libm's
+// result after narrowing only the argument to the declared library width.
+inline Real rootFloat(Real argument)
+{
+    const Real result=squareRoot(argument);
+    return isNaN(result) ? wide(::sqrtf(store(argument))) : result;
+}
+inline Real rootDouble(Real argument)
+{
+    const Real result=squareRoot(argument);
+    return isNaN(result) ? wide(::sqrt(storeDouble(argument))) : result;
+}
 #endif
 
 // FCOM/FTST signal invalid for quiet NaNs too; the status is unordered.

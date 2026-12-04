@@ -11,9 +11,7 @@ inline Real squared(const Vector& v)
 { return add(add(mul(v.y,v.y),mul(v.x,v.x)),mul(v.z,v.z)); }
 inline Real root(Real sq)
 {
-    Real result = squareRoot(sq);
-    if (isNaN(result)) result = wide(std::sqrt(store(sq)));
-    return result;
+    return bf2x87::rootFloat(sq);
 }
 // ELF 0835F273/0835F30B/0835F3A8 and 08375CDB/08375D71/08375E0E.
 // The rigid body's first axis compares a float copy; all other denominators compare live.

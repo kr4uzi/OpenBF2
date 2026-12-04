@@ -4,6 +4,7 @@
 // SystemFieldTwin is temporary access to the CPU frequency; remove it when System exposes it.
 
 #include "RagDollTemplate.h"
+#include "RagDollTemplateArithmetic.h"
 #include "RagDollSimulationArithmetic.h"
 #include "RagDollSkeletonArithmetic.h"
 
@@ -385,12 +386,22 @@ void RagDollTemplate::addAngularConstraint(int a, int b, int c, float angleDeg)
     k.m_b = ib;
     k.m_c = ic;
     k.m_distAB = static_cast<float>(getBoneDistance(a, b));
+#if DEDICATED && !defined(_MSC_VER)
+    const bf2x87::Real bc=getBoneDistance(b, c);
+    float radians;
+    const auto terms=ragdoll_constraint_arithmetic::prepare(k.m_distAB,bc,angleDeg,false,k.m_distBC,radians);
+    const bf2x87::Real distance=ragdoll_constraint_arithmetic::distance(terms,cosf(radians));
+    float dAC=bf2x87::store(distance);
+    if (0.0f > angleDeg)
+        dAC=bf2x87::store(-distance);
+#else
     k.m_distBC = static_cast<float>(getBoneDistance(b, c));
     const float radians = fabsf(angleDeg) * 0.017453292f;
     float dAC = sqrtf(k.m_distBC * k.m_distBC + k.m_distAB * k.m_distAB
                       - cosf(radians) * (k.m_distAB * k.m_distBC + k.m_distAB * k.m_distBC));
     if (0.0f > angleDeg)
         dAC = -dAC;
+#endif
     k.m_distAC = dAC;
 
     for (std::list<AngleConstraint>::iterator it = m_angularConstraints.begin();
@@ -423,10 +434,17 @@ void RagDollTemplate::addDihedralAngleConstraint(int a, int b, int c, int d, flo
     k.m_d = id;
     k.m_distAB = static_cast<float>(getBoneDistance(a, b));
     k.m_distBC = static_cast<float>(getBoneDistance(b, c));
+#if DEDICATED && !defined(_MSC_VER)
+    const bf2x87::Real cd=getBoneDistance(c, d);
+    float radians;
+    const auto terms=ragdoll_constraint_arithmetic::prepare(k.m_distAB,cd,angleDeg,true,k.m_distCD,radians);
+    k.m_targetAD=bf2x87::store(ragdoll_constraint_arithmetic::distance(terms,cosf(radians)));
+#else
     k.m_distCD = static_cast<float>(getBoneDistance(c, d));
     const float radians = angleDeg * 0.017453292f;
     k.m_targetAD = sqrtf(k.m_distCD * k.m_distCD + k.m_distAB * k.m_distAB
                          - cosf(radians) * (k.m_distAB * k.m_distCD + k.m_distAB * k.m_distCD));
+#endif
 
     for (std::list<DihedralAngleConstraint>::iterator it = m_dihedralAngleConstraints.begin();
          it != m_dihedralAngleConstraints.end(); ++it)

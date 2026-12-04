@@ -234,6 +234,31 @@ blend and live position arithmetic; editable height forwarding uses the existing
 carrier. Instruction-derived numeric checks and owned replay fixtures cover these boundaries;
 full service replay, host libm excess returns and gameplay remain separate validation requirements.
 
+The native dedicated heightmap ray retains the ELF's stored X midpoint and live Z midpoint,
+unordered traversal branches, scaled-Y argument reuse and triangle-specific normal spills.
+Horizontal-first diagonal traversal saves Z to float before the split and recursive calls.
+Both triangle planes use the endpoint relative to the same `(cellX+1,h10,cellZ)` vertex.
+The signed plane distance is tested live, then reloaded from its float publication for the
+segment comparison and division. The dedicated leaf reads unsigned byte/word heights directly;
+it does not call the scalar or combined height-query interfaces or their extended return carriers.
+`bf2_soldier_arithmetic_check` includes numeric subsets and a complete relocated leaf instruction
+oracle. `bf2_heightmap_ray_fixture_check` uses the existing terrain fixture with an owned grid
+and real traversal; its offline execution remains pending. The local-coordinate caller's slope
+setup and coordinate arithmetic remain a separate uninspected arithmetic-table row.
+
+`bf2_root_fallback_check` and `bf2_soft_root_fallback_check` check unordered FSQRT before
+the library argument is narrowed: a live negative below half a float/double subnormal can
+become negative zero for SQRTF/SQRT. Existing per-file float fallback wrappers already make
+that narrowing. The shared software primitive now classifies negative arguments before its
+binary64 approximation, so such inputs take the exceptional spills in `rootAcross`, terrain
+normalization, response limits, soldier pose/ray and zipline helpers. Native x87 uses FSQRT
+directly rather than risking a host SQRTL call before the intended fallback. Finite nonnegative
+results and the wrappers' negative-zero/NaN scalar results are unchanged. The software primitive
+itself now returns NaN for an underflowing negative instead of negative zero, raises invalid,
+and permits the fallback's retained-value spills; the numeric check supplies that argument
+directly to `rootAcross`. A finite sum of squares cannot produce this negative input.
+Software positive-root accuracy and glibc libm excess returns remain unverified.
+
 The editable terrain fill reads the truncated height/scale quotient from the reused argument slot
 for both byte and word grids; the byte regression case is 300/2 -> 0x96. Movement replay can
 observe line-rotation degrees/axis while retaining the Math body, set both supported template

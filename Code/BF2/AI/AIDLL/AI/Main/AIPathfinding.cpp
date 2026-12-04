@@ -26,6 +26,7 @@
 #include "../AIPathFinding/NavMesh/QTSearchNodeManager.h"  // init builds one per local search
 #include "../AIStrategicEntity/AIStrategicObjectManager.h" // loadQuadTrees' tail calls initAreas
 #include "../AIUtils/checkPointer.h"
+#include "../AIUtils/PointDistanceArithmetic.h"
 #include "../AIKnowledge/AIMineManager.h"               // loadQuadTrees / loadGTSData call IAIMineManager::init
 #include "AISettingsInterfaces.h"        // IAISettings::getVehicle / getVehicleMaterialManager
 #include "CommonSingletonServer.h"
@@ -1085,11 +1086,16 @@ bool AIPathfinding::MapContainer::traceKnown(unsigned int polygon, unsigned int 
         }
         previousPolygon = polygon;
 
+#if DEDICATED && !defined(_MSC_VER)
+        if (point_distance_arithmetic::reachesEnd(end,from,length) ||
+            0.025f >= distXZSqr(to, end))
+#else
         const float dx = end.x - from.x;
         const float dy = end.y - from.y;
         const float dz = end.z - from.z;
         if (std::sqrt(dx * dx + dy * dy + dz * dz) + 0.05f >= length ||
             0.025f >= distXZSqr(to, end))
+#endif
         {
             end = to;
             return true;

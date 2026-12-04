@@ -4,6 +4,7 @@
 #include "ResponsePhysics.h"
 #include "MomentArithmetic.h"
 #include "ResponseArithmetic.h"
+#include "VehicleFrictionArithmetic.h"
 #include "EngineArithmetic.h"
 #include "LiveScalar.h"
 #include "../Game/Objects/Game/CarEngine.h"

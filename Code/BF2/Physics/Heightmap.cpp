@@ -2,6 +2,7 @@
 // Path attested by __FILE__; query bodies cross-checked against the dedicated PE.
 
 #include "Heightmap.h"
+#include "HeightmapRayArithmetic.h"
 #include "../Platform/X87Compat.h"
 
 #include <float.h>
@@ -897,6 +898,370 @@ bool Heightmap::intersectRay(int level, int cellX, int cellZ,
                              float fromX, float fromY, float fromZ,
                              float toX, float toY, float toZ, bool twoSided)
 {
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 08380630..083830BF. Recursive/split arguments are binary32;
+    // the leaf and traversal comparisons preserve their live registers.
+    using namespace bf2x87;
+    if (level != m_quadTreeLevels)
+    {
+        const int dimension = 1 << level;
+        const int nodeIndex = cellX + dimension * cellZ;
+        Real maximumHeight=wide(static_cast<float>(m_quadTree[level][nodeIndex] << 8));
+        Real waterMaximumHeight=wide(0);
+        if (m_waterQuadTree)
+        {
+            const int waterMaximum = level == m_quadTreeLevels - 1
+                ? m_waterQuadTree[level - 1][cellX / 2 + (dimension / 2) * (cellZ / 2)] << 8
+                : m_waterQuadTree[level][nodeIndex] << 8;
+            waterMaximumHeight=wide(static_cast<float>(waterMaximum));
+        }
+        // 083806EF FCMOVBE includes unordered; multiplication stays in ST0.
+        if (!greater(maximumHeight,waterMaximumHeight)) maximumHeight=waterMaximumHeight;
+        maximumHeight=mul(maximumHeight,wide(m_scale.y));
+        if (greater(wide(fromY),maximumHeight) && greater(wide(toY),maximumHeight))
+            return false;
+
+        const int span = 1 << (m_quadTreeLevels - level);
+        const float midX = heightmap_ray_arithmetic::midpointX(cellX,span);
+        const Real midZ = heightmap_ray_arithmetic::midpointZ(cellZ,span);
+        const int nextLevel = level + 1;
+        const int childX = 2 * cellX;
+        const int childZ = 2 * cellZ;
+        float splitX1, splitY1, splitZ1;
+        float splitX2, splitY2, splitZ2;
+
+        if (!greater(wide(midX),wide(fromX)))
+        {
+            if (!greater(wide(midX),wide(toX)))
+            {
+                if (!greater(midZ,wide(fromZ)))
+                {
+                    if (greater(midZ,wide(toZ)))
+                    {
+                        if (splitVerticalRay(fromX, fromY, fromZ, store(midZ),
+                                             splitX1, splitY1, splitZ1) &&
+                            intersectRay(nextLevel, childX + 1, childZ + 1,
+                                         fromX, fromY, fromZ,
+                                         splitX1, splitY1, splitZ1, twoSided))
+                            return true;
+                        return intersectRay(nextLevel, childX + 1, childZ,
+                                            splitX1, splitY1, splitZ1,
+                                            toX, toY, toZ, twoSided);
+                    }
+                    return intersectRay(nextLevel, childX + 1, childZ + 1,
+                                        fromX, fromY, fromZ, toX, toY, toZ, twoSided);
+                }
+
+                if (!greaterEqual(midZ,wide(toZ)))
+                {
+                    splitVerticalRay(fromX, fromY, fromZ, store(midZ),
+                                     splitX1, splitY1, splitZ1);
+                    if (intersectRay(nextLevel, childX + 1, childZ,
+                                     fromX, fromY, fromZ,
+                                     splitX1, splitY1, splitZ1, twoSided))
+                        return true;
+                    return intersectRay(nextLevel, childX + 1, childZ + 1,
+                                        splitX1, splitY1, splitZ1,
+                                        toX, toY, toZ, twoSided);
+                }
+                return intersectRay(nextLevel, childX + 1, childZ,
+                                    fromX, fromY, fromZ, toX, toY, toZ, twoSided);
+            }
+
+            if (!greater(midZ,wide(fromZ)))
+            {
+                if (!greater(midZ,wide(toZ)))
+                {
+                    if (splitHorizontalRay(fromX, fromY, fromZ, midX,
+                                           splitX1, splitY1, splitZ1) &&
+                        intersectRay(nextLevel, childX + 1, childZ + 1,
+                                     fromX, fromY, fromZ,
+                                     splitX1, splitY1, splitZ1, twoSided))
+                        return true;
+                    return intersectRay(nextLevel, childX, childZ + 1,
+                                        splitX1, splitY1, splitZ1,
+                                        toX, toY, toZ, twoSided);
+                }
+
+                if (heightmap_ray_arithmetic::crossesAbove(midX,fromX,fromZ,m_rayDzOverDx,midZ))
+                {
+                    // ELF 08381A89: preserve Z before split/recursive calls.
+                    const float savedMidZ=store(midZ);
+                    if (splitHorizontalRay(fromX, fromY, fromZ, midX,
+                                           splitX1, splitY1, splitZ1) &&
+                        intersectRay(nextLevel, childX + 1, childZ + 1,
+                                     fromX, fromY, fromZ,
+                                     splitX1, splitY1, splitZ1, twoSided))
+                        return true;
+                    if (splitVerticalRay(splitX1, splitY1, splitZ1, savedMidZ,
+                                         splitX2, splitY2, splitZ2) &&
+                        intersectRay(nextLevel, childX, childZ + 1,
+                                     splitX1, splitY1, splitZ1,
+                                     splitX2, splitY2, splitZ2, twoSided))
+                        return true;
+                    return intersectRay(nextLevel, childX, childZ,
+                                        splitX2, splitY2, splitZ2,
+                                        toX, toY, toZ, twoSided);
+                }
+
+                if (splitVerticalRay(fromX, fromY, fromZ, store(midZ),
+                                     splitX1, splitY1, splitZ1) &&
+                    intersectRay(nextLevel, childX + 1, childZ + 1,
+                                 fromX, fromY, fromZ,
+                                 splitX1, splitY1, splitZ1, twoSided))
+                    return true;
+                if (splitHorizontalRay(splitX1, splitY1, splitZ1, midX,
+                                       splitX2, splitY2, splitZ2) &&
+                    intersectRay(nextLevel, childX + 1, childZ,
+                                 splitX1, splitY1, splitZ1,
+                                 splitX2, splitY2, splitZ2, twoSided))
+                    return true;
+                return intersectRay(nextLevel, childX, childZ,
+                                    splitX2, splitY2, splitZ2,
+                                    toX, toY, toZ, twoSided);
+            }
+
+            if (greaterEqual(midZ,wide(toZ)))
+            {
+                if (splitHorizontalRay(fromX, fromY, fromZ, midX,
+                                       splitX1, splitY1, splitZ1) &&
+                    intersectRay(nextLevel, childX + 1, childZ,
+                                 fromX, fromY, fromZ,
+                                 splitX1, splitY1, splitZ1, twoSided))
+                    return true;
+                return intersectRay(nextLevel, childX, childZ,
+                                    splitX1, splitY1, splitZ1,
+                                    toX, toY, toZ, twoSided);
+            }
+
+            if (heightmap_ray_arithmetic::crossesAbove(midX,fromX,fromZ,m_rayDzOverDx,midZ))
+            {
+                splitVerticalRay(fromX, fromY, fromZ, store(midZ),
+                                 splitX1, splitY1, splitZ1);
+                if (intersectRay(nextLevel, childX + 1, childZ,
+                                 fromX, fromY, fromZ,
+                                 splitX1, splitY1, splitZ1, twoSided))
+                    return true;
+                if (splitHorizontalRay(splitX1, splitY1, splitZ1, midX,
+                                       splitX2, splitY2, splitZ2) &&
+                    intersectRay(nextLevel, childX + 1, childZ + 1,
+                                 splitX1, splitY1, splitZ1,
+                                 splitX2, splitY2, splitZ2, twoSided))
+                    return true;
+                return intersectRay(nextLevel, childX, childZ + 1,
+                                    splitX2, splitY2, splitZ2,
+                                    toX, toY, toZ, twoSided);
+            }
+
+            // ELF 0838143B: preserve Z before split/recursive calls.
+            const float savedMidZ=store(midZ);
+            if (splitHorizontalRay(fromX, fromY, fromZ, midX,
+                                   splitX1, splitY1, splitZ1) &&
+                intersectRay(nextLevel, childX + 1, childZ,
+                             fromX, fromY, fromZ,
+                             splitX1, splitY1, splitZ1, twoSided))
+                return true;
+            splitVerticalRay(splitX1, splitY1, splitZ1, savedMidZ,
+                             splitX2, splitY2, splitZ2);
+            if (intersectRay(nextLevel, childX, childZ,
+                             splitX1, splitY1, splitZ1,
+                             splitX2, splitY2, splitZ2, twoSided))
+                return true;
+            return intersectRay(nextLevel, childX, childZ + 1,
+                                splitX2, splitY2, splitZ2,
+                                toX, toY, toZ, twoSided);
+        }
+
+        if (greaterEqual(wide(midX),wide(toX)))
+        {
+            if (!greater(midZ,wide(fromZ)))
+            {
+                if (greater(midZ,wide(toZ)))
+                {
+                    if (splitVerticalRay(fromX, fromY, fromZ, store(midZ),
+                                         splitX1, splitY1, splitZ1) &&
+                        intersectRay(nextLevel, childX, childZ + 1,
+                                     fromX, fromY, fromZ,
+                                     splitX1, splitY1, splitZ1, twoSided))
+                        return true;
+                    return intersectRay(nextLevel, childX, childZ,
+                                        splitX1, splitY1, splitZ1,
+                                        toX, toY, toZ, twoSided);
+                }
+                return intersectRay(nextLevel, childX, childZ + 1,
+                                    fromX, fromY, fromZ, toX, toY, toZ, twoSided);
+            }
+
+            if (!greaterEqual(midZ,wide(toZ)))
+            {
+                splitVerticalRay(fromX, fromY, fromZ, store(midZ),
+                                 splitX1, splitY1, splitZ1);
+                if (intersectRay(nextLevel, childX, childZ,
+                                 fromX, fromY, fromZ,
+                                 splitX1, splitY1, splitZ1, twoSided))
+                    return true;
+                return intersectRay(nextLevel, childX, childZ + 1,
+                                    splitX1, splitY1, splitZ1,
+                                    toX, toY, toZ, twoSided);
+            }
+            return intersectRay(nextLevel, childX, childZ,
+                                fromX, fromY, fromZ, toX, toY, toZ, twoSided);
+        }
+
+        if (!greater(midZ,wide(fromZ)))
+        {
+            if (!greater(midZ,wide(toZ)))
+            {
+                splitHorizontalRay(fromX, fromY, fromZ, midX,
+                                   splitX1, splitY1, splitZ1);
+                if (intersectRay(nextLevel, childX, childZ + 1,
+                                 fromX, fromY, fromZ,
+                                 splitX1, splitY1, splitZ1, twoSided))
+                    return true;
+                return intersectRay(nextLevel, childX + 1, childZ + 1,
+                                    splitX1, splitY1, splitZ1,
+                                    toX, toY, toZ, twoSided);
+            }
+
+            if (heightmap_ray_arithmetic::crossesAbove(midX,fromX,fromZ,m_rayDzOverDx,midZ))
+            {
+                // ELF 08381135: preserve Z before split/recursive calls.
+                const float savedMidZ=store(midZ);
+                splitHorizontalRay(fromX, fromY, fromZ, midX,
+                                   splitX1, splitY1, splitZ1);
+                if (intersectRay(nextLevel, childX, childZ + 1,
+                                 fromX, fromY, fromZ,
+                                 splitX1, splitY1, splitZ1, twoSided))
+                    return true;
+                if (splitVerticalRay(splitX1, splitY1, splitZ1, savedMidZ,
+                                     splitX2, splitY2, splitZ2) &&
+                    intersectRay(nextLevel, childX + 1, childZ + 1,
+                                 splitX1, splitY1, splitZ1,
+                                 splitX2, splitY2, splitZ2, twoSided))
+                    return true;
+                return intersectRay(nextLevel, childX + 1, childZ,
+                                    splitX2, splitY2, splitZ2,
+                                    toX, toY, toZ, twoSided);
+            }
+
+            if (splitVerticalRay(fromX, fromY, fromZ, store(midZ),
+                                 splitX1, splitY1, splitZ1) &&
+                intersectRay(nextLevel, childX, childZ + 1,
+                             fromX, fromY, fromZ,
+                             splitX1, splitY1, splitZ1, twoSided))
+                return true;
+            splitHorizontalRay(splitX1, splitY1, splitZ1, midX,
+                               splitX2, splitY2, splitZ2);
+            if (intersectRay(nextLevel, childX, childZ,
+                             splitX1, splitY1, splitZ1,
+                             splitX2, splitY2, splitZ2, twoSided))
+                return true;
+            return intersectRay(nextLevel, childX + 1, childZ,
+                                splitX2, splitY2, splitZ2,
+                                toX, toY, toZ, twoSided);
+        }
+
+        if (greaterEqual(midZ,wide(toZ)))
+        {
+            splitHorizontalRay(fromX, fromY, fromZ, midX,
+                               splitX1, splitY1, splitZ1);
+            if (intersectRay(nextLevel, childX, childZ,
+                             fromX, fromY, fromZ,
+                             splitX1, splitY1, splitZ1, twoSided))
+                return true;
+            return intersectRay(nextLevel, childX + 1, childZ,
+                                splitX1, splitY1, splitZ1,
+                                toX, toY, toZ, twoSided);
+        }
+
+        if (heightmap_ray_arithmetic::crossesAbove(midX,fromX,fromZ,m_rayDzOverDx,midZ))
+        {
+            splitVerticalRay(fromX, fromY, fromZ, store(midZ),
+                             splitX1, splitY1, splitZ1);
+            if (intersectRay(nextLevel, childX, childZ,
+                             fromX, fromY, fromZ,
+                             splitX1, splitY1, splitZ1, twoSided))
+                return true;
+            splitHorizontalRay(splitX1, splitY1, splitZ1, midX,
+                               splitX2, splitY2, splitZ2);
+            if (intersectRay(nextLevel, childX, childZ + 1,
+                             splitX1, splitY1, splitZ1,
+                             splitX2, splitY2, splitZ2, twoSided))
+                return true;
+            return intersectRay(nextLevel, childX + 1, childZ + 1,
+                                splitX2, splitY2, splitZ2,
+                                toX, toY, toZ, twoSided);
+        }
+
+        // ELF 08380AF3: preserve Z before split/recursive calls.
+        const float savedMidZ=store(midZ);
+        splitHorizontalRay(fromX, fromY, fromZ, midX,
+                           splitX1, splitY1, splitZ1);
+        if (intersectRay(nextLevel, childX, childZ,
+                         fromX, fromY, fromZ,
+                         splitX1, splitY1, splitZ1, twoSided))
+            return true;
+        splitVerticalRay(splitX1, splitY1, splitZ1, savedMidZ,
+                         splitX2, splitY2, splitZ2);
+        if (intersectRay(nextLevel, childX + 1, childZ,
+                         splitX1, splitY1, splitZ1,
+                         splitX2, splitY2, splitZ2, twoSided))
+            return true;
+        return intersectRay(nextLevel, childX + 1, childZ + 1,
+                            splitX2, splitY2, splitZ2,
+                            toX, toY, toZ, twoSided);
+    }
+
+    m_rayHitKind = -1;
+    if (twoSided && m_waterData)
+    {
+        const int waterIndex = cellX / 2 + (cellZ / 2) * ((m_sizeX - 1) / 2);
+        const float waterLevel = m_waterData[waterIndex];
+        if ((greater(wide(fromY),wide(waterLevel)) && greaterEqual(wide(waterLevel),wide(toY))) ||
+            (greater(wide(waterLevel),wide(fromY)) && greaterEqual(wide(toY),wide(waterLevel))))
+        {
+            const Real fraction=sub(wide(1),div(sub(wide(toY),wide(waterLevel)),
+                sub(wide(toY),wide(fromY))));
+            m_rayWaterHitPoint.x=store(add(mul(sub(wide(toX),wide(fromX)),fraction),wide(fromX)));
+            m_rayWaterHitPoint.y=store(mul(wide(m_invScale.x),wide(waterLevel)));
+            m_rayWaterHitPoint.z=store(add(mul(sub(wide(toZ),wide(fromZ)),fraction),wide(fromZ)));
+            m_rayWaterHitNormal={0,1,0};
+            m_rayHitKind=1;
+            m_rayHitPoint.y=-FLT_MAX;
+        }
+    }
+
+    int h00 = 0;
+    int h10 = 0;
+    int h11 = 0;
+    int h01 = 0;
+    const int heightIndex = cellX + m_sizeX * cellZ;
+    if (m_bitResolution == 8)
+    {
+        const unsigned char* heights = static_cast<const unsigned char*>(m_heightData) + heightIndex;
+        h00 = heights[0];
+        h10 = heights[1];
+        h11 = heights[m_sizeX + 1];
+        h01 = heights[m_sizeX];
+    }
+    else if (m_bitResolution == 16)
+    {
+        const unsigned short* heights = static_cast<const unsigned short*>(m_heightData) + heightIndex;
+        h00 = heights[0];
+        h10 = heights[1];
+        h11 = heights[m_sizeX + 1];
+        h01 = heights[m_sizeX];
+    }
+    else
+    {
+        Debug(DEBUGTYPE_6, "Physics/Heightmap.cpp", 1217, __FUNCTION__)
+            << "Heightmap bit depth of " << m_bitResolution << " is not supported.";
+    }
+
+    return heightmap_ray_arithmetic::leaf(cellX,cellZ,{fromX,fromY,fromZ},{toX,toY,toZ},
+        m_scale.y,m_invScale.x,h00,h10,h11,h01,m_rayHitPoint,m_rayHitNormal,m_rayHitFraction,
+        s_heightmapRayInsideCount,s_heightmapRayCrossingCount) || m_rayHitKind==1;
+#else
     if (level != m_quadTreeLevels)
     {
         const int dimension = 1 << level;
@@ -1410,6 +1775,7 @@ bool Heightmap::intersectRay(int level, int cellX, int cellZ,
         ++s_heightmapRayInsideCount;
     }
     return true;
+#endif
 }
 
 void Heightmap::setSize(int x, int z)
