@@ -87,8 +87,11 @@ void PController::update(int steps)
 
 // bf2 ELF 0x83B9710; this helper has no symbol in libaidll.
 #if !defined(BF2_IMAGE_AIDLL)
-float smooth_in_out(float current, float target, float* velocity, float smoothTime, float dt)
+SmoothingResult smooth_in_out(float current, float target, float* velocity, float smoothTime, float dt)
 {
+#if DEDICATED && !defined(_MSC_VER)
+    return smoothing_arithmetic::step(current,target,velocity,smoothTime,dt);
+#else
     const float omega = 2.0f / smoothTime;
     const float x = omega * dt;
     const float exp = 1.0f / (1.0f + x + 0.47999999f * x * x + 0.235f * x * x * x);
@@ -100,6 +103,7 @@ float smooth_in_out(float current, float target, float* velocity, float smoothTi
     if (std::fabs(*velocity) < 0.000099999997f)
         *velocity = 0.0f;
     return target + (change + temp) * exp;
+#endif
 }
 #endif
 

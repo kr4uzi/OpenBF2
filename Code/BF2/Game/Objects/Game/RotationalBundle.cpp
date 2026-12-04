@@ -1,6 +1,8 @@
 // Rotational-bundle input, motion, and lifecycle.
 
 #include "RotationalBundle.h"
+#include "../../../Physics/RotationSoundArithmetic.h"
+#include "../../../Physics/RotationAxisArithmetic.h"
 #include "../../../Physics/RotationLimitArithmetic.h"
 #include "../GameLogicComp/IArmorGLComp.h"
 
@@ -319,6 +321,14 @@ namespace {
 
 void RotationalBundle::calculateAndClipAngle(const RotationalBundleTemplate* t, int axis, float dt)
 {
+#if DEDICATED && !defined(_MSC_VER)
+    const rotation_axis_arithmetic::Settings settings{axisOf(t->m_acceleration,axis),axisOf(t->m_deAcceleration,axis),
+        axisOf(t->m_continousRotationSpeed,axis),axisOf(t->m_maxSpeed,axis),axisOf(t->m_maxRotation,axis),
+        axisOf(t->m_minRotation,axis),t->m_rememberExcessInput,t->m_snapToZeroOnNoInput,t->m_automaticReset,
+        t->m_useDeAcceleration,t->m_capMaxSpeed};
+    rotation_axis_arithmetic::step(settings,axisOf(m_rotationInput,axis),dt,*g_rotUseOld,*g_rotationalMaxSpeedMod,
+        axisOf(m_currentRotation,axis),axisOf(m_currentRotationalSpeed,axis),axisOf(m_excessInput,axis),m_byte189);
+#else
     const float accel   = axisOf(t->m_acceleration, axis);              // +0x1B8
     const float deAccel = axisOf(t->m_deAcceleration, axis);            // +0x1C4
     const float contRot = axisOf(t->m_continousRotationSpeed, axis);    // +0x1D0
@@ -512,6 +522,7 @@ void RotationalBundle::calculateAndClipAngle(const RotationalBundleTemplate* t, 
     if (rot > 180.0f)       rot -= 360.0f;
     else if (rot < -180.0f) rot += 360.0f;
     m_byte189 = false;
+#endif
 }
 
 // Updates rotation sound from motion, subject to landing-gear and armor state.
@@ -545,6 +556,9 @@ void RotationalBundle::updateRotationalSound(bool fromSpeed, float level)
         if (!m_byte189)
         {
             const RotationalBundleTemplate* t = static_cast<const RotationalBundleTemplate*>(m_template);
+#if DEDICATED && !defined(_MSC_VER)
+            target=rotation_sound_arithmetic::target(m_currentRotationalSpeed,t->m_continousRotationSpeed,t->m_maxSpeed);
+#else
             const float a[3] = {
                 std::fabs(t->m_continousRotationSpeed.x) + std::fabs(m_currentRotationalSpeed.x),
                 std::fabs(t->m_continousRotationSpeed.y) + std::fabs(m_currentRotationalSpeed.y),
@@ -557,6 +571,7 @@ void RotationalBundle::updateRotationalSound(bool fromSpeed, float level)
             const float range = std::fabs(maxSpeed[axis]) + std::fabs(continuous[axis]);
             if (range > 0.0f)
                 target = a[axis] / (range * 3.0f);
+#endif
         }
     }
     else
@@ -579,11 +594,20 @@ void RotationalBundle::updateRotationalSound(bool fromSpeed, float level)
     }
     if (m_byte194)
     {
+#if DEDICATED && !defined(_MSC_VER)
+        auto v=smooth_in_out(m_soundValue,target,reinterpret_cast<float*>(&m_dword190),
+            *g_rotationalSoundSmoothTime,0.033333335f);
+        if (bf2x87::greater(bf2x87::wide(0),v)) v=bf2x87::wide(0);
+        else if (bf2x87::greater(v,bf2x87::wide(1))) v=bf2x87::wide(1);
+        m_soundValue=bf2x87::store(v);
+        if (bf2x87::greaterEqual(bf2x87::wide(0.000049999999f),v))
+#else
         float v = smooth_in_out(m_soundValue, target, reinterpret_cast<float*>(&m_dword190),
                                 *g_rotationalSoundSmoothTime, 0.033333335f);
         if (v < 0.0f) v = 0.0f; else if (v > 1.0f) v = 1.0f;
         m_soundValue = v;
         if (v <= 0.000049999999f)
+#endif
         {
             m_rotationSound->stop();                                                 // +0x30
             m_byte194 = false;

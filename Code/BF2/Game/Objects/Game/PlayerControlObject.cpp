@@ -2,6 +2,8 @@
 
 #include "PlayerControlObject.h"
 #include "../../../Platform/X87Compat.h"
+#include "../../../Physics/SoldierInputArithmetic.h"
+#include "../../../Physics/SoldierContactArithmetic.h"
 #include "RemoteControlledObject.h"                 // setTeam per-child call
 #include "LadderContainer.h"                        // init's Ladder animation-system arm
 #include "GrapplingHookRopeContainer.h"             // init's independent SF rope arm
@@ -1055,7 +1057,9 @@ int PlayerControlObject::calcAmmoStatus()
 {
     float running = 1.0f;
     bool first = true;
-    for (std::vector<IObject*>::iterator it = m_weapons.begin(); it != m_weapons.end(); ++it)
+    // ELF 0819DE96 queries the virtual flat weapon list before visiting it.
+    std::vector<IObject*>& weapons=*static_cast<std::vector<IObject*>*>(getWeapons());
+    for (std::vector<IObject*>::iterator it = weapons.begin(); it != weapons.end(); ++it)
     {
         IWeaponObject* weapon = static_cast<IWeaponObject*>(
             (*it)->queryInterface(IID_IWeaponObject));
@@ -1067,18 +1071,26 @@ int PlayerControlObject::calcAmmoStatus()
         const float b = static_cast<float>(weapon->getMaxNrOfMags());
         if (a == -1.0f || b == -1.0f)
             continue;
+#if DEDICATED && !defined(_MSC_VER)
+        running=soldier_input_arithmetic::ammoAverage(a,b,running,first);
+#else
         if (first)
             running = a / b;
         else
             running = (a / b + running) * 0.5f;
+#endif
         first = false;
     }
+#if DEDICATED && !defined(_MSC_VER)
+    return soldier_input_arithmetic::ammoGauge(running);
+#else
     float v = running * 15.0f;
     if (0.0f > v)
         v = 0.0f;
     else if (v > 15.0f)
         v = 15.0f;
     return static_cast<int>(std::floor(v));
+#endif
 }
 
 // . True only when this PCO has NO cameras of its own (m_ownCameras empty - the
@@ -1295,7 +1307,7 @@ void GroundContactSound::updateState()
 // setListenerEnvironment - ELF 0x819BD40, 321 B / PE 0x594220, 274 B. The bool return is explicit
 // in the PE epilogues. Only the local human player's PCO changes the listener. First-person entry
 // selects the template obstruction and ambient sound, otherwise the live obstruction is cleared;
-// the wind direction is intentionally inverted (zero obstruction starts wind, non-zero stops it).
+// near-zero obstruction starts wind; the dedicated ELF leaves wind unchanged otherwise.
 // Both engine() calls are retained: retail re-asks the facade before each opaque engine vcall.
 bool PlayerControlObject::setListenerEnvironment(bool enabled)
 {
@@ -1310,10 +1322,16 @@ bool PlayerControlObject::setListenerEnvironment(bool enabled)
     {
         obstruction = m_template->getListenerObstruction();
         ambientSound = m_ambientSoundFromTemplate2;
+#if DEDICATED && !defined(_MSC_VER)
+        // ELF 0819BE4F..0819BE76: positive or unordered obstruction skips the wind call.
+        if (bf2x87::greaterEqual(bf2x87::wide(FLT_EPSILON),bf2x87::abs(bf2x87::wide(obstruction))))
+            g_bfSound->startWind();
+#else
         if (std::fabs(obstruction) <= FLT_EPSILON)
             g_bfSound->startWind();
         else
             g_bfSound->stopWind();
+#endif
     }
     else
     {
@@ -1427,8 +1445,13 @@ void PlayerControlObject::handleUpdate(float deltaTime, unsigned int flags)
             }
             else
             {
+#if DEDICATED && !defined(_MSC_VER)
+                const bool expired=soldier_input_arithmetic::timeoutExpired(m_handleUpdateTimeout,deltaTime);
+                if (expired)
+#else
                 m_handleUpdateTimeout -= deltaTime;
                 if (!(m_handleUpdateTimeout > 0.0f))     // `fucomip; jb` on the OLD value vs dt: ran out
+#endif
                 {
                     m_handleUpdateTimeout = -1.0f;
                     updateFlags(0, 0x800u);
@@ -1437,9 +1460,19 @@ void PlayerControlObject::handleUpdate(float deltaTime, unsigned int flags)
         }
 
         // b. sprint
+#if DEDICATED && !defined(_MSC_VER)
+        // ELF 0819CC23..0819CE56: the queried factor is stored as the second argument.
+        const float sprintFactor=getSprintFactor();
+        if (sprintFactor > 0.0f)
+#else
         if (getSprintFactor() > 0.0f)
+#endif
         {
+#if DEDICATED && !defined(_MSC_VER)
+            const int message = m_sprintState.handleUpdate(false,sprintFactor,deltaTime);
+#else
             const int message = m_sprintState.handleUpdate(false, 0.0f, deltaTime);   // 0.0: see the note
+#endif
             if (static_cast<unsigned int>(message - 42) <= 1u)
                 Bundle::handleMessage(static_cast<TemplateMessage>(message), 0, false);
         }
@@ -1452,7 +1485,9 @@ void PlayerControlObject::handleUpdate(float deltaTime, unsigned int flags)
             if (node)
             {
                 const Vec3& v = node->getAbsolutePositionalSpeed();               // slot +0x14C
-#if !DEDICATED
+#if DEDICATED && !defined(_MSC_VER)
+                float obstruction=soldier_input_arithmetic::listenerObstruction(v);
+#elif !DEDICATED
                 // BF2.exe 0x005FAB96..0x005FAC01: (y*y + z*z) + x*x, positive-only
                 // lower clamp (including unordered), then multiply by the stored float reciprocal.
                 const float speed = std::sqrt((v.y * v.y + v.z * v.z) + v.x * v.x);
@@ -1831,7 +1866,12 @@ bool PlayerControlObject::_getExitPosition(Vec3& out, ExitPositionType type)
     float x = out.x;
     float y = out.y;
     float z = out.z;
+#if DEDICATED && !defined(_MSC_VER)
+    if (bf2x87::greaterEqual(bf2x87::wide(0),soldier_contact_arithmetic::squaredXYZ(
+            soldier_contact_arithmetic::load({x,y,z}))))
+#else
     if (x * x + y * y + z * z <= 0.0f)
+#endif
     {
         IPlayerControlObject* const parentInterface =
             pcoFindParentControlObject(getRootParent(this));
@@ -1864,11 +1904,22 @@ bool PlayerControlObject::_getExitPosition(Vec3& out, ExitPositionType type)
         x = out.x;
     }
 
+#if DEDICATED && !defined(_MSC_VER)
+    const bool hasPosition=!bf2x87::greaterEqual(bf2x87::wide(0),soldier_contact_arithmetic::squaredXYZ(
+        soldier_contact_arithmetic::load({x,y,z})));
+#else
     const bool hasPosition = 0.0f < (x * x + y * y + z * z);
+#endif
     const Mat4& transform = fallback
         ? getRootParent(this)->getAbsoluteTransformation()
         : getAbsoluteTransformation();
 
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0819936A..081993E3 adds the half-metre eye offset before the Y store.
+    auto world=soldier_contact_arithmetic::transformed(transform.m,out);
+    world.y=bf2x87::add(world.y,bf2x87::wide(0.5f));
+    out=soldier_contact_arithmetic::stored(world);
+#else
     const float localX = out.x;
     const float localY = out.y;
     const float localZ = out.z;
@@ -1878,6 +1929,7 @@ bool PlayerControlObject::_getExitPosition(Vec3& out, ExitPositionType type)
             transform.m[9] * localZ + transform.m[13] + 0.5f;
     out.z = transform.m[2] * localX + transform.m[6] * localY +
             transform.m[10] * localZ + transform.m[14];
+#endif
     return hasPosition;
 }
 
@@ -1893,6 +1945,18 @@ Vec3 PlayerControlObject::getExitPosRayTestStart(const Vec3& exitPosition)
     {
         ICollisionMesh* const collisionMesh = static_cast<ICollisionMesh*>(
             object_detail::LayoutAccess::collisionMesh(root));
+#if DEDICATED && !defined(_MSC_VER)
+        // ELF 08198FEB..08199004 copies the point before querying the inverse.
+        const Vec3 exitCopy=exitPosition;
+        const auto localExit=soldier_contact_arithmetic::transformed(root->getInvAbsoluteTransformation().m,exitCopy);
+        Ray3 ray;
+        ray.origin={bf2x87::store(bf2x87::mul(localExit.x,bf2x87::wide(-1))),
+            bf2x87::store(bf2x87::mul(localExit.y,bf2x87::wide(-1))),
+            bf2x87::store(bf2x87::mul(localExit.z,bf2x87::wide(-1)))};
+        ray.direction={bf2x87::store(bf2x87::add(localExit.x,localExit.x)),
+            bf2x87::store(bf2x87::add(localExit.y,localExit.y)),
+            bf2x87::store(bf2x87::add(localExit.z,localExit.z))};
+#else
         const Vec3 localExit = pcoTransformPoint(
             root->getInvAbsoluteTransformation(), exitPosition);
 
@@ -1903,10 +1967,16 @@ Vec3 PlayerControlObject::getExitPosRayTestStart(const Vec3& exitPosition)
         ray.direction.x = localExit.x + localExit.x;
         ray.direction.y = localExit.y + localExit.y;
         ray.direction.z = localExit.z + localExit.z;
+#endif
 
         Vec3 localHit = { 0.0f, 0.0f, 0.0f };
         if (collisionMesh->getBoundingBox(2)->intersectRay(ray, localHit, 0))
+#if DEDICATED && !defined(_MSC_VER)
+            return soldier_contact_arithmetic::stored(soldier_contact_arithmetic::transformed(
+                root->getAbsoluteTransformation().m,localHit));
+#else
             return pcoTransformPoint(root->getAbsoluteTransformation(), localHit);
+#endif
     }
     return root->getAbsolutePosition();
 }
@@ -2860,8 +2930,12 @@ void PlayerControlObject::snapWheel(IObject* object)
     if (objectManager->intersectLine(hitObject, hitPoint, hitNormal, hitPart,
             start, down, &pred, false, false, true, false, 0))
     {
+#if DEDICATED && !defined(_MSC_VER)
+        if (soldier_input_arithmetic::snapWheel(position.y,extent,hitPoint.y))
+#else
         hitPoint.y += extent;
         if (std::fabs(position.y - hitPoint.y) < 1.0f)
+#endif
             object->setAbsolutePosition(hitPoint);
     }
 }
@@ -2879,6 +2953,9 @@ void PlayerControlObject::getUnmannedInput(io::PlayerInput& input)
     // [PLATFORM] PE subtracts trunc(-30 * seconds); ELF adds trunc(30 * seconds).
     m_unmannedInputTick = static_cast<unsigned int>(WorldPref::getTickCount())
         - static_cast<int>(-30.0f * *pcoUnmannedInputTime);
+#elif DEDICATED && !defined(_MSC_VER)
+    m_unmannedInputTick=soldier_input_arithmetic::deadline(
+        static_cast<unsigned>(WorldPref::getTickCount()),*pcoUnmannedInputTime);
 #else
     m_unmannedInputTick = static_cast<unsigned int>(WorldPref::getTickCount())
         + static_cast<int>(30.0f * *pcoUnmannedInputTime);
@@ -2887,7 +2964,11 @@ void PlayerControlObject::getUnmannedInput(io::PlayerInput& input)
         return static_cast<float>((static_cast<int>(Rand.getRaw()) >> 7 | 1) + 1);
     };
     const float inverseRange = 0.000000059604645f;
+#if DEDICATED && !defined(_MSC_VER)
+    const int majorAxis=soldier_input_arithmetic::majorAxis(randomInteger());
+#else
     const int majorAxis = static_cast<int>(std::ceil(randomInteger() * (2.0f * inverseRange)));
+#endif
     const float direction = randomInteger() * inverseRange > 0.5f ? -1.0f : 1.0f;
     for (int i = 0; i <= 2; ++i)
     {
@@ -2897,13 +2978,21 @@ void PlayerControlObject::getUnmannedInput(io::PlayerInput& input)
         if (i == majorAxis)
         {
             const float minimum = *pcoUnmannedMinMajorAxis;
+#if DEDICATED && !defined(_MSC_VER)
+            value=soldier_input_arithmetic::unmannedAxis(randomInteger(),minimum,direction,true);
+#else
             value = (randomInteger() * (1.0f - minimum) * inverseRange + minimum) * direction;
+#endif
         }
         else
         {
             const float maximum = *pcoUnmannedMaxMinorAxis;
+#if DEDICATED && !defined(_MSC_VER)
+            value=soldier_input_arithmetic::unmannedAxis(randomInteger(),maximum,direction,false);
+#else
             const float minimum = -maximum;
             value = randomInteger() * (maximum - minimum) * inverseRange + minimum;
+#endif
         }
         input.setInput(axis, value);
     }

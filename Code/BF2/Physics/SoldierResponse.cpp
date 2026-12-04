@@ -38,6 +38,9 @@
 #include "SoldierPhysicsNode.h"
 #include "SoldierArithmetic.h"
 #include "DragArithmetic.h"
+#include "SoldierContactArithmetic.h"
+#include "SoldierResolutionArithmetic.h"
+#include "SoldierRayArithmetic.h"
 
 namespace dice {
 namespace hfe {
@@ -175,6 +178,9 @@ bool checkRayEntersSphere(Vec3* outPosition, Vec3* outNormal,
                           const Vec3& start, const Vec3& end,
                           const Vec3& center, float radius)
 {
+#if DEDICATED && !defined(_MSC_VER)
+    return soldier_ray_arithmetic::entersSphere(outPosition,outNormal,start,end,center,radius);
+#else
     Vec3 fromCenter;
     fromCenter.x = start.x - center.x;
     fromCenter.y = start.y - center.y;
@@ -217,6 +223,7 @@ bool checkRayEntersSphere(Vec3* outPosition, Vec3* outNormal,
         *outNormal = normalizedLikeEngine(reverse);
     }
     return true;
+#endif
 }
 
 } // anonymous namespace
@@ -345,6 +352,9 @@ void SoldierResponsePhysics::impulseOn(const Vec3&, const Vec3& b, const Vec3& c
 // vertex vector for each point.
 float SoldierResponsePhysics::internal_checkVsTerrain(float /*dt*/, float scale)
 {
+#if DEDICATED && !defined(_MSC_VER)
+    using namespace bf2x87;
+#endif
     if (!m_enabled)
         return 0.0f;
     if ((getCollisionGroups() & 1) != 0)                                  // +0x54
@@ -381,6 +391,9 @@ float SoldierResponsePhysics::internal_checkVsTerrain(float /*dt*/, float scale)
         zero(rotated);
         const float* const v =
             static_cast<const float*>(mesh->getVertexVector(1)) + i * 3;  // slot 17
+#if DEDICATED && !defined(_MSC_VER)
+        world=soldier_resolution_arithmetic::foot(m,v,scale,position);
+#else
         Vec3 scaled;
         scaled.x = scale * v[0];
         scaled.y = scale * v[1];
@@ -391,6 +404,7 @@ float SoldierResponsePhysics::internal_checkVsTerrain(float /*dt*/, float scale)
         world.x = rotated.x + position.x;
         world.y = rotated.y + position.y;
         world.z = rotated.z + position.z;
+#endif
 
         Vec3 relative;
         zero(relative);
@@ -398,35 +412,62 @@ float SoldierResponsePhysics::internal_checkVsTerrain(float /*dt*/, float scale)
         zero(speed);
 
         unsigned char surfaceMaterial = 0;
-        const float surface =
+        const TerrainContactHeight surface =
             cluster->getHeightAndNormalInWorldCoords(world.x, world.z, normal, surfaceMaterial);   // slot 33
+#if DEDICATED && !defined(_MSC_VER)
+        float depth=store(sub(wide(world.y),surface));
+        if (greaterEqual(wide(0),wide(depth)))
+#else
         float depth = world.y - surface;
         if (!(0.0f < depth))
+#endif
         {
             // the running minimum takes the unscaled penetration - the scaling below is for the
             // impulse only, and this is the value the function returns.
+#if DEDICATED && !defined(_MSC_VER)
+            if (!greater(wide(depth),wide(deepest))) deepest=depth;
+            if (greater(wide(1),wide(scale)))
+                depth=store(mul(div(wide(*g_collisionAdjustMod),wide(scale)),wide(depth)));
+#else
             if (depth <= deepest)
                 deepest = depth;
             if (scale < 1.0f)
                 depth = *g_collisionAdjustMod / scale * depth;
+#endif
 
             point.x = world.x;
+#if DEDICATED && !defined(_MSC_VER)
+            point.y=store(surface);
+#else
             point.y = surface;
+#endif
             point.z = world.z;
             intersecting = true;
 
             relative.x = point.x - position.x;
+#if DEDICATED && !defined(_MSC_VER)
+            relative.y=store(sub(surface,wide(position.y)));
+#else
             relative.y = point.y - position.y;
+#endif
             relative.z = point.z - position.z;
 
             speed = node->getTangentSpeed(point);                         // +0xA4
             const int meshMaterial = mesh->getMaterialForVertex(1, i) & 0xFFFF;   // slot 18, a u16
+#if DEDICATED && !defined(_MSC_VER)
+            if (greater(soldier_contact_arithmetic::squaredXYZ(soldier_contact_arithmetic::load(speed)),wide(0.1f))
+#else
             if (speed.x * speed.x + speed.y * speed.y + speed.z * speed.z > 0.1f
+#endif
                 && *g_takeFallDamage)
                 object->handleCollision(0, speed, normal, relative, meshMaterial,
                                         surfaceMaterial, 0, 0);           // slot 45
 
+#if DEDICATED && !defined(_MSC_VER)
+            internalImpulseOn(speed, normal, store(mul(wide(depth),wide(normal.y))), meshMaterial, surfaceMaterial,
+#else
             internalImpulseOn(speed, normal, depth * normal.y, meshMaterial, surfaceMaterial,
+#endif
                               i == 0);
 
             // only point 0 - the foot - may claim the ground normal, and only if it is more
@@ -451,8 +492,14 @@ float SoldierResponsePhysics::internal_checkVsTerrain(float /*dt*/, float scale)
         return deepest;
 
     const float water = cluster->getWaterLevelInWorldCoords(position.x, position.z);   // slot 38
+#if DEDICATED && !defined(_MSC_VER)
+    const Real liveAboveWater=sub(wide(lowestY),wide(water));
+    const float aboveWater=store(liveAboveWater);
+    if (greaterEqual(liveAboveWater,wide(0)) || isNaN(liveAboveWater))
+#else
     const float aboveWater = lowestY - water;
     if (aboveWater >= 0.0f)
+#endif
     {
         node->setUnderWater(0.0f);                                        // +0x108
         m_isFloating = false;
@@ -480,10 +527,16 @@ float SoldierResponsePhysics::internal_checkVsTerrain(float /*dt*/, float scale)
             float factor = aboveWater;
             if (aboveWater > -1.0f)
             {
+#if DEDICATED && !defined(_MSC_VER)
+                Real sq=mul(wide(aboveWater),wide(aboveWater));
+                if (!greater(wide(1),sq)) sq=wide(1);
+                factor=store(-sq);
+#else
                 float sq = aboveWater * aboveWater;
                 if (sq >= 1.0f)
                     sq = 1.0f;
                 factor = -sq;
+#endif
             }
             const float g =
                 static_cast<IPhysicsSystem*>(basicPhysicsSystem)->getGravity() * factor;   // +0x20
@@ -665,9 +718,18 @@ bool SoldierResponsePhysics::poseChangeTest(IObject* soldierObject, IObject* oth
         if (pose != SoldierPose_Stand)
         {
             Vec3 bottom = soldierObject->getAbsolutePosition();
+#if DEDICATED && !defined(_MSC_VER)
+            // ELF 0837B90E..0837B942 keeps the pivot difference live for the top.
+            const auto y=bf2x87::sub(bf2x87::wide(bottom.y),bf2x87::wide(pivotHeight));
+            bottom.y=bf2x87::store(y);
+            Vec3 top=bottom;
+            top.y=bf2x87::store(bf2x87::sub(bf2x87::add(y,bf2x87::wide(*g_crouchHeight)),
+                                          bf2x87::wide(radius)));
+#else
             bottom.y -= pivotHeight;
             Vec3 top = bottom;
             top.y += *g_crouchHeight - radius;
+#endif
             if (!expandSoldierCollision(bottom, top, radius, otherObject, dt))
                 return pose == requestedPose;
         }
@@ -676,9 +738,18 @@ bool SoldierResponsePhysics::poseChangeTest(IObject* soldierObject, IObject* oth
     else if (requestedPose == SoldierPose_Stand)
     {
         Vec3 bottom = soldierObject->getAbsolutePosition();
+#if DEDICATED && !defined(_MSC_VER)
+        // ELF 0837B864..0837B8B6 adds height before subtracting the radius.
+        const auto y=bf2x87::sub(bf2x87::wide(bottom.y),bf2x87::wide(pivotHeight));
+        bottom.y=bf2x87::store(y);
+        Vec3 top=bottom;
+        top.y=bf2x87::store(bf2x87::sub(bf2x87::add(bf2x87::wide(standingHeight),y),
+                                      bf2x87::wide(radius)));
+#else
         bottom.y -= pivotHeight;
         Vec3 top = bottom;
         top.y += standingHeight - radius;
+#endif
         if (!expandSoldierCollision(bottom, top, radius, otherObject, dt))
             return pose == requestedPose;
         pose = SoldierPose_Stand;
@@ -750,7 +821,11 @@ bool SoldierResponsePhysics::testIfValidTransformation(const Mat4& transformatio
                     {
                         Vec3 sample;
                         sample.x = transformation.m[12];
+#if DEDICATED && !defined(_MSC_VER)
+                        sample.y=soldier_contact_arithmetic::sampleHeight(transformation.m[13],i,sampleStep,baseOffset);
+#else
                         sample.y = transformation.m[13] + i * sampleStep + baseOffset;
+#endif
                         sample.z = transformation.m[14];
                         if (mesh->getDistanceToSphere(
                                 2, false, objectToWorld, worldToObject,
@@ -1009,6 +1084,10 @@ float SoldierResponsePhysics::checkSoldierVsMesh(IObject* soldierObject, IObject
                                                   float /*dt*/, float scale,
                                                   bool useReturnedNormals)
 {
+#if DEDICATED && !defined(_MSC_VER)
+    using namespace bf2x87;
+    namespace arithmetic = soldier_contact_arithmetic;
+#endif
     if (!m_enabled)
         return 0.0f;
     if (L::parent(soldierObject))
@@ -1042,10 +1121,15 @@ float SoldierResponsePhysics::checkSoldierVsMesh(IObject* soldierObject, IObject
     soldierObject->getAbsoluteTransformation();                              // shipped discarded call
 
     const Mat4& soldierPrevious = soldierNode->getPrevTransformation();
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF retains the translation address across the other node's transform queries.
+    const Vec3& previousPosition=*reinterpret_cast<const Vec3*>(&soldierPrevious.m[12]);
+#else
     Vec3 previousPosition;
     previousPosition.x = soldierPrevious.m[12];
     previousPosition.y = soldierPrevious.m[13];
     previousPosition.z = soldierPrevious.m[14];
+#endif
 
     Vec3 surfaceMotion;
     zero(surfaceMotion);
@@ -1053,16 +1137,31 @@ float SoldierResponsePhysics::checkSoldierVsMesh(IObject* soldierObject, IObject
     {
         Mat4 inversePreviousOther = Mat4::getIdentity();
         inversePreviousOther.setInverse(otherNode->getPrevTransformation());
+#if DEDICATED && !defined(_MSC_VER)
+        const Vec3 previousInOther=arithmetic::stored(arithmetic::transformed(inversePreviousOther.m,previousPosition));
+        const auto mappedPrevious=arithmetic::transformed(otherNode->getAbsoluteTransformation().m,previousInOther);
+        surfaceMotion={store(sub(mappedPrevious.x,wide(previousPosition.x))),
+            store(sub(mappedPrevious.y,wide(previousPosition.y))),store(sub(mappedPrevious.z,wide(previousPosition.z)))};
+#else
         const Vec3 previousInOther = transformPoint(inversePreviousOther, previousPosition);
         const Vec3 mappedPrevious =
             transformPoint(otherNode->getAbsoluteTransformation(), previousInOther);
         surfaceMotion.x = mappedPrevious.x - previousPosition.x;
         surfaceMotion.y = mappedPrevious.y - previousPosition.y;
         surfaceMotion.z = mappedPrevious.z - previousPosition.z;
+#endif
     }
 
     const Vec3& currentForTravel = soldierObject->getAbsolutePosition();
     Vec3 relativeTravel;
+#if DEDICATED && !defined(_MSC_VER)
+    relativeTravel={store(sub(sub(wide(currentForTravel.x),wide(previousPosition.x)),wide(surfaceMotion.x))),
+        store(sub(sub(wide(currentForTravel.y),wide(previousPosition.y)),wide(surfaceMotion.y))),
+        store(sub(sub(wide(currentForTravel.z),wide(previousPosition.z)),wide(surfaceMotion.z)))};
+    // ELF 08378AD5..08378AF5 copies this second position before later callbacks.
+    const Vec3 currentPosition=soldierObject->getAbsolutePosition();
+    const Vec3 sampleBase=arithmetic::stored(arithmetic::difference(currentPosition,relativeTravel));
+#else
     relativeTravel.x = currentForTravel.x - previousPosition.x - surfaceMotion.x;
     relativeTravel.y = currentForTravel.y - previousPosition.y - surfaceMotion.y;
     relativeTravel.z = currentForTravel.z - previousPosition.z - surfaceMotion.z;
@@ -1072,6 +1171,7 @@ float SoldierResponsePhysics::checkSoldierVsMesh(IObject* soldierObject, IObject
     sampleBase.x = currentPosition.x - relativeTravel.x;
     sampleBase.y = currentPosition.y - relativeTravel.y;
     sampleBase.z = currentPosition.z - relativeTravel.z;
+#endif
 
     int sampleCount = 0;
     float sampleStep = 0.0f;
@@ -1080,12 +1180,22 @@ float SoldierResponsePhysics::checkSoldierVsMesh(IObject* soldierObject, IObject
     const float radius = static_cast<Soldier*>(m_object)->getSoldierRadius();
     const float baseVerticalOffset = radius - *g_pivotHeight;
 
+#if DEDICATED && !defined(_MSC_VER)
+    const Vec3 travelDirection=arithmetic::travelDirection(relativeTravel);
+    const Real extensionScale=mul(mul(mul(wide(radius),wide(0.5f)),wide(scale)),wide(*g_extendRay));
+    const arithmetic::Vector extension{mul(wide(travelDirection.x),extensionScale),
+        mul(wide(travelDirection.y),extensionScale),mul(extensionScale,wide(travelDirection.z))};
+    const Vec3 halfExtension=arithmetic::stored(extension);
+    const Vec3 extendedTravel{store(add(wide(relativeTravel.x),extension.x)),
+        store(add(wide(relativeTravel.y),extension.y)),store(add(wide(relativeTravel.z),extension.z))};
+#else
     const Vec3 travelDirection = normalizedLikeEngine(relativeTravel);
     const float extensionScale = radius * 0.5f * scale * *g_extendRay;
     Vec3 halfExtension;
     halfExtension.x = travelDirection.x * extensionScale;
     halfExtension.y = travelDirection.y * extensionScale;
     halfExtension.z = travelDirection.z * extensionScale;
+#endif
 
     std::vector<Vec3> normals;
     std::vector<Vec3> positions;
@@ -1097,8 +1207,12 @@ float SoldierResponsePhysics::checkSoldierVsMesh(IObject* soldierObject, IObject
     {
         Vec3 sample;
         sample.x = sampleBase.x;
+#if DEDICATED && !defined(_MSC_VER)
+        sample.y=arithmetic::sampleHeight(sampleBase.y,sampleIndex,sampleStep,baseVerticalOffset);
+#else
         sample.y = sampleBase.y + static_cast<float>(sampleIndex) * sampleStep
                  + baseVerticalOffset;
+#endif
         sample.z = sampleBase.z;
 
         if (*g_drawSoldier == 1)
@@ -1115,6 +1229,10 @@ float SoldierResponsePhysics::checkSoldierVsMesh(IObject* soldierObject, IObject
         }
 
         Vec3 sweepStart;
+#if DEDICATED && !defined(_MSC_VER)
+        Vec3 sweep;
+        arithmetic::sweep(sample,halfExtension,extendedTravel,sweepStart,sweep);
+#else
         sweepStart.x = sample.x - halfExtension.x;
         sweepStart.y = sample.y - halfExtension.y;
         sweepStart.z = sample.z - halfExtension.z;
@@ -1122,6 +1240,7 @@ float SoldierResponsePhysics::checkSoldierVsMesh(IObject* soldierObject, IObject
         sweep.x = relativeTravel.x + halfExtension.x;
         sweep.y = relativeTravel.y + halfExtension.y;
         sweep.z = relativeTravel.z + halfExtension.z;
+#endif
 
         otherMesh->getDistanceToSphere(2, false, otherToWorld, worldToOther,
                                        sweepStart, sweep, radius * scale,
@@ -1135,10 +1254,17 @@ float SoldierResponsePhysics::checkSoldierVsMesh(IObject* soldierObject, IObject
          ++contactIndex)
     {
         const float primaryDepth = primaryDistances[contactIndex];
+#if DEDICATED && !defined(_MSC_VER)
+        // ELF 08378EC3 JB admits unordered; FCMOVNBE selects primary on unordered.
+        if (greaterEqual(wide(primaryDepth),wide(0)))
+            continue;
+        deepest=greater(wide(primaryDepth),wide(deepest)) ? deepest : primaryDepth;
+#else
         if (!(primaryDepth < 0.0f))
             continue;
         if (primaryDepth < deepest)
             deepest = primaryDepth;
+#endif
 
         const Vec3& contactPosition = positions[contactIndex];
         Vec3 normal;
@@ -1156,7 +1282,11 @@ float SoldierResponsePhysics::checkSoldierVsMesh(IObject* soldierObject, IObject
             depth = secondaryDistances[contactIndex];
         }
         if (scale < 1.0f)
+#if DEDICATED && !defined(_MSC_VER)
+            depth=store(mul(div(wide(*g_collisionAdjustMod),wide(scale)),wide(depth)));
+#else
             depth = *g_collisionAdjustMod / scale * depth;
+#endif
 
         Vec3 otherTangent;
         zero(otherTangent);
@@ -1171,26 +1301,41 @@ float SoldierResponsePhysics::checkSoldierVsMesh(IObject* soldierObject, IObject
             ownMaterial = soldierMesh->getMaterialForVertex(1, 0) & 0xFFFF;
             otherTangent = otherRootNode->getTangentSpeed(contactPosition);
             const Vec3& soldierTangent = soldierNode->getTangentSpeed(contactPosition);
+#if DEDICATED && !defined(_MSC_VER)
+            const auto liveRelative=arithmetic::difference(soldierTangent,otherTangent);
+            relativeSpeed=arithmetic::stored(liveRelative);
+            const Real relativeSpeedSq=arithmetic::squaredXYZ(liveRelative);
+#else
             relativeSpeed.x = soldierTangent.x - otherTangent.x;
             relativeSpeed.y = soldierTangent.y - otherTangent.y;
             relativeSpeed.z = soldierTangent.z - otherTangent.z;
             const float relativeSpeedSq = relativeSpeed.z * relativeSpeed.z
                                         + relativeSpeed.y * relativeSpeed.y
                                         + relativeSpeed.x * relativeSpeed.x;
+#endif
 
             Vec3 relativeToSoldier;
             relativeToSoldier.x = contactPosition.x - currentPosition.x;
             relativeToSoldier.y = contactPosition.y - currentPosition.y;
             relativeToSoldier.z = contactPosition.z - currentPosition.z;
 
+#if DEDICATED && !defined(_MSC_VER)
+            if ((greater(relativeSpeedSq,wide(0)) || otherMaterial == 666) && *g_takeFallDamage)
+#else
             if ((relativeSpeedSq > 0.0f || otherMaterial == 666) && *g_takeFallDamage)
+#endif
             {
                 if (!soldierObject->handleCollision(otherObject, relativeSpeed, normal,
                                                     relativeToSoldier, ownMaterial,
                                                     otherMaterial, 0, 0))
                     return deepest;
 
+#if DEDICATED && !defined(_MSC_VER)
+                // ELF 083792F9..08379318 reloads all lanes after the collision callback.
+                if (greater(arithmetic::squaredXYZ(arithmetic::load(relativeSpeed)),wide(1)))
+#else
                 if (relativeSpeedSq > 1.0f)
+#endif
                     hitByMovingObject(otherTangent);
 
                 const Vec3& otherPosition = otherObject->getAbsolutePosition();
@@ -1208,7 +1353,11 @@ float SoldierResponsePhysics::checkSoldierVsMesh(IObject* soldierObject, IObject
                     return deepest;
             }
 
+#if DEDICATED && !defined(_MSC_VER)
+            if (greater(add(add(wide(baseVerticalOffset),wide(sampleBase.y)),wide(*g_feetLevel)),wide(contactPosition.y)))
+#else
             if (sampleBase.y + baseVerticalOffset + *g_feetLevel > contactPosition.y)
+#endif
             {
                 feetContact = true;
                 soldierNode->setCollidingMeshTangentSpeed(otherTangent);
@@ -1348,6 +1497,11 @@ void SoldierResponsePhysics::checkSoldierVsPoint(IObject* soldierObject,
 static void applyAccumulatedImpulse(IPhysicsNode* node, const Vec3& at, const Vec3& speedAdjust,
                                     float elasticity)
 {
+#if DEDICATED && !defined(_MSC_VER)
+    if (!bf2x87::greater(drag_arithmetic::squared(soldier_contact_arithmetic::load(speedAdjust)),bf2x87::wide(0)))
+        return;
+    const Vec3 impulse=soldier_resolution_arithmetic::accumulatedImpulse(speedAdjust,elasticity,*g_impMod);
+#else
     if (!(speedAdjust.y * speedAdjust.y + speedAdjust.x * speedAdjust.x
           + speedAdjust.z * speedAdjust.z > 0.0f))
         return;
@@ -1361,6 +1515,7 @@ static void applyAccumulatedImpulse(IPhysicsNode* node, const Vec3& at, const Ve
     impulse.x = scaled.x * *g_impMod;
     impulse.y = scaled.y * *g_impMod;
     impulse.z = scaled.z * *g_impMod;
+#endif
     node->addRelativeImpulse(at, impulse);                                // +0x160
 }
 
@@ -1468,8 +1623,13 @@ void SoldierResponsePhysics::solveImpulse(IPhysicsNode* node)
                             closing.y = tangent.y - mySpeed.y;
                             closing.z = tangent.z - mySpeed.z;
                             hitByMoving = true;
+#if DEDICATED && !defined(_MSC_VER)
+                            if (bf2x87::greater(soldier_resolution_arithmetic::closingSquared(tangent,mySpeed),
+                                    bf2x87::wide(*g_crushMinPosSpeedSq)))
+#else
                             if (closing.z * closing.z + closing.y * closing.y
                                     + closing.x * closing.x > *g_crushMinPosSpeedSq)
+#endif
                                 crusher = otherNode->getObject();               // +0x2C
                         }
 
@@ -1563,6 +1723,12 @@ void SoldierResponsePhysics::checkIfCrushedByVehicle()
     const Vec3& probeVelocity = Vec3::getZero();
     IPhysicsNode* const node = static_cast<IPhysicsNode*>(L::physicsNode(m_object));
 
+    // ELF 08377AF9..08377B4B: results accumulate across all samples and responses.
+    std::vector<Vec3> outNormals;
+    std::vector<Vec3> outPositions;
+    std::vector<float> outDistancesA;
+    std::vector<float> outDistancesB;
+
     for (std::vector<IObject*>::iterator it = objects.begin(); it != objects.end(); ++it)
     {
         IObject* const other = *it;
@@ -1570,8 +1736,6 @@ void SoldierResponsePhysics::checkIfCrushedByVehicle()
             static_cast<IResponsePhysics*>(L::responsePhysics(other));      // +0x48
         if (!response)
             continue;
-        IPhysicsNode* const otherNode =
-            static_cast<IPhysicsNode*>(L::physicsNode(other));              // +0x44
         do
         {
             IObject* const responseObject = response->getObject();          // +0x40
@@ -1580,10 +1744,20 @@ void SoldierResponsePhysics::checkIfCrushedByVehicle()
                 && response != this
                 && cid != CID_PointResponsePhysics
                 && cid != CID_RotationalPointResponsePhysics
-                && (response->getCollisionGroups() & 0x10) == 0             // +0x54
-                && otherNode->getMass() >= 100.0f                           // +0xDC
-                && !otherNode->getIsSleeping())                             // +0x11C
+                && (response->getCollisionGroups() & 0x10) == 0)            // +0x54
             {
+                IPhysicsNode* const otherNode =
+                    static_cast<IPhysicsNode*>(L::physicsNode(other));
+#if DEDICATED && !defined(_MSC_VER)
+                // ELF 08377D26..08377D30: unordered mass passes the JA rejection.
+                const bool tooLight=bf2x87::greater(bf2x87::wide(100),bf2x87::wide(otherNode->getMass()));
+#else
+                const bool tooLight=!(otherNode->getMass() >= 100.0f);
+#endif
+                if (tooLight || otherNode->getIsSleeping()) {
+                    response=response->getNextToCheck();
+                    continue;
+                }
                 const Mat4& objectToWorld = responseObject->getAbsoluteTransformation();     // slot 33
                 const Mat4& worldToObject = responseObject->getInvAbsoluteTransformation();  // slot 34
                 float step = 0.0f;
@@ -1596,13 +1770,13 @@ void SoldierResponsePhysics::checkIfCrushedByVehicle()
                 {
                     Vec3 probe;
                     probe.x = transformation.m[12];
+#if DEDICATED && !defined(_MSC_VER)
+                    probe.y=soldier_contact_arithmetic::sampleHeight(transformation.m[13],i,step,base);
+#else
                     probe.y = transformation.m[13] + static_cast<float>(i) * step + base;
+#endif
                     probe.z = transformation.m[14];
 
-                    std::vector<Vec3> outNormals;
-                    std::vector<Vec3> outPositions;
-                    std::vector<float> outDistancesA;
-                    std::vector<float> outDistancesB;
                     // ELF 0x8377E33 / PE 0x6A2A92: use this response's mesh with its transforms.
                     // The grid candidate can be the root of a chain of offset vehicle parts.
                     ICollisionMesh* const mesh =
@@ -1621,12 +1795,21 @@ void SoldierResponsePhysics::checkIfCrushedByVehicle()
                     closing.z = tangent.z - mySpeed.z;
 
                     const Vec3& vehicleSpeed = otherNode->getPositionalSpeed();       // +0x60
+#if DEDICATED && !defined(_MSC_VER)
+                    if (!bf2x87::greater(soldier_contact_arithmetic::squaredXYZ(
+                            soldier_contact_arithmetic::load(vehicleSpeed)),bf2x87::wide(*g_crushMinVehicleSpeedSq)))
+                        continue;
+                    if (!bf2x87::greater(soldier_contact_arithmetic::squaredXYZ(
+                            soldier_contact_arithmetic::load(closing)),bf2x87::wide(*g_crushMinPosSpeedSq)))
+                        continue;
+#else
                     if (!(vehicleSpeed.x * vehicleSpeed.x + vehicleSpeed.y * vehicleSpeed.y
                               + vehicleSpeed.z * vehicleSpeed.z > *g_crushMinVehicleSpeedSq))
                         continue;
                     if (!(closing.x * closing.x + closing.y * closing.y
                               + closing.z * closing.z > *g_crushMinPosSpeedSq))
                         continue;
+#endif
 
                     IObject* const crusher = otherNode->getObject();                  // +0x2C
                     if (gameLogic)

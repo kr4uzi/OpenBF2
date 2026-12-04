@@ -133,8 +133,8 @@ native static renderer slot orders. They do not validate gameplay or renderer ou
 The dedicated movement arithmetic inventory's [file set](tracks/bf2/physics-arithmetic-files.csv),
 [instruction counts](tracks/bf2/physics-arithmetic-selection.csv) and
 [comparison states](tracks/bf2/physics-arithmetic.csv) cover 4,290 attributed ia-32 ELF functions
-in 124 files, including 613 candidates: 128 compared (68 corrected, 59 equal, one differing
-construction path), 485 not inspected. Selection includes compare/select/sign instructions,
+in 124 files, including 613 candidates: 221 compared (143 corrected, 77 equal, one differing
+construction path), 392 not inspected. Selection includes compare/select/sign instructions,
 including scalar SSE comparisons, Math, ladders, wind, simple objects, bundles, ragdolls and
 networkable state quantisation (group 11); group 1 contains the 24 per-node/soldier tick paths.
 The dedicated ELF constructs and updates ragdolls through `Soldier::enableRagDoll`
@@ -143,13 +143,21 @@ Local `objdump` stack-flow triage classifies 123 candidates as isolated binary32
 and 490 as chains or conservative full-comparison candidates; triage does not prove source
 equivalence. Regenerate with `tools/tracks/physics_arithmetic.py --binary <original-ia32-ELF>`
 and `--triage-table docs/tracks/bf2/physics-arithmetic.csv`. A corrected row must name its
-live-result callees and their comparison states. Native dedicated drag, clamps, soldier
+live-result callees and their comparison states. The native dedicated combined terrain
+height/normal queries and critically damped smoother use extended return carriers through
+their callers' observed stores; client and Windows declarations retain float returns.
+Native dedicated drag, clamps, soldier
 integration, matrix products and basis construction preserve live registers, explicit stores,
 alias ordering and unordered selections; client and Windows arms retain their text. Dedicated
-Math callers in engine and AI images change together. The [replay contracts](tracks/bf2/retail-seams.csv)
+Math functions present in both the server and AI ELF must be compared against both images;
+their table notes record `aidll_address` and `aidll verdict`. Basis normalization has distinct
+image-specific spill points, selected by `BF2_IMAGE_AIDLL`; the two Math check targets exercise
+both patterns. The [replay contracts](tracks/bf2/retail-seams.csv)
 expose raw motion, underwater/rotational state, tuning, force settings and node-absent follow.
 `bf2_per_tick_arithmetic_check` checks numeric subsets against x87 instruction oracles without
-engine services; full node replay requires the offline sandbox. Signalling-NaN copy quieting,
+engine services. `bf2_soldier_resolution_arithmetic_check` covers terrain contact, soldier
+resolution and rotation carriers, including four rounding modes. Full node replay requires
+the offline sandbox. Signalling-NaN copy quieting,
 native libm, arbitrary floating-return overrides and software extended square root remain
 limitations. `SimpleObjectTemplate::setPhysicsNodeComponent` still differs in repeated interface
 queries; neither compile success nor these fixtures establishes production movement or gameplay.
@@ -160,8 +168,10 @@ expose contact records, suspension fields and TU-local tuning without replacing 
 they link before the engine archive. Engine angle maps retain their doubled-angle/pi/division order,
 wing lift retains distinct live and stored direction dots, and floating-template serialization emits
 unordered differences. Object-radius and local-water callees are compared with their live consumers;
-the radius returns its stored cache and water returns a stored grid sample. Public native scalar
-returns still narrow, and arbitrary virtual overrides and host libm/formatting remain unverified.
+the radius returns its stored cache and water returns a stored grid sample. Native nonvirtual
+scalar returns retain the extended result through their consumers; virtual APIs keep binary32
+declarations with exact-class native carriers where required. Arbitrary virtual overrides and
+host libm/formatting remain unverified.
 
 The editable terrain fill reads the truncated height/scale quotient from the reused argument slot
 for both byte and word grids; the byte regression case is 300/2 -> 0x96. Movement replay can
@@ -172,6 +182,26 @@ copy limitations. ResponsePhysics::solveImpulse retains live contact arithmetic 
 projections, unordered weights, scratch-store exceptions and effect-field reloads across callbacks.
 Its contact arithmetic matches one million relocated ELF-instruction cases, two exception cases
 and three scalar cases; full service replay and host SQRTF fallback width remain unverified.
+
+Mesh collision, terrain response, wheel friction and effect timers retain live products,
+explicit stores, unordered expiry and callback reloads. Engine-template curves and car-engine
+returns are compared with wheel consumers; exact native engine classes keep live returns at
+that boundary without changing virtual signatures. `bf2_response_arithmetic_check` compares
+100,000 friction and 100,000 wheel cases with relocated ELF instructions and checks directed
+slope, projection, tree-vertex and engine-curve cases. The response seam exposes engine curves,
+feedback and friction tuning. The access check initializes the real node/object services before
+constructing probes and uses engine destruction for stack objects. Full collision replay,
+optional debug geometry, arbitrary floating-return overrides and signalling-NaN copy quieting
+remain unverified; numeric checks and strict links do not establish collision gameplay.
+
+Engine control arithmetic retains live accumulator, timer, intensity, differential RPM and
+feedback expressions, with explicit stores across virtual calls. Wing lift uses the Y/X/Z final
+dot, preserves the recorded `asinf` return during replay, and stays extended through the neutral
+wrapper and physics consumers. Wing delay truncates before adding the integer tick. Replay access
+provides fixed-parent state, engine controls, wing tick/matrix state, a real template/object/mesh
+graph for inverse inertia, and point-contact collision/water/wake/impulse observers. The access
+check keeps an event manager alive for heightmap-cluster construction and teardown; full service
+replay still requires the offline sandbox. Numeric checks cover expression subsets only.
 
 The physics-module manager selectors release and clear the previous singleton before
 calling the class factory; a failed replacement leaves it null. Object intersection

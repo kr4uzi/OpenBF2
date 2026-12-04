@@ -1,5 +1,6 @@
 // [TEMP] [CHOSEN, not recovered] Real-body access checks; no game startup or sockets.
 #include "soldier_state.h"
+#include "physics_node_fixture.h"
 #include "../../BF2/Game/Objects/RotationalBundleTemplate.h"
 #include <cmath>
 #include <cstdio>
@@ -12,6 +13,7 @@ void check(bool value,const char* name) { if (!value) { std::fprintf(stderr,"FAI
 }
 int main()
 {
+    PhysicsNodeFixture physicsEnvironment;
     SoldierPhysicsNode node;
     node.setEnabled(true);
     soldierFriction(node)=Vec3{2,4,6}; soldierContactCount(node)=2;

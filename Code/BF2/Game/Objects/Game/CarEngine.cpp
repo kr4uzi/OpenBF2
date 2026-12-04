@@ -4,6 +4,7 @@
 // been read in both shipped ports.
 
 #include "CarEngine.h"
+#include "../../../Physics/EngineArithmetic.h"
 
 #include <cmath>
 #include <cstring>
@@ -112,6 +113,22 @@ void CarEngine::reset()
 // blends the pending gear ratio during clutch travel.
 void CarEngine::revDownEngine(float targetInput, float dt)
 {
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0829F440..0829F58B; the ratio-minus-one test is unspilled.
+    using namespace engine_arithmetic;
+    if (!((greater(wide(m_input),wide(targetInput)) && greater(wide(m_input),wide(0))) ||
+          (greater(wide(targetInput),wide(m_input)) && less(wide(m_input),wide(0))))) return;
+    float inertia=*g_engineInertia2;
+    if (m_byte1DC) m_input=store(mul(wide(m_input),wide(0.9f)));
+    if (!signedLowByteIsNegative(m_template->getEngineType()) &&
+        !greaterEqual(wide(std::numeric_limits<float>::epsilon()),bf2x87::abs(sub(wide(m_gearChangeRatio),wide(1))))) {
+        const float input=m_input;
+        const float exponent=store(div(wide(dt),wide(m_template->m_gearChangeTime)));
+        m_input=store(mul(wide(std::pow(m_gearChangeRatio,exponent)),wide(input)));
+    }
+    if (less(wide(std::fabs(m_rotationInput.z)),wide(0.05f))) inertia=*g_engineInertia3;
+    m_input=store(mul(wide(inertia),wide(m_input)));
+#else
     if (!((m_input > targetInput && m_input > 0.0f)
        || (targetInput > m_input && m_input < 0.0f)))
         return;
@@ -130,6 +147,7 @@ void CarEngine::revDownEngine(float targetInput, float dt)
     if (std::fabs(m_rotationInput.z) < 0.05f)
         inertia = *g_engineInertia3;
     m_input *= inertia;
+#endif
 }
 
 // , 117 B. Both values are classified into reverse, neutral or
@@ -191,9 +209,14 @@ void CarEngine::handleUpdate(float dt, unsigned int flags)
                     direction * m_rotationInput.z, maxAngle, defaultAngle);
                 attackSpeed = m_template->m_attackSpeed;
             }
+#if DEDICATED && !defined(_MSC_VER)
+            // ELF 082A04AE -> 082A045E stores the live map result in the angle field.
+            m_currentAngle=attackSpeed>0 ? bf2x87::store(mapWantedAngleToAngle(wantedAngle,dt,m_currentAngle,attackSpeed)) : wantedAngle;
+#else
             if (attackSpeed > 0.0f)
                 wantedAngle = mapWantedAngleToAngle(wantedAngle, dt, m_currentAngle, attackSpeed);
             m_currentAngle = wantedAngle;
+#endif
             // The shipped body reads acceleration.z again here rather than retaining direction.
             m_rotationInput.z = m_template->m_acceleration.z > 0.0f ? 1.0f : -1.0f;
         }
@@ -274,11 +297,27 @@ void CarEngine::handleUpdate(float dt, unsigned int flags)
                 // Keep the source-level expression and all four ratio calls. [PLATFORM] GCC/ELF
                 // evaluates torque before the current-gear ratios; MSVC/PE evaluates those two
                 // ratios first. Both shipped images repeat the calls rather than caching them.
+#if DEDICATED && !defined(_MSC_VER)
+                // ELF 082A01E7..082A0291: each call-spanning product spills;
+                // the second gear-one result and the final feedback step remain live.
+                using namespace engine_arithmetic;
+                const float* const inertia=g_engineInertia;
+                const Real torque=getCurrentTorqueLive();
+                float numerator=store(mul(torque,wide(*inertia)));
+                numerator=store(mul(getGearRatioLive(m_gear),wide(numerator)));
+                numerator=store(mul(getGearRatioLive(m_gear),wide(numerator)));
+                const float first=store(getGearRatioLive(1));
+                const Real factor=div(div(wide(numerator),mul(getGearRatioLive(1),wide(first))),wide(600));
+                store(factor);
+                const Real advanced=add(mul(sub(wide(nextRotationalInput),wide(averageRpm)),factor),wide(m_input));
+                nextInput=store(less(advanced,wide(-1)) ? wide(-1) : greater(advanced,wide(1)) ? wide(1) : advanced);
+#else
                 const float factor = getCurrentTorque() * *g_engineInertia
                                    * getGearRatio(m_gear) * getGearRatio(m_gear)
                                    / (getGearRatio(1) * getGearRatio(1)) / 600.0f;
                 nextInput = clampFloat(
                     m_input + (nextRotationalInput - averageRpm) * factor, -1.0f, 1.0f);
+#endif
             }
         }
     }
@@ -367,18 +406,36 @@ void CarEngine::handleUpdate(float dt, unsigned int flags)
         {
             m_gearChange = 1;
             // [PLATFORM] ELF evaluates target first; PE evaluates current first.
+#if DEDICATED && !defined(_MSC_VER)
+            const float target=bf2x87::store(getGearRatioLive(engine_arithmetic::shiftedGear(m_gear,1)));
+            m_gearChangeRatio=bf2x87::store(bf2x87::div(bf2x87::wide(target),getGearRatioLive(m_gear)));
+#else
             m_gearChangeRatio = getGearRatio(m_gear + 1) / getGearRatio(m_gear);
+#endif
         }
     }
 
     if (!skipDownshift)
     {
         // [PLATFORM] The same pre-C++17 operand-order split exists here and in both assignments.
+#if DEDICATED && !defined(_MSC_VER)
+        // ELF 0829F972..0829F9A4 stores the numerator across the second call.
+        const float savedInput=m_input;
+        const auto targetRatio=getGearRatioLive(engine_arithmetic::shiftedGear(m_gear,-1));
+        const float numerator=bf2x87::store(bf2x87::mul(targetRatio,bf2x87::wide(savedInput)));
+        const auto downProbe=bf2x87::div(bf2x87::wide(numerator),getGearRatioLive(m_gear));
+#else
         const float downProbe = getGearRatio(m_gear - 1) * m_input / getGearRatio(m_gear);
+#endif
         if (downProbe < 0.55f && m_gear > 1 && m_soundInput > 0.95f)
         {
             m_gearChange = -1;
+#if DEDICATED && !defined(_MSC_VER)
+            const float target=bf2x87::store(getGearRatioLive(engine_arithmetic::shiftedGear(m_gear,-1)));
+            m_gearChangeRatio=bf2x87::store(bf2x87::div(bf2x87::wide(target),getGearRatioLive(m_gear)));
+#else
             m_gearChangeRatio = getGearRatio(m_gear - 1) / getGearRatio(m_gear);
+#endif
         }
     }
 
@@ -464,14 +521,28 @@ int CarEngine::getGearChange() const   { return m_gearChange; }
 void CarEngine::setGearChange(int change)
 {
     m_gearChange = change;
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 082A0685 wraps the integer sum; target spills before current's live return.
+    using namespace engine_arithmetic;
+    const float ratio=store(getGearRatioLive(shiftedGear(m_gear,change)));
+    m_gearChangeRatio=store(div(wide(ratio),getGearRatioLive(m_gear)));
+#else
     // [PLATFORM] ELF evaluates the target first; PE evaluates the current gear first.
     m_gearChangeRatio = getGearRatio(m_gear + change) / getGearRatio(m_gear);         // vslot +0x1A4
+#endif
 }
 
 // , 113 B: a non-negative signed LOW byte uses the static table;
 // bit 0x80 selects the template curve. Gear 0 is the first gear's ratio times 1.2.
 float CarEngine::getGearRatio(int gear) const
 {
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 082A06D0..082A076E: neutral multiplies the live template curve result.
+    using namespace engine_arithmetic;
+    if (!signedLowByteIsNegative(m_template->getEngineType())) return fixedGearRatio(gear);
+    const Real ratio=gearCurve(gear ? gear : 1,m_template->m_numberOfGears,m_template->m_distributionB.m_samples);
+    return store(gear ? ratio : mul(ratio,wide(1.2f)));
+#else
     if (!signedLowByteIsNegative(m_template->getEngineType()))                       // vslot +0x144
     {
         int i = 1;
@@ -482,12 +553,20 @@ float CarEngine::getGearRatio(int gear) const
     if (gear != 0)
         return m_template->getGearRatio(gear);
     return m_template->getGearRatio(1) * 1.2f;
+#endif
 }
 
 // , 189 B: a non-negative signed LOW byte answers the template's
 // torque word; bit 0x80 scales the curve by throttle (and optionally by clutch/sound input).
 float CarEngine::getCurrentTorque() const
 {
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 082A05D0..082A066D: float factor, then live curve return times factor.
+    using namespace engine_arithmetic;
+    if (!signedLowByteIsNegative(m_template->getEngineType())) return store(wideQuiet(m_template->m_torque));
+    const float factor=carTorqueFactor(m_gear,m_rotationInput.z,m_template->m_newCar2UseClutchedTorque,m_soundInput);
+    return store(mul(torqueCurve(m_input,m_template->m_distributionA.m_samples,m_template->m_torque),wide(factor)));
+#else
     if (!signedLowByteIsNegative(m_template->getEngineType()))
         return m_template->m_torque;                                                 // +0x3D0
     // The rotational input's Z component supplies engine throttle.
@@ -504,6 +583,7 @@ float CarEngine::getCurrentTorque() const
     if (static_cast<float>(m_template->m_newCar2UseClutchedTorque) != 0.0f)                           // +0x628
         factor = throttle * m_soundInput;                                            // +0x1E4
     return m_template->getTorque(m_input) * factor;
+#endif
 }
 
 } // namespace world

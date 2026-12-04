@@ -1,6 +1,7 @@
 // Engine tuning, drivetrain selection, and template serialization.
 
 #include "EngineTemplate.h"
+#include "../../Physics/EngineArithmetic.h"
 #include "../../IO/Stream/IStream.h"
 #include <sstream>
 
@@ -239,8 +240,11 @@ void EngineTemplate::setGearRatios(float a, float b, float c, float d, float e)
 }
 
 // The two curve samplers - 0x82A5EB0 (154 B) / 0x82A5F50 (142 B).
-float EngineTemplate::getGearRatio(int gear) const
+LiveScalar EngineTemplate::getGearRatio(int gear) const
 {
+#if DEDICATED && !defined(_MSC_VER)
+    return engine_arithmetic::gearCurve(gear,m_numberOfGears,m_distributionB.m_samples);
+#else
     const int n = m_numberOfGears;                                        // +0x3C8
     int g = 0;
     if (gear >= 0)
@@ -252,10 +256,14 @@ float EngineTemplate::getGearRatio(int gear) const
     const int   index = static_cast<int>(f);
     const float frac  = f - static_cast<float>(index);
     return frac * m_distributionB.m_samples[index + 1] + (1.0f - frac) * m_distributionB.m_samples[index];
+#endif
 }
 
-float EngineTemplate::getTorque(float rpm) const
+LiveScalar EngineTemplate::getTorque(float rpm) const
 {
+#if DEDICATED && !defined(_MSC_VER)
+    return engine_arithmetic::torqueCurve(rpm,m_distributionA.m_samples,m_torque);
+#else
     float f = std::fabs(rpm);
     if (f >= 1.0f)
         f = 1.0f;
@@ -263,6 +271,7 @@ float EngineTemplate::getTorque(float rpm) const
     const int   index = static_cast<int>(f);
     const float frac  = f - static_cast<float>(index);
     return (frac * m_distributionA.m_samples[index + 1] + (1.0f - frac) * m_distributionA.m_samples[index]) * m_torque;
+#endif
 }
 
 // ELF 82A47A0 / dedicated PE 6093B0. Default checks intentionally differ from

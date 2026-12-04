@@ -1,0 +1,15 @@
+// [TEMP] [CHOSEN, not recovered] Typed sample observers for real terrain queries.
+#pragma once
+#include "../../BF2/Physics/Heightmap.h"
+namespace retail_seam {
+class TerrainContactFixture : public dice::hfe::world::Heightmap {
+public:
+    void* context=nullptr;
+    int (*sample)(void*,int,int)=nullptr;
+    unsigned char (*material)(void*,int,int)=nullptr;
+    // ELF +10/+14, +2C/+38, +44. Grid buffers remain owned by the real object.
+    void setQueryState(int,int,const dice::hfe::Vec3&,const dice::hfe::Vec3&,bool);
+    int getHeightFromGrid(int,int) const override;
+    unsigned char getMaterialFromGrid(int,int) const override;
+};
+}

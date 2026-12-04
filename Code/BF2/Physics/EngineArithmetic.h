@@ -4,6 +4,48 @@
 #if DEDICATED && !defined(_MSC_VER)
 namespace dice { namespace hfe { namespace world { namespace engine_arithmetic {
 using namespace bf2x87;
+// ELF 082A0685..082A068B and 0829F960 use wrapping 32-bit gear arithmetic.
+inline int shiftedGear(int gear,int change)
+{
+    const std::uint32_t sum=static_cast<std::uint32_t>(gear)+static_cast<std::uint32_t>(change);
+    int result; std::memcpy(&result,&sum,sizeof(result)); return result;
+}
+// ELF 082A5F0D..082A5F47 / 082A5FA0..082A5FD2: the index sees a float
+// coordinate; the fraction and interpolated return remain live.
+inline Real curveSample(Real coordinate,const float* samples)
+{
+    const int index=toIntTruncate(wide(store(coordinate)));
+    const Real fraction=sub(coordinate,wide(static_cast<float>(index)));
+    return add(mul(fraction,wide(samples[index+1])),mul(sub(wide(1),fraction),wide(samples[index])));
+}
+// ELF 082A5ED9..082A5F07: signed CVTSI2SS inputs, live division and upper clamp.
+inline Real gearCurve(int gear,int gears,const float* samples)
+{
+    const int selected=gear<0 ? 0 : gear>gears ? gears : gear;
+    Real ratio=div(wide(static_cast<float>(selected)),wide(static_cast<float>(gears)));
+    if (greater(ratio,wide(1))) ratio=wide(1);
+    return curveSample(mul(ratio,wide(100)),samples);
+}
+// ELF 082A5F88..082A5F9A: unordered RPM selects one before indexing.
+inline Real torqueCurve(float rpm,const float* samples,float torque)
+{
+    const Real magnitude=wide(std::fabs(rpm));
+    return mul(curveSample(mul(less(magnitude,wide(1)) ? magnitude : wide(1),wide(100)),samples),wide(torque));
+}
+// ELF 082A0601..082A0636: the clutch product spills before the curve call.
+inline float carTorqueFactor(int gear,float throttle,unsigned char clutch,float soundInput)
+{
+    Real value=wide(throttle);
+    if (gear>0 ? !greater(value,wide(0)) : greater(value,wide(0))) value=wide(0);
+    if (clutch) value=mul(value,wide(soundInput));
+    return store(value);
+}
+// ELF 082A0750..082A0766; only table elements 1..5 at 08989EA0 are reachable.
+inline float fixedGearRatio(int gear)
+{
+    const float ratios[5]={4,2,1.5f,1.25f,1};
+    return ratios[gear<=0 ? 0 : gear>=6 ? 4 : gear-1];
+}
 // ELF 082A2FA0..082A2FF9; double the mapped angle, multiply by float pi, divide by 360.
 inline Real wantedAngle(float input,float maximum,float initial)
 {
@@ -30,6 +72,13 @@ inline Real airDensity(float height,Real zeroAt)
     const Real ratio=div(wide(height),zeroAt);
     if (less(ratio,wide(0))) return wide(1);
     return sub(wide(1),greater(ratio,wide(1)) ? wide(1) : ratio);
+}
+// ELF 082A3041..082A306C: clamp the live sum, after its scratch float store.
+inline Real accumulatedInput(float previous,float input,float dt)
+{
+    const Real sum=add(mul(mul(wide(input),wide(2.5f)),wide(dt)),wide(previous));
+    store(sum);
+    return less(sum,wide(-1)) ? wide(-1) : greater(sum,wide(1)) ? wide(1) : sum;
 }
 } } } }
 #endif

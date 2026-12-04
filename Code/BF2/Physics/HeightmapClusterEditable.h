@@ -96,7 +96,7 @@ public:
     // HeightmapCluster overrides, in the ELF'S append order (primary slots 28..33)
     virtual IHeightmap* getHeightmapInSector(int sectorX, int sectorZ) const;
     virtual IHeightmap* getHeightmapInWorldCoords(float x, float z) const;
-    virtual float getHeightAndNormalInWorldCoords(float x, float z, Vec3& normal,
+    virtual TerrainContactHeight getHeightAndNormalInWorldCoords(float x, float z, Vec3& normal,
                                                   unsigned char& material) const;
     // NEW (six arguments, no twoSided): PE primary slot 25.
     virtual bool  intersectRayInWorldCoords(const Vec3& from, const Vec3& to, Vec3& hitPoint,

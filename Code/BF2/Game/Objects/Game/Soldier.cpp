@@ -6,6 +6,9 @@
 
 #include "Soldier.h"
 #include "../../../Physics/SoldierArithmetic.h"
+#include "../../../Physics/SoldierAnimationArithmetic.h"
+#include "../../../Physics/SoldierInputArithmetic.h"
+#include "../../../Physics/SoldierContactArithmetic.h"
 #include "../../../Physics/DragArithmetic.h"
 #include "../GeometryPartAccess.h"   // named geometry operations (non-MSVC)
 
@@ -1507,9 +1510,13 @@ void Soldier::playDamageAnimations()
     const int   bone         = armor->getLastHitBoneIndex();       // +0xB8
     const Mat4& movement     = getMovementMatrix();
 
+#if DEDICATED && !defined(_MSC_VER)
+    const bool frontHit=soldier_animation_arithmetic::hitFromFront(movement.m+8,hitDirection);
+#else
     const float alongForward = movement.m[8]  * hitDirection.x
                              + movement.m[9]  * hitDirection.y
                              + movement.m[10] * hitDirection.z;
+#endif
 
     const char* front;
     const char* back;
@@ -1524,7 +1531,11 @@ void Soldier::playDamageAnimations()
     }
 
     // >= 0 is back - see the header block.
+#if DEDICATED && !defined(_MSC_VER)
+    const char* const trigger=frontHit ? front : back;
+#else
     const char* const trigger = (alongForward >= 0.0f) ? back : front;
+#endif
 
     if (m_characterMode == 1)
         m_animationSystem3P->playPostTrigger(std::string(trigger), false);   // +0x20
@@ -1992,6 +2003,13 @@ void Soldier::handleFrameUpdate(float deltaTime)
             skeleton->m_transforms[47].m[14]
         };
         const Mat4& absolute = getAbsoluteTransformation();
+#if DEDICATED && !defined(_MSC_VER)
+        // ELF 081AA9C3..081AAAEA multiplies by the identity scratch frame, with only
+        // translation copied from the queried absolute transform. Zero products remain observable.
+        Mat4 frame=Mat4::getIdentity();
+        frame.m[12]=absolute.m[12]; frame.m[13]=absolute.m[13]; frame.m[14]=absolute.m[14];
+        const auto world=soldier_contact_arithmetic::transformed(frame.m,local);
+#else
         Vec3 world;
         world.x = local.z * absolute.m[8]  + local.y * absolute.m[4]
                 + local.x * absolute.m[0]  + absolute.m[12];
@@ -1999,19 +2017,34 @@ void Soldier::handleFrameUpdate(float deltaTime)
                 + local.x * absolute.m[1]  + absolute.m[13];
         world.z = local.z * absolute.m[10] + local.y * absolute.m[6]
                 + local.x * absolute.m[2]  + absolute.m[14];
+#endif
 
         if (m_ragDoll->m_awake)
         {
+#if DEDICATED && !defined(_MSC_VER)
+            const auto factor=bf2x87::mul(bf2x87::wide(deltaTime),bf2x87::wide(*g_soldierManDownSpeedVar));
+            m_float318=soldier_animation_arithmetic::blend(world.x,m_float318,factor);
+            m_float31C[0]=soldier_animation_arithmetic::blend(world.y,m_float31C[0],factor);
+            m_float31C[1]=soldier_animation_arithmetic::blend(world.z,m_float31C[1],factor);
+#else
             const float factor = deltaTime * *g_soldierManDownSpeedVar;
             m_float318     = (world.x - m_float318)     * factor + m_float318;
             m_float31C[0] = (world.y - m_float31C[0]) * factor + m_float31C[0];
             m_float31C[1] = (world.z - m_float31C[1]) * factor + m_float31C[1];
+#endif
         }
 
+#if DEDICATED && !defined(_MSC_VER)
+        const auto rotationFactor=bf2x87::mul(bf2x87::wide(deltaTime),bf2x87::wide(*g_soldierManDownRotSpeedVar));
+        m_float324=soldier_animation_arithmetic::blend(bf2x87::wide(m_float330),m_float324,rotationFactor);
+        m_float328[0]=soldier_animation_arithmetic::blend(bf2x87::wide(m_float334[0]),m_float328[0],rotationFactor);
+        m_float328[1]=soldier_animation_arithmetic::blend(bf2x87::wide(m_float334[1]),m_float328[1],rotationFactor);
+#else
         const float rotationFactor = deltaTime * *g_soldierManDownRotSpeedVar;
         m_float324     = (m_float330     - m_float324)     * rotationFactor + m_float324;
         m_float328[0] = (m_float334[0] - m_float328[0]) * rotationFactor + m_float328[0];
         m_float328[1] = (m_float334[1] - m_float328[1]) * rotationFactor + m_float328[1];
+#endif
 
         if (m_ragDoll->m_settled && m_dword224 == 0)
             m_dword224 = WorldPref::getTickCount();
@@ -3408,7 +3441,12 @@ void Soldier::handleMessage(TemplateMessage message, IPlayer* player, bool remot
     ArmorGLComp* armor = objectArmorComp(this);
     // status 1 = destroyed. See the corrected note above.
     bool destroyed = false;
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 081ACDD7..081ACDE3 requires the component before dispatching any message.
+    if (armor->getStatus() == 1)
+#else
     if (armor && armor->getStatus() == 1)
+#endif
         destroyed = m_isOccupied;
 
     bool forwardToItem = false;
@@ -3443,10 +3481,16 @@ void Soldier::handleMessage(TemplateMessage message, IPlayer* player, bool remot
             {
                 startManDownEffect();
                 occupant->setIsManDown(true);
+#if DEDICATED && !defined(_MSC_VER)
+                const int delay=soldier_input_arithmetic::manDownDelay(serverSettings->getManDownTime());
+                const unsigned tick=WorldPref::getTickCount();
+                occupant->setSpawnAtTick(soldier_input_arithmetic::manDownDeadline(delay,tick));
+#else
                 // seconds TO ticks: the setting is multiplied by 30 and added to the current tick.
                 occupant->setSpawnAtTick(
                     static_cast<int>(serverSettings->getManDownTime() * 30.0f
                                      + WorldPref::getTickCount()));
+#endif
                 if (aiConnectionIsUp())
                 {
                     SoldierAiPlayerPayload payload;
@@ -3457,7 +3501,8 @@ void Soldier::handleMessage(TemplateMessage message, IPlayer* player, bool remot
             }
 
             // trace THE killer - but never yourself.
-            IPlayer* killer = armor->getLastHitPlayer();
+            armor=objectArmorComp(this);
+            IPlayer* killer = armor ? armor->getLastHitPlayer() : nullptr;
 
             if (killer && killer->getIsAlive() && occupant != killer)
                 occupant->setTracePlayerId(armor->getLastHitPlayer()->getId());
@@ -3482,7 +3527,12 @@ void Soldier::handleMessage(TemplateMessage message, IPlayer* player, bool remot
 #endif
             }
         }
+#if DEDICATED && !defined(_MSC_VER)
+        // ELF 081ACF0E writes only the low byte of +2B4.
+        reinterpret_cast<unsigned char*>(&m_isManDown)[0]=1;
+#else
         m_isManDown = 1;
+#endif
         break;
     }
 
@@ -3490,7 +3540,12 @@ void Soldier::handleMessage(TemplateMessage message, IPlayer* player, bool remot
         stopManDownEffect();
         if (!remote)
             m_soldierSound->revive();
+#if DEDICATED && !defined(_MSC_VER)
+        // ELF 081AD185 likewise preserves the other three bytes.
+        reinterpret_cast<unsigned char*>(&m_isManDown)[0]=0;
+#else
         m_isManDown = 0;
+#endif
         reviveAnimations();
         m_medicCalled = 0;
         m_timeToEnableWeapon = g_soldierTimeToEnableWeapon;      // ds:0x8AAD7AC
@@ -4084,9 +4139,16 @@ void Soldier::updateCameraTransformation()
 
     // the per-tick deltas ride on top of the stored angles
     float yaw   = m_cameraYaw + m_lookLeftRightAngle;                    // +0x210
+#if DEDICATED && !defined(_MSC_VER)
+    auto livePitch=bf2x87::add(bf2x87::wide(m_lookUpDownAngle),bf2x87::wide(m_cameraPitch));
+    if (bf2x87::greater(bf2x87::wide(-g_lookAngleLimits[1]),livePitch)) livePitch=bf2x87::wide(-g_lookAngleLimits[1]);
+    else if (bf2x87::greater(livePitch,bf2x87::wide(g_lookAngleLimits[1]))) livePitch=bf2x87::wide(g_lookAngleLimits[1]);
+    const float pitch=bf2x87::store(livePitch);
+#else
     float pitch = m_lookUpDownAngle + m_cameraPitch;                     // +0x208
     if (pitch < -g_lookAngleLimits[1])     pitch = -g_lookAngleLimits[1];
     else if (pitch > g_lookAngleLimits[1]) pitch =  g_lookAngleLimits[1];
+#endif
 
     // a ridden vehicle keeps the yaw inside its own limits
     IObject* vehicle = getUsedVehicle();
@@ -4101,6 +4163,18 @@ void Soldier::updateCameraTransformation()
             const float vehicleYawMax = pcoTemplate->getSeatRightRotationLimit();  // +0xC0
 
             const float lim = g_lookAngleLimits[0];
+#if DEDICATED && !defined(_MSC_VER)
+            // ELF 081AA7A3..081AA824 retains over for both the facing test and correction.
+            if (yaw>lim) {
+                const auto over=bf2x87::sub(bf2x87::wide(yaw),bf2x87::wide(lim));
+                if (bf2x87::greater(bf2x87::add(over,bf2x87::wide(m_facingDegrees)),bf2x87::wide(vehicleYawMax)))
+                    yaw=bf2x87::store(bf2x87::sub(bf2x87::wide(yaw),over));
+            } else if (yaw < -lim) {
+                const auto over=bf2x87::add(bf2x87::wide(lim),bf2x87::wide(yaw));
+                if (bf2x87::greater(bf2x87::wide(vehicleYawMin),bf2x87::add(over,bf2x87::wide(m_facingDegrees))))
+                    yaw=bf2x87::store(bf2x87::sub(bf2x87::wide(yaw),over));
+            }
+#else
             bool withinVehicle = true;
             float over = 0.0f;
 
@@ -4116,6 +4190,7 @@ void Soldier::updateCameraTransformation()
             }
             if (!withinVehicle)
                 yaw -= over;
+#endif
         }
     }
 
@@ -4143,9 +4218,15 @@ void Soldier::updateCameraTransformation()
     const Vec3& target = getPoseCameraPosition(pose);      // SoldierTemplate +424 + 12 * pose
 
     // ease the camera towards this pose's eye position
+#if DEDICATED && !defined(_MSC_VER)
+    out.m[12]=soldier_animation_arithmetic::blend(bf2x87::wide(target.x),here.x,bf2x87::wide(follow));
+    out.m[13]=soldier_animation_arithmetic::blend(bf2x87::wide(target.y),here.y,bf2x87::wide(follow));
+    out.m[14]=soldier_animation_arithmetic::blend(bf2x87::wide(target.z),here.z,bf2x87::wide(follow));
+#else
     out.m[12] = here.x + (target.x - here.x) * follow;
     out.m[13] = here.y + (target.y - here.y) * follow;
     out.m[14] = here.z + (target.z - here.z) * follow;
+#endif
 
     cameraObject->setRelativeTransformation(out);            // slot 59
 }

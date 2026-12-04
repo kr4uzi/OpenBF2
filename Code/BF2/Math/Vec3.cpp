@@ -88,9 +88,19 @@ int Vec3::makeOrthonormalBasis(Vec3& forward, Vec3& up)
     };
     const auto normalize=[&](Vec3& v,Real sq,bool liveDifference) {
         Real difference=sub(sq,wide(1));
+#if !defined(BF2_IMAGE_AIDLL)
         if (!liveDifference) difference=wide(store(difference));
+#endif
         if (less(bf2x87::abs(difference),wide(BASIS_EPS))) return true;
-        if (less(bf2x87::abs(sq),wide(BASIS_EPS))) return false;
+#if defined(BF2_IMAGE_AIDLL)
+        // libaidll.so 0x0049C2D1/361/43E/598 keeps sq-1 live, but tests
+        // the magnitude of a binary32 sq copy. The up rebuild at 0049C51A
+        // keeps both tests live, as does the server's up rebuild.
+        const Real magnitude=liveDifference ? sq : wide(store(sq));
+#else
+        const Real magnitude=sq;
+#endif
+        if (less(bf2x87::abs(magnitude),wide(BASIS_EPS))) return false;
         Real root=squareRoot(sq);
         if (isNaN(root)) root=wide(std::sqrt(store(sq)));
         const Real inv=div(wide(1),root);

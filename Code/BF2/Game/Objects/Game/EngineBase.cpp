@@ -1,6 +1,9 @@
 // Engine input, lifecycle, and sound-template setup.
 
 #include "EngineBase.h"
+#include "CarEngine.h"
+#include "Engine.h"
+#include <typeinfo>
 #include "../../../Physics/EngineArithmetic.h"
 #include "../GameLogicComp/IArmorGLComp.h"        // isSendingMessage - message 24
 
@@ -181,6 +184,18 @@ void EngineBase::enableCachedObject()
 // +0x1F4 = 0.5).
 void EngineBase::handleFrameUpdate(float dt)
 {
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 082A3320..082A3377 tests the live difference before its store.
+    using namespace engine_arithmetic;
+    if (greater(wide(m_runningTimer),wide(0))) {
+        const Real next=sub(wide(m_runningTimer),wide(dt));
+        m_runningTimer=store(next);
+        if (greaterEqual(wide(0),next)) {
+            m_engineRunning=false; m_float1F4=0.5f;
+            updateFlags(0u,0x2000u);
+        }
+    }
+#else
     if (m_runningTimer > 0.0f)
     {
         m_runningTimer -= dt;
@@ -191,6 +206,7 @@ void EngineBase::handleFrameUpdate(float dt)
             updateFlags(0u, 0x2000u);
         }
     }
+#endif
 }
 
 // . Clamp the authored input to [-1, 1], linearly map it from the default angle
@@ -210,10 +226,10 @@ float EngineBase::mapInputToWantedAngle(float input, float maxAngle, float defau
 }
 
 // . Approach the wanted angle by at most speed degrees per second this tick.
-float EngineBase::mapWantedAngleToAngle(float wantedAngle, float dt, float angle, float speed)
+LiveScalar EngineBase::mapWantedAngleToAngle(float wantedAngle, float dt, float angle, float speed)
 {
 #if DEDICATED && !defined(_MSC_VER)
-    return bf2x87::store(engine_arithmetic::approachAngle(wantedAngle,dt,angle,speed));
+    return engine_arithmetic::approachAngle(wantedAngle,dt,angle,speed);
 #else
     const float step = 0.01745329251994329577f * speed * dt;
     if (angle <= wantedAngle)
@@ -231,6 +247,12 @@ float EngineBase::mapWantedAngleToAngle(float wantedAngle, float dt, float angle
 // persists the clamped result at +0x1BC; the function-local scale is the image's 2.5f constant.
 void EngineBase::accumulate(IPlayer*, Vec3& input, float dt)
 {
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 082A3030..082A3083 compares the live sum after its scratch FST.
+    using namespace engine_arithmetic;
+    input.z=store(accumulatedInput(m_accumulatedInput,input.z,dt));
+    m_accumulatedInput=input.z;
+#else
     static const float scale = 2.5f;
     m_accumulatedInput += input.z * scale * dt;
     if (m_accumulatedInput < -1.0f)
@@ -240,6 +262,7 @@ void EngineBase::accumulate(IPlayer*, Vec3& input, float dt)
     else
         input.z = m_accumulatedInput;
     m_accumulatedInput = input.z;
+#endif
 }
 
 // . This differs intentionally from RotationalBundle::handlePlayerInput: engines
@@ -274,7 +297,13 @@ void EngineBase::handlePlayerInput(IPlayer* player, const io::PlayerInput& input
         const float* const acceleration = &m_template->m_acceleration.x;
         for (int axis = 0; axis < 3; ++axis)
         {
+#if DEDICATED && !defined(_MSC_VER)
+            // ELF 082A30EA..082A30F9 tests an unspilled product.
+            if (bf2x87::quietGreater(bf2x87::wide(0),bf2x87::mul(
+                    bf2x87::wide(acceleration[axis]),bf2x87::wide(mapped[axis]))))
+#else
             if (acceleration[axis] * mapped[axis] < 0.0f)
+#endif
                 mapped[axis] = 0.0f;
         }
     }
@@ -384,9 +413,18 @@ void EngineBase::updateEngineSound()
     float rpm;
     if (m_template->getEngineType() & 0x20)
     {
+#if DEDICATED && !defined(_MSC_VER)
+        // ELF 082A37FD..082A382C keeps double-angle and clamped offset live.
+        using namespace engine_arithmetic;
+        Real a=add(wide(m_currentAngle),wide(m_currentAngle));
+        if (less(a,wide(-0.5f))) a=wide(-0.5f);
+        else if (greater(a,wide(0.5f))) a=wide(0.5f);
+        rpm=store(add(a,wide(0.5f)));
+#else
         float a = m_currentAngle + m_currentAngle;
         if (a < -0.5f) a = -0.5f; else if (a > 0.5f) a = 0.5f;
         rpm = a + 0.5f;
+#endif
     }
     else
     {
@@ -408,6 +446,19 @@ void EngineBase::updateEngineSound()
 // clamped to [-1, 1] before the abs.
 float EngineBase::getEngineIntensity()
 {
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 082A3720..082A37A8: quotient stays live until the absolute-value store.
+    using namespace engine_arithmetic;
+    const int type=m_template->getEngineType();
+    Real value;
+    if (type&0x20) {
+        const float angle=m_currentAngle;
+        value=div(wide(angle),mul(wide(m_template->getMaxAngleOfAttack()),wide(0.017453292f)));
+    } else value=wide(m_input);
+    if (less(value,wide(-1))) value=wide(-1);
+    else if (greater(value,wide(1))) value=wide(1);
+    return std::fabs(store(value));
+#else
     float v;
     if (m_template->getEngineType() & 0x20)
         v = m_currentAngle / (m_template->getMaxAngleOfAttack() * 0.017453292f);     // vslot +0x154
@@ -415,12 +466,38 @@ float EngineBase::getEngineIntensity()
         v = m_input;
     if (v < -1.0f) v = -1.0f; else if (v > 1.0f) v = 1.0f;
     return std::fabs(v);
+#endif
 }
 
 // Returns side-dependent differential RPM, fading steering effect with vehicle speed.
 // Engines without differential support and wheels exactly on the center line return unmodified input.
-float EngineBase::getCurrentDifferentialRPM(float relativeX) const
+LiveScalar EngineBase::getCurrentDifferentialRPM(float relativeX) const
 {
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 082A3940..082A3ABD: input snapshots, live norm/fade, stored turn modifier.
+    using namespace engine_arithmetic;
+    const float input=m_input;
+    float turn=*g_oldTurnMod;
+    const auto* node=static_cast<const IPhysicsNode*>(object_detail::LayoutAccess::physicsNode(getRootParent(this)));
+    if (node) {
+        const Vec3& v=node->getPositionalSpeed();
+        const Real length=add(add(mul(wide(v.x),wide(v.x)),mul(wide(v.y),wide(v.y))),mul(wide(v.z),wide(v.z)));
+        Real root=bf2x87::squareRoot(length);
+        if (isNaN(root)) root=wide(sqrtf(store(length)));
+        Real fade=sub(wide(1),div(root,wide(20)));
+        if (less(fade,wide(0))) fade=wide(0);
+        else if (greater(fade,wide(1))) fade=wide(1);
+        turn=store(mul(fade,wide(turn)));
+    }
+    if (!(m_template->getEngineType()&4)) return wide(input);
+    const Real x=wide(relativeX);
+    if (!less(x,wide(0)) && !greater(x,wide(0))) return wide(input);
+    const Real steering=mul(wide(turn),wide(m_float1D4));
+    const Real rpm=mul(less(x,wide(0)) ? add(steering,wide(1)) : sub(wide(1),steering),wide(m_input));
+    const Real limit=wide(*g_oldTurnLimit);
+    const Real low=greater(-limit,rpm) ? -limit : rpm;
+    return greater(low,limit) ? limit : low;
+#else
     static const float c1 = 1.0f;                             // getCurrentDifferentialRPM(float)const::c1
     static const float c2_maxSpeed = 20.0f;                   // ...::c2_maxSpeed
 
@@ -456,7 +533,30 @@ float EngineBase::getCurrentDifferentialRPM(float relativeX) const
         if (rpm >  *g_oldTurnLimit) return *g_oldTurnLimit;
     }
     return rpm;
+#endif
 }
+
+#if DEDICATED && !defined(_MSC_VER)
+bf2x87::Real EngineBase::getGearRatioLive(int gear) const
+{
+    using namespace engine_arithmetic;
+    if (typeid(*this)!=typeid(CarEngine)) return wide(getGearRatio(gear));
+    if (!(static_cast<unsigned>(m_template->getEngineType())&0x80u)) return wide(fixedGearRatio(gear));
+    const Real ratio=gearCurve(gear ? gear : 1,m_template->m_numberOfGears,m_template->m_distributionB.m_samples);
+    return gear ? ratio : mul(ratio,wide(1.2f));
+}
+bf2x87::Real EngineBase::getCurrentTorqueLive() const
+{
+    using namespace engine_arithmetic;
+    if (typeid(*this)==typeid(CarEngine)) {
+        if (!(static_cast<unsigned>(m_template->getEngineType())&0x80u)) return wideQuiet(m_template->m_torque);
+        const float factor=carTorqueFactor(m_gear,m_rotationInput.z,m_template->m_newCar2UseClutchedTorque,m_soundInput);
+        return mul(torqueCurve(m_input,m_template->m_distributionA.m_samples,m_template->m_torque),wide(factor));
+    }
+    if (typeid(*this)==typeid(Engine)) return torqueCurve(m_input,m_template->m_distributionA.m_samples,m_template->m_torque);
+    return wide(getCurrentTorque());
+}
+#endif
 
 // The small slots.
 float EngineBase::getCurrentTorque() const     { return m_template->m_torque; }              // template +0x3D0

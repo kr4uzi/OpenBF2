@@ -509,7 +509,7 @@ void HeightmapCluster::getNormalInWorldCoords(const Vec3& p, Vec3& normal) const
 
 // Same +Y fallback as getNormalInWorldCoords, and the same 0.0f height fallback as the height
 // getters, in one function.
-float HeightmapCluster::getHeightAndNormalInWorldCoords(float x, float z, Vec3& normal,
+TerrainContactHeight HeightmapCluster::getHeightAndNormalInWorldCoords(float x, float z, Vec3& normal,
                                                         unsigned char& material) const
 {
     ++collisionStatsData->heightAndNormalQueries;

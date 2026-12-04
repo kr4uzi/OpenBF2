@@ -2,6 +2,7 @@
 
 #include "Parachute.h"
 #include "../../../Platform/X87Compat.h"
+#include "../../../Physics/SoldierContactArithmetic.h"
 
 #include <cmath>
 
@@ -240,7 +241,13 @@ bool Parachute::handleCollision(IObject* other, const Vec3& position, const Vec3
         *g_parachuteDebug != 1 &&
         // Both ports materialize the full dot with (0,1,0) only on this final non-null arm; keep
         // the zero products because NaNs in X/Z suppress the comparison in retail too.
+#if DEDICATED && !defined(_MSC_VER)
+        (!other || bf2x87::greater(bf2x87::add(
+            bf2x87::add(bf2x87::mul(bf2x87::wide(0),bf2x87::wide(normal.x)),bf2x87::wide(normal.y)),
+            bf2x87::mul(bf2x87::wide(0),bf2x87::wide(normal.z))),bf2x87::wide(kCollisionUpThreshold))))
+#else
         (!other || (normal.z * 0.0f + normal.x * 0.0f + normal.y) > kCollisionUpThreshold))
+#endif
     {
         bool hasFlag8 = false;
         bool hasRootPhysics = false;
@@ -260,9 +267,14 @@ bool Parachute::handleCollision(IObject* other, const Vec3& position, const Vec3
                 if (rootNode)
                 {
                     const Vec3& rootSpeed = rootNode->getPositionalSpeed();
+#if DEDICATED && !defined(_MSC_VER)
+                    rootIsMoving=bf2x87::greater(drag_arithmetic::root(
+                        soldier_contact_arithmetic::squaredXYZ(soldier_contact_arithmetic::load(rootSpeed))),bf2x87::wide(1));
+#else
                     rootIsMoving = std::sqrt(rootSpeed.x * rootSpeed.x +
                                              rootSpeed.y * rootSpeed.y +
                                              rootSpeed.z * rootSpeed.z) > 1.0f;
+#endif
                 }
             }
         }

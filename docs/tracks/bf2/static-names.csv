@@ -67,6 +67,7 @@ address,original_name,source_name,file
 0x08aba444,dice::hfe::world::LatencyCompensation::m_averageTimePerFrame,rendererInverseFrameTime,Code/BF2/Physics/LatencyCompensation.h
 0x08aba448,dice::hfe::world::LatencyCompensation::m_renderAheadLimit,rendererFrameCount,Code/BF2/Physics/LatencyCompensation.h
 0x08aba820,dice::hfe::world::vtxSum,g_collisionDumpFlag,Code/BF2/Game/GameServer/GameServer.cpp
+0x08abaaa0,"dice::hfe::world::ResponsePhysics::checkObjectVsObject(dice::hfe::world::IObject*, dice::hfe::world::IObject*, float, bool)::vbuf",transformedVertices,Code/BF2/Physics/ResponseObjectCollision.inl
 0x08abaaa0,"dice::hfe::world::ResponsePhysics::checkObjectVsObject(dice::hfe::world::IObject*, dice::hfe::world::IObject*, float, bool)::vbuf",transformedVertices,Code/BF2/Physics/ResponsePhysics.cpp
 0x08abac0c,"dice::hfe::world::ResponsePhysicsManager::checkMeshObjectVsObjects(float, dice::hfe::world::IObject*)::countSphere",s_obbStageEntered,Code/BF2/Physics/ResponsePhysicsManager.cpp
 0x08abac10,"dice::hfe::world::ResponsePhysicsManager::checkMeshObjectVsObjects(float, dice::hfe::world::IObject*)::countOBB",s_obbStagePassed,Code/BF2/Physics/ResponsePhysicsManager.cpp

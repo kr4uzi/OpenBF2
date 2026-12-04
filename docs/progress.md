@@ -97,10 +97,10 @@ Recorded ledger revisions (generation hashes, not a claim of current-source cove
 
 | Part | Recorded revision |
 | --- | --- |
-| Bot AI | `7a26de2b` |
-| Renderer | `758b1a07` |
+| Bot AI | `1e2475eb` |
+| Renderer | `1e2475eb` |
 | Menu player | unknown |
-| Server network, files, console | `758b1a07` |
+| Server network, files, console | `1e2475eb` |
 | Client program | `e976b82b` |
 
 ## Renderer open rows by attribution
@@ -171,25 +171,25 @@ These are source marker findings from the committed [marker table](tracks/marker
 
 | Marker kind | Findings | Meaning |
 | --- | --- | --- |
-| abort | 90 | A definition or namespace-scope macro that stops at a live frontier. |
+| abort | 89 | A definition or namespace-scope macro that stops at a live frontier. |
 | free | 27 | A frontier comment attached to no function (for example a field or file header). |
 | decl | 28 | A frontier-tagged declaration with a matching non-stopping definition in the scanned files. |
 | partial | 10 | A non-stopping definition with a frontier comment inside its body; execution continues past a documented gap. |
 | stale | 2 | A frontier-tagged definition with neither a stop nor frontier text in its body; it may be a stale tag, a cross-reference or a silent partial body. |
 | seam | 0 | A definition calling a report-and-continue seam helper. |
-| Total | 157 | Source marker findings |
+| Total | 156 | Source marker findings |
 
 | Directory under Code/BF2 | Findings |
 | --- | --- |
 | Animation | 12 |
 | Core | 5 |
-| Game | 89 |
+| Game | 88 |
 | IO | 4 |
 | Menu | 13 |
 | Physics | 12 |
 | Scene | 21 |
 | Sound | 1 |
-| Total | 157 |
+| Total | 156 |
 
 ## Not measured yet
 

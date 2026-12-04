@@ -16,12 +16,16 @@
 #include "laser_target.h"
 #include "sticky_collision.h"
 #include "physics_state.h"
+#include "physics_node_fixture.h"
 #include "movement_state.h"
 #include "force_state.h"
 #include "response_state.h"
+#include "response_fixture.h"
+#include "wing_state.h"
 #include "spring_state.h"
 #include "../../BF2/Game/Objects/TemplateLeaves.h"
 #include "../../BF2/Physics/BasicPhysicsSystem.h"
+#include "../../BF2/Game/Objects/Game/CarEngine.h"
 #include "../../BF2/IO/Stream/MemStream.h"
 #include "detonation_math.h"
 #include "object_flags.h"
@@ -205,8 +209,55 @@ void observeRotation(float degrees, const dice::hfe::Vec3& axis)
 
 int main()
 {
+    retail_seam::PhysicsNodeFixture physicsEnvironment;
     using namespace retail_seam;
     using namespace dice::hfe;
+    // Keep the real node manager and object services alive for every stack probe.
+    // Nested sampler fixtures restore these services before the probes tear down.
+    RandomDistribution environmentDistribution{};
+    ProjectileLifetimeFixture environment(0,environmentDistribution);
+    EventManager events;
+    EventManager* const initialEvents=eventManager;
+    eventManager=&events;
+    {
+        PointResponseFixture fixture;
+        setPhysicsFixToParent(fixture.ownNode,false);
+        fixture.mesh.box.m_derivedDataDirty=false;
+        fixture.mesh.box.m_size={2,4,6};
+        setInverseInertiaCache(fixture.ownNode,false,{0,0,0});
+        const Vec3 inertia=fixture.ownNode.getInverseInertia();
+        // ELF 08360CDF..08360D2F: 3/(y*y+z*z), 3/(z*z+x*x), 3/(x*x+y*y).
+        check(inertia.x==3.0f/52.0f && inertia.y==3.0f/40.0f && inertia.z==3.0f/20.0f &&
+              inverseInertiaCacheValid(fixture.ownNode) && fixture.mesh.queries==1,
+              "inverse inertia real LOD-1 object graph and cache latch");
+        fixture.other.position={1,1,1}; fixture.otherNode.mass=2; fixture.otherNode.sleeping=true;
+        auto state=pointContactState(fixture.response);
+        state.depth=4; state.other=&fixture.other; state.point={3,4,5}; state.position={1,2,3};
+        state.speed={0,-1,0}; state.normal={0,1,0}; state.underwater=0.25f;
+        setPointContactState(fixture.response,state);
+        const auto old=exchangePointResponseTuning({0.01f,10,0});
+        fixture.response.solveImpulse(&fixture.ownNode);
+        exchangePointResponseTuning(old);
+        // ELF 08363A42..08363DCC: collision, water, depth reset, wake and impulse callback.
+        check(fixture.own.collisions==1 && fixture.own.collisionOther==&fixture.other &&
+              fixture.own.penetration.x==2 && fixture.ownNode.water==0.25f &&
+              pointContactState(fixture.response).depth==-1 && fixture.otherNode.wakes==1 &&
+              fixture.impulse.calls==1 && fixture.impulse.position.x==2 && fixture.impulse.position.y==3 &&
+              fixture.impulse.acceleration.y==5 && fixture.impulse.direction.y==-1 &&
+              fixture.impulse.depth==0 && fixture.impulse.ownMaterial==0 && fixture.impulse.otherMaterial==0,
+              "point response complete typed collision and impulse graph");
+        setPhysicsMotion(fixture.ownNode,{{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},true,false});
+        physicsUnderWater(fixture.ownNode)=0.25f;
+        // ELF 0835FF66 reads the real object's template class in the underwater arm.
+        // With zero speed/acceleration and dt zero, 0835FE5B..0835FF45 retains the origin.
+        fixture.ownNode.updatePositionalPhysics(0);
+        check(fixture.own.position.x==0 && fixture.own.position.y==0 && fixture.own.position.z==0,
+              "underwater integration has a real object and template");
+        Vec3 rotation{181,-181,360};
+        // ELF 082AC91C/082AC930: exactly one 360-degree correction on the chosen lane.
+        world::clipRotation(rotation,0); world::clipRotation(rotation,1); world::clipRotation(rotation,2);
+        check(rotation.x==-179 && rotation.y==179 && rotation.z==0,"rotor single-turn component wrap");
+    }
     {
         world::SimpleObjectTemplate simple;
         world::ParticleTemplate particle;
@@ -287,6 +338,71 @@ int main()
         cold.setEnabled(true); cold.solveImpulse(nullptr);
         check(responseSolveState(cold).pushLevel==3 && responseSolveState(cold).hardPush==0,
               "mesh response wraps and clamps push countdown without a contact");
+        const auto frictionTuning=exchangeResponseFrictionTuning({0.8f,1.2f,1,1,5,1,1,0,3,0,false});
+        exchangeResponseFrictionTuning(frictionTuning);
+        world::EngineTemplate engineTemplate;
+        engineTemplate.setEngineType(0xc0);
+        engineTemplate.m_numberOfGears=3;
+        engineTemplate.m_torque=1;
+        float* gears=engineGearSamples(engineTemplate);
+        float* torque=engineTorqueSamples(engineTemplate);
+        for (int i=0;i<102;++i) { gears[i]=0;torque[i]=0; }
+        gears[33]=torque[33]=1;gears[34]=torque[34]=2;
+        // ELF 082A5EFD..082A5F47 / 082A5F9A..082A5FD4: only the index spills.
+        check(bits(bf2x87::store(engineTemplate.getGearRatio(1)))==0x3faaaaabu &&
+              bits(bf2x87::store(engineTemplate.getTorque(0x1.555556p-2f)))==0x3faaaab3u,
+              "engine curve replay accesses and live interpolation");
+        world::CarEngine engine(&engineTemplate);
+        setResponseEngineState(engine,{0,0,0.5f,{0,0,0.5f},false,3,7});
+        // ELF 082A0727..082A072C multiplies the unspilled gear-one result by 1.2.
+        check(bits(engine.getGearRatio(0))==0x3fcccccdu && responseEngineState(engine).feedbackCount==7,
+              "car neutral curve return and feedback replay access");
+        torque[0]=2;engineTemplate.m_torque=3;engineTorqueClutch(engineTemplate)=1;
+        // ELF 082A0651..082A0659 selects zero for positive throttle in neutral.
+        check(engine.getCurrentTorque()==0,"car neutral positive throttle produces zero torque");
+        setResponseEngineState(engine,{1,0,0.5f,{0,0,0.5f},false,3,7});
+        // ELF 082A0601..082A0648 stores .5*.5 before multiplying the curve's six.
+        check(engine.getCurrentTorque()==1.5f,"car clutched torque factor store");
+        // ELF 082A069C stores the target; 082A06B4 divides by the current live ratio.
+        engine.setGearChange(0);
+        check(engine.getGearChange()==0 && carGearChangeRatio(engine)==1,"car gear-change live denominator");
+        auto control=engineControlState(engine);
+        control.running=true; control.timer=0.5f; control.accumulated=0.5f;
+        setEngineControlState(engine,control);
+        Vec3 accumulated{0,0,0.25f};
+        // ELF 082A3041..082A3071: .25*2.5*.5+.5 = .8125.
+        engine.accumulate(nullptr,accumulated,0.5f);
+        check(accumulated.z==0.8125f && engineControlState(engine).accumulated==0.8125f,
+              "engine persistent input accumulation");
+        // ELF 082A3335..082A336E: timer reaches zero, running clears, stop delay is .5.
+        engine.handleFrameUpdate(0.5f);
+        check(!engineControlState(engine).running && engineControlState(engine).timer==0 &&
+              engineControlState(engine).stopTimer==0.5f,"engine running timer stop state");
+        io::PlayerInput input{};
+        engine.handlePlayerInput(nullptr,input,0.5f,0);
+        check(responseEngineState(engine).throttle.x==0 && responseEngineState(engine).throttle.z==0,
+              "stopped engine clears mapped axes");
+        engineTemplate.setEngineType(0x20); engineTemplate.setMaxAngleOfAttack(0);
+        control=engineControlState(engine); control.angle=1;
+        setEngineControlState(engine,control);
+        // ELF 082A379F..082A375F: positive/zero divides to infinity then clamps to one.
+        check(engine.getEngineIntensity()==1,"engine intensity live quotient clamp");
+        engineTemplate.setEngineType(0xc0);
+        setResponseEngineState(engine,{1,0.5f,0.5f,{0,0,0.5f},false,0,0});
+        // ELF 0829F50B..0829F514: new-car RPM is multiplied by the .99 inertia.
+        engine.revDownEngine(0,0.5f);
+        check(responseEngineState(engine).input==0.495f,"new car RPM decay");
+        engine.Object::destroy(false);
+        auto countdown=responseSolveState(mesh);
+        countdown.first.active=countdown.second.active=2;
+        countdown.first.timer=countdown.second.timer=0.5f;
+        countdown.first.speedSq=countdown.second.speedSq=9;
+        setResponseSolveState(mesh,countdown);
+        mesh.updateEffect(std::numeric_limits<float>::quiet_NaN());
+        countdown=responseSolveState(mesh);
+        // ELF 0836E198..0836E1AC / 0836E1F3..0836E209: unordered expiry clears both records.
+        check(!countdown.first.active && !countdown.second.active && !countdown.first.speedSq &&
+              !countdown.second.speedSq,"mesh effect unordered expiry");
         world::SpringTemplate objectTemplate;
         world::PhysicsSpring spring(&objectTemplate,nullptr);
         setSpringState(spring,{{1,2,3},{4,5,6},7,8,9});
@@ -355,6 +471,7 @@ int main()
         RandomDistribution distribution{};
         ProjectileLifetimeFixture environment(0,distribution);
         MotionProbe node;
+        node.setObject(environment.get());
         // ELF 0x083612C3..0x083612D7 and 0x083765C3..0x083765D7: one final float store.
         const unsigned dragInputBits=0x3ccce093u;
         float dragInput; std::memcpy(&dragInput,&dragInputBits,sizeof(dragInput));
@@ -374,6 +491,7 @@ int main()
         forceInput(forceObject)=0.25f; forceDeadline(forceObject)=42;
         check(forceInput(forceObject)==0.25f && forceDeadline(forceObject)==42,
               "force input and deadline replay access");
+        forceObject.Object::destroy(false);
         physicsRotationalSpeed(node)={1,2,3}; physicsUnderWater(node)=0.375f;
         check(physicsRotationalSpeed(node).y==2 && physicsUnderWater(node)==0.375f,
               "raw rigid-body rotational speed and underwater replay access");
@@ -1260,6 +1378,7 @@ int main()
     (void)attached; (void)children; (void)recurse; (void)predicate;
     (void)minimumRadius; (void)transform;
     std::printf("retail seam access: %s\n", failures ? "FAIL" : "PASS");
+    eventManager=initialEvents;
     return failures ? 1 : 0;
 }
 #endif

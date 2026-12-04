@@ -4,6 +4,7 @@
 // have been read in both shipped ports.
 
 #include "Engine.h"
+#include <typeinfo>
 #include "../../../Physics/EngineArithmetic.h"
 #include "../../../Platform/X87Compat.h"
 
@@ -211,9 +212,14 @@ void Engine::handleUpdate(float dt, unsigned int flags)
                 m_template->getMaxAngleOfAttack(), m_template->getDefaultAngleOfAttack());
             attackSpeed = m_template->m_attackSpeed;
         }
+#if DEDICATED && !defined(_MSC_VER)
+        // ELF 082A13E4 -> 082A0BA6 stores the live map result in the angle field.
+        m_currentAngle=attackSpeed>0 ? bf2x87::store(mapWantedAngleToAngle(wantedAngle,dt,m_currentAngle,attackSpeed)) : wantedAngle;
+#else
         if (attackSpeed > 0.0f)
             wantedAngle = mapWantedAngleToAngle(wantedAngle, dt, m_currentAngle, attackSpeed);
         m_currentAngle = wantedAngle;
+#endif
         m_rotationInput.z = m_template->m_acceleration.z > 0.0f ? 1.0f : -1.0f;
     }
 
@@ -443,8 +449,17 @@ void Engine::updatePhysics(float dt)
                 float forceScalar = -dot3(forward, airFlow)
                                   * (std::fabs(m_currentAngle) + 1.0f)
                                   / m_template->m_noPropellerEffectAtSpeed;
+#if DEDICATED && !defined(_MSC_VER)
+                forceScalar=bf2x87::store(bf2x87::add(bf2x87::mul(forceIntoEngine(0),bf2x87::wide(m_currentAngle)),bf2x87::wide(forceScalar)));
+#else
                 forceScalar += forceIntoEngine(0.0f) * m_currentAngle;
+#endif
+#if DEDICATED && !defined(_MSC_VER)
+                // ELF 082A1E06..082A1E11 multiplies the live ST0 density.
+                forward.y=bf2x87::store(bf2x87::mul(getAirDensity(enginePosition.y),bf2x87::wide(forward.y)));
+#else
                 forward.y *= getAirDensity(enginePosition.y);
+#endif
 
                 const Vec3& positionalSpeed = physicsNode->getPositionalSpeed();
                 Vec3 horizontalSpeed = { positionalSpeed.x, 0.0f, positionalSpeed.z };
@@ -540,7 +555,12 @@ void Engine::updatePhysics(float dt)
                 Vec3 forward = {
                     engineTransform.m[8], engineTransform.m[9], engineTransform.m[10]
                 };
+#if DEDICATED && !defined(_MSC_VER)
+                // ELF 082A2430 spills density before querying speed.
+                const float density=bf2x87::store(getAirDensity(enginePosition.y));
+#else
                 const float density = getAirDensity(enginePosition.y);
+#endif
                 const float relativeInput = m_input
                     - density * dot3(physicsNode->getPositionalSpeed(), forward)
                     / m_template->m_noPropellerEffectAtSpeed;
@@ -552,7 +572,14 @@ void Engine::updatePhysics(float dt)
                 forward.x = updatedTransform.m[8];
                 forward.y = updatedTransform.m[9];
                 forward.z = updatedTransform.m[10];
+#if DEDICATED && !defined(_MSC_VER)
+                // ELF 082A253D..082A2584: ratio*scalar stays live into each lane.
+                const auto amount=bf2x87::mul(typeid(*this)==typeid(Engine) ? getCurrentRatioLive() : bf2x87::wide(getCurrentRatio()),bf2x87::wide(scalar));
+                Vec3 force{bf2x87::store(bf2x87::mul(bf2x87::wide(forward.x),amount)),
+                    bf2x87::store(bf2x87::mul(bf2x87::wide(forward.y),amount)),bf2x87::store(bf2x87::mul(amount,bf2x87::wide(forward.z)))};
+#else
                 Vec3 force = scaled(forward, getCurrentRatio() * scalar);
+#endif
                 IPlayerControlObject* const pco = findParentPlayerControlObject(this);
                 if (pco && pco->getIsSprinting())
                     force = scaled(force, pco->getSprintFactor());
@@ -614,11 +641,11 @@ void Engine::updatePhysics(float dt)
 }
 
 // 1 - clamp(height / airDensityZeroAtHeight, 0, 1); a negative ratio -> 1.
-float Engine::getAirDensity(float height) const
+LiveScalar Engine::getAirDensity(float height) const
 {
 #if DEDICATED && !defined(_MSC_VER)
-    return bf2x87::store(engine_arithmetic::airDensity(height,
-        bf2x87::wide(static_cast<IPhysicsSystem*>(basicPhysicsSystem)->getAirDensityZeroAtHeight())));
+    return engine_arithmetic::airDensity(height,
+        bf2x87::wide(static_cast<IPhysicsSystem*>(basicPhysicsSystem)->getAirDensityZeroAtHeight()));
 #else
     const float zeroAt = static_cast<IPhysicsSystem*>(basicPhysicsSystem)->getAirDensityZeroAtHeight();   // +0x30
     const float ratio = height / zeroAt;
@@ -631,8 +658,21 @@ float Engine::getAirDensity(float height) const
 // v = |input| * 0.1 + |arg + input| * (arg + input); the absolute transform's
 // forward row (m[8..10]) scaled by v goes through feedbackLoop with the row itself; the answer is
 // getCurrentRatio() * v.
-float Engine::forceIntoEngine(float input)
+LiveScalar Engine::forceIntoEngine(float input)
 {
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 082A1730..082A17DA: the sum and force scale stay live through vector stores.
+    using namespace engine_arithmetic;
+    const float argument=store(wide(input));
+    const Mat4& t=getAbsoluteTransformation();
+    const Real sum=add(wide(argument),wide(m_input));
+    const Real scale=add(mul(bf2x87::abs(sum),sum),mul(wide(std::fabs(m_input)),wide(0.1f)));
+    Vec3 forward{t.m[8],t.m[9],t.m[10]};
+    const Vec3 force{store(mul(wide(t.m[8]),scale)),store(mul(wide(t.m[9]),scale)),store(mul(wide(t.m[10]),scale))};
+    const float saved=store(scale);
+    feedbackLoop(force,forward);
+    return mul(typeid(*this)==typeid(Engine) ? getCurrentRatioLive() : wide(getCurrentRatio()),wide(saved));
+#else
     const Mat4& t = getAbsoluteTransformation();                                     // vslot +0x84
     const float sum = input + m_input;                                               // +0x1C4
     const float v = std::fabs(m_input) * 0.1f + std::fabs(sum) * sum;
@@ -640,11 +680,35 @@ float Engine::forceIntoEngine(float input)
     Vec3 force;   force.x = t.m[8] * v; force.y = t.m[9] * v; force.z = t.m[10] * v;
     feedbackLoop(force, forward);
     return getCurrentRatio() * v;                                                    // vslot +0x1BC
+#endif
 }
 
 
-float Engine::getCurrentRatio() const   { return 3.5f * m_template->m_differential / m_template->getGearRatio(m_gear); }   // +0x3CC +0x1E8
-float Engine::getCurrentTorque() const  { return m_template->getTorque(m_input); }
+float Engine::getCurrentRatio() const
+{
+#if DEDICATED && !defined(_MSC_VER)
+    return bf2x87::store(getCurrentRatioLive());
+#else
+    return 3.5f * m_template->m_differential / m_template->getGearRatio(m_gear);
+#endif
+}
+#if DEDICATED && !defined(_MSC_VER)
+bf2x87::Real Engine::getCurrentRatioLive() const
+{
+    using namespace engine_arithmetic;
+    // ELF 082A2660..082A269E spills the numerator before calling the gear curve.
+    const float numerator=store(mul(wide(3.5f),wide(m_template->m_differential)));
+    return div(wide(numerator),gearCurve(m_gear,m_template->m_numberOfGears,m_template->m_distributionB.m_samples));
+}
+#endif
+float Engine::getCurrentTorque() const
+{
+#if DEDICATED && !defined(_MSC_VER)
+    return bf2x87::store(m_template->getTorque(m_input));
+#else
+    return m_template->getTorque(m_input);
+#endif
+}
 
 void Engine::debugDraw() {}
 
@@ -660,6 +724,45 @@ void Engine::resetTrackFriction()
 // Engine flags select clamping and extreme-value or running-mean accumulation. force is passed by value.
 void Engine::feedbackLoop(Vec3 force, const Vec3& direction)
 {
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 082A1510..082A16E6; scalars crossing virtual calls spill explicitly.
+    using namespace engine_arithmetic;
+    const float along=store(add(add(mul(wide(direction.y),wide(force.y)),mul(wide(direction.x),wide(force.x))),
+        mul(wide(direction.z),wide(force.z))));
+    const float scaled=store(mul(typeid(*this)==typeid(Engine) ? getCurrentRatioLive() : wide(getCurrentRatio()),wide(along)));
+    float ratio=store(div(wide(scaled),getCurrentTorqueLive()));
+    if (m_template->getEngineType()&2) {
+        const bool high=greater(wide(ratio),wide(1));
+        const bool low=less(wide(ratio),wide(-1));
+        if (high || low) {
+            const Real selected=high ? wide(1) : wide(-1);
+            const Real k=div(selected,wide(ratio));
+            force={store(mul(wide(force.x),k)),store(mul(wide(force.y),k)),store(mul(k,wide(force.z)))};
+            ratio=store(selected);
+        }
+    }
+    if (m_template->getEngineType()&4) {
+        if (less(wide(m_input),wide(0)) ? greater(wide(ratio),wide(m_float1C8)) : greater(wide(m_float1C8),wide(ratio)))
+            m_float1C8=ratio;
+    } else {
+        const Real n=wide(m_float1D0);
+        Real result;
+        if (greater(wide(100),n)) {
+            const Real total=mul(add(mul(wide(m_float1C8),n),wide(ratio)),wide(0.99f));
+            const Real next=add(n,wide(1));
+            m_float1D0=store(next);
+            result=div(total,next);
+        } else result=mul(wide(0.99f),wide(m_float1C8));
+        m_float1C8=store(result);
+        if (less(wide(std::fabs(m_float1C8)),wide(0.001f))) m_float1C8=0;
+    }
+    if (m_template->getEngineType()&0x20) {
+        Real v=wide(m_float1C8);
+        if (less(v,wide(-1.25f))) v=wide(-1.25f);
+        else if (greater(v,wide(1.25f))) v=wide(1.25f);
+        m_float1C8=store(v);
+    }
+#else
     const float along = direction.y * force.y + direction.x * force.x + direction.z * force.z;
     float ratio = getCurrentRatio() * along / getCurrentTorque();
     const int type = m_template->getEngineType();                                    // +0x144
@@ -725,6 +828,7 @@ void Engine::feedbackLoop(Vec3 force, const Vec3& direction)
         }
         m_float1C8 = clamped;
     }
+#endif
 }
 
 // BF2.exe 0x00680150.
@@ -746,11 +850,21 @@ void Engine::setTrackHasContact(float side)
 }
 
 // the forward row's y (m[9]) smoothed into m_slope by the phy-engine-slope var.
-float Engine::getSlope()
+LiveScalar Engine::getSlope()
 {
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 082A2750..082A2787 writes a float cache and returns the live sum.
+    using namespace engine_arithmetic;
+    const Mat4& t=getAbsoluteTransformation();
+    const Real old=wide(m_slope);
+    const Real next=add(mul(sub(wide(t.m[9]),old),wide(*g_phyEngineSlope)),old);
+    m_slope=store(next);
+    return next;
+#else
     const Mat4& t = getAbsoluteTransformation();                                     // vslot +0x84
     m_slope = m_slope + (t.m[9] - m_slope) * *g_phyEngineSlope;
     return m_slope;
+#endif
 }
 
 } // namespace world

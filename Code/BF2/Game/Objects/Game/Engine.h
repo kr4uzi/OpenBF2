@@ -23,12 +23,16 @@ public:
     virtual float getCurrentRatio() const;                                  // (+0x1BC)
 
     void  feedbackLoop(Vec3 force, const Vec3& direction);
-    float getAirDensity(float height) const;
-    float forceIntoEngine(float input);
+    LiveScalar getAirDensity(float height) const;
+    LiveScalar forceIntoEngine(float input);
     void  debugDraw();
     void  resetTrackFriction();
     void  setTrackHasContact(float side);
-    float getSlope();
+    LiveScalar getSlope();
+#if DEDICATED && !defined(_MSC_VER)
+    // Exact native Engine implementation of the live virtual return.
+    bf2x87::Real getCurrentRatioLive() const;
+#endif
 
     friend class ResponsePhysics;               // addFriction's tracked arm: the +0x210 / +0x214 friction mean
 

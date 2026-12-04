@@ -5,6 +5,7 @@
 
 #include "ResponsePhysicsManager.h"
 #include "../Platform/X87Compat.h"
+#include "SoldierResolutionArithmetic.h"
 
 #include <string.h>
 
@@ -844,22 +845,37 @@ void ResponsePhysicsManager::checkSoldierObjectVsObjects(float dt, IObject* obj)
             const Vec3& otherVelocity = otherRootNode
                 ? otherRootNode->getLinearIntegrationVelocity()
                 : Vec3::getZero();
+#if DEDICATED && !defined(_MSC_VER)
+            const float reachSq=soldier_resolution_arithmetic::reachSquared(
+                myVelocity,otherVelocity,radius,otherRadius,dt);
+#else
             const float vx = myVelocity.x - otherVelocity.x;
             const float vy = myVelocity.y - otherVelocity.y;
             const float vz = myVelocity.z - otherVelocity.z;
             const float reach = radius + otherRadius
                               - sqrtf(vz * vz + vy * vy + vx * vx) * dt;
             const float reachSq = reach * reach;
+#endif
 
             const Vec3& otherPosition = other->getAbsolutePosition();
+#if DEDICATED && !defined(_MSC_VER)
+            if (bf2x87::greater(drag_arithmetic::squared(
+                    soldier_contact_arithmetic::difference(position,otherPosition)),bf2x87::wide(reachSq)))
+                continue;
+#else
             const float dx = position.x - otherPosition.x;
             const float dy = position.y - otherPosition.y;
             const float dz = position.z - otherPosition.z;
             if (!(dz * dz + dy * dy + dx * dx <= reachSq))
                 continue;
+#endif
 
             bool inside = true;
+#if DEDICATED && !defined(_MSC_VER)
+            if (s_useBoxPrefilter == 1 && otherRadius > radius)
+#else
             if (s_useBoxPrefilter == 1 && !(otherRadius <= radius))
+#endif
             {
                 // This virtual-call order is visible in both ports.
                 const Mat4& otherInv = other->getInvAbsoluteTransformation();

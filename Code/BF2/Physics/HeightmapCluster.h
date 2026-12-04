@@ -67,7 +67,7 @@ public:
     virtual float getWorldScaledHeightInWorldCoords(const Vec3& p) const    = 0;
     virtual void  getNormalInWorldCoords(float x, float z, Vec3& normal) const = 0;
     virtual void  getNormalInWorldCoords(const Vec3& p, Vec3& normal) const    = 0;
-    virtual float getHeightAndNormalInWorldCoords(float x, float z, Vec3& normal,
+    virtual TerrainContactHeight getHeightAndNormalInWorldCoords(float x, float z, Vec3& normal,
                                                   unsigned char& material) const = 0;
     virtual bool  getTriangleAndNormalAndMaterialInWorldCoords(
                       float x, float z, Vec3& normal, Vec3& v0, Vec3& v1,
@@ -133,7 +133,7 @@ public:
     virtual float getWorldScaledHeightInWorldCoords(const Vec3& p) const;
     virtual void  getNormalInWorldCoords(float x, float z, Vec3& normal) const;
     virtual void  getNormalInWorldCoords(const Vec3& p, Vec3& normal) const;
-    virtual float getHeightAndNormalInWorldCoords(float x, float z, Vec3& normal,
+    virtual TerrainContactHeight getHeightAndNormalInWorldCoords(float x, float z, Vec3& normal,
                                                   unsigned char& material) const;
     virtual bool  getTriangleAndNormalAndMaterialInWorldCoords(
                       float x, float z, Vec3& normal, Vec3& v0, Vec3& v1,

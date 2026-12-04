@@ -20,6 +20,7 @@ set(retail_seam_names
     point_response_state
     response_state
     spring_state
+    wing_state
     object_flags
     map_list
     object_environment
@@ -45,9 +46,51 @@ if(UNIX)
 endif()
 
 # [TEMP] [CHOSEN, not recovered] Soldier/rotation replay archives and instruction checks.
+# [TEMP] [CHOSEN, not recovered] Terrain contact and collision-resolution checks.
+if(UNIX)
+    add_executable(bf2_soldier_resolution_arithmetic_check EXCLUDE_FROM_ALL ../soldier_resolution_arithmetic_runtime.cpp)
+    bf2_configure_cpp_target(bf2_soldier_resolution_arithmetic_check)
+    bf2_set_platform_compat(bf2_soldier_resolution_arithmetic_check)
+    bf2_set_image(bf2_soldier_resolution_arithmetic_check 1)
+    foreach(name terrain_contact_state soldier_resolution_state rotation_sound_state rotation_axis_state)
+        add_library(bf2_retail_seam_${name} STATIC EXCLUDE_FROM_ALL ${name}.cpp)
+        list(APPEND retail_seam_targets bf2_retail_seam_${name})
+        foreach(property COMPILE_DEFINITIONS COMPILE_OPTIONS COMPILE_FEATURES INCLUDE_DIRECTORIES)
+            set_property(TARGET bf2_retail_seam_${name} PROPERTY ${property}
+                $<TARGET_PROPERTY:bf2_engine_objects,${property}>)
+        endforeach()
+        target_link_libraries(bf2_retail_seam_${name} PUBLIC bf2_recovered)
+        if(APPLE)
+            target_link_options(bf2_retail_seam_${name} INTERFACE -Wl,-dead_strip)
+        else()
+            target_link_options(bf2_retail_seam_${name} INTERFACE -Wl,--gc-sections)
+        endif()
+    endforeach()
+    add_executable(bf2_terrain_contact_fixture_check EXCLUDE_FROM_ALL terrain_contact_fixture.cpp
+        "${bf2_tool_objects_entry}" ${bf2_voipserver_only_sources})
+    bf2_configure_cpp_target(bf2_terrain_contact_fixture_check)
+    bf2_set_platform_compat(bf2_terrain_contact_fixture_check)
+    bf2_set_image(bf2_terrain_contact_fixture_check 1)
+    target_compile_definitions(bf2_terrain_contact_fixture_check PRIVATE BF2_MEMORY_BUILD)
+    target_link_libraries(bf2_terrain_contact_fixture_check PRIVATE bf2_retail_seam_terrain_contact_state
+        bf2_retail_seam_soldier_resolution_state bf2_recovered dice_py Threads::Threads ${CMAKE_DL_LIBS} ${CURSES_LIBRARIES})
+    if(APPLE)
+        target_link_options(bf2_terrain_contact_fixture_check PRIVATE -Wl,-dead_strip)
+    else()
+        target_link_options(bf2_terrain_contact_fixture_check PRIVATE -Wl,--gc-sections)
+    endif()
+endif()
 set(soldier_replay_names soldier_node_state soldier_contact_state soldier_movement_state
     soldier_animation_state rotation_limits_state parachute_state)
 set(soldier_replay_targets)
+# [TEMP] [CHOSEN, not recovered] Collision replay access and independent x87 oracles.
+list(APPEND soldier_replay_names soldier_collision_state soldier_tick_state)
+if(UNIX)
+    add_executable(bf2_soldier_contact_arithmetic_check EXCLUDE_FROM_ALL ../soldier_contact_arithmetic_runtime.cpp)
+    bf2_configure_cpp_target(bf2_soldier_contact_arithmetic_check)
+    bf2_set_platform_compat(bf2_soldier_contact_arithmetic_check)
+    bf2_set_image(bf2_soldier_contact_arithmetic_check 1)
+endif()
 foreach(name IN LISTS soldier_replay_names)
     set(target bf2_retail_seam_${name})
     add_library(${target} STATIC EXCLUDE_FROM_ALL ${name}.cpp)
@@ -153,7 +196,7 @@ add_dependencies(bf2_retail_seams bf2_retail_sampler_fixture)
 add_library(bf2_retail_component_fixture STATIC EXCLUDE_FROM_ALL
     ammo_state.cpp weapon_heat.cpp target_state.cpp soldier_deviation_state.cpp multi_fire_state.cpp
     weapon_recoil_state.cpp follow_state.cpp thrown_state.cpp detonation_state.cpp spawn_height.cpp component_callbacks.cpp
-    movement_state.cpp force_state.cpp)
+    movement_state.cpp force_state.cpp response_fixture.cpp)
 foreach(property COMPILE_DEFINITIONS COMPILE_OPTIONS COMPILE_FEATURES INCLUDE_DIRECTORIES)
     set_property(TARGET bf2_retail_component_fixture PROPERTY ${property}
         $<TARGET_PROPERTY:bf2_engine_objects,${property}>)
@@ -180,6 +223,21 @@ if(UNIX)
     bf2_set_platform_compat(bf2_per_tick_arithmetic_check)
     bf2_set_image(bf2_per_tick_arithmetic_check 1)
     target_link_libraries(bf2_per_tick_arithmetic_check PRIVATE bf2_recovered)
+    add_executable(bf2_response_arithmetic_check EXCLUDE_FROM_ALL ../response_arithmetic_runtime.cpp)
+    bf2_configure_cpp_target(bf2_response_arithmetic_check)
+    bf2_set_platform_compat(bf2_response_arithmetic_check)
+    bf2_set_image(bf2_response_arithmetic_check 1)
+    foreach(image server aidll)
+        set(target bf2_${image}_math_check)
+        add_executable(${target} EXCLUDE_FROM_ALL ../math_image_runtime.cpp
+            ../../BF2/Math/Mat4.cpp ../../BF2/Math/Vec3.cpp)
+        bf2_configure_cpp_target(${target})
+        bf2_set_platform_compat(${target})
+        bf2_set_image(${target} 1)
+        if(image STREQUAL "aidll")
+            target_compile_definitions(${target} PRIVATE BF2_IMAGE_AIDLL=1)
+        endif()
+    endforeach()
 endif()
 
 if(UNIX)

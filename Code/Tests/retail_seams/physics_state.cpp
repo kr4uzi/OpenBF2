@@ -32,6 +32,9 @@ RETAIL_MEMBER(MotionEnabled, StaticPhysicsNode, bool, m_enabled)
 RETAIL_MEMBER(MotionPlatform, PhysicsNode, bool, m_isPlatformPhysics)
 RETAIL_MEMBER(MotionRotationalSpeed, PhysicsNode, Vec3, m_rotationalSpeed)
 RETAIL_MEMBER(MotionUnderWater, PointPhysicsNode, float, m_underWater)
+RETAIL_MEMBER(FixToParent, PhysicsNode, bool, m_fixToParent)
+RETAIL_MEMBER(InertiaValid, PhysicsNode, bool, m_inverseInertiaValid)
+RETAIL_MEMBER(InertiaCache, PhysicsNode, Vec3, m_inverseInertia)
 RETAIL_MEMBER(HistoryOldPosition, PhysicsNode, Vec3, m_oldPosition)
 RETAIL_MEMBER(HistoryLinearSum, PhysicsNode, Vec3, m_vec1A0)
 RETAIL_MEMBER(HistoryAngularSum, PhysicsNode, Vec3, m_vec154)
@@ -53,6 +56,10 @@ RotationObserver exchangeRotationObserver(RotationObserver observer)
 }
 Vec3& physicsRotationalSpeed(PhysicsNode& node) { return node.*member(MotionRotationalSpeed{}); }
 float& physicsUnderWater(PhysicsNode& node) { return node.*member(MotionUnderWater{}); }
+void setPhysicsFixToParent(PhysicsNode& node,bool value) { node.*member(FixToParent{})=value; }
+void setInverseInertiaCache(PhysicsNode& node,bool valid,const Vec3& value)
+{ node.*member(InertiaValid{})=valid; node.*member(InertiaCache{})=value; }
+bool inverseInertiaCacheValid(const PhysicsNode& node) { return node.*member(InertiaValid{}); }
 AngularTuning exchangeAngularTuning(const AngularTuning& state)
 {
     AngularTuning previous{*g_rotDamping, *g_rotDampingWater, *g_inertiaScale};

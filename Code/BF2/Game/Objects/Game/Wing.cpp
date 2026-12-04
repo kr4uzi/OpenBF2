@@ -125,13 +125,19 @@ void Wing::handleUpdate(float deltaTime, unsigned int)
 }
 
 // BF2.exe 0x006844F0.
-float Wing::calculateNeutralLift(const Vec3& airflow, float pitchDegrees, float scale)
+LiveScalar Wing::calculateNeutralLift(const Vec3& airflow, float pitchDegrees, float scale)
 {
     Mat4 frame = Mat4::getIdentity();
 
     float angle = pitchDegrees;
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 082AEB98..082AEC32 leaves unordered pitch unchanged.
+    if (angle < -360.0f) angle=-360.0f;
+    else if (angle > 360.0f) angle=360.0f;
+#else
     if (!(angle >= -360.0f))    angle = -360.0f;
     else if (angle > 360.0f)    angle = 360.0f;
+#endif
 
     Mat4 pitch = Mat4::getIdentity();
     setRotateXDeg(pitch, angle);

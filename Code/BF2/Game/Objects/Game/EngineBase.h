@@ -6,6 +6,7 @@
 
 #include "RotationalBundle.h"
 #include "../../../Core/WeakPtr.h"
+#include "../../../Physics/LiveScalar.h"
 
 namespace dice {
 namespace hfe {
@@ -44,10 +45,15 @@ public:
     void  updateEngineSound();
     float getEngineIntensity();
     float mapInputToWantedAngle(float, float, float);
-    float mapWantedAngleToAngle(float, float, float, float);
+    LiveScalar mapWantedAngleToAngle(float, float, float, float);
     void  accumulate(IPlayer*, Vec3&, float);
-    float getCurrentDifferentialRPM(float relativeX) const;
+    LiveScalar getCurrentDifferentialRPM(float relativeX) const;
     static void initSoundTemplates(EngineTemplate* objectTemplate);
+#if DEDICATED && !defined(_MSC_VER)
+    // Native exact-class carriers; unknown overrides retain the virtual API.
+    bf2x87::Real getGearRatioLive(int gear) const;
+    bf2x87::Real getCurrentTorqueLive() const;
+#endif
 
     // A driven wheel's suspension node reads the gear, the sound input and +0x1DC straight out of
     // its engine every tick (PhysicsSpring::updatePhysics' differential branch) - the same

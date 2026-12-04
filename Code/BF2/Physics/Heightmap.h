@@ -12,6 +12,7 @@
 
 #include "../Core/IBase.h"
 #include "../Math/Vec3.h"
+#include "TerrainContactArithmetic.h"
 
 namespace dice {
 namespace hfe {
@@ -91,9 +92,9 @@ public:
     virtual float getWorldScaledHeightInWorldCoords(const Vec3& p) const           = 0;
 
     // Combined queries, ELF slots 45-49. The API is shaped to avoid re-walking the grid.
-    virtual float getHeightAndNormalInLocalCoords(float x, float z, Vec3& normal,
+    virtual TerrainContactHeight getHeightAndNormalInLocalCoords(float x, float z, Vec3& normal,
                                                   unsigned char& material) const   = 0;
-    virtual float getHeightAndNormalInWorldCoords(float x, float z, Vec3& normal,
+    virtual TerrainContactHeight getHeightAndNormalInWorldCoords(float x, float z, Vec3& normal,
                                                   unsigned char& material) const   = 0;
     // The first Vec3 is the normal. These tile queries return void; the cluster wrappers return
     // a separate bool indicating whether they found a tile (ELF 0x83857C0 / 0x8385840).
@@ -204,9 +205,9 @@ public:
     virtual float getWorldScaledHeightInWorldCoords(float x, float z) const;      // 66 B  recovered
     virtual float getWorldScaledHeightInWorldCoords(const Vec3& p) const;         // 46 B  recovered
 
-    virtual float getHeightAndNormalInLocalCoords(float x, float z, Vec3& normal,
+    virtual TerrainContactHeight getHeightAndNormalInLocalCoords(float x, float z, Vec3& normal,
                                                   unsigned char& material) const; // 1,037 B - written
-    virtual float getHeightAndNormalInWorldCoords(float x, float z, Vec3& normal,
+    virtual TerrainContactHeight getHeightAndNormalInWorldCoords(float x, float z, Vec3& normal,
                                                   unsigned char& material) const; // 84 B  - written
     // ELF 0x8384160 / PE 0x6AB250: normalize the two X blends, then the Z blend.
     void getPhongInterpolation(float x, float z, Vec3& normal) const;

@@ -10,3 +10,4 @@ float exchangeSoldierSpringMinimum(float value)
 void soldierSpring(float stiffness,float& displacement,float dt)
 { dice::hfe::world::applySpringFunction(stiffness,displacement,dt); }
 }
+#include "soldier_animation_callbacks.inc"

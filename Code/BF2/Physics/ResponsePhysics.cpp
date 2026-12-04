@@ -4,6 +4,10 @@
 #include "ResponsePhysics.h"
 #include "MomentArithmetic.h"
 #include "ResponseArithmetic.h"
+#include "EngineArithmetic.h"
+#include "LiveScalar.h"
+#include "../Game/Objects/Game/CarEngine.h"
+#include <typeinfo>
 
 #include <float.h>
 #include <math.h>
@@ -146,6 +150,17 @@ const Vec3& ResponsePhysics::getPositionalAdjusts() const     { return m_positio
 // the two countdowns - faster (4x) while there are no contacts.
 void ResponsePhysics::updateEffect(float dt)
 {
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0x0836E150..0x0836E229 compares the unspilled countdown, including unordered.
+    using namespace bf2x87;
+    for (EffectRecord* record : {&m_effect0,&m_effect1}) {
+        if (!greater(wide(record->timer),wide(0))) continue;
+        const Real step=m_contacts.empty() ? mul(wide(dt),wide(4)) : wide(dt);
+        const Real next=sub(wide(record->timer),step);
+        record->timer=store(next);
+        if (!greater(next,wide(0))) { record->speedSq=0; record->active=0; }
+    }
+#else
     if (m_effect0.timer > 0.0f)
     {
         const float t = m_effect0.timer - (m_contacts.empty() ? dt * 4.0f : dt);
@@ -166,6 +181,7 @@ void ResponsePhysics::updateEffect(float dt)
             m_effect1.active = 0;
         }
     }
+#endif
 }
 
 // Spawns a contact effect only on the client, aligning its Y axis to the contact normal when possible.
@@ -574,13 +590,27 @@ void ResponsePhysics::addEffect(int ownMaterial, int otherMaterial, Vec3 speed, 
         record = &m_effect0;
     }
     const unsigned int raw = Rand.getRaw();
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0836E355..0836E372 / 0836E4E4..0836E501: CVTSI2SS, then live multiply/add.
+    using namespace bf2x87;
+    record->timer=store(add(mul(wide(static_cast<float>(static_cast<int>(((raw>>7)|1u)+1u))),
+        wide(0.000000059604645f)),wide(0.5f)));
+#else
     record->timer = static_cast<float>(static_cast<int>(((raw >> 7) | 1u) + 1u)) * 0.000000059604645f + 0.5f;
+#endif
     record->position = point;
     record->normal = normal;
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0836E3B1..0836E3EE: FSQRT and reciprocal stay live through the lane products.
+    const Real inverse=div(wide(1),response_arithmetic::root(wide(speedSq)));
+    record->direction={store(mul(wide(speed.x),inverse)),store(mul(wide(speed.y),inverse)),
+        store(mul(inverse,wide(speed.z)))};
+#else
     const float inv = 1.0f / sqrtf(speedSq);
     record->direction.x = speed.x * inv;
     record->direction.y = speed.y * inv;
     record->direction.z = inv * speed.z;
+#endif
 }
 
 // Collects hull terrain/water contacts, updates submersion and applies root-body buoyancy.
@@ -590,6 +620,9 @@ void ResponsePhysics::addEffect(int ownMaterial, int otherMaterial, Vec3 speed, 
 // Function-static scratch transforms make this path non-reentrant.
 void ResponsePhysics::checkVsTerrain(float /*dt*/)
 {
+#if DEDICATED && !defined(_MSC_VER)
+#include "ResponseTerrainCollision.inl"
+#else
     typedef object_detail::LayoutAccess L;
 
     if (!m_enabled)
@@ -875,6 +908,7 @@ void ResponsePhysics::checkVsTerrain(float /*dt*/)
     // 8.
     m_isIntersectingTerrain = intersecting;
     m_intersectingTerrainPoint = adjustMean;
+#endif
 }
 
 // Applies accumulated contacts and positional correction, then clears the contact state.
@@ -1396,6 +1430,9 @@ inline float collisionClampedShare(float share)
 void ResponsePhysics::checkObjectVsObject(IObject* object, IObject* other, float dt,
                                           bool treePassOnly)
 {
+#if DEDICATED && !defined(_MSC_VER)
+#include "ResponseObjectCollision.inl"
+#else
     typedef object_detail::LayoutAccess L;
 
     if (!m_enabled)
@@ -2058,12 +2095,16 @@ void ResponsePhysics::checkObjectVsObject(IObject* object, IObject* other, float
             }
         }
     }
+#endif
 }
 
 // Returns signed friction from slip magnitude: linear rise to one at peakAt, then
 // a fall toward minDynamic at slip one, floored at minDynamic.
-float frictionCurve(float slip, float peakAt, float minDynamic)
+LiveScalar frictionCurve(float slip, float peakAt, float minDynamic)
 {
+#if DEDICATED && !defined(_MSC_VER)
+    return response_arithmetic::frictionCurveExtended(slip,peakAt,minDynamic);
+#else
     float sign = 1.0f;
     if (!(slip > 0.0f))
     {
@@ -2084,17 +2125,23 @@ float frictionCurve(float slip, float peakAt, float minDynamic)
         value = magnitude / peakAt;
     }
     return value * sign;
+#endif
 }
 
 // Returns wheel torque from gravity projected onto the contact plane and forward axis,
 // scaled by radius and massTerm.
-float computeSlopeTorque(const Vec3& normal, const Vec3& forward, float radius, float massTerm)
+LiveScalar computeSlopeTorque(const Vec3& normal, const Vec3& forward, float radius, float massTerm)
 {
+#if DEDICATED && !defined(_MSC_VER)
+    return response_arithmetic::slopeTorqueExtended(normal,forward,radius,massTerm,
+        bf2x87::wide(static_cast<IPhysicsSystem*>(basicPhysicsSystem)->getGravity()));
+#else
     const float zero = 0.0f;
     const float g = static_cast<IPhysicsSystem*>(basicPhysicsSystem)->getGravity() * massTerm;
     const float along = g * normal.y + normal.x * zero + normal.z * zero;
     return ((g - normal.y * along) * forward.y + (zero - normal.x * along) * forward.x
             + (zero - normal.z * along) * forward.z) * radius;
+#endif
 }
 
 // world::addTorque(float, float) - 0x836B490, 11 B.
@@ -2106,8 +2153,11 @@ float addTorque(float a, float b)
 // world::computeWheelSpeed(spin, torque, frictionTorque, inertia, dt) - 0x836B3C0, 90 B, read in
 // full. One Euler step of the wheel's angular speed under the drive torque, then the friction
 // torque taken off the magnitude (never past zero), sign preserved.
-float computeWheelSpeed(float spin, float torque, float frictionTorque, float inertia, float dt)
+LiveScalar computeWheelSpeed(float spin, float torque, float frictionTorque, float inertia, float dt)
 {
+#if DEDICATED && !defined(_MSC_VER)
+    return response_arithmetic::wheelSpeedExtended(spin,bf2x87::wide(torque),frictionTorque,inertia,dt);
+#else
     float sign = 1.0f;
     const float next = torque / inertia * dt + spin;
     if (next <= 0.0f)
@@ -2120,6 +2170,7 @@ float computeWheelSpeed(float spin, float torque, float frictionTorque, float in
     if (magnitude <= 0.0f)
         magnitude = 0.0f;
     return magnitude * sign;
+#endif
 }
 
 // Computes tyre friction along wheel forward/right axes, with optional normalized slip and driven-wheel scaling.
@@ -2129,6 +2180,37 @@ void ResponsePhysics::computeFriction(Vec3* out, float* outLong, float* outLat,
                                       const Vec3& relativeSpeed, float forwardSpeed,
                                       const Vec3& forward, const Vec3& right, bool drive)
 {
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0x0836B130..0x0836B3BF. Power/longitudinal force spill; lateral force stays live.
+    using namespace response_arithmetic;
+    const Real ny=less(wide(m_averageNormal.y),wide(0)) ? wide(0) : wide(m_averageNormal.y);
+    float power=store(ny);
+    for (int i=s_normalPowerExtra;i>0;--i) power=store(mul(wide(power),ny));
+    const Vec3 savedForward=forward;
+    const Vec3 savedSpeed=relativeSpeed;
+    Real longitudinal=add(add(mul(wide(forward.y),wide(relativeSpeed.y)),
+        mul(wide(forward.x),wide(relativeSpeed.x))),mul(wide(forward.z),wide(relativeSpeed.z)));
+    if (s_normaliseSlipBySpeed==1 && std::fabs(forwardSpeed)>1)
+        longitudinal=div(longitudinal,wide(std::fabs(forwardSpeed)));
+    const float longMod=engineTemplate->m_newCar2WheelLongFrictionMod;
+    const float longDrive=engineTemplate->m_newCar2WheelLongDriveFrictionMod;
+    float longForce=store(mul(frictionCurveExtended(
+        store(mul(longitudinal,wide(engineTemplate->m_newCar2WheelLongScale))),
+        engineTemplate->m_newCar2WheelLongPeakAt,engineTemplate->m_newCar2WheelLongMinDynamicFriction),wide(longMod)));
+    const float latMod=engineTemplate->m_newCar2WheelLatFrictionMod;
+    const float latDrive=engineTemplate->m_newCar2WheelLatDriveFrictionMod;
+    const Vec3 savedRight=right;
+    const Real lateral=add(add(mul(wide(savedSpeed.y),wide(right.y)),
+        mul(wide(savedSpeed.x),wide(right.x))),mul(wide(savedSpeed.z),wide(right.z)));
+    Real latForce=mul(frictionCurveExtended(store(mul(lateral,wide(engineTemplate->m_newCar2WheelLatScale))),
+        engineTemplate->m_newCar2WheelLatPeakAt,engineTemplate->m_newCar2WheelLatMinDynamicFriction),wide(latMod));
+    if (drive) { latForce=mul(latForce,wide(latDrive)); longForce=store(mul(wide(longForce),wide(longDrive))); }
+    const Real scale=mul(mul(wide(power),wide(m_averageFriction)),wide(s_frictionForceScale));
+    const auto lane=[&](float f,float r) { return store(mul(add(mul(wide(f),wide(longForce)),mul(wide(r),latForce)),scale)); };
+    *out={lane(savedForward.x,savedRight.x),lane(savedForward.y,savedRight.y),lane(savedForward.z,savedRight.z)};
+    if (outLong) *outLong=longForce;
+    if (outLat) *outLat=store(latForce);
+#else
     float ny = 0.0f;
     if (m_averageNormal.y >= 0.0f)
         ny = m_averageNormal.y;
@@ -2165,6 +2247,7 @@ void ResponsePhysics::computeFriction(Vec3* out, float* outLong, float* outLat,
         *outLong = longForce;
     if (outLat)
         *outLat = latForce;
+#endif
 }
 
 // Applies spring-wheel traction and rolling resistance to the root physics node.
@@ -2286,15 +2369,28 @@ void ResponsePhysics::addFriction(IPhysicsNode* node)
         else
         {
             // the tracked drive
+#if DEDICATED && !defined(_MSC_VER)
+            // ELF 0836D6CA..0836D721: numerator and ratio spill across calls; RPM does not.
+            using namespace response_arithmetic;
+            const float numerator=store(mul(wide(3.5f),wide(engine->m_template->m_differential)));
+            const float ratio=store(div(wide(numerator),engine->getGearRatioLive(engine->m_gear)));
+            const Real rpm=mul(engine->getCurrentDifferentialRPM(node->getRelativePosition().x),wide(ratio));
+#else
             const float ratio = 3.5f * engine->m_template->m_differential                 // +0x1B0 -> +0x3CC
                               / engine->getGearRatio(engine->m_gear);                     // +0x1A4 (+0x1E8)
             const float rpm = engine->getCurrentDifferentialRPM(node->getRelativePosition().x) * ratio;   // +0x5C
+#endif
             if (engine->m_byte1DC != true)                                                // +0x1DC
             {
+#if DEDICATED && !defined(_MSC_VER)
+                const Real k=sub(wide(1),mul(wide(engine->m_soundInput),wide(0.5f)));
+                force={store(mul(mul(wide(forward.x),rpm),k)),store(mul(mul(wide(forward.y),rpm),k)),store(mul(k,mul(rpm,wide(forward.z))))};
+#else
                 const float k = 1.0f - engine->m_soundInput * 0.5f;                       // +0x1E4
                 force.x = forward.x * rpm * k;
                 force.y = forward.y * rpm * k;
                 force.z = k * (rpm * forward.z);
+#endif
             }
             Vec3 alongForward;
             {
@@ -2530,6 +2626,9 @@ void ResponsePhysics::addFriction(IPhysicsNode* node)
 // relative velocity as appropriate. Applies force at the mean contact, wakes the root and resets contact sums.
 void ResponsePhysics::addFrictionNew(IPhysicsNode* node)
 {
+#if DEDICATED && !defined(_MSC_VER)
+#include "ResponseWheelFriction.inl"
+#else
     typedef object_detail::LayoutAccess L;
 
     Vec3 force;
@@ -2731,6 +2830,7 @@ void ResponsePhysics::addFrictionNew(IPhysicsNode* node)
     m_averageNormal.x = m_averageNormal.y = m_averageNormal.z = 0.0f;
     m_averageSpeed.x = m_averageSpeed.y = m_averageSpeed.z = 0.0f;
     m_averagePosition.x = m_averagePosition.y = m_averagePosition.z = 0.0f;
+#endif
 }
 
 } // namespace world

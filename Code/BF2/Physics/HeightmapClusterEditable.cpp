@@ -179,7 +179,7 @@ float HeightmapClusterEditable::getWorldScaledHeightInWorldCoords(float x, float
 }
 
 // ; PE 0x6ACFB0. Disabled: an up normal, material 0, height 0.
-float HeightmapClusterEditable::getHeightAndNormalInWorldCoords(float x, float z, Vec3& normal,
+TerrainContactHeight HeightmapClusterEditable::getHeightAndNormalInWorldCoords(float x, float z, Vec3& normal,
                                                                 unsigned char& material) const
 {
     if (!m_disabled)

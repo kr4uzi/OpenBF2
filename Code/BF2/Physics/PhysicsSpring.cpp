@@ -1,6 +1,7 @@
 // Wheel-spring integration and wheel rotation. [INFERRED] Source path.
 
 #include "PhysicsSpring.h"
+#include "EngineArithmetic.h"
 #include "MomentArithmetic.h"
 
 #include <math.h>
@@ -353,6 +354,18 @@ void PhysicsSpring::updatePhysics(float dt)
             spin = fabsf(m_wheelSpin) >= 0.1f ? scaled : 0.0f;
         }
 
+#if DEDICATED && !defined(_MSC_VER)
+        using namespace engine_arithmetic;
+        // ELF 082AADAE..082AAE12: gear quotient spills; RPM and clutch blend stay live.
+        const float numerator=store(mul(wide(3.5f),wide(engine->m_template->m_differential)));
+        const float ratio=store(div(wide(numerator),engine->getGearRatioLive(engine->m_gear)));
+        Real driven=mul(engine->getCurrentDifferentialRPM(getRelativePosition().x),wide(ratio));
+        const Real clutch=wide(engine->m_soundInput);
+        driven=add(mul(driven,clutch),mul(sub(wide(1),clutch),wide(spin)));
+        if (less(wide(std::fabs(store(driven))),wide(0.001f))) driven=wide(0);
+        const Real rate=mul(mul(wide(dt),wide(30)),wide(*g_wheelInertia));
+        m_wheelSpin=store(add(mul(sub(driven,wide(spin)),rate),wide(spin)));
+#else
         const float ratio = 3.5f * engine->m_template->m_differential                // engine template +0x3CC
                           / engine->getGearRatio(engine->m_gear);                    // +0x1A4, engine +0x1E8
         float driven = engine->getCurrentDifferentialRPM(getRelativePosition().x)     // this +0x5C
@@ -362,6 +375,7 @@ void PhysicsSpring::updatePhysics(float dt)
             driven = 0.0f;
 
         m_wheelSpin = (driven - spin) * (dt * 30.0f * *g_wheelInertia) + spin;
+#endif
     }
     rotateWheel(m_wheelSpin / getWheelRadius(), dt);
 }

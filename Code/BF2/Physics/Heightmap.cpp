@@ -540,9 +540,33 @@ void Heightmap::getPhongInterpolation(float x, float z, Vec3& normal) const
 
 // Returns scaled terrain height and writes the cell material and face/phong normal.
 // Preserve the adjacent-cell reads before triangle selection and the normalization thresholds.
-float Heightmap::getHeightAndNormalInLocalCoords(float x, float z, Vec3& normal,
+TerrainContactHeight Heightmap::getHeightAndNormalInLocalCoords(float x, float z, Vec3& normal,
                                                  unsigned char& material) const
 {
+#if DEDICATED && !defined(_MSC_VER)
+    using namespace bf2x87;
+    const float gx=store(mul(wide(x),wide(m_invScale.x)));
+    const float gz=store(mul(wide(z),wide(m_invScale.z)));
+    const int ix=toIntTruncate(wide(::floorf(gx)));
+    const int iz=toIntTruncate(wide(::floorf(gz)));
+    material=getMaterialFromGrid(ix,iz);
+    const float fx=store(sub(wide(gx),wide(static_cast<float>(ix))));
+    const float fz=store(sub(wide(gz),wide(static_cast<float>(iz))));
+    const int nextX=lowWord(static_cast<std::int64_t>(ix)+1);
+    const int nextZ=lowWord(static_cast<std::int64_t>(iz)+1);
+    const float h10=static_cast<float>(getHeightFromGrid(nextX,iz));
+    const float h01=static_cast<float>(getHeightFromGrid(ix,nextZ));
+    const float slope=store(mul(wide(m_invScale.x),wide(m_scale.y)));
+    const bool upper=greater(wide(fx),wide(0)) && greater(wide(fz),wide(0))
+        && !greater(wide(1),add(wide(fx),wide(fz)));
+    const float base=static_cast<float>(getHeightFromGrid(upper?nextX:ix,upper?nextZ:iz));
+    Real height=terrain_contact_arithmetic::triangle(fx,fz,h10,h01,base,slope,normal);
+    if (m_usePhongNormalInterpolation) {
+        height=wide(store(height));
+        getPhongInterpolation(x,z,normal);
+    } else terrain_contact_arithmetic::normalize(normal,height);
+    return mul(height,wide(m_scale.y));
+#else
     const float gx = x * m_invScale.x;
     const float gz = z * m_invScale.z;
     const int ix = static_cast<int>(floorf(gx));
@@ -620,10 +644,11 @@ float Heightmap::getHeightAndNormalInLocalCoords(float x, float z, Vec3& normal,
         }
     }
     return height * m_scale.y;
+#endif
 }
 
 // world = local + pos, re-entered virtually (+0xB4).
-float Heightmap::getHeightAndNormalInWorldCoords(float x, float z, Vec3& normal,
+TerrainContactHeight Heightmap::getHeightAndNormalInWorldCoords(float x, float z, Vec3& normal,
                                                  unsigned char& material) const
 {
     return getHeightAndNormalInLocalCoords(x - static_cast<float>(m_posX),

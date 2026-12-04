@@ -4,6 +4,7 @@
 #include "Soldier.h"
 #include "SoldierTemplate.h"
 #include "../../../Physics/SoldierArithmetic.h"
+#include "../../../Physics/SoldierAnimationArithmetic.h"
 
 #include <cmath>            // asinf / fabsf / sqrtf
 #include <cfloat>           // FLT_EPSILON
@@ -187,7 +188,12 @@ public:
     virtual bool predicate(IObject* object)
     {
         return object->getTemplate()->getClassID() != CID_SoldierTemplate
+#if DEDICATED && !defined(_MSC_VER)
+            // ELF 081B8484 JBE retains an unordered radius.
+            && !bf2x87::greater(bf2x87::wide(0.5f),bf2x87::wide(object->getPhysicBoundingRadius()))
+#else
             && object->getPhysicBoundingRadius() >= 0.5f                     // IObject slot 38
+#endif
             && ObjectFlagPredicator::predicate(object);
     }
 };
@@ -274,6 +280,13 @@ void accumulateRotationalBundleRotations(IObject* object, Vec3& out)
             static const int outIndex[3] = { 1, 0, 2 };
             for (int i = 0; i < 3; ++i)
             {
+#if DEDICATED && !defined(_MSC_VER)
+                if (soldier_animation_arithmetic::driven(component(maxSpeed,i)))
+                {
+                    component(out,outIndex[i])=soldier_animation_arithmetic::accumulatedRotation(
+                        component(current,i),component(minRotation,i),component(maxRotation,i),component(out,outIndex[i]));
+                }
+#else
                 if (fabsf(component(maxSpeed, i)) > 0.001f)
                 {
                     float value;
@@ -296,6 +309,7 @@ void accumulateRotationalBundleRotations(IObject* object, Vec3& out)
                     }
                     component(out, outIndex[i]) = value + component(out, outIndex[i]);
                 }
+#endif
             }
         }
     }
