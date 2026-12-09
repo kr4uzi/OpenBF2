@@ -1,3 +1,7 @@
+#if defined(_MSC_VER) && !defined(_M_IX86)
+#include "../Platform/NumericPolicyCheck.h"
+#endif
+
 // Commander HUD controls. [INFERRED] Owner, name and source placement.
 #include "HudCommander.h"
 #if !defined(_MSC_VER) || !defined(_M_IX86)
@@ -77,7 +81,7 @@ namespace {
 // subtraction before its separate float store, not the rounded remaining field.
 void updateCooldown(float deadline, double now, float duration, float& remaining, float& fraction)
 {
-#if defined(_WIN32)
+#if defined(_WIN32) && (!defined(_MSC_VER) || !defined(BF2X87_CLIENT_FLOAT))
 #if defined(_M_IX86)
     float* remainingValue = &remaining;
     float* fractionValue = &fraction;
@@ -91,14 +95,14 @@ void updateCooldown(float deadline, double now, float duration, float& remaining
         fstp dword ptr [eax]
     }
 #else
-    // [PLATFORM] x64: SSE2 arithmetic (x87 keeps 80-bit intermediates).
+    // [CHOSEN, not recovered] Legacy Windows fallback (MinGW, and MSVC native clients with explicit extended opt-in).
     // The fraction divides the unrounded difference, not the stored remaining value.
     const double left = static_cast<double>(deadline) - now;
     remaining = static_cast<float>(left);
     fraction = static_cast<float>(left / duration);
 #endif
 #else
-// [CHOSEN, not recovered] Preserve the S2.1 POSIX numeric arm (docs/macos-port.md).
+// [CHOSEN, not recovered] Apply the shared client numeric policy (docs/macos-port.md).
     float* remainingValue = &remaining;
     float* fractionValue = &fraction;
     // [CHOSEN, not recovered] Preserve x87 retained remaining value for fraction.

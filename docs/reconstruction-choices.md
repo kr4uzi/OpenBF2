@@ -52,3 +52,7 @@ observed to fault:
   `D3DXCreateTextureFromFileExA` with a full mip chain; normal play loads cached atlases.
 
 Tracked in [issue 88](https://github.com/kr4uzi/OpenBF2/issues/88).
+
+## Native light perspective arithmetic
+
+Windows keeps the original library call (the seam build, `BF2_GFX_SEAM=ON`, replays it as the other subset platforms do); the accepted measurement and decision are recorded under [Windows light perspective library](native-client-numerics.md#windows-light-perspective-library).

@@ -1,3 +1,7 @@
+#if defined(_MSC_VER) && !defined(_M_IX86)
+#include "../Platform/NumericPolicyCheck.h"
+#endif
+
 // HUD vehicle information. [INFERRED] Class and source placement.
 #include "HudVehicleInformation.h"
 #if !defined(_MSC_VER) || !defined(_M_IX86)
@@ -707,7 +711,7 @@ int HudVehicleInformation::getGuiIndex() { return m_guiIndex; }
 // BF2.exe 0x0078A790
 void HudVehicleInformation::setMouseLook(bool active)
 {
-#if defined(_WIN32)
+#if defined(_WIN32) && (!defined(_MSC_VER) || !defined(BF2X87_CLIENT_FLOAT))
     world::IPlayer* player = world::playerManager->getLocalHumanPlayer();
     if (!player || !player->getCamera() || !player->getCamera()->getToggleMouseLook())
         return;
@@ -732,14 +736,14 @@ void HudVehicleInformation::setMouseLook(bool active)
             setnp aligned
         }
 #else
-        // [PLATFORM] x64: SSE2 arithmetic (x87 keeps 80-bit intermediates).
+        // [CHOSEN, not recovered] Legacy Windows fallback (MinGW, and MSVC native clients with explicit extended opt-in).
         // setnp after test ah,41h: an ordered difference at or below the tolerance.
         aligned = std::fabs(static_cast<double>(first) - second) <= tolerance;
 #endif
         if (aligned) m_guiIndex = m_field0a4;
     }
 #else
-// [CHOSEN, not recovered] Preserve the S2.1 POSIX numeric arm (docs/macos-port.md).
+// [CHOSEN, not recovered] Apply the shared client numeric policy (docs/macos-port.md).
     world::IPlayer* player = world::playerManager->getLocalHumanPlayer();
     if (!player || !player->getCamera() || !player->getCamera()->getToggleMouseLook())
         return;

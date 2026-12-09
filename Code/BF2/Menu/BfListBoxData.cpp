@@ -1,3 +1,7 @@
+#if defined(_MSC_VER) && !defined(_M_IX86)
+#include "../Platform/NumericPolicyCheck.h"
+#endif
+
 // Client list-box cell data. [INFERRED] Source placement.
 #include "BfListBoxData.h"
 #if !defined(_MSC_VER) || !defined(_M_IX86)
@@ -31,7 +35,7 @@ namespace {
 // expression helper is not a separately attested retail function.
 int truncateListWidth(double value)
 {
-#if defined(_WIN32)
+#if defined(_WIN32) && (!defined(_MSC_VER) || !defined(BF2X87_CLIENT_FLOAT))
 #if defined(_M_IX86)
     unsigned short original, truncating;
     int result;
@@ -51,7 +55,7 @@ int truncateListWidth(double value)
     return _mm_cvttsd_si32(_mm_set_sd(value));
 #endif
 #else
-// [CHOSEN, not recovered] Preserve the S2.1 POSIX numeric arm (docs/macos-port.md).
+// [CHOSEN, not recovered] Apply the shared client numeric policy (docs/macos-port.md).
     unsigned short original, truncating;
     int result;
     // [CHOSEN, not recovered] Preserve x87 truncating int32 with integer indefinite.
@@ -807,7 +811,7 @@ bool BfListBoxData::insertWideCell(int index, int row, std::wstring text,
 // BF2.exe 0x007C5280
 int BfListBoxData::measureText(System* system, std::wstring text, int column, int row, int* fontMode)
 {
-#if defined(_WIN32)
+#if defined(_WIN32) && (!defined(_MSC_VER) || !defined(BF2X87_CLIENT_FLOAT))
     int characters[256];
     std::string narrow;
     std::wstring wide;
@@ -838,7 +842,7 @@ int BfListBoxData::measureText(System* system, std::wstring text, int column, in
                 fstp width
             }
 #else
-            // [PLATFORM] x64: SSE2 arithmetic (x87 keeps 80-bit intermediates).
+            // [CHOSEN, not recovered] Legacy Windows fallback (MinGW, and MSVC native clients with explicit extended opt-in).
             // +8 rightBearing, +4 width, +0 leftBearing.
             width = static_cast<float>(static_cast<double>(metrics.rightBearing) + metrics.width
                                        + metrics.leftBearing + width);
@@ -867,7 +871,7 @@ int BfListBoxData::measureText(System* system, std::wstring text, int column, in
     *fontMode = mode;
     return index;
 #else
-// [CHOSEN, not recovered] Preserve the S2.1 POSIX numeric arm (docs/macos-port.md).
+// [CHOSEN, not recovered] Apply the shared client numeric policy (docs/macos-port.md).
     int characters[256];
     std::string narrow;
     std::wstring wide;

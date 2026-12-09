@@ -1,3 +1,7 @@
+#if defined(_MSC_VER) && !defined(_M_IX86)
+#include "../../../Platform/NumericPolicyCheck.h"
+#endif
+
 // Object/template console administration. Source path attested by __FILE__.
 // Unrecovered manager/geometry/archive boundaries remain explicit aborting frontiers.
 
@@ -1142,10 +1146,11 @@ bool ObjectTemplateAdm::saveAllObjects(const std::string& path, bool spawnPoints
             {
                 const Mat4& first = object->getAbsoluteTransformation();
                 const Mat4& second = other->getAbsoluteTransformation();
-                // The x87 stores the vector but retains the unrounded differences for the norm.
-                const long double x = static_cast<long double>(first.m[12]) - second.m[12];
-                const long double y = static_cast<long double>(first.m[13]) - second.m[13];
-                const long double z = static_cast<long double>(first.m[14]) - second.m[14];
+                // The x87 stores the vector but retains the differences for the norm.
+                // [CHOSEN, not recovered] Real follows the shared policy: binary32 on clients except MSVC x86.
+                const bf2x87::Real x = static_cast<bf2x87::Real>(first.m[12]) - second.m[12];
+                const bf2x87::Real y = static_cast<bf2x87::Real>(first.m[13]) - second.m[13];
+                const bf2x87::Real z = static_cast<bf2x87::Real>(first.m[14]) - second.m[14];
                 const Vec3 delta = {static_cast<float>(x), static_cast<float>(y), static_cast<float>(z)};
                 (void)delta;
                 if ((x * x + y * y) + z * z < 0.09f)
@@ -1272,7 +1277,7 @@ Mat4 ObjectTemplateAdm::getMoveObjectToCameraMatrix(world::IObject* object)
         if (face && face->getChild() && world::object_detail::LayoutAccess::geometry(face))
             object = 0;
     }
-    const long double distance = static_cast<long double>(object->getVisualBoundingRadius()) * 3.0f;
+    const bf2x87::Real distance = static_cast<bf2x87::Real>(object->getVisualBoundingRadius()) * 3.0f;
     forward.x = static_cast<float>(forward.x * distance);
     forward.y = static_cast<float>(forward.y * distance);
     forward.z = static_cast<float>(forward.z * distance);
@@ -1334,7 +1339,7 @@ bool ObjectTemplateAdm::setShowEntryPoints(bool show)
         {
             auto* face = static_cast<world::IObject*>(entry->queryInterface(world::IID_IObject));
             const float radius = static_cast<const world::EntryPointTemplate*>(face->getTemplate())->m_entryRadius;
-#if !defined(_MSC_VER)
+#if !defined(_MSC_VER) || defined(BF2X87_CLIENT_FLOAT)
             const float expansion = bf2x87::store(bf2x87::sub(
                 bf2x87::add(bf2x87::wide(radius), bf2x87::wide(radius)), bf2x87::wide(0.6f)));
 #else

@@ -1,3 +1,7 @@
+#if defined(_MSC_VER) && !defined(_M_IX86)
+#include "../../Platform/NumericPolicyCheck.h"
+#endif
+
 // Live-object registration, spatial queries, culling and deferred destruction.
 // Path attested by __FILE__; recovery uses the dedicated ELF and Win32 PE.
 // Simulation updates and frame updates use separate lists. Keep message and teardown order.
@@ -33,9 +37,7 @@
 #include "../../Core/Debug.h"         // the five culler-failure aborts
 #include "../../Core/Random.h"
 #include <algorithm>
-#if !defined(_MSC_VER) || !defined(_M_IX86)
 #include "../../Platform/X87Compat.h"
-#endif
 
 #include "../../Game/IGameLogic.h"   // hfe::gameLogic - the ds:0x8ACBFA0 global
 #include "../../Core/System.h"         // WorldPref::getTickCount - the client update path
@@ -94,22 +96,24 @@ void ObjectManager::getSamplePoints(Vec3& direction, Vec3& origin, float distanc
                                      std::vector<Vec3>& out)
 {
     Mat4 rotation = {{1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1}};
+    // [CHOSEN, not recovered] The shared numeric policy selects the intermediate type;
+    // Every default client except MSVC x86 uses binary32.
     const Vec3 scaled = {
-        static_cast<float>((static_cast<long double>(direction.x) * distance) * 1.1f),
-        static_cast<float>((static_cast<long double>(direction.y) * distance) * 1.1f),
-        static_cast<float>((static_cast<long double>(direction.z) * distance) * 1.1f)
+        static_cast<float>((static_cast<bf2x87::Real>(direction.x) * distance) * 1.1f),
+        static_cast<float>((static_cast<bf2x87::Real>(direction.y) * distance) * 1.1f),
+        static_cast<float>((static_cast<bf2x87::Real>(direction.z) * distance) * 1.1f)
     };
     const auto sample = [&]() -> Vec3 {
         return Vec3{
-            static_cast<float>((static_cast<long double>(rotation.m[0]) * scaled.x +
-                static_cast<long double>(rotation.m[4]) * scaled.y +
-                static_cast<long double>(rotation.m[8]) * scaled.z) + origin.x),
-            static_cast<float>((static_cast<long double>(rotation.m[1]) * scaled.x +
-                static_cast<long double>(rotation.m[5]) * scaled.y +
-                static_cast<long double>(rotation.m[9]) * scaled.z) + origin.y),
-            static_cast<float>((static_cast<long double>(rotation.m[2]) * scaled.x +
-                static_cast<long double>(rotation.m[6]) * scaled.y +
-                static_cast<long double>(rotation.m[10]) * scaled.z) + origin.z)
+            static_cast<float>((static_cast<bf2x87::Real>(rotation.m[0]) * scaled.x +
+                static_cast<bf2x87::Real>(rotation.m[4]) * scaled.y +
+                static_cast<bf2x87::Real>(rotation.m[8]) * scaled.z) + origin.x),
+            static_cast<float>((static_cast<bf2x87::Real>(rotation.m[1]) * scaled.x +
+                static_cast<bf2x87::Real>(rotation.m[5]) * scaled.y +
+                static_cast<bf2x87::Real>(rotation.m[9]) * scaled.z) + origin.y),
+            static_cast<float>((static_cast<bf2x87::Real>(rotation.m[2]) * scaled.x +
+                static_cast<bf2x87::Real>(rotation.m[6]) * scaled.y +
+                static_cast<bf2x87::Real>(rotation.m[10]) * scaled.z) + origin.z)
         };
     };
     setRotateYDeg(rotation, -22.5f);
@@ -1926,17 +1930,17 @@ inline QueryReal queryWide(float value) { return value; }
 inline float queryStore(QueryReal value) { return value; }
 inline QueryReal querySqrt(QueryReal value) { return std::sqrt(value); }
 inline QueryReal queryAbs(QueryReal value) { return std::fabs(value); }
-#elif defined(_MSC_VER)
+#elif defined(_MSC_VER) && !defined(BF2X87_CLIENT_FLOAT)
 // [CHOSEN, not recovered] Native MSVC x64 has binary64 long double. Follow the
-// existing native numeric policy rather than entering the extended-precision-only arm.
+// existing dedicated/AI and explicit extended opt-in numeric policy.
 typedef double QueryReal;
 inline QueryReal queryWide(float value) { return static_cast<double>(value); }
 inline float queryStore(QueryReal value) { return static_cast<float>(value); }
 inline QueryReal querySqrt(QueryReal value) { return std::sqrt(value); }
 inline QueryReal queryAbs(QueryReal value) { return std::fabs(value); }
 #else
-// [CHOSEN, not recovered] Native ports retain the inspected x87 intermediates until
-// an explicit float store. Apple silicon uses the existing ExtendedFloat policy.
+// [CHOSEN, not recovered] Apply the shared numeric arm between explicit float stores:
+// binary32 for clients, extended for dedicated/AI and opt-in clients.
 typedef bf2x87::Real QueryReal;
 inline QueryReal queryWide(float value) { return bf2x87::wide(value); }
 inline float queryStore(QueryReal value) { return bf2x87::store(value); }

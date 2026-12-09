@@ -1,6 +1,11 @@
+#if defined(_MSC_VER) && !defined(_M_IX86)
+#include "../../../Platform/NumericPolicyCheck.h"
+#endif
+
 // Path:     [INFERRED] - beside its header. Contents: recovered from bf2.i64.
 
 #include "ParticleTemplate.h"
+#include "../../../Platform/X87Compat.h"
 #include "Emitter.h"
 #include "../../../IO/Stream/IStream.h"
 #include "../../../Core/OverTimeDistribution.h"
@@ -430,6 +435,7 @@ void ParticleTemplate::setGravityModifier(ContRandDist distribution, float value
     m_gravityModifier.value = value;
     m_gravityModifier.relative = relative;
     m_gravityModifier.variation = variation;
+    // [CHOSEN, not recovered] Use the shared numeric arm: binary32 on clients except MSVC x86.
     float sample;
     switch (distribution)
     {
@@ -437,9 +443,9 @@ void ParticleTemplate::setGravityModifier(ContRandDist distribution, float value
         sample = value;
         break;
     case CRD_UNIFORM:
-        sample = static_cast<float>((static_cast<long double>(variation) - value)
+        sample = static_cast<float>((static_cast<bf2x87::Real>(variation) - value)
             * (static_cast<float>(static_cast<int>((Rand.getRaw() >> 7 | 1u) + 1u))
-               * 0.000000059604644775390625L) + value);
+               * bf2x87::Real(0.000000059604644775390625f)) + value);
         break;
     case CRD_EXPONENTIAL:
     {
@@ -450,14 +456,14 @@ void ParticleTemplate::setGravityModifier(ContRandDist distribution, float value
         break;
     }
     case CRD_NORMAL:
-        sample = static_cast<float>(static_cast<long double>(Rand.getNormal()) * variation + value);
+        sample = static_cast<float>(static_cast<bf2x87::Real>(Rand.getNormal()) * variation + value);
         break;
     default:
         sample = 0.0f;
         break;
     }
     if (relative && static_cast<float>(static_cast<int>((Rand.getRaw() >> 7 | 1u) + 1u))
-                     * 0.000000059604644775390625L <= 0.5L)
+                     * bf2x87::Real(0.000000059604644775390625f) <= 0.5f)
         sample = -sample;
     m_sampledValue = sample;
 }

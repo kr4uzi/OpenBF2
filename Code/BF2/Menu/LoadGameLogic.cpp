@@ -1,3 +1,7 @@
+#if defined(_MSC_VER) && !defined(_M_IX86)
+#include "../Platform/NumericPolicyCheck.h"
+#endif
+
 // [INFERRED] Source placement. Recovered from BF2.exe 1.50 x86.
 #include "../Core/BuildConfig.h"
 #if !DEDICATED

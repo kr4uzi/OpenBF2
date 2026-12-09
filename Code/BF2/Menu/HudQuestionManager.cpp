@@ -1,3 +1,7 @@
+#if defined(_MSC_VER) && !defined(_M_IX86)
+#include "../Platform/NumericPolicyCheck.h"
+#endif
+
 // Client HUD questions and responses. [INFERRED] Names and source placement.
 #include "HudQuestionManager.h"
 #if !defined(_MSC_VER) || !defined(_M_IX86)
@@ -49,7 +53,7 @@ void replyWithoutQuestion(bool affirmative) // PE787FF0, complete100 bytes
 }
 int voteMinutes(float seconds)
 {
-#if defined(_WIN32)
+#if defined(_WIN32) && (!defined(_MSC_VER) || !defined(BF2X87_CLIENT_FLOAT))
     // PE7876C7 materializes the float product before ceil(float)->double463930;
     // the final x87 conversion truncates and preserves the caller's control word.
     const float fraction = 0.01666666753590107f;
@@ -82,7 +86,7 @@ int voteMinutes(float seconds)
     return _mm_cvttsd_si32(_mm_set_sd(rounded));
 #endif
 #else
-// [CHOSEN, not recovered] Preserve the S2.1 POSIX numeric arm (docs/macos-port.md).
+// [CHOSEN, not recovered] Apply the shared client numeric policy (docs/macos-port.md).
     // PE7876C7 materializes the float product before ceil(float)->double463930;
     // the final x87 conversion truncates and preserves the caller's control word.
     const float fraction = 0.01666666753590107f;

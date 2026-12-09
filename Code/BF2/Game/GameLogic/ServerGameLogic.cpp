@@ -1,3 +1,7 @@
+#if defined(_MSC_VER) && !defined(_M_IX86)
+#include "../../Platform/NumericPolicyCheck.h"
+#endif
+
 // Server rules: round state, tickets, spawning and authoritative gameplay events.
 // Path attested by __FILE__; recovery uses the symbolized dedicated ELF.
 // Keep the retail event order and unchecked assumptions at each call site.

@@ -43,7 +43,8 @@ and Y coordinates after sampling the start angle and multiplier. Both use
 `start + multiplier * context.field18`, mutate the supplied quad, and forward
 through Effect to the parent context. Each optional data source defaults to zero.
 The shared quad rotation is clockwise (`0x00800BE0`). Numeric expressions use
-the existing native x87 compatibility policy in `Platform/X87Compat.h`.
+the native policy in `Platform/X87Compat.h`: binary32 for all clients except MSVC x86, with
+`BF2X87_CLIENT_EXACT_EXTENDED` opting into extended arithmetic ([policy](macos-port.md#port-rules)).
 
 The conditional effect-node painters (`0x0082C350..0x0082CAA0`) preserve raw
 float-word predicates for transitional effects, encoded interaction-state tests,

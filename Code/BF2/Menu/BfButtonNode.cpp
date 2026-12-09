@@ -1,3 +1,7 @@
+#if defined(_MSC_VER) && !defined(_M_IX86)
+#include "../Platform/NumericPolicyCheck.h"
+#endif
+
 // Menu button behavior from BF2.exe; source placement [INFERRED].
 #include "BfButtonNode.h"
 #if !DEDICATED

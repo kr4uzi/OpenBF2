@@ -1,3 +1,7 @@
+#if defined(_MSC_VER) && !defined(_M_IX86)
+#include "../../../Platform/NumericPolicyCheck.h"
+#endif
+
 // Client-instantiated physics debris; original source path is attested and also holds ParticleTemplate.
 // [PLATFORM] Follows client relative-sign draw order and unguarded collision-mesh access.
 // Geometry setup is client-only. Preserve NaN lifetime handling and fatal checks for invalid lifetime,

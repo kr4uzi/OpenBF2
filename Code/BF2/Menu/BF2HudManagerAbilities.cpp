@@ -1,3 +1,7 @@
+#if defined(_MSC_VER) && !defined(_M_IX86)
+#include "../Platform/NumericPolicyCheck.h"
+#endif
+
 // Ability display. [INFERRED] Source split from Menu/BF2HudManager.cpp.
 #include "BF2HudManager.h"
 #if !defined(_MSC_VER) || !defined(_M_IX86)
@@ -49,7 +53,7 @@ namespace {
 // precision, and unordered values take the same arm as a sum above epsilon.
 bool hasAbilityPosition(const Vec2& position)
 {
-#if defined(_WIN32)
+#if defined(_WIN32) && (!defined(_MSC_VER) || !defined(BF2X87_CLIENT_FLOAT))
     const float sentinel = -4000.0f;
     const float epsilon = FLT_EPSILON;
 #if defined(_M_IX86)
@@ -70,14 +74,14 @@ bool hasAbilityPosition(const Vec2& position)
     }
     return valid;
 #else
-    // [PLATFORM] x64: SSE2 arithmetic (x87 keeps 80-bit intermediates).
+    // [CHOSEN, not recovered] Legacy Windows fallback (MinGW, and MSVC native clients with explicit extended opt-in).
     // Vec2 +4 is y and +0 x. setp after test ah,41h: valid above epsilon or unordered.
     const double sum = std::fabs(static_cast<double>(position.y) - sentinel)
                      + std::fabs(static_cast<double>(position.x) - sentinel);
     return !(sum <= epsilon);
 #endif
 #else
-// [CHOSEN, not recovered] Preserve the S2.1 POSIX numeric arm (docs/macos-port.md).
+// [CHOSEN, not recovered] Apply the shared client numeric policy (docs/macos-port.md).
     const float sentinel = -4000.0f;
     const float epsilon = FLT_EPSILON;
     bool valid;
@@ -92,7 +96,7 @@ bool hasAbilityPosition(const Vec2& position)
 void beginSupplyCooldown(double now, const float& duration, float& remaining,
                          bool& reloading, float& deadline)
 {
-#if defined(_WIN32)
+#if defined(_WIN32) && (!defined(_MSC_VER) || !defined(BF2X87_CLIENT_FLOAT))
 #if defined(_M_IX86)
     __asm {
         fld now
@@ -107,7 +111,7 @@ void beginSupplyCooldown(double now, const float& duration, float& remaining,
         fstp dword ptr [ecx]
     }
 #else
-    // [PLATFORM] x64: SSE2 arithmetic (x87 keeps 80-bit intermediates).
+    // [CHOSEN, not recovered] Legacy Windows fallback (MinGW, and MSVC native clients with explicit extended opt-in).
     // Duration is read once, before the raw copy; the shipped store order is kept.
     const float length = duration;
     const double sum = now + length;
@@ -116,7 +120,7 @@ void beginSupplyCooldown(double now, const float& duration, float& remaining,
     deadline = static_cast<float>(sum);
 #endif
 #else
-// [CHOSEN, not recovered] Preserve the S2.1 POSIX numeric arm (docs/macos-port.md).
+// [CHOSEN, not recovered] Apply the shared client numeric policy (docs/macos-port.md).
     // [CHOSEN, not recovered] Preserve x87 sum and supply store ordering.
     bf2x87::beginCooldown(now, duration, remaining, reloading, deadline, true);
 #endif
@@ -125,7 +129,7 @@ void beginSupplyCooldown(double now, const float& duration, float& remaining,
 void beginVehicleCooldown(double now, const float& duration, float& remaining,
                           float& deadline, bool& reloading)
 {
-#if defined(_WIN32)
+#if defined(_WIN32) && (!defined(_MSC_VER) || !defined(BF2X87_CLIENT_FLOAT))
 #if defined(_M_IX86)
     __asm {
         fld now
@@ -140,7 +144,7 @@ void beginVehicleCooldown(double now, const float& duration, float& remaining,
         mov byte ptr [ecx], 1
     }
 #else
-    // [PLATFORM] x64: SSE2 arithmetic (x87 keeps 80-bit intermediates).
+    // [CHOSEN, not recovered] Legacy Windows fallback (MinGW, and MSVC native clients with explicit extended opt-in).
     // Duration is read once, before the raw copy; the shipped store order is kept.
     const float length = duration;
     const double sum = now + length;
@@ -149,7 +153,7 @@ void beginVehicleCooldown(double now, const float& duration, float& remaining,
     reloading = true;
 #endif
 #else
-// [CHOSEN, not recovered] Preserve the S2.1 POSIX numeric arm (docs/macos-port.md).
+// [CHOSEN, not recovered] Apply the shared client numeric policy (docs/macos-port.md).
     // [CHOSEN, not recovered] Preserve x87 sum and vehicle store ordering.
     bf2x87::beginCooldown(now, duration, remaining, reloading, deadline, false);
 #endif

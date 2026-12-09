@@ -1,3 +1,7 @@
+#if defined(_MSC_VER) && !defined(_M_IX86)
+#include "../Platform/NumericPolicyCheck.h"
+#endif
+
 // Nonvirtual map helpers. Individual source placement and names [INFERRED].
 #include "Bf2MenuMapNode.h"
 #if !DEDICATED

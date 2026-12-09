@@ -1,3 +1,7 @@
+#if defined(_MSC_VER) && !defined(_M_IX86)
+#include "../Platform/NumericPolicyCheck.h"
+#endif
+
 // Individual source placement [INFERRED] beside the menu effect nodes.
 #include "BfAddSubEffectNode.h"
 #if !DEDICATED

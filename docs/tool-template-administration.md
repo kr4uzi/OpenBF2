@@ -52,7 +52,9 @@ without attaching geometry. The dedicated call still performs the subsequent
 component query and discarded geometry lookup. No renderer implementation is
 added to the server.
 
-The Linux scale arithmetic uses the existing `Platform/X87Compat.h` helpers:
+The Linux scale arithmetic uses the existing `Platform/X87Compat.h` helpers (extended for
+dedicated/AI and opt-in clients; binary32 for default clients except MSVC x86 on every architecture,
+see [numeric policy](macos-port.md#port-rules)):
 the expansion is stored to float at `0x08331ED7`, but expanded axes remain in
 x87 registers through division (`0x08331F56..0x08331F86`). Discarded `FSTS`
 copies do not round those live values. Ratios remain extended through the
@@ -61,7 +63,9 @@ second scale query and multiplication. All three clamps preserve unordered ratio
 X and Y use `FCMOVNBE` after comparing the minimum to the ratio; Z uses
 `FCMOVBE` (`0x08331FAA..0x08331FAC`), which selects the ratio for unordered input.
 
-The MSVC arithmetic is unchanged. BF2.exe `0x007332BB..0x007332E6` retains
+MSVC x86 and dedicated arithmetic is unchanged; MSVC x64 clients use the shared binary32
+expansion helper and keep the existing float ratios and products.
+BF2.exe `0x007332BB..0x007332E6` retains
 the expanded X axis through division but reloads the expanded Y and Z axes
 from float stores; its clamps also preserve unordered values. The existing MSVC
 C++ does not explicitly reproduce all those intermediate rounding boundaries.

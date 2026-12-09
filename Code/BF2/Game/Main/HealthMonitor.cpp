@@ -1,3 +1,7 @@
+#if defined(_MSC_VER) && !defined(_M_IX86)
+#include "../../Platform/NumericPolicyCheck.h"
+#endif
+
 // Source path attested by the ELF: Game/Main/HealthMonitor.cpp.
 #include "HealthMonitor.h"
 #include "BF2Engine.h"
@@ -12,7 +16,7 @@
 #include "../../IO/Network/NetworkManager.h"
 #include "../../Scene/Object/ObjectManager.h"
 #include "../../Scene/Object/PlayerManager.h"
-#if !defined(_MSC_VER)
+#if !defined(_MSC_VER) || defined(BF2_NATIVE_X87)
 #include "../../Platform/X87Compat.h" // [CHOSEN, not recovered] Native x87 numeric policy.
 #endif
 #include <algorithm>
@@ -123,7 +127,7 @@ void HealthMonitor::flushAndClear()
 // until conversion to double for stream insertion. The extrema use only count samples.
 template<> std::ostream& operator<<(std::ostream& out, const running_average<float>& average)
 {
-#if !defined(_MSC_VER)
+#if !defined(_MSC_VER) || defined(BF2X87_CLIENT_FLOAT)
     // [CHOSEN, not recovered] Native representation of the original unspilled accumulator.
     typedef bf2x87::Real Sum;
 #else

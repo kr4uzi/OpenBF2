@@ -1,3 +1,7 @@
+#if defined(_MSC_VER) && !defined(_M_IX86)
+#include "../Platform/NumericPolicyCheck.h"
+#endif
+
 // Per-frame HUD and pending-request updates. [INFERRED] Source split.
 #include "BF2HudManager.h"
 #if !defined(_MSC_VER) || !defined(_M_IX86)
@@ -47,7 +51,7 @@ namespace {
 // rounding. Inclusive expiry uses ordered <=0; icon expiry uses ordered <0.
 bool subtractTimer(float& timer, float delta, bool inclusive)
 {
-#if defined(_WIN32)
+#if defined(_WIN32) && (!defined(_MSC_VER) || !defined(BF2X87_CLIENT_FLOAT))
 #if defined(_M_IX86)
     bool expired;
     __asm {
@@ -70,14 +74,14 @@ bool subtractTimer(float& timer, float delta, bool inclusive)
     }
     return expired;
 #else
-    // [PLATFORM] x64: SSE2 arithmetic (x87 keeps 80-bit intermediates).
+    // [CHOSEN, not recovered] Legacy Windows fallback (MinGW, and MSVC native clients with explicit extended opt-in).
     // setnp: inclusive expiry is an ordered <= 0, strict expiry an ordered < 0.
     const double remaining = static_cast<double>(timer) - delta;
     timer = static_cast<float>(remaining);
     return inclusive ? remaining <= 0.0 : remaining < 0.0;
 #endif
 #else
-// [CHOSEN, not recovered] Preserve the S2.1 POSIX numeric arm (docs/macos-port.md).
+// [CHOSEN, not recovered] Apply the shared client numeric policy (docs/macos-port.md).
     bool expired;
     // [CHOSEN, not recovered] Preserve x87 ordered retained timer expiry after store.
     expired = bf2x87::subtractTimer(timer, delta, inclusive);
@@ -86,7 +90,7 @@ bool subtractTimer(float& timer, float delta, bool inclusive)
 }
 bool addDemoTimer(float& timer, float delta)
 {
-#if defined(_WIN32)
+#if defined(_WIN32) && (!defined(_MSC_VER) || !defined(BF2X87_CLIENT_FLOAT))
     const float threshold = 10.0f;
 #if defined(_M_IX86)
     bool due;
@@ -102,14 +106,14 @@ bool addDemoTimer(float& timer, float delta)
     }
     return due;
 #else
-    // [PLATFORM] x64: SSE2 arithmetic (x87 keeps 80-bit intermediates).
+    // [CHOSEN, not recovered] Legacy Windows fallback (MinGW, and MSVC native clients with explicit extended opt-in).
     // C0 clear means an ordered sum at or above the threshold.
     const double elapsed = static_cast<double>(delta) + timer;
     timer = static_cast<float>(elapsed);
     return elapsed >= threshold;
 #endif
 #else
-// [CHOSEN, not recovered] Preserve the S2.1 POSIX numeric arm (docs/macos-port.md).
+// [CHOSEN, not recovered] Apply the shared client numeric policy (docs/macos-port.md).
     const float threshold = 10.0f;
     bool due;
     // [CHOSEN, not recovered] Preserve x87 ordered retained timer threshold after store.
@@ -296,7 +300,7 @@ void BF2HudManager::updateDemoHelp(float delta)
 // BF2.exe 0x00751C10
 void BF2HudManager::updateMapPosition(world::IPlayer* player, Vec3 direction)
 {
-#if defined(_WIN32)
+#if defined(_WIN32) && (!defined(_MSC_VER) || !defined(BF2X87_CLIENT_FLOAT))
     if (!player || !player->getCamera() || !hudMap) return;
     world::ICameraObject* camera = player->getCamera();
     if (player->getIsCommander() && (hudMap->m_overheadZoomActive
@@ -336,7 +340,7 @@ void BF2HudManager::updateMapPosition(world::IPlayer* player, Vec3 direction)
             fstp position.y
         }
 #else
-        // [PLATFORM] x64: SSE2 arithmetic (x87 keeps 80-bit intermediates); the CRT atan2
+        // [CHOSEN, not recovered] Legacy Windows fallback (MinGW, and MSVC native clients with explicit extended opt-in); the CRT atan2
         // replaces fpatan (st1 = x over st0 = z) and agrees after the float store.
         heading = static_cast<float>(std::atan2(static_cast<double>(x), static_cast<double>(z)));
         position.x = static_cast<float>((static_cast<double>(worldX) * half + cameraX) * scaleX);
@@ -356,14 +360,14 @@ void BF2HudManager::updateMapPosition(world::IPlayer* player, Vec3 direction)
             fstp position.y
         }
 #else
-        // [PLATFORM] x64: SSE2 arithmetic (x87 keeps 80-bit intermediates).
+        // [CHOSEN, not recovered] Legacy Windows fallback (MinGW, and MSVC native clients with explicit extended opt-in).
         position.x = static_cast<float>(static_cast<double>(worldX) * half * scaleX);
         position.y = static_cast<float>(static_cast<double>(worldZ) * half * scaleZ);
 #endif
     }
     hudMap->setPlayerPosition(position, heading);
 #else
-// [CHOSEN, not recovered] Preserve the S2.1 POSIX numeric arm (docs/macos-port.md).
+// [CHOSEN, not recovered] Apply the shared client numeric policy (docs/macos-port.md).
     if (!player || !player->getCamera() || !hudMap) return;
     world::ICameraObject* camera = player->getCamera();
     if (player->getIsCommander() && (hudMap->m_overheadZoomActive

@@ -1,3 +1,7 @@
+#if defined(_MSC_VER) && !defined(_M_IX86)
+#include "../../../Platform/NumericPolicyCheck.h"
+#endif
+
 // Armor state, damage attribution, effects and wreck lifecycle.
 // Source path is attested by __FILE__.
 

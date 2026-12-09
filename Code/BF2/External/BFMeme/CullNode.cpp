@@ -1,3 +1,7 @@
+#if defined(_MSC_VER) && !defined(_M_IX86)
+#include "../../Platform/NumericPolicyCheck.h"
+#endif
+
 // [INFERRED] path. Complete client primary table938600, metadata94E134,
 // factory836060 and every differing existing-prefix body read. The native
 // 33-slot prefix uses the owner-approved startup exception; inherited
@@ -47,7 +51,7 @@ static_assert(sizeof(CullNodeTypeDescriptor) == 16, "CullNode metadata storage")
 // and the sign of values that round to zero. Helper names are [INFERRED].
 float decreaseFade(float current, float delta, float duration)
 {
-#if defined(_WIN32)
+#if defined(_WIN32) && (!defined(_MSC_VER) || !defined(BF2X87_CLIENT_FLOAT))
 #if defined(_M_IX86)
     float result;
     const float zero = 0.0f;
@@ -65,13 +69,13 @@ float decreaseFade(float current, float delta, float duration)
     }
     return result;
 #else
-    // [PLATFORM] x64: SSE2 arithmetic (x87 keeps 80-bit intermediates).
+    // [CHOSEN, not recovered] Legacy Windows fallback (MinGW, and MSVC native clients with explicit extended opt-in).
     // Only an ordered negative unrounded result is replaced by +0.
     const double unrounded = static_cast<double>(current) - static_cast<double>(delta) / duration;
     return unrounded < 0.0 ? 0.0f : static_cast<float>(unrounded);
 #endif
 #else
-// [CHOSEN, not recovered] Preserve the S2.1 POSIX numeric arm (docs/macos-port.md).
+// [CHOSEN, not recovered] Apply the shared client numeric policy (docs/macos-port.md).
     float result;
     const float zero = 0.0f;
     // [CHOSEN, not recovered] Preserve x87 fade decrease.
@@ -81,7 +85,7 @@ float decreaseFade(float current, float delta, float duration)
 }
 float increaseFade(float current, float delta, float duration)
 {
-#if defined(_WIN32)
+#if defined(_WIN32) && (!defined(_MSC_VER) || !defined(BF2X87_CLIENT_FLOAT))
 #if defined(_M_IX86)
     float result;
     const float one = 1.0f;
@@ -99,13 +103,13 @@ float increaseFade(float current, float delta, float duration)
     }
     return result;
 #else
-    // [PLATFORM] x64: SSE2 arithmetic (x87 keeps 80-bit intermediates).
+    // [CHOSEN, not recovered] Legacy Windows fallback (MinGW, and MSVC native clients with explicit extended opt-in).
     // Only an ordered unrounded result above one is clamped; equal and unordered keep it.
     const double unrounded = static_cast<double>(delta) / duration + current;
     return unrounded > 1.0 ? 1.0f : static_cast<float>(unrounded);
 #endif
 #else
-// [CHOSEN, not recovered] Preserve the S2.1 POSIX numeric arm (docs/macos-port.md).
+// [CHOSEN, not recovered] Apply the shared client numeric policy (docs/macos-port.md).
     float result;
     const float one = 1.0f;
     // [CHOSEN, not recovered] Preserve x87 fade increase.

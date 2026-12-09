@@ -90,6 +90,7 @@ HRESULT WINAPI D3DXDisassembleEffect(ID3DXEffect* pEffect, BOOL EnableColorCode,
     ID3DXBuffer** ppDisassembly);
 HRESULT WINAPI D3DXGetShaderConstantTable(const DWORD* pFunction,
     ID3DXConstantTable** ppConstantTable);
+D3DXMATRIX* WINAPI D3DXMatrixPerspectiveFovLH(D3DXMATRIX* pOut, FLOAT fovy, FLOAT aspect, FLOAT zn, FLOAT zf);
 // Windows SDK entry used by the native x64 single-level DXT1 workaround.
 HRESULT WINAPI D3DXCreateTextureFromFileInMemoryEx(IDirect3DDevice9* pDevice,
     LPCVOID pSrcData, UINT SrcDataSize, UINT Width, UINT Height, UINT MipLevels,
@@ -145,6 +146,7 @@ BF2_D3DX_IMPORT(D3DXMatrixInverse, 12)
 BF2_D3DX_IMPORT(D3DXMatrixLookAtLH, 16)
 BF2_D3DX_IMPORT(D3DXMatrixMultiply, 12)
 BF2_D3DX_IMPORT(D3DXMatrixOrthoLH, 20)
+BF2_D3DX_IMPORT(D3DXMatrixPerspectiveFovLH, 20)
 BF2_D3DX_IMPORT(D3DXMatrixRotationZ, 8)
 BF2_D3DX_IMPORT(D3DXMatrixScaling, 16)
 BF2_D3DX_IMPORT(D3DXMatrixTranslation, 16)

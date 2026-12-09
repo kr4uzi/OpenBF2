@@ -1,4 +1,5 @@
 // [TEMP] Content-free fixtures for BF2.exe 0x00830990..0x00832CF0.
+#include "../BF2/Platform/X87Compat.h"
 #include "../BF2/External/BFMeme/TimedActionNodes.h"
 #include "../BF2/External/BFMeme/VariableActions.h"
 #include "../BF2/External/BFMeme/SinMoveEffect.h"
@@ -166,7 +167,12 @@ void timers()
     Timeout precise; precise.bind(&preciseAction, 1.0f); precise.setElapsed(1.0f);
     // BF2.exe 0x008309FC stores the rounded sum but 0x008309FF compares the retained value.
     CHECK(precise.updateSelf(nullptr, &state, &bounds, -std::ldexp(1.0f, -25)));
+#if defined(BF2X87_CLIENT_FLOAT)
+    // PC24 rounds the halfway sum 1 - 2^-25 to one before both the store and comparison.
+    CHECK(precise.elapsed() == 0.0f && preciseAction.calls == 1);
+#else
     CHECK(precise.elapsed() == 1.0f && preciseAction.calls == 0);
+#endif
     CHECK(precise.updateSelf(nullptr, &state, &bounds, 0) && preciseAction.calls == 1);
     Cull cull; cull.bind(&action, 1, 1);
     CHECK(cull.dispatchEvent(nullptr, &bounds, &state, &event) && action.calls == 2);

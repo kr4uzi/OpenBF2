@@ -1,3 +1,7 @@
+#if defined(_MSC_VER) && !defined(_M_IX86)
+#include "../../../Platform/NumericPolicyCheck.h"
+#endif
+
 // Portal registration and sector transitions; ELF FILE symbol attests PortalManager.cpp.
 
 #include "PortalManager.h"
@@ -310,8 +314,8 @@ inline PortalReal portalWide(float value) { return value; }
 inline float portalStore(PortalReal value) { return value; }
 inline PortalReal portalAbs(PortalReal value) { return std::fabs(value); }
 inline PortalReal portalSqrt(PortalReal value) { return std::sqrt(value); }
-#elif defined(_MSC_VER)
-// [CHOSEN, not recovered] Follow the existing native MSVC binary64 numeric policy.
+#elif defined(_MSC_VER) && !defined(BF2X87_CLIENT_FLOAT)
+// [CHOSEN, not recovered] Keep the MSVC dedicated/AI and opt-in binary64 policy.
 typedef double PortalReal;
 inline PortalReal portalWide(float value) { return value; }
 inline float portalStore(PortalReal value) { return static_cast<float>(value); }

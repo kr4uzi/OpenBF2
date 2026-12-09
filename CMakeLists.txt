@@ -2499,7 +2499,7 @@ if(BF2_LINUX_CLIENT)
     add_subdirectory(Code/Tests/linux_swiff)
     add_subdirectory(Code/Tests/linux_arm64_numerics)
     set(BF2_LINUX_NUMERIC_CHECKS bf2_binary128_check bf2_arm_numerics bf2_arm_portable_x87
-        bf2_arm_portable_x87_exact bf2_arm_bitstream bf2_arm_saved_dispatch bf2_arm_vtable)
+        bf2_arm_portable_x87_exact bf2_arm_portable_x87_dedicated bf2_arm_bitstream bf2_arm_saved_dispatch bf2_arm_vtable)
     if(TARGET bf2_arm_numerics_soft)
         list(APPEND BF2_LINUX_NUMERIC_CHECKS bf2_arm_numerics_soft bf2_arm_portable_x87_float)
     endif()
@@ -2544,12 +2544,43 @@ add_executable(bf2_terrain_shader_source_check EXCLUDE_FROM_ALL
 bf2_configure_cpp_target(bf2_terrain_shader_source_check)
 bf2_set_platform_compat(bf2_terrain_shader_source_check)
 bf2_set_image(bf2_terrain_shader_source_check 0)
+if(WIN32)
+    target_include_directories(bf2_terrain_shader_source_check PRIVATE Code/RendDX9Abi/D3dxFallbackInclude)
+else()
+    target_include_directories(bf2_terrain_shader_source_check PRIVATE
+        "${BF2_ROOT}/Platform/Gfx/MacInclude" "${BF2_ROOT}/Platform/Gfx/Include")
+endif()
 if(APPLE OR BF2_LINUX_CLIENT)
     target_compile_definitions(bf2_terrain_shader_source_check PRIVATE BF2_SHADER_SOURCE_CACHE_CHECK=1)
     target_link_libraries(bf2_terrain_shader_source_check PRIVATE bf2_fx_runtime)
 endif()
 if(BUILD_TESTING)
     add_test(NAME bf2_terrain_shader_source_check COMMAND bf2_terrain_shader_source_check)
+    set(BF2_BASE_SHADER_ARCHIVE "" CACHE FILEPATH "Read-only base-game Shaders_client.zip for source checks")
+    set(BF2_SPECIAL_FORCES_SHADER_ARCHIVE "" CACHE FILEPATH "Read-only Special Forces Shaders_client.zip for source checks")
+    find_package(Python3 QUIET COMPONENTS Interpreter)
+    if(Python3_Interpreter_FOUND)
+        add_test(NAME bf2_terrain_shader_archive_check COMMAND "${Python3_EXECUTABLE}"
+            "${CMAKE_SOURCE_DIR}/Code/Tests/terrain_shader_source.py" "${CMAKE_BINARY_DIR}"
+            --executable $<TARGET_FILE:bf2_terrain_shader_source_check>
+            --base-shaders "${BF2_BASE_SHADER_ARCHIVE}"
+            --special-forces-shaders "${BF2_SPECIAL_FORCES_SHADER_ARCHIVE}")
+        set_tests_properties(bf2_terrain_shader_archive_check PROPERTIES SKIP_RETURN_CODE 77)
+    endif()
+endif()
+
+if(WIN32)
+    # [TEMP] Real D3DX compiler with the production source/include preparation, without a device.
+    add_executable(bf2_terrain_pair_d3dx_check EXCLUDE_FROM_ALL Code/Tests/terrain_pair_d3dx.cpp)
+    bf2_configure_cpp_target(bf2_terrain_pair_d3dx_check)
+    bf2_set_platform_compat(bf2_terrain_pair_d3dx_check)
+    bf2_set_image(bf2_terrain_pair_d3dx_check 0)
+    target_include_directories(bf2_terrain_pair_d3dx_check PRIVATE Code/RendDX9Abi/D3dxFallbackInclude)
+    set(BF2_TERRAIN_SHADER_ROOT "" CACHE PATH "Extracted mods/bf2/Shaders and mods/xpack/Shaders for D3DX checks")
+    if(BUILD_TESTING)
+        add_test(NAME bf2_terrain_pair_d3dx_check COMMAND bf2_terrain_pair_d3dx_check "${BF2_TERRAIN_SHADER_ROOT}")
+        set_tests_properties(bf2_terrain_pair_d3dx_check PROPERTIES SKIP_RETURN_CODE 77)
+    endif()
 endif()
 
 # [TEMP] Issue #33: content-free policy checks, with no renderer or gameplay claim.
@@ -2574,12 +2605,14 @@ endif()
 
 # [TEMP] [CHOSEN, not recovered] Retail constants, the AI constructor and UAV numeric arms,
 # without devices. Retire when these cases enter the retail reference suite.
-set(bf2_degree_check_arms native)
-if(NOT MSVC)
-    list(APPEND bf2_degree_check_arms float soft)
+set(bf2_degree_check_arms client)
+if(MSVC)
+    list(APPEND bf2_degree_check_arms dedicated)
+else()
+    list(APPEND bf2_degree_check_arms float soft dedicated exact)
 endif()
 foreach(bf2_degree_arm IN LISTS bf2_degree_check_arms)
-    if(bf2_degree_arm STREQUAL "native")
+    if(bf2_degree_arm STREQUAL "client")
         set(bf2_degree_target bf2_degree_constants_check)
     else()
         set(bf2_degree_target bf2_degree_constants_${bf2_degree_arm}_check)
@@ -2589,13 +2622,22 @@ foreach(bf2_degree_arm IN LISTS bf2_degree_check_arms)
         "${BF2_ROOT}/AI/AIDLL/AI/AIBotActionPlan/Aimer.cpp")
     bf2_configure_cpp_target(${bf2_degree_target})
     bf2_set_platform_compat(${bf2_degree_target})
-    bf2_set_image(${bf2_degree_target} 0)
+    if(bf2_degree_arm STREQUAL "dedicated")
+        bf2_set_image(${bf2_degree_target} 1)
+    else()
+        bf2_set_image(${bf2_degree_target} 0)
+    endif()
     if(bf2_degree_arm STREQUAL "float")
         target_compile_definitions(${bf2_degree_target} PRIVATE BF2_TEST_CLIENT_FLOAT=1)
     elseif(bf2_degree_arm STREQUAL "soft")
         target_compile_definitions(${bf2_degree_target} PRIVATE BF2_TEST_SOFT_EXTENDED=1)
+    elseif(bf2_degree_arm STREQUAL "exact")
+        target_compile_definitions(${bf2_degree_target} PRIVATE BF2X87_CLIENT_EXACT_EXTENDED=1)
     endif()
     if(MSVC)
+        # [TEMP] Resolve references in Aimer's unused COMDATs before MSVC dead-strips them.
+        target_sources(${bf2_degree_target} PRIVATE
+            "${BF2_ROOT}/Core/Debug.cpp" "${BF2_ROOT}/Core/StringUtil.cpp")
         target_compile_options(${bf2_degree_target} PRIVATE /Gy /Gw)
         target_link_options(${bf2_degree_target} PRIVATE /OPT:REF)
     else()
@@ -2611,6 +2653,43 @@ foreach(bf2_degree_arm IN LISTS bf2_degree_check_arms)
         add_test(NAME ${bf2_degree_target} COMMAND ${bf2_degree_target})
     endif()
 endforeach()
+
+# [TEMP] [CHOSEN, not recovered] Native binary32-client instruction-order checks, without a device.
+# MSVC x86 runs the same cases at PC24, through its native inline instructions.
+if(NOT MSVC OR CMAKE_SIZEOF_VOID_P EQUAL 8 OR CMAKE_SIZEOF_VOID_P EQUAL 4)
+    add_executable(bf2_render_arithmetic_check EXCLUDE_FROM_ALL
+        Code/Tests/render_arithmetic.cpp
+        "${BF2_ROOT}/Math/Quat.cpp"
+        "${BF2_ROOT}/Math/Mat4.cpp"
+        "${BF2_ROOT}/Math/Mat3.cpp"
+        "${BF2_ROOT}/Math/Vec3.cpp")
+    bf2_configure_cpp_target(bf2_render_arithmetic_check)
+    bf2_set_platform_compat(bf2_render_arithmetic_check)
+    bf2_set_image(bf2_render_arithmetic_check 0)
+    if(MSVC AND CMAKE_SIZEOF_VOID_P EQUAL 8)
+        enable_language(ASM_MASM)
+        add_library(bf2_render_x87 OBJECT EXCLUDE_FROM_ALL "${BF2_ROOT}/Platform/X87Projection_x64.asm")
+        target_compile_definitions(bf2_render_x87 PRIVATE DEDICATED=0)
+        target_sources(bf2_render_arithmetic_check PRIVATE $<TARGET_OBJECTS:bf2_render_x87>)
+        add_library(bf2_render_arithmetic_oracle OBJECT EXCLUDE_FROM_ALL
+            Code/Tests/render_arithmetic_oracle_x64.asm)
+        target_compile_definitions(bf2_render_arithmetic_oracle PRIVATE DEDICATED=0)
+        target_sources(bf2_render_arithmetic_check PRIVATE $<TARGET_OBJECTS:bf2_render_arithmetic_oracle>)
+        add_executable(bf2_d3dx_perspective_compare EXCLUDE_FROM_ALL
+            Code/Tests/d3dx_perspective_compare.cpp $<TARGET_OBJECTS:bf2_render_arithmetic_oracle>)
+        bf2_configure_cpp_target(bf2_d3dx_perspective_compare)
+        bf2_set_platform_compat(bf2_d3dx_perspective_compare)
+        bf2_set_image(bf2_d3dx_perspective_compare 0)
+        set(BF2_D3DX_PERSPECTIVE_DLL "" CACHE FILEPATH "The client's x64 D3DX DLL for perspective measurements")
+        if(BUILD_TESTING)
+            add_test(NAME bf2_d3dx_perspective_compare COMMAND bf2_d3dx_perspective_compare "${BF2_D3DX_PERSPECTIVE_DLL}")
+            set_tests_properties(bf2_d3dx_perspective_compare PROPERTIES SKIP_RETURN_CODE 77)
+        endif()
+    endif()
+    if(BUILD_TESTING)
+        add_test(NAME bf2_render_arithmetic_check COMMAND bf2_render_arithmetic_check)
+    endif()
+endif()
 
 # [TEMP] [CHOSEN, not recovered] Content-free check of the anti-aliasing apply rule
 # (RendMisc/AntialiasingPolicy.h, issue #60): no renderer, profile or settings repository.
@@ -3549,6 +3628,63 @@ if(APPLE)
         C_VISIBILITY_PRESET hidden)
 endif()
 
+# [TEMP] [CHOSEN, not recovered] The actual compiler/image selection and forced arithmetic arms.
+# In particular, Windows x64 must test the real _MSC_VER/!_M_IX86 predicate; defining
+# _MSC_VER under Clang on another host would also fake standard-library compiler contracts.
+set(BF2_NUMERIC_POLICY_ARMS client dedicated aidll float exact)
+if(NOT MSVC)
+    # ExtendedFloat uses unsigned __int128 and compiler builtins; MSVC's retained
+    # dedicated/AI and opt-in arms use binary64 long double, not this implementation.
+    list(APPEND BF2_NUMERIC_POLICY_ARMS soft)
+endif()
+foreach(policy_arm IN LISTS BF2_NUMERIC_POLICY_ARMS)
+    set(policy_check "bf2_numeric_policy_${policy_arm}_check")
+    add_executable(${policy_check} EXCLUDE_FROM_ALL Code/Tests/numeric_policy_selection.cpp)
+    bf2_configure_cpp_target(${policy_check})
+    if(policy_arm STREQUAL "dedicated" OR policy_arm STREQUAL "aidll")
+        bf2_set_image(${policy_check} 1)
+    else()
+        bf2_set_image(${policy_check} 0)
+    endif()
+    if(policy_arm STREQUAL "aidll")
+        target_compile_definitions(${policy_check} PRIVATE BF2_IMAGE_AIDLL=1)
+    elseif(policy_arm STREQUAL "float")
+        target_compile_definitions(${policy_check} PRIVATE BF2_TEST_CLIENT_FLOAT=1)
+    elseif(policy_arm STREQUAL "soft")
+        target_compile_definitions(${policy_check} PRIVATE BF2_TEST_SOFT_EXTENDED=1)
+    elseif(policy_arm STREQUAL "exact")
+        target_compile_definitions(${policy_check} PRIVATE BF2X87_CLIENT_EXACT_EXTENDED=1)
+    endif()
+    if(BUILD_TESTING)
+        add_test(NAME ${policy_check} COMMAND ${policy_check})
+    endif()
+endforeach()
+
+# [TEMP] Exercise the selected client helpers and the production matrix/codec TUs.
+# The legacy MSVC x86 path has separate inline-x87 fixtures; portable_x87's host
+# extended expectations do not describe MSVC's binary64 long double.
+if(NOT MSVC OR CMAKE_SIZEOF_VOID_P EQUAL 8)
+    add_executable(bf2_portable_x87_client_check EXCLUDE_FROM_ALL
+        Code/Tests/portable_x87.cpp "${BF2_ROOT}/Math/Mat4Inverse.cpp")
+    if(MSVC AND CMAKE_SIZEOF_VOID_P EQUAL 8)
+        target_sources(bf2_portable_x87_client_check PRIVATE $<TARGET_OBJECTS:bf2_render_x87>)
+    endif()
+    add_executable(bf2_bitstream_numeric_client_check EXCLUDE_FROM_ALL
+        Code/Tests/macos_bitstream_numeric.cpp "${BF2_ROOT}/IO/BitStream.cpp"
+        "${BF2_ROOT}/Core/Debug.cpp" "${BF2_ROOT}/Core/StringUtil.cpp")
+    foreach(client_numeric_check bf2_portable_x87_client_check bf2_bitstream_numeric_client_check)
+        bf2_configure_cpp_target(${client_numeric_check})
+        bf2_set_platform_compat(${client_numeric_check})
+        bf2_set_image(${client_numeric_check} 0)
+        if(NOT MSVC)
+            target_compile_options(${client_numeric_check} PRIVATE -frounding-math)
+        endif()
+        if(BUILD_TESTING)
+            add_test(NAME ${client_numeric_check} COMMAND ${client_numeric_check})
+        endif()
+    endforeach()
+endif()
+
 # bf2_memory - the rebuilt Memory.dll (Code/BF2/Memory). Built on request only (EXCLUDE_FROM_ALL)
 # and linked into no game image (issue #7). Its tests join CTest when BF2_MEMORY_TESTS is ON.
 add_subdirectory(Code/BF2/Memory)
@@ -4170,26 +4306,26 @@ if(BUILD_TESTING AND MSVC)
 
     add_custom_target(bf2_run_checks
         COMMAND "${CMAKE_CTEST_COMMAND}" --output-on-failure -C $<CONFIG>
-        DEPENDS
-            bf2_bitstream_roundtrip
-            bf2_networkable_abi
-            bf2_bundle_template_core
-            bf2_bundle_serialization
-            bf2_runtime_pair
-            bf2_registry_dat_check
-            bf2_hud_widescreen_check
-            bf2_display_mode_policy_check
-            bf2_swiff_queued_mouse_check
-            bf2_swiff_texture_load_policy_check
-            bf2_antialiasing_policy_check
-            bf2_glyph_pixel_snap_check
-            bf2_terrain_shader_source_check
-            bf2_online_services_check
-            bf2_net_monitor_check
         WORKING_DIRECTORY "${CMAKE_BINARY_DIR}"
         USES_TERMINAL
         VERBATIM
     )
+    # [CHOSEN, not recovered] Build every registered executable check, including optional
+    # subdirectories. Executable tests use their target name; bf2_registry_dat_script uses
+    # the already registered bf2_registry_dat_check executable as well as PowerShell.
+    function(bf2_add_registered_check_dependencies directory)
+        get_property(checks DIRECTORY "${directory}" PROPERTY TESTS)
+        foreach(check IN LISTS checks)
+            if(TARGET "${check}")
+                add_dependencies(bf2_run_checks "${check}")
+            endif()
+        endforeach()
+        get_property(subdirectories DIRECTORY "${directory}" PROPERTY SUBDIRECTORIES)
+        foreach(subdirectory IN LISTS subdirectories)
+            bf2_add_registered_check_dependencies("${subdirectory}")
+        endforeach()
+    endfunction()
+    bf2_add_registered_check_dependencies("${CMAKE_CURRENT_SOURCE_DIR}")
     set_property(TARGET bf2_run_checks PROPERTY FOLDER "Checks")
 endif()
 

@@ -1,3 +1,7 @@
+#if defined(_MSC_VER) && !defined(_M_IX86)
+#include "../Platform/NumericPolicyCheck.h"
+#endif
+
 // BfSliderNode: BF2.exe primary 0x00939CF0; source placement [INFERRED].
 #include "BfSliderNode.h"
 #if !DEDICATED

@@ -1,3 +1,7 @@
+#if defined(_MSC_VER) && !defined(_M_IX86)
+#include "../../Platform/NumericPolicyCheck.h"
+#endif
+
 // Path [INFERRED]. Descriptor literals establish both class identities.
 #include "VertexColorEffect.h"
 #if !DEDICATED

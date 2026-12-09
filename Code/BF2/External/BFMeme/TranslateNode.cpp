@@ -1,3 +1,7 @@
+#if defined(_MSC_VER) && !defined(_M_IX86)
+#include "../../Platform/NumericPolicyCheck.h"
+#endif
+
 // Path [INFERRED] beside the BFMeme Node family.
 #include "TranslateNode.h"
 #include "Quad.h"
