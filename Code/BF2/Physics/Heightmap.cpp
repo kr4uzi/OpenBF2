@@ -125,7 +125,8 @@ Heightmap::Heightmap()
     m_materialData = 0;                          // +0xBC
     m_waterQuadTree = 0;                         // +0xC0
     m_waterData = 0;                             // +0xC4
-    m_rayHitKind = 0;
+    // ELF 0837DD8F; BF2.exe 006F4A0B; dedicated PE 006A92DB.
+    m_rayHitKind = -1;
 }
 
 // ELF D1 0x837E040 / PE 0x6A8290. Free height samples, both trees' levels, both pointer

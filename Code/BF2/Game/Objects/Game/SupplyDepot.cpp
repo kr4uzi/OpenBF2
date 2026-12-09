@@ -43,6 +43,10 @@ IArmorGLComp* depotArmor(IObject* object)
 SupplyDepotTemplate::SupplyDepotTemplate()
     : m_radius(2.0f), m_team(0), m_workOnVehicles(false), m_workOnSoldiers(true),
       m_healRate(0.5f), m_inverseHealRate(2.0f), m_initialHealth(-1.0f),
+      // [CHOSEN, not recovered] Deterministic storage; unobservable while health is -1.
+      // ELF setHealth 0x81BBC90/0x81BBC98 writes both initial health and the limit before
+      // update's health != -1 guard (0x81BA98F..0x81BA9A8) permits a limit read.
+      m_maxHealth(0.0f),
       m_healthRegeneration(0.25f), m_updateInterval(0.5f)
 {}
 SupplyDepotTemplate::~SupplyDepotTemplate() {}

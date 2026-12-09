@@ -58,7 +58,9 @@ namespace {
 }
 
 // The constructor - 0x82A2A30 (C2) / 0x82A2B30 (C1), 252 B: RotationalBundle(template); the
-// template pointer; the whole own block zeroed except m_gear = 1; then updateFlags(0, 0x800) -
+// template pointer; the own block zeroed except m_gear = 1 and untouched +0x1F4;
+// BF2.exe 0x67F270 / dedicated PE 0x629480 likewise skip their +0x20C.
+// Then updateFlags(0, 0x800) -
 // an engine does NOT tick through the per-tick flag its RotationalBundle ctor may have raised.
 EngineBase::EngineBase(const EngineTemplate* objectTemplate)
     : RotationalBundle(objectTemplate)
@@ -67,6 +69,10 @@ EngineBase::EngineBase(const EngineTemplate* objectTemplate)
     m_dword1E0 = 0;                                                                  // +0x1E0
     m_gear = 1;                                                                      // +0x1E8
     m_dword1F0 = 0;                                                                  // +0x1F0
+    // [CHOSEN, not recovered] Deterministic storage; the normal lifecycle writes it before ticking:
+    // ELF 0x82A2B20 clears 0x800 here; START 0x82A3493 writes -1 and case 24
+    // 0x82A361E writes 0.5 before returning to the tick loop. reset 0x82A2EA6 writes -1.
+    m_float1F4 = 0.0f;
     m_heat = 0.0f; m_accumulatedInput = 0.0f;
     m_soundRpm = 0.0f; m_input = 0.0f; m_float1C8 = 0.0f; m_float1CC = 0.0f;
     m_float1D0 = 0.0f; m_float1D4 = 0.0f; m_currentAngle = 0.0f;
@@ -80,7 +86,6 @@ EngineBase::EngineBase(const EngineTemplate* objectTemplate)
     m_wrecked = false;                                                               // +0x1B5
     m_byte1DC = false;                                                               // +0x1DC
     m_byte208 = false;                                                               // +0x208
-    m_float1F4 = 0.0f;                                                               // (untouched by the ctor)
     updateFlags(0u, 0x800u);
 }
 

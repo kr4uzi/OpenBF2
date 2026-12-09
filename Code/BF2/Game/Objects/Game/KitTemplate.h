@@ -6,6 +6,7 @@
 
 #include "../ItemTemplate.h"
 #include <iosfwd>     // the KitType stream pair below
+#include <list>
 #include <string>
 #include <vector>
 #include <utility>
@@ -127,8 +128,9 @@ protected:
     /* 472 */ float m_abilityInVehicleRadius;        // was `_dword1D8` float, not int
     // Constructor and console bindings leave this word uninitialized.
     /* 476 */ int   _dword1DC;                       // [UNRESOLVED] - ctor does NOT write it
-    // [UNRESOLVED] element type of the list represented by this sentinel pointer.
-    /* 480 */ void* _list1E0;                        // a std::list's sentinel - see above
+    // ELF dtor 0x8187826 calls _List_base<int>::__clear on +0x1E0.
+    // C2 0x81859D2, BF2.exe 0x596514 and dedicated PE 0x55D364 construct an empty list.
+    /* 480 */ std::list<int> _list1E0;
 
     // All three zeroed by the ctor - which is what an empty vector looks like, and supports
     // the existing begin/end/capacity reading.
