@@ -6914,7 +6914,7 @@ bf2,0x081b0f20,13,non-virtual thunk to dice::hfe::world::Soldier::getKitType() c
 bf2,0x081b0f30,13,non-virtual thunk to dice::hfe::world::Soldier::getSoldierRadius() const,Code/BF2/Game/Objects/Game/Soldier.cpp,skip,,,game,,1,
 bf2,0x081b0f40,13,non-virtual thunk to dice::hfe::world::Soldier::getStandingHeight() const,Code/BF2/Game/Objects/Game/Soldier.cpp,skip,,,game,,1,
 bf2,0x081b0f50,13,non-virtual thunk to dice::hfe::world::Soldier::getNormalizedUnderwaterTime() const,Code/BF2/Game/Objects/Game/Soldier.cpp,skip,,,game,,1,
-bf2,0x081b0f60,227,"dice::hfe::python::PyRef dice::hfe::python::buildArgs<dice::hfe::world::IPlayer*, dice::hfe::world::IObject*, dice::hfe::world::IObject*>(dice::hfe::world::IPlayer* const&, dice::hfe::world::IObject* const&, dice::hfe::world::IObject* const&)",,todo,,,shared,,1,
+bf2,0x081b0f60,227,"dice::hfe::python::PyRef dice::hfe::python::buildArgs<dice::hfe::world::IPlayer*, dice::hfe::world::IObject*, dice::hfe::world::IObject*>(dice::hfe::world::IPlayer* const&, dice::hfe::world::IObject* const&, dice::hfe::world::IObject* const&)",Code/BF2/Game/Python/PythonHost.cpp,done,844706d2,,game,,0,
 bf2,0x081b1050,7,dice::hfe::world::IPlayerControlObject::getOccupingObject() const,Code/BF2/Scene/Object/ObjectTypes/Game/IPlayerControlObject.cpp,done,2445d0c0,,rend,,0,
 bf2,0x081b1060,10,dice::hfe::world::IPlayerControlObject::getExitPosition(dice::hfe::Vec3&),Code/BF2/Scene/Object/ObjectTypes/Game/IPlayerControlObject.cpp,done,2445d0c0,,rend,,0,
 bf2,0x081b1070,10,dice::hfe::world::IPlayerControlObject::getAltExitPosition(dice::hfe::Vec3&),Code/BF2/Scene/Object/ObjectTypes/Game/IPlayerControlObject.cpp,done,2445d0c0,,rend,,0,
@@ -26762,26 +26762,26 @@ bf2,0x0854f0e0,174,dice::hfe::(anonymous namespace)::ConsoleClass314::getObjectR
 bf2,0x0854f190,7,dice::hfe::(anonymous namespace)::ConsoleClass314::checkObjectRange(bool),Code/BF2/Game/GameLogic/CombatAreaConsole.cpp,done,bf99d466,ModuleGameLogic.cpp,game,,0,console-name
 bf2,0x0854f1a0,462,"dice::hfe::(anonymous namespace)::ConsoleClass314::setArgFromString(int, std::string const&)",Code/BF2/Game/GameLogic/CombatAreaConsole.cpp,done,bf99d466,ModuleGameLogic.cpp,game,,0,console-name
 bf2,0x0854f370,39,dice::hfe::(anonymous namespace)::ConsoleClass314::executeObjectMethod(),Code/BF2/Game/GameLogic/CombatAreaConsole.cpp,done,bf99d466,ModuleGameLogic.cpp,game,,0,console-name
-bf2,0x0854f3a0,21,dice::hfe::(anonymous namespace)::ConsoleClass315::~ConsoleClass315(),,todo,,ModuleGameLogic.cpp,game,,1,
-bf2,0x0854f3c0,14,dice::hfe::(anonymous namespace)::ConsoleClass315::~ConsoleClass315(),,todo,,ModuleGameLogic.cpp,game,,1,
-bf2,0x0854f3d0,33,dice::hfe::(anonymous namespace)::ConsoleClass315::getReturnValueAsString() const,,todo,,ModuleGameLogic.cpp,game,,1,
-bf2,0x0854f400,17,dice::hfe::(anonymous namespace)::ConsoleClass315::isObjectActive() const,,todo,,ModuleGameLogic.cpp,game,,1,
-bf2,0x0854f420,7,dice::hfe::(anonymous namespace)::ConsoleClass315::objectHasRange() const,,todo,,ModuleGameLogic.cpp,game,,1,
-bf2,0x0854f430,23,dice::hfe::(anonymous namespace)::ConsoleClass315::getObjectRange() const,,todo,,ModuleGameLogic.cpp,game,,1,
-bf2,0x0854f450,174,dice::hfe::(anonymous namespace)::ConsoleClass315::getObjectRangeAsString() const,,todo,,ModuleGameLogic.cpp,game,,1,
-bf2,0x0854f500,7,dice::hfe::(anonymous namespace)::ConsoleClass315::checkObjectRange(bool),,todo,,ModuleGameLogic.cpp,game,,1,
-bf2,0x0854f510,933,"dice::hfe::(anonymous namespace)::ConsoleClass315::setArgFromString(int, std::string const&)",,todo,,ModuleGameLogic.cpp,game,,1,
-bf2,0x0854f8c0,61,dice::hfe::(anonymous namespace)::ConsoleClass315::executeObjectMethod(),,todo,,ModuleGameLogic.cpp,game,,1,
-bf2,0x0854f900,21,dice::hfe::(anonymous namespace)::ConsoleClass316::~ConsoleClass316(),,todo,,ModuleGameLogic.cpp,game,,1,
-bf2,0x0854f920,14,dice::hfe::(anonymous namespace)::ConsoleClass316::~ConsoleClass316(),,todo,,ModuleGameLogic.cpp,game,,1,
-bf2,0x0854f930,33,dice::hfe::(anonymous namespace)::ConsoleClass316::getReturnValueAsString() const,,todo,,ModuleGameLogic.cpp,game,,1,
-bf2,0x0854f960,17,dice::hfe::(anonymous namespace)::ConsoleClass316::isObjectActive() const,,todo,,ModuleGameLogic.cpp,game,,1,
-bf2,0x0854f980,7,dice::hfe::(anonymous namespace)::ConsoleClass316::objectHasRange() const,,todo,,ModuleGameLogic.cpp,game,,1,
-bf2,0x0854f990,23,dice::hfe::(anonymous namespace)::ConsoleClass316::getObjectRange() const,,todo,,ModuleGameLogic.cpp,game,,1,
-bf2,0x0854f9b0,174,dice::hfe::(anonymous namespace)::ConsoleClass316::getObjectRangeAsString() const,,todo,,ModuleGameLogic.cpp,game,,1,
-bf2,0x0854fa60,7,dice::hfe::(anonymous namespace)::ConsoleClass316::checkObjectRange(bool),,todo,,ModuleGameLogic.cpp,game,,1,
-bf2,0x0854fa70,933,"dice::hfe::(anonymous namespace)::ConsoleClass316::setArgFromString(int, std::string const&)",,todo,,ModuleGameLogic.cpp,game,,1,
-bf2,0x0854fe20,61,dice::hfe::(anonymous namespace)::ConsoleClass316::executeObjectMethod(),,todo,,ModuleGameLogic.cpp,game,,1,
+bf2,0x0854f3a0,21,dice::hfe::(anonymous namespace)::ConsoleClass315::~ConsoleClass315(),Code/BF2/Game/GameLogic/CombatAreaConsole.cpp,done,844706d2,ModuleGameLogic.cpp,game,,0,console-binding
+bf2,0x0854f3c0,14,dice::hfe::(anonymous namespace)::ConsoleClass315::~ConsoleClass315(),Code/BF2/Game/GameLogic/CombatAreaConsole.cpp,done,844706d2,ModuleGameLogic.cpp,game,,0,console-binding
+bf2,0x0854f3d0,33,dice::hfe::(anonymous namespace)::ConsoleClass315::getReturnValueAsString() const,Code/BF2/Game/GameLogic/CombatAreaConsole.cpp,done,844706d2,ModuleGameLogic.cpp,game,,0,console-binding
+bf2,0x0854f400,17,dice::hfe::(anonymous namespace)::ConsoleClass315::isObjectActive() const,Code/BF2/Game/GameLogic/CombatAreaConsole.cpp,done,844706d2,ModuleGameLogic.cpp,game,,0,console-binding
+bf2,0x0854f420,7,dice::hfe::(anonymous namespace)::ConsoleClass315::objectHasRange() const,Code/BF2/Game/GameLogic/CombatAreaConsole.cpp,done,844706d2,ModuleGameLogic.cpp,game,,0,console-binding
+bf2,0x0854f430,23,dice::hfe::(anonymous namespace)::ConsoleClass315::getObjectRange() const,Code/BF2/Game/GameLogic/CombatAreaConsole.cpp,done,844706d2,ModuleGameLogic.cpp,game,,0,console-binding
+bf2,0x0854f450,174,dice::hfe::(anonymous namespace)::ConsoleClass315::getObjectRangeAsString() const,Code/BF2/Game/GameLogic/CombatAreaConsole.cpp,done,844706d2,ModuleGameLogic.cpp,game,,0,console-binding
+bf2,0x0854f500,7,dice::hfe::(anonymous namespace)::ConsoleClass315::checkObjectRange(bool),Code/BF2/Game/GameLogic/CombatAreaConsole.cpp,done,844706d2,ModuleGameLogic.cpp,game,,0,console-binding
+bf2,0x0854f510,933,"dice::hfe::(anonymous namespace)::ConsoleClass315::setArgFromString(int, std::string const&)",Code/BF2/Game/GameLogic/CombatAreaConsole.cpp,done,844706d2,ModuleGameLogic.cpp,game,,0,console-binding
+bf2,0x0854f8c0,61,dice::hfe::(anonymous namespace)::ConsoleClass315::executeObjectMethod(),Code/BF2/Game/GameLogic/CombatAreaConsole.cpp,done,844706d2,ModuleGameLogic.cpp,game,,0,console-binding
+bf2,0x0854f900,21,dice::hfe::(anonymous namespace)::ConsoleClass316::~ConsoleClass316(),Code/BF2/Game/GameLogic/CombatAreaConsole.cpp,done,844706d2,ModuleGameLogic.cpp,game,,0,console-binding
+bf2,0x0854f920,14,dice::hfe::(anonymous namespace)::ConsoleClass316::~ConsoleClass316(),Code/BF2/Game/GameLogic/CombatAreaConsole.cpp,done,844706d2,ModuleGameLogic.cpp,game,,0,console-binding
+bf2,0x0854f930,33,dice::hfe::(anonymous namespace)::ConsoleClass316::getReturnValueAsString() const,Code/BF2/Game/GameLogic/CombatAreaConsole.cpp,done,844706d2,ModuleGameLogic.cpp,game,,0,console-binding
+bf2,0x0854f960,17,dice::hfe::(anonymous namespace)::ConsoleClass316::isObjectActive() const,Code/BF2/Game/GameLogic/CombatAreaConsole.cpp,done,844706d2,ModuleGameLogic.cpp,game,,0,console-binding
+bf2,0x0854f980,7,dice::hfe::(anonymous namespace)::ConsoleClass316::objectHasRange() const,Code/BF2/Game/GameLogic/CombatAreaConsole.cpp,done,844706d2,ModuleGameLogic.cpp,game,,0,console-binding
+bf2,0x0854f990,23,dice::hfe::(anonymous namespace)::ConsoleClass316::getObjectRange() const,Code/BF2/Game/GameLogic/CombatAreaConsole.cpp,done,844706d2,ModuleGameLogic.cpp,game,,0,console-binding
+bf2,0x0854f9b0,174,dice::hfe::(anonymous namespace)::ConsoleClass316::getObjectRangeAsString() const,Code/BF2/Game/GameLogic/CombatAreaConsole.cpp,done,844706d2,ModuleGameLogic.cpp,game,,0,console-binding
+bf2,0x0854fa60,7,dice::hfe::(anonymous namespace)::ConsoleClass316::checkObjectRange(bool),Code/BF2/Game/GameLogic/CombatAreaConsole.cpp,done,844706d2,ModuleGameLogic.cpp,game,,0,console-binding
+bf2,0x0854fa70,933,"dice::hfe::(anonymous namespace)::ConsoleClass316::setArgFromString(int, std::string const&)",Code/BF2/Game/GameLogic/CombatAreaConsole.cpp,done,844706d2,ModuleGameLogic.cpp,game,,0,console-binding
+bf2,0x0854fe20,61,dice::hfe::(anonymous namespace)::ConsoleClass316::executeObjectMethod(),Code/BF2/Game/GameLogic/CombatAreaConsole.cpp,done,844706d2,ModuleGameLogic.cpp,game,,0,console-binding
 bf2,0x0854fe60,21,dice::hfe::(anonymous namespace)::ConsoleClass317::~ConsoleClass317(),Code/BF2/Game/GameLogic/CombatAreaConsole.cpp,done,6fc641d2,ModuleGameLogic.cpp,game,,0,console-binding
 bf2,0x0854fe80,14,dice::hfe::(anonymous namespace)::ConsoleClass317::~ConsoleClass317(),Code/BF2/Game/GameLogic/CombatAreaConsole.cpp,done,6fc641d2,ModuleGameLogic.cpp,game,,0,console-binding
 bf2,0x0854fe90,474,dice::hfe::(anonymous namespace)::ConsoleClass317::getReturnValueAsString() const,Code/BF2/Game/GameLogic/CombatAreaConsole.cpp,done,6fc641d2,ModuleGameLogic.cpp,game,,0,console-binding
