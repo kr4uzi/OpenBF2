@@ -664,6 +664,43 @@ for the client vtable, lifecycle, stock aircraft references and validation limit
 shared object definitions; instantiated world objects carry live state. Registration and
 load order determine which names and resources a script can use.
 
+The legacy line executor supports `var v_name`, `var v_name = value`, and
+`const c_name = value` (BF2.exe `0x69F382`/`0x69F4F0`, ELF
+`0x8445501`/`0x8445F5E`). Keywords and declaration names are case-insensitive.
+Declarations belong to the current scope; lookup searches outward. A duplicate
+variable declaration overwrites its local value and reports an error; a duplicate
+constant reports an error while preserving its value. Names remain literal and
+cannot be quoted. Initializers expand whole `v_`/`c_` references, including inside
+quotes; there is no embedded interpolation. Quotes preserve spaces and tabs.
+An initializer's `=` must be its own token. Names are checked only for the prefix,
+so `var v_name=value` instead declares an empty variable named `v_name=value`.
+
+`return` ignores its arguments and suppresses subsequent lines in the current
+script scope; it is an error at global scope (BF2.exe `0x69F26B`, ELF `0x84406A3`).
+For ordinary bindings and `echo`, `command arguments -> v_name` stores the command's
+formatted string result in the nearest variable declaration. Token expansion
+precedes capture, so a normal destination must already exist. The raw destination
+name is retained, and capture tokens are excluded from command arity. Retail
+accepts and discards one additional token after the destination (BF2.exe
+`0x69FBB0..0x69FC46`, ELF `0x8444C4D..0x8444CCB`). `echo` concatenates its expanded
+arguments without inserting spaces. `run`/`include` also strip and process capture
+tokens. Their arity switch preserves an unusual shipped argument placement
+(BF2.exe `0x6A0070..0x6A0B86`, ELF `0x844132D..0x8442993`): with zero through four
+script arguments, the incoming line result becomes argument five; with five
+through seven, it becomes the next argument. The script's `v_result` then goes
+to the discarded-output sink, so capture stores the incoming line result.
+With all eight arguments supplied, `v_result` reaches the line result and capture.
+A refused script call returns error status 2; a successful call returns 0.
+
+`beginNoExecution` counts nesting in the current scope. It suppresses method,
+echo, run and include execution after argument/capture validation; declarations
+and `return` still take effect (ELF `0x843FB0C`, `0x844003D`, `0x8440F3B`,
+`0x8441197`). Condition arguments expand before expression evaluation, so an
+unknown variable fails before a branch is opened. Other partial dispatcher
+paths, including loop recording, the scope level that `if` opens in the original
+(ELF `0x84469CD`) and output-file parsing, still need comparison;
+these forms do not establish parity for the entire script language.
+
 Stream overloads alone do not establish a console argument's type. `ObjectTemplate.engineType`
 uses integer extraction and formatting (ELF `0x8784DA0`/`0x8784A90`, BF2.exe
 `0x577278`/`0x439A64`); `EngineTemplate::makeScript` uses the separate named
