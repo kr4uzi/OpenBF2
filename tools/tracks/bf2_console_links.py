@@ -139,6 +139,11 @@ def ownership(elf, funcs, regs, paths, parser, repo):
         address, insertion = next(iter(links[reg["instance"]]))
         reg["list_link"] = "list 0x%08x insert 0x%08x; %s" % (address, insertion, " | ".join(
             "%s 0x%08x register 0x%08x" % m for m in sorted(modules[address])))
+        # The list and init body exist, but initModules 0x0813B120 never constructs
+        # HudCompModule (vtable address point 0x0894FDE8 has no construction reference).
+        # List ownership does not prove that dedicated startup registers it.
+        if address == 0x08b0cc84:
+            reg["list_link"] += "; dormant: dedicated initModules 0x0813b120 never constructs HudCompModule"
         reg["source_lists"] = source
         for module, init, call in modules[address]:
             cls = module.split("::")[-2]

@@ -570,7 +570,9 @@ def summary(rows, files, syms, head, ambiguous, conflicts, original_rows=None, s
                   "`console-list` requires the initializer's actual list::insert receiver and instance "
                   "reference, the module init's registerConsoleObjects argument, and the same module's "
                   "source accessor and literal list tag. Declaration blocks and attached citations "
-                  "remain separate ownership evidence. Mutually exclusive dedicated/client invocations "
+                  "remain separate ownership evidence. This proves list ownership, not startup reachability: "
+                  "the ELF's HUD list is dormant because dedicated initModules never constructs HudCompModule. "
+                  "Mutually exclusive dedicated/client invocations "
                   "are distinguished using literal DEDICATED conditions. Unknown preprocessor expressions "
                   "are retained. `marked difference` records an explicit source policy marker's file/line "
                   "and keeps the class open.", "",
