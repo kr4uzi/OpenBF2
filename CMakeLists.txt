@@ -2691,6 +2691,30 @@ if(NOT MSVC OR CMAKE_SIZEOF_VOID_P EQUAL 8 OR CMAKE_SIZEOF_VOID_P EQUAL 4)
     endif()
 endif()
 
+# [TEMP] [CHOSEN, not recovered] getRotationZXY's unordered and boundary comparisons, without a
+# device, in the client and the dedicated arm.
+foreach(bf2_rotation_zxy_arm IN ITEMS client dedicated)
+    set(bf2_rotation_zxy_target bf2_rotation_zxy_${bf2_rotation_zxy_arm}_check)
+    add_executable(${bf2_rotation_zxy_target} EXCLUDE_FROM_ALL
+        Code/Tests/rotation_zxy_runtime.cpp
+        "${BF2_ROOT}/Math/Mat4.cpp"
+        "${BF2_ROOT}/Math/Mat3.cpp"
+        "${BF2_ROOT}/Math/Vec3.cpp")
+    bf2_configure_cpp_target(${bf2_rotation_zxy_target})
+    bf2_set_platform_compat(${bf2_rotation_zxy_target})
+    if(bf2_rotation_zxy_arm STREQUAL "dedicated")
+        bf2_set_image(${bf2_rotation_zxy_target} 1)
+    else()
+        bf2_set_image(${bf2_rotation_zxy_target} 0)
+    endif()
+    if(MSVC AND CMAKE_SIZEOF_VOID_P EQUAL 8 AND bf2_rotation_zxy_arm STREQUAL "client")
+        target_sources(${bf2_rotation_zxy_target} PRIVATE $<TARGET_OBJECTS:bf2_render_x87>)
+    endif()
+    if(BUILD_TESTING)
+        add_test(NAME ${bf2_rotation_zxy_target} COMMAND ${bf2_rotation_zxy_target})
+    endif()
+endforeach()
+
 # [TEMP] [CHOSEN, not recovered] Content-free check of the anti-aliasing apply rule
 # (RendMisc/AntialiasingPolicy.h, issue #60): no renderer, profile or settings repository.
 add_executable(bf2_antialiasing_policy_check EXCLUDE_FROM_ALL Code/Tests/antialiasing_policy.cpp)

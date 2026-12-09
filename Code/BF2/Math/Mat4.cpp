@@ -321,9 +321,11 @@ Rotation3 multiply(const Rotation3& lhs, const Rotation3& rhs)
     return result;
 }
 
+// BF2.exe 0x6D9B7F, PE 0x68A75F, ELF 0x83B69DB: each test branches to the arctangent unless the
+// component is ordered and below FLT_EPSILON, so an unordered component counts as a direction.
 bool hasDirection(float first, float second)
 {
-    return fabsf(first) >= FLT_EPSILON || fabsf(second) >= FLT_EPSILON;
+    return !(fabsf(first) < FLT_EPSILON) || !(fabsf(second) < FLT_EPSILON);
 }
 
 float clampUnit(float value)
@@ -406,13 +408,15 @@ void setRotationZXY(Mat4& matrix, float zDegrees, float xDegrees, float yDegrees
     matrix.m[10] = rotation.m[8];
 }
 
-// ELF 0x49A380.
-// BF2Audio.dll 0x1000E0A0.
+// ELF 0x83B6980; libaidll.so 0x49A380.
+// BF2.exe 0x6D9B40; PE 0x68A720; BF2Audio.dll 0x1000E0A0.
 void getRotationZXY(const Mat4& matrix, float& zDegrees, float& xDegrees, float& yDegrees)
 {
     const float sineX = matrix.m[9];
 
-    if (sineX >= 1.0f)
+    // BF2.exe 0x6D9B55 (jp), PE 0x68A735 (jp), ELF 0x83B69A1 (jbe): an unordered m9 takes the
+    // x = 90 branch too.
+    if (!(sineX < 1.0f))
     {
         zDegrees = hasDirection(matrix.m[2], matrix.m[0])
             ? atan2f(matrix.m[2], matrix.m[0]) * s_radiansToDegrees
