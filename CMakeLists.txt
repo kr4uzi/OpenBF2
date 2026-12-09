@@ -3059,7 +3059,7 @@ endif()
 if(APPLE)
     find_package(Python3 COMPONENTS Interpreter REQUIRED)
     foreach(client_check IN ITEMS text_styles compass row_highlight list_commands edit_font profile_bindings message_params transmit voice_busy
-                                  heightmap_tiles player_actions weapon_change_args tree_collision)
+                                  heightmap_tiles player_actions weapon_change_args tree_collision ladder_animation spring_physics wheel_contact console_script)
         set(client_check_extra)
         if(client_check STREQUAL "message_params")
             set(client_check_extra --include-bf2)
@@ -3076,6 +3076,36 @@ if(APPLE)
                     "${CMAKE_BINARY_DIR}" "client_${client_check}_runtime.cpp" ${client_check_extra})
         endif()
     endforeach()
+    add_custom_target(bf2_spring_physics_check
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/Code/Tests/client_check_runtime.py"
+            "${CMAKE_BINARY_DIR}" client_spring_physics_runtime.cpp --dedicated
+        DEPENDS bf2 Code/Tests/client_check_runtime.py Code/Tests/client_spring_physics_runtime.cpp
+        USES_TERMINAL VERBATIM)
+    if(BUILD_TESTING)
+        add_test(NAME bf2_spring_physics_check
+            COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/Code/Tests/client_check_runtime.py"
+                "${CMAKE_BINARY_DIR}" client_spring_physics_runtime.cpp --dedicated)
+    endif()
+    add_custom_target(bf2_wheel_contact_check
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/Code/Tests/client_check_runtime.py"
+            "${CMAKE_BINARY_DIR}" client_wheel_contact_runtime.cpp --dedicated
+        DEPENDS bf2 Code/Tests/client_check_runtime.py Code/Tests/client_wheel_contact_runtime.cpp
+        USES_TERMINAL VERBATIM)
+    if(BUILD_TESTING)
+        add_test(NAME bf2_wheel_contact_check
+            COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/Code/Tests/client_check_runtime.py"
+                "${CMAKE_BINARY_DIR}" client_wheel_contact_runtime.cpp --dedicated)
+    endif()
+    add_custom_target(bf2_ladder_animation_check
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/Code/Tests/client_check_runtime.py"
+            "${CMAKE_BINARY_DIR}" client_ladder_animation_runtime.cpp --dedicated
+        DEPENDS bf2 Code/Tests/client_check_runtime.py Code/Tests/client_ladder_animation_runtime.cpp
+        USES_TERMINAL VERBATIM)
+    if(BUILD_TESTING)
+        add_test(NAME bf2_ladder_animation_check
+            COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/Code/Tests/client_check_runtime.py"
+                "${CMAKE_BINARY_DIR}" client_ladder_animation_runtime.cpp --dedicated)
+    endif()
 endif()
 
 # [TEMP] [CHOSEN, not recovered] Console registration, conversion and receiver checks against both
