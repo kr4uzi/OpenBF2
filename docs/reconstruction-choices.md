@@ -56,3 +56,46 @@ Tracked in [issue 88](https://github.com/kr4uzi/OpenBF2/issues/88).
 ## Native light perspective arithmetic
 
 Windows keeps the original library call (the seam build, `BF2_GFX_SEAM=ON`, replays it as the other subset platforms do); the accepted measurement and decision are recorded under [Windows light perspective library](native-client-numerics.md#windows-light-perspective-library).
+
+## Stereo sources stay out of the EAX room in the bundled OpenAL Soft
+
+`[CHOSEN, not recovered]` [Issue 82](https://github.com/kr4uzi/OpenBF2/issues/82). This is a
+property of the replaced library, not a departure from the game's calls: BF2.exe and
+BF2Audio.dll make exactly the retail calls, and the change restores, inside the library that
+replaces retail's, what the original library did.
+
+Retail plays through Creative's OpenAL, shipped as `BF2OpenAL.dll`. That library never sends a
+source whose buffer format is anything other than 16-bit mono to the EAX environment:
+
+- its software mixer marks such a source (`0x1001B110` sets the flag at source `+0x504` for
+  every format other than 16-bit mono), and the per-source gain routine `0x100464D0` then sets
+  that source's Room and RoomHF to -10000 mB before it computes the reverb send;
+- its hardware path (`0x1001B110`) plays such a source as a 2D DirectSound buffer, without 3D
+  control, and on EAX 4/5 drivers sets its active FX slots to none.
+
+The Windows clients cannot load that 32-bit library and ship OpenAL Soft 1.25.2 with
+`ALSOFT_EAX=ON` instead ([OpenAL Soft in the Windows clients](ci-releases.md#openal-soft-in-the-windows-clients)).
+In legacy EAX mode OpenAL Soft sends every source, stereo included, to FX slot 0. The menu
+music is a stereo stream on a plain source (BF2Audio `0x1000FB20`), and the in-game menu starts
+it while the game runs (`0x4033B0` calls the music player's state change `0x7E1B70`) with the
+listener's EAX room still set from the player's position (`0x7DEE40`, `0x100154E0`,
+`0x100114E0`). Indoors the music therefore picked up the room's reverb, which retail never did.
+
+`Code/Build/openal-soft-patches/0001-eax-no-sends-for-multichannel-sources.patch` gives OpenAL
+Soft the rule for every sound the game plays: once the context's EAX state is in use, a voice
+that is not mono keeps no auxiliary send. The game only creates 16-bit mono and 16-bit stereo
+buffers (`OpenALSample.cpp`, `SoundFile.cpp`; the music streams 16-bit stereo), so "not mono"
+and retail's "not 16-bit mono" select the same sounds; they would differ only for 8-bit or
+float mono, which the patch leaves in the EAX room. The direct path is unchanged, as in
+Creative's library. Unaffected: mono sources, programs that never make an EAX call, macOS
+(Apple's OpenAL has no EAX, so no EAX reverb is applied at all), and Linux (the bundled and the
+usual system OpenAL Soft are built without EAX, the library's default off Windows). A Linux
+OpenAL Soft built with EAX would still reverberate stereo sources; it is not patched.
+
+`bf2_openal_eax_stereo_check` verifies the staged library without an audio device: under an
+indoor EAX room a mono source keeps a reverb tail and a stereo source has none. Measured with
+clang builds of 1.25.2 with EAX: unpatched, the stereo tail is 0.118 (the check fails);
+patched, it is 0 while the mono tail stays 0.107.
+
+On Windows the repository script builds the patched library with MSVC for both architectures and
+the check passes on both (mono tail 0.107, stereo tail 0). Not yet verified by ear in the client.

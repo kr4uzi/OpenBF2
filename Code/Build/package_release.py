@@ -6,6 +6,7 @@ the platform's single release ZIP from those; --release macos records the disk i
 
 import argparse
 import hashlib
+import importlib.util
 import json
 import os
 from pathlib import Path
@@ -80,17 +81,54 @@ def leading_notice(path):
     return match.group().rstrip() + "\n"
 
 
+OPENAL_PATCH_DIR = "licenses/OpenAL-Soft-patches/"
+OPENAL_BUILD_SCRIPT = Path(__file__).resolve().parent / "build_openal_soft.py"
+
+
+def openal_expected_changes(arch):
+    """The "Source changes" line build_openal_soft.py writes for its current patch set."""
+    spec = importlib.util.spec_from_file_location("build_openal_soft", OPENAL_BUILD_SCRIPT)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return re.search(r"^Source changes: .*$", module.build_info(arch), re.M).group()
+
+
+def openal_patches(build_info):
+    """The (name, SHA-256) of every source patch BUILD.txt's "Source changes" line records."""
+    changes = re.search(r"^Source changes: (.*)$", build_info, re.M)
+    if not changes or changes.group(1).strip() == "none":
+        return []
+    patches = re.findall(r"([A-Za-z0-9._-]+\.patch) \(SHA-256 ([0-9a-f]{64})\)", changes.group(1))
+    if not patches or ", ".join("{} (SHA-256 {})".format(*p) for p in patches) != changes.group(1).strip():
+        raise ValueError("Unreadable OpenAL Soft source changes: {}".format(changes.group(1)))
+    return patches
+
+
 def openal_notice(build_info, bits):
     """[CHOSEN, not recovered] The LGPL notice for a Windows client's bundled BF2OpenAL.dll.
 
     It lies beside that DLL; the wording holds both in a per-role ZIP and in a client folder of
-    the combined Windows release package."""
+    the combined Windows release package. A build with source patches says so and names where the
+    patches are (LGPL 2 sections 2 and 4: a notice of the change, and the source with the library)."""
+    if openal_patches(build_info):
+        changed = (
+            "BF2OpenAL.dll beside this notice is OpenAL Soft (https://openal-soft.org), modified\n"
+            "by OpenBF2, licensed under the GNU Library General Public License version 2 or\n"
+            "later; see OpenAL-Soft-COPYING.txt in the package's licenses folder. The changes are\n"
+            "the patches listed under \"Source changes\" below, included in the package's\n"
+            "licenses\\OpenAL-Soft-patches folder; each patch file describes and dates its change.\n"
+            "The exact source it was built from is the source tarball attached to the same\n"
+            "release (openal-soft-<version>.tar.bz2, also at the source URL below) with those\n"
+            "patches applied in order (git apply -p1 inside the extracted tree).\n\n")
+    else:
+        changed = (
+            "BF2OpenAL.dll beside this notice is OpenAL Soft (https://openal-soft.org), unmodified,\n"
+            "licensed under the GNU Library General Public License version 2 or later; see\n"
+            "OpenAL-Soft-COPYING.txt in the package's licenses folder. The exact source tarball\n"
+            "it was built from is attached to the same release (openal-soft-<version>.tar.bz2)\n"
+            "and can be downloaded from the source URL below.\n\n")
     return (
-        "BF2OpenAL.dll beside this notice is OpenAL Soft (https://openal-soft.org), unmodified,\n"
-        "licensed under the GNU Library General Public License version 2 or later; see\n"
-        "OpenAL-Soft-COPYING.txt in the package's licenses folder. The exact source tarball\n"
-        "it was built from is attached to the same release (openal-soft-<version>.tar.bz2)\n"
-        "and can be downloaded from the source URL below.\n\n"
+        changed
         + build_info +
         "\nReplacing it: BF2.exe loads BF2OpenAL.dll from its own folder first. Put any other\n"
         "{bits} OpenAL Soft build (or OpenAL implementation with the standard exports) there\n"
@@ -443,6 +481,26 @@ def package(args):
             if not pinned or pinned.group(1) != sha256(sources[0]):
                 raise ValueError("{} does not match the SHA-256 in {}".format(sources[0], build_info))
             companions.append(sources[0])
+            # The stage must hold the current patch set, and the client folder the stage's DLL: an
+            # older stage or a stale copy would ship without the patches, or with a false notice.
+            arch = "x64" if args.platform == "windows-x64" else "x86"
+            rerun = ("; run Code/Build/build_openal_soft.py --arch {} --stage-dir {} --work-dir <scratch> "
+                     "--client-dir {} again").format(arch, openal, args.build_dir / directory)
+            recorded = re.search(r"^Source changes: .*$", build_info.read_text(encoding="utf-8"), re.M)
+            expected = openal_expected_changes(arch)
+            if not recorded or recorded.group() != expected:
+                raise ValueError("{} records {}, but the current patch set is {}{}".format(
+                    build_info, recorded.group() if recorded else "no source changes", expected, rerun))
+            # (A missing or empty client DLL is reported with the other runtime files below.)
+            staged_dll, client_dll = openal / "BF2OpenAL.dll", args.build_dir / directory / "BF2OpenAL.dll"
+            if client_dll.is_file() and client_dll.stat().st_size and (
+                    not staged_dll.is_file() or sha256(staged_dll) != sha256(client_dll)):
+                raise ValueError("{} is not the staged {}{}".format(client_dll, staged_dll, rerun))
+            # The source patches the stage records (build_openal_soft.py copies them beside the DLL).
+            for patch, digest in openal_patches(build_info.read_text(encoding="utf-8")):
+                if not (openal / patch).is_file() or sha256(openal / patch) != digest:
+                    raise ValueError("{} does not match the SHA-256 in {}".format(openal / patch, build_info))
+                files[OPENAL_PATCH_DIR + patch] = openal / patch
         if role.startswith("client") and args.platform == "windows-x64":
             # renddx9.cmd x64 statically links the FFmpeg-based Bink replacement; x86 keeps binkw32.dll.
             files["licenses/FFmpeg-COPYING.LGPLv2.1.txt"] = external / "ffmpeg-bink/COPYING.LGPLv2.1"
@@ -658,9 +716,15 @@ def sign_windows(args):
             print(target)
 
 
+def licence_description(entry):
+    if entry.startswith(OPENAL_PATCH_DIR):
+        return "OpenBF2's change to OpenAL Soft (source of the clients' BF2OpenAL.dll)"
+    return LICENCES.get(entry, "")
+
+
 def licence_list(entries, separator):
     width = max(len(entry) for entry in entries) + 2
-    return "".join("  {}{}\n".format(entry.replace("/", separator).ljust(width), LICENCES.get(entry, ""))
+    return "".join("  {}{}\n".format(entry.replace("/", separator).ljust(width), licence_description(entry))
                    .rstrip() + "\n" for entry in entries)
 
 
@@ -752,7 +816,8 @@ def windows_readme(revision, source_url, included, omitted, licences, signing="n
         text += ("  {}: OpenAL Soft's version, source,\n"
                  "  build options and how to replace BF2OpenAL.dll\n"
                  "The OpenAL Soft source tarball the clients' BF2OpenAL.dll was built from is\n"
-                 "attached to the same release (openal-soft-<version>.tar.bz2).\n").format(
+                 "attached to the same release (openal-soft-<version>.tar.bz2); the notices\n"
+                 "name any OpenBF2 patches applied to it (licenses\\OpenAL-Soft-patches).\n").format(
                      ", ".join(folder + "\\OpenAL-Soft-NOTICE.txt" for folder in clients))
     return text
 

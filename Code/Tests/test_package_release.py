@@ -7,6 +7,7 @@ import importlib.util
 import io
 import json
 import os
+import re
 from pathlib import Path
 import subprocess
 import sys
@@ -52,6 +53,24 @@ def fake_vc_redist(root):
     return redist
 
 
+def fake_openal_stage(build_dir, platform, extra=""):
+    """A synthetic OpenAL Soft stage as Code/Build/build_openal_soft.py writes it: the current
+    patch set recorded and copied, and the DLL the client folder holds (populate it first)."""
+    arch = "x64" if platform == "windows-x64" else "x86"
+    openal = build_dir / "openal-soft"
+    openal.mkdir(parents=True, exist_ok=True)
+    (openal / "COPYING").write_text("Synthetic LGPL text\n")
+    tarball = openal / "openal-soft-0.0.0.tar.bz2"
+    tarball.write_bytes(b"synthetic source tarball")
+    changes = PACKAGER.openal_expected_changes(arch)
+    (openal / "BUILD.txt").write_text("OpenAL Soft 0.0.0 (MSVC {})\nSource SHA-256: {}\n{}\n{}".format(
+        arch, hashlib.sha256(tarball.read_bytes()).hexdigest(), changes, extra))
+    for name, _ in PACKAGER.openal_patches(changes):
+        (openal / name).write_bytes((PACKAGER.OPENAL_BUILD_SCRIPT.parent / "openal-soft-patches" / name).read_bytes())
+    (openal / "BF2OpenAL.dll").write_bytes((build_dir / "bin_client" / "BF2OpenAL.dll").read_bytes())
+    return openal
+
+
 class PackageReleaseTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
@@ -71,13 +90,7 @@ class PackageReleaseTests(unittest.TestCase):
                 path.write_bytes(b"synthetic fixture: " + name.encode("ascii"))
         if self.args.platform.startswith("windows-"):
             # A synthetic OpenAL Soft stage (Code/Build/build_openal_soft.py writes the real one).
-            openal = self.args.build_dir / "openal-soft"
-            openal.mkdir(parents=True, exist_ok=True)
-            (openal / "COPYING").write_text("Synthetic LGPL text\n")
-            tarball = openal / "openal-soft-0.0.0.tar.bz2"
-            tarball.write_bytes(b"synthetic source tarball")
-            (openal / "BUILD.txt").write_text("OpenAL Soft 0.0.0\nSource SHA-256: {}\nCMake options: -DALSOFT_EAX=ON\n".format(
-                hashlib.sha256(tarball.read_bytes()).hexdigest()))
+            fake_openal_stage(self.args.build_dir, self.args.platform, "CMake options: -DALSOFT_EAX=ON\n")
         # Synthetic dependency notices let macOS archive fixtures stay offline.
         for name in ("vkd3d/COPYING", "vkd3d/LICENSE", "mojoshader/LICENSE.txt"):
             path = self.args.native_sources / name
@@ -109,7 +122,8 @@ class PackageReleaseTests(unittest.TestCase):
             for entry in VC_RUNTIME["x64"]:
                 self.assertEqual(archive.read(name + "/" + entry), (crt / entry).read_bytes())
             notice = archive.read(name + "/OpenAL-Soft-NOTICE.txt").decode()
-            for text in ("OpenAL Soft 0.0.0", "-DALSOFT_EAX=ON", "unmodified", "Replacing it", "System OpenAL"):
+            for text in ("OpenAL Soft 0.0.0", "-DALSOFT_EAX=ON", "modified\nby OpenBF2", "Replacing it",
+                         "System OpenAL"):
                 self.assertIn(text, notice)
             metadata = json.loads(archive.read(name + "/build-info.json"))
             self.assertEqual(set(metadata["runtime_files"]), runtime)
@@ -134,6 +148,58 @@ class PackageReleaseTests(unittest.TestCase):
             self.package()
         (openal / "BUILD.txt").unlink()
         with self.assertRaisesRegex(ValueError, "OpenAL Soft"):
+            self.package()
+        self.assertFalse(self.args.output_dir.exists())
+
+    def test_x64_client_ships_the_openal_source_patches(self):
+        self.populate()
+        self.package()
+        name = "openbf2-windows-x64-client"
+        patches = PACKAGER.openal_patches(PACKAGER.openal_expected_changes("x64"))
+        self.assertTrue(patches)
+        with zipfile.ZipFile(self.args.output_dir / (name + ".zip")) as archive:
+            for patch, digest in patches:
+                data = archive.read(name + "/" + PACKAGER.OPENAL_PATCH_DIR + patch)
+                self.assertEqual(hashlib.sha256(data).hexdigest(), digest)
+            notice = archive.read(name + "/OpenAL-Soft-NOTICE.txt").decode()
+        for text in ("modified\nby OpenBF2", "licenses\\OpenAL-Soft-patches",
+                     PACKAGER.openal_expected_changes("x64"), "patches applied in order"):
+            self.assertIn(text, notice)
+        self.assertNotIn("unmodified", notice)
+
+    def test_x64_client_requires_the_recorded_openal_patch(self):
+        self.populate()
+        openal = self.args.build_dir / "openal-soft"
+        patch = openal / PACKAGER.openal_patches(PACKAGER.openal_expected_changes("x64"))[0][0]
+        patch.write_text("tampered\n")
+        with self.assertRaisesRegex(ValueError, patch.name + " does not match the SHA-256"):
+            self.package()
+        patch.unlink()
+        with self.assertRaisesRegex(ValueError, patch.name + " does not match the SHA-256"):
+            self.package()
+        self.assertFalse(self.args.output_dir.exists())
+
+    def test_x64_client_refuses_a_stage_without_the_current_patches(self):
+        # A stage built before the patches (or with other ones) would ship the old library.
+        self.populate()
+        build_info = self.args.build_dir / "openal-soft" / "BUILD.txt"
+        for changes in ("Source changes: none\n", ""):
+            text = build_info.read_text()
+            text = re.sub(r"^Source changes: .*\n", changes, text, flags=re.M) if "Source changes" in text \
+                else text + changes
+            build_info.write_text(text)
+            with self.assertRaisesRegex(ValueError, r"current patch set .*build_openal_soft\.py .*--client-dir"):
+                self.package()
+        self.assertFalse(self.args.output_dir.exists())
+
+    def test_x64_client_refuses_a_client_dll_other_than_the_staged_one(self):
+        # A stage rebuilt without --client-dir leaves an older BF2OpenAL.dll in the client folder.
+        self.populate()
+        (self.args.build_dir / "bin_client" / "BF2OpenAL.dll").write_bytes(b"older synthetic BF2OpenAL.dll")
+        with self.assertRaisesRegex(ValueError, r"is not the staged .*build_openal_soft\.py .*--client-dir"):
+            self.package()
+        (self.args.build_dir / "openal-soft" / "BF2OpenAL.dll").unlink()
+        with self.assertRaisesRegex(ValueError, "is not the staged"):
             self.package()
         self.assertFalse(self.args.output_dir.exists())
 
@@ -399,6 +465,9 @@ WINDOWS_LICENCES = {
     "licenses/OpenAL-Soft-COPYING.txt", "licenses/ImGui-LICENSE.txt", "licenses/ImGuizmo-LICENSE.txt",
     "licenses/Microsoft-VC-Runtime.txt",
 }
+# The current OpenAL Soft source patches, which both Windows clients carry (build_openal_soft.py).
+WINDOWS_LICENCES |= {PACKAGER.OPENAL_PATCH_DIR + name
+                     for name, _ in PACKAGER.openal_patches(PACKAGER.openal_expected_changes("x64"))}
 
 
 class ReleasePackageTests(unittest.TestCase):
@@ -421,13 +490,7 @@ class ReleasePackageTests(unittest.TestCase):
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_bytes(b"synthetic fixture: " + platform.encode("ascii") + b" " + name.encode("ascii"))
         if platform.startswith("windows-"):
-            openal = build_dir / "openal-soft"
-            openal.mkdir(parents=True, exist_ok=True)
-            (openal / "COPYING").write_text("Synthetic LGPL text\n")
-            tarball = openal / "openal-soft-0.0.0.tar.bz2"
-            tarball.write_bytes(b"synthetic source tarball")
-            (openal / "BUILD.txt").write_text("OpenAL Soft 0.0.0 (MSVC {})\nSource SHA-256: {}\n".format(
-                platform, hashlib.sha256(tarball.read_bytes()).hexdigest()))
+            fake_openal_stage(build_dir, platform)
         args = SimpleNamespace(
             source_dir=SOURCE, build_dir=build_dir, output_dir=self.packages / ("packages-" + platform),
             native_sources=self.root / "native", platform=platform, omit=list(omit),
@@ -469,6 +532,17 @@ class ReleasePackageTests(unittest.TestCase):
             self.assertTrue(entry.startswith(name + "/"), entry)
         contents = {entry[len(name) + 1:]: value for entry, value in contents.items()}
         return contents, json.loads(contents["build-info.json"][1]), contents["README.txt"][1].decode()
+
+    def test_windows_release_merges_the_openal_patches(self):
+        self.build("windows-x86")
+        self.build("windows-x64")
+        self.assemble("windows")
+        contents, _, readme = self.read("openbf2-windows")
+        for patch, digest in PACKAGER.openal_patches(PACKAGER.openal_expected_changes("x64")):
+            self.assertEqual(hashlib.sha256(contents[PACKAGER.OPENAL_PATCH_DIR + patch][1]).hexdigest(), digest)
+            self.assertIn("licenses\\OpenAL-Soft-patches\\" + patch, readme)
+        for notice in ("x64/OpenAL-Soft-NOTICE.txt", "x86/OpenAL-Soft-NOTICE.txt"):
+            self.assertIn("modified\nby OpenBF2", contents[notice][1].decode())
 
     def test_windows_release_layout(self):
         self.build("windows-x86")
@@ -769,12 +843,7 @@ class ReleasePackageTests(unittest.TestCase):
             for name in names:
                 (build / directory).mkdir(parents=True, exist_ok=True)
                 (build / directory / name).write_bytes(b"synthetic " + name.encode("ascii"))
-        openal = build / "openal-soft"
-        openal.mkdir()
-        (openal / "COPYING").write_text("Synthetic LGPL text\n")
-        (openal / "openal-soft-0.0.0.tar.bz2").write_bytes(b"synthetic source tarball")
-        (openal / "BUILD.txt").write_text("Source SHA-256: {}\n".format(
-            hashlib.sha256(b"synthetic source tarball").hexdigest()))
+        fake_openal_stage(build, "windows-x64")
         command = [sys.executable, str(SOURCE / "Code/Build/package_release.py"), "--platform", "windows-x64",
                    "--build-dir", str(build), "--output-dir", str(self.output), "--revision", "a" * 40,
                    "--repository", "kr4uzi/OpenBF2"]
@@ -837,6 +906,17 @@ class OpenALSoftPinTests(unittest.TestCase):
         for arch in ("x86", "x64"):
             self.assertIn("Source SHA-256: " + module.SHA256, module.build_info(arch))
             self.assertIn("MSVC " + arch, module.build_info(arch))
+        # Every source patch exists, is recorded with its checksum (which the packager reads back),
+        # keeps LF line endings for git apply, and dates its change (LGPL 2 section 2(b)).
+        self.assertTrue(module.PATCHES)
+        recorded = PACKAGER.openal_patches(module.build_info("x64"))
+        self.assertEqual([name for name, _ in recorded], module.PATCHES)
+        for name, digest in recorded:
+            data = (module.PATCH_DIR / name).read_bytes()
+            self.assertEqual(hashlib.sha256(data).hexdigest(), digest)
+            self.assertNotIn(b"\r\n", data)
+            self.assertRegex(data.decode("utf-8"), r"made \d{4}-\d{2}-\d{2}")
+            self.assertIn(b"\n+++ b/", data)
 
 
 if __name__ == "__main__":

@@ -408,9 +408,12 @@ build tree, and can be mixed only with each other.
   OpenAL Soft built as a 64-bit `BF2OpenAL.dll` beside `BF2.exe`, and the application
   directory is searched first
   ([OpenAL Soft in the Windows clients](ci-releases.md#openal-soft-in-the-windows-clients),
-  `Code/Build/build_openal_soft.py`). A local build without that DLL has no sound, with a
-  `Could not find BF2OpenAL.dll` warning. Either run the script or select the **System OpenAL**
-  provider with a 64-bit `OpenAL32.dll` installed.
+  `Code/Build/build_openal_soft.py`, which applies `Code/Build/openal-soft-patches/` and needs
+  git on PATH; `bf2_openal_eax_stereo_check` checks the result). A local build without that
+  DLL has no sound, with a `Could not find BF2OpenAL.dll` warning. Either run the script or
+  select the **System OpenAL** provider with a 64-bit `OpenAL32.dll` installed. An existing
+  build tree with a library staged before the current patches fails
+  `bf2_openal_eax_stereo_check` (and packaging) until `build_openal_soft.py` runs again.
 - **D3DX.** The x64 renderer and atlas DLLs import the 64-bit `d3dx9_25.dll`, which the DirectX
   End-User Runtime installs in `System32`. The copy in the game directory is 32-bit.
   `[CHOSEN, not recovered]` On Windows (x86 and x64), both DLLs delay-load it (`/DELAYLOAD`
