@@ -23,6 +23,7 @@
 #include "../Math/LocalBoundingBox.h"
 #include "../Math/Mat4.h"
 #include "../Math/Ray3.h"
+#include "../Platform/X87Compat.h"
 #include "BasicPhysicsSystem.h"                       // gravity - the buoyancy arm
 #include "CollisionManager.h"                        // optional checkObjectVsObject ray debug
 #include "CollisionStats.h"
@@ -1950,23 +1951,40 @@ float addTorque(float a, float b)
     return b + a;
 }
 
-// world::computeWheelSpeed(spin, torque, frictionTorque, inertia, dt) - 0x836B3C0, 90 B, read in
-// full. One Euler step of the wheel's angular speed under the drive torque, then the friction
-// torque taken off the magnitude (never past zero), sign preserved.
+namespace {
+// BF2.exe 0x6E3E10 / dedicated PE 0x698A40 / ELF 0x0836B3C0.
+// Keep the returned ST0 value through addFrictionNew's first vector multiply;
+// its second call spills the result before querying the gear ratio.
+bf2x87::Real wheelSpeedValue(float spin, float torque, float frictionTorque, float inertia, float dt)
+{
+#if !DEDICATED || defined(_WIN32)
+    // Both PEs retain the reciprocal for drive, then reload its float spill for resistance.
+    const bf2x87::Real inverse = bf2x87::div(1.0f, inertia);
+    const float inverseStored = bf2x87::store(inverse);
+    const bf2x87::Real advanced = bf2x87::add(bf2x87::mul(bf2x87::mul(inverse, torque), dt), spin);
+    const float next = bf2x87::store(advanced);
+    const float sign = advanced > bf2x87::wide(0.0f) ? 1.0f : next < 0.0f ? -1.0f : 0.0f;
+    bf2x87::Real magnitude = bf2x87::sub(bf2x87::abs(bf2x87::wide(next)),
+        bf2x87::mul(bf2x87::mul(inverseStored, frictionTorque), dt));
+    if (magnitude < bf2x87::wide(0.0f))
+        magnitude = bf2x87::wide(0.0f);
+#else
+    // ELF divides each torque by inertia and retains both intermediate values.
+    const bf2x87::Real next = bf2x87::add(bf2x87::mul(bf2x87::div(torque, inertia), dt), spin);
+    const float sign = next > bf2x87::wide(0.0f) ? 1.0f : next < bf2x87::wide(0.0f) ? -1.0f : 0.0f;
+    bf2x87::Real magnitude = bf2x87::sub(bf2x87::abs(next),
+        bf2x87::mul(bf2x87::div(frictionTorque, inertia), dt));
+    // FUCOMI/FCMOVBE also selects zero for unordered magnitude.
+    if (!(magnitude > bf2x87::wide(0.0f)))
+        magnitude = bf2x87::wide(0.0f);
+#endif
+    return bf2x87::mul(magnitude, sign);
+}
+}
+
 float computeWheelSpeed(float spin, float torque, float frictionTorque, float inertia, float dt)
 {
-    float sign = 1.0f;
-    const float next = torque / inertia * dt + spin;
-    if (next <= 0.0f)
-    {
-        sign = -1.0f;
-        if (next >= 0.0f)
-            sign = 0.0f;
-    }
-    float magnitude = fabsf(next) - dt * (frictionTorque / inertia);
-    if (magnitude <= 0.0f)
-        magnitude = 0.0f;
-    return magnitude * sign;
+    return bf2x87::store(wheelSpeedValue(spin, torque, frictionTorque, inertia, dt));
 }
 
 // Computes tyre friction along wheel forward/right axes, with optional normalized slip and driven-wheel scaling.
@@ -2448,11 +2466,13 @@ void ResponsePhysics::addFrictionNew(IPhysicsNode* node)
             resist = resist + engineTemplate->m_newCar2BrakeTorque;       // +0x634
         const float inertia = engineTemplate->m_newCar2WheelInertia + engineTemplate->m_newCar2WheelInertia;   // +0x62C
 
-        const float spin1 = computeWheelSpeed(spin, torque, resist, inertia, 0.033333335f);
+        // BF2.exe 6E507E..6E509E / dedicated PE 699B6E..699B8E /
+        // ELF 836BA83..836BAC3 multiply the retained helper result before each float store.
+        const bf2x87::Real spin1 = wheelSpeedValue(spin, torque, resist, inertia, 0.033333335f);
         Vec3 w;
-        w.x = dir.x * spin1;
-        w.y = dir.y * spin1;
-        w.z = spin1 * dir.z;
+        w.x = bf2x87::store(bf2x87::mul(dir.x, spin1));
+        w.y = bf2x87::store(bf2x87::mul(dir.y, spin1));
+        w.z = bf2x87::store(bf2x87::mul(spin1, dir.z));
         const float radius2 = wheel->getWheelRadius();
         force.x = w.x * radius2;
         force.y = w.y * radius2;
