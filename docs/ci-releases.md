@@ -379,6 +379,11 @@ platform and its folders. The procedures below are intentional packaging policy
    move files between folders. Each folder carries the Visual C++ runtime of its
    architecture, so no redistributable needs to be installed. Supply the client/editor
    dependencies listed below.
+   If a browser downloaded the ZIP, unblock it before extracting (right-click the ZIP,
+   **Properties**, **Unblock**). Explorer otherwise copies the ZIP's "from the Internet"
+   mark onto every extracted file, and Windows then asks for confirmation each time the
+   game restarts itself (switching mods, or joining a server that runs another mod). The
+   original game restarts the same way and shows the same prompt for a marked copy.
 2. In Command Prompt, change to your retail game installation, or your 1.50
    dedicated-server installation for the server. This is the folder containing
    `mods\`, `python\` and `pylib-2.3.4.zip`, **not** `mods\bf2`:
