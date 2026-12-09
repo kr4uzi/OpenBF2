@@ -99,6 +99,16 @@ extern "C" int bf2ClientCheckMain(int, char**)
     // A buffer at four entries is left alone.
     CHECK(keptBuffer->size() == 4 && keptBuffer->m_currentInputIndex == 77 && kept->resets == 0);
 
+    // ActionBuffer::popFront (BF2.exe 0x4CBF60) latches the whole front action the same way.
+    auto* replay = new ActionBuffer();
+    for (int pad = 0; pad < 3; ++pad)
+        replay->m_current.m_pad19[pad] = 0;
+    queue(replay, 20, 2);
+    replay->popFront();
+    CHECK(replay->size() == 1 && replay->m_currentInputIndex == 20 && replay->m_current.m_inputIndex == 20
+          && replay->m_current.m_pad19[0] == 0x64 && replay->m_current.m_pad19[1] == 0x74
+          && replay->m_current.m_pad19[2] == 0x84);
+
     std::printf("%d checks, %d failures\n", checks, failures);
     std::fflush(nullptr);
     std::_Exit(failures ? 1 : 0);
