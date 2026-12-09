@@ -625,6 +625,14 @@ dedicated sound creation still returns null. The death dispatch and first-person
 damage gate remain those of retail (`Soldier::handleMessage`, BF2.exe `0x5A7570`,
 ELF `0x081ACD90`; `SoldierSound::die`, BF2.exe `0x7E2CB0`, ELF `0x083F35E0`).
 
+Live soldier construction also resolves the template's optional name cache after
+creating its sound object and before initializing animation (ELF
+`0x081A67A3..0x081A67F9`, BF2.exe `0x5AC728..0x5AC745`). A null cache causes an
+object-template manager lookup, including when the name is empty. Failed lookups
+are retried by subsequent soldiers; a successful result is borrowed. No console
+property writes this name in the Linux server image, and no downstream cache reader
+was found in the ELF. Its intended feature remains unresolved.
+
 Root vehicle initialization also creates a `GroundContactSound` when the client is
 not in dedicated mode and the template's `groundContactVolume` exceeds float epsilon
 (BF2.exe `0x5FA887..0x5FA93A`, constructor `0x5F4CB0`). Its fixed sound node borrows

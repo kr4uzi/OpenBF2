@@ -169,7 +169,7 @@ protected:
     // default 1.0f, from the ctor (0x819E8A0) which writes 0x3F800000 here. Four fields in this
     // class default to 1.0f - see the block comment at m_regWhenMinInput below.
     /* 516 */ float m_ridingWithDistMod;                // = 1.0f
-    /* 520 */ float m_damageForBeingOutSideWorld; // Defaults to 1000000.0f damage.
+    /* 520 */ float m_damageForBeingOutSideWorld; // Defaults to 999999.0f damage.
 
     /* 524 */ bool  m_dontClearTeamOnExit;
     /* 525 */ bool  m_destroyOnExit;

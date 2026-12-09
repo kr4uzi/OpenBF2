@@ -63,20 +63,22 @@ protected:
     /* 476 */ float m_manDownCameraOffsetInUp;
 
     // Sprint constants. setConstants receives dissipation time before recovery time.
+    // [INFERRED] the sprint fields are typed float because every one is a time/limit/factor and the
+    // neighbouring recovered fields are floats. The extraction proves the offsets, not the types -
+    // only `geometry1P`/`geometry3P` below had their type read directly (from std::string::assign).
     /* 480 */ float m_sprintRecoverTime;
     /* 484 */ float m_sprintDissipationTime;
     /* 488 */ float m_sprintLimit;
     /* 492 */ float m_sprintLossAtJump;
     /* 496 */ float m_gasMaskSprintFactor;
-    // [UNRESOLVED] 500..535 - still unaccounted for. The five above are read; the remaining 36 bytes
-    // have no console binding, so this route cannot see them.
-    // NOT padding - the constructor writes +0x1F4 (500). A ctor-initialised slot is a real member;
-    // this block is simply unreachable by the console route because nothing here is content-settable.
-    // [UNRESOLVED] how many members it holds and their names.
-    /* 500 */ char  _pad1F4[36];
-    // [INFERRED] the five are typed float because every one is a time/limit/factor and the
-    // neighbouring recovered fields are floats. The extraction proves the offsets, not the types -
-    // only `geometry1P`/`geometry3P` below had their type read directly (from std::string::assign).
+    // [UNRESOLVED] No reader found for these seven scalar words in the ELF or the
+    // client Soldier code. Retain their observed representations without guessing types.
+    /* 500 */ unsigned int m_unresolved1F4[4];
+    // The constructor lookup is the only observed consumer of this name/cache pair;
+    // no property writes the name and no downstream cache reader was found in the ELF.
+    /* 516 */ std::string m_unresolved204;
+    /* 520 */ mutable IObjectTemplate* m_unresolved208;
+    /* 524 */ unsigned int m_unresolved20C[3];
 
     // First- and third-person rigs each hold a skeleton, animation system and geometry name.
     /* 536 */ anim::Skeleton* m_skeleton1P;
@@ -93,6 +95,10 @@ protected:
     /* 628 */ IObjectTemplate* m_weapObjTemplate;
     /* 632 */ float m_ragdollLandedDelay;            // was `_float278` - named from the console
     /* 636 */ std::string m_soundFilter;
+
+    // Resolves the template name when the cache is null; failed lookups are retried.
+    // The result is borrowed from the object-template manager.
+    void resolveTemplateCache() const;
 
 public:
     // / dedicated PE 0x592670: release both animation rigs before
@@ -124,6 +130,12 @@ public:
         , m_sprintLimit(0.2f)
         , m_sprintLossAtJump(0.0f)
         , m_gasMaskSprintFactor(1.5f)
+        // ELF 0x81B85C2..0x81B8627; BF2.exe 0x5F4BA5..0x5F4BE1;
+        // dedicated PE 0x592948..0x592984. Scalar words retain their exact stored bits.
+        , m_unresolved1F4{0x41A00000u, 0x40A00000u, 0x3F000000u, 0x3E4CCCCDu}
+        , m_unresolved204()
+        , m_unresolved208(0)
+        , m_unresolved20C{0x3CA3D70Au, 0x3F733333u, 0x3E4CCCCDu}
         , m_skeleton1P(0)
         , m_animationSystem1P(0)
         , m_skeleton3P(0)

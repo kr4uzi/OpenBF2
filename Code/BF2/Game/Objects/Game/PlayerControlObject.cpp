@@ -180,6 +180,10 @@ PlayerControlObject::PlayerControlObject(const PlayerControlObjectTemplate* obje
     m_pcoId = objectTemplate->m_pcoId;           // +0x154 <- template +0x258
     m_occupyingPlayer = 0;                       // +0x158 (control block)
     m_occupyingObject = 0;                       // +0x15C (control block)
+    // ELF 0x81963C6/0x81963CE; BF2.exe 0x5FA2C3/0x5FA2C9;
+    // dedicated PE 0x597873/0x597879. Camera cycling and fallback lookup read these.
+    _dword16C = 0;
+    m_activeCamera = 0;
     m_activeWeapons[0] = m_activeWeapons[1] = m_activeWeapons[2] = 0;   // +0x1C4 (the tail loop)
     m_spawnGroupId = -1;                         // +0x1DC
     _dword1E0 = 0;

@@ -637,6 +637,7 @@ Soldier::Soldier(const SoldierTemplate* objectTemplate)
     // Dedicated sound creation returns no audible resources.
     m_soldierSound = new SoldierSound(this);      // operator new(0x38) + its ctor
 
+    m_soldierTemplate->resolveTemplateCache();
     initAnimation();                             // [FRONTIER]
 #if !DEDICATED
     // BF2.exe 0x5AC764..0x5AC90B (ledger N2): the local player's Soldier puts the control box on the

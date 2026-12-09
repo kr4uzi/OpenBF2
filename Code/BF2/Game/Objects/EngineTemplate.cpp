@@ -39,18 +39,20 @@ std::ostream& operator<<(std::ostream& stream, EngineType type)
 bool EngineTemplate::m_alwaysPlaySound = false;
 
 // Initializes engine tuning and seeds each authored distribution key before generating its curve.
+// ELF 0x082A3CE0 / BF2.exe 0x00651FE0 / dedicated PE 0x0060A410.
 EngineTemplate::EngineTemplate()
 {
     m_refCount = 1;
 
-    // Both distributions start blank.
+    // Keep the distributions' 1.0f default words; only the authored masks start blank.
     for (int i = 0; i < 4; ++i) { m_distributionA.m_authored[i] = 0; m_distributionB.m_authored[i] = 0; }
-    // Keep both distributions' constructor default of 1.0f, including the leading
-    // default-value word: ELF 82A3D1B/82A3DA3; BF2.exe 652036/652078;
-    // dedicated PE 60A464/60A4AE call OverTimeDistribution(1.0f).
-    m_distributionA.m_samples[0] = 1.0f;         // +0x21C ctor seed
+    // ELF 82A3D1B/82A3DA3; BF2.exe 652036/652078; dedicated PE 60A464/60A4AE: both
+    // distributions keep 1.0f in their leading default-value word.
+    m_distributionA.m_field00 = 0x3F800000;
+    m_distributionB.m_field00 = 0x3F800000;
+    m_distributionA.m_samples[0] = 1.0f;         // +0x220 sample zero
     for (int i = 1; i < 102; ++i) m_distributionA.m_samples[i] = m_distributionA.m_samples[0];
-    m_distributionB.m_samples[0] = 1.0f;         // +0x3E0 ctor seed
+    m_distributionB.m_samples[0] = 1.0f;         // +0x3E4 sample zero
     for (int i = 1; i < 102; ++i) m_distributionB.m_samples[i] = m_distributionB.m_samples[0];
 
     // Initialize the represented engine parameters and their authored defaults.
@@ -93,11 +95,11 @@ EngineTemplate::EngineTemplate()
     m_newCar2MinRpm = 1000.0f;                   // +0x620
     m_newCar2MaxRpm = 4000.0f;                   // +0x624
     m_newCar2UseClutchedTorque = 0;              // +0x628
+    // [PLATFORM] BF2.exe 0x6521A7 / dedicated PE 0x60A5ED store 0x41440520;
+    // ELF 0x82A3EFA stores 0x4144051F at +0x62C (PE +0x6DC).
 #if !DEDICATED || defined(_WIN32)
-    // BF2.exe 0x6521A7 / dedicated PE 0x60A5ED: 0x41440520.
     m_newCar2WheelInertia = 12.251251220703125f;
 #else
-    // ELF 0x082A3EF5..0x082A3EFA: 0x4144051F.
     m_newCar2WheelInertia = 12.25125026702880859375f;
 #endif
     m_newCar2EngineFeedbackMod = 0.2f;           // +0x630

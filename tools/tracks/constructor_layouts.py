@@ -1,0 +1,243 @@
+#!/usr/bin/env python3
+"""Derive audited original i386 member blocks from current declaration order.
+
+[CHOSEN, not recovered] analysis policy. These are the shipped SGI STL widths,
+not host sizeof values. A mismatch with any documented offset, accessor or total
+extent rejects the entire block. An unsupported type never acquires a guessed size.
+"""
+
+import re
+
+from constructor_stores import extract
+
+
+# (first own byte, complete extent, independent accessor anchors).
+# Two polymorphic interface bases occupy +0 and +4 in the component templates.
+# Fire: C2 08265450; setFireLaunchDelay 08265620; setRoundsPerMinute 082655F0.
+# Ammo: C2 082582C0, string +44 ends +48. Target: C2 08278D50, string
+# +10/+20/+28, last enum +38. Deviation: C2 0825C8B0. Zoom: C2 0829EC60.
+# Derived blocks start after those complete bases (none reuses base tail padding).
+SPECS = {
+    "FireCompTemplate": (0x8, 0x74, ((0x8265620, "m_fireLaunchDelay", 4),
+                                    (0x8265620, "m_fireLaunchDelayTimes30", 4),
+                                    (0x82655f0, "m_roundsPerMinute", 4),
+                                    (0x82655f0, "m_timePerRound", 4))),
+    "AmmoCompTemplate": (0x8, 0x48, ()),
+    "ZoomCompTemplate": (0x8, 0x10, ()),
+    "DeviationCompTemplate": (0x8, 0x1c, ((0x825c910, "m_fireDevAdd", 4),
+                                         (0x825c910, "m_fireDevSub", 4),
+                                         (0x825c910, "m_fireDevMax", 4))),
+    "TargetCompTemplate": (0x8, 0x3c, ((0x8279ac0, "m_refCount", 4),)),
+    "ReplenishingAmmoCompTemplate": (0x48, 0x70, ((0x825c1c0, "m_refCount", 4),
+                                               (0x825b790, "m_abilityDrain", 4),
+                                               (0x825b790, "m_abilityDrainPerTick", 4),
+                                               (0x825b7b0, "m_abilityStrength", 4),
+                                               (0x825b7b0, "m_abilityStrengthPerTick", 4))),
+    "LPFireCompTemplate": (0x74, 0x80, ((0x82677e0, "m_refCount", 4),
+                                      (0x8267040, "m_radioMessageDelay", 4),
+                                      (0x8267040, "m_radioMessageDelayTimes30", 4))),
+    "MultiFireCompTemplate": (0x74, 0x84, ((0x826b020, "m_refCount", 4),)),
+    "DefaultDetonationCompTemplate": (0x8, 0xe4, ((0x8291300, "m_detectionRadius", 4),
+                                                (0x828fc40, "m_triggerAngle", 4))),
+    "ReplenishDetonationCompTemplate": (0xe4, 0xf0, ((0x8292280, "m_refCount", 4),)),
+    # Bundle's 0x17c bytes + EffectProperties' 0x15c bytes (vptr, 42 Vec2s,
+    # six flags, alignment). C2 081FBA20 calls both bases at those offsets.
+    "EffectBundleTemplate": (0x2d8, 0x340, ((0x81fd910, "m_emitFrequencyScaleFactorLowerBound", 4),)),
+    # SimpleObjectTemplate's own last word is +160; these leaves add no interface.
+    "SupplyDepotTemplate": (0x164, 0x218, ((0x81bbc70, "m_healRate", 4),
+                                         (0x81bbc70, "m_inverseHealRate", 4),
+                                         (0x81bbc70, "m_initialHealth", 4),
+                                         (0x81bbc70, "m_maxHealth", 4),
+                                         (0x81bbc70, "m_healthRegeneration", 4))),
+    "GrapplingHookRopeTemplate": (0x164, 0x1d4, ((0x8181db0, "m_refCount2", 4),
+                                              (0x817d680, "m_seatAnimationSystem", 4))),
+    # SimpleObject leaves: the macro-defined refcount is the first own word.
+    # The named getters independently load that word, after the complete base.
+    "DestroyableWindowTemplate": (0x164, 0x170, ((0x81753a0, "m_refCount", 4),)),
+    "EnvMapTemplate": (0x164, 0x16c, ((0x8202830, "m_refCount", 4),)),
+    "HookLinkTemplate": (0x164, 0x168, ((0x81a5e20, "m_refCount", 4),)),
+    "LadderTemplate": (0x164, 0x16c, ((0x818cd80, "m_refCount", 4),)),
+    "RopeLinkTemplate": (0x164, 0x168, ((0x81a59e0, "m_refCount", 4),)),
+    "ZiplineRopeTemplate": (0x164, 0x170, ((0x81d6160, "m_refCount", 4),)),
+    "ZiplineTemplate": (0x164, 0x18c, ((0x81d66d0, "m_refCount", 4),)),
+    "DestroyableWindowsBundleTemplate": (0x17c, 0x1c0, ((0x81767c0, "m_refCount", 4),)),
+    "TriggerableTargetTemplate": (0x17c, 0x1a8, ((0x81c9830, "m_refCount", 4),)),
+    "TriggerableTemplate": (0x17c, 0x1a0, ((0x81c9580, "m_refCount", 4),
+                                        (0x81c6050, "m_float190", 4))),
+    "LadderContainerTemplate": (0x308, 0x30c, ((0x818d190, "m_refCount", 4),)),
+    "ZiplineContainerTemplate": (0x308, 0x30c, ((0x81d6df0, "m_refCount", 4),)),
+    "GrapplingHookRopeContainerTemplate": (0x308, 0x310, ((0x8182140, "m_refCount", 4),)),
+    "VehicleHudCompTemplate": (8, 0xb0, ((0x822cf90, "m_refCount", 4),
+                                        (0x822d0e0, "m_vehicleHudInfo.guiIndex", 4),
+                                        (0x822d320, "m_vehicleHudInfo.showInfo", 1))),
+    "WeaponHudCompTemplate": (8, 0x88, ((0x8230800, "m_refCount", 4),
+                                       (0x8230990, "m_hudInfo.guiIndex", 4),
+                                       (0x8231020, "m_hudInfo.showInfo", 1))),
+    "WarningHudCompTemplate": (8, 0x2c, ((0x822e300, "m_refCount", 4),
+                                        (0x822e450, "m_hudInfo.warningType", 4))),
+    "HelpHudCompTemplate": (8, 0x5c, ((0x8227500, "m_refCount", 4),
+                                     (0x8227a10, "m_closeToDistance", 4))),
+    # These first bytes reuse documented base tail padding on the Itanium ABI.
+    "EmitterTemplate": (0x161, 0x484, ((0x82011b0, "m_startProbability", 4),)),
+    "KitPartTemplate": (0x17a, 0x194, ((0x8188400, "m_boneNameIndex", 2),
+                                      (0x8188430, "m_copyLinksCount", 4))),
+    "KitTemplate": (0x198, 0x1f0, ((0x8186080, "m_unlockItems", 4),)),
+    "GenericProjectileTemplate": (0x180, 0x224, ((0x8287e70, "m_tracerInterval", 4),
+                                               (0x8287d70, "m_damageMandownSoldiers", 1))),
+    "DecalTemplate": (0x30, 0x38, ((0x81f8f20, "m_refCount", 4),)),
+    # SimpleObjectTemplate 0x164 + EffectProperties 0x15c, then this member block.
+    "AirDraftEffectBundleTemplate": (0x2c0, 0x2d4, ()),
+    "ParticleTemplate": (0x34, 0x7f0, ((0x820c880, "m_refCount", 4),
+                                      (0x820c2d0, "m_collisionEffectTemplate", 4))),
+    "AbilityGLCompTemplate": (8, 0x20, ((0x82173b0, "m_info.hasAmmoAbility", 1),
+                                       (0x82173d0, "m_info.radarRadius", 4))),
+    "AreaObjectTemplate": (0x17c, 0x1c8, ((0x816b4a0, "m_triggerRadius", 4),)),
+    "EntryPointTemplate": (0x164, 0x168, ()),
+    "GroundEffectBundleTemplate": (0x164, 0x168, ()),
+    # C2 0833EE20 leaves +80 untouched before the registry at +84. The index
+    # accessor independently reads the array at +90, agreeing with C2 0833F185.
+    "RagDollTemplate": (0, 0x290, ((0x83409d0, "m_particleIndexes", 4),)),
+    # reload writes the otherwise untouched +138 tick, not FireComp's tick.
+    "ThrownFireComp": (0x128, 0x18c, ((0x826f3c0, "m_reloadStartedAtTick", 4),
+                                      (0x826f3c0, "m_reloading", 1))),
+    # C2 081B84B0: BundleTemplate + the ISoldierTemplate secondary vptr,
+    # followed by this complete member block. The string at +204 is not padding.
+    "SoldierTemplate": (0x180, 0x280, ((0x81b9110, "m_ridingWithOffset", 4),)),
+    # C2 081DE0C0 constructs RotationalBundleTemplate before the +214 block.
+    # makeScript 081DE53D keeps this in ESI; 081DE9EA/081DEA52 load worldFOV.
+    "CameraTemplate": (0x214, 0x328, ((0x81de520, "m_worldFOV", 4),)),
+}
+
+# Member records use only scalar fields, SGI strings/vectors and Vec2. Their
+# derived order is checked again at containing-class accessor offsets above.
+RECORDS = {"VehicleHudInfo": 0x50, "VehicleHudIcons": 0x48,
+           "WeaponHudInfo": 0x48, "WeaponHudIcons": 0x28,
+           "WarningHudInfo": 0xc, "HelpHudInfo": 0x38, "AbilityGLInfo": 8}
+
+SCALARS = {"bool": (1, 1), "char": (1, 1), "unsigned char": (1, 1),
+           "short": (2, 2), "unsigned short": (2, 2), "int": (4, 4),
+           "unsigned int": (4, 4), "float": (4, 4), "double": (8, 4),
+           "Vec2": (8, 4), "Vec3": (12, 4), "Vec4": (16, 4), "Mat4": (64, 4),
+           "RandomDistribution": (20, 4), "Random": (4, 4),
+           "OverTimeDistribution": (0x1ac, 4), "std::string": (4, 4),
+           "std::intptr_t": (4, 4), "std::uintptr_t": (4, 4),
+           "std::uint8_t": (1, 1), "LocalBoundingBox": (0x3c, 4),
+           "io::PlayerInputMap": (4, 4), "TargetSystem": (4, 4), "ReplenishingType": (4, 4)}
+SCALARS.update({name: (size, 4) for name, size in RECORDS.items()})
+
+# Own bodies and their callees were read in full. Fire's only setter writes
+# +38/+3c (082655F0); Supply's only call constructs its base; ReplenishingAmmo's
+# base ends at +48. GrapplingHookRope's base and updateFlags do not reach +1d0.
+# These entries assert absence of initialization, never a numeric default.
+UNTOUCHED = {
+    "FireCompTemplate": (0x8265450, {"m_unknown24", "m_unknown28"}, {"setRoundsPerMinute"}),
+    "ReplenishingAmmoCompTemplate": (0x825b5a0, {"m_abilityDrainPerTick"}, set()),
+    "SupplyDepotTemplate": (0x81bb520, {"m_maxHealth"}, set()),
+    "GrapplingHookRopeTemplate": (0x817cbc0, {"m_awakeTime"}, {"updateFlags"}),
+    # The base ends at +128; the matrix fill covers +140..+17f only.
+    "ThrownFireComp": (0x826ee80, {"m_reloadStartedAtTick"}, set()),
+    # C2 082A2A30 / C1 082A2B30: RotationalBundle ends at +1b0;
+    # own stores skip +1f4 and updateFlags(0, 0x800) only clears the tick flag.
+    # BF2.exe 0067F270 / dedicated PE 00629480 skip the corresponding +20c.
+    "EngineBase": (0x82a2a30, {"m_float1F4"}, {"updateFlags"}),
+}
+
+
+def representation(typ, array=""):
+    typ = re.sub(r"\s+", " ", typ.strip())
+    if typ.endswith("*"):
+        result = (4, 4)
+    elif typ in SCALARS:
+        result = SCALARS[typ]
+    elif typ.startswith("Math::") and typ[6:] in SCALARS:
+        result = SCALARS[typ[6:]]
+    elif typ.startswith("std::vector<"):
+        result = (20 if re.fullmatch(r"std::vector<\s*bool\s*>", typ) else 12, 4)
+    elif typ.startswith("std::list<"):
+        result = (4, 4)
+    elif typ.startswith(("std::map<", "std::set<")):
+        # ArmorGLComp C2 0821DAF0 stores the node pointer/count at +10/+14;
+        # its next tree begins at +1c. RagDollTemplate's tree at +84 has the
+        # same twelve-byte extent, ending at the index array at +90.
+        result = (12, 4)
+    else:
+        return None
+    if array:
+        dimensions = re.findall(r"\[\s*(0x[0-9a-fA-F]+|[0-9]+)\s*\]", array)
+        if not dimensions or "".join("[" + d + "]" for d in dimensions) != re.sub(r"\s", "", array):
+            return None
+        size, align = result
+        for d in dimensions:
+            size *= int(d, 0)
+        result = (size, align)
+    return result
+
+
+def flatten(fields, records):
+    result = []
+    for field in fields:
+        children = records.get(field["type"])
+        if not children or field["array"]:
+            result.append(field)
+            continue
+        for child in children:
+            result.append(dict(child, name=field["name"] + "." + child["name"],
+                               offset=field["offset"] + child["offset"], layout=field["layout"]))
+    return result
+
+
+def derive(fields, start, extent, anchors=(), image=None, records=None):
+    """Return derived fields only when every independent constraint agrees."""
+    cursor, result = start, []
+    for index, field in enumerate(fields):
+        if field.get("bit_width") and (field["type"] != "unsigned char" or field["bit_width"] > 8
+                                      or (index and fields[index - 1].get("bit_width"))):
+            return None, "unsupported packed bit-field layout"
+        sa = representation(field["type"], field["array"])
+        if sa is None:
+            return None, "unsupported original type: " + field["type"]
+        size, align = sa
+        cursor = (cursor + align - 1) // align * align
+        if field["offset"] is not None and field["offset"] != cursor:
+            return None, "%s: declaration order +0x%x disagrees with documented +0x%x" % (field["name"], cursor, field["offset"])
+        result.append(dict(field, offset=cursor, layout="declaration order; original i386 widths; checked offsets/accessors"))
+        cursor += size
+    if (cursor + 3) // 4 * 4 != extent:
+        return None, "declaration extent +0x%x disagrees with original +0x%x" % ((cursor + 3) // 4 * 4, extent)
+    result = flatten(result, records or {})
+    by_name = {f["name"]: f for f in result}
+    for address, name, width in anchors:
+        field = by_name.get(name)
+        if field is None or image is None:
+            return None, "missing accessor validation: " + name
+        accesses = extract(image.instructions(address), image, include_reads=True)
+        if not any(e["kind"] in ("load", "store") and e.get("offset") == field["offset"]
+                   and e.get("width") == width and (not e.get("indexed") or field["array"])
+                   for e in accesses):
+            return None, "accessor 0x%x disagrees with derived %s +0x%x" % (address, name, field["offset"])
+    return result, "validated declaration order and original i386 extent" + ("; ELF accessors " + ";".join("0x%x" % a for a in sorted({a for a, _, _ in anchors})) if anchors else "")
+
+
+def augment(members, image):
+    result, reports = dict(members), {}
+    records = {}
+    for cls, fields in members.items():
+        short = cls.rsplit("::", 1)[-1]
+        if short in RECORDS and cls == "dice::hfe::world::" + short:
+            derived, _ = derive(fields, 0, RECORDS[short])
+            if derived is not None:
+                records[short] = derived
+    for cls, fields in members.items():
+        short = cls.rsplit("::", 1)[-1]
+        if short not in SPECS or (not cls.startswith("dice::hfe::world::") and cls != "dice::anim::RagDollTemplate"):
+            continue
+        if any(f["type"] in RECORDS and f["type"] not in records for f in fields):
+            reports[cls] = "nested record layout not established"
+            continue
+        derived, reason = derive(fields, *SPECS[short], image=image, records=records)
+        reports[cls] = reason
+        if derived is not None:
+            result[cls] = derived
+        elif "disagrees" in reason:
+            result[cls] = [dict(f, offset=None) for f in fields]
+    return result, reports

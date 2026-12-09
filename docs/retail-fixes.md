@@ -642,6 +642,77 @@ Each entry is a heading that names the fix, followed by these fields:
 
 ## Client and server
 
+### Unset rope awake time is zero
+
+- **Retail:** `GrapplingHookRopeTemplate` leaves `awakeTime` unwritten at ELF `+0x1D0`
+  (constructors `0x0817CBC0` / `0x0817CD20`) and Windows `+0x294` (`BF2.exe`
+  `0x5D9AD0`, dedicated PE `0x578E10`). The ELF factory `0x085B5A80` calls scalar
+  `operator new(0x1D4)` without clearing it; the dedicated factory `0x482800` likewise
+  allocates `0x298` through the non-clearing memory allocator. Rope initialization
+  reads it unconditionally (`0x08177F8F`) into its live awake interval. The hooked-rope
+  timer compares against that interval (`0x08179F31`), so missing `ObjectTemplate.awakeTime`
+  makes the sleep deadline depend on recycled heap bytes. Not reproduced in retail.
+- **OpenBF2:** Initializes the interval to zero. An unauthored hooked rope may sleep on
+  its first positive timer step; an explicitly authored awake interval retains its behavior.
+- **Applies to:** Client and server; all platforms.
+- **Retail clients:** Changes no layout, packet, property or file format. An unauthored
+  interval has no reliable retail value on which a player can depend; zero also matches
+  fresh cleared pages. Existing authored rope intervals are unchanged. The only shipped
+  rope template (Special Forces' grappling hook rope) sets `ObjectTemplate.AwakeTime 6`,
+  so shipped content never reads the unwritten value.
+- **Source:** `Code/BF2/Game/Objects/PerClassTemplateBodies.cpp`,
+  `Code/BF2/Game/Objects/GrapplingHookRopeTemplate.h`, `Code/Tests/fx_sound_runtime.cpp`
+
+### Unset replenishing ability drain is zero
+
+- **Retail:** `ReplenishingAmmoCompTemplate` leaves its per-tick drain cache unwritten at
+  ELF `+0x50` (constructors `0x0825B5A0` / `0x0825B600`) and Windows `+0x68`
+  (`BF2.exe` `0x605A90`, dedicated PE `0x5A4AA0`). The factories use scalar allocation
+  without clearing (ELF `0x085B6040`, client `0x507588`, dedicated `0x482C6B`). While
+  the component has an owner and content sets an ability material, `updateComponent`
+  reads the cache on every update (`0x0825A2D5`). Omitting
+  `ObjectTemplate.ammo.abilityDrain` can therefore gate or consume ability using
+  recycled heap bytes. The setter `0x0825B790` writes the cache only when the drain is
+  explicitly authored. Shipped content reaches this read: the base game's defibrillator
+  sets `ammo.abilityMaterial 73` without `ammo.abilityDrain`. Its strength cache is zero,
+  so `GameLogic::heal` returns before healing (`0x080D7C47`) and nothing is taxed; the
+  unwritten cache only decides whether the defibrillator's per-target loop runs. That
+  loop is server-only (`isServer`, `0x0825A35A`); consumption follows only a successful
+  heal or ammo replenish (`0x0825A5C3`). Not reproduced in retail.
+- **OpenBF2:** Initializes the cache to zero, giving an unauthored drain zero consumption.
+  The authored drain and its division by 30 remain unchanged; the separate public
+  drain field retains its retail `-1` default.
+- **Applies to:** Client and server; all platforms.
+- **Retail clients:** Changes no layout, packet, property or file format. It removes a
+  heap-dependent drain with no reliable player-facing contract; authored drains retain
+  their original behavior. The defibrillator, which leaves the drain unauthored, gets a
+  drain of zero on every server instead of a value that depends on the heap.
+- **Source:** `Code/BF2/Game/Objects/Weapons/AmmoComponents/ReplenishingAmmoComp.cpp`,
+  `Code/Tests/fx_sound_runtime.cpp`
+
+### New rotational bundles have no input owner
+
+- **Retail:** `RotationalBundle` leaves its input-owner pointer unwritten (Linux ia-32
+  constructors `0x081E9C50` / `0x081E9EA0`, member `+0x19C`; `BF2.exe` `0x66D130` and
+  `bf2_w32ded.exe` `0x621D70`, member `+0x1B4`). Its factory uses scalar `operator new`
+  (`0x081ECEC0`); the Windows allocation wrapper (`BF2.exe` `0x402CD0`) calls
+  `Memory.dll::bf_malloc` (`0x10001F10`). That allocator either obtains a pool block
+  (`0x10001D00`, `0x10001A10`) or calls CRT `malloc`; neither path clears the payload.
+  The Linux factory imports libstdc++'s scalar new, which likewise does not promise cleared
+  storage. `handlePlayerInput` compares the unwritten pointer with the player
+  (`0x081EB56C`). Only a weapon using `GenericFireArm::setBlockRotBundleInput` writes it
+  (`0x082520EF`); bundles without such a weapon can read recycled heap bytes. A stale
+  pointer equal to the player suppresses that player's input. Not reproduced in retail.
+- **OpenBF2:** Initializes the pointer to null, so a fresh bundle accepts player input until
+  a weapon explicitly blocks it. Weapon-controlled blocking and unblocking keep their
+  original behavior.
+- **Applies to:** Client and server; all platforms.
+- **Retail clients:** Removes an accidental input lock caused by heap reuse. It changes no
+  object layout, packet, property, file format or authored input-blocking behavior. No player
+  can reliably depend on the contents of an unrelated previous heap allocation.
+- **Source:** `Code/BF2/Game/Objects/Game/RotationalBundle.cpp`,
+  `Code/Tests/fx_sound_runtime.cpp`
+
 ### Windows computer names keep all 15 characters
 
 - **Retail:** `GetComputerNameA` receives capacity 15 (`BF2.exe` `0x004C4717`,

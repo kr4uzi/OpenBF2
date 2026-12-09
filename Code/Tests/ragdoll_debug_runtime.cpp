@@ -161,6 +161,13 @@ int main()
     const SingletonRegInfo info = {"DebugRenderer", &singleton, 0, 0, 4};
     registry.registerSingleton(info);
     RagDollTemplate definition;
+    check(definition.m_lockedBones.size() == 128 && definition.m_linkModes.size() == 128,
+          "ragdoll creates 128 bone-lock and link entries");
+    bool defaultIndexes = true;
+    for (int i = 0; i < 128; ++i)
+        defaultIndexes = defaultIndexes && definition.findParticleIndex(i) == -1
+                         && !definition.m_lockedBones[i] && definition.m_linkModes[i] == 0;
+    check(defaultIndexes, "ragdoll index accessor reads the initialized array after the registry");
     RagDoll ragdoll(definition);
     const Vec3 from = {2, 3, 4}, to = {2, 3, 10};
     const Vec4 colour = {0.25f, 0.5f, 0.75f, 0.125f};
