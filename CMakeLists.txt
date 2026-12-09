@@ -3037,12 +3037,13 @@ if(APPLE)
 endif()
 
 # [TEMP] [CHOSEN, not recovered] Device-free checks of the retail client UI and send predicates, and
-# of heightmap tile edges, the server's input trimming and the weapon-change script arguments.
-# Each fixture replaces the entry point; no game, window, audio device or socket is started.
+# of heightmap tile edges, the server's input trimming, the weapon-change script arguments and the
+# tree collision normal. Each fixture replaces the entry point; no game, window, audio device or
+# socket is started.
 if(APPLE)
     find_package(Python3 COMPONENTS Interpreter REQUIRED)
     foreach(client_check IN ITEMS text_styles compass row_highlight list_commands edit_font profile_bindings message_params transmit voice_busy
-                                  heightmap_tiles player_actions weapon_change_args)
+                                  heightmap_tiles player_actions weapon_change_args tree_collision)
         set(client_check_extra)
         if(client_check STREQUAL "message_params")
             set(client_check_extra --include-bf2)
