@@ -46,6 +46,7 @@
 #include "../BF2/Game/Objects/Game/SoldierTemplate.h"
 #include "../BF2/Game/Objects/Projectiles/ProjectileCompTemplates.h"
 #include "../BF2/Game/Objects/Weapons/RecoilComponents/SoldierBasedRecoilComp.h"
+#include "../BF2/Game/Objects/Weapons/AnimationComponents/DefaultAnimationComp.h"
 #include "../BF2/Game/Objects/ForceObjectTemplate.h"
 #include "../BF2/Game/Objects/CameraTemplate.h"
 #include "../BF2/Game/Objects/Fx/EffectBundle.h"
@@ -910,6 +911,18 @@ static void bindingShapeChecks()
         binding->setArgFromString(1, "-2"); binding->checkObjectRange(true); binding->executeObjectMethod();
         check(std::stof(call("ObjectTemplate", entry.name)) == 0, "true range check clamps parsed storage");
     }
+    // loopingFire is a float command over the bool accessor pair (ELF 0x85EE020).
+    auto* animation = new DefaultAnimationCompTemplate;
+    componentOwner->iid = IID_IWeaponAnimationCompTemplate; componentOwner->component = animation;
+    objectTemplateManager->setActiveObjectTemplate(componentOwner);
+    check(std::string(row("ObjectTemplate", "animation.loopingFire")->getArgType(0)) == "float",
+          "loopingFire argument type");
+    call("ObjectTemplate", "animation.loopingFire", {"0.5"});
+    check(animation->getLoopingFire() && call("ObjectTemplate", "animation.loopingFire") == "1",
+          "a nonzero float sets loopingFire");
+    call("ObjectTemplate", "animation.loopingFire", {"0"});
+    check(!animation->getLoopingFire() && call("ObjectTemplate", "animation.loopingFire") == "0",
+          "zero clears loopingFire");
     objectManager->setActiveObject(new ConsoleWorldObject(new BundleTemplate));
     auto* position = row("Object", "absolutePosition");
     check(position->hasRange() && position->getRangeAsString() == std::make_pair(
@@ -1415,6 +1428,22 @@ int main()
         check(call("ObjectTemplate", "numberOfGears", {gears.first}).empty(), "numberOfGears SET has no result");
         check(call("ObjectTemplate", "numberOfGears") == gears.second, "numberOfGears SET clamps to 1..5");
     }
+    // accumulate is a bool command over the float accessor pair (ELF 0x878A0F0), remoteEngineInput
+    // an int command that stores the clamped number (ELF 0x8793340).
+    check(std::string(row("ObjectTemplate", "accumulate")->getArgType(0)) == "bool"
+          && std::string(row("ObjectTemplate", "remoteEngineInput")->getArgType(0)) == "int",
+          "engine input argument types");
+    call("ObjectTemplate", "accumulate", {"1"});
+    check(engine->getAccumulate() == 1.0f && call("ObjectTemplate", "accumulate") == "1", "accumulate 1 sets the flag");
+    call("ObjectTemplate", "accumulate", {"0.5"});
+    check(engine->getAccumulate() == 0.0f && call("ObjectTemplate", "accumulate") == "0",
+          "accumulate reads a bool, so 0.5 clears the flag");
+    call("ObjectTemplate", "remoteEngineInput", {"3"});
+    check(call("ObjectTemplate", "remoteEngineInput") == "3", "remoteEngineInput answers the number");
+    call("ObjectTemplate", "remoteEngineInput", {"PIFire"});
+    check(call("ObjectTemplate", "remoteEngineInput") == "3", "remoteEngineInput reads no input names");
+    call("ObjectTemplate", "remoteEngineInput", {"90"});
+    check(call("ObjectTemplate", "remoteEngineInput") == "64", "remoteEngineInput clamps to 64");
     objectTemplateManager->setActiveObjectTemplate(simple);
     check(!mainConsoleObjects->getConsoleObject("ObjectTemplate", "getHeatBarType"), "heat command rejects non-engine template");
 

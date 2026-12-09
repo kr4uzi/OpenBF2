@@ -298,6 +298,9 @@ bool EngineTemplate::makeScript(io::IStream* stream)
     if (m_accumulate) out << "ObjectTemplate.accumulate " << m_accumulate << std::endl;
     if (m_decreaseAngleToZero) out << "ObjectTemplate.decreaseAngleToZero " << m_decreaseAngleToZero << std::endl;
     if (m_decreaseAngleToZeroVerticalVel != 0.0f) out << "ObjectTemplate.decreaseAngleToZeroVerticalVel " << m_decreaseAngleToZeroVerticalVel << std::endl;
+    // ELF 0x82A4DDE..0x82A4E16: written through the PlayerInputMap stream operator (0x84A18C0), so the
+    // saved line carries the input's name although the console command takes an int (0..64). The
+    // original has this mismatch between its writer and its command; no shipped template sets it.
     if (m_remoteEngineInput != io::PINone) out << "ObjectTemplate.remoteEngineInput " << m_remoteEngineInput << std::endl;
     if (m_pureRotational) out << "ObjectTemplate.pureRotational " << m_pureRotational << std::endl;
     if (m_constantRpm) out << "ObjectTemplate.constantRpm " << m_constantRpm << std::endl;

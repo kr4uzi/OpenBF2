@@ -905,10 +905,14 @@ BF2_CONSOLE_PROPERTY(animation.useShiftAnimation, bool, activeDefaultAnimationCo
                      setUseShiftAnimation, getUseShiftAnimation, kWeaponConsoleTag)
 BF2_CONSOLE_PROPERTY(animation.shiftDelay, float, activeDefaultAnimationCompTemplate(),
                      setShiftDelay, getShiftDelay, kWeaponConsoleTag)
-// [CHOSEN, not recovered] The shipped metadata registers loopingFire as float, but the accessor is
-// a bool; bool is kept so the command binds the accessor it calls.
-BF2_CONSOLE_PROPERTY(animation.loopingFire, bool, activeDefaultAnimationCompTemplate(),
-                     setLoopingFire, getLoopingFire, kWeaponConsoleTag)
+// A float command over the bool accessor pair: ELF 0x85EE020 / BF2.exe 0x518603 pass value != 0
+// (unordered counts as true) to setLoopingFire (ELF vslot +0x44) and answer getLoopingFire() as 0 or 1.
+namespace {
+float weaponGetLoopingFire() { return static_cast<float>(activeDefaultAnimationCompTemplate()->getLoopingFire()); }
+void weaponSetLoopingFire(float value) { activeDefaultAnimationCompTemplate()->setLoopingFire(value != 0.0f); }
+}
+BF2_CONSOLE_PROPERTY_FN(animation.loopingFire, float, activeDefaultAnimationCompTemplate() != 0,
+                        weaponGetLoopingFire(), weaponSetLoopingFire, kWeaponConsoleTag)
 
 // Target component family in retail registration order. The base PE executors resolve
 // IID 50444/CID 38106; the three leaf groups require their concrete CIDs. The two-argument
