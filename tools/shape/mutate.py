@@ -5,7 +5,6 @@ Run only in an isolated worktree. No input image is executed. See README.md for
 the build/copy/restore sequence and the separate measurement command.
 """
 import argparse
-import csv
 import hashlib
 import json
 import os
@@ -14,13 +13,15 @@ import shutil
 import subprocess
 import tempfile
 
+import shape
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=("apply", "restore"))
     parser.add_argument("--spec", type=Path, default=Path(__file__).with_name("mutations.json"))
     parser.add_argument("--state", type=Path, default=Path("out/shape/mutants/set-a/state.json"))
-    parser.add_argument("--baseline", type=Path, default=Path("docs/tracks/bf2/function-shapes.csv"))
+    parser.add_argument("--baseline", type=Path, default=Path("docs/tracks/bf2/function-shapes-summary.csv"))
     args = parser.parse_args()
     spec = json.loads(args.spec.read_text())
     files = sorted({m["file"] for m in spec})
@@ -42,9 +43,7 @@ def main():
         return
     assert not args.state.exists(), "state already exists; use a fresh state path"
     assert not subprocess.check_output(["git", "status", "--porcelain", "--", *files], text=True), "source files must be clean"
-    csv.field_size_limit(32 * 1024 * 1024)
-    with args.baseline.open(newline="") as f:
-        rows = {r["original_address"]: r for r in csv.DictReader(f)}
+    rows = {r["original_address"]: r for r in shape.table_rows(args.baseline)}
     contents = {file: Path(file).read_text() for file in files}
     state = {file: {"original": hashlib.sha256(Path(file).read_bytes()).hexdigest()} for file in files}
     for mutation in spec:

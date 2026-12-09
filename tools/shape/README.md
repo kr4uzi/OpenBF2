@@ -10,22 +10,39 @@ From the repository root, with the symbolized Linux dedicated server built:
 ```sh
 python3 tools/shape/shape.py
 python3 tools/shape/shape.py --check
+python3 tools/shape/shape.py --full-output
 python3 -m unittest discover -s tools/shape -v
 ```
 
 The defaults compare the local symbolized ia-32 reference with
 `out/build/linux-x64/bin_linux/bf2`, use the server ledger for source paths, and
-write `docs/tracks/bf2/function-shapes.csv`. `--original`, `--rebuilt`, `--ledger`,
+write `docs/tracks/bf2/function-shapes-summary.csv`. `--original`, `--rebuilt`, `--ledger`,
 `--output`, `--reviews` and `--cache` override those paths. Run from the same
-repository root for identical path defaults. `--check` regenerates the complete
+repository root for identical path defaults. `--check` regenerates the compact
 table in memory and returns 1 for missing or changed output, 2 for an input/tool
 error, 0 for an exact match. It never rewrites the table.
 
-The complete table is a generated artefact of about 69 MB and is not kept in the
-repository: generate it with the first command before using `--check`, which
-otherwise reports the table as missing.
+The compact table is kept in the repository. Its columns are the original and
+rebuilt addresses, demangled function name, overall verdict, score, ten component
+verdicts, unsupported-form reason and optional JSON evidence. Component codes are
+`E` (equal), `F` (equal after folding), `D` (different), `U` (unavailable) and
+`N` (not compared). A leading `#` JSON comment records both input SHA-256 hashes,
+the tool/schema version, code meanings and the evidence-selection limit once.
+Rows sort by original address and mangled symbol, without a rank column, so
+changing one score does not reorder the inventory. Evidence includes both raw
+shapes and folding names for the top 300 rows by score rank and every original
+address in `reviews.csv`, including stale observations. Other rows retain all
+component verdicts. Rank ties use function, mangled symbol and original address.
 
-Binary SHA-256 hashes occur in every row. Scratch JSON caches under
+The complete table additionally contains every row's full shapes, folding names,
+mangled symbols, rank, ledger metadata and observation fields. It is an optional
+generated artefact, excluded from the compact check. `--full-output` writes it to
+`out/shape/function-shapes.csv`; `--full-output <path>` selects another destination.
+It cannot be combined with `--check`. `--output <path>` always selects the compact
+destination or check reference. Python readers can use `shape.table_rows(path)`
+for either format; it skips leading metadata and expands component codes.
+
+Scratch JSON caches under
 `out/shape/cache` are keyed by the binary hash and feature-extractor source hash. They
 can be discarded and recomputed. GNU binutils output is parsed with `LC_ALL=C`;
 the validation report records the tool versions. Neither debug timestamps nor
@@ -72,8 +89,10 @@ binary counterpart. This is a binary survey, not a replacement source ledger.
   pointer followed by its first word is a vtable heuristic, not type evidence.
 - Floating constants retain width and exact bits, including x87 built-in
   constants represented as binary64. Read-only memory used by floating
-  instructions is read directly from allocated ELF sections. Packed loads are
-  split into lanes. Plausible immediate DWORD/QWORD stores are marked
+  instructions is read directly from allocated ELF sections. Packed loads consume
+  16, 32 or 64 bytes from XMM, YMM or ZMM register operands and split the entire
+  value into 4-byte single or 8-byte double lanes. Scalar `ss`/`sd` forms consume
+  only 4/8 bytes and count one lane. Plausible immediate DWORD/QWORD stores are marked
   `candidate_f32`/`candidate_f64`, because machine instructions alone do not
   establish their source type. These remain distinct from typed FP loads.
 - Integer immediates include `mov`, `movabs`, `push`, `cmp`, `add`, `sub`, `imul`,
@@ -94,9 +113,10 @@ binary counterpart. This is a binary survey, not a replacement source ledger.
   copied to memory are excluded from integer constants. Strings compare as sets.
 - The floating arithmetic histogram unifies x87 and SSE/AVX add, subtract,
   multiply, divide, square root, compare and conversion to integer. Integer
-  address arithmetic is excluded. Packed instructions count lanes. FP negation,
-  transcendental operations, rounding, FMA and comparison predicates are outside
-  this coarse histogram; the raw instructions remain necessary evidence.
+  address arithmetic is excluded. Packed single instructions count 4/8/16 lanes
+  for XMM/YMM/ZMM; packed double counts 2/4/8. FP negation and comparison
+  predicates are recognized but omitted from this coarse histogram; the raw
+  instructions remain necessary evidence.
 - Conditional branches count `jcc` and `loop` instructions. The loop measure is
   the number of intrafunction backward branch edges, including unconditional
   jumps, not a count of natural loops. Exception edges and jump-table targets
@@ -109,13 +129,76 @@ binary counterpart. This is a binary survey, not a replacement source ledger.
   complex indexed addressing make this uncertain. `this_candidate` explicitly
   records the heuristic. These offsets are not ABI/layout evidence.
 
-`original_shape` and `rebuilt_shape` are JSON cells carrying raw extracted features,
+In the complete table, `original_shape` and `rebuilt_shape` are JSON cells carrying raw extracted features,
 instruction counts, unresolved indirect counts, call-site addresses, entry targets,
 outline targets and guard pairs. Structural expansions are named in the folded
 columns; the cache retains each symbol's shape before expansion.
-The component columns say `equal`, `equal_after_folding` or `different`.
+Its component columns say `equal`, `equal_after_folding` or `different`; the
+compact table encodes these and puts selected raw shapes inside `evidence`.
 `unavailable` applies when no counterpart can be selected. Overall `incomplete`
 means components compare equal but indirect call identities are unresolved.
+
+## Instruction coverage
+
+The extraction recognizes ordinary i386/x86-64 integer, control-flow, string and
+atomic instructions, x87 loads/stores/basic arithmetic and comparisons, SSE/SSE2
+floating forms and their AVX equivalents. Unmasked AVX-512 XMM/YMM/ZMM equivalents
+of the supported floating operations also use their explicit register widths;
+this does not imply coverage of the whole AVX-512 instruction set. CET landing
+pads/shadow-stack operations, fences, CPUID and random/timestamp instructions are
+recognized without adding floating arithmetic. Prefixes are checked recursively;
+their existing coarse feature treatment does not reconstruct atomicity or repeat
+counts. Integer SIMD coverage is limited to `movd`/`movq`, `movdqa`/`movdqu`,
+`pxor`, `pand`, `pandn`, `por`, `pcmpeqd` and their same-width AVX spellings.
+
+Supported floating vector families are add/subtract/multiply/divide, square root,
+compare, min/max, bitwise logic, aligned/unaligned moves, scalar conversions and
+same-width packed single-to-integer conversions. Min/max and bitwise operations
+do not increment the arithmetic histogram. Integer vector copy constants retain
+untyped 8-byte chunks. An explicit memory width must agree with the registers and
+instruction form. Unsupported instructions or operands produce `not_compared`
+(“not compared”), with a reason and instruction address; every
+component is `N`, and the function cannot be equal, even against itself. Missing
+or ambiguous symbol matches retain their inventory verdicts instead.
+
+Unsupported forms include FMA, MMX, general packed integer arithmetic, vector
+shuffles, transcendental/rounding instructions, narrowing packed conversions,
+mixed vector-register widths, AVX-512 masks/zeroing/broadcast, vector-indexed
+memory and unknown mnemonics. Unsupported status survives structural expansion;
+optional folding never imports an unsupported callee as an equality hypothesis.
+This is a bounded feature model, not instruction-level equivalence or execution.
+
+## Reproduction results
+
+For the input hashes in the compact header, the table has 48,734 rows and
+7,183,293 bytes (6.85 MiB). Evidence is retained for 336 rows: the top 300 plus
+all 120 observed addresses, with overlap. Every row's overall verdict, ten
+component verdicts and score is identical between extraction versions 2 and 3.
+
+| Overall verdict | Version 2 | Version 3 |
+| --- | ---: | ---: |
+| different | 11,531 | 11,531 |
+| equal | 5,497 | 5,497 |
+| equal_after_folding | 1,187 | 1,187 |
+| incomplete | 128 | 128 |
+| missing | 7,780 | 7,780 |
+| ambiguous | 1,355 | 1,355 |
+| unstable_name | 21,256 | 21,256 |
+| not_compared | 0 | 0 |
+
+The 45 unit tests and the default `--check` pass. The original-versus-original
+control produces zero differences: 21,448 equal, 2,524 incomplete, 3,506 ambiguous
+and 21,256 unstable-name rows. The top-300 selection, inclusion of every observed
+address, address ordering and absence of absolute machine paths are checked.
+`check_known.py` reads the compact table successfully and its source assertions
+pass; its three existing binary controls remain `different`, as documented in
+[validation.md](validation.md). No historical acceptance is inferred.
+
+The `bf2_ragdoll_debug_0_check` build request exits 0 (no work needed), and running
+that executable reports `DEDICATED=0: 0 failures`. `python3 tools/macos/raw_slot_scan.py`
+reports 150 sites and 0 errors. Python syntax compilation and `git diff --check`
+also pass. Wide-vector extraction is verified with synthetic instruction fixtures;
+no AVX-built full image, production server or gameplay path is exercised.
 
 ## Folding and ranking
 

@@ -1,5 +1,6 @@
 """Synthetic instruction fixtures for cross-architecture shape extraction."""
 import collections
+import contextlib
 import dataclasses
 import importlib.util
 import io
@@ -7,6 +8,7 @@ import struct
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
@@ -40,6 +42,94 @@ def extract(text, bits=32, size=0x100):
 
 
 class ExtractionTests(unittest.TestCase):
+    def test_packed_add_counts_every_register_lane(self):
+        for register, lanes in (("xmm", 4), ("ymm", 8), ("zmm", 16)):
+            with self.subTest(register=register):
+                scalar = extract("\n".join(f"{0x1000 + i * 4:x}: addss xmm0,xmm1" for i in range(lanes)), bits=64)
+                packed = extract(f"1000: vaddps {register}0,{register}0,{register}1", bits=64)
+                self.assertEqual(packed.arithmetic["add"], lanes)
+                self.assertEqual(shape.compare(scalar, packed)[2]["arithmetic"], "equal")
+                self.assertEqual(shape.compare(scalar, packed)[0], "equal")
+                doubles = extract(f"1000: vaddpd {register}0,{register}0,{register}1", bits=64)
+                self.assertEqual(doubles.arithmetic["add"], lanes // 2)
+        legacy = extract("1000: addps xmm0,xmm1", bits=64)
+        self.assertEqual(legacy.arithmetic["add"], 4)
+        scalar = extract("1000: vaddss xmm0,xmm0,xmm1", bits=64)
+        self.assertEqual(scalar.arithmetic["add"], 1)
+
+    def test_wide_constants_include_upper_lanes(self):
+        for register, size, lanes, suffix, fmt in (("ymm", "YMMWORD", 8, "ps", "f"),
+                                                  ("zmm", "ZMMWORD", 8, "pd", "d")):
+            with self.subTest(register=register):
+                image = Image(64)
+                instructions = [(0x1000, "vmovu" + suffix, f"{register}0,{size} PTR [rip+0x8000] # 9040 <constant>")]
+                symbol = shape.Symbol(0x1000, 16, "f", "Test::f()")
+                values = list(range(1, lanes + 1))
+                image.data[0x9040] = struct.pack("<" + fmt * lanes, *values)
+                a = shape.extract(symbol, instructions, image, {})
+                values[-1] = 100
+                image.data[0x9040] = struct.pack("<" + fmt * lanes, *values)
+                b = shape.extract(symbol, instructions, image, {})
+                self.assertEqual(len(a.floats), lanes)
+                self.assertEqual(a.floats[:lanes // 2], b.floats[:lanes // 2])
+                self.assertEqual(shape.compare(a, b)[2]["floats"], "different")
+                self.assertEqual(shape.compare(a, b)[0], "different")
+
+    def test_scalar_and_conversion_memory_widths(self):
+        for mnemonic, register, size, fmt, lanes in (
+                ("vaddss", "xmm", "DWORD", "f", 1), ("vaddsd", "xmm", "QWORD", "d", 1),
+                ("vaddps", "ymm", "YMMWORD", "f", 8), ("vaddpd", "ymm", "YMMWORD", "d", 4),
+                ("vcvttps2dq", "ymm", "YMMWORD", "f", 8)):
+            with self.subTest(mnemonic=mnemonic):
+                image = Image(64)
+                image.data[0x9040] = struct.pack("<" + fmt * lanes, *range(1, lanes + 1))
+                operands = f"{register}0," + (f"{register}1," if "add" in mnemonic else "")
+                operands += f"{size} PTR [rip+0x8000] # 9040 <constant>"
+                s = shape.extract(shape.Symbol(0x1000, 16, "f", "Test::f()"),
+                                  [(0x1000, mnemonic, operands)], image, {})
+                self.assertEqual(len(s.floats), lanes)
+                self.assertFalse(s.unsupported)
+                self.assertEqual(s.arithmetic["add" if "add" in mnemonic else "to_integer"], lanes)
+
+    def test_scalar_float_conversion_uses_source_precision(self):
+        for mnemonic, size, fmt in (("cvtss2sd", "DWORD", "f"), ("cvtsd2ss", "QWORD", "d")):
+            image = Image(64)
+            image.data[0x9040] = struct.pack("<" + fmt, 1.0)
+            s = shape.extract(shape.Symbol(0x1000, 16, "f", "Test::f()"),
+                              [(0x1000, mnemonic, f"xmm0,{size} PTR [rip+0x8000] # 9040 <constant>")], image, {})
+            self.assertFalse(s.unsupported)
+            self.assertEqual(s.floats, [f"f{8 * struct.calcsize(fmt)}:" + image.data[0x9040][::-1].hex()])
+
+    def test_unknown_instructions_and_operand_forms_are_not_compared(self):
+        for instruction in ("vfmadd132ps ymm0,ymm1,ymm2", "vaddps zmm0{k1},zmm1,zmm2",
+                            "vaddps zmm0,zmm1,DWORD PTR [rax]{1to16}", "vaddss ymm0,ymm1,ymm2",
+                            "vaddps ymm0,xmm1,ymm2", "vaddps ymm0,ymm1,XMMWORD PTR [rax]",
+                            "vaddps ymm0,ymm1", "vaddps ymm0,ymm1,YMMWORD PTR [ymm2]",
+                            "addps ymm0,ymm1", "paddd xmm0,xmm1", "madeup eax,ebx",
+                            "vcvttpd2dq xmm0,ymm1",
+                            "vcmpmadeupps ymm0,ymm1,ymm2",
+                            "lock madeup DWORD PTR [rax],ebx", "(bad)"):
+            with self.subTest(instruction=instruction):
+                s = extract("1000: " + instruction, bits=64)
+                self.assertTrue(s.unsupported)
+                verdict, _, components, _, _ = shape.compare(s, s)
+                self.assertEqual(verdict, "not_compared")
+                self.assertEqual(set(components.values()), {"not_compared"})
+
+    def test_target_names_do_not_change_instruction_coverage(self):
+        s = extract("1000: call 2000 <Example::{lambda(mm0)#1}::operator()()>", bits=64)
+        self.assertFalse(s.unsupported)
+        s = extract("1000: cvttss2si eax,DWORD PTR [rdi]", bits=64)
+        self.assertFalse(s.unsupported)
+        self.assertEqual(s.arithmetic["to_integer"], 1)
+
+    def test_unsupported_body_cannot_be_hidden_by_folding(self):
+        unknown = extract("1000: vfmadd132ps ymm0,ymm1,ymm2", bits=64)
+        wrapper = shape.Shape(calls=["helper"], instructions=1)
+        self.assertEqual(shape.fold(wrapper, unknown, {"helper": unknown})[1], [])
+        expansion = dataclasses.replace(unknown, structural_folds=["outline:helper"])
+        self.assertEqual(shape.compare(wrapper, wrapper, entry_a=expansion)[0], "not_compared")
+
     def test_vector_and_tail_byte_reconstruct_one_literal(self):
         image = Image(64)
         image.data[0x9040] = b"LookAroundTrigge"
@@ -374,6 +464,94 @@ class ComparisonTests(unittest.TestCase):
             _, rows = shape.generate(image, image, reviews=observations)
         self.assertEqual(rows[0]["verdict"], "equal")
         self.assertEqual(rows[0]["hand_verdict"], "stale_observation")
+
+
+class TableTests(unittest.TestCase):
+    def image(self):
+        syms = [dict(address=address, size=1, raw=name, name=name) for address, name in
+                ((0x1000, "first"), (0x2000, "second"), (0x3000, "third"))]
+        return {"sha256": "input-hash", "symbols": syms, "shapes": {
+            f'{s["address"]:x}:{s["raw"]}': dataclasses.asdict(shape.Shape(instructions=1)) for s in syms}}
+
+    def test_unsupported_reason_is_retained_without_optional_evidence(self):
+        image = self.image()
+        image["shapes"]["1000:first"]["unsupported"] = ["0x1000: unsupported instruction"]
+        with mock.patch.object(shape, "DETAIL_LIMIT", 0):
+            data, rows = shape.generate(image, image)
+        self.assertEqual(rows[0]["verdict"], "not_compared")
+        with tempfile.TemporaryDirectory() as temp:
+            target = Path(temp) / "compact.csv"
+            target.write_text(data)
+            row = next(shape.table_rows(target))
+        self.assertEqual(row["arithmetic"], "not_compared")
+        self.assertIn("0x1000: unsupported instruction", row["reason"])
+        self.assertFalse(row["evidence"])
+
+    def test_compact_details_provenance_and_stable_order(self):
+        image = self.image()
+        with tempfile.TemporaryDirectory() as temp:
+            observed = Path(temp) / "observations.csv"
+            observed.write_text("original_address,hand_verdict,hand_evidence,original_sha256,rebuilt_sha256\n"
+                                "0x00003000,build_artifact,observed,input-hash,input-hash\n")
+            with mock.patch.object(shape, "DETAIL_LIMIT", 1):
+                data, rows = shape.generate(image, image, reviews=observed)
+                self.assertEqual(shape.compact_table(list(reversed(rows)), "input-hash", "input-hash",
+                                                      {"0x00003000"}), data)
+            target = Path(temp) / "compact.csv"
+            target.write_text(data)
+            compact = list(shape.table_rows(target))
+            self.assertEqual([r["original_address"] for r in compact], [r["original_address"] for r in rows])
+            self.assertTrue(compact[0]["evidence"])
+            self.assertFalse(compact[1]["evidence"])
+            self.assertIn('"hand_evidence":"observed"', compact[2]["evidence"])
+            self.assertEqual(compact[0]["arithmetic"], "equal")
+            self.assertNotIn("rank", compact[0])
+            self.assertNotIn("original_sha256", compact[0])
+            self.assertEqual(data.count("input-hash"), 2)
+            for row in rows:
+                row["rank"] += 100
+            # Rank changes outside the evidence selection do not rewrite other rows.
+            a = shape.compact_table(rows, "a", "b", set())
+            rows[1]["score"] = 10
+            rows[1]["rank"] += 1
+            b = shape.compact_table(rows, "a", "b", set())
+            self.assertEqual(sum(x != y for x, y in zip(a.splitlines(), b.splitlines())), 1)
+            full, _ = shape.generate(image, image, compact=False)
+            target.write_text(full)
+            self.assertEqual(list(shape.table_rows(target))[0]["arithmetic"], "equal")
+
+    def test_check_missing_changed_exact_and_tool_errors(self):
+        image = self.image()
+        with tempfile.TemporaryDirectory() as temp:
+            target = Path(temp) / "compact.csv"
+            full = Path(temp) / "complete.csv"
+            argv = ["--ledger", str(Path(temp) / "ledger.csv"), "--reviews", str(Path(temp) / "none.csv"),
+                    "--output", str(target)]
+            # Missing ledger is an input error; optional observations can be absent.
+            with mock.patch.object(shape, "extract_image", return_value=image), \
+                    contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual(shape.main(argv + ["--check"]), 2)
+                Path(argv[1]).write_text("address,status,file\n")
+                self.assertEqual(shape.main(argv + ["--check"]), 1)
+                self.assertFalse(target.exists())
+                self.assertEqual(shape.main(argv), 0)
+                expected = target.read_bytes()
+                self.assertFalse(full.exists())
+                self.assertEqual(shape.main(argv + ["--check"]), 0)
+                self.assertEqual(target.read_bytes(), expected)
+                target.write_bytes(expected + b"\n")
+                self.assertEqual(shape.main(argv + ["--check"]), 1)
+                self.assertEqual(target.read_bytes(), expected + b"\n")
+                self.assertEqual(shape.main(argv + ["--full-output", str(full)]), 0)
+                full.unlink()
+                self.assertEqual(shape.main(argv + ["--check"]), 0)
+            with mock.patch.object(shape, "extract_image", side_effect=RuntimeError("objdump failed")), \
+                    contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual(shape.main(argv + ["--check"]), 2)
+            broken = Path(temp) / "broken.elf"
+            broken.write_bytes(b"\x7fELF")
+            with mock.patch.object(shape.subprocess, "check_output", return_value=""), contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual(shape.main(argv + ["--original", str(broken), "--check"]), 2)
 
 
 if __name__ == "__main__":

@@ -13,6 +13,8 @@ from pathlib import Path
 import re
 import subprocess
 
+import shape
+
 
 def source_at(revision, path):
     return subprocess.check_output(["git", "show", f"{revision}:{path}"], text=True)
@@ -20,7 +22,7 @@ def source_at(revision, path):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--table", type=Path, default=Path("docs/tracks/bf2/function-shapes.csv"))
+    parser.add_argument("--table", type=Path, default=Path("docs/tracks/bf2/function-shapes-summary.csv"))
     parser.add_argument("--require-acceptance", action="store_true")
     parser.add_argument("--mutations", type=Path, default=Path(__file__).with_name("mutation-results.csv"))
     args = parser.parse_args()
@@ -40,10 +42,9 @@ def main():
     }
     csv.field_size_limit(32 * 1024 * 1024)
     controls = []
-    with args.table.open(newline="") as f:
-        for row in csv.DictReader(f):
-            if row["original_address"] in ("0x0818bde0", "0x082a3ce0", "0x082a4130"):
-                controls.append({k: row[k] for k in ("function", "original_address", "verdict", "score", "arithmetic", "floats", "integers")})
+    for row in shape.table_rows(args.table):
+        if row["original_address"] in ("0x0818bde0", "0x082a3ce0", "0x082a4130"):
+            controls.append({k: row[k] for k in ("function", "original_address", "verdict", "score", "arithmetic", "floats", "integers")})
     report = {
         "source_assertions": assertions,
         "source_assertions_pass": all(assertions.values()),

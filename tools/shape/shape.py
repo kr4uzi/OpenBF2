@@ -15,6 +15,7 @@ import difflib
 import hashlib
 import io
 import inspect
+import itertools
 import json
 import os
 import posixpath
@@ -24,7 +25,8 @@ import struct
 import subprocess
 import sys
 
-VERSION = 2
+VERSION = 3
+DETAIL_LIMIT = 300
 OPS = ("add", "subtract", "multiply", "divide", "sqrt", "compare", "to_integer")
 COMPONENTS = ("call_multiset", "call_order", "floats", "integers", "strings",
               "arithmetic", "branches", "loops", "fields_read", "fields_written")
@@ -32,6 +34,39 @@ WEIGHTS = dict(zip(COMPONENTS, (8, 4, 24, 8, 12, 30, 4, 2, 4, 4)))
 HEADER = re.compile(r"^([0-9a-f]+) <(.*)>:$")
 INSTRUCTION = re.compile(r"^\s*([0-9a-f]+):\s+(\S+)(?:\s+(.*))?$")
 REGISTER = re.compile(r"^(?:[re]?(?:ax|bx|cx|dx|si|di|bp|sp)|[abcd][lh]|[sd]il|[bs]pl|r\d+[dwb]?|[xyz]mm\d+)$")
+# Recognized scalar instructions contribute only the features described in README.md.
+SCALAR_INSTRUCTIONS = frozenset("""adc add and bsf bsr bswap bt btc btr bts call cbw cdq cdqe clc cld cmc cmp
+cmpxchg cmpxchg8b cmpxchg16b cpuid cqo cwd cwde dec div enter hlt idiv imul inc incsspd incsspq int int3
+lahf lea leave lfence mfence mov movabs movsx movsxd movzx mul neg nop not
+or pause pop popf popfd popfq push pushf pushfd pushfq rcl rcr rdrand rdseed
+rdsspd rdsspq rdtsc rdtscp ret retf retq rol ror sahf sal sar sbb sfence shl
+shld shr shrd stc std sub syscall sysenter test ud2 xadd xchg xor
+endbr32 endbr64 movs movsb movsw movsd movsq stos stosb stosw stosd stosq
+cmps cmpsb cmpsw cmpsd cmpsq scas scasb scasw scasd scasq
+""".split())
+CONDITIONS = frozenset("a ae b be c e g ge l le na nae nb nbe nc ne ng nge nl nle no np ns nz o p pe po s z".split())
+SCALAR_INSTRUCTIONS |= frozenset(p + c for p in ("j", "set", "cmov") for c in CONDITIONS)
+SCALAR_INSTRUCTIONS |= frozenset("jmp jcxz jecxz jrcxz loop loope loopne loopz loopnz".split())
+X87_INSTRUCTIONS = frozenset("""fabs fadd faddp fiadd fsub fsubp fsubr fsubrp fisub fisubr fmul fmulp fimul
+fdiv fdivp fdivr fdivrp fidiv fidivr fsqrt fcom fcomp fcompp fcomi fcomip
+fucom fucomp fucompp fucomi fucomip ficom ficomp fist fistp fisttp fild fld
+fld1 fldz fldpi fldl2e fldl2t fldlg2 fldln2 fst fstp fldcw fstcw fnstcw
+fstsw fnstsw fchs fxch ffree fnop fwait wait finit fninit fclex fnclex
+fcmovb fcmovbe fcmove fcmovnb fcmovnbe fcmovne fcmovnu fcmovu
+""".split())
+VECTOR_MOVES = frozenset("movaps movups movapd movupd movdqa movdqu movss movsd movd movq".split())
+VECTOR_AUX = frozenset("pxor pand pandn por pcmpeqd".split())
+COMPARE_PREDICATES = frozenset("""eq lt le unord neq nlt nle ord eq_uq nge ngt false
+neq_oq ge gt true eq_os lt_oq le_oq unord_s neq_us nlt_uq nle_uq ord_s eq_us
+nge_uq ngt_uq false_os neq_os ge_oq gt_oq true_us""".split())
+VECTOR_FLOAT = frozenset(op + form for op in (
+    "add", "sub", "mul", "div", "sqrt", "min", "max",
+    *("cmp" + p for p in COMPARE_PREDICATES)) for form in ("ss", "sd", "ps", "pd"))
+VECTOR_FLOAT |= frozenset(op + form for op in ("and", "andn", "or", "xor") for form in ("ps", "pd"))
+VECTOR_FLOAT |= frozenset(op + form for op in ("comi", "ucomi") for form in ("ss", "sd"))
+VECTOR_CONVERSIONS = frozenset("""cvtsi2ss cvtsi2sd cvtss2sd cvtsd2ss
+cvtss2si cvtsd2si cvttss2si cvttsd2si cvtps2dq cvttps2dq""".split())
+PREFIXES = frozenset("lock rep repz repnz repe repne bnd notrack data16 addr32 cs ds es ss fs gs".split())
 
 
 def command(args, **kwargs):
@@ -197,10 +232,11 @@ class Shape:
     string_wrapper: bool = False
     structural_folds: list = dataclasses.field(default_factory=list)
     outline_targets: list = dataclasses.field(default_factory=list)
+    unsupported: list = dataclasses.field(default_factory=list)
 
 
 def arithmetic(mnemonic, ops):
-    m = mnemonic.removesuffix("q") if mnemonic.endswith("q") else mnemonic
+    m = mnemonic.removesuffix("q") if mnemonic.startswith("f") else mnemonic
     if m.startswith(("fadd", "fiadd")) or re.fullmatch(r"v?add(?:ss|sd|ps|pd)", m):
         return "add"
     if m.startswith(("fsub", "fisub")) or re.fullmatch(r"v?sub(?:ss|sd|ps|pd)", m):
@@ -211,7 +247,7 @@ def arithmetic(mnemonic, ops):
         return "divide"
     if m == "fsqrt" or re.fullmatch(r"v?sqrt(?:ss|sd|ps|pd)", m):
         return "sqrt"
-    if m.startswith(("fcom", "fucom", "ficom")) or re.fullmatch(r"v?(?:u?comi|cmp[a-z]*)(?:ss|sd|ps|pd)", m):
+    if m.startswith(("fcom", "fucom", "ficom")) or re.fullmatch(r"v?(?:u?comi|cmp[a-z_]*)(?:ss|sd|ps|pd)", m):
         return "compare"
     if m.startswith("fist") or re.fullmatch(r"v?cvtt?(?:ss|sd|ps|pd)2(?:si|dq|pi)", m):
         return "to_integer"
@@ -238,17 +274,102 @@ def memory(operand, regs, comment=""):
     return ("address", int(absolute[1], 16)) if absolute else (None, 0)
 
 
-def floating_width(m, operand):
+def vector_width(args):
+    """Return vector bytes from the explicit registers, or zero without one."""
+    widths = {"xmm": 16, "ymm": 32, "zmm": 64}
+    return max((widths[r] for a in args for r in re.findall(r"\b([xyz]mm)\d+\b", a)), default=0)
+
+
+def float_form(m):
+    """Return source element bytes and whether all vector lanes are consumed."""
+    conversion = re.fullmatch(r"v?cvtt?(ss|sd|ps|pd)2(?:si|dq|pi|ss|sd)", m)
+    suffix = conversion[1] if conversion else m[-2:]
+    if suffix in ("ss", "sd", "ps", "pd"):
+        return (4 if suffix in ("ss", "ps") else 8), suffix in ("ps", "pd")
+    return 0, False
+
+
+def instruction_problem(m, args):
+    """Reject unknown mnemonics and vector encodings outside the feature model."""
+    # A direct target's demangled name can contain braces and register-like names.
+    args = operands(",".join(args).split(" <", 1)[0])
+    if m in PREFIXES:
+        nested = args[0].split(None, 1) if args else []
+        return instruction_problem(nested[0], operands((nested[1] if len(nested) > 1 else "") +
+                                   ("," + ",".join(args[1:]) if len(args) > 1 else ""))) if nested else "empty prefix"
+    text = ",".join(args)
+    if (m in SCALAR_INSTRUCTIONS or m in X87_INSTRUCTIONS) and not any(
+            token in text for token in ("mm", "{", "}")):
+        return ""
+    if re.search(r"[{}]|\b(?:k[0-7]|mm\d+|tmm\d+)\b", text):
+        return "masked, broadcast, MMX or tile operand"
+    width = vector_width(args)
+    base = m.removeprefix("v")
+    vector_op = base in VECTOR_FLOAT or base in VECTOR_CONVERSIONS or base in VECTOR_MOVES or base in VECTOR_AUX
+    scalar_integer = bool(re.fullmatch(r"cvtt?(?:ss|sd)2si", base))
+    if width or m.startswith("v") or vector_op:
+        if m in ("vzeroupper", "vzeroall") and not args:
+            return ""
+        if not vector_op or not (width or scalar_integer):
+            return "unknown vector instruction"
+        if re.fullmatch(r"cvtt?pd2dq", base):
+            return "narrowing packed conversion"
+        if width > 16 and not m.startswith("v"):
+            return "wide register requires a vector encoding"
+        element, packed = float_form(m)
+        if element and not packed and width != 16 and not (scalar_integer and width == 0):
+            return "scalar floating form requires xmm registers"
+        widths = {r for a in args for r in re.findall(r"\b([xyz]mm)\d+\b", a)}
+        if len(widths) != 1 and not (scalar_integer and not widths):
+            return "mixed vector register widths"
+        if base in ("movd", "movq") and width != 16:
+            return "integer transfer requires xmm registers"
+        expected = 2
+        if m.startswith("v") and (base in VECTOR_AUX or
+                re.fullmatch(r"(?:add|sub|mul|div|min|max|andn?|or|xor|cmp[a-z_]*)(?:ss|sd|ps|pd)", base)):
+            expected = 3
+        if m.startswith("v") and (base in ("sqrtss", "sqrtsd", "cvtsi2ss", "cvtsi2sd", "cvtss2sd", "cvtsd2ss")):
+            expected = 3
+        if len(args) != expected and not (m in ("vmovss", "vmovsd") and len(args) == 3):
+            return "unsupported vector operand count"
+        mem_widths = {"DWORD": 4, "QWORD": 8, "XMMWORD": 16, "YMMWORD": 32, "ZMMWORD": 64}
+        for arg in args:
+            if "[" not in arg and not re.search(r"(?:ds:|cs:)0x", arg):
+                continue
+            if re.search(r"\b[xyz]mm\d+\b", arg):
+                return "vector-indexed memory"
+            size = re.match(r"(\w+) PTR", arg)
+            if not size or size[1] not in mem_widths:
+                return "unknown vector memory width"
+            wanted = element if element and not packed else width
+            if base in ("movd", "movq"):
+                wanted = 4 if base == "movd" else 8
+            if base in ("cvtsi2ss", "cvtsi2sd"):
+                wanted = mem_widths[size[1]] if size[1] in ("DWORD", "QWORD") else 0
+            if base in ("cvtss2sd", "cvtsd2ss"):
+                wanted = 4 if base == "cvtss2sd" else 8
+            if mem_widths[size[1]] != wanted:
+                return "memory width disagrees with instruction form"
+        return ""
+    if m in SCALAR_INSTRUCTIONS or m in X87_INSTRUCTIONS:
+        return ""
+    return "unknown instruction"
+
+
+def floating_width(m, operand, args):
     if m.startswith(("fi", "fn", "fstcw", "fldcw")):
         return 0
     if m.startswith(("fld", "fst", "fadd", "fsub", "fmul", "fdiv", "fcom", "fucom")):
         return 8 if "QWORD PTR" in operand else 4 if "DWORD PTR" in operand else 0
+    if re.fullmatch(r"v?cvtt?(?:ss|sd|ps|pd)2(?:si|dq|pi|ss|sd)", m):
+        element, packed = float_form(m)
+        return vector_width(args) if packed else element
     if re.search(r"(?:ss|ps)$", m):
-        return 16 if m.endswith("ps") else 4
+        return vector_width(args) if m.endswith("ps") else 4
     if re.search(r"(?:sd|pd)$", m):
-        return 16 if m.endswith("pd") else 8
-    if m in ("movaps", "movups", "movdqa", "movdqu", "vmovaps", "vmovups"):
-        return 16
+        return vector_width(args) if m.endswith("pd") else 8
+    if m.removeprefix("v") in ("movaps", "movups", "movapd", "movupd", "movdqa", "movdqu"):
+        return vector_width(args)
     return 0
 
 
@@ -295,6 +416,9 @@ def extract(symbol, instructions, image, by_address):
         shape.instructions += 1
         op_text, _, comment = text.partition("#")
         args = operands(op_text.strip())
+        problem = instruction_problem(m, args)
+        if problem:
+            shape.unsupported.append(f"{hex(address)}: {m} {op_text.strip()}: {problem}")
         if m.startswith("j"):
             target = re.match(r"([0-9a-f]+)\s+<(.*)>", op_text.strip())
             if target:
@@ -320,7 +444,8 @@ def extract(symbol, instructions, image, by_address):
                 function_refs.pop(reg(args[0]), None)
         op = arithmetic(m, args)
         if op:
-            lanes = 4 if m.endswith("ps") else 2 if m.endswith("pd") else 1
+            element, packed = float_form(m)
+            lanes = vector_width(args) // element if packed else 1
             shape.arithmetic[op] += lanes
         if m in ("fld1", "fldz", "fldpi", "fldl2e", "fldl2t", "fldlg2", "fldln2"):
             # x87 built-ins are recorded at double precision; float/double bit
@@ -347,8 +472,8 @@ def extract(symbol, instructions, image, by_address):
                         literal_registers[reg(dest)] = raw
                 elif copied:
                     literal_registers[reg(dest)] = copied
-                if mems[1][0] == "address" and m in ("movdqa", "movdqu", "movaps", "movups"):
-                    raw = image.read(mems[1][1], 16, readonly=True)
+                if mems[1][0] == "address" and m.removeprefix("v") in ("movdqa", "movdqu", "movaps", "movups"):
+                    raw = image.read(mems[1][1], vector_width(args), readonly=True)
                     if raw and all(32 <= c < 127 for c in raw):
                         literal_registers[reg(dest)] = raw
             store = re.search(r"\[([a-z][a-z0-9]*)(\+0x[0-9a-f]+)?\]", dest)
@@ -379,12 +504,13 @@ def extract(symbol, instructions, image, by_address):
                 if writes:
                     written.add(offset)
             if kind == "address" and reads:
-                width = floating_width(m, arg)
+                width = floating_width(m, arg, args)
                 if width:
                     raw = image.read(offset, width, readonly=True)
-                    copy_literal = m in ("movdqa", "movdqu", "movaps", "movups", "vmovaps", "vmovups") and raw and all(32 <= c < 127 for c in raw)
+                    copy_literal = m.removeprefix("v") in ("movdqa", "movdqu", "movaps", "movups") and raw and all(32 <= c < 127 for c in raw)
                     if raw and not copy_literal:
-                        lane = 4 if m.endswith("ps") or width == 4 else 8
+                        element, _ = float_form(m)
+                        lane = element or (4 if width == 4 else 8)
                         for i in range(0, width, lane):
                             shape.floats.append(f"f{lane * 8}:" + raw[i:i + lane][::-1].hex())
             if kind == "address" and m == "lea":
@@ -546,8 +672,12 @@ def extract_image(path, cache=None):
     digest = hashlib.sha256(Path(path).read_bytes()).hexdigest()
     extraction_code = "\n".join(inspect.getsource(item) for item in (
         command, normalize, reg, number, operands, Symbol, Section, ELF, symbols,
-        Shape, arithmetic, memory, floating_width, extract, string_call))
+        Shape, arithmetic, memory, vector_width, float_form, instruction_problem,
+        floating_width, extract, string_call))
     extraction_code += repr((VERSION, OPS, HEADER.pattern, INSTRUCTION.pattern, REGISTER.pattern))
+    extraction_code += repr(tuple(tuple(sorted(s)) for s in (
+        SCALAR_INSTRUCTIONS, X87_INSTRUCTIONS, VECTOR_MOVES, VECTOR_AUX,
+        VECTOR_FLOAT, VECTOR_CONVERSIONS, PREFIXES)))
     extractor = hashlib.sha256(extraction_code.encode()).hexdigest()
     cache_path = Path(cache) / f"v{VERSION}-{extractor[:16]}-{digest}.json" if cache else None
     if cache_path and cache_path.exists():
@@ -636,7 +766,7 @@ def fold(s, other, definitions):
     folded = []
     for callee in s.calls:
         body = definitions.get(callee)
-        if callee not in other.calls and body and 0 < body.instructions <= 256 and callee not in body.calls:
+        if callee not in other.calls and body and not body.unsupported and 0 < body.instructions <= 256 and callee not in body.calls:
             folded.append(callee)
             result.calls.extend(body.calls)
             result.floats.extend(body.floats)
@@ -662,7 +792,7 @@ def combine(s, body, same_receiver=False):
         branches=s.branches + body.branches, loops=s.loops + body.loops,
         instructions=s.instructions + body.instructions,
         unknown_indirect=s.unknown_indirect + body.unknown_indirect,
-        guards=s.guards + body.guards)
+        guards=s.guards + body.guards, unsupported=s.unsupported + body.unsupported)
     if same_receiver:
         result.fields_read = sorted(set(s.fields_read + body.fields_read))
         result.fields_written = sorted(set(s.fields_written + body.fields_written))
@@ -679,7 +809,7 @@ def speculative(s, other, definitions):
         body = definitions.get(name)
         if (sum(g[0] == slot for g in other.guards) == 1 and s.calls.count(slot) == 1
                 and other.calls.count(slot) == 1
-                and body and 0 < body.instructions <= 256 and not body.guards
+                and body and not body.unsupported and 0 < body.instructions <= 256 and not body.guards
                 and slot not in body.calls and name not in body.calls):
             index = result.calls.index(slot)
             calls = result.calls[:index] + body.calls + result.calls[index + 1:]
@@ -702,6 +832,8 @@ def literal_view(s):
 
 
 def compare(a, b, definitions_a=None, definitions_b=None, entry_a=None, entry_b=None):
+    if any(s and s.unsupported for s in (a, b, entry_a, entry_b)):
+        return "not_compared", 0, dict.fromkeys(COMPONENTS, "not_compared"), [], []
     if entry_a is not None and not entry_a.structural_folds:
         entry_a = None
     if entry_b is not None and not entry_b.structural_folds:
@@ -790,7 +922,8 @@ def definitions(image):
             return s
         if s.entry_target in result and s.entry_target not in seen + (name,):
             body = expand(s.entry_target, seen + (name,))
-            value = dataclasses.replace(body, structural_folds=["entry:" + s.entry_target] + body.structural_folds)
+            value = dataclasses.replace(body, unsupported=s.unsupported + body.unsupported,
+                                        structural_folds=["entry:" + s.entry_target] + body.structural_folds)
         else:
             value = dataclasses.replace(s, calls=[], structural_folds=list(s.structural_folds))
             included = set()
@@ -840,7 +973,7 @@ def match_symbols(original, rebuilt):
             yield s, None, "missing"
 
 
-def generate(original, rebuilt, ledger=None, reviews=None):
+def generate(original, rebuilt, ledger=None, reviews=None, compact=True):
     ledger_rows = {}
     if ledger:
         with open(ledger, newline="") as f:
@@ -859,12 +992,17 @@ def generate(original, rebuilt, ledger=None, reviews=None):
                "original_symbol": sa["raw"], "rebuilt_symbol": sb["raw"] if sb else "",
                "match": match, "ledger_status": lr.get("status", ""), "source": lr.get("file", ""),
                "original_sha256": original["sha256"], "rebuilt_sha256": rebuilt["sha256"],
-               "schema": VERSION}
+               "schema": VERSION, "reason": ""}
         if sb:
             a, b = shape_for(original, sa), shape_for(rebuilt, sb)
             verdict, score, per_component, fold_a, fold_b = compare(a, b, da, db,
                 da.get(sa["name"]), db.get(sb["name"]))
             row.update(verdict=verdict, score=score, **per_component)
+            if verdict == "not_compared":
+                row["reason"] = "; ".join(f"{side}: {reason}" for side, s in (
+                    ("original", a), ("rebuilt", b),
+                    ("original expansion", da.get(sa["name"])), ("rebuilt expansion", db.get(sb["name"])))
+                    if s for reason in s.unsupported)
             for side, shape in (("original", a), ("rebuilt", b)):
                 row[f"{side}_shape"] = json.dumps(dataclasses.asdict(shape), sort_keys=True, separators=(",", ":"))
             row["folded_original"] = json.dumps(fold_a, separators=(",", ":"))
@@ -882,14 +1020,63 @@ def generate(original, rebuilt, ledger=None, reviews=None):
     rows.sort(key=lambda r: (-float(r["score"]), r["function"], r["original_symbol"], r["original_address"]))
     for i, row in enumerate(rows, 1):
         row["rank"] = i
+    if compact:
+        return compact_table(rows, original["sha256"], rebuilt["sha256"], set(review_rows)), rows
+    return full_table(rows), rows
+
+
+def full_table(rows):
     fields = ["rank", "function", "original_address", "rebuilt_address", "original_symbol", "rebuilt_symbol",
               "match", "ledger_status", "source", "verdict", "score", *COMPONENTS, "folded_original", "folded_rebuilt",
-              "original_shape", "rebuilt_shape", "hand_verdict", "hand_evidence", "schema", "original_sha256", "rebuilt_sha256"]
+              "original_shape", "rebuilt_shape", "hand_verdict", "hand_evidence", "reason", "schema", "original_sha256", "rebuilt_sha256"]
     buffer = io.StringIO(newline="")
     writer = csv.DictWriter(buffer, fields, lineterminator="\n")
     writer.writeheader()
     writer.writerows(rows)
-    return buffer.getvalue(), rows
+    return buffer.getvalue()
+
+
+COMPONENT_CODES = {"equal": "E", "equal_after_folding": "F", "different": "D",
+                   "unavailable": "U", "not_compared": "N"}
+
+
+def compact_table(rows, original_hash, rebuilt_hash, observed):
+    """Serialize stable address-ordered verdicts with selected full evidence."""
+    buffer = io.StringIO(newline="")
+    metadata = {"version": VERSION, "original_sha256": original_hash,
+                "rebuilt_sha256": rebuilt_hash, "detail_limit": DETAIL_LIMIT,
+                "component_codes": COMPONENT_CODES}
+    buffer.write("# " + json.dumps(metadata, sort_keys=True, separators=(",", ":")) + "\n")
+    fields = ["original_address", "rebuilt_address", "function", "verdict", "score",
+              *COMPONENTS, "reason", "evidence"]
+    writer = csv.DictWriter(buffer, fields, lineterminator="\n")
+    writer.writeheader()
+    for row in sorted(rows, key=lambda r: (int(r["original_address"], 16), r["original_symbol"])):
+        selected = {k: row[k] for k in fields if k in row}
+        selected.update({k: COMPONENT_CODES[row[k]] for k in COMPONENTS})
+        selected["evidence"] = ""
+        if row["rank"] <= DETAIL_LIMIT or row["original_address"] in observed:
+            detail = {k: json.loads(row[k]) if row[k] else None for k in (
+                "original_shape", "rebuilt_shape", "folded_original", "folded_rebuilt")}
+            detail.update({k: row[k] for k in ("hand_verdict", "hand_evidence") if row[k]})
+            selected["evidence"] = json.dumps(detail, sort_keys=True, separators=(",", ":"))
+        writer.writerow(selected)
+    return buffer.getvalue()
+
+
+def table_rows(path):
+    """Read either table format, expanding compact component verdict codes."""
+    csv.field_size_limit(32 * 1024 * 1024)
+    decode = {v: k for k, v in COMPONENT_CODES.items()}
+    with Path(path).open(newline="") as f:
+        first = f.readline()
+        while first.startswith("#"):
+            first = f.readline()
+        for row in csv.DictReader(itertools.chain([first], f)):
+            for k in COMPONENTS:
+                if k in row:
+                    row[k] = decode.get(row[k], row[k])
+            yield row
 
 
 def main(argv=None):
@@ -897,11 +1084,18 @@ def main(argv=None):
     parser.add_argument("--original", type=Path, default=Path.home() / "bf2-re/retail-linux/ia-32/bf2")
     parser.add_argument("--rebuilt", type=Path, default=Path("out/build/linux-x64/bin_linux/bf2"))
     parser.add_argument("--ledger", type=Path, default=Path("docs/tracks/bf2/ledger.csv"))
-    parser.add_argument("--output", type=Path, default=Path("docs/tracks/bf2/function-shapes.csv"))
+    parser.add_argument("--output", type=Path, default=Path("docs/tracks/bf2/function-shapes-summary.csv"),
+                        help="compact table destination (also the --check reference)")
+    parser.add_argument("--full-output", type=Path, nargs="?", const=Path("out/shape/function-shapes.csv"),
+                        help="also write the complete table, by default under out/shape")
     parser.add_argument("--reviews", type=Path, default=Path(__file__).with_name("reviews.csv"))
     parser.add_argument("--cache", type=Path, default=Path("out/shape/cache"))
     parser.add_argument("--check", action="store_true", help="regenerate in memory and fail if the table differs")
     args = parser.parse_args(argv)
+    if args.check and args.full_output:
+        parser.error("--full-output cannot be combined with --check")
+    if args.full_output and args.full_output.resolve() == args.output.resolve():
+        parser.error("compact and complete output paths must differ")
     try:
         original = extract_image(args.original, args.cache)
         print(f'original: {len(original["symbols"])} text symbols', file=sys.stderr)
@@ -917,8 +1111,12 @@ def main(argv=None):
         else:
             args.output.parent.mkdir(parents=True, exist_ok=True)
             args.output.write_bytes(data.encode())
+            if args.full_output:
+                args.full_output.parent.mkdir(parents=True, exist_ok=True)
+                args.full_output.write_bytes(full_table(rows).encode())
         return 0
-    except (OSError, ValueError, KeyError, subprocess.CalledProcessError) as e:
+    except (OSError, ValueError, KeyError, IndexError, RuntimeError, csv.Error,
+            struct.error, subprocess.CalledProcessError) as e:
         print(f"shape: {e}", file=sys.stderr)
         return 2
 
