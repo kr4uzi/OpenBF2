@@ -61,7 +61,7 @@ class SourceDefaultsTest(unittest.TestCase):
         class Image:
             def instructions(self, address):
                 return parse_listing(self.body)
-            def name(self, address):
+            def name(self, address, mangled=False):
                 return ""
         image = Image()
         event = dict(kind="call", target=0x200, offset=0x10)
@@ -192,21 +192,24 @@ public:
             symbols = [dict(function=True, name="_ZN4dice3hfe5world7SoldierC1Ev", address=0x110, demangled="dice::hfe::world::Soldier::Soldier()"),
                        dict(function=True, name="_ZN4dice3hfe5world7SoldierC2Ev", address=0x100, demangled="dice::hfe::world::Soldier::Soldier()"),
                        dict(function=True, name="_ZN4dice3hfe5world7SoldierC2Ei", address=0x200, demangled="dice::hfe::world::Soldier::Soldier(int)"),
+                       dict(function=True, name="_ZN4dice3hfe5world7SoldierC2EPNS1_15SoldierTemplateE", address=0x250, demangled="dice::hfe::world::Soldier::Soldier(dice::hfe::world::SoldierTemplate*)"),
+                       dict(function=True, name="_ZN4dice3hfe5world48_GLOBAL__N__ZN4dice3hfe5world13PortalManagerC2Ev17PortalObjectsPred9predicateEPNS1_7IObjectE", address=0x280, demangled="dice::hfe::world::(anonymous namespace)::PortalObjectsPred::predicate(dice::hfe::world::IObject*)"),
                        dict(function=True, name="_ZN4dice3hfe5world15SoldierTemplateC2Ev", address=0x300, demangled="dice::hfe::world::SoldierTemplate::SoldierTemplate()")]
-        self.assertEqual([s["address"] for _, s in instance_classes(Image())], [0x100, 0x200])
+        self.assertEqual([s["address"] for _, s in instance_classes(Image())], [0x100, 0x200, 0x250])
         self.assertEqual(header_members("class Object {\n int m_value;\n};", all_records=True)["Object"][0]["name"], "m_value")
 
     def test_setter_forwarding_compares_the_actual_source_setter(self):
         class Image:
             def instructions(self, address):
                 return parse_listing("200: movl 0x4(%esp), %eax\n204: flds 0x8(%esp)\n208: fstps 0x20(%eax)\n20c: retl")
-            def name(self, address):
+            def name(self, address, mangled=False):
                 return ""
         cls = "dice::hfe::world::XTemplate"
         caller = dict(file="fixture.cpp", prefix="XTemplate::XTemplate()", body="{ setDelay(0.5f); }")
         callee = dict(namespaces=["dice", "hfe", "world"], comps=["XTemplate", "setDelay"], types=("float",),
                       params="float seconds", body="{ m_delay = seconds; }")
         call = dict(kind="call", address=0x110, target=0x200, offset=0, argument_word=0x3f000000,
+                    callee_mangled="_ZN4dice3hfe5world9XTemplate8setDelayEf",
                     callee=cls + "::setDelay(float)", conditional=False, loop=False)
         field = dict(name="m_delay", type="float", offset=0x20, array="", init=None, file="fixture.h", line=1)
         for body, outcome in (("{ m_delay = seconds; }", "equal"), ("{ m_delay = 1.0f; }", "differs")):
@@ -215,6 +218,9 @@ public:
             rows = rows_for(cls, dict(address=0x100), events, [field], [caller])
             self.assertEqual(rows[1]["outcome"], outcome)
         events = setter_stores(Image(), [dict(call, argument_word=None)], [caller], root=Path("."))
+        self.assertEqual(len(events), 1)
+        events = setter_stores(Image(), [dict(call, callee_mangled="_ZN4dice3hfe5world9XTemplate8setDelayEi")],
+                               [caller], root=Path("."))
         self.assertEqual(len(events), 1)
 
     def test_braced_member_initializer_precedes_the_body(self):
@@ -376,19 +382,40 @@ class ExampleTemplate {
     def test_empty_string_symbol_is_compared_semantically(self):
         field = dict(name="m_text", type="std::string", array="", offset=16, init=None, file="fixture.h", line=1)
         event = dict(kind="store", address=0x104, offset=16, width=4, value=0x900,
+                     symbol_mangled="_ZNSs4_Rep20_S_empty_rep_storageE@@GLIBCPP_3.2+0xc",
                      symbol="std::string::_S_empty_rep_storage@@GLIBCPP_3.2+0xc", conditional=False, loop=False)
         for definition in (dict(prefix="XTemplate::XTemplate()", body="{}"),
                            dict(prefix='XTemplate::XTemplate() : m_text("")', body="{}"),
                            dict(prefix="XTemplate::XTemplate()", body='{ m_text = ""; }'),
                            dict(prefix="XTemplate::XTemplate()", body='{ m_text.assign(""); }')):
-            rows = rows_for("XTemplate", {"address": 0x100}, [event], [field], [definition])
-            self.assertEqual(rows[0]["outcome"], "equal")
+            for display in ("std::string::_S_empty_rep_storage@@GLIBCPP_3.2+0xc",
+                            "std::basic_string<char, std::char_traits<char>, std::allocator<char> >::_Rep::_S_empty_rep_storage@@GLIBCPP_3.2+0xc"):
+                for raw in ("_ZNSs20_S_empty_rep_storageE@@GLIBCPP_3.2+0xc",
+                            "_ZNSs4_Rep20_S_empty_rep_storageE@@GLIBCPP_3.2+0xc"):
+                    rows = rows_for("XTemplate", {"address": 0x100}, [dict(event, symbol=display, symbol_mangled=raw)], [field], [definition])
+                    self.assertEqual(rows[0]["outcome"], "equal")
+        # Display text alone cannot establish identity or the payload offset.
+        for raw in ("", "_ZN5Other20_S_empty_rep_storageE+0xc",
+                    "_ZNSs4_Rep20_S_empty_rep_storageE@@GLIBCPP_3.2+0x8"):
+            rows = rows_for("XTemplate", {"address": 0x100}, [dict(event, symbol_mangled=raw)],
+                            [field], [dict(prefix="XTemplate::XTemplate()", body="{}")])
+            self.assertEqual(rows[0]["outcome"], "not established")
         for definition in (dict(prefix='XTemplate::XTemplate() : m_text("value")', body="{}"),
                            dict(prefix="XTemplate::XTemplate()", body='{ m_text = "value"; }'),
                            dict(prefix="XTemplate::XTemplate()", body='{ if (flag) m_text.assign(""); }'),
                            dict(prefix="XTemplate::XTemplate()", body="{ mutate(&m_text); }")):
             rows = rows_for("XTemplate", {"address": 0x100}, [event], [field], [definition])
             self.assertEqual(rows[0]["outcome"], "not established")
+
+    def test_vptr_identity_does_not_use_display_text(self):
+        event = dict(kind="store", address=0x104, offset=0, width=4, value=0x900,
+                     symbol_mangled="_ZTV1X+0x8", symbol="unrelated display",
+                     conditional=False, loop=False)
+        row = rows_for("X", {"address": 0x100}, [event], [], [])[0]
+        self.assertEqual(row["reason"], "ABI vptr; native compiler supplies its own table")
+        row = rows_for("X", {"address": 0x100},
+                       [dict(event, symbol_mangled="_ZTI1X", symbol="vtable for X")], [], [])[0]
+        self.assertNotIn("ABI vptr", row["reason"])
 
     def test_empty_vector_requires_all_original_words_and_no_mutation(self):
         field = dict(vector_parent="m_values", vector_offset=16, init=None)

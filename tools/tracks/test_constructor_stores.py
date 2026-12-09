@@ -4,7 +4,7 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from constructor_stores import Image, extract, parse_listing, constructor
+from constructor_stores import Image, extract, parse_listing, constructor, normalize_demangled
 
 
 class FixtureImage:
@@ -14,7 +14,9 @@ class FixtureImage:
         return {(0x88844b8, 4): 0x42c80000, (0x900, 16): 0x123456789abcdef,
                 (0x910, 8): 0x3ff0000000000000}.get((address, width))
 
-    def name(self, address):
+    def name(self, address, mangled=False):
+        if mangled:
+            return {0x200: "_ZN4LeafC1Ev"}.get(address, "")
         return {0x200: "Leaf::Leaf()"}.get(address, "")
 
     def instructions(self, address):
@@ -35,6 +37,71 @@ class FixtureImage:
 
 
 class ConstructorStoresTest(unittest.TestCase):
+    def test_separate_prefix_uses_first_byte_address(self):
+        llvm = """
+81ee3a4: movl 4(%esp), %eax
+81ee3a8: lock
+81ee3a9: xaddl %edx, -0x4(%eax)
+81ee3ad: retl
+"""
+        gnu = """
+81ee3a4: mov 4(%esp),%eax
+ 81ee3a8:\tf0 0f c1 50 fc       \tlock xaddl %edx,-0x4(%eax)
+81ee3ad: ret
+"""
+        self.assertEqual(parse_listing(llvm), parse_listing(gnu))
+        events = self.assert_spellings_equal(llvm, gnu)
+        self.assertEqual(events[0]["address"], 0x81ee3a8)
+        self.assertEqual(events[0]["width"], 4)
+        self.assertIsNone(events[0]["value"])
+
+    def test_split_repeat_segment_and_size_prefixes(self):
+        for prefix in ("rep", "repz", "repnz", "repe", "repne"):
+            for extra in ("", "data16", "data32", "addr32", "cs", "ds", "es", "fs", "gs", "ss"):
+                with self.subTest(prefix=prefix, extra=extra):
+                    separate = f"108: {prefix}\n" + (f"109: {extra}\n" if extra else "")
+                    combined = prefix + (" " + extra if extra else "")
+                    reg, suffix = ("%ax", "w") if extra == "data16" else ("%eax", "l")
+                    events = self.assert_spellings_equal(
+                        "100: movl 4(%esp), %edi\n104: xorl %eax, %eax\n" +
+                        separate + f"10a: stos{suffix} {reg}, %es:(%edi)\n110: retl",
+                        "100: mov 4(%esp),%edi\n104: xor %eax,%eax\n" +
+                        f"108: {combined} stos {reg},%es:(%edi)\n110: ret")
+                    self.assertEqual(events[0]["address"], 0x108)
+                    self.assertTrue(events[0]["loop"])
+        self.assertEqual(parse_listing("108: addr16\n109: movl (%bx), %eax"),
+                         parse_listing("108: addr16 movl (%bx),%eax"))
+        # Branches target the prefix byte, so it must remain a CFG node.
+        events = self.stores("100: movl 4(%esp), %eax\n104: jmp 0x108\n"
+                             "108: lock\n109: xaddl %edx, (%eax)\n110: retl")
+        self.assertEqual(events[0]["address"], 0x108)
+        self.assertFalse(events[0]["conditional"])
+
+    def test_demangled_display_is_independent_of_host(self):
+        for char, alias in (("char", "string"), ("wchar_t", "wstring")):
+            expanded = f"std::basic_string<{char}, std::char_traits<{char}>, std::allocator<{char}> >"
+            for text in (expanded, expanded.replace("> >", ">>"), "std::" + alias):
+                self.assertEqual(normalize_demangled(text), "std::" + alias)
+        llvm = "std::vector<int, std::allocator<int>>::_M_insert_aux(int const&)"
+        self.assertEqual(normalize_demangled(llvm.replace(">>", "> >")), llvm)
+        nested = "std::vector<std::string, std::allocator<std::string>>"
+        gnu = nested.replace("std::string", "std::basic_string<char, std::char_traits<char>, std::allocator<char> >").replace(">>", "> >")
+        self.assertEqual(normalize_demangled(gnu), nested)
+        custom = "std::basic_string<char, CustomTraits, CustomAllocator>"
+        self.assertEqual(normalize_demangled(custom), custom)
+
+    def test_mangled_symbol_identity_and_offsets_are_preserved(self):
+        image = Image.__new__(Image)
+        raw = "_ZNSs4_Rep20_S_empty_rep_storageE@@GLIBCPP_3.2"
+        for display in ("std::string::_S_empty_rep_storage@@GLIBCPP_3.2",
+                        "std::basic_string<char, std::char_traits<char>, std::allocator<char> >::_Rep::_S_empty_rep_storage@@GLIBCPP_3.2"):
+            symbol = dict(name=raw, demangled=normalize_demangled(display), address=0x8990c40, size=16)
+            image.by_address = {0x8990c40: [symbol]}
+            image.objects, image.vtables = [symbol], []
+            event = extract(parse_listing("100: movl 4(%esp), %eax\n104: movl $0x8990c4c, (%eax)\n110: retl"), image)[0]
+            self.assertEqual(event["symbol_mangled"], raw + "+0xc")
+            self.assertEqual(image.name(0x8990c40, mangled=True), raw)
+
     def assert_spellings_equal(self, llvm, gnu, **kwargs):
         left = extract(parse_listing(llvm), FixtureImage(), **kwargs)
         self.assertTrue(left, "fixture must exercise extraction")

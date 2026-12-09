@@ -45,18 +45,45 @@ def classes(image):
     for s in image.symbols:
         if s["function"] and s["name"].startswith("_ZN") and re.search(r"Template(?:Base)?C[12]E", s["name"]):
             scope = s["demangled"].split("(", 1)[0].rsplit("::", 1)[0]
-            if scope.endswith(("Template", "TemplateBase")):
-                result[scope].append(s)
+            result[scope].append(s)
     chosen = {c: sorted(ss, key=lambda s: ("C2E" not in s["name"], s["address"]))[0]
               for c, ss in result.items()}
     vtables = {s["demangled"].removeprefix("vtable for ") for s in image.symbols
-               if s["name"].startswith("_ZTV") and s["demangled"].endswith("Template")}
+               if s["name"].startswith("_ZTV") and s["name"].endswith("TemplateE")}
+    factories = collections.defaultdict(dict)
+    for s in image.symbols:
+        if (s["function"] and "12ClassFactoryI" in s["name"] and "E6createE" in s["name"]):
+            # The mangled name establishes the factory operation; the normalized
+            # display supplies its source-level type for the header lookup.
+            match = re.search(r"ClassFactory<(.+)>::create\(", s["demangled"])
+            if match:
+                factories[match[1]][s["address"]] = s
     for cls in vtables - chosen.keys():
-        candidates = {s["address"]: s for s in image.symbols if s["function"] and
-                      ("ClassFactory<" + cls + ">::create(") in s["demangled"]}
+        candidates = factories[cls]
         if len(candidates) == 1:
             chosen[cls] = dict(next(iter(candidates.values())), factory=True)
     return chosen
+
+
+def world_constructor_name(name):
+    """Find a constructor token after complete length-prefixed scope names.
+
+    Old GCC anonymous-namespace identifiers can embed another mangled name;
+    a C1/C2 substring inside such an identifier is not a constructor token.
+    """
+    prefix = "_ZN4dice3hfe5world"
+    if not name.startswith(prefix):
+        return None
+    pos = len(prefix)
+    while True:
+        length = re.match(r"\d+", name[pos:])
+        if not length:
+            return name[pos:] if re.match(r"C[12]E", name[pos:]) else None
+        start = pos + len(length[0])
+        part = name[start:start + int(length[0])]
+        if "Template" in part:
+            return None
+        pos = start + int(length[0])
 
 
 def instance_classes(image):
@@ -67,9 +94,9 @@ def instance_classes(image):
             continue
         qual = s["demangled"].split("(", 1)[0]
         scope, _, leaf = qual.rpartition("::")
-        if (scope.startswith("dice::hfe::world::") and "Template" not in scope
-                and leaf == scope.rsplit("::", 1)[-1]):
-            groups[scope, s["demangled"]].append(s)
+        signature = world_constructor_name(s["name"])
+        if signature is not None:
+            groups[scope, signature[3:]].append(s)
     # Audit the common soldier, projectile, weapon and vehicle paths before
     # specialized effects, HUD components and value records. This is a scope
     # priority, not a claim of measured run-time allocation frequencies.
@@ -612,6 +639,8 @@ def setter_stores(image, events, definitions, root=ROOT, cache=None):
         if (call["kind"] not in ("call", "tail call") or call.get("offset") is None
                 or call.get("argument_word") is None or call.get("target") is None):
             continue
+        if not re.search(r"\d+set\w+Ef$", call.get("callee_mangled", "")):
+            continue
         name = re.fullmatch(r"(.+)::(set\w+)\(float\)", call["callee"])
         if not name:
             continue
@@ -780,8 +809,8 @@ def rows_for(cls, symbol, events, fields, definitions, constants=None, enum_type
         if field and field.get("bit_width"):
             source_bits = None  # a byte store also contains bits outside this field
         symbolic_empty = (field and typ == "std::string" and not field["array"] and w == 4 and
-                          event.get("symbol", "").startswith("std::string::_S_empty_rep_storage@@") and
-                          event["symbol"].endswith("+0xc") and (field_definition is not None or allow_implicit_initializers)
+                          re.fullmatch(r"_ZNSs(?:4_Rep)?20_S_empty_rep_storageE(?:@@?[^+]+)?\+0xc",
+                                       event.get("symbol_mangled", "")) and (field_definition is not None or allow_implicit_initializers)
                           and empty_string_default(field, field_definition))
         if symbolic_empty:
             expression = "empty std::string"
@@ -866,7 +895,7 @@ def rows_for(cls, symbol, events, fields, definitions, constants=None, enum_type
                     reason += "; source scalar has no explicit constructor write; inspect helper effects"
         elif event["kind"] in ("call", "tail call"):
             reason = "callee boundary: " + event["callee"]
-        elif event.get("symbol", "").startswith("vtable for"):
+        elif event.get("symbol_mangled", "").startswith("_ZTV"):
             reason = "ABI vptr; native compiler supplies its own table"
         rows.append(dict(zip(FIELDS, (cls, ctor, member, "0x%x" % offset if offset is not None else "", w or "",
                                      "0x%08x" % event["address"], event["kind"],
@@ -954,9 +983,11 @@ def generate(image, root=ROOT, cache=None, progress=True, instances=False):
         for e in events:
             if e["kind"] not in ("call", "tail call") or e.get("offset") is None:
                 continue
+            if not re.search(r"C[12]E", e.get("callee_mangled", "")):
+                continue
             callee = e["callee"].split("(", 1)[0]
             scope, _, name = callee.rpartition("::")
-            if name == scope.rsplit("::", 1)[-1] and scope in members and scope != cls:
+            if scope in members and scope != cls:
                 inherited.add((scope, e["offset"]))
         for base_cls, suboffset in sorted(inherited):
             base = base_cls.rsplit("::", 1)[-1]
@@ -993,9 +1024,9 @@ def generate(image, root=ROOT, cache=None, progress=True, instances=False):
             print("%d classes (%d constructor bodies) inspected; %d members compared; %d differing" % (len(seen_classes), n, len(compared), len(differs)), file=sys.stderr, flush=True)
     known_classes = {cls for cls, _ in inventory}
     vtable_classes = {s["demangled"].removeprefix("vtable for ") for s in image.symbols
-                     if s["name"].startswith("_ZTV") and s["demangled"].endswith("Template")}
+                     if s["name"].startswith("_ZTV") and s["name"].endswith("TemplateE")}
     rtti_classes = {s["demangled"].removeprefix("typeinfo for ") for s in image.symbols
-                    if s["name"].startswith("_ZTI") and s["demangled"].endswith("Template")}
+                    if s["name"].startswith("_ZTI") and s["name"].endswith("TemplateE")}
     for cls in sorted((vtable_classes | rtti_classes) - known_classes, key=priority) if not instances else ():
         fields = members.get(cls, [])
         output.append(dict(zip(FIELDS, (cls, "", "", "", "", "", "constructor", "", "", "not established",

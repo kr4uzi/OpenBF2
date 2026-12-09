@@ -27,7 +27,7 @@ class ConstructorLayoutTest(unittest.TestCase):
                   field("m_fireCompleteAtTick", "unsigned int", 0x180),
                   field("m_pendingFireStop", "bool", 0x184), field("m_thrownTemplate", "Thing*", 0x188)]
         class Image:
-            def name(self, address):
+            def name(self, address, mangled=False):
                 return ""
             def instructions(self, address):
                 return parse_listing("100: movl 0x4(%esp), %eax\n104: movl $7, 0x138(%eax)\n108: movb $1, 0x13d(%eax)\n10c: retl")

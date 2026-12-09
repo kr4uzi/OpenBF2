@@ -1525,9 +1525,9 @@ dice::hfe::world::ParticleSystemTemplateBase,0x0820df10,m_impl,0x3c,4,0x0820df57
 dice::hfe::world::ParticleSystemTemplateBase,0x0820df10,m_byte40,0x40,1,0x0820df66,store,0x01,,not established,later conditional/range store or unexpanded callee may overwrite member,Code/BF2/Game/Objects/Fx/ParticleSystemTemplates.h:163,false,false
 dice::hfe::world::ParticleSystemTemplateBase,0x0820df10,m_byte41,0x41,1,0x0820df6a,store,0x01,,not established,later conditional/range store or unexpanded callee may overwrite member,Code/BF2/Game/Objects/Fx/ParticleSystemTemplates.h:164,false,false
 dice::hfe::world::ParticleSystemTemplateBase,0x0820df10,,0x0,,0x0820df8b,call,,,not established,callee boundary: dice::hfe::world::ParticleSystemTemplateBase::setEmitPrio(std::string const&),,false,false
-dice::hfe::world::ParticleSystemTemplateBase,0x0820df10,,,4,0x0820df99,unattributed store,,,not established,no explicit member offset mapping,,false,false
+dice::hfe::world::ParticleSystemTemplateBase,0x0820df10,,,4,0x0820df98,unattributed store,,,not established,no explicit member offset mapping,,false,false
 dice::hfe::world::ParticleSystemTemplateBase,0x0820df10,,0x0,,0x0820dfc0,call,,,not established,callee boundary: dice::hfe::world::ParticleSystemTemplateBase::setEmitterType(std::string const&),,false,false
-dice::hfe::world::ParticleSystemTemplateBase,0x0820df10,,,4,0x0820dfce,unattributed store,,,not established,no explicit member offset mapping,,false,false
+dice::hfe::world::ParticleSystemTemplateBase,0x0820df10,,,4,0x0820dfcd,unattributed store,,,not established,no explicit member offset mapping,,false,false
 dice::hfe::world::ParticleSystemTemplateBase,0x0820df10,m_emitterType,0x30,,,member,,,not established,no own-body store; inspect base/member construction or untouched storage,Code/BF2/Game/Objects/Fx/ParticleSystemTemplates.h:151,,
 dice::hfe::world::ParticleTemplate,0x08209420,,0x0,,0x0820942f,call,,,not established,callee boundary: dice::hfe::world::ObjectTemplate::ObjectTemplate(),,false,false
 dice::hfe::world::ParticleTemplate,0x08209420,,0x0,4,0x08209434,store,0x088ac448,,not established,ABI vptr; native compiler supplies its own table,,false,false
@@ -1750,9 +1750,9 @@ dice::hfe::world::VehicleHudCompTemplate,0x0822a2a0,m_vehicleHudIcons.abilityIco
 dice::hfe::world::VehicleHudCompTemplate,0x0822a2a0,m_vehicleHudIcons.abilityIconPtrs.end,0x9c,4,0x0822ced6,member store,0x00000000,,not established,later conditional/range store or unexpanded callee may overwrite member,Code/BF2/Game/Objects/VehicleHudIcons.h:34,false,false
 dice::hfe::world::VehicleHudCompTemplate,0x0822a2a0,m_vehicleHudIcons.abilityIconPtrs.capacity,0xa0,4,0x0822cedd,member store,0x00000000,,not established,later conditional/range store or unexpanded callee may overwrite member,Code/BF2/Game/Objects/VehicleHudIcons.h:34,false,false
 dice::hfe::world::VehicleHudCompTemplate,0x0822a2a0,m_vehicleHudIcons.vehicleIcons.end,0x6c,4,0x0822a32a,store,,,not established,later conditional/range store or unexpanded callee may overwrite member,Code/BF2/Game/Objects/VehicleHudIcons.h:25,true,false
-dice::hfe::world::VehicleHudCompTemplate,0x0822a2a0,,,4,0x0822a33c,unattributed store,,,not established,no explicit member offset mapping,,false,false
+dice::hfe::world::VehicleHudCompTemplate,0x0822a2a0,,,4,0x0822a33b,unattributed store,,,not established,no explicit member offset mapping,,false,false
 dice::hfe::world::VehicleHudCompTemplate,0x0822a2a0,m_vehicleHudIcons.abilityIcons.end,0x78,4,0x0822a37a,store,,,not established,later conditional/range store or unexpanded callee may overwrite member,Code/BF2/Game/Objects/VehicleHudIcons.h:26,true,false
-dice::hfe::world::VehicleHudCompTemplate,0x0822a2a0,,,4,0x0822a389,unattributed store,,,not established,no explicit member offset mapping,,false,false
+dice::hfe::world::VehicleHudCompTemplate,0x0822a2a0,,,4,0x0822a388,unattributed store,,,not established,no explicit member offset mapping,,false,false
 dice::hfe::world::VehicleHudCompTemplate,0x0822a2a0,m_vehicleHudIcons.miniMapIcon,0x80,,0x0822a3bd,call,,,not established,callee boundary: 0x804ea50 <_ZNSs6assignEPKcj@plt>,Code/BF2/Game/Objects/VehicleHudIcons.h:27,false,false
 dice::hfe::world::VehicleHudCompTemplate,0x0822a2a0,m_vehicleHudIcons.typeIcon,0x84,,0x0822a3de,call,,,not established,callee boundary: 0x804ea50 <_ZNSs6assignEPKcj@plt>,Code/BF2/Game/Objects/VehicleHudIcons.h:28,false,false
 dice::hfe::world::VehicleHudCompTemplate,0x0822a2a0,,,4,0x0822a400,unattributed store,,,not established,no explicit member offset mapping,,true,false
@@ -1944,8 +1944,8 @@ dice::hfe::ai::WeaponTemplate,0x08423570,m_optimalRangePercentage,0x48,4,0x08423
 dice::hfe::ai::WeaponTemplate,0x08423570,m_firingPose,0x40,4,0x08423622,store,0x00000001,SPStanding,equal,literal source initializer and explicit header offset,Code/BF2/AI/AIInterface/BFKnowledge/WeaponTemplate.h:92,false,false
 dice::hfe::ai::WeaponTemplate,0x08423570,m_allowedDeviation,0x44,4,0x08423629,store,0x3f000000,0.5f,equal,literal source initializer and explicit header offset,Code/BF2/AI/AIInterface/BFKnowledge/WeaponTemplate.h:93,false,false
 dice::hfe::ai::WeaponTemplate,0x08423570,,,4,0x08423633,unattributed store,,,not established,no explicit member offset mapping,,true,true
-dice::hfe::ai::WeaponTemplate,0x08423570,,,4,0x084236ea,unattributed store,,,not established,no explicit member offset mapping,,true,false
-dice::hfe::ai::WeaponTemplate,0x08423570,,,4,0x084236fe,unattributed store,,,not established,no explicit member offset mapping,,true,false
+dice::hfe::ai::WeaponTemplate,0x08423570,,,4,0x084236e9,unattributed store,,,not established,no explicit member offset mapping,,true,false
+dice::hfe::ai::WeaponTemplate,0x08423570,,,4,0x084236fd,unattributed store,,,not established,no explicit member offset mapping,,true,false
 dice::hfe::ai::WeaponTemplate,0x08423570,m_weaponActivate,0x50,,,member,,,not established,no own-body store; inspect base/member construction or untouched storage,Code/BF2/AI/AIInterface/BFKnowledge/WeaponTemplate.h:96,,
 dice::hfe::ai::WeaponTemplate,0x08423570,m_weaponFire,0x54,,,member,,,not established,no own-body store; inspect base/member construction or untouched storage,Code/BF2/AI/AIInterface/BFKnowledge/WeaponTemplate.h:97,,
 dice::hfe::ai::WeaponTemplate,0x08423570,m_weaponZoom,0x58,,,member,,,not established,no own-body store; inspect base/member construction or untouched storage,Code/BF2/AI/AIInterface/BFKnowledge/WeaponTemplate.h:98,,
@@ -2087,11 +2087,11 @@ dice::hfe::world::ControlPointTemplate,0x0816f770,m_supplyValueNeeded[1],0x1e0,4
 dice::hfe::world::ControlPointTemplate,0x0816f770,m_supplyValue[1],0x1e8,4,0x0816f968,store,0x00000000,,not established,later conditional/range store or unexpanded callee may overwrite member,Code/BF2/Game/Objects/ControlPointTemplate.h:184,false,false
 dice::hfe::world::ControlPointTemplate,0x0816f770,m_supplyValueNeeded[0],0x1dc,4,0x0816f974,store,0x00000000,,not established,later conditional/range store or unexpanded callee may overwrite member,Code/BF2/Game/Objects/ControlPointTemplate.h:183,false,false
 dice::hfe::world::ControlPointTemplate,0x0816f770,m_supplyValue[0],0x1e4,4,0x0816f97a,store,0x00000000,,not established,later conditional/range store or unexpanded callee may overwrite member,Code/BF2/Game/Objects/ControlPointTemplate.h:184,false,false
-dice::hfe::world::ControlPointTemplate,0x0816f770,,,4,0x0816f9f0,unattributed store,,,not established,no explicit member offset mapping,,false,false
+dice::hfe::world::ControlPointTemplate,0x0816f770,,,4,0x0816f9ef,unattributed store,,,not established,no explicit member offset mapping,,false,false
 dice::hfe::world::ControlPointTemplate,0x0816f770,,,4,0x0816fa45,unattributed store,,,not established,no explicit member offset mapping,,false,false
-dice::hfe::world::ControlPointTemplate,0x0816f770,,,4,0x0816fa4f,unattributed store,,,not established,no explicit member offset mapping,,false,false
+dice::hfe::world::ControlPointTemplate,0x0816f770,,,4,0x0816fa4e,unattributed store,,,not established,no explicit member offset mapping,,false,false
 dice::hfe::world::ControlPointTemplate,0x0816f770,,,4,0x0816faa3,unattributed store,,,not established,no explicit member offset mapping,,false,false
-dice::hfe::world::ControlPointTemplate,0x0816f770,,,4,0x0816faad,unattributed store,,,not established,no explicit member offset mapping,,false,false
+dice::hfe::world::ControlPointTemplate,0x0816f770,,,4,0x0816faac,unattributed store,,,not established,no explicit member offset mapping,,false,false
 dice::hfe::world::ControlPointTemplate,0x0816f770,,0xd8,,0x0816fb10,call,,,not established,"callee boundary: std::vector<std::pair<std::string, unsigned int>, std::allocator<std::pair<std::string, unsigned int>>>::_M_fill_insert(__gnu_cxx::__normal_iterator<std::pair<std::string, unsigned int>*, std::vector<std::pair<std::string, unsigned int>, std::allocator<std::pair<std::string, unsigned int>>>>, unsigned int, std::pair<std::string, unsigned int> const&)",,true,false
 dice::hfe::world::ControlPointTemplate,0x0816f770,_pad1A1,0x1a1,,,member,,,not established,no own-body store; inspect base/member construction or untouched storage,Code/BF2/Game/Objects/ControlPointTemplate.h:163,,
 dice::hfe::world::ControlPointTemplate,0x0816f770,_pad1AA,0x1aa,,,member,,,not established,no own-body store; inspect base/member construction or untouched storage,Code/BF2/Game/Objects/ControlPointTemplate.h:169,,
@@ -2140,7 +2140,7 @@ dice::hfe::world::DestroyableWindowsBundleTemplate,0x08175a60,windowSizeVector.z
 dice::hfe::world::DestroyableWindowsBundleTemplate,0x08175a60,effectTemplateBaseName,0x198,,0x08175ae8,call,,,not established,callee boundary: 0x804ee60 <_ZNSsC1EPKcRKSaIcE@plt>,Code/BF2/Game/Objects/TemplateLeaves.h:270,false,false
 dice::hfe::world::DestroyableWindowsBundleTemplate,0x08175a60,,0x0,,0x08175aff,call,,,not established,"callee boundary: dice::hfe::world::ObjectTemplate::updateFlags(unsigned int, unsigned int)",,false,false
 dice::hfe::world::DestroyableWindowsBundleTemplate,0x08175a60,,0x10,,0x08175b29,call,,,not established,callee boundary: 0x804e480 <_ZNSs6assignERKSs@plt>,,false,false
-dice::hfe::world::DestroyableWindowsBundleTemplate,0x08175a60,,,4,0x08175b3a,unattributed store,,,not established,no explicit member offset mapping,,false,false
+dice::hfe::world::DestroyableWindowsBundleTemplate,0x08175a60,,,4,0x08175b39,unattributed store,,,not established,no explicit member offset mapping,,false,false
 dice::hfe::world::DestroyableWindowsBundleTemplate,0x08175a60,windowSizeVector.x,0x18c,4,0x08175b55,store,,,not established,later conditional/range store or unexpanded callee may overwrite member,Code/BF2/Game/Objects/TemplateLeaves.h:267,false,false
 dice::hfe::world::DestroyableWindowsBundleTemplate,0x08175a60,windowSizeVector.z,0x194,4,0x08175b5b,store,,,not established,later conditional/range store or unexpanded callee may overwrite member,Code/BF2/Game/Objects/TemplateLeaves.h:267,false,false
 dice::hfe::world::DestroyableWindowsBundleTemplate,0x08175a60,windowSizeVector.y,0x190,4,0x08175b60,store,,,not established,later conditional/range store or unexpanded callee may overwrite member,Code/BF2/Game/Objects/TemplateLeaves.h:267,false,false
@@ -2841,7 +2841,7 @@ dice::hfe::world::WindAffectorTemplate,0x082b4770,m_windFalloff,0x28,4,0x082b47c
 dice::hfe::world::WindAffectorTemplate,0x082b4770,m_windRadialFalloff,0x2c,4,0x082b47cb,store,0x3f800000,,not established,later conditional/range store or unexpanded callee may overwrite member,Code/BF2/Game/Objects/WindAffectorTemplate.h:67,false,false
 dice::hfe::world::WindAffectorTemplate,0x082b4770,m_windBlowTime,0x30,4,0x082b47d1,store,0xbf800000,,not established,later conditional/range store or unexpanded callee may overwrite member,Code/BF2/Game/Objects/WindAffectorTemplate.h:68,false,false
 dice::hfe::world::WindAffectorTemplate,0x082b4770,,0x0,,0x082b47f3,call,,,not established,callee boundary: dice::hfe::world::WindAffectorTemplate::setWindType(std::string const&),,false,false
-dice::hfe::world::WindAffectorTemplate,0x082b4770,,,4,0x082b4804,unattributed store,,,not established,no explicit member offset mapping,,false,false
+dice::hfe::world::WindAffectorTemplate,0x082b4770,,,4,0x082b4803,unattributed store,,,not established,no explicit member offset mapping,,false,false
 dice::hfe::world::WindAffectorTemplate,0x082b4770,_byteD,0xd,,,member,,,not established,no own-body store; inspect base/member construction or untouched storage,Code/BF2/Game/Objects/WindAffectorTemplate.h:57,,
 dice::hfe::world::WindAffectorTemplate,0x082b4770,_byteE,0xe,,,member,,,not established,no own-body store; inspect base/member construction or untouched storage,Code/BF2/Game/Objects/WindAffectorTemplate.h:58,,
 dice::hfe::world::WindAffectorTemplate,0x082b4770,_byteF,0xf,,,member,,,not established,no own-body store; inspect base/member construction or untouched storage,Code/BF2/Game/Objects/WindAffectorTemplate.h:59,,

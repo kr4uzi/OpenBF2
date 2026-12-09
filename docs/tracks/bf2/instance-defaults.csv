@@ -418,10 +418,10 @@ dice::hfe::world::SimpleObject,0x081ee230,m_replicationState,0x134,1,0x081ee26f,
 dice::hfe::world::SimpleObject,0x081ee230,,0x10c,4,0x081ee28b,store,,,not established,no explicit member offset mapping,,false,false
 dice::hfe::world::SimpleObject,0x081ee230,m_animatedUV,0x12c,4,0x081ee2e6,store,,,not established,later conditional/range store or unexpanded callee may overwrite member,Code/BF2/Game/Objects/Base/SimpleObject.h:83,true,false
 dice::hfe::world::SimpleObject,0x081ee230,,0x0,,0x081ee352,call,,,not established,"callee boundary: dice::hfe::world::Object::updateFlags(unsigned int, unsigned int)",,true,false
-dice::hfe::world::SimpleObject,0x081ee230,,,4,0x081ee3a9,unattributed store,,,not established,no explicit member offset mapping,,true,false
+dice::hfe::world::SimpleObject,0x081ee230,,,4,0x081ee3a8,unattributed store,,,not established,no explicit member offset mapping,,true,false
 dice::hfe::world::SimpleObject,0x081ee230,,0x0,,0x081ee413,call,,,not established,"callee boundary: dice::hfe::world::Object::setComponent(unsigned int, dice::hfe::IBase*)",,true,false
-dice::hfe::world::SimpleObject,0x081ee230,,,4,0x081ee512,unattributed store,,,not established,no explicit member offset mapping,,true,false
-dice::hfe::world::SimpleObject,0x081ee230,,,4,0x081ee526,unattributed store,,,not established,no explicit member offset mapping,,true,false
+dice::hfe::world::SimpleObject,0x081ee230,,,4,0x081ee511,unattributed store,,,not established,no explicit member offset mapping,,true,false
+dice::hfe::world::SimpleObject,0x081ee230,,,4,0x081ee525,unattributed store,,,not established,no explicit member offset mapping,,true,false
 dice::hfe::world::SimpleObject,0x081ee230,,0x0,,0x081ee56f,call,,,not established,"callee boundary: dice::hfe::world::setGeometry(dice::hfe::world::IObject*, std::string const&)",,true,false
 dice::hfe::world::SimpleObject,0x081ee230,,0x0,,0x081ee592,call,,,not established,"callee boundary: dice::hfe::world::Object::updateFlags(unsigned int, unsigned int)",,true,false
 dice::hfe::world::RotationalBundle,0x081e9c50,,0x0,,0x081e9c6b,call,,,not established,callee boundary: dice::hfe::world::Bundle::Bundle(dice::hfe::world::BundleTemplate const*),,false,false
@@ -462,7 +462,7 @@ dice::hfe::world::RotationalBundle,0x081e9c50,m_rotatesContinuously,0x196,1,0x08
 dice::hfe::world::RotationalBundle,0x081e9c50,,0x0,,0x081e9db3,call,,,not established,"callee boundary: dice::hfe::world::Object::updateFlags(unsigned int, unsigned int)",,true,false
 dice::hfe::world::RotationalBundle,0x081e9c50,,0x0,,0x081e9dcf,call,,,not established,"callee boundary: dice::hfe::world::Object::updateFlags(unsigned int, unsigned int)",,false,false
 dice::hfe::world::RotationalBundle,0x081e9c50,m_rotationSound,0x1a0,4,0x081e9dfd,store,,,not established,computed store,Code/BF2/Game/Objects/Game/RotationalBundle.h:90,false,false
-dice::hfe::world::RotationalBundle,0x081e9c50,,,4,0x081e9e0f,unattributed store,,,not established,no explicit member offset mapping,,false,false
+dice::hfe::world::RotationalBundle,0x081e9c50,,,4,0x081e9e0e,unattributed store,,,not established,no explicit member offset mapping,,false,false
 dice::hfe::world::RotationalBundle,0x081e9c50,m_inputOwner,0x19c,,,member,,,not established,no own-body store; inspect base/member construction or untouched storage,Code/BF2/Game/Objects/Game/RotationalBundle.h:89,,
 dice::hfe::world::EngineBase,0x082a2a30,,0x0,,0x082a2a45,call,,,not established,callee boundary: dice::hfe::world::RotationalBundle::RotationalBundle(dice::hfe::world::RotationalBundleTemplate const*),,false,false
 dice::hfe::world::EngineBase,0x082a2a30,m_template,0x1b0,4,0x082a2a4a,store,,,not established,later conditional/range store or unexpanded callee may overwrite member,Code/BF2/Game/Objects/Game/EngineBase.h:69,false,false
@@ -1804,14 +1804,14 @@ dice::hfe::world::CExplosionEffectTearGas,0x0812d0b0,,0x0,4,0x0812d0b6,store,0x0
 dice::hfe::world::CPersistentExplosionEffectManager,0x0812d1c0,m_effects,0x0,4,0x0812d1f5,store,,,not established,computed store,Code/BF2/Game/Objects/Fx/PersistentExplosionEffectManager.h:54,false,false
 dice::hfe::world::CPersistentExplosionEffectManager,0x0812d1c0,,,4,0x0812d1f7,unattributed store,,,not established,no explicit member offset mapping,,false,false
 dice::hfe::world::CPersistentExplosionEffectManager,0x0812d1c0,,,4,0x0812d1fb,unattributed store,,,not established,no explicit member offset mapping,,false,false
-dice::hfe::world::CPersistentExplosionEffectManager,0x0812d1c0,,,4,0x0812d259,unattributed store,,,not established,no explicit member offset mapping,,true,false
-dice::hfe::world::CPersistentExplosionEffectManager,0x0812d1c0,,,4,0x0812d299,unattributed store,,,not established,no explicit member offset mapping,,true,false
+dice::hfe::world::CPersistentExplosionEffectManager,0x0812d1c0,,,4,0x0812d258,unattributed store,,,not established,no explicit member offset mapping,,true,false
+dice::hfe::world::CPersistentExplosionEffectManager,0x0812d1c0,,,4,0x0812d298,unattributed store,,,not established,no explicit member offset mapping,,true,false
 dice::hfe::world::EditableDecal,0x081f7980,,0x0,,0x081f799d,call,,,not established,callee boundary: dice::hfe::world::Object::Object(dice::hfe::world::IObjectTemplate const*),,false,false
 dice::hfe::world::EditableDecal,0x081f7980,,0x80,4,0x081f79a2,store,0x088a97b0,,not established,ABI vptr; native compiler supplies its own table,,false,false
 dice::hfe::world::EditableDecal,0x081f7980,m_decalObject,0x12c,4,0x081f79af,store,0x00000000,,not established,later conditional/range store or unexpanded callee may overwrite member,Code/BF2/Game/Objects/Fx/Decal.h:27,false,false
 dice::hfe::world::EditableDecal,0x081f7980,,0x0,4,0x081f79bb,store,0x088a9628,,not established,ABI vptr; native compiler supplies its own table,,false,false
 dice::hfe::world::EditableDecal,0x081f7980,,0x0,,0x081f79cc,call,,,not established,"callee boundary: dice::hfe::world::Object::updateFlags(unsigned int, unsigned int)",,false,false
-dice::hfe::world::EditableDecal,0x081f7980,,,4,0x081f7a08,unattributed store,,,not established,no explicit member offset mapping,,false,false
+dice::hfe::world::EditableDecal,0x081f7980,,,4,0x081f7a07,unattributed store,,,not established,no explicit member offset mapping,,false,false
 dice::hfe::world::EditableDecal,0x081f7980,m_decalObject,0x12c,4,0x081f7a20,store,,,not established,conditional store,Code/BF2/Game/Objects/Fx/Decal.h:27,true,false
 dice::hfe::world::EffectBundle,0x081f9000,,0x0,,0x081f901a,call,,,not established,callee boundary: dice::hfe::world::Bundle::Bundle(dice::hfe::world::BundleTemplate const*),,false,false
 dice::hfe::world::EffectBundle,0x081f9000,,0x150,4,0x081f901f,store,0x00000000,,not established,no explicit member offset mapping,,false,false
@@ -1843,7 +1843,7 @@ dice::hfe::world::EffectBundle,0x081f9000,,0x14c,4,0x081f918e,store,,,not establ
 dice::hfe::world::EffectBundle,0x081f9000,,0x0,,0x081f91c9,call,,,not established,"callee boundary: dice::hfe::world::Object::updateFlags(unsigned int, unsigned int)",,true,false
 dice::hfe::world::EffectBundle,0x081f9000,,0x145,1,0x081f91ce,store,0x01,,not established,no explicit member offset mapping,,true,false
 dice::hfe::world::EffectBundle,0x081f9000,,0x150,4,0x081f9206,store,,,not established,no explicit member offset mapping,,false,false
-dice::hfe::world::EffectBundle,0x081f9000,,,4,0x081f9218,unattributed store,,,not established,no explicit member offset mapping,,false,false
+dice::hfe::world::EffectBundle,0x081f9000,,,4,0x081f9217,unattributed store,,,not established,no explicit member offset mapping,,false,false
 dice::hfe::world::EffectBundle,0x081f9000,,0x0,,0x081f92b8,call,,,not established,"callee boundary: dice::hfe::world::Object::updateFlags(unsigned int, unsigned int)",,true,false
 dice::hfe::world::EffectBundle,0x081f9000,m_keepUpdating,,,,member,,,not established,no offset evidence,Code/BF2/Game/Objects/Fx/EffectBundle.h:64,,
 dice::hfe::world::EffectBundle,0x081f9000,m_effectsPlaying,,,,member,,,not established,no offset evidence,Code/BF2/Game/Objects/Fx/EffectBundle.h:65,,
@@ -1904,12 +1904,12 @@ dice::hfe::world::GroundEffectBundle,0x08202950,,0x80,4,0x08202976,store,0x088ab
 dice::hfe::world::MeshParticleSystem,0x08203640,,0x0,,0x0820365c,call,,,not established,callee boundary: dice::hfe::world::ParticleSystemBase::ParticleSystemBase(dice::hfe::world::ParticleSystemTemplateBase const*),,false,false
 dice::hfe::world::MeshParticleSystem,0x08203640,,0x0,4,0x08203661,store,0x088ab8a8,,not established,ABI vptr; native compiler supplies its own table,,false,false
 dice::hfe::world::MeshParticleSystem,0x08203640,,0x80,4,0x0820366f,store,0x088aba34,,not established,ABI vptr; native compiler supplies its own table,,false,false
-dice::hfe::world::MeshParticleSystem,0x08203640,,,4,0x082036a9,unattributed store,,,not established,no explicit member offset mapping,,false,false
+dice::hfe::world::MeshParticleSystem,0x08203640,,,4,0x082036a8,unattributed store,,,not established,no explicit member offset mapping,,false,false
 dice::hfe::world::MeshParticleSystem,0x08203640,,0x12c,4,0x082036c7,store,,,not established,no explicit member offset mapping,,true,false
 dice::hfe::world::NonScreenAlignedParticleSystem,0x08204aa0,,0x0,,0x08204abc,call,,,not established,callee boundary: dice::hfe::world::ParticleSystemBase::ParticleSystemBase(dice::hfe::world::ParticleSystemTemplateBase const*),,false,false
 dice::hfe::world::NonScreenAlignedParticleSystem,0x08204aa0,,0x0,4,0x08204ac1,store,0x088abd68,,not established,ABI vptr; native compiler supplies its own table,,false,false
 dice::hfe::world::NonScreenAlignedParticleSystem,0x08204aa0,,0x80,4,0x08204acf,store,0x088abef4,,not established,ABI vptr; native compiler supplies its own table,,false,false
-dice::hfe::world::NonScreenAlignedParticleSystem,0x08204aa0,,,4,0x08204b09,unattributed store,,,not established,no explicit member offset mapping,,false,false
+dice::hfe::world::NonScreenAlignedParticleSystem,0x08204aa0,,,4,0x08204b08,unattributed store,,,not established,no explicit member offset mapping,,false,false
 dice::hfe::world::NonScreenAlignedParticleSystem,0x08204aa0,,0x12c,4,0x08204b27,store,,,not established,no explicit member offset mapping,,true,false
 dice::hfe::world::Particle,0x08205fc0,,0x0,,0x08205fe6,call,,,not established,callee boundary: dice::hfe::world::Object::Object(dice::hfe::world::IObjectTemplate const*),,false,false
 dice::hfe::world::Particle,0x08205fc0,,,4,0x08205ff8,unattributed store,,,not established,no explicit member offset mapping,,false,false
@@ -1929,13 +1929,13 @@ dice::hfe::world::Particle,0x08205fc0,,,4,0x08206201,unattributed store,,,not es
 dice::hfe::world::Particle,0x08205fc0,,,4,0x082062c6,unattributed store,,,not established,no explicit member offset mapping,,false,false
 dice::hfe::world::Particle,0x08205fc0,,,4,0x0820638b,unattributed store,,,not established,no explicit member offset mapping,,false,false
 dice::hfe::world::Particle,0x08205fc0,,,4,0x08206457,unattributed store,,,not established,no explicit member offset mapping,,false,false
-dice::hfe::world::Particle,0x08205fc0,,,4,0x08206530,unattributed store,,,not established,no explicit member offset mapping,,false,false
-dice::hfe::world::Particle,0x08205fc0,,,4,0x082065d9,unattributed store,,,not established,no explicit member offset mapping,,true,false
-dice::hfe::world::Particle,0x08205fc0,,,4,0x082065ee,unattributed store,,,not established,no explicit member offset mapping,,true,false
+dice::hfe::world::Particle,0x08205fc0,,,4,0x0820652f,unattributed store,,,not established,no explicit member offset mapping,,false,false
+dice::hfe::world::Particle,0x08205fc0,,,4,0x082065d8,unattributed store,,,not established,no explicit member offset mapping,,true,false
+dice::hfe::world::Particle,0x08205fc0,,,4,0x082065ed,unattributed store,,,not established,no explicit member offset mapping,,true,false
 dice::hfe::world::Particle,0x08205fc0,,,4,0x08206608,unattributed store,,,not established,no explicit member offset mapping,,true,false
-dice::hfe::world::Particle,0x08205fc0,,,4,0x0820668a,unattributed store,,,not established,no explicit member offset mapping,,false,false
-dice::hfe::world::Particle,0x08205fc0,,,4,0x08206f8b,unattributed store,,,not established,no explicit member offset mapping,,true,false
-dice::hfe::world::Particle,0x08205fc0,,,4,0x08206f9c,unattributed store,,,not established,no explicit member offset mapping,,true,false
+dice::hfe::world::Particle,0x08205fc0,,,4,0x08206689,unattributed store,,,not established,no explicit member offset mapping,,false,false
+dice::hfe::world::Particle,0x08205fc0,,,4,0x08206f8a,unattributed store,,,not established,no explicit member offset mapping,,true,false
+dice::hfe::world::Particle,0x08205fc0,,,4,0x08206f9b,unattributed store,,,not established,no explicit member offset mapping,,true,false
 dice::hfe::world::Particle,0x08205fc0,,,4,0x08206faf,unattributed store,,,not established,no explicit member offset mapping,,true,false
 dice::hfe::world::Particle,0x08205fc0,m_refCount,0x130,,,member,,,not established,no own-body store; inspect base/member construction or untouched storage,Code/BF2/Game/Objects/Fx/Particle.h:73,,
 dice::hfe::world::Particle,0x08205fc0,m_scaleable,0x134,,,member,,,not established,no own-body store; inspect base/member construction or untouched storage,Code/BF2/Game/Objects/Fx/Particle.h:77,,
@@ -1959,7 +1959,7 @@ dice::hfe::world::ParticleSystemBase,0x0820ca50,,0x0,,0x0820ca96,call,,,not esta
 dice::hfe::world::ParticleSystemEmitter,0x0820cf00,,0x0,,0x0820cf1c,call,,,not established,callee boundary: dice::hfe::world::ParticleSystemBase::ParticleSystemBase(dice::hfe::world::ParticleSystemTemplateBase const*),,false,false
 dice::hfe::world::ParticleSystemEmitter,0x0820cf00,,0x0,4,0x0820cf21,store,0x088aca88,,not established,ABI vptr; native compiler supplies its own table,,false,false
 dice::hfe::world::ParticleSystemEmitter,0x0820cf00,,0x80,4,0x0820cf2f,store,0x088acc14,,not established,ABI vptr; native compiler supplies its own table,,false,false
-dice::hfe::world::ParticleSystemEmitter,0x0820cf00,,,4,0x0820cf69,unattributed store,,,not established,no explicit member offset mapping,,false,false
+dice::hfe::world::ParticleSystemEmitter,0x0820cf00,,,4,0x0820cf68,unattributed store,,,not established,no explicit member offset mapping,,false,false
 dice::hfe::world::ParticleSystemEmitter,0x0820cf00,,0x12c,4,0x0820cf87,store,,,not established,no explicit member offset mapping,,true,false
 dice::hfe::world::RopeParticle,0x081a6220,m_position.x,0x0,4,0x081a622e,store,0x00000000,0.0f,equal,literal source initializer and explicit header offset,Code/BF2/Game/Objects/Game/GrapplingHookRope.h:39,false,false
 dice::hfe::world::RopeParticle,0x081a6220,m_position.y,0x4,4,0x081a6230,store,0x00000000,0.0f,equal,literal source initializer and explicit header offset,Code/BF2/Game/Objects/Game/GrapplingHookRope.h:39,false,false
@@ -1984,7 +1984,7 @@ dice::hfe::world::SpriteParticle,0x082117d0,,0x0,,0x08211828,call,,,not establis
 dice::hfe::world::SpriteParticleSystem,0x08212060,,0x0,,0x0821207c,call,,,not established,callee boundary: dice::hfe::world::ParticleSystemBase::ParticleSystemBase(dice::hfe::world::ParticleSystemTemplateBase const*),,false,false
 dice::hfe::world::SpriteParticleSystem,0x08212060,,0x0,4,0x08212081,store,0x088adc08,,not established,ABI vptr; native compiler supplies its own table,,false,false
 dice::hfe::world::SpriteParticleSystem,0x08212060,,0x80,4,0x0821208f,store,0x088add94,,not established,ABI vptr; native compiler supplies its own table,,false,false
-dice::hfe::world::SpriteParticleSystem,0x08212060,,,4,0x082120c9,unattributed store,,,not established,no explicit member offset mapping,,false,false
+dice::hfe::world::SpriteParticleSystem,0x08212060,,,4,0x082120c8,unattributed store,,,not established,no explicit member offset mapping,,false,false
 dice::hfe::world::SpriteParticleSystem,0x08212060,,0x12c,4,0x082120e7,store,,,not established,no explicit member offset mapping,,true,false
 dice::hfe::world::DefaultSoundComp,0x08270e90,,0x4,4,0x08270e96,store,0x00000001,,not established,no explicit member offset mapping,,false,false
 dice::hfe::world::DefaultSoundComp,0x08270e90,,0x0,4,0x08270e9d,store,0x088b9048,,not established,ABI vptr; native compiler supplies its own table,,false,false
@@ -2216,13 +2216,13 @@ dice::hfe::world::ArtilleryHandler,0x0816c3b0,,0x20,1,0x0816c42a,store,0x00,,not
 dice::hfe::world::ArtilleryHandler,0x0816c3b0,,0x28,4,0x0816c42e,store,0x0000003c,,not established,no explicit member offset mapping,,false,false
 dice::hfe::world::ArtilleryHandler,0x0816c3b0,,0x2c,1,0x0816c435,store,0x00,,not established,no explicit member offset mapping,,false,false
 dice::hfe::world::ArtilleryHandler,0x0816c3b0,,0x0,,0x0816c43c,call,,,not established,callee boundary: dice::hfe::world::ArtilleryHandler::findArtilleryPieces(),,false,false
-dice::hfe::world::ArtilleryHandler,0x0816c3b0,,,4,0x0816c478,unattributed store,,,not established,no explicit member offset mapping,,false,false
+dice::hfe::world::ArtilleryHandler,0x0816c3b0,,,4,0x0816c477,unattributed store,,,not established,no explicit member offset mapping,,false,false
 dice::hfe::world::ArtilleryHandler,0x0816c3b0,,,4,0x0816c538,unattributed store,,,not established,no explicit member offset mapping,,true,false
 dice::hfe::world::ArtilleryHandler,0x0816c3b0,,,4,0x0816c546,unattributed store,,,not established,no explicit member offset mapping,,true,false
 dice::hfe::world::ArtilleryHandler,0x0816c3b0,,0xc,4,0x0816c550,store,,,not established,no explicit member offset mapping,,true,false
 dice::hfe::world::ArtilleryHandler,0x0816c3b0,,,4,0x0816c561,unattributed store,,,not established,no explicit member offset mapping,,true,false
-dice::hfe::world::ArtilleryHandler,0x0816c3b0,,,4,0x0816c62f,unattributed store,,,not established,no explicit member offset mapping,,true,false
-dice::hfe::world::ArtilleryHandler,0x0816c3b0,,,4,0x0816c643,unattributed store,,,not established,no explicit member offset mapping,,true,false
+dice::hfe::world::ArtilleryHandler,0x0816c3b0,,,4,0x0816c62e,unattributed store,,,not established,no explicit member offset mapping,,true,false
+dice::hfe::world::ArtilleryHandler,0x0816c3b0,,,4,0x0816c642,unattributed store,,,not established,no explicit member offset mapping,,true,false
 dice::hfe::world::ArtilleryHandler,0x0816c3b0,m_artillery,,,,member,,,not established,no offset evidence,Code/BF2/Game/Objects/Game/ArtilleryHandler.h:53,,
 dice::hfe::world::ArtilleryHandler,0x0816c3b0,m_team,,,,member,,,not established,no offset evidence,Code/BF2/Game/Objects/Game/ArtilleryHandler.h:54,,
 dice::hfe::world::ArtilleryHandler,0x0816c3b0,m_targetObject,,,,member,,,not established,no offset evidence,Code/BF2/Game/Objects/Game/ArtilleryHandler.h:55,,
@@ -2519,18 +2519,18 @@ dice::hfe::world::CollisionManager,0x08397040,m_triangleVertices.capacity,0x60,4
 dice::hfe::world::CollisionManager,0x08397040,m_triangleColors.begin,0x64,4,0x08397167,store,0x00000000,,not established,source initializer/type requires inspection,Code/BF2/Physics/CollisionManager.h:218,false,false
 dice::hfe::world::CollisionManager,0x08397040,m_triangleColors.end,0x68,4,0x0839716e,store,0x00000000,,not established,source initializer/type requires inspection,Code/BF2/Physics/CollisionManager.h:218,false,false
 dice::hfe::world::CollisionManager,0x08397040,m_triangleColors.capacity,0x6c,4,0x08397175,store,0x00000000,,not established,source initializer/type requires inspection,Code/BF2/Physics/CollisionManager.h:218,false,false
-dice::hfe::world::CollisionManager,0x08397040,,,4,0x083971be,unattributed store,,,not established,no explicit member offset mapping,,false,false
-dice::hfe::world::CollisionManager,0x08397040,,,4,0x083972b2,unattributed store,,,not established,no explicit member offset mapping,,true,false
-dice::hfe::world::CollisionManager,0x08397040,,,4,0x083972c3,unattributed store,,,not established,no explicit member offset mapping,,true,false
-dice::hfe::world::CollisionManager,0x08397040,,,4,0x0839738c,unattributed store,,,not established,no explicit member offset mapping,,true,false
-dice::hfe::world::CollisionManager,0x08397040,,,4,0x0839739d,unattributed store,,,not established,no explicit member offset mapping,,true,false
+dice::hfe::world::CollisionManager,0x08397040,,,4,0x083971bd,unattributed store,,,not established,no explicit member offset mapping,,false,false
+dice::hfe::world::CollisionManager,0x08397040,,,4,0x083972b1,unattributed store,,,not established,no explicit member offset mapping,,true,false
+dice::hfe::world::CollisionManager,0x08397040,,,4,0x083972c2,unattributed store,,,not established,no explicit member offset mapping,,true,false
+dice::hfe::world::CollisionManager,0x08397040,,,4,0x0839738b,unattributed store,,,not established,no explicit member offset mapping,,true,false
+dice::hfe::world::CollisionManager,0x08397040,,,4,0x0839739c,unattributed store,,,not established,no explicit member offset mapping,,true,false
 dice::hfe::world::CollisionMesh,0x0839dc60,,0x0,,0x0839dc77,call,,,not established,callee boundary: dice::hfe::world::ICollisionMesh::ICollisionMesh(),,false,false
 dice::hfe::world::CollisionMesh,0x0839dc60,,0x0,4,0x0835bb36,member store,0x088cd2e8,,not established,ABI vptr; native compiler supplies its own table,,false,false
 dice::hfe::world::CollisionMesh,0x0839dc60,,0x4,4,0x0835bb3c,member store,0x00000000,,not established,no explicit member offset mapping,,false,false
 dice::hfe::world::CollisionMesh,0x0839dc60,,0x0,4,0x0839dc7c,store,0x088d04e8,,not established,ABI vptr; native compiler supplies its own table,,false,false
 dice::hfe::world::CollisionMesh,0x0839dc60,m_refCount,0x8,4,0x0839dc88,store,0x00000001,,not established,source initializer/type requires inspection,Code/BF2/Physics/CollisionMesh.h:87,false,false
-dice::hfe::world::CollisionMesh,0x0839dc60,,,4,0x0839dd23,unattributed store,,,not established,no explicit member offset mapping,,false,false
-dice::hfe::world::CollisionMesh,0x0839dc60,,,4,0x0839dd37,unattributed store,,,not established,no explicit member offset mapping,,false,false
+dice::hfe::world::CollisionMesh,0x0839dc60,,,4,0x0839dd22,unattributed store,,,not established,no explicit member offset mapping,,false,false
+dice::hfe::world::CollisionMesh,0x0839dc60,,,4,0x0839dd36,unattributed store,,,not established,no explicit member offset mapping,,false,false
 dice::hfe::world::CollisionMesh,0x0839dc60,m_template,0xc,,,member,,,not established,no own-body store; inspect base/member construction or untouched storage,Code/BF2/Physics/CollisionMesh.h:88,,
 dice::hfe::world::CollisionMesh,0x0839dc60,m_geometrySelectionPending,0x10,,,member,,,not established,no own-body store; inspect base/member construction or untouched storage,Code/BF2/Physics/CollisionMesh.h:90,,
 dice::hfe::world::CollisionMesh,0x0839dc60,_pad11,0x11,,,member,,,not established,no own-body store; inspect base/member construction or untouched storage,Code/BF2/Physics/CollisionMesh.h:91,,
@@ -2621,7 +2621,7 @@ dice::hfe::world::EditableEnvMapObject,0x08201920,,0x80,4,0x08201942,store,0x088
 dice::hfe::world::EditableEnvMapObject,0x08201920,m_envMapObject,0x138,4,0x0820194f,store,0x00000000,,not established,later conditional/range store or unexpanded callee may overwrite member,Code/BF2/Game/Objects/Fx/EditableEnvMapObject.h:24,false,false
 dice::hfe::world::EditableEnvMapObject,0x08201920,,0x0,4,0x0820195b,store,0x088ab268,,not established,ABI vptr; native compiler supplies its own table,,false,false
 dice::hfe::world::EditableEnvMapObject,0x08201920,,0x0,,0x0820196c,call,,,not established,"callee boundary: dice::hfe::world::Object::updateFlags(unsigned int, unsigned int)",,false,false
-dice::hfe::world::EditableEnvMapObject,0x08201920,,,4,0x082019a8,unattributed store,,,not established,no explicit member offset mapping,,false,false
+dice::hfe::world::EditableEnvMapObject,0x08201920,,,4,0x082019a7,unattributed store,,,not established,no explicit member offset mapping,,false,false
 dice::hfe::world::EditableEnvMapObject,0x08201920,m_envMapObject,0x138,4,0x082019c0,store,,,not established,conditional store,Code/BF2/Game/Objects/Fx/EditableEnvMapObject.h:24,true,false
 dice::hfe::world::EntryPoint,0x081e0a20,,0x0,,0x081e0a36,call,,,not established,callee boundary: dice::hfe::world::SimpleObject::SimpleObject(dice::hfe::world::SimpleObjectTemplate const*),,false,false
 dice::hfe::world::EntryPoint,0x081e0a20,,0x0,4,0x081e0a3b,store,0x088a5fe8,,not established,ABI vptr; native compiler supplies its own table,,false,false
@@ -3295,16 +3295,16 @@ dice::hfe::world::ObjectManager,0x0830dde0,,,4,0x0830e318,unattributed store,,,n
 dice::hfe::world::ObjectManager,0x0830dde0,,,4,0x0830e31d,unattributed store,,,not established,no explicit member offset mapping,,false,false
 dice::hfe::world::ObjectManager,0x0830dde0,,,4,0x0830e320,unattributed store,,,not established,no explicit member offset mapping,,false,false
 dice::hfe::world::ObjectManager,0x0830dde0,m_objectCache,0x120,4,0x0830e327,store,,,not established,computed store,Code/BF2/Scene/Object/ObjectManager.h:436,false,false
-dice::hfe::world::ObjectManager,0x0830dde0,,,4,0x0830e3c6,unattributed store,,,not established,no explicit member offset mapping,,true,false
-dice::hfe::world::ObjectManager,0x0830dde0,,,4,0x0830e3d7,unattributed store,,,not established,no explicit member offset mapping,,true,false
-dice::hfe::world::ObjectManager,0x0830dde0,,,4,0x0830e490,unattributed store,,,not established,no explicit member offset mapping,,true,false
-dice::hfe::world::ObjectManager,0x0830dde0,,,4,0x0830e4a1,unattributed store,,,not established,no explicit member offset mapping,,true,false
-dice::hfe::world::ObjectManager,0x0830dde0,,,4,0x0830e55a,unattributed store,,,not established,no explicit member offset mapping,,true,false
-dice::hfe::world::ObjectManager,0x0830dde0,,,4,0x0830e56b,unattributed store,,,not established,no explicit member offset mapping,,true,false
-dice::hfe::world::ObjectManager,0x0830dde0,,,4,0x0830e624,unattributed store,,,not established,no explicit member offset mapping,,true,false
-dice::hfe::world::ObjectManager,0x0830dde0,,,4,0x0830e635,unattributed store,,,not established,no explicit member offset mapping,,true,false
-dice::hfe::world::ObjectManager,0x0830dde0,,,4,0x0830e6fb,unattributed store,,,not established,no explicit member offset mapping,,true,false
-dice::hfe::world::ObjectManager,0x0830dde0,,,4,0x0830e710,unattributed store,,,not established,no explicit member offset mapping,,true,false
+dice::hfe::world::ObjectManager,0x0830dde0,,,4,0x0830e3c5,unattributed store,,,not established,no explicit member offset mapping,,true,false
+dice::hfe::world::ObjectManager,0x0830dde0,,,4,0x0830e3d6,unattributed store,,,not established,no explicit member offset mapping,,true,false
+dice::hfe::world::ObjectManager,0x0830dde0,,,4,0x0830e48f,unattributed store,,,not established,no explicit member offset mapping,,true,false
+dice::hfe::world::ObjectManager,0x0830dde0,,,4,0x0830e4a0,unattributed store,,,not established,no explicit member offset mapping,,true,false
+dice::hfe::world::ObjectManager,0x0830dde0,,,4,0x0830e559,unattributed store,,,not established,no explicit member offset mapping,,true,false
+dice::hfe::world::ObjectManager,0x0830dde0,,,4,0x0830e56a,unattributed store,,,not established,no explicit member offset mapping,,true,false
+dice::hfe::world::ObjectManager,0x0830dde0,,,4,0x0830e623,unattributed store,,,not established,no explicit member offset mapping,,true,false
+dice::hfe::world::ObjectManager,0x0830dde0,,,4,0x0830e634,unattributed store,,,not established,no explicit member offset mapping,,true,false
+dice::hfe::world::ObjectManager,0x0830dde0,,,4,0x0830e6fa,unattributed store,,,not established,no explicit member offset mapping,,true,false
+dice::hfe::world::ObjectManager,0x0830dde0,,,4,0x0830e70f,unattributed store,,,not established,no explicit member offset mapping,,true,false
 dice::hfe::world::ObjectManager,0x0830dde0,m_destroyLists,0xb0,,,member,,,not established,no own-body store; inspect base/member construction or untouched storage,Code/BF2/Scene/Object/ObjectManager.h:421,,
 dice::hfe::world::ObjectManager,0x0830dde0,m_currentDestroyList.end,0xb0,,,member,,,not established,no own-body store; inspect base/member construction or untouched storage,Code/BF2/Scene/Object/ObjectManager.h:422,,
 dice::hfe::world::ObjectManager,0x0830dde0,m_currentDestroyList.capacity,0xb4,,,member,,,not established,no own-body store; inspect base/member construction or untouched storage,Code/BF2/Scene/Object/ObjectManager.h:422,,
@@ -3360,8 +3360,8 @@ dice::hfe::world::Obstacle,0x081931c0,,0x80,4,0x081931e6,store,0x0889c670,,not e
 dice::hfe::world::OrderMarker,0x081934f0,m_object,0x0,4,0x08193507,store,0x00000000,,not established,source initializer/type requires inspection,Code/BF2/Game/Objects/Game/OrderMarker.h:30,false,false
 dice::hfe::world::OrderMarker,0x081934f0,m_order,0x4,4,0x0819350d,store,,,not established,computed store,Code/BF2/Game/Objects/Game/OrderMarker.h:31,false,false
 dice::hfe::world::OrderMarker,0x081934f0,m_markerId,0x8,4,0x0819351f,store,,,not established,computed store,Code/BF2/Game/Objects/Game/OrderMarker.h:32,false,false
-dice::hfe::world::OrderMarker,0x081934f0,,,4,0x08193c1e,unattributed store,,,not established,no explicit member offset mapping,,true,false
-dice::hfe::world::OrderMarker,0x081934f0,,,4,0x08193c2f,unattributed store,,,not established,no explicit member offset mapping,,true,false
+dice::hfe::world::OrderMarker,0x081934f0,,,4,0x08193c1d,unattributed store,,,not established,no explicit member offset mapping,,true,false
+dice::hfe::world::OrderMarker,0x081934f0,,,4,0x08193c2e,unattributed store,,,not established,no explicit member offset mapping,,true,false
 dice::hfe::world::Parachute,0x08194960,,0x0,,0x08194976,call,,,not established,callee boundary: dice::hfe::world::PlayerControlObject::PlayerControlObject(dice::hfe::world::PlayerControlObjectTemplate const*),,false,false
 dice::hfe::world::Parachute,0x08194960,,0x0,4,0x0819497b,store,0x0889cd88,,not established,ABI vptr; native compiler supplies its own table,,false,false
 dice::hfe::world::Parachute,0x08194960,,0x80,4,0x0819498b,store,0x0889d06c,,not established,ABI vptr; native compiler supplies its own table,,false,false
@@ -4046,7 +4046,7 @@ dice::hfe::world::TeamScore,0x08105bf0,,0x90,1,0x08105c7e,store,0x00,,not establ
 dice::hfe::world::TrailSystem,0x08213b80,,0x0,,0x08213b9c,call,,,not established,callee boundary: dice::hfe::world::ParticleSystemBase::ParticleSystemBase(dice::hfe::world::ParticleSystemTemplateBase const*),,false,false
 dice::hfe::world::TrailSystem,0x08213b80,,0x0,4,0x08213ba1,store,0x088ae088,,not established,ABI vptr; native compiler supplies its own table,,false,false
 dice::hfe::world::TrailSystem,0x08213b80,,0x80,4,0x08213baf,store,0x088ae214,,not established,ABI vptr; native compiler supplies its own table,,false,false
-dice::hfe::world::TrailSystem,0x08213b80,,,4,0x08213be9,unattributed store,,,not established,no explicit member offset mapping,,false,false
+dice::hfe::world::TrailSystem,0x08213b80,,,4,0x08213be8,unattributed store,,,not established,no explicit member offset mapping,,false,false
 dice::hfe::world::TrailSystem,0x08213b80,,0x12c,4,0x08213c07,store,,,not established,no explicit member offset mapping,,true,false
 dice::hfe::world::Trigger,0x081c1910,,0x0,,0x081c192c,call,,,not established,callee boundary: dice::hfe::world::Bundle::Bundle(dice::hfe::world::BundleTemplate const*),,false,false
 dice::hfe::world::Trigger,0x081c1910,m_template,0x140,4,0x081c1931,store,,objectTemplate,not established,computed store,Code/BF2/Game/Objects/Game/Trigger.h:118,false,false
@@ -4093,9 +4093,9 @@ dice::hfe::world::Triggerable,0x081c4c80,,0x148,4,0x081c4d24,store,,,not establi
 dice::hfe::world::Triggerable,0x081c4c80,,0x14c,4,0x081c4d2f,store,0x40a00000,,not established,no explicit member offset mapping,,false,false
 dice::hfe::world::Triggerable,0x081c4c80,,0x0,,0x081c4d40,call,,,not established,"callee boundary: dice::hfe::world::Object::updateFlags(unsigned int, unsigned int)",,false,false
 dice::hfe::world::Triggerable,0x081c4c80,,0x164,4,0x081c4d76,store,,,not established,no explicit member offset mapping,,false,false
-dice::hfe::world::Triggerable,0x081c4c80,,,4,0x081c4d85,unattributed store,,,not established,no explicit member offset mapping,,false,false
+dice::hfe::world::Triggerable,0x081c4c80,,,4,0x081c4d84,unattributed store,,,not established,no explicit member offset mapping,,false,false
 dice::hfe::world::Triggerable,0x081c4c80,,0x168,4,0x081c4dca,store,,,not established,no explicit member offset mapping,,false,false
-dice::hfe::world::Triggerable,0x081c4c80,,,4,0x081c4dd9,unattributed store,,,not established,no explicit member offset mapping,,false,false
+dice::hfe::world::Triggerable,0x081c4c80,,,4,0x081c4dd8,unattributed store,,,not established,no explicit member offset mapping,,false,false
 dice::hfe::world::Triggerable,0x081c4c80,,0x0,,0x081c4dfd,call,,,not established,callee boundary: dice::hfe::world::Object::setName(std::string const&),,false,false
 dice::hfe::world::Triggerable,0x081c4c80,,0x123,1,0x081c4e02,store,0x01,,not established,no explicit member offset mapping,,false,false
 dice::hfe::world::Triggerable,0x081c4c80,m_refCount,,,,member,,,not established,no offset evidence,Code/BF2/Game/Objects/Game/Triggerable.h:59,,
@@ -4192,11 +4192,11 @@ dice::hfe::world::TriggerableTarget,0x081c6500,,0x1e0,4,0x081c66e8,store,0x00000
 dice::hfe::world::TriggerableTarget,0x081c6500,,0x1e4,1,0x081c66ee,store,0x00,,not established,no explicit member offset mapping,,false,false
 dice::hfe::world::TriggerableTarget,0x081c6500,,0x0,,0x081c6700,call,,,not established,"callee boundary: dice::hfe::world::Object::updateFlags(unsigned int, unsigned int)",,false,false
 dice::hfe::world::TriggerableTarget,0x081c6500,,0x1d8,4,0x081c6736,store,,,not established,no explicit member offset mapping,,false,false
-dice::hfe::world::TriggerableTarget,0x081c6500,,,4,0x081c6745,unattributed store,,,not established,no explicit member offset mapping,,false,false
+dice::hfe::world::TriggerableTarget,0x081c6500,,,4,0x081c6744,unattributed store,,,not established,no explicit member offset mapping,,false,false
 dice::hfe::world::TriggerableTarget,0x081c6500,,0x1dc,4,0x081c678a,store,,,not established,no explicit member offset mapping,,false,false
-dice::hfe::world::TriggerableTarget,0x081c6500,,,4,0x081c6799,unattributed store,,,not established,no explicit member offset mapping,,false,false
+dice::hfe::world::TriggerableTarget,0x081c6500,,,4,0x081c6798,unattributed store,,,not established,no explicit member offset mapping,,false,false
 dice::hfe::world::TriggerableTarget,0x081c6500,,0x1e0,4,0x081c67de,store,,,not established,no explicit member offset mapping,,false,false
-dice::hfe::world::TriggerableTarget,0x081c6500,,,4,0x081c67ed,unattributed store,,,not established,no explicit member offset mapping,,false,false
+dice::hfe::world::TriggerableTarget,0x081c6500,,,4,0x081c67ec,unattributed store,,,not established,no explicit member offset mapping,,false,false
 dice::hfe::world::TriggerableTarget,0x081c6500,,0x0,,0x081c6811,call,,,not established,callee boundary: dice::hfe::world::TriggerableTarget::setName(std::string const&),,false,false
 dice::hfe::world::TriggerableTarget,0x081c6500,,0x123,1,0x081c6816,store,0x01,,not established,no explicit member offset mapping,,false,false
 dice::hfe::world::TriggerableTarget,0x081c6500,m_refCount,,,,member,,,not established,no offset evidence,Code/BF2/Game/Objects/Game/Triggerable.h:100,,

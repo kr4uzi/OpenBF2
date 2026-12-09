@@ -40,6 +40,24 @@ def operands(text):
     return tuple(x.strip() for x in re.split(r",(?![^()]*\))", text))
 
 
+def normalize_demangled(text):
+    """Stable display spelling; symbol identity always uses the mangled name.
+
+    Keep explicit container allocators, as LLVM does, and contract only the
+    standard string typedefs with their default traits and allocator.
+    """
+    text = re.sub(r">\s+(?=>)", ">", text)
+    for char, alias in (("char", "string"), ("wchar_t", "wstring")):
+        text = text.replace(
+            f"std::basic_string<{char}, std::char_traits<{char}>, std::allocator<{char}>>",
+            "std::" + alias)
+    return text
+
+
+PREFIXES = {"lock", "rep", "repe", "repz", "repne", "repnz",
+            "cs", "ds", "es", "fs", "gs", "ss", "data16", "data32", "addr16", "addr32"}
+
+
 def normalize_instruction(mnemonic, text):
     """Use LLVM-style AT&T size suffixes, preserving ambiguous instructions."""
     # [CHOSEN, not recovered] listing syntax policy, independent of the host.
@@ -61,14 +79,15 @@ def normalize_instruction(mnemonic, text):
         ops = (re.sub(r"^(?:0x)?([0-9a-f]+)(?=\s|$)",
                       lambda m: hex(int(m[1], 16)), ops[0]),) + ops[1:]
 
-    if mnemonic.startswith(("rep", "lock")):
+    if mnemonic in PREFIXES:
         nested = re.match(r"(\w+)\s*(.*)", text)
         if nested:
             inner, inner_ops, inner_text = normalize_instruction(nested[1], nested[2])
             # Keep the prefix visible to the range-store matcher. A lock prefix
             # does not change the exchange instruction's provenance effects.
-            if mnemonic == "lock":
+            if not mnemonic.startswith("rep"):
                 return inner, inner_ops, inner_text
+            mnemonic = {"repe": "repz", "repne": "repnz"}.get(mnemonic, mnemonic)
             return mnemonic, operands(inner + " " + inner_text), inner + " " + inner_text
 
     sized = {"mov", "lea", "push", "pop", "add", "sub", "inc", "dec", "xor",
@@ -96,12 +115,27 @@ def normalize_instruction(mnemonic, text):
 
 
 def parse_listing(text):
+    """Join standalone prefixes so the instruction starts at its first byte."""
     result = []
+    prefixes = []
+    prefix_address = None
     for line in text.splitlines():
         m = re.match(r"\s*([0-9a-f]+):\s+((?:[0-9a-f]{2}\s+)*)([a-z][a-z0-9]*)\s*(.*?)\s*(?:#.*)?$", line)
         if m and not (re.fullmatch(r"[0-9a-f]{2}", m[3]) and not m[4]):
-            mn, ops, args = normalize_instruction(m[3], m[4])
-            result.append(Instruction(int(m[1], 16), mn, ops, args))
+            address = int(m[1], 16)
+            if m[3] in PREFIXES and not m[4]:
+                if not prefixes:
+                    prefix_address = address
+                prefixes.append(m[3])
+                continue
+            mn, args = m[3], m[4]
+            for prefix in reversed(prefixes):
+                mn, args = prefix, mn + " " + args
+            mn, ops, args = normalize_instruction(mn, args)
+            result.append(Instruction(prefix_address if prefixes else address, mn, ops, args))
+            prefixes, prefix_address = [], None
+        elif line.strip() and not re.match(r"\s*[0-9a-f]+:\s+(?:[0-9a-f]{2}\s*)+$", line):
+            prefixes, prefix_address = [], None
     return result
 
 
@@ -136,7 +170,7 @@ class Image:
             raise ValueError("incomplete c++filt output")
         self.by_address = collections.defaultdict(list)
         for s, dem in zip(self.symbols, demangled):
-            s["demangled"] = dem
+            s["demangled"] = normalize_demangled(dem)
             self.by_address[s["address"]].append(s)
         self.vtables = [s for s in self.symbols if s["name"].startswith("_ZTV")]
         self.objects = [s for s in self.symbols if s["object"] and s["size"]]
@@ -156,15 +190,16 @@ class Image:
                 return int.from_bytes(self.data[off:off + width], "little")
         return None
 
-    def name(self, address):
+    def name(self, address, mangled=False):
+        key = "name" if mangled else "demangled"
         if address and address in self.by_address:
-            return self.by_address[address][0]["demangled"]
+            return self.by_address[address][0][key]
         for s in self.vtables:
             if s["address"] < address < s["address"] + s["size"]:
-                return s["demangled"] + "+0x%x" % (address - s["address"])
+                return s[key] + "+0x%x" % (address - s["address"])
         for s in self.objects:
             if s["address"] < address < s["address"] + s["size"]:
-                return s["demangled"] + "+0x%x" % (address - s["address"])
+                return s[key] + "+0x%x" % (address - s["address"])
         return ""
 
     def instructions(self, address):
@@ -414,6 +449,8 @@ def extract(insns, image=None, factory=False, include_reads=False, argument_word
                                    offset=receiver.number if receiver.kind == "object" else None, target=i.target,
                                    argument_word=argument.number if argument and argument.kind == "constant" else None,
                                    callee=(image.name(i.target) or i.text) if image and i.target is not None else i.text))
+                if image and i.target is not None:
+                    events[-1]["callee_mangled"] = image.name(i.target, mangled=True)
             # A call may overwrite outgoing argument words and locals passed
             # by address. Never reuse a cached output-buffer value as a literal.
             escaped_stack = any(isinstance(key, tuple) and v is not None and v.kind == "stack"
@@ -525,6 +562,7 @@ def extract(insns, image=None, factory=False, include_reads=False, argument_word
                 event["bits"] = "0x%0*x" % (2*event["width"], event["value"])
             if event.get("value") is not None and image:
                 event["symbol"] = image.name(event["value"])
+                event["symbol_mangled"] = image.name(event["value"], mangled=True)
         return state, events
 
     while todo:
