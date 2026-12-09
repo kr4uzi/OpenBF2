@@ -44,9 +44,7 @@
 #include "../RendMisc/IRenderView.h"
 #include "../Menu/BF2HudManager.h"          // the mode selector's vehicle-HUD query
 #include "../Menu/HudVehicleInformation.h"
-#if !defined(_M_IX86)
-#include "../Platform/X87Compat.h"
-#endif
+#include "../Math/PortableX87.h"
 
 #include <new>
 #include <deque>
@@ -1521,8 +1519,7 @@ void drawGasMask(PostProductionOwner* o)
     effectBegin(o->effect);
     const float time = static_cast<float>(rendererPostTime());
     const float* const viewport = rendererGetRenderView()->getViewport();   // +0x48, +0x14
-    const float fraction = static_cast<float>(
-        std::fmod(static_cast<double>(time) * 0.3f, 1.0));
+    const float fraction = bf2x87::store(bf2x87::runtimeRemainder(bf2x87::mul(time, 0.3f), 1.0));
     if (raPath > 1)
         parameterAt<0x180>(o)->setValue(o->helperTextures[2], 0);      // TEXLAYER1: sine
     parameterAt<0x17C>(o)->setValue(target<0x7B4>(), 0);               // TEXLAYER0
@@ -1709,7 +1706,8 @@ void drawTV(PostProductionOwner* o)
     parameterAt<0x1D0>(o)->setValue(scalarBytes<0xC4, 12>(o), 0);     // TVCOLOR
 
     // fmod(time * 0.1f, 1.0) as a float; then its 256 multiple's fraction and sin(2 pi t).
-    const float fraction = static_cast<float>(std::fmod(rendererPostTime() * 0.1f, 1.0));
+    const float fraction = bf2x87::store(bf2x87::runtimeRemainder(
+        bf2x87::mul(bf2x87::wideExact(rendererPostTime()), 0.1f), 1.0));
     parameterAt<0x1A8>(o)->setFloat(fraction);
     const double scaled = static_cast<double>(fraction) * 256.0f;
     parameterAt<0x1AC>(o)->setFloat(static_cast<float>(scaled - static_cast<int>(scaled)));

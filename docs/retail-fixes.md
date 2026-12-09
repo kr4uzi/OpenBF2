@@ -148,13 +148,20 @@ Each entry is a heading that names the fix, followed by these fields:
 - **Retail:** `Terrain::drawMain` writes the terrain's depth in pass 0 (`ZFillLightmap`, ZFUNC LESS)
   and `Terrain::drawFinal` then draws the colour passes (`LowDiffuse`, `FullDetail`,
   `FullDetailMounten`, `FullDetailWithEnvMap`) with ZFUNC LESSEQUAL and no depth writes,
-  `FullDetail` additively onto a cleared target. In the shipped `TerrainShader_Hi.fx`,
+  `FullDetail` additively onto a cleared target. In the base game's shipped `TerrainShader_Hi.fx`,
   `Hi_VS_FullDetail` and `Hi_VS_FullDetailWithEnvMap` add `vScaleTransY.zw` after the height
-  multiply. `Shared_VS_ZFillLightmap` in `TerrainShader_Shared.fx` and every other terrain pass,
-  including `Hi_VS_FullDetailMounten`, omit that term. The engine always supplies
+  multiply. In the base game's shaders, `Shared_VS_ZFillLightmap` in `TerrainShader_Shared.fx`
+  and the other terrain passes, including `Hi_VS_FullDetailMounten`, omit that term.
+  Special Forces instead includes it throughout both Hi and Shared: five active assignments in
+  Hi and seven in Shared, including pass 0 and LowDiffuse. That pair is consistent in retail
+  and must stay as shipped. The earlier correction of Hi for every mod made Special Forces
+  inconsistent: comparison against the retail client showed a two-pixel-high black strip of
+  ground at one distant cell. This regression is the reason the correction requires the
+  inconsistent pair, rather than just a matching Hi filename. The engine always supplies
   `vScaleTransY = (yScale, 1, 0, 0)`, so the addition is mathematically zero. On GPUs that merge
   multiply-add operations, the extra operation changes which pair can be merged, introducing
-  one different rounding step. The colour and depth positions then differ in their last bits.
+  one different rounding step. In the base game's inconsistent pair, the colour and depth
+  positions then differ in their last bits.
   Colour pixels that land behind the filled depth fail LESSEQUAL and expose the cleared target
   as black patches. The geomorph band exposes this because its subtracted morph delta is nonzero.
   The same mechanism occurs with Metal and Linux DXVK, and affects retail on GPUs that merge
@@ -164,13 +171,58 @@ Each entry is a heading that names the fix, followed by these fields:
   and 292 of 17,791 with 24-bit depth. Disabling fast math leaves those counts unchanged.
   Removing the two zero additions gives zero failures in both cases; `LowDiffuse` and
   `FullDetailMounten`, which never had the term, also give zero.
-- **OpenBF2:** Corrects those assignments in memory after source decoding, for any mod's file
-  whose base name is `TerrainShader_Hi.fx` (case-insensitive). Matching tolerates spaces and tabs
-  between tokens. Files without the assignment remain unchanged, silently. The root and include
-  loaders share source preparation before Windows D3DX compilation or native effect request
-  capture. Native effect cache keys include the corrected root and include bytes, so entries
-  built from the uncorrected text are not reused. The terrain effect has no other compiled cache.
-  Content files on disk remain untouched.
+- **OpenBF2:** Corrects Hi's recognised additive height assignments in memory only when the
+  resolved Hi source contains the addend and the resolved Shared source has recognised
+  multiply-only height assignments and no additive ones. Shared is never rewritten. If both
+  files have the addend (Special Forces), or neither does, both decoded sources reach the
+  compiler byte-identical to the shipped text. This preserves retail's operations and rounding
+  wherever its passes were already consistent. Unknown or missing pairs remain untouched.
+  Matching tolerates whitespace between tokens and skips comments and quoted text. An
+  unrecognised height assignment in either file prevents correction of that pair.
+
+  The root and include loaders share preparation after decoding, before Windows D3DX
+  compilation or native request capture. Both shipped `TerrainShader.fx` parents include
+  Shared first and Hi later. A pair consists of the two literal include paths named by the
+  same parent, even if they name different directories. Preparing either member synchronously
+  reads the other path named by that parent before deciding. A parent naming only one member,
+  ambiguous pairs and macro-generated include names are left unchanged. The paired read uses
+  FileManager directly, without recursive preparation, with the decoding policy and the include
+  loader's mod-prefix normalisation. Each member therefore resolves independently through the
+  active mounted archive/search stack; a mod
+  overriding only Hi is compared with the Shared it actually inherits. Decisions are cached
+  by active `GSModDirectory`, both include paths and decoding policy, and discarded on
+  shader reload or manager teardown. A mutex covers lookup, paired reads, publication and clearing.
+  Parent buffers belong to a synchronous compiler invocation on its calling thread; nested
+  invocations restore the prior context and different threads have separate contexts.
+  Each opened buffer records its originating file and decoded bytes. A null parent uses
+  the compile's root; an owned pointer uses the recorded parent; a foreign compiler pointer
+  falls back to the recorded root without dereferencing the unknown pointer. A root without
+  a literal terrain pair leaves that include unchanged. Each shader-load log reports
+  `corrections` (source buffers rewritten, not individual assignments) and parent provenance.
+  DiceEffect's expansion also establishes a scope: its original include pattern accepts
+  `.fx` files, so it can name the terrain pair. Its splices retain the logical parent
+  independently of the replaced allocations, preserving both include names after the
+  first sibling has been expanded. Its later compile body has no retail references.
+  Missing/short paired reads are retried next time.
+  Windows compiler checks must append the runtime terrain-quality defines
+  (`terrainQualityDefines`, shared with `updateShaderDefines`): the
+  static vocabulary alone selects Low and never opens Hi. The production pair
+  decision can still be inconsistent while no opened buffer needs rewriting.
+  `bf2_terrain_pair_d3dx_check` reports that decision and the reason for each
+  preserved or rewritten buffer, and covers Low, medium and high quality. Its
+  include IO, filter profile and compiler entry point are among the parts the check
+  supplies itself; see
+  [runtime math](tracks/client/runtime-math.md#device-free-checks).
+  For the stock archive script, only the active mod's shader archive is mounted;
+  both shipped terrain members are present there. A check must not silently supply
+  an absent archive member from an unmounted base archive. Inherited-member tests
+  model an explicitly layered mount stack, rather than the stock xpack mount.
+  Native effect cache keys hash the prepared root and include bytes: applying versus withholding
+  the correction changes the Hi bytes and therefore the key; unchanged pairs retain their shipped
+  source identity. The terrain effect has no other compiled cache. Content files on disk remain
+  untouched. Device-free checks cover both load orders, per-mod decisions, inherited Shared,
+  unchanged pairs, reload invalidation and native cache identity; rendered output still needs
+  a comparison with retail.
   Terrain colour passes leave `D3DRS_DEPTHBIAS` untouched and retain retail ordering:
   `renderWorldPassBegin` draws main terrain and water (RendDX9 PE `0x100E0E50`); after world
   objects, `renderWorldPassEnd` draws terrain colour and the surrounding ring (`0x100E10C0`).

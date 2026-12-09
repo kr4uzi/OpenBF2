@@ -8,6 +8,7 @@
 #include "../Platform/X87Compat.h" // [CHOSEN, not recovered]
 #endif
 #include "Frustum.h"
+#include "PortableX87.h"
 #include "../Core/Debug.h"
 
 #include <cfloat>
@@ -92,8 +93,15 @@ void Frustum::setPerspective(float fov, float aspect, float nearDist, float farD
     m_type = 0;                                                  // +0x1E4
     m_farDist = farDist;                                         // +0x1E0
     const float halfFovA = halfFov / aspect;
+#if !DEDICATED || defined(_MSC_VER)
+    // BF2.exe 0x006DD18E/0x006DD1A9; RendDX9 0x1007A4BE/0x1007A4D9.
+    float sinA, cosA, sinB, cosB;
+    bf2x87::trig(halfFovA, sinA, cosA);
+    bf2x87::trig(halfFov, sinB, cosB);
+#else
     const float sinA = std::sin(halfFovA), cosA = std::cos(halfFovA);
     const float sinB = std::sin(halfFov),  cosB = std::cos(halfFov);
+#endif
 
     // planes 4 / 5: near and far, in view space
     m_planes[4].normal.x = 0.0f; m_planes[4].normal.y = 0.0f; m_planes[4].normal.z = -1.0f;

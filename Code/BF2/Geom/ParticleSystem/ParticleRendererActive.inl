@@ -40,7 +40,7 @@ static float psmParticleClamp(float value, float low, float high)
 // PE 0x100A6050
 static double psmParticleAcos(float value)
 {
-    return std::acos(psmParticleClamp(value, -1.0f, 1.0f));
+    return static_cast<double>(bf2x87::runtimeArcCosine(psmParticleClamp(value, -1.0f, 1.0f)));
 }
 
 // Four stable byte-radix passes on the nonnegative squared-distance bits.
@@ -101,8 +101,7 @@ static void psmUpdateParticleDrawState(unsigned char* renderer, unsigned char* p
 #endif
     float& rotation = psmDrawField<float>(particle, 0x80);
     if (!descriptor[0x21C])
-        rotation = static_cast<float>(std::fmod(static_cast<double>(dt)
-            * psmDrawField<float>(particle, 0x7C) + rotation, 6.283185482025146));
+        rotation = bf2x87::advancePhase(dt, psmDrawField<float>(particle, 0x7C), rotation);
     else
     {
         const float* position = reinterpret_cast<float*>(particle + 0x18);

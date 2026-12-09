@@ -9,6 +9,8 @@
 
 #ifdef BF2_IMAGE_RENDDX9
 
+#include "../../Math/PortableX87.h"
+
 #include "../../Platform/X87Compat.h" // [CHOSEN, not recovered] x87 conversion results, including invalid inputs.
 #include "../../RendDX9/RendDX9Math.h"   // rendmath::normalize (sub_100777A0)
 #include "RainManager.h"
@@ -433,12 +435,13 @@ void RainManager::updateDeviations()
     {
         RainDeviation& deviation = m_deviations[i];
         Vec4& offset = m_deviationOffsets[i];
-        const float angle0 = g_rainDegreesToRadians * deviation.angle[0];
-        const float angle1 = g_rainDegreesToRadians * deviation.angle[1];
+        const bf2x87::Real angle0 = bf2x87::mul(g_rainDegreesToRadians, deviation.angle[0]);
+        const float storedAngle0 = bf2x87::store(angle0);
+        const bf2x87::Real angle1 = bf2x87::mul(g_rainDegreesToRadians, deviation.angle[1]);
         offset.w = 0.0f;
-        offset.x = std::cos(angle0) * deviation.amplitude.x;
-        offset.y = std::sin(angle1) * deviation.amplitude.y;
-        offset.z = std::sin(angle0) * deviation.amplitude.z;
+        offset.x = bf2x87::store(bf2x87::mul(bf2x87::cosineOperand(bf2x87::wide(storedAngle0)), deviation.amplitude.x));
+        offset.y = bf2x87::store(bf2x87::mul(bf2x87::sineOperand(angle1), deviation.amplitude.y));
+        offset.z = bf2x87::store(bf2x87::mul(bf2x87::sineOperand(angle0), deviation.amplitude.z));
 
         const float next0 = static_cast<float>(m_frameTime * m_deviationSpeed.x + deviation.angle[0]);
         deviation.angle[0] = next0;

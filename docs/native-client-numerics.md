@@ -34,9 +34,9 @@ selection. The AI manifest always compiles with `DEDICATED=1`, including when
 loaded by a client. Apple/Linux and other non-MSVC builds retain their previous
 selection. In particular, the Windows adapter guards retain the old MinGW arms:
 the new bypass and the Windows statistics/team-balance binary32 aliases require
-`_MSC_VER` as well as the native-client selection. The original
-review noted 31 MinGW translation units changing arms; that collateral selection
-change is excluded here to preserve the requested non-MSVC scope.
+`_MSC_VER` as well as the native-client selection. Without that requirement 31
+MinGW translation units would change arms; that collateral selection change is
+excluded here to preserve the requested non-MSVC scope.
 
 On plain MSVC native clients, `BF2X87_CLIENT_EXACT_EXTENDED` selects the legacy binary64
 type **and** legacy Windows adapters: `BuildConfig.h` does not define
@@ -95,6 +95,88 @@ results from a Windows game session.
 
 ## Known binary64 expressions
 
+`[CHOSEN, not recovered]` On hosts without x87, including Apple silicon,
+`perspectiveScales` approximates FPTAN with binary64 `tan`, retaining that result
+until the policy-rounded reciprocal. `cotangentFromSinCos` likewise retains
+binary64 `cos` and `sin` until their policy-rounded division. Neither rounds the
+transcendental operands to binary32 first. On x86 these two helpers execute the
+original x87 instructions with client precision selected locally and restore the
+caller's control word. Transcendental last bits can differ across x87 processors
+and from libm; bit-identical projection and zoom across those hosts is not promised.
+
+Stored FSINCOS pairs use `bf2x87::trig` after the radians store. An unstored FSIN
+or FCOS result instead uses `sineOperand` or `cosineOperand`: binary64 libm retains
+the approximation until the consuming operation rounds under the selected policy.
+Rounding that result to `Real` before its first multiply can change particle
+quantization, UV transforms and camera shake. This approximation is intentional
+port policy; the operation order and float stores come from the client instructions.
+
+The native `ShadowProjectionLayout::yawPitchRoll` remains an Euler approximation of
+the imported D3DX operation. D3DX9_25 `0x0043FF06` dispatches through a quaternion:
+the baseline quaternion body `0x00440D12` uses FSINCOS, while the SSE/SSE2 optimization tables
+select `0x0060734B`/`0x00609017` with vector trigonometry. The active table in the
+reference capture has not been inspected, so this fallback is not claimed to match
+the imported operation. The non-dispatched perspective helper `0x00440609` does
+use a stored FSINCOS pair and is reproduced by `storedTrigPerspective`.
+
+## Windows light perspective library
+
+`makeFrustumPerspectiveMatrix` keeps the original `D3DXMatrixPerspectiveFovLH` call
+on Windows x86 and x64, including the no-SDK DLL import path. RendDX9 PE
+`0x10079720` computes and stores the reciprocal aspect, then calls the import at
+`0x1007974C`. Platforms whose D3DX subset lacks
+the helper, including the Windows seam build (`BF2_GFX_SEAM=ON`, which compiles the
+renderer against that subset), replay D3DX9_25 `0x00440609`: stored float half-angle and FSINCOS pair,
+then PC24 cotangent, aspect division, depth division and depth-times-near. The
+camera's FPTAN projection and zoom helpers are separate and remain unchanged.
+
+The owner accepted the measured Windows library difference on 2026-12-04. Of
+4,470 cases, only case 2451 differed, in elements 0 and 5:
+
+| Input or result | Value |
+| --- | --- |
+| FOV | `0x1.97d168p+0` |
+| D3DX aspect (`1 / Frustum::m_aspect`) | `1` |
+| Near | `0x1.99999ap-4` |
+| Far | `300` |
+| 32-bit D3DX arithmetic replay, PC24 | `0x3f7a5e46` |
+| 64-bit D3DX library | `0x3f7a5e47` |
+
+The measured library was the system's x64 `d3dx9_25.dll`, with no copy in the
+client's folder; its version and hash were not recorded. The other 4,469 cases
+agreed. This is a measured platform difference, not a replacement arithmetic
+policy or evidence that either result improves a rendered image.
+
+Build `bf2_d3dx_perspective_compare` on Windows x64 and run it with the absolute
+path of the client's x64 D3DX DLL. A test-only MASM oracle replays the original
+32-bit sequence. The default cases cover light near/far ranges, aspects, named
+light FOVs and a dense angular sweep. An optional text file adds captured values,
+one `fov aspect near far` row per line. The program prints differing elements as
+CSV (`case,fov,aspect,near,far,element,x86_pc24,x64_d3dx`) and a summary:
+
+```text
+D3DX perspective: cases=4470 differing_cases=1 differing_elements=2 DIFFERENT
+SINCOS cases=1053047 differing=0 EQUAL
+```
+
+Both lines above were measured on Windows x64. SINCOS compares production CRT
+sine/cosine float words against PC24 FSINCOS for the projection half-angles and
+1,048,577 uniformly spaced angles in [-pi, pi]. Both paths use round-to-nearest;
+the x64 DLL sees PC24 in the x87 control word, independently of SSE2 precision.
+Exit zero means the measurement completed, including an accepted difference;
+exit two means a DLL, export or input could not be loaded. CTest uses
+`BF2_D3DX_PERSPECTIVE_DLL` and skips with code 77 when it is unset. No device,
+game content, network or audio is used.
+
+## Terrain arithmetic and binary64 boundaries
+
+The default terrain LOD walk uses the nearest point of the patch's XZ box, a square root, and the
+camera height above terrain. Equality chooses the nearer LOD; unordered distance
+chooses LOD 2. Crack repair runs in visible-list order and reads retained neighbour
+state, including invisible neighbours' LODs in the LOD-2 demotion scan. Nodes below
+an unvisited parent are not reset every frame. Matching this stateful contract does
+not establish matching raster coverage without the draw inputs and GPU output.
+
 The policy is scoped to the numeric adapters, not a global replacement of double.
 These pre-existing expressions are retained deliberately:
 
@@ -115,7 +197,7 @@ Regenerate the machine-readable inventory from the repository root:
 python3 tools/tracks/numeric_guard_inventory.py --base 9921a15d --write-catalog
 ```
 
-`out/precision-review/msvc-guards.csv` includes every compiler, Windows and
+`out/numeric-selection/msvc-guards.csv` includes every compiler, Windows and
 `BF2_NATIVE_X87` guard in numeric sources, its old/new line and complete first
 arm, enclosing conditions, and whether that arm is active before/after. A false
 selection can mean an enclosing condition excluded it. AI entries are evaluated
@@ -139,7 +221,7 @@ python3 tools/tracks/numeric_include_audit.py
 This uses two preprocessing workers, one translation unit at a time, under an
 explicit MSVC x64 client macro profile. It expands repository includes, records
 active `bf2x87`/`rendmath` declarations before qualified uses and imported adapter
-calls, and checks that omitting the forced include is rejected. It covers all 141
+calls, and checks that omitting the forced include is rejected. It covers all 146
 catalogued `.cpp` files, the additional owners below, and the explicit RendDX9,
 SwiffPlayer and BF2Audio `.cmd` source lists (including optional entries). Per-file
 results and preprocessed text are in `out/numeric-includes/`. System and SDK
@@ -175,11 +257,11 @@ by the policy change; joined and playable clients remain separate validation.
 
 <!-- BEGIN GENERATED NUMERIC CATALOG -->
 
-This audit covers 166 adapter/helper source files (141 `.cpp`, 20 `.inl`, 5 `.h`). The policy/check headers are `Core/BuildConfig.h`, `Platform/X87Compat.h` and `Platform/NumericPolicyCheck.h`; [Math/PortableX87.h](../Code/BF2/Math/PortableX87.h) supplies the expression adapters.
+This audit covers 174 adapter/helper source files (146 `.cpp`, 21 `.inl`, 7 `.h`). The policy/check headers are `Core/BuildConfig.h`, `Platform/X87Compat.h` and `Platform/NumericPolicyCheck.h`; [Math/PortableX87.h](../Code/BF2/Math/PortableX87.h) supplies the expression adapters.
 
 ### Files with active source selection changes
 
-123 files. "Diff" means a source hunk relative to `9921a15d`, including comments.
+131 files. "Diff" means a source hunk relative to `9921a15d`, including comments.
 
 | Source | Diff |
 | --- | --- |
@@ -197,10 +279,13 @@ This audit covers 166 adapter/helper source files (141 `.cpp`, 20 `.inl`, 5 `.h`
 | [Game/GameLogic/PlayerVOHelp.cpp](../Code/BF2/Game/GameLogic/PlayerVOHelp.cpp) | yes |
 | [Game/GameLogic/ServerGameLogic.cpp](../Code/BF2/Game/GameLogic/ServerGameLogic.cpp) | yes |
 | [Game/Main/HealthMonitor.cpp](../Code/BF2/Game/Main/HealthMonitor.cpp) | yes |
+| [Game/Objects/Base/Camera.cpp](../Code/BF2/Game/Objects/Base/Camera.cpp) | yes |
 | [Game/Objects/Base/FreeCamera.cpp](../Code/BF2/Game/Objects/Base/FreeCamera.cpp) | yes |
+| [Game/Objects/Base/SimpleObject.cpp](../Code/BF2/Game/Objects/Base/SimpleObject.cpp) | yes |
 | [Game/Objects/Fx/Particle.cpp](../Code/BF2/Game/Objects/Fx/Particle.cpp) | yes |
 | [Game/Objects/Game/ForceObject.cpp](../Code/BF2/Game/Objects/Game/ForceObject.cpp) | yes |
 | [Geom/BundledMesh.cpp](../Code/BF2/Geom/BundledMesh.cpp) | yes |
+| [Geom/BundledMeshDraw.cpp](../Code/BF2/Geom/BundledMeshDraw.cpp) | yes |
 | [Geom/DecalSystem/DecalObject.cpp](../Code/BF2/Geom/DecalSystem/DecalObject.cpp) | yes |
 | [Geom/DecalSystem/DecalRenderer.cpp](../Code/BF2/Geom/DecalSystem/DecalRenderer.cpp) | yes |
 | [Geom/DecalSystem/DecalTemplate.cpp](../Code/BF2/Geom/DecalSystem/DecalTemplate.cpp) | yes |
@@ -208,7 +293,7 @@ This audit covers 166 adapter/helper source files (141 `.cpp`, 20 `.inl`, 5 `.h`
 | [Geom/LightmapGeneration/MeshLightSampling.cpp](../Code/BF2/Geom/LightmapGeneration/MeshLightSampling.cpp) | yes |
 | [Geom/LightningManager.cpp](../Code/BF2/Geom/LightningManager.cpp) | yes |
 | [Geom/NametagManager.cpp](../Code/BF2/Geom/NametagManager.cpp) | yes |
-| [Geom/NametagManagerUpdate.inl](../Code/BF2/Geom/NametagManagerUpdate.inl) | no |
+| [Geom/NametagManagerUpdate.inl](../Code/BF2/Geom/NametagManagerUpdate.inl) | yes |
 | [Geom/ObjectDrawer.cpp](../Code/BF2/Geom/ObjectDrawer.cpp) | yes |
 | [Geom/Overgrowth/OverGrowth.cpp](../Code/BF2/Geom/Overgrowth/OverGrowth.cpp) | yes |
 | [Geom/Overgrowth/OverGrowthCellRender.cpp](../Code/BF2/Geom/Overgrowth/OverGrowthCellRender.cpp) | yes |
@@ -219,15 +304,16 @@ This audit covers 166 adapter/helper source files (141 `.cpp`, 20 `.inl`, 5 `.h`
 | [Geom/ParticleSystem/ParticleInstanceType0Emission.inl](../Code/BF2/Geom/ParticleSystem/ParticleInstanceType0Emission.inl) | yes |
 | [Geom/ParticleSystem/ParticleInstanceType0Update.inl](../Code/BF2/Geom/ParticleSystem/ParticleInstanceType0Update.inl) | no |
 | [Geom/ParticleSystem/ParticleInstanceType1.inl](../Code/BF2/Geom/ParticleSystem/ParticleInstanceType1.inl) | no |
-| [Geom/ParticleSystem/ParticleInstanceType1Emission.inl](../Code/BF2/Geom/ParticleSystem/ParticleInstanceType1Emission.inl) | no |
+| [Geom/ParticleSystem/ParticleInstanceType1Emission.inl](../Code/BF2/Geom/ParticleSystem/ParticleInstanceType1Emission.inl) | yes |
 | [Geom/ParticleSystem/ParticleInstanceType1Update.inl](../Code/BF2/Geom/ParticleSystem/ParticleInstanceType1Update.inl) | no |
 | [Geom/ParticleSystem/ParticleInstanceType2.inl](../Code/BF2/Geom/ParticleSystem/ParticleInstanceType2.inl) | no |
-| [Geom/ParticleSystem/ParticleInstanceType2Emission.inl](../Code/BF2/Geom/ParticleSystem/ParticleInstanceType2Emission.inl) | no |
+| [Geom/ParticleSystem/ParticleInstanceType2Emission.inl](../Code/BF2/Geom/ParticleSystem/ParticleInstanceType2Emission.inl) | yes |
 | [Geom/ParticleSystem/ParticleInstanceType2Update.inl](../Code/BF2/Geom/ParticleSystem/ParticleInstanceType2Update.inl) | no |
+| [Geom/ParticleSystem/ParticleInstanceType3Emission.inl](../Code/BF2/Geom/ParticleSystem/ParticleInstanceType3Emission.inl) | yes |
 | [Geom/ParticleSystem/ParticleInstanceType3Update.inl](../Code/BF2/Geom/ParticleSystem/ParticleInstanceType3Update.inl) | no |
-| [Geom/ParticleSystem/ParticleInstanceType4Emission.inl](../Code/BF2/Geom/ParticleSystem/ParticleInstanceType4Emission.inl) | no |
+| [Geom/ParticleSystem/ParticleInstanceType4Emission.inl](../Code/BF2/Geom/ParticleSystem/ParticleInstanceType4Emission.inl) | yes |
 | [Geom/ParticleSystem/ParticleInstanceType4Update.inl](../Code/BF2/Geom/ParticleSystem/ParticleInstanceType4Update.inl) | no |
-| [Geom/ParticleSystem/ParticleManagerRuntime.inl](../Code/BF2/Geom/ParticleSystem/ParticleManagerRuntime.inl) | no |
+| [Geom/ParticleSystem/ParticleManagerRuntime.inl](../Code/BF2/Geom/ParticleSystem/ParticleManagerRuntime.inl) | yes |
 | [Geom/ParticleSystem/ParticleRendererActive.inl](../Code/BF2/Geom/ParticleSystem/ParticleRendererActive.inl) | yes |
 | [Geom/ParticleSystem/ParticleRendererConstruction.inl](../Code/BF2/Geom/ParticleSystem/ParticleRendererConstruction.inl) | yes |
 | [Geom/ParticleSystem/ParticleRendererDraw.inl](../Code/BF2/Geom/ParticleSystem/ParticleRendererDraw.inl) | no |
@@ -250,6 +336,7 @@ This audit covers 166 adapter/helper source files (141 `.cpp`, 20 `.inl`, 5 `.h`
 | [Geom/SurroundingPatchEditable.cpp](../Code/BF2/Geom/SurroundingPatchEditable.cpp) | yes |
 | [Geom/SwiffRender.cpp](../Code/BF2/Geom/SwiffRender.cpp) | yes |
 | [Geom/Terrain.cpp](../Code/BF2/Geom/Terrain.cpp) | yes |
+| [Geom/TerrainArithmetic.h](../Code/BF2/Geom/TerrainArithmetic.h) | yes |
 | [Geom/TerrainCullerConsole.cpp](../Code/BF2/Geom/TerrainCullerConsole.cpp) | yes |
 | [Geom/TerrainDraw.cpp](../Code/BF2/Geom/TerrainDraw.cpp) | yes |
 | [Geom/TerrainEditable.cpp](../Code/BF2/Geom/TerrainEditable.cpp) | yes |
@@ -272,7 +359,10 @@ This audit covers 166 adapter/helper source files (141 `.cpp`, 20 `.inl`, 5 `.h`
 | [IO/BitStream.cpp](../Code/BF2/IO/BitStream.cpp) | yes |
 | [IO/Network/NetworkStats.cpp](../Code/BF2/IO/Network/NetworkStats.cpp) | yes |
 | [Math/Frustum.cpp](../Code/BF2/Math/Frustum.cpp) | yes |
+| [Math/Mat4.cpp](../Code/BF2/Math/Mat4.cpp) | yes |
 | [Math/Mat4Inverse.cpp](../Code/BF2/Math/Mat4Inverse.cpp) | yes |
+| [Math/PortableX87.h](../Code/BF2/Math/PortableX87.h) | yes |
+| [Math/Quat.cpp](../Code/BF2/Math/Quat.cpp) | yes |
 | [Menu/BF2HudManager.cpp](../Code/BF2/Menu/BF2HudManager.cpp) | yes |
 | [Menu/BF2HudManagerAbilities.cpp](../Code/BF2/Menu/BF2HudManagerAbilities.cpp) | yes |
 | [Menu/BF2HudManagerChatInput.cpp](../Code/BF2/Menu/BF2HudManagerChatInput.cpp) | yes |
@@ -296,7 +386,7 @@ This audit covers 166 adapter/helper source files (141 `.cpp`, 20 `.inl`, 5 `.h`
 | [RendDX9/BF2Render.cpp](../Code/BF2/RendDX9/BF2Render.cpp) | yes |
 | [RendDX9/PostProductionFrameWork.cpp](../Code/BF2/RendDX9/PostProductionFrameWork.cpp) | yes |
 | [RendDX9/RendDX9Init.cpp](../Code/BF2/RendDX9/RendDX9Init.cpp) | yes |
-| [RendDX9/RendDX9Math.h](../Code/BF2/RendDX9/RendDX9Math.h) | no |
+| [RendDX9/RendDX9Math.h](../Code/BF2/RendDX9/RendDX9Math.h) | yes |
 | [RendDX9/RenderQueues.cpp](../Code/BF2/RendDX9/RenderQueues.cpp) | yes |
 | [RendDX9/VideoOptions.cpp](../Code/BF2/RendDX9/VideoOptions.cpp) | yes |
 | [RendMisc/EnvMapSystem/EnvMapManager.cpp](../Code/BF2/RendMisc/EnvMapSystem/EnvMapManager.cpp) | yes |
@@ -376,6 +466,7 @@ Quoted-include owners are listed conservatively, including conditional includes.
 | [Geom/ParticleSystem/ParticleInstanceType2.inl](../Code/BF2/Geom/ParticleSystem/ParticleInstanceType2.inl) | [Geom/ParticleSystem/ParticleSystemManager.cpp](../Code/BF2/Geom/ParticleSystem/ParticleSystemManager.cpp) |
 | [Geom/ParticleSystem/ParticleInstanceType2Emission.inl](../Code/BF2/Geom/ParticleSystem/ParticleInstanceType2Emission.inl) | [Geom/ParticleSystem/ParticleSystemManager.cpp](../Code/BF2/Geom/ParticleSystem/ParticleSystemManager.cpp) |
 | [Geom/ParticleSystem/ParticleInstanceType2Update.inl](../Code/BF2/Geom/ParticleSystem/ParticleInstanceType2Update.inl) | [Geom/ParticleSystem/ParticleSystemManager.cpp](../Code/BF2/Geom/ParticleSystem/ParticleSystemManager.cpp) |
+| [Geom/ParticleSystem/ParticleInstanceType3Emission.inl](../Code/BF2/Geom/ParticleSystem/ParticleInstanceType3Emission.inl) | [Geom/ParticleSystem/ParticleSystemManager.cpp](../Code/BF2/Geom/ParticleSystem/ParticleSystemManager.cpp) |
 | [Geom/ParticleSystem/ParticleInstanceType3Update.inl](../Code/BF2/Geom/ParticleSystem/ParticleInstanceType3Update.inl) | [Geom/ParticleSystem/ParticleSystemManager.cpp](../Code/BF2/Geom/ParticleSystem/ParticleSystemManager.cpp) |
 | [Geom/ParticleSystem/ParticleInstanceType4Emission.inl](../Code/BF2/Geom/ParticleSystem/ParticleInstanceType4Emission.inl) | [Geom/ParticleSystem/ParticleSystemManager.cpp](../Code/BF2/Geom/ParticleSystem/ParticleSystemManager.cpp) |
 | [Geom/ParticleSystem/ParticleInstanceType4Update.inl](../Code/BF2/Geom/ParticleSystem/ParticleInstanceType4Update.inl) | [Geom/ParticleSystem/ParticleSystemManager.cpp](../Code/BF2/Geom/ParticleSystem/ParticleSystemManager.cpp) |
@@ -386,7 +477,9 @@ Quoted-include owners are listed conservatively, including conditional includes.
 | [Geom/ParticleSystem/ParticleRendererMesh.inl](../Code/BF2/Geom/ParticleSystem/ParticleRendererMesh.inl) | [Geom/ParticleSystem/ParticleSystemManager.cpp](../Code/BF2/Geom/ParticleSystem/ParticleSystemManager.cpp) |
 | [Geom/ParticleSystem/ParticleRendererNsa.inl](../Code/BF2/Geom/ParticleSystem/ParticleRendererNsa.inl) | [Geom/ParticleSystem/ParticleSystemManager.cpp](../Code/BF2/Geom/ParticleSystem/ParticleSystemManager.cpp) |
 | [Geom/RoadEditableTessellate.inl](../Code/BF2/Geom/RoadEditableTessellate.inl) | [Geom/RoadEditable.cpp](../Code/BF2/Geom/RoadEditable.cpp) |
+| [Geom/TerrainArithmetic.h](../Code/BF2/Geom/TerrainArithmetic.h) | [Geom/QuadPatch.cpp](../Code/BF2/Geom/QuadPatch.cpp), [Geom/RoadCompiledRenderer.cpp](../Code/BF2/Geom/RoadCompiledRenderer.cpp), [Geom/TerrainDraw.cpp](../Code/BF2/Geom/TerrainDraw.cpp) |
 | [GeomMisc/DebugMeshCommon.h](../Code/BF2/GeomMisc/DebugMeshCommon.h) | [GeomMisc/DebugCylinderMesh.cpp](../Code/BF2/GeomMisc/DebugCylinderMesh.cpp), [GeomMisc/DebugPlaneMesh.cpp](../Code/BF2/GeomMisc/DebugPlaneMesh.cpp), [GeomMisc/DebugPolygonMesh.cpp](../Code/BF2/GeomMisc/DebugPolygonMesh.cpp), [GeomMisc/DebugSphereMesh.cpp](../Code/BF2/GeomMisc/DebugSphereMesh.cpp), [GeomMisc/DebugTorusMesh.cpp](../Code/BF2/GeomMisc/DebugTorusMesh.cpp), [GeomMisc/DebugXMesh.cpp](../Code/BF2/GeomMisc/DebugXMesh.cpp), [RendDX9/RenderQueues.cpp](../Code/BF2/RendDX9/RenderQueues.cpp) |
+| [Math/PortableX87.h](../Code/BF2/Math/PortableX87.h) | [External/BFMeme/AlphaFadeEffect.cpp](../Code/BF2/External/BFMeme/AlphaFadeEffect.cpp), [External/BFMeme/CullNode.cpp](../Code/BF2/External/BFMeme/CullNode.cpp), [External/BFMeme/Data.cpp](../Code/BF2/External/BFMeme/Data.cpp), [External/BFMeme/DisableNode.cpp](../Code/BF2/External/BFMeme/DisableNode.cpp), [External/BFMeme/MovePointer.cpp](../Code/BF2/External/BFMeme/MovePointer.cpp), [External/BFMeme/Quad.cpp](../Code/BF2/External/BFMeme/Quad.cpp), [External/BFMeme/SetVariableSineAction.cpp](../Code/BF2/External/BFMeme/SetVariableSineAction.cpp), [External/BFMeme/SetVariableSoftAction.cpp](../Code/BF2/External/BFMeme/SetVariableSoftAction.cpp), [External/BFMeme/StateEffectNodes.cpp](../Code/BF2/External/BFMeme/StateEffectNodes.cpp), [External/BFMeme/TransformNode.cpp](../Code/BF2/External/BFMeme/TransformNode.cpp), [External/BFMeme/TranslateNode.cpp](../Code/BF2/External/BFMeme/TranslateNode.cpp), [Game/Objects/Base/Camera.cpp](../Code/BF2/Game/Objects/Base/Camera.cpp), [Game/Objects/Base/SimpleObject.cpp](../Code/BF2/Game/Objects/Base/SimpleObject.cpp), [Geom/BundledMesh.cpp](../Code/BF2/Geom/BundledMesh.cpp), [Geom/BundledMeshDraw.cpp](../Code/BF2/Geom/BundledMeshDraw.cpp), [Geom/BundledMeshTemplate.cpp](../Code/BF2/Geom/BundledMeshTemplate.cpp), [Geom/DecalSystem/DecalObject.cpp](../Code/BF2/Geom/DecalSystem/DecalObject.cpp), [Geom/LightmapGeneration/LightmapGeneration.cpp](../Code/BF2/Geom/LightmapGeneration/LightmapGeneration.cpp), [Geom/LightningManager.cpp](../Code/BF2/Geom/LightningManager.cpp), [Geom/MeshTemplate.cpp](../Code/BF2/Geom/MeshTemplate.cpp), [Geom/NametagManager.cpp](../Code/BF2/Geom/NametagManager.cpp), [Geom/ObjectDrawer.cpp](../Code/BF2/Geom/ObjectDrawer.cpp), [Geom/Overgrowth/OverGrowthCellRender.cpp](../Code/BF2/Geom/Overgrowth/OverGrowthCellRender.cpp), [Geom/Overgrowth/OverGrowthCells.cpp](../Code/BF2/Geom/Overgrowth/OverGrowthCells.cpp), [Geom/Overgrowth/OverGrowthRender.cpp](../Code/BF2/Geom/Overgrowth/OverGrowthRender.cpp), [Geom/ParticleSystem/ParticleSystemManager.cpp](../Code/BF2/Geom/ParticleSystem/ParticleSystemManager.cpp), [Geom/QuadPatch.cpp](../Code/BF2/Geom/QuadPatch.cpp), [Geom/Rain/RainManager.cpp](../Code/BF2/Geom/Rain/RainManager.cpp), [Geom/RoadCompiled.cpp](../Code/BF2/Geom/RoadCompiled.cpp), [Geom/RoadCompiledTemplate.cpp](../Code/BF2/Geom/RoadCompiledTemplate.cpp), [Geom/RoadEditable.cpp](../Code/BF2/Geom/RoadEditable.cpp), [Geom/SkinnedMesh.cpp](../Code/BF2/Geom/SkinnedMesh.cpp), [Geom/SkyDome.cpp](../Code/BF2/Geom/SkyDome.cpp), [Geom/StaticMesh.cpp](../Code/BF2/Geom/StaticMesh.cpp), [Geom/StaticMeshLightmapGeneration.cpp](../Code/BF2/Geom/StaticMeshLightmapGeneration.cpp), [Geom/StaticMeshMaterial.cpp](../Code/BF2/Geom/StaticMeshMaterial.cpp), [Geom/StaticMeshTemplate.cpp](../Code/BF2/Geom/StaticMeshTemplate.cpp), [Geom/SurroundingPatch.cpp](../Code/BF2/Geom/SurroundingPatch.cpp), [Geom/SurroundingPatchEditable.cpp](../Code/BF2/Geom/SurroundingPatchEditable.cpp), [Geom/TerrainDraw.cpp](../Code/BF2/Geom/TerrainDraw.cpp), [Geom/TerrainEditable.cpp](../Code/BF2/Geom/TerrainEditable.cpp), [Geom/UndergrowthSystem.cpp](../Code/BF2/Geom/UndergrowthSystem.cpp), [Geom/UndergrowthSystemRender.cpp](../Code/BF2/Geom/UndergrowthSystemRender.cpp), [Geom/XpLightManager.cpp](../Code/BF2/Geom/XpLightManager.cpp), [GeomMisc/DebugBoxMesh.cpp](../Code/BF2/GeomMisc/DebugBoxMesh.cpp), [GeomMisc/DebugCircleDrawer.cpp](../Code/BF2/GeomMisc/DebugCircleDrawer.cpp), [GeomMisc/DebugLineDrawer.cpp](../Code/BF2/GeomMisc/DebugLineDrawer.cpp), [GeomMisc/DebugPlaneMesh.cpp](../Code/BF2/GeomMisc/DebugPlaneMesh.cpp), [GeomMisc/DebugRenderer.cpp](../Code/BF2/GeomMisc/DebugRenderer.cpp), [GeomMisc/DebugSphereMesh.cpp](../Code/BF2/GeomMisc/DebugSphereMesh.cpp), [GeomMisc/EditorSpline.cpp](../Code/BF2/GeomMisc/EditorSpline.cpp), [GeomMisc/MenuRend/MemeTexture.cpp](../Code/BF2/GeomMisc/MenuRend/MemeTexture.cpp), [Math/Frustum.cpp](../Code/BF2/Math/Frustum.cpp), [Math/Mat4.cpp](../Code/BF2/Math/Mat4.cpp), [Math/Mat4Inverse.cpp](../Code/BF2/Math/Mat4Inverse.cpp), [Math/Quat.cpp](../Code/BF2/Math/Quat.cpp), [Menu/BF2HudManager.cpp](../Code/BF2/Menu/BF2HudManager.cpp), [Menu/BF2HudManagerAbilities.cpp](../Code/BF2/Menu/BF2HudManagerAbilities.cpp), [Menu/BF2HudManagerChatInput.cpp](../Code/BF2/Menu/BF2HudManagerChatInput.cpp), [Menu/BF2HudManagerInput.cpp](../Code/BF2/Menu/BF2HudManagerInput.cpp), [Menu/BF2HudManagerPointer.cpp](../Code/BF2/Menu/BF2HudManagerPointer.cpp), [Menu/BF2HudManagerProjection.cpp](../Code/BF2/Menu/BF2HudManagerProjection.cpp), [Menu/BF2HudManagerSpottedTarget.cpp](../Code/BF2/Menu/BF2HudManagerSpottedTarget.cpp), [Menu/BF2HudManagerUpdate.cpp](../Code/BF2/Menu/BF2HudManagerUpdate.cpp), [Menu/Bf2CullNode.cpp](../Code/BF2/Menu/Bf2CullNode.cpp), [Menu/Bf2TransformNode.cpp](../Code/BF2/Menu/Bf2TransformNode.cpp), [Menu/BfListBoxData.cpp](../Code/BF2/Menu/BfListBoxData.cpp), [Menu/BfNewListBoxNode.cpp](../Code/BF2/Menu/BfNewListBoxNode.cpp), [Menu/BfSliderNode.cpp](../Code/BF2/Menu/BfSliderNode.cpp), [Menu/BfTransformNode.cpp](../Code/BF2/Menu/BfTransformNode.cpp), [Menu/HudAmmo.cpp](../Code/BF2/Menu/HudAmmo.cpp), [Menu/HudCommander.cpp](../Code/BF2/Menu/HudCommander.cpp), [Menu/HudConsoleBindings.cpp](../Code/BF2/Menu/HudConsoleBindings.cpp), [Menu/HudQuestionManager.cpp](../Code/BF2/Menu/HudQuestionManager.cpp), [Menu/HudVehicleInformation.cpp](../Code/BF2/Menu/HudVehicleInformation.cpp), [RendDX9/BF2Render.cpp](../Code/BF2/RendDX9/BF2Render.cpp), [RendDX9/PostProductionFrameWork.cpp](../Code/BF2/RendDX9/PostProductionFrameWork.cpp), [RendMisc/RenderView.cpp](../Code/BF2/RendMisc/RenderView.cpp) |
 | [RendDX9/RendDX9Math.h](../Code/BF2/RendDX9/RendDX9Math.h) | [Geom/BundledMesh.cpp](../Code/BF2/Geom/BundledMesh.cpp), [Geom/BundledMeshDraw.cpp](../Code/BF2/Geom/BundledMeshDraw.cpp), [Geom/BundledMeshTemplate.cpp](../Code/BF2/Geom/BundledMeshTemplate.cpp), [Geom/DecalSystem/DecalObject.cpp](../Code/BF2/Geom/DecalSystem/DecalObject.cpp), [Geom/LightmapGeneration/LightmapGeneration.cpp](../Code/BF2/Geom/LightmapGeneration/LightmapGeneration.cpp), [Geom/LightningManager.cpp](../Code/BF2/Geom/LightningManager.cpp), [Geom/MeshTemplate.cpp](../Code/BF2/Geom/MeshTemplate.cpp), [Geom/NametagManager.cpp](../Code/BF2/Geom/NametagManager.cpp), [Geom/ObjectDrawer.cpp](../Code/BF2/Geom/ObjectDrawer.cpp), [Geom/Overgrowth/OverGrowthCellRender.cpp](../Code/BF2/Geom/Overgrowth/OverGrowthCellRender.cpp), [Geom/Overgrowth/OverGrowthCells.cpp](../Code/BF2/Geom/Overgrowth/OverGrowthCells.cpp), [Geom/Overgrowth/OverGrowthRender.cpp](../Code/BF2/Geom/Overgrowth/OverGrowthRender.cpp), [Geom/ParticleSystem/ParticleSystemManager.cpp](../Code/BF2/Geom/ParticleSystem/ParticleSystemManager.cpp), [Geom/QuadPatch.cpp](../Code/BF2/Geom/QuadPatch.cpp), [Geom/Rain/RainManager.cpp](../Code/BF2/Geom/Rain/RainManager.cpp), [Geom/RoadCompiled.cpp](../Code/BF2/Geom/RoadCompiled.cpp), [Geom/RoadCompiledTemplate.cpp](../Code/BF2/Geom/RoadCompiledTemplate.cpp), [Geom/RoadEditable.cpp](../Code/BF2/Geom/RoadEditable.cpp), [Geom/SkinnedMesh.cpp](../Code/BF2/Geom/SkinnedMesh.cpp), [Geom/SkyDome.cpp](../Code/BF2/Geom/SkyDome.cpp), [Geom/StaticMesh.cpp](../Code/BF2/Geom/StaticMesh.cpp), [Geom/StaticMeshLightmapGeneration.cpp](../Code/BF2/Geom/StaticMeshLightmapGeneration.cpp), [Geom/StaticMeshMaterial.cpp](../Code/BF2/Geom/StaticMeshMaterial.cpp), [Geom/StaticMeshTemplate.cpp](../Code/BF2/Geom/StaticMeshTemplate.cpp), [Geom/SurroundingPatch.cpp](../Code/BF2/Geom/SurroundingPatch.cpp), [Geom/SurroundingPatchEditable.cpp](../Code/BF2/Geom/SurroundingPatchEditable.cpp), [Geom/TerrainDraw.cpp](../Code/BF2/Geom/TerrainDraw.cpp), [Geom/TerrainEditable.cpp](../Code/BF2/Geom/TerrainEditable.cpp), [Geom/UndergrowthSystemRender.cpp](../Code/BF2/Geom/UndergrowthSystemRender.cpp), [Geom/XpLightManager.cpp](../Code/BF2/Geom/XpLightManager.cpp), [GeomMisc/DebugBoxMesh.cpp](../Code/BF2/GeomMisc/DebugBoxMesh.cpp), [GeomMisc/DebugCircleDrawer.cpp](../Code/BF2/GeomMisc/DebugCircleDrawer.cpp), [GeomMisc/DebugLineDrawer.cpp](../Code/BF2/GeomMisc/DebugLineDrawer.cpp), [GeomMisc/DebugPlaneMesh.cpp](../Code/BF2/GeomMisc/DebugPlaneMesh.cpp), [GeomMisc/DebugRenderer.cpp](../Code/BF2/GeomMisc/DebugRenderer.cpp), [GeomMisc/DebugSphereMesh.cpp](../Code/BF2/GeomMisc/DebugSphereMesh.cpp), [GeomMisc/EditorSpline.cpp](../Code/BF2/GeomMisc/EditorSpline.cpp), [RendDX9/BF2Render.cpp](../Code/BF2/RendDX9/BF2Render.cpp), [RendMisc/RenderView.cpp](../Code/BF2/RendMisc/RenderView.cpp) |
 
 <!-- END GENERATED NUMERIC CATALOG -->

@@ -421,7 +421,7 @@ build tree, and can be mixed only with each other.
   `RendDX9.dll` with a system error.
 - **AI.** The native `aidll.dll` builds with the client and dedicated server and is packaged
   with both. It shares the host's native ABI; retail x86 AI DLLs cannot be used.
-  Windows compilation, exports, strict linking and bot execution await coordinator validation.
+  Windows compilation, exports, strict linking and bot execution await validation.
 - **Floating point (MSVC).** Recovered x87 inline assembly keeps its x86 body; the x64 arms use SSE2
   with binary32 intermediates through `BF2X87_CLIENT_FLOAT`, like every client except
   MSVC x86. This follows the 24-bit precision Direct3D selects on a device thread without
@@ -560,12 +560,15 @@ selected.
 With the fallback:
 
 - **Import library.** `d3dx9_25.lib` is generated with `lib /def /machine:<arch>` from
-  `Code/RendDX9Abi/D3dx9_25.def`. The `.def` lists the 37 names the rebuilt images call,
+  `Code/RendDX9Abi/D3dx9_25.def`. The `.def` lists the names the rebuilt images call,
   without ordinals. The x86 and x64 DLLs export the same 323 names, but four names have
   different ordinals on x64. On x86 the D3DX functions are `__stdcall`, so callers reference
   `_Name@bytes` while the DLL exports `Name`. `lib.exe` cannot produce that pairing, so
   `Code/RendDX9Abi/D3dx9Fallback.h` maps each decorated name onto the library's plain one with
   `/alternatename`. If a byte count is wrong, the link fails.
+  Light perspective uses `D3DXMatrixPerspectiveFovLH` on both Windows architectures,
+  including this no-SDK path; its accepted library difference is recorded in
+  [Native client numerics](native-client-numerics.md#windows-light-perspective-library).
 - **Declarations.** `<d3dx9.h>` resolves to `Code/RendDX9Abi/D3dxFallbackInclude/d3dx9.h`. That
   header places the renderer's D3DX subset (`Code/BF2/Platform/Gfx/D3DX9Subset.h`, shared with
   the macOS build) on top of the Windows SDK's `<d3d9.h>`. `D3dx9Sdk.h` is unchanged: the subset
@@ -736,11 +739,11 @@ The option:
 - The path is one value after the option. On macOS and Linux, pass the option and the path as
   two separate arguments; the entry point joins the arguments and puts double quotes around an
   argument that contains a space or tab, for example
-  `+onlineProviderConfig "/Users/Jane/Library/Application Support/OpenBF2/Setup/Provider-BF2Hub.json"`.
+  `+onlineProviderConfig "$HOME/Library/Application Support/OpenBF2/Setup/Provider-BF2Hub.json"`.
   The Windows dedicated server joins its arguments the same way. The Windows client receives the
   raw command line, so the launcher must put the path in double quotes when it contains white
   space:
-  `+onlineProviderConfig "C:\Users\Jane Doe\AppData\Local\OpenBF2\Setup\Provider-BF2Hub.json"`.
+  In PowerShell: `+onlineProviderConfig "$env:LOCALAPPDATA\OpenBF2\Setup\Provider-BF2Hub.json"`.
   Option and path joined into one argument do not work (the entry point would quote both
   together, and the parser would read a wrong path).
 - Limits of the command-line parser, which reads every option value: the path must not contain

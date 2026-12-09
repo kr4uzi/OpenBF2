@@ -4,6 +4,8 @@
 #include <iostream>
 
 #include "Mat4.h"
+#include "MatrixArithmetic.h"
+#include "PortableX87.h"
 
 #include <cfloat>
 #include <istream>      // the console Mat4 text form
@@ -12,6 +14,21 @@
 
 namespace dice {
 namespace hfe {
+
+namespace {
+// BF2.exe 0x006D9990/0x006D9A20/0x006D9AB0/0x006DA3D0;
+// RendDX9 0x10077DA0/0x10077E30/0x10077EC0/0x10078730/0x10078C80.
+// FSINCOS consumes stored radians and stores both results to float.
+void matrixSineCosine(float radians, float& sine, float& cosine)
+{
+#if !DEDICATED || defined(_MSC_VER)
+    bf2x87::trig(radians, sine, cosine);
+#else
+    sine = sinf(radians);
+    cosine = cosf(radians);
+#endif
+}
+}
 
 // ELF 0x499440.
 // BF2Audio.dll 0x1000F410.
@@ -40,6 +57,7 @@ const Mat4& Mat4::getIdentity()
 Mat4 Mat4::operator*(const Mat4& rhs) const
 {
     Mat4 result;
+#if DEDICATED && !defined(_MSC_VER)
     for (int row = 0; row != 4; ++row)
     {
         for (int column = 0; column != 4; ++column)
@@ -51,6 +69,9 @@ Mat4 Mat4::operator*(const Mat4& rhs) const
                 m[row * 4 + 3] * rhs.m[12 + column];
         }
     }
+#else
+    matrixarith::returned4(result.m, m, rhs.m);
+#endif
     return result;
 }
 
@@ -59,6 +80,7 @@ Mat4 Mat4::operator*(const Mat4& rhs) const
 // BF2Audio.dll 0x1000DB80.
 void Mat4::fullMult(const Mat4& lhs, const Mat4& rhs)
 {
+#if DEDICATED && !defined(_MSC_VER)
     for (int column = 0; column < 4; ++column)
     {
         for (int row = 0; row < 4; ++row)
@@ -70,12 +92,16 @@ void Mat4::fullMult(const Mat4& lhs, const Mat4& rhs)
                 lhs.m[row * 4 + 3] * rhs.m[12 + column];
         }
     }
+#else
+    matrixarith::full4(m, lhs.m, rhs.m);
+#endif
 }
 
 // ELF 0x499910.
 // BF2Audio.dll 0x1000DDA0.
 void Mat4::mult(const Mat4& lhs, const Mat4& rhs)
 {
+#if DEDICATED && !defined(_MSC_VER)
     // Unlike operator*, this is the engine's affine fast path: the final column is restored to
     // (0,0,0,1), and only the right-hand translation is added to the transformed left-hand one.
     m[0]  = lhs.m[0]  * rhs.m[0] + lhs.m[1]  * rhs.m[4] + lhs.m[2]  * rhs.m[8];
@@ -95,11 +121,15 @@ void Mat4::mult(const Mat4& lhs, const Mat4& rhs)
 
     m[3] = m[7] = m[11] = 0.0f;
     m[15] = 1.0f;
+#else
+    matrixarith::affine4(m, lhs.m, rhs.m, false);
+#endif
 }
 
 // ELF 0x499220.
 void Mat4::setInverse(const Mat4& source)
 {
+#if DEDICATED && !defined(_MSC_VER)
     // BF2's ordinary transform inverse assumes an orthonormal 3x3 rotation.  A separate
     // fullInvert helper serves general matrices in the shipped Math translation unit.
     m[0] = source.m[0];
@@ -124,6 +154,17 @@ void Mat4::setInverse(const Mat4& source)
               source.m[9] * source.m[13] +
               source.m[10] * source.m[14]);
     m[15] = 1.0f;
+#else
+    // BF2.exe 0x006D9570; RendDX9 0x10077980. Translation reads the rotation just stored.
+    m[0] = source.m[0]; m[1] = source.m[4]; m[2] = source.m[8];
+    m[4] = source.m[1]; m[5] = source.m[5]; m[6] = source.m[9];
+    m[8] = source.m[2]; m[9] = source.m[6]; m[10] = source.m[10];
+    m[12] = -((source.m[12] * m[0] + m[4] * source.m[13]) + source.m[14] * m[8]);
+    m[13] = -((source.m[14] * m[9] + m[5] * source.m[13]) + source.m[12] * m[1]);
+    m[14] = -((source.m[14] * m[10] + source.m[13] * m[6]) + source.m[12] * m[2]);
+    m[11] = m[7] = m[3] = 0.0f;
+    m[15] = 1.0f;
+#endif
 }
 
 // ELF 0x4990D0; bf2 0x83B57B0. Reload factors for each sequential store, including aliases.
@@ -194,8 +235,8 @@ int calcProjectionMatrix(Mat4& m, float fov, float aspectScale,
         return -20000;
 
     const float halfAngle = fov * 0.5f;
-    const float sine = sinf(halfAngle);
-    const float cosine = cosf(halfAngle);
+    float sine, cosine;
+    matrixSineCosine(halfAngle, sine, cosine);
     const float cotangent = cosine / sine;
     const float depth = farDistance / distance;
     const float x = cotangent * aspectScale;
@@ -262,6 +303,7 @@ Rotation3 identityRotation()
 Rotation3 multiply(const Rotation3& lhs, const Rotation3& rhs)
 {
     Rotation3 result;
+#if DEDICATED && !defined(_MSC_VER)
     for (int row = 0; row != 3; ++row)
     {
         for (int column = 0; column != 3; ++column)
@@ -272,6 +314,10 @@ Rotation3 multiply(const Rotation3& lhs, const Rotation3& rhs)
                 lhs.m[row * 3 + 2] * rhs.m[2 * 3 + column];
         }
     }
+#else
+    // BF2.exe 0x006DA3D0 and RendDX9 0x10078730 compose through the by-value Mat3 product.
+    matrixarith::full3(result.m, lhs.m, rhs.m, true);
+#endif
     return result;
 }
 
@@ -303,8 +349,8 @@ void setRotationZXY(Mat4& matrix, float zDegrees, float xDegrees, float yDegrees
     if (zDegrees != 0.0f)
     {
         const float radians = zDegrees * s_degreesToRadians;
-        const float sine = sinf(radians);
-        const float cosine = cosf(radians);
+        float sine, cosine;
+        matrixSineCosine(radians, sine, cosine);
         rotateZ.m[0] = cosine;
         rotateZ.m[1] = -sine;
         rotateZ.m[3] = sine;
@@ -315,8 +361,8 @@ void setRotationZXY(Mat4& matrix, float zDegrees, float xDegrees, float yDegrees
     if (xDegrees != 0.0f)
     {
         const float radians = xDegrees * s_degreesToRadians;
-        const float sine = sinf(radians);
-        const float cosine = cosf(radians);
+        float sine, cosine;
+        matrixSineCosine(radians, sine, cosine);
         rotateX.m[4] = cosine;
         rotateX.m[5] = -sine;
         rotateX.m[7] = sine;
@@ -327,8 +373,8 @@ void setRotationZXY(Mat4& matrix, float zDegrees, float xDegrees, float yDegrees
     if (yDegrees != 0.0f)
     {
         const float radians = yDegrees * s_degreesToRadians;
-        const float sine = sinf(radians);
-        const float cosine = cosf(radians);
+        float sine, cosine;
+        matrixSineCosine(radians, sine, cosine);
         rotateY.m[0] = cosine;
         rotateY.m[2] = sine;
         rotateY.m[6] = -sine;
@@ -389,7 +435,12 @@ void getRotationZXY(const Mat4& matrix, float& zDegrees, float& xDegrees, float&
     zDegrees = hasDirection(matrix.m[1], matrix.m[5])
         ? atan2f(-matrix.m[1], matrix.m[5]) * s_radiansToDegrees
         : 0.0f;
+#if !DEDICATED
+    // BF2.exe 0x006D9BC5: _CIasin remains unstored through the degree multiply.
+    xDegrees = bf2x87::store(bf2x87::mul(bf2x87::runtimeArcSine(clampUnit(sineX)), s_radiansToDegrees));
+#else
     xDegrees = asinf(clampUnit(sineX)) * s_radiansToDegrees;
+#endif
     yDegrees = hasDirection(matrix.m[8], matrix.m[10])
         ? atan2f(-matrix.m[8], matrix.m[10]) * s_radiansToDegrees
         : 0.0f;
@@ -405,8 +456,8 @@ void setRotateXDeg(Mat4& m, float degrees)
     m = Mat4::getIdentity();
 
     const float radians = degrees * s_degreesToRadians;
-    const float sine = sinf(radians);
-    const float cosine = cosf(radians);
+    float sine, cosine;
+    matrixSineCosine(radians, sine, cosine);
 
     m.m[5] = cosine;
     m.m[6] = sine;
@@ -424,8 +475,8 @@ void setRotateYDeg(Mat4& m, float degrees)
     m = Mat4::getIdentity();
 
     const float radians = degrees * s_degreesToRadians;
-    const float sine = sinf(radians);
-    const float cosine = cosf(radians);
+    float sine, cosine;
+    matrixSineCosine(radians, sine, cosine);
 
     m.m[0] = cosine;
     m.m[2] = -sine;
@@ -441,8 +492,8 @@ void setRotateZDeg(Mat4& m, float degrees)
     m = Mat4::getIdentity();
 
     const float radians = degrees * s_degreesToRadians;
-    const float sine = sinf(radians);
-    const float cosine = cosf(radians);
+    float sine, cosine;
+    matrixSineCosine(radians, sine, cosine);
 
     m.m[0] = cosine;
     m.m[1] = -sine;
@@ -456,6 +507,7 @@ void setRotateZDeg(Mat4& m, float degrees)
 // BF2Audio.dll 0x1000E300.
 void Mat4::rotMult(const Mat4& lhs, const Mat4& rhs)
 {
+#if DEDICATED && !defined(_MSC_VER)
     for (int row = 0; row < 3; ++row)
     {
         for (int col = 0; col < 3; ++col)
@@ -465,6 +517,9 @@ void Mat4::rotMult(const Mat4& lhs, const Mat4& rhs)
                              + lhs.m[row * 4 + 2] * rhs.m[2 * 4 + col];
         }
     }
+#else
+    matrixarith::affine4(m, lhs.m, rhs.m, true);
+#endif
 }
 
 // The change-of-basis rotation about an arbitrary line - see the header for the

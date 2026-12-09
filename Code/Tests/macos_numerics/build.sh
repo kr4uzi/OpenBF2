@@ -53,6 +53,6 @@ compile_numeric x86_64 "$numeric_out/portable_x87_float" 0 \
 cp Code/Tests/macos_numerics/run.sh "$numeric_bundle/run.sh"
 chmod +x "$numeric_bundle/run.sh"
 printf '%s\n' 'Copy this entire numerics directory to the M2 and run: sh run.sh' \
-    'No CLT, game content, network, or server required. Return results.txt to the coordinator.' \
+    'No CLT, game content, network, or server required. Return results.txt to the owner.' \
     > "$numeric_bundle/README.txt"
 file "$numeric_bundle/numerics" "$numeric_bundle/portable_x87" "$numeric_bundle/bitstream_numeric"

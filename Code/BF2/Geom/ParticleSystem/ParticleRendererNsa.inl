@@ -101,8 +101,7 @@ static void psmUpdateNsaDrawState(unsigned char* renderer, unsigned char* partic
         }
         else rotation = 0;
     }
-    else rotation = static_cast<float>(std::fmod(static_cast<double>(dt)
-        * psmDrawField<float>(particle, 0x84) + rotation, 6.283185482025146));
+    else rotation = bf2x87::advancePhase(dt, psmDrawField<float>(particle, 0x84), rotation);
     psmNsaPackRotation(rotation, psmDrawField<short>(particle, 0x1C), psmDrawField<short>(particle, 0x1E));
     if (descriptor[0xA0])
     {

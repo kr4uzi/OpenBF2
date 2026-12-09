@@ -17,9 +17,7 @@
 #include "../../Platform/X87Compat.h" // [CHOSEN, not recovered] x87 conversion results, including invalid inputs.
 #endif
 #include "ParticleSystemManager.h"
-#if !defined(_MSC_VER) || !defined(_M_IX86)
 #include "../../Math/PortableX87.h"
-#endif
 #include "../XpLightManager.h"
 #include "../StaticMesh.h"
 #include "../HemiMapManager/HemiMapManager.h"
@@ -808,27 +806,14 @@ bool psmCreateTrailSide(unsigned char* renderer, unsigned int sides)
             233, "") << "Failed to craete originalVertices";
         return false;
     }
-#if (defined(__APPLE__) || defined(BF2_NATIVE_X87))
-    // [CHOSEN, not recovered] Preserve the x87 division and live cosine argument.
-    const float step = bf2x87::store(bf2x87::wide(360.0f) / bf2x87::wide(2u * sides));
-#else
-    const float step = static_cast<float>(360.0 / static_cast<double>(2u * sides));
-#endif
+    const float step = bf2x87::store(bf2x87::div(360.0f, bf2x87::wideExact(2u * sides)));
     for (unsigned int side = 0; side < sides; ++side)
     {
-#if (defined(__APPLE__) || defined(BF2_NATIVE_X87))
-        const bf2x87::Real angle = (bf2x87::wide(side) * bf2x87::wide(step) + bf2x87::wide(step)) *
-            bf2x87::wide(0.01745329238474369049f);
-        const float sine = bf2x87::store(bf2x87::sinValue(bf2x87::wide(bf2x87::store(angle))));
-        const float cosine = bf2x87::store(bf2x87::cosValue(angle));
-#else
-        const double angle = (static_cast<double>(side) * step + step) *
-                             static_cast<double>(0.01745329238474369049f);
-        // The PE rounds the sin argument through a float local, while cos consumes the
-        // retained x87 intermediate. Keep that otherwise surprising asymmetry.
-        const float sine = static_cast<float>(std::sin(static_cast<float>(angle)));
-        const float cosine = static_cast<float>(std::cos(angle));
-#endif
+        // PE 0x10172C70..0x10172C93: cosine retains the angle; sine reloads its float store.
+        const bf2x87::Real angle = bf2x87::mul(
+            bf2x87::add(bf2x87::mul(bf2x87::wideExact(side), step), step), 0.01745329238474369049f);
+        const float cosine = bf2x87::store(bf2x87::cosineOperand(angle));
+        const float sine = bf2x87::store(bf2x87::sineOperand(bf2x87::wide(bf2x87::store(angle))));
         vertices[side * 2u] = Vec3{ cosine, sine, 0.0f };
         vertices[side * 2u + 1u] = Vec3{ cosine, sine, 0.0f };
     }

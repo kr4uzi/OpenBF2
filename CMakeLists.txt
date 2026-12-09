@@ -2544,12 +2544,43 @@ add_executable(bf2_terrain_shader_source_check EXCLUDE_FROM_ALL
 bf2_configure_cpp_target(bf2_terrain_shader_source_check)
 bf2_set_platform_compat(bf2_terrain_shader_source_check)
 bf2_set_image(bf2_terrain_shader_source_check 0)
+if(WIN32)
+    target_include_directories(bf2_terrain_shader_source_check PRIVATE Code/RendDX9Abi/D3dxFallbackInclude)
+else()
+    target_include_directories(bf2_terrain_shader_source_check PRIVATE
+        "${BF2_ROOT}/Platform/Gfx/MacInclude" "${BF2_ROOT}/Platform/Gfx/Include")
+endif()
 if(APPLE OR BF2_LINUX_CLIENT)
     target_compile_definitions(bf2_terrain_shader_source_check PRIVATE BF2_SHADER_SOURCE_CACHE_CHECK=1)
     target_link_libraries(bf2_terrain_shader_source_check PRIVATE bf2_fx_runtime)
 endif()
 if(BUILD_TESTING)
     add_test(NAME bf2_terrain_shader_source_check COMMAND bf2_terrain_shader_source_check)
+    set(BF2_BASE_SHADER_ARCHIVE "" CACHE FILEPATH "Read-only base-game Shaders_client.zip for source checks")
+    set(BF2_SPECIAL_FORCES_SHADER_ARCHIVE "" CACHE FILEPATH "Read-only Special Forces Shaders_client.zip for source checks")
+    find_package(Python3 QUIET COMPONENTS Interpreter)
+    if(Python3_Interpreter_FOUND)
+        add_test(NAME bf2_terrain_shader_archive_check COMMAND "${Python3_EXECUTABLE}"
+            "${CMAKE_SOURCE_DIR}/Code/Tests/terrain_shader_source.py" "${CMAKE_BINARY_DIR}"
+            --executable $<TARGET_FILE:bf2_terrain_shader_source_check>
+            --base-shaders "${BF2_BASE_SHADER_ARCHIVE}"
+            --special-forces-shaders "${BF2_SPECIAL_FORCES_SHADER_ARCHIVE}")
+        set_tests_properties(bf2_terrain_shader_archive_check PROPERTIES SKIP_RETURN_CODE 77)
+    endif()
+endif()
+
+if(WIN32)
+    # [TEMP] Real D3DX compiler with the production source/include preparation, without a device.
+    add_executable(bf2_terrain_pair_d3dx_check EXCLUDE_FROM_ALL Code/Tests/terrain_pair_d3dx.cpp)
+    bf2_configure_cpp_target(bf2_terrain_pair_d3dx_check)
+    bf2_set_platform_compat(bf2_terrain_pair_d3dx_check)
+    bf2_set_image(bf2_terrain_pair_d3dx_check 0)
+    target_include_directories(bf2_terrain_pair_d3dx_check PRIVATE Code/RendDX9Abi/D3dxFallbackInclude)
+    set(BF2_TERRAIN_SHADER_ROOT "" CACHE PATH "Extracted mods/bf2/Shaders and mods/xpack/Shaders for D3DX checks")
+    if(BUILD_TESTING)
+        add_test(NAME bf2_terrain_pair_d3dx_check COMMAND bf2_terrain_pair_d3dx_check "${BF2_TERRAIN_SHADER_ROOT}")
+        set_tests_properties(bf2_terrain_pair_d3dx_check PROPERTIES SKIP_RETURN_CODE 77)
+    endif()
 endif()
 
 # [TEMP] Issue #33: content-free policy checks, with no renderer or gameplay claim.
@@ -2622,6 +2653,43 @@ foreach(bf2_degree_arm IN LISTS bf2_degree_check_arms)
         add_test(NAME ${bf2_degree_target} COMMAND ${bf2_degree_target})
     endif()
 endforeach()
+
+# [TEMP] [CHOSEN, not recovered] Native binary32-client instruction-order checks, without a device.
+# MSVC x86 runs the same cases at PC24, through its native inline instructions.
+if(NOT MSVC OR CMAKE_SIZEOF_VOID_P EQUAL 8 OR CMAKE_SIZEOF_VOID_P EQUAL 4)
+    add_executable(bf2_render_arithmetic_check EXCLUDE_FROM_ALL
+        Code/Tests/render_arithmetic.cpp
+        "${BF2_ROOT}/Math/Quat.cpp"
+        "${BF2_ROOT}/Math/Mat4.cpp"
+        "${BF2_ROOT}/Math/Mat3.cpp"
+        "${BF2_ROOT}/Math/Vec3.cpp")
+    bf2_configure_cpp_target(bf2_render_arithmetic_check)
+    bf2_set_platform_compat(bf2_render_arithmetic_check)
+    bf2_set_image(bf2_render_arithmetic_check 0)
+    if(MSVC AND CMAKE_SIZEOF_VOID_P EQUAL 8)
+        enable_language(ASM_MASM)
+        add_library(bf2_render_x87 OBJECT EXCLUDE_FROM_ALL "${BF2_ROOT}/Platform/X87Projection_x64.asm")
+        target_compile_definitions(bf2_render_x87 PRIVATE DEDICATED=0)
+        target_sources(bf2_render_arithmetic_check PRIVATE $<TARGET_OBJECTS:bf2_render_x87>)
+        add_library(bf2_render_arithmetic_oracle OBJECT EXCLUDE_FROM_ALL
+            Code/Tests/render_arithmetic_oracle_x64.asm)
+        target_compile_definitions(bf2_render_arithmetic_oracle PRIVATE DEDICATED=0)
+        target_sources(bf2_render_arithmetic_check PRIVATE $<TARGET_OBJECTS:bf2_render_arithmetic_oracle>)
+        add_executable(bf2_d3dx_perspective_compare EXCLUDE_FROM_ALL
+            Code/Tests/d3dx_perspective_compare.cpp $<TARGET_OBJECTS:bf2_render_arithmetic_oracle>)
+        bf2_configure_cpp_target(bf2_d3dx_perspective_compare)
+        bf2_set_platform_compat(bf2_d3dx_perspective_compare)
+        bf2_set_image(bf2_d3dx_perspective_compare 0)
+        set(BF2_D3DX_PERSPECTIVE_DLL "" CACHE FILEPATH "The client's x64 D3DX DLL for perspective measurements")
+        if(BUILD_TESTING)
+            add_test(NAME bf2_d3dx_perspective_compare COMMAND bf2_d3dx_perspective_compare "${BF2_D3DX_PERSPECTIVE_DLL}")
+            set_tests_properties(bf2_d3dx_perspective_compare PROPERTIES SKIP_RETURN_CODE 77)
+        endif()
+    endif()
+    if(BUILD_TESTING)
+        add_test(NAME bf2_render_arithmetic_check COMMAND bf2_render_arithmetic_check)
+    endif()
+endif()
 
 # [TEMP] [CHOSEN, not recovered] Content-free check of the anti-aliasing apply rule
 # (RendMisc/AntialiasingPolicy.h, issue #60): no renderer, profile or settings repository.
@@ -3589,6 +3657,9 @@ endforeach()
 if(NOT MSVC OR CMAKE_SIZEOF_VOID_P EQUAL 8)
     add_executable(bf2_portable_x87_client_check EXCLUDE_FROM_ALL
         Code/Tests/portable_x87.cpp "${BF2_ROOT}/Math/Mat4Inverse.cpp")
+    if(MSVC AND CMAKE_SIZEOF_VOID_P EQUAL 8)
+        target_sources(bf2_portable_x87_client_check PRIVATE $<TARGET_OBJECTS:bf2_render_x87>)
+    endif()
     add_executable(bf2_bitstream_numeric_client_check EXCLUDE_FROM_ALL
         Code/Tests/macos_bitstream_numeric.cpp "${BF2_ROOT}/IO/BitStream.cpp"
         "${BF2_ROOT}/Core/Debug.cpp" "${BF2_ROOT}/Core/StringUtil.cpp")

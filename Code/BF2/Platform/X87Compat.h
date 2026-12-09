@@ -28,8 +28,9 @@
 // binary128, which retains bits x87 discards. BF2X87_CLIENT_EXACT_EXTENDED opts a client into
 // that same extended selection. BF2_TEST_SOFT_EXTENDED forces software extended, and
 // BF2_TEST_CLIENT_FLOAT forces binary32 on any host. MSVC x64 clients use this same
-// binary32 arm. MSVC x86 keeps inline x87 at the active control-word precision and
-// binary64 long double in C++ fallbacks; changing that legacy path is outside this policy.
+// binary32 arm. MSVC x86 keeps inline x87 at the active control-word precision, including
+// the client add/sub/mul/div/root adapters. Its binary64 long double is a carrier for their
+// rounded results; direct C++ expressions outside those adapters retain their legacy behavior.
 // MSVC dedicated/AI and explicit extended opt-in retain binary64 long double (MSVC has
 // no extended long double); their selection is unchanged. Software extended is unsupported
 // on plain MSVC. Explicit extended opt-in must also leave BF2_NATIVE_X87 undefined there.
@@ -62,6 +63,11 @@
 #error "MSVC native clients require BF2X87_CLIENT_FLOAT and BF2_NATIVE_X87; force-include Core/BuildConfig.h"
 #endif
 namespace bf2x87 {
+// [CHOSEN, not recovered] Native ABI entry for the x64 compiler, which has no inline x87.
+#if defined(_MSC_VER) && defined(_M_X64)
+extern "C" void bf2_x87_perspective_scales(float fov, float aspect, float* x, float* y);
+extern "C" float bf2_x87_cotangent(float angle);
+#endif
 #if defined(BF2X87_CLIENT_FLOAT)
 // Real is binary32; the operations take binary64 operands (Operand), which hold every float,
 // int32 and double load exactly (int64 up to 2^53), and round their result once to binary32. For binary32 operands
@@ -94,7 +100,20 @@ using Real = long double;
 inline bool isNaN(Real value) { return std::isnan(value); }
 inline bool isFinite(Real value) { return (std::isfinite)(value); } // (): tu_math.h defines an isfinite macro
 inline Real abs(Real value) { return std::fabs(value); }
+#if defined(_MSC_VER) && defined(_M_IX86) && defined(DEDICATED) && !DEDICATED
+inline Real squareRoot(Real value)
+{
+    Real result;
+    __asm {
+        fld value
+        fsqrt
+        fstp result
+    }
+    return result;
+}
+#else
 inline Real squareRoot(Real value) { return std::sqrt(value); }
+#endif
 inline Real sinValue(Real value) { return std::sin(value); }
 inline Real cosValue(Real value) { return std::cos(value); }
 inline Real atanValue(Real a, Real b) { return std::atan2(a,b); }
@@ -172,13 +191,148 @@ inline Real sub(Real a, Real b) { return a - b; }
 inline Real mul(Real a, Real b) { return a * b; }
 inline Real div(Real a, Real b) { return a / b; }
 #else
+#if defined(_MSC_VER) && defined(_M_IX86) && defined(DEDICATED) && !DEDICATED
+// MSVC x86's Real is a binary64 carrier. Retain the original arithmetic instructions
+// at the caller's precision control instead of allowing SSE2 binary64 operations.
+inline Real add(Real a, Real b)
+{
+    Real r;
+    __asm {
+        fld a
+        fadd b
+        fstp r
+    }
+    return r;
+}
+inline Real sub(Real a, Real b)
+{
+    Real r;
+    __asm {
+        fld a
+        fsub b
+        fstp r
+    }
+    return r;
+}
+inline Real mul(Real a, Real b)
+{
+    Real r;
+    __asm {
+        fld a
+        fmul b
+        fstp r
+    }
+    return r;
+}
+inline Real div(Real a, Real b)
+{
+    Real r;
+    __asm {
+        fld a
+        fdiv b
+        fstp r
+    }
+    return r;
+}
+#else
 inline Real add(Real a, Real b) { volatile Real r = a + b; return r; }
 inline Real sub(Real a, Real b) { volatile Real r = a - b; return r; }
 inline Real mul(Real a, Real b) { volatile Real r = a * b; return r; }
 inline Real div(Real a, Real b) { volatile Real r = a / b; return r; }
 #endif
+#endif
 inline float store(Real value) { volatile float r = static_cast<float>(value); return r; }
 inline double storeDouble(Real value) { volatile double r = static_cast<double>(value); return r; }
+#endif
+
+// RendDX9 0x101C291B..0x101C2937: FPTAN keeps an extended transcendental result;
+// FDIVR rounds the cotangent before the aspect multiply. Do not round the tangent first.
+inline void perspectiveScales(float fov, float aspect, float& x, float& y)
+{
+#if defined(_MSC_VER) && defined(_M_X64) && defined(BF2X87_CLIENT_FLOAT)
+    bf2_x87_perspective_scales(fov, aspect, &x, &y);
+#elif defined(_MSC_VER) && defined(_M_IX86)
+    const float half = 0.5f, one = 1.0f;
+    float* px = &x;
+    float* py = &y;
+    __asm {
+        fld fov
+        fmul half
+        fptan
+        fstp st(0)
+        fdivr one
+        fld st(0)
+        fmul aspect
+        mov eax, px
+        fstp dword ptr [eax]
+        mov eax, py
+        fstp dword ptr [eax]
+    }
+#elif defined(__i386__) || defined(__x86_64__)
+    // [CHOSEN, not recovered] The native client has no D3D control-word setup on POSIX.
+    // Apply its binary32 policy locally and restore the caller's precision and rounding mode.
+    unsigned short saved, control;
+    __asm__ volatile("fnstcw %0" : "=m"(saved));
+    control = saved;
+#if defined(BF2X87_CLIENT_FLOAT)
+    control = static_cast<unsigned short>(control & ~0x0300u);
+#endif
+    const float half = 0.5f, one = 1.0f;
+    __asm__ volatile(
+        "fldcw %[control]\n\t"
+        "flds %[fov]\n\tfmuls %[half]\n\tfptan\n\tfstp %%st(0)\n\t"
+        "fdivrs %[one]\n\tfld %%st(0)\n\tfmuls %[aspect]\n\t"
+        "fstps %[x]\n\tfstps %[y]\n\tfldcw %[saved]"
+        : [x] "=m"(x), [y] "=m"(y)
+        : [fov] "m"(fov), [half] "m"(half), [one] "m"(one), [aspect] "m"(aspect),
+          [control] "m"(control), [saved] "m"(saved)
+        : "st", "st(1)");
+#else
+    // [CHOSEN, not recovered] Non-x87 hosts approximate FPTAN with binary64 libm.
+    // The transcendental stays binary64 until the first policy-rounded division.
+    const double tangent = std::tan(static_cast<double>(mul(wide(fov), wide(0.5f))));
+    const Real cotangent = div(wide(1.0f), wideExact(tangent));
+    x = store(mul(cotangent, wide(aspect)));
+    y = store(cotangent);
+#endif
+}
+
+#if defined(BF2X87_CLIENT_FLOAT) || (defined(_MSC_VER) && defined(_M_IX86) && defined(DEDICATED) && !DEDICATED)
+// RendDX9 0x101C2545..0x101C2563: the cosine and sine are divided before rounding.
+inline float cotangentFromSinCos(float angle)
+{
+#if defined(_MSC_VER) && defined(_M_X64)
+    return bf2_x87_cotangent(angle);
+#elif defined(_MSC_VER) && defined(_M_IX86)
+    float result;
+    __asm {
+        fld angle
+        fcos
+        fld angle
+        fsin
+        fdivp st(1), st(0)
+        fstp result
+    }
+    return result;
+#elif defined(__i386__) || defined(__x86_64__)
+    // [CHOSEN, not recovered] Apply the client precision policy locally on POSIX.
+    unsigned short saved, control;
+    float result;
+    __asm__ volatile("fnstcw %0" : "=m"(saved));
+    control = static_cast<unsigned short>(saved & ~0x0300u);
+    __asm__ volatile(
+        "fldcw %[control]\n\tflds %[angle]\n\tfcos\n\t"
+        "flds %[angle]\n\tfsin\n\tfdivrp %%st, %%st(1)\n\t"
+        "fstps %[result]\n\tfldcw %[saved]"
+        : [result] "=m"(result)
+        : [angle] "m"(angle), [control] "m"(control), [saved] "m"(saved)
+        : "st", "st(1)");
+    return result;
+#else
+    // [CHOSEN, not recovered] Non-x87 hosts retain the libm results in binary64 until FDIV.
+    return div(std::cos(static_cast<double>(angle)), std::sin(static_cast<double>(angle)));
+#endif
+}
 #endif
 
 // FCOM/FTST signal invalid for quiet NaNs too; the status is unordered.

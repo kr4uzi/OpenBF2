@@ -1,5 +1,6 @@
 // FILE symbol: Mat3.cpp; Math directory placement is [INFERRED].
 #include "Mat3.h"
+#include "MatrixArithmetic.h"
 
 // static init: ELF 0x498CA0 (__tcf_0 0x498D00, _GLOBAL__I 0x498D30): iostream Init only.
 #include <iostream>
@@ -46,11 +47,15 @@ Mat3& Mat3::mult(const Mat3& lhs, const Mat3& rhs)
 // BF2Audio.dll 0x1000D340.
 Mat3& Mat3::fullMult(const Mat3& lhs, const Mat3& rhs)
 {
+#if DEDICATED && !defined(_MSC_VER)
     for (int column = 0; column < 3; ++column)
         for (int row = 0; row < 3; ++row)
             m[row * 3 + column] = rhs.m[column] * lhs.m[row * 3]
                                + rhs.m[3 + column] * lhs.m[row * 3 + 1]
                                + rhs.m[6 + column] * lhs.m[row * 3 + 2];
+#else
+    matrixarith::full3(m, lhs.m, rhs.m, false);
+#endif
     return *this;
 }
 
@@ -70,11 +75,15 @@ Mat3& Mat3::rotMult(const Mat3& lhs, const Mat3& rhs)
 Mat3 Mat3::operator*(const Mat3& rhs) const
 {
     Mat3 result = {};
+#if DEDICATED && !defined(_MSC_VER)
     for (int row = 0; row < 3; ++row)
         for (int column = 0; column < 3; ++column)
             result.m[row * 3 + column] = rhs.m[column] * m[row * 3]
                                       + rhs.m[3 + column] * m[row * 3 + 1]
                                       + rhs.m[6 + column] * m[row * 3 + 2];
+#else
+    matrixarith::full3(result.m, m, rhs.m, true);
+#endif
     return result;
 }
 

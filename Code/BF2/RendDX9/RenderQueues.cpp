@@ -1022,12 +1022,12 @@ void raShaderConstantsCreateLookupTextures(RaShaderConstants* c, IDirect3DDevice
         for (int j = 0; j < 0x200; ++j)
         {
             // _CIpow on the exact j / 512, the result stored as the float argument of the clamp;
-            // the product with 255 is exact in double, then truncated (_ftol2).
+            // FMUL rounds the product with 255 before _ftol2 truncates it.
             const float power = static_cast<float>(
                 std::pow(static_cast<double>(j) * (1.0 / 512.0), static_cast<double>(exponent)));
             const float clamped = raConstantsClamp(power, 0.0f, 1.0f);
             const unsigned int level = static_cast<unsigned int>(
-                static_cast<int>(static_cast<double>(clamped) * 255.0)) & 0xFFu;
+                bf2x87::lowUInt32(bf2x87::mul(clamped, 255.0f))) & 0xFFu;
             texels[j] = level * 0x01010101u;
         }
         (*slot)->UnlockRect(0);

@@ -9,7 +9,7 @@
 #ifdef BF2_IMAGE_RENDDX9
 
 #if (defined(__APPLE__) || defined(BF2_NATIVE_X87))
-#include "../Platform/X87Compat.h" // [CHOSEN, not recovered] x87 conversion results, including invalid inputs.
+#include "../Math/PortableX87.h"
 #endif
 #include "NametagManager.h"
 #include "../RendDX9/QueueProfiler.h"

@@ -1,3 +1,6 @@
+#if defined(_MSC_VER) && !defined(_M_IX86)
+#include "../../Platform/NumericPolicyCheck.h"
+#endif
 // Menu texture loading, transformed quad drawing and canvas editing.
 
 #ifdef BF2_IMAGE_RENDDX9

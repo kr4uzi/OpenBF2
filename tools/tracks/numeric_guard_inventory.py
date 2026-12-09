@@ -159,13 +159,15 @@ def include_owners(files, wanted):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--base', default='9921a15d')
-    parser.add_argument('--output', default='out/precision-review')
+    parser.add_argument('--output', default='out/numeric-selection')
     parser.add_argument('--write-catalog', action='store_true',
                         help='refresh the generated catalog in docs/native-client-numerics.md')
     args = parser.parse_args()
     output = Path(args.output)
     output.mkdir(parents=True, exist_ok=True)
     files = subprocess.check_output(['git', 'ls-files', 'Code/BF2'], text=True).splitlines()
+    baseline_files = set(subprocess.check_output(
+        ['git', 'ls-tree', '-r', '--name-only', args.base, '--', 'Code/BF2'], text=True).splitlines())
     rows, changed = [], []
     hunks = set(subprocess.check_output(['git', 'diff', '--name-only', args.base, '--', 'Code/BF2'], text=True).splitlines())
     for path in files:
@@ -177,7 +179,7 @@ def main():
         # Scan the whole subsystem, including numeric files with no bf2x87:: use.
         if not re.search(r'bf2x87|BF2_NATIVE_X87|BF2X87_CLIENT_FLOAT', new) and not path.endswith('BuildConfig.h'):
             continue
-        old = old_text(args.base, path)
+        old = old_text(args.base, path) if path in baseline_files else ''
         before, after = old.splitlines(), new.splitlines()
         mapping = {}
         for tag, i, j, k, l in difflib.SequenceMatcher(a=before, b=after, autojunk=False).get_opcodes():

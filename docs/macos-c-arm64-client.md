@@ -392,7 +392,7 @@ What to watch for on arm64:
 - The `run.sh` watch list is a text filter. It finds named symptoms in the logs but does not
   replace reading the summaries and crash stacks.
 - No full x86_64 relink of this branch (touched TUs compiled for x86_64 only). The
-  coordinator's merge gate should rebuild `bf2_client` and `bf2` for x86_64.
+  integration gate should rebuild `bf2_client` and `bf2` for x86_64.
 - Signed float-to-int out-of-range sites are not inventoried (see the table above).
 - MSVC x86/x64 and Linux are not checked here. All edits are inside `__APPLE__`, in macOS
   or cross-build CMake branches, or in includes guarded by `_WIN32 && !_M_IX86` (the same
