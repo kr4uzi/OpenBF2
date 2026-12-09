@@ -110,8 +110,9 @@ ActionBuffer::~ActionBuffer()
 }
 
 
-// [INFERRED] name. Latches the front action as current and removes it. BF2.exe 0x4CBF60, called
-// from GameClient::handleControlObjectState at 0x4D4BD0 (and at 0x4CC4F9): a list-size test, the
+// [INFERRED] name. Latches the front action as current and removes it. BF2.exe 0x4CBF60; callers:
+// GameClient::handleControlObjectState at 0x4D4BD0 and the client's GameServer::simulatePlayerUpdate
+// at 0x4CC4F9; dedicated PE 0x44F220 (call at 0x447F19). A list-size test, the
 // front's input index to +0x10, then rep movsd of all seven dwords to +0x14 - the whole action with
 // its three padding bytes, not the field-by-field PlayerAction::set - then a second test and the
 // unlink. The servers inline the same latch in clearPlayerActions (ELF 0x80B4B69, PE 0x447D12).
