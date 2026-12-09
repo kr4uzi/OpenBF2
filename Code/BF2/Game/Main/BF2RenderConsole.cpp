@@ -24,7 +24,7 @@ namespace {
 // tree halves keep their own tags too). ModuleGame::init must register it - see the accessor below.
 const char* const kBF2RenderConsoleTag = "hfe.renderer";
 
-// ConsoleClass607's target, read from the PE executor 0x428CFB: `if (argCount == 0)
+// ConsoleClass607's target, read from the BF2.exe executor 0x428CFB: `if (argCount == 0)
 // { hasReturnValue = 0; g_bf2Render->+0x24(); }`. The receiver is NOT re-tested there - the
 // null case is isObjectActive's (0x428D87, `g_bf2Render != 0`), upstream, exactly as below.
 void rendererListScreenModes()
@@ -34,7 +34,7 @@ void rendererListScreenModes()
 
 } // namespace
 
-// SetConsoleClassDefaults("renderer", 2, 0) - PE 0x84381D, ELF 0x87B2573.
+// SetConsoleClassDefaults("renderer", 2, 0) - BF2.exe 0x84381D, ELF 0x87B2573.
 BF2_CONSOLE_OBJECT("renderer", 2, 0)
 
 // Builds the renderer's mode list when a renderer exists. The original listing
