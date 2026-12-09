@@ -1,0 +1,440 @@
+"""Source mappings must abstain without explicit layout and literal evidence."""
+
+import unittest
+from pathlib import Path
+import tempfile
+
+from constructor_defaults import header_members, initializers, literal, rows_for, dedicated_source, constructor_body, array_stores, untouched_default, empty_vector_default, setter_stores, instance_classes, source_inventory, offset_on_line, call_write_ranges, opaque_range_rows
+from constructor_stores import parse_listing
+
+
+class SourceDefaultsTest(unittest.TestCase):
+    def test_missing_named_scalar_is_visible_before_callee_resolution(self):
+        fields = [dict(name="m_activeCamera", type="ICameraObject*", offset=0x170,
+                       array="", init=None, file="fixture.h", line=1)]
+        store = dict(kind="store", offset=0x170, width=4, address=0x100, value=0,
+                     conditional=False, loop=False)
+        empty = dict(prefix="X::X()", body="{}")
+        row = rows_for("X", dict(address=0x100), [store], fields, [empty])[0]
+        self.assertEqual(row["outcome"], "differs")
+        self.assertIn("source constructor never writes", row["reason"])
+        helper = dict(prefix="X::X()", body="{ initialize(); }")
+        call = dict(kind="call", offset=0, address=0x104, callee="initialize()",
+                    conditional=False, loop=False)
+        row = rows_for("X", dict(address=0x100), [store, call], fields, [helper])[0]
+        self.assertEqual(row["outcome"], "not established")
+        self.assertIn("source scalar has no explicit constructor write", row["reason"])
+        for initialized in (dict(prefix="X::X() : m_activeCamera(0)", body="{}"),
+                            dict(prefix="X::X()", body="{ m_activeCamera = 0; initialize(); }")):
+            row = rows_for("X", dict(address=0x100), [store, call], fields, [initialized])[0]
+            self.assertNotIn("no explicit constructor write", row["reason"])
+
+    def test_aggregate_initialization_is_not_an_unwritten_scalar(self):
+        field = dict(name="m_offset.x", type="float", offset=0x20,
+                     array="", init=None, file="fixture.h", line=1)
+        store = dict(kind="store", offset=0x20, width=4, address=0x100, value=0,
+                     conditional=False, loop=False)
+        for definition in (dict(prefix="X::X()", body="{}"),
+                           dict(prefix="X::X() : m_offset{0, 0, 0}", body="{}"),
+                           dict(prefix="X::X()", body="{ m_offset = makeOffset(); }")):
+            row = rows_for("X", dict(address=0x100), [store], [field], [definition])[0]
+            self.assertNotEqual(row["source_value"], "uninitialized")
+            self.assertNotIn("no explicit constructor write", row["reason"])
+
+    def test_opaque_inventory_covers_intersections_and_missing_layouts(self):
+        fields = [dict(name="_pad20", type="char", array="[16]", offset=0x20, file="fixture.h", line=1),
+                  dict(name="m_unresolved", type="float", array="[3]", offset=None, file="fixture.h", line=2)]
+        first = dict(kind="store", offset=0x24, width=4, address=0x100, value=0x3f800000,
+                     conditional=False, loop=False)
+        other = dict(first, offset=0x40, address=0x104)
+        wide = dict(first, offset=0x1e, address=0x108)
+        loop = dict(first, offset=None, address=0x110, indexed=True, loop=True)
+        unknown_width = dict(first, width=None, address=0x114)
+        rows = opaque_range_rows("X", dict(address=0x100), fields, [first, other, wide, loop, unknown_width])
+        self.assertEqual([r["store"] for r in rows], ["0x00000100", "0x00000108", "0x00000110", "0x00000114", ""])
+        self.assertEqual(rows[0]["range_end"], "0x30")
+        self.assertIn("intersection not established", rows[2]["reason"])
+        self.assertIn("intersection not established", rows[3]["reason"])
+        self.assertIn("not established", rows[4]["reason"])
+
+    def test_callee_ranges_require_call_free_fully_attributed_stores(self):
+        class Image:
+            def instructions(self, address):
+                return parse_listing(self.body)
+            def name(self, address):
+                return ""
+        image = Image()
+        event = dict(kind="call", target=0x200, offset=0x10)
+        image.body = "200: movl 0x4(%esp), %eax\n204: movl $1, 0x8(%eax)\n208: retl"
+        self.assertEqual(call_write_ranges(image, [event])[0]["write_ranges"], [(0x18, 0x1c)])
+        for body in ("200: calll 0x300\n204: retl", "200: jmpl *%eax",
+                     "200: movl 0x4(%esp), %eax\n204: movl $1, (%eax,%ecx,4)\n208: retl"):
+            image.body = body
+            self.assertNotIn("write_ranges", call_write_ranges(image, [event])[0])
+
+    def test_store_in_untouched_padding_is_a_difference(self):
+        field = dict(name="_pad20[0]", array_parent="_pad20", type="char", offset=0x20,
+                     array="", init=None, file="fixture.h", line=1)
+        event = dict(kind="store", offset=0x20, width=4, address=0x100, value=0x3f800000,
+                     conditional=False, loop=False)
+        definition = dict(prefix="XTemplate::XTemplate()", body="{}")
+        row = rows_for("XTemplate", dict(address=0x100), [event], [field], [definition])[0]
+        self.assertEqual(row["outcome"], "differs")
+        self.assertEqual(row["source_value"], "uninitialized")
+        self.assertIn("unmodelled", row["reason"])
+        self.assertIsNone(initializers(dict(prefix="", body="{ other.m_value = 2; }"), "m_value"))
+
+    def test_opaque_array_names_do_not_hide_uninitialized_storage(self):
+        event = dict(kind="store", offset=0x20, width=4, address=0x100, value=7,
+                     conditional=False, loop=False)
+        definition = dict(prefix="XTemplate::XTemplate()", body="{}")
+        for name in ("_pad20", "_field20", "m_unresolved20"):
+            field = dict(name=name + "[0]", array_parent=name, type="unsigned int",
+                         offset=0x20, array="", init=None, file="fixture.h", line=1)
+            row = rows_for("XTemplate", dict(address=0x100), [event], [field], [definition])[0]
+            self.assertEqual(row["outcome"], "differs")
+            self.assertEqual(row["source_value"], "uninitialized")
+
+    def test_actual_repeated_fill_invalidates_a_preceding_literal(self):
+        from constructor_stores import extract
+        events = extract(parse_listing("""
+100: movl 0x4(%esp), %edi
+104: movl $1, 0x11(%edi)
+108: xorl %eax, %eax
+10c: movl $8, %ecx
+110: rep stosl %eax, %es:(%edi)
+114: retl
+"""))
+        field = dict(name="m_value", type="int", offset=0x11, array="", init="1",
+                     file="fixture.h", line=1)
+        row = rows_for("XTemplate", dict(address=0x100), events, [field], [])[0]
+        self.assertEqual(row["outcome"], "not established")
+        self.assertIn("range store", row["reason"])
+
+    def test_later_overlapping_and_unbounded_effects_block_equality(self):
+        field = dict(name="m_value", type="unsigned char", offset=0x11, array="", init=None, file="fixture.h", line=1)
+        definition = dict(prefix=": m_value(1)", body="{}")
+        first = dict(kind="store", offset=0x11, width=1, address=0x100, value=1, conditional=False, loop=False)
+        cases = [dict(kind="store", offset=0x10, width=4, address=0x104, value=0, conditional=False, loop=False),
+                 dict(kind="store", offset=0x11, width=1, address=0x104, value=2, conditional=True, loop=False),
+                 dict(kind="store", offset=None, width=4, address=0x104, value=0, indexed=True, conditional=False, loop=True),
+                 dict(kind="store", offset=0x10, width=4, address=0x104, value=0, indexed=True, conditional=False, loop=True),
+                 dict(kind="call", offset=0, address=0x104, callee="mutate()", conditional=False, loop=False)]
+        for later in cases:
+            self.assertEqual(rows_for("XTemplate", dict(address=0x100), [first, later], [field], [definition])[0]["outcome"], "not established")
+        safe = dict(cases[-1], write_ranges=[(0x20, 0x24)])
+        self.assertEqual(rows_for("XTemplate", dict(address=0x100), [first, safe], [field], [definition])[0]["outcome"], "equal")
+
+    def test_source_helper_prevents_assuming_an_initializer_survives(self):
+        for body in ("{ setA(2); }", "{ reset(); }", "{ mutate(); }"):
+            definition = dict(prefix=": m_a(1)", body=body)
+            self.assertIsNone(initializers(definition, "m_a"))
+            field = dict(name="m_a", type="int", offset=8, array="", init="1", file="fixture.h", line=1)
+            event = dict(kind="store", offset=8, width=4, address=0x100, value=1, conditional=False, loop=False)
+            self.assertEqual(rows_for("XTemplate", dict(address=0x100), [event], [field], [definition])[0]["outcome"], "not established")
+
+    def test_only_explicit_or_leading_offset_annotations_are_accepted(self):
+        self.assertIsNone(offset_on_line("float m_a; // copied to Player +0x24c"))
+        self.assertEqual(offset_on_line("/* 520 */ float m_a; // PE +0x2d0"), 520)
+        self.assertEqual(offset_on_line("float m_a; // +0x24c"), 0x24c)
+
+    def test_unwritten_original_member_keeps_source_initializer_visible(self):
+        field = dict(name="m_value", type="int", offset=0x20, array="", init=None,
+                     file="fixture.h", line=1)
+        definition = dict(prefix="XTemplate::XTemplate() : m_value(7)", body="{}")
+        row = rows_for("XTemplate", dict(address=0x100), [], [field], [definition])[0]
+        self.assertEqual(row["outcome"], "not established")
+        self.assertEqual(row["source_value"], "7")
+        self.assertIn("no own-body store", row["reason"])
+
+    def test_registration_macro_does_not_hide_constructor(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            path = root / "Code/BF2/Game/Objects/Example.cpp"
+            path.parent.mkdir(parents=True)
+            path.write_text("""namespace dice { namespace hfe { namespace world {
+REGISTER_LEAF(XTemplate)
+XTemplate::XTemplate() : m_value(2) { m_other = 3; }
+} } }""")
+            _, definitions = source_inventory(root)
+            ds = definitions["dice::hfe::world::XTemplate"]
+            self.assertEqual(len(ds), 1)
+            self.assertEqual(initializers(ds[0], "m_value"), "2")
+            self.assertEqual(initializers(ds[0], "m_other"), "3")
+
+    def test_file_wide_client_offsets_do_not_map_server_fields(self):
+        fields = header_members("""// Retail offsets below describe BF2.exe x86.
+class Object {
+    float m_client; // +0x174
+    float m_server; // ELF +0x140 / PE +0x178
+};""", all_records=True)["Object"]
+        self.assertEqual([f["offset"] for f in fields], [None, 0x140])
+
+    def test_same_line_constructor_overloads_keep_their_own_initializers(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            path = root / "Code/BF2/Game/Objects/Example.h"
+            path.parent.mkdir(parents=True)
+            path.write_text("""namespace dice { namespace hfe { namespace world {
+class Object {
+public:
+    Object() : m_value(1) {} Object(int input) : m_value(2) {}
+    int m_value;
+}; } } }""")
+            _, definitions = source_inventory(root, include_instances=True)
+            ds = definitions["dice::hfe::world::Object"]
+            # The generic source scanner currently emits only the second
+            # inline overload; it must not borrow the first one's initializer.
+            self.assertEqual([(d["nparams"], initializers(d, "m_value")) for d in ds], [(1, "2")])
+
+    def test_instance_inventory_merges_variants_but_keeps_overloads(self):
+        class Image:
+            symbols = [dict(function=True, name="_ZN4dice3hfe5world7SoldierC1Ev", address=0x110, demangled="dice::hfe::world::Soldier::Soldier()"),
+                       dict(function=True, name="_ZN4dice3hfe5world7SoldierC2Ev", address=0x100, demangled="dice::hfe::world::Soldier::Soldier()"),
+                       dict(function=True, name="_ZN4dice3hfe5world7SoldierC2Ei", address=0x200, demangled="dice::hfe::world::Soldier::Soldier(int)"),
+                       dict(function=True, name="_ZN4dice3hfe5world15SoldierTemplateC2Ev", address=0x300, demangled="dice::hfe::world::SoldierTemplate::SoldierTemplate()")]
+        self.assertEqual([s["address"] for _, s in instance_classes(Image())], [0x100, 0x200])
+        self.assertEqual(header_members("class Object {\n int m_value;\n};", all_records=True)["Object"][0]["name"], "m_value")
+
+    def test_setter_forwarding_compares_the_actual_source_setter(self):
+        class Image:
+            def instructions(self, address):
+                return parse_listing("200: movl 0x4(%esp), %eax\n204: flds 0x8(%esp)\n208: fstps 0x20(%eax)\n20c: retl")
+            def name(self, address):
+                return ""
+        cls = "dice::hfe::world::XTemplate"
+        caller = dict(file="fixture.cpp", prefix="XTemplate::XTemplate()", body="{ setDelay(0.5f); }")
+        callee = dict(namespaces=["dice", "hfe", "world"], comps=["XTemplate", "setDelay"], types=("float",),
+                      params="float seconds", body="{ m_delay = seconds; }")
+        call = dict(kind="call", address=0x110, target=0x200, offset=0, argument_word=0x3f000000,
+                    callee=cls + "::setDelay(float)", conditional=False, loop=False)
+        field = dict(name="m_delay", type="float", offset=0x20, array="", init=None, file="fixture.h", line=1)
+        for body, outcome in (("{ m_delay = seconds; }", "equal"), ("{ m_delay = 1.0f; }", "differs")):
+            cache = {Path("fixture.cpp"): [dict(callee, body=body)]}
+            events = setter_stores(Image(), [call], [caller], root=Path("."), cache=cache)
+            rows = rows_for(cls, dict(address=0x100), events, [field], [caller])
+            self.assertEqual(rows[1]["outcome"], outcome)
+        events = setter_stores(Image(), [dict(call, argument_word=None)], [caller], root=Path("."))
+        self.assertEqual(len(events), 1)
+
+    def test_braced_member_initializer_precedes_the_body(self):
+        text = """XTemplate::XTemplate()
+            : m_position{0.0f, 0.0f, 0.0f}, m_other(2), m_nested{{1}, {2}}
+            { m_delay.value = 0.0f; }
+        """
+        begin, end = constructor_body(text)
+        self.assertEqual(text[begin:end + 1], "{ m_delay.value = 0.0f; }")
+        definition = dict(prefix=text[:begin], body=text[begin:end + 1])
+        self.assertEqual(initializers(definition, "m_delay.value"), "0.0f")
+        self.assertEqual(initializers(definition, "m_other"), "2")
+        self.assertIsNone(constructor_body("XTemplate::XTemplate();"))
+
+    def test_float_bits_and_hex_suffixes(self):
+        self.assertEqual(literal("100.0f", "float", 4), 0x42c80000)
+        self.assertEqual(literal("0xFFFFFFFFu", "unsigned int", 4), 0xffffffff)
+        self.assertEqual(literal("0x4144051f", "int", 4), 0x4144051f)
+        self.assertEqual(literal("99", "bool", 1), 1)
+        self.assertEqual(literal("1.0f / 30.0f", "float", 4), 0x3d088889)
+        self.assertEqual(literal("(16777216.0f + 1.0f) - 16777216.0f", "float", 4), 0)
+        self.assertEqual(literal("-7 / 3", "int", 4), 0xfffffffe)
+        self.assertIsNone(literal("1.0 / 30.0f", "float", 4))
+        self.assertIsNone(literal("2147483647 + 1", "int", 4))
+        self.assertEqual(literal("io::PINone", "int", 4, {"io::PINone": 64}), 64)
+        self.assertIsNone(literal("some_other_member", "int", 4))
+
+    def test_offsets_and_multiple_declarations(self):
+        fields = header_members("""
+class ExampleTemplate {
+    /* ELF +0x10 / PE +0x30 */ float m_value;
+    int m_unknown;
+    float m_a, m_b;
+    mutable Thing* m_cache; // +0x20
+    float get() const { return m_value; }
+};
+""")["ExampleTemplate"]
+        self.assertEqual([(f["name"], f["offset"]) for f in fields],
+                         [("m_value", 16), ("m_unknown", None), ("m_a", None), ("m_b", None), ("m_cache", 32)])
+
+    def test_pe_only_offset_is_not_elf(self):
+        fields = header_members("class XTemplate {\n float m_value; // PE +0x30\n};")["XTemplate"]
+        self.assertIsNone(fields[0]["offset"])
+
+    def test_elf_offsets_without_hex_prefix_and_byte_bitfield(self):
+        fields = header_members("""class XTemplate {
+          unsigned char m_sleep : 1; // ELF +9C
+          bool m_transparent; // ELF +9D / PE +210
+        };""")["XTemplate"]
+        self.assertEqual(fields[0]["offset"], 0x9c)
+        self.assertEqual(fields[0]["bit_width"], 1)
+        self.assertEqual(fields[1]["offset"], 0x9d)
+
+    def test_multiline_method_parameters_are_not_members(self):
+        fields = header_members("""class XTemplate {
+          void setCapsule(int bone,
+                          float radius, float length);
+          int m_value;
+        };""")["XTemplate"]
+        self.assertEqual([f["name"] for f in fields], ["m_value"])
+
+    def test_leaf_macro_refcount_keeps_declaration_order(self):
+        fields = header_members("""class XTemplate {
+          BF2_TEMPLATE_LEAF(XTemplate); BF2_TEMPLATE_LEAF_IBASE;
+          int m_value;
+        };""")["XTemplate"]
+        self.assertEqual([f["name"] for f in fields], ["m_refCount", "m_value"])
+
+    def test_untouched_proof_rejects_a_new_source_write_or_helper(self):
+        field = dict(name="m_maxHealth", init=None)
+        cls, sym = "dice::hfe::world::SupplyDepotTemplate", dict(address=0x81bb520)
+        self.assertTrue(untouched_default(cls, sym, field, dict(prefix="", body="{}")))
+        for definition in (dict(prefix=": m_maxHealth(0)", body="{}"),
+                           dict(prefix="", body="{ initialize(); }"),
+                           dict(prefix="", body="{ m_maxHealth = 0; }")):
+            self.assertFalse(untouched_default(cls, sym, field, definition))
+
+    def test_absent_constructor_stores_do_not_establish_a_default(self):
+        cls, sym = "dice::hfe::world::SupplyDepotTemplate", dict(address=0x81bb520)
+        fields = header_members("""class SupplyDepotTemplate {
+    /* 452 */ float m_maxHealth;
+};""")["SupplyDepotTemplate"]
+        self.assertEqual(fields[0]["offset"], 0x1c4)
+        for field in fields:
+            field.update(file="fixture.h", line=1)
+        definitions = [{"class": cls, "name": "SupplyDepotTemplate", "prefix": "", "body": "{}"}]
+        rows = rows_for(cls, sym, [], fields, definitions)
+        self.assertEqual(rows[0]["outcome"], "not established")
+        self.assertIn("allocation and first-read", rows[0]["reason"])
+
+    def test_decimal_offsets_and_static_storage(self):
+        fields = header_members("""class XTemplate {
+          /* 12 */ float reload;
+          /* 42 */ bool _byte2A;
+          static bool m_global;
+        };""")["XTemplate"]
+        self.assertEqual([(f["name"], f["offset"]) for f in fields], [("reload", 12), ("_byte2A", 42)])
+
+    def test_attached_elf_offset_and_code_address(self):
+        fields = header_members("""class XTemplate {
+          // ELF +0x168 / PE +0x214. Factory initializes this word.
+          Thing* m_value = 0;
+          int m_other; // ELF 0x082a1234 is an accessor, not an offset.
+        };""")["XTemplate"]
+        self.assertEqual(fields[0]["offset"], 0x168)
+        self.assertIsNone(fields[1]["offset"])
+
+    def test_outer_literal_and_conditional_assignment(self):
+        d = dict(prefix="XTemplate::XTemplate() : m_initial(2.0f)", body="""{
+          m_value = 1.0f;
+          if (input) { m_conditional = 3; }
+          for (int i=0; i<4; ++i) { m_array[i] = 0; }
+          m_tail = 4;
+        }""")
+        self.assertEqual(initializers(d, "m_value"), "1.0f")
+        self.assertEqual(initializers(d, "m_initial"), "2.0f")
+        self.assertIsNone(initializers(d, "m_conditional"))
+        self.assertEqual(initializers(d, "m_tail"), "4")
+
+    def test_vector_aggregate_and_literal_array_loop(self):
+        definition = dict(prefix="XTemplate::XTemplate() : m_pos{1.0f, 2.0f, 3.0f}", body="""{
+          static const float defaults[3] = { 0.5f, 1.0f, 0.12f };
+          for (int i = 0; i < 3; ++i) m_values[i] = defaults[i];
+        }""")
+        self.assertEqual(initializers(definition, "m_pos.z"), "3.0f")
+        self.assertEqual(initializers(definition, "m_values[2]"), "0.12f")
+        self.assertIsNone(initializers(dict(definition, body=definition["body"].replace("for (", "if (flag) for (")), "m_values[2]"))
+        self.assertIsNone(initializers(dict(definition, body=definition["body"] + "\n m_values[1] = 0;"), "m_values[2]"))
+
+    def test_array_mapping_does_not_unroll_image_loops(self):
+        field = dict(name="m_values", type="float", array="[21]", offset=0x88, init=None)
+        events = [dict(kind="store", offset=0x90, width=4, indexed=False, loop=False),
+                  dict(kind="store", offset=0x88, width=4, indexed=True, loop=True)]
+        fields = array_stores([field], events)
+        self.assertEqual([f["name"] for f in fields], ["m_values", "m_values[2]"])
+        self.assertTrue(fields[0]["range_only"])
+
+    def test_later_writes_do_not_reuse_an_earlier_default(self):
+        for body in ("{ m_value = 1; if (input) m_value = 2; }",
+                     "{ m_value = 1; m_value += 1; }",
+                     "{ if (input) m_value = 2; }",
+                     "{ m_value = 1; change(&m_value); }"):
+            with self.subTest(body=body):
+                definition = dict(prefix="XTemplate::XTemplate() : m_value(1)", body=body)
+                self.assertIsNone(initializers(definition, "m_value"))
+                field = dict(name="m_value", offset=16, type="int", array="", init="1", file="fixture.h", line=1)
+                event = dict(kind="store", address=0x104, offset=16, width=4, value=1,
+                             conditional=False, loop=False, indexed=False)
+                rows = rows_for("XTemplate", {"address": 0x100}, [event], [field], [definition])
+                self.assertEqual(rows[0]["outcome"], "not established")
+
+    def test_object_initializer_is_not_an_integer(self):
+        field = dict(name="m_value", offset=16, type="Distribution", array="", init="1", file="fixture.h", line=1)
+        event = dict(kind="store", address=0x104, offset=16, width=4, value=1,
+                     conditional=False, loop=False, indexed=False)
+        rows = rows_for("XTemplate", {"address": 0x100}, [event], [field], [])
+        self.assertEqual(rows[0]["outcome"], "not established")
+
+    def test_empty_string_symbol_is_compared_semantically(self):
+        field = dict(name="m_text", type="std::string", array="", offset=16, init=None, file="fixture.h", line=1)
+        event = dict(kind="store", address=0x104, offset=16, width=4, value=0x900,
+                     symbol="std::string::_S_empty_rep_storage@@GLIBCPP_3.2+0xc", conditional=False, loop=False)
+        for definition in (dict(prefix="XTemplate::XTemplate()", body="{}"),
+                           dict(prefix='XTemplate::XTemplate() : m_text("")', body="{}"),
+                           dict(prefix="XTemplate::XTemplate()", body='{ m_text = ""; }'),
+                           dict(prefix="XTemplate::XTemplate()", body='{ m_text.assign(""); }')):
+            rows = rows_for("XTemplate", {"address": 0x100}, [event], [field], [definition])
+            self.assertEqual(rows[0]["outcome"], "equal")
+        for definition in (dict(prefix='XTemplate::XTemplate() : m_text("value")', body="{}"),
+                           dict(prefix="XTemplate::XTemplate()", body='{ m_text = "value"; }'),
+                           dict(prefix="XTemplate::XTemplate()", body='{ if (flag) m_text.assign(""); }'),
+                           dict(prefix="XTemplate::XTemplate()", body="{ mutate(&m_text); }")):
+            rows = rows_for("XTemplate", {"address": 0x100}, [event], [field], [definition])
+            self.assertEqual(rows[0]["outcome"], "not established")
+
+    def test_empty_vector_requires_all_original_words_and_no_mutation(self):
+        field = dict(vector_parent="m_values", vector_offset=16, init=None)
+        definition = dict(prefix="XTemplate::XTemplate() : m_values()", body="{}")
+        events = [dict(kind="store", offset=16 + 4*i, width=4, value=0) for i in range(3)]
+        self.assertTrue(empty_vector_default(field, definition, events))
+        self.assertFalse(empty_vector_default(field, definition, events[:2]))
+        self.assertFalse(empty_vector_default(field, definition, events + [dict(kind="call", offset=16)]))
+        self.assertFalse(empty_vector_default(field, dict(definition, body="{ m_values.push_back(1); }"), events))
+        self.assertFalse(empty_vector_default(field, dict(definition, prefix=": m_values(1, 0)"), events))
+
+    def test_in_class_string_literal_is_preserved(self):
+        fields = header_members('class XTemplate {\n std::string m_text = "value";\n};')["XTemplate"]
+        self.assertEqual(fields[0]["init"], '"value"')
+
+    def test_namespaces_do_not_merge_same_named_classes(self):
+        text = """namespace first { class KitTemplate {
+          /* 8 */ int m_a;
+        }; }
+        namespace second { class KitTemplate {
+          /* 12 */ int m_b;
+        }; }"""
+        fields = header_members(text, qualified=True)
+        self.assertEqual(fields["first::KitTemplate"][0]["name"], "m_a")
+        self.assertEqual(fields["second::KitTemplate"][0]["name"], "m_b")
+
+    def test_dedicated_image_selection(self):
+        raw = """{
+#if !DEDICATED || defined(_WIN32)
+        m_value = 2;
+#else
+        m_value = 1;
+#endif
+        }"""
+        self.assertEqual(initializers(dict(body=raw, prefix=""), "m_value"), "1")
+        self.assertIsNone(dedicated_source("#if UNKNOWN\nvalue\n#endif\n"))
+
+    def test_earlier_store_does_not_compare_to_final_initializer(self):
+        field = dict(name="m_value", offset=16, type="int", array="", init="3", file="fixture.h", line=1)
+        event = dict(kind="store", address=0x104, offset=16, width=4, value=1,
+                     conditional=False, loop=False, indexed=False)
+        final = dict(event, address=0x108, value=3)
+        rows = rows_for("XTemplate", {"address": 0x100}, [event, final], [field], [])
+        self.assertEqual(rows[0]["outcome"], "not established")
+        self.assertEqual(rows[1]["outcome"], "equal")
+
+
+if __name__ == "__main__":
+    unittest.main()

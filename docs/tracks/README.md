@@ -93,3 +93,91 @@ it up later; the AI subproject's matching-build plan (kept outside the repositor
   build + audit + smoke, fast-forwards `mac-metal` (local only), and replies with the new head.
 - **Hold:** if you find a regression in something you reported green, message the main session at once
   ("hold <hash>"), as the AI session did with e2.
+
+## Constructor defaults
+
+`python3 tools/tracks/constructor_stores.py --binary "$BF2_ELF" 0x082a3ce0`
+lists the original x86 constructor's own stores and calls as JSON. It reads the
+ELF section/symbol tables and local `objdump` instructions without running the
+image. Object-pointer provenance is intersected at control-flow joins; unrelated
+register bases are never assumed to be the receiver. Immediate and read-only
+constant stores retain their exact widths and bit patterns. Vtable and data
+symbols are identified where available. Computed values, conditional stores,
+indexed loops and callee boundaries remain explicit. One level of call-free,
+branch-free member constructors containing only constant stores is expanded with
+its subobject offset. An unattributed store means destination provenance was not
+established; it is not claimed as an object member.
+
+`python3 tools/tracks/constructor_defaults.py --binary "$BF2_ELF"` generates
+[`bf2/template-defaults.csv`](bf2/template-defaults.csv); add `--check` to reject a
+stale table. The generator pins the original ELF identity. It inventories
+out-of-line constructors of classes ending in `Template` and the particle template
+bases. It also examines vtable-only classes through their single-allocation factories;
+a missing constructor or ambiguous factory remains an open boundary. RTTI-only template
+interface names are included with that boundary instead of inventing constructors for them.
+Optional `--cache DIR`
+writes extracted analysis into an existing scratch directory; generation and
+checking still read the original image. Run the tools tests with
+`python3 -m unittest discover -s tools/tracks -p 'test_*.py'`.
+
+`--opaque-ranges` generates [`bf2/constructor-opaque-ranges.csv`](bf2/constructor-opaque-ranges.csv)
+for both template and instance inventories; add `--check` to verify it. This lists original
+stores intersecting padding, unnamed scalar/array declarations and character arrays, including
+partial overlaps. Unbounded writes and declarations without an established offset or extent
+remain explicit. The inventory does not assign semantic names, identify readers, establish a
+final default or prove the absence of writes through callees or other receiver aliases.
+
+Add `--instances` to generate [`bf2/instance-defaults.csv`](bf2/instance-defaults.csv)
+from non-template constructors under `dice::hfe::world`. This mode retains distinct
+constructor overloads while merging C1/C2 variants; use `--instances --check` to
+check its table. Soldiers, projectiles, weapons and vehicle bases are inspected
+before specialized effects and service classes. That ordering is an audit priority,
+not an allocation-frequency measurement.
+
+`--factory` on the store extractor traces a factory with exactly one
+symbol-proven scalar `operator new` call. Its returned pointer becomes the
+object root; factory arguments never become object pointers. Store conditionality
+then refers to paths after allocation, so refusing to create an object is distinct
+from conditionally initializing an existing object. The table uses this mode for
+inlined template constructors and labels their writes `factory store`.
+
+Each CSV row is a store, a call boundary, or an unmapped source member. An
+`equal` or `differs` result compares a source initializer with an original store
+at a documented header offset or a validated original i386 declaration layout.
+`constructor_layouts.py` derives selected member blocks using original type widths,
+base extents, documented offsets and recorded ELF accessor anchors. A conflicting
+offset, unsupported type or wrong extent rejects the augmentation. Client-only
+offset comments never establish server offsets. The table records unresolved layout
+conflicts separately; native `sizeof` never supplies an original offset.
+
+The source reader handles scalar literals, unambiguous enumerators, selected
+binary32 expressions and aggregate components. It preserves constructor overload
+ambiguity. Vector and string emptiness are compared semantically, without comparing
+native STL representations. Selected call-free setters can forward a proven
+constant argument to a store; the current source setter and its actual argument
+must both be identified. These rows are labeled `setter store`. A few manually
+inspected untouched members are recorded as `untouched`, never a numeric default or an
+`equal` result. An absent constructor store does not establish the allocation's contents.
+Follow the allocator and all writes before the first read separately. Keep deterministic
+source initialization when a later writer makes it unobservable; a deliberate correction
+of an original indeterminate read belongs in [Retail fixes](../retail-fixes.md).
+For a source member without an own-body store, a readable constructor initializer
+remains visible in `source_value` without establishing the original value.
+
+Earlier stores overwritten in the same body
+are identified separately, including partial byte-range overlaps. A later conditional
+write, unbounded object-range write or unexpanded call that may reach the member
+prevents an equality verdict. Call-free callees can provide bounded write ranges;
+other calls remain boundaries. Unexpanded source helpers also prevent assuming that
+a visible initializer survives. A definite original store into untouched source
+padding or a scalar is reported as `differs` with an uninitialized source value.
+Missing explicit scalar writes are also highlighted when later image effects or
+source helpers require inspection; these remain `not established` until those
+effects are resolved.
+The source comparison selects the Linux dedicated
+arm of supported image predicates. `not established` records missing offsets,
+computed or conditional values, calls, array loops, unsupported source expressions
+and missing constructor symbols. These outcomes establish neither callee behavior
+nor runtime gameplay. In particular, an `equal` row does not certify a whole class.
+Differences require direct confirmation in both Windows images before changing
+production defaults; the CSV's ELF comparison alone is insufficient.
