@@ -56,7 +56,7 @@ class DestroyableObjectNetworkable : public io::NetworkableBase, public io::Netw
     {
         /* +0x00 */ float time;                         // the shared header - never written here
         /* +0x04 */ bool  byte04;                       // "        "      - nothing reads it
-        /* +0x08 */ float hitPoints;                    // ArmorGLComp::getHitPoints()
+        /* +0x08 */ int   hitPoints;                    // truncated armor hit points
         /* +0x0C */ Vec3  lastHitDirection;             // ArmorGLComp::getLastHitDirection()
     };
     /* +0x50 */ int       m_refCount;
