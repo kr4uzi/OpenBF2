@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""[TEMP] [CHOSEN, not recovered] Link a device-free check to the built client.
+"""[TEMP] [CHOSEN, not recovered] Link a device-free check to a built image.
 
 Replaces the entry point, never starts the game, and always supplies +noSound 1.
 """
@@ -15,15 +15,18 @@ p = argparse.ArgumentParser()
 p.add_argument("build", type=Path)
 p.add_argument("source")
 p.add_argument("--include-bf2", action="store_true")
+p.add_argument("--dedicated", action="store_true", help="use the dedicated image and offline sandbox")
 p.add_argument("--baseline", action="store_true", help="compile this row's production TU from HEAD")
 args = p.parse_args()
 root = Path(__file__).resolve().parents[2]
 build = args.build.resolve()
-output = build / Path(args.source).stem
+target = "bf2" if args.dedicated else "bf2_client"
+dedicated = int(args.dedicated)
+output = build / (Path(args.source).stem + ("_dedicated" if args.dedicated else ""))
 output.mkdir(parents=True, exist_ok=True)
 database = json.loads((build / "compile_commands.json").read_text())
 entry = next(e for e in database if e["file"].endswith("/Game/Main/BF2.cpp")
-             and "-DDEDICATED=0" in e["command"])
+             and f"-DDEDICATED={dedicated}" in e["command"])
 obj = output / "check.o"
 exe = output / "check"
 command = shlex.split(entry["command"])
@@ -73,7 +76,7 @@ if args.baseline:
         command += ['-DBF2_MESSAGE_SOURCE="' + str(saved) + '"']
     else:
         prod_entry = next(e for e in database if e["file"] == str(original)
-                          and "-DDEDICATED=0" in e["command"])
+                          and f"-DDEDICATED={dedicated}" in e["command"])
         prod = shlex.split(prod_entry["command"])
         baseline_obj = output / "original.o"
         prod[prod.index("-o") + 1] = str(baseline_obj)
@@ -91,7 +94,7 @@ if args.include_bf2:
     (output / "window_close_arm.h").write_text(arm)
 with (output / "compile.log").open("w") as log:
     subprocess.run(command, cwd=entry["directory"], stdout=log, stderr=log, check=True)
-link = shlex.split((build / "CMakeFiles/bf2_client.dir/link.txt").read_text())
+link = shlex.split((build / f"CMakeFiles/{target}.dir/link.txt").read_text())
 link[link.index("-o") + 1] = str(exe)
 link = [a for a in link if not a.startswith("-Wl,-map,")]
 if args.include_bf2:
@@ -103,7 +106,13 @@ with (output / "link.log").open("w") as log:
     subprocess.run(link, cwd=build, stdout=log, stderr=log, check=True)
 env = os.environ.copy()
 env["DYLD_LIBRARY_PATH"] = str(build / "bin_macos")
-result = subprocess.run([str(exe), "+noSound", "1"], cwd=output, env=env,
+run = [str(exe), "+noSound", "1"]
+if args.dedicated:
+    # Same offline policy as console_commands_runtime.py; this entry opens no sockets.
+    run = ["/usr/bin/sandbox-exec", "-D", "REFERENCE=" + str(Path.home() / "Applications"),
+           "-f", str(root / "Code/Tests/macos_stage1a/offline.sb"),
+           "/usr/bin/env", "DYLD_LIBRARY_PATH=" + str(build / "bin_macos")] + run
+result = subprocess.run(run, cwd=output, env=env,
                         capture_output=True, text=True, timeout=30)
 (output / ("baseline-run.log" if args.baseline else "run.log")).write_text(result.stdout + result.stderr)
 print(result.stdout + result.stderr, end="")

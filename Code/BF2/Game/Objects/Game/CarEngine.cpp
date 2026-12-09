@@ -17,6 +17,7 @@
 #include "../../../Physics/HeightmapCluster.h"
 #include "../../../Physics/ICollisionMesh.h"
 #include "../../../Physics/IPhysicsNode.h"
+#include "../../../Platform/X87Compat.h"
 #include "../../../Scene/Object/ObjectTypes/Game/IPlayerControlObject.h"
 #include "../../../Scene/Object/ObjectUtil.h"
 #include "../EngineTemplate.h"
@@ -500,10 +501,23 @@ float CarEngine::getCurrentTorque() const
     {
         if (!(throttle > 0.0f)) throttle = 0.0f;
     }
+#if !DEDICATED || defined(_WIN32)
+    // BF2.exe 68272D..68273A / dedicated PE 62C809..62C818 multiply
+    // curve torque by clutch first, then throttle, without an intervening float store.
+    if (static_cast<float>(m_template->m_newCar2UseClutchedTorque) != 0.0f)
+    {
+        const float clutch = m_soundInput;
+        const bf2x87::Real torque = bf2x87::wide(m_template->getTorque(m_input));
+        return bf2x87::store(bf2x87::mul(bf2x87::mul(torque, clutch), throttle));
+    }
+    return bf2x87::store(bf2x87::mul(m_template->getTorque(m_input), throttle));
+#else
+    // ELF 82A062A..82A0648 spills throttle * clutch before sampling the curve.
     float factor = throttle;
     if (static_cast<float>(m_template->m_newCar2UseClutchedTorque) != 0.0f)                           // +0x628
-        factor = throttle * m_soundInput;                                            // +0x1E4
-    return m_template->getTorque(m_input) * factor;
+        factor = bf2x87::store(bf2x87::mul(throttle, m_soundInput));                   // +0x1E4
+    return bf2x87::store(bf2x87::mul(m_template->getTorque(m_input), factor));
+#endif
 }
 
 } // namespace world

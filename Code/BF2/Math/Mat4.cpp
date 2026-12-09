@@ -328,6 +328,19 @@ bool hasDirection(float first, float second)
     return !(fabsf(first) < FLT_EPSILON) || !(fabsf(second) < FLT_EPSILON);
 }
 
+float rotationArcTangentDegrees(float y, float x)
+{
+#if !DEDICATED || defined(_WIN32)
+    // BF2.exe 0x6D9BA3..0x6D9BAB; dedicated PE 0x68A783..0x68A78B:
+    // FPATAN, FMUL, one float store.
+    return bf2x87::store(bf2x87::mul(
+        bf2x87::arcTangentOperand(bf2x87::wideExact(y), bf2x87::wideExact(x)),
+        s_radiansToDegrees));
+#else
+    return atan2f(y, x) * s_radiansToDegrees;
+#endif
+}
+
 float clampUnit(float value)
 {
     if (value < -1.0f)
@@ -410,6 +423,9 @@ void setRotationZXY(Mat4& matrix, float zDegrees, float xDegrees, float yDegrees
 
 // ELF 0x83B6980; libaidll.so 0x49A380.
 // BF2.exe 0x6D9B40; PE 0x68A720; BF2Audio.dll 0x1000E0A0.
+// Native dedicated math remains open: ELF stores the multiplied library return only
+// at 0x083B6AF8/0x083B6A45/0x083B6AAC/0x083B6B9B/0x083B6C1B; the native
+// atan2f/asinf paths currently round that return before multiplying it.
 void getRotationZXY(const Mat4& matrix, float& zDegrees, float& xDegrees, float& yDegrees)
 {
     const float sineX = matrix.m[9];
@@ -419,7 +435,7 @@ void getRotationZXY(const Mat4& matrix, float& zDegrees, float& xDegrees, float&
     if (!(sineX < 1.0f))
     {
         zDegrees = hasDirection(matrix.m[2], matrix.m[0])
-            ? atan2f(matrix.m[2], matrix.m[0]) * s_radiansToDegrees
+            ? rotationArcTangentDegrees(matrix.m[2], matrix.m[0])
             : 0.0f;
         xDegrees = 90.0f;
         yDegrees = 0.0f;
@@ -429,7 +445,7 @@ void getRotationZXY(const Mat4& matrix, float& zDegrees, float& xDegrees, float&
     if (sineX <= -1.0f)
     {
         zDegrees = hasDirection(matrix.m[2], matrix.m[0])
-            ? -atan2f(matrix.m[2], matrix.m[0]) * s_radiansToDegrees
+            ? -rotationArcTangentDegrees(matrix.m[2], matrix.m[0])
             : 0.0f;
         xDegrees = -90.0f;
         yDegrees = 0.0f;
@@ -437,16 +453,16 @@ void getRotationZXY(const Mat4& matrix, float& zDegrees, float& xDegrees, float&
     }
 
     zDegrees = hasDirection(matrix.m[1], matrix.m[5])
-        ? atan2f(-matrix.m[1], matrix.m[5]) * s_radiansToDegrees
+        ? rotationArcTangentDegrees(-matrix.m[1], matrix.m[5])
         : 0.0f;
-#if !DEDICATED
-    // BF2.exe 0x006D9BC5: _CIasin remains unstored through the degree multiply.
+#if !DEDICATED || defined(_WIN32)
+    // BF2.exe 0x006D9BC5; dedicated PE 0x68A7A5: _CIasin remains unstored.
     xDegrees = bf2x87::store(bf2x87::mul(bf2x87::runtimeArcSine(clampUnit(sineX)), s_radiansToDegrees));
 #else
     xDegrees = asinf(clampUnit(sineX)) * s_radiansToDegrees;
 #endif
     yDegrees = hasDirection(matrix.m[8], matrix.m[10])
-        ? atan2f(-matrix.m[8], matrix.m[10]) * s_radiansToDegrees
+        ? rotationArcTangentDegrees(-matrix.m[8], matrix.m[10])
         : 0.0f;
 }
 

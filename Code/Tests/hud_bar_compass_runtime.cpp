@@ -482,6 +482,7 @@ static RecordingEvents fixtureEvents;
 int main(int argc, char** argv)
 {
     std::setvbuf(stdout, nullptr, _IONBF, 0);
+    std::puts("HUD fixture: constructing information layer");
     SetErrorMode(SEM_FAILCRITICALERRORS | SEM_NOGPFAULTERRORBOX);
     _set_abort_behavior(0, _WRITE_ABORT_MSG | _CALL_REPORTFAULT);
     eventManager = &fixtureEvents;
@@ -507,11 +508,17 @@ int main(int argc, char** argv)
         return 97;
     }
     turnOffAllDebug(DebugTypeError);
+    std::puts("HUD fixture: bar construction and bindings");
     barCases();
+    std::puts("HUD fixture: bar painting");
     barPaintCases();
+    std::puts("HUD fixture: compass construction and bindings");
     compassCases();
+    std::puts("HUD fixture: compass painting");
     compassPaintCases();
+    std::puts("HUD fixture: colour effects");
     colorEffectCases();
+    std::puts("HUD fixture: builder commands");
     commandCases();
     std::printf("HUD bar/compass/colour %d/%d checks passed\n", checks - failures, checks);
     return failures ? 1 : 0;

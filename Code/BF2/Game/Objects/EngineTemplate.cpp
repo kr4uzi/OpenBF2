@@ -45,8 +45,9 @@ EngineTemplate::EngineTemplate()
 
     // Both distributions start blank.
     for (int i = 0; i < 4; ++i) { m_distributionA.m_authored[i] = 0; m_distributionB.m_authored[i] = 0; }
-    m_distributionA.m_field00 = 0;
-    m_distributionB.m_field00 = 0;
+    // Keep both distributions' constructor default of 1.0f, including the leading
+    // default-value word: ELF 82A3D1B/82A3DA3; BF2.exe 652036/652078;
+    // dedicated PE 60A464/60A4AE call OverTimeDistribution(1.0f).
     m_distributionA.m_samples[0] = 1.0f;         // +0x21C ctor seed
     for (int i = 1; i < 102; ++i) m_distributionA.m_samples[i] = m_distributionA.m_samples[0];
     m_distributionB.m_samples[0] = 1.0f;         // +0x3E0 ctor seed
@@ -59,7 +60,8 @@ EngineTemplate::EngineTemplate()
     m_gearUp = 0.7f;                             // +0x3D4
     m_gearDown = 0.3f;                           // +0x3D8
     m_gearChangeTime = 1.0f;                     // +0x3DC
-    m_noPropellerEffectAtSpeed = 500.0f;         // +0x58C
+    // BF2.exe 0x652089 / dedicated PE 0x60A55E / ELF 0x082A3E4A.
+    m_noPropellerEffectAtSpeed = 100.0f;         // +0x58C
     m_heatIncrement = -1.0f;                     // +0x594
     m_coolingFactor = 0.0f;                      // +0x598
     m_heatBarType = 4;                           // +0x59C
@@ -91,7 +93,13 @@ EngineTemplate::EngineTemplate()
     m_newCar2MinRpm = 1000.0f;                   // +0x620
     m_newCar2MaxRpm = 4000.0f;                   // +0x624
     m_newCar2UseClutchedTorque = 0;              // +0x628
-    m_newCar2WheelInertia = 12.253398f;          // +0x62C
+#if !DEDICATED || defined(_WIN32)
+    // BF2.exe 0x6521A7 / dedicated PE 0x60A5ED: 0x41440520.
+    m_newCar2WheelInertia = 12.251251220703125f;
+#else
+    // ELF 0x082A3EF5..0x082A3EFA: 0x4144051F.
+    m_newCar2WheelInertia = 12.25125026702880859375f;
+#endif
     m_newCar2EngineFeedbackMod = 0.2f;           // +0x630
     m_newCar2BrakeTorque = 2000.0f;              // +0x634
     m_newCar2EngineBrakeTorque = 0.0f;           // +0x638
