@@ -41,6 +41,7 @@
 #include "../BF2/Game/Objects/Fx/ParticleSystemTemplates.h"
 #include "../BF2/Game/Objects/Base/BundleTemplate.h"
 #include "../BF2/Game/Objects/EngineTemplate.h"
+#include "../BF2/Game/GameLogic/CombatAreaManager.h"
 #include "../BF2/Game/Objects/RotationalBundleTemplate.h"
 #include "../BF2/Game/Objects/Game/SoldierTemplate.h"
 #include "../BF2/Game/Objects/Projectiles/ProjectileCompTemplates.h"
@@ -1491,6 +1492,32 @@ int main()
     check(!mainConsoleObjects->getConsoleObject("Object", "setTeam"), "setTeam rejects non-spawner active object");
     objectManager->setActiveObject(0);
     check(!mainConsoleObjects->getConsoleObject("Object", "setTeam"), "setTeam rejects missing active object");
+
+    // Combat-area vehicle categories go through VehicleCategory's reader (ELF ConsoleClass315/316
+    // parsers 0x854F510 / 0x854FA70 call 0x857CE60): names, short names and one-digit numbers.
+    auto* combatAreas = new CombatAreaManager;
+    mainConsoleObjects->registerConsoleObjects(consoleBindingList("gameLogic.combatArea"));
+    check(call("CombatAreaManager", "addVehicleDamage", {"VCAir", "7"}).empty()
+          && combatAreas->m_vehicleDamage.count(2) && combatAreas->m_vehicleDamage[2] == 7.0f,
+          "addVehicleDamage reads VCAir as category 2");
+    call("CombatAreaManager", "addVehicleDamage", {"VCHelicopter", "9"});
+    call("CombatAreaManager", "addVehicleDamage", {"Land", "3"});
+    call("CombatAreaManager", "addVehicleDamage", {"1", "4"});
+    check(combatAreas->m_vehicleDamage.count(3) && combatAreas->m_vehicleDamage[3] == 9.0f
+          && combatAreas->m_vehicleDamage.count(0) && combatAreas->m_vehicleDamage[0] == 3.0f
+          && combatAreas->m_vehicleDamage.count(1) && combatAreas->m_vehicleDamage[1] == 4.0f,
+          "addVehicleDamage reads names, short names and digits");
+    call("CombatAreaManager", "addVehicleDamage", {"Tank", "5"});
+    check(combatAreas->m_vehicleDamage.count(4) && combatAreas->m_vehicleDamage[4] == 5.0f,
+          "addVehicleDamage maps an unknown name to VCNoVehicleCategory");
+    check(call("CombatAreaManager", "addVehicleTimer", {"VCHelicopter", "4"}).empty()
+          && combatAreas->m_vehicleTimers.count(3) && combatAreas->m_vehicleTimers[3] == 4.0f
+          && combatAreas->m_vehicleTimers[0] == 10.0f && combatAreas->m_vehicleTimers[2] == 10.0f,
+          "addVehicleTimer reads VCHelicopter as category 3");
+    check(std::string(row("CombatAreaManager", "addVehicleDamage")->getArgType(0)) == "world::VehicleCategory"
+          && std::string(row("CombatAreaManager", "addVehicleTimer")->getArgType(0)) == "world::VehicleCategory",
+          "combat-area category argument metadata");
+    mainConsoleObjects->unregisterConsoleObjects(consoleBindingList("gameLogic.combatArea"));
 
     bindingShapeChecks();
     std::remove("files/script.con"); std::remove("files/source.txt"); std::remove("files/rope.con");
