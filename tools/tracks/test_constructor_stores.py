@@ -1,15 +1,18 @@
 """Hand-read x86 fixtures; no game image is executed or required."""
 
 import unittest
+from types import SimpleNamespace
+from unittest.mock import patch
 
-from constructor_stores import extract, parse_listing, constructor
+from constructor_stores import Image, extract, parse_listing, constructor
 
 
 class FixtureImage:
     by_address = {0x200: [{"name": "_ZN4LeafC1Ev"}]}
 
     def constant(self, address, width):
-        return {(0x88844b8, 4): 0x42c80000, (0x900, 16): 0x123456789abcdef}.get((address, width))
+        return {(0x88844b8, 4): 0x42c80000, (0x900, 16): 0x123456789abcdef,
+                (0x910, 8): 0x3ff0000000000000}.get((address, width))
 
     def name(self, address):
         return {0x200: "Leaf::Leaf()"}.get(address, "")
@@ -32,6 +35,220 @@ class FixtureImage:
 
 
 class ConstructorStoresTest(unittest.TestCase):
+    def assert_spellings_equal(self, llvm, gnu, **kwargs):
+        left = extract(parse_listing(llvm), FixtureImage(), **kwargs)
+        self.assertTrue(left, "fixture must exercise extraction")
+        self.assertEqual(left, extract(parse_listing(gnu), FixtureImage(), **kwargs))
+        return left
+
+    def test_prologue_spellings_and_immediate_widths(self):
+        events = self.assert_spellings_equal("""
+100: pushl %ebp
+101: movl %esp, %ebp
+103: subl $16, %esp
+106: pushl %ebx
+107: movl 8(%ebp), %ebx
+10a: xorl %eax, %eax
+10c: movl %eax, 0x10(%ebx)
+10f: movb $0xab, 0x14(%ebx)
+113: movw $0xabcd, 0x16(%ebx)
+119: movl $0x12345678, 0x18(%ebx)
+120: popl %ebx
+121: addl $16, %esp
+124: popl %ebp
+125: retl
+""", """
+ 100:\t55                   \tpush %ebp
+ 101:\t89 e5                \tmov %esp,%ebp
+ 103:\t83 ec 10             \tsub $16,%esp
+ 106:\t53                   \tpush %ebx
+ 107:\t8b 5d 08             \tmov 8(%ebp),%ebx
+ 10a:\t31 c0                \txor %eax,%eax
+ 10c:\t89 43 10             \tmov %eax,0x10(%ebx)
+ 10f:\tc6 43 14 ab          \tmovb $ab,0x14(%ebx)
+ 113:\t66 c7 43 16 cd ab    \tmovw $abcd,0x16(%ebx)
+ 119:\tc7 43 18 78 56 34 12 \tmovl $0x12345678,0x18(%ebx)
+ 120:\t5b                   \tpop %ebx
+ 121:\t83 c4 10             \tadd $16,%esp
+ 124:\t5d                   \tpop %ebp
+ 125:\tc3                   \tret
+""")
+        self.assertEqual([(e["offset"], e["width"], e["value"]) for e in events],
+                         [(16, 4, 0), (20, 1, 0xab), (22, 2, 0xabcd), (24, 4, 0x12345678)])
+
+    def test_member_constructor_spellings(self):
+        llvm = """
+100: movl 4(%esp), %ebx
+104: leal 0x20(%ebx), %eax
+108: movl %eax, (%esp)
+10c: calll 0x200 <Leaf+0x0>
+111: retl
+"""
+        gnu = """
+100: mov 4(%esp),%ebx
+104: lea 0x20(%ebx),%eax
+108: mov %eax,(%esp)
+10c: call 200 <Leaf+0x0>
+111: ret
+"""
+        self.assert_spellings_equal(llvm, gnu)
+        class ListingImage(FixtureImage):
+            def instructions(self, address):
+                return parse_listing(llvm if address == 0x100 else leaf)
+        leaf = "200: movl 4(%esp), %eax\n204: movl $7, (%eax)\n208: retl"
+        left = constructor(ListingImage(), 0x100)
+        llvm = gnu
+        leaf = "200: mov 4(%esp),%eax\n204: movl $7,(%eax)\n208: ret"
+        self.assertEqual(left, constructor(ListingImage(), 0x100))
+        self.assertEqual(left[1]["offset"], 0x20)
+        self.assertEqual(left[1]["kind"], "member store")
+
+    def test_x87_constant_spellings(self):
+        events = self.assert_spellings_equal("""
+100: movl 4(%esp), %ebx
+104: flds 0x88844b8
+108: fstps 0x10(%ebx)
+10c: fldl 0x910
+110: fstpl 0x18(%ebx)
+114: fld1
+118: fstps 0x20(%ebx)
+11c: fldz
+120: fstps 0x24(%ebx)
+124: fld %st(1)
+128: fstps 0x28(%ebx)
+12c: retl
+""", """
+100: mov 4(%esp),%ebx
+104: flds 0x88844b8 <constant+0x4>
+108: fstps 0x10(%ebx)
+10c: fldl 0x910 <double_constant>
+110: fstpl 0x18(%ebx)
+114: fld1
+118: fstps 0x20(%ebx)
+11c: fldz
+120: fstps 0x24(%ebx)
+124: fld %st(1)
+128: fstps 0x28(%ebx)
+12c: ret
+""")
+        self.assertEqual([e["value"] for e in events], [0x42c80000, 0x3ff0000000000000, 0x3f800000, 0, None])
+        self.assertEqual(events[1]["width"], 8)
+
+    def test_conditional_store_spellings(self):
+        events = self.assert_spellings_equal("""
+100: movl 4(%esp), %ebx
+104: testl %eax, %eax
+108: je 0x120 <Ctor+0x20>
+10c: movl $7, 0x10(%ebx)
+110: jmp 0x124 <Ctor+0x24>
+120: movl $8, 0x14(%ebx)
+124: retl
+""", """
+100: mov 4(%esp),%ebx
+104: test %eax,%eax
+108: je 120 <Ctor+0x20>
+10c: movl $7,0x10(%ebx)
+110: jmp 124 <Ctor+0x24>
+120: movl $8,0x14(%ebx)
+124: ret
+""")
+        self.assertTrue(all(e["conditional"] for e in events))
+
+    def test_rep_stos_spellings(self):
+        for suffix, reg, size in (("b", "%al", 1), ("w", "%ax", 2), ("l", "%eax", 4)):
+            with self.subTest(suffix=suffix):
+                events = self.assert_spellings_equal("""
+100: movl 4(%esp), %edi
+104: xorl %eax, %eax
+108: movl $4, %ecx
+10c: rep stosSUFFIX REG, %es:(%edi)
+110: retl
+""".replace("SUFFIX", suffix).replace("REG", reg), """
+100: mov 4(%esp),%edi
+104: xor %eax,%eax
+108: mov $4,%ecx
+10c: rep stos REG,%es:(%edi)
+110: ret
+""".replace("REG", reg))
+                self.assertEqual(events[0]["width"], size)
+                self.assertTrue(events[0]["indexed"])
+
+    def test_exchange_and_arithmetic_spellings(self):
+        for name in ("xchg", "xadd", "cmpxchg"):
+            for prefix in ("", "lock "):
+                with self.subTest(name=name, prefix=prefix):
+                    self.assert_spellings_equal("""
+100: movl 4(%esp), %eax
+104: movl %eax, %ebx
+108: OP %eax, %ebx
+10c: movl $1, 8(%eax)
+110: movl $2, 8(%ebx)
+114: retl
+""".replace("OP", prefix + name + "l"), """
+100: mov 4(%esp),%eax
+104: mov %eax,%ebx
+108: OP %eax,%ebx
+10c: movl $1,8(%eax)
+110: movl $2,8(%ebx)
+114: ret
+""".replace("OP", prefix + name))
+        for name in ("inc", "dec", "add", "sub", "and", "or", "cmp", "test"):
+            args = "%eax" if name in ("inc", "dec") else "$1, %eax"
+            self.assertEqual(parse_listing(f"100: {name}l {args}"),
+                             parse_listing(f"100: {name} {args}"))
+
+    def test_objdump_flavor_options(self):
+        for version, options in (("GNU objdump (GNU Binutils) 2.42", ["-M", "suffix"]),
+                                 ("Apple LLVM version 17.0.0", [])):
+            with self.subTest(version=version), patch("constructor_stores.Path.read_bytes") as read, \
+                    patch("constructor_stores.subprocess.run") as run:
+                # Minimal ELF32 header and null section; no symbols are needed.
+                data = bytearray(93)
+                data[:7] = b"\x7fELF\x01\x01\x01"
+                data[18] = 3
+                data[32] = 52
+                data[46] = 40
+                data[48] = 1
+                read.return_value = bytes(data)
+                run.side_effect = [SimpleNamespace(stdout=""), SimpleNamespace(stdout=version),
+                                   SimpleNamespace(stdout="100: ret")]
+                image = Image("fixture")
+                image.by_address[0x100] = [{"function": True, "size": 1}]
+                self.assertEqual(image.instructions(0x100)[0].mnemonic, "retl")
+                self.assertEqual(run.call_args_list[1].args[0], ["objdump", "--version"])
+                self.assertEqual(run.call_args.args[0], ["objdump", *options, "-d", "--no-show-raw-insn",
+                                                       "--start-address=0x100", "--stop-address=0x101", "fixture"])
+                self.assertEqual(run.call_count, 3)
+                image.instructions(0x100)
+                self.assertEqual(run.call_count, 3)
+
+    def test_listing_columns_and_operand_spellings(self):
+        self.assertEqual(parse_listing("""
+00000100 <Ctor>:
+     100: 8b 44 24 04                   movl 0x4(%esp), %eax # receiver
+     104: d9 c1                         fld %st(1)
+     106: c7 40 10 ff ff ff ff          movl $-1, 0x10(%eax)
+"""), parse_listing("""
+00000100 <Ctor>:
+ 100:\t8b 44 24 04          \tmov 0x4(%esp),%eax
+ 104:\td9 c1                \tfld %st1
+ 106:\tc7 40 10 ff ff ff ff \tmovl $-1,0x10(%eax)
+ 10d:\t00 00 ab
+"""))
+        self.assertEqual(parse_listing("100: flds 88844b8 <constant+0x4>"),
+                         parse_listing("100: flds 0x88844b8"))
+        for stem in ("mov", "xchg", "xadd", "cmpxchg"):
+            for suffix, reg in (("b", "%al"), ("w", "%ax"), ("l", "%eax")):
+                self.assertEqual(parse_listing(f"100: {stem}{suffix} {reg}, (%ebx)"),
+                                 parse_listing(f"100: {stem} {reg},(%ebx)"))
+        self.assertEqual(parse_listing("100: shll %cl, %eax"),
+                         parse_listing("100: shl %cl,%eax"))
+        # Memory-only operations must carry their explicit size; do not infer
+        # float precision from the width of the addressing register.
+        for name in ("flds", "fldl", "fldt", "fsts", "fstps", "fstl", "fstpl", "fstpt",
+                     "filds", "fildl", "fildll", "fistps", "fistpl", "fistpll", "fnstcw"):
+            self.assertEqual(parse_listing(f"100: {name} 0x10(%ebx)")[0].mnemonic, name)
+
     def test_sib_no_index_alignment_instruction_preserves_receiver(self):
         events = self.stores("100: movl 0x4(%esp), %esi\n104: leal (%esi,%eiz), %esi\n108: movl $7, 0x20(%esi,%eiz)\n10c: retl")
         self.assertEqual(events[0]["kind"], "store")

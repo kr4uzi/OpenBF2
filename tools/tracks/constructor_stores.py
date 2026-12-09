@@ -40,12 +40,68 @@ def operands(text):
     return tuple(x.strip() for x in re.split(r",(?![^()]*\))", text))
 
 
+def normalize_instruction(mnemonic, text):
+    """Use LLVM-style AT&T size suffixes, preserving ambiguous instructions."""
+    # [CHOSEN, not recovered] listing syntax policy, independent of the host.
+    # Symbol annotations are useful on calls, but are not part of a memory operand.
+    control = mnemonic.startswith(("call", "j"))
+    if not control:
+        text = re.sub(r"\s*<[^>]*>", "", text)
+    text = re.sub(r"%st([0-7])\b", r"%st(\1)", text)
+    ops = operands(text) if text else ()
+    ops = tuple(re.sub(r"\s+", "", op) if "<" not in op else op for op in ops)
+    # Absolute addresses and branch targets are printed in hexadecimal by objdump;
+    # immediates/displacements without a prefix are decimal unless they contain a-f.
+    def number(match):
+        token = match[0]
+        return hex(int(token, 16)) if re.search(r"[a-f]", token) else token
+    ops = tuple(re.sub(r"(?<![\w%])(-?[0-9a-f]+)(?![\w])", number, op)
+                if "<" not in op else op for op in ops)
+    if ops and (control or re.fullmatch(r"[0-9a-f]+", ops[0])):
+        ops = (re.sub(r"^(?:0x)?([0-9a-f]+)(?=\s|$)",
+                      lambda m: hex(int(m[1], 16)), ops[0]),) + ops[1:]
+
+    if mnemonic.startswith(("rep", "lock")):
+        nested = re.match(r"(\w+)\s*(.*)", text)
+        if nested:
+            inner, inner_ops, inner_text = normalize_instruction(nested[1], nested[2])
+            # Keep the prefix visible to the range-store matcher. A lock prefix
+            # does not change the exchange instruction's provenance effects.
+            if mnemonic == "lock":
+                return inner, inner_ops, inner_text
+            return mnemonic, operands(inner + " " + inner_text), inner + " " + inner_text
+
+    sized = {"mov", "lea", "push", "pop", "add", "sub", "inc", "dec", "xor",
+             "and", "or", "adc", "sbb", "neg", "not", "shl", "shr", "sal", "sar",
+             "rol", "ror", "rcl", "rcr", "imul", "mul", "idiv", "div", "cmp", "test",
+             "xchg", "xadd", "cmpxchg", "stos", "movs", "nop"}
+    if mnemonic in sized:
+        registers = [op for op in ops if re.fullmatch(r"%\w+", op)]
+        suffix = None
+        for reg in reversed(registers):
+            if reg in REGISTERS:
+                suffix = "l"
+            elif reg in ALIASES or reg in ("%si", "%di", "%sp", "%bp"):
+                suffix = "b" if reg[-1] in "lh" else "w"
+            if suffix:
+                break
+        # Immediate pushes and operand-free string ops use the ELF32 default.
+        if suffix is None and mnemonic in ("push", "pop", "stos", "movs", "nop"):
+            suffix = "l"
+        if suffix:
+            mnemonic += suffix
+    mnemonic = {"call": "calll", "ret": "retl", "jmpl": "jmp", "leavel": "leave",
+                "fildq": "fildll", "fistpq": "fistpll"}.get(mnemonic, mnemonic)
+    return mnemonic, ops, ", ".join(ops)
+
+
 def parse_listing(text):
     result = []
     for line in text.splitlines():
-        m = re.match(r"\s*([0-9a-f]+):\s+(\w+)\s*(.*?)\s*(?:#.*)?$", line)
-        if m:
-            result.append(Instruction(int(m[1], 16), m[2], operands(m[3]) if m[3] else (), m[3]))
+        m = re.match(r"\s*([0-9a-f]+):\s+((?:[0-9a-f]{2}\s+)*)([a-z][a-z0-9]*)\s*(.*?)\s*(?:#.*)?$", line)
+        if m and not (re.fullmatch(r"[0-9a-f]{2}", m[3]) and not m[4]):
+            mn, ops, args = normalize_instruction(m[3], m[4])
+            result.append(Instruction(int(m[1], 16), mn, ops, args))
     return result
 
 
@@ -85,6 +141,9 @@ class Image:
         self.vtables = [s for s in self.symbols if s["name"].startswith("_ZTV")]
         self.objects = [s for s in self.symbols if s["object"] and s["size"]]
         self.cache = {}
+        version = subprocess.run(["objdump", "--version"], text=True,
+                                 capture_output=True, check=True).stdout
+        self.objdump_options = ["-M", "suffix"] if "GNU objdump" in version else []
 
     def cstring(self, offset):
         return self.data[offset:self.data.index(b"\0", offset)].decode("latin1")
@@ -114,7 +173,7 @@ class Image:
             if len(sizes) != 1:
                 raise ValueError("no unique function extent at 0x%x" % address)
             end = address + next(iter(sizes))
-            text = subprocess.run(["objdump", "-d", "--no-show-raw-insn", "--start-address=0x%x" % address,
+            text = subprocess.run(["objdump", *self.objdump_options, "-d", "--no-show-raw-insn", "--start-address=0x%x" % address,
                                    "--stop-address=0x%x" % end, self.path], text=True,
                                   capture_output=True, check=True).stdout
             self.cache[address] = parse_listing(text)
