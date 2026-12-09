@@ -124,13 +124,14 @@ jobs:
 
       # [CHOSEN, not recovered] OpenAL Soft as both clients' BF2OpenAL.dll, built from the release
       # tarball pinned by URL and SHA-256 in Code/Build/build_openal_soft.py (docs/ci-releases.md).
-      # The cache key is the architecture and that script, so a new pin rebuilds.
+      # The cache key is the architecture, that script and its source patches, so a new pin or
+      # patch rebuilds.
       - name: Restore the ${{ matrix.arch }} OpenAL Soft build
         if: steps.dxsdk.outputs.found == 'true'
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: out/build/ci-${{ matrix.arch }}/openal-soft
-          key: openal-soft-${{ matrix.arch }}-${{ hashFiles('Code/Build/build_openal_soft.py') }}
+          key: openal-soft-${{ matrix.arch }}-${{ hashFiles('Code/Build/build_openal_soft.py', 'Code/Build/openal-soft-patches/**') }}
 
       - name: Build OpenAL Soft for the ${{ matrix.arch }} client
         if: steps.dxsdk.outputs.found == 'true'
@@ -138,6 +139,17 @@ jobs:
           call Code\Build\vsdevcmd.cmd ${{ matrix.arch }}
           if errorlevel 1 exit /b 1
           python Code/Build/build_openal_soft.py --arch ${{ matrix.arch }} --stage-dir out/build/ci-${{ matrix.arch }}/openal-soft --work-dir out/openal-soft-work --client-dir out/build/ci-${{ matrix.arch }}/bin_client
+
+      # Device-free (ALC_SOFT_loopback): under an indoor EAX room the staged DLL gives a mono source
+      # its reverb send and a stereo source none, as retail's library did (issue 82).
+      - name: Check the ${{ matrix.arch }} OpenAL Soft's EAX sends
+        if: steps.dxsdk.outputs.found == 'true'
+        run: |
+          call Code\Build\vsdevcmd.cmd ${{ matrix.arch }}
+          if errorlevel 1 exit /b 1
+          cmake --build out/build/ci-${{ matrix.arch }} --target bf2_openal_eax_stereo_check
+          if errorlevel 1 exit /b 1
+          out\build\ci-${{ matrix.arch }}\bf2_openal_eax_stereo_check.exe out\build\ci-${{ matrix.arch }}\openal-soft\BF2OpenAL.dll
 
       - name: Build the x86 editor with its plugins
         if: matrix.arch == 'x86' && steps.dxsdk.outputs.found == 'true'

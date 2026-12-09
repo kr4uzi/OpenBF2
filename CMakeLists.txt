@@ -2538,6 +2538,22 @@ if(BUILD_TESTING)
     add_test(NAME bf2_net_monitor_check COMMAND bf2_net_monitor_check)
 endif()
 
+# [CHOSEN, not recovered] Device-free check of the Windows clients' OpenAL Soft (issue 82): under an
+# indoor EAX room a mono source keeps its reverb send and a stereo source has none, as with
+# retail's library (Code/Build/openal-soft-patches/). It loads the library named on its command
+# line and renders through ALC_SOFT_loopback; no audio device. Build it anywhere; it needs an
+# OpenAL Soft built with ALSOFT_EAX=ON, i.e. Code/Build/build_openal_soft.py's BF2OpenAL.dll.
+add_executable(bf2_openal_eax_stereo_check EXCLUDE_FROM_ALL Code/Tests/openal_eax_stereo_runtime.cpp)
+target_compile_features(bf2_openal_eax_stereo_check PRIVATE cxx_std_14)
+if(MSVC)
+    target_compile_options(bf2_openal_eax_stereo_check PRIVATE /EHsc)
+else()
+    target_link_libraries(bf2_openal_eax_stereo_check PRIVATE ${CMAKE_DL_LIBS})
+endif()
+set_property(TARGET bf2_openal_eax_stereo_check PROPERTY FOLDER "Checks")
+set(BF2_OPENAL_SOFT_LIBRARY "${CMAKE_BINARY_DIR}/openal-soft/BF2OpenAL.dll" CACHE FILEPATH
+    "The OpenAL Soft library bf2_openal_eax_stereo_check loads (build_openal_soft.py's stage)")
+
 # [TEMP] [CHOSEN, not recovered] Content-free terrain shader source and native cache-key checks.
 add_executable(bf2_terrain_shader_source_check EXCLUDE_FROM_ALL
     Code/Tests/terrain_shader_source.cpp)
@@ -4305,6 +4321,11 @@ if(BUILD_TESTING AND MSVC)
             "& '${CMAKE_CURRENT_SOURCE_DIR}/tools/windows/new-registry-dat.ps1' -CdKey FAKE-SCRIPT-0000-1111 -Path '${CMAKE_BINARY_DIR}/registry_dat_script/Registry.dat'; if (-not $?) { exit 1 }; & '$<TARGET_FILE:bf2_registry_dat_check>' '${CMAKE_BINARY_DIR}/registry_dat_script/Registry.dat' FAKE-SCRIPT-0000-1111; exit $LASTEXITCODE"
     )
     set_tests_properties(bf2_registry_dat_check bf2_registry_dat_script PROPERTIES RUN_SERIAL TRUE)
+
+    # Skipped (exit 77) until build_openal_soft.py has staged ${BF2_OPENAL_SOFT_LIBRARY}.
+    add_test(NAME bf2_openal_eax_stereo_check
+        COMMAND $<TARGET_FILE:bf2_openal_eax_stereo_check> "${BF2_OPENAL_SOFT_LIBRARY}")
+    set_tests_properties(bf2_openal_eax_stereo_check PROPERTIES SKIP_RETURN_CODE 77)
 
     add_custom_target(bf2_run_checks
         COMMAND "${CMAKE_CTEST_COMMAND}" --output-on-failure -C $<CONFIG>
