@@ -8,7 +8,7 @@ Recovered means a source body exists and is tied to the original function, or a 
 
 | Image | Platform | Functions | Recovered body | Deliberate replacement | Compiler-emitted (generated) | Library | Jump stubs (skip) | Stops | Open | Tied / untied | Client review verdicts |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| bf2 | Linux ia-32 | 48,733 | 37,794 | 47 | 4,435 | 3,071 | 3,141 | 19 | 226 | — | — |
+| bf2 | Linux ia-32 | 48,733 | 37,824 | 47 | 4,435 | 3,071 | 3,141 | 19 | 196 | — | — |
 | libaidll.so | Linux ia-32 | 12,170 | 10,961 | 0 | 0 | 1,209 | 0 | 0 | 0 | — | — |
 | BF2.exe | Windows ia-32 | 39,197 | 22,748 | 43 | 10,389 | 3,026 | 0 | 19 | 2,972 | 36,225 / 2,972 | none: 15,487; todo: 17,628; present: 4,398; gap: 710; deliberate: 29; cannot-tell: 258; client-tu: 49; skipped: 638 |
 | RendDX9.dll | Windows ia-32 | 9,762 | 5,680 | 89 | 1,346 | 1,938 | 76 | 3 | 630 | — | — |

@@ -30610,16 +30610,16 @@ bf2,0x085ed960,174,dice::hfe::world::(anonymous namespace)::ConsoleClass519::get
 bf2,0x085eda10,7,dice::hfe::world::(anonymous namespace)::ConsoleClass519::checkObjectRange(bool),Code/BF2/Game/Objects/Weapons/ModuleWeapon.cpp,done,6fc641d2,ModuleWorldObjTemplBF.cpp,game,,0,console-binding
 bf2,0x085eda20,357,"dice::hfe::world::(anonymous namespace)::ConsoleClass519::setArgFromString(int, std::string const&)",Code/BF2/Game/Objects/Weapons/ModuleWeapon.cpp,done,6fc641d2,ModuleWorldObjTemplBF.cpp,game,,0,console-binding
 bf2,0x085edb90,138,dice::hfe::world::(anonymous namespace)::ConsoleClass519::executeObjectMethod(),Code/BF2/Game/Objects/Weapons/ModuleWeapon.cpp,done,6fc641d2,ModuleWorldObjTemplBF.cpp,game,,0,console-binding
-bf2,0x085edc20,21,dice::hfe::world::(anonymous namespace)::ConsoleClass520::~ConsoleClass520(),,todo,,ModuleWorldObjTemplBF.cpp,game,,1,
-bf2,0x085edc40,14,dice::hfe::world::(anonymous namespace)::ConsoleClass520::~ConsoleClass520(),,todo,,ModuleWorldObjTemplBF.cpp,game,,1,
-bf2,0x085edc50,305,dice::hfe::world::(anonymous namespace)::ConsoleClass520::getReturnValueAsString() const,,todo,,ModuleWorldObjTemplBF.cpp,game,,1,
-bf2,0x085edd90,40,dice::hfe::world::(anonymous namespace)::ConsoleClass520::isObjectActive() const,,todo,,ModuleWorldObjTemplBF.cpp,game,,1,
-bf2,0x085eddc0,7,dice::hfe::world::(anonymous namespace)::ConsoleClass520::objectHasRange() const,,todo,,ModuleWorldObjTemplBF.cpp,game,,1,
-bf2,0x085eddd0,23,dice::hfe::world::(anonymous namespace)::ConsoleClass520::getObjectRange() const,,todo,,ModuleWorldObjTemplBF.cpp,game,,1,
-bf2,0x085eddf0,174,dice::hfe::world::(anonymous namespace)::ConsoleClass520::getObjectRangeAsString() const,,todo,,ModuleWorldObjTemplBF.cpp,game,,1,
-bf2,0x085edea0,7,dice::hfe::world::(anonymous namespace)::ConsoleClass520::checkObjectRange(bool),,todo,,ModuleWorldObjTemplBF.cpp,game,,1,
-bf2,0x085edeb0,357,"dice::hfe::world::(anonymous namespace)::ConsoleClass520::setArgFromString(int, std::string const&)",,todo,,ModuleWorldObjTemplBF.cpp,game,,1,
-bf2,0x085ee020,175,dice::hfe::world::(anonymous namespace)::ConsoleClass520::executeObjectMethod(),,todo,,ModuleWorldObjTemplBF.cpp,game,,1,
+bf2,0x085edc20,21,dice::hfe::world::(anonymous namespace)::ConsoleClass520::~ConsoleClass520(),Code/BF2/Game/Objects/Weapons/ModuleWeapon.cpp,done,d79047fd,ModuleWorldObjTemplBF.cpp,game,,0,console-binding
+bf2,0x085edc40,14,dice::hfe::world::(anonymous namespace)::ConsoleClass520::~ConsoleClass520(),Code/BF2/Game/Objects/Weapons/ModuleWeapon.cpp,done,d79047fd,ModuleWorldObjTemplBF.cpp,game,,0,console-binding
+bf2,0x085edc50,305,dice::hfe::world::(anonymous namespace)::ConsoleClass520::getReturnValueAsString() const,Code/BF2/Game/Objects/Weapons/ModuleWeapon.cpp,done,d79047fd,ModuleWorldObjTemplBF.cpp,game,,0,console-binding
+bf2,0x085edd90,40,dice::hfe::world::(anonymous namespace)::ConsoleClass520::isObjectActive() const,Code/BF2/Game/Objects/Weapons/ModuleWeapon.cpp,done,d79047fd,ModuleWorldObjTemplBF.cpp,game,,0,console-binding
+bf2,0x085eddc0,7,dice::hfe::world::(anonymous namespace)::ConsoleClass520::objectHasRange() const,Code/BF2/Game/Objects/Weapons/ModuleWeapon.cpp,done,d79047fd,ModuleWorldObjTemplBF.cpp,game,,0,console-binding
+bf2,0x085eddd0,23,dice::hfe::world::(anonymous namespace)::ConsoleClass520::getObjectRange() const,Code/BF2/Game/Objects/Weapons/ModuleWeapon.cpp,done,d79047fd,ModuleWorldObjTemplBF.cpp,game,,0,console-binding
+bf2,0x085eddf0,174,dice::hfe::world::(anonymous namespace)::ConsoleClass520::getObjectRangeAsString() const,Code/BF2/Game/Objects/Weapons/ModuleWeapon.cpp,done,d79047fd,ModuleWorldObjTemplBF.cpp,game,,0,console-binding
+bf2,0x085edea0,7,dice::hfe::world::(anonymous namespace)::ConsoleClass520::checkObjectRange(bool),Code/BF2/Game/Objects/Weapons/ModuleWeapon.cpp,done,d79047fd,ModuleWorldObjTemplBF.cpp,game,,0,console-binding
+bf2,0x085edeb0,357,"dice::hfe::world::(anonymous namespace)::ConsoleClass520::setArgFromString(int, std::string const&)",Code/BF2/Game/Objects/Weapons/ModuleWeapon.cpp,done,d79047fd,ModuleWorldObjTemplBF.cpp,game,,0,console-binding
+bf2,0x085ee020,175,dice::hfe::world::(anonymous namespace)::ConsoleClass520::executeObjectMethod(),Code/BF2/Game/Objects/Weapons/ModuleWeapon.cpp,done,d79047fd,ModuleWorldObjTemplBF.cpp,game,,0,console-binding
 bf2,0x085ee0d0,21,dice::hfe::world::(anonymous namespace)::ConsoleClass524::~ConsoleClass524(),Code/BF2/Game/Objects/Weapons/ModuleWeapon.cpp,done,bf99d466,ModuleWorldObjTemplBF.cpp,game,,0,console-name
 bf2,0x085ee0f0,14,dice::hfe::world::(anonymous namespace)::ConsoleClass524::~ConsoleClass524(),Code/BF2/Game/Objects/Weapons/ModuleWeapon.cpp,done,bf99d466,ModuleWorldObjTemplBF.cpp,game,,0,console-name
 bf2,0x085ee100,305,dice::hfe::world::(anonymous namespace)::ConsoleClass524::getReturnValueAsString() const,Code/BF2/Game/Objects/Weapons/ModuleWeapon.cpp,done,bf99d466,ModuleWorldObjTemplBF.cpp,game,,0,console-name
@@ -42045,16 +42045,16 @@ bf2,0x087898f0,174,dice::hfe::world::(anonymous namespace)::ConsoleClass72::getO
 bf2,0x087899a0,7,dice::hfe::world::(anonymous namespace)::ConsoleClass72::checkObjectRange(bool),Code/BF2/Game/Objects/Vehicle/ModuleWorldObjTemplVehicle.cpp,done,6fc641d2,ModuleWorldObjTemplVehicle.cpp,game,,0,console-binding
 bf2,0x087899b0,462,"dice::hfe::world::(anonymous namespace)::ConsoleClass72::setArgFromString(int, std::string const&)",Code/BF2/Game/Objects/Vehicle/ModuleWorldObjTemplVehicle.cpp,done,6fc641d2,ModuleWorldObjTemplVehicle.cpp,game,,0,console-binding
 bf2,0x08789b80,126,dice::hfe::world::(anonymous namespace)::ConsoleClass72::executeObjectMethod(),Code/BF2/Game/Objects/Vehicle/ModuleWorldObjTemplVehicle.cpp,done,6fc641d2,ModuleWorldObjTemplVehicle.cpp,game,,0,console-binding
-bf2,0x08789c00,21,dice::hfe::world::(anonymous namespace)::ConsoleClass76::~ConsoleClass76(),,todo,,ModuleWorldObjTemplVehicle.cpp,game,,1,
-bf2,0x08789c20,14,dice::hfe::world::(anonymous namespace)::ConsoleClass76::~ConsoleClass76(),,todo,,ModuleWorldObjTemplVehicle.cpp,game,,1,
-bf2,0x08789c30,475,dice::hfe::world::(anonymous namespace)::ConsoleClass76::getReturnValueAsString() const,,todo,,ModuleWorldObjTemplVehicle.cpp,game,,1,
-bf2,0x08789e10,31,dice::hfe::world::(anonymous namespace)::ConsoleClass76::isObjectActive() const,,todo,,ModuleWorldObjTemplVehicle.cpp,game,,1,
-bf2,0x08789e30,7,dice::hfe::world::(anonymous namespace)::ConsoleClass76::objectHasRange() const,,todo,,ModuleWorldObjTemplVehicle.cpp,game,,1,
-bf2,0x08789e40,23,dice::hfe::world::(anonymous namespace)::ConsoleClass76::getObjectRange() const,,todo,,ModuleWorldObjTemplVehicle.cpp,game,,1,
-bf2,0x08789e60,174,dice::hfe::world::(anonymous namespace)::ConsoleClass76::getObjectRangeAsString() const,,todo,,ModuleWorldObjTemplVehicle.cpp,game,,1,
-bf2,0x08789f10,7,dice::hfe::world::(anonymous namespace)::ConsoleClass76::checkObjectRange(bool),,todo,,ModuleWorldObjTemplVehicle.cpp,game,,1,
-bf2,0x08789f20,462,"dice::hfe::world::(anonymous namespace)::ConsoleClass76::setArgFromString(int, std::string const&)",,todo,,ModuleWorldObjTemplVehicle.cpp,game,,1,
-bf2,0x0878a0f0,155,dice::hfe::world::(anonymous namespace)::ConsoleClass76::executeObjectMethod(),,todo,,ModuleWorldObjTemplVehicle.cpp,game,,1,
+bf2,0x08789c00,21,dice::hfe::world::(anonymous namespace)::ConsoleClass76::~ConsoleClass76(),Code/BF2/Game/Objects/Vehicle/ModuleWorldObjTemplVehicle.cpp,done,d79047fd,ModuleWorldObjTemplVehicle.cpp,game,,0,console-binding
+bf2,0x08789c20,14,dice::hfe::world::(anonymous namespace)::ConsoleClass76::~ConsoleClass76(),Code/BF2/Game/Objects/Vehicle/ModuleWorldObjTemplVehicle.cpp,done,d79047fd,ModuleWorldObjTemplVehicle.cpp,game,,0,console-binding
+bf2,0x08789c30,475,dice::hfe::world::(anonymous namespace)::ConsoleClass76::getReturnValueAsString() const,Code/BF2/Game/Objects/Vehicle/ModuleWorldObjTemplVehicle.cpp,done,d79047fd,ModuleWorldObjTemplVehicle.cpp,game,,0,console-binding
+bf2,0x08789e10,31,dice::hfe::world::(anonymous namespace)::ConsoleClass76::isObjectActive() const,Code/BF2/Game/Objects/Vehicle/ModuleWorldObjTemplVehicle.cpp,done,d79047fd,ModuleWorldObjTemplVehicle.cpp,game,,0,console-binding
+bf2,0x08789e30,7,dice::hfe::world::(anonymous namespace)::ConsoleClass76::objectHasRange() const,Code/BF2/Game/Objects/Vehicle/ModuleWorldObjTemplVehicle.cpp,done,d79047fd,ModuleWorldObjTemplVehicle.cpp,game,,0,console-binding
+bf2,0x08789e40,23,dice::hfe::world::(anonymous namespace)::ConsoleClass76::getObjectRange() const,Code/BF2/Game/Objects/Vehicle/ModuleWorldObjTemplVehicle.cpp,done,d79047fd,ModuleWorldObjTemplVehicle.cpp,game,,0,console-binding
+bf2,0x08789e60,174,dice::hfe::world::(anonymous namespace)::ConsoleClass76::getObjectRangeAsString() const,Code/BF2/Game/Objects/Vehicle/ModuleWorldObjTemplVehicle.cpp,done,d79047fd,ModuleWorldObjTemplVehicle.cpp,game,,0,console-binding
+bf2,0x08789f10,7,dice::hfe::world::(anonymous namespace)::ConsoleClass76::checkObjectRange(bool),Code/BF2/Game/Objects/Vehicle/ModuleWorldObjTemplVehicle.cpp,done,d79047fd,ModuleWorldObjTemplVehicle.cpp,game,,0,console-binding
+bf2,0x08789f20,462,"dice::hfe::world::(anonymous namespace)::ConsoleClass76::setArgFromString(int, std::string const&)",Code/BF2/Game/Objects/Vehicle/ModuleWorldObjTemplVehicle.cpp,done,d79047fd,ModuleWorldObjTemplVehicle.cpp,game,,0,console-binding
+bf2,0x0878a0f0,155,dice::hfe::world::(anonymous namespace)::ConsoleClass76::executeObjectMethod(),Code/BF2/Game/Objects/Vehicle/ModuleWorldObjTemplVehicle.cpp,done,d79047fd,ModuleWorldObjTemplVehicle.cpp,game,,0,console-binding
 bf2,0x0878a190,21,dice::hfe::world::(anonymous namespace)::ConsoleClass77::~ConsoleClass77(),Code/BF2/Game/Objects/Vehicle/ModuleWorldObjTemplVehicle.cpp,done,6fc641d2,ModuleWorldObjTemplVehicle.cpp,game,,0,console-binding
 bf2,0x0878a1b0,14,dice::hfe::world::(anonymous namespace)::ConsoleClass77::~ConsoleClass77(),Code/BF2/Game/Objects/Vehicle/ModuleWorldObjTemplVehicle.cpp,done,6fc641d2,ModuleWorldObjTemplVehicle.cpp,game,,0,console-binding
 bf2,0x0878a1c0,475,dice::hfe::world::(anonymous namespace)::ConsoleClass77::getReturnValueAsString() const,Code/BF2/Game/Objects/Vehicle/ModuleWorldObjTemplVehicle.cpp,done,6fc641d2,ModuleWorldObjTemplVehicle.cpp,game,,0,console-binding
@@ -42315,16 +42315,16 @@ bf2,0x08792940,174,dice::hfe::world::(anonymous namespace)::ConsoleClass102::get
 bf2,0x087929f0,7,dice::hfe::world::(anonymous namespace)::ConsoleClass102::checkObjectRange(bool),Code/BF2/Game/Objects/Vehicle/ModuleWorldObjTemplVehicle.cpp,done,bf99d466,ModuleWorldObjTemplVehicle.cpp,game,,0,console-name
 bf2,0x08792a00,5,"dice::hfe::world::(anonymous namespace)::ConsoleClass102::setArgFromString(int, std::string const&)",Code/BF2/Game/Objects/Vehicle/ModuleWorldObjTemplVehicle.cpp,done,bf99d466,ModuleWorldObjTemplVehicle.cpp,game,,0,console-name
 bf2,0x08792a10,57,dice::hfe::world::(anonymous namespace)::ConsoleClass102::executeObjectMethod(),Code/BF2/Game/Objects/Vehicle/ModuleWorldObjTemplVehicle.cpp,done,bf99d466,ModuleWorldObjTemplVehicle.cpp,game,,0,console-name
-bf2,0x08792a50,21,dice::hfe::world::(anonymous namespace)::ConsoleClass103::~ConsoleClass103(),,todo,,ModuleWorldObjTemplVehicle.cpp,game,,1,
-bf2,0x08792a70,14,dice::hfe::world::(anonymous namespace)::ConsoleClass103::~ConsoleClass103(),,todo,,ModuleWorldObjTemplVehicle.cpp,game,,1,
-bf2,0x08792a80,505,dice::hfe::world::(anonymous namespace)::ConsoleClass103::getReturnValueAsString() const,,todo,,ModuleWorldObjTemplVehicle.cpp,game,,1,
-bf2,0x08792c80,31,dice::hfe::world::(anonymous namespace)::ConsoleClass103::isObjectActive() const,,todo,,ModuleWorldObjTemplVehicle.cpp,game,,1,
-bf2,0x08792ca0,10,dice::hfe::world::(anonymous namespace)::ConsoleClass103::objectHasRange() const,,todo,,ModuleWorldObjTemplVehicle.cpp,game,,1,
-bf2,0x08792cb0,49,dice::hfe::world::(anonymous namespace)::ConsoleClass103::getObjectRange() const,,todo,,ModuleWorldObjTemplVehicle.cpp,game,,1,
-bf2,0x08792cf0,1081,dice::hfe::world::(anonymous namespace)::ConsoleClass103::getObjectRangeAsString() const,,todo,,ModuleWorldObjTemplVehicle.cpp,game,,1,
-bf2,0x08793130,64,dice::hfe::world::(anonymous namespace)::ConsoleClass103::checkObjectRange(bool),,todo,,ModuleWorldObjTemplVehicle.cpp,game,,1,
-bf2,0x08793170,462,"dice::hfe::world::(anonymous namespace)::ConsoleClass103::setArgFromString(int, std::string const&)",,todo,,ModuleWorldObjTemplVehicle.cpp,game,,1,
-bf2,0x08793340,112,dice::hfe::world::(anonymous namespace)::ConsoleClass103::executeObjectMethod(),,todo,,ModuleWorldObjTemplVehicle.cpp,game,,1,
+bf2,0x08792a50,21,dice::hfe::world::(anonymous namespace)::ConsoleClass103::~ConsoleClass103(),Code/BF2/Game/Objects/Vehicle/ModuleWorldObjTemplVehicle.cpp,done,d79047fd,ModuleWorldObjTemplVehicle.cpp,game,,0,console-name
+bf2,0x08792a70,14,dice::hfe::world::(anonymous namespace)::ConsoleClass103::~ConsoleClass103(),Code/BF2/Game/Objects/Vehicle/ModuleWorldObjTemplVehicle.cpp,done,d79047fd,ModuleWorldObjTemplVehicle.cpp,game,,0,console-name
+bf2,0x08792a80,505,dice::hfe::world::(anonymous namespace)::ConsoleClass103::getReturnValueAsString() const,Code/BF2/Game/Objects/Vehicle/ModuleWorldObjTemplVehicle.cpp,done,d79047fd,ModuleWorldObjTemplVehicle.cpp,game,,0,console-name
+bf2,0x08792c80,31,dice::hfe::world::(anonymous namespace)::ConsoleClass103::isObjectActive() const,Code/BF2/Game/Objects/Vehicle/ModuleWorldObjTemplVehicle.cpp,done,d79047fd,ModuleWorldObjTemplVehicle.cpp,game,,0,console-name
+bf2,0x08792ca0,10,dice::hfe::world::(anonymous namespace)::ConsoleClass103::objectHasRange() const,Code/BF2/Game/Objects/Vehicle/ModuleWorldObjTemplVehicle.cpp,done,d79047fd,ModuleWorldObjTemplVehicle.cpp,game,,0,console-name
+bf2,0x08792cb0,49,dice::hfe::world::(anonymous namespace)::ConsoleClass103::getObjectRange() const,Code/BF2/Game/Objects/Vehicle/ModuleWorldObjTemplVehicle.cpp,done,d79047fd,ModuleWorldObjTemplVehicle.cpp,game,,0,console-name
+bf2,0x08792cf0,1081,dice::hfe::world::(anonymous namespace)::ConsoleClass103::getObjectRangeAsString() const,Code/BF2/Game/Objects/Vehicle/ModuleWorldObjTemplVehicle.cpp,done,d79047fd,ModuleWorldObjTemplVehicle.cpp,game,,0,console-name
+bf2,0x08793130,64,dice::hfe::world::(anonymous namespace)::ConsoleClass103::checkObjectRange(bool),Code/BF2/Game/Objects/Vehicle/ModuleWorldObjTemplVehicle.cpp,done,d79047fd,ModuleWorldObjTemplVehicle.cpp,game,,0,console-name
+bf2,0x08793170,462,"dice::hfe::world::(anonymous namespace)::ConsoleClass103::setArgFromString(int, std::string const&)",Code/BF2/Game/Objects/Vehicle/ModuleWorldObjTemplVehicle.cpp,done,d79047fd,ModuleWorldObjTemplVehicle.cpp,game,,0,console-name
+bf2,0x08793340,112,dice::hfe::world::(anonymous namespace)::ConsoleClass103::executeObjectMethod(),Code/BF2/Game/Objects/Vehicle/ModuleWorldObjTemplVehicle.cpp,done,d79047fd,ModuleWorldObjTemplVehicle.cpp,game,,0,console-name
 bf2,0x087933b0,21,dice::hfe::world::(anonymous namespace)::ConsoleClass105::~ConsoleClass105(),Code/BF2/Game/Objects/Vehicle/ModuleWorldObjTemplVehicle.cpp,done,9f3bbc1c,ModuleWorldObjTemplVehicle.cpp,game,,0,console-binding
 bf2,0x087933d0,14,dice::hfe::world::(anonymous namespace)::ConsoleClass105::~ConsoleClass105(),Code/BF2/Game/Objects/Vehicle/ModuleWorldObjTemplVehicle.cpp,done,9f3bbc1c,ModuleWorldObjTemplVehicle.cpp,game,,0,console-binding
 bf2,0x087933e0,474,dice::hfe::world::(anonymous namespace)::ConsoleClass105::getReturnValueAsString() const,Code/BF2/Game/Objects/Vehicle/ModuleWorldObjTemplVehicle.cpp,done,9f3bbc1c,ModuleWorldObjTemplVehicle.cpp,game,,0,console-binding
