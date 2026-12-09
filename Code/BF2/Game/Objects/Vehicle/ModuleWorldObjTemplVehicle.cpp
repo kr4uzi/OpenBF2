@@ -473,19 +473,26 @@ static ConsoleClassEngineGetHeatBarType s_consoleEngineGetHeatBarType;
 // template's accessor pair).
 BF2_CONSOLE_PROPERTY(propRotAxis, int, activeEngine(), setPropRotAxis, getPropRotAxis,
                      kObjTemplVehicleConsoleTag)
-// Engine input bindings. [CHOSEN, not recovered] The shipped console metadata presents accumulate
-// as a Boolean and remoteEngineInput as an int, but the recovered accessors are a float
-// (EngineTemplate::setAccumulate) and an io::PlayerInputMap. The accessor-matching types are kept
-// so each command binds the function signature it actually calls; a bool would discard the stored
-// magnitude and an int the mapping identity, so the retail metadata spelling is not reproduced.
+// Engine input bindings. accumulate is a bool command over the float accessor pair: ELF 0x878A0F0
+// / BF2.exe 0x5783E7 read a bool and pass it as 0.0f or 1.0f to setAccumulate (ELF vslot +0x160), and
+// answer getAccumulate() != 0 (unordered counts as true). remoteEngineInput is an int command:
+// ELF 0x8793340 / BF2.exe 0x57A19B store and return the int itself, clamped to 0..64 beforehand.
 namespace {
-io::PlayerInputMap objTemplGetRemoteEngineInput()
+int objTemplGetRemoteEngineInput()
 {
     return VehicleTemplateConsoleAccess::getRemoteEngineInput(activeEngine());
 }
-void objTemplSetRemoteEngineInput(io::PlayerInputMap input)
+void objTemplSetRemoteEngineInput(int input)
 {
-    VehicleTemplateConsoleAccess::setRemoteEngineInput(activeEngine(), input);
+    VehicleTemplateConsoleAccess::setRemoteEngineInput(activeEngine(), static_cast<io::PlayerInputMap>(input));
+}
+bool objTemplGetAccumulate()
+{
+    return activeEngine()->getAccumulate() != 0.0f;
+}
+void objTemplSetAccumulate(bool accumulate)
+{
+    activeEngine()->setAccumulate(static_cast<float>(accumulate));
 }
 bool objTemplGetCanReverse()
 {
@@ -497,7 +504,7 @@ void objTemplSetCanReverse(bool canReverse)
 }
 } // namespace
 
-BF2_CONSOLE_PROPERTY(accumulate, float, activeEngine(), setAccumulate, getAccumulate, kObjTemplVehicleConsoleTag)
+BF2_CONSOLE_PROPERTY_FN(accumulate, bool, activeEngine() != 0, objTemplGetAccumulate(), objTemplSetAccumulate, kObjTemplVehicleConsoleTag)
 BF2_CONSOLE_PROPERTY_FN(canReverse, bool, activeEngine() != 0, objTemplGetCanReverse(), objTemplSetCanReverse, kObjTemplVehicleConsoleTag)
 
 // ELF ConsoleClass94..97, executors 0x08790260/0x087907C0/0x08790D20/0x08791280:
@@ -557,9 +564,8 @@ BF2_CONSOLE_PROPERTY_FN_NAMED("audio.transformationRelativeRoot", bool, activeEn
 BF2_CONSOLE_METHOD_0_ACTIVE(audioReset, objTemplAudioReset, activeEngine() != 0,
                             kObjTemplVehicleConsoleTag)
 
-// [CHOSEN, not recovered] Retail registers remoteEngineInput as int; the accessor is the
-// io::PlayerInputMap enum, so the enum is kept (see the binding note above).
-BF2_CONSOLE_PROPERTY_FN_RANGED(remoteEngineInput, io::PlayerInputMap,
+// An int, not the io::PlayerInputMap names (see the binding note above).
+BF2_CONSOLE_PROPERTY_FN_RANGED(remoteEngineInput, int,
     activeEngine() != 0, objTemplGetRemoteEngineInput(), objTemplSetRemoteEngineInput, 0, 64, kObjTemplVehicleConsoleTag)
 
 // ELF ConsoleClass105..110, executors 0x087938A0/0x08793E00/0x08794360/0x087948C0/
