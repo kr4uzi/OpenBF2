@@ -137,8 +137,8 @@ struct Templates : ObjectTemplateManager
 };
 struct Grappling : GrapplingHookRopeTemplate
 {
-    float length() const { return _float174; }
-    int links() const { return _dword178; }
+    float length() const { return m_maxRopeLength; }
+    int links() const { return m_numberOfLinks; }
 };
 struct Pco : PlayerControlObjectTemplate
 {

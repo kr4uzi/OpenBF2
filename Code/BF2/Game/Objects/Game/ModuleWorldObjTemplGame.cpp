@@ -521,10 +521,10 @@ struct GameTemplateConsoleAccess
         return static_cast<GrapplingHookRopeTemplate*>(
             getActiveTemplate(CID_GrapplingHookRopeTemplate));
     }
-    static float getMaxRopeLength() { return grapplingHookRope()->_float174; }
-    static void setMaxRopeLength(float value) { grapplingHookRope()->_float174 = value; }
-    static int getNumberOfLinks() { return grapplingHookRope()->_dword178; }
-    static void setNumberOfLinks(int value) { grapplingHookRope()->_dword178 = value; }
+    static float getMaxRopeLength() { return grapplingHookRope()->m_maxRopeLength; }
+    static void setMaxRopeLength(float value) { grapplingHookRope()->m_maxRopeLength = value; }
+    static int getNumberOfLinks() { return grapplingHookRope()->m_numberOfLinks; }
+    static void setNumberOfLinks(int value) { grapplingHookRope()->m_numberOfLinks = value; }
     static float getThrowStrength() { return grapplingHookRope()->m_throwStrength; }
     static void setThrowStrength(float v) { grapplingHookRope()->m_throwStrength = v; }
     static float getUpThrowBoost() { return grapplingHookRope()->m_upThrowBoost; }

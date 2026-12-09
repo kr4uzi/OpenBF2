@@ -31,6 +31,7 @@
 #include "../Menu/ISwiffRender.h"
 #include "../RendDX9/ShaderParameter.h"
 #include "../../RendDX9Abi/D3dx9Sdk.h"
+#include "SwiffTextureLoadPolicy.h"
 // RW-266: the host interfaces this file dispatches into, typed in this flavour - the
 // SwiffHost, the Swiff player and the server-logo manager (see hostSlot's wrappers below).
 #include "../Menu/ISwiffHost.h"
@@ -599,9 +600,28 @@ int registryGetOrLoad(SwiffTextureRegistry& reg, const std::string& name,
     const unsigned int read = stream.read(bytes, size);
     stream.close();
     D3DXIMAGE_INFO info;
-    D3DXGetImageInfoFromFileInMemory(bytes, read, &info);
-    const HRESULT hr = D3DXCreateTextureFromFileInMemory(static_cast<IDirect3DDevice9*>(device),
-                                                         bytes, read, &texture);
+    const HRESULT infoStatus = D3DXGetImageInfoFromFileInMemory(bytes, read, &info);
+    (void)infoStatus;
+    HRESULT hr;
+#if defined(_WIN32) && defined(_WIN64) && !defined(BF2_GFX_SEAM)
+    // [CHOSEN, not recovered] Keep a full mip chain without invoking the x64 DXT1 encoder.
+    // Retail RendDX9 0x101BA291 ignores image-info status; 0x101BA29C..0x101BA2A0
+    // calls the simple loader through 0x101C4AD4 / IAT 0x101DB4B4.
+    // d3dx9_25 x64 +0x1667AF indexes a table with zero-extended 0xFFFFFFFF.
+    // See docs/reconstruction-choices.md, "Uncompressed mipmaps for single-level DXT1 menu pictures".
+    if (swiffTextureNeedsUncompressedMips(true, infoStatus == D3D_OK, info))
+    {
+        hr = D3DXCreateTextureFromFileInMemoryEx(static_cast<IDirect3DDevice9*>(device),
+            bytes, read, D3DX_DEFAULT, D3DX_DEFAULT, D3DX_DEFAULT, 0,
+            D3DFMT_A8R8G8B8, D3DPOOL_MANAGED, D3DX_DEFAULT, D3DX_DEFAULT, 0,
+            0, 0, &texture);
+    }
+    else
+#endif
+    {
+        hr = D3DXCreateTextureFromFileInMemory(static_cast<IDirect3DDevice9*>(device),
+                                               bytes, read, &texture);
+    }
     if (hr != 0)
     {
         if (bytes) ::renddx9abi::engineFree(bytes);

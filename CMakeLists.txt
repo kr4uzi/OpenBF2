@@ -2711,6 +2711,15 @@ if(BUILD_TESTING)
     add_test(NAME bf2_glyph_pixel_snap_check COMMAND bf2_glyph_pixel_snap_check)
 endif()
 
+# [TEMP] [CHOSEN, not recovered] Metadata-only selection of the Windows x64 D3DX workaround.
+add_executable(bf2_swiff_texture_load_policy_check EXCLUDE_FROM_ALL Code/Tests/swiff_texture_load_policy.cpp)
+bf2_configure_cpp_target(bf2_swiff_texture_load_policy_check)
+bf2_set_platform_compat(bf2_swiff_texture_load_policy_check)
+bf2_set_image(bf2_swiff_texture_load_policy_check 0)
+if(BUILD_TESTING)
+    add_test(NAME bf2_swiff_texture_load_policy_check COMMAND bf2_swiff_texture_load_policy_check)
+endif()
+
 # [TEMP] [CHOSEN, not recovered] Content-free check of the queued menu-mouse rule
 # (External/gameswf/SwiffPlayer/QueuedMouse.h): input ticks against frames, no movie or player.
 add_executable(bf2_swiff_queued_mouse_check EXCLUDE_FROM_ALL Code/Tests/swiff_queued_mouse.cpp)
@@ -4318,4 +4327,34 @@ if(BUILD_TESTING AND MSVC)
     endfunction()
     bf2_add_registered_check_dependencies("${CMAKE_CURRENT_SOURCE_DIR}")
     set_property(TARGET bf2_run_checks PROPERTY FOLDER "Checks")
+endif()
+
+# [TEMP] [CHOSEN, not recovered] Device-free AddressSanitizer check of the last release of
+# StaticMesh and ZipArchiveHandler (docs/recovery-notes/final-release-lifetime.md). The two
+# production translation units are rebuilt with ASan and linked against the built client's other
+# objects; no game, device, audio, socket or game content is started or read.
+if(BF2_BUILD_MACOS)
+    set(bf2_release_fixture "${CMAKE_BINARY_DIR}/bin_macos/bf2_release_lifetime_asan")
+    add_custom_command(OUTPUT "${bf2_release_fixture}"
+        COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_SOURCE_DIR}/Code/Tests/release_lifetime_asan.py"
+            --build-dir "${CMAKE_BINARY_DIR}"
+        DEPENDS bf2_client "$<TARGET_FILE:bf2_client>"
+            Code/Tests/release_lifetime_asan.py Code/Tests/release_lifetime_runtime.cpp
+            "${BF2_ROOT}/Geom/StaticMesh.cpp" "${BF2_ROOT}/IO/File/ZipArchiveHandler.cpp"
+            "${CMAKE_BINARY_DIR}/compile_commands.json"
+        COMMENT "Building device-free final-release checks with AddressSanitizer"
+        VERBATIM)
+    add_custom_target(bf2_release_lifetime_asan DEPENDS "${bf2_release_fixture}")
+    add_custom_target(bf2_release_lifetime_asan_check
+        COMMAND "${CMAKE_COMMAND}" -E env
+            ASAN_OPTIONS=detect_leaks=0:halt_on_error=1 BF2_RENDDX9_FRONTIER=abort
+            "${bf2_release_fixture}" +noSound 1
+        DEPENDS bf2_release_lifetime_asan
+        VERBATIM)
+    if(BUILD_TESTING)
+        add_test(NAME bf2_release_lifetime_asan_check
+            COMMAND "${CMAKE_COMMAND}" -E env
+                ASAN_OPTIONS=detect_leaks=0:halt_on_error=1 BF2_RENDDX9_FRONTIER=abort
+                "${bf2_release_fixture}" +noSound 1)
+    endif()
 endif()
