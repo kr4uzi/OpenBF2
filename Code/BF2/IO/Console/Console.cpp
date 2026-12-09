@@ -605,6 +605,12 @@ int OldConsole::handleCommand(const std::string& cmd, std::string& result, Acces
                 ++stack.back().skipNesting;              // nested if in a dead branch: count only
                 return 1;
             }
+            // ELF 0x08440CA9 / 0x08440CB6 -> 0x0843F3F8: argument extraction fails before the if
+            // handler (0x0844692A) and its level push (0x084469CD) are reached, and the line loop
+            // (0x0844C870 -> 0x0844C2E0) goes on to the next line after status 2. In the original
+            // the lines of such a block therefore run, and its else / endIf report their own
+            // errors (0x08447B68, 0x08447426). A failed elseIf likewise leaves the branch state
+            // untouched (0x08447F69 / 0x08447F76). Do not open a non-executing branch here.
             if (!extractArguments()) return 2;
             if (count < 1 || count > 3) { result = "Condition needs one to three arguments"; return 2; }
             bool cond;
