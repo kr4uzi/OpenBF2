@@ -1407,6 +1407,13 @@ int main()
           && heat->getMinNoArgs() == 0 && heat->getMaxNoArgs() == 0
           && std::string(heat->getReturnType()) == "int", "heat command metadata");
     check(call("ObjectTemplate", "getHeatBarType").empty() && !heat->hasReturnValue(), "retail heat command publishes no result");
+    // numberOfGears clamps on SET to 1..5 (ELF ConsoleClass60 executor 0x8785FD0); GET reads back.
+    for (const auto& gears : std::vector<std::pair<const char*, const char*>>{
+             {"3", "3"}, {"0", "1"}, {"-4", "1"}, {"1", "1"}, {"5", "5"}, {"6", "5"}, {"40", "5"}})
+    {
+        check(call("ObjectTemplate", "numberOfGears", {gears.first}).empty(), "numberOfGears SET has no result");
+        check(call("ObjectTemplate", "numberOfGears") == gears.second, "numberOfGears SET clamps to 1..5");
+    }
     objectTemplateManager->setActiveObjectTemplate(simple);
     check(!mainConsoleObjects->getConsoleObject("ObjectTemplate", "getHeatBarType"), "heat command rejects non-engine template");
 
