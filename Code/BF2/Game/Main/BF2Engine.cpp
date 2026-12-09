@@ -3376,12 +3376,15 @@ void BF2Engine::restartBF2()
 {
 #if !DEDICATED
 #if (defined(__APPLE__) || defined(BF2_LINUX_CLIENT))
-    // [CHOSEN, not recovered] GetModuleFileNameA + ShellExecuteA(exe, commandLine).
-    // On macOS the running instance hands its place in front to the new one after its last
-    // frame (BF2.cpp); a background restart hands nothing over.
+    // [CHOSEN, not recovered] Only the start of the new process: there is no ShellExecuteA, so
+    // this executable is started with the same line split into arguments (the Windows arm below
+    // is BF2.exe 0x403640). On macOS the running instance hands its place in front to the new one
+    // after its last frame (BF2.cpp); a background restart hands nothing over.
     if (!macos::relaunchExecutable(commandLine))
         return;
 #else
+    // BF2.exe 0x40365A / 0x403684: GetModuleFileNameA(0, buf, 0x104), then ShellExecuteA(0,
+    // "open", buf, commandLine, 0, SW_SHOWNORMAL); a result <= 32 leaves the game running.
     char fileName[MAX_PATH];
     GetModuleFileNameA(0, fileName, MAX_PATH);
     if (reinterpret_cast<INT_PTR>(ShellExecuteA(0, "open", fileName, commandLine.c_str(), 0, SW_SHOWNORMAL)) <= 32)
@@ -3396,7 +3399,9 @@ void BF2Engine::restartBF2()
 // [CHOSEN] factored; the join arguments are the only difference between the two.
 void BF2Engine::buildRestartCommandLine(const std::string& modPath, const std::string* joinAddress)
 {
-    commandLine  = std::string("+modPath ") + modPath;
+    // BF2.exe 0x403E4F / 0x40401F: the join body's first piece starts with a space, the plain
+    // mod switch's does not.
+    commandLine  = std::string(joinAddress ? " +modPath " : "+modPath ") + modPath;
     commandLine += " +multi 1";
     commandLine += " +restart 1";
     // [CHOSEN, not recovered] Not in retail: the restarted client logs in with the profile below,
