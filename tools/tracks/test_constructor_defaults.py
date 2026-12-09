@@ -111,6 +111,30 @@ class SourceDefaultsTest(unittest.TestCase):
         self.assertEqual(row["outcome"], "not established")
         self.assertIn("range store", row["reason"])
 
+    def test_alignment_before_loop_retains_later_range_overwrite(self):
+        from constructor_stores import extract
+        field = dict(name="m_value", type="unsigned char", offset=0x13d, array="", init="0",
+                     file="fixture.h", line=1)
+        for spelling in ("nop", "xchgw %ax,%ax", "xchg %ax,%ax"):
+            with self.subTest(spelling=spelling):
+                events = extract(parse_listing("""
+826ee80: movl 4(%esp), %esi
+826ee84: leal 0x140(%esi), %eax
+826ee8a: movl $0, %edx
+826ee8f: movl $8, %ecx
+ 826eee7: movb   $0x0,0x13d(%esi)
+ 826eeee: 66 90                 SPELLING
+ 826eef0: 89 10                 movl   %edx,(%eax)
+ 826eef2: 49                    decl   %ecx
+ 826eef3: 89 50 04              movl   %edx,0x4(%eax)
+826eef6: addl $8, %eax
+826eef9: jne 0x826eef0
+826eefb: retl
+""".replace("SPELLING", spelling)))
+                row = rows_for("XTemplate", dict(address=0x826ee80), events, [field], [])[0]
+                self.assertEqual(row["outcome"], "not established")
+                self.assertIn("range store", row["reason"])
+
     def test_later_overlapping_and_unbounded_effects_block_equality(self):
         field = dict(name="m_value", type="unsigned char", offset=0x11, array="", init=None, file="fixture.h", line=1)
         definition = dict(prefix=": m_value(1)", body="{}")

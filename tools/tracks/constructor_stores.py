@@ -114,28 +114,100 @@ def normalize_instruction(mnemonic, text):
     return mnemonic, ops, ", ".join(ops)
 
 
+def inert_instruction(raw, mnemonic, ops):
+    """Recognize i386 instructions that preserve register and memory provenance.
+
+    Bytes take precedence over display syntax. With no byte column, accept only
+    explicit NOPs, self-register moves/exchanges and identity effective addresses.
+    Flags are not tracked by this inventory.
+    """
+    if raw is None:
+        if (mnemonic in PREFIXES and not ops) or re.fullmatch(r"nop[wl]?", mnemonic):
+            return True
+        if len(ops) != 2:
+            return False
+        if re.fullmatch(r"(?:mov|xchg)[bwl]?", mnemonic):
+            return ops[0] == ops[1] and ops[0] in (*REGISTERS, *ALIASES, "%si", "%di", "%sp", "%bp")
+        if mnemonic in ("lea", "leal"):
+            pm = memory(ops[0])
+            return bool(pm and pm[0] == 0 and pm[1] == ops[1] and pm[2] is None)
+        return False
+
+    # Segment and operand/address-size prefixes alone have no provenance effect.
+    pos = 0
+    while pos < len(raw) and raw[pos] in (0x26, 0x2e, 0x36, 0x3e, 0x64, 0x65, 0x66, 0x67, 0xf2, 0xf3):
+        pos += 1
+    prefix = raw[:pos]
+    code = raw[pos:]
+    if not code or code == b"\x90":
+        return True
+    if len(code) == 2 and code[0] in (0x86, 0x87, 0x88, 0x89, 0x8a, 0x8b):
+        modrm = code[1]
+        return modrm >> 6 == 3 and (modrm >> 3) & 7 == modrm & 7
+
+    nop = code[:2] == b"\x0f\x1f"
+    if not nop and code[0] != 0x8d:
+        return False
+    start = 2 if nop else 1
+    if len(code) <= start:
+        return False
+    modrm = code[start]
+    mod, reg, base = modrm >> 6, (modrm >> 3) & 7, modrm & 7
+    if nop and reg != 0:
+        return False  # only 0f 1f /0 is a NOP
+    if mod == 3:
+        return nop and len(code) == start + 1
+    pos = start + 1
+    if 0x67 in prefix:
+        # 16-bit addressing is valid for NOP, but is not a 32-bit identity LEA.
+        displacement = (2 if base == 6 else 0) if mod == 0 else (1 if mod == 1 else 2)
+        return nop and len(code) == pos + displacement
+    indexed = False
+    if base == 4:
+        if len(code) <= pos:
+            return False
+        sib = code[pos]
+        pos += 1
+        indexed, base = (sib >> 3) & 7 != 4, sib & 7
+    absolute = mod == 0 and base == 5
+    displacement = (4 if absolute else 0) if mod == 0 else (1 if mod == 1 else 4)
+    if len(code) != pos + displacement:
+        return False
+    return nop or (not absolute and not indexed and base == reg and not any(code[pos:]))
+
+
 def parse_listing(text):
     """Join standalone prefixes so the instruction starts at its first byte."""
     result = []
     prefixes = []
+    prefix_bytes = b""
     prefix_address = None
     for line in text.splitlines():
         m = re.match(r"\s*([0-9a-f]+):\s+((?:[0-9a-f]{2}\s+)*)([a-z][a-z0-9]*)\s*(.*?)\s*(?:#.*)?$", line)
         if m and not (re.fullmatch(r"[0-9a-f]{2}", m[3]) and not m[4]):
             address = int(m[1], 16)
+            raw = bytes.fromhex(m[2]) if m[2].strip() else None
             if m[3] in PREFIXES and not m[4]:
                 if not prefixes:
                     prefix_address = address
                 prefixes.append(m[3])
+                prefix_bytes = prefix_bytes + raw if prefix_bytes is not None and raw is not None else None
                 continue
             mn, args = m[3], m[4]
             for prefix in reversed(prefixes):
                 mn, args = prefix, mn + " " + args
             mn, ops, args = normalize_instruction(mn, args)
+            raw = prefix_bytes + raw if prefix_bytes is not None and raw is not None else None
+            if inert_instruction(raw, mn, ops):
+                mn, ops, args = "nopl", (), ""
             result.append(Instruction(prefix_address if prefixes else address, mn, ops, args))
             prefixes, prefix_address = [], None
+            prefix_bytes = b""
         elif line.strip() and not re.match(r"\s*[0-9a-f]+:\s+(?:[0-9a-f]{2}\s*)+$", line):
             prefixes, prefix_address = [], None
+            prefix_bytes = b""
+    if prefixes:
+        result.append(Instruction(prefix_address, "nopl", (), ""))
     return result
 
 
@@ -208,7 +280,7 @@ class Image:
             if len(sizes) != 1:
                 raise ValueError("no unique function extent at 0x%x" % address)
             end = address + next(iter(sizes))
-            text = subprocess.run(["objdump", *self.objdump_options, "-d", "--no-show-raw-insn", "--start-address=0x%x" % address,
+            text = subprocess.run(["objdump", *self.objdump_options, "-d", "--start-address=0x%x" % address,
                                    "--stop-address=0x%x" % end, self.path], text=True,
                                   capture_output=True, check=True).stdout
             self.cache[address] = parse_listing(text)

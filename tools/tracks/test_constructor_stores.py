@@ -4,7 +4,7 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from constructor_stores import Image, extract, parse_listing, constructor, normalize_demangled
+from constructor_stores import Image, extract, parse_listing, constructor, normalize_demangled, inert_instruction
 
 
 class FixtureImage:
@@ -37,6 +37,96 @@ class FixtureImage:
 
 
 class ConstructorStoresTest(unittest.TestCase):
+    def test_inert_alignment_encodings_preserve_provenance(self):
+        fixtures = [
+            ("90", "nop", "xchg %eax,%eax"),
+            ("66 90", "nop", "xchgw %ax,%ax"),
+            ("0f 1f 00", "nopl (%eax)", "nopl (%eax)"),
+            ("0f 1f 44 00 00", "nopl (%eax,%eax)", "nopl 0x0(%eax,%eax,1)"),
+            ("66 0f 1f 84 00 00 00 00 00", "nopw (%eax,%eax)", "nopw 0x0(%eax,%eax,1)"),
+            ("8d 36", "leal (%esi), %esi", "lea (%esi),%esi"),
+            ("8d 76 00", "leal (%esi), %esi", "lea 0x0(%esi),%esi"),
+            ("8d 74 26 00", "leal (%esi,%eiz), %esi", "lea 0x0(%esi,%eiz,1),%esi"),
+            ("8d b6 00 00 00 00", "leal (%esi), %esi", "lea 0x0(%esi),%esi"),
+            ("8d b4 26 00 00 00 00", "leal (%esi,%eiz), %esi", "lea 0x0(%esi,%eiz,1),%esi"),
+            ("8d bc 27 00 00 00 00", "leal (%edi,%eiz), %edi", "lea 0x0(%edi,%eiz,1),%edi"),
+            ("89 f6", "movl %esi, %esi", "mov %esi,%esi"),
+            ("66 89 f6", "movw %si, %si", "mov %si,%si"),
+            ("88 e4", "movb %ah, %ah", "mov %ah,%ah"),
+            ("87 f6", "xchgl %esi, %esi", "xchg %esi,%esi"),
+            ("66 87 f6", "xchgw %si, %si", "xchg %si,%si"),
+            ("86 e4", "xchgb %ah, %ah", "xchg %ah,%ah"),
+        ]
+        # Exercise every ModRM self-register encoding in each integer width.
+        for opcode, stem in ((0x86, "xchg"), (0x87, "xchg"), (0x88, "mov"),
+                             (0x89, "mov"), (0x8a, "mov"), (0x8b, "mov")):
+            for reg in range(8):
+                for prefix in ("", "66 "):
+                    raw = prefix + f"{opcode:02x} {0xc0 + reg * 9:02x}"
+                    # Deliberately unfamiliar display text proves bytes decide.
+                    fixtures.append((raw, "unknown %eax", "unknown %eax"))
+        prologue = "100: movl 4(%esp), %esi\n104: movl %esi, %edi\n108: movl $7, %eax\n"
+        stores = "120: movl %eax, 0x10(%esi)\n124: movl %eax, 0x14(%edi)\n128: retl"
+        expected = extract(parse_listing(prologue + stores))
+        for raw, llvm, gnu in fixtures:
+            for spelling in (llvm, gnu):
+                with self.subTest(raw=raw, spelling=spelling):
+                    body = prologue + f"110:\t{raw}\t{spelling}\n" + stores
+                    self.assertEqual(extract(parse_listing(body)), expected)
+                    self.assertEqual(parse_listing(f"110: {raw} {spelling}")[0].mnemonic, "nopl")
+
+    def test_inert_mnemonic_fallback_without_bytes(self):
+        for spelling in ("nop", "nopw", "nopl 0x0(%eax,%eax,1)",
+                         "xchg %ax,%ax", "xchgw %ax,%ax", "xchgb %ah,%ah",
+                         "mov %ax,%ax", "movw %ax,%ax", "movb %ah,%ah",
+                         "lea 0x0(%esi),%esi", "leal (%esi),%esi",
+                         "lea 0x0(%esi,%eiz,1),%esi"):
+            with self.subTest(spelling=spelling):
+                self.assertEqual(parse_listing(f"100: {spelling}")[0].mnemonic, "nopl")
+        for raw, prefix in (("66", "data16"), ("2e", "cs"), ("64", "fs")):
+            for column in (raw + " ", ""):
+                with self.subTest(prefix=prefix, column=column):
+                    self.assertEqual(parse_listing(f"100: {column}{prefix}")[0].mnemonic, "nopl")
+                    body = f"100: {column}{prefix}\n101: 90 nop"
+                    self.assertEqual(parse_listing(body)[0].address, 0x100)
+                    self.assertEqual(parse_listing(body)[0].mnemonic, "nopl")
+
+    def test_nonidentity_encodings_are_not_inert(self):
+        for raw in ("91", "87 c1", "89 fe", "86 c4", "87 00", "89 00",
+                    "8d 76 01", "8d 74 06 00", "8d 35 00 00 00 00",
+                    "8d 7e 00", "67 8d 36 00 00", "0f 1f 08", "8d 76",
+                    "f0 87 f6"):
+            with self.subTest(raw=raw):
+                self.assertFalse(inert_instruction(bytes.fromhex(raw), "nop", ()))
+        for spelling in ("lea (%esi,%eax),%esi", "lea 4(%esi),%esi",
+                         "xchg %eax,%ebx", "mov %ax,%bx", "mov (%eax),(%eax)"):
+            self.assertNotEqual(parse_listing(f"100: {spelling}")[0].mnemonic, "nopl")
+
+    def test_alignment_before_fill_loop_keeps_receiver_and_value(self):
+        expected = None
+        for spelling in ("nop", "xchgw %ax,%ax", "xchg %ax,%ax"):
+            body = """
+826ee80: movl 4(%esp), %esi
+826ee84: leal 0x140(%esi), %eax
+826ee8a: movl $0, %edx
+826ee8f: movl $8, %ecx
+ 826eee7: movb   $0x0,0x13d(%esi)
+ 826eeee: 66 90                 SPELLING
+ 826eef0: 89 10                 movl   %edx,(%eax)
+ 826eef2: 49                    decl   %ecx
+ 826eef3: 89 50 04              movl   %edx,0x4(%eax)
+826eef6: addl $8, %eax
+826eef9: jne 0x826eef0
+826eefb: retl
+""".replace("SPELLING", spelling)
+            events = extract(parse_listing(body))
+            if expected is None:
+                expected = events
+            self.assertEqual(events, expected)
+            self.assertEqual([e["kind"] for e in events], ["store"] * 3)
+            self.assertEqual([e["value"] for e in events], [0] * 3)
+            self.assertEqual([e["loop"] for e in events], [False, True, True])
+
     def test_separate_prefix_uses_first_byte_address(self):
         llvm = """
 81ee3a4: movl 4(%esp), %eax
@@ -283,7 +373,7 @@ class ConstructorStoresTest(unittest.TestCase):
                 image.by_address[0x100] = [{"function": True, "size": 1}]
                 self.assertEqual(image.instructions(0x100)[0].mnemonic, "retl")
                 self.assertEqual(run.call_args_list[1].args[0], ["objdump", "--version"])
-                self.assertEqual(run.call_args.args[0], ["objdump", *options, "-d", "--no-show-raw-insn",
+                self.assertEqual(run.call_args.args[0], ["objdump", *options, "-d",
                                                        "--start-address=0x100", "--stop-address=0x101", "fixture"])
                 self.assertEqual(run.call_count, 3)
                 image.instructions(0x100)
