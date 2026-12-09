@@ -482,7 +482,10 @@ int OldConsole::handleCommand(const std::string& cmd, std::string& result, Acces
     // read: the command is searched for '>' — output redirection.
     std::string line = cmd;
     const std::string::size_type redirect = line.find('>');
-    if (redirect != std::string::npos)
+    // BF2.exe 0x69ECF7..0x69ED1C; ELF 0x0844A277..0x0844A299: only a leading or
+    // whitespace-preceded '>' redirects. In particular the '>' in '->' does not.
+    if (redirect != std::string::npos &&
+        (redirect == 0 || std::isspace(static_cast<unsigned char>(line[redirect - 1]))))
     {
         // [CHOSEN] the split. The binary parses a filename and an append flag into
         // m_outputRedirectFile / m_outputRedirectAppend; the exact tokenisation was not read.
@@ -503,6 +506,65 @@ int OldConsole::handleCommand(const std::string& cmd, std::string& result, Acces
     if (line.find("rem ", 0) == 0 || line == "rem")
         return 1;
 
+    // BF2.exe 0x69EEA5..0x69EEB5; ELF 0x0843EFA8: return lasts until Level::reset.
+    if (m_currentLevel->m_returning)
+        return 1;
+
+    // BF2.exe 0x69FBB0..0x69FC46; ELF 0x08440DA1 / 0x08444C4D..0x08444CCB.
+    // Capture uses the raw destination name, after ordinary argument expansion. The
+    // original accepts one extra token after the destination and discards it too.
+    const auto captureResult = [&](int& count, const std::string* raw, std::string& destination) {
+        for (int i = 0; i < count; ++i)
+        {
+            if (raw[i] != "->")
+                continue;
+            if (count < i + 2)
+            {
+                result = "Result capture needs a destination";
+                return false;
+            }
+            if (count > i + 3)
+            {
+                result = "Too many tokens after result capture";
+                return false;
+            }
+            if (compareIgnoreCase(raw[i + 1].c_str(), "v_", 2) != 0)
+            {
+                result = "Result destination must begin with v_";
+                return false;
+            }
+            destination = raw[i + 1];
+            count = i;
+            break;
+        }
+        return true;
+    };
+    const auto storeResult = [&](const std::string& destination) {
+        // ELF 0x08441573..0x08441732: update the nearest declaration or insert in this scope.
+        if (!destination.empty() && !setVariable(destination, result))
+            addVariable(destination, result);
+    };
+
+    std::istringstream kin(line);
+    std::string kw;
+    kin >> kw;
+    std::string args[13], raw[13];
+    int count = 0;
+    bool extracted = false;
+    // ELF 0x08440CA9: one extraction precedes declarations, condition evaluation and dispatch.
+    // Block directives and return are handled before reaching this extraction.
+    const auto extractArguments = [&]() {
+        if (!extracted)
+        {
+            const bool declaration = compareIgnoreCase(kw, "var") == 0 ||
+                compareIgnoreCase(kw, "const") == 0;
+            count = getArgs(kin, args, raw, 13, result,
+                (declaration ? 1 : 0) + (m_currentLevel->m_unknown18 ? 10 : 0));
+            extracted = true;
+        }
+        return count >= 0;
+    };
+
     // Handles conditional branches and script execution. Skipped branches only process nesting keywords.
     // [CHOSEN interim] Branch state is stored by parser depth; move it into Level when its [UNRESOLVED] tail fields are identified.
     {
@@ -510,17 +572,12 @@ int OldConsole::handleCommand(const std::string& cmd, std::string& result, Acces
         static std::vector<BranchState> s_branch[10 + 1];
         std::vector<BranchState>& stack = s_branch[(m_depth >= 0 && m_depth <= 10) ? m_depth : 0];
 
-        // Comment and no-execution blocks skip statements and support nested begin/end pairs.
-        // [CHOSEN interim] Their counters are stored by parser depth until the Level fields are identified.
+        // [CHOSEN interim] The block-comment counter remains stored by parser depth.
         static int s_remDepth[10 + 1];
-        static int s_noExecDepth[10 + 1];
         const int levelIdx = (m_depth >= 0 && m_depth <= 10) ? m_depth : 0;
         int& remDepth    = s_remDepth[levelIdx];
-        int& noExecDepth = s_noExecDepth[levelIdx];
-
-        std::istringstream kin(line);
-        std::string kw;
-        kin >> kw;
+        // ELF 0x0843FB0C / 0x0844003D: no-execution nesting belongs to this Level.
+        int& noExecDepth = m_currentLevel->m_beginNoExecutionDepth;
 
         // An active block comment swallows everything except its own nesting tokens
         if (remDepth > 0)
@@ -538,21 +595,6 @@ int OldConsole::handleCommand(const std::string& cmd, std::string& result, Acces
             }
             return 1;                                    // inside the block: skipped
         }
-        if (noExecDepth > 0)
-        {
-            if (compareIgnoreCase(kw, "beginNoExecution") == 0)
-            {
-                if (noExecDepth > 9) { result = "\"beginNoExecution\" max depth has been reached!"; return 2; }
-                ++noExecDepth;
-                return 1;
-            }
-            if (compareIgnoreCase(kw, "endNoExecution") == 0)
-            {
-                --noExecDepth;
-                return 1;
-            }
-            return 1;
-        }
 
         const bool skipping = !stack.empty() && !stack.back().executing;
 
@@ -563,12 +605,10 @@ int OldConsole::handleCommand(const std::string& cmd, std::string& result, Acces
                 ++stack.back().skipNesting;              // nested if in a dead branch: count only
                 return 1;
             }
-            std::string lhs, op, rhs, value;
-            kin >> lhs; kin >> op; kin >> rhs;
-            if (exchangeVariable(lhs, value) || exchangeConstant(lhs, value)) lhs = value;
-            if (exchangeVariable(rhs, value) || exchangeConstant(rhs, value)) rhs = value;
-            std::string error;
-            const bool cond = console_expr(lhs, op, rhs, error);
+            if (!extractArguments()) return 2;
+            if (count < 1 || count > 3) { result = "Condition needs one to three arguments"; return 2; }
+            bool cond;
+            if (!calcBooleanExpr(args[0], args[1], args[2], cond, result)) return 2;
             BranchState next;
             next.executing = cond;
             next.branchTaken = cond;
@@ -580,13 +620,11 @@ int OldConsole::handleCommand(const std::string& cmd, std::string& result, Acces
         {
             if (skipping && stack.back().skipNesting > 0) return 1;
             if (stack.empty()) { result = "Can not have an \"elseIf\" without an \"if\"!"; return 2; }
+            if (!extractArguments()) return 2;
+            if (count < 1 || count > 3) { result = "Condition needs one to three arguments"; return 2; }
             if (stack.back().branchTaken) { stack.back().executing = false; return 1; }
-            std::string lhs, op, rhs, value;
-            kin >> lhs; kin >> op; kin >> rhs;
-            if (exchangeVariable(lhs, value) || exchangeConstant(lhs, value)) lhs = value;
-            if (exchangeVariable(rhs, value) || exchangeConstant(rhs, value)) rhs = value;
-            std::string error;
-            const bool cond = console_expr(lhs, op, rhs, error);
+            bool cond;
+            if (!calcBooleanExpr(args[0], args[1], args[2], cond, result)) return 2;
             stack.back().executing = cond;
             stack.back().branchTaken = cond;
             return 1;
@@ -624,11 +662,13 @@ int OldConsole::handleCommand(const std::string& cmd, std::string& result, Acces
         if (compareIgnoreCase(kw, "beginNoExecution") == 0)
         {
             if (m_depth == 0) { result = "\"beginNoExecution\" not allowed on the highest level!"; return 2; }
+            if (noExecDepth > 9) { result = "\"beginNoExecution\" max depth has been reached!"; return 2; }
             ++noExecDepth;
             return 1;
         }
         if (compareIgnoreCase(kw, "endNoExecution") == 0)
         {
+            if (noExecDepth > 0) { --noExecDepth; return 1; }
             result = "Can not have a \"endNoExecution\" without a \"beginNoExecution\"!";
             return 2;
         }
@@ -643,38 +683,94 @@ int OldConsole::handleCommand(const std::string& cmd, std::string& result, Acces
             return 0;
         }
 
-        // Parses the filename and up to eight script arguments, stripping quotes and expanding variables and constants.
-        if (compareIgnoreCase(kw, "run") == 0)
+        // BF2.exe 0x69F26B..0x69F2A0; ELF 0x084406A0: arguments are not parsed.
+        if (compareIgnoreCase(kw, "return") == 0)
         {
-            std::string tokens[9], raw[9], argError;
-            const int expandFrom = (m_currentLevel && m_currentLevel->m_unknown18) ? 11 : 1;
-            if (getArgs(kin, tokens, raw, 9, argError, expandFrom - 1) < 0)
+            if (m_depth == 0)
             {
-                result = argError;
-                return 0;
+                result = "return requires a script scope";
+                return 2;
             }
-            std::string out;
-            run(tokens[0], tokens[1], tokens[2], tokens[3], tokens[4], tokens[5], tokens[6],
-                tokens[7], tokens[8], out);                                    // virtual, as the
-            return 1;                                                          //   ELF dispatches
+            m_currentLevel->m_returning = true;
+            return 1;
         }
 
-        // Includes a script using the same argument parsing as run.
-        if (compareIgnoreCase(kw, "include") == 0)
+        if (!extractArguments())
+            return 2;
+
+        // BF2.exe 0x69F382..0x69F606; ELF 0x08445501 / 0x08445F5E.
+        // Names remain literal; only the initializer is expanded. Redeclaring a variable
+        // replaces its value before reporting the duplicate, whereas a constant is preserved.
+        const bool variableDeclaration = compareIgnoreCase(kw, "var") == 0;
+        if (variableDeclaration || compareIgnoreCase(kw, "const") == 0)
         {
-            // Same tokenisation as `run` above: the stock content never quotes an
-            // include argument (0 of 1,968 in Objects_*.zip), so this one was latent, not measured.
-            std::string tokens[9], raw[9], argError;
-            const int expandFrom = (m_currentLevel && m_currentLevel->m_unknown18) ? 11 : 1;
-            if (getArgs(kin, tokens, raw, 9, argError, expandFrom - 1) < 0)
+            const bool initialized = count == 3 && raw[1] == "=";
+            if (!(initialized || (variableDeclaration && count == 1)))
             {
-                result = argError;
-                return 0;
+                result = variableDeclaration ? "Invalid variable declaration syntax" : "Invalid constant declaration syntax";
+                return 2;
             }
-            std::string out;
-            include(tokens[0], tokens[1], tokens[2], tokens[3], tokens[4], tokens[5], tokens[6],
-                    tokens[7], tokens[8], out);                                // virtual +0x30
-            return 1;
+            if (compareIgnoreCase(raw[0].c_str(), variableDeclaration ? "v_" : "c_", 2) != 0)
+            {
+                result = variableDeclaration ? "Variable name must begin with v_" : "Constant name must begin with c_";
+                return 2;
+            }
+            const bool added = variableDeclaration ? addVariable(raw[0], args[2])
+                                                   : addConstant(raw[0], args[2]);
+            if (added)
+                return 1;
+            result = (variableDeclaration ? "Variable already declared: " : "Constant already declared: ") + raw[0];
+            return 2;
+        }
+
+        if (compareIgnoreCase(kw, "echo") == 0)
+        {
+            std::string destination;
+            if (!captureResult(count, raw, destination))
+                return 2;
+            if (m_currentLevel->m_beginNoExecutionDepth > 0)
+                return 1;
+            // BF2.exe 0x6A0B8E; ELF 0x0844173A..0x08441796: concatenate without separators.
+            result.clear();
+            for (int i = 0; i < count; ++i)
+                result += args[i];
+            storeResult(destination);
+            return destination.empty() ? 3 : 0;
+        }
+
+        if (compareIgnoreCase(kw, "run") == 0 || compareIgnoreCase(kw, "include") == 0)
+        {
+            // ELF 0x0844993C -> 0x0843ED91; BF2.exe 0x69FAC8 -> 0x69F9C7:
+            // run without caller access bit 2 is silently accepted without execution.
+            if (compareIgnoreCase(kw, "run") == 0 && !(static_cast<int>(access) & 2))
+            {
+                return 1;
+            }
+            std::string destination;
+            if (!captureResult(count, raw, destination)) return 2;
+            if (m_currentLevel->m_beginNoExecutionDepth > 0) return 1;
+            if (count < 1 || count > 9)
+            {
+                result = "Script execution needs a filename and at most eight arguments";
+                return 2;
+            }
+            // BF2.exe 0x6A0070..0x6A0B86; ELF 0x0844132D..0x08442993.
+            // The arity switch inserts result after at least four script arguments.
+            // Until all eight are supplied, that is an input slot and the script's
+            // v_result goes to ignoredString_. Preserve this shipped argument placement.
+            std::string scriptArgs[8];
+            for (int i = 1; i < count; ++i) scriptArgs[i - 1] = args[i];
+            std::string* scriptResult = &ignoredString_;
+            if (count == 9) scriptResult = &result;
+            else scriptArgs[count <= 5 ? 4 : count - 1] = result;
+            const bool ok = compareIgnoreCase(kw, "run") == 0
+                ? run(args[0], scriptArgs[0], scriptArgs[1], scriptArgs[2], scriptArgs[3],
+                    scriptArgs[4], scriptArgs[5], scriptArgs[6], scriptArgs[7], *scriptResult)
+                : include(args[0], scriptArgs[0], scriptArgs[1], scriptArgs[2], scriptArgs[3],
+                    scriptArgs[4], scriptArgs[5], scriptArgs[6], scriptArgs[7], *scriptResult);
+            if (!ok) return 2;
+            storeResult(destination);
+            return 0;
         }
     }
 
@@ -702,24 +798,17 @@ int OldConsole::handleCommand(const std::string& cmd, std::string& result, Acces
                 const std::string objectName = token.substr(0, dot);
                 const std::string methodName = token.substr(dot + 1);
 
+                int argc = count;
+                std::string destination;
+                if (!captureResult(argc, raw, destination))
+                    return 2;
+
                 ConsoleObject* binding = mainConsoleObjects
                     ? mainConsoleObjects->getConsoleObject(objectName, methodName) : 0;
 
                 if (!binding)
                 {
                     result = "Unknown object or method!";          // 0x8440E79's null path
-                    return 0;
-                }
-
-                // Parses up to twelve method arguments. Expansion starts at expandFrom; an unknown variable or constant fails the line.
-                std::string args[12];
-                std::string rawArgs[12];
-                const int expandFrom = (m_currentLevel && m_currentLevel->m_unknown18) ? 11 : 1;
-                std::string argError;
-                const int argc = getArgs(in, args, rawArgs, 12, argError, expandFrom - 1);
-                if (argc < 0)
-                {
-                    result = argError;
                     return 0;
                 }
 
@@ -795,6 +884,7 @@ int OldConsole::handleCommand(const std::string& cmd, std::string& result, Acces
 
                 // Status 0 exposes the binding's result to output or redirection; status 1 would suppress it.
                 // An empty result remains silent through output().
+                storeResult(destination);
                 return 0;
             }
         }
@@ -861,7 +951,7 @@ void OldConsole::Level::reset()
     m_ifOpen      = false;
     m_elseSeen    = false;
 
-    m_unknown40 = false;
+    m_returning = false;
 }
 
 // Constructs the console at full access with empty global scope and enabled echo/error output.

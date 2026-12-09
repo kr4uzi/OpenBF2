@@ -227,6 +227,8 @@ public:
     void setHandleCommandHook(bool (*hook)(const char*, int)) override;
 
     // non-virtual
+    // Executes one script line, including local declarations, scope return and binding-result capture.
+    // Status: 0 result, 1 silent, 2 error, 3 echo. Other dispatcher paths remain partial.
     // BF2VoipServer.exe 0x00412080
     int  handleCommand(const std::string& cmd, std::string& result, AccessType access);
     // BF2VoipServer.exe 0x00410CF0
@@ -317,8 +319,8 @@ public:
         bool m_ifOpen;
         bool m_elseSeen;
 
-        // +0x40. Zeroed by reset() as a byte. [UNRESOLVED] role.
-        bool m_unknown40;
+        // ELF +0x40 / BF2.exe +0x90: return suppresses later statements in this scope.
+        bool m_returning;
     };
 
 private:
