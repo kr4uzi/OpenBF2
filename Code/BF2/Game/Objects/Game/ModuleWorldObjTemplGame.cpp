@@ -33,6 +33,7 @@
 #include "SoldierTemplate.h"
 #include "Trigger.h"
 #include "TemplateValueTypes.h"
+#include <utility>
 #include "AreaObject.h"
 #include <cstdio>
 #include <cstdlib>
@@ -511,7 +512,8 @@ struct GameTemplateConsoleAccess
         return static_cast<MaskObjectTemplate*>(getActiveTemplate(CID_MaskObjectTemplate));
     }
     static Vec3 getMaskOffset() { return maskObject()->m_maskOffset; }
-    static void setMaskOffset(const Vec3& value) { maskObject()->m_maskOffset = value; }
+    // ELF 0x086252F0; client/dedicated PE 0x0052683C/0x004AF2C0: snapshot before selection.
+    static void setMaskOffset(Vec3 value) { maskObject()->m_maskOffset = value; }
 
     // GrapplingHookRopeTemplate rope constants. The dedicated PE template ctor writes them at
     // +0x240..+0x294 and each generated ConsoleClass executor stores/loads its float directly
@@ -1009,7 +1011,8 @@ struct GameTemplateConsoleAccess
         out.x = c[0]; out.y = c[1]; out.z = c[2];
         return out;
     }
-    static void  setMinCorner(const Vec3& v)
+    // ELF 0x086184E0; client/dedicated PE 0x00523081/0x004A9EE0.
+    static void  setMinCorner(Vec3 v)
     {
         float* c = destroyable()->minCorner;
         c[0] = v.x; c[1] = v.y; c[2] = v.z;
@@ -1021,7 +1024,8 @@ struct GameTemplateConsoleAccess
         out.x = c[0]; out.y = c[1]; out.z = c[2];
         return out;
     }
-    static void  setMaxCorner(const Vec3& v)
+    // ELF 0x08618A60; client/dedicated PE 0x00523231/0x004AA140.
+    static void  setMaxCorner(Vec3 v)
     {
         float* c = destroyable()->maxCorner;
         c[0] = v.x; c[1] = v.y; c[2] = v.z;
@@ -1039,7 +1043,8 @@ struct GameTemplateConsoleAccess
         out.x = a[0]; out.y = a[1];
         return out;
     }
-    static void  setAntennaMaxSwayAngle(const Vec2& v)
+    // ELF 0x085C0820; client/dedicated PE 0x0050CBBF/0x00487DE0.
+    static void  setAntennaMaxSwayAngle(Vec2 v)
     {
         float* a = antenna()->maxSwayAngle;
         a[0] = v.x; a[1] = v.y;
@@ -1174,7 +1179,8 @@ BF2_CONSOLE_PROPERTY_FN(exitSpeedMod, float,
                         getActiveTemplate(CID_PlayerControlObjectTemplate) != 0,
                         GameTemplateConsoleAccess::getExitSpeedMod(),
                         GameTemplateConsoleAccess::setExitSpeedMod, kObjTemplGameConsoleTag)
-BF2_CONSOLE_METHOD_2_ACTIVE(setSoldierExitLocation,
+// ELF 0x8633140 / BF2.exe 0x52A383: copy both vectors before template selection.
+BF2_CONSOLE_METHOD_2_VALUE_ACTIVE(setSoldierExitLocation,
                             GameTemplateConsoleAccess::setSoldierExitLocation,
                             getActiveTemplate(CID_PlayerControlObjectTemplate) != 0,
                             Vec3, Vec3, kObjTemplGameConsoleTag)
@@ -1541,7 +1547,13 @@ static ConsoleSetToolTipType s_consoleSetToolTipType;
 // dispatch seatInformation. The duplicate retail converters have the same argument types.
 // Stock parachutes name themselves as the seat parent; without this registration enter()
 // instead takes the no-seat-parent fallback and sets the carried soldier's disabled flag.
-BF2_CONSOLE_METHOD_3(seatInformation, GameTemplateConsoleAccess::seatInformation,
+// ELF 0x0862E9F0; BF2.exe name reference 0x00528E2C; dedicated PE 0x004B2D35.
+BF2_CONSOLE_METHOD_3_VALUE_ACTIVE(seatInformation, GameTemplateConsoleAccess::seatInformation,
+                     getActiveTemplate(CID_PlayerControlObjectTemplate) != 0,
+                     std::string, Vec3, Vec3, kObjTemplGameConsoleTag)
+// ELF 0x0862F1D0; BF2.exe name reference 0x0052908B; dedicated PE 0x004B3005:
+// retain the second registration, which registry enumeration exposes independently.
+BF2_CONSOLE_METHOD_3_VALUE_ACTIVE(seatInformation, GameTemplateConsoleAccess::seatInformation,
                      getActiveTemplate(CID_PlayerControlObjectTemplate) != 0,
                      std::string, Vec3, Vec3, kObjTemplGameConsoleTag)
 
@@ -1855,19 +1867,44 @@ ObjectSpawnerTemplate* activeSpawner()
 }
 void objTemplSpawnerSetObjectTemplate(int index, const std::string& name)
 {
-    activeSpawner()->setObjectTemplate(static_cast<unsigned int>(index), name);
+#if !DEDICATED || defined(_WIN32)
+    // BF2.exe 0x523A05 / dedicated PE 0x4AAD08 select before the by-value copy.
+    auto* receiver = activeSpawner();
+    std::string argument(name);
+    receiver->setObjectTemplate(static_cast<unsigned int>(index), std::move(argument));
+#else
+    // ELF 0x861A72F copies before selecting the template at 0x861A73C.
+    std::string argument(name);
+    activeSpawner()->setObjectTemplate(static_cast<unsigned int>(index), std::move(argument));
+#endif
+}
+void objTemplSpawnerSetCurrentObjectTemplate(const std::string& name)
+{
+#if !DEDICATED || defined(_WIN32)
+    // BF2.exe 0x524259 / dedicated PE 0x4AB9A1 select before the by-value copy.
+    auto* receiver = activeSpawner();
+    std::string argument(name);
+    receiver->setObjectTemplate(std::move(argument));
+#else
+    // ELF 0x861C4E6 copies before selecting the template at 0x861C4F3.
+    std::string argument(name);
+    activeSpawner()->setObjectTemplate(std::move(argument));
+#endif
 }
 void objTemplSpawnerSpawnDelay(float v)    { activeSpawner()->spawnDelay(v); }        // +0x128
 void objTemplSpawnerSetSpawnDelay(float v) { activeSpawner()->setSpawnDelay(v); }     // +0x124
 } // namespace
-BF2_CONSOLE_METHOD_2_ACTIVE(setObjectTemplate, objTemplSpawnerSetObjectTemplate, getActiveTemplate(CID_ObjectSpawnerTemplate) != 0, int, std::string, kObjTemplGameConsoleTag)
+// ELF 0x861A6E0 / BF2.exe 0x5239D6: snapshot index then string before the result flag.
+BF2_CONSOLE_METHOD_2_VALUE_ACTIVE(setObjectTemplate, objTemplSpawnerSetObjectTemplate, getActiveTemplate(CID_ObjectSpawnerTemplate) != 0, int, std::string, kObjTemplGameConsoleTag)
 BF2_CONSOLE_METHOD_1_ACTIVE(setSpawnDelay, objTemplSpawnerSetSpawnDelay, getActiveTemplate(CID_ObjectSpawnerTemplate) != 0, float, kObjTemplGameConsoleTag)
 BF2_CONSOLE_METHOD_1_ACTIVE(spawnDelay, objTemplSpawnerSpawnDelay, getActiveTemplate(CID_ObjectSpawnerTemplate) != 0, float, kObjTemplGameConsoleTag)
 BF2_CONSOLE_PROPERTY(spawnDelayAtStart, bool, activeSpawner(), setSpawnDelayAtStart, getSpawnDelayAtStart, kObjTemplGameConsoleTag)
 BF2_CONSOLE_PROPERTY(timeToLive, float, activeSpawner(), setTimeToLive, getTimeToLive, kObjTemplGameConsoleTag)
 BF2_CONSOLE_PROPERTY(distance, float, activeSpawner(), setDistance, getDistance, kObjTemplGameConsoleTag)
 BF2_CONSOLE_PROPERTY(team, U32, activeSpawner(), setTeam, getTeam, kObjTemplGameConsoleTag)
-BF2_CONSOLE_PROPERTY(objectTemplate, std::string, activeSpawner(), setObjectTemplate, getObjectTemplate, kObjTemplGameConsoleTag)
+// ELF 0x861C490 / BF2.exe 0x5241ED: own SET input before the flag; GET returns an owned string.
+BF2_CONSOLE_PROPERTY_FN_VALUE(objectTemplate, std::string, activeSpawner() != 0,
+    activeSpawner()->getObjectTemplate(), objTemplSpawnerSetCurrentObjectTemplate, kObjTemplGameConsoleTag)
 BF2_CONSOLE_PROPERTY(nrOfObjectToSpawn, int, activeSpawner(), setNrOfObjectToSpawn, getNrOfObjectToSpawn, kObjTemplGameConsoleTag)
 BF2_CONSOLE_PROPERTY(maxNrOfObjectSpawned, U32, activeSpawner(), setMaxNrOfObjectSpawned, getMaxNrOfObjectSpawned, kObjTemplGameConsoleTag)
 BF2_CONSOLE_PROPERTY(maxSpawnDelay, float, activeSpawner(), setMaxSpawnDelay, getMaxSpawnDelay, kObjTemplGameConsoleTag)
@@ -1946,10 +1983,12 @@ void objTemplSoldierCollisionBone(std::string name, int material, Vec3 offset,
     activeSoldierTempl()->setSkeletonCollisionBone(name, material, offset, radius, length);
 }
 } // namespace
-BF2_CONSOLE_METHOD_1_STATIC_ACTIVE(geometry1P, GameTemplateConsoleAccess::setSoldierGeometry1P,
+// ELF 0x085BA220/0x085BA5C0; BF2.exe 0x0050AF0E/0x0050B03F;
+// dedicated PE 0x00485270/0x00485440: own the name before selecting the soldier template.
+BF2_CONSOLE_METHOD_1_VALUE_ACTIVE(geometry1P, GameTemplateConsoleAccess::setSoldierGeometry1P,
                                    getActiveTemplate(CID_SoldierTemplate) != 0,
                                    std::string, kObjTemplGameConsoleTag)
-BF2_CONSOLE_METHOD_1_STATIC_ACTIVE(geometry3P, GameTemplateConsoleAccess::setSoldierGeometry3P,
+BF2_CONSOLE_METHOD_1_VALUE_ACTIVE(geometry3P, GameTemplateConsoleAccess::setSoldierGeometry3P,
                                    getActiveTemplate(CID_SoldierTemplate) != 0,
                                    std::string, kObjTemplGameConsoleTag)
 BF2_CONSOLE_METHOD_1_ACTIVE(skeleton1P, objTemplSoldierSkeleton1P, getActiveTemplate(CID_SoldierTemplate) != 0, std::string, kObjTemplGameConsoleTag)

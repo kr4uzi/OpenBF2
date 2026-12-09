@@ -459,7 +459,8 @@ bool VehicleHudCompTemplate::getStandardHelpEnabled() { return m_vehicleHudInfo.
 // BF2.exe 0x0065B4E0
 void VehicleHudCompTemplate::setVehicleIconPos(const Vec2& value) { m_vehicleHudInfo.vehicleIconPos = value; }
 // BF2.exe 0x0065B500
-const Vec2& VehicleHudCompTemplate::getVehicleIconPos() { return m_vehicleHudInfo.vehicleIconPos; }
+// ELF 0x0822D2D0 also copies both words to the caller's hidden result buffer.
+Vec2 VehicleHudCompTemplate::getVehicleIconPos() { return m_vehicleHudInfo.vehicleIconPos; }
 // BF2.exe 0x0065B290
 void VehicleHudCompTemplate::setHasTurretIcon(bool value) { m_vehicleHudInfo.hasTurretIcon = value; }
 // BF2.exe 0x0065B2A0

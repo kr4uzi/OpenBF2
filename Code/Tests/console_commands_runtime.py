@@ -45,6 +45,7 @@ for target, dedicated in (("bf2_client", 0), ("bf2", 1)):
     env["DYLD_LIBRARY_PATH"] = str(build / "bin_macos")
     command = [str(exe), "+noSound", "1"]
     if dedicated:
+        command += ["+port", "16890"]
         # [TEMP] Use the documented offline server policy even though this entry point opens no sockets.
         # sandbox-exec strips DYLD_*; set the fixture's library path inside the sandbox.
         command = ["/usr/bin/sandbox-exec", "-D", "REFERENCE=" + str(Path.home() / "Applications"),

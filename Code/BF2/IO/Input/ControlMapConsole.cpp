@@ -1,6 +1,6 @@
 // Console bindings for the active control map and its manager. File split [INFERRED].
 // The console checks object activity before invoking executors; executors require a live target.
-// Only create and both setAxisScale overloads are available in the dedicated image.
+// Control-map commands are registered in both client and dedicated images.
 // Preserve command spelling, omitted-argument defaults and the declared overload order.
 // [PLATFORM] manager names are passed by value in PE and by const reference in ELF;
 // these typed bindings use the ELF declarations.
@@ -175,13 +175,14 @@ static ConsoleSetInvertAxis s_consoleSetInvertAxis;
 BF2_CONSOLE_METHOD_3_RET_ACTIVE(setAxisScale, consoleSetDeviceAxisScale, bool, true,
                                 InputDeviceFlags, InputDeviceAxes, float, kControlMapConsoleTag)
 
-#if !DEDICATED
+// ELF 0x0851C040..0x08523470 and dedicated PE 0x006486CC..0x0064A862 retain this
+// command group. The client executors are at 0x0069581C..0x00697973.
 BF2_CONSOLE_OBJECT("ControlMap", 1, 0)
 // ctor 0x69579F, exec 0x69581C.
-BF2_CONSOLE_METHOD_1_ACTIVE(setActive, consoleSetActive, controlMapManager != 0,
+BF2_CONSOLE_METHOD_1_VALUE_ACTIVE(setActive, consoleSetActive, controlMapManager != 0,
                             std::string, kControlMapConsoleTag)
 // ctor 0x6958D0, exec 0x695941.
-BF2_CONSOLE_METHOD_1_ACTIVE(deleteControlMap, consoleDeleteControlMap, controlMapManager != 0,
+BF2_CONSOLE_METHOD_1_VALUE_ACTIVE(deleteControlMap, consoleDeleteControlMap, controlMapManager != 0,
                             std::string, kControlMapConsoleTag)
 // ctor 0x6959F5, exec 0x695A47. argc exactly 0; the executor passes a literal 1 to dump(bool).
 BF2_CONSOLE_METHOD_0_ACTIVE(dump, consoleDump, activeMap() != 0, kControlMapConsoleTag)
@@ -244,7 +245,6 @@ BF2_CONSOLE_PROPERTY_FN(mouseSensitivity, float, activeMap() != 0,
 // ctor 0x6978B5, exec 0x697973 - type 1, argc 0..1, returnType "float".
 BF2_CONSOLE_PROPERTY_FN(keyboardSensitivity, float, activeMap() != 0,
                         consoleGetKeyboardSensitivity(), consoleSetKeyboardSensitivity, kControlMapConsoleTag)
-#endif // !dedicated
 
 // Handed to the console registry by ModuleIO::init (Core/ModuleRegistry.cpp), beside the
 // FileManager list from the same retail translation unit.

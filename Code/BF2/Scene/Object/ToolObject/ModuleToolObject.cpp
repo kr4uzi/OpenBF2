@@ -91,6 +91,8 @@ public:
         ::dice::hfe::consoleBindingList(kToolObjectConsoleTag).push_back(this);
     }
     virtual bool isObjectActive() const { return true; }
+    // ELF 0x08802EE0, client 0x007163AC, dedicated PE 0x006D1D90: own proxy/vector inputs
+    // before publishing the result flag and entering the administrator's factory path.
     virtual void executeObjectMethod()
     {
         world::IObject* object;
@@ -100,20 +102,27 @@ public:
             m_hasReturnValue = true;
             object = objectTemplateAdm.createObject(world::objectTemplateManager->getActiveObjectTemplate());
             break;
-        case 1:
+        case 1: {
+            const world::IObjectTemplate_ptrproxy objectTemplate = BF2_CC_ARG(world::IObjectTemplate_ptrproxy, 0);
             m_hasReturnValue = true;
-            object = objectTemplateAdm.createObject(BF2_CC_ARG(world::IObjectTemplate_ptrproxy, 0).ptr);
+            object = objectTemplateAdm.createObject(objectTemplate.ptr);
             break;
-        case 2:
+        }
+        case 2: {
+            const world::IObjectTemplate_ptrproxy objectTemplate = BF2_CC_ARG(world::IObjectTemplate_ptrproxy, 0);
+            const Vec3 position = BF2_CC_ARG(Vec3, 1);
             m_hasReturnValue = true;
-            object = objectTemplateAdm.createObject(BF2_CC_ARG(world::IObjectTemplate_ptrproxy, 0).ptr,
-                                                    BF2_CC_ARG(Vec3, 1));
+            object = objectTemplateAdm.createObject(objectTemplate.ptr, position);
             break;
-        case 3:
+        }
+        case 3: {
+            const world::IObjectTemplate_ptrproxy objectTemplate = BF2_CC_ARG(world::IObjectTemplate_ptrproxy, 0);
+            const Vec3 position = BF2_CC_ARG(Vec3, 1);
+            const Vec3 rotation = BF2_CC_ARG(Vec3, 2);
             m_hasReturnValue = true;
-            object = objectTemplateAdm.createObject(BF2_CC_ARG(world::IObjectTemplate_ptrproxy, 0).ptr,
-                                                    BF2_CC_ARG(Vec3, 1), BF2_CC_ARG(Vec3, 2));
+            object = objectTemplateAdm.createObject(objectTemplate.ptr, position, rotation);
             break;
+        }
         default:
             return;
         }

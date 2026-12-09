@@ -818,6 +818,8 @@ int OldConsole::handleCommand(const std::string& cmd, std::string& result, Acces
                     return 0;
                 }
 
+                // ELF 0x8440E8D rechecks the binding after lookup's activity filter
+                // (0x83BF238). Only a change since that query reaches this refusal.
                 if (!binding->isActive())                          // vtbl +0x30
                 {
                     result = "Method is not active!";

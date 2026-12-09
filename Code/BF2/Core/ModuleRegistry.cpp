@@ -1255,12 +1255,12 @@ bool BfSoundModule::init()
             g_soundEngine = getSoundEngine();
         else
             Debug(DebugTypeError, "Sound/BfSound.cpp", 1849, "")
-                << "Invalid " << "BF2Audio.dll" << ". Function getSoundEngine not found.";
+                << "Audio plugin " << "BF2Audio.dll" << " lacks the sound-engine entry point.";
         facade->init();
     }
     else
     {
-        Debug(DebugTypeError, "Sound/BfSound.cpp", 1854, "") << "BF2Audio.dll" << " not found";
+        Debug(DebugTypeError, "Sound/BfSound.cpp", 1854, "") << "Could not load audio plugin " << "BF2Audio.dll";
         facade->init();
     }
     return true;
@@ -1503,7 +1503,7 @@ bool AnimModule::init()
     if (!eventManager->registerEventHandler(static_cast<EventCategory>(5), this, 0))
     {
         Debug(DEBUGTYPE_6, "Animation/BoneAnimation/ModuleBoneAnimation.cpp", 255, "")
-            << "Failed to register AnimModuleEventListener as event handler for ECCore.";
+            << "Animation unload listener registration was refused by the core event manager.";
     }
     return true;
 }
@@ -1758,7 +1758,8 @@ bool ScoreSystemModule::init()
 }
 BF2_MODULE_NOOP_CLOSE   (ScoreSystemModule)               //  registers, never unregisters
 
-// Registers HUD component commands. Dedicated builds include only the shared strategic properties.
+// Registers the HUD list when the module is constructed (clients only in game startup).
+// The dedicated ELF contains this body but never constructs the module; the dedicated PE omits the list.
 // BF2.exe 0x005844D3.
 bool HudCompModule::init()
 {

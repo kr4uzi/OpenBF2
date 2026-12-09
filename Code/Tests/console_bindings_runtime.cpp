@@ -21,6 +21,9 @@
 #include "../BF2/Game/Objects/PlayerControlObjectTemplate.h"
 #include "../BF2/Game/Objects/ToggleCameraCompTemplate.h"
 #include "../BF2/Game/Objects/TemplateLeaves.h"
+#include "../BF2/Game/Objects/VehicleHudCompTemplate.h"
+#include "../BF2/Game/Objects/WeaponHudCompTemplate.h"
+#include "../BF2/Game/Objects/StrategicObjectCompTemplate.h"
 #include "../BF2/Game/Objects/GrapplingHookRopeTemplate.h"
 #include "../BF2/Game/Objects/DestroyableObjectTemplate.h"
 #include "../BF2/Game/Objects/Game/PlayerControlObject.h"
@@ -31,6 +34,16 @@
 #include "../BF2/Game/GameLogic/SquadManager/SquadManager.h"
 #include "../BF2/Game/GameLogic/SpawnSystem/SpawnManager.h"
 #include "../BF2/Game/Main/Game.h"
+#include "../BF2/Game/Main/BF2ClientSeams.h"
+#include "../BF2/Game/Main/BF2Engine.h"
+#include "../BF2/Game/AudioSettings.h"
+#include "../BF2/Game/VideoSettings.h"
+#include "../BF2/Game/GeneralSettings.h"
+#include "../BF2/Game/HapticSettings.h"
+#include "../BF2/Game/GameServerSettings.h"
+#include "../BF2/Game/LocalProfileManager.h"
+#include "../BF2/Game/GlobalSettings.h"
+#include "../BF2/Menu/ISwiffHost.h"
 #include "../BF2/Game/Utility/Vars.h"
 #include "../BF2/Physics/PhysicsUtil.h"
 #include "../BF2/Physics/BasicPhysicsSystem.h"
@@ -47,8 +60,10 @@
 #include "../BF2/Game/Objects/Projectiles/ProjectileCompTemplates.h"
 #include "../BF2/Game/Objects/Weapons/RecoilComponents/SoldierBasedRecoilComp.h"
 #include "../BF2/Game/Objects/Weapons/AnimationComponents/DefaultAnimationComp.h"
+#include "../BF2/Game/Objects/Weapons/TargetComponents/SimpleTargetComp.h"
 #include "../BF2/Game/Objects/ForceObjectTemplate.h"
 #include "../BF2/Game/Objects/CameraTemplate.h"
+#include "../BF2/Game/Objects/RotationalBundleLeaves.h"
 #include "../BF2/Game/Objects/Fx/EffectBundle.h"
 #include "../BF2/Game/Objects/Fx/EffectBundleTemplate.h"
 #include "../BF2/Game/Objects/Fx/AirDraftEffectBundleTemplate.h"
@@ -57,6 +72,7 @@
 #include "../BF2/Game/Objects/Game/AreaObject.h"
 #include "../BF2/Game/Objects/Visual/LightSource.h"
 #include "../BF2/Game/Objects/Visual/LightSourceTemplate.h"
+#include "../BF2/Platform/X87Compat.h"
 #include "../BF2/Geom/ParticleSystem/ParticleSystemManager.h"
 #include <template_save_descriptors.h>
 #include <cstdio>
@@ -66,11 +82,15 @@
 #include <cfloat>
 #include <cmath>
 #include <limits>
+#include <type_traits>
 #include <initializer_list>
 #include <sys/stat.h>
 #include <console_game_probe.h>
+#include "../BF2/Game/IGameLogic.h"
+#include <console_game_logic_probe.h>
 #include <console_effect_probe.h>
 #include <console_player_probe.h>
+#include <console_settings_probes.h>
 #include "console_tool_bindings_runtime.h"
 #include "console_bf_bindings_runtime.h"
 
@@ -79,11 +99,15 @@ extern IBase* squadManager;
 extern IBase* spawnManager;
 namespace io { extern IBase* inputDeviceManager; }
 namespace io { extern IBase* controlMapManager; }
+namespace io { extern IBase* networkableInfoManager; }
 namespace world { extern IBase* heightmapCluster; }
 } }
 using namespace dice::hfe;
 using namespace dice::hfe::world;
 static int checks, failures;
+static_assert(std::is_same<decltype(&VehicleHudCompTemplate::getVehicleIconPos),
+                          Vec2 (VehicleHudCompTemplate::*)()>::value,
+              "ELF and PE vehicle icon positions return an owned Vec2");
 static void check(bool value, const char* text)
 { ++checks; if (!value) { ++failures; std::fprintf(stderr, "FAIL %s\n", text); } }
 static ConsoleObject* row(const char* object, const char* method)
@@ -106,11 +130,369 @@ static std::string call(const char* object, const char* method, std::initializer
     return row(object, method)->execute(args, static_cast<int>(i));
 }
 struct Simple : SimpleObjectTemplate { unsigned int grip() const { return m_grip; } };
+// [TEMP] Inspect stored camera angles independently of the console's degree formatting.
+struct CameraAngles : CameraTemplate
+{
+    float& sway(unsigned index)
+    {
+        float* values[] = {&m_cameraSwayDofMin, &m_cameraSwayDofMax,
+                           &m_cameraSwayRightMin, &m_cameraSwayRightMax};
+        return *values[index];
+    }
+};
+// [TEMP] Injects a floating-point edge case into the already-converted argument slot.
+// A pointer-to-member accesses the real base object without a downcast or layout assumption.
+struct ConsoleConvertedArguments : ConsoleObjectBaseImpl
+{
+    static void setString(ConsoleObjectBaseImpl& binding, unsigned oneBasedIndex, const std::string& value)
+    {
+        const auto arguments = &ConsoleConvertedArguments::m_args;
+        *((binding.*arguments)[oneBasedIndex - 1]) = value;
+    }
+    static void setFloat(ConsoleObjectBaseImpl& binding, float value)
+    {
+        const auto arguments = &ConsoleConvertedArguments::m_args;
+        *reinterpret_cast<float*>((binding.*arguments)[0]) = value;
+    }
+    static void setDistributionSeed(ConsoleObjectBaseImpl& binding, unsigned value)
+    {
+        const auto arguments = &ConsoleConvertedArguments::m_args;
+        reinterpret_cast<RandomDistribution*>((binding.*arguments)[0])->random.m_seed = value;
+    }
+    static void setVec(ConsoleObjectBaseImpl& binding, unsigned index, const Vec3& value)
+    {
+        const auto arguments = &ConsoleConvertedArguments::m_args;
+        *reinterpret_cast<Vec3*>((binding.*arguments)[index]) = value;
+    }
+};
+
+// [TEMP] Generated-executor scaffolding: targets overwrite the raw slots before reading inputs.
+namespace argumentSnapshots {
+ConsoleObjectBaseImpl* binding;
+std::string observed;
+int selectedSize;
+bool append(const std::string& name, const std::string& mode, int size)
+{
+    ConsoleConvertedArguments::setString(*binding, 1, "overwritten name");
+    ConsoleConvertedArguments::setString(*binding, 2, "overwritten mode");
+    observed = name + "/" + mode;
+    selectedSize = size;
+    return true;
+}
+bool insert(int, const std::string& name, const std::string& mode, int size)
+{
+    ConsoleConvertedArguments::setString(*binding, 2, "overwritten name");
+    ConsoleConvertedArguments::setString(*binding, 3, "overwritten mode");
+    observed = name + "/" + mode;
+    selectedSize = size;
+    return true;
+}
+std::string setStatus(const std::string& value)
+{
+    ConsoleConvertedArguments::setString(*binding, 1, "overwritten status");
+    observed = value;
+    return std::string();
+}
+int voice(const std::string& first, const std::string& second, const std::string& third,
+          const std::string& local, int flags)
+{
+    for (unsigned index = 1; index <= 3; ++index)
+        ConsoleConvertedArguments::setString(*binding, index, "overwritten voice");
+    observed = first + "/" + second + "/" + third + "/" + local;
+    selectedSize = flags;
+    return 7;
+}
+BF2_CONSOLE_OBJECT("ArgumentSnapshotFixture", 1, 0)
+BF2_CONSOLE_METHOD_2_3_RET_ACTIVE(append, append, bool, true, std::string, std::string, int, 0, "test.argumentSnapshots")
+BF2_CONSOLE_METHOD_3_4_RET_ACTIVE(insert, insert, bool, true, int, std::string, std::string, int, 0, "test.argumentSnapshots")
+BF2_CONSOLE_GETSET_1(status, std::string, true, observed, setStatus, "test.argumentSnapshots")
+BF2_CONSOLE_METHOD_3_5_RET_ACTIVE(voice, voice, int, true, std::string, std::string, std::string,
+                               std::string, int, std::string(), 0, "test.argumentSnapshots")
+void run()
+{
+    for (int sizeCount : {0, 1})
+    {
+        binding = static_cast<ConsoleObjectBaseImpl*>(declared("test.argumentSnapshots", "append"));
+        std::string appendArgs[] = {"selected map", "selected mode", "32"};
+        check(binding->execute(appendArgs, 2 + sizeCount) == "1" && binding->hasReturnValue()
+              && observed == "selected map/selected mode" && selectedSize == (sizeCount ? 32 : 0),
+              "optional append executor owns both strings and supplies its default");
+        binding = static_cast<ConsoleObjectBaseImpl*>(declared("test.argumentSnapshots", "insert"));
+        std::string insertArgs[] = {"1", "selected map", "selected mode", "64"};
+        check(binding->execute(insertArgs, 3 + sizeCount) == "1" && binding->hasReturnValue()
+              && observed == "selected map/selected mode" && selectedSize == (sizeCount ? 64 : 0),
+              "optional insert executor owns both strings and supplies its default");
+    }
+    binding = static_cast<ConsoleObjectBaseImpl*>(declared("test.argumentSnapshots", "status"));
+    std::string status = "selected status";
+    check(binding->execute(&status, 1).empty() && binding->hasReturnValue() && observed == "selected status",
+          "status-returning executor owns its SET argument");
+    check(binding->execute(nullptr, 0) == "selected status", "status-returning executor GET reads live state");
+    binding = static_cast<ConsoleObjectBaseImpl*>(declared("test.argumentSnapshots", "voice"));
+    for (int count : {3, 4, 5})
+    {
+        std::string args[] = {"first voice", "second voice", "third voice", "local voice", "9"};
+        check(binding->execute(args, count) == "7" && binding->hasReturnValue()
+              && observed == std::string("first voice/second voice/third voice/") + (count > 3 ? "local voice" : "")
+              && selectedSize == (count == 5 ? 9 : 0), "voice executor owns strings and supplies both defaults");
+    }
+}
+}
+
+// [TEMP] The receiver changes caller-owned strings before inspecting its references.
+// PE 414913/414B4E/414D6D/424B05 protect those references with executor-local copies.
+struct SettingsArgumentObserver
+{
+    ConsoleObjectBaseImpl* binding = nullptr;
+    std::string first, second;
+    int number = 0, last = 0;
+    void observe(const std::string& value)
+    {
+        ConsoleConvertedArguments::setString(*binding, 1, "replaced setting");
+        first = value;
+    }
+    void observePair(const std::string& address, int port, const std::string& name, int count)
+    {
+        ConsoleConvertedArguments::setString(*binding, 1, "replaced address");
+        ConsoleConvertedArguments::setString(*binding, 3, "replaced name");
+        first = address; second = name; number = port; last = count;
+    }
+};
+struct ConsoleGeneralSettings : ConsoleGeneralSettingsProbe, SettingsArgumentObserver
+{
+    void addFavouriteServer(const std::string& address, int port, const std::string& name) override
+    { observePair(address, port, name, 0); }
+    void addServerHistory(const std::string& address, int port, const std::string& name, int count) override
+    { observePair(address, port, name, count); }
+    void setPlayedVOHelp(const std::string& value) override { observe(value); }
+    void setSortKey(std::string value) override { observe(value); }
+    void setServerFilter(std::string value) override { observe(value); }
+    void setBFTVSaveDirectory(std::string value) override { observe(value); }
+};
+struct ConsoleHapticSettings : ConsoleHapticSettingsProbe, SettingsArgumentObserver
+{
+    void addWeaponClassMap(const std::string& value, int id) override
+    { observe(value); number = id; }
+};
+struct ConsoleAudioSettings : ConsoleAudioSettingsProbe, SettingsArgumentObserver
+{
+    void setProvider(std::string value) override { observe(value); }
+    void setSoundQuality(std::string value) override { observe(value); }
+};
+struct ConsoleVideoSettings : ConsoleVideoSettingsProbe, SettingsArgumentObserver
+{
+    void setResolution(std::string value) override { observe(value); }
+    void setAntialiasing(std::string value) override { observe(value); }
+};
+struct ConsoleGameServerSettings : ConsoleGameServerSettingsProbe, SettingsArgumentObserver
+{
+#define OBSERVE_SETTING(method) void method(std::string value) override { observe(value); }
+    OBSERVE_SETTING(setServerName)
+    OBSERVE_SETTING(setPassword)
+    OBSERVE_SETTING(setGameMode)
+    OBSERVE_SETTING(setVoipServerRemoteIP)
+    OBSERVE_SETTING(setVoipSharedPassword)
+    OBSERVE_SETTING(setInterfaceIP)
+    OBSERVE_SETTING(setDemoIndexURL)
+    OBSERVE_SETTING(setDemoDownloadURL)
+    OBSERVE_SETTING(setDemoHook)
+    OBSERVE_SETTING(setAdminScript)
+    OBSERVE_SETTING(setSponsorText)
+    OBSERVE_SETTING(setSponsorLogoURL)
+    OBSERVE_SETTING(setField1D8)
+#undef OBSERVE_SETTING
+};
+struct ConsoleLocalProfiles : ConsoleLocalProfileManagerProbe, SettingsArgumentObserver
+{
+    bool encoded = false;
+    std::vector<std::string> bookmark;
+    void setName(const std::string& value) override { observe(value); }
+    void setNick(const std::string& value) override { observe(value); }
+    void setGamespyNick(const std::string& value) override { observe(value); }
+    void setEmail(const std::string& value) override { observe(value); }
+    void setPassword(const std::string& value, bool isEncoded) override
+    { observe(value); encoded = isEncoded; }
+    void addDemoBookmark(const std::string& a, const std::string& b,
+                         const std::string& c, const std::string& d) override
+    {
+        for (unsigned i = 1; i != 5; ++i)
+            ConsoleConvertedArguments::setString(*binding, i, "replaced bookmark");
+        bookmark = {a, b, c, d};
+    }
+};
+struct ConsoleImageHost : ui::ConsoleSwiffHostProbe, SettingsArgumentObserver
+{
+    bool preloadTexture(const std::string& name) override { observe(name); return false; }
+};
+namespace dice { namespace hfe {
+struct BF2EngineFixture
+{
+    static bool queuedMovie(const BF2Engine& engine, const std::string& name, int flag)
+    { return engine.movies.size() == 1 && engine.movies.front().name == name
+                 && engine.movies.front().flag == flag; }
+};
+} }
+
+static void settingsArgumentSnapshots()
+{
+    mainConsoleObjects->registerConsoleObjects(consoleBindingList("game.settings"));
+    auto* general = new ConsoleGeneralSettings;
+    auto* haptic = new ConsoleHapticSettings;
+    auto* audio = new ConsoleAudioSettings;
+    auto* video = new ConsoleVideoSettings;
+    auto* server = new ConsoleGameServerSettings;
+    g_generalSettings = general; g_hapticSettings = haptic;
+    g_audioSettings = audio; g_videoSettings = video; g_gameServerSettings = server;
+    auto single = [](SettingsArgumentObserver* owner, const char* object, const char* method)
+    {
+        owner->binding = static_cast<ConsoleObjectBaseImpl*>(row(object, method));
+        std::string input("setting value");
+        check(owner->binding->execute(&input, 1).empty() && owner->first == "setting value",
+              "settings string survives receiver mutation of console storage");
+    };
+    for (const char* method : {"setPlayedVOHelp", "setSortKey", "setServerFilter", "setBFTVSaveDirectory"})
+        single(general, "GeneralSettings", method);
+    for (const char* method : {"provider", "soundQuality"}) single(audio, "AudioSettings", method);
+    for (const char* method : {"setResolution", "setAntialiasing"}) single(video, "VideoSettings", method);
+    for (const char* method : {"setServerName", "setPassword", "setGameMode", "setVoipServerRemoteIP",
+            "setVoipSharedPassword", "setInterfaceIP", "setDemoIndexURL", "setDemoDownloadURL",
+            "setDemoHook", "setAdminScript", "setSponsorText", "setSponsorLogoURL", "setCommunityLogoURL"})
+        single(server, "GameServerSettings", method);
+    for (const char* method : {"addFavouriteServer", "addServerHistory"})
+    {
+        general->binding = static_cast<ConsoleObjectBaseImpl*>(row("GeneralSettings", method));
+        std::string input[] = {"original address", "-7", "original name", "-1"};
+        const int arity = std::string(method) == "addServerHistory" ? 4 : 3;
+        check(general->binding->execute(input, arity).empty() && general->first == "original address"
+                  && general->second == "original name" && general->number == -7
+                  && (arity == 3 || general->last == -1),
+              "server-list settings own both names and preserve signed numeric arguments");
+    }
+    haptic->binding = static_cast<ConsoleObjectBaseImpl*>(row("HapticSettings", "addWeaponClassMap"));
+    std::string input[] = {"original weapon class", "-9"};
+    check(haptic->binding->execute(input, 2).empty() && haptic->first == "original weapon class"
+              && haptic->number == -9, "haptic mapping owns its name across virtual dispatch");
+    g_generalSettings = nullptr; g_hapticSettings = nullptr;
+    g_audioSettings = nullptr; g_videoSettings = nullptr; g_gameServerSettings = nullptr;
+
+    mainConsoleObjects->registerConsoleObjects(consoleBindingList("game.localprofile"));
+    auto* profiles = new ConsoleLocalProfiles;
+    g_localProfileManager = profiles;
+    for (const char* method : {"setName", "setNick", "setGamespyNick", "setEmail", "setPassword"})
+        single(profiles, "LocalProfile", method);
+    check(profiles->encoded, "profile password input retains the encoded-text flag");
+    profiles->binding = static_cast<ConsoleObjectBaseImpl*>(row("LocalProfile", "addDemoBookmark"));
+    std::string bookmark[] = {"a", "b", "c", "d"};
+    check(profiles->binding->execute(bookmark, 4).empty()
+              && profiles->bookmark == std::vector<std::string>({"a", "b", "c", "d"}),
+          "bookmark dispatch owns all four original strings");
+    g_localProfileManager = nullptr;
+    auto* globals = new GlobalSettings;
+    g_globalSettings = globals;
+    for (const char* method : {"setDefaultUser", "setNamePrefix"})
+    {
+        auto* binding = row("GlobalSettings", method);
+        std::string input("sample");
+        check(binding->execute(&input, 1).empty(), "global setting command discards its result");
+        check((std::string(method) == "setDefaultUser" ? globals->getDefaultUser() : globals->getNamePrefix())
+                  == "sample", "global setting forwards the captured string value");
+    }
+    g_globalSettings = nullptr;
+    mainConsoleObjects->registerConsoleObjects(consoleBindingList("menu.swiffHost"));
+    auto* host = new ConsoleImageHost;
+    g_swiffHost = host;
+    single(host, "SwiffHost", "loadImage");
+    check(!host->binding->hasReturnValue(), "image preload discards the receiver's false result");
+    g_swiffHost = nullptr;
+
+    // Constructor and queue only: no init, main loop, playback, window or audio device.
+    // The instance lock stays in this fixture's isolated working directory until exit.
+    auto* savedClasses = classManager;
+    auto* savedEngine = bf2Engine;
+    auto* engine = new BF2Engine(nullptr);
+    classManager = savedClasses;
+    settings->boolSet("skipMovies", false);
+    mainConsoleObjects->registerConsoleObjects(consoleBindingList("hfe.game"));
+    auto* lock = row("Game", "lockFps");
+    std::string fps("73");
+    check(lock->getAccess() == 1 && lock->execute(&fps, 1).empty() && !lock->hasReturnValue(),
+          "frame limiter write uses access one and publishes no result");
+    check(engine->getLockFPS() == 73 && lock->execute(nullptr, 0) == "73" && lock->hasReturnValue(),
+          "frame limiter read publishes the engine integer");
+    auto* movie = row("bf2Engine", "playMovie");
+    std::string movieArguments[] = {"queued movie", "-3"};
+    check(movie->execute(movieArguments, 2).empty()
+              && BF2EngineFixture::queuedMovie(*engine, "queued movie", -3),
+          "movie command captures the name and signed flag without starting playback");
+    mainConsoleObjects->unregisterConsoleObjects(consoleBindingList("hfe.game"));
+    bf2Engine = savedEngine;
+}
 struct Sprite : SpriteParticleSystemTemplate
 { void attach(geom::IParticleSystemTemplate* value) { m_impl = value; } };
+// [TEMP] Mutates converted inputs during virtual dispatch to distinguish owned snapshots
+// from references into the console's reusable argument storage. No filesystem is accessed.
+struct FileArguments : io::FileManager
+{
+    ConsoleObjectBaseImpl* binding = nullptr;
+    std::string first, second;
+    bool flag = false;
+    void observe(const std::string& a)
+    {
+        ConsoleConvertedArguments::setString(*binding, 1, "replaced first");
+        first = a;
+    }
+    void observe(const std::string& a, const std::string& b)
+    {
+        ConsoleConvertedArguments::setString(*binding, 1, "replaced first");
+        ConsoleConvertedArguments::setString(*binding, 2, "replaced second");
+        first = a; second = b;
+    }
+    void addPath(const std::string& a) override { observe(a); }
+    bool fileExists(const std::string& a) override { observe(a); return true; }
+    bool deleteFile(const std::string& a) override { observe(a); return false; }
+    bool moveFile(const std::string& a, const std::string& b) override
+    { observe(a, b); return true; }
+    bool copyFile(const std::string& a, const std::string& b, bool value) override
+    { observe(a, b); flag = value; return false; }
+    io::IArchive* mountArchive(const std::string& a, const std::string& b, bool value) override
+    { observe(a, b); flag = value; return nullptr; }
+};
+
+static void fileArgumentSnapshots()
+{
+    // ELF 0x8523810..0x8525710 and BF2.exe 0x697A38..0x698223 own string inputs.
+    auto* saved = io::fileManager;
+    auto* probe = new FileArguments;
+    io::fileManager = probe;
+    for (const char* name : {"addPath", "fileExists", "deleteFile", "moveFile", "copyFile", "mountArchive"})
+    {
+        probe->binding = static_cast<ConsoleObjectBaseImpl*>(row("FileManager", name));
+        const bool two = std::string(name) == "moveFile" || std::string(name) == "copyFile"
+                      || std::string(name) == "mountArchive";
+        const std::string result = two ? call("FileManager", name, {"first", "second"})
+                                       : call("FileManager", name, {"first"});
+        check(probe->first == "first" && (!two || probe->second == "second"),
+              "file command owns inputs across virtual dispatch");
+        const std::string expected = std::string(name) == "fileExists" || std::string(name) == "moveFile"
+                                   ? "1" : std::string(name) == "deleteFile" || std::string(name) == "copyFile"
+                                   ? "0" : "";
+        check(result == expected, "file command retains return publication");
+        if (std::string(name) == "copyFile" || std::string(name) == "mountArchive")
+            check(probe->flag, "file command supplies literal/default true");
+    }
+    call("FileManager", "mountArchive", {"archive", "mount", "0"});
+    check(probe->first == "archive" && probe->second == "mount" && !probe->flag,
+          "mount command snapshots inputs and forwards explicit false");
+    io::fileManager = saved;
+    delete probe;
+}
 struct SkyLight : LightSource
 {
     explicit SkyLight(const LightSourceTemplate* value) : LightSource(value) {}
+    using LightSource::m_lightDirty;
+    using LightSource::m_absoluteDirectionDirty;
+    mutable unsigned nameReads = 0;
+    const std::string& getName() const override { ++nameReads; return Object::getName(); }
     int selections = 0;
     void setAsSkyLight() override { ++selections; }
 };
@@ -134,6 +516,29 @@ struct Templates : ObjectTemplateManager
 {
     using ObjectTemplateManager::getTemplate;
     IObjectTemplate* directionArrow = 0;
+    ConsoleObjectBaseImpl* argumentBinding = nullptr;
+    mutable std::string argument0, argument1;
+    IObjectTemplate* argumentResult = nullptr;
+    IObjectTemplate* createTemplate(const std::string& type, const std::string& name) override
+    {
+        if (!argumentBinding) return ObjectTemplateManager::createTemplate(type, name);
+        ConsoleConvertedArguments::setString(*argumentBinding, 1, "replaced class");
+        ConsoleConvertedArguments::setString(*argumentBinding, 2, "replaced name");
+        argument0 = type; argument1 = name;
+        return argumentResult;
+    }
+    void writeBinary(const std::string& name) const override
+    {
+        if (!argumentBinding) { ObjectTemplateManager::writeBinary(name); return; }
+        ConsoleConvertedArguments::setString(*argumentBinding, 1, "replaced file");
+        argument0 = name;
+    }
+    void readBinary(const std::string& name) override
+    {
+        if (!argumentBinding) { ObjectTemplateManager::readBinary(name); return; }
+        ConsoleConvertedArguments::setString(*argumentBinding, 1, "replaced file");
+        argument0 = name;
+    }
     IObjectTemplate* getTemplate(const std::string& name) const override
     { return name == "DirectionArrow" ? directionArrow : ObjectTemplateManager::getTemplate(name); }
 };
@@ -146,6 +551,17 @@ struct Pco : PlayerControlObjectTemplate
 {
     using PlayerControlObjectTemplate::m_groundContactVolume;
     using PlayerControlObjectTemplate::m_damagedAmbientSoundLimit;
+    std::function<void()> onQuery;
+    void* queryImplementation(unsigned cid) override
+    { if (onQuery) onQuery(); return PlayerControlObjectTemplate::queryImplementation(cid); }
+};
+
+// Scaffolding: allow receiver selection to overwrite the executor's persistent argument slots.
+template<class Base> struct SelectingTemplate : Base
+{
+    std::function<void()> onQuery;
+    void* queryImplementation(unsigned int cid) override
+    { if (onQuery) onQuery(); return Base::queryImplementation(cid); }
 };
 struct Vehicle : PlayerControlObject
 {
@@ -269,6 +685,29 @@ struct ConsoleWorldObject : Bundle
     void updateFlags(unsigned set, unsigned clear) override
     { writes.emplace_back(set, clear); m_flags = (m_flags | set) & ~clear; if (onWrite) onWrite(); }
 };
+// [TEMP] Only the transform calls made by ObjectTemplateAdm::createObject are modeled.
+struct CreatedObject : ConsoleWorldObject
+{
+    explicit CreatedObject(BundleTemplate* value) : ConsoleWorldObject(value), matrix(Mat4::getIdentity()) {}
+    Vec3 position{};
+    Mat4 matrix;
+    void setAbsolutePosition(const Vec3& value) override { position = value; }
+    const Mat4& getAbsoluteTransformation() const override { return matrix; }
+    void setAbsoluteTransformation(const Mat4& value) override { matrix = value; }
+    void init() override {}
+};
+struct CreatingTemplate : BundleTemplate
+{
+    ConsoleObjectBaseImpl* binding = nullptr;
+    CreatedObject* result = nullptr;
+    int arguments = 0;
+    IObject* createObject() const override
+    {
+        if (arguments >= 2) ConsoleConvertedArguments::setVec(*binding, 1, Vec3{9, 9, 9});
+        if (arguments >= 3) ConsoleConvertedArguments::setVec(*binding, 2, Vec3{40, 50, 60});
+        return result;
+    }
+};
 struct ConsoleWorldManager : ObjectManager
 {
     IObject* named = 0;
@@ -342,6 +781,14 @@ struct ConsoleWaterCluster : HeightmapCluster
     int side = 3;
     ConsoleWaterTile* tile = 0;
     mutable std::vector<std::pair<int, int>> sectors;
+    ConsoleObjectBaseImpl* argumentBinding = nullptr;
+    std::string authoredName;
+    int sectorX = 0, sectorZ = 0;
+    void addHeightmap(const std::string& name, int x, int z) override
+    {
+        ConsoleConvertedArguments::setString(*argumentBinding, 1, "replaced heightmap");
+        authoredName = name; sectorX = x; sectorZ = z;
+    }
     int getClusterSize() const override { return side; }
     IHeightmap* getHeightmapInSector(int x, int z) const override
     { sectors.emplace_back(x, z); return tile; }
@@ -443,9 +890,10 @@ static void consoleWorldPhysicsBindings()
                   "object property uses exact set/clear masks");
         }
     }
-    const char* recursive[] = {"setIsInTweakModeRecursive", "setIsVisibleRecursive", "setIsSaveableRecursive"};
-    const unsigned recursiveMasks[] = {0x10000, 2, 0x20000};
-    for (int i = 0; i < 3; ++i)
+    const char* recursive[] = {"setIsInTweakModeRecursive", "setIsVisibleRecursive", "setIsSaveableRecursive",
+                               "setIsDisabledRecursive"};
+    const unsigned recursiveMasks[] = {0x10000, 2, 0x20000, 1};
+    for (int i = 0; i < 4; ++i)
     {
         metadata("Object", recursive[i], 0, false, 1, 1, "void");
         for (const char* value : {"1", "0"})
@@ -454,12 +902,33 @@ static void consoleWorldPhysicsBindings()
             const auto expected = value[0] == '1' ? std::make_pair(recursiveMasks[i], 0u) : std::make_pair(0u, recursiveMasks[i]);
             check(object->writes.back() == expected && child->writes.back() == expected, "recursive flags reach root and child");
         }
+        auto* binding = row("Object", recursive[i]);
+        auto* collision = row("Object", "hasCollision");
+        objects->onActive = [objects, collision] {
+            objects->onActive = [collision] { collision->isActive(); };
+        };
+        objects->activeQueries = 0;
+        std::string clear[] = {"0"};
+        binding->execute(clear, 1);
+#if !DEDICATED || defined(_WIN32)
+        const unsigned expectedMask = recursiveMasks[i];
+#else
+        const unsigned expectedMask = 0x100;
+#endif
+        check(objects->activeQueries == 3
+              && object->writes.back() == std::make_pair(0u, expectedMask)
+              && child->writes.back() == std::make_pair(0u, expectedMask),
+              "recursive clear preserves the image's selector capture around the second query");
     }
 
     auto* cluster = new ConsoleWaterCluster;
     auto* tile = new ConsoleWaterTile;
     cluster->tile = tile; tile->objects = objects; tile->water = object;
     heightmapCluster = cluster;
+    cluster->argumentBinding = static_cast<ConsoleObjectBaseImpl*>(row("HeightmapCluster", "addHeightmap"));
+    call("HeightmapCluster", "addHeightmap", {"authored tile", "-2", "3"});
+    check(cluster->authoredName == "authored tile" && cluster->sectorX == -2 && cluster->sectorZ == 3,
+          "heightmap binding owns its name and preserves signed sector indices");
     metadata("HeightmapCluster", "compileWaterMeshesIntoHeightmap", 0, false, 0, 0, "void");
     for (int side : {3, 0, -3})
     {
@@ -705,7 +1174,7 @@ static void templateBindingChecks(SimpleObjectTemplate* simple)
     }
     check(!mainConsoleObjects->getConsoleObject("ObjectTemplate", "setPositionalFixation")
           && !mainConsoleObjects->getConsoleObject("ObjectTemplate", "setAxisFixation"), "spring class gate");
-    auto* camera = new CameraTemplate;
+    auto* camera = new CameraAngles;
     objectTemplateManager->setActiveObjectTemplate(camera);
     propertyMetadata("pcoId", 8, "int");
     for (const char* value : {"-27", "42"})
@@ -713,6 +1182,33 @@ static void templateBindingChecks(SimpleObjectTemplate* simple)
         call("ObjectTemplate", "pcoId", {value});
         check(camera->getDefaultPcoId() == std::stoi(value) && call("ObjectTemplate", "pcoId") == value, "camera pcoId round trip");
     }
+    // ELF 0x08695A60/0x08695ED0/0x08696340/0x086967B0, including each GET arm.
+    const char* swayNames[] = {"cameraSwayDofMin", "cameraSwayDofMax",
+                              "cameraSwayRightMin", "cameraSwayRightMax"};
+    for (unsigned index = 0; index != 4; ++index)
+    {
+        for (unsigned other = 0; other != 4; ++other) camera->sway(other) = 0;
+        check(call("ObjectTemplate", swayNames[index], {"90"}).empty()
+              && std::fabs(camera->sway(index) - 1.57079637f) < 0.000001f,
+              "camera sway SET converts degrees to stored radians");
+        for (unsigned other = 0; other != 4; ++other)
+            if (other != index) check(camera->sway(other) == 0, "camera sway preserves the other angle fields");
+        camera->sway(index) = 2.0f;
+        check(std::fabs(std::stof(call("ObjectTemplate", swayNames[index])) - 114.591553f) < 0.001f,
+              "camera sway GET converts an independently stored radian value");
+        check(call("ObjectTemplate", swayNames[index], {"-180"}).empty()
+              && std::fabs(camera->sway(index) + 3.14159274f) < 0.000001f,
+              "camera sway retains negative angles without clamping");
+    }
+    auto* bundleList = static_cast<ConsoleObjectBaseImpl*>(declared("world.objTemplBase", "listTemplates"));
+    auto* wingList = static_cast<ConsoleObjectBaseImpl*>(declared("world.objTemplVehicle", "listTemplates"));
+    check(bundleList != wingList && bundleList->isObjectActive() && !wingList->isObjectActive(),
+          "Wing listing has its own registration and rejects a camera template");
+    auto* wing = new WingTemplate;
+    objectTemplateManager->setActiveObjectTemplate(wing);
+    check(bundleList->isObjectActive() && wingList->isObjectActive()
+          && wingList->execute(nullptr, 0).empty() && wingList->hasReturnValue(),
+          "Wing listing returns the empty child list through its own binding");
     auto* overgrowth = new OvergrowthTemplate;
     objectTemplateManager->setActiveObjectTemplate(overgrowth);
     propertyMetadata("isOvergrowth", 1, "bool");
@@ -783,6 +1279,15 @@ static void templateBindingChecks(SimpleObjectTemplate* simple)
         call("effectTweak", "setSoundIntensity", {entry.first});
         check(effect->soundIntensity() == entry.second && !row("effectTweak", "setSoundIntensity")->hasReturnValue(), "sound intensity clamps without playing sound");
     }
+    auto* intensity = static_cast<ConsoleObjectBaseImpl*>(row("effectTweak", "setSoundIntensity"));
+    ConsoleConvertedArguments::setFloat(*intensity, std::numeric_limits<float>::quiet_NaN());
+    intensity->executeObjectMethod();
+#if !DEDICATED || defined(_WIN32)
+    check(effect->soundIntensity() == 0.0f, "PE sound intensity selects zero for unordered input");
+#else
+    check(std::isnan(effect->soundIntensity()), "ELF sound intensity preserves unordered input");
+#endif
+    check(!intensity->hasReturnValue(), "unordered sound intensity SET has no result");
     objectManager->setActiveObject(new Bundle(new BundleTemplate));
     for (const char* name : methods)
         check(!mainConsoleObjects->getConsoleObject("effectTweak", name), "effect tweak exact template gate");
@@ -816,9 +1321,65 @@ struct ShapeComponentOwner : SimpleObjectTemplate
 {
     unsigned int iid = 0;
     IObjectTemplateComponent* component = 0;
+    std::function<void()> onQuery;
     IObjectTemplateComponent* queryComponent(unsigned int value) override
-    { return value == iid ? component : 0; }
+    { if (onQuery) onQuery(); return value == iid ? component : 0; }
 };
+static void hudBindingChecks()
+{
+    auto* owner = new ShapeComponentOwner;
+    auto* saved = objectTemplateManager->getActiveObjectTemplate();
+    objectTemplateManager->setActiveObjectTemplate(owner);
+    auto* vehicle = new VehicleHudCompTemplate;
+    owner->iid = IID_IVehicleHudCompTemplate; owner->component = vehicle;
+    call("ObjectTemplate", "vehicleHud.vehicleIconPos", {"3/4"});
+    const Vec2 iconPosition = vehicle->getVehicleIconPos();
+    vehicle->setVehicleIconPos(Vec2{9, 10});
+    check(iconPosition.x == 3 && iconPosition.y == 4
+              && call("ObjectTemplate", "vehicleHud.vehicleIconPos") == "9/10",
+          "HUD position GET copies both components into an independent value");
+    for (const char* name : {"vehicleHud.vehicleIcon", "vehicleHud.AbilityIcon"})
+    {
+        auto* binding = static_cast<ConsoleObjectBaseImpl*>(row("ObjectTemplate", name));
+        owner->onQuery = [binding] { ConsoleConvertedArguments::setString(*binding, 1, "replaced icon"); };
+        std::string args[] = {"first icon"};
+        check(binding->execute(args, 1).empty(), "HUD icon setter publishes no result");
+        owner->onQuery = {};
+        check(call("ObjectTemplate", name) == "first icon", "HUD icon input survives component query");
+    }
+    call("ObjectTemplate", "vehicleHud.addVehicleIcon", {"second icon"});
+    call("ObjectTemplate", "vehicleHud.addAbilityIcon", {"second ability"});
+    check(vehicle->getVehicleIconNumber() == 2 && vehicle->getAbilityIconNumber() == 2,
+          "HUD append bindings preserve indexed vectors");
+    auto* weapon = new WeaponHudCompTemplate;
+    for (bool isVehicle : {true, false})
+    {
+        owner->iid = isVehicle ? IID_IVehicleHudCompTemplate : IID_IWeaponHudCompTemplate;
+        owner->component = isVehicle ? static_cast<IObjectTemplateComponent*>(vehicle)
+                                     : static_cast<IObjectTemplateComponent*>(weapon);
+        const std::string prefix = isVehicle ? "vehicleHud." : "weaponHud.";
+        call("ObjectTemplate", (prefix + "showOnCamMode").c_str(), {"-7"});
+        call("ObjectTemplate", (prefix + "addShowOnCamMode").c_str(), {"123"});
+        check(call("ObjectTemplate", (prefix + "getShowOnCamMode").c_str(), {"-7"}) == "1"
+              && call("ObjectTemplate", (prefix + "getShowOnCamMode").c_str(), {"123"}) == "1",
+              "HUD camera modes preserve raw integers and append");
+        call("ObjectTemplate", (prefix + "showOnCamMode").c_str(), {"9"});
+        check(call("ObjectTemplate", (prefix + "getShowOnCamMode").c_str(), {"-7"}) == "0",
+              "HUD camera-mode setter clears earlier entries");
+    }
+    owner->iid = IID_IStrategicObjectCompTemplate;
+    owner->component = new StrategicObjectCompTemplate;
+    for (const char* name : {"strategicObject.strategicObjectName", "strategicObject.destroyedIcon", "strategicObject.intactIcon"})
+    {
+        auto* binding = static_cast<ConsoleObjectBaseImpl*>(row("ObjectTemplate", name));
+        owner->onQuery = [binding] { ConsoleConvertedArguments::setString(*binding, 1, "replaced strategic string"); };
+        std::string args[] = {"authored string"};
+        binding->execute(args, 1);
+        owner->onQuery = {};
+        check(call("ObjectTemplate", name) == "authored string", "strategic string survives component query");
+    }
+    objectTemplateManager->setActiveObjectTemplate(saved);
+}
 static void bindingShapeChecks()
 {
     // Numeric bounds/text and borrowed member pointers, from the original getObjectRange hooks.
@@ -870,8 +1431,14 @@ static void bindingShapeChecks()
     }
     auto* savedTemplate = objectTemplateManager->getActiveObjectTemplate();
     auto* savedObject = objectManager->getActiveObject();
-    auto* rotation = new RotationalBundleTemplate;
+    auto* rotation = new SelectingTemplate<RotationalBundleTemplate>;
     objectTemplateManager->setActiveObjectTemplate(rotation);
+    auto* minimum = static_cast<ConsoleObjectBaseImpl*>(row("ObjectTemplate", "minRotation"));
+    rotation->onQuery = [minimum] { ConsoleConvertedArguments::setVec(*minimum, 0, Vec3{9, 9, 9}); };
+    std::string minimumArgs = "1/2/3";
+    minimum->execute(&minimumArgs, 1);
+    rotation->onQuery = {};
+    check(minimum->execute(nullptr, 0) == "1/2/3", "field executor owns its vector across receiver selection");
     call("ObjectTemplate", "inputToYaw", {"PIFire"});
     check(rotation->getInputToYaw() == io::PIFire, "ranged field retains enum token conversion");
     call("ObjectTemplate", "inputToPitch", {"unknown-input"});
@@ -923,6 +1490,38 @@ static void bindingShapeChecks()
     call("ObjectTemplate", "animation.loopingFire", {"0"});
     check(!animation->getLoopingFire() && call("ObjectTemplate", "animation.loopingFire") == "0",
           "zero clears loopingFire");
+    // ELF 0x85F0740/0x85F0BC0/0x85F1040 and both PE images ignore the SET argument.
+    auto* target = new SimpleTargetCompTemplate;
+    componentOwner->iid = IID_IWeaponTargetCompTemplate; componentOwner->component = target;
+    struct EnableFlag {
+        const char* name;
+        void (TargetCompTemplate::*reset)(bool);
+        bool (TargetCompTemplate::*get)() const;
+    };
+    const EnableFlag enables[] = {
+        {"target.connectionEffectOnlyWhenZoomed", &TargetCompTemplate::setConnectionEffectOnlyWhenZoomed,
+            &TargetCompTemplate::getConnectionEffectOnlyWhenZoomed},
+        {"target.useCameraDirectionToTarget", &TargetCompTemplate::setUseCameraDirectionToTarget,
+            &TargetCompTemplate::getUseCameraDirectionToTarget},
+        {"target.sendVehicleLockWarning", &TargetCompTemplate::setSendVehicleLockWarning,
+            &TargetCompTemplate::getSendVehicleLockWarning}
+    };
+    for (const auto& entry : enables)
+    {
+        auto* binding = row("ObjectTemplate", entry.name);
+        check(binding->getType() == 1 && binding->isDynamic() && binding->getMinNoArgs() == 0
+              && binding->getMaxNoArgs() == 1 && std::string(binding->getArgType(0)) == "bool"
+              && std::string(binding->getReturnType()) == "bool", "target enable metadata");
+        for (const char* input : {"0", "1"})
+        {
+            (target->*entry.reset)(false);
+            check(call("ObjectTemplate", entry.name) == "0", "target enable reads the stored false flag");
+            check(call("ObjectTemplate", entry.name, {input}).empty() && !binding->hasReturnValue(),
+                  "target enable SET publishes no result");
+            check((target->*entry.get)() && call("ObjectTemplate", entry.name) == "1"
+                  && binding->hasReturnValue(), "target enable ignores false and stores true");
+        }
+    }
     objectManager->setActiveObject(new ConsoleWorldObject(new BundleTemplate));
     auto* position = row("Object", "absolutePosition");
     check(position->hasRange() && position->getRangeAsString() == std::make_pair(
@@ -938,10 +1537,17 @@ static void bindingShapeChecks()
     mainConsoleObjects->registerConsoleObjects(consoleBindingList("hfe.game"));
     check(call("Console", "isDynamic", {"Vars", "set"}) == "0", "static method flag reaches console reflection");
     check(call("Console", "isDynamic", {"FileManager", "copyFile"}) == "1", "returning dynamic method is preserved");
+#if DEDICATED
     auto* host = declared("hfe.game", "hostServer");
     check(!host->isDynamic() && std::string(host->getReturnType()) == "bool"
           && host->getMinNoArgs() == 1 && host->getMaxNoArgs() == 2 && !host->hasReturnValue(),
           "hostServer advertises bool without publishing a result");
+#else
+    bool hasHostCommand = false;
+    for (auto* binding : consoleBindingList("hfe.game"))
+        if (std::string(binding->getFunctionName()) == "hostServer") hasHostCommand = true;
+    check(!hasHostCommand, "client omits the dedicated hostServer console command");
+#endif
     for (auto* binding : consoleBindingList("sound.bfsound"))
         if (binding->getType() == 0 && std::string(binding->getFunctionName()) != "getAllSoundTemplates")
             check(!binding->isDynamic(), "sound methods are static even when they advertise discarded results");
@@ -1035,8 +1641,47 @@ static void bindingModuleOwnership()
     objectTemplateManager = savedTemplates;
 }
 
+// [TEMP] Observe lookup filtering and the executor's independent second activity query.
+struct ActivityBinding : ConsoleObjectBaseImpl
+{
+    mutable int queries = 0;
+    int activeQueries = 0, executions = 0;
+    ActivityBinding()
+    {
+        m_objectName = "fixtureActivity"; m_functionName = "call";
+        m_access = 2; m_category = 0; m_type = 0;
+        m_minNoArgs = m_maxNoArgs = 0; m_isDynamic = false;
+        m_returnType = "void"; m_hasReturnValue = false;
+    }
+    bool isObjectActive() const override { return ++queries <= activeQueries; }
+    void executeObjectMethod() override { ++executions; m_hasReturnValue = false; }
+};
+
+static void activityLookupChecks(io::OldConsole& console)
+{
+    ActivityBinding binding;
+    ConsoleObjects::ConsoleObjectList list{&binding};
+    mainConsoleObjects->registerConsoleObjects(list);
+    std::string unknown, inactive;
+    const AccessType access = static_cast<AccessType>(2);
+    const int unknownStatus = console.handleCommand("fixtureActivity.missing", unknown, access);
+    const int inactiveStatus = console.handleCommand("fixtureActivity.call", inactive, access);
+    check(inactiveStatus == unknownStatus && inactive == unknown && binding.executions == 0
+              && binding.queries == 1, "inactive lookup takes the unknown-binding exit");
+    binding.queries = 0; binding.activeQueries = 1;
+    console.handleCommand("fixtureActivity.call", inactive, access);
+    check(binding.queries == 2 && binding.executions == 0 && inactive != unknown,
+          "activity changing after lookup reaches the executor refusal");
+    binding.queries = 0; binding.activeQueries = 2;
+    console.handleCommand("fixtureActivity.call", inactive, access);
+    check(binding.queries == 2 && binding.executions == 1,
+          "binding active at both queries executes once");
+    mainConsoleObjects->unregisterConsoleObjects(list);
+}
+
 int main()
 {
+    argumentSnapshots::run();
     console_tool_bindings::run(check);
     eventManager = new EventManager;
     settings = new SettingsRepostitory;
@@ -1050,14 +1695,58 @@ int main()
     io::mainConsole = console;
     io::fileManager = new io::FileManager;
     io::fileManager->setBaseSystem(new io::UnixFileSystem);
+    activityLookupChecks(*console);
     bindingModuleOwnership();
     for (const char* tag : {"io.FileManager", "io.ControlMap", "world.objTemplBase", "world.objTemplGame", "world.objTemplVehicle",
                             "world.objTemplFx", "world.object", "world.objectManager", "tool.moduleToolObject",
                             "world.physics", "world.physics.collisionManager", "world.physics.heightmap", "hfe.gameLogic",
-                            "hfe.moduleGame", "hfe.ai.kitTemplate"})
+                            "hfe.moduleGame", "hfe.ai.kitTemplate", "world.hudComp"})
         mainConsoleObjects->registerConsoleObjects(consoleBindingList(tag));
 
     console_bf_bindings::run(check);
+    // ELF 0x08802EE0; client 0x007163AC; dedicated PE 0x006D1D90.
+    auto* savedCreationTemplate = templates->getActiveObjectTemplate();
+    auto* savedCreationObject = objectManager->getActiveObject();
+    auto* creation = new CreatingTemplate;
+    creation->setName("capturing template");
+    creation->result = new CreatedObject(creation);
+    templates->directionArrow = creation;
+    creation->binding = static_cast<ConsoleObjectBaseImpl*>(row("Object", "create"));
+    for (int count : {2, 3})
+    {
+        creation->arguments = count;
+        std::string arguments[] = {"DirectionArrow", "1/2/3", "0/0/0"};
+        creation->binding->execute(arguments, count);
+        check(creation->result->position.x == 1 && creation->result->position.y == 2
+              && creation->result->position.z == 3 && creation->result->matrix.m[0] == 1
+              && creation->result->matrix.m[5] == 1 && creation->result->matrix.m[10] == 1,
+              "object creation owns its vectors across the template factory callback");
+    }
+    templates->directionArrow = nullptr;
+    objectManager->setActiveObject(savedCreationObject);
+    templates->setActiveObjectTemplate(savedCreationTemplate);
+    unsigned recursiveRegistrations = 0;
+    for (auto* binding : consoleBindingList("world.objectManager"))
+        if (std::string(binding->getFunctionName()) == "setIsInTweakModeRecursive") ++recursiveRegistrations;
+    check(recursiveRegistrations == 2, "both retail recursive tweak-mode registrations remain published");
+    fileArgumentSnapshots();
+    hudBindingChecks();
+    settingsArgumentSnapshots();
+    // ELF 0x87F1C20/0x87F0C60/0x87F1060: names survive manager callbacks.
+    auto* createdTemplate = new Simple;
+    createdTemplate->setName("captured template");
+    templates->argumentResult = createdTemplate;
+    templates->argumentBinding = static_cast<ConsoleObjectBaseImpl*>(row("ObjectTemplate", "create"));
+    call("ObjectTemplate", "create", {"SimpleObject", "created name"});
+    check(templates->argument0 == "SimpleObject" && templates->argument1 == "created name",
+          "template creation owns both inputs across virtual dispatch");
+    for (const char* name : {"writeBinary", "readBinary"})
+    {
+        templates->argumentBinding = static_cast<ConsoleObjectBaseImpl*>(row("ObjectTemplate", name));
+        check(call("ObjectTemplate", name, {"template.bin"}).empty() && templates->argument0 == "template.bin",
+              "binary template command owns its filename and publishes no result");
+    }
+    templates->argumentBinding = nullptr;
 
     // ModuleGameLogic, ModuleGame and AIInterfaceModule register each spelling once.
     for (const char* name : {
@@ -1121,8 +1810,8 @@ int main()
     check(call("FileManager", "deleteFile", {"moved.txt"}) == "1", "real file delete");
     check(call("FileManager", "deleteFile", {"moved.txt"}) == "0", "missing delete refused");
     std::ofstream("files/script.con") << "Console.maxLineSize v_arg1\n";
-    check(call("Console", "run", {"script.con", "87"}) == "1" && console->getMaxLineSize() == 87, "run forwards script arguments");
-    check(call("Console", "run", {"missing.con"}) == "0", "run reports missing script");
+    check(call("Console", "run", {"script.con", "87"}) == std::string(1, '\1') && console->getMaxLineSize() == 87, "run forwards script arguments");
+    check(call("Console", "run", {"missing.con"}) == std::string(1, '\0'), "run reports missing script");
 
     io::inputDeviceManager = 0;
     check(call("InputDevices", "setInvertAxis", {"IDFGameController_0", "IDAxis_7", "1"}) == "0", "missing device manager");
@@ -1162,6 +1851,54 @@ int main()
     call("ObjectTemplate", "grip", {""}); check(simple->grip() == 1, "empty grip uses the reader fallback");
 
     auto* pco = new Pco; pco->setName("pco"); objectTemplateManager->setActiveObjectTemplate(pco);
+    for (const char* name : {"anchorOffset", "portalPassingPosition"})
+    {
+        auto* binding = static_cast<ConsoleObjectBaseImpl*>(row("ObjectTemplate", name));
+        pco->onQuery = [binding] {
+            ConsoleConvertedArguments::setVec(*binding, 0, Vec3{9, 9, 9});
+        };
+        std::string argument = "1/2/3";
+        binding->execute(&argument, 1);
+        pco->onQuery = {};
+        Vec3 actual;
+        std::istringstream result(binding->execute(nullptr, 0)); result >> actual;
+        check(actual.x == 1 && actual.y == 2 && actual.z == 3,
+              "vector property owns its input across receiver selection");
+    }
+    // ELF 0x0862E9F0/0x0862F1D0: two separately registered executors own their inputs.
+    std::vector<ConsoleObjectBaseImpl*> seatBindings;
+    for (ConsoleObject* entry : mainConsoleObjects->getConsoleObjects())
+        if (std::strcmp(entry->getObjectName(), "objectTemplate") == 0 &&
+            std::strcmp(entry->getFunctionName(), "seatInformation") == 0)
+            seatBindings.push_back(static_cast<ConsoleObjectBaseImpl*>(entry));
+    check(seatBindings.size() == 2, "both seatInformation registrations are visible");
+    for (ConsoleObjectBaseImpl* seat : seatBindings)
+    {
+        pco->onQuery = [seat] {
+            ConsoleConvertedArguments::setString(*seat, 1, "replaced parent");
+            ConsoleConvertedArguments::setVec(*seat, 1, Vec3{9, 9, 9});
+            ConsoleConvertedArguments::setVec(*seat, 2, Vec3{9, 9, 9});
+        };
+        std::string seatArgs[] = {"seat parent", "1/2/3", "0/0/0"};
+        seat->execute(seatArgs, 3);
+        pco->onQuery = {};
+        check(pco->getSeatParent() == "seat parent" && pco->getSeatPosition().x == 1
+              && pco->getSeatPosition().y == 2 && pco->getSeatPosition().z == 3
+              && pco->getSeatTransformation().m[0] == 1 && pco->getSeatTransformation().m[5] == 1,
+              "seatInformation owns name and vectors across template selection");
+    }
+    auto* exitBinding = static_cast<ConsoleObjectBaseImpl*>(row("ObjectTemplate", "setSoldierExitLocation"));
+    pco->onQuery = [exitBinding] {
+        ConsoleConvertedArguments::setVec(*exitBinding, 0, Vec3{9, 9, 9});
+        ConsoleConvertedArguments::setVec(*exitBinding, 1, Vec3{9, 9, 9});
+    };
+    std::string exitArgs[] = {"4/5/6", "0/0/0"};
+    exitBinding->execute(exitArgs, 2);
+    pco->onQuery = {};
+    check(pco->getSoldierExitPosition().x == 4 && pco->getSoldierExitPosition().y == 5
+          && pco->getSoldierExitPosition().z == 6 && pco->getSoldierExitRotation().x == 0
+          && pco->getSoldierExitRotation().y == 0 && pco->getSoldierExitRotation().z == 0,
+          "exit-location binding snapshots both vectors before template selection");
     call("ObjectTemplate", "setToolTipType", {"TTHeavyTank"}); check(pco->getToolTipType() == 0, "tooltip full name");
     call("ObjectTemplate", "setToolTipType", {"M3GMC"}); check(pco->getToolTipType() == 21, "tooltip short name");
     const char* const tooltipNames[] = {"HeavyTank", "LightTank", "Artillery", "Apc", "ScoutCar", "Fighter",
@@ -1257,7 +1994,7 @@ int main()
     std::ofstream("files/rope.con") << "ObjectTemplate.setMaxZiplineLength 75.0\n"
         "ObjectTemplate.setEntryRadius 3.0\nObjectTemplate.collisionStartRadius 1.5\n"
         "ObjectTemplate.heightOffset -1.0\nObjectTemplate.distanceCannotEnter 3.5\n";
-    check(call("Console", "run", {"rope.con"}) == "1", "zipline content script opens");
+    check(call("Console", "run", {"rope.con"}) == std::string(1, '\1'), "zipline content script opens");
     check(zipline->m_searchRadius == 75 && zipline->m_entryRadius == 3
           && zipline->m_collisionStartRadius == 1.5f && zipline->m_creationHeightOffset == -1
           && zipline->m_minZiplineLength == 3.5f, "zipline script reaches placement and entry inputs");
@@ -1365,7 +2102,7 @@ int main()
     check(!mainConsoleObjects->getConsoleObject("Object", "setAsSkyLight")
           && !mainConsoleObjects->getConsoleObject("Object", "getLightSourceMask"), "object inspection requires an active object");
     check(!mainConsoleObjects->getConsoleObject("Object", "addAbsolutePoint"), "area editing needs an active object");
-    auto* bundle = new BundleTemplate;
+    auto* bundle = new SelectingTemplate<BundleTemplate>;
     bundle->setName("bundle"); objectTemplateManager->setActiveObjectTemplate(bundle);
     auto* childQuery = row("ObjectTemplate", "getTemplate");
     check(childQuery->getAccess() == 2 && childQuery->getCategory() == 1 && childQuery->isDynamic()
@@ -1410,12 +2147,54 @@ int main()
     check(call("ObjectTemplate", "getTemplate") == "first", "child query follows setActiveTemplate selection");
     check(call("ObjectTemplate", "getTemplate", {"-1"}).empty()
           && call("ObjectTemplate", "getTemplate", {"2"}).empty(), "invalid child indices return empty text");
+    // ELF 0x08686900/0x08686EA0 reads the omitted index after selection; both PEs read it first.
+    for (const char* name : {"setPosition", "setRotation"})
+    {
+        auto* binding = static_cast<ConsoleObjectBaseImpl*>(row("ObjectTemplate", name));
+        for (int count : {1, 2})
+        {
+            bundle->setActiveTemplate(0);
+            bundle->setPosition(Vec3{0, 0, 0}, 0); bundle->setPosition(Vec3{0, 0, 0}, 1);
+            bundle->setRotation(Vec3{0, 0, 0}, 0); bundle->setRotation(Vec3{0, 0, 0}, 1);
+            bundle->onQuery = [bundle, binding] {
+                bundle->setActiveTemplate(1);
+                ConsoleConvertedArguments::setVec(*binding, 0, Vec3{70, 80, 90});
+            };
+            std::string arguments[] = {"10/20/30", "0"};
+            binding->execute(arguments, count);
+            bundle->onQuery = {};
+#if !DEDICATED || defined(_WIN32)
+            const int expectedIndex = 0;
+#else
+            const int expectedIndex = count == 1 ? 1 : 0;
+#endif
+            const bool rotation = std::strcmp(name, "setRotation") == 0;
+            const Vec3 actual = rotation ? bundle->getRotation(expectedIndex) : bundle->getPosition(expectedIndex);
+            const Vec3 untouched = rotation ? bundle->getRotation(1 - expectedIndex) : bundle->getPosition(1 - expectedIndex);
+            check(std::fabs(actual.x - 10) < 0.001f && std::fabs(actual.y - 20) < 0.001f
+                  && std::fabs(actual.z - 30) < 0.001f && untouched.x == 0 && untouched.y == 0 && untouched.z == 0
+                  && !binding->hasReturnValue(), "bundle setter snapshots its vector and selects the image's default index");
+        }
+    }
     objectTemplateManager->setActiveObjectTemplate(simple);
     check(!mainConsoleObjects->getConsoleObject("ObjectTemplate", "getTemplate"), "child query rejects simple template");
     check(!mainConsoleObjects->getConsoleObject("ObjectTemplate", "getPosition")
           && !mainConsoleObjects->getConsoleObject("ObjectTemplate", "getRotation"), "vector query rejects simple template");
     auto* engine = new EngineTemplate;
     engine->setName("engine"); objectTemplateManager->setActiveObjectTemplate(engine);
+    for (const auto& value : std::vector<std::pair<const char*, float>>{
+             {"-2", 0.1f}, {"0", 0.1f}, {"0.099", 0.1f}, {"0.1", 0.1f}, {"60", 60.0f}})
+    {
+        check(call("ObjectTemplate", "torque", {value.first}).empty()
+              && engine->m_torque == value.second, "torque console enforces its minimum");
+        check(std::fabs(std::stof(call("ObjectTemplate", "torque")) - value.second) < 0.000001f,
+              "torque GET reads the stored value");
+    }
+    auto* torque = static_cast<ConsoleObjectBaseImpl*>(row("ObjectTemplate", "torque"));
+    call("ObjectTemplate", "torque", {"1"});
+    ConsoleConvertedArguments::setFloat(*torque, std::numeric_limits<float>::quiet_NaN());
+    torque->executeObjectMethod();
+    check(std::isnan(engine->m_torque), "torque console retains NaN");
     auto* heat = row("ObjectTemplate", "getHeatBarType");
     check(heat->getAccess() == 2 && heat->getCategory() == 1 && !heat->isDynamic()
           && heat->getMinNoArgs() == 0 && heat->getMaxNoArgs() == 0
@@ -1450,6 +2229,56 @@ int main()
     auto* lightTemplate = new LightSourceTemplate;
     auto* light = new SkyLight(lightTemplate);
     objectManager->setActiveObject(light);
+    light->m_lightDirty = false;
+    call("Object", "attenuationRange1", {"7.5"});
+    check(!light->m_lightDirty && call("Object", "attenuationRange1") == "7.5",
+          "first attenuation range stores its value without dirtying the light");
+    call("Object", "attenuationRange2", {"13.5"});
+    check(light->m_lightDirty && call("Object", "attenuationRange2") == "13.5",
+          "second attenuation range stores its value and dirties the light");
+    const bool savedLightDebug = debugOn[DEBUGTYPE_6];
+    debugOn[DEBUGTYPE_6] = false;
+    for (const char* name : {"attenuationRange1", "attenuationRange2", "coneAngle1", "coneAngle2", "fov"})
+    {
+        const unsigned reads = light->nameReads;
+        call("Object", name, {"200"});
+        check(light->nameReads == reads + 1,
+              "light cap diagnostic queries the object's virtual name once");
+        check(call("Object", name) == (std::string(name).find("attenuation") == 0 ? "100" : "180"),
+              "suppressed light cap diagnostic stores the upper bound");
+    }
+    debugOn[DEBUGTYPE_6] = savedLightDebug;
+    auto* direction = static_cast<ConsoleObjectBaseImpl*>(row("Object", "direction"));
+    std::string directionInput = "0/1/0";
+    direction->execute(&directionInput, 1);
+    ConsoleConvertedArguments::setFloat(*direction, std::numeric_limits<float>::quiet_NaN());
+    light->m_lightDirty = light->m_absoluteDirectionDirty = false;
+    direction->executeObjectMethod();
+    const Vec3& invalidDirection = light->getDirection();
+    check(std::isnan(invalidDirection.x) && std::isnan(invalidDirection.y) && std::isnan(invalidDirection.z),
+          "light direction normalizes an unordered vector instead of retaining finite components");
+    check(light->m_lightDirty && light->m_absoluteDirectionDirty,
+          "unordered light direction dirties the light and absolute direction");
+    call("Object", "direction", {"3/4/0"});
+    check(std::fabs(light->getDirection().x - 0.6f) < 0.000001f
+          && std::fabs(light->getDirection().y - 0.8f) < 0.000001f && light->getDirection().z == 0,
+          "light direction normalizes a finite vector");
+#if defined(BF2X87_CLIENT_FLOAT)
+    // PE 0x004639BC..0x004639CC adds X squared, Y squared, then Z squared.
+    // At binary32 precision that sum is 16777220; reversing the order gives 16777218.
+    call("Object", "direction", {"4096/1.1/1.1"});
+    check(light->getDirection().x == 0.99999988079071044921875f,
+          "light direction preserves the squared-component addition order");
+#endif
+    call("Object", "direction", {"1e30/0/0"});
+#if DEDICATED && !defined(_WIN32)
+    check(std::fabs(light->getDirection().x - 1.0f) < 0.000001f
+          && light->getDirection().y == 0 && light->getDirection().z == 0,
+          "ELF extended squared length normalizes a large finite vector");
+#else
+    check(light->getDirection().x == 0 && light->getDirection().y == 0 && light->getDirection().z == 0,
+          "client or PE binary32 squared length overflows and normalizes to zero");
+#endif
     auto* sky = row("Object", "setAsSkyLight");
     check(sky->getAccess() == 2 && sky->getCategory() == 0 && !sky->isDynamic()
           && sky->getMinNoArgs() == 0 && sky->getMaxNoArgs() == 0

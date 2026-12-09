@@ -159,7 +159,8 @@ Vec3 detonationEffectRotationGet()
     return value;
 }
 
-void detonationEffectRotationSet(const Vec3& value)
+// BF2.exe 0x0051F5FD / dedicated PE 0x004A4660 capture before selecting the component.
+void detonationEffectRotationSet(Vec3 value)
 {
     activeDetonation()->setEffectRotation(value.x, value.y, value.z);
 }
@@ -272,7 +273,10 @@ BF2_CONSOLE_PROPERTY(tracerInterval, int, activeGenericProjectile(),
                      setTracerInterval, getTracerInterval, kProjectileCompConsoleTag)
 BF2_CONSOLE_PROPERTY(tracerTemplate, std::string, activeGenericProjectile(),
                      setTracerTemplateName, getTracerTemplateName, kProjectileCompConsoleTag)
-BF2_CONSOLE_FIELD(trailEffectTemplate, std::string, activeGenericProjectile(), m_string208, kProjectileCompConsoleTag)
+// ELF 0x085FCEB0, client 0x0051C1DA, dedicated 0x0049F630: copy before selection.
+BF2_CONSOLE_PROPERTY_FN_VALUE(trailEffectTemplate, std::string, activeGenericProjectile() != 0,
+    activeGenericProjectile()->m_string208,
+    ([](const std::string& value) { activeGenericProjectile()->m_string208 = value; }), kProjectileCompConsoleTag)
 
 // Projectile map-marker properties share their spelling with SupplyObject properties.
 // The active-template class gate selects the correct receiver; both bindings are required.
@@ -384,7 +388,11 @@ BF2_CONSOLE_PROPERTY(detonation.allowFriendlyFireDetonation, bool, activeDetonat
 // The registered effect-template name. Setting it clears its resolved-pointer cache, which the
 // component constructor refills lazily; without that a renamed effect would keep the old target.
 // waterEndEffectTemplate is makeScript-only in retail; see the shipped-asymmetry note above.
-BF2_CONSOLE_PROPERTY(detonation.endEffectTemplate, std::string, activeDetonation(), setEndEffectName, getEndEffectName, kProjectileCompConsoleTag)
+// ELF 0x086076C0, client 0x0051EC3A and dedicated PE 0x004A3740 snapshot the input
+// and assign only the name; the cached end-effect pointer is left intact.
+BF2_CONSOLE_PROPERTY_FN_VALUE(detonation.endEffectTemplate, std::string, activeDetonation() != 0,
+    activeDetonation()->getEndEffectName(),
+    activeDetonation()->setEndEffectName, kProjectileCompConsoleTag)
 
 // ReplenishDetonationCompTemplate's leaf fields. Type is the shared RTHeal/RTAmmo vocabulary used
 // by ReplenishingAmmoComp; makeScript emits replenishingType unconditionally and strength when nonzero.

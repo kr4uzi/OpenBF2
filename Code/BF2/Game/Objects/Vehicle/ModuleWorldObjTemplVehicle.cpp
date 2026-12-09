@@ -332,6 +332,14 @@ void objTemplSetNumberOfGears(int value)
         gears = value > 5 ? 5 : value;
     activeEngine()->m_numberOfGears = gears;
 }
+
+// ELF 0x087854E0, client PE 0x005773E4, dedicated PE 0x0051C6A0: the console
+// executor enforces a minimum independently of EngineTemplate's plain setter. NaN is retained.
+void objTemplSetTorque(float value)
+{
+    EngineTemplate* receiver = activeEngine();
+    receiver->m_torque = value < 0.1f ? 0.1f : value;
+}
 float objTemplGetTrackTurnAcceleration()
 {
     return VehicleTemplateConsoleAccess::getTrackTurnAcceleration(activeEngine());
@@ -361,6 +369,7 @@ WingTemplate* activeWing()
 {
     return static_cast<WingTemplate*>(getActiveTemplate(CID_WingTemplate));
 }
+std::string listWingTemplates() { return activeWing()->listTemplates(); }
 
 LandingGearTemplate* activeLandingGear()
 {
@@ -398,12 +407,12 @@ BF2_CONSOLE_PROPERTY(engineType, int, activeEngine(), setEngineType, getEngineTy
 // OverTimeDistributions (EngineTemplate.h +0x3C8/+0x3CC/+0x3D0, names proven by the engine
 // objects that consume them: getGearRatio walks curveB over g / numberOfGears, getCurrentRatio =
 // 3.5 * differential / gearRatio, getTorque = curveA(x) * torque). differential and torque are
-// plain field stores - the retail 17-byte setters are one-dword writes, the RotationalBundle
-// precedent; numberOfGears reads the field directly but clamps on SET (objTemplSetNumberOfGears).
+// plain engine setters, but their console executors apply the limits recorded below.
 BF2_CONSOLE_PROPERTY_FN(numberOfGears, int, activeEngine() != 0, activeEngine()->m_numberOfGears,
                         objTemplSetNumberOfGears, kObjTemplVehicleConsoleTag)
 BF2_CONSOLE_FIELD(differential,  float, activeEngine(), m_differential,  kObjTemplVehicleConsoleTag)
-BF2_CONSOLE_FIELD(torque,        float, activeEngine(), m_torque,        kObjTemplVehicleConsoleTag)
+BF2_CONSOLE_PROPERTY_FN(torque, float, activeEngine() != 0, activeEngine()->m_torque,
+                       objTemplSetTorque, kObjTemplVehicleConsoleTag)
 
 // executor PE 0x51D350: five float arguments.
 BF2_CONSOLE_METHOD_5(setGearRatios, activeEngine()->setGearRatios, activeEngine() != 0,
@@ -732,11 +741,18 @@ BF2_CONSOLE_FIELD(debugForceGearUp, bool, activeLandingGear(), m_forceGearUp, kO
 BF2_CONSOLE_FIELD(changeLodAt, float, activeRotor(), m_changeLodAt, kObjTemplVehicleConsoleTag)
 BF2_CONSOLE_PROPERTY_FN(tolerance, float, activeRotor() != 0, getRotorTolerance(),
                         setRotorTolerance, kObjTemplVehicleConsoleTag)
-BF2_CONSOLE_FIELD(engineName, std::string, activeRotor(), m_engineName, kObjTemplVehicleConsoleTag)
+// ELF 0x087A39A0, client 0x0057D870, dedicated 0x00526400: copy before selection.
+BF2_CONSOLE_PROPERTY_FN_VALUE(engineName, std::string, activeRotor() != 0, activeRotor()->m_engineName,
+    ([](const std::string& value) { activeRotor()->m_engineName = value; }), kObjTemplVehicleConsoleTag)
 BF2_CONSOLE_FIELD(rotationSpeedMod, float, activeRotor(), m_rotationSpeedMod, kObjTemplVehicleConsoleTag)
 BF2_CONSOLE_FIELD(rotationSpeedModBlur, float, activeRotor(), m_rotationSpeedModBlur, kObjTemplVehicleConsoleTag)
 BF2_CONSOLE_PROPERTY_FN(rotationAxle, int, activeRotor() != 0, activeRotor()->m_rotationAxle,
                         activeRotor()->setRotationAxle, kObjTemplVehicleConsoleTag)
+
+// ELF ConsoleClass181 0x087A4E60; BF2.exe 0x0057DD22; dedicated PE 0x00526B10:
+// this Wing-gated registration is separate from the general Bundle binding.
+BF2_CONSOLE_METHOD_0_RET_ACTIVE(listTemplates, listWingTemplates, std::string,
+                              activeWing() != 0, kObjTemplVehicleConsoleTag)
 
 // Wing ConsoleClass191..198, in retail declaration order. setRegulateToLift also
 // enables the regulator; setWingToRegulatorRatio does not. The Vec3 remains three

@@ -91,6 +91,7 @@ const ConsoleObjects::ConsoleObjectList& ConsoleObjects::getConsoleObjects() con
 
 // Returns the first active binding in the key's equal range, or null.
 // Inactive bindings stay registered and allow later duplicates to match.
+// ELF 0x083BF1E0: vslot +0x30 filters each equal-range entry before returning it.
 // RendDX9.dll copy PE 0x1007B320 (lower_bound 0x101C0A60, upper_bound 0x1007BA80, vslot +0x2C per
 // entry); unreached there (only its dead caller 0x1007B3B0 refers to it).
 // BF2VoipServer.dll 0x1000D010

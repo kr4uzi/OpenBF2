@@ -268,8 +268,9 @@ These are the Linux server's behaviors at `0x0847E9F0`–`0x0847F0A0`.
 
 `Tokenizer` is present in both the Linux server and the Windows renderer. Numeric readers consume
 separate sign tokens; the float reader also consumes a following decimal point and fraction token.
-The Linux 64-bit reader retains the fatal "we need atoi64 or similar" diagnostic, while Windows
-uses `_atoi64`. `Crc32` uses the non-reflected `0x04C11DB7` polynomial with initial and final XOR
+The native dedicated 64-bit reader reports unsupported conversion with a fatal diagnostic;
+the client and Windows dedicated arm uses `_atoi64`. `Crc32` uses the non-reflected
+`0x04C11DB7` polynomial with initial and final XOR
 `0xFFFFFFFF`; its file reader consumes a byte before testing the remaining count. Its recovered
 implementation is compiled only on POSIX. The original ELF entry points are `0x084395F0`,
 `0x084397E0`, `0x084398D0` and `0x08434DC0`–`0x08434F60`.
@@ -672,6 +673,38 @@ for the client vtable, lifecycle, stock aircraft references and validation limit
 shared object definitions; instantiated world objects carry live state. Registration and
 load order determine which names and resources a script can use.
 
+Console handlers capture converted arguments before publishing their result flag and
+selecting receivers when the original executor does so. Owned strings and copied vectors
+must survive callbacks that reuse the console's argument storage. Genuine image differences
+follow the client PE in every client build and the dedicated PE on Windows; other dedicated
+builds follow the ELF. This includes the second string-copy ordering in template, pickup and
+heightmap commands, light normalization and effect-intensity NaN handling. `Object.setIsInTweakModeRecursive`
+retains both retail registrations, which are visible in registry enumeration. The ELF contains
+the HUD-component console list and its module initializer, but dedicated startup never constructs
+`HudCompModule`, so those bindings are never registered. The dedicated PE omits both the list
+and module construction. Clients construct the module and register the list.
+The construction witnesses are ELF `0x0813B120` and dedicated PE `0x004240B0`;
+the PE's 25-module sequence ends with `SpawnSystemModule` before registration at `0x00424AAE`.
+Legacy console lookup returns the first active binding of a matching name, skipping inactive
+duplicates. If none is active, dispatch takes the unknown-binding exit. Dispatch checks activity
+again on the returned binding; that refusal requires activity to change after lookup.
+Client settings and local-profile setters also own their string inputs, including both
+server-list names and all four demo-bookmark strings. Their console selectors retain the
+original settings interfaces for virtual dispatch. `VehicleHudCompTemplate::getVehicleIconPos`
+returns an owned `Vec2` in both images; its virtual signature must not borrow the member.
+
+`ObjectTemplate.seatInformation` retains its two independent registrations. The general
+Bundle `listTemplates` command also has a separate Wing-gated registration in the vehicle
+module. Registry enumeration exposes each entry. Camera-template `cameraSwayDofMin`,
+`cameraSwayDofMax`, `cameraSwayRightMin` and `cameraSwayRightMax` accept and return degrees;
+their stored fields use radians. The executors multiply by the shipped binary32 conversion
+factors on SET and GET without clamping the angles.
+`ObjectTemplate.torque` enforces a minimum of `0.1` in the console executor, independently
+of the engine's plain field setter, and retains NaN. Bundle `setPosition` and `setRotation`
+snapshot their vector and any explicit index before receiver selection. With an omitted
+index, the ELF reads the selected member after the receiver query; both PEs read it before
+that query. This follows the same image-selection condition, `!DEDICATED || defined(_WIN32)`.
+
 The legacy line executor supports `var v_name`, `var v_name = value`, and
 `const c_name = value` (BF2.exe `0x69F382`/`0x69F4F0`, ELF
 `0x8445501`/`0x8445F5E`). Keywords and declaration names are case-insensitive.
@@ -841,8 +874,11 @@ method/property kind and result publication (ELF `ConsoleObjectBaseImpl::isDynam
 `0x83BE9A0`, reflection `0x84FEAE0`). Void methods such as `Vars.set` and
 `ControlMap.create` report zero. Returning methods select the flag separately:
 `InputDevices.setAxisScale` reports zero and publishes its Boolean result;
-`FileManager.copyFile` reports one. `bf2Engine.hostServer` advertises a Boolean
+`FileManager.copyFile` reports one. The dedicated-only `bf2Engine.hostServer` advertises a Boolean
 return type but discards the result (`0x8576B10`).
+`Game.lockFps` is an access-1 integer property in every image, gated by the engine;
+it calls `BF2Engine::setLockFPS` and `getLockFPS`. The dedicated images register it
+under Game too (ELF defaults `0x08571937`, dedicated PE defaults `0x00759920`).
 
 Several template classes register the same console spelling independently. Lookup selects an
 active receiver: frame width/height use decal, sprite, trail and non-screen-aligned particle
@@ -872,6 +908,14 @@ and reports delta 1 (`0x87EB070`, `0x87EB0B0`). `Object.absolutePosition` instea
 reports Vec3 bounds -4096..4096 and delta 0.001 on each axis but does not clamp
 (`0x87E73C0`, `0x87E7900`, `0x87E78F0`). These are console ranges; the target
 setter can have its own behavior as well.
+
+`ObjectTemplate.target.connectionEffectOnlyWhenZoomed`, `target.useCameraDirectionToTarget`
+and `target.sendVehicleLockWarning` advertise Boolean arguments, but their console SET
+arms always enable the flag, including for `0`. They do not read the parsed argument
+slot. GET reads the stored flag. The ELF executors (`0x85F0740`, `0x85F0BC0`,
+`0x85F1040`), client PE (`0x518F96`, `0x5190AA`, `0x5191BE`) and dedicated PE
+(`0x49A810`, `0x49A9C0`, `0x49AB90`) agree. This behavior belongs to the console
+bindings; the typed template setters still accept either Boolean value.
 
 Player-control templates expose `ObjectTemplate.seatPosition` and `seatRotation` as
 Vec3 properties (access 2/category 15). Rotation writes preserve translation; the rotation
@@ -906,7 +950,7 @@ for negative values. Its access is 2/category 19. Special Forces tear-gas effect
 author `0.2`; underwater effects author `0`. The setter tolerates an absent renderer
 descriptor; the getter requires one, including in a dedicated image.
 
-`Console.run` returns the script-open status as text (`0`/`1`); script output is discarded.
+`Console.run` returns the script-open status as one Boolean byte; script output is discarded.
 The particle flags forward to renderer descriptors: near culling drives the sorted sprite
 collector's distance/age fade and alpha rejection; static systems enable initial simulation
 prewarming. Additive collection keeps its separate shipped behavior. The flags do not create
@@ -995,8 +1039,117 @@ classes without a window or game startup. The ground-contact check copies the pr
 allocation tail verbatim and uses a retained null-sound observer; it exercises the guards and
 real carrier constructor, not the preceding world initialization or audible output.
 Receiver checks also cover every registration of the shared frame, damage, deviation, engine,
-FOV, static, PCO, seat-animation, seek, visibility, sound-filter, delay, team and transparency
+FOV, static, item-type, PCO, seat-animation, seek, visibility, sound-filter, delay, team and transparency
 names, including unrelated/null templates and both identical spawn-height registrations.
+`itemType` has independent ItemTemplate and GenericFireArmTemplate registrations; each
+selects that template's `IItemTemplate` face and preserves the other template's value.
+The ten template-flag properties from `saveInSeparateFile` through `hasRelativeOffset`
+keep their shared selector and repeated active-template queries (ELF `0x087F2620..0x087F5C20`,
+client PE helpers `0x00713BF0`/`0x00713C0C`, dedicated PE helper `0x006CE6F0`).
+The second query supplies the receiver; nested activity queries can change the selector.
+The fixture observes receiver changes between queries and selector changes during `getFlags`.
+Recursive object-flag commands also keep their shared selector and two active-object queries,
+including `setIsDisabledRecursive` (ELF `0x087F0830`, client PE `0x0071352F`, dedicated
+PE `0x006CDC90`). The PE clear helpers capture the mask before the second query; the ELF
+loads it afterwards. A callback during that query therefore has image-specific effects, covered
+by the device-free fixture. The set arms load the selector after the query in all three images.
+Projectile-template names, the firearm's blocked-input list, the detonator, linked-weapon,
+connection-effect and target-template names, the five alternate-emitter names and the particle
+emitter type copy the input string before clearing the result flag and selecting the receiver.
+The value-property macro preserves that
+snapshot when a receiver query changes the caller's argument. Alternate-name writes still recount
+all five nonempty slots, including gaps; projectile-name writes still clear the matching cache.
+The raw light-template geometry, emitter template, particle collision-effect name, air-draft and
+rotor engine names and projectile trail-effect name retain the same input snapshot before
+template selection, without adding a cache refresh or other setter effect.
+The AI-template and animated-UV object names retain that snapshot too; the AI-template getter
+returns an owned string. The detonation end-effect name also captures its input, and its assignment
+preserves the cached end-effect pointer (ELF `0x086076C0`, client PE `0x0051EC3A`, dedicated
+PE `0x004A3740`). The field helper therefore leaves the cached pointer intact.
+Particle local/static flags, radial directions and the three random emission distributions
+also capture their arguments before template selection. Distribution snapshots include the
+random generator word as well as the four serialized fields; descriptor refresh behavior is
+unchanged. The fixture changes the converted argument during selection and reads the descriptor
+back through each console property.
+Detonator, linked-weapon and connection-effect properties make a second input copy after receiver
+selection in the ELF and before it in the PEs; their GET arms return a copied string.
+`player.moveTo` similarly captures its three coordinates before selecting the active player
+(ELF `0x0854AB90`, client PE `0x0043CD6F`, dedicated PE `0x0041CC70`); the fixture changes
+the converted argument during that query and verifies that the player receives the captured value.
+AI control-input properties preserve the originals' 32-bit masked shift and sign extension
+into the 64-bit group mask. Thus input 32 aliases bit 0, input 63 sets bit 31 and the upper
+32 bits, and `PINone` (64) also aliases bit 0. The implementation spells out those operations
+without an out-of-range C++ shift; the fixture covers all ten properties, existing mask bits,
+and unknown tokens that convert to `PINone`.
+The live light's second attenuation range also sets its dirty flag after storing the range
+(ELF `0x082B0DEC`, client PE `0x0067E0C5`, dedicated PE `0x00628025`). The fixture checks
+this through `object.attenuationRange2` and verifies that the first range leaves the flag alone.
+The five capped light setters query the live object's virtual name for the diagnostic, rather
+than its template's name. The ELF queries before constructing the diagnostic; both PEs construct
+it first. With that diagnostic suppressed, the setters still apply their caps. The fixture observes
+the name query and capped result through each console binding without terminating the process.
+`effectTweak.setSoundIntensity` retains its image-specific clamp: the ELF preserves NaN,
+whereas both PEs select zero. The fixture injects NaN into the converted float slot to exercise
+the handler without depending on a standard library's text spelling for NaN or playing sound.
+The active object's `layer`, `group` and `rotation` properties query the manager twice in both
+SET and GET, using the second receiver. Rotation also captures its input vector before either
+query. The fixture supplies different receivers, a missing second receiver for the byte
+properties, and a converted vector that changes during selection.
+Emitter intensity and the four particle curves copy the entire `OverTimeDistribution` before
+selecting the template (ELF `0x086D2FB0`, `0x086E9AB0..0x086EAFE0`; client PE
+`0x00561DF3`, `0x0056727C..0x005676C0`; dedicated PE `0x004FB250`,
+`0x00503090..0x005036B0`). The fixture changes the converted curve during selection and
+checks that both samples and authored-key bits retain the captured values.
+The five floating sound-property ranges retain unordered inputs instead of replacing NaN with
+their lower bound. A near-zero half-volume distance stores its raw input and queries the virtual
+minimum distance once before forwarding the scaled default (ELF `0x083F53F0`, client PE
+`0x007E3910`, dedicated PE `0x00705340`). The PEs multiply before doubling that minimum;
+the ELF doubles first. The fixture observes the getter count and forwarded value through the
+null-audio interfaces and injects NaN into each of the five converted property arguments.
+`Console.run` returns a string containing one Boolean byte, including a zero byte on failure
+(ELF `0x0850CE40`, client PE `0x00691744`, dedicated PE `0x00644044`). It copies the
+supplied strings, fills omitted arguments with empty strings and discards script output into the
+shared sink. The fixture observes all five arities and both results without reading a script.
+The typed settings commands `intSet`, `floatSet`, `U32Set`, `stringGet`, `boolGet`, `intGet`
+and `U32Get` are registered in both client and dedicated images (ELF
+`0x08518070..0x0851AA40`, client PE `0x00694686..0x0069528F`, dedicated PE
+`0x00647334..0x006480AE`). Their shared fixture uses an in-memory name registry and
+repository to check registered values, refusal of unregistered writes and typed getter defaults.
+The 25 runtime `Sound` commands are registered for dedicated images too, as in the original ELF
+and dedicated PE. Their availability still depends on the null or real sound facade and engine.
+String commands capture owned inputs before receiver dispatch, engine properties capture converted
+values before querying the facade, and the optional menu-sound arguments default to volume 1 and
+loop false. Initialization, music and group queries continue to discard the original discarded
+results. The shared device-free fixture uses typed null-audio observers to check every command;
+it never starts a sound device or plays a sound.
+Sound-template filename and envelope properties also capture their input before selecting the
+active template; their getters retain owned string results. A typed template observer checks that
+selection callbacks cannot replace the input passed to those setters.
+The control-map command group is also registered for dedicated builds. Its mapping methods retain
+typed argument order, omitted alternate=false and the two zero floats supplied by axis-to-trigger
+mapping; map-name commands own their strings. The shared fixture observes these calls without
+creating input devices. Fullscreen permission and demo playback commands retain their dedicated
+registrations too. Their fixture checks the engine/client availability gates without starting an
+engine or opening a window. The fullscreen-toggle command is published in dedicated builds too;
+its availability gate requires the renderer pointer, whose dedicated construction is untested.
+Object names, overgrowth/AI/child flags and absolute matrices capture their converted input before
+selecting the active object. Player alive/spawn properties and the two FOV arguments do likewise
+before selecting the active player. Template corners, mask offsets, antenna sway limits and
+detonation rotations retain every vector component across receiver-selection callbacks.
+Game-logic team setters own their string inputs; team getters forward borrowed references directly
+to the console result assignment. Default-level and fog setters also retain their input snapshots.
+Map-list filename SET owns its input and GET copies a borrowed filename. All three original
+images read the map-list global directly; the fixture checks filename replacement and availability.
+Console working paths, explicit variable/constant prefixes, key-binding scripts, animation-trigger
+names, soldier geometry names, bundle member names, component names and heightmap filenames retain
+owned input copies during dispatch. Device-free observers change the converted argument during
+selection or the virtual call to check this ownership without loading scripts or terrain.
+Light direction normalization enters its normalization arm for unordered squared lengths, producing
+NaN components and setting both dirty flags. It sums squared X, Y and Z in that order. The ELF
+retains its squared length in extended precision; both PE helpers store it as binary32 first.
+The existing native numeric policy supplies extended server arithmetic and binary32 client arithmetic.
+The fixture checks finite, overflowing and unordered client inputs; the extended server path still
+requires runtime validation.
 Seat-animation checks use the real manager's deferred registration without pumping its file-load
 event. Particle and decal descriptor observers exercise typed forwarding without renderer startup.
 It requires a completed macOS renderer-enabled client build;

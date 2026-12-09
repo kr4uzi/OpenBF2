@@ -376,10 +376,13 @@ BF2_CONSOLE_OBJECT("AnimationTrigger", 2, 0)
 
 // Exposes the active trigger's type name to editor tooling.
 BF2_CONSOLE_METHOD_0_RET_ACTIVE(getTypeName, atGetTypeName, std::string, activeTrigger() != 0, kBoneAnimConsoleTag)
-BF2_CONSOLE_METHOD_1_ACTIVE(addChild, atAddChild, activeTrigger() != 0, std::string, kBoneAnimConsoleTag)
-BF2_CONSOLE_METHOD_1_ACTIVE(removeChild, atRemoveChild, activeTrigger() != 0, std::string, kBoneAnimConsoleTag)
-BF2_CONSOLE_METHOD_1_ACTIVE(addBundle, atAddBundle, activeTrigger() != 0, std::string, kBoneAnimConsoleTag)
-BF2_CONSOLE_METHOD_1_ACTIVE(removeBundle, atRemoveBundle, activeTrigger() != 0, std::string, kBoneAnimConsoleTag)
+// ELF 0x0883E9F0/0x0883EE00/0x0883F210/0x0883F620; BF2.exe
+// 0x007F1DEC/0x007F1F45/0x007F207D/0x007F21B5; dedicated PE
+// 0x00713F16/0x0071404F/0x00714188/0x007142C1: own the name before selecting the trigger.
+BF2_CONSOLE_METHOD_1_VALUE_ACTIVE(addChild, atAddChild, activeTrigger() != 0, std::string, kBoneAnimConsoleTag)
+BF2_CONSOLE_METHOD_1_VALUE_ACTIVE(removeChild, atRemoveChild, activeTrigger() != 0, std::string, kBoneAnimConsoleTag)
+BF2_CONSOLE_METHOD_1_VALUE_ACTIVE(addBundle, atAddBundle, activeTrigger() != 0, std::string, kBoneAnimConsoleTag)
+BF2_CONSOLE_METHOD_1_VALUE_ACTIVE(removeBundle, atRemoveBundle, activeTrigger() != 0, std::string, kBoneAnimConsoleTag)
 BF2_CONSOLE_METHOD_0_RET_ACTIVE(listBundles, atListBundles, std::string, activeTrigger() != 0, kBoneAnimConsoleTag)
 BF2_CONSOLE_PROPERTY_FN(fadeInTime, float, activeTrigger() != 0,
                         activeTrigger()->fadeInTime, atSetFadeInTime, kBoneAnimConsoleTag)
