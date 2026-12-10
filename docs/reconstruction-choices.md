@@ -1,5 +1,28 @@
 # Reconstruction choices
 
+## Whole-pixel menu glyph origins
+
+`[CHOSEN, not recovered]` [Issue #45](https://github.com/kr4uzi/OpenBF2/issues/45).
+Retail RendDX9 lays out glyphs in whole font units (`0x100A4BF0`) and scales their
+quads to fractional device positions (`0x100A3DE0`). The rebuilt menu keeps that
+layout, advances, measurement, caret and visible text window, but rounds each scaled
+glyph origin independently to the nearest whole pixel, with half-pixel ties toward
+positive infinity. This keeps atlas sampling at a consistent pixel phase without
+accumulating drift along long passwords, digit strings or other unbroken text.
+
+For finite scaled origins in the output integer range, every origin differs from its
+unsnapped position by at most half a device pixel, for any run length and scale.
+Adjacent spacing changes by less than one device pixel, and increasing origins remain
+monotonic. Word boundaries and later glyphs have no influence: extending text leaves
+earlier glyphs in place when their layout positions are unchanged. Whole-number scales
+keep exact layout origins; scale 1 retains the shipped draw arithmetic. The glyph
+widths are unchanged. Equal glyph steps may differ by one pixel from pair to pair:
+7-unit glyphs at scale 1.25 give gaps 9 9 8 9. The earlier port's half-device-pixel
+bias is retained; retail's half-font-unit bias equals it only at scale 1.
+`GlyphPixelSnap.h` gives the bound's
+proof; `bf2_glyph_pixel_snap_check` checks every glyph and prefix of equal- and
+mixed-width runs of 30, 60 and 200 glyphs, including exact half-pixel steps.
+
 ## Uncompressed mipmaps for single-level DXT1 menu pictures
 
 `[CHOSEN, not recovered]` The owner approved an uncompressed destination for this Windows
