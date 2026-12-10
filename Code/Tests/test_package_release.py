@@ -140,16 +140,19 @@ class PackageReleaseTests(unittest.TestCase):
         self.assertEqual(checksum, (hashlib.sha256(path.read_bytes()).hexdigest()
                                    + "  " + path.name + "\n").encode("ascii"))
 
-    def test_x64_client_requires_the_pinned_openal_source(self):
-        self.populate()
-        openal = self.args.build_dir / "openal-soft"
-        (openal / "openal-soft-0.0.0.tar.bz2").write_bytes(b"tampered")
-        with self.assertRaisesRegex(ValueError, "does not match the SHA-256"):
-            self.package()
-        (openal / "BUILD.txt").unlink()
-        with self.assertRaisesRegex(ValueError, "OpenAL Soft"):
-            self.package()
-        self.assertFalse(self.args.output_dir.exists())
+    def test_windows_client_requires_the_pinned_openal_source(self):
+        for arch in ("x86", "x64"):
+            with self.subTest(arch=arch):
+                self.args.platform = "windows-" + arch
+                self.populate()
+                openal = self.args.build_dir / "openal-soft"
+                (openal / "openal-soft-0.0.0.tar.bz2").write_bytes(b"tampered")
+                with self.assertRaisesRegex(ValueError, "does not match the SHA-256"):
+                    self.package()
+                (openal / "BUILD.txt").unlink()
+                with self.assertRaisesRegex(ValueError, "OpenAL Soft"):
+                    self.package()
+                self.assertFalse(self.args.output_dir.exists())
 
     def test_x64_client_ships_the_openal_source_patches(self):
         self.populate()
@@ -167,41 +170,49 @@ class PackageReleaseTests(unittest.TestCase):
             self.assertIn(text, notice)
         self.assertNotIn("unmodified", notice)
 
-    def test_x64_client_requires_the_recorded_openal_patch(self):
-        self.populate()
-        openal = self.args.build_dir / "openal-soft"
-        patch = openal / PACKAGER.openal_patches(PACKAGER.openal_expected_changes("x64"))[0][0]
-        patch.write_text("tampered\n")
-        with self.assertRaisesRegex(ValueError, patch.name + " does not match the SHA-256"):
-            self.package()
-        patch.unlink()
-        with self.assertRaisesRegex(ValueError, patch.name + " does not match the SHA-256"):
-            self.package()
-        self.assertFalse(self.args.output_dir.exists())
+    def test_windows_client_requires_the_recorded_openal_patch(self):
+        for arch in ("x86", "x64"):
+            with self.subTest(arch=arch):
+                self.args.platform = "windows-" + arch
+                self.populate()
+                openal = self.args.build_dir / "openal-soft"
+                patch = openal / PACKAGER.openal_patches(PACKAGER.openal_expected_changes(arch))[0][0]
+                patch.write_text("tampered\n")
+                with self.assertRaisesRegex(ValueError, patch.name + " does not match the SHA-256"):
+                    self.package()
+                patch.unlink()
+                with self.assertRaisesRegex(ValueError, patch.name + " does not match the SHA-256"):
+                    self.package()
+                self.assertFalse(self.args.output_dir.exists())
 
-    def test_x64_client_refuses_a_stage_without_the_current_patches(self):
+    def test_windows_client_refuses_a_stage_without_the_current_patches(self):
         # A stage built before the patches (or with other ones) would ship the old library.
-        self.populate()
-        build_info = self.args.build_dir / "openal-soft" / "BUILD.txt"
-        for changes in ("Source changes: none\n", ""):
-            text = build_info.read_text()
-            text = re.sub(r"^Source changes: .*\n", changes, text, flags=re.M) if "Source changes" in text \
-                else text + changes
-            build_info.write_text(text)
-            with self.assertRaisesRegex(ValueError, r"current patch set .*build_openal_soft\.py .*--client-dir"):
-                self.package()
-        self.assertFalse(self.args.output_dir.exists())
+        for arch in ("x86", "x64"):
+            with self.subTest(arch=arch):
+                self.args.platform = "windows-" + arch
+                self.populate()
+                build_info = self.args.build_dir / "openal-soft" / "BUILD.txt"
+                original = build_info.read_text()
+                for changes in ("Source changes: none\n", "",
+                                "Source changes: other.patch (SHA-256 " + "0" * 64 + ")\n"):
+                    build_info.write_text(re.sub(r"^Source changes: .*\n", changes, original, flags=re.M))
+                    with self.assertRaisesRegex(ValueError, r"current patch set .*build_openal_soft\.py .*--client-dir"):
+                        self.package()
+                self.assertFalse(self.args.output_dir.exists())
 
-    def test_x64_client_refuses_a_client_dll_other_than_the_staged_one(self):
+    def test_windows_client_refuses_a_client_dll_other_than_the_staged_one(self):
         # A stage rebuilt without --client-dir leaves an older BF2OpenAL.dll in the client folder.
-        self.populate()
-        (self.args.build_dir / "bin_client" / "BF2OpenAL.dll").write_bytes(b"older synthetic BF2OpenAL.dll")
-        with self.assertRaisesRegex(ValueError, r"is not the staged .*build_openal_soft\.py .*--client-dir"):
-            self.package()
-        (self.args.build_dir / "openal-soft" / "BF2OpenAL.dll").unlink()
-        with self.assertRaisesRegex(ValueError, "is not the staged"):
-            self.package()
-        self.assertFalse(self.args.output_dir.exists())
+        for arch in ("x86", "x64"):
+            with self.subTest(arch=arch):
+                self.args.platform = "windows-" + arch
+                self.populate()
+                (self.args.build_dir / "bin_client" / "BF2OpenAL.dll").write_bytes(b"older synthetic BF2OpenAL.dll")
+                with self.assertRaisesRegex(ValueError, r"is not the staged .*build_openal_soft\.py .*--client-dir"):
+                    self.package()
+                (self.args.build_dir / "openal-soft" / "BF2OpenAL.dll").unlink()
+                with self.assertRaisesRegex(ValueError, "is not the staged"):
+                    self.package()
+                self.assertFalse(self.args.output_dir.exists())
 
     def test_x64_server_contents_and_contract(self):
         self.populate()
@@ -322,7 +333,7 @@ class PackageReleaseTests(unittest.TestCase):
             "openbf2-windows-x86-editor",
         })
 
-    def test_windows_ships_both_clients(self):
+    def test_windows_can_package_each_client(self):
         self.assertIn("client", PACKAGER.PACKAGES["windows-x86"])
         self.assertIn("client", PACKAGER.PACKAGES["windows-x64"])
         # Both bundle OpenAL Soft as BF2OpenAL.dll, with its licence, notice and source tarball.
@@ -338,6 +349,12 @@ class PackageReleaseTests(unittest.TestCase):
                     entries = archive.namelist()
                     self.assertIn(name + "/licenses/OpenAL-Soft-COPYING.txt", entries)
                     notice = archive.read(name + "/OpenAL-Soft-NOTICE.txt").decode()
+                    changes = PACKAGER.openal_expected_changes(platform.removeprefix("windows-"))
+                    for patch, digest in PACKAGER.openal_patches(changes):
+                        data = archive.read(name + "/" + PACKAGER.OPENAL_PATCH_DIR + patch)
+                        self.assertEqual(hashlib.sha256(data).hexdigest(), digest)
+                self.assertIn("modified\nby OpenBF2", notice)
+                self.assertNotIn("unmodified", notice)
                 self.assertIn("any other\n{} OpenAL Soft build".format(bits), notice)
                 self.assertTrue((self.args.output_dir / "openal-soft-0.0.0.tar.bz2").is_file())
 
@@ -384,7 +401,9 @@ class PackageReleaseTests(unittest.TestCase):
                             self.assertNotIn("No PunkBuster", readme)
                         elif role == "client":
                             self.assertIn("cannot join servers that require PunkBuster", readme)
-                            self.assertIn("Use the x86\n   client for those", readme)
+                            self.assertIn("ships the x86 client", readme)
+                            self.assertIn("not include 64-bit d3dx9_25.dll", readme)
+                            self.assertIn("client will not start without it", readme)
                             for entry in ("64-bit d3dx9_25.dll", "bundled 64-bit BF2OpenAL.dll", "OpenAL-Soft-NOTICE.txt",
                                           "Checked against the code",
                                           "not runtime-tested here"):
@@ -451,8 +470,6 @@ class PackageReleaseTests(unittest.TestCase):
 WINDOWS_RUNTIME = {
     "x64": {"BF2.exe", "dice_py.dll", "RendDX9.dll", "SwiffPlayer.dll", "BF2Audio.dll",
             "TextureAtlasBuilder.dll", "aidll.dll", "BF2OpenAL.dll"} | VC_RUNTIME["x64"],
-    "x86": {"BF2.exe", "dice_py.dll", "RendDX9.dll", "SwiffPlayer.dll", "BF2Audio.dll",
-            "TextureAtlasBuilder.dll", "BF2VoipServer.dll", "BF2OpenAL.dll"} | VC_RUNTIME["x86"],
     "server": {"bf2_w32ded.exe", "dice_py.dll", "AIDLL_w32ded.dll", "BF2VoipServer_w32ded.dll"} | VC_RUNTIME["x86"],
     "editor": {"BF2Editor.exe", "dice_py.dll", "RendDX9.dll", "TextureAtlasBuilder.dll",
                "BF2VoipServer.dll"} | VC_RUNTIME["x86"],
@@ -465,7 +482,7 @@ WINDOWS_LICENCES = {
     "licenses/OpenAL-Soft-COPYING.txt", "licenses/ImGui-LICENSE.txt", "licenses/ImGuizmo-LICENSE.txt",
     "licenses/Microsoft-VC-Runtime.txt",
 }
-# The current OpenAL Soft source patches, which both Windows clients carry (build_openal_soft.py).
+# The current OpenAL Soft source patches, which every Windows client package carries (build_openal_soft.py).
 WINDOWS_LICENCES |= {PACKAGER.OPENAL_PATCH_DIR + name
                      for name, _ in PACKAGER.openal_patches(PACKAGER.openal_expected_changes("x64"))}
 
@@ -533,16 +550,79 @@ class ReleasePackageTests(unittest.TestCase):
         contents = {entry[len(name) + 1:]: value for entry, value in contents.items()}
         return contents, json.loads(contents["build-info.json"][1]), contents["README.txt"][1].decode()
 
+    def rewrite_x64_client(self, omit=(), replacements=None):
+        """Alter non-runtime entries and refresh the ZIP checksum, leaving runtime hashes valid."""
+        name = "openbf2-windows-x64-client"
+        path = self.packages / "packages-windows-x64" / (name + ".zip")
+        with zipfile.ZipFile(path) as archive:
+            entries = [(info, archive.read(info)) for info in archive.infolist()]
+        with zipfile.ZipFile(path, "w") as archive:
+            for info, data in entries:
+                entry = info.filename.removeprefix(name + "/")
+                if entry not in omit:
+                    archive.writestr(info, (replacements or {}).get(entry, data))
+        path.with_name(path.name + ".sha256").write_text(
+            hashlib.sha256(path.read_bytes()).hexdigest() + "  " + path.name + "\n", encoding="ascii")
+
+    def test_windows_release_requires_the_openal_notice(self):
+        self.build("windows-x86", omit=("client",))
+        self.build("windows-x64")
+        self.rewrite_x64_client(omit=("OpenAL-Soft-NOTICE.txt",))
+        for allow_missing in (False, True):
+            with self.subTest(allow_missing=allow_missing):
+                with self.assertRaisesRegex(ValueError, "contains BF2OpenAL.dll but lacks OpenAL-Soft-NOTICE.txt"):
+                    self.assemble("windows", allow_missing=allow_missing)
+                self.assertFalse(self.output.exists())
+
+    def test_windows_release_requires_each_recorded_openal_patch(self):
+        self.build("windows-x86", omit=("client",))
+        for patch, _ in PACKAGER.openal_patches(PACKAGER.openal_expected_changes("x64")):
+            entry = PACKAGER.OPENAL_PATCH_DIR + patch
+            for missing in (True, False):
+                with self.subTest(patch=patch, missing=missing):
+                    self.build("windows-x64")
+                    if missing:
+                        self.rewrite_x64_client(omit=(entry,))
+                        message = "lacks " + re.escape(entry) + " recorded in OpenAL-Soft-NOTICE.txt"
+                    else:
+                        self.rewrite_x64_client(replacements={entry: b"tampered source patch"})
+                        message = re.escape(entry) + " does not match the SHA-256 in OpenAL-Soft-NOTICE.txt"
+                    for allow_missing in (False, True):
+                        with self.subTest(allow_missing=allow_missing):
+                            with self.assertRaisesRegex(ValueError, message):
+                                self.assemble("windows", allow_missing=allow_missing)
+                            self.assertFalse(self.output.exists())
+
+    def test_windows_release_requires_the_openal_source_tarball(self):
+        self.build("windows-x86", omit=("client",))
+        self.build("windows-x64")
+        (self.packages / "packages-windows-x64/openal-soft-0.0.0.tar.bz2").unlink()
+        for allow_missing in (False, True):
+            with self.subTest(allow_missing=allow_missing):
+                with self.assertRaisesRegex(ValueError, "No OpenAL Soft source tarball"):
+                    self.assemble("windows", allow_missing=allow_missing)
+                self.assertFalse(self.output.exists())
+
     def test_windows_release_merges_the_openal_patches(self):
         self.build("windows-x86")
         self.build("windows-x64")
         self.assemble("windows")
-        contents, _, readme = self.read("openbf2-windows")
+        contents, metadata, readme = self.read("openbf2-windows")
         for patch, digest in PACKAGER.openal_patches(PACKAGER.openal_expected_changes("x64")):
             self.assertEqual(hashlib.sha256(contents[PACKAGER.OPENAL_PATCH_DIR + patch][1]).hexdigest(), digest)
             self.assertIn("licenses\\OpenAL-Soft-patches\\" + patch, readme)
-        for notice in ("x64/OpenAL-Soft-NOTICE.txt", "x86/OpenAL-Soft-NOTICE.txt"):
-            self.assertIn("modified\nby OpenBF2", contents[notice][1].decode())
+        notice = contents["x64/OpenAL-Soft-NOTICE.txt"][1].decode()
+        self.assertIn("modified\nby OpenBF2", notice)
+        self.assertNotIn("unmodified", notice)
+        self.assertEqual({entry for entry in contents if entry.endswith("OpenAL-Soft-NOTICE.txt")},
+                         {"x64/OpenAL-Soft-NOTICE.txt"})
+        self.assertEqual([component["folder"] for component in metadata["components"]],
+                         ["x64", "server", "editor"])
+        self.assertNotIn("omitted", metadata)
+        for entry, digest in metadata["runtime_files"].items():
+            self.assertEqual(hashlib.sha256(contents[entry][1]).hexdigest(), digest)
+        self.assertFalse(any(entry.startswith("x86/") for entry in contents))
+        self.assertNotIn("x86\\OpenAL-Soft-NOTICE.txt", readme)
 
     def test_windows_release_layout(self):
         self.build("windows-x86")
@@ -558,21 +638,23 @@ class ReleasePackageTests(unittest.TestCase):
                          (hashlib.sha256(source.read_bytes()).hexdigest() + "  " + source.name + "\n").encode("ascii"))
         contents, metadata, readme = self.read("openbf2-windows")
         runtime = {folder + "/" + name for folder, names in WINDOWS_RUNTIME.items() for name in names}
-        notices = {"x64/OpenAL-Soft-NOTICE.txt", "x86/OpenAL-Soft-NOTICE.txt"}
+        notices = {"x64/OpenAL-Soft-NOTICE.txt"}
         self.assertEqual(set(contents), runtime | notices | WINDOWS_LICENCES | {"README.txt", "build-info.json"})
         # Each folder holds its own leg's binaries, byte for byte.
         self.assertEqual(contents["x64/BF2.exe"][1], b"synthetic fixture: windows-x64 BF2.exe")
-        self.assertEqual(contents["x86/BF2.exe"][1], b"synthetic fixture: windows-x86 BF2.exe")
+        self.assertFalse(any(entry.startswith("x86/") for entry in contents))
+        self.assertNotIn("x64/d3dx9_25.dll", contents)
         self.assertEqual(contents["server/dice_py.dll"][1], b"synthetic fixture: windows-x86 dice_py.dll")
         # Each folder carries the Visual C++ runtime of its architecture.
-        for folder, arch in (("x64", "x64"), ("x86", "x86"), ("server", "x86"), ("editor", "x86")):
+        for folder, arch in (("x64", "x64"), ("server", "x86"), ("editor", "x86")):
             for entry in VC_RUNTIME[arch]:
                 self.assertEqual(contents[folder + "/" + entry][1],
                                  (self.vc_redist / arch / "Microsoft.VC143.CRT" / entry).read_bytes())
         self.assertIn("any other\n64-bit OpenAL Soft build", contents["x64/OpenAL-Soft-NOTICE.txt"][1].decode())
-        self.assertIn("any other\n32-bit OpenAL Soft build", contents["x86/OpenAL-Soft-NOTICE.txt"][1].decode())
         for notice in notices:
             self.assertIn("OpenAL-Soft-COPYING.txt in the package's licenses folder", contents[notice][1].decode())
+            self.assertIn("modified\nby OpenBF2", contents[notice][1].decode())
+            self.assertNotIn("unmodified", contents[notice][1].decode())
         self.assertEqual(metadata["package"], "openbf2-windows")
         self.assertEqual(metadata["revision"], "a" * 40)
         self.assertEqual(metadata["source"], "https://github.com/kr4uzi/OpenBF2/tree/" + "a" * 40)
@@ -582,36 +664,34 @@ class ReleasePackageTests(unittest.TestCase):
         for entry, digest in metadata["runtime_files"].items():
             self.assertEqual(hashlib.sha256(contents[entry][1]).hexdigest(), digest)
         self.assertEqual([(c["folder"], c["package"], c["link_contract"]) for c in metadata["components"]], [
-            ("x64", "openbf2-windows-x64-client", "strict"), ("x86", "openbf2-windows-x86-client", "strict"),
+            ("x64", "openbf2-windows-x64-client", "strict"),
             ("server", "openbf2-windows-x86-server", "strict"), ("editor", "openbf2-windows-x86-editor", "strict"),
         ])
         self.assertEqual([c["vc_runtime"] for c in metadata["components"]],
-                         ["14.44.35112/{}/Microsoft.VC143.CRT".format(arch) for arch in ("x64", "x86", "x86", "x86")])
-        # The facts of the four per-role READMEs, merged.
+                         ["14.44.35112/{}/Microsoft.VC143.CRT".format(arch) for arch in ("x64", "x86", "x86")])
+        # The facts of the three per-role READMEs, merged.
         for text in (
             "OpenBF2: openbf2-windows", "Source revision: " + "a" * 40, "does not contain a\nBattlefield 2 installation",
             "Do not mix rebuilt client/editor engine plugins with retail engine plugins",
-            "x64\\", "x86\\", "server\\", "editor\\", "licenses\\", "build-info.json",
+            "x64\\", "server\\", "editor\\", "licenses\\", "build-info.json",
             "Microsoft Visual C++ runtime is included", "vcruntime140*.dll and msvcp140*.dll",
-            "x64 in x64\\", "x86 in x86\\, server\\ and editor\\", "no Visual C++ redistributable",
+            "x64 in x64\\", "x86 in server\\ and editor\\", "no Visual C++ redistributable",
             "The UCRT (api-ms-win-crt-*.dll) is part of\n  Windows 10/11",
             "licenses\\Microsoft-VC-Runtime.txt", "Microsoft Visual C++ runtime DLLs in every folder",
-            "not code-signed", "PunkBuster works only with the x86 client",
+            "not code-signed", "Only the x64 client ships; it cannot join servers that require PunkBuster",
+            "This ZIP does not include 64-bit d3dx9_25.dll: the client will not start",
+            "The OpenBF2 installer supplies it",
             "64-bit d3dx9_25.dll", "%LOCALAPPDATA%\\OpenBF2\\Registry.dat", "docs/registry-file.md",
             "other than 16567", "do not establish loading, joining or gameplay",
             'cd /d "C:\\Games\\Battlefield 2"', 'cd /d "C:\\Games\\Battlefield 2 Server"',
             'x64 client:\n      "C:\\OpenBF2\\openbf2-windows\\x64\\BF2.exe" +modPath mods/bf2 +fullscreen 0',
-            '"C:\\OpenBF2\\openbf2-windows\\x86\\BF2.exe" +modPath mods/bf2 +fullscreen 0',
             '"C:\\OpenBF2\\openbf2-windows\\server\\bf2_w32ded.exe" +modPath mods/bf2',
             '"C:\\OpenBF2\\openbf2-windows\\editor\\BF2Editor.exe" +loadMod bf2',
             "+tutorialMessages 0", "Start in", "No original EXE or DLL is replaced", "+modPath selects a mod",
             "pylib-2.3.4.zip",
             # x64 client
             "does not use the game folder's 32-bit DLLs", "bundled 64-bit BF2OpenAL.dll",
-            "x64\\OpenAL-Soft-NOTICE.txt", "cannot join servers that require PunkBuster", "Use the x86\n   client for those",
-            # x86 client
-            "binkw32.dll, d3dx9_25.dll and PunkBuster's\n   pb\\ folder", "x86\\OpenAL-Soft-NOTICE.txt",
-            "application folder first", "the x86 folder",
+            "x64\\OpenAL-Soft-NOTICE.txt", "cannot join servers that require PunkBuster", "ships the x86 client",
             "Checked against the code; not runtime-tested here",
             # server
             "stock mods/bf2/Settings/ServerSettings.con", "mods/bf2/Settings/maplist.con",
@@ -619,7 +699,7 @@ class ReleasePackageTests(unittest.TestCase):
             # editor
             "Bink, d3dx9_25 and an\n   OpenAL provider", "BF2OpenAL.dll\n   through the working directory",
             # link contracts
-            "Every executable links strictly", "x86\\BF2VoipServer.dll", "server\\BF2VoipServer_w32ded.dll",
+            "Every executable links strictly", "server\\BF2VoipServer_w32ded.dll",
             "editor\\BF2VoipServer.dll", "independent diagnostic /FORCE\n   links",
             "server\\AIDLL_w32ded.dll) also retains\n   its diagnostic /FORCE link",
             "does not establish side-DLL completeness",
@@ -734,27 +814,40 @@ class ReleasePackageTests(unittest.TestCase):
         self.assertEqual({path.name for path in self.output.iterdir()},
                          {"openbf2-windows.zip", "openbf2-windows.zip.sha256"})
         contents, metadata, readme = self.read("openbf2-windows")
-        self.assertEqual(metadata["omitted"], ["x64", "x86", "editor"])
+        self.assertEqual(metadata["omitted"], ["x64", "editor"])
         self.assertEqual(set(metadata["runtime_files"]), {"server/" + name for name in WINDOWS_RUNTIME["server"]})
         self.assertEqual({entry for entry in contents if "/" in entry and not entry.startswith("licenses/")},
                          {"server/" + name for name in WINDOWS_RUNTIME["server"]})
-        self.assertIn("This CI build lacks x64\\, x86\\, editor\\", readme)
-        self.assertIn("Release packages always contain all four folders", readme)
+        self.assertIn("This CI build lacks x64\\, editor\\", readme)
+        self.assertIn("Release packages always contain all three folders", readme)
         for text in ("x64\\BF2.exe", "editor\\BF2Editor.exe", "OpenAL-Soft-NOTICE.txt", "openal-soft-"):
             self.assertNotIn(text, readme)
         self.assertNotIn("licenses/OpenAL-Soft-COPYING.txt", contents)
 
-    def test_windows_release_with_one_client_missing(self):
-        # The legs are independent runners: only the x64 one may lack D3DX.
+    def test_windows_release_without_x86_client(self):
+        # Default CI builds no x86 client; this must still be a complete release, including signing.
+        self.build("windows-x86", omit=("client",))
+        self.build("windows-x64")
+        self.assemble("windows", packages=self.sign())
+        contents, metadata, _ = self.read("openbf2-windows")
+        self.assertNotIn("omitted", metadata)
+        self.assertEqual(metadata["windows_signing"], "certum")
+        self.assertFalse(any(entry.startswith("x86/") for entry in contents))
+        self.assertIn("server/bf2_w32ded.exe", contents)
+        self.assertIn("editor/BF2Editor.exe", contents)
+
+    def test_windows_release_with_x64_client_missing(self):
+        # A legacy x86 artifact cannot substitute for the missing x64 client.
         self.build("windows-x86")
         self.build("windows-x64", omit=("client",))
+        with self.assertRaisesRegex(ValueError, "a windows release needs every component"):
+            self.assemble("windows")
         self.assemble("windows", allow_missing=True)
         contents, metadata, readme = self.read("openbf2-windows")
         self.assertEqual(metadata["omitted"], ["x64"])
-        self.assertIn("x86/OpenAL-Soft-NOTICE.txt", contents)
+        self.assertNotIn("x86/OpenAL-Soft-NOTICE.txt", contents)
         self.assertNotIn("licenses/FFmpeg-COPYING.LGPLv2.1.txt", contents)
-        # The x86 leg's copy of the OpenAL Soft source serves the release.
-        self.assertTrue((self.output / "openal-soft-0.0.0.tar.bz2").is_file())
+        self.assertFalse((self.output / "openal-soft-0.0.0.tar.bz2").exists())
 
     def test_release_inputs_are_verified(self):
         self.build("windows-x86")
