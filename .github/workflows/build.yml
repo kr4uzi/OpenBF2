@@ -21,7 +21,7 @@ permissions:
 
 env:
   LINUX_SETUP_REPOSITORY: kr4uzi/openbf2-setup
-  LINUX_SETUP_REVISION: c9e9994b5ec509fa1f115d530f263677f4e22c97 # x64-only Windows setup; OPENBF2_RELEASE on every platform
+  LINUX_SETUP_REVISION: 619adf3bcc73b964f141af4d7471f56f11cfd9dc # the macOS app embeds the client's OpenAL Soft library; x64-only Windows setup
 
 jobs:
   windows:
@@ -316,7 +316,7 @@ jobs:
       signed: ${{ steps.signing.outputs.signed }}
     env:
       SETUP_REPOSITORY: kr4uzi/openbf2-setup
-      SETUP_REVISION: c9e9994b5ec509fa1f115d530f263677f4e22c97 # x64-only Windows setup; OPENBF2_RELEASE on every platform
+      SETUP_REVISION: 619adf3bcc73b964f141af4d7471f56f11cfd9dc # the macOS app embeds the client's OpenAL Soft library; x64-only Windows setup
       BF2_RELEASE_RUN: ${{ (github.event_name == 'release' || startsWith(github.ref, 'refs/tags/v')) && 'true' || 'false' }}
     defaults:
       run:
@@ -928,7 +928,7 @@ jobs:
     environment: ${{ (github.event_name == 'release' || startsWith(github.ref, 'refs/tags/v')) && 'release' || '' }}
     env:
       SETUP_REPOSITORY: kr4uzi/openbf2-setup
-      SETUP_REVISION: c9e9994b5ec509fa1f115d530f263677f4e22c97 # x64-only Windows setup; OPENBF2_RELEASE on every platform
+      SETUP_REVISION: 619adf3bcc73b964f141af4d7471f56f11cfd9dc # the macOS app embeds the client's OpenAL Soft library; x64-only Windows setup
       BF2_RELEASE_SIGNING: ${{ (github.event_name == 'release' || startsWith(github.ref, 'refs/tags/v')) && 'true' || 'false' }}
     steps:
       # The client entitlements, the signing helper and the packager (for the build-info); the app

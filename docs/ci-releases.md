@@ -155,7 +155,7 @@ written. The `Windows package` job runs it on Ubuntu after both Windows jobs and
 `release-windows` artifact; on release runs it also waits for the `Windows installer` job and, when that job signed,
 takes the ZIPs it signed ([Windows signing](#windows-signing)).
 
-All three setup checkouts are pinned to `c9e9994b5ec509fa1f115d530f263677f4e22c97`
+All three setup checkouts are pinned to `619adf3bcc73b964f141af4d7471f56f11cfd9dc`
 in `build.yml` (Windows installer, macOS app, Linux `LINUX_SETUP_REVISION`).
 The setup app carries the OpenBF2 release as its version. On a tag or release run the three jobs that build it
 (the Windows installer, the macOS app and the Linux client) take the tag without its `v` (`v0.3.0-rc2` gives
