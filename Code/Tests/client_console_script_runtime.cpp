@@ -1,6 +1,13 @@
 // [TEMP] [CHOSEN, not recovered] OldConsole script forms; no files or devices.
 // Production source: IO/Console/Console.cpp
+#include <list>
+#include <map>
+#include <sstream>
+#include <string>
+#include <vector>
+#define private public
 #include "../BF2/IO/Console/Console.h"
+#undef private
 #include "../BF2/Core/ConsoleObjectBase.h"
 #include "../BF2/Core/ConsoleObjects.h"
 #include <cstdio>
@@ -24,6 +31,8 @@ bool variable(OldConsole& console, const char* name, const char* value)
 struct Binding : dice::hfe::ConsoleObjectBaseImpl
 {
     int calls = 0;
+    mutable int activityChecks = 0;
+    bool active = true;
     Binding()
     {
         m_objectName = "probe"; m_functionName = "value";
@@ -32,7 +41,10 @@ struct Binding : dice::hfe::ConsoleObjectBaseImpl
         m_argTypes[0] = m_argTypes[1] = "string";
         m_hasReturnValue = true; m_isDynamic = false;
     }
-    bool isObjectActive() const override { return true; }
+    // Lookup tests activity before the dispatcher. Refuse only the dispatcher's
+    // test so the inactive-binding exit remains reachable through the real registry.
+    bool isObjectActive() const override { return active || activityChecks++ == 0; }
+    void metadata(int type, int access) { m_type = type; m_access = access; }
     void* getObject() const override { return nullptr; }
     std::string execute(std::string* args, int count) override
     { ++calls; return args[0] + (count == 2 ? args[1] : ""); }
@@ -123,6 +135,50 @@ extern "C" int bf2ClientCheckMain(int, char**)
     CHECK(line("probe.value rejected -> c_value") == 2 && binding.calls == 2);
     CHECK(line("probe.value rejected -> v_undeclared") == 2 && binding.calls == 2);
     CHECK(line("probe.value rejected ->") == 2 && binding.calls == 2);
+    // All binding failures reach ELF 843F3F8 (MOV EDX,2) or BF2.exe
+    // 6A0064 (MOV EAX,2), after destruction of the argument temporaries.
+    // ELF 8444A09 / BF2.exe 69FCC9: a missing object or method.
+    CHECK(line("absent.value first") == 2);
+    const std::string unknownBinding = output;
+    CHECK(line("probe.absent first") == 2 && output == unknownBinding);
+    // ELF 8440D61 / BF2.exe 69FB79: any dot selects binding lookup.
+    CHECK(line(".x") == 2 && output == unknownBinding);
+    CHECK(line("x.") == 2 && output == unknownBinding);
+    CHECK(line(".") == 2 && output == unknownBinding);
+    // ELF 8444800 / BF2.exe 69FCDB: inactive after successful lookup.
+    binding.active = false;
+    binding.activityChecks = 0;
+    CHECK(line("probe.value first") == 2 && output != unknownBinding);
+    binding.active = true;
+    binding.metadata(0, 4);
+    // ELF 84443DD / BF2.exe 69FCFA -> 69FD1A: archive required.
+    CHECK(line("probe.value first") == 2);
+    console.m_fromArchive = true;
+    // ELF 84441D4 / BF2.exe 69FD02: archive caller lacks access bit 2.
+    CHECK(console.handleCommand("probe.value first", output,
+        static_cast<dice::hfe::AccessType>(1)) == 2);
+    console.m_fromArchive = false;
+    binding.metadata(0, 2);
+    // ELF 84445E6 TEST / BF2.exe 69FD16 TEST: disjoint access masks.
+    CHECK(console.handleCommand("probe.value first", output,
+        static_cast<dice::hfe::AccessType>(1)) == 2);
+    binding.metadata(2, 2);
+    // ELF 8443FB8 TEST / BF2.exe 69FD47 TEST: write to read-only.
+    CHECK(line("probe.value first") == 2);
+    binding.metadata(3, 2);
+    // ELF 8443D9C TEST / BF2.exe 69FD61 TEST: read from write-only.
+    CHECK(line("probe.value") == 2);
+    // ELF 8443B81 CMP / BF2.exe 69FD87 CMP: property arity, types 1/3.
+    CHECK(line("probe.value first second") == 2);
+    binding.metadata(1, 2);
+    CHECK(line("probe.value first second") == 2);
+    binding.metadata(0, 2);
+    // ELF 84436FE / BF2.exe 69FD9D CMP -> 69FDA1 -> 69FDF6 ->
+    // 69FE56 -> 69EF3C -> 6A0042 -> 6A0064: too few arguments.
+    CHECK(line("probe.value") == 2);
+    // ELF 844327B / BF2.exe 69FDCC CMP -> 69FDD4, same status tail.
+    CHECK(line("probe.value first second third") == 2);
+    CHECK(binding.calls == 2);
     CHECK(console.incDepth());
     CHECK(command(console, "var v_result = inner") == 1);
     CHECK(line("echo local -> v_result") == 0 && variable(console, "v_result", "local"));
@@ -149,7 +205,9 @@ extern "C" int bf2ClientCheckMain(int, char**)
     }
     CHECK(console.runs == 9 && console.includes == 9);
     CHECK(console.handleCommand("run file", output, static_cast<dice::hfe::AccessType>(1)) == 1 && console.runs == 9);
-    CHECK(line("run file 1 2 3 4 5 6 7 8 9") == 2);
+    output = "untouched";
+    CHECK(line("run file 1 2 3 4 5 6 7 8 9") == 2 && output == "untouched");
+    CHECK(line("include file 1 2 3 4 5 6 7 8 9") == 2 && output == "untouched");
     CHECK(line("include") == 2);
     CHECK(line("run v_missing") == 2 && console.runs == 9);
     CHECK(line("include \"unterminated") == 2 && console.includes == 9);
@@ -207,6 +265,89 @@ extern "C" int bf2ClientCheckMain(int, char**)
     CHECK(console.incDepth());
     CHECK(line("echo reset") == 3 && output == "reset");
     CHECK(console.decDepth());
+    // ELF 84469CD / dedicated PE 652219: a branch has its own reset Level.
+    CHECK(line("if one = one") == 2); // global scope is rejected
+    CHECK(console.incDepth());
+    // ELF 844695F/8446965: distinct failures leave the current scope intact.
+    const int failedDepth = console.m_depth;
+    CHECK(line("if") == 2 && console.m_depth == failedDepth);
+    const std::string missingIf = output;
+    CHECK(line("if one = one extra") == 2 && output != missingIf && console.m_depth == failedDepth);
+    CHECK(line("elseIf v_missing") == 2 && output.find("v_missing") != std::string::npos);
+    CHECK(line("beginNoExecution") == 1);
+    CHECK(line("if one = one") == 1);
+    CHECK(line("echo branch-executes") == 3 && output == "branch-executes");
+    CHECK(line("var v_branch_local = present") == 1 && variable(console, "v_branch_local", "present"));
+    CHECK(line("endIf extra") == 2 && console.m_depth == failedDepth + 1);
+    CHECK(line("else extra") == 2 && console.m_depth == failedDepth + 1);
+    CHECK(line("endIf") == 1 && !console.exchangeVariable("v_branch_local", value));
+    CHECK(line("echo outer-blocked") == 1);
+    CHECK(line("endNoExecution") == 1);
+    CHECK(line("if one = two") == 1);
+    CHECK(line("endNoExecution") == 2); // directives precede dead-branch suppression
+    CHECK(line("beginRem") == 1);
+    CHECK(line("endIf") == 1); // swallowed by rem, branch remains open
+    CHECK(line("endRem") == 1);
+    CHECK(line("beginNoExecution") == 1);
+    CHECK(line("else") == 1);
+    CHECK(line("echo branch-blocked") == 1);
+    CHECK(line("endNoExecution") == 1);
+    CHECK(line("else") == 2); // duplicate else
+    CHECK(line("elseIf one") == 2); // elseIf after else
+    CHECK(line("endIf") == 1);
+    CHECK(line("if one = two") == 1);
+    CHECK(line("if ignored") == 1);
+    CHECK(line("elseIf ignored") == 1); // consumes the dead nested-if count
+    CHECK(line("else") == 1);
+    CHECK(line("echo outer-else") == 3 && output == "outer-else");
+    CHECK(line("endIf") == 1);
+    CHECK(line("if one = two") == 1);
+    CHECK(line("elseIf") == 2 && console.m_depth == failedDepth + 1);
+    const std::string missingElseIf = output;
+    CHECK(line("elseIf one = two extra") == 2 && output != missingElseIf && console.m_depth == failedDepth + 1);
+    CHECK(line("endIf") == 1);
+    // BF2.exe 6A0064 / ELF 843F3F8: missing separator is an error, without state changes.
+    CHECK(line("unregistered") == 2 && console.m_depth == failedDepth);
+    CHECK(line("v_result") == 2 && console.m_depth == failedDepth); // no whole-line variable lookup
+    CHECK(line("if one = one") == 1);
+    const int branchDepth=console.m_depth;
+    CHECK(line("return") == 1);
+    CHECK(line("endIf") == 1 && console.m_depth==branchDepth); // returning swallows the delimiter
+    CHECK(console.decDepth());
+    CHECK(line("echo outer-resumes") == 3 && output=="outer-resumes");
+    const int scriptDepth=console.m_depth;
+    while (console.m_depth<9) CHECK(console.incDepth());
+    CHECK(line("if one = one") == 1 && console.m_depth==9); // ignored incDepth refusal
+    CHECK(line("endIf") == 1 && console.m_depth==8);
+    while (console.m_depth>scriptDepth) CHECK(console.decDepth());
+    // OldConsole only consumes loops with its recording flag set. Unlike Parser,
+    // the ordinary handler has no while setup before the no-dot syntax failure.
+    CHECK(line("beginNoExecution") == 1);
+    CHECK(line("while raw") == 2 && console.m_depth == scriptDepth);
+    CHECK(line("endWhile") == 2 && console.m_depth == scriptDepth);
+    CHECK(line("endNoExecution") == 1);
+    // ELF 8440391..844055C: the recording flag appends raw lines without expansion.
+    // This handler does not set the flag; console::Parser has separate while setup.
+    console.m_currentLevel->m_unknown18 = true;
+    CHECK(line("while raw") == 1 && console.m_currentLevel->m_whileDepth == 1);
+    CHECK(line("echo v_missing") == 1); // no argument expansion while recording
+    CHECK(line("endWhile") == 1 && console.m_currentLevel->m_whileDepth == 0);
+    CHECK(console.m_currentLevel->m_lines1C.front() == "while raw" &&
+        console.m_currentLevel->m_lines1C.back() == "endWhile");
+    CHECK(line("endWhile") == 2 && console.m_currentLevel->m_whileDepth == 0);
+    console.m_currentLevel->m_unknown18 = false;
+    CHECK(console.decDepth());
+    // ELF 844C4DD..844C517 / 844CB28..844CB59 passes access 7 for fullAccess
+    // or console access bit 2, otherwise 1. Exercise the real caller, not just its gate.
+    const int previousRuns=console.runs;
+    console.setAccess(1);
+    console.executeLine("run file",output,false,false,false,false,false);
+    CHECK(console.runs==previousRuns);
+    console.executeLine("run file",output,false,false,false,false,true);
+    CHECK(console.runs==previousRuns+1);
+    console.setAccess(2);
+    console.executeLine("run file",output,false,false,false,false,false);
+    CHECK(console.runs==previousRuns+2);
     std::printf("console script: %d checks, %d failures\n", checks, failures);
     std::fflush(nullptr);
     std::_Exit(failures ? 1 : 0);

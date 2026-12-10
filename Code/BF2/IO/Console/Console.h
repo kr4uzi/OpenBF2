@@ -289,12 +289,11 @@ public:
         // [UNRESOLVED] Neither construction nor reset initializes this field.
         int  m_unknown14;
 
-        // +0x18. reset() zeroes it; the constructor does not. [UNRESOLVED] role.
+        // +0x18. Loop recording gate, read by handleCommand (ELF 8440387).
+        // reset() zeroes it; handleCommand does not enable it.
         bool m_unknown18;
 
-        // +0x1C. Constructed empty, cleared by reset(). [UNRESOLVED] role - it sits beside the
-        // while-nesting counter below, which invites the guess that it records a loop body, but
-        // nothing in these two bodies shows what is pushed into it, so the guess is not made here.
+        // +0x1C. Recorded raw lines, appended before the sentinel (ELF 8440391..84403B8).
         std::list<std::string> m_lines1C;
 
         // +0x20  while-block nesting depth - not an iteration count (see the block above).
@@ -309,7 +308,7 @@ public:
         int  m_beginRemDepth;
         int  m_beginNoExecutionDepth;
 
-        // +0x38. Zeroed by reset(). [UNRESOLVED] role.
+        // +0x38. Dead nested-if depth; each branch delimiter consumes one (ELF 8449F6B).
         int  m_unknown38;
 
         // Level + 0x3C..0x3F, per the flag notes above. reset() clears all four with a single

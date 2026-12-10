@@ -415,8 +415,9 @@ float EngineBase::getEngineIntensity()
 
 // Returns side-dependent differential RPM, fading steering effect with vehicle speed.
 // Engines without differential support and wheels exactly on the center line return unmodified input.
-float EngineBase::getCurrentDifferentialRPM(float relativeX) const
+bf2x87::EngineValue EngineBase::getCurrentDifferentialRPM(float relativeX) const
 {
+    using namespace bf2x87;
     static const float c1 = 1.0f;                             // getCurrentDifferentialRPM(float)const::c1
     static const float c2_maxSpeed = 20.0f;                   // ...::c2_maxSpeed
 
@@ -427,37 +428,44 @@ float EngineBase::getCurrentDifferentialRPM(float relativeX) const
     if (node)
     {
         const Vec3& v = node->getPositionalSpeed();                                  // +0x60
-        float fade = c1 - std::sqrt(v.x * v.x + v.y * v.y + v.z * v.z) / c2_maxSpeed;
-        if (fade < 0.0f)      fade = 0.0f;
-        else if (fade > 1.0f) fade = 1.0f;
-        turn = fade * turn;
+        Real fade = sub(c1, bf2x87::div(squareRoot(add(add(mul(v.x, v.x), mul(v.y, v.y)),
+                                                       mul(v.z, v.z))), c2_maxSpeed));
+#if !DEDICATED || defined(_WIN32)
+        // BF2.exe 67F134 / dedicated PE 629344 -> 402500: float clamp argument.
+        fade = wide(store(fade));
+        if (fade >= wide(1.0f)) fade = 1.0f;
+        if (!(fade >= wide(0.0f))) fade = 0.0f;
+#else
+        // ELF 82A3994..82A39CF retains fade through the turn-modifier multiply.
+        if (fade < wide(0.0f)) fade = 0.0f;
+        else if (fade > wide(1.0f)) fade = 1.0f;
+#endif
+        turn = store(mul(fade, turn));
     }
 
     if (!(m_template->getEngineType() & 4))                                          // vslot +0x144
         return m_input;                                                              // +0x1C4
 
-    float rpm;
-    if (relativeX >= 0.0f)
+    Real rpm;
+    if (relativeX > 0.0f)
     {
-        if (relativeX <= 0.0f)
-            return m_input;                                                          // see the header
-        rpm = (1.0f - turn * m_float1D4) * m_input;                                   // +0x1D4
-        if (rpm < -*g_oldTurnLimit) rpm = -*g_oldTurnLimit;
-        if (rpm >  *g_oldTurnLimit) return *g_oldTurnLimit;
+        rpm = mul(sub(1.0f, mul(turn, m_float1D4)), m_input);
     }
-    else
+    else if (relativeX < 0.0f)
     {
-        rpm = (turn * m_float1D4 + 1.0f) * m_input;
-        if (rpm < -*g_oldTurnLimit) rpm = -*g_oldTurnLimit;
-        if (rpm >  *g_oldTurnLimit) return *g_oldTurnLimit;
+        rpm = mul(add(mul(turn, m_float1D4), 1.0f), m_input);
     }
+    else return wide(m_input); // zero or unordered: BF2.exe 67F1C2 / PE 6293D2 / ELF 82A3A57
+    if (rpm < -wide(*g_oldTurnLimit)) rpm = -wide(*g_oldTurnLimit);
+    if (rpm > wide(*g_oldTurnLimit)) return wide(*g_oldTurnLimit);
+    // BF2.exe 67F20C / dedicated PE 62941C / ELF 82A3A45 return ST0 without narrowing.
     return rpm;
 }
 
 // The small slots.
-float EngineBase::getCurrentTorque() const     { return m_template->m_torque; }              // template +0x3D0
+bf2x87::EngineValue EngineBase::getCurrentTorque() const { return bf2x87::wide(m_template->m_torque); }
 int   EngineBase::getEngineType()              { return m_template->getEngineType(); }       // vslot +0x144
-float EngineBase::getGearRatio(int gear) const
+bf2x87::EngineValue EngineBase::getGearRatio(int gear) const
 {
     int i = 1;
     if (gear > 0)

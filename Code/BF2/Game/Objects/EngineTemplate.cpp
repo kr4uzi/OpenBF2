@@ -246,30 +246,49 @@ void EngineTemplate::setGearRatios(float a, float b, float c, float d, float e)
 }
 
 // The two curve samplers - 0x82A5EB0 (154 B) / 0x82A5F50 (142 B).
-float EngineTemplate::getGearRatio(int gear) const
+bf2x87::EngineValue EngineTemplate::getGearRatio(int gear) const
 {
+    using namespace bf2x87;
     const int n = m_numberOfGears;                                        // +0x3C8
     int g = 0;
     if (gear >= 0)
         g = gear > n ? n : gear;
-    float f = static_cast<float>(g) / static_cast<float>(n);              // (n == 0 divides by zero, as shipped)
-    if (f > 1.0f)
+    // BF2.exe 651E90 / dedicated PE 60A380 -> 6090E0; ELF 82A5EB0.
+    // The PEs pass a float quotient to the sampler; the ELF retains its quotient.
+#if !DEDICATED || defined(_WIN32)
+    Real f = wide(store(bf2x87::div(wideExact(g), wideExact(n))));
+#else
+    Real f = bf2x87::div(static_cast<float>(g), static_cast<float>(n));
+#endif
+    if (f > wide(1.0f))
         f = 1.0f;
-    f *= 100.0f;
-    const int   index = static_cast<int>(f);
-    const float frac  = f - static_cast<float>(index);
-    return frac * m_distributionB.m_samples[index + 1] + (1.0f - frac) * m_distributionB.m_samples[index];
+    f = mul(f, 100.0f);
+#if !DEDICATED || defined(_WIN32)
+    const int index = toIntTruncate(f);
+#else
+    const int index = toIntTruncate(wide(store(f)));
+#endif
+    const Real frac = sub(f, wideExact(index));
+    return add(mul(sub(1.0f, frac), m_distributionB.m_samples[index]),
+               mul(frac, m_distributionB.m_samples[index + 1]));
 }
 
-float EngineTemplate::getTorque(float rpm) const
+bf2x87::EngineValue EngineTemplate::getTorque(float rpm) const
 {
+    using namespace bf2x87;
     float f = std::fabs(rpm);
-    if (f >= 1.0f)
+    // BF2.exe 651EF4 / dedicated PE 60A3E6 / ELF 82A5F94: unordered selects one.
+    if (!(f < 1.0f))
         f = 1.0f;
-    f *= 100.0f;
-    const int   index = static_cast<int>(f);
-    const float frac  = f - static_cast<float>(index);
-    return (frac * m_distributionA.m_samples[index + 1] + (1.0f - frac) * m_distributionA.m_samples[index]) * m_torque;
+    const Real axis = mul(f, 100.0f);
+#if !DEDICATED || defined(_WIN32)
+    const int index = toIntTruncate(axis);
+#else
+    const int index = toIntTruncate(wide(store(axis)));
+#endif
+    const Real frac = sub(axis, wideExact(index));
+    return mul(add(mul(sub(1.0f, frac), m_distributionA.m_samples[index]),
+                   mul(frac, m_distributionA.m_samples[index + 1])), m_torque);
 }
 
 // ELF 82A47A0 / dedicated PE 6093B0. Default checks intentionally differ from
