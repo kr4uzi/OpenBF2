@@ -91,16 +91,21 @@ struct GearedEngine : EngineBase
     explicit GearedEngine(const EngineTemplate* t) : EngineBase(t) {}
     int type = 0x40;
     float gearRatio = 1.0f;
+    bool extendedRatio = false;
+    bf2x87::EngineValue ratioValue = 1.0f;
     mutable std::string calls;
     int getEngineType() override { return type; }
-    float getGearRatio(int) const override { calls += "g"; return gearRatio; }
+    bf2x87::EngineValue getGearRatio(int) const override
+    { calls += "g"; return extendedRatio ? ratioValue : bf2x87::EngineValue(gearRatio); }
 };
 struct SpringNode : PhysicsSpring
 {
     SpringNode(const SpringTemplate* t, const IObject* o) : PhysicsSpring(t, o) {}
     std::string* calls = nullptr;
+    bool overrideRelative = false;
+    Vec3 rpmPosition = {0.2f,0,0};
     const Vec3& getRelativePosition() const override
-    { if (calls) *calls += "r"; return PhysicsNode::getRelativePosition(); }
+    { if (calls) *calls += "r"; return overrideRelative ? rpmPosition : PhysicsNode::getRelativePosition(); }
 };
 }
 extern "C" int bf2ClientCheckMain(int, char**)
@@ -240,6 +245,43 @@ extern "C" int bf2ClientCheckMain(int, char**)
 #else
     CHECK(bits(node->m_wheelSpin) == 0x3f06b53au);
 #endif
+    // ELF 82AADEB consumes the retained differential return; PEs spill it.
+    // The virtual ratio observer also supplies an unspilled interpolation result.
+    engineData->m_engineType=0x46;
+    engine->extendedRatio=true; node->overrideRelative=true;
+    const float returnStep=1.0f/30.0f;
+    for (int i=0; i!=64; ++i) {
+        engine->m_input=0.31917f+i*0.001731f; engine->m_float1D4=0.21739f+i*0.000719f;
+        engine->m_soundInput=1.0f;
+        engine->ratioValue=bf2x87::mul(0.731917f+i*0.001917f,1.2f);
+        auto rpm=bf2x87::mul(bf2x87::sub(1.0f,bf2x87::mul(1.5f,engine->m_float1D4)),engine->m_input);
+        const float numerator=bf2x87::store(bf2x87::mul(3.5f,engineData->m_differential));
+        auto ratio=bf2x87::div(numerator,bf2x87::engineRegister(engine->ratioValue));
+#if !DEDICATED || defined(_WIN32)
+        rpm=bf2x87::wide(bf2x87::store(rpm));
+#else
+        ratio=bf2x87::wide(bf2x87::store(ratio));
+#endif
+        const float oldSpin=0.99f*0.5f;
+        auto driven=bf2x87::add(bf2x87::mul(bf2x87::mul(rpm,ratio),engine->m_soundInput),
+            bf2x87::mul(bf2x87::sub(1.0f,engine->m_soundInput),oldSpin));
+#if DEDICATED && defined(_WIN32)
+        driven=bf2x87::wide(bf2x87::store(driven));
+#endif
+        // ELF 82AB746 seeds wheel-inertia with binary32 0x3DCCCCCD.
+        float expected=bf2x87::store(bf2x87::add(bf2x87::mul(bf2x87::sub(driven,oldSpin),
+            bf2x87::mul(bf2x87::mul(returnStep,30.0f),0.1f)),oldSpin));
+#if DEDICATED && !defined(_WIN32)
+        // ELF 82AADC3..82AADEB and its final blend, rounded at 64-bit precision:
+        // spilling the gear return gives 3EFCA880; spilling RPM gives 3EFCE67E.
+        if (i==28) expected=fromBits(0x3efca87fu);
+        if (i==57) expected=fromBits(0x3efce67fu);
+#endif
+        node->m_wheelSpin=0.5f;
+        node->updatePhysics(returnStep);
+        CHECK(bits(node->m_wheelSpin)==bits(expected));
+    }
+    engine->extendedRatio=false; node->overrideRelative=false; engineData->m_engineType=1;
     node->m_wheelSpin = std::numeric_limits<float>::quiet_NaN();
     node->updatePhysics(0.01f);
     CHECK(std::isnan(node->m_wheelSpin));

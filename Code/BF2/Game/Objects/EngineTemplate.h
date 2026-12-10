@@ -8,6 +8,7 @@
 #include "RotationalBundleTemplate.h"
 #include "../../Core/OverTimeDistribution.h"
 #include "../../Sound/EngineSoundTemplate.h"
+#include "EngineValue.h"
 #include <string>
 #include <iosfwd>
 
@@ -42,8 +43,9 @@ class EngineTemplate : public RotationalBundleTemplate  /* , public IEngineTempl
 public:
     // The two curve samplers - non-virtual, 0x82A5EB0 (154 B) / 0x82A5F50 (142 B),
     // both map their argument onto the 0..100 sample axis and lerp between the two nearest samples.
-    float getGearRatio(int gear) const;           // curveB at 100 * min(clamp(gear,0,n)/n, 1)
-    float getTorque(float rpm) const;             // curveA at 100 * min(|rpm|, 1), times m_torque
+    // [CHOSEN, not recovered] Dedicated return carriers retain ST0; clients return float.
+    bf2x87::EngineValue getGearRatio(int gear) const;
+    bf2x87::EngineValue getTorque(float rpm) const;
     void setGearRatios(float, float, float, float, float);
     EngineTemplate();                             // read in full
 

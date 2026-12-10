@@ -392,15 +392,15 @@ void PhysicsSpring::updatePhysics(float dt)
 #if !DEDICATED || defined(_WIN32)
         // BF2.exe 0x684224/0x683A80; dedicated PE 0x62E0C4/0x62E170:
         // RPM first, then a float numerator and an unstored ratio.
-        const float rpm = engine->getCurrentDifferentialRPM(getRelativePosition().x);
+        const float rpm = bf2x87::store(bf2x87::engineRegister(engine->getCurrentDifferentialRPM(getRelativePosition().x)));
         const float numerator = bf2x87::store(bf2x87::mul(3.5f, engine->m_template->m_differential));
-        const bf2x87::Real ratio = bf2x87::div(numerator, engine->getGearRatio(engine->m_gear));
+        const bf2x87::Real ratio = bf2x87::div(numerator, bf2x87::engineRegister(engine->getGearRatio(engine->m_gear)));
 #else
         // ELF 0x082AADC3..0x082AADEB: ratio stored before the RPM call.
         const float numerator = bf2x87::store(bf2x87::mul(3.5f, engine->m_template->m_differential));
         const bf2x87::Real ratio = bf2x87::wide(bf2x87::store(
-            bf2x87::div(numerator, engine->getGearRatio(engine->m_gear))));
-        const float rpm = engine->getCurrentDifferentialRPM(getRelativePosition().x);
+            bf2x87::div(numerator, bf2x87::engineRegister(engine->getGearRatio(engine->m_gear)))));
+        const bf2x87::Real rpm = bf2x87::engineRegister(engine->getCurrentDifferentialRPM(getRelativePosition().x));
 #endif
         bf2x87::Real driven = bf2x87::add(
             bf2x87::mul(bf2x87::mul(rpm, ratio), engine->m_soundInput),
