@@ -2314,7 +2314,7 @@ if(BF2_BUILD_MACOS OR BF2_LINUX_CLIENT)
         "-framework AppKit" "-framework QuartzCore" "-framework Metal"
         "-framework GameController" "-framework Carbon" "-framework IOKit")
     # [CHOSEN, not recovered] BF2Audio's POSIX arm (Sound/SoundEngine/Win32System.cpp) queries the
-    # default output device through CoreAudio; OpenAL.framework itself is loaded at run time with
+    # default output device through CoreAudio; bundled OpenAL Soft is loaded at run time with
     # dlopen, as the Win32 image loads OpenAL32.dll. MacSystem.cpp's alert uses CoreFoundation.
     target_link_libraries(bf2_client PRIVATE "-framework CoreAudio" "-framework CoreFoundation")
     # The SDK's CoreAudio voice layer (gvOSXAudio.c) converts sample rates with AudioConverter.
@@ -2538,11 +2538,11 @@ if(BUILD_TESTING)
     add_test(NAME bf2_net_monitor_check COMMAND bf2_net_monitor_check)
 endif()
 
-# [CHOSEN, not recovered] Device-free check of the Windows clients' OpenAL Soft (issue 82): under an
+# [CHOSEN, not recovered] Device-free check of the clients' OpenAL Soft (issue 82): under an
 # indoor EAX room a mono source keeps its reverb send and a stereo source has none, as with
 # retail's library (Code/Build/openal-soft-patches/). It loads the library named on its command
 # line and renders through ALC_SOFT_loopback; no audio device. Build it anywhere; it needs an
-# OpenAL Soft built with ALSOFT_EAX=ON, i.e. Code/Build/build_openal_soft.py's BF2OpenAL.dll.
+# OpenAL Soft built with ALSOFT_EAX=ON by Code/Build/build_openal_soft.py.
 add_executable(bf2_openal_eax_stereo_check EXCLUDE_FROM_ALL Code/Tests/openal_eax_stereo_runtime.cpp)
 target_compile_features(bf2_openal_eax_stereo_check PRIVATE cxx_std_14)
 if(MSVC)
@@ -2551,8 +2551,57 @@ else()
     target_link_libraries(bf2_openal_eax_stereo_check PRIVATE ${CMAKE_DL_LIBS})
 endif()
 set_property(TARGET bf2_openal_eax_stereo_check PROPERTY FOLDER "Checks")
-set(BF2_OPENAL_SOFT_LIBRARY "${CMAKE_BINARY_DIR}/openal-soft/BF2OpenAL.dll" CACHE FILEPATH
+if(UNIX AND TARGET bf2_bf2audio_static)
+    # [TEMP] [CHOSEN, not recovered] Loader provenance only; no output device.
+    # The Python driver supplies required arguments; exclude this probe from *_check discovery.
+    add_executable(bf2_openal_loader_probe EXCLUDE_FROM_ALL Code/Tests/openal_loader_runtime.cpp)
+    bf2_configure_cpp_target(bf2_openal_loader_probe)
+    bf2_set_platform_compat(bf2_openal_loader_probe)
+    bf2_set_image(bf2_openal_loader_probe 0)
+    target_link_libraries(bf2_openal_loader_probe PRIVATE bf2_bf2audio_static
+        bf2_vorbis_static bf2_plugin_kit_static ${CMAKE_DL_LIBS})
+    if(APPLE)
+        target_link_libraries(bf2_openal_loader_probe PRIVATE "-framework CoreAudio" "-framework CoreFoundation")
+    elseif(UNIX)
+        # Exercise bundle lookup through RUNPATH even in SDK builds with CMAKE_SKIP_RPATH.
+        # This probe executable is never included in the distributable client.
+        target_link_options(bf2_openal_loader_probe PRIVATE "LINKER:-rpath,$ORIGIN/../lib")
+    endif()
+endif()
+set(_bf2_openal_name "BF2OpenAL.dll")
+if(APPLE)
+    set(_bf2_openal_name "libopenal.1.dylib")
+elseif(UNIX)
+    set(_bf2_openal_name "libopenal.so.1")
+endif()
+if(NOT WIN32 AND BF2_OPENAL_SOFT_LIBRARY STREQUAL "${CMAKE_BINARY_DIR}/openal-soft/BF2OpenAL.dll")
+    # Migrate only the former default, preserving explicitly selected native libraries.
+    set(BF2_OPENAL_SOFT_LIBRARY "${CMAKE_BINARY_DIR}/openal-soft/${_bf2_openal_name}" CACHE FILEPATH
+        "The staged OpenAL Soft library" FORCE)
+endif()
+set(BF2_OPENAL_SOFT_LIBRARY "${CMAKE_BINARY_DIR}/openal-soft/${_bf2_openal_name}" CACHE FILEPATH
     "The OpenAL Soft library bf2_openal_eax_stereo_check loads (build_openal_soft.py's stage)")
+# [CHOSEN, not recovered] A configured native library is staged beside both the client and
+# the loader fixture. Missing libraries remain visible load failures in developer builds.
+if(UNIX AND EXISTS "${BF2_OPENAL_SOFT_LIBRARY}")
+    foreach(_target bf2_client bf2_linux_openal_check bf2_openal_loader_probe)
+        if(TARGET ${_target})
+            add_custom_target(${_target}_stage_openal
+                COMMAND ${CMAKE_COMMAND} -E make_directory "$<TARGET_FILE_DIR:${_target}>"
+                COMMAND ${CMAKE_COMMAND} -E copy_if_different "${BF2_OPENAL_SOFT_LIBRARY}"
+                    "$<TARGET_FILE_DIR:${_target}>/${_bf2_openal_name}")
+            add_dependencies(${_target} ${_target}_stage_openal)
+        endif()
+    endforeach()
+endif()
+
+# [TEMP] [CHOSEN, not recovered] Native game provider/parser/scheduler loopback on every platform.
+add_subdirectory(Code/Tests/eax_reverb)
+if(BUILD_TESTING AND NOT MSVC)
+    add_test(NAME bf2_openal_eax_stereo_check
+        COMMAND bf2_openal_eax_stereo_check "${BF2_OPENAL_SOFT_LIBRARY}")
+    set_tests_properties(bf2_openal_eax_stereo_check PROPERTIES SKIP_RETURN_CODE 77)
+endif()
 
 # [TEMP] [CHOSEN, not recovered] Content-free terrain shader source and native cache-key checks.
 add_executable(bf2_terrain_shader_source_check EXCLUDE_FROM_ALL
