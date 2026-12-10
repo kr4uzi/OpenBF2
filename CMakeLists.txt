@@ -2731,6 +2731,16 @@ foreach(bf2_rotation_zxy_arm IN ITEMS client dedicated)
     endif()
 endforeach()
 
+# [TEMP] [CHOSEN, not recovered] Mod-path acceptance against the real parser; no engine or launch.
+add_executable(bf2_mod_restart_policy_check EXCLUDE_FROM_ALL
+    Code/Tests/mod_restart_policy.cpp Code/BF2/Game/Utility/SimpleParser.cpp)
+bf2_configure_cpp_target(bf2_mod_restart_policy_check)
+bf2_set_platform_compat(bf2_mod_restart_policy_check)
+bf2_set_image(bf2_mod_restart_policy_check 0)
+if(BUILD_TESTING)
+    add_test(NAME bf2_mod_restart_policy_check COMMAND bf2_mod_restart_policy_check)
+endif()
+
 # [TEMP] [CHOSEN, not recovered] Content-free check of the anti-aliasing apply rule
 # (RendMisc/AntialiasingPolicy.h, issue #60): no renderer, profile or settings repository.
 add_executable(bf2_antialiasing_policy_check EXCLUDE_FROM_ALL Code/Tests/antialiasing_policy.cpp)

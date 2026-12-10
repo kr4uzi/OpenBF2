@@ -122,3 +122,51 @@ patched, it is 0 while the mono tail stays 0.107.
 
 On Windows the repository script builds the patched library with MSVC for both architectures and
 the check passes on both (mono tail 0.107, stereo tail 0). Not yet verified by ear in the client.
+
+## Mod restarts refuse option-shaped folder names
+
+`[CHOSEN, not recovered]` Retail BF2.exe `0x403E40` / `0x404010` joins the mod path
+unchecked into the restart command line, without quotes. This project also carries
+its online-provider option across a restart. An option embedded in a mod folder name
+could therefore select a provider on the restarted process's startup command line.
+
+The pure predicate accepts a NUL-free path only if it contains neither double quotes
+nor `+` immediately followed by an ASCII letter or `?`. This is deliberately broader
+than a list of registered option names: `a+b` and uppercase option spellings are refused,
+while `c++ mod`, `a + b`, `a+1` and a trailing `+` remain accepted.
+
+`SimpleParser.cpp:53-122` scans every `+`, including those inside values or quotes.
+Each hit becomes an option only if a registered case-sensitive name plus a literal
+space follows it. All names registered by `BF2Engine::parseParameters` begin with
+an ASCII letter or `?`, so accepted paths cannot add options. An unquoted value ends
+at whitespace, not at a quote or another `+`; a value beginning with a quote ends at
+its next quote. Windows parses the raw restart line (`BF2.cpp:871-879`). Native clients
+split it with `macos::splitCommandLine` and join the resulting argv with `joinArgs`.
+Refusing double quotes prevents that split from exposing a hidden option name or
+absorbing following arguments and changing their values. Without quotes, the splitter
+only splits at space, tab, CR and LF, and the joiner never removes a separator or
+inserts a letter after `+`. Its added quotes around vertical-tab/form-feed-containing
+arguments do not create option starts. Thus accepted paths leave exactly the appended
+options and their values intact, with a single `+modPath` read by the existing grammar.
+This contract assumes the other restart arguments are valid; it does not validate
+the independently supplied join address or profile nickname.
+
+The stronger requirement that `+modPath` round-trip to the entire path is intentionally
+not imposed. Mod names with plain spaces behave as in retail: the restarted client
+reads the path up to its first space. Such suffixes cannot become another option or
+the following option's value under this predicate. Names containing an option-shaped
+piece behave as in retail when unguarded: that piece is parsed as an option. The guard
+refuses that restart. No quoting or trimming is added to the production command line.
+
+Both activation paths check before changing the command line, preparing credentials,
+launching a process or setting the quit flag. A menu request posts a type-1 message
+explaining that the mod path contains command-line syntax, and logs to stderr. A
+mod-mismatch join sets message id 30 (unusable mod), logs to stderr and takes the
+existing failed-join shutdown path. It checks the server's actual spelling, after
+the case-insensitive installed-mod match: an inert installed `X+ONLINEPROVIDERCONFIG A`
+must not admit a server's `mods/x+onlineProviderConfig a`.
+
+There is no ABI, protocol or file-format change. `bf2_mod_restart_policy_check` links
+the real parser and checks raw and native split/join restart lines, including a byte
+sweep around `+`. The native split grammar in the fixture models `MacSystem.cpp:30-64`;
+the check starts no engine, process or network connection.

@@ -126,7 +126,8 @@ public:
     void activateMod(const std::string&);
     void activateModAndJoinServer(const std::string&, const std::string&);
 #if !DEDICATED
-    void buildRestartCommandLine(const std::string& modPath, const std::string* joinAddress); // [CHOSEN] Shared implementation for activateMod variants.
+    // [CHOSEN, not recovered] Returns false without changing the command line for an unsafe mod path.
+    bool buildRestartCommandLine(const std::string& modPath, const std::string* joinAddress);
 #endif
 
     // [INFERRED] Friendship expresses direct field access; original source visibility is unknown.
