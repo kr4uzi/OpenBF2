@@ -17,8 +17,9 @@ all-platform coverage. Validate locally before dispatching.
 default in CI and is no longer shipped. Manual CI dispatch can set
 `windows_x86_client: true` to build its per-role artifact on a non-release ref (the
 reusable workflow has the same default-off input). This single switch covers the client/plugins, OpenAL Soft,
-client import/manifest checks and packaging. It does not add it to the release ZIP or
-installer; published releases and `v*` tags always keep the x86 client off.
+the staged DLL's stereo check, client import/manifest checks and packaging. It does not add
+the client to the combined ZIP or installer; published releases and `v*` tags always keep
+the x86 client off.
 Its source, `msvc-x86` preset and CMake targets remain available for local
 builds. The x86 server, AI/voice DLLs, editor and engine/editor checks stay enabled:
 the server and editor are still release components; their builds do not depend on the
@@ -37,8 +38,8 @@ it does not recover or change engine behavior, ABI, protocols, or file formats.
 
 | Runner | Configuration | Targets and checks |
 | --- | --- | --- |
-| Windows 2022, MSVC x86 | `msvc-x86` / `Reconstruction` | Python interpreter check; `bf2_run_checks`; `bf2_editor_run_checks`; `bf2_w32ded`; `bf2_aidll`; with a usable D3DX source: `bf2_editor` and plugins, then editor import and manifest listings. Client/plugins, OpenAL Soft and client listings only with `windows_x86_client: true` |
-| Windows 2022, MSVC x64 | `msvc-x64` / `Release` | Python interpreter check; strict `bf2_w64ded` and `bf2_aidll` links; AI export listing and staged-copy comparison; with a usable D3DX source: `bf2_client` and plugins, OpenAL Soft, then `dumpbin /dependents /imports` of `BF2.exe`, `RendDX9.dll`, `TextureAtlasBuilder.dll` and `BF2OpenAL.dll`, and the embedded manifest of `BF2.exe` (`mt.exe`), in the log |
+| Windows 2022, MSVC x86 | `msvc-x86` / `Reconstruction` | Python interpreter check; `bf2_run_checks`; `bf2_editor_run_checks`; `bf2_w32ded`; `bf2_aidll`; with a usable D3DX source: `bf2_editor` and plugins, then editor import and manifest listings. Client/plugins, patched OpenAL Soft, `bf2_openal_eax_stereo_check` against the staged DLL and client listings only with `windows_x86_client: true` on a non-release ref |
+| Windows 2022, MSVC x64 | `msvc-x64` / `Release` | Python interpreter check; strict `bf2_w64ded` and `bf2_aidll` links; AI export listing and staged-copy comparison; with a usable D3DX source: `bf2_client` and plugins, patched OpenAL Soft and `bf2_openal_eax_stereo_check` against the staged DLL, then `dumpbin /dependents /imports` of `BF2.exe`, `RendDX9.dll`, `TextureAtlasBuilder.dll` and `BF2OpenAL.dll`, and the embedded manifest of `BF2.exe` (`mt.exe`), in the log |
 | Ubuntu 22.04, GCC x64 | `linux-x64` / `RelWithDebInfo` | Strict `bf2` link; `dice_py_check_run`; the Linux server build artifact |
 | Ubuntu 22.04 OCI SDK, GCC 15.2 x64 | `linux-client` / `Release` | Native client strict link and focused checks; runtime audit; Qt setup build/tests and packaged UI smoke; Linux client application archive |
 | Ubuntu 22.04 (Windows package) | none | Packaging fixtures; assembles the Windows release package from both Windows jobs' per-role ZIPs |
@@ -113,7 +114,7 @@ from them.
 | `openbf2-windows.zip` | `x64\` the x64 client, `server\` the x86 dedicated server, `editor\` the x86 editor, `licenses\`, `LICENSE`, `README.txt`, `build-info.json`; no 64-bit `d3dx9_25.dll` (required separately for the client). Release runs sign its programs and DLLs when signing is configured ([Windows signing](#windows-signing)) |
 | `openbf2-linux.zip` | the x64 dedicated server: `bf2`, `libdice_py.so`, `libaidll.so`, `licenses/`, `LICENSE`, `README.txt`, `build-info.json` |
 | `openbf2-linux-x86_64-client.tar.gz` | `OpenBF2/`: the Qt installer/launcher, native Vulkan client, bundled runtime, setup manifests, licenses and checked provenance; no game media or user profiles |
-| `openal-soft-1.25.2.tar.bz2` | the LGPL source of the Windows client's `BF2OpenAL.dll` ([OpenAL Soft](#openal-soft-in-the-windows-clients)) |
+| `openal-soft-1.25.2.tar.bz2` | the pinned LGPL source tarball for the Windows x64 client's `BF2OpenAL.dll` ([OpenAL Soft](#openal-soft-in-the-windows-clients)); with the patches in `licenses/OpenAL-Soft-patches` it is the exact source. Opt-in x86 builds use the same tarball and patches |
 
 Each asset has a `.sha256` beside it. Releases do not carry the per-architecture Windows ZIPs,
 the x64 Windows server (PunkBuster's server library exists only as 32-bit `pbsv.dll`), the
@@ -128,8 +129,9 @@ openbf2-windows/
   server/    bf2_w32ded.exe, dice_py.dll, AIDLL_w32ded.dll, BF2VoipServer_w32ded.dll
   editor/    BF2Editor.exe, dice_py.dll, RendDX9.dll, TextureAtlasBuilder.dll, BF2VoipServer.dll
   licenses/  Python, zlib, Minizip, TinyXML, RSA MD5, GameSpy; libogg, libvorbis, gameswf
-             (clients); FFmpeg (x64 client); OpenAL Soft (clients); ImGui, ImGuizmo (editor);
-             Microsoft Visual C++ runtime (every folder)
+             (clients); FFmpeg (x64 client); OpenAL Soft and its OpenBF2 patches
+             (clients); ImGui, ImGuizmo (editor); Microsoft Visual C++ runtime
+             (every folder)
   LICENSE  README.txt  build-info.json
 ```
 
@@ -138,9 +140,11 @@ ZIPs below `<dir>` (searched recursively, so each CI artifact can keep its own f
 checks each ZIP against its `.sha256`, its `build-info.json` revision and the SHA-256 of every
 runtime file, and refuses unknown entries. Runtime files go to the component's folder. Licence
 files are merged into one `licenses/` and must be identical wherever two components carry the
-same one. Each client's `OpenAL-Soft-NOTICE.txt` stays beside its `BF2OpenAL.dll`. The OpenAL
-Soft tarball must match the SHA-256 in those notices; when both legs supply a copy, the copies
-must be identical. The combined `README.txt` merges the per-role READMEs: contents, Visual C++
+same one. The x64 client's `OpenAL-Soft-NOTICE.txt` stays beside its `BF2OpenAL.dll`;
+assembly refuses a client ZIP missing that notice or any source patch it records, and checks
+each patch's SHA-256. The OpenAL Soft tarball must match the SHA-256 in the notice;
+when both legs supply a copy, the copies must be identical. The combined `README.txt` merges
+the per-role READMEs: contents, Visual C++
 runtime included per architecture, the separately required 64-bit `d3dx9_25.dll`, no PunkBuster
 joining, CD keys, install commands per folder, the server settings, the editor's dependencies,
 the link contracts and the licence list. `build-info.json` records the revision, the source
@@ -218,7 +222,7 @@ Every Windows package also carries the app-local Visual C++ runtime beside its e
 | ZIP filename | Runtime contents | Release package |
 | --- | --- | --- |
 | `openbf2-windows-x86-server.zip` | `bf2_w32ded.exe`, `dice_py.dll`, `AIDLL_w32ded.dll`, `BF2VoipServer_w32ded.dll` | `openbf2-windows.zip`, `server\` |
-| `openbf2-windows-x86-client.zip` (opt-in only) | `BF2.exe`, `dice_py.dll`, `RendDX9.dll`, `SwiffPlayer.dll`, `BF2Audio.dll`, `TextureAtlasBuilder.dll`, `BF2VoipServer.dll`, `BF2OpenAL.dll` (OpenAL Soft) | none; legacy CI/local artifact only |
+| `openbf2-windows-x86-client.zip` (opt-in only) | `BF2.exe`, `dice_py.dll`, `RendDX9.dll`, `SwiffPlayer.dll`, `BF2Audio.dll`, `TextureAtlasBuilder.dll`, `BF2VoipServer.dll`, `BF2OpenAL.dll` (patched OpenAL Soft) | CI artifact only; never in the combined ZIP or installer |
 | `openbf2-windows-x86-editor.zip` | `BF2Editor.exe`, `dice_py.dll`, editor `RendDX9.dll`, `TextureAtlasBuilder.dll`, `BF2VoipServer.dll` | `openbf2-windows.zip`, `editor\` |
 | `openbf2-windows-x64-server.zip` | `bf2_w64ded.exe`, `dice_py.dll`, `aidll.dll` | none |
 | `openbf2-windows-x64-client.zip` | `BF2.exe`, `dice_py.dll`, `RendDX9.dll`, `SwiffPlayer.dll`, `BF2Audio.dll`, `TextureAtlasBuilder.dll`, `aidll.dll`, `BF2OpenAL.dll` (OpenAL Soft); no PunkBuster, so it cannot join servers that require it | `openbf2-windows.zip`, `x64\` |
@@ -268,11 +272,12 @@ editor) carries the Visual C++ runtime app-local, beside its executable, as reta
 ### OpenAL Soft in the Windows clients
 
 `[CHOSEN, not recovered]` Retail's `BF2OpenAL.dll` is Creative's 32-bit OpenAL wrapper, renamed.
-An x64 process cannot load it. The Windows x64 client package (and the opt-in x86 artifact) carries an
-unmodified [OpenAL Soft](https://openal-soft.org) build under that name, beside `BF2.exe`, so
-both builds use the same provider. `BF2.exe` runs from the package folder and Windows searches
-the application folder first, so the x86 client takes the bundled DLL, not the game folder's
-retail copy. The default
+An x64 process cannot load it. The Windows x64 client package and each opt-in x86 client
+package carry an [OpenAL Soft](https://openal-soft.org) build under that name, beside
+`BF2.exe`, so both builds use the same provider. The build is patched where BF2 relied on a behaviour of
+Creative's library that OpenAL Soft does not have (see **Patches** below). `BF2.exe` runs from
+the package folder and Windows searches the application folder first, so the x86 client takes
+the bundled DLL, not the game folder's retail copy. The default
 audio providers ("Software Audio", "Hardware Audio", "+ EAX") load it. OpenAL Soft maps
 their legacy device names to its default device and implements the EAX extensions. The
 "System OpenAL" rows still load an installed `OpenAL32.dll`.
@@ -281,21 +286,54 @@ their legacy device names to its default device and implements the EAX extension
   URL (`openal-soft.org/openal-releases`) and its SHA-256. The tarball's contents match the
   upstream `1.25.2` tag. The script refuses any other download. Changing the pin means editing
   those three constants.
-- **Build.** CMake/Ninja with MSVC, in each leg for its architecture: `LIBTYPE=SHARED`, `ALSOFT_EAX=ON`, the static MSVC
-  runtime (`FORCE_STATIC_VCRT=ON`, `CMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded`; the script checks
-  that the DLL has no VC++ runtime imports), with `ALSOFT_UTILS`, `ALSOFT_EXAMPLES`, `ALSOFT_TESTS`,
-  `ALSOFT_INSTALL` and C++20 modules off. `OpenAL32.dll` is copied as `BF2OpenAL.dll`. CI caches
-  the result per architecture (`out/build/ci-<arch>/openal-soft`), keyed on the script.
-- **LGPL.** Each client package contains `licenses/OpenAL-Soft-COPYING.txt` and
-  `OpenAL-Soft-NOTICE.txt` (version, source URL and SHA-256, build options, how to replace the
-  DLL); in `openbf2-windows.zip` the notice is `x64\OpenAL-Soft-NOTICE.txt`.
-  The packager writes the exact source tarball and its `.sha256` beside the ZIP.
-  When an opt-in x86 build supplies another copy, the Windows package job checks that
-  the copies match; releases attach one.
+- **Patches.** `Code/Build/openal-soft-patches/*.patch`, applied in order with `git apply -p1`
+  to the extracted tree; the script stops if one does not apply or changes nothing. Each patch
+  file states and dates its change. `0001-eax-no-sends-for-multichannel-sources.patch`: once EAX
+  is in use, a source whose buffers are not mono keeps no effect sends, so stereo sounds such
+  as the menu music stay out of the EAX room. Creative's library kept every format other than
+  16-bit mono out; the game only plays 16-bit mono and stereo, so both rules select the same
+  sounds (issue 82; reason and addresses in
+  [reconstruction choices](reconstruction-choices.md)). The device-free
+  `bf2_openal_eax_stereo_check` verifies the staged DLL (see **Check** below).
+- **Build.** CMake/Ninja with MSVC, in each leg that builds a client, for its architecture: `LIBTYPE=SHARED`,
+  `ALSOFT_EAX=ON`, the static MSVC runtime (`FORCE_STATIC_VCRT=ON`,
+  `CMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded`; the script checks that the DLL has no VC++ runtime
+  imports), with `ALSOFT_UTILS`, `ALSOFT_EXAMPLES`, `ALSOFT_TESTS`, `ALSOFT_INSTALL` and C++20
+  modules off. `OpenAL32.dll` is copied as `BF2OpenAL.dll`. `BUILD.txt`
+  in the stage records the version, source, patches with their SHA-256 and options; the stage also
+  keeps the patches. CI caches the result per architecture (`out/build/ci-<arch>/openal-soft`),
+  keyed on the script and the patches.
+- **LGPL.** Each client package contains `licenses/OpenAL-Soft-COPYING.txt`,
+  `licenses/OpenAL-Soft-patches/*.patch` (the changes, which LGPL 2 sections 2 and 4 require to
+  be marked and shipped with the library) and
+  `OpenAL-Soft-NOTICE.txt` (that the library is modified and where the changes are, version,
+  source URL and SHA-256, the patches with their SHA-256, build options, how to replace the
+  DLL). A complete `openbf2-windows.zip` always has `x64\OpenAL-Soft-NOTICE.txt`.
+  For each architecture built, the packager refuses a stage that does not record the current
+  patch set, staged patches that do not match `BUILD.txt`, and a client `BF2OpenAL.dll` that is
+  not the staged one. Rebuild a refused stage with `build_openal_soft.py --client-dir`. The
+  complete source is the release's tarball plus those patches. The packager writes the exact
+  source tarball and its `.sha256` beside the ZIP. When an opt-in x86 build supplies another
+  copy, the Windows package job checks that the copies match; releases attach one.
 - **Local builds.** In the developer prompt of the target architecture, run
   `python Code/Build/build_openal_soft.py --arch <x86|x64> --stage-dir <build>/openal-soft
-  --work-dir <scratch> --client-dir <build>/bin_client` before packaging that client. Packaging
-  a Windows client requires that stage.
+  --work-dir <scratch> --client-dir <build>/bin_client` before packaging that client (git must be
+  on PATH for the patches; the script stops at once without it). Packaging a Windows client
+  requires that stage. A build tree whose stage predates the current patch set fails
+  `bf2_openal_eax_stereo_check` and is refused by the packager until the script runs again.
+- **Check.** `bf2_openal_eax_stereo_check <library>` loads an OpenAL Soft, renders through
+  `ALC_SOFT_loopback` (no audio device, no output) under an indoor EAX 3 room set as
+  `OpenALProvider::updateReverb` sets it, and requires a reverb tail after 200 ms for a mono
+  source and none for a stereo one. It needs a library built with `ALSOFT_EAX=ON`, which only
+  the Windows stage is; the unpatched 1.25.2 fails it. Build the target, then run
+  `<build>\bf2_openal_eax_stereo_check.exe <build>\openal-soft\BF2OpenAL.dll`. The gate is
+  that explicit run: the x64 CI leg does it right after building the stage; the x86 leg
+  does so only when its client is enabled. A local Windows client build should do the
+  same. MSVC configurations with testing on (the `msvc-x86` preset;
+  `msvc-x64` has `BUILD_TESTING` off) also register it with CTest (`bf2_run_checks`) against
+  `BF2_OPENAL_SOFT_LIBRARY` (default `<build>/openal-soft/BF2OpenAL.dll`), where it reports
+  *skipped* (exit 77) until the stage exists; in CI that suite runs before the stage is built,
+  so it is always skipped there.
 
 Every ZIP and release asset has a matching `.sha256` checksum written with LF line endings on all
 platforms, so Linux `sha256sum --check` can verify Windows-built packages too.
@@ -366,6 +404,11 @@ platform and its folders. The procedures below are intentional packaging policy
    move files between folders. Each folder carries the Visual C++ runtime of its
    architecture, so no redistributable needs to be installed. Supply the client/editor
    dependencies listed below.
+   If a browser downloaded the ZIP, unblock it before extracting (right-click the ZIP,
+   **Properties**, **Unblock**). Explorer otherwise copies the ZIP's "from the Internet"
+   mark onto every extracted file, and Windows then asks for confirmation each time the
+   game restarts itself (switching mods, or joining a server that runs another mod). The
+   original game restarts the same way and shows the same prompt for a marked copy.
 2. In Command Prompt, change to your retail game installation, or your 1.50
    dedicated-server installation for the server. This is the folder containing
    `mods\`, `python\` and `pylib-2.3.4.zip`, **not** `mods\bf2`:

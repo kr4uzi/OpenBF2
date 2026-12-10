@@ -1,3 +1,7 @@
+#if defined(_MSC_VER) && !defined(_M_IX86)
+#include "../../../Platform/NumericPolicyCheck.h"
+#endif
+
 // Armor state, damage attribution, effects and wreck lifecycle.
 // Source path is attested by __FILE__.
 
@@ -452,15 +456,25 @@ bool ArmorGLComp::collision()              { return m_byte57; }           // [IN
                                                                           // the byte the tick clears]
 
 // The collision ring - +0x68..+0xEF, 16 object slots and 16 parallel floats, head/tail cursors that
-// wrap with `& 0xF`. addColObject stores 1 - SUM(live values); clear is O(1) on the cursors.
+// wrap with `& 0xF`. Subtract live values from one, clamp below zero, then evict on overlap.
 void ArmorGLComp::addColObject(IObject* object)
 {
-    float sum = 0.0f;
+    bf2x87::Real remaining = bf2x87::wide(1.0f);
     for (int i = m_colHead; i != m_colTail; i = (i + 1) & 0xF)
-        sum += m_colValues[i];
+        remaining = bf2x87::sub(remaining, bf2x87::wide(m_colValues[i]));
+    // ELF 0x0821BC54..58 retains unordered remainders, as do both PE images.
+#if DEDICATED && !defined(_MSC_VER)
+    // FUCOMI is quiet for a quiet NaN; the PE FCOM raises invalid instead.
+    if (!bf2x87::isNaN(remaining) && remaining < bf2x87::wide(0.0f))
+#else
+    if (bf2x87::less(remaining, bf2x87::wide(0.0f)))
+#endif
+        remaining = bf2x87::wide(0.0f);
     m_colObjects[m_colTail] = object;
-    m_colValues[m_colTail]  = 1.0f - sum;
+    m_colValues[m_colTail] = bf2x87::store(remaining);
     m_colTail = (m_colTail + 1) & 0xF;
+    if (m_colTail == m_colHead)
+        m_colHead = (m_colTail + 1) & 0xF;
 }
 IObject** ArmorGLComp::getColObjectList()  { return m_colObjects; }        // `add eax, 68h`
 void      ArmorGLComp::clearColObjectList(){ m_colHead = 0; m_colTail = 0; }   // cursors only
@@ -1714,6 +1728,36 @@ DamageEffects* ArmorGLComp::getEffect(int /*state*/)
 
     m_byte188 = found->first == 0 || found->first == -100;                     // +0x188
     StopAllEffects();
+    return found->second;
+}
+
+// ELF 0x0821AD50: nonpositive states use exact lookup/fallback; positive states scan backwards.
+DamageEffects* ArmorGLComp::getWreckEffect(int state)
+{
+    if (!m_wreckEffects || m_wreckEffects->empty())
+        return 0;
+    if (state <= 0)
+    {
+        std::map<int, DamageEffects*>::iterator it = m_wreckEffects->find(state);
+        if (it == m_wreckEffects->end())
+        {
+            it = m_wreckEffects->find(0);
+            if (it == m_wreckEffects->end())
+                return 0;
+        }
+        return it->second;
+    }
+    if (m_wreckEffects->rbegin()->first < state)
+        return 0;
+
+    std::map<int, DamageEffects*>::reverse_iterator found = m_wreckEffects->rbegin();
+    for (std::map<int, DamageEffects*>::reverse_iterator it = m_wreckEffects->rbegin();
+         it != m_wreckEffects->rend(); ++it)
+    {
+        if (it->first < state)
+            break;
+        found = it;
+    }
     return found->second;
 }
 

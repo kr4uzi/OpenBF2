@@ -34,6 +34,9 @@ ThrownFireComp::ThrownFireComp(ThrownFireCompTemplate* objectTemplate)
     , m_fireStrength(1.0f)
     , m_pullbackStartedAtTick(0)
     , m_launchDelayStartedAtTick(0)
+    // [CHOSEN, not recovered] Deterministic storage; reload writes this before
+    // updateComponent can consume it under m_reloading. The initial value is unobservable.
+    , m_reloadStartedAtTick(0)
     , m_requestingFire(false)
     , m_reloading(false)
     , m_thrownProjectileOrigin(Mat4::getIdentity())
@@ -157,7 +160,7 @@ void ThrownFireComp::updateComponent(float, unsigned int)
     if (m_reloading)
     {
         const unsigned int showAt =
-            m_reloadAtTick
+            m_reloadStartedAtTick
             + static_cast<unsigned int>(
                 m_thrownTemplate->getShowWeaponAfterReloadDelayInTicks());
         if (showAt < static_cast<unsigned int>(WorldPref::getTickCount()))
@@ -171,7 +174,7 @@ void ThrownFireComp::updateComponent(float, unsigned int)
 void ThrownFireComp::reload(ReloadState)
 {
     m_reloading = true;
-    m_reloadAtTick = static_cast<unsigned int>(WorldPref::getTickCount());
+    m_reloadStartedAtTick = static_cast<unsigned int>(WorldPref::getTickCount());
 }
 
 bool ThrownFireComp::requestFire(bool first, bool second)
@@ -533,12 +536,14 @@ IObjectComponent* ThrownFireCompTemplate::createComponent()
     return new ThrownFireComp(this);
 }
 
+// BF2.exe 0x0060CAD0.
 void ThrownFireCompTemplate::setFireLaunchDelaySoft(float value)
 {
     m_fireLaunchDelaySoft = value;
     m_fireLaunchDelaySoftTimes30 = static_cast<int>(value * 30.0f);
 }
 
+// BF2.exe 0x0060CAD0.
 void ThrownFireCompTemplate::setShowWeaponAfterReloadDelay(float value)
 {
     m_showWeaponAfterReloadDelay = value;

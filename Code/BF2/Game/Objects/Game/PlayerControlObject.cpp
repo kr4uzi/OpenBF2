@@ -113,6 +113,42 @@ extern IBase* materialManager; // Core/Globals.cpp, ELF 8AD2820 / PE 861820.
 
 extern IBase* heightmapCluster;                  // ds:0x8ABAF24 - Core/Globals.cpp
 
+// ELF 0x081991E0: traverses siblings before children and fetches a nonnull child twice.
+void debug(IObject* object)
+{
+    if (object_detail::LayoutAccess::sibling(object))
+        debug(object_detail::LayoutAccess::sibling(object));
+    if (object->getChild())
+        debug(object->getChild());
+}
+
+// ELF 0x0819C5A0: applies server damage to each soldier in the child/sibling tree.
+void damageAllAttachedSoldiers(IObject* object, float damage)
+{
+    if (object && gameLogic->isServer())
+    {
+        do
+        {
+            if (object_detail::LayoutAccess::objectTemplate(object)->getClassID()
+                == CID_SoldierTemplate)
+            {
+                const Vec3 direction = {0.0f, 1.0f, 0.0f};
+                const Vec3 position = object->getAbsolutePosition();
+                gameLogic->giveDamage(object, damage, 0, 0, 0, -1, 0, 0,
+                                      position, direction, -1, false, true, false);
+            }
+            damageAllAttachedSoldiers(object->getChild(), damage);
+            object = object_detail::LayoutAccess::sibling(object);
+        } while (object);
+    }
+}
+
+// ELF 0x0819DD50: the optional carrier is at +0x28C, its material at +0x08.
+int PlayerControlObject::getContactMaterial() const
+{
+    return m_groundContactSound ? m_groundContactSound->m_material : 0;
+}
+
 
 // Shared initialization helpers.
 void postInitPcoId(IObject* root);
@@ -144,6 +180,10 @@ PlayerControlObject::PlayerControlObject(const PlayerControlObjectTemplate* obje
     m_pcoId = objectTemplate->m_pcoId;           // +0x154 <- template +0x258
     m_occupyingPlayer = 0;                       // +0x158 (control block)
     m_occupyingObject = 0;                       // +0x15C (control block)
+    // ELF 0x81963C6/0x81963CE; BF2.exe 0x5FA2C3/0x5FA2C9;
+    // dedicated PE 0x597873/0x597879. Camera cycling and fallback lookup read these.
+    _dword16C = 0;
+    m_activeCamera = 0;
     m_activeWeapons[0] = m_activeWeapons[1] = m_activeWeapons[2] = 0;   // +0x1C4 (the tail loop)
     m_spawnGroupId = -1;                         // +0x1DC
     _dword1E0 = 0;
@@ -1325,6 +1365,7 @@ void PlayerControlObject::setProperKitGeometry()
     }
 }
 
+// BF2.exe 0x005FAA10.
 void PlayerControlObject::handleUpdate(float deltaTime, unsigned int flags)
 {
     // 1.
@@ -1386,6 +1427,15 @@ void PlayerControlObject::handleUpdate(float deltaTime, unsigned int flags)
             if (node)
             {
                 const Vec3& v = node->getAbsolutePositionalSpeed();               // slot +0x14C
+#if !DEDICATED
+                // BF2.exe 0x005FAB96..0x005FAC01: (y*y + z*z) + x*x, positive-only
+                // lower clamp (including unordered), then multiply by the stored float reciprocal.
+                const float speed = std::sqrt((v.y * v.y + v.z * v.z) + v.x * v.x);
+                float obstruction = std::fabs(speed) - 0.1f;
+                if (!(obstruction > 0.0f)) obstruction = 0.0f;
+                obstruction *= 0.033333335f;
+#else
+                // Dedicated ELF 0x0819CC7C..0x0819CCD8 sums x/y first and divides by 30.
                 float speed = std::sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
 
                 float obstruction = std::fabs(speed) - 0.1f;
@@ -1394,6 +1444,7 @@ void PlayerControlObject::handleUpdate(float deltaTime, unsigned int flags)
                 obstruction *= 0.033333335f;
 #else
                 obstruction /= 30.0f;
+#endif
 #endif
                 if (obstruction > 1.0f) obstruction = 1.0f;
                 m_listener3DObstruction = obstruction;

@@ -11,6 +11,7 @@
 #include "../../../Core/Debug.h"                 // setViewMode's attested line 1171
 #include "../../../Core/EventManager.h"          // the client tail's postEvent
 #include "../../../Math/Mat4.h"
+#include "../../../Math/PortableX87.h"
 #include "../../GameServer/ServerInfo.h"         // allowNoseCam / allowExternalViews
 #include "../../Main/Game.h"                    // retail client keeps the isDedicated() gate
 #include "../../../Scene/Object/PlayerManager.h" // getLocalHumanPlayer
@@ -32,6 +33,18 @@
 namespace dice {
 namespace hfe {
 namespace world {
+
+// ELF ia-32 0x081DC160 / AMD64 0x00577140: velocity is assigned before position.
+void implicitEulerSpring(float& position, float& velocity, float dt, float stiffness,
+                         float damping, float initialPosition, float initialVelocity)
+{
+    const float coefficient = stiffness - damping * initialVelocity;
+    const float result = ((stiffness * initialPosition - damping * initialVelocity +
+                           dt * coefficient * initialVelocity) * dt) /
+        (1.0f - (stiffness * initialPosition - damping) * dt - dt * dt * coefficient);
+    velocity = result;
+    position = dt * (initialVelocity + result);
+}
 
 // ELF `_ZN4dice3hfe5world20g_explosionShakeTimeE` at 0x8AAE0D0 is a reference whose
 // lifetime-extended float at 0x8AAE0CC is initialised to 0.6f. PE dword_88E38C has the same
@@ -512,7 +525,13 @@ void Camera::updateCameraRecoil(float deltaTime)
         m_updateCameraRecoil = false;
         m_cameraRecoilX = 0.0f;
     }
+#if !DEDICATED
+    // BF2.exe 0x005A1A5E..0x005A1A6E: sine, impulse size, amplitude, then the float store.
+    m_cameraRecoilY = bf2x87::sineProduct(bf2x87::mul(kTwoPi, m_cameraRecoilX),
+                                         m_recoilImpulseSize, g_recoilAmplitude);
+#else
     m_cameraRecoilY = sinf(kTwoPi * m_cameraRecoilX) * (g_recoilAmplitude * m_recoilImpulseSize);
+#endif
 }
 
 // ELF 0x81DC270 / BF2.exe 0x5A1A90: the speed shake, the two close-vehicle shakes (on foot only)
@@ -542,8 +561,15 @@ void Camera::updateCameraShake(float deltaTime)
                 else if (scale > 1.0f)
                     scale = 1.0f;
             }
+#if !DEDICATED
+            // BF2.exe 0x005A1B58..0x005A1B78: fmod's result reaches FSIN without a float spill.
+            const double phase = std::fmod(static_cast<double>(bf2x87::mul(m_speedShakeTime, g_speedShakeFrequency)),
+                                           static_cast<double>(kTwoPi));
+            m_speedShakeRoll = bf2x87::sineProduct(bf2x87::wideExact(phase), scale, g_speedShakeAmp);
+#else
             const float amplitude = scale * g_speedShakeAmp;
             m_speedShakeRoll = sinf(fmodf(m_speedShakeTime * g_speedShakeFrequency, kTwoPi)) * amplitude;
+#endif
         }
         else
         {
@@ -557,7 +583,13 @@ void Camera::updateCameraShake(float deltaTime)
         m_closeVehicleShakePhaseX = deltaTime * g_vehicleShakeFrequency + m_closeVehicleShakePhaseX;
         if (m_closeVehicleShakePhaseX > 1.0f)
             m_closeVehicleShakePhaseX -= 1.0f;
+#if !DEDICATED
+        // BF2.exe 0x005A1BF1..0x005A1C01.
+        m_soldierShakeRoll = bf2x87::sineProduct(bf2x87::mul(kTwoPi, m_closeVehicleShakePhaseX),
+                                               g_vehicleShakeAmplitude, m_soldierShakeX);
+#else
         m_soldierShakeRoll = sinf(kTwoPi * m_closeVehicleShakePhaseX) * (m_soldierShakeX * g_vehicleShakeAmplitude);
+#endif
     }
     else
     {
@@ -571,7 +603,13 @@ void Camera::updateCameraShake(float deltaTime)
         m_closeVehicleShakePhaseY = deltaTime * g_vehicleShakeFrequency + m_closeVehicleShakePhaseY;
         if (m_closeVehicleShakePhaseY > 1.0f)
             m_closeVehicleShakePhaseY -= 1.0f;
+#if !DEDICATED
+        // BF2.exe 0x005A1C7E..0x005A1C8E.
+        m_soldierShakePitch = bf2x87::sineProduct(bf2x87::mul(kTwoPi, m_closeVehicleShakePhaseY),
+                                                g_vehicleShakeAmplitude, m_soldierShakeY);
+#else
         m_soldierShakePitch = sinf(kTwoPi * m_closeVehicleShakePhaseY) * (m_soldierShakeY * g_vehicleShakeAmplitude);
+#endif
     }
     else
     {
@@ -582,9 +620,18 @@ void Camera::updateCameraShake(float deltaTime)
     if (m_explosionShakeTimeRemaining > 0.0f)
     {
         m_explosionShakeTimeRemaining -= deltaTime;
+#if !DEDICATED
+        // BF2.exe 0x005A1CD8..0x005A1CFE: frequency precedes 2pi; three successive multiplies.
+        const bf2x87::Real progress = bf2x87::sub(1.0f, bf2x87::div(m_explosionShakeTimeRemaining, g_explosionShakeTime));
+        const bf2x87::Real angle = bf2x87::mul(bf2x87::mul(progress, g_explosionShakeFrequency), kTwoPi);
+        m_explosionShakeRoll = bf2x87::store(bf2x87::mul(
+            bf2x87::mul(bf2x87::mul(bf2x87::sineOperand(angle), bf2x87::sub(1.0f, progress)),
+                        m_explosionShakeMagnitude), g_explosionShakeAmplitude));
+#else
         const float progress = 1.0f - m_explosionShakeTimeRemaining / g_explosionShakeTime;
         const float amplitude = (1.0f - progress) * (g_explosionShakeAmplitude * m_explosionShakeMagnitude);
         m_explosionShakeRoll = sinf(progress * kTwoPi * g_explosionShakeFrequency) * amplitude;
+#endif
     }
     else
     {

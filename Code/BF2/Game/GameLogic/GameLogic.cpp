@@ -361,7 +361,8 @@ static void loadCallback()
     // test is constant-true. The client prints no "Loaded N%" lines.
     if (isDedicated())
     {
-        static int prevPercent;                            // function-local static, .bss zero
+        // ELF .data 0x089866CC is FFFFFFFF; 0x080D2D3F suppresses repeated whole percents.
+        static int prevPercent = -1;
         const int whole = static_cast<int>(percent);
         if (whole != prevPercent)
         {
@@ -1043,8 +1044,7 @@ float GameLogic::getTimeToNextStateChange()
     return 0.0f;
 }
 
-//  / PE 0x464B80: guard only the global manager. Its real refresh body remains
-// a named declaration-only frontier, already called by reset; this wrapper adds no fallback.
+// PE 0x464B80: guard only the global manager before refreshing triggerables.
 void GameLogic::refreshTriggerables()
 {
     if (world::triggerableManager)
@@ -1219,6 +1219,12 @@ void GameLogic::setMaximumLevelViewDistance(float distance)
 }
 
 // Direct field accessors without validation or clamping.
+// ELF 0x080D8510 / BF2.exe 0x4EC7A0: byte store at ELF +0x188 / PE +0x258.
+void GameLogic::setAirMouseInverted(bool inverted)
+{
+    m_airMouseInverted = inverted;
+}
+
 bool GameLogic::getAirMouseInverted()
 {
     return m_airMouseInverted;
@@ -2565,7 +2571,8 @@ unsigned int GameLogic::getEndPreStoredNetID() const
 // Changes local-human squad leadership. Promotion replaces only an existing AI
 // leader; relinquishing chooses a replacement excluding the local player.
 // Requires the manager singletons and preserves team/squad/ID query order.
-void GameLogic::becomeSquadLeader(bool become)
+// ELF 0x080D9470 / BF2.exe 0x4EC890; ConsoleClass155 publishes the Boolean result.
+bool GameLogic::becomeSquadLeader(bool become)
 {
     world::IPlayer* const player = world::playerManager->getLocalHumanPlayer();
 
@@ -2579,7 +2586,7 @@ void GameLogic::becomeSquadLeader(bool become)
                 static_cast<ISquadManager*>(squadManager)->getSquadLeader(team, squad));
             if (leader && leader->getIsAIPlayer())
             {
-                static_cast<ISquadManager*>(squadManager)->setSquadLeader(
+                return static_cast<ISquadManager*>(squadManager)->setSquadLeader(
                     team, squad, player->getId(), false);
             }
         }
@@ -2589,9 +2596,10 @@ void GameLogic::becomeSquadLeader(bool become)
         const int team = player->getTeam();
         const int squad = player->getSquadId();
         const int playerId = player->getId();
-        static_cast<ISquadManager*>(squadManager)->findNewSquadLeader(
+        return static_cast<ISquadManager*>(squadManager)->findNewSquadLeader(
             team, squad, playerId);
     }
+    return false;
 }
 
 
@@ -3118,6 +3126,20 @@ int g_debugReplenish = 0;                                   // ds:0x8AAC288
 } // namespace
 
 // Intentional base no-ops; server subclasses supply gameplay behavior.
+// ELF 0x080CCCB0 / 0x080CCD40 / 0x080CD350 / 0x080CD360.
+// playEffect retains IGameLogic's void declaration; the original also clears eax.
+void GameLogic::playEffect(Vec3, const world::IObjectTemplate*, Vec3) {}
+world::IObject* GameLogic::spawnObject(const std::string&, Vec3, Vec3) { return 0; }
+int GameLogic::handleGameEventManagerEvent(world::IPlayer*, GameEvent*) { return 0; }
+void GameLogic::checkPlayerTriggers(world::IPlayer*, world::IObject*, io::PlayerInput, bool) {}
+
+// ELF 0x080CCD50: the shared overload requests immediate creation for all clients.
+world::IObject* GameLogic::spawnObject(const world::IObjectTemplate* objectTemplate,
+                                       Vec3 position, Vec3 direction)
+{
+    return game->createObjectOnAllClients(objectTemplate, position, direction, true, 0, 0);
+}
+
 void GameLogic::handleDrop(world::IObject*, world::IPlayer*, world::IObject*, bool) {}
 void GameLogic::handlePickup(world::IObject*, world::IPlayer*, world::IObject*, bool) {}
 void GameLogic::restartDemoPlayback()                       {}

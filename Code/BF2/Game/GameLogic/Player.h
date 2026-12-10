@@ -280,6 +280,10 @@ public:
     virtual void  rechargeNightVision();   // +0x2E0 (dedicated: empty; client BF2.exe 0x4FB080)
     virtual void  setVisualNightVision(bool);   // +0x2E4 1,000 B
     virtual bool  getNightVision() const;   // +0x2E8 (byte +0x320)
+    // Toggles the stored state before dispatching setNightVision with relay disabled.
+    void toggleNightVision();
+    // The dedicated implementation ignores this request.
+    void setCallForEngineer(bool enabled);
     virtual void  disableFlashBangEffect();   // +0x2EC 59 B
     virtual void  disableBlurryVision();   // +0x2F0 378 B
     virtual io::PlayerInput getPlayerInput();   //  / PE 0x47C3D0: BY value, native aggregate copy

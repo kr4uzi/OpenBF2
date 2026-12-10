@@ -148,13 +148,20 @@ Each entry is a heading that names the fix, followed by these fields:
 - **Retail:** `Terrain::drawMain` writes the terrain's depth in pass 0 (`ZFillLightmap`, ZFUNC LESS)
   and `Terrain::drawFinal` then draws the colour passes (`LowDiffuse`, `FullDetail`,
   `FullDetailMounten`, `FullDetailWithEnvMap`) with ZFUNC LESSEQUAL and no depth writes,
-  `FullDetail` additively onto a cleared target. In the shipped `TerrainShader_Hi.fx`,
+  `FullDetail` additively onto a cleared target. In the base game's shipped `TerrainShader_Hi.fx`,
   `Hi_VS_FullDetail` and `Hi_VS_FullDetailWithEnvMap` add `vScaleTransY.zw` after the height
-  multiply. `Shared_VS_ZFillLightmap` in `TerrainShader_Shared.fx` and every other terrain pass,
-  including `Hi_VS_FullDetailMounten`, omit that term. The engine always supplies
+  multiply. In the base game's shaders, `Shared_VS_ZFillLightmap` in `TerrainShader_Shared.fx`
+  and the other terrain passes, including `Hi_VS_FullDetailMounten`, omit that term.
+  Special Forces instead includes it throughout both Hi and Shared: five active assignments in
+  Hi and seven in Shared, including pass 0 and LowDiffuse. That pair is consistent in retail
+  and must stay as shipped. The earlier correction of Hi for every mod made Special Forces
+  inconsistent: comparison against the retail client showed a two-pixel-high black strip of
+  ground at one distant cell. This regression is the reason the correction requires the
+  inconsistent pair, rather than just a matching Hi filename. The engine always supplies
   `vScaleTransY = (yScale, 1, 0, 0)`, so the addition is mathematically zero. On GPUs that merge
   multiply-add operations, the extra operation changes which pair can be merged, introducing
-  one different rounding step. The colour and depth positions then differ in their last bits.
+  one different rounding step. In the base game's inconsistent pair, the colour and depth
+  positions then differ in their last bits.
   Colour pixels that land behind the filled depth fail LESSEQUAL and expose the cleared target
   as black patches. The geomorph band exposes this because its subtracted morph delta is nonzero.
   The same mechanism occurs with Metal and Linux DXVK, and affects retail on GPUs that merge
@@ -164,13 +171,58 @@ Each entry is a heading that names the fix, followed by these fields:
   and 292 of 17,791 with 24-bit depth. Disabling fast math leaves those counts unchanged.
   Removing the two zero additions gives zero failures in both cases; `LowDiffuse` and
   `FullDetailMounten`, which never had the term, also give zero.
-- **OpenBF2:** Corrects those assignments in memory after source decoding, for any mod's file
-  whose base name is `TerrainShader_Hi.fx` (case-insensitive). Matching tolerates spaces and tabs
-  between tokens. Files without the assignment remain unchanged, silently. The root and include
-  loaders share source preparation before Windows D3DX compilation or native effect request
-  capture. Native effect cache keys include the corrected root and include bytes, so entries
-  built from the uncorrected text are not reused. The terrain effect has no other compiled cache.
-  Content files on disk remain untouched.
+- **OpenBF2:** Corrects Hi's recognised additive height assignments in memory only when the
+  resolved Hi source contains the addend and the resolved Shared source has recognised
+  multiply-only height assignments and no additive ones. Shared is never rewritten. If both
+  files have the addend (Special Forces), or neither does, both decoded sources reach the
+  compiler byte-identical to the shipped text. This preserves retail's operations and rounding
+  wherever its passes were already consistent. Unknown or missing pairs remain untouched.
+  Matching tolerates whitespace between tokens and skips comments and quoted text. An
+  unrecognised height assignment in either file prevents correction of that pair.
+
+  The root and include loaders share preparation after decoding, before Windows D3DX
+  compilation or native request capture. Both shipped `TerrainShader.fx` parents include
+  Shared first and Hi later. A pair consists of the two literal include paths named by the
+  same parent, even if they name different directories. Preparing either member synchronously
+  reads the other path named by that parent before deciding. A parent naming only one member,
+  ambiguous pairs and macro-generated include names are left unchanged. The paired read uses
+  FileManager directly, without recursive preparation, with the decoding policy and the include
+  loader's mod-prefix normalisation. Each member therefore resolves independently through the
+  active mounted archive/search stack; a mod
+  overriding only Hi is compared with the Shared it actually inherits. Decisions are cached
+  by active `GSModDirectory`, both include paths and decoding policy, and discarded on
+  shader reload or manager teardown. A mutex covers lookup, paired reads, publication and clearing.
+  Parent buffers belong to a synchronous compiler invocation on its calling thread; nested
+  invocations restore the prior context and different threads have separate contexts.
+  Each opened buffer records its originating file and decoded bytes. A null parent uses
+  the compile's root; an owned pointer uses the recorded parent; a foreign compiler pointer
+  falls back to the recorded root without dereferencing the unknown pointer. A root without
+  a literal terrain pair leaves that include unchanged. Each shader-load log reports
+  `corrections` (source buffers rewritten, not individual assignments) and parent provenance.
+  DiceEffect's expansion also establishes a scope: its original include pattern accepts
+  `.fx` files, so it can name the terrain pair. Its splices retain the logical parent
+  independently of the replaced allocations, preserving both include names after the
+  first sibling has been expanded. Its later compile body has no retail references.
+  Missing/short paired reads are retried next time.
+  Windows compiler checks must append the runtime terrain-quality defines
+  (`terrainQualityDefines`, shared with `updateShaderDefines`): the
+  static vocabulary alone selects Low and never opens Hi. The production pair
+  decision can still be inconsistent while no opened buffer needs rewriting.
+  `bf2_terrain_pair_d3dx_check` reports that decision and the reason for each
+  preserved or rewritten buffer, and covers Low, medium and high quality. Its
+  include IO, filter profile and compiler entry point are among the parts the check
+  supplies itself; see
+  [runtime math](tracks/client/runtime-math.md#device-free-checks).
+  For the stock archive script, only the active mod's shader archive is mounted;
+  both shipped terrain members are present there. A check must not silently supply
+  an absent archive member from an unmounted base archive. Inherited-member tests
+  model an explicitly layered mount stack, rather than the stock xpack mount.
+  Native effect cache keys hash the prepared root and include bytes: applying versus withholding
+  the correction changes the Hi bytes and therefore the key; unchanged pairs retain their shipped
+  source identity. The terrain effect has no other compiled cache. Content files on disk remain
+  untouched. Device-free checks cover both load orders, per-mod decisions, inherited Shared,
+  unchanged pairs, reload invalidation and native cache identity; rendered output still needs
+  a comparison with retail.
   Terrain colour passes leave `D3DRS_DEPTHBIAS` untouched and retain retail ordering:
   `renderWorldPassBegin` draws main terrain and water (RendDX9 PE `0x100E0E50`); after world
   objects, `renderWorldPassEnd` draws terrain colour and the surrounding ring (`0x100E10C0`).
@@ -520,6 +572,23 @@ Each entry is a heading that names the fix, followed by these fields:
 - **Applies to:** Client; all platforms.
 - **Source:** `Code/BF2/Menu/BF2HudManager.cpp`
 
+### A mod restart refuses a mod path that carries a command-line option
+
+- **Retail:** A mod switch and a join of a server that runs another mod restart the client with a
+  command line into which the mod path is joined unchecked and without quotes (`BF2.exe`
+  `0x403E40`, `0x404010`); for a join, the path is the one the server reports. The restarted
+  process scans its whole command line for `+`, inside values too, and takes every registered
+  name that follows one as an option. A mod path that contains such a name therefore adds or
+  replaces an option of the restarted client, for example the server it joins.
+- **OpenBF2:** The restart is refused for a mod path that contains a NUL, a double quote, or a `+`
+  directly followed by an ASCII letter or `?` (every registered option name starts with one). A
+  mod switch reports it in the menu; a join reports the mod as unusable, as for a missing mod.
+  All other paths restart as in retail. The rule and its proof are in
+  [Mod restarts refuse option-shaped folder names](reconstruction-choices.md#mod-restarts-refuse-option-shaped-folder-names).
+- **Applies to:** Client; all platforms.
+- **Source:** `Code/BF2/Game/Main/ModRestartPolicy.h`, `Code/BF2/Game/Main/BF2Engine.cpp`,
+  `Code/Tests/mod_restart_policy.cpp`
+
 ## Server
 
 ### AI radio messages consume one allowance
@@ -589,6 +658,77 @@ Each entry is a heading that names the fix, followed by these fields:
   `Code/Tests/command_line_join_runtime.cpp`
 
 ## Client and server
+
+### Unset rope awake time is zero
+
+- **Retail:** `GrapplingHookRopeTemplate` leaves `awakeTime` unwritten at ELF `+0x1D0`
+  (constructors `0x0817CBC0` / `0x0817CD20`) and Windows `+0x294` (`BF2.exe`
+  `0x5D9AD0`, dedicated PE `0x578E10`). The ELF factory `0x085B5A80` calls scalar
+  `operator new(0x1D4)` without clearing it; the dedicated factory `0x482800` likewise
+  allocates `0x298` through the non-clearing memory allocator. Rope initialization
+  reads it unconditionally (`0x08177F8F`) into its live awake interval. The hooked-rope
+  timer compares against that interval (`0x08179F31`), so missing `ObjectTemplate.awakeTime`
+  makes the sleep deadline depend on recycled heap bytes. Not reproduced in retail.
+- **OpenBF2:** Initializes the interval to zero. An unauthored hooked rope may sleep on
+  its first positive timer step; an explicitly authored awake interval retains its behavior.
+- **Applies to:** Client and server; all platforms.
+- **Retail clients:** Changes no layout, packet, property or file format. An unauthored
+  interval has no reliable retail value on which a player can depend; zero also matches
+  fresh cleared pages. Existing authored rope intervals are unchanged. The only shipped
+  rope template (Special Forces' grappling hook rope) sets `ObjectTemplate.AwakeTime 6`,
+  so shipped content never reads the unwritten value.
+- **Source:** `Code/BF2/Game/Objects/PerClassTemplateBodies.cpp`,
+  `Code/BF2/Game/Objects/GrapplingHookRopeTemplate.h`, `Code/Tests/fx_sound_runtime.cpp`
+
+### Unset replenishing ability drain is zero
+
+- **Retail:** `ReplenishingAmmoCompTemplate` leaves its per-tick drain cache unwritten at
+  ELF `+0x50` (constructors `0x0825B5A0` / `0x0825B600`) and Windows `+0x68`
+  (`BF2.exe` `0x605A90`, dedicated PE `0x5A4AA0`). The factories use scalar allocation
+  without clearing (ELF `0x085B6040`, client `0x507588`, dedicated `0x482C6B`). While
+  the component has an owner and content sets an ability material, `updateComponent`
+  reads the cache on every update (`0x0825A2D5`). Omitting
+  `ObjectTemplate.ammo.abilityDrain` can therefore gate or consume ability using
+  recycled heap bytes. The setter `0x0825B790` writes the cache only when the drain is
+  explicitly authored. Shipped content reaches this read: the base game's defibrillator
+  sets `ammo.abilityMaterial 73` without `ammo.abilityDrain`. Its strength cache is zero,
+  so `GameLogic::heal` returns before healing (`0x080D7C47`) and nothing is taxed; the
+  unwritten cache only decides whether the defibrillator's per-target loop runs. That
+  loop is server-only (`isServer`, `0x0825A35A`); consumption follows only a successful
+  heal or ammo replenish (`0x0825A5C3`). Not reproduced in retail.
+- **OpenBF2:** Initializes the cache to zero, giving an unauthored drain zero consumption.
+  The authored drain and its division by 30 remain unchanged; the separate public
+  drain field retains its retail `-1` default.
+- **Applies to:** Client and server; all platforms.
+- **Retail clients:** Changes no layout, packet, property or file format. It removes a
+  heap-dependent drain with no reliable player-facing contract; authored drains retain
+  their original behavior. The defibrillator, which leaves the drain unauthored, gets a
+  drain of zero on every server instead of a value that depends on the heap.
+- **Source:** `Code/BF2/Game/Objects/Weapons/AmmoComponents/ReplenishingAmmoComp.cpp`,
+  `Code/Tests/fx_sound_runtime.cpp`
+
+### New rotational bundles have no input owner
+
+- **Retail:** `RotationalBundle` leaves its input-owner pointer unwritten (Linux ia-32
+  constructors `0x081E9C50` / `0x081E9EA0`, member `+0x19C`; `BF2.exe` `0x66D130` and
+  `bf2_w32ded.exe` `0x621D70`, member `+0x1B4`). Its factory uses scalar `operator new`
+  (`0x081ECEC0`); the Windows allocation wrapper (`BF2.exe` `0x402CD0`) calls
+  `Memory.dll::bf_malloc` (`0x10001F10`). That allocator either obtains a pool block
+  (`0x10001D00`, `0x10001A10`) or calls CRT `malloc`; neither path clears the payload.
+  The Linux factory imports libstdc++'s scalar new, which likewise does not promise cleared
+  storage. `handlePlayerInput` compares the unwritten pointer with the player
+  (`0x081EB56C`). Only a weapon using `GenericFireArm::setBlockRotBundleInput` writes it
+  (`0x082520EF`); bundles without such a weapon can read recycled heap bytes. A stale
+  pointer equal to the player suppresses that player's input. Not reproduced in retail.
+- **OpenBF2:** Initializes the pointer to null, so a fresh bundle accepts player input until
+  a weapon explicitly blocks it. Weapon-controlled blocking and unblocking keep their
+  original behavior.
+- **Applies to:** Client and server; all platforms.
+- **Retail clients:** Removes an accidental input lock caused by heap reuse. It changes no
+  object layout, packet, property, file format or authored input-blocking behavior. No player
+  can reliably depend on the contents of an unrelated previous heap allocation.
+- **Source:** `Code/BF2/Game/Objects/Game/RotationalBundle.cpp`,
+  `Code/Tests/fx_sound_runtime.cpp`
 
 ### Windows computer names keep all 15 characters
 

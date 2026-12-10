@@ -149,6 +149,7 @@ typedef void (BF2_ZIPLINE_VCALL* DebugSetColourFn)(void*, const Vec4&);
 
 } // anonymous namespace
 
+// BF2.exe 0x005DAC40.
 ZiplineContainer::ZiplineContainer(const ZiplineContainerTemplate* objectTemplate)
     : PlayerControlObject(objectTemplate)
     , m_refCount2(1)
@@ -197,6 +198,7 @@ ZiplineContainer::ZiplineContainer(const ZiplineContainerTemplate* objectTemplat
 #endif
 }
 
+// BF2.exe 0x005DA0A0.
 ZiplineContainer::~ZiplineContainer()
 {
 #if !DEDICATED

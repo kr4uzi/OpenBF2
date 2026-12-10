@@ -71,12 +71,16 @@ jobs:
           python3 - <<'EOF'
           import json
           import os
+          import re
           import tarfile
           import zipfile
 
           with zipfile.ZipFile("openbf2-windows.zip") as archive:
               names = set(archive.namelist())
               info = json.loads(archive.read("openbf2-windows/build-info.json"))
+              notice = "openbf2-windows/x64/OpenAL-Soft-NOTICE.txt"
+              assert notice in names, "openbf2-windows.zip lacks " + notice
+              openal_notice = archive.read(notice).decode("utf-8")
           assert not any(name.startswith("openbf2-windows/x86/") for name in names), "The x86 client is not shipped"
           assert "openbf2-windows/x64/d3dx9_25.dll" not in names, "DirectX is supplied by the installer only"
           for entry in ("x64/BF2.exe", "server/bf2_w32ded.exe", "editor/BF2Editor.exe"):
@@ -84,6 +88,13 @@ jobs:
               for runtime in ("vcruntime140.dll", "msvcp140.dll"):
                   dll = entry.split("/")[0] + "/" + runtime
                   assert "openbf2-windows/" + dll in names, "openbf2-windows.zip lacks " + dll
+          changes = re.search(r"^Source changes: (.*)$", openal_notice, re.M)
+          assert changes, "OpenAL-Soft-NOTICE.txt lacks Source changes"
+          patches = re.findall(r"([A-Za-z0-9._-]+\.patch) \(SHA-256 [0-9a-f]{64}\)", changes.group(1))
+          assert patches, "OpenAL-Soft-NOTICE.txt lists no source patches"
+          for patch in patches:
+              entry = "licenses/OpenAL-Soft-patches/" + patch
+              assert "openbf2-windows/" + entry in names, "openbf2-windows.zip lacks " + entry
           assert not info.get("omitted"), "openbf2-windows.zip omits " + ", ".join(info["omitted"])
           # build.yml signs release runs' Windows binaries when the Certum secret is set; only a prerelease may
           # ship unsigned (docs/ci-releases.md, Windows signing)
