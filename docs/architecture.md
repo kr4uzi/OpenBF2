@@ -395,9 +395,20 @@ hardware acceleration is available:
 
 | Platform | Hardware device selection |
 | --- | --- |
-| macOS | `OpenAL.framework` accepts `DirectSound3D` and opens the default output, as measured in [Audio (S2.5)](macos-port.md#audio-s25). Both BF2OpenAL and OpenAL32 names load that framework. |
+| macOS | Non-system rows load the bundled OpenAL Soft with CoreAudio and pass null to select its default output; upstream's `DirectSound*` aliases are Windows-only. The two System OpenAL rows load no library and are refused. |
 | Windows | The [bundled OpenAL Soft 1.25.2](ci-releases.md#openal-soft-in-the-windows-clients) treats `DirectSound3D`, `DirectSound` and `MMSYSTEM` as default-device aliases in [`alcOpenDevice`](https://github.com/kcat/openal-soft/blob/1.25.2/alc/alc.cpp#L2770-L2798). It mixes in software without requiring a hardware sound card. |
-| Linux | `OpenALProvider::open` passes null to OpenAL Soft (`libopenal.so.1`) for non-system provider rows, selecting the native default output (issue #36). |
+| Linux | `OpenALProvider::open` passes null to the bundled, patched EAX-enabled OpenAL Soft (`libopenal.so.1`) for non-system rows, selecting the native default output (issue #36). |
+
+All client packages use the same pinned OpenAL Soft and EAX patch set
+([build and load contract](ci-releases.md#openal-soft-in-every-client)). POSIX loaders use
+absolute paths: beside the executable first, then `../Frameworks/libopenal.1.dylib` on macOS
+or `../lib/libopenal.so.1` on Linux. They do not fall back to an installed library or Apple's
+framework for non-system rows. On macOS and Linux the two System OpenAL rows load no library
+and are refused, even with a system library installed or `allow-any-system-openal` enabled.
+They do not gain UltraHigh from the bundle. Windows retains its system-library lookup and EAX 5 test.
+A developer build must stage the library too; absence follows the existing provider
+load-failure path. EAX GUID and property blocks have fixed-width fields on every native port;
+LP64 `long` is not compatible with the EAX API's 32-bit integers.
 
 No additional software retry is needed on these backends: the hardware and software rows
 open the same output, and the initial-apply path already retries software. Missing libraries,

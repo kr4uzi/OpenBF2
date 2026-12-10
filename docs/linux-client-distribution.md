@@ -86,6 +86,16 @@ are materialized as ordinary files. Staging copies are stripped and receive
 relative `$ORIGIN` runtime paths; original build products remain untouched.
 Files shared by the two inputs must have identical bytes.
 
+`[CHOSEN, not recovered]` OpenAL is the same pinned, EAX-enabled OpenAL Soft and patch set
+as Windows and macOS, built by `Code/Build/build_openal_soft.py` inside the SDK. Its stage
+contains the exact checksum-verified tarball, patches, COPYING and build options. Staging
+refuses a missing/currently mismatched patch record or library copy. The artifact retains
+the source archive and patches in `share/licenses/`, with `lib/OpenAL-Soft-NOTICE.txt` beside
+`lib/libopenal.so.1`. The loader tries beside the executable and then `../lib` by absolute
+path; system `LD_LIBRARY_PATH` libraries cannot replace this explicit OpenAL lookup.
+`build-client.sh` runs both device-free EAX checks before packaging; neither opens an output
+device. See [the shared library contract](ci-releases.md#openal-soft-in-every-client).
+
 Setup's auditor verifies architecture, glibc ceiling, symbol-version providers,
 library closure, relative loader paths, file inventories and dependency
 provenance. `SETUP_ARTIFACT_BUILD_ROOTS_FILE` supplies a local JSON list of actual
@@ -115,11 +125,14 @@ Use a separate committed checkout for release validation. The sibling setup
 checkout may contain owner notes or ongoing changes; do not clean or overwrite it.
 Pin a fresh checkout to the setup revision above. Build and export the SDK:
 
+The repository's `.containerignore` limits the context to the SDK recipe, pinned sources
+and shared OpenAL builder/patches; local build outputs are excluded.
+
 ```sh
 podman build --format oci --layers \
   --build-arg SDK_SOURCE_REVISION=<engine-commit> \
   --tag localhost/openbf2-linux-sdk:ci \
-  --file tools/linux/release/Containerfile tools/linux/release
+  --file tools/linux/release/Containerfile .
 podman save --format oci-archive --output /absolute/scratch/sdk.oci \
   localhost/openbf2-linux-sdk:ci
 python3 tools/linux/release/sdk-image.py /absolute/scratch/sdk.oci
