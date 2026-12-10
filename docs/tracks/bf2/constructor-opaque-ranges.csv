@@ -189,6 +189,7 @@ dice::hfe::world::EffectProperties,0x081fd920,m_used,0x154,0x15a,0x081fd9c4,0x15
 dice::hfe::world::RopeParticle,0x081a6220,_byte28,0x28,0x29,0x081a624e,0x28,1,0x00,store,false,false,store intersects opaque declaration; reader and final value require inspection,Code/BF2/Game/Objects/Game/GrapplingHookRope.h:43
 dice::hfe::world::RopeParticle,0x081a6220,_pad2A,0x2a,0x2c,,,,,,,,no attributed store into range; callees and other receivers not established,Code/BF2/Game/Objects/Game/GrapplingHookRope.h:45
 dice::hfe::world::VehicleHudInfo,0x0822cef0,unknownBool,0x23,0x24,,,,,,,,no attributed store into range; callees and other receivers not established,Code/BF2/Game/Objects/VehicleHudCompTemplate.h:44
+dice::hfe::world::BinTreeCuller,0x08304610,m_queryFrustum,0x50,0x238,,,,,,,,no attributed store into range; callees and other receivers not established,Code/BF2/Scene/Object/BinTreeCuller.h:148
 dice::hfe::world::CollisionMesh,0x0839dc60,_pad11,0x11,0x14,,,,,,,,no attributed store into range; callees and other receivers not established,Code/BF2/Physics/CollisionMesh.h:91
 dice::hfe::world::CollisionMesh,0x0839dc60,_pad19,0x19,0x1c,,,,,,,,no attributed store into range; callees and other receivers not established,Code/BF2/Physics/CollisionMesh.h:94
 dice::hfe::world::CollisionMesh,0x0839dc60,_pad21,0x21,0x24,,,,,,,,no attributed store into range; callees and other receivers not established,Code/BF2/Physics/CollisionMesh.h:97
@@ -229,6 +230,9 @@ dice::hfe::world::PlayerScoreData,0x080f9e20,m_field18,0x18,0x1c,0x080f9e5d,0x18
 dice::hfe::world::PlayerScoreData,0x080f9e20,m_field54,0x54,0x58,0x080f9f41,0x54,4,0x00000000,store,false,false,store intersects opaque declaration; reader and final value require inspection,Code/BF2/Scene/Object/PlayerScoreData.h:64
 dice::hfe::world::PlayerScoreData,0x080f9e20,m_field58,0x58,0x5c,0x080f9f48,0x58,4,0x00000000,store,false,false,store intersects opaque declaration; reader and final value require inspection,Code/BF2/Scene/Object/PlayerScoreData.h:65
 dice::hfe::world::PlayerScoreData,0x080f9e20,m_field5C,0x5c,0x60,0x080f9f4f,0x5c,4,0x00000000,store,false,false,store intersects opaque declaration; reader and final value require inspection,Code/BF2/Scene/Object/PlayerScoreData.h:66
+dice::hfe::world::QuadTreeCuller,0x0831d0e0,m_queryPlanes,0x30,0x90,0x0831d110,,4,0x00000000,store,false,true,bounded fill intersects opaque declaration; strided holes and readers require inspection,Code/BF2/Scene/Object/QuadTreeCuller.h:127
+dice::hfe::world::QuadTreeCuller,0x0831d0e0,m_queryPlanes,0x30,0x90,0x0831d113,,4,0x00000000,store,false,true,bounded fill intersects opaque declaration; strided holes and readers require inspection,Code/BF2/Scene/Object/QuadTreeCuller.h:127
+dice::hfe::world::QuadTreeCuller,0x0831d0e0,m_queryPlanes,0x30,0x90,0x0831d116,,4,0x00000000,store,false,true,bounded fill intersects opaque declaration; strided holes and readers require inspection,Code/BF2/Scene/Object/QuadTreeCuller.h:127
 dice::hfe::world::RopeLink,0x081a5010,_dword14C,0x14c,0x150,,,,,,,,no attributed store into range; callees and other receivers not established,Code/BF2/Game/Objects/Game/RopeLink.h:54
 dice::hfe::world::SupplyObject,0x081bdda0,_pad151,0x151,0x154,,,,,,,,no attributed store into range; callees and other receivers not established,Code/BF2/Game/Objects/Game/SupplyObject.h:78
 dice::hfe::world::TargetObject,0x081c0120,_pad147,0x147,0x148,,,,,,,,no attributed store into range; callees and other receivers not established,Code/BF2/Game/Objects/Game/TargetObject.h:70

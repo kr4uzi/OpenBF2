@@ -1,8 +1,10 @@
 """Layout inference must be rejected when independent i386 evidence disagrees."""
 
 import unittest
+from pathlib import Path
 
-from constructor_layouts import augment, derive, representation
+from constructor_layouts import augment, derive, representation, SPECS
+from constructor_defaults import header_members
 from constructor_stores import parse_listing
 
 
@@ -16,6 +18,145 @@ class AccessorImage:
 
 
 class ConstructorLayoutTest(unittest.TestCase):
+    def test_culler_aggregate_anchor_requires_its_original_call_target(self):
+        cls = "dice::hfe::world::BinTreeCuller"
+        fields = [dict(field("m_queryFrustum", "Frustum"), offset=0x50)]
+        class Image:
+            target = 0x82b1b40
+            receiver = "4(%esp)"
+            def name(self, address, mangled=False):
+                return None
+            def instructions(self, address):
+                self.asserted_address = address
+                return parse_listing("100: movl " + self.receiver + ", %eax\n"
+                    "104: addl $0x50, %eax\n108: movl %eax, (%esp)\n"
+                    f"830467e: calll 0x{self.target:x}\n8304683: retl")
+        image = Image()
+        mapped, _ = augment({cls: fields}, image)
+        self.assertEqual(mapped[cls], fields)
+        self.assertEqual(image.asserted_address, 0x8304610)
+        image.target = 0x1000
+        mapped, _ = augment({cls: fields}, image)
+        self.assertIsNone(mapped[cls][0]["offset"])
+        image.target = 0x82b1b40
+        image.receiver = "8(%esp)"
+        mapped, _ = augment({cls: fields}, image)
+        self.assertIsNone(mapped[cls][0]["offset"])
+
+    def test_compact_culler_comments_require_the_exact_original_access(self):
+        bodies = {
+            0x831e6c0: "100: movl 4(%esp), %eax\n831e6d5: movl 0xd0(%eax), %edx\n831e718: movl %edx, 0x2c(%eax)\n831e71b: retl",
+            0x8305b30: "100: movl 4(%esp), %eax\n8305b56: movl %edx, 0x240(%eax)\n8305b5c: retl",
+        }
+        class Image:
+            def instructions(self, address):
+                return parse_listing(bodies[address])
+        cases = (("QuadTreeCuller", "m_queryFrustum", 0x2c),
+                 ("QuadTreeCuller", "m_root", 0xd0),
+                 ("BinTreeCuller", "m_directionOut", 0x240))
+        for short, name, offset in cases:
+            cls = "dice::hfe::world::" + short
+            fields = [dict(field(name, "Thing*"), offset=offset)]
+            mapped, _ = augment({cls: fields}, Image())
+            self.assertEqual(mapped[cls][0]["offset"], offset)
+            mapped, reports = augment({cls: [dict(fields[0], offset=offset+4)]}, Image())
+            self.assertIsNone(mapped[cls][0]["offset"])
+            self.assertIn("comment offset", reports[cls])
+            # A similarly named foreign or nested class receives no new policy.
+            for foreign in ("other::"+short, "dice::hfe::world::Other::"+short):
+                mapped, reports = augment({foreign: fields}, Image())
+                self.assertEqual(mapped[foreign], fields)
+                self.assertNotIn(foreign, reports)
+        cls = "dice::hfe::world::QuadTreeCuller"
+        fields = [dict(field("m_queryFrustum", "Thing*"), offset=0x2c)]
+        for wrong in ("831e718: movl %edx, 0x2c(%ecx)",
+                      "831e718: movb %dl, 0x2c(%eax)",
+                      "831e719: movl %edx, 0x2c(%eax)"):
+            original = bodies[0x831e6c0]
+            bodies[0x831e6c0] = original.replace("831e718: movl %edx, 0x2c(%eax)", wrong)
+            mapped, _ = augment({cls: fields}, Image())
+            self.assertIsNone(mapped[cls][0]["offset"])
+            bodies[0x831e6c0] = original
+        mapped, _ = augment({cls: [dict(field("unproved", "int"), offset=0x10)]}, Image())
+        self.assertIsNone(mapped[cls][0]["offset"])
+
+    def test_effect_depot_and_artillery_blocks_require_original_anchors(self):
+        root = Path(__file__).resolve().parents[2] / "Code/BF2/Game/Objects"
+        blocks = {
+            "AirDraftEffectBundle": ("Fx/AirDraftEffectBundle.h", "m_material", 0x14c, "m_expiryFrame", 0x1b4),
+            "WheelEffectBundle": ("Fx/WheelEffectBundle.h", "m_material", 0x144, "m_expiryFrame", 0x1a4),
+            "SupplyDepot": ("Game/SupplyDepot.h", "m_depotTemplate", 0x138, "m_lastUpdate", 0x188),
+            "ArtilleryHandler": ("Game/ArtilleryHandler.h", "m_fireAtTick", 0x1c, "m_fireDelayTicks", 0x28),
+        }
+        offsets = {0x81f4bb0: (0x14c,), 0x8215c00: (0x144,),
+                   0x81baa60: (0x138,), 0x81ba670: (0x188,), 0x816dc00: (0x1c, 0x28)}
+        class Image:
+            wrong = False
+            def instructions(self, address):
+                shift = 4 if self.wrong else 0
+                return parse_listing("100: movl 4(%esp), %eax\n" + "\n".join(
+                    f"{0x104 + n*4:x}: movl 0x{off + shift:x}(%eax), %edx"
+                    for n, off in enumerate(offsets[address])) + "\n110: retl")
+        for name, (path, first, first_offset, last, last_offset) in blocks.items():
+            cls = "dice::hfe::world::" + name
+            fields = header_members((root / path).read_text(), all_records=True)[name]
+            mapped, reports = augment({cls: fields}, Image())
+            self.assertTrue(reports.get(cls, "").startswith("validated"), name)
+            by_name = {f["name"]: f for f in mapped[cls]}
+            self.assertEqual((by_name[first]["offset"], by_name[last]["offset"]),
+                             (first_offset, last_offset))
+            image = Image()
+            image.wrong = True
+            mapped, reports = augment({cls: fields}, image)
+            self.assertTrue(all(f["offset"] is None for f in mapped[cls]))
+            self.assertIn("accessor", reports[cls])
+            foreign = "dice::hfe::world::Other::" + name
+            mapped, reports = augment({foreign: fields}, Image())
+            self.assertEqual(mapped[foreign], fields)
+            self.assertNotIn(foreign, reports)
+            self.assertIsNone(derive(fields[:-1], *SPECS[name], image=Image())[0])
+        # Only this attested one-pointer owner is mapped; arbitrary deleters
+        # or unrelated smart-pointer types never inherit its original width.
+        self.assertEqual(representation("std::unique_ptr<ObjectSoundNodeFixed>"), (4, 4))
+        self.assertIsNone(representation("std::unique_ptr<ObjectSoundNodeFixed, OtherDeleter>"))
+        self.assertIsNone(representation("std::unique_ptr<Other>"))
+
+    def test_help_and_weapon_records_require_their_own_enclosing_offsets(self):
+        records = {
+            "HelpHudInfo": ("helpStringKey helpSoundKey altHelpStringKey altHelpSoundKey "
+                "closeToHelpStringKeyNeutral closeToHelpStringKeyFriendly closeToHelpStringKeyEnemy "
+                "closeToHelpSoundKeyNeutral closeToHelpSoundKeyFriendly closeToHelpSoundKeyEnemy "
+                "lowArmorHelpStringKey lowArmorHelpSoundKey lowAmmoHelpStringKey lowAmmoHelpSoundKey").split(),
+            "WeaponHudIcons": ("weaponIcon altWeaponIcon specialAbilityIcon selectIcon crosshairIcon "
+                "altCrosshairIcon ammoBarFrontIcon ammoBarBackIcon clipIcon ammoIcon").split(),
+        }
+        class Image:
+            wrong = False
+            def instructions(self, address):
+                offsets = {0x8226b10: (0x20, 0x34), 0x822f8f0: (0x60,),
+                           0x8230740: (0x24,)}[address]
+                shift = 4 if self.wrong else 0
+                return parse_listing("100: movl 4(%esp), %eax\n" + "\n".join(
+                    f"{0x104 + n*4:x}: movl 0x{off + shift:x}(%eax), %edx"
+                    for n, off in enumerate(offsets)) + "\n110: retl")
+        for name, names in records.items():
+            cls = "dice::hfe::world::" + name
+            fields = [field(n, "std::string") for n in names]
+            image = Image()
+            mapped, reports = augment({cls: fields}, image)
+            self.assertTrue(reports.get(cls, "").startswith("validated"))
+            self.assertEqual([f["offset"] for f in mapped[cls]], list(range(0, len(names)*4, 4)))
+            image.wrong = True
+            mapped, reports = augment({cls: fields}, image)
+            self.assertTrue(all(f["offset"] is None for f in mapped[cls]))
+            self.assertIn("accessor", reports[cls])
+            # A similarly named foreign record receives no layout evidence.
+            for foreign in ("other::" + name, "dice::hfe::world::Other::" + name):
+                mapped, reports = augment({foreign: fields}, Image())
+                self.assertEqual(mapped[foreign], fields)
+                self.assertNotIn(foreign, reports)
+            self.assertIsNone(derive(fields[:-1], 0, len(names)*4)[0])
+
     def test_camera_presentation_block_includes_the_owned_vector(self):
         cls = "dice::hfe::world::Camera"
         fields = [field("_words2B4", "unsigned int", 0x2b4, "[3]"),

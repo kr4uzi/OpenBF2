@@ -9,6 +9,17 @@ from constructor_stores import parse_listing
 
 
 class SourceDefaultsTest(unittest.TestCase):
+    def test_nested_forward_declarations_do_not_allocate_member_storage(self):
+        fields = header_members("""class XTemplate {
+            struct Node;
+            class Helper;
+            enum Kind : unsigned int;
+            struct Node* node;
+            int value;
+        };""")["XTemplate"]
+        self.assertEqual([(f["name"], f["type"]) for f in fields],
+                         [("node", "struct Node*"), ("value", "int")])
+
     def test_pointer_to_output_vector_is_one_member_not_embedded_stl_words(self):
         field = dict(name="out", type="std::vector<Thing*>", offset=0x238,
                      array="", init=None, file="fixture.h", line=1)
@@ -27,6 +38,42 @@ class SourceDefaultsTest(unittest.TestCase):
         field = next(f for f in fields if f["name"] == "m_queryAllVisible")
         self.assertEqual((field["offset"], field["type"]), (0x23c, "std::vector<IObject*>*"))
         self.assertEqual(subfields([field]), [field])
+
+    def test_compact_cullers_map_original_offsets_without_native_declaration_order(self):
+        root = Path(__file__).resolve().parents[2] / "Code/BF2/Scene/Object"
+        expected = {
+            "QuadTreeCuller": {"m_refCount": 4, "m_numberOfObjects": 8,
+                "m_insertingObject": 0x14, "m_queryOrigin": 0x18, "m_queryRadius": 0x1c,
+                "m_queryOut": 0x20, "m_queryPredicator": 0x28, "m_queryGeneration": 0xd4,
+                "m_root": 0xd0, "m_queryAllVisible": 0x24, "m_queryFrustum": 0x2c,
+                "m_queryPlanes": 0x30, "m_queryPlaneCount": 0x90,
+                "m_directionNormalized": 0xac, "m_horizontalHalfLength": 0xc8,
+                "m_directionOut": 0xcc},
+            "BinTreeCuller": {"m_refCount": 4, "m_root": 8, "m_locked": 0xa44,
+                "m_queryPredicator": 0xc, "m_queryFrustum": 0x50, "m_direction": 0x34,
+                "m_directionOverLengthSquared": 0x40, "m_directionOut": 0x240},
+        }
+        for cls, offsets in expected.items():
+            fields = {f["name"]: f for f in header_members((root / (cls + ".h")).read_text(),
+                                                        all_records=True)[cls]}
+            self.assertEqual({name: fields[name]["offset"] for name in offsets}, offsets)
+        fields = header_members((root / "QuadTreeCuller.h").read_text(), all_records=True)["QuadTreeCuller"]
+        # Native Vec3 helpers represent original Vec2s; assigning their native
+        # declaration order would map the unused Y component onto a real X/Z lane.
+        for name in ("m_horizontalCentre", "m_horizontalDirectionNormalized", "m_initialized"):
+            self.assertIsNone(next(f["offset"] for f in fields if f["name"] == name))
+
+    def test_culler_aggregate_arguments_keep_their_interior_consumer_obligations(self):
+        for cls, member, typ, offset, array, end in (
+                ("QuadTreeCuller", "m_queryPlanes", "Plane3", 0x30, "[6]", 0x90),
+                ("BinTreeCuller", "m_queryFrustum", "Frustum", 0x50, "", 0x238)):
+            field = dict(name=member, type=typ, offset=offset, array=array,
+                         init=None, file="fixture.h", line=1)
+            rows = opaque_range_rows("dice::hfe::world::" + cls, dict(address=0x100), [field], [])
+            self.assertEqual([(r["range_start"], r["range_end"]) for r in rows],
+                             [(hex(offset), hex(end))])
+            # A similarly named member in an unrelated class is not an aggregate proof.
+            self.assertEqual(opaque_range_rows("Other", dict(address=0x100), [field], []), [])
 
     def test_unknown_hud_byte_keeps_an_opaque_consumer_boundary(self):
         field = dict(name="unknownBool", type="bool", offset=0x23, array="",

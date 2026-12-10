@@ -718,8 +718,10 @@ void particleLifecycle(Services& services)
         {
             const PlayerControlObjectNetworkable::Record& record = baseline.m_records[slot];
             check(record.weaponIndex[0] == 0 && record.weaponIndex[1] == 0 &&
-                  record.weaponIndex[2] == 0 && !record.isDucking,
-                  "each seat record has defined comparison fields before the first snapshot");
+                  record.weaponIndex[2] == 0,
+                  "each seat record has defined weapon indices before the first snapshot");
+            check(!record.isDucking,
+                  "each seat record has a defined ducking byte before the first snapshot");
         }
         unsigned int mask = 0;
         baseline.updateStateMask(&mask);

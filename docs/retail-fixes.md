@@ -940,7 +940,7 @@ Each entry is a heading that names the fix, followed by these fields:
   server path each transmitted field uses the refreshed current record.
   `Player::updateStateMask` copies the six commander-tool fields into that record
   for every player (ELF `0x080EE1CA..0x080EE35A`). Under bit `0x4000000`,
-  `getNetUpdate` sends three one-bit flags (`0x080EF144`, `0x080EF193`,
+  `getNetUpdate` sends, among the group's fields, three one-bit flags (`0x080EF144`, `0x080EF193`,
   `0x080EF1E2`) and three armor values clamped to [0,1] in eight bits
   (`0x080EF235`, `0x080EF2C6`, `0x080EF357`). For a non-commander these now
   arrive as zero bits instead of allocation-derived values. Zero is a valid

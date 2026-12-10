@@ -253,6 +253,41 @@ variants); a consumer of a pointed-to template keeps the template's entries. Dis
 also uses a symbol-proven single-allocation factory when the concrete leaf has no
 out-of-line constructor. Its returned allocation, base-constructor calls and own
 stores supply the chain; factory arguments never stand in for that allocation.
+Nested class/struct forward declarations do not allocate member storage. Exact
+duplicate complete-receiver rows are emitted once; their full constructor set,
+member, offset, reader and source evidence must all agree. Deduplication proves
+no new initialization. The named SGI C-string constructor
+`_ZNSsC1EPKcRKSaIcE@plt` (or C2) establishes only its proven receiver's four-byte
+string representation on return. Conditional calls remain conditional, and neither
+unknown calls nor `assign` receive that summary. No literal pointer or empty-string
+value is inferred from it.
+
+The same string-construction attribution is corroborated in both Windows images
+by calls to the imported `std::basic_string<char>` C-string constructor. The
+following constructor calls precede the affected method/destructor reads; offsets
+in the member column are ELF offsets, not Windows STL layouts.
+
+| Members | ELF constructor calls | BF2.exe calls | Dedicated PE calls |
+| --- | --- | --- | --- |
+| FreeCamera vehicle icon `+0x160`, sound filter `+0x20C` | `0x081E1899` / `0x081E1A36`, `0x081E1D2E` / `0x081E1ED6` | `0x0063EF6C` / `0x0063F0AB` | `0x005F58AC` / `0x005F59EB` |
+| OverheadCamera strings `+0x158`, `+0x208` | `0x081E7DB1` / `0x081E7F1D`, `0x081E8097` / `0x081E81FB` | `0x00626A14` / `0x00626B4B` | `0x005F69D4` / `0x005F6B0B` |
+| DestroyableWindowsBundleTemplate effect name `+0x198` | `0x08175AE8`, `0x08175C48` | `0x005F1EAD` | `0x0058FBAD` |
+| RemoteControlledObjectTemplate UAV name `+0x188` | `0x081A415D`, `0x081A41FD` | `0x0060086A` | `0x0059F5DA` |
+| TriggerableTarget name `+0x148` | `0x081C6575`, `0x081C6911` | `0x00546A23` | `0x005442C3` |
+
+`CollisionMesh` uses its template-taking constructor on the inspected allocation
+paths: ELF `0x0839976F`, BF2.exe `0x006FC22D` / `0x0061D008`, dedicated PE
+`0x006B02DD`. Its six logical fields are written at ELF `0x0839DEA4..0x0839DEBD`
+and `0x0839DEF4..0x0839DF0D`, client `0x006E9E09..0x006E9E1D`, and dedicated
+`0x006C06D9..0x006C06ED`. The unused ELF default constructors have no incoming
+code transfers and their address words occur only in `.symtab`; the dedicated
+default also has no incoming transfer or address word, and the client emits no
+default constructor for this table. Neither PE has an export directory, and the
+ELF defaults are not dynamic symbols. Only this pinned image and exact four-entry
+ELF constructor inventory use the narrower allocation receiver set. A different
+image, missing/extra constructor or absent required store retains the candidate.
+The padding ranges remain open; this allocation proof supplies no bytes there.
+
 For standalone `VehicleHudInfo`, declaration order is checked against the enclosing
 template's accessors with the explicitly attested record adjustment of `+0x18`.
 An incorrect adjustment rejects the layout just like an incorrect direct offset.
@@ -324,6 +359,74 @@ pointer at `0x083054F5` before either walker tail dispatch (`0x08305517` /
 those same walkers. These two reads are resolved by that entry ordering, not by
 automatic constructor coverage. The duplicate traversal word at `+0x240` is
 represented once by `m_traversalChild`; it is unrelated to this pointer.
+
+Culler scratch offsets describe the original images, independently of the compact
+native declarations. QuadTreeCuller constructors (`0x0831D0E0` / `0x0831D1C0`,
+client `0x0072A480`, dedicated `0x006E8F20`) clear the six plane normals but leave
+each fourth coefficient untouched. The bounded fill covers three lanes at stride
+16, never the holes. Both the complete plane array and BinTreeCuller's embedded
+Frustum remain explicit interior/callee-consumer obligations. Their original extents
+are `0x60` and `0x1E8` (Frustum's last word is `+0x1E4`, stored at
+`0x082B1C9E`); no native `sizeof` is used. The native horizontal Vec3
+helpers model original Vec2 X/Z lanes and have no declaration-order mapping.
+BinTreeCuller's line output pointer shares original `+0x240` with traversal scratch;
+the native fields hold separate storage. These aliases do not establish constructor
+defaults. Frustum-query stores precede dispatch in all three images: ELF
+`0x083054EC` / `0x083054F5`, client `0x0072CC21` / `0x0072CC16`, dedicated
+`0x006EB5D1` / `0x006EB5C6`.
+Each currently mapped culler offset comment is checked against its exact ELF
+instruction and receiver in `constructor_layouts.py`. A wrong offset, access
+width, instruction address, receiver or direct-call target removes that mapping;
+an additional comment without an anchor also remains unmapped. These checks do
+not infer native declaration order or prove aggregate interiors.
+
+Some previously inspected scalar questions deliberately remain in the generated
+opaque inventories:
+
+| Class | Questions | Prior writes established | Remaining obligation |
+|---|---:|---|---|
+| EffectBundleTemplate | 18 | ELF C2 `0x081FBA20`: stores `0x081FBA72`, `0x081FBA78`, `0x081FBAC3`, `0x081FBADA`, `0x081FBB27`, `0x081FBB2F`, `0x081FBB3D`; C1 `0x081FBBD2..0x081FBCA2`; client constructor `0x00643640`, dedicated `0x005FAF10` | Aggregate aliases and block copies |
+| SimpleObjectTemplate / EmitterTemplate | 5 | ELF `0x081F054A` writes `+0x160`; EmitterTemplate `0x081FF41A` / `0x081FF421` write `+0x161` / `+0x162`; client `0x00626080`, `0x006497A6` / `0x006497AC`; dedicated `0x005C55C0`, `0x00600CA6` / `0x00600CAC` | Aggregate consumers and derived-constructor coverage |
+| PlayerControlObjectTemplate | 1 | ELF `0x0819EA10` / `0x0819EA15` write `-1` to `+0x260`; client `0x005FBFA6`, dedicated `0x00598066` write Windows `+0x328` | Opaque-range consumers |
+
+These counts describe scalar prior-write findings, not removed inventory rows.
+
+ControlPoint's `+0x159..+0x15B` and `+0x172..+0x173` ranges remain unresolved.
+Its constructors skip them (ELF `0x0816E5E0` / `0x0816E6F0`, client `0x005EAA10`,
+dedicated `0x0058BD90`; Windows ranges `+0x171..+0x173` / `+0x18A..+0x18B`).
+The direct consumer inventory finds no reads; adjusted receivers and block-copy
+coverage are still needed before declaring those bytes unobservable.
+
+[`bf2/constructor-lifecycle-inspections.csv`](bf2/constructor-lifecycle-inspections.csv)
+is a manually inspected evidence table, separate from the generated inventories.
+Its 152 questions cover thirteen classes: 76 have constructor writes established
+(`a`), none establishes a new unwritten-read defect (`b`), and 76 remain open
+(`c`). Each row names the original ELF query and the three image findings or the
+specific missing evidence. The table is not an input to candidate elimination.
+An initialized scalar read does not discharge an opaque aggregate's other alias
+or block-copy obligations. A constructor store also does not validate subsequent
+container indices.
+
+The independent i386 layout metadata maps HelpHudInfo, WeaponHudIcons,
+AirDraftEffectBundle, WheelEffectBundle, SupplyDepot and ArtilleryHandler by name.
+Constructor extents and direct instruction anchors reject disagreements; similarly
+named classes receive no mapping. HelpHudInfo's two three-string constructor loops
+are bounded separately (`0x08227468`, `0x08227488`), so neither covers the following
+string. Only AirDraftEffectBundle's attested sound-node owner maps the source
+`std::unique_ptr<ObjectSoundNodeFixed>` to the original single pointer. Other
+unique_ptr types and deleters remain unsupported. These metadata changes establish
+original offsets and initialization coverage, not new engine defaults.
+
+The unresolved findings include the HUD records' dedicated-PE identity (their
+registration/property strings were not found), PlayerScoreData's independent
+Windows constructor identity, SupplyObject's client quantity initialization order,
+SupplyDepot's client timer and ammo-flag ordering, GenericFireArmTemplate's
+weapon-class setter/read ordering, and skipped padding/unused ranges. Absence of
+a searched string is not a proof that a body or consumer is absent. The HUD
+strings are constructed empty in the ELF and client; those two images alone do
+not settle the three-image question. BspBuilder's mode arms both write its four
+selected split parameters before build dispatch; the automatic unknown-call
+refusal remains conservative around its external math calls.
 
 `python3 tools/tracks/constructor_network.py --binary "$BF2_ELF"` generates
 [`bf2/constructor-network-state.csv`](bf2/constructor-network-state.csv), with

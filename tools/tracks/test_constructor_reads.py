@@ -13,6 +13,102 @@ from constructor_stores import extract, parse_listing
 
 
 class ConstructorReadsTest(unittest.TestCase):
+    def test_collision_factory_receiver_excludes_only_the_inspected_unused_overload(self):
+        cls = "dice::hfe::world::CollisionMesh"
+        class Image:
+            data = b"fixture"
+            symbols = [dict(function=True, address=a, name="_ZN1XC1E" + ("v" if a < 0x839de80 else "Pi"),
+                            demangled=cls + "::CollisionMesh(" + ("" if a < 0x839de80 else "int*") + ")")
+                       for a in (0x839dc60, 0x839dd70, 0x839de80, 0x839ded0)]
+            def name(self, address, mangled=False): return ""
+            def instructions(self, address):
+                if address < 0x839de80:
+                    return parse_listing(f"{address:x}: retl")
+                return parse_listing(f"{address:x}: movl 4(%esp), %eax\n{address+4:x}: movl $0, 0x14(%eax)\n{address+8:x}: retl")
+        image = Image()
+        body = parse_listing("100: movl 4(%esp), %eax\n104: movl 0x14(%eax), %eax\n108: retl")
+        method = (dict(address=0x100, demangled=cls + "::read()"), body, extract(body, include_reads=True))
+        def candidates():
+            contexts = reader_contexts(image, cls, [], {}, {})
+            return candidate_rows(cls, dict(address=0x839dc60),
+                                  [dict(member="geometry", offset=0x14, source="fixture.h:1")], [],
+                                  [method], contexts)
+        # An unverified image never inherits this allocation proof.
+        self.assertEqual(len(candidates()), 1)
+        with patch("constructor_reads.ELF_SHA256", hashlib.sha256(image.data).hexdigest()):
+            self.assertEqual(candidates(), [])
+            original = image.instructions
+            image.instructions = lambda a: parse_listing(f"{a:x}: retl") if a == 0x839de80 else original(a)
+            self.assertEqual(len(candidates()), 1)
+            image.instructions = original
+            # A changed constructor inventory invalidates the closed set.
+            image.symbols = image.symbols + [dict(function=True, address=0x200, name="_ZN1XC1Ei",
+                                                 demangled=cls + "::CollisionMesh(int)")]
+            self.assertEqual(len(candidates()), 1)
+            image.symbols = image.symbols[1:-1]
+            self.assertEqual(len(candidates()), 1)
+
+    def test_named_sgi_string_constructor_initializes_only_its_proven_receiver(self):
+        class Image:
+            def name(self, address, mangled=False): return ""
+            def instructions(self, address):
+                if address != 0x100:
+                    raise ValueError("external body")
+                return parse_listing(self.listing)
+        image = Image()
+        image.listing = """100: movl 4(%esp), %ebx
+104: leal 0x10(%ebx), %eax
+108: movl %eax, (%esp)
+10c: calll 0x900 <_ZNSsC1EPKcRKSaIcE@plt>
+110: retl"""
+        fields = [dict(member="text", offset=0x10, source="fixture.h:1"),
+                  dict(member="next", offset=0x14, source="fixture.h:2")]
+        body = parse_listing("200: movl 4(%esp), %eax\n204: movl 0x10(%eax), %edx\n208: movl 0x14(%eax), %eax\n20c: retl")
+        method = (dict(address=0x200, demangled="X::read()"), body, extract(body, include_reads=True))
+        def candidates():
+            return candidate_rows("X", dict(address=0x100), fields,
+                                  constructor_effects(image, 0x100), [method])
+        self.assertEqual([r["member"] for r in candidates()], ["next"])
+        baseline = image.listing
+        for before, after in (("leal 0x10(%ebx), %eax", "movl 8(%esp), %eax"),
+                              ("_ZNSsC1EPKcRKSaIcE@plt", "_ZNSs6assignEPKc@plt"),
+                              ("_ZNSsC1EPKcRKSaIcE@plt", "unknown")):
+            image.listing = baseline.replace(before, after)
+            self.assertEqual([r["member"] for r in candidates()], ["text", "next"])
+        image.listing = baseline.replace("104:", "102: testl %ebx, %ebx\n103: je 0x110\n104:")
+        self.assertEqual([r["member"] for r in candidates()], ["text", "next"])
+
+    def test_overloads_do_not_duplicate_the_same_complete_receiver_query(self):
+        class Image:
+            data = b"fixture"
+            symbols = [dict(function=True, address=0x100, name="_ZN1XC1Ev", demangled="X::X()"),
+                       dict(function=True, address=0x200, name="_ZN1XC1Ei", demangled="X::X(int)"),
+                       dict(function=True, address=0x300, name="_ZN1X4readEv", demangled="X::read()")]
+            def name(self, address, mangled=False): return ""
+            def instructions(self, address):
+                return parse_listing("300: movl 4(%esp), %eax\n304: movl 0x10(%eax), %eax\n308: retl"
+                                     if address == 0x300 else f"{address:x}: retl")
+        with tempfile.TemporaryDirectory() as directory:
+            table = Path(directory) / "fields.csv"
+            table.write_text("class,constructor,member,offset,source\nX,0x100,value,0x10,fixture.h:1\nX,0x200,value,0x10,fixture.h:1\n")
+            with patch("constructor_reads.ELF_SHA256", hashlib.sha256(Image.data).hexdigest()), \
+                 patch("constructor_reads.template_receivers", return_value=({}, {})), \
+                 patch("constructor_reads.classes", return_value={}), \
+                 patch("constructor_reads.load_listing"), \
+                 patch("constructor_reads.ROOT", Path(directory)):
+                opaque = Path(directory) / "docs/tracks/bf2/constructor-opaque-ranges.csv"
+                opaque.parent.mkdir(parents=True)
+                opaque.write_text("class_name,constructor,range_start,range_end,member,source\n")
+                rows = list(csv.DictReader(io.StringIO(generate(Image(), [table]))))
+                self.assertEqual(len(rows), 1)
+                self.assertEqual(rows[0]["constructor"], "0x00000100; 0x00000200")
+                # Distinct offset evidence must remain distinct, even at the same read.
+                with table.open("a") as stream:
+                    stream.write("X,0x200,other,0x10,fixture.h:2\n")
+                rows = list(csv.DictReader(io.StringIO(generate(Image(), [table]))))
+                self.assertEqual({r["member"] for r in rows}, {"value", "other"})
+                self.assertEqual(len(rows), 2)
+
     def test_bulk_listing_preserves_disassembler_options_bytes_and_prefix_addresses(self):
         listing = """00000100 <Ctor>:
  100: 8b 44 24 04 mov 4(%esp),%esi
