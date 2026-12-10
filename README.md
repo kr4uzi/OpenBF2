@@ -24,7 +24,8 @@ this way is too slow for the tens of thousands of functions that remain.
 From here on the aim is a matching reconstruction: source that the original toolchains compile
 to the same bytes as the shipped programs.
 
-- Linux dedicated server and bot library: GCC 4.2.4 (Ubuntu 8.04), 32-bit x86.
+- Linux dedicated server and bot library: GCC 3.3.6 (Ubuntu package 3.3.6-15ubuntu4) for nearly all
+  files and GCC 4.2.4 (Ubuntu 8.04) for a few, 32-bit x86.
 - Windows client, dedicated server and libraries: Microsoft Visual C++ .NET 2003 (compiler 13.10).
 
 A function counts as done when its compiled bytes equal the original's. The comparison is
