@@ -100,8 +100,8 @@ const Token& Token::operator[](unsigned int count) const
     return tokenizer->m_tokens[target];
 }
 
-// PE 0x100767C0 (the token in ECX, the result in EDX:EAX) / ELF 0x84398D0. getIntNumber's sign rule,
-// Windows converts with _atoi64; Linux emits the original missing-conversion diagnostic.
+// PE 0x100767C0 (the token in ECX, the result in EDX:EAX) / ELF 0x84398D0. Uses getIntNumber's sign rule.
+// The renderer converts with _atoi64; the dedicated ELF reports missing conversion support.
 long long Tokenizer::getInt64Number(Token& token)
 {
     std::string number(token.text.c_str());
@@ -111,11 +111,11 @@ long long Tokenizer::getInt64Number(Token& token)
         number += token.text.c_str();
         ++token;
     }
-#if defined(_WIN32)
+#if !DEDICATED || defined(_WIN32)
     return _atoi64(number.c_str());
 #else
     // [PLATFORM] ELF 0x0843996F reports the unimplemented conversion after consuming tokens.
-    Debug(DebugTypeError, "IO/Tokenizer.cpp", 373, "") << "we need atoi64 or similar";
+    Debug(DebugTypeError, "IO/Tokenizer.cpp", 373, "") << "64-bit token conversion is unavailable in this image";
     return 0;
 #endif
 }

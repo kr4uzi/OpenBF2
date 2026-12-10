@@ -28,6 +28,7 @@
 #include "../BF2/IO/Stream/IStream.h"
 #include "../BF2/IO/Input/PlayerInput.h"
 #include "../BF2/IO/Network/NetworkManager.h"
+#include "../BF2/IO/Network/NetworkStats.h"
 #include "../BF2/Scene/Object/PlayerManager.h"
 #include "../BF2/Scene/Object/ObjectManager.h"
 #include "../BF2/Scene/Object/BinTreeCuller.h"
@@ -38,10 +39,12 @@
 #include "../BF2/AI/AIInterface/BFKnowledge/KitTemplate.h"
 #include "../BF2/Game/MapList.h"
 #include <algorithm>
+#include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <map>
+#include <functional>
 
 namespace dice { namespace hfe {
 extern ClassManager* classManager;
@@ -80,6 +83,34 @@ std::string invoke(ConsoleObject* command, std::initializer_list<std::string> ar
     std::vector<std::string> args(arguments);
     return command->execute(args.data(), static_cast<int>(args.size()));
 }
+struct ArgumentMutation : ConsoleObjectBaseImpl
+{
+    static void string(ConsoleObject* command, unsigned index, const std::string& value)
+    {
+        auto* binding = static_cast<ConsoleObjectBaseImpl*>(command);
+        const auto arguments = &ArgumentMutation::m_args;
+        *((binding->*arguments)[index]) = value;
+    }
+};
+struct ServerSelectorSettings : SettingsRepostitory
+{
+    ConsoleObject* binding = nullptr;
+    int queries = 0;
+    bool enabled = true;
+    const bool& boolGet(const std::string& name, const bool& fallback) override
+    {
+        if (name != "GSIsServer") return SettingsRepostitory::boolGet(name, fallback);
+        ++queries;
+        ArgumentMutation::string(binding, 0, "replaced object name");
+        return enabled;
+    }
+};
+struct ObjectNameProbe : world::ObjectTemplateManager
+{
+    mutable std::string name;
+    world::IObjectTemplate* getTemplate(const std::string& value) const override
+    { name = value; return nullptr; }
+};
 struct MemoryStream : io::INonlinearStream
 {
     std::string text;
@@ -173,8 +204,9 @@ struct Logic : GameLogic
 #undef UNUSED_SLOT
     int calls = 0, team = -1, kit = -1;
     std::string kitName, soldierName;
+    std::function<void()> onKit;
     void setKit(int t, int k, const std::string& name, const std::string& soldier) override
-    { ++calls; team = t; kit = k; kitName = name; soldierName = soldier; }
+    { if (onKit) onKit(); ++calls; team = t; kit = k; kitName = name; soldierName = soldier; }
     void voice(VoiceMessages* value) { m_voiceMessages = value; }
     void roundState(int status, int phase) { m_gameStatus = status; m_beginRoundState = phase; }
     int resets = 0;
@@ -218,6 +250,7 @@ struct Players : world::PlayerManager
     world::IPlayer* lookup = nullptr;
     world::IPlayer* getPlayerFromId(int) override { return lookup; }
     int creates = 0;
+    std::function<void()> onCreate;
     std::list<world::IPlayer*> members;
     int memberReads = 0, memberTeam = -1, memberSquad = -1;
     const std::list<world::IPlayer*>& getPlayersInSquad(int team, int squad) override
@@ -225,12 +258,53 @@ struct Players : world::PlayerManager
     world::IPlayer* getLocalHumanPlayer() override { return local; }
     world::IPlayer* createPlayer(const std::string& type, const std::string& name, int id) override
     {
+        if (onCreate) onCreate();
         check(type == "Player" && name == "Console Player" && id == -1, "Player.create forwards both strings and automatic ID");
         ++creates;
         return player;
     }
     world::IPlayer* getActivePlayer() const override { return player; }
 };
+
+// [TEMP] Seed only telemetry samples; updateServerStats itself is the production body.
+struct Stats : io::BasicNetworkStats
+{
+    void samples(float a, float b, float c)
+    { m_streamManagerReadBits = m_streamManagerWriteBits = {a, b, c}; }
+};
+
+static void networkStatsPrecision()
+{
+    check(world::playerManager->getPlayers().empty(), "telemetry fixture has no connection-status queries");
+    Stats stats;
+    const auto bits = [](float value) { unsigned result; std::memcpy(&result, &value, 4); return result; };
+    // BF2.exe 0x6BAF50..0x6BB03F: PC24 divide then multiply. Dedicated PE uses PC53;
+    // ELF 0x847181E..0x84718CF retains extended totals and multiplies before dividing.
+    stats.samples(1, 2, 4);
+    stats.updateServerStats();
+#if !DEDICATED
+    check(bits(stats.getStreamManagerReadPercent()[0]) == 0x4164924au
+              && bits(stats.getStreamManagerWritePercent()[0]) == 0x4164924au,
+          "client network percentage rounds the division to binary32");
+#else
+    check(bits(stats.getStreamManagerReadPercent()[0]) == 0x41649249u
+              && bits(stats.getStreamManagerWritePercent()[0]) == 0x41649249u,
+          "dedicated network percentage retains the division precision");
+#endif
+    // The tiny third sample changes the extended total but is lost at PC24 and PC53.
+    // Together these two inputs distinguish all three precision policies by output bits.
+    stats.samples(700003, 348573, std::ldexp(1.0f, -37));
+    stats.updateServerStats();
+#if !DEDICATED || defined(_WIN32)
+    check(bits(stats.getStreamManagerReadPercent()[0]) == 0x428583d6u
+              && bits(stats.getStreamManagerWritePercent()[0]) == 0x428583d6u,
+          "PE network percentage preserves its midpoint rounding");
+#else
+    check(bits(stats.getStreamManagerReadPercent()[0]) == 0x428583d5u
+              && bits(stats.getStreamManagerWritePercent()[0]) == 0x428583d5u,
+          "ELF network percentage retains the tiny third sample");
+#endif
+}
 
 struct Server : GameServer
 {
@@ -240,8 +314,11 @@ struct Server : GameServer
     void makeMeCommander() override { squadCalls = {2}; }
     void popNextCommanderApplicant(int id) override { squadCalls = {3, id}; }
     mutable int interfaceQueries = 0;
+    std::function<void()> onQuery;
+    std::string kickId;
     void* queryInterface(unsigned iid) const override
-    { ++interfaceQueries; return GameServer::queryInterface(iid); }
+    { ++interfaceQueries; if (onQuery) onQuery(); return GameServer::queryInterface(iid); }
+    std::string consoleKickPlayer(const std::string& id) override { kickId = id; return "kicked"; }
     // Constructor/reset broadcasts are consumed here; this fixture has no network peers.
     void sendGameEventToAllPlaying(GameEvent* event) override { delete event; }
     void sendGameEventToAllConnected(GameEvent* event) override { delete event; }
@@ -435,6 +512,7 @@ extern "C" int bf2ConsoleCommandsMain(int, char**)
     Files* files = new Files;
     io::fileManager = files;
     mainConsoleObjects->registerConsoleObjects(gameLogicConsoleObjects());
+    mainConsoleObjects->registerConsoleObjects(consoleBindingList("hfe.gameLogic.adminBanList"));
     mainConsoleObjects->registerConsoleObjects(moduleGameConsoleObjects());
     mainConsoleObjects->registerConsoleObjects(serverSettingsConsoleObjects());
     mainConsoleObjects->registerConsoleObjects(world::objectManagerConsoleObjects());
@@ -649,6 +727,16 @@ extern "C" int bf2ConsoleCommandsMain(int, char**)
         check(logic->kit == 13, "invalid/empty kit overwrites prior converted value");
     }
     int calls = logic->calls;
+    // ELF 0x853D040: both strings are owned before the virtual setter can reuse input storage.
+    logic->onKit = [setKit] {
+        ArgumentMutation::string(setKit, 2, "replaced kit");
+        ArgumentMutation::string(setKit, 3, "replaced soldier");
+    };
+    invoke(setKit, {"1", "Medic", "US_Medic", "us_light_soldier"});
+    check(logic->kitName == "US_Medic" && logic->soldierName == "us_light_soldier",
+          "setKit owns both names during receiver callbacks");
+    logic->onKit = {};
+    calls = logic->calls;
     invoke(setKit, {"1", "Medic"});
     check(logic->calls == calls, "setKit rejects wrong arity");
     check(!row("gameLogic", "messages.playRadioMessage")->isActive(), "missing voice-owner gate");
@@ -664,7 +752,12 @@ extern "C" int bf2ConsoleCommandsMain(int, char**)
     // ELF ConsoleClass435::getReturnValueAsString (0x087F62A0) publishes the created player through
     // world::operator<<(std::ostream&, const IPlayer*) (0x0831F920): its name, not its address.
     players->player->setName("Console Player");
+    players->onCreate = [] {
+        ArgumentMutation::string(row("player", "create"), 0, "replaced class");
+        ArgumentMutation::string(row("player", "create"), 1, "replaced player");
+    };
     check(invoke(row("player", "create"), {"Player", "Console Player"}) == "Console Player" && players->creates == 1, "Player.create publishes the player's name");
+    players->onCreate = {};
     invoke(row("player", "create"), {"Player"});
     check(players->creates == 1, "Player.create rejects wrong arity");
     check(line("player.moveTo 10/20/30") == "moved" && players->player->position.x == 10 && players->player->position.y == 20 && players->player->position.z == 30, "moveTo dispatches through concrete player's virtual");
@@ -724,6 +817,14 @@ extern "C" int bf2ConsoleCommandsMain(int, char**)
     gameEventRegistry = new GameEventRegistry;
     Server* squadGame = new Server;
     game = squadGame;
+    networkStatsPrecision();
+    // ELF 0x8555190 captures the ID before the server-interface query can reuse storage.
+    auto* kick = row("admin", "kickPlayer");
+    squadGame->onQuery = [kick] { ArgumentMutation::string(kick, 0, "replaced ID"); };
+    check(invoke(kick, {"17"}) == "kicked" && squadGame->kickId == "17",
+          "kickPlayer owns its ID across server-interface selection");
+    squadGame->onQuery = {};
+    squadGame->interfaceQueries = 0;
     check(line("squadManager.joinSquad -3").empty() && squadGame->squadCalls == std::vector<int>({0, -3}), "join squad integer dispatch");
     check(line("squadManager.leaveSquad 8").empty() && squadGame->squadCalls == std::vector<int>({1, 8}), "leave squad integer dispatch");
     check(line("squadManager.makeMeCommander").empty() && squadGame->squadCalls == std::vector<int>({2}), "commander command dispatch");
@@ -827,6 +928,18 @@ extern "C" int bf2ConsoleCommandsMain(int, char**)
     ServerLogic* serverLogic = new ServerLogic;
     gameLogic = serverLogic;
     settings->boolSet("GSIsServer", true);
+    // ELF 0x853F850 / BF2.exe 0x43AB0B select the server again during execution,
+    // after capturing the object name. The real createObject exits on a missing template.
+    auto* savedSettings = settings;
+    auto* savedTemplates = world::objectTemplateManager;
+    auto* selectorSettings = new ServerSelectorSettings;
+    auto* objectNames = new ObjectNameProbe;
+    selectorSettings->binding = row("gameLogic", "createObject");
+    settings = selectorSettings; world::objectTemplateManager = objectNames;
+    check(invoke(selectorSettings->binding, {"missing object"}).empty()
+          && selectorSettings->queries == 1 && objectNames->name == "missing object",
+          "createObject repeats server selection after owning its input");
+    settings = savedSettings; world::objectTemplateManager = savedTemplates;
     for (const char* name : {"hitIndicationThreshold", "defaultTimeToNextAIWave", "timeToNextAIWave", "spawnObjectSpeed"})
         for (const char* value : {"-1.5", "0", "6.25"})
         {

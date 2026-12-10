@@ -19,8 +19,13 @@
 #include "../BF2/Game/Objects/Game/EntryPoint.h"
 #include "../BF2/Geom/IScaleable.h"
 #include "../BF2/IO/Console/Console.h"
+#include "../BF2/IO/SettingsManager.h"
 #include "../BF2/IO/File/FileManager.h"
 #include "../BF2/IO/Stream/MemStream.h"
+#include "../BF2/Sound/BfSound.h"
+#include "../BF2/Sound/NullSound.h"
+#include "../BF2/IO/Input/ControlMap.h"
+#include "../BF2/IO/Input/ControlMapManager.h"
 #if !DEDICATED
 #include "../BF2/Game/LocalProfileManager.h"
 #include "../BF2/Game/Main/BF2ClientSeams.h"
@@ -38,6 +43,9 @@
 #include "console_tool_allocations.h"
 
 namespace dice { namespace hfe { extern ClassManager* classManager; extern bool* debugOn;
+class BF2Engine;
+extern BF2Engine* bf2Engine;
+namespace io { extern IBase* controlMapManager; }
 #if !DEDICATED
 ConsoleObjectList& swiffHostConsoleObjects();
 #endif
@@ -474,6 +482,286 @@ static void entryDisplay(Objects* objects)
 #endif
 }
 
+static void settingsCommands()
+{
+    auto* savedManager = io::settingsManager;
+    auto* savedEvents = eventManager;
+    io::settingsManager = new io::SettingsManagerBase;
+    eventManager = nullptr;
+    for (const char* name : {"console_integer", "console_float", "console_unsigned",
+                             "console_string", "console_boolean"})
+        io::settingsManager->m_registeredVars.insert(name);
+    verify(call("SettingsManager", "intSet", {"unregistered", "42"}) == "0"
+           && !settings->intExists("unregistered"), "unregistered integer write is refused");
+    verify(call("SettingsManager", "intSet", {"console_integer", "-7"}) == "1"
+           && call("SettingsManager", "intGet", {"console_integer"}) == "-7",
+           "registered integer commands are available in each game image");
+    verify(call("SettingsManager", "floatSet", {"console_float", "1.25"}) == "1"
+           && settings->floatGet("console_float", 0.0f) == 1.25f,
+           "registered floating write forwards the converted value");
+    verify(call("SettingsManager", "U32Set", {"console_unsigned", "4294967295"}) == "1"
+           && call("SettingsManager", "U32Get", {"console_unsigned"}) == "4294967295",
+           "registered unsigned commands preserve all 32 bits");
+    settings->stringSet("console_string", "stored text");
+    settings->boolSet("console_boolean", true);
+    verify(call("SettingsManager", "stringGet", {"console_string"}) == "stored text"
+           && call("SettingsManager", "boolGet", {"console_boolean"}) == "1",
+           "registered string and Boolean getters return stored values");
+    for (const auto& entry : {std::make_pair("stringGet", "UnSet"), std::make_pair("boolGet", "0"),
+                              std::make_pair("intGet", "-1"), std::make_pair("U32Get", "0")})
+        verify(call("SettingsManager", entry.first, {"unregistered"}) == entry.second,
+               "unregistered getters publish their typed fallback");
+    io::settingsManager = savedManager;
+    eventManager = savedEvents;
+}
+struct SoundEngineCommands : NullSoundEngine
+{
+    float value = 0, fade = 0;
+    bool interactive = false;
+    unsigned calls = 0;
+    void setMasterVolume(float input) override { value = input; }
+    float getMasterVolume() const override { return value; }
+    void setListenerReverb(float input) override { value = input; }
+    float getListenerReverb() const override { return value; }
+    void setDopplerEffect(float input) override { value = input; }
+    float getDopplerEffect() const override { return value; }
+    void setInteractiveMode(bool input) override { interactive = input; }
+    bool getInteractiveMode() const override { return interactive; }
+    void removeAllTriggers() override { ++calls; }
+    bool playMusic() override { ++calls; return true; }
+    bool stopMusic(float input) override { ++calls; fade = input; return true; }
+};
+struct SoundFacadeCommands : BfSoundNull
+{
+    SoundEngineCommands* output = new SoundEngineCommands;
+    mutable std::function<void()> onQuery;
+    std::function<void()> onCall;
+    std::vector<std::string> names;
+    std::vector<float> values;
+    unsigned calls = 0;
+    bool stats = false, sources = false;
+    ISoundEngine* engine() const override { if (onQuery) onQuery(); return output; }
+    void capture(const std::string& name)
+    { if (onCall) onCall(); names = {name}; ++calls; }
+    int initialize(int quality, const std::string& provider, int voices) override
+    { capture(provider); values = {float(quality), float(voices)}; return 7; }
+    void addSound(const std::string& name) override { capture(name); }
+    void playSound(const std::string& name) override { capture(name); }
+    void stopSound(const std::string& name) override { capture(name); }
+    void addTrigger(const std::string& name) override { capture(name); }
+    void setReverb(const std::string& name) override { capture(name); }
+    void windSetup(const std::string& name, float value) override { capture(name); values = {value}; }
+    void setProperty(const std::string& name, float value) override { capture(name); values = {value}; }
+    std::string getProperty(const std::string& name) const override
+    { const_cast<SoundFacadeCommands*>(this)->capture(name); return "discarded"; }
+    void addMenuSound(const std::string& name, const std::string& file, float volume, bool loop) override
+    { if (onCall) onCall(); names = {name, file}; values = {volume, float(loop)}; ++calls; }
+    void tinnitusSetup(const std::string& name, float attack, float hold, float release, float volume) override
+    { capture(name); values = {attack, hold, release, volume}; }
+    void tweakTemplate(const std::string& name, float a, float b, float c, float d, float e, float f) override
+    { capture(name); values = {a, b, c, d, e, f}; }
+    bool loadMusic(const std::string& name) override { capture(name); return true; }
+    void setShowStats(bool value) override { stats = value; }
+    bool getShowStats() const override { return stats; }
+    void setShowSoundSources(bool value) override { sources = value; }
+    bool getShowSoundSources() const override { return sources; }
+    std::string getAllSoundTemplates() const override { return "templates"; }
+    void setVolumeForGroup(int group, float volume) override { values = {float(group), volume}; ++calls; }
+    float getVolumeForGroup(int group) const override
+    { auto* self = const_cast<SoundFacadeCommands*>(this); self->values = {float(group)}; ++self->calls; return 0.5f; }
+};
+static void soundCommands()
+{
+    auto* saved = g_bfSound;
+    auto* sound = new SoundFacadeCommands;
+    g_bfSound = sound;
+    for (const char* name : {"masterVolume", "listenerReverb", "dopplerEffect"})
+    {
+        auto* binding = row("sound", name);
+        sound->onQuery = [binding] { static_cast<ConsoleObjectBaseImpl*>(binding)->setArgFromString(1, "9"); };
+        std::string input = "0.25";
+        verify(binding->execute(&input, 1).empty() && !binding->hasReturnValue(), "sound engine SET has no result");
+        sound->onQuery = {};
+        verify(binding->execute(nullptr, 0) == "0.25", "sound engine property captures input before querying engine");
+    }
+    for (const char* name : {"interactiveMode", "showStats", "showSoundSources"})
+    { call("sound", name, {"1"}); verify(call("sound", name) == "1", "sound Boolean property dispatch"); }
+    const struct { const char* name; std::vector<std::string> args; unsigned stringIndex; std::vector<float> values; } commands[] = {
+        {"initialize", {"2", "sound-name", "16"}, 1, {2, 16}},
+        {"addSound", {"sound-name"}, 0, {}}, {"playSound", {"sound-name"}, 0, {}},
+        {"stopSound", {"sound-name"}, 0, {}}, {"addTrigger", {"sound-name"}, 0, {}},
+        {"setReverb", {"sound-name"}, 0, {}}, {"windSetup", {"sound-name", "2"}, 0, {2}},
+        {"setProperty", {"sound-name", "3"}, 0, {3}}, {"getProperty", {"sound-name"}, 0, {}},
+        {"tinnitusSetup", {"sound-name", "1", "2", "3", "4"}, 0, {1, 2, 3, 4}},
+        {"tweakTemplate", {"sound-name", "1", "2", "3", "4", "5", "6"}, 0, {1, 2, 3, 4, 5, 6}},
+        {"loadMusic", {"sound-name"}, 0, {}}
+    };
+    for (const auto& entry : commands)
+    {
+        auto args = entry.args;
+        auto* binding = row("sound", entry.name);
+        const unsigned calls = sound->calls;
+        sound->values.clear();
+        sound->onCall = [&args, &entry] { args[entry.stringIndex] = "changed-during-call"; };
+        verify(binding->execute(args.data(), int(args.size())).empty() && !binding->hasReturnValue(),
+               "sound method discards the receiver result");
+        sound->onCall = {};
+        verify(sound->calls == calls + 1 && sound->names == std::vector<std::string>{"sound-name"}
+               && sound->values == entry.values, "sound method owns its input and forwards typed arguments");
+    }
+    for (unsigned count : {2u, 3u, 4u})
+    {
+        std::string args[] = {"menu-name", "menu-file", "0.25", "1"};
+        sound->onCall = [&args] { args[0] = args[1] = "changed-during-call"; };
+        auto* binding = row("sound", "addMenuSound");
+        verify(binding->execute(args, count).empty() && !binding->hasReturnValue(), "menu sound SET has no result");
+        sound->onCall = {};
+        verify(sound->names == std::vector<std::string>({"menu-name", "menu-file"})
+               && sound->values == std::vector<float>({count >= 3 ? 0.25f : 1.0f, count == 4 ? 1.0f : 0.0f}),
+               "menu sound snapshots both names and supplies omitted defaults");
+    }
+    auto* stop = row("sound", "stopMusic");
+    sound->onQuery = [stop] { static_cast<ConsoleObjectBaseImpl*>(stop)->setArgFromString(1, "9"); };
+    std::string fade = "2";
+    verify(stop->execute(&fade, 1).empty() && !stop->hasReturnValue() && sound->output->fade == 2,
+           "stop music captures fade before querying engine and discards result");
+    sound->onQuery = {};
+    for (const char* name : {"removeAllTriggers", "playMusic"})
+    { auto* binding = row("sound", name); verify(binding->execute(nullptr, 0).empty() && !binding->hasReturnValue(), "sound engine command discards result"); }
+    verify(sound->output->calls == 3, "sound engine commands dispatch once each");
+    verify(call("sound", "getAllSoundTemplates") == "templates", "sound template listing publishes the returned string");
+    call("sound", "setVolumeForGroup", {"3", "0.75"});
+    verify(sound->values == std::vector<float>({3, 0.75f}), "sound group setter forwards both arguments");
+    auto* group = row("sound", "getVolumeForGroup");
+    std::string index = "2";
+    verify(group->execute(&index, 1).empty() && !group->hasReturnValue() && sound->values == std::vector<float>{2},
+           "sound group getter discards its advertised float result");
+    g_bfSound = saved;
+}
+struct ControlMapCommands : io::ControlMap
+{
+    std::vector<int> values;
+    float threshold = 0;
+    unsigned calls = 0;
+    bool dumped = false;
+    bool record(std::initializer_list<int> args) { values = args; ++calls; return false; }
+    bool addAxisMapping(int id, io::InputDeviceFlags device, io::InputDeviceAxes axis, bool invert, bool alternate) override
+    { return record({id, device, axis, invert, alternate}); }
+    bool addAxisMapping(int id, io::InputDeviceFlags device, io::InputDeviceButtons positive, io::InputDeviceButtons negative, bool alternate) override
+    { return record({id, device, positive, negative, alternate}); }
+    bool addAxisMapping(int id, io::InputDeviceFlags device, io::InputDeviceKeys positive, io::InputDeviceKeys negative, bool alternate) override
+    { return record({id, device, positive, negative, alternate}); }
+    bool addAxisMapping(int id, io::InputDeviceFlags device, io::InputDeviceKeys key, io::InputDeviceFlags second, io::InputDeviceButtons button, bool alternate) override
+    { return record({id, device, key, second, button, alternate}); }
+    bool addAxisMapping(int id, io::InputDeviceFlags device, io::InputDeviceButtons button, io::InputDeviceFlags second, io::InputDeviceKeys key, bool alternate) override
+    { return record({id, device, button, second, key, alternate}); }
+    bool addTriggerMapping(int id, io::InputDeviceFlags device, io::InputDeviceButtons button, float value, bool alternate) override
+    { threshold = value; return record({id, device, button, alternate}); }
+    bool addTriggerMapping(int id, io::InputDeviceFlags device, io::InputDeviceKeys key, float value, bool alternate) override
+    { threshold = value; return record({id, device, key, alternate}); }
+    bool addTriggerMapping(int id, int second, io::InputDeviceFlags device, io::InputDeviceAxes axis, bool alternate, float a, float b) override
+    { verify(a == 0 && b == 0, "axis-trigger supplies both zero floating arguments"); return record({id, second, device, axis, alternate}); }
+    void dump(bool detailed) override { dumped = detailed; }
+};
+struct ControlManagerCommands : io::ControlMapManager
+{
+    ControlMapCommands* map = new ControlMapCommands;
+    std::function<void()> onName;
+    std::string name;
+    io::IControlMap* getActive() const override { return map; }
+    void setActive(const std::string& input) override { if (onName) onName(); name = input; }
+    void deleteControlMap(const std::string& input) override { if (onName) onName(); name = input; }
+};
+static void controlCommands()
+{
+    auto* saved = io::controlMapManager;
+    auto* manager = new ControlManagerCommands;
+    io::controlMapManager = manager;
+    for (const char* name : {"setActive", "deleteControlMap"})
+    {
+        auto* binding = row("controlMap", name);
+        std::string input = "snapshot-map";
+        manager->onName = [&input] { input = "changed-during-call"; };
+        verify(binding->execute(&input, 1).empty() && !binding->hasReturnValue(), "control-map name command has no result");
+        manager->onName = {};
+        verify(manager->name == "snapshot-map", "control-map name command owns its input");
+    }
+    const struct { const char* name; std::vector<std::string> args; std::vector<int> values; } mappings[] = {
+        {"addAxisToAxisMapping", {"3", "IDFMouse", "IDAxis_1", "1"}, {3, io::IDFMouse, io::IDAxis_1, 1, 0}},
+        {"addButtonsToAxisMapping", {"3", "IDFMouse", "IDButton_0", "IDButton_1"}, {3, io::IDFMouse, io::IDButton_0, io::IDButton_1, 0}},
+        {"addKeysToAxisMapping", {"3", "IDFKeyboard", "IDKey_W", "IDKey_S"}, {3, io::IDFKeyboard, io::IDKey_W, io::IDKey_S, 0}},
+        {"addKeyAndButtonToAxisMapping", {"3", "IDFKeyboard", "IDKey_W", "IDFMouse", "IDButton_0"}, {3, io::IDFKeyboard, io::IDKey_W, io::IDFMouse, io::IDButton_0, 0}},
+        {"addButtonAndKeyToAxisMapping", {"3", "IDFMouse", "IDButton_0", "IDFKeyboard", "IDKey_W"}, {3, io::IDFMouse, io::IDButton_0, io::IDFKeyboard, io::IDKey_W, 0}},
+        {"addButtonToTriggerMapping", {"3", "IDFMouse", "IDButton_0", "0.25"}, {3, io::IDFMouse, io::IDButton_0, 0}},
+        {"AddKeyToTriggerMapping", {"3", "IDFKeyboard", "IDKey_W", "0.25"}, {3, io::IDFKeyboard, io::IDKey_W, 0}},
+        {"addAxisToTriggerMapping", {"3", "4", "IDFMouse", "IDAxis_1"}, {3, 4, io::IDFMouse, io::IDAxis_1, 0}}
+    };
+    for (const auto& entry : mappings)
+        for (bool alternate : {false, true})
+        {
+            auto args = entry.args;
+            auto expected = entry.values;
+            if (alternate) { args.push_back("1"); expected.back() = 1; }
+            auto* binding = row("controlMap", entry.name);
+            const unsigned calls = manager->map->calls;
+            verify(binding->execute(args.data(), int(args.size())).empty() && !binding->hasReturnValue(),
+                   "control-map mapping discards the Boolean receiver result");
+            verify(manager->map->calls == calls + 1 && manager->map->values == expected,
+                   "control-map mapping preserves types, order and omitted alternate default");
+        }
+    verify(manager->map->threshold == 0.25f, "trigger mapping preserves its floating threshold");
+    call("controlMap", "dump"); verify(manager->map->dumped, "map dump supplies true");
+    for (const char* name : {"setButtonRiseTime", "setButtonFallTime", "setDoubleTapTime", "setYawFactor", "setPitchFactor"})
+    { auto* binding = row("controlMap", name); std::string value = "0.25"; verify(binding->execute(&value, 1).empty() && !binding->hasReturnValue(), "control-map scalar setter dispatch"); }
+    for (const char* name : {"mouseSensitivity", "keyboardSensitivity"})
+    { call("controlMap", name, {"0.25"}); verify(call("controlMap", name) == "0.25", "control-map sensitivity round trip"); }
+    call("controlMap", "InvertMouse", {"1"}); verify(call("controlMap", "InvertMouse") == "1", "control-map inversion round trip");
+    io::controlMapManager = saved;
+}
+struct UnavailableDemoClient : ConsoleGameProbe
+{
+    mutable unsigned queries = 0;
+    void* queryInterface(unsigned iid) const override
+    { verify(iid == IID_IGameClient, "demo activity queries the game client interface"); ++queries; return nullptr; }
+};
+static void demoAvailability()
+{
+    auto* savedEngine = bf2Engine;
+    auto* savedGame = game;
+    bf2Engine = nullptr;
+    // ELF defaults 0x08571937 / executor 0x085742F0; dedicated PE 0x759920 / 0x4112D0.
+    auto* lock = row("game", "lockFps");
+    verify(!lock->isActive() && lock->getAccess() == 1 && lock->getCategory() == 0 &&
+           lock->isSetGet() && lock->isDynamic() && lock->getMinNoArgs() == 0 &&
+           lock->getMaxNoArgs() == 1 && std::string(lock->getArgType(0)) == "int" &&
+           std::string(lock->getReturnType()) == "int", "frame limiter metadata and engine gate");
+    unsigned lockCount = 0;
+    for (auto* entry : mainConsoleObjects->getConsoleObjects())
+        if (std::string(entry->getFunctionName()) == "lockFps")
+        {
+            ++lockCount;
+            verify(std::string(entry->getObjectName()) == "game", "frame limiter belongs to Game");
+        }
+    verify(lockCount == 1, "frame limiter has one registration in each image");
+    auto* allow = row("game", "allowToggleFullscreen");
+    verify(!allow->isActive() && allow->getMinNoArgs() == 0 && allow->getMaxNoArgs() == 1
+           && std::string(allow->getReturnType()) == "bool", "fullscreen permission is registered and requires the engine");
+    verify(!row("demo", "shutdownDemo")->isActive(), "demo shutdown is registered and requires the engine");
+    auto* receiver = new UnavailableDemoClient;
+    game = receiver;
+    for (const char* name : {"restartDemo", "togglePlayerDemo", "toggleCameraDemo", "toggleDemoPauseOrPlay"})
+    {
+        auto* binding = row("demo", name);
+        const unsigned queries = receiver->queries;
+        verify(!binding->isActive() && receiver->queries == queries + 1,
+               "demo command is registered but unavailable without the game client");
+        verify(!binding->isDynamic() && std::string(binding->getReturnType()) == "void"
+               && binding->getMinNoArgs() == (std::string(name) == "togglePlayerDemo" ? 1 : 0),
+               "demo command preserves static metadata and argument count");
+    }
+    game = savedGame;
+    bf2Engine = savedEngine;
+}
 static void run(void (*check)(bool, const char*))
 {
     verify = check;
@@ -488,7 +776,7 @@ static void run(void (*check)(bool, const char*))
     auto* console = new io::OldConsole; io::mainConsole = console; console->setAccess(2);
     auto* receiver = new Game; game = receiver;
     std::vector<ConsoleObject*> added;
-    for (const char* tag : {"tool.moduleToolObject", "hfe.game", "game.localprofile", "menu.swiffHost"})
+    for (const char* tag : {"tool.moduleToolObject", "hfe.game", "game.localprofile", "menu.swiffHost", "io.FileManager", "sound.bfsound", "io.ControlMap"})
         for (auto* entry : consoleBindingList(tag))
         {
             const auto& registered = mainConsoleObjects->getConsoleObjects();
@@ -496,6 +784,10 @@ static void run(void (*check)(bool, const char*))
             { ConsoleObjectList list{entry}; mainConsoleObjects->registerConsoleObjects(list); added.push_back(entry); }
         }
     metadata();
+    settingsCommands();
+    soundCommands();
+    controlCommands();
+    demoAvailability();
     auto* unload = row("game", "unload");
     verify(unload->isDynamic() && !unload->isSetGet() && !unload->hasRange() && unload->getAccess() == 2
            && unload->getCategory() == 0 && unload->getMinNoArgs() == 0 && unload->getMaxNoArgs() == 0

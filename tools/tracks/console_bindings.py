@@ -327,22 +327,23 @@ def source_sites(root):
         bindings = {name for name, methods in members.items() if "~ConsoleClass" in methods}
         code, _ = be.srv.bl.blank_code(raw)
         prefix = ""
-        for m in re.finditer(r"\b(\w+)\s*\(", code):
-            if m[1] != "BF2_CONSOLE_OBJECT" and m[1] not in bindings:
+        for m in re.finditer(r"\b(SetConsoleClassDefaults\s+\w+|\w+)\s*\(", code):
+            name = m[1].split()[0]
+            if name not in ("BF2_CONSOLE_OBJECT", "SetConsoleClassDefaults") and name not in bindings:
                 continue
             start = code.find("(", m.start())
             end = be.srv.bl.find_matching(code, start, "(", ")")
             if end < 0:
                 continue
             args = split_args(raw[start + 1:end])
-            if m[1] == "BF2_CONSOLE_OBJECT":
+            if name in ("BF2_CONSOLE_OBJECT", "SetConsoleClassDefaults"):
                 name = args[0].strip('"')
                 prefix = name[:1].lower() + name[1:]
             elif len(args) >= 2:
                 sites.append(dict(file=path, line=raw.count("\n", 0, m.start()) + 1,
-                                  macro=m[1], name=args[0].strip('"'), args=args, prefix=prefix,
-                                  members=members[m[1]], shape=macro_shape(m[1], args, definitions),
-                                  dynamic=(macro_shape(m[1], args, definitions, dynamic=True) or (None,))[-1]))
+                                  macro=name, name=args[0].strip('"'), args=args, prefix=prefix,
+                                  members=members[name], shape=macro_shape(name, args, definitions),
+                                  dynamic=(macro_shape(name, args, definitions, dynamic=True) or (None,))[-1]))
     return sites
 
 

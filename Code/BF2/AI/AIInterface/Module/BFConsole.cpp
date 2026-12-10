@@ -472,12 +472,19 @@ BF2_CONSOLE_METHOD_1_RET_ACTIVE(addPlugIn, consoleAITemplateAddPlugIn, std::stri
 // A ControlInfo input: the field, then its bit in the group mask (ConsoleClass202..207, 213..216).
 // `1 << input` is a 32-bit INT, converted into the u64 mask - so it sign-extends (PIAltFire, 31
 // sets the whole upper half) and inputs >= 32 alias 0..31 under x86's masked shift count.
+// ELF 0x0886F760..0x08873FC0; BF2.exe 0x0080565C..0x008065AF;
+// bf2_w32ded.exe 0x0072C770..0x0072E3C0. Spell out SHL's masked count and signed widening.
+static unsigned long long consoleControlBit(io::PlayerInputMap input)
+{
+    const unsigned bit = 1u << (static_cast<unsigned>(input) & 31u);
+    return static_cast<unsigned long long>(bit)
+        | ((bit & 0x80000000u) ? 0xffffffff00000000ull : 0ull);
+}
 #define BF2_AI_CONTROL_INPUT(fnName, member, mask)                                                \
     namespace { void BF2_CC_CAT(consolePlugInSet_, fnName)(io::PlayerInputMap input)             \
         { AITemplateControlInfo* const info = activeControlInfo();                               \
           info->member = input;                                                                  \
-          const int bit = 1 << input;                                                            \
-          info->mask |= static_cast<unsigned long long>(bit); } }                                \
+          info->mask |= consoleControlBit(input); } }                                             \
     BF2_CONSOLE_PROPERTY_FN(fnName, io::PlayerInputMap,                                          \
         getActiveTemplatePlugInIfMatch<AITemplateControlInfo>::get(1) != 0,                      \
         activeControlInfo()->member, BF2_CC_CAT(consolePlugInSet_, fnName), kKitTemplateConsoleTag)

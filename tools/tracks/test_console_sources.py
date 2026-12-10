@@ -1,11 +1,33 @@
 """Synthetic source metadata; no retail strings or images."""
 import unittest
+from pathlib import Path
+import tempfile
 
 import console_sources as s
 import console_bindings as c
 
 
 class HandwrittenSources(unittest.TestCase):
+    def test_named_defaults_apply_to_macro_bindings(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            core = root / "Code/BF2/Core"
+            core.mkdir(parents=True)
+            (core / "ConsoleObjectMacro.h").write_text(
+                '#define BF2_CONSOLE_METHOD(fn, target) class BF2_CC_NAME : public ConsoleObjectBaseImpl { '
+                'BF2_CC_HEAD(fn, 0, 1, 1, "void", false) void executeObjectMethod() {} };\n')
+            (root / "Code/BF2/Fixture.cpp").write_text('''
+SetConsoleClassDefaults defaults("First", 2, 0);
+BF2_CONSOLE_METHOD(run, firstTarget)
+BF2_CONSOLE_OBJECT("Second", 1, 0)
+BF2_CONSOLE_METHOD(run, secondTarget)
+SetConsoleClassDefaults moreDefaults("Third", 2, 0);
+BF2_CONSOLE_METHOD(run, thirdTarget)
+''')
+            rows = [r for r in c.source_sites(root) if r["file"] == "Code/BF2/Fixture.cpp"]
+            self.assertEqual([(r["prefix"], r["name"], r["shape"]) for r in rows],
+                             [(name, "run", ("0", "1", "1")) for name in ("first", "second", "third")])
+
     def test_inherited_constructor_defaults_and_template_instance(self):
         raw = '''
 SetConsoleClassDefaults defaults("Fixture", 2, 0);

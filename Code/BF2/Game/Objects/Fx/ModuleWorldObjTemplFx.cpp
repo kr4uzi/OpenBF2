@@ -64,11 +64,16 @@ template<int Index> void setAlternateTemplate(const std::string& value)
 
 struct EffectBundleConsoleAccess
 {
-    // ELF ConsoleClass76 executor 0x086C9800: clamp to [0,1], with unordered input selecting zero.
+    // [PLATFORM] ELF 0x086C9800 preserves unordered input. BF2.exe 0x0055FE8D
+    // (clamp 0x00402EE0) and bf2_w32ded.exe 0x004F80A0 (0x00402500) select zero.
     static void setSoundIntensity(float value)
     {
         EffectBundle* const bundle = getActiveEffectBundle();
+#if !DEDICATED || defined(_WIN32)
         bundle->m_soundIntensity = value >= 0.0f ? (value > 1.0f ? 1.0f : value) : 0.0f;
+#else
+        bundle->m_soundIntensity = value < 0.0f ? 0.0f : (value > 1.0f ? 1.0f : value);
+#endif
     }
 };
 
@@ -183,8 +188,11 @@ public:
     {
         if (m_argCount == 1)
         {
+            // ELF 0x086D2FB0, client 0x00561DF3, dedicated 0x004FB250:
+            // capture the complete curve before querying the active emitter.
+            const OverTimeDistribution argument = BF2_CC_ARG(OverTimeDistribution, 0);
             m_hasReturnValue = false;
-            activeEmitter()->m_intensityOverTime = BF2_CC_ARG(OverTimeDistribution, 0);
+            activeEmitter()->m_intensityOverTime = argument;
         }
         else if (m_argCount == 0)
         {
@@ -231,16 +239,21 @@ BF2_CONSOLE_FIELD(showInFirstPerson, bool, activeEmitter(), m_showInFirstPerson,
 BF2_CONSOLE_FIELD(showInThirdPerson, bool, activeEmitter(), m_showInThirdPerson, kObjTemplFxConsoleTag)
 BF2_CONSOLE_FIELD(addChild, bool, activeEmitter(), m_addChild, kObjTemplFxConsoleTag)
 BF2_CONSOLE_FIELD(moveToWaterSurface, bool, activeEmitter(), m_moveToWaterSurface, kObjTemplFxConsoleTag)
-BF2_CONSOLE_FIELD(template, std::string, activeEmitter(), m_template, kObjTemplFxConsoleTag)
-BF2_CONSOLE_PROPERTY_FN(alternateTemplate0, std::string, activeEmitter() != 0,
+// ELF 0x086DB190, client 0x00563DD2, dedicated 0x004FE340: copy before selection.
+BF2_CONSOLE_PROPERTY_FN_VALUE(template, std::string, activeEmitter() != 0, activeEmitter()->m_template,
+    ([](const std::string& value) { activeEmitter()->m_template = value; }), kObjTemplFxConsoleTag)
+// ELF 0x086DB810..0x086DD250 copy the input before selecting the emitter, then
+// assign the selected name and recount every nonempty alternate slot.
+// BF2.exe 0x00563F3F..0x00564517 and dedicated PE 0x004FE550..0x004FEDD0 agree.
+BF2_CONSOLE_PROPERTY_FN_VALUE(alternateTemplate0, std::string, activeEmitter() != 0,
     activeEmitter()->m_alternateTemplates[0], setAlternateTemplate<0>, kObjTemplFxConsoleTag)
-BF2_CONSOLE_PROPERTY_FN(alternateTemplate1, std::string, activeEmitter() != 0,
+BF2_CONSOLE_PROPERTY_FN_VALUE(alternateTemplate1, std::string, activeEmitter() != 0,
     activeEmitter()->m_alternateTemplates[1], setAlternateTemplate<1>, kObjTemplFxConsoleTag)
-BF2_CONSOLE_PROPERTY_FN(alternateTemplate2, std::string, activeEmitter() != 0,
+BF2_CONSOLE_PROPERTY_FN_VALUE(alternateTemplate2, std::string, activeEmitter() != 0,
     activeEmitter()->m_alternateTemplates[2], setAlternateTemplate<2>, kObjTemplFxConsoleTag)
-BF2_CONSOLE_PROPERTY_FN(alternateTemplate3, std::string, activeEmitter() != 0,
+BF2_CONSOLE_PROPERTY_FN_VALUE(alternateTemplate3, std::string, activeEmitter() != 0,
     activeEmitter()->m_alternateTemplates[3], setAlternateTemplate<3>, kObjTemplFxConsoleTag)
-BF2_CONSOLE_PROPERTY_FN(alternateTemplate4, std::string, activeEmitter() != 0,
+BF2_CONSOLE_PROPERTY_FN_VALUE(alternateTemplate4, std::string, activeEmitter() != 0,
     activeEmitter()->m_alternateTemplates[4], setAlternateTemplate<4>, kObjTemplFxConsoleTag)
 BF2_CONSOLE_FIELD(randomizeGeomPart, bool, activeEmitter(), m_randomizeGeomPart, kObjTemplFxConsoleTag)
 BF2_CONSOLE_FIELD(useGeomPart, int, activeEmitter(), m_geometryPartId, kObjTemplFxConsoleTag)
@@ -335,8 +348,12 @@ public:
     {
         if (m_argCount == 1)
         {
+            // ELF 0x086E9AB0/0x086EA1C0/0x086EA8D0/0x086EAFE0;
+            // client 0x0056727C/0x005673E8/0x00567554/0x005676C0;
+            // dedicated 0x00503090/0x00503290/0x005034B0/0x005036B0.
+            const OverTimeDistribution argument = BF2_CC_ARG(OverTimeDistribution, 0);
             m_hasReturnValue = false;
-            activeParticle()->*Member = BF2_CC_ARG(OverTimeDistribution, 0);
+            activeParticle()->*Member = argument;
         }
         else if (m_argCount == 0)
         {
@@ -369,7 +386,10 @@ BF2_CONSOLE_FIELD(usedOnTransparentSurface, bool, activeParticle(), m_usedOnTran
 BF2_CONSOLE_PROPERTY(collisionMesh, std::string, activeParticle(), setCollisionMesh, getCollisionMesh, kObjTemplFxConsoleTag)
 BF2_CONSOLE_PROPERTY_FN(collisionPart, int, activeParticle() != 0,
     activeParticle()->m_collisionPart, particleCollisionPartSet, kObjTemplFxConsoleTag)
-BF2_CONSOLE_FIELD(collisionEffectName, std::string, activeParticle(), m_collisionEffectName, kObjTemplFxConsoleTag)
+// ELF 0x086E0160, client 0x00564EE9, dedicated 0x004FFCA0: copy before selection.
+BF2_CONSOLE_PROPERTY_FN_VALUE(collisionEffectName, std::string, activeParticle() != 0,
+    activeParticle()->m_collisionEffectName,
+    ([](const std::string& value) { activeParticle()->m_collisionEffectName = value; }), kObjTemplFxConsoleTag)
 BF2_CONSOLE_FIELD(hasMobilePhysics, bool, activeParticle(), m_hasMobilePhysics, kObjTemplFxConsoleTag)
 BF2_CONSOLE_FIELD(hasCollisionPhysics, bool, activeParticle(), m_hasCollisionPhysics, kObjTemplFxConsoleTag)
 BF2_CONSOLE_METHOD_1_STATIC_ACTIVE(hasResponsePhysics, particleHasResponsePhysicsSet,
@@ -420,7 +440,9 @@ BF2_CONSOLE_METHOD_3_STATIC_ACTIVE(mapMaterial, particleMapMaterial, activeParti
 BF2_CONSOLE_FIELD(alignEffectTransformation, bool, activeAirDraft(), m_byte2D0, kObjTemplFxConsoleTag)
 // ELF ConsoleClass438, executor 0x08718BD0: AirDraftEffectBundleTemplate string +0x2C0.
 BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 1)
-BF2_CONSOLE_FIELD(engineName, std::string, activeAirDraft(), m_string2C0, kObjTemplFxConsoleTag)
+// Client 0x00571099 / dedicated 0x00512710 also copy before querying the receiver.
+BF2_CONSOLE_PROPERTY_FN_VALUE(engineName, std::string, activeAirDraft() != 0, activeAirDraft()->m_string2C0,
+    ([](const std::string& value) { activeAirDraft()->m_string2C0 = value; }), kObjTemplFxConsoleTag)
 // ELF ConsoleClass443, executor 0x08719180: GroundEffectBundleTemplate float +0x164.
 // BF2.exe 0x00571259 / dedicated PE 0x005129A0: the same field at +0x210.
 BF2_CONSOLE_FIELD(maxTriggerDistance, float, activeGroundEffectBundle(),

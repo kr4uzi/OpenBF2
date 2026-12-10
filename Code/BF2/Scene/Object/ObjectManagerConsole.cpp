@@ -62,11 +62,21 @@ template<unsigned int Mask> void objectFlagRecursiveSet(bool value)
 {
     LocalActiveObject::mFlag = Mask;
     objectManager->getActiveObject();
+#if !DEDICATED || defined(_WIN32)
+    // [PLATFORM] PE helpers BF2.exe 0x007122AB / dedicated 0x006CC160
+    // capture the clear mask before the second query. ELF 0x087F0830
+    // reloads it afterwards; both set arms reload after the query.
+    const unsigned int clearMask = value ? 0u : LocalActiveObject::mFlag;
+#endif
     IObject* object = objectManager->getActiveObject();
     if (value)
         updateFlagsRecursive(object, LocalActiveObject::mFlag, 0);
     else
+#if !DEDICATED || defined(_WIN32)
+        updateFlagsRecursive(object, 0, clearMask);
+#else
         updateFlagsRecursive(object, 0, LocalActiveObject::mFlag);
+#endif
 }
 void consoleObjectInitGrid(Vec2 min, Vec2 max, int cells, Vec3 offset)
 { objectManager->initGrid(min, max, cells, offset); }
@@ -187,62 +197,55 @@ BF2_CONSOLE_METHOD_0_RET_STATIC_ACTIVE(listPlayerClasses, consoleListPlayerClass
 // Registers ObjectTemplate creation under category 11 (Flags).
 BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 11)
 
-// Read/write bit 1 on any active template to control saving in a separate file.
+// ELF 0x087F2620..0x087F5C20 use LocalActiveObjectTemplate::mFlag at 0x08B1B934.
+// Both executor arms select twice; the second query supplies the receiver. BF2.exe
+// 0x00713BF0/0x00713C0C and dedicated PE 0x006CE6F0 preserve that shared selector.
 namespace {
-void objTemplSaveInSeparateFileSet(bool v)
+struct LocalActiveObjectTemplate
 {
-    IObjectTemplate* t = objectTemplateManager->getActiveObjectTemplate();
-    if (v)
-        t->updateFlags(1, 0);       // +0x4C
-    else
-        t->updateFlags(0, 1);
+    static unsigned int mFlag;
+};
+unsigned int LocalActiveObjectTemplate::mFlag;
+template <unsigned int Bit>
+bool objTemplFlagActive()
+{
+    LocalActiveObjectTemplate::mFlag = Bit;
+    return objectTemplateManager->getActiveObjectTemplate() != 0;
 }
-} // namespace
-BF2_CONSOLE_PROPERTY_FN(saveInSeparateFile, bool, objectTemplateManager->getActiveObjectTemplate() != 0, (objectTemplateManager->getActiveObjectTemplate()->getFlags() & 1) != 0, objTemplSaveInSeparateFileSet, kObjectManagerConsoleTag)
-
-// Boolean properties update the active template's flags; an unused retail scratch store is omitted.
-// Retail duplicates active-template queries; this helper uses one.
-// The create command's current category differs from retail (2,0); this block uses (2,11).
-namespace {
 template <unsigned int Bit>
 void objTemplFlagSet(bool v)
 {
+    LocalActiveObjectTemplate::mFlag = Bit;
+    objectTemplateManager->getActiveObjectTemplate();
     IObjectTemplate* t = objectTemplateManager->getActiveObjectTemplate();
     if (v)
-        t->updateFlags(Bit, 0);       // +0x4C
+        t->updateFlags(LocalActiveObjectTemplate::mFlag, 0);
     else
-        t->updateFlags(0, Bit);
+        t->updateFlags(0, LocalActiveObjectTemplate::mFlag);
 }
 template <unsigned int Bit>
 bool objTemplFlagGet()
 {
-    return (objectTemplateManager->getActiveObjectTemplate()->getFlags() & Bit) != 0;
+    LocalActiveObjectTemplate::mFlag = Bit;
+    objectTemplateManager->getActiveObjectTemplate();
+    IObjectTemplate* t = objectTemplateManager->getActiveObjectTemplate();
+    const unsigned int flags = t->getFlags();
+    return (flags & LocalActiveObjectTemplate::mFlag) != 0;
 }
 } // namespace
-BF2_CONSOLE_PROPERTY_FN(createVisibleInEditor, bool, objectTemplateManager->getActiveObjectTemplate() != 0, objTemplFlagGet<0x8>(), objTemplFlagSet<0x8>, kObjectManagerConsoleTag)
+BF2_CONSOLE_PROPERTY_FN(saveInSeparateFile, bool, objTemplFlagActive<0x1>(), objTemplFlagGet<0x1>(), objTemplFlagSet<0x1>, kObjectManagerConsoleTag)
+BF2_CONSOLE_PROPERTY_FN(createVisibleInEditor, bool, objTemplFlagActive<0x8>(), objTemplFlagGet<0x8>(), objTemplFlagSet<0x8>, kObjectManagerConsoleTag)
 // createNotInGrid and createInvisible set/clear template flag bits 2 and 4 (dedicated PE executors
 // 0x6CE8C0 / 0x6CEAE0); makeScript writes them back from the same bits.
-BF2_CONSOLE_PROPERTY_FN(createNotInGrid, bool, objectTemplateManager->getActiveObjectTemplate() != 0, objTemplFlagGet<0x2>(), objTemplFlagSet<0x2>, kObjectManagerConsoleTag)
-BF2_CONSOLE_PROPERTY_FN(createInvisible, bool, objectTemplateManager->getActiveObjectTemplate() != 0, objTemplFlagGet<0x4>(), objTemplFlagSet<0x4>, kObjectManagerConsoleTag)
-
-// Read/write bit 0x10 on the active template, excluding it from editor saveAll output.
-namespace {
-void objTemplIsNotSaveableSet(bool v)
-{
-    IObjectTemplate* t = objectTemplateManager->getActiveObjectTemplate();
-    if (v)
-        t->updateFlags(16, 0);
-    else
-        t->updateFlags(0, 16);
-}
-} // namespace
-BF2_CONSOLE_PROPERTY_FN(isNotSaveable, bool, objectTemplateManager->getActiveObjectTemplate() != 0, (objectTemplateManager->getActiveObjectTemplate()->getFlags() & 16) != 0, objTemplIsNotSaveableSet, kObjectManagerConsoleTag)
+BF2_CONSOLE_PROPERTY_FN(createNotInGrid, bool, objTemplFlagActive<0x2>(), objTemplFlagGet<0x2>(), objTemplFlagSet<0x2>, kObjectManagerConsoleTag)
+BF2_CONSOLE_PROPERTY_FN(createInvisible, bool, objTemplFlagActive<0x4>(), objTemplFlagGet<0x4>(), objTemplFlagSet<0x4>, kObjectManagerConsoleTag)
+BF2_CONSOLE_PROPERTY_FN(isNotSaveable, bool, objTemplFlagActive<0x10>(), objTemplFlagGet<0x10>(), objTemplFlagSet<0x10>, kObjectManagerConsoleTag)
 
 // Template flags include use tracking and editor creation. Object initialization marks
 // templates used; createdInEditor lets makeScript emit create when the other save flags permit it.
-BF2_CONSOLE_PROPERTY_FN(templateHasBeenUsed, bool, objectTemplateManager->getActiveObjectTemplate() != 0, objTemplFlagGet<0x20>(), objTemplFlagSet<0x20>, kObjectManagerConsoleTag)
-BF2_CONSOLE_PROPERTY_FN(createdInEditor, bool, objectTemplateManager->getActiveObjectTemplate() != 0, objTemplFlagGet<0x80>(), objTemplFlagSet<0x80>, kObjectManagerConsoleTag)
-BF2_CONSOLE_PROPERTY_FN(isDestructable, bool, objectTemplateManager->getActiveObjectTemplate() != 0, objTemplFlagGet<0x200>(), objTemplFlagSet<0x200>, kObjectManagerConsoleTag)
+BF2_CONSOLE_PROPERTY_FN(templateHasBeenUsed, bool, objTemplFlagActive<0x20>(), objTemplFlagGet<0x20>(), objTemplFlagSet<0x20>, kObjectManagerConsoleTag)
+BF2_CONSOLE_PROPERTY_FN(createdInEditor, bool, objTemplFlagActive<0x80>(), objTemplFlagGet<0x80>(), objTemplFlagSet<0x80>, kObjectManagerConsoleTag)
+BF2_CONSOLE_PROPERTY_FN(isDestructable, bool, objTemplFlagActive<0x200>(), objTemplFlagGet<0x200>(), objTemplFlagSet<0x200>, kObjectManagerConsoleTag)
 // Template flag 0x800: the BundledMesh and SkinnedMesh drawers make an object a dynamic-shadow caster
 // and receiver only when its root template carries it. PE constructor 0x714635 (built right after
 // isDestructable's 0x7144C8), isObjectActive 0x7146A6, executor 0x71471B with the flag helpers
@@ -252,8 +255,8 @@ BF2_CONSOLE_PROPERTY_FN(isDestructable, bool, objectTemplateManager->getActiveOb
 // inits before GameLogicObjTemplBaseModule: BF2.exe module vtables stored at 0x44762F / 0x447B19,
 // lists 0xA09380 / 0x9C8498; ELF 0x813B310 / 0x813B63B, lists 0x8B1B944 / 0x8AF17A4), and the
 // lookup takes the first active row, so this row also answers for LightSource templates.
-BF2_CONSOLE_PROPERTY_FN(castsDynamicShadow, bool, objectTemplateManager->getActiveObjectTemplate() != 0, objTemplFlagGet<0x800>(), objTemplFlagSet<0x800>, kObjectManagerConsoleTag)
-BF2_CONSOLE_PROPERTY_FN(hasRelativeOffset, bool, objectTemplateManager->getActiveObjectTemplate() != 0, objTemplFlagGet<0x1000>(), objTemplFlagSet<0x1000>, kObjectManagerConsoleTag)
+BF2_CONSOLE_PROPERTY_FN(castsDynamicShadow, bool, objTemplFlagActive<0x800>(), objTemplFlagGet<0x800>(), objTemplFlagSet<0x800>, kObjectManagerConsoleTag)
+BF2_CONSOLE_PROPERTY_FN(hasRelativeOffset, bool, objTemplFlagActive<0x1000>(), objTemplFlagGet<0x1000>(), objTemplFlagSet<0x1000>, kObjectManagerConsoleTag)
 
 // Preserves the preCacheObject command's no-op behavior: setter ignores its argument
 // and getter returns false. This command does not set template bit 0x40.
@@ -272,7 +275,8 @@ BF2_CONSOLE_PROPERTY_FN(preCacheObject, bool, objectTemplateManager->getActiveOb
 
 // Creates a template from exactly two strings: registered class name and template name.
 // Returns the template pointer formatted as text.
-BF2_CONSOLE_METHOD_2_RET(create, consoleObjectTemplateCreate, IObjectTemplate*, std::string, std::string, kObjectManagerConsoleTag)
+// ELF 0x87F1C20 / BF2.exe 0x713902: own class and template names before result publication.
+BF2_CONSOLE_METHOD_2_VALUE_RET(create, consoleObjectTemplateCreate, IObjectTemplate*, std::string, std::string, kObjectManagerConsoleTag)
 
 // the `Object` block - SetConsoleClassDefaults("Object", 2, 0) at 0x87E0AC7. Receiver: the active
 // object. Only `layer` null-checks it (its executor tests getActiveObject() before the vcall);
@@ -356,8 +360,11 @@ private:
 static ConsoleClassObjectTemplate s_consoleObjectTemplate;
 }
 
-// Reads or writes the active object's name; requires an active object.
-BF2_CONSOLE_PROPERTY(name, std::string, objectManager->getActiveObject(), setName, getName, kObjectManagerConsoleTag)
+// ELF 0x087E7060; BF2.exe 0x007111B9; dedicated PE 0x006CA950:
+// own the name before selecting the active object; GET copies its borrowed name.
+BF2_CONSOLE_PROPERTY_FN_VALUE(name, std::string, objectManager->getActiveObject() != 0,
+    objectManager->getActiveObject()->getName(),
+    [](const std::string& name) { objectManager->getActiveObject()->setName(name); }, kObjectManagerConsoleTag)
 
 // Object.absolutePosition - ConsoleClass247 (exec 0x87E7D60, 88 B): SET -> getActiveObject()->
 // setAbsolutePosition(Vec3) (+0x70); GET -> getAbsolutePosition() (+0x6C) into the Vec3 return
@@ -373,13 +380,19 @@ BF2_CONSOLE_PROPERTY_RANGE_INFO(absolutePositionSecondary, Vec3, objectManager->
 
 // Object.isOvergrowth - ConsoleClass249 (exec 0x87E9000, 87 B): setIsOvergrowth (+0x12C) /
 // getIsOvergrowth (+0x130); the bool return member packs at +0xA2.
-BF2_CONSOLE_PROPERTY(isOvergrowth, bool, objectManager->getActiveObject(), setIsOvergrowth, getIsOvergrowth, kObjectManagerConsoleTag)
+// BF2.exe 0x00711831; dedicated PE 0x006CB260: capture before receiver selection.
+BF2_CONSOLE_PROPERTY_FN_VALUE(isOvergrowth, bool, objectManager->getActiveObject() != 0,
+    objectManager->getActiveObject()->getIsOvergrowth(),
+    [](bool value) { objectManager->getActiveObject()->setIsOvergrowth(value); }, kObjectManagerConsoleTag)
 
 // Object.notInAI - ConsoleClass250 (base 0x8B1C7E0, exec 0x87E9590, active 0x87E92A0): SET ->
 // setNotInAI(bool) (+0x134, IObject slot 77); GET -> getNotInAI() (+0x138, slot 78) into the +0xA2
 // bool return member. SET is the lower slot here and GET the higher, the reverse of
 // disableChildren below - IObject's declaration order, not a reading error.
-BF2_CONSOLE_PROPERTY(notInAI, bool, objectManager->getActiveObject(), setNotInAI, getNotInAI, kObjectManagerConsoleTag)
+// BF2.exe 0x0071195C; dedicated PE 0x006CB430: capture before receiver selection.
+BF2_CONSOLE_PROPERTY_FN_VALUE(notInAI, bool, objectManager->getActiveObject() != 0,
+    objectManager->getActiveObject()->getNotInAI(),
+    [](bool value) { objectManager->getActiveObject()->setNotInAI(value); }, kObjectManagerConsoleTag)
 
 // Object.setLightSourceMask <int> - ConsoleClass251 (exec 0x87E9970, 43 B): argc must be 1 ->
 // getActiveObject()->setLightSourceMask(int) (+0x13C). isObjectActive 0x87E9680: the active test.
@@ -398,7 +411,10 @@ BF2_CONSOLE_METHOD_0_RET_ACTIVE(getLightSourceMask, consoleGetLightSourceMask, i
 // SET -> setDisableChildren(bool) (+0x148, IObject slot 82); GET -> getDisableChildren() (+0x144,
 // slot 81). No null guard in either arm - it dereferences what isObjectActive vouched for, the
 // block's majority behaviour.
-BF2_CONSOLE_PROPERTY(disableChildren, bool, objectManager->getActiveObject(), setDisableChildren, getDisableChildren, kObjectManagerConsoleTag)
+// BF2.exe 0x00711C00; dedicated PE 0x006CB850: capture before receiver selection.
+BF2_CONSOLE_PROPERTY_FN_VALUE(disableChildren, bool, objectManager->getActiveObject() != 0,
+    objectManager->getActiveObject()->getDisableChildren(),
+    [](bool value) { objectManager->getActiveObject()->setDisableChildren(value); }, kObjectManagerConsoleTag)
 
 // ELF ConsoleClass254, executor 0x87EA8D0; BF2.exe constructor 0x711C6D.
 BF2_CONSOLE_PROPERTY_FN(rotationSecondary, Vec3, objectManager->getActiveObject() != 0,
@@ -410,12 +426,15 @@ BF2_CONSOLE_PROPERTY_FN(rotationSecondary, Vec3, objectManager->getActiveObject(
 namespace {
 void objectLayerSet(int v)
 {
+    // ELF 0x087EB460; BF2.exe 0x00711F14; dedicated PE 0x006CBC70.
+    (void)objectManager->getActiveObject();
     IObject* object = objectManager->getActiveObject();
     if (object)
         object->setLayer(static_cast<unsigned char>(v));
 }
 int objectLayerGet()
 {
+    (void)objectManager->getActiveObject();
     IObject* object = objectManager->getActiveObject();
     return object ? static_cast<int>(object->getLayer()) : 0;
 }
@@ -428,12 +447,15 @@ BF2_CONSOLE_PROPERTY_FN_RANGED_T(layer, int,
 namespace {
 void objectGroupSet(int v)
 {
+    // ELF 0x087EBA50; BF2.exe 0x0071214E; dedicated PE 0x006CBF70.
+    (void)objectManager->getActiveObject();
     IObject* object = objectManager->getActiveObject();
     if (object)
         object->setGroup(static_cast<unsigned char>(v));
 }
 int objectGroupGet()
 {
+    (void)objectManager->getActiveObject();
     IObject* object = objectManager->getActiveObject();
     return object ? static_cast<int>(object->getGroup()) : 0;
 }
@@ -447,25 +469,23 @@ BF2_CONSOLE_PROPERTY_FN(group, int, objectManager->getActiveObject() != 0, objec
 // `updateFlags(0, selector)` when clearing; the walk follows getChild (+0xEC) and the +0x2C sibling
 // link. Selector 1 is OFIsDisabled: the sibling command setIsVisibleRecursive shares the same shape
 // with selector 2 (OFIsVisible), fixing the mapping. `world::updateFlagsRecursive` is that walk.
-namespace {
-void objectSetIsDisabledRecursive(bool disable)
-{
-    const unsigned int mask = IObject::OFIsDisabled;
-    updateFlagsRecursive(objectManager->getActiveObject(),
-                         disable ? mask : 0u, disable ? 0u : mask);
-}
-} // namespace
-BF2_CONSOLE_METHOD_1_STATIC_ACTIVE(setIsDisabledRecursive, objectSetIsDisabledRecursive, objectManager->getActiveObject() != 0, bool, kObjectManagerConsoleTag)
+// ELF 0x087F0830 / BF2.exe 0x0071352F / dedicated PE 0x006CDC90
+// select flag 1 and query twice, including the discarded first receiver.
+BF2_CONSOLE_METHOD_1_STATIC_ACTIVE(setIsDisabledRecursive, objectFlagRecursiveSet<1>,
+                                   objectFlagActive(1), bool, kObjectManagerConsoleTag)
 
-// ELF ConsoleClass259/277 both register this name and mask (0x87EBE80/0x87EFC30).
-// BF2.exe constructors 0x7121ED/0x713109 share executor 0x7131F2.
+// ELF ConsoleClass259 registers this name and mask (0x87EBE80).
+// BF2.exe constructor 0x7121ED shares executor 0x7131F2 with its later duplicate.
 BF2_CONSOLE_METHOD_1_STATIC_ACTIVE(setIsInTweakModeRecursive, objectFlagRecursiveSet<0x10000>,
                                    objectFlagActive(0x10000), bool, kObjectManagerConsoleTag)
 // Reads or writes yaw/pitch/roll in degrees. Converts to negated ZXY Euler components
 // and uses relative transforms when parented, absolute transforms otherwise.
 namespace {
-void objectRotationSet(const Vec3& v)
+// ELF 0x087EC4F0; BF2.exe 0x007123FB; dedicated PE 0x006CC360:
+// capture the vector before both queries and use the second receiver.
+void objectRotationSet(Vec3 v)
 {
+    (void)objectManager->getActiveObject();
     IObject* object = objectManager->getActiveObject();
     Mat4 m = object->getParent() ? object->getRelativeTransformation()
                                  : object->getAbsoluteTransformation();
@@ -477,6 +497,7 @@ void objectRotationSet(const Vec3& v)
 }
 Vec3 objectRotationGet()
 {
+    (void)objectManager->getActiveObject();
     IObject* object = objectManager->getActiveObject();
     const Mat4& m = object->getParent() ? object->getRelativeTransformation()
                                         : object->getAbsoluteTransformation();
@@ -492,7 +513,11 @@ Vec3 objectRotationGet()
 BF2_CONSOLE_PROPERTY_FN(rotation, Vec3, objectManager->getActiveObject() != 0, objectRotationGet(), objectRotationSet, kObjectManagerConsoleTag)
 
 // Reads or writes the active object's absolute transform using the Mat4 text format.
-BF2_CONSOLE_PROPERTY(absoluteTransformation, Mat4, objectManager->getActiveObject(), setAbsoluteTransformation, getAbsoluteTransformation, kObjectManagerConsoleTag)
+// ELF 0x087ECE80; BF2.exe 0x00712669; dedicated PE 0x006CC6D0:
+// snapshot all sixteen words before selecting the object.
+BF2_CONSOLE_PROPERTY_FN_VALUE(absoluteTransformation, Mat4, objectManager->getActiveObject() != 0,
+    objectManager->getActiveObject()->getAbsoluteTransformation(),
+    [](const Mat4& value) { objectManager->getActiveObject()->setAbsoluteTransformation(value); }, kObjectManagerConsoleTag)
 
 // ELF ConsoleClass263, executor 0x87ED9F0; BF2.exe constructor 0x7126E2.
 BF2_CONSOLE_METHOD_4_STATIC_ACTIVE(initGrid, consoleObjectInitGrid, objectManager != 0,
@@ -507,6 +532,10 @@ BF2_CONSOLE_PROPERTY_FN(hasCollision, bool, objectFlagActive(0x100), objectFlagG
 BF2_CONSOLE_PROPERTY_FN(isInGrid, bool, objectFlagActive(0x400), objectFlagGet(0x400), objectFlagSet<0x400>, kObjectManagerConsoleTag)
 // ELF ConsoleClass273, executor 0x87EF7D0; BF2.exe constructor 0x712F89.
 BF2_CONSOLE_PROPERTY_FN(isSaveable, bool, objectFlagActive(0x20000), objectFlagGet(0x20000), objectFlagSet<0x20000>, kObjectManagerConsoleTag)
+// ELF ConsoleClass277 0x87EFC30 / BF2.exe constructor 0x713109: retain the duplicate
+// immediately before setIsVisibleRecursive; registry enumeration exposes both entries.
+BF2_CONSOLE_METHOD_1_STATIC_ACTIVE(setIsInTweakModeRecursive, objectFlagRecursiveSet<0x10000>,
+                                   objectFlagActive(0x10000), bool, kObjectManagerConsoleTag)
 // ELF ConsoleClass278, executor 0x87F0030; BF2.exe constructor 0x71323A.
 BF2_CONSOLE_METHOD_1_STATIC_ACTIVE(setIsVisibleRecursive, objectFlagRecursiveSet<2>,
                                    objectFlagActive(2), bool, kObjectManagerConsoleTag)
@@ -608,9 +637,11 @@ public:
     void executeObjectMethod()
     {
         if (m_argCount != 2) return;
+        // ELF 0x87F69B0 / BF2.exe 0x714AB9: capture both names before the manager call.
+        const std::string className = BF2_CC_ARG(std::string, 0);
+        const std::string name = BF2_CC_ARG(std::string, 1);
         m_hasReturnValue = true;
-        m_returnValue = playerManager->createPlayer(BF2_CC_ARG(std::string, 0),
-                                                     BF2_CC_ARG(std::string, 1), -1);
+        m_returnValue = playerManager->createPlayer(className, name, -1);
     }
     void setArgFromString(int index, const std::string& value)
     {
@@ -682,9 +713,10 @@ void objectTemplateReadBinary(const std::string& file) { objectTemplateManager->
 }
 // BF2.exe 0x713574 / 0x7135E5 and 0x713699 / 0x713716. Both manager methods
 // target the empty 0x5AB2A0 body in the client, as in the dedicated images.
-BF2_CONSOLE_METHOD_1_STATIC_ACTIVE(writeBinary, objectTemplateWriteBinary,
+// ELF 0x87F0C60/0x87F1060 / BF2.exe 0x7135E5/0x713716: own the filename before dispatch.
+BF2_CONSOLE_METHOD_1_VALUE_ACTIVE(writeBinary, objectTemplateWriteBinary,
                                    objectTemplateManager != 0, std::string, kObjectManagerConsoleTag)
-BF2_CONSOLE_METHOD_1_STATIC_ACTIVE(readBinary, objectTemplateReadBinary,
+BF2_CONSOLE_METHOD_1_VALUE_ACTIVE(readBinary, objectTemplateReadBinary,
                                    objectTemplateManager != 0, std::string, kObjectManagerConsoleTag)
 // ctor 0x6CE090 (vtable off_7FDCE0, m_type = 2, argc 0, returns std::string, m_isDynamic = 1).
 // isObjectActive 0x6CE130 = `getActiveObjectTemplate() != 0`; executor 0x6CE150 returns the active

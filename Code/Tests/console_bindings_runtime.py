@@ -17,6 +17,36 @@ from template_save_runtime import descriptors
 
 def vehicle_scaffolding(root, output):
     """Copy the production allocation boundary and model game queries without server state."""
+    # [TEMP] Only named settings calls are observed; unrelated interface slots abort.
+    code = ["// [TEMP] [CHOSEN, not recovered] Settings argument observers; unused slots abort.",
+            "namespace dice { namespace hfe {"]
+    for owner in ("AudioSettings", "GeneralSettings", "HapticSettings", "VideoSettings",
+                  "GameServerSettings", "LocalProfileManager"):
+        header = (root / ("Code/BF2/Game/" + owner + ".h")).read_text()
+        interface = "I" + owner
+        header = header[header.index("class " + interface + " :"):]
+        header = header[:header.index("\n};")]
+        header = re.sub(r"//[^\n]*", "", header)
+        methods = re.findall(r"virtual\s+([^;{}]+?)\s+(\w+)\s*\(([^;{}]*)\)\s*(const)?\s*=\s*0\s*;", header)
+        code.append("struct Console" + owner + "Probe : " + interface + " {")
+        code.append("void addRef() override { std::abort(); } int getRef() override { std::abort(); }")
+        code.append("int release() override { std::abort(); } void* queryInterface(unsigned) const override { std::abort(); }")
+        for result, method, params, const in methods:
+            code.append(f"{result} {method}({params}) {const} override {{ std::abort(); }}")
+        code.append("};")
+    header = (root / "Code/BF2/Menu/ISwiffHost.h").read_text()
+    header = header[header.index("struct ISwiffHost :"):]
+    header = header[:header.index("\n};")]
+    header = re.sub(r"//[^\n]*", "", header)
+    methods = re.findall(r"virtual\s+([^;{}]+?)\s+(\w+)\s*\(([^;{}]*)\)\s*(const)?\s*=\s*0\s*;", header)
+    code.append("namespace ui { struct ConsoleSwiffHostProbe : ISwiffHost {")
+    code.append("void addRef() override { std::abort(); } int getRef() override { std::abort(); }")
+    code.append("int release() override { std::abort(); } void* queryInterface(unsigned) const override { std::abort(); }")
+    for result, method, params, const in methods:
+        code.append(f"{result} {method}({params}) {const} override {{ std::abort(); }}")
+    code.append("}; }")
+    code.append("} }")
+    (output / "console_settings_probes.h").write_text("\n".join(code) + "\n")
     header = (root / "Code/BF2/Geom/DecalSystem/IDecalTemplate.h").read_text()
     methods = re.findall(r"virtual\s+([^;{}]+?)\s+(\w+)\(([^()]*)\)\s*(const)?\s*= 0;", header)
     code = ["// [TEMP] Records only frame dimensions and the static flag; unused slots abort.",
@@ -51,6 +81,15 @@ def vehicle_scaffolding(root, output):
         code.append(f"{result} {method}({params}) {const} override {{ {body} }}")
     code.append("}; } }")
     (output / "console_game_probe.h").write_text("\n".join(code) + "\n")
+    header = (root / "Code/BF2/Game/IGameLogic.h").read_text()
+    header = re.sub(r"//[^\n]*", "", header)
+    methods = re.findall(r"virtual\s+([^;{}]+?)\s+(\w+)\(([^()]*)\)\s*(const)?\s*= 0;", header)
+    code = ["// [TEMP] Only explicitly overridden console calls are permitted; unused slots abort.",
+            "namespace dice { namespace hfe { struct ConsoleGameLogicProbe : IGameLogic {"]
+    for result, method, params, const in methods:
+        code.append(f"{result} {method}({params}) {const} override {{ std::abort(); }}")
+    code.append("}; } }")
+    (output / "console_game_logic_probe.h").write_text("\n".join(code) + "\n")
     header = (root / "Code/BF2/Geom/ParticleSystem/ParticleSystemManager.h").read_text()
     header = header[header.index("class IParticleSystemInstance\n"):header.index("// Common descriptor surface")]
     header = re.sub(r"//[^\n]*", "", header)

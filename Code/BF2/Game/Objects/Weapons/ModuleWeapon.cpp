@@ -11,6 +11,7 @@
 #include "../FireCompTemplate.h"
 #include "../ExplosivesFireCompTemplate.h"
 #include "../GenericFireArmTemplate.h"
+#include "../ItemTemplate.h"
 #include "../SingleFireCompTemplate.h"
 #include "../ThrownFireCompTemplate.h"
 #include "../AmmoCompTemplate.h"
@@ -185,6 +186,11 @@ IItemTemplate* activeFireArmItemTemplate()
     // equivalent calls through GenericFireArmTemplate's appended primary override slots; this
     // source spelling preserves the PE dispatch while reaching the same four retail bodies.
     return static_cast<IItemTemplate*>(activeFireArm());
+}
+
+ItemTemplate* activeItemTemplate()
+{
+    return static_cast<ItemTemplate*>(getActiveTemplate(CID_ItemTemplate));
 }
 
 FireCompTemplate* activeFireCompTemplate()
@@ -441,6 +447,12 @@ void objTemplOverheatPenaltySet(float v) { activeFireArm()->setOverheatPenalty(v
 // The retail defaults for this property block: ("ObjectTemplate", access 2, category 0x10).
 BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 16)
 
+// ELF 0x85C1E50 dispatches ItemTemplate's primary +0x148/+0x14C; BF2.exe 0x50D18F
+// and dedicated PE 0x4886D0 use IItemTemplate +0x18/+0x1C after the +0x22C adjustment.
+// This registration is independent of GenericFireArmTemplate's later itemType binding.
+BF2_CONSOLE_PROPERTY(itemType, int, activeItemTemplate(),
+                     setItemType, getItemType, kWeaponConsoleTag)
+
 // BF2.exe 0x50D2AE: the obsolete Item yaw property only selects the template.
 namespace {
 float objectTemplateGetYawSpeed()
@@ -466,7 +478,9 @@ BF2_CONSOLE_PROPERTY(itemIndex, int, activeFireArmItemTemplate(),
 BF2_CONSOLE_PROPERTY(itemType, int, activeFireArmItemTemplate(),
                      setItemType, getItemType, kWeaponConsoleTag)
 
-BF2_CONSOLE_PROPERTY_FN(projectileTemplate, std::string,
+// ELF 0x085C3900/0x085C3E80 snapshot the string before selecting the firearm.
+// BF2.exe 0x0050D814/0x0050D98A and dedicated PE 0x00489100/0x00489320 agree.
+BF2_CONSOLE_PROPERTY_FN_VALUE(projectileTemplate, std::string,
                         getActiveTemplate(CID_GenericFireArmTemplate) != 0,
                         activeFireArm()->m_projectileTemplateName,
                         objTemplProjectileTemplateSet, kWeaponConsoleTag)
@@ -478,7 +492,7 @@ BF2_CONSOLE_PROPERTY_FN(velocity, float,
                         activeFireArm()->m_velocity,
                         objTemplVelocitySet, kWeaponConsoleTag)
 
-BF2_CONSOLE_PROPERTY_FN(secondaryProjectileTemplate, std::string,
+BF2_CONSOLE_PROPERTY_FN_VALUE(secondaryProjectileTemplate, std::string,
                         getActiveTemplate(CID_GenericFireArmTemplate) != 0,
                         activeFireArm()->m_secondaryProjectileTemplateName,
                         objTemplSecondaryProjectileTemplateSet, kWeaponConsoleTag)
@@ -537,7 +551,9 @@ BF2_CONSOLE_PROPERTY_FN(hideFirstPerson, bool,
                         activeFireArm()->m_setHideFirstPerson,
                         objTemplHideFirstPersonSet, kWeaponConsoleTag)
 
-BF2_CONSOLE_PROPERTY_FN(blockInputOnRotBundle, std::string,
+// ELF 0x085C7DC0 / BF2.exe 0x0050E948 / dedicated PE 0x0048ABD0:
+// own the input string before selecting the firearm.
+BF2_CONSOLE_PROPERTY_FN_VALUE(blockInputOnRotBundle, std::string,
                         getActiveTemplate(CID_GenericFireArmTemplate) != 0,
                         activeFireArm()->m_blockInputOnRotBundle,
                         objTemplBlockInputOnRotBundleSet, kWeaponConsoleTag)
@@ -681,8 +697,36 @@ BF2_CONSOLE_PROPERTY(fire.toggleWeaponTime, float, activeExplosivesFireCompTempl
                      setToggleWeaponTime, getToggleWeaponTime, kWeaponConsoleTag)
 BF2_CONSOLE_PROPERTY(fire.triggerChargesTime, float, activeExplosivesFireCompTemplate(),
                      setTriggerChargesTime, getTriggerChargesTime, kWeaponConsoleTag)
-BF2_CONSOLE_PROPERTY(fire.detonatorObject, std::string, activeExplosivesFireCompTemplate(),
-                     setDetonatorObject, getDetonatorObject, kWeaponConsoleTag)
+namespace {
+// These three executors make a second argument copy and a value-returning GET.
+// [PLATFORM] ELF 0x085D5050/0x085D88A0/0x085F0200 copy after selection;
+// PE copies first (client 0x00511DFD/0x00512BF9/0x00518DB5,
+// dedicated 0x0048FC60/0x004911A0/0x0049A570).
+template<class Receiver>
+void copyConsoleString(Receiver* (*select)(),
+                       void (Receiver::*setter)(const std::string&), const std::string& input)
+{
+#if !DEDICATED || defined(_WIN32)
+    const std::string value = input;
+    Receiver* receiver = select();
+#else
+    Receiver* receiver = select();
+    const std::string value = input;
+#endif
+    (receiver->*setter)(value);
+}
+std::string detonatorObjectGet() { return activeExplosivesFireCompTemplate()->getDetonatorObject(); }
+void detonatorObjectSet(const std::string& value)
+{ copyConsoleString(activeExplosivesFireCompTemplate, &ExplosivesFireCompTemplate::setDetonatorObject, value); }
+std::string magLinkWeaponGet() { return activeAmmoCompTemplate()->getMagLinkWeapon(); }
+void magLinkWeaponSet(const std::string& value)
+{ copyConsoleString(activeAmmoCompTemplate, &AmmoCompTemplate::setMagLinkWeapon, value); }
+std::string connectionEffectGet() { return activeTargetCompTemplate()->getConnectionEffect(); }
+void connectionEffectSet(const std::string& value)
+{ copyConsoleString(activeTargetCompTemplate, &TargetCompTemplate::setConnectionEffect, value); }
+}
+BF2_CONSOLE_PROPERTY_FN_VALUE(fire.detonatorObject, std::string, activeExplosivesFireCompTemplate() != 0,
+                             detonatorObjectGet(), detonatorObjectSet, kWeaponConsoleTag)
 BF2_CONSOLE_PROPERTY(fire.showWeaponAfterReloadDelay, float, activeExplosivesFireCompTemplate(),
                      setShowWeaponAfterReloadDelay, getShowWeaponAfterReloadDelay,
                      kWeaponConsoleTag)
@@ -710,8 +754,8 @@ BF2_CONSOLE_PROPERTY(ammo.lastShotExtraTime, float, activeAmmoCompTemplate(),
                      setExtraReloadTimeLast, getLastShotExtraTime, kWeaponConsoleTag)
 BF2_CONSOLE_PROPERTY(ammo.changeMagAt, float, activeAmmoCompTemplate(),
                      setChangeMagAt, getChangeMagAt, kWeaponConsoleTag)
-BF2_CONSOLE_PROPERTY(ammo.magLinkWeapon, std::string, activeAmmoCompTemplate(),
-                     setMagLinkWeapon, getMagLinkWeapon, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY_FN_VALUE(ammo.magLinkWeapon, std::string, activeAmmoCompTemplate() != 0,
+                             magLinkWeaponGet(), magLinkWeaponSet, kWeaponConsoleTag)
 BF2_CONSOLE_PROPERTY(ammo.minimumTimeUntilReload, float, activeAmmoCompTemplate(),
                      setMinimumTimeToReload, getMinimumTimeUntilReload, kWeaponConsoleTag)
 BF2_CONSOLE_PROPERTY(ammo.toggleWhenNoAmmo, bool, activeAmmoCompTemplate(),
@@ -929,16 +973,25 @@ BF2_CONSOLE_PROPERTY(target.maxDistance, float, activeTargetCompTemplate(),
                      setMaxDistance, getMaxDistance, kWeaponConsoleTag)
 BF2_CONSOLE_PROPERTY(target.setTargetAtMaxDistance, bool, activeTargetCompTemplate(),
                      setSetTargetAtMaxDistance, getSetTargetAtMaxDistance, kWeaponConsoleTag)
-BF2_CONSOLE_PROPERTY(target.connectionEffect, std::string, activeTargetCompTemplate(),
-                     setConnectionEffect, getConnectionEffect, kWeaponConsoleTag)
-BF2_CONSOLE_PROPERTY(target.connectionEffectOnlyWhenZoomed, bool, activeTargetCompTemplate(),
-                     setConnectionEffectOnlyWhenZoomed, getConnectionEffectOnlyWhenZoomed,
-                     kWeaponConsoleTag)
-BF2_CONSOLE_PROPERTY(target.useCameraDirectionToTarget, bool, activeTargetCompTemplate(),
-                     setUseCameraDirectionToTarget, getUseCameraDirectionToTarget,
-                     kWeaponConsoleTag)
-BF2_CONSOLE_PROPERTY(target.sendVehicleLockWarning, bool, activeTargetCompTemplate(),
-                     setSendVehicleLockWarning, getSendVehicleLockWarning, kWeaponConsoleTag)
+BF2_CONSOLE_PROPERTY_FN_VALUE(target.connectionEffect, std::string, activeTargetCompTemplate() != 0,
+                             connectionEffectGet(), connectionEffectSet, kWeaponConsoleTag)
+// These SET arms enable their flag even for false. Discard the macro argument before
+// evaluation: the original executors do not read the parsed Boolean slot at all.
+// ELF 0x85F0740 / BF2.exe 0x518F96 / dedicated PE 0x49A810.
+#define BF2_TARGET_ENABLE_ZOOMED(ignored) activeTargetCompTemplate()->setConnectionEffectOnlyWhenZoomed(true)
+BF2_CONSOLE_PROPERTY_FN(target.connectionEffectOnlyWhenZoomed, bool, activeTargetCompTemplate() != 0,
+    activeTargetCompTemplate()->getConnectionEffectOnlyWhenZoomed(), BF2_TARGET_ENABLE_ZOOMED, kWeaponConsoleTag)
+#undef BF2_TARGET_ENABLE_ZOOMED
+// ELF 0x85F0BC0 / BF2.exe 0x5190AA / dedicated PE 0x49A9C0.
+#define BF2_TARGET_ENABLE_CAMERA_DIRECTION(ignored) activeTargetCompTemplate()->setUseCameraDirectionToTarget(true)
+BF2_CONSOLE_PROPERTY_FN(target.useCameraDirectionToTarget, bool, activeTargetCompTemplate() != 0,
+    activeTargetCompTemplate()->getUseCameraDirectionToTarget(), BF2_TARGET_ENABLE_CAMERA_DIRECTION, kWeaponConsoleTag)
+#undef BF2_TARGET_ENABLE_CAMERA_DIRECTION
+// ELF 0x85F1040 / BF2.exe 0x5191BE / dedicated PE 0x49AB90.
+#define BF2_TARGET_ENABLE_LOCK_WARNING(ignored) activeTargetCompTemplate()->setSendVehicleLockWarning(true)
+BF2_CONSOLE_PROPERTY_FN(target.sendVehicleLockWarning, bool, activeTargetCompTemplate() != 0,
+    activeTargetCompTemplate()->getSendVehicleLockWarning(), BF2_TARGET_ENABLE_LOCK_WARNING, kWeaponConsoleTag)
+#undef BF2_TARGET_ENABLE_LOCK_WARNING
 
 BF2_CONSOLE_PROPERTY(target.lockDelay, float, activeMultiFireArmTargetCompTemplate(),
                      setLockDelay, getLockDelay, kWeaponConsoleTag)
@@ -947,8 +1000,11 @@ BF2_CONSOLE_PROPERTY(target.loseLockDelay, float, activeMultiFireArmTargetCompTe
 BF2_CONSOLE_PROPERTY(target.lockAngle, float, activeMultiFireArmTargetCompTemplate(),
                      setLockAngle, getLockAngle, kWeaponConsoleTag)
 
-BF2_CONSOLE_PROPERTY(target.targetObjectTemplate, std::string, activeLPTargetCompTemplate(),
-                     setTargetObjectTemplate, getTargetObjectTemplateName, kWeaponConsoleTag)
+// ELF 0x085F2320 / BF2.exe 0x00519618 / dedicated PE 0x0049B260:
+// snapshot first; assign the name, then clear the cached template.
+BF2_CONSOLE_PROPERTY_FN_VALUE(target.targetObjectTemplate, std::string, activeLPTargetCompTemplate() != 0,
+    activeLPTargetCompTemplate()->getTargetObjectTemplateName(),
+    activeLPTargetCompTemplate()->setTargetObjectTemplate, kWeaponConsoleTag)
 BF2_CONSOLE_PROPERTY(target.updateInterval, float, activeLPTargetCompTemplate(),
                      setUpdateInterval, getUpdateInterval, kWeaponConsoleTag)
 BF2_CONSOLE_PROPERTY(target.disableFireWhenActiveMissile, bool, activeLPTargetCompTemplate(),

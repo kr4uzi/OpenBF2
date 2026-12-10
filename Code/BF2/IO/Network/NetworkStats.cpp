@@ -9,7 +9,7 @@
 #endif
 
 // [CHOSEN, not recovered] Keep the PE expression order with the selected client precision.
-#if defined(_MSC_VER) && !defined(_M_IX86) && !DEDICATED && defined(BF2X87_CLIENT_FLOAT)
+#if !DEDICATED && defined(BF2X87_CLIENT_FLOAT)
 using NetworkStatsReal = bf2x87::Real;
 #else
 using NetworkStatsReal = long double;
@@ -87,7 +87,7 @@ void BasicNetworkStats::sampleStreamManagerReadStats(IClientConnection* connecti
             m_streamManagerReadBits[i] = 0.0f;
         float& sample = m_streamManagerReadBits[i];
         const int bits = connection->getStreamManager(i)->getReadBits();
-#if defined(_WIN32)
+#if !DEDICATED || defined(_WIN32)
         // [PLATFORM] PE 6665B4 fild adds the signed integer before storing a float. ELF
         // 84716D6 cvtsi2ss rounds the integer to float before the addition (84716E3).
         sample = static_cast<float>(static_cast<double>(bits) + sample);
@@ -106,7 +106,7 @@ void BasicNetworkStats::sampleStreamManagerWriteStats(IClientConnection* connect
             m_streamManagerWriteBits[i] = 0.0f;
         float& sample = m_streamManagerWriteBits[i];
         const int bits = connection->getStreamManager(i)->getWriteBits();
-#if defined(_WIN32)
+#if !DEDICATED || defined(_WIN32)
         sample = static_cast<float>(static_cast<double>(bits) + sample);
 #else
         sample = static_cast<float>(bits) + sample;
@@ -157,7 +157,7 @@ void BasicNetworkStats::updateServerStats()
         }
     }
 
-#if defined(_WIN32)
+#if !DEDICATED || defined(_WIN32)
     // [PLATFORM] Dedicated PE 666705..6667EF / BF2.exe 6BAF55..6BB03F:
     // read-total float spills, retained write total, then divide before multiplying by 100.
     // ELF 847181E..84718CF multiplies before division; rounding edges can differ.
@@ -187,7 +187,7 @@ void BasicNetworkStats::updateServerStats()
 #endif
     for (unsigned int i = 0; i < 3; ++i) {
         if (readTotal > 0.0f) {
-#if defined(_WIN32)
+#if !DEDICATED || defined(_WIN32)
             m_streamManagerReadPercent[i] = static_cast<float>(
                 static_cast<NetworkStatsReal>(m_streamManagerReadBits[i]) / readTotal * NetworkStatsReal(100.0f));
 #else
@@ -202,7 +202,7 @@ void BasicNetworkStats::updateServerStats()
 #endif
         }
         if (writeTotal > 0.0f) {
-#if defined(_WIN32)
+#if !DEDICATED || defined(_WIN32)
             m_streamManagerWritePercent[i] = static_cast<float>(
                 static_cast<NetworkStatsReal>(m_streamManagerWriteBits[i]) / writeTotal * NetworkStatsReal(100.0f));
 #else
@@ -365,7 +365,7 @@ void GraphicalNetworkStats::updateGraphs()
     if (!m_networkableReadBits.empty()) {
         if (!m_receivedGraph)
             initGraphs();
-#if defined(_WIN32)
+#if !DEDICATED || defined(_WIN32)
         // [PLATFORM] Dedicated PE 0x0066686E/0x00666883 and BF2.exe 0x006BB0BE/0x006BB0D3
         // multiply by binary32 0.001 (BF2.exe constant 0x0089ABD4);
         // ELF 0x08472A82/0x08472AA4 divides by 1000 before the float store.

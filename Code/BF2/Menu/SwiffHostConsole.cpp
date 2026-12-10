@@ -228,7 +228,7 @@ public:
     }
 };
 
-void loadImage(std::string name)
+void loadImage(const std::string& name)
 { static_cast<ui::ISwiffHost*>(g_swiffHost)->preloadTexture(name); }
 
 // BF2.exe constructor 0x4110C1, executor 0x41117F, gate 0x411970; initializer 0x841837.
@@ -244,7 +244,7 @@ AddGameModeBinding addGameModeBinding;
 AddCreditBinding addCreditBinding;
 // BF2.exe constructor 0x411A71, executor 0x411AE2, initializer 0x8418A5: discard preloadTexture's bool.
 // BF2.exe 0x00411A71, 0x00411AE2, 0x00411B24.
-BF2_CONSOLE_METHOD_1_STATIC_ACTIVE(loadImage, loadImage, g_swiffHost != 0, std::string, "menu.swiffHost")
+BF2_CONSOLE_METHOD_1_VALUE_ACTIVE(loadImage, loadImage, g_swiffHost != 0, std::string, "menu.swiffHost")
 SetScrollFadeSpeedBinding setScrollFadeSpeedBinding;
 SetScrollSpeedBinding setScrollSpeedBinding;
 // BF2.exe constructor 0x411D60, executor 0x411E1E, initializer 0x8418E7: required Boolean, void result.

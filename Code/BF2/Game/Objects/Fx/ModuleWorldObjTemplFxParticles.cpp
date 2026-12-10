@@ -69,13 +69,21 @@ void nsaSetAnimationFrameHeightRelative(float value)
 BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 0)
 BF2_CONSOLE_FIELD(showInFirstPerson, bool, activeParticleBase(), m_byte40, kParticleConsoleTag)
 BF2_CONSOLE_FIELD(showInThirdPerson, bool, activeParticleBase(), m_byte41, kParticleConsoleTag)
-BF2_CONSOLE_PROPERTY(emitterType, std::string, activeParticleBase(), setEmitterType, getEmitterType, kParticleConsoleTag)
+// ELF 0x086EBE90, BF2.exe 0x005679FE and dedicated PE 0x00503B80 snapshot the name
+// before selecting the particle template and dispatching its emitter-type setter.
+BF2_CONSOLE_PROPERTY_FN_VALUE(emitterType, std::string, activeParticleBase() != 0,
+    activeParticleBase()->getEmitterType(), activeParticleBase()->setEmitterType, kParticleConsoleTag)
 BF2_CONSOLE_PROPERTY(emitPrio, std::string, activeParticleBase(), setEmitPrio, getEmitPrio, kParticleConsoleTag)
 BF2_CONSOLE_PROPERTY(LodDistance, std::string, activeParticleBase(), setLodDistance, getLodDistance, kParticleConsoleTag)
 BF2_CONSOLE_PROPERTY(qualityLevel, std::string, activeParticleBase(), setQualityLevel, getQualityLevel, kParticleConsoleTag)
-BF2_CONSOLE_PROPERTY(isLocalSystem, bool, activeParticleBase(), setIsLocalSystem, getIsLocalSystem, kParticleConsoleTag)
-BF2_CONSOLE_PROPERTY(radialDirection, float, activeParticleBase(), setRadialDirection, getRadialDirection, kParticleConsoleTag)
-BF2_CONSOLE_PROPERTY(randomRadialDirection, float, activeParticleBase(), setRandomRadialDirection, getRandomRadialDirection, kParticleConsoleTag)
+// ELF 0x086EC430/0x086F39C0/0x086F3F30, client 0x00567BA3/0x005694C1/0x005695DE,
+// dedicated PE 0x00503DE0/0x00506460/0x00506620 capture input before template selection.
+BF2_CONSOLE_PROPERTY_FN_VALUE(isLocalSystem, bool, activeParticleBase() != 0,
+    activeParticleBase()->getIsLocalSystem(), activeParticleBase()->setIsLocalSystem, kParticleConsoleTag)
+BF2_CONSOLE_PROPERTY_FN_VALUE(radialDirection, float, activeParticleBase() != 0,
+    activeParticleBase()->getRadialDirection(), activeParticleBase()->setRadialDirection, kParticleConsoleTag)
+BF2_CONSOLE_PROPERTY_FN_VALUE(randomRadialDirection, float, activeParticleBase() != 0,
+    activeParticleBase()->getRandomRadialDirection(), activeParticleBase()->setRandomRadialDirection, kParticleConsoleTag)
 // Tear-gas cloud properties: ELF ConsoleClass293..299 (ObjectTemplate order 123..129) / client PE
 // ctor 0x56963D.. (executor 0x569782 -> 0x64F300/0x64F340). gasCloudType advertises the inclusive
 // integer range 0..1 (PE 0x5697CA) and clamps through it.
@@ -89,9 +97,14 @@ BF2_CONSOLE_PROPERTY(maxGasCloudRadius, float, activeParticleBase(), setMaxGasCl
 BF2_CONSOLE_PROPERTY(gasCloudRadiusTime, float, activeParticleBase(), setGasCloudRadiusTime, getGasCloudRadiusTime, kParticleConsoleTag)
 BF2_CONSOLE_PROPERTY(gasCloudDamage, float, activeParticleBase(), setGasCloudDamage, getGasCloudDamage, kParticleConsoleTag)
 BF2_CONSOLE_PROPERTY(emitRadius, Vec3, activeParticleBase(), setEmitRadius, getEmitRadius, kParticleConsoleTag)
-BF2_CONSOLE_PROPERTY(emitRangeX, RandomDistribution, activeParticleBase(), setEmitRangeX, getEmitRangeX, kParticleConsoleTag)
-BF2_CONSOLE_PROPERTY(emitRangeY, RandomDistribution, activeParticleBase(), setEmitRangeY, getEmitRangeY, kParticleConsoleTag)
-BF2_CONSOLE_PROPERTY(emitRangeZ, RandomDistribution, activeParticleBase(), setEmitRangeZ, getEmitRangeZ, kParticleConsoleTag)
+// ELF 0x086F21F0/0x086F27D0/0x086F2DB0, client 0x00568EAA/0x00569024/0x0056919E,
+// dedicated PE 0x00505B50/0x00505D90/0x00505FD0 copy all five distribution words first.
+BF2_CONSOLE_PROPERTY_FN_VALUE(emitRangeX, RandomDistribution, activeParticleBase() != 0,
+    activeParticleBase()->getEmitRangeX(), activeParticleBase()->setEmitRangeX, kParticleConsoleTag)
+BF2_CONSOLE_PROPERTY_FN_VALUE(emitRangeY, RandomDistribution, activeParticleBase() != 0,
+    activeParticleBase()->getEmitRangeY(), activeParticleBase()->setEmitRangeY, kParticleConsoleTag)
+BF2_CONSOLE_PROPERTY_FN_VALUE(emitRangeZ, RandomDistribution, activeParticleBase() != 0,
+    activeParticleBase()->getEmitRangeZ(), activeParticleBase()->setEmitRangeZ, kParticleConsoleTag)
 BF2_CONSOLE_PROPERTY(timeToLive, float, activeParticleBase(), setTimeToLive, getTimeToLive, kParticleConsoleTag)
 BF2_CONSOLE_PROPERTY(randomTimeToLive, float, activeParticleBase(), setRandomTimeToLive, getRandomTimeToLive, kParticleConsoleTag)
 BF2_CONSOLE_PROPERTY(windAffectionFactor, float, activeParticleBase(), setWindAffectionFactor, getWindAffectionFactor, kParticleConsoleTag)
@@ -132,7 +145,9 @@ BF2_CONSOLE_PROPERTY(alphaCull, float, activeParticleSpriteBase(), setAlphaCull,
 // BF2.exe 0x56802A/0x568143, executors 0x5680E8/0x568213: ObjectTemplate, access 2,
 // category 21. Static systems use the sprite base; near culling uses only ordinary sprites.
 BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 21)
-BF2_CONSOLE_PROPERTY(isStaticSystem, bool, activeParticleSpriteBase(), setIsStaticSystem, getIsStaticSystem, kParticleConsoleTag)
+// ELF 0x086EDF30, client 0x005680E8 and dedicated PE 0x00504660 capture the bool first.
+BF2_CONSOLE_PROPERTY_FN_VALUE(isStaticSystem, bool, activeParticleSpriteBase() != 0,
+    activeParticleSpriteBase()->getIsStaticSystem(), activeParticleSpriteBase()->setIsStaticSystem, kParticleConsoleTag)
 BF2_CONSOLE_PROPERTY(nearCullingEnable, bool, activeSpriteParticle(), setNearCullingEnable, getNearCullingEnable, kParticleConsoleTag)
 // BF2.exe constructor/converter/executor 0x56D208/0x56D279/0x56D2C6; shared four-class receiver.
 BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 19)

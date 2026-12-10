@@ -38,8 +38,7 @@ bool consoleSettingsStringSet(std::string& name, const std::string& value)
 void consoleMountArchive(const std::string& archiveName, const std::string& mountPath,
                          bool contentCheck = true)
 {
-    if (fileManager)
-        fileManager->mountArchive(archiveName, mountPath, contentCheck);
+    fileManager->mountArchive(archiveName, mountPath, contentCheck);
 }
 
 } // namespace
@@ -336,7 +335,7 @@ class BF2_CC_NAME : public ConsoleObjectBaseImpl { \
     bool isObjectActive() const { return true; } \
     void executeObjectMethod() { \
         if (m_argCount == 0) { m_hasReturnValue = true; m_returnValue = mainConsole->getter(); } \
-        else if (m_argCount == 1) { m_hasReturnValue = false; mainConsole->setter(BF2_CC_ARG(T, 0)); } \
+        else if (m_argCount == 1) { const T argument = BF2_CC_ARG(T, 0); m_hasReturnValue = false; mainConsole->setter(argument); } \
     } \
     void setArgFromString(int index, const std::string& value) { BF2_CC_CONVERT(T, 1) } \
     BF2_CC_RETURN_AS_STRING \
@@ -345,6 +344,7 @@ class BF2_CC_NAME : public ConsoleObjectBaseImpl { \
 }; \
 static BF2_CC_NAME BF2_CC_INSTANCE; \
 }
+// ELF 0x0850C240; BF2.exe 0x00691570; dedicated PE 0x00643E47: own input before dispatch.
 CONSOLE_STATE(workingPath, std::string, setWorkingPath, getWorkingPath)
 CONSOLE_STATE(echo, bool, setEcho, getEcho)
 CONSOLE_STATE(echoErrors, bool, setEchoErrors, getEchoErrors)
@@ -369,7 +369,7 @@ class BF2_CC_NAME : public ConsoleObjectBaseImpl { \
     bool isObjectActive() const { return true; } \
     void executeObjectMethod() { \
         if (m_argCount == 0) { m_hasReturnValue = true; m_returnValue = target(prefix); } \
-        else if (m_argCount == 1) { m_hasReturnValue = true; m_returnValue = target(BF2_CC_ARG(std::string, 0)); } \
+        else if (m_argCount == 1) { const std::string argument = BF2_CC_ARG(std::string, 0); m_hasReturnValue = true; m_returnValue = target(argument); } \
     } \
     void setArgFromString(int index, const std::string& value) { BF2_CC_CONVERT(std::string, 1) } \
     BF2_CC_RETURN_AS_STRING \
@@ -378,6 +378,8 @@ class BF2_CC_NAME : public ConsoleObjectBaseImpl { \
 }; \
 static BF2_CC_NAME BF2_CC_INSTANCE; \
 }
+// ELF 0x0850ECB0/0x0850F2C0; BF2.exe 0x0069219C/0x00692345;
+// dedicated PE 0x00644B11/0x00644CCB: capture a supplied prefix before publishing a result.
 CONSOLE_LIST(listVariables, consoleListVariables, "v_")
 CONSOLE_LIST(listConstants, consoleListConstants, "c_")
 #undef CONSOLE_LIST
@@ -402,8 +404,11 @@ public:
     void executeObjectMethod()
     {
         if (m_argCount != 2) return;
+        // ELF 0x0850F9C0; BF2.exe 0x00692501; dedicated PE 0x00644E98.
+        const int key = BF2_CC_ARG(int, 0);
+        const std::string script = BF2_CC_ARG(std::string, 1);
         m_hasReturnValue = true;
-        m_returnValue = consoleBindKey(BF2_CC_ARG(int, 0), BF2_CC_ARG(std::string, 1));
+        m_returnValue = consoleBindKey(key, script);
     }
     // BF2VoipServer.dll 0x1000EFF2
     void setArgFromString(int index, const std::string& value)
@@ -416,7 +421,8 @@ private:
 static ConsoleBindKey s_consoleBindKey;
 
 // BF2.exe 0x691655/0x691744: one to five strings; omitted arguments are empty.
-// The bool returned by run is streamed into a string, and the script output is discarded.
+// ELF 0x0850CE40, client 0x00691744, dedicated 0x00644044: the Boolean result
+// replaces the return string with one character; the script output is discarded.
 class ConsoleRun : public ConsoleObjectBaseImpl
 {
 public:
@@ -431,17 +437,15 @@ public:
         consoleBindingList(kFileConsoleTag).push_back(this);
     }
     bool isObjectActive() const { return true; }
-    // BF2VoipServer.dll 0x1000E1E2; identity only, this voice copy differs from the current implementation
+    // BF2VoipServer.dll 0x1000E1E2 (row identity only).
     void executeObjectMethod()
     {
         if (m_argCount < 1 || m_argCount > 5) return;
         std::string args[5];
         for (int i = 0; i < m_argCount; ++i) args[i] = BF2_CC_ARG(std::string, i);
         m_hasReturnValue = true;
-        std::ostringstream result;
-        result << mainConsole->run(args[0], args[1], args[2], args[3], args[4],
-                                  "", "", "", "", Console::ignoredString_);
-        m_returnValue = result.str();
+        m_returnValue = static_cast<char>(mainConsole->run(args[0], args[1], args[2], args[3], args[4],
+                                                        "", "", "", "", Console::ignoredString_));
     }
     // BF2VoipServer.dll 0x1000E7A9
     void setArgFromString(int index, const std::string& value)
@@ -826,7 +830,6 @@ static ConsoleClass_floatGet s_settingsFloatGet;
 } // namespace
 #endif
 
-#if !DEDICATED
 namespace {
 // Typed settings commands only expose names registered by SettingsManager. Setters still
 // store equal values but publish the setting-change event only when the value changes.
@@ -912,20 +915,27 @@ private: T m_returnValue; \
 }; \
 static Settings_##method s_settings_##method;
 
+// These commands are also registered in the dedicated images:
+// ELF 0x08518070..0x0851AA40; client 0x00694686..0x0069528F;
+// dedicated 0x00647334..0x006480AE. The two handwritten dedicated rows above
+// already provide boolSet and floatGet.
+#if !DEDICATED
 SETTINGS_SET_BINDING(boolSet, bool, boolGet, boolSet, false)
+#endif
 SETTINGS_SET_BINDING(intSet, int, intGet, intSet, -1)
 SETTINGS_SET_BINDING(floatSet, float, floatGet, floatSet, -1.0f)
 SETTINGS_SET_BINDING(U32Set, U32, U32Get, U32Set, 0u)
 SETTINGS_GET_BINDING(stringGet, std::string, stringGet, std::string("UnSet"))
 SETTINGS_GET_BINDING(boolGet, bool, boolGet, false)
 SETTINGS_GET_BINDING(intGet, int, intGet, -1)
+#if !DEDICATED
 SETTINGS_GET_BINDING(floatGet, float, floatGet, -1.0f)
+#endif
 SETTINGS_GET_BINDING(U32Get, U32, U32Get, 0u)
 
 #undef SETTINGS_SET_BINDING
 #undef SETTINGS_GET_BINDING
 } // namespace
-#endif
 
 BF2_CONSOLE_OBJECT("FileManager", 2, 0)
 
@@ -935,25 +945,26 @@ bool consoleDeleteFile(const std::string& path) { return fileManager->deleteFile
 bool consoleMoveFile(const std::string& from, const std::string& to) { return fileManager->moveFile(from, to); }
 bool consoleCopyFile(const std::string& from, const std::string& to) { return fileManager->copyFile(from, to, true); }
 }
-// BF2.exe 0x6979C7: file-static addPath. 0x697E91/0x697FC4/0x69818A:
-// dynamic file operations, active only with fileManager; copyFile passes a literal true flag.
-BF2_CONSOLE_METHOD_1_STATIC_ACTIVE(addPath, consoleAddPath, fileManager != 0, std::string, kFileConsoleTag)
-BF2_CONSOLE_METHOD_1_RET_ACTIVE(deleteFile, consoleDeleteFile, bool, fileManager != 0,
+// ELF 0x8523810/0x8524970/0x8525020/0x8525710; BF2.exe
+// 0x697A38/0x697F04/0x698051/0x698223: own inputs before the result flag and dispatch.
+// copyFile passes a literal true flag; availability is checked by the console before execution.
+BF2_CONSOLE_METHOD_1_VALUE_ACTIVE(addPath, consoleAddPath, fileManager != 0, std::string, kFileConsoleTag)
+BF2_CONSOLE_METHOD_1_VALUE_RET_ACTIVE(deleteFile, consoleDeleteFile, bool, fileManager != 0,
                                 std::string, kFileConsoleTag)
-BF2_CONSOLE_METHOD_2_RET_ACTIVE(moveFile, consoleMoveFile, bool, fileManager != 0,
+BF2_CONSOLE_METHOD_2_VALUE_RET_ACTIVE(moveFile, consoleMoveFile, bool, fileManager != 0,
                                 std::string, std::string, kFileConsoleTag)
-BF2_CONSOLE_METHOD_2_RET_ACTIVE(copyFile, consoleCopyFile, bool, fileManager != 0,
+BF2_CONSOLE_METHOD_2_VALUE_RET_ACTIVE(copyFile, consoleCopyFile, bool, fileManager != 0,
                                 std::string, std::string, kFileConsoleTag)
 
-// mountArchive accepts an optional contentCheck argument.
-BF2_CONSOLE_METHOD_2_3_ACTIVE(mountArchive, consoleMountArchive, fileManager != 0, std::string, std::string, bool, kFileConsoleTag)
+// ELF 0x8523EB0 / BF2.exe 0x697BA5: two owned strings, then an optional bool (default true).
+BF2_CONSOLE_METHOD_2_3_VALUE_ACTIVE(mountArchive, consoleMountArchive, fileManager != 0, std::string, std::string, bool, kFileConsoleTag)
 // fileManager.fileExists - dedicated PE defaults 0x771186 ("FileManager", access 2, category 0);
 // ctor 0x64AC82 (vtable off_7F2D70, method, m_isDynamic = 1). isObjectActive 0x64B16F is
 // `fileManager != 0`; executor 0x64ACF6 dispatches IFileManager +0x1C (FileManager::fileExists).
 namespace {
 bool consoleFileExists(const std::string& name) { return fileManager->fileExists(name); }
 } // namespace
-BF2_CONSOLE_METHOD_1_RET_ACTIVE(fileExists, consoleFileExists, bool, fileManager != 0,
+BF2_CONSOLE_METHOD_1_VALUE_RET_ACTIVE(fileExists, consoleFileExists, bool, fileManager != 0,
                                 std::string, kFileConsoleTag)
 // Returns the file-manager command list registered by ModuleIO.
 // unmountArchive is available only through C++, with no console binding.
