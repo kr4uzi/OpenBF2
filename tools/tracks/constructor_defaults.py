@@ -20,16 +20,24 @@ import struct
 import sys
 
 from constructor_stores import Image, constructor, extract
+from constructor_ranges import ELF_SHA256
 import constructor_layouts
 
 ROOT = Path(__file__).resolve().parents[2]
-ELF_SHA256 = "375142257fd35ccef948701755ec133015251664eb8bdf8b5c1ef0b95379d675"
 sys.path.insert(0, str(ROOT / "tools/ai-reconstruct"))
 import build_ledger as source
 
 FIELDS = ("class", "constructor", "member", "offset", "width", "store", "kind", "image_value",
           "source_value", "outcome", "reason", "source", "conditional", "loop")
 STORE_KINDS = ("store", "member store", "factory store", "setter store")
+
+# Header [UNRESOLVED] declarations whose bytes have no identified consumer.
+# Generic field names in other records do not establish an opaque boundary.
+OPAQUE_MEMBERS = {
+    ("dice::hfe::world::VehicleHudInfo", "unknownBool"),
+    ("dice::hfe::world::WeaponHudInfo", "unknownBool0"),
+    ("dice::hfe::world::WeaponHudInfo", "unknownBool1"),
+}
 
 
 def priority(name):
@@ -142,7 +150,7 @@ def header_members(raw, qualified=False, extra_records=(), all_records=False):
                     # declaration. Its preceding tokens declare virtual methods.
                     members.append(dict(name="m_refCount", type="int", array="", offset=None,
                                         init=None, line=raw[:pos].count("\n") + 1))
-                decl = re.search(r"(?:^|\*/|public:|protected:|private:)\s*((?:(?:mutable|const)\s+)?[\w:]+(?:<[^;{}]+>)?(?:\s+\w+)?\s*\*?)\s+([A-Za-z_]\w*[^;]*);", clean)
+                decl = re.search(r"(?:^|\*/|public:|protected:|private:)\s*((?:(?:unsigned|signed)\s+)?long\s+long|(?:(?:mutable|const)\s+)?[\w:]+(?:<[^;{}]+>)?(?:\s+\w+)?\s*[*&]?)\s+([A-Za-z_]\w*[^;]*);", clean)
                 if decl and "(" not in clean[:decl.start()]:
                     typ, declarations = decl.groups()
                     if typ.split()[0] in ("static", "typedef", "using", "friend", "virtual", "return"):
@@ -265,6 +273,26 @@ def source_inventory(root, include_instances=False):
             if not include_instances and not re.search(r"Template(?:Base)?::\w*Template(?:Base)?\s*\(", raw):
                 continue
             collect_definitions(path, raw)
+    # std::string::assign on a distinct, owned string cannot initialize or
+    # overwrite a scalar member. Keep other helpers conservative.
+    def owned_strings(cls, prefix="", active=()):
+        if cls in active:
+            return set()
+        names = set()
+        for field in members.get(cls, []):
+            if field["array"]:
+                continue
+            path = prefix + field["name"]
+            if field["type"] == "std::string":
+                names.add(path)
+            elif field["type"] in constructor_layouts.RECORDS:
+                nested = cls.rsplit("::", 1)[0] + "::" + field["type"]
+                names.update(owned_strings(nested, path + ".", active + (cls,)))
+        return names
+    for cls, constructors in definitions.items():
+        strings = owned_strings(cls)
+        for definition in constructors:
+            definition["owned_strings"] = strings
     return members, definitions
 
 
@@ -343,6 +371,29 @@ def subfields(fields, root=ROOT):
             seed = re.search(r"m_seed\((0x[0-9a-fA-F]+u?)\)", raw)
             result.append(dict(field, name=field["name"] + ".random.m_seed", type="unsigned int",
                                offset=off+16, init=None, fallback=seed[1] if seed else None, parent=field["name"]))
+        elif off is not None and not field["array"] and typ == "PlayerInput":
+            raw = (root / "Code/BF2/IO/Input/Input.h").read_text()
+            children = header_members(raw, extra_records=("Input",)).get("Input", [])
+            shape = [(f["name"], f["type"], f["array"]) for f in children]
+            expected = [("inputs", "float", "[N]"), ("mappingFlags", "unsigned long long", ""),
+                        ("dword0", "unsigned int", ""), ("dword1", "unsigned int", ""),
+                        ("flag", "unsigned char", ""), ("byte1", "unsigned char", ""),
+                        ("byte2", "unsigned char", ""), ("byte3", "unsigned char", "")]
+            if shape != expected:
+                result.append(field)
+                continue
+            # ELF PCO C2 0819666F..081966A7: 64 float axes, four state
+            # words, one byte. Split only the mask's two original words;
+            # never impose their representation on a native object.
+            result.append(dict(field, name=field["name"] + ".inputs", type="float", array="[64]", init=None))
+            for word in range(2):
+                result.append(dict(field, name=field["name"] + ".mappingFlags.word%d" % word,
+                                   type="unsigned int", offset=off + 0x100 + 4*word, init=None,
+                                   wide_source=field["name"] + ".mappingFlags", word_shift=32*word))
+            for name, delta, scalar in (("dword0", 0x108, "unsigned int"), ("dword1", 0x10c, "unsigned int"),
+                                         ("flag", 0x110, "unsigned char"), ("byte1", 0x111, "unsigned char"),
+                                         ("byte2", 0x112, "unsigned char"), ("byte3", 0x113, "unsigned char")):
+                result.append(dict(field, name=field["name"] + "." + name, type=scalar, offset=off+delta, init=None))
         elif off is not None and typ == "OverTimeDistribution":
             raw = (root / "Code/BF2/Core/OverTimeDistribution.h").read_text()
             default = re.search(r"defaultValue\s*=\s*([0-9.]+f)", raw)
@@ -352,7 +403,9 @@ def subfields(fields, root=ROOT):
             # The indexed stores stay ranges in the output; no element is invented.
             result.append(dict(field, name=field["name"] + ".m_samples", type="float", offset=off+4, array="[102]", init=None))
             result.append(dict(field, name=field["name"] + ".m_authored", type="unsigned int", offset=off+0x19c, array="[4]", init=None))
-        elif off is not None and not field["array"] and field["type"].startswith("std::vector<") and not re.fullmatch(r"std::vector<\s*bool\s*>", field["type"]):
+        elif (off is not None and not field["array"] and field["type"].startswith("std::vector<")
+              and not re.search(r"[*&]\s*(?:const\s*)?$", field["type"])
+              and not re.fullmatch(r"std::vector<\s*bool\s*>", field["type"])):
             for index, word in enumerate(("begin", "end", "capacity")):
                 result.append(dict(field, name=field["name"] + "." + word, type="original vector word",
                                    offset=off + 4 * index, vector_offset=off, vector_parent=field["name"]))
@@ -366,7 +419,7 @@ def array_stores(fields, events):
     result = []
     for field in fields:
         size = constructor_layouts.representation(field["type"])
-        count = re.fullmatch(r"\s*\[\s*(\d+)\s*\]\s*", field["array"])
+        count = re.fullmatch(r"\s*\[\s*(0x[0-9a-fA-F]+|\d+)\s*\]\s*", field["array"])
         if field["offset"] is None or size is None or not count:
             result.append(field)
             continue
@@ -376,7 +429,7 @@ def array_stores(fields, events):
                     e.get("offset") is None or e.get("indexed") or e.get("loop")):
                 continue
             delta = e["offset"] - field["offset"]
-            if 0 <= delta < size[0] * int(count[1]):
+            if 0 <= delta < size[0] * int(count[1], 16 if count[1].lower().startswith("0x") else 10):
                 indexes.add(delta // size[0])
         if not indexes:
             result.append(field)
@@ -536,12 +589,26 @@ def enum_constants(root):
     return {k: next(iter(v)) for k, v in values.items() if len(v) == 1}, types
 
 
-def source_helpers(definition):
+def source_helpers(definition, field=None):
     body, _ = source.blank_code(definition["body"])
-    calls = re.findall(r"\b([A-Za-z_]\w*(?:::\w+)*)\s*\(", body)
-    return any(name not in {"if", "for", "while", "switch", "sizeof", "alignof",
-                           "static_cast", "reinterpret_cast", "const_cast", "dynamic_cast"}
-               for name in calls)
+    for call in re.finditer(r"\b([A-Za-z_]\w*(?:::\w+)*)\s*\(", body):
+        if call[1] in {"if", "for", "while", "switch", "sizeof", "alignof",
+                       "static_cast", "reinterpret_cast", "const_cast", "dynamic_cast"}:
+            continue
+        receiver = re.search(r"\b([A-Za-z_]\w*(?:\.\w+)*)\s*\.\s*$", body[:call.start()])
+        if (field is not None and call[1] == "assign" and receiver
+                and receiver[1] in definition.get("owned_strings", ())
+                and field != receiver[1] and not field.startswith(receiver[1] + ".")):
+            continue
+        return True
+    return False
+
+
+def prefix_initializer(definition, field):
+    """Read a visible member initializer without claiming it survives body calls."""
+    prefix, _ = source.blank_code(definition["prefix"])
+    match = re.search(r"\b" + re.escape(field) + r"\s*\(([^()]*)\)", prefix)
+    return without_comments(definition["prefix"])[match.start(1):match.end(1)].strip() if match else None
 
 
 def initializers(definition, field):
@@ -553,7 +620,7 @@ def initializers(definition, field):
     body, _ = source.blank_code(raw)
     # An unexpanded helper can change this member after any visible assignment.
     # Setter forwarding supplies the setter's own body separately when proven.
-    if source_helpers(definition):
+    if source_helpers(definition, field):
         return None
     key = re.escape(field)
     if (re.search(r"\b" + key + r"\s*(?:[+*/%&|^-]=|\+\+|--)|(?:\+\+|--)\s*\b" + key, body)
@@ -589,9 +656,8 @@ def initializers(definition, field):
         return outer[0]
     if matches:
         return None  # do not fall back to an initializer overridden conditionally
-    prefix, _ = source.blank_code(definition["prefix"])
-    m = re.search(r"\b" + key + r"\s*\(([^()]*)\)", prefix)
-    return without_comments(definition["prefix"])[m.start(1):m.end(1)].strip() if m else aggregate_expression(definition, field)
+    prefix = prefix_initializer(definition, field)
+    return prefix if prefix is not None else aggregate_expression(definition, field)
 
 
 def dedicated_source(text):
@@ -745,6 +811,13 @@ def untouched_default(cls, symbol, field, definition):
     return calls <= proof[2]
 
 
+def image_untouched(cls, symbol, field):
+    """A pinned instruction proof is independent of a deterministic source write."""
+    short = cls.rsplit("::", 1)[-1]
+    proof = constructor_layouts.UNTOUCHED.get(short) if cls.startswith("dice::hfe::world::") else None
+    return bool(proof and proof[0] == symbol["address"] and field["name"] in proof[1])
+
+
 def rows_for(cls, symbol, events, fields, definitions, constants=None, enum_types=(), allow_implicit_initializers=True):
     ctor = "0x%08x" % symbol["address"]
     short = cls.rsplit("::", 1)[-1]
@@ -756,6 +829,16 @@ def rows_for(cls, symbol, events, fields, definitions, constants=None, enum_type
         offset, w = event.get("offset"), event.get("width")
         candidates = [f for f in fields if offset is not None and f["offset"] == offset and
                       (not f.get("range_only") or event.get("indexed") or event.get("loop"))]
+        if not candidates and offset is not None and w and event["kind"] in STORE_KINDS and not event.get("indexed"):
+            # A byte written inside a declared word is also a layout/width
+            # discrepancy. Preserve it as a fragment, without treating the
+            # fragment's offset as the declaration's offset in later inventories.
+            for f in fields:
+                size = constructor_layouts.representation(f["type"], f["array"])
+                if (f["offset"] is not None and not f["array"] and size and size[0] in (2, 4, 8)
+                        and f["offset"] < offset and offset + w <= f["offset"] + size[0]):
+                    candidates.append(dict(f, name=f["name"] + "+0x%x" % (offset - f["offset"]),
+                                           lookup=f.get("lookup", f["name"]), fragment=True))
         field = candidates[0] if len(candidates) == 1 else None
         member = field["name"] if field else ""
         typ = field["type"] if field else ""
@@ -768,6 +851,11 @@ def rows_for(cls, symbol, events, fields, definitions, constants=None, enum_type
             if definition and re.search(r"\b" + re.escape(lookup) + r"\b", source.blank_code(definition["body"] + definition["prefix"])[0]):
                 field_definition = None
         expression = initializers(field_definition, lookup) if member and field_definition else None
+        if field and field.get("wide_source") and field_definition:
+            wide_expression = initializers(field_definition, field["wide_source"])
+            bits = literal(wide_expression, "unsigned long long", 8) if wide_expression is not None else None
+            if bits is not None:
+                expression = "0x%08x" % ((bits >> field["word_shift"]) & 0xffffffff)
         if field_definition and "[" in lookup:
             body, _ = source.blank_code(field_definition["body"])
             ancestors = lookup.split("[")[0].split(".")
@@ -800,14 +888,42 @@ def rows_for(cls, symbol, events, fields, definitions, constants=None, enum_type
         scalar_width = {"float": 4, "double": 8, "int": 4, "unsigned int": 4, "char": 1,
                         "unsigned char": 1, "short": 2, "unsigned short": 2, "bool": 1,
                         "intptr_t": 4, "uintptr_t": 4, "std::intptr_t": 4, "std::uintptr_t": 4}.get(typ)
+        if typ in ("long long", "unsigned long long", "signed long long", "std::uint64_t", "std::int64_t"):
+            scalar_width = 8
         if typ in enum_types:
             scalar_width = 4
         if typ.endswith("*"):
             scalar_width = 4  # documented original x86 member, not a native pointer layout
         source_constants = dict(constants or {}, **event.get("source_parameters", {}))
         source_bits = literal(expression, typ, w, source_constants) if expression is not None and field and scalar_width == w and not field["array"] else None
+        packed_members = []
+        if field and scalar_width == 1 and w in (2, 4, 8) and event["kind"] in STORE_KINDS:
+            packed_bits, packed_expressions = 0, []
+            for byte in range(w):
+                adjacent = [f for f in fields if f["offset"] == offset + byte and not f["array"]
+                            and f["type"] in ("bool", "char", "unsigned char") and not f.get("bit_width")]
+                if len(adjacent) != 1:
+                    break
+                adjacent = adjacent[0]
+                adjacent_definition = adjacent.get("definition", definition)
+                value = initializers(adjacent_definition, adjacent.get("lookup", adjacent["name"])) if adjacent_definition else None
+                if value is None:
+                    value = adjacent["init"] if adjacent_definition is None else None
+                bits = literal(value, adjacent["type"], 1, source_constants) if value is not None else None
+                if bits is None:
+                    break
+                packed_bits |= bits << (8*byte)
+                packed_members.append(adjacent["name"])
+                packed_expressions.append(value)
+            if len(packed_members) == w:
+                source_bits = packed_bits
+                expression = "; ".join(packed_expressions)
+            else:
+                packed_members = []
         if field and field.get("bit_width"):
             source_bits = None  # a byte store also contains bits outside this field
+        if field and field.get("fragment"):
+            source_bits = None
         symbolic_empty = (field and typ == "std::string" and not field["array"] and w == 4 and
                           re.fullmatch(r"_ZNSs(?:4_Rep)?20_S_empty_rep_storageE(?:@@?[^+]+)?\+0xc",
                                        event.get("symbol_mangled", "")) and (field_definition is not None or allow_implicit_initializers)
@@ -828,7 +944,9 @@ def rows_for(cls, symbol, events, fields, definitions, constants=None, enum_type
                 for later in events[event_index + 1:]:
                     lo, lw = later.get("offset"), later.get("width")
                     if later["kind"] in STORE_KINDS:
-                        if later.get("indexed") or lo is None:
+                        if later.get("range_start") is not None:
+                            later_unknown |= later["range_start"] < offset + w and offset < later["range_end"]
+                        elif later.get("indexed") or lo is None:
                             later_unknown = True
                         elif lw and lo < offset + w and offset < lo + lw:
                             if later.get("conditional") or later.get("loop"):
@@ -873,26 +991,33 @@ def rows_for(cls, symbol, events, fields, definitions, constants=None, enum_type
             else:
                 outcome = "equal" if source_bits == event["value"] else "differs"
                 reason = "literal source initializer and " + (field.get("layout") or "explicit header offset")
-            # Surface missing scalar initialization even when the image's later
-            # effects prevent establishing its final value. An unknown source
-            # helper may still write it, so absence of an explicit write alone
-            # is not a difference in that case.
+            # A proven missing source write is a difference independently of
+            # whether subsequent image effects establish the final image value.
+            # Retain those effects in the reason, rather than hiding the gap.
+            # Unknown source helpers can still write an otherwise absent member.
             source_name = field.get("array_parent", lookup.split("[")[0]).split(".")[0]
             no_explicit_write = (
                 expression is None and field_definition is not None and field["init"] is None
-                and scalar_width == w and not field["array"]
+                and scalar_width is not None and not field["array"]
                 and "." not in lookup  # an aggregate's constructor may initialize its components
                 and field.get("fallback") is None and not symbolic_empty and not empty_vector
                 and not re.search(r"\b" + re.escape(source_name) + r"\b",
                                   source.blank_code(field_definition["prefix"] + field_definition["body"])[0]))
             if no_explicit_write and event["kind"] in STORE_KINDS:
-                if (not source_helpers(field_definition) and not overwritten and not later_unknown
-                        and not event.get("indexed") and not event["loop"]
-                        and not event["conditional"] and event.get("value") is not None):
+                if not source_helpers(field_definition, lookup):
+                    image_uncertainty = reason if outcome == "not established" else ""
                     outcome, expression = "differs", "uninitialized"
-                    reason = "original initializes scalar; source constructor never writes it"
+                    reason = "image stores %s; source constructor never writes the member" % (bit_text(event.get("value"), w) or "a computed value")
+                    if image_uncertainty:
+                        reason += "; final image value requires inspection: " + image_uncertainty
                 elif outcome == "not established":
                     reason += "; source scalar has no explicit constructor write; inspect helper effects"
+            if (event["kind"] in STORE_KINDS and scalar_width is not None and w
+                    and scalar_width != w and not field.get("bit_width")
+                    and not event.get("indexed") and not event["loop"]):
+                reason += "; width mismatch: image store %d byte(s), source element %d byte(s)" % (w, scalar_width)
+                if packed_members:
+                    reason += "; store covers adjacent declared members: " + "; ".join(packed_members)
         elif event["kind"] in ("call", "tail call"):
             reason = "callee boundary: " + event["callee"]
         elif event.get("symbol_mangled", "").startswith("_ZTV"):
@@ -906,11 +1031,21 @@ def rows_for(cls, symbol, events, fields, definitions, constants=None, enum_type
         if f["name"] not in mapped and not f.get("range_only"):
             untouched = untouched_default(cls, symbol, f, definition)
             source_default = initializers(definition, f.get("lookup", f["name"])) if definition else None
+            shown_prefix = False
+            if source_default is None and definition is not None:
+                source_default = prefix_initializer(definition, f.get("lookup", f["name"]))
+                shown_prefix = source_default is not None
             source_default = source_default if source_default is not None else f["init"] or ""
+            known_unwritten = image_untouched(cls, symbol, f)
+            reason = ("original body/callees leave storage untouched; allocation and first-read value require inspection" if untouched else
+                      "image leaves storage unwritten; source explicitly initializes it; allocation and first-read value require inspection" if known_unwritten and source_default else
+                      "no offset evidence" if f["offset"] is None else
+                      "no own-body store; inspect base/member construction or untouched storage")
+            if shown_prefix:
+                reason += "; visible source initializer shown, later helper effects not established"
             rows.append(dict(zip(FIELDS, (cls, ctor, f["name"], "0x%x" % f["offset"] if f["offset"] is not None else "",
                                          "", "", "member", "untouched" if untouched else "", "untouched" if untouched else source_default, "not established",
-                                         "original body/callees leave storage untouched; allocation and first-read value require inspection" if untouched else
-                                         "no offset evidence" if f["offset"] is None else "no own-body store; inspect base/member construction or untouched storage",
+                                         reason,
                                          f["file"] + ":" + str(f["line"]), "", ""))))
     if not rows:
         rows.append(dict(zip(FIELDS, (cls, ctor, "", "", "", "", "constructor", "", "", "not established",
@@ -938,12 +1073,12 @@ def call_write_ranges(image, events):
     return result
 
 
-def generate(image, root=ROOT, cache=None, progress=True, instances=False):
+def generate(image, root=ROOT, cache=None, progress=True, instances=False, source_data=None, enum_data=None):
     if hashlib.sha256(image.data).hexdigest() != ELF_SHA256:
         raise ValueError("constructor comparison requires the recorded original BF2 1.50 ELF")
-    members, definitions = source_inventory(root, include_instances=instances)
+    members, definitions = source_data if source_data is not None else source_inventory(root, include_instances=instances)
     members, layouts = constructor_layouts.augment(members, image)
-    constants, enum_types = enum_constants(root)
+    constants, enum_types = enum_data if enum_data is not None else enum_constants(root)
     setters = {}
     output = []
     inventory = instance_classes(image) if instances else sorted(classes(image).items(), key=lambda item: priority(item[0]))
@@ -1047,7 +1182,8 @@ def opaque_range_rows(cls, symbol, fields, events):
     """Inventory stores into opaque declarations without guessing their types or readers."""
     result = []
     for field in fields:
-        if not (re.match(r"^(?:_(?:pad|byte|dword|unknown|field)|m_(?:unresolved|unaccessed|field))", field["name"])
+        if not ((cls, field["name"]) in OPAQUE_MEMBERS
+                or re.match(r"^(?:_(?:pad|byte|dword|unknown|field)|m_(?:unresolved|unaccessed|field))", field["name"])
                 or re.search(r"padding|opaque", field["name"], re.I)
                 or (field["array"] and field["type"] in ("char", "unsigned char"))):
             continue
@@ -1066,25 +1202,28 @@ def opaque_range_rows(cls, symbol, fields, events):
             if event["kind"] not in STORE_KINDS:
                 continue
             off, width = event.get("offset"), event.get("width")
-            unbounded = event.get("indexed") or off is None or not width
-            if unbounded or (width and off < start + size[0] and start < off + width):
+            bounded = event.get("range_start") is not None
+            unbounded = not bounded and (event.get("indexed") or off is None or not width)
+            lo, hi = (event["range_start"], event["range_end"]) if bounded else (off, off + width if off is not None and width else None)
+            if unbounded or (hi is not None and lo < start + size[0] and start < hi):
                 matched = True
                 result.append(dict(base, store="0x%08x" % event["address"],
                                    offset="0x%x" % off if off is not None else "", width=width or "",
                                    image_value=bit_text(event.get("value"), width), kind=event["kind"],
                                    conditional=str(event["conditional"]).lower(), loop=str(event["loop"]).lower(),
                                    reason="unbounded object write; intersection not established" if unbounded else
+                                   "bounded fill intersects opaque declaration; strided holes and readers require inspection" if bounded else
                                    "store intersects opaque declaration; reader and final value require inspection"))
         if not matched:
             result.append(dict(base, reason="no attributed store into range; callees and other receivers not established"))
     return result
 
 
-def generate_opaque_ranges(image, root=ROOT):
+def generate_opaque_ranges(image, root=ROOT, source_data=None):
     """Cover template and instance inventories, including ranges with missing evidence."""
     if hashlib.sha256(image.data).hexdigest() != ELF_SHA256:
         raise ValueError("opaque range inventory requires the recorded original BF2 1.50 ELF")
-    members, _ = source_inventory(root, include_instances=True)
+    members, _ = source_data if source_data is not None else source_inventory(root, include_instances=True)
     members, _ = constructor_layouts.augment(members, image)
     inventory = list(sorted(classes(image).items(), key=lambda item: priority(item[0]))) + instance_classes(image)
     rows = []

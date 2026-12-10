@@ -1,10 +1,122 @@
 """Hand-read x86 fixtures; no game image is executed or required."""
 
 import unittest
+import random
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from constructor_stores import Image, extract, parse_listing, constructor, normalize_demangled, inert_instruction
+from constructor_stores import (Image, extract, parse_listing, constructor, graph,
+                                normalize_demangled, inert_instruction)
+
+
+class ReceiverReadsTest(unittest.TestCase):
+    def test_candidate_receiver_reload_preserves_formal_and_saved_this_slots(self):
+        body = parse_listing("""
+100: pushl %ebp
+104: movl %esp, %ebp
+108: subl $0x20, %esp
+10c: leal -0x10(%ebp), %eax
+110: movl %eax, (%esp)
+114: calll 0x300
+118: movl 0x8(%ebp), %eax
+11c: movl 0x144(%eax), %edx
+120: flds 0x1d0(%edx)
+124: leave
+128: retl
+""")
+        for saved in (False, True):
+            listing = body
+            if saved:
+                listing = parse_listing("""
+100: pushl %ebp
+104: movl %esp, %ebp
+108: subl $0x20, %esp
+109: movl 0x8(%ebp), %eax
+10a: movl %eax, -0x18(%ebp)
+10c: leal -0x10(%ebp), %eax
+110: movl %eax, (%esp)
+114: calll 0x300
+118: movl -0x18(%ebp), %eax
+11c: movl 0x144(%eax), %edx
+120: flds 0x1d0(%edx)
+124: leave
+128: retl
+""")
+            strict = extract(listing, include_reads=True, receiver_members={0x144: "RopeTemplate"})
+            candidates = extract(listing, include_reads=True, receiver_members={0x144: "RopeTemplate"}, immutable_receiver=True)
+            self.assertFalse(any("receiver_class" in e for e in strict))
+            self.assertTrue(any(e.get("receiver_class") == "RopeTemplate" and e["offset"] == 0x1d0 for e in candidates))
+
+    def test_template_pointer_reads_are_distinct_from_instance_storage(self):
+        body = parse_listing("""
+100: movl 0x4(%esp), %ebx
+104: movl 0x144(%ebx), %esi
+108: flds 0x1d0(%esi)
+10c: cmpl $0, 0x1d4(%esi)
+110: movl $1, 0x1d4(%esi)
+114: movl 0x148(%ebx), %edi
+118: cmpl $0, 0x1d4(%edi)
+11c: addl $0x100, %esi
+120: flds 0xd0(%esi)
+124: movl 0xe0(%esi,%eax,4), %eax
+128: retl
+""")
+        events = extract(body, include_reads=True,
+                         receiver_members={0x144: "RopeTemplate", 0x148: "RopeTemplate"})
+        roots = [(e["kind"], e["offset"], e.get("receiver_class"), e.get("receiver_root"))
+                 for e in events if "receiver_class" in e]
+        self.assertEqual(roots, [("load", 0x1d0, "RopeTemplate", "144"),
+                                 ("load", 0x1d4, "RopeTemplate", "144"),
+                                 ("receiver store", 0x1d4, "RopeTemplate", "144"),
+                                 ("load", 0x1d4, "RopeTemplate", "148"),
+                                 ("load", 0x1d0, "RopeTemplate", "144"),
+                                 ("load", 0x1e0, "RopeTemplate", "144")])
+        self.assertFalse(any(e["kind"] == "store" for e in events))
+
+
+class GraphTest(unittest.TestCase):
+    def test_bitset_dominators_and_components_match_explicit_path_sets(self):
+        rng = random.Random(713)
+        for _ in range(200):
+            count = rng.randrange(1, 26)
+            listing = []
+            for n in range(count):
+                mnemonic = rng.choice(("nop", "nop", "je", "jmp", "retl"))
+                operand = "0x%x" % (0x100 + 4*rng.randrange(count)) if mnemonic in ("je", "jmp") else ""
+                listing.append("%x: %s %s" % (0x100 + 4*n, mnemonic, operand))
+            body = parse_listing("\n".join(listing))
+            entry = rng.randrange(count)
+            edges, always, cyclic = graph(body, entry)
+            reachable, todo = set(), [entry]
+            while todo:
+                node = todo.pop()
+                if node not in reachable:
+                    reachable.add(node)
+                    todo.extend(edges[node])
+            dom = {n: ({entry} if n == entry else set(reachable)) for n in reachable}
+            changed = True
+            while changed:
+                changed = False
+                for n in sorted(reachable - {entry}):
+                    parents = [p for p in reachable if n in edges[p]]
+                    value = {n} | set.intersection(*(dom[p] for p in parents))
+                    if value != dom[n]:
+                        dom[n], changed = value, True
+            exits = [n for n in reachable if not edges[n]]
+            expected = set.intersection(*(dom[n] for n in exits)) if exits else set()
+            self.assertEqual(always, expected)
+            expected_cycles = set()
+            for n in reachable:
+                seen, todo = set(), list(edges[n])
+                while todo:
+                    child = todo.pop()
+                    if child == n:
+                        expected_cycles.add(n)
+                        break
+                    if child not in seen:
+                        seen.add(child)
+                        todo.extend(edges[child])
+            self.assertEqual(cyclic, expected_cycles)
 
 
 class FixtureImage:
@@ -465,6 +577,33 @@ class ConstructorStoresTest(unittest.TestCase):
         reads = extract(insns, include_reads=True)
         self.assertEqual([(e["kind"], e["offset"], e["width"]) for e in reads],
                          [("load", 0x20, 4)])
+
+    def test_consumers_include_comparisons_arithmetic_and_block_copy_sources(self):
+        events = extract(parse_listing("""
+100: movl 0x4(%esp), %ebx
+104: cmpl $0, 0x20(%ebx)
+108: testb $1, 0x24(%ebx)
+10c: fmuls 0x28(%ebx)
+110: addl $1, 0x2c(%ebx)
+114: leal 0x30(%ebx), %esi
+118: rep movsl (%esi), %es:(%edi)
+11c: fstps 0x40(%ebx)
+120: movl $1, 0x44(%ebx)
+124: retl
+"""), include_reads=True)
+        reads = [e for e in events if e["kind"] == "load"]
+        self.assertEqual([(e["offset"], e["width"]) for e in reads],
+                         [(0x20, 4), (0x24, 1), (0x28, 4), (0x2c, 4), (0x30, 4)])
+        self.assertTrue(reads[-1]["loop"])
+        stores = [e for e in events if e["kind"] == "store"]
+        self.assertEqual([e["offset"] for e in stores], [0x2c, 0x40, 0x44])
+
+    def test_condition_code_destinations_are_one_byte_writes_without_reads(self):
+        for mnemonic in ("sete", "setne", "seta", "setb", "setl", "setg", "setle"):
+            events = extract(parse_listing("100: movl 0x4(%esp), %ebx\n104: " + mnemonic + " 0x20(%ebx)\n108: retl"),
+                             include_reads=True)
+            self.assertEqual([(e["kind"], e["offset"], e["width"]) for e in events], [("store", 0x20, 1)])
+            self.assertIsNone(events[0]["value"])
 
     def test_indexed_accessor_identifies_an_array_base_without_an_element(self):
         reads = extract(parse_listing("""

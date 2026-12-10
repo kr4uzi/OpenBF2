@@ -309,7 +309,6 @@ IPlayer* projectileOwner(void* projectile);                      // defined in G
 void toggleViewMode(ICameraObject* camera, bool forward);
 
 // Copies camera identity from the template and initializes represented view, matrix and chase state.
-// Opaque presentation fields retain uninitialized storage until their constructor behavior is known.
 Camera::Camera(const CameraTemplate* templ)
     : RotationalBundle(templ)
     , m_refCount(1)                                  // +0x1B4 ONE, not zero
@@ -338,14 +337,16 @@ Camera::Camera(const CameraTemplate* templ)
     , m_explosionShakePeak(0.0f)
     // m_explosionShakeStartTime is deliberately absent: both shipped ctors leave the qword
     // untouched, and handleExplosion writes it before the accepted-shake path can consume it.
-    // ELF 0x81DABC3..0x81DAC3E zero +0x2B4..+0x2EC (two more empty vectors, a byte and words among
-    // them); the still-unnamed bytes are value-initialised to the same zeros.
-    , m_cameraPresentationPrefix()
+    , _words2B4()
+    , _byte2C0(false)
     , m_speedShakeTime(0.0f)
     , m_speedShakeRoll(0.0f)
     , m_unresolved2CC(0)
     , m_closeVehicles()
-    , m_cameraPresentationSuffix()
+    , _vector2DC()
+    , _words2E8()
+    // [CHOSEN, not recovered] Deterministic storage for an unaccessed retail word.
+    , _word2F0(0)
     , m_updateCameraRecoil(false)
     , m_recoilImpulseSpeed(0.0f)
     , m_recoilImpulseSize(0.0f)

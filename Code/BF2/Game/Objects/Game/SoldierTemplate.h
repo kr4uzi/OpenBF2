@@ -62,10 +62,8 @@ protected:
     /* 472 */ float m_manDownCameraOffsetInDof;
     /* 476 */ float m_manDownCameraOffsetInUp;
 
-    // Sprint constants. setConstants receives dissipation time before recovery time.
-    // [INFERRED] the sprint fields are typed float because every one is a time/limit/factor and the
-    // neighbouring recovered fields are floats. The extraction proves the offsets, not the types -
-    // only `geometry1P`/`geometry3P` below had their type read directly (from std::string::assign).
+    // [INFERRED] Sprint scalar types follow their x87 consumers.
+    // setConstants receives dissipation time before recovery time.
     /* 480 */ float m_sprintRecoverTime;
     /* 484 */ float m_sprintDissipationTime;
     /* 488 */ float m_sprintLimit;

@@ -3482,6 +3482,24 @@ if(BF2_BUILD_POSIX)
         add_test(NAME bf2_fx_sound_check COMMAND bf2_fx_sound_check)
     endif()
 
+    # [TEMP] Same production globals and dedicated link as the content-free checks above.
+    # Exercise the ELF update calculation as well as the client fixture's Windows calculation.
+    set(bf2_pco_update_entry "${CMAKE_CURRENT_BINARY_DIR}/pco_update_entry.cpp")
+    file(WRITE "${bf2_pco_update_entry}"
+        "// [TEMP] Content-free dedicated update check.\nextern \"C\" int bf2ClientCheckMain(int, char**);\nint main(int argc, char** argv) { return bf2ClientCheckMain(argc, argv); }\n")
+    add_executable(bf2_pco_update_check EXCLUDE_FROM_ALL
+        Code/Tests/client_obstruction_runtime.cpp "${bf2_pco_update_entry}"
+        "${bf2_tool_objects_entry}" ${bf2_voipserver_only_sources})
+    bf2_configure_cpp_target(bf2_pco_update_check)
+    bf2_set_platform_compat(bf2_pco_update_check)
+    bf2_set_image(bf2_pco_update_check 1)
+    target_include_directories(bf2_pco_update_check PRIVATE "${BF2_ROOT}")
+    target_link_libraries(bf2_pco_update_check PRIVATE bf2_recovered dice_py
+        Threads::Threads ${CMAKE_DL_LIBS} ${CURSES_LIBRARIES})
+    if(BUILD_TESTING)
+        add_test(NAME bf2_pco_update_check COMMAND bf2_pco_update_check)
+    endif()
+
     # [TEMP] Original collision persistence, private legacy queries and sound dispatch with synthetic inputs.
     add_executable(bf2_collision_persistence_check EXCLUDE_FROM_ALL
         Code/Tests/collision_persistence_runtime.cpp "${bf2_tool_objects_entry}" ${bf2_voipserver_only_sources})

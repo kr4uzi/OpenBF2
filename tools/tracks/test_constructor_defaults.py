@@ -4,11 +4,121 @@ import unittest
 from pathlib import Path
 import tempfile
 
-from constructor_defaults import header_members, initializers, literal, rows_for, dedicated_source, constructor_body, array_stores, untouched_default, empty_vector_default, setter_stores, instance_classes, source_inventory, offset_on_line, call_write_ranges, opaque_range_rows
+from constructor_defaults import header_members, initializers, literal, rows_for, dedicated_source, constructor_body, array_stores, untouched_default, empty_vector_default, setter_stores, instance_classes, source_inventory, offset_on_line, call_write_ranges, opaque_range_rows, subfields
 from constructor_stores import parse_listing
 
 
 class SourceDefaultsTest(unittest.TestCase):
+    def test_pointer_to_output_vector_is_one_member_not_embedded_stl_words(self):
+        field = dict(name="out", type="std::vector<Thing*>", offset=0x238,
+                     array="", init=None, file="fixture.h", line=1)
+        self.assertEqual([f["name"] for f in subfields([field])], ["out.begin", "out.end", "out.capacity"])
+        for typ in ("std::vector<Thing*>*", "std::vector<Thing*>* const", "std::vector<Thing*>&"):
+            pointer = dict(field, type=typ)
+            self.assertEqual(subfields([pointer]), [pointer])
+        record = header_members("class X { const std::vector<Thing>& vertices; };", all_records=True)
+        self.assertEqual([(f["name"], f["type"]) for f in record["X"]],
+                         [("vertices", "const std::vector<Thing>&")])
+
+    def test_frustum_output_pointer_keeps_its_original_offset(self):
+        root = Path(__file__).resolve().parents[2]
+        fields = header_members((root / "Code/BF2/Scene/Object/BinTreeCuller.h").read_text(),
+                                all_records=True)["BinTreeCuller"]
+        field = next(f for f in fields if f["name"] == "m_queryAllVisible")
+        self.assertEqual((field["offset"], field["type"]), (0x23c, "std::vector<IObject*>*"))
+        self.assertEqual(subfields([field]), [field])
+
+    def test_unknown_hud_byte_keeps_an_opaque_consumer_boundary(self):
+        field = dict(name="unknownBool", type="bool", offset=0x23, array="",
+                     init=None, file="fixture.h", line=1)
+        rows = opaque_range_rows("dice::hfe::world::VehicleHudInfo", dict(address=0x100), [field], [])
+        self.assertEqual([(r["range_start"], r["range_end"]) for r in rows], [("0x23", "0x24")])
+        self.assertIn("other receivers not established", rows[0]["reason"])
+        self.assertEqual(opaque_range_rows("OtherHudInfo", dict(address=0x100), [field], []), [])
+        for name in ("unknownBool0", "unknownBool1"):
+            self.assertEqual(len(opaque_range_rows("dice::hfe::world::WeaponHudInfo", dict(address=0x100),
+                                                  [dict(field, name=name)], [])), 1)
+
+    def test_hexadecimal_array_extent_maps_interior_stores(self):
+        fields = [dict(name="m_opaque", type="unsigned char", offset=0x20,
+                       array="[0x10]", init=None, file="fixture.h", line=1)]
+        events = [dict(kind="store", offset=0x24, width=4, indexed=False, loop=False),
+                  dict(kind="store", offset=0x30, width=4, indexed=False, loop=False)]
+        mapped = array_stores(fields, events)
+        self.assertTrue(mapped[0]["range_only"])
+        self.assertEqual([(f["name"], f["offset"]) for f in mapped if not f.get("range_only")], [("m_opaque[4]", 0x24)])
+
+    def test_wide_zero_store_can_cover_distinct_declared_byte_members(self):
+        fields = [dict(name="m_first", type="bool", offset=0x20, array="", init=None, file="fixture.h", line=1),
+                  dict(name="m_second", type="bool", offset=0x21, array="", init=None, file="fixture.h", line=2)]
+        event = dict(kind="store", offset=0x20, width=2, address=0x100, value=0, conditional=False, loop=False)
+        definition = dict(prefix="X::X()", body="{ m_first = false; m_second = false; }")
+        row = rows_for("X", dict(address=0x100), [event], fields, [definition])[0]
+        self.assertEqual(row["outcome"], "equal")
+        self.assertIn("store covers adjacent declared members: m_first; m_second", row["reason"])
+        for changed in ([fields[0]], [fields[0], dict(fields[1], offset=0x22)],
+                        [fields[0], dict(fields[1], type="Unknown")]):
+            self.assertEqual(rows_for("X", dict(address=0x100), [event], changed, [definition])[0]["outcome"], "not established")
+        changed = dict(definition, body="{ m_first = false; m_second = true; }")
+        self.assertEqual(rows_for("X", dict(address=0x100), [event], fields, [changed])[0]["outcome"], "differs")
+
+    def test_assigning_a_distinct_owned_string_does_not_hide_a_scalar(self):
+        definition = dict(prefix="X::X()", body='{ m_text.assign("name"); m_flag = false; }',
+                          owned_strings={"m_text"})
+        self.assertEqual(initializers(definition, "m_flag"), "false")
+        self.assertIsNone(initializers(definition, "m_text"))
+        field = dict(name="m_missing", type="int", offset=0x20,
+                     array="", init=None, file="fixture.h", line=1)
+        event = dict(kind="store", offset=0x20, width=4, address=0x100,
+                     value=0, conditional=False, loop=False)
+        self.assertEqual(rows_for("X", dict(address=0x100), [event], [field], [definition])[0]["outcome"], "differs")
+        # An unresolved receiver, or any arbitrary method, can still write it.
+        for changed in (dict(definition, owned_strings=set()),
+                        dict(definition, body="{ mutate(); m_flag = false; }")):
+            self.assertIsNone(initializers(changed, "m_flag"))
+
+    def test_complete_input_record_keeps_mask_words_and_flag_widths(self):
+        field = dict(name="m_input", type="io::PlayerInput", offset=0x2a4,
+                     array="", init=None, file="fixture.h", line=1)
+        fields = subfields([field])
+        self.assertEqual([(f["name"], f["offset"]) for f in fields[1:4]],
+                         [("m_input.mappingFlags.word0", 0x3a4), ("m_input.mappingFlags.word1", 0x3a8),
+                          ("m_input.dword0", 0x3ac)])
+        definition = dict(prefix="X::X()", body="{ m_input.mappingFlags = 0x123456789abcdef0ULL; }")
+        for index, expected in ((0, 0x9abcdef0), (1, 0x12345678)):
+            word = fields[1+index]
+            event = dict(kind="store", offset=word["offset"], width=4, address=0x100,
+                         value=expected, conditional=False, loop=False)
+            self.assertEqual(rows_for("X", dict(address=0x100), [event], [word], [definition])[0]["outcome"], "equal")
+        self.assertEqual([(f["offset"], f["type"]) for f in fields[-4:]],
+                         [(0x3b4, "unsigned char"), (0x3b5, "unsigned char"), (0x3b6, "unsigned char"), (0x3b7, "unsigned char")])
+
+    def test_three_word_integer_type_is_one_declaration(self):
+        fields = header_members("class XTemplate {\n unsigned long long mask;\n};")["XTemplate"]
+        self.assertEqual([(f["name"], f["type"]) for f in fields], [("mask", "unsigned long long")])
+
+    def test_source_zero_does_not_become_a_default_when_image_leaves_word_unwritten(self):
+        fields = [dict(name="_dword210", type="int", offset=0x210, array="", init=None,
+                       file="fixture.h", line=1)]
+        definition = dict(prefix="PlayerControlObject::PlayerControlObject()", body="{ _dword210 = 0; }")
+        row = rows_for("dice::hfe::world::PlayerControlObject", dict(address=0x81962e0), [], fields, [definition])[0]
+        self.assertEqual((row["outcome"], row["source_value"], row["image_value"]), ("not established", "0", ""))
+        self.assertIn("image leaves storage unwritten; source explicitly initializes", row["reason"])
+        row = rows_for("dice::hfe::world::PlayerControlObject", dict(address=0x100), [], fields, [definition])[0]
+        self.assertNotIn("image leaves storage unwritten", row["reason"])
+
+    def test_visible_prefix_survives_as_evidence_only_when_helper_effects_are_unknown(self):
+        fields = [dict(name="m_value", type="int", offset=0x20, array="", init=None,
+                       file="fixture.h", line=1)]
+        definition = dict(prefix="X::X() : m_value(0)", body="{ reset(); }")
+        row = rows_for("X", dict(address=0x100), [], fields, [definition])[0]
+        self.assertEqual((row["outcome"], row["source_value"], row["image_value"]), ("not established", "0", ""))
+        self.assertIn("later helper effects not established", row["reason"])
+        event = dict(kind="store", offset=0x20, width=4, address=0x104, value=0,
+                     conditional=False, loop=False)
+        row = rows_for("X", dict(address=0x100), [event], fields, [definition])[0]
+        self.assertEqual(row["outcome"], "not established")
+
     def test_missing_named_scalar_is_visible_before_callee_resolution(self):
         fields = [dict(name="m_activeCamera", type="ICameraObject*", offset=0x170,
                        array="", init=None, file="fixture.h", line=1)]
@@ -28,6 +138,60 @@ class SourceDefaultsTest(unittest.TestCase):
                             dict(prefix="X::X()", body="{ m_activeCamera = 0; initialize(); }")):
             row = rows_for("X", dict(address=0x100), [store, call], fields, [initialized])[0]
             self.assertNotIn("no explicit constructor write", row["reason"])
+
+    def test_missing_source_write_is_a_difference_despite_image_uncertainty(self):
+        field = dict(name="m_counter", type="int", offset=0x20,
+                     array="", init=None, file="fixture.h", line=1)
+        store = dict(kind="store", offset=0x20, width=4, address=0x100,
+                     value=7, conditional=False, loop=False)
+        definition = dict(prefix="X::X()", body="{}")
+        later = [dict(kind="call", offset=0, address=0x104, callee="mutate()",
+                      conditional=False, loop=False),
+                 dict(store, address=0x104, conditional=True),
+                 dict(store, address=0x104, indexed=True, loop=True),
+                 dict(store, address=0x104, value=9)]
+        for effect in later:
+            row = rows_for("X", dict(address=0x100), [store, effect], [field], [definition])[0]
+            self.assertEqual(row["outcome"], "differs")
+            self.assertEqual(row["source_value"], "uninitialized")
+            self.assertIn("image stores 0x00000007", row["reason"])
+            self.assertIn("final image value requires inspection", row["reason"])
+        for event in (dict(store, value=None), dict(store, conditional=True),
+                      dict(store, loop=True, indexed=True), dict(store, width=1)):
+            row = rows_for("X", dict(address=0x100), [event], [field], [definition])[0]
+            self.assertEqual(row["outcome"], "differs")
+        # A raw declared pointer that represents a vptr still needs a source
+        # write. An actual C++ base vptr has no declared scalar field to map.
+        vptr = dict(store, symbol="vtable for X+0x8")
+        row = rows_for("X", dict(address=0x100), [vptr], [dict(field, type="void*")], [definition])[0]
+        self.assertEqual(row["outcome"], "differs")
+        row = rows_for("X", dict(address=0x100), [vptr], [], [definition])[0]
+        self.assertNotEqual(row["outcome"], "differs")
+
+    def test_store_width_disagreement_is_visible_even_with_equal_low_bits(self):
+        field = dict(name="m_flag", type="int", offset=0x20,
+                     array="", init=None, file="fixture.h", line=1)
+        store = dict(kind="store", offset=0x20, width=1, address=0x100,
+                     value=0, conditional=False, loop=False)
+        definition = dict(prefix="X::X() : m_flag(0)", body="{}")
+        row = rows_for("X", dict(address=0x100), [store], [field], [definition])[0]
+        self.assertEqual(row["outcome"], "not established")
+        self.assertIn("width mismatch: image store 1 byte(s), source element 4 byte(s)", row["reason"])
+
+    def test_interior_byte_store_is_a_fragment_not_a_new_member_offset(self):
+        field = dict(name="m_word", type="int", offset=0x20,
+                     array="", init=None, file="fixture.h", line=1)
+        event = dict(kind="store", offset=0x21, width=1, address=0x100,
+                     value=0, conditional=False, loop=False)
+        definition = dict(prefix="X::X() : m_word(0)", body="{}")
+        rows = rows_for("X", dict(address=0x100), [event], [field], [definition])
+        self.assertEqual(rows[0]["member"], "m_word+0x1")
+        self.assertEqual(rows[0]["offset"], "0x21")
+        self.assertEqual(rows[0]["outcome"], "not established")
+        self.assertIn("width mismatch", rows[0]["reason"])
+        self.assertEqual((rows[1]["member"], rows[1]["offset"]), ("m_word", "0x20"))
+        missing = dict(prefix="X::X()", body="{}")
+        self.assertEqual(rows_for("X", dict(address=0x100), [event], [field], [missing])[0]["outcome"], "differs")
 
     def test_aggregate_initialization_is_not_an_unwritten_scalar(self):
         field = dict(name="m_offset.x", type="float", offset=0x20,
