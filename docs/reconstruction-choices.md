@@ -125,7 +125,9 @@ the check passes on both (mono tail 0.107, stereo tail 0). Not yet verified by e
 
 ## Mod restarts refuse option-shaped folder names
 
-`[CHOSEN, not recovered]` Retail BF2.exe `0x403E40` / `0x404010` joins the mod path
+`[CHOSEN, not recovered]` Listed as a retail fix:
+[A mod restart refuses a mod path that carries a command-line option](retail-fixes.md#a-mod-restart-refuses-a-mod-path-that-carries-a-command-line-option).
+Retail BF2.exe `0x403E40` / `0x404010` joins the mod path
 unchecked into the restart command line, without quotes. This project also carries
 its online-provider option across a restart. An option embedded in a mod folder name
 could therefore select a provider on the restarted process's startup command line.

@@ -1823,8 +1823,9 @@ bool BF2Engine::startGame(bool noAutoJoin, bool startFromMenu)   // 2nd bool fro
                     else
                         host->setMessageId(30);
                 }
-                // [CHOSEN, not recovered] Report an unusable server-spelled mod through the
-                // same join-failure channel as a missing mod, before attempting the restart.
+                // [CHOSEN, not recovered] Retail fix "A mod restart refuses a mod path that carries a command-line option"
+                // (docs/retail-fixes.md): report an unusable server-spelled mod through the same
+                // join-failure channel as a missing mod, before attempting the restart.
                 else if (!modrestart::acceptableModPath(mod))
                 {
                     host->setMessageId(30);
@@ -3408,8 +3409,9 @@ void BF2Engine::restartBF2()
 // [CHOSEN] factored; the join arguments are the only difference between the two.
 bool BF2Engine::buildRestartCommandLine(const std::string& modPath, const std::string* joinAddress)
 {
-    // [CHOSEN, not recovered] Retail joins the path unchecked; refuse option-shaped mod names
-    // before restart so they cannot select the online provider added by this project.
+    // [CHOSEN, not recovered] Retail fix "A mod restart refuses a mod path that carries a command-line option"
+    // (docs/retail-fixes.md): retail joins the path unchecked; an option-shaped mod name could also
+    // select the online provider added by this project.
     if (!modrestart::acceptableModPath(modPath))
     {
         std::fprintf(stderr, "Mod restart refused: mod path contains command-line syntax.\n");

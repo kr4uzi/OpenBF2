@@ -572,6 +572,23 @@ Each entry is a heading that names the fix, followed by these fields:
 - **Applies to:** Client; all platforms.
 - **Source:** `Code/BF2/Menu/BF2HudManager.cpp`
 
+### A mod restart refuses a mod path that carries a command-line option
+
+- **Retail:** A mod switch and a join of a server that runs another mod restart the client with a
+  command line into which the mod path is joined unchecked and without quotes (`BF2.exe`
+  `0x403E40`, `0x404010`); for a join, the path is the one the server reports. The restarted
+  process scans its whole command line for `+`, inside values too, and takes every registered
+  name that follows one as an option. A mod path that contains such a name therefore adds or
+  replaces an option of the restarted client, for example the server it joins.
+- **OpenBF2:** The restart is refused for a mod path that contains a NUL, a double quote, or a `+`
+  directly followed by an ASCII letter or `?` (every registered option name starts with one). A
+  mod switch reports it in the menu; a join reports the mod as unusable, as for a missing mod.
+  All other paths restart as in retail. The rule and its proof are in
+  [Mod restarts refuse option-shaped folder names](reconstruction-choices.md#mod-restarts-refuse-option-shaped-folder-names).
+- **Applies to:** Client; all platforms.
+- **Source:** `Code/BF2/Game/Main/ModRestartPolicy.h`, `Code/BF2/Game/Main/BF2Engine.cpp`,
+  `Code/Tests/mod_restart_policy.cpp`
+
 ## Server
 
 ### AI radio messages consume one allowance

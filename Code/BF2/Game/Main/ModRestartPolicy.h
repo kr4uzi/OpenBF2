@@ -4,7 +4,8 @@
 
 namespace dice { namespace hfe { namespace modrestart {
 
-// [CHOSEN, not recovered] Accept NUL-free mod paths without double quotes or '+' immediately
+// [CHOSEN, not recovered] Retail fix "A mod restart refuses a mod path that carries a command-line option"
+// (docs/retail-fixes.md). Accept NUL-free mod paths without double quotes or '+' immediately
 // followed by an ASCII letter or '?'. SimpleParser scans every '+', even inside a value, and
 // matches a registered name plus a literal space; every registered name starts with a letter
 // or '?'. Quotes are refused because the native restart splitter removes them and can expose
