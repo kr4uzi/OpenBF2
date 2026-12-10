@@ -106,7 +106,7 @@ bool console_expr(const std::string& lhs, const std::string& op, const std::stri
     {
         if (op != "=" && op != "==" && op != "equals")
         {
-            error = "Error: Syntax error in expression!";
+            error = "Condition has incomplete operands";
             return false;
         }
         return lhs == rhs;
@@ -126,7 +126,7 @@ bool console_expr(const std::string& lhs, const std::string& op, const std::stri
     // An operator with no right operand (or vice versa) is a syntax error.
     if ((!op.empty() && rhs.empty()) || (op.empty() && !rhs.empty()))
     {
-        error = "Error: Syntax error in expression!";
+        error = "Condition has incomplete operands";
         return false;
     }
 
@@ -142,7 +142,7 @@ bool console_expr(const std::string& lhs, const std::string& op, const std::stri
     if (op == "&"  || op == "&&" || op == "and")               return lhsBool && rhsBool;
     if (op == "|"  || op == "||" || op == "or")                return lhsBool || rhsBool;
 
-    error = "Error: Unknown operand in expression \"" + op + "\"!";
+    error = "Condition operator is unrecognized: " + op;
     return false;
 }
 
@@ -168,20 +168,20 @@ void OldConsole::setPrompt(const std::string& prompt)
 int OldConsole::addAlias(std::string& name, std::string& command, std::string& result)
 {
     Debug(DebugTypeError, "IO/Console/Console.cpp", 0x811, "")
-        << "alias not supported any longed in console";
+        << "Console aliases are no longer available";
     setLowerCase(name);
     if (compareIgnoreCase(name, std::string("exit")) == 0 ||
         compareIgnoreCase(name, std::string("quit")) == 0)
-        result = "Wrong syntax!: \"exit\" not allowed as alias.";
+        result = "Alias name is reserved: exit";
     else if (compareIgnoreCase(name, std::string("run")) == 0)
-        result = "Wrong syntax!: \"run\" not allowed as alias.";
+        result = "Alias name is reserved: run";
     else if (compareIgnoreCase(name, std::string("include")) == 0)
-        result = "Wrong syntax!: \"include\" not allowed as alias.";
+        result = "Alias name is reserved: include";
     else if (compareIgnoreCase(name, std::string("alias")) == 0)
-        result = "Wrong syntax!: \"alias\" not allowed as alias.";
+        result = "Alias name is reserved: alias";
     else if (compareIgnoreCase(name, std::string("unalias")) == 0 ||
              compareIgnoreCase(name, std::string("listalias")) == 0)
-        result = "Wrong syntax!: \"unalias\" not allowed as alias.";
+        result = "Alias name is reserved: unalias";
     else
     {
         for (std::string::size_type i = 0; i < name.size(); ++i)
@@ -189,7 +189,7 @@ int OldConsole::addAlias(std::string& name, std::string& command, std::string& r
             if ((name[i] < 'a' || name[i] > 'z') &&
                 (name[i] < '0' || name[i] > '9') && name[i] != '_')
             {
-                result = "Wrong syntax!: \"" + name + "\" not allowed as alias.";
+                result = "Alias name is reserved: " + name;
                 return 2;
             }
         }
@@ -238,7 +238,7 @@ int OldConsole::getArgs(std::istringstream& in, std::string* out, std::string* r
 
         if (in.eof() && inQuotes)
         {
-            error = "no closing '\"'!";
+            error = "Quoted argument is unfinished";
             return -1;
         }
 
@@ -254,7 +254,7 @@ int OldConsole::getArgs(std::istringstream& in, std::string* out, std::string* r
         else if (inQuotes)
         {
             std::ostringstream os;
-            os << "'\"' not allowed in arg " << count << "!";
+            os << "Argument " << count << " must be unquoted";
             error = os.str();
             return -1;
         }
@@ -276,7 +276,7 @@ bool OldConsole::exchangeVarsAndConsts(const std::string& token, std::string& ou
     {
         if (exchangeVariable(token, out))
             return true;
-        error = "Unknown variable " + token + "!";
+        error = "Variable is undeclared: " + token;
         return false;
     }
 
@@ -288,7 +288,7 @@ bool OldConsole::exchangeVarsAndConsts(const std::string& token, std::string& ou
 
     if (exchangeConstant(token, out))
         return true;
-    error = "Unknown constant " + token + "!";
+    error = "Constant is undeclared: " + token;
     return false;
 }
 
@@ -359,7 +359,7 @@ void OldConsole::executeLine(const std::string& command, std::string& out,
             else
             {
                 // Redirect to a file instead of the console. Append mode from the flag at 1112.
-                // A failure here emits "Failed to open file for writing: " + name.
+                // An open failure reports the destination filename.
             }
             break;
 
@@ -565,118 +565,64 @@ int OldConsole::handleCommand(const std::string& cmd, std::string& result, Acces
         return count >= 0;
     };
 
-    // Handles conditional branches and script execution. Skipped branches only process nesting keywords.
-    // [CHOSEN interim] Branch state is stored by parser depth; move it into Level when its [UNRESOLVED] tail fields are identified.
+    // ELF 843F00A..8440387: block directives precede the dead-branch filter.
     {
-        struct BranchState { bool executing; bool branchTaken; int skipNesting; };
-        static std::vector<BranchState> s_branch[10 + 1];
-        std::vector<BranchState>& stack = s_branch[(m_depth >= 0 && m_depth <= 10) ? m_depth : 0];
-
-        // [CHOSEN interim] The block-comment counter remains stored by parser depth.
-        static int s_remDepth[10 + 1];
-        const int levelIdx = (m_depth >= 0 && m_depth <= 10) ? m_depth : 0;
-        int& remDepth    = s_remDepth[levelIdx];
-        // ELF 0x0843FB0C / 0x0844003D: no-execution nesting belongs to this Level.
+        int& remDepth = m_currentLevel->m_beginRemDepth;
         int& noExecDepth = m_currentLevel->m_beginNoExecutionDepth;
-
-        // An active block comment swallows everything except its own nesting tokens
-        if (remDepth > 0)
-        {
-            if (compareIgnoreCase(kw, "beginRem") == 0)
-            {
-                if (remDepth > 9) { result = "\"beginRem\" max depth has been reached!"; return 2; }
-                ++remDepth;
-                return 1;
-            }
-            if (compareIgnoreCase(kw, "endRem") == 0)
-            {
-                --remDepth;
-                return 1;
-            }
-            return 1;                                    // inside the block: skipped
-        }
-
-        const bool skipping = !stack.empty() && !stack.back().executing;
-
-        if (compareIgnoreCase(kw, "if") == 0)
-        {
-            if (skipping)
-            {
-                ++stack.back().skipNesting;              // nested if in a dead branch: count only
-                return 1;
-            }
-            // ELF 0x08440CA9 / 0x08440CB6 -> 0x0843F3F8: argument extraction fails before the if
-            // handler (0x0844692A) and its level push (0x084469CD) are reached, and the line loop
-            // (0x0844C870 -> 0x0844C2E0) goes on to the next line after status 2. In the original
-            // the lines of such a block therefore run, and its else / endIf report their own
-            // errors (0x08447B68, 0x08447426). A failed elseIf likewise leaves the branch state
-            // untouched (0x08447F69 / 0x08447F76). Do not open a non-executing branch here.
-            if (!extractArguments()) return 2;
-            if (count < 1 || count > 3) { result = "Condition needs one to three arguments"; return 2; }
-            bool cond;
-            if (!calcBooleanExpr(args[0], args[1], args[2], cond, result)) return 2;
-            BranchState next;
-            next.executing = cond;
-            next.branchTaken = cond;
-            next.skipNesting = 0;
-            stack.push_back(next);
-            return 1;
-        }
-        if (compareIgnoreCase(kw, "elseIf") == 0)
-        {
-            if (skipping && stack.back().skipNesting > 0) return 1;
-            if (stack.empty()) { result = "Can not have an \"elseIf\" without an \"if\"!"; return 2; }
-            if (!extractArguments()) return 2;
-            if (count < 1 || count > 3) { result = "Condition needs one to three arguments"; return 2; }
-            if (stack.back().branchTaken) { stack.back().executing = false; return 1; }
-            bool cond;
-            if (!calcBooleanExpr(args[0], args[1], args[2], cond, result)) return 2;
-            stack.back().executing = cond;
-            stack.back().branchTaken = cond;
-            return 1;
-        }
-        if (compareIgnoreCase(kw, "else") == 0)
-        {
-            if (skipping && stack.back().skipNesting > 0) return 1;
-            if (stack.empty()) { result = "Can not have an \"else\" without an \"if\"!"; return 2; }
-            stack.back().executing = !stack.back().branchTaken;
-            stack.back().branchTaken = true;
-            return 1;
-        }
-        if (compareIgnoreCase(kw, "endIf") == 0)
-        {
-            if (skipping && stack.back().skipNesting > 0) { --stack.back().skipNesting; return 1; }
-            if (stack.empty()) { result = "Can not have an \"endIf\" without an \"if\"!"; return 2; }
-            stack.pop_back();
-            return 1;
-        }
-
-        if (skipping)
-            return 1;                                    // a dead branch swallows every other line
-                                                         // Block-comment directives are handled only on an executing branch.
         if (compareIgnoreCase(kw, "beginRem") == 0)
         {
-            if (m_depth == 0) { result = "\"beginRem\" not allowed on the highest level!"; return 2; }
+            if (m_depth == 0) { result = "beginRem needs a script scope"; return 2; }
+            if (remDepth > 9) { result = "beginRem nesting limit exceeded"; return 2; }
             ++remDepth;
             return 1;
         }
         if (compareIgnoreCase(kw, "endRem") == 0)
         {
-            result = "Can not have a \"endRem\" without a \"beginRem\"!";
+            if (remDepth > 0) { --remDepth; return 1; }
+            result = "endRem has no matching beginRem";
             return 2;
         }
+        if (remDepth > 0)
+            return 1;
         if (compareIgnoreCase(kw, "beginNoExecution") == 0)
         {
-            if (m_depth == 0) { result = "\"beginNoExecution\" not allowed on the highest level!"; return 2; }
-            if (noExecDepth > 9) { result = "\"beginNoExecution\" max depth has been reached!"; return 2; }
+            if (m_depth == 0) { result = "beginNoExecution needs a script scope"; return 2; }
+            if (noExecDepth > 9) { result = "beginNoExecution nesting limit exceeded"; return 2; }
             ++noExecDepth;
             return 1;
         }
         if (compareIgnoreCase(kw, "endNoExecution") == 0)
         {
             if (noExecDepth > 0) { --noExecDepth; return 1; }
-            result = "Can not have a \"endNoExecution\" without a \"beginNoExecution\"!";
+            result = "endNoExecution has no matching beginNoExecution";
             return 2;
+        }
+
+        // ELF 8449DD4..8449F6B: every branch delimiter consumes one dead nested
+        // level, including elseIf and else, before ordinary argument extraction.
+        if (m_currentLevel->m_ifOpen && !m_currentLevel->m_executing)
+        {
+            if (compareIgnoreCase(kw, "if") == 0)
+            { ++m_currentLevel->m_unknown38; return 1; }
+            if (compareIgnoreCase(kw, "elseIf") != 0 && compareIgnoreCase(kw, "else") != 0 &&
+                compareIgnoreCase(kw, "endIf") != 0)
+                return 1;
+            if (m_currentLevel->m_unknown38 > 0)
+            { --m_currentLevel->m_unknown38; return 1; }
+        }
+
+        // ELF 8440391..844055C inserts before the list sentinel (allocated at
+        // 843B161..843B175), preserving the raw line. This handler consumes recorded
+        // lines; console::Parser has separate while setup and execution bodies.
+        if (m_currentLevel->m_unknown18)
+        {
+            m_currentLevel->m_lines1C.push_back(cmd);
+            if (compareIgnoreCase(kw, "while") == 0)
+            { ++m_currentLevel->m_whileDepth; return 1; }
+            if (compareIgnoreCase(kw, "endWhile") != 0)
+                return 1;
+            if (m_currentLevel->m_whileDepth > 0)
+            { --m_currentLevel->m_whileDepth; return 1; }
         }
 
         // quit and exit invoke the optional exit callback, then report the same message unconditionally.
@@ -685,7 +631,7 @@ int OldConsole::handleCommand(const std::string& cmd, std::string& result, Acces
         {
             if (m_exitCallBack != 0)                       // +0x158
                 m_exitCallBack(m_exitCallBackData);        // +0x15C
-            result = "*** Game will exit! **";
+            result = "Game exit requested";
             return 0;
         }
 
@@ -703,6 +649,57 @@ int OldConsole::handleCommand(const std::string& cmd, std::string& result, Acces
 
         if (!extractArguments())
             return 2;
+
+        // ELF 844692A..84489FC: each if owns a Level. incDepth's result is
+        // deliberately ignored by the image, including at its depth limit.
+        if (compareIgnoreCase(kw, "if") == 0)
+        {
+            if (m_depth == 0) { result = "if needs a script scope"; return 2; }
+            if (count == 0) { result = "if needs a condition"; return 2; }
+            if (count > 3) { result = "Condition has too many operands"; return 2; }
+            bool cond;
+            if (!calcBooleanExpr(args[0], args[1], args[2], cond, result)) return 2;
+            incDepth();
+            m_currentLevel->m_executing = cond;
+            m_currentLevel->m_ifOpen = true;
+            m_currentLevel->m_branchTaken = cond;
+            return 1;
+        }
+        if (compareIgnoreCase(kw, "endIf") == 0)
+        {
+            if (count > 0) { result = "endIf rejects arguments"; return 2; }
+            if (!m_currentLevel->m_ifOpen)
+            { result = "endIf has no matching if"; return 2; }
+            decDepth();
+            return 1;
+        }
+        if (compareIgnoreCase(kw, "else") == 0)
+        {
+            if (count > 0) { result = "else rejects arguments"; return 2; }
+            if (!m_currentLevel->m_ifOpen)
+            { result = "else has no matching if"; return 2; }
+            if (m_currentLevel->m_elseSeen)
+            { result = "else was already selected in this branch"; return 2; }
+            m_currentLevel->m_executing = !m_currentLevel->m_branchTaken;
+            m_currentLevel->m_elseSeen = true;
+            return 1;
+        }
+        if (compareIgnoreCase(kw, "elseIf") == 0)
+        {
+            if (!m_currentLevel->m_ifOpen)
+            { result = "elseIf has no matching if"; return 2; }
+            if (m_currentLevel->m_elseSeen)
+            { result = "elseIf follows an else branch"; return 2; }
+            if (count == 0) { result = "elseIf needs a condition"; return 2; }
+            if (count > 3) { result = "Condition has too many operands"; return 2; }
+            if (m_currentLevel->m_branchTaken)
+            { m_currentLevel->m_executing = false; return 1; }
+            bool cond;
+            if (!calcBooleanExpr(args[0], args[1], args[2], cond, result)) return 2;
+            m_currentLevel->m_executing = cond;
+            m_currentLevel->m_branchTaken = cond;
+            return 1;
+        }
 
         // BF2.exe 0x69F382..0x69F606; ELF 0x08445501 / 0x08445F5E.
         // Names remain literal; only the initializer is expanded. Redeclaring a variable
@@ -755,7 +752,10 @@ int OldConsole::handleCommand(const std::string& cmd, std::string& result, Acces
             std::string destination;
             if (!captureResult(count, raw, destination)) return 2;
             if (m_currentLevel->m_beginNoExecutionDepth > 0) return 1;
-            if (count < 1 || count > 9)
+            // ELF 8441986: the excessive-arity exit leaves result untouched.
+            if (count > 9)
+                return 2;
+            if (count < 1)
             {
                 result = "Script execution needs a filename and at most eight arguments";
                 return 2;
@@ -780,17 +780,6 @@ int OldConsole::handleCommand(const std::string& cmd, std::string& result, Acces
         }
     }
 
-    // The two exchange functions above are the real scope-stack lookups, used as the original
-    // does: innermost level outward, first hit wins.
-    {
-        std::string value;
-        if (exchangeVariable(line, value) || exchangeConstant(line, value))
-        {
-            result = value;
-            return 1;
-        }
-    }
-
     // Looks up the console binding and invokes it with the parsed arguments.
     {
         std::istringstream in(line);
@@ -799,7 +788,8 @@ int OldConsole::handleCommand(const std::string& cmd, std::string& result, Acces
         if ((in >> token) && !token.empty())
         {
             const std::string::size_type dot = token.find('.');
-            if (dot != std::string::npos && dot > 0 && dot + 1 < token.size())
+            // BF2.exe 0x69FB79 / ELF 0x08440D61 test only for a separator.
+            if (dot != std::string::npos)
             {
                 const std::string objectName = token.substr(0, dot);
                 const std::string methodName = token.substr(dot + 1);
@@ -814,14 +804,14 @@ int OldConsole::handleCommand(const std::string& cmd, std::string& result, Acces
 
                 if (!binding)
                 {
-                    result = "Unknown object or method!";          // 0x8440E79's null path
-                    return 0;
+                    result = "No binding matches the object and method"; // 0x8440E79's null path
+                    return 2;
                 }
 
                 if (!binding->isActive())                          // vtbl +0x30
                 {
-                    result = "Method is not active!";
-                    return 0;
+                    result = "Binding is currently inactive";
+                    return 2;
                 }
 
                 // Bindings carrying access bit 4 use the archive-specific policy; others require an intersecting caller access mask.
@@ -834,32 +824,33 @@ int OldConsole::handleCommand(const std::string& cmd, std::string& result, Acces
                 {
                     // The privileged policy: the script must have come from an archive and the
                     // caller must hold bit 2.
-                    if (!m_fromArchive)             { result = "Unauthorised method!"; return 0; }
-                    if (!(access & 2))              { result = "Unauthorised method!"; return 0; }
+                    if (!m_fromArchive)             { result = "Binding access denied"; return 2; }
+                    if (!(access & 2))              { result = "Binding access denied"; return 2; }
                 }
                 else if (!(static_cast<int>(access) & methodAccess))
                 {
-                    result = "Unauthorised method!";
-                    return 0;
+                    result = "Binding access denied";
+                    return 2;
                 }
 
                 // getType() is called four times in the original; once into a local is behaviourally
                 // identical because the binding cannot change underneath it.
                 const int type = binding->getType();               // vtbl +0x14
-                if (type == 2 && argc != 0) { result = "Property is only readable!"; return 0; }
-                if (type == 3 && argc == 0) { result = "Property is only setable!";  return 0; }
+                if (type == 2 && argc != 0) { result = "Property rejects writes"; return 2; }
+                if (type == 3 && argc == 0) { result = "Property rejects reads";  return 2; }
                 // Properties accept zero arguments for a read or one for a write.
-                if (type == 1 && argc > 1)  { result = "Properties only takes one argument!"; return 0; }
+                if ((type == 1 || type == 3) && argc > 1)
+                { result = "Property accepts at most one value"; return 2; }
 
                 if (argc < binding->getMinNoArgs())                // vtbl +0x28
                 {
-                    result = "Too few arguments, " + token;
-                    return 0;
+                    result = "Binding needs more arguments: " + token;
+                    return 2;
                 }
                 if (argc > binding->getMaxNoArgs())                // vtbl +0x2C
                 {
-                    result = "Too many arguments, " + token;
-                    return 0;
+                    result = "Binding received excess arguments: " + token;
+                    return 2;
                 }
 
                 // the noExecution gate, 0x8440F2F-0x8440F40. Every check above still runs and can
@@ -879,12 +870,12 @@ int OldConsole::handleCommand(const std::string& cmd, std::string& result, Acces
                 else
                 {
                     console::Object* property = console::manager->getObjectProperty(object->m_type);
-                    if (!property) { result = "Method is not active (2)!"; return 2; }
+                    if (!property) { result = "Binding has no active object property"; return 2; }
                     if (property->getFlags() & 1)
-                    { result = "Do not support MethodObjectProperty yet!"; return 2; }
+                    { result = "Nested method object properties are unavailable"; return 2; }
                     void* receiver = property->getReturnObjectPtr(nullptr);
                     void* converted = object->applyConverter(receiver);
-                    if (!converted && !receiver) { result = "Method is not active (3)!"; return 2; }
+                    if (!converted && !receiver) { result = "Binding has no active receiver"; return 2; }
                     result = object->execute(args, argc, receiver);
                 }
 
@@ -896,9 +887,9 @@ int OldConsole::handleCommand(const std::string& cmd, std::string& result, Acces
         }
     }
 
-    // [CHOSEN] the failure report. The original produces specific messages per failure mode.
-    result = "unknown command: " + line;
-    return 0;
+    // ELF 84452FA -> 843F3F8 / BF2.exe 6A0064: missing separator returns status 2.
+    result = "Command needs an object and method separated by a dot";
+    return 2;
 }
 
 
@@ -1896,7 +1887,7 @@ bool OldConsole::run(const std::string& filePath,
     if (!file.open(fileName, static_cast<IFileSystem::FileMode>(2),
                    static_cast<IFileSystem::FileAccess>(0), 2))
     {
-        result = "Could not open file: " + fileName + "!";
+        result = "Script could not be opened: " + fileName;
         return false;
     }
 
@@ -1921,7 +1912,7 @@ bool OldConsole::run(const std::string& filePath,
         const unsigned int bytesRead = file.read(text, fileSize);
         if (bytesRead != static_cast<unsigned int>(fileSize))
         {
-            result = "Could not read file: " + fileName + "!";
+            result = "Script could not be read: " + fileName;
             mainConsole->setAccess(savedAccess);
             delete[] text;                     // see the leak note at the end of this function
             return false;
@@ -2057,7 +2048,7 @@ bool OldConsole::include(const std::string& file,
         if (compareIgnoreCase(extractFileExt(file).c_str(), "tweak") == 0)
             return true;
 
-        result = "Could not open file: " + fileName + "!";
+        result = "Script could not be opened: " + fileName;
         return false;
     }
 
@@ -2069,7 +2060,7 @@ bool OldConsole::include(const std::string& file,
         const unsigned int bytesRead = f.read(text, fileSize);
         if (bytesRead != static_cast<unsigned int>(fileSize))
         {
-            result = "Could not read file: " + fileName + "!";
+            result = "Script could not be read: " + fileName;
             delete[] text;                          // see the leak note at the end of run()
             return false;
         }

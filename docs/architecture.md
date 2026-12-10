@@ -704,10 +704,17 @@ A refused script call returns error status 2; a successful call returns 0.
 echo, run and include execution after argument/capture validation; declarations
 and `return` still take effect (ELF `0x843FB0C`, `0x844003D`, `0x8440F3B`,
 `0x8441197`). Condition arguments expand before expression evaluation, so an
-unknown variable fails before a branch is opened. Other partial dispatcher
-paths, including loop recording, the scope level that `if` opens in the original
-(ELF `0x84469CD`) and output-file parsing, still need comparison;
+unknown variable fails before a branch is opened. `if` is rejected at global scope;
+otherwise it opens a reset scope (ELF `0x84469CD`, dedicated PE `0x652219`). Branch
+variables are local, and an outer no-execution counter does not suppress the new
+scope. Rem and no-execution directives precede false-branch suppression. OldConsole
+consumes recorded loop lines (ELF `0x8440391`), but its command handler does not enable
+recording; the separate `console::Parser` contains while setup and execution, whose
+paths remain pending comparison with the original instructions and runtime verification.
+Other partial dispatcher paths, including output-file parsing, still need comparison;
 these forms do not establish parity for the entire script language.
+Diagnostic wording is project-authored (`[CHOSEN, not recovered]`); the failure causes
+and status values follow the inspected branches.
 
 Stream overloads alone do not establish a console argument's type. `ObjectTemplate.engineType`
 uses integer extraction and formatting (ELF `0x8784DA0`/`0x8784A90`, BF2.exe
@@ -885,6 +892,16 @@ a root vehicle outside runtime dedicated mode allocates its ground-contact sound
 carrier only above `FLT_EPSILON`, then discovers its drive wheels. The dedicated image
 does not allocate that carrier. Stock HMMWV and Vodnik templates author ground volume
 1 and obstruction 0.45/0.4; the AH1Z authors obstruction 0.5 and damaged limit 0.15.
+
+Wheel feedback and suspension projection have separate arithmetic paths based on the
+inspected operation order and float stores (`ResponsePhysics::addFrictionNew`: BF2.exe `0x6E4D90`, dedicated PE
+`0x699880`, ELF `0x836B4A0`; `solveImpulse`: `0x6E6C80`, `0x69AEE0`, `0x8365AE0`).
+Torque and gear interpolation and differential RPM return their retained ST0 values.
+The chosen native `EngineValue` type retains wide returns only in dedicated images;
+client getters return plain float. Engine getters and their callers are in the same
+image; none of these calls crosses the AI library boundary. Device-free fixtures
+cover selected contacts and engine calls. Dedicated precision paths require their
+dedicated fixtures; client checks alone do not validate those widths or full wheel behavior.
 
 `Object.setTeam <int>` is an access-2/category-0 static method for the active object
 only when its template is an object-spawner template. It dispatches the live spawner's

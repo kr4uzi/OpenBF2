@@ -291,17 +291,17 @@ void backendChecks()
         check(old.handleCommand("legacy.call value", out, access) == 0 && out == "value" && member.receiver == &receiver,
               "OldConsole dispatches property receiver through Object interface");
         property.active = nullptr;
-        check(old.handleCommand("legacy.call value", out, access) == 2 && out == "Method is not active (3)!",
+        check(old.handleCommand("legacy.call value", out, access) == 2 && out == "Binding has no active receiver",
               "OldConsole refuses null receiver and converter");
         property.flags |= 1;
-        check(old.handleCommand("legacy.call value", out, access) == 2 && out == "Do not support MethodObjectProperty yet!",
+        check(old.handleCommand("legacy.call value", out, access) == 2 && out == "Nested method object properties are unavailable",
               "OldConsole refuses dynamic property receiver");
         property.flags = 4;
         legacy.object = &first;
         check(old.handleCommand("legacy.call static", out, access) == 0 && out == "static" && first.receiver == nullptr,
               "OldConsole static Object branch uses the recovered compile/execute pipeline");
         legacy.object = &missing;
-        check(old.handleCommand("legacy.call value", out, access) == 2 && out == "Method is not active (2)!",
+        check(old.handleCommand("legacy.call value", out, access) == 2 && out == "Binding has no active object property",
               "OldConsole missing property diagnostic");
         legacy.object = nullptr;
         check(old.handleCommand("legacy.call value", out, access) == 0 && legacy.executions == 1,
