@@ -74,6 +74,13 @@ SPECS = {
     # receive the enclosing component template; its record begins at +18.
     "VehicleHudInfo": (0, 0x50, ((0x822d0e0, "guiIndex", 4, 0x18),
                                  (0x822d320, "showInfo", 1, 0x18))),
+    # C1 08227410 / 08230740 construct fourteen / ten SGI strings. The
+    # containing template's script writer independently reads the Help groups
+    # and first weapon icon; the icon constructor also stores the final word.
+    "HelpHudInfo": (0, 0x38, ((0x8226b10, "closeToHelpStringKeyNeutral", 4, 0x10),
+                              (0x8226b10, "closeToHelpSoundKeyEnemy", 4, 0x10))),
+    "WeaponHudIcons": (0, 0x28, ((0x822f8f0, "weaponIcon", 4, 0x60),
+                                 (0x8230740, "ammoIcon", 4))),
     # C2 0838FB50 stores a borrowed vertex-vector reference at +0 and the
     # two owned vectors at +0c/+18. Getters independently access +8 and +68.
     "BspBuilder": (0, 0x6c, ((0x8390cb0, "m_root", 4),
@@ -129,6 +136,61 @@ SPECS = {
     # The emitter counter and TTL override have independent accessors.
     "EffectBundle": (0x144, 0x190, ((0x81f9d40, "m_numEmittersPlaying", 4),
                                    (0x81fd610, "m_overrideTimeToLive", 1))),
+    # C2 081F39F0 / 08215060 construct the map after SimpleObject's +138
+    # extent. Material comparisons independently anchor the live member block.
+    "AirDraftEffectBundle": (0x138, 0x1b8, ((0x81f4bb0, "m_material", 4),)),
+    "WheelEffectBundle": (0x138, 0x1a8, ((0x8215c00, "m_material", 4),)),
+    # C2 081B9230: five twelve-byte vectors, health, three flags and timer.
+    "SupplyDepot": (0x138, 0x18c, ((0x81baa60, "m_depotTemplate", 4),
+                                  (0x81ba670, "m_lastUpdate", 4))),
+    # C2 0816C3B0 has one vptr, list sentinel and WeakPtr control pointer.
+    "ArtilleryHandler": (4, 0x30, ((0x816dc00, "m_fireAtTick", 4),
+                                   (0x816dc00, "m_fireDelayTicks", 4))),
+}
+
+# These blocks are attested only for the exact world-scope class, not a nested
+# or unrelated declaration with the same final component of its name.
+EXACT_WORLD_SPECS = {"HelpHudInfo", "WeaponHudIcons", "AirDraftEffectBundle",
+                     "WheelEffectBundle", "SupplyDepot", "ArtilleryHandler"}
+
+# Compact native cullers have no declaration-order layout. Validate every mapped
+# comment against an exact original access: (body, instruction, offset, width).
+# A None width denotes a receiver call and includes its required direct target.
+# Aggregate anchors identify the first byte only; they prove no interior bounds.
+COMMENT_ANCHORS = {
+    "dice::hfe::world::QuadTreeCuller": {
+        "m_refCount": (0x831d0e0, 0x831d0fa, 4, 4),
+        "m_numberOfObjects": (0x831d0e0, 0x831d101, 8, 4),
+        "m_insertingObject": (0x831db60, 0x831db93, 0x14, 4),
+        "m_queryOrigin": (0x831e0c0, 0x831e0ff, 0x18, 4),
+        "m_queryRadius": (0x831e0c0, 0x831e102, 0x1c, 4),
+        "m_queryOut": (0x831e6c0, 0x831e712, 0x20, 4),
+        "m_queryPredicator": (0x831e6c0, 0x831e70f, 0x28, 4),
+        "m_queryGeneration": (0x831d0e0, 0x831d1ad, 0xd4, 4),
+        "m_root": (0x831e6c0, 0x831e6d5, 0xd0, 4),
+        "m_queryAllVisible": (0x831e6c0, 0x831e71b, 0x24, 4),
+        "m_queryFrustum": (0x831e6c0, 0x831e718, 0x2c, 4),
+        "m_queryPlanes": (0x831e6c0, 0x831e73a, 0x30, None, 0x831ce50),
+        "m_queryPlaneCount": (0x831e6c0, 0x831e73f, 0x90, 4),
+        "m_directionNormalized": (0x831d0e0, 0x831d165, 0xac, 4),
+        "m_horizontalHalfLength": (0x831ecf0, 0x831ee4f, 0xc8, 4),
+        "m_directionOut": (0x831ecf0, 0x831ed1f, 0xcc, 4),
+    },
+    "dice::hfe::world::BinTreeCuller": {
+        "m_refCount": (0x8304610, 0x830462d, 4, 4),
+        "m_root": (0x8304610, 0x8304634, 8, 4),
+        "m_locked": (0x8304610, 0x8304683, 0xa44, 1),
+        "m_queryOut": (0x8305470, 0x83054ec, 0x238, 4),
+        "m_queryPredicator": (0x8304610, 0x830463b, 0xc, 4),
+        "m_queryRadius": (0x8305470, 0x83054e6, 0x4c, 4),
+        "m_queryFrustum": (0x8304610, 0x830467e, 0x50, None, 0x82b1b40),
+        "m_queryAllVisible": (0x8305470, 0x83054f5, 0x23c, 4),
+        "m_direction": (0x8304610, 0x8304663, 0x34, 4),
+        "m_directionOverLengthSquared": (0x8304610, 0x830466f, 0x40, 4),
+        "m_directionOut": (0x8305b30, 0x8305b56, 0x240, 4),
+        "m_traversalChild": (0x83058d0, 0x8305a88, 0x240, 4),
+        "m_traversalNode": (0x8304d90, 0x8304dae, 0x644, 4),
+    },
 }
 
 # Validate the complete input tail independently of the earlier native-STL fields.
@@ -153,12 +215,19 @@ SCALARS = {"bool": (1, 1), "char": (1, 1), "unsigned char": (1, 1),
            "short": (2, 2), "unsigned short": (2, 2), "int": (4, 4),
            "unsigned int": (4, 4), "float": (4, 4), "double": (8, 4),
            "Vec2": (8, 4), "Vec3": (12, 4), "Vec4": (16, 4), "Mat4": (64, 4),
+           # Plane3 is a Vec3 and float. Frustum is pointer-free: its last word
+           # is +0x1E4 (C1 082B1B40), and BinTreeCuller places it at +50 before
+           # the +238 output pointer. These are original widths, not sizeof.
+           "Plane3": (16, 4), "Frustum": (0x1e8, 4),
            "RandomDistribution": (20, 4), "Random": (4, 4),
            "OverTimeDistribution": (0x1ac, 4), "std::string": (4, 4),
            "std::intptr_t": (4, 4), "std::uintptr_t": (4, 4),
            "std::uint8_t": (1, 1), "LocalBoundingBox": (0x3c, 4),
            "long long": (8, 4), "unsigned long long": (8, 4), "signed long long": (8, 4),
            "io::PlayerInput": (0x114, 4),
+           # This source owner wraps the original AirDraft sound-node pointer
+           # (ELF +1ac, PE +1c4); no other unique_ptr/deleter layout is inferred.
+           "std::unique_ptr<ObjectSoundNodeFixed>": (4, 4),
            "FireRate": (4, 4), "FireState": (4, 4),
            "io::PlayerInputMap": (4, 4), "TargetSystem": (4, 4), "ReplenishingType": (4, 4)}
 SCALARS.update({name: (size, 4) for name, size in RECORDS.items()})
@@ -286,6 +355,8 @@ def augment(members, image):
         short = cls.rsplit("::", 1)[-1]
         if short not in SPECS or (not cls.startswith("dice::hfe::world::") and cls != "dice::anim::RagDollTemplate"):
             continue
+        if short in EXACT_WORLD_SPECS and cls != "dice::hfe::world::" + short:
+            continue
         if any(f["type"] in RECORDS and f["type"] not in records for f in fields):
             reports[cls] = "nested record layout not established"
             continue
@@ -311,4 +382,30 @@ def augment(members, image):
             result[cls] = fields[:begin] + derived + fields[end:]
         elif "disagrees" in reason:
             result[cls] = fields[:begin] + [dict(f, offset=None) for f in fields[begin:end]] + fields[end:]
+    for cls, anchors in COMMENT_ANCHORS.items():
+        if cls not in members:
+            continue
+        events, rejected, checked = {}, [], []
+        for field in members[cls]:
+            if field["offset"] is None:
+                checked.append(field)
+                continue
+            anchor = anchors.get(field["name"])
+            valid = False
+            if anchor is not None:
+                body, address, offset, width = anchor[:4]
+                if body not in events:
+                    events[body] = extract(image.instructions(body), image, include_reads=True)
+                valid = field["offset"] == offset and any(
+                    e["address"] == address and e.get("offset") == offset and
+                    ((width is None and e["kind"] == "call" and e.get("target") == anchor[4]) or
+                     (width is not None and e["kind"] in ("load", "store") and
+                      e.get("width") == width and (not e.get("indexed") or field["array"])))
+                    for e in events[body])
+            checked.append(field if valid else dict(field, offset=None))
+            if not valid:
+                rejected.append(field["name"])
+        result[cls] = checked
+        reports[cls] = ("comment offset disagrees with original instruction: " + ", ".join(rejected)
+                        if rejected else "validated comment offsets against exact ELF instructions")
     return result, reports

@@ -9,6 +9,44 @@ from constructor_defaults import opaque_range_rows, rows_for
 
 
 class ConstructorRangesTest(unittest.TestCase):
+    def test_help_record_fills_cover_only_the_two_three_string_groups(self):
+        ctor = 0x8227410
+        events = [dict(kind="store", address=address, offset=start, width=4,
+                       value=0x8990c4c, conditional=False, loop=True, indexed=True)
+                  for address, start in ((0x8227468, 0x10), (0x8227488, 0x1c))]
+        bounded = apply_bounds(events, FILLS.get(ctor, []))
+        self.assertEqual([(e.get("range_start"), e.get("range_end")) for e in bounded],
+                         [(0x10, 0x1c), (0x1c, 0x28)])
+        body = parse_listing("100: movl 4(%esp), %eax\n104: movl 0x18(%eax), %edx\n108: movl 0x24(%eax), %edx\n10c: movl 0x28(%eax), %eax\n110: retl")
+        fields = [dict(member=n, offset=o, source="fixture.h:1") for n, o in
+                  (("lastString", 0x18), ("lastSound", 0x24), ("following", 0x28))]
+        method = (dict(address=0x100, demangled="X::read()"), body, extract(body, include_reads=True))
+        self.assertEqual([r["member"] for r in candidate_rows("X", dict(address=ctor), fields,
+                                                           bounded, [method])], ["following"])
+        # Conditional fills and another constructor cannot discharge these reads.
+        conditional = [dict(e, conditional=True) for e in bounded]
+        self.assertEqual(len(candidate_rows("X", dict(address=ctor), fields, conditional, [method])), 3)
+        self.assertEqual(apply_bounds(events, FILLS.get(0x100, [])), events)
+        class Image:
+            data = b"unverified image"
+        self.assertEqual(bounded_events(Image(), ctor, events), events)
+        with self.assertRaises(ValueError):
+            apply_bounds([dict(events[0], width=1)], FILLS[ctor])
+
+    def test_quad_plane_loop_covers_six_normals_but_no_plane_distance(self):
+        for ctor, stores in ((0x831d0e0, (0x831d110, 0x831d113, 0x831d116)),
+                             (0x831d1c0, (0x831d1f0, 0x831d1f3, 0x831d1f6))):
+            events = apply_bounds([dict(kind="store", address=address, offset=None, width=4,
+                                       value=0, conditional=False, loop=True, indexed=False)
+                                   for address in stores], FILLS[ctor])
+            body = parse_listing("100: movl 4(%esp), %eax\n104: movl 0x30(%eax), %edx\n108: movl 0x88(%eax), %edx\n10c: movl 0x3c(%eax), %edx\n110: movl 0x8c(%eax), %eax\n114: retl")
+            fields = [dict(member=name, offset=off, source="fixture.h:1") for name, off in
+                      (("firstNormal", 0x30), ("lastNormal", 0x88), ("firstDistance", 0x3c), ("lastDistance", 0x8c))]
+            rows = candidate_rows("X", dict(address=ctor), fields, events,
+                                  [(dict(address=0x100, demangled="X::read()"), body,
+                                    extract(body, include_reads=True))])
+            self.assertEqual([r["member"] for r in rows], ["firstDistance", "lastDistance"])
+
     def test_sound_loop_covers_eleven_pointers_and_not_the_following_node(self):
         for ctor, address in ((0x8270e90, 0x8270ef2), (0x8270f00, 0x8270f62)):
             event = dict(kind="store", address=address, offset=0x20, width=4,

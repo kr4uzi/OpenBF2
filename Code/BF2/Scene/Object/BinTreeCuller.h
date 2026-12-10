@@ -127,14 +127,14 @@ private:
     static unsigned short nodeWeight(const Node* node);
     static unsigned short nodeMaxDepth(const Node* node);
 
-    int   m_refCount;
-    Node* m_root;
-    bool  m_locked;
+    int   m_refCount;                         // ELF +0x04
+    Node* m_root;                             // ELF +0x08
+    bool  m_locked;                           // ELF +0xA44
 
     // Retail stores traversal state in the culler object as well.  Names are inferred; the
     // set-before-walk and recursive-use sequence is exact.
     std::vector<IObject*>* m_queryOut;          // PE/ELF +0x238, all object-vector queries
-    ObjectPredicator*      m_queryPredicator;
+    ObjectPredicator*      m_queryPredicator;  // ELF +0x0C
     // PE/ELF +0x10: sphere/frustum centre and line midpoint share storage.
     union
     {
@@ -145,7 +145,7 @@ private:
 
     // Instance scratch for frustum traversal; recursive walkers only take Node pointers.
     // This compact native layout does not reproduce original embedded-frustum offsets.
-    Frustum                m_queryFrustum;      // retail +0x50 - a copy, not the caller's object
+    Frustum                m_queryFrustum;      // ELF +0x50 - a copy, not the caller's object
     std::vector<IObject*>* m_queryAllVisible;   // ELF +0x23C - objects straddling the boundary
     // [INFERRED] Instance scratch for direction traversal. Queries share the existing output
     // pointer, so the recursive walker only needs a Node argument and is not reentrant.
@@ -161,9 +161,10 @@ private:
         Vec3 m_directionEnd;
         Vec3 m_boxMaximum;
     };
-    Vec3 m_direction;
-    Vec3 m_directionOverLengthSquared;
-    std::vector<std::pair<float, IObject*> >* m_directionOut;
+    Vec3 m_direction;                        // ELF +0x34
+    Vec3 m_directionOverLengthSquared;       // ELF +0x40
+    // The line query reuses the traversal word; native fields keep separate storage.
+    std::vector<std::pair<float, IObject*> >* m_directionOut; // ELF +0x240
 
     // [INFERRED] Names. The walk's index zero is retail +0x244; on its final ascent it
     // increments the preceding +0x240 word before testing the depth. Keep that word in

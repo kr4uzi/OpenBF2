@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Build and run five omitted-initialization controls for the replication fixture.
+"""Build and run six omitted-initialization controls for the replication fixture.
 
 [TEMP] Each control replaces one production object in the existing strict fixture
-link, using a temporary source copy. The worktree and build objects stay intact.
+link, using a temporary source copy. The source tree and build objects stay intact.
 Execution requires the same offline sandbox as the dedicated fixture.
 """
 
@@ -26,10 +26,12 @@ CONTROLS = (
     ("spawn", "Game/GameLogic/SpawnSystem/SpawnGroup.cpp",
      (("new BaseLine[4]()", "new BaseLine[4]"),),
      "each spawn record has defined fields omitted by retail initialization"),
-    ("seat", "Game/Objects/Networkables/PlayerControlObjectNetworkable.cpp",
-     (("ring[i].weaponIndex[0] = ring[i].weaponIndex[1] = ring[i].weaponIndex[2] = 0;", ""),
-      ("ring[i].isDucking = false;", "")),
-     "each seat record has defined comparison fields before the first snapshot"),
+    ("seat-weapons", "Game/Objects/Networkables/PlayerControlObjectNetworkable.cpp",
+     (("ring[i].weaponIndex[0] = ring[i].weaponIndex[1] = ring[i].weaponIndex[2] = 0;", ""),),
+     "each seat record has defined weapon indices before the first snapshot"),
+    ("seat-ducking", "Game/Objects/Networkables/PlayerControlObjectNetworkable.cpp",
+     (("ring[i].isDucking = false;", ""),),
+     "each seat record has a defined ducking byte before the first snapshot"),
     ("target", "Game/Objects/Networkables/TargetObjectNetworkable.cpp",
      (("ring[i].targetPlayerId = 0;", ""),),
      "each target record has a defined player id before the first snapshot"),
@@ -110,7 +112,7 @@ def main():
                 run_fixture(build, executable, failure)
                 print(name + ": omitted initialization rejected", flush=True)
     if not args.build_only:
-        print("replication defaults: 5 omitted-initialization controls rejected")
+        print("replication defaults: %d omitted-initialization controls rejected" % len(CONTROLS))
     return 0
 
 

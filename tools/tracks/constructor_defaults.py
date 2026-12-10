@@ -11,6 +11,7 @@ import argparse
 import ast
 import collections
 import csv
+import functools
 import hashlib
 import io
 import json
@@ -31,12 +32,14 @@ FIELDS = ("class", "constructor", "member", "offset", "width", "store", "kind", 
           "source_value", "outcome", "reason", "source", "conditional", "loop")
 STORE_KINDS = ("store", "member store", "factory store", "setter store")
 
-# Header [UNRESOLVED] declarations whose bytes have no identified consumer.
+# Explicit declarations whose interior/callee consumers still need inspection.
 # Generic field names in other records do not establish an opaque boundary.
 OPAQUE_MEMBERS = {
     ("dice::hfe::world::VehicleHudInfo", "unknownBool"),
     ("dice::hfe::world::WeaponHudInfo", "unknownBool0"),
     ("dice::hfe::world::WeaponHudInfo", "unknownBool1"),
+    ("dice::hfe::world::QuadTreeCuller", "m_queryPlanes"),
+    ("dice::hfe::world::BinTreeCuller", "m_queryFrustum"),
 }
 
 
@@ -153,7 +156,8 @@ def header_members(raw, qualified=False, extra_records=(), all_records=False):
                 decl = re.search(r"(?:^|\*/|public:|protected:|private:)\s*((?:(?:unsigned|signed)\s+)?long\s+long|(?:(?:mutable|const)\s+)?[\w:]+(?:<[^;{}]+>)?(?:\s+\w+)?\s*[*&]?)\s+([A-Za-z_]\w*[^;]*);", clean)
                 if decl and "(" not in clean[:decl.start()]:
                     typ, declarations = decl.groups()
-                    if typ.split()[0] in ("static", "typedef", "using", "friend", "virtual", "return"):
+                    if (typ.split()[0] in ("static", "typedef", "using", "friend", "virtual", "return")
+                            or re.fullmatch(r"\s*(?:class|struct)\s+\w+\s*;\s*", clean)):
                         pos += len(line)
                         depth += clean.count("{") - clean.count("}")
                         parens += clean.count("(") - clean.count(")")
@@ -1258,6 +1262,9 @@ def main():
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
     image = Image(args.binary)
+    # Resolve each original symbol once; instructions and source are still read
+    # afresh, including in --check mode. This cache contains no default values.
+    image.name = functools.lru_cache(maxsize=None)(image.name)
     if args.opaque_ranges and args.instances:
         parser.error("--opaque-ranges already includes instance classes")
     text = generate_opaque_ranges(image) if args.opaque_ranges else generate(image, cache=args.cache, instances=args.instances)

@@ -34,6 +34,23 @@ FIELDS = ("class", "constructor", "member", "offset", "width", "reader", "read",
 # These are table-relative offsets (the Itanium header occupies eight bytes).
 INTERFACE_READERS = {0x8307150: 0x15c, 0x8307210: 0xd4, 0x8116560: 0xe0}
 
+# CollisionMeshTemplate's allocation calls C1(CollisionMeshTemplate*) at
+# ELF 0839976F, BF2.exe 006FC22D (also 0061D008), dedicated PE 006B02DD.
+# The typed constructors write +0C/+10/+14/+18/+1C/+20 at ELF 0839DEA4..BD
+# and 0839DEF4..0D, client 006E9E09..1D, dedicated 006C06D9..ED.
+# Neither ELF default constructor (0839DC60/0839DD70) has an incoming code
+# transfer or address reference outside its one .symtab entry. The dedicated
+# default 006C0630 likewise has no incoming transfer/address word; the client
+# emits only the typed constructor and deleting destructor for this vtable.
+# Neither PE has an export directory; the ELF defaults are not dynamic symbols.
+# These unused overloads do not construct receivers of the inventoried methods.
+# Pin both the image and the complete constructor set; any change retains every
+# overload rather than extending this allocation proof to an unknown path.
+ALLOCATION_CONSTRUCTORS = {
+    "dice::hfe::world::CollisionMesh":
+        ({0x839dc60, 0x839dd70, 0x839de80, 0x839ded0}, {0x839de80, 0x839ded0}),
+}
+
 
 def table_rows(path):
     with path.open() as stream:
@@ -262,6 +279,10 @@ def reader_contexts(image, cls, fallback, bases, cache, factories=None):
         if symbol["function"] and is_constructor(symbol):
             owner = symbol["demangled"].split("(", 1)[0].rsplit("::", 1)[0]
             constructors[owner][symbol["address"]] = symbol
+    for owner, (complete, allocated) in ALLOCATION_CONSTRUCTORS.items():
+        if (set(constructors.get(owner, {})) == complete and hasattr(image, "data")
+                and hashlib.sha256(image.data).hexdigest() == ELF_SHA256):
+            constructors[owner] = {a: s for a, s in constructors[owner].items() if a in allocated}
 
     def contexts(method):
         owner = method["demangled"].split("(", 1)[0].rsplit("::", 1)[0]
@@ -321,6 +342,16 @@ def constructor_effects(image, address, depth=4, cache=None, active=(), factory=
     result = []
     for call in events:
         result.append(call)
+        # SGI's basic_string<char> is one original i386 representation pointer.
+        # Its named C-string constructor establishes that representation on return;
+        # the PLT has no body in this ELF. This establishes initialization only,
+        # never a literal pointer or an empty-string value. Assign/unknown calls,
+        # indirect calls and unproved receivers cannot supply this summary.
+        if (call["kind"] == "call" and call.get("offset") is not None
+                and call.get("target") is not None
+                and re.fullmatch(r"0x[0-9a-f]+ <_ZNSsC[12]EPKcRKSaIcE@plt>", call["callee"])):
+            result.append(dict(call, kind="member store", width=4, value=None,
+                               value_kind="named SGI string constructor", indexed=False))
         if depth:
             if (call["kind"] not in ("call", "tail call") or call.get("target") is None
                     or call.get("offset") is None):
@@ -417,7 +448,10 @@ def generate(image, tables):
     stream = io.StringIO(newline="")
     writer = csv.DictWriter(stream, FIELDS, lineterminator="\n")
     writer.writeheader()
-    writer.writerows(rows)
+    # Each mapped overload can ask the same all-constructor receiver question.
+    # Retain that evidence once; different offsets, members, sources or constructor
+    # sets remain separate. This does not discharge any lifetime obligation.
+    writer.writerows({tuple(row[field] for field in FIELDS): row for row in rows}.values())
     return stream.getvalue()
 
 

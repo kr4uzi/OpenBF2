@@ -34,6 +34,13 @@ ATTRIBUTED_STORES = {
 # Each instruction in a group writes the next four-byte lane unless a width is
 # supplied explicitly. Bounds use original object-relative offsets only.
 FILLS = {
+    # C1 08227410: EDX counts 2 through -1, advancing EAX by four.
+    # Each group constructs three SGI string representations, not the next field.
+    0x8227410: [((0x8227468,), 0x10, 3, 4), ((0x8227488,), 0x1c, 3, 4)],
+    # Six plane normals at +30 + n*10; ECX counts 5 through -1.
+    # The fourth word of each Plane3 is untouched by this constructor fill.
+    0x831d0e0: [((0x831d110, 0x831d113, 0x831d116), 0x30, 6, 16)],
+    0x831d1c0: [((0x831d1f0, 0x831d1f3, 0x831d1f6), 0x30, 6, 16)],
     # Three weapon vectors (counter 2 through -1) and three active slots
     # (index 0 through 2). Both constructor variants have the same bounds.
     0x81a6340: [((0x81a642f, 0x81a6436, 0x81a643d), 0x16c, 3, 12),

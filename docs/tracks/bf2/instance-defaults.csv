@@ -765,10 +765,10 @@ dice::hfe::world::WheelEffectBundle,0x08215060,,,4,0x082150d7,unattributed store
 dice::hfe::world::WheelEffectBundle,0x08215060,,,4,0x082150e4,unattributed store,,,not established,no explicit member offset mapping,,false,false
 dice::hfe::world::WheelEffectBundle,0x08215060,,,4,0x082150ed,unattributed store,,,not established,no explicit member offset mapping,,false,false
 dice::hfe::world::WheelEffectBundle,0x08215060,,,4,0x082150f2,unattributed store,,,not established,no explicit member offset mapping,,false,false
-dice::hfe::world::WheelEffectBundle,0x08215060,,0x14c,4,0x082150fa,store,0x00000000,,not established,no explicit member offset mapping,,false,false
-dice::hfe::world::WheelEffectBundle,0x08215060,,0x144,4,0x08215100,store,0xffffffff,,not established,no explicit member offset mapping,,false,false
-dice::hfe::world::WheelEffectBundle,0x08215060,,0x150,4,0x08215106,store,0x00000000,,not established,no explicit member offset mapping,,false,false
-dice::hfe::world::WheelEffectBundle,0x08215060,,0x154,4,0x08215109,store,0x00000000,,not established,no explicit member offset mapping,,false,false
+dice::hfe::world::WheelEffectBundle,0x08215060,m_contactOffset.x,0x14c,4,0x082150fa,store,0x00000000,,not established,later conditional/range store or unexpanded callee may overwrite member,Code/BF2/Game/Objects/Fx/WheelEffectBundle.h:45,false,false
+dice::hfe::world::WheelEffectBundle,0x08215060,m_material,0x144,4,0x08215100,store,0xffffffff,,not established,later conditional/range store or unexpanded callee may overwrite member,Code/BF2/Game/Objects/Fx/WheelEffectBundle.h:43,false,false
+dice::hfe::world::WheelEffectBundle,0x08215060,m_contactOffset.y,0x150,4,0x08215106,store,0x00000000,,not established,later conditional/range store or unexpanded callee may overwrite member,Code/BF2/Game/Objects/Fx/WheelEffectBundle.h:45,false,false
+dice::hfe::world::WheelEffectBundle,0x08215060,m_contactOffset.z,0x154,4,0x08215109,store,0x00000000,,not established,later conditional/range store or unexpanded callee may overwrite member,Code/BF2/Game/Objects/Fx/WheelEffectBundle.h:45,false,false
 dice::hfe::world::WheelEffectBundle,0x08215060,,,4,0x08215120,store,0x00000000,,not established,no explicit member offset mapping,,false,true
 dice::hfe::world::WheelEffectBundle,0x08215060,,,4,0x08215127,store,0x00000000,,not established,no explicit member offset mapping,,false,true
 dice::hfe::world::WheelEffectBundle,0x08215060,,,4,0x0821512e,store,0x00000000,,not established,no explicit member offset mapping,,false,true
@@ -776,19 +776,12 @@ dice::hfe::world::WheelEffectBundle,0x08215060,,,4,0x08215135,store,0x00000000,,
 dice::hfe::world::WheelEffectBundle,0x08215060,,0x194,4,0x0821514b,store,0x3f800000,,not established,no explicit member offset mapping,,false,false
 dice::hfe::world::WheelEffectBundle,0x08215060,,0x180,4,0x0821514e,store,0x3f800000,,not established,no explicit member offset mapping,,false,false
 dice::hfe::world::WheelEffectBundle,0x08215060,,0x16c,4,0x08215151,store,0x3f800000,,not established,no explicit member offset mapping,,false,false
-dice::hfe::world::WheelEffectBundle,0x08215060,,0x158,4,0x08215154,store,0x3f800000,,not established,no explicit member offset mapping,,false,false
-dice::hfe::world::WheelEffectBundle,0x08215060,,0x198,4,0x0821515a,store,0x00000000,,not established,no explicit member offset mapping,,false,false
-dice::hfe::world::WheelEffectBundle,0x08215060,,0x19c,4,0x08215160,store,0x00000000,,not established,no explicit member offset mapping,,false,false
-dice::hfe::world::WheelEffectBundle,0x08215060,,0x1a0,1,0x08215166,store,0x00,,not established,no explicit member offset mapping,,false,false
-dice::hfe::world::WheelEffectBundle,0x08215060,,0x1a4,4,0x0821516d,store,0x00000000,,not established,no explicit member offset mapping,,false,false
-dice::hfe::world::WheelEffectBundle,0x08215060,m_material,,,,member,,-1,not established,"no offset evidence; visible source initializer shown, later helper effects not established",Code/BF2/Game/Objects/Fx/WheelEffectBundle.h:43,,
-dice::hfe::world::WheelEffectBundle,0x08215060,m_unknown,,,,member,,,not established,no offset evidence,Code/BF2/Game/Objects/Fx/WheelEffectBundle.h:44,,
-dice::hfe::world::WheelEffectBundle,0x08215060,m_contactOffset,,,,member,,,not established,no offset evidence,Code/BF2/Game/Objects/Fx/WheelEffectBundle.h:45,,
-dice::hfe::world::WheelEffectBundle,0x08215060,m_matrix,,,,member,,,not established,no offset evidence,Code/BF2/Game/Objects/Fx/WheelEffectBundle.h:46,,
-dice::hfe::world::WheelEffectBundle,0x08215060,m_rotationMatrix,,,,member,,0,not established,"no offset evidence; visible source initializer shown, later helper effects not established",Code/BF2/Game/Objects/Fx/WheelEffectBundle.h:47,,
-dice::hfe::world::WheelEffectBundle,0x08215060,m_currentEffect,,,,member,,0,not established,"no offset evidence; visible source initializer shown, later helper effects not established",Code/BF2/Game/Objects/Fx/WheelEffectBundle.h:48,,
-dice::hfe::world::WheelEffectBundle,0x08215060,m_playing,,,,member,,false,not established,"no offset evidence; visible source initializer shown, later helper effects not established",Code/BF2/Game/Objects/Fx/WheelEffectBundle.h:49,,
-dice::hfe::world::WheelEffectBundle,0x08215060,m_expiryFrame,,,,member,,0,not established,"no offset evidence; visible source initializer shown, later helper effects not established",Code/BF2/Game/Objects/Fx/WheelEffectBundle.h:50,,
+dice::hfe::world::WheelEffectBundle,0x08215060,m_matrix,0x158,4,0x08215154,store,0x3f800000,,not established,source initializer/type requires inspection,Code/BF2/Game/Objects/Fx/WheelEffectBundle.h:46,false,false
+dice::hfe::world::WheelEffectBundle,0x08215060,m_rotationMatrix,0x198,4,0x0821515a,store,0x00000000,,not established,source initializer/type requires inspection,Code/BF2/Game/Objects/Fx/WheelEffectBundle.h:47,false,false
+dice::hfe::world::WheelEffectBundle,0x08215060,m_currentEffect,0x19c,4,0x08215160,store,0x00000000,,not established,source initializer/type requires inspection,Code/BF2/Game/Objects/Fx/WheelEffectBundle.h:48,false,false
+dice::hfe::world::WheelEffectBundle,0x08215060,m_playing,0x1a0,1,0x08215166,store,0x00,,not established,source initializer/type requires inspection,Code/BF2/Game/Objects/Fx/WheelEffectBundle.h:49,false,false
+dice::hfe::world::WheelEffectBundle,0x08215060,m_expiryFrame,0x1a4,4,0x0821516d,store,0x00000000,,not established,source initializer/type requires inspection,Code/BF2/Game/Objects/Fx/WheelEffectBundle.h:50,false,false
+dice::hfe::world::WheelEffectBundle,0x08215060,m_unknown,0x148,,,member,,,not established,no own-body store; inspect base/member construction or untouched storage,Code/BF2/Game/Objects/Fx/WheelEffectBundle.h:44,,
 dice::hfe::world::PhysicsWing,0x082ab900,,0x0,,0x082ab914,call,,,not established,callee boundary: dice::hfe::world::PhysicsNode::PhysicsNode(),,false,false
 dice::hfe::world::PhysicsWing,0x082ab900,,0x0,4,0x082ab919,store,0x088c3268,,not established,ABI vptr; native compiler supplies its own table,,false,false
 dice::hfe::world::PhysicsWing,0x082ab900,m_refCount,0x22c,4,0x082ab926,store,0x00000001,1,not established,later conditional/range store or unexpanded callee may overwrite member,Code/BF2/Physics/PhysicsWing.h:41,false,false
@@ -1682,19 +1675,19 @@ dice::hfe::world::ToggleCameraComp,0x0829d780,m_toggleTemplate,0x24,4,0x0829d7c0
 dice::hfe::world::AirDraftEffectBundle,0x081f39f0,,0x0,,0x081f3a0c,call,,,not established,callee boundary: dice::hfe::world::SimpleObject::SimpleObject(dice::hfe::world::SimpleObjectTemplate const*),,false,false
 dice::hfe::world::AirDraftEffectBundle,0x081f39f0,,0x0,4,0x081f3a11,store,0x088a8fe8,,not established,ABI vptr; native compiler supplies its own table,,false,false
 dice::hfe::world::AirDraftEffectBundle,0x081f39f0,,0x80,4,0x081f3a1c,store,0x088a9170,,not established,ABI vptr; native compiler supplies its own table,,false,false
-dice::hfe::world::AirDraftEffectBundle,0x081f39f0,,0x138,4,0x081f3a24,store,0x00000000,,not established,no explicit member offset mapping,,false,false
-dice::hfe::world::AirDraftEffectBundle,0x081f39f0,,0x138,4,0x081f3a52,store,,,not established,no explicit member offset mapping,,false,false
+dice::hfe::world::AirDraftEffectBundle,0x081f39f0,m_effects,0x138,4,0x081f3a24,store,0x00000000,,not established,earlier initialization overlaps a later own-body store,Code/BF2/Game/Objects/Fx/AirDraftEffectBundle.h:40,false,false
+dice::hfe::world::AirDraftEffectBundle,0x081f39f0,m_effects,0x138,4,0x081f3a52,store,,,not established,computed store,Code/BF2/Game/Objects/Fx/AirDraftEffectBundle.h:40,false,false
 dice::hfe::world::AirDraftEffectBundle,0x081f39f0,,0x13c,4,0x081f3a60,store,0x00000000,,not established,no explicit member offset mapping,,false,false
 dice::hfe::world::AirDraftEffectBundle,0x081f39f0,,,4,0x081f3a67,unattributed store,,,not established,no explicit member offset mapping,,false,false
 dice::hfe::world::AirDraftEffectBundle,0x081f39f0,,,4,0x081f3a6f,unattributed store,,,not established,no explicit member offset mapping,,false,false
 dice::hfe::world::AirDraftEffectBundle,0x081f39f0,,,4,0x081f3a78,unattributed store,,,not established,no explicit member offset mapping,,false,false
 dice::hfe::world::AirDraftEffectBundle,0x081f39f0,,,4,0x081f3a82,unattributed store,,,not established,no explicit member offset mapping,,false,false
-dice::hfe::world::AirDraftEffectBundle,0x081f39f0,,0x144,4,0x081f3a87,store,0x00000000,,not established,no explicit member offset mapping,,false,false
-dice::hfe::world::AirDraftEffectBundle,0x081f39f0,,0x154,4,0x081f3a92,store,0x00000000,,not established,no explicit member offset mapping,,false,false
-dice::hfe::world::AirDraftEffectBundle,0x081f39f0,,0x148,1,0x081f3a98,store,0x01,,not established,no explicit member offset mapping,,false,false
-dice::hfe::world::AirDraftEffectBundle,0x081f39f0,,0x14c,4,0x081f3a9f,store,0xffffffff,,not established,no explicit member offset mapping,,false,false
-dice::hfe::world::AirDraftEffectBundle,0x081f39f0,,0x158,4,0x081f3aa5,store,0x00000000,,not established,no explicit member offset mapping,,false,false
-dice::hfe::world::AirDraftEffectBundle,0x081f39f0,,0x15c,4,0x081f3aa8,store,0x00000000,,not established,no explicit member offset mapping,,false,false
+dice::hfe::world::AirDraftEffectBundle,0x081f39f0,m_engine,0x144,4,0x081f3a87,store,0x00000000,,not established,source initializer/type requires inspection,Code/BF2/Game/Objects/Fx/AirDraftEffectBundle.h:41,false,false
+dice::hfe::world::AirDraftEffectBundle,0x081f39f0,m_effectPosition.x,0x154,4,0x081f3a92,store,0x00000000,,not established,source initializer/type requires inspection,Code/BF2/Game/Objects/Fx/AirDraftEffectBundle.h:46,false,false
+dice::hfe::world::AirDraftEffectBundle,0x081f39f0,m_needsEngine,0x148,1,0x081f3a98,store,0x01,,not established,source initializer/type requires inspection,Code/BF2/Game/Objects/Fx/AirDraftEffectBundle.h:42,false,false
+dice::hfe::world::AirDraftEffectBundle,0x081f39f0,m_material,0x14c,4,0x081f3a9f,store,0xffffffff,,not established,source initializer/type requires inspection,Code/BF2/Game/Objects/Fx/AirDraftEffectBundle.h:43,false,false
+dice::hfe::world::AirDraftEffectBundle,0x081f39f0,m_effectPosition.y,0x158,4,0x081f3aa5,store,0x00000000,,not established,source initializer/type requires inspection,Code/BF2/Game/Objects/Fx/AirDraftEffectBundle.h:46,false,false
+dice::hfe::world::AirDraftEffectBundle,0x081f39f0,m_effectPosition.z,0x15c,4,0x081f3aa8,store,0x00000000,,not established,source initializer/type requires inspection,Code/BF2/Game/Objects/Fx/AirDraftEffectBundle.h:46,false,false
 dice::hfe::world::AirDraftEffectBundle,0x081f39f0,,,4,0x081f3ac0,store,0x00000000,,not established,no explicit member offset mapping,,false,true
 dice::hfe::world::AirDraftEffectBundle,0x081f39f0,,,4,0x081f3ac7,store,0x00000000,,not established,no explicit member offset mapping,,false,true
 dice::hfe::world::AirDraftEffectBundle,0x081f39f0,,,4,0x081f3ace,store,0x00000000,,not established,no explicit member offset mapping,,false,true
@@ -1702,26 +1695,14 @@ dice::hfe::world::AirDraftEffectBundle,0x081f39f0,,,4,0x081f3ad5,store,0x0000000
 dice::hfe::world::AirDraftEffectBundle,0x081f39f0,,0x19c,4,0x081f3aed,store,0x3f800000,,not established,no explicit member offset mapping,,false,false
 dice::hfe::world::AirDraftEffectBundle,0x081f39f0,,0x188,4,0x081f3af0,store,0x3f800000,,not established,no explicit member offset mapping,,false,false
 dice::hfe::world::AirDraftEffectBundle,0x081f39f0,,0x174,4,0x081f3af3,store,0x3f800000,,not established,no explicit member offset mapping,,false,false
-dice::hfe::world::AirDraftEffectBundle,0x081f39f0,,0x160,4,0x081f3af6,store,0x3f800000,,not established,no explicit member offset mapping,,false,false
-dice::hfe::world::AirDraftEffectBundle,0x081f39f0,,0x1a0,4,0x081f3afc,store,0x00000000,,not established,no explicit member offset mapping,,false,false
-dice::hfe::world::AirDraftEffectBundle,0x081f39f0,,0x1a4,1,0x081f3b02,store,0x00,,not established,no explicit member offset mapping,,false,false
-dice::hfe::world::AirDraftEffectBundle,0x081f39f0,,0x1a8,4,0x081f3b09,store,0x00000000,,not established,no explicit member offset mapping,,false,false
-dice::hfe::world::AirDraftEffectBundle,0x081f39f0,,0x1ac,4,0x081f3b0f,store,0x00000000,,not established,no explicit member offset mapping,,false,false
-dice::hfe::world::AirDraftEffectBundle,0x081f39f0,,0x1b0,4,0x081f3b15,store,0x00000000,,not established,no explicit member offset mapping,,false,false
-dice::hfe::world::AirDraftEffectBundle,0x081f39f0,,0x1b4,4,0x081f3b1f,store,0x00000000,,not established,no explicit member offset mapping,,false,false
-dice::hfe::world::AirDraftEffectBundle,0x081f39f0,m_effects,,,,member,,,not established,no offset evidence,Code/BF2/Game/Objects/Fx/AirDraftEffectBundle.h:40,,
-dice::hfe::world::AirDraftEffectBundle,0x081f39f0,m_engine,,,,member,,0,not established,"no offset evidence; visible source initializer shown, later helper effects not established",Code/BF2/Game/Objects/Fx/AirDraftEffectBundle.h:41,,
-dice::hfe::world::AirDraftEffectBundle,0x081f39f0,m_needsEngine,,,,member,,true,not established,"no offset evidence; visible source initializer shown, later helper effects not established",Code/BF2/Game/Objects/Fx/AirDraftEffectBundle.h:42,,
-dice::hfe::world::AirDraftEffectBundle,0x081f39f0,m_material,,,,member,,-1,not established,"no offset evidence; visible source initializer shown, later helper effects not established",Code/BF2/Game/Objects/Fx/AirDraftEffectBundle.h:43,,
+dice::hfe::world::AirDraftEffectBundle,0x081f39f0,m_effectTransformation,0x160,4,0x081f3af6,store,0x3f800000,,not established,source initializer/type requires inspection,Code/BF2/Game/Objects/Fx/AirDraftEffectBundle.h:47,false,false
+dice::hfe::world::AirDraftEffectBundle,0x081f39f0,m_currentEffect,0x1a0,4,0x081f3afc,store,0x00000000,,not established,source initializer/type requires inspection,Code/BF2/Game/Objects/Fx/AirDraftEffectBundle.h:48,false,false
+dice::hfe::world::AirDraftEffectBundle,0x081f39f0,m_playing,0x1a4,1,0x081f3b02,store,0x00,,not established,source initializer/type requires inspection,Code/BF2/Game/Objects/Fx/AirDraftEffectBundle.h:49,false,false
+dice::hfe::world::AirDraftEffectBundle,0x081f39f0,m_sound,0x1a8,4,0x081f3b09,store,0x00000000,,not established,source initializer/type requires inspection,Code/BF2/Game/Objects/Fx/AirDraftEffectBundle.h:50,false,false
+dice::hfe::world::AirDraftEffectBundle,0x081f39f0,m_soundNode,0x1ac,4,0x081f3b0f,store,0x00000000,,not established,source initializer/type requires inspection,Code/BF2/Game/Objects/Fx/AirDraftEffectBundle.h:51,false,false
+dice::hfe::world::AirDraftEffectBundle,0x081f39f0,m_soundIntensity,0x1b0,4,0x081f3b15,store,0x00000000,,not established,source initializer/type requires inspection,Code/BF2/Game/Objects/Fx/AirDraftEffectBundle.h:52,false,false
+dice::hfe::world::AirDraftEffectBundle,0x081f39f0,m_expiryFrame,0x1b4,4,0x081f3b1f,store,0x00000000,,not established,source initializer/type requires inspection,Code/BF2/Game/Objects/Fx/AirDraftEffectBundle.h:53,false,false
 dice::hfe::world::AirDraftEffectBundle,0x081f39f0,m_unaccessed168,0x150,,,member,,,not established,no own-body store; inspect base/member construction or untouched storage,Code/BF2/Game/Objects/Fx/AirDraftEffectBundle.h:45,,
-dice::hfe::world::AirDraftEffectBundle,0x081f39f0,m_effectPosition,,,,member,,,not established,no offset evidence,Code/BF2/Game/Objects/Fx/AirDraftEffectBundle.h:46,,
-dice::hfe::world::AirDraftEffectBundle,0x081f39f0,m_effectTransformation,,,,member,,,not established,no offset evidence,Code/BF2/Game/Objects/Fx/AirDraftEffectBundle.h:47,,
-dice::hfe::world::AirDraftEffectBundle,0x081f39f0,m_currentEffect,,,,member,,0,not established,"no offset evidence; visible source initializer shown, later helper effects not established",Code/BF2/Game/Objects/Fx/AirDraftEffectBundle.h:48,,
-dice::hfe::world::AirDraftEffectBundle,0x081f39f0,m_playing,,,,member,,false,not established,"no offset evidence; visible source initializer shown, later helper effects not established",Code/BF2/Game/Objects/Fx/AirDraftEffectBundle.h:49,,
-dice::hfe::world::AirDraftEffectBundle,0x081f39f0,m_sound,,,,member,,0,not established,"no offset evidence; visible source initializer shown, later helper effects not established",Code/BF2/Game/Objects/Fx/AirDraftEffectBundle.h:50,,
-dice::hfe::world::AirDraftEffectBundle,0x081f39f0,m_soundNode,,,,member,,,not established,no offset evidence,Code/BF2/Game/Objects/Fx/AirDraftEffectBundle.h:51,,
-dice::hfe::world::AirDraftEffectBundle,0x081f39f0,m_soundIntensity,,,,member,,0,not established,"no offset evidence; visible source initializer shown, later helper effects not established",Code/BF2/Game/Objects/Fx/AirDraftEffectBundle.h:52,,
-dice::hfe::world::AirDraftEffectBundle,0x081f39f0,m_expiryFrame,,,,member,,0,not established,"no offset evidence; visible source initializer shown, later helper effects not established",Code/BF2/Game/Objects/Fx/AirDraftEffectBundle.h:53,,
 dice::hfe::world::AmbientEffectArea,0x08164930,,0x0,,0x0816494c,call,,,not established,callee boundary: dice::hfe::world::Bundle::Bundle(dice::hfe::world::BundleTemplate const*),,false,false
 dice::hfe::world::AmbientEffectArea,0x08164930,m_template,0x140,4,0x08164951,store,,,not established,computed store,Code/BF2/Game/Objects/Game/AmbientEffectArea.h:94,false,false
 dice::hfe::world::AmbientEffectArea,0x08164930,,0x80,4,0x0816495e,store,0x08895a74,,not established,ABI vptr; native compiler supplies its own table,,false,false
@@ -1963,30 +1944,22 @@ dice::hfe::world::HelpHudComp,0x08225e00,,0x8,4,0x08225e16,store,,,not establish
 dice::hfe::world::HelpHudComp,0x08225e00,m_refCount,,,,member,,1,not established,no offset evidence,Code/BF2/Game/Objects/HelpHudCompTemplate.h:88,,
 dice::hfe::world::HelpHudComp,0x08225e00,m_componentTemplate,,,,member,,componentTemplate,not established,no offset evidence,Code/BF2/Game/Objects/HelpHudCompTemplate.h:89,,
 dice::hfe::world::HelpHudComp,0x08225e00,m_object,,,,member,,,not established,no offset evidence,Code/BF2/Game/Objects/HelpHudCompTemplate.h:90,,
-dice::hfe::world::HelpHudInfo,0x08227410,,0x0,4,0x08227421,store,0x08990c4c,,not established,no explicit member offset mapping,,false,false
-dice::hfe::world::HelpHudInfo,0x08227410,,0x4,4,0x0822742f,store,0x08990c4c,,not established,no explicit member offset mapping,,false,false
-dice::hfe::world::HelpHudInfo,0x08227410,,0x8,4,0x0822743e,store,0x08990c4c,,not established,no explicit member offset mapping,,false,false
-dice::hfe::world::HelpHudInfo,0x08227410,,0xc,4,0x0822744d,store,0x08990c4c,,not established,no explicit member offset mapping,,false,false
+dice::hfe::world::HelpHudInfo,0x08227410,helpStringKey,0x0,4,0x08227421,store,0x08990c4c,,not established,source constructor body not uniquely identified,Code/BF2/Game/Objects/HelpHudCompTemplate.h:24,false,false
+dice::hfe::world::HelpHudInfo,0x08227410,helpSoundKey,0x4,4,0x0822742f,store,0x08990c4c,,not established,source constructor body not uniquely identified,Code/BF2/Game/Objects/HelpHudCompTemplate.h:25,false,false
+dice::hfe::world::HelpHudInfo,0x08227410,altHelpStringKey,0x8,4,0x0822743e,store,0x08990c4c,,not established,source constructor body not uniquely identified,Code/BF2/Game/Objects/HelpHudCompTemplate.h:26,false,false
+dice::hfe::world::HelpHudInfo,0x08227410,altHelpSoundKey,0xc,4,0x0822744d,store,0x08990c4c,,not established,source constructor body not uniquely identified,Code/BF2/Game/Objects/HelpHudCompTemplate.h:27,false,false
 dice::hfe::world::HelpHudInfo,0x08227410,,,4,0x08227468,store,0x08990c4c,,not established,no explicit member offset mapping,,false,true
 dice::hfe::world::HelpHudInfo,0x08227410,,,4,0x08227488,store,0x08990c4c,,not established,no explicit member offset mapping,,false,true
-dice::hfe::world::HelpHudInfo,0x08227410,,0x28,4,0x0822749f,store,0x08990c4c,,not established,no explicit member offset mapping,,false,false
-dice::hfe::world::HelpHudInfo,0x08227410,,0x2c,4,0x082274ae,store,0x08990c4c,,not established,no explicit member offset mapping,,false,false
-dice::hfe::world::HelpHudInfo,0x08227410,,0x30,4,0x082274bd,store,0x08990c4c,,not established,no explicit member offset mapping,,false,false
-dice::hfe::world::HelpHudInfo,0x08227410,,0x34,4,0x082274cc,store,0x08990c4c,,not established,no explicit member offset mapping,,false,false
-dice::hfe::world::HelpHudInfo,0x08227410,helpStringKey,,,,member,,,not established,no offset evidence,Code/BF2/Game/Objects/HelpHudCompTemplate.h:24,,
-dice::hfe::world::HelpHudInfo,0x08227410,helpSoundKey,,,,member,,,not established,no offset evidence,Code/BF2/Game/Objects/HelpHudCompTemplate.h:25,,
-dice::hfe::world::HelpHudInfo,0x08227410,altHelpStringKey,,,,member,,,not established,no offset evidence,Code/BF2/Game/Objects/HelpHudCompTemplate.h:26,,
-dice::hfe::world::HelpHudInfo,0x08227410,altHelpSoundKey,,,,member,,,not established,no offset evidence,Code/BF2/Game/Objects/HelpHudCompTemplate.h:27,,
-dice::hfe::world::HelpHudInfo,0x08227410,closeToHelpStringKeyNeutral,,,,member,,,not established,no offset evidence,Code/BF2/Game/Objects/HelpHudCompTemplate.h:28,,
-dice::hfe::world::HelpHudInfo,0x08227410,closeToHelpStringKeyFriendly,,,,member,,,not established,no offset evidence,Code/BF2/Game/Objects/HelpHudCompTemplate.h:29,,
-dice::hfe::world::HelpHudInfo,0x08227410,closeToHelpStringKeyEnemy,,,,member,,,not established,no offset evidence,Code/BF2/Game/Objects/HelpHudCompTemplate.h:30,,
-dice::hfe::world::HelpHudInfo,0x08227410,closeToHelpSoundKeyNeutral,,,,member,,,not established,no offset evidence,Code/BF2/Game/Objects/HelpHudCompTemplate.h:31,,
-dice::hfe::world::HelpHudInfo,0x08227410,closeToHelpSoundKeyFriendly,,,,member,,,not established,no offset evidence,Code/BF2/Game/Objects/HelpHudCompTemplate.h:32,,
-dice::hfe::world::HelpHudInfo,0x08227410,closeToHelpSoundKeyEnemy,,,,member,,,not established,no offset evidence,Code/BF2/Game/Objects/HelpHudCompTemplate.h:33,,
-dice::hfe::world::HelpHudInfo,0x08227410,lowArmorHelpStringKey,,,,member,,,not established,no offset evidence,Code/BF2/Game/Objects/HelpHudCompTemplate.h:34,,
-dice::hfe::world::HelpHudInfo,0x08227410,lowArmorHelpSoundKey,,,,member,,,not established,no offset evidence,Code/BF2/Game/Objects/HelpHudCompTemplate.h:35,,
-dice::hfe::world::HelpHudInfo,0x08227410,lowAmmoHelpStringKey,,,,member,,,not established,no offset evidence,Code/BF2/Game/Objects/HelpHudCompTemplate.h:36,,
-dice::hfe::world::HelpHudInfo,0x08227410,lowAmmoHelpSoundKey,,,,member,,,not established,no offset evidence,Code/BF2/Game/Objects/HelpHudCompTemplate.h:37,,
+dice::hfe::world::HelpHudInfo,0x08227410,lowArmorHelpStringKey,0x28,4,0x0822749f,store,0x08990c4c,,not established,source constructor body not uniquely identified,Code/BF2/Game/Objects/HelpHudCompTemplate.h:34,false,false
+dice::hfe::world::HelpHudInfo,0x08227410,lowArmorHelpSoundKey,0x2c,4,0x082274ae,store,0x08990c4c,,not established,source constructor body not uniquely identified,Code/BF2/Game/Objects/HelpHudCompTemplate.h:35,false,false
+dice::hfe::world::HelpHudInfo,0x08227410,lowAmmoHelpStringKey,0x30,4,0x082274bd,store,0x08990c4c,,not established,source constructor body not uniquely identified,Code/BF2/Game/Objects/HelpHudCompTemplate.h:36,false,false
+dice::hfe::world::HelpHudInfo,0x08227410,lowAmmoHelpSoundKey,0x34,4,0x082274cc,store,0x08990c4c,,not established,source constructor body not uniquely identified,Code/BF2/Game/Objects/HelpHudCompTemplate.h:37,false,false
+dice::hfe::world::HelpHudInfo,0x08227410,closeToHelpStringKeyNeutral,0x10,,,member,,,not established,no own-body store; inspect base/member construction or untouched storage,Code/BF2/Game/Objects/HelpHudCompTemplate.h:28,,
+dice::hfe::world::HelpHudInfo,0x08227410,closeToHelpStringKeyFriendly,0x14,,,member,,,not established,no own-body store; inspect base/member construction or untouched storage,Code/BF2/Game/Objects/HelpHudCompTemplate.h:29,,
+dice::hfe::world::HelpHudInfo,0x08227410,closeToHelpStringKeyEnemy,0x18,,,member,,,not established,no own-body store; inspect base/member construction or untouched storage,Code/BF2/Game/Objects/HelpHudCompTemplate.h:30,,
+dice::hfe::world::HelpHudInfo,0x08227410,closeToHelpSoundKeyNeutral,0x1c,,,member,,,not established,no own-body store; inspect base/member construction or untouched storage,Code/BF2/Game/Objects/HelpHudCompTemplate.h:31,,
+dice::hfe::world::HelpHudInfo,0x08227410,closeToHelpSoundKeyFriendly,0x20,,,member,,,not established,no own-body store; inspect base/member construction or untouched storage,Code/BF2/Game/Objects/HelpHudCompTemplate.h:32,,
+dice::hfe::world::HelpHudInfo,0x08227410,closeToHelpSoundKeyEnemy,0x24,,,member,,,not established,no own-body store; inspect base/member construction or untouched storage,Code/BF2/Game/Objects/HelpHudCompTemplate.h:33,,
 dice::hfe::world::VehicleHudComp,0x08229aa0,,0x0,4,0x08229aa6,store,0x088b1208,,not established,ABI vptr; native compiler supplies its own table,,false,false
 dice::hfe::world::VehicleHudComp,0x08229aa0,,0x4,4,0x08229aac,store,0x00000001,,not established,no explicit member offset mapping,,false,false
 dice::hfe::world::VehicleHudComp,0x08229aa0,,0x10,1,0x08229ab6,store,0x00,,not established,no explicit member offset mapping,,false,false
@@ -2050,26 +2023,16 @@ dice::hfe::world::WeaponHudComp,0x0822e550,,0x0,4,0x0822e556,store,0x088b2008,,n
 dice::hfe::world::WeaponHudComp,0x0822e550,,0x4,4,0x0822e55c,store,0x00000001,,not established,no explicit member offset mapping,,false,false
 dice::hfe::world::WeaponHudComp,0x0822e550,,0x10,4,0x0822e566,store,0x00000000,,not established,no explicit member offset mapping,,false,false
 dice::hfe::world::WeaponHudComp,0x0822e550,,0x8,4,0x0822e56d,store,,,not established,no explicit member offset mapping,,false,false
-dice::hfe::world::WeaponHudIcons,0x08230740,,0x0,4,0x08230755,store,0x08990c4c,,not established,no explicit member offset mapping,,false,false
-dice::hfe::world::WeaponHudIcons,0x08230740,,0x4,4,0x08230762,store,0x08990c4c,,not established,no explicit member offset mapping,,false,false
-dice::hfe::world::WeaponHudIcons,0x08230740,,0x8,4,0x08230770,store,0x08990c4c,,not established,no explicit member offset mapping,,false,false
-dice::hfe::world::WeaponHudIcons,0x08230740,,0xc,4,0x0823077e,store,0x08990c4c,,not established,no explicit member offset mapping,,false,false
-dice::hfe::world::WeaponHudIcons,0x08230740,,0x10,4,0x0823078c,store,0x08990c4c,,not established,no explicit member offset mapping,,false,false
-dice::hfe::world::WeaponHudIcons,0x08230740,,0x14,4,0x0823079a,store,0x08990c4c,,not established,no explicit member offset mapping,,false,false
-dice::hfe::world::WeaponHudIcons,0x08230740,,0x18,4,0x082307a8,store,0x08990c4c,,not established,no explicit member offset mapping,,false,false
-dice::hfe::world::WeaponHudIcons,0x08230740,,0x1c,4,0x082307b6,store,0x08990c4c,,not established,no explicit member offset mapping,,false,false
-dice::hfe::world::WeaponHudIcons,0x08230740,,0x20,4,0x082307c4,store,0x08990c4c,,not established,no explicit member offset mapping,,false,false
-dice::hfe::world::WeaponHudIcons,0x08230740,,0x24,4,0x082307d2,store,0x08990c4c,,not established,no explicit member offset mapping,,false,false
-dice::hfe::world::WeaponHudIcons,0x08230740,weaponIcon,,,,member,,,not established,no offset evidence,Code/BF2/Game/Objects/WeaponHudCompTemplate.h:53,,
-dice::hfe::world::WeaponHudIcons,0x08230740,altWeaponIcon,,,,member,,,not established,no offset evidence,Code/BF2/Game/Objects/WeaponHudCompTemplate.h:54,,
-dice::hfe::world::WeaponHudIcons,0x08230740,specialAbilityIcon,,,,member,,,not established,no offset evidence,Code/BF2/Game/Objects/WeaponHudCompTemplate.h:55,,
-dice::hfe::world::WeaponHudIcons,0x08230740,selectIcon,,,,member,,,not established,no offset evidence,Code/BF2/Game/Objects/WeaponHudCompTemplate.h:56,,
-dice::hfe::world::WeaponHudIcons,0x08230740,crosshairIcon,,,,member,,,not established,no offset evidence,Code/BF2/Game/Objects/WeaponHudCompTemplate.h:57,,
-dice::hfe::world::WeaponHudIcons,0x08230740,altCrosshairIcon,,,,member,,,not established,no offset evidence,Code/BF2/Game/Objects/WeaponHudCompTemplate.h:58,,
-dice::hfe::world::WeaponHudIcons,0x08230740,ammoBarFrontIcon,,,,member,,,not established,no offset evidence,Code/BF2/Game/Objects/WeaponHudCompTemplate.h:59,,
-dice::hfe::world::WeaponHudIcons,0x08230740,ammoBarBackIcon,,,,member,,,not established,no offset evidence,Code/BF2/Game/Objects/WeaponHudCompTemplate.h:60,,
-dice::hfe::world::WeaponHudIcons,0x08230740,clipIcon,,,,member,,,not established,no offset evidence,Code/BF2/Game/Objects/WeaponHudCompTemplate.h:61,,
-dice::hfe::world::WeaponHudIcons,0x08230740,ammoIcon,,,,member,,,not established,no offset evidence,Code/BF2/Game/Objects/WeaponHudCompTemplate.h:62,,
+dice::hfe::world::WeaponHudIcons,0x08230740,weaponIcon,0x0,4,0x08230755,store,0x08990c4c,,not established,source constructor body not uniquely identified,Code/BF2/Game/Objects/WeaponHudCompTemplate.h:53,false,false
+dice::hfe::world::WeaponHudIcons,0x08230740,altWeaponIcon,0x4,4,0x08230762,store,0x08990c4c,,not established,source constructor body not uniquely identified,Code/BF2/Game/Objects/WeaponHudCompTemplate.h:54,false,false
+dice::hfe::world::WeaponHudIcons,0x08230740,specialAbilityIcon,0x8,4,0x08230770,store,0x08990c4c,,not established,source constructor body not uniquely identified,Code/BF2/Game/Objects/WeaponHudCompTemplate.h:55,false,false
+dice::hfe::world::WeaponHudIcons,0x08230740,selectIcon,0xc,4,0x0823077e,store,0x08990c4c,,not established,source constructor body not uniquely identified,Code/BF2/Game/Objects/WeaponHudCompTemplate.h:56,false,false
+dice::hfe::world::WeaponHudIcons,0x08230740,crosshairIcon,0x10,4,0x0823078c,store,0x08990c4c,,not established,source constructor body not uniquely identified,Code/BF2/Game/Objects/WeaponHudCompTemplate.h:57,false,false
+dice::hfe::world::WeaponHudIcons,0x08230740,altCrosshairIcon,0x14,4,0x0823079a,store,0x08990c4c,,not established,source constructor body not uniquely identified,Code/BF2/Game/Objects/WeaponHudCompTemplate.h:58,false,false
+dice::hfe::world::WeaponHudIcons,0x08230740,ammoBarFrontIcon,0x18,4,0x082307a8,store,0x08990c4c,,not established,source constructor body not uniquely identified,Code/BF2/Game/Objects/WeaponHudCompTemplate.h:59,false,false
+dice::hfe::world::WeaponHudIcons,0x08230740,ammoBarBackIcon,0x1c,4,0x082307b6,store,0x08990c4c,,not established,source constructor body not uniquely identified,Code/BF2/Game/Objects/WeaponHudCompTemplate.h:60,false,false
+dice::hfe::world::WeaponHudIcons,0x08230740,clipIcon,0x20,4,0x082307c4,store,0x08990c4c,,not established,source constructor body not uniquely identified,Code/BF2/Game/Objects/WeaponHudCompTemplate.h:61,false,false
+dice::hfe::world::WeaponHudIcons,0x08230740,ammoIcon,0x24,4,0x082307d2,store,0x08990c4c,,not established,source constructor body not uniquely identified,Code/BF2/Game/Objects/WeaponHudCompTemplate.h:62,false,false
 dice::hfe::world::AbilityGLComp,0x08216860,,0x0,4,0x08216866,store,0x088aeb28,,not established,ABI vptr; native compiler supplies its own table,,false,false
 dice::hfe::world::AbilityGLComp,0x08216860,m_refCount,0x4,4,0x0821686c,store,0x00000001,1,equal,literal source initializer and explicit header offset,Code/BF2/Game/Objects/GameLogicComp/AbilityGLComp.h:41,false,false
 dice::hfe::world::AbilityGLComp,0x08216860,m_template,0x8,4,0x08216876,store,,objectTemplate,not established,computed store,Code/BF2/Game/Objects/GameLogicComp/AbilityGLComp.h:42,false,false
@@ -2141,37 +2104,27 @@ dice::hfe::world::AreaObject,0x0816a9c0,,0x174,4,0x0816aaea,store,0x00000000,,no
 dice::hfe::world::AreaObject,0x0816a9c0,,0x178,4,0x0816aaed,store,0x00000000,,not established,no explicit member offset mapping,,false,false
 dice::hfe::world::AreaObject,0x0816a9c0,,0x17c,4,0x0816aaf0,store,0x3f800000,,not established,no explicit member offset mapping,,false,false
 dice::hfe::world::ArtilleryHandler,0x0816c3b0,,0x0,4,0x0816c3bf,store,0x08896a30,,not established,ABI vptr; native compiler supplies its own table,,false,false
-dice::hfe::world::ArtilleryHandler,0x0816c3b0,,0x4,4,0x0816c3f0,store,,,not established,no explicit member offset mapping,,false,false
+dice::hfe::world::ArtilleryHandler,0x0816c3b0,m_artillery,0x4,4,0x0816c3f0,store,,,not established,later conditional/range store or unexpanded callee may overwrite member,Code/BF2/Game/Objects/Game/ArtilleryHandler.h:53,false,false
 dice::hfe::world::ArtilleryHandler,0x0816c3b0,,,4,0x0816c3f2,unattributed store,,,not established,no explicit member offset mapping,,false,false
 dice::hfe::world::ArtilleryHandler,0x0816c3b0,,,4,0x0816c3f9,unattributed store,,,not established,no explicit member offset mapping,,false,false
-dice::hfe::world::ArtilleryHandler,0x0816c3b0,,0xc,4,0x0816c3ff,store,0x00000000,,not established,no explicit member offset mapping,,false,false
-dice::hfe::world::ArtilleryHandler,0x0816c3b0,,0x10,4,0x0816c406,store,0x00000000,,not established,no explicit member offset mapping,,false,false
-dice::hfe::world::ArtilleryHandler,0x0816c3b0,,0x8,4,0x0816c40d,store,,,not established,no explicit member offset mapping,,false,false
-dice::hfe::world::ArtilleryHandler,0x0816c3b0,,0x14,4,0x0816c415,store,0x00000000,,not established,no explicit member offset mapping,,false,false
-dice::hfe::world::ArtilleryHandler,0x0816c3b0,,0x18,4,0x0816c418,store,0x00000000,,not established,no explicit member offset mapping,,false,false
-dice::hfe::world::ArtilleryHandler,0x0816c3b0,,0x24,4,0x0816c420,store,0x40000000,,not established,no explicit member offset mapping,,false,false
-dice::hfe::world::ArtilleryHandler,0x0816c3b0,,0x1c,4,0x0816c423,store,0x00000000,,not established,no explicit member offset mapping,,false,false
-dice::hfe::world::ArtilleryHandler,0x0816c3b0,,0x20,1,0x0816c42a,store,0x00,,not established,no explicit member offset mapping,,false,false
-dice::hfe::world::ArtilleryHandler,0x0816c3b0,,0x28,4,0x0816c42e,store,0x0000003c,,not established,no explicit member offset mapping,,false,false
-dice::hfe::world::ArtilleryHandler,0x0816c3b0,,0x2c,1,0x0816c435,store,0x00,,not established,no explicit member offset mapping,,false,false
+dice::hfe::world::ArtilleryHandler,0x0816c3b0,m_targetObject,0xc,4,0x0816c3ff,store,0x00000000,,not established,later conditional/range store or unexpanded callee may overwrite member,Code/BF2/Game/Objects/Game/ArtilleryHandler.h:55,false,false
+dice::hfe::world::ArtilleryHandler,0x0816c3b0,m_minIntervalTicks,0x10,4,0x0816c406,store,0x00000000,,not established,later conditional/range store or unexpanded callee may overwrite member,Code/BF2/Game/Objects/Game/ArtilleryHandler.h:56,false,false
+dice::hfe::world::ArtilleryHandler,0x0816c3b0,m_team,0x8,4,0x0816c40d,store,,,not established,later conditional/range store or unexpanded callee may overwrite member,Code/BF2/Game/Objects/Game/ArtilleryHandler.h:54,false,false
+dice::hfe::world::ArtilleryHandler,0x0816c3b0,m_target.x,0x14,4,0x0816c415,store,0x00000000,,not established,later conditional/range store or unexpanded callee may overwrite member,Code/BF2/Game/Objects/Game/ArtilleryHandler.h:57,false,false
+dice::hfe::world::ArtilleryHandler,0x0816c3b0,m_target.y,0x18,4,0x0816c418,store,0x00000000,,not established,later conditional/range store or unexpanded callee may overwrite member,Code/BF2/Game/Objects/Game/ArtilleryHandler.h:57,false,false
+dice::hfe::world::ArtilleryHandler,0x0816c3b0,m_activationScale,0x24,4,0x0816c420,store,0x40000000,,not established,later conditional/range store or unexpanded callee may overwrite member,Code/BF2/Game/Objects/Game/ArtilleryHandler.h:60,false,false
+dice::hfe::world::ArtilleryHandler,0x0816c3b0,m_fireAtTick,0x1c,4,0x0816c423,store,0x00000000,,not established,later conditional/range store or unexpanded callee may overwrite member,Code/BF2/Game/Objects/Game/ArtilleryHandler.h:58,false,false
+dice::hfe::world::ArtilleryHandler,0x0816c3b0,m_firePending,0x20,1,0x0816c42a,store,0x00,,not established,later conditional/range store or unexpanded callee may overwrite member,Code/BF2/Game/Objects/Game/ArtilleryHandler.h:59,false,false
+dice::hfe::world::ArtilleryHandler,0x0816c3b0,m_fireDelayTicks,0x28,4,0x0816c42e,store,0x0000003c,,not established,later conditional/range store or unexpanded callee may overwrite member,Code/BF2/Game/Objects/Game/ArtilleryHandler.h:61,false,false
+dice::hfe::world::ArtilleryHandler,0x0816c3b0,m_missionActive,0x2c,1,0x0816c435,store,0x00,,not established,later conditional/range store or unexpanded callee may overwrite member,Code/BF2/Game/Objects/Game/ArtilleryHandler.h:62,false,false
 dice::hfe::world::ArtilleryHandler,0x0816c3b0,,0x0,,0x0816c43c,call,,,not established,callee boundary: dice::hfe::world::ArtilleryHandler::findArtilleryPieces(),,false,false
 dice::hfe::world::ArtilleryHandler,0x0816c3b0,,,4,0x0816c477,unattributed store,,,not established,no explicit member offset mapping,,false,false
 dice::hfe::world::ArtilleryHandler,0x0816c3b0,,,4,0x0816c538,unattributed store,,,not established,no explicit member offset mapping,,true,false
 dice::hfe::world::ArtilleryHandler,0x0816c3b0,,,4,0x0816c546,unattributed store,,,not established,no explicit member offset mapping,,true,false
-dice::hfe::world::ArtilleryHandler,0x0816c3b0,,0xc,4,0x0816c550,store,,,not established,no explicit member offset mapping,,true,false
+dice::hfe::world::ArtilleryHandler,0x0816c3b0,m_targetObject,0xc,4,0x0816c550,store,,,not established,conditional store,Code/BF2/Game/Objects/Game/ArtilleryHandler.h:55,true,false
 dice::hfe::world::ArtilleryHandler,0x0816c3b0,,,4,0x0816c561,unattributed store,,,not established,no explicit member offset mapping,,true,false
 dice::hfe::world::ArtilleryHandler,0x0816c3b0,,,4,0x0816c62e,unattributed store,,,not established,no explicit member offset mapping,,true,false
 dice::hfe::world::ArtilleryHandler,0x0816c3b0,,,4,0x0816c642,unattributed store,,,not established,no explicit member offset mapping,,true,false
-dice::hfe::world::ArtilleryHandler,0x0816c3b0,m_artillery,,,,member,,,not established,no offset evidence,Code/BF2/Game/Objects/Game/ArtilleryHandler.h:53,,
-dice::hfe::world::ArtilleryHandler,0x0816c3b0,m_team,,,,member,,team,not established,"no offset evidence; visible source initializer shown, later helper effects not established",Code/BF2/Game/Objects/Game/ArtilleryHandler.h:54,,
-dice::hfe::world::ArtilleryHandler,0x0816c3b0,m_targetObject,,,,member,,,not established,no offset evidence,Code/BF2/Game/Objects/Game/ArtilleryHandler.h:55,,
-dice::hfe::world::ArtilleryHandler,0x0816c3b0,m_minIntervalTicks,,,,member,,0,not established,"no offset evidence; visible source initializer shown, later helper effects not established",Code/BF2/Game/Objects/Game/ArtilleryHandler.h:56,,
-dice::hfe::world::ArtilleryHandler,0x0816c3b0,m_target,,,,member,,,not established,"no offset evidence; visible source initializer shown, later helper effects not established",Code/BF2/Game/Objects/Game/ArtilleryHandler.h:57,,
-dice::hfe::world::ArtilleryHandler,0x0816c3b0,m_fireAtTick,,,,member,,0,not established,"no offset evidence; visible source initializer shown, later helper effects not established",Code/BF2/Game/Objects/Game/ArtilleryHandler.h:58,,
-dice::hfe::world::ArtilleryHandler,0x0816c3b0,m_firePending,,,,member,,false,not established,"no offset evidence; visible source initializer shown, later helper effects not established",Code/BF2/Game/Objects/Game/ArtilleryHandler.h:59,,
-dice::hfe::world::ArtilleryHandler,0x0816c3b0,m_activationScale,,,,member,,2.0f,not established,"no offset evidence; visible source initializer shown, later helper effects not established",Code/BF2/Game/Objects/Game/ArtilleryHandler.h:60,,
-dice::hfe::world::ArtilleryHandler,0x0816c3b0,m_fireDelayTicks,,,,member,,60,not established,"no offset evidence; visible source initializer shown, later helper effects not established",Code/BF2/Game/Objects/Game/ArtilleryHandler.h:61,,
-dice::hfe::world::ArtilleryHandler,0x0816c3b0,m_missionActive,,,,member,,false,not established,"no offset evidence; visible source initializer shown, later helper effects not established",Code/BF2/Game/Objects/Game/ArtilleryHandler.h:62,,
 dice::hfe::world::ArtilleryManager,0x0816c0f0,,0x0,4,0x0816c0f6,store,0x00000000,,not established,no explicit member offset mapping,,false,false
 dice::hfe::world::ArtilleryManager,0x0816c0f0,,0x4,4,0x0816c0fc,store,0x00000000,,not established,no explicit member offset mapping,,false,false
 dice::hfe::world::ArtilleryManager,0x0816c0f0,m_handlers,,,,member,,,not established,no offset evidence,Code/BF2/Game/Objects/Game/ArtilleryHandler.h:82,,
@@ -2190,9 +2143,9 @@ dice::hfe::world::BasicPhysicsSystem,0x0835c240,m_unusedVec3.z,0x2c,4,0x0835c281
 dice::hfe::world::BasicPhysicsSystem,0x0835c240,m_airDensityZeroAtHeight,0x30,4,0x0835c289,store,0x447a0000,1000.0f,equal,literal source initializer and explicit header offset,Code/BF2/Physics/BasicPhysicsSystem.h:75,false,false
 dice::hfe::world::BinTreeCuller,0x08304610,,0x10,4,0x08304624,store,0x00000000,,not established,no explicit member offset mapping,,false,false
 dice::hfe::world::BinTreeCuller,0x08304610,,0x0,4,0x08304627,store,0x088c8de8,,not established,ABI vptr; native compiler supplies its own table,,false,false
-dice::hfe::world::BinTreeCuller,0x08304610,,0x4,4,0x0830462d,store,0x00000001,,not established,no explicit member offset mapping,,false,false
-dice::hfe::world::BinTreeCuller,0x08304610,,0x8,4,0x08304634,store,0x00000000,,not established,no explicit member offset mapping,,false,false
-dice::hfe::world::BinTreeCuller,0x08304610,,0xc,4,0x0830463b,store,0x00000000,,not established,no explicit member offset mapping,,false,false
+dice::hfe::world::BinTreeCuller,0x08304610,m_refCount,0x4,4,0x0830462d,store,0x00000001,1,equal,literal source initializer and explicit header offset,Code/BF2/Scene/Object/BinTreeCuller.h:130,false,false
+dice::hfe::world::BinTreeCuller,0x08304610,m_root,0x8,4,0x08304634,store,0x00000000,0,equal,literal source initializer and explicit header offset,Code/BF2/Scene/Object/BinTreeCuller.h:131,false,false
+dice::hfe::world::BinTreeCuller,0x08304610,m_queryPredicator,0xc,4,0x0830463b,store,0x00000000,0,equal,literal source initializer and explicit header offset,Code/BF2/Scene/Object/BinTreeCuller.h:137,false,false
 dice::hfe::world::BinTreeCuller,0x08304610,,0x14,4,0x08304642,store,0x00000000,,not established,no explicit member offset mapping,,false,false
 dice::hfe::world::BinTreeCuller,0x08304610,,0x18,4,0x08304645,store,0x00000000,,not established,no explicit member offset mapping,,false,false
 dice::hfe::world::BinTreeCuller,0x08304610,,0x1c,4,0x0830464b,store,0x00000000,,not established,no explicit member offset mapping,,false,false
@@ -2201,27 +2154,20 @@ dice::hfe::world::BinTreeCuller,0x08304610,,0x24,4,0x08304651,store,0x00000000,,
 dice::hfe::world::BinTreeCuller,0x08304610,,0x28,4,0x08304657,store,0x00000000,,not established,no explicit member offset mapping,,false,false
 dice::hfe::world::BinTreeCuller,0x08304610,,0x2c,4,0x0830465a,store,0x00000000,,not established,no explicit member offset mapping,,false,false
 dice::hfe::world::BinTreeCuller,0x08304610,,0x30,4,0x0830465d,store,0x00000000,,not established,no explicit member offset mapping,,false,false
-dice::hfe::world::BinTreeCuller,0x08304610,,0x34,4,0x08304663,store,0x00000000,,not established,no explicit member offset mapping,,false,false
-dice::hfe::world::BinTreeCuller,0x08304610,,0x38,4,0x08304666,store,0x00000000,,not established,no explicit member offset mapping,,false,false
-dice::hfe::world::BinTreeCuller,0x08304610,,0x3c,4,0x08304669,store,0x00000000,,not established,no explicit member offset mapping,,false,false
-dice::hfe::world::BinTreeCuller,0x08304610,,0x40,4,0x0830466f,store,0x00000000,,not established,no explicit member offset mapping,,false,false
-dice::hfe::world::BinTreeCuller,0x08304610,,0x44,4,0x08304672,store,0x00000000,,not established,no explicit member offset mapping,,false,false
-dice::hfe::world::BinTreeCuller,0x08304610,,0x48,4,0x08304675,store,0x00000000,,not established,no explicit member offset mapping,,false,false
-dice::hfe::world::BinTreeCuller,0x08304610,,0x50,,0x0830467e,call,,,not established,callee boundary: dice::hfe::Frustum::Frustum(),,false,false
-dice::hfe::world::BinTreeCuller,0x08304610,,0xa44,1,0x08304683,store,0x00,,not established,no explicit member offset mapping,,false,false
-dice::hfe::world::BinTreeCuller,0x08304610,m_refCount,,,,member,,1,not established,no offset evidence,Code/BF2/Scene/Object/BinTreeCuller.h:130,,
-dice::hfe::world::BinTreeCuller,0x08304610,m_root,,,,member,,0,not established,no offset evidence,Code/BF2/Scene/Object/BinTreeCuller.h:131,,
-dice::hfe::world::BinTreeCuller,0x08304610,m_locked,,,,member,,false,not established,no offset evidence,Code/BF2/Scene/Object/BinTreeCuller.h:132,,
+dice::hfe::world::BinTreeCuller,0x08304610,m_direction.x,0x34,4,0x08304663,store,0x00000000,0.0f,equal,literal source initializer and explicit header offset,Code/BF2/Scene/Object/BinTreeCuller.h:164,false,false
+dice::hfe::world::BinTreeCuller,0x08304610,m_direction.y,0x38,4,0x08304666,store,0x00000000,0.0f,equal,literal source initializer and explicit header offset,Code/BF2/Scene/Object/BinTreeCuller.h:164,false,false
+dice::hfe::world::BinTreeCuller,0x08304610,m_direction.z,0x3c,4,0x08304669,store,0x00000000,0.0f,equal,literal source initializer and explicit header offset,Code/BF2/Scene/Object/BinTreeCuller.h:164,false,false
+dice::hfe::world::BinTreeCuller,0x08304610,m_directionOverLengthSquared.x,0x40,4,0x0830466f,store,0x00000000,0.0f,equal,literal source initializer and explicit header offset,Code/BF2/Scene/Object/BinTreeCuller.h:165,false,false
+dice::hfe::world::BinTreeCuller,0x08304610,m_directionOverLengthSquared.y,0x44,4,0x08304672,store,0x00000000,0.0f,equal,literal source initializer and explicit header offset,Code/BF2/Scene/Object/BinTreeCuller.h:165,false,false
+dice::hfe::world::BinTreeCuller,0x08304610,m_directionOverLengthSquared.z,0x48,4,0x08304675,store,0x00000000,0.0f,equal,literal source initializer and explicit header offset,Code/BF2/Scene/Object/BinTreeCuller.h:165,false,false
+dice::hfe::world::BinTreeCuller,0x08304610,m_queryFrustum,0x50,,0x0830467e,call,,,not established,callee boundary: dice::hfe::Frustum::Frustum(),Code/BF2/Scene/Object/BinTreeCuller.h:148,false,false
+dice::hfe::world::BinTreeCuller,0x08304610,m_locked,0xa44,1,0x08304683,store,0x00,false,equal,literal source initializer and explicit header offset,Code/BF2/Scene/Object/BinTreeCuller.h:132,false,false
 dice::hfe::world::BinTreeCuller,0x08304610,m_queryOut,0x238,,,member,,0,not established,no own-body store; inspect base/member construction or untouched storage,Code/BF2/Scene/Object/BinTreeCuller.h:136,,
-dice::hfe::world::BinTreeCuller,0x08304610,m_queryPredicator,,,,member,,0,not established,no offset evidence,Code/BF2/Scene/Object/BinTreeCuller.h:137,,
 dice::hfe::world::BinTreeCuller,0x08304610,m_queryRadius,0x4c,,,member,,0.0f,not established,no own-body store; inspect base/member construction or untouched storage,Code/BF2/Scene/Object/BinTreeCuller.h:144,,
-dice::hfe::world::BinTreeCuller,0x08304610,m_queryFrustum,,,,member,,,not established,no offset evidence,Code/BF2/Scene/Object/BinTreeCuller.h:148,,
 dice::hfe::world::BinTreeCuller,0x08304610,m_queryAllVisible,0x23c,,,member,,0,not established,no own-body store; inspect base/member construction or untouched storage,Code/BF2/Scene/Object/BinTreeCuller.h:149,,
-dice::hfe::world::BinTreeCuller,0x08304610,m_direction,,,,member,,,not established,no offset evidence,Code/BF2/Scene/Object/BinTreeCuller.h:164,,
-dice::hfe::world::BinTreeCuller,0x08304610,m_directionOverLengthSquared,,,,member,,,not established,no offset evidence,Code/BF2/Scene/Object/BinTreeCuller.h:165,,
-dice::hfe::world::BinTreeCuller,0x08304610,m_directionOut,,,,member,,0,not established,no offset evidence,Code/BF2/Scene/Object/BinTreeCuller.h:166,,
-dice::hfe::world::BinTreeCuller,0x08304610,m_traversalChild,0x240,,,member,,,not established,no own-body store; inspect base/member construction or untouched storage,Code/BF2/Scene/Object/BinTreeCuller.h:171,,
-dice::hfe::world::BinTreeCuller,0x08304610,m_traversalNode,0x644,,,member,,,not established,no own-body store; inspect base/member construction or untouched storage,Code/BF2/Scene/Object/BinTreeCuller.h:172,,
+dice::hfe::world::BinTreeCuller,0x08304610,m_directionOut,0x240,,,member,,0,not established,no own-body store; inspect base/member construction or untouched storage,Code/BF2/Scene/Object/BinTreeCuller.h:167,,
+dice::hfe::world::BinTreeCuller,0x08304610,m_traversalChild,0x240,,,member,,,not established,no own-body store; inspect base/member construction or untouched storage,Code/BF2/Scene/Object/BinTreeCuller.h:172,,
+dice::hfe::world::BinTreeCuller,0x08304610,m_traversalNode,0x644,,,member,,,not established,no own-body store; inspect base/member construction or untouched storage,Code/BF2/Scene/Object/BinTreeCuller.h:173,,
 dice::hfe::world::Bsp,0x0838ce20,m_flag0,0x0,1,0x0838ce2f,store,0x00,0,equal,literal source initializer and explicit header offset,Code/BF2/Physics/Bsp.h:99,false,false
 dice::hfe::world::Bsp,0x0838ce20,bspNode,0x4,,0x0838ce35,call,,,not established,callee boundary: dice::hfe::world::BspNode::BspNode(),Code/BF2/Physics/Bsp.h:101,false,false
 dice::hfe::world::Bsp,0x0838ce20,bspNode,0x4,4,0x0838d6ee,member store,0x00000000,,not established,source initializer/type requires inspection,Code/BF2/Physics/Bsp.h:101,false,false
@@ -3590,8 +3536,8 @@ dice::hfe::world::PostProcessComp,0x08227c20,,0x0,4,0x08227c26,store,0x088b0ae8,
 dice::hfe::world::PostProcessComp,0x08227c20,,0x4,4,0x08227c2c,store,0x00000001,,not established,no explicit member offset mapping,,false,false
 dice::hfe::world::PostProcessComp,0x08227c20,,0x8,4,0x08227c36,store,,,not established,no explicit member offset mapping,,false,false
 dice::hfe::world::QuadTreeCuller,0x0831d0e0,,0x0,4,0x0831d0f1,store,0x088ca308,,not established,ABI vptr; native compiler supplies its own table,,false,false
-dice::hfe::world::QuadTreeCuller,0x0831d0e0,,0x4,4,0x0831d0fa,store,0x00000001,,not established,no explicit member offset mapping,,false,false
-dice::hfe::world::QuadTreeCuller,0x0831d0e0,,0x8,4,0x0831d101,store,0x00000000,,not established,no explicit member offset mapping,,false,false
+dice::hfe::world::QuadTreeCuller,0x0831d0e0,m_refCount,0x4,4,0x0831d0fa,store,0x00000001,1,equal,literal source initializer and explicit header offset,Code/BF2/Scene/Object/QuadTreeCuller.h:108,false,false
+dice::hfe::world::QuadTreeCuller,0x0831d0e0,m_numberOfObjects,0x8,4,0x0831d101,store,0x00000000,0,equal,literal source initializer and explicit header offset,Code/BF2/Scene/Object/QuadTreeCuller.h:109,false,false
 dice::hfe::world::QuadTreeCuller,0x0831d0e0,,,4,0x0831d110,store,0x00000000,,not established,no explicit member offset mapping,,false,true
 dice::hfe::world::QuadTreeCuller,0x0831d0e0,,,4,0x0831d113,store,0x00000000,,not established,no explicit member offset mapping,,false,true
 dice::hfe::world::QuadTreeCuller,0x0831d0e0,,,4,0x0831d116,store,0x00000000,,not established,no explicit member offset mapping,,false,true
@@ -3601,35 +3547,29 @@ dice::hfe::world::QuadTreeCuller,0x0831d0e0,,0x9c,4,0x0831d13a,store,0x00000000,
 dice::hfe::world::QuadTreeCuller,0x0831d0e0,,0xa0,4,0x0831d147,store,0x00000000,,not established,no explicit member offset mapping,,false,false
 dice::hfe::world::QuadTreeCuller,0x0831d0e0,,0xa4,4,0x0831d151,store,0x00000000,,not established,no explicit member offset mapping,,false,false
 dice::hfe::world::QuadTreeCuller,0x0831d0e0,,0xa8,4,0x0831d158,store,0x00000000,,not established,no explicit member offset mapping,,false,false
-dice::hfe::world::QuadTreeCuller,0x0831d0e0,,0xac,4,0x0831d165,store,0x00000000,,not established,no explicit member offset mapping,,false,false
-dice::hfe::world::QuadTreeCuller,0x0831d0e0,,0xb0,4,0x0831d16f,store,0x00000000,,not established,no explicit member offset mapping,,false,false
-dice::hfe::world::QuadTreeCuller,0x0831d0e0,,0xb4,4,0x0831d176,store,0x00000000,,not established,no explicit member offset mapping,,false,false
+dice::hfe::world::QuadTreeCuller,0x0831d0e0,m_directionNormalized.x,0xac,4,0x0831d165,store,0x00000000,0.0f,equal,literal source initializer and explicit header offset,Code/BF2/Scene/Object/QuadTreeCuller.h:142,false,false
+dice::hfe::world::QuadTreeCuller,0x0831d0e0,m_directionNormalized.y,0xb0,4,0x0831d16f,store,0x00000000,0.0f,equal,literal source initializer and explicit header offset,Code/BF2/Scene/Object/QuadTreeCuller.h:142,false,false
+dice::hfe::world::QuadTreeCuller,0x0831d0e0,m_directionNormalized.z,0xb4,4,0x0831d176,store,0x00000000,0.0f,equal,literal source initializer and explicit header offset,Code/BF2/Scene/Object/QuadTreeCuller.h:142,false,false
 dice::hfe::world::QuadTreeCuller,0x0831d0e0,,0xb8,4,0x0831d17f,store,0x00000000,,not established,no explicit member offset mapping,,false,false
 dice::hfe::world::QuadTreeCuller,0x0831d0e0,,0xbc,4,0x0831d189,store,0x00000000,,not established,no explicit member offset mapping,,false,false
 dice::hfe::world::QuadTreeCuller,0x0831d0e0,,0xc0,4,0x0831d193,store,0x00000000,,not established,no explicit member offset mapping,,false,false
 dice::hfe::world::QuadTreeCuller,0x0831d0e0,,0xc4,4,0x0831d19d,store,0x00000000,,not established,no explicit member offset mapping,,false,false
-dice::hfe::world::QuadTreeCuller,0x0831d0e0,,0xd0,4,0x0831d1a7,store,0x00000000,,not established,no explicit member offset mapping,,false,false
-dice::hfe::world::QuadTreeCuller,0x0831d0e0,,0xd4,4,0x0831d1ad,store,0x00000000,,not established,no explicit member offset mapping,,false,false
-dice::hfe::world::QuadTreeCuller,0x0831d0e0,ObjectHolder,,,,member,,,not established,no offset evidence,Code/BF2/Scene/Object/QuadTreeCuller.h:54,,
-dice::hfe::world::QuadTreeCuller,0x0831d0e0,m_refCount,,,,member,,1,not established,no offset evidence,Code/BF2/Scene/Object/QuadTreeCuller.h:107,,
-dice::hfe::world::QuadTreeCuller,0x0831d0e0,m_numberOfObjects,,,,member,,0,not established,no offset evidence,Code/BF2/Scene/Object/QuadTreeCuller.h:108,,
-dice::hfe::world::QuadTreeCuller,0x0831d0e0,m_initialized,,,,member,,false,not established,no offset evidence,Code/BF2/Scene/Object/QuadTreeCuller.h:109,,
-dice::hfe::world::QuadTreeCuller,0x0831d0e0,m_insertingObject,,,,member,,0,not established,no offset evidence,Code/BF2/Scene/Object/QuadTreeCuller.h:112,,
-dice::hfe::world::QuadTreeCuller,0x0831d0e0,m_queryOrigin,,,,member,,0,not established,no offset evidence,Code/BF2/Scene/Object/QuadTreeCuller.h:113,,
-dice::hfe::world::QuadTreeCuller,0x0831d0e0,m_queryRadius,,,,member,,0.0f,not established,no offset evidence,Code/BF2/Scene/Object/QuadTreeCuller.h:114,,
-dice::hfe::world::QuadTreeCuller,0x0831d0e0,m_queryOut,,,,member,,0,not established,no offset evidence,Code/BF2/Scene/Object/QuadTreeCuller.h:115,,
-dice::hfe::world::QuadTreeCuller,0x0831d0e0,m_queryPredicator,,,,member,,0,not established,no offset evidence,Code/BF2/Scene/Object/QuadTreeCuller.h:116,,
-dice::hfe::world::QuadTreeCuller,0x0831d0e0,m_queryGeneration,,,,member,,0,not established,no offset evidence,Code/BF2/Scene/Object/QuadTreeCuller.h:117,,
-dice::hfe::world::QuadTreeCuller,0x0831d0e0,m_root,,,,member,,0,not established,no offset evidence,Code/BF2/Scene/Object/QuadTreeCuller.h:118,,
-dice::hfe::world::QuadTreeCuller,0x0831d0e0,m_queryAllVisible,,,,member,,,not established,no offset evidence,Code/BF2/Scene/Object/QuadTreeCuller.h:123,,
-dice::hfe::world::QuadTreeCuller,0x0831d0e0,m_queryFrustum,,,,member,,,not established,no offset evidence,Code/BF2/Scene/Object/QuadTreeCuller.h:124,,
-dice::hfe::world::QuadTreeCuller,0x0831d0e0,m_queryPlanes,,,,member,,,not established,no offset evidence,Code/BF2/Scene/Object/QuadTreeCuller.h:126,,
-dice::hfe::world::QuadTreeCuller,0x0831d0e0,m_queryPlaneCount,,,,member,,,not established,no offset evidence,Code/BF2/Scene/Object/QuadTreeCuller.h:127,,
-dice::hfe::world::QuadTreeCuller,0x0831d0e0,m_directionNormalized,,,,member,,,not established,no offset evidence,Code/BF2/Scene/Object/QuadTreeCuller.h:141,,
-dice::hfe::world::QuadTreeCuller,0x0831d0e0,m_horizontalDirectionNormalized,,,,member,,,not established,no offset evidence,Code/BF2/Scene/Object/QuadTreeCuller.h:142,,
-dice::hfe::world::QuadTreeCuller,0x0831d0e0,m_horizontalCentre,,,,member,,,not established,no offset evidence,Code/BF2/Scene/Object/QuadTreeCuller.h:143,,
-dice::hfe::world::QuadTreeCuller,0x0831d0e0,m_horizontalHalfLength,,,,member,,0.0f,not established,no offset evidence,Code/BF2/Scene/Object/QuadTreeCuller.h:144,,
-dice::hfe::world::QuadTreeCuller,0x0831d0e0,m_directionOut,,,,member,,0,not established,no offset evidence,Code/BF2/Scene/Object/QuadTreeCuller.h:145,,
+dice::hfe::world::QuadTreeCuller,0x0831d0e0,m_root,0xd0,4,0x0831d1a7,store,0x00000000,0,equal,literal source initializer and explicit header offset,Code/BF2/Scene/Object/QuadTreeCuller.h:119,false,false
+dice::hfe::world::QuadTreeCuller,0x0831d0e0,m_queryGeneration,0xd4,4,0x0831d1ad,store,0x00000000,0,equal,literal source initializer and explicit header offset,Code/BF2/Scene/Object/QuadTreeCuller.h:118,false,false
+dice::hfe::world::QuadTreeCuller,0x0831d0e0,m_initialized,,,,member,,false,not established,no offset evidence,Code/BF2/Scene/Object/QuadTreeCuller.h:110,,
+dice::hfe::world::QuadTreeCuller,0x0831d0e0,m_insertingObject,0x14,,,member,,0,not established,no own-body store; inspect base/member construction or untouched storage,Code/BF2/Scene/Object/QuadTreeCuller.h:113,,
+dice::hfe::world::QuadTreeCuller,0x0831d0e0,m_queryOrigin,0x18,,,member,,0,not established,no own-body store; inspect base/member construction or untouched storage,Code/BF2/Scene/Object/QuadTreeCuller.h:114,,
+dice::hfe::world::QuadTreeCuller,0x0831d0e0,m_queryRadius,0x1c,,,member,,0.0f,not established,no own-body store; inspect base/member construction or untouched storage,Code/BF2/Scene/Object/QuadTreeCuller.h:115,,
+dice::hfe::world::QuadTreeCuller,0x0831d0e0,m_queryOut,0x20,,,member,,0,not established,no own-body store; inspect base/member construction or untouched storage,Code/BF2/Scene/Object/QuadTreeCuller.h:116,,
+dice::hfe::world::QuadTreeCuller,0x0831d0e0,m_queryPredicator,0x28,,,member,,0,not established,no own-body store; inspect base/member construction or untouched storage,Code/BF2/Scene/Object/QuadTreeCuller.h:117,,
+dice::hfe::world::QuadTreeCuller,0x0831d0e0,m_queryAllVisible,0x24,,,member,,,not established,no own-body store; inspect base/member construction or untouched storage,Code/BF2/Scene/Object/QuadTreeCuller.h:124,,
+dice::hfe::world::QuadTreeCuller,0x0831d0e0,m_queryFrustum,0x2c,,,member,,,not established,no own-body store; inspect base/member construction or untouched storage,Code/BF2/Scene/Object/QuadTreeCuller.h:125,,
+dice::hfe::world::QuadTreeCuller,0x0831d0e0,m_queryPlanes,0x30,,,member,,,not established,no own-body store; inspect base/member construction or untouched storage,Code/BF2/Scene/Object/QuadTreeCuller.h:127,,
+dice::hfe::world::QuadTreeCuller,0x0831d0e0,m_queryPlaneCount,0x90,,,member,,,not established,no own-body store; inspect base/member construction or untouched storage,Code/BF2/Scene/Object/QuadTreeCuller.h:128,,
+dice::hfe::world::QuadTreeCuller,0x0831d0e0,m_horizontalDirectionNormalized,,,,member,,,not established,no offset evidence,Code/BF2/Scene/Object/QuadTreeCuller.h:145,,
+dice::hfe::world::QuadTreeCuller,0x0831d0e0,m_horizontalCentre,,,,member,,,not established,no offset evidence,Code/BF2/Scene/Object/QuadTreeCuller.h:146,,
+dice::hfe::world::QuadTreeCuller,0x0831d0e0,m_horizontalHalfLength,0xc8,,,member,,0.0f,not established,no own-body store; inspect base/member construction or untouched storage,Code/BF2/Scene/Object/QuadTreeCuller.h:147,,
+dice::hfe::world::QuadTreeCuller,0x0831d0e0,m_directionOut,0xcc,,,member,,0,not established,no own-body store; inspect base/member construction or untouched storage,Code/BF2/Scene/Object/QuadTreeCuller.h:148,,
 dice::hfe::world::RadioGLComp,0x08223780,,0x0,4,0x08223786,store,0x088afe28,,not established,ABI vptr; native compiler supplies its own table,,false,false
 dice::hfe::world::RadioGLComp,0x08223780,m_refCount,0x4,4,0x0822378c,store,0x00000001,1,equal,literal source initializer and explicit header offset,Code/BF2/Game/Objects/GameLogicComp/RadioGLComp.h:53,false,false
 dice::hfe::world::RadioGLComp,0x08223780,m_failMessageEnabled,0x10,1,0x08223796,store,0x01,true,equal,literal source initializer and explicit header offset,Code/BF2/Game/Objects/GameLogicComp/RadioGLComp.h:56,false,false
@@ -3867,43 +3807,33 @@ dice::hfe::world::SupplyDepot,0x081b9230,,0x0,,0x081b9251,call,,,not established
 dice::hfe::world::SupplyDepot,0x081b9230,,0x80,4,0x081b9256,store,0x088a0f70,,not established,ABI vptr; native compiler supplies its own table,,false,false
 dice::hfe::world::SupplyDepot,0x081b9230,,0x0,4,0x081b9260,store,0x088a0de8,,not established,ABI vptr; native compiler supplies its own table,,false,false
 dice::hfe::world::SupplyDepot,0x081b9230,m_depotTemplate,0x138,4,0x081b9269,store,,,not established,computed store,Code/BF2/Game/Objects/Game/SupplyDepot.h:77,false,false
-dice::hfe::world::SupplyDepot,0x081b9230,,0x140,4,0x081b9277,store,0x00000000,,not established,no explicit member offset mapping,,false,false
-dice::hfe::world::SupplyDepot,0x081b9230,,0x13c,4,0x081b927f,store,,,not established,no explicit member offset mapping,,false,false
-dice::hfe::world::SupplyDepot,0x081b9230,,0x144,4,0x081b928b,store,0x00000000,,not established,no explicit member offset mapping,,false,false
-dice::hfe::world::SupplyDepot,0x081b9230,,0x148,4,0x081b9292,store,0x00000000,,not established,no explicit member offset mapping,,false,false
-dice::hfe::world::SupplyDepot,0x081b9230,,0x150,4,0x081b929c,store,0x00000000,,not established,no explicit member offset mapping,,false,false
-dice::hfe::world::SupplyDepot,0x081b9230,,0x154,4,0x081b92a3,store,0x00000000,,not established,no explicit member offset mapping,,false,false
-dice::hfe::world::SupplyDepot,0x081b9230,,0x14c,4,0x081b92ac,store,0x00000000,,not established,no explicit member offset mapping,,false,false
-dice::hfe::world::SupplyDepot,0x081b9230,,0x158,4,0x081b92bb,store,0x00000000,,not established,no explicit member offset mapping,,false,false
-dice::hfe::world::SupplyDepot,0x081b9230,,0x15c,4,0x081b92c7,store,0x00000000,,not established,no explicit member offset mapping,,false,false
-dice::hfe::world::SupplyDepot,0x081b9230,,0x160,4,0x081b92ce,store,0x00000000,,not established,no explicit member offset mapping,,false,false
-dice::hfe::world::SupplyDepot,0x081b9230,,0x168,4,0x081b92d8,store,0x00000000,,not established,no explicit member offset mapping,,false,false
-dice::hfe::world::SupplyDepot,0x081b9230,,0x16c,4,0x081b92e4,store,0x00000000,,not established,no explicit member offset mapping,,false,false
-dice::hfe::world::SupplyDepot,0x081b9230,,0x170,4,0x081b92eb,store,0x00000000,,not established,no explicit member offset mapping,,false,false
-dice::hfe::world::SupplyDepot,0x081b9230,,0x174,4,0x081b92f2,store,0x00000000,,not established,no explicit member offset mapping,,false,false
-dice::hfe::world::SupplyDepot,0x081b9230,,0x178,4,0x081b92f8,store,0x00000000,,not established,no explicit member offset mapping,,false,false
-dice::hfe::world::SupplyDepot,0x081b9230,,0x17c,4,0x081b92ff,store,0x00000000,,not established,no explicit member offset mapping,,false,false
-dice::hfe::world::SupplyDepot,0x081b9230,,0x140,,0x081b9315,call,,,not established,"callee boundary: std::vector<float, std::allocator<float>>::operator=(std::vector<float, std::allocator<float>> const&)",,false,false
+dice::hfe::world::SupplyDepot,0x081b9230,m_ammo.begin,0x140,4,0x081b9277,store,0x00000000,,not established,later conditional/range store or unexpanded callee may overwrite member,Code/BF2/Game/Objects/Game/SupplyDepot.h:79,false,false
+dice::hfe::world::SupplyDepot,0x081b9230,m_team,0x13c,4,0x081b927f,store,,,not established,computed store,Code/BF2/Game/Objects/Game/SupplyDepot.h:78,false,false
+dice::hfe::world::SupplyDepot,0x081b9230,m_ammo.end,0x144,4,0x081b928b,store,0x00000000,,not established,later conditional/range store or unexpanded callee may overwrite member,Code/BF2/Game/Objects/Game/SupplyDepot.h:79,false,false
+dice::hfe::world::SupplyDepot,0x081b9230,m_ammo.capacity,0x148,4,0x081b9292,store,0x00000000,,not established,later conditional/range store or unexpanded callee may overwrite member,Code/BF2/Game/Objects/Game/SupplyDepot.h:79,false,false
+dice::hfe::world::SupplyDepot,0x081b9230,m_ammoToGive.end,0x150,4,0x081b929c,store,0x00000000,,not established,later conditional/range store or unexpanded callee may overwrite member,Code/BF2/Game/Objects/Game/SupplyDepot.h:80,false,false
+dice::hfe::world::SupplyDepot,0x081b9230,m_ammoToGive.capacity,0x154,4,0x081b92a3,store,0x00000000,,not established,later conditional/range store or unexpanded callee may overwrite member,Code/BF2/Game/Objects/Game/SupplyDepot.h:80,false,false
+dice::hfe::world::SupplyDepot,0x081b9230,m_ammoToGive.begin,0x14c,4,0x081b92ac,store,0x00000000,,not established,later conditional/range store or unexpanded callee may overwrite member,Code/BF2/Game/Objects/Game/SupplyDepot.h:80,false,false
+dice::hfe::world::SupplyDepot,0x081b9230,m_ammoTime.begin,0x158,4,0x081b92bb,store,0x00000000,,not established,later conditional/range store or unexpanded callee may overwrite member,Code/BF2/Game/Objects/Game/SupplyDepot.h:81,false,false
+dice::hfe::world::SupplyDepot,0x081b9230,m_ammoTime.end,0x15c,4,0x081b92c7,store,0x00000000,,not established,later conditional/range store or unexpanded callee may overwrite member,Code/BF2/Game/Objects/Game/SupplyDepot.h:81,false,false
+dice::hfe::world::SupplyDepot,0x081b9230,m_ammoTime.capacity,0x160,4,0x081b92ce,store,0x00000000,,not established,later conditional/range store or unexpanded callee may overwrite member,Code/BF2/Game/Objects/Game/SupplyDepot.h:81,false,false
+dice::hfe::world::SupplyDepot,0x081b9230,m_repair.begin,0x168,4,0x081b92d8,store,0x00000000,,not established,later conditional/range store or unexpanded callee may overwrite member,Code/BF2/Game/Objects/Game/SupplyDepot.h:83,false,false
+dice::hfe::world::SupplyDepot,0x081b9230,m_repair.end,0x16c,4,0x081b92e4,store,0x00000000,,not established,later conditional/range store or unexpanded callee may overwrite member,Code/BF2/Game/Objects/Game/SupplyDepot.h:83,false,false
+dice::hfe::world::SupplyDepot,0x081b9230,m_repair.capacity,0x170,4,0x081b92eb,store,0x00000000,,not established,later conditional/range store or unexpanded callee may overwrite member,Code/BF2/Game/Objects/Game/SupplyDepot.h:83,false,false
+dice::hfe::world::SupplyDepot,0x081b9230,m_vehicleIds.begin,0x174,4,0x081b92f2,store,0x00000000,,not established,later conditional/range store or unexpanded callee may overwrite member,Code/BF2/Game/Objects/Game/SupplyDepot.h:84,false,false
+dice::hfe::world::SupplyDepot,0x081b9230,m_vehicleIds.end,0x178,4,0x081b92f8,store,0x00000000,,not established,later conditional/range store or unexpanded callee may overwrite member,Code/BF2/Game/Objects/Game/SupplyDepot.h:84,false,false
+dice::hfe::world::SupplyDepot,0x081b9230,m_vehicleIds.capacity,0x17c,4,0x081b92ff,store,0x00000000,,not established,later conditional/range store or unexpanded callee may overwrite member,Code/BF2/Game/Objects/Game/SupplyDepot.h:84,false,false
+dice::hfe::world::SupplyDepot,0x081b9230,m_ammo.begin,0x140,,0x081b9315,call,,,not established,"callee boundary: std::vector<float, std::allocator<float>>::operator=(std::vector<float, std::allocator<float>> const&)",Code/BF2/Game/Objects/Game/SupplyDepot.h:79,false,false
 dice::hfe::world::SupplyDepot,0x081b9230,,,4,0x081b93fe,unattributed store,,,not established,no explicit member offset mapping,,true,true
-dice::hfe::world::SupplyDepot,0x081b9230,,0x164,4,0x081b9415,store,,,not established,no explicit member offset mapping,,false,false
+dice::hfe::world::SupplyDepot,0x081b9230,m_health,0x164,4,0x081b9415,store,,,not established,computed store,Code/BF2/Game/Objects/Game/SupplyDepot.h:82,false,false
 dice::hfe::world::SupplyDepot,0x081b9230,,,4,0x081b948f,unattributed store,,,not established,no explicit member offset mapping,,true,true
-dice::hfe::world::SupplyDepot,0x081b9230,,0x178,4,0x081b9497,store,,,not established,no explicit member offset mapping,,true,true
+dice::hfe::world::SupplyDepot,0x081b9230,m_vehicleIds.end,0x178,4,0x081b9497,store,,,not established,loop/indexed store; no element expansion,Code/BF2/Game/Objects/Game/SupplyDepot.h:84,true,true
 dice::hfe::world::SupplyDepot,0x081b9230,,,4,0x081b94cb,unattributed store,,,not established,no explicit member offset mapping,,true,true
-dice::hfe::world::SupplyDepot,0x081b9230,,0x184,1,0x081b94f7,store,,,not established,no explicit member offset mapping,,false,false
-dice::hfe::world::SupplyDepot,0x081b9230,,0x186,1,0x081b94fe,store,,,not established,no explicit member offset mapping,,false,false
-dice::hfe::world::SupplyDepot,0x081b9230,,0x188,4,0x081b956d,store,,,not established,no explicit member offset mapping,,true,false
-dice::hfe::world::SupplyDepot,0x081b9230,m_team,,,,member,,objectTemplate->m_team,not established,"no offset evidence; visible source initializer shown, later helper effects not established",Code/BF2/Game/Objects/Game/SupplyDepot.h:78,,
-dice::hfe::world::SupplyDepot,0x081b9230,m_ammo,,,,member,,,not established,no offset evidence,Code/BF2/Game/Objects/Game/SupplyDepot.h:79,,
-dice::hfe::world::SupplyDepot,0x081b9230,m_ammoToGive,,,,member,,,not established,no offset evidence,Code/BF2/Game/Objects/Game/SupplyDepot.h:80,,
-dice::hfe::world::SupplyDepot,0x081b9230,m_ammoTime,,,,member,,,not established,no offset evidence,Code/BF2/Game/Objects/Game/SupplyDepot.h:81,,
-dice::hfe::world::SupplyDepot,0x081b9230,m_health,,,,member,,,not established,no offset evidence,Code/BF2/Game/Objects/Game/SupplyDepot.h:82,,
-dice::hfe::world::SupplyDepot,0x081b9230,m_repair,,,,member,,,not established,no offset evidence,Code/BF2/Game/Objects/Game/SupplyDepot.h:83,,
-dice::hfe::world::SupplyDepot,0x081b9230,m_vehicleIds,,,,member,,,not established,no offset evidence,Code/BF2/Game/Objects/Game/SupplyDepot.h:84,,
+dice::hfe::world::SupplyDepot,0x081b9230,m_hasRepair,0x184,1,0x081b94f7,store,,,not established,computed store,Code/BF2/Game/Objects/Game/SupplyDepot.h:86,false,false
+dice::hfe::world::SupplyDepot,0x081b9230,m_hasHeal,0x186,1,0x081b94fe,store,,,not established,computed store,Code/BF2/Game/Objects/Game/SupplyDepot.h:88,false,false
+dice::hfe::world::SupplyDepot,0x081b9230,m_lastUpdate,0x188,4,0x081b956d,store,,,not established,conditional store,Code/BF2/Game/Objects/Game/SupplyDepot.h:89,true,false
 dice::hfe::world::SupplyDepot,0x081b9230,m_healthToGive,0x180,,,member,,,not established,no own-body store; inspect base/member construction or untouched storage,Code/BF2/Game/Objects/Game/SupplyDepot.h:85,,
-dice::hfe::world::SupplyDepot,0x081b9230,m_hasRepair,,,,member,,,not established,no offset evidence,Code/BF2/Game/Objects/Game/SupplyDepot.h:86,,
-dice::hfe::world::SupplyDepot,0x081b9230,m_hasAmmo,,,,member,,,not established,no offset evidence,Code/BF2/Game/Objects/Game/SupplyDepot.h:87,,
-dice::hfe::world::SupplyDepot,0x081b9230,m_hasHeal,,,,member,,,not established,no offset evidence,Code/BF2/Game/Objects/Game/SupplyDepot.h:88,,
-dice::hfe::world::SupplyDepot,0x081b9230,m_lastUpdate,,,,member,,,not established,no offset evidence,Code/BF2/Game/Objects/Game/SupplyDepot.h:89,,
+dice::hfe::world::SupplyDepot,0x081b9230,m_hasAmmo,0x185,,,member,,,not established,no own-body store; inspect base/member construction or untouched storage,Code/BF2/Game/Objects/Game/SupplyDepot.h:87,,
 dice::hfe::world::SupplyDropManager,0x081bd030,,0x0,4,0x081bd045,store,0x088a1020,,not established,ABI vptr; native compiler supplies its own table,,false,false
 dice::hfe::world::SupplyDropManager,0x081bd030,m_dropTimers,0x4,4,0x081bd04b,store,0x00000000,,not established,earlier initialization overlaps a later own-body store,Code/BF2/Game/Objects/Game/SupplyDropManager.h:43,false,false
 dice::hfe::world::SupplyDropManager,0x081bd030,m_dropTimers,0x4,4,0x081bd077,store,,,not established,later conditional/range store or unexpanded callee may overwrite member,Code/BF2/Game/Objects/Game/SupplyDropManager.h:43,false,false
