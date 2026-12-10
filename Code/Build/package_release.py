@@ -22,8 +22,8 @@ import zipfile
 
 # Keep these manifests aligned with the image targets in CMakeLists.txt.
 PACKAGES = {
-    # Windows ships both clients: the x86 one uses retail's 32-bit PunkBuster, D3DX and OpenAL DLLs
-    # from the game folder; the x64 one has no PunkBuster. An x64 editor package is a future goal.
+    # [CHOSEN, not recovered] Only the x64 client ships (owner decision 2026-12-01).
+    # Keep the x86 client manifest for opt-in CI/local builds; server and editor still ship as x86.
     "windows-x86": {
         "server": ("bin", (
             "bf2_w32ded.exe", "dice_py.dll", "AIDLL_w32ded.dll", "BF2VoipServer_w32ded.dll",
@@ -231,13 +231,15 @@ def windows_client_notes(platform, notice="OpenAL-Soft-NOTICE.txt", folder="this
                 "the game folder's retail copy: BF2.exe runs from {folder},\n"
                 "and Windows searches the application folder first.\n").format(notice=notice, folder=folder)
     else:
-        text = ("This x64 client does not use the game folder's 32-bit DLLs. It needs the\n"
-                "64-bit d3dx9_25.dll that the DirectX End-User Runtime installs in System32.\n"
+        text = ("This x64 client does not use the game folder's 32-bit DLLs. This ZIP does\n"
+                "not include 64-bit d3dx9_25.dll: the client will not start without it\n"
+                "beside BF2.exe or in System32. Use the OpenBF2 installer (which supplies\n"
+                "it without administrator rights) or Microsoft's DirectX End-User Runtime.\n"
                 "Sound uses the bundled 64-bit BF2OpenAL.dll (OpenAL Soft; see\n"
                 "{notice}), so the default audio providers work.\n"
                 "No PunkBuster: PunkBuster exists only as 32-bit DLLs, so this x64\n"
-                "client cannot join servers that require PunkBuster. Use the x86\n"
-                "client for those.\n").format(notice=notice)
+                "client cannot join servers that require PunkBuster. OpenBF2 no longer\n"
+                "ships the x86 client.\n").format(notice=notice)
     return text + ("CD keys: the retail registry, or a per-user\n"
                    "%LOCALAPPDATA%\\OpenBF2\\Registry.dat (docs/registry-file.md).\n"
                    "Checked against the code; not runtime-tested here.\n")
@@ -469,7 +471,7 @@ def package(args):
             files["licenses/meshoptimizer-LICENSE.md"] = external / "meshoptimizer/LICENSE.md"
             files["licenses/FFmpeg-COPYING.LGPLv2.1.txt"] = external / "ffmpeg-bink/COPYING.LGPLv2.1"
         if role.startswith("client") and args.platform.startswith("windows-"):
-            # [CHOSEN, not recovered] The bundled OpenAL Soft (LGPL), in both Windows clients: its
+            # [CHOSEN, not recovered] The bundled OpenAL Soft (LGPL), in each built Windows client: its
             # licence, a notice and the exact source tarball (written beside the ZIP; release.yml
             # attaches one copy).
             openal = args.build_dir / "openal-soft"
@@ -586,7 +588,6 @@ RELEASES = {
     "windows": (
         # (folder in the package, per-role platform, role, contents line)
         ("x64", "windows-x64", "client", "the 64-bit client (BF2.exe); no PunkBuster"),
-        ("x86", "windows-x86", "client", "the 32-bit client (BF2.exe); PunkBuster-capable"),
         ("server", "windows-x86", "server", "the 32-bit dedicated server (bf2_w32ded.exe)"),
         ("editor", "windows-x86", "editor", "the 32-bit editor (BF2Editor.exe)"),
     ),
@@ -744,33 +745,33 @@ def windows_readme(revision, source_url, included, omitted, licences, signing="n
              "  build-info.json  source revision and the SHA-256 of every runtime file\n")
     if omitted:
         text += ("\nThis CI build lacks {}: not built on the CI runner (for example without a\n"
-                 "usable D3DX source). Release packages always contain all four folders.\n").format(
+                 "usable D3DX source). Release packages always contain all three folders.\n").format(
                      ", ".join(folder + "\\" for folder in omitted))
     text += (
         "\nRequirements\n"
         "- The Microsoft Visual C++ runtime is included: each folder carries\n"
         "  vcruntime140*.dll and msvcp140*.dll of its architecture (x64 in x64\\,\n"
-        "  x86 in x86\\, server\\ and editor\\); no Visual C++ redistributable\n"
+        "  x86 in server\\ and editor\\); no Visual C++ redistributable\n"
         "  needs to be installed. The UCRT (api-ms-win-crt-*.dll) is part of\n"
         "  Windows 10/11.\n"
         "- " + WINDOWS_SIGNING_NOTE[signing] + "\n"
-        "- The x64 client needs the 64-bit d3dx9_25.dll of the DirectX End-User Runtime\n"
-        "  (System32); the x86 client and the editor use the game folder's 32-bit copy.\n"
-        "- PunkBuster works only with the x86 client.\n"
-        "- The clients read CD keys from the retail registry or from a per-user\n"
+        "- This ZIP does not include 64-bit d3dx9_25.dll: the client will not start\n"
+        "  without it beside BF2.exe or in System32. The OpenBF2 installer supplies it.\n"
+        "  The editor uses the game folder's 32-bit copy.\n"
+        "- Only the x64 client ships; it cannot join servers that require PunkBuster.\n"
+        "- The client reads CD keys from the retail registry or from a per-user\n"
         "  %LOCALAPPDATA%\\OpenBF2\\Registry.dat (docs/registry-file.md).\n"
         "\n" + TEST_NOTE
     )
     commands = {
         "x64": ("x64 client", '"C:\\OpenBF2\\openbf2-windows\\x64\\BF2.exe" +modPath mods/bf2 +fullscreen 0'),
-        "x86": ("x86 client", '"C:\\OpenBF2\\openbf2-windows\\x86\\BF2.exe" +modPath mods/bf2 +fullscreen 0'),
         "server": ("server", '"C:\\OpenBF2\\openbf2-windows\\server\\bf2_w32ded.exe" +modPath mods/bf2'),
         "editor": ("editor", '"C:\\OpenBF2\\openbf2-windows\\editor\\BF2Editor.exe" +loadMod bf2'),
     }
     text += (
         "\nInstall (Windows, Command Prompt)\n"
         "1. Use your own Battlefield 2 1.50 installation: the retail game for the\n"
-        "   clients and the editor, a 1.50 dedicated-server installation for the\n"
+        "   client and the editor, a 1.50 dedicated-server installation for the\n"
         "   server. Extract this archive to C:\\OpenBF2, which gives\n"
         "   C:\\OpenBF2\\openbf2-windows. Keep each folder's DLLs beside its EXE.\n"
         "   If a browser downloaded the ZIP, unblock it before extracting\n"
@@ -780,14 +781,14 @@ def windows_readme(revision, source_url, included, omitted, licences, signing="n
         "   original game in the same situation.\n"
         "2. Set the working directory to the installation root containing mods\\,\n"
         "   python\\ and pylib-2.3.4.zip (not to mods\\bf2):\n"
-        "   cd /d \"C:\\Games\\Battlefield 2\"          (clients and editor)\n"
+        "   cd /d \"C:\\Games\\Battlefield 2\"          (client and editor)\n"
         "   cd /d \"C:\\Games\\Battlefield 2 Server\"   (server)\n"
         "3. Start with:\n"
     )
     for folder in folders:
         text += "   {}:\n      {}\n".format(*commands[folder])
-    if "x64" in folders or "x86" in folders:
-        text += "   add +tutorialMessages 0 to hide the clients' tutorial messages\n"
+    if "x64" in folders:
+        text += "   add +tutorialMessages 0 to hide the client's tutorial messages\n"
     text += (
         "   Replace the example paths with your own.\n"
         "   A shortcut can use the same command as Target and the installation\n"
@@ -799,9 +800,6 @@ def windows_readme(revision, source_url, included, omitted, licences, signing="n
     if "x64" in folders:
         text += "\nx64 client (x64\\)\n" + indent(windows_client_notes(
             "windows-x64", notice="x64\\OpenAL-Soft-NOTICE.txt"))
-    if "x86" in folders:
-        text += "\nx86 client (x86\\)\n" + indent(windows_client_notes(
-            "windows-x86", notice="x86\\OpenAL-Soft-NOTICE.txt", folder="the x86 folder"))
     if "server" in folders:
         text += "\nDedicated server (server\\)\n" + indent(SERVER_SETTINGS)
     if "editor" in folders:
@@ -810,7 +808,7 @@ def windows_readme(revision, source_url, included, omitted, licences, signing="n
                  "   through the working directory where required.\n")
     text += "\nLink contracts (build-info.json: components)\n   Every executable links strictly.\n"
     voice = [folder + "\\" + name for folder, name in (
-        ("x86", "BF2VoipServer.dll"), ("server", "BF2VoipServer_w32ded.dll"),
+        ("server", "BF2VoipServer_w32ded.dll"),
         ("editor", "BF2VoipServer.dll")) if folder in folders]
     if voice:
         text += ("   The bundled voice-server DLLs retain their independent diagnostic /FORCE\n"
@@ -821,14 +819,12 @@ def windows_readme(revision, source_url, included, omitted, licences, signing="n
         text += ("   The server's bundled AI library (server\\AIDLL_w32ded.dll) also retains\n"
                  "   its diagnostic /FORCE link.\n")
     text += "\nLicences and notices\n" + licence_list(licences, "\\")
-    clients = [folder for folder in ("x64", "x86") if folder in folders]
-    if clients:
-        text += ("  {}: OpenAL Soft's version, source,\n"
+    if "x64" in folders:
+        text += ("  x64\\OpenAL-Soft-NOTICE.txt: OpenAL Soft's version, source,\n"
                  "  build options and how to replace BF2OpenAL.dll\n"
                  "The OpenAL Soft source tarball the clients' BF2OpenAL.dll was built from is\n"
                  "attached to the same release (openal-soft-<version>.tar.bz2); the notices\n"
-                 "name any OpenBF2 patches applied to it (licenses\\OpenAL-Soft-patches).\n").format(
-                     ", ".join(folder + "\\OpenAL-Soft-NOTICE.txt" for folder in clients))
+                 "name any OpenBF2 patches applied to it (licenses\\OpenAL-Soft-patches).\n")
     return text
 
 
@@ -853,7 +849,8 @@ def assemble_release(args):
     included = []
     omitted = []
     signings = set()
-    for component in RELEASES[platform]:
+    required = RELEASES[platform]
+    for component in required:
         folder, role_platform, role, _ = component
         package_name = "openbf2-{}-{}".format(role_platform, role)
         path = find_input(args.packages_dir, package_name + ".zip")
@@ -861,7 +858,7 @@ def assemble_release(args):
             if not args.allow_missing:
                 raise ValueError("Missing {}.zip below {}: a {} release needs every component ({})".format(
                     package_name, args.packages_dir, platform,
-                    ", ".join("openbf2-{}-{}".format(c[1], c[2]) for c in RELEASES[platform])))
+                    ", ".join("openbf2-{}-{}".format(c[1], c[2]) for c in required)))
             omitted.append(folder or role)
             print("Not built, left out of this CI package: {}".format(package_name))
             continue
@@ -872,6 +869,17 @@ def assemble_release(args):
             if missing:
                 raise ValueError("{} lacks the app-local Visual C++ runtime ({}); package it with "
                                  "--vc-redist-dir".format(path, ", ".join(missing)))
+            if "BF2OpenAL.dll" in metadata["runtime_files"]:
+                notice_entry = entries.get("OpenAL-Soft-NOTICE.txt")
+                if not notice_entry or not notice_entry[1]:
+                    raise ValueError("{} contains BF2OpenAL.dll but lacks OpenAL-Soft-NOTICE.txt".format(path))
+                for patch, digest in openal_patches(notice_entry[1].decode("utf-8")):
+                    entry = OPENAL_PATCH_DIR + patch
+                    if entry not in entries:
+                        raise ValueError("{} lacks {} recorded in OpenAL-Soft-NOTICE.txt".format(path, entry))
+                    if hashlib.sha256(entries[entry][1]).hexdigest() != digest:
+                        raise ValueError("{}: {} does not match the SHA-256 in OpenAL-Soft-NOTICE.txt".format(
+                            path, entry))
         prefix = folder + "/" if folder else ""
         for entry, (info, data) in sorted(entries.items()):
             if entry in ("README.txt", "build-info.json"):
@@ -899,7 +907,7 @@ def assemble_release(args):
         raise ValueError("The components of {} differ in windows_signing: {}".format(name, ", ".join(sorted(signings))))
     signing = signings.pop()
 
-    # Both Windows clients bundle OpenAL Soft (LGPL): the release carries its exact source.
+    # The Windows client bundles OpenAL Soft (LGPL): the release carries its exact source.
     companions = []
     notices = [data.decode("utf-8") for target, (_, data) in files.items() if target.endswith("OpenAL-Soft-NOTICE.txt")]
     if notices:
