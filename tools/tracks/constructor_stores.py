@@ -16,6 +16,8 @@ import re
 import struct
 import subprocess
 
+from constructor_ranges import bounded_events
+
 
 @dataclasses.dataclass(frozen=True)
 class Value:
@@ -299,6 +301,8 @@ def memory(op):
 
 
 def width(mn):
+    if mn.startswith("set"):
+        return 1
     if mn.endswith("ll"):
         return 8
     if mn in ("movaps", "movups", "movapd", "movupd", "movdqa", "movdqu"):
@@ -340,33 +344,57 @@ def graph(insns, entry=0):
     for n in reachable:
         for t in edges[n]:
             preds[t].add(n)
-    dom = {n: ({entry} if n == entry else set(reachable)) for n in reachable}
+    # Bitsets keep the exhaustive consumer scan bounded on large methods too.
+    all_nodes = sum(1 << n for n in reachable)
+    dom = {n: (1 << entry if n == entry else all_nodes) for n in reachable}
     changed = True
     while changed:
         changed = False
         for n in sorted(reachable - {entry}):
-            value = {n} | set.intersection(*(dom[p] for p in preds[n]))
+            common = all_nodes
+            for predecessor in preds[n]:
+                common &= dom[predecessor]
+            value = (1 << n) | common
             if value != dom[n]:
                 dom[n], changed = value, True
     exits = [n for n in reachable if not edges[n]]
-    always = set.intersection(*(dom[n] for n in exits)) if exits else set()
-    # A node is cyclic if it can reach itself. Constructors are small enough
-    # that this explicit search avoids assumptions about natural-loop shape.
-    cyclic = set()
-    for n in reachable:
-        seen, todo = set(), list(edges[n])
+    always_bits = all_nodes if exits else 0
+    for n in exits:
+        always_bits &= dom[n]
+    always = {n for n in reachable if always_bits & (1 << n)}
+    # Iterative strongly connected components recognize irreducible loops as
+    # well as natural loops, without a traversal from every instruction.
+    finished, seen = [], set()
+    for start in sorted(reachable):
+        if start in seen:
+            continue
+        todo = [(start, False)]
         while todo:
-            t = todo.pop()
-            if t == n:
-                cyclic.add(n)
-                break
-            if t not in seen:
-                seen.add(t)
-                todo.extend(edges[t])
+            n, expanded = todo.pop()
+            if expanded:
+                finished.append(n)
+            elif n not in seen:
+                seen.add(n)
+                todo.append((n, True))
+                todo.extend((t, False) for t in reversed(edges[n]) if t not in seen)
+    cyclic, assigned = set(), set()
+    for start in reversed(finished):
+        if start in assigned:
+            continue
+        component, todo = set(), [start]
+        while todo:
+            n = todo.pop()
+            if n not in assigned:
+                assigned.add(n)
+                component.add(n)
+                todo.extend(preds[n] - assigned)
+        if len(component) > 1 or start in edges[start]:
+            cyclic.update(component)
     return edges, always, cyclic
 
 
-def extract(insns, image=None, factory=False, include_reads=False, argument_word=None):
+def extract(insns, image=None, factory=False, include_reads=False, argument_word=None, receiver_members=None,
+            immutable_receiver=False, audit_provenance=False, call_returns=None, receiver_arguments=None):
     """Fixed-point register/stack provenance with intersection at every CFG join."""
     if not insns:
         return []
@@ -383,6 +411,12 @@ def extract(insns, image=None, factory=False, include_reads=False, argument_word
         initial[("stack", 4)] = Value("object", 0)
         if argument_word is not None:
             initial[("stack", 8)] = Value("constant", argument_word)
+        for offset, cls in (receiver_arguments or {}).items():
+            if offset <= 4 or offset % 4:
+                raise ValueError("receiver arguments must be distinct i386 argument words after this")
+            if offset == 8 and argument_word is not None:
+                raise ValueError("argument cannot be both a constant and a receiver")
+            initial[("stack", offset)] = Value("receiver:" + cls + "@arg%x" % offset, 0)
     incoming = {0: initial}
     todo = collections.deque([0])
     instruction_addresses = {i.address for i in insns}
@@ -392,6 +426,21 @@ def extract(insns, image=None, factory=False, include_reads=False, argument_word
         i = insns[n]
         mn, ops = i.mnemonic, i.operands
         events = []
+
+        def forget_outgoing():
+            for key in list(state):
+                if isinstance(key, tuple) and key[0] == "outgoing":
+                    state.pop(key, None)
+
+        def retain_receiver(key):
+            # Optional discovery aid for C++ member consumers that reload this
+            # after passing local output buffers. Never used for default-value
+            # equality: strict extraction still invalidates all possibly aliased
+            # stack words. Saved copies of this need the same treatment as the
+            # formal argument. Explicit writes to those slots remain effective.
+            value = state.get(key)
+            return (immutable_receiver and isinstance(key, tuple) and key[0] == "stack"
+                    and value and value.kind == "object" and value.number == 0)
 
         def address(op):
             pm = memory(op)
@@ -419,20 +468,31 @@ def extract(insns, image=None, factory=False, include_reads=False, argument_word
                 if v and v.kind == "constant":
                     return Value("constant", (v.number >> (8 if op.endswith("h") else 0)) & ((1 << (8 * w)) - 1))
             a = address(op)
-            if include_reads and a and a.kind == "object":
-                events.append(dict(kind="load", address=i.address, offset=a.number,
+            if audit_provenance and a and a.kind in ("stack", "absolute"):
+                events.append(dict(kind="nonmember load", address=i.address, operand=op,
+                                   offset=None, width=w))
+            if include_reads and a and (a.kind == "object" or a.kind.startswith("receiver:")):
+                event = dict(kind="load", address=i.address, offset=a.number,
                                    width=w, value=None, value_kind="member load",
-                                   indexed=False, operand=op))
+                                   indexed=False, operand=op)
+                if a.kind.startswith("receiver:"):
+                    event["receiver_class"], event["receiver_root"] = a.kind[len("receiver:"):].rsplit("@", 1)
+                events.append(event)
             elif include_reads:
                 pm = memory(op)
                 base = state.get(pm[1]) if pm else None
-                if pm and base and base.kind in ("object", "object range"):
-                    events.append(dict(kind="load", address=i.address,
-                                       offset=base.number + pm[0] if base.kind == "object" else None,
+                if pm and base and (base.kind in ("object", "object range") or base.kind.startswith("receiver:")):
+                    event = dict(kind="load", address=i.address,
+                                       offset=base.number + pm[0] if base.kind != "object range" else None,
                                        width=w, value=None, value_kind="indexed member load",
-                                       indexed=True, operand=op))
+                                       indexed=True, operand=op)
+                    if base.kind.startswith("receiver:"):
+                        event["receiver_class"], event["receiver_root"] = base.kind[len("receiver:"):].rsplit("@", 1)
+                    events.append(event)
             if a and a.kind == "stack":
                 return state.get(("stack", a.number)) if w == 4 else None
+            if a and a.kind == "object" and w == 4 and a.number in (receiver_members or {}):
+                return Value("receiver:" + receiver_members[a.number] + "@%x" % a.number, 0)
             if a and a.kind == "absolute" and image and w:
                 v = image.constant(a.number, w)
                 if v is not None:
@@ -446,6 +506,8 @@ def extract(insns, image=None, factory=False, include_reads=False, argument_word
                 return
             if dst in REGISTERS or dst in ALIASES:
                 r = ALIASES.get(dst, dst)
+                if r == "%esp":
+                    forget_outgoing()
                 old = state.get(r)
                 for alias, full in ALIASES.items():
                     if full == r:
@@ -465,6 +527,16 @@ def extract(insns, image=None, factory=False, include_reads=False, argument_word
                 return
             a = address(dst)
             pm = memory(dst)
+            if audit_provenance and a and a.kind in ("stack", "absolute"):
+                events.append(dict(kind="nonmember store", address=i.address, operand=dst,
+                                   offset=None, width=w, destination=a.kind, destination_offset=a.number))
+            # Candidate discovery can lose ESP's frame displacement at a join
+            # after a callee-popped aggregate result. A fresh ESP-relative
+            # argument store still proves the next call's receiver. Keep this
+            # separate from strict constructor-value extraction.
+            if immutable_receiver and pm and pm[1] == "%esp" and not pm[2]:
+                key = ("outgoing", pm[0])
+                state[key] = v if w == 4 else None
             base = state.get(pm[1]) if pm else None
             indexed = bool(pm and pm[2])
             if a and a.kind == "stack":
@@ -477,6 +549,11 @@ def extract(insns, image=None, factory=False, include_reads=False, argument_word
                     state.pop(key, None)
                 else:
                     state[key] = v
+            elif base and base.kind.startswith("receiver:") and a:
+                receiver_class, receiver_root = base.kind[len("receiver:"):].rsplit("@", 1)
+                events.append(dict(kind="receiver store", address=i.address, offset=a.number, width=w,
+                                   value=None, indexed=False, receiver_class=receiver_class,
+                                   receiver_root=receiver_root, operand=dst))
             elif base and base.kind in ("object", "object range"):
                 # An indexed destination denotes a family, not one field.
                 events.append(dict(kind="store", address=i.address,
@@ -484,18 +561,38 @@ def extract(insns, image=None, factory=False, include_reads=False, argument_word
                                    value=v.number & ((1 << (8*w)) - 1) if v and v.kind == "constant" and w else None,
                                    value_kind=v.kind if v else "computed", indexed=indexed or base.kind == "object range", operand=dst))
             elif pm and pm[1] not in ("%esp", "%ebp"):
+                forget_outgoing()
                 events.append(dict(kind="unattributed store", address=i.address, offset=None, width=w,
                                    value=None, value_kind="unknown destination", indexed=indexed, operand=dst))
                 for key in list(state):
-                    if isinstance(key, tuple) and key[0] == "stack":
+                    if isinstance(key, tuple) and key[0] == "stack" and not retain_receiver(key):
                         state.pop(key, None)  # the unknown destination may alias a cached local
+
+        if include_reads:
+            # A consumer need not materialize a load in a register: comparisons,
+            # x87 arithmetic and memory read/modify/write instructions also read
+            # members. LEA and pure destinations do not read their contents.
+            read_ops = ops
+            if (mn.startswith(("lea", "fst", "fist", "fbst", "fnst", "pop", "nop", "set", "stos"))
+                    or (mn.startswith("rep") and re.search(r"\bstos[blw]\b", i.text))):
+                read_ops = ()
+            elif mn.startswith("mov"):
+                read_ops = ops[:1]
+            load_width = {"movzbl": 1, "movzwl": 2, "movsbl": 1, "movswl": 2}.get(mn, width(mn) or 4)
+            for op in read_ops:
+                if memory(op):
+                    value(op, load_width)
+            copied = re.search(r"\bmovs([blw])\b", mn + " " + i.text)
+            if copied and (mn.startswith("rep") or mn.startswith("movs")):
+                value("(%esi)", {"b": 1, "w": 2, "l": 4}[copied[1]])
 
         string_store = re.search(r"\b(stos|movs)([blw])\b", mn + " " + i.text)
         if string_store and (mn.startswith("rep") or mn.startswith("stos")):
+            forget_outgoing()
             base = state.get("%edi")
             if base and base.kind == "stack":
                 for key in list(state):
-                    if isinstance(key, tuple) and key[0] == "stack":
+                    if isinstance(key, tuple) and key[0] == "stack" and not retain_receiver(key):
                         state.pop(key, None)
             if base and base.kind in ("object", "object range"):
                 w = {"b": 1, "w": 2, "l": 4}[string_store[2]]
@@ -515,8 +612,18 @@ def extract(insns, image=None, factory=False, include_reads=False, argument_word
             tail = mn in ("jmp", "jmpl")
             sp = state.get("%esp")
             receiver = state.get(("stack", sp.number + (4 if tail else 0))) if sp and sp.kind == "stack" else None
+            if immutable_receiver and receiver is None:
+                receiver = state.get(("outgoing", 4 if tail else 0))
+            if receiver and receiver.kind.startswith("receiver:"):
+                receiver_class, receiver_root = receiver.kind[len("receiver:"):].rsplit("@", 1)
+                events.append(dict(kind="receiver call", address=i.address, offset=receiver.number,
+                                   target=i.target, receiver_class=receiver_class, receiver_root=receiver_root,
+                                   callee=(image.name(i.target) or i.text) if image and i.target is not None else i.text))
             if receiver and receiver.kind in ("object", "object range"):
-                argument = state.get(("stack", sp.number + (8 if tail else 4)))
+                argument = (state.get(("stack", sp.number + (8 if tail else 4)))
+                            if sp and sp.kind == "stack" else None)
+                if immutable_receiver and argument is None:
+                    argument = state.get(("outgoing", 8 if tail else 4))
                 events.append(dict(kind="tail call" if tail else "call", address=i.address,
                                    offset=receiver.number if receiver.kind == "object" else None, target=i.target,
                                    argument_word=argument.number if argument and argument.kind == "constant" else None,
@@ -527,8 +634,9 @@ def extract(insns, image=None, factory=False, include_reads=False, argument_word
             # by address. Never reuse a cached output-buffer value as a literal.
             escaped_stack = any(isinstance(key, tuple) and v is not None and v.kind == "stack"
                                 for key, v in state.items())
+            forget_outgoing()
             for key in list(state):
-                if isinstance(key, tuple) and key[0] == "stack" and (key[1] != 4 or escaped_stack):
+                if isinstance(key, tuple) and key[0] == "stack" and (key[1] != 4 or escaped_stack) and not retain_receiver(key):
                     state.pop(key, None)
             for r in ("%eax", "%ecx", "%edx"):
                 write(r, None, 4)
@@ -539,13 +647,17 @@ def extract(insns, image=None, factory=False, include_reads=False, argument_word
                     state.pop(key, None)
             if n == allocation:
                 state["%eax"] = Value("object", 0)
+            elif i.target in (call_returns or {}):
+                state["%eax"] = Value("constant", call_returns[i.target])
         elif mn == "pushl" and ops:
             v, sp = value(ops[0]), state.get("%esp")
+            forget_outgoing()
             if sp:
                 state["%esp"] = Value("stack", sp.number - 4)
                 write("(%esp)", v, 4)
         elif mn == "popl" and ops:
             v, sp = value("(%esp)"), state.get("%esp")
+            forget_outgoing()
             write(ops[0], v, 4)
             if sp:
                 state["%esp"] = Value("stack", sp.number + 4)
@@ -569,7 +681,7 @@ def extract(insns, image=None, factory=False, include_reads=False, argument_word
             old = value(dst)
             delta = value(ops[0]) if len(ops) == 2 else Value("constant", 1)
             v = None
-            if old and old.kind in ("object", "object range", "stack") and delta and delta.kind == "constant":
+            if old and (old.kind in ("object", "object range", "stack") or old.kind.startswith("receiver:")) and delta and delta.kind == "constant":
                 v = Value(old.kind, old.number + delta.number * (-1 if mn in ("subl", "decl") else 1))
             write(dst, v, 4)
         elif mn in ("flds", "fldl", "fldz", "fld1"):
@@ -626,6 +738,10 @@ def extract(insns, image=None, factory=False, include_reads=False, argument_word
             # Other ALU operations have a computed result, including memory RMW.
             if ops[-1] in REGISTERS or ops[-1] in ALIASES or ops[-1] in VECTOR_REGISTERS or memory(ops[-1]):
                 write(ops[-1], None, width(mn))
+        if audit_provenance and mn.startswith("ret"):
+            result = state.get("%eax")
+            events.append(dict(kind="return constant", address=i.address, offset=None,
+                               value=result.number if result and result.kind == "constant" else None))
         for event in events:
             event.update(conditional=n not in always or bool(string_store and mn.startswith("rep")),
                          loop=n in cyclic or bool(string_store and mn.startswith("rep")))
@@ -656,11 +772,18 @@ def extract(insns, image=None, factory=False, include_reads=False, argument_word
             if new != old:
                 incoming[t] = new
                 todo.append(t)
-    return [event for n in sorted(incoming) for event in step(n, incoming[n], True)[1]]
+    result = []
+    for n in sorted(incoming):
+        emitted = []
+        for event in step(n, incoming[n], True)[1]:
+            if event not in emitted:
+                emitted.append(event)
+                result.append(event)
+    return result
 
 
 def constructor(image, address, factory=False):
-    result = extract(image.instructions(address), image, factory=factory)
+    result = bounded_events(image, address, extract(image.instructions(address), image, factory=factory))
     expanded = []
     for call in result:
         expanded.append(call)
