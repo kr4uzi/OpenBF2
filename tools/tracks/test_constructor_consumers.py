@@ -252,6 +252,45 @@ class ConsumersTest(unittest.TestCase):
         self.assertTrue(self.kinds(result, "reader before write"))
         self.assertFalse(self.kinds(result, "reader after write"))
 
+    def test_distinct_template_roots_passed_to_callee_do_not_share_writes(self):
+        image = FixtureImage({0x200: """200: movl 4(%esp), %eax
+204: movl 8(%esp), %edx
+208: movl $0, 0x20(%eax)
+20c: movl 0x20(%edx), %eax
+210: retl"""})
+        result = self.analyze("""100: movl 4(%esp), %ebx
+104: subl $8, %esp
+108: movl 0x10(%ebx), %eax
+10c: movl 0x14(%ebx), %edx
+110: movl %eax, (%esp)
+114: movl %edx, 4(%esp)
+118: calll 0x200
+11c: addl $8, %esp
+120: retl""", image, own=False, receiver_members={0x10: "C", 0x14: "C"})
+        self.assertEqual(result.verdict(), "reader before any write")
+        self.assertEqual([f.site for f in self.kinds(result, "reader before write")], [0x20c])
+        self.assertFalse(self.kinds(result, "reader after write"))
+        self.assertIn("covering-write candidates none", self.kinds(result, "reader before write")[0].detail)
+
+    def test_same_template_root_passed_twice_to_callee_shares_write(self):
+        image = FixtureImage({0x200: """200: movl 4(%esp), %eax
+204: movl 8(%esp), %edx
+208: movl $0, 0x20(%eax)
+20c: movl 0x20(%edx), %eax
+210: retl"""})
+        result = self.analyze("""100: movl 4(%esp), %ebx
+104: subl $8, %esp
+108: movl 0x10(%ebx), %eax
+10c: movl %eax, (%esp)
+110: movl %eax, 4(%esp)
+114: calll 0x200
+118: addl $8, %esp
+11c: retl""", image, own=False, receiver_members={0x10: "C"})
+        self.assertEqual(result.verdict(), "readers only after a write")
+        self.assertEqual([f.site for f in self.kinds(result, "reader after write")], [0x20c])
+        self.assertFalse(self.kinds(result, "reader before write"))
+        self.assertIn("covering-write candidates 0x208", self.kinds(result, "reader after write")[0].detail)
+
     def test_second_callee_level_refuses(self):
         image = FixtureImage({0x200: "200: movl 4(%esp), %eax\n204: movl %eax, (%esp)\n208: calll 0x300\n20c: retl"})
         result = self.analyze("100: movl 4(%esp), %ebx\n104: movl %ebx, (%esp)\n108: calll 0x200\n10c: retl", image)

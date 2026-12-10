@@ -6838,6 +6838,7 @@ dd591a3584246cf5;e68955ce0bb2d0ef;edcd5b9ca0f33792,bf2,obligation,,,"whole-image
 399f79e85c1d9fc6;65eac157ff7170b8;66825feb0a067fc6;ffb735c460f1ac8d,bf2,obligation,0x0807c4c0,0x0807c73d,read receiver/width unresolved: 0x30(%eax)
 399f79e85c1d9fc6;65eac157ff7170b8;66825feb0a067fc6;ffb735c460f1ac8d,bf2,obligation,0x0807c4c0,0x0807c740,read receiver/width unresolved: 0x3c(%eax)
 327d97bc9e1679fb;3e9ca5d87b1491b5;5003975c919558f2;5acd8f47046260b1;ca01ee44801e9076;dcecd783c0765ca8;de91006c5e391657,bf2,obligation,0x080863c0,0x080863c4,unresolved dispatch or tail consumer: 0x8086420 <_ZN4dice3hfe15FireButtonState5resetEv>
+327d97bc9e1679fb;3e9ca5d87b1491b5;5003975c919558f2;5acd8f47046260b1;ca01ee44801e9076;dcecd783c0765ca8;de91006c5e391657,bf2,obligation,0x080863d0,0x080863e2,indexed/unbounded receiver read: (%edx)
 327d97bc9e1679fb;3e9ca5d87b1491b5;5003975c919558f2;5acd8f47046260b1;ca01ee44801e9076;dcecd783c0765ca8;de91006c5e391657,bf2,obligation,0x08086420,0x0808642d,object/member pointer returned; caller attribution required
 399f79e85c1d9fc6;65eac157ff7170b8;66825feb0a067fc6;ffb735c460f1ac8d,bf2,obligation,0x08087750,0x0808776a,read receiver/width unresolved: (%edx)
 399f79e85c1d9fc6;65eac157ff7170b8;66825feb0a067fc6;ffb735c460f1ac8d,bf2,obligation,0x08087750,0x08087775,pointer follow depth exhausted: *0x100(%eax)

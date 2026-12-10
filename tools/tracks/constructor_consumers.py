@@ -333,7 +333,9 @@ class ConsumerAnalyzer:
                                        "callee-popped argument words are not modeled in caller provenance: " + callee_name)
                         seed = {("stack", 4): None, "%ecx": None}
                         for off, ptr in pointers.items():
-                            seed["%ecx" if off == -4 else ("stack", off + 4)] = Value("object", ptr.number)
+                            # Keep receiver roots: equal offsets on distinct
+                            # objects cannot establish a covering write.
+                            seed["%ecx" if off == -4 else ("stack", off + 4)] = ptr
                         result.merge(self.function(child, region, entry_state=seed, depth=0))
                     else:
                         result.add("obligation", function, site, "callee instructions unavailable: " + callee_name)
