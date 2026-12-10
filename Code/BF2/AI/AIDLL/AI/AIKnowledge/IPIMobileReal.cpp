@@ -57,10 +57,18 @@ const Vec3& IPIMobileReal::getRotationalSpeed()
     return m_information->getAIObject()->getMobile()->getRotationalSpeed();
 }
 
-float IPIMobileReal::getSpeedMagnitude()
+CoordinateScalar IPIMobileReal::getSpeedMagnitude()
 {
     const Vec3& speed = getSpeed();
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 002EFAAF..002EFAD7: the successful FSQRT is returned without a store.
+    using bf2x87::wide;
+    return static_cast<CoordinateScalar>(bf2x87::rootFloat(
+        (wide(speed.y) * wide(speed.y) + wide(speed.x) * wide(speed.x))
+        + wide(speed.z) * wide(speed.z)));
+#else
     return std::sqrt(speed.x * speed.x + speed.y * speed.y + speed.z * speed.z);
+#endif
 }
 
 float IPIMobileReal::getSoundSphereRadius() const

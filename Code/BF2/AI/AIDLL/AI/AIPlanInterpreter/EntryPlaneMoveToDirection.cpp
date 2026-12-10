@@ -2,6 +2,7 @@
 
 // static init: ELF 0x2C2950 (__tcf_0 0x2C29B0, _GLOBAL__I 0x2C29E0): <iostream>'s Init object only.
 #include <iostream>
+#include "../../../../Platform/X87Compat.h"
 
 #include "EntryPlaneMoveToDirection.h"
 
@@ -94,6 +95,9 @@ bool EntryPlaneMoveToDirection::execute(BotScript* script, Bot* bot, bool& ok, b
     const float pi = 3.1415927f;
     const float halfPi = 1.5707964f;
     const float twoPi = 6.2831855f;
+#if DEDICATED && !defined(_MSC_VER)
+    using namespace bf2x87;
+#endif
     // [INFERRED] inline comparison shapes. The cosine clamp maps unordered input to -1.
     const auto clampUnit = [](float value) {
         return -1.0f > value ? -1.0f : (value > 1.0f ? 1.0f : value);
@@ -119,10 +123,29 @@ bool EntryPlaneMoveToDirection::execute(BotScript* script, Bot* bot, bool& ok, b
     }
     else
     {
-        float theta = std::acos(clampUnit(clampUnit(std::fabs(centreDifference.y) / centreDistance)));
+        float theta =
+#if DEDICATED && !defined(_MSC_VER)
+bf2x87::libAcosfStored
+#else
+std::acos
+#endif
+(clampUnit(clampUnit(std::fabs(centreDifference.y) / centreDistance)));
         if (centreDifference.x < 0.0f)
             theta = twoPi - theta;
-        float normalTheta = std::acos(clampUnit(clampUnit(normal.y)));
+#if DEDICATED && !defined(_MSC_VER)
+        // ELF 002C2385..002C23FE: normal azimuth, wrap and comparison
+        // consume the live result. The first azimuth has already spilled.
+        Real normalTheta = libAcosf(clampUnit(clampUnit(normal.y)));
+        if (normal.x < 0.0f) normalTheta = sub(wide(twoPi), normalTheta);
+        Real difference = sub(wide(theta), normalTheta);
+        if (quietGreater(wide(0), difference)) difference = -difference;
+        if (quietGreater(difference, wide(pi))) difference = sub(wide(twoPi), difference);
+        else if (quietGreater(wide(0), difference)) difference = add(difference, wide(twoPi));
+        if (moveTo->m_state == 1 || quietGreater(wide(0.18325958f), difference))
+#else
+        float normalTheta =
+std::acos
+(clampUnit(clampUnit(normal.y)));
         if (normal.x < 0.0f)
             normalTheta = twoPi - normalTheta;
         float difference = theta - normalTheta;
@@ -133,16 +156,37 @@ bool EntryPlaneMoveToDirection::execute(BotScript* script, Bot* bot, bool& ok, b
         else if (difference < 0.0f)
             difference += twoPi;
         if (moveTo->m_state == 1 || 0.18325958f > difference)
+#endif
         {
-            const float sine = std::sin(theta);
+#if DEDICATED && !defined(_MSC_VER)
+            // ELF 002C241B..002C24AE: X spills before COSF. Z's scratch
+            // store does not pop it before subtracting the current position.
+            const float turnX = store(sub(wide(targetCentre.x), mul(libSinf(theta), wide(radius))));
+            const Real turnZ = sub(wide(targetCentre.y), mul(wide(radius), libCosf(theta)));
+            (void)store(turnZ);
+            direction = {store(sub(wide(turnX), wide(position.x))),
+                store(sub(wide(point.y), wide(position.y))), store(sub(turnZ, wide(position.z)))};
+#else
+            const float sine =
+std::sin
+(theta);
             const Vec3 turnPoint = {targetCentre.x - sine * radius, point.y,
-                                    targetCentre.y - radius * std::cos(theta)};
+                                    targetCentre.y - radius *
+std::cos
+(theta)};
             direction = {turnPoint.x - position.x, turnPoint.y - position.y, turnPoint.z - position.z};
+#endif
             Vec2 direction2;
             vec3ToVec2XZ(direction, direction2);
             vehiclecontrol::normalizeVec2(direction2);
             const float dot = normal.x * direction2.x + direction2.y * normal.y;
-            yawTarget = std::acos(clampCos(dot)) - halfPi;
+            yawTarget =
+#if DEDICATED && !defined(_MSC_VER)
+                store(sub(libAcosf(clampCos(dot)), wide(halfPi)));
+#else
+std::acos
+(clampCos(dot)) - halfPi;
+#endif
             vehiclecontrol::normalizeVec3(direction);
             moveTo->m_state = 1;
         }
@@ -153,14 +197,47 @@ bool EntryPlaneMoveToDirection::execute(BotScript* script, Bot* bot, bool& ok, b
         }
     }
     vehiclecontrol::normalizeVec3(direction);
-    float rollTarget = -(std::acos(clampCos(right.y)) - halfPi);
-    const float yawChange = std::acos(clampCos(right.x * moveTo->m_forward.x + right.y * moveTo->m_forward.y + right.z * moveTo->m_forward.z)) - halfPi;
-    const float rollChange = rollTarget + (std::acos(clampCos(right.y)) - halfPi);
-    const float pitchChange = std::acos(clampCos(up.x * moveTo->m_forward.x + up.y * moveTo->m_forward.y + up.z * moveTo->m_forward.z)) - halfPi;
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 002C1A0B..002C1B61: subtractions precede the float stores;
+    // rollChange also adds the stored current roll before spilling.
+    float rollTarget = -store(sub(libAcosf(clampCos(right.y)), wide(halfPi)));
+#else
+    float rollTarget = -(
+std::acos
+(clampCos(right.y)) - halfPi);
+#endif
+    const float yawChange =
+#if DEDICATED && !defined(_MSC_VER)
+        store(sub(libAcosf(clampCos(right.x * moveTo->m_forward.x + right.y * moveTo->m_forward.y + right.z * moveTo->m_forward.z)), wide(halfPi)));
+#else
+std::acos
+(clampCos(right.x * moveTo->m_forward.x + right.y * moveTo->m_forward.y + right.z * moveTo->m_forward.z)) - halfPi;
+#endif
+    const float rollChange =
+#if DEDICATED && !defined(_MSC_VER)
+        store(add(wide(rollTarget), sub(libAcosf(clampCos(right.y)), wide(halfPi))));
+#else
+        rollTarget + (
+std::acos
+(clampCos(right.y)) - halfPi);
+#endif
+    const float pitchChange =
+#if DEDICATED && !defined(_MSC_VER)
+        store(sub(libAcosf(clampCos(up.x * moveTo->m_forward.x + up.y * moveTo->m_forward.y + up.z * moveTo->m_forward.z)), wide(halfPi)));
+#else
+std::acos
+(clampCos(up.x * moveTo->m_forward.x + up.y * moveTo->m_forward.y + up.z * moveTo->m_forward.z)) - halfPi;
+#endif
     const Vec3 localUp = {transpose.m[0] * 0.0f + transpose.m[4] + transpose.m[8] * 0.0f,
                           transpose.m[1] * 0.0f + transpose.m[5] + transpose.m[9] * 0.0f,
                           transpose.m[2] * 0.0f + transpose.m[6] + transpose.m[10] * 0.0f};
-    const float currentPitch = std::asin(clampUnit(localUp.z));
+    const float currentPitch =
+#if DEDICATED && !defined(_MSC_VER)
+bf2x87::libAsinfStored
+#else
+std::asin
+#endif
+(clampUnit(localUp.z));
     float pitchTarget;
     const auto dot = [](const Vec3& a, const Vec3& b) {
         return a.x * b.x + a.y * b.y + a.z * b.z;
@@ -169,37 +246,97 @@ bool EntryPlaneMoveToDirection::execute(BotScript* script, Bot* bot, bool& ok, b
     {
         pitchTarget = -(0.43633232f - currentPitch);
         yawTarget = 0.0f;
-        pitchTarget /= 1.0001f - std::sin(rollTarget);
+#if DEDICATED && !defined(_MSC_VER)
+        // ELF 002C21D9..002C21EA: subtract and divide before the store.
+        pitchTarget = store(div(wide(pitchTarget), sub(wide(1.0001f), libSinf(rollTarget))));
+#else
+        pitchTarget /= 1.0001f -
+std::sin
+(rollTarget);
+#endif
     }
     else if (!(0.08726646f > std::fabs(yawTarget)))
     {
         if (!(0.21816616f > std::fabs(yawTarget)))
         {
-            const float angle = std::atan(dot(direction, right));
+#if DEDICATED && !defined(_MSC_VER)
+            // ELF 002C212F..002C20CC: ATANF is divided by the live absolute
+            // up dot, scaled and added to the stored roll before spilling.
+            const Real angle = libAtanf(dot(direction, right));
+            yawTarget = 0.0f;
+            pitchTarget = -halfPi;
+            Real upDot = add(add(mul(wide(direction.y), wide(up.y)), mul(wide(direction.x), wide(up.x))),
+                mul(wide(direction.z), wide(up.z)));
+            if (quietGreater(wide(0), upDot)) upDot = -upDot;
+            rollTarget = store(add(mul(div(angle, upDot), wide(0.9f)), mul(wide(0.1f), wide(rollTarget))));
+#else
+            const float angle =
+std::atan
+(dot(direction, right));
             yawTarget = 0.0f;
             pitchTarget = -halfPi;
             const float upDot = dot(up, direction);
             const float absoluteUpDot = upDot < 0.0f ? -upDot : upDot;
             rollTarget = (angle / absoluteUpDot) * 0.9f + 0.1f * rollTarget;
+#endif
         }
         else
         {
-            const float angle = std::acos(clampCos(dot(direction, up))) - halfPi;
-            pitchTarget = -(0.43633232f - currentPitch) / (1.0001f - std::sin(rollTarget));
+            const float angle =
+#if DEDICATED && !defined(_MSC_VER)
+                store(sub(libAcosf(clampCos(dot(direction, up))), wide(halfPi)));
+#else
+std::acos
+(clampCos(dot(direction, up))) - halfPi;
+#endif
+#if DEDICATED && !defined(_MSC_VER)
+            // ELF 002C202D..002C2064: the numerator is a stored float; the
+            // denominator and selected quotient remain live until the store.
+            const float numerator = -(0.43633232f - currentPitch);
+            const Real pitch = div(wide(numerator), sub(wide(1.0001f), libSinf(rollTarget)));
+            pitchTarget = store(quietGreater(pitch, wide(angle)) ? pitch : wide(angle));
+            const Real rightAngle = sub(libAcosf(clampCos(dot(direction, right))), wide(halfPi));
+            rollTarget = store(add(mul(wide(rollTarget), wide(0.9f)), mul(rightAngle, wide(-0.1f))));
+#else
+            pitchTarget = -(0.43633232f - currentPitch) / (1.0001f -
+std::sin
+(rollTarget));
             pitchTarget = pitchTarget > angle ? pitchTarget : angle;
-            const float rightAngle = std::acos(clampCos(dot(direction, right))) - halfPi;
+            const float rightAngle =
+std::acos
+(clampCos(dot(direction, right))) - halfPi;
             rollTarget = rightAngle * -0.1f + rollTarget * 0.9f;
+#endif
         }
     }
     else
     {
         const float absoluteZ = direction.z < 0.0f ? -direction.z : direction.z;
-        const float targetPitch = std::atan(direction.y / absoluteZ);
+        const float targetPitch =
+#if DEDICATED && !defined(_MSC_VER)
+bf2x87::libAtanfStored
+#else
+std::atan
+#endif
+(direction.y / absoluteZ);
         const float forwardAbsoluteZ = forward.z < 0.0f ? -forward.z : forward.z;
-        const float facingPitch = std::atan(forward.y / forwardAbsoluteZ);
+#if DEDICATED && !defined(_MSC_VER)
+        // ELF 002C1C9E..002C1CBC: subtract the live second ATANF from the
+        // stored first sample before the pitch-difference store.
+        const float pitchDifference = store(sub(wide(targetPitch), libAtanf(forward.y / forwardAbsoluteZ)));
+        const float climb = 0.43633232f - currentPitch;
+        const Real pitchLimit = add(mul(mul(sub(wide(1), libCosf(std::fabs(rollTarget))), wide(1.2f)), wide(halfPi)), wide(climb));
+        pitchTarget = -store(quietGreater(pitchLimit, wide(pitchDifference)) ? wide(pitchDifference) : pitchLimit);
+#else
+        const float facingPitch =
+std::atan
+(forward.y / forwardAbsoluteZ);
         const float pitchDifference = targetPitch - facingPitch;
-        const float pitchLimit = (1.0f - std::cos(std::fabs(rollTarget))) * 1.2f * halfPi + (0.43633232f - currentPitch);
+        const float pitchLimit = (1.0f -
+std::cos
+(std::fabs(rollTarget))) * 1.2f * halfPi + (0.43633232f - currentPitch);
         pitchTarget = -(pitchLimit > pitchDifference ? pitchDifference : pitchLimit);
+#endif
         const float rollSign = rollTarget > 0.0f ? 1.0f : (rollTarget < 0.0f ? -1.0f : 0.0f);
         rollTarget = rollSign * rollTarget * rollTarget;
         const float yawSign = yawTarget > 0.0f ? 1.0f : (yawTarget < 0.0f ? -1.0f : 0.0f);

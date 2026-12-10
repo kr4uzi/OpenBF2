@@ -2,6 +2,7 @@
 
 // static init: ELF 0x2C89C0 (__tcf_0 0x2C8A20, _GLOBAL__I 0x2C8A50): <iostream>'s Init object only.
 #include <iostream>
+#include "../../../../Platform/X87Compat.h"
 
 #include "EntryTurnToMedium.h"
 
@@ -93,7 +94,24 @@ bool EntryTurnToMedium::execute(BotScript* script, Bot* bot, bool& ok, bool& don
     else if (dot > 1.0f)
         dot = 1.0f;
     const float halfPi = 1.570796371f;
-    float angle = acosf(dot) - halfPi;
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 002C8228..002C829F: both clamps and the rear-quadrant addition
+    // precede the first angle store; the magnitude test uses that float copy.
+    using namespace bf2x87;
+    Real liveAngle = sub(libAcosf(dot), wide(halfPi));
+    if (quietGreater(wide(-halfPi), liveAngle)) liveAngle = wide(-halfPi);
+    else if (quietGreater(liveAngle, wide(halfPi))) liveAngle = wide(halfPi);
+    if (forward2.x * direction.x + forward2.y * direction.y < 0.0f)
+    {
+        const Real sign = quietGreater(liveAngle, wide(0)) ? wide(1)
+            : (quietGreater(wide(0), liveAngle) ? wide(-1) : wide(0));
+        liveAngle = add(liveAngle, mul(sign, wide(halfPi)));
+    }
+    const float angle = store(liveAngle);
+#else
+    float angle =
+acosf
+(dot) - halfPi;
     if (angle < -halfPi)
         angle = -halfPi;
     else if (angle > halfPi)
@@ -103,6 +121,7 @@ bool EntryTurnToMedium::execute(BotScript* script, Bot* bot, bool& ok, bool& don
         const float sign = angle > 0.0f ? 1.0f : (0.0f > angle ? -1.0f : 0.0f);
         angle = angle + sign * halfPi;
     }
+#endif
     const float magnitude = std::fabs(angle);
     if (magnitude > turn->m_turnSpeed)
     {

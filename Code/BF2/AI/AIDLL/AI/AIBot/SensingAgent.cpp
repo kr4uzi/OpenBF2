@@ -1,6 +1,7 @@
 // [RETIRE-WHEN: aidll-02-skeleton] Complete and validate the remaining SensingAgent operations.
 
 #include "SensingAgent.h"
+#include "../../../../Platform/X87Compat.h"
 
 // <iostream>'s ios_base::Init object is this TU's static initialisation and teardown (ELF
 // 0x1BF770, __tcf_0 0x1BF7D0, _GLOBAL__I 0x1BF800).
@@ -355,7 +356,12 @@ Vec3 cameraForward(BotMain* bot, Information* equipment)
 
 // The angle between `direction` and the quadrant's unit direction (dot clamped to [-1, 1]);
 // isForward / isBehind share it.
+#if DEDICATED && !defined(_MSC_VER)
+// ELF 001BD300..001BD311 / 001BD3F0..001BD401: inlined at the live comparisons.
+bf2x87::Real angleToQuadrant(const SensingAgent* agent, int quadrant, const Vec2& direction)
+#else
 float angleToQuadrant(const SensingAgent* agent, int quadrant, const Vec2& direction)
+#endif
 {
     Vec2 q;
     q.x = 0.0f;
@@ -366,7 +372,13 @@ float angleToQuadrant(const SensingAgent* agent, int quadrant, const Vec2& direc
         dot = -1.0f;
     else if (dot > 1.0f)
         dot = 1.0f;
-    return std::acos(dot);
+    return
+#if DEDICATED && !defined(_MSC_VER)
+bf2x87::libAcosf
+#else
+std::acos
+#endif
+(dot);
 }
 
 // AIRandom::nextFloat inline with a range: (hi - lo) * r + lo (calculateCurrentPeriod 0x1BE31F).
@@ -793,7 +805,13 @@ bool SensingAgent::withinCamView(const Vec2& direction) const
         dot = -1.0f;
     else if (dot > 1.0f)
         dot = 1.0f;
-    const float angle = std::acos(dot);
+    const float angle =
+#if DEDICATED && !defined(_MSC_VER)
+bf2x87::libAcosfStored
+#else
+std::acos
+#endif
+(dot);
     const Vec3& maxRotation = control->getCameraRelativeMaxRotation();
     const Vec3& minRotation = control->getCameraRelativeMinRotation();
     if (maxRotation.x == 0.0f && minRotation.x == 0.0f)

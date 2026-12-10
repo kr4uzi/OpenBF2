@@ -1,6 +1,7 @@
 // Rotational-bundle defaults, initialization, and script serialization.
 
 #include "RotationalBundleTemplate.h"
+#include "../../Physics/RotationSerializationArithmetic.h"
 #include "../../IO/Stream/IStream.h"
 #include <sstream>
 #include <cmath>
@@ -114,14 +115,31 @@ bool RotationalBundleTemplate::makeScript(io::IStream* stream)
     if (m_useDeAcceleration) out << "ObjectTemplate.setUseDeAcceleration " << m_useDeAcceleration << std::endl;
     if (m_automaticYawStabilization) out << "ObjectTemplate.automaticYawStabilization " << m_automaticYawStabilization << std::endl;
     if (m_automaticPitchStabilization) out << "ObjectTemplate.automaticPitchStabilization " << m_automaticPitchStabilization << std::endl;
-    if (std::fabs(m_lesserYawAtSpeed) > epsilon) out << "ObjectTemplate.setLesserYawAtSpeed " << m_lesserYawAtSpeed << std::endl;
+#if DEDICATED && !defined(_MSC_VER)
+    if (rotation_serialization_arithmetic::scalar(m_lesserYawAtSpeed))
+#else
+    if (std::fabs(m_lesserYawAtSpeed) > epsilon)
+#endif
+        out << "ObjectTemplate.setLesserYawAtSpeed " << m_lesserYawAtSpeed << std::endl;
     if (m_rememberExcessInput) out << "ObjectTemplate.rememberExcessInput " << m_rememberExcessInput << std::endl;
     if (m_startAutoRotateOnEnter) out << "ObjectTemplate.startAutoRotateOnEnter 1" << std::endl;
+#if DEDICATED && !defined(_MSC_VER)
+    if (rotation_serialization_arithmetic::pair(m_regulateYaw.x,m_regulateYaw.y))
+#else
     if (std::fabs(static_cast<double>(m_regulateYaw.y)) + std::fabs(static_cast<double>(m_regulateYaw.x)) > epsilon)
+#endif
         out << "ObjectTemplate.regulateYaw " << m_regulateYaw.x << '/' << m_regulateYaw.y << std::endl;
+#if DEDICATED && !defined(_MSC_VER)
+    if (rotation_serialization_arithmetic::pair(m_regulatePitch.x,m_regulatePitch.y))
+#else
     if (std::fabs(static_cast<double>(m_regulatePitch.y)) + std::fabs(static_cast<double>(m_regulatePitch.x)) > epsilon)
+#endif
         out << "ObjectTemplate.regulatePitch " << m_regulatePitch.x << '/' << m_regulatePitch.y << std::endl;
+#if DEDICATED && !defined(_MSC_VER)
+    if (rotation_serialization_arithmetic::pair(m_regulateRoll.x,m_regulateRoll.y))
+#else
     if (std::fabs(static_cast<double>(m_regulateRoll.y)) + std::fabs(static_cast<double>(m_regulateRoll.x)) > epsilon)
+#endif
         out << "ObjectTemplate.regulateRoll " << m_regulateRoll.x << '/' << m_regulateRoll.y << std::endl;
     if (m_restoreRotationOnExit) out << "ObjectTemplate.restoreRotationOnExit " << m_restoreRotationOnExit << std::endl;
     const std::string text = out.str();

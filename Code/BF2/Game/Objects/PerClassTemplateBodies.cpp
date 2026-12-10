@@ -2,6 +2,7 @@
 // SimpleObjectTemplate leaves test class ids directly; BundleTemplate leaves delegate ancestor lookup.
 
 #include "AnimatedBundleTemplate.h"
+#include "../../Platform/X87Compat.h"
 #include "Game/AnimatedBundle.h"                 // AnimatedBundleTemplate::createObject's product
 #include "AntennaObjectTemplate.h"
 #include "Game/AntennaObject.h"                 // AntennaObjectTemplate::createObject's product
@@ -540,7 +541,13 @@ TargetObjectTemplate::TargetObjectTemplate()
 void TargetObjectTemplate::setTimeToLive(float seconds)
 {
     timeToLive = seconds;
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 081C0F85..081C0FA4: extended product, truncate to int64, increment its low word.
+    const auto ticks = bf2x87::toInt64Truncate(bf2x87::mul(bf2x87::wide(seconds), bf2x87::wide(30.0f)));
+    timeToLiveTicks = bf2x87::lowWord(static_cast<std::uint32_t>(ticks) + 1u);
+#else
     timeToLiveTicks = static_cast<int>(seconds * 30.0f) + 1;   // truncating conversion, then +1
+#endif
 }
 
 TargetObjectTemplate::~TargetObjectTemplate() {}

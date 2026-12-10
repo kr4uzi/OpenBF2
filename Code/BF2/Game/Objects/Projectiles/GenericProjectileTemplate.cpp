@@ -4,6 +4,7 @@
 // construction/cache surface is recovered and the factory product is real.
 
 #include "GenericProjectileTemplate.h"
+#include "../TickConversion.h"
 #include "../../../IO/Stream/IStream.h"
 #include <sstream>
 
@@ -279,8 +280,9 @@ IObjectTemplate* GenericProjectileTemplate::getWaterTracerTemplate() const
 // timestep; the truncation (not rounding) is the ELF's cvttss2si.
 void GenericProjectileTemplate::setArmingDelay(float seconds)
 {
+    // ELF 0x08285f10: FISTPLL truncates the live product.
     m_armingDelay = seconds;
-    m_armingDelayTicks = int(seconds * 30.0f);
+    m_armingDelayTicks = tick_conversion::unspilled(seconds);
 }
 
 // the one console getter (minDamage): -1.0f means "unset, use the +0x1DC value".

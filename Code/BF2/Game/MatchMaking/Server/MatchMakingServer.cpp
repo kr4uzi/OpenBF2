@@ -51,6 +51,11 @@ void refresh_cb_(int /*gameId*/, int localId, int authenticated, char* errmsg, v
     a->m_statusCallback(localId, mapGcdResult(authenticated, errmsg), a->m_gameServer);
 }
 
+// ELF 0x080BDFA0 / 0x080BDFB0 / 0x080BDFC0: vptr restoration, then delete for D0.
+// [INFERRED] Split placement here; ELF FILE Authenticator.cpp follows ServerSettings.cpp
+// and precedes GameSpyBackend.cpp.
+Authenticator::~Authenticator() {}
+
 // GameSpyCDKeyAuthenticator
 GameSpyCDKeyAuthenticator::GameSpyCDKeyAuthenticator(bool internetServer)
     : m_statusCallback(0)

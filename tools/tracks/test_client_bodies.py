@@ -204,6 +204,20 @@ BF2_BIND(binding)
         rows, _ = self.generate()
         self.assertEqual([r["body"] for r in rows[:5]], ["done", "chosen", "stop", "done", ""])
 
+    def test_console_owner_rejects_numbered_class_from_another_tu(self):
+        symbol = "dice::(anonymous namespace)::ConsoleClass147::executeObjectMethod()"
+        self.server = [dict(symbol=symbol, file="Code/BF2/Other.cpp", status="done", evidence="")]
+        write_csv(self.directory / "names.csv", ["image", "address", "symbol"],
+                  [dict(image="BF2.exe", address=r["address"], symbol=symbol) for r in self.rows[:2]])
+        claims = {int(self.rows[0]["address"], 16): [("done", "Code/BF2/Heightmap.cpp", "heightmap.run")],
+                  int(self.rows[1]["address"], 16): [("done", "Code/BF2/Other.cpp", "other.run")]}
+        with mock.patch.object(bodies.console, "source_claims", return_value=(claims, [], [])):
+            rows, _ = self.generate()
+        self.assertEqual((rows[0]["evidence"], rows[0]["file"]),
+                         ("console-source", "Code/BF2/Heightmap.cpp"))
+        self.assertEqual((rows[1]["evidence"], rows[1]["file"]),
+                         ("name-map", "Code/BF2/Other.cpp"))
+
     def test_precedence_and_conflicts_are_reported(self):
         self.rows[0].update(symbol="f()", kind="lib", server="0x00501000")
         self.server = [dict(symbol="f()", file="Code/BF2/F.cpp", status="chosen", evidence="")]

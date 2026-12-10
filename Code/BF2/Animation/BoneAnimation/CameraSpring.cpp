@@ -1,6 +1,7 @@
 // Camera-spring configuration, merging, and serialization.
 
 #include "CameraSpring.h"
+#include "../../Game/Objects/ObjectTickArithmetic.h"
 #include <cmath>
 #include <cfloat>
 #include <sstream>
@@ -41,7 +42,11 @@ void CameraSpring::merge(const CameraSpring* other)
     if (!springVectorIsZero(other->zoomDamping)) zoomDamping = other->zoomDamping;
     if (!springVectorIsZero(other->stiffness))   stiffness = other->stiffness;
     if (!springVectorIsZero(other->move))        move = other->move;
+#if DEDICATED && !defined(_MSC_VER)
+    if (hfe::world::object_tick_arithmetic::hasLook(other->look.x,other->look.y))
+#else
     if (!(std::fabs(other->look.x) + std::fabs(other->look.y) <= FLT_EPSILON))
+#endif
         look = other->look;
     if (!springVectorIsZero(other->hit))         hit = other->hit;
     if (!springVectorIsZero(other->fire))        fire = other->fire;
@@ -61,7 +66,11 @@ void CameraSpring::makeScript(hfe::io::IStream* stream)
         output << "animationSystem.cameraSpring.stiffness " << stiffness.x << '/' << stiffness.y << '/' << stiffness.z << std::endl;
     if (!springVectorIsZero(move))
         output << "animationSystem.cameraSpring.move " << move.x << '/' << move.y << '/' << move.z << std::endl;
+#if DEDICATED && !defined(_MSC_VER)
+    if (hfe::world::object_tick_arithmetic::hasLook(look.x,look.y))
+#else
     if (!(std::fabs(look.x) + std::fabs(look.y) <= FLT_EPSILON))
+#endif
         output << "animationSystem.cameraSpring.look " << look.x << '/' << look.y << std::endl;
     if (!springVectorIsZero(hit))
         output << "animationSystem.cameraSpring.hit " << hit.x << '/' << hit.y << '/' << hit.z << std::endl;

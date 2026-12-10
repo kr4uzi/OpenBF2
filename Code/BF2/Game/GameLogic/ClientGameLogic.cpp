@@ -517,13 +517,12 @@ void ClientGameLogic::handleCollision(world::IObject*, world::IObject*, const Ve
 {
 }
 
-// : nothing but a function-local static's guarded construction survives - the same
-// `static std::vector<IObject*> spawned` ServerGameLogic::spawnMultipleObjects keeps (this TU's copy is
-// ds:0x8AAC260); the client's body around it is compiled out.
-void ClientGameLogic::spawnMultipleObjects(const world::IObjectTemplate*, int)
+// ELF 0x080C5630: return this override's dummy vector at 0x08AAC260.
+// [INFERRED] Reference and constness; see IGameLogic's return contract.
+const std::vector<world::IObject*>& ClientGameLogic::spawnMultipleObjects(const world::IObjectTemplate*, int)
 {
-    static std::vector<world::IObject*> spawned;           // ds:0x8AAC260, guard 0x8AAC258
-    (void)spawned;
+    static std::vector<world::IObject*> dummy;
+    return dummy;
 }
 
 

@@ -274,8 +274,8 @@ PyObject* to_py(world::IPlayer* player)
     return Py_None;
 }
 
-// Converts the map to a tuple of (player, value) tuples, preserving iteration order.
-PyObject* to_py(const std::map<world::IPlayer*, int>& m)
+// ELF 0x080E1DE0: converts the map to a tuple of (player, value) tuples in iteration order.
+PyObject* to_py(std::map<world::IPlayer*, int> const& m)
 {
     PyObject* t = PyTuple_New((int)m.size());
     int i = 0;
@@ -656,8 +656,9 @@ PyRef buildArgs(world::IObject* const& a0, world::IPlayer* const& a1)
     return result;
 }
 
+// ELF 0x080E18F0: five conversions in argument order; PyRef retains the completed tuple.
 PyRef buildArgs(world::IPlayer* const& a0, world::IPlayer* const& a1, world::IObject* const& a2,
-                const std::map<world::IPlayer*, int>& a3, world::IObject* const& a4)
+                std::map<world::IPlayer*, int> const& a3, world::IObject* const& a4)
 {
     if (!pythonHost()->isInitialized())
         return PyRef();
@@ -744,7 +745,8 @@ PyObject* PythonComp::getPythonObject() const
 // host-module functions access to that same state.
 static PythonHostData* g_pyHostData = 0;
 
-// ds:0x8AACDD4, immediately after it - a real object, not a pointer. Constructed at static-init.
+// ELF 0x08AACDD4 names PythonHost::instance, a real static-initialized object.
+// [CHOSEN, not recovered] g_pythonHost is this tree's TU-local storage spelling.
 static PythonHost g_pythonHost;
 
 PythonHostData* pyHostData()
@@ -752,10 +754,15 @@ PythonHostData* pyHostData()
     return g_pyHostData;
 }
 
-PythonHost* pythonHost()
+} // namespace python
+
+// ELF 0x0815CAE0: address of the static host, not its pimpl or a pointer slot.
+python::PythonHost* pythonHost()
 {
-    return &g_pythonHost;
+    return &python::g_pythonHost;
 }
+
+namespace python {
 
 // Allocates and publishes host state without calling Python or registering events.
 // initialize() starts the interpreter later. Other translation units must not access
@@ -1045,7 +1052,7 @@ PyObject* trig_create(PyObject*, PyObject* args)
     PyObject*    userData      = 0;
     int          alwaysTrigger = 0;
 
-    const int failed = py_arg<ObjectToken*>(args, 0, token)
+    const int failed = py_argot(args, 0, token)
                      + py_arg<PyObject*>(args, 1, callback)
                      + py_arg<std::string>(args, 2, templateName)
                      + py_arg<double>(args, 3, radius)
@@ -2419,16 +2426,11 @@ void PythonHost::update()
     }
 }
 
-// [UNRESOLVED] home. `python::extractField<double>` (0x8162B60) and `<int>` (0x8162C00) sit past this
-// file's range, in the TU that also holds the predicators. Declared here because updateTimers is the
-// only recovered caller; the mangled names give the signature exactly - bool(PyObject*, const char*,
-// T&).
-template <class T> bool extractField(PyObject* object, const char* name, T& out);
-
 // Reads a Python attribute unless an error is already pending, and releases its
 // reference after conversion. double accepts integers or floats; int requires an
-// exact PyInt. Missing objects raise an error.
-template <> bool extractField<double>(PyObject* object, const char* name, double& out)
+// integer (including subtypes). Missing objects raise an error.
+// ELF 0x08162B60 / 0x08162C00: weak instantiations; updateTimers is the caller.
+template <class T> bool extractField(PyObject* object, const char* name, T& out)
 {
     if (PyErr_Occurred())
         return false;
@@ -2442,41 +2444,10 @@ template <> bool extractField<double>(PyObject* object, const char* name, double
     if (!attr)
         return false;
 
-    const int failed = parse_arg(attr, out);             // the double form - accepts ints too
+    const int failed = parse_arg(attr, out);
     Py_DECREF(attr);
-    return !failed;
+    return failed != 1;
 }
-
-template <> bool extractField<int>(PyObject* object, const char* name, int& out)
-{
-    if (PyErr_Occurred())
-        return false;
-    if (!object)
-    {
-        PyErr_SetString(PyExc_RuntimeError, "no object");
-        return false;
-    }
-
-    PyObject* const attr = PyObject_GetAttrString(object, const_cast<char*>(name));
-    if (!attr)
-        return false;
-
-    bool failed;
-    if (attr->ob_type == &PyInt_Type || PyType_IsSubtype(attr->ob_type, &PyInt_Type))
-    {
-        out    = PyInt_AsLong(attr);
-        failed = PyErr_Occurred() != 0;
-    }
-    else
-    {
-        failed = true;
-        PyErr_SetString(PyExc_RuntimeError, "expected an integer");
-    }
-
-    Py_DECREF(attr);
-    return !failed;
-}
-
 
 // Fires due Python timers during active play unless alwaysTrigger is positive.
 // Missing time/interval attributes, callback exceptions or failed time writes silently remove a timer.

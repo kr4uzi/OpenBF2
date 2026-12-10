@@ -502,8 +502,12 @@ int OldConsole::handleCommand(const std::string& cmd, std::string& result, Acces
     if (line.empty())
         return 1;
 
-    // [CHOSEN] `rem` handling here. The real function has a full keyword table.
-    if (line.find("rem ", 0) == 0 || line == "rem")
+    std::istringstream kin(line);
+    std::string kw;
+    kin >> kw;
+    // BF2.exe 0x69EE91..0x69EE9F; ELF 0x0843EE38..0x0843EE4B:
+    // compare the first token without case before returning or recording a block.
+    if (compareIgnoreCase(kw, "rem") == 0)
         return 1;
 
     // BF2.exe 0x69EEA5..0x69EEB5; ELF 0x0843EFA8: return lasts until Level::reset.
@@ -545,9 +549,6 @@ int OldConsole::handleCommand(const std::string& cmd, std::string& result, Acces
             addVariable(destination, result);
     };
 
-    std::istringstream kin(line);
-    std::string kw;
-    kin >> kw;
     std::string args[13], raw[13];
     int count = 0;
     bool extracted = false;
@@ -631,7 +632,8 @@ int OldConsole::handleCommand(const std::string& cmd, std::string& result, Acces
         {
             if (m_exitCallBack != 0)                       // +0x158
                 m_exitCallBack(m_exitCallBackData);        // +0x15C
-            result = "Game exit requested";
+            // BF2.exe 00910BF4; dedicated PE 007F3740; ELF 088DBD63 (08440A2C).
+            result = "*** Game will exit! ***";
             return 0;
         }
 
@@ -846,12 +848,22 @@ int OldConsole::handleCommand(const std::string& cmd, std::string& result, Acces
 
                 if (argc < binding->getMinNoArgs())                // vtbl +0x28
                 {
-                    result = "Binding needs more arguments: " + token;
+                    // ELF 0x0844381B..0x08443873 repeats the metadata
+                    // call and formats the count, followed by '!'.
+                    std::ostringstream text;
+                    text << "Too few arguments, the min no of arguments is "
+                         << binding->getMinNoArgs() << '!';
+                    result = text.str();
+                    // PE 0x6A0064; ELF 0x0843F3F8: both arity errors return 2.
                     return 2;
                 }
                 if (argc > binding->getMaxNoArgs())                // vtbl +0x2C
                 {
-                    result = "Binding received excess arguments: " + token;
+                    // ELF 0x08443398..0x084433F0.
+                    std::ostringstream text;
+                    text << "Too many arguments, the max no of arguments is "
+                         << binding->getMaxNoArgs() << '!';
+                    result = text.str();
                     return 2;
                 }
 

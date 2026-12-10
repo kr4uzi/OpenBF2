@@ -1,6 +1,7 @@
 // Acquires the nearest eligible projectile target.
 
 #include "SeekClosestTargetComp.h"
+#include "../../TickConversion.h"
 
 #include <new>
 #include <sstream>
@@ -345,14 +346,16 @@ void* SeekClosestTargetCompTemplate::queryImplementation(unsigned int classId)
 
 void SeekClosestTargetCompTemplate::setTrackingDelay(float seconds)
 {
+    // ELF 0x08294e30: FISTPLL truncates the live product.
     m_trackingDelay = seconds;
-    m_trackingDelayTick = static_cast<int>(seconds * 30.0f);
+    m_trackingDelayTick = tick_conversion::unspilled(seconds);
 }
 
 void SeekClosestTargetCompTemplate::setReLockDelay(float seconds)
 {
+    // ELF 0x08294e70: FISTPLL truncates the live product.
     m_reLockDelay = seconds;
-    m_reLockDelayTick = static_cast<int>(seconds * 30.0f);
+    m_reLockDelayTick = tick_conversion::unspilled(seconds);
 }
 
 void SeekClosestTargetCompTemplate::setMaxAngleLock(float degrees)

@@ -1,5 +1,6 @@
 
 #include "BFConsole.h"
+#include "../../../Platform/X87Compat.h"
 
 #include <sstream>
 
@@ -722,7 +723,7 @@ BF2_CONSOLE_METHOD_4_STATIC_ACTIVE(addAIRadioMessage, consoleAddAIRadioMessage, 
 
 // ELF ConsoleClass268 0x0887EAC0; BF2.exe 0x808953. The shipped singleton getter
 // returns null in both images (ELF 0x08881B50 / BF2.exe 0x80D430), so this stays inactive.
-BF2_CONSOLE_OBJECT("aiCheats", 2, 0)
+BF2_CONSOLE_OBJECT("aiCheats", 1, 0)
 BF2_CONSOLE_METHOD_1_RET_ACTIVE(code, static_cast<BFConsole*>(BFConsole::getSinglePlayerInstance())->code,
     std::string, BFConsole::getSinglePlayerInstance() != 0, std::string, kKitTemplateConsoleTag)
 
@@ -906,8 +907,32 @@ void BFConsole::aiMainInit()
     const float worldSizeZ = static_cast<float>(terrain->getWorldSizeZ());
 
     // computed and discarded - see the block above. Kept because the source keeps them.
-    const double log2SizeX = std::log(static_cast<double>(worldSizeX)) / std::log(2.0);
-    const double log2SizeZ = std::log(static_cast<double>(worldSizeZ)) / std::log(2.0);
+    const double log2SizeX =
+#if DEDICATED && !defined(_MSC_VER)
+bf2x87::libLogStored
+#else
+std::log
+#endif
+(static_cast<double>(worldSizeX)) /
+#if DEDICATED && !defined(_MSC_VER)
+bf2x87::libLogStored
+#else
+std::log
+#endif
+(2.0);
+    const double log2SizeZ =
+#if DEDICATED && !defined(_MSC_VER)
+bf2x87::libLogStored
+#else
+std::log
+#endif
+(static_cast<double>(worldSizeZ)) /
+#if DEDICATED && !defined(_MSC_VER)
+bf2x87::libLogStored
+#else
+std::log
+#endif
+(2.0);
     (void)log2SizeX;
     (void)log2SizeZ;
 
@@ -1160,3 +1185,6 @@ typedef char BFModuleCourier_is_one_pointer[
 } // namespace ai
 } // namespace hfe
 } // namespace dice
+
+// ELF 0x08852A14: final defaults of this original TU.
+BF2_CONSOLE_OBJECT("aiCheats", 1, 0)

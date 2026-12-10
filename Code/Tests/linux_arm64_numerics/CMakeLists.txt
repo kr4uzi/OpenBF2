@@ -51,6 +51,7 @@ add_executable(bf2_arm_portable_x87_dedicated "${BF2_ARM_TEST_ROOT}/Tests/portab
 bf2_arm_test(bf2_arm_portable_x87_dedicated 1)
 target_compile_definitions(bf2_arm_portable_x87_dedicated PRIVATE BF2_IMAGE_AIDLL=1)
 add_executable(bf2_arm_bitstream "${BF2_ARM_TEST_ROOT}/Tests/macos_bitstream_numeric.cpp"
+    "${BF2_ARM_TEST_ROOT}/BF2/Platform/X87Transcendental.cpp"
     "${BF2_ARM_TEST_ROOT}/BF2/IO/BitStream.cpp" "${BF2_ARM_TEST_ROOT}/BF2/Core/Debug.cpp" "${BF2_ARM_TEST_ROOT}/BF2/Core/StringUtil.cpp")
 bf2_arm_test(bf2_arm_bitstream 1)
 add_executable(bf2_arm_saved_dispatch "${BF2_ARM_TEST_ROOT}/Tests/macos_meme_dispatch.cpp")

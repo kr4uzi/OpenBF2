@@ -4,6 +4,9 @@
 #include <iostream>
 
 #include "HeliControl.h"
+#include "ControlArithmetic.h"
+#include "AerialArithmetic.h"
+#include "../AIUtils/DecisionArithmetic.h"
 
 #include "VehicleControlInline.h"
 #include "../AIBot/BotMain.h"
@@ -54,10 +57,15 @@ void HeliControl::quickyMoveForward(Bot* bot, float heightDifference, const Vec3
     Information* information = informationManager->getInformation(bot->getCurrentEquipment());
     io::PlayerInput* input = bot->getInput();
     input->setInput(information->getControlInfo()->getDriveThrottleControl(), 1.0f);
+#if !defined(_MSC_VER)
+    keepPitchAt(bot, control_arithmetic::quickPitch(heightDifference, maxHeightDiff,
+                wantedPitchAtMaxHeight, wantedPitchAtMinHeight), 1.0f, 0.3f, rotationalSpeed, 0.0f);
+#else
     const float factor = clampHeliInput(heightDifference / maxHeightDiff, -1.0f, 1.0f);
     keepPitchAt(bot, wantedPitchAtMinHeight + (wantedPitchAtMaxHeight - wantedPitchAtMinHeight) *
                     (1.0f - (factor + 1.0f) * 0.5f),
                 1.0f, 0.3f, rotationalSpeed, 0.0f);
+#endif
 }
 
 // ELF 0x2C8D00
@@ -77,6 +85,20 @@ int HeliControl::gotoHeight(Bot* bot, float height, const Vec3& rotationalSpeed)
     const Mat4& transformation = information->getTransformation();
     IPIMobile* mobile = information->getMobile();
     IPIControlInfo* controls = information->getControlInfo();
+#if DEDICATED && !defined(_MSC_VER)
+    const float elevation = decision_arithmetic::elevation(height, transformation.m[13], maxHeightDiff,
+                                                          wantedElevationAtMaxHeightDiff);
+    const Vec3& speed = mobile->getSpeed();
+    const float throttle = decision_arithmetic::heightThrottle(elevation, speed.y, maxElevationDiff,
+                                                               minThrottleInput, transformation.m[5]);
+    input->setInput(controls->getDriveThrottleControl(), throttle);
+    const float pitch = decision_arithmetic::heightAttitude(
+        transformation.m[9], rotationalSpeed.x, maxAngle, wantedRotationSpeedAtMaxAngle, maxRotationSpeedDiff, false);
+    input->setInput(controls->getDrivePitchControl(), pitch);
+    const float roll = decision_arithmetic::heightAttitude(
+        transformation.m[1], rotationalSpeed.z, maxAngle, wantedRotationSpeedAtMaxAngle, maxRotationSpeedDiff, true);
+    input->setInput(controls->getDriveRollControl(), roll);
+#else
     const float elevation = clampHeliInput((height - transformation.m[13]) / maxHeightDiff,
                                           -1.0f, 1.0f) * wantedElevationAtMaxHeightDiff;
     const Vec3& speed = mobile->getSpeed();
@@ -101,6 +123,7 @@ int HeliControl::gotoHeight(Bot* bot, float height, const Vec3& rotationalSpeed)
     if (difference > 0.0f)
         value = -value;
     input->setInput(controls->getDriveRollControl(), value);
+#endif
     input->setInput(controls->getDriveTurnControl(), 0.0f);
     return 1;
 }
@@ -113,6 +136,18 @@ void HeliControl::strafeTo(Bot* bot, const Vec3& target, const Vec3& rotationalS
     static float maxInput = 0.15f;
     Information* information = informationManager->getInformation(bot->getCurrentEquipment());
     const Mat4& transformation = information->getTransformation();
+#if !defined(_MSC_VER)
+    using namespace control_arithmetic;
+    const R dx = wide(target.x) - wide(transformation.m[12]);
+    const R dy = wide(target.y) - wide(transformation.m[13]);
+    const R dz = wide(target.z) - wide(transformation.m[14]);
+    const R side = dotYXZ(dx, dy, dz, transformation.m[0], transformation.m[1], transformation.m[2]);
+    const float forward = static_cast<float>(dotYXZ(dx, dy, dz, transformation.m[8], transformation.m[9], transformation.m[10]));
+    keepRollAt(bot, static_cast<float>(-clamp(side / wide(maxDist)) * wide(maxValue)),
+               maxInput, 0.2f, rotationalSpeed);
+    keepPitchAt(bot, static_cast<float>(-clamp(wide(forward) / wide(maxDist)) * wide(maxValue)),
+                maxInput, 0.2f, rotationalSpeed, 0.0f);
+#else
     const Vec3 delta = {target.x - transformation.m[12], target.y - transformation.m[13],
                         target.z - transformation.m[14]};
     const float side = delta.x * transformation.m[0] + delta.y * transformation.m[1] +
@@ -123,6 +158,7 @@ void HeliControl::strafeTo(Bot* bot, const Vec3& target, const Vec3& rotationalS
                maxInput, 0.2f, rotationalSpeed);
     keepPitchAt(bot, -clampHeliInput(forward / maxDist, -1.0f, 1.0f) * maxValue,
                 maxInput, 0.2f, rotationalSpeed, 0.0f);
+#endif
 }
 
 // ELF 0x2C9220
@@ -151,6 +187,14 @@ void HeliControl::keepDotAt(Bot* bot, int axis, float dot, float maxInput, float
     const Mat4& transformation = information->getTransformation();
     const float currentDot = axis == 0 ? transformation.m[9] : transformation.m[1];
     const float speed = axis == 0 ? rotationalSpeed.x : rotationalSpeed.z;
+#if !defined(_MSC_VER)
+    const float value = control_arithmetic::attitude(axis, dot, currentDot, speed, maxInput,
+                                                    maxSpeed, feedForward, maxDiff, maxAngleSpeedDiff);
+    if (axis == 2)
+        input->setInput(controls->getDriveRollControl(), value);
+    else
+        input->setInput(controls->getDrivePitchControl(), value);
+#else
     float wantedSpeed = clampHeliInput((dot - currentDot) / maxDiff, -1.0f, 1.0f);
     if (axis == 0)
         wantedSpeed = -wantedSpeed;
@@ -160,6 +204,7 @@ void HeliControl::keepDotAt(Bot* bot, int axis, float dot, float maxInput, float
         input->setInput(controls->getDriveRollControl(), -value);
     else
         input->setInput(controls->getDrivePitchControl(), value);
+#endif
 }
 
 // ELF 0x2C9450
@@ -174,12 +219,17 @@ void HeliControl::limitSpeedTo(Bot* bot, float speed, float limit, float maxRota
         return;
     Information* information = informationManager->getInformation(bot->getCurrentEquipment());
     information->getTransformation();
+#if !defined(_MSC_VER)
+    keepPitchAt(bot, control_arithmetic::speedPitch(speed, limit, minPitch, additional, maxPitch),
+                maxInput, maxRotationSpeed, rotationalSpeed, 0.0f);
+#else
     float factor = (std::fabs(speed) - limit) / 5.0f;
     float sign = speed > 0.0f ? 1.0f : (speed < 0.0f ? -1.0f : 0.0f);
     if (factor > 1.0f)
         factor = 1.0f;
     keepPitchAt(bot, factor * factor * (limit == 0.0f ? maxPitch : additional) * sign + minPitch,
                 maxInput, maxRotationSpeed, rotationalSpeed, 0.0f);
+#endif
 }
 
 // ELF 0x2C95D0
@@ -335,12 +385,23 @@ bool HeliControl::avoidCrash(Bot* bot, const Vec3& rotationalSpeed, float& groun
     const bool tilted = std::fabs(transformation.m[1]) > tiltLimit ||
                          std::fabs(transformation.m[9]) > 0.6f;
     const Vec3 facing = information->getFaceing();
+#if DEDICATED && !defined(_MSC_VER)
+    bf2x87::Real forwardSpeed = aerial_arithmetic::dot(facing, speed);
+#else
     float forwardSpeed = facing.x * speed.x + facing.y * speed.y + facing.z * speed.z;
+#endif
     if (!(forwardSpeed > 4.0f))
         forwardSpeed = 4.0f;
     float lowest = 999999.0f;
     if (!tilted)
     {
+#if DEDICATED && !defined(_MSC_VER)
+        // ELF 002CA2C1: forward speed spills across the second facing callback.
+        forwardSpeed = bf2x87::wide(static_cast<float>(forwardSpeed));
+        const Vec3 currentFacing = information->getFaceing();
+        Vec3 direction = aerial_arithmetic::direction(currentFacing, static_cast<float>(forwardSpeed));
+        const int count = aerial_arithmetic::count(static_cast<float>(forwardSpeed), safetyConstant);
+#else
         const Vec3 currentFacing = information->getFaceing();
         Vec3 direction = {currentFacing.x * forwardSpeed, currentFacing.y * forwardSpeed,
                            currentFacing.z * forwardSpeed};
@@ -354,9 +415,21 @@ bool HeliControl::avoidCrash(Bot* bot, const Vec3& rotationalSpeed, float& groun
         int count = static_cast<int>((forwardSpeed * safetyConstant * forwardSpeed) / 15.0f) + 2;
         if (count < 6)
             count = 5;
+#endif
         for (int i = 0; i < count; ++i)
         {
             const float sample = static_cast<float>(i);
+#if DEDICATED && !defined(_MSC_VER)
+            const Vec3 position = {aerial_arithmetic::sample(direction.x, sample, 15, transformation.m[12]),
+                                   aerial_arithmetic::sample(direction.y, sample, 15, transformation.m[13]),
+                                   aerial_arithmetic::sample(direction.z, sample, 15, transformation.m[14])};
+            const bf2x87::Real altitude = bf2x87::wide(AerialHeightMap::m_instance->getAltitude(position));
+            const bf2x87::Real groundHeight = bf2x87::wide(position.y) - altitude;
+            if (groundHeight > bf2x87::wide(ground))
+                ground = static_cast<float>(groundHeight);
+            if (bf2x87::wide(lowest) > altitude)
+                lowest = static_cast<float>(altitude);
+#else
             const Vec3 position = {(direction.x * sample) * 15.0f + transformation.m[12],
                                    (direction.y * sample) * 15.0f + transformation.m[13],
                                    (direction.z * sample) * 15.0f + transformation.m[14]};
@@ -365,6 +438,7 @@ bool HeliControl::avoidCrash(Bot* bot, const Vec3& rotationalSpeed, float& groun
                 ground = position.y - altitude;
             if (lowest > altitude)
                 lowest = altitude;
+#endif
         }
         if (!(lowest < 5.0f && forwardSpeed > 4.0f) && !testAvoidCrash)
             return false;
@@ -379,13 +453,24 @@ bool HeliControl::avoidCrash(Bot* bot, const Vec3& rotationalSpeed, float& groun
         keepRollAt(bot, right ? roll : -roll, maxInput, maxRotSpeed, rotationalSpeed);
         if (sideClearance > -10.0f)
         {
+#if DEDICATED && !defined(_MSC_VER)
+            const Vec3 axis = {transformation.m[8], transformation.m[9], transformation.m[10]};
+            const float forward = static_cast<float>(aerial_arithmetic::dotXFirst(speed, axis));
+#else
             const float forward = speed.x * transformation.m[8] + speed.y * transformation.m[9] +
                                    speed.z * transformation.m[10];
+#endif
             limitSpeedTo(bot, forward, 5.0f, 0.3f, rotationalSpeed);
             input->setInput(controls->getDriveThrottleControl(), 1.0f);
             return true;
         }
     }
+#if DEDICATED && !defined(_MSC_VER)
+    const Vec3 axis = {transformation.m[8], transformation.m[9], transformation.m[10]};
+    const bf2x87::Real forward = aerial_arithmetic::dotXFirst(speed, axis);
+    limitSpeedTo(bot, static_cast<float>(forward), speedLimit,
+                 aerial_arithmetic::gain(forward, maxDiff, addition, minValue), rotationalSpeed);
+#else
     const float forward = speed.x * transformation.m[8] + speed.y * transformation.m[9] +
                            speed.z * transformation.m[10];
     float factor = 0.0f;
@@ -396,6 +481,7 @@ bool HeliControl::avoidCrash(Bot* bot, const Vec3& rotationalSpeed, float& groun
             factor = 1.0f;
     }
     limitSpeedTo(bot, forward, speedLimit, factor * addition + minValue, rotationalSpeed);
+#endif
     if (transformation.m[9] > 0.0f)
         input->setInput(controls->getDriveThrottleControl(), 1.0f);
     return true;
@@ -409,15 +495,27 @@ bool avoidRight(Bot* bot, float& clearance)
     const Vec3 firstFacing = information->getFaceing();
     const Vec3 first = {firstFacing.x * 0.7f, firstFacing.y * 0.7f, firstFacing.z * 0.7f};
     const Mat4& firstTransformation = information->getTransformation();
+#if DEDICATED && !defined(_MSC_VER)
+    const Vec3 right = {aerial_arithmetic::side(first.x, firstTransformation.m[0], true),
+                        aerial_arithmetic::side(first.y, firstTransformation.m[1], true),
+                        aerial_arithmetic::side(first.z, firstTransformation.m[2], true)};
+#else
     const Vec3 right = {0.1f * firstTransformation.m[0] + first.x,
                         0.1f * firstTransformation.m[1] + first.y,
                         0.1f * firstTransformation.m[2] + first.z};
+#endif
     const Vec3 secondFacing = information->getFaceing();
     const Vec3 second = {secondFacing.x * 0.7f, secondFacing.y * 0.7f, secondFacing.z * 0.7f};
     const Mat4& secondTransformation = information->getTransformation();
+#if DEDICATED && !defined(_MSC_VER)
+    const Vec3 left = {aerial_arithmetic::side(second.x, secondTransformation.m[0], false),
+                       aerial_arithmetic::side(second.y, secondTransformation.m[1], false),
+                       aerial_arithmetic::side(second.z, secondTransformation.m[2], false)};
+#else
     const Vec3 left = {second.x - 0.1f * secondTransformation.m[0],
                        second.y - 0.1f * secondTransformation.m[1],
                        second.z - 0.1f * secondTransformation.m[2]};
+#endif
     // shipped defect: positive clearances cannot raise either minimum above its initial zero.
     float minimumRight = 0.0f;
     float minimumLeft = 0.0f;
@@ -426,6 +524,15 @@ bool avoidRight(Bot* bot, float& clearance)
     for (int i = 0; i < 12; ++i)
     {
         const float sample = static_cast<float>(i);
+#if DEDICATED && !defined(_MSC_VER)
+        const Vec3 position = {aerial_arithmetic::sample(right.x, sample, 22, transformation.m[12]),
+                               aerial_arithmetic::sample(right.y, sample, 22, transformation.m[13]),
+                               aerial_arithmetic::sample(right.z, sample, 22, transformation.m[14])};
+        const bf2x87::Real altitude = bf2x87::wide(AerialHeightMap::m_instance->getAltitude(position));
+        sumRight = static_cast<float>(bf2x87::wide(sumRight) + altitude);
+        if (bf2x87::wide(minimumRight) > altitude)
+            minimumRight = static_cast<float>(altitude);
+#else
         const Vec3 position = {(right.x * sample) * 22.0f + transformation.m[12],
                                (right.y * sample) * 22.0f + transformation.m[13],
                                (right.z * sample) * 22.0f + transformation.m[14]};
@@ -433,10 +540,20 @@ bool avoidRight(Bot* bot, float& clearance)
         sumRight += altitude;
         if (minimumRight > altitude)
             minimumRight = altitude;
+#endif
     }
     for (int i = 0; i < 12; ++i)
     {
         const float sample = static_cast<float>(i);
+#if DEDICATED && !defined(_MSC_VER)
+        const Vec3 position = {aerial_arithmetic::sample(left.x, sample, 22, transformation.m[12]),
+                               aerial_arithmetic::sample(left.y, sample, 22, transformation.m[13]),
+                               aerial_arithmetic::sample(left.z, sample, 22, transformation.m[14])};
+        const bf2x87::Real altitude = bf2x87::wide(AerialHeightMap::m_instance->getAltitude(position));
+        sumLeft = static_cast<float>(bf2x87::wide(sumLeft) + altitude);
+        if (bf2x87::wide(minimumLeft) > altitude)
+            minimumLeft = static_cast<float>(altitude);
+#else
         const Vec3 position = {(left.x * sample) * 22.0f + transformation.m[12],
                                (left.y * sample) * 22.0f + transformation.m[13],
                                (left.z * sample) * 22.0f + transformation.m[14]};
@@ -444,6 +561,7 @@ bool avoidRight(Bot* bot, float& clearance)
         sumLeft += altitude;
         if (minimumLeft > altitude)
             minimumLeft = altitude;
+#endif
     }
     clearance = sumRight > sumLeft ? minimumRight : minimumLeft;
     return sumRight > sumLeft;
@@ -519,6 +637,15 @@ float HeliControl::turnTowardsDirection(Bot* bot, const Vec3& direction, const V
     calcLookAtMatrix(look, position, target, up);
     float targetZ, targetX, targetYaw;
     getRotationZXY(look, targetZ, targetX, targetYaw);
+#if DEDICATED && !defined(_MSC_VER)
+    float difference;
+    const float value = decision_arithmetic::yawControl(targetYaw, yaw, rotationalSpeed.y,
+        maxAngleVelocity, maxAngleVelocityDiff, difference);
+    const io::PlayerInputMap turnControl = controls->getDriveTurnControl();
+    input->setInput(turnControl, static_cast<float>(decision_arithmetic::wide(value) *
+                                                  decision_arithmetic::wide(maxInput)));
+    return std::fabs(difference);
+#else
     if (targetYaw < 0.0f)
         targetYaw += 360.0f;
     float difference = targetYaw - yaw;
@@ -532,6 +659,7 @@ float HeliControl::turnTowardsDirection(Bot* bot, const Vec3& direction, const V
     const io::PlayerInputMap turnControl = controls->getDriveTurnControl();
     input->setInput(turnControl, value * maxInput);
     return std::fabs(difference);
+#endif
 }
 
 // ELF 0x2CAF00 (Ghidra). Moving releases inputs 0, 2, 1 and 3; look 4 and 5; trigger 8, 31,

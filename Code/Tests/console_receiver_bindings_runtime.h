@@ -286,7 +286,7 @@ static void mapListSnapshot()
     auto* savedList = mapList;
     MapList rotation;
     mapList = &rotation;
-    auto* binding = declared("hfe.maplist", "configFile");
+    auto* binding = row("MapList", "configFile");
     std::string input = "original-maplist.con";
     binding->execute(&input, 1);
     check(rotation.m_configFile == "original-maplist.con" && !binding->hasReturnValue(),
@@ -1173,13 +1173,16 @@ static void run()
     auto* itemTeam = select("team"); call("ObjectTemplate", "team", {"1"});
     // ELF 0x85C1E50 and both PE images have a separate ItemTemplate registration.
     auto* itemType = select("itemType");
-    propertyMetadata("itemType", 16, "int");
+    // The ItemTemplate row inherits category zero: PE defaults 0x8492DF/0x75C530,
+    // copied at 0x50D0ED/0x4885B7; ELF instance 0x08AD7240 copies it at 0x085AE593.
+    propertyMetadata("itemType", 0, "int");
     call("ObjectTemplate", "itemType", {"-7"});
     check(item->getItemType() == -7 && call("ObjectTemplate", "itemType") == "-7",
           "item identity reaches the ItemTemplate interface");
     auto* firearm = new GenericFireArmTemplate;
     objectTemplateManager->setActiveObjectTemplate(firearm);
     check(select("itemType") != itemType, "firearm item type keeps its own registration");
+    propertyMetadata("itemType", 16, "int");
     call("ObjectTemplate", "itemType", {"9"});
     check(firearm->getItemType() == 9 && call("ObjectTemplate", "itemType") == "9"
           && item->getItemType() == -7, "item type writes remain with the selected receiver");

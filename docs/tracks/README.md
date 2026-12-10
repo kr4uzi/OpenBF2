@@ -18,6 +18,35 @@ it up later; the AI subproject's matching-build plan (kept outside the repositor
 
 ## Rules for every track
 
+The server, client and auxiliary image inventories can be regenerated from this worktree with
+`tools/tracks/regenerate.py`. It requires the original images and pinned read-only
+exports, as the individual generators do. Keep client/class exports at
+`out/name-map/exports`; the client name-map guide describes their extraction.
+For example, with `BF2_RETAIL_GAME_DIR` set to the original Windows installation:
+
+```sh
+python3 tools/tracks/regenerate.py \
+  --binary "$BF2_LINUX_SERVER_DIR/bin/ia-32/bf2" \
+  --pe-export /path/to/pe-exports \
+  --pe-evidence /path/to/pe-evidence \
+  --renderer-export /path/to/renderer-exports
+```
+
+`out/name-map/console-pairs.csv` is disposable output from `name_map.py`: it lists
+the PE/ELF console slot and bound-target relations derived from the current
+console tables, ELF vtables and PE exports. The command regenerates it after
+`console_bindings.py` and before client body attribution. It does not depend on a
+copy left by a helper script or another checkout. Logs go under the existing
+`out/build/server-recovery` directory by default. No image or export is modified.
+
+`python3 tools/tracks/server_frequency.py --binary <original-ia32-ELF>` records
+an inspection order for open group-10 arithmetic rows. `server_order` preserves completed
+ordinals; `server_frequency` infers frequency from direct calls, tail calls to other function
+entries, and up to four caller
+generations; `elf_callers` names the immediate ELF callers. Indirect dispatch remains pending
+inspection. These columns prioritize instruction comparison and do not claim measured frequency
+or prove that a function never runs on a dedicated server.
+
 1. **Branches.** Work on your track branch; agents use sub-worktrees `<track>-<tag>` on
    branches `<track>/<tag>`, merged into the track branch by the track session. Never commit to `main`,
    `mac-metal` or `mac/c-asan-heap`. **Never push anything** (owner, 2026-11-02: no pushes to origin until the

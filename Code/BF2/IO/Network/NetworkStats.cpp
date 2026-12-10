@@ -4,7 +4,7 @@
 
 // Network telemetry sampling, aggregation and graphical presentation.
 
-#if (defined(__APPLE__) || defined(BF2_NATIVE_X87))
+#if !defined(_MSC_VER)
 #include "../../Platform/X87Compat.h" // [CHOSEN, not recovered]
 #endif
 
@@ -15,6 +15,7 @@ using NetworkStatsReal = bf2x87::Real;
 using NetworkStatsReal = long double;
 #endif
 #include "NetworkStats.h"
+#include "../../Platform/FloatPrecision.h"
 #include "NetworkStatsGraph.h"
 #include "../../Core/ClassManager.h"
 #include "../../Core/Debug.h"
@@ -78,7 +79,7 @@ void BasicNetworkStats::sampleNetworkableReadStats()
     }
 }
 
-// ELF 8471680 / PE 666580. The bool is accumulate (ELF mangling ends EPNS0_17IClientConnectionEb),
+// ELF 8471680 / dedicated PE 666580 / client PE 6BADD0. The bool is accumulate (ELF mangling ends EPNS0_17IClientConnectionEb),
 // not a stream index. Both images acquire each stream manager twice, with no null guards.
 void BasicNetworkStats::sampleStreamManagerReadStats(IClientConnection* connection, bool accumulate)
 {
@@ -98,7 +99,7 @@ void BasicNetworkStats::sampleStreamManagerReadStats(IClientConnection* connecti
     }
 }
 
-// ELF 8471710 / PE 6665E0; same acquisition/accumulation contract, using the +8 counter.
+// ELF 8471710 / dedicated PE 6665E0 / client PE 6BAE30; same contract, using the +8 counter.
 void BasicNetworkStats::sampleStreamManagerWriteStats(IClientConnection* connection, bool accumulate)
 {
     for (unsigned int i = 0; i < 3; ++i) {

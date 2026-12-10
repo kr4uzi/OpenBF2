@@ -81,8 +81,15 @@ bool BAPARunOverObject::execute(Bot* bot, bool& ok, bool& done)
     const float dy = at.y - own.y;
     const float dz = at.z - own.z;
     const float distance = std::sqrt(dx * dx + dy * dy + dz * dz);
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 001DF788..001DF792: divide by the live magnitude, then spill both values.
+    const CoordinateScalar liveSpeed = mobile->getSpeedMagnitude();
+    const float speed = static_cast<float>(liveSpeed);
+    const float time = static_cast<float>(bf2x87::wide(distance) / bf2x87::wide(liveSpeed));
+#else
     const float speed = mobile->getSpeedMagnitude();
     const float time = distance / speed;
+#endif
     const Vec3& velocity = targetMobile->getSpeed();
     Vec3 predicted;
     predicted.x = at.x + time * velocity.x;

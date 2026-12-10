@@ -3,6 +3,7 @@
 
 #include "UDPSocket.h"
 #include "../../../../Core/Debug.h"
+#include "../../../../Math/EventValueArithmetic.h"
 
 #if defined(_WIN32)
 #  include <winsock2.h>
@@ -539,11 +540,15 @@ float UDPSocket::getPacketDropRatio() const
 // the ELF's unordered fcmov flags); do not substitute a min/max that changes that.
 void UDPSocket::setPacketDropRatio(float ratio)
 {
+#if DEDICATED && !defined(_MSC_VER)
+    m_float2C = event_arithmetic::packetAcceptance(ratio);
+#else
     if (ratio > 1.0f)
         ratio = 1.0f;
     else if (ratio < 0.0f)
         ratio = 0.0f;
     m_float2C = (1.0f - ratio) * 100.0f;
+#endif
 }
 
 } // namespace io

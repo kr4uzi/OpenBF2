@@ -1,6 +1,8 @@
 // [TEMP] [CHOSEN, not recovered] Real console/receiver checks without engine startup.
 // Models input availability and authored descriptor state; it does not construct the GPU-owning
 // particle manager or exercise particle collection. Unused observer methods abort. Services live until exit.
+// This fixture is selected by the macOS console checks and uses POSIX process/file APIs.
+#if !defined(_WIN32)
 #include "../BF2/Core/ConsoleObjectMacro.h"
 #include "../BF2/Core/ClassManager.h"
 #include "../BF2/Core/EventManager.h"
@@ -55,6 +57,8 @@
 #include "../BF2/Game/Objects/Base/BundleTemplate.h"
 #include "../BF2/Game/Objects/EngineTemplate.h"
 #include "../BF2/Game/GameLogic/CombatAreaManager.h"
+#include "../BF2/Game/Objects/Object.h"
+#include "../BF2/Game/Objects/Game/PlayerControlObjectUtils.h"
 #include "../BF2/Game/Objects/RotationalBundleTemplate.h"
 #include "../BF2/Game/Objects/Game/SoldierTemplate.h"
 #include "../BF2/Game/Objects/Projectiles/ProjectileCompTemplates.h"
@@ -101,9 +105,15 @@ namespace io { extern IBase* inputDeviceManager; }
 namespace io { extern IBase* controlMapManager; }
 namespace io { extern IBase* networkableInfoManager; }
 namespace world { extern IBase* heightmapCluster; }
+namespace world {
+extern IBase* heightmapCluster;
+ConsoleObjectList& objTemplFxConsoleObjects();
+}
 } }
 using namespace dice::hfe;
 using namespace dice::hfe::world;
+#include "retail_record_checks.h"
+
 static int checks, failures;
 static_assert(std::is_same<decltype(&VehicleHudCompTemplate::getVehicleIconPos),
                           Vec2 (VehicleHudCompTemplate::*)()>::value,
@@ -335,7 +345,6 @@ struct BF2EngineFixture
 
 static void settingsArgumentSnapshots()
 {
-    mainConsoleObjects->registerConsoleObjects(consoleBindingList("game.settings"));
     auto* general = new ConsoleGeneralSettings;
     auto* haptic = new ConsoleHapticSettings;
     auto* audio = new ConsoleAudioSettings;
@@ -375,7 +384,6 @@ static void settingsArgumentSnapshots()
     g_generalSettings = nullptr; g_hapticSettings = nullptr;
     g_audioSettings = nullptr; g_videoSettings = nullptr; g_gameServerSettings = nullptr;
 
-    mainConsoleObjects->registerConsoleObjects(consoleBindingList("game.localprofile"));
     auto* profiles = new ConsoleLocalProfiles;
     g_localProfileManager = profiles;
     for (const char* method : {"setName", "setNick", "setGamespyNick", "setEmail", "setPassword"})
@@ -398,7 +406,6 @@ static void settingsArgumentSnapshots()
                   == "sample", "global setting forwards the captured string value");
     }
     g_globalSettings = nullptr;
-    mainConsoleObjects->registerConsoleObjects(consoleBindingList("menu.swiffHost"));
     auto* host = new ConsoleImageHost;
     g_swiffHost = host;
     single(host, "SwiffHost", "loadImage");
@@ -611,7 +618,7 @@ static void propertyMetadata(const char* name, int category, const char* type)
     check(binding->getAccess() == 2 && binding->getCategory() == category && binding->isDynamic()
           && binding->isSetGet() && !binding->hasRange() && binding->getMinNoArgs() == 0
           && binding->getMaxNoArgs() == 1 && std::string(binding->getReturnType()) == type,
-          "template property metadata");
+          name);
 }
 template<class Template, class Descriptor> static void particleLight()
 {
@@ -635,6 +642,27 @@ template<class Template, class Descriptor> static void particleLight()
     propertyMetadata("isStaticSystem", 21, "bool");
     call("ObjectTemplate", "isStaticSystem", {"1"});
     check(call("ObjectTemplate", "isStaticSystem") == "1", "all four particle classes accept static flag");
+}
+
+template<class Template> static void particleReadRefusal()
+{
+    auto* particle = new Template;
+    objectTemplateManager->setActiveObjectTemplate(particle);
+    // ELF 0x0820DF10/0x0820E000 initialize +0x3C to null. The leaf initializers
+    // only replace it when ParticleSystemManager exists; no renderer is constructed here.
+    check(!particle->hasParticleSystemDescriptor(), "particle template starts without a descriptor");
+    for (const char* name : {"timeToLive", "randomTimeToLive", "emitSpeed", "QualityLevel",
+                             "LodDistance", "preWarmTime", "gravity", "gasCloudType"})
+    {
+        check(call("ObjectTemplate", name) == "Method is not active!",
+              "descriptor-less particle read uses the inactive console answer");
+        std::string output;
+        io::mainConsole->executeLine(std::string("ObjectTemplate.") + name, output,
+                                    false, false, false, false, true);
+        check(output == "Method is not active!", "particle read refusal reaches console dispatch");
+    }
+    check(call("ObjectTemplate", "timeToLive", {"3"}).empty(), "descriptor-less setter still accepts input");
+    check(call("ObjectTemplate", "emitterType") == "Standard", "local emitter type remains readable");
 }
 struct Device : io::IAdvancedInputDevice
 {
@@ -1092,10 +1120,59 @@ static void commandMetadata(const char* object, const char* name, int category, 
           && binding->getMaxNoArgs() == 1 && std::string(binding->getReturnType()) == "void"
           && std::string(binding->getArgType(0)) == type, "template command metadata");
 }
+// [TEMP] Only model the hierarchy links the ELF engine search reads. Never publish these
+// objects to a manager or run object lifecycle callbacks; the fixture owns them until exit.
+struct EngineSearchObject : Object
+{
+    explicit EngineSearchObject(const IObjectTemplate* t) : Object(nullptr)
+    { m_template = t; m_sibling = nullptr; }
+    IObject* child = nullptr;
+    IObject* getChild() const override { return child; }
+    void sibling(IObject* value) { m_sibling = value; }
+    void objectTemplate(const IObjectTemplate* value) { m_template = value; }
+};
+
 static void templateBindingChecks(SimpleObjectTemplate* simple)
 {
     auto* engine = new EngineFields;
+    // ELF 0x082A61F4..0x082A6201 and table 0x088C1C38: adjusted IBase + seven pairs.
+    auto* face = static_cast<IEngineTemplate*>(engine->queryInterface(0x8C230));
+    check(face == static_cast<IEngineTemplate*>(engine), "engine query returns its secondary interface");
+    const int originalType = engine->getEngineType();
+    if (face) {
+        face->setEngineType(33);
+        check(face->getEngineType() == 33 && engine->getEngineType() == 33,
+              "secondary engine setter/getter dispatch to the real template fields");
+        // ELF 0x081A3B90: self first, sibling recursion before virtual child lookup.
+        auto* root = new EngineSearchObject(nullptr);
+        auto* sibling = new EngineSearchObject(engine);
+        auto* child = new EngineSearchObject(engine);
+        root->sibling(sibling); root->child = child;
+        check(!findHelicopterMainEngineObject(nullptr), "engine search accepts null");
+        check(findHelicopterMainEngineObject(root) == sibling, "engine search visits sibling before child");
+        root->sibling(nullptr);
+        check(findHelicopterMainEngineObject(root) == child, "engine search falls through to child");
+        root->objectTemplate(engine);
+        check(findHelicopterMainEngineObject(root) == root, "engine search prefers self");
+        face->setEngineType(1);
+        check(!findHelicopterMainEngineObject(root), "engine search requires type 33");
+        face->setEngineType(originalType);
+    }
     objectTemplateManager->setActiveObjectTemplate(engine);
+    check(std::string(row("ObjectTemplate", "accumulate")->getArgType(0)) == "bool",
+          "accumulate parses Boolean despite its float target signature");
+    call("ObjectTemplate", "accumulate", {"1"});
+    check(call("ObjectTemplate", "accumulate") == "1" && engine->getAccumulate() == 1,
+          "accumulate formats its Boolean result");
+    call("ObjectTemplate", "accumulate", {"0.5"});
+    check(call("ObjectTemplate", "accumulate") == "0" && engine->getAccumulate() == 0,
+          "accumulate reads the integer Boolean prefix of a fractional token");
+    check(std::string(row("ObjectTemplate", "remoteEngineInput")->getArgType(0)) == "int",
+          "remote engine input parses integers");
+    call("ObjectTemplate", "remoteEngineInput", {"9"});
+    check(call("ObjectTemplate", "remoteEngineInput") == "9", "remote input formats an integer");
+    call("ObjectTemplate", "remoteEngineInput", {"PIThrottle"});
+    check(call("ObjectTemplate", "remoteEngineInput") == "9", "remote input rejects named input tokens");
     const struct { const char* name; float EngineFields::*member; } floats[] = {
         {"heatIncrement", &EngineFields::m_heatIncrement},
         {"coolingFactor", &EngineFields::m_coolingFactor},
@@ -1211,7 +1288,8 @@ static void templateBindingChecks(SimpleObjectTemplate* simple)
           "Wing listing returns the empty child list through its own binding");
     auto* overgrowth = new OvergrowthTemplate;
     objectTemplateManager->setActiveObjectTemplate(overgrowth);
-    propertyMetadata("isOvergrowth", 1, "bool");
+    // ELF ConsoleClass113: defaults 0x08672FF5, category 0.
+    propertyMetadata("isOvergrowth", 0, "bool");
     call("ObjectTemplate", "isOvergrowth", {"1"});
     check(overgrowth->writes == 1 && call("ObjectTemplate", "isOvergrowth") == "1", "overgrowth virtual dispatch");
     objectTemplateManager->setActiveObjectTemplate(simple);
@@ -1223,7 +1301,8 @@ static void templateBindingChecks(SimpleObjectTemplate* simple)
 
     auto* air = new AirDraftEffectBundleTemplate;
     objectTemplateManager->setActiveObjectTemplate(air);
-    propertyMetadata("alignEffectTransformation", 0, "bool");
+    // ELF ConsoleClass437: defaults 0x086B750C, category 1.
+    propertyMetadata("alignEffectTransformation", 1, "bool");
     for (const char* value : {"1", "0"})
     {
         call("ObjectTemplate", "alignEffectTransformation", {value});
@@ -1232,7 +1311,8 @@ static void templateBindingChecks(SimpleObjectTemplate* simple)
     }
     auto* wheel = new WheelEffectTemplate;
     objectTemplateManager->setActiveObjectTemplate(wheel);
-    propertyMetadata("emitDirectionZFromSpeedDof", 0, "bool");
+    // ELF ConsoleClass483: defaults 0x086B4A1A, category 25.
+    propertyMetadata("emitDirectionZFromSpeedDof", 25, "bool");
     for (const char* value : {"0", "1"})
     {
         call("ObjectTemplate", "emitDirectionZFromSpeedDof", {value});
@@ -1447,6 +1527,17 @@ static void bindingShapeChecks()
           "console reflection publishes numeric enum bounds");
 
     auto* componentOwner = new ShapeComponentOwner;
+    auto* animation = new DefaultAnimationCompTemplate;
+    componentOwner->iid = IID_IWeaponAnimationCompTemplate;
+    componentOwner->component = animation;
+    objectTemplateManager->setActiveObjectTemplate(componentOwner);
+    check(std::string(row("ObjectTemplate", "animation.loopingFire")->getArgType(0)) == "float",
+          "loopingFire parses float despite its Boolean target");
+    call("ObjectTemplate", "animation.loopingFire", {"0.25"});
+    check(animation->getLoopingFire() && call("ObjectTemplate", "animation.loopingFire") == "1",
+          "nonzero loopingFire float becomes true and formats numerically");
+    call("ObjectTemplate", "animation.loopingFire", {"0"});
+    check(!animation->getLoopingFire(), "zero loopingFire float becomes false");
     auto* seek = new SeekClosestTargetCompTemplate;
     auto* recoil = new SoldierBasedRecoilCompTemplate;
     auto* soldier = new SoldierTemplate;
@@ -1478,6 +1569,7 @@ static void bindingShapeChecks()
         binding->setArgFromString(1, "-2"); binding->checkObjectRange(true); binding->executeObjectMethod();
         check(std::stof(call("ObjectTemplate", entry.name)) == 0, "true range check clamps parsed storage");
     }
+    {
     // loopingFire is a float command over the bool accessor pair (ELF 0x85EE020).
     auto* animation = new DefaultAnimationCompTemplate;
     componentOwner->iid = IID_IWeaponAnimationCompTemplate; componentOwner->component = animation;
@@ -1490,6 +1582,7 @@ static void bindingShapeChecks()
     call("ObjectTemplate", "animation.loopingFire", {"0"});
     check(!animation->getLoopingFire() && call("ObjectTemplate", "animation.loopingFire") == "0",
           "zero clears loopingFire");
+    }
     // ELF 0x85F0740/0x85F0BC0/0x85F1040 and both PE images ignore the SET argument.
     auto* target = new SimpleTargetCompTemplate;
     componentOwner->iid = IID_IWeaponTargetCompTemplate; componentOwner->component = target;
@@ -1587,6 +1680,18 @@ static void bindingShapeChecks()
 
 static void bindingModuleOwnership()
 {
+    // ELF 0x0852592F/0x085259B7 owns the whole 0x08ACC02C list, including setKit.
+    auto* kitBinding = declared("hfe.gameLogic", "setKit");
+    const auto& registered = mainConsoleObjects->getConsoleObjects();
+    const auto kitBefore = std::count(registered.begin(), registered.end(), kitBinding);
+    ModuleGameLogic logicModule;
+    logicModule.init();
+    check(std::count(registered.begin(), registered.end(), kitBinding) == kitBefore + 1,
+          "ModuleGameLogic publishes the gameLogic kit binding");
+    logicModule.close();
+    check(std::count(registered.begin(), registered.end(), kitBinding) == kitBefore,
+          "ModuleGameLogic withdraws the same gameLogic kit binding");
+
     for (const char* tag : {"world.objTemplGame", "world.objectManager"})
         for (auto* binding : consoleBindingList(tag))
             check(std::string(binding->getFunctionName()) != "maxTriggerDistance"
@@ -1682,6 +1787,7 @@ static void activityLookupChecks(io::OldConsole& console)
 int main()
 {
     argumentSnapshots::run();
+    checkRetailRecordChecks(check);
     console_tool_bindings::run(check);
     eventManager = new EventManager;
     settings = new SettingsRepostitory;
@@ -1697,11 +1803,12 @@ int main()
     io::fileManager->setBaseSystem(new io::UnixFileSystem);
     activityLookupChecks(*console);
     bindingModuleOwnership();
-    for (const char* tag : {"io.FileManager", "io.ControlMap", "world.objTemplBase", "world.objTemplGame", "world.objTemplVehicle",
+    for (const char* tag : {"io.FileManager", "world.objTemplBase", "world.objTemplGame", "world.objTemplVehicle",
                             "world.objTemplFx", "world.object", "world.objectManager", "tool.moduleToolObject",
                             "world.physics", "world.physics.collisionManager", "world.physics.heightmap", "hfe.gameLogic",
-                            "hfe.moduleGame", "hfe.ai.kitTemplate", "world.hudComp"})
-        mainConsoleObjects->registerConsoleObjects(consoleBindingList(tag));
+                            "menu.swiffHost", "hfe.ai.kitTemplate", "world.hudComp"})
+        mainConsoleObjects->registerConsoleObjects(std::string(tag) == "world.objTemplFx"
+            ? world::objTemplFxConsoleObjects() : consoleBindingList(tag));
 
     console_bf_bindings::run(check);
     // ELF 0x08802EE0; client 0x007163AC; dedicated PE 0x006D1D90.
@@ -1812,6 +1919,10 @@ int main()
     std::ofstream("files/script.con") << "Console.maxLineSize v_arg1\n";
     check(call("Console", "run", {"script.con", "87"}) == std::string(1, '\1') && console->getMaxLineSize() == 87, "run forwards script arguments");
     check(call("Console", "run", {"missing.con"}) == std::string(1, '\0'), "run reports missing script");
+    // ELF 0x0850D015..0x0850D042; BF2.exe 0x0069181A..0x00691820:
+    // assigning the Boolean as char yields one raw byte, including NUL on failure.
+    check(call("Console", "run", {"script.con", "87"}) == std::string(1,'\1') && console->getMaxLineSize() == 87, "run forwards script arguments");
+    check(call("Console", "run", {"missing.con"}) == std::string(1,'\0'), "run reports missing script");
 
     io::inputDeviceManager = 0;
     check(call("InputDevices", "setInvertAxis", {"IDFGameController_0", "IDAxis_7", "1"}) == "0", "missing device manager");
@@ -1899,6 +2010,20 @@ int main()
           && pco->getSoldierExitPosition().z == 6 && pco->getSoldierExitRotation().x == 0
           && pco->getSoldierExitRotation().y == 0 && pco->getSoldierExitRotation().z == 0,
           "exit-location binding snapshots both vectors before template selection");
+    // ELF 0x0844381B..0x08443873 / 0x08443398..0x084433F0 format
+    // the second min/max metadata read, including the trailing exclamation.
+    std::string arityText;
+    check(console->handleCommand("ObjectTemplate.seatInformation",arityText,static_cast<AccessType>(2)) == 2 &&
+          arityText == "Too few arguments, the min no of arguments is 3!", "seatInformation minimum text");
+    check(console->handleCommand("ObjectTemplate.seatInformation a b c d",arityText,static_cast<AccessType>(2)) == 2 &&
+          arityText == "Too many arguments, the max no of arguments is 3!", "seatInformation maximum text");
+    // ELF string 0x088DBD63; no exit callback is installed by this fixture.
+    check(console->handleCommand("quit",arityText,static_cast<AccessType>(2)) == 0 &&
+          arityText == "*** Game will exit! ***", "quit reply text");
+    // ELF 0x08805120 / 0x08811B60 bind Object / Editor; dedicated PE
+    // constructors 0x006D26B0 / 0x006D66E0 agree on those owners.
+    check(!mainConsoleObjects->getConsoleObject("ObjectTemplate","listObjectsOfTemplate"),
+          "instance-list binding belongs to Object and Editor");
     call("ObjectTemplate", "setToolTipType", {"TTHeavyTank"}); check(pco->getToolTipType() == 0, "tooltip full name");
     call("ObjectTemplate", "setToolTipType", {"M3GMC"}); check(pco->getToolTipType() == 21, "tooltip short name");
     const char* const tooltipNames[] = {"HeavyTank", "LightTank", "Artillery", "Apc", "ScoutCar", "Fighter",
@@ -1995,6 +2120,7 @@ int main()
         "ObjectTemplate.setEntryRadius 3.0\nObjectTemplate.collisionStartRadius 1.5\n"
         "ObjectTemplate.heightOffset -1.0\nObjectTemplate.distanceCannotEnter 3.5\n";
     check(call("Console", "run", {"rope.con"}) == std::string(1, '\1'), "zipline content script opens");
+    check(call("Console", "run", {"rope.con"}) == std::string(1,'\1'), "zipline content script opens");
     check(zipline->m_searchRadius == 75 && zipline->m_entryRadius == 3
           && zipline->m_collisionStartRadius == 1.5f && zipline->m_creationHeightOffset == -1
           && zipline->m_minZiplineLength == 3.5f, "zipline script reaches placement and entry inputs");
@@ -2067,6 +2193,11 @@ int main()
     }
     check(descriptor->getNearCullingEnable(), "near flag reaches typed renderer descriptor slot");
     check(descriptor->getIsStaticSystem(), "static flag reaches typed renderer descriptor slot");
+    particleReadRefusal<ParticleSystemEmitterTemplate>();
+    particleReadRefusal<SpriteParticleSystemTemplate>();
+    particleReadRefusal<MeshParticleSystemTemplate>();
+    particleReadRefusal<TrailSystemTemplate>();
+    particleReadRefusal<NonScreenAlignedParticleSystemTemplate>();
     particleLight<SpriteParticleSystemTemplate, geom::SaveDescriptor0>();
     particleLight<MeshParticleSystemTemplate, geom::SaveDescriptor1>();
     particleLight<TrailSystemTemplate, geom::SaveDescriptor2>();
@@ -2085,7 +2216,9 @@ int main()
     objectTemplateManager->registerTemplateClass(10, "First"); objectTemplateManager->registerTemplateClass(20, "Second");
     check(call("ObjectTemplate", "listTemplateClasses") == "First\nSecond\n", "template class listing");
     playerManager->registerPlayerClass(10, "PlayerFirst");
-    check(call("Player", "listPlayerClasses") == "PlayerFirst\n", "player class listing");
+    // The module-ownership check registered retail's Player class (ELF CID 0xC3EA),
+    // which sorts after this fixture's id 10 in PlayerManager's class map.
+    check(call("Player", "listPlayerClasses") == "PlayerFirst\nPlayer\n", "player class listing");
     call("Terrain", "refreshTerrainSampling");
     check(call("Editor", "getActiveObjectTemplate") == "simple", "active template proxy");
     check(call("Editor", "getActiveObject") == "NoObject", "null active object proxy");
@@ -2105,7 +2238,8 @@ int main()
     auto* bundle = new SelectingTemplate<BundleTemplate>;
     bundle->setName("bundle"); objectTemplateManager->setActiveObjectTemplate(bundle);
     auto* childQuery = row("ObjectTemplate", "getTemplate");
-    check(childQuery->getAccess() == 2 && childQuery->getCategory() == 1 && childQuery->isDynamic()
+    // ELF ConsoleClass186/195/196: defaults 0x0866EFB4, category 14.
+    check(childQuery->getAccess() == 2 && childQuery->getCategory() == 14 && childQuery->isDynamic()
           && childQuery->getMinNoArgs() == 0 && childQuery->getMaxNoArgs() == 1
           && std::string(childQuery->getReturnType()) == "std::string", "child query metadata");
     check(call("ObjectTemplate", "getTemplate").empty(), "empty bundle child query");
@@ -2117,7 +2251,7 @@ int main()
     for (const char* name : {"getPosition", "getRotation"})
     {
         auto* query = row("ObjectTemplate", name);
-        check(query->getAccess() == 2 && query->getCategory() == 1 && query->isDynamic()
+        check(query->getAccess() == 2 && query->getCategory() == 14 && query->isDynamic()
               && !query->isSetGet() && !query->hasRange() && query->getMinNoArgs() == 0
               && query->getMaxNoArgs() == 1 && std::string(query->getArgType(0)) == "int"
               && std::string(query->getReturnType()) == "Math::Vec3", "bundle vector query metadata");
@@ -2353,32 +2487,36 @@ int main()
 
     // Combat-area vehicle categories go through VehicleCategory's reader (ELF ConsoleClass315/316
     // parsers 0x854F510 / 0x854FA70 call 0x857CE60): names, short names and one-digit numbers.
+    const auto landCategory = static_cast<world::VehicleCategory>(0);
+    const auto seaCategory = static_cast<world::VehicleCategory>(1);
+    const auto airCategory = static_cast<world::VehicleCategory>(2);
+    const auto helicopterCategory = static_cast<world::VehicleCategory>(3);
+    const auto noVehicleCategory = static_cast<world::VehicleCategory>(4);
     auto* combatAreas = new CombatAreaManager;
-    mainConsoleObjects->registerConsoleObjects(consoleBindingList("gameLogic.combatArea"));
     check(call("CombatAreaManager", "addVehicleDamage", {"VCAir", "7"}).empty()
-          && combatAreas->m_vehicleDamage.count(2) && combatAreas->m_vehicleDamage[2] == 7.0f,
+          && combatAreas->m_vehicleDamage.count(airCategory) && combatAreas->m_vehicleDamage[airCategory] == 7.0f,
           "addVehicleDamage reads VCAir as category 2");
     call("CombatAreaManager", "addVehicleDamage", {"VCHelicopter", "9"});
     call("CombatAreaManager", "addVehicleDamage", {"Land", "3"});
     call("CombatAreaManager", "addVehicleDamage", {"1", "4"});
-    check(combatAreas->m_vehicleDamage.count(3) && combatAreas->m_vehicleDamage[3] == 9.0f
-          && combatAreas->m_vehicleDamage.count(0) && combatAreas->m_vehicleDamage[0] == 3.0f
-          && combatAreas->m_vehicleDamage.count(1) && combatAreas->m_vehicleDamage[1] == 4.0f,
+    check(combatAreas->m_vehicleDamage.count(helicopterCategory) && combatAreas->m_vehicleDamage[helicopterCategory] == 9.0f
+          && combatAreas->m_vehicleDamage.count(landCategory) && combatAreas->m_vehicleDamage[landCategory] == 3.0f
+          && combatAreas->m_vehicleDamage.count(seaCategory) && combatAreas->m_vehicleDamage[seaCategory] == 4.0f,
           "addVehicleDamage reads names, short names and digits");
     call("CombatAreaManager", "addVehicleDamage", {"Tank", "5"});
-    check(combatAreas->m_vehicleDamage.count(4) && combatAreas->m_vehicleDamage[4] == 5.0f,
+    check(combatAreas->m_vehicleDamage.count(noVehicleCategory) && combatAreas->m_vehicleDamage[noVehicleCategory] == 5.0f,
           "addVehicleDamage maps an unknown name to VCNoVehicleCategory");
     check(call("CombatAreaManager", "addVehicleTimer", {"VCHelicopter", "4"}).empty()
-          && combatAreas->m_vehicleTimers.count(3) && combatAreas->m_vehicleTimers[3] == 4.0f
-          && combatAreas->m_vehicleTimers[0] == 10.0f && combatAreas->m_vehicleTimers[2] == 10.0f,
+          && combatAreas->m_vehicleTimers.count(helicopterCategory) && combatAreas->m_vehicleTimers[helicopterCategory] == 4.0f
+          && combatAreas->m_vehicleTimers[landCategory] == 10.0f && combatAreas->m_vehicleTimers[airCategory] == 10.0f,
           "addVehicleTimer reads VCHelicopter as category 3");
     check(std::string(row("CombatAreaManager", "addVehicleDamage")->getArgType(0)) == "world::VehicleCategory"
           && std::string(row("CombatAreaManager", "addVehicleTimer")->getArgType(0)) == "world::VehicleCategory",
           "combat-area category argument metadata");
-    mainConsoleObjects->unregisterConsoleObjects(consoleBindingList("gameLogic.combatArea"));
 
     bindingShapeChecks();
     std::remove("files/script.con"); std::remove("files/source.txt"); std::remove("files/rope.con");
     std::printf("console bindings: %d checks, %d failures\n", checks, failures);
     return failures ? 1 : 0;
 }
+#endif

@@ -151,6 +151,7 @@ public:
 
     // Tests whether the target type occurs in the watched-type set.
     bool watchesTargetObjectType(int type) const;
+    void addTargetObjectTypeToWatch(int type);
 
 protected:
     // layout, offsets 380..775. BundleTemplate occupies 0..379.

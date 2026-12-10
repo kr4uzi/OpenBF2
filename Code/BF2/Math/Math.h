@@ -2,6 +2,7 @@
 
 #ifndef MATH_MATH_H     // [INFERRED] guard style
 #define MATH_MATH_H
+#include "SmoothingArithmetic.h"
 
 namespace dice {
 namespace hfe {
@@ -32,7 +33,8 @@ private:
 
 // Returns a critically damped step from current toward target and updates velocity in place.
 // Uses smoothTime for response duration and dt for elapsed time.
-float smooth_in_out(float current, float target, float* velocity, float smoothTime, float dt);
+// Retain the native dedicated ST0 value until its caller's observed store.
+SmoothingResult smooth_in_out(float current, float target, float* velocity, float smoothTime, float dt);
 
 } // namespace hfe
 } // namespace dice

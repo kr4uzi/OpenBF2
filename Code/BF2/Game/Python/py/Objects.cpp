@@ -124,6 +124,7 @@ int parse_arg(PyObject* o, world::IObject*& out)
 }
 
 // integers ARE accepted here. Contrast parse_arg(Vec3&) below, which rejects them.
+// ELF 0x08156420 is a weak out-of-line definition; this tree keeps it in Objects.cpp.
 int parse_arg(PyObject* o, double& out)
 {
     if (o->ob_type == &PyFloat_Type || PyType_IsSubtype(o->ob_type, &PyFloat_Type))
@@ -171,8 +172,8 @@ int parse_arg(PyObject* o, Vec3& out)
     return 0;
 }
 
-// Inlined into py_arg<int> (0x8156260) and py_arg<std::string> (0x8156170) in the binary rather
-// than emitted separately; written out here so the template below stays one shape.
+// ELF has no standalone int overload: extractField<int> inlines the conversion
+// at 0x08162C39..0x08162C6E. Kept out of line here for the shared marshalling callers.
 int parse_arg(PyObject* o, int& out)
 {
     if (o->ob_type != &PyInt_Type && !PyType_IsSubtype(o->ob_type, &PyInt_Type))

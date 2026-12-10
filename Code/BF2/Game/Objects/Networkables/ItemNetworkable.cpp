@@ -1,6 +1,7 @@
 // Item replication. Mask bit 0x04 reports item-type changes but neither wire direction transfers it.
 
 #include "Networkables.h"
+#include "../../../Physics/ObjectNetworkArithmetic.h"
 #include <cmath>
 #include <cstring>
 #include "../Item.h"
@@ -130,9 +131,13 @@ void ItemNetworkable::updateStateMask(unsigned int* stateMask)
     const Vec3& next = m_records[m_next].position;
     const Vec3& prev = m_records[m_prev].position;
     const float eps = 1.1920929e-7f;
+#if DEDICATED && !defined(_MSC_VER)
+    if (!object_network_arithmetic::unchanged(next,prev))
+#else
     if (!(std::fabs(next.x - prev.x) <= eps
        && std::fabs(next.y - prev.y) <= eps
        && std::fabs(next.z - prev.z) <= eps))
+#endif
         *stateMask |= 0x01;
     m_records[m_next].ownerId = static_cast<world::Item*>(m_object)->getOwnerId();
     if (m_records[m_next].ownerId != m_records[m_prev].ownerId)

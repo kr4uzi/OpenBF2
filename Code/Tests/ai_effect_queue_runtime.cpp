@@ -58,7 +58,7 @@ struct Timer : IBFTimer
     mutable unsigned int reads = 0;
     std::vector<double> times;
     void resetTimes(std::initializer_list<double> values) { times = values; reads = 0; }
-    double getUpdateTime() const override
+    UpdateTimeScalar getUpdateTime() const override
     { check(reads < times.size(), "timer read count"); if (reads >= times.size()) std::abort(); return times[reads++]; }
     double getGameTime() const override { std::abort(); }
     double getTimeIncrease() const override { std::abort(); }

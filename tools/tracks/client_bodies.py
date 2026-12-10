@@ -149,15 +149,22 @@ def generate(root, verify_twins=False):
     available = collections.Counter()
     for r in rows:
         candidates = []
+        address = int(r["address"], 16)
+        console_matches = console_claims.get(address, [])
+        console_files = {match[1] for match in console_matches}
+        # Numbered anonymous ConsoleClass names repeat across original TUs.
+        # A decoded console owner rules out a same-number name-map join to
+        # another file, even when its public spelling now has a source tie.
+        mapped_matches = [match for match in symbols.get(mapped.get(r["address"], ""), [])
+                          if not console_files or match[1] in console_files]
         classification = classifications.get(r["address"])
         groups = (
             *(((classification["evidence"], [(classification["body"], "", "")]),)
               if classification else ()),
             ("pe-citation", claims["pe-citation"].get(int(r["address"], 16), [])),
             ("server-symbol", symbols.get(r["symbol"], []) if r["status"] != "skipped" else []),
-            ("name-map", symbols.get(mapped.get(r["address"], ""), [])
-             if int(r["address"], 16) not in mixed_addresses else []),
-            ("console-source", console_claims.get(int(r["address"], 16), [])),
+            ("name-map", mapped_matches if address not in mixed_addresses else []),
+            ("console-source", console_matches),
             ("ded-citation", claims["ded-citation"].get(int(r["server"], 16), []) if r["server"] else []),
             ("kind-lib", [("library", "", r["symbol"])] if r["kind"] == "lib" else []),
             ("review", [("done" if r["status"] == "present" else "chosen", r["file"], r["symbol"]) ]
@@ -269,6 +276,8 @@ def summary(client_rows, bodies, conflicts, available, files, bindings=(), mixed
              "by column name. Unverified sampled `skipped` client names, `todo` and jump-stub `skip` server rows supply no body tie. Unknown final statuses "
              "pass through unchanged. `name-map` joins the accepted symbol in [names.csv](names.csv) "
              "to that same server status table; quarantined candidates are never read. "
+             "A decoded console owner excludes name-map matches to another source file: "
+             "anonymous numbered ConsoleClass names repeat across original TUs. "
              "`console-source` reads decoded client console constructors and virtual hooks, requiring "
              "one source macro invocation or explicit binding-class construction with exactly the same public console spelling and compatible "
              "type and argument limits. Local wrappers must expand to the console metadata helper. "

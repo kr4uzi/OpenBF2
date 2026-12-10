@@ -474,13 +474,37 @@ bool SquadFormation::getSlotWorldPos(int memberIndex, Vec3& position)
             if (fy <= 1.0f)
                 clamped = fy;
         }
-        float angle = std::acos(clamped);
+        float angle =
+#if DEDICATED && !defined(_MSC_VER)
+bf2x87::libAcosfStored
+#else
+std::acos
+#endif
+(clamped);
         if (0.0f < fx)
             angle = -angle;
-        const float s = std::sin(angle);
+#if DEDICATED && !defined(_MSC_VER)
+        // ELF 001AC7AA..001AC81B: the sine products remain live through
+        // the local rotation and squad translation. Scratch stores do not pop them.
+        using namespace bf2x87;
+        const Real s = libSinf(angle);
+        const Real localZ = add(mul(wide(offset.z), wide(fy)), mul(wide(offset.x), s));
+        const Real localX = sub(mul(wide(offset.x), wide(fy)), mul(wide(offset.z), s));
+        (void)store(localZ);
+        const Real x = add(wide(squad.x), localX);
+        const Real z = add(wide(squad.z), localZ);
+        (void)store(localX);
+        position.x = store(x);
+        position.y = store(add(wide(offset.y), wide(squad.y)));
+        position.z = store(z);
+#else
+        const float s =
+std::sin
+(angle);
         position.x = squad.x + (offset.x * fy - offset.z * s);
         position.y = offset.y + squad.y;
         position.z = squad.z + offset.x * s + offset.z * fy;
+#endif
         if (i == 0)
             return true;
         SquadMember* member = m_coordinator->getSquadMember(slot->m_memberIndex);

@@ -125,15 +125,51 @@ Vec3& InformationReal::getPosition()
 }
 
 // the height above the ground (AerialHeightMap) at the object.
-float InformationReal::getAltitude()
+CoordinateScalar InformationReal::getAltitude()
 {
     return AerialHeightMap::m_instance->getAltitude(m_object->getPosition());
 }
 
 // Returns the minimum sampled height above ground along direction.
 // Samples the start, then skips the first tenth-step; a zero direction samples only the start.
-float InformationReal::getAltitude(const Vec3& direction)
+CoordinateScalar InformationReal::getAltitude(const Vec3& direction)
 {
+#if DEDICATED && !defined(_MSC_VER)
+    using bf2x87::wide;
+    using R = bf2x87::Real;
+    // ELF 002DC95F..002DCAA9: root stores once; initial increments remain live.
+    const float length = static_cast<float>(bf2x87::rootFloat(
+        (wide(direction.y) * wide(direction.y) + wide(direction.x) * wide(direction.x))
+        + wide(direction.z) * wide(direction.z)));
+    Vec3 probe = m_object->getPosition();
+    R lowest = wide(AerialHeightMap::m_instance->getAltitude(probe));
+    const R fraction = wide(1.0f) / wide(10.0f);
+    const R dx = wide(direction.x) * fraction, dy = wide(direction.y) * fraction,
+            dz = wide(direction.z) * fraction;
+    const Vec3 step = {static_cast<float>(dx), static_cast<float>(dy), static_cast<float>(dz)};
+    R travelled = wide(length) / wide(10.0f);
+    const float storedStep = static_cast<float>(travelled);
+    probe.x = static_cast<float>(dx + wide(probe.x));
+    probe.y = static_cast<float>(dy + wide(probe.y));
+    probe.z = static_cast<float>(dz + wide(probe.z));
+    if (wide(length) > travelled)
+    {
+        do
+        {
+            probe.x = static_cast<float>(wide(step.x) + wide(probe.x));
+            probe.y = static_cast<float>(wide(step.y) + wide(probe.y));
+            probe.z = static_cast<float>(wide(step.z) + wide(probe.z));
+            const float previous = static_cast<float>(lowest);
+            const float distance = static_cast<float>(travelled);
+            const R altitude = wide(AerialHeightMap::m_instance->getAltitude(probe));
+            travelled = wide(distance) + wide(storedStep);
+            // FCMOVNBE selects previous only for an ordered greater result.
+            lowest = altitude > wide(previous) ? wide(previous) : altitude;
+        }
+        while (wide(length) > travelled);
+    }
+    return static_cast<CoordinateScalar>(lowest);
+#else
     Vec3 probe;
     probe.x = 0.0f;
     probe.y = 0.0f;
@@ -171,6 +207,7 @@ float InformationReal::getAltitude(const Vec3& direction)
         while (next < length);
     }
     return lowest;
+#endif
 }
 
 // the engine object's transformation (IAIObject +0xDC). [CHOSEN] cast.

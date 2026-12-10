@@ -1,6 +1,7 @@
 // Animation trigger lifecycle, tree structure, playback, and script serialization.
 
 #include "Trigger.h"
+#include "../../Platform/X87Compat.h"
 
 #include "AnimationSystem.h"
 #include "Bundle.h"
@@ -431,7 +432,12 @@ void MovementTrigger::applyAnimations(AnimationSystem& system)
             forward = -1.0f;
         else if (forward > 1.0f)
             forward = 1.0f;
-        const float blend = asinf(forward) * 0.63661975f;                    // * 2/pi
+#if DEDICATED && !defined(_MSC_VER)
+        // ELF 08353F17..08353F53: multiply before the float argument store.
+        const float blend = bf2x87::store(bf2x87::mul(bf2x87::libAsinf(forward), bf2x87::wide(0.63661975f))); // ELF calls 08353F17
+#else
+        const float blend = asinf(forward) * 0.63661975f;
+#endif
         const bool backward = system.m_movement.z < -0.01f;
         const int side = (system.m_movement.x < 0.01f ? 1 : 0) + 2;           // +0x14
         if (player->m_blendIndexA == -1)

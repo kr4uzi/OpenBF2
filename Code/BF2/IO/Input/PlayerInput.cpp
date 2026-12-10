@@ -37,12 +37,17 @@ void Input<T, N>::setInput(T index, float value)
 template <class T, unsigned int N>
 void Input<T, N>::setInput(T index, bool value)
 {
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 080889EF / 084A1575 / AIDLL 001C6F9E: unsigned diagnostic bound.
+    if (static_cast<unsigned int>(index) > N - 1)
+#else
     // [PLATFORM] Client4FD880 also diagnoses negative indices.
     if (static_cast<int>(index) > static_cast<int>(N - 1)
 #if !DEDICATED
         || (N == 64 && static_cast<int>(index) < 0)
 #endif
         )
+#endif
     {
         Debug(DEBUGTYPE_6, "IO/Input/Input.h", 203, __FILE__)
             << "2 setInput out of range: " << static_cast<int>(index) << ". Max is: " << N;

@@ -4,6 +4,7 @@
 #include <iostream>
 
 #include "AIMain.h"
+#include "../../../../Platform/X87Compat.h"
 
 #include <algorithm>   // std::min - spawnBots' bot budget
 #include <cmath>
@@ -595,12 +596,20 @@ bool AIMain::reset()
         const float width = static_cast<float>(terrain->getWorldSizeX());
         const float height = static_cast<float>(terrain->getWorldSizeZ());
         m_float120 = 100.0f;
+#if DEDICATED && !defined(_MSC_VER)
+        // ELF 0039F0B1/0039F0C7/0039F0D7/0039F0E7: four discarded returns.
+        (void)bf2x87::libLog(static_cast<double>(width));
+        (void)bf2x87::libLog(2.0);
+        (void)bf2x87::libLog(static_cast<double>(height));
+        (void)bf2x87::libLog(2.0);
+#else
         // [CHOSEN, not recovered] Native libm marks log const; this barrier retains all four shipped calls.
         double (*volatile logarithm)(double) = &std::log;
         (void)logarithm(static_cast<double>(width));
         (void)logarithm(2.0);
         (void)logarithm(static_cast<double>(height));
         (void)logarithm(2.0);
+#endif
         IAIPathfinding::instance->reset();
         IBotManager::instance->reset();
         static_cast<IBFTimer*>(CommonSingletonServer::m_iBFTimer)->reset();
@@ -761,8 +770,14 @@ void AIMain::setAISystemComponentsQuotient(unsigned int botManager, unsigned int
     const unsigned int sum = botManager + strategic;
     if (sum)
     {
+#if DEDICATED && !defined(_MSC_VER)
+        // ELF 0039DB54..0039DB75: unsigned FILD operands and separate double stores.
+        m_botManagerQuotient = static_cast<double>(bf2x87::wide(botManager) / bf2x87::wide(sum));
+        m_componentQuotient = static_cast<double>(bf2x87::wide(strategic) / bf2x87::wide(sum));
+#else
         m_botManagerQuotient = static_cast<double>(botManager) / sum;
         m_componentQuotient = static_cast<double>(strategic) / sum;
+#endif
     }
 }
 

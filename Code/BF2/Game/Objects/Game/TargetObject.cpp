@@ -1,6 +1,7 @@
 // Target-object lifecycle and activation.
 
 #include "TargetObject.h"
+#include "../ObjectTickArithmetic.h"
 
 #include "../../../Core/Ids.h"
 #include "../../../Core/Debug.h"
@@ -205,8 +206,15 @@ void TargetObject::updateActiveStatus(TemplateMessage message, IPlayer* player)
             if (IPlayer* local = playerManager->getLocalHumanPlayer())              // +0x30
                 if (local->getTeam() == m_occupantTeam)
                     delay = -1.0f;
+#if DEDICATED && !defined(_MSC_VER)
+            const float deadline = object_tick_arithmetic::targetDeadline(delay,
+                static_cast<unsigned int>(m_emptySinceTick));
+            if (!object_tick_arithmetic::targetExpired(
+                    static_cast<unsigned int>(WorldPref::getTickCount()),deadline))
+#else
             const float deadline = delay * 30.0f + static_cast<float>(m_emptySinceTick);
             if (static_cast<float>(WorldPref::getTickCount()) <= deadline)
+#endif
             {
                 active = m_targetActive;
                 objectManager->postMessage(this, static_cast<TemplateMessage>(31), 2.0f);   // +0xD0

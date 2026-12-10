@@ -4,6 +4,8 @@
 // slot numbers differ between the ports, so all camera access below remains typed.
 
 #include "Networkables.h"
+#include "../../../Physics/CameraStateArithmetic.h"
+#include "../../../Physics/ObjectNetworkArithmetic.h"
 
 #include <cmath>
 #include <cstring>
@@ -164,10 +166,14 @@ void OverheadCameraNetworkable::updateStateMask(unsigned int* stateMask)
     next.position.z = transform.m[14];
 
     const float epsilon = 1.1920929e-7f;
+#if DEDICATED && !defined(_MSC_VER)
+    const bool samePosition=object_network_arithmetic::unchanged(next.position,prev.position);
+#else
     const bool samePosition =
         std::fabs(next.position.x - prev.position.x) <= epsilon
         && std::fabs(next.position.y - prev.position.y) <= epsilon
         && std::fabs(next.position.z - prev.position.z) <= epsilon;
+#endif
     if (!samePosition)
         *stateMask |= 0x02;
 
@@ -214,22 +220,30 @@ bool OverheadCameraNetworkable::getNetUpdate(io::BitStream& stream,
 
     if (stateMask & 0x01)
     {
+#if DEDICATED && !defined(_MSC_VER)
+        unsigned value=camera_state_arithmetic::pack(record.panX,camera->getMaxSpeedExtended());
+#else
         double unit = (static_cast<double>(record.panX) / camera->getMaxSpeed() + 1.0) * 0.5;
         if (unit < 0.0)
             unit = 0.0;
         else if (unit > 1.0)
             unit = 1.0;
         unsigned int value = static_cast<unsigned int>(unit * 255.0);
+#endif
         stream.writeBits(&value, 8);
     }
     if (stateMask & 0x01)
     {
+#if DEDICATED && !defined(_MSC_VER)
+        unsigned value=camera_state_arithmetic::pack(record.panZ,camera->getMaxSpeedExtended());
+#else
         double unit = (static_cast<double>(record.panZ) / camera->getMaxSpeed() + 1.0) * 0.5;
         if (unit < 0.0)
             unit = 0.0;
         else if (unit > 1.0)
             unit = 1.0;
         unsigned int value = static_cast<unsigned int>(unit * 255.0);
+#endif
         stream.writeBits(&value, 8);
     }
 
@@ -305,25 +319,41 @@ void OverheadCameraNetworkable::setNetUpdate(io::BitStream& stream, float update
 
     if (stateMask & 0x01)
     {
+#if DEDICATED && !defined(_MSC_VER)
+        const float maxSpeed=bf2x87::store(camera->getMaxSpeedExtended());
+#else
         const float maxSpeed = camera->getMaxSpeed();
+#endif
         unsigned int value = 0;
         stream.readBits(&value, 8);
+#if DEDICATED && !defined(_MSC_VER)
+        record.panX=camera_state_arithmetic::unpack(value,maxSpeed);
+#else
         const float unit = static_cast<float>(value / 255.0);
         float decoded = unit + unit - 1.0f;
         if (std::fabs(decoded) <= 0.0078431377f)
             decoded = 0.0f;
         record.panX = decoded * maxSpeed;
+#endif
     }
     if (stateMask & 0x01)
     {
+#if DEDICATED && !defined(_MSC_VER)
+        const float maxSpeed=bf2x87::store(camera->getMaxSpeedExtended());
+#else
         const float maxSpeed = camera->getMaxSpeed();
+#endif
         unsigned int value = 0;
         stream.readBits(&value, 8);
+#if DEDICATED && !defined(_MSC_VER)
+        record.panZ=camera_state_arithmetic::unpack(value,maxSpeed);
+#else
         const float unit = static_cast<float>(value / 255.0);
         float decoded = unit + unit - 1.0f;
         if (std::fabs(decoded) <= 0.0078431377f)
             decoded = 0.0f;
         record.panZ = decoded * maxSpeed;
+#endif
     }
 
     if (stateMask & 0x02)
@@ -436,6 +466,23 @@ void OverheadCameraNetworkable::predict(float now)
     orientation.m[15] = 1.0f;
     camera->setAbsoluteTransformation(orientation);
 
+#if DEDICATED && !defined(_MSC_VER)
+    using namespace bf2x87;
+    const Real time=sub(wide(now),wide(static_cast<unsigned>(io::networkManager->getInterpolationTime())));
+    if (!greater(time,wide(m_records[m_next].time))) {
+        const float predictionTime=store(time);
+        unsigned lo=0,hi=0;
+        if (findEmbracingIndices(predictionTime,&lo,&hi)
+            && camera_state_arithmetic::interpolate(predictionTime,m_records[lo].time,m_records[hi].time,
+                m_records[lo].position,m_records[hi].position,*g_overheadCameraMaxPositionDelta,predicted)) {
+            camera->setAbsolutePosition(predicted);
+            return;
+        }
+        camera->setAbsolutePosition(m_records[m_next].position);
+    } else if (camera_state_arithmetic::extrapolate(time,m_records[m_next].time,
+        static_cast<unsigned>(io::networkManager->getExtrapolationTime()),m_records[m_next].position,
+        m_records[m_next].panX,m_records[m_next].panZ,predicted)) camera->setAbsolutePosition(predicted);
+#else
     const float predictionTime =
         now - static_cast<float>(io::networkManager->getInterpolationTime());
     const Record& newest = m_records[m_next];
@@ -486,6 +533,7 @@ void OverheadCameraNetworkable::predict(float now)
         predicted.z = newest.position.z + newest.panZ * seconds;
         camera->setAbsolutePosition(predicted);
     }
+#endif
 }
 
 } // namespace hfe

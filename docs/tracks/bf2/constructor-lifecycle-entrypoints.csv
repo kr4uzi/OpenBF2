@@ -383,8 +383,6 @@ dice::hfe::world::CollisionMesh,constructor,0x0839de80,,,,,order not established
 dice::hfe::world::CollisionMesh,constructor,0x0839de80,dice::hfe::world::CollisionMesh::CollisionMesh(dice::hfe::world::CollisionMeshTemplate*),0x0839de8f,0x0835bb30,0x0,unconditional receiver call: dice::hfe::world::ICollisionMesh::ICollisionMesh()
 dice::hfe::world::CollisionMesh,constructor,0x0839ded0,,,,,order not established
 dice::hfe::world::CollisionMesh,constructor,0x0839ded0,dice::hfe::world::CollisionMesh::CollisionMesh(dice::hfe::world::CollisionMeshTemplate*),0x0839dedf,0x0835bb30,0x0,unconditional receiver call: dice::hfe::world::ICollisionMesh::ICollisionMesh()
-dice::hfe::world::CollisionMeshTemplate,constructor,0x0839e9c0,,,,,order not established
-dice::hfe::world::CollisionMeshTemplate,constructor,0x0839ea50,,,,,order not established
 dice::hfe::world::CommanderToolsManager,constructor,0x080c6cc0,,,,,order not established
 dice::hfe::world::CommanderToolsManager,constructor,0x080c6cc0,dice::hfe::world::CommanderToolsManager::CommanderToolsManager(),0x080c6ce7,0x080c7720,,unconditional unknown receiver: dice::hfe::world::CommanderToolState::CommanderToolState()
 dice::hfe::world::CommanderToolsManager,constructor,0x080c6cc0,dice::hfe::world::CommanderToolsManager::CommanderToolsManager(),0x080c6d30,,,conditional unknown receiver: *0x2c(%edx)
@@ -1302,8 +1300,6 @@ dice::hfe::world::Object,init,0x08308850,dice::hfe::world::Object::init(),0x0830
 dice::hfe::world::Object,init,0x08308850,dice::hfe::world::Object::init(),0x083089a1,,,conditional unknown receiver: *0x13c(%eax)
 dice::hfe::world::Object,init,0x08308850,dice::hfe::world::Object::init(),0x083089c4,,0x0,conditional receiver call: *0x60(%eax)
 dice::hfe::world::Object,init,0x08308850,dice::hfe::world::Object::init(),0x083089e0,,0x0,conditional receiver call: *0x60(%eax)
-dice::hfe::world::ObjectFlagPredicator,constructor,0x0830ce70,,,,,order not established
-dice::hfe::world::ObjectFlagPredicator,constructor,0x0830ce90,,,,,order not established
 dice::hfe::world::ObjectInterfacePredicator,constructor,0x0830d0a0,,,,,order not established
 dice::hfe::world::ObjectInterfacePredicator,constructor,0x0830d0a0,"dice::hfe::world::ObjectInterfacePredicator::ObjectInterfacePredicator(unsigned int, unsigned int)",0x0830d0b6,0x0830ce70,0x0,unconditional receiver call: dice::hfe::world::ObjectFlagPredicator::ObjectFlagPredicator(unsigned int)
 dice::hfe::world::ObjectInterfacePredicator,constructor,0x0830d0d0,,,,,order not established

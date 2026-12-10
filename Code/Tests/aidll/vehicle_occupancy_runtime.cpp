@@ -120,8 +120,8 @@ public:
     float getSecurity(double) override { unexpected("getSecurity(double)"); }
     float getSecurity() override { unexpected("getSecurity"); }
     Vec3& getPosition() override { unexpected("getPosition"); }
-    float getAltitude() override { unexpected("getAltitude"); }
-    float getAltitude(const Vec3&) override { unexpected("getAltitude(Vec3)"); }
+    CoordinateScalar getAltitude() override { unexpected("getAltitude"); }
+    CoordinateScalar getAltitude(const Vec3&) override { unexpected("getAltitude(Vec3)"); }
     Mat4& getTransformation() override { unexpected("getTransformation"); }
     Vec3 getFaceing() override { unexpected("getFaceing"); }
     int getSide() const override { unexpected("getSide"); }

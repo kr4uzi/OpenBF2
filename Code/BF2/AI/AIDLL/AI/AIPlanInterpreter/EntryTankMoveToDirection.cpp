@@ -2,6 +2,8 @@
 
 // static init: ELF 0x2C5110 (__tcf_0 0x2C5170, _GLOBAL__I 0x2C51A0): <iostream>'s Init object only.
 #include <iostream>
+#include "../../../../Platform/X87Compat.h"
+#include "../AIUtils/LibraryArgumentArithmetic.h"
 
 #include "EntryTankMoveToDirection.h"
 
@@ -84,7 +86,13 @@ bool EntryTankMoveToDirection::execute(BotScript* script, Bot* bot, bool& ok, bo
         targetSpeed = 0.0f;
         const float dot = direction.x * normal.x + direction.y * normal.y;
         if (facing.x * direction.x + facing.y * direction.y > 0.0f)
-            targetAngle = std::acos(clampCos(dot)) - 1.5707964f;
+            targetAngle =
+#if DEDICATED && !defined(_MSC_VER)
+                bf2x87::store(bf2x87::sub(bf2x87::libAcosf(clampCos(dot)), bf2x87::wide(1.5707964f)));
+#else
+std::acos
+(clampCos(dot)) - 1.5707964f;
+#endif
         else
         {
             const float clamped = clampCos(dot);
@@ -101,6 +109,18 @@ bool EntryTankMoveToDirection::execute(BotScript* script, Bot* bot, bool& ok, bo
             done = true;
             return true;
         }
+#if DEDICATED && !defined(_MSC_VER)
+        library_argument_arithmetic::tankDirection(point.x, point.y, position.x, position.y,
+                                                   direction.x, direction.y);
+        // ELF 002C4E47..002C4E70: the sign test sees the live subtraction;
+        // the angle and its absolute copy then materialize as floats.
+        using namespace bf2x87;
+        const Real liveAngle = sub(libAcosf(library_argument_arithmetic::tankAcosArgument(
+            direction.x, direction.y, normal.x, normal.y)), wide(1.5707964f));
+        const float angleSign = quietGreater(liveAngle, wide(0)) ? 1.0f
+            : (quietGreater(wide(0), liveAngle) ? -1.0f : 0.0f);
+        targetAngle = store(liveAngle);
+#else
         direction = {point.x - position.x, point.y - position.y};
         const float length = std::sqrt(direction.x * direction.x + direction.y * direction.y);
         if (length > 1e-06f)
@@ -109,8 +129,11 @@ bool EntryTankMoveToDirection::execute(BotScript* script, Bot* bot, bool& ok, bo
             direction.x *= inverse;
             direction.y *= inverse;
         }
-        targetAngle = std::acos(clampCos(direction.x * normal.x + direction.y * normal.y)) - 1.5707964f;
+        targetAngle =
+std::acos
+(clampCos(direction.x * normal.x + direction.y * normal.y)) - 1.5707964f;
         const float angleSign = targetAngle > 0.0f ? 1.0f : (targetAngle < 0.0f ? -1.0f : 0.0f);
+#endif
         const float absoluteAngle = targetAngle < 0.0f ? -targetAngle : targetAngle;
         const float facingDot = facing.x * direction.x + facing.y * direction.y;
         vehiclecontrol::normalizeVec2(facing);
@@ -125,7 +148,13 @@ bool EntryTankMoveToDirection::execute(BotScript* script, Bot* bot, bool& ok, bo
     float turnInput = (input->mappingFlags & 1ULL) ? input->inputs[0] : 0.0f;
     float throttle = (input->mappingFlags & 8ULL) ? input->inputs[3] : 0.0f;
     const float facingDot = facing.x * moveTo->m_state68.y + facing.y * moveTo->m_state68.z;
-    updateAngle(targetAngle, std::acos(clampCos(facingDot)), turnInput, 1.0f, 1.0f, 0.8f);
+    updateAngle(targetAngle,
+#if DEDICATED && !defined(_MSC_VER)
+bf2x87::libAcosfStored
+#else
+std::acos
+#endif
+(clampCos(facingDot)), turnInput, 1.0f, 1.0f, 0.8f);
     updateLinear(targetSpeed, signedSpeed, moveTo->m_state68.x, throttle, -0.9f, 1.0f, 1.0f);
     moveTo->m_state68.y = facing.x;
     moveTo->m_state68.z = facing.y;
