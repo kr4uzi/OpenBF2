@@ -3,6 +3,7 @@
 // Coordinates startup, the frame loop and shutdown. Preserve the explicit retail Debug line numbers.
 
 #include "BF2Engine.h"
+#include "ModRestartPolicy.h"
 #include "../PunkBuster/PbGlue.h"
 #include "../PunkBuster/PbAvailability.h"   // [CHOSEN, not recovered] the join's PunkBuster flag per build
 #include "PerformanceLogging.h"             // +0x74, deleted in shutdownGame and shutdownEngine (every image)
@@ -1822,6 +1823,15 @@ bool BF2Engine::startGame(bool noAutoJoin, bool startFromMenu)   // 2nd bool fro
                     else
                         host->setMessageId(30);
                 }
+                // [CHOSEN, not recovered] Retail fix "A mod restart refuses a mod path that carries a command-line option"
+                // (docs/retail-fixes.md): report an unusable server-spelled mod through the same
+                // join-failure channel as a missing mod, before attempting the restart.
+                else if (!modrestart::acceptableModPath(mod))
+                {
+                    host->setMessageId(30);
+                    std::fprintf(stderr, "Mod restart refused: mod path contains command-line syntax.\n");
+                    std::fflush(stderr);
+                }
                 else
                     activateModAndJoinServer(mod, joinAddress);
                 break;
@@ -3397,8 +3407,19 @@ void BF2Engine::restartBF2()
 #if !DEDICATED
 // The command line both activateMod bodies build (BF2.exe 0x403E40 / 0x404010) before restartBF2.
 // [CHOSEN] factored; the join arguments are the only difference between the two.
-void BF2Engine::buildRestartCommandLine(const std::string& modPath, const std::string* joinAddress)
+bool BF2Engine::buildRestartCommandLine(const std::string& modPath, const std::string* joinAddress)
 {
+    // [CHOSEN, not recovered] Retail fix "A mod restart refuses a mod path that carries a command-line option"
+    // (docs/retail-fixes.md): retail joins the path unchecked; an option-shaped mod name could also
+    // select the online provider added by this project.
+    if (!modrestart::acceptableModPath(modPath))
+    {
+        std::fprintf(stderr, "Mod restart refused: mod path contains command-line syntax.\n");
+        std::fflush(stderr);
+        static_cast<ui::ISwiffHost*>(classManager->getSingleton("SwiffHost"))->postMessage(
+            SwiffHostMessage(1, std::string("Cannot switch mods: the mod path contains command-line syntax."), 0));
+        return false;
+    }
     // BF2.exe 0x403E4F / 0x40401F: the join body's first piece starts with a space, the plain
     // mod switch's does not.
     commandLine  = std::string(joinAddress ? " +modPath " : "+modPath ") + modPath;
@@ -3428,6 +3449,7 @@ void BF2Engine::buildRestartCommandLine(const std::string& modPath, const std::s
             commandLine += std::string(" +playerPassword ") + password;
         }
     }
+    return true;
 }
 #endif
 
@@ -3435,8 +3457,8 @@ void BF2Engine::buildRestartCommandLine(const std::string& modPath, const std::s
 void BF2Engine::activateMod(const std::string& modPath)
 {
 #if !DEDICATED
-    buildRestartCommandLine(modPath, 0);
-    restartBF2();
+    if (buildRestartCommandLine(modPath, 0))
+        restartBF2();
 #else
     (void)modPath;
 #endif
@@ -3446,8 +3468,8 @@ void BF2Engine::activateMod(const std::string& modPath)
 void BF2Engine::activateModAndJoinServer(const std::string& modPath, const std::string& address)
 {
 #if !DEDICATED
-    buildRestartCommandLine(modPath, &address);
-    restartBF2();
+    if (buildRestartCommandLine(modPath, &address))
+        restartBF2();
 #else
     (void)modPath; (void)address;
 #endif

@@ -423,9 +423,11 @@ coordinates into the same rectangle. The selected display mode still supplies
 the full backbuffer for the game world and its HUD.
 At a font scale other than 1 (any menu width but 800 and 1024, such as 1066 on a
 1280x800 panel), RendDX9 keeps the shipped glyph layout and line measurement but puts
-each glyph quad on a whole pixel. Inside a word, equal font-unit steps get equal pixel
-steps, and the word stays centred on its shipped extent. Retail scales the font-unit
-positions to fractional pixels, so the gaps between letters vary
+each glyph quad on a whole pixel by rounding its own scaled origin to nearest, with
+half-pixel ties toward positive infinity. Every origin stays within half a device pixel
+of its shipped layout position, independent of run length, word boundaries and later
+glyphs; adjacent spacing changes by less than one pixel. Whole-number scales preserve
+the exact layout origins. Retail scales the font-unit positions to fractional pixels
 (`GeomMisc/FontSystem/GlyphPixelSnap.h`).
 See [issue #45](https://github.com/kr4uzi/OpenBF2/issues/45).
 
