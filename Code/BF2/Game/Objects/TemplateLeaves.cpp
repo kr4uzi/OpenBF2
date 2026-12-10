@@ -765,8 +765,12 @@ IObject* DropVehicleTemplate::createObject() const { return new DropVehicle(this
 // createObject: new(0x180) AreaObject(this), recovered in both dedicated images.
 BF2_LEAF_BUNDLE(AreaObjectTemplate)
 
-// radius is deliberately not initialized.
-AreaObjectTemplate::AreaObjectTemplate() {}
+AreaObjectTemplate::AreaObjectTemplate()
+    // [CHOSEN, not recovered] Retail fix: "Area trigger radius starts defined".
+    // ELF 0816B200/0816B2B0, client 5FFC50 and dedicated 59C170 skip this word;
+    // addLinePoint and the area's frame update read it without requiring its setter.
+    : m_triggerRadius(0.0f)
+{}
 IObject* AreaObjectTemplate::createObject() const { return new AreaObject(this); }
 
 // BF2.exe 0x005FFD80.

@@ -146,7 +146,7 @@ private:
     // Instance scratch for frustum traversal; recursive walkers only take Node pointers.
     // This compact native layout does not reproduce original embedded-frustum offsets.
     Frustum                m_queryFrustum;      // retail +0x50 - a copy, not the caller's object
-    std::vector<IObject*>* m_queryAllVisible;   // retail +0x23C - objects straddling the boundary
+    std::vector<IObject*>* m_queryAllVisible;   // ELF +0x23C - objects straddling the boundary
     // [INFERRED] Instance scratch for direction traversal. Queries share the existing output
     // pointer, so the recursive walker only needs a Node argument and is not reentrant.
     // PE/ELF +0x1C: line start and box minimum share storage.
