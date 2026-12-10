@@ -170,6 +170,9 @@ remains declaration-only.
 
 The unused wreck-effect selector returns an exact nonpositive state or falls back to zero;
 positive states select the smallest key at least as large as the request (`0x0821AD50`).
+The [object arithmetic and snapshot contracts](shape-numeric-contracts.md) describe
+integer destroyable baselines, collision-ring remainders, area-point signed zeros,
+reload-progress sequencing and rope force components, including the PE/ELF differences.
 The dedicated `PlayerAction::print` is empty (`0x08088870`). Dedicated TargetObject nametag
 helpers emit the original Error diagnostics rather than calling the nametag interface:
 addition first filters the local player's vehicle template and watched target type,

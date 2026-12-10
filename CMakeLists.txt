@@ -4109,6 +4109,7 @@ if(UNIX)
     # [TEMP] Content-free dispatch checks against the dedicated production objects.
     if(BF2_BUILD_LINUX)
         add_subdirectory(Code/Tests/interface_dispatch)
+        add_subdirectory(Code/Tests/shape_numeric)
         add_subdirectory(Code/Tests/skeleton_debug)
     endif()
 
