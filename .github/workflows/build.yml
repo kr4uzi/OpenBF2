@@ -805,13 +805,21 @@ jobs:
 
       - name: Install build dependencies
         run: |
-          brew install flex bison mingw-w64 autoconf automake libtool pkgconf cpanminus vulkan-headers spirv-headers
+          # Only what is missing: a runner that keeps its tools between runs is left as it is.
+          missing=()
+          for formula in flex bison mingw-w64 autoconf automake libtool pkgconf vulkan-headers spirv-headers; do
+            brew list --versions "$formula" > /dev/null 2>&1 || missing+=("$formula")
+          done
+          if [ ${#missing[@]} -gt 0 ]; then brew install "${missing[@]}"; fi
           # vkd3d's configure needs the Vulkan and SPIR-V headers; /opt/homebrew/include is not on the
           # compiler's default search path on Apple silicon.
           echo "CPPFLAGS=-I$(brew --prefix vulkan-headers)/include -I$(brew --prefix spirv-headers)/include" >> "$GITHUB_ENV"
           # vkd3d's configure needs Perl's JSON module.
-          cpanm --notest --local-lib "$HOME/perl5" JSON
-          echo "PERL5LIB=$HOME/perl5/lib/perl5" >> "$GITHUB_ENV"
+          if ! perl -MJSON -e 1 2> /dev/null; then
+            brew list --versions cpanminus > /dev/null 2>&1 || brew install cpanminus
+            cpanm --notest --local-lib "$HOME/perl5" JSON
+            echo "PERL5LIB=$HOME/perl5/lib/perl5" >> "$GITHUB_ENV"
+          fi
           echo "$(brew --prefix flex)/bin" >> "$GITHUB_PATH"
           echo "$(brew --prefix bison)/bin" >> "$GITHUB_PATH"
           echo "WIDL=$(brew --prefix mingw-w64)/toolchain-x86_64/bin/x86_64-w64-mingw32-widl" >> "$GITHUB_ENV"
@@ -1006,6 +1014,11 @@ jobs:
 
       - name: Prepare the Rust toolchain
         run: |
+          # rustup's own folder is not on every runner's PATH.
+          if ! command -v rustup > /dev/null; then
+            export PATH="$HOME/.cargo/bin:$PATH"
+            echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+          fi
           rustup target add aarch64-apple-darwin x86_64-apple-darwin
           cargo fetch --locked --manifest-path out/openbf2-setup/core/rtp-bridge/Cargo.toml
 
