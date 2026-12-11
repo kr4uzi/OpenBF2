@@ -9,6 +9,7 @@
 #include <iosfwd>
 #include <cmath>
 #include <string>
+#include "../../../Platform/X87Compat.h"
 
 #include "../CompTemplateInterfaces.h"
 #include "../IObjectTemplateComponent.h"
@@ -155,7 +156,11 @@ class StickyCollisionCompTemplate : public IProjectileCompTemplate, public io::I
               const float clamped = m_maxStickAngle < -1.0f ? -1.0f
                                   : m_maxStickAngle > 1.0f ? 1.0f
                                   : m_maxStickAngle;
+#if DEDICATED && !defined(_MSC_VER)
+              return bf2x87::store(bf2x87::mul(bf2x87::libAcosf(clamped),bf2x87::wide(57.2957763671875f))); // ELF calls 08600E70
+#else
               return std::acos(clamped) * 57.2957763671875f;
+#endif
           }
           bool  getStickToTerrain() const     { return m_stickToTerrain; }
           bool  getStickToStaticObjects() const     { return m_stickToStaticObjects; }

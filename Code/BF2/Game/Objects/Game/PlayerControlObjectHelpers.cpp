@@ -3,6 +3,7 @@
 
 #include "PlayerControlObject.h"
 #include "PlayerControlObjectUtils.h"
+#include "../../../Physics/SoldierContactArithmetic.h"
 #include "../ICameraObject.h"
 
 #include <list>
@@ -25,6 +26,7 @@
 #include <cmath>                                           // the distance
 #include <cstdio>                                          // [TEMP] BF2_ENTRY_TRACE
 #include <cstdlib>                                         // [TEMP] BF2_ENTRY_TRACE
+#include "../../../Physics/PlayerControlMotionArithmetic.h"
 #include <vector>
 
 #if defined(_MSC_VER)
@@ -102,8 +104,14 @@ IPlayerControlObject* validateBFEntryPoint(IObject* object, const Vec3& position
     if (useEntryPointRadius)
         radius = static_cast<const EntryPointTemplate*>(L::objectTemplate(entry))->m_entryRadius;
     const Vec3& absolute = object->getAbsolutePosition();
+#if DEDICATED && !defined(_MSC_VER)
+    const auto delta=soldier_contact_arithmetic::difference(absolute,position);
+    if (bf2x87::greaterEqual(bf2x87::mul(bf2x87::wide(radius),bf2x87::wide(radius)),
+                            soldier_contact_arithmetic::squaredXYZ(delta)))
+#else
     Vec3 delta = {absolute.x - position.x, absolute.y - position.y, absolute.z - position.z};
     if (delta.x * delta.x + delta.y * delta.y + delta.z * delta.z <= radius * radius)
+#endif
         return pco;
     return 0;
 }
@@ -134,8 +142,15 @@ IPlayerControlObject* BFfindPlayerControlObject(const Vec3& position, float radi
     {
         IObject* object = *it;
         const Vec3& absolute = object->getAbsolutePosition();
+#if DEDICATED && !defined(_MSC_VER)
+        // ELF 081A37CB..081A3839: stored delta copies are not reloaded for length.
+        const float distance=bf2x87::store(drag_arithmetic::root(
+            soldier_contact_arithmetic::squaredXYZ(
+                soldier_contact_arithmetic::difference(absolute,position))));
+#else
         Vec3 delta = {absolute.x - position.x, absolute.y - position.y, absolute.z - position.z};
         const float distance = std::sqrt(delta.x * delta.x + delta.y * delta.y + delta.z * delta.z);
+#endif
         if (distance > radius || distance > bestDistance) continue;
 
         IArmorGLComp* armor = 0;
@@ -506,17 +521,28 @@ IPlayerControlObject* BFfindEntryPoint(const Vec3& position, float radius, int t
             continue;
 
         // gate 3/4: how far away is it
+#if DEDICATED && !defined(_MSC_VER)
+        const Vec3& absolute = object->getAbsolutePosition();                        // +0x6C
+#endif
         Vec3 from;
         from.x = position.x; from.y = position.y; from.z = position.z;
-        const Vec3& absolute = object->getAbsolutePosition();                        // +0x6C
+#if !DEDICATED || defined(_MSC_VER)
+        const Vec3& absolute = object->getAbsolutePosition();
+#endif
         Vec3 to;
         to.x = absolute.x; to.y = absolute.y; to.z = absolute.z;
+#if DEDICATED && !defined(_MSC_VER)
+        // ELF 081A32EC..081A3358: the differences and squared sum stay live
+        // until FSQRT; its binary32 copy is used by every distance gate.
+        const float distance=bf2x87::store(drag_arithmetic::root(player_control_motion_arithmetic::distanceSquared(from,to)));
+#else
         Vec3 delta;
         delta.x = to.x - from.x;
         delta.y = to.y - from.y;
         delta.z = to.z - from.z;
         const float distance =
             std::sqrt(delta.x * delta.x + delta.y * delta.y + delta.z * delta.z);
+#endif
 
         if (useEntryPointRadius)
         {

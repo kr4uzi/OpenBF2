@@ -70,12 +70,21 @@ double BFTimer::getTimeIncrease() const
 
 // Returns elapsed wall-clock time in seconds, including the microsecond fraction.
 // ELF 0x841C010.
-double BFTimer::getUpdateTime() const
+UpdateTimeScalar BFTimer::getUpdateTime() const
 {
     BFTimerWallClock now;
     bfTimerNow(&now);
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0841C030..0841C051: signed integer loads; no store before the return.
+    const bf2x87::Real seconds = bf2x87::wide(now.tv_sec)
+        + bf2x87::wide(now.tv_usec) * bf2x87::wide(1e-6);
+    const bf2x87::Real origin = bf2x87::wide(m_wallClock->tv_sec)
+        + bf2x87::wide(m_wallClock->tv_usec) * bf2x87::wide(1e-6);
+    return static_cast<UpdateTimeScalar>(seconds - origin);
+#else
     return (now.tv_sec + now.tv_usec * 1e-6)
          - (m_wallClock->tv_sec + m_wallClock->tv_usec * 1e-6);
+#endif
 }
 
 // Returns the system wall-clock time.

@@ -6,6 +6,7 @@
 #define AI_AIDLL_AI_AIBOTBEHAVIOUR_CUSTOMCURVE_H
 
 #include <cmath>
+#include "../../../../Platform/X87Compat.h"
 
 #include "SCurve.h"                    // SCurve (AIUtils/SCurve.cpp); kept reachable through this header
 
@@ -70,7 +71,16 @@ private:
 
 inline float CustomCurve::modifiedSoftStepFunc(float x)
 {
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0020BADC..0020BAF3: multiply and add before returning ST0.
+    // [CHOSEN, not recovered] The native float callback API materializes the
+    // caller's first float store here: init 0036E05E/0036E07A/0036E08A and
+    // testAccuracy 0036D9AD have no intervening consumer of the callback result.
+    return bf2x87::store(bf2x87::add(bf2x87::mul(
+        bf2x87::libPowf(x + x - 0.95f, 21.0f), bf2x87::wide(1.012f)), bf2x87::wide(1)));
+#else
     return std::pow(x + x - 0.95f, 21.0f) * 1.012f + 1.0f;
+#endif
 }
 
 } // namespace ai

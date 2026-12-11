@@ -1,4 +1,6 @@
 #include "BotSenses.h"
+#include "../../../../Platform/X87Compat.h"
+#include "../AIUtils/DecisionArithmetic.h"
 
 #include "../AIUtils/checkPointer.h"
 #include "../Main/AIDllFrontier.h"
@@ -118,12 +120,28 @@ void BotSenses::updateSensing(const double& slice)
     const IBFTimer* const timer = static_cast<const IBFTimer*>(CommonSingletonServer::m_iBFTimer);
     const double start = timer->getUpdateTime();
     const double total = slice;
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0019A08E: the deadline stores before hearing can change the slice.
+    const double deadline = static_cast<double>(bf2x87::wide(start) + bf2x87::wide(total));
+#endif
+#if DEDICATED && !defined(_MSC_VER)
+    const double hearing = static_cast<double>(bf2x87::wide(total) * bf2x87::wide(0.1));
+#else
     const double hearing = total * 0.1;
+#endif
     updateHearing(hearing);
     timer->getUpdateTime();
+#if DEDICATED && !defined(_MSC_VER)
+    const double fire = static_cast<double>(bf2x87::wide(slice) * bf2x87::wide(0.3));
+#else
     const double fire = slice * 0.3;
+#endif
     updateFireObjects(fire);
+#if DEDICATED && !defined(_MSC_VER)
+    const double seeing = static_cast<double>(bf2x87::wide(deadline) - bf2x87::wide(timer->getUpdateTime()));
+#else
     const double seeing = (start + total) - timer->getUpdateTime();
+#endif
     updateSeeing(seeing);
 }
 
@@ -146,10 +164,46 @@ struct FrustumUpdateAngle
 };
 FrustumUpdateAngle tweak_frustumUpdateAngle[2][3] =
 {
-    { { 1.7453293f, std::cos(0.436332315f) }, { 1.0471976f, std::cos(0.261799395f) },
-      { 0.5235988f, std::cos(0.130899698f) } },
-    { { 1.3089969f, std::cos(0.327249229f) }, { 0.7853982f, std::cos(0.196349546f) },
-      { 0.2617994f, std::cos(0.065449849f) } },
+    { { 1.7453293f,
+#if DEDICATED && !defined(_MSC_VER)
+bf2x87::libCosfStored
+#else
+std::cos
+#endif
+(0.436332315f) }, { 1.0471976f,
+#if DEDICATED && !defined(_MSC_VER)
+bf2x87::libCosfStored
+#else
+std::cos
+#endif
+(0.261799395f) },
+      { 0.5235988f,
+#if DEDICATED && !defined(_MSC_VER)
+bf2x87::libCosfStored
+#else
+std::cos
+#endif
+(0.130899698f) } },
+    { { 1.3089969f,
+#if DEDICATED && !defined(_MSC_VER)
+bf2x87::libCosfStored
+#else
+std::cos
+#endif
+(0.327249229f) }, { 0.7853982f,
+#if DEDICATED && !defined(_MSC_VER)
+bf2x87::libCosfStored
+#else
+std::cos
+#endif
+(0.196349546f) },
+      { 0.2617994f,
+#if DEDICATED && !defined(_MSC_VER)
+bf2x87::libCosfStored
+#else
+std::cos
+#endif
+(0.065449849f) } },
 };
 
 // The sort order of the candidate buffer (std::__unguarded_linear_insert ELF 0x19FED0):
@@ -523,13 +577,21 @@ void BotSenses::updateHearing(const double& slice)
     const double now = timer->getGameTime();
     if (!(now - m_bot->getTimeOfLastFire() >= 1.5))
         return;
-    const double start = timer->getUpdateTime();
+    // ELF 0019BED3 is non-popping: the deadline uses the live timer answer.
+    const UpdateTimeScalar start = timer->getUpdateTime();
     const double budget = slice;
+#if DEDICATED && !defined(_MSC_VER)
+    const double hearingDeadline = static_cast<double>(bf2x87::wide(start) + bf2x87::wide(budget));
+#endif
     if (!informationManager->getInformation(m_bot->getCurrentEquipment()))
         return;
     const unsigned int count = static_cast<unsigned int>(m_hearingMemCheckQueue.size());
     const int side = m_bot->getSide();
+#if DEDICATED && !defined(_MSC_VER)
+    for (unsigned int i = 0; i < count && timer->getUpdateTime() < hearingDeadline; ++i)
+#else
     for (unsigned int i = 0; i < count && timer->getUpdateTime() < static_cast<double>(start + budget); ++i)
+#endif
     {
         SensedObject* const object = m_hearingMemCheckQueue.front().second;
         m_hearingMemCheckQueue.erase(m_hearingMemCheckQueue.begin());
@@ -947,7 +1009,13 @@ float BotSenses::hear(unsigned int, Information* information)
     float moving;
     if (listener)
     {
+#if DEDICATED && !defined(_MSC_VER)
+        // ELF 0019DABE: the magnitude spills across the maximum-speed callback.
+        const float magnitude = static_cast<float>(listener->getSpeedMagnitude());
+        moving = static_cast<float>(bf2x87::wide(magnitude) / bf2x87::wide(listener->getMaxSpeed()));
+#else
         moving = listener->getSpeedMagnitude() / listener->getMaxSpeed();
+#endif
         if (moving <= 1.0f)
             moving = 1.0f;
     }

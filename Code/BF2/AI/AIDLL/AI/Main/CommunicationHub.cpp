@@ -2,6 +2,7 @@
 
 // static init: ELF 0x3E5BD0 (__tcf_0 0x3E5C30, _GLOBAL__I 0x3E5C60): <iostream>'s Init object only.
 #include <iostream>
+#include "../../../../Platform/X87Compat.h"
 
 #include "CommunicationHub.h"
 
@@ -262,7 +263,12 @@ void CommunicationHub::filterAndReceiveAIRadioMessage(const AIRadioMessageSettin
                 cosine = -1.0f;
             else if (cosine > 1.0f)
                 cosine = 1.0f;
+#if DEDICATED && !defined(_MSC_VER)
+            if (bf2x87::quietGreater(bf2x87::libAcosf(static_cast<float>(cosine)),
+                                     bf2x87::wide(1.5707963705062866f)))
+#else
             if (std::acos(static_cast<float>(cosine)) > 1.5707963705062866f)
+#endif
                 return;
         }
     }

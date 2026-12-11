@@ -4,6 +4,7 @@
 // Linux ELF (0x825DE70..0x825F1BA) and PE (0x5A9340..0x5A9C22).
 
 #include "SoldierDeviationComp.h"
+#include "../../../../Platform/X87Compat.h"
 
 #include <cmath>
 #include <cstddef>
@@ -133,6 +134,50 @@ void SoldierDeviationComp::updateDeviation(io::PlayerInput input,
         const float mouseX = mappedInput(input, io::PIMouseLookX);
         const float mouseY = mappedInput(input, io::PIMouseLookY);
 
+#if DEDICATED && !defined(_MSC_VER)
+        // ELF 0x0825E1A8..0x0825E4D8: FSTS copies publish the
+        // accumulators, but all ceiling/zero tests still consume ST(0).
+        using namespace bf2x87;
+        const auto decay = [](float value, float decrement) {
+            const Real result = sub(wide(value),wide(decrement));
+            return store(quietGreater(wide(0),result) ? wide(0) : result);
+        };
+        const auto update = [&decay](float value, Real addition, float decrement, float maximum) {
+            if (addition == wide(0)) return decay(value,decrement);
+            if (!quietGreater(wide(maximum),wide(value))) {
+                const Real result = sub(wide(value),wide(decrement));
+                return store(quietGreater(wide(maximum),result) ? wide(maximum) : result);
+            }
+            const Real result = add(wide(value),sub(addition,wide(decrement)));
+            if (quietGreater(result,wide(maximum))) return maximum;
+            return store(quietGreater(wide(0),result) ? wide(0) : result);
+        };
+        Real speedAddition = wide(0);
+        if (quietGreater(bf2x87::abs(wide(throttle)),wide(0.0099999998f)))
+            speedAddition = add(wide(m_soldierTemplate->getSpeedDevAddForward()),speedAddition);
+        if (quietGreater(bf2x87::abs(wide(yaw)),wide(0.0099999998f)))
+            speedAddition = add(speedAddition,wide(m_soldierTemplate->getSpeedDevAddStrafe()));
+        const float speedMaximum = m_soldierTemplate->getSpeedDevMax();
+        if (speedAddition == wide(0))
+            m_speedDeviation = decay(m_speedDeviation,m_soldierTemplate->getSpeedDevSub());
+        else if (quietGreater(wide(speedMaximum),wide(m_speedDeviation))) {
+            const Real result = add(speedAddition,wide(m_speedDeviation));
+            m_speedDeviation = store(quietGreater(result,wide(speedMaximum)) ? wide(speedMaximum) : result);
+        } else {
+            const Real result = sub(wide(m_speedDeviation),wide(m_soldierTemplate->getSpeedDevSub()));
+            m_speedDeviation = store(quietGreater(wide(speedMaximum),result) ? wide(speedMaximum) : result);
+        }
+        Real turnAddition = wide(0);
+        if (quietGreater(bf2x87::abs(wide(mouseY)),wide(0.0099999998f)))
+            turnAddition = add(mul(bf2x87::abs(wide(mouseY)),wide(m_soldierTemplate->getTurnDevAddPitch())),turnAddition);
+        if (quietGreater(bf2x87::abs(wide(mouseX)),wide(0.0099999998f)))
+            turnAddition = add(mul(bf2x87::abs(wide(mouseX)),wide(m_soldierTemplate->getTurnDevAddYaw())),turnAddition);
+        m_turnDeviation = update(m_turnDeviation,turnAddition,
+            m_soldierTemplate->getTurnDevSub(),m_soldierTemplate->getTurnDevMax());
+        const Real miscAddition = movementState ? add(wide(0),wide(m_soldierTemplate->getMiscDevAddJump())) : wide(0);
+        m_miscDeviation = update(m_miscDeviation,miscAddition,
+            m_soldierTemplate->getMiscDevSub(),m_soldierTemplate->getMiscDevMax());
+#else
         float speedAddition = 0.0f;
         if (std::fabs(throttle) > 0.0099999998f)
             speedAddition += m_soldierTemplate->getSpeedDevAddForward();
@@ -172,6 +217,7 @@ void SoldierDeviationComp::updateDeviation(io::PlayerInput input,
         updateDecayingAccumulator(m_miscDeviation, miscAddition,
                                   m_soldierTemplate->getMiscDevSub(),
                                   m_soldierTemplate->getMiscDevMax());
+#endif
 
         SoldierPose pose = static_cast<Soldier*>(soldierObject)->getPose();
         if (!soldierObject->getParent())
@@ -212,11 +258,29 @@ void SoldierDeviationComp::updateDeviation(io::PlayerInput input,
     }
 
     if (!firing)
+#if DEDICATED && !defined(_MSC_VER)
+    {
+        const auto value = bf2x87::sub(bf2x87::wide(m_fireDeviation),
+            bf2x87::wide(m_soldierTemplate->getFireDevSub()));
+        m_fireDeviation = bf2x87::store(bf2x87::quietGreater(bf2x87::wide(0),value)
+            ? bf2x87::wide(0) : value);
+    }
+#else
         decayToZero(m_fireDeviation, m_soldierTemplate->getFireDevSub());
+#endif
 
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0x0825E041..0x0825E07A: the fire subtraction is stored;
+    // the final sum and both modifiers remain live until +0x14.
+    using namespace bf2x87;
+    m_deviation = store(mul(mul(add(add(add(add(wide(m_fireDeviation),
+        wide(m_soldierTemplate->getMinDev())),wide(m_speedDeviation)),wide(m_turnDeviation)),
+        wide(m_miscDeviation)),wide(m_poseModifier)),wide(m_zoomModifier)));
+#else
     const float fireAndMinimum = m_fireDeviation + m_soldierTemplate->getMinDev();
     m_deviation = (fireAndMinimum + m_speedDeviation + m_turnDeviation + m_miscDeviation)
                 * m_poseModifier * m_zoomModifier;
+#endif
 
     if (m_initObject)
     {
@@ -248,13 +312,29 @@ float SoldierDeviationComp::getMinDeviation() const
 
 float SoldierDeviationComp::getMaxDeviation() const
 {
+#if DEDICATED && !defined(_MSC_VER)
+    return bf2x87::store(getMaxDeviationExtended());
+#else
     return (m_soldierTemplate->getFireDevMax()
           + m_soldierTemplate->getMinDev()
           + m_soldierTemplate->getTurnDevMax()
           + m_soldierTemplate->getSpeedDevMax()
           + m_soldierTemplate->getMiscDevMax())
           * m_soldierTemplate->getDevModStand();
+#endif
 }
+
+#if DEDICATED && !defined(_MSC_VER)
+bf2x87::Real SoldierDeviationComp::getMaxDeviationExtended() const
+{
+    // ELF 0x0825E56A..0x0825E579: four additions and the scale have no spills.
+    using namespace bf2x87;
+    return mul(add(add(add(add(wide(m_soldierTemplate->getFireDevMax()),
+        wide(m_soldierTemplate->getMinDev())),wide(m_soldierTemplate->getTurnDevMax())),
+        wide(m_soldierTemplate->getSpeedDevMax())),wide(m_soldierTemplate->getMiscDevMax())),
+        wide(m_soldierTemplate->getDevModStand()));
+}
+#endif
 
 void SoldierDeviationComp::setAIDeviation(float deviation)
 {

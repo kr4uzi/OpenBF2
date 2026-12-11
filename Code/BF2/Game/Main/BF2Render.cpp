@@ -233,7 +233,7 @@ bool BF2Render::init()
     const int height       = settings->intGet("GSWindowSizeY", 600);
 
     if (!m_window->isCreated()
-        && !m_window->createFromSettings(title.str(), width, height,
+        && !m_window->open(title.str(), width, height,
                                          fullscreen, fullscreen, -1))
         return false;
 
@@ -420,7 +420,7 @@ unsigned int BF2Render::toggleFullscreen()
     // predate profile application; use the renderer's applied mode and AA, then resize the
     // host before Reset so its drawable, pointer mapping and restored window agree.
     dx9rend::prepareMacFullscreenMode(m_renderer, *m_displayModeCarrier);
-    m_window->resizeClient(m_displayModeCarrier->width, m_displayModeCarrier->height);
+    m_window->resize(m_displayModeCarrier->width, m_displayModeCarrier->height);
     eventManager->postEvent(static_cast<EventCategory>(11), 3, 0, 0.0f);
 #endif
     m_renderer->setDisplayMode(*m_displayModeCarrier);                          // +0x10
@@ -475,7 +475,7 @@ void BF2Render::setDisplayMode(int index)
     m_displayModeCarrier->depthFormats.push_back(depthFormat);
     m_displayModeCarrier->multiSamples.clear();
 
-    m_window->resizeClient(m_displayModeCarrier->width,                         // +0x44
+    m_window->resize(m_displayModeCarrier->width,                               // +0x44
                            m_displayModeCarrier->height);
     m_renderer->setDisplayMode(*m_displayModeCarrier);                          // +0x10
     m_displayModeIndex = index;

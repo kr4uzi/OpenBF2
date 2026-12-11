@@ -26,6 +26,7 @@
 #include "../../../Scene/Object/ObjectManager.h"        // getObjectsFromGrid
 #include "../../../Scene/Object/ObjectPredicator.h"     // ObjectInterfacePredicator
 #include "../../../Scene/Object/PlayerManager.h"        // getLocalHumanPlayer (ResetStrategicObject's gate)
+#include "../../../Scene/Object/GroundContactArithmetic.h"
 #include "../../../Scene/Object/ObjectTypes/Game/IPlayerControlObject.h"
 #include "../../IGame.h"                                // game->destroyObject
 #include "../../IGameLogic.h"                           // gameLogic - isServer / getGameStatus / giveDamage
@@ -42,6 +43,7 @@
 #include "../../../Physics/ICollisionMesh.h"            // setGeometry (slot 13)
 #include "../../../Math/Mat4.h"
 #include "../../../Platform/X87Compat.h"
+#include "../ActiveObjectArithmetic.h"
 #include <cstdio>
 #include <cstdlib>
 #include <float.h>
@@ -589,13 +591,22 @@ void ArmorGLComp::UpdateInWaterStatus()
     bool timerFired = false;
     if (!m_wasInWater)
     {
+#if DEDICATED && !defined(_MSC_VER)
+        const float worldTime=bf2x87::store(bf2x87::wide(WorldPref::getWorldTime()));
+        if (active_object_arithmetic::after(worldTime,*g_armorWaterSafetyCheckTime,m_lastWaterCheckTime))
+#else
         const float worldTime = static_cast<float>(WorldPref::getWorldTime());
         if (worldTime > *g_armorWaterSafetyCheckTime + m_lastWaterCheckTime)
+#endif
         {
             timerFired = true;
             const unsigned int x = Rand.getRaw();                        // two Lehmer steps, inlined in the ELF
+#if DEDICATED && !defined(_MSC_VER)
+            m_lastWaterCheckTime=active_object_arithmetic::waterCheckTime(worldTime,((static_cast<int>(x)>>7)|1)+1);
+#else
             const float roll = static_cast<float>(((static_cast<int>(x) >> 7) | 1) + 1) * 5.9604645e-08f;
             m_lastWaterCheckTime = worldTime - (roll * 0.30000001f + 0.0f);
+#endif
         }
     }
 
@@ -605,10 +616,18 @@ void ArmorGLComp::UpdateInWaterStatus()
     {
         const float water = static_cast<IHeightmapCluster*>(heightmapCluster)
                                 ->getWaterLevelInWorldCoords(pos.x, pos.z);   // slot +0x98
+#if DEDICATED && !defined(_MSC_VER)
+        if (bf2x87::greater(bf2x87::wide(water),bf2x87::add(bf2x87::wide(pos.y),bf2x87::wide(m_template->m_waterLevel))))
+#else
         if (water > pos.y + m_template->m_waterLevel)                        // template +0x108
+#endif
         {
             m_collisionWithWater = true;
+#if DEDICATED && !defined(_MSC_VER)
+            if (bf2x87::greater(bf2x87::wide(water),bf2x87::add(bf2x87::wide(pos.y),bf2x87::wide(m_template->m_deepWaterLevel))))
+#else
             if (water > pos.y + m_template->m_deepWaterLevel)                // template +0x10C
+#endif
                 m_inDeepWater = true;
             node->setSleepiness(40);                                         // slot +0x124 - see the note
             m_wasInWater = true;
@@ -627,14 +646,21 @@ void ArmorGLComp::UpdateWaterDamage(float deltaTime)
 
     if (m_collisionWithWater && t->m_hpLostWhileInWater > 0.0f)
     {
+#if DEDICATED && !defined(_MSC_VER)
+        if (bf2x87::greater(bf2x87::wide(0),active_object_arithmetic::decay(m_waterDamageTimer,deltaTime)))
+#else
         m_waterDamageTimer -= deltaTime;
         if (m_waterDamageTimer < 0.0f)
+#endif
         {
             Vec3 position; position.x = position.y = position.z = 0.0f;
             Vec3 direction = m_lastHitDirection;
             gameLogic->giveDamage(m_object, t->m_hpLostWhileInWater, 0, 0, 0, -1, 0, 0,
                                   position, direction, -1, false, true, false);
             m_waterDamageTimer = 1.0f;
+#if DEDICATED && !defined(_MSC_VER)
+            t=m_template;
+#endif
         }
     }
     else
@@ -644,8 +670,12 @@ void ArmorGLComp::UpdateWaterDamage(float deltaTime)
 
     if (m_inDeepWater && t->m_hpLostWhileInDeepWater > 0.0f)
     {
+#if DEDICATED && !defined(_MSC_VER)
+        if (!bf2x87::greater(bf2x87::wide(0),active_object_arithmetic::decay(m_deepWaterDamageTimer,deltaTime)))
+#else
         m_deepWaterDamageTimer -= deltaTime;
         if (m_deepWaterDamageTimer >= 0.0f)
+#endif
             return;
         Vec3 position; position.x = position.y = position.z = 0.0f;
         Vec3 direction = m_lastHitDirection;
@@ -668,19 +698,31 @@ void ArmorGLComp::UpdateWaterDamage(float deltaTime)
 // The damage tick also pokes the root's physics node awake (setSleepiness 40).
 void ArmorGLComp::UpdateUpSideDownDamage(float deltaTime)
 {
+#if DEDICATED && !defined(_MSC_VER)
+    if (bf2x87::greaterEqual(active_object_arithmetic::decay(m_upSideDownTimer,deltaTime),bf2x87::wide(0)))
+#else
     m_upSideDownTimer -= deltaTime;
     if (m_upSideDownTimer >= 0.0f)
+#endif
         return;
     m_upSideDownTimer = 1.0f;
 
     const ArmorGLCompTemplate* t = m_template;
+#if DEDICATED && !defined(_MSC_VER)
+    if (!active_object_arithmetic::upsideDamage(t->m_hpLostWhileUpSideDown))
+#else
     if (!(t->m_hpLostWhileUpSideDown > 0.0099999998f))                        // template +0xF4
+#endif
         return;
 
     Vec3 normal; normal.x = normal.y = normal.z = 0.0f;
     const Mat4 transform = m_object->getAbsoluteTransformation();            // copied, as shipped
+#if DEDICATED && !defined(_MSC_VER)
+    if (isCloseToGround(normal) && active_object_arithmetic::upsideDown(Vec3{transform.m[4],transform.m[5],transform.m[6]},normal))
+#else
     if (isCloseToGround(normal)
         && transform.m[5] * normal.y + transform.m[4] * normal.x + transform.m[6] * normal.z < 0.30000001f)
+#endif
     {
         if (m_upSideDownLatch)
         {
@@ -713,15 +755,30 @@ bool ArmorGLComp::isCloseToGround(Vec3& normal)
     IHeightmapCluster* cluster = static_cast<IHeightmapCluster*>(heightmapCluster);
 
     unsigned char material = 0;
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0821CD7D..0821CD85 / 0821CDE1..0821CDEB: clearance never spills.
+    if (bf2x87::greater(bf2x87::wide(cluster->getWaterLevelInWorldCoords(pos.x, pos.z)),
+                       bf2x87::sub(bf2x87::wide(pos.y),bf2x87::wide(radius)))
+        || bf2x87::greater(cluster->getHeightAndNormalInWorldCoords(pos.x, pos.z, normal, material),
+                          bf2x87::sub(bf2x87::wide(pos.y),bf2x87::wide(radius))))
+#else
     if (cluster->getWaterLevelInWorldCoords(pos.x, pos.z) > pos.y - radius
         || cluster->getHeightAndNormalInWorldCoords(pos.x, pos.z, normal, material) > pos.y - radius)
+#endif
     {
         normal.x = 0.0f; normal.y = 1.0f; normal.z = 0.0f;
         return true;
     }
 
     Vec3 from = pos;
-    Vec3 to = pos; to.y = pos.y - (radius + radius);
+    Vec3 to = pos;
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0821CDF5..0821CE36: doubled radius and subtraction stay live until to.y.
+    to.y=bf2x87::store(bf2x87::sub(bf2x87::wide(pos.y),
+        bf2x87::add(bf2x87::wide(radius),bf2x87::wide(radius))));
+#else
+    to.y = pos.y - (radius + radius);
+#endif
     if (!checkIfRayHitAnyObject(from, to, m_object, true))
         return false;
     normal.x = 0.0f; normal.y = 1.0f; normal.z = 0.0f;
@@ -977,6 +1034,10 @@ namespace {
     // preserve this order and the client's runtime dedicated check.
     bool playEffectAllowed(IObject* /*object*/)
     {
+#if DEDICATED && !defined(_MSC_VER)
+        // ELF 082173E0 returns false without reading any state.
+        return false;
+#else
         if (IObject::useForceDestroy)                            // byte 0xA0F72C / ELF 0x8AB0A20
             return false;
         if (isDedicated())                                       // BF2.exe 0x440510
@@ -986,6 +1047,7 @@ namespace {
         if (gameLogic && gameLogic->getGameStatus() != 1)        // +0x158 1 = GameStatus_Playing
             return false;
         return true;
+#endif
     }
 
     // Adds a scaled matrix row with a float temporary and float-rounded component sums.
@@ -1005,12 +1067,21 @@ namespace {
     // submitting its product with the independent cull factor. The caller supplies the
     // geometry guard and clamp; neither is repeated here. The shared actual mesh base
     // preserves the x86 renderer carrier and supplies native pointer/string ownership.
+#if DEDICATED && !defined(_MSC_VER)
+    void geometrySetDamageFade(void* geometry, bf2x87::Real fraction)
+    {
+        geom::GeometryInstanceData* const instance=static_cast<geom::GeometryInstanceData*>(geometry);
+        instance->m_float28=bf2x87::store(fraction);
+        instance->setOpacity(bf2x87::store(bf2x87::mul(fraction,bf2x87::wide(instance->m_float2C))));
+    }
+#else
     void geometrySetDamageFade(void* geometry, float fraction)
     {
         geom::GeometryInstanceData* const instance = static_cast<geom::GeometryInstanceData*>(geometry);
         instance->m_float28 = fraction;
         instance->setOpacity(fraction * instance->m_float2C);
     }
+#endif
 
     IPlayerControlObject* findPco(IObject* start)
     {
@@ -1025,8 +1096,10 @@ namespace {
     inline unsigned int lehmerStep(unsigned int x, unsigned int factor)
     {
         const unsigned int lo = (x & 0xFFFFu) * factor;
-        const unsigned int hi = (x >> 16) * factor;
-        const int carry = static_cast<int>(lo >> 16) + static_cast<int>(hi);
+        // ELF 0x0821C816 starts with a 16-bit seed (the first high term
+        // folds to zero); the second step's high half is arithmetic-shifted.
+        const int hi = (static_cast<int>(x) >> 16) * static_cast<int>(factor);
+        const int carry = static_cast<int>(lo >> 16) + hi;
         unsigned int r = (lo & 0xFFFFu)
                        + ((static_cast<unsigned int>(carry) & 0x7FFFu) << 16)
                        + static_cast<unsigned int>(carry >> 15);
@@ -1296,10 +1369,20 @@ void ArmorGLComp::updateStatus(float hitPoints, bool notify)
                 Vec3 normal = { 0.0f, 0.0f, 0.0f };
                 unsigned char material = 0;
                 const Vec3 p = m_object->getAbsolutePosition();
+#if DEDICATED && !defined(_MSC_VER)
+                // ELF 0821984B..08219851: the terrain return is stored as float.
+                const float ground = bf2x87::store(static_cast<IHeightmapCluster*>(heightmapCluster)
+                                         ->getHeightAndNormalInWorldCoords(p.x, p.z, normal, material));
+#else
                 const float ground = static_cast<IHeightmapCluster*>(heightmapCluster)
                                          ->getHeightAndNormalInWorldCoords(p.x, p.z, normal, material);   // +0x84
+#endif
                 const float radius = m_object->getPhysicBoundingRadius();      // slot 38
+#if DEDICATED && !defined(_MSC_VER)
+                if (ground_contact_arithmetic::explosionTouchesGround(ground, p.y, radius))
+#else
                 if (ground >= p.y - radius)
+#endif
                 {
                     Vec3 at = { p.x, ground, p.z };
                     Vec3 zero = { 0.0f, 0.0f, 0.0f };
@@ -1403,9 +1486,15 @@ void ArmorGLComp::updateStatus(float hitPoints, bool notify)
 // soldier geometry fades during the final interval.
 void ArmorGLComp::updateDestroy()
 {
+#if DEDICATED && !defined(_MSC_VER)
+    const float worldTime=bf2x87::store(bf2x87::wide(WorldPref::getWorldTime()));
+    ArmorGLCompTemplate* t=m_template;
+    bool ready=active_object_arithmetic::after(worldTime,t->m_timeToStayAsWreck,m_wreckTime);
+#else
     const float worldTime = static_cast<float>(WorldPref::getWorldTime());
     ArmorGLCompTemplate* t = m_template;
     bool ready = worldTime > t->m_timeToStayAsWreck + m_wreckTime;
+#endif
     const bool belowFloor = -t->m_wreckHitPoints >= m_hitPoints;
     if (m_object->getTemplate()->getClassID() != CID_SoldierTemplate)
     {
@@ -1425,7 +1514,11 @@ void ArmorGLComp::updateDestroy()
             obj->queryInterface(IID_IPlayerControlObject));
         if (pco && pco->getOccupingPlayer())
             ready = false;
+#if DEDICATED && !defined(_MSC_VER)
+        if (active_object_arithmetic::after(worldTime,*g_armorMaxSoldierWreckTime,m_wreckTime))
+#else
         if (worldTime > *g_armorMaxSoldierWreckTime + m_wreckTime)
+#endif
             ready = true;
     }
     if (ready && m_destroyedTime == -1.0f)
@@ -1434,20 +1527,33 @@ void ArmorGLComp::updateDestroy()
     bool expired = false;
     if (ready)
     {
+#if DEDICATED && !defined(_MSC_VER)
+        float left=active_object_arithmetic::wreckRemaining(m_template->m_timeToStayAfterDestroyed,m_destroyedTime,worldTime,expired);
+#else
         float left = m_template->m_timeToStayAfterDestroyed + m_destroyedTime - worldTime;
         if (left <= 0.0f)
             left = 0.0f;
+#endif
         IObject* obj = m_object;
+#if !DEDICATED || defined(_MSC_VER)
         expired = left <= 0.0f;
+#endif
         if (object_detail::LayoutAccess::geometry(obj))
         {
             if (obj->getTemplate()->getClassID() == CID_SoldierTemplate)
             {
+#if DEDICATED && !defined(_MSC_VER)
+                const bf2x87::Real fractionLive=bf2x87::div(bf2x87::wide(left),bf2x87::wide(m_template->m_timeToStayAfterDestroyed));
+                bf2x87::Real fraction=fractionLive;
+                if (bf2x87::greater(bf2x87::wide(0),fraction)) fraction=bf2x87::wide(0);
+                else if (bf2x87::greater(fraction,bf2x87::wide(1))) fraction=bf2x87::wide(1);
+#else
                 float fraction = left / m_template->m_timeToStayAfterDestroyed;
                 if (0.0f > fraction)
                     fraction = 0.0f;
                 else if (fraction > 1.0f)
                     fraction = 1.0f;
+#endif
                 geometrySetDamageFade(object_detail::LayoutAccess::geometry(m_object), fraction);
             }
         }
@@ -1462,12 +1568,20 @@ void ArmorGLComp::updateDestroy()
     }
     if (m_object->getTemplate()->getClassID() == CID_SoldierTemplate)
         return;
+#if DEDICATED && !defined(_MSC_VER)
+    float bleed=active_object_arithmetic::wreckBleed(m_template->m_wreckHitPoints,m_template->m_timeToStayAsWreck);
+#else
     float bleed = m_template->m_wreckHitPoints / (30.0f * m_template->m_timeToStayAsWreck);
+#endif
     IObject* obj = m_object;
     if (ai::g_aiInstance && ai::aiInstance()->isBotsGame())                     // slot +0x1C
     {
         if ((object_detail::LayoutAccess::flags(obj) & 8) != 0)
+#if DEDICATED && !defined(_MSC_VER)
+            bleed=bf2x87::store(bf2x87::mul(bf2x87::wide(bleed),bf2x87::wide(3)));
+#else
             bleed = bleed * 3.0f;
+#endif
     }
     Vec3 direction = m_lastHitDirection;
     Vec3 zero = { 0.0f, 0.0f, 0.0f };
@@ -1640,6 +1754,25 @@ void ArmorGLComp::setLastHitDirection(const Vec3& direction, bool force)
     if (!(m_hitPoints > 0.0f))
         return;
     m_lastHitDirection = direction;
+#if DEDICATED && !defined(_MSC_VER)
+    using namespace bf2x87;
+    // ELF 0821B92E..0821B968: publication does not round the Y/X/Z norm.
+    const Real x=wide(direction.x), y=wide(direction.y), z=wide(direction.z);
+    const Real squared=add(add(mul(y,y),mul(x,x)),mul(z,z));
+    const Real epsilon=wide(FLT_EPSILON);
+    const float difference=store(sub(squared,wide(1))); // D8 E9 at 0821B968; store 0821B96A
+    if (quietGreater(epsilon,wide(std::fabs(difference)))) return;
+    if (quietGreater(epsilon,bf2x87::abs(squared))) {
+        m_lastHitDirection={0,0,0};
+        return;
+    }
+    Real length=squareRoot(squared);
+    if (isNaN(length)) length=wide(::sqrtf(store(squared))); // ELF calls 0821B9DE
+    const Real inverse=div(wide(1),length); // DE F1 at 0821B9C0: 1 / length.
+    m_lastHitDirection.x=store(mul(wide(m_lastHitDirection.x),inverse));
+    m_lastHitDirection.y=store(mul(wide(m_lastHitDirection.y),inverse));
+    m_lastHitDirection.z=store(mul(inverse,wide(m_lastHitDirection.z)));
+#else
     const float lenSq = direction.z * direction.z + direction.y * direction.y + direction.x * direction.x;
     if (fabsf(lenSq - 1.0f) >= FLT_EPSILON)
     {
@@ -1657,6 +1790,7 @@ void ArmorGLComp::setLastHitDirection(const Vec3& direction, bool force)
             m_lastHitDirection.z = 0.0f;
         }
     }
+#endif
 }
 
 void ArmorGLComp::setLastHitPlayer(IPlayer* player)
@@ -1696,6 +1830,14 @@ DamageEffects* ArmorGLComp::getEffect(int /*state*/)
     if (!m_effects || m_effects->empty())                                       // [+0x180], size
         return 0;
 
+#if DEDICATED && !defined(_MSC_VER)
+    const float previous=m_previousHitPoints;
+    const int previousState=active_object_arithmetic::damagePercent(previous,
+        bf2x87::wide(previous>=0 ? m_template->getMaxHitPoints() : m_template->getWreckHitPoints()));
+    const float current=m_hitPoints;
+    const int currentState=active_object_arithmetic::damagePercent(current,
+        bf2x87::wide(current>=0 ? m_template->getMaxHitPoints() : m_template->getWreckHitPoints()));
+#else
     const int previousState = static_cast<int>(ceilf(m_previousHitPoints       // PE +0x254 / ELF +0x23C
         / (m_previousHitPoints >= 0.0f ? m_template->getMaxHitPoints()          // +0x40
                                        : m_template->getWreckHitPoints())       // +0x30
@@ -1704,6 +1846,7 @@ DamageEffects* ArmorGLComp::getEffect(int /*state*/)
         / (m_hitPoints >= 0.0f ? m_template->getMaxHitPoints()
                                : m_template->getWreckHitPoints())
         * 100.0f));
+#endif
 
     if (m_effects->rbegin()->first < currentState)                              // above the top key
     {
@@ -1927,10 +2070,21 @@ bool ArmorGLComp::isInsideRepairRadius(const Vec3& position)
     for (std::size_t i = 0; i < m_template->m_repairPoints.size(); ++i)
     {
         const RepairPoint& point = m_template->m_repairPoints[i];
+#if DEDICATED && !defined(_MSC_VER)
+        // ELF 0821BFFE..0821C04A: non-popping delta copies, live
+        // (Y*Y+X*X)+Z*Z and root, then the ordered inclusive radius gate.
+        using namespace bf2x87;
+        const Real x=sub(wide(position.x),wide(point.position.x));
+        const Real y=sub(wide(position.y),wide(point.position.y));
+        const Real z=sub(wide(position.z),wide(point.position.z));
+        const Real distance=rootFloat(add(add(mul(y,y),mul(x,x)),mul(z,z))); // ELF calls 0821C05B
+        if (greaterEqual(wide(point.radius),distance))
+#else
         const float x = position.x - point.position.x;
         const float y = position.y - point.position.y;
         const float z = position.z - point.position.z;
         if (std::sqrt(z * z + y * y + x * x) <= point.radius)
+#endif
             return true;
     }
     return false;

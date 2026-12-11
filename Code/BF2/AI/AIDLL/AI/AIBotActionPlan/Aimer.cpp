@@ -3,6 +3,7 @@
 // precision (getFiringDirection's impact time is `double time + float t`, 0x1C8134..0x1C8143).
 
 #include "Aimer.h"
+#include "../../../../Platform/X87Compat.h"
 
 // <iostream>'s ios_base::Init object is this TU's static initialisation and teardown (ELF
 // 0x1C8EA0, __tcf_0 0x1C8F00, _GLOBAL__I 0x1C8F30).
@@ -33,6 +34,14 @@ inline float length3(float x, float y, float z)
 {
     return std::sqrt(x * x + y * y + z * z);
 }
+
+#if DEDICATED && !defined(_MSC_VER)
+// FUCOMI/FUCOMPI with JAE: an unordered pair is not greater or equal.
+inline bool quietGreaterEqual(bf2x87::Real a, bf2x87::Real b)
+{
+    return !bf2x87::isNaN(a) && !bf2x87::isNaN(b) && a >= b;
+}
+#endif
 
 inline float timeStep()
 {
@@ -106,8 +115,34 @@ bool Aimer::setTargetData(const Vec3& relativePos, const Vec3& targetVelocity, c
 }
 
 // ELF 0x1C74C0. The squared-speed drag applies when the INITIAL speed is above 200.
-float Aimer::getImpactTime(float distance, float speed)
+bf2x87::AIExtendedReturn Aimer::getImpactTime(float distance, float speed)
 {
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0x1C74C0..0x1C75C3, compared instruction by instruction: only the timer
+    // step is stored (float); velocity, step, remaining distance and time stay on
+    // the x87 stack through the loop and the time is returned in ST0. The
+    // quadratic drag test reads the initial speed once (SETA).
+    using namespace bf2x87;
+    const bool quadratic = quietGreater(wide(speed), wide(200.0f));
+    const float dt = timeStep();
+    Real left = wide(distance);
+    Real time = wide(0.0f);
+    Real v = wide(speed);
+    while (quietGreater(left, wide(0.0f)))
+    {
+        const Real dragTerm = quadratic ? mul(v, v) : v;
+        Real next = sub(v, mul(mul(dragTerm, wide(m_drag)), wide(dt)));
+        if (quietGreater(wide(0.0f), next))
+            next = wide(0.0f);
+        const Real step = mul(mul(add(v, next), wide(0.5f)), wide(dt));
+        if (quietGreaterEqual(wide(0.0f), step) || quietGreater(left, mul(wide(1000.0f), step)))
+            return wide(1000.0f);
+        time = quietGreater(step, left) ? add(time, mul(div(left, step), wide(dt))) : add(time, wide(dt));
+        left = sub(left, step);
+        v = next;
+    }
+    return time;
+#else
     const float dt = timeStep();
     float time = 0.0f;
     float v = speed;
@@ -127,6 +162,7 @@ float Aimer::getImpactTime(float distance, float speed)
         v = next;
     }
     return time;
+#endif
 }
 
 // ELF 0x1C75D0. Trapezoidal integration in timer steps; the drag is linear in the velocity up to
@@ -179,7 +215,27 @@ bool Aimer::getStaticFiringDirection(Vec3& direction, Vec3& target) const
     if (disc < 0.0f)
         return false;
     const float root = std::sqrt(disc);
-    const float first = std::atan((root - b) / (a + a));
+    const float first =
+#if DEDICATED && !defined(_MSC_VER)
+bf2x87::libAtanfStored
+#else
+std::atan
+#endif
+((root - b) / (a + a));
+#if DEDICATED && !defined(_MSC_VER)
+    using namespace bf2x87;
+    // ELF 001C7AA0..001C7AB3: compare/select live, then spill the selected angle.
+    const Real second = libAtanf((-b - root) / (a + a));
+    const float angle = store(quietGreater(second, wide(first)) ? second : wide(first));
+    // ELF 001C7AB6..001C7ADA: quotient spills after the x product, before SINF.
+    const Real quotient = div(libCosf(angle), wide(horizontal));
+    const float x = store(mul(wide(m_relativePos.x), quotient));
+    const float savedQuotient = store(quotient);
+    const float s = libSinfStored(angle);
+    direction.x = x;
+    direction.y = s;
+    direction.z = store(mul(wide(savedQuotient), wide(m_relativePos.z)));
+#else
     float angle = std::atan((-b - root) / (a + a));
     if (angle <= first)
         angle = first;
@@ -188,6 +244,7 @@ bool Aimer::getStaticFiringDirection(Vec3& direction, Vec3& target) const
     direction.x = m_relativePos.x * (c / horizontal);
     direction.y = s;
     direction.z = (c / horizontal) * m_relativePos.z;
+#endif
     return true;
 }
 
@@ -213,6 +270,227 @@ bool Aimer::getTurnPointForGrenade(const Vec3& direction, Vec3& point, float& ti
 bool Aimer::getFiringDirection(double time, float accuracy, bool highArc, Vec3& direction, Vec3& target,
                                double* impactTime)
 {
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0x1C7C40..0x1C8766, compared instruction by instruction. Every value the
+    // image keeps on the x87 stack stays wide here; float and double stores are
+    // where the image stores. getImpactTime (0x1C74C0) returns its loop value in
+    // ST0, which 001C808D/001C809F compare before the float store; its float
+    // return here is that function's own open row.
+    using namespace bf2x87;
+    const Real one = wide(1.0f);
+    const bool noSpeed = m_speed == 0.0f;                        // 001C7C92 FUCOMPI
+    float relY = m_relativePos.y;
+    if (noSpeed)
+        relY = store(add(wide(relY), wide(20.0f)));              // 001C7CCD..001C7CD3
+    // 001C7CD9..001C7CFF: the distance is not stored; it divides live.
+    const Real distance = rootFloat(add(add(mul(wide(m_relativePos.x), wide(m_relativePos.x)),
+        mul(wide(relY), wide(relY))), mul(wide(m_relativePos.z), wide(m_relativePos.z))));
+    // 001C7D01..001C7D5F: ((tv.x*rd.x + tv.y*rd.y) + tv.z*rd.z) leaves the speed,
+    // ((rd.y*sv.y + rd.x*sv.x) + rd.z*sv.z) is added to that difference.
+    const Real approach = add(add(mul(wide(m_targetVelocity.x), wide(m_relativeDir.x)),
+        mul(wide(m_targetVelocity.y), wide(m_relativeDir.y))), mul(wide(m_targetVelocity.z), wide(m_relativeDir.z)));
+    const Real shooter = add(add(mul(wide(m_relativeDir.y), wide(m_shooterVelocity.y)),
+        mul(wide(m_relativeDir.x), wide(m_shooterVelocity.x))), mul(wide(m_relativeDir.z), wide(m_shooterVelocity.z)));
+    const Real closing = add(shooter, sub(wide(m_speed), approach));
+    if (quietGreater(one, closing))
+        return false;
+    const Real estimate = div(distance, closing);                 // 001C7D6D
+    if (quietGreater(wide(0.0f), estimate))                      // 001C7D6F..001C7D71: unordered continues
+        return false;
+    const double firstEstimate = storeDouble(estimate);          // 001C7D80 FSTP qword
+    double impactAt = storeDouble(add(wide(time), wide(firstEstimate)));
+    getPredictedTargetPosition(impactAt, target);
+    // 001C7DA8..001C7DDF: the root stays live for the zero test; the float copy is the horizontal.
+    Real horizontalWide = rootFloat(add(mul(wide(target.x), wide(target.x)), mul(wide(target.z), wide(target.z))));
+    float horizontal = store(horizontalWide);
+    if (horizontalWide == wide(0.0f))
+        return false;
+    float height = target.y;
+    if (noSpeed)
+        height = store(add(wide(height), wide(20.0f)));
+    float angle;
+    // 001C7E07..001C7E23 / 001C86DC..001C8721: an unordered previous angle is not
+    // below pi/4 and is not 666.
+    if (highArc && quietGreater(wide(0.7853982f), wide(m_angle)))
+        angle = 1.1780972f;
+    else if (!noSpeed && m_angle != 666.0f)
+        angle = m_angle;
+    else
+        angle = libAtan2fStored(height, horizontal);
+    {
+        // 001C7E37..001C7E6A: zero and unordered steps have sign zero; the floor 0.0001
+        // replaces only an ordered smaller magnitude.
+        const float step = m_angleStep;
+        const float sign = quietGreater(wide(step), wide(0.0f)) ? 1.0f
+                         : ((step == 0.0f || isNaN(wide(step))) ? 0.0f : -1.0f);
+        const float magnitude = std::fabs(step);
+        const float floored = quietGreater(wide(0.0001f), wide(magnitude)) ? 0.0001f : magnitude;
+        m_angleStep = store(mul(wide(floored), wide(sign)));
+    }
+    if (highArc && !noSpeed)
+    {
+        angle = store(mul(add(wide(angle), wide(1.5079645f)), wide(0.5f)));  // 001C7E87..001C7E99
+        if (quietGreater(wide(m_angleStep), wide(0.0f)))
+            m_angleStep = -m_angleStep;
+    }
+    bool converged = false;
+    int direction0 = 0;
+    const bool dragNonZero = m_drag != 0.0f;                      // 001C7ED4..001C7EE0
+    // 001C7EC3..001C7F13: accuracy*8 + 2 wide, truncated through FISTP qword; low 32 bits.
+    const unsigned int iterations = static_cast<unsigned int>(static_cast<std::uint64_t>(
+        integer<std::int64_t>(add(mul(wide(accuracy), wide(8.0f)), wide(2.0f)))));
+    unsigned int iteration = 0;
+    unsigned int convergedCount = 0;
+    while (convergedCount < iterations)
+    {
+        // 001C7F50..001C8699: the horizontal unit vector; the square and its root and
+        // reciprocal are wide, the first epsilon test reads the wide distance to one and
+        // the second the float copy's magnitude.
+        float hx = target.x, hy = 0.0f, hz = target.z;
+        const Real squared = add(mul(wide(hz), wide(hz)), add(mul(wide(hy), wide(hy)), mul(wide(hx), wide(hx))));
+        const Real epsilon = wide(1.1920929e-07f);
+        if (!quietGreater(epsilon, bf2x87::abs(sub(squared, one))))
+        {
+            if (quietGreater(epsilon, wide(std::fabs(store(squared)))))
+            {
+                hx = 0.0f;
+                hz = 0.0f;
+            }
+            else
+            {
+                const Real inverse = div(one, rootFloat(squared));
+                hx = store(mul(wide(hx), inverse));
+                hy = store(mul(wide(hy), inverse));
+                hz = store(mul(inverse, wide(hz)));
+            }
+        }
+        // 001C7FF9..001C806C: cosine's speed product spills before the velocity
+        // projection; sine's product stays live through the addition.
+        float speedProjection = store(mul(libCosf(angle), wide(m_speed)));
+        float horizontalSpeed = store(add(add(add(mul(wide(m_shooterVelocity.y), wide(hy)),
+            mul(wide(m_shooterVelocity.x), wide(hx))), mul(wide(m_shooterVelocity.z), wide(hz))),
+            wide(speedProjection)));
+        float verticalSpeed = store(add(mul(libSinf(angle), wide(m_speed)), wide(m_shooterVelocity.y)));
+        if (horizontalSpeed <= 0.1f)                              // 001C805B..001C8072
+            return false;
+        // 001C8085..001C808B: the stored horizontal over the stored speed, live.
+        Real t = dragNonZero ? wide(getImpactTime(horizontal, horizontalSpeed))
+                             : div(wide(horizontal), wide(horizontalSpeed));
+        if (quietGreater(t, wide(60.0f)))
+        {
+            // 001C8520..001C8609.
+            angle = libAtan2fStored(height, horizontal);
+            m_angle = angle;
+            speedProjection = store(mul(libCosf(angle), wide(m_speed)));
+            horizontalSpeed = store(add(add(add(mul(wide(m_shooterVelocity.y), wide(hy)),
+                mul(wide(m_shooterVelocity.x), wide(hx))), mul(wide(m_shooterVelocity.z), wide(hz))),
+                wide(speedProjection)));
+            verticalSpeed = store(add(mul(libSinf(angle), wide(m_speed)), wide(m_shooterVelocity.y)));
+            getPredictedTargetPosition(storeDouble(add(wide(time), wide(firstEstimate))), target);
+            horizontalWide = rootFloat(add(mul(wide(target.x), wide(target.x)), mul(wide(target.z), wide(target.z))));
+            horizontal = store(horizontalWide);
+            // 001C8603: here the live root is the dividend.
+            t = dragNonZero ? wide(getImpactTime(horizontal, horizontalSpeed))
+                            : div(horizontalWide, wide(horizontalSpeed));
+        }
+        if (quietGreater(t, wide(100.0f)))
+            return false;
+        Vec3 velocity;
+        velocity.x = horizontalSpeed; velocity.y = verticalSpeed; velocity.z = 0.0f;
+        Vec3 impact;
+        impact.x = 0.0f; impact.y = 0.0f; impact.z = 0.0f;
+        const float storedTime = store(t);                       // 001C80F7 / 001C8107
+        getPredictedImpactPosition(velocity, storedTime, impact);
+        const float impactHeight = impact.y;
+        m_verticalExtreme = storeDouble(mul(wide(storedTime), wide(0.5f)));
+        impactAt = storeDouble(add(wide(time), wide(storedTime)));
+        getPredictedTargetPosition(impactAt, target);
+        horizontalWide = rootFloat(add(mul(wide(target.x), wide(target.x)), mul(wide(target.z), wide(target.z))));
+        horizontal = store(horizontalWide);
+        height = target.y;
+        if (noSpeed)
+            height = store(add(wide(height), wide(20.0f)));
+        if (m_grenade && !m_flag69)
+            height = store(sub(wide(height), wide(1.3f)));
+        // 001C81C0: FINITE receives the live root as double.
+        if (!_finite(storeDouble(horizontalWide)) || !_finite(static_cast<double>(height)))
+            return false;
+        if (noSpeed)
+        {
+            converged = true;
+            break;
+        }
+        if (iteration == iterations - 1)
+            break;
+        const float limit = WIERD_ANGLE_CONSTANT;
+        if (!(height > impactHeight))                             // 001C8206 UCOMISS: unordered goes down
+        {
+            if (quietGreaterEqual(wide(-limit), wide(angle)))
+                return false;
+            if (direction0 == 0)
+                direction0 = -1;
+            else if (direction0 > 0)
+                converged = true;
+            if (converged)
+                m_angleStep = store(mul(wide(0.5f), wide(m_angleStep)));
+            // 001C84BD..001C84E2: the wide difference; an unordered one is kept.
+            const Real next = sub(wide(angle), wide(m_angleStep));
+            angle = quietGreater(wide(-limit), next) ? -limit : store(next);
+        }
+        else
+        {
+            if (quietGreaterEqual(wide(angle), wide(limit)))
+                return false;
+            if (direction0 == 0)
+                direction0 = 1;
+            else if (direction0 < 0)
+                converged = true;
+            if (converged)
+                m_angleStep = store(mul(wide(0.5f), wide(m_angleStep)));
+            // 001C8274..001C8297: the wide sum is compared, then stored.
+            const Real next = add(wide(angle), wide(m_angleStep));
+            angle = quietGreater(next, wide(limit)) ? limit : store(next);
+        }
+        ++iteration;
+        if (iteration > 0x400)
+            break;
+        if (converged)
+            ++convergedCount;
+    }
+    m_angle = angle;
+    if (!converged)
+    {
+        // 001C8300..001C8346 / 001C8434..001C8441: the doubled step is limited by an
+        // ordered comparison; an unordered or large step fails after the store.
+        const float step = m_angleStep;
+        const Real doubled = add(wide(step), wide(step));
+        m_angleStep = quietGreater(doubled, wide(0.017f)) ? 0.017f : store(doubled);
+        if (!quietGreater(wide(0.017f), wide(std::fabs(step))))
+            return false;
+    }
+    // 001C8349..001C8409: the cosine quotient spills after the x product; z multiplies
+    // the float quotient. The squared length takes the live sine and the unrounded z
+    // product; root and reciprocal stay wide.
+    const Real quotient = div(libCosf(angle), wide(horizontal));
+    const float storedQuotient = store(quotient);
+    const float directionX = store(mul(wide(target.x), quotient));
+    const Real sine = libSinf(angle);
+    const Real directionZ = mul(wide(storedQuotient), wide(target.z));
+    direction.x = directionX;
+    direction.y = store(sine);
+    direction.z = store(directionZ);
+    const Real length = rootFloat(add(mul(directionZ, directionZ),
+        add(mul(sine, sine), mul(wide(directionX), wide(directionX)))));
+    if (quietGreater(wide(0.95f), length))
+        return false;
+    const Real inverse = div(one, length);
+    direction.x = store(mul(wide(direction.x), inverse));
+    direction.y = store(mul(wide(direction.y), inverse));
+    direction.z = store(mul(inverse, wide(direction.z)));
+    if (impactTime)
+        *impactTime = impactAt;
+    return true;
+#else
     const bool noSpeed = m_speed == 0.0f;
     float relY = m_relativePos.y;
     if (noSpeed)
@@ -390,6 +668,7 @@ haveAngle:
     if (impactTime)
         *impactTime = impactAt;
     return true;
+#endif
 }
 
 // ELF 0x1C8770. A grenade uses its fixed fuse time; a grenade without +0x69 aims 10% short.

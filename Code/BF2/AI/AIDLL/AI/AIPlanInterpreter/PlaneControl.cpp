@@ -2,8 +2,11 @@
 
 // static init: ELF 0x2D0700 (__tcf_0 0x2D0760, _GLOBAL__I 0x2D0790): <iostream>'s Init object only.
 #include <iostream>
+#include "../../../../Platform/X87Compat.h"
 
 #include "PlaneControl.h"
+#include "AerialArithmetic.h"
+#include "../AIUtils/PlanArithmetic.h"
 
 #include "ControlFunctions.h"
 #include "VehicleControlInline.h"
@@ -31,6 +34,13 @@ float clampPlane(float value, float minimum, float maximum)
 {
     return value < minimum ? minimum : (value > maximum ? maximum : value);
 }
+#if DEDICATED && !defined(_MSC_VER)
+bf2x87::Real clampPlaneLive(bf2x87::Real value, float minimum, float maximum)
+{
+    return bf2x87::quietGreater(bf2x87::wide(minimum), value) ? bf2x87::wide(minimum)
+        : bf2x87::quietGreater(value, bf2x87::wide(maximum)) ? bf2x87::wide(maximum) : value;
+}
+#endif
 
 float planeSign(float value)
 {
@@ -80,7 +90,19 @@ float planeImpulse(float value)
 
 float planeLogResponse(float value)
 {
-    return value < 0.0f ? -std::log10(1.0f - value * 9.0f) : std::log10(1.0f + value * 9.0f);
+    return value < 0.0f ? -
+#if DEDICATED && !defined(_MSC_VER)
+bf2x87::libLog10fStored
+#else
+std::log10
+#endif
+(1.0f - value * 9.0f) :
+#if DEDICATED && !defined(_MSC_VER)
+bf2x87::libLog10fStored
+#else
+std::log10
+#endif
+(1.0f + value * 9.0f);
 }
 }
 
@@ -107,6 +129,18 @@ bool PlaneControl::towardsPoint(Bot* bot, Information* equipment, Vec3 target, f
             target.y = raised;
     }
     Vec3 prediction = velocity;
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 002CDC16 keeps the magnitude live after its non-popping float store.
+    const CoordinateScalar liveSpeed = mobile->getSpeedMagnitude();
+    const float speed = static_cast<float>(liveSpeed);
+    if (speed > 0.00001f)
+    {
+        const bf2x87::Real inverse = bf2x87::wide(1.0f) / bf2x87::wide(liveSpeed);
+        prediction.x = static_cast<float>(bf2x87::wide(prediction.x) * inverse);
+        prediction.y = static_cast<float>(bf2x87::wide(prediction.y) * inverse);
+        prediction.z = static_cast<float>(bf2x87::wide(prediction.z) * inverse);
+    }
+#else
     const float speed = mobile->getSpeedMagnitude();
     if (speed > 0.00001f)
     {
@@ -115,6 +149,7 @@ bool PlaneControl::towardsPoint(Bot* bot, Information* equipment, Vec3 target, f
         prediction.y *= inverse;
         prediction.z *= inverse;
     }
+#endif
     prediction.x *= 100.0f;
     prediction.y *= 100.0f;
     prediction.z *= 100.0f;
@@ -194,26 +229,49 @@ bool PlaneControl::aimAtDirection(Bot* bot, Information* equipment, const Vec3& 
         return false;
     const Mat4& transformation = equipment->getTransformation();
     const Vec3& velocity = mobile->getSpeed();
+#if DEDICATED && !defined(_MSC_VER)
+    const float speed = plan_arithmetic::planeSpeed(velocity);
+    auto lowest = bf2x87::wide(999999.0f);
+#else
     const float speed = std::sqrt(dotPlane(velocity, velocity));
     float lowest = 999999.0f;
+#endif
     for (int i = 0; i < 5; ++i)
     {
         const float step = static_cast<float>(i);
+#if DEDICATED && !defined(_MSC_VER)
+        const Vec3 sample = {aerial_arithmetic::sample(velocity.x,step,.25f,transformation.m[12]),
+                             aerial_arithmetic::sample(velocity.y,step,.25f,transformation.m[13]),
+                             aerial_arithmetic::sample(velocity.z,step,.25f,transformation.m[14])};
+        const float previous = static_cast<float>(lowest);
+        const float ground = AerialHeightMap::m_instance->getGroundHeight(sample);
+        lowest = plan_arithmetic::planeMinimum(previous,sample.y,bf2x87::wide(ground));
+#else
         const Vec3 sample = {step * velocity.x * 0.25f + transformation.m[12],
                              velocity.y * step * 0.25f + transformation.m[13],
                              velocity.z * step * 0.25f + transformation.m[14]};
         const float aboveGround = sample.y - AerialHeightMap::m_instance->getGroundHeight(sample);
         if (lowest > aboveGround)
             lowest = aboveGround;
+#endif
     }
+#if DEDICATED && !defined(_MSC_VER)
+    const float heightError = plan_arithmetic::planeHeightError(clearance,lowest);
+#else
     const float heightError = (clearance - lowest) + (clearance - lowest);
+#endif
     IPIControlInfo* controls = equipment->getControlInfo();
     const bool takingOff = !bot->isAirBorn();
     Vec3 direction = wanted;
     if (takingOff)
     {
         direction.y = 0.3333f;
+#if DEDICATED && !defined(_MSC_VER)
+        if (equipment->getAltitude() > 50.0f
+            && bf2x87::wide(speed) / bf2x87::wide(mobile->getMaxSpeed()) > bf2x87::wide(0.5f))
+#else
         if (equipment->getAltitude() > 50.0f && speed / mobile->getMaxSpeed() > 0.5f)
+#endif
             bot->event_airborn();
     }
     const Mat4& current = equipment->getTransformation();
@@ -250,8 +308,15 @@ bool PlaneControl::towardsDirection(const Vec3& wanted, float, io::PlayerInput* 
     const float blend = 1.0f - altitudeFactor;
     float pitch = altitudeFactor + altitudeFactor;
     const float speedFraction = clampPlane(speed / 43.0f, 0.0f, 1.0f);
+#if DEDICATED && !defined(_MSC_VER)
+    using namespace bf2x87;
+    // ELF 002CEC71..002CEC94: all four operations precede the climb store.
+    const Real exponential = libExpf(clampPlane((1.0f - speedFraction) * 2.302585125f, -10.0f, 10.0f));
+    const float climb = store(add(mul(div(sub(exponential, wide(1)), wide(9)), wide(-0.833f)), wide(0.333f)));
+#else
     const float exponential = std::exp(clampPlane((1.0f - speedFraction) * 2.302585125f, -10.0f, 10.0f));
     const float climb = ((exponential - 1.0f) / 9.0f) * -0.833f + 0.333f;
+#endif
     const float maxClimb = controls->getMaxClimbAngle();
     const float climbLimit = clampPlane(climb, -1.0f, maxClimb);
     float pitchLimit = 1.0f;
@@ -275,12 +340,25 @@ bool PlaneControl::towardsDirection(const Vec3& wanted, float, io::PlayerInput* 
         yaw = behind ? planeSign(wantedYaw) : wantedYaw;
     }
     if (aiming && pitch < 0.0f && dotPlane(forward, direction) > 0.9f && yaw < 0.1f)
-        pitch = -clampPlane(std::log10(1.0f - pitch * 18.0f), 0.3f, 1.0f);
+#if DEDICATED && !defined(_MSC_VER)
+        // ELF 002CF766..002CF7D3: both clamps and FCHS precede the store.
+        pitch = store(-clampPlaneLive(libLog10f(1.0f - pitch * 18.0f), 0.3f, 1.0f));
+#else
+        pitch = -clampPlane(
+std::log10
+(1.0f - pitch * 18.0f), 0.3f, 1.0f);
+#endif
     if (climbLimit < forward.y)
     {
+#if DEDICATED && !defined(_MSC_VER)
+        // ELF 002CF6D3..002CF706: live negation and selection before the pitch store.
+        const Real limited = -libLog10f(1.0f + (forward.y - climbLimit) * 9.0f);
+        pitch = store(quietGreater(wide(pitch), limited) ? limited : wide(pitch));
+#else
         const float limited = -std::log10(1.0f + (forward.y - climbLimit) * 9.0f);
         if (limited < pitch)
             pitch = limited;
+#endif
     }
     pitch = clampPlane(pitch + clampPlane(rotation.x, -1.0f, 1.0f), -1.0f, 1.0f);
     yaw = clampPlane(yaw - clampPlane(rotation.y, -1.0f, 1.0f) * 0.1f, -1.0f, 1.0f);
@@ -290,12 +368,21 @@ bool PlaneControl::towardsDirection(const Vec3& wanted, float, io::PlayerInput* 
     const float yawInput = pitchBank + pitchBank + dotPlane(right, levelRight) * yaw;
     if (upright < 0.0f)
         bank = planeSign(bank) * 2.0f - bank;
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 002CF083..002CF181: no angle, wanted-bank or sum spill before clamping.
+    const Real angle = libAsinf(clampPlane(yaw, -1.0f, 1.0f));
+    const Real wantedBank = useAngle ? mul(angle, wide(3)) : add(wide(yaw), wide(yaw));
+    const Real rollInput = add(mul(wide(clampPlane(rotation.z, -1.0f, 1.0f)), wide(0.5f)),
+        add(wide(bank), clampPlaneLive(wantedBank, -maxRoll, maxRoll)));
+    const float roll = planeImpulse(clampPlane(planeLogResponse(store(clampPlaneLive(rollInput, -1.0f, 1.0f))), -1.0f, 1.0f));
+#else
     const float angle = std::asin(clampPlane(yaw, -1.0f, 1.0f));
     const float wantedBank = useAngle ? angle * 3.0f : yaw + yaw;
     // 0x2CF0F8 then 0x2CF14B: bank + clamped wanted bank first, then the half rotation added.
     const float rollInput = clampPlane(rotation.z, -1.0f, 1.0f) * 0.5f
                           + (bank + clampPlane(wantedBank, -maxRoll, maxRoll));
     const float roll = planeImpulse(clampPlane(planeLogResponse(clampPlane(rollInput, -1.0f, 1.0f)), -1.0f, 1.0f));
+#endif
     const float turn = planeImpulse(clampPlane(planeLogResponse(clampPlane(yawInput, -1.0f, 1.0f)), -1.0f, 1.0f));
     const float pitchOutput = clampPlane(clampPlane(pitchInput, -1.0f, 1.0f), -1.0f, 1.0f);
     const float throttleOutput = clampPlane(throttle, 0.0f, 1.0f);
@@ -323,12 +410,30 @@ int PlaneControl::roll(float wantedRoll, float, io::PlayerInput* input, const Ma
     const float halfPi = 1.570796371f;
     const float pi = 3.141592741f;
     const float twoPi = 6.283185482f;
-    const float firstPitch = std::acos(clampPlane(clampPlane(dotPlane(up, referenceForward), -1.0f, 1.0f), -1.0f, 1.0f)) - halfPi;
+    const float firstPitch =
+#if DEDICATED && !defined(_MSC_VER)
+        bf2x87::store(bf2x87::sub(bf2x87::libAcosf(clampPlane(clampPlane(dotPlane(up, referenceForward), -1.0f, 1.0f), -1.0f, 1.0f)), bf2x87::wide(halfPi)));
+#else
+std::acos
+(clampPlane(clampPlane(dotPlane(up, referenceForward), -1.0f, 1.0f), -1.0f, 1.0f)) - halfPi;
+#endif
     // The second pitch sample uses the same current up vector, as shipped.
-    const float secondPitch = std::acos(clampPlane(clampPlane(dotPlane(up, referenceForward), -1.0f, 1.0f), -1.0f, 1.0f)) - halfPi;
+    const float secondPitch =
+#if DEDICATED && !defined(_MSC_VER)
+        bf2x87::store(bf2x87::sub(bf2x87::libAcosf(clampPlane(clampPlane(dotPlane(up, referenceForward), -1.0f, 1.0f), -1.0f, 1.0f)), bf2x87::wide(halfPi)));
+#else
+std::acos
+(clampPlane(clampPlane(dotPlane(up, referenceForward), -1.0f, 1.0f), -1.0f, 1.0f)) - halfPi;
+#endif
     const Vec3 worldUp = {0.0f, 1.0f, 0.0f};
     const Vec3 localUp = rotatePlane(transpose, worldUp);
-    const float elevation = std::asin(clampPlane(localUp.z, -1.0f, 1.0f));
+    const float elevation =
+#if DEDICATED && !defined(_MSC_VER)
+bf2x87::libAsinfStored
+#else
+std::asin
+#endif
+(clampPlane(localUp.z, -1.0f, 1.0f));
     float pitchDemand;
     float pitchChange = 0.0f;
     float yawDemand = 0.0f;
@@ -343,7 +448,13 @@ int PlaneControl::roll(float wantedRoll, float, io::PlayerInput* input, const Ma
         if (climb > halfPi)
             climb = halfPi;
         pitchDemand = -climb;
-        float angle = std::acos(clampPlane(clampPlane(right.y, -1.0f, 1.0f), -1.0f, 1.0f)) - halfPi;
+        float angle =
+#if DEDICATED && !defined(_MSC_VER)
+            bf2x87::store(bf2x87::sub(bf2x87::libAcosf(clampPlane(clampPlane(right.y, -1.0f, 1.0f), -1.0f, 1.0f)), bf2x87::wide(halfPi)));
+#else
+std::acos
+(clampPlane(clampPlane(right.y, -1.0f, 1.0f), -1.0f, 1.0f)) - halfPi;
+#endif
         if (up.y < 0.0f)
             angle = planeSign(angle) * pi - angle;
         // 0x2D02FC/0x2D032C store the angle as the roll change, 0x2D0345 its negation as the demand.
@@ -357,15 +468,44 @@ int PlaneControl::roll(float wantedRoll, float, io::PlayerInput* input, const Ma
         pitchChange = pitchDemand - previousUp.y * secondPitch;
         yawDemand = (1.0f - up.y) * firstPitch;
         yawChange = yawDemand - (1.0f - previousUp.y) * secondPitch;
-        float angle = std::acos(clampPlane(clampPlane(dotPlane(right, referenceUp), -1.0f, 1.0f), -1.0f, 1.0f)) - halfPi;
+        float angle =
+#if DEDICATED && !defined(_MSC_VER)
+            bf2x87::store(bf2x87::sub(bf2x87::libAcosf(clampPlane(clampPlane(dotPlane(right, referenceUp), -1.0f, 1.0f), -1.0f, 1.0f)), bf2x87::wide(halfPi)));
+#else
+std::acos
+(clampPlane(clampPlane(dotPlane(right, referenceUp), -1.0f, 1.0f), -1.0f, 1.0f)) - halfPi;
+#endif
         if (dotPlane(referenceRight, right) < 0.0f)
             angle = twoPi - angle;
-        float previous = std::acos(clampPlane(clampPlane(dotPlane(previousRight, referenceUp), -1.0f, 1.0f), -1.0f, 1.0f)) - halfPi;
+#if DEDICATED && !defined(_MSC_VER)
+        // ELF 002CFF55..002CFFB0: quadrant correction and subtraction from
+        // the stored current angle precede the first result store.
+        // 002CFF6C..002CFF8E: the quadrant test reads the unstored dot product.
+        bf2x87::Real previous = bf2x87::sub(bf2x87::libAcosf(clampPlane(clampPlane(dotPlane(previousRight, referenceUp), -1.0f, 1.0f), -1.0f, 1.0f)), bf2x87::wide(halfPi));
+        const bf2x87::Real quadrant = bf2x87::add(bf2x87::add(
+            bf2x87::mul(bf2x87::wide(previousRight.y), bf2x87::wide(referenceRight.y)),
+            bf2x87::mul(bf2x87::wide(previousRight.x), bf2x87::wide(referenceRight.x))),
+            bf2x87::mul(bf2x87::wide(previousRight.z), bf2x87::wide(referenceRight.z)));
+        if (bf2x87::quietGreater(bf2x87::wide(0.0f), quadrant))
+            previous = bf2x87::sub(bf2x87::wide(twoPi), previous);
+        // 002CFFB0: FST keeps the change; the left turn's wrap test at 002CFFCA
+        // reads that register, the right turn's (002D0218) the stored float.
+        const bf2x87::Real liveRollChange = bf2x87::sub(bf2x87::wide(angle), previous);
+        rollChange = bf2x87::store(liveRollChange);
+#else
+        float previous =
+std::acos
+(clampPlane(clampPlane(dotPlane(previousRight, referenceUp), -1.0f, 1.0f), -1.0f, 1.0f)) - halfPi;
         if (dotPlane(referenceRight, previousRight) < 0.0f)
             previous = twoPi - previous;
         rollChange = angle - previous;
+#endif
         rollDemand = angle - wantedRoll;
+#if DEDICATED && !defined(_MSC_VER)
+        if (left ? bf2x87::quietGreater(bf2x87::wide(-pi), liveRollChange) : rollChange > pi)
+#else
         if (left ? rollChange < -pi : rollChange > pi)
+#endif
         {
             rollChange = left ? twoPi + rollChange : twoPi - rollChange;
             wrapped = true;

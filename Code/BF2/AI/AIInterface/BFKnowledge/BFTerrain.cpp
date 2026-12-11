@@ -1,6 +1,7 @@
 // [INFERRED] Source placement.
 
 #include "BFTerrain.h"
+#include "../../../Platform/X87Compat.h"
 
 #include "../../../Core/Debug.h"
 #include "../../AIDLL/AI/Main/IAIPathfinding.h"
@@ -21,6 +22,14 @@ namespace hfe {
 extern ClassManager* classManager;
 
 namespace ai {
+
+namespace {
+// ELF 0x0840C860.
+int edgesSize(int x, int z)
+{
+    return (x - 1) * z + (z - 1) * x + (x - 1) * (z - 1);
+}
+}
 
 // First wins in, exact match out.
 IAITerrain::IAITerrain()
@@ -77,9 +86,15 @@ float BFTerrain::getHeight(float x, float z) const
 
 // slot 3. height above the surface - see the block above. The subtraction is
 // an `fsubr` against the Vec3's second word, i.e. `position.y - surface`, in that order.
-float BFTerrain::getAltitude(const Vec3& position) const
+TerrainAltitudeScalar BFTerrain::getAltitude(const Vec3& position) const
 {
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0840BF5B: the surface subtraction reaches the caller without a store.
+    return static_cast<TerrainAltitudeScalar>(bf2x87::wide(position.y)
+        - bf2x87::wide(getTerrainAltitude(position)));
+#else
     return position.y - getTerrainAltitude(position);
+#endif
 }
 
 // slot 4 - X and Z, and Y is dropped. A Vec3 goes in and a two-dimensional
@@ -95,8 +110,12 @@ float BFTerrain::getTerrainAltitude(float x, float z) const
     const float height = getHeight(x, z);
     const float water  = getWaterLevel(x, z);
 
-    // `fcmovbe`: the water losing a tie - or an unordered compare - yields the height.
+    // ELF 0840BFE6..0840BFED: FCMOVBE selects height on a tie or unordered compare.
+#if DEDICATED && !defined(_MSC_VER)
+    if (!(water > height))
+#else
     if (water <= height)
+#endif
         return height;
 
     return water;
@@ -138,7 +157,7 @@ float BFTerrain::getHeightAndNormal(float x, float z, Vec3& normal, unsigned cha
 
 // bf2 0x840C170: acos of the terrain normal's y (IHeightmapCluster +0x7C into a zeroed Vec3),
 // clamped to [-1, 1].
-float BFTerrain::getSlope(float x, float z) const
+bf2x87::AIExtendedReturn BFTerrain::getSlope(float x, float z) const
 {
     Vec3 normal;
     normal.x = 0.0f;
@@ -150,7 +169,13 @@ float BFTerrain::getSlope(float x, float z) const
         y = -1.0f;
     else if (y > 1.0f)
         y = 1.0f;
-    return std::acos(y);
+    return
+#if DEDICATED && !defined(_MSC_VER)
+bf2x87::libAcosf
+#else
+std::acos
+#endif
+(y);
 }
 
 // slot 12 - the second half of `getTerrainAltitude`, and the same one-line
@@ -353,7 +378,7 @@ void BFTerrain::getAllTerrainPolygonsWithinBoundary(std::pair<Vec2, Vec2> bounds
     }
 
     // ELF 0x840C860: edgesSize(countX, countZ).
-    const int edgeCount = (countZ - 1) * (countX - 1) + (countZ - 1) * countX + countZ * (countX - 1);
+    const int edgeCount = edgesSize(countX, countZ);
     edges.reserve(static_cast<unsigned int>(edgeCount));
     std::vector<int> edgeMap;
     edgeMap.reserve(static_cast<unsigned int>(3 * countZ * countX));

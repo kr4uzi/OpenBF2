@@ -1,6 +1,7 @@
 // Remote-explosive firing and template properties.
 
 #include "ExplosivesFireComp.h"
+#include "../../TickConversion.h"
 
 #include <list>
 #include <sstream>
@@ -585,20 +586,23 @@ IObjectComponent* ExplosivesFireCompTemplate::createComponent()
 
 void ExplosivesFireCompTemplate::setToggleWeaponTime(float value)
 {
+    // ELF 0x08261bc0: FSTPS precedes CVTTSS2SI.
     m_toggleWeaponTime = value;
-    m_toggleWeaponTimeTimes30 = static_cast<int>(value * 30.0f);
+    m_toggleWeaponTimeTimes30 = tick_conversion::stored(value);
 }
 
 void ExplosivesFireCompTemplate::setTriggerChargesTime(float value)
 {
+    // ELF 0x08261bf0: FSTPS precedes CVTTSS2SI.
     m_triggerChargesTime = value;
-    m_triggerChargesTimeTimes30 = static_cast<int>(value * 30.0f);
+    m_triggerChargesTimeTimes30 = tick_conversion::stored(value);
 }
 
 void ExplosivesFireCompTemplate::setShowWeaponAfterReloadDelay(float value)
 {
+    // ELF 0x08261c20: FSTPS precedes CVTTSS2SI.
     m_showWeaponAfterReloadDelay = value;
-    m_showWeaponAfterReloadDelayTimes30 = static_cast<int>(value * 30.0f);
+    m_showWeaponAfterReloadDelayTimes30 = tick_conversion::stored(value);
 }
 
 // (1,287 B), PE 0x5AFF10 (360 B).  showWeaponAfterReloadDelay is intentionally not

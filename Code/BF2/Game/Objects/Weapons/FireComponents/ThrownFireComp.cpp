@@ -1,6 +1,9 @@
 // Thrown-projectile firing and template properties.
 
 #include "ThrownFireComp.h"
+#include "../../TickConversion.h"
+#include "../../Projectiles/ProjectileFrame.h"
+#include "../../../../Platform/X87Compat.h"
 
 #include <cfloat>
 #include <cmath>
@@ -188,7 +191,13 @@ bool ThrownFireComp::requestFire(bool first, bool second)
 float ThrownFireComp::getAcceptDelay(bool) const
 {
     float delay = m_thrownTemplate->getFireLaunchDelay();
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0x0826F44D..0x0826F45C: FCMOVBE also selects the soft
+    // delay on unordered, then FADDS returns without an intermediate spill.
+    if (!bf2x87::quietGreater(bf2x87::wide(delay),bf2x87::wide(m_thrownTemplate->getFireLaunchDelaySoft())))
+#else
     if (delay <= m_thrownTemplate->getFireLaunchDelaySoft())
+#endif
         delay = m_thrownTemplate->getFireLaunchDelaySoft();
     return delay + m_thrownTemplate->getShowWeaponAfterReloadDelay();
 }
@@ -341,11 +350,21 @@ bool ThrownFireComp::launchProjectile()
             inheritedVelocity = rootNode->getPositionalSpeed();
         inheritedVelocity.y = 0.0f;
 
+#if DEDICATED && !defined(_MSC_VER)
+        // ELF 0x0826F977..0x0826F9DF: the first velocity was stored
+        // across the root query; strength products stay live through addition.
+        Vec3 launchVelocity = {
+            bf2x87::store(bf2x87::add(bf2x87::mul(bf2x87::wide(velocity.x),bf2x87::wide(m_fireStrength)),bf2x87::wide(inheritedVelocity.x))),
+            bf2x87::store(bf2x87::add(bf2x87::mul(bf2x87::wide(velocity.y),bf2x87::wide(m_fireStrength)),bf2x87::wide(inheritedVelocity.y))),
+            bf2x87::store(bf2x87::add(bf2x87::mul(bf2x87::wide(velocity.z),bf2x87::wide(m_fireStrength)),bf2x87::wide(inheritedVelocity.z)))
+        };
+#else
         Vec3 launchVelocity = {
             velocity.x * m_fireStrength + inheritedVelocity.x,
             velocity.y * m_fireStrength + inheritedVelocity.y,
             velocity.z * m_fireStrength + inheritedVelocity.z
         };
+#endif
         // Retail does not null-guard a fired projectile's physics node.
         projectileNode->setPositionalSpeed(launchVelocity);
 
@@ -367,10 +386,19 @@ bool ThrownFireComp::launchProjectile()
         }
 
         const Vec3& startRotation = m_thrownTemplate->getProjectileStartRotation();
+#if DEDICATED && !defined(_MSC_VER)
+        // ELF 0x0826FA03..0x0826FA35: squared length stays live;
+        // unordered also takes the rotation arm.
+        const auto rotation=projectile_frame::load(startRotation);
+        const auto rotationLength=bf2x87::add(bf2x87::add(bf2x87::mul(rotation.x,rotation.x),
+            bf2x87::mul(rotation.y,rotation.y)),bf2x87::mul(rotation.z,rotation.z));
+        if (bf2x87::isNaN(rotationLength) || rotationLength!=bf2x87::wide(0))
+#else
         if (startRotation.x * startRotation.x
                 + startRotation.y * startRotation.y
                 + startRotation.z * startRotation.z
             != 0.0f)
+#endif
         {
             const Mat4 original = projectile->getAbsoluteTransformation();
             Mat4 rotation = Mat4::getIdentity();
@@ -392,14 +420,39 @@ bool ThrownFireComp::launchProjectile()
         if (randomRotationSpeed > 0.0f)
         {
             Random random;
-            random.m_seed = projectile->getObjectId();
+            // ELF 0x0826FA67; client PE 0x0061032E; dedicated PE 0x005AF4EE:
+            // all three mask the initial high bit before the first Lehmer step.
+            // Both draws use a local copy; the projectile seed is not written back.
+            random.m_seed = projectile->getObjectId() & 0x7fffffffu;
 
             const unsigned int firstRaw = random.getRaw();
+#if DEDICATED && !defined(_MSC_VER)
+            // ELF 0x0826FAE0..0x0826FB04: signed integer -> stored
+            // float, live unit scaling/range multiply/+0, then a DOUBLE
+            // argument to ceil (not ceilf). Its double result stores to float.
+            const auto firstSample=bf2x87::mul(bf2x87::wide(static_cast<float>(
+                static_cast<int>(((firstRaw>>7)|1u)+1u))),bf2x87::wide(0.000000059604645f));
+            const float first=static_cast<float>(::ceil(bf2x87::storeDouble(bf2x87::add(
+                bf2x87::mul(firstSample,bf2x87::sub(bf2x87::wide(randomRotationSpeed),bf2x87::wide(0))),bf2x87::wide(0)))));
+#else
             const float firstSample =
                 static_cast<float>(((firstRaw >> 7) | 1u) + 1u) * 0.000000059604645f;
             const float first = std::ceil(randomRotationSpeed * firstSample);
+#endif
 
             const unsigned int secondRaw = random.getRaw();
+#if DEDICATED && !defined(_MSC_VER)
+            // ELF 0x0826FB8E..0x0826FBDE repeats the same double ceil.
+            const auto secondSample=bf2x87::mul(bf2x87::wide(static_cast<float>(
+                static_cast<int>(((secondRaw>>7)|1u)+1u))),bf2x87::wide(0.000000059604645f));
+            const float second=static_cast<float>(::ceil(bf2x87::storeDouble(bf2x87::add(
+                bf2x87::mul(secondSample,bf2x87::sub(bf2x87::wide(m_thrownTemplate->getRandomRotationSpeed()),bf2x87::wide(0))),bf2x87::wide(0)))));
+            // 0x0826FC14..0x0826FC36 multiplies all three lanes,
+            // including zero, by the reloaded strength.
+            Vec3 rotationalSpeed = {bf2x87::store(bf2x87::mul(bf2x87::wide(0),bf2x87::wide(m_fireStrength))),
+                bf2x87::store(bf2x87::mul(-bf2x87::wide(first),bf2x87::wide(m_fireStrength))),
+                bf2x87::store(bf2x87::mul(bf2x87::wide(second),bf2x87::wide(m_fireStrength)))};
+#else
             const float secondSample =
                 static_cast<float>(((secondRaw >> 7) | 1u) + 1u) * 0.000000059604645f;
             const float second = std::ceil(randomRotationSpeed * secondSample);
@@ -409,6 +462,7 @@ bool ThrownFireComp::launchProjectile()
                 -first * m_fireStrength,
                 second * m_fireStrength
             };
+#endif
             projectileNode->setRotationalSpeed(rotationalSpeed);
         }
     }
@@ -441,6 +495,16 @@ const Mat4& ThrownFireComp::getProjectileOrigin() const
     m_thrownProjectileOrigin = originObject->getAbsoluteTransformation();
 
     const Vec3& position = m_thrownTemplate->getProjectileStartPosition();
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0x08270009..0x082700CC: all products stay live until each
+    // translation addition; translations spill after Z, Y and X in order.
+    for (int row = 2; row >= 0; --row)
+        for (int lane = 0; lane < 3; ++lane)
+            m_thrownProjectileOrigin.m[12+lane] = bf2x87::store(bf2x87::add(
+                bf2x87::mul(bf2x87::wide(m_thrownProjectileOrigin.m[row*4+lane]),
+                            bf2x87::wide((&position.x)[row])),
+                bf2x87::wide(m_thrownProjectileOrigin.m[12+lane])));
+#else
     m_thrownProjectileOrigin.m[12] += position.z * m_thrownProjectileOrigin.m[8];
     m_thrownProjectileOrigin.m[13] += position.z * m_thrownProjectileOrigin.m[9];
     m_thrownProjectileOrigin.m[14] += position.z * m_thrownProjectileOrigin.m[10];
@@ -450,6 +514,7 @@ const Mat4& ThrownFireComp::getProjectileOrigin() const
     m_thrownProjectileOrigin.m[12] += position.x * m_thrownProjectileOrigin.m[0];
     m_thrownProjectileOrigin.m[13] += position.x * m_thrownProjectileOrigin.m[1];
     m_thrownProjectileOrigin.m[14] += position.x * m_thrownProjectileOrigin.m[2];
+#endif
     return m_thrownProjectileOrigin;
 }
 
@@ -539,21 +604,24 @@ IObjectComponent* ThrownFireCompTemplate::createComponent()
 // BF2.exe 0x0060CAD0.
 void ThrownFireCompTemplate::setFireLaunchDelaySoft(float value)
 {
+    // ELF 0x08270230: FSTPS precedes CVTTSS2SI.
     m_fireLaunchDelaySoft = value;
-    m_fireLaunchDelaySoftTimes30 = static_cast<int>(value * 30.0f);
+    m_fireLaunchDelaySoftTimes30 = tick_conversion::stored(value);
 }
 
 // BF2.exe 0x0060CAD0.
 void ThrownFireCompTemplate::setShowWeaponAfterReloadDelay(float value)
 {
+    // ELF 0x08270260: FSTPS precedes CVTTSS2SI.
     m_showWeaponAfterReloadDelay = value;
-    m_showWeaponAfterReloadDelayTimes30 = static_cast<int>(value * 30.0f);
+    m_showWeaponAfterReloadDelayTimes30 = tick_conversion::stored(value);
 }
 
 void ThrownFireCompTemplate::setPullbackTime(float value)
 {
+    // ELF 0x082702c0: FSTPS precedes CVTTSS2SI.
     m_pullbackTime = value;
-    m_pullbackTimeTimes30 = static_cast<int>(value * 30.0f);
+    m_pullbackTimeTimes30 = tick_conversion::stored(value);
 }
 
 void ThrownFireCompTemplate::setTimeToReachMaxStrengthSlow(float value)
@@ -561,7 +629,13 @@ void ThrownFireCompTemplate::setTimeToReachMaxStrengthSlow(float value)
     m_timeToReachMaxStrengthSlow = value;
     // No zero guard exists in retail; authored zero deliberately produces the platform's ieee
     // divide-by-zero result.
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0x082702F6..0x08270308: no spill between multiply and divide.
+    m_inverseStrengthPerTick = bf2x87::store(bf2x87::div(bf2x87::wide(1),
+        bf2x87::mul(bf2x87::wide(value),bf2x87::wide(30))));
+#else
     m_inverseStrengthPerTick = 1.0f / (value * 30.0f);
+#endif
 }
 
 // (1,769 B), PE 0x5AEFC0 (577 B).  PE confirms the same six gates/order and the

@@ -25,6 +25,7 @@
 #include "../../../AIInterface/BFKnowledge/BFTimer.h"
 #include "../../../../Math/Mat4.h"
 #include "../../../../Math/Vec3.h"
+#include "../AIUtils/PlanArithmetic.h"
 
 namespace dice {
 namespace hfe {
@@ -94,7 +95,11 @@ bool EntryMouseTurretAimAt::execute(BotScript* script, Bot* bot, bool& ok, bool&
                     aim->m_lastYawError = 3.14159274f;
                     return true;
                 }
+#if DEDICATED && !defined(_MSC_VER)
+                plan_arithmetic::lookDirection(dir);
+#else
                 infantry_detail::normaliseInline(dir);
+#endif
             }
             Vec3 predicted;
             predicted.x = predicted.y = predicted.z = 0.0f;

@@ -4,6 +4,7 @@
 
 // static init: ELF 0x2CDA50 (__tcf_0 0x2CDAB0, _GLOBAL__I 0x2CDAE0): <iostream>'s Init object only.
 #include <iostream>
+#include "../../../../Platform/X87Compat.h"
 
 #include "MouseControl.h"
 
@@ -81,8 +82,29 @@ void mouseControlLookAtDirection(Bot* bot, const Vec3& dir, const Mat4& camera, 
     const float rightCos = clampUnit(camera.m[2] * z + camera.m[1] * y + camera.m[0] * x);
     const float forwardCos = clampUnit(z * camera.m[10] + camera.m[8] * x + y * camera.m[9]);
 
-    pitchError = -(std::acos(clampUnit(upCos)) - 1.57079637f);
-    const float rightAngle = std::acos(clampUnit(rightCos));
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 002CCFFF..002CD018 / 002CD06E..002CD099: the first angle
+    // is negated live; the yaw scratch store does not pop the second angle.
+    using namespace bf2x87;
+    pitchError = store(-sub(libAcosf(clampUnit(upCos)), wide(1.57079637f)));
+    const Real rightAngle = libAcosf(clampUnit(rightCos));
+    yawError = store(rightAngle);
+    if (forwardCos < 0.0f)
+    {
+        if (rightCos < 0.0f)
+            yawError = store(sub(wide(4.71238899f), rightAngle));
+        else
+            yawError = store(-add(rightAngle, wide(1.57079637f)));
+    }
+    else
+        yawError = store(sub(rightAngle, wide(1.57079637f)));
+#else
+    pitchError = -(
+std::acos
+(clampUnit(upCos)) - 1.57079637f);
+    const float rightAngle =
+std::acos
+(clampUnit(rightCos));
     yawError = rightAngle;
     if (forwardCos < 0.0f)
     {
@@ -95,6 +117,7 @@ void mouseControlLookAtDirection(Bot* bot, const Vec3& dir, const Mat4& camera, 
     {
         yawError = rightAngle - 1.57079637f;
     }
+#endif
 
     const float proportional = controlInfo->getProportionalConstant();
     float horizontalP = proportional;

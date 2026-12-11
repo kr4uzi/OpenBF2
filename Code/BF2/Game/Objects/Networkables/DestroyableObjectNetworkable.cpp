@@ -2,6 +2,7 @@
 // Static ghosts consume deterministic network ids during map loading, shared by client and server.
 
 #include "Networkables.h"
+#include "../../../Physics/StateHistoryArithmetic.h"
 
 #include <cmath>
 
@@ -315,11 +316,16 @@ void DestroyableObjectNetworkable::predict(float)
 }
 
 // newest minus oldest over the count - the base ring's average update interval.
-float DestroyableObjectNetworkable::getAverageUpdateDeltaTime() const
+io::UpdateInterval DestroyableObjectNetworkable::getAverageUpdateDeltaTime() const
 {
+#if DEDICATED && !defined(_MSC_VER)
+    if (!m_count) return bf2x87::wide(0);
+    return state_history_arithmetic::interval(m_baselines[m_head].time,m_baselines[m_tail].time,static_cast<unsigned>(m_count));
+#else
     if (m_count == 0)
         return 0.0f;
     return (m_baselines[m_head].time - m_baselines[m_tail].time) / static_cast<float>(m_count);
+#endif
 }
 
 // SIX bits - the two mask bits and change.

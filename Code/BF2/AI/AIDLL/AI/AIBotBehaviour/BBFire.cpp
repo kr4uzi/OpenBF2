@@ -246,11 +246,12 @@ float BBFire::calculateUrgency(Bot* bot, bool recalculate, float modifier)
         BBPFeedback* const feedback = getBBPFeedback(object->m_handle);
         if (now - feedback->m_time < 20.0)
         {
-            float speed = 0.0f;
+            CoordinateScalar speed = 0.0f;
             if (mobile)
                 speed = mobile->getSpeedMagnitude();
             if (info->getMobile())
-                speed = speed + info->getMobile()->getSpeedMagnitude();
+                // ELF 00209F59 reloads the float spill across this second callback.
+                speed = static_cast<float>(speed) + info->getMobile()->getSpeedMagnitude();
             if (speed < 2.0f)
                 continue;
             static_cast<BotMain*>(bot)->setHadPrecisionTimeStamp(now);

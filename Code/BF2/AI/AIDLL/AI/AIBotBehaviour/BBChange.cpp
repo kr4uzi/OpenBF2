@@ -819,7 +819,7 @@ bool BBChange::isBailAllowed(Bot* bot) const
         equipment->isPrimary();
         if (equipment->isOfType(ITAir))
         {
-            const float altitude = AerialHeightMap::m_instance->getAltitude(position);
+            const CoordinateScalar altitude = AerialHeightMap::m_instance->getAltitude(position);
             if (altitude > 2.0f && 12.0f > altitude)
                 return false;
         }

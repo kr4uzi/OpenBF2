@@ -5,6 +5,7 @@
 // Spectator and pre-spawn camera behavior.
 
 #include "FreeCamera.h"
+#include "DeathCameraArithmetic.h"
 
 #include <cstdlib>
 #include "../../../Core/Debug.h"        // resetCameraView's two fatal sites
@@ -27,6 +28,7 @@
 #include "../../GameLogic/Player.h"            // the concrete player handleUpdate follows
 #include "../IObject.h"
 #include "../ObjectLayoutAccess.h"     // createdOnLoad - init's +0x78 store
+#include "../../../Platform/X87Compat.h"
 #if !DEDICATED
 #include "../../Main/Game.h"
 #include "../../../Platform/X87Compat.h"
@@ -801,12 +803,24 @@ void FreeCamera::handlePlayerInputDefault(IPlayer* /*player*/, const io::PlayerI
     if (!developer && m_clampToGround && heightmapCluster)
     {
         Vec3 pos = root->getAbsolutePosition();
-        const float ground =
+#if DEDICATED && !defined(_MSC_VER)
+        // ELF 081E350F..081E352A: the clearance remains live through the comparison.
+        const bf2x87::Real ground = bf2x87::add(
             reinterpret_cast<IHeightmapCluster*>(heightmapCluster)
-                ->getHeightInWorldCoords(pos.x, pos.z) + 0.2f;      // slot 27 (+0x6C)
+                ->getHeightInWorldCoords(pos.x, pos.z), bf2x87::wide(0.2f));
+        if (bf2x87::quietGreater(ground, bf2x87::wide(pos.y)))
+#else
+        const float ground = static_cast<float>(
+            reinterpret_cast<IHeightmapCluster*>(heightmapCluster)
+                ->getHeightInWorldCoords(pos.x, pos.z) + 0.2f);      // slot 27 (+0x6C)
         if (ground > pos.y)
+#endif
         {
+#if DEDICATED && !defined(_MSC_VER)
+            pos.y = bf2x87::store(ground); // ELF 081E352A
+#else
             pos.y = ground;
+#endif
             root->setAbsolutePosition(pos);
         }
     }
@@ -873,9 +887,13 @@ IObject* FreeCamera::getTraceObject()
 // upper clamp, so a negative delta time extrapolates.
 const Mat4& FreeCamera::getTransformationDeath(float deltaTime)
 {
+#if DEDICATED && !defined(_MSC_VER)
+    const bool first=death_camera_arithmetic::first({_vec260[0],_vec260[1],_vec260[2]});
+#else
     const bool first =
         _vec260[0] * _vec260[0] + _vec260[1] * _vec260[1] + _vec260[2] * _vec260[2]
         <= 0.0f;
+#endif
 
     // The weak target is re-read for the test, flag load, and position dispatch in both ports.
     if (m_traceObject.get() && !(m_traceObject.get()->getFlags() & 1u))
@@ -887,34 +905,59 @@ const Mat4& FreeCamera::getTransformationDeath(float deltaTime)
     }
 
     Quat wanted;
+#if DEDICATED && !defined(_MSC_VER)
+    const Vec3 wantedDirection=death_camera_arithmetic::wanted({_dword250,_dword254,_float258});
+    wanted.x=wantedDirection.x;wanted.y=wantedDirection.y;wanted.z=wantedDirection.z;wanted.w=1;
+#else
     wanted.x = -_dword250;
     wanted.y = -_dword254 + 0.3f;
     wanted.z = -_float258;
     wanted.w = 1.0f;
     normaliseIfNeeded(wanted.x, wanted.y, wanted.z);                      // xyz only
+#endif
 
     IObject* traceObject = getTraceObject();
-    if (traceObject && _dword25C > _float27C * 0.8f)
+    if (traceObject &&
+#if DEDICATED && !defined(_MSC_VER)
+        death_camera_arithmetic::follows(_dword25C,_float27C))
+#else
+        _dword25C > _float27C * 0.8f)
+#endif
     {
         const Vec3& position = traceObject->getAbsolutePosition();
+#if DEDICATED && !defined(_MSC_VER)
+        const Vec3 direction=death_camera_arithmetic::traced(position,{_vec270[0],_vec270[1],_vec270[2]});
+        _dword250=direction.x;_dword254=direction.y;_float258=direction.z;
+#else
         _dword250 = position.x - _vec270[0];
         _dword254 = position.y - _vec270[1];
         _dword254 = 0.0f;
         _float258 = position.z - _vec270[2];
         normaliseIfNeeded(_dword250, _dword254, _float258);
+#endif
     }
 
+#if DEDICATED && !defined(_MSC_VER)
+    const float turn=death_camera_arithmetic::turn(deltaTime,*g_camStiffness);
+#else
     float turn = deltaTime * *g_camStiffness;
     if (turn > 1.0f)
         turn = 1.0f;
     if (turn < 0.0f)
         turn = 0.0f;
+#endif
 
     if (first)
     {
+#if DEDICATED && !defined(_MSC_VER)
+        _vec260[0]=bf2x87::store(bf2x87::mul(-bf2x87::wide(_dword250),bf2x87::wide(.1f)));
+        _vec260[1]=bf2x87::store(bf2x87::mul(-bf2x87::wide(_dword254),bf2x87::wide(.1f)));
+        _vec260[2]=bf2x87::store(bf2x87::mul(-bf2x87::wide(_float258),bf2x87::wide(.1f)));
+#else
         _vec260[0] = -_dword250 * 0.1f;
         _vec260[1] = -_dword254 * 0.1f;
         _vec260[2] = -_float258 * 0.1f;
+#endif
         // _float26C (q.w) is not written on this arm.
         _dword25C = 0.5f;
         _vec280[0] = _vec270[0];
@@ -931,13 +974,26 @@ const Mat4& FreeCamera::getTransformationDeath(float deltaTime)
 
         Quat blended;
         blended.slerp(current, wanted, turn);
+#if DEDICATED && !defined(_MSC_VER)
+        const Vec3 direction=death_camera_arithmetic::blended({blended.x,blended.y,blended.z});
+        blended.x=direction.x;blended.y=direction.y;blended.z=direction.z;
+#else
         normaliseIfNeeded(blended.x, blended.y, blended.z);               // xyz only
+#endif
         _vec260[0] = blended.x;
         _vec260[1] = blended.y;
         _vec260[2] = blended.z;
         _float26C = blended.w;
     }
 
+#if DEDICATED && !defined(_MSC_VER)
+    const Vec3 anchor=death_camera_arithmetic::anchor({_vec280[0],_vec280[1],_vec280[2]},
+        {_vec270[0],_vec270[1],_vec270[2]},deltaTime,*g_camInterpolateAttachObject);
+    _vec280[0]=anchor.x;_vec280[1]=anchor.y;_vec280[2]=anchor.z;
+    const auto update=death_camera_arithmetic::eye(anchor,{_vec260[0],_vec260[1],_vec260[2]},_float27C,_dword25C,turn);
+    _dword25C=update.radius;
+    Vec3 eye=update.position;
+#else
     float attach = deltaTime * *g_camInterpolateAttachObject;
     if (attach > 1.0f)
         attach = 1.0f;                                                    // no lower clamp
@@ -951,12 +1007,20 @@ const Mat4& FreeCamera::getTransformationDeath(float deltaTime)
     eye.x = _vec280[0] + _vec260[0] * _dword25C;
     eye.y = _vec280[1] + _vec260[1] * _dword25C;
     eye.z = _vec280[2] + _vec260[2] * _dword25C;
+#endif
 
-    const float ground =
+#if DEDICATED && !defined(_MSC_VER)
+    const bf2x87::Real terrainHeight=reinterpret_cast<IHeightmapCluster*>(heightmapCluster)
+        ->getHeightInWorldCoords(eye.x,eye.z);
+    eye.y=death_camera_arithmetic::ground(
+        terrainHeight,*g_deathCamTerrainOffset,eye.y);
+#else
+    const float ground = static_cast<float>(
         reinterpret_cast<IHeightmapCluster*>(heightmapCluster)
-            ->getHeightInWorldCoords(eye.x, eye.z) + *g_deathCamTerrainOffset;
+            ->getHeightInWorldCoords(eye.x, eye.z) + *g_deathCamTerrainOffset);
     if (ground > eye.y)
         eye.y = ground;
+#endif
 
     Vec3 target;
     target.x = _vec270[0];
@@ -1050,17 +1114,40 @@ const Mat4& FreeCamera::getTransformationFollowPlayer(float /*deltaTime*/)
         correction.z -= speed.z * 0.6f;
     }
 
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 081E3F0F..081E3F76: no smoothing spill; each correction product
+    // and old offset sum stays live through its non-popping scratch store.
+    using namespace bf2x87;
+    const Real smoothing = sub(wide(1), libExpf(-0.06666667f)); // ELF calls 081E3F0F
+    const Real xOffset = add(mul(wide(correction.x), smoothing), wide(_vec1F4[0]));
+    const Real yOffset = add(mul(wide(correction.y), smoothing), wide(_vec1F4[1]));
+    const Real zOffset = add(mul(wide(correction.z), smoothing), wide(_vec1F4[2]));
+    (void)store(xOffset);
+    (void)store(yOffset);
+    (void)store(zOffset);
+    Vec3 eye{store(add(xOffset, wide(target.x))), store(add(yOffset, wide(target.y))),
+             store(add(zOffset, wide(target.z)))};
+#else
     const float smoothing = 1.0f - expf(-0.06666667f);
     Vec3 eye;
     eye.x = correction.x * smoothing + _vec1F4[0] + target.x;
     eye.y = correction.y * smoothing + _vec1F4[1] + target.y;
     eye.z = correction.z * smoothing + _vec1F4[2] + target.z;
+#endif
 
-    const float ground =
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 081E3F88..081E3FD3: select the live height plus one, then store.
+    const bf2x87::Real ground = bf2x87::add(
         reinterpret_cast<IHeightmapCluster*>(heightmapCluster)
-            ->getHeightInWorldCoords(eye.x, eye.z) + 1.0f;
+            ->getHeightInWorldCoords(eye.x, eye.z), bf2x87::wide(1.0f));
+    eye.y = bf2x87::store(bf2x87::quietGreater(ground, bf2x87::wide(eye.y)) ? ground : bf2x87::wide(eye.y));
+#else
+    const float ground = static_cast<float>(
+        reinterpret_cast<IHeightmapCluster*>(heightmapCluster)
+            ->getHeightInWorldCoords(eye.x, eye.z) + 1.0f);
     if (ground > eye.y)
         eye.y = ground;
+#endif
 
     Vec3 up;
     up.x = 0.0f;

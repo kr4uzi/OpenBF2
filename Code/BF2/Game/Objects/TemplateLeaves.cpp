@@ -2,6 +2,9 @@
 // Unimplemented factories retain named boundaries beside their definitions.
 
 #include "TemplateLeaves.h"
+#include "TemplateArithmetic.h"
+#include "Game/ZiplinePlacementArithmetic.h"
+#include "Game/ZiplineEndpointArithmetic.h"
 #include "Game/TriggerableManager.h"
 #include "Game/Triggerable.h"
 #include "../../IO/Stream/IStream.h"
@@ -47,6 +50,7 @@
 #include "../../Animation/BoneAnimation/AnimationSystem.h"
 #include "../../Core/StringUtil.h"
 #include "../../IO/Input/Input.h"
+#include "../../Platform/X87Compat.h"
 
 #include <cmath>
 #include <cstring>
@@ -607,7 +611,13 @@ bool ZiplineTemplate::checkForRopeCreation(IPlayer* player,
         return false;
 
     Vec3 raisedStart = soldierPosition;
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 081D18EB..081D191F: the height sum stays live until the argument store.
+    raisedStart.y = bf2x87::store(bf2x87::add(bf2x87::wide(soldierPosition.y),
+        bf2x87::add(bf2x87::wide(m_creationHeightOffset), bf2x87::wide(2))));
+#else
     raisedStart.y += m_creationHeightOffset + 2.0f;
+#endif
     return findRopeCollisionPoint(
         player, raisedStart, hitPoint, endpoint, fromFireComp, firearm);
 }
@@ -623,15 +633,22 @@ bool ZiplineTemplate::findRopeCollisionPoint(IPlayer* /*player*/,
                                              bool /*fromFireComp*/,
                                              IObject* /*firearm*/) const
 {
+#if DEDICATED && !defined(_MSC_VER)
+#include "Game/ZiplineEndpoint.inl"
+#else
     bool terrainHit = false;
     ObjectFlagPredicator collisionPredicator(0x100u);
 
+#if DEDICATED && !defined(_MSC_VER)
+    Vec3 direction=traversal_arithmetic::normalisedDifference(coarsePoint,start,false);
+#else
     Vec3 direction = {
         coarsePoint.x - start.x,
         coarsePoint.y - start.y,
         coarsePoint.z - start.z
     };
     normalizeZiplinePlacementVector(direction);
+#endif
     direction.x *= m_searchRadius;
     direction.y *= m_searchRadius;
     direction.z *= m_searchRadius;
@@ -698,6 +715,7 @@ bool ZiplineTemplate::findRopeCollisionPoint(IPlayer* /*player*/,
 
     endpoint = hitPoint;
     return objectHit || terrainHit;
+#endif
 }
 
 // . Both two-metre vertical rays always execute: the first is offset half a metre
@@ -708,6 +726,10 @@ bool ZiplineTemplate::checkForVerticalObstruction(Soldier* soldier) const
 
     const Vec3& position = soldier->getAbsolutePosition();
     const Mat4& transformation = soldier->getAbsoluteTransformation();
+#if DEDICATED && !defined(_MSC_VER)
+    Vec3 firstFrom,firstDirection;
+    zipline_placement_arithmetic::firstRay(position,transformation.m,forwardOffset,firstFrom,firstDirection);
+#else
     const Vec3 centre = {
         position.x + transformation.m[8] * forwardOffset,
         position.y + transformation.m[9] * forwardOffset,
@@ -718,6 +740,7 @@ bool ZiplineTemplate::checkForVerticalObstruction(Soldier* soldier) const
     const Vec3 firstDirection = {
         firstTo.x - firstFrom.x, firstTo.y - firstFrom.y, firstTo.z - firstFrom.z
     };
+#endif
 
     ObjectFlagPredicator predicator(0x100u);
     IObject* hitObject = 0;
@@ -729,6 +752,10 @@ bool ZiplineTemplate::checkForVerticalObstruction(Soldier* soldier) const
         true, false, false, true, CID_SoldierTemplate);
 
     const Vec3& secondPosition = soldier->getAbsolutePosition();
+#if DEDICATED && !defined(_MSC_VER)
+    Vec3 secondFrom,secondDirection;
+    zipline_placement_arithmetic::secondRay(secondPosition,secondFrom,secondDirection);
+#else
     const Vec3 secondFrom = {
         secondPosition.x, secondPosition.y - 1.0f, secondPosition.z
     };
@@ -740,6 +767,7 @@ bool ZiplineTemplate::checkForVerticalObstruction(Soldier* soldier) const
         secondTo.y - secondFrom.y,
         secondTo.z - secondFrom.z
     };
+#endif
     const bool secondHit = objectManager->intersectLine(
         hitObject, hitPoint, hitNormal, hitPart, secondFrom, secondDirection, &predicator,
         true, false, false, true, CID_SoldierTemplate);
@@ -779,8 +807,13 @@ void AreaObjectTemplate::addLinePoint(const Vec2& point)
     // . Expand away from zero by twice the trigger radius.
     m_linePoints.push_back(point);
     Vec3 expanded = {point.x, 0, point.y};
+#if DEDICATED && !defined(_MSC_VER)
+    expanded.x=template_arithmetic::expandedPoint(point.x,m_triggerRadius);
+    expanded.z=template_arithmetic::expandedPoint(point.y,m_triggerRadius);
+#else
     expanded.x += point.x < 0.0f ? -2.0f * m_triggerRadius : 2.0f * m_triggerRadius;
     expanded.z += point.y < 0.0f ? -2.0f * m_triggerRadius : 2.0f * m_triggerRadius;
+#endif
     m_areaBounds.expand(expanded);
 }
 // BF2.exe 0x005FF4E0.

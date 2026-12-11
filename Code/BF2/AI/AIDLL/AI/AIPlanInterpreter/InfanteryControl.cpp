@@ -11,6 +11,8 @@
 
 #include "../AIBot/SensingAgent.h"
 #include "InfanteryControl.h"
+#include "ControlArithmetic.h"
+#include "../AIUtils/DecisionArithmetic.h"
 
 #include <cmath>
 #include <string>
@@ -157,11 +159,15 @@ void infanteryControlThrottle(Bot* bot, io::PlayerInput* input, IPIControlInfo*,
     const float squadSpeed = bot->getSquadMember()->getMaxSpeed();   // 0x2CB5D1
     if (sprint)
     {
+#if !defined(_MSC_VER)
+        const float throttle = static_cast<float>(control_arithmetic::sign(bf2x87::wide(maxSpeed)));
+#else
         float throttle;
         if (maxSpeed <= 0.0f)
             throttle = (maxSpeed < 0.0f) ? -1.0f : 0.0f;
         else
             throttle = 1.0f;
+#endif
         input->setInput(io::PIThrottle, throttle);
         input->setInput(io::PISprint, 1.0f);
     }
@@ -287,9 +293,13 @@ bool needsUpdate(const Vec2& point, unsigned int handle, float radius)
     position.x = 0.0f;
     position.y = 0.0f;
     vec3ToVec2XZ(info->getPosition(), position);
+#if DEDICATED && !defined(_MSC_VER)
+    return decision_arithmetic::needsUpdate(point.x, point.y, position.x, position.y, radius);
+#else
     const float distSqr = (point.y - position.y) * (point.y - position.y)
                         + (point.x - position.x) * (point.x - position.x);
     return distSqr < radius * radius || (radius + 1.5f) * (radius + 1.5f) < distSqr;
+#endif
 }
 
 // ELF 0x2CBD70. Picks the nearest obstacle in front of the bot on the way to `target` (from the

@@ -1,6 +1,8 @@
 // Light state, attenuation, projection, and shadow queries.
 
 #include "LightSource.h"
+#include "LightDirectionArithmetic.h"
+#include "../ObjectTickArithmetic.h"
 
 #include <cmath>
 #include <cstdlib>
@@ -234,12 +236,27 @@ void LightSource::handleFrameUpdate(float)
     {
         // [PLATFORM] Scale by the CRT generator's RAND_MAX (bf2crt) to preserve the full [0, 1] flicker range.
         const float r = static_cast<float>(bf2crt::rand()) * (1.0f / bf2crt::kRandMax);
+#if DEDICATED && !defined(_MSC_VER)
+        // ELF 082B095F/96D: first getter stored, then second getter, then the shared factor.
+        const float first=m_template->getAttenuationRange1();
+        const float second=m_template->getAttenuationRange2();
+        const auto factor=object_tick_arithmetic::flickerFactor(r,flicker);
+        const auto firstRange=bf2x87::mul(bf2x87::wide(first),factor);
+        const auto secondRange=bf2x87::mul(bf2x87::wide(second),factor);
+        m_attenuationRange1=bf2x87::store(firstRange);
+        m_attenuationRange2=bf2x87::store(secondRange);
+#else
         m_attenuationRange1 = m_template->getAttenuationRange1() * ((r - 1.0f) * flicker + 1.0f);   // +0x148
         m_attenuationRange2 = m_template->getAttenuationRange2() * ((r - 1.0f) * flicker + 1.0f);   // +0x14C
+#endif
     }
+#if DEDICATED && !defined(_MSC_VER)
+    object_tick_arithmetic::scaleRanges(m_attenuationRange1,m_attenuationRange2,m_attenuationIntensity);
+#else
     const float scaledRange2 = m_attenuationIntensity * m_attenuationRange2;
     m_attenuationRange1 = m_attenuationRange1 * m_attenuationIntensity;
     m_attenuationRange2 = scaledRange2;
+#endif
     if (m_template->getAffectingType() == 1 && m_enabled)
     {
         if (++m_frameCounter > 1)                                // +0x180
@@ -282,6 +299,11 @@ void LightSource::setRelativeTransformation(const Mat4& m)
 // left alone; degenerate -> zero); the light and absolute-direction dirty flags raised.
 void LightSource::setDirection(const Vec3& direction)
 {
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 082B09E6..082B0AA9: input copies do not round the live square sum;
+    // only squared-minus-one spills before the ordered tests and live reciprocal.
+    light_direction_arithmetic::set(m_direction,direction);
+#else
     m_direction = direction;                                     // +0x130
     const auto x = bf2x87::wide(m_direction.x);
     const auto y = bf2x87::wide(m_direction.y);
@@ -311,6 +333,7 @@ void LightSource::setDirection(const Vec3& direction)
             m_direction.x = m_direction.y = m_direction.z = 0.0f;
         }
     }
+#endif
     m_lightDirty = true;                                         // +0x380
     m_absoluteDirectionDirty = true;                             // +0x382
 }

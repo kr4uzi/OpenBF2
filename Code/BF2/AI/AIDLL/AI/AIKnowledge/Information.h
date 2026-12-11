@@ -58,8 +58,8 @@ public:
     // slot 12 - the one `AIInformationGrid` calls. Non-const in the mangled name.
     virtual Vec3&  getPosition() = 0;                                   // +12
 
-    virtual float  getAltitude() = 0;                                   // +13
-    virtual float  getAltitude(const Vec3& direction) = 0;              // +14
+    virtual CoordinateScalar getAltitude() = 0;                         // +13
+    virtual CoordinateScalar getAltitude(const Vec3& direction) = 0;    // +14
     virtual Mat4&  getTransformation() = 0;                             // +15
     virtual Vec3   getFaceing() = 0;                                    // +16 dice's spelling
     virtual int    getSide() const = 0;                                 // +17 int: paired side comparison

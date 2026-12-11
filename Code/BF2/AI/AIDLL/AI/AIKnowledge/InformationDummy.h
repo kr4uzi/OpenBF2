@@ -36,8 +36,8 @@ public:
     virtual float  getSecurity(double) { return 1.0f; }                 // +10 ELF 0x2D9E60
     virtual float  getSecurity() { return 1.0f; }                       // +11 ELF 0x2D9E80
     virtual Vec3&  getPosition() { return m_position; }                 // +12 ELF 0x2D9E30
-    virtual float  getAltitude();                                       // +13
-    virtual float  getAltitude(const Vec3& direction);                  // +14
+    virtual CoordinateScalar getAltitude();                             // +13
+    virtual CoordinateScalar getAltitude(const Vec3& direction);        // +14
     virtual Mat4&  getTransformation() { return m_transformation; }     // +15 ELF 0x2D9EA0
     virtual Vec3   getFaceing()                                         // +16 ELF 0x2D9EB0 the third row
     {

@@ -7,6 +7,8 @@
 #include "System.h"
 #include "SystemInfo.h"
 #include "StringUtil.h"
+#include "../Math/EventValueArithmetic.h"
+#include "../Platform/ObjectTickLibrary.h"
 #include "Ids.h"        // IID_IBase - the binary reads a dword global (0x88E8DC8); the tree's
                         // canonical constant (value 1) is the same value, internals are free.
 
@@ -311,6 +313,14 @@ double System::getWallClockTime()
            / (double)g_frequency;                                          // fdivp 0x83D24A9
 }
 
+#if DEDICATED && !defined(_MSC_VER)
+bf2x87::BF2_X87_LIBRARY_RESULT System::getWallClockTimeExtended()
+{
+    return bf2x87::wallClockQuotient(
+        static_cast<unsigned long long>(getCurrentTime()) - g_startTime, g_frequency);
+}
+#endif
+
 // Result of the OS sleep ignored; no eintr retry loop - a signal shortens the
 // sleep on the recovered (POSIX) side. Kept verbatim.
 // BF2VoipServer.exe 0x004044F0
@@ -410,13 +420,25 @@ double mWorldTime = 0.0;
 // ELF 0x083D26B0..0x083D2720: retain the fractional size and a truncating integer copy.
 void setWorldMapSizeX(float size)
 {
+#if DEDICATED && !defined(_MSC_VER)
+    const int integerSize = event_arithmetic::mapSize(size);
+    mWorldMapSizeX = size;
+    mWorldMapIntSizeX = integerSize;
+#else
     mWorldMapSizeX = size;
     mWorldMapIntSizeX = static_cast<int>(size);
+#endif
 }
 void setWorldMapSizeZ(float size)
 {
+#if DEDICATED && !defined(_MSC_VER)
+    const int integerSize = event_arithmetic::mapSize(size);
+    mWorldMapSizeZ = size;
+    mWorldMapIntSizeZ = integerSize;
+#else
     mWorldMapSizeZ = size;
     mWorldMapIntSizeZ = static_cast<int>(size);
+#endif
 }
 float getWorldMapSizeX() { return mWorldMapSizeX; }
 float getWorldMapSizeZ() { return mWorldMapSizeZ; }
@@ -479,7 +501,11 @@ void resetWorldTime(double time)
 void resetTickCount(unsigned int count)
 {
     mTickCount = count;
+#if DEDICATED && !defined(_MSC_VER)
+    resetWorldTime(event_arithmetic::tickTime(count, getTickTime()));
+#else
     resetWorldTime(getTickTime() * static_cast<double>(count));
+#endif
 }
 
 // Advances the unsigned tick count and derives world time from count * tick duration.

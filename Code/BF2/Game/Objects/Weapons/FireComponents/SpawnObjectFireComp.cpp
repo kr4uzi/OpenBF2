@@ -1,6 +1,8 @@
 // Firing component that spawns an object.
 
 #include "SpawnObjectFireComp.h"
+#include "../../Projectiles/ProjectileFrame.h"
+#include "../../../../Platform/X87Compat.h"
 
 #include <cfloat>
 #include <cmath>
@@ -158,15 +160,49 @@ bool SpawnObjectFireComp::isSelectable() const
     (void)unusedForward;
 
     Vec3 direction = physicsNode->getPositionalSpeed();
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0x0826DD75..0x0826DEEE keeps speed live while normalizing
+    // the stored direction. Only the near-one difference spills.
+    const auto input = projectile_frame::load(direction);
+    const auto length = projectile_frame::lengthZYX(input);
+    auto speed = bf2x87::squareRoot(length);
+    if (bf2x87::isNaN(speed)) speed = bf2x87::wide(std::sqrt(bf2x87::store(length)));
+    projectile_frame::normalise(direction,length,true);
+    // ELF 0x0826DE40..0x0826DE60 retains the zero lanes of the dot
+    // product before multiplying by speed; they matter for infinities/NaNs.
+    const auto verticalSpeed = bf2x87::mul(speed,bf2x87::add(
+        bf2x87::mul(bf2x87::wide(direction.z),bf2x87::wide(0)),
+        bf2x87::add(bf2x87::wide(direction.y),
+            bf2x87::mul(bf2x87::wide(direction.x),bf2x87::wide(0)))));
+    // ELF 0x0826DE84..0x0826DE8E takes the spawn path on unordered.
+    if (*s_spawnObjectSelectionOverride > 0 ||
+        !bf2x87::quietGreater(verticalSpeed,bf2x87::wide(-10)))
+        return self->canSpawn();
+#elif DEDICATED
+    // Dedicated PE 0x005AE65E..0x005AE6B9: store z*z+y*y+x*x
+    // before normalizing; retain the later root and complete zero-lane dot.
+    const auto input=projectile_frame::load(direction);
+    const float squared=bf2x87::store(bf2x87::add(
+        bf2x87::add(bf2x87::mul(input.z,input.z),bf2x87::mul(input.y,input.y)),
+        bf2x87::mul(input.x,input.x)));
+    projectile_frame::normalisePe(direction);
+    const auto verticalSpeed=bf2x87::mul(bf2x87::squareRoot(bf2x87::wide(squared)),
+        bf2x87::add(bf2x87::add(bf2x87::mul(bf2x87::wide(direction.z),bf2x87::wide(0)),
+                                bf2x87::mul(bf2x87::wide(direction.x),bf2x87::wide(0))),
+                     bf2x87::wide(direction.y)));
+    if (*s_spawnObjectSelectionOverride>0 || !bf2x87::greater(verticalSpeed,bf2x87::wide(-10)))
+        return self->canSpawn();
+#else
     const float speed = std::sqrt(
-        direction.x * direction.x
-        + direction.y * direction.y
-        + direction.z * direction.z);
+        (direction.z * direction.z + direction.y * direction.y)
+        + direction.x * direction.x);
     normaliseLikeRetail(direction);
 
-    const float verticalSpeed = speed * direction.y;
-    if (*s_spawnObjectSelectionOverride > 0 || verticalSpeed <= -10.0f)
+    // Client PE 0x0060F705..0x0060F729 includes the zero lanes and unordered refusal test.
+    const float verticalSpeed = speed * ((direction.z * 0.0f + direction.x * 0.0f) + direction.y);
+    if (*s_spawnObjectSelectionOverride > 0 || !bf2x87::greater(verticalSpeed, -10.0f))
         return self->canSpawn();
+#endif
     return false;
 }
 
@@ -180,10 +216,28 @@ bool SpawnObjectFireComp::checkHeight()
 
     IHeightmapCluster* const cluster =
         static_cast<IHeightmapCluster*>(heightmapCluster);
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0826DF62..0826DF6E: store terrain before querying water.
+    const float terrainHeight = bf2x87::store(cluster->getHeightInWorldCoords(position.x, position.z));
+#else
     const float terrainHeight = cluster->getHeightInWorldCoords(position.x, position.z);
+#endif
     const float waterHeight = cluster->getWaterLevelInWorldCoords(position.x, position.z);
+    // ELF 0x0826DF81 returns water in ST0; FLD terrain then FXCH at
+    // 0x0826DF87..0x0826DF90 makes FCMOVBE retain terrain on unordered.
+    // Both PE selections also retain terrain on unordered.
     const float surfaceHeight = terrainHeight < waterHeight ? waterHeight : terrainHeight;
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0x0826DF92..0x0826DFA1 compares the live sum.
+    if (bf2x87::quietGreater(bf2x87::add(bf2x87::wide(surfaceHeight),bf2x87::wide(2)),
+                            bf2x87::wide(position.y)))
+#elif DEDICATED
+    // Dedicated PE 0x005AE205..0x005AE228 keeps terrain on unordered,
+    // then adds +2 at PC53 without a float store.
+    if (static_cast<double>(surfaceHeight) + 2.0 > static_cast<double>(position.y))
+#else
     if (surfaceHeight + 2.0f > position.y)
+#endif
         return false;
 
     ObjectIgnorePredicator predicator(0x100u, player->getDefaultVehicle());
@@ -253,6 +307,20 @@ const Mat4& SpawnObjectFireComp::getProjectileOrigin() const
     self->m_projectileOrigin = soldier->getAbsoluteTransformation();
 
     const Vec3& offset = m_spawnObjectTemplate->getProjectileStartPosition();
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 0x0826E375..0x0826E42E: add Z, then Y, then X. Each
+    // stage spills the Y/Z products; the X product stays live through FADD.
+    for (int row = 2; row >= 0; --row)
+    {
+        const bf2x87::Real scale = bf2x87::wide((&offset.x)[row]);
+        const bf2x87::Real x = bf2x87::mul(bf2x87::wide(self->m_projectileOrigin.m[row*4]),scale);
+        const float y = bf2x87::store(bf2x87::mul(bf2x87::wide(self->m_projectileOrigin.m[row*4+1]),scale));
+        const float z = bf2x87::store(bf2x87::mul(bf2x87::wide(self->m_projectileOrigin.m[row*4+2]),scale));
+        self->m_projectileOrigin.m[12] = bf2x87::store(bf2x87::add(x,bf2x87::wide(self->m_projectileOrigin.m[12])));
+        self->m_projectileOrigin.m[13] = bf2x87::store(bf2x87::add(bf2x87::wide(y),bf2x87::wide(self->m_projectileOrigin.m[13])));
+        self->m_projectileOrigin.m[14] = bf2x87::store(bf2x87::add(bf2x87::wide(z),bf2x87::wide(self->m_projectileOrigin.m[14])));
+    }
+#else
     self->m_projectileOrigin.m[12] +=
         self->m_projectileOrigin.m[0] * offset.x
         + self->m_projectileOrigin.m[4] * offset.y
@@ -265,6 +333,7 @@ const Mat4& SpawnObjectFireComp::getProjectileOrigin() const
         self->m_projectileOrigin.m[2] * offset.x
         + self->m_projectileOrigin.m[6] * offset.y
         + self->m_projectileOrigin.m[10] * offset.z;
+#endif
     return self->m_projectileOrigin;
 }
 

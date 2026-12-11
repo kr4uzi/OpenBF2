@@ -3,6 +3,7 @@
 // cross-checked against the BF2 1.50 Win32 dedicated-server image.
 
 #include "TargetComp.h"
+#include "../../../../Platform/X87Compat.h"
 #include "../../GeometryPartAccess.h"   // named geometry operations (non-MSVC)
 
 #include <algorithm>
@@ -155,6 +156,24 @@ void TargetComp::updateComponent(float, unsigned int)
     {
         const Vec3& targetPosition = target->getAbsolutePosition();
         const Vec3& weaponPosition = firearm()->getAbsolutePosition();
+#if DEDICATED && !defined(_MSC_VER)
+        // ELF 0x08278434..0x082784F8: live differences and squared
+        // length; the root spills before the target-active virtual call.
+        using namespace bf2x87;
+        const Real x = sub(wide(targetPosition.x),wide(weaponPosition.x));
+        const Real y = sub(wide(targetPosition.y),wide(weaponPosition.y));
+        const Real z = sub(wide(targetPosition.z),wide(weaponPosition.z));
+        const Real squared = add(add(mul(y,y),mul(x,x)),mul(z,z));
+        Real root = squareRoot(squared);
+        if (isNaN(root)) root = wide(std::sqrt(store(squared)));
+        if (m_targetLock)
+        {
+            const float distance = store(root);
+            if (!static_cast<TargetObject*>(target)->getTargetActive()
+                || quietGreater(wide(distance),wide(m_targetTemplate->getMaxDistance())))
+                setTargetObject(getTargetObject(),false,0);
+        }
+#else
         const float x = targetPosition.x - weaponPosition.x;
         const float y = targetPosition.y - weaponPosition.y;
         const float z = targetPosition.z - weaponPosition.z;
@@ -166,6 +185,7 @@ void TargetComp::updateComponent(float, unsigned int)
         {
             setTargetObject(getTargetObject(), false, 0);
         }
+#endif
     }
 
     if (m_connectionEffect)

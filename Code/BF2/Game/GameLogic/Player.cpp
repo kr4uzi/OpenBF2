@@ -4,6 +4,8 @@
 // Historical tracking: [RETIRE-WHEN: player-updatestatemask]
 
 #include "Player.h"
+#include "../../Platform/X87Compat.h"
+#include "../Objects/ActiveObjectArithmetic.h"
 
 #include "../../Core/Debug.h"
 #include "../../Core/SettingsRepostitory.h"
@@ -2214,6 +2216,18 @@ void Player::handleGasClouds(float deltaTime)
         // cloud - player, in that order.
         const Vec3& cloud = system->getPosition();
         const Vec3& here = vehicle->getAbsolutePosition();          // IObject slot 27
+#if DEDICATED && !defined(_MSC_VER)
+        const float dx = bf2x87::store(bf2x87::sub(bf2x87::wide(cloud.x),bf2x87::wide(here.x)));
+        const float dy = bf2x87::store(bf2x87::sub(bf2x87::wide(cloud.y),bf2x87::wide(here.y)));
+        const float dz = bf2x87::store(bf2x87::sub(bf2x87::wide(cloud.z),bf2x87::wide(here.z)));
+        const bf2x87::Real radius = bf2x87::wide(system->getGasCloudRadius());
+        const bf2x87::Real radiusSquared = bf2x87::mul(radius,radius);
+        const bf2x87::Real distanceSquared = active_object_arithmetic::gasDistanceSquared(dx,dy,dz);
+        if (active_object_arithmetic::gasNear(radiusSquared,distanceSquared))
+            m_isNearGasCloud = true;
+        if (!active_object_arithmetic::gasInside(radiusSquared,active_object_arithmetic::gasDistanceSquared(dx,dy,dz)))
+            continue;
+#else
         const float dx = cloud.x - here.x;
         const float dy = cloud.y - here.y;
         const float dz = cloud.z - here.z;
@@ -2229,6 +2243,7 @@ void Player::handleGasClouds(float deltaTime)
 
         if (distanceSquared >= radiusSquared)
             continue;
+#endif
 
         // The template is fetched again for the equality test, and once more for each of the
         // three values - five +0x8C calls per blurring system in all. Preserved.
@@ -2268,7 +2283,11 @@ void Player::handleBlurryVision(float deltaTime)
 
     if (m_gasDamage > 0.0f)
     {
+#if DEDICATED && !defined(_MSC_VER)
+        m_gasDamage = bf2x87::store(bf2x87::sub(bf2x87::wide(m_gasDamage),bf2x87::wide(deltaTime)));
+#else
         m_gasDamage -= deltaTime;
+#endif
 
         if (world::playerManager->getLocalHumanPlayer() == this
             && defaultVehicle
@@ -2277,7 +2296,12 @@ void Player::handleBlurryVision(float deltaTime)
         {
             const Vec3 up = { 0.0f, 1.0f, 0.0f };
             const Vec3 position = defaultVehicle->getAbsolutePosition();
+#if DEDICATED && !defined(_MSC_VER)
+            const float damage = active_object_arithmetic::tickProduct(deltaTime,m_field2E4);
+            gameLogic->giveDamage(defaultVehicle, damage,
+#else
             gameLogic->giveDamage(defaultVehicle, deltaTime * m_field2E4,
+#endif
                                   0, 0, 0, -1, 0, 0,
                                   position, up, -1, false, true, false);
         }
@@ -2286,11 +2310,19 @@ void Player::handleBlurryVision(float deltaTime)
     }
     else
     {
+#if DEDICATED && !defined(_MSC_VER)
+        const bf2x87::Real remaining = active_object_arithmetic::decay(m_field2F4,deltaTime);
+        if (bf2x87::greater(remaining,bf2x87::wide(0)))
+        {
+            m_blurValue = active_object_arithmetic::blur(remaining,m_field2F8);
+        }
+#else
         m_field2F4 -= deltaTime;
         if (m_field2F4 > 0.0f)
         {
             m_blurValue = m_field2F4 / m_field2F8;
         }
+#endif
         else
         {
             m_blurValue = 0.0f;
@@ -2403,9 +2435,14 @@ void Player::handleNightVision(float deltaTime)
 // twice on the refresh frame.  Power depletion sends the event only from a local non-server player.
 void Player::handleNightVision(float deltaTime)
 {
+#if DEDICATED && !defined(_MSC_VER)
+    if (active_object_arithmetic::refreshNightVision(g_system->getExactTime(),m_field31C))
+        m_field31C = active_object_arithmetic::nightVisionStamp(g_system->getExactTime());
+#else
     const float exactTime = static_cast<float>(g_system->getExactTime());
     if (exactTime - m_field31C >= 1.0f)
         m_field31C = static_cast<float>(g_system->getExactTime());
+#endif
 
     if (m_field324 <= 0.0f)
     {
@@ -2421,8 +2458,12 @@ void Player::handleNightVision(float deltaTime)
         m_field324 = 0.0f;
     }
 
+#if DEDICATED && !defined(_MSC_VER)
+    active_object_arithmetic::nightVisionTimer(m_playerNightVisionChangeTimer,deltaTime);
+#else
     if (m_playerNightVisionChangeTimer > 0.0f)
         m_playerNightVisionChangeTimer -= deltaTime;
+#endif
 }
 #endif
 
@@ -3288,7 +3329,13 @@ float Player::updateHitFromDirection(const Vec3& direction)
         }
     }
 
-    const float angle = std::fmod(std::atan2(horizontal.x, horizontal.z), 6.2831855f);
+    const float angle = std::fmod(
+#if DEDICATED && !defined(_MSC_VER)
+bf2x87::libAtan2fStored // ELF calls 080F7F9D
+#else
+std::atan2
+#endif
+(horizontal.x, horizontal.z), 6.2831855f);
     m_hitFromDirection = angle;
     m_someHitCounter = 2;
     return angle;

@@ -4,6 +4,7 @@
 #include "../../Core/Ids.h"
 #include "../../IO/Stream/IStream.h"
 #include <cmath>
+#include <cstring>
 #include <sstream>
 
 namespace dice {

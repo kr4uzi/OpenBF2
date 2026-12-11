@@ -55,10 +55,4 @@ void  PB_handlePacket(char* data, int length, const char* from);  // 0x4D9DE0 / 
 char* PB_examineSetting(char* name);                   // 0x4D9F80 / 0x84F7F50
 bool  PB_get_sv_punkbusterInstalled();                 // 0x4D9F40 / 0x84F8A10
 
-// The console pre-dispatch hook BF2Engine::init registers (BF2.exe 0x402FD0): PB_SV_* commands go to
-// the server glue, other PB_* commands to the client glue; true for any PB_ command.
-// [CHOSEN, not recovered] placement: the ELF has it in BF2Engine.cpp's anonymous namespace; it lives
-// here so the routing test can link it without the engine.
-bool HandleCommandHookPB(const char* command, int length);
-
 #endif

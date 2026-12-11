@@ -14,6 +14,21 @@
 namespace dice {
 namespace hfe {
 
+namespace {
+typedef bool (*ConsoleReadAvailability)(const ConsoleObject*);
+std::map<const ConsoleObject*, ConsoleReadAvailability>& consoleReadAvailability()
+{
+    static std::map<const ConsoleObject*, ConsoleReadAvailability> policies;
+    return policies;
+}
+}
+
+// [CHOSEN, not recovered] Retail fix: Particle template reads refuse absent descriptors.
+void registerConsoleReadAvailability(const ConsoleObject* binding, ConsoleReadAvailability available)
+{
+    consoleReadAvailability()[binding] = available;
+}
+
 // Converts typed arguments or stores raw string pointers, executes the binding and formats its result.
 // setArgFromString uses one-based indices; argument storage belongs to the generated binding.
 // ELF 0x486320; engine 0x83BE630. Slots +0x68, +0x7C, +0x60, +0x64 are attested in both images.
@@ -37,6 +52,15 @@ std::string ConsoleObjectBaseImpl::execute(std::string* args, int argCount)
     }
 
     m_argCount = argCount;
+
+    // [CHOSEN, not recovered] Retail fix: Particle template reads refuse absent descriptors
+    // (docs/retail-fixes.md). Refuse before the getter; retain the console's inactive answer.
+    if (argCount == 0)
+    {
+        const auto policy = consoleReadAvailability().find(this);
+        if (policy != consoleReadAvailability().end() && !policy->second(this))
+            return "Method is not active!";
+    }
 
     for (int i = 0; i < argCount; ++i)
     {

@@ -1,6 +1,7 @@
 // Simple-object geometry, materials, collision, and physics configuration.
 
 #include "../../../Core/Ids.h"
+#include "../TemplateArithmetic.h"
 #include "../../../Core/Debug.h"
 #include "../../../Core/SmartItf.h"                  // classManager - createComponent
 #include "../IObjectTemplateComponent.h"             // getClassID slot - createComponent
@@ -71,6 +72,9 @@ bool differsFromAll(float x, float y, float z, float reference)
 // Float omission tests preserve their individual tolerances and NaN behavior.
 bool SimpleObjectTemplate::makeScript(io::IStream* stream)
 {
+#if DEDICATED && !defined(_MSC_VER)
+    const auto differsFromAll=template_arithmetic::differs;
+#endif
 #if !DEDICATED
     // BF2.exe 0x0062522C..0x00625269: serialize the geometry first, through its
     // borrowed save interface. Its result does not control the object writer.
@@ -143,9 +147,13 @@ bool SimpleObjectTemplate::makeScript(io::IStream* stream)
     if (m_treeCollisionDiameter != 0.0f)
         script << "ObjectTemplate.treeCollisionDiameter " << m_treeCollisionDiameter << std::endl;
 
+#if DEDICATED && !defined(_MSC_VER)
+    if (template_arithmetic::nonzeroOffset(m_centerOfCollisionOffset.x,m_centerOfCollisionOffset.y,m_centerOfCollisionOffset.z))
+#else
     if (m_centerOfCollisionOffset.x * m_centerOfCollisionOffset.x +
             m_centerOfCollisionOffset.y * m_centerOfCollisionOffset.y +
             m_centerOfCollisionOffset.z * m_centerOfCollisionOffset.z != 0.0f)
+#endif
     {
         script << "ObjectTemplate.centerOfCollisionOffset " << m_centerOfCollisionOffset.x << '/'
                << m_centerOfCollisionOffset.y << '/' << m_centerOfCollisionOffset.z << std::endl;
@@ -421,7 +429,8 @@ void SimpleObjectTemplate::buildPhysicsNode(IObject* object) const
 
     if (isSoldier || (m_physicsFlags & 0x02) || m_physicsType == 4)
     {
-        buildMobilePhysicsNode(object);        // the four mobile node classes - below
+        // ELF 081F23A4: one query supplies both construction and tuning branches.
+        buildMobilePhysicsNode(object, isSoldier);
         return;
     }
     if (m_physicsType != 3)                    // exact: other static types build nothing
@@ -472,7 +481,11 @@ void SimpleObjectTemplate::buildMobilePhysicsNode(IObject* object) const
 {
     const bool isSoldier =
         const_cast<SimpleObjectTemplate*>(this)->queryImplementation(CID_SoldierTemplate) != 0;
+    buildMobilePhysicsNode(object, isSoldier);
+}
 
+void SimpleObjectTemplate::buildMobilePhysicsNode(IObject* object, bool isSoldier) const
+{
     IPhysicsNode* node;
     if (isSoldier)
         node = new SoldierPhysicsNode;

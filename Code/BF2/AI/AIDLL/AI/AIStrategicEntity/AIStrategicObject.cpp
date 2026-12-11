@@ -1,6 +1,7 @@
 // [INFERRED] Source placement.
 
 #include "AIStrategicObject.h"
+#include "../../../../Platform/X87Compat.h"
 
 // <iostream>'s ios_base::Init object is this TU's static initialisation and teardown (ELF
 // 0x342FE0, __tcf_0 0x343040, _GLOBAL__I 0x343070).
@@ -278,14 +279,35 @@ void AIStrategicObject::randomizeControlpointPos(float scale, float spread, Vec3
     const double draw = static_cast<double>(random->next()) * static_cast<double>(2.32830644e-10f);
     const float distance = static_cast<float>(
         (0.5 + draw * (static_cast<double>(spread) - 0.5)) * scale);
-    const double s = std::sin(static_cast<float>(angle));
-    const double c = std::cos(static_cast<float>(angle));
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 00342A99..00342ADB: both sine-axis products spill before COSF;
+    // the cosine then stays live through the direction, distance and position.
+    using namespace bf2x87;
+    const Real sine = libSinf(static_cast<float>(angle));
+    const float sx = store(mul(wide(1), sine));
+    const float syz = store(mul(sine, wide(0)));
+    const Real c = libCosf(static_cast<float>(angle));
+    const Real zeroCosine = mul(wide(0), c);
+    const Real dirX = add(zeroCosine, wide(sx));
+    const Real dirY = add(zeroCosine, wide(syz));
+    const Real dirZ = add(mul(wide(1), c), wide(syz));
+    position.x = store(add(mul(dirX, wide(distance)), wide(position.x)));
+    position.y = store(add(mul(dirY, wide(distance)), wide(position.y)));
+    position.z = store(add(mul(dirZ, wide(distance)), wide(position.z)));
+#else
+    const double s =
+std::sin
+(static_cast<float>(angle));
+    const double c =
+std::cos
+(static_cast<float>(angle));
     const double dirX = s * 1.0 + c * 0.0;
     const double dirY = c * 0.0 + s * 0.0;
     const double dirZ = c * 1.0 + s * 0.0;
     position.x = static_cast<float>(dirX * distance + position.x);
     position.y = static_cast<float>(dirY * distance + position.y);
     position.z = static_cast<float>(dirZ * distance + position.z);
+#endif
 }
 
 // ELF 0x342EF0.

@@ -64,7 +64,6 @@ dice::hfe::world::AmbientEffectAreaManager,2,0,2,0,2
 dice::hfe::world::AmbientEffectAreaTemplate,2,0,2,0,0
 dice::hfe::world::BspV8,2,0,2,2,0
 dice::hfe::world::Camera,2,0,2,0,0
-dice::hfe::world::CollisionMeshTemplate,2,0,2,0,0
 dice::hfe::world::DestroyableWindowTemplate,2,0,2,0,0
 dice::hfe::world::DestroyableWindowsBundleTemplate,2,0,2,1,0
 dice::hfe::world::GrapplingHookRopeContainer,2,0,2,2,0
@@ -92,7 +91,6 @@ dice::hfe::world::HeightmapCluster,1,0,1,1,0
 dice::hfe::world::KitTemplate,1,0,1,0,0
 dice::hfe::world::MaterialManager,1,0,1,0,1
 dice::hfe::world::Object,1,0,1,0,1
-dice::hfe::world::ObjectFlagPredicator,1,0,1,1,0
 dice::hfe::world::ObjectInterfacePredicator,1,0,1,1,0
 dice::hfe::world::ParticleTemplate,1,0,1,0,0
 dice::hfe::world::PostProcessCompTemplate,1,0,1,0,0

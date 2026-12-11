@@ -3,6 +3,7 @@
 // [INFERRED] Source placement.
 
 #include "AIObjectControlInfo.h"
+#include "../../../Platform/X87Compat.h"
 
 #include <algorithm>
 #include <cfloat>
@@ -24,6 +25,17 @@ namespace hfe {
 namespace ai {
 
 namespace {
+
+#if DEDICATED && !defined(_MSC_VER)
+using CameraAngle = bf2x87::Real;
+inline CameraAngle foldCameraAngle(CameraAngle angle)
+{
+    using namespace bf2x87;
+    const Real sign = quietGreater(angle, wide(0)) ? wide(1)
+        : quietGreater(wide(0), angle) ? wide(-1) : wide(0);
+    return sub(mul(sign, wide(3.1415927f)), angle);
+}
+#endif
 
 const float kPi               = 3.1415927f;     // PE flt_814880
 const float kRadiansToDegrees = 57.295776f;     // PE flt_837AF0 (57.2957763671875)
@@ -292,17 +304,37 @@ void AIObjectControlInfo::getCameraRelativeRotation(Vec3& out) const
     const float* const b = base.m;
     const float* const c = getCameraTransformation().m;
 
-    const double yaw = std::asin(static_cast<double>(clampSine(
+#if DEDICATED && !defined(_MSC_VER)
+    const CameraAngle yaw =
+#else
+    const double yaw =
+#endif
+#if DEDICATED && !defined(_MSC_VER)
+bf2x87::libAsinf
+#else
+std::asin
+#endif
+(static_cast<double>(clampSine(
         (b[2] * static_cast<double>(c[10]) + b[1] * static_cast<double>(c[9])) +
         b[0] * static_cast<double>(c[8]))));
     out.x = static_cast<float>(yaw);
     if ((b[9] * static_cast<double>(c[9]) + b[10] * static_cast<double>(c[10])) +
             b[8] * static_cast<double>(c[8]) < 0.0)
+#if DEDICATED && !defined(_MSC_VER)
+        out.x = bf2x87::store(foldCameraAngle(yaw));
+#else
         out.x = static_cast<float>(signOf(yaw) * static_cast<double>(kPi) - yaw);
+#endif
 
+#if DEDICATED && !defined(_MSC_VER)
+    out.y = bf2x87::store(-bf2x87::libAsinf(static_cast<float>(clampSine(
+        (b[6] * static_cast<double>(c[10]) + b[5] * static_cast<double>(c[9])) +
+        b[4] * static_cast<double>(c[8])))));
+#else
     out.y = static_cast<float>(-std::asin(static_cast<double>(clampSine(
         (b[6] * static_cast<double>(c[10]) + b[5] * static_cast<double>(c[9])) +
         b[4] * static_cast<double>(c[8])))));
+#endif
     out.z = 0.0f;
 }
 
@@ -323,7 +355,17 @@ bool AIObjectControlInfo::validateCameraDirection(const Vec3& direction) const
 
     if (minRotation.y != 0.0f || maxRotation.y != 0.0f)
     {
-        const double pitch = -std::asin(static_cast<double>(clampSine((b[6] * z + b[5] * y) + b[4] * x)));
+#if DEDICATED && !defined(_MSC_VER)
+        const CameraAngle pitch = -
+#else
+        const double pitch = -
+#endif
+#if DEDICATED && !defined(_MSC_VER)
+bf2x87::libAsinf
+#else
+std::asin
+#endif
+(static_cast<double>(clampSine((b[6] * z + b[5] * y) + b[4] * x)));
         if (pitch < minRotation.y || pitch > maxRotation.y)
             return false;
     }
@@ -338,11 +380,29 @@ bool AIObjectControlInfo::validateCameraDirection(const Vec3& direction) const
 
     if (minRotation.x != 0.0f || maxRotation.x != 0.0f)
     {
-        const double arcsine = std::asin(static_cast<double>(clampSine((b[0] * x + b[2] * z) + b[1] * y)));
+#if DEDICATED && !defined(_MSC_VER)
+        const CameraAngle arcsine =
+#else
+        const double arcsine =
+#endif
+#if DEDICATED && !defined(_MSC_VER)
+bf2x87::libAsinf
+#else
+std::asin
+#endif
+(static_cast<double>(clampSine((b[0] * x + b[2] * z) + b[1] * y)));
         const float stored = static_cast<float>(arcsine);
+#if DEDICATED && !defined(_MSC_VER)
+        CameraAngle yaw = arcsine;
+#else
         double yaw = arcsine;
+#endif
         if ((b[10] * z + b[8] * x) + b[9] * y < 0.0)
+#if DEDICATED && !defined(_MSC_VER)
+            yaw = foldCameraAngle(bf2x87::wide(stored));
+#else
             yaw = signOf(stored) * static_cast<double>(kPi) - stored;
+#endif
         if (yaw < minRotation.x || yaw > maxRotation.x)
             return false;
     }
@@ -382,11 +442,29 @@ bool AIObjectControlInfo::validateCameraDirectionYaw(const Vec3& direction) cons
     const double x = direction.x;
     const double y = direction.y;
     const double z = direction.z;
-    const double arcsine = std::asin(static_cast<double>(clampSine((b[0] * x + b[2] * z) + b[1] * y)));
+#if DEDICATED && !defined(_MSC_VER)
+    const CameraAngle arcsine =
+#else
+    const double arcsine =
+#endif
+#if DEDICATED && !defined(_MSC_VER)
+bf2x87::libAsinf
+#else
+std::asin
+#endif
+(static_cast<double>(clampSine((b[0] * x + b[2] * z) + b[1] * y)));
     const float stored = static_cast<float>(arcsine);
+#if DEDICATED && !defined(_MSC_VER)
+    CameraAngle yaw = arcsine;
+#else
     double yaw = arcsine;
+#endif
     if ((b[8] * x + b[9] * y) + b[10] * z < 0.0)
+#if DEDICATED && !defined(_MSC_VER)
+        yaw = foldCameraAngle(bf2x87::wide(stored));
+#else
         yaw = signOf(stored) * static_cast<double>(kPi) - stored;
+#endif
     if (yaw < minRotation.x)
         return false;
     return !(yaw > maxRotation.x);
@@ -404,7 +482,17 @@ bool AIObjectControlInfo::validateCameraDirectionPitch(const Vec3& direction) co
         return true;
 
     const float* const b = base.m;
-    const double pitch = -std::asin(static_cast<double>(clampSine(
+#if DEDICATED && !defined(_MSC_VER)
+    const CameraAngle pitch = -
+#else
+    const double pitch = -
+#endif
+#if DEDICATED && !defined(_MSC_VER)
+bf2x87::libAsinf
+#else
+std::asin
+#endif
+(static_cast<double>(clampSine(
         (b[6] * static_cast<double>(direction.z) + b[5] * static_cast<double>(direction.y)) +
         b[4] * static_cast<double>(direction.x))));
     if (pitch < minRotation.y)
@@ -444,18 +532,46 @@ bool AIObjectControlInfo::validateCameraDirectionByPos(const Vec3& position) con
     const double z = direction.z;
     if (minRotation.y != 0.0f || maxRotation.y != 0.0f)
     {
-        const double pitch = -std::asin(static_cast<double>(clampSine((t[6] * z + t[5] * y) + t[4] * x)));
+#if DEDICATED && !defined(_MSC_VER)
+        const CameraAngle pitch = -
+#else
+        const double pitch = -
+#endif
+#if DEDICATED && !defined(_MSC_VER)
+bf2x87::libAsinf
+#else
+std::asin
+#endif
+(static_cast<double>(clampSine((t[6] * z + t[5] * y) + t[4] * x)));
         if (pitch < minRotation.y || pitch > maxRotation.y)
             return false;
     }
 
     if (minRotation.x != 0.0f || maxRotation.x != 0.0f)
     {
-        const double arcsine = std::asin(static_cast<double>(clampSine((t[2] * z + t[1] * y) + t[0] * x)));
+#if DEDICATED && !defined(_MSC_VER)
+        const CameraAngle arcsine =
+#else
+        const double arcsine =
+#endif
+#if DEDICATED && !defined(_MSC_VER)
+bf2x87::libAsinf
+#else
+std::asin
+#endif
+(static_cast<double>(clampSine((t[2] * z + t[1] * y) + t[0] * x)));
         const float stored = static_cast<float>(arcsine);
+#if DEDICATED && !defined(_MSC_VER)
+        CameraAngle yaw = arcsine;
+#else
         double yaw = arcsine;
+#endif
         if ((t[10] * z + t[9] * y) + t[8] * x < 0.0)
+#if DEDICATED && !defined(_MSC_VER)
+            yaw = foldCameraAngle(bf2x87::wide(stored));
+#else
             yaw = signOf(stored) * static_cast<double>(kPi) - stored;
+#endif
         if (yaw < minRotation.x || yaw > maxRotation.x)
             return false;
     }

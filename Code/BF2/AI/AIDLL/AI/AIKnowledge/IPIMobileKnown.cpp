@@ -97,10 +97,18 @@ const Vec3& IPIMobileKnown::getRotationalSpeed()
     return m_rotationalSpeed;
 }
 
-float IPIMobileKnown::getSpeedMagnitude()
+CoordinateScalar IPIMobileKnown::getSpeedMagnitude()
 {
     const Vec3& speed = getSpeed();
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 002EF26F..002EF297: retain the sum and successful root in ST0.
+    using bf2x87::wide;
+    return static_cast<CoordinateScalar>(bf2x87::rootFloat(
+        (wide(speed.y) * wide(speed.y) + wide(speed.x) * wide(speed.x))
+        + wide(speed.z) * wide(speed.z)));
+#else
     return std::sqrt(speed.x * speed.x + speed.y * speed.y + speed.z * speed.z);
+#endif
 }
 
 float IPIMobileKnown::getSoundSphereRadius() const

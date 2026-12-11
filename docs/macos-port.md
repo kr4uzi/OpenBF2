@@ -62,6 +62,27 @@ These rules apply to every native (non-MSVC-x86) arm; source comments cite them.
   audited adapter; see [c-raw-slots](macos-c-raw-slots.md) and the gate
   `tools/macos/raw_slot_scan.py`.
 
+Dedicated arithmetic comparisons cover the latency carrier, segment/capsule and box
+queries, Euler composition, and the traversal/ragdoll functions recorded in
+`tracks/bf2/physics-arithmetic.csv`. Their native x87 expressions preserve the inspected
+ELF's live values, selective float stores, unordered branches and callback order;
+shared math also records the AI library's instruction pattern. Replay access and
+numeric expectations are recorded separately in `retail-seams.csv` and
+`retail-tests.csv`. An instruction comparison or successful link does not establish
+gameplay, and a fixture refused by the offline sandbox remains unverified. Host
+libm results and arbitrary virtual overrides remain separate compatibility questions.
+
+The coordinate-distance and magnitude helpers preserve their live ELF results through
+native x87 dedicated returns and square-root consumers; software-extended, client and
+Windows return boundaries remain binary32. Quaternion conversions/interpolation, look-at
+basis construction, BSP cost/classification/traversal, wall-edge generation and editable
+tile sampling retain the inspected selective stores and unordered branches. The AI look-at
+copy has separate near-unit and magnitude spill tests. Math instruction oracles and public
+value objects provide numeric access; existing geometry/access fixtures expose owned pools,
+query contexts and typed tile/physics callbacks. Their compiled assertions remain separate
+from offline runtime acceptance. Pinned rope particles restore their previous position;
+the replay expectation now follows that shipped store sequence without changing rope code.
+
 ## Native full screen
 
 `[CHOSEN, not recovered]` Retail is Windows-only: a full-screen start creates a `WS_POPUP`
@@ -79,7 +100,8 @@ HideMenuBar`), which stayed on the desktop's Space. The rules are in
 `Code/BF2/Platform/macOS/NativeFullscreen.h`; `CocoaHost.mm` starts the transitions it answers.
 
 - **Display mode and drawable.** Unchanged: the display mode is never switched, the drawable
-  keeps the back-buffer size the engine set (`resizeClient` -> `updateDrawable`) and Core
+  keeps the back-buffer size the engine set (`BF2Window::resize` through
+  `ClientHost::resizeClient` to `updateDrawable`) and Core
   Animation scales it to the Space's view, nearest-neighbour at whole-number factors and linear
   otherwise (`updateMagnification`, re-run when the window's size or backing scale changes). On a
   display with a camera housing the view ends below the menu-bar strip, as AppKit lays out

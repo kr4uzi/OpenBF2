@@ -2,6 +2,7 @@
 
 #include "SoundObjectTemplate.h"
 #include "BfSound.h"
+#include "../Platform/X87Compat.h"
 
 #include <cmath>
 #include <sstream>
@@ -466,6 +467,16 @@ float SoundObjectTemplate::getMinDistance() const { return m_minDistance; }
 void SoundObjectTemplate::setHalfVolumeDistance(float v)
 {
     m_halfVolumeDistance = v;
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 083F542B..083F5464: one virtual read, doubled live, then both multipliers.
+    auto forwarded = bf2x87::wide(v);
+    if (std::fabs(v) <= 0.00000011920929f)
+    {
+        const auto minimum = bf2x87::wide(getMinDistance());
+        forwarded = bf2x87::mul(bf2x87::add(minimum, minimum), bf2x87::wide(m_minDistanceMultiplier));
+    }
+    m_impl->setHalfVolumeDistance(bf2x87::store(bf2x87::mul(forwarded, bf2x87::wide(m_halfVolumeDistanceMultiplier))));
+#else
     float forwarded = v;
     float av = v < 0.0f ? -v : v;                // andnps sign-strip in the ELF
     if (av <= 0.00000011920929f)                 // FLT_EPSILON as the ELF spells it
@@ -480,6 +491,7 @@ void SoundObjectTemplate::setHalfVolumeDistance(float v)
 #endif
     }
     m_impl->setHalfVolumeDistance(forwarded * m_halfVolumeDistanceMultiplier);
+#endif
 }
 float SoundObjectTemplate::getHalfVolumeDistance() const { return m_halfVolumeDistance; }
 

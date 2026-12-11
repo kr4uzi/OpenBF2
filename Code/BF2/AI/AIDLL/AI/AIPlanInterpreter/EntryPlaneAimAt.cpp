@@ -2,11 +2,13 @@
 
 // static init: ELF 0x2C0B00 (__tcf_0 0x2C0B60, _GLOBAL__I 0x2C0B90): <iostream>'s Init object only.
 #include <iostream>
+#include "../../../../Platform/X87Compat.h"
 
 #include "EntryPlaneAimAt.h"
 
 #include "PlaneControl.h"
 #include "VehicleControlInline.h"
+#include "../AIUtils/TickArithmetic.h"
 #include "../AIBot/BotMain.h"
 #include "../AIBotActionPlan/BAPAAimAtObject3d.h"
 #include "../AIBotActionPlan/BAPCondition.h"
@@ -41,6 +43,19 @@ int EntryPlaneAimAt::getTargetId()
 // ELF 0x2BFC70.
 bool EntryPlaneAimAt::execute(BotScript* script, Bot* bot, bool& ok, bool& done)
 {
+#if DEDICATED && !defined(_MSC_VER)
+    using namespace tick_arithmetic;
+    const auto length3=[](const Vec3& v) {
+        return bf2x87::rootFloat(forward(v,v));
+    };
+    const auto scale=[](Vec3& v,R inverse) {
+        v={bf2x87::store(wide(v.x)*inverse),bf2x87::store(wide(v.y)*inverse),
+           bf2x87::store(wide(v.z)*inverse)};
+    };
+    const auto horizontal=[](const Vec3& v) {
+        return bf2x87::store(bf2x87::rootFloat(wide(v.x)*wide(v.x)+wide(v.z)*wide(v.z)));
+    };
+#endif
     BAPAAimAt3d* const aim = static_cast<BAPAAimAt3d*>(script);
     ok = true;
     done = false;
@@ -91,7 +106,12 @@ bool EntryPlaneAimAt::execute(BotScript* script, Bot* bot, bool& ok, bool& done)
         const float drag = weapon->getDrag();
         bool solved = aim->getAimVec(origin, mobile->getSpeed(), direction, 0.5f, drag, speed, gravity, indirect);
         if (solved)
+        {
             firingDirection = direction;
+#if DEDICATED && !defined(_MSC_VER)
+            distance=horizontal(direction);
+#endif
+        }
         else
         {
             if (!aim->getVectorToTarget(info->getPosition(), direction))
@@ -100,6 +120,18 @@ bool EntryPlaneAimAt::execute(BotScript* script, Bot* bot, bool& ok, bool& done)
                 done = true;
                 return true;
             }
+#if DEDICATED && !defined(_MSC_VER)
+            const float length=bf2x87::store(length3(direction));
+            R x=wide(direction.x),z=wide(direction.z);
+            if (length>1) {
+                solved=true;
+                const R inverse=wide(1)/wide(length);
+                x=x*inverse; z=z*inverse;
+                scale(direction,inverse);
+            }
+            // ELF 002C0A80..002C09CF: normalized X/Z remain live into the horizontal root.
+            distance=bf2x87::store(bf2x87::rootFloat(x*x+z*z));
+#else
             const float length = std::sqrt(direction.x * direction.x + direction.y * direction.y + direction.z * direction.z);
             if (length > 1.0f)
             {
@@ -109,8 +141,11 @@ bool EntryPlaneAimAt::execute(BotScript* script, Bot* bot, bool& ok, bool& done)
                 direction.y *= inverse;
                 direction.z *= inverse;
             }
+#endif
         }
+#if !(DEDICATED && !defined(_MSC_VER))
         distance = std::sqrt(direction.x * direction.x + direction.z * direction.z);
+#endif
         useForward = !solved;
     }
     else
@@ -126,13 +161,23 @@ bool EntryPlaneAimAt::execute(BotScript* script, Bot* bot, bool& ok, bool& done)
             firingDirection = direction;
             if (indirect)
             {
+#if DEDICATED && !defined(_MSC_VER)
+                const Vec3 p={origin.m[12],origin.m[13],origin.m[14]},
+                           q={targetTransform.m[12],targetTransform.m[13],targetTransform.m[14]};
+                distance=bf2x87::store(distance3(p,q));
+#else
                 const float x = origin.m[12] - targetTransform.m[12];
                 const float y = origin.m[13] - targetTransform.m[13];
                 const float z = origin.m[14] - targetTransform.m[14];
                 distance = std::sqrt(x * x + y * y + z * z);
+#endif
                 if (distance < 60.0f || distance > 300.0f)
                 {
                     direction.y = 0.0f;
+#if DEDICATED && !defined(_MSC_VER)
+                    if (length3(direction)>wide(1e-05f))
+                        scale(direction,wide(1)/length3(direction));
+#else
                     if (std::sqrt(direction.x * direction.x + direction.y * direction.y + direction.z * direction.z) > 1e-05f)
                     {
                         const float inverse = 1.0f / std::sqrt(direction.x * direction.x + direction.y * direction.y + direction.z * direction.z);
@@ -140,10 +185,15 @@ bool EntryPlaneAimAt::execute(BotScript* script, Bot* bot, bool& ok, bool& done)
                         direction.y *= inverse;
                         direction.z *= inverse;
                     }
+#endif
                 }
             }
             else
+#if DEDICATED && !defined(_MSC_VER)
+                distance=horizontal(direction);
+#else
                 distance = std::sqrt(direction.x * direction.x + direction.z * direction.z);
+#endif
         }
         else
         {
@@ -153,6 +203,14 @@ bool EntryPlaneAimAt::execute(BotScript* script, Bot* bot, bool& ok, bool& done)
                 done = true;
                 return true;
             }
+#if DEDICATED && !defined(_MSC_VER)
+            const R y=wide(20)+wide(direction.y);
+            direction.y=bf2x87::store(y);
+            distance=bf2x87::store(bf2x87::rootFloat(
+                (wide(direction.x)*wide(direction.x)+y*y)+wide(direction.z)*wide(direction.z)));
+            if (distance>1) scale(direction,wide(1)/wide(distance));
+            else useForward=true;
+#else
             direction.y = 20.0f + direction.y;
             distance = std::sqrt(direction.x * direction.x + direction.y * direction.y + direction.z * direction.z);
             if (distance > 1.0f)
@@ -164,6 +222,7 @@ bool EntryPlaneAimAt::execute(BotScript* script, Bot* bot, bool& ok, bool& done)
             }
             else
                 useForward = true;
+#endif
         }
     }
     if (useForward || -0.7f > direction.y)
@@ -171,7 +230,11 @@ bool EntryPlaneAimAt::execute(BotScript* script, Bot* bot, bool& ok, bool& done)
         direction = info->getFaceing();
         direction.y = 0.0f;
         distance = 1.0f;
+#if DEDICATED && !defined(_MSC_VER)
+        normal3(direction);
+#else
         vehiclecontrol::normalizeVec3(direction);
+#endif
     }
     const float dt = static_cast<float>(static_cast<IBFTimer*>(CommonSingletonServer::m_iBFTimer)->getTimeIncrease());
     const Vec3& speed = mobile->getSpeed();
@@ -202,10 +265,22 @@ bool EntryPlaneAimAt::execute(BotScript* script, Bot* bot, bool& ok, bool& done)
     {
         const Mat4& weaponUp = weapon->getAbsoluteTransformation();
         float dot = firingDirection.x * weaponUp.m[4] + firingDirection.y * weaponUp.m[5] + firingDirection.z * weaponUp.m[6];
-        const float pitch = std::acos(clamp(clamp(dot))) - 1.5707964f;
+        const float pitch =
+#if DEDICATED && !defined(_MSC_VER)
+bf2x87::store(bf2x87::sub(bf2x87::libAcosf(clamp(clamp(dot))), bf2x87::wide(1.5707964f)))
+#else
+std::acos(clamp(clamp(dot))) - 1.5707964f
+#endif
+;
         const Mat4& weaponRight = weapon->getAbsoluteTransformation();
         dot = firingDirection.x * weaponRight.m[0] + firingDirection.y * weaponRight.m[1] + firingDirection.z * weaponRight.m[2];
-        float yaw = std::acos(clamp(clamp(dot))) - 1.5707964f;
+        float yaw =
+#if DEDICATED && !defined(_MSC_VER)
+bf2x87::store(bf2x87::sub(bf2x87::libAcosf(clamp(clamp(dot))), bf2x87::wide(1.5707964f)))
+#else
+std::acos(clamp(clamp(dot))) - 1.5707964f
+#endif
+;
         const Mat4& weaponForward = weapon->getAbsoluteTransformation();
         dot = firingDirection.x * weaponForward.m[8] + firingDirection.y * weaponForward.m[9] + firingDirection.z * weaponForward.m[10];
         if (dot < 0.0f)

@@ -2,6 +2,7 @@
 
 // static init: ELF 0x1D4BA0 (__tcf_0 0x1D4C00, _GLOBAL__I 0x1D4C30): <iostream>'s Init object only.
 #include <iostream>
+#include "../../../../Platform/X87Compat.h"
 
 #include "BAPAMergeSoldierInputs.h"
 
@@ -102,13 +103,34 @@ bool BAPAMergeSoldierInputs::execute(Bot* bot, bool& ok, bool& done)
                     // A 2D rotation by -angle (rows (c, -s), (s, c)) applied as v' = (c*x + s*y,
                     // -s*x + c*y) to both axes (0x1D48B8..0x1D4AA0).
                     const float angle = rate * step;
-                    const float c = std::cos(angle);
-                    const float s = std::sin(angle);
+#if DEDICATED && !defined(_MSC_VER)
+                    // ELF 001D48ED/001D4901/001D493F/001D4953: construct
+                    // both rows with separate calls; FCHS precedes the first sine store.
+                    const float c = bf2x87::libCosfStored(angle);
+                    const float negativeSine = bf2x87::store(-bf2x87::libSinf(angle));
+                    const float s = bf2x87::libSinfStored(angle);
+                    const float secondCosine = bf2x87::libCosfStored(angle);
+#else
+                    const float c =
+std::cos
+(angle);
+                    const float s =
+std::sin
+(angle);
+#endif
                     const Vec2 f = forward;
                     forward.x = c * f.x + s * f.y;
+#if DEDICATED && !defined(_MSC_VER)
+                    forward.y = f.x * negativeSine + f.y * secondCosine;
+#else
                     forward.y = f.x * -s + f.y * c;
+#endif
                     const Vec2 r = right;
+#if DEDICATED && !defined(_MSC_VER)
+                    right.y = negativeSine * r.x + secondCosine * r.y;
+#else
                     right.y = -s * r.x + c * r.y;
+#endif
                     right.x = s * r.y + c * r.x;
                 }
             }

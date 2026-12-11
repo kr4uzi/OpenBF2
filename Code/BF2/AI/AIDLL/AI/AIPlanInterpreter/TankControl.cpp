@@ -2,6 +2,7 @@
 // static init: the <iostream> guard object only (ELF 0x2D4AF0, __tcf_0 0x2D4B50, _GLOBAL__I 0x2D4B80).
 
 #include "TankControl.h"
+#include "../AIUtils/PlanArithmetic.h"
 
 #include "CommonControls.h"
 #include "VehicleControlInline.h"
@@ -84,7 +85,11 @@ int TankControl::controlTowardsDirection(Information* info, IPIControlInfo* cont
     Vec2 velocity;
     velocity.x = velocity.y = 0.0f;
     vec3ToVec2XZ(mobile->getSpeed(), velocity);
+#if DEDICATED && !defined(_MSC_VER)
+    const float velocityLength = plan_arithmetic::carSpeed(velocity.x,velocity.y);
+#else
     const float velocityLength = std::sqrt(velocity.x * velocity.x + velocity.y * velocity.y);
+#endif
     Vec2 heading;   // computed, never used
     if (velocityLength == 0.0f)
     {
@@ -92,13 +97,23 @@ int TankControl::controlTowardsDirection(Information* info, IPIControlInfo* cont
     }
     else
     {
+#if DEDICATED && !defined(_MSC_VER)
+        const auto inverse=bf2x87::wide(1)/bf2x87::wide(velocityLength);
+        heading.x=bf2x87::store(bf2x87::wide(velocity.x)*inverse);
+        heading.y=bf2x87::store(inverse*bf2x87::wide(velocity.y));
+#else
         const float inverse = 1.0f / velocityLength;
         heading.x = velocity.x * inverse;
         heading.y = inverse * velocity.y;
+#endif
     }
     (void)heading;
     if (mode != 0.0f && reference != mode && velocityLength > 1.0f)
         angle = -angle;
+#if DEDICATED && !defined(_MSC_VER)
+    float sign;
+    const float scaledAngle=plan_arithmetic::tankAngle(velocityLength,angle,minVelocity,maxSpeed,sign);
+#else
     float speedRatio = std::fabs(velocityLength) / maxSpeed;
     if (std::fabs(velocityLength) < minVelocity)
         angle = 0.0f;
@@ -108,6 +123,7 @@ int TankControl::controlTowardsDirection(Information* info, IPIControlInfo* cont
     float sign = 1.0f;
     if (scaledAngle <= 0.0f)
         sign = (0.0f <= scaledAngle) ? 0.0f : -1.0f;
+#endif
     if (speed != 0.0f)
     {
         IAIObjectPhysical* const object = info->getAIObject()->getPhysical();
@@ -118,11 +134,19 @@ int TankControl::controlTowardsDirection(Information* info, IPIControlInfo* cont
     float throttle;
     if (mode != 0.0f)
     {
+#if DEDICATED && !defined(_MSC_VER)
+        const float turn=plan_arithmetic::carTurn(scaledAngle);
+#else
         const float turnAngle = scaledAngle * 3.0f;
         float turn = -1.0f;
         if (-1.0f <= turnAngle)
             turn = (1.0f < turnAngle) ? 1.0f : turnAngle;
+#endif
         input->setInput(controlInfo->getDriveTurnControl(), turn);
+#if DEDICATED && !defined(_MSC_VER)
+        speed=plan_arithmetic::tankTargetSpeed(speed,mode,limit);
+        throttle=plan_arithmetic::tankThrottle(speed,velocityLength,reference);
+#else
         speed = speed * mode;
         if (std::fabs(speed) > limit)
         {
@@ -155,15 +179,20 @@ int TankControl::controlTowardsDirection(Information* info, IPIControlInfo* cont
                 throttleSign = (throttle < 0.0f) ? -1.0f : 0.0f;
             throttle = throttleSign;
         }
+#endif
     }
     else
     {
+#if DEDICATED && !defined(_MSC_VER)
+        const float turn=plan_arithmetic::carPivot(scaledAngle,mode);
+#else
         float turnAngle = std::fabs(scaledAngle);
         if (mode == -1.0f)
             turnAngle = turnAngle - 3.1415927f;
         float turn = std::fabs(turnAngle * 3.0f);
         if (turn > 1.0f)
             turn = 1.0f;
+#endif
         input->setInput(controlInfo->getDriveTurnControl(), sign * turn);
         throttle = mode;
     }
@@ -186,25 +215,42 @@ void TankControl::turnTowardsDirection(float angle, float, bool forward, Informa
     Vec2 velocity;
     velocity.x = velocity.y = 0.0f;
     vec3ToVec2XZ(mobile->getSpeed(), velocity);
+#if DEDICATED && !defined(_MSC_VER)
+    const float velocityLength = plan_arithmetic::carSpeed(velocity.x,velocity.y);
+    const auto inverse = bf2x87::wide(1)/bf2x87::wide(velocityLength);
+    Vec2 heading;
+    heading.x = bf2x87::store(bf2x87::wide(velocity.x)*inverse);
+    heading.y = bf2x87::store(inverse*bf2x87::wide(velocity.y));
+#else
     const float velocityLength = std::sqrt(velocity.x * velocity.x + velocity.y * velocity.y);
     const float inverse = 1.0f / velocityLength;
     Vec2 heading;   // computed, never used
     heading.x = velocity.x * inverse;
     heading.y = velocity.y * inverse;
+#endif
     (void)heading;
     const float direction = forward ? 1.0f : -1.0f;
     float sign = 1.0f;
     if (!(angle > 0.0f))
         sign = (0.0f > angle) ? -1.0f : 0.0f;
+#if DEDICATED && !defined(_MSC_VER)
+    const float velocityLimit = plan_arithmetic::tankVelocityLimit(angle,tweak_velocityLimitModifier);
+#else
     float velocityLimit = angle * angle * tweak_velocityLimitModifier;
     if (velocityLimit > 1.0f)
         velocityLimit = 1.0f;
+#endif
     const float turn = -sign * direction;
     input->setInput(controlInfo->getDriveTurnControl(), turn);
+#if DEDICATED && !defined(_MSC_VER)
+    info->getAIObject()->striveForRotationalSpeed(1,
+        plan_arithmetic::tankRotation(angle,turn,maxOffsetAngle,rotationTweak),0.05f);
+#else
     float offset = (std::fabs(angle) + 0.05f) / maxOffsetAngle;
     if (offset > 1.0f)
         offset = 1.0f;
     info->getAIObject()->striveForRotationalSpeed(1, offset * turn * rotationTweak, 0.05f);
+#endif
     if (velocityLength > velocityLimit)
         input->setInput(controlInfo->getDriveThrottleControl(), direction * tweak_lowThrottle);
     else
@@ -301,8 +347,10 @@ int TankControl::actionStatusDecision(Bot* bot, Information* info, const Vec2& d
     }
     const float nearDistance = radius * 5.0f;
     const float dot = desired.x * forward.x + desired.y * forward.y;
-    angle = getSignedDiffAngleToDirWithNormal(forward, normal, desired);
-    const bool angleNegative = 0.0f > angle;
+    // ELF 002D160B..002D161D tests the live result before its float store.
+    const CoordinateScalar liveAngle = getSignedDiffAngleToDirWithNormal(forward, normal, desired);
+    const bool angleNegative = 0.0f > liveAngle;
+    angle = liveAngle;
     const float speedMagnitude = mobile->getSpeedMagnitude();
     const Vec3& velocity = mobile->getSpeed();
     const Vec3 facing = info->getFaceing();
