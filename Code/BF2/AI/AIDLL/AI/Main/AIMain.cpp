@@ -598,10 +598,10 @@ bool AIMain::reset()
         m_float120 = 100.0f;
 #if DEDICATED && !defined(_MSC_VER)
         // ELF 0039F0B1/0039F0C7/0039F0D7/0039F0E7: four discarded returns.
-        (void)bf2x87::libLog(static_cast<double>(width));
-        (void)bf2x87::libLog(2.0);
-        (void)bf2x87::libLog(static_cast<double>(height));
-        (void)bf2x87::libLog(2.0);
+        (void)bf2x87::libLog(static_cast<double>(width)); // ELF 0039F0B1
+        (void)bf2x87::libLog(2.0); // ELF 0039F0C7
+        (void)bf2x87::libLog(static_cast<double>(height)); // ELF 0039F0D7
+        (void)bf2x87::libLog(2.0); // ELF 0039F0E7
 #else
         // [CHOSEN, not recovered] Native libm marks log const; this barrier retains all four shipped calls.
         double (*volatile logarithm)(double) = &std::log;
@@ -665,8 +665,13 @@ void AIMain::setPlayerExitedVehicle(IAIObject* vehicle, int playerId)
     if (vehicle && vehicle->isUnit() && player && !player->getIsAIPlayer())
     {
         IAIObjectUnit* const unit = vehicle->getUnit();
+#if DEDICATED && !defined(_MSC_VER)
+        const double time=static_cast<IBFTimer*>(CommonSingletonServer::m_iBFTimer)->getGameTime();
+        unit->setLastPlayerPossesionTime(time); // ELF 0039F2BA reloads the unit's vptr after the clock.
+#else
         unit->setLastPlayerPossesionTime(
             static_cast<IBFTimer*>(CommonSingletonServer::m_iBFTimer)->getGameTime());
+#endif
         vehicle->getPrimaryObject()->setIsAllowedByBots(true);
     }
 }
@@ -772,8 +777,8 @@ void AIMain::setAISystemComponentsQuotient(unsigned int botManager, unsigned int
     {
 #if DEDICATED && !defined(_MSC_VER)
         // ELF 0039DB54..0039DB75: unsigned FILD operands and separate double stores.
-        m_botManagerQuotient = static_cast<double>(bf2x87::wide(botManager) / bf2x87::wide(sum));
-        m_componentQuotient = static_cast<double>(bf2x87::wide(strategic) / bf2x87::wide(sum));
+        m_botManagerQuotient = bf2x87::storeDouble(bf2x87::wide(botManager) / bf2x87::wide(sum));
+        m_componentQuotient = bf2x87::storeDouble(bf2x87::wide(strategic) / bf2x87::wide(sum));
 #else
         m_botManagerQuotient = static_cast<double>(botManager) / sum;
         m_componentQuotient = static_cast<double>(strategic) / sum;

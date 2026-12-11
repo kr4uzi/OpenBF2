@@ -30,7 +30,7 @@ bool TraceUtils::tracePointOnCircle(const Vec3& direction, const Vec3& centre, c
     target.z = 0.0f;
     const float sine =
 #if DEDICATED && !defined(_MSC_VER)
-bf2x87::libSinfStored
+bf2x87::libSinfStored // ELF 0036ACCB
 #else
 std::sin
 #endif
@@ -39,7 +39,7 @@ std::sin
     using namespace bf2x87;
     // ELF 0036ACD8..0036AD29: cosine, rotated components and radius products
     // stay live to the target's stores. The sine has already spilled above.
-    const Real cosine = libCosf(angle);
+    const Real cosine = libCosf(angle); // ELF 0036ACD8
     const Real rotatedX = sub(mul(wide(direction.x), cosine), mul(wide(direction.y), wide(sine)));
     const Real rotatedZ = add(mul(wide(direction.z), cosine), mul(wide(direction.z), wide(sine)));
     target.x = store(add(mul(rotatedX, wide(radius)), wide(centre.x)));

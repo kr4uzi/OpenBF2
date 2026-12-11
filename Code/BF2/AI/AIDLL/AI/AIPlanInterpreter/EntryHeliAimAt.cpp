@@ -1,4 +1,4 @@
-// EntryHeliAimAt (split out of BAPEntries.cpp by S0, bodies unchanged).
+// Helicopter aiming plan entry.
 
 // static init: ELF 0x2B6400 (__tcf_0 0x2B6460, _GLOBAL__I 0x2B6490): <iostream>'s Init object only.
 #include <iostream>
@@ -158,7 +158,11 @@ bool EntryHeliAimAt::execute(BotScript* script, Bot* bot, bool& ok, bool& done)
             return true;
         }
     }
+#if DEDICATED && !defined(_MSC_VER)
+    const float dt = bf2x87::store(wide(static_cast<IBFTimer*>(CommonSingletonServer::m_iBFTimer)->getTimeIncrease())); // ELF 002B5969
+#else
     const float dt = static_cast<float>(static_cast<IBFTimer*>(CommonSingletonServer::m_iBFTimer)->getTimeIncrease());
+#endif
     const Vec3& speed = mobile->getSpeed();
 #if DEDICATED && !defined(_MSC_VER)
     const Vec3 acceleration=tick_arithmetic::acceleration(speed,aim->m_vecA8,dt);
@@ -200,12 +204,12 @@ bool EntryHeliAimAt::execute(BotScript* script, Bot* bot, bool& ok, bool& done)
         const Vec3 upAxis={weaponUp.m[4],weaponUp.m[5],weaponUp.m[6]};
         const float pitchArg=bf2x87::store(tick_arithmetic::clamp(tick_arithmetic::clamp(
             tick_arithmetic::forward(firingDirection,upAxis))));
-        const float pitch=bf2x87::store(bf2x87::libAcosf(pitchArg)-wide(1.5707964f));
+        const float pitch=bf2x87::store(bf2x87::libAcosf(pitchArg)-wide(1.5707964f)); // ELF 002B5D7E
         const Mat4& weaponRight=weapon->getAbsoluteTransformation();
         const Vec3 rightAxis={weaponRight.m[0],weaponRight.m[1],weaponRight.m[2]};
         const float yawArg=bf2x87::store(tick_arithmetic::clamp(tick_arithmetic::clamp(
             tick_arithmetic::forward(firingDirection,rightAxis))));
-        float yaw=bf2x87::store(bf2x87::libAcosf(yawArg)-wide(1.5707964f));
+        float yaw=bf2x87::store(bf2x87::libAcosf(yawArg)-wide(1.5707964f)); // ELF 002B5DFC
         const Mat4& weaponForward=weapon->getAbsoluteTransformation();
         const Vec3 forwardAxis={weaponForward.m[8],weaponForward.m[9],weaponForward.m[10]};
         if (wide(0)>tick_arithmetic::forward(firingDirection,forwardAxis))
@@ -240,7 +244,7 @@ bool EntryHeliAimAt::execute(BotScript* script, Bot* bot, bool& ok, bool& done)
     aim->m_floats1AC[3] = info->getPosition().y;
 #if DEDICATED && !defined(_MSC_VER)
     const float asinInput=tick_arithmetic::pitchArgument(direction.y,aim->m_vec1C8.y);
-    const float pitchRate=tick_arithmetic::pitchRate(bf2x87::libAsinf(asinInput),dt);
+    const float pitchRate=tick_arithmetic::pitchRate(bf2x87::libAsinf(asinInput),dt); // ELF 002B5C5E
 #else
     const float difference = direction.y - aim->m_vec1C8.y;
     // 0x2B5C45..0x2B5C59: ja then fcmovnbe, so a NaN difference passes through to asin.

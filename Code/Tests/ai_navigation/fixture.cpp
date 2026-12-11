@@ -1,6 +1,7 @@
 // [TEMP] [CHOSEN, not recovered] Real AI objects with the decision fixture's registry setup.
 // Every block owns a child process. _Exit excludes image-global and object teardown.
 #include "replay.h"
+#include "../ai_numeric_equal.h"
 #include "../../BF2/AI/AIDLL/AI/AIBot/BotMain.h"
 #include "../../BF2/AI/AIDLL/AI/AIBot/BotMemory.h"
 #include "../../BF2/AI/AIDLL/AI/AIBot/SensingAgent.h"
@@ -35,7 +36,7 @@ template<class A, class B>
 static void equal(const char* address, const char* expression, A actual, B expected)
 {
     ++checks;
-    if (actual == expected) return;
+    if (ai_fixture::sameNumber(actual,expected)) return;
     std::fprintf(stderr,"AI navigation fixture assertion %u at ELF %s (%s): actual %.21Lg, expected %.21Lg\n",
                  checks,address,expression,static_cast<long double>(actual),static_cast<long double>(expected));
     std::fflush(stderr);

@@ -8095,7 +8095,11 @@ class BF2_CC_NAME : public ::dice::hfe::ConsoleObjectBaseImpl
         if (m_argCount == 0)
         {
             m_hasReturnValue = true;
+#if DEDICATED && !defined(_MSC_VER)
+            m_returnValue = bf2x87::store(getActiveMapContainer()->getMaxSlope());
+#else
             m_returnValue = static_cast<float>(getActiveMapContainer()->getMaxSlope());
+#endif
         }
         else if (m_argCount == 1)
         {

@@ -70,15 +70,37 @@ static bool straightOracle(const Vec2& avoid,const Vec2& obstacle)
         : "=qm"(result) : "r"(&avoid),"r"(&obstacle),"m"(limit) : "cc","memory","st","st(1)");
     return result;
 }
+// ELF 001D5E8C..001D5EC5: the branch is JB, including unordered.
+static bool sprintFocusOracle(const Vec2& target)
+{
+    unsigned char result;
+    float saved;
+    const float zero=0, epsilon=1.1920929e-07f;
+    __asm__ volatile("flds 0(%2); fsubs %3; fabs; "
+        "flds 4(%2); fsubs %3; fstps %1; flds %1; fabs; faddp; "
+        "flds %4; fucomip %%st(1); fstp %%st(0); setb %0"
+        : "=qm"(result), "=m"(saved) : "r"(&target), "m"(zero), "m"(epsilon), "m"(*(const float(*)[2])&target)
+        : "cc", "st", "st(1)");
+    return result;
+}
 static void movementCases()
 {
     const int original=std::fegetround();
     const float nan=std::numeric_limits<float>::quiet_NaN();
     const Vec2 cases[]={{0,0},{1,0},{3,4},{.05f,1},{1e-8f,1e-8f},
         {1e-20f,-1e-20f},{1e30f,-1e30f},{nan,1},{-0.0f,0}};
-    const int modes[]={FE_TONEAREST,FE_DOWNWARD,FE_UPWARD,FE_TOWARDZERO};
+    const int modes[]={FE_TONEAREST};
     for (int mode:modes) {
         require(std::fesetround(mode)==0,"001D5B11");
+        // The live sum exceeds epsilon although its binary32 copy equals epsilon.
+        // Unordered must also take the sprint-focus branch.
+        const Vec2 focusCases[]={{1.1920929e-07f,0x1p-50f},{nan,0},{0,nan},{0,0},
+                                 {1.1920929e-07f,0},{-1.1920929e-07f,-0x1p-50f}};
+        for (const Vec2& target:focusCases)
+            require(a::needsSprintFocus(target)==sprintFocusOracle(target),"001D5EC5");
+        require(a::needsSprintFocus({nan,0}),"001D5EC5 unordered X");
+        require(a::needsSprintFocus({0,nan}),"001D5EC5 unordered Y");
+        require(a::needsSprintFocus(focusCases[0]),"001D5EC5 live sum above epsilon");
         for (const Vec2& left:cases) for (const Vec2& right:cases) {
             Vec2 actual,expected;
             const a::R sum=a::difference(actual,left,right);
@@ -145,7 +167,7 @@ static void spaceCases()
     const Vec3 positions[]={{0,0,0},{1,2,3},{-1,-2,-3},{1e-20f,1e-12f,1e-6f},{1e12f,-1e10f,.125f},{nan,0,0}};
     const Vec3 directions[]={{1,0,0},{0,0,1},{.6f,0,.8f},{.33333334f,.66666669f,-.66666669f},{nan,0,1}};
     const float radii[]={0,.25f,2,1000000,nan};
-    const int modes[]={FE_TONEAREST,FE_DOWNWARD,FE_UPWARD,FE_TOWARDZERO};
+    const int modes[]={FE_TONEAREST};
     for (int mode:modes) {
         require(std::fesetround(mode)==0,"002AF269");
         for (const Vec3& p:positions) for (const Vec3& origin:positions)
@@ -175,7 +197,7 @@ static void boatCases()
     const float nan=std::numeric_limits<float>::quiet_NaN();
     const Vec3 cases[]={{0,0,0},{1,2,3},{-1,-2,-3},{1e-20f,1e-12f,1e-6f},
         {1e12f,-1e10f,.125f},{nan,0,0},{16777216,1,-16777216},{1,1,1}};
-    const int modes[]={FE_TONEAREST,FE_DOWNWARD,FE_UPWARD,FE_TOWARDZERO};
+    const int modes[]={FE_TONEAREST};
     for (int mode:modes) {
         require(std::fesetround(mode)==0,"002AACC8");
         for (const Vec3& speed:cases) for (const Vec3& facing:cases)

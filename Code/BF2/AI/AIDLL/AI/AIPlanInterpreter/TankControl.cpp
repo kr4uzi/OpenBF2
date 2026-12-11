@@ -3,6 +3,8 @@
 
 #include "TankControl.h"
 #include "../AIUtils/PlanArithmetic.h"
+#include "../AIUtils/TickArithmetic.h"
+#include "../AIUtils/MovementTickArithmetic.h"
 
 #include "CommonControls.h"
 #include "VehicleControlInline.h"
@@ -57,7 +59,7 @@ inline float passTurn(float signedSpeed)
 
 } // namespace
 
-// ELF 0x2D07B0 (Ghidra; listing for the statics and the inlined setInput). The car version with a
+// ELF 0x2D07B0, including the statics and inlined setInput. The car version with a
 // speed-scaled turn: angle' = min(1, |v| / maxSpeed)^2 * angle, and 0 below minVelocity (the
 // statics, 2 and 1). Driving: turn input clamp(3 * angle', -1, 1); target speed = speed * mode,
 // capped at `limit` (no slope reduction); throttle = clamp(target / 15 + sign(r) * r^2, -1, 1) with
@@ -200,7 +202,7 @@ int TankControl::controlTowardsDirection(Information* info, IPIControlInfo* cont
     return 1;
 }
 
-// ELF 0x2D0E30 (listing; Ghidra cross-check). Turns a tank on the spot towards `angle`:
+// ELF 0x2D0E30. Turns a tank on the spot towards `angle`:
 // turn input -sign(angle) * (forward ? 1 : -1); the rotational speed about y is driven to
 // min(1, (|angle| + 0.05) / maxOffsetAngle) times that and rotationTweak in steps of 0.05; the
 // throttle is (forward ? 1 : -1) times tweak_lowThrottle while the ground speed is above
@@ -257,7 +259,7 @@ void TankControl::turnTowardsDirection(float angle, float, bool forward, Informa
         input->setInput(controlInfo->getDriveThrottleControl(), direction * tweak_highThrottle);
 }
 
-// ELF 0x2D1010 (Ghidra). The car's reset with the tank's own maxThrottle static (also 0.7):
+// ELF 0x2D1010. The car's reset with the tank's own maxThrottle static (also 0.7):
 // moving releases inputs 0, 2 and 1 and brakes the throttle (input 3) against `forwardSpeed`
 // (clamped to +-maxThrottle, negated; released within 0.05 of zero, else the sign times at least
 // 0.4). Look releases 4 and 5; trigger releases 8, 31, 14..30, 38, 37, 10 and 32. Returns 1.
@@ -303,8 +305,8 @@ int TankControl::resetControls(Bot*, io::PlayerInput* input, bool move, bool loo
     return 1;
 }
 
-// ELF 0x2D1390 (listing, diffed against CarControl::actionStatusDecision 0x2AB970 instruction by
-// instruction; Ghidra cross-check). The tank's move-to state machine, the car's with these changes:
+// ELF 0x2D1390; CarControl::actionStatusDecision is 0x2AB970. The tank's move-to state machine
+// differs from the car's in these ways:
 // the near-goal distance is 5 radii (car 10), checkCollisions looks ahead 0.5 s (car 0.25 s), the
 // speed limit is maxSpeed - (1 - ratio) * maxSpeed / 2 (no 5 m/s band), the pass statuses 4/5/13/14
 // steer +-0.2 * min(1, |signed speed|) (car +-2) and also leave when touching an obstacle more than
@@ -314,6 +316,16 @@ int TankControl::actionStatusDecision(Bot* bot, Information* info, const Vec2& d
                                      BAPAMoveTo* moveTo, float& mode, float& angle, float& speedSign,
                                      float& speedLimit)
 {
+#if DEDICATED && !defined(_MSC_VER)
+    using bf2x87::wide;
+    using bf2x87::store;
+    using R=bf2x87::Real;
+    const auto normalizeVec2=[](Vec2& v) { tick_arithmetic::carNormal(v); };
+    const auto alongFrom=[](const Vec3& p,const Vec3& d,float n) { return tick_arithmetic::traceTarget(p,d,n,false); };
+    const auto backFrom=[](const Vec3& p,const Vec3& d,float n) { return tick_arithmetic::traceTarget(p,d,n,true); };
+    const auto distanceVec3=[](const Vec3& a,const Vec3& b) { return tick_arithmetic::distance3(a,b); };
+    const auto reverseAngle=[](float& a) { tick_arithmetic::reverse(a); };
+#endif
     static float spaceTweak = 1.3f;   // .data 0x4BDDD0
 
     IPIMobile* const mobile = info->getMobile();
@@ -321,7 +333,11 @@ int TankControl::actionStatusDecision(Bot* bot, Information* info, const Vec2& d
     if (mobile == 0 || physical == 0)
         return 0;
     BotMain* const botMain = static_cast<BotMain*>(bot);   // slots 0x238.. are declared on BotMain only
+#if DEDICATED && !defined(_MSC_VER)
+    const float radius=store(physical->getRadius()); // ELF 002D1413
+#else
     const float radius = physical->getRadius();
+#endif
     Vec2 desired = direction;
     const Vec3& position3 = info->getPosition();
     Vec2 position;
@@ -337,29 +353,59 @@ int TankControl::actionStatusDecision(Bot* bot, Information* info, const Vec2& d
     Vec2 goal;
     goal.x = goal.y = 0.0f;
     vec3ToVec2XZ(moveTo->getCoordinate(), goal);
+#if DEDICATED && !defined(_MSC_VER)
+    const R liveGoalDistance=wide(moveTo->getTargetDistance());
+    float goalDistance=store(liveGoalDistance);
+    if (liveGoalDistance==wide(0))
+#else
     float goalDistance = moveTo->getTargetDistance();
     if (goalDistance == 0.0f)
+#endif
     {
+#if DEDICATED && !defined(_MSC_VER)
+        const R x=wide(position.x)-wide(goal.x),y=wide(position.y)-wide(goal.y);
+        goalDistance=store(bf2x87::rootFloat(x*x+y*y));
+#else
         Vec2 toGoal;
         toGoal.x = position.x - goal.x;
         toGoal.y = position.y - goal.y;
         goalDistance = std::sqrt(toGoal.x * toGoal.x + toGoal.y * toGoal.y);
+#endif
     }
+#if DEDICATED && !defined(_MSC_VER)
+    const float nearDistance=store(wide(radius)*wide(5));
+    const float firstDot=store(wide(desired.x)*wide(forward.x));
+    const float dot=store(wide(desired.y)*wide(forward.y)+wide(firstDot));
+#else
     const float nearDistance = radius * 5.0f;
     const float dot = desired.x * forward.x + desired.y * forward.y;
+#endif
     // ELF 002D160B..002D161D tests the live result before its float store.
     const CoordinateScalar liveAngle = getSignedDiffAngleToDirWithNormal(forward, normal, desired);
     const bool angleNegative = 0.0f > liveAngle;
+#if DEDICATED && !defined(_MSC_VER)
+    angle=store(liveAngle); // ELF 002D1615
+    const float speedMagnitude=store(mobile->getSpeedMagnitude()); // ELF 002D1632
+#else
     angle = liveAngle;
     const float speedMagnitude = mobile->getSpeedMagnitude();
+#endif
     const Vec3& velocity = mobile->getSpeed();
     const Vec3 facing = info->getFaceing();
+#if DEDICATED && !defined(_MSC_VER)
+    if (tick_arithmetic::forward(velocity,facing)>=wide(0))
+#else
     if (velocity.x * facing.x + velocity.y * facing.y + velocity.z * facing.z >= 0.0f)
+#endif
         speedSign = 1.0f;
     else
         speedSign = -1.0f;
     bool slowDownStop;
+#if DEDICATED && !defined(_MSC_VER)
+    const float signedSpeed=store(wide(speedMagnitude)*wide(speedSign));
+#else
     const float signedSpeed = speedMagnitude * speedSign;
+#endif
     const float slowDown = CommonControls::checkSlowDown(bot, info, velocity, signedSpeed, position3, slowDownStop);
     Vec3 forward3;
     forward3.x = forward3.y = forward3.z = 0.0f;
@@ -370,7 +416,11 @@ int TankControl::actionStatusDecision(Bot* bot, Information* info, const Vec2& d
     IAIPathfinding* const pathfinding = IAIPathfinding::instance;
     mobile->getVehicleNumber();   // result discarded
     BotNavigation* const navigation = bot->getBotNavigation();
+#if DEDICATED && !defined(_MSC_VER)
+    const float traceLength=store(wide(radius)+wide(10));
+#else
     const float traceLength = radius + 10.0f;
+#endif
     Vec3 hit;
     hit.x = hit.y = hit.z = 0.0f;
     const IPIMobile::ValidPos& lastValid = mobile->getLastValidPosition(pathfinding->getTraceMapIndex());
@@ -389,6 +439,10 @@ int TankControl::actionStatusDecision(Bot* bot, Information* info, const Vec2& d
     const float length = size.z;
     const Vec3 origin = lastValid.position;
     const Vec3 ahead = forward3;
+#if DEDICATED && !defined(_MSC_VER)
+    const Vec3 frontLeft=tick_arithmetic::diagonal(forward3,right,length,width,false);
+    const Vec3 frontRight=tick_arithmetic::diagonal(ahead,right,length,width,true);
+#else
     Vec3 frontLeft;
     frontLeft.x = length * forward3.x - right.x * width;
     frontLeft.y = length * forward3.y - right.y * width;
@@ -399,6 +453,7 @@ int TankControl::actionStatusDecision(Bot* bot, Information* info, const Vec2& d
     frontRight.y = ahead.y * length + right.y * width;
     frontRight.z = length * ahead.z + right.z * width;
     normalizeVec3(frontRight);
+#endif
     unsigned int polygon;
     unsigned char traceStatus;
     float frontUnused;   // -0x2CC: updateSpaceWithObstacles' front output, never initialised or read
@@ -406,62 +461,102 @@ int TankControl::actionStatusDecision(Bot* bot, Information* info, const Vec2& d
     Vec3 target = alongFrom(origin, ahead, traceLength);
     pathfinding->trace(navigation, true, target, hit, polygon, equipmentType, -1, 0.0f, 6, 0);
     if (!isZeroVec3(hit))
+#if DEDICATED && !defined(_MSC_VER)
+        front=store(distanceVec3(hit,origin));
+#else
         front = distanceVec3(hit, origin);
+#endif
     const float firstFront = front;
     target = alongFrom(origin, frontLeft, traceLength);
     pathfinding->trace(navigation, true, target, hit, polygon, equipmentType, -1, 0.0f, 6, &traceStatus);
     if (traceStatus != 4 && !isZeroVec3(hit))
     {
-        const float d = distanceVec3(hit, origin);
+        const auto d = distanceVec3(hit, origin);
+#if DEDICATED && !defined(_MSC_VER)
+        front=store(d>wide(firstFront) ? wide(firstFront) : d);
+#else
         front = (d > firstFront) ? firstFront : d;
+#endif
     }
     target = alongFrom(origin, frontRight, traceLength);
     pathfinding->trace(navigation, true, target, hit, polygon, equipmentType, -1, 0.0f, 6, &traceStatus);
     if (traceStatus != 4 && !isZeroVec3(hit))
     {
-        const float d = distanceVec3(hit, origin);
+        const auto d = distanceVec3(hit, origin);
+#if DEDICATED && !defined(_MSC_VER)
+        front=store(d>wide(front) ? wide(front) : d);
+#else
         front = (d > front) ? front : d;
+#endif
     }
     target = backFrom(origin, ahead, traceLength);
     pathfinding->trace(navigation, true, target, hit, polygon, equipmentType, -1, 0.0f, 6, 0);
     if (!isZeroVec3(hit))
+#if DEDICATED && !defined(_MSC_VER)
+        back=store(distanceVec3(hit,origin));
+#else
         back = distanceVec3(hit, origin);
+#endif
     CommonControls::updateSpaceWithObstacles(bot, origin, ahead, frontUnused, back, 0xFFFFFFFFu);
     target = backFrom(origin, frontLeft, traceLength);
     pathfinding->trace(navigation, true, target, hit, polygon, equipmentType, -1, 0.0f, 6, &traceStatus);
     if (traceStatus != 4 && !isZeroVec3(hit))
     {
-        const float d = distanceVec3(hit, origin);
+        const auto d = distanceVec3(hit, origin);
+#if DEDICATED && !defined(_MSC_VER)
+        back=store(d>wide(back) ? wide(back) : d);
+#else
         back = (d > back) ? back : d;
+#endif
     }
     CommonControls::updateSpaceWithObstacles(bot, origin, frontLeft, frontUnused, back, 0xFFFFFFFFu);
     target = backFrom(origin, frontRight, traceLength);
     pathfinding->trace(navigation, true, target, hit, polygon, equipmentType, -1, 0.0f, 6, &traceStatus);
     if (traceStatus != 4 && !isZeroVec3(hit))
     {
-        const float d = distanceVec3(hit, origin);
+        const auto d = distanceVec3(hit, origin);
+#if DEDICATED && !defined(_MSC_VER)
+        back=store(d>wide(back) ? wide(back) : d);
+#else
         back = (d > back) ? back : d;
+#endif
     }
     CommonControls::updateSpaceWithObstacles(bot, origin, frontRight, frontUnused, back, 0xFFFFFFFFu);
     target = alongFrom(origin, right, traceLength);
     pathfinding->trace(navigation, true, target, hit, polygon, equipmentType, -1, 0.0f, 6, &traceStatus);
     float rightSpace = traceLength;
     if (traceStatus != 4)
+#if DEDICATED && !defined(_MSC_VER)
+        rightSpace=isZeroVec3(hit) ? 0 : store(distanceVec3(hit,origin));
+#else
         rightSpace = isZeroVec3(hit) ? 0.0f : distanceVec3(hit, origin);
+#endif
     target = backFrom(origin, right, traceLength);
     pathfinding->trace(navigation, true, target, hit, polygon, equipmentType, -1, 0.0f, 6, &traceStatus);
     float leftSpace = traceLength;
     if (traceStatus != 4)
+#if DEDICATED && !defined(_MSC_VER)
+        leftSpace=isZeroVec3(hit) ? 0 : store(distanceVec3(hit,origin));
+#else
         leftSpace = isZeroVec3(hit) ? 0.0f : distanceVec3(hit, origin);
+#endif
 
     // 0x2AD236: the obstacle ahead.
+#if DEDICATED && !defined(_MSC_VER)
+    const float spaceRadius=store(wide(radius)*wide(spaceTweak));
+#else
     const float spaceRadius = radius * spaceTweak;
+#endif
     unsigned int obstacle = 0xFFFFFFFFu;
     unsigned int collided = botMain->getCollidedObject();
     int avoidSide = botMain->getAvoidSide();
     Vec2 desiredVelocity;
+#if DEDICATED && !defined(_MSC_VER)
+    desiredVelocity={store(wide(speed)*wide(direction.x)),store(wide(speed)*wide(direction.y))};
+#else
     desiredVelocity.x = speed * direction.x;
     desiredVelocity.y = speed * direction.y;
+#endif
     float dotForward;
     float angleToObstacle;
     bool outOfOurWay;
@@ -485,12 +580,16 @@ int TankControl::actionStatusDecision(Bot* bot, Information* info, const Vec2& d
             // 0x2AEB27: drop the collision once the collided object has moved away.
             const Vec3& last = botMain->getCollidedObjectPosition();
             const Vec3& now = obstacleInfo->getPosition();
+#if DEDICATED && !defined(_MSC_VER)
+            if (tick_arithmetic::squared3(now,last)>wide(limitSqr)) collision=false;
+#else
             Vec3 moved;
             moved.x = now.x - last.x;
             moved.y = now.y - last.y;
             moved.z = now.z - last.z;
             if (moved.x * moved.x + moved.y * moved.y + moved.z * moved.z > limitSqr)
                 collision = false;
+#endif
         }
         else
         {
@@ -520,8 +619,14 @@ int TankControl::actionStatusDecision(Bot* bot, Information* info, const Vec2& d
             }
             else
             {
+#if DEDICATED && !defined(_MSC_VER)
+                const float otherRadius=store(otherPhysical->getSmallestRadius()); // ELF 002D2F0D
+                const R liveClearance=wide(radius)+wide(otherRadius)*wide(.5f);
+                const float clearance=store(liveClearance),reach=store(liveClearance+wide(.5f));
+#else
                 const float clearance = radius + otherPhysical->getSmallestRadius() * 0.5f;
                 const float reach = clearance + 0.5f;
+#endif
                 const int vehicleNumber = mobile->getVehicleNumber();
                 const IPIMobile::ValidPos& otherValid = otherMobile->getLastValidPosition(vehicleNumber);
                 if (otherValid.polygon == 0xFFFFFFFFu || otherValid.island == 0xFFFFFFFFu)
@@ -538,12 +643,22 @@ int TankControl::actionStatusDecision(Bot* bot, Information* info, const Vec2& d
                     Vec3 sideTarget = alongFrom(otherValid.position, rightAxis(info->getTransformation()), reach);
                     pathfinding->trace(otherValid.polygon, otherValid.island, vehicleNumber, otherValid.position,
                                        sideTarget, hitRight, sidePolygon, equipmentType, -1, 0.0f, 0, 0);
+#if DEDICATED && !defined(_MSC_VER)
+                    float roomRight=isZeroVec3(hitRight) ? 0 : store(distanceVec3(hitRight,otherValid.position));
+#else
                     float roomRight = isZeroVec3(hitRight) ? 0.0f : distanceVec3(hitRight, otherValid.position);
+#endif
                     sideTarget = backFrom(otherValid.position, rightAxis(info->getTransformation()), reach);
                     pathfinding->trace(otherValid.polygon, otherValid.island, vehicleNumber, otherValid.position,
                                        sideTarget, hitLeft, sidePolygon, equipmentType, -1, 0.0f, 0, 0);
+#if DEDICATED && !defined(_MSC_VER)
+                    const R liveLeft=isZeroVec3(hitLeft) ? wide(0) : distanceVec3(hitLeft,otherValid.position);
+                    float roomLeft=store(liveLeft);
+                    bool firstSide=liveLeft>wide(roomRight);
+#else
                     float roomLeft = isZeroVec3(hitLeft) ? 0.0f : distanceVec3(hitLeft, otherValid.position);
                     bool firstSide = roomRight < roomLeft;   // before the obstacles shorten them
+#endif
                     CommonControls::updateSpaceWithObstacles(bot, otherValid.position,
                                                              rightAxis(info->getTransformation()), roomRight,
                                                              roomLeft, collided);
@@ -557,11 +672,20 @@ int TankControl::actionStatusDecision(Bot* bot, Information* info, const Vec2& d
                         sideNormal.x = sideNormal.y = 0.0f;
                         getNormal(desired, sideNormal);
                         Vec2 toOther;
+#if DEDICATED && !defined(_MSC_VER)
+                        const R x=wide(otherValid.position.x)-wide(position.x),y=wide(otherValid.position.z)-wide(position.y);
+                        firstSide=y*wide(sideNormal.y)+x*wide(sideNormal.x)>wide(0);
+#else
                         toOther.x = otherValid.position.x - position.x;
                         toOther.y = otherValid.position.z - position.y;
                         firstSide = toOther.x * sideNormal.x + toOther.y * sideNormal.y > 0.0f;
+#endif
                     }
+#if DEDICATED && !defined(_MSC_VER)
+                    else if (!(wide(clearance)*wide(.7f)>wide(larger)))
+#else
                     else if (!(clearance * 0.7f > larger))
+#endif
                     {
                         firstSide = roomRight < roomLeft;
                     }
@@ -599,6 +723,20 @@ int TankControl::actionStatusDecision(Bot* bot, Information* info, const Vec2& d
             Vec2 otherPosition;
             otherPosition.x = otherPosition.y = 0.0f;
             vec3ToVec2XZ(*reinterpret_cast<const Vec3*>(&other->getTransformation().m[12]), otherPosition);
+#if DEDICATED && !defined(_MSC_VER)
+            const R otherRadius=wide(other->getPhysical()->getRadius());
+            const R gx=wide(goal.x)-wide(otherPosition.x),gy=wide(goal.y)-wide(otherPosition.y);
+            if (otherRadius*otherRadius>gx*gx+gy*gy) {
+                const R x=wide(otherPosition.x)-wide(position.x),y=wide(otherPosition.y)-wide(position.y);
+                const float distanceSqr=store(x*x+y*y);
+                const R reach=(wide(other->getPhysical()->getRadius())+wide(radius))+wide(3);
+                if (reach*reach>wide(distanceSqr)) {
+                    mode=666;
+                    angle=0;
+                    return 1;
+                }
+            }
+#else
             const float otherRadius = other->getPhysical()->getRadius();
             Vec2 goalOffset;
             goalOffset.x = goal.x - otherPosition.x;
@@ -617,6 +755,7 @@ int TankControl::actionStatusDecision(Bot* bot, Information* info, const Vec2& d
                     return 1;
                 }
             }
+#endif
         }
     }
     else
@@ -628,6 +767,15 @@ int TankControl::actionStatusDecision(Bot* bot, Information* info, const Vec2& d
     // 0x2ADB2D: room flags and the speed limit.
     bool wideSpace = false;
     const bool obstacleAngleNegative = 0.0f > angleToObstacle;
+#if DEDICATED && !defined(_MSC_VER)
+    const R sideSpace=wide(leftSpace)+wide(rightSpace),lengthSpace=wide(front)+wide(back);
+    wideSpace=sideSpace>wide(radius)*wide(2.7f) && lengthSpace>wide(radius)*wide(2.7f);
+    const bool veryWideSpace=sideSpace>wide(radius)*wide(3) && lengthSpace>wide(radius)*wide(3);
+    const R denominator=wide(traceLength)-wide(spaceRadius);
+    // ELF 002D3633: only the front numerator spills before division.
+    const float frontRatio=movement_tick_arithmetic::frontRatio(front,spaceRadius,traceLength);
+    const float backRatio=store((wide(back)-wide(spaceRadius))/denominator);
+#else
     if (leftSpace + rightSpace > radius * 2.7f && front + back > radius * 2.7f)
         wideSpace = true;
     bool veryWideSpace = false;
@@ -635,18 +783,25 @@ int TankControl::actionStatusDecision(Bot* bot, Information* info, const Vec2& d
         veryWideSpace = true;
     const float frontRatio = (front - spaceRadius) / (traceLength - spaceRadius);
     const float backRatio = (back - spaceRadius) / (traceLength - spaceRadius);
+#endif
     bool stuck = false;
     if (front == 0.0f && back == 0.0f)
     {
         stuck = true;
         status = !(dot > 0.0f) ? 8 : 0;
     }
+#if DEDICATED && !defined(_MSC_VER)
+    const R liveMaximum=wide(mobile->getMaxSpeed());
+    const float maxSpeed=store(liveMaximum); // ELF 002D36C7
+    speedLimit=movement_tick_arithmetic::tankSpeed(reversing ? backRatio : frontRatio,liveMaximum);
+#else
     const float maxSpeed = mobile->getMaxSpeed();
     const float minSpeed = maxSpeed * 0.5f;
     if (!reversing)
         speedLimit = maxSpeed - (1.0f - frontRatio) * (maxSpeed - minSpeed);
     else
         speedLimit = maxSpeed - (1.0f - backRatio) * (maxSpeed - minSpeed);
+#endif
     if (tooClose)
         speedLimit = (7.0f > speedLimit) ? speedLimit : 7.0f;
     if (!hasCollided)
@@ -684,7 +839,11 @@ int TankControl::actionStatusDecision(Bot* bot, Information* info, const Vec2& d
         if (stuck)
         {
             mode = 1.0f;
+#if DEDICATED && !defined(_MSC_VER)
+            speedLimit=store(wide(maxSpeed)*wide(.5f));
+#else
             speedLimit = maxSpeed * 0.5f;
+#endif
             break;
         }
         if (!(0.0f > dot) && !(spaceRadius > front))
@@ -763,7 +922,11 @@ int TankControl::actionStatusDecision(Bot* bot, Information* info, const Vec2& d
         else
         {
             mode = 1.0f;
+#if DEDICATED && !defined(_MSC_VER)
+            angle=store(wide(passTurn(signedSpeed))*-wide(.2f));
+#else
             angle = passTurn(signedSpeed) * -0.2f;
+#endif
         }
         break;
     case 5:
@@ -774,7 +937,11 @@ int TankControl::actionStatusDecision(Bot* bot, Information* info, const Vec2& d
         else
         {
             mode = 1.0f;
+#if DEDICATED && !defined(_MSC_VER)
+            angle=store(wide(passTurn(signedSpeed))*wide(.2f));
+#else
             angle = passTurn(signedSpeed) * 0.2f;
+#endif
         }
         break;
     case 6:
@@ -826,7 +993,11 @@ int TankControl::actionStatusDecision(Bot* bot, Information* info, const Vec2& d
             reverseAngle(angle);
             break;
         }
+#if DEDICATED && !defined(_MSC_VER)
+        if (dot>-.5f || goalDistance>store(wide(nearDistance)+wide(5)) || spaceRadius>back) // ELF 002D3F53
+#else
         if (dot > -0.5f || goalDistance > nearDistance + 5.0f || spaceRadius > back)
+#endif
         {
             botMain->setMoveToStatus(0);
             mode = 1.0f;
@@ -891,7 +1062,11 @@ int TankControl::actionStatusDecision(Bot* bot, Information* info, const Vec2& d
         else if (spaceRadius > back)
             botMain->setMoveToStatus(4);
         mode = -1.0f;
+#if DEDICATED && !defined(_MSC_VER)
+        angle=store(wide(passTurn(signedSpeed))*wide(.2f));
+#else
         angle = passTurn(signedSpeed) * 0.2f;
+#endif
         break;
     case 14:
         if (!hasCollided || (outOfOurWay && obstacleAngleNegative))
@@ -899,7 +1074,11 @@ int TankControl::actionStatusDecision(Bot* bot, Information* info, const Vec2& d
         else if (spaceRadius > back)
             botMain->setMoveToStatus(5);
         mode = -1.0f;
+#if DEDICATED && !defined(_MSC_VER)
+        angle=store(wide(passTurn(signedSpeed))*-wide(.2f));
+#else
         angle = passTurn(signedSpeed) * -0.2f;
+#endif
         break;
     default:
         break;

@@ -117,8 +117,8 @@ public:
     void removeContact() override { unexpected("removeContact"); }
     void removeAllContacts() override { unexpected("removeAllContacts"); }
     bool hasContact() const override { unexpected("hasContact"); }
-    float getSecurity(double) override { unexpected("getSecurity(double)"); }
-    float getSecurity() override { unexpected("getSecurity"); }
+    CoordinateScalar getSecurity(double) override { unexpected("getSecurity(double)"); }
+    CoordinateScalar getSecurity() override { unexpected("getSecurity"); }
     Vec3& getPosition() override { unexpected("getPosition"); }
     CoordinateScalar getAltitude() override { unexpected("getAltitude"); }
     CoordinateScalar getAltitude(const Vec3&) override { unexpected("getAltitude(Vec3)"); }

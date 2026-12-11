@@ -48,7 +48,7 @@ CoordinateScalar BotMemory::modifyBehaviourUrgency(BotBehaviour* behaviour, doub
 {
     if (static_cast<int>(behaviour->getIndex()) == m_int0)
 #if DEDICATED && !defined(_MSC_VER)
-        return behaviour->getUrgeCurve()->calculate(static_cast<float>(
+        return behaviour->getUrgeCurve()->calculate(bf2x87::store(
             bf2x87::wide(time) - bf2x87::wide(m_double16)));
 #else
         return behaviour->getUrgeCurve()->calculate(static_cast<float>(time - m_double16));

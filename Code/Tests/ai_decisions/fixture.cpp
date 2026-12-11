@@ -1,6 +1,7 @@
 // [TEMP] [CHOSEN, not recovered] Real AI bodies with owned objects and a scripted clock.
 // Every block runs in a fresh child. _Exit deliberately excludes teardown from these checks.
 #include "../../BF2/AI/AIDLL/AI/AIBot/BotMain.h"
+#include "../ai_numeric_equal.h"
 #include "../../BF2/AI/AIDLL/AI/AIBot/BotMemory.h"
 #include "../../BF2/AI/AIDLL/AI/AIBot/BotNavigation.h"
 #include "../../BF2/AI/AIDLL/AI/AIBot/CommunicationAgent.h"
@@ -26,6 +27,8 @@
 #include <cmath>
 #include <new>
 #include <type_traits>
+#include <functional>
+#include <cstring>
 #include <sys/wait.h>
 #include <unistd.h>
 using namespace dice::hfe;
@@ -40,7 +43,8 @@ static unsigned checks;
 static void require(bool value) { ++checks; if(!value) { std::fprintf(stderr,"AI fixture assertion %u\n",checks); std::abort(); } }
 struct Timer : IBFTimer {
     double now=0; mutable unsigned reads=0;
-    double getGameTime() const override { ++reads; return now; }
+    std::function<void()> beforeRead;
+    double getGameTime() const override { ++reads; if(beforeRead) beforeRead(); return now; }
     double getTimeIncrease() const override { return 1.0/60; }
     UpdateTimeScalar getUpdateTime() const override { std::abort(); }
     double getWallClockTime() const override { return 1; }
@@ -74,6 +78,9 @@ using Inboxes=std::vector<std::list<AIRadioMessageInfo>>;
 RETAIL_MEMBER(ReceiveInboxes,CommunicationAgent,Inboxes,m_receivedMessages)
 RETAIL_MEMBER(ReceiveLifetime,CommunicationAgent,std::vector<float>,m_receiveTimeToLive)
 }} using namespace retail_seam::access;
+#if defined(__x86_64__)
+#include "knowledge_fixture.h"
+#endif
 static void run(unsigned block)
 {
     Timer timer; Courier courier;
@@ -88,6 +95,10 @@ static void run(unsigned block)
     new(settings) AISettings();
     InformationManager manager; informationManager=&manager;
     AIRandom random; random.init();
+#if defined(__x86_64__)
+    if(block>=11) { knowledge_fixture::run(block-11,timer,*settings); }
+    else
+#endif
     if(block<2) {
         io::PlayerInput input; input.mappingFlags=~0ULL;
         for(float& v:input.inputs) v=.25f;
@@ -134,7 +145,7 @@ static void run(unsigned block)
 #if defined(__x86_64__)
             __asm__ volatile("flds %1; fmuls %2; fmuls %3; fmuls %4; fstps %0"
                 :"=m"(expected):"m"(orders[0]),"m"(basic[0]),"m"(shared[0]),"m"(vehicle[0]):"st");
-            require(urgency[0]==expected);
+            require(ai_fixture::sameNumber(urgency[0],expected));
 #endif
         } else {
             // ELF 002B7DA0 / 002B8530 / 002C0E65: missing equipment fails visibly in flags.
@@ -145,6 +156,51 @@ static void run(unsigned block)
             ok=true;done=false; EntryPlaneMoveTo plane;
             require(plane.execute(nullptr,bot,ok,done) && !ok && done);
         }
+#if defined(__x86_64__)
+    } else if(block==9) {
+        // ELF 001C42D9..001C4470: unordered send block proceeds; both sums store binary64.
+        CommunicationAgent agent(nullptr);
+        const auto type=static_cast<AIRadioMessageType>(0);
+        timer.now=.1;
+        (agent.*member(SendTimes{}))[0]=std::numeric_limits<double>::quiet_NaN();
+        (agent.*member(ReceivePeriods{}))[0]=.07f;
+        agent.enqueueRadioMessage(type,static_cast<AIRadioChannelType>(0),3,.03f,7);
+        CommunicationAgent::CAPrioMessage message={};
+        require(agent.peekRadioMessage(message));
+        double expected;
+        const float delay=.03f, period=.07f;
+        __asm__ volatile("fldl %1; fadds %2; fstpl %0" : "=m"(expected) : "m"(timer.now),"m"(delay) : "st");
+        require(ai_fixture::sameNumber(message.m_sendTime,expected) && message.m_receiverPlayerId==7);
+        require(message.m_sendTime!=static_cast<float>(message.m_sendTime));
+        __asm__ volatile("fldl %1; fadds %2; fstpl %0" : "=m"(expected) : "m"(timer.now),"m"(period) : "st");
+        require(ai_fixture::sameNumber((agent.*member(SendTimes{}))[0],expected));
+        agent.enqueueRadioMessage(type,static_cast<AIRadioChannelType>(0),8,1,9);
+        require(agent.dequeueRadioMessage(message) && !agent.peekRadioMessage(message));
+    } else if(block==10) {
+        // ELF 001C4525 reads the type after the timer callback. Opposite-list erasure
+        // drops the matching sender and every following node, then appends to the new type.
+        CommunicationAgent agent(nullptr);
+        auto& inboxes=agent.*member(ReceiveInboxes{});
+        for(int sender:{1,2,3}) { AIRadioMessageInfo info; info.m_senderPlayerId=sender; inboxes[0].push_back(info); }
+        AIRadioMessageSettings settings={};
+        settings.m_modifier=.37f;
+        int type=0; std::memcpy(settings.m_opaque0,&type,sizeof(type));
+        timer.now=.1;
+        timer.beforeRead=[&] { const int changed=1; std::memcpy(settings.m_opaque0,&changed,sizeof(changed)); };
+        agent.receiveRadioMessage(settings,2,true);
+        timer.beforeRead=nullptr;
+        require(inboxes[0].size()==1 && inboxes[0].front().m_senderPlayerId==1);
+        require(inboxes[1].size()==1 && inboxes[1].front().m_time==.1);
+        require(inboxes[1].front().m_time!=static_cast<float>(inboxes[1].front().m_time));
+        require(inboxes[1].front().m_modifier==.37f && inboxes[1].front().m_flag17);
+        auto& message=inboxes[1].front(); message.m_flag16=true;
+        timer.now=.2; bool sawOldFlag=false;
+        timer.beforeRead=[&] { sawOldFlag=message.m_flag16; };
+        settings.m_modifier=.21f;
+        agent.receiveRadioMessage(settings,2,false);
+        require(sawOldFlag && !message.m_flag16 && message.m_time==.2 && message.m_modifier==.21f);
+        require(message.m_flag17);
+#endif
     } else if(block==6) {
         // ELF 002C65E0: relative corners on the back half-plane retain score -1.
         EntryTankTurnTo turn; Vec2 result;
@@ -192,10 +248,20 @@ static void run(unsigned block)
 }
 int main()
 {
-    for(unsigned block=0;block<9;++block) {
+#if defined(__x86_64__)
+    const unsigned blocks=26;
+#else
+    const unsigned blocks=9;
+#endif
+    for(unsigned block=0;block<blocks;++block) {
         const pid_t child=fork(); if(child<0) return 1;
         if(child==0) { run(block); std::_Exit(0); }
         int status=0; if(waitpid(child,&status,0)!=child || !WIFEXITED(status) || WEXITSTATUS(status)) return 1;
     }
+#if defined(__x86_64__)
     std::puts("AI decision fixtures: all independent blocks passed");
+#else
+    std::puts("AI decision fixtures: existing blocks passed; x87 event cases require x86-64");
+    return 77;
+#endif
 }

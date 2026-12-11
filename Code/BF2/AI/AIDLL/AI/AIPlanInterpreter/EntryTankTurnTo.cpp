@@ -8,6 +8,7 @@
 
 #include "TankControl.h"
 #include "../AIUtils/DecisionArithmetic.h"
+#include "../AIUtils/TickArithmetic.h"
 #include "VehicleControlInline.h"
 #include "../AIBot/BotMain.h"
 #include "../AIBotActionPlan/BAPATurn.h"
@@ -46,6 +47,11 @@ int EntryTankTurnTo::getTargetId()
 // and the entry turns or brakes while keeping the statement active.
 bool EntryTankTurnTo::execute(BotScript* script, Bot* bot, bool& ok, bool& done)
 {
+#if DEDICATED && !defined(_MSC_VER)
+    const auto normalize=[](Vec2& v) { tick_arithmetic::carNormal(v); };
+#else
+    const auto normalize=[](Vec2& v) { vehiclecontrol::normalizeVec2(v); };
+#endif
     BAPATurn* const turn = static_cast<BAPATurn*>(script);
     Vec2 position;
     position.x = position.y = 0.0f;
@@ -84,38 +90,31 @@ bool EntryTankTurnTo::execute(BotScript* script, Bot* bot, bool& ok, bool& done)
     }
     Vec2 direction;
     vec3ToVec2XZ(target, direction);
-    vehiclecontrol::normalizeVec2(direction);
+    normalize(direction);
     const Mat4& forwardTransform = info->getTransformation();
     const Vec3& forward3 = *reinterpret_cast<const Vec3*>(&forwardTransform.m[8]);
     Vec2 forward;
     vec3ToVec2XZ(forward3, forward);
-    vehiclecontrol::normalizeVec2(forward);
+    normalize(forward);
     Vec2 right;
     vec3ToVec2XZ(vehiclecontrol::rightAxis(info->getTransformation()), right);
-    vehiclecontrol::normalizeVec2(right);
+    normalize(right);
+#if DEDICATED && !defined(_MSC_VER)
+    const float dot=bf2x87::store(tick_arithmetic::clamp(tick_arithmetic::dot2(right,direction)));
+#else
     float dot = right.x * direction.x + right.y * direction.y;
     if (dot < -1.0f)
         dot = -1.0f;
     else if (dot > 1.0f)
         dot = 1.0f;
+#endif
     const float halfPi = 1.570796371f;
 #if DEDICATED && !defined(_MSC_VER)
     // ELF 002C62CD..002C634C: clamp and rear-quadrant correction consume
     // the live angle; the magnitude test reads its subsequently stored copy.
     using namespace bf2x87;
-    Real liveAngle = sub(libAcosf(dot), wide(halfPi));
-    if (quietGreater(wide(-halfPi), liveAngle)) liveAngle = wide(-halfPi);
-    else if (quietGreater(liveAngle, wide(halfPi))) liveAngle = wide(halfPi);
-    if (forward.x * direction.x + forward.y * direction.y < 0.0f)
-    {
-        if (liveAngle == wide(0)) liveAngle = wide(3.141592741f);
-        else
-        {
-            const Real sign = quietGreater(liveAngle, wide(0)) ? wide(1)
-                : (quietGreater(wide(0), liveAngle) ? wide(-1) : wide(0));
-            liveAngle = add(liveAngle, mul(sign, wide(halfPi)));
-        }
-    }
+    const Real acosResult=libAcosf(dot); // ELF 002C62CD
+    const Real liveAngle=tick_arithmetic::turnAngle(acosResult,forward,direction,true);
     const float angle = store(liveAngle);
 #else
     float angle =
@@ -150,13 +149,21 @@ acosf
         const Vec3 facing = info->getFaceing();
         const Vec3& speed = mobile->getSpeed();
         TankControl::resetControls(bot, bot->getInput(), true, false, false,
+#if DEDICATED && !defined(_MSC_VER)
+                                   store(tick_arithmetic::forward(speed,facing)));
+#else
                                    speed.x * facing.x + speed.y * facing.y + speed.z * facing.z);
+#endif
     }
     const Mat4& transformation = info->getTransformation();
     turn->m_vec28.x = transformation.m[8];
     turn->m_vec28.y = transformation.m[9];
     turn->m_vec28.z = transformation.m[10];
+#if DEDICATED && !defined(_MSC_VER)
+    turn->m_unwritten24 = store(mobile->getSpeedMagnitude()); // ELF 002C63EF
+#else
     turn->m_unwritten24 = mobile->getSpeedMagnitude();
+#endif
     return true;
 }
 
@@ -183,7 +190,7 @@ void EntryTankTurnTo::getCentreOfFacingSide(const Vec2& origin, const Vec2& mini
         const auto x = bf2x87::wide(i < 2 ? minimum.x : maximum.x) - bf2x87::wide(origin.x);
         const auto y = bf2x87::wide(i % 2 == 0 ? minimum.y : maximum.y) - bf2x87::wide(origin.y);
         if (bf2x87::wide(dx) * x + bf2x87::wide(dy) * y > bf2x87::wide(0))
-            scores[i] = static_cast<float>(y * y + x * x);
+            scores[i] = bf2x87::store(y * y + x * x);
 #else
         if (dx * corners[i].x + dy * corners[i].y > 0.0f)
             scores[i] = corners[i].x * corners[i].x + corners[i].y * corners[i].y;
@@ -211,10 +218,10 @@ void EntryTankTurnTo::getCentreOfFacingSide(const Vec2& origin, const Vec2& mini
     centre = corners[first];
 #if DEDICATED && !defined(_MSC_VER)
     const auto x = bf2x87::wide(centre.x) + bf2x87::wide(corners[second].x);
-    centre.x = static_cast<float>(x);
+    centre.x = bf2x87::store(x);
     const auto y = bf2x87::wide(centre.y) + bf2x87::wide(corners[second].y);
-    centre.x = static_cast<float>(x * bf2x87::wide(0.5f));
-    centre.y = static_cast<float>(y * bf2x87::wide(0.5f));
+    centre.x = bf2x87::store(x * bf2x87::wide(0.5f));
+    centre.y = bf2x87::store(y * bf2x87::wide(0.5f));
 #else
     centre.x = centre.x + corners[second].x;
     centre.y = centre.y + corners[second].y;

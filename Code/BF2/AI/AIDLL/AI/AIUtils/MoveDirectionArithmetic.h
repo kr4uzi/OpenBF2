@@ -8,6 +8,14 @@ namespace dice { namespace hfe { namespace ai { namespace move_direction_arithme
 using bf2x87::wide;
 using R = bf2x87::Real;
 
+// ELF 001D5E8C..001D5EC5: Y spills before the absolute sum; JB includes unordered.
+inline bool needsSprintFocus(const Vec2& target)
+{
+    const R x = bf2x87::abs(wide(target.x)-wide(0));
+    const float y = bf2x87::store(wide(target.y)-wide(0));
+    return !(wide(1.1920929e-07f) >= x+bf2x87::abs(wide(y)));
+}
+
 // Publish component differences while retaining their live values for the squared length.
 inline R difference(Vec2& output, const Vec2& a, const Vec2& b)
 {

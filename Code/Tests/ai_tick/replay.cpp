@@ -2,6 +2,16 @@
 #include "replay.h"
 namespace retail_seam { namespace ai_tick {
 using namespace dice::hfe::ai;
+bool execute(EntryPlaneAimAt& entry,BotScript* script,Bot* bot,bool& ok,bool& done)
+{ return entry.execute(script,bot,ok,done); }
+bool execute(EntryTankMoveToDirection& entry,BotScript* script,Bot* bot,bool& ok,bool& done)
+{ return entry.execute(script,bot,ok,done); }
+bool execute(EntryTankTurnTo& entry,BotScript* script,Bot* bot,bool& ok,bool& done)
+{ return entry.execute(script,bot,ok,done); }
+bool execute(EntryTurnToMedium& entry,BotScript* script,Bot* bot,bool& ok,bool& done)
+{ return entry.execute(script,bot,ok,done); }
+bool execute(EntryPlaneMoveToDirection& entry,BotScript* script,Bot* bot,bool& ok,bool& done)
+{ return entry.execute(script,bot,ok,done); }
 bool execute(EntryBoatMoveToDirection& entry,BotScript* script,Bot* bot,bool& ok,bool& done)
 { return entry.execute(script,bot,ok,done); }
 bool execute(EntryHeliAimAt& entry,BotScript* script,Bot* bot,bool& ok,bool& done)

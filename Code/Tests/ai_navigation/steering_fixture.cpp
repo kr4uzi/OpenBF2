@@ -1,5 +1,6 @@
 // [TEMP] [CHOSEN, not recovered] Real AI classes with the navigation fixture's registry setup.
 #include "steering_replay.h"
+#include "../ai_numeric_equal.h"
 #include "../../BF2/AI/AIDLL/AI/AIBot/BotMain.h"
 #include "../../BF2/AI/AIDLL/AI/AIBot/BotMemory.h"
 #include "../../BF2/AI/AIDLL/AI/AIKnowledge/InformationReal.h"
@@ -36,7 +37,7 @@ static unsigned checks;
 template<class A,class B> static void equal(const char* address,A actual,B expected)
 {
     ++checks;
-    if (actual==expected) return;
+    if (ai_fixture::sameNumber(actual,expected)) return;
     std::fprintf(stderr,"AI steering fixture assertion %u at ELF %s: actual %.21Lg, expected %.21Lg\n",
                  checks,address,static_cast<long double>(actual),static_cast<long double>(expected));
     std::fflush(stderr); std::abort();

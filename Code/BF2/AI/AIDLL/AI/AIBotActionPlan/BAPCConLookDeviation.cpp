@@ -32,7 +32,7 @@ BAPCConLookDeviation::BAPCConLookDeviation(BAPALook* look, float angle, bool fla
     }
     m_cosLimit =
 #if DEDICATED && !defined(_MSC_VER)
-bf2x87::libCosfStored
+bf2x87::libCosfStored // ELF 001EB5AA / 001EB62A
 #else
 std::cos
 #endif

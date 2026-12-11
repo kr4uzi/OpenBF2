@@ -909,26 +909,26 @@ void BFConsole::aiMainInit()
     // computed and discarded - see the block above. Kept because the source keeps them.
     const double log2SizeX =
 #if DEDICATED && !defined(_MSC_VER)
-bf2x87::libLogStored
+bf2x87::libLogStored // bf2 0888148C
 #else
 std::log
 #endif
 (static_cast<double>(worldSizeX)) /
 #if DEDICATED && !defined(_MSC_VER)
-bf2x87::libLogStored
+bf2x87::libLogStored // bf2 088814A3
 #else
 std::log
 #endif
 (2.0);
     const double log2SizeZ =
 #if DEDICATED && !defined(_MSC_VER)
-bf2x87::libLogStored
+bf2x87::libLogStored // bf2 088814B3
 #else
 std::log
 #endif
 (static_cast<double>(worldSizeZ)) /
 #if DEDICATED && !defined(_MSC_VER)
-bf2x87::libLogStored
+bf2x87::libLogStored // bf2 088814CA
 #else
 std::log
 #endif

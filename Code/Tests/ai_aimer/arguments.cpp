@@ -1,6 +1,7 @@
 // [TEMP] [CHOSEN, not recovered] Bot maths-library arguments against independent x87 steps.
 #include "../../BF2/AI/AIDLL/AI/AIUtils/LibraryArgumentArithmetic.h"
 #include <cmath>
+#include <cfenv>
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
@@ -38,7 +39,7 @@ int main()
     }
     check(angleDiffers > 0, "002E06A7 rounded draw and binary64 pi differ for some angles");
     // 002C4D90..002C4E44: tank direction and clamped dot product.
-    const float nan = std::numeric_limits<float>::quiet_NaN();
+    volatile float nan = std::numeric_limits<float>::quiet_NaN();
     for (float px : {3.0f, -12.75f, 1000.1f}) for (float py : {.5f, -7.0f, 0.0f})
     for (float nx : {.6f, -.8f, 1.0f}) {
         const float ny = std::sqrt(1.0f - nx * nx);
@@ -59,7 +60,45 @@ int main()
         check(bits(tankAcosArgument(x, y, nx, ny)) == bits((float)c), "002C4E10..002C4E44 tank acos argument");
     }
     check(tankAcosArgument(nan, 0, 1, 0) == -1.0f, "002C4E2E unordered dot becomes -1");
-    check(tankAcosArgument(3, 0, 1, 0) == 1.0f, "002C4E2A dot above one becomes one");
+    volatile float aboveOne=3;
+    check(tankAcosArgument(aboveOne, 0, 1, 0) == 1.0f, "002C4E2A dot above one becomes one");
+    // 001BD26D..001BD2FD / 001BD35D..001BD3ED: no intermediate float stores.
+    unsigned quadrantDiffers = 0;
+    for (int mode : {FE_TONEAREST}) {
+        std::fesetround(mode);
+        for (unsigned i = 0; i < 4000; ++i) {
+            state = state * 1664525u + 1013904223u;
+            const float x = static_cast<float>(static_cast<std::int32_t>(state)) / 2147483648.0f;
+            state = state * 1664525u + 1013904223u;
+            const float y = static_cast<float>(static_cast<std::int32_t>(state)) / 2147483648.0f;
+            const dice::hfe::Vec2 direction = {x, y}, quadrant = {.70710677f, -.70710677f};
+            volatile ld xx = (ld)x * x, yy = (ld)y * y;
+            volatile ld sum = xx + yy;
+            check(quadrantLengthSquared(direction) == sum, "001BD27A wide direction length");
+            volatile ld first = (ld)x * quadrant.x, second = (ld)y * quadrant.y;
+            volatile ld dot = first + second;
+            if (dot < -1.0L) dot = -1.0L;
+            else if (dot > 1.0L) dot = 1.0L;
+            const float expected = (float)dot;
+            check(bits(quadrantAcosArgument(direction, quadrant)) == bits(expected),
+                  "001BD2FD wide quadrant argument");
+            volatile ld pitchProduct = (ld)x * 18.0L;
+            volatile ld pitchArgument = 1.0L - pitchProduct;
+            check(bits(planePitchLogArgument(x)) == bits((float)pitchArgument), "002CF753 pitch log argument");
+            volatile ld climbArgument = (ld)x - (ld)y;
+            climbArgument = climbArgument * 9.0L; climbArgument = climbArgument + 1.0L;
+            check(bits(planeClimbLogArgument(x, y)) == bits((float)climbArgument), "002CF6D0 climb log argument");
+            volatile float oldX = x * quadrant.x, oldY = y * quadrant.y;
+            volatile float old = oldX + oldY;
+            quadrantDiffers += bits(old) != bits(expected);
+        }
+        check(std::isnan(quadrantAcosArgument({nan, 0}, {1, 0})), "001BD2D9 unordered clamp");
+        volatile float two=2;
+        check(quadrantAcosArgument({two, 0}, {1, 0}) == 1, "001BD2E5 upper clamp");
+        check(quadrantAcosArgument({-two, 0}, {1, 0}) == -1, "001BD334 lower clamp");
+    }
+    std::fesetround(FE_TONEAREST);
+    check(quadrantDiffers > 0, "001BD2FD binary32 dot differs for some directions");
     std::printf("bot library arguments: %u checks, %u failures\n", checks, failures);
     return failures ? 1 : 0;
 }

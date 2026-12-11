@@ -89,7 +89,7 @@ bool DPAIObjectLine::draw(IDebugRenderer* renderer)
             x = 1.0f;
         float angle =
 #if DEDICATED && !defined(_MSC_VER)
-bf2x87::libAcosfStored
+bf2x87::libAcosfStored // ELF 0037078C
 #else
 std::acos
 #endif

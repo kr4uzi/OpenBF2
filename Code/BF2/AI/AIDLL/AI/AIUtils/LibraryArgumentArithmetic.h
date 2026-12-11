@@ -6,6 +6,45 @@
 #if DEDICATED && !defined(_MSC_VER)
 namespace dice { namespace hfe { namespace ai { namespace library_argument_arithmetic {
 using namespace bf2x87;
+// ELF 002CFC61..002CFC7A / 002CFE66..002CFE75 / 002CFF17..002CFF26:
+// no product or sum is stored before the dot is consumed.
+inline Real dotYXZ(const Vec3& a, const Vec3& b)
+{
+    return add(add(mul(wide(a.y), wide(b.y)), mul(wide(a.x), wide(b.x))),
+               mul(wide(a.z), wide(b.z)));
+}
+inline float clampedDotArgument(const Vec3& a, const Vec3& b)
+{
+    Real value = dotYXZ(a, b);
+    if (quietGreater(wide(-1), value)) value = wide(-1);
+    else if (quietGreater(value, wide(1))) value = wide(1);
+    return store(value);
+}
+// ELF 002CF711..002CF753 / 002CF6B6..002CF6D0: only the completed argument stores.
+inline float planePitchLogArgument(float pitch)
+{
+    return store(sub(wide(1), mul(wide(pitch), wide(18))));
+}
+inline float planeClimbLogArgument(float forward, float limit)
+{
+    return store(add(mul(sub(wide(forward), wide(limit)), wide(9)), wide(1)));
+}
+// ELF 001BD26D..001BD284 / 001BD35D..001BD374: the length test has no float store.
+inline Real quadrantLengthSquared(const Vec2& direction)
+{
+    return add(mul(wide(direction.x), wide(direction.x)),
+               mul(wide(direction.y), wide(direction.y)));
+}
+// ELF 001BD2B6..001BD2FD / 001BD3A6..001BD3ED: both products and the sum
+// stay extended through the repeated ordered clamps. Unordered stays unordered.
+inline float quadrantAcosArgument(const Vec2& direction, const Vec2& quadrant)
+{
+    Real value = add(mul(wide(direction.x), wide(quadrant.x)),
+                     mul(wide(direction.y), wide(quadrant.y)));
+    if (quietGreater(wide(-1), value)) value = wide(-1);
+    else if (quietGreater(value, wide(1))) value = wide(1);
+    return store(value);
+}
 // ELF 002E06A7..002E06B7 (AIMineManager::findSeedPolygonForATMine): the inlined
 // nextFloat product (FILD qword of the draw, FMUL by the float 2^-32) is not
 // stored; it is doubled and multiplied by the float pi, then stored as the

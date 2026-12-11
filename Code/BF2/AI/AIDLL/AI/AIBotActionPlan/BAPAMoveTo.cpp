@@ -369,7 +369,7 @@ bool BAPAMoveTo::getTargetDir(Bot* bot, Vec2 target, Vec2& dir, Information* tar
     }
 
 #if DEDICATED && !defined(_MSC_VER)
-    if (getIsSprinting() && wide(1.1920929e-07f) < wide(std::fabs(bf2x87::store(wide(target.y)-wide(0))))+bf2x87::abs(wide(target.x)-wide(0)))
+    if (getIsSprinting() && arithmetic::needsSprintFocus(target))
 #else
     if (getIsSprinting() && 1.1920929e-07f < std::fabs(target.y - 0.0f) + std::fabs(target.x - 0.0f))
 #endif

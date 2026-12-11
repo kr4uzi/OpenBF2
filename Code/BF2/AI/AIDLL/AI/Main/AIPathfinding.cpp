@@ -2222,8 +2222,16 @@ bool AIPathfinding::createGTSFiles(
     MapContainer* const vehicle = m_maps[1];
     std::stringstream config;
     // ELF 003A8AE4..003A8AEE / 003A8B2A..003A8B34: FSTPL, not FSTPS.
+#if DEDICATED && !defined(_MSC_VER)
+    config << "MaxSlopeInfantry: " << bf2x87::storeDouble(infantry->getMaxSlope()) << std::endl;
+#else
     config << "MaxSlopeInfantry: " << static_cast<double>(infantry->getMaxSlope()) << std::endl;
+#endif
+#if DEDICATED && !defined(_MSC_VER)
+    config << "MaxSlopeVehicle: " << bf2x87::storeDouble(vehicle->getMaxSlope()) << std::endl;
+#else
     config << "MaxSlopeVehicle: " << static_cast<double>(vehicle->getMaxSlope()) << std::endl;
+#endif
     config << "RadiusInfantry: " << infantry->getRadius() << std::endl;
     config << "RadiusVehicle: " << vehicle->getRadius() << std::endl;
     config << "HeadClearanceInfantry: " << infantry->getHeadClearance() << std::endl;

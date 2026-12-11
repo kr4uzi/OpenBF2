@@ -122,7 +122,6 @@ bool EntryMoveToObjectMediumSoldier::execute(BotScript* script, Bot* bot, bool& 
 
 #if DEDICATED && !defined(_MSC_VER)
     const double timeIncrease=static_cast<IBFTimer*>(CommonSingletonServer::m_iBFTimer)->getTimeIncrease();
-    const float dt=bf2x87::store(wide(timeIncrease));
 #else
     const float dt = static_cast<float>(static_cast<IBFTimer*>(CommonSingletonServer::m_iBFTimer)->getTimeIncrease());
 #endif
@@ -146,35 +145,18 @@ bool EntryMoveToObjectMediumSoldier::execute(BotScript* script, Bot* bot, bool& 
 
     const Vec3& objectPosition = object->getPosition();
     Vec3 position;
-    position.y = objectPosition.y;
     Vec3 forward;
 #if DEDICATED && !defined(_MSC_VER)
-    forward.z=bf2x87::store(wide(delta.y)/wide(distance));
+    medium_arithmetic::followSoldier(position,forward,objectPosition,delta,distance,timeIncrease,speed);
 #else
+    position.y = objectPosition.y;
     forward.z = delta.y / distance;
-#endif
-#if DEDICATED && !defined(_MSC_VER)
-    forward.x=bf2x87::store(wide(delta.x)/wide(distance));
-#else
     forward.x = delta.x / distance;
-#endif
     forward.y = 0.0f;
     float stepZ = delta.y;
     float stepX = delta.x;
-#if DEDICATED && !defined(_MSC_VER)
-    if (!(wide(timeIncrease)*wide(speed)>wide(distance)))
-#else
     if (dt * speed <= distance)
-#endif
     {
-#if DEDICATED && !defined(_MSC_VER)
-        position.x=bf2x87::store(wide(objectPosition.x)+(wide(forward.x)*wide(dt))*wide(speed));
-        position.z=bf2x87::store(wide(objectPosition.z)+(wide(dt)*wide(forward.z))*wide(speed));
-    } else {
-        position.x=bf2x87::store(wide(objectPosition.x)+wide(stepX));
-        position.z=bf2x87::store(wide(objectPosition.z)+wide(stepZ));
-    }
-#else
         stepZ = dt * forward.z * speed;
         stepX = forward.x * dt * speed;
     }
@@ -227,8 +209,12 @@ bool EntryMoveToObjectMediumSoldier::execute(BotScript* script, Bot* bot, bool& 
         up.x = 0.0f;
         up.y = 1.0f;
         up.z = 0.0f;
+#if DEDICATED && !defined(_MSC_VER)
+        right=medium_arithmetic::crossNormal(up,forward,true); // ELF 002BF64D: stored zero-test sum.
+#else
         right = crossInline(up, forward);
         normaliseInline(right);
+#endif
     }
     transformation.m[0] = right.x;
     transformation.m[1] = right.y;

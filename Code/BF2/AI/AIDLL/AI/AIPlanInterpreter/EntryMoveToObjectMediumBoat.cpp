@@ -36,8 +36,8 @@ void rotate2d(const Vec3& input, Vec3& output, float angle)
     output.y = 0.0f;
 #if DEDICATED && !defined(_MSC_VER)
     // The cosine is stored as a float at once; the sine stays live (ELF 0x2BDFD0).
-    const float cosine = bf2x87::libCosfStored(angle);
-    plan_arithmetic::rotated(input, output, cosine, bf2x87::wide(bf2x87::libSinf(angle)));
+    const float cosine = bf2x87::libCosfStored(angle); // ELF 002BDFC5
+    plan_arithmetic::rotated(input, output, cosine, bf2x87::wide(bf2x87::libSinf(angle))); // ELF 002BDFD0
 #else
     const float cosine = cosf(angle);
     const float sine = sinf(angle);
@@ -250,7 +250,7 @@ bool EntryMoveToObjectMediumBoat::execute(BotScript* script, Bot* bot, bool& ok,
         up.y = 1.0f;
         up.z = 0.0f;
 #if DEDICATED && !defined(_MSC_VER)
-        right=medium_arithmetic::crossNormal(up,previousForward,false);
+        right=medium_arithmetic::crossNormal(up,previousForward,true); // ELF 002BE968: stored zero-test sum.
 #else
         right = infantry_detail::crossInline(up, previousForward);
         vehiclecontrol::normalizeVec3(right);

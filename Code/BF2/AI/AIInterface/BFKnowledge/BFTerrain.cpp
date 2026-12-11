@@ -1,6 +1,7 @@
 // [INFERRED] Source placement.
 
 #include "BFTerrain.h"
+#include "CameraArithmetic.h"
 #include "../../../Platform/X87Compat.h"
 
 #include "../../../Core/Debug.h"
@@ -171,7 +172,7 @@ bf2x87::AIExtendedReturn BFTerrain::getSlope(float x, float z) const
         y = 1.0f;
     return
 #if DEDICATED && !defined(_MSC_VER)
-bf2x87::libAcosf
+bf2x87::libAcosf // bf2 0840C1C9
 #else
 std::acos
 #endif
@@ -260,29 +261,45 @@ int BFTerrain::getWorldMaxZ() const
 // bf2 0x840C420: floor of the primary heightmap's getLowBoundaryX (as double), stored to float, then truncated.
 int BFTerrain::getPrimaryWorldMinX() const
 {
+#if DEDICATED && !defined(_MSC_VER)
+    return camera_arithmetic::primaryBoundary(static_cast<world::IHeightmapCluster*>(m_heightmapCluster)->getPrimaryHeightmap()->getLowBoundaryX(),false);
+#else
     return static_cast<int>(static_cast<float>(
         std::floor(static_cast<double>(static_cast<world::IHeightmapCluster*>(m_heightmapCluster)->getPrimaryHeightmap()->getLowBoundaryX()))));
+#endif
 }
 
 // bf2 0x840C460: floor of the primary heightmap's getLowBoundaryZ (as double), stored to float, then truncated.
 int BFTerrain::getPrimaryWorldMinZ() const
 {
+#if DEDICATED && !defined(_MSC_VER)
+    return camera_arithmetic::primaryBoundary(static_cast<world::IHeightmapCluster*>(m_heightmapCluster)->getPrimaryHeightmap()->getLowBoundaryZ(),false);
+#else
     return static_cast<int>(static_cast<float>(
         std::floor(static_cast<double>(static_cast<world::IHeightmapCluster*>(m_heightmapCluster)->getPrimaryHeightmap()->getLowBoundaryZ()))));
+#endif
 }
 
 // bf2 0x840C4A0: ceil of the primary heightmap's getHighBoundaryX (as double), stored to float, then truncated.
 int BFTerrain::getPrimaryWorldMaxX() const
 {
+#if DEDICATED && !defined(_MSC_VER)
+    return camera_arithmetic::primaryBoundary(static_cast<world::IHeightmapCluster*>(m_heightmapCluster)->getPrimaryHeightmap()->getHighBoundaryX(),true);
+#else
     return static_cast<int>(static_cast<float>(
         std::ceil(static_cast<double>(static_cast<world::IHeightmapCluster*>(m_heightmapCluster)->getPrimaryHeightmap()->getHighBoundaryX()))));
+#endif
 }
 
 // bf2 0x840C4E0: ceil of the primary heightmap's getHighBoundaryZ (as double), stored to float, then truncated.
 int BFTerrain::getPrimaryWorldMaxZ() const
 {
+#if DEDICATED && !defined(_MSC_VER)
+    return camera_arithmetic::primaryBoundary(static_cast<world::IHeightmapCluster*>(m_heightmapCluster)->getPrimaryHeightmap()->getHighBoundaryZ(),true);
+#else
     return static_cast<int>(static_cast<float>(
         std::ceil(static_cast<double>(static_cast<world::IHeightmapCluster*>(m_heightmapCluster)->getPrimaryHeightmap()->getHighBoundaryZ()))));
+#endif
 }
 
 // bf2 0x840C520: the heightmap cluster's intersectRayInWorldCoords (+0x90, verified in the ELF

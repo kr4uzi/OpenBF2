@@ -2,6 +2,7 @@
 
 #include "CommunicationAgent.h"
 #include "../AIUtils/DecisionArithmetic.h"
+#include "../AIUtils/EventArithmetic.h"
 
 // <iostream>'s ios_base::Init object is this TU's static initialisation and teardown (ELF
 // 0x1C54D0, __tcf_0 0x1C5530, _GLOBAL__I 0x1C5560).
@@ -213,13 +214,18 @@ void CommunicationAgent::setSeenNewEnemy(Information* enemy)
 void CommunicationAgent::receiveRadioMessage(const AIRadioMessageSettings& settings, int senderPlayerId, bool flag)
 {
     int type;
+#if !(DEDICATED && !defined(_MSC_VER))
     std::memcpy(&type, settings.m_opaque0, sizeof(type));   // +0, opaque in BFConsole.h
+#endif
     AIRadioMessageInfo info;
     info.m_modifier = settings.m_modifier;
     info.m_senderPlayerId = senderPlayerId;
     info.m_time = static_cast<const IBFTimer*>(CommonSingletonServer::m_iBFTimer)->getGameTime();
     info.m_flag16 = false;
     info.m_flag17 = flag;
+#if DEDICATED && !defined(_MSC_VER)
+    std::memcpy(&type, settings.m_opaque0, sizeof(type)); // ELF 001C4525, after the clock callback.
+#endif
     info.m_int20 = type;
     if (type == 1 || type == 0)
     {
@@ -234,14 +240,23 @@ void CommunicationAgent::receiveRadioMessage(const AIRadioMessageSettings& setti
             }
         }
     }
+#if DEDICATED && !defined(_MSC_VER)
+    std::memcpy(&type, settings.m_opaque0, sizeof(type)); // ELF 001C4621, after opposite-list erasure.
+#endif
     std::list<AIRadioMessageInfo>& inbox = m_receivedMessages[type];
     for (std::list<AIRadioMessageInfo>::iterator it = inbox.begin(); it != inbox.end(); ++it)
     {
         if (it->m_senderPlayerId == senderPlayerId)
         {
             it->m_modifier = settings.m_modifier;
+#if DEDICATED && !defined(_MSC_VER)
+            const double time=static_cast<const IBFTimer*>(CommonSingletonServer::m_iBFTimer)->getGameTime();
+            it->m_flag16 = false;
+            it->m_time = time; // ELF 001C4693..001C4697: reset follows the callback.
+#else
             it->m_flag16 = false;
             it->m_time = static_cast<const IBFTimer*>(CommonSingletonServer::m_iBFTimer)->getGameTime();
+#endif
             return;
         }
     }
@@ -254,8 +269,13 @@ void CommunicationAgent::shutOffHorn(Information* equipment)
     if (!equipment->isOfType(ITHasCarHorn))
         return;
     const double now = static_cast<const IBFTimer*>(CommonSingletonServer::m_iBFTimer)->getGameTime();
+#if DEDICATED && !defined(_MSC_VER)
+    if (event_arithmetic::hornExpired(now,m_lastHornHonkTime))
+        m_bot->m_playerInput->setInput(io::PIFire, false); // ELF 001C5458 calls the bool overload.
+#else
     if (now - m_lastHornHonkTime > 2.0)
         m_bot->m_playerInput->setInput(io::PIFire, 0.0f);
+#endif
 }
 
 // ELF 0x1C5210 (478 bytes). Nothing without a target, or when the target's player
@@ -366,18 +386,30 @@ void CommunicationAgent::enqueueRadioMessage(AIRadioMessageType type, AIRadioCha
                                              unsigned int priority, float delay, int c)
 {
     const double now = static_cast<const IBFTimer*>(CommonSingletonServer::m_iBFTimer)->getGameTime();
+#if DEDICATED && !defined(_MSC_VER)
+    if (m_lastSentTime[type] > now) // ELF 001C42D9..001C42DB: unordered proceeds.
+#else
     if (!(m_lastSentTime[type] <= now))
+#endif
         return;
     CAPrioMessage message;
     message.m_type = type;
     message.m_channel = channel;
     message.m_priority = static_cast<int>(priority);
     message.m_receiverPlayerId = c;
+#if DEDICATED && !defined(_MSC_VER)
+    message.m_sendTime = event_arithmetic::messageTime(now,delay);
+#else
     message.m_sendTime = now + static_cast<double>(delay);
+#endif
     message.m_delay = delay;
     if (m_map20.insert(std::make_pair(type, message.m_sendTime)).second)
         m_queue.push(message);
+#if DEDICATED && !defined(_MSC_VER)
+    m_lastSentTime[type] = event_arithmetic::messageTime(now,m_maxSendPeriod[type]);
+#else
     m_lastSentTime[type] = now + static_cast<double>(m_maxSendPeriod[type]);
+#endif
 }
 
 // ELF 0x1C4B10. The bot's player id (twice, as bytes), side and the message's last argument

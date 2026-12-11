@@ -13,14 +13,14 @@ struct Acceleration { float x, y, z; };
 inline Acceleration acceleration(float x, float y, float z, float dt)
 {
     const R inverse = wide(1.0f) / wide(dt);
-    return {static_cast<float>(wide(x) * inverse), static_cast<float>(wide(y) * inverse),
-            static_cast<float>(inverse * wide(z))};
+    return {bf2x87::store(wide(x) * inverse), bf2x87::store(wide(y) * inverse),
+            bf2x87::store(inverse * wide(z))};
 }
 
 // ELF 002B670D..002B6742 and 002B67B3..002B67F0.
 inline float ahead(float facing, float position)
 {
-    return static_cast<float>(wide(facing) * wide(100.0f) + wide(position));
+    return bf2x87::store(wide(facing) * wide(100.0f) + wide(position));
 }
 inline bool outside(float targetX, float targetZ, float positionX, float positionZ, float distance)
 {
@@ -44,7 +44,7 @@ inline R dotYXZ(R x, R y, R z, float a, float b, float d)
 inline float quickPitch(float height, float maximum, float farPitch, float nearPitch)
 {
     const R factor = clamp(wide(height) / wide(maximum));
-    return static_cast<float>(wide(nearPitch) + (wide(farPitch) - wide(nearPitch)) *
+    return bf2x87::store(wide(nearPitch) + (wide(farPitch) - wide(nearPitch)) *
                               (wide(1.0f) - (factor + wide(1.0f)) * wide(0.5f)));
 }
 
@@ -55,7 +55,7 @@ inline float attitude(int axis, float wanted, float current, float speed, float 
     R desired = clamp((wide(wanted) - wide(current)) / wide(maximumDifference));
     if (axis == 0) desired = -desired;
     const R response = clamp(((desired * wide(maximumSpeed) - wide(feedForward)) - wide(speed)) / wide(rateDifference));
-    const float stored = static_cast<float>(response * wide(maximumInput));
+    const float stored = bf2x87::store(response * wide(maximumInput));
     return axis == 2 ? -stored : stored;
 }
 
@@ -64,7 +64,7 @@ inline float speedPitch(float speed, float limit, float minimumPitch, float addi
 {
     R factor = (bf2x87::abs(wide(speed)) - wide(limit)) / wide(5.0f);
     if (factor > wide(1.0f)) factor = wide(1.0f);
-    return static_cast<float>(((factor * factor) * wide(limit == 0.0f ? maximumPitch : additional)) * sign(wide(speed)) + wide(minimumPitch));
+    return bf2x87::store(((factor * factor) * wide(limit == 0.0f ? maximumPitch : additional)) * sign(wide(speed)) + wide(minimumPitch));
 }
 
 // ELF 002B09C0: extents store first; line coefficients, quotients and endpoint products stay live.
@@ -79,27 +79,27 @@ inline int intersectionLine(float x0, float y0, float x1, float y1, float nx, fl
     {
         const R t = at1 / (wide(dx) * wide(ny));
         if (t >= wide(0) && t <= wide(1)) {
-            outY = y1; outX = static_cast<float>(wide(x1) - wide(dx) * t); return 1;
+            outY = y1; outX = bf2x87::store(wide(x1) - wide(dx) * t); return 1;
         }
     }
     else if (ny < 0.0f)
     {
         const R t = -at0 / (wide(dx) * wide(ny));
         if (t >= wide(0) && t <= wide(1)) {
-            outY = y0; outX = static_cast<float>(wide(x0) + wide(dx) * t); return 1;
+            outY = y0; outX = bf2x87::store(wide(x0) + wide(dx) * t); return 1;
         }
     }
     if (nx > 0.0f)
     {
         const R t = at1 / (wide(dy) * mnx);
         if (!(t >= wide(0) && t <= wide(1))) return 0;
-        outX = x1; outY = static_cast<float>(wide(y1) - t * wide(dy));
+        outX = x1; outY = bf2x87::store(wide(y1) - t * wide(dy));
     }
     else if (nx < 0.0f)
     {
         const R t = -at0 / (wide(dy) * mnx);
         if (!(t >= wide(0) && t <= wide(1))) return 0;
-        outX = x0; outY = static_cast<float>(t * wide(dy) + wide(y0));
+        outX = x0; outY = bf2x87::store(t * wide(dy) + wide(y0));
     }
     else return 0;
     return 1;
@@ -108,8 +108,8 @@ inline int intersection(float x0, float y0, float x1, float y1, float nx, float 
                         float px, float py, float& outX, float& outY)
 {
     if (px < x0 || x1 < px || py < y0 || y1 < py) return 0;
-    const float dx = static_cast<float>(wide(x1) - wide(x0));
-    const float dy = static_cast<float>(wide(y1) - wide(y0));
+    const float dx = bf2x87::store(wide(x1) - wide(x0));
+    const float dy = bf2x87::store(wide(y1) - wide(y0));
     if (dx == 0.0f || dy == 0.0f) { outX = px; outY = py; return 1; }
     return intersectionLine(x0, y0, x1, y1, nx, ny, px, py, dx, dy, outX, outY);
 }
@@ -139,8 +139,8 @@ inline void linear(float target, float current, float previous, float& control,
         else step = wide(scale) * wide(0.4f) > relative ? 0.55f : 1.0f;
     }
     const R next = wide(control) - (error * ((direction * wide(gain)) * wide(dt))) * wide(step);
-    control = static_cast<float>(next);
-    control = static_cast<float>(clamp(next));
+    control = bf2x87::store(next);
+    control = bf2x87::store(clamp(next));
 }
 
 // ELF 002B0FE0/002B1170: scaled thresholds and the final K*(error*(dt*(sign*gain))).
@@ -164,8 +164,8 @@ inline void angle(float value, float change, float& control, float gain, float l
         else k = wide(scale) * wide(0.0698131695f) > error ? 45.8366203f : 57.2957764f;
     }
     const R next = wide(control) - wide(k) * (error * (wide(dt) * (direction * wide(gain))));
-    control = static_cast<float>(next);
-    control = static_cast<float>(clamp(next));
+    control = bf2x87::store(next);
+    control = bf2x87::store(clamp(next));
 }
 
 // ELF 002B1B90: the public float arguments are reloads; the control store does not pop.
@@ -183,8 +183,8 @@ inline void internal(float errorValue, float level, float factor, float rate, fl
         k = level < 1.0f ? 0.572957754f : level < 2.0f ? 11.4591551f : level < 4.0f ? 45.8366203f : 57.2957764f;
     }
     const R next = wide(control) - wide(k) * (error * wide(factor));
-    control = static_cast<float>(next);
-    control = static_cast<float>(clamp(next));
+    control = bf2x87::store(next);
+    control = bf2x87::store(clamp(next));
 }
 
 struct LimitedArguments { float error, level, factor, rate; };
@@ -197,8 +197,8 @@ inline LimitedArguments limited(float value, float change, float gain, float loo
     const R error = rate * wide(lookAhead) + wide(value);
     const R ratio = error / (wide(degrees) * wide(0.0174532924f));
     const R level = acceleration ? bf2x87::abs(rate) / wide(range) : bf2x87::abs(wide(limit)) / wide(range);
-    return {static_cast<float>(error), static_cast<float>(level > ratio ? level : ratio),
-            static_cast<float>(wide(dt) * (sign(error) * wide(gain))), static_cast<float>(rate)};
+    return {bf2x87::store(error), bf2x87::store(level > ratio ? level : ratio),
+            bf2x87::store(wide(dt) * (sign(error) * wide(gain))), bf2x87::store(rate)};
 }
 
 // ELF 002B1CE0: gain and time-squared stores retain live copies; travel is
@@ -215,42 +215,42 @@ inline void adaptive(float target, float current, float& previousValue, float& p
         if (bf2x87::abs(g) + bf2x87::abs(g) > bf2x87::abs(measured) || wide(1e-06f) > g)
         {
             g = measured * wide(0.2f) + g * wide(0.8f);
-            gain = static_cast<float>(g);
+            gain = bf2x87::store(g);
         }
     }
     const R diff = wide(target) - wide(current);
     const R direction = sign(diff);
     const R time = rate / bf2x87::abs(g);
     const R square = time * time;
-    const float storedSquare = static_cast<float>(square);
+    const float storedSquare = bf2x87::store(square);
     const R rateTime = rate * time;
     const R travel = (g * -direction) * square + rateTime;
     const R remaining = wide(target) - (wide(current) + travel);
-    const float storedTravel = static_cast<float>(travel);
+    const float storedTravel = bf2x87::store(travel);
     const R magnitude = bf2x87::abs(diff);
     if (remaining != wide(0))
     {
         const R remainingSign = sign(remaining);
         if (direction != remainingSign)
         {
-            controlChange = static_cast<float>(wide(strength) * direction + wide(control));
-            control = static_cast<float>(-direction * wide(strength));
+            controlChange = bf2x87::store(wide(strength) * direction + wide(control));
+            control = bf2x87::store(-direction * wide(strength));
         }
         else if (!(bf2x87::abs(wide(storedTravel)) * wide(10.0f) > magnitude))
         {
             const R next = direction * wide(strength);
-            controlChange = static_cast<float>(wide(control) - next);
-            control = static_cast<float>(next);
+            controlChange = bf2x87::store(wide(control) - next);
+            control = bf2x87::store(next);
         }
         else
         {
             const R next = (direction * wide(strength)) * (((magnitude + rateTime) * wide(-2.0f)) / wide(storedSquare));
-            controlChange = static_cast<float>(wide(control) - next);
-            control = static_cast<float>(next);
+            controlChange = bf2x87::store(wide(control) - next);
+            control = bf2x87::store(next);
         }
     }
     previousValue = current;
-    previousRate = static_cast<float>(rate);
+    previousRate = bf2x87::store(rate);
 }
 }}}}
 #endif

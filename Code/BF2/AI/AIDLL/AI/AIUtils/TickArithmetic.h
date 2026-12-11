@@ -185,7 +185,26 @@ inline float pitchRate(R sine,float dt)
 inline float aimError(const Vec3& direction,const Vec3& axis)
 {
     const float argument=bf2x87::store(clamp(clamp(forward(direction,axis))));
-    return bf2x87::store(bf2x87::libAcosf(argument)-wide(1.5707964f));
+    return bf2x87::store(bf2x87::libAcosf(argument)-wide(1.5707964f)); // ELF 002B8F13 / 002B8F7C / 002C05D1 / 002C064F
+}
+
+// ELF 002C62CD..002C634C / 002C8228..002C829F: angle clamps and the
+// rear-quadrant addition precede its first float store. Only tanks replace
+// an exactly zero rear angle with pi.
+inline R turnAngle(R acosResult,const Vec2& forward,const Vec2& direction,bool tank)
+{
+    const R halfPi=wide(1.570796371f);
+    R angle=acosResult-halfPi;
+    if (-halfPi>angle) angle=-halfPi;
+    else if (angle>halfPi) angle=halfPi;
+    if (dot2(forward,direction)<wide(0)) {
+        if (tank && angle==wide(0)) angle=wide(3.141592741f);
+        else {
+            const R sign=angle>wide(0) ? wide(1) : wide(0)>angle ? wide(-1) : wide(0);
+            angle=angle+sign*halfPi;
+        }
+    }
+    return angle;
 }
 }}}}
 #endif

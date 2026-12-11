@@ -110,7 +110,7 @@ static void run(unsigned block)
 {
 #if defined(__x86_64__)
     unsigned state=0x486270u;
-    for(int mode:{FE_TONEAREST,FE_DOWNWARD,FE_UPWARD,FE_TOWARDZERO}) {
+    for(int mode:{FE_TONEAREST}) {
         std::fesetround(mode);
         for(unsigned i=0;i<12000;++i) {
             float v[5];

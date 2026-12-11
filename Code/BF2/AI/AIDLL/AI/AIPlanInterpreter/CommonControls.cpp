@@ -1,6 +1,6 @@
 // Shared vehicle steering helpers for CarControl and TankControl (libaidll.so CommonControls TU).
 // static init: the <iostream> guard object only (ELF 0x2B0910, __tcf_0 0x2B0970, _GLOBAL__I 0x2B09A0).
-// Bodies recovered from the ELF listings (objdump with GOT/rodata resolved; Ghidra cross-check).
+// Bodies recovered from the libaidll.so ELF; addresses identify each body below.
 // Comparisons are written as compiled, so NaN takes the branch the x87/SSE code takes.
 // The dedicated obstacle-space projection preserves the ELF's live offsets and selective
 // dot-product stores. The other control helpers have separate arithmetic comparisons.
@@ -235,7 +235,7 @@ bool CommonControls::checkCollisions(Bot* bot, Information* info, IPIPhysical* p
         tangentAngle=-666;
     } else {
         const R ratio=clamp(wide(avoidRadius)/aheadDistance);
-        avoidAngle=bf2x87::libAsinfStored(bf2x87::store(ratio));
+        avoidAngle=bf2x87::libAsinfStored(bf2x87::store(ratio)); // ELF 002AFEA2
         const R angle=getSignedDiffAngleToDir(forward,toTargetAhead);
         tangentAngle=bf2x87::store(angle);
         avoidAngle=bf2x87::store(side==static_cast<AvoidSide>(2) ? angle+wide(avoidAngle) : angle-wide(avoidAngle));
@@ -582,7 +582,11 @@ float CommonControls::checkSlowDown(Bot* bot, Information* info, const Vec3& vel
 #if DEDICATED && !defined(_MSC_VER)
         const float radii=bf2x87::store(liveRadii);
 #endif
+#if DEDICATED && !defined(_MSC_VER)
+        const float otherSpeed = bf2x87::store(otherMobile->getSpeedMagnitude()); // ELF 002B03A0
+#else
         const float otherSpeed = otherMobile->getSpeedMagnitude();
+#endif
 #if DEDICATED && !defined(_MSC_VER)
         const R along=tick_arithmetic::forward(toCentre,heading);
         const R reach=wide(distance)+wide(radii);

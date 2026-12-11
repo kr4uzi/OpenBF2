@@ -3,6 +3,7 @@
 // precision (getFiringDirection's impact time is `double time + float t`, 0x1C8134..0x1C8143).
 
 #include "Aimer.h"
+#include "../AIUtils/TickArithmetic.h"
 #include "../../../../Platform/X87Compat.h"
 
 // <iostream>'s ios_base::Init object is this TU's static initialisation and teardown (ELF
@@ -84,6 +85,10 @@ bool Aimer::setTargetData(const Vec3& relativePos, const Vec3& targetVelocity, c
     m_nSamples = 1;
     m_relativePos = relativePos;
     m_relativeDir = relativePos;
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 001C731C..001C7394: live unit test, stored zero test and live reciprocal.
+    tick_arithmetic::normal3(m_relativeDir);
+#else
     const float lengthSq = m_relativeDir.x * m_relativeDir.x + m_relativeDir.y * m_relativeDir.y
                          + m_relativeDir.z * m_relativeDir.z;
     if (std::fabs(lengthSq - 1.0f) >= 1.1920929e-07f)
@@ -98,6 +103,7 @@ bool Aimer::setTargetData(const Vec3& relativePos, const Vec3& targetVelocity, c
             m_relativeDir.x *= inv; m_relativeDir.y *= inv; m_relativeDir.z *= inv;
         }
     }
+#endif
     m_targetVelocity = targetVelocity;
     m_shooterVelocity = shooterVelocity;
     m_forward.x = 0.0f; m_forward.y = 0.0f; m_forward.z = 1.0f;
@@ -106,10 +112,14 @@ bool Aimer::setTargetData(const Vec3& relativePos, const Vec3& targetVelocity, c
     {
         // (0, 0, 1) rotated by the transform's upper 3x3 (row vector times matrix).
         const float* m = transform->m;
+#if DEDICATED && !defined(_MSC_VER)
+        m_forward=tick_arithmetic::transform(m_forward,m); // ELF 001C73FF..001C745A
+#else
         const float fx = m_forward.x, fy = m_forward.y, fz = m_forward.z;
         m_forward.x = fx * m[0] + fy * m[4] + fz * m[8];
         m_forward.y = fx * m[1] + fy * m[5] + fz * m[9];
         m_forward.z = fx * m[2] + fy * m[6] + fz * m[10];
+#endif
     }
     return true;
 }
@@ -169,6 +179,44 @@ bf2x87::AIExtendedReturn Aimer::getImpactTime(float distance, float speed)
 // an initial speed of 200 and quadratic (current |v|) above.
 void Aimer::getPredictedImpactPosition(Vec3 velocity, float time, Vec3& out) const
 {
+#if DEDICATED && !defined(_MSC_VER)
+    using namespace bf2x87;
+    // ELF 001C760E, SQRTF fallback 001C7965: compare the live root with zero and 200;
+    // only the timer result is stored before the integration loop.
+    const Real initialSpeed = rootFloat(add(add(mul(wide(velocity.x), wide(velocity.x)),
+        mul(wide(velocity.y), wide(velocity.y))), mul(wide(velocity.z), wide(velocity.z))));
+    out = {0.0f, 0.0f, 0.0f};
+    if (initialSpeed == wide(0)) return;
+    const bool quadratic = quietGreater(initialSpeed, wide(200));
+    float dt = timeStep();
+    while (quietGreater(wide(time), wide(0))) {
+        if (quietGreater(wide(dt), wide(time))) dt = time;
+        Vec3 loss = {0.0f, 0.0f, 0.0f};
+        if (m_drag != 0.0f) {
+            Real x = wide(velocity.x), y = wide(velocity.y), z = wide(velocity.z);
+            if (quadratic) {
+                // ELF 001C7736, SQRTF fallback 001C78B8: the root stays live.
+                const Real magnitude = rootFloat(add(add(mul(x, x), mul(y, y)), mul(z, z)));
+                x = mul(x, magnitude); y = mul(y, magnitude); z = mul(magnitude, z);
+            }
+            // 001C7794..001C779E: the complete drag increments spill to float.
+            loss = {store(mul(mul(x, wide(m_drag)), wide(dt))),
+                    store(mul(mul(y, wide(m_drag)), wide(dt))),
+                    store(mul(mul(z, wide(m_drag)), wide(dt)))};
+        }
+        // 001C77C0..001C788B: new velocity stays live for the trapezoid;
+        // scratch FSTS copies do not replace the registers used by the sums.
+        const Real zeroStep = mul(wide(0), wide(dt));
+        const Real nx = add(sub(wide(velocity.x), wide(loss.x)), zeroStep);
+        const Real ny = add(sub(wide(velocity.y), wide(loss.y)), mul(wide(m_gravity), wide(dt)));
+        const Real nz = add(sub(wide(velocity.z), wide(loss.z)), zeroStep);
+        out.x = store(add(mul(mul(add(wide(velocity.x), nx), wide(0.5f)), wide(dt)), wide(out.x)));
+        out.y = store(add(mul(mul(add(wide(velocity.y), ny), wide(0.5f)), wide(dt)), wide(out.y)));
+        out.z = store(add(mul(mul(add(wide(velocity.z), nz), wide(0.5f)), wide(dt)), wide(out.z)));
+        velocity = {store(nx), store(ny), store(nz)};
+        time = store(sub(wide(time), wide(dt))); // 001C788E..001C789E
+    }
+#else
     const float speed = length3(velocity.x, velocity.y, velocity.z);
     out.x = 0.0f; out.y = 0.0f; out.z = 0.0f;
     if (speed == 0.0f)
@@ -200,12 +248,36 @@ void Aimer::getPredictedImpactPosition(Vec3 velocity, float time, Vec3& out) con
         out.z = (velocity.z + nz) * 0.5f * dt + out.z;
         velocity.x = nx; velocity.y = ny; velocity.z = nz;
     }
+#endif
 }
 
 // ELF 0x1C7970. Drag-free ballistic elevation: the larger root of the trajectory equation.
 bool Aimer::getStaticFiringDirection(Vec3& direction, Vec3& target) const
 {
     target = m_relativePos;
+#if DEDICATED && !defined(_MSC_VER)
+    using namespace bf2x87;
+    const Real x=wide(m_relativePos.x),z=wide(m_relativePos.z);
+    const float horizontal=store(rootFloat(x*x+z*z)); // ELF 001C79E1; SQRTF fallback 001C7B66
+    const Real speedSquared=wide(m_speed)*wide(m_speed);
+    Real b=-wide(horizontal);
+    Real a=((wide(horizontal)*wide(horizontal))*-wide(m_gravity))/(speedSquared+speedSquared);
+    const Real discriminant=b*b-(a*wide(4))*(a+wide(m_relativePos.y));
+    if (wide(0)>discriminant) return false;
+    // ELF 001C7B19/001C7B21: coefficients spill only on the unordered root arm.
+    if (isNaN(discriminant)) { a=wide(store(a));b=wide(store(b)); }
+    const Real root=rootFloat(discriminant); // ELF 001C7A52; SQRTF fallback 001C7B2A
+    const float firstArgument=store((root-b)/(a+a));
+    const float secondArgument=store((-b-root)/(a+a)); // ELF 001C7A8D, across the first call
+    const float first=libAtanfStored(firstArgument); // ELF 001C7A90
+    const Real second=libAtanf(secondArgument); // ELF 001C7AA0
+    const float angle=store(second>wide(first) ? second : wide(first));
+    const Real quotient=libCosf(angle)/wide(horizontal); // ELF 001C7AB6
+    const float resultX=store(wide(m_relativePos.x)*quotient);
+    const float savedQuotient=store(quotient); // ELF 001C7ACC
+    const float resultY=libSinfStored(angle); // ELF 001C7AE0
+    direction={resultX,resultY,store(wide(savedQuotient)*wide(m_relativePos.z))};
+#else
     const float horizontal = std::sqrt(m_relativePos.x * m_relativePos.x + m_relativePos.z * m_relativePos.z);
     const float g = -m_gravity;
     const float speedSq = m_speed * m_speed;
@@ -215,27 +287,7 @@ bool Aimer::getStaticFiringDirection(Vec3& direction, Vec3& target) const
     if (disc < 0.0f)
         return false;
     const float root = std::sqrt(disc);
-    const float first =
-#if DEDICATED && !defined(_MSC_VER)
-bf2x87::libAtanfStored
-#else
-std::atan
-#endif
-((root - b) / (a + a));
-#if DEDICATED && !defined(_MSC_VER)
-    using namespace bf2x87;
-    // ELF 001C7AA0..001C7AB3: compare/select live, then spill the selected angle.
-    const Real second = libAtanf((-b - root) / (a + a));
-    const float angle = store(quietGreater(second, wide(first)) ? second : wide(first));
-    // ELF 001C7AB6..001C7ADA: quotient spills after the x product, before SINF.
-    const Real quotient = div(libCosf(angle), wide(horizontal));
-    const float x = store(mul(wide(m_relativePos.x), quotient));
-    const float savedQuotient = store(quotient);
-    const float s = libSinfStored(angle);
-    direction.x = x;
-    direction.y = s;
-    direction.z = store(mul(wide(savedQuotient), wide(m_relativePos.z)));
-#else
+    const float first = std::atan((root - b) / (a + a));
     float angle = std::atan((-b - root) / (a + a));
     if (angle <= first)
         angle = first;
@@ -251,6 +303,23 @@ std::atan
 // ELF 0x1C7B80.
 bool Aimer::getTurnPointForGrenade(const Vec3& direction, Vec3& point, float& time) const
 {
+#if DEDICATED && !defined(_MSC_VER)
+    using namespace bf2x87;
+    // ELF 001C7BA2..001C7C32: JAE refuses only ordered non-positive elevation.
+    const Real up=wide(direction.y);
+    if (quietGreaterEqual(wide(0),up))
+        return false;
+    const Real upward=up*wide(m_speed);
+    const Real t=upward/-wide(m_gravity);
+    time=store(t); // 001C7BD7 does not pop the live quotient.
+    const Real y=(upward*wide(.5f))*t;
+    const Real x=wide(direction.x)*t,z=wide(direction.z)*t;
+    const Real speed=wide(m_speed); // 001C7C03 reloads after the time publication.
+    point.x=store(x*speed);
+    point.z=store(z*speed);
+    point.y=store(y);
+    return true;
+#else
     const float up = direction.y;
     if (up > 0.0f)
     {
@@ -261,6 +330,7 @@ bool Aimer::getTurnPointForGrenade(const Vec3& direction, Vec3& point, float& ti
         point.y = up * m_speed * 0.5f * t;
     }
     return up > 0.0f;
+#endif
 }
 
 // ELF 0x1C7C40. `accuracy` sets the iteration count (accuracy * 8 + 2); `highArc` starts from
@@ -274,8 +344,7 @@ bool Aimer::getFiringDirection(double time, float accuracy, bool highArc, Vec3& 
     // ELF 0x1C7C40..0x1C8766, compared instruction by instruction. Every value the
     // image keeps on the x87 stack stays wide here; float and double stores are
     // where the image stores. getImpactTime (0x1C74C0) returns its loop value in
-    // ST0, which 001C808D/001C809F compare before the float store; its float
-    // return here is that function's own open row.
+    // ST0, which 001C808D/001C809F compare before the float store.
     using namespace bf2x87;
     const Real one = wide(1.0f);
     const bool noSpeed = m_speed == 0.0f;                        // 001C7C92 FUCOMPI
@@ -316,7 +385,7 @@ bool Aimer::getFiringDirection(double time, float accuracy, bool highArc, Vec3& 
     else if (!noSpeed && m_angle != 666.0f)
         angle = m_angle;
     else
-        angle = libAtan2fStored(height, horizontal);
+        angle = libAtan2fStored(height, horizontal); // ELF 001C870D
     {
         // 001C7E37..001C7E6A: zero and unordered steps have sign zero; the floor 0.0001
         // replaces only an ordered smaller magnitude.
@@ -366,11 +435,11 @@ bool Aimer::getFiringDirection(double time, float accuracy, bool highArc, Vec3& 
         }
         // 001C7FF9..001C806C: cosine's speed product spills before the velocity
         // projection; sine's product stays live through the addition.
-        float speedProjection = store(mul(libCosf(angle), wide(m_speed)));
+        float speedProjection = store(mul(libCosf(angle), wide(m_speed))); // ELF 001C7FF9
         float horizontalSpeed = store(add(add(add(mul(wide(m_shooterVelocity.y), wide(hy)),
             mul(wide(m_shooterVelocity.x), wide(hx))), mul(wide(m_shooterVelocity.z), wide(hz))),
             wide(speedProjection)));
-        float verticalSpeed = store(add(mul(libSinf(angle), wide(m_speed)), wide(m_shooterVelocity.y)));
+        float verticalSpeed = store(add(mul(libSinf(angle), wide(m_speed)), wide(m_shooterVelocity.y))); // ELF 001C8049
         if (horizontalSpeed <= 0.1f)                              // 001C805B..001C8072
             return false;
         // 001C8085..001C808B: the stored horizontal over the stored speed, live.
@@ -379,13 +448,13 @@ bool Aimer::getFiringDirection(double time, float accuracy, bool highArc, Vec3& 
         if (quietGreater(t, wide(60.0f)))
         {
             // 001C8520..001C8609.
-            angle = libAtan2fStored(height, horizontal);
+            angle = libAtan2fStored(height, horizontal); // ELF 001C8537
             m_angle = angle;
-            speedProjection = store(mul(libCosf(angle), wide(m_speed)));
+            speedProjection = store(mul(libCosf(angle), wide(m_speed))); // ELF 001C854E
             horizontalSpeed = store(add(add(add(mul(wide(m_shooterVelocity.y), wide(hy)),
                 mul(wide(m_shooterVelocity.x), wide(hx))), mul(wide(m_shooterVelocity.z), wide(hz))),
                 wide(speedProjection)));
-            verticalSpeed = store(add(mul(libSinf(angle), wide(m_speed)), wide(m_shooterVelocity.y)));
+            verticalSpeed = store(add(mul(libSinf(angle), wide(m_speed)), wide(m_shooterVelocity.y))); // ELF 001C859E
             getPredictedTargetPosition(storeDouble(add(wide(time), wide(firstEstimate))), target);
             horizontalWide = rootFloat(add(mul(wide(target.x), wide(target.x)), mul(wide(target.z), wide(target.z))));
             horizontal = store(horizontalWide);
@@ -471,10 +540,10 @@ bool Aimer::getFiringDirection(double time, float accuracy, bool highArc, Vec3& 
     // 001C8349..001C8409: the cosine quotient spills after the x product; z multiplies
     // the float quotient. The squared length takes the live sine and the unrounded z
     // product; root and reciprocal stay wide.
-    const Real quotient = div(libCosf(angle), wide(horizontal));
+    const Real quotient = div(libCosf(angle), wide(horizontal)); // ELF 001C8352
     const float storedQuotient = store(quotient);
     const float directionX = store(mul(wide(target.x), quotient));
-    const Real sine = libSinf(angle);
+    const Real sine = libSinf(angle); // ELF 001C837E
     const Real directionZ = mul(wide(storedQuotient), wide(target.z));
     direction.x = directionX;
     direction.y = store(sine);
@@ -573,7 +642,7 @@ haveAngle:
         float verticalSpeed = std::sin(angle) * m_speed + m_shooterVelocity.y;
         if (horizontalSpeed <= 0.1f)
             return false;
-        float t = drag != 0.0f ? getImpactTime(horizontal, horizontalSpeed) : horizontal / horizontalSpeed;
+        float t = drag != 0.0f ? static_cast<float>(getImpactTime(horizontal, horizontalSpeed)) : horizontal / horizontalSpeed;
         if (t > 60.0f)
         {
             angle = std::atan2(height, horizontal);
@@ -583,7 +652,7 @@ haveAngle:
             verticalSpeed = std::sin(angle) * m_speed + m_shooterVelocity.y;
             getPredictedTargetPosition(time + firstEstimate, target);
             const float h = std::sqrt(target.z * target.z + target.x * target.x);
-            t = drag != 0.0f ? getImpactTime(h, horizontalSpeed) : h / horizontalSpeed;
+            t = drag != 0.0f ? static_cast<float>(getImpactTime(h, horizontalSpeed)) : h / horizontalSpeed;
         }
         if (t > 100.0f)
             return false;
@@ -675,6 +744,20 @@ haveAngle:
 void Aimer::getPredictedTargetPosition(double time, Vec3& out) const
 {
     static float grenadeExplosionTime = 2.8f;   // ELF 0x4B7728 (.data)
+#if DEDICATED && !defined(_MSC_VER)
+    using namespace bf2x87;
+    const Real elapsed=wide(time)-wide(m_time);
+    const float dt=store(m_grenade ? wide(grenadeExplosionTime) : elapsed);
+    const Real x=wide(m_relativePos.x)+wide(m_targetVelocity.x)*wide(dt);
+    out={store(x),store(wide(m_relativePos.y)+wide(m_targetVelocity.y)*wide(dt)),
+         store(wide(dt)*wide(m_targetVelocity.z)+wide(m_relativePos.z))};
+    if (m_grenade && !m_flag69) {
+        // ELF 001C87E9 does not pop X; Y and Z reload the published float lanes.
+        out.x=store(x-wide(m_relativePos.x)*wide(.1f));
+        out.y=store(wide(out.y)-wide(m_relativePos.y)*wide(.1f));
+        out.z=store(wide(out.z)-wide(m_relativePos.z)*wide(.1f));
+    }
+#else
     float dt = static_cast<float>(time - m_time);
     if (m_grenade)
         dt = grenadeExplosionTime;
@@ -687,6 +770,7 @@ void Aimer::getPredictedTargetPosition(double time, Vec3& out) const
         out.y -= m_relativePos.y * 0.1f;
         out.z -= m_relativePos.z * 0.1f;
     }
+#endif
 }
 
 // ELF 0x1C8850.
@@ -695,9 +779,17 @@ bool Aimer::getImpactPosition(Vec3& out, const Vec3& direction, float time) cons
     if (time > 100.0f)     // 0x1C887A jbe: a NaN time integrates and returns true (0x1C88ED)
         return false;
     Vec3 velocity;
+#if DEDICATED && !defined(_MSC_VER)
+    // ELF 001C8890..001C88DA: each product stays live through the velocity add.
+    using namespace bf2x87;
+    velocity.x = store(add(mul(wide(direction.x), wide(m_speed)), wide(m_shooterVelocity.x)));
+    velocity.y = store(add(mul(wide(direction.y), wide(m_speed)), wide(m_shooterVelocity.y)));
+    velocity.z = store(add(mul(wide(m_speed), wide(direction.z)), wide(m_shooterVelocity.z)));
+#else
     velocity.x = direction.x * m_speed + m_shooterVelocity.x;
     velocity.y = direction.y * m_speed + m_shooterVelocity.y;
     velocity.z = m_speed * direction.z + m_shooterVelocity.z;
+#endif
     getPredictedImpactPosition(velocity, time, out);
     return true;
 }

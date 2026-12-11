@@ -1,6 +1,7 @@
 // [TEMP] [CHOSEN, not recovered] Real AI objects with the decision fixture's registry setup.
 // Each scenario owns a child process; game startup and image-global teardown are excluded.
 #include "../../BF2/AI/AIDLL/AI/AIBot/BotMemory.h"
+#include "../ai_numeric_equal.h"
 #include "../../BF2/AI/AIDLL/AI/AIBotBehaviour/BotBehaviour.h"
 #include "../../BF2/AI/AIDLL/AI/AIBotBehaviour/UrgeCurve.h"
 #include "../../BF2/AI/AIDLL/AI/AIKnowledge/IPIMobileReal.h"
@@ -74,7 +75,7 @@ static void run(unsigned block)
 #if defined(__x86_64__)
         __asm__ volatile("flds %1; fmuls %2; fadds %3; fstpt %0"
             :"=m"(expected):"m"(slope),"m"(x),"m"(offset):"st");
-        require(memory.modifyBehaviourUrgency(&behaviour,3)==expected);
+        require(ai_fixture::sameNumber(memory.modifyBehaviourUrgency(&behaviour,3),expected));
         require(expected!=static_cast<float>(expected));
 #endif
         memory.m_int0=-1;require(memory.modifyBehaviourUrgency(&behaviour,3)==1);
@@ -88,7 +89,7 @@ static void run(unsigned block)
         // ELF 00313984..00313995: position.y minus the exact grid-height return.
         __asm__ volatile("flds %1; fsubs %2; fstpt %0"
             :"=m"(expected):"m"(position.y),"m"(ground):"st");
-        require(map.getAltitude(position)==expected);
+        require(ai_fixture::sameNumber(map.getAltitude(position),expected));
         require(expected!=static_cast<float>(expected));
 #endif
         require(map.getGroundHeight(1.5f,.5f)==17 && map.getGroundHeight(.5f,1.5f)==31);
@@ -100,7 +101,7 @@ static void run(unsigned block)
         __asm__ volatile("flds %1; fmul %%st(0); flds %1; fmul %%st(0); faddp; "
             "flds %1; fmul %%st(0); faddp; fsqrt; fstpt %0"
             :"=m"(expected):"m"(one):"st","st(1)");
-        require(base->getSpeedMagnitude()==expected && expected!=static_cast<float>(expected));
+        require(ai_fixture::sameNumber(base->getSpeedMagnitude(),expected) && expected!=static_cast<float>(expected));
 #endif
         // ELF 002EF897..002EF8A3: exactly one timer read and the double argument dispatch.
         mobile.IPIMobileReal::setTime();require(mobile.calls==1 && mobile.time==7 && timer.reads==1);

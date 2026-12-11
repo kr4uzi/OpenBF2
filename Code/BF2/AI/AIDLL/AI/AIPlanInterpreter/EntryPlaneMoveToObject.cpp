@@ -85,16 +85,16 @@ bool EntryPlaneMoveToObject::execute(BotScript* script, Bot* bot, bool& ok, bool
         if (targetMobile)
         {
             // ELF 002C2EC7/002C2ECD: both live values spill across the callback.
-            range = wide(static_cast<float>(range));
-            distanceSquared = wide(static_cast<float>(distanceSquared));
+            range = wide(bf2x87::store(range));
+            distanceSquared = wide(bf2x87::store(distanceSquared));
             targetSpeed = wide(targetMobile->getSpeedMagnitude());
         }
         else
             targetSpeed = wide(moveTo->m_maxArriveSpeed);
         if (range * range >= distanceSquared)
-            updateLinear(static_cast<float>(targetSpeed), speed, moveTo->m_int40[0], throttle, -1.0f, 1.0f, 1.0f);
+            updateLinear(bf2x87::store(targetSpeed), speed, moveTo->m_int40[0], throttle, -1.0f, 1.0f, 1.0f);
         else if ((range + range) * (range + range) >= distanceSquared)
-            updateLinear(static_cast<float>((distanceSquared * targetSpeed) / range), speed,
+            updateLinear(bf2x87::store((distanceSquared * targetSpeed) / range), speed,
                          moveTo->m_int40[0], throttle, -1.0f, 1.0f, 1.0f);
         else
             throttle = 1.0f;

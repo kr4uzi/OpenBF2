@@ -1,4 +1,4 @@
-// EntryBoatMoveToDirection (split out of BAPEntries.cpp by S0, bodies unchanged).
+// Boat movement plan entry.
 
 // static init: ELF 0x2B31E0 (__tcf_0 0x2B3240, _GLOBAL__I 0x2B3270): <iostream>'s Init object only.
 #include <iostream>
@@ -72,7 +72,11 @@ bool EntryBoatMoveToDirection::execute(BotScript* script, Bot* bot, bool& ok, bo
     const Mat4 transformation = info->getTransformation();
     const Vec3 forward = {transformation.m[8], transformation.m[9], transformation.m[10]};
     const Vec3 position3 = info->getPosition();
+#if DEDICATED && !defined(_MSC_VER)
+    const float magnitude = bf2x87::store(info->getMobile()->getSpeedMagnitude()); // ELF 002B2A19
+#else
     const float magnitude = info->getMobile()->getSpeedMagnitude();
+#endif
     const Vec3& speed = info->getMobile()->getSpeed();
 #if DEDICATED && !defined(_MSC_VER)
     const R speedDot=tick_arithmetic::forward(speed,forward);
@@ -139,7 +143,7 @@ bool EntryBoatMoveToDirection::execute(BotScript* script, Bot* bot, bool& ok, bo
     {
 #if DEDICATED && !defined(_MSC_VER)
         const float argument=bf2x87::store(tick_arithmetic::clamp(tick_arithmetic::dot2(direction,normal)));
-        R angle=bf2x87::libAcosf(argument)-wide(1.5707964f);
+        R angle=bf2x87::libAcosf(argument)-wide(1.5707964f); // ELF 002B2D97
         if (wide(0)>tick_arithmetic::dot2(direction,facing))
             angle=wide(tick_arithmetic::sign(angle))*wide(3.1415927f)-angle;
         targetAngle=bf2x87::store(angle);
@@ -164,7 +168,7 @@ bool EntryBoatMoveToDirection::execute(BotScript* script, Bot* bot, bool& ok, bo
 #if DEDICATED && !defined(_MSC_VER)
     const Vec2 previous={moveTo->m_state68.y,moveTo->m_state68.z};
     const float previousArgument=bf2x87::store(tick_arithmetic::clamp(tick_arithmetic::dot2(normal,previous)));
-    updateAngle(targetAngle,bf2x87::store(bf2x87::libAcosf(previousArgument)-wide(1.5707964f)),
+    updateAngle(targetAngle,bf2x87::store(bf2x87::libAcosf(previousArgument)-wide(1.5707964f)), // ELF 002B2F57
                 turnInput,1,1,1.5f);
 #else
     const float previousDot = normal.x * moveTo->m_state68.y + normal.y * moveTo->m_state68.z;

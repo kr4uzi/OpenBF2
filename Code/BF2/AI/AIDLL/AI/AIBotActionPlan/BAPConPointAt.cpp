@@ -19,7 +19,7 @@ namespace ai {
 BAPConPointAt::BAPConPointAt(unsigned int object, Vec3& offset, float angle)
     : m_object(object), m_cosAngle(
 #if DEDICATED && !defined(_MSC_VER)
-bf2x87::libCosfStored
+bf2x87::libCosfStored // ELF 001E8A74 / 001E8AE4
 #else
 std::cos
 #endif

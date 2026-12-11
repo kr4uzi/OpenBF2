@@ -1344,6 +1344,7 @@ equal to the original library. Addresses identify calls in the ia-32 images.
 | --- | --- | --- |
 | Live powf (10) | `081C24A2`, `0827D769`, `0827D94D`, `0829F549`, `083AE520`, `083AE5CB` | `001C976E`, `001C982A`, `0020BADC`, `00329C9B` |
 | Live expf (2) | `081E3F0F` | `002CEC71` |
+| Live acosf (58) | `08169239`, `0816D938`, `081A7ECD`, `081CB434`, `0828D0AF`, `0828D3C1`, `082A2142`, `08350046`, `083FB6E6`, `083FB79C`, `0840C1C9`, `08430FA1`, `08600E70` | `001BD300`, `001BD3F0`, `001EC07F`, `001EC84E`, `002B2D97`, `002B2F57`, `002B5D7E`, `002B5DFC`, `002B8F13`, `002B8F7C`, `002BA929`, `002BB857`, `002BD7AC`, `002BE5AD`, `002C05D1`, `002C064F`, `002C1A0B`, `002C1A8A`, `002C1ACE`, `002C1B3C`, `002C1FE9`, `002C20AB`, `002C2385`, `002C25CA`, `002C4B31`, `002C4E47`, `002C62CD`, `002C8228`, `002CCFFF`, `002CD06E`, `002CFCA7`, `002CFD10`, `002CFEA6`, `002CFF55`, `002D02EC`, `002F675A`, `002F78E9`, `002F7945`, `002F79A7`, `002FE197`, `0036C4F3`, `0036C5D6`, `00396333`, `003965C3`, `003E56A8` |
 | Double result stored as double (6, including a conditional sine spill and a live return its sole caller stores at `0835B259`) | cos `080C79A0`, `0835A2E4`; acos `08359A7A`, `08359CBA`, `0835A9EB`; sin `0835A2F2` | — |
 | powf, and expf inside the complex power, stored as float before arithmetic (9 inventory rows) | powf `08127965`, `083AE4E4`, `083AE5E0`, `083AF5F7`; expf `083AF57A` | powf `001C971A`, `001C983B`, `001CABE6`; expf `001CAB5C` |
 

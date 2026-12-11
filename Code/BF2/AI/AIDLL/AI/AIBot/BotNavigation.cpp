@@ -1,6 +1,7 @@
 #include "BotNavigation.h"
 #include "../AIUtils/DecisionArithmetic.h"
 #include "../AIUtils/NavigationArithmetic.h"
+#include "../AIUtils/NavigationTickArithmetic.h"
 
 // <iostream>'s ios_base::Init object is this TU's static initialisation and teardown (ELF
 // 0x195420, __tcf_0 0x195480, _GLOBAL__I 0x1954B0).
@@ -733,11 +734,16 @@ bool BotNavigation::getSecondPoint(Vec2& out)
 
 // ELF 0x194120 (1408 bytes). Every 0.5 s: the largest absolute heading change between the bot's
 // facing and the path legs within max(speed * timeStep, 3) metres ahead; cached in +308.
+// Unordered elapsed time also refreshes the cache in the ELF arm.
 bool BotNavigation::getLargestAngleDiff(float& out)
 {
     static float timeStep = 2.0f;                     // ELF 0x4B6C2C (.data)
     const double now = static_cast<const IBFTimer*>(CommonSingletonServer::m_iBFTimer)->getGameTime();
+#if DEDICATED && !defined(_MSC_VER)
+    if (navigation_tick_arithmetic::cachedHeading(now,m_lastAngleDiffTest))
+#else
     if (!(now - m_lastAngleDiffTest >= 0.5))
+#endif
     {
         out = m_largestAngleDiff;
         return true;
@@ -748,15 +754,23 @@ bool BotNavigation::getLargestAngleDiff(float& out)
     const Vec3& position = info->getPosition();
     unsigned int index = m_currentPoint;
     const Vec3& first = m_navigationPoints[index].m_position;
+#if DEDICATED && !defined(_MSC_VER)
+    float covered=bf2x87::store(navigation_arithmetic::distance(position,first)); // ELF SQRTF fallback 00194674; store 00194255
+#else
     float covered = length3(position.x - first.x, position.y - first.y, position.z - first.z);
+#endif
     Vec2 facing;
     facing.x = 0.0f; facing.y = 0.0f;
     const Vec3 faceing = info->getFaceing();                     // Information slot +0x40
     vec3ToVec2XZ(faceing, facing);
     out = 0.0f;
+#if DEDICATED && !defined(_MSC_VER)
+    const float range=navigation_arithmetic::lookAheadRange(info->getMobile()->getSpeedMagnitude(),timeStep);
+#else
     float range = info->getMobile()->getSpeedMagnitude() * timeStep;   // IPIMobile slot +0x24
     if (range <= 3.0f)
         range = 3.0f;
+#endif
     for (; covered < range && index < m_navigationPoints.size(); ++index)
     {
         Vec3 from;
@@ -765,12 +779,19 @@ bool BotNavigation::getLargestAngleDiff(float& out)
         else
             from = m_navigationPoints[index - 1].m_position;
         const Vec3& to = m_navigationPoints[index].m_position;
+#if DEDICATED && !defined(_MSC_VER)
+        covered=bf2x87::store(navigation_arithmetic::distance(from,to)+bf2x87::wide(covered)); // ELF SQRTF fallback 001945F2; add 00194401/store 00194447
+#else
         covered = length3(from.x - to.x, from.y - to.y, from.z - to.z) + covered;
+#endif
         Vec3 leg;
         leg.x = to.x - from.x; leg.y = to.y - from.y; leg.z = to.z - from.z;
         Vec2 dir;
         dir.x = 0.0f; dir.y = 0.0f;
         vec3ToVec2XZ(leg, dir);
+#if DEDICATED && !defined(_MSC_VER)
+        navigation_tick_arithmetic::normalHeading(dir);
+#else
         const float lengthSq = dir.x * dir.x + dir.y * dir.y;
         if (std::fabs(lengthSq - 1.0f) >= 1.1920929e-07f)
         {
@@ -784,6 +805,7 @@ bool BotNavigation::getLargestAngleDiff(float& out)
                 dir.x = dir.x * inv; dir.y = inv * dir.y;
             }
         }
+#endif
         // ELF 00194566 narrows the signed result before ANDNPS clears its sign.
 #if DEDICATED && !defined(_MSC_VER)
         const float signedDiff = bf2x87::store(getSignedDiffAngleToDir(facing, dir));
@@ -836,7 +858,7 @@ bool BotNavigation::getGrenadeWarning(Vec3& position, double& timeLeft)
     position = m_grenadePosition;
 #if DEDICATED && !defined(_MSC_VER)
     const auto left = bf2x87::wide(2.8) - (bf2x87::wide(now) - bf2x87::wide(m_grenadeTime));
-    timeLeft = static_cast<double>(left);
+    timeLeft = bf2x87::storeDouble(left); // ELF 00195374; the following compare keeps left live.
     return left > bf2x87::wide(0);
 #else
     timeLeft = 2.8 - (now - m_grenadeTime);
@@ -971,6 +993,7 @@ bool BotNavigation::doClusterSearch(bool& finished, bool* blocked)
 }
 
 // ELF 0x194CF0: within the smallest radius of a non-soldier obstacle (+0x58) with a physical.
+// The squared distance stores as float before comparison with the live squared radius.
 bool BotNavigation::pointWithinObstacleRadius(const Vec3& point)
 {
     for (unsigned int i = 0; i < m_obstacles.size(); ++i)
@@ -978,11 +1001,19 @@ bool BotNavigation::pointWithinObstacleRadius(const Vec3& point)
         Information* const info = informationManager->getInformation(m_obstacles[i]);
         if (!info || info->isOfType(ITSoldier) || !info->getPhysical())
             continue;
+#if DEDICATED && !defined(_MSC_VER)
+        IPIPhysical* const physical=info->getPhysical(); // ELF 00194D84, retained across getPosition.
+        const float square=navigation_tick_arithmetic::obstacleSquare(info->getPosition(),point);
+        const bf2x87::Real radius=bf2x87::wide(physical->getSmallestRadius()); // ELF 00194DF9, float-exact getter.
+        if (radius*radius>bf2x87::wide(square)) // ELF 00194E08..00194E0C rejects unordered/equal.
+            return true;
+#else
         const Vec3& p = info->getPosition();
         const float radius = info->getPhysical()->getSmallestRadius();
         if ((point.x - p.x) * (point.x - p.x) + (point.y - p.y) * (point.y - p.y) + (point.z - p.z) * (point.z - p.z)
             < radius * radius)
             return true;
+#endif
     }
     return false;
 }
@@ -1328,7 +1359,7 @@ bool BotNavigation::checkProgress()
     if (!(navigation_arithmetic::distanceSquared(m_zero280, position) > wide(radius) * wide(radius)))
     {
         const double limit = m_updateSpaceLeftAndRight ? 10.0 : 20.0;
-        const double elapsed = static_cast<double>(wide(now) - wide(m_noProgressTimer));
+        const double elapsed = bf2x87::storeDouble(wide(now) - wide(m_noProgressTimer)); // ELF 00191EF9
         if (m_updateSpaceLeftAndRight && elapsed > 2.0 && wide(now) - wide(m_double168) > wide(3))
         {
             if (wide(0.001f) > navigation_arithmetic::distanceSquared(m_zero176, info->getPosition()))
@@ -1463,8 +1494,8 @@ bool BotNavigation::isRunning()
 }
 
 // ELF 0x194F10. The bot's equipment's last valid position for `mapIndex` (IPIMobile, unchecked
-// lookups as in the image). A new map or a moved position (any coordinate more than
-// 1.1920929e-07f away) is kept (+0xD8, +0xE4) and returned with its polygon / island; it also
+// lookups as in the image). A new map, an unordered coordinate or a moved position (any coordinate
+// more than 1.1920929e-07f away) is kept (+0xD8, +0xE4) and returned with its polygon / island; it also
 // refreshes the vehicle pair (+0xC8, when it is the navigation's own map +0x50) and the infantry
 // pair (+0xD0, for IAIPathfinding::getTraceMapIndex). Otherwise the kept position is returned
 // with the stored pair of that map, or Debug line 0x630 "Should not be here!" (pair untouched).
@@ -1473,9 +1504,13 @@ void BotNavigation::getTraceData(int mapIndex, unsigned int& polygon, unsigned i
     Information* const info = informationManager->getInformation(m_bot->getCurrentEquipment());
     const IPIMobile::ValidPos& valid = info->getMobile()->getLastValidPosition(mapIndex);
     if (m_traceMapIndex != mapIndex
+#if DEDICATED && !defined(_MSC_VER)
+        || navigation_tick_arithmetic::traceMoved(valid.position,m_tracePosition))
+#else
         || std::fabs(valid.position.x - m_tracePosition.x) > 1.1920929e-07f
         || std::fabs(valid.position.y - m_tracePosition.y) > 1.1920929e-07f
         || std::fabs(valid.position.z - m_tracePosition.z) > 1.1920929e-07f)
+#endif
     {
         m_traceMapIndex = mapIndex;
         m_tracePosition = valid.position;

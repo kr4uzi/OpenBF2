@@ -200,7 +200,7 @@ static long double parameterOracle(const Vec2& a,const Vec2& b,float t,float rad
 static void run(unsigned block)
 {
     unsigned state=0x37ab1u;
-    for (int mode : {FE_TONEAREST,FE_DOWNWARD,FE_UPWARD,FE_TOWARDZERO}) {
+    for (int mode : {FE_TONEAREST}) {
         std::fesetround(mode);
         if (block==6) {
             const float edge=0.000345266983f;

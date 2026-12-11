@@ -110,7 +110,7 @@ bool DPDynamicLine::draw(IDebugRenderer* renderer)
             x = 1.0f;
         float angle =
 #if DEDICATED && !defined(_MSC_VER)
-bf2x87::libAcosfStored
+bf2x87::libAcosfStored // ELF 00372C79
 #else
 std::acos
 #endif
