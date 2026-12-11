@@ -80,6 +80,7 @@ TurnableRemoteControlledObject::TurnableRemoteControlledObject(const TurnableRem
 {
 }
 
+// BF2.exe 0x00600EC0; dedicated PE 0x005A02C0; ELF D0 0x081CAF10.
 TurnableRemoteControlledObject::~TurnableRemoteControlledObject() {}                 // ~RemoteControlledObject
 
 // The quartet on the +0x150 count - 0x81CC620 / 0x81CC650 / 0x81CC670 / 0x81CC6C0.

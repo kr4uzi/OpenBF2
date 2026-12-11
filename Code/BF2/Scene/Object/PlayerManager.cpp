@@ -64,6 +64,7 @@ PlayerManager::PlayerManager()
 
 // Clears player-list and name-index nodes without deleting or releasing their borrowed players.
 // Then deletes and nulls the persistent-explosion manager before member-container destruction.
+// BF2.exe 0x004D9220; bf2_w32ded.exe 0x00451490.
 PlayerManager::~PlayerManager()
 {
     m_players.clear();
@@ -511,6 +512,7 @@ void PlayerManager::removePlayerId(int id)
 
 // ELF 0x83023D0 / PE 0x450A80. Remove only the first matching list node, then the supplied ID.
 // A later failure does not roll back the list/map removals. The name hash and active player stay.
+// BF2.exe 0x004D8560; dedicated PE 0x00450A80.
 bool PlayerManager::deactivatePlayer(int id)
 {
     IPlayer* player = getPlayerFromId(id);

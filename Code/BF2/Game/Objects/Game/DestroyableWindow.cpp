@@ -73,10 +73,13 @@ void DestroyableWindow::setIsBroken(bool broken)
                 }
 #endif
                 if (box->m_derivedDataDirty) const_cast<LocalBoundingBox*>(box)->calcRadius();
-                const Vec3 centre = box->m_centre;
+                Vec3 centre = box->m_centre;
                 const Mat4& absolute = getAbsoluteTransformation();
 #if DEDICATED && !defined(_MSC_VER)
                 const Vec3 position=window_effect_arithmetic::centre(absolute,centre);
+#elif !DEDICATED
+                absolute.transformPoint(centre); // BF2.exe 0x005F25F0 calls 0x00505E3D
+                const Vec3 position = centre;
 #else
                 const Vec3 position = {
                     absolute.m[0] * centre.x + absolute.m[4] * centre.y + absolute.m[8] * centre.z + absolute.m[12],
@@ -122,6 +125,7 @@ bool DestroyableWindow::handleCollision(IObject* other, const Vec3& a, const Vec
     return SimpleObject::handleCollision(other, a, b, c, first, second, firstFace, secondFace);
 }
 
+// BF2.exe 0x005F2820; bf2_w32ded.exe 0x005905B0.
 DestroyableWindowTemplate::DestroyableWindowTemplate() : _dword168(0), _dword16C(1)
 {
     m_refCount = 1;

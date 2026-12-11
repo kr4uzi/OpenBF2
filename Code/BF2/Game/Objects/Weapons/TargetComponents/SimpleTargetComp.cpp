@@ -25,6 +25,7 @@ SimpleTargetComp::SimpleTargetComp(SimpleTargetCompTemplate* objectTemplate)
 {
 }
 
+// BF2.exe 0x0060E870; dedicated PE 0x005AD980; ELF D0 0x082771B0.
 SimpleTargetComp::~SimpleTargetComp()
 {
 }

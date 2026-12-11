@@ -5,6 +5,10 @@
 #include "../../../Physics/StateHistoryArithmetic.h"
 #include "../../../Physics/ObjectNetworkArithmetic.h"
 
+// Range-width shifts reproduce x86 SHL r32,CL (count modulo 32). At 32 the
+// mask is zero; bounds above 0x7FFFFFFF keep looping as in the PEs
+// (BF2.exe 0x4F9A26..0x4F9A35; dedicated PE 0x471E46..0x471E55).
+
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -300,6 +304,7 @@ void GenericProjectileNetworkable::setGhostActive(bool active)
     m_ghostActive = active;                          // +0x0C
 }
 
+// BF2.exe 0x0054D4B0; dedicated PE 0x004D9EF0; ELF 0x0823AB00.
 unsigned int GenericProjectileNetworkable::getMinimumBitSize() const
 {
     return 20;
@@ -563,7 +568,7 @@ bool GenericProjectileNetworkable::getNetUpdate(io::BitStream& stream, io::BaseL
             {
                 do
                     ++bits;
-                while (range + 1 > (1u << bits) - 1);
+                while (range + 1 > (1u << (bits & 31u)) - 1);
             }
 #endif
 #if DEDICATED && !defined(_MSC_VER)
@@ -702,7 +707,7 @@ void GenericProjectileNetworkable::setNetUpdate(io::BitStream& stream, float upd
         {
             do
                 ++bits;
-            while (static_cast<unsigned int>(range) + 1 > (1u << bits) - 1);
+            while (static_cast<unsigned int>(range) + 1 > (1u << (bits & 31u)) - 1);
         }
 #endif
         unsigned int raw = 0;

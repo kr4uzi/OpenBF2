@@ -917,6 +917,7 @@ void BFObjectEnvironment::pickRandomSensePosition(Vec3& position, Vec3& localPos
 // soldier (object with an IObject, IAIObject +0xA4 isOfType(ITSoldier), template implementing
 // CID_SoldierTemplate) the first camera of Soldier::getCameras (the map's leftmost entry, unchecked)
 // as an IObject: its absolute position and its relative position. `part` is neither read nor written.
+// BF2.exe 0x0081A5C0, folded with getSoldierSensePosition (table 947C88/947C8C).
 bool BFObjectEnvironment::pickSoldierRandomSensePosition(Vec3& position, Vec3& localPosition, IAIObject* object, unsigned int& part)
 {
     if (!object->getObject() || !object || !object->isOfType(ITSoldier))                 // +0x20, +0xA4
@@ -937,6 +938,7 @@ bool BFObjectEnvironment::pickSoldierRandomSensePosition(Vec3& position, Vec3& l
 }
 
 // bf2 0x8403100 (listing; Hex-Rays cross-check). See pickSoldierRandomSensePosition; `part` unused.
+// BF2.exe 0x0081A5C0, folded with pickSoldierRandomSensePosition.
 bool BFObjectEnvironment::getSoldierSensePosition(Vec3& position, Vec3& localPosition, IAIObject* object, unsigned int part)
 {
     if (!object->getObject() || !object || !object->isOfType(ITSoldier))                 // +0x20, +0xA4
@@ -1471,6 +1473,7 @@ void BFObjectEnvironment::createBoundingBoxFromLocalCoordinates(const Vec3& min,
 }
 
 // ELF 0x8407300.
+// BF2.exe 0x0081DA70; bf2_w32ded.exe 0x007462A0.
 void BFObjectEnvironment::createBoundingBoxFromWorldCoordinates(const Vec3& min, const Vec3& max, Mesh& mesh) const
 {
     mesh.vertices.reserve(8);

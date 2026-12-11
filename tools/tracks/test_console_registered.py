@@ -27,6 +27,54 @@ class RegisteredSets(unittest.TestCase):
         actual = dict(zip(r.FIELDS, ('sound', 'sound', 'test', '2', '17', '0', '0', '0', '0', '')))
         self.assertFalse(r.compare([original, inherited], [actual, dict(actual, member='other')])[1])
 
+    def test_only_first_object_character_is_lowercased(self):
+        original = dict(tu='Fixture.cpp', console_name='Sound.test', original_access='2',
+                        original_category='17', source_list_tag='sound', list_evidence='list 0x100 insert 0x200',
+                        binary_shape='dynamic=0; kind=0; min=0; max=0')
+        actual = dict(zip(r.FIELDS, ('sound', 'sound', 'test', '2', '17', '0', '0', '0', '0', '')))
+        self.assertFalse(r.compare([original], [actual])[1])
+        self.assertTrue(r.compare([original], [dict(actual, object='sOUND')])[1])
+        self.assertTrue(r.compare([original], [dict(actual, member='Test')])[1])
+
+    def test_joined_publication_detects_inter_list_reordering(self):
+        first = dict(tu='Fixture.cpp', console_name='Physics.first', source_list_tag='physics',
+                     list_evidence='list 0x100 insert 0x200', instance='0x300')
+        second = dict(first, console_name='heightmap.first', source_list_tag='heightmap', instance='0x400')
+        actual = [dict(list_tag='heightmap', object='heightmap', member='first'),
+                  dict(list_tag='physics', object='physics', member='first')]
+        self.assertFalse(r.compare_order([first, second], actual, {'0x100': ['physics', 'heightmap']})[1])
+        counts, errors = r.compare_order([first, second], actual, {'0x100': ['heightmap', 'physics']})
+        self.assertTrue(errors)
+        self.assertEqual((2, 2, 2, 1), counts['Fixture.cpp', '0x100'])
+        self.assertTrue(r.compare_order([dict(first, console_name='pHYSICS.first'), second], actual,
+                                       {'0x100': ['physics', 'heightmap']})[1])
+
+    def test_publication_uses_module_calls_and_checks_closing_order(self):
+        from pathlib import Path
+        source = (Path(__file__).resolve().parents[2] / 'Code/BF2/Core/ModuleRegistry.cpp').read_text()
+        order = ['world.physics', 'world.physics.heightmap', 'world.physics.collisionManager']
+        self.assertEqual({'0x08b278d8': order}, r.physics_publication_order(source))
+        changed = source.replace('unregisterConsoleObjects(physicsConsoleObjects())',
+                                 'unregisterConsoleObjects(heightmapConsoleObjects())')
+        with self.assertRaises(ValueError):
+            r.physics_publication_order(changed)
+
+    def test_original_list_can_be_split_across_source_lists(self):
+        first = dict(tu='Fixture.cpp', console_name='sound.first', source_list_tag='sound',
+                     list_evidence='list 0x100 insert 0x200', instance='0x300')
+        second = dict(first, console_name='sound.second', instance='0x500')
+        other = dict(first, console_name='other.first', source_list_tag='other', instance='0x400')
+        actual = [dict(list_tag='other', object='other', member='first'),
+                  dict(list_tag='sound', object='sound', member='first'),
+                  dict(list_tag='sound', object='sound', member='second')]
+        counts, errors = r.compare_order([second, other, first], actual)
+        self.assertFalse(errors)
+        self.assertEqual((3, 3, 0, 0), counts['Fixture.cpp', '0x100'])
+        actual[1], actual[2] = actual[2], actual[1]
+        self.assertEqual((3, 3, 2, 1), r.compare_order([first, second, other], actual)[0]['Fixture.cpp', '0x100'])
+        with self.assertRaisesRegex(ValueError, 'unresolved split'):
+            r.compare_order([first, other, dict(second, source_list_tag='')], actual)
+
     def test_order_uses_instances_and_keeps_lists_independent(self):
         first = dict(tu='Fixture.cpp', console_name='sound.first', source_list_tag='sound',
                      list_evidence='list 0x100 insert 0x200', instance='0x300')

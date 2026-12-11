@@ -1971,6 +1971,19 @@ void Player::setCallForEngineer(bool /*enabled*/)
 {
 }
 
+#if !DEDICATED
+// Sets the night-vision texture without updating the HUD gauge.
+// BF2.exe 0x004FB000; shares the latch with setNightVisionHudItem.
+void Player::setNightVisionMaskOverlay(bool enabled)
+{
+    if (isDedicated() || enabled == m_byte32C)
+        return;
+    const std::string texture(enabled ? "menu/hud/texture/Ingame/Player/nightvision.tga" : "");
+    postSetNoiseTextureName(postProductionFrameWork(), texture);
+    m_byte32C = enabled;
+}
+#endif
+
 // Advance render-frame effects, FOV interpolation, and local HUD state using deltaTime.
 // This is separate from fixed-step update; setFov only supplies the target and rate.
 void Player::handleFrameUpdate(float deltaTime)
@@ -2594,16 +2607,6 @@ void Player::setNightVisionHudItem(bool enabled)
     m_byte32C = enabled;
 }
 
-// BF2.exe 0x4FB000 (client): the same latch and slot with the .tga overlay spelling; no gauge.
-// BF2.exe 0x004FB000.
-void Player::setNightVisionMaskOverlay(bool enabled)
-{
-    if (isDedicated() || enabled == m_byte32C)
-        return;
-    const std::string texture(enabled ? "menu/hud/texture/Ingame/Player/nightvision.tga" : "");
-    postSetNoiseTextureName(postProductionFrameWork(), texture);
-    m_byte32C = enabled;
-}
 #else
 //  / 0x80F7D30, both 5 B; PE emits matching nullsubs.  They are intentionally not
 // folded out at source level because retail still evaluates arguments and calls them.
@@ -3251,8 +3254,7 @@ void Player::forceSetRemoteClientAmmo(unsigned int firedMask)
 
 // Snapshot enabled weapon slots for ghost replication; missing slots are cleared.
 // The spare-magazine flag records whether more than one magazine remains.
-// [FRONTIER] Specialized weapon components remain incomplete (RW-6b);
-// componentless weapons retain their default values.
+// BF2.exe 0x004FF9A0; dedicated PE 0x00476840; ELF 0x080ED390.
 void Player::updateGhostFiringState()
 {
     world::IPlayerControlObject* weaponVehicle = getWeaponVehicle();
@@ -3492,7 +3494,7 @@ void Player::updateFiringState(unsigned int slotMask, world::IObject* object)
                 static int frArmed = -1;
                 if (frArmed < 0)
                     frArmed = std::getenv("BF2_TRACE_FIRERATE") ? 1 : 0;
-                const int frId = getId();
+                const int frId = frArmed ? getId() : -1;
                 if (frArmed && frId >= 0 && frId < 64)
                 {
                     // keyed by player as well as slot: one shared latch made two players at
@@ -3657,7 +3659,7 @@ bool Player::getStateSync(io::BitStream* stream, world::IObject* object)
                 static int frSendArmed = -1;
                 if (frSendArmed < 0)
                     frSendArmed = std::getenv("BF2_TRACE_FIRERATE") ? 1 : 0;
-                const int frSendId = getId();
+                const int frSendId = frSendArmed ? getId() : -1;
                 if (frSendArmed && slot == 0 && frSendId >= 0 && frSendId < 64)
                 {
                     static unsigned int frSendLast[64];
@@ -4145,6 +4147,7 @@ void Player::setSquadId(unsigned int id)
 }
 
 
+// BF2.exe 0x00504030; dedicated PE 0x00472800.
 void Player::setSquadId(unsigned short id)
 {
     m_squadId = id;                                      // ELF +0xF0 / PE +0x10C
@@ -4170,6 +4173,7 @@ void Player::setIsSquadLeader(bool leader)
 }
 
 
+// BF2.exe 0x005040F0; dedicated PE 0x00472880; ELF 0x080F5000.
 void Player::setIsSquadLeader(int leader)
 {
     m_isSquadLeader = leader != 0;                       // ELF +0xF5 / PE +0x111
@@ -4189,6 +4193,7 @@ void Player::setIsCommander(bool commander)
 }
 
 
+// BF2.exe 0x00504180; dedicated PE 0x00472960.
 void Player::setIsCommander(int commander)
 {
     const bool wasCommander = m_isCommander;
@@ -5219,6 +5224,7 @@ void Player::setDefaultVehicle(world::IObject* vehicle)
 // Replace the controlled vehicle and seat. A null vehicle enters the free camera
 // unless already in one; clear the default vehicle when it matches the old vehicle.
 // For a new vehicle, send messages 2 then 4 and adopt its active camera.
+// BF2.exe 0x004FDC30; bf2_w32ded.exe 0x00474D60; ELF 0x080EB850.
 bool Player::_setVehicle(world::IObject* vehicle, int seat)
 {
     world::IObject* oldVehicle = 0;
@@ -5297,7 +5303,14 @@ bool Player::_setVehicle(world::IObject* vehicle, int seat)
     m_camera = 0;                                                     // +0x68
 
     if (freeCamera && !freeCamera->isObjectDestroyed())                // slot +0x3C
-        game->enterVehicle(this, freeCamera, false);                   // IGame +0xA4
+    {
+        // The virtual destruction check can change the weak handle. Both PEs reload
+        // it at 0x4FDCD4 / 0x474E04, as does the ELF at 0x80EBA80.
+        world::IObject* currentFreeCamera = 0;
+        if (m_freeCameraWeak)
+            currentFreeCamera = static_cast<WeakPtr<world::IObject>::Ctrl*>(m_freeCameraWeak)->target;
+        game->enterVehicle(this, currentFreeCamera, false);            // IGame +0xA4
+    }
 
     return true;    // Always succeeds.
 }

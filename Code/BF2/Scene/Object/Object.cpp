@@ -1150,12 +1150,26 @@ void Object::setAbsolutePosition(const Vec3& p)
     if (m_parent)
     {
         const Mat4& inverse = m_parent->getInvAbsoluteTransformation();
+#if !DEDICATED || defined(_WIN32)
+        // BF2.exe 0x71E576 calls 0x505DE1, computing every component before
+        // writing the relative translation, including when p aliases it.
+        // Dedicated PE 0x6DCB56 likewise calls the member at 0x47C6C0.
+        Vec3 relative;
+        inverse.transformPoint(p, relative);
+        m_relativeTransformation->m[12] = relative.x;
+        m_relativeTransformation->m[13] = relative.y;
+        m_relativeTransformation->m[14] = relative.z;
+#else
+        // ELF 0x830AFFB..0x830B078 inlines this different addition order.
+        // All three input components are loaded before the first output store.
+        const Vec3 q = p;
         m_relativeTransformation->m[12] =
-            p.x * inverse.m[0] + p.y * inverse.m[4] + p.z * inverse.m[8] + inverse.m[12];
+            q.x * inverse.m[0] + q.y * inverse.m[4] + q.z * inverse.m[8] + inverse.m[12];
         m_relativeTransformation->m[13] =
-            p.x * inverse.m[1] + p.y * inverse.m[5] + p.z * inverse.m[9] + inverse.m[13];
+            q.x * inverse.m[1] + q.y * inverse.m[5] + q.z * inverse.m[9] + inverse.m[13];
         m_relativeTransformation->m[14] =
-            p.x * inverse.m[2] + p.y * inverse.m[6] + p.z * inverse.m[10] + inverse.m[14];
+            q.x * inverse.m[2] + q.y * inverse.m[6] + q.z * inverse.m[10] + inverse.m[14];
+#endif
         setBoundRadiusIsDirty(this);
     }
     else

@@ -43,6 +43,7 @@ ReplenishCollisionComp::ReplenishCollisionComp(ReplenishCollisionCompTemplate* o
     m_initObject = 0;
 }
 
+// BF2.exe 0x006163B0; dedicated PE 0x005B5740; ELF D0 0x08289950.
 ReplenishCollisionComp::~ReplenishCollisionComp() {}
 
 void ReplenishCollisionComp::addRef() { ++m_refCount; }

@@ -37,6 +37,7 @@ LPFireComp::LPFireComp(LPFireCompTemplate* objectTemplate)
 {
 }
 
+// BF2.exe 0x0060F050; dedicated PE 0x005AE040; ELF D0 0x08266C30.
 LPFireComp::~LPFireComp() {}
 
 void LPFireComp::addRef() { ++m_refCount; }
@@ -163,6 +164,7 @@ LPFireCompTemplate::LPFireCompTemplate()
     setRadioMessageDelay(0.0f);
 }
 
+// BF2.exe 0x0060EF30; bf2_w32ded.exe 0x005ADF80; ELF 0x08267910.
 LPFireCompTemplate::~LPFireCompTemplate() {}
 
 void LPFireCompTemplate::addRef() { ++m_refCount; }

@@ -2,6 +2,8 @@
 
 #include "Trigger.h"
 #include "../../Platform/X87Compat.h"
+#include <cstdint>
+#include <cstring>
 
 #include "AnimationSystem.h"
 #include "Bundle.h"
@@ -170,6 +172,22 @@ IdleTrigger::IdleTrigger()
 {
 }
 Trigger::TriggerType IdleTrigger::getType() const { return TRIGGERTYPE_IDLE; }
+#if !DEDICATED
+// BF2.exe 0x007F29FC. Nonvirtual member; name/header placement [INFERRED].
+// The idleTime executor passes this IdleTrigger and a const two-float value.
+void IdleTrigger::setIdleTime(const hfe::Vec2& value)
+{
+#if defined(BF2X87_NATIVE_EXTENDED)
+    volatile
+#endif
+    const bf2x87::Operand maximum = bf2x87::wideQuiet(value.y);
+    std::uint32_t minimum;
+    std::memcpy(&minimum, &value.x, sizeof(minimum));
+    m_idleTimeMax = bf2x87::store(maximum);
+    std::memcpy(&m_idleTimeMin, &minimum, sizeof(minimum));
+    std::memcpy(&m_nextIdleTime, &value.x, sizeof(m_nextIdleTime));
+}
+#endif
 std::string IdleTrigger::getTypeName() const      { return std::string("IdleTrigger"); }
 
 MessageTrigger::MessageTrigger()

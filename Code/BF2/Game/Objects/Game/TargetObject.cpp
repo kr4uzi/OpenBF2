@@ -44,6 +44,7 @@ TargetObject::TargetObject(const TargetObjectTemplate* objectTemplate)
 }
 
 // /0x81C0270/0x81C02A0 - vptr restores + Bundle::~Bundle only.
+// BF2.exe 0x005E9840; dedicated PE 0x0058B220; ELF D0 0x081C02A0.
 TargetObject::~TargetObject() {}
 
 // init - 0x81C0330, 66 B. Bundle::init, then message 29 to self at delay 0.0 - the target wants

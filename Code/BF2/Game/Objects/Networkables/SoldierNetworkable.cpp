@@ -9,6 +9,10 @@
 #include "../../../Physics/SoldierNetworkArithmetic.h"
 #include "../../../Physics/ObjectNetworkArithmetic.h"
 
+// Range-width shifts reproduce x86 SHL r32,CL (count modulo 32). At 32 the
+// mask is zero; bounds above 0x7FFFFFFF keep looping as in the PEs
+// (BF2.exe 0x4F9A26..0x4F9A35; dedicated PE 0x471E46..0x471E55).
+
 #include <cmath>
 #include <cstdio>
 #include <map>
@@ -689,7 +693,7 @@ bool SoldierNetworkable::getNetUpdate(io::BitStream& stream, io::BaseLineData* /
             unsigned int bits = 0;
             do
                 ++bits;
-            while ((1u << bits) - 1 < 5);
+            while ((1u << (bits & 31u)) - 1 < 5);
             unsigned int scratch = pose;
             stream.writeBits(&scratch, bits);
         }
@@ -709,7 +713,7 @@ bool SoldierNetworkable::getNetUpdate(io::BitStream& stream, io::BaseLineData* /
             unsigned int bits = 0;
             do
                 ++bits;
-            while ((1u << bits) - 1 < 5);
+            while ((1u << (bits & 31u)) - 1 < 5);
             unsigned int scratch = requestedPose;
             stream.writeBits(&scratch, bits);
         }
@@ -846,7 +850,7 @@ bool SoldierNetworkable::getNetUpdate(io::BitStream& stream, io::BaseLineData* /
                 unsigned int bits = 0;
                 do
                     ++bits;
-                while ((1u << bits) - 1 < 4);              // -> 3 bits, the house rounding
+                while ((1u << (bits & 31u)) - 1 < 4);              // -> 3 bits, the house rounding
                 unsigned int scratch = weaponZoom;
                 stream.writeBits(&scratch, bits);
             }
@@ -865,7 +869,7 @@ bool SoldierNetworkable::getNetUpdate(io::BitStream& stream, io::BaseLineData* /
                 unsigned int bits = 0;
                 do
                     ++bits;
-                while ((1u << bits) - 1 < 2);              // -> 2 bits
+                while ((1u << (bits & 31u)) - 1 < 2);              // -> 2 bits
                 unsigned int scratch = weaponState;
                 stream.writeBits(&scratch, bits);
             }
@@ -1003,7 +1007,7 @@ bool SoldierNetworkable::getNetUpdate(io::BitStream& stream, io::BaseLineData* /
                 {
                     do
                         ++bits;
-                    while (static_cast<unsigned int>(inventorySize + 2) > (1u << bits) - 1);
+                    while (static_cast<unsigned int>(inventorySize + 2) > (1u << (bits & 31u)) - 1);
                 }
 #endif
                 unsigned int scratch = value;
@@ -1046,7 +1050,7 @@ bool SoldierNetworkable::getNetUpdate(io::BitStream& stream, io::BaseLineData* /
                 unsigned int bits = 0;
                 do
                     ++bits;
-                while ((1u << bits) - 1 < 0x100);          // -> nine bits for 0..255
+                while ((1u << (bits & 31u)) - 1 < 0x100);          // -> nine bits for 0..255
                 unsigned int scratch = ladderId;
                 stream.writeBits(&scratch, bits);
             }
@@ -1088,7 +1092,7 @@ bool SoldierNetworkable::getNetUpdate(io::BitStream& stream, io::BaseLineData* /
             unsigned int bits = 0;
             do
                 ++bits;
-            while ((1u << bits) - 1 < 0x10);               // -> 5 bits for 0..15
+            while ((1u << (bits & 31u)) - 1 < 0x10);               // -> 5 bits for 0..15
             unsigned int scratch = static_cast<unsigned int>(rec->ammoStatus);
             stream.writeBits(&scratch, bits);
         }
@@ -1167,7 +1171,7 @@ void SoldierNetworkable::setNetUpdate(io::BitStream& stream, float updateTime, b
         unsigned int bits = 0;
         do
             ++bits;
-        while ((1u << bits) - 1 < 5);
+        while ((1u << (bits & 31u)) - 1 < 5);
         unsigned int pose = 0;
         stream.readBits(&pose, bits);
         rec->pose = static_cast<int>(pose);
@@ -1177,7 +1181,7 @@ void SoldierNetworkable::setNetUpdate(io::BitStream& stream, float updateTime, b
         unsigned int bits = 0;
         do
             ++bits;
-        while ((1u << bits) - 1 < 5);
+        while ((1u << (bits & 31u)) - 1 < 5);
         unsigned int requestedPose = 0;
         stream.readBits(&requestedPose, bits);
         rec->requestedPose = static_cast<int>(requestedPose);
@@ -1299,7 +1303,7 @@ void SoldierNetworkable::setNetUpdate(io::BitStream& stream, float updateTime, b
             unsigned int bits = 0;
             do
                 ++bits;
-            while ((1u << bits) - 1 < 4);
+            while ((1u << (bits & 31u)) - 1 < 4);
             unsigned int weaponZoom = 0;
             stream.readBits(&weaponZoom, bits);
             rec->weaponZoom = static_cast<int>(weaponZoom);
@@ -1308,7 +1312,7 @@ void SoldierNetworkable::setNetUpdate(io::BitStream& stream, float updateTime, b
             unsigned int bits = 0;
             do
                 ++bits;
-            while ((1u << bits) - 1 < 2);
+            while ((1u << (bits & 31u)) - 1 < 2);
             unsigned int weaponState = 0;
             stream.readBits(&weaponState, bits);
             rec->weaponState = static_cast<int>(weaponState);
@@ -1443,7 +1447,7 @@ void SoldierNetworkable::setNetUpdate(io::BitStream& stream, float updateTime, b
             {
                 do
                     ++bits;
-                while (static_cast<unsigned int>(inventorySize + 2) > (1u << bits) - 1);
+                while (static_cast<unsigned int>(inventorySize + 2) > (1u << (bits & 31u)) - 1);
             }
 #endif
             unsigned int value = 0;
@@ -1479,7 +1483,7 @@ void SoldierNetworkable::setNetUpdate(io::BitStream& stream, float updateTime, b
             unsigned int bits = 0;
             do
                 ++bits;
-            while ((1u << bits) - 1 < 0x100);
+            while ((1u << (bits & 31u)) - 1 < 0x100);
             unsigned int ladderId = 0;
             stream.readBits(&ladderId, bits);
             rec->ladderId = ladderId;
@@ -1516,7 +1520,7 @@ void SoldierNetworkable::setNetUpdate(io::BitStream& stream, float updateTime, b
             unsigned int bits = 0;
             do
                 ++bits;
-            while ((1u << bits) - 1 < 0x10);
+            while ((1u << (bits & 31u)) - 1 < 0x10);
             unsigned int ammo = 0;
             stream.readBits(&ammo, bits);
             rec->ammoStatus = static_cast<int>(ammo);

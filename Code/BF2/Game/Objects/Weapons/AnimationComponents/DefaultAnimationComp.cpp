@@ -32,6 +32,7 @@ DefaultAnimationComp::DefaultAnimationComp(DefaultAnimationCompTemplate* objectT
 {
 }
 
+// BF2.exe 0x0060C570; dedicated PE 0x005AB320; ELF D0 0x0827A740.
 DefaultAnimationComp::~DefaultAnimationComp()
 {
 }

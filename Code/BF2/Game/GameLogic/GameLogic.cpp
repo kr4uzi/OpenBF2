@@ -3123,12 +3123,12 @@ void* GameLogic::getKits() const
 }
 
 
-namespace {
 // ds:0x8AAC284 and ds:0x8AAC288. NOT members - both debug counters are file-scope globals shared
 // by every GameLogic instance, which is why their accessors never touch `this`. Reproduced as
 // globals rather than folded into the class, because making them members would change what two
 // coexisting game logics see.
 int g_debugMissiles  = 0;                                   // ds:0x8AAC284
+namespace {
 int g_debugReplenish = 0;                                   // ds:0x8AAC288
 } // namespace
 

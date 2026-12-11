@@ -59,6 +59,7 @@ DeviationComp::DeviationComp(DeviationCompTemplate* objectTemplate)
     }
 }
 
+// BF2.exe 0x00623740; dedicated PE 0x005C2FA0; ELF D0 0x0825C410.
 DeviationComp::~DeviationComp()
 {
 }

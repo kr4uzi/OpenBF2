@@ -37,6 +37,9 @@ def main():
     paths["class_export"] = root / "out/name-map/exports"
     if not paths["class_export"].is_dir():
         parser.error("missing out/name-map/exports (see the client name-map guide)")
+    paths["ai_binary"] = paths["binary"].with_name("libaidll.so")
+    if not paths["ai_binary"].is_file():
+        parser.error(f"missing original AI image: {paths['ai_binary']}")
     env = dict(os.environ)
     env["BF2_LINUX_SERVER_DIR"] = str(paths["binary"].parents[2])
     logs = root / args.log_dir
@@ -51,11 +54,15 @@ def main():
     # Rebuilds console-pairs.csv from the current console tables, ELF slots and
     # exported PE calls. Never consume a leftover file from another checkout.
     steps += [("name_map", "name_map.py", "--export", paths["class_export"], "--skip-growth-diagnostics"),
+              ("diff_pairs", "diff_pairs.py"),
               ("client_bodies", "client_bodies.py", "--verify-server-twins"),
+              ("twin_proof_report", "twin_proof_report.py"),
               ("class_slots", "class_slots.py"),
               ("untied_report", "untied_report.py", "--export", paths["class_export"] / "BF2exe"),
               ("client_ledger", "client_ledger.py"),
-              ("progress", "progress.py"), ("progress-check", "progress.py", "--check")]
+              ("ai", "../ai-reconstruct/build_ledger.py", "--binary", paths["ai_binary"]),
+              ("progress", "progress.py", "--refresh-markers"),
+              ("progress-check", "progress.py", "--check")]
     if args.start_at:
         names = [step[0] for step in steps]
         if args.start_at not in names:

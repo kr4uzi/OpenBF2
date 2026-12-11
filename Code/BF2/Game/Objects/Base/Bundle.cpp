@@ -144,6 +144,7 @@ Bundle::Bundle(const BundleTemplate* objectTemplate)
 {
 }
 
+// BF2.exe 0x00626F30; dedicated PE 0x00614770; ELF D0 0x081D7310.
 Bundle::~Bundle() {}
 
 void Bundle::init()

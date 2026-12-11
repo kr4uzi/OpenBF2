@@ -316,6 +316,7 @@ void BFCollisionHandler::handleProjectileFire(world::IProjectileObject* projecti
 // m_strengths for the victim's combat-strength type. Every lookup that fails returns silently.
 // The handler goes through checkPointer (a null one is logged, then called, as shipped).
 // `amount` and `at` are not read.
+// BF2.exe 0x00820680; ELF 0x083FE410. All refusal paths and strength/weapon-index arguments agree.
 void BFCollisionHandler::handleProjectileDamage(world::IObject* target, float /*amount*/, int type,
                                                 unsigned int id, Vec3 /*at*/)
 {

@@ -840,6 +840,7 @@ void Soldier::initNetworkableComp()
 
 
 // Releases the occupant, updates ragdoll and AI state, stops tinnitus and clears portal tracking.
+// BF2.exe 0x005A7180; dedicated PE 0x0054EF80; ELF 0x081A8090.
 void Soldier::exit()
 {
     m_isOccupied = false;                                                    // +0x1B0
@@ -874,6 +875,7 @@ void Soldier::exit()
 
 // Drops the kit, destroys soldier armor and releases the player from this body.
 // Clears man-down state and portal tracking; requires an armor component.
+// BF2.exe 0x005A9860; dedicated PE 0x00551020; ELF 0x081A8210.
 void Soldier::exitPlayer()
 {
     typedef object_detail::LayoutAccess L;
@@ -1177,6 +1179,7 @@ void Soldier::setSprintStaminaDissipationFactor(float f)
 
 // . SoldierSound is constructed unconditionally with the soldier;
 // retail therefore forwards without a null guard, just as the destructor does.
+// BF2.exe 0x005A8300: tail forward through SoldierSound at +2EC.
 void Soldier::stopDrowningSound()
 {
     m_soldierSound->stopDrowningSound();
@@ -1711,11 +1714,7 @@ void Soldier::triggerFootStepEffect(int material, int footMaterial)
               + transform.m[12] * transform.m[4])};
         static_cast<EffectBundle*>(effect)->setCollisionPlane(plane);
     }
-    // BF2.exe 0x4C4B60 selects the relative setter for an already parented object.
-    if (object_detail::LayoutAccess::parent(effect))
-        effect->setRelativeTransformation(transform);
-    else
-        effect->setAbsoluteTransformation(transform);
+    effect->setTransformation(transform);
     effect->init();
     effect->handleMessage(static_cast<TemplateMessage>(0), 0, false);
 #endif
@@ -1931,6 +1930,7 @@ Soldier::~Soldier()
 }
 
 // Deletes the ragdoll and both owned skeleton/animation-system pairs, clearing their pointers.
+// BF2.exe 0x0061C9D0; bf2_w32ded.exe 0x005BC150; ELF 0x081B25C0.
 void Soldier::releaseAnimation()
 {
     if (m_ragDoll)

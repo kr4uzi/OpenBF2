@@ -2,6 +2,9 @@
 
 #include "CameraSpring.h"
 #include "../../Game/Objects/ObjectTickArithmetic.h"
+#include "../../Platform/X87Compat.h"
+#include <cstdint>
+#include <cstring>
 #include <cmath>
 #include <cfloat>
 #include <sstream>
@@ -10,6 +13,49 @@
 namespace dice {
 namespace anim {
 
+#if !DEDICATED
+namespace {
+// Shared spelling of the setters' FLD z, FLD y, integer x copy, then y/x/z stores.
+void storeSpringVector(hfe::Vec3& destination, const hfe::Vec3& value)
+{
+#if defined(BF2X87_NATIVE_EXTENDED)
+    volatile
+#endif
+    const bf2x87::Operand z = bf2x87::wideQuiet(value.z);
+#if defined(BF2X87_NATIVE_EXTENDED)
+    volatile
+#endif
+    const bf2x87::Operand y = bf2x87::wideQuiet(value.y);
+    std::uint32_t x;
+    std::memcpy(&x, &value.x, sizeof(x));
+    destination.y = bf2x87::store(y);
+    std::memcpy(&destination.x, &x, sizeof(x));
+    destination.z = bf2x87::store(z);
+}
+}
+// BF2.exe 0x007EED01; console cameraSpring.zoomDamping calls with the spring receiver.
+void CameraSpring::setZoomDamping(const hfe::Vec3& value) { storeSpringVector(zoomDamping, value); }
+// BF2.exe 0x007EEE82.
+void CameraSpring::setStiffness(const hfe::Vec3& value) { storeSpringVector(stiffness, value); }
+// BF2.exe 0x007EF164.
+void CameraSpring::setMove(const hfe::Vec3& value) { storeSpringVector(move, value); }
+// BF2.exe 0x007EF2E5.
+void CameraSpring::setHit(const hfe::Vec3& value) { storeSpringVector(hit, value); }
+// BF2.exe 0x007EF472.
+void CameraSpring::setFire(const hfe::Vec3& value) { storeSpringVector(fire, value); }
+// BF2.exe 0x007EEFE9.
+void CameraSpring::setLook(const hfe::Vec2& value)
+{
+#if defined(BF2X87_NATIVE_EXTENDED)
+    volatile
+#endif
+    const bf2x87::Operand y = bf2x87::wideQuiet(value.y);
+    std::uint32_t x;
+    std::memcpy(&x, &value.x, sizeof(x));
+    look.y = bf2x87::store(y);
+    std::memcpy(&look.x, &x, sizeof(x));
+}
+#endif
 
 // Initializes all camera-spring coefficients and state to zero.
 

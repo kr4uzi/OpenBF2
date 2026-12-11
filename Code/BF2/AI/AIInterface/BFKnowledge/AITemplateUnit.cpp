@@ -79,6 +79,7 @@ AITemplateUnit::AITemplateUnit()
 }
 
 // the battle array, then the strategic one.
+// BF2.exe 0x00811CB0; bf2_w32ded.exe 0x0073CFE0; ELF 0x084193D0.
 AITemplateUnit::~AITemplateUnit()
 {
     delete[] m_battleStrengths;

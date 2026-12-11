@@ -92,6 +92,7 @@ DefaultPenetrateComp::DefaultPenetrateComp(DefaultPenetrateCompTemplate* objectT
     m_initObject = 0;
 }
 
+// BF2.exe 0x00619A10; dedicated PE 0x005B9590; ELF D0 0x0829A540.
 DefaultPenetrateComp::~DefaultPenetrateComp() {}
 
 void DefaultPenetrateComp::addRef() { ++m_refCount; }

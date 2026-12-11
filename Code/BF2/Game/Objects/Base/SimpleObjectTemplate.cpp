@@ -23,6 +23,9 @@
 #include "../../../Physics/Material.h"                   // CheckForSpecialMaterials' two traits
 #include "../../../Physics/MaterialManager.h"            // and the id lookup
 #include "SimpleObjectTemplate.h"
+#include "../../../Platform/X87Compat.h"
+#include <cstdint>
+#include <cstring>
 #include "../../../Core/StringUtil.h"
 #include "../../../IO/Stream/IStream.h"
 #include "../../../Scene/Object/ObjectTypes/Base/ObjectTemplateManager.h"  // addSoundTemplate creates through the manager
@@ -50,6 +53,71 @@ extern IBase* g_geometryTemplateManager;
 #endif
 
 namespace world {
+#if !DEDICATED
+namespace {
+// These setters load z/y before copying x and store in y/x/z order.
+void storeTemplateVector(Math::Vec3& destination, const Math::Vec3& value)
+{
+#if defined(BF2X87_NATIVE_EXTENDED)
+    volatile
+#endif
+    const bf2x87::Operand z = bf2x87::wideQuiet(value.z);
+#if defined(BF2X87_NATIVE_EXTENDED)
+    volatile
+#endif
+    const bf2x87::Operand y = bf2x87::wideQuiet(value.y);
+    std::uint32_t x;
+    std::memcpy(&x, &value.x, sizeof(x));
+    destination.y = bf2x87::store(y);
+    std::memcpy(&destination.x, &x, sizeof(x));
+    destination.z = bf2x87::store(z);
+}
+}
+// BF2.exe 0x005525EB; member names and source placement [INFERRED] from console callers.
+void SimpleObjectTemplate::setDragOffset(const Math::Vec3& value)
+{ storeTemplateVector(m_dragOffset, value); }
+// BF2.exe 0x0055277D.
+void SimpleObjectTemplate::setDragModifier(const Math::Vec3& value)
+{ storeTemplateVector(m_dragModifier, value); }
+// BF2.exe 0x00552A35.
+void SimpleObjectTemplate::setCenterOfMassOffset(const Math::Vec3& value)
+{ storeTemplateVector(m_centerOfMassOffset, value); }
+// BF2.exe 0x00552BD0.
+void SimpleObjectTemplate::setCenterOfCollisionOffset(const Math::Vec3& value)
+{ storeTemplateVector(m_centerOfCollisionOffset, value); }
+// BF2.exe 0x00552D6B.
+void SimpleObjectTemplate::setInertiaModifier(const Math::Vec3& value)
+{ storeTemplateVector(m_inertiaModifier, value); }
+// BF2.exe 0x0055492F.
+void SimpleObjectTemplate::setPortalPassingPosition(const Math::Vec3& value)
+{ storeTemplateVector(m_portalPassingPosition, value); }
+// BF2.exe 0x00553F95.
+void SimpleObjectTemplate::setAnimatedUVRotationScale(const Math::Vec2& value)
+{
+#if defined(BF2X87_NATIVE_EXTENDED)
+    volatile
+#endif
+    const bf2x87::Operand y = bf2x87::wideQuiet(value.y);
+    std::uint32_t x;
+    std::memcpy(&x, &value.x, sizeof(x));
+    m_animatedUVRotationScale.y = bf2x87::store(y);
+    std::memcpy(&m_animatedUVRotationScale.x, &x, sizeof(x));
+}
+
+// BF2.exe 0x005539CB; caller 0x005539C1 discards the result. [INFERRED] setter name.
+void SimpleObjectTemplate::setAnimatedUVTranslationMax(const Math::Vec2& value)
+{
+    // Materialize FLD on the native x87 backend even when only a store follows.
+#if defined(BF2X87_NATIVE_EXTENDED)
+    volatile
+#endif
+    const bf2x87::Operand y = bf2x87::wideQuiet(value.y);
+    std::uint32_t x;
+    std::memcpy(&x, &value.x, sizeof(x));
+    m_animatedUVTranslationMax.y = bf2x87::store(y);
+    std::memcpy(&m_animatedUVTranslationMax.x, &x, sizeof(x));
+}
+#endif
 
 extern IBase* materialManager;      // ds:0x8AD2820, defined in Core/Globals.cpp
 
@@ -346,6 +414,7 @@ int SimpleObjectTemplate::release()
     return refs;
 }
 
+// BF2.exe 0x00536F13; dedicated PE 0x0059F160. The same four interface IDs and base adjustments.
 void* SimpleObjectTemplate::queryInterface(unsigned int iid) const
 {
     if (iid == IID_IBase || iid == IID_IObjectTemplate)

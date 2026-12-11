@@ -22,6 +22,8 @@ The server, client and auxiliary image inventories can be regenerated from this 
 `tools/tracks/regenerate.py`. It requires the original images and pinned read-only
 exports, as the individual generators do. Keep client/class exports at
 `out/name-map/exports`; the client name-map guide describes their extraction.
+Keep the original ia-32 `libaidll.so` beside the server binary. The command also
+regenerates its AI inventory and refreshes source markers before checking progress.
 For example, with `BF2_RETAIL_GAME_DIR` set to the original Windows installation:
 
 ```sh
@@ -36,8 +38,37 @@ python3 tools/tracks/regenerate.py \
 the PE/ELF console slot and bound-target relations derived from the current
 console tables, ELF vtables and PE exports. The command regenerates it after
 `console_bindings.py` and before client body attribution. It does not depend on a
-copy left by a helper script or another checkout. Logs go under the existing
-`out/build/server-recovery` directory by default. No image or export is modified.
+copy left by a helper script or another checkout. Logs go under `out/tracks` by
+default. No image or export is modified.
+
+Client body verification records current extents, refusal reasons, ordered switch
+destinations and stack-slot witnesses in [client/twin-routes.csv](client/twin-routes.csv).
+The `server-twin` route first preserves the original exported-range comparison,
+then permits conservative flow reconstruction with an exact imported-size check.
+The separate `compiler-variant-twin` route permits only dedicated stack protection,
+proved frame/stack-slot changes and fixed alignment instructions, with complete
+same-route callee proofs (including ledger `same` pairs), and equal import modules
+and names. Seeded instruction samples and negative
+controls gate both routes; see [the body contract](client/bodies-summary.md#server-twins).
+Writable identities require complete reference-set correspondence through proved
+function pairs. Two independent user pairs suffice; a single user or circular
+proof needs a nonzero initializer and size, or two proved positional neighbours.
+A pointer initializer supplies that anchor only when its target is proved outside
+the mapping's circular group; a self-pointer cannot prove its own identity.
+Writable objects exceeding the 4 KiB proof budget remain missing proof.
+The older `same-twin-account.csv`, `minor-twin-account.csv` and `diff-twin-account.csv`
+retain historical export diagnostics, not the current tied/untied state.
+
+After image-checked body generation, `python3 tools/tracks/twin_proof_report.py`
+regenerates [the proof accounting](client/twin-proof-summary.md), with cause counts
+against fixed route populations and separate complete lists of observed differences
+and missing proofs. `--check` verifies those reports. The callee/object dependency
+graph preserves local refusal witnesses; the dependency hold-out remains unjudged.
+
+The renderer export directory must contain the current `BF2exe/functions.tsv`
+alongside `RendDX9/functions.tsv`. An older client list can silently omit folded
+entries even when the renderer list itself is unchanged. A local directory view
+of read-only exports can combine the matching inventories without modifying them.
 
 `python3 tools/tracks/server_frequency.py --binary <original-ia32-ELF>` records
 an inspection order for open group-10 arithmetic rows. `server_order` preserves completed

@@ -262,6 +262,7 @@ BspBuilder::BspBuilder(const std::vector<Vec3>& vertices,
 
 // ELF 8390C30 / PE 6C5670: scalar deallocation of the trivial-destructor face array
 // is a shipped mismatch, retained explicitly (no array cookie for this type).
+// BF2.exe 0x0070EA30; dedicated PE 0x006C5670.
 BspBuilder::~BspBuilder()
 {
     ::operator delete(m_faces);
@@ -655,6 +656,7 @@ void BspBuilder::createLeaf(const BspBuilderNode& node, unsigned int depth)
 }
 
 // ELF 8392D70 / PE 6C5610: post-order destruction, left before right.
+// BF2.exe 0x0070E7C0; dedicated PE 0x006C5610.
 void BspBuilder::deleteNode(BspBuilderNode* node)
 {
     if (node)

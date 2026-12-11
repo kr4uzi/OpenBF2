@@ -119,6 +119,7 @@ LPTargetComp::LPTargetComp(LPTargetCompTemplate* objectTemplate)
 {
 }
 
+// BF2.exe 0x0060E380; dedicated PE 0x005AD510: deleting form with member/base cleanup inlined.
 LPTargetComp::~LPTargetComp()
 {
 }

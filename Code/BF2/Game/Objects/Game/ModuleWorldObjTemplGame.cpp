@@ -2,6 +2,7 @@
 // Console bindings for gameplay object templates. Module registration lives in Core/ModuleRegistry.cpp.
 // [INFERRED] Source filename.
 #include "../../../Core/ConsoleObjectMacro.h"
+#include "../../../Core/ConsoleVectorCopy.h"
 #include "../../../IO/Console/Console.h"
 #include "../../../Core/Ids.h"                            // CID_TriggerTemplate
 #include "../../../Core/StringUtil.h"                     // equalsIgnoreCase
@@ -10,6 +11,7 @@
 #include "../../../Scene/Object/ObjectManager.h"          // objectManager->getActiveObject() - the spawner block
 #include "../../../Scene/Object/ObjectPredicator.h"
 #include "../../../Math/Vec3.h"                           // Vec2 / Vec3 and their text forms
+#include "../../../Platform/X87Compat.h"
 #include "../../../IO/Input/Input.h"                     // specialToggleWeaponInput enum parsing
 #include "../AnimatedBundleTemplate.h"
 #include "../MaskObjectTemplate.h"
@@ -49,6 +51,9 @@
 #include <cfloat>
 #include <cstdio>
 #include <cstdlib>
+#if defined(_MSC_VER)
+#include <intrin.h>
+#endif
 #include <string>
 #include <sstream>                                        // world::addConstantHelper's formatter
 
@@ -338,6 +343,7 @@ std::istream& operator>>(std::istream& stream, RemoteControlledObjectType& type)
     return stream;
 }
 
+// BF2.exe 0x0050671B; dedicated PE 0x0047D310. Invalid values emit VTNoVehicleType.
 std::ostream& operator<<(std::ostream& stream, VehicleType type)
 {
     switch (static_cast<int>(type))
@@ -482,7 +488,7 @@ std::istream& operator>>(std::istream& stream, KitType& type)
     return stream;
 }
 
-// . Out-of-range values emit no token.
+// BF2.exe 0x005068C8; dedicated PE 0x0047D840. Out-of-range values emit no token.
 std::ostream& operator<<(std::ostream& stream, MaskObjectType type)
 {
     switch (static_cast<int>(type))
@@ -523,9 +529,24 @@ struct GameTemplateConsoleAccess
     {
         return static_cast<MaskObjectTemplate*>(getActiveTemplate(CID_MaskObjectTemplate));
     }
-    static Vec3 getMaskOffset() { return maskObject()->m_maskOffset; }
+    static Vec3 getMaskOffset()
+    {
+#if !DEDICATED
+        return maskObject()->getMaskOffset();
+#else
+        return maskObject()->m_maskOffset;
+#endif
+    }
     // ELF 0x086252F0; client/dedicated PE 0x0052683C/0x004AF2C0: snapshot before selection.
-    static void setMaskOffset(Vec3 value) { maskObject()->m_maskOffset = value; }
+    static void setMaskOffset(Vec3 value)
+    {
+#if !DEDICATED
+        const auto copied = copyConsoleValueVector(value);
+        maskObject()->setMaskOffset(copied);
+#else
+        maskObject()->m_maskOffset = value;
+#endif
+    }
 
     // GrapplingHookRopeTemplate rope constants. The dedicated PE template ctor writes them at
     // +0x240..+0x294 and each generated ConsoleClass executor stores/loads its float directly
@@ -658,15 +679,74 @@ struct GameTemplateConsoleAccess
     { return static_cast<io::PlayerInputMap>(playerControlObject()->m_regulateVerticalPosInput); }
     static void setRegulateVerticalPosInput(io::PlayerInputMap value)
     { playerControlObject()->m_regulateVerticalPosInput = value; }
-    static Vec2 getRegulateYaw() { return playerControlObject()->m_regulateYaw; }
-    static void setRegulateYaw(const Vec2& value) { playerControlObject()->m_regulateYaw = value; }
-    static Vec2 getRegulatePitch() { return playerControlObject()->m_regulatePitch; }
-    static void setRegulatePitch(const Vec2& value) { playerControlObject()->m_regulatePitch = value; }
-    static Vec2 getRegulateRoll() { return playerControlObject()->m_regulateRoll; }
-    static void setRegulateRoll(const Vec2& value) { playerControlObject()->m_regulateRoll = value; }
-    static Vec2 getRegulateVerticalPos() { return playerControlObject()->m_regulateVerticalPos; }
+    static Vec2 getRegulateYaw()
+    {
+#if !DEDICATED
+        return copyConsoleVector(playerControlObject()->m_regulateYaw);
+#else
+        return playerControlObject()->m_regulateYaw;
+#endif
+    }
+    static void setRegulateYaw(const Vec2& value)
+    {
+#if !DEDICATED
+        const auto copied = copyConsoleVector(value);
+        playerControlObject()->setRegulateYaw(copied);
+#else
+        playerControlObject()->m_regulateYaw = value;
+#endif
+    }
+    static Vec2 getRegulatePitch()
+    {
+#if !DEDICATED
+        return copyConsoleVector(playerControlObject()->m_regulatePitch);
+#else
+        return playerControlObject()->m_regulatePitch;
+#endif
+    }
+    static void setRegulatePitch(const Vec2& value)
+    {
+#if !DEDICATED
+        const auto copied = copyConsoleVector(value);
+        playerControlObject()->setRegulatePitch(copied);
+#else
+        playerControlObject()->m_regulatePitch = value;
+#endif
+    }
+    static Vec2 getRegulateRoll()
+    {
+#if !DEDICATED
+        return copyConsoleVector(playerControlObject()->m_regulateRoll);
+#else
+        return playerControlObject()->m_regulateRoll;
+#endif
+    }
+    static void setRegulateRoll(const Vec2& value)
+    {
+#if !DEDICATED
+        const auto copied = copyConsoleVector(value);
+        playerControlObject()->setRegulateRoll(copied);
+#else
+        playerControlObject()->m_regulateRoll = value;
+#endif
+    }
+    static Vec2 getRegulateVerticalPos()
+    {
+#if !DEDICATED
+        return copyConsoleVector(playerControlObject()->m_regulateVerticalPos);
+#else
+        return playerControlObject()->m_regulateVerticalPos;
+#endif
+    }
     static void setRegulateVerticalPos(const Vec2& value)
-    { playerControlObject()->m_regulateVerticalPos = value; }
+    {
+#if !DEDICATED
+        const auto copied = copyConsoleVector(value);
+        playerControlObject()->setRegulateVerticalPos(copied);
+#else
+        playerControlObject()->m_regulateVerticalPos = value;
+#endif
+    }
     static float getMaxVertRegAngle() { return playerControlObject()->m_maxVertRegAngle; }
     static void setMaxVertRegAngle(float value) { playerControlObject()->m_maxVertRegAngle = value; }
     static float getNoVertRegAngle() { return playerControlObject()->m_noVertRegAngle; }
@@ -682,7 +762,11 @@ struct GameTemplateConsoleAccess
     }
     static Vec3 getAltSoldierExitPosition()
     {
+#if !DEDICATED
+        return playerControlObject()->getAltSoldierExitPosition();
+#else
         return playerControlObject()->m_altSoldierExitPosition;
+#endif
     }
     static void setAltSoldierExitPosition(const Vec3& position)
     {
@@ -1130,6 +1214,23 @@ DestroyableWindowsBundleTemplate* activeDestroyableWindowsBundle()
     return static_cast<DestroyableWindowsBundleTemplate*>(
         getActiveTemplate(CID_DestroyableWindowsBundleTemplate));
 }
+void setWindowSizeVector(Vec3 value)
+{
+#if !DEDICATED
+    const Vec3 copied = copyConsoleValueVector(value); // BF2.exe 0x52353B..0x52355C
+    activeDestroyableWindowsBundle()->setWindowSizeVector(copied);
+#else
+    activeDestroyableWindowsBundle()->windowSizeVector = value;
+#endif
+}
+Vec3 getWindowSizeVector()
+{
+#if !DEDICATED
+    return activeDestroyableWindowsBundle()->getWindowSizeVector();
+#else
+    return activeDestroyableWindowsBundle()->windowSizeVector;
+#endif
+}
 // PE executor 0x4AAB70 writes the window count; the value is the int at template +568
 // (openBF2 DestroyableWindowsBundleTemplate::numWindows at +0x188).
 void objectTemplateSetNumWindows(int count)
@@ -1187,11 +1288,65 @@ public:
 };
 }
 
-// ConsoleClass1020/1021: ELF executors 0x862E9F0/0x862F1D0 and folded PE 0x4B3150
-// accept exactly (std::string, Vec3, Vec3), gate on CID_PlayerControlObjectTemplate, and
-// dispatch seatInformation. The duplicate retail converters have the same argument types.
+// ELF executors 0x862E9F0/0x862F1D0 gate on CID_PlayerControlObjectTemplate.
+// The client instead registers TWO independent adapters: CRT 84B53A -> 528E1C
+// and 84B550 -> 52907B. Their tables 8BCA00/8BCA98 differ only at +64
+// (converters 528F46/529128); shared execute 528EC9 has no template-null guard.
 // Stock parachutes name themselves as the seat parent; without this registration enter()
 // instead takes the no-seat-parent fallback and sets the carried soldier's disabled flag.
+#if !DEDICATED
+namespace {
+// Distinct specializations retain independent persistent converter storage, as the two retail adapters do.
+template<int Instance>
+class SeatInformationConsole : public ConsoleObjectBaseImpl
+{
+public:
+    SeatInformationConsole()
+    {
+        m_objectName = consoleDefaultName();
+        m_access = consoleDefaultAccess();
+        m_category = consoleDefaultCategory();
+        m_functionName = "seatInformation";
+        m_type = 0;
+        m_minNoArgs = m_maxNoArgs = 3;
+        m_returnType = "void";
+        m_hasReturnValue = false;
+        m_isDynamic = false;
+        m_argTypes[0] = "std::string";
+        m_argTypes[1] = m_argTypes[2] = "Vec3";
+        m_argNeedsConversion[0] = 0;
+        m_argNeedsConversion[1] = m_argNeedsConversion[2] = -1;
+        consoleBindingList(kObjTemplGameConsoleTag).push_back(this);
+    }
+    // BF2.exe 0x005362FC: getActiveTemplate(50370), then test the returned class face.
+    // Helper 71D140 calls manager+54, null-checks, then queryImplementation at template+4C.
+    bool isObjectActive() const override
+    { return getActiveTemplate(CID_PlayerControlObjectTemplate) != 0; }
+    // BF2.exe 0x00528EC9: argc == 3, copies arguments, then calls
+    // getActiveTemplate(50370)->face +22C virtual +C4 without an executor null guard.
+    // The class query is inside helper 71D140, as in the separate activity slot.
+    void executeObjectMethod() override
+    {
+        if (m_argCount != 3) return;
+        const std::string parent = BF2_CC_ARG(std::string, 0);
+        const Vec3 position = BF2_CC_ARG(Vec3, 1);
+        const Vec3 rotation = BF2_CC_ARG(Vec3, 2);
+        m_hasReturnValue = false;
+        GameTemplateConsoleAccess::playerControlObject()->seatInformation(parent, position, rotation);
+    }
+    // BF2.exe 0x00528F46, 0x00529128: independent persistent storage for the two instances.
+    void setArgFromString(int index, const std::string& value) override
+    {
+        BF2_CC_CONVERT(std::string, 1)
+        BF2_CC_CONVERT(Vec3, 2)
+        BF2_CC_CONVERT(Vec3, 3)
+    }
+    BF2_CC_NO_RETURN_AS_STRING
+    BF2_CC_COMMON_HOOKS
+};
+}
+#endif
+
 // ELF defaults 0x085933A2.
 
 // ELF ConsoleClass1046, executor 0x08634EC0: PCO virtual getter +0x220/setter +0x224.
@@ -1216,6 +1371,23 @@ ControlPointTemplate* activeCP()
     return static_cast<ControlPointTemplate*>(getActiveTemplate(CID_ControlPointTemplate));
 }
 void objTemplCPTeam(int team) { activeCP()->setStartTeam(team); }          // ConsoleClass1232
+Vec2 getCPMinimapNameOffset()
+{
+#if !DEDICATED
+    return copyConsoleVector(activeCP()->ControlPointTemplate::getMinimapNameOffset());
+#else
+    return activeCP()->getMinimapNameOffset();
+#endif
+}
+void setCPMinimapNameOffset(const Vec2& value)
+{
+#if !DEDICATED
+    const auto copied = copyConsoleVector(value);
+    activeCP()->setMinimapNameOffsetValue(copied);
+#else
+    activeCP()->setMinimapNameOffset(value);
+#endif
+}
 void objTemplCPSupplyGroupNeeded(int team, int group, bool needed = false)
 {
     activeCP()->addSupplyGroupNeeded(team, group, needed);
@@ -1234,8 +1406,9 @@ void objTemplCPSupplyGroupNeeded(int team, int group, bool needed = false)
 namespace {
 KitPartTemplate* activeKitPart()
 { return static_cast<KitPartTemplate*>(getActiveTemplate(CID_KitPartTemplate)); }
+// Source adapter stages the string before template lookup, as at 525496..5254B9.
 void kitPartTeamGeometry(int team, std::string geometry)
-{ activeKitPart()->m_teamGeometry.insert(std::make_pair(team, geometry)); }
+{ activeKitPart()->setTeamGeometry(team, std::move(geometry)); }
 SupplyDepotTemplate* activeSupplyDepot()
 { return static_cast<SupplyDepotTemplate*>(getActiveTemplate(CID_SupplyDepotTemplate)); }
 }
@@ -1307,9 +1480,6 @@ void objSpawnerSetTeam(int team)        { activeSpawnerObject()->setTeam(team); 
 int  objSpawnerGetVisibleTeam()          { return activeSpawnerObject()->getVisibleTeam(); }
 int  objSpawnerGetControlPointId()       { return activeSpawnerObject()->getControlPointId(); }
 } // namespace
-
-// ConsoleClass257..259: ELF 0x085B9630/0x085B9A60/0x085B9EB0;
-// BF2.exe 0x0050AC6D/0x0050AD61/0x0050AE55. Static, always-active, unranged properties.
 
 // Restore the console object before registering ObjectTemplate properties.
 
@@ -1412,6 +1582,7 @@ class NoMobilePredicate : public ObjectPredicator
 {
 public:
     // ELF 0x085B6FD0: cached collision mesh, then optional physics node.
+    // BF2.exe 0x00506B49; same guards and mobile-node test (PE slot +130).
     virtual bool predicate(IObject* object)
     {
         if (!object_detail::LayoutAccess::collisionMesh(object))
@@ -1494,8 +1665,32 @@ void ObjectChecker::checkStaticCollisionMeshes(int lod)
                          << b.x << '/' << b.y << '/' << b.z << std::endl;
                     if (drawer)
                     {
-                        // [INFERRED] Inline spelling of the two inlined affine transforms.
                         Vec3 endpoints[2] = { a, b };
+#if !DEDICATED
+                        // BF2.exe 0x536C56/0x536C74 calls the member with aliased
+                        // input/output.
+                        transform.transformPoint(endpoints[0], endpoints[0]);
+                        transform.transformPoint(endpoints[1], endpoints[1]);
+#elif defined(_WIN32)
+                        // Dedicated PE 0x4808CD..0x4809A3 snapshots both inputs;
+                        // its y association differs from the member call and ELF.
+                        for (int i = 0; i < 2; ++i)
+                        {
+                            const Vec3 p = endpoints[i];
+                            const auto product = [&](float value, int index) {
+                                return bf2x87::mul(bf2x87::wide(value), bf2x87::wide(transform.m[index]));
+                            };
+                            const auto z = bf2x87::add(bf2x87::add(bf2x87::add(product(p.x, 2),
+                                product(p.z, 10)), product(p.y, 6)), bf2x87::wide(transform.m[14]));
+                            const auto y = bf2x87::add(bf2x87::add(bf2x87::add(product(p.z, 9),
+                                product(p.y, 5)), product(p.x, 1)), bf2x87::wide(transform.m[13]));
+                            const auto x = bf2x87::add(bf2x87::add(bf2x87::add(product(p.z, 8),
+                                product(p.y, 4)), product(p.x, 0)), bf2x87::wide(transform.m[12]));
+                            endpoints[i].x = bf2x87::store(x);
+                            endpoints[i].y = bf2x87::store(y);
+                            endpoints[i].z = bf2x87::store(z);
+                        }
+#else
                         for (int i = 0; i < 2; ++i)
                         {
                             const Vec3 p = endpoints[i];
@@ -1503,6 +1698,7 @@ void ObjectChecker::checkStaticCollisionMeshes(int lod)
                             endpoints[i].y = (transform.m[1] * p.x + transform.m[5] * p.y) + transform.m[9] * p.z + transform.m[13];
                             endpoints[i].z = (p.x * transform.m[2] + p.y * transform.m[6]) + p.z * transform.m[10] + transform.m[14];
                         }
+#endif
                         drawer->createStaticLine(1000000000.0f, 0xffff0000u, endpoints[0], endpoints[1], 0.1f);
                         drewLine = true;
                     }
@@ -1741,17 +1937,26 @@ DefaultDetonationCompTemplate* activeDetonation()
 Vec3 detonationEffectRotationGet()
 {
     DefaultDetonationCompTemplate* component = activeDetonation();
+#if !DEDICATED
+    return component->getEffectRotation();
+#else
     Vec3 value;
     value.x = component->getEffectRotation(0);
     value.y = component->getEffectRotation(1);
     value.z = component->getEffectRotation(2);
     return value;
+#endif
 }
 
 // BF2.exe 0x0051F5FD / dedicated PE 0x004A4660 capture before selecting the component.
 void detonationEffectRotationSet(Vec3 value)
 {
+#if !DEDICATED
+    const auto copied = copyConsoleVector(value);
+    activeDetonation()->setEffectRotation(copied);
+#else
     activeDetonation()->setEffectRotation(value.x, value.y, value.z);
+#endif
 }
 
 // ELF 0x08608010/0x08608480, BF2.exe shared executor 0x0051EF0F:
@@ -1894,6 +2099,7 @@ std::istream& operator>>(std::istream& stream, CameraViewMode& mode)
 // /0x8580020 and 0x85803F0/0x8580450.  These enum stream pairs are part of this
 // weapons-vocabulary TU in retail.  The readers intentionally leave an unknown token unchanged
 // and accept a one-character numeric spelling by round-tripping it through the matching writer.
+// BF2.exe 0x00506A17; dedicated PE 0x0047DAD0.
 std::ostream& operator<<(std::ostream& stream, WeaponTrigger trigger)
 {
     switch (trigger)
@@ -1926,6 +2132,7 @@ std::istream& operator>>(std::istream& stream, WeaponTrigger& trigger)
     return stream;
 }
 
+// BF2.exe 0x00506A47; dedicated PE 0x0047DB20.
 std::ostream& operator<<(std::ostream& stream, WeaponAction action)
 {
     switch (action)
@@ -1961,6 +2168,7 @@ std::istream& operator>>(std::istream& stream, WeaponAction& action)
 // /0x8580D30. As with the weapon action/trigger readers above, retail accepts a
 // one-character numeric spelling by normalising it through the matching writer first; an unknown
 // token leaves the destination unchanged.
+// BF2.exe 0x00506A77; dedicated PE 0x0047DBE0.
 std::ostream& operator<<(std::ostream& stream, ReplenishingType type)
 {
     switch (type)
@@ -2354,10 +2562,13 @@ BF2_CONSOLE_PROPERTY(spawnOffset, Vec3, activeSpawnerObject(), setSpawnOffset, g
 BF2_CONSOLE_METHOD_0_STATIC_ACTIVE(addAbsolutePoint, addAreaAbsolutePoint,
     activeAreaObject() != 0, kObjTemplGameConsoleTag)
 BF2_CONSOLE_OBJECT("Renderer", 2, 0)
+// BF2.exe 0x0050AC6D; ELF 0x085B9630. Static, always-active, unranged property.
 BF2_CONSOLE_PROPERTY_STATIC(soldier.debugDrawSkeletons, bool, SoldierTemplate::m_drawSkeleton,
     [](bool value) { SoldierTemplate::m_drawSkeleton = value; }, kObjTemplGameConsoleTag)
+// BF2.exe 0x0050AD61; ELF 0x085B9A60. Static, always-active, unranged property.
 BF2_CONSOLE_PROPERTY_STATIC(soldier.debugDrawCollision, bool, SoldierTemplate::m_drawCollision,
     [](bool value) { SoldierTemplate::m_drawCollision = value; }, kObjTemplGameConsoleTag)
+// BF2.exe 0x0050AE55; ELF 0x085B9EB0. Static, always-active, unranged property.
 BF2_CONSOLE_PROPERTY_STATIC(soldier.debugCharacterMode, int, SoldierTemplate::m_debugCharacterMode,
     [](int value) { SoldierTemplate::m_debugCharacterMode = value; }, kObjTemplGameConsoleTag)
 BF2_CONSOLE_OBJECT("objectTemplate", 2, 0)
@@ -2567,8 +2778,21 @@ BF2_CONSOLE_PROPERTY(fire.burstSize, int, activeFireCompTemplate(),
                      setBurstSize, getBurstSize, kWeaponConsoleTag)
 BF2_CONSOLE_METHOD_1_ACTIVE(fire.addFireRate, objTemplFireAddFireRate,
                             activeFireCompTemplate() != 0, int, kWeaponConsoleTag)
+#if !DEDICATED
+namespace {
+void setFireProjectileStartPosition(const Vec3& value)
+{
+    const auto copied = copyConsoleValueVector(value);
+    activeFireCompTemplate()->setProjectileStartPosition(copied);
+}
+}
+BF2_CONSOLE_PROPERTY_FN(fire.projectileStartPosition, Vec3, activeFireCompTemplate() != nullptr,
+    copyConsoleVector(activeFireCompTemplate()->getProjectileStartPosition()),
+    setFireProjectileStartPosition, kWeaponConsoleTag)
+#else
 BF2_CONSOLE_PROPERTY(fire.projectileStartPosition, Vec3, activeFireCompTemplate(),
                      setProjectileStartPosition, getProjectileStartPosition, kWeaponConsoleTag)
+#endif
 BF2_CONSOLE_PROPERTY(fire.fireInCameraDof, bool, activeFireCompTemplate(),
                      setFireInCameraDof, getFireInCameraDof, kWeaponConsoleTag)
 BF2_CONSOLE_PROPERTY(fire.fireInCameraDofLocked, bool, activeFireCompTemplate(),
@@ -2634,8 +2858,21 @@ BF2_CONSOLE_PROPERTY(fire.pullbackTime, float, activeThrownFireCompTemplate(),
 BF2_CONSOLE_PROPERTY(fire.showWeaponAfterReloadDelay, float, activeThrownFireCompTemplate(),
                      setShowWeaponAfterReloadDelay, getShowWeaponAfterReloadDelay,
                      kWeaponConsoleTag)
+#if !DEDICATED
+namespace {
+void setThrownProjectileStartRotation(const Vec3& value)
+{
+    const auto copied = copyConsoleValueVector(value);
+    activeThrownFireCompTemplate()->setProjectileStartRotation(copied);
+}
+}
+BF2_CONSOLE_PROPERTY_FN(fire.projectileStartRotation, Vec3, activeThrownFireCompTemplate() != nullptr,
+    copyConsoleVector(activeThrownFireCompTemplate()->getProjectileStartRotation()),
+    setThrownProjectileStartRotation, kWeaponConsoleTag)
+#else
 BF2_CONSOLE_PROPERTY(fire.projectileStartRotation, Vec3, activeThrownFireCompTemplate(),
                      setProjectileStartRotation, getProjectileStartRotation, kWeaponConsoleTag)
+#endif
 BF2_CONSOLE_PROPERTY(fire.randomRotationSpeed, float, activeThrownFireCompTemplate(),
                      setRandomRotationSpeed, getRandomRotationSpeed, kWeaponConsoleTag)
 // ExplosivesFireCompTemplate. PE constructors 0x48F7C0/0x48F9A0/0x48FB70/0x48FDC0 in .CRT
@@ -3161,8 +3398,9 @@ BF2_CONSOLE_PROPERTY_FN(maxCorner, Vec3, getActiveTemplate(CID_DestroyableObject
 BF2_CONSOLE_FIELD(respawnDelay, float, activeDestroyableWindowsBundle(),
                   respawnDelay, kObjTemplGameConsoleTag)
 // ConsoleClass909: ELF 0x08619440, Vec3 at +0x18C; BF2.exe 0x005234EC, +0x23C.
-BF2_CONSOLE_FIELD(windowSizeVector, Vec3, activeDestroyableWindowsBundle(),
-                  windowSizeVector, kObjTemplGameConsoleTag)
+BF2_CONSOLE_PROPERTY_FN(windowSizeVector, Vec3, activeDestroyableWindowsBundle() != 0,
+    getWindowSizeVector(),
+    setWindowSizeVector, kObjTemplGameConsoleTag)
 // BF2.exe 0x523633: direct string get/set on the window bundle.
 BF2_CONSOLE_FIELD(effectTemplateBaseName, std::string, activeDestroyableWindowsBundle(),
                   effectTemplateBaseName, kObjTemplGameConsoleTag)
@@ -3336,13 +3574,21 @@ BF2_CONSOLE_PROPERTY(seatPosition, Vec3, GameTemplateConsoleAccess::playerContro
                      setSeatPosition, getSeatPosition, kObjTemplGameConsoleTag)
 BF2_CONSOLE_PROPERTY(seatRotation, Vec3, GameTemplateConsoleAccess::playerControlObject(),
                      setSeatRotation, getSeatRotation, kObjTemplGameConsoleTag)
+#if !DEDICATED
+namespace { static SeatInformationConsole<0> s_seatInformationFirst; }
+#else
 BF2_CONSOLE_METHOD_3_VALUE_ACTIVE(seatInformation, GameTemplateConsoleAccess::seatInformation,
                      getActiveTemplate(CID_PlayerControlObjectTemplate) != 0,
                      std::string, Vec3, Vec3, kObjTemplGameConsoleTag)
+#endif
 // The second attested instance retains the same receiver and argument types.
+#if !DEDICATED
+namespace { static SeatInformationConsole<1> s_seatInformationSecond; }
+#else
 BF2_CONSOLE_METHOD_3_VALUE_ACTIVE(seatInformation, GameTemplateConsoleAccess::seatInformation,
                      getActiveTemplate(CID_PlayerControlObjectTemplate) != 0,
                      std::string, Vec3, Vec3, kObjTemplGameConsoleTag)
+#endif
 BF2_CONSOLE_PROPERTY_FN(seatLeftRotationLimit, float,
                         getActiveTemplate(CID_PlayerControlObjectTemplate) != 0,
                         GameTemplateConsoleAccess::getSeatLeftRotationLimit(),
@@ -3814,7 +4060,9 @@ BF2_CONSOLE_PROPERTY(isHemisphere, bool, activeCP(), setIsHemisphere, getIsHemis
 BF2_CONSOLE_PROPERTY(ForSoldierOnly, bool, activeCP(), setForSoldierOnly, getForSoldierOnly, kObjTemplGameConsoleTag)
 BF2_CONSOLE_PROPERTY(HasGreyCapturingState, bool, activeCP(), setHasGreyCapturingState, getHasGreyCapturingState, kObjTemplGameConsoleTag)
 BF2_CONSOLE_PROPERTY(radiusOffset, Vec3, activeCP(), setRadiusOffset, getRadiusOffset, kObjTemplGameConsoleTag)
-BF2_CONSOLE_PROPERTY(minimapNameOffset, Vec2, activeCP(), setMinimapNameOffset, getMinimapNameOffset, kObjTemplGameConsoleTag)
+BF2_CONSOLE_PROPERTY_FN(minimapNameOffset, Vec2, activeCP() != nullptr,
+    getCPMinimapNameOffset(),
+    setCPMinimapNameOffset, kObjTemplGameConsoleTag)
 BF2_CONSOLE_PROPERTY(supplyGroupId, int, activeCP(), setGroupId, getGroupId, kObjTemplGameConsoleTag)
 BF2_CONSOLE_FIELD(supplyValueNeededTeam1, int, activeCP(), m_supplyValueNeeded[0], kObjTemplGameConsoleTag)
 BF2_CONSOLE_FIELD(supplyValueNeededTeam2, int, activeCP(), m_supplyValueNeeded[1], kObjTemplGameConsoleTag)

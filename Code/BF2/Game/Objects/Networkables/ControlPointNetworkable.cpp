@@ -276,6 +276,7 @@ void ControlPointNetworkable::setNetUpdate(io::BitStream& stream, float /*update
 }
 
 // / 59 B / 5 B.
+// BF2.exe 0x0054D54B; dedicated PE 0x004D9FC0; ELF 0x08232400.
 unsigned int ControlPointNetworkable::getMinimumBitSize() const { return 6; }
 
 io::UpdateInterval ControlPointNetworkable::getAverageUpdateDeltaTime() const

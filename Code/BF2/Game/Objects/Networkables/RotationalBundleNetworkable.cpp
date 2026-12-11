@@ -704,6 +704,7 @@ bool RotationalBundleNetworkable::getBaseLine(io::BaseLineData& baseline)
 }
 
 // 0x18 - twenty-four bits of descriptor headroom.
+// BF2.exe 0x0054D0B2; dedicated PE 0x004D99B0; ELF 0x082411A0.
 unsigned int RotationalBundleNetworkable::getMinimumBitSize() const
 {
     return 24;

@@ -56,6 +56,7 @@ TriggerTemplate::TriggerTemplate()
 }
 
 // (D1) / 65 B (D0): vptr restores, then BundleTemplate's dtor.
+// BF2.exe 0x00601B00; bf2_w32ded.exe 0x005A0FF0; ELF 0x081C2870.
 TriggerTemplate::~TriggerTemplate() {}
 
 unsigned int TriggerTemplate::getClassID() const { return CID_TriggerTemplate; }

@@ -210,7 +210,7 @@ void CommunicationAgent::setSeenNewEnemy(Information* enemy)
 // false, `flag`, the type (settings +0). A type-1 message drops the sender's first type-0 entry
 // and everything after it; a type-0 message does the same in the type-1 list. In the message's
 // own list an entry from the sender is refreshed (modifier, time, +16 false), else the record is
-// appended.
+// prepended (ELF 0x1C46A2/0x1C46B0 load header->next for insert at 0x1C46CD).
 void CommunicationAgent::receiveRadioMessage(const AIRadioMessageSettings& settings, int senderPlayerId, bool flag)
 {
     int type;
@@ -260,7 +260,7 @@ void CommunicationAgent::receiveRadioMessage(const AIRadioMessageSettings& setti
             return;
         }
     }
-    inbox.push_back(info);
+    inbox.push_front(info);
 }
 
 // ELF 0x1C53F0: horn-capable equipment (type flag 0x04000000) releases fire after 2 s.

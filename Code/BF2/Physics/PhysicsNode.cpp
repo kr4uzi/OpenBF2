@@ -85,6 +85,7 @@ static inline Vec3 rotateVector(const Mat4& transformation, const Vec3& value)
 
 // PointPhysicsNode ctor, then every field (raw dword stores and three small
 // zero-loops for the Vec3 arrays and the identity matrix), otherCollisionLod = 1, setIsAwake().
+// BF2.exe 0x006F01D0; bf2_w32ded.exe 0x006A4950.
 PhysicsNode::PhysicsNode()
 {
     m_refCount = 1;
@@ -127,6 +128,7 @@ PhysicsNode::PhysicsNode()
 }
 
 // the two rings, then the base.
+// BF2.exe 0x006F04F0; dedicated PE 0x006A70E0: deleting form with both array deletes inlined.
 PhysicsNode::~PhysicsNode()
 {
     if (m_latencyPositions)
@@ -170,6 +172,7 @@ const Mat4& PhysicsNode::getPrevTransformation() const
 }
 
 // clear the flag, copy the sixteen floats.
+// BF2.exe 0x006830C0; dedicated PE 0x0062D210; ELF 0x082AA460.
 void PhysicsNode::setPrevTransformation(const Mat4& m)
 {
     m_prevTransformationIsObjects = false;

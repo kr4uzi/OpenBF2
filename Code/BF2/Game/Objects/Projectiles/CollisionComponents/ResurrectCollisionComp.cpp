@@ -44,6 +44,7 @@ ResurrectCollisionComp::ResurrectCollisionComp(ResurrectCollisionCompTemplate* o
     m_initObject = 0;
 }
 
+// BF2.exe 0x00616700; dedicated PE 0x005B5B60; ELF D0 0x0828A940.
 ResurrectCollisionComp::~ResurrectCollisionComp() {}
 
 void ResurrectCollisionComp::addRef() { ++m_refCount; }

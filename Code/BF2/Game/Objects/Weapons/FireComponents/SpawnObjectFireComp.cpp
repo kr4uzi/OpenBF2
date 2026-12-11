@@ -78,6 +78,7 @@ SpawnObjectFireComp::SpawnObjectFireComp(SpawnObjectFireCompTemplate* objectTemp
 
 // /0x826DC50; PE 0x5AE070.  Retail deliberately does not dispose a collision mesh
 // cached after an intersection failure here; only canSpawn's successful scan deletes it.
+// BF2.exe 0x0060F1E0; dedicated PE 0x005AE7B0; ELF D0 0x0826DC80.
 SpawnObjectFireComp::~SpawnObjectFireComp()
 {
 }
@@ -347,12 +348,14 @@ bool SpawnObjectFireComp::preEnable()
 
 // SpawnObjectFireCompTemplate
 
+// BF2.exe 0x0060F7C0; bf2_w32ded.exe 0x005AE6E0.
 SpawnObjectFireCompTemplate::SpawnObjectFireCompTemplate()
     : SingleFireCompTemplate()
     , m_refCount(1)
 {
 }
 
+// BF2.exe 0x0060F890; bf2_w32ded.exe 0x005AE920; ELF 0x0826EDB0.
 SpawnObjectFireCompTemplate::~SpawnObjectFireCompTemplate()
 {
 }

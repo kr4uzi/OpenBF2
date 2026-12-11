@@ -21,7 +21,18 @@ std::list<ConsoleObject*>& moduleGameConsoleObjects();      // Game/Module.cpp
 #if DEDICATED
 std::list<ConsoleObject*>& openBf2ConsoleObjects();         // Game/Main/OpenBF2Console.cpp [CHOSEN, not recovered]
 #endif
+std::list<ConsoleObject*>& serverSettingsConsoleObjects();  // Game/Module.cpp
+std::list<ConsoleObject*>& mapListConsoleObjects();         // Game/Module.cpp
 std::list<ConsoleObject*>& gameLogicConsoleObjects();       // Game/GameLogic/GameLogicConsole.cpp
+std::list<ConsoleObject*>& combatAreaConsoleObjects();      // Game/GameLogic/GameLogicConsole.cpp
+std::list<ConsoleObject*>& bf2RenderConsoleObjects();       // Game/Module.cpp, renderer.*
+#if !DEDICATED
+std::list<ConsoleObject*>& menuTeamConsoleObjects();        // client PE ModuleGame list 0x98913C
+std::list<ConsoleObject*>& swiffHostConsoleObjects();       // client gameModes.con binding
+std::list<ConsoleObject*>& localProfileConsoleObjects();    // Game/Module.cpp, the Profile.con object
+std::list<ConsoleObject*>& settingsConsoleObjects();        // Game/Module.cpp, the five profile-file objects
+#endif
+std::list<ConsoleObject*>& banListConsoleObjects();         // Game/Module.cpp
 std::list<ConsoleObject*>& spawnSystemConsoleObjects();     // Game/GameLogic/SpawnSystem/SpawnSystemConsole.cpp
 namespace io {
 std::list<ConsoleObject*>& fileManagerConsoleObjects();     // IO/Module.cpp
@@ -1168,6 +1179,7 @@ bool MathModule::init()
     console::manager->registerNameForType("const Vec4&", "vec4");
     return true;
 }
+// BF2.exe 0x006D9039: closeMath, then true.
 bool MathModule::close() { closeMath(); return true; }
 
 #if !DEDICATED
@@ -1444,6 +1456,7 @@ ConsoleObjectList& boneAnimationConsoleObjects();
 // Creates the animation managers and registers this module's adjusted event-listener interface.
 // These managers are constructed here rather than through singleton registry rows.
 // The module and its template manager register separate handlers on ECCore; preserve their order.
+// BF2.exe 0x007EB7E1; dedicated PE 0x0070D53F.
 bool AnimModule::init()
 {
     // Register animation-system console bindings before initializing animation storage.

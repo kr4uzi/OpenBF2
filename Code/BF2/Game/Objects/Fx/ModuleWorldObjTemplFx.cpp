@@ -2,6 +2,7 @@
 // Decal, emitter and particle template console bindings.
 // Source path is attested by the ELF anonymous namespace.
 #include "../../../Core/ConsoleObjectMacro.h"
+#include "../../../Core/ConsoleVectorCopy.h"
 #include "../../../Core/Ids.h"
 #include "../../../Core/StringUtil.h"
 #include "../../../Scene/Object/ObjectTemplateUtil.h"
@@ -190,6 +191,14 @@ ParticleTemplate* activeParticle()
 {
     return static_cast<ParticleTemplate*>(getActiveTemplate(CID_ParticleTemplate));
 }
+#if !DEDICATED
+template<void (ParticleTemplate::*Setter)(const Vec3&)>
+void setParticleVector(const Vec3& value)
+{
+    const Vec3 copied = copyConsoleVector(value);
+    (activeParticle()->*Setter)(copied);
+}
+#endif
 // geometryPart / collisionPart (ConsoleClass167 / 170): SET through the template's own virtual
 // setter (ELF +0xF0 / +0xF4, PE +0xE0 / +0xE4), GET a raw read of +0x5C / +0x60.
 void particleGeometryPartSet(int value) { activeParticle()->setGeometryPart(value); }
@@ -772,11 +781,31 @@ BF2_CONSOLE_FIELD(timeToLive, RandomDistribution, activeParticle(), m_timeToLive
 BF2_CONSOLE_FIELD(size, RandomDistribution, activeParticle(), m_size, kObjTemplFxConsoleTag)
 BF2_CONSOLE_FIELD(gravityModifier, RandomDistribution, activeParticle(), m_gravityModifier, kObjTemplFxConsoleTag)
 BF2_CONSOLE_FIELD(drag, RandomDistribution, activeParticle(), m_drag, kObjTemplFxConsoleTag)
+#if !DEDICATED
+BF2_CONSOLE_PROPERTY_FN(dragOffset, Vec3, activeParticle() != 0,
+    copyConsoleVector(activeParticle()->m_dragOffset), setParticleVector<&ParticleTemplate::setDragOffset>, kObjTemplFxConsoleTag)
+#else
 BF2_CONSOLE_FIELD(dragOffset, Vec3, activeParticle(), m_dragOffset, kObjTemplFxConsoleTag)
+#endif
 BF2_CONSOLE_FIELD(mass, float, activeParticle(), m_mass, kObjTemplFxConsoleTag)
+#if !DEDICATED
+BF2_CONSOLE_PROPERTY_FN(centerOfMassOffset, Vec3, activeParticle() != 0,
+    copyConsoleVector(activeParticle()->m_centerOfMassOffset), setParticleVector<&ParticleTemplate::setCenterOfMassOffset>, kObjTemplFxConsoleTag)
+#else
 BF2_CONSOLE_FIELD(centerOfMassOffset, Vec3, activeParticle(), m_centerOfMassOffset, kObjTemplFxConsoleTag)
+#endif
+#if !DEDICATED
+BF2_CONSOLE_PROPERTY_FN(centerOfCollisionOffset, Vec3, activeParticle() != 0,
+    copyConsoleVector(activeParticle()->m_centerOfCollisionOffset), setParticleVector<&ParticleTemplate::setCenterOfCollisionOffset>, kObjTemplFxConsoleTag)
+#else
 BF2_CONSOLE_FIELD(centerOfCollisionOffset, Vec3, activeParticle(), m_centerOfCollisionOffset, kObjTemplFxConsoleTag)
+#endif
+#if !DEDICATED
+BF2_CONSOLE_PROPERTY_FN(inertiaModifier, Vec3, activeParticle() != 0,
+    copyConsoleVector(activeParticle()->m_inertiaModifier), setParticleVector<&ParticleTemplate::setInertiaModifier>, kObjTemplFxConsoleTag)
+#else
 BF2_CONSOLE_FIELD(inertiaModifier, Vec3, activeParticle(), m_inertiaModifier, kObjTemplFxConsoleTag)
+#endif
 BF2_CONSOLE_PROPERTY_FN(isSleeping, bool, activeParticle() != 0,
     (activeParticle()->m_isSleeping & 1) != 0, particleIsSleepingSet, kObjTemplFxConsoleTag)
 BF2_CONSOLE_FIELD(floaterMod, float, activeParticle(), m_floaterMod, kObjTemplFxConsoleTag)
@@ -789,7 +818,12 @@ BF2_CONSOLE_PROPERTY(transparencyGraph, Vec4, activeParticle(), setTransparencyG
 BF2_CONSOLE_FIELD(sizeModifierX, float, activeParticle(), m_sizeModifier.x, kObjTemplFxConsoleTag)
 BF2_CONSOLE_FIELD(sizeModifierY, float, activeParticle(), m_sizeModifier.y, kObjTemplFxConsoleTag)
 BF2_CONSOLE_FIELD(sizeModifierZ, float, activeParticle(), m_sizeModifier.z, kObjTemplFxConsoleTag)
+#if !DEDICATED
+BF2_CONSOLE_PROPERTY_FN(sizeModifier, Vec3, activeParticle() != 0,
+    copyConsoleVector(activeParticle()->m_sizeModifier), setParticleVector<&ParticleTemplate::setSizeModifier>, kObjTemplFxConsoleTag)
+#else
 BF2_CONSOLE_FIELD(sizeModifier, Vec3, activeParticle(), m_sizeModifier, kObjTemplFxConsoleTag)
+#endif
 namespace { ParticleCurveConsole<&ParticleTemplate::m_sizeOverTime> particleSizeOverTimeConsole("sizeOverTime"); }
 namespace { ParticleCurveConsole<&ParticleTemplate::m_gravityModifierOverTime>
     particleGravityModifierOverTimeConsole("gravityModifierOverTime"); }

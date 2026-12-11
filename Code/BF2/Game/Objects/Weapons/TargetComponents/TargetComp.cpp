@@ -84,6 +84,8 @@ TargetComp::TargetComp(TargetCompTemplate* objectTemplate)
     m_targetPoint.z = 0.0f;
 }
 
+// BF2.exe 0x006244A0; dedicated PE 0x005C3C10: deleting form with member/base cleanup inlined.
+// BF2.exe 0x00623EF0; dedicated PE 0x005C3450; ELF D2 0x08278120: nondeleting body.
 TargetComp::~TargetComp()
 {
 }

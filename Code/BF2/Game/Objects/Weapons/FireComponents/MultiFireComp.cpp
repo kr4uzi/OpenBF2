@@ -417,6 +417,8 @@ void MultiFireComp::postReload()
     }
 }
 
+// BF2.exe 0x00603A40, folded with ThrownFireComp::busy: IWeaponComp +6C
+// calls getFireState at +D4. Constructor 6050A0 installs secondary table 8F52A0.
 bool MultiFireComp::busy()
 {
     return static_cast<int>(getFireState()) != 0;
@@ -578,6 +580,7 @@ MultiFireCompTemplate::MultiFireCompTemplate()
 {
 }
 
+// BF2.exe 0x00604D30; bf2_w32ded.exe 0x005A4070; ELF 0x0826B170.
 MultiFireCompTemplate::~MultiFireCompTemplate() {}
 
 void MultiFireCompTemplate::addRef() { ++m_refCount; }

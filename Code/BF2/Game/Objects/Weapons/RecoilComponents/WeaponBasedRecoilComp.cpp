@@ -62,6 +62,7 @@ RecoilComp::RecoilComp(RecoilCompTemplate* objectTemplate)
     WeaponComp::m_refCount = 1;
 }
 
+// BF2.exe 0x0067D050; dedicated PE 0x006236F0; ELF D0 0x0827C000.
 RecoilComp::~RecoilComp()
 {
 }
@@ -141,6 +142,7 @@ WeaponBasedRecoilComp::WeaponBasedRecoilComp(WeaponBasedRecoilCompTemplate* obje
 {
 }
 
+// BF2.exe 0x00609CE0; dedicated PE 0x005A9100; ELF D0 0x0827E560.
 WeaponBasedRecoilComp::~WeaponBasedRecoilComp()
 {
 }
@@ -385,6 +387,7 @@ bool RecoilCompTemplate::makeScript(io::IStream* stream)
     return stream->write(text.c_str(), static_cast<unsigned int>(text.length())) == text.length();
 }
 
+// BF2.exe 0x0060A5E0; bf2_w32ded.exe 0x005A9030.
 WeaponBasedRecoilCompTemplate::WeaponBasedRecoilCompTemplate()
     : RecoilCompTemplate()
     , m_refCount(1)
@@ -402,6 +405,7 @@ WeaponBasedRecoilCompTemplate::WeaponBasedRecoilCompTemplate()
     setRecoilSpeedGB(0.0f);
 }
 
+// BF2.exe 0x0060A660; dedicated PE 0x005A9170; ELF D0 0x0827F780.
 WeaponBasedRecoilCompTemplate::~WeaponBasedRecoilCompTemplate()
 {
 }

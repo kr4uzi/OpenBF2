@@ -465,6 +465,8 @@ void BFTerrain::getAllTerrainPolygonsWithinBoundary(std::pair<Vec2, Vec2> bounds
 }
 
 // ELF 0x840D470. The retail trailing scans do not remove or remap any mesh data.
+// BF2.exe 0x00821120; bf2_w32ded.exe 0x0074C4D0. Heap-cap calls are omitted
+// under issue #7's native heap policy, as documented above createMeshData.
 void BFTerrain::checkUnconnectedMeshData(std::vector<Vec3>& vertices,
                                        std::vector<std::pair<int, int>>& edges,
                                        std::list<triple<int, int, int>>& triangles) const

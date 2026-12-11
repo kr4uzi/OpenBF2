@@ -154,6 +154,7 @@ public:
     friend class BF2Render;
     friend class GameClient;
     friend unsigned int world::getCurrentFrame();
+    friend class CheckServerAliveThread;
     // [CHOSEN, not recovered] Editor bootstrap installs the shared engine state without init.
     friend class ::bf2editor::EngineAccess;
 

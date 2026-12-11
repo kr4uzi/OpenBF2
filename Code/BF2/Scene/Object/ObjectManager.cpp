@@ -632,15 +632,45 @@ void ObjectManager::initGrid(const Vec2& minimum2, const Vec2& maximum2,
     // The ctor's five provisional cullers are all one-reference objects.  Retail asserts that
     // releasing any of them leaves no outstanding reference before constructing the map-sized set.
     if (m_gridCuller && m_gridCuller->release() != 0)
+    {
+#if defined(_MSC_VER)
+        __debugbreak(); // BF2.exe 0x72134E.
+#else
         std::abort();
+#endif
+    }
     if (m_quadTreeCuller && m_quadTreeCuller->release() != 0)
+    {
+#if defined(_MSC_VER)
+        __debugbreak(); // BF2.exe 0x72135F.
+#else
         std::abort();
+#endif
+    }
     if (m_noCollisionGridCuller && m_noCollisionGridCuller->release() != 0)
+    {
+#if defined(_MSC_VER)
+        __debugbreak(); // BF2.exe 0x721370.
+#else
         std::abort();
+#endif
+    }
     if (m_noCollisionQuadTreeCuller && m_noCollisionQuadTreeCuller->release() != 0)
+    {
+#if defined(_MSC_VER)
+        __debugbreak(); // BF2.exe 0x721381.
+#else
         std::abort();
+#endif
+    }
     if (m_latencyCompensationCuller && m_latencyCompensationCuller->release() != 0)
+    {
+#if defined(_MSC_VER)
+        __debugbreak(); // BF2.exe 0x721392.
+#else
         std::abort();
+#endif
+    }
 
     m_gridCuller = (ICuller*)classManager->createInstance(CID_BinTreeCuller, IID_ICuller, 0);
     if (!m_gridCuller)
@@ -2357,7 +2387,14 @@ void ObjectManager::destroyObject(IObject* object)
     {
         ISoldier* soldier = static_cast<ISoldier*>(object->queryInterface(IID_ISoldier));
         if (soldier && soldier->getKit())
+        {
+            // BF2.exe 0x724630; ELF 0x8311280 aborts on this precondition.
+#if defined(_MSC_VER)
+            __debugbreak();
+#else
             std::abort();
+#endif
+        }
         removeObjectFromGrid(object);                                       // +0x108, virtual
         if (object->getNetworkable())
             eventManager->postEvent(ECNetwork, 17, object, 0.0f);           // EventManager +0x14
@@ -2742,7 +2779,13 @@ bool g_objectCacheDisabled = false;               // ds:0x8AB0A80 - the file sta
 IObject* ObjectManager::createObject(const IObjectTemplate* objectTemplate, unsigned int id, const Mat4* transform)
 {
     if (!objectTemplate)
+    {
+#if defined(_MSC_VER)
+        __debugbreak(); // BF2.exe 0x723232.
+#else
         std::abort();
+#endif
+    }
     bool useCache = ObjectTemplate::getIsPreCaching() == false;
     if (g_checkObjectCacheDisabledVariable)
     {
@@ -2886,7 +2929,13 @@ void ObjectManager::drawStats()
 void ObjectManager::addObjectToCuller(IObject* object)
 {
     if (object->getGridCullerObject())
+    {
+#if defined(_MSC_VER)
+        __debugbreak(); // BF2.exe 0x7217AB.
+#else
         std::abort();
+#endif
+    }
     if (object->isObjectDestroyed())
         return;
 
@@ -2945,7 +2994,13 @@ void ObjectManager::updateObjectInCuller(IObject* object)
 
     CullerObject* cullerObject = object->getGridCullerObject();
     if (!cullerObject)
+    {
+#if defined(_MSC_VER)
+        __debugbreak(); // BF2.exe 0x720F44.
+#else
         std::abort();
+#endif
+    }
 
 #if defined(_MSC_VER)
     // [PLATFORM] PE obtains the transformation before querying the radius; ELF reverses them.

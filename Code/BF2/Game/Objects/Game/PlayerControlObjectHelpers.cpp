@@ -193,6 +193,7 @@ IPlayerControlObject* BFfindPlayerControlObject(const Vec3& position, float radi
 
 // findPlayerControlObjects - 0x81A1C60, 463 B. Every IPlayerControlObject in the subtree
 // (root included), keyed by its pcoId. insert_unique: a duplicate id keeps the first found.
+// BF2.exe 0x005AA510; dedicated PE 0x00554830; ELF 0x081A1C60.
 void findPlayerControlObjects(IObject* root, std::map<int, IPlayerControlObject*>& out)
 {
     if (!root)
@@ -404,15 +405,20 @@ IObject* findObjectHavingTemplateId(IObject* node, unsigned int templateId)
 namespace {
 inline bool isInputDrivenTemplate(IObject* o)
 {
-    const IObjectTemplate* t = L::objectTemplate(o);
-    if (!t) return false;
-    const unsigned int cid = static_cast<const ObjectTemplate*>(t)->getClassID();
-    return cid == CID_CameraTemplate || cid == CID_WingTemplate || cid == CID_EngineTemplate ||
-           cid == CID_ForceObjectTemplate || cid == CID_FloatingBundleTemplate ||
-           cid == CID_RotationalBundleTemplate;
+    if (!L::objectTemplate(o)) return false;
+    // BF2.exe 0x5AA1F6..0x5AA253 / dedicated 0x554516..0x554573 /
+    // ELF 0x81A1986..0x81A1A16 re-read the template and call getClassID for
+    // each comparison, stopping at the first match.
+    const auto classId = [&]() {
+        return static_cast<const ObjectTemplate*>(L::objectTemplate(o))->getClassID();
+    };
+    return classId() == CID_CameraTemplate || classId() == CID_WingTemplate ||
+           classId() == CID_EngineTemplate || classId() == CID_ForceObjectTemplate ||
+           classId() == CID_FloatingBundleTemplate || classId() == CID_RotationalBundleTemplate;
 }
 } // namespace
 
+// BF2.exe 0x005AA1D0; bf2_w32ded.exe 0x005544F0; ELF 0x081A1960.
 void findPlayerInputObjects(IObject* root, std::list<IObject*>& out, bool stopAtMatchingRoot)
 {
     if (!root)
@@ -458,7 +464,7 @@ static bool epTraceArmed()
     static const bool armed = std::getenv("BF2_ENTRY_TRACE") != 0;
     return armed;
 }
-#define BF2_EP_TRACE(...) do { if (player && !player->getIsAIPlayer() && epTraceArmed()) { \
+#define BF2_EP_TRACE(...) do { if (epTraceArmed() && player && !player->getIsAIPlayer()) { \
     std::fprintf(stderr, "[ENTRY]   " __VA_ARGS__); std::fputc('\n', stderr); std::fflush(stderr); } } while (0)
 #else
 #define BF2_EP_TRACE(...) do { } while (0)

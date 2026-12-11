@@ -151,6 +151,7 @@ LightSource::LightSource(const LightSourceTemplate* objectTemplate)
 }
 
 // / 0x82B0550 / 0x82B0580: the two vptrs re-seated, then ~Object.
+// BF2.exe 0x0067DBE0; bf2_w32ded.exe 0x006286F0; ELF 0x082B0550.
 LightSource::~LightSource()
 {
 }
@@ -410,11 +411,19 @@ const Vec3& LightSource::getSpecColor() const         { return m_specColor; }
 void LightSource::setHDRIntensity(float intensity)    { m_hdrIntensity = intensity; }
 float LightSource::getHDRIntensity() const            { return m_hdrIntensity; }
 
+// BF2.exe 0x0067E0E0; dedicated PE 0x00628040; ELF 0x082B1010.
 void LightSource::setConeAngle1(float degrees)
 {
     if (degrees > 180.0f)
     {
+#if !DEDICATED || defined(_WIN32)
+        // [PLATFORM] Client 0x0067E132/0x0067E142; dedicated 0x00628092/0x006280A2.
+        Debug message(DEBUGTYPE_6, "Game/Objects/Visual/LightSource.cpp", 335);
+        const std::string& name = getName();
+        message << "Light " << name << " coneAngle1>180, capped to 180.";
+#else
         reportLightCap(*this, 335, " inner cone angle exceeds its limit of 180 degrees.");
+#endif
         degrees = 180.0f;
     }
     m_coneAngle1 = degrees;                                      // +0x16C
@@ -426,11 +435,19 @@ void LightSource::setConeAngle1(float degrees)
 float LightSource::getConeAngle1() const     { return m_coneAngle1; }
 float LightSource::getConeAngleRads1() const { return m_coneAngleRads1; }    // +0x170
 
+// BF2.exe 0x0067E1B0; dedicated PE 0x00628110; ELF 0x082B1190.
 void LightSource::setConeAngle2(float degrees)
 {
     if (degrees > 180.0f)
     {
+#if !DEDICATED || defined(_WIN32)
+        // [PLATFORM] Client 0x0067E202/0x0067E212; dedicated 0x00628164/0x00628174.
+        Debug message(DEBUGTYPE_6, "Game/Objects/Visual/LightSource.cpp", 360);
+        const std::string& name = getName();
+        message << "Light " << name << " coneAngle2 >180, capped to 180.";
+#else
         reportLightCap(*this, 360, " outer cone angle exceeds its limit of 180 degrees.");
+#endif
         degrees = 180.0f;
     }
     m_coneAngle2 = degrees;                                      // +0x174

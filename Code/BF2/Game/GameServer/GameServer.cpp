@@ -184,9 +184,9 @@ void cdkey_auth_callback(int localId, AuthResult result, void* context)
         }
         break;
     case AR_NO_AUTH:      gs->authOk(localId);          break;
-    case AR_KEY_INVALID:  gs->authFailed(localId, 19u); break;
-    case AR_KEY_DISABLED: gs->authFailed(localId, 20u); break;
-    case AR_KEY_IN_USE:   gs->authFailed(localId, 37u); break;
+    case AR_FAILURE_19:   gs->authFailed(localId, 19u); break;
+    case AR_KEY_REJECTED: gs->authFailed(localId, 20u); break;
+    case AR_KEY_DISABLED: gs->authFailed(localId, 37u); break;
     }
 }
 
@@ -731,13 +731,6 @@ bool GameServer::loadPath(const std::string& levelName)
     bool loaded = gameLogic->load(path);                    // IGameLogic +0x14 - THE .con files RUN
     if (!loaded)
         return handleUnloadLevel();                         // returns handleUnloadLevel's OWN bool
-                                                            // [TEMP] [CHOSEN, not recovered] [RETIRE-WHEN: bone-staging-index]
-                                                            // Identifies the deferred-animation event poster. A duplicate dispatch can sweep
-                                                            // animations still referenced by live bundles because loading is one-shot.
-    std::fprintf(stderr, "[TEMP][ANIMSWEEP] ECCore 3 posted by GameServer::loadPath (path=%s)\n",
-                 path.c_str());
-    std::fflush(stderr);
-
     eventManager->postEvent(static_cast<EventCategory>(5), 3, 0, 0.0f);
     eventManager->postEvent(static_cast<EventCategory>(5), 7, 0, 0.0f);
     findNetworkableObjects();
@@ -754,6 +747,7 @@ bool GameServer::loadPath(const std::string& levelName)
 // limitCoopPlayers - ELF 0x80B65D0, 513 bytes. Coop-only clamps: max
 // players to 32, then the bot count topped up so players+bots <= 64 (bounded 1..48), mirrored
 // into the "GeneralSettings" singleton through two setter slots.
+// BF2.exe 0x004C7480; dedicated PE 0x00444F90; ELF 0x080B65D0.
 void GameServer::limitCoopPlayers()
 {
     const MapList::Entry* entry = mapList->getEntry(mapList->getCurrentMap());
@@ -768,27 +762,7 @@ void GameServer::limitCoopPlayers()
     int maxPlayers = serverSettings->getMaxPlayers();
     if (maxPlayers + serverSettings->getCoopBotCount() > 64)
     {
-        int room = 64 - serverSettings->getMaxPlayers();
-        int bots = 1;
-        if (room > 0)
-        {
-            bots = room;
-            if (room >= 49)
-                bots = 48;
-        }
-        serverSettings->m_coopBotCount = bots;              // RAW field write, as shipped
-
-#if !DEDICATED
-        // Client-only: the dedicated image never registers this singleton, so the shipped lookup
-        // always answered null there and the two pushes never happened.
-        GeneralSettings* generalSettings =
-            static_cast<GeneralSettings*>(classManager->getSingleton("GeneralSettings"));   // +0x4C
-        if (generalSettings)
-        {
-            generalSettings->setMaxBots(bots);        // +0xB4
-            generalSettings->setCoopBotCount(bots);   // +0xF4
-        }
-#endif
+        serverSettings->setCoopBotCount(64 - serverSettings->getMaxPlayers());
     }
 }
 
@@ -4301,6 +4275,7 @@ void GameServer::playerMessageEvent(IEventWrapper& wrapper)
 // as above (and it must exist), server channels or a non-spam sender (getIsThisASpam(false) -
 // NOT counted), and the receiver is the local human player - null on a dedicated server, which
 // ends it. With one: the dead-to-dead rule, filterMessage, then sendMessage(0).
+// BF2.exe 0x004C6C30; bf2_w32ded.exe 0x00444700.
 void GameServer::serverPlayerMessageEvent(IEventWrapper& wrapper)
 {
     world::IPlayer* const sender = wrapper.getSenderId() == -1

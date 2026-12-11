@@ -1,3 +1,5 @@
+// [TEMP] [CHOSEN, not recovered] Match the fixture's supported image and platform.
+#if !defined(_WIN32)
 // [TEMP] [CHOSEN, not recovered] PunkBuster client glue and command hook against a fake pbcl.dll
 // (CTest bf2_punkbuster_client_check). The actual PbClient.cpp and BF2Engine.cpp hook run; the vendor
 // DLL ("ca"/"cb" through the library seam), the BF2-side PB_* functions and the server glue are fakes
@@ -160,6 +162,9 @@ int main()
     PbClientConnect();
     check(joined() == "cb 117 0 null 0;", "connect: event 0x75 with a null pointer");
     calls.clear();
+    PbClientSendDisableEvent();
+    check(joined() == "cb 118 0 null 0;", "disable: retail 43630C event 0x76 with null data");
+    calls.clear();
     char* result = PbClAddEvent(0x0D, 5, const_cast<char*>("hello"));
     check(joined() == "cb 13 5 hello 0;" && result == reinterpret_cast<char*>(7), "PbClAddEvent forwards to cb and returns its result");
     calls.clear();
@@ -238,3 +243,4 @@ int main()
     std::printf("punkbuster client runtime %u/%u checks passed\n", checks - failures, checks);
     return failures ? 1 : 0;
 }
+#endif

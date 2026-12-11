@@ -1671,6 +1671,7 @@ void Soldier::triggerDieAnimation()
 
 // Restores an animated soldier from the ragdoll pose and reenables its physics.
 // Requires both animation systems and physics components; destroys parked objects before clearing their ids.
+// BF2.exe 0x0061D450; dedicated PE 0x005BC6D0; ELF 0x081B75C0.
 void Soldier::reviveAnimations()
 {
     if (m_ragDoll)

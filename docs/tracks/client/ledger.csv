@@ -2479,8 +2479,8 @@ BF2.exe,0x00440F80,38,,,none,,same,0x00436250
 BF2.exe,0x00440FB0,38,,,none,,same,0x00436280
 BF2.exe,0x00440FE0,38,,,none,,same,0x004362B0
 BF2.exe,0x00441010,38,,,none,,same,0x004362E0
-BF2.exe,0x00441040,38,,,todo,,unmatched,
-BF2.exe,0x00441070,38,,,todo,,unmatched,
+BF2.exe,0x00441040,38,,,todo,,same,0x00436310
+BF2.exe,0x00441070,38,,,todo,,same,0x00436340
 BF2.exe,0x004410A0,38,,,none,,same,0x00436370
 BF2.exe,0x004410D0,38,,,none,,same,0x004363A0
 BF2.exe,0x00441100,45,,,none,,same,0x004363D0
@@ -2488,18 +2488,18 @@ BF2.exe,0x00441130,38,,,none,,same,0x00436400
 BF2.exe,0x00441160,38,,,none,,same,0x00436430
 BF2.exe,0x00441190,38,,,none,,same,0x00436460
 BF2.exe,0x004411C0,38,,,none,,same,0x00436490
-BF2.exe,0x004411F0,38,,,todo,,unmatched,
-BF2.exe,0x00441220,38,,,todo,,unmatched,
+BF2.exe,0x004411F0,38,,,todo,,same,0x004364C0
+BF2.exe,0x00441220,38,,,todo,,same,0x004364F0
 BF2.exe,0x00441250,38,,,none,,same,0x00436520
 BF2.exe,0x00441280,38,,,none,,same,0x00436550
-BF2.exe,0x004412B0,38,,,todo,,unmatched,
-BF2.exe,0x004412E0,38,,,todo,,unmatched,
+BF2.exe,0x004412B0,38,,,todo,,same,0x00436580
+BF2.exe,0x004412E0,38,,,todo,,same,0x004365B0
 BF2.exe,0x00441310,38,,,none,,same,0x004365E0
 BF2.exe,0x00441340,38,,,none,,same,0x00436610
 BF2.exe,0x00441370,38,,,none,,same,0x00436640
-BF2.exe,0x004413A0,38,,,todo,,unmatched,
-BF2.exe,0x004413D0,38,,,todo,,unmatched,
-BF2.exe,0x00441400,38,,,todo,,unmatched,
+BF2.exe,0x004413A0,38,,,todo,,same,0x00436670
+BF2.exe,0x004413D0,38,,,todo,,same,0x004366A0
+BF2.exe,0x00441400,38,,,todo,,same,0x004366D0
 BF2.exe,0x00441430,38,,,none,,same,0x00436700
 BF2.exe,0x00441460,38,,,none,,same,0x00436730
 BF2.exe,0x00441490,38,,,none,,same,0x00436760
@@ -2513,12 +2513,12 @@ BF2.exe,0x004415F0,38,,,none,,same,0x004368C0
 BF2.exe,0x00441620,38,,,none,,same,0x004368F0
 BF2.exe,0x00441650,38,,,none,,same,0x00436920
 BF2.exe,0x00441680,38,,,none,,same,0x00436950
-BF2.exe,0x004416B0,38,,,todo,,unmatched,
-BF2.exe,0x004416E0,38,,,todo,,unmatched,
-BF2.exe,0x00441710,38,,,todo,,unmatched,
+BF2.exe,0x004416B0,38,,,todo,,same,0x00436980
+BF2.exe,0x004416E0,38,,,todo,,same,0x004369B0
+BF2.exe,0x00441710,38,,,todo,,same,0x004369E0
 BF2.exe,0x00441740,38,,,none,,same,0x00436A10
-BF2.exe,0x00441770,38,,,todo,,unmatched,
-BF2.exe,0x004417A0,38,,,todo,,unmatched,
+BF2.exe,0x00441770,38,,,todo,,same,0x00436A40
+BF2.exe,0x004417A0,38,,,todo,,same,0x00436A70
 BF2.exe,0x004417D0,61,,,none,,same,0x00436AA0
 BF2.exe,0x00441810,59,,,none,,same,0x00436AE0
 BF2.exe,0x00441850,59,,,none,,same,0x00436B20
@@ -2626,7 +2626,7 @@ BF2.exe,0x00445E40,37,,,none,,same,0x004235C0
 BF2.exe,0x00445E70,63,,,none,,same,0x004235F0
 BF2.exe,0x00445EB0,3139,,Code/BF2/Game/Main/StatusMonitor.cpp,present,e976b82b,diff,0x00422870
 BF2.exe,0x00446AF4,0,,,cannot-tell,e976b82b,unmatched,
-BF2.exe,0x00446B10,11,,,present,e976b82b,diff,0x00423640
+BF2.exe,0x00446B10,11,,,present,e976b82b,diff,0x00423630
 BF2.exe,0x00446B20,103,,,todo,,unmatched,
 BF2.exe,0x00446B90,24,,,todo,,unmatched,
 BF2.exe,0x00446BB0,32,,,none,,same,0x00423C10
@@ -2985,7 +2985,7 @@ BF2.exe,0x00454AF0,160,,,none,,same,0x00438A60
 BF2.exe,0x00454B90,63,,,none,,same,0x00438B00
 BF2.exe,0x00454BD0,26,,,none,,same,0x00438B40
 BF2.exe,0x00454BF0,122,,,none,,same,0x00439110
-BF2.exe,0x00454C70,767,,,skipped,e976b82b,minor,0x00438B60
+BF2.exe,0x00454C70,767,,,skipped,e976b82b,diff,0x00438B60
 BF2.exe,0x00454F70,0,,,cannot-tell,e976b82b,unmatched,
 BF2.exe,0x00454FA0,94,,,none,,same,0x006562F0
 BF2.exe,0x00455000,447,,Code/BF2/Core/Debug.cpp,present,e976b82b,diff,0x00438EA0
@@ -3483,7 +3483,7 @@ BF2.exe,0x004736C0,159,,Code/BF2/Game/Python/PythonHost.cpp,none,,same,0x005CFB9
 BF2.exe,0x00473760,109,,,none,,same,0x005CFC30
 BF2.exe,0x004737D0,118,,,none,,same,0x005CFCA0
 BF2.exe,0x00473850,119,,,none,,same,0x005CFD20
-BF2.exe,0x004738D0,119,,Code/BF2/Game/Persistence/PlayerAwards.cpp,skipped,e976b82b,diff,0x005CECD0
+BF2.exe,0x004738D0,119,,Code/BF2/Game/Persistence/PlayerAwards.cpp,skipped,e976b82b,same,0x005CECD0
 BF2.exe,0x00473950,88,,,none,,same,0x005CFE00
 BF2.exe,0x004739B0,72,,,none,,same,0x005CFE60
 BF2.exe,0x00473A00,86,,,none,,same,0x005CFEB0
@@ -3627,7 +3627,7 @@ BF2.exe,0x0047B4F0,8,,,none,,lib,0x005D6980
 BF2.exe,0x0047B500,8,,,none,,same,0x005D7840
 BF2.exe,0x0047B510,60,,,skipped,e976b82b,diff,0x005D69B0
 BF2.exe,0x0047B550,179,,Code/BF2/Game/Persistence/PlayerStats.cpp,none,,same,0x005D66B0
-BF2.exe,0x0047B610,119,,Code/BF2/Game/Persistence/PlayerStats.cpp,skipped,e976b82b,diff,0x005D6770
+BF2.exe,0x0047B610,119,,Code/BF2/Game/Persistence/PlayerStats.cpp,skipped,e976b82b,same,0x005D6770
 BF2.exe,0x0047B690,227,,,skipped,e976b82b,diff,0x005D67F0
 BF2.exe,0x0047B780,59,,,none,,same,0x005D6910
 BF2.exe,0x0047B7C0,36,dice::hfe::SearchForPlayer::queryInterface(unsigned int) const,Code/BF2/Game/Persistence/SearchForPlayer.cpp,none,,same,0x005D6E10
@@ -6329,8 +6329,8 @@ BF2.exe,0x004DBD80,32,dice::hfe::ServerGameLogic::setPause(bool),Code/BF2/Game/G
 BF2.exe,0x004DBDA0,10,dice::hfe::ServerGameLogic::setPause(bool),Code/BF2/Game/GameLogic/ServerGameLogic.cpp,none,,same,0x00454F30
 BF2.exe,0x004DBDB0,16,dice::hfe::ServerGameLogic::setOutputPlayerStats(bool),Code/BF2/Game/GameLogic/ServerGameLogic.cpp,none,,same,0x00454F40
 BF2.exe,0x004DBDC0,7,dice::hfe::ServerGameLogic::setOutputPlayerStats(bool),Code/BF2/Game/GameLogic/ServerGameLogic.cpp,none,,same,0x00454F50
-BF2.exe,0x004DBDD0,219,,,skipped,e976b82b,diff,0x00454F90
-BF2.exe,0x004DBEB0,44,,,skipped,e976b82b,diff,0x00455070
+BF2.exe,0x004DBDD0,219,,,skipped,e976b82b,same,0x00454F90
+BF2.exe,0x004DBEB0,44,,,skipped,e976b82b,same,0x00455070
 BF2.exe,0x004DBEE0,16,,,none,,same,0x004550A0
 BF2.exe,0x004DBEF0,7,,,none,,same,0x004550B0
 BF2.exe,0x004DBF00,7,,,none,,same,0x004550C0
@@ -6834,7 +6834,7 @@ BF2.exe,0x004F0480,69,,,none,,same,0x00467680
 BF2.exe,0x004F04D0,69,,,none,,same,0x004676D0
 BF2.exe,0x004F0520,69,,,none,,same,0x00467720
 BF2.exe,0x004F0570,55,,,none,,same,0x00467770
-BF2.exe,0x004F05B0,71,,,skipped,e976b82b,diff,0x004677B0
+BF2.exe,0x004F05B0,71,,,skipped,e976b82b,same,0x004677B0
 BF2.exe,0x004F0600,55,,,none,,same,0x00467800
 BF2.exe,0x004F0640,101,,,none,,same,0x00467840
 BF2.exe,0x004F06B0,95,,,none,,same,0x004678B0
@@ -6864,7 +6864,7 @@ BF2.exe,0x004F16C0,43,,,none,,same,0x00467F30
 BF2.exe,0x004F16F0,43,,,none,,same,0x00467F60
 BF2.exe,0x004F1720,43,,,none,,same,0x00467F90
 BF2.exe,0x004F1750,630,dice::hfe::GameLogic::addStrategicObject(dice::hfe::world::IObject*),Code/BF2/Game/GameLogic/GameLogic.cpp,present,e976b82b,minor,0x00467FC0
-BF2.exe,0x004F19D0,53,,,skipped,e976b82b,diff,0x00468240
+BF2.exe,0x004F19D0,53,,,skipped,e976b82b,same,0x00468240
 BF2.exe,0x004F1A10,75,,,none,,same,0x00468280
 BF2.exe,0x004F1A60,233,,,none,,same,0x004682D0
 BF2.exe,0x004F1B50,106,,,none,,same,0x004683C0
@@ -9596,7 +9596,7 @@ BF2.exe,0x005433B0,123,,,none,,same,0x00540870
 BF2.exe,0x00543430,63,,,none,,same,0x005408F0
 BF2.exe,0x00543470,58,,,none,,same,0x00540930
 BF2.exe,0x005434B0,68,,,none,,same,0x00540970
-BF2.exe,0x00543500,125,,,skipped,e976b82b,diff,0x005409C0
+BF2.exe,0x00543500,125,,,skipped,e976b82b,same,0x005409C0
 BF2.exe,0x00543580,87,,,none,,same,0x00540A40
 BF2.exe,0x005435E0,151,,,none,,same,0x00540AA0
 BF2.exe,0x00543680,74,,,none,,same,0x00540B40
@@ -9864,8 +9864,8 @@ BF2.exe,0x0054B610,19,,,none,,same,0x00547BD0
 BF2.exe,0x0054B630,32,,,none,,same,0x00547BF0
 BF2.exe,0x0054B650,162,,,none,,same,0x004CBA60
 BF2.exe,0x0054B700,91,dice::hfe::VoipServerConnection::FullRoutingUpdate(float),Code/BF2/Game/GameServer/VoipServerConnection.cpp,none,,same,0x004CA2E0
-BF2.exe,0x0054B760,203,,,skipped,e976b82b,diff,0x004CA350
-BF2.exe,0x0054B830,146,,,skipped,e976b82b,diff,0x004CA420
+BF2.exe,0x0054B760,203,,,skipped,e976b82b,same,0x004CA350
+BF2.exe,0x0054B830,146,,,skipped,e976b82b,same,0x004CA420
 BF2.exe,0x0054B8D0,27,,,none,,same,0x004CA4C0
 BF2.exe,0x0054B8F0,27,,,none,,same,0x004CA4E0
 BF2.exe,0x0054B910,10,,,none,,same,0x004CA500
@@ -12811,7 +12811,7 @@ BF2.exe,0x00599BD0,58,,Code/BF2/External/GameSpy/gstats/gstats.c,present,e976b82
 BF2.exe,0x00599C10,249,,Code/BF2/External/GameSpy/gstats/gstats.c,present,e976b82b,diff,0x00623DA0
 BF2.exe,0x00599D10,70,,,skipped,e976b82b,diff,0x00623FB0
 BF2.exe,0x00599D60,93,,,skipped,e976b82b,diff,0x00624000
-BF2.exe,0x00599DC0,234,,,skipped,e976b82b,diff,0x00624060
+BF2.exe,0x00599DC0,234,,,skipped,e976b82b,same,0x00624060
 BF2.exe,0x00599EC0,299,,Code/BF2/External/GameSpy/gstats/gstats.c,present,e976b82b,diff,0x00624160
 BF2.exe,0x00599FF0,73,,,none,,same,0x006242C0
 BF2.exe,0x0059A040,74,,,none,,same,0x00624310
@@ -13205,7 +13205,7 @@ BF2.exe,0x005A7C50,934,,,none,,same,0x0054F800
 BF2.exe,0x005A8000,346,,,none,,same,0x0054FBB0
 BF2.exe,0x005A8160,38,,Code/BF2/Game/Objects/Game/Soldier.cpp,none,,same,0x0054FD10
 BF2.exe,0x005A8190,359,,,none,,same,0x0054FD40
-BF2.exe,0x005A8300,11,,,todo,,unmatched,
+BF2.exe,0x005A8300,11,,,todo,,same,0x0054FEB0
 BF2.exe,0x005A8310,81,,,none,,same,0x00553B40
 BF2.exe,0x005A8370,117,,,none,,same,0x00553BA0
 BF2.exe,0x005A83E5,21,,,none,,lib,0x00553C15
@@ -13238,7 +13238,7 @@ BF2.exe,0x005A9860,309,,Code/BF2/Game/Objects/Game/Soldier.cpp,gap,e976b82b,diff
 BF2.exe,0x005A99A0,80,,,none,,same,0x00551D90
 BF2.exe,0x005A99F0,30,,,none,,same,0x00551DE0
 BF2.exe,0x005A9A10,45,,,none,,same,0x00551E20
-BF2.exe,0x005A9A40,428,,,present,e976b82b,diff,0x00551E50
+BF2.exe,0x005A9A40,428,,,present,e976b82b,same,0x00551E50
 BF2.exe,0x005A9BF0,205,,,none,,same,0x00552000
 BF2.exe,0x005A9CD0,181,,,none,,same,0x00554010
 BF2.exe,0x005A9D90,181,,,none,,same,0x005540D0
@@ -13448,12 +13448,12 @@ BF2.exe,0x005B46C0,359,,,none,,same,0x0054BB40
 BF2.exe,0x005B4830,198,,,none,,same,0x0054BCB0
 BF2.exe,0x005B4900,343,,,none,,same,0x0054BD80
 BF2.exe,0x005B4A60,511,,,none,,same,0x0054BEE0
-BF2.exe,0x005B4C60,583,,,skipped,e976b82b,diff,0x0054C0E0
+BF2.exe,0x005B4C60,583,,,skipped,e976b82b,same,0x0054C0E0
 BF2.exe,0x005B4EB0,221,,,none,,same,0x0054C330
-BF2.exe,0x005B4F90,90,,,present,e976b82b,diff,0x0054C410
+BF2.exe,0x005B4F90,90,,,present,e976b82b,same,0x0054C410
 BF2.exe,0x005B4FF0,383,,,none,,same,0x0054C470
 BF2.exe,0x005B5170,368,,,none,,same,0x0054C5F0
-BF2.exe,0x005B52E0,125,,,skipped,e976b82b,diff,0x0054C760
+BF2.exe,0x005B52E0,125,,,skipped,e976b82b,same,0x0054C760
 BF2.exe,0x005B5360,104,,,none,,same,0x0054D050
 BF2.exe,0x005B53C8,46,,,none,,same,0x0054D0B8
 BF2.exe,0x005B5400,28,,,none,,same,0x0054D0F0
@@ -13613,7 +13613,7 @@ BF2.exe,0x005BCC80,387,,,none,,same,0x0055F670
 BF2.exe,0x005BCE10,19,,,none,,same,0x0055F800
 BF2.exe,0x005BCE30,32,,,none,,same,0x0055F820
 BF2.exe,0x005BCE50,36,,,none,,same,0x0055FE70
-BF2.exe,0x005BCE80,35,,,skipped,e976b82b,diff,0x0055F890
+BF2.exe,0x005BCE80,35,,,skipped,e976b82b,same,0x0055F890
 BF2.exe,0x005BCEB0,217,,Code/BF2/Game/Python/PythonHost.cpp,none,,same,0x0055FED0
 BF2.exe,0x005BCF90,8,,,none,,lib,0x0055FFB0
 BF2.exe,0x005BCFA0,99,,,skipped,e976b82b,diff,0x0055FFC0
@@ -13646,7 +13646,7 @@ BF2.exe,0x005BE3A0,135,,,todo,,unmatched,
 BF2.exe,0x005BE430,123,"dice::hfe::ServerVoteManager::discardVote(int, dice::hfe::Vote::VoteType, int, dice::hfe::Vote::VoteStatus)",Code/BF2/Game/GameServer/ServerVoteManager.cpp,present,e976b82b,diff,0x00561BA0
 BF2.exe,0x005BE4B0,165,"dice::hfe::ServerVoteManager::updateVotingParticipationStatus(int, dice::hfe::Vote::VoteOption)",Code/BF2/Game/GameServer/ServerVoteManager.cpp,present,e976b82b,diff,0x00561C10
 BF2.exe,0x005BE560,336,"dice::hfe::ServerVoteManager::getNumberOfPotentialVoters(dice::hfe::Vote::VoteType, int, int)",Code/BF2/Game/GameServer/ServerVoteManager.cpp,present,e976b82b,diff,0x00561CA0
-BF2.exe,0x005BE6B0,78,,,skipped,e976b82b,diff,0x00561DF0
+BF2.exe,0x005BE6B0,78,,,skipped,e976b82b,same,0x00561DF0
 BF2.exe,0x005BE700,105,,,none,,same,0x00562D70
 BF2.exe,0x005BE769,21,,,none,,lib,0x00562DD9
 BF2.exe,0x005BE780,212,,,skipped,e976b82b,diff,0x00561E40
@@ -13662,7 +13662,7 @@ BF2.exe,0x005BF2C0,89,,,none,,same,0x00562E70
 BF2.exe,0x005BF320,137,,,none,,same,0x005628E0
 BF2.exe,0x005BF3B0,225,,,none,,same,0x00562ED0
 BF2.exe,0x005BF4A0,47,,,none,,same,0x00562970
-BF2.exe,0x005BF4D0,139,,,skipped,e976b82b,diff,0x005629A0
+BF2.exe,0x005BF4D0,139,,,skipped,e976b82b,same,0x005629A0
 BF2.exe,0x005BF560,173,,,none,,same,0x00562A30
 BF2.exe,0x005BF610,237,,,none,,same,0x00562AE0
 BF2.exe,0x005BF700,402,"dice::hfe::ServerVoteManager::receiveVote(int, dice::hfe::VoteEvent const&)",Code/BF2/Game/GameServer/ServerVoteManager.cpp,present,e976b82b,diff,0x00562BD0
@@ -14199,19 +14199,19 @@ BF2.exe,0x005D75A0,451,,,none,,same,0x00576E40
 BF2.exe,0x005D7770,2346,,,none,,same,0x00577010
 BF2.exe,0x005D80A0,952,,,none,,same,0x00577940
 BF2.exe,0x005D8470,581,,,none,,same,0x00577D10
-BF2.exe,0x005D86C0,36,,,skipped,e976b82b,diff,0x0057A320
+BF2.exe,0x005D86C0,36,,,skipped,e976b82b,same,0x0057A320
 BF2.exe,0x005D86F0,47,,,none,,same,0x0057A350
 BF2.exe,0x005D8720,335,,,none,,same,0x00577F60
 BF2.exe,0x005D8870,201,,,none,,same,0x005780B0
 BF2.exe,0x005D8940,626,,,none,,same,0x00578180
 BF2.exe,0x005D8BC0,62,,,skipped,e976b82b,diff,0x0057A3A0
-BF2.exe,0x005D8C00,98,,,skipped,e976b82b,diff,0x0057A3E0
+BF2.exe,0x005D8C00,98,,,skipped,e976b82b,same,0x0057A3E0
 BF2.exe,0x005D8C70,741,,,skipped,e976b82b,diff,0x0057A450
 BF2.exe,0x005D8E66,34,,,skipped,e976b82b,same,0x0057A646
 BF2.exe,0x005D8F17,45,,,skipped,e976b82b,same,0x0057A6F7
 BF2.exe,0x005D8FB0,1021,,,none,,same,0x00578400
 BF2.exe,0x005D93B0,142,,,none,,same,0x00578800
-BF2.exe,0x005D9440,176,,,skipped,e976b82b,diff,0x0057A7B0
+BF2.exe,0x005D9440,176,,,skipped,e976b82b,same,0x0057A7B0
 BF2.exe,0x005D94F0,392,,,none,,same,0x00578890
 BF2.exe,0x005D9680,36,,,none,,same,0x0057AD40
 BF2.exe,0x005D96B0,98,,,none,,same,0x00578A20
@@ -14493,7 +14493,7 @@ BF2.exe,0x005E39D0,122,,,none,,same,0x00584F40
 BF2.exe,0x005E3A50,1044,,,none,,same,0x00584FC0
 BF2.exe,0x005E3ED0,2392,,,none,,same,0x00585440
 BF2.exe,0x005E4830,128,,,none,,same,0x00585DA0
-BF2.exe,0x005E48B0,423,,,skipped,e976b82b,diff,0x00585E20
+BF2.exe,0x005E48B0,423,,,skipped,e976b82b,same,0x00585E20
 BF2.exe,0x005E4A60,135,dice::hfe::world::GenericFireArm::queryInterface(unsigned int) const,Code/BF2/Game/Objects/Weapons/GenericFireArm.cpp,none,,same,0x00586790
 BF2.exe,0x005E4AF0,25,,,none,,same,0x00586830
 BF2.exe,0x005E4B10,11,,,none,,lib,0x00586850
@@ -15177,7 +15177,7 @@ BF2.exe,0x005FFD20,34,,,none,,same,0x0059C3F0
 BF2.exe,0x005FFD50,43,,,skipped,e976b82b,diff,0x0059C420
 BF2.exe,0x005FFD80,142,,,todo,,unmatched,
 BF2.exe,0x005FFE10,171,,Code/BF2/Game/Objects/Game/AreaObject.cpp,gap,e976b82b,diff,0x0059C2A0
-BF2.exe,0x005FFEC0,11,,,todo,,unmatched,
+BF2.exe,0x005FFEC0,11,,,todo,,same,0x0059ECC0
 BF2.exe,0x005FFED0,11,,,none,,lib,0x0059EC60
 BF2.exe,0x005FFEE0,7,,,none,,same,0x0057EDA0
 BF2.exe,0x005FFEF0,74,,,none,,same,0x0059ECD0
@@ -15306,7 +15306,7 @@ BF2.exe,0x00602990,10,,,none,,same,0x005A1780
 BF2.exe,0x006029A0,735,,Code/BF2/Game/Objects/Weapons/FireComponents/SingleFireComp.cpp,present,e976b82b,diff,0x005A1790
 BF2.exe,0x00602C80,104,,,none,,same,0x005A2260
 BF2.exe,0x00602CE8,9,,,none,,lib,0x005A22C8
-BF2.exe,0x00602D00,479,,,skipped,e976b82b,diff,0x005A1A90
+BF2.exe,0x00602D00,479,,,skipped,e976b82b,same,0x005A1A90
 BF2.exe,0x00602EF0,147,,,none,,same,0x005A1C80
 BF2.exe,0x00602F90,70,,,none,,same,0x005A1D20
 BF2.exe,0x00602FE0,27,,,none,,same,0x005A22E0
@@ -15543,7 +15543,7 @@ BF2.exe,0x00608C40,6,,,none,,same,0x005A7E20
 BF2.exe,0x00608C50,26,,,none,,same,0x005A7E30
 BF2.exe,0x00608C70,6,,,none,,same,0x005A7E50
 BF2.exe,0x00608C80,17,,,none,,same,0x005A7E80
-BF2.exe,0x00608CA0,5,,,todo,,unmatched,
+BF2.exe,0x00608CA0,5,,,todo,,same,0x005A7EA0
 BF2.exe,0x00608CB0,20,,,none,,same,0x005A7EC0
 BF2.exe,0x00608CD0,10,,,none,,same,0x005A7EE0
 BF2.exe,0x00608CE0,10,,,none,,same,0x005A7EF0
@@ -15594,7 +15594,7 @@ BF2.exe,0x0060A770,26,,,none,,same,0x005A9220
 BF2.exe,0x0060A790,6,,,none,,same,0x005A9240
 BF2.exe,0x0060A7A0,4,,,none,,same,0x005A9B10
 BF2.exe,0x0060A7B0,57,,,none,,same,0x005A9E20
-BF2.exe,0x0060A7F0,5,,,todo,,unmatched,
+BF2.exe,0x0060A7F0,5,,,todo,,same,0x005A9290
 BF2.exe,0x0060A800,10,,,none,,same,0x005A92B0
 BF2.exe,0x0060A810,22,,,none,,same,0x005A92C0
 BF2.exe,0x0060A830,31,,,none,,same,0x005A92E0
@@ -15720,7 +15720,7 @@ BF2.exe,0x0060CD80,78,,,none,,same,0x005ABAC0
 BF2.exe,0x0060CDD0,40,,,none,,same,0x005ADA60
 BF2.exe,0x0060CE00,746,,,none,,same,0x005ABB10
 BF2.exe,0x0060D0F0,97,,,none,,same,0x005ABE00
-BF2.exe,0x0060D160,243,,,skipped,e976b82b,diff,0x005ABE70
+BF2.exe,0x0060D160,243,,,skipped,e976b82b,same,0x005ABE70
 BF2.exe,0x0060D260,45,,,none,,same,0x005AC060
 BF2.exe,0x0060D290,59,,,none,,same,0x005AC0C0
 BF2.exe,0x0060D2D0,478,,,none,,same,0x005AC100
@@ -15769,7 +15769,7 @@ BF2.exe,0x0060E990,8,,,none,,lib,0x005ADA30
 BF2.exe,0x0060E9A0,8,,,none,,lib,0x005ADA40
 BF2.exe,0x0060E9B0,8,,,none,,lib,0x005ADA50
 BF2.exe,0x0060E9C0,123,,,none,,same,0x00630360
-BF2.exe,0x0060EA40,83,,,skipped,e976b82b,diff,0x005AD840
+BF2.exe,0x0060EA40,83,,,skipped,e976b82b,same,0x005AD840
 BF2.exe,0x0060EAA0,183,,,none,,same,0x005AD8A0
 BF2.exe,0x0060EB60,8,,,none,,lib,0x005ADA90
 BF2.exe,0x0060EB70,162,,,none,,same,0x005ADAA0
@@ -16669,7 +16669,7 @@ BF2.exe,0x0062E430,61,,,none,,same,0x005E0190
 BF2.exe,0x0062E470,6,,,none,,same,0x005E0B30
 BF2.exe,0x0062E480,6,,,none,,same,0x0054D9C0
 BF2.exe,0x0062E490,8,,,none,,lib,0x005E0260
-BF2.exe,0x0062E4A0,8,,,todo,,unmatched,
+BF2.exe,0x0062E4A0,8,,,todo,,same,0x005E0B40
 BF2.exe,0x0062E4B0,4,,,none,,same,0x00569860
 BF2.exe,0x0062E4C0,60,,,none,,same,0x005E0B50
 BF2.exe,0x0062E500,196,,,none,,same,0x005E0470
@@ -16687,7 +16687,7 @@ BF2.exe,0x0062EE60,609,,,none,,same,0x005E0CD0
 BF2.exe,0x0062F0D0,168,,,none,,same,0x005E0F40
 BF2.exe,0x0062F180,1497,,,none,,same,0x005E0FF0
 BF2.exe,0x0062F760,110,,,none,,same,0x005E15D0
-BF2.exe,0x0062F7D0,1489,,,skipped,e976b82b,diff,0x005E1650
+BF2.exe,0x0062F7D0,1489,,,skipped,e976b82b,same,0x005E1650
 BF2.exe,0x0062FDB0,149,,,none,,same,0x005E3220
 BF2.exe,0x0062FE50,2137,,,none,,same,0x005E1C30
 BF2.exe,0x006306B0,3117,,,none,,same,0x005E2490
@@ -17470,7 +17470,7 @@ BF2.exe,0x0064D400,35,,,none,,same,0x006051C0
 BF2.exe,0x0064D430,33,,,none,,lib,0x00605680
 BF2.exe,0x0064D460,171,,,none,,same,0x006051F0
 BF2.exe,0x0064D510,890,,,gap,e976b82b,diff,0x006052A0
-BF2.exe,0x0064D890,98,,,present,e976b82b,diff,0x006056B0
+BF2.exe,0x0064D890,98,,,present,e976b82b,same,0x006056B0
 BF2.exe,0x0064D900,6,,,none,,same,0x00605C90
 BF2.exe,0x0064D910,36,,,none,,same,0x00605CA0
 BF2.exe,0x0064D940,133,,,none,,same,0x00605720
@@ -20351,7 +20351,7 @@ BF2.exe,0x006B8600,234,,,none,,same,0x00663820
 BF2.exe,0x006B86F0,236,,,none,,same,0x00663910
 BF2.exe,0x006B87E0,336,,,none,,same,0x00663A00
 BF2.exe,0x006B8930,230,,,none,,same,0x00663B50
-BF2.exe,0x006B8A20,111,,,skipped,e976b82b,diff,0x00663C40
+BF2.exe,0x006B8A20,111,,,skipped,e976b82b,same,0x00663C40
 BF2.exe,0x006B8A90,73,,,none,,same,0x00663CB0
 BF2.exe,0x006B8AE0,181,,,none,,same,0x00665900
 BF2.exe,0x006B8BA0,83,,,none,,same,0x00665A40
@@ -20995,9 +20995,9 @@ BF2.exe,0x006D5880,268,,,none,,same,0x00683690
 BF2.exe,0x006D5990,113,,,none,,same,0x006837A0
 BF2.exe,0x006D5A10,487,,,none,,same,0x00683820
 BF2.exe,0x006D5C00,681,,,none,,same,0x00683A20
-BF2.exe,0x006D5EB0,231,,,skipped,e976b82b,diff,0x00683CD0
+BF2.exe,0x006D5EB0,231,,,skipped,e976b82b,same,0x00683CD0
 BF2.exe,0x006D5FA0,336,,,none,,same,0x006842D0
-BF2.exe,0x006D60F0,307,,,skipped,e976b82b,diff,0x00683DC0
+BF2.exe,0x006D60F0,307,,,skipped,e976b82b,same,0x00683DC0
 BF2.exe,0x006D6230,115,,,none,,same,0x00684420
 BF2.exe,0x006D62B0,123,,,skipped,e976b82b,diff,0x00683F00
 BF2.exe,0x006D6330,140,,,none,,same,0x00683F80
@@ -21528,7 +21528,7 @@ BF2.exe,0x006EFA70,328,,,none,,same,0x006A4290
 BF2.exe,0x006EFBC0,101,,,none,,same,0x006A43E0
 BF2.exe,0x006EFC30,521,"dice::hfe::world::SoldierResponsePhysics::poseChangeTest(dice::hfe::world::IObject*, dice::hfe::world::IObject*, float)",Code/BF2/Physics/SoldierResponse.cpp,none,,same,0x006A4450
 BF2.exe,0x006EFE40,11,,,none,,same,0x006A46C0
-BF2.exe,0x006EFE50,36,,,todo,,unmatched,
+BF2.exe,0x006EFE50,36,,,todo,,same,0x0069F430
 BF2.exe,0x006EFE80,11,,,none,,same,0x0062CE30
 BF2.exe,0x006EFE90,8,,,none,,same,0x006A4720
 BF2.exe,0x006EFEA0,7,,,none,,same,0x006A4730
@@ -22028,7 +22028,7 @@ BF2.exe,0x0070A440,7,,,todo,,unmatched,
 BF2.exe,0x0070A450,9,,,todo,,unmatched,
 BF2.exe,0x0070A460,34,,,none,,lib,
 BF2.exe,0x0070A490,7,,,none,,same,0x006C0BB0
-BF2.exe,0x0070A4A0,37,,,present,e976b82b,diff,0x006C0BC0
+BF2.exe,0x0070A4A0,37,,,present,e976b82b,same,0x006C0BC0
 BF2.exe,0x0070A4D0,53,,,none,,same,0x006C0BF0
 BF2.exe,0x0070A510,22,,,none,,same,0x006C0C30
 BF2.exe,0x0070A530,66,,,none,,same,0x006C0C70
@@ -22086,7 +22086,7 @@ BF2.exe,0x0070C220,167,,,none,,same,0x006C43A0
 BF2.exe,0x0070C2D0,355,,,none,,same,0x006C3490
 BF2.exe,0x0070C440,360,,,none,,same,0x006C3600
 BF2.exe,0x0070C5B0,296,,,none,,same,0x006C3770
-BF2.exe,0x0070C6E0,633,,,skipped,e976b82b,diff,0x006C38A0
+BF2.exe,0x0070C6E0,633,,,skipped,e976b82b,same,0x006C38A0
 BF2.exe,0x0070C960,213,,,none,,same,0x006C3B20
 BF2.exe,0x0070CA40,157,,,none,,same,0x006C4450
 BF2.exe,0x0070CAE0,7,,,none,,same,0x0058B710
@@ -23464,7 +23464,7 @@ BF2.exe,0x007471A0,1088,,,todo,,unmatched,
 BF2.exe,0x007475E0,174,,,todo,,unmatched,
 BF2.exe,0x007476A0,191,,,todo,,unmatched,
 BF2.exe,0x00747770,6,,,todo,,unmatched,
-BF2.exe,0x00747780,664,,,none,,same,0x006F9C80
+BF2.exe,0x00747780,664,crc32_little,Code/BF2/External/zlib-1.2.3/crc32.c,present,20324b95,same,0x006F9C80
 BF2.exe,0x00747A20,34,,,none,,same,0x006FA200
 BF2.exe,0x00747A50,87,,,none,,same,0x006FA230
 BF2.exe,0x00747AB0,27,,,none,,same,0x006FA290
@@ -26594,7 +26594,7 @@ BF2.exe,0x007E3B80,53,,,none,,same,0x00706660
 BF2.exe,0x007E3BC0,53,,,none,,same,0x0070BDC0
 BF2.exe,0x007E3C00,8,,,none,,lib,0x007066A0
 BF2.exe,0x007E3C10,8,,,none,,lib,0x007066B0
-BF2.exe,0x007E3C20,8,,,todo,,unmatched,
+BF2.exe,0x007E3C20,8,,,todo,,same,0x007066C0
 BF2.exe,0x007E3C30,23,,,none,,same,0x00613150
 BF2.exe,0x007E3C50,67,,,none,,same,0x007066D0
 BF2.exe,0x007E3CA0,107,,,none,,same,0x00706720
@@ -26815,7 +26815,7 @@ BF2.exe,0x007EB560,641,,,none,,same,0x0070BA20
 BF2.exe,0x007EB7E1,273,,,present,e976b82b,diff,0x0070D53F
 BF2.exe,0x007EB8F2,31,,,none,,lib,0x0070D7AE
 BF2.exe,0x007EB911,29,,,none,,same,0x0070D654
-BF2.exe,0x007EB92E,108,,,skipped,e976b82b,diff,0x0070D677
+BF2.exe,0x007EB92E,108,,,skipped,e976b82b,same,0x0070D677
 BF2.exe,0x007EB99A,27,,,present,e976b82b,diff,0x0070D6E3
 BF2.exe,0x007EB9B5,82,,Code/BF2/Animation/BoneAnimation/ModuleBoneAnimation.cpp,present,e976b82b,diff,0x0070D7CD
 BF2.exe,0x007EBA07,25,,,todo,,unmatched,
@@ -26953,7 +26953,7 @@ BF2.exe,0x007EEB38,99,,Code/BF2/Animation/BoneAnimation/ModuleBoneAnimation.cpp,
 BF2.exe,0x007EEB9B,133,,Code/BF2/Animation/BoneAnimation/ModuleBoneAnimation.cpp,present,e976b82b,diff,0x00710B06
 BF2.exe,0x007EEC20,115,,Code/BF2/Animation/BoneAnimation/ModuleBoneAnimation.cpp,present,e976b82b,diff,0x00710B83
 BF2.exe,0x007EEC93,110,,Code/BF2/Animation/BoneAnimation/ModuleBoneAnimation.cpp,present,e976b82b,diff,0x00710BEA
-BF2.exe,0x007EED01,27,,,todo,,unmatched,
+BF2.exe,0x007EED01,27,,,todo,,same,0x005F8DC0
 BF2.exe,0x007EED1C,133,,Code/BF2/Animation/BoneAnimation/ModuleBoneAnimation.cpp,present,e976b82b,diff,0x00710C57
 BF2.exe,0x007EEDA1,115,,Code/BF2/Animation/BoneAnimation/ModuleBoneAnimation.cpp,present,e976b82b,diff,0x00710CD4
 BF2.exe,0x007EEE14,110,,Code/BF2/Animation/BoneAnimation/ModuleBoneAnimation.cpp,present,e976b82b,diff,0x00710D3B
@@ -26969,7 +26969,7 @@ BF2.exe,0x007EF164,27,,,todo,,unmatched,
 BF2.exe,0x007EF17F,133,,Code/BF2/Animation/BoneAnimation/ModuleBoneAnimation.cpp,present,e976b82b,diff,0x007110A1
 BF2.exe,0x007EF204,115,,Code/BF2/Animation/BoneAnimation/ModuleBoneAnimation.cpp,present,e976b82b,diff,0x0071111E
 BF2.exe,0x007EF277,110,,Code/BF2/Animation/BoneAnimation/ModuleBoneAnimation.cpp,present,e976b82b,diff,0x00711185
-BF2.exe,0x007EF2E5,27,,,todo,,unmatched,
+BF2.exe,0x007EF2E5,27,,,todo,,same,0x005F8620
 BF2.exe,0x007EF300,133,,Code/BF2/Animation/BoneAnimation/ModuleBoneAnimation.cpp,present,e976b82b,diff,0x007111F6
 BF2.exe,0x007EF385,12,,,none,,same,0x007109EE
 BF2.exe,0x007EF391,115,,Code/BF2/Animation/BoneAnimation/ModuleBoneAnimation.cpp,present,e976b82b,diff,0x007112CB
@@ -28420,7 +28420,7 @@ BF2.exe,0x00819BB8,9,,,none,,lib,0x00748578
 BF2.exe,0x00819BD0,69,,,none,,same,0x00748590
 BF2.exe,0x00819C20,104,,,none,,same,0x007485E0
 BF2.exe,0x00819C88,9,,,none,,lib,0x00748648
-BF2.exe,0x00819CA0,104,,,present,e976b82b,diff,0x00748660
+BF2.exe,0x00819CA0,104,,,present,e976b82b,same,0x00748660
 BF2.exe,0x00819D08,9,,,none,,lib,0x007486C8
 BF2.exe,0x00819D20,104,,,none,,same,0x007486E0
 BF2.exe,0x00819D88,9,,,none,,lib,0x00748748
@@ -28655,7 +28655,7 @@ BF2.exe,0x00822490,7,,,none,,same,0x0074D8B0
 BF2.exe,0x008224A0,17,,,none,,same,0x0074D8C0
 BF2.exe,0x008224C0,11,,,none,,same,0x0074D8E0
 BF2.exe,0x008224D0,61,,,none,,same,0x0074D8F0
-BF2.exe,0x00822510,182,,,present,e976b82b,diff,0x0074DA60
+BF2.exe,0x00822510,182,,,present,e976b82b,same,0x0074DA60
 BF2.exe,0x008225D0,120,,,none,,same,0x0074D930
 BF2.exe,0x00822650,33,,,none,,lib,0x0074DB20
 BF2.exe,0x00822680,5,,,none,,same,0x0074DB50

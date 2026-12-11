@@ -63,6 +63,7 @@ SpringNetworkable::SpringNetworkable()
 
 // D2/D1 0x824C0B0/0x824C100, 65 B each: revector both vptrs, delete[] the ring when there is one
 // (and null it), then NetworkableBase's chain.
+// BF2.exe 0x00634FC0; bf2_w32ded.exe 0x005E7000.
 SpringNetworkable::~SpringNetworkable()
 {
     if (m_baselines)
@@ -358,6 +359,7 @@ void SpringNetworkable::dumpState(int)
 }
 
 // 0x30 - forty-eight bits of descriptor headroom.
+// BF2.exe 0x0054D343; dedicated PE 0x0047C0F0; ELF 0x0824CDB0.
 unsigned int SpringNetworkable::getMinimumBitSize() const
 {
     return 48;

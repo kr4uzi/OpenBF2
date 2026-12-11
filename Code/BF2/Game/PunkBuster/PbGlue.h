@@ -15,6 +15,8 @@
 // ---- client glue (Game/PunkBuster/PbClient.cpp; client image only) -------------------------------
 void  PbClientInitialize(void* instance);              // 0x436060
 void  PbClientConnect();                               // 0x436220 [INFERRED] name: event 0x75 on join
+// Sends the SDK disable event through the same load/reload path as connect.
+void  PbClientSendDisableEvent();                       // [INFERRED] name
 char* PbClAddEvent(int type, int length, char* data);  // 0x436000
 void  PbClientTrapConsole(char* command, int length);  // 0x436020
 void  PbClientProcessEvents();                         // 0x436150

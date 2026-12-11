@@ -63,6 +63,14 @@ bool fireRateTraceArmed()
 
 // FireCompTemplate
 
+#if !DEDICATED
+// BF2.exe 0x0050FE49; three integer argument copies. Placement [INFERRED].
+void FireCompTemplate::setProjectileStartPosition(Math::Vec3 position)
+{
+    std::memcpy(&m_projectileStartPosition, &position, sizeof(position));
+}
+#endif
+
 
 // The two unknown dwords before m_fireRates and the two natural padding bytes after the camera-DOF
 // flags are deliberately not initialized: neither shipped constructor writes them.  The generic
@@ -96,6 +104,8 @@ FireCompTemplate::FireCompTemplate()
 
 // D1/D0 at ELF 0x8266820/0x8266880 and PE 0x5A2570/0x5A2670.  The hand-written body is empty;
 // compiler-generated teardown destroys/deallocates the std::vector<FireRate> member.
+// BF2.exe deleting form 0x006034E0 has the same vector teardown inlined.
+// BF2.exe 0x006033E0; nondeleting body.
 FireCompTemplate::~FireCompTemplate()
 {
 }
@@ -355,6 +365,8 @@ FireComp::FireComp(FireCompTemplate* objectTemplate)
 }
 
 // D1/D0 at ELF 0x8266530/0x82665C0.  Member and base teardown is compiler generated.
+// BF2.exe 0x006037C0; fired-projectile vector then projectile weak-pointer list teardown,
+// followed by IWeaponFireComp and WeaponComp table restoration.
 FireComp::~FireComp() {}
 
 unsigned int FireComp::getInterfaceID() const { return IID_IWeaponFireComp; }

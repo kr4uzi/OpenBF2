@@ -1,3 +1,5 @@
+// [TEMP] [CHOSEN, not recovered] Match the fixture's supported image and platform.
+#if !defined(_WIN32)
 // [TEMP] [CHOSEN, not recovered] Synthetic curves, script lists and renderer inputs.
 // Uses the production dedicated bodies without game startup, files, sockets or content.
 #include "Core/Ids.h"
@@ -1396,6 +1398,25 @@ void curves()
     HeightmapDefaults heightmap;
     // ELF 0837DD8F; BF2.exe 006F4A0B; dedicated PE 006A92DB.
     check(heightmap.m_rayHitKind == -1, "heightmap ray hit starts with the no-water sentinel");
+#if !DEDICATED
+    // BF2.exe 0x00561F39 copies the default as integer bits, including sNaNs.
+    OverTimeDistribution resetCurve;
+    const unsigned int resetBits = 0x7f812345;
+    std::memcpy(&resetCurve.m_field00, &resetBits, sizeof(resetBits));
+    resetCurve.setKey(32, 4);
+    resetCurve.reset();
+    bool resetMatches = true;
+    for (float& sample : resetCurve.m_samples)
+        resetMatches = resetMatches && std::memcmp(&sample, &resetBits, sizeof(resetBits)) == 0;
+    check(resetMatches && resetCurve.m_authored[0] == 0 && resetCurve.m_authored[1] == 0 &&
+          resetCurve.m_authored[2] == 0 && resetCurve.m_authored[3] == 0,
+          "561F39 resets all samples as bits and clears all four mask words");
+    // BF2.exe 0x00561F5A calls generateDistribution after the authored-bit store.
+    OverTimeDistribution generated(1);
+    generated.setKeyAndGenerate(32, 3);
+    check(generated.m_authored[1] == 1 && generated.m_samples[16] == 2 && generated.m_samples[101] == 3,
+          "561F5A stores a key, crosses the mask boundary and regenerates the tail");
+#endif
     // ELF 0x082013A0 / BF2.exe 0x00561F8A: tail search and inclusive interpolation.
     OverTimeDistribution empty(3.0f);
     empty.m_samples[101] = 9;
@@ -1588,3 +1609,4 @@ int main()
     std::printf("fx/sound: %d checks, %d failures\n", checks, failures);
     return failures || particleFailures ? 1 : 0;
 }
+#endif

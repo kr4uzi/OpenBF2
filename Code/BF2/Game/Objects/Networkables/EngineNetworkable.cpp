@@ -4,6 +4,10 @@
 #include "../../../Physics/EngineNetworkArithmetic.h"
 #include "../../../Physics/ObjectNetworkArithmetic.h"
 
+// Range-width shifts reproduce x86 SHL r32,CL (count modulo 32). At 32 the
+// mask is zero; bounds above 0x7FFFFFFF keep looping as in the PEs
+// (BF2.exe 0x4F9A26..0x4F9A35; dedicated PE 0x471E46..0x471E55).
+
 #include <cmath>
 
 #include "../IObject.h"
@@ -232,6 +236,7 @@ EngineNetworkable::EngineNetworkable()
 }
 
 // D2/D1 0x8233B30/0x8233B80, 65 B each: revector, delete[] the ring and NULL it, chain.
+// BF2.exe 0x00638320; bf2_w32ded.exe 0x005EA3C0.
 EngineNetworkable::~EngineNetworkable()
 {
     if (m_records)
@@ -364,7 +369,7 @@ bool EngineNetworkable::getNetUpdate(io::BitStream& stream, io::BaseLineData* /*
             {
                 do
                     ++bits;
-                while (maxGear + 1 > (1u << bits) - 1u);
+                while (maxGear + 1 > (1u << (bits & 31u)) - 1u);
             }
 #endif
             unsigned int value = gear;
@@ -597,7 +602,7 @@ void EngineNetworkable::setNetUpdate(io::BitStream& stream, float updateTime, bo
         {
             do
                 ++bits;
-            while (maxGear + 1 > (1u << bits) - 1u);
+            while (maxGear + 1 > (1u << (bits & 31u)) - 1u);
         }
 #endif
         unsigned int value = 0;
@@ -644,7 +649,12 @@ void EngineNetworkable::setNetUpdate(io::BitStream& stream, float updateTime, bo
 
     if (mask & 0x010)
     {
-        const float angScale = std::fabs(templ->m_maxSpeed.z);        // ELF +0x1A8
+        // BF2.exe 0x638FFE..0x639089; dedicated PE 0x5EB0AE..0x5EB139:
+        // receive uses the forward range, although send uses maxSpeed.z.
+        const float angScale = (std::fabs(templ->m_minRotation.z) <=
+                                std::fabs(templ->m_maxRotation.z))
+                                   ? std::fabs(templ->m_maxRotation.z)
+                                   : std::fabs(templ->m_minRotation.z);
         rec.angularRate = dequantiseUnit16(stream) * (angScale * 1.25f);
     }
 
@@ -655,7 +665,8 @@ void EngineNetworkable::setNetUpdate(io::BitStream& stream, float updateTime, bo
     if (mask & 0x080)
         rec.throttle = dequantiseUnit12(stream) * 1.25f;
 
-    if ((static_cast<unsigned int>(engineTemplateOf(m_object)->getEngineType()) & 0x20u) != 0)   // ELF vt +0x144
+    // BF2.exe 0x6391AF..0x6391BC; dedicated PE 0x5EB25F: ask the engine object.
+    if ((static_cast<unsigned int>(engineState(m_engine)) & 0x20u) != 0)
     {
         if (mask & 0x100)
         {
@@ -840,6 +851,7 @@ void EngineNetworkable::dumpState(int)
 }
 
 // 0x20 - thirty-TWO bits of descriptor headroom.
+// BF2.exe 0x0054D5E6; ELF 0x08236140. Folded with DestroyableWindowsBundleNetworkable.
 unsigned int EngineNetworkable::getMinimumBitSize() const
 {
     return 32;

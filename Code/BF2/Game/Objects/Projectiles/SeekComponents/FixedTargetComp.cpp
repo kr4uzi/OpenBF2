@@ -36,6 +36,7 @@ FixedTargetComp::FixedTargetComp(FixedTargetCompTemplate* objectTemplate)
 
 // The generated member/base destruction sequence releases the weak control block before restoring
 // the two base vtables, exactly matching ELF 0x82931F0 and PE 0x5BAA60.
+// BF2.exe 0x0061B300; dedicated PE 0x005BAA60: deleting form with member/base cleanup inlined.
 FixedTargetComp::~FixedTargetComp() {}
 
 void FixedTargetComp::addRef() { ++m_refCount; }

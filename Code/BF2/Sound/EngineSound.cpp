@@ -113,6 +113,7 @@ void EngineSound::resetAudioRpm()
 // Starts the idle/RPM sounds when stopped, or stops active sounds using forceStop when requested.
 // Starting resets audio RPM and listener velocity; notLocal controls the idle sound's locality flag.
 
+// BF2.exe 0x007E23C0; bf2_w32ded.exe 0x00703C00.
 void EngineSound::setIsRunning(bool running, bool forceStop, bool notLocal)
 {
     static const float zero = 0.0f;                                                   // setIsRunning(bool,bool,bool)::zero

@@ -1561,7 +1561,8 @@ void Camera::changeSubGeometry(unsigned int viewMode, int subGeom)
 #if !DEDICATED && defined(_MSC_VER)
     // [TEMP] vehicle-geometry-trace
     const bool traceCsg = vehgeom::enabled();
-    IObject* const tracePco = static_cast<IObject*>(pco->queryInterface(IID_IObject));
+    IObject* const tracePco = traceCsg
+        ? static_cast<IObject*>(pco->queryInterface(IID_IObject)) : 0;
     if (traceCsg && vehgeom::budget())
     {
         std::fprintf(stderr,

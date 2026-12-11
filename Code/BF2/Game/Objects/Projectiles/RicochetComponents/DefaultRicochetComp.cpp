@@ -86,6 +86,7 @@ DefaultRicochetComp::DefaultRicochetComp(DefaultRicochetCompTemplate* objectTemp
     m_initObject = 0;
 }
 
+// BF2.exe 0x0061A1B0; dedicated PE 0x005B9BC0; ELF D0 0x08298E60.
 DefaultRicochetComp::~DefaultRicochetComp() {}
 
 void DefaultRicochetComp::addRef() { ++m_refCount; }
@@ -304,6 +305,7 @@ bool DefaultRicochetComp::ricochet(const Vec3& impactOffset,
 // DefaultRicochetCompTemplate::DefaultRicochetCompTemplate - 0x8299A00, 28 B. The two vptrs and a
 // reference count; this template carries NO tuning at all - which is consistent with the component
 // never consulting it, and with the cone scale being the literal 0.2 above.
+// BF2.exe 0x0061A610; bf2_w32ded.exe 0x005B9B40.
 DefaultRicochetCompTemplate::DefaultRicochetCompTemplate()
     : m_refCount(1)
 {

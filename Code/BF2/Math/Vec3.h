@@ -31,6 +31,9 @@ struct Vec3
     // Builds an orthonormal frame in place: this receives the third axis, and forward/up are rewritten.
     // Returns zero or -20003 for a degenerate vector. A later degenerate up vector is zeroed without failure.
     int makeOrthonormalBasis(Vec3& forward, Vec3& up);
+#if !DEDICATED
+    void setScaledSum(const Vec3& a, const Vec3& b, float scale);
+#endif
 };
 
 
@@ -54,11 +57,19 @@ std::ostream& operator<<(std::ostream& out, const Vec4& v);
 struct Vec4
 {
     float x, y, z, w;
+#if !DEDICATED
+    Vec4 lerp(float t, Vec4 other) const;
+#endif
 };
 
 struct Vec2
 {
     float x, y;
+#if !DEDICATED
+    bool operator==(const Vec2& other) const;
+    // Tests the shipped epsilon sum, including unordered sums.
+    bool differsBeyondEpsilon(const Vec2& other) const;
+#endif
 };
 
 // Component arithmetic the RendDX9 image emits as separate functions (the callers in this source spell

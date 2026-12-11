@@ -184,6 +184,7 @@ BF2_CONSOLE_METHOD_0_STATIC_ACTIVE(stopRecording, demoStopRecording, ::dice::hfe
 // The ELF registers the same bindings: shutdown 0x08575820, playback
 // 0x085759F0/0x08575DA0/0x08575FB0/0x085761A0, with defaults 1/0 then 2/0.
 namespace {
+// BF2.exe 0x00402F70; bf2_w32ded.exe 0x00424E80.
 IGameClient* demoGameClient()
 {
     return ::dice::hfe::game

@@ -1581,6 +1581,9 @@ cl %FLAGS0% "%~dp0..\BF2\External\BFMeme\Node.cpp"
 if errorlevel 1 set /a RC+=1
 cl %FLAGS0% "%~dp0..\BF2\External\BFMeme\NameNode.cpp"
 if errorlevel 1 set /a RC+=1
+cl %FLAGS0% "%~dp0..\BF2\External\BFMeme\PathNode.cpp"
+cl %FLAGS0% "%~dp0..\BF2\External\BFMeme\PathActions.cpp"
+if errorlevel 1 set /a RC+=1
 cl %FLAGS0% "%~dp0..\BF2\External\BFMeme\NodeState.cpp"
 if errorlevel 1 set /a RC+=1
 cl %FLAGS0% "%~dp0..\BF2\External\BFMeme\PictureNode.cpp"
@@ -2841,6 +2844,12 @@ if errorlevel 1 set /a RC+=1
 
 rem Content-free terrain shader source correction check (client image).
 cl %FLAGS0% "%~dp0terrain_shader_source.cpp"
+if errorlevel 1 set /a RC+=1
+
+rem Content-free light warning receiver and cap checks (both images).
+cl %FLAGS% "%~dp0client_light_angles_runtime.cpp"
+if errorlevel 1 set /a RC+=1
+cl %FLAGS0% "%~dp0client_light_angles_runtime.cpp"
 if errorlevel 1 set /a RC+=1
 
 if %RC%==0 (echo ALL OK) else (echo *** %RC% FILE^(S^) FAILED ***)

@@ -9,6 +9,7 @@
 #include <cmath>
 #include <sstream>
 #include <string>
+#include <cstring>
 
 #include "../../ThrownFireCompTemplate.h"
 #include "../GenericFireArm.h"
@@ -26,6 +27,14 @@
 namespace dice {
 namespace hfe {
 namespace world {
+
+#if !DEDICATED
+// BF2.exe 0x005119DE; copies three by-value words into the leaf's own rotation.
+void ThrownFireCompTemplate::setProjectileStartRotation(Vec3 value)
+{
+    std::memcpy(&m_projectileStartRotation, &value, sizeof(value));
+}
+#endif
 
 // ThrownFireComp runtime
 
@@ -49,6 +58,7 @@ ThrownFireComp::ThrownFireComp(ThrownFireCompTemplate* objectTemplate)
 {
 }
 
+// BF2.exe 0x006106F0; dedicated PE 0x005AF910; ELF D0 0x0826F100.
 ThrownFireComp::~ThrownFireComp()
 {
 }
@@ -518,6 +528,8 @@ const Mat4& ThrownFireComp::getProjectileOrigin() const
     return m_thrownProjectileOrigin;
 }
 
+// BF2.exe 0x00603A40, folded with MultiFireComp::busy; constructor 610610
+// installs secondary table 8F7C98, whose +D4 is FireComp::getFireState.
 bool ThrownFireComp::busy()
 {
     return static_cast<int>(getFireState()) != 0;
@@ -544,6 +556,7 @@ ThrownFireCompTemplate::ThrownFireCompTemplate()
     setShowWeaponAfterReloadDelay(0.0f);
 }
 
+// BF2.exe 0x006105C0; bf2_w32ded.exe 0x005AF8B0; ELF 0x08270E00.
 ThrownFireCompTemplate::~ThrownFireCompTemplate()
 {
 }

@@ -190,6 +190,7 @@ void MD5Decode(unsigned int* output, const unsigned char* input, unsigned int le
   }
 
 // ELF 0x083C53D0..0x083C5B25: four rounds, then add the state; no scratch wipe.
+// BF2.exe 0x0065FAD0; bf2_w32ded.exe 0x0061A030.
 void MD5Transform(unsigned int* state, const unsigned char* block)
 {
   unsigned int a = state[0], b = state[1], c = state[2], d = state[3], x[16];

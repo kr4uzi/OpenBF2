@@ -81,6 +81,7 @@ std::ostream& operator<<(std::ostream& stream, const SoundEnvelopePoint& value)
 // all 0.0f through the null engine - and the six multipliers are 1.0f. Tail: updateFlags(0x2000) -
 // the sound-id-space flag createTemplate tests when assigning ids.
 
+// BF2.exe 0x007E3D80; bf2_w32ded.exe 0x00705610.
 SoundObjectTemplate::SoundObjectTemplate()
 {
     m_refCount = 1;                             // +0x34 the per-class quartet's count
@@ -109,7 +110,7 @@ SoundObjectTemplate::SoundObjectTemplate()
 
 
 // Releases the bound engine template; the shared null template is not deleted.
-
+// BF2.exe 0x007E3C50; dedicated PE 0x007066D0: deleting form with this release inlined.
 SoundObjectTemplate::~SoundObjectTemplate()
 {
     if (m_impl)
