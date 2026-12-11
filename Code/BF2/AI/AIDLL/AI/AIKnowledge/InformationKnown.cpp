@@ -283,7 +283,7 @@ CoordinateScalar InformationKnown::getSecurity(double time)
 #if DEDICATED && !defined(_MSC_VER)
     const float age=bf2x87::store(bf2x87::wide(time)-bf2x87::wide(m_lastUpdate)); // ELF 002DB98D
     const float argument=bf2x87::store(bf2x87::wide(age)/bf2x87::wide(m_degeneration)); // ELF 002DB996
-    return bf2x87::wide(1)-SCurve::calculateExtended(argument); // ELF 002DB999..002DB9AA
+    return static_cast<CoordinateScalar>(bf2x87::wide(1)-SCurve::calculateExtended(argument)); // ELF 002DB999..002DB9AA
 #else
     const float age = static_cast<float>(time - m_lastUpdate);
     return 1.0f - SCurve::calculate(age / m_degeneration);

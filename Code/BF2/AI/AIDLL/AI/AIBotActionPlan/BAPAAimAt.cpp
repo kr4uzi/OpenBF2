@@ -78,7 +78,7 @@ bool BAPAAimAt::hasDefault()
 CoordinateScalar BAPAAimAt::getAveragePitchAngle()
 {
 #if DEDICATED && !defined(_MSC_VER)
-    return navigation_arithmetic::averagePitch(m_pitchErrors);
+    return static_cast<CoordinateScalar>(navigation_arithmetic::averagePitch(m_pitchErrors));
 #else
     double sum = 0.0;
     for (int i = 0; i < 10; ++i)

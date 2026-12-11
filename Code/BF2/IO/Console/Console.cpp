@@ -572,30 +572,30 @@ int OldConsole::handleCommand(const std::string& cmd, std::string& result, Acces
         int& noExecDepth = m_currentLevel->m_beginNoExecutionDepth;
         if (compareIgnoreCase(kw, "beginRem") == 0)
         {
-            if (m_depth == 0) { result = "beginRem needs a script scope"; return 2; }
-            if (remDepth > 9) { result = "beginRem nesting limit exceeded"; return 2; }
+            if (m_depth == 0) { result = "\"beginRem\" not allowed on the highest level!"; return 2; }
+            if (remDepth > 9) { result = "\"beginRem\" max depth has been reached!"; return 2; }
             ++remDepth;
             return 1;
         }
         if (compareIgnoreCase(kw, "endRem") == 0)
         {
             if (remDepth > 0) { --remDepth; return 1; }
-            result = "endRem has no matching beginRem";
+            result = "Can not have a \"endRem\" without a \"beginRem\"!";
             return 2;
         }
         if (remDepth > 0)
             return 1;
         if (compareIgnoreCase(kw, "beginNoExecution") == 0)
         {
-            if (m_depth == 0) { result = "beginNoExecution needs a script scope"; return 2; }
-            if (noExecDepth > 9) { result = "beginNoExecution nesting limit exceeded"; return 2; }
+            if (m_depth == 0) { result = "\"beginNoExecution\" not allowed on the highest level!"; return 2; }
+            if (noExecDepth > 9) { result = "\"beginNoExecution\" max depth has been reached!"; return 2; }
             ++noExecDepth;
             return 1;
         }
         if (compareIgnoreCase(kw, "endNoExecution") == 0)
         {
             if (noExecDepth > 0) { --noExecDepth; return 1; }
-            result = "endNoExecution has no matching beginNoExecution";
+            result = "Can not have a \"endNoExecution\" without a \"beginNoExecution\"!";
             return 2;
         }
 
@@ -656,9 +656,9 @@ int OldConsole::handleCommand(const std::string& cmd, std::string& result, Acces
         // deliberately ignored by the image, including at its depth limit.
         if (compareIgnoreCase(kw, "if") == 0)
         {
-            if (m_depth == 0) { result = "if needs a script scope"; return 2; }
-            if (count == 0) { result = "if needs a condition"; return 2; }
-            if (count > 3) { result = "Condition has too many operands"; return 2; }
+            if (m_depth == 0) { result = "\"if\" not allowed on the highest level!"; return 2; }
+            if (count == 0) { result = "\"if\" requires a expression!"; return 2; }
+            if (count > 3) { result = "Syntax error in boolean expression!"; return 2; }
             bool cond;
             if (!calcBooleanExpr(args[0], args[1], args[2], cond, result)) return 2;
             incDepth();
@@ -669,19 +669,19 @@ int OldConsole::handleCommand(const std::string& cmd, std::string& result, Acces
         }
         if (compareIgnoreCase(kw, "endIf") == 0)
         {
-            if (count > 0) { result = "endIf rejects arguments"; return 2; }
+            if (count > 0) { result = "\"endIf\" takes no arguments!"; return 2; }
             if (!m_currentLevel->m_ifOpen)
-            { result = "endIf has no matching if"; return 2; }
+            { result = "Can not have an \"endIf\" without an \"if\"!"; return 2; }
             decDepth();
             return 1;
         }
         if (compareIgnoreCase(kw, "else") == 0)
         {
-            if (count > 0) { result = "else rejects arguments"; return 2; }
+            if (count > 0) { result = "\"else\" takes no arguments!"; return 2; }
             if (!m_currentLevel->m_ifOpen)
-            { result = "else has no matching if"; return 2; }
+            { result = "Can not have an \"else\" without an \"if\"!"; return 2; }
             if (m_currentLevel->m_elseSeen)
-            { result = "else was already selected in this branch"; return 2; }
+            { result = "Can not have an \"else\" after an \"else\"!"; return 2; }
             m_currentLevel->m_executing = !m_currentLevel->m_branchTaken;
             m_currentLevel->m_elseSeen = true;
             return 1;
@@ -689,11 +689,11 @@ int OldConsole::handleCommand(const std::string& cmd, std::string& result, Acces
         if (compareIgnoreCase(kw, "elseIf") == 0)
         {
             if (!m_currentLevel->m_ifOpen)
-            { result = "elseIf has no matching if"; return 2; }
+            { result = "Can not have an \"elseIf\" without an \"if\"!"; return 2; }
             if (m_currentLevel->m_elseSeen)
-            { result = "elseIf follows an else branch"; return 2; }
-            if (count == 0) { result = "elseIf needs a condition"; return 2; }
-            if (count > 3) { result = "Condition has too many operands"; return 2; }
+            { result = "Can not have an \"elseIf\" after an \"else\"!"; return 2; }
+            if (count == 0) { result = "\"elseIf\" requires a expression!"; return 2; }
+            if (count > 3) { result = "Syntax error in boolean expression!"; return 2; }
             if (m_currentLevel->m_branchTaken)
             { m_currentLevel->m_executing = false; return 1; }
             bool cond;
@@ -759,7 +759,7 @@ int OldConsole::handleCommand(const std::string& cmd, std::string& result, Acces
                 return 2;
             if (count < 1)
             {
-                result = "Script execution needs a filename and at most eight arguments";
+                result = "\"run/include\" requires atleast 1 argument (filename [arg1 arg2 arg3 arg4])!";
                 return 2;
             }
             // BF2.exe 0x6A0070..0x6A0B86; ELF 0x0844132D..0x08442993.
@@ -806,7 +806,7 @@ int OldConsole::handleCommand(const std::string& cmd, std::string& result, Acces
 
                 if (!binding)
                 {
-                    result = "No binding matches the object and method"; // 0x8440E79's null path
+                    result = "Unknown object or method!"; // 0x8440E79's null path
                     return 2;
                 }
 
@@ -814,7 +814,7 @@ int OldConsole::handleCommand(const std::string& cmd, std::string& result, Acces
                 // (0x83BF238). Only a change since that query reaches this refusal.
                 if (!binding->isActive())                          // vtbl +0x30
                 {
-                    result = "Binding is currently inactive";
+                    result = "Method is not active!";
                     return 2;
                 }
 
@@ -828,23 +828,23 @@ int OldConsole::handleCommand(const std::string& cmd, std::string& result, Acces
                 {
                     // The privileged policy: the script must have come from an archive and the
                     // caller must hold bit 2.
-                    if (!m_fromArchive)             { result = "Binding access denied"; return 2; }
-                    if (!(access & 2))              { result = "Binding access denied"; return 2; }
+                    if (!m_fromArchive)             { result = "Unauthorised method!"; return 2; }
+                    if (!(access & 2))              { result = "Unauthorised method!"; return 2; }
                 }
                 else if (!(static_cast<int>(access) & methodAccess))
                 {
-                    result = "Binding access denied";
+                    result = "Unauthorised method!";
                     return 2;
                 }
 
-                // getType() is called four times in the original; once into a local is behaviourally
-                // identical because the binding cannot change underneath it.
-                const int type = binding->getType();               // vtbl +0x14
-                if (type == 2 && argc != 0) { result = "Property rejects writes"; return 2; }
-                if (type == 3 && argc == 0) { result = "Property rejects reads";  return 2; }
-                // Properties accept zero arguments for a read or one for a write.
-                if ((type == 1 || type == 3) && argc > 1)
-                { result = "Property accepts at most one value"; return 2; }
+                // ELF 0x08440EC5..0x08440F01; dedicated PE 0x6528B9..0x6529F7:
+                // preserve repeated type queries before the property argument checks.
+                if (binding->getType() == 2 && argc != 0)
+                { result = "Property is only readable!"; return 2; }
+                if (binding->getType() == 3 && argc == 0)
+                { result = "Property is only setable!"; return 2; }
+                if ((binding->getType() == 1 || binding->getType() == 3) && argc > 1)
+                { result = "Properties only takes one argument!"; return 2; }
 
                 if (argc < binding->getMinNoArgs())                // vtbl +0x28
                 {
@@ -902,7 +902,7 @@ int OldConsole::handleCommand(const std::string& cmd, std::string& result, Acces
     }
 
     // ELF 84452FA -> 843F3F8 / BF2.exe 6A0064: missing separator returns status 2.
-    result = "Command needs an object and method separated by a dot";
+    result = "Wrong syntax!";
     return 2;
 }
 

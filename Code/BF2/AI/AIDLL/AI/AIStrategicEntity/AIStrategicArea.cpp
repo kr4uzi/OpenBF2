@@ -1705,7 +1705,7 @@ void AIStrategicArea::orderNormalBot(int side, const std::list<AIStrategicObject
 CoordinateScalar AIStrategicArea::gravity(float distance, int side)
 {
 #if DEDICATED && !defined(_MSC_VER)
-    return strategic_gravity_arithmetic::gravity(distance,m_size[side]);
+    return static_cast<CoordinateScalar>(strategic_gravity_arithmetic::gravity(distance,m_size[side]));
 #else
     if (distance <= 1.0f)
         return m_size[side];

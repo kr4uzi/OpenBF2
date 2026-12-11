@@ -1500,13 +1500,16 @@ bool BF2Engine::parseParameters(const std::string& commandLine)
     }
 
     // [CHOSEN, not recovered] Not in retail: give the GameSpy SDK the redirects of the
-    // +onlineProviderConfig file before any service starts, and report them once. This runs before
-    // the status monitor takes the terminal.
+    // +onlineProviderConfig file before any service starts. Dedicated startup stays silent,
+    // as in retail; the client keeps its provider diagnostic.
     if (s_parsingProcessArguments)
     {
         onlineProvider::prepareGameSpySdk();
-        std::fprintf(stderr, "%s\n", onlineProvider::describe().c_str());
-        std::fflush(stderr);
+        if (!isDedicated())
+        {
+            std::fprintf(stderr, "%s\n", onlineProvider::describe().c_str());
+            std::fflush(stderr);
+        }
     }
 
     // Default missing config paths under GSModDirectory. Command-line maxPlayers and

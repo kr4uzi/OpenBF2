@@ -78,6 +78,22 @@ report-and-continue exception is retired. Its strings, player-stat records and
 queued-mouse storage are std containers. This removal does not change movie formats or callback
 behavior.
 
+The four-component BitStream quaternion decoder uses BF2.exe's expression on every
+client port; dedicated Windows and POSIX builds use their PE and ELF expressions.
+The ELF spills scalar quotients to binary32 and divides components by a live root;
+the PE retains quotients and multiplies by one reciprocal. Client quotients of
+wide unsigned fields round directly to binary32, avoiding a binary64 midpoint
+rounding before the binary32 result. Dedicated normal-angle
+spills and three-component square ordering also differ. Matching BF2.exe bodies for
+the normal and three-component readers remain unidentified, so their client text is
+retained. `Platform/X87Compat.h` supplies the existing image precision selectors and
+software square root. The device-free `bf2_bitstream_{native,soft,float,pe,pe_float}_check`
+targets call the production readers and compare output bits with instruction oracles.
+On x86 POSIX the oracles execute x87 operations at PC64, PC53 or PC24. Non-x87
+POSIX hosts skip these instruction checks. MSVC runs the codec invariants and reports
+the instruction comparison as skipped: its binary64 long double cannot reproduce
+PC24 division of exact integer loads without an intermediate rounding.
+
 ## Source map
 
 All engine paths below are relative to [Code/BF2](../Code/BF2/).
@@ -1326,7 +1342,9 @@ recording; the separate `console::Parser` contains while setup and execution, wh
 paths remain pending comparison with the original instructions and runtime verification.
 Other partial dispatcher paths, including output-file parsing, still need comparison;
 these forms do not establish parity for the entire script language.
-Diagnostic wording is project-authored (`[CHOSEN, not recovered]`); the failure causes
+Argument-limit, property-access, conditional, block-directive, missing-filename,
+unknown-command and quit replies retain the shipped wording. Other diagnostic
+wording remains project-authored (`[CHOSEN, not recovered]`); the failure causes
 and status values follow the inspected branches.
 Console category and access are separate metadata. `Console.getCategory` returns the
 category's name for inspection/help grouping (ELF `0x084FEDB0`, getter `0x083BE7C0`);
@@ -2120,6 +2138,7 @@ require its voice-message owner. Player edits require an active player.
 
 | Commands | Arguments and result |
 | --- | --- |
+| `game.lockFps`, `game.allowToggleFullscreen` | Access-level-1 properties in client and dedicated images. Dedicated initialization sets the frame lock to 60; positive writes replace it and nonpositive writes are ignored in dedicated mode. Client mode converts nonpositive writes to zero. Fullscreen permission starts false and accepts Boolean writes; it does not toggle the display itself. Both properties require a live engine. |
 | `pythonHost.sendCommand` | One command string and up to eight optional strings; dispatches Python event `ConsoleSendCommand` (33) as `(command, argsTuple)`. Omissions are empty strings; only trailing empty arguments are trimmed. Access level 2; returns Boolean true even when no handler runs. |
 | `squadManager.changeSquadName` | Squad name and Boolean; returns void. Renames the local human player's squad; an absent local player or squad manager does nothing. The Boolean is accepted but ignored; the manager receives false. A refused rename posts HUD event 15. Access level 2, category 0; requires the global game and a live player manager. |
 | `squadManager.listSquadMembers` | Team and squad integers; returns members in player-manager order as `id:<id> <name>` lines, each ending in a newline. Access level 2, category 0; requires the global game and a live player manager. |
@@ -2153,6 +2172,15 @@ require its voice-message owner. Player edits require an active player.
 | `reservedSlots.configFile`, `reservedSlots.load`, `reservedSlots.save` | Read/set the filename, load its console script, or save the current list; load/save return Boolean results. |
 | `reservedSlots.addNick`, `reservedSlots.removeNick`, `reservedSlots.clear`, `reservedSlots.list` | Add/remove one nickname, clear, or return newline-separated nicknames. Administrator access level 1. |
 | `sv.maxConnectionType` | No argument reads the connection-class name; one name sets the ceiling. Names are case-sensitive: `CTConnecting`, `CTModem28Kbps`, `CTModem56Kbps`, `CTCable128Kbps`, `CTCable256Kbps`, `CTLanT1` (values 0 through 5). Unknown names, including numeric tokens, select 6 and print `CTNumTypes`. Administrator access level 1. |
+
+The legacy console reports argument limits as
+`Too few arguments, the min no of arguments is N!` and
+`Too many arguments, the max no of arguments is N!`. Read/write and set-only
+properties instead reject multiple arguments with `Properties only takes one argument!`.
+Refusals return error status 2. `quit` and `exit` invoke the optional exit callback
+and return status 0 with `*** Game will exit! ***`, including when no callback is installed.
+Conditional commands retain the shipped expression, argument-count and duplicate-`else`
+diagnostics; `run`/`include` without a filename report their shared argument requirement.
 
 Template queries `ObjectTemplate.getPosition` and `getRotation` return a child transform
 as `Math::Vec3`. Their optional integer index defaults to the Bundle template's shared
