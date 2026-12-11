@@ -2740,6 +2740,45 @@ if(WIN32)
     endif()
 endif()
 
+# [TEMP] [CHOSEN, not recovered] Production decoders against instruction oracles.
+set(bf2_bitstream_arms native float)
+if(NOT MSVC)
+    list(APPEND bf2_bitstream_arms soft pe pe_float)
+endif()
+foreach(bf2_bitstream_arm IN LISTS bf2_bitstream_arms)
+    set(bf2_bitstream_target bf2_bitstream_${bf2_bitstream_arm}_check)
+    add_executable(${bf2_bitstream_target} EXCLUDE_FROM_ALL
+        Code/Tests/macos_bitstream_numeric.cpp
+        "${BF2_ROOT}/IO/BitStream.cpp"
+        "${BF2_ROOT}/Core/Debug.cpp"
+        "${BF2_ROOT}/Core/StringUtil.cpp")
+    bf2_configure_cpp_target(${bf2_bitstream_target})
+    bf2_set_platform_compat(${bf2_bitstream_target})
+    if(bf2_bitstream_arm STREQUAL "float")
+        bf2_set_image(${bf2_bitstream_target} 0)
+    else()
+        bf2_set_image(${bf2_bitstream_target} 1)
+    endif()
+    if(bf2_bitstream_arm STREQUAL "pe_float")
+        target_compile_definitions(${bf2_bitstream_target} PRIVATE BF2_TEST_CLIENT_FLOAT=1)
+    endif()
+    if(bf2_bitstream_arm STREQUAL "soft")
+        target_compile_definitions(${bf2_bitstream_target} PRIVATE BF2_TEST_SOFT_EXTENDED=1)
+    endif()
+    if(bf2_bitstream_arm MATCHES "^pe")
+        target_compile_definitions(${bf2_bitstream_target} PRIVATE BF2_TEST_BITSTREAM_PE=1)
+    endif()
+    if(NOT MSVC)
+        target_compile_definitions(${bf2_bitstream_target} PRIVATE BF2_NATIVE_X87=1)
+        target_compile_options(${bf2_bitstream_target} PRIVATE -frounding-math)
+        target_link_libraries(${bf2_bitstream_target} PRIVATE bf2_x87_transcendental x87_candidate)
+    endif()
+    if(BUILD_TESTING)
+        add_test(NAME ${bf2_bitstream_target} COMMAND ${bf2_bitstream_target})
+        set_tests_properties(${bf2_bitstream_target} PROPERTIES SKIP_RETURN_CODE 77)
+    endif()
+endforeach()
+
 # [TEMP] Issue #33: content-free policy checks, with no renderer or gameplay claim.
 add_executable(bf2_hud_widescreen_check EXCLUDE_FROM_ALL
     Code/Tests/hud_widescreen_policy.cpp
@@ -3933,6 +3972,23 @@ if(BF2_BUILD_POSIX)
     endif()
 endif()
 
+# [TEMP] [CHOSEN, not recovered] Real qr2 parser with a send observer; no sockets or SDK startup.
+if(BF2_BUILD_POSIX)
+    add_executable(bf2_qr2_parse_check EXCLUDE_FROM_ALL Code/Tests/qr2_parse_runtime.c)
+    bf2_configure_c_target(bf2_qr2_parse_check)
+    bf2_set_image(bf2_qr2_parse_check 1)
+    target_link_libraries(bf2_qr2_parse_check PRIVATE bf2_recovered Threads::Threads ${CMAKE_DL_LIBS})
+    set_target_properties(bf2_qr2_parse_check PROPERTIES LINKER_LANGUAGE CXX)
+    if(APPLE)
+        target_link_options(bf2_qr2_parse_check PRIVATE -Wl,-dead_strip)
+    else()
+        target_link_options(bf2_qr2_parse_check PRIVATE -Wl,--gc-sections)
+    endif()
+    if(BUILD_TESTING)
+        add_test(NAME bf2_qr2_parse_check COMMAND bf2_qr2_parse_check)
+    endif()
+endif()
+
 # [TEMP] [CHOSEN, not recovered] Offline lifetime, patch forwarding and profile-presence checks; no SDK is linked.
 add_executable(bf2_online_services_check EXCLUDE_FROM_ALL
     Code/Tests/online_services_runtime.cpp
@@ -4159,6 +4215,9 @@ if(NOT MSVC OR CMAKE_SIZEOF_VOID_P EQUAL 8)
         endif()
         if(BUILD_TESTING)
             add_test(NAME ${client_numeric_check} COMMAND ${client_numeric_check})
+            if(client_numeric_check STREQUAL "bf2_bitstream_numeric_client_check")
+                set_tests_properties(${client_numeric_check} PROPERTIES SKIP_RETURN_CODE 77)
+            endif()
         endif()
     endforeach()
 endif()

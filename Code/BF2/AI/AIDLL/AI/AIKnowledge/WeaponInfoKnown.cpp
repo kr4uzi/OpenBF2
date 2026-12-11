@@ -112,7 +112,7 @@ CoordinateScalar WeaponInfoKnown::getSecurity(double time) const
 {
 #if DEDICATED && !defined(_MSC_VER)
     const float argument=bf2x87::store((bf2x87::wide(time)-bf2x87::wide(m_timeStamp))*bf2x87::wide(.2)); // ELF 002DDA97..002DDAA3
-    return bf2x87::wide(1)-SCurve::calculateExtended(argument); // ELF 002DDAA6..002DDAB7
+    return static_cast<CoordinateScalar>(bf2x87::wide(1)-SCurve::calculateExtended(argument)); // ELF 002DDAA6..002DDAB7
 #else
     return 1.0f - SCurve::calculate(static_cast<float>((time - m_timeStamp) * 0.2));
 #endif

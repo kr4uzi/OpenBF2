@@ -81,8 +81,9 @@ BFTerrain::~BFTerrain()
 // slot 2 - one forward, no arithmetic.
 float BFTerrain::getHeight(float x, float z) const
 {
-    return static_cast<world::IHeightmapCluster*>(m_heightmapCluster)
-               ->getHeightInWorldCoords(x, z);
+    // Explicit: the heightmap's scalar is not implicitly a float on the software extended arm.
+    return static_cast<float>(static_cast<world::IHeightmapCluster*>(m_heightmapCluster)
+               ->getHeightInWorldCoords(x, z));
 }
 
 // slot 3. height above the surface - see the block above. The subtraction is
@@ -152,8 +153,8 @@ void BFTerrain::getNormal(float x, float z, Vec3& normal) const
 // (the caller pops it from st0, hence the float return the port's declaration lacked).
 float BFTerrain::getHeightAndNormal(float x, float z, Vec3& normal, unsigned char& material) const
 {
-    return static_cast<world::IHeightmapCluster*>(m_heightmapCluster)
-        ->getHeightAndNormalInWorldCoords(x, z, normal, material);
+    return static_cast<float>(static_cast<world::IHeightmapCluster*>(m_heightmapCluster)
+        ->getHeightAndNormalInWorldCoords(x, z, normal, material));
 }
 
 // bf2 0x840C170: acos of the terrain normal's y (IHeightmapCluster +0x7C into a zeroed Vec3),
@@ -346,11 +347,11 @@ void BFTerrain::getAllTerrainPolygons(std::pair<Vec2, Vec2> bounds, std::vector<
     world::IHeightmap* const heightmap =
         static_cast<world::IHeightmapCluster*>(m_heightmapCluster)->getPrimaryHeightmap();
     Vec2 max;
-    max.x = heightmap->getHighBoundaryX();
-    max.y = heightmap->getHighBoundaryZ();
+    max.x = static_cast<float>(heightmap->getHighBoundaryX());
+    max.y = static_cast<float>(heightmap->getHighBoundaryZ());
     Vec2 min;
-    min.x = heightmap->getLowBoundaryX();
-    min.y = heightmap->getLowBoundaryZ();
+    min.x = static_cast<float>(heightmap->getLowBoundaryX());
+    min.y = static_cast<float>(heightmap->getLowBoundaryZ());
     getAllTerrainPolygonsWithinBoundary(bounds, min, max, vertices, edges, triangles);
 }
 
@@ -382,7 +383,7 @@ void BFTerrain::getAllTerrainPolygonsWithinBoundary(std::pair<Vec2, Vec2> bounds
         {
             Vec3 position;
             position.x = x;
-            position.y = heightmap->getHeightInWorldCoords(x, z);
+            position.y = static_cast<float>(heightmap->getHeightInWorldCoords(x, z));
             position.z = z;
             if (pointInsideBbox(position, bounds))
             {

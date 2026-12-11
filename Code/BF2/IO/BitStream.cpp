@@ -8,9 +8,9 @@
 #include "NormalVectorArithmetic.h"
 #include "QuaternionCodecArithmetic.h"
 #include "VectorCodecArithmetic.h"
-#if (defined(__APPLE__) || defined(BF2_NATIVE_X87))
-#include "../Platform/X87Compat.h" // [CHOSEN, not recovered] x86 conversion results on both Mac architectures.
-#endif
+#include "../Platform/X87Compat.h"
+#include <cfenv>
+#include <cstdint>
 #include <math.h>       // sqrtf, atan2f, acosf, sinf, cosf, fabsf — the vector and normal encoders
 #include <cstring>      // std::memcpy — setData's payload copy
 #include "../Core/Debug.h"   // resetWritePosition's attested guard line
@@ -18,6 +18,84 @@
 namespace dice {
 namespace hfe {
 namespace io {
+
+namespace {
+bf2x87::Operand peUnsigned(unsigned value)
+{
+    // PE 004720C0..004720E0 / BF2.exe 004F9CA0..004F9CC0:
+    // signed FILD is exact; only the high-word correction is arithmetic.
+    return value > 0x7fffffffU
+        ? bf2x87::add(bf2x87::wideExact(static_cast<int>(value)), bf2x87::wideExact(4294967296.0))
+        : bf2x87::wideExact(value);
+}
+// [CHOSEN, not recovered] Binary32 carrier for FDIV of exact unsigned loads.
+// A binary64 intermediate can hit a float midpoint that the exact quotient
+// lies just beside. The wire field guarantees integer <= mask. Both operands
+// fit binary32 exactly for widths up to 24, where the ordinary helper suffices.
+bf2x87::Real peQuotient(unsigned integer, unsigned mask)
+{
+#if defined(BF2X87_CLIENT_FLOAT)
+    if (mask > 0x00ffffffU && integer != 0) {
+        std::uint64_t numerator = integer;
+        unsigned exponent = 127;
+        while (numerator < mask) { numerator <<= 1; --exponent; }
+        numerator <<= 23;
+        std::uint64_t significand = numerator / mask;
+        const std::uint64_t remainder = numerator % mask;
+        if (remainder != 0) {
+            const int direction = std::fegetround();
+            if (direction == FE_UPWARD || (direction == FE_TONEAREST &&
+                (remainder * 2 > mask || (remainder * 2 == mask && (significand & 1)))))
+                ++significand;
+            std::feraiseexcept(FE_INEXACT);
+        }
+        if (significand == 0x01000000U) { significand >>= 1; ++exponent; }
+        const std::uint32_t bits = (exponent << 23) | (static_cast<std::uint32_t>(significand) & 0x007fffffU);
+        float result;
+        std::memcpy(&result, &bits, sizeof result);
+        return result;
+    }
+#endif
+    return bf2x87::div(peUnsigned(integer), peUnsigned(mask));
+}
+// [INFERRED] Factoring of PE 00472090/0047AE40 and BF2.exe 004F9C70.
+bf2x87::Operand decodePEComponent(BitStream& stream, int bits, bool snap)
+{
+    using namespace bf2x87;
+    const unsigned mask = bits == 32 ? 0xffffffffU : (1U << (unsigned(bits) & 31)) - 1U;
+    Operand value;
+    if (bits == 32) {
+        float raw = 0;
+        stream.readBits(&raw, 32);
+#if defined(_MSC_VER) && !defined(BF2X87_CLIENT_FLOAT) && !defined(BF2X87_SOFT_EXTENDED)
+        // [CHOSEN, not recovered] Keep FLD observable on MSVC's binary64
+        // carrier: PE 00662454..0066245A also quiets a signaling NaN.
+        volatile Operand loaded = wideQuiet(raw);
+        value = loaded;
+#else
+        value = wideQuiet(raw);
+#endif
+    } else {
+        unsigned integer = 0;
+        stream.readBits(&integer, bits);
+        // PE 004720C0..004720E0 / client 004F9CA0..004F9CC0: exact
+        // FILD loads, DE F9 = numerator / denominator; no quotient spill.
+        const auto ratio = peQuotient(integer, mask);
+        value = sub(add(ratio, ratio), wide(1));
+    }
+    if (snap) {
+        // PE 0047AE71..0047AE83: FILD and (for unsigned) FADD 2^32,
+        // D8 3D = 2 / mask, FCOMPP against the live magnitude.
+        const auto quantum = div(wide(2), peUnsigned(mask));
+#if DEDICATED && !defined(_MSC_VER)
+        // The PE test arm uses helpers whose dedicated ELF comparisons are quiet.
+        compare(quantum, value);
+#endif
+        if (greaterEqual(quantum, bf2x87::abs(value))) value = wide(0);
+    }
+    return value;
+}
+} // namespace
 
 // Attaches a caller-owned buffer of sizeBytes and clears stream state.
 // Buffer capacity is measured in bytes; read/write positions and limits are measured in bits.
@@ -658,7 +736,57 @@ float decodeNormalAngle(BitStream& stream,int nbits,bool reloadRemap)
 
 Vec3 BitStream::readNormalVector(int nbits)
 {
-#if DEDICATED && !defined(_MSC_VER)
+#if DEDICATED && (defined(_MSC_VER) || defined(BF2_TEST_BITSTREAM_PE))
+    using namespace bf2x87;
+    // PE 006626C9 stores azimuth; 006626D1..006626F7 keeps elevation,
+    // FSIN/FCOS results live, multiplying before the three binary32 stores.
+    const float azimuth = store(mul(decodePEComponent(*this, nbits, true), wide(3.1415927410125732f)));
+    const auto elevation = mul(decodePEComponent(*this, nbits, true), wide(3.1415927410125732f));
+    Vec3 out;
+#if defined(_MSC_VER) && defined(_M_IX86)
+    const double angle = elevation;
+    float x, y, z;
+    __asm {
+        fld angle
+        fld st(0)
+        fsin
+        fld azimuth
+        fcos
+        fmul st(0), st(1)
+        fstp x
+        fld azimuth
+        fsin
+        fmul st(0), st(1)
+        fstp y
+        fstp st(0)
+        fcos
+        fstp z
+    }
+    out.x = x; out.y = y; out.z = z;
+#else
+#if defined(BF2X87_NATIVE_EXTENDED) && (defined(__i386__) || defined(__x86_64__))
+    // [CHOSEN, not recovered] Native x87 carriers for the PE instruction arm.
+    // Transcendentals retain their full result at PC53 as well as PC64.
+    long double sine, azimuthCosine, azimuthSine, elevationCosine;
+    const long double angle = elevation, azimuthAngle = azimuth;
+    __asm__ volatile("fsin" : "=t"(sine) : "0"(angle));
+    __asm__ volatile("fcos" : "=t"(azimuthCosine) : "0"(azimuthAngle));
+    out.x = store(mul(azimuthCosine, sine));
+    __asm__ volatile("fsin" : "=t"(azimuthSine) : "0"(azimuthAngle));
+    out.y = store(mul(azimuthSine, sine));
+    __asm__ volatile("fcos" : "=t"(elevationCosine) : "0"(angle));
+    out.z = store(elevationCosine);
+#else
+    // [CHOSEN, not recovered] Native Windows uses the existing long-double
+    // libm carrier; FSIN/FCOS do not obey precision control.
+    const auto sine = std::sin(static_cast<long double>(elevation));
+    out.x = store(mul(wideExact(std::cos(static_cast<long double>(azimuth))), wideExact(sine)));
+    out.y = store(mul(wideExact(std::sin(static_cast<long double>(azimuth))), wideExact(sine)));
+    out.z = store(wideExact(std::cos(static_cast<long double>(elevation))));
+#endif
+#endif
+    return out;
+#elif DEDICATED && !defined(_MSC_VER)
     const float azimuth=decodeNormalAngle(*this,nbits,false);
     const float elevation=decodeNormalAngle(*this,nbits,true);
     return normal_vector_arithmetic::decode(azimuth, elevation);
@@ -854,6 +982,22 @@ Quat BitStream::readUnitQuaternion3Comp(int nbits)
 
     out.x = readQuatComponent(nbits);
     out.y = readQuatComponent(nbits);
+#if DEDICATED && (defined(_MSC_VER) || defined(BF2_TEST_BITSTREAM_PE))
+    using namespace bf2x87;
+    const auto z = decodePEComponent(*this, nbits, true);
+    // PE 00662745..00662757: (X*X + live Z*Z) + Y*Y. 0066276E
+    // D8 2D subtracts from one; 00662778 D9 FA roots without a float spill.
+    auto sum = add(add(mul(wide(out.x), wide(out.x)), mul(z, z)), mul(wide(out.y), wide(out.y)));
+#if !defined(_MSC_VER)
+    compare(sum, wide(1));
+#endif
+    if (!less(sum, wide(1))) sum = wide(1);
+    auto missing = squareRoot(sub(wide(1), sum));
+    // PE 0066277D..0066278A: negate only a strictly positive live root.
+    if (sign == 1 && greater(missing, wide(0))) missing = -missing;
+    out.z = store(z);       // PE 0066279C
+    out.w = store(missing); // PE 0066279F
+#else
     out.z = readQuatComponent(nbits);
 
 #if DEDICATED && !defined(_MSC_VER)
@@ -877,12 +1021,15 @@ Quat BitStream::readUnitQuaternion3Comp(int nbits)
     out.w = sqrtf(1.0f - s);
     if (sign) out.w = -out.w;
 #endif
+#endif
     return out;
 }
 
 float BitStream::readQuatComponent(int nbits)
 {
-#if DEDICATED && !defined(_MSC_VER)
+#if DEDICATED && (defined(_MSC_VER) || defined(BF2_TEST_BITSTREAM_PE))
+    return bf2x87::store(decodePEComponent(*this, nbits, true));
+#elif DEDICATED && !defined(_MSC_VER)
     using namespace bf2x87;
     float value;
     if (nbits == 32) {
@@ -950,6 +1097,9 @@ void writeUnitQuatComponent(BitStream& s, float v, int nbits)
 
 float readUnitQuatComponent(BitStream& s, int nbits)
 {
+#if !DEDICATED || defined(_MSC_VER) || defined(BF2_TEST_BITSTREAM_PE)
+    return bf2x87::store(decodePEComponent(s, nbits, false));
+#else
 #if DEDICATED && !defined(_MSC_VER)
     if (nbits == 32) { float f=0;s.readBits(&f,32);return quaternion_codec_arithmetic::load(f); }
 #else
@@ -963,6 +1113,7 @@ float readUnitQuatComponent(BitStream& s, int nbits)
     return quaternion_codec_arithmetic::decode(qv,nbits);
 #else
     return ((float)qv / (float)max) * 2.0f - 1.0f;           // reciprocal decode, mirrors the encode
+#endif
 #endif
 }
 
@@ -1013,18 +1164,28 @@ Quat BitStream::readUnitQuaternion(int nbits)
     out.y = readUnitQuatComponent(*this, nbits);
     out.z = readUnitQuatComponent(*this, nbits);
 
-    // renormalise what was assembled - this subsumes the per-component dead zone the 3Comp reader has.
-#if DEDICATED && !defined(_MSC_VER)
+#if DEDICATED && !defined(_MSC_VER) && !defined(BF2_TEST_BITSTREAM_PE)
     quaternion_codec_arithmetic::normalize(out,false);
 #else
-    const float len = sqrtf(out.w*out.w + out.x*out.x + out.y*out.y + out.z*out.z);
-    if (len >= 1.1920928955078125e-07f)              // FLT_EPSILON
-    {
-        out.w /= len; out.x /= len; out.y /= len; out.z /= len;
-    }
-    else
-    {
-        out.x = 0.0f; out.y = 0.0f; out.z = 0.0f; out.w = 1.0f;   // degenerate -> identity
+    using namespace bf2x87;
+    // PE 005E0B9D..005E0BB1 / BF2.exe 0062EBCD..0062EBE1:
+    // ((X*X + Y*Y) + Z*Z) + W*W, then D9 FA FSQRT, no float spill.
+    const auto sum = add(add(add(mul(wide(out.x), wide(out.x)), mul(wide(out.y), wide(out.y))),
+                             mul(wide(out.z), wide(out.z))), mul(wide(out.w), wide(out.w)));
+    const auto length = squareRoot(sum);
+#if DEDICATED && !defined(_MSC_VER)
+    compare(length, wide(1.1920928955078125e-07f));
+#endif
+    if (!less(length, wide(1.1920928955078125e-07f))) {
+        // PE 005E0BDC / client 0062EC0C: D8 3D = 1 / length;
+        // multiply W, X, Y, Z by that live reciprocal before storing.
+        const auto reciprocal = div(wide(1), length);
+        out.w = store(mul(wide(out.w), reciprocal));
+        out.x = store(mul(wide(out.x), reciprocal));
+        out.y = store(mul(wide(out.y), reciprocal));
+        out.z = store(mul(wide(out.z), reciprocal));
+    } else {
+        out.x = 0.0f; out.y = 0.0f; out.z = 0.0f; out.w = 1.0f;
     }
 #endif
     return out;
