@@ -29,7 +29,7 @@ BAPCConPrecision3d::BAPCConPrecision3d(unsigned int object, BAPAAimAt3d* aim, fl
     m_bestDistanceSq = FLT_MAX;
     m_maxAngle =
 #if DEDICATED && !defined(_MSC_VER)
-bf2x87::libAtanfStored
+bf2x87::libAtanfStored // ELF 001EC631 / 001EC6B1
 #else
 std::atan
 #endif
@@ -61,7 +61,7 @@ bool BAPCConPrecision3d::evaluate(Bot* bot)
         cosine = 1.0f;
 #if DEDICATED && !defined(_MSC_VER)
     // FUCOMI: an unordered angle is not greater.
-    if (bf2x87::quietGreater(bf2x87::libAcosf(cosine), bf2x87::wide(m_maxAngle)))
+    if (bf2x87::quietGreater(bf2x87::libAcosf(cosine), bf2x87::wide(m_maxAngle))) // ELF 001EC84E
 #else
     if (std::acos(cosine) > m_maxAngle)
 #endif

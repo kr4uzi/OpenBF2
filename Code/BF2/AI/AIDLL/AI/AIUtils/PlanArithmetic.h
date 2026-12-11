@@ -186,8 +186,8 @@ inline float tankThrottle(float target,float length,float reference)
 // 002BDFD5..002BDFF7: X publishes before the second input load, including aliases.
 inline void rotated(const Vec3& input, Vec3& output, float cosine, R sine)
 {
-    output.x = static_cast<float>(wide(input.x) * wide(cosine) - wide(input.z) * sine);
-    output.z = static_cast<float>(sine * wide(input.x) + wide(cosine) * wide(input.z));
+    output.x = bf2x87::store(wide(input.x) * wide(cosine) - wide(input.z) * sine);
+    output.z = bf2x87::store(sine * wide(input.x) + wide(cosine) * wide(input.z));
 }
 
 // ELF 002AB091..002AB0AE / 002AB530..002AB56C: unordered angle selects zero.
@@ -199,7 +199,7 @@ inline float sign(float value)
 // ELF 002AB2EA..002AB30B: ordered clamps retain an unordered scaled angle.
 inline float carTurn(float angle)
 {
-    return static_cast<float>(clamp(wide(angle) * wide(3)));
+    return bf2x87::store(clamp(wide(angle) * wide(3)));
 }
 
 // ELF 002AB366..002AB39D: the selected tilt stays live until the speed-argument store.
@@ -210,7 +210,7 @@ inline float carSlope(float speed, float x, float z)
     if (!(tilt > 0.15f)) return speed;
     R scale = (wide(tilt) - wide(0.15f)) / wide(0.7f);
     if (scale > wide(1)) scale = wide(1);
-    return static_cast<float>((wide(1) - scale * wide(0.8f)) * wide(speed));
+    return bf2x87::store((wide(1) - scale * wide(0.8f)) * wide(speed));
 }
 
 // ELF 002AB3F8..002AB4DF: response and clamps stay live through the low-speed sign test.
@@ -221,7 +221,7 @@ inline float carThrottle(float speed, float length, float reference)
     response = clamp(wide(speed) / wide(15) + response);
     if (response != wide(0) && wide(1.5f) > wide(std::fabs(length)))
         response = response > wide(0) ? wide(1) : wide(0) > response ? wide(-1) : wide(0);
-    return static_cast<float>(response);
+    return bf2x87::store(response);
 }
 
 // ELF 002AB0D5..002AB10E: the magnitude stores before the control-map callback.
@@ -231,7 +231,7 @@ inline float carPivot(float angle, float mode)
     if (mode == -1.0f) magnitude = magnitude - wide(3.1415927f);
     magnitude = bf2x87::abs(magnitude * wide(3));
     if (magnitude > wide(1)) magnitude = wide(1);
-    return static_cast<float>(magnitude);
+    return bf2x87::store(magnitude);
 }
 
 // ELF 002CE529..002CE539: previous minimum spills across the terrain callback.
@@ -245,7 +245,7 @@ inline R planeMinimum(float previous, float y, R ground)
 inline float planeHeightError(float clearance, R lowest)
 {
     const R difference = wide(clearance) - lowest;
-    return static_cast<float>(difference + difference);
+    return bf2x87::store(difference + difference);
 }
 }}}}
 #endif

@@ -59,7 +59,7 @@ bool EntryPlaneRoll::execute(BotScript* script, Bot* bot, bool& ok, bool& done)
     const float minimumAltitude = roll->m_float2C;
     const Vec3 lookAhead = {speed.x * 10.0f, speed.y * 10.0f, speed.z * 10.0f};
 #if DEDICATED && !defined(_MSC_VER)
-    const float heightDifference = static_cast<float>(bf2x87::wide(minimumAltitude)
+    const float heightDifference = bf2x87::store(bf2x87::wide(minimumAltitude)
         - bf2x87::wide(info->getAltitude(lookAhead)));
 #else
     const float heightDifference = minimumAltitude - info->getAltitude(lookAhead);

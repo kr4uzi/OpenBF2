@@ -217,7 +217,7 @@ bool EntryMoveToMediumSoldier::execute(BotScript* script, Bot* bot, bool& ok, bo
         position.y = position.y - 0.5f;
 #endif
 #if DEDICATED && !defined(_MSC_VER)
-        right=medium_arithmetic::crossNormal(up,forward,false,5);
+        right=medium_arithmetic::crossNormal(up,forward,false,5,false,true);
         forward=medium_arithmetic::crossNormal(right,up,true,0,true);
 #else
 #if DEDICATED && !defined(_MSC_VER)

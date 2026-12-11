@@ -7,6 +7,7 @@
 #include "../../BF2/AI/AIInterface/BFKnowledge/BFTimer.h"
 #include "../../BF2/Platform/X87Compat.h"
 #include <cmath>
+#include <cfenv>
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
@@ -22,8 +23,9 @@ namespace {
 typedef long double ld;
 struct Timer : IBFTimer
 {
+    mutable unsigned increases = 0;
     double getGameTime() const override { return 0; }
-    double getTimeIncrease() const override { return 0.05; }
+    double getTimeIncrease() const override { ++increases; return 0.05; }
     UpdateTimeScalar getUpdateTime() const override { return 0; }
     double getWallClockTime() const override { return 0; }
     void setPause(bool) override {}
@@ -57,6 +59,51 @@ ld impactTime(const Aimer& a, float distance, float speed)
         v = next;
     }
     return time;
+}
+// 001C75D0..001C796E: model the integrator's float drag increments and live trapezoids.
+Vec3 predictedImpact(const Aimer& a, Vec3 velocity, float time)
+{
+    volatile ld sx = (ld)velocity.x * velocity.x, sy = (ld)velocity.y * velocity.y;
+    volatile ld sz = (ld)velocity.z * velocity.z;
+    volatile ld sum = sx + sy; sum = sum + sz;
+    const ld initial = root(sum);
+    Vec3 result = {0, 0, 0};
+    if (initial == 0) return result;
+    const bool quadratic = above(initial, 200.0L);
+    volatile double timerResult = 0.05;
+    float dt = static_cast<float>(timerResult);
+    while (above(time, 0.0L)) {
+        if (above(dt, time)) dt = time;
+        float loss[3] = {0, 0, 0};
+        const float v[3] = {velocity.x, velocity.y, velocity.z};
+        if (a.m_drag != 0) {
+            ld magnitude = 1;
+            if (quadratic) {
+                volatile ld x = (ld)v[0] * v[0], y = (ld)v[1] * v[1], z = (ld)v[2] * v[2];
+                volatile ld s = x + y; s = s + z;
+                magnitude = root(s);
+            }
+            for (unsigned lane = 0; lane < 3; ++lane) {
+                volatile ld drag = v[lane];
+                if (quadratic) drag = lane == 2 ? magnitude * drag : drag * magnitude;
+                drag = drag * (ld)a.m_drag; drag = drag * (ld)dt;
+                loss[lane] = (float)drag; // 001C7794..001C779E
+            }
+        }
+        float* output[] = {&result.x, &result.y, &result.z};
+        float* nextVelocity[] = {&velocity.x, &velocity.y, &velocity.z};
+        for (unsigned lane = 0; lane < 3; ++lane) {
+            volatile ld next = (ld)v[lane] - loss[lane];
+            volatile ld gravity = (ld)(lane == 1 ? a.m_gravity : 0.0f) * dt;
+            next = next + gravity;
+            volatile ld step = (ld)v[lane] + next;
+            step = step * .5L; step = step * (ld)dt; step = step + *output[lane];
+            *output[lane] = (float)step; *nextVelocity[lane] = (float)next;
+        }
+        volatile ld remaining = (ld)time - dt;
+        time = (float)remaining;
+    }
+    return result;
 }
 struct Result { bool ok; Vec3 direction, target; float angle, step; double vertical, impact; };
 bool same(const Result& a, const Result& b) { return std::memcmp(&a, &b, sizeof a) == 0; }
@@ -225,6 +272,89 @@ int main()
     CommonSingletonServer::m_iBFTimer = static_cast<IBFTimer*>(&timer);
     unsigned cases = 0, accepted = 0, failures = 0;
     const float nan = std::numeric_limits<float>::quiet_NaN();
+    unsigned predictionCases = 0, defaultFailures = 0;
+    unsigned impactCases = 0, velocityStoresDiffer = 0;
+    for (int mode : {FE_TONEAREST, FE_DOWNWARD, FE_UPWARD, FE_TOWARDZERO}) {
+        std::fesetround(mode);
+        const unsigned beforeFailures = failures;
+        // ELF 001C8890..001C88DA: one float store after each multiply/add.
+        for (float speed : {35.12345f,199.99998f,800.1234f})
+        for (float drag : {0.0f,.002f})
+        for (float time : {-.25f,.025f,.075f,101.0f,nan}) {
+            Aimer a; a.m_speed=speed; a.m_drag=drag; a.m_gravity=-9.81f;
+            a.m_shooterVelocity={-.00234567f,1.234567f,-.9987654f};
+            const Vec3 direction={.21234567f,-.7123456f,.61234567f};
+            Vec3 velocity;
+            const float d[3]={direction.x,direction.y,direction.z};
+            const float s[3]={a.m_shooterVelocity.x,a.m_shooterVelocity.y,a.m_shooterVelocity.z};
+            float lanes[3];
+            for (unsigned lane=0;lane<3;++lane) {
+                __asm__ volatile("flds %1; fmuls %2; fadds %3; fstps %0"
+                    : "=m"(lanes[lane]) : "m"(d[lane]),"m"(speed),"m"(s[lane]) : "st");
+                volatile float product=d[lane]*speed;
+                volatile float old=product+s[lane];
+                velocityStoresDiffer+=mode==FE_TONEAREST && old!=lanes[lane];
+            }
+            velocity={lanes[0],lanes[1],lanes[2]};
+            Vec3 actual={7,8,9};
+            const bool accepted=a.getImpactPosition(actual,direction,time);
+            const bool expectedAccepted=!(time>100.0f);
+            const Vec3 expected=expectedAccepted ? predictedImpact(a,velocity,time) : Vec3{7,8,9};
+            auto sameLane=[](float a,float b) {
+                return (std::isnan(a)&&std::isnan(b)) || std::memcmp(&a,&b,sizeof a)==0;
+            };
+            ++impactCases;
+            if (accepted!=expectedAccepted || !sameLane(actual.x,expected.x)
+                || !sameLane(actual.y,expected.y) || !sameLane(actual.z,expected.z)) {
+                ++failures;
+                if (mode==FE_TONEAREST)
+                    std::fprintf(stderr,"FAIL 001C8850 impact %u mode %d time %a\n",impactCases,mode,time);
+            }
+        }
+        for (float x : {0.0f, 35.0f, 199.99998f, 200.0f, 800.0f, nan})
+        for (float drag : {0.0f, .002f, -.01f, nan})
+        for (float z : {0.0f, -1.000000119f})
+        for (float time : {0.0f, -.25f, .025f, .075f, .9f, nan}) {
+            Aimer a; a.m_drag = drag; a.m_gravity = -9.81f;
+            const Vec3 v = {x, .0012345f, z}; // x=200, z=0 distinguishes the live root from float 200.
+            const Vec3 expected = predictedImpact(a, v, time);
+            Vec3 actual; a.getPredictedImpactPosition(v, time, actual);
+            auto sameLane = [](float a, float b) {
+                return (std::isnan(a) && std::isnan(b)) || std::memcmp(&a, &b, sizeof a) == 0;
+            };
+            ++predictionCases;
+            if (!sameLane(actual.x, expected.x) || !sameLane(actual.y, expected.y) || !sameLane(actual.z, expected.z)) {
+                if (++failures <= 5 && mode==FE_TONEAREST) std::fprintf(stderr,
+                    "FAIL 001C75D0 prediction %u mode %d x %a drag %a time %a: actual %a %a %a expected %a %a %a\n",
+                    predictionCases, mode, x, drag, time, actual.x, actual.y, actual.z,
+                    expected.x, expected.y, expected.z);
+            }
+        }
+        std::printf("aimer impact mode %d%s: %u failures\n",mode,
+            mode==FE_TONEAREST ? " (gate)" : " (diagnostic)",failures-beforeFailures);
+        if (mode==FE_TONEAREST) defaultFailures=failures-beforeFailures;
+    }
+    std::fesetround(FE_TONEAREST);
+    failures=defaultFailures;
+    if (!velocityStoresDiffer) {
+        ++failures;
+        std::fputs("FAIL 001C88DA corpus must distinguish an early product store\n",stderr);
+    }
+    std::printf("aimer impact position: %u cases, %u early-store differences, %u failures\n",
+        impactCases,velocityStoresDiffer,failures);
+    {
+        Aimer a; Vec3 out = {7, 8, 9};
+        const unsigned before = timer.increases;
+        a.getPredictedImpactPosition({0, 0, 0}, 1, out);
+        ++predictionCases;
+        if (out.x != 0 || out.y != 0 || out.z != 0 || std::signbit(out.x)
+            || std::signbit(out.y) || std::signbit(out.z) || timer.increases != before) {
+            ++failures;
+            std::fputs("FAIL 001C7634 zero velocity must return before querying the timer\n", stderr);
+        }
+    }
+    std::fesetround(FE_TONEAREST);
+    std::printf("aimer predicted impact: %u cases, %u failures\n", predictionCases, failures);
     std::uint32_t state = 0x2545F491u;
     auto random = [&](float low, float high) {
         state ^= state << 13; state ^= state >> 17; state ^= state << 5;

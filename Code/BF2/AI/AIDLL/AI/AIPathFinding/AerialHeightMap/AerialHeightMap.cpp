@@ -91,9 +91,9 @@ float AerialHeightMap::getGroundHeight(float x, float z)
 
 #if DEDICATED && !defined(_MSC_VER)
     // ELF 00313A12/00313A25: both quotients spill to float before CVTTSS2SI.
-    const int column = bf2x87::toIntTruncate(bf2x87::wide(static_cast<float>(
+    const int column = bf2x87::toIntTruncate(bf2x87::wide(bf2x87::store(
         (bf2x87::wide(x) - bf2x87::wide(m_origin.x)) / bf2x87::wide(m_cellSize))));
-    const int row = bf2x87::toIntTruncate(bf2x87::wide(static_cast<float>(
+    const int row = bf2x87::toIntTruncate(bf2x87::wide(bf2x87::store(
         (bf2x87::wide(z) - bf2x87::wide(m_origin.y)) / bf2x87::wide(m_cellSize))));
 #else
     const int column = static_cast<int>((x - m_origin.x) / m_cellSize);

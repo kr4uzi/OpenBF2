@@ -36,8 +36,8 @@ void rotate2d(const Vec3& input, Vec3& output, float angle)
     output.y = 0.0f;
 #if DEDICATED && !defined(_MSC_VER)
     // The cosine is stored as a float at once; the sine stays live (ELF 0x2BD0F0).
-    const float cosine = bf2x87::libCosfStored(angle);
-    plan_arithmetic::rotated(input, output, cosine, bf2x87::wide(bf2x87::libSinf(angle)));
+    const float cosine = bf2x87::libCosfStored(angle); // ELF 002BD0E5
+    plan_arithmetic::rotated(input, output, cosine, bf2x87::wide(bf2x87::libSinf(angle))); // ELF 002BD0F0
 #else
     const float cosine = cosf(angle);
     const float sine = sinf(angle);

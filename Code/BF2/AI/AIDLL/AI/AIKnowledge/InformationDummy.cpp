@@ -87,9 +87,9 @@ CoordinateScalar InformationDummy::getAltitude(const Vec3& direction)
 #if DEDICATED && !defined(_MSC_VER)
     using bf2x87::wide;
     IAITerrain* const source = terrain();
-    const float length = static_cast<float>(bf2x87::rootFloat(
+    const float length = bf2x87::store(bf2x87::rootFloat(
         (wide(direction.y) * wide(direction.y) + wide(direction.x) * wide(direction.x))
-        + wide(direction.z) * wide(direction.z)));
+        + wide(direction.z) * wide(direction.z))); // ELF 002D9B87; sqrtf fallback 002D9C87
     return sampleInformationAltitude(direction, length, m_position, 6,
         [source](const Vec3& position) { return source->getAltitude(position); });
 #else

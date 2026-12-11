@@ -279,44 +279,42 @@ libaidll.so,Code/BF2/AI/AIDLL/AI/AIBot,a,console or debug,0,10
 libaidll.so,Code/BF2/AI/AIDLL/AI/AIBot,a,excluded,1,41
 libaidll.so,Code/BF2/AI/AIDLL/AI/AIBot,a,load or map start,0,3
 libaidll.so,Code/BF2/AI/AIDLL/AI/AIBot,a,no direct caller in image,0,47
-libaidll.so,Code/BF2/AI/AIDLL/AI/AIBot,a,per event,0,16
-libaidll.so,Code/BF2/AI/AIDLL/AI/AIBot,a,per tick for active bots,0,6
-libaidll.so,Code/BF2/AI/AIDLL/AI/AIBot,a,unrated: indirect/event path,0,15
+libaidll.so,Code/BF2/AI/AIDLL/AI/AIBot,a,per event,0,14
+libaidll.so,Code/BF2/AI/AIDLL/AI/AIBot,a,per tick for active bots,0,5
+libaidll.so,Code/BF2/AI/AIDLL/AI/AIBot,a,unrated: indirect/event path,0,18
 libaidll.so,Code/BF2/AI/AIDLL/AI/AIBot,b,console or debug,0,8
 libaidll.so,Code/BF2/AI/AIDLL/AI/AIBot,b,excluded,1,1
-libaidll.so,Code/BF2/AI/AIDLL/AI/AIBot,b,load or map start,0,7
+libaidll.so,Code/BF2/AI/AIDLL/AI/AIBot,b,load or map start,0,5
 libaidll.so,Code/BF2/AI/AIDLL/AI/AIBot,b,no direct caller in image,0,43
-libaidll.so,Code/BF2/AI/AIDLL/AI/AIBot,b,per event,0,16
-libaidll.so,Code/BF2/AI/AIDLL/AI/AIBot,b,per tick for active bots,0,12
-libaidll.so,Code/BF2/AI/AIDLL/AI/AIBot,b,unrated: indirect/event path,0,86
-libaidll.so,Code/BF2/AI/AIDLL/AI/AIBotActionPlan,a,load or map start,0,19
+libaidll.so,Code/BF2/AI/AIDLL/AI/AIBot,b,per event,0,13
+libaidll.so,Code/BF2/AI/AIDLL/AI/AIBot,b,per tick for active bots,0,9
+libaidll.so,Code/BF2/AI/AIDLL/AI/AIBot,b,unrated: indirect/event path,0,94
+libaidll.so,Code/BF2/AI/AIDLL/AI/AIBotActionPlan,a,load or map start,0,14
 libaidll.so,Code/BF2/AI/AIDLL/AI/AIBotActionPlan,a,no direct caller in image,0,51
 libaidll.so,Code/BF2/AI/AIDLL/AI/AIBotActionPlan,a,per tick for active bots,0,1
-libaidll.so,Code/BF2/AI/AIDLL/AI/AIBotActionPlan,a,unrated: indirect/event path,0,1
-libaidll.so,Code/BF2/AI/AIDLL/AI/AIBotActionPlan,b,load or map start,0,21
+libaidll.so,Code/BF2/AI/AIDLL/AI/AIBotActionPlan,a,unrated: indirect/event path,0,6
+libaidll.so,Code/BF2/AI/AIDLL/AI/AIBotActionPlan,b,load or map start,0,20
 libaidll.so,Code/BF2/AI/AIDLL/AI/AIBotActionPlan,b,no direct caller in image,0,83
-libaidll.so,Code/BF2/AI/AIDLL/AI/AIBotActionPlan,b,per event,0,14
-libaidll.so,Code/BF2/AI/AIDLL/AI/AIBotActionPlan,b,per tick for active bots,0,2
-libaidll.so,Code/BF2/AI/AIDLL/AI/AIBotActionPlan,b,unrated: indirect/event path,0,5
-libaidll.so,Code/BF2/AI/AIDLL/AI/AIBotBehaviour,a,load or map start,0,1
+libaidll.so,Code/BF2/AI/AIDLL/AI/AIBotActionPlan,b,per event,0,8
+libaidll.so,Code/BF2/AI/AIDLL/AI/AIBotActionPlan,b,unrated: indirect/event path,0,14
 libaidll.so,Code/BF2/AI/AIDLL/AI/AIBotBehaviour,a,no direct caller in image,0,12
-libaidll.so,Code/BF2/AI/AIDLL/AI/AIBotBehaviour,a,unrated: indirect/event path,0,10
+libaidll.so,Code/BF2/AI/AIDLL/AI/AIBotBehaviour,a,unrated: indirect/event path,0,11
 libaidll.so,Code/BF2/AI/AIDLL/AI/AIBotBehaviour,b,no direct caller in image,0,29
 libaidll.so,Code/BF2/AI/AIDLL/AI/AIBotBehaviour,b,unrated: indirect/event path,0,20
 libaidll.so,Code/BF2/AI/AIDLL/AI/AIBotBehaviourPattern,a,load or map start,0,12
 libaidll.so,Code/BF2/AI/AIDLL/AI/AIBotBehaviourPattern,a,no direct caller in image,0,1
 libaidll.so,Code/BF2/AI/AIDLL/AI/AIBotBehaviourPattern,a,unrated: indirect/event path,0,1
-libaidll.so,Code/BF2/AI/AIDLL/AI/AIBotBehaviourPattern,b,load or map start,0,39
+libaidll.so,Code/BF2/AI/AIDLL/AI/AIBotBehaviourPattern,b,load or map start,0,36
 libaidll.so,Code/BF2/AI/AIDLL/AI/AIBotBehaviourPattern,b,no direct caller in image,0,2
-libaidll.so,Code/BF2/AI/AIDLL/AI/AIKnowledge,a,load or map start,0,1
+libaidll.so,Code/BF2/AI/AIDLL/AI/AIBotBehaviourPattern,b,unrated: indirect/event path,0,3
 libaidll.so,Code/BF2/AI/AIDLL/AI/AIKnowledge,a,no direct caller in image,0,44
 libaidll.so,Code/BF2/AI/AIDLL/AI/AIKnowledge,a,per event,0,4
 libaidll.so,Code/BF2/AI/AIDLL/AI/AIKnowledge,a,per tick for active bots,0,1
-libaidll.so,Code/BF2/AI/AIDLL/AI/AIKnowledge,a,unrated: indirect/event path,0,9
+libaidll.so,Code/BF2/AI/AIDLL/AI/AIKnowledge,a,unrated: indirect/event path,0,10
 libaidll.so,Code/BF2/AI/AIDLL/AI/AIKnowledge,b,load or map start,0,1
 libaidll.so,Code/BF2/AI/AIDLL/AI/AIKnowledge,b,no direct caller in image,0,38
-libaidll.so,Code/BF2/AI/AIDLL/AI/AIKnowledge,b,per event,0,22
-libaidll.so,Code/BF2/AI/AIDLL/AI/AIKnowledge,b,unrated: indirect/event path,0,10
+libaidll.so,Code/BF2/AI/AIDLL/AI/AIKnowledge,b,per event,0,19
+libaidll.so,Code/BF2/AI/AIDLL/AI/AIKnowledge,b,unrated: indirect/event path,0,13
 libaidll.so,Code/BF2/AI/AIDLL/AI/AIPathFinding/AerialHeightMap,b,load or map start,0,2
 libaidll.so,Code/BF2/AI/AIDLL/AI/AIPathFinding/AerialHeightMap,b,per tick for active bots,0,2
 libaidll.so,Code/BF2/AI/AIDLL/AI/AIPathFinding/Cluster,a,load or map start,0,1
@@ -326,25 +324,27 @@ libaidll.so,Code/BF2/AI/AIDLL/AI/AIPathFinding/Cluster,b,unrated: indirect/event
 libaidll.so,Code/BF2/AI/AIDLL/AI/AIPathFinding/Material,a,load or map start,0,2
 libaidll.so,Code/BF2/AI/AIDLL/AI/AIPathFinding/NavMesh,a,console or debug,0,5
 libaidll.so,Code/BF2/AI/AIDLL/AI/AIPathFinding/NavMesh,a,excluded,1,1
-libaidll.so,Code/BF2/AI/AIDLL/AI/AIPathFinding/NavMesh,a,load or map start,0,8
+libaidll.so,Code/BF2/AI/AIDLL/AI/AIPathFinding/NavMesh,a,load or map start,0,7
 libaidll.so,Code/BF2/AI/AIDLL/AI/AIPathFinding/NavMesh,a,no direct caller in image,0,2
 libaidll.so,Code/BF2/AI/AIDLL/AI/AIPathFinding/NavMesh,a,per event,0,3
-libaidll.so,Code/BF2/AI/AIDLL/AI/AIPathFinding/NavMesh,a,unrated: indirect/event path,0,5
+libaidll.so,Code/BF2/AI/AIDLL/AI/AIPathFinding/NavMesh,a,unrated: indirect/event path,0,6
 libaidll.so,Code/BF2/AI/AIDLL/AI/AIPathFinding/NavMesh,b,console or debug,0,2
 libaidll.so,Code/BF2/AI/AIDLL/AI/AIPathFinding/NavMesh,b,load or map start,0,22
 libaidll.so,Code/BF2/AI/AIDLL/AI/AIPathFinding/NavMesh,b,no direct caller in image,0,4
 libaidll.so,Code/BF2/AI/AIDLL/AI/AIPathFinding/NavMesh,b,per event,0,5
 libaidll.so,Code/BF2/AI/AIDLL/AI/AIPathFinding/NavMesh,b,unrated: indirect/event path,0,9
 libaidll.so,Code/BF2/AI/AIDLL/AI/AIPlanInterpreter,a,no direct caller in image,0,3
-libaidll.so,Code/BF2/AI/AIDLL/AI/AIPlanInterpreter,a,per tick for active bots,0,4
-libaidll.so,Code/BF2/AI/AIDLL/AI/AIPlanInterpreter,b,console or debug,0,5
+libaidll.so,Code/BF2/AI/AIDLL/AI/AIPlanInterpreter,a,per tick for active bots,0,2
+libaidll.so,Code/BF2/AI/AIDLL/AI/AIPlanInterpreter,a,unrated: indirect/event path,0,2
+libaidll.so,Code/BF2/AI/AIDLL/AI/AIPlanInterpreter,b,console or debug,0,4
 libaidll.so,Code/BF2/AI/AIDLL/AI/AIPlanInterpreter,b,no direct caller in image,0,8
-libaidll.so,Code/BF2/AI/AIDLL/AI/AIPlanInterpreter,b,per tick for active bots,0,72
+libaidll.so,Code/BF2/AI/AIDLL/AI/AIPlanInterpreter,b,per tick for active bots,0,47
+libaidll.so,Code/BF2/AI/AIDLL/AI/AIPlanInterpreter,b,unrated: indirect/event path,0,26
 libaidll.so,Code/BF2/AI/AIDLL/AI/AIStrategic,a,excluded,1,1
 libaidll.so,Code/BF2/AI/AIDLL/AI/AIStrategic,a,load or map start,0,2
 libaidll.so,Code/BF2/AI/AIDLL/AI/AIStrategic,a,no direct caller in image,0,4
-libaidll.so,Code/BF2/AI/AIDLL/AI/AIStrategic,a,per event,0,6
-libaidll.so,Code/BF2/AI/AIDLL/AI/AIStrategic,a,unrated: indirect/event path,0,13
+libaidll.so,Code/BF2/AI/AIDLL/AI/AIStrategic,a,per event,0,5
+libaidll.so,Code/BF2/AI/AIDLL/AI/AIStrategic,a,unrated: indirect/event path,0,14
 libaidll.so,Code/BF2/AI/AIDLL/AI/AIStrategic,b,excluded,1,2
 libaidll.so,Code/BF2/AI/AIDLL/AI/AIStrategic,b,load or map start,0,1
 libaidll.so,Code/BF2/AI/AIDLL/AI/AIStrategic,b,no direct caller in image,0,14
@@ -358,8 +358,8 @@ libaidll.so,Code/BF2/AI/AIDLL/AI/AIStrategicEntity,a,per event,0,1
 libaidll.so,Code/BF2/AI/AIDLL/AI/AIStrategicEntity,a,unrated: indirect/event path,0,9
 libaidll.so,Code/BF2/AI/AIDLL/AI/AIStrategicEntity,b,load or map start,0,7
 libaidll.so,Code/BF2/AI/AIDLL/AI/AIStrategicEntity,b,no direct caller in image,0,17
-libaidll.so,Code/BF2/AI/AIDLL/AI/AIStrategicEntity,b,per event,0,4
-libaidll.so,Code/BF2/AI/AIDLL/AI/AIStrategicEntity,b,unrated: indirect/event path,0,20
+libaidll.so,Code/BF2/AI/AIDLL/AI/AIStrategicEntity,b,per event,0,2
+libaidll.so,Code/BF2/AI/AIDLL/AI/AIStrategicEntity,b,unrated: indirect/event path,0,22
 libaidll.so,Code/BF2/AI/AIDLL/AI/AIStrategicEntity/CoverPosition,a,excluded,1,4
 libaidll.so,Code/BF2/AI/AIDLL/AI/AIStrategicEntity/CoverPosition,a,no direct caller in image,0,1
 libaidll.so,Code/BF2/AI/AIDLL/AI/AIStrategicEntity/CoverPosition,a,unrated: indirect/event path,0,3
@@ -367,20 +367,19 @@ libaidll.so,Code/BF2/AI/AIDLL/AI/AIStrategicEntity/CoverPosition,b,load or map s
 libaidll.so,Code/BF2/AI/AIDLL/AI/AIStrategicEntity/CoverPosition,b,no direct caller in image,0,2
 libaidll.so,Code/BF2/AI/AIDLL/AI/AIStrategicEntity/CoverPosition,b,unrated: indirect/event path,0,4
 libaidll.so,Code/BF2/AI/AIDLL/AI/AIStrategicMap,a,excluded,1,7
-libaidll.so,Code/BF2/AI/AIDLL/AI/AIStrategicMap,a,load or map start,0,1
 libaidll.so,Code/BF2/AI/AIDLL/AI/AIStrategicMap,a,no direct caller in image,0,13
 libaidll.so,Code/BF2/AI/AIDLL/AI/AIStrategicMap,a,per event,0,1
+libaidll.so,Code/BF2/AI/AIDLL/AI/AIStrategicMap,a,per tick candidate: table dispatch unresolved,0,1
 libaidll.so,Code/BF2/AI/AIDLL/AI/AIStrategicMap,a,unrated: indirect/event path,0,1
 libaidll.so,Code/BF2/AI/AIDLL/AI/AIStrategicMap,b,console or debug,0,3
 libaidll.so,Code/BF2/AI/AIDLL/AI/AIStrategicMap,b,no direct caller in image,0,9
 libaidll.so,Code/BF2/AI/AIDLL/AI/AIStrategicMap,b,unrated: indirect/event path,0,5
-libaidll.so,Code/BF2/AI/AIDLL/AI/AIUtils,a,console or debug,0,1
 libaidll.so,Code/BF2/AI/AIDLL/AI/AIUtils,a,excluded,1,1
 libaidll.so,Code/BF2/AI/AIDLL/AI/AIUtils,a,no direct caller in image,0,4
-libaidll.so,Code/BF2/AI/AIDLL/AI/AIUtils,b,load or map start,0,2
+libaidll.so,Code/BF2/AI/AIDLL/AI/AIUtils,a,unrated: indirect/event path,0,1
+libaidll.so,Code/BF2/AI/AIDLL/AI/AIUtils,b,load or map start,0,1
 libaidll.so,Code/BF2/AI/AIDLL/AI/AIUtils,b,no direct caller in image,0,5
-libaidll.so,Code/BF2/AI/AIDLL/AI/AIUtils,b,per event,0,1
-libaidll.so,Code/BF2/AI/AIDLL/AI/AIUtils,b,unrated: indirect/event path,0,7
+libaidll.so,Code/BF2/AI/AIDLL/AI/AIUtils,b,unrated: indirect/event path,0,9
 libaidll.so,Code/BF2/AI/AIDLL/AI/AIUtils/DebugRendering,a,console or debug,0,1
 libaidll.so,Code/BF2/AI/AIDLL/AI/AIUtils/DebugRendering,a,excluded,1,5
 libaidll.so,Code/BF2/AI/AIDLL/AI/AIUtils/DebugRendering,a,no direct caller in image,0,2
@@ -388,23 +387,23 @@ libaidll.so,Code/BF2/AI/AIDLL/AI/AIUtils/DebugRendering,a,per event,0,1
 libaidll.so,Code/BF2/AI/AIDLL/AI/AIUtils/DebugRendering,b,console or debug,0,7
 libaidll.so,Code/BF2/AI/AIDLL/AI/AIUtils/DebugRendering,b,no direct caller in image,0,2
 libaidll.so,Code/BF2/AI/AIDLL/AI/DrawPrimitives,a,excluded,1,1
-libaidll.so,Code/BF2/AI/AIDLL/AI/DrawPrimitives,a,load or map start,0,2
 libaidll.so,Code/BF2/AI/AIDLL/AI/DrawPrimitives,a,no direct caller in image,0,1
 libaidll.so,Code/BF2/AI/AIDLL/AI/DrawPrimitives,a,per event,0,2
-libaidll.so,Code/BF2/AI/AIDLL/AI/DrawPrimitives,b,console or debug,0,3
-libaidll.so,Code/BF2/AI/AIDLL/AI/DrawPrimitives,b,load or map start,0,1
+libaidll.so,Code/BF2/AI/AIDLL/AI/DrawPrimitives,a,unrated: indirect/event path,0,2
+libaidll.so,Code/BF2/AI/AIDLL/AI/DrawPrimitives,b,console or debug,0,2
 libaidll.so,Code/BF2/AI/AIDLL/AI/DrawPrimitives,b,no direct caller in image,0,3
+libaidll.so,Code/BF2/AI/AIDLL/AI/DrawPrimitives,b,unrated: indirect/event path,0,2
 libaidll.so,Code/BF2/AI/AIDLL/AI/Main,a,console or debug,0,8
 libaidll.so,Code/BF2/AI/AIDLL/AI/Main,a,excluded,1,10
-libaidll.so,Code/BF2/AI/AIDLL/AI/Main,a,load or map start,0,7
+libaidll.so,Code/BF2/AI/AIDLL/AI/Main,a,load or map start,0,6
 libaidll.so,Code/BF2/AI/AIDLL/AI/Main,a,no direct caller in image,0,101
 libaidll.so,Code/BF2/AI/AIDLL/AI/Main,a,per event,0,7
-libaidll.so,Code/BF2/AI/AIDLL/AI/Main,a,unrated: indirect/event path,0,20
+libaidll.so,Code/BF2/AI/AIDLL/AI/Main,a,unrated: indirect/event path,0,21
 libaidll.so,Code/BF2/AI/AIDLL/AI/Main,b,console or debug,0,8
 libaidll.so,Code/BF2/AI/AIDLL/AI/Main,b,load or map start,0,8
 libaidll.so,Code/BF2/AI/AIDLL/AI/Main,b,no direct caller in image,0,47
-libaidll.so,Code/BF2/AI/AIDLL/AI/Main,b,per event,0,10
-libaidll.so,Code/BF2/AI/AIDLL/AI/Main,b,unrated: indirect/event path,0,18
+libaidll.so,Code/BF2/AI/AIDLL/AI/Main,b,per event,0,9
+libaidll.so,Code/BF2/AI/AIDLL/AI/Main,b,unrated: indirect/event path,0,19
 libaidll.so,Code/BF2/AI/AIInterface/BFKnowledge,a,no direct caller in image,0,1
 libaidll.so,Code/BF2/AI/AIInterface/BFKnowledge,b,no direct caller in image,0,6
 libaidll.so,Code/BF2/AI/AIInterface/BFKnowledge,b,unrated: indirect/event path,0,1

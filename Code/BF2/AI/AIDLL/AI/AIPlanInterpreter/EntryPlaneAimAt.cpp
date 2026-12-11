@@ -236,12 +236,20 @@ bool EntryPlaneAimAt::execute(BotScript* script, Bot* bot, bool& ok, bool& done)
         vehiclecontrol::normalizeVec3(direction);
 #endif
     }
+#if DEDICATED && !defined(_MSC_VER)
+    const float dt = bf2x87::store(wide(static_cast<IBFTimer*>(CommonSingletonServer::m_iBFTimer)->getTimeIncrease()));
+#else
     const float dt = static_cast<float>(static_cast<IBFTimer*>(CommonSingletonServer::m_iBFTimer)->getTimeIncrease());
+#endif
     const Vec3& speed = mobile->getSpeed();
+#if DEDICATED && !defined(_MSC_VER)
+    const Vec3 acceleration=tick_arithmetic::acceleration(speed,aim->m_vecA8,dt);
+#else
     const float inverse = 1.0f / dt;
     const Vec3 acceleration = {(speed.x - aim->m_vecA8.x) * inverse,
                                (speed.y - aim->m_vecA8.y) * inverse,
                                (speed.z - aim->m_vecA8.z) * inverse};
+#endif
     (void)acceleration;
     aim->m_vecA8 = speed;
     Mat4 inverseOrigin = {{1.0f, 0.0f, 0.0f, 0.0f,
@@ -249,6 +257,11 @@ bool EntryPlaneAimAt::execute(BotScript* script, Bot* bot, bool& ok, bool& done)
                           0.0f, 0.0f, 1.0f, 0.0f,
                           0.0f, 0.0f, 0.0f, 1.0f}};
     inverseOrigin.setInverse(origin);
+#if DEDICATED && !defined(_MSC_VER)
+    const Vec3 localDirection=tick_arithmetic::transform(direction,inverseOrigin.m);
+    const Mat4& transform = info->getTransformation();
+    const Vec3 steeringDirection=tick_arithmetic::transform(localDirection,transform.m);
+#else
     const Vec3 localDirection = {
         direction.x * inverseOrigin.m[0] + direction.y * inverseOrigin.m[4] + direction.z * inverseOrigin.m[8],
         direction.x * inverseOrigin.m[1] + direction.y * inverseOrigin.m[5] + direction.z * inverseOrigin.m[9],
@@ -261,30 +274,39 @@ bool EntryPlaneAimAt::execute(BotScript* script, Bot* bot, bool& ok, bool& done)
     const auto clamp = [](float value) {
         return -1.0f > value ? -1.0f : (value > 1.0f ? 1.0f : value);
     };
+#endif
     if (aim->isAimVecValid())
     {
         const Mat4& weaponUp = weapon->getAbsoluteTransformation();
+#if DEDICATED && !defined(_MSC_VER)
+        const Vec3 upAxis={weaponUp.m[4],weaponUp.m[5],weaponUp.m[6]};
+        const float pitch=tick_arithmetic::aimError(firingDirection,upAxis);
+#else
         float dot = firingDirection.x * weaponUp.m[4] + firingDirection.y * weaponUp.m[5] + firingDirection.z * weaponUp.m[6];
         const float pitch =
-#if DEDICATED && !defined(_MSC_VER)
-bf2x87::store(bf2x87::sub(bf2x87::libAcosf(clamp(clamp(dot))), bf2x87::wide(1.5707964f)))
-#else
 std::acos(clamp(clamp(dot))) - 1.5707964f
-#endif
 ;
+#endif
         const Mat4& weaponRight = weapon->getAbsoluteTransformation();
+#if DEDICATED && !defined(_MSC_VER)
+        const Vec3 rightAxis={weaponRight.m[0],weaponRight.m[1],weaponRight.m[2]};
+        float yaw=tick_arithmetic::aimError(firingDirection,rightAxis);
+#else
         dot = firingDirection.x * weaponRight.m[0] + firingDirection.y * weaponRight.m[1] + firingDirection.z * weaponRight.m[2];
         float yaw =
-#if DEDICATED && !defined(_MSC_VER)
-bf2x87::store(bf2x87::sub(bf2x87::libAcosf(clamp(clamp(dot))), bf2x87::wide(1.5707964f)))
-#else
 std::acos(clamp(clamp(dot))) - 1.5707964f
-#endif
 ;
+#endif
         const Mat4& weaponForward = weapon->getAbsoluteTransformation();
+#if DEDICATED && !defined(_MSC_VER)
+        const Vec3 forwardAxis={weaponForward.m[8],weaponForward.m[9],weaponForward.m[10]};
+        if (wide(0)>tick_arithmetic::forward(firingDirection,forwardAxis))
+            yaw=bf2x87::store(wide(yaw<0 ? -3.1415927f : 3.1415927f)-wide(yaw));
+#else
         dot = firingDirection.x * weaponForward.m[8] + firingDirection.y * weaponForward.m[9] + firingDirection.z * weaponForward.m[10];
         if (dot < 0.0f)
             yaw = (yaw < 0.0f ? -3.1415927f : 3.1415927f) - yaw;
+#endif
         aim->m_floats1AC[1] = pitch;
         aim->m_floats1AC[0] = yaw;
     }

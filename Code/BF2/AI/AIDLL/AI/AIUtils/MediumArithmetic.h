@@ -26,7 +26,7 @@ inline float heading(const Vec2& delta,float distance,const Vec2& forward,float&
     const R first=wide(forward.x)*x;
     dot=bf2x87::store(wide(forward.y)*z+(storedDotProduct ? wide(bf2x87::store(first)) : first));
     const float argument=bf2x87::store(tick_arithmetic::clamp(tick_arithmetic::clamp(right)));
-    const R angle=bf2x87::libAcosf(argument)-wide(1.5707964f);
+    const R angle=bf2x87::libAcosf(argument)-wide(1.5707964f); // ELF 002BA929 / 002BB857 / 002BD7AC / 002BE5AD
     const float stored=bf2x87::store(angle);
     const R signInput=storedAngleSign ? wide(stored) : angle;
     return dot<0 ? bf2x87::store(wide(tick_arithmetic::sign(signInput))*wide(3.1415927f)-wide(stored)) : stored;
@@ -59,6 +59,23 @@ inline void advance(Vec3& position,Vec2 direction,float distance,float dt,float 
     position.z=bf2x87::store((wide(dt)*wide(direction.y))*wide(speed)+wide(position.z));
 }
 
+// ELF 002BF44B..002BF4E5 / 002BFA2F..002BFA55: component stores do not pop.
+inline void followSoldier(Vec3& position,Vec3& forward,const Vec3& origin,
+                          const Vec2& delta,float distance,double time,float speed)
+{
+    const R x=wide(delta.x)/wide(distance),z=wide(delta.y)/wide(distance);
+    forward={bf2x87::store(x),0,bf2x87::store(z)};
+    position.y=origin.y;
+    if (!(wide(time)*wide(speed)>wide(distance))) {
+        const float dt=bf2x87::store(wide(time));
+        position.x=bf2x87::store(wide(origin.x)+(x*wide(dt))*wide(speed));
+        position.z=bf2x87::store(wide(origin.z)+(wide(dt)*z)*wide(speed));
+    } else {
+        position.x=bf2x87::store(wide(origin.x)+wide(delta.x));
+        position.z=bf2x87::store(wide(origin.z)+wide(delta.y));
+    }
+}
+
 // ELF 002BAC22..002BAD02 / 002BAD02..002BADC7: cross products are stored without popping.
 inline Vec3 cross(const Vec3& a,const Vec3& b)
 {
@@ -67,10 +84,12 @@ inline Vec3 cross(const Vec3& a,const Vec3& b)
             bf2x87::store(wide(a.x)*wide(b.y)-wide(a.y)*wide(b.x))};
 }
 inline Vec3 crossNormal(const Vec3& a,const Vec3& b,bool storedZero,
-                        unsigned storedSquares=0,bool storedUnit=false)
+                        unsigned storedSquares=0,bool storedUnit=false,bool storedProducts=false)
 {
-    const R x=wide(a.y)*wide(b.z)-wide(a.z)*wide(b.y),
-            y=wide(a.z)*wide(b.x)-wide(a.x)*wide(b.z),
+    // ELF 002BCAD8 / 002BCB06: the lying-pose lane spills these two products.
+    const R firstX=wide(a.y)*wide(b.z), firstY=wide(a.z)*wide(b.x);
+    const R x=(storedProducts ? wide(bf2x87::store(firstX)) : firstX)-wide(a.z)*wide(b.y),
+            y=(storedProducts ? wide(bf2x87::store(firstY)) : firstY)-wide(a.x)*wide(b.z),
             z=wide(a.x)*wide(b.y)-wide(a.y)*wide(b.x);
     Vec3 result={bf2x87::store(x),bf2x87::store(y),bf2x87::store(z)};
     const R sx=storedSquares&1 ? wide(result.x) : x,

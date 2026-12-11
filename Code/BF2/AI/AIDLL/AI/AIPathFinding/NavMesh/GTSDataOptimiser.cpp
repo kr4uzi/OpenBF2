@@ -58,7 +58,7 @@ float normalAngle(const DoubleVec3& a, const DoubleVec3& b)
     else if (dot > 1.0f) dot = 1.0f;
     return
 #if DEDICATED && !defined(_MSC_VER)
-bf2x87::libAcosf
+bf2x87::libAcosf // ELF 002F675A / 002F78E9 / 002F7945 / 002F79A7
 #else
 std::acos
 #endif

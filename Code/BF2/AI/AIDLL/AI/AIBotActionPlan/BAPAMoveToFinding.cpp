@@ -137,7 +137,7 @@ int BAPAMoveToFinding::update(Vec2& point, bool& reached, bool& done, float)
             do {
                 const float s =
 #if DEDICATED && !defined(_MSC_VER)
-bf2x87::libSinfStored
+bf2x87::libSinfStored // ELF 001D9F7E
 #else
 std::sin
 #endif
@@ -146,7 +146,7 @@ std::sin
                 // ELF 001D9F94..001D9FFB: the cosine's scratch store does
                 // not pop it; the radius product and coordinate sum stay live.
                 using namespace bf2x87;
-                const Real c = libCosf(angle);
+                const Real c = libCosf(angle); // ELF 001D9F94
                 (void)store(c);
                 const Real r = add(wide(m_minDistance), wide(1));
                 Vec3 p = bapinline::vec3(store(add(mul(wide(s), r), wide(m_coordinate.x))),

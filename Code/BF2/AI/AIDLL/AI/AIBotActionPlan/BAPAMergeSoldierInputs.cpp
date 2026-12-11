@@ -12,6 +12,7 @@
 #include "../AIKnowledge/IPIUnit.h"
 #include "../AIKnowledge/Information.h"
 #include "../AIPlanInterpreter/MouseControl.h"
+#include "../AIUtils/MergeInputArithmetic.h"
 #include "../Main/IBotManager.h"
 #include "../../../AIInterface/BFKnowledge/AIPlayer.h"
 #include "../../../AIInterface/BFKnowledge/IAIObject.h"
@@ -70,7 +71,8 @@ bool BAPAMergeSoldierInputs::execute(Bot* bot, bool& ok, bool& done)
     io::PlayerInput* input = bot->getInput();
     SensingAgent* sensing = bot->getSensingAgent();
     const Vec2 move = sensing->getMoveDirection();
-    Information* self = bapinline::info(bot->getCurrentEquipment());   // not null-checked
+    InformationManager* registry=informationManager; // ELF 001D3F4F precedes the equipment callback.
+    Information* self = registry->getInformation(bot->getCurrentEquipment());   // not null-checked
     const Mat4& t = self->getTransformation();
     IPIControlInfo* controlInfo = self->getControlInfo();
     float pitchError = 0.0f;
@@ -89,28 +91,40 @@ bool BAPAMergeSoldierInputs::execute(Bot* bot, bool& ok, bool& done)
         right.y = 0.0f;
         vec3ToVec2XZ(*reinterpret_cast<const Vec3*>(&t.m[8]), forward);
         vec3ToVec2XZ(*reinterpret_cast<const Vec3*>(&t.m[0]), right);
+#if DEDICATED && !defined(_MSC_VER)
+        merge_input_arithmetic::normalize(forward,false);
+        merge_input_arithmetic::normalize(right,true);
+#else
         bapinline::normalize(forward);
         bapinline::normalize(right);
+#endif
         IAIObject* object = self->getAIObject();
         if (object) {
             world::IPhysicsNode* node = static_cast<world::IPhysicsNode*>(
                 world::object_detail::LayoutAccess::physicsNode(object->getObject()));
             if (node) {
+#if DEDICATED && !defined(_MSC_VER)
+                const float increase=bf2x87::store(bf2x87::wide(bapinline::timeIncrease())); // ELF 001D461C
+                const float step=bf2x87::store(bf2x87::wide(static_cast<float>(lookAheadFrames))*bf2x87::wide(increase));
+                const bf2x87::Real rate=bf2x87::wide(node->getRotationalSpeed().y)*bf2x87::wide(0.017453292f);
+#else
                 const float step = static_cast<float>(lookAheadFrames)
                                    * static_cast<float>(bapinline::timeIncrease());
                 const float rate = node->getRotationalSpeed().y * 0.017453292f;
+#endif
                 if (rate != 0.0f) {
                     // A 2D rotation by -angle (rows (c, -s), (s, c)) applied as v' = (c*x + s*y,
                     // -s*x + c*y) to both axes (0x1D48B8..0x1D4AA0).
-                    const float angle = rate * step;
 #if DEDICATED && !defined(_MSC_VER)
+                    const float angle=bf2x87::store(rate*bf2x87::wide(step)); // ELF 001D48B8..001D48DE
                     // ELF 001D48ED/001D4901/001D493F/001D4953: construct
                     // both rows with separate calls; FCHS precedes the first sine store.
-                    const float c = bf2x87::libCosfStored(angle);
-                    const float negativeSine = bf2x87::store(-bf2x87::libSinf(angle));
-                    const float s = bf2x87::libSinfStored(angle);
-                    const float secondCosine = bf2x87::libCosfStored(angle);
+                    const float c = bf2x87::libCosfStored(angle); // ELF 001D48ED
+                    const float negativeSine = bf2x87::store(-bf2x87::libSinf(angle)); // ELF 001D4901
+                    const float s = bf2x87::libSinfStored(angle); // ELF 001D493F
+                    const float secondCosine = bf2x87::libCosfStored(angle); // ELF 001D4953
 #else
+                    const float angle = rate * step;
                     const float c =
 std::cos
 (angle);
@@ -118,28 +132,32 @@ std::cos
 std::sin
 (angle);
 #endif
+#if DEDICATED && !defined(_MSC_VER)
+                    merge_input_arithmetic::rotate(forward,c,s,negativeSine,secondCosine);
+                    merge_input_arithmetic::rotate(right,c,s,negativeSine,secondCosine);
+#else
                     const Vec2 f = forward;
                     forward.x = c * f.x + s * f.y;
-#if DEDICATED && !defined(_MSC_VER)
-                    forward.y = f.x * negativeSine + f.y * secondCosine;
-#else
                     forward.y = f.x * -s + f.y * c;
-#endif
                     const Vec2 r = right;
-#if DEDICATED && !defined(_MSC_VER)
-                    right.y = negativeSine * r.x + secondCosine * r.y;
-#else
                     right.y = -s * r.x + c * r.y;
-#endif
                     right.x = s * r.y + c * r.x;
+#endif
                 }
             }
         }
         const float throttle = bapinline::mappedInput(input, io::PIThrottle);
+#if DEDICATED && !defined(_MSC_VER)
+        const float f=merge_input_arithmetic::control(forward,move,throttle);
+        const float r=merge_input_arithmetic::control(right,move,throttle);
+        input->setInput(io::PIThrottle,f);
+        input->setInput(io::PIYaw,r);
+#else
         const float f = signedSqrtClamped(forward.x * move.x + forward.y * move.y);
         const float r = signedSqrtClamped(right.x * move.x + move.y * right.y);
         input->setInput(io::PIThrottle, f * std::fabs(throttle));
         input->setInput(io::PIYaw, std::fabs(throttle) * r);
+#endif
         lastInput = io::PISprint;
         lastValue = 0.0f;
     } else {
@@ -164,14 +182,22 @@ std::sin
                 humanVehicle = focusInfo->getAIObject() && !IBotManager::instance->getBot(focusInfo->getAIObject())
                                && focusInfo->getUnit() && focusInfo->getUnit()->isOccupied();
             }
+#if DEDICATED && !defined(_MSC_VER)
+            focusDistSqr=merge_input_arithmetic::focusDistance(pos,focus);
+#else
             const float dx = pos.x - focus.x;
             const float dz = pos.z - focus.z;
             focusDistSqr = dx * dx + 0.0f + dz * dz;
+#endif
         }
         const bool close = bot->getSensingAgent()->getSprintFocusTarget() != 0xFFFFFFFFu && focusDistSqr < 9.0f
                            && humanVehicle;
         const float limit = close ? 1.0f : 16.0f;
+#if DEDICATED && !defined(_MSC_VER)
+        if (!(limit>focusDistSqr) || close || !(std::fabs(yawError)>0.08726646f)) {
+#else
         if (limit <= focusDistSqr || close || std::fabs(yawError) <= 0.08726646f) {
+#endif
             if ((std::fabs(yawError) < 0.6981317f || close) && limit < focusDistSqr) {
                 if (sprint)
                     input->setInput(io::PISprint, 1.0f);

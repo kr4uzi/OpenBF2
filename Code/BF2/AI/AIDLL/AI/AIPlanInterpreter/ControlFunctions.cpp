@@ -51,7 +51,7 @@ inline float signOf(float v)
 inline float clampUnit(float v)
 {
 #if !defined(_MSC_VER)
-    return static_cast<float>(control_arithmetic::clamp(bf2x87::wide(v)));
+    return bf2x87::store(control_arithmetic::clamp(bf2x87::wide(v)));
 #else
     if (!(-1.0f <= v))
         return -1.0f;
@@ -164,8 +164,8 @@ int getIntersection(const Vec2& boxMin, const Vec2& boxMax, const Vec2& normal, 
     if (py < y0) return 0;
     const float y1 = boxMax.y;
     if (y1 < py) return 0;
-    const float dx = static_cast<float>(bf2x87::wide(x1) - bf2x87::wide(x0));
-    const float dy = static_cast<float>(bf2x87::wide(y1) - bf2x87::wide(y0));
+    const float dx = bf2x87::store(bf2x87::wide(x1) - bf2x87::wide(x0));
+    const float dy = bf2x87::store(bf2x87::wide(y1) - bf2x87::wide(y0));
     if (dx == 0.0f || dy == 0.0f) { out.x = px; out.y = py; return 1; }
     const float ny = normal.y, nx = normal.x;
     return control_arithmetic::intersectionLine(x0, y0, x1, y1, nx, ny, px, py, dx, dy, out.x, out.y);
@@ -720,7 +720,7 @@ void simpleReg(float target, float current, float, float& control)
 {
 #if !defined(_MSC_VER)
     const bf2x87::Real diff = bf2x87::wide(target) - bf2x87::wide(current);
-    control = static_cast<float>(control_arithmetic::clamp(diff));
+    control = bf2x87::store(control_arithmetic::clamp(diff));
 #else
     const float diff = target - current;
     if (-1.0f > diff)

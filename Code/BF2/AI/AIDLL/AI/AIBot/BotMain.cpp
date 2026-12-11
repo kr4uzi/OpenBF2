@@ -11,6 +11,7 @@
 #include "BotOrder.h"
 #include "BotCallBack.h"
 #include "../AIUtils/DecisionArithmetic.h"
+#include "../AIUtils/PlanCompletionArithmetic.h"
 
 #include "../Main/AIDllFrontier.h"
 #include "../Main/AIMain.h"
@@ -452,7 +453,7 @@ void BotMain::calculateMods()
             modifier = (bf2x87::wide(m_currentOrders[i]) * bf2x87::wide(m_basicWeights[i])) * bf2x87::wide(maBasicWeights[i]);
         else
             modifier = bf2x87::wide(maBasicWeights[i]) * bf2x87::wide(m_basicWeights[i]);
-        m_behaviourUrgencies[i] = static_cast<float>(modifier * bf2x87::wide(m_ptr72[i]));
+        m_behaviourUrgencies[i] = bf2x87::store(modifier * bf2x87::wide(m_ptr72[i])); // ELF 0018A313
 #else
         if (m_takingOrders)
             m_behaviourUrgencies[i] = m_currentOrders[i] * m_basicWeights[i] * maBasicWeights[i] * m_ptr72[i];
@@ -489,17 +490,21 @@ void BotMain::prePlanExecution()
 
 // ELF 0x189220 (413 bytes). Soldiers only (equipment type flag 0x200000; no null guard on the
 // information). One second after friends were last in the line of fire the avoid side is
-// cleared; otherwise the bot strafes (PIYaw +-1) towards the avoid side while the navigation
-// reports more than 0.5 of space there (+292 / +296), or switches the side when only the other
-// side has space.
+// cleared (also for an unordered elapsed time); otherwise the bot strafes (PIYaw +-1) towards
+// the avoid side while navigation reports more than 0.5 of space there (+292 / +296), or
+// switches the side when only the other side has space.
 void BotMain::postPlanExecution()
 {
     Information* const equipment = informationManager->getInformation(getCurrentEquipment());
     if (!equipment->isOfType(ITSoldier))
         return;
     const double now = static_cast<const IBFTimer*>(CommonSingletonServer::m_iBFTimer)->getGameTime();
+#if DEDICATED && !defined(_MSC_VER)
+    if (!plan_completion_arithmetic::friendsInLineRecent(now,getFriendsInLineOfFireTime()))
+#else
     const double sinceFriendsInLine = now - getFriendsInLineOfFireTime();
     if (sinceFriendsInLine >= 1.0)
+#endif
     {
         setAvoidSide(0);
         return;
@@ -732,7 +737,11 @@ int BotMain::decisionMaking(const double& slice)
     }
 
     const IBFTimer* const timer = static_cast<const IBFTimer*>(CommonSingletonServer::m_iBFTimer);
+#if DEDICATED && !defined(_MSC_VER)
+    const double start = bf2x87::storeDouble(timer->getUpdateTime()); // ELF 001895D7
+#else
     const double start = timer->getUpdateTime();
+#endif
     if (m_vehicleChanged)
     {
         m_planInvalid = true;
@@ -778,7 +787,11 @@ int BotMain::decisionMaking(const double& slice)
                 if (0.0f < urgency)
                 {
                     ++count;
+#if DEDICATED && !defined(_MSC_VER)
+                    behaviour->calculateUrgency(this, true, bf2x87::store(urgency)); // ELF 00189B90
+#else
                     behaviour->calculateUrgency(this, true, urgency);
+#endif
                 }
                 queue.erase(queue.begin());
                 refreshed.push_back(index);
@@ -820,7 +833,13 @@ int BotMain::decisionMaking(const double& slice)
                     urgency = m_behaviourUrgencies[index];
                 }
                 if (0.0f < urgency)
+                {
+#if DEDICATED && !defined(_MSC_VER)
+                    behaviour->calculateUrgency(this, false, bf2x87::store(urgency)); // ELF 0018996D
+#else
                     behaviour->calculateUrgency(this, false, urgency);
+#endif
+                }
                 ++it;
             }
             std::list<unsigned short>& previous = m_behaviourQueues[i - 1];

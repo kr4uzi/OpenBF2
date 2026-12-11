@@ -128,7 +128,13 @@ void AIPlayer::setPlayer(world::IPlayer* player)
     m_player = player;
 
     if (m_player)
+#if DEDICATED && !defined(_MSC_VER)
+        // ELF 083FC370 reloads the factory after the removal callback.
+        static_cast<IAIPlayerFactory*>(CommonSingletonServer::m_iaiPlayerFactory)
+            ->setIdToPlayerMapping(this);
+#else
         factory->setIdToPlayerMapping(this);
+#endif
 
     if (m_player && m_viewDistance == 0.0f)
         m_viewDistance = m_player->getViewDistance();
@@ -338,8 +344,8 @@ bf2x87::AIExtendedReturn AIPlayer::getFieldOfViewModifier()
         const float standard = 0.6f;
 #if DEDICATED && !defined(_MSC_VER)
         // ELF 083FC928..083FC94A: cosine spills, sine and both divides do not.
-        const float cosine = bf2x87::libCosfStored(standard);
-        const bf2x87::Real sine = bf2x87::libSinf(standard);
+        const float cosine = bf2x87::libCosfStored(standard); // bf2 083FC928
+        const bf2x87::Real sine = bf2x87::libSinf(standard); // bf2 083FC933
         s_initialised = true;
         s_standardCotangent = bf2x87::store(bf2x87::div(bf2x87::wide(1),
             bf2x87::div(bf2x87::wide(cosine), sine)));
@@ -351,9 +357,9 @@ bf2x87::AIExtendedReturn AIPlayer::getFieldOfViewModifier()
     const float half = m_player->getFov() * 0.5f;
 #if DEDICATED && !defined(_MSC_VER)
     // ELF 083FC8F8..083FC91F: cosine spills; quotient and scale stay live to RET.
-    const float cosine = bf2x87::libCosfStored(half);
+    const float cosine = bf2x87::libCosfStored(half); // bf2 083FC8F8
     return bf2x87::mul(bf2x87::div(bf2x87::wide(cosine),
-        bf2x87::libSinf(half)), bf2x87::wide(s_standardCotangent));
+        bf2x87::libSinf(half)), bf2x87::wide(s_standardCotangent)); // bf2 083FC908
 #else
     return (cosf(half) / sinf(half)) * s_standardCotangent;
 #endif

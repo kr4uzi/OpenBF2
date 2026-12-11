@@ -7,6 +7,8 @@
 #include "../../../../Platform/X87Compat.h"
 
 #include "MouseControl.h"
+#include "../AIUtils/LibraryArgumentArithmetic.h"
+#include "../AIUtils/MouseArithmetic.h"
 
 #include <cmath>
 
@@ -78,20 +80,26 @@ void mouseControlLookAtDirection(Bot* bot, const Vec3& dir, const Mat4& camera, 
     const float x = dir.x;
     const float y = dir.y;
     const float z = dir.z;
+#if DEDICATED && !defined(_MSC_VER)
+    const float upCos = library_argument_arithmetic::clampedDotArgument(dir, {camera.m[4], camera.m[5], camera.m[6]});
+    const float rightCos = library_argument_arithmetic::clampedDotArgument(dir, {camera.m[0], camera.m[1], camera.m[2]});
+    const float forwardCos = library_argument_arithmetic::clampedDotArgument(dir, {camera.m[8], camera.m[9], camera.m[10]});
+#else
     const float upCos = clampUnit(camera.m[6] * z + camera.m[5] * y + camera.m[4] * x);
     const float rightCos = clampUnit(camera.m[2] * z + camera.m[1] * y + camera.m[0] * x);
     const float forwardCos = clampUnit(z * camera.m[10] + camera.m[8] * x + y * camera.m[9]);
+#endif
 
 #if DEDICATED && !defined(_MSC_VER)
     // ELF 002CCFFF..002CD018 / 002CD06E..002CD099: the first angle
     // is negated live; the yaw scratch store does not pop the second angle.
     using namespace bf2x87;
-    pitchError = store(-sub(libAcosf(clampUnit(upCos)), wide(1.57079637f)));
-    const Real rightAngle = libAcosf(clampUnit(rightCos));
+    pitchError = store(-sub(libAcosf(upCos), wide(1.57079637f))); // ELF 002CCFFF
+    const Real rightAngle = libAcosf(rightCos); // ELF 002CD06E
     yawError = store(rightAngle);
-    if (forwardCos < 0.0f)
+    if (!(forwardCos >= 0.0f)) // 002CD08B: JB includes unordered.
     {
-        if (rightCos < 0.0f)
+        if (!(rightCos >= 0.0f)) // 002CD9DA: JB includes unordered.
             yawError = store(sub(wide(4.71238899f), rightAngle));
         else
             yawError = store(-add(rightAngle, wide(1.57079637f)));
@@ -131,8 +139,13 @@ std::acos
     if (info == 0 || !info->isOfType(ITSoldier))
     {
         static float maxXInputNew = 1.0f;        // ELF 0x4BDD10
+#if DEDICATED && !defined(_MSC_VER)
+        maxY = mouse_arithmetic::skillLimit(maxYInputNew, skill);
+        maxX = mouse_arithmetic::skillLimit(maxXInputNew, skill);
+#else
         maxY = (4.0f - maxYInputNew) * skill + maxYInputNew;
         maxX = (4.0f - maxXInputNew) * skill + maxXInputNew;
+#endif
     }
     else if (bot->getFiringTarget() == static_cast<unsigned int>(-1)
              && infantry_detail::inputValue(input, io::PIThrottle) == 0.0f
@@ -151,9 +164,30 @@ std::acos
     else
     {
         static float maxXInputNew = 1.0f;        // ELF 0x4BDD0C
+#if DEDICATED && !defined(_MSC_VER)
+        maxX = mouse_arithmetic::skillLimit(maxXInputNew, skill);
+#else
         maxX = (4.0f - maxXInputNew) * skill + maxXInputNew;
+#endif
     }
 
+#if DEDICATED && !defined(_MSC_VER)
+    Real vertical = add(mouse_arithmetic::response(pitchError, lastPitchError, proportional,
+        derivative, angleSpeed, targetPitchSpeed), mouse_arithmetic::pitchBias(pitchBias, tweak));
+    if (useAllowedDeviation && quietGreater(wide(allowedDeviation), bf2x87::abs(wide(pitchError))))
+        vertical = wide(0);
+    else vertical = mouse_arithmetic::saturate(vertical);
+    vertical = mul(mul(vertical, wide(.5f)), sub(wide(1), mul(wide(skill), wide(.5f))));
+    const float verticalInput = mouse_arithmetic::bounded(vertical, minInput, maxY);
+    input->setInput(controlInfo->getLookVerticalControl(), verticalInput);
+    Real horizontal = mouse_arithmetic::response(yawError, lastYawError, horizontalP,
+        derivative, angleSpeed, targetYawSpeed);
+    if (useAllowedDeviation && quietGreater(wide(allowedDeviation), bf2x87::abs(wide(yawError))))
+        horizontal = wide(0);
+    else horizontal = mouse_arithmetic::saturate(horizontal);
+    const float horizontalInput = mouse_arithmetic::bounded(horizontal, minInput, maxX);
+    input->setInput(controlInfo->getLookHorizontalControl(), horizontalInput);
+#else
     // vertical
     float feedForward = angleSpeed * targetPitchSpeed;
     if (signOf(pitchError) == speedSign(targetPitchSpeed))
@@ -211,6 +245,7 @@ std::acos
             horizontalInput = maxX;
     }
     input->setInput(controlInfo->getLookHorizontalControl(), horizontalInput);
+#endif
 }
 
 } // namespace ai

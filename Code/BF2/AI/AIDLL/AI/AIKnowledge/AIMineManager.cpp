@@ -344,9 +344,16 @@ unsigned int AIMineManager::findSeedPolygonForAPMine(MineInfo& info)
         const float distance = static_cast<float>(step);
 
         Vec3 probe;
+#if DEDICATED && !defined(_MSC_VER)
+        // ELF 002E0525..002E055D: non-popping product stores precede live translation sums.
+        probe.x=bf2x87::store(bf2x87::wide(info.m_transform.m[8])*bf2x87::wide(distance)+bf2x87::wide(info.m_transform.m[12]));
+        probe.y=bf2x87::store(bf2x87::wide(distance)*bf2x87::wide(info.m_transform.m[9])+bf2x87::wide(info.m_transform.m[13]));
+        probe.z=bf2x87::store(bf2x87::wide(distance)*bf2x87::wide(info.m_transform.m[10])+bf2x87::wide(info.m_transform.m[14]));
+#else
         probe.x = info.m_transform.m[8]  * distance + info.m_transform.m[12];
         probe.y = info.m_transform.m[9]  * distance + info.m_transform.m[13];
         probe.z = info.m_transform.m[10] * distance + info.m_transform.m[14];
+#endif
 
         IAIPathfinding::instance->getPolygon(probe, info.m_mineType, seed, info.m_quadTree, 1);
 
@@ -381,10 +388,10 @@ unsigned int AIMineManager::findSeedPolygonForATMine(MineInfo& info)
         // The cosine direction and distance products have non-popping scratch
         // stores before the final coordinate sums at 002E07ED..002E080B.
         using namespace bf2x87;
-        const Real sine = libSinf(angle);
+        const Real sine = libSinf(angle); // ELF 002E0738
         const float sx = store(mul(wide(1), sine));
         const float syz = store(mul(sine, wide(0)));
-        const Real cosine = libCosf(angle);
+        const Real cosine = libCosf(angle); // ELF 002E0776
         const Real zeroCosine = mul(wide(0), cosine);
         const Real dirX = add(wide(sx), zeroCosine);
         const Real dirY = add(zeroCosine, wide(syz));
@@ -503,7 +510,7 @@ void AIMineManager::minePlaced(MineType type, unsigned int id, const Mat4& trans
         const float radians = 0.017453292f * angle;
         const float s =
 #if DEDICATED && !defined(_MSC_VER)
-bf2x87::libSinfStored
+bf2x87::libSinfStored // ELF 002DFF42
 #else
 sinf
 #endif
@@ -512,7 +519,7 @@ sinf
         // ELF 002DFF58..002E00E5: only the cosine's Y product spills
         // before the corner sums. The second X product is evaluated again.
         using namespace bf2x87;
-        const Real c = libCosf(radians);
+        const Real c = libCosf(radians); // ELF 002DFF58
         const float cy = store(mul(wide(transform.m[9]), c));
         const Real cx = mul(wide(transform.m[8]), c);
         const Real sx = mul(wide(transform.m[0]), wide(s));

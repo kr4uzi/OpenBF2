@@ -6,6 +6,7 @@
 
 #include <cstdlib>
 #include "BotManager.h"
+#include "../AIUtils/SquadTickArithmetic.h"
 
 
 #include <sstream>
@@ -73,8 +74,8 @@ void BotManager::action(const double& budget)
 #if DEDICATED && !defined(_MSC_VER)
     // ELF 003DD603..003DD61E: plan allocation precedes narrowing of the live share.
     const bf2x87::Real liveShare = bf2x87::wide(deadline) - bf2x87::wide(timer->getUpdateTime());
-    const double share = static_cast<double>(liveShare);
-    const double planSlice = static_cast<double>(liveShare * bf2x87::wide(0.6));
+    const double share = bf2x87::storeDouble(liveShare);
+    const double planSlice = bf2x87::storeDouble(liveShare * bf2x87::wide(0.6));
 #else
     const double share = deadline - timer->getUpdateTime();
     const double planSlice = share * 0.6;
@@ -94,7 +95,7 @@ void BotManager::action(const double& budget)
         {
 #if DEDICATED && !defined(_MSC_VER)
             const bf2x87::Real allocation = bf2x87::wide(share) * bf2x87::wide(0.2);
-            const double slice = static_cast<double>(allocation > bf2x87::wide(remaining) ? bf2x87::wide(remaining) : allocation);
+            const double slice = bf2x87::storeDouble(allocation > bf2x87::wide(remaining) ? bf2x87::wide(remaining) : allocation);
 #else
             double slice = share * 0.2;
             if (slice > remaining)
@@ -107,7 +108,7 @@ void BotManager::action(const double& budget)
         {
 #if DEDICATED && !defined(_MSC_VER)
             const bf2x87::Real allocation = bf2x87::wide(share) * bf2x87::wide(0.3);
-            const double slice = static_cast<double>(allocation > bf2x87::wide(remaining) ? bf2x87::wide(remaining) : allocation);
+            const double slice = bf2x87::storeDouble(allocation > bf2x87::wide(remaining) ? bf2x87::wide(remaining) : allocation);
 #else
             double slice = share * 0.3;
             if (slice > remaining)
@@ -120,7 +121,7 @@ void BotManager::action(const double& budget)
         {
 #if DEDICATED && !defined(_MSC_VER)
             const bf2x87::Real allocation = bf2x87::wide(share) * bf2x87::wide(0.025);
-            const double slice = static_cast<double>(allocation > bf2x87::wide(remaining) ? bf2x87::wide(remaining) : allocation);
+            const double slice = bf2x87::storeDouble(allocation > bf2x87::wide(remaining) ? bf2x87::wide(remaining) : allocation);
 #else
             double slice = share * 0.025;
             if (slice > remaining)
@@ -133,7 +134,7 @@ void BotManager::action(const double& budget)
         {
 #if DEDICATED && !defined(_MSC_VER)
             const bf2x87::Real allocation = bf2x87::wide(share) * bf2x87::wide(0.15);
-            const double slice = static_cast<double>(allocation > bf2x87::wide(remaining) ? bf2x87::wide(remaining) : allocation);
+            const double slice = bf2x87::storeDouble(allocation > bf2x87::wide(remaining) ? bf2x87::wide(remaining) : allocation);
 #else
             double slice = share * 0.15;
             if (slice > remaining)
@@ -310,7 +311,11 @@ void BotManager::actionExecutePlan(const double& slice)
         info->m_double24 += timer->getTimeIncrease();
         const UpdateTimeScalar liveTime = timer->getUpdateTime();
         const bool inBudget = deadline > liveTime;
+#if DEDICATED && !defined(_MSC_VER)
+        double time = bf2x87::storeDouble(liveTime); // ELF 003DDE0F, after the live deadline compare.
+#else
         double time = static_cast<double>(liveTime);
+#endif
         if (inBudget)
         {
             const double noSlice = 0.0;
@@ -319,8 +324,8 @@ void BotManager::actionExecutePlan(const double& slice)
 #if DEDICATED && !defined(_MSC_VER)
             // ELF 003DE073 is non-popping before the runtime accumulation.
             const bf2x87::Real elapsed = bf2x87::wide(timer->getUpdateTime()) - bf2x87::wide(time);
-            time = static_cast<double>(elapsed);
-            info->m_double48 = static_cast<double>(elapsed + bf2x87::wide(info->m_double48));
+            time = bf2x87::storeDouble(elapsed);
+            info->m_double48 = bf2x87::storeDouble(elapsed + bf2x87::wide(info->m_double48));
 #else
             time = timer->getUpdateTime() - time;
             info->m_double48 += time;
@@ -501,7 +506,7 @@ void BotManager::actionPathfinding(const double& slice)
     const double deadline = now + slice;
 #if DEDICATED && !defined(_MSC_VER)
     // ELF 003DF825..003DF83B retains the same clock value for both deadlines.
-    const double botDeadline = static_cast<double>(bf2x87::wide(slice) * bf2x87::wide(0.1) + bf2x87::wide(now));
+    const double botDeadline = bf2x87::storeDouble(bf2x87::wide(slice) * bf2x87::wide(0.1) + bf2x87::wide(now));
 #else
     const double botDeadline = now + slice * 0.1;
 #endif
@@ -532,7 +537,11 @@ void BotManager::actionPathfinding(const double& slice)
         m_pathfindingCursor = (m_pathfindingCursor + 1) % size;
     }
 
+#if DEDICATED && !defined(_MSC_VER)
+    IAIPathfinding::instance->updatePathfinding(squad_tick_arithmetic::searchSlice(deadline,botDeadline));
+#else
     IAIPathfinding::instance->updatePathfinding((deadline - botDeadline) * 0.9);
+#endif
 
     for (unsigned int i = 0; i < size; ++i)
     {
@@ -845,8 +854,8 @@ void BotManager::setSensingQuotient(unsigned a, unsigned b)
 #if DEDICATED && !defined(_MSC_VER)
         // ELF 003DAE8D: FSTL does not narrow the quotient used by FSUBRS.
         const bf2x87::Real quotient = bf2x87::wide(a) / bf2x87::wide(a + b);
-        m_sensingQuotient = static_cast<double>(quotient);
-        m_sensingQuotientInverse = static_cast<double>(bf2x87::wide(1.0f) - quotient);
+        m_sensingQuotient = bf2x87::storeDouble(quotient);
+        m_sensingQuotientInverse = bf2x87::storeDouble(bf2x87::wide(1.0f) - quotient);
 #else
         const double quotient = static_cast<double>(a) / static_cast<double>(a + b);
         m_sensingQuotient        = quotient;
@@ -865,8 +874,8 @@ void BotManager::setSystemQuotient(unsigned a, unsigned b, unsigned c)
     {
 #if DEDICATED && !defined(_MSC_VER)
         // ELF 003DAEDA..003DAEFE: each quotient narrows at its own double store.
-        m_systemDecisionMakingQuotient = static_cast<double>(bf2x87::wide(a) / bf2x87::wide(total));
-        m_systemQuotient2 = static_cast<double>(bf2x87::wide(b) / bf2x87::wide(total));
+        m_systemDecisionMakingQuotient = bf2x87::storeDouble(bf2x87::wide(a) / bf2x87::wide(total));
+        m_systemQuotient2 = bf2x87::storeDouble(bf2x87::wide(b) / bf2x87::wide(total));
 #else
         m_systemDecisionMakingQuotient = static_cast<double>(a) / static_cast<double>(total);
         m_systemQuotient2              = static_cast<double>(b) / static_cast<double>(total);
@@ -1500,17 +1509,18 @@ void BotManager::writeBotPlans()
             continue;
         Information* const information = informationManager->getInformation(bot->getCurrentEquipment());
         std::ostringstream out;
-        out << "/*******************************************************/" << std::endl;
+        // [CHOSEN, not recovered] Diagnostic prose uses project wording.
+        out << "// Bot plan snapshot" << std::endl;
         const std::string& name = bot->getPlayer()->getName();
-        out << "/* Name: " << name << std::endl;
+        out << "// Player = " << name << std::endl;
         // shipped defect: a missing information record is dereferenced, and a null plan is not checked.
         const std::string& equipment = information->getAIObject()->getObject()->getTemplate()->getName();
-        out << "/* Equipment: " << equipment << "    Pos: ";
+        out << "// Vehicle = " << equipment << "; location = ";
         const Vec3& position = information->getPosition();
         out << position.x << '/';
         out << position.y << '/';
-        out << position.z << "  */" << std::endl;
-        out << "/*******************************************************/" << std::endl;
+        out << position.z << std::endl;
+        out << "// Plan follows" << std::endl;
         out << *static_cast<BAPStatement*>(plan) << std::endl;
         const std::string lengthSource = out.str();
         const std::string text = out.str();

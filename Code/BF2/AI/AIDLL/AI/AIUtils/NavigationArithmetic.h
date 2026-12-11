@@ -8,6 +8,20 @@ namespace dice { namespace hfe { namespace ai { namespace navigation_arithmetic 
 using bf2x87::wide;
 using R = bf2x87::Real;
 
+// [INFERRED] helper placement. ELF 0019DAC9..0019DADD: FCMOVBE also selects one for unordered.
+inline float hearingSpeedRatio(float magnitude, R maximum)
+{
+    const R ratio=wide(magnitude)/maximum;
+    return bf2x87::store(ratio>wide(1) ? ratio : wide(1));
+}
+
+// ELF 001942D9..001942ED: compare the live speed product; unordered selects three.
+inline float lookAheadRange(R speed,float timeStep)
+{
+    const R range=speed*wide(timeStep);
+    return bf2x87::store(range>wide(3) ? range : wide(3));
+}
+
 // ELF 00191E68..00191E96 and 00191FC3..00191FEF: non-popping difference stores.
 inline R distanceSquared(float ax, float ay, float az, const Vec3& b)
 {
@@ -103,7 +117,7 @@ inline bool arrived(float x, float y, float z, float px, float py, float pz,
                     bool soldier, float soldierDistance, float arriveDistance,
                     bool last, float radius)
 {
-    const float height = static_cast<float>(wide(y) - wide(py));
+    const float height = bf2x87::store(wide(y) - wide(py)); // ELF 00194A87
     if (std::fabs(height) > 3.0f) return false;
     R limit = wide(soldierDistance);
     if (!soldier) {

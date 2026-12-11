@@ -75,10 +75,10 @@ bool BAPAAimAt::hasDefault()
 }
 
 // ELF 0x1CD9E0: mean of the ten ring entries (x87 sum, then * 0.1).
-float BAPAAimAt::getAveragePitchAngle()
+CoordinateScalar BAPAAimAt::getAveragePitchAngle()
 {
 #if DEDICATED && !defined(_MSC_VER)
-    return static_cast<float>(navigation_arithmetic::averagePitch(m_pitchErrors));
+    return navigation_arithmetic::averagePitch(m_pitchErrors);
 #else
     double sum = 0.0;
     for (int i = 0; i < 10; ++i)

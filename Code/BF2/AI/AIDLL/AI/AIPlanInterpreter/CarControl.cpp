@@ -43,7 +43,7 @@ using namespace vehiclecontrol;
 // rotationalSpeedCompensationFallOff 30, rotationalSpeedCompensationScale 1,
 // maxRotationalSpeedCompensation 10) have no reader in the image and are not defined here.
 
-// ELF 0x2AAF40 (listing; Ghidra cross-check). Turns and throttles a car from the outputs of
+// ELF 0x2AAF40. Turns and throttles a car from the outputs of
 // actionStatusDecision: `mode` (0 = turn on the spot towards `angle`, -1 = the same reversed by pi,
 // else drive with `mode` as the speed sign), `angle` (the signed angle to the goal, negated while
 // driving with mode != reference and faster than 1 m/s), `reference` and `limit` (the largest
@@ -86,8 +86,8 @@ int CarControl::controlTowardsDirection(Information* info, IPIControlInfo* contr
     {
 #if DEDICATED && !defined(_MSC_VER)
         const auto inverse = bf2x87::wide(1) / bf2x87::wide(velocityLength);
-        heading.x = static_cast<float>(bf2x87::wide(velocity.x) * inverse);
-        heading.y = static_cast<float>(inverse * bf2x87::wide(velocity.y));
+        heading.x = bf2x87::store(bf2x87::wide(velocity.x) * inverse);
+        heading.y = bf2x87::store(inverse * bf2x87::wide(velocity.y));
 #else
         const float inverse = 1.0f / velocityLength;
         heading.x = velocity.x * inverse;
@@ -241,7 +241,7 @@ int CarControl::resetControls(Bot*, io::PlayerInput* input, bool move, bool look
     return 1;
 }
 
-// ELF 0x2AB970 (listing block by block; Ghidra cross-check). The car's move-to state machine.
+// ELF 0x2AB970. The car's move-to state machine.
 // Measures the free space around the vehicle with eight IAIPathfinding traces from its last valid
 // position (forward, the two front diagonals of the bounding box and the same backwards, each
 // diagonal/backward trace shortened by the obstacles the navigation holds, then right and left),
@@ -319,8 +319,13 @@ int CarControl::actionStatusDecision(Bot* bot, Information* info, const Vec2& di
     // ELF 002ABBEB..002ABBFD tests the live result before its float store.
     const CoordinateScalar liveAngle = getSignedDiffAngleToDirWithNormal(forward, normal, desired);
     const bool angleNegative = 0.0f > liveAngle;
+#if DEDICATED && !defined(_MSC_VER)
+    angle = bf2x87::store(liveAngle); // ELF 002ABBF5, after the live sign test.
+    const float speedMagnitude = bf2x87::store(mobile->getSpeedMagnitude()); // ELF 002ABC12
+#else
     angle = liveAngle;
     const float speedMagnitude = mobile->getSpeedMagnitude();
+#endif
     const Vec3& velocity = mobile->getSpeed();
     const Vec3 facing = info->getFaceing();
 #if DEDICATED && !defined(_MSC_VER)
@@ -394,33 +399,53 @@ int CarControl::actionStatusDecision(Bot* bot, Information* info, const Vec2& di
     Vec3 target = alongFrom(origin, ahead, traceLength);
     pathfinding->trace(navigation, true, target, hit, polygon, equipmentType, -1, 0.0f, 6, 0);
     if (!isZeroVec3(hit))
+#if DEDICATED && !defined(_MSC_VER)
+        front = bf2x87::store(distanceVec3(hit, origin)); // ELF 002AC2B0
+#else
         front = static_cast<float>(distanceVec3(hit, origin));
+#endif
     const float firstFront = front;
     target = alongFrom(origin, frontLeft, traceLength);
     pathfinding->trace(navigation, true, target, hit, polygon, equipmentType, -1, 0.0f, 6, &traceStatus);
     if (traceStatus != 4 && !isZeroVec3(hit))
     {
         const auto d = distanceVec3(hit, origin);
+#if DEDICATED && !defined(_MSC_VER)
+        front = bf2x87::store((d > firstFront) ? wide(firstFront) : d); // ELF 002AC4E4
+#else
         front = static_cast<float>((d > firstFront) ? firstFront : d);
+#endif
     }
     target = alongFrom(origin, frontRight, traceLength);
     pathfinding->trace(navigation, true, target, hit, polygon, equipmentType, -1, 0.0f, 6, &traceStatus);
     if (traceStatus != 4 && !isZeroVec3(hit))
     {
         const auto d = distanceVec3(hit, origin);
+#if DEDICATED && !defined(_MSC_VER)
+        front = bf2x87::store((d > front) ? wide(front) : d); // ELF 002AC6FE
+#else
         front = static_cast<float>((d > front) ? front : d);
+#endif
     }
     target = backFrom(origin, ahead, traceLength);
     pathfinding->trace(navigation, true, target, hit, polygon, equipmentType, -1, 0.0f, 6, 0);
     if (!isZeroVec3(hit))
+#if DEDICATED && !defined(_MSC_VER)
+        back = bf2x87::store(distanceVec3(hit, origin)); // ELF 002AC8F4
+#else
         back = static_cast<float>(distanceVec3(hit, origin));
+#endif
     CommonControls::updateSpaceWithObstacles(bot, origin, ahead, frontUnused, back, 0xFFFFFFFFu);
     target = backFrom(origin, frontLeft, traceLength);
     pathfinding->trace(navigation, true, target, hit, polygon, equipmentType, -1, 0.0f, 6, &traceStatus);
     if (traceStatus != 4 && !isZeroVec3(hit))
     {
         const auto d = distanceVec3(hit, origin);
+#if DEDICATED && !defined(_MSC_VER)
+        back = bf2x87::store((d > back) ? wide(back) : d); // ELF 002ACB62
+#else
         back = static_cast<float>((d > back) ? back : d);
+#endif
     }
     CommonControls::updateSpaceWithObstacles(bot, origin, frontLeft, frontUnused, back, 0xFFFFFFFFu);
     target = backFrom(origin, frontRight, traceLength);
@@ -428,19 +453,31 @@ int CarControl::actionStatusDecision(Bot* bot, Information* info, const Vec2& di
     if (traceStatus != 4 && !isZeroVec3(hit))
     {
         const auto d = distanceVec3(hit, origin);
+#if DEDICATED && !defined(_MSC_VER)
+        back = bf2x87::store((d > back) ? wide(back) : d); // ELF 002ACDC2
+#else
         back = static_cast<float>((d > back) ? back : d);
+#endif
     }
     CommonControls::updateSpaceWithObstacles(bot, origin, frontRight, frontUnused, back, 0xFFFFFFFFu);
     target = alongFrom(origin, right, traceLength);
     pathfinding->trace(navigation, true, target, hit, polygon, equipmentType, -1, 0.0f, 6, &traceStatus);
     float rightSpace = traceLength;
     if (traceStatus != 4)
+#if DEDICATED && !defined(_MSC_VER)
+        rightSpace = bf2x87::store(isZeroVec3(hit) ? wide(0) : distanceVec3(hit, origin)); // ELF 002AD016
+#else
         rightSpace = static_cast<float>(isZeroVec3(hit) ? 0.0f : distanceVec3(hit, origin));
+#endif
     target = backFrom(origin, right, traceLength);
     pathfinding->trace(navigation, true, target, hit, polygon, equipmentType, -1, 0.0f, 6, &traceStatus);
     float leftSpace = traceLength;
     if (traceStatus != 4)
+#if DEDICATED && !defined(_MSC_VER)
+        leftSpace = bf2x87::store(isZeroVec3(hit) ? wide(0) : distanceVec3(hit, origin)); // ELF 002AD230
+#else
         leftSpace = static_cast<float>(isZeroVec3(hit) ? 0.0f : distanceVec3(hit, origin));
+#endif
 
     // 0x2AD236: the obstacle ahead.
 #if DEDICATED && !defined(_MSC_VER)
@@ -546,7 +583,11 @@ int CarControl::actionStatusDecision(Bot* bot, Information* info, const Vec2& di
                     Vec3 sideTarget = alongFrom(otherValid.position, rightAxis(info->getTransformation()), reach);
                     pathfinding->trace(otherValid.polygon, otherValid.island, vehicleNumber, otherValid.position,
                                        sideTarget, hitRight, sidePolygon, equipmentType, -1, 0.0f, 0, 0);
+#if DEDICATED && !defined(_MSC_VER)
+                    float roomRight = bf2x87::store(isZeroVec3(hitRight) ? wide(0) : distanceVec3(hitRight, otherValid.position)); // ELF 002AD756
+#else
                     float roomRight = static_cast<float>(isZeroVec3(hitRight) ? 0.0f : distanceVec3(hitRight, otherValid.position));
+#endif
                     sideTarget = backFrom(otherValid.position, rightAxis(info->getTransformation()), reach);
                     pathfinding->trace(otherValid.polygon, otherValid.island, vehicleNumber, otherValid.position,
                                        sideTarget, hitLeft, sidePolygon, equipmentType, -1, 0.0f, 0, 0);

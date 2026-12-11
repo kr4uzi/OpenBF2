@@ -3,6 +3,7 @@
 // [INFERRED] Source placement.
 
 #include "AIObjectControlInfo.h"
+#include "CameraArithmetic.h"
 #include "../../../Platform/X87Compat.h"
 
 #include <algorithm>
@@ -30,10 +31,7 @@ namespace {
 using CameraAngle = bf2x87::Real;
 inline CameraAngle foldCameraAngle(CameraAngle angle)
 {
-    using namespace bf2x87;
-    const Real sign = quietGreater(angle, wide(0)) ? wide(1)
-        : quietGreater(wide(0), angle) ? wide(-1) : wide(0);
-    return sub(mul(sign, wide(3.1415927f)), angle);
+    return camera_arithmetic::fold(angle);
 }
 #endif
 
@@ -310,14 +308,18 @@ void AIObjectControlInfo::getCameraRelativeRotation(Vec3& out) const
     const double yaw =
 #endif
 #if DEDICATED && !defined(_MSC_VER)
-bf2x87::libAsinf
+bf2x87::libAsinf // bf2 0x084145DE
 #else
 std::asin
 #endif
 (static_cast<double>(clampSine(
         (b[2] * static_cast<double>(c[10]) + b[1] * static_cast<double>(c[9])) +
         b[0] * static_cast<double>(c[8]))));
+#if DEDICATED && !defined(_MSC_VER)
+    out.x=bf2x87::store(yaw); // bf2 084145EB; the live copy survives the store.
+#else
     out.x = static_cast<float>(yaw);
+#endif
     if ((b[9] * static_cast<double>(c[9]) + b[10] * static_cast<double>(c[10])) +
             b[8] * static_cast<double>(c[8]) < 0.0)
 #if DEDICATED && !defined(_MSC_VER)
@@ -327,7 +329,7 @@ std::asin
 #endif
 
 #if DEDICATED && !defined(_MSC_VER)
-    out.y = bf2x87::store(-bf2x87::libAsinf(static_cast<float>(clampSine(
+    out.y = bf2x87::store(-bf2x87::libAsinf(static_cast<float>(clampSine( // bf2 0x0841468B
         (b[6] * static_cast<double>(c[10]) + b[5] * static_cast<double>(c[9])) +
         b[4] * static_cast<double>(c[8])))));
 #else
@@ -361,7 +363,7 @@ bool AIObjectControlInfo::validateCameraDirection(const Vec3& direction) const
         const double pitch = -
 #endif
 #if DEDICATED && !defined(_MSC_VER)
-bf2x87::libAsinf
+bf2x87::libAsinf // bf2 0x08413E9D
 #else
 std::asin
 #endif
@@ -386,20 +388,21 @@ std::asin
         const double arcsine =
 #endif
 #if DEDICATED && !defined(_MSC_VER)
-bf2x87::libAsinf
+bf2x87::libAsinf // bf2 0x0841402A
 #else
 std::asin
 #endif
 (static_cast<double>(clampSine((b[0] * x + b[2] * z) + b[1] * y)));
-        const float stored = static_cast<float>(arcsine);
 #if DEDICATED && !defined(_MSC_VER)
+        // bf2 0841402A..08414078: no angle store precedes the rear-facing fold.
         CameraAngle yaw = arcsine;
 #else
+        const float stored = static_cast<float>(arcsine);
         double yaw = arcsine;
 #endif
         if ((b[10] * z + b[8] * x) + b[9] * y < 0.0)
 #if DEDICATED && !defined(_MSC_VER)
-            yaw = foldCameraAngle(bf2x87::wide(stored));
+            yaw = foldCameraAngle(arcsine);
 #else
             yaw = signOf(stored) * static_cast<double>(kPi) - stored;
 #endif
@@ -448,20 +451,21 @@ bool AIObjectControlInfo::validateCameraDirectionYaw(const Vec3& direction) cons
     const double arcsine =
 #endif
 #if DEDICATED && !defined(_MSC_VER)
-bf2x87::libAsinf
+bf2x87::libAsinf // bf2 0x084142AA
 #else
 std::asin
 #endif
 (static_cast<double>(clampSine((b[0] * x + b[2] * z) + b[1] * y)));
-    const float stored = static_cast<float>(arcsine);
 #if DEDICATED && !defined(_MSC_VER)
+    // bf2 084142AA..084142F0: the original angle remains on the x87 stack.
     CameraAngle yaw = arcsine;
 #else
+    const float stored = static_cast<float>(arcsine);
     double yaw = arcsine;
 #endif
     if ((b[8] * x + b[9] * y) + b[10] * z < 0.0)
 #if DEDICATED && !defined(_MSC_VER)
-        yaw = foldCameraAngle(bf2x87::wide(stored));
+        yaw = foldCameraAngle(arcsine);
 #else
         yaw = signOf(stored) * static_cast<double>(kPi) - stored;
 #endif
@@ -488,7 +492,7 @@ bool AIObjectControlInfo::validateCameraDirectionPitch(const Vec3& direction) co
     const double pitch = -
 #endif
 #if DEDICATED && !defined(_MSC_VER)
-bf2x87::libAsinf
+bf2x87::libAsinf // bf2 0x08414431
 #else
 std::asin
 #endif
@@ -538,7 +542,7 @@ bool AIObjectControlInfo::validateCameraDirectionByPos(const Vec3& position) con
         const double pitch = -
 #endif
 #if DEDICATED && !defined(_MSC_VER)
-bf2x87::libAsinf
+bf2x87::libAsinf // bf2 0x08413C51
 #else
 std::asin
 #endif
@@ -555,20 +559,21 @@ std::asin
         const double arcsine =
 #endif
 #if DEDICATED && !defined(_MSC_VER)
-bf2x87::libAsinf
+bf2x87::libAsinf // bf2 0x08413CED
 #else
 std::asin
 #endif
 (static_cast<double>(clampSine((t[2] * z + t[1] * y) + t[0] * x)));
-        const float stored = static_cast<float>(arcsine);
 #if DEDICATED && !defined(_MSC_VER)
+        // bf2 08413CED..08413D3C: the fold consumes the live library answer.
         CameraAngle yaw = arcsine;
 #else
+        const float stored = static_cast<float>(arcsine);
         double yaw = arcsine;
 #endif
         if ((t[10] * z + t[9] * y) + t[8] * x < 0.0)
 #if DEDICATED && !defined(_MSC_VER)
-            yaw = foldCameraAngle(bf2x87::wide(stored));
+            yaw = foldCameraAngle(arcsine);
 #else
             yaw = signOf(stored) * static_cast<double>(kPi) - stored;
 #endif

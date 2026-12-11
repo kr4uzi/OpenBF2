@@ -45,7 +45,7 @@ BAPCConPrecision::BAPCConPrecision(unsigned int target, BAPAAimAt* aim, float pr
     if (!noAngleCheck)
         m_angleLimit =
 #if DEDICATED && !defined(_MSC_VER)
-bf2x87::libAtanfStored
+bf2x87::libAtanfStored // ELF 001EBADA / 001EBB8A
 #else
 std::atan
 #endif
@@ -71,7 +71,7 @@ BAPCConPrecision::BAPCConPrecision(unsigned int target, BAPVariable<bool>* aimVa
     if (!noAngleCheck)
         m_angleLimit =
 #if DEDICATED && !defined(_MSC_VER)
-bf2x87::libAtanfStored
+bf2x87::libAtanfStored // ELF 001EBC3F / 001EBCEF
 #else
 std::atan
 #endif
@@ -180,7 +180,7 @@ bool BAPCConPrecision::evaluate(Bot* bot)
             c = 1.0f;
 #if DEDICATED && !defined(_MSC_VER)
         // ELF 001EC07F..001EC096: only ordered limit > angle proceeds.
-        if (!bf2x87::quietGreater(bf2x87::wide(m_angleLimit), bf2x87::libAcosf(c)))
+        if (!bf2x87::quietGreater(bf2x87::wide(m_angleLimit), bf2x87::libAcosf(c))) // ELF 001EC07F
 #else
         if (m_angleLimit <= std::acos(c))
 #endif

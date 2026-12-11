@@ -23,10 +23,10 @@ inline bool needsUpdate(float x, float y, float px, float py, float radius)
     return distance > outer * outer;
 }
 
-// ELF 002C6FBE..002C6FCC and 002C7678..002C7688: one final binary32 store.
+// ELF 002C6FBE..002C6FCC / 002C7678..002C7688: final stores at 002C6EC4 / 002C7688.
 inline float skill(float value, float scale)
 {
-    return static_cast<float>(wide(1) - (wide(1) - wide(value)) * wide(scale));
+    return bf2x87::store(wide(1) - (wide(1) - wide(value)) * wide(scale));
 }
 
 // ELF 002C7196..002C71D2: non-popping stores do not narrow the differences.
@@ -39,10 +39,10 @@ inline bool closeTarget(float x, float y, float px, float py, float range)
 // ELF 0018C850/0018C920: unordered inclination resets; decay stores before the delta chain.
 inline void inclination(float& value, float& delta)
 {
-    value = value > 0.01f ? static_cast<float>(wide(value) * wide(0.8f)) : 0.0f;
+    value = value > 0.01f ? bf2x87::store(wide(value) * wide(0.8f)) : 0.0f;
     const float change = delta;
     delta = 0.0f;
-    value = static_cast<float>(wide(0.2f) * wide(change) + wide(value));
+    value = bf2x87::store(wide(0.2f) * wide(change) + wide(value));
 }
 
 inline R clamp(R value, float low, float high)
@@ -53,12 +53,12 @@ inline R clamp(R value, float low, float high)
 // ELF 002C8D70..002C8DB3: elevation narrows before the speed callback.
 inline float elevation(float wanted, float current, float range, float maximum)
 {
-    return static_cast<float>(clamp((wide(wanted) - wide(current)) / wide(range), -1, 1) * wide(maximum));
+    return bf2x87::store(clamp((wide(wanted) - wide(current)) / wide(range), -1, 1) * wide(maximum));
 }
 // ELF 002C8DBE..002C8E3A: only the outgoing throttle narrows.
 inline float heightThrottle(float elevation, float speed, float range, float minimum, float up)
 {
-    float value = static_cast<float>(clamp(clamp((wide(elevation) - wide(speed)) / wide(range), -1, 1) + wide(minimum), 0, 1));
+    float value = bf2x87::store(clamp(clamp((wide(elevation) - wide(speed)) / wide(range), -1, 1) + wide(minimum), 0, 1));
     if (elevation > 0 && speed < 0 && up > 0) value = 1;
     return value;
 }
@@ -70,7 +70,7 @@ inline float heightAttitude(float tilt, float speed, float angle, float maximum,
     const R difference = (target * wide(maximum) - wide(speed)) / wide(range);
     R square = difference * difference;
     if (square > wide(1)) square = wide(1);
-    const float stored = static_cast<float>(square);
+    const float stored = bf2x87::store(square);
     return (roll ? difference > wide(0) : difference < wide(0)) ? -stored : stored;
 }
 
@@ -84,8 +84,8 @@ inline float yawControl(float target, float yaw, float speed, float maximum, flo
     else if (difference > wide(180.0f)) difference = difference - wide(360.0f);
     R response = ((-clamp(difference / wide(30.0f), -1, 1)) * wide(maximum) - wide(speed)) / wide(range);
     response = clamp(response, -1, 1);
-    angle = static_cast<float>(difference);
-    return static_cast<float>(response);
+    angle = bf2x87::store(difference);
+    return bf2x87::store(response);
 }
 }}}}
 #endif

@@ -46,6 +46,10 @@ public:
 
     // Table lookup of x in [min, max] (asserts outside), linearly interpolated when asked.
     float calculate(float x, bool interpolate) const;                   // 0x36D800
+#if DEDICATED && !defined(_MSC_VER)
+    // Register answer for callers that multiply before the first float store.
+    bf2x87::Real calculateExtended(float x,bool interpolate) const;
+#endif
     float testAccuracy(float density, bool interpolate) const;
     bool testBounds(float density, float minimum, float maximum) const;
     void accuracyTest(float density) const;
@@ -77,7 +81,7 @@ inline float CustomCurve::modifiedSoftStepFunc(float x)
     // caller's first float store here: init 0036E05E/0036E07A/0036E08A and
     // testAccuracy 0036D9AD have no intervening consumer of the callback result.
     return bf2x87::store(bf2x87::add(bf2x87::mul(
-        bf2x87::libPowf(x + x - 0.95f, 21.0f), bf2x87::wide(1.012f)), bf2x87::wide(1)));
+        bf2x87::libPowf(x + x - 0.95f, 21.0f), bf2x87::wide(1.012f)), bf2x87::wide(1))); // ELF 0020BADC
 #else
     return std::pow(x + x - 0.95f, 21.0f) * 1.012f + 1.0f;
 #endif

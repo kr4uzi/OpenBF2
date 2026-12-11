@@ -43,7 +43,7 @@ void MapProperties::setMaxSlope(float radians)
 {
     m_maxSlopeCos =
 #if DEDICATED && !defined(_MSC_VER)
-bf2x87::libCosfStored
+bf2x87::libCosfStored // ELF 002FE14A
 #else
 cosf
 #endif
@@ -60,7 +60,7 @@ bf2x87::AIExtendedReturn MapProperties::getMaxSlope() const
 
     return
 #if DEDICATED && !defined(_MSC_VER)
-bf2x87::libAcosf
+bf2x87::libAcosf // ELF 002FE197
 #else
 acosf
 #endif

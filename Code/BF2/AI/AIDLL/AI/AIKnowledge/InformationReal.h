@@ -28,8 +28,8 @@ public:
     virtual void   removeContact();                                     // +7 - empty
     virtual void   removeAllContacts();                                 // +8 - empty
     virtual bool   hasContact() const;                                  // +9 - true
-    virtual float  getSecurity(double time);                            // +10 - 1
-    virtual float  getSecurity();                                       // +11 - 1
+    virtual CoordinateScalar getSecurity(double time);                            // +10 - 1
+    virtual CoordinateScalar getSecurity();                                       // +11 - 1
     virtual Vec3&  getPosition();                                       // +12
     virtual CoordinateScalar getAltitude();                             // +13
     virtual CoordinateScalar getAltitude(const Vec3& direction);        // +14

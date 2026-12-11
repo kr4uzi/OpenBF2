@@ -58,7 +58,7 @@ bool EntryCarResetControls::execute(BotScript* script, Bot* bot, bool& ok, bool&
     const Vec3 facing = equipment->getFaceing();
     const Vec3& speed = mobile->getSpeed();
 #if !defined(_MSC_VER)
-    const float forwardSpeed = static_cast<float>(control_arithmetic::dotYXZ(
+    const float forwardSpeed = bf2x87::store(control_arithmetic::dotYXZ(
         bf2x87::wide(speed.x), bf2x87::wide(speed.y), bf2x87::wide(speed.z), facing.x, facing.y, facing.z));
 #else
     const float forwardSpeed = speed.y * facing.y + speed.x * facing.x + speed.z * facing.z;
