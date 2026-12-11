@@ -667,6 +667,11 @@ jobs use the protected environment `release`; pull requests, branch pushes and f
 run without an environment and never see its secrets. A release run with missing
 secrets fails instead of shipping ad-hoc binaries.
 
+The two jobs run on the hosted `macos-15` image. When the repository variable `MACOS_RUNNER`
+holds a runner label, runs other than pull requests use that runner instead. A leg's checks
+run only where the runner's architecture is the leg's own: an Apple silicon runner checks the
+arm64 leg and an Intel runner the x86_64 leg, and the other leg is built without being run.
+
 `build.yml` is a reusable workflow, and a reusable workflow only receives environment
 secrets when its caller passes secrets on, so `ci.yml` and `release.yml` call it with
 `secrets: inherit`. A v* tag is signed in CI only through a manual dispatch on that tag;

@@ -783,7 +783,9 @@ jobs:
   macos:
     if: ${{ !inputs.linux_only && !inputs.windows_only }}
     name: macOS ${{ matrix.arch }}
-    runs-on: macos-15
+    # The repository variable MACOS_RUNNER names another runner label for runs other than pull
+    # requests; unset, the hosted image.
+    runs-on: ${{ (github.event_name != 'pull_request' && vars.MACOS_RUNNER) || 'macos-15' }}
     timeout-minutes: 150
     environment: ${{ (github.event_name == 'release' || startsWith(github.ref, 'refs/tags/v')) && 'release' || '' }}
     strategy:
@@ -848,11 +850,11 @@ jobs:
             --client-dir out/build/ci-macos-${{ matrix.arch }}/bin_macos
           cmake -S . -B out/build/ci-macos-${{ matrix.arch }}
           cmake --build out/build/ci-macos-${{ matrix.arch }} --target bf2_openal_eax_stereo_check bf2_eax_reverb_check bf2_openal_loader_probe
-          # The arm64 runner can execute only its native check.
-          if [ "${{ matrix.arch }}" = arm64 ]; then
-            out/build/ci-macos-arm64/bf2_openal_eax_stereo_check out/build/ci-macos-arm64/bin_macos/libopenal.1.dylib
-            out/build/ci-macos-arm64/bf2_eax_reverb_check out/build/ci-macos-arm64/bin_macos/libopenal.1.dylib Code/Tests/eax_reverb/indoor.eax --patched
-            python3 -I Code/Tests/openal_loader_runtime.py out/build/ci-macos-arm64/bf2_openal_loader_probe out/build/ci-macos-arm64/openal-soft/libopenal.1.dylib --work-dir out/build/ci-macos-arm64
+          # The runner executes only the leg built for its own architecture.
+          if [ "${{ matrix.arch }}" = "$(uname -m)" ]; then
+            out/build/ci-macos-${{ matrix.arch }}/bf2_openal_eax_stereo_check out/build/ci-macos-${{ matrix.arch }}/bin_macos/libopenal.1.dylib
+            out/build/ci-macos-${{ matrix.arch }}/bf2_eax_reverb_check out/build/ci-macos-${{ matrix.arch }}/bin_macos/libopenal.1.dylib Code/Tests/eax_reverb/indoor.eax --patched
+            python3 -I Code/Tests/openal_loader_runtime.py out/build/ci-macos-${{ matrix.arch }}/bf2_openal_loader_probe out/build/ci-macos-${{ matrix.arch }}/openal-soft/libopenal.1.dylib --work-dir out/build/ci-macos-${{ matrix.arch }}
           fi
 
       - name: Check the architecture and the Python runtime
@@ -860,9 +862,9 @@ jobs:
           for image in bf2_client bf2 libdice_py.dylib libaidll.dylib libopenal.1.dylib; do
             lipo out/build/ci-macos-${{ matrix.arch }}/bin_macos/$image -verify_arch ${{ matrix.arch }}
           done
-          # The runner is arm64; the cross-compiled x86_64 images are not executed here.
-          if [ "${{ matrix.arch }}" = arm64 ]; then
-            cmake --build out/build/ci-macos-arm64 --target dice_py_check_run
+          # The cross-compiled leg's images are not executed here.
+          if [ "${{ matrix.arch }}" = "$(uname -m)" ]; then
+            cmake --build out/build/ci-macos-${{ matrix.arch }} --target dice_py_check_run
           fi
 
       # Release only, after every build step, so the keychain exists only for signing and packaging.
@@ -923,7 +925,7 @@ jobs:
   macos-app:
     name: macOS app (universal)
     needs: macos
-    runs-on: macos-15
+    runs-on: ${{ (github.event_name != 'pull_request' && vars.MACOS_RUNNER) || 'macos-15' }}
     timeout-minutes: 120
     environment: ${{ (github.event_name == 'release' || startsWith(github.ref, 'refs/tags/v')) && 'release' || '' }}
     env:
@@ -931,6 +933,10 @@ jobs:
       SETUP_REVISION: e5a067d5cd9ed9b90d387772fb0a4acd302adb36 # Steam Complete Collection keys accepted; the macOS app embeds the client's OpenAL Soft library
       BF2_RELEASE_SIGNING: ${{ (github.event_name == 'release' || startsWith(github.ref, 'refs/tags/v')) && 'true' || 'false' }}
     steps:
+      # A runner that keeps its workspace between jobs still holds an earlier job's files.
+      - name: Start from an empty workspace
+        run: find "$GITHUB_WORKSPACE" -mindepth 1 -maxdepth 1 -exec rm -rf {} +
+
       # The client entitlements, the signing helper and the packager (for the build-info); the app
       # is built from the setup repository.
       - name: Check out the signing files
