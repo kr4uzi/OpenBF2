@@ -15,7 +15,7 @@ wrapper validation.
 
 The client leg of the `linux` matrix in [build.yml](../.github/workflows/build.yml) checks out
 the event's exact engine commit and pins setup to
-`619adf3bcc73b964f141af4d7471f56f11cfd9dc`. That setup revision includes the Qt
+`e5a067d5cd9ed9b90d387772fb0a4acd302adb36`. That setup revision includes the Qt
 frontend, SDL microphone backend, explicit build-root audits and isolation of
 diagnostic scratch configuration from the production application, the
 GCC 15 text-reader lookup fix and Complete Edition support, and passes the
@@ -23,7 +23,7 @@ online services to the client as `+onlineProviderConfig <file>`. It can also use
 Battlefield 2 1.50 installation that is already on the computer, in place. Its Qt runtime
 adds QtNetwork and the `tls/libqopensslbackend.so` plugin (a provider file
 downloaded by URL; it loads the host's libssl at run time). Its
-[artifact contract](https://github.com/kr4uzi/openbf2-setup/blob/619adf3bcc73b964f141af4d7471f56f11cfd9dc/docs/linux-distribution.md)
+[artifact contract](https://github.com/kr4uzi/openbf2-setup/blob/e5a067d5cd9ed9b90d387772fb0a4acd302adb36/docs/linux-distribution.md)
 is checked by setup's own packager; this repository supplies its engine and
 runtime inputs rather than duplicating the installer.
 Tag/release builds pass `OPENBF2_RELEASE` (the engine tag without its `v`) through
