@@ -116,6 +116,7 @@ ControlMap::ControlMap()
 }
 
 // Deletes owned axis and trigger remaps and unassigned mappings.
+// BF2.exe 0x006B0D50; bf2_w32ded.exe 0x0066F860.
 ControlMap::~ControlMap()
 {
     for (std::map<int, AxisRemap*>::iterator it = m_axisMappings.begin(); it != m_axisMappings.end(); ++it)

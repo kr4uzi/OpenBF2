@@ -26,6 +26,7 @@ SimpleDeviationComp::SimpleDeviationComp(SimpleDeviationCompTemplate* objectTemp
 {
 }
 
+// BF2.exe 0x0060B2E0; dedicated PE 0x005A9E70; ELF D0 0x0825D530.
 SimpleDeviationComp::~SimpleDeviationComp()
 {
 }
@@ -148,6 +149,7 @@ void* SimpleDeviationCompTemplate::queryImplementation(unsigned int classId)
     return 0;
 }
 
+// BF2.exe 0x0060B370; dedicated PE 0x005A9EE0; ELF D0 0x0825DD20.
 SimpleDeviationCompTemplate::~SimpleDeviationCompTemplate()
 {
 }

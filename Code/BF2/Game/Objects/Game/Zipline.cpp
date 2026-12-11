@@ -746,7 +746,9 @@ void Zipline::attachSoldier(ISoldier* soldier)
     container->m_traversalStart = candidate;
     container->m_traversalEnd = _byte17C ? lineStart : m_endPoint;
     soldier->setZiplineId(static_cast<unsigned int>(m_networkableId));
-    m_soldiers.insert(m_soldiers.begin(), soldier);
+    // ELF 81D047A..81D04A6 inserts before the header; BF2.exe 5DDC24 calls
+    // list push_back 5D7240. Rider visits retain entry order.
+    m_soldiers.push_back(soldier);
 }
 
 // . The list erase is intentionally unchecked in the ELF source-level

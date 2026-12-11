@@ -14,6 +14,7 @@
 #include "ValueHolder.h"
 
 #include "../../Core/ConsoleObjectMacro.h"
+#include "../../Core/ConsoleVectorCopy.h"
 #include "../../Math/Vec3.h"
 
 #include <cstdio>       // the `save` stop
@@ -117,12 +118,54 @@ void animSysSetActiveValueHolder(const std::string& n) { anim::valueHolderManage
 // `cameraSpring.use 1` first - and every shipped one does, on its very first line.
 void animSpringUse(bool on)                      { activeTemplate()->setUseCameraSpring(on); }
 void animSpringAmplitude(const Vec3& v)          { getActiveCameraSpring()->amplitude = v; }
+#if DEDICATED
 void animSpringZoomDamping(const Vec3& v)        { getActiveCameraSpring()->zoomDamping = v; }
 void animSpringStiffness(const Vec3& v)          { getActiveCameraSpring()->stiffness = v; }
 void animSpringMove(const Vec3& v)               { getActiveCameraSpring()->move = v; }
 void animSpringHit(const Vec3& v)                { getActiveCameraSpring()->hit = v; }
 void animSpringFire(const Vec3& v)               { getActiveCameraSpring()->fire = v; }
 void animSpringLook(const Vec2& v)               { getActiveCameraSpring()->look = v; }
+#else
+void animSpringZoomDamping(const Vec3& v)
+{
+    const Vec3 copied = copyConsoleVector(v);
+    getActiveCameraSpring()->setZoomDamping(copied);
+}
+void animSpringStiffness(const Vec3& v)
+{
+    const Vec3 copied = copyConsoleVector(v);
+    getActiveCameraSpring()->setStiffness(copied);
+}
+void animSpringMove(const Vec3& v)
+{
+    const Vec3 copied = copyConsoleVector(v);
+    getActiveCameraSpring()->setMove(copied);
+}
+void animSpringHit(const Vec3& v)
+{
+    const Vec3 copied = copyConsoleVector(v);
+    getActiveCameraSpring()->setHit(copied);
+}
+void animSpringFire(const Vec3& v)
+{
+    const Vec3 copied = copyConsoleVector(v);
+    getActiveCameraSpring()->setFire(copied);
+}
+void animSpringLook(const Vec2& v)
+{
+    const Vec2 copied = copyConsoleVector(v);
+    getActiveCameraSpring()->setLook(copied);
+}
+#endif
+
+template<class T> T copiedSpringValue(const T& value)
+{
+#if !DEDICATED
+    return copyConsoleVector(value);
+#else
+    return value;
+#endif
+}
 
 // Arguments are min, normal, max; the stored normal value is absolute.
 void valuesSet(float mn, float nrm, float mx)
@@ -209,10 +252,15 @@ void atSetTriggerOnAccel(bool v)            { activeMovementTrigger()->setTrigge
 // the range also resets the countdown to the minimum. Measured, not assumed.
 void atSetIdleTime(const Vec2& v)
 {
+#if DEDICATED
     anim::IdleTrigger* t = activeIdleTrigger();
-    t->m_idleTimeMin  = v.x;
-    t->m_idleTimeMax  = v.y;
+    t->m_idleTimeMin = v.x;
+    t->m_idleTimeMax = v.y;
     t->m_nextIdleTime = v.x;
+#else
+    const Vec2 copied = copyConsoleVector(v);
+    activeIdleTrigger()->setIdleTime(copied);
+#endif
 }
 Vec2 atGetIdleTime()
 {
@@ -426,17 +474,17 @@ BF2_CONSOLE_PROPERTY_FN(cameraSpring.use, bool, activeTemplate() != 0,
 BF2_CONSOLE_PROPERTY_FN(cameraSpring.amplitude, Vec3, getActiveCameraSpring() != 0,
                         getActiveCameraSpring()->amplitude, animSpringAmplitude, kBoneAnimConsoleTag)
 BF2_CONSOLE_PROPERTY_FN(cameraSpring.zoomDamping, Vec3, getActiveCameraSpring() != 0,
-                        getActiveCameraSpring()->zoomDamping, animSpringZoomDamping, kBoneAnimConsoleTag)
+                        copiedSpringValue(getActiveCameraSpring()->zoomDamping), animSpringZoomDamping, kBoneAnimConsoleTag)
 BF2_CONSOLE_PROPERTY_FN(cameraSpring.stiffness, Vec3, getActiveCameraSpring() != 0,
-                        getActiveCameraSpring()->stiffness, animSpringStiffness, kBoneAnimConsoleTag)
+                        copiedSpringValue(getActiveCameraSpring()->stiffness), animSpringStiffness, kBoneAnimConsoleTag)
 BF2_CONSOLE_PROPERTY_FN(cameraSpring.look, Vec2, getActiveCameraSpring() != 0,
-                        getActiveCameraSpring()->look, animSpringLook, kBoneAnimConsoleTag)
+                        copiedSpringValue(getActiveCameraSpring()->look), animSpringLook, kBoneAnimConsoleTag)
 BF2_CONSOLE_PROPERTY_FN(cameraSpring.move, Vec3, getActiveCameraSpring() != 0,
-                        getActiveCameraSpring()->move, animSpringMove, kBoneAnimConsoleTag)
+                        copiedSpringValue(getActiveCameraSpring()->move), animSpringMove, kBoneAnimConsoleTag)
 BF2_CONSOLE_PROPERTY_FN(cameraSpring.hit, Vec3, getActiveCameraSpring() != 0,
-                        getActiveCameraSpring()->hit, animSpringHit, kBoneAnimConsoleTag)
+                        copiedSpringValue(getActiveCameraSpring()->hit), animSpringHit, kBoneAnimConsoleTag)
 BF2_CONSOLE_PROPERTY_FN(cameraSpring.fire, Vec3, getActiveCameraSpring() != 0,
-                        getActiveCameraSpring()->fire, animSpringFire, kBoneAnimConsoleTag)
+                        copiedSpringValue(getActiveCameraSpring()->fire), animSpringFire, kBoneAnimConsoleTag)
 BF2_CONSOLE_OBJECT("animationValueHolder", 2, 0)
 BF2_CONSOLE_METHOD_0_RET_ACTIVE(getFilename, anim::ValueHolderManager::getFilename, std::string,
                                 anim::valueHolderManager != 0, kBoneAnimConsoleTag)

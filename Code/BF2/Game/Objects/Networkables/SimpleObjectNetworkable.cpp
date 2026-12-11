@@ -5,6 +5,10 @@
 #include "../../../Physics/StateHistoryArithmetic.h"
 #include "../../../Physics/ObjectNetworkArithmetic.h"
 
+// Range-width shifts reproduce x86 SHL r32,CL (count modulo 32). At 32 the
+// mask is zero; bounds above 0x7FFFFFFF keep looping as in the PEs
+// (BF2.exe 0x4F9A26..0x4F9A35; dedicated PE 0x471E46..0x471E55).
+
 #include <cmath>
 #include <cstdio>                                    // the BF2_TRACE_GHOST lines
 #include <cstdlib>                                   // std::getenv / std::atoi - the trace's arming
@@ -420,7 +424,7 @@ unsigned int bitsToHold(unsigned int n)
     unsigned int bits = 0;
     do
         ++bits;
-    while ((1u << bits) - 1u < n);
+    while ((1u << (bits & 31u)) - 1u < n);
     return bits;
 }
 
@@ -619,7 +623,7 @@ bool SimpleObjectNetworkable::getNetUpdate(io::BitStream& stream, io::BaseLineDa
                 {
                     do
                         ++bits;
-                    while (span + 1 > (1u << bits) - 1u);
+                    while (span + 1 > (1u << (bits & 31u)) - 1u);
                 }
 #endif
 #if DEDICATED && !defined(_MSC_VER)
@@ -879,7 +883,7 @@ void SimpleObjectNetworkable::setNetUpdate(io::BitStream& stream, float updateTi
             {
                 do
                     ++bits;
-                while (span + 1 > (1u << bits) - 1u);
+                while (span + 1 > (1u << (bits & 31u)) - 1u);
             }
 #endif
             unsigned int q = 0;
@@ -1338,6 +1342,7 @@ io::UpdateInterval SimpleObjectNetworkable::getAverageUpdateDeltaTime() const
 }
 
 // 0x50 - eighty bits of descriptor headroom, the widest in the directory.
+// BF2.exe 0x0054CFF3; dedicated PE 0x004D98D0; ELF 0x08245CF0.
 unsigned int SimpleObjectNetworkable::getMinimumBitSize() const
 {
     return 80;

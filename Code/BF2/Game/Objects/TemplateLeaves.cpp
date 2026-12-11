@@ -380,6 +380,7 @@ BF2_LEAF_SIMPLE(GroundEffectBundleTemplate)
 GroundEffectBundleTemplate::GroundEffectBundleTemplate() : m_maxTriggerDistance(3.0f) {}
 
 // ELF 8202E70 / dedicated PE 5FE6E0.
+// BF2.exe 0x00646A60; dedicated PE 0x005FE6E0.
 bool GroundEffectBundleTemplate::makeScript(io::IStream* stream)
 {
     if (!SimpleObjectTemplate::makeScript(stream)) return false;
@@ -403,12 +404,24 @@ IObject* GroundEffectBundleTemplate::createObject() const
 void GroundEffectBundleTemplate::templateInitialize() {}
 
 // Hook links create RopeLink objects using this template's compatible layout.
+// BF2.exe 0x006003B0; bf2_w32ded.exe 0x0059F070.
 HookLinkTemplate::HookLinkTemplate()
 {
     m_refCount = 1;
     updateFlags(0x40, 0);
 }
-BF2_LEAF_SIMPLE(HookLinkTemplate)
+// BF2.exe 0x006003F0; bf2_w32ded.exe 0x0059F1B0; ELF 0x081A61B0.
+unsigned int HookLinkTemplate::getClassID() const { return CID_HookLinkTemplate; }
+// BF2.exe 0x00600400; bf2_w32ded.exe 0x0059F1C0; ELF 0x081A61F0.
+void* HookLinkTemplate::queryImplementation(unsigned int classId)
+{
+    if (classId == CID_HookLinkTemplate || classId == CID_SimpleObjectTemplate ||
+        classId == CID_ObjectTemplate)
+        return this;
+    return 0;
+}
+// BF2.exe 0x00600430; bf2_w32ded.exe 0x0059F1F0; ELF 0x081A6060.
+HookLinkTemplate::~HookLinkTemplate() {}
 BF2_LEAF_IBASE_IMPL(HookLinkTemplate, SimpleObjectTemplate)
 IObject* HookLinkTemplate::createObject() const
 {
@@ -417,6 +430,13 @@ IObject* HookLinkTemplate::createObject() const
 }
 
 // The template owns and releases its seat-animation template.
+// BF2.exe 0x00537130; ELF 0x085B58A1..0x085B58CD inlines this construction
+// in ClassFactory<LadderTemplate>::create, including refcount one before null seat data.
+// Shared dedicated behavior: this restores the factory's refcount initialization;
+// it previously remained uninitialized when the tree used an implicit constructor.
+LadderTemplate::LadderTemplate()
+    : SimpleObjectTemplate(), m_refCount(1), m_seatAnimationSystem(nullptr) {}
+
 unsigned int LadderTemplate::getClassID() const { return CID_LadderTemplate; }
 LadderTemplate::~LadderTemplate()
 {
@@ -465,7 +485,18 @@ RopeLinkTemplate::RopeLinkTemplate()
     m_refCount = 1;
     updateFlags(0x40, 0);
 }
-BF2_LEAF_SIMPLE(RopeLinkTemplate)
+// BF2.exe 0x006002D0; bf2_w32ded.exe 0x0059F0F0; ELF 0x081A5D70.
+unsigned int RopeLinkTemplate::getClassID() const { return CID_RopeLinkTemplate; }
+// BF2.exe 0x006002E0; bf2_w32ded.exe 0x0059F100; ELF 0x081A5DB0.
+void* RopeLinkTemplate::queryImplementation(unsigned int classId)
+{
+    if (classId == CID_RopeLinkTemplate || classId == CID_SimpleObjectTemplate ||
+        classId == CID_ObjectTemplate)
+        return this;
+    return 0;
+}
+// BF2.exe 0x00600470; bf2_w32ded.exe 0x0059F230; ELF 0x081A5C20.
+RopeLinkTemplate::~RopeLinkTemplate() {}
 BF2_LEAF_IBASE_IMPL(RopeLinkTemplate, SimpleObjectTemplate)
 IObject* RopeLinkTemplate::createObject() const
 {
@@ -482,7 +513,18 @@ ZiplineRopeTemplate::ZiplineRopeTemplate()
     m_refCount = 1;
     updateFlags(0x40, 0);
 }
-BF2_LEAF_SIMPLE(ZiplineRopeTemplate)
+// BF2.exe 0x005DE410; bf2_w32ded.exe 0x0057F8D0; ELF 0x081D6580.
+unsigned int ZiplineRopeTemplate::getClassID() const { return CID_ZiplineRopeTemplate; }
+// BF2.exe 0x005D9EA0; bf2_w32ded.exe 0x0057AF40; ELF 0x081CDE60.
+void* ZiplineRopeTemplate::queryImplementation(unsigned int classId)
+{
+    if (classId == CID_ZiplineRopeTemplate || classId == CID_SimpleObjectTemplate ||
+        classId == CID_ObjectTemplate)
+        return this;
+    return 0;
+}
+// BF2.exe 0x005DE570; bf2_w32ded.exe 0x0057FA20; ELF 0x081D63F0.
+ZiplineRopeTemplate::~ZiplineRopeTemplate() {}
 BF2_LEAF_IBASE_IMPL(ZiplineRopeTemplate, SimpleObjectTemplate)
 IObject* ZiplineRopeTemplate::createObject() const
 {
@@ -506,7 +548,18 @@ ZiplineTemplate::ZiplineTemplate()
     m_refCount = 1;
     updateFlags(0x40, 0);
 }
-BF2_LEAF_SIMPLE(ZiplineTemplate)
+// BF2.exe 0x005DE4E0; bf2_w32ded.exe 0x0057F990; ELF 0x081D6AF0.
+unsigned int ZiplineTemplate::getClassID() const { return CID_ZiplineTemplate; }
+// BF2.exe 0x005DA050; bf2_w32ded.exe 0x0057B110; ELF 0x081D1520.
+void* ZiplineTemplate::queryImplementation(unsigned int classId)
+{
+    if (classId == CID_ZiplineTemplate || classId == CID_SimpleObjectTemplate ||
+        classId == CID_ObjectTemplate)
+        return this;
+    return 0;
+}
+// BF2.exe 0x005DE520; bf2_w32ded.exe 0x0057F9D0; ELF 0x081D6960.
+ZiplineTemplate::~ZiplineTemplate() {}
 BF2_LEAF_IBASE_IMPL(ZiplineTemplate, SimpleObjectTemplate)
 IObject* ZiplineTemplate::createObject() const
 {
@@ -782,7 +835,17 @@ DropVehicleTemplate::DropVehicleTemplate()
 {
 }
 
-BF2_LEAF_SIMPLE(DropVehicleTemplate)
+unsigned int DropVehicleTemplate::getClassID() const { return CID_DropVehicleTemplate; }
+DropVehicleTemplate::~DropVehicleTemplate() {}
+
+// BF2.exe 0x00536FE9; dedicated PE 0x004C78B0. The three IDs return this, all others return null.
+void* DropVehicleTemplate::queryImplementation(unsigned int classId)
+{
+    if (classId == CID_DropVehicleTemplate || classId == CID_SimpleObjectTemplate ||
+        classId == CID_ObjectTemplate)
+        return this;
+    return 0;
+}
 IObject* DropVehicleTemplate::createObject() const { return new DropVehicle(this); }
 
 // BundleTemplate leaves
@@ -861,7 +924,15 @@ DestroyableWindowsBundleTemplate::DestroyableWindowsBundleTemplate()
     for (int i = 0; i < 9; ++i)
         m_effectTemplates[i] = 0;                    // +0x19C..+0x1BF, non-owning 3x3 cache
 }
-BF2_LEAF_BUNDLE(DestroyableWindowsBundleTemplate)
+unsigned int DestroyableWindowsBundleTemplate::getClassID() const { return CID_DestroyableWindowsBundleTemplate; }
+// BF2.exe 0x005F2000; dedicated PE 0x00590120; ELF D0 0x08176690.
+DestroyableWindowsBundleTemplate::~DestroyableWindowsBundleTemplate() {}
+void* DestroyableWindowsBundleTemplate::queryImplementation(unsigned int classId)
+{
+    if (classId == CID_DestroyableWindowsBundleTemplate)
+        return this;
+    return BundleTemplate::queryImplementation(classId);
+}
 void DestroyableWindowsBundleTemplate::addRef() { ++m_refCount; }
 int DestroyableWindowsBundleTemplate::getRef() { return m_refCount; }
 int DestroyableWindowsBundleTemplate::release()
@@ -1013,7 +1084,17 @@ void SpringTemplate::setPhysicsNodeComponent(IObject* object) const
 }
 
 // Triggerable-target defaults and runtime-object construction.
-BF2_LEAF_BUNDLE(TriggerableTargetTemplate)
+// BF2.exe 0x005467F0; bf2_w32ded.exe 0x00546750; ELF 0x081C9970.
+unsigned int TriggerableTargetTemplate::getClassID() const { return CID_TriggerableTargetTemplate; }
+// BF2.exe 0x00546800; bf2_w32ded.exe 0x00544120; ELF 0x081C8490.
+void* TriggerableTargetTemplate::queryImplementation(unsigned int classId)
+{
+    if (classId == CID_TriggerableTargetTemplate)
+        return this;
+    return BundleTemplate::queryImplementation(classId);
+}
+// BF2.exe 0x00546F40; bf2_w32ded.exe 0x00546840; ELF 0x081C83B0.
+TriggerableTargetTemplate::~TriggerableTargetTemplate() {}
 BF2_LEAF_IBASE_IMPL(TriggerableTargetTemplate, BundleTemplate)
 TriggerableTargetTemplate::TriggerableTargetTemplate()
     : m_unresolved180(-1), m_targetType(0), m_movementSpeed(1), m_movementType(0),
@@ -1040,7 +1121,15 @@ bool TriggerableTargetTemplate::makeScript(io::IStream* stream)
 // self-linked node), 3 at +0x184, 5.0f at +0x188, -1 at +0x18C, 100.0f at +0x190, 10.0f at
 // +0x194 1.0f at +0x198, three false bools, and a "TriggerableInf..." literal into +0x10.
 // createObject: new(0x170) Triggerable(this).
-BF2_LEAF_BUNDLE(TriggerableTemplate)
+unsigned int TriggerableTemplate::getClassID() const { return CID_TriggerableTemplate; }
+// BF2.exe 0x00549800; bf2_w32ded.exe 0x005476F0: member-list and base teardown.
+TriggerableTemplate::~TriggerableTemplate() {}
+void* TriggerableTemplate::queryImplementation(unsigned int classId)
+{
+    if (classId == CID_TriggerableTemplate)
+        return this;
+    return BundleTemplate::queryImplementation(classId);
+}
 BF2_LEAF_IBASE_IMPL(TriggerableTemplate, BundleTemplate)
 IObject* TriggerableTemplate::createObject() const { return new Triggerable(this); }
 // ELF81C6050: preserve the setter's inclusive clamp and NaN pass-through.
@@ -1064,6 +1153,7 @@ bool TriggerableTemplate::makeScript(io::IStream* stream)
 
 // ELF81C5CE0 / dedicated PE5464D0. List, defaults, networkable name,
 // flags, then guarded registration.
+// BF2.exe 0x005496C0; bf2_w32ded.exe 0x005464D0.
 TriggerableTemplate::TriggerableTemplate()
 {
     m_refCount = 1;

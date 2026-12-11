@@ -106,7 +106,12 @@ static void objectQueries()
           "object rotation captures its vector before either receiver query");
     manager->onFirst = {}; manager->queries = 0;
     rotation->execute(nullptr, 0);
+#if !DEDICATED
+    // BF2.exe 0x00712499 has one manager query before the transformation getter.
+    check(manager->queries == 1 && rotation->hasReturnValue(), "client object rotation GET queries one receiver");
+#else
     check(manager->queries == 2 && rotation->hasReturnValue(), "object rotation GET queries both receivers");
+#endif
     for (const char* name : {"isOvergrowth", "notInAI", "disableChildren", "name"})
     {
         auto* property = static_cast<ConsoleObjectBaseImpl*>(declared("world.objectManager", name));

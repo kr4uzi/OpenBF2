@@ -2,11 +2,27 @@
 // [INFERRED] File placement; explicit instantiations provide the required specializations.
 
 #include "PlayerInput.h"
+#include "GameInput.h"
 #include "../../Core/Debug.h"
+#include "../../Platform/X87Compat.h"
 
 namespace dice {
 namespace hfe {
 namespace io {
+
+#if !DEDICATED
+// BF2.exe 0x00404580; [INFERRED] name and source placement. __allshl83D6A0
+// inspects only CL and returns zero for counts64..255. The signed upper-bound
+// check does not reject negatives; callers must not supply an unsafe negative.
+bool GameInput::getInputAsBool(GameInputMap index) const
+{
+    const int value = static_cast<int>(index);
+    if (value >= 74) return false;
+    const unsigned char shift = static_cast<unsigned char>(value);
+    if (shift >= 64 || !(mappingFlags & (1ULL << shift))) return false;
+    return bf2x87::greater(bf2x87::wideQuiet(inputs[value]), bf2x87::wide(0.5f));
+}
+#endif
 
 // IO/Input/Input.h:191, message prefix "1 " - the overload number.
 template <class T, unsigned int N>

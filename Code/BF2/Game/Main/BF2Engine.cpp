@@ -4,6 +4,9 @@
 
 #include "BF2Engine.h"
 #include "ModRestartPolicy.h"
+#if defined(_WIN32)
+#include <windows.h>
+#endif
 #include "../PunkBuster/PbGlue.h"
 #include "../PunkBuster/PbAvailability.h"   // [CHOSEN, not recovered] the join's PunkBuster flag per build
 #include "PerformanceLogging.h"             // +0x74, deleted in shutdownGame and shutdownEngine (every image)
@@ -216,10 +219,33 @@ CheckServerAliveThread::CheckServerAliveThread(BF2Engine* engine)
 {
 }
 
-// [FRONTIER] CheckServerAliveThread::run remains unwritten; the recovered watchdog algorithm
-// requires separate shutdown/heartbeat locks and deliberately faults when the heartbeat stops.
+// BF2.exe 0x00403A00; dedicated PE 0x00402960; ELF 0x0812E810.
+// Samples under the heartbeat lock; the shutdown lock is released after breaking out.
 void CheckServerAliveThread::run()
 {
+    for (;;)
+    {
+        m_engine->mutex1.lock();
+        if (m_engine->byteC4)
+            break;
+        m_engine->mutex1.unlock();
+
+        m_engine->mutex2.lock();
+        const int touched = m_engine->getTouchedServerCount();
+        m_engine->mutex2.unlock();
+#if defined(_WIN32)
+        // Both PEs suppress the comparison while a Windows debugger is attached.
+        // The ELF has no debugger query at this point.
+        if (IsDebuggerPresent())
+            m_firstCheck = true;
+#endif
+        if (!m_firstCheck && m_lastTouchedCount == touched)
+            *static_cast<volatile unsigned int*>(nullptr) = 0xDEADBEEF;
+        m_lastTouchedCount = touched;
+        m_firstCheck = false;
+        g_system->sleep(30000);
+    }
+    m_engine->mutex1.unlock();
 }
 
 // File-scope helpers, all attested in the ELF symbol table. See the notes further down.
@@ -2949,6 +2975,7 @@ bool BF2Engine::joinServer(const std::string& address, int /*port - taken and ne
 
 // Replaces the current game with demo playback, selecting a config file or explicit
 // demo filename. Skips automatic server join and returns true regardless of playback result.
+// BF2.exe 0x00406450; dedicated PE 0x00403380.
 bool BF2Engine::playDemo(bool fromConfigName, const std::string& name)
 {
     shutdownGame(false);

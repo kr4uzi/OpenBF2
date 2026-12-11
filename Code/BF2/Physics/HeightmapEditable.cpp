@@ -32,8 +32,9 @@ HeightmapEditable::HeightmapEditable()
 {
 }
 
-// ELF 0x838BB10 (D1) / 0x838BB60 (D0); PE 0x6ACD80. Nothing of its own: the vptrs are reset and
-// the bases torn down. m_editBuffer is not freed - neither image deletes it here. Reproduced.
+// BF2.exe 0x006F7EB0; dedicated PE 0x006ACD80; ELF 0x838BAC0/0x838BB10/0x838BB60.
+// Nothing of its own: reset the vptrs and tear down the bases. m_editBuffer is not
+// freed; neither image deletes it here.
 HeightmapEditable::~HeightmapEditable()
 {
 }

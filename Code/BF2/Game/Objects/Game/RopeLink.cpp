@@ -30,6 +30,7 @@ RopeLink::RopeLink(const RopeLinkTemplate* objectTemplate)
 }
 
 // /0x81A5100/0x81A5130: no owned tail state.
+// BF2.exe 0x005FFF40; dedicated PE 0x0059F0B0; ELF D0 0x081A5130.
 RopeLink::~RopeLink()
 {
 }
@@ -167,6 +168,7 @@ void RopeLink::setTransformation()
 }
 
 // deliberately no null guard.
+// BF2.exe 0x005FFEC0: tail forward through the Rope at +154.
 void RopeLink::setAwake()
 {
     m_rope->setAwake();

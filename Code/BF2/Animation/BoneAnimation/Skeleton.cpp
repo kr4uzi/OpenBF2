@@ -5,8 +5,8 @@
 #include <cctype>        // tolower - the .ske parser lowercases every bone name
 #include <cmath>        // fabsf - the parser's epsilon scrub
 #include <cfloat>       // FLT_EPSILON - collision-normal normalisation
-#include <cstdio>       // [TEMP] fprintf/fflush - the staging-index probe
-#include <cstdlib>      // [TEMP] abort       - the staging-index probe
+#include <cstdio>
+#include <cstdlib>
 #include <string>
 #include <new>          // placement new - operator= constructs the bone array
 
@@ -15,7 +15,6 @@
 #include "BoneTickArithmetic.h"
 #include "BoneManager.h"    // bone names are interned, not stored
 #include "BoneAnimation.h"
-#include "AnimationManager.h" // [TEMP] the staging-index probe asks it whether m_animA is registered
 #include "Ik2bSolver/Ik2bSolver.h"
 
 #include "../../Core/Debug.h"
@@ -963,7 +962,7 @@ void Skeleton::calculateRelativeTransforms(const hfe::Mat4& transformation)
 
 // Process-wide staging table for 256 bones; not reentrant. Each bone holds at most five stages.
 // A full-weight stage clears earlier stages; a sixth stage evicts the oldest.
-// Bone IDs must be below 256. [TEMP] The diagnostic probe below reports invalid indices.
+// Bone IDs and the skeleton bone count must stay within this 256-entry table.
 
 namespace {
 
@@ -977,55 +976,18 @@ struct BoneStaging
 };
 
 BoneStaging g_boneStaging[kStagingTableBones];
-// [TEMP] [CHOSEN, not recovered] Reports invalid staging indices before they overwrite the shared table.
-// Unloaded animations and freed sample buffers can both produce invalid IDs.
-// [RETIRE-WHEN: bone-staging-index] Fix and validate upstream lifetime/loading, then restore unguarded staging.
 
-bool stagingIndexIsSane(const char* who, const Skeleton::ApplyStage& stage, int i, unsigned boneIndex)
+// [TEMP] [CHOSEN, not recovered] Preserve the existing invalid-index stop while
+// animation lifetime/loading remains unvalidated. The ELF accesses are unguarded.
+// [RETIRE-WHEN: bone-staging-index] Fix and validate animation lifetime/loading and
+// staging index/count bounds in the client before restoring the unguarded accesses.
+void failStagingIndex(const char* caller, unsigned int index)
 {
-    if (boneIndex < static_cast<unsigned>(kStagingTableBones))
-        return true;
-
-    const BoneAnimation* const a = stage.m_animA;
-    std::fprintf(stderr,
-                 "[TEMP][BONESTAGE] %s: bone id %u at list index %d is outside the %d-entry staging "
-                 "table.\n  anim=%p loaded=%d boneCount=%d boneIds=%p idToIndex=%p maxId=%u "
-                 "minId=%u memoryUsed=%d length=%f\n  stage weight=%f timeA=%f weightFactor=%f "
-                 "baseBone=%d\n",
-                 who, boneIndex, i, kStagingTableBones,
-                 static_cast<const void*>(a),
-                 a ? static_cast<int>(a->m_loaded) : -1,
-                 a ? a->m_boneCount : -1,
-                 static_cast<const void*>(a ? a->m_boneIds : 0),
-                 static_cast<const void*>(a ? a->m_boneIdToIndex : 0),
-                 a ? static_cast<unsigned>(a->m_maxBoneId) : 0u,
-                 a ? static_cast<unsigned>(a->m_minBoneId) : 0u,
-                 a ? a->m_memoryUsed : -1,
-                 a ? a->length : 0.0f,
-                 stage.m_weight, stage.m_timeA, stage.m_weightFactor,
-                 a ? a->m_baseBone : -1);
-
-    // [TEMP] Check registration to diagnose invalid animation storage during staging.
-    // [RETIRE-WHEN: bone-staging-index] Remove after resolving and validating animation registration during staging.
-    if (animationManager)
-    {
-        const std::string* const registered = animationManager->debugFindRegisteredName(a);
-        std::fprintf(stderr, "  registered=%s%s  postLoadCalls=%d\n",
-                     registered ? "YES as " : "NO - the manager does not know this pointer",
-                     registered ? registered->c_str() : "",
-                     animationManager->debugPostLoadCalls());
-    }
-    else
-    {
-        std::fprintf(stderr, "  registered=UNKNOWN - animationManager is null\n");
-    }
-
+    std::fprintf(stderr, "[FRONTIER] %s: staging index/count %u exceeds the 256-entry table\n",
+                 caller, index);
     std::fflush(stderr);
     std::abort();
-    return false;
 }
-
-
 } // namespace
 
 
@@ -1073,8 +1035,10 @@ void Skeleton::applySimpleAnimationStage(const ApplyStage& stage)
         if (baseBone && boneIndex < baseBone)
             continue;
 
-        stagingIndexIsSane("applySimpleAnimationStage", stage, i, boneIndex);   // [TEMP] - see above
 
+        // [FRONTIER] Retained native loading/lifetime boundary; see bone-staging-index.
+        if (boneIndex >= static_cast<unsigned>(kStagingTableBones))
+            failStagingIndex("dice::anim::Skeleton::applySimpleAnimationStage", boneIndex);
         BoneStaging& staging = g_boneStaging[boneIndex];
         const int slot = stagingSlotFor(staging, stage.m_weight);
 
@@ -1105,8 +1069,10 @@ void Skeleton::applyBlendedAnimationStage(const ApplyStage& stage)
         if (baseBone && boneIndex < baseBone)
             continue;
 
-        stagingIndexIsSane("applyBlendedAnimationStage", stage, i, boneIndex);  // [TEMP] - see above
 
+        // [FRONTIER] Retained native loading/lifetime boundary; see bone-staging-index.
+        if (boneIndex >= static_cast<unsigned>(kStagingTableBones))
+            failStagingIndex("dice::anim::Skeleton::applyBlendedAnimationStage", boneIndex);
         BoneStaging& staging = g_boneStaging[boneIndex];
         const int slot = stagingSlotFor(staging, stage.m_weight);
 
@@ -1123,22 +1089,13 @@ void Skeleton::applyBlendedAnimationStage(const ApplyStage& stage)
 
 
 // Builds the per-bone staging table from queued animations; optionally clears the queue.
-
+// BF2.exe 0x007F4D80; dedicated PE 0x00716F30; ELF 0x0834E6D0.
 void Skeleton::buildApplyAnimationData(bool clearQueue)
 {
-    // [TEMP] the other way into the same table: this walk and executeAnimations' both index off the
-    // skeleton's bone count, so a skeleton of more than 256 bones (or a corrupt m_boneCount) smashes
-    // .bss here rather than in the fan-outs. Same probe family, same retirement.
-    // [RETIRE-WHEN: bone-staging-index]
+    // [FRONTIER] Retained native loading/lifetime boundary; see bone-staging-index.
     if (static_cast<unsigned>(m_boneCount) > static_cast<unsigned>(kStagingTableBones))
-    {
-        std::fprintf(stderr, "[TEMP][BONESTAGE] buildApplyAnimationData: skeleton m_boneCount=%d "
-                             "exceeds the %d-entry staging table (skeleton=%p).\n",
-                     m_boneCount, kStagingTableBones, static_cast<const void*>(this));
-        std::fflush(stderr);
-        std::abort();
-    }
-
+        failStagingIndex("dice::anim::Skeleton::buildApplyAnimationData",
+                         static_cast<unsigned>(m_boneCount));
     for (int i = 0; i < m_boneCount; ++i)
         g_boneStaging[i].m_count = 0;
 
@@ -1153,7 +1110,15 @@ void Skeleton::buildApplyAnimationData(bool clearQueue)
     }
 
     if (clearQueue)
+    {
+#if defined(_WIN32)
+        // [PLATFORM] Both PEs release the backing allocation and zero all three pointers;
+        // the ELF instead calls vector::erase and keeps capacity.
+        std::vector<ApplyStage>().swap(m_pendingStages);
+#else
         m_pendingStages.erase(m_pendingStages.begin(), m_pendingStages.end());
+#endif
+    }
 }
 
 

@@ -402,6 +402,8 @@ set(bf2_client_only_sources
     "${BF2_ROOT}/External/BFMeme/NamedInputStream.cpp"
     "${BF2_ROOT}/External/BFMeme/Node.cpp"
     "${BF2_ROOT}/External/BFMeme/NameNode.cpp"
+    "${BF2_ROOT}/External/BFMeme/PathNode.cpp"
+    "${BF2_ROOT}/External/BFMeme/PathActions.cpp"
     "${BF2_ROOT}/External/BFMeme/NodeState.cpp"
     "${BF2_ROOT}/External/BFMeme/PictureNode.cpp"
     "${BF2_ROOT}/External/BFMeme/TransformNode.cpp"
@@ -2381,7 +2383,7 @@ if(BF2_BUILD_MACOS OR BF2_LINUX_CLIENT)
     endif()
     add_custom_target(bf2_vtable_audit ALL
         COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/macos/vtable_audit.py"
-                --build-dir "${CMAKE_BINARY_DIR}"
+                --build-dir "${CMAKE_BINARY_DIR}" --jobs 2
         # AI behaviour system (S0): native vtable order against libaidll.so's
         # (tools/macos/ai_behaviour_vtables.json); clang computes the slots, cached.
         COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/macos/ai_behaviour_vtables.py"
@@ -2754,6 +2756,12 @@ add_executable(bf2_display_mode_policy_check EXCLUDE_FROM_ALL Code/Tests/display
 bf2_configure_cpp_target(bf2_display_mode_policy_check)
 bf2_set_platform_compat(bf2_display_mode_policy_check)
 bf2_set_image(bf2_display_mode_policy_check 0)
+bf2_use_static_msvc_runtime(bf2_display_mode_policy_check)
+target_compile_definitions(bf2_display_mode_policy_check PRIVATE _ITERATOR_DEBUG_LEVEL=0)
+if(NOT MSVC)
+    # [CHOSEN, not recovered] Match the native host/plugin representation used by the record check.
+    target_compile_definitions(bf2_display_mode_policy_check PRIVATE BF2_STATIC_PLUGINS=1)
+endif()
 if(BUILD_TESTING)
     add_test(NAME bf2_display_mode_policy_check COMMAND bf2_display_mode_policy_check)
 endif()
@@ -2983,7 +2991,7 @@ if(BF2_BUILD_MACOS AND TARGET bf2_swiffplayer_static)
     endif()
 endif()
 
-# [TEMP] Behaviour fixture for the recovered slider bodies (Code/Tests/slider_node_behaviour.cpp, game
+# [TEMP] [CHOSEN, not recovered] Fixture for the recovered slider bodies (Code/Tests/slider_node_behaviour.cpp, game
 # frontier closure; Code/Tests/slider_node_behaviour.cmd is its Windows twin). The BFMeme families it
 # never calls stay unresolved, as /FORCE:UNRESOLVED leaves them in the Windows fixtures.
 if(APPLE)
@@ -2998,7 +3006,9 @@ if(APPLE)
         "${BF2_ROOT}/External/BFMeme/System.cpp"
         "${BF2_ROOT}/External/BFMeme/Data.cpp"
         "${BF2_ROOT}/External/BFMeme/NamedObjectRegistry.cpp"
-        "${BF2_ROOT}/External/BFMeme/Stream.cpp")
+        "${BF2_ROOT}/External/BFMeme/Stream.cpp"
+        # PathActions registers descriptors whose parent is Action at load time.
+        "${BF2_ROOT}/External/BFMeme/Action.cpp")
     bf2_configure_cpp_target(bf2_slider_node_check)
     bf2_set_platform_compat(bf2_slider_node_check)
     bf2_set_image(bf2_slider_node_check 0)
@@ -3133,8 +3143,8 @@ if(APPLE)
     bf2_configure_cpp_target(bf2_game_frontier_check)
     bf2_set_platform_compat(bf2_game_frontier_check)
     bf2_set_image(bf2_game_frontier_check 0)
-    # [CHOSEN, not recovered] This macOS fixture compiles renderer-facing terrain headers
-    # against the same native plugin contract as bf2_client_objects.
+    # [CHOSEN, not recovered] Terrain headers and DistributedLightRenderer use the
+    # same native plugin contract as bf2_client_objects in this macOS fixture.
     target_compile_definitions(bf2_game_frontier_check PRIVATE BF2_STATIC_PLUGINS=1 _ITERATOR_DEBUG_LEVEL=0)
     set_source_files_properties(Code/Tests/game_frontier_x87_narrow.cpp PROPERTIES
         COMPILE_OPTIONS "-Wno-builtin-macro-redefined;-U__LDBL_MANT_DIG__;-D__LDBL_MANT_DIG__=53;-DBF2X87_CLIENT_EXACT_EXTENDED")
@@ -3290,8 +3300,21 @@ if(WIN32)
 endif()
 if(APPLE)
     find_package(Python3 COMPONENTS Interpreter REQUIRED)
-    foreach(client_check IN ITEMS text_styles compass row_highlight list_commands edit_font profile_bindings message_params transmit voice_busy
-                                  heightmap_tiles player_actions weapon_change_args tree_collision ladder_animation spring_physics wheel_contact console_script)
+    foreach(body_check IN ITEMS collision_transform_order socket_manager_lifetime
+            watchdog_runtime particle_destroy_runtime used_template_paths_runtime archive_enumeration_runtime
+            engine_decode_runtime)
+        add_custom_target(bf2_${body_check}_check
+            COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/Code/Tests/${body_check}.py"
+                "${CMAKE_BINARY_DIR}"
+            DEPENDS "Code/Tests/${body_check}.py"
+            USES_TERMINAL VERBATIM)
+        if(BUILD_TESTING)
+            add_test(NAME bf2_${body_check}_check
+                COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/Code/Tests/${body_check}.py"
+                    "${CMAKE_BINARY_DIR}")
+        endif()
+    endforeach()
+    foreach(client_check IN ITEMS text_styles compass row_highlight list_commands edit_font profile_bindings message_params transmit voice_busy heightmap_tiles player_actions weapon_change_args tree_collision ladder_animation spring_physics wheel_contact console_script value_helpers object_position_alias light_angles)
         set(client_check_extra)
         if(client_check STREQUAL "message_params")
             set(client_check_extra --include-bf2)
@@ -3338,6 +3361,16 @@ if(APPLE)
             COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/Code/Tests/client_check_runtime.py"
                 "${CMAKE_BINARY_DIR}" client_ladder_animation_runtime.cpp --dedicated)
     endif()
+    add_custom_target(bf2_dedicated_object_position_alias_check
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/Code/Tests/client_check_runtime.py"
+            "${CMAKE_BINARY_DIR}" "client_object_position_alias_runtime.cpp" --dedicated
+        DEPENDS bf2 Code/Tests/client_check_runtime.py Code/Tests/client_object_position_alias_runtime.cpp
+        USES_TERMINAL VERBATIM)
+    add_custom_target(bf2_dedicated_light_angles_check
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/Code/Tests/client_check_runtime.py"
+            "${CMAKE_BINARY_DIR}" "client_light_angles_runtime.cpp" --dedicated
+        DEPENDS bf2 Code/Tests/client_check_runtime.py Code/Tests/client_light_angles_runtime.cpp
+        USES_TERMINAL VERBATIM)
 endif()
 
 # [TEMP] [CHOSEN, not recovered] Console registration, conversion and receiver checks against both
@@ -3781,6 +3814,79 @@ if(BF2_BUILD_POSIX)
         add_test(NAME bf2_ai_control_arithmetic_check COMMAND bf2_ai_control_arithmetic_check)
         set_tests_properties(bf2_ai_control_arithmetic_check PROPERTIES SKIP_RETURN_CODE 77)
     endif()
+
+    # [TEMP] Changing template answers and a synthetic hierarchy drive the real collector.
+    add_executable(bf2_input_object_collector_check EXCLUDE_FROM_ALL
+        Code/Tests/input_object_collector_runtime.cpp "${bf2_tool_objects_entry}" ${bf2_voipserver_only_sources})
+    bf2_configure_cpp_target(bf2_input_object_collector_check)
+    bf2_set_platform_compat(bf2_input_object_collector_check)
+    bf2_set_image(bf2_input_object_collector_check 1)
+    target_include_directories(bf2_input_object_collector_check PRIVATE "${BF2_ROOT}")
+    target_link_libraries(bf2_input_object_collector_check PRIVATE bf2_recovered dice_py
+        Threads::Threads ${CMAKE_DL_LIBS} ${CURSES_LIBRARIES})
+    if(BUILD_TESTING)
+        add_test(NAME bf2_input_object_collector_check COMMAND bf2_input_object_collector_check)
+    endif()
+
+    # [TEMP] Observe the Windows callback imports on the native host without a UI or trap.
+    foreach(debug_image IN ITEMS 0 1)
+        set(debug_check "bf2_debug_callback_${debug_image}_check")
+        add_executable(${debug_check} EXCLUDE_FROM_ALL Code/Tests/debug_callback_runtime.cpp)
+        bf2_configure_cpp_target(${debug_check})
+        bf2_set_platform_compat(${debug_check})
+        bf2_set_image(${debug_check} ${debug_image})
+        target_include_directories(${debug_check} PRIVATE "${BF2_ROOT}" Code/Tests/debug_callback)
+        if(BUILD_TESTING)
+            add_test(NAME ${debug_check} COMMAND ${debug_check} +noSound 1)
+        endif()
+    endforeach()
+
+    # [TEMP] Run the production bot schedule through complete and partial budgets.
+    set(bot_schedule_source "${CMAKE_CURRENT_BINARY_DIR}/bot_schedule_actual.cpp")
+    add_custom_command(OUTPUT "${bot_schedule_source}"
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/Code/Tests/bot_schedule_runtime.py"
+            "${bot_schedule_source}"
+        DEPENDS Code/Tests/bot_schedule_runtime.py Code/Tests/bot_schedule_runtime.cpp
+            Code/BF2/AI/AIDLL/AI/Main/BotManager.cpp Code/BF2/AI/AIDLL/AI/Main/BotManager.h)
+    add_executable(bf2_bot_schedule_check EXCLUDE_FROM_ALL "${bot_schedule_source}")
+    bf2_configure_cpp_target(bf2_bot_schedule_check)
+    bf2_set_image(bf2_bot_schedule_check 0)
+    if(CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")
+        target_compile_options(bf2_bot_schedule_check PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+        target_link_options(bf2_bot_schedule_check PRIVATE -fsanitize=address,undefined)
+    endif()
+    if(BUILD_TESTING)
+        add_test(NAME bf2_bot_schedule_check COMMAND bf2_bot_schedule_check)
+    endif()
+
+    set(player_vehicle_source "${CMAKE_CURRENT_BINARY_DIR}/player_vehicle_actual.cpp")
+    add_custom_command(OUTPUT "${player_vehicle_source}"
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/Code/Tests/player_vehicle_runtime.py"
+            "${player_vehicle_source}"
+        DEPENDS Code/Tests/player_vehicle_runtime.py Code/Tests/player_vehicle_runtime.cpp
+            Code/BF2/Game/GameLogic/Player.cpp)
+    foreach(vehicle_image IN ITEMS 0 1)
+        set(vehicle_check "bf2_player_vehicle_${vehicle_image}_check")
+        add_executable(${vehicle_check} EXCLUDE_FROM_ALL "${player_vehicle_source}")
+        bf2_configure_cpp_target(${vehicle_check})
+        bf2_set_image(${vehicle_check} ${vehicle_image})
+        target_include_directories(${vehicle_check} PRIVATE "${BF2_ROOT}")
+        if(BUILD_TESTING)
+            add_test(NAME ${vehicle_check} COMMAND ${vehicle_check} +noSound 1)
+        endif()
+    endforeach()
+
+    foreach(sensing_image IN ITEMS 0 1)
+        set(sensing_check "bf2_bot_senses_list_${sensing_image}_check")
+        add_executable(${sensing_check} EXCLUDE_FROM_ALL Code/Tests/bot_senses_list_runtime.cpp)
+        bf2_configure_cpp_target(${sensing_check})
+        bf2_set_platform_compat(${sensing_check})
+        bf2_set_image(${sensing_check} ${sensing_image})
+        target_include_directories(${sensing_check} PRIVATE "${BF2_ROOT}")
+        if(BUILD_TESTING)
+            add_test(NAME ${sensing_check} COMMAND ${sensing_check})
+        endif()
+    endforeach()
 
     # [TEMP] Template file bookkeeping, iterative culling, scheduling and digest values.
     add_executable(bf2_ai_cull_utils_check EXCLUDE_FROM_ALL
@@ -4410,6 +4516,39 @@ if(UNIX)
     endif()
     if(BUILD_TESTING)
         add_test(NAME bf2_meme_pointer_style_check COMMAND bf2_meme_pointer_style_check)
+    endif()
+
+    # Node's native event adapter also reaches path transitions and Vec2 comparison.
+    foreach(check bf2_meme_actions_check bf2_meme_input_check bf2_meme_menu_check
+                  bf2_meme_client_helpers_check bf2_meme_pointer_style_check
+                  bf2_slider_node_check bf2_game_frontier_check)
+        if(TARGET ${check})
+            target_sources(${check} PRIVATE
+                "${BF2_ROOT}/External/BFMeme/PathNode.cpp"
+                "${BF2_ROOT}/External/BFMeme/PathActions.cpp"
+                "${BF2_ROOT}/External/BFMeme/NameNode.cpp"
+                "${BF2_ROOT}/External/BFMeme/NodeState.cpp"
+                "${BF2_ROOT}/External/BFMeme/InputNodeVisitors.cpp"
+                "${BF2_ROOT}/Math/Vec3.cpp")
+        endif()
+    endforeach()
+
+    # [TEMP] Device-free coefficient stores checked against the PE instruction sequences.
+    add_executable(bf2_camera_spring_setters_check EXCLUDE_FROM_ALL
+        Code/Tests/camera_spring_setters_runtime.cpp
+        "${BF2_ROOT}/Animation/BoneAnimation/CameraSpring.cpp")
+    bf2_configure_cpp_target(bf2_camera_spring_setters_check)
+    bf2_set_platform_compat(bf2_camera_spring_setters_check)
+    bf2_set_image(bf2_camera_spring_setters_check 0)
+    target_compile_definitions(bf2_camera_spring_setters_check PRIVATE BF2_NATIVE_X87=1)
+    target_compile_options(bf2_camera_spring_setters_check PRIVATE -ffunction-sections -fdata-sections)
+    if(APPLE)
+        target_link_options(bf2_camera_spring_setters_check PRIVATE -Wl,-dead_strip)
+    else()
+        target_link_options(bf2_camera_spring_setters_check PRIVATE -Wl,--gc-sections)
+    endif()
+    if(BUILD_TESTING)
+        add_test(NAME bf2_camera_spring_setters_check COMMAND bf2_camera_spring_setters_check)
     endif()
 
     # [TEMP] Content-free bookkeeping and quaternion checks against production bodies.

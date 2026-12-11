@@ -121,6 +121,17 @@ public:
     virtual void  mapMaterial(unsigned int, const std::string&, unsigned int);  // +0x100
 
     virtual void  setRelativePositionOffset(const Vec3&);                // +0x104
+#if !DEDICATED
+    void setAnimatedUVTranslationMax(const Math::Vec2& value);
+    // Console setters preserve the client's floating-point load/store semantics.
+    void setDragOffset(const Math::Vec3& value);
+    void setDragModifier(const Math::Vec3& value);
+    void setCenterOfMassOffset(const Math::Vec3& value);
+    void setCenterOfCollisionOffset(const Math::Vec3& value);
+    void setInertiaModifier(const Math::Vec3& value);
+    void setPortalPassingPosition(const Math::Vec3& value);
+    void setAnimatedUVRotationScale(const Math::Vec2& value);
+#endif
     // NON-const and BY value in both ports; both bodies copy into a hidden sret buffer.
     virtual Vec3 getRelativePositionOffset();                            // +0x108
 

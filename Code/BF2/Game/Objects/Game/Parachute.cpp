@@ -20,7 +20,7 @@
 #include "../../../Physics/PhysicsUtil.h"          // turnPhysicsOff - init's debug arm
 #include "../../../Scene/Object/PlayerManager.h"   // local-human camera capture
 #include "../ObjectLayoutAccess.h"                 // raw node/sibling reads used by retail
-#include "../Base/FreeCamera.h"                    // detachSoldier's m_traceObject write
+#include "../Base/FreeCamera.h"                    // detachSoldier's trace target
 #include "../IPlayer.h"                            // exitVehicle's argument
 #include "../TemplateLeaves.h"                     // ParachuteTemplate
 #include "Soldier.h"                               // detachSoldier -> enableRagDoll
@@ -94,6 +94,7 @@ Parachute::Parachute(const ParachuteTemplate* objectTemplate)
 
 // D1 - 0x8194xxx, 95 B: drop the weak block, then the base chain (the revectors are the
 // compiler's).
+// BF2.exe 0x005FDB70; dedicated PE 0x0059A250; ELF D0 0x08195F40.
 Parachute::~Parachute()
 {
     dropWeakBlock(m_freeCameraWeak);
@@ -487,8 +488,7 @@ void Parachute::detachSoldier()
 
     // The camera weak target is likewise tested and loaded again for the use, rather than cached.
     if (weakTarget<IObject>(m_freeCameraWeak))
-        static_cast<FreeCamera*>(weakTarget<IObject>(m_freeCameraWeak))->m_traceObject =
-            soldierObject->getWeakPtr();
+        static_cast<FreeCamera*>(weakTarget<IObject>(m_freeCameraWeak))->setTraceObject(soldierObject);
 }
 
 } // namespace world

@@ -83,6 +83,8 @@ int geometryGetLodCount(void* geometry) { return geometry_part::getLodCount(geom
 // ELF C2/C1 0x826B760/0x826B800 (150 B), PE 0x5A0D90.  The launch-delay start tick is
 // deliberately absent from the initializer list: neither shipped constructor writes it, and the
 // adjacent false validity byte prevents a read until fire() has populated it.
+// BF2.exe 0x006038E0; allocation603990 is0x15C, and the three event bytes,
+// drop-effect fields and borrowed template match this leaf's source order.
 SingleFireComp::SingleFireComp(SingleFireCompTemplate* objectTemplate)
     : FireComp(objectTemplate)
     , m_refCount(1)
@@ -97,6 +99,8 @@ SingleFireComp::SingleFireComp(SingleFireCompTemplate* objectTemplate)
 {
 }
 
+// BF2.exe 0x00603830/0x00603960; dedicated PE 0x005A28A0; ELF 0x826B8A0.
+// Restores the two SingleFireComp faces then enters FireComp.
 SingleFireComp::~SingleFireComp()
 {
 }
@@ -520,6 +524,8 @@ SingleFireCompTemplate::SingleFireCompTemplate()
 {
 }
 
+// BF2.exe 0x006035C0; bf2_w32ded.exe 0x005A2700; ELF 0x0826DA90.
+// BF2.exe 0x0060F750; dedicated PE 0x005AE810 are the nondeleting body.
 SingleFireCompTemplate::~SingleFireCompTemplate()
 {
 }

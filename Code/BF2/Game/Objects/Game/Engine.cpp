@@ -11,6 +11,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstring>
 
 #include "../../../Core/Ids.h"
 #include "../../../Core/IBase.h"
@@ -340,17 +341,52 @@ void Engine::handleUpdate(float dt, unsigned int flags)
                 return TrackTurnFields{m_template->m_trackTurnAcceleration,m_dword210,m_dword214};
             });
 #else
+#if !DEDICATED
+        // BF2.exe 6806C4..6806EF stores only after multiplying the ST0 quotient.
+        const bf2x87::Real speedFriction = getMeanTrackFriction();
+        const float turnSpeed = bf2x87::store(bf2x87::mul(speedFriction,
+            bf2x87::wideQuiet(m_template->m_trackTurnSpeed)));
+        const bool canTurn = bf2x87::less(
+            bf2x87::abs(bf2x87::wideQuiet(physicsNode->getRotationalSpeed().y)),
+            bf2x87::wideQuiet(turnSpeed));
+#else
         const int contactCount = m_dword214 < 1 ? 1 : m_dword214;
         const float meanFriction = m_dword210 / static_cast<float>(contactCount);
-        if (meanFriction * m_template->m_trackTurnSpeed
-            > std::fabs(physicsNode->getRotationalSpeed().y))
+        const bool canTurn = meanFriction * m_template->m_trackTurnSpeed
+            > std::fabs(physicsNode->getRotationalSpeed().y);
+#endif
+        if (canTurn)
         {
+#if !DEDICATED
+            // The second call follows the virtual physics query; do not cache the first result.
+            // BF2.exe 6806F3..680708 multiplies twice before its float store.
+            const bf2x87::Real accelerationFriction = getMeanTrackFriction();
+            const bf2x87::Real scaledFriction = bf2x87::mul(accelerationFriction,
+                bf2x87::wideQuiet(m_template->m_trackTurnAcceleration));
+            float turnAcceleration = bf2x87::store(bf2x87::mul(scaledFriction,
+                bf2x87::wideQuiet(xRotationRatio)));
+            if (bf2x87::less(bf2x87::wideQuiet(nextInput), bf2x87::wide(0.0f)))
+                turnAcceleration = bf2x87::store(-bf2x87::wideQuiet(turnAcceleration));
+            const Vec3& previous = physicsNode->getRotationalAcceleration();
+#if defined(BF2X87_NATIVE_EXTENDED)
+            volatile
+#endif
+            const bf2x87::Operand z = bf2x87::wideQuiet(previous.z);
+            const bf2x87::Operand requestedY = bf2x87::wideQuiet(turnAcceleration);
+            const bf2x87::Operand previousY = bf2x87::wideQuiet(previous.y);
+            const bf2x87::Real y = bf2x87::add(requestedY, previousY);
+            Vec3 acceleration;
+            std::memcpy(&acceleration.x, &previous.x, sizeof(acceleration.x));
+            acceleration.y = bf2x87::store(y);
+            acceleration.z = bf2x87::store(z);
+#else
             float turnAcceleration = meanFriction * m_template->m_trackTurnAcceleration
                                    * xRotationRatio;
             if (nextInput < 0.0f)
                 turnAcceleration = -turnAcceleration;
             Vec3 acceleration = physicsNode->getRotationalAcceleration();
             acceleration.y += turnAcceleration;
+#endif
             physicsNode->setRotationalAcceleration(acceleration);
         }
 #endif
@@ -784,6 +820,17 @@ bf2x87::EngineValue Engine::getCurrentRatio() const
     return bf2x87::div(numerator, bf2x87::engineRegister(m_template->getGearRatio(m_gear)));
 }
 bf2x87::EngineValue Engine::getCurrentTorque() const  { return bf2x87::engineRegister(m_template->getTorque(m_input)); }
+
+#if !DEDICATED
+// BF2.exe 0x00680190; name [INFERRED] from the tracked-steering caller.
+// The divisor is loaded as a signed integer, and the quotient stays in ST0 until
+// the caller multiplies it. Real carries that result through the native numeric policy.
+bf2x87::Real Engine::getMeanTrackFriction() const
+{
+    const int count = m_dword214 < 1 ? 1 : m_dword214;
+    return bf2x87::div(bf2x87::wideQuiet(m_dword210), bf2x87::wideExact(count));
+}
+#endif
 
 void Engine::debugDraw() {}
 

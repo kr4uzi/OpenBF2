@@ -426,8 +426,12 @@ PyRef buildArgs(const int& a0, const std::string& a1)
 // buildArgs<IPlayer*, int, int> - 0x80A4770, 227 B (emitted in Squad's TU; Squad::removeFromSquad
 // fires Python event 11 with (player, squadId, 0)). read AND to_py(IPlayer*)
 // then two PyInt_FromLong into a 3-tuple, the usual guard and two-step.
+// BF2.exe 0x004E8170 is the protected-squad-id instantiation of this builder:
+// it decodes the second argument before PyInt_FromLong.
 PyRef buildArgs(world::IPlayer* const& a0, const int& a1, const int& a2)
 {
+    // [CHOSEN, not recovered] Client plain ints follow the owner's 2026-12-02
+    // decision in docs/reconstruction-choices.md#plain-arithmetic; ELF ints are plain.
     if (!pythonHost()->isInitialized())
         return PyRef();
 
@@ -678,6 +682,7 @@ PyRef buildArgs(world::IPlayer* const& a0, world::IPlayer* const& a1, world::IOb
 // PythonComp — the cache that gives Python object identity. Declaration and full reasoning are in
 // PythonComp.h; these are the nine bodies, all of which live in this TU's address range.
 
+// BF2.exe 0x0065F260; bf2_w32ded.exe 0x006141B0.
 PythonComp::PythonComp(PyObject* object)
     : m_refCount(1)                     // [eax+4] = 1
     , m_object(object)                  // [eax+8] = arg

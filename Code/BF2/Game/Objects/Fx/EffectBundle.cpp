@@ -503,7 +503,10 @@ void EffectBundle::startEffects()
         {
             (*i)->setFovOverride(fovOverride && firstPerson);
             (*i)->reserved03(firstPerson);
-            ++startedInstances;
+#if !DEDICATED
+            if (fxtrace::armed())
+                ++startedInstances;
+#endif
         }
     // [TEMP] [RETIRE-WHEN: fx-explosion-diagnosed] - FxTrace.h; timed bundles only
     if (m_timeToLive > 0.0f)

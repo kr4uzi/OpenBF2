@@ -59,6 +59,7 @@ ItemNetworkable::ItemNetworkable()
 }
 
 
+// BF2.exe 0x00633D80; bf2_w32ded.exe 0x005E5D60.
 ItemNetworkable::~ItemNetworkable()
 {
     if (m_records)
@@ -266,6 +267,7 @@ void ItemNetworkable::setNetUpdate(io::BitStream& stream, float updateTime, bool
 // (empty); PE 0x5E5D90: ret 4.
 void ItemNetworkable::predict(float) {}
 // 36, despite the variable-width packet.
+// BF2.exe 0x0054D1F6; dedicated PE 0x004D9B20; ELF 0x0823BD30.
 unsigned int ItemNetworkable::getMinimumBitSize() const { return 36; }
 
 static_assert(sizeof(ItemNetworkable::Record) == 52, "Item baseline stride");

@@ -151,9 +151,17 @@ void BotManager::action(const double& budget)
     }
 
     // Rotate the work this tick did not reach toward the front: at most the ring's five entries.
+    // [CHOSEN, not recovered] Defined completed-schedule marker; see reconstruction-choices.md.
+    // ELF 0x3DD6EB saves the header after all five updates (exit test 0x3DD668); 0x3DD8D7..0x3DD8DD reads its
+    // stale +8 payload. A value outside 0..4 preserves the native schedule's unchanged order.
+    constexpr int completedType = -1;
+    static_assert(completedType < BMUpdate::Idle || completedType > BMUpdate::Sensing,
+                  "The completed schedule marker must not select an update");
     int moves = 5;
     std::list<BMUpdate>::iterator front = m_updates.begin();
-    while (front != m_updates.end() && front->type != update->type && moves > 0)
+    while (front != m_updates.end()
+           && front->type != (update == m_updates.end() ? completedType : update->type)
+           && moves > 0)
     {
         m_updates.push_back(*front);
         m_updates.erase(front++);

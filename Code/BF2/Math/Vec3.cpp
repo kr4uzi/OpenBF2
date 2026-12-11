@@ -2,6 +2,8 @@
 
 #include "Vec3.h"
 #include "../Platform/X87Compat.h"
+#include <cstdint>
+#include <cstring>
 #include <cmath>        // makeOrthonormalBasis
 #include <istream>      // the console Vec3 text form below
 #include <ostream>
@@ -66,6 +68,144 @@ Vec3 lineUnit(const LineVector& live,bool storedUnit=false,bool storedZero=false
 }
 
 namespace Math {
+
+#if !DEDICATED
+// [INFERRED] Factoring of the client vector helpers' x87 operand handling.
+namespace {
+#if defined(BF2X87_CLIENT_FLOAT)
+// The vector helpers use x87 NaN selection even when finite client arithmetic is binary32.
+bf2x87::Real vectorNaN(bf2x87::Operand stack, bf2x87::Operand other)
+{
+    if (!bf2x87::isNaN(stack)) return static_cast<bf2x87::Real>(other);
+    if (!bf2x87::isNaN(other)) return static_cast<bf2x87::Real>(stack);
+    std::uint64_t a, b;
+    std::memcpy(&a, &stack, sizeof(a));
+    std::memcpy(&b, &other, sizeof(b));
+    const std::uint64_t magnitude = 0x7fffffffffffffffULL;
+    return static_cast<bf2x87::Real>((a & magnitude) > (b & magnitude) ||
+        ((a & magnitude) == (b & magnitude) && !(a >> 63)) ? stack : other);
+}
+
+// A signaling memory operand loses to an already quiet stack NaN. FLD would quiet
+// it first and change that selection, so retain its original classification.
+bf2x87::Operand vectorMemoryOperand(bf2x87::Operand stack, float memory)
+{
+    std::uint32_t bits;
+    std::memcpy(&bits, &memory, sizeof(bits));
+    const bool signaling = (bits & 0x7fffffffU) - 0x7f800001U < 0x003fffffU;
+    const bf2x87::Operand loaded = bf2x87::wideQuiet(memory);
+    return signaling && bf2x87::isNaN(stack) ? stack : loaded;
+}
+#endif
+
+bf2x87::Real vectorStackAdd(bf2x87::Operand stack, bf2x87::Operand other)
+{
+#if defined(BF2X87_CLIENT_FLOAT)
+    if (bf2x87::isNaN(stack) || bf2x87::isNaN(other)) return vectorNaN(stack, other);
+#endif
+    return bf2x87::add(stack, other);
+}
+
+bf2x87::Real vectorMemoryAdd(bf2x87::Operand stack, float memory)
+{
+#if defined(BF2X87_CLIENT_FLOAT)
+    return vectorStackAdd(stack, vectorMemoryOperand(stack, memory));
+#else
+    return bf2x87::add(stack, bf2x87::wideQuiet(memory));
+#endif
+}
+
+bf2x87::Real vectorMemoryMultiply(bf2x87::Operand stack, float memory)
+{
+#if defined(BF2X87_CLIENT_FLOAT)
+    const bf2x87::Operand other = vectorMemoryOperand(stack, memory);
+    if (bf2x87::isNaN(stack) || bf2x87::isNaN(other)) return vectorNaN(stack, other);
+    return bf2x87::mul(stack, other);
+#else
+    return bf2x87::mul(stack, bf2x87::wide(memory));
+#endif
+}
+}
+
+// BF2.exe 0x007CBC10; compares x before loading y. FUCOMPP stays quiet for qNaNs.
+// Method name and placement [INFERRED] from the two-float pointer-position caller.
+bool Vec2::operator==(const Vec2& other) const
+{
+#if defined(BF2X87_NATIVE_EXTENDED)
+    volatile
+#endif
+    const bf2x87::Operand firstX = bf2x87::wideQuiet(x);
+#if defined(BF2X87_NATIVE_EXTENDED)
+    volatile
+#endif
+    const bf2x87::Operand secondX = bf2x87::wideQuiet(other.x);
+    if (!(firstX == secondX)) return false;
+#if defined(BF2X87_NATIVE_EXTENDED)
+    volatile
+#endif
+    const bf2x87::Operand firstY = bf2x87::wideQuiet(y);
+#if defined(BF2X87_NATIVE_EXTENDED)
+    volatile
+#endif
+    const bf2x87::Operand secondY = bf2x87::wideQuiet(other.y);
+    return firstY == secondY;
+}
+
+// BF2.exe 0x005EA630. FCOMP makes unordered sums unequal as well.
+bool Vec2::differsBeyondEpsilon(const Vec2& other) const
+{
+#if defined(BF2X87_NATIVE_EXTENDED)
+    volatile
+#endif
+    const bf2x87::Real differenceY = bf2x87::abs(bf2x87::sub(
+        bf2x87::wideQuiet(y), bf2x87::wideQuiet(other.y)));
+    const bf2x87::Real differenceX = bf2x87::abs(bf2x87::sub(
+        bf2x87::wideQuiet(x), bf2x87::wideQuiet(other.x)));
+    return !bf2x87::lessEqual(bf2x87::add(differenceY, differenceX),
+        bf2x87::wide(0.00000011920928955078125f));
+}
+
+// BF2.exe 0x00647CC0. [INFERRED] helper name; 0x006482EF discards its result.
+void Vec3::setScaledSum(const Vec3& a, const Vec3& b, float scale)
+{
+    // Keep the two FLDs before the prefill, including their NaN effects.
+#if defined(BF2X87_NATIVE_EXTENDED)
+    volatile
+#endif
+    const bf2x87::Operand az = bf2x87::wideQuiet(a.z);
+#if defined(BF2X87_NATIVE_EXTENDED)
+    volatile
+#endif
+    const bf2x87::Operand ay = bf2x87::wideQuiet(a.y);
+    std::uint32_t ax;
+    std::memcpy(&ax, &a.x, sizeof(ax));
+    y = bf2x87::store(ay);
+    std::memcpy(&x, &ax, sizeof(ax));
+    z = bf2x87::store(az);
+    const bf2x87::Real px = vectorMemoryMultiply(bf2x87::wideQuiet(scale), b.x);
+    const float py = bf2x87::store(vectorMemoryMultiply(bf2x87::wideQuiet(scale), b.y));
+    const float pz = bf2x87::store(vectorMemoryMultiply(bf2x87::wideQuiet(scale), b.z));
+    x = bf2x87::store(vectorMemoryAdd(px, x));
+    y = bf2x87::store(vectorMemoryAdd(ay, py));
+    z = bf2x87::store(vectorStackAdd(bf2x87::wide(pz), az));
+}
+
+// BF2.exe 0x008007C0. [INFERRED] method name; hidden result, t, then four value words.
+Vec4 Vec4::lerp(float t, Vec4 other) const
+{
+    const bf2x87::Real scale = bf2x87::sub(bf2x87::wide(1.0f), bf2x87::wide(t));
+    Vec4 result;
+    result.x = bf2x87::store(vectorStackAdd(vectorMemoryMultiply(scale, x),
+        vectorMemoryMultiply(bf2x87::wideQuiet(t), other.x)));
+    result.y = bf2x87::store(vectorStackAdd(vectorMemoryMultiply(scale, y),
+        vectorMemoryMultiply(bf2x87::wideQuiet(t), other.y)));
+    result.z = bf2x87::store(vectorStackAdd(vectorMemoryMultiply(scale, z),
+        vectorMemoryMultiply(bf2x87::wideQuiet(t), other.z)));
+    result.w = bf2x87::store(vectorStackAdd(vectorMemoryMultiply(scale, w),
+        vectorMemoryMultiply(bf2x87::wideQuiet(t), other.w)));
+    return result;
+}
+#endif
 
 
 // [CHOSEN, not recovered] Stable zero-vector storage for reference-returning accessors.

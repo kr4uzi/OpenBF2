@@ -202,6 +202,9 @@ void writeCrashDump(EXCEPTION_POINTERS* exception, const wchar_t* fileName)
 
 // Builds a timestamped crash-dump filename in static storage. [INFERRED] Name.
 // The first call chooses the base; later calls append timestamps to that same string.
+// BF2.exe 0x004331D0; bf2_w32ded.exe 0x0040EAF0.
+// The dedicated compiler adds a security-cookie word to the frame; the wide-string
+// substitutions and static filename update are the same in both PEs.
 const wchar_t* crashDumpTargetName(const wchar_t* baseFileName)
 {
     std::wstring dateTime = toWideString(systemInfo()->getDateTimeString());

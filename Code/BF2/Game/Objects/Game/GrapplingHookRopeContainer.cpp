@@ -103,6 +103,7 @@ GrapplingHookRopeContainer::GrapplingHookRopeContainer(
 }
 
 // root containers remove themselves from GameLogic before the base teardown.
+// BF2.exe 0x005D4400; bf2_w32ded.exe 0x00579300; ELF 0x0817D950.
 GrapplingHookRopeContainer::~GrapplingHookRopeContainer()
 {
     if (!getParent())
@@ -217,6 +218,7 @@ void GrapplingHookRopeContainer::setState(AnimationState state)
 }
 
 // walk the raw sibling chain and return the first camera-bearing child object.
+// BF2.exe 0x005DA1C0, folded with the other two container getCamera methods.
 IObject* GrapplingHookRopeContainer::getCamera()
 {
     IObject* child = getChild();

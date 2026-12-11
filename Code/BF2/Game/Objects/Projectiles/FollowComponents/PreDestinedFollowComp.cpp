@@ -48,6 +48,7 @@ PreDestinedFollowComp::PreDestinedFollowComp(PreDestinedFollowCompTemplate* obje
 
 // Generated list/WeakPtr/base destruction is exactly the ELF D2/D1 pair at 0x8297E50/0x8297EC0
 // and PE 0x5BB760. The target's control block is released after the debug list is destroyed.
+// BF2.exe 0x0061C280; dedicated PE 0x005BBB60: deleting form with member/base cleanup inlined.
 PreDestinedFollowComp::~PreDestinedFollowComp() {}
 
 void PreDestinedFollowComp::addRef() { ++m_refCount; }
@@ -154,7 +155,9 @@ bool PreDestinedFollowComp::followTarget(IObject* target, float)
         if (++m_debugPointCounter > 5)
         {
             m_debugPointCounter = 0;
-            m_debugPoints.insert(m_debugPoints.begin(), m_initObject->getAbsolutePosition());
+            // ELF 82982CE..82982EC inserts before the header; BF2.exe 61C38C
+            // calls push_back 61C1D0 (head, head->prev): oldest point first.
+            m_debugPoints.push_back(m_initObject->getAbsolutePosition());
         }
 #if !DEDICATED
         // BF2.exe 0x0061C391..0x0061C484: only subsequent follow updates

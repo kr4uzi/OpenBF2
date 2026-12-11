@@ -130,6 +130,7 @@ unsigned char ConsoleObjectBaseImpl::getCategory() const     { return m_category
 const char*   ConsoleObjectBaseImpl::getReturnType() const   { return m_returnType; }  // -> +0x4C
 // BF2VoipServer.exe 0x00402F4E
 // BF2VoipServer.dll 0x1000DB44
+// BF2.exe 0x00659ED0; dedicated PE 0x0055B920; ELF 0x083BE7F0.
 int           ConsoleObjectBaseImpl::getMinNoArgs() const    { return m_minNoArgs; }   // -> +0x18
 // BF2VoipServer.exe 0x00402F52
 // BF2VoipServer.dll 0x1000DB48
@@ -200,6 +201,7 @@ std::pair<const void*, const void*> ConsoleObjectBaseImpl::getObjectRange() cons
 // binding vtables point at 0x410C61. The earlier empty-string default was a reconstruction error.
 // BF2VoipServer.exe 0x00402FBC
 // BF2VoipServer.dll 0x1000DBAA
+// BF2.exe 0x00410C61; dedicated PE 0x00410540; ELF 0x083BE930.
 std::string ConsoleObjectBaseImpl::getObjectDeltaAsString() const  { return std::string("No Delta"); }
 // BF2VoipServer.exe 0x004032BF
 std::pair<std::string, std::string> ConsoleObjectBaseImpl::getObjectRangeAsString() const
@@ -210,7 +212,8 @@ void        ConsoleObjectBaseImpl::checkObjectRange(bool)          { }
 bool        ConsoleObjectBaseImpl::objectHasBundledType() const    { return false; }
 // PE 0x10051E60 (RendDX9.dll copy, vtable +0x80 default: constructs an empty string).
 // BF2VoipServer.dll 0x1000DBC2
-std::string ConsoleObjectBaseImpl::getObjectTypeDescription() const { return std::string(); }
+// BF2.exe 0x00410C79; dedicated PE 0x00581670; ELF 0x083BEA00.
+std::string ConsoleObjectBaseImpl::getObjectTypeDescription() const { return std::string(""); }
 
 ConsoleObjectBaseImpl::~ConsoleObjectBaseImpl() { }
 

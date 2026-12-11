@@ -13,6 +13,7 @@
 #include "../Game/Objects/IObject.h"
 #include "../Game/Objects/ObjectLayoutAccess.h"
 #include "../Game/Objects/Game/Soldier.h"   // updateLatencyState samples getPose() (+0x278)
+#include "../Platform/X87Compat.h"
 
 namespace dice {
 namespace hfe {
@@ -129,6 +130,7 @@ const Mat4& SoldierPhysicsNode::getPrevTransformation() const
     return m_prevTransformation;
 }
 
+// BF2.exe 0x006EA310; dedicated PE 0x0069F740; ELF 0x08376CB0.
 void SoldierPhysicsNode::setPrevTransformation(const Mat4& m)
 {
     m_prevTransformationIsObjects = false;
@@ -306,12 +308,36 @@ void SoldierPhysicsNode::updatePositionalDragAdvanced(float areaZ, float areaY, 
     drag.y = clipSoldierDragComponent(m_positionalSpeed.y, drag.y) * 30.0f;
     drag.z = clipSoldierDragComponent(m_positionalSpeed.z, drag.z) * 30.0f;
 
+#if !DEDICATED
+    addPositionalAcceleration(drag);
+#else
     m_positionalAcceleration.x += drag.x;
     m_positionalAcceleration.y += drag.y;
     m_positionalAcceleration.z += drag.z;
     snapSmall(m_positionalAcceleration);
 #endif
+#endif
 }
+
+#if !DEDICATED
+// BF2.exe 0x006EA330; name [INFERRED]. The x component loads self first;
+// y and z load the argument first. All three sums are stored before snapping.
+void SoldierPhysicsNode::addPositionalAcceleration(const Vec3& value)
+{
+    m_positionalAcceleration.x = bf2x87::store(bf2x87::add(
+        bf2x87::wideQuiet(m_positionalAcceleration.x), bf2x87::wideQuiet(value.x)));
+    m_positionalAcceleration.y = bf2x87::store(bf2x87::add(
+        bf2x87::wideQuiet(value.y), bf2x87::wideQuiet(m_positionalAcceleration.y)));
+    m_positionalAcceleration.z = bf2x87::store(bf2x87::add(
+        bf2x87::wideQuiet(value.z), bf2x87::wideQuiet(m_positionalAcceleration.z)));
+    if (bf2x87::less(bf2x87::abs(bf2x87::wideQuiet(m_positionalAcceleration.x)), bf2x87::wide(EPS)))
+        m_positionalAcceleration.x = 0.0f;
+    if (bf2x87::less(bf2x87::abs(bf2x87::wideQuiet(m_positionalAcceleration.y)), bf2x87::wide(EPS)))
+        m_positionalAcceleration.y = 0.0f;
+    if (bf2x87::less(bf2x87::abs(bf2x87::wideQuiet(m_positionalAcceleration.z)), bf2x87::wide(EPS)))
+        m_positionalAcceleration.z = 0.0f;
+}
+#endif
 
 const Vec3& SoldierPhysicsNode::getTangentSpeed(const Vec3&)
 {

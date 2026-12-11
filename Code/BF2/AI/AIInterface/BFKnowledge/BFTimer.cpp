@@ -27,6 +27,7 @@ IBFTimer::IBFTimer()
 }
 
 // ELF 0x841C200 / 0x841C280 / 0x841C300.
+// BF2.exe 0x00826BF0; dedicated PE 0x00753930: conditional singleton unregister.
 IBFTimer::~IBFTimer()
 {
     if (CommonSingletonServer::m_iBFTimer == this)
@@ -45,6 +46,7 @@ BFTimer::BFTimer()
 // the vptr reset, `operator delete` on the wall
 // clock, then the base destructor. It really does free the eight bytes the ctor allocated.
 // ELF 0x841BF50 / 0x841BF80 / 0x841BFB0.
+// BF2.exe 0x0081FED0; dedicated PE 0x0074B0B0: deleting form with the wall-clock delete inlined.
 BFTimer::~BFTimer()
 {
     delete m_wallClock;

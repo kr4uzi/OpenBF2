@@ -15,6 +15,7 @@
 #endif
 
 #include <cfloat>                                   // FLT_EPSILON
+#include <cfenv>
 #include <cmath>
 #include <cstring>
 
@@ -58,6 +59,7 @@
 
 namespace dice {
 namespace hfe {
+extern int g_debugMissiles;          // direct counter: PE 0x009A8E0C / ELF 0x08AAC284
 namespace world {
 
 extern IBase* materialManager;      // ds:0x8AD2820, defined in Core/Globals.cpp
@@ -988,6 +990,7 @@ void GenericProjectile::handleMessage(TemplateMessage message, IPlayer* player, 
 // . This covers the complete componentless server arm and the typed
 // collision-component dispatch. The seek-only target-position calculation feeds a dead local in
 // the shipped function; its currently untyped manager callback is isolated to that non-null arm.
+// BF2.exe 0x006142A0; dedicated PE 0x005B3240; ELF 0x08283600.
 bool GenericProjectile::handleCollision(IObject* other,
                                         const Vec3& vecA,
                                         const Vec3& vecB,
@@ -1028,12 +1031,33 @@ bool GenericProjectile::handleCollision(IObject* other,
         static_cast<MaterialManager*>(materialManager)->getMaterialPtr(
             static_cast<unsigned int>(materialId));
     if (getUnderWater() == 0.0f
-        || (collisionMaterial && collisionMaterial->getHasWaterPhysics()))
+        || collisionMaterial->getHasWaterPhysics())
     {
         m_dword1C4 = materialId;
     }
 
-    m_vector1CC = vecB;
+    // [PLATFORM] PE 0x614380 loads z/y through x87 (also Vec3 copy 0x6EA5A0).
+    // ELF 0x08283724..0x08283734 copies integer words.
+#if defined(_WIN32) && defined(_M_IX86)
+    const auto collisionLoad = [](float value) {
+        std::uint32_t bits;
+        std::memcpy(&bits, &value, sizeof(bits));
+        if ((bits & 0x7fffffffU) - 0x7f800001U < 0x003fffffU) {
+            std::feraiseexcept(FE_INVALID);
+            bits |= 0x00400000U;
+            std::memcpy(&value, &bits, sizeof(value));
+        }
+        return value;
+    };
+    const float collisionZ = collisionLoad(vecB.z);
+    const float collisionY = collisionLoad(vecB.y);
+    const float collisionX = vecB.x;
+    m_vector1CC.y = collisionY;
+    m_vector1CC.x = collisionX;
+    m_vector1CC.z = collisionZ;
+#else
+    std::memmove(&m_vector1CC, &vecB, sizeof(m_vector1CC));
+#endif
     m_tick1C8 = static_cast<int>(WorldPref::getTickCount());
     const Vec3& absolutePosition = getAbsolutePosition();
     m_vec1D8.x = absolutePosition.x + vecC.x;
@@ -1053,14 +1077,11 @@ bool GenericProjectile::handleCollision(IObject* other,
     }
 
     // Missile debugging still performs the target/position calls even though their result is discarded.
-    // [PLATFORM] This build reads the debug counter through GameLogic instead of the ELF's direct global load.
-    if (gameLogic->getDebugMissiles() && m_seekComp)
+    if (g_debugMissiles && m_seekComp)
     {
-        IObject* const seekTarget = m_seekComp->getTargetObject();
-        if (seekTarget)
+        if (m_seekComp->getTargetObject())
         {
-            const Vec3 debugTargetPosition = seekTarget->getAbsolutePosition();
-            (void)debugTargetPosition;
+            m_seekComp->getTargetObject()->getAbsolutePosition();
         }
     }
 

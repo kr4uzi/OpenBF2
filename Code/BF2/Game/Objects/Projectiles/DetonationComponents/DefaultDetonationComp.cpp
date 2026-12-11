@@ -5,6 +5,7 @@
 // Default projectile detonation and impact-effect handling.
 
 #include "DefaultDetonationComp.h"
+#include "../../../../Core/ConsoleVectorCopy.h"
 
 #include <vector>
 
@@ -210,6 +211,7 @@ DefaultDetonationComp::DefaultDetonationComp(DefaultDetonationCompTemplate* obje
     m_timeUntilCanDetonate = m_template->getTimeUntilCanDetonate();
 }
 
+// BF2.exe 0x00618A10; dedicated PE 0x005B8160: deleting form with member/base cleanup inlined.
 DefaultDetonationComp::~DefaultDetonationComp() {}
 
 void DefaultDetonationComp::addRef() { ++m_refCount; }
@@ -910,6 +912,25 @@ bool DefaultDetonationComp::checkIfObjectCanTrigger(IObject* candidate)
 
 // . Every default below is the constructor's own store, cross-checked field by
 // field against the 45 pass-through getters on the component.
+#if !DEDICATED
+// BF2.exe 0x0051F68B; reference setter with z/y loads and y/x/z stores.
+// Names follow the console property; placement beside the template is [INFERRED].
+void DefaultDetonationCompTemplate::setEffectRotation(const Vec3& value)
+{
+    const auto copied = copyConsoleVector(value);
+    m_effectRotation[1] = copied.y;
+    std::memcpy(&m_effectRotation[0], &copied.x, sizeof(float));
+    m_effectRotation[2] = copied.z;
+}
+// BF2.exe 0x0051F6AF; all three loads precede hidden-result stores.
+Vec3 DefaultDetonationCompTemplate::getEffectRotation() const
+{
+    Vec3 value;
+    std::memcpy(&value, m_effectRotation, sizeof(value));
+    return loadConsoleVector(value);
+}
+#endif
+
 DefaultDetonationCompTemplate::DefaultDetonationCompTemplate()
     : m_refCount(1)
     , m_endEffect(0)

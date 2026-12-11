@@ -28,7 +28,8 @@ def physics_publication_order(source):
     """Read publication and removal order from the actual module bodies.
 
     ELF 0x08842870 inserts at end() (0x0884614F..0x0884616E);
-    PE 0x006DEC27 likewise inserts before the sentinel.
+    PE 0x006DEC27 likewise inserts before the sentinel. Instance order is append
+    order in both images, not a reversed list inferred from addresses alone.
     """
     helpers = dict(physicsConsoleObjects='world.physics',
                    heightmapConsoleObjects='world.physics.heightmap',
@@ -129,8 +130,10 @@ def compare_order(rows, manifest, publication=None):
     """Compare each original list in instance-address order, retaining duplicates.
 
     Source TUs can be split across files, so executable order is authoritative.
-    Separate lists in one original TU have independent insertion orders. Split
-    source lists are joined where the module's publication order is known.
+    Separate lists in one original TU have independent insertion orders. When a
+    reconstructed TU splits one original list, compare each source list with its
+    original subsequence. Where publication order is known from the module source,
+    also concatenate those compiled lists and compare the complete original list.
     """
     groups = collections.defaultdict(list)
     tags = collections.defaultdict(set)
@@ -163,6 +166,8 @@ def compare_order(rows, manifest, publication=None):
             totals = [0, 0, 0, 0]
             for tag in sorted(tags[key]):
                 subset = [r for r in bindings if r['source_list_tag'] == tag]
+                if any(not r['source_list_tag'] for r in bindings):
+                    raise ValueError('unresolved split ELF/source list: ' + repr(key))
                 compiled = [r for r in manifest if r['list_tag'] == tag]
                 subcounts, suberrors = compare_order(subset, compiled)
                 totals = [a + b for a, b in zip(totals, subcounts[key])]

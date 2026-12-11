@@ -273,6 +273,10 @@ class DefaultDetonationCompTemplate : public IProjectileCompTemplate, public io:
           // effectRotation arrives as three floats; the console binds it as a Vec3.
           void setEffectRotation(float x, float y, float z)
           { m_effectRotation[0] = x; m_effectRotation[1] = y; m_effectRotation[2] = z; }
+#if !DEDICATED
+          void setEffectRotation(const Vec3& value);
+          Vec3 getEffectRotation() const;
+#endif
 
           // The clamped pair's getters - retail has the setters as real symbols but no
           // getters; these are [CHOSEN] read-backs so the bindings can round-trip.
@@ -406,7 +410,7 @@ class ReplenishDetonationCompTemplate : public DefaultDetonationCompTemplate
     virtual bool  makeScript(io::IStream*);
 
     // Retail's generated console executors store these two leaf fields directly. These trivial
-    // wrappers preserve that operation while keeping ModuleProjectileComp.cpp out of the layout.
+    // wrappers preserve that operation while keeping console bindings out of the layout.
     void setReplenishingStrength(float value) { m_replenishingStrength = value; }
     float getReplenishingStrength() const { return m_replenishingStrength; }
     void setReplenishingType(ReplenishingType value) { m_replenishingType = value; }

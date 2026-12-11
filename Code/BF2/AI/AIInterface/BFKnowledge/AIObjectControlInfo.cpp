@@ -182,8 +182,22 @@ float AIObjectControlInfo::getThrottleSensitivity() const       { return m_templ
 float AIObjectControlInfo::getPitchSensitivity() const          { return m_template->m_pitchSensitivity; }
 float AIObjectControlInfo::getRollSensitivity() const           { return m_template->m_rollSensitivity; }
 float AIObjectControlInfo::getYawSensitivity() const            { return m_template->m_yawSensitivity; }
-float AIObjectControlInfo::getProportionalConstant() const      { return m_template->m_proportionalConstant; }
-float AIObjectControlInfo::getDerivativeConstant() const        { return m_template->m_derivativeConstant; }
+float AIObjectControlInfo::getProportionalConstant() const
+{
+#if !DEDICATED
+    return m_template->getProportionalConstant();
+#else
+    return m_template->m_proportionalConstant;
+#endif
+}
+float AIObjectControlInfo::getDerivativeConstant() const
+{
+#if !DEDICATED
+    return m_template->getDerivativeConstant();
+#else
+    return m_template->m_derivativeConstant;
+#endif
+}
 float AIObjectControlInfo::getAngleSpeedConstant() const        { return m_template->m_angleSpeedConstant; }
 float AIObjectControlInfo::getThrottleLookAhead() const         { return m_template->m_throttleLookAhead; }
 float AIObjectControlInfo::getPitchLookAhead() const            { return m_template->m_pitchLookAhead; }

@@ -46,6 +46,7 @@ AmbientEffectAreaManager::AmbientEffectAreaManager()
 
 // ELF D1 8164490 / PE 5890F0: relinquish the singleton only if it is ours.
 // Member teardown frees the indexes, never their objects, and does not reset ids.
+// BF2.exe 0x005E85A0; dedicated PE 0x005890F0.
 AmbientEffectAreaManager::~AmbientEffectAreaManager()
 {
     if (ambientEffectAreaManager == this)
@@ -71,6 +72,7 @@ void AmbientEffectAreaManager::addAmbientEffectArea(AmbientEffectArea* area)
 // ELF 81646B0 / PE 588F90. Retail requires a registered pointer: erase(find())
 // has no end check. It collects every matching map iterator before erasing any;
 // removal is by pointer, not by the object's current id.
+// BF2.exe 0x005E82E0; dedicated PE 0x00588F90.
 void AmbientEffectAreaManager::removeAmbientEffectArea(AmbientEffectArea* area)
 {
     m_areas.erase(m_areas.find(area));
@@ -119,6 +121,7 @@ AmbientEffectAreaTemplate::AmbientEffectAreaTemplate()
 }
 
 // (D1) / 112 B (D0): vptr restores, the string's _Rep release, BundleTemplate's dtor.
+// BF2.exe 0x005E7630; bf2_w32ded.exe 0x00589B80; ELF 0x08165E80.
 AmbientEffectAreaTemplate::~AmbientEffectAreaTemplate() {}
 
 unsigned int AmbientEffectAreaTemplate::getClassID() const { return CID_AmbientEffectAreaTemplate; }
@@ -303,6 +306,7 @@ AmbientEffectArea::AmbientEffectArea(const AmbientEffectAreaTemplate* objectTemp
 // removeAmbientEffectArea(this)`; clear again and free the head node; Bundle's dtor (D0 adds
 // operator delete). The list is cleared twice in the ELF - once before the manager call, once
 // after - which is idempotent; the member's own teardown covers both.
+// BF2.exe 0x005E8EE0; bf2_w32ded.exe 0x00589700.
 AmbientEffectArea::~AmbientEffectArea()
 {
     for (std::list<WeakPtr<IObject> >::iterator it = m_effects.begin(); it != m_effects.end(); ++it)
@@ -514,6 +518,8 @@ void AmbientEffectArea::trigger(IPlayer* player, const Vec3& position)
 }
 // Creates and initializes the selected effect and tracks its lifetime through a weak reference.
 // The original capacity path leaks a newly created object when the live list already exceeds ten.
+// BF2.exe 0x005E8710; bf2_w32ded.exe 0x00589260; ELF 0x081653D0.
+// The PE cleanup calls return; their continuations prune weak links before the >10 test.
 void AmbientEffectArea::playEffect(Vec3& position, int effectIndex, IObject* eventObject)
 {
     const IObjectTemplate* selected;

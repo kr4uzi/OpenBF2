@@ -15,6 +15,7 @@
 #include "../../../Physics/PhysicsType.h"
 #include <sstream>
 #include <cstring>
+#include <cstdint>
 #include "Particle.h"                                   // createObject's product
 #include "../../Main/Game.h"                            // isDedicated() - BF2.exe 0x440510
 #include "../../../Scene/Object/ObjectTypes/Base/ObjectTemplateManager.h"   // getCollisionEffectTemplate
@@ -157,6 +158,37 @@ float Random::getNormal()
 }
 
 namespace world {
+
+#if !DEDICATED
+namespace {
+void storeParticleVector(Vec3& destination, const Vec3& value)
+{
+#if defined(BF2X87_NATIVE_EXTENDED)
+    volatile
+#endif
+    const bf2x87::Operand z = bf2x87::wideQuiet(value.z);
+#if defined(BF2X87_NATIVE_EXTENDED)
+    volatile
+#endif
+    const bf2x87::Operand y = bf2x87::wideQuiet(value.y);
+    std::uint32_t x;
+    std::memcpy(&x, &value.x, sizeof(x));
+    destination.y = bf2x87::store(y);
+    std::memcpy(&destination.x, &x, sizeof(x));
+    destination.z = bf2x87::store(z);
+}
+}
+// BF2.exe 0x00566046; member names and source placement [INFERRED] from console callers.
+void ParticleTemplate::setDragOffset(const Vec3& value) { storeParticleVector(m_dragOffset, value); }
+// BF2.exe 0x005662FE.
+void ParticleTemplate::setCenterOfMassOffset(const Vec3& value) { storeParticleVector(m_centerOfMassOffset, value); }
+// BF2.exe 0x00566499.
+void ParticleTemplate::setCenterOfCollisionOffset(const Vec3& value) { storeParticleVector(m_centerOfCollisionOffset, value); }
+// BF2.exe 0x0056669E.
+void ParticleTemplate::setInertiaModifier(const Vec3& value) { storeParticleVector(m_inertiaModifier, value); }
+// BF2.exe 0x005671D9.
+void ParticleTemplate::setSizeModifier(const Vec3& value) { storeParticleVector(m_sizeModifier, value); }
+#endif
 
 // Initializes distributions/curves, then overrides lifetime to 10, transparency to 0 and drag to 0.
 // The default gravity sample is deterministically 1 and consumes no random draw.

@@ -11,6 +11,13 @@
 namespace dice {
 namespace hfe {
 
+#if !DEDICATED
+// BF2.exe 0x00464640; name [INFERRED]. Both branches use signed IDIV.
+int signedModulo(int value, int divisor)
+{
+    return value < 0 ? value % divisor + divisor : value % divisor;
+}
+#endif
 
 // Initialization succeeds without allocating resources.
 // ELF 0x49BAA0; bf2 0x83B7EF0.

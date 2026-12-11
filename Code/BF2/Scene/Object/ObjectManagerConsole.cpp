@@ -34,8 +34,27 @@ const char* const kObjectManagerConsoleTag = "world.objectManager";
 struct LocalActiveObject
 {
     static unsigned int mFlag;
+#if !DEDICATED
+    // Receiver-free accessors; names [INFERRED] from their console callers.
+    static unsigned char getLayer();
+    static unsigned char getGroup();
+#endif
 };
 unsigned int LocalActiveObject::mFlag;
+#if !DEDICATED
+// BF2.exe 0x00711F94; the caller711F49 zero-extends AL for the int property.
+unsigned char LocalActiveObject::getLayer()
+{
+    IObject* object = objectManager->getActiveObject();
+    return object ? object->getLayer() : 0;
+}
+// BF2.exe 0x007121CE; same null behavior and byte return, group virtual slot.
+unsigned char LocalActiveObject::getGroup()
+{
+    IObject* object = objectManager->getActiveObject();
+    return object ? object->getGroup() : 0;
+}
+#endif
 bool objectFlagActive(unsigned int mask)
 {
     LocalActiveObject::mFlag = mask;
@@ -85,8 +104,19 @@ void consoleObjectInitGrid(Vec2 min, Vec2 max, int cells, Vec3 offset)
 struct LocalActivePlayer
 {
     static Flag32Bits<IPlayer> mFlag;
+#if !DEDICATED
+    static bool getFlags();
+#endif
 };
 Flag32Bits<IPlayer> LocalActivePlayer::mFlag;
+#if !DEDICATED
+// BF2.exe 0x0071515B; the receiver register is discarded. Name [INFERRED].
+// IPlayer's PE +0x28 is testFlags (ELF +0x2C), not setFlags.
+bool LocalActivePlayer::getFlags()
+{
+    return playerManager->getActivePlayer()->testFlags(mFlag);
+}
+#endif
 bool playerFlagActive(const Flag32Bits<IPlayer>& flag)
 {
     LocalActivePlayer::mFlag = flag;
@@ -96,7 +126,11 @@ bool playerFlagGet(const Flag32Bits<IPlayer>& flag)
 {
     LocalActivePlayer::mFlag = flag;
     playerManager->getActivePlayer();
+#if !DEDICATED
+    return LocalActivePlayer::getFlags();
+#else
     return playerManager->getActivePlayer()->testFlags(LocalActivePlayer::mFlag);
+#endif
 }
 void playerFlagSet(const Flag32Bits<IPlayer>& flag, bool value)
 {
@@ -363,9 +397,14 @@ void objectLayerSet(int v)
 }
 int objectLayerGet()
 {
+#if !DEDICATED
+    objectManager->getActiveObject();
+    return LocalActiveObject::getLayer();
+#else
     (void)objectManager->getActiveObject();
     IObject* object = objectManager->getActiveObject();
     return object ? static_cast<int>(object->getLayer()) : 0;
+#endif
 }
 } // namespace
 
@@ -383,9 +422,14 @@ void objectGroupSet(int v)
 }
 int objectGroupGet()
 {
+#if !DEDICATED
+    objectManager->getActiveObject();
+    return LocalActiveObject::getGroup();
+#else
     (void)objectManager->getActiveObject();
     IObject* object = objectManager->getActiveObject();
     return object ? static_cast<int>(object->getGroup()) : 0;
+#endif
 }
 } // namespace
 
@@ -424,12 +468,19 @@ void objectRotationSet(Vec3 v)
     else
         object->setAbsoluteTransformation(m);
 }
+// BF2.exe 0x00712499; the image has no null guard.
 Vec3 objectRotationGet()
 {
+#if DEDICATED
     (void)objectManager->getActiveObject();
+#endif
     IObject* object = objectManager->getActiveObject();
+#if !DEDICATED
+    const Mat4& m = object->getTransformation();
+#else
     const Mat4& m = object->getParent() ? object->getRelativeTransformation()
                                         : object->getAbsoluteTransformation();
+#endif
     float z = 0.0f, x = 0.0f, y = 0.0f;
     getRotationZXY(m, z, x, y);
     Vec3 out;

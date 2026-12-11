@@ -202,6 +202,7 @@ ResponsePhysicsManager::ResponsePhysicsManager()
 
 // Deletes only the frame marker. Response lists borrow object-owned responses and must
 // not delete or release them during manager destruction.
+// BF2.exe 0x006FF880; dedicated PE 0x006B5810: deleting form with the marker delete inlined.
 ResponsePhysicsManager::~ResponsePhysicsManager()
 {
     if (m_startFrameMarker)

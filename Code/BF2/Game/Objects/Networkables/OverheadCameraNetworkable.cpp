@@ -65,6 +65,7 @@ OverheadCameraNetworkable::OverheadCameraNetworkable()
 }
 
 // D2/D1/D0 - ELF 0x823C160/0x823C1B0/0x823C200. The nulling store after delete[] is shipped.
+// BF2.exe 0x00633360; bf2_w32ded.exe 0x005E5340.
 OverheadCameraNetworkable::~OverheadCameraNetworkable()
 {
     if (m_records)
@@ -395,6 +396,7 @@ void OverheadCameraNetworkable::setNetUpdate(io::BitStream& stream, float update
         world::OverheadCamera::m_enabled = record.enabled;
 }
 
+// BF2.exe 0x0054D199; dedicated PE 0x004D9AA0; ELF 0x0823D5C0.
 unsigned int OverheadCameraNetworkable::getMinimumBitSize() const
 {
     return 50;                                         // `mov eax, 0x32`

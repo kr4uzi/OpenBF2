@@ -69,6 +69,7 @@ ControlPoint::ControlPoint(const ControlPointTemplate* objectTemplate)
 }
 
 // 49 bytes (D1) / 62 (D0) - the size is Bundle's chain being run, all of it implicit here.
+// BF2.exe 0x005EAB00; dedicated PE 0x0058D6A0; ELF D0 0x0816E880.
 ControlPoint::~ControlPoint() {}
 
 void ControlPoint::addRef()  { ++m_refCount; }

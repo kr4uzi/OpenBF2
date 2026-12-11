@@ -34,6 +34,7 @@ IAIGameEffector::IAIGameEffector()
 }
 
 // ELF 0x840E2E0 / 0x840E360 / 0x840E3E0.
+// BF2.exe 0x00826B00; dedicated PE 0x00753840; ELF 0x840E2E0.
 IAIGameEffector::~IAIGameEffector()
 {
     if (CommonSingletonServer::m_iaiGameEffector == this)
@@ -46,6 +47,7 @@ BFGameEffector::BFGameEffector()
 }
 
 // ELF 0x8400380 / 0x84003E0 / 0x8400440.
+// BF2.exe 0x0081FBF0; dedicated PE 0x0074AEA0: vector member then interface base destruction.
 BFGameEffector::~BFGameEffector()
 {
 }

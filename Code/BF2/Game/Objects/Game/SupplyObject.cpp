@@ -57,6 +57,7 @@ SupplyObject::SupplyObject(const SupplyObjectTemplate* objectTemplate)
 }
 
 // /0x81BDF30/0x81BDF60 - vptr restores + Bundle::~Bundle only. Nothing of its own dies.
+// BF2.exe 0x005FE300; dedicated PE 0x0059B910; ELF D0 0x081BDF60.
 SupplyObject::~SupplyObject() {}
 
 // init - 0x81BDFA0, 66 B. Bundle::init, then the heartbeat is armed: message 29 to self in 1.0 s.

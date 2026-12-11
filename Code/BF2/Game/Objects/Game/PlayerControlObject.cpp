@@ -676,6 +676,7 @@ void PlayerControlObject::addPlayerInputObject(IObject* object)
     m_playerInputObjects.push_back(object);
 }
 
+// BF2.exe 0x005A89D0; bf2_w32ded.exe 0x005503D0. Erases the first match only.
 void PlayerControlObject::removePlayerInputObject(IObject* object)
 {
     for (std::list<IObject*>::iterator it = m_playerInputObjects.begin();

@@ -312,6 +312,7 @@ SimpleObject::SimpleObject(const SimpleObjectTemplate* objectTemplate)
         Object::updateFlags(0x1000u, 0);
 }
 
+// BF2.exe 0x00627D40; dedicated PE 0x006150F0; ELF D2 0x081EE910.
 SimpleObject::~SimpleObject()
 {
     const SimpleObjectTemplate* objectTemplate =

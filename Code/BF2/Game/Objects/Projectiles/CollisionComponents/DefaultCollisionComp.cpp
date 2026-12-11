@@ -53,6 +53,7 @@ DefaultCollisionComp::DefaultCollisionComp(DefaultCollisionCompTemplate* objectT
     ProjectileComp::m_refCount = 1;
 }
 
+// BF2.exe 0x00615E50; dedicated PE 0x005B52F0; ELF D0 0x082886D0.
 DefaultCollisionComp::~DefaultCollisionComp() {}
 
 void DefaultCollisionComp::addRef() { ++m_refCount; }

@@ -313,7 +313,7 @@ private:                                                                        
 static BF2_CC_NAME BF2_CC_INSTANCE;                                                  \
 }
 
-// access 1. PE init slot 0x82AC70 -> 0x7611C0; ELF 0x87B2299 executes before the registrations
+// access 1. bf2_w32ded.exe init slot 0x82AC70 -> 0x7611C0; ELF 0x87B2299 executes before the registrations
 // below. The ELF dispatcher at 0x87ABCF4 proves that order. Registration order below is the PE
 // initializer table's (VA, not file offsets), slot by slot from 0x82AC74 to 0x82AD8C.
 

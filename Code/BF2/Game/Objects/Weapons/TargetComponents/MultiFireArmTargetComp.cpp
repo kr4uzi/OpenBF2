@@ -60,6 +60,7 @@ MultiFireArmTargetComp::MultiFireArmTargetComp(MultiFireArmTargetCompTemplate* o
 {
 }
 
+// BF2.exe 0x0060CCC0; dedicated PE 0x005ABFE0; ELF D0 0x08275AF0.
 MultiFireArmTargetComp::~MultiFireArmTargetComp()
 {
 }

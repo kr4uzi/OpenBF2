@@ -11,6 +11,7 @@
 #include <cstring>
 
 #include "MemoryInternal.h"
+#include "Status.h"
 
 #if !defined(_WIN32)
 #  include <pthread.h>
@@ -76,7 +77,6 @@ void defaultErrorCallback(bool continuable, const char* message)
 #endif
 
 const char* s_notActive = "no active in final build";
-char* s_status = const_cast<char*>("Memory.dll Ver:1.01 Date:2005/01/10 - Final");
 unsigned int s_maxAllocSize = 0x1000000;
 
 // The handler pointer sits in read-only data: register_err_callback cannot replace it.
@@ -335,7 +335,7 @@ void histogramClearCurrent()
 char* getStatus(const char* unused)
 {
     (void)unused;
-    return s_status;
+    return statusText();
 }
 
 // PE 0x10002180.

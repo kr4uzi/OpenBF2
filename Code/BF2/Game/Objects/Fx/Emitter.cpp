@@ -616,9 +616,7 @@ void Emitter::handleUpdate(float deltaTime, unsigned int flags)
             // Spawn point: this emission's share of the frame's travel (0x647CC0, a + b * s), then the
             // relative offsets along the same axes, then the distance its own velocity covers.
             const float along = emitOffset * inverseDeltaTime;
-            position.x = travel.x * along + m_lastPosition.x;
-            position.y = travel.y * along + m_lastPosition.y;
-            position.z = travel.z * along + m_lastPosition.z;
+            position.setScaledSum(m_lastPosition, travel, along);
             const float relativeDof = sampleDistribution(t->m_relativePosition[0], Rand);    // +0x4D0
             position.x = transform.m[8] * relativeDof + position.x;
             position.y = transform.m[9] * relativeDof + position.y;

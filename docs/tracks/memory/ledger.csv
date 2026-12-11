@@ -38,7 +38,7 @@ Memory.dll,0x10002130,5,histogramPeakUsedMemory,Code/BF2/Memory/Memory.cpp,done,
 Memory.dll,0x10002140,9,histogramDumpToFile,Code/BF2/Memory/Memory.cpp,done,2445d0c0,0,,,address-comment
 Memory.dll,0x10002150,5,histogramClearPeaks,Code/BF2/Memory/Memory.cpp,done,2445d0c0,0,,,address-comment
 Memory.dll,0x10002160,5,histogramClearCurrent,Code/BF2/Memory/Memory.cpp,done,2445d0c0,0,,,address-comment
-Memory.dll,0x10002170,6,getStatus,Code/BF2/Memory/Memory.cpp,done,2445d0c0,0,,,address-comment
+Memory.dll,0x10002170,6,dice::hfe::memory::getStatus,,todo,,,,,
 Memory.dll,0x10002180,1,memory_update_modules,Code/BF2/Memory/Memory.cpp,done,2445d0c0,0,,,address-comment
 Memory.dll,0x10002190,1,set_all_allocations_to_zero,Code/BF2/Memory/Memory.cpp,done,2445d0c0,0,,,address-comment
 Memory.dll,0x100021A0,6,dump_allocations_to_file,Code/BF2/Memory/Memory.cpp,done,2445d0c0,0,,,address-comment

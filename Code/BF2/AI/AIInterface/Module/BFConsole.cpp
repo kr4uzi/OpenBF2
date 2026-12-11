@@ -261,10 +261,10 @@ std::string consoleAITemplateAddPlugIn(std::string name)
 // manager or no active plug-in. Every `aiTemplatePlugIn.<field>` binding gates on it and then asks
 // it again for the object it writes, so each property line costs two lookups, as shipped. A class
 // template with one static member, named and nested exactly as the mangled names spell it.
-// BF2.exe 0x008032F3 folds these instantiations: manager, active plug-in, then virtual id check.
 template<class T>
 struct getActiveTemplatePlugInIfMatch
 {
+    // BF2.exe 0x008032F3 folds these instantiations: manager, active plug-in, then virtual id check.
     static T* get(int id)
     {
         if (AITemplatePlugInManager::m_instance)
@@ -578,8 +578,30 @@ BF2_AI_PLUGIN_FIELD(throttleSensitivity, float, AITemplateControlInfo, 1, m_thro
 BF2_AI_PLUGIN_FIELD(pitchSensitivity, float, AITemplateControlInfo, 1, m_pitchSensitivity)
 BF2_AI_PLUGIN_FIELD(rollSensitivity, float, AITemplateControlInfo, 1, m_rollSensitivity)
 BF2_AI_PLUGIN_FIELD(yawSensitivity, float, AITemplateControlInfo, 1, m_yawSensitivity)
-BF2_AI_PLUGIN_FIELD(proportionalConstant, float, AITemplateControlInfo, 1, m_proportionalConstant)
-BF2_AI_PLUGIN_FIELD(derivativeConstant, float, AITemplateControlInfo, 1, m_derivativeConstant)
+namespace {
+void consolePlugInSet_proportionalConstant(float value) { activeControlInfo()->m_proportionalConstant = value; }
+void consolePlugInSet_derivativeConstant(float value) { activeControlInfo()->m_derivativeConstant = value; }
+float consolePlugInGet_proportionalConstant()
+{
+#if !DEDICATED
+    return activeControlInfo()->getProportionalConstant();
+#else
+    return activeControlInfo()->m_proportionalConstant;
+#endif
+}
+float consolePlugInGet_derivativeConstant()
+{
+#if !DEDICATED
+    return activeControlInfo()->getDerivativeConstant();
+#else
+    return activeControlInfo()->m_derivativeConstant;
+#endif
+}
+}
+BF2_CONSOLE_PROPERTY_FN(proportionalConstant, float, getActiveTemplatePlugInIfMatch<AITemplateControlInfo>::get(1) != 0,
+    consolePlugInGet_proportionalConstant(), consolePlugInSet_proportionalConstant, kKitTemplateConsoleTag)
+BF2_CONSOLE_PROPERTY_FN(derivativeConstant, float, getActiveTemplatePlugInIfMatch<AITemplateControlInfo>::get(1) != 0,
+    consolePlugInGet_derivativeConstant(), consolePlugInSet_derivativeConstant, kKitTemplateConsoleTag)
 BF2_AI_PLUGIN_FIELD(angleSpeedConstant, float, AITemplateControlInfo, 1, m_angleSpeedConstant)
 BF2_AI_PLUGIN_FIELD(throttleLookAhead, float, AITemplateControlInfo, 1, m_throttleLookAhead)
 BF2_AI_PLUGIN_FIELD(pitchLookAhead, float, AITemplateControlInfo, 1, m_pitchLookAhead)
@@ -1130,6 +1152,7 @@ IBFModuleCourier::IBFModuleCourier()
         classManager->registerSimpleSingleton(std::string("IBFModuleCourier"), this);
 }
 
+// BF2.exe 0x00821DD0; dedicated PE 0x0074D1B0; ELF 0x8884010.
 IBFModuleCourier::~IBFModuleCourier()
 {
     if (CommonSingletonServer::m_iBFModuleCourier == this)

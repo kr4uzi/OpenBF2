@@ -85,6 +85,7 @@ SoldierDeviationComp::SoldierDeviationComp(SoldierDeviationCompTemplate* objectT
     // +0x45..+0x47 are untouched padding in both shipped constructors.
 }
 
+// BF2.exe 0x0060ABF0; dedicated PE 0x005A9B80; ELF D0 0x0825DFB0.
 SoldierDeviationComp::~SoldierDeviationComp()
 {
 }
@@ -295,11 +296,13 @@ void SoldierDeviationComp::setZoom(int zoom)
     m_zoomed = zoom > 0;
 }
 
+// BF2.exe 0x0060A7F0; primary table 0x008F66E8 slots 25 and 31 share this body.
 void SoldierDeviationComp::disable()
 {
     m_zoomed = false;
 }
 
+// BF2.exe 0x0060A7F0.
 void SoldierDeviationComp::reset()
 {
     m_zoomed = false;
@@ -412,6 +415,7 @@ void* SoldierDeviationCompTemplate::queryImplementation(unsigned int classId)
     return 0;
 }
 
+// BF2.exe 0x0060B370; dedicated PE 0x005A9EE0; ELF D0 0x0825F030.
 SoldierDeviationCompTemplate::~SoldierDeviationCompTemplate()
 {
 }

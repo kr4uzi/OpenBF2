@@ -5,6 +5,7 @@
 #include "../../IO/Stream/IStream.h"
 #include <sstream>
 #include <cmath>
+#include "../../Platform/X87Compat.h"
 
 #include "../../Core/Ids.h"
 #include "../../Physics/PhysicsFloatingBundle.h"   // FloatingBundleTemplate::setPhysicsNodeComponent
@@ -16,6 +17,33 @@
 namespace dice {
 namespace hfe {
 namespace world {
+#if !DEDICATED
+// BF2.exe 0x0057E02B; [INFERRED] getter name and source placement.
+Vec3 WingTemplate::getPositionOffset() const
+{
+#if defined(BF2X87_NATIVE_EXTENDED)
+    volatile
+#endif
+    const bf2x87::Operand z = bf2x87::wideQuiet(m_positionOffset.z);
+#if defined(BF2X87_NATIVE_EXTENDED)
+    volatile
+#endif
+    const bf2x87::Operand y = bf2x87::wideQuiet(m_positionOffset.y);
+#if defined(BF2X87_NATIVE_EXTENDED)
+    volatile
+#endif
+    const bf2x87::Operand x = bf2x87::wideQuiet(m_positionOffset.x);
+    Vec3 result;
+    result.x = bf2x87::store(x); result.y = bf2x87::store(y); result.z = bf2x87::store(z);
+    return result;
+}
+
+// BF2.exe 0x0057E00E; three argument words, not a reference. [INFERRED] setter name.
+void WingTemplate::setPositionOffset(Vec3 value)
+{
+    m_positionOffset = value;
+}
+#endif
 
 extern PhysicsNodeManager* physicsNodeManager;   // ds:0x8B27844 - Core/Globals.cpp
 

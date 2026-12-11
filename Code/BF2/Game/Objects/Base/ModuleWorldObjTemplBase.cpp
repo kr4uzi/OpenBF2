@@ -1,5 +1,6 @@
 // ObjectTemplate console bindings for base template families. Module registration lives in Core/ModuleRegistry.cpp.
 #include "../../../Core/ConsoleObjectMacro.h"
+#include "../../../Core/ConsoleVectorCopy.h"
 #include "../../../Core/Types.h"                         // U32 console metadata
 #include "../../../Scene/Object/ObjectTemplateUtil.h"     // world::getActiveTemplate
 #include "SimpleObjectTemplate.h"
@@ -92,17 +93,74 @@ struct BaseTemplateConsoleAccess
     static float getGravityModifier() { return simpleObject()->m_gravityModifier; }
     static void setGravityModifier(float value) { simpleObject()->m_gravityModifier = value; }
     // The four Vec3 members of the same physics block - see the bindings below.
-    static const Math::Vec3& getDragOffset() { return simpleObject()->m_dragOffset; }
-    static void setDragOffset(const Math::Vec3& value) { simpleObject()->m_dragOffset = value; }
-    static const Math::Vec3& getDragModifier() { return simpleObject()->m_dragModifier; }
-    static void setDragModifier(const Math::Vec3& value) { simpleObject()->m_dragModifier = value; }
-    static const Math::Vec3& getCenterOfMassOffset() { return simpleObject()->m_centerOfMassOffset; }
+    static Math::Vec3 getDragOffset()
+    {
+#if !DEDICATED
+        return copyConsoleVector(simpleObject()->m_dragOffset);
+#else
+        return simpleObject()->m_dragOffset;
+#endif
+    }
+    static void setDragOffset(const Math::Vec3& value)
+    {
+#if !DEDICATED
+        const auto copied = copyConsoleVector(value);
+        simpleObject()->setDragOffset(copied);
+#else
+        simpleObject()->m_dragOffset = value;
+#endif
+    }
+    static Math::Vec3 getDragModifier()
+    {
+#if !DEDICATED
+        return copyConsoleVector(simpleObject()->m_dragModifier);
+#else
+        return simpleObject()->m_dragModifier;
+#endif
+    }
+    static void setDragModifier(const Math::Vec3& value)
+    {
+#if !DEDICATED
+        const auto copied = copyConsoleVector(value);
+        simpleObject()->setDragModifier(copied);
+#else
+        simpleObject()->m_dragModifier = value;
+#endif
+    }
+    static Math::Vec3 getCenterOfMassOffset()
+    {
+#if !DEDICATED
+        return copyConsoleVector(simpleObject()->m_centerOfMassOffset);
+#else
+        return simpleObject()->m_centerOfMassOffset;
+#endif
+    }
     static void setCenterOfMassOffset(const Math::Vec3& value)
     {
+#if !DEDICATED
+        const auto copied = copyConsoleVector(value);
+        simpleObject()->setCenterOfMassOffset(copied);
+#else
         simpleObject()->m_centerOfMassOffset = value;
+#endif
     }
-    static const Math::Vec3& getInertiaModifier() { return simpleObject()->m_inertiaModifier; }
-    static void setInertiaModifier(const Math::Vec3& value) { simpleObject()->m_inertiaModifier = value; }
+    static Math::Vec3 getInertiaModifier()
+    {
+#if !DEDICATED
+        return copyConsoleVector(simpleObject()->m_inertiaModifier);
+#else
+        return simpleObject()->m_inertiaModifier;
+#endif
+    }
+    static void setInertiaModifier(const Math::Vec3& value)
+    {
+#if !DEDICATED
+        const auto copied = copyConsoleVector(value);
+        simpleObject()->setInertiaModifier(copied);
+#else
+        simpleObject()->m_inertiaModifier = value;
+#endif
+    }
     static PhysicsGripFlags getGrip() { return static_cast<PhysicsGripFlags>(simpleObject()->m_grip); }
     static void setGrip(PhysicsGripFlags value) { simpleObject()->m_grip = value; }
     static U32 getCollisionGroups() { return simpleObject()->m_collisionGroups; }
@@ -143,10 +201,23 @@ struct BaseTemplateConsoleAccess
     }
 
     // Typed access to console-bound collision and physics fields.
-    static const Math::Vec3& getCenterOfCollisionOffset()          // +108
-        { return simpleObject()->m_centerOfCollisionOffset; }
+    static Math::Vec3 getCenterOfCollisionOffset()
+    {
+#if !DEDICATED
+        return copyConsoleVector(simpleObject()->m_centerOfCollisionOffset);
+#else
+        return simpleObject()->m_centerOfCollisionOffset;
+#endif
+    }
     static void setCenterOfCollisionOffset(const Math::Vec3& value)
-        { simpleObject()->m_centerOfCollisionOffset = value; }
+    {
+#if !DEDICATED
+        const auto copied = copyConsoleVector(value);
+        simpleObject()->setCenterOfCollisionOffset(copied);
+#else
+        simpleObject()->m_centerOfCollisionOffset = value;
+#endif
+    }
     static float getFloaterMod() { return simpleObject()->m_floaterMod; }                 // +136
     static void setFloaterMod(float value) { simpleObject()->m_floaterMod = value; }
     static int getOtherCollisionLod() { return simpleObject()->m_otherCollisionLod; }     // +168
@@ -158,10 +229,23 @@ struct BaseTemplateConsoleAccess
     static bool getIsPortalPassing() { return simpleObject()->m_isPortalPassing != 0; }   // +200
     static void setIsPortalPassing(bool value)
         { simpleObject()->m_isPortalPassing = static_cast<unsigned char>(value ? 1 : 0); }
-    static const Math::Vec3& getPortalPassingPosition()                                   // +204
-        { return simpleObject()->m_portalPassingPosition; }
+    static Math::Vec3 getPortalPassingPosition()
+    {
+#if !DEDICATED
+        return copyConsoleVector(simpleObject()->m_portalPassingPosition);
+#else
+        return simpleObject()->m_portalPassingPosition;
+#endif
+    }
     static void setPortalPassingPosition(const Math::Vec3& value)
-        { simpleObject()->m_portalPassingPosition = value; }
+    {
+#if !DEDICATED
+        const auto copied = copyConsoleVector(value);
+        simpleObject()->setPortalPassingPosition(copied);
+#else
+        simpleObject()->m_portalPassingPosition = value;
+#endif
+    }
     // ConsoleClass991 `aiTemplate`: the executor copy-constructs its argument and
     // `assign`s it straight into +296 (ELF +0x128 / PE +0x18C); the get arm copies the field back.
     static std::string getAiTemplate() { return simpleObject()->m_aiTemplate; }   // +296
@@ -184,7 +268,13 @@ struct BaseTemplateConsoleAccess
     static const Math::Vec2& getAnimatedUVTranslationMax()                                          // 240 / 0x124
         { return simpleObject()->m_animatedUVTranslationMax; }
     static void setAnimatedUVTranslationMax(const Math::Vec2& value)
-        { simpleObject()->m_animatedUVTranslationMax = value; }
+    {
+#if !DEDICATED
+        simpleObject()->setAnimatedUVTranslationMax(value);
+#else
+        simpleObject()->m_animatedUVTranslationMax = value;
+#endif
+    }
     static int getAnimatedUVTranslationIndex() { return simpleObject()->m_animatedUVTranslationIndex; }  // 256 / 0x134
     static void setAnimatedUVTranslationIndex(int value) { simpleObject()->m_animatedUVTranslationIndex = value; }
     static bool getAnimatedUVTranslationReverse()                                                   // 260 / 0x138
@@ -196,10 +286,23 @@ struct BaseTemplateConsoleAccess
     static void setAnimatedUVRotation(int value) { simpleObject()->m_animatedUVRotation = value != 0; }
     static int getAnimatedUVRotationIndex() { return simpleObject()->m_animatedUVRotationIndex; }    // 272 / 0x144
     static void setAnimatedUVRotationIndex(int value) { simpleObject()->m_animatedUVRotationIndex = value; }
-    static const Math::Vec2& getAnimatedUVRotationScale()                                           // 264 / 0x13C
-        { return simpleObject()->m_animatedUVRotationScale; }
+    static Math::Vec2 getAnimatedUVRotationScale()
+    {
+#if !DEDICATED
+        return copyConsoleVector(simpleObject()->m_animatedUVRotationScale);
+#else
+        return simpleObject()->m_animatedUVRotationScale;
+#endif
+    }
     static void setAnimatedUVRotationScale(const Math::Vec2& value)
-        { simpleObject()->m_animatedUVRotationScale = value; }
+    {
+#if !DEDICATED
+        const auto copied = copyConsoleVector(value);
+        simpleObject()->setAnimatedUVRotationScale(copied);
+#else
+        simpleObject()->m_animatedUVRotationScale = value;
+#endif
+    }
     static float getAnimatedUVRotationRadius() { return simpleObject()->m_animatedUVRotationRadius; }  // 276 / 0x148
     static void setAnimatedUVRotationRadius(float value) { simpleObject()->m_animatedUVRotationRadius = value; }
     static bool getAnimatedUVRotationReverse() { return simpleObject()->m_animatedUVRotationReverse; } // 280 / 0x14C
@@ -249,14 +352,41 @@ struct BaseTemplateConsoleAccess
     static void setCamCVMFrontChase(bool value) { camera()->m_CVMFrontChase = value; }
     static bool getCamCVMNose() { return camera()->m_CVMNose; }                    // +550
     static void setCamCVMNose(bool value) { camera()->m_CVMNose = value; }
-    static const Math::Vec3& getCamNosePos() { return camera()->m_nosePos; }       // +552
-    static void setCamNosePos(const Math::Vec3& value) { camera()->m_nosePos = value; }
+    static Math::Vec3 getCamNosePos()
+    {
+#if !DEDICATED
+        return copyConsoleVector(camera()->m_nosePos);
+#else
+        return camera()->m_nosePos;
+#endif
+    }
+    static void setCamNosePos(const Math::Vec3& value)
+    {
+#if !DEDICATED
+        const auto copied = copyConsoleValueVector(value);
+        camera()->setNosePos(copied);
+#else
+        camera()->m_nosePos = value;
+#endif
+    }
     static float getCamChaseDistance() { return camera()->m_chaseDistance; }       // +572
     static void setCamChaseDistance(float value) { camera()->m_chaseDistance = value; }
     static float getCamChaseAngle() { return camera()->m_chaseAngle; }             // +576
     static void setCamChaseAngle(float value) { camera()->m_chaseAngle = value; }
-    static const Math::Vec3& getCamChaseOffset() { return camera()->m_chaseOffset; } // +580
-    static void setCamChaseOffset(const Math::Vec3& value) { camera()->m_chaseOffset = value; }
+#if !DEDICATED
+    static Math::Vec3 getCamChaseOffset() { return camera()->getChaseOffsetValue(); }
+#else
+    static const Math::Vec3& getCamChaseOffset() { return camera()->m_chaseOffset; }
+#endif
+    static void setCamChaseOffset(const Math::Vec3& value)
+    {
+#if !DEDICATED
+        const auto copied = copyConsoleValueVector(value);
+        camera()->setChaseOffset(copied);
+#else
+        camera()->m_chaseOffset = value;
+#endif
+    }
     static float getCamCameraSwayRodLength() { return camera()->m_cameraSwayRodLength; } // +592
     static void setCamCameraSwayRodLength(float value) { camera()->m_cameraSwayRodLength = value; }
     static float getCamCameraSwaySensitivity() { return camera()->m_cameraSwaySensitivity; } // +596
@@ -311,8 +441,22 @@ struct BaseTemplateConsoleAccess
     static void setCamAllowInsideDynamicLights(bool value) { camera()->m_allowInsideDynamicLights = value; }
     static bool getCamAllowInsideStaticSun() { return camera()->m_allowInsideStaticSun; } // +741
     static void setCamAllowInsideStaticSun(bool value) { camera()->m_allowInsideStaticSun = value; }
-    static const Math::Vec3& getCamInsideStaticSunDirection() { return camera()->m_insideStaticSunDirection; } // +744
-    static void setCamInsideStaticSunDirection(const Math::Vec3& value) { camera()->m_insideStaticSunDirection = value; }
+    static Math::Vec3 getCamInsideStaticSunDirection()
+    {
+#if !DEDICATED
+        return copyConsoleVector(camera()->m_insideStaticSunDirection);
+#else
+        return camera()->m_insideStaticSunDirection;
+#endif
+    }
+    static void setCamInsideStaticSunDirection(const Math::Vec3& value) {
+#if !DEDICATED
+        const auto copied = copyConsoleVector(value);
+        camera()->setInsideStaticSunDirection(copied);
+#else
+        camera()->m_insideStaticSunDirection = value;
+#endif
+    }
     static float getCamInsideDamageFrequency() { return camera()->m_insideDamageFrequency; } // +780
     static void setCamInsideDamageFrequency(float value) { camera()->m_insideDamageFrequency = value; }
     static float getCamInsideDamageThreshold() { return camera()->m_insideDamageThreshold; } // +784
@@ -323,15 +467,47 @@ struct BaseTemplateConsoleAccess
     static const Math::Vec3& getCamInsideStaticSunColor()                         // +756
         { return camera()->m_insideStaticSunColor; }
     static void setCamInsideStaticSunColor(const Math::Vec3& value)
-        { camera()->m_insideStaticSunColor = value; }
-    static const Math::Vec3& getCamInsideStaticSunDamageColor()                   // +768
-        { return camera()->m_insideStaticSunDamageColor; }
+    {
+#if !DEDICATED
+        camera()->setInsideStaticSunColor(value);
+#else
+        camera()->m_insideStaticSunColor = value;
+#endif
+    }
+    static Math::Vec3 getCamInsideStaticSunDamageColor()
+    {
+#if !DEDICATED
+        return copyConsoleVector(camera()->m_insideStaticSunDamageColor);
+#else
+        return camera()->m_insideStaticSunDamageColor;
+#endif
+    }
     static void setCamInsideStaticSunDamageColor(const Math::Vec3& value)
-        { camera()->m_insideStaticSunDamageColor = value; }
-    static const Math::Vec3& getCamInsideStaticSunAmbientColor()                  // +788
-        { return camera()->m_insideStaticSunAmbientColor; }
+    {
+#if !DEDICATED
+        const auto copied = copyConsoleVector(value);
+        camera()->setInsideStaticSunDamageColor(copied);
+#else
+        camera()->m_insideStaticSunDamageColor = value;
+#endif
+    }
+    static Math::Vec3 getCamInsideStaticSunAmbientColor()
+    {
+#if !DEDICATED
+        return copyConsoleVector(camera()->m_insideStaticSunAmbientColor);
+#else
+        return camera()->m_insideStaticSunAmbientColor;
+#endif
+    }
     static void setCamInsideStaticSunAmbientColor(const Math::Vec3& value)
-        { camera()->m_insideStaticSunAmbientColor = value; }
+    {
+#if !DEDICATED
+        const auto copied = copyConsoleVector(value);
+        camera()->setInsideStaticSunAmbientColor(copied);
+#else
+        camera()->m_insideStaticSunAmbientColor = value;
+#endif
+    }
     // ConsoleClass315 / 316 (see the binding block): raw int stores, -1 = defer to the PCO.
     static int getCamCockpitLod() { return camera()->m_cockpitLod; }               // +800
     static void setCamCockpitLod(int value) { camera()->m_cockpitLod = value; }
@@ -718,6 +894,20 @@ RotationalBundleTemplate* activeRotBundle()
 {
     return static_cast<RotationalBundleTemplate*>(getActiveTemplate(CID_RotationalBundleTemplate));
 }
+#if !DEDICATED
+template<void (RotationalBundleTemplate::*Setter)(const Vec3&)>
+void setRotationalVector(const Vec3& value)
+{
+    const Vec3 copied = copyConsoleVector(value);
+    (activeRotBundle()->*Setter)(copied);
+}
+template<void (RotationalBundleTemplate::*Setter)(const Vec2&)>
+void setRotationalPair(const Vec2& value)
+{
+    const Vec2 copied = copyConsoleVector(value);
+    (activeRotBundle()->*Setter)(copied);
+}
+#endif
 } // namespace
 
 // ConsoleClass225 - the pivot the whole bundle rotates about, +404, raw store. ;
@@ -988,16 +1178,46 @@ BF2_CONSOLE_PROPERTY_FN(killHeatSeekingMissile, bool, getActiveTemplate(CID_Bund
 BF2_CONSOLE_FIELD(respawnDelay, float, static_cast<DynamicBundleTemplate*>(getActiveTemplate(CID_DynamicBundleTemplate)),
                   respawnDelay, kObjTemplBaseConsoleTag)
 BF2_CONSOLE_OBJECT("objectTemplate", 2, 7)
+#if !DEDICATED
+BF2_CONSOLE_PROPERTY_FN(minRotation, Math::Vec3, activeRotBundle() != 0,
+    copyConsoleVector(activeRotBundle()->m_minRotation), setRotationalVector<&RotationalBundleTemplate::setMinRotation>, kObjTemplBaseConsoleTag)
+#else
 BF2_CONSOLE_FIELD(minRotation,    Math::Vec3,         activeRotBundle(), m_minRotation,    kObjTemplBaseConsoleTag)
+#endif
 BF2_CONSOLE_FIELD(maxRotation,    Math::Vec3,         activeRotBundle(), m_maxRotation,    kObjTemplBaseConsoleTag)
+#if !DEDICATED
+BF2_CONSOLE_PROPERTY_FN(PivotPosition, Math::Vec3, activeRotBundle() != 0,
+    copyConsoleVector(activeRotBundle()->m_pivotPosition), setRotationalVector<&RotationalBundleTemplate::setPivotPosition>, kObjTemplBaseConsoleTag)
+#else
 BF2_CONSOLE_FIELD(PivotPosition,  Math::Vec3,         activeRotBundle(), m_pivotPosition,  kObjTemplBaseConsoleTag)
+#endif
+#if !DEDICATED
+BF2_CONSOLE_PROPERTY_FN(maxSpeed, Math::Vec3, activeRotBundle() != 0,
+    copyConsoleVector(activeRotBundle()->m_maxSpeed), setRotationalVector<&RotationalBundleTemplate::setMaxSpeed>, kObjTemplBaseConsoleTag)
+#else
 BF2_CONSOLE_FIELD(maxSpeed,       Math::Vec3,         activeRotBundle(), m_maxSpeed,       kObjTemplBaseConsoleTag)
+#endif
 // Rotation speed, stabilization and reset properties. Preserve the console spelling continousRotationSpeed.
 // lesserYawAtSpeed ignores values that are not positive.
+#if !DEDICATED
+BF2_CONSOLE_PROPERTY_FN(maxResetSpeed, Math::Vec3, activeRotBundle() != 0,
+    copyConsoleVector(activeRotBundle()->m_maxResetSpeed), setRotationalVector<&RotationalBundleTemplate::setMaxResetSpeed>, kObjTemplBaseConsoleTag)
+#else
 BF2_CONSOLE_FIELD(maxResetSpeed,               Math::Vec3, activeRotBundle(), m_maxResetSpeed,               kObjTemplBaseConsoleTag)
+#endif
 BF2_CONSOLE_FIELD(acceleration,   Math::Vec3,         activeRotBundle(), m_acceleration,   kObjTemplBaseConsoleTag)
+#if !DEDICATED
+BF2_CONSOLE_PROPERTY_FN(deAcceleration, Math::Vec3, activeRotBundle() != 0,
+    copyConsoleVector(activeRotBundle()->m_deAcceleration), setRotationalVector<&RotationalBundleTemplate::setDeAcceleration>, kObjTemplBaseConsoleTag)
+#else
 BF2_CONSOLE_FIELD(deAcceleration,              Math::Vec3, activeRotBundle(), m_deAcceleration,              kObjTemplBaseConsoleTag)
+#endif
+#if !DEDICATED
+BF2_CONSOLE_PROPERTY_FN(continousRotationSpeed, Math::Vec3, activeRotBundle() != 0,
+    copyConsoleVector(activeRotBundle()->m_continousRotationSpeed), setRotationalVector<&RotationalBundleTemplate::setContinousRotationSpeed>, kObjTemplBaseConsoleTag)
+#else
 BF2_CONSOLE_FIELD(continousRotationSpeed,      Math::Vec3, activeRotBundle(), m_continousRotationSpeed,      kObjTemplBaseConsoleTag)
+#endif
 BF2_CONSOLE_FIELD_RANGED(inputToYaw, io::PlayerInputMap,
     activeRotBundle(), m_inputToYaw, 0, 64, kObjTemplBaseConsoleTag)
 BF2_CONSOLE_FIELD_RANGED(inputToPitch, io::PlayerInputMap,
@@ -1014,9 +1234,18 @@ BF2_CONSOLE_FIELD(automaticPitchStabilization, bool,       activeRotBundle(), m_
 BF2_CONSOLE_FIELD(startAutoRotateOnEnter,      bool,       activeRotBundle(), m_startAutoRotateOnEnter,      kObjTemplBaseConsoleTag)
 BF2_CONSOLE_FIELD(debugAutoRotate,             bool,       activeRotBundle(), m_debugAutoRotate,             kObjTemplBaseConsoleTag)
 // Rotational-bundle regulation ranges. Player-control templates have separate bindings with the same names.
+#if !DEDICATED
+BF2_CONSOLE_PROPERTY_FN(regulateYaw, Vec2, activeRotBundle() != 0,
+    copyConsoleVector(activeRotBundle()->m_regulateYaw), setRotationalPair<&RotationalBundleTemplate::setRegulateYaw>, kObjTemplBaseConsoleTag)
+BF2_CONSOLE_PROPERTY_FN(regulatePitch, Vec2, activeRotBundle() != 0,
+    copyConsoleVector(activeRotBundle()->m_regulatePitch), setRotationalPair<&RotationalBundleTemplate::setRegulatePitch>, kObjTemplBaseConsoleTag)
+BF2_CONSOLE_PROPERTY_FN(regulateRoll, Vec2, activeRotBundle() != 0,
+    copyConsoleVector(activeRotBundle()->m_regulateRoll), setRotationalPair<&RotationalBundleTemplate::setRegulateRoll>, kObjTemplBaseConsoleTag)
+#else
 BF2_CONSOLE_FIELD(regulateYaw,                 Vec2,      activeRotBundle(), m_regulateYaw,                 kObjTemplBaseConsoleTag)
 BF2_CONSOLE_FIELD(regulatePitch,               Vec2,      activeRotBundle(), m_regulatePitch,               kObjTemplBaseConsoleTag)
 BF2_CONSOLE_FIELD(regulateRoll,                Vec2,      activeRotBundle(), m_regulateRoll,                kObjTemplBaseConsoleTag)
+#endif
 BF2_CONSOLE_FIELD(restoreRotationOnExit,       bool,       activeRotBundle(), m_restoreRotationOnExit,       kObjTemplBaseConsoleTag)
 BF2_CONSOLE_FIELD(capMaxSpeed,                 bool,       activeRotBundle(), m_capMaxSpeed,                 kObjTemplBaseConsoleTag)
 BF2_CONSOLE_OBJECT("objectTemplate", 2, 8)

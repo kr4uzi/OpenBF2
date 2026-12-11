@@ -4,47 +4,48 @@ abort,Code/BF2/Animation/BoneAnimation/RagDoll.cpp,1945,RagDoll::getCenter,
 abort,Code/BF2/Animation/BoneAnimation/RagDoll.cpp,1956,RagDoll::applyOnSkeleton,
 abort,Code/BF2/Animation/BoneAnimation/RagDollTemplate.cpp,131,RagDollTemplate::~RagDollTemplate,
 abort,Code/BF2/Animation/BoneAnimation/RagDollTemplate.cpp,329,RagDollTemplate::addParticle,
-abort,Code/BF2/Animation/BoneAnimation/Skeleton.cpp,984,stagingIndexIsSane,
-abort,Code/BF2/Animation/BoneAnimation/Skeleton.cpp,1127,Skeleton::buildApplyAnimationData,
-abort,Code/BF2/Core/Debug.cpp,45,Debug::~Debug,
-abort,Code/BF2/Core/Debug.cpp,146,internal_debugCallback,
-abort,Code/BF2/Core/ModuleRegistry.cpp,1511,AIInterfaceModule::initAIConnection,
+abort,Code/BF2/Animation/BoneAnimation/Skeleton.cpp,984,failStagingIndex,"std::fprintf(stderr, ""[FRONTIER] %s: staging index/count %u exceeds the 256-entry table\n"","
+abort,Code/BF2/Core/Debug.cpp,50,Debug::~Debug,
+abort,Code/BF2/Core/Debug.cpp,165,internal_debugCallback,
+abort,Code/BF2/Core/ModuleRegistry.cpp,1524,AIInterfaceModule::initAIConnection,
 abort,Code/BF2/Core/MsvcCrtCompat.h,186,sprintf_s,
-abort,Code/BF2/Core/Profiler.cpp,27,profilerTicks,"std::fprintf(stderr, ""[FRONTIER] dice::hfe::Profiler::doCalibration platform counter\n"");"
+abort,Code/BF2/Core/Profiler.cpp,34,profilerTicks,"std::fprintf(stderr, ""[FRONTIER] dice::hfe::Profiler::doCalibration platform counter\n"");"
+abort,Code/BF2/Core/Profiler.cpp,182,Profiler::startGlobalTimer,"std::fprintf(stderr, ""[FRONTIER] dice::hfe::Profiler::startGlobalTimer enabled instrumentation\n"");"
+abort,Code/BF2/Core/Profiler.cpp,199,Profiler::stopGlobalTimer,"std::fprintf(stderr, ""[FRONTIER] dice::hfe::Profiler::stopGlobalTimer enabled instrumentation\n"");"
 abort,Code/BF2/Game/Common/ServerConnection.cpp,123,enableObject,
 abort,Code/BF2/Game/Common/ServerConnection.cpp,270,ServerConnection::clientSendDatabase,
-abort,Code/BF2/Game/EndOfRoundInfo.cpp,132,EndOfRoundInfo::setFromDataBlock,
-abort,Code/BF2/Game/EndOfRoundInfo.cpp,237,EndOfRoundInfo::updateNetBuffer,
+abort,Code/BF2/Game/EndOfRoundInfo.cpp,135,EndOfRoundInfo::setFromDataBlock,
+abort,Code/BF2/Game/EndOfRoundInfo.cpp,245,EndOfRoundInfo::updateNetBuffer,
 abort,Code/BF2/Game/GameLogic/GameLogic.cpp,2078,GameLogic::resetAllObjects,
 abort,Code/BF2/Game/GameLogic/GameLogic.cpp,2158,GameLogic::reset,
 abort,Code/BF2/Game/GameLogic/Player.cpp,1463,getCommanderCameraForPlayer,
-abort,Code/BF2/Game/GameLogic/Player.cpp,1976,Player::handleFrameUpdate,// [FRONTIER] Specialized weapon components remain incomplete (RW-6b);
+abort,Code/BF2/Game/GameLogic/Player.cpp,1989,Player::handleFrameUpdate,
+abort,Code/BF2/Game/GameLogic/Player.cpp,5187,Player::setDefaultVehicle,
 abort,Code/BF2/Game/GameLogic/SpawnSystem/SpawnManager.cpp,151,SpawnManager::getCreateSpawnGroup,
-abort,Code/BF2/Game/GameLogic/SquadManager/CommanderManager.cpp,338,commanderCameraInvariantFailure,
-abort,Code/BF2/Game/GameServer/GameServer.cpp,1947,GameServer::shutdown,
-abort,Code/BF2/Game/GameServer/GameServer.cpp,3784,GameServer::enterVehicle,
-abort,Code/BF2/Game/GameServer/GameServer.cpp,4024,GameServer::destroyPlayer,
+abort,Code/BF2/Game/GameLogic/SquadManager/CommanderManager.cpp,340,commanderCameraInvariantFailure,
+abort,Code/BF2/Game/GameServer/GameServer.cpp,1921,GameServer::shutdown,
+abort,Code/BF2/Game/GameServer/GameServer.cpp,3758,GameServer::enterVehicle,
+abort,Code/BF2/Game/GameServer/GameServer.cpp,3998,GameServer::destroyPlayer,
 abort,Code/BF2/Game/GameServer/VoipServerConnection.cpp,60,voipPacketInvariantFailure,
-abort,Code/BF2/Game/Objects/Fx/ParticleSystemBase.cpp,29,ParticleSystemBase::destroy,"std::fprintf(stderr, ""[FRONTIER] dice::hfe::world::ParticleSystemBase::destroy: """
 abort,Code/BF2/Game/Objects/Game/EngineBase.cpp,172,EngineBase::disableCachedObject,
 abort,Code/BF2/Game/Objects/Game/Kit.cpp,37,findTemplateChildsOfType,
-abort,Code/BF2/Game/Objects/Game/Kit.cpp,225,Kit::init,
-abort,Code/BF2/Game/Objects/Game/Kit.cpp,307,Kit::updateUnlockStatus,
-abort,Code/BF2/Game/Objects/Game/Kit.cpp,384,Kit::handlePickup,
-abort,Code/BF2/Game/Objects/Game/Kit.cpp,435,Kit::handleDrop,
-abort,Code/BF2/Game/Objects/Game/Kit.cpp,458,Kit::enableItem,
-abort,Code/BF2/Game/Objects/Game/Kit.cpp,533,Kit::initNetworkableComp,
+abort,Code/BF2/Game/Objects/Game/Kit.cpp,227,Kit::init,
+abort,Code/BF2/Game/Objects/Game/Kit.cpp,309,Kit::updateUnlockStatus,
+abort,Code/BF2/Game/Objects/Game/Kit.cpp,386,Kit::handlePickup,
+abort,Code/BF2/Game/Objects/Game/Kit.cpp,437,Kit::handleDrop,
+abort,Code/BF2/Game/Objects/Game/Kit.cpp,460,Kit::enableItem,
+abort,Code/BF2/Game/Objects/Game/Kit.cpp,535,Kit::initNetworkableComp,
 abort,Code/BF2/Game/Objects/Game/KitTemplate.cpp,26,KitTemplate::makeScript,
 abort,Code/BF2/Game/Objects/Game/KitTemplate.cpp,128,KitTemplate::setAbilityRestoreRate,
 abort,Code/BF2/Game/Objects/Game/ObjectSpawner.cpp,277,ObjectSpawner::getCollisionMesh,
 abort,Code/BF2/Game/Objects/Game/PlayerControlObject.cpp,482,PlayerControlObject::disableCachedObject,
-abort,Code/BF2/Game/Objects/Game/PlayerControlObject.cpp,1896,PlayerControlObject::updateTeam,
-abort,Code/BF2/Game/Objects/Game/PlayerControlObject.cpp,2510,PlayerControlObject::enter,
+abort,Code/BF2/Game/Objects/Game/PlayerControlObject.cpp,1897,PlayerControlObject::updateTeam,
+abort,Code/BF2/Game/Objects/Game/PlayerControlObject.cpp,2511,PlayerControlObject::enter,
 abort,Code/BF2/Game/Objects/Game/Soldier.cpp,791,Soldier::disableCachedObject,resetInstance(); // [FRONTIER]
 abort,Code/BF2/Game/Objects/Game/Soldier.cpp,828,Soldier::initNetworkableComp,
-abort,Code/BF2/Game/Objects/Game/Soldier.cpp,1288,Soldier::getPoseCameraPosition,
-abort,Code/BF2/Game/Objects/Game/Soldier.cpp,1484,Soldier::getMovementMatrix,
-abort,Code/BF2/Game/Objects/Game/Soldier.cpp,1730,Soldier::resetInstance,
+abort,Code/BF2/Game/Objects/Game/Soldier.cpp,1291,Soldier::getPoseCameraPosition,
+abort,Code/BF2/Game/Objects/Game/Soldier.cpp,1487,Soldier::getMovementMatrix,
+abort,Code/BF2/Game/Objects/Game/Soldier.cpp,1729,Soldier::resetInstance,
 abort,Code/BF2/Game/Objects/Game/Soldier.cpp,2116,Soldier::handleUpdate,
 abort,Code/BF2/Game/Objects/Game/Soldier.cpp,2954,Soldier::pickupKit,
 abort,Code/BF2/Game/Objects/Game/Soldier.cpp,3022,Soldier::dropKit,
@@ -56,38 +57,35 @@ abort,Code/BF2/Game/Objects/Game/Soldier.cpp,4196,Soldier::updateCameraTransform
 abort,Code/BF2/Game/Objects/Game/Soldier.cpp,4305,Soldier::handlePlayerInput,
 abort,Code/BF2/Game/Objects/Game/Soldier.cpp,4809,Soldier::onEnter,findInverseKinamaticObject(); // [FRONTIER]
 abort,Code/BF2/Game/Objects/Game/TriggerableTarget.cpp,100,TriggerableTarget::initNetworkableComp,
-abort,Code/BF2/Game/Objects/GameLogicComp/ArmorGLComp.cpp,2145,ArmorGLComp::setSoldierIsRevived,
-abort,Code/BF2/Game/Objects/MaskObjectTemplate.cpp,45,MaskObjectTemplate::makeScript,
-abort,Code/BF2/Game/Objects/Networkables/PlayerControlObjectNetworkable.cpp,220,PlayerControlObjectNetworkable::getNetUpdate,
+abort,Code/BF2/Game/Objects/GameLogicComp/ArmorGLComp.cpp,2162,ArmorGLComp::setSoldierIsRevived,
+abort,Code/BF2/Game/Objects/MaskObjectTemplate.cpp,74,MaskObjectTemplate::makeScript,
+abort,Code/BF2/Game/Objects/Networkables/PlayerControlObjectNetworkable.cpp,224,PlayerControlObjectNetworkable::getNetUpdate,
 abort,Code/BF2/IO/Network/NetworkManager.cpp,94,NetworkManager::clear,
 abort,Code/BF2/IO/Network/ProtocolLayer/NetClient.cpp,1061,NetClient::stopReceiveThread,
-abort,Code/BF2/Menu/LocaleStringData.cpp,19,localeLookupFrontier,"// [FRONTIER] [TEMP] [CHOSEN, not recovered]"
-abort,Code/BF2/Menu/LocaleStringData.cpp,71,LocaleStringData::getCharacter,
 abort,Code/BF2/Menu/ProfileConsoleBindings.cpp,282,ProfileConsoleBinding::isObjectActive,
 abort,Code/BF2/Physics/CollisionMeshTemplate.cpp,211,CollisionMeshTemplate::load,
 abort,Code/BF2/Physics/Heightmap.cpp,253,Heightmap::getMaterialFromGrid,
-abort,Code/BF2/Physics/IPhysicsNode.cpp,26,IPhysicsNode::~IPhysicsNode,
-abort,Code/BF2/Physics/MaterialManager.cpp,102,MaterialManager::removeMaterial,
-abort,Code/BF2/Physics/MaterialManager.cpp,315,MaterialManager::setAttMaterial,
-abort,Code/BF2/Physics/MaterialManager.cpp,338,MaterialManager::setDefMaterial,
-abort,Code/BF2/Physics/ResponsePhysicsManager.cpp,493,ResponsePhysicsManager::checkPointObjectVsObjects,
+abort,Code/BF2/Physics/IPhysicsNode.cpp,28,IPhysicsNode::~IPhysicsNode,
+abort,Code/BF2/Physics/MaterialManager.cpp,103,MaterialManager::removeMaterial,
+abort,Code/BF2/Physics/MaterialManager.cpp,319,MaterialManager::setAttMaterial,
+abort,Code/BF2/Physics/MaterialManager.cpp,342,MaterialManager::setDefMaterial,
+abort,Code/BF2/Physics/ResponsePhysicsManager.cpp,494,ResponsePhysicsManager::checkPointObjectVsObjects,
 abort,Code/BF2/Physics/SoldierResponse.cpp,1398,SoldierResponsePhysics::checkSoldierVsPoint,
 abort,Code/BF2/Scene/Object/Object.cpp,126,objectLifecycleInvariantFailure,
-abort,Code/BF2/Scene/Object/Object.cpp,1218,Object::getVisualBoundingRadius,
-abort,Code/BF2/Scene/Object/ObjectCache.cpp,29,ObjectCache::pushObject,
+abort,Code/BF2/Scene/Object/Object.cpp,1232,Object::getVisualBoundingRadius,
+abort,Code/BF2/Scene/Object/ObjectCache.cpp,31,ObjectCache::pushObject,
 abort,Code/BF2/Scene/Object/ObjectManager.cpp,629,ObjectManager::initGrid,
-abort,Code/BF2/Scene/Object/ObjectManager.cpp,1339,ObjectManager::getObjectsFromGridWithLatency,
-abort,Code/BF2/Scene/Object/ObjectManager.cpp,2322,ObjectManager::destroyObject,
-abort,Code/BF2/Scene/Object/ObjectManager.cpp,2394,ObjectManager::deleteAllRegisteredObjects,
-abort,Code/BF2/Scene/Object/ObjectManager.cpp,2630,ObjectManager::addObjectToDestroyList,
-abort,Code/BF2/Scene/Object/ObjectManager.cpp,2742,ObjectManager::createObject,
-abort,Code/BF2/Scene/Object/ObjectManager.cpp,2886,ObjectManager::addObjectToCuller,
-abort,Code/BF2/Scene/Object/ObjectManager.cpp,2941,ObjectManager::updateObjectInCuller,
-abort,Code/BF2/Scene/Object/ObjectManager.cpp,2994,ObjectManager::~ObjectManager,
+abort,Code/BF2/Scene/Object/ObjectManager.cpp,1369,ObjectManager::getObjectsFromGridWithLatency,
+abort,Code/BF2/Scene/Object/ObjectManager.cpp,2352,ObjectManager::destroyObject,
+abort,Code/BF2/Scene/Object/ObjectManager.cpp,2431,ObjectManager::deleteAllRegisteredObjects,
+abort,Code/BF2/Scene/Object/ObjectManager.cpp,2667,ObjectManager::addObjectToDestroyList,
+abort,Code/BF2/Scene/Object/ObjectManager.cpp,2779,ObjectManager::createObject,
+abort,Code/BF2/Scene/Object/ObjectManager.cpp,2929,ObjectManager::addObjectToCuller,
+abort,Code/BF2/Scene/Object/ObjectManager.cpp,2990,ObjectManager::updateObjectInCuller,
+abort,Code/BF2/Scene/Object/ObjectManager.cpp,3049,ObjectManager::~ObjectManager,
 abort,Code/BF2/Scene/Object/QuadTreeCuller.cpp,140,QuadTreeCuller::initQuadTree,
-abort,Code/BF2/Scene/Object/ToolObject/ObjectTemplateAdm.cpp,1237,ObjectTemplateAdm::saveAllUsedTemplates,"std::fprintf(stderr, ""[FRONTIER] dice::hfe::tool::ObjectTemplateAdm::saveAllUsedTemplates: dedicated null renderer manager\n"");"
-abort,Code/BF2/Scene/Object/ToolObject/ObjectTemplateAdm.cpp,1293,ObjectTemplateAdm::restoreFolderFromArchive,"std::fprintf(stderr, ""[FRONTIER] dice::hfe::tool::ObjectTemplateAdm::restoreFolderFromArchive: IFlatArchive\n"");"
-abort,Code/BF2/Scene/Object/ToolObject/ObjectTemplateAdm.cpp,1304,ObjectTemplateAdm::saveFolderToArchive,"std::fprintf(stderr, ""[FRONTIER] dice::hfe::tool::ObjectTemplateAdm::saveFolderToArchive: IFlatArchive writer\n"");"
+abort,Code/BF2/Scene/Object/ToolObject/ObjectTemplateAdm.cpp,1413,ObjectTemplateAdm::restoreFolderFromArchive,"std::fprintf(stderr, ""[FRONTIER] dice::hfe::tool::ObjectTemplateAdm::restoreFolderFromArchive: IFlatArchive\n"");"
+abort,Code/BF2/Scene/Object/ToolObject/ObjectTemplateAdm.cpp,1425,ObjectTemplateAdm::saveFolderToArchive,"std::fprintf(stderr, ""[FRONTIER] dice::hfe::tool::ObjectTemplateAdm::saveFolderToArchive: IFlatArchive writer\n"");"
 decl,Code/BF2/Animation/BoneAnimation/BoneAnimation.h,36,BoneAnimation::load,defined at Code/BF2/Animation/BoneAnimation/BoneAnimation.cpp:107
 decl,Code/BF2/Animation/BoneAnimation/BoneAnimation.h,37,BoneAnimation::reload,defined at Code/BF2/Animation/BoneAnimation/BoneAnimation.cpp:214
 decl,Code/BF2/Game/Common/GameEventManager.h,52,GameEventManager::transmit,defined at Code/BF2/Game/Common/GameEventManager.cpp:178
@@ -98,24 +96,24 @@ decl,Code/BF2/Game/GameLogic/Player.h,316,Player::setNetUpdate,defined at Code/B
 decl,Code/BF2/Game/GameLogic/SpawnSystem/SpawnGroup.h,72,SpawnGroup::updateStateMask,defined at Code/BF2/Game/GameLogic/SpawnSystem/SpawnGroup.cpp:282
 decl,Code/BF2/Game/GameLogic/SpawnSystem/SpawnGroup.h,73,SpawnGroup::getNetUpdate,defined at Code/BF2/Game/GameLogic/SpawnSystem/SpawnGroup.cpp:319
 decl,Code/BF2/Game/GameLogic/SpawnSystem/SpawnGroup.h,74,SpawnGroup::setNetUpdate,defined at Code/BF2/Game/GameLogic/SpawnSystem/SpawnGroup.cpp:376
-decl,Code/BF2/Game/Objects/Base/Camera.h,92,Camera::disableCachedObject,defined at Code/BF2/Game/Objects/Base/Camera.cpp:1707
+decl,Code/BF2/Game/Objects/Base/Camera.h,92,Camera::disableCachedObject,defined at Code/BF2/Game/Objects/Base/Camera.cpp:1708
 decl,Code/BF2/Game/Objects/DestroyableObjectTemplate.h,25,DestroyableObjectTemplate::createObject,defined at Code/BF2/Game/Objects/DestroyableObjectTemplate.cpp:78
-decl,Code/BF2/Game/Objects/FreeCameraTemplate.h,25,FreeCameraTemplate::createObject,defined at Code/BF2/Game/Objects/PerClassTemplateBodies.cpp:269
+decl,Code/BF2/Game/Objects/FreeCameraTemplate.h,25,FreeCameraTemplate::createObject,defined at Code/BF2/Game/Objects/PerClassTemplateBodies.cpp:313
 decl,Code/BF2/Game/Objects/Game/DestroyableObject.h,38,DestroyableObject::initNetworkableComp,defined at Code/BF2/Game/Objects/Game/DestroyableObject.cpp:79
 decl,Code/BF2/Game/Objects/Game/Soldier.h,131,Soldier::addItem,"defined at Code/BF2/Game/Objects/Game/Soldier.cpp:2584, Code/BF2/Game/Objects/Game/Soldier.cpp:2605"
 decl,Code/BF2/Game/Objects/Game/Soldier.h,146,Soldier::disableItem,defined at Code/BF2/Game/Objects/Game/Soldier.cpp:2695
 decl,Code/BF2/Game/Objects/SpawnPoint.h,39,SpawnPoint::spawn,defined at Code/BF2/Game/Objects/SpawnPoint.cpp:174
 decl,Code/BF2/Game/Objects/SpawnPoint.h,43,SpawnPoint::getActive,defined at Code/BF2/Game/Objects/SpawnPoint.cpp:238
-decl,Code/BF2/Game/Objects/Visual/LightSource.h,66,LightSource::copySettings,defined at Code/BF2/Game/Objects/Visual/LightSource.cpp:512
-decl,Code/BF2/Menu/BF2HudManager.h,324,BF2HudManager::applyModeTransition,defined at Code/BF2/Menu/BF2HudManagerEvents.cpp:211
-decl,Code/BF2/Menu/Bf2ButtonNode.h,22,Bf2ButtonNode::updateSelf,defined at Code/BF2/Menu/Bf2ButtonNode.cpp:217
-decl,Code/BF2/Menu/Bf2ButtonNode.h,23,Bf2ButtonNode::paintSelf,defined at Code/BF2/Menu/Bf2ButtonNode.cpp:278
+decl,Code/BF2/Game/Objects/Visual/LightSource.h,66,LightSource::copySettings,defined at Code/BF2/Game/Objects/Visual/LightSource.cpp:529
+decl,Code/BF2/Menu/BF2HudManager.h,327,BF2HudManager::applyModeTransition,defined at Code/BF2/Menu/BF2HudManagerEvents.cpp:211
+decl,Code/BF2/Menu/Bf2ButtonNode.h,22,Bf2ButtonNode::updateSelf,defined at Code/BF2/Menu/Bf2ButtonNode.cpp:220
+decl,Code/BF2/Menu/Bf2ButtonNode.h,23,Bf2ButtonNode::paintSelf,defined at Code/BF2/Menu/Bf2ButtonNode.cpp:281
 decl,Code/BF2/Menu/Bf2MenuMapNode.h,256,Bf2MenuMapNode::updateViewBounds,defined at Code/BF2/Menu/Bf2MenuMapNode.cpp:1592
 decl,Code/BF2/Menu/Bf2MenuMapNode.h,426,Bf2MenuMapNode::collectAirstrikeIcon,defined at Code/BF2/Menu/Bf2MenuMapNode.cpp:4776
 decl,Code/BF2/Menu/Bf2MenuMapNode.h,427,Bf2MenuMapNode::collectSuppliesIcon,defined at Code/BF2/Menu/Bf2MenuMapNode.cpp:4799
 decl,Code/BF2/Menu/Bf2MenuMapNode.h,428,Bf2MenuMapNode::collectVehicleDropIcon,defined at Code/BF2/Menu/Bf2MenuMapNode.cpp:4823
-decl,Code/BF2/Menu/BfEditNode.h,17,BfEditNode::getType,defined at Code/BF2/Menu/BfEditNode.cpp:136
-decl,Code/BF2/Menu/BfNewListBoxNode.h,22,BfNewListBoxNode::onEvent1,defined at Code/BF2/Menu/BfNewListBoxNode.cpp:904
+decl,Code/BF2/Menu/BfEditNode.h,17,BfEditNode::getType,defined at Code/BF2/Menu/BfEditNode.cpp:139
+decl,Code/BF2/Menu/BfNewListBoxNode.h,22,BfNewListBoxNode::onEvent1,defined at Code/BF2/Menu/BfNewListBoxNode.cpp:907
 free,Code/BF2/Animation/BoneAnimation/RagDollTemplate.cpp,3,,// Every registered instance. writeConstraints remains a declaration-only [FRONTIER].
 free,Code/BF2/Animation/BoneAnimation/RagDollTemplate.cpp,604,,// [FRONTIER] [RETIRE-WHEN: ragdoll-write-constraints]
 free,Code/BF2/Game/GameClient/GameClient.h,4,,// Live [FRONTIER] stops remain at unrecovered calls; preserve interface declaration order.
@@ -126,7 +124,7 @@ free,Code/BF2/Game/Objects/Game/Soldier.cpp,4,,"// Keep camera, kit and animatio
 free,Code/BF2/Game/Objects/Game/Soldier.cpp,661,,"// . [FRONTIER] - it unwinds the animation systems, the sound voice, the item"
 free,Code/BF2/Game/Objects/Projectiles/GenericProjectile.cpp,5,,// Specialized client/effect branches retain named [FRONTIER] boundaries.
 free,Code/BF2/Game/Objects/RotationalBundleLeaves.h,13,,// ctor 139 B. createObject: new(0x1B8) Wing(this) [FRONTIER].
-free,Code/BF2/Game/Objects/RotationalBundleLeaves.h,40,,// ctor 114 B. createObject: new(0x1B4) FloatingBundle(this) [FRONTIER].
+free,Code/BF2/Game/Objects/RotationalBundleLeaves.h,44,,// ctor 114 B. createObject: new(0x1B4) FloatingBundle(this) [FRONTIER].
 free,Code/BF2/Game/Objects/SpawnPoint.cpp,213,,"// [FRONTIER] Spawn-selection integration: terrain queries, scatter, occupancy"
 free,Code/BF2/Game/Objects/TemplateLeaves.cpp,133,,// size is the ELF's. Declared-unwritten [FRONTIER]: the body would need the object class.
 free,Code/BF2/Game/Objects/Weapons/GenericFireArm.cpp,3,,// Unimplemented reachable behavior stops at a named [FRONTIER].
@@ -143,15 +141,16 @@ free,Code/BF2/Scene/Object/QuadTreeCuller.cpp,639,,// This former [FRONTIER] now
 free,Code/BF2/Scene/Object/ToolObject/ModuleToolObject.cpp,3,,// [FRONTIER] Unimplemented editor bindings remain marked at their declarations/bodies.
 free,Code/BF2/Scene/Object/ToolObject/ObjectTemplateAdm.h,4,,// Header name [INFERRED]; source path is attested. Unimplemented operations remain [FRONTIER].
 free,Code/BF2/Sound/BfSound.cpp,2,,// [FRONTIER] Sound debug overlays and remaining sound paths stop where their implementation is missing.
+partial,Code/BF2/Animation/BoneAnimation/Skeleton.cpp,1025,Skeleton::applySimpleAnimationStage,// [FRONTIER] Retained native loading/lifetime boundary; see bone-staging-index.
+partial,Code/BF2/Animation/BoneAnimation/Skeleton.cpp,1057,Skeleton::applyBlendedAnimationStage,// [FRONTIER] Retained native loading/lifetime boundary; see bone-staging-index.
+partial,Code/BF2/Animation/BoneAnimation/Skeleton.cpp,1093,Skeleton::buildApplyAnimationData,// [FRONTIER] Retained native loading/lifetime boundary; see bone-staging-index.
 partial,Code/BF2/Game/GameLogic/GameLogic.cpp,319,loadCallback,// [FRONTIER] BF2.exe 0x4EBF0F calls 0x4013E0 -> 0x401350 unconditionally.
-partial,Code/BF2/Game/Main/BF2Engine.cpp,2143,BF2Engine::mainLoop,"bf2Render->render(frameTime, demo->recorder()); // vslot +0x18, 0x453270 [FRONTIER] body"
+partial,Code/BF2/Game/Main/BF2Engine.cpp,2169,BF2Engine::mainLoop,"bf2Render->render(frameTime, demo->recorder()); // vslot +0x18, 0x453270 [FRONTIER] body"
 partial,Code/BF2/Game/Objects/Game/FloatingBundle.cpp,47,FloatingBundle::handleUpdate,"calculateAndClipAngle(t, 1, dt); // [FRONTIER]"
 partial,Code/BF2/Game/Objects/Game/RotationalBundle.cpp,274,RotationalBundle::handleMessage,"updateRotationalSound(false, 0.0f); // [FRONTIER]"
 partial,Code/BF2/Game/Objects/Game/Soldier.cpp,506,Soldier::Soldier,initAnimation(); // [FRONTIER]
 partial,Code/BF2/Game/Objects/Game/Soldier.cpp,736,Soldier::destroy,resetInstance(); // [FRONTIER]
-partial,Code/BF2/Game/Objects/Game/Soldier.cpp,1558,Soldier::setIsSkyDiving,executePoseChange(); // [FRONTIER]
+partial,Code/BF2/Game/Objects/Game/Soldier.cpp,1561,Soldier::setIsSkyDiving,executePoseChange(); // [FRONTIER]
 partial,Code/BF2/Game/Objects/Game/Soldier.cpp,3267,Soldier::setCharacterMode,"applyAnimationsOnSkeleton(0.0f, true); // [FRONTIER]"
 partial,Code/BF2/Game/Objects/Game/Soldier.cpp,3999,Soldier::updateTransformation,"setRotateYDeg(yaw, m_facingDegrees); // +0x1F0 [FRONTIER]"
 partial,Code/BF2/Game/Objects/Game/Wing.cpp,64,Wing::handleUpdate,"calculateAndClipAngle(wingTemplate, 1, deltaTime); // [FRONTIER] - 2,074 B"
-stale,Code/BF2/Animation/BoneAnimation/AnimationSystem.cpp,546,AnimationSystem::createBundlePlayer,// it does not ADD the player to m_players. The caller does; playBundle is [FRONTIER] and is where
-stale,Code/BF2/Game/Main/BF2Engine.cpp,221,CheckServerAliveThread::run,// [FRONTIER] CheckServerAliveThread::run remains unwritten; the recovered watchdog algorithm

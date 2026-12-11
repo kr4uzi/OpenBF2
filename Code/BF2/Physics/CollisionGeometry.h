@@ -69,6 +69,7 @@ struct CollisionMeshTemplate::Lod
         faceAdjacency = 0;
     }
     // ELF 0x0839EE12 / PE 0x6BFAA0: adjacency, then automatic member teardown.
+    // BF2.exe 0x00703EF0; bf2_w32ded.exe 0x006BFAA0.
     // Debug references are released separately by destroyDebugMeshes.
     ~Lod() { delete[] faceAdjacency; }
 };

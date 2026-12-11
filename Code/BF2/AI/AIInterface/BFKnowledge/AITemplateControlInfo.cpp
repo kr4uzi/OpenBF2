@@ -2,6 +2,7 @@
 
 #include "AITemplateControlInfo.h"
 #include "AdapterEventArithmetic.h"
+#include "../../../Platform/X87Compat.h"
 
 #include <map>
 
@@ -33,6 +34,28 @@ void findCameras(IObject* root, int pcoId, std::map<int, ICameraObject*>& out);
 namespace dice {
 namespace hfe {
 namespace ai {
+
+#if !DEDICATED
+// BF2.exe 0x00804364; console804332 and object-control reader822F83 call this.
+// [INFERRED] name and source placement from those callers.
+float AITemplateControlInfo::getProportionalConstant() const
+{
+#if defined(BF2X87_NATIVE_EXTENDED)
+    volatile
+#endif
+    const bf2x87::Operand value = bf2x87::wideQuiet(m_proportionalConstant);
+    return bf2x87::store(value);
+}
+// BF2.exe 0x0080447B; console804449 and object-control reader822F93 call this.
+float AITemplateControlInfo::getDerivativeConstant() const
+{
+#if defined(BF2X87_NATIVE_EXTENDED)
+    volatile
+#endif
+    const bf2x87::Operand value = bf2x87::wideQuiet(m_derivativeConstant);
+    return bf2x87::store(value);
+}
+#endif
 
 namespace {
 const float kDegToRad = 0.017453292f;   // the image's single-precision constant

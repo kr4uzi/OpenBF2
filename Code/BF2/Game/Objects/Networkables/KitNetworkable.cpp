@@ -117,6 +117,7 @@ void KitNetworkable::predict(float)
 // nothing: addDescriptor sums every member's minimum into the descriptor's bit budget, so a kit
 // still reserves 38 bits of headroom there. Reproduced; inventing 0 would shrink the descriptor's
 // accounting away from retail's.
+// BF2.exe 0x0054D401; dedicated PE 0x004D9E00; ELF 0x0823C0A0.
 unsigned int KitNetworkable::getMinimumBitSize() const
 {
     return 38;

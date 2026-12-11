@@ -713,6 +713,154 @@ and kit use without starting a game or opening devices or sockets. It compiles t
 successful-revive notification branch from source into the fixture; health changes,
 revive eligibility and production gameplay are not exercised.
 
+## Client diagnostic and value helpers
+
+Client template console setters retain their emitted member calls. Window-size
+and wing-position setters take three float words by value; animated UV limits and
+camera sun colour take references. The latter two preserve the integer copy of
+the first component, x87 loads of the other components, and load-before-store
+ordering. `IObject`'s client transform helpers choose relative virtual accessors
+when a parent exists and absolute accessors otherwise; footstep effects use the
+same setter helper.
+
+The emitter's scaled-vector helper prefills the destination from its first input
+before reading the second input. It retains the first input's y/z values and the
+separate float stores of the second input's scaled y/z values. This also defines
+its behavior when the destination aliases either input. Four-vector interpolation
+evaluates `(1-t)*self + t*other` for every component, including at t=0 and t=1,
+without clamping. Both arithmetic helpers use the existing x87 numeric policy.
+The content-free client value-helper check compares their results against the
+original instruction sequences at PC24 and checks template stores and virtual
+dispatch. It does not establish particle rendering or footstep gameplay coverage.
+
+The camera-spring console setters and the idle trigger's range setter likewise
+retain their member calls. Their first components are integer copies; later
+components pass through x87 loads and stores, including signalling-NaN quieting.
+The idle range setter also reloads the minimum into the countdown. The dedicated
+console paths keep their existing field stores. `bf2_camera_spring_setters_check`
+checks the six spring setters, signed zero, NaN payloads and self aliasing without
+starting the client or playing sound.
+
+The client key/value helpers keep the original lookup's case folding and
+whitespace rules, and the integer reader's mutually exclusive sign/hex prefixes
+and wrapping arithmetic. The integer reader sign-extends bytes before its table
+lookup: bytes `80..EF` read the preceding image data as digit 2. The recovered
+helper models those values without an out-of-bounds array access. The integer
+transform check includes lookup and numeric-reader cases; this does not exercise
+the online-service callers of these helpers.
+
+The BFMeme text helpers are separate client functions. Narrow comparisons use
+unsigned bytes and return exactly minus one, zero or one. Byte copies proceed in
+four-byte groups and then individual bytes; they retain that forward-copy behavior
+when ranges overlap. The wide-length helper accepts null. Their names and placement
+beside `Data` are inferred; native wide storage follows the existing menu port
+policy, and serialized text still uses the stream's UTF-16 conversion.
+
+Client interaction state keeps its two-float layout. Its constructor copies the
+current word before optionally sign-encoding the target, and replacing the current
+value preserves the old sign-encoded flag. `Vec2` equality is exact, while the
+separate shipped inequality uses the sum of component differences and epsilon.
+The tests retain that inconsistency and the two comparisons' distinct NaN behavior.
+The tracked engine's friction helper returns an unrounded quotient through the
+existing x87 numeric policy. Steering multiplies before storing its speed limit,
+then queries friction again after the virtual physics query when acceleration is
+needed. The helper fixture checks its signed divisor and retained return precision;
+it does not exercise a vehicle's steering lifecycle.
+
+The menu `System` retains its nonvirtual pointer-event and registry-removal
+wrappers. Each pointer event reloads the current Pointer before entering the
+shared null/enabled guard; registry removal passes the System and Object to the
+registry's virtual method without adding null checks. Editing-node focus changes,
+`Ref2System` input repeats, and object-path reassignment use those member calls.
+The content-free check covers argument forwarding, null/disabled Pointers and
+callee Boolean results; it does not exercise interactive menu input.
+
+The client memory-info report (`Core/Module.cpp`, BF2.exe `0x0068CF71`) borrows
+the `DebugTextDrawer` singleton and queues process-memory, FPU-count and Final
+heap-version lines. It preserves the shipped reset-before-read FPU behavior and
+repeated wall-clock call (System slot +0x18, not the cached exact-time slot +0x14).
+Retail rounds the clock quotient and deadline addition at 24-bit x87 precision before
+the double store. The tree's System returns a full double, so the comparison and addend
+retain more precision. MSVC x64 also retains binary64 arithmetic on this branch until
+the separate client binary32 policy change merges. The report's name and placement are inferred.
+`Memory/Status.h` shares the pure Final-build status text with
+the standalone Memory image; the client does not reconnect its allocator to that
+DLL. Retail's only caller of the toggle is shutdown at `0x0068CF28`, with false;
+there is no reachable enable path in the shipped image. The dormant enable arm registers the listener with the frame event manager and
+posts its first report immediately. While enabled, the listener schedules another
+report for the next update; disabling unregisters it before clearing the flag.
+Module shutdown disables it before unregistering console objects. A content-free
+console fixture supplies the drawer, clock and frame manager to check reports,
+repeated enable/disable and queued-event cancellation without a renderer.
+
+The authentication hierarchy retains its data-free `Authenticator` base. Its pure
+virtual destructor has a complete body in both original images; deleting through
+the derived interface still invokes that base body. The primary virtual order and
+the concrete class's data members stay the same.
+
+The owner's 2026-12-02 [plain-arithmetic decision](reconstruction-choices.md#plain-arithmetic)
+omits the client's scrambled-value support on every platform. The isolated EA
+online service client and its key/value helpers count as outside-library code.
+The unused `Core/IntegerTransform` and `Core/KeyValueBuffer` implementations and
+their combined test have been removed.
+The client-only vector setters on `SimpleObjectTemplate`, `ParticleTemplate` and `RotationalBundleTemplate`
+load y/z through the existing x87 policy and copy x as bits. Their console bindings
+call those members, preserving signaling-NaN quieting and self-aliasing behavior.
+The camera's nose/chase setters take vectors by value and copy all three words.
+Their console executors first quiet x/y through x87 and copy z as bits, as do
+the mask, window-size, wing-offset and projectile-start value setters.
+The [48 executor/accessor pairs](tracks/client/executor-copies.csv) record each
+inspected argument-copy pattern from BF2.exe. The fixture invokes the real
+generated executor hooks with typed signalling-NaN arguments.
+The separate console chase getter loads all three components through x87. Camera
+rendering retains its direct field-read bridge. The content-free console fixture
+checks these distinctions using the original instruction addresses as expectations.
+`PlayerControlObjectTemplate` uses the same integer-x/x87-y split for its four
+regulation pairs, while its alternate-exit getter loads all three vector components
+through x87. These console paths call the recovered members.
+`GameInput`'s client Boolean reader retains the signed upper bound, low-byte shift
+count and the MSVC 64-bit shift helper's refusal of counts at least 64; mapped
+inputs 64..73 therefore read false. The HUD game-input filter calls that member.
+`AITemplateControlInfo`'s client proportional/derivative readers likewise retain
+their member calls from both the console and `AIObjectControlInfo`, including
+the x87 load's signaling-NaN quieting without changing the stored coefficient.
+The MD5 block at BF2.exe `0x004DA4A0` belongs to the PunkBuster SDK (RSA-derived
+MD5): its associated initializer `0x004DADC0` adds seed multiples 11, 71, 37 and 97
+to the standard four state words and stores the bit count before them.
+
+The client's `seatInformation` console registration preserves the two
+separate objects registered at `0x0084B53A` and `0x0084B550`, sharing
+execute `0x00528EC9` but retaining separate argument storage/converters. Their
+activity check resolves the current player-control-object template; direct execution
+copies the three arguments before resolving it again, without a null check.
+Both paths call the same class-querying helper (`0x0071D140`); its implementation
+query is part of retail behavior, as in the dedicated PE and ELF helpers.
+
+The folded GameSpy authentication callbacks at BF2.exe `0x0066C570` preserve the
+shipped numeric statuses: authenticated is zero, absent/empty error text is three,
+the case-insensitive disabled-key message is four, and any other nonempty error
+is two. The symbolized ELF callbacks `0x080BF250` and `0x080BF2C0` agree. These
+numbers differ from what the tree's inferred enum names suggest; callback checks
+verify the numbers and context forwarding without contacting an online service.
+
+`Player::_setVehicle` reloads the free-camera weak target after calling its virtual
+`isObjectDestroyed`, before passing the target to `enterVehicle`. The callback can
+replace or clear that target. This ordering applies to both game images, including
+the dedicated path (ELF `0x080EBA80`, client PE `0x004FDCD4`, dedicated PE `0x00474E04`).
+
+`Debug::~Debug` folds Assert2 to Assert and Error2 to Error before the callback,
+retains the assert/error filters, and terminates only an emitted fatal report.
+Windows executes the retail breakpoint followed by the volatile null write of
+`0x7306B` (client PE `0x00455181`/`0x00455182`, dedicated PE
+`0x00439029`/`0x0043902A`). macOS and Linux retain `abort()` as in the ELF tail.
+The callback fixture exits at the breakpoint seam; a separate structure check
+verifies the write without executing either fault.
+
+The bot scheduler's completed iterator uses the defined marker described in
+[Completed bot schedule](reconstruction-choices.md#completed-bot-schedule).
+The marker lies outside the five update types; completion still performs the
+shipped five rotations and leaves their order unchanged.
+
 ## Debugger detection at startup
 
 `[CHOSEN, not recovered]` `Core/SystemInfo.cpp` returns false from
@@ -854,6 +1002,14 @@ order the movies load in: through the main menu, `DynamicText_13` first fitted T
 See [issue #42](https://github.com/kr4uzi/OpenBF2/issues/42).
 
 ## Client display modes and HiDPI UI
+
+The host display-mode carrier embeds `renddx9abi::DisplayModeRecord`. Its assignment
+operator follows BF2.exe `0x004547F0`: three words and the bpp byte, then two range
+assignments, leaving padding untouched and returning the receiver. The native STL
+representation remains `[CHOSEN, not recovered]` under
+[issue #7](https://github.com/kr4uzi/OpenBF2/issues/7). Embedding the record aligns
+its start to the native STL boundary, changing the scalar field offsets; both rebuilt producers and consumers
+use the shared definition. This does not establish a retail STL layout or DLL ABI.
 
 `[CHOSEN, not recovered]` policy shared by the rebuilt clients
 (`RendMisc/DisplayModePolicy.h`, `Menu/MenuViewport.h`):
@@ -1055,6 +1211,19 @@ the material-pair sound through the proportional controller. Dedicated images le
 the carrier null.
 
 ## Client material effects
+
+Persistent explosion effects append to their list, so player visits and ageing follow
+creation order (BF2.exe `0x005C46E0`/`0x005C4740`, ELF `0x0812D820`/`0x0812D890`/`0x0812D900`).
+The second PE factory is shared by TearGas and Molotov. The original GCC list stores
+a pointer to its heap header: `[list]` is `end()`, while `[[list]]` is `begin()`.
+The same distinction preserves creation order in the template manager, authored item
+replacement order, rider entry order, missile point history, additional resolver
+addresses, the AI plan-variable list and the debugger stack. Their source comments
+record the individual instruction checks.
+The content-free `persistent_effect_order_runtime.py` check exercises production
+factory-template insertion, ageing/removal, item replacement and additional resolver
+addresses without starting the engine. Its synthetic resolver reaches the extra-address
+branch that normal IPv4 `h_length == 4` skips; it performs no DNS query or socket operation.
 
 `Soldier::triggerFootStepEffect` follows BF2.exe `0x5A7A50..0x5A7C08`: standing
 soldiers with an occupant outside first-person view create the material-pair effect
@@ -1909,9 +2078,8 @@ and unknown tokens replace the previous category with `VCNoVehicleCategory` even
 the stream reports failure. Combat-area bindings register with `ModuleGameLogic` and its
 original list `0x08ACC02C`, together with the gameLogic, player, reservedSlots and admin
 commands. Module initialization completes before `server/Init.con` executes.
-`[CHOSEN, not recovered]` The split source lists enumerate all gameLogic bindings,
-then admin, then combat; retail interleaves gameLogic around the other two groups.
-The distinct names retain the same lookup and execution behavior.
+`GameLogicConsole.cpp` owns this list in the original registration order,
+interleaving gameLogic, admin and combat-area bindings.
 
 The null nametag manager shares only the `INametagManager` prefix with the renderer.
 Its own destructor and four tail methods remain on the concrete null class; they do
@@ -2321,6 +2489,12 @@ flag pairs. `vehicle` resolves an object name or `id<n>` and assigns input ID -1
 its getter retains the zero vector. Collision-manager commands require the singleton and
 forward to its typed interface. `drawOnlyRoot` accepts a float, with zero clearing the flag
 and nonzero setting it; the other draw switches accept Booleans.
+
+`PointPhysicsNode::updatePositionalDragSimple` scales and stores velocity before querying
+wind, then applies the resulting drag acceleration at the zero point through the virtual
+physics interface. The console fixture changes velocity from its wind callback to check
+that ordering; disabled nodes query neither wind nor acceleration. This checks the helper
+without running a world simulation.
 
 The tool administration catalogue also exposes the original Object, ObjectTemplate and Editor
 save/load, inspection, preview and layer commands. Optional object/template proxies select the

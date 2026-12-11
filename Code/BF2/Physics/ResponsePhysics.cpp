@@ -69,6 +69,7 @@ static void initEffect(ResponsePhysics::EffectRecord& e)
 }
 
 // PointResponsePhysics ctor, then every field.
+// BF2.exe 0x006E6630; bf2_w32ded.exe 0x0069A9F0.
 ResponsePhysics::ResponsePhysics()
 {
     m_refCount = 1;
@@ -98,6 +99,7 @@ ResponsePhysics::ResponsePhysics()
 }
 
 // the vector's storage (its own dtor here), the +0xF4 intrusive count, the base.
+// BF2.exe 0x006E6870; bf2_w32ded.exe 0x0069DD50.
 ResponsePhysics::~ResponsePhysics()
 {
     if (m_sharedF4)

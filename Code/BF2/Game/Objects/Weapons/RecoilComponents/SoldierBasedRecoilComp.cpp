@@ -108,6 +108,7 @@ SoldierBasedRecoilComp::SoldierBasedRecoilComp(
     // The three alignment bytes are untouched, as shipped.
 }
 
+// BF2.exe 0x00608FD0; dedicated PE 0x005A8810; ELF D0 0x0827CC10.
 SoldierBasedRecoilComp::~SoldierBasedRecoilComp()
 {
 }
@@ -174,6 +175,8 @@ void SoldierBasedRecoilComp::calcRecoil()
                 * getRecoilForceModifier();
 }
 
+// BF2.exe 0x006096D0. IRecoilComp receiver is this+10; load +80, adjust -10,
+// then call getRecoil at 609170. The float result remains in ST0.
 float SoldierBasedRecoilComp::getPitchRecoil()
 {
     return getRecoil(m_pitchRecoil);
@@ -290,11 +293,13 @@ void SoldierBasedRecoilComp::setZoom(int zoom)
     m_zoomed = zoom > 0;
 }
 
+// BF2.exe 0x00608CA0; primary table 0x008F6138 slots 25 and 31 share this body.
 void SoldierBasedRecoilComp::reset()
 {
     m_zoomed = false;
 }
 
+// BF2.exe 0x00608CA0.
 void SoldierBasedRecoilComp::disable()
 {
     m_zoomed = false;
@@ -350,6 +355,7 @@ SoldierBasedRecoilCompTemplate::SoldierBasedRecoilCompTemplate()
     // +0x36/+0x37 remain untouched alignment padding in the shipped constructor.
 }
 
+// BF2.exe 0x006097C0; dedicated PE 0x005A88E0; ELF D0 0x0827E240.
 SoldierBasedRecoilCompTemplate::~SoldierBasedRecoilCompTemplate()
 {
 }

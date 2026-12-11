@@ -1697,6 +1697,7 @@ void ArmorGLComp::updateWreckStatus()
 // Notifies AI of destruction and replaces the object's AI component with its wreck component.
 // Soldiers report the occupant's vehicle AI; destroyable objects instead report the first
 // damage-ledger player and keep their component. Objects without AI are ignored.
+// BF2.exe 0x00686C80; dedicated PE 0x00630460; ELF 0x08219B90.
 void ArmorGLComp::onDestroyedObjectAI()
 {
     IObject* obj = m_object;
@@ -1705,7 +1706,7 @@ void ArmorGLComp::onDestroyedObjectAI()
         return;
     const bool soldier = obj->getTemplate()->getClassID() == CID_SoldierTemplate;
     bool notify = false;
-    if (object_detail::LayoutAccess::parent(obj) || !soldier)
+    if (object_detail::LayoutAccess::parent(m_object) || !soldier)
         notify = true;
     void* target = aiObject;
     if (soldier)
@@ -1716,7 +1717,7 @@ void ArmorGLComp::onDestroyedObjectAI()
                 target = object_detail::LayoutAccess::aiObject(occupant->getVehicle());   // +0x48 +0x34
         }
     }
-    else if (obj->getTemplate()->getClassID() == CID_DestroyableObjectTemplate)
+    else if (m_object->getTemplate()->getClassID() == CID_DestroyableObjectTemplate)
     {
         notify = false;
         int id = -1;
@@ -1960,7 +1961,11 @@ void ArmorGLComp::playEffect()
                 effect->init();
                 m_object->addChild(effect);
                 Mat4 transform = Mat4::getIdentity();
+#if !DEDICATED
+                setObjectRotation(transform, *rotation);
+#else
                 setRotationZXY(transform, -rotation->z, -rotation->y, -rotation->x);
+#endif
                 transform.m[12] = position->x;
                 transform.m[13] = position->y;
                 transform.m[14] = position->z;
@@ -1972,8 +1977,12 @@ void ArmorGLComp::playEffect()
                 effect->init();
                 if (m_template->getAlignLastEffectToHitDirection())             // template +0x120
                 {
+#if !DEDICATED
+                    Mat4 transform = effect->getTransformation(); // BF2.exe 0x688316
+#else
                     Mat4 transform = effect->getParent() ? effect->getRelativeTransformation()
                                                          : effect->getAbsoluteTransformation();
+#endif
                     Vec3& right   = *reinterpret_cast<Vec3*>(&transform.m[0]);
                     Vec3& up      = *reinterpret_cast<Vec3*>(&transform.m[4]);
                     Vec3& forward = *reinterpret_cast<Vec3*>(&transform.m[8]);
@@ -2020,7 +2029,11 @@ void ArmorGLComp::playEffect()
                     // retail default-constructs this (0x440B20 = the identity); the tree's
                     // aggregate Mat4 spells that as a copy of getIdentity
                     Mat4 transform = Mat4::getIdentity();
+#if !DEDICATED
+                    setObjectRotation(transform, *rotation);
+#else
                     setRotationZXY(transform, -rotation->z, -rotation->y, -rotation->x);
+#endif
                     // the offset is rotated by the effect's own rotation before the owner's
                     // transformation is applied - the origin starts at the identity's (0, 0, 0)
                     Vec3& origin = *reinterpret_cast<Vec3*>(&transform.m[12]);
@@ -2028,8 +2041,12 @@ void ArmorGLComp::playEffect()
                     addScaledRow(origin, &transform.m[4], position->y);
                     addScaledRow(origin, &transform.m[0], position->x);
                     const Mat4& owner = m_object->getAbsoluteTransformation();
-                    const Mat4 local = transform;                               // copy,
-                    transform.mult(local, owner);                               // then 0x6D9840
+#if !DEDICATED
+                    transform *= owner; // BF2.exe 0x005CA3A0
+#else
+                    const Mat4 local = transform;
+                    transform.mult(local, owner);
+#endif
                     effect->setAbsoluteTransformation(transform);
                 }
             }

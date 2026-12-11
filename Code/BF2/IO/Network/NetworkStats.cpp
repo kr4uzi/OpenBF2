@@ -48,6 +48,7 @@ BasicNetworkStats::BasicNetworkStats()
 
 // ELF D2 84712A0 / D1 8471340 / D0 84713E0; PE 666900 / scalar 666C30.
 // The only work is compiler-generated vector destruction in reverse declaration order.
+// BF2.exe 0x006BB150; nondeleting body.
 BasicNetworkStats::~BasicNetworkStats()
 {
 }
@@ -250,6 +251,7 @@ bool getNetworkableColors(unsigned int* colors)
 }
 
 // ELF C2 0x08471A40 / C1 0x08471A80.
+// BF2.exe 0x006BB270; bf2_w32ded.exe 0x00666A40.
 GraphicalNetworkStats::GraphicalNetworkStats()
     : m_sentGraph(0), m_receivedGraph(0), m_streamGraph(0), m_ghostGraph(0)
 {
@@ -257,6 +259,7 @@ GraphicalNetworkStats::GraphicalNetworkStats()
 
 // ELF D2 0x08471AC0 / D1 0x08471B20 / D0 0x08471B80. These are plain
 // deallocations, without release, graph destructors or renderer removal.
+// BF2.exe 0x006BB2A0; bf2_w32ded.exe 0x00666C60; ELF 0x08471B20.
 GraphicalNetworkStats::~GraphicalNetworkStats()
 {
     if (m_sentGraph) {

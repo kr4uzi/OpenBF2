@@ -168,6 +168,7 @@ Game::Game()
     m_abortLoadingLevel = false;
 }
 
+// BF2.exe 0x00444920; dedicated PE 0x00436070; ELF D2 0x08057870.
 Game::~Game()
 {
 }
@@ -929,6 +930,7 @@ bool Game::playerControlsLaserGuidedWeapon(world::IPlayer* player)
     return pcoTemplate && pcoTemplate->getVehicleCategory() == 2;
 }
 
+// BF2.exe 0x00440A10.
 void Game::internal_exitPco(world::IObject* object)
 {
     if (!object)
@@ -951,6 +953,7 @@ void Game::internal_exitPco(world::IObject* object)
     pco->exit();
 }
 
+// BF2.exe 0x00440A80.
 void Game::internal_exitPlayerPco(world::IObject* object)
 {
     if (!object)

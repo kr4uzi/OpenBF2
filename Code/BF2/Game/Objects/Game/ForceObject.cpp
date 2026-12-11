@@ -270,6 +270,7 @@ void ForceObject::handleUpdate(float, unsigned int)
 // acceleration slot (ELF +0x90, PE +0x8C), at origin-centred radius offsets. There is
 // no root-position addition or relative-space conversion. X and Z deliberately
 // share the X lever arm; preserve the shipped pairs and their order.
+// BF2.exe 0x00653600.
 void ForceObject::addRotationalAcceleration(const Vec3& acceleration)
 {
     IObject* const root = getRootParent(this);

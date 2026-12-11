@@ -418,6 +418,7 @@ void SoldierSound::playDrowningSound()
     m_drowningPlaying = true;
 }
 
+// BF2.exe 0x007E2DB0, target of Soldier's forwarder at 0x005A8300.
 void SoldierSound::stopDrowningSound()
 {
     if (!m_drowningPlaying)

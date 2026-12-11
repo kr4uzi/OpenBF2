@@ -356,6 +356,7 @@ WindAffectorTemplate::WindAffectorTemplate()
     setWindType(std::string("Directional"));
 }
 
+// BF2.exe 0x00640AA0; bf2_w32ded.exe 0x005F8640; ELF 0x082B4940.
 WindAffectorTemplate::~WindAffectorTemplate() {}
 
 void WindAffectorTemplate::addRef() { ++m_refCount; }

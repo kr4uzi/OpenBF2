@@ -114,6 +114,7 @@ FreeCamera::FreeCamera(const FreeCameraTemplate* objectTemplate)
     _vec260[0] = 0.0f;
     _vec260[1] = 0.0f;
     _vec260[2] = 0.0f;
+    setTraceObject(0);                              // BF2.exe call at 0x0063F1D9
 }
 
 // ~FreeCamera - D1 0x81E5950, 610 B. The 610 bytes are the four vptr restores and the member
@@ -273,7 +274,7 @@ void FreeCamera::exit()
 // Releases the held object reference before exiting and clearing occupant, view mode and active flags.
 void FreeCamera::exitPlayer()
 {
-    m_traceObject = WeakPtr<IObject>();
+    setTraceObject(0);                              // BF2.exe call at 0x0063DECB
 
     exit();                                                 // vtable +0x1CC
 }
@@ -447,7 +448,7 @@ bool FreeCamera::setViewMode(CameraViewMode mode, IObject* object, bool /*force*
         *reinterpret_cast<Mat4*>(_mat1AC) = traceObject->getAbsoluteTransformation();
 
         m_traceObject = traceObject->getWeakPtr();
-        m_traceObject = traceObject->getWeakPtr();                         // repeated as shipped
+        setTraceObject(traceObject);                // BF2.exe call at 0x0063EB4D; repeated as shipped
 
         setAbsoluteTransformation(traceObject->getAbsoluteTransformation());
 
@@ -475,6 +476,14 @@ bool FreeCamera::setViewMode(CameraViewMode mode, IObject* object, bool /*force*
 
     resetCameraView(true);
     return true;
+}
+
+// BF2.exe 0x004D3350. [INFERRED] Name and placement: emitted in GameClient's code range.
+// getWeakPtr's result is assigned to PE +0x2EC
+// (ELF +0x28C). The temporary retains its block until after the old handle is released.
+void FreeCamera::setTraceObject(IObject* object)
+{
+    m_traceObject = object ? object->getWeakPtr() : WeakPtr<IObject>();
 }
 
 // Mode 1 uses active FOV; other modes use default FOV. Requires the template.
@@ -828,6 +837,7 @@ void FreeCamera::handlePlayerInputDefault(IPlayer* /*player*/, const io::PlayerI
 
 // Mode 6 selects death/follow-player view; other modes use the object's absolute transform.
 // Clients return the cached view for ordered non-positive steps; otherwise refresh that cache.
+// BF2.exe 0x0063E9A0; dedicated PE 0x005F53D0.
 const Mat4& FreeCamera::getTransformation(float deltaTime)
 {
 #if !DEDICATED

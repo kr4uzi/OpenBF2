@@ -106,7 +106,8 @@ HeightmapClusterEditable::HeightmapClusterEditable()
 {
 }
 
-// ELF 0x8387020 (D1) / 0x8387060 (D0); PE 0x6AF9E0. Nothing of its own.
+// BF2.exe 0x006F8710; dedicated PE 0x006AF9E0; ELF 0x8386FE0/0x8387020/0x8387060.
+// Nothing of its own beyond base teardown.
 HeightmapClusterEditable::~HeightmapClusterEditable()
 {
 }

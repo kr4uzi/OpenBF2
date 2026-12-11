@@ -634,6 +634,7 @@ ReplenishingAmmoCompTemplate::ReplenishingAmmoCompTemplate()
 {
 }
 
+// BF2.exe 0x00605AE0; bf2_w32ded.exe 0x005A5700; ELF 0x0825B6B0.
 ReplenishingAmmoCompTemplate::~ReplenishingAmmoCompTemplate() {}
 
 void ReplenishingAmmoCompTemplate::addRef() { ++m_refCount; }

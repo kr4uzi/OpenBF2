@@ -136,8 +136,7 @@ float clampUnit(float value)
     return value;
 }
 
-// bf2_w32ded.exe 0x005BB490/0x005BB500.
-// The PE outlines this operation twice; the ELF inlines it. Parent state is
+// bf2_w32ded.exe outlines this operation twice at 0x5BB490/0x5BB500; the ELF inlines it. Parent state is
 // sampled independently for pitch and yaw, and even an epsilon-small angle writes the unchanged
 // transformation back through the corresponding setter.
 void rotateObject(IObject* object, float degrees, unsigned int axisOffset)
@@ -299,6 +298,7 @@ DefaultFollowComp::DefaultFollowComp(DefaultFollowCompTemplate* objectTemplate)
     m_initObject = 0;
 }
 
+// BF2.exe 0x0061BE20; dedicated PE 0x005BB590: deleting form with member/base cleanup inlined.
 DefaultFollowComp::~DefaultFollowComp() {}
 
 void DefaultFollowComp::addRef() { ++m_refCount; }
@@ -558,8 +558,7 @@ bool DefaultFollowComp::followTarget(IObject* target)
     const float pitchAngle =
         std::fabs(std::asin(clampUnit(localDirection.y)) * 57.2957763671875f);
 
-    // Dedicated PE 0x005BAFBB..0x005BAFC6 / client PE 0x0061B9C8..0x0061B9D6
-    // also zero both turns on unordered.
+    // Dedicated PE 0x005BAFBB..0x005BAFC6 also zeros turns on unordered.
     if (!bf2x87::greater(localDirection.z, 0.0f))
 #endif
     {

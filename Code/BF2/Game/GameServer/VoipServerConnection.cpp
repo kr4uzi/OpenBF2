@@ -323,6 +323,7 @@ bool VoipServerConnection::InitEnabledVoip()
 
 // Appends 24 version bytes and 20 session bytes, excluding terminators.
 // [PLATFORM] Length assertions abort on ELF; PE may resume and skip the invalid copy.
+// BF2.exe 0x005B3720; dedicated PE 0x0054AB80; ELF 0x08126670.
 void VoipServerConnection::PacketAppendVersionAndSessionId(int& cursor)
 {
     if (m_versionCount != 24)

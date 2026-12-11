@@ -1,6 +1,7 @@
 // Vehicle template console bindings for drivetrain, rotation and suspension properties.
 // [CHOSEN, not recovered] Macros replace generated property classes while preserving their public behavior.
 #include "../../../Core/ConsoleObjectMacro.h"
+#include "../../../Core/ConsoleVectorCopy.h"
 #include "../../../Core/StringUtil.h"
 #include "../../../Scene/Object/ObjectTemplateUtil.h"     // world::getActiveTemplate
 #include "../EngineTemplate.h"
@@ -96,14 +97,23 @@ struct VehicleTemplateConsoleAccess
     static Vec3 getRotationalForce()
     {
         ForceObjectTemplate* const value = activeForce();
+#if !DEDICATED
+        return value->getRotationalForce();
+#else
         return Vec3{value->rotationalForce[0], value->rotationalForce[1], value->rotationalForce[2]};
+#endif
     }
     static void setRotationalForce(Vec3 value)
     {
+#if !DEDICATED
+        const Vec3 copied = copyConsoleVector(value);
+        activeForce()->setRotationalForce(copied);
+#else
         ForceObjectTemplate* const object = activeForce();
         object->rotationalForce[0] = value.x;
         object->rotationalForce[1] = value.y;
         object->rotationalForce[2] = value.z;
+#endif
     }
     static bool getIsCounterForce() { return activeForce()->isCounterForce; }
     static void setIsCounterForce(bool value) { activeForce()->isCounterForce = value; }
@@ -370,6 +380,15 @@ WingTemplate* activeWing()
     return static_cast<WingTemplate*>(getActiveTemplate(CID_WingTemplate));
 }
 std::string listWingTemplates() { return activeWing()->listTemplates(); }
+void setWingPositionOffset(Vec3 value)
+{
+#if !DEDICATED
+    const Vec3 copied = copyConsoleValueVector(value); // BF2.exe 0x57DFD1..0x57DFF2
+    activeWing()->setPositionOffset(copied);
+#else
+    activeWing()->m_positionOffset = value;
+#endif
+}
 
 LandingGearTemplate* activeLandingGear()
 {
@@ -783,7 +802,18 @@ BF2_CONSOLE_PROPERTY_FN(rotationAxle, int, activeRotor() != 0, activeRotor()->m_
 BF2_CONSOLE_METHOD_0_RET_ACTIVE(listTemplates, objTemplWingListTemplates, std::string,
                                 activeWing() != 0, kObjTemplVehicleConsoleTag)
 BF2_CONSOLE_FIELD(pitchOffset, float, activeWing(), m_pitchOffset, kObjTemplVehicleConsoleTag)
-BF2_CONSOLE_FIELD(positionOffset, Math::Vec3, activeWing(), m_positionOffset, kObjTemplVehicleConsoleTag)
+namespace {
+Vec3 getWingPositionOffset()
+{
+#if !DEDICATED
+    return activeWing()->getPositionOffset();
+#else
+    return activeWing()->m_positionOffset;
+#endif
+}
+}
+BF2_CONSOLE_PROPERTY_FN(positionOffset, Math::Vec3, activeWing() != 0,
+    getWingPositionOffset(), setWingPositionOffset, kObjTemplVehicleConsoleTag)
 BF2_CONSOLE_FIELD(wingLift, float, activeWing(), m_wingLift, kObjTemplVehicleConsoleTag)
 BF2_CONSOLE_FIELD(flapLift, float, activeWing(), m_flapLift, kObjTemplVehicleConsoleTag)
 BF2_CONSOLE_FIELD(liftRegulated, bool, activeWing(), m_liftRegulated, kObjTemplVehicleConsoleTag)

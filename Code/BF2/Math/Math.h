@@ -10,6 +10,10 @@ namespace hfe {
 // Initialization returns success; shutdown has no result.
 bool initMath();
 void closeMath();
+#if !DEDICATED
+// Negative inputs add the divisor even when the signed remainder is zero.
+int signedModulo(int value, int divisor);
+#endif
 
 namespace world { class PlayerControlObject; class GroundContactSound; }
 

@@ -3,6 +3,7 @@
 #include "../../../../Platform/X87Compat.h"
 #include "../AIUtils/DecisionArithmetic.h"
 #include "../AIUtils/NavigationArithmetic.h"
+#include <cstdint>
 
 #include "../AIUtils/checkPointer.h"
 #include "../Main/AIDllFrontier.h"
@@ -1289,14 +1290,18 @@ void BotSenses::updateSeeing(const double& slice)
     eye.y = camera.m[13] - 0.1f;
     eye.z = camera.m[14];
 
-    // [CHOSEN, not recovered] The image stops when the cursor reaches the node it started on. A
-    // kept record is erased and re-inserted at the back, and the pool allocator hands the freed
-    // node straight back, so the start node survives that move; splice keeps the node the same
-    // way. When the start record is forgotten its node is gone, and the image's test then only
-    // matches if the pool reuses the node later; here the start is dropped and the slice or an
-    // empty list ends the pass.
-    const TimedList::iterator stop = m_cursor60;
-    bool stopValid = true;
+    // [CHOSEN, not recovered] Use the native sensing-node allocator to retain pool reuse.
+    // libaidll 0x19A477 compares the saved node identity, even after erasure.
+    // SensingNodeAllocator reproduces GCC 3.3's pool's immediate node reuse.
+    // AIDLL.dll 0x10109DA4 uses the same test, but Windows reuse depends on heap
+    // state: Memory.dll free 0x10001940 pushes onto the block's own chunk;
+    // 0x10001987 promotes only a previously full chunk. Allocation 0x10001D00
+    // pops from the head chunk, so a non-head, non-full chunk need not be reused.
+    // Store the identity as an integer so no invalidated C++ iterator is read.
+    const auto nodeIdentity = [&](TimedList::iterator it) -> std::uintptr_t {
+        return it == m_list56.end() ? 0 : reinterpret_cast<std::uintptr_t>(&*it);
+    };
+    const std::uintptr_t stop = nodeIdentity(m_cursor60);
 #if DEDICATED && !defined(_MSC_VER)
     bf2x87::Real elapsed;
 #else
@@ -1537,8 +1542,6 @@ void BotSenses::updateSeeing(const double& slice)
 
         if (drop || forget)
         {
-            if (current == stop)
-                stopValid = false;
             m_list56.erase(current);
             m_map44.erase(handle);
             const unsigned int flags = object->m_flags;
@@ -1551,8 +1554,11 @@ void BotSenses::updateSeeing(const double& slice)
         }
         else
         {
-            current->first = now;
-            m_list56.splice(m_list56.end(), m_list56, current);
+            // libaidll 0x19AF03 / 0x19AF4D: erase, then insert before the header.
+            m_list56.erase(current);
+            m_list56.insert(m_list56.end(), TimedObject(now, object));
+            // 0x19AF7A..0x19B021 is map::operator[], then assignment of --end().
+            // The map key is erased on the forget/drop paths, not on this path.
             m_map44[handle] = --m_list56.end();
         }
 #if DEDICATED && !defined(_MSC_VER)
@@ -1560,7 +1566,7 @@ void BotSenses::updateSeeing(const double& slice)
 #else
         elapsed = timer->getUpdateTime() - start;
 #endif
-    } while ((!stopValid || m_cursor60 != stop) && elapsed < slice && !m_list56.empty());
+    } while (nodeIdentity(m_cursor60) != stop && elapsed < slice && !m_list56.empty());
 }
 
 } // namespace ai

@@ -39,12 +39,18 @@ def main():
     args = parser.parse_args()
     entries = json.loads((args.build / 'compile_commands.json').read_text())
     seams = [e for e in entries if re.search(r'bf2_retail_seam_\w+\.dir', e['command'])]
-    if len(seams) != 36:
-        raise ValueError(f'expected 32 engine + 4 Memory seams, found {len(seams)}')
+    if len(seams) != 90:
+        raise ValueError(f'expected 86 engine + 4 Memory seams, found {len(seams)}')
+    # Field-access seams call the separately linked production bodies. Only
+    # wrappers that include a production TU need this preprocessing comparison.
+    bodies = [(e, re.search(r'#include "(../../BF2/[^"\n]+\.cpp)"', Path(e['file']).read_text()))
+              for e in seams]
+    bodies = [(e, include) for e, include in bodies if include is not None]
+    if len(bodies) != 60:
+        raise ValueError(f'expected 56 engine + 4 Memory production TU seams, found {len(bodies)}')
     failed = 0
-    for seam in seams:
+    for seam, include in bodies:
         wrapper = Path(seam['file'])
-        include = re.search(r'#include "(../../BF2/[^"\n]+\.cpp)"', wrapper.read_text())
         source = (wrapper.parent / include[1]).resolve()
         target = 'bf2_memory_internal' if wrapper.stem.startswith('memory_') else 'bf2_engine_objects'
         production = [e for e in entries if Path(e['file']) == source and target + '.dir/' in e['command']]

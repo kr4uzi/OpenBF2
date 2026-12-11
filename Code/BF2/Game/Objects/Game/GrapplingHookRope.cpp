@@ -418,7 +418,9 @@ void GrapplingHookRope::initContainer(GrapplingHookRopeContainer* container,
     container->_enter(soldier->getOccupingPlayer());
     soldier->setGrapplingHookId(static_cast<unsigned int>(m_networkableId));
     soldier->setLookUpDownAngle(container->_float3FC);
-    m_soldiers.insert(m_soldiers.begin(), static_cast<ISoldier*>(soldier));
+    // ELF 817B80D..817B828 passes the header; BF2.exe 5D7714..5D7745
+    // links before head using head->prev. Rider visits retain entry order.
+    m_soldiers.push_back(static_cast<ISoldier*>(soldier));
     container->setState(GrapplingHookRopeContainer::AnimationState_4);
     ++m_riderCount;
 }

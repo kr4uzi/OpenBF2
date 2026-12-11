@@ -2700,6 +2700,7 @@ PyObject* sgl_endGame(PyObject*, PyObject* args)
 
 // sgl_getControlPointsInGroup - ELF 0x81550D0 (271 B), PE 0x534280. The host wrapper is complete
 // and typed; its concrete GameLogic::getControlPointsInGroup backing call is recovered too.
+// BF2.exe 0x00590960; dedicated PE 0x00534280.
 PyObject* sgl_getControlPointsInGroup(PyObject*, PyObject* args)
 {
     int group = 0;
@@ -2721,6 +2722,8 @@ PyObject* sgl_getControlPointsInGroup(PyObject*, PyObject* args)
 
 // sgl_getModDirectory - ELF 0x81558A0 (240 B), PE 0x5330F0 (138 B). The setting default is the
 // empty string, not "mods/bf2" (several other consumers deliberately use a different default).
+// BF2.exe 0x0058F720; bf2_w32ded.exe 0x005330F0.
+// The dedicated frame additionally saves/checks its compiler security cookie.
 PyObject* sgl_getModDirectory(PyObject*, PyObject*)
 {
     const std::string value = settings->stringGet(std::string("GSModDirectory"), std::string());
@@ -2729,6 +2732,8 @@ PyObject* sgl_getModDirectory(PyObject*, PyObject*)
 
 // sgl_getMapName - ELF 0x8155990 (293 B), PE 0x533180 (168 B). Prefer live game state; before a
 // map is live, fall back to the GSLoadLevel request using the shipped empty default.
+// BF2.exe 0x0058F7A0; bf2_w32ded.exe 0x00533180.
+// The dedicated frame additionally saves/checks its compiler security cookie.
 PyObject* sgl_getMapName(PyObject*, PyObject*)
 {
     std::string value = game->getCurrentMapName();

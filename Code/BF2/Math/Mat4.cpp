@@ -27,6 +27,48 @@ void matrixSineCosine(float radians, float& sine, float& cosine)
 #endif
 }
 
+#if !DEDICATED
+// BF2.exe 0x00505E3D: the same vector is both input and output.
+void Mat4::transformPoint(Vec3& point) const { transformPoint(point, point); }
+#endif
+
+// BF2.exe 0x00505DE1: z, y, x are all computed before the first output store.
+// bf2_w32ded.exe 0x0047C6C0 has the identical arithmetic and output ordering.
+void Mat4::transformPoint(const Vec3& point, Vec3& out) const
+{
+    const auto product = [&](int index, float value) {
+        return bf2x87::mul(bf2x87::wide(m[index]), bf2x87::wide(value));
+    };
+    const auto z = bf2x87::add(bf2x87::add(bf2x87::add(product(2, point.x),
+        product(10, point.z)), product(6, point.y)), bf2x87::wide(m[14]));
+    const auto y = bf2x87::add(bf2x87::add(bf2x87::add(product(1, point.x),
+        product(9, point.z)), product(5, point.y)), bf2x87::wide(m[13]));
+    const auto x = bf2x87::add(bf2x87::add(bf2x87::add(product(8, point.z),
+        product(4, point.y)), product(0, point.x)), bf2x87::wide(m[12]));
+    out.x = bf2x87::store(x);
+    out.y = bf2x87::store(y);
+    out.z = bf2x87::store(z);
+}
+
+#if !DEDICATED
+// BF2.exe 0x005CA3A0: copy this before the affine product (including self-aliasing).
+void Mat4::operator*=(const Mat4& rhs)
+{
+    const Mat4 copy = *this;
+    mult(copy, rhs);
+}
+
+// BF2.exe 0x004C4A80; source name [INFERRED]. The image loads and negates
+// x, y, z before calling setRotationZXY with the reversed component order.
+void setObjectRotation(Mat4& m, const Vec3& rotation)
+{
+    const float x = bf2x87::store(-bf2x87::wideQuiet(rotation.x));
+    const float y = bf2x87::store(-bf2x87::wideQuiet(rotation.y));
+    const float z = bf2x87::store(-bf2x87::wideQuiet(rotation.z));
+    setRotationZXY(m, z, y, x);
+}
+#endif
+
 // ELF 0x499440.
 // BF2Audio.dll 0x1000F410.
 const Mat4& Mat4::getZero()
@@ -697,9 +739,22 @@ void setRotateAboutLine(Mat4& m, float degrees, const Vec3& axis)
 
 // The console text form - see the header block. Per row: '[' float '/' float '/' float '/' float
 // ']' - the parse takes each separator as one plain char (any single character passes), the
-// print writes exactly those characters with default float formatting.
+// BF2.exe 0x007125FB; print writes those characters with default float formatting.
 std::istream& operator>>(std::istream& in, Mat4& m)
 {
+#if !DEDICATED
+    // BF2.exe 0x007125FB: one zeroed row persists across all four extractions.
+    Vec4 value = {0.0f, 0.0f, 0.0f, 0.0f};
+    char separator;
+    for (int row = 0; row < 4; ++row)
+    {
+        in >> separator >> value >> separator;
+        m.m[row * 4] = value.x;
+        m.m[row * 4 + 1] = value.y;
+        m.m[row * 4 + 2] = value.z;
+        m.m[row * 4 + 3] = value.w;
+    }
+#else
     for (int row = 0; row < 4; ++row)
     {
         char sep = 0;
@@ -711,6 +766,7 @@ std::istream& operator>>(std::istream& in, Mat4& m)
         in >> f;            m.m[row * 4 + 3] = f;
         in >> sep;                          // ']'
     }
+#endif
     return in;
 }
 

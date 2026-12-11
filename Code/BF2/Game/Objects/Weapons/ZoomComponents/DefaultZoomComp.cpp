@@ -149,6 +149,7 @@ unsigned int DefaultZoomComp::getInterfaceID() const
     return IID_IWeaponZoomComp;
 }
 
+// BF2.exe 0x00606AD0; dedicated PE 0x005A5B60; ELF 0x0829C040.
 void DefaultZoomComp::updateComponent(float, unsigned int)
 {
     IPlayer* const player = firearm()->getPlayer();

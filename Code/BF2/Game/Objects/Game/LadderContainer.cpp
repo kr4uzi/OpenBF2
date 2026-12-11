@@ -118,6 +118,7 @@ LadderContainer::LadderContainer(const LadderContainerTemplate* objectTemplate)
 }
 
 // vptr restores + the base chain.
+// BF2.exe 0x005C1F60; dedicated PE 0x0059E8E0; ELF D0 0x0818ADB0.
 LadderContainer::~LadderContainer() {}
 
 void LadderContainer::addRef()  { ++m_refCount2; }
@@ -372,7 +373,8 @@ Vec3 LadderContainer::_getExitPosition(Ladder* ladder, const Vec3& input, Ladder
 #endif
 }
 
-// first child (or self) answering ICameraObject, walking the sibling chain.
+// First child answering ICameraObject, walking the sibling chain.
+// BF2.exe 0x005DA1C0, folded with the other two container getCamera methods.
 IObject* LadderContainer::getCamera()
 {
     IObject* walk = getChild();

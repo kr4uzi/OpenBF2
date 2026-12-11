@@ -1084,6 +1084,7 @@ void CollisionManager::buildDebugCollisionMeshes()
 
 // ELF 0x839ACD0 / PE 0x6B02F0. Both images copy the whole vector on each iteration;
 // retain the copy and the per-item null check rather than hoisting the copy out of the loop.
+// BF2.exe 0x006FC240; dedicated PE 0x006B02F0.
 void CollisionManager::destroyDebugCollisionMeshes()
 {
     for (auto it = m_collisionMeshTemplates.begin(); it != m_collisionMeshTemplates.end(); ++it)

@@ -388,6 +388,7 @@ void  PointPhysicsNode::setSleepTimeout(int v)               { m_sleepTimeout = 
 // addAccelerationAtAbsolutePosition (slot +0x90) at Vec3::getZero() - so PhysicsNode's override,
 // which turns an off-centre acceleration into torque as well, receives it. -pi * r^2 * drag / mass
 // times (speed * dragMod - wind), component-wise.
+// BF2.exe 0x006F34B0; ELF 0x08362880. Both arguments and the virtual application at zero agree.
 void PointPhysicsNode::updatePositionalDragSimple(float radius, float dragMod)
 {
 #if DEDICATED && !defined(_MSC_VER)
@@ -408,10 +409,13 @@ void PointPhysicsNode::updatePositionalDragSimple(float radius, float dragMod)
 #else
     if (!m_enabled)
         return;
+    const Vec3 scaledSpeed = {m_positionalSpeed.x * dragMod,
+                              m_positionalSpeed.y * dragMod,
+                              m_positionalSpeed.z * dragMod};
     const Vec3 wind = physicsSystem()->getWind();
-    const float rx = m_positionalSpeed.x * dragMod - wind.x;
-    const float ry = m_positionalSpeed.y * dragMod - wind.y;
-    const float rz = dragMod * m_positionalSpeed.z - wind.z;
+    const float rx = scaledSpeed.x - wind.x;
+    const float ry = scaledSpeed.y - wind.y;
+    const float rz = scaledSpeed.z - wind.z;
     const float r2 = radius * radius;
     const float invMass = 1.0f / m_mass;
     Vec3 a;

@@ -183,3 +183,46 @@ There is no ABI, protocol or file-format change. `bf2_mod_restart_policy_check` 
 the real parser and checks raw and native split/join restart lines, including a byte
 sweep around `+`. The native split grammar in the fixture models `MacSystem.cpp:30-64`;
 the check starts no engine, process or network connection.
+
+
+## Completed bot schedule
+
+[CHOSEN, not recovered] Owner decision, 2026-12-03: when `BotManager::action`
+completes all five scheduled updates, its saved end iterator uses a defined tag
+of -1, outside the update range 0..4. The five subsequent list moves leave the
+order unchanged. A compile-time check rejects a tag that would select an update.
+
+The original `libaidll.so` at `0x3DD6EB` (exit test `0x3DD668`) saves the current node, which can be the
+list header; `0x3DD8D7..0x3DD8DD` then reads its +8 payload during rotation.
+Retail's stale pool storage can accidentally select a type 0..4; otherwise five
+moves leave the order unchanged. Reading through `end()` is undefined with the
+current STL and can assert with checked iterators. The defined marker preserves
+the current macOS and Linux order without depending on sentinel storage. Other
+scheduling, budget and rotation behavior remains as recovered.
+
+## Plain arithmetic
+
+[CHOSEN, not recovered] Owner decision, 2026-12-02: leave BF2.exe's scrambled
+arithmetic out on every platform. The image decodes operands, performs the plain
+operation, calls the result dispatcher at `0x004320A0` (which returns its third
+argument), then encodes the result. Other helpers construct the operation records
+or compare scrambled constants. The tree computes the same operations on plain
+values; it does not reproduce those records, transforms or dispatch plumbing.
+This is an intentional representation change, not a recovered protection ABI.
+
+The exact address/size/byte-digest table read by the classifier is
+[`client_exclusions.csv`](../tools/tracks/client_exclusions.csv). It contains 161
+protection rows: the previous 152 seeds, the dispatcher, both transforms, and
+`0x004E8000`, `0x004E8120`, `0x004F2160`, `0x006BE4A0`. The four game functions
+which consume protected values keep their game behavior with plain arguments.
+The table also includes dispatcher `0x004CBE60` and evaluator-only argument
+forwarder `0x004E33F0`; neither is a game-method identity.
+
+`Core/IntegerTransform` and `Core/KeyValueBuffer` were used only by the combined
+`integer_transform_runtime.cpp` fixture; neither had a production caller. Their
+implementations, declarations and that test are removed. The latter belongs to
+the isolated EA online library, classified separately as outside-library code.
+Its initializer at `0x0085D650` creates an unnamed mutex for global `0x009FDCAC`;
+excluding that block also omits this mutex. The interface constructor/destructor
+at `0x0068BD40` / `0x0068BD50` and module-registry static destructor at
+`0x0068D508` are game code, classified as generated rather than excluded library code.

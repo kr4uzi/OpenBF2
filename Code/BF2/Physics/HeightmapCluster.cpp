@@ -76,6 +76,7 @@ HeightmapCluster::HeightmapCluster()
 // cleanup() then the base destructor. The D0 form adds `operator delete(this)`, which is the
 // compiler's, not the author's. The call to cleanup is direct (`call 0x8384CF0`), not virtual -
 // GCC devirtualises inside a destructor because the dynamic type is fixed there.
+// BF2.exe 0x006E3400; dedicated PE 0x00698410: deleting form with member/base cleanup inlined.
 HeightmapCluster::~HeightmapCluster()
 {
     cleanup();

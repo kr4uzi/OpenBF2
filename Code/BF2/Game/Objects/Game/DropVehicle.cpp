@@ -54,15 +54,21 @@ DropVehicle::DropVehicle(const DropVehicleTemplate* objectTemplate)
 #endif
 }
 
+// BF2.exe 0x005E9F40; dedicated PE 0x0058B690; ELF D0 0x08176B00.
 DropVehicle::~DropVehicle()
 {
 }
 
 // . Returning the stock precedes the ordinary object teardown.
+// BF2.exe 0x005E9E70; dedicated PE 0x0058B2E0.
 void DropVehicle::destroy(bool force)
 {
     if (commanderToolsManager)
         commanderToolsManager->addDropVehicleToTeam(m_team);
+#if !DEDICATED
+    if (SingletonServer::m_iNametagManager)
+        SingletonServer::m_iNametagManager->removeItem(2, this);
+#endif
     SimpleObject::destroy(force);
 }
 

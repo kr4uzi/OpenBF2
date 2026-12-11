@@ -859,6 +859,7 @@ Vec3 ZiplineContainer::_getExitPosition()
     return m_exitPosition;
 }
 
+// BF2.exe 0x005DA1C0, folded camera-bearing-child lookup.
 IObject* ZiplineContainer::getCamera()
 {
     for (IObject* object = getChild(); object; object = object->getSibling())

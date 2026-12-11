@@ -271,6 +271,7 @@ void TargetObjectNetworkable::setNetUpdate(io::BitStream& stream, float /*update
 }
 
 
+// BF2.exe 0x0054D643; dedicated PE 0x006127C0; ELF 0x0824D800.
 unsigned int TargetObjectNetworkable::getMinimumBitSize() const
 {
     return 40;

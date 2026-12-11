@@ -797,10 +797,74 @@ private:
 } // namespace
 #endif
 
+#if !DEDICATED
+// BF2.exe 0x006948ED. The receiver owns the registry; the repository is global.
+bool SettingsManagerBase::floatSet(std::string& name, const float& value)
+{
+    if (m_registeredVars.find(name) == m_registeredVars.end()) return false;
+    const bool changed = settings->floatGet(name, -1.0f) != value;
+    settings->floatSet(name, value);
+    if (changed && eventManager)
+        eventManager->postEvent(EventCategory(5), 1, &name, 0.0f);
+    return true;
+}
+
+// BF2.exe 0x00694B0C.
+bool SettingsManagerBase::U32Set(std::string& name, const unsigned int& value)
+{
+    if (m_registeredVars.find(name) == m_registeredVars.end()) return false;
+    const bool changed = settings->U32Get(name, 0u) != value;
+    settings->U32Set(name, value);
+    if (changed && eventManager)
+        eventManager->postEvent(EventCategory(5), 1, &name, 0.0f);
+    return true;
+}
+
+// BF2.exe 0x00694E72.
+bool SettingsManagerBase::boolGet(const std::string& name)
+{
+    if (m_registeredVars.find(name) == m_registeredVars.end()) return false;
+    return settings->boolGet(name, false);
+}
+// BF2.exe 0x00694FE8.
+int SettingsManagerBase::intGet(const std::string& name)
+{
+    if (m_registeredVars.find(name) == m_registeredVars.end()) return -1;
+    return settings->intGet(name, -1);
+}
+// BF2.exe 0x0069515E.
+float SettingsManagerBase::floatGet(const std::string& name)
+{
+    if (m_registeredVars.find(name) == m_registeredVars.end()) return -1.0f;
+    return settings->floatGet(name, -1.0f);
+}
+// BF2.exe 0x006952DA.
+unsigned int SettingsManagerBase::U32Get(const std::string& name)
+{
+    if (m_registeredVars.find(name) == m_registeredVars.end()) return 0;
+    return settings->U32Get(name, 0u);
+}
+
+// BF2.exe 0x006946DD: this+90 registry, unconditional store, notification only on change.
+bool SettingsManagerBase::intSet(std::string& name, const int& value)
+{
+    if (m_registeredVars.find(name) == m_registeredVars.end()) return false;
+    const bool changed = settings->intGet(name, -1) != value;
+    settings->intSet(name, value);
+    if (changed && eventManager)
+        eventManager->postEvent(EventCategory(5), 1, &name, 0.0f);
+    return true;
+}
+
+// BF2.exe 0x00694CD6: this+90 registry, result by value, UnSet fallback.
+std::string SettingsManagerBase::stringGet(const std::string& name)
+{
+    if (m_registeredVars.find(name) == m_registeredVars.end()) return std::string("UnSet");
+    return settings->stringGet(name, std::string("UnSet"));
+}
+
+#endif
 namespace {
-// Typed settings commands only expose names registered by SettingsManager. Setters still
-// store equal values but publish the setting-change event only when the value changes.
-// BF2.exe 0x006946DD (int), 0x006948ED (float), 0x00694B0C (U32).
 template<class T>
 bool consoleSettingsSet(std::string& name, const T& value, const T& fallback,
                         const T& (SettingsRepostitory::*get)(const std::string&, const T&),
@@ -815,8 +879,7 @@ bool consoleSettingsSet(std::string& name, const T& value, const T& fallback,
     return true;
 }
 
-// BF2.exe 0x00694CD6 (string), 0x00694E72 (bool), 0x00694FE8 (int),
-// 0x0069515E (float), 0x006952DA (U32).
+#if DEDICATED
 template<class T>
 T consoleSettingsGet(const std::string& name, const T& fallback,
                      const T& (SettingsRepostitory::*get)(const std::string&, const T&))
@@ -825,9 +888,10 @@ T consoleSettingsGet(const std::string& name, const T& fallback,
         return fallback;
     return (settings->*get)(name, fallback);
 }
+#endif
 
 // These fixed-arity methods return values, unlike the void-command generator macros.
-#define SETTINGS_SET_BINDING(method, T, getter, setter, fallback) \
+#define SETTINGS_SET_BINDING(method, T, call) \
 class Settings_##method : public ConsoleObjectBaseImpl { \
 public: \
     Settings_##method() { \
@@ -844,8 +908,7 @@ public: \
         std::string name = BF2_CC_ARG(std::string, 0); \
         const T value = BF2_CC_ARG(T, 1); \
         m_hasReturnValue = true; \
-        m_returnValue = consoleSettingsSet<T>(name, value, fallback, \
-            &SettingsRepostitory::getter, &SettingsRepostitory::setter); \
+        m_returnValue = call; \
     } \
     void setArgFromString(int index, const std::string& value) override { \
         BF2_CC_CONVERT(std::string, 1) BF2_CC_CONVERT(T, 2) \
@@ -856,7 +919,7 @@ private: bool m_returnValue; \
 }; \
 static Settings_##method s_settings_##method;
 
-#define SETTINGS_GET_BINDING(method, T, getter, fallback) \
+#define SETTINGS_GET_BINDING(method, T, call) \
 class Settings_##method : public ConsoleObjectBaseImpl { \
 public: \
     Settings_##method() { \
@@ -871,7 +934,7 @@ public: \
         if (m_argCount != 1) return; \
         const std::string name = BF2_CC_ARG(std::string, 0); \
         m_hasReturnValue = true; \
-        m_returnValue = consoleSettingsGet<T>(name, fallback, &SettingsRepostitory::getter); \
+        m_returnValue = call; \
     } \
     void setArgFromString(int index, const std::string& value) override { \
         BF2_CC_CONVERT(std::string, 1) \
@@ -976,6 +1039,7 @@ IControlMapManager* manager()
 // BF2VoipServer.dll 0x1000DAAF
 // BF2VoipServer.exe 0x00416DF8
 // ELF 0x084FF650.
+// BF2.exe 0x0068F80F; dedicated PE 0x0064169D.
 IControlMap* getActiveControlMap()                               // 0x68F80F: `controlMapManager->[+0x34]()`
 {
     return manager()->getActive();
@@ -1166,25 +1230,43 @@ namespace { ConsoleClass_boolSet s_settingsBoolSet; }
 // already provide boolSet and floatGet.
 #if !DEDICATED
 namespace {
-SETTINGS_SET_BINDING(boolSet, bool, boolGet, boolSet, false)
+SETTINGS_SET_BINDING(boolSet, bool, consoleSettingsSet<bool>(name, value, false,
+    &SettingsRepostitory::boolGet, &SettingsRepostitory::boolSet))
 }
 #endif
-SETTINGS_SET_BINDING(intSet, int, intGet, intSet, -1)
-SETTINGS_SET_BINDING(floatSet, float, floatGet, floatSet, -1.0f)
-SETTINGS_SET_BINDING(U32Set, U32, U32Get, U32Set, 0u)
-SETTINGS_GET_BINDING(stringGet, std::string, stringGet, std::string("UnSet"))
-SETTINGS_GET_BINDING(boolGet, bool, boolGet, false)
-SETTINGS_GET_BINDING(intGet, int, intGet, -1)
+#if DEDICATED
+SETTINGS_SET_BINDING(intSet, int, consoleSettingsSet<int>(name, value, -1,
+    &SettingsRepostitory::intGet, &SettingsRepostitory::intSet))
+SETTINGS_SET_BINDING(floatSet, float, consoleSettingsSet<float>(name, value, -1.0f,
+    &SettingsRepostitory::floatGet, &SettingsRepostitory::floatSet))
+SETTINGS_SET_BINDING(U32Set, U32, consoleSettingsSet<U32>(name, value, 0u,
+    &SettingsRepostitory::U32Get, &SettingsRepostitory::U32Set))
+SETTINGS_GET_BINDING(stringGet, std::string, consoleSettingsGet<std::string>(name, std::string("UnSet"),
+    &SettingsRepostitory::stringGet))
+SETTINGS_GET_BINDING(boolGet, bool, consoleSettingsGet<bool>(name, false, &SettingsRepostitory::boolGet))
+SETTINGS_GET_BINDING(intGet, int, consoleSettingsGet<int>(name, -1, &SettingsRepostitory::intGet))
+#else
+SETTINGS_SET_BINDING(intSet, int, settingsManager->intSet(name, value))
+SETTINGS_SET_BINDING(floatSet, float, settingsManager->floatSet(name, value))
+SETTINGS_SET_BINDING(U32Set, U32, settingsManager->U32Set(name, value))
+SETTINGS_GET_BINDING(stringGet, std::string, settingsManager->stringGet(name))
+SETTINGS_GET_BINDING(boolGet, bool, settingsManager->boolGet(name))
+SETTINGS_GET_BINDING(intGet, int, settingsManager->intGet(name))
+#endif
 // ELF instance 0x08ACA4C0 (ConsoleClass512) follows intGet.
 #if DEDICATED
 namespace { ConsoleClass_floatGet s_settingsFloatGet; }
 #endif
 #if !DEDICATED
 namespace {
-SETTINGS_GET_BINDING(floatGet, float, floatGet, -1.0f)
+SETTINGS_GET_BINDING(floatGet, float, settingsManager->floatGet(name))
 }
 #endif
-SETTINGS_GET_BINDING(U32Get, U32, U32Get, 0u)
+#if DEDICATED
+SETTINGS_GET_BINDING(U32Get, U32, consoleSettingsGet<U32>(name, 0u, &SettingsRepostitory::U32Get))
+#else
+SETTINGS_GET_BINDING(U32Get, U32, settingsManager->U32Get(name))
+#endif
 BF2_CONSOLE_OBJECT("InputDevices", 1, 0)
 namespace { static ConsoleSetInvertAxis s_consoleSetInvertAxis; }
 BF2_CONSOLE_METHOD_3_RET_ACTIVE(setAxisScale, inputDevice_setAxisScale, bool, true,

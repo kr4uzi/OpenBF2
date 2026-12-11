@@ -288,10 +288,11 @@ void GenericFireArm::init()
         weapon->init(this);
 }
 
+// PE 0x005E31E0 / ELF 0x08252580: insert before the header; consumption takes the front.
 void GenericFireArm::setLocalPredictedProjectile(IObject* projectile)
 {
     if (projectile)
-        m_projectiles.push_front(projectile->getWeakPtr());
+        m_projectiles.push_back(projectile->getWeakPtr());
 }
 
 IObject* GenericFireArm::getLocalPredictedProjectile()

@@ -104,7 +104,8 @@ AmmoComp::AmmoComp(AmmoCompTemplate* objectTemplate)
         m_magazines.push_back(-1);
 }
 
-// . The vptr resets plus the vector's own teardown; no owned pointers.
+// Destroys magazine storage before the component bases; no owned pointers.
+// BF2.exe 0x00623040; dedicated PE 0x005C29E0; ELF D0 0x08257100.
 AmmoComp::~AmmoComp() {}
 
 unsigned int AmmoComp::getInterfaceID() const { return IID_IWeaponAmmoComp; }

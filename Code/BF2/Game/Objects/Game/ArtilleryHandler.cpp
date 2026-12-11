@@ -195,7 +195,7 @@ void ArtilleryManager::refresh()
         m_handlers[1]->findArtilleryPieces();
 }
 
-// ArtilleryHandler
+// BF2.exe 0x005C58B0; bf2_w32ded.exe 0x005641B0; ELF 0x0816C750.
 ArtilleryHandler::ArtilleryHandler(int team)
     : m_team(team)
     , m_minIntervalTicks(0)
@@ -279,6 +279,7 @@ void ArtilleryHandler::findArtilleryPieces()
     m_minIntervalTicks = static_cast<int>(longestInterval * 30.0f);
 }
 
+// BF2.exe 0x005C55E0; bf2_w32ded.exe 0x00563F10; ELF 0x0816CE20.
 void ArtilleryHandler::findHelperObjects(ArtilleryObjectStruct& artillery)
 {
     std::vector<IObject*> children;

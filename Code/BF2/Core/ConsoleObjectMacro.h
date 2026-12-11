@@ -25,6 +25,29 @@ typedef std::list<ConsoleObject*> ConsoleObjectList;
 // ModuleRegistry.cpp's listAt(). Function-local static, so it exists before any generated ctor runs.
 ConsoleObjectList& consoleBindingList(const char* tag);
 
+// Module-local registration wrappers append the supplied binding before the list header.
+// The helper and template parameter names are [INFERRED]. ListOwner retains the
+// existing native keyed-list policy; retail's wrappers name file-scope lists.
+// BF2.exe 0x004110A6.
+// BF2.exe 0x0043479A.
+// BF2.exe 0x004377A6.
+// BF2.exe 0x005498EB.
+// BF2.exe 0x0054DE7F.
+// BF2.exe 0x0055031E.
+// BF2.exe 0x0055F93C.
+// BF2.exe 0x005771DD.
+// BF2.exe 0x0057F400.
+// BF2.exe 0x005835EB.
+// BF2.exe 0x005846C1.
+// BF2.exe 0x0075C949.
+// BF2.exe 0x007702CA.
+// BF2.exe 0x00801450.
+template<class ListOwner>
+void appendConsoleBinding(ConsoleObject* object)
+{
+    ListOwner::list().push_back(object);
+}
+
 // The three globals SetConsoleClassDefaults writes (ELF 0x8ABBC30 / 34 / 38).
 const char*   consoleDefaultName();
 unsigned int  consoleDefaultAccess();
@@ -166,7 +189,10 @@ struct ConsoleArgumentSlot<float, true>
             for (int i = 0; i < (nArgs); ++i)                                                      \
                 m_argNeedsConversion[i] =                                                          \
                     (std::string(m_argTypes[i]) == "std::string") ? 0 : -1;                        \
-            ::dice::hfe::consoleBindingList(listTag).push_back(this);                              \
+            struct BindingListOwner                                                               \
+            { static ::dice::hfe::ConsoleObjectList& list()                                         \
+                { return ::dice::hfe::consoleBindingList(listTag); } };                             \
+            ::dice::hfe::appendConsoleBinding<BindingListOwner>(this);                              \
         }
 
 // Default metadata hooks for bindings without ranges. Ranged bindings use BF2_CC_RANGED_HOOKS instead.

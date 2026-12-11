@@ -4,10 +4,26 @@
 // This fixture is selected by the macOS console checks and uses POSIX process/file APIs.
 #if !defined(_WIN32)
 #include "../BF2/Core/ConsoleObjectMacro.h"
+#include "../BF2/Core/ConsoleVectorCopy.h"
+#include "../BF2/Game/Objects/FireCompTemplate.h"
+#include "../BF2/Game/Objects/ThrownFireCompTemplate.h"
+#include "../BF2/Game/Objects/MaskObjectTemplate.h"
+#include "../BF2/Game/Objects/RotationalBundleLeaves.h"
+#include "../BF2/Game/Objects/ControlPointTemplate.h"
+#include "../BF2/Game/GameEvents/RadioMessageEvent.h"
+#include "../BF2/External/BFMeme/NodeState.h"
+#include "../BF2/External/BFMeme/RuntimeStrings.h"
+#include "../BF2/Core/OverTimeDistribution.h"
+#include "../BF2/Math/Math.h"
+#include "../BF2/IO/Stream/MemStream.h"
+#include "../BF2/Menu/ISwiffHost.h"
+#include "../BF2/Physics/SoldierPhysicsNode.h"
+#include "../BF2/Game/Objects/Game/Engine.h"
 #include "../BF2/Core/ClassManager.h"
 #include "../BF2/Core/EventManager.h"
 #include "../BF2/Core/Ids.h"
 #include "../BF2/Core/SettingsRepostitory.h"
+#include "../BF2/IO/SettingsManager.h"
 #include "../BF2/Core/Modules.h"
 #include "../BF2/IO/Console/Console.h"
 #include "../BF2/IO/File/FileManager.h"
@@ -15,6 +31,8 @@
 #include "../BF2/IO/Input/NullInputDeviceManager.h"
 #include "../BF2/IO/Input/ControlMap.h"
 #include "../BF2/IO/Input/ControlMapManager.h"
+#include "../BF2/IO/Input/GameInput.h"
+#include "../BF2/AI/AIInterface/BFKnowledge/AITemplateControlInfo.h"
 #include "../BF2/Scene/Object/ObjectTypes/Base/ObjectTemplateManager.h"
 #include "../BF2/Scene/Object/ObjectManager.h"
 #include "../BF2/Scene/Object/PlayerManager.h"
@@ -30,6 +48,7 @@
 #include "../BF2/Game/Objects/DestroyableObjectTemplate.h"
 #include "../BF2/Game/Objects/Game/PlayerControlObject.h"
 #include "../BF2/Game/Objects/Game/GroundContactSound.h"
+#include "../BF2/Game/Objects/Game/KitPart.h"
 #include "../BF2/Game/Objects/Game/ObjectSpawner.h"
 #include "../BF2/Game/Objects/ObjectSpawnerTemplate.h"
 #include "../BF2/Game/Objects/ObjectLayoutAccess.h"
@@ -49,11 +68,14 @@
 #include "../BF2/Game/Utility/Vars.h"
 #include "../BF2/Physics/PhysicsUtil.h"
 #include "../BF2/Physics/BasicPhysicsSystem.h"
+#include "../BF2/Physics/PointPhysicsNode.h"
+#include "../BF2/Physics/PhysicsNodeManager.h"
 #include "../BF2/Physics/CollisionManager.h"
 #include "../BF2/Physics/HeightmapCluster.h"
 #include "../BF2/Physics/Heightmap.h"
 #include "../BF2/Sound/NullSound.h"
 #include "../BF2/Game/Objects/Fx/ParticleSystemTemplates.h"
+#include "../BF2/Game/Objects/Fx/ParticleTemplate.h"
 #include "../BF2/Game/Objects/Base/BundleTemplate.h"
 #include "../BF2/Game/Objects/EngineTemplate.h"
 #include "../BF2/Game/GameLogic/CombatAreaManager.h"
@@ -80,6 +102,7 @@
 #include "../BF2/Geom/ParticleSystem/ParticleSystemManager.h"
 #include <template_save_descriptors.h>
 #include <cstdio>
+#include <cfenv>
 #include <cstdlib>
 #include <fstream>
 #include <functional>
@@ -97,6 +120,12 @@
 #include <console_settings_probes.h>
 #include "console_tool_bindings_runtime.h"
 #include "console_bf_bindings_runtime.h"
+#include "../BF2/Core/Module.h"
+#include "../BF2/Core/System.h"
+#include "../BF2/GeomMisc/IDebugTextDrawer.h"
+#include "../BF2/Game/MatchMaking/Server/MatchMakingServer.h"
+#include <cstdint>
+#include <cstring>
 
 namespace dice { namespace hfe { extern ClassManager* classManager;
 extern IBase* squadManager;
@@ -105,8 +134,8 @@ namespace io { extern IBase* inputDeviceManager; }
 namespace io { extern IBase* controlMapManager; }
 namespace io { extern IBase* networkableInfoManager; }
 namespace world { extern IBase* heightmapCluster; }
+namespace world { extern PhysicsNodeManager* physicsNodeManager; }
 namespace world {
-extern IBase* heightmapCluster;
 ConsoleObjectList& objTemplFxConsoleObjects();
 }
 } }
@@ -433,6 +462,250 @@ static void settingsArgumentSnapshots()
           "movie command captures the name and signed flag without starting playback");
     mainConsoleObjects->unregisterConsoleObjects(consoleBindingList("hfe.game"));
     bf2Engine = savedEngine;
+}
+// The fixtures expose only the fields needed to observe these nonvirtual setters.
+static void templateSetterChecks()
+{
+#if !DEDICATED
+    // [TEMP] Access only the base's argument slots; execute the real generated
+    // virtual hook with a typed argument, bypassing text's inability to retain sNaNs.
+    struct Arguments : ConsoleObjectBaseImpl {
+        using ConsoleObjectBaseImpl::m_args;
+        using ConsoleObjectBaseImpl::m_argCount;
+    };
+    const auto argumentSlots = &Arguments::m_args;
+    const auto argumentCount = &Arguments::m_argCount;
+    const auto executeVector = [&](const char* name, ObjectTemplate* object, const Vec3& input) {
+        IObjectTemplate* const previous = objectTemplateManager->getActiveObjectTemplate();
+        objectTemplateManager->setActiveObjectTemplate(object);
+        auto* binding = static_cast<ConsoleObjectBaseImpl*>(row("ObjectTemplate", name));
+        auto& slots = binding->*argumentSlots;
+        std::string* const saved = slots[0];
+        const int savedCount = binding->*argumentCount;
+        slots[0] = reinterpret_cast<std::string*>(const_cast<Vec3*>(&input));
+        binding->*argumentCount = 1;
+        binding->executeObjectMethod();
+        slots[0] = saved;
+        binding->*argumentCount = savedCount;
+        objectTemplateManager->setActiveObjectTemplate(previous);
+    };
+    struct Fields : SimpleObjectTemplate
+    {
+        Vec3* vectors[6] = {&m_dragOffset, &m_dragModifier, &m_centerOfMassOffset,
+            &m_centerOfCollisionOffset, &m_inertiaModifier, &m_portalPassingPosition};
+        const Vec2& scale() const { return m_animatedUVRotationScale; }
+    };
+    auto bits = [](const float& value) { std::uint32_t result; std::memcpy(&result, &value, 4); return result; };
+    const std::uint32_t raw[] = {0x7f812345, 0xff812345, 0x80000000};
+    Vec3 input; std::memcpy(&input, raw, sizeof(input));
+    // BF2.exe 50FE49/5119DE copy by-value argument words without x87 loads.
+    auto* thrown = new ThrownFireCompTemplate;
+    FireCompTemplate* fire = thrown;
+    fire->setProjectileStartPosition(input);
+    thrown->setProjectileStartRotation(input);
+    check(std::memcmp(&fire->getProjectileStartPosition(), raw, sizeof(input)) == 0,
+          "PE50FE49 copies all three argument words");
+    check(std::memcmp(&thrown->getProjectileStartRotation(), raw, sizeof(input)) == 0,
+          "PE5119DE copies the leaf's rotation words");
+    // Their callers 50FE06..50FE27 / 51199B..5119BC quiet x/y, retain z bits.
+    const Vec3 valueCopy = copyConsoleValueVector(input);
+    check(bits(valueCopy.x) == 0x7fc12345 && bits(valueCopy.y) == 0xffc12345 &&
+          bits(valueCopy.z) == 0x80000000, "PE50FE06 and PE51199B argument materialization");
+    auto* windows = new DestroyableWindowsBundleTemplate;
+    const std::uint32_t rawValue[] = {0x7f812345, 0xff812345, 0x7f854321};
+    const std::uint32_t expectedValue[] = {0x7fc12345, 0xffc12345, 0x7f854321};
+    Vec3 argument; std::memcpy(&argument, rawValue, sizeof(argument));
+    executeVector("windowSizeVector", windows, argument);
+    check(std::memcmp(&windows->windowSizeVector, expectedValue, sizeof(argument)) == 0,
+          "PE52353B executor quiets x/y and copies z bits");
+    auto* fireOwner = new SimpleObjectTemplate;
+    fireOwner->setComponent(thrown->getInterfaceID(), static_cast<IObjectTemplateComponent*>(thrown));
+    executeVector("fire.projectileStartPosition", fireOwner, argument);
+    check(std::memcmp(&fire->getProjectileStartPosition(), expectedValue, sizeof(argument)) == 0,
+          "PE50FE06 executor copy reaches FireComp setter");
+    executeVector("fire.projectileStartRotation", fireOwner, argument);
+    check(std::memcmp(&thrown->getProjectileStartRotation(), expectedValue, sizeof(argument)) == 0,
+          "PE51199B executor copy reaches ThrownFire setter");
+    std::memcpy(&windows->windowSizeVector, raw, sizeof(input));
+    const Vec3 windowValue = windows->getWindowSizeVector();
+    check(bits(windowValue.x) == 0x7fc12345 && bits(windowValue.y) == 0xffc12345 &&
+          bits(windowValue.z) == 0x80000000 &&
+          std::memcmp(&windows->windowSizeVector, raw, sizeof(input)) == 0,
+          "PE523596 loads all three components without changing the template");
+    struct CPFields : ControlPointTemplate { const Vec2& offset() const { return minimapNameOffset; } };
+    auto* controlPoint = new CPFields;
+    Vec2 offset; std::memcpy(&offset, raw, sizeof(offset));
+    controlPoint->setMinimapNameOffsetValue(offset);
+    check(bits(controlPoint->offset().x) == raw[0] &&
+          bits(controlPoint->offset().y) == 0xffc12345, "PE50CC31 integer x and x87 y");
+    auto* detonation = new DefaultDetonationCompTemplate;
+    detonation->setEffectRotation(input);
+    check(bits(detonation->getEffectRotation(0)) == raw[0] &&
+          bits(detonation->getEffectRotation(1)) == 0xffc12345 &&
+          bits(detonation->getEffectRotation(2)) == raw[2], "PE51F68B reference component stores");
+    const Vec3 detonationValue = detonation->getEffectRotation();
+    check(bits(detonationValue.x) == 0x7fc12345 && bits(detonationValue.y) == 0xffc12345 &&
+          bits(detonationValue.z) == raw[2], "PE51F6AF hidden-result component loads");
+    auto vectorResult = [&](const Vec3& value, const char* address) {
+        check(bits(value.x) == 0x7f812345, address);
+        check(bits(value.y) == 0xffc12345, address);
+        check(bits(value.z) == 0x80000000, address);
+    };
+    auto* simple = new Fields;
+    using SimpleSetter = void (SimpleObjectTemplate::*)(const Vec3&);
+    const SimpleSetter simpleSetters[] = {&SimpleObjectTemplate::setDragOffset,
+        &SimpleObjectTemplate::setDragModifier, &SimpleObjectTemplate::setCenterOfMassOffset,
+        &SimpleObjectTemplate::setCenterOfCollisionOffset, &SimpleObjectTemplate::setInertiaModifier,
+        &SimpleObjectTemplate::setPortalPassingPosition};
+    const char* simpleAddresses[] = {"PE5525EB", "PE55277D", "PE552A35", "PE552BD0", "PE552D6B", "PE55492F"};
+    // Each cited body loads z/y through x87, copies x as bits, then stores y/x/z.
+    for (unsigned i = 0; i < 6; ++i) {
+        (simple->*simpleSetters[i])(input);
+        vectorResult(*simple->vectors[i], simpleAddresses[i]);
+        std::memcpy(simple->vectors[i], raw, sizeof(input));
+        (simple->*simpleSetters[i])(*simple->vectors[i]);
+        vectorResult(*simple->vectors[i], simpleAddresses[i]);
+    }
+    Vec2 pair; std::memcpy(&pair, raw, sizeof(pair));
+    simple->setAnimatedUVRotationScale(pair);
+    // PE553F95 copies x as bits and loads/stores y through x87.
+    check(bits(simple->scale().x) == 0x7f812345 && bits(simple->scale().y) == 0xffc12345, "PE553F95");
+
+    auto* rotation = new RotationalBundleTemplate;
+    using RotationSetter = void (RotationalBundleTemplate::*)(const Vec3&);
+    const RotationSetter rotationSetters[] = {&RotationalBundleTemplate::setMinRotation,
+        &RotationalBundleTemplate::setPivotPosition, &RotationalBundleTemplate::setMaxSpeed,
+        &RotationalBundleTemplate::setMaxResetSpeed, &RotationalBundleTemplate::setDeAcceleration,
+        &RotationalBundleTemplate::setContinousRotationSpeed};
+    Vec3* rotationFields[] = {&rotation->m_minRotation, &rotation->m_pivotPosition, &rotation->m_maxSpeed,
+        &rotation->m_maxResetSpeed, &rotation->m_deAcceleration, &rotation->m_continousRotationSpeed};
+    const char* rotationAddresses[] = {"PE55595F", "PE555C74", "PE555E0F", "PE555FAA", "PE5562BF", "PE55645A"};
+    // The six cited bodies use the same z/y/x load and y/x/z store order.
+    for (unsigned i = 0; i < 6; ++i) {
+        (rotation->*rotationSetters[i])(input);
+        vectorResult(*rotationFields[i], rotationAddresses[i]);
+        std::memcpy(rotationFields[i], raw, sizeof(input));
+        (rotation->*rotationSetters[i])(*rotationFields[i]);
+        vectorResult(*rotationFields[i], rotationAddresses[i]);
+    }
+    rotation->setRegulateYaw(pair); rotation->setRegulatePitch(pair); rotation->setRegulateRoll(pair);
+    // PE5573B8/55752C/5576A0 load y through x87 before copying x as bits.
+    check(bits(rotation->m_regulateYaw.x) == 0x7f812345 && bits(rotation->m_regulateYaw.y) == 0xffc12345, "PE5573B8");
+    check(bits(rotation->m_regulatePitch.x) == 0x7f812345 && bits(rotation->m_regulatePitch.y) == 0xffc12345, "PE55752C");
+    check(bits(rotation->m_regulateRoll.x) == 0x7f812345 && bits(rotation->m_regulateRoll.y) == 0xffc12345, "PE5576A0");
+
+    auto* particle = new ParticleTemplate;
+    using ParticleSetter = void (ParticleTemplate::*)(const Vec3&);
+    const ParticleSetter particleSetters[] = {&ParticleTemplate::setDragOffset,
+        &ParticleTemplate::setCenterOfMassOffset, &ParticleTemplate::setCenterOfCollisionOffset,
+        &ParticleTemplate::setInertiaModifier, &ParticleTemplate::setSizeModifier};
+    Vec3* particleFields[] = {&particle->m_dragOffset, &particle->m_centerOfMassOffset,
+        &particle->m_centerOfCollisionOffset, &particle->m_inertiaModifier, &particle->m_sizeModifier};
+    const char* particleAddresses[] = {"PE566046", "PE5662FE", "PE566499", "PE56669E", "PE5671D9"};
+    // Each cited particle setter uses the same z/y/x loads and y/x/z stores.
+    for (unsigned i = 0; i < 5; ++i) {
+        (particle->*particleSetters[i])(input);
+        vectorResult(*particleFields[i], particleAddresses[i]);
+        std::memcpy(particleFields[i], raw, sizeof(input));
+        (particle->*particleSetters[i])(*particleFields[i]);
+        vectorResult(*particleFields[i], particleAddresses[i]);
+    }
+    struct ControlFields : PlayerControlObjectTemplate
+    {
+        Vec2* pairs[4] = {&m_regulateYaw, &m_regulatePitch, &m_regulateRoll, &m_regulateVerticalPos};
+        Vec3& exit() { return m_altSoldierExitPosition; }
+    };
+    auto* control = new ControlFields;
+    using ControlSetter = void (PlayerControlObjectTemplate::*)(const Vec2&);
+    const ControlSetter controlSetters[] = {&PlayerControlObjectTemplate::setRegulateYaw,
+        &PlayerControlObjectTemplate::setRegulatePitch, &PlayerControlObjectTemplate::setRegulateRoll,
+        &PlayerControlObjectTemplate::setRegulateVerticalPos};
+    const char* controlAddresses[] = {"PE52AE12", "PE52AF89", "PE52B100", "PE52B5E5"};
+    // Each cited regulation setter loads x as bits and y through x87.
+    for (unsigned i = 0; i < 4; ++i) {
+        (control->*controlSetters[i])(pair);
+        check(bits(control->pairs[i]->x) == 0x7f812345, controlAddresses[i]);
+        check(bits(control->pairs[i]->y) == 0xffc12345, controlAddresses[i]);
+    }
+    std::memcpy(&control->exit(), raw, sizeof(input));
+    const Vec3 exit = control->getAltSoldierExitPosition();
+    // PE529771 loads all three components through x87 before copying the result.
+    check(bits(exit.x) == 0x7fc12345 && bits(exit.y) == 0xffc12345
+          && bits(exit.z) == 0x80000000, "PE529771");
+
+    auto* camera = new CameraTemplate;
+    executeVector("nosePos", camera, argument);
+    check(std::memcmp(&camera->getNosePos(), expectedValue, sizeof(argument)) == 0,
+          "PE5585ED executor quiets x/y and copies z bits");
+    executeVector("chaseOffset", camera, argument);
+    check(std::memcmp(&camera->getChaseOffset(), expectedValue, sizeof(argument)) == 0,
+          "PE558AE5 executor quiets x/y and copies z bits");
+    struct MaskFields : MaskObjectTemplate { const Vec3& offset() const { return m_maskOffset; } };
+    auto* mask = new MaskFields;
+    executeVector("maskOffset", mask, argument);
+    check(std::memcmp(&mask->offset(), expectedValue, sizeof(argument)) == 0,
+          "PE526888 executor quiets x/y and copies z bits");
+    auto* wing = new WingTemplate;
+    executeVector("positionOffset", wing, argument);
+    check(std::memcmp(&wing->m_positionOffset, expectedValue, sizeof(argument)) == 0,
+          "PE57DFD1 executor quiets x/y and copies z bits");
+    camera->setNosePos(input); camera->setChaseOffset(input);
+    // PE55862D/558B25 copy three stack dwords without x87 loads.
+    check(std::memcmp(&camera->getNosePos(), raw, sizeof(input)) == 0, "PE55862D");
+    check(std::memcmp(&camera->getChaseOffset(), raw, sizeof(input)) == 0, "PE558B25");
+    const Vec3 output = camera->getChaseOffsetValue();
+    // PE558B42 loads all three components through x87: both signaling NaNs quiet.
+    check(bits(output.x) == 0x7fc12345 && bits(output.y) == 0xffc12345
+          && bits(output.z) == 0x80000000, "PE558B42");
+#endif
+}
+
+static void gameInputReaderChecks()
+{
+#if !DEDICATED
+    io::GameInput input{};
+    input.mappingFlags = 1ULL | (1ULL << 63);
+    input.inputs[0] = 0.5f;
+    // PE404580: FCOMP0.5 then TEST AH,41 rejects equality and unordered values.
+    check(!input.getInputAsBool(static_cast<io::GameInputMap>(0)), "PE404580 equality");
+    input.inputs[0] = 0.500000059604644775390625f;
+    check(input.getInputAsBool(static_cast<io::GameInputMap>(0)), "PE404580 above threshold");
+    const std::uint32_t nan = 0x7fc12345;
+    std::memcpy(&input.inputs[0], &nan, sizeof(nan));
+    std::feclearexcept(FE_ALL_EXCEPT);
+    check(!input.getInputAsBool(static_cast<io::GameInputMap>(0)), "PE404580 unordered");
+    check(std::fetestexcept(FE_INVALID) != 0, "PE4045B0 FCOMP signals invalid for quiet NaN");
+    input.inputs[63] = 1.0f;
+    check(input.getInputAsBool(static_cast<io::GameInputMap>(63)), "PE404580 high mask word");
+    input.inputs[64] = input.inputs[73] = 1.0f;
+    // PE83D6A0 clears both result words for CL>=64; these cannot alias bit0/9.
+    check(!input.getInputAsBool(static_cast<io::GameInputMap>(64)), "PE404580/83D6A0 bit64");
+    check(!input.getInputAsBool(static_cast<io::GameInputMap>(73)), "PE404580/83D6A0 bit73");
+    check(!input.getInputAsBool(static_cast<io::GameInputMap>(74)), "PE404580 upper bound");
+    check(!input.getInputAsBool(static_cast<io::GameInputMap>(-1)), "PE404580/83D6A0 CL255");
+    input.mappingFlags = 0;
+    check(!input.getInputAsBool(static_cast<io::GameInputMap>(63)), "PE404580 unmapped");
+#endif
+}
+
+static void controlCoefficientChecks()
+{
+#if !DEDICATED
+    auto* control = new dice::hfe::ai::AITemplateControlInfo;
+    const std::uint32_t raw = 0xff812345;
+    std::memcpy(&control->m_proportionalConstant, &raw, sizeof(raw));
+    std::memcpy(&control->m_derivativeConstant, &raw, sizeof(raw));
+    const float p = control->getProportionalConstant();
+    const float d = control->getDerivativeConstant();
+    std::uint32_t pBits, dBits;
+    std::memcpy(&pBits, &p, sizeof(pBits)); std::memcpy(&dBits, &d, sizeof(dBits));
+    // PE804364/80447B each FLD the coefficient: the returned NaN quiets, while
+    // the original member is read only and keeps its signaling payload bits.
+    check(pBits == 0xffc12345, "PE804364 signaling NaN");
+    check(dBits == 0xffc12345, "PE80447B signaling NaN");
+    check(std::memcmp(&control->m_proportionalConstant, &raw, sizeof(raw)) == 0, "PE804364 read only");
+    check(std::memcmp(&control->m_derivativeConstant, &raw, sizeof(raw)) == 0, "PE80447B read only");
+#endif
 }
 struct Sprite : SpriteParticleSystemTemplate
 { void attach(geom::IParticleSystemTemplate* value) { m_impl = value; } };
@@ -1783,15 +2056,377 @@ static void activityLookupChecks(io::OldConsole& console)
           "binding active at both queries executes once");
     mainConsoleObjects->unregisterConsoleObjects(list);
 }
+namespace dice { namespace hfe {
+void auth_cb_(int, int, int, char*, void*);
+void refresh_cb_(int, int, int, char*, void*);
+} }
+// [TEMP] Drive both production callbacks without starting GameSpy or a server.
+static void authenticationStatusChecks()
+{
+    struct Seen { int id, result, calls; } seen{};
+    GameSpyCDKeyAuthenticator auth(false);
+    auth.setStatusCallback([](int id, AuthResult result, void* data) {
+        auto* seen = static_cast<Seen*>(data);
+        seen->id = id; seen->result = static_cast<int>(result); ++seen->calls;
+    }, &seen);
+    for (auto callback : {&dice::hfe::auth_cb_, &dice::hfe::refresh_cb_}) {
+        char disabled[] = "yOuR CD Key is disabled. Contact customer service.";
+        char other[] = "invalid";
+        char empty[] = "";
+        // PE 66C5E6 ->0; 66C5CD ->3; NEG/SBB/AND/ADD at66C5B0 ->4/2.
+        // ELF 80BF2A3..80BF2AA and 80BF313..80BF31A agree.
+        for (auto sample : {std::pair<int, char*>{1, other}, {0, nullptr}, {0, empty}, {0, disabled}, {0, other}}) {
+            const int expected = sample.first ? 0 : !sample.second || !*sample.second ? 3 : sample.second == disabled ? 4 : 2;
+            int calls = seen.calls;
+            callback(1059, 17, sample.first, sample.second, &auth);
+            check(seen.calls == calls + 1 && seen.id == 17 && seen.result == expected,
+                  "authentication callback preserves retail result and context");
+        }
+    }
+}
+
+// [TEMP] The wind callback mutates velocity to expose the recovered read order.
+// Uses the real node manager and constructor without registering a simulated node.
+static void positionalDragChecks()
+{
+    auto* savedManager = physicsNodeManager;
+    auto* savedSystem = basicPhysicsSystem;
+    PhysicsNodeManager manager;
+    physicsNodeManager = &manager;
+    {
+        struct Node : PointPhysicsNode {
+            Vec3 applied{};
+            int applications = 0;
+            void prime() { m_positionalSpeed = {3, 4, 5}; m_drag = 2; m_mass = 4; }
+            void changeSpeed() { m_positionalSpeed = {30, 40, 50}; }
+            void addAccelerationAtAbsolutePosition(const Vec3& position, const Vec3& value) override
+            {
+                check(position.x == 0 && position.y == 0 && position.z == 0,
+                      "positional drag applies acceleration at zero");
+                applied = value;
+                ++applications;
+            }
+        } node;
+        struct Wind : BasicPhysicsSystem {
+            Node* node;
+            int calls = 0;
+            Vec3 getWind() override { ++calls; node->changeSpeed(); return {1, 2, 3}; }
+        } wind;
+        node.prime();
+        wind.node = &node;
+        basicPhysicsSystem = &wind;
+        node.updatePositionalDragSimple(2, 2);
+        const float pi = 3.1415927f;
+        check(wind.calls == 1 && node.applications == 1
+              && std::fabs(node.applied.x + 10 * pi) < 0.0001f
+              && std::fabs(node.applied.y + 12 * pi) < 0.0001f
+              && std::fabs(node.applied.z + 14 * pi) < 0.0001f,
+              "positional drag scales velocity before asking for wind");
+        node.setEnabled(false);
+        node.updatePositionalDragSimple(2, 2);
+        check(wind.calls == 1 && node.applications == 1,
+              "disabled positional drag does not query wind or apply acceleration");
+        basicPhysicsSystem = savedSystem;
+    }
+    physicsNodeManager = savedManager;
+}
+
+// [TEMP] Supplies only the report's borrowed drawer and clock. No renderer or audio device.
+static void memoryReportChecks()
+{
+#if (defined(__i386__) || defined(__x86_64__)) && !defined(_MSC_VER)
+    // [TEMP] Retail main-thread PC24, as left by D3D9 without FPU_PRESERVE.
+    struct Precision {
+        unsigned short saved;
+        Precision() {
+            asm volatile("fnstcw %0" : "=m"(saved));
+            const unsigned short control = static_cast<unsigned short>(saved & ~0x300);
+            asm volatile("fldcw %0" : : "m"(control));
+        }
+        ~Precision() { asm volatile("fldcw %0" : : "m"(saved)); }
+    } precision;
+#endif
+    struct Drawer : geom::IDebugTextDrawer {
+        std::vector<std::string> lines;
+        std::vector<int> ys;
+        void addRef() override { std::abort(); }
+        int getRef() override { std::abort(); }
+        int release() override { std::abort(); }
+        void* queryInterface(unsigned int) const override { std::abort(); }
+        void drawText(int x, int y, const std::string& text) override
+        { check(x == 10, "memory report x"); lines.push_back(text); ys.push_back(y); }
+    } drawer;
+    struct Clock : System {
+        double now = 1.00000006;
+        int calls = 0;
+        double getWallClockTime() override { ++calls; return now; }
+        double getExactTime() override { std::abort(); }
+    } clock;
+    System* saved = g_system;
+    g_system = nullptr;
+    drawMemoryInfo(); // No drawer must return before accessing the system.
+    g_system = &clock;
+    IBase* slot = &drawer;
+    classManager->registerSingleton(SingletonRegInfo{"DebugTextDrawer", &slot, 80038, 0, 4});
+    clock.increaseFpuErrorCount();
+    drawMemoryInfo();
+    check(clock.calls == 2 && clock.getFpuErrorCount() == 0, "memory report repeats time and resets FPU count");
+    check(drawer.lines.size() == 3 && drawer.ys == std::vector<int>({0, 10, 20}), "memory report line placement");
+    check(drawer.lines[1] == "FPU errors per sec:0", "memory report reset precedes count read");
+    check(drawer.lines[2] == "Memory.dll Ver:1.01 Date:2005/01/10 - Final", "memory report Final metadata");
+    clock.now = 2.0;
+    clock.increaseFpuErrorCount();
+    drawMemoryInfo();
+    check(clock.calls == 3 && clock.getFpuErrorCount() == 1, "memory report deadline comparison is strict");
+
+    // [TEMP] Drive the actual frame manager to check immediate delivery, next-update
+    // scheduling, repeated enable, ignored IDs and unregistration with an event pending.
+    EventManager* savedFrameManager = frameEventManager;
+    frameEventManager = new EventManager;
+    enableMemoryInfo(true);
+    check(drawer.lines.size() == 9, "memory overlay draws immediately when enabled");
+    enableMemoryInfo(true);
+    frameEventManager->postEvent(ECCore, 1, 0, 0.0f);
+    check(drawer.lines.size() == 9, "memory overlay repeated enable and other IDs do not draw");
+    frameEventManager->processEvents(0.0f);
+    check(drawer.lines.size() == 12, "memory overlay draws once on next update");
+    frameEventManager->processEvents(0.0f);
+    check(drawer.lines.size() == 15, "memory overlay reposts after each update");
+    enableMemoryInfo(false);
+    enableMemoryInfo(false);
+    frameEventManager->processEvents(0.0f);
+    check(drawer.lines.size() == 15, "memory overlay disables with queued event pending");
+    delete frameEventManager;
+    frameEventManager = savedFrameManager;
+    // 68CFD1 FADD at PC24 rounds 1.00000006 + 1 to exactly 2; FSTP qword
+    // does not recover those lost bits. A double-only deadline would still wait.
+    const int previousCalls = clock.calls;
+    clock.now = 2.00000003;
+    drawMemoryInfo();
+#if defined(_MSC_VER) && !defined(_M_IX86) && !defined(BF2_TEST_CLIENT_FLOAT)
+    // The current MSVC x64 binary64 policy retains the unrounded deadline.
+    check(clock.calls == previousCalls + 1,
+          "memory report retains the current MSVC x64 deadline precision");
+#else
+    check(clock.calls == previousCalls + 2 && clock.getFpuErrorCount() == 0,
+          "memory report deadline rounds the addition at client PC24");
+#endif
+    classManager->unregisterSingleton("DebugTextDrawer");
+    g_system = saved;
+}
 
 int main()
 {
     argumentSnapshots::run();
+#if !DEDICATED
+    {
+        char bytes[] = "0123456789";
+        dice::meme::copyRuntimeBytes(bytes + 1, bytes, 7);
+        check(std::strcmp(bytes, "0012333389") == 0,
+              "PE737D91/737D98 forward dword copy followed by byte remainder");
+        dice::meme::copyRuntimeBytes(nullptr, nullptr, 0);
+        char text[32];
+        dice::meme::copyRuntimeString(text, "a");
+        dice::meme::appendRuntimeString(text, "bcde");
+        check(std::strcmp(text, "abcde") == 0 && dice::meme::runtimeStringLength(text) == 5 &&
+              dice::meme::runtimeStringLength("") == 0,
+              "PE737E00/737E40/737DA0 terminated copy, append and narrow length");
+        check(dice::meme::compareRuntimeStrings("\xff", "\x01") == 1 &&
+              dice::meme::compareRuntimeStrings("a", "z") == -1 &&
+              dice::meme::compareRuntimeStrings("same", "same") == 0,
+              "PE737EA9 unsigned-byte compare returns exactly minus one or plus one");
+        check(dice::meme::runtimeWideStringLength(nullptr) == 0 &&
+              dice::meme::runtimeWideStringLength(L"") == 0 &&
+              dice::meme::runtimeWideStringLength(L"abc") == 3,
+              "PE737F00 nullable wide-character length");
+        check(signedModulo(-20, 10) == 10 && signedModulo(-11, 10) == 9 &&
+              signedModulo(20, 10) == 0 && signedModulo(21, 10) == 1,
+              "PE464640 negative exact multiples retain the divisor");
+        SwiffLeaderboardRisingStarRow row;
+        check(row.pid == 0 && row.nick.empty() && row.weeklyScore.empty() && row.date.empty() && row.countryCode.empty(),
+              "PE486830 four empty strings and zero pid");
+        io::MemStream stream;
+        io::DummySyncResult<unsigned int> token(0xfedcba98u);
+        check(stream.endRead(&token) == 0xfedcba98u && stream.endWrite(&token) == 0xfedcba98u && token.getRef() == 1,
+              "PE6CBBA0 both completion slots read the full word without releasing the token");
+        // PE6EA330 first stores all sums, then independently compares with EPS.
+        // The real node constructor/destructor require a live manager end iterator.
+        {
+            PhysicsNodeManager manager;
+            auto* savedManager = physicsNodeManager;
+            physicsNodeManager = &manager;
+            {
+                struct AccelerationProbe : SoldierPhysicsNode {
+                    void seed(Vec3 value) { m_positionalAcceleration = value; }
+                } acceleration;
+                acceleration.seed(Vec3{0, 0, 0});
+                acceleration.addPositionalAcceleration(Vec3{0.5e-6f, -1e-6f, 2});
+                const Vec3& sum = acceleration.getPositionalAcceleration();
+                check(sum.x == 0 && !std::signbit(sum.x) && sum.y == -1e-6f && sum.z == 2,
+                      "PE6EA330 strict epsilon comparison and positive-zero snap");
+            }
+            physicsNodeManager = savedManager;
+        }
+        struct FrictionProbe : Engine {
+            explicit FrictionProbe(const EngineTemplate* value) : Engine(value) {}
+            void seed(float sum, int count) { m_dword210 = sum; m_dword214 = count; }
+        };
+        // [TEMP] Process-lifetime objects: this arithmetic check does not drive
+        // the manager registration/destroy lifecycle required by Object's destructor.
+        auto* frictionTemplate = new EngineTemplate;
+        auto* friction = new FrictionProbe(frictionTemplate);
+        friction->seed(9, -2);
+        check(friction->getMeanTrackFriction() == 9, "PE680190 signed negative count clamps to one");
+        friction->seed(9, 3);
+        check(friction->getMeanTrackFriction() == 3, "PE680190 integer divisor");
+        friction->seed(16777216.0f, 16777217);
+        check(bf2x87::store(friction->getMeanTrackFriction()) == std::nextafter(1.0f, 0.0f),
+              "PE6801A6 FILD keeps the full signed integer before division");
+#if defined(BF2X87_NATIVE_EXTENDED)
+        {
+            unsigned short saved;
+            asm volatile("fnstcw %0" : "=m"(saved));
+            const unsigned short extended = static_cast<unsigned short>((saved & ~0x300) | 0x300);
+            asm volatile("fldcw %0" : : "m"(extended));
+            const bf2x87::Real mean = friction->getMeanTrackFriction();
+            check(mean > bf2x87::wideQuiet(std::nextafter(1.0f, 0.0f)),
+                  "PE6801B0 returns the ST0 quotient without a float store");
+            asm volatile("fldcw %0" : : "m"(saved));
+        }
+#endif
+        OverTimeDistribution curve;
+        const unsigned int rawDefault = 0x7f812345;
+        std::memcpy(&curve.m_field00, &rawDefault, sizeof(rawDefault));
+        curve.setKey(32, 4);
+        curve.reset();
+        bool rawReset = true;
+        for (const float& sample : curve.m_samples)
+            rawReset = rawReset && std::memcmp(&sample, &rawDefault, sizeof(rawDefault)) == 0;
+        check(rawReset && !curve.m_authored[0] && !curve.m_authored[1] && !curve.m_authored[2] && !curve.m_authored[3],
+              "PE561F39 integer-bit reset and all mask words");
+        OverTimeDistribution generated(1);
+        generated.setKeyAndGenerate(32, 3);
+        check(generated.m_authored[1] == 1 && generated.m_samples[16] == 2 && generated.m_samples[101] == 3,
+              "PE561F5A stores the mask before regenerating the curve");
+        // BF2.exe 4D1C10 initializes byte payloads first, then channel and type.
+        RadioMessageEvent message(19, 4, 0xfe, 0xa5, 3, 0x80);
+        check(message.m_channel == 19 && message.m_type == 4 && message.m_messageId == 0xfe &&
+              message.m_senderId == 0xa5 && message.m_team == 3 && message.m_field0F == 0x80,
+              "PE4D1C10 full radio payload constructor");
+        // PE7CBC10 uses FUCOMPP: signed zero compares equal, qNaN stays quiet,
+        // and a differing x prevents the y signalling NaN from being loaded.
+        Vec2 first{0, -0.0f}, second{-0.0f, 0};
+        check(first == second, "PE7CBC10 signed-zero equality");
+        first.x = FLT_EPSILON;
+        check(!first.differsBeyondEpsilon(second) && !(first == second), "PE5EA630 epsilon sum differs from exact equality");
+        first.x = 2 * FLT_EPSILON;
+        check(first.differsBeyondEpsilon(second), "PE5EA64A sum above epsilon is unequal");
+        const std::uint32_t quiet = 0x7fc12345, signalling = 0x7f812345;
+        std::memcpy(&first.x, &quiet, 4);
+        std::feclearexcept(FE_ALL_EXCEPT);
+        check(!(first == second) && !std::fetestexcept(FE_INVALID), "PE7CBC10 quiet unordered comparison");
+        check(first.differsBeyondEpsilon(second) && std::fetestexcept(FE_INVALID), "PE5EA64A FCOMP signals invalid and returns unequal for qNaN");
+        std::feclearexcept(FE_ALL_EXCEPT);
+        first.x = 1;
+        std::memcpy(&first.y, &signalling, 4);
+        std::feclearexcept(FE_ALL_EXCEPT);
+        check(!(first == second) && !std::fetestexcept(FE_INVALID), "PE7CBC10 x short circuit precedes y load");
+        first.x = second.x;
+        check(!(first == second) && std::fetestexcept(FE_INVALID), "PE7CBC10 signalling y load");
+        // PE836360 retains the old current flag, and raw positive-arm bits.
+        dice::meme::NodeState state{9, -2};
+        state.setCurrent(3);
+        check(state.target == 9 && state.current == -4, "PE836360 encoded negative arm");
+        state.current = -0.0f;
+        float value; std::memcpy(&value, &signalling, 4);
+        state.setCurrent(value);
+        check(std::memcmp(&state.current, &signalling, 4) == 0, "PE836360 signed zero selects raw copy");
+        dice::meme::NodeState encoded(2, -0.0f, true);
+        check(encoded.target == -3 && std::signbit(encoded.current), "PE838E70 encoded target and raw current sign");
+        dice::meme::NodeState raw(value, value, false);
+        check(std::memcmp(&raw.target, &signalling, 4) == 0 && std::memcmp(&raw.current, &signalling, 4) == 0,
+              "PE838E70 unencoded constructor retains both signalling-NaN words");
+    }
+#endif
+    {
+        // BF2.exe 4110A6 and the thirteen module copies pass the list header
+        // to insert410FFF, without rejecting null or deduplicating pointers.
+        struct Owner { static ConsoleObjectList& list() { static ConsoleObjectList values; return values; } };
+        ConsoleObject* identity = reinterpret_cast<ConsoleObject*>(std::uintptr_t(0x1234));
+        appendConsoleBinding<Owner>(identity);
+        appendConsoleBinding<Owner>(nullptr);
+        appendConsoleBinding<Owner>(identity);
+        check(Owner::list() == ConsoleObjectList({identity, nullptr, identity}),
+              "PE4110A6 module registration preserves append order, null and duplicates");
+    }
     checkRetailRecordChecks(check);
     console_tool_bindings::run(check);
     eventManager = new EventManager;
     settings = new SettingsRepostitory;
+#if !DEDICATED
+    {
+        // BF2.exe 0x006948ED/0x00694B0C: receiver registry, unconditional write, change-only event.
+        // [TEMP] Observe repository writes and the committed value at event publication.
+        struct Repository : SettingsRepostitory {
+            int writes = 0;
+            void intSet(const std::string& key, const int& value) override
+            { ++writes; SettingsRepostitory::intSet(key, value); }
+            void floatSet(const std::string& key, const float& value) override
+            { ++writes; SettingsRepostitory::floatSet(key, value); }
+            void U32Set(const std::string& key, const unsigned int& value) override
+            { ++writes; SettingsRepostitory::U32Set(key, value); }
+        } repository;
+        struct Events : EventManager {
+            int posts = 0;
+            std::string key;
+            float value = 0;
+            unsigned int postEvent(EventCategory category, unsigned int id, void* data, float delay) override
+            {
+                ++posts; key = *static_cast<std::string*>(data);
+                value = settings->floatGet(key, -1.0f);
+                check(category == ECCore && id == 1 && delay == 0.0f, "typed setting event identity");
+                return 0;
+            }
+        } events;
+        auto* savedRepository = settings; auto* savedEvents = eventManager;
+        settings = &repository; eventManager = &events;
+        io::SettingsManagerBase receiver;
+        std::string key = "typedSetting";
+        check(!receiver.floatSet(key, 2.0f) && repository.writes == 0 && events.posts == 0,
+              "unregistered typed setter refuses without effects");
+        receiver.m_registeredVars.insert(key);
+        check(io::settingsManager->m_registeredVars.count(key) == 0 && receiver.floatSet(key, 2.0f),
+              "typed setter uses receiver registry");
+        check(repository.writes == 1 && events.posts == 1 && events.key == key && events.value == 2.0f,
+              "typed setting event observes committed value");
+        receiver.floatSet(key, 2.0f);
+        check(repository.writes == 2 && events.posts == 1, "equal float still writes without event");
+        receiver.U32Set(key, 7u); receiver.U32Set(key, 7u);
+        check(repository.writes == 4 && events.posts == 2, "equal U32 still writes without event");
+        // BF2.exe 0x00694E72/0x00694FE8/0x0069515E/0x006952DA: fixed missing-name fallbacks.
+        check(!receiver.boolGet("absent") && receiver.intGet("absent") == -1 &&
+              receiver.floatGet("absent") == -1.0f && receiver.U32Get("absent") == 0,
+              "typed getters use retail missing-name fallbacks");
+        check(receiver.floatGet(key) == 2.0f && receiver.U32Get(key) == 7,
+              "typed getters use receiver registry and global repository");
+        // BF2.exe 0x006946DD: receiver registry, unconditional write, change-only event.
+        std::string absentName = "absent";
+        check(!receiver.intSet(absentName, 3) && repository.writes == 4 && events.posts == 2,
+              "6946DD: unregistered int setter refuses without effects");
+        receiver.intSet(key, 3); receiver.intSet(key, 3);
+        check(repository.writes == 6 && events.posts == 3 && receiver.intGet(key) == 3,
+              "6946DD: receiver int setter writes equal values without another event");
+        // BF2.exe 0x00694CD6: the receiver registry gates the copied string value.
+        repository.stringSet(key, "copied"); repository.stringSet("absent", "hidden");
+        check(receiver.stringGet(key) == "copied" && receiver.stringGet("absent") == "UnSet",
+              "694CD6: receiver string getter and unregistered-name fallback");
+        settings = savedRepository; eventManager = savedEvents;
+    }
+#endif
     classManager = new ClassManager;
+    memoryReportChecks();
+    positionalDragChecks();
+    authenticationStatusChecks();
     classManager->registerServer(new ObjectModule);
     auto* templates = new Templates;
     objectTemplateManager = templates;
@@ -1934,6 +2569,19 @@ int main()
 
     auto* simple = new Simple; simple->setName("simple"); objectTemplateManager->setActiveObjectTemplate(simple);
     templateBindingChecks(simple);
+    {
+        // BF2.exe 525521..525527 inserts into the map at +234. Helper 45CDB0
+        // compares signed keys and 45CE33 refuses duplicates without replacing.
+        auto* kitPart = new KitPartTemplate;
+        objectTemplateManager->setActiveObjectTemplate(kitPart);
+        call("ObjectTemplate", "setTeamGeometry", {"1", "first"});
+        call("ObjectTemplate", "setTeamGeometry", {"1", "replacement"});
+        call("ObjectTemplate", "setTeamGeometry", {"-2", "negative"});
+        check(kitPart->m_teamGeometry.size() == 2 && kitPart->m_teamGeometry.at(1) == "first"
+              && kitPart->m_teamGeometry.at(-2) == "negative",
+              "retail kit-part member preserves duplicate geometry and signed team keys");
+        objectTemplateManager->setActiveObjectTemplate(simple);
+    }
     const char* grips[] = {"PGFNoGrip", "PGFContactGrip", "PGFRollGrip", "PGFEngineGrip",
         "PGFRollGripWhenOccupied", "PGFDummyGrip", "PGFStaticFriction", "PGFEngineDummyGrip"};
     for (unsigned int i = 0; i < 8; ++i)
@@ -2061,6 +2709,24 @@ int main()
     }
 
     propertyMetadata("seatPosition", 15, "Vec3"); propertyMetadata("seatRotation", 15, "Vec3");
+#if !DEDICATED
+    {
+        // BF2.exe CRT84B53A/84B550 and converters528F46/529128: two adapters with separate storage.
+        std::vector<ConsoleObjectBaseImpl*> seats;
+        for (auto* binding : consoleBindingList("world.objTemplGame"))
+            if (std::string(binding->getFunctionName()) == "seatInformation")
+                seats.push_back(static_cast<ConsoleObjectBaseImpl*>(binding));
+        check(seats.size() == 2, "retail registers two seat-information adapters");
+        if (seats.size() != 2) std::abort();
+        std::string firstArgs[] = {"firstSeat", "1/2/3", "0/0/0"};
+        std::string secondArgs[] = {"secondSeat", "4/5/6", "0/0/0"};
+        seats[0]->execute(firstArgs, 3); seats[1]->execute(secondArgs, 3);
+        seats[0]->executeObjectMethod();
+        check(pco->getSeatParent() == "firstSeat" && pco->getSeatPosition().x == 1 &&
+              pco->getSeatPosition().y == 2 && pco->getSeatPosition().z == 3,
+              "second adapter conversion leaves first adapter arguments intact");
+    }
+#endif
     call("ObjectTemplate", "seatPosition", {"1/2/3"});
     check(call("ObjectTemplate", "seatPosition") == "1/2/3", "seat position round trip");
     call("ObjectTemplate", "seatRotation", {"10/20/30"});
@@ -2515,6 +3181,9 @@ int main()
           "combat-area category argument metadata");
 
     bindingShapeChecks();
+    templateSetterChecks();
+    gameInputReaderChecks();
+    controlCoefficientChecks();
     std::remove("files/script.con"); std::remove("files/source.txt"); std::remove("files/rope.con");
     std::printf("console bindings: %d checks, %d failures\n", checks, failures);
     return failures ? 1 : 0;

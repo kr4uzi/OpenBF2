@@ -5,6 +5,9 @@
 #define GAME_OBJECTS_GAME_ENGINE_H
 
 #include "EngineBase.h"
+#if !DEDICATED
+#include "../../../Platform/X87Compat.h"
+#endif
 
 namespace dice {
 namespace hfe {
@@ -29,6 +32,9 @@ public:
     void  resetTrackFriction();
     void  setTrackHasContact(float side);
     LiveScalar getSlope();
+#if !DEDICATED
+    bf2x87::Real getMeanTrackFriction() const;
+#endif
 
     friend class ResponsePhysics;               // addFriction's tracked arm: the +0x210 / +0x214 friction mean
 

@@ -253,6 +253,7 @@ void* TargetDeviationCompTemplate::queryImplementation(unsigned int classId)
     return 0;
 }
 
+// BF2.exe 0x0060B370; dedicated PE 0x005A9EE0; ELF D0 0x08260470.
 TargetDeviationCompTemplate::~TargetDeviationCompTemplate()
 {
 }

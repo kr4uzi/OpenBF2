@@ -2,6 +2,7 @@
 // Evidence: ELF 0x8175500..0x817693F / PE 0x58F610..0x58FFFF.
 #include "DestroyableWindowsBundle.h"
 #include "WindowEffectArithmetic.h"
+#include "../../../Core/ConsoleVectorCopy.h"
 #include "../GeometryPartAccess.h"   // named geometry operations (non-MSVC)
 #include "../TemplateLeaves.h"
 #include "../../IGame.h"
@@ -25,6 +26,18 @@ namespace dice { namespace hfe {
 extern IBase* g_geometryTemplateManager;
 #endif
 namespace world {
+#if !DEDICATED
+// BF2.exe 0x00523578; three argument words, not a reference. [INFERRED] setter name.
+void DestroyableWindowsBundleTemplate::setWindowSizeVector(Math::Vec3 value)
+{
+    windowSizeVector = value;
+}
+// BF2.exe 0x00523596; getter name and placement [INFERRED] from the console caller.
+Math::Vec3 DestroyableWindowsBundleTemplate::getWindowSizeVector() const
+{
+    return loadConsoleVector(windowSizeVector);
+}
+#endif
 namespace {
 // Narrow renderer seam, as in Base/Bundle.cpp: no complete IGeometry interface is recovered.
 // Both dedicated images retain these calls even though normal dedicated objects have no geometry.
@@ -182,6 +195,7 @@ void DestroyableWindowsBundle::handleChildCollision(DestroyableWindow* child)
     updateStates(m_states);
 }
 
+// BF2.exe 0x005F2450; dedicated PE 0x00590180; ELF 0x081768F0.
 IObject* DestroyableWindowsBundleTemplate::createObject() const { return new DestroyableWindowsBundle(this); }
 IObjectTemplate* DestroyableWindowsBundleTemplate::getEffectTemplate(const LocalBoundingBox& box)
 {

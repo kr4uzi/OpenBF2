@@ -527,6 +527,7 @@ ExplosivesFireCompTemplate::ExplosivesFireCompTemplate()
 {
 }
 
+// BF2.exe 0x00611600; bf2_w32ded.exe 0x005B0AE0; ELF 0x08262AD0.
 ExplosivesFireCompTemplate::~ExplosivesFireCompTemplate()
 {
 }

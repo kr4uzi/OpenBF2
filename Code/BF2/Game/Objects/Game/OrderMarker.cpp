@@ -143,6 +143,7 @@ OrderMarker::OrderMarker(SquadOrder& order, int markerId)
     SingletonServer::m_iNametagManager->addTouchItem(&order, markerId, touchPosition);
 }
 
+// BF2.exe 0x005E6EE0; dedicated PE 0x00588560; ELF D1 0x08194530.
 OrderMarker::~OrderMarker()
 {
     if (m_object.get())
