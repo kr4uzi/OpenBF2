@@ -245,6 +245,13 @@ void checkDecoders(int selected)
     using namespace dice::hfe;
     for (const DecoderCase& sample : decoderCases) {
         if (selected >= 0 && selected != sample.kind) continue;
+#if DEDICATED && defined(BF2_TEST_BITSTREAM_PE) && !defined(BF2X87_NATIVE_EXTENDED)
+        // The non-native PE arm (including PC24) uses long-double libm for
+        // normal-vector trigonometry, whose last bits can differ from FSIN/FCOS.
+        // Omit that instruction comparison here; both quaternion readers still
+        // use the instruction oracle. Native extended keeps all three readers.
+        if (sample.kind == 0) continue;
+#endif
         unsigned char buffer[32] = {};
         io::BitStream stream(buffer, sizeof buffer);
         if (sample.kind == 2) CHECK(stream.writeBits(&sample.payload[3], 1));
