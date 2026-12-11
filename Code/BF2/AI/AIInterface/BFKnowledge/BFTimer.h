@@ -12,6 +12,7 @@
 #include <vector>
 
 #include "AIAdapterTypes.h"
+#include "../../../Platform/AIExtendedReturn.h"
 #if !defined(_MSC_VER)
 #include "../../../Platform/X87Compat.h"
 #endif
@@ -44,11 +45,7 @@ namespace ai {
 
 // [CHOSEN, not recovered] The native engine and AI image share this live-return ABI,
 // including when the client engine loads the dedicated AI library.
-#if defined(BF2X87_NATIVE_EXTENDED)
-using UpdateTimeScalar = bf2x87::Real;
-#else
-using UpdateTimeScalar = double;
-#endif
+using UpdateTimeScalar = bf2x87::AIInterfaceReturn<double>;
 
 class IBFTimer
 {

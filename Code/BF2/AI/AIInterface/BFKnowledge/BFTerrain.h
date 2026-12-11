@@ -25,11 +25,7 @@ namespace ai {
 
 // [CHOSEN, not recovered] Shared native engine/AI return carrier, independent of
 // the engine's client/dedicated selection because both engines load the same AI image.
-#if defined(BF2X87_NATIVE_EXTENDED)
-using TerrainAltitudeScalar = bf2x87::Real;
-#else
-using TerrainAltitudeScalar = float;
-#endif
+using TerrainAltitudeScalar = bf2x87::AIInterfaceReturn<float>;
 
 class IAITerrain
 {

@@ -249,8 +249,32 @@ pending; compilation does not validate those assertions or object teardown.
 Native x87 return carriers now retain urgency curves, mobile speed roots and aerial
 altitude through their callers' inspected stores and comparisons. The engine and AI
 share update-time and terrain-altitude carriers even when a client engine loads the
-dedicated AI image. Windows and software-extended return boundaries remain separate
-and unverified. Helicopter obstacle sampling retains direction products, the stored
+dedicated AI image. `[CHOSEN, not recovered]` `AIInterfaceReturn<Stored>` selects the
+interface ABI independently of either image's arithmetic: non-MSVC x86/x86-64 with
+a 64-bit-mantissa long double uses long double; MSVC, Apple arm64 and Linux AArch64
+retain double for update time and float for altitude, including when the AI computes
+with software extended. The build-wide `BF2_TEST_SOFT_EXTENDED` and
+`BF2_TEST_CLIENT_FLOAT` switches retain those same stored carriers on x86.
+The per-image arithmetic flags and client extended opt-in do not select the carrier.
+Each implementation computes with its existing policy and converts at the return.
+The client's `BFGameEffector::playSoundEffects` converts the carrier back to its
+existing clock value type before budget arithmetic, so sharing the ABI does not
+promote its binary64 addition; explicit native extended opt-in retains its old type.
+
+The engine/AI signature and shared-layout audit also covers `IAITerrain::getSlope`,
+`IAIPlayer::getFieldOfViewModifier` and
+`IAIPathfindingSetup::IMapContainer::getMaxSlope`: these already use the independent
+`AIExtendedReturn` carrier. No policy-dependent by-value parameter or shared record
+member occurs in the engine/AI interfaces. `CoordinateScalar` returns in `Information`,
+`IPIMobile`, `UrgeCurve`, `BotMemory` and `AerialHeightMap` stay internal to the AI image.
+The math helpers are compiled separately into each image; AI exports restrict their
+symbols to that image. `bf2_ai_interface_{client,dedicated}_{native,float,exact,soft}_check`
+compiles an engine provider and dedicated AI caller separately and checks virtual timer,
+altitude and slope returns, including signed zero, infinities and NaNs, without engine
+services or devices. The soft targets require a compiler supporting `ExtendedFloat`.
+This checks the ABI, not the recovered calculation bodies or bot gameplay.
+
+Helicopter obstacle sampling retains direction products, the stored
 quotient before integer truncation, live altitude selection and the final gain chain.
 The native dedicated terrain surface selector retains height on ties and unordered comparisons.
 `bf2_ai_live_returns_check` compares production urgency curves and sampling arithmetic
