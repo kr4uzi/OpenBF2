@@ -671,6 +671,8 @@ The two jobs run on the hosted `macos-15` image. When the repository variable `M
 holds a runner label, runs other than pull requests use that runner instead. A leg's checks
 run only where the runner's architecture is the leg's own: an Apple silicon runner checks the
 arm64 leg and an Intel runner the x86_64 leg, and the other leg is built without being run.
+Such a runner brings Homebrew, Perl and rustup itself; the jobs install only the Homebrew
+formulae and the Perl module that are missing and upgrade nothing.
 
 `build.yml` is a reusable workflow, and a reusable workflow only receives environment
 secrets when its caller passes secrets on, so `ci.yml` and `release.yml` call it with
