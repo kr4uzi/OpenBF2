@@ -21,7 +21,7 @@ permissions:
 
 env:
   LINUX_SETUP_REPOSITORY: kr4uzi/openbf2-setup
-  LINUX_SETUP_REVISION: e5a067d5cd9ed9b90d387772fb0a4acd302adb36 # Steam Complete Collection keys accepted; the macOS app embeds the client's OpenAL Soft library
+  LINUX_SETUP_REVISION: d6a1fec50ea70626fa8f19d0b01841c908f67d10 # Steam Complete Collection keys accepted; the macOS app embeds the client's OpenAL Soft library; the macOS disk image has a volume icon
 
 jobs:
   windows:
@@ -316,7 +316,7 @@ jobs:
       signed: ${{ steps.signing.outputs.signed }}
     env:
       SETUP_REPOSITORY: kr4uzi/openbf2-setup
-      SETUP_REVISION: e5a067d5cd9ed9b90d387772fb0a4acd302adb36 # Steam Complete Collection keys accepted; the macOS app embeds the client's OpenAL Soft library
+      SETUP_REVISION: d6a1fec50ea70626fa8f19d0b01841c908f67d10 # Steam Complete Collection keys accepted; the macOS app embeds the client's OpenAL Soft library; the macOS disk image has a volume icon
       BF2_RELEASE_RUN: ${{ (github.event_name == 'release' || startsWith(github.ref, 'refs/tags/v')) && 'true' || 'false' }}
     defaults:
       run:
@@ -930,7 +930,7 @@ jobs:
     environment: ${{ (github.event_name == 'release' || startsWith(github.ref, 'refs/tags/v')) && 'release' || '' }}
     env:
       SETUP_REPOSITORY: kr4uzi/openbf2-setup
-      SETUP_REVISION: e5a067d5cd9ed9b90d387772fb0a4acd302adb36 # Steam Complete Collection keys accepted; the macOS app embeds the client's OpenAL Soft library
+      SETUP_REVISION: d6a1fec50ea70626fa8f19d0b01841c908f67d10 # Steam Complete Collection keys accepted; the macOS app embeds the client's OpenAL Soft library; the macOS disk image has a volume icon
       BF2_RELEASE_SIGNING: ${{ (github.event_name == 'release' || startsWith(github.ref, 'refs/tags/v')) && 'true' || 'false' }}
     steps:
       # A runner that keeps its workspace between jobs still holds an earlier job's files.
