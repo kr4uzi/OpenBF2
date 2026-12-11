@@ -1,6 +1,7 @@
 // [TEMP] [CHOSEN, not recovered] Independent x87 instruction cases for AI tick expressions.
 #include "../../BF2/AI/AIDLL/AI/AIUtils/MediumArithmetic.h"
 #include "../ai_numeric_equal.h"
+#include "../ai_instruction_number.h"
 #include "../../BF2/AI/AIDLL/AI/AIUtils/MouseArithmetic.h"
 #include "../../BF2/AI/AIDLL/AI/AIUtils/LibraryArgumentArithmetic.h"
 #include "../../BF2/AI/AIDLL/AI/AIUtils/NavigationArithmetic.h"
@@ -19,6 +20,7 @@
 #include <sys/wait.h>
 #include <unistd.h>
 using namespace dice::hfe;
+using ai_fixture::InstructionNumber;
 namespace t=dice::hfe::ai::tick_arithmetic;
 namespace m=dice::hfe::ai::medium_arithmetic;
 static unsigned checks;
@@ -187,14 +189,14 @@ static void run(unsigned block)
                 const Vec2 n={a.x,a.z},f={b.x,b.z},d={a.y,b.y};float aa,ea;
                 equal("002AA2E5",t::boatPivot(n,f,d,aa),pivot(n,f,d,ea));
                 equal("002AA2C7",aa,ea);
-                const long double live=dot(a,b);
+                const InstructionNumber live=dot(a,b);
                 equal("002AA84F/002AADCA",t::logArgument(live),logArgument(live));
                 // 002AA7B3..002AA7F5: the supplied sine stays live through
                 // the yaw product, subtraction and ordered bounds.
-                volatile long double yaw=a.x;
+                InstructionNumber yaw=a.x;
                 if (-1.0L>yaw) yaw=-1.0L;
                 else if (yaw>1.0L) yaw=1.0L;
-                volatile long double response=yaw*static_cast<long double>(.1f);
+                InstructionNumber response=yaw*static_cast<InstructionNumber>(.1f);
                 response=live-response;
                 if (-1.0L>response) response=-1.0L;
                 else if (response>1.0L) response=1.0L;
@@ -212,40 +214,40 @@ static void run(unsigned block)
             } else {
                 namespace mouse=dice::hfe::ai::mouse_arithmetic;
                 namespace argument=dice::hfe::ai::library_argument_arithmetic;
-                long double cosine=dot(a,b);
+                InstructionNumber cosine=dot(a,b);
                 if (cosine < -1.0L) cosine=-1.0L;
                 else if (cosine > 1.0L) cosine=1.0L;
                 equal("002CFEA3/002CFF52/002CCFFC",argument::clampedDotArgument(a,b),static_cast<float>(cosine));
                 equal("002CFEBD..002CFEE0",argument::dotYXZ(a,b),dot(a,b));
                 // ELF 002CD178..002CD236 / 002CD3EE..002CD463.
-                auto sign=[](long double v) { return v>0 ? 1.0L : v<0 ? -1.0L : 0.0L; };
-                volatile long double feed=static_cast<long double>(a.z)*b.z;
+                auto sign=[](InstructionNumber v) { return v>0 ? 1.0L : v<0 ? -1.0L : 0.0L; };
+                InstructionNumber feed=static_cast<InstructionNumber>(a.z)*b.z;
                 if (sign(a.x)==sign(b.z)) feed=feed*.5L;
-                volatile long double change=static_cast<long double>(a.x)-a.y;
-                change=change*static_cast<long double>(b.y);
-                volatile long double proportional=static_cast<long double>(b.x)*a.x;
-                volatile long double response=change+proportional; response=response+feed;
+                InstructionNumber change=static_cast<InstructionNumber>(a.x)-a.y;
+                change=change*static_cast<InstructionNumber>(b.y);
+                InstructionNumber proportional=static_cast<InstructionNumber>(b.x)*a.x;
+                InstructionNumber response=change+proportional; response=response+feed;
                 equal("002CD236/002CD463",mouse::response(a.x,a.y,b.x,b.y,a.z,b.z),response);
                 // ELF 002CD13A..002CD172: only the completed interpolation is stored.
-                volatile long double limit=4.0L-static_cast<long double>(a.x);
-                limit=limit*static_cast<long double>(b.x); limit=limit+static_cast<long double>(a.x);
+                InstructionNumber limit=4.0L-static_cast<InstructionNumber>(a.x);
+                limit=limit*static_cast<InstructionNumber>(b.x); limit=limit+static_cast<InstructionNumber>(a.x);
                 equal("002CD15E/002CD172",mouse::skillLimit(a.x,b.x),static_cast<float>(limit));
-                volatile long double value=response;
-                if (std::fabs(static_cast<long double>(value))>4.0L) value=sign(value)*4.0L;
+                InstructionNumber value=response;
+                if (std::fabs(static_cast<InstructionNumber>(value))>4.0L) value=sign(value)*4.0L;
                 equal("002CD777/002CD597",mouse::saturate(response),value);
                 value=value*.5L;
-                volatile long double scale=static_cast<long double>(a.y)*.5L; scale=1.0L-scale;
+                InstructionNumber scale=static_cast<InstructionNumber>(a.y)*.5L; scale=1.0L-scale;
                 value=value*scale;
-                if (.01f>std::fabs(static_cast<long double>(value)) && value!=0) value=sign(value)*static_cast<long double>(.01f);
+                if (.01f>std::fabs(static_cast<InstructionNumber>(value)) && value!=0) value=sign(value)*static_cast<InstructionNumber>(.01f);
                 if (-2.0L>value) value=-2.0L;
                 else if (value>2.0L) value=2.0L;
                 const auto actual=bf2x87::mul(bf2x87::mul(mouse::saturate(response),bf2x87::wide(.5f)),
                     bf2x87::sub(bf2x87::wide(1),bf2x87::mul(bf2x87::wide(a.y),bf2x87::wide(.5f))));
                 equal("002CD375",mouse::bounded(actual,.01f,2),static_cast<float>(value));
-                volatile long double bias=0;
+                InstructionNumber bias=0;
                 if (-.0001f>a.x) {
-                    bias=static_cast<long double>(a.x)/-static_cast<long double>(.05f);
-                    if (!(static_cast<long double>(bias)<.75L)) bias=.75L;
+                    bias=static_cast<InstructionNumber>(a.x)/-static_cast<InstructionNumber>(.05f);
+                    if (!(static_cast<InstructionNumber>(bias)<.75L)) bias=.75L;
                 }
                 equal("002CD273",mouse::pitchBias(a.x,.05f),bias);
             }
@@ -262,7 +264,7 @@ static void run(unsigned block)
                 };
                 const Vec3 a={component(),component(),component()};
                 const Vec3 b={component(),component(),component()};
-                const long double live=dot(a,b); // 002CFE66..002CFE75 / 002CCF2D..002CCF4E
+                const InstructionNumber live=dot(a,b); // 002CFE66..002CFE75 / 002CCF2D..002CCF4E
                 float expected;
                 __asm__ volatile("fldt %1; fstps %0" : "=m"(expected) : "m"(live) : "st");
                 equal("002CFEA3/002CFF52/002CCFFC",argument::clampedDotArgument(a,b),expected);
@@ -275,7 +277,7 @@ static void run(unsigned block)
             const float divisor=-.05f;
             for (float bias : {-.0002f,-.003f,-.017f,-.0374f,-.0375f,-.1f,0.0f,
                                std::numeric_limits<float>::quiet_NaN()}) {
-                long double expected=0;
+                InstructionNumber expected=0;
                 if (bias<-.0001f) {
                     __asm__ volatile("flds %1; fdivs %2; fstpt %0"
                         : "=m"(expected) : "m"(bias),"m"(divisor) : "st");
@@ -285,7 +287,7 @@ static void run(unsigned block)
             }
             // 002CD2DA..002CD33C / 002CD4A0..002CD4EA: nonzero values below minInput
             // select sign(value)*minInput before the final bounds and float store.
-            volatile long double tiny=1.0L/1048576.0L;
+            InstructionNumber tiny=1.0L/1048576.0L;
             equal("002CD33C/002CD4EA",mouse::bounded(tiny,.01f,2),.01f);
             equal("002CD33C/002CD4EA",mouse::bounded(-tiny,.01f,2),-.01f);
         }

@@ -30,7 +30,11 @@ inline float heliPitch(float distance,R altitudeFactor,float speed,float acceler
     const R pitch=clamp(accelerationFactor*-wide(.4f)-wide(forwardY),-1,1);
     const R pitchFactor=clamp(pitch/wide(tuning.pitchDifference),-1,1);
     const R damping=clamp(wide(4)*wide(rotation),-1.2f,1.2f);
-    return store(clamp(pitchFactor*-wide(tuning.maximumInput)-damping,-tuning.maximumInput,tuning.maximumInput));
+    // ELF 002C9D4F/002C9D59 negates the tuning input, then multiplies.
+    // Keep the multiplier loaded even when inlining exposes maximumInput==1:
+    // folding that FMUL to FCHS would change a propagated NaN's sign.
+    volatile float negativeMaximumInput=-tuning.maximumInput;
+    return store(clamp(pitchFactor*wide(negativeMaximumInput)-damping,-tuning.maximumInput,tuning.maximumInput));
 }
 
 // ELF 002CE374..002CE3B1: the ground, floor and raised height remain live.

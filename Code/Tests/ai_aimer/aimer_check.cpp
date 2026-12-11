@@ -1,11 +1,12 @@
 // [TEMP] [CHOSEN, not recovered] Aimer::getFiringDirection (libaidll.so ELF 0x1C7C40) against a
-// model written from the instruction listing in volatile x87 extended steps. The model shares only
+// model written from the instruction listing with x87 instruction operators. The model shares only
 // the two callees (getPredictedTargetPosition 0x1C8770, getPredictedImpactPosition 0x1C75D0) and
 // the fixed maths-library values. getImpactTime (0x1C74C0), reached with drag, is modelled too.
 #include "../../BF2/AI/AIDLL/AI/AIBotActionPlan/Aimer.h"
 #include "../../BF2/AI/AIDLL/AI/Main/CommonSingletonServer.h"
 #include "../../BF2/AI/AIInterface/BFKnowledge/BFTimer.h"
 #include "../../BF2/Platform/X87Compat.h"
+#include "../ai_instruction_number.h"
 #include <cmath>
 #include <cfenv>
 #include <cstdint>
@@ -20,7 +21,7 @@ dice::hfe::ai::IBFTimer::~IBFTimer() {}
 using namespace dice::hfe;
 using namespace dice::hfe::ai;
 namespace {
-typedef long double ld;
+using ld = ai_fixture::InstructionNumber;
 struct Timer : IBFTimer
 {
     mutable unsigned increases = 0;
@@ -33,10 +34,10 @@ struct Timer : IBFTimer
     void reset() override {}
 };
 ld binary80(bf2x87::transcendental::Ext x)
-{ ld r = 0; std::memcpy(&r, &x.sig, 8); std::memcpy(reinterpret_cast<unsigned char*>(&r) + 8, &x.se, 2); return r; }
+{ long double r = 0; std::memcpy(&r, &x.sig, 8); std::memcpy(reinterpret_cast<unsigned char*>(&r) + 8, &x.se, 2); return r; }
 ld sine(float a) { return binary80(bf2x87::libraryResult(bf2x87::transcendental::Op::ScalarSin, a)); }
 ld cosine(float a) { return binary80(bf2x87::libraryResult(bf2x87::transcendental::Op::ScalarCos, a)); }
-ld fsqrt(ld x) { ld r; __asm__ volatile("fsqrt" : "=t"(r) : "0"(x)); return r; }
+ld fsqrt(ld x) { long double value=x,r; __asm__ volatile("fsqrt" : "=t"(r) : "0"(value)); return r; }
 ld root(ld x) { const ld r = fsqrt(x); return r != r ? (ld)::sqrtf((float)x) : r; }   // FSQRT, SQRTF on unordered
 bool above(ld a, ld b) { return a == a && b == b && a > b; }                       // FUCOMI + JA
 // 1C74C0..1C75C3: only dt is stored; the loop state stays wide and is returned live.
@@ -44,16 +45,16 @@ ld impactTime(const Aimer& a, float distance, float speed)
 {
     const bool quadratic = above(speed, 200.0L);
     const float dt = (float)0.05;
-    volatile ld left = distance, time = 0.0L, v = speed;
+    ld left = distance, time = 0.0L, v = speed;
     while (above(left, 0.0L)) {
-        volatile ld term = quadratic ? (ld)(v * v) : (ld)v;
-        volatile ld loss = term * (ld)a.m_drag; loss = loss * (ld)dt;
-        volatile ld next = v - loss;
+        ld term = quadratic ? (ld)(v * v) : (ld)v;
+        ld loss = term * (ld)a.m_drag; loss = loss * (ld)dt;
+        ld next = v - loss;
         if (above(0.0L, next)) next = 0.0L;
-        volatile ld step = v + next; step = step * 0.5L; step = step * (ld)dt;
-        volatile ld scaled = 1000.0L * step;
+        ld step = v + next; step = step * 0.5L; step = step * (ld)dt;
+        ld scaled = 1000.0L * step;
         if ((step == step && 0.0L >= step) || above(left, scaled)) return 1000.0L;
-        if (above(step, left)) { volatile ld part = left / step; part = part * (ld)dt; time = time + part; }
+        if (above(step, left)) { ld part = left / step; part = part * (ld)dt; time = time + part; }
         else time = time + (ld)dt;
         left = left - step;
         v = next;
@@ -63,9 +64,9 @@ ld impactTime(const Aimer& a, float distance, float speed)
 // 001C75D0..001C796E: model the integrator's float drag increments and live trapezoids.
 Vec3 predictedImpact(const Aimer& a, Vec3 velocity, float time)
 {
-    volatile ld sx = (ld)velocity.x * velocity.x, sy = (ld)velocity.y * velocity.y;
-    volatile ld sz = (ld)velocity.z * velocity.z;
-    volatile ld sum = sx + sy; sum = sum + sz;
+    ld sx = (ld)velocity.x * velocity.x, sy = (ld)velocity.y * velocity.y;
+    ld sz = (ld)velocity.z * velocity.z;
+    ld sum = sx + sy; sum = sum + sz;
     const ld initial = root(sum);
     Vec3 result = {0, 0, 0};
     if (initial == 0) return result;
@@ -79,12 +80,12 @@ Vec3 predictedImpact(const Aimer& a, Vec3 velocity, float time)
         if (a.m_drag != 0) {
             ld magnitude = 1;
             if (quadratic) {
-                volatile ld x = (ld)v[0] * v[0], y = (ld)v[1] * v[1], z = (ld)v[2] * v[2];
-                volatile ld s = x + y; s = s + z;
+                ld x = (ld)v[0] * v[0], y = (ld)v[1] * v[1], z = (ld)v[2] * v[2];
+                ld s = x + y; s = s + z;
                 magnitude = root(s);
             }
             for (unsigned lane = 0; lane < 3; ++lane) {
-                volatile ld drag = v[lane];
+                ld drag = v[lane];
                 if (quadratic) drag = lane == 2 ? magnitude * drag : drag * magnitude;
                 drag = drag * (ld)a.m_drag; drag = drag * (ld)dt;
                 loss[lane] = (float)drag; // 001C7794..001C779E
@@ -93,14 +94,14 @@ Vec3 predictedImpact(const Aimer& a, Vec3 velocity, float time)
         float* output[] = {&result.x, &result.y, &result.z};
         float* nextVelocity[] = {&velocity.x, &velocity.y, &velocity.z};
         for (unsigned lane = 0; lane < 3; ++lane) {
-            volatile ld next = (ld)v[lane] - loss[lane];
-            volatile ld gravity = (ld)(lane == 1 ? a.m_gravity : 0.0f) * dt;
+            ld next = (ld)v[lane] - loss[lane];
+            ld gravity = (ld)(lane == 1 ? a.m_gravity : 0.0f) * dt;
             next = next + gravity;
-            volatile ld step = (ld)v[lane] + next;
+            ld step = (ld)v[lane] + next;
             step = step * .5L; step = step * (ld)dt; step = step + *output[lane];
             *output[lane] = (float)step; *nextVelocity[lane] = (float)next;
         }
-        volatile ld remaining = (ld)time - dt;
+        ld remaining = (ld)time - dt;
         time = (float)remaining;
     }
     return result;
@@ -120,27 +121,27 @@ Result model(Aimer a, double time, float accuracy, bool highArc, Vec3 direction,
     const bool noSpeed = a.m_speed == 0.0f;                          // 1C7C92
     float relY = a.m_relativePos.y;
     if (noSpeed) relY = (float)((ld)relY + 20.0L);                   // 1C7CCD
-    volatile ld s = (ld)a.m_relativePos.x * a.m_relativePos.x;     // 1C7CD9..1C7CEB
-    volatile ld y2 = (ld)relY * relY; s = s + y2;
-    volatile ld z2 = (ld)a.m_relativePos.z * a.m_relativePos.z; s = s + z2;
+    ld s = (ld)a.m_relativePos.x * a.m_relativePos.x;     // 1C7CD9..1C7CEB
+    ld y2 = (ld)relY * relY; s = s + y2;
+    ld z2 = (ld)a.m_relativePos.z * a.m_relativePos.z; s = s + z2;
     const ld distance = root(s);
-    volatile ld p = (ld)a.m_targetVelocity.x * a.m_relativeDir.x;  // 1C7D01..1C7D5B
-    volatile ld q = (ld)a.m_targetVelocity.y * a.m_relativeDir.y; p = p + q;
-    volatile ld r = (ld)a.m_targetVelocity.z * a.m_relativeDir.z; p = p + r;
-    volatile ld c = (ld)a.m_relativeDir.y * a.m_shooterVelocity.y;
-    volatile ld e = (ld)a.m_relativeDir.x * a.m_shooterVelocity.x; c = c + e;
-    volatile ld f = (ld)a.m_relativeDir.z * a.m_shooterVelocity.z; c = c + f;
-    volatile ld d = (ld)a.m_speed - p;
-    volatile ld closing = c + d;
+    ld p = (ld)a.m_targetVelocity.x * a.m_relativeDir.x;  // 1C7D01..1C7D5B
+    ld q = (ld)a.m_targetVelocity.y * a.m_relativeDir.y; p = p + q;
+    ld r = (ld)a.m_targetVelocity.z * a.m_relativeDir.z; p = p + r;
+    ld c = (ld)a.m_relativeDir.y * a.m_shooterVelocity.y;
+    ld e = (ld)a.m_relativeDir.x * a.m_shooterVelocity.x; c = c + e;
+    ld f = (ld)a.m_relativeDir.z * a.m_shooterVelocity.z; c = c + f;
+    ld d = (ld)a.m_speed - p;
+    ld closing = c + d;
     if (above(1.0L, closing)) return finish(false);                 // 1C7D5D
-    volatile ld estimate = distance / closing;                       // 1C7D6D
+    ld estimate = distance / closing;                       // 1C7D6D
     if (above(0.0L, estimate)) return finish(false);                // 1C7D6F
     const double first = (double)estimate;                           // 1C7D80
-    volatile ld at = (ld)time + first;
+    ld at = (ld)time + first;
     double impactAt = (double)at;
     a.getPredictedTargetPosition(impactAt, target);
     auto horizontalRoot = [&]() {
-        volatile ld x2 = (ld)target.x * target.x; volatile ld z = (ld)target.z * target.z; x2 = x2 + z; return root(x2);
+        ld x2 = (ld)target.x * target.x; ld z = (ld)target.z * target.z; x2 = x2 + z; return root(x2);
     };
     ld wideHorizontal = horizontalRoot();
     float horizontal = (float)wideHorizontal;
@@ -160,47 +161,47 @@ Result model(Aimer a, double time, float accuracy, bool highArc, Vec3 direction,
         a.m_angleStep = (float)((ld)magnitude * sign);
     }
     if (highArc && !noSpeed) {
-        volatile ld x = (ld)angle + 1.5079645f; x = x * 0.5L; angle = (float)x;   // 1C7E87..1C7E99
+        ld x = (ld)angle + 1.5079645f; x = x * 0.5L; angle = (float)x;   // 1C7E87..1C7E99
         if (above(a.m_angleStep, 0.0L)) a.m_angleStep = -a.m_angleStep;
     }
     bool converged = false;
     int first0 = 0;
-    volatile ld count = (ld)accuracy * 8.0L; count = count + 2.0L;     // 1C7EC3..1C7F07
+    ld count = (ld)accuracy * 8.0L; count = count + 2.0L;     // 1C7EC3..1C7F07
     const ld truncated = std::trunc(count);
     const unsigned iterations = (truncated >= -9223372036854775808.0L && truncated < 9223372036854775808.0L)
         ? (unsigned)(std::uint64_t)(std::int64_t)truncated : 0u;
     unsigned iteration = 0, convergedCount = 0;
     while (convergedCount < iterations) {
         float hx = target.x, hy = 0.0f, hz = target.z;                 // 1C7F50..1C7FE0
-        volatile ld xx = (ld)hx * hx; volatile ld yy = (ld)hy * hy; volatile ld zz = (ld)hz * hz;
-        volatile ld sq = yy + xx; sq = zz + sq;
+        ld xx = (ld)hx * hx; ld yy = (ld)hy * hy; ld zz = (ld)hz * hz;
+        ld sq = yy + xx; sq = zz + sq;
         const ld eps = 1.1920929e-07f;
-        volatile ld off = sq - 1.0L;
+        ld off = sq - 1.0L;
         if (!above(eps, std::fabs((ld)off))) {
             if (above(eps, std::fabs((float)sq))) { hx = 0; hz = 0; }
             else {
-                volatile ld inverse = 1.0L / root(sq);                  // 1C8665..1C8696
+                ld inverse = 1.0L / root(sq);                  // 1C8665..1C8696
                 hx = (float)(hx * inverse); hy = (float)(hy * inverse); hz = (float)(inverse * hz);
             }
         }
         float projection = (float)(cosine(angle) * a.m_speed);         // 1C7FF9..1C8007
         auto speeds = [&](float& hs, float& vs) {
-            volatile ld dot = (ld)a.m_shooterVelocity.y * hy; volatile ld t1 = (ld)a.m_shooterVelocity.x * hx;
-            dot = dot + t1; volatile ld t2 = (ld)a.m_shooterVelocity.z * hz; dot = dot + t2;
+            ld dot = (ld)a.m_shooterVelocity.y * hy; ld t1 = (ld)a.m_shooterVelocity.x * hx;
+            dot = dot + t1; ld t2 = (ld)a.m_shooterVelocity.z * hz; dot = dot + t2;
             dot = dot + projection; hs = (float)dot;
-            volatile ld v = sine(angle) * a.m_speed; v = v + a.m_shooterVelocity.y; vs = (float)v;
+            ld v = sine(angle) * a.m_speed; v = v + a.m_shooterVelocity.y; vs = (float)v;
         };
         float hs, vs;
         speeds(hs, vs);
         if (hs == hs && 0.1f >= hs) return finish(false);             // 1C8061..1C8072
         const bool drag = !(a.m_drag == 0.0f);                          // 1C7ED4..1C7EE0
-        volatile ld t = drag ? impactTime(a, horizontal, hs) : (ld)horizontal / hs;  // 1C8640 / 1C8085
+        ld t = drag ? impactTime(a, horizontal, hs) : (ld)horizontal / hs;  // 1C8640 / 1C8085
         if (above(t, 60.0L)) {                                         // 1C8520..1C8609
             angle = bf2x87::libAtan2fStored(height, horizontal);
             a.m_angle = angle;
             projection = (float)(cosine(angle) * a.m_speed);
             speeds(hs, vs);
-            volatile ld again = (ld)time + first;
+            ld again = (ld)time + first;
             a.getPredictedTargetPosition((double)again, target);
             wideHorizontal = horizontalRoot();
             horizontal = (float)wideHorizontal;
@@ -213,7 +214,7 @@ Result model(Aimer a, double time, float accuracy, bool highArc, Vec3 direction,
         a.getPredictedImpactPosition(velocity, stored, hit);
         const float hitHeight = hit.y;
         a.m_verticalExtreme = (double)((ld)stored * 0.5L);
-        volatile ld next = (ld)time + stored; impactAt = (double)next;
+        ld next = (ld)time + stored; impactAt = (double)next;
         a.getPredictedTargetPosition(impactAt, target);
         wideHorizontal = horizontalRoot();
         horizontal = (float)wideHorizontal;
@@ -227,13 +228,13 @@ Result model(Aimer a, double time, float accuracy, bool highArc, Vec3 direction,
             if (angle == angle && (ld)-W >= angle) return finish(false);
             if (first0 == 0) first0 = -1; else if (first0 > 0) converged = true;
             if (converged) a.m_angleStep = (float)(0.5L * a.m_angleStep);
-            volatile ld n = (ld)angle - a.m_angleStep;
+            ld n = (ld)angle - a.m_angleStep;
             angle = above(-W, n) ? -W : (float)n;
         } else {
             if (angle == angle && angle >= W) return finish(false);
             if (first0 == 0) first0 = 1; else if (first0 < 0) converged = true;
             if (converged) a.m_angleStep = (float)(0.5L * a.m_angleStep);
-            volatile ld n = (ld)angle + a.m_angleStep;
+            ld n = (ld)angle + a.m_angleStep;
             angle = above(n, W) ? W : (float)n;
         }
         ++iteration;
@@ -243,21 +244,21 @@ Result model(Aimer a, double time, float accuracy, bool highArc, Vec3 direction,
     a.m_angle = angle;
     if (!converged) {                                                  // 1C8300..1C8346, 1C8434
         const float step = a.m_angleStep;
-        volatile ld doubled = (ld)step + step;
+        ld doubled = (ld)step + step;
         a.m_angleStep = above(doubled, 0.017f) ? 0.017f : (float)doubled;
         if (!above(0.017f, std::fabs(step))) return finish(false);
     }
-    volatile ld quotient = cosine(angle) / horizontal;                 // 1C8352..1C8378
+    ld quotient = cosine(angle) / horizontal;                 // 1C8352..1C8378
     const float storedQuotient = (float)quotient;
     const float x = (float)((ld)target.x * quotient);
     const ld sn = sine(angle);
-    volatile ld zq = (ld)storedQuotient * target.z;
+    ld zq = (ld)storedQuotient * target.z;
     direction.x = x; direction.y = (float)sn; direction.z = (float)zq;
-    volatile ld length = zq * zq; volatile ld ss = sn * sn; volatile ld xs = (ld)x * x;   // 1C83B4..1C83C8
+    ld length = zq * zq; ld ss = sn * sn; ld xs = (ld)x * x;   // 1C83B4..1C83C8
     ss = ss + xs; length = length + ss;
     const ld root2 = root(length);
     if (above(0.95f, root2)) return finish(false);                     // 1C83DE
-    volatile ld inverse = 1.0L / root2;                                // 1C83F2..1C8409
+    ld inverse = 1.0L / root2;                                // 1C83F2..1C8409
     direction.x = (float)(direction.x * inverse);
     direction.y = (float)(direction.y * inverse);
     direction.z = (float)(inverse * direction.z);

@@ -6,14 +6,14 @@ static void heliCases()
         for (unsigned i=0;i<4000;++i) {
             const Vec3 a={sample(i),sample(i+1),sample(i+2)},b={sample(i+3),sample(i+4),sample(i+5)};
             Vec3 actual=a,expected=a;
-            volatile long double sum=static_cast<long double>(a.y)*a.y;
-            sum=sum+static_cast<long double>(a.x)*a.x;
-            sum=sum+static_cast<long double>(a.z)*a.z;
-            volatile long double unit=1.0L-sum;
-            if (!(static_cast<long double>(1.1920929e-07f)>std::fabs(unit))) {
+            InstructionNumber sum=static_cast<InstructionNumber>(a.y)*a.y;
+            sum=sum+static_cast<InstructionNumber>(a.x)*a.x;
+            sum=sum+static_cast<InstructionNumber>(a.z)*a.z;
+            InstructionNumber unit=1.0L-sum;
+            if (!(static_cast<InstructionNumber>(1.1920929e-07f)>std::fabs(unit))) {
                 if (1.1920929e-07f>std::fabs(static_cast<float>(sum))) expected={0,0,0};
                 else {
-                    volatile long double inverse=1.0L/planeRoot(sum);
+                    InstructionNumber inverse=1.0L/planeRoot(sum);
                     expected={static_cast<float>(a.x*inverse),static_cast<float>(a.y*inverse),static_cast<float>(inverse*a.z)};
                 }
             }
@@ -25,22 +25,22 @@ static void heliCases()
             actual=t::transform(a,matrix);
             float* components[]={&expected.x,&expected.y,&expected.z};
             for (unsigned k=0;k<3;++k) {
-                volatile long double xy=static_cast<long double>(matrix[4+k])*a.y;
-                xy=xy+static_cast<long double>(matrix[k])*a.x;
-                xy=xy+static_cast<long double>(matrix[8+k])*a.z;
+                InstructionNumber xy=static_cast<InstructionNumber>(matrix[4+k])*a.y;
+                xy=xy+static_cast<InstructionNumber>(matrix[k])*a.x;
+                xy=xy+static_cast<InstructionNumber>(matrix[8+k])*a.z;
                 *components[k]=static_cast<float>(xy);
             }
             equal("002B5AB7/002CA91C",actual.x,expected.x);
             equal("002B5ADF/002CA939",actual.y,expected.y);
             equal("002B5AE5/002CA93C",actual.z,expected.z);
-            volatile long double difference=static_cast<long double>(a.y)-b.y;
+            InstructionNumber difference=static_cast<InstructionNumber>(a.y)-b.y;
             if (-1.0L>difference) difference=-1;
             else if (difference>1.0L) difference=1;
             equal("002B5C5B",t::pitchArgument(a.y,b.y),static_cast<float>(difference));
-            const long double sine=dot(a,b);
-            volatile long double rate=sine/static_cast<long double>(.03f);
-            if (-static_cast<long double>(.1f)>rate) rate=-static_cast<long double>(.1f);
-            else if (rate>static_cast<long double>(.1f)) rate=static_cast<long double>(.1f);
+            const InstructionNumber sine=dot(a,b);
+            InstructionNumber rate=sine/static_cast<InstructionNumber>(.03f);
+            if (-static_cast<InstructionNumber>(.1f)>rate) rate=-static_cast<InstructionNumber>(.1f);
+            else if (rate>static_cast<InstructionNumber>(.1f)) rate=static_cast<InstructionNumber>(.1f);
             equal("002B5CD8",t::pitchRate(sine,.03f),static_cast<float>(rate));
         }
     }
