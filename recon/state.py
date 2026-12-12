@@ -33,6 +33,22 @@ class Holder:
         self.path.unlink(missing_ok=True)
 
 
+def owner_alive(root, token):
+    """Kernel lock liveness for a resource name containing a holder digest."""
+    if not isinstance(token, str) or len(token) != 64 or any(c not in '0123456789abcdef' for c in token):
+        return False
+    path = Path(root)/'state/holders'/(token+'.lock')
+    try:
+        with path.open('r') as stream:
+            try:
+                fcntl.flock(stream, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                return True
+        return False
+    except FileNotFoundError:
+        return False
+
+
 def holder_alive(root, holder):
     try:
         value = json.loads(holder)
@@ -68,6 +84,7 @@ CREATE TABLE IF NOT EXISTS attempts (
  id INTEGER PRIMARY KEY, job INTEGER NOT NULL REFERENCES jobs(id), tier INTEGER NOT NULL,
  number INTEGER NOT NULL, token TEXT UNIQUE NOT NULL, result TEXT NOT NULL,
  cost TEXT NOT NULL, accepted INTEGER NOT NULL, finished REAL NOT NULL);
+CREATE INDEX IF NOT EXISTS attempts_by_job ON attempts(job);
 CREATE UNIQUE INDEX IF NOT EXISTS one_acceptance ON attempts(job) WHERE accepted=1;
 CREATE TRIGGER IF NOT EXISTS attempts_no_update BEFORE UPDATE ON attempts
  BEGIN SELECT RAISE(ABORT,'attempt log is append-only'); END;
@@ -91,7 +108,9 @@ class State:
         self.db.execute('PRAGMA synchronous=FULL')
         self.db.executescript(SCHEMA)
         # Repair the former lease-count interpretation in disposable databases.
-        self.db.execute('UPDATE jobs SET attempts=(SELECT COUNT(*) FROM attempts a WHERE a.job=jobs.id AND a.accepted=0)')
+        if self.db.execute('PRAGMA user_version').fetchone()[0] < 1:
+            self.db.execute('UPDATE jobs SET attempts=(SELECT COUNT(*) FROM attempts a WHERE a.job=jobs.id AND a.accepted=0)')
+            self.db.execute('PRAGMA user_version=1')
 
     def close(self):
         self.db.close()
@@ -211,20 +230,27 @@ class State:
                         "WHERE state='leased' AND holder=?", (holder,))
 
     def accept(self, job, result, max_attempts=3):
+        # The coordinator owns run_lock. Git/ownership validation occurs outside
+        # the write transaction; the lease is checked again before publication.
+        row = self.db.execute("SELECT * FROM jobs WHERE id=? AND state='leased' AND token=? AND holder=?",
+                              (job['id'], job['token'], job['holder'])).fetchone()
+        if row is None:
+            return False
+        success = result.get('ok') is True
+        failures = row['attempts'] + int(not success)
+        state = 'done' if success else ('parked' if failures >= max_attempts else 'todo')
+        number = self.db.execute('SELECT COUNT(*) FROM attempts WHERE job=?', (job['id'],)).fetchone()[0] + 1
+        receipt = {'kind': job['kind'], 'key': job['key'], 'tier': job['tier'],
+                   'number': number, 'token': job['token'], 'result': result,
+                   'cost': result.get('cost', {}), 'state': state, 'finished': time.time()}
+        from .journal import prepare_generated
+        publish = prepare_generated(self.root, 'results/attempts/' + job['token'] + '.json', dumps(receipt).encode())
         with self.transaction():
-            row = self.db.execute("SELECT * FROM jobs WHERE id=? AND state='leased' AND token=? AND holder=?",
+            row = self.db.execute("SELECT id FROM jobs WHERE id=? AND state='leased' AND token=? AND holder=?",
                                   (job['id'], job['token'], job['holder'])).fetchone()
             if row is None:
                 return False
-            success = result.get('ok') is True
-            failures = row['attempts'] + int(not success)
-            state = 'done' if success else ('parked' if failures >= max_attempts else 'todo')
-            number = self.db.execute('SELECT COUNT(*) FROM attempts WHERE job=?', (job['id'],)).fetchone()[0] + 1
-            receipt = {'kind': job['kind'], 'key': job['key'], 'tier': job['tier'],
-                       'number': number, 'token': job['token'], 'result': result,
-                       'cost': result.get('cost', {}), 'state': state, 'finished': time.time()}
-            from .journal import generated_json
-            generated_json(self.root, 'results/attempts/' + job['token'] + '.json', receipt)
+            publish()
             self._apply(receipt)
         return True
 

@@ -7,9 +7,10 @@ import subprocess
 import sys
 import hashlib
 from pathlib import Path
+from .output import status as print
 from .config import ReconError
 from .reference import git
-from .util import atomic_json, atomic_bytes, dumps, file_hash
+from .util import atomic_json, atomic_bytes, dumps, file_hash, digest
 
 
 PROTECTED = ('src', 'third_party', 'targets', 'results', 'toolchains')
@@ -91,26 +92,49 @@ def write(root, name, data):
     atomic_json(path, record)
 
 
-def generated(root, name, data):
-    """Publish reviewable output; only these exact bytes bypass the dirty guard."""
+def ownership_path(root, name):
+    return Path(root)/'state/generated'/(digest(name)+'.json')
+
+
+def owned_hashes(root, name):
+    record = ownership_path(root, name)
+    if record.exists():
+        value = json.loads(record.read_text())
+        if value['name'] != name:
+            raise ReconError('generated ownership name mismatch')
+        return value['hashes']
+    # Read old manifests for recovery; startup migrates and prunes them.
+    legacy = Path(root)/'state/generated.json'
+    owned = json.loads(legacy.read_text()) if legacy.exists() else {}
+    return generated_hashes(owned[name]) if name in owned else []
+
+
+def prepare_generated(root, name, data):
+    """Check ownership before taking a database write lock; return durable publish."""
     checked_paths(root, [name])
     path = Path(root)/name
-    manifest = Path(root)/'state/generated.json'
-    owned = json.loads(manifest.read_text()) if manifest.exists() else {}
     sha = hashlib.sha256(data).hexdigest()
     current = content(path)
     if current != sha:
         proc = subprocess.run(['git', '-C', str(root), 'status', '--porcelain=v1', '--', name], capture_output=True, check=True)
-        if proc.stdout and (name not in owned or current not in generated_hashes(owned[name])):
+        if proc.stdout and current not in owned_hashes(root, name):
             raise ReconError(f'generated output has foreign content: {name}')
     if not staged_matches(root, name, [sha, current]):
         raise ReconError(f'generated output has foreign staged content: {name}')
-    owned[name] = [current, sha]
-    atomic_json(manifest, owned)
-    atomic_bytes(path, data)
-    owned[name] = sha
-    atomic_json(manifest, owned)
-    print(f'to be committed: {name}', file=sys.stderr)
+
+    def publish():
+        # A per-output record has bounded size, including both crash outcomes.
+        record = ownership_path(root, name)
+        atomic_json(record, {'name': name, 'hashes': [current, sha]})
+        atomic_bytes(path, data)
+        atomic_json(record, {'name': name, 'hashes': [sha]})
+        print(f'to be committed: {name}', file=sys.stderr)
+    return publish
+
+
+def generated(root, name, data):
+    """Publish reviewable output; only these exact bytes bypass the dirty guard."""
+    prepare_generated(root, name, data)()
 
 
 def generated_json(root, name, value):
@@ -161,27 +185,74 @@ def recover(root):
     return paths
 
 
+def staged_contents(root):
+    """Hash changed index blobs with two Git calls, regardless of file count."""
+    proc = subprocess.run(['git', '-C', str(root), 'diff', '--cached', '--raw', '-z',
+                           '--no-abbrev', '--no-renames', '--', *PROTECTED], capture_output=True, check=True)
+    entries = iter(proc.stdout.split(b'\0'))
+    objects = {}
+    for entry in entries:
+        if not entry:
+            continue
+        fields = entry.split()
+        name = os.fsdecode(next(entries))
+        # Unmerged paths and non-regular staged files never bypass protection.
+        if len(fields) != 5 or fields[1] not in (b'100644', b'100755', b'000000'):
+            objects[name] = False
+        else:
+            objects[name] = fields[3].decode() if fields[1] != b'000000' else None
+    ids = sorted({v for v in objects.values() if v})
+    hashes = {}
+    if ids:
+        blobs = subprocess.run(['git', '-C', str(root), 'cat-file', '--batch'],
+                               input=('\n'.join(ids)+'\n').encode(), capture_output=True, check=True).stdout
+        cursor = 0
+        for oid in ids:
+            end = blobs.index(b'\n', cursor)
+            header = blobs[cursor:end].split()
+            if len(header) != 3 or header[1] != b'blob':
+                raise ReconError('journal: invalid staged blob')
+            size = int(header[2]); cursor = end+1
+            hashes[oid] = hashlib.sha256(blobs[cursor:cursor+size]).hexdigest()
+            cursor += size+1
+    return {name: hashes[value] if value else value for name,value in objects.items()}
+
+
 def refuse_dirty(root):
     # -z avoids quoting ambiguities, including paths containing whitespace or newlines.
     proc = subprocess.run(['git', '-C', str(root), 'status', '--porcelain=v1', '-z', '--untracked-files=all',
                            '--', *PROTECTED], capture_output=True)
     if proc.returncode:
         raise ReconError('journal: root must be a git repository: ' + proc.stderr.decode(errors='replace'))
+    staged = staged_contents(root)
     manifest = Path(root)/'state/generated.json'
-    owned = json.loads(manifest.read_text()) if manifest.exists() else {}
+    if manifest.exists():
+        for name, hashes in json.loads(manifest.read_text()).items():
+            checked_paths(root, [name])
+            record = ownership_path(root, name)
+            if not record.exists():
+                atomic_json(record, {'name': name, 'hashes': generated_hashes(hashes)})
+        manifest.unlink()
     names = []
+    dirty = set()
     parts = iter(proc.stdout.split(b'\0'))
     for part in parts:
         if not part:
             continue
         status, name = part[:2], os.fsdecode(part[3:])
+        dirty.add(name)
         if b'R' in status or b'C' in status:
             next(parts, None)
             names.append(os.fsdecode(part))
-        elif (name in owned and content(Path(root)/name) in generated_hashes(owned[name])
-              and staged_matches(root, name, generated_hashes(owned[name]))):
-            print(f'to be committed: {name}', file=sys.stderr)
         else:
-            names.append(os.fsdecode(part))
+            expected = owned_hashes(root, name)
+            if expected and content(Path(root)/name) in expected and (name not in staged or staged[name] in expected):
+                print(f'to be committed: {name}', file=sys.stderr)
+            else:
+                names.append(os.fsdecode(part))
     if names:
         raise ReconError('uncommitted protected files; refusing to discard foreign work:\n' + '\n'.join(names))
+    # Once committed, ownership is unnecessary. Avoid retaining receipt history here.
+    for record in (Path(root)/'state/generated').glob('*.json'):
+        if json.loads(record.read_text())['name'] not in dirty:
+            record.unlink()

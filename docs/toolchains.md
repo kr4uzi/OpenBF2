@@ -13,27 +13,65 @@ support Linux i386 execution. The kit installs no host software.
 
 ```
 ./recon.sh setup --only toolchains --resolve
+# Review and commit the locks before continuing.
 ./recon.sh setup --only toolchains --name gcc336-i386
-./recon.sh toolchain run gcc336-i386 -- g++-3.3 --version
+./recon.sh toolchain run --work cache/compiler-work gcc336-i386 -- g++-3.3 --version
 ./recon.sh toolchain prove gcc336-i386
 ./recon.sh toolchain prove gcc424-i386
 ```
 
 `--resolve` fills incomplete locks from their named suite/component's i386
-`Packages.gz`. Review and commit the rewritten locks before relying on them
-elsewhere. Completed locks require no package indexes. Only setup downloads;
-compiler runs have `--network=none` and `--pull=never`. A run mounts the checkout
-at `/work`, uses that working directory and the caller's UID/GID, and returns
-the command's exit status. Podman additionally uses `--userns=keep-id`.
-All later compiler invocations use `recon.toolchains.run`.
+`Packages.gz`, writes the locks and stops with `review and commit the lock, then
+run setup`. It never downloads packages or builds images, even if a lock was
+already complete. Setup without `--resolve` refuses incomplete locks before
+contacting the engine. The index is fetched over HTTPS but is **not signature-checked**.
+Review is required: the lock's checksums, once committed, are the trust anchor.
+A completed lock requires no index, and its stored URLs are authoritative:
+resolution preserves completed entries and downloads do not rewrite addresses.
+The supplied locks and index configuration use HTTPS.
+
+Only setup downloads; compiler runs have `--network=none` and `--pull=never`.
+A run mounts the checkout read-only at `/checkout`, and one work folder
+read-write at `/work`, using `/work` as its working directory and the caller's
+UID/GID. Podman additionally uses `--userns=keep-id`. The `--work FOLDER` option
+comes before the kit name; relative paths resolve in the checkout. Without it,
+the command uses a fresh folder under `cache/work/`, removed on normal return.
+An explicit folder persists. A folder inside the checkout must be below
+`cache/`; neither the checkout itself nor an ancestor is allowed. `.git`,
+`state/`, `recon.local.toml` and cache files outside the chosen work folder
+remain on the read-only mount. All later compiler invocations use
+`recon.toolchains.run`.
+
+Each runtime container has a name of the form
+`recon-<checkout digest>-<owner digest>-<unique suffix>`. A kernel lock records
+its owner's lifetime, preventing PID reuse from reviving an owner. Normal
+return removes the named container explicitly as well as using `--rm`.
+Coordinator interruption removes containers after ending their owning children.
+Startup of setup, proofs, compiler runs and the coordinator removes leftover
+containers for this checkout whose owner lock is gone, and stale
+`cache/toolchains/*/proof-*` folders. Live owners' resources are preserved.
+Proof folders include their own owner digest. Legacy proof folders without an
+owner are stale. Scratch-image builds only copy files; they execute no build
+steps or original programs.
 
 Setup verifies every package's size (when supplied) and SHA-256, reuses correct
 cached downloads, and refuses existing corrupt files without replacing them.
 Remove a corrupt cache entry explicitly before retrying. Downloads are named
 `cache/downloads/<sha256>.deb`. Each package's ar container must contain
-`debian-binary` version 2.0 and one `data.tar.gz`. Extraction rejects traversal
-and special files, confines links to the rootfs, preserves executable modes,
-and converts absolute symbolic links to equivalent relative links.
+`debian-binary` version 2.0 and one `data.tar.gz`. Extraction rejects unsafe
+paths and special files and preserves executable modes. Every member destination and both ends of every hard link are resolved
+component by component against the installed entries before any parent is
+created or entry is replaced. Deferred hard links re-resolve both ends at the
+time of creation. A symlink target is also walked before the link or its parent
+is created. Walking above the rootfs or through a link loop is refused;
+absolute symlink targets start at the rootfs root, as inside the container.
+Absolute and relative symlink text is preserved unchanged, including dangling
+links whose resolved location stays inside. Host filesystem symlink resolution
+is never used for these walks. Thus a package cannot make extraction create,
+replace or link an entry outside the rootfs, including through aliases changed
+by later members. The rootfs is a private extraction directory: simultaneous
+external filesystem modification is outside this guarantee. A rejected package
+may leave earlier safe members installed inside that private directory.
 
 The build context contains only an extracted `rootfs/` and this definition:
 
@@ -81,8 +119,26 @@ about which shared runtime was installed when the originals were linked.
 
 `expect.toml` specifies `compiler`, `language` (`c` or `c++`), the exact first
 `compiler_version` line, the exact object `comment`, the first
-`assembler_version` line, original program names from `recon.toml`, and installed
-`pieces` by basename. An installed piece must resolve to exactly one file.
+`assembler_version` line, and per-original claims in `[[original]]` tables.
+Each table has `name` (a program
+from `recon.toml`) and a `pieces` list of exact rootfs-relative paths. No basename
+search is performed, so copies under directories such as `usr/lib/xen/` are
+irrelevant. An optional `optional` table maps a claimed path to a nonempty reason
+why absence of named global functions is acceptable. It does not excuse an
+observed difference or ambiguity. For example:
+
+```toml
+[[original]]
+name = "bf2-linux-ia32"
+pieces = ["usr/lib/crti.o", "usr/lib/crtn.o"]
+optional = { "usr/lib/crtn.o" = "Section tail has no named global function contribution." }
+```
+
+The GCC 3.3 kit claims its startup objects for `bf2` and the AI shared object.
+The GCC 4.2 kit claims C-library pieces and `libgcc.a` for `bf2`; its startup
+witness is the Python shared object. `crtn.o` has no named function contribution;
+`crtbegin`/`crtend` startup helper definitions are local. These pieces have
+explicit optional reasons because local symbols are excluded from evidence.
 Add package-index support in `recon/packages.py` when a new kit needs another
 suite; never loosen exact version/checksum matching.
 
@@ -96,25 +152,36 @@ with each configured original. It never executes an original. The ELF section,
 symbol and relocation reader is shared with `identify`.
 
 The report records lock, rootfs and original hashes, the image tag, observed and
-expected identity strings, and per-piece counts of found, equal, different,
-ambiguous and absent functions. Different and ambiguous names are listed.
-i386 relocation fields are masked on both sides. Unknown relocation widths
-fail comparison. Multiple installed candidates of the same name permit any
-matching variant; multiple definitions in an original are reported ambiguous.
-Zero-sized symbols use the next symbol or section end; inferred extents are
-listed so padding can be reviewed. The `_init` / `_fini` contributions from
-relocatable `.init` / `.fini` sections compare only their installed prefix of the
-linked function, because the linker concatenates these sections; the report
-labels these fragments explicitly. Pieces with no named
-functions provide no positive evidence. Missing functions are never counted
-as equal. Compiler-owned proof passes only with some positive evidence, no
-observed differences/ambiguities, and resolved C++ linkage evidence.
+expected identity strings, per-piece pass/fail, optional reasons, and counts of
+found, equal, different, ambiguous and absent functions. Local (STB_LOCAL)
+symbols are excluded on both sides. Multiple global candidates in an installed
+archive permit any matching member; multiple global definitions in the original
+are ambiguous. Only the listed i386 relocation fields are masked on both sides;
+unknown relocation types fail comparison.
 
-Matching out-of-line C++ runtime functions from `libstdc++.a` / `libsupc++.a`
-establish static runtime code. A `DT_NEEDED` C++ runtime establishes a dynamic
-dependency; both can be present. Defined mangled functions without either kind
-of evidence leave linkage indeterminate and fail the proof. A pure C image with
-no such symbols or dependencies reports no C++ runtime detected.
+For a sizeless original symbol, the next symbol or section end bounds its
+inferred extent. Comparison uses the installed piece's contribution length and
+requires the rest of the original extent to consist entirely of these padding
+encodings: `90`, `8d 76 00`, `8d 74 26 00`, `8d b6 00 00 00 00`,
+`8d b4 26 00 00 00 00`, `8d bc 27 00 00 00 00`, `66 90`, or zero bytes.
+These matches are listed as **equal (padded)**. Sized functions still require
+identical lengths. The `_init` / `_fini` contributions from relocatable `.init`
+/ `.fini` sections retain their bounded prefix comparison and fragment labels.
+Shared ELF originals omit `crt1.o` and select `crtbeginS.o` / `crtendS.o` in the
+claimed directory; executables select the ordinary forms.
+
+Every claimed piece must have at least one found function and no difference or
+ambiguity. A piece with no found function fails unless it has an explicit
+optional reason. Zero found functions across all pieces always fails. Absent
+functions never count as equal. Unresolved C++ linkage also fails.
+
+A `DT_NEEDED` C++ runtime establishes dynamic linkage, recorded in the report.
+In that case `libstdc++.a` and `libsupc++.a` are omitted from comparisons: matching
+template or inline functions compiled from headers do not establish ownership
+by the runtime. Without a shared dependency, matching out-of-line runtime
+functions from these archives establish static runtime code. Defined mangled
+functions without either kind of evidence leave linkage indeterminate; a pure
+C image reports no C++ runtime detected.
 
 `toolchains/<name>/proof.md` is a measured, generated file to review and commit.
 A normal completed proof prints `<name>: identity PASS; compiler-owned code PASS`

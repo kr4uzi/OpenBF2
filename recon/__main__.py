@@ -1,3 +1,4 @@
+from .output import status as print
 import argparse
 from pathlib import Path
 import sqlite3
@@ -27,6 +28,7 @@ def parser():
     tc = commands.add_parser('toolchain')
     actions = tc.add_subparsers(dest='toolchain_action', required=True)
     tc_run = actions.add_parser('run')
+    tc_run.add_argument('--work', help='writable work folder (default: fresh folder under cache/)')
     tc_run.add_argument('name')
     tc_run.add_argument('argv', nargs=argparse.REMAINDER)
     tc_prove = actions.add_parser('prove')
@@ -66,7 +68,7 @@ def main(argv=None):
         elif args.command == 'toolchain':
             if args.toolchain_action == 'run':
                 command = args.argv[1:] if args.argv[:1] == ['--'] else args.argv
-                status = toolchains.run(config, args.name, command).returncode
+                status = toolchains.run(config, args.name, command, work=args.work).returncode
                 return status if status >= 0 else 128-status
             with run_lock(config.root):
                 return toolchains.prove(config, args.name)

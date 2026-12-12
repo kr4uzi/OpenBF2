@@ -8,6 +8,7 @@ import sys
 import tempfile
 import time
 import pickle
+from .output import status as print, flush
 from .config import ReconError
 from . import journal
 from .stages import registered
@@ -31,7 +32,10 @@ class Runner:
         self.signals += 1
         message = ('interrupted: no new jobs; waiting for running executors\n' if self.signals == 1
                    else 'interrupted again: ending running executors\n')
-        os.write(2, message.encode())
+        try:
+            os.write(2, message.encode())
+        except OSError:
+            pass
 
     def run(self):
         executor = self.config.data['run']['executor']
@@ -52,13 +56,26 @@ class Runner:
                             return 130
                         raise
                 finally:
-                    self.end_workers()
-                    if self.state:
-                        if self.holder:
-                            self.state.release(self.holder)
-                        self.state.close()
-                    if self.identity:
-                        self.identity.close()
+                    try:
+                        self.end_workers()
+                    finally:
+                        try:
+                            from .toolchains import cleanup
+                            cleanup(self.config)
+                        except (ReconError, OSError) as error:
+                            if not self.signals:
+                                raise
+                            print(f'container cleanup incomplete: {error}', file=sys.stderr, flush=True)
+                        finally:
+                            if self.state:
+                                try:
+                                    if self.holder:
+                                        self.state.release(self.holder)
+                                finally:
+                                    self.state.close()
+                            if self.identity:
+                                self.identity.close()
+
         finally:
             for fd in self.lifetime:
                 os.close(fd)
@@ -66,6 +83,8 @@ class Runner:
                 signal.signal(sig, handler)
 
     def run_locked(self):
+        from .toolchains import cleanup
+        cleanup(self.config)
         restored = journal.recover(self.config.root)
         if restored:
             print('restored journal files: ' + ', '.join(restored), flush=True)
@@ -105,7 +124,7 @@ class Runner:
     def stage_action(self, stage):
         # fork preserves stage callables without requiring importable/picklable closures.
         # The child owns a fresh SQLite connection and a separate process group.
-        sys.stdout.flush(); sys.stderr.flush()
+        flush()
         with tempfile.TemporaryFile() as result:
             pid = os.fork()
             if pid == 0:
@@ -125,17 +144,20 @@ class Runner:
                     finally:
                         child_state.close()
                     pickle.dump(value, result); result.flush()
-                    sys.stdout.flush(); sys.stderr.flush()
+                    flush()
                     os._exit(0)
                 except BaseException:
                     os._exit(1)
+            collected = False
             try:
                 while True:
                     done, status = os.waitpid(pid, os.WNOHANG)
                     if done:
+                        collected = True
                         break
                     if self.signals >= 2:
                         self.kill_stage(pid)
+                        collected = True
                         self.state.stage_end(stage.name, 'interrupted', 'signal')
                         return None
                     time.sleep(.03)
@@ -147,11 +169,18 @@ class Runner:
                     raise value
                 return value
             except BaseException:
-                self.kill_stage(pid)
+                if not collected:
+                    self.kill_stage(pid)
                 raise
 
     @staticmethod
     def kill_stage(pid):
+        try:
+            done, _ = os.waitpid(pid, os.WNOHANG)
+            if done:
+                return
+        except ChildProcessError:
+            return
         try:
             os.killpg(pid, signal.SIGKILL)
         except ProcessLookupError:
@@ -209,26 +238,8 @@ class Runner:
                         break
                     self.launch(job)
             for pid, (proc, job, stdout, stderr) in list(self.active.items()):
-                if proc.poll() is None:
-                    continue
-                stdout.seek(0); stderr.seek(0)
-                out, err = stdout.read(), stderr.read()
-                stdout.close(); stderr.close()
-                del self.active[pid]
-                if proc.returncode < 0:
-                    self.state.unlease(job)
-                    continue
-                if proc.returncode:
-                    result = {'ok': False, 'reason': err.decode(errors='replace')[-1000:] or f'executor exit {proc.returncode}'}
-                else:
-                    try:
-                        result = json.loads(out)
-                        if not isinstance(result, dict) or type(result.get('ok')) is not bool:
-                            raise ValueError('expected object with boolean ok')
-                    except (ValueError, UnicodeError) as error:
-                        result = {'ok': False, 'reason': f'invalid executor result: {error}'}
-                accepted = self.state.accept(job, result, run['max_attempts'])
-                print(f"{job['kind']}/{job['key']}: {'recorded' if accepted else 'stale result ignored'}", flush=True)
+                if proc.poll() is not None:
+                    self.complete_worker(pid)
             if not self.active:
                 if self.signals:
                     print('interrupted: running executors finished; resume with recon run', flush=True)
@@ -246,21 +257,47 @@ class Runner:
                 return 0
             time.sleep(0.03)
 
+    def complete_worker(self, pid):
+        proc, job, stdout, stderr = self.active.pop(pid)
+        stdout.seek(0); stderr.seek(0)
+        out, err = stdout.read(), stderr.read()
+        stdout.close(); stderr.close()
+        if proc.returncode:
+            result = {'ok': False, 'reason': err.decode(errors='replace')[-1000:] or f'executor exit {proc.returncode}'}
+        else:
+            try:
+                result = json.loads(out)
+                if not isinstance(result, dict) or type(result.get('ok')) is not bool:
+                    raise ValueError('expected object with boolean ok')
+            except (ValueError, UnicodeError) as error:
+                result = {'ok': False, 'reason': f'invalid executor result: {error}'}
+        accepted = self.state.accept(job, result, self.config.data['run']['max_attempts'])
+        print(f"{job['kind']}/{job['key']}: {'recorded' if accepted else 'stale result ignored'}", flush=True)
+
     def end_workers(self):
-        for proc, _, _, _ in self.active.values():
+        sent = set()
+        for pid, (proc, _, _, _) in list(self.active.items()):
+            if proc.poll() is not None:
+                self.complete_worker(pid)
+                continue
             try:
                 os.killpg(proc.pid, signal.SIGTERM)
+                sent.add(pid)
             except ProcessLookupError:
                 pass
         deadline = time.monotonic() + 0.5
-        for proc, _, stdout, stderr in self.active.values():
+        for pid, (proc, _, stdout, stderr) in list(self.active.items()):
             try:
                 proc.wait(timeout=max(0.01, deadline - time.monotonic()))
             except subprocess.TimeoutExpired:
                 try:
                     os.killpg(proc.pid, signal.SIGKILL)
+                    sent.add(pid)
                 except ProcessLookupError:
                     pass
                 proc.wait()
-            stdout.close(); stderr.close()
-        self.active.clear()
+            if pid not in sent:
+                self.complete_worker(pid)
+            else:
+                stdout.close(); stderr.close()
+                del self.active[pid]

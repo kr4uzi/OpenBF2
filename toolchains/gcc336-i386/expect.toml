@@ -3,5 +3,13 @@ language = "c++"
 compiler_version = "g++-3.3 (GCC) 3.3.6 (Ubuntu 1:3.3.6-15ubuntu4)"
 comment = "GCC: (GNU) 3.3.6 (Ubuntu 1:3.3.6-15ubuntu4)"
 assembler_version = "GNU assembler (GNU Binutils for Ubuntu) 2.18.0.20080103"
-originals = ["bf2-linux-ia32", "aidll-linux-ia32"]
-pieces = ["crt1.o", "crti.o", "crtn.o", "crtbegin.o", "crtend.o", "libc_nonshared.a", "libgcc.a", "libstdc++.a", "libsupc++.a"]
+
+[[original]]
+name = "bf2-linux-ia32"
+pieces = ["usr/lib/crt1.o", "usr/lib/crti.o", "usr/lib/crtn.o", "usr/lib/libc_nonshared.a", "usr/lib/gcc-lib/i486-linux-gnu/3.3.6/crtbegin.o", "usr/lib/gcc-lib/i486-linux-gnu/3.3.6/crtend.o", "usr/lib/gcc-lib/i486-linux-gnu/3.3.6/libgcc.a"]
+optional = { "usr/lib/crtn.o" = "Section tail has no named global function contribution.", "usr/lib/gcc-lib/i486-linux-gnu/3.3.6/crtbegin.o" = "Startup helper definitions are local symbols, excluded from evidence.", "usr/lib/gcc-lib/i486-linux-gnu/3.3.6/crtend.o" = "Startup helper definitions are local symbols, excluded from evidence." }
+
+[[original]]
+name = "aidll-linux-ia32"
+pieces = ["usr/lib/crti.o", "usr/lib/crtn.o", "usr/lib/libc_nonshared.a", "usr/lib/gcc-lib/i486-linux-gnu/3.3.6/crtbeginS.o", "usr/lib/gcc-lib/i486-linux-gnu/3.3.6/crtendS.o", "usr/lib/gcc-lib/i486-linux-gnu/3.3.6/libgcc.a"]
+optional = { "usr/lib/crtn.o" = "Section tail has no named global function contribution.", "usr/lib/gcc-lib/i486-linux-gnu/3.3.6/crtbeginS.o" = "Startup helper definitions are local symbols, excluded from evidence.", "usr/lib/gcc-lib/i486-linux-gnu/3.3.6/crtendS.o" = "Startup helper definitions are local symbols, excluded from evidence." }

@@ -10,7 +10,7 @@ recursively; machine paths belong only in that ignored file.
 | --- | --- |
 | `config` | Merged configuration as sorted JSON; invalid values name their key. |
 | `setup --only toolchains [--name NAME] [--resolve]` | Pinned scratch images; see `docs/toolchains.md`. |
-| `toolchain run NAME -- COMMAND…` | Offline compiler command with the work folder and caller UID/GID. |
+| `toolchain run [--work FOLDER] NAME -- COMMAND…` | Offline compiler command with the work folder and caller UID/GID. |
 | `toolchain prove NAME` | Measured identity and compiler-owned-code report, intended for commit. |
 | `setup --only ref [--update]` | Detached worktree at `reference.commit`; changing an existing pin requires `--update` and a clean reference. |
 | `ref SYMBOL_OR_ADDRESS [--program NAME]` | Unverified file hints and uniquely located definitions. |
@@ -48,7 +48,10 @@ DWARF metadata is reported in `debug_unit_error`. Neither string counts nor orde
 establishes the missing compiler-to-file mapping.
 
 `run.workers`, `run.lease_seconds`, `run.max_attempts`, `run.executor` and
-`run.gates` control execution. A newly finished gate with `gates="stop"` ends
+`run.gates` control execution. Worker crashes and other abnormal exits count as
+failed attempts; only workers
+ended by the coordinator are exempt. Status output tolerates terminal hangup
+and closed pipes. A newly finished gate with `gates="stop"` ends
 cleanly; its next unchanged run skips it and continues. `gates="continue"` walks
 through. `identify` outputs are reviewable tree files: their uncommitted changes
 are reported as `to be committed`. The generated-output journal records hashes
@@ -80,17 +83,22 @@ and cycles. Stage outputs remain in the tree; the reference index rebuilds from
 its tables. No result exists only in SQLite.
 
 A result is fenced by its lease token and holder, and accepted in one SQLite
-transaction. Before the transaction commits, its receipt is atomically replaced,
-fsynced, and its directory fsynced. If the process dies between receipt and SQL
+transaction. Ownership and Git checks occur before taking the database write
+lock; the lease
+is checked again inside the transaction. Before the transaction commits, its
+receipt is atomically replaced, fsynced, and its directory fsynced. If the process dies between receipt and SQL
 commit, startup replays that receipt. Duplicate or fenced results cannot be
 accepted. A late result is accepted when its token and holder still match, even
 if its wall-clock expiry has passed. Recovery or a new lease fences the old
 token. `jobs.attempts` counts completed failure results only; a successful result,
-released lease, killed worker or recovered lease consumes no failure allowance.
+released lease, coordinator-killed worker or recovered lease consumes no failure
+allowance. Every other abnormal worker exit, including a signal, consumes one
+failure allowance and eventually parks the job.
 Receipt `number` orders all completed results, including success. Existing
 disposable databases normalize the former lease counts from their receipt log.
-Completed receipts retain results and costs; an execution killed before
-returning has no known result or cost. Executors may execute more than once and
+Completed receipts retain results and costs; an abnormal exit records its exit
+status without inventing a cost. A coordinator-ended execution has no receipt.
+Executors may execute more than once and
 must leave source integration to the coordinator.
 
 Each holder includes hostname, PID and the process's recorded coordinator-start
@@ -107,7 +115,11 @@ groups with fresh database connections, so a blocking stage action can be killed
 Every signal-caused coordinator exit, including a failed startup Git command,
 returns 130 and releases leases. Worker process groups watch a pipe held only
 by the coordinator; its death (including SIGKILL) closes the pipe and kills them.
-Stage process groups have the same lifetime guard. SIGKILL leaves leases for
+Stage process groups have the same lifetime guard. A collected stage child is
+never signalled again. Runtime containers have checkout-specific names and
+kernel-lock owners; interruption removes them by name. Startup also collects
+containers with dead owners and stale proof directories (see `docs/toolchains.md`).
+SIGKILL leaves leases for
 startup recovery, without charging an execution failure.
 
 Before a future integrator changes protected files, call `journal.begin(root,
@@ -123,7 +135,11 @@ hashes. Legacy journals without hashes require manual recovery.
 
 Generated stage outputs and execution records use `journal.generated` or
 `generated_json`, which atomically publish files and record expected hashes in
-`state/generated.json`, including both sides of an interrupted write. They are
+`state/generated/<path digest>.json`, including both sides of an interrupted write.
+Each publication updates only its own bounded ownership record, independent of
+receipt history. Startup migrates the legacy combined manifest, prunes ownership
+records for committed files, and checks staged contents in a batch using at most
+three Git calls for the dirty guard, independent of file count. Outputs are
 reported as `to be committed`. The dirty guard exempts only those exact working
 and staged contents; edits made afterward remain protected. Generated files are
 not rolled back. All other changes under `src/`, `third_party/`, `targets/`,

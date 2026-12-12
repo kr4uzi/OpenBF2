@@ -62,8 +62,8 @@ class PackageTests(RootCase):
     def test_deb_files_links_and_script_free(self):
         data=deb({'usr/lib/test.o':b'object','usr/lib/alias.o':('/usr/lib/test.o',),'bin/busybox':b'shell'})
         root=self.root/'rootfs'; unpack_deb(data,root)
-        self.assertEqual((root/'usr/lib/alias.o').read_bytes(),b'object')
-        self.assertEqual(os.readlink(root/'usr/lib/alias.o'),'test.o')
+        self.assertEqual((root/'usr/lib/test.o').read_bytes(),b'object')
+        self.assertEqual(os.readlink(root/'usr/lib/alias.o'),'/usr/lib/test.o')
         self.assertEqual((root/'bin/busybox').stat().st_mode & 0o777,0o755)
         with self.assertRaisesRegex(ReconError,'unsafe'):
             unpack_deb(deb({'../escape':b'x'}),root)
@@ -90,7 +90,7 @@ class PackageTests(RootCase):
         data=f'Package: fixture\nVersion: 1:2\nArchitecture: i386\nSHA256: {sha}\nSize: 12\nFilename: pool/universe/f/fixture/p.deb\n\nPackage: fixture\nVersion: 1:3\nArchitecture: i386\n'.encode()+b'\nPackage: other\nMaintainer: Jos\xe9\n'
         with patch('recon.packages.retrieve',return_value=gzip.compress(data)) as fetch:
             resolve(path)
-            self.assertEqual(fetch.call_args.args[0], 'http://old-releases.ubuntu.com/ubuntu/dists/hardy/universe/binary-i386/Packages.gz')
+            self.assertEqual(fetch.call_args.args[0], 'https://old-releases.ubuntu.com/ubuntu/dists/hardy/universe/binary-i386/Packages.gz')
         entry=read_lock(path)[0]; self.assertEqual(entry.version,'1:2'); self.assertEqual(entry.sha256,sha)
         with patch('recon.packages.retrieve') as fetch:
             resolve(path); fetch.assert_not_called()
@@ -151,8 +151,9 @@ language="c"
 compiler_version="Fixture compiler"
 comment="Fixture stamp"
 assembler_version="Fixture assembler"
-pieces=["crt1.o", "libstdc++.a"]
-originals=["fixture"]
+[[original]]
+name="fixture"
+pieces=["usr/lib/crt1.o", "usr/lib/libstdc++.a"]
 ''')
         (self.root/'original').write_bytes(object_elf(b'\x90\xaa\xbb\xcc\xdd\xc3',linked=True,relocation=False))
         script=self.root/'fake-engine'
@@ -166,8 +167,23 @@ if args[:2]==['image','inspect']:
 if args[0]=='build':
     (root/'image').write_text('built')
     raise SystemExit(0)
+if args[0]=='ps':
+    active=root/'fake-containers'
+    if active.exists():
+        for p in active.iterdir(): print(p.name)
+    raise SystemExit(0)
+if args[0]=='rm':
+    (root/'fake-containers'/args[-1]).unlink(missing_ok=True)
+    raise SystemExit(0)
 if args[0]=='run':
-    work=pathlib.Path(args[args.index('--volume')+1].removesuffix(':/work'))
+    active=root/'fake-containers'; active.mkdir(exist_ok=True)
+    name=args[args.index('--name')+1] if '--name' in args else 'unnamed-client'
+    (active/name).write_text('running')
+    if (root/'block-engine').exists():
+        import time
+        time.sleep(30)
+    mount=next(a for a in args if a.endswith((':/work:rw',':/work')))
+    work=pathlib.Path(mount.removesuffix(':/work:rw').removesuffix(':/work'))
     command=args[args.index('--workdir')+3:]
     if command==['fixture-cc','--version']: print('Fixture compiler')
     elif command==['as','--version']: print('Fixture assembler')
@@ -200,19 +216,24 @@ if args[0]=='run':
         c=self.kit()
         result=self.cli('toolchain','run','fixture','--','exit-seven')
         self.assertEqual(result.returncode,7,result.stdout+result.stderr)
-        args=self.calls()[-1]
+        args=next(a for a in reversed(self.calls()) if a[0]=='run')
         self.assertIn('--network=none',args)
         self.assertEqual(args[args.index('--user')+1],f'{os.getuid()}:{os.getgid()}')
-        self.assertEqual(args[args.index('--volume')+1],str(self.root)+':/work')
+        self.assertIn(str(self.root)+':/checkout:ro',args)
+        work=Path(next(a for a in args if a.endswith(':/work:rw')).removesuffix(':/work:rw'))
+        self.assertTrue(work.is_relative_to(self.root/'cache/work'))
+        self.assertFalse(work.exists())
+        self.assertTrue(args[args.index('--name')+1].startswith(toolchains.container_prefix(c)))
         self.assertEqual(args[-1],'exit-seven')
         self.assertEqual(self.cli('toolchain', 'run', '--root', str(self.root), 'fixture', '--', 'exit-seven').returncode, 7)
-        with patch('recon.toolchains.engine') as engine:
+        with patch('recon.toolchains.engine', return_value=__import__('subprocess').CompletedProcess([],0,'','')) as engine:
             c.data['container']['engine']='podman'
             toolchains.run(c,'fixture',['true'])
-            self.assertIn('--userns=keep-id',engine.call_args.args[1])
+            self.assertIn('--userns=keep-id',next(a.args[1] for a in engine.call_args_list if a.args[1][0]=='run'))
+            engine.reset_mock()
             c.data['container']['engine']='docker'
             toolchains.run(c,'fixture',['true'])
-            self.assertNotIn('--userns=keep-id',engine.call_args.args[1])
+            self.assertNotIn('--userns=keep-id',next(a.args[1] for a in engine.call_args_list if a.args[1][0]=='run'))
 
     def test_proof_identity_code_static_linkage_and_failures(self):
         c=self.kit();toolchains.setup(c,'fixture')
@@ -220,7 +241,7 @@ if args[0]=='run':
         self.assertEqual(result.returncode,0,result.stdout+result.stderr)
         proof=(self.root/'toolchains/fixture/proof.md').read_text()
         self.assertIn('Identity: PASS',proof);self.assertIn('Compiler-owned code: PASS',proof)
-        self.assertIn('static runtime code present',proof);self.assertIn('| crt1.o | 1 | 1 | 0',proof)
+        self.assertIn('static runtime code present',proof);self.assertIn('| usr/lib/crt1.o | 1 | 1 | 0',proof)
         # A changed opcode must fail even if every identity check still passes.
         (self.root/'original').write_bytes(object_elf(b'\x91\xaa\xbb\xcc\xdd\xc3',linked=True,relocation=False))
         result=self.cli('toolchain','prove','fixture')

@@ -1,4 +1,5 @@
 """Read-only reference checkout and conservative source hints."""
+from .output import status as print
 import subprocess
 from .config import ReconError
 
@@ -37,6 +38,7 @@ def setup(config, update=False):
 
 import csv
 import json
+from .output import status as print
 from pathlib import Path
 import re
 from .source import definitions, locate

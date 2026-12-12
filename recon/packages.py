@@ -5,7 +5,6 @@ import hashlib
 import io
 import os
 from pathlib import Path, PurePosixPath
-import posixpath
 import re
 import tarfile
 import urllib.request
@@ -13,7 +12,7 @@ import urllib.request
 from .config import ReconError
 from .util import atomic_bytes, file_hash
 
-BASE = 'http://old-releases.ubuntu.com/ubuntu/'
+BASE = 'https://old-releases.ubuntu.com/ubuntu/'
 
 
 @dataclass(frozen=True)
@@ -178,6 +177,40 @@ def safe_name(name):
     return p
 
 
+def root_path(root, name, *, follow_final=True):
+    """Resolve using rootfs semantics, including absolute links, without host traversal.
+
+    Validate the complete walk before a caller creates anything. The private
+    extraction tree must not be modified concurrently by another process.
+    """
+    pending = str(name).split('/')
+    parts = []
+    links = 0
+    while pending:
+        part = pending.pop(0)
+        if part in ('', '.'):
+            continue
+        if part == '..':
+            if not parts:
+                raise ReconError('package: unsafe path escapes rootfs')
+            parts.pop()
+            continue
+        candidate = root.joinpath(*parts, part)
+        if candidate.is_symlink() and (pending or follow_final):
+            links += 1
+            if links > 40:
+                raise ReconError('package: unsafe symlink loop')
+            target = os.readlink(candidate)
+            if target.startswith('/'):
+                parts = []
+            pending = target.split('/') + pending
+        else:
+            if pending and candidate.exists() and not candidate.is_dir():
+                raise ReconError('package: non-directory path component')
+            parts.append(part)
+    return root.joinpath(*parts)
+
+
 def unpack_deb(data, root):
     root = Path(root).resolve(); root.mkdir(parents=True, exist_ok=True)
     members = list(ar_members(data))
@@ -193,34 +226,42 @@ def unpack_deb(data, root):
             if not relative.parts:
                 if member.isdir(): continue
                 raise ReconError('package: empty member path')
-            path = root/relative
+            # Resolve parents on disk before mkdir; never follow the last link
+            # when replacing a directory entry. Preserve symlink text verbatim.
+            path = root_path(root, relative, follow_final=False)
+            if member.issym():
+                target = member.linkname
+                logical = target if target.startswith('/') else str(path.parent.relative_to(root)/target)
+                root_path(root, logical)
+            elif member.islnk():
+                target = safe_name(member.linkname)
+                root_path(root, target)
+                links.append((relative, target))
+                continue
+            elif not (member.isdir() or member.isfile()):
+                raise ReconError(f'package: unsupported member {member.name}')
             path.parent.mkdir(parents=True, exist_ok=True)
-            if root not in path.parent.resolve().parents and path.parent.resolve() != root:
-                raise ReconError('package: parent escapes rootfs')
             if member.isdir():
                 if path.is_symlink(): raise ReconError('package: directory replaces symlink')
                 path.mkdir(exist_ok=True)
                 path.chmod(member.mode & 0o777)
             elif member.issym():
-                target = member.linkname
-                logical = posixpath.normpath(target.lstrip('/') if target.startswith('/') else str(relative.parent/target))
-                safe_name(logical)
-                # Relative links work both on the host and inside the scratch image.
                 if path.exists() or path.is_symlink(): path.unlink()
-                path.symlink_to(posixpath.relpath(logical, str(relative.parent)))
-            elif member.islnk():
-                links.append((path, safe_name(member.linkname)))
-            elif member.isfile():
+                path.symlink_to(member.linkname)
+            else:
                 if path.is_symlink(): path.unlink()
                 stream = archive.extractfile(member)
                 with path.open('wb') as output:
                     while chunk := stream.read(1024*1024): output.write(chunk)
                 path.chmod(member.mode & 0o777)
-            else:
-                raise ReconError(f'package: unsupported member {member.name}')
-        for path,relative in links:
-            target = root/relative
-            if root not in target.resolve().parents or not target.is_file():
+        for relative, source in links:
+            # Both ends are resolved afresh: later members may change aliases.
+            path = root_path(root, relative, follow_final=False)
+            target = root_path(root, source)
+            if not target.is_file():
                 raise ReconError('package: unsafe hard link')
+            if path == target:
+                continue
+            path.parent.mkdir(parents=True, exist_ok=True)
             if path.exists() or path.is_symlink(): path.unlink()
             os.link(target, path)

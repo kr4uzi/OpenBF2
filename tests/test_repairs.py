@@ -73,7 +73,7 @@ class RepairTests(RootCase):
         out, err = proc.communicate(timeout=5)
         self.assertEqual(proc.returncode, 130, out+err)
 
-    def test_killed_worker_does_not_consume_failure(self):
+    def test_external_worker_kill_consumes_failure(self):
         self.configure(sleep=10, jobs=1, workers=1)
         proc = self.start(); self.wait_executions(1)
         # The fixture records the worker PID.
@@ -83,7 +83,7 @@ class RepairTests(RootCase):
         proc.send_signal(signal.SIGTERM); time.sleep(.1); proc.send_signal(signal.SIGTERM)
         proc.communicate(timeout=5)
         s = State(self.root); self.addCleanup(s.close)
-        self.assertEqual(s.db.execute('SELECT attempts FROM jobs').fetchone()[0], 0)
+        self.assertEqual(s.db.execute('SELECT attempts FROM jobs').fetchone()[0], 1)
 
     def test_second_signal_stops_stage(self):
         script = '''
@@ -151,7 +151,11 @@ raise SystemExit(Runner(Config(ROOT),test_mode=True,stages=[Stage('slow',lambda 
         s.enqueue('work', 'committed'); job = s.lease(h.id, 10)
         s.accept(job, {'ok': True, 'body': 'return 7;'})
         s.close()
-        git(self.root, 'add', 'results'); git(self.root, 'commit', '-qm', 'results')
+        # Exercise the repository's ignore rules and ordinary staging. Explicitly
+        # adding results would conceal an accidentally reintroduced ignore rule.
+        (self.root/'.gitignore').write_text((PACKAGE_ROOT/'.gitignore').read_text())
+        git(self.root, 'add', '.'); git(self.root, 'commit', '-qm', 'results')
+        self.assertEqual(len(git(self.root, 'ls-files', 'results').splitlines()), 2)
         destination = self.root/'clean'; destination.mkdir()
         for name in git(self.root, 'ls-files', 'results').splitlines():
             p = destination/name; p.parent.mkdir(parents=True, exist_ok=True)

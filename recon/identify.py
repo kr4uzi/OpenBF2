@@ -380,13 +380,9 @@ def pe(data):
                 entry = r.unpack('8I', offset(imports + cursor))
                 if not any(entry):
                     break
-                if entry[0] not in (0, 1):
-                    raise ReconError('PE: unsupported delay import attributes')
                 name_rva = entry[1] if entry[0] & 1 else entry[1] - image_base
                 delay_dlls.append(r.string(offset(name_rva)))
                 cursor += 32
-            else:
-                raise ReconError('PE: unterminated delay import table')
     rich_pos = data.rfind(b'Rich', 0x40, peoff)
     if rich_pos >= 0:
         key, = r.unpack('I', rich_pos + 4)
