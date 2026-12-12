@@ -82,6 +82,12 @@ roots = ["windows"]
 names = ["MFC71.dll", "BFMFC.DLL", "msvcp71.dll", "msvcp71d.dll", "msvcr71d.dll"]
 
 [[inventory.rules]]
+class = "library"
+reason = "Renderer of the installation disc, kept under this name by the patch; not part of the 1.50 build and different between disc editions. The 1.50 renderer is RendDX9.dll."
+roots = ["windows"]
+names = ["RendDX9x2.dll"]
+
+[[inventory.rules]]
 class = "reconstruct"
 reason = "Main compiler stamp agrees with the primary 32-bit source compiler."
 roots = ["linux_ia32"]
