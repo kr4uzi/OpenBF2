@@ -21,7 +21,7 @@ from recon.stages import Stage
 from recon.state import Holder
 from recon.util import digest
 from support import RootCase, PACKAGE_ROOT, git, make_pe
-from test_review import small_elf, package_members
+from test_extraction_runner_evidence import small_elf, package_members
 import test_toolchains
 
 

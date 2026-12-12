@@ -989,6 +989,7 @@ def proof_runner(config, name, kit, *, work=None, checkout=False, readonly_sourc
                 setattr(result, stream, value.decode('utf-8', 'replace'))
         return result
 
+    unwinding = False
     try:
         if work is None:
             cache = config.root/'cache/work'; cache.mkdir(parents=True, exist_ok=True)
@@ -1013,12 +1014,16 @@ def proof_runner(config, name, kit, *, work=None, checkout=False, readonly_sourc
             arguments += ['--volume', str(config.root.resolve())+':/checkout:ro']
         arguments += ['--volume', str(work)+':/work:rw', '--workdir', '/work',
                       image_tag(config, name), 'busybox', 'sleep', '2147483647']
-        yield execute
+        try:
+            yield execute
+        except BaseException:
+            unwinding = True
+            raise
     finally:
         try:
             if started and spec.get('shutdown'):
-                # Cleanup cannot replace a preparation or tool failure.
-                unwinding = sys.exc_info()[0] is not None
+                # Preserve an escaping failure; a caught failure must be reported with shutdown.
+                caught_failure = failure
                 try:
                     result = invoke(spec['shutdown'], capture=True)
                     if result.returncode:
@@ -1026,10 +1031,12 @@ def proof_runner(config, name, kit, *, work=None, checkout=False, readonly_sourc
                 except ReconError as error:
                     cleanup_note(config, error, required=True)
                     if not unwinding:
+                        unwinding = True
+                        if caught_failure:
+                            raise ReconError(f'{caught_failure}; {error}') from error
                         raise
         finally:
             try:
-                unwinding = sys.exc_info()[0] is not None
                 if not remove_container(config, container):
                     error = ReconError('runner container removal failed; outputs cannot be read')
                     cleanup_note(config, error, required=True)

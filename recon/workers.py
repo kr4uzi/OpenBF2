@@ -1,0 +1,748 @@
+"""Command workers exchange bounded candidates with an engine-owned compare hook."""
+from contextlib import contextmanager
+import csv
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import select
+import shutil
+import signal
+import stat
+import string
+import subprocess
+import sys
+import time
+import tempfile
+import threading
+import uuid
+
+from .config import ReconError, positive_seconds
+from .lifetime import CommandInterrupted
+from .util import atomic_json
+
+MAX_CANDIDATE_BYTES = 1024 * 1024
+MAX_JOB_BYTES = 32 * 1024 * 1024
+MAX_LOG_BYTES = 8 * 1024 * 1024
+LOG_TRUNCATION_MARKER = b'\n[worker log truncated]\n'
+PIPE_DRAIN_SECONDS = .25
+MAX_FUNCTIONS = 1024
+MAX_ATTEMPTS = 100
+MAX_ENTRIES = 10000
+MAX_PATTERN_BYTES = 1024
+MODEL_KEYS = {'kind', 'argv', 'time_limit', 'enabled', 'efforts', 'model', 'effort',
+              'limit_pattern', 'protocol', 'endpoint', 'key'}
+TIER_KEYS = {'models', 'max_code_bytes', 'attempts', 'batch'}
+
+
+def plain(value, label):
+    if not isinstance(value, str) or not re.fullmatch(r'[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}', value):
+        raise ReconError(f'{label}: expected a plain identifier')
+    return value
+
+
+def validate(models, tiers, local):
+    if not isinstance(models, dict) or not isinstance(tiers, dict):
+        raise ReconError('models and tiers: expected tables')
+    for name, model in models.items():
+        key = 'models.'+plain(name, 'model name')
+        if not isinstance(model, dict) or set(model) - MODEL_KEYS:
+            raise ReconError(f'{key}: unknown keys or invalid model')
+        kind = model.get('kind')
+        if kind not in ('command', 'chat'):
+            raise ReconError(f'{key}.kind: expected command or chat')
+        if type(model.get('enabled')) is not bool:
+            raise ReconError(f'{key}.enabled: expected bool')
+        positive_seconds(model.get('time_limit'), key+'.time_limit')
+        pattern = model.get('limit_pattern', '')
+        if not isinstance(pattern, str) or len(pattern.encode()) > MAX_PATTERN_BYTES:
+            raise ReconError(f'{key}.limit_pattern: expected bounded regular expression')
+        try:
+            re.compile(pattern)
+        except re.error as error:
+            raise ReconError(f'{key}.limit_pattern: {error}') from error
+        if kind == 'command':
+            if set(model) & {'protocol', 'endpoint', 'key'}:
+                raise ReconError(f'{key}: chat keys on command model')
+            argv = model.get('argv')
+            if not isinstance(argv, list) or not argv or any(not isinstance(v, str) or '\0' in v for v in argv) or not argv[0]:
+                raise ReconError(f'{key}.argv: expected non-empty string list')
+            try:
+                for arg in argv:
+                    for _, field, spec, conversion in string.Formatter().parse(arg):
+                        if field is not None and (field not in ('job', 'prompt') or spec or conversion):
+                            raise ValueError('unknown placeholder')
+                    # Literal replacement tokens have no formatting syntax.
+            except ValueError as error:
+                raise ReconError(f'{key}.argv: unknown placeholder or malformed braces') from error
+            efforts = model.get('efforts')
+            if not isinstance(efforts, list) or not efforts or any(not isinstance(e, str) or not e for e in efforts) or len(set(efforts)) != len(efforts):
+                raise ReconError(f'{key}.efforts: expected unique allowed effort strings')
+        else:
+            if set(model) & {'argv', 'efforts', 'effort'}:
+                raise ReconError(f'{key}: command keys on chat model')
+            for field in ('protocol', 'endpoint', 'key'):
+                if not isinstance(model.get(field), str) or not model[field]:
+                    raise ReconError(f'{key}.{field}: required string')
+            plain(model['key'], key+'.key')
+        local_model = local.get('models', {}).get(name, {})
+        if 'model' in model and (model['model'] != local_model.get('model') or not isinstance(model['model'], str) or not model['model'].strip()):
+            raise ReconError(f'{key}.model: set a nonempty value in the local file only')
+        if 'effort' in model and (model['effort'] != local_model.get('effort') or model['effort'] not in model.get('efforts', [])):
+            raise ReconError(f'{key}.effort: local value must be in efforts')
+    previous = 0
+    unbounded = False
+    for name, tier in tiers.items():
+        key = 'tiers.'+plain(name, 'tier name')
+        if not isinstance(tier, dict) or set(tier) - TIER_KEYS:
+            raise ReconError(f'{key}: unknown keys or invalid tier')
+        names = tier.get('models')
+        if not isinstance(names, list) or not names or any(not isinstance(n, str) or n not in models or not models[n]['enabled'] for n in names) or len(set(names)) != len(names):
+            raise ReconError(f'{key}.models: expected existing enabled models')
+        for field, limit in (('attempts', MAX_ATTEMPTS), ('batch', MAX_FUNCTIONS)):
+            if type(tier.get(field)) is not int or not 1 <= tier[field] <= limit:
+                raise ReconError(f'{key}.{field}: expected integer in 1..{limit}')
+        if name == 'design':
+            if 'max_code_bytes' in tier:
+                raise ReconError(f'{key}: design has no size bound')
+            continue
+        bound = tier.get('max_code_bytes')
+        if bound is None:
+            if unbounded:
+                raise ReconError(f'{key}: only one unbounded size tier')
+            unbounded = True
+        elif type(bound) is not int or not previous < bound <= 0xffffffff or unbounded:
+            raise ReconError(f'{key}.max_code_bytes: bounds must ascend before the unbounded tier')
+        else:
+            previous = bound
+
+
+def tier_for(config, size):
+    if type(size) is not int or size < 0:
+        raise ReconError('function size: expected nonnegative integer')
+    for name, tier in config.data.get('tiers', {}).items():
+        if name != 'design' and size <= tier.get('max_code_bytes', 0xffffffff):
+            return name
+    raise ReconError('no size tier fits function')
+
+
+def resolved(config, name, job):
+    models = config.data.get('models', {})
+    if name not in models:
+        raise ReconError(f'models.{name}: unknown model')
+    model = models[name]
+    if not model['enabled']:
+        raise ReconError(f'models.{name}: disabled')
+    if model['kind'] == 'chat':
+        raise ReconError(f'models.{name}: chat adapter not built yet')
+    values = config.local.get('models', {}).get(name, {})
+    if not values.get('model'):
+        raise ReconError(f'models.{name}: missing local model value')
+    if values.get('effort') not in model['efforts']:
+        raise ReconError(f'models.{name}: missing or invalid local effort')
+    return [arg.format(job=str(job), prompt='Read TASK.md and follow its job protocol.').replace(
+        'MODEL', values['model']).replace('EFFORT', values['effort']) for arg in model['argv']]
+
+
+def check(config, name=None):
+    result = {}
+    for current in [name] if name else config.data.get('models', {}):
+        try:
+            argv = resolved(config, current, config.root/'state/jobs/CHECK')
+            executable = shutil.which(argv[0])
+            result[current] = dict(argv=argv, exists=executable is not None, executable=executable)
+        except ReconError as error:
+            result[current] = dict(error=str(error), exists=False)
+    return result
+
+
+def schedule_path(config):
+    return config.root/'state/workers.json'
+
+
+def scheduling(config):
+    path = schedule_path(config)
+    if not path.exists():
+        return {'pauses': {}, 'cursors': {}}
+    try:
+        return json.loads(path.read_text())
+    except (ValueError, OSError) as error:
+        raise ReconError(f'worker scheduling state: {error}') from error
+
+
+def worker_status(config):
+    data = scheduling(config)
+    return dict(models=check(config), tiers=config.data.get('tiers', {}), pauses=data['pauses'])
+
+
+def choose(config, tier):
+    settings = config.data.get('tiers', {}).get(tier)
+    if settings is None:
+        raise ReconError(f'tiers.{tier}: unknown tier')
+    data = scheduling(config)
+    names = settings['models']
+    cursor = data['cursors'].get(tier, 0)
+    for offset in range(len(names)):
+        index = (cursor + offset) % len(names)
+        name = names[index]
+        if data['pauses'].get(name, {}).get('until', 0) <= time.time():
+            data['cursors'][tier] = (index + 1) % len(names)
+            atomic_json(schedule_path(config), data)
+            return name
+    raise ReconError(f'tiers.{tier}: all models paused')
+
+
+def pause(config, name):
+    data = scheduling(config)
+    count = data['pauses'].get(name, {}).get('count', 0) + 1
+    wait = min(86400, 60 * 2 ** min(count-1, 11))
+    data['pauses'][name] = dict(count=count, until=time.time()+wait, seconds=wait)
+    atomic_json(schedule_path(config), data)
+
+
+def job_path(config, folder):
+    path = Path(folder)
+    if not path.is_absolute():
+        path = config.root/path
+    base = config.root/'state/jobs'
+    if path.parent != base or not re.fullmatch(r'[A-Za-z0-9_-]{1,128}', path.name):
+        raise ReconError('worker job: expected a direct folder under state/jobs')
+    for part in (config.root/'state', base, path):
+        if part.is_symlink():
+            raise ReconError('worker job: links are forbidden')
+    return path
+
+
+TRY_SCRIPT = r'''import os, pathlib, sys, time
+job = pathlib.Path(__file__).absolute().parent
+if len(sys.argv) != 4:
+    sys.exit('usage: try.sh FUNCTION ATTEMPT CANDIDATE')
+function, number, source = sys.argv[1:]
+import re
+if not re.fullmatch(r'[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}', function) or not number.isdecimal() or not 1 <= int(number) <= 100:
+    sys.exit('invalid function or attempt')
+source = pathlib.Path(source).absolute()
+try: source.relative_to(job)
+except ValueError: sys.exit('source escapes job')
+for part in (source, *source.parents):
+    if part == job.parent: break
+    if part.is_symlink(): sys.exit('links forbidden')
+if '..' in source.parts: sys.exit('source escapes job')
+folder = job/'try'/function/str(int(number))
+for path in (job/'try', folder.parent, folder):
+    if path.is_symlink(): sys.exit('links forbidden')
+folder.mkdir(parents=True, exist_ok=True)
+fd = os.open(source, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+import stat
+with os.fdopen(fd, 'rb') as stream:
+    info = os.fstat(stream.fileno())
+    if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1: sys.exit('regular candidate required')
+    data = stream.read(1024*1024+1)
+if len(data) > 1024*1024: sys.exit('candidate too large')
+target = folder/'candidate.cpp'
+fd = os.open(target, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+with os.fdopen(fd, 'wb') as stream: stream.write(data)
+result = folder/'result.txt'
+deadline = time.monotonic()+86400
+while not result.exists():
+    if time.monotonic() > deadline: sys.exit('result wait expired')
+    time.sleep(.05)
+fd = os.open(result, os.O_RDONLY | os.O_NOFOLLOW)
+with os.fdopen(fd, 'r') as stream: print(stream.read(1024*1024))
+'''
+
+
+def create_job(config, tier, functions, *, identifier=None, trial=False):
+    settings = config.data.get('tiers', {}).get(tier)
+    if settings is None:
+        raise ReconError(f'tiers.{tier}: unknown tier')
+    if not functions or len(functions) > settings['batch'] or len(set(functions)) != len(functions):
+        raise ReconError('worker job: functions must fit tier batch and be unique')
+    for function in functions:
+        plain(function, 'function')
+    folder = job_path(config, config.root/'state/jobs'/(identifier or uuid.uuid4().hex))
+    folder.mkdir(parents=True)
+    (folder/'try').mkdir()
+    for function in functions:
+        packet = folder/'packet'/function
+        packet.mkdir(parents=True)
+        (packet/'placeholder.md').write_text('Function packet is not built yet.\n')
+    (folder/'TASK.md').write_text(
+        'Return function bodies only, C++98 or C89. No assembler, pragmas, attributes or compiler conditionals.\n'
+        'Header changes are requests, never edits. Only platform or dedicated-server behaviour may use conditionals.\n'
+        'Write only try/FUNCTION/N/candidate.cpp and answer.md. The engine alone compares.\n'
+        'Use ./try.sh FUNCTION N SOURCE to write a candidate, wait for result.txt, and print it.\n'
+        f'Tier: {tier}. Attempts per function: {settings["attempts"]}. Functions: {", ".join(functions)}.\n'
+        'Read each result; repeat within the limit. Return the best attempt and its reported percentage in answer.md.\n')
+    script = folder/'try.sh'
+    script.write_text('#!'+sys.executable+'\n'+TRY_SCRIPT)
+    script.chmod(0o700)
+    protected = {}
+    for file in folder.rglob('*'):
+        if file.is_file():
+            protected[file.relative_to(folder).as_posix()] = hashlib.sha256(file.read_bytes()).hexdigest()
+    atomic_json(folder/'job.json', dict(tier=tier, functions=list(functions), protected=protected,
+        status='pending', runs=[], results={}, trial=trial))
+    return folder
+
+
+def bounded_read(path, limit):
+    try:
+        fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+        with os.fdopen(fd, 'rb') as stream:
+            info = os.fstat(stream.fileno())
+            if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
+                raise ReconError(f'worker path: expected unlinked regular file: {path.name}')
+            value = stream.read(limit+1)
+            if len(value) > limit:
+                raise ReconError(f'worker path: size limit exceeded: {path.name}')
+            return value
+    except OSError as error:
+        raise ReconError(f'worker path {path.name}: {error}') from error
+
+
+@contextmanager
+def job_directory(folder, directory):
+    """Hold each directory without following worker-controlled links."""
+    parts = directory.relative_to(folder).parts
+    if '..' in parts:
+        raise ReconError('worker path escapes job')
+    fd = None
+    try:
+        fd = os.open(folder, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+        for part in parts:
+            child = os.open(part, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=fd)
+            os.close(fd)
+            fd = child
+        yield fd
+    except OSError as error:
+        raise ReconError(f'worker path: unsafe directory: {error}') from error
+    finally:
+        if fd is not None:
+            os.close(fd)
+
+
+def job_read(folder, path, limit):
+    with job_directory(folder, path.parent) as directory:
+        try:
+            fd = os.open(path.name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=directory)
+            with os.fdopen(fd, 'rb') as stream:
+                info = os.fstat(stream.fileno())
+                if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
+                    raise ReconError('worker path: expected regular file without hard links')
+                data = stream.read(limit+1)
+                if len(data) > limit:
+                    raise ReconError('worker path: size limit exceeded')
+                return data
+        except OSError as error:
+            raise ReconError(f'worker path: {path.name}: {error}') from error
+
+
+def publish_result(folder, path, verdict):
+    with job_directory(folder, path.parent) as directory:
+        temporary = '.result-'+uuid.uuid4().hex
+        try:
+            fd = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600, dir_fd=directory)
+            with os.fdopen(fd, 'wb') as stream:
+                stream.write(verdict.encode())
+                stream.flush()
+                os.fsync(stream.fileno())
+            # Publish complete bytes atomically, refusing a worker-created result.
+            os.link(temporary, path.name, src_dir_fd=directory, dst_dir_fd=directory, follow_symlinks=False)
+            os.fsync(directory)
+        except OSError as error:
+            raise ReconError(f'worker path: cannot publish result: {error}') from error
+        finally:
+            try:
+                os.unlink(temporary, dir_fd=directory)
+            except FileNotFoundError:
+                pass
+
+
+def recover_results(folder, metadata):
+    for key, result in metadata['results'].items():
+        directory = folder/'try'/key
+        content = job_read(folder, directory/'candidate.cpp', MAX_CANDIDATE_BYTES)
+        if hashlib.sha256(content).hexdigest() != result['sha256']:
+            raise ReconError('worker changed an evaluated candidate')
+        path = directory/'result.txt'
+        if not path.exists():
+            publish_result(folder, path, result['verdict'])
+
+
+def read_job(folder):
+    try:
+        data = json.loads(bounded_read(folder/'job.json', MAX_JOB_BYTES))
+        if (not isinstance(data, dict) or set(data) - {'tier', 'functions', 'protected', 'status', 'runs', 'results', 'trial'} or
+                not {'tier', 'functions', 'protected', 'status', 'runs', 'results'} <= set(data) or
+                type(data.get('trial', False)) is not bool or
+                not isinstance(data['functions'], list) or not data['functions'] or
+                len(data['functions']) > MAX_FUNCTIONS or len(set(data['functions'])) != len(data['functions']) or
+                not isinstance(data['protected'], dict) or not isinstance(data['results'], dict) or
+                not isinstance(data['runs'], list)):
+            raise ValueError('invalid manifest fields')
+        for function in data['functions']:
+            plain(function, 'job function')
+        plain(data['tier'], 'job tier')
+        for relative, fingerprint in data['protected'].items():
+            parts = Path(relative).parts
+            if (not parts or Path(relative).is_absolute() or '..' in parts or
+                    relative not in ('TASK.md', 'try.sh') and
+                    not (len(parts) == 3 and parts[0] == 'packet' and parts[1] in data['functions'] and parts[2] == 'placeholder.md') or
+                    not isinstance(fingerprint, str) or not re.fullmatch('[0-9a-f]{64}', fingerprint)):
+                raise ValueError('invalid protected path or hash')
+        expected = {'TASK.md', 'try.sh'} | {'packet/'+f+'/placeholder.md' for f in data['functions']}
+        if set(data['protected']) != expected:
+            raise ValueError('incomplete protected paths')
+        for key, result in data['results'].items():
+            function, number = key.split('/')
+            if (function not in data['functions'] or number not in {str(n) for n in range(1, MAX_ATTEMPTS+1)} or
+                    set(result) != {'sha256', 'verdict'} or not re.fullmatch('[0-9a-f]{64}', result['sha256']) or
+                    not isinstance(result['verdict'], str)):
+                raise ValueError('invalid result')
+        return data
+    except (ValueError, TypeError, KeyError, AttributeError) as error:
+        raise ReconError('worker job: invalid manifest') from error
+
+
+def compare_snapshot(compare, function, content):
+    # The hook sees a stable engine-owned copy, outside the worker's writable job.
+    with tempfile.TemporaryDirectory(prefix='recon-compare-') as temporary:
+        candidate = Path(temporary)/'candidate.cpp'
+        candidate.write_bytes(content)
+        return compare(function, candidate)
+
+
+class CommandLog:
+    """Drain output independently of comparison, keeping a bounded job log."""
+
+    def __init__(self, folder):
+        fd = os.open(folder/'log.txt', os.O_WRONLY | os.O_CREAT | os.O_APPEND | os.O_NOFOLLOW, 0o600)
+        self.log = os.fdopen(fd, 'ab', buffering=0)
+        self.size = self.log.seek(0, os.SEEK_END)
+        self.kept = bytearray()
+        self.truncated = False
+        self.error = None
+        self.stop = threading.Event()
+        self.thread = None
+
+    def start(self, pipe):
+        self.thread = threading.Thread(target=self.drain, args=(pipe,), daemon=True)
+        self.thread.start()
+
+    def drain(self, pipe):
+        try:
+            fd = pipe.fileno()
+            os.set_blocking(fd, False)
+            deadline = None
+            while True:
+                # Even a descendant outside the group cannot hold shutdown open.
+                if self.stop.is_set() and deadline is None:
+                    deadline = time.monotonic() + PIPE_DRAIN_SECONDS
+                if deadline is not None and time.monotonic() >= deadline:
+                    break
+                if not select.select([fd], [], [], .02)[0]:
+                    continue
+                try:
+                    data = os.read(fd, 65536)
+                except BlockingIOError:
+                    continue
+                if not data:
+                    break
+                kept = data[:max(0, MAX_LOG_BYTES-self.size)]
+                self.log.write(kept)
+                self.kept.extend(kept)
+                self.size += len(kept)
+                if len(data) > len(kept):
+                    self.truncated = True
+                    if self.size == MAX_LOG_BYTES:
+                        self.log.write(LOG_TRUNCATION_MARKER)
+                        self.size += len(LOG_TRUNCATION_MARKER)
+        except BaseException as error:
+            self.error = error
+        finally:
+            pipe.close()
+
+    def finish(self):
+        self.stop.set()
+        if self.thread is not None:
+            self.thread.join()
+        self.log.close()
+
+
+def inspect_job(folder, metadata, attempts):
+    """Reject unexpected paths before reading any worker-owned bytes."""
+    total = entries = 0
+    candidates = []
+    protected = metadata['protected']
+    functions = set(metadata['functions'])
+    for directory, dirs, files in os.walk(folder, followlinks=False):
+        for name in dirs + files:
+            path = Path(directory)/name
+            relative = path.relative_to(folder).as_posix()
+            info = path.lstat()
+            entries += 1
+            if entries > MAX_ENTRIES or stat.S_ISLNK(info.st_mode):
+                raise ReconError('worker path: link or entry limit violation')
+            parts = path.relative_to(folder).parts
+            if stat.S_ISDIR(info.st_mode):
+                allowed = relative in ('packet', 'try') or relative.startswith('packet/') and any(k.startswith(relative+'/') for k in protected)
+                allowed |= parts[0] == 'try' and len(parts) in (2, 3) and parts[1] in functions and (len(parts) == 2 or parts[2] in {str(n) for n in range(1, attempts+1)})
+                if not allowed:
+                    raise ReconError(f'worker path outside protocol: {relative}')
+                continue
+            if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
+                raise ReconError(f'worker path: regular file required: {relative}')
+            total += info.st_size
+            if total > MAX_JOB_BYTES:
+                raise ReconError('worker job: total size limit exceeded')
+            if relative in protected:
+                value = job_read(folder, path, MAX_CANDIDATE_BYTES)
+                if hashlib.sha256(value).hexdigest() != protected[relative]:
+                    raise ReconError(f'worker changed protected packet: {relative}')
+            elif relative in ('job.json', 'log.txt', 'answer.md'):
+                if info.st_size > ({'log.txt': MAX_LOG_BYTES + len(LOG_TRUNCATION_MARKER), 'job.json': MAX_JOB_BYTES}.get(relative, MAX_CANDIDATE_BYTES)):
+                    raise ReconError(f'worker path: size limit exceeded: {relative}')
+            elif len(parts) == 4 and parts[0] == 'try' and parts[1] in functions and parts[2] in {str(n) for n in range(1, attempts+1)} and parts[3] in ('candidate.cpp', 'result.txt'):
+                if info.st_size > MAX_CANDIDATE_BYTES:
+                    raise ReconError(f'worker path: candidate/result size limit: {relative}')
+                if parts[3] == 'result.txt' and '/'.join(parts[1:3]) not in metadata['results']:
+                    raise ReconError('worker supplied its own result')
+                if parts[3] == 'candidate.cpp':
+                    candidates.append((parts[1], int(parts[2]), path))
+            else:
+                raise ReconError(f'worker path outside try/: {relative}')
+    for key, result in metadata['results'].items():
+        result_path = folder/'try'/key/'result.txt'
+        if job_read(folder, result_path, MAX_CANDIDATE_BYTES).decode() != result['verdict']:
+            raise ReconError('worker changed engine result')
+    for relative in protected:
+        if not (folder/relative).is_file():
+            raise ReconError(f'worker removed protected packet: {relative}')
+    return sorted(candidates)
+
+
+def end_group(proc):
+    try:
+        os.killpg(proc.pid, signal.SIGTERM)
+    except PermissionError:
+        # Some hosts deny signalling a group while its last process is exiting.
+        # Reap that process; a still-live leader remains a cleanup failure.
+        proc.wait(timeout=.15)
+    except ProcessLookupError:
+        pass
+    try:
+        proc.wait(timeout=.15)
+    except subprocess.TimeoutExpired:
+        pass
+    # The leader may have exited while its children remain.
+    try:
+        os.killpg(proc.pid, signal.SIGKILL)
+    except PermissionError:
+        # Some hosts deny signalling a group while its last process is exiting.
+        # Reap that process; a still-live leader remains a cleanup failure.
+        proc.wait(timeout=.15)
+    except ProcessLookupError:
+        pass
+    proc.wait()
+
+
+def append_attempt(config, function, tier, model, attempts, verdict, seconds, *, trial=False):
+    path = config.root/'state/attempts.csv'
+    columns = ('time', 'function', 'tier', 'model', 'attempts', 'verdict', 'seconds', 'trial')
+    if path.exists():
+        with path.open(encoding='utf-8', newline='') as source:
+            reader = csv.reader(source)
+            if next(reader, None) == list(columns[:-1]):
+                # Preserve earlier rows, including quoted multiline verdicts.
+                temporary = None
+                try:
+                    with tempfile.NamedTemporaryFile(mode='w', encoding='utf-8', newline='',
+                                                     dir=path.parent, delete=False) as upgraded:
+                        temporary = Path(upgraded.name)
+                        writer = csv.writer(upgraded, lineterminator='\n')
+                        writer.writerow(columns)
+                        for row in reader:
+                            writer.writerow((*row, 'false'))
+                        upgraded.flush()
+                        os.fsync(upgraded.fileno())
+                    os.replace(temporary, path)
+                finally:
+                    if temporary is not None:
+                        temporary.unlink(missing_ok=True)
+    with path.open('a', encoding='utf-8', newline='') as stream:
+        writer = csv.writer(stream, lineterminator='\n')
+        if stream.tell() == 0:
+            writer.writerow(columns)
+        writer.writerow((time.time(), function, tier, model, attempts, verdict, round(seconds, 6), str(trial).lower()))
+        stream.flush()
+        os.fsync(stream.fileno())
+
+
+def _run(config, tier, model, folder, compare=None):
+    """Run one job. The hook returns verdict text and never accepts worker claims."""
+    folder = job_path(config, folder)
+    if tier not in config.data.get('tiers', {}) or model not in config.data['tiers'][tier]['models']:
+        raise ReconError('worker run: model is not enabled in tier')
+    if scheduling(config)['pauses'].get(model, {}).get('until', 0) > time.time():
+        raise ReconError(f'models.{model}: paused')
+    argv = resolved(config, model, folder)
+    if not shutil.which(argv[0]):
+        raise ReconError(f'models.{model}: command does not exist: {argv[0]}')
+    metadata = read_job(folder)
+    if metadata['tier'] != tier:
+        raise ReconError('worker run: job tier differs')
+    attempts = config.data['tiers'][tier]['attempts']
+    if len(metadata['functions']) > config.data['tiers'][tier]['batch']:
+        raise ReconError('worker run: job exceeds batch')
+    recover_results(folder, metadata)
+    inspect_job(folder, metadata, attempts)
+    metadata['status'] = 'running'
+    record = dict(model=model, started=time.time(), status='running', exit_status=None, seconds=0,
+                  limit_message='', log_truncated=False)
+    metadata['runs'].append(record)
+    atomic_json(folder/'job.json', metadata)
+    started = time.monotonic()
+    proc = None
+    group_ended = False
+    capture = None
+    state = 'failed'
+    compared = set()
+    failure = None
+    try:
+        capture = CommandLog(folder)
+        proc = subprocess.Popen(argv, cwd=folder, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                                stderr=subprocess.STDOUT, start_new_session=True)
+        capture.start(proc.stdout)
+        try:
+            while True:
+                if capture.error is not None:
+                    raise ReconError(f'worker log: {capture.error}')
+                finished = proc.poll() is not None
+                if finished:
+                    end_group(proc)
+                    group_ended = True
+                candidates = inspect_job(folder, metadata, attempts)
+                # Engine metadata and results cannot be changed by a worker.
+                if json.loads(bounded_read(folder/'job.json', MAX_JOB_BYTES)) != metadata:
+                    raise ReconError('worker changed engine job metadata')
+                for function, number, candidate in candidates:
+                    key = f'{function}/{number}'
+                    content = job_read(folder, candidate, MAX_CANDIDATE_BYTES)
+                    fingerprint = hashlib.sha256(content).hexdigest()
+                    previous = metadata['results'].get(key)
+                    if previous:
+                        if fingerprint != previous['sha256'] or job_read(folder, candidate.parent/'result.txt', MAX_CANDIDATE_BYTES).decode() != previous['verdict']:
+                            raise ReconError('worker changed an evaluated candidate or engine result')
+                        continue
+                    if (candidate.parent/'result.txt').exists():
+                        raise ReconError('worker supplied its own result')
+                    if number != 1 + sum(k.startswith(function+'/') for k in metadata['results']):
+                        raise ReconError('worker attempts must be sequential')
+                    verdict = compare_snapshot(compare, function, content) if compare else 'not built yet: compare hook is unavailable\n'
+                    if not isinstance(verdict, str) or len(verdict.encode()) > MAX_CANDIDATE_BYTES:
+                        raise ReconError('compare hook: expected bounded verdict text')
+                    # Recheck after the hook, before publishing its result.
+                    if job_read(folder, candidate, MAX_CANDIDATE_BYTES) != content:
+                        raise ReconError('worker changed candidate during comparison')
+                    metadata['results'][key] = dict(sha256=fingerprint, verdict=verdict)
+                    atomic_json(folder/'job.json', metadata)
+                    append_attempt(config, function, tier, model, number, verdict, time.monotonic()-started,
+                                   trial=metadata.get('trial', False))
+                    compared.add(function)
+                    publish_result(folder, candidate.parent/'result.txt', verdict)
+                if finished:
+                    state = 'completed' if proc.returncode == 0 else 'failed'
+                    break
+                if time.monotonic()-started >= config.data['models'][model]['time_limit']:
+                    state = 'timeout'
+                    break
+                time.sleep(.02)
+        finally:
+            if not group_ended:
+                end_group(proc)
+                group_ended = True
+    except (KeyboardInterrupt, CommandInterrupted):
+        state = 'interrupted'
+        raise
+    except BaseException as error:
+        failure = error
+        raise
+    finally:
+        if proc is not None and not group_ended:
+            end_group(proc)
+        if capture is not None:
+            capture.finish()
+            record['log_truncated'] = capture.truncated
+            if capture.error is not None and failure is None:
+                failure = ReconError(f'worker log: {capture.error}')
+                state = 'failed'
+        record.update(status=state, exit_status=proc.returncode if proc else None,
+                      seconds=round(time.monotonic()-started, 6))
+        if record['exit_status'] is not None and record['exit_status'] < 0:
+            record['signal'] = signal.Signals(-record['exit_status']).name
+        if failure:
+            record['error'] = str(failure)
+        if capture is not None:
+            log_data = capture.kept.decode(errors='replace')
+            pattern = config.data['models'][model].get('limit_pattern', '')
+            match = re.search(pattern, log_data) if pattern else None
+            if match:
+                record['limit_message'] = match.group(0)
+                record['status'] = 'limited'
+                pause(config, model)
+        metadata['status'] = record['status']
+        atomic_json(folder/'job.json', metadata)
+        for function in metadata['functions']:
+            if function not in compared:
+                append_attempt(config, function, tier, model, 0, record['status'], record['seconds'],
+                               trial=metadata.get('trial', False))
+    if capture is not None and capture.error is not None:
+        raise ReconError(f'worker log: {capture.error}')
+    return record
+
+
+def run(config, tier, model, folder, compare=None, *, trial=False):
+    from .state import State, Holder
+    folder = job_path(config, folder)
+    metadata = read_job(folder)
+    trial = trial or metadata.get('trial', False)
+    if trial and not metadata.get('trial', False):
+        if metadata['runs']:
+            raise ReconError('worker trial: cannot convert an already-run job; create a new job')
+    state = State(config.root)
+    owner = Holder(config.root)
+    leased = None
+    try:
+        state.recover()
+        state.enqueue('worker', folder.name, tier=tier, payload={'folder': folder.name}, trial=trial)
+        leased = state.lease(owner.id, 86400, kind='worker', key=folder.name)
+        if leased is None:
+            raise ReconError('worker job: already leased, completed or parked')
+        if trial and not metadata.get('trial', False):
+            metadata['trial'] = True
+            atomic_json(folder/'job.json', metadata)
+        result = _run(config, tier, model, folder, compare)
+        if result['status'] == 'limited':
+            state.unlease(leased)
+        else:
+            state.accept(leased, {'ok': result['status'] == 'completed', 'reason': result['status']},
+                         config.data['run']['max_attempts'], trial=trial)
+        return result
+    finally:
+        if leased:
+            state.unlease(leased)
+        owner.close()
+        state.close()
+
+
+def dispatch(config, tier, functions, compare=None, *, folder=None, trial=False):
+    """Select in tier order, retrying a limited model's job on the next model."""
+    folder = folder or create_job(config, tier, functions, trial=trial)
+    for _ in config.data['tiers'][tier]['models']:
+        model = choose(config, tier)
+        record = run(config, tier, model, folder, compare, trial=trial)
+        if record['status'] != 'limited':
+            return folder, record
+    return folder, record

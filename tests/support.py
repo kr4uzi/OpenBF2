@@ -37,8 +37,8 @@ gates = "{gates}"
 workers = {workers}
 lease_seconds = 1
 max_attempts = {attempts}
-executor = "fake"
 [testing]
+executor = "fake"
 enabled = true
 jobs = {jobs}
 sleep = {sleep}

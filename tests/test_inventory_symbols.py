@@ -121,7 +121,7 @@ class InventoryTests(RootCase):
         self.assertEqual(len(json.loads((self.root/'state/inventory.json').read_text())['problems']), 2)
 
     def test_program_missing_or_wrong_class_is_failure(self):
-        c = self.config(programs={'p': dict(root='linux_ia32', file='p')})
+        c = self.config(programs={'p': dict(root='linux_ia32', file='p', step=1)})
         with self.assertRaisesRegex(ReconError, 'programs.p: absent'):
             inv.inventory(c)
         self.write('linux_ia32', 'p', elf_image())
@@ -129,12 +129,16 @@ class InventoryTests(RootCase):
             inv.inventory(c)
         for cls in ('reconstruct', 'calibration'):
             c.data['inventory']['rules'] = [rule(cls)]
+            c.data['programs']['p'] = dict(root='linux_ia32', file='p', **({'step': 1} if cls == 'reconstruct' else {}))
             self.assertEqual(inv.inventory(c)['problems'], [])
 
-    def test_unconfigured_reconstruct_is_information(self):
+    def test_unconfigured_reconstruct_fails_stage(self):
         c = self.config([rule()])
         self.write('linux_ia32', 'p', elf_image())
-        self.assertEqual(inv.inventory(c)['unconfigured_reconstruct'], ['linux_ia32/p'])
+        with self.assertRaises(inv.InventoryError) as caught:
+            inv.inventory(c)
+        self.assertEqual(caught.exception.report['unconfigured_reconstruct'], ['linux_ia32/p'])
+        self.assertIn('unconfigured_reconstruct', caught.exception.report['problems'][0])
 
     def test_deterministic_sorted_rows_evidence_kind_and_resource_markers(self):
         c = self.config()
@@ -299,7 +303,7 @@ class SymbolTests(RootCase):
         self.assertEqual(report['function_symbols_total'], 8)
         self.assertEqual(report['functions_with_unit'], 5)
         self.assertEqual(report['functions_without_unit'], 3)
-        self.assertEqual([(o['first'], o['second']) for o in report['overlaps']], [
+        self.assertEqual([(rows[o['first_row']]['name'], rows[o['second_row']]['name']) for o in report['overlaps']], [
             ('alias', 'zlocal'), ('second', 'overlap'), ('global', 'unscoped'), ('global', 'weak'), ('unscoped', 'weak')])
         self.assertEqual(report['gap_totals'], {'padding': dict(count=2, bytes=4), 'unexplained': dict(count=1, bytes=2)})
         self.assertEqual(report['unique_code_bytes'], 6)
@@ -366,8 +370,8 @@ class StageTests(RootCase):
     write = InventoryTests.write
 
     def test_stage_order_resume_inputs_and_missing_outputs(self):
-        c = self.config([rule()], programs={'p': dict(root='linux_ia32', file='p')})
-        c.data['run']['executor'] = ''
+        c = self.config([rule()], programs={'p': dict(root='linux_ia32', file='p', step=1)})
+        c.data['testing']['executor'] = ''
         self.write('linux_ia32', 'p', elf_image())
         inv.inventory(c, update=True)
         stages = registered(c)
@@ -395,9 +399,10 @@ class StageTests(RootCase):
         output = run()
         self.assertIn('inventory: done', output); self.assertIn('symbols: skipped', output)
         self.write('windows', 'new.dll', pe_image())
+        c.data['programs']['new'] = dict(root='windows', file='new.dll', step=2)
         inv.inventory(c, update=True)
         output = run()
-        self.assertIn('inventory: done', output); self.assertIn('symbols: skipped', output)
+        self.assertIn('inventory: done', output); self.assertIn('symbols: done', output)
 
     def test_symbol_publication_skips_pe_and_elf_without_tables(self):
         c = self.config([rule()], programs={name: dict(root='linux_ia32', file=name) for name in ('elf', 'pe', 'stripped')})
@@ -421,6 +426,7 @@ linux_ia32="originals"
 [programs.p]
 root="linux_ia32"
 file="p"
+step=1
 [[inventory.rules]]
 class="reconstruct"
 reason="Declared source evidence."

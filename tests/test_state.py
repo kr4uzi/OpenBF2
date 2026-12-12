@@ -81,3 +81,15 @@ class StateTests(RootCase):
         definition=json.loads(path.read_text());definition['dependencies']=[['x','b']]
         atomic_json(path,definition)
         with self.assertRaisesRegex(ReconError,'cycle'):s.rebuild()
+
+    def test_trial_mode_cannot_change_for_queued_job_or_acceptance(self):
+        s = self.state()
+        s.enqueue('worker', 'trial', trial=True)
+        with self.assertRaisesRegex(ReconError, 'trial mode changed'):
+            s.enqueue('worker', 'trial')
+        job = s.lease(self.holder(), 10)
+        with self.assertRaisesRegex(ReconError, 'trial mode changed'):
+            s.accept(job, {'ok': True})
+        self.assertFalse((self.root/'results').exists())
+        self.assertTrue(s.accept(job, {'ok': True}, trial=True))
+        self.assertFalse((self.root/'results').exists())

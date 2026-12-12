@@ -30,12 +30,28 @@ def registered(config, test_mode=False):
     def originals(c):
         if not c.data.get('programs'):
             raise ReconError('programs: no programs configured for identify')
-        return {'programs': c.data['programs'],
+        from .identify import LOGIC_VERSION
+        return {'logic_version': LOGIC_VERSION, 'programs': c.data['programs'], 'program_order': c.program_order(),
                 'files': {name: file_hash(c.original(name)) for name in sorted(c.data['programs'])}}
 
+    def identifiable(c):
+        from .inventory import read_binary
+        import struct
+        for name in c.program_order():
+            data = read_binary(c.original(name))
+            if data and (data.startswith(b'\x7fELF') or
+                    (len(data) >= 64 and data.startswith(b'PE\0\0', struct.unpack_from('<I', data, 60)[0]))):
+                yield name
+
     def identify_all(c, state):
-        for name in sorted(c.data['programs']):
-            identify_program(c, name)
+        supported = set(identifiable(c))
+        for name in c.program_order():
+            if name in supported:
+                identify_program(c, name)
+            else:
+                from .output import status
+                import sys
+                status(f'{name}: skipped identify (no reader)', file=sys.stderr)
         return 'original identities written to targets/'
 
     def missing(name, explanation):
@@ -67,8 +83,8 @@ def registered(config, test_mode=False):
 
     return [Stage('reference', index_inputs, build_index, gate=True),
             Stage('identify', originals, identify_all,
-                  outputs_exist=lambda c: all((c.root / 'targets' / n / 'identify.json').is_file() for n in c.data.get('programs', {})),
-                  outputs=lambda c: [f'targets/{n}/identify.json' for n in sorted(c.data.get('programs', {}))]),
+                  outputs_exist=lambda c: all((c.root / 'targets' / n / 'identify.json').is_file() for n in identifiable(c)),
+                  outputs=lambda c: [f'targets/{n}/identify.json' for n in identifiable(c)]),
             Stage('inventory', inventory.inputs, inventory.inventory,
                   outputs_exist=lambda c: all((c.root/p).is_file() for p in inventory.outputs(c)), outputs=inventory.outputs),
             Stage('symbols', symbols.inputs, symbols.symbols, outputs_exist=symbols.outputs_exist, outputs=symbols.outputs),

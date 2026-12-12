@@ -20,7 +20,7 @@ from recon.identify import ELFFile
 from recon.lifetime import CommandInterrupted, command_signals
 from recon.packages import unpack_deb, validate_symlinks
 from support import RootCase, PACKAGE_ROOT
-from test_review import small_elf
+from test_extraction_runner_evidence import small_elf
 import test_toolchains
 from test_toolchains import archive
 

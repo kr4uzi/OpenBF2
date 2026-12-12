@@ -38,10 +38,10 @@ class Runner:
             pass
 
     def run(self):
-        executor = self.config.data['run']['executor']
+        executor = self.config.data.get('testing', {}).get('executor', '')
         if self.test_mode:
             if executor != 'fake' or self.config.data.get('testing', {}).get('enabled') is not True:
-                raise ReconError('--test-mode requires run.executor="fake" and testing.enabled=true')
+                raise ReconError('--test-mode requires testing.executor="fake" and testing.enabled=true')
         elif executor == 'fake':
             raise ReconError('fake executor requires explicit run --test-mode and testing.enabled=true')
         previous = {sig: signal.signal(sig, self.interrupted) for sig in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP)}
@@ -192,7 +192,7 @@ class Runner:
             pass
 
     def launch(self, job):
-        request = {'executor': self.config.data['run']['executor'], 'test_mode': self.test_mode,
+        request = {'executor': self.config.data.get('testing', {}).get('executor', ''), 'test_mode': self.test_mode,
                    'lifetime_fd': self.lifetime[0],
                    'settings': self.config.data.get('testing', {}),
                    'job': dict(job, root=str(self.config.root), payload=json.loads(job['payload']))}

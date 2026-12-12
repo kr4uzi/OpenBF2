@@ -155,10 +155,11 @@ class State:
         self.db.execute('UPDATE stages SET state=?,finished=?,detail=? WHERE name=?',
                         (state, time.time(), detail, name))
 
-    def enqueue(self, kind, key, *, tier=0, priority=0, payload=None, dependencies=()):
+    def enqueue(self, kind, key, *, tier=0, priority=0, payload=None, dependencies=(), trial=False):
         if not isinstance(kind, str) or not kind or not isinstance(key, str) or not key:
             raise ReconError('job: kind and key must be nonempty strings')
-        if type(tier) is not int or tier < 0 or type(priority) is not int:
+        valid_tier = (type(tier) is int and tier >= 0) or (isinstance(tier, str) and 0 < len(tier) <= 128 and all(c.isalnum() or c in '_.-' for c in tier))
+        if not valid_tier or type(priority) is not int:
             raise ReconError(f'job {kind}/{key}: invalid tier or priority')
         dependency_ids = []
         for dep in dependencies:
@@ -171,10 +172,18 @@ class State:
         definition = {'kind': kind, 'key': key, 'tier': tier, 'priority': priority,
                       'payload': payload or {}, 'dependencies': sorted([list(d) for d in dependencies])}
         path = self.root / 'results' / 'queue' / (digest([kind, key]) + '.json')
+        existing = self.db.execute('SELECT payload FROM jobs WHERE kind=? AND key=?', (kind, key)).fetchone()
+        if existing and bool(json.loads(existing['payload']).get('trial', False)) != trial:
+            raise ReconError(f'job {kind}/{key}: trial mode changed; use a new key')
+        if trial and path.exists():
+            raise ReconError(f'job {kind}/{key}: trial has a versioned definition; use a new key')
         if path.exists() and json.loads(path.read_text()) != definition:
             raise ReconError(f'job {kind}/{key}: definition changed; use a new key')
-        from .journal import generated_json
-        generated_json(self.root, path.relative_to(self.root).as_posix(), definition)
+        if trial:
+            definition['payload'] = dict(definition['payload'], trial=True)
+        else:
+            from .journal import generated_json
+            generated_json(self.root, path.relative_to(self.root).as_posix(), definition)
         with self.transaction():
             job = self._insert(definition)
             for dependency in dependency_ids:
@@ -222,11 +231,11 @@ class State:
                 self.db.execute("UPDATE jobs SET state='todo',holder=NULL,expiry=NULL,token=NULL WHERE id=?", (job,))
         return len(ids)
 
-    def lease(self, holder, seconds):
+    def lease(self, holder, seconds, *, kind=None, key=None):
         with self.transaction():
-            row = self.db.execute("SELECT * FROM jobs j WHERE state='todo' AND NOT EXISTS ("
+            row = self.db.execute("SELECT * FROM jobs j WHERE (? IS NULL OR kind=?) AND (? IS NULL OR key=?) AND state='todo' AND NOT EXISTS ("
                                   "SELECT 1 FROM dependencies d JOIN jobs p ON p.id=d.dependency "
-                                  "WHERE d.job=j.id AND p.state!='done') ORDER BY priority DESC,id LIMIT 1").fetchone()
+                                  "WHERE d.job=j.id AND p.state!='done') ORDER BY priority DESC,id LIMIT 1", (kind, kind, key, key)).fetchone()
             if row is None:
                 return None
             token = uuid.uuid4().hex
@@ -245,13 +254,17 @@ class State:
         self.db.execute("UPDATE jobs SET state='todo',holder=NULL,expiry=NULL,token=NULL "
                         "WHERE state='leased' AND holder=?", (holder,))
 
-    def accept(self, job, result, max_attempts=3):
+    def accept(self, job, result, max_attempts=3, *, trial=False):
         # The coordinator owns run_lock. Git/ownership validation occurs outside
         # the write transaction; the lease is checked again before publication.
         row = self.db.execute("SELECT * FROM jobs WHERE id=? AND state='leased' AND token=? AND holder=?",
                               (job['id'], job['token'], job['holder'])).fetchone()
         if row is None:
             return False
+        if bool(json.loads(row['payload']).get('trial', False)) != trial:
+            raise ReconError('job: trial mode changed during acceptance')
+        if trial:
+            result = dict(result, trial=True)
         success = result.get('ok') is True
         failures = row['attempts'] + int(not success)
         state = 'done' if success else ('parked' if failures >= max_attempts else 'todo')
@@ -259,14 +272,17 @@ class State:
         receipt = {'kind': job['kind'], 'key': job['key'], 'tier': job['tier'],
                    'number': number, 'token': job['token'], 'result': result,
                    'cost': result.get('cost', {}), 'state': state, 'finished': time.time()}
-        from .journal import prepare_generated
-        publish = prepare_generated(self.root, 'results/attempts/' + job['token'] + '.json', dumps(receipt).encode())
+        publish = None
+        if not trial:
+            from .journal import prepare_generated
+            publish = prepare_generated(self.root, 'results/attempts/' + job['token'] + '.json', dumps(receipt).encode())
         with self.transaction():
             row = self.db.execute("SELECT id FROM jobs WHERE id=? AND state='leased' AND token=? AND holder=?",
                                   (job['id'], job['token'], job['holder'])).fetchone()
             if row is None:
                 return False
-            publish()
+            if publish is not None:
+                publish()
             self._apply(receipt)
         return True
 

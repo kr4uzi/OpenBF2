@@ -78,6 +78,37 @@ class CleanupTests(RootCase):
                 tc.prove(self.config, 'msvc1310')
         reader.assert_not_called()
 
+    def test_caller_except_block_does_not_hide_removal_failure(self):
+        self.create(); self.resolve_build()
+        command = self.expected['version'][0]['command']
+        try:
+            raise ValueError('caller caught failure')
+        except ValueError:
+            with patch('recon.toolchains.remove_container', return_value=False), self.assertRaisesRegex(ReconError, 'container removal failed'):
+                with tc.proof_runner(self.config, 'msvc1310', self.kit) as execute:
+                    execute(command, capture=True)
+
+    def test_shutdown_error_includes_a_caught_command_failure(self):
+        self.create(); self.resolve_build()
+        command = self.expected['version'][0]['command']
+        real = self.engine
+        def engine(config, args, **kw):
+            if args[0] == 'exec' and args[4:] == command:
+                raise subprocess.TimeoutExpired(args, kw['timeout'])
+            result = real(config, args, **kw)
+            if args[0] == 'exec' and args[4:] == self.kit['runner']['shutdown']:
+                result.returncode = 1
+            return result
+        with patch('recon.toolchains.engine', side_effect=engine):
+            with self.assertRaises(ReconError) as caught:
+                with tc.proof_runner(self.config, 'msvc1310', self.kit) as execute:
+                    try:
+                        execute(command)
+                    except ReconError:
+                        pass
+        self.assertIn('runner command: time limit', str(caught.exception))
+        self.assertIn('runner shutdown:', str(caught.exception))
+
     def test_prepare_failure_with_failed_removal_keeps_prepare_error(self):
         self.create(); self.resolve_build()
         command = self.expected['version'][0]['command']

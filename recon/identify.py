@@ -6,6 +6,7 @@ import hashlib
 import struct
 from .config import ReconError
 
+LOGIC_VERSION = 1
 MAX_NAME_BYTES = 65536
 MAX_SYMBOLS = 1000000
 MAX_NAME_POOL_BYTES = 16 * 1024 * 1024

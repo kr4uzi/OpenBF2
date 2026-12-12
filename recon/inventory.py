@@ -16,7 +16,7 @@ from .journal import generated
 from .state import invalidate_stage
 from .util import atomic_json
 
-LOGIC_VERSION = 2
+LOGIC_VERSION = 3
 ROOTS = ('linux_ia32', 'linux_amd64', 'windows')
 MAX_BINARY_SIZE = 512 * 1024 * 1024
 TOOL_KINDS = {'c', 'cpp', 'assembler', 'linker', 'resource', 'import', 'export'}
@@ -127,6 +127,8 @@ def validate(settings):
         if 'min_fraction' in rule and (type(rule['min_fraction']) not in (float, int) or
                 not 0 < rule['min_fraction'] <= 1):
             raise ReconError(f'{key}.min_fraction: expected fraction in (0, 1]')
+        if 'min_fraction' in rule and any(t not in tool_ids(settings, 'c', 'cpp') for t, _ in pairs(rule)):
+            raise ReconError(f'{key}.tool_pairs: fraction requires declared C/C++ ids')
         if ('min_count' in rule or 'min_fraction' in rule) and not evidence:
             raise ReconError(f'{key}: count and fraction require compiler evidence')
 
@@ -186,6 +188,8 @@ def matching_rule(root, name, meta, settings):
         if pairs(rule):
             count = sum(r['count'] for r in meta['rich'] if (r['tool_id'], r['build']) in pairs(rule))
             total = sum(r['count'] for r in meta['rich'] if r['tool_id'] in tool_ids(settings, 'c', 'cpp'))
+        if count is not None and 'min_fraction' in rule:
+            assert 0 <= count <= total, 'compiler evidence fraction exceeds 1'
         if count is not None and (count < rule.get('min_count', 1) or
                 ('min_fraction' in rule and (not total or count / total < rule['min_fraction']))):
             continue
@@ -203,7 +207,14 @@ def scan(config, review=None):
     settings = config.data.get('inventory', {})
     validate(settings)
     rows = []
-    source_pairs = set().union(*(pairs(r) for r in settings.get('rules', []) if r['class'] == 'reconstruct'))
+    source_rules = [r for r in settings.get('rules', []) if r['class'] == 'reconstruct']
+    source_pairs = set().union(*(pairs(r) for r in source_rules))
+    # A source build identifies the entire declared compiler product.
+    for tool, build in list(source_pairs):
+        for product in settings.get('pe_tools', {}).values():
+            ids = set(product['c'] + product['cpp'])
+            if tool in ids:
+                source_pairs.update((other, build) for other in ids)
     for root in sorted(ROOTS):
         value = config.data.get('originals', {}).get(root)
         if not value:
@@ -238,7 +249,10 @@ def scan(config, review=None):
                 rule = matching_rule(root, path.name, meta, settings)
                 cls, reason = (rule['class'], rule['reason']) if rule else ('unclassified', 'No declared rule matched.')
                 if (review is not None and cls == 'library' and 'names' not in rule and
-                        any((r['tool_id'], r['build']) in source_pairs and r['count'] for r in meta.get('rich', []))):
+                        (any((r['tool_id'], r['build']) in source_pairs and r['count'] for r in meta.get('rich', [])) or
+                         any(matching_rule(root, path.name, meta, dict(settings, rules=[
+                             {k: v for k, v in r.items() if k in ('class', 'reason', 'roots', 'format', 'compiler_stamps', 'min_count', 'min_fraction')}]))
+                             for r in source_rules if r.get('format') == 'ELF' and meta['format'] == 'ELF'))):
                     review.append(f'{root}/{path.name}')
                 records = Counter()
                 for record in meta.get('rich', []):
@@ -261,12 +275,31 @@ def scan(config, review=None):
 
 def inputs(config):
     return {'logic_version': LOGIC_VERSION, 'files': [(r['root'], r['file'], r['sha256']) for r in scan(config)],
-            'rules': config.data.get('inventory', {}), 'programs': config.data.get('programs', {})}
+            'rules': config.data.get('inventory', {}), 'programs': config.data.get('programs', {}), 'program_order': config.program_order()}
+
+
+def read_reference(config):
+    path = config.root/'targets/inventory.csv'
+    if not path.exists():
+        return None
+    try:
+        with path.open(encoding='utf-8', newline='') as stream:
+            reader = csv.reader(stream, strict=True)
+            if next(reader, None) != list(FIELDS):
+                raise ReconError('inventory reference: wrong header')
+            rows = []
+            for number, values in enumerate(reader, 2):
+                if len(values) != len(FIELDS):
+                    raise ReconError(f'inventory reference: row {number}: expected {len(FIELDS)} columns, got {len(values)}')
+                rows.append(dict(zip(FIELDS, values)))
+            return rows
+    except (OSError, UnicodeError, csv.Error) as error:
+        raise ReconError('inventory reference: '+str(error).replace('\n', ' ')) from error
 
 
 def reference_differences(config, rows):
-    path = config.root/'targets/inventory.csv'
-    if not path.exists():
+    reference = read_reference(config)
+    if reference is None:
         return False, [], []
     settings = config.data.get('inventory', {})
     def indexed(items):
@@ -274,24 +307,23 @@ def reference_differences(config, rows):
         for row in items:
             key = (row['root'], name_key(settings, row['root'], row['file']))
             if key in result:
-                raise ReconError(f'inventory reference: duplicate file {key}')
+                raise ReconError(f"inventory reference: duplicate file {row['root']}/{row['file']}")
             result[key] = {k: str(v) for k, v in row.items()}
         return result
-    with path.open(encoding='utf-8', newline='') as stream:
-        expected = indexed(csv.DictReader(stream))
-    actual = indexed(rows)
+    expected, actual = indexed(reference), indexed(rows)
     problems, notes = [], []
     for key in sorted(expected.keys() | actual.keys()):
         old, new = expected.get(key), actual.get(key)
-        label = '/'.join(key)
+        row = new or old
+        label = row['root']+'/'+row['file']
         if old is None or new is None:
-            row = old or new
-            message = f'{label}: {"missing" if new is None else "extra"} row'
+            message = f'{label}: {"missing" if new is None else "extra"} row: {old!r} → {new!r}'
             (notes if row['class'] == 'library' else problems).append(message)
             continue
         columns = sorted(k for k in old.keys() | new.keys() if old.get(k) != new.get(k))
         if columns:
-            message = f'{label}: different columns: {", ".join(columns)}'
+            changes = '; '.join(f'{k}: {old.get(k)!r} → {new.get(k)!r}' for k in columns)
+            message = f'{label}: different columns: {changes}'
             (notes if old['class'] == new['class'] == 'library' else problems).append(message)
     return True, problems, notes
 
@@ -300,17 +332,27 @@ def outputs(config):
     return ['targets/inventory.csv', 'state/inventory.json']
 
 
-def inventory(config, state=None, *, update=False):
+def inventory(config, state=None, *, update=False, remove_missing=False):
     review = []
     rows = scan(config, review)
     settings = config.data.get('inventory', {})
+    reference = read_reference(config) or []
+    unchecked = sorted({r['root'] for r in reference if not config.data.get('originals', {}).get(r['root'])})
+    rows.extend(r for r in reference if r['root'] in unchecked)
+    rows.sort(key=lambda r: (r['root'], name_key(settings, r['root'], r['file']), r['file']))
     by_file = {(r['root'], name_key(settings, r['root'], r['file'])): r for r in rows}
     problems = [f"unclassified: {r['root']}/{r['file']}" for r in rows if r['class'] == 'unclassified']
     configured = set()
     for name, program in sorted(config.data.get('programs', {}).items()):
         key = (program['root'], name_key(settings, program['root'], program['file']))
         configured.add(key)
+        if program['root'] in unchecked or not config.data.get('originals', {}).get(program['root']):
+            continue
         row = by_file.get(key)
+        if row is not None and row['class'] == 'reconstruct' and 'step' not in program:
+            problems.append(f'programs.{name}.step: reconstruct program requires a step')
+        if row is not None and row['class'] == 'calibration' and 'step' in program:
+            problems.append(f'programs.{name}.step: calibration programs have no step')
         if row is None or row['class'] not in ('reconstruct', 'calibration'):
             problems.append(f'programs.{name}: absent from inventory or class is neither reconstruct nor calibration')
     exists, differences, notes = reference_differences(config, rows)
@@ -318,10 +360,18 @@ def inventory(config, state=None, *, update=False):
         problems.append('inventory reference does not exist; run inventory --update to create it')
     if not update:
         problems.extend('reference: '+d for d in differences)
+    if update and not remove_missing:
+        for row in reference:
+            key = (row['root'], name_key(settings, row['root'], row['file']))
+            if row['class'] in ('reconstruct', 'calibration') and key not in by_file:
+                problems.append(f"{row['root']}/{row['file']}: removal requires --remove-missing")
+    unconfigured = [f"{r['root']}/{r['file']}" for r in rows if r['class'] == 'reconstruct' and
+                   (r['root'], name_key(settings, r['root'], r['file'])) not in configured]
+    problems.extend('unconfigured_reconstruct: '+name for name in unconfigured)
     problems.extend('library_with_source_evidence (review): '+name for name in review)
     report = {'files': len(rows), 'unclassified': sum(r['class'] == 'unclassified' for r in rows),
-              'unconfigured_reconstruct': [f"{r['root']}/{r['file']}" for r in rows if r['class'] == 'reconstruct' and
-                    (r['root'], name_key(settings, r['root'], r['file'])) not in configured],
+              'unconfigured_reconstruct': unconfigured, 'not_checked_here': unchecked,
+              'accepted_differences': differences + notes if update and not problems else [],
               'reference_exists': exists, 'updated': False, 'reference_differences': differences,
               'library_differences': notes, 'library_with_source_evidence': review, 'problems': problems}
     invalidate_stage(config.root, 'inventory')

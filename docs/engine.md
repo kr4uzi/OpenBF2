@@ -16,8 +16,10 @@ recursively; machine paths belong only in that ignored file.
 | `ref SYMBOL_OR_ADDRESS [--program NAME]` | Unverified file hints and uniquely located definitions. |
 | `identify FILE [--json] [--units]` | ELF or PE metadata, input size and SHA-256; never executes the input. |
 | `identify --program NAME [--json]` | Same metadata, saved deterministically to `targets/NAME/identify.json`. |
-| `inventory [--json] [--update]` | Check originals against `targets/inventory.csv`; only `--update` replaces the reference. Report includes library differences and source-evidence review files. |
+| `inventory [--json] [--update] [--remove-missing]` | Check originals against `targets/inventory.csv`; only `--update` replaces the reference. Report includes library differences and source-evidence review files. |
 | `symbols [--json]` | ELF function and file-scope lists, with coverage summary, for configured programs with symbol tables. |
+| `worker check [MODEL]` | Resolve argv and command availability without running. |
+| `worker run --tier TIER --model MODEL --job FOLDER` | Run a command job; see [workers.md](workers.md). |
 | `run` | Ordered stages, gate handling, then the subprocess job pool. |
 | `status` | Stage state, job counts by kind/state and parked reasons, as JSON. |
 
@@ -25,8 +27,8 @@ The implemented stages are `reference` (a gate), `identify`, `inventory`, `symbo
 `prove-toolchains` (a gate for proofs 1 and 2). `analyse`, `find-options`,
 `skeleton`, `match`, and `link` report their missing components and fail.
 Analysis still precedes toolchain proofs in `run`; use the direct `toolchain
-prove` command until analysis is implemented. Match decisions and model adapters
-are absent. Toolchain setup and proofs are described in `docs/toolchains.md`.
+prove` command until analysis is implemented. Match decisions and chat adapters
+are absent; command workers use the protocol in [workers.md](workers.md). Toolchain setup and proofs are described in `docs/toolchains.md`.
 
 The reference index reads the server ledger, client bodies, renderer attribution
 and other `docs/tracks/*/ledger.csv` tables. Table rows and renderer probable-file
@@ -49,7 +51,7 @@ list. Global/weak symbols have no file ownership in this table. Root DWARF DIEs
 DWARF metadata is reported in `debug_unit_error`. Neither string counts nor order
 establishes the missing compiler-to-file mapping.
 
-`run.workers`, `run.lease_seconds`, `run.max_attempts`, `run.executor` and
+`run.workers`, `run.lease_seconds`, `run.max_attempts` and
 `run.gates` control execution. Worker crashes and other abnormal exits count as
 failed attempts; only workers
 ended by the coordinator are exempt. Status output tolerates terminal hangup
@@ -113,8 +115,7 @@ identity reader are descriptive only and do not determine these counts.
 The supplied name rules classify interpreter and compression calibration files,
 vendor runtimes and the disc renderer before source-evidence rules. Both ELF
 reconstruction rules retain the 0.51 stamp threshold: the main stamp must be the
-majority of all recorded stamps. The PE rule retains 0.51 but adds both C (95) and
-C++ (96), build 3077, to its numerator, with linker 7.10, 32 bits and a code section
+majority of all recorded stamps. The PE rule retains 0.51 but uses all declared C/C++ producer ids 95–104, build 3077, in its numerator, with linker 7.10, 32 bits and a code section
 required. C-heavy source programs therefore retain their classification while
 foreign compiler products contribute to the denominator. These thresholds classify
 files; they do not prove ownership of individual objects.
@@ -189,7 +190,7 @@ Each `targets/PROGRAM/` receives four generated files:
 | --- | --- |
 | `symbols.csv` | `address` (zero-padded hexadecimal), `size`, `binding`, `section`, `name` (mangled), `alias`, `unit`, `unit_index`, `unit_table`. Sorted by address then name, with stable tie breakers. Every symbol at a shared address is marked `alias=true`. Global, weak and unscoped local functions have empty unit fields. |
 | `units.csv` | `index`, `table`, `file`, `local_functions`, `code_bytes`; one row per STT_FILE in table order, including empty scopes. Index is the zero-based symbol-table index. Bytes sum sizes of the scoped local functions, including aliases. |
-| `symbols.json` | Input SHA-256, bit width, symbol source, counts by binding, total, zero sizes, distinct addresses, aliases, summed sizes, union coverage, file records, functions with/without units, every overlap pair with both symbol indices/tables and known unit fields, every unexplained gap, count/byte totals by gap class, and `padding_gap_sizes` (size-to-count histogram). No per-padding-gap list is stored in JSON. |
+| `symbols.json` | Input SHA-256, bit width, symbol source, counts by binding, total, zero sizes, distinct addresses, aliases, summed sizes, union coverage, file records, functions with/without units, every overlap pair with row indices and addresses, every unexplained gap, count/byte totals by gap class, and `padding_gap_sizes` (size-to-count histogram). No per-padding-gap list is stored in JSON. |
 | `gaps.csv` | Every gap: `section`, `start`, `end`, `size`, `class` (`padding` or `unexplained`); addresses are decimal integers. |
 
 Coverage unions nonzero ranges separately within each executable section. Every
@@ -209,12 +210,12 @@ sorted and indented with no timestamps or machine paths.
 
 Symbol publication uses `journal.generated`, so foreign edits are refused and
 pending generated files remain reviewable. Existing `targets/PROGRAM/symbols.*`
-files for an unconfigured program, a PE program or an ELF program without a symbol
+files, plus `units.csv` and `gaps.csv`, for an unconfigured program, a PE program or an ELF program without a symbol
 table are reported as stale problems by both the direct command and stage. They
 are never silently deleted. All four outputs must exist for symbols to skip.
 
 `run` fingerprints original content, program mappings, inventory settings and a
-module `LOGIC_VERSION` for each of inventory and symbols. Raise that constant when
+module `LOGIC_VERSION` for each of identify, inventory and symbols. Raise that constant when
 stage logic changes. A skip also requires every declared output's recorded SHA-256
 to equal its current on-disk contents. Hashes are recorded only after successful
 completion in `state/recon.db`; older records without hashes rerun. Inventory
@@ -234,7 +235,7 @@ python3 -m recon symbols --json
 
 Review an updated inventory before accepting it. A good check exits 0 with no
 unclassified rows, review problems, reference failures or program disagreements;
-review its unconfigured reconstruction list before extending `[programs]`.
+its unconfigured reconstruction list must be empty.
 A good symbol report exits 0 and agrees with each committed `identify.json` on
 binding counts, total functions, zero sizes, summed sizes and unique code bytes.
 The committed identities contain 48,734 function symbols for `bf2-linux-ia32` and
@@ -345,20 +346,49 @@ required durable outputs so deletion does not produce a false skip. A failed
 stage is recorded and retried. Change the stage input schema when its algorithm
 changes. Generated results must survive deletion of the database.
 
-Set `run.executor="package.module:execute"`. Its `execute(job)` function runs in
-a separate Python subprocess with JSON job fields, decoded payload and root.
-Return a JSON object with `ok: bool`, optional `reason`, and optional `cost`
-object. Stdout is the result protocol; diagnostics go to stderr. Nonzero exit,
-invalid output and exceptions become failed attempts; exhaustion parks the job.
-Route by `job["kind"]` inside the executor if needed. Workers must not modify the
-protected tree. Subprocesses receive their own process groups and file-backed
-output streams, preventing pipe-buffer deadlocks.
-
-The fake executor is available only with the explicit `run --test-mode` argument,
-`run.executor="fake"`, and `testing.enabled=true`. Testing settings are `jobs`,
-`sleep`, `failures` (initial failures per job), `record`, `dependencies` (a chain),
-and `gate`. They are absent from the real configuration.
+Models and tiers are configured directly; see [workers.md](workers.md) for the
+command adapter, local model values, job folders and comparison hook. The former
+`run.executor` setting is refused. The queue test harness uses `testing.executor`
+for invented executions; it does not call a model. Its fake implementation also
+requires explicit `run --test-mode` and `testing.enabled=true`. Testing settings
+are `jobs`, `sleep`, `failures`, `record`, `dependencies` and `gate`.
 
 Run checks with `python3 -m unittest discover -s tests`. Fixtures are constructed
 in temporary folders; original-dependent tests read `recon.local.toml` and visibly
 skip if it is absent. Tests never execute original programs.
+
+## Program order and inventory updates
+
+Every reconstruction file has a `[programs.NAME]` entry with a positive integer
+`step`. Programs run by ascending step, preserving configuration file order
+inside a step. `status` reports `programs_by_step`. Calibration programs omit
+`step` and remain available to option search. This ordering does not change the
+computed order of headers or functions within a program. Stages skip unsupported
+formats and absent symbol tables with their reason; no output is required for a
+skipped program.
+
+Inventory refuses any unconfigured reconstruction file. With `--update`, rows
+from roots without a configured originals path remain unchanged and are reported
+as `not checked here: ROOT`. Removing a reconstruction or calibration row from a
+checked root requires `--remove-missing`; configured programs must still agree
+with the inventory. Every accepted reference difference lists the actual file,
+changed columns and old/new values in text and JSON. Problems prevent rewriting
+the reference. Headers and row widths are checked before comparing CSV rows.
+Case folding applies only to declared roots; a change of filename case remains
+a reference difference.
+
+Producer fractions use all declared C/C++ ids as their denominator and require
+numerator ids from that set, so the fraction cannot exceed one. Source rules
+include the source product's standard, whole-program and profiling variants.
+Catch-all libraries with source compiler evidence require review for PE and ELF;
+explicit filename library rules document deliberate exceptions.
+
+Symbol outputs cap emitted UTF-8 name bytes at 16 MiB per program, counting every
+appearance in function/unit rows, overlap sections and gap outputs. Overlap
+entries identify zero-based `first_row` and `second_row` in `symbols.csv` plus
+addresses and section; names and unit text are looked up through those rows.
+There are at most 1,000,000 overlaps. The shared-name stress fixture has 64
+symbols with 65536-byte names and 2016 overlap pairs; it must stay under 64 MiB
+traced peak memory and 5 MiB serialized output. Exceeding the emitted-byte cap
+fails with the program name, even when all symbols share one interned name.
+The reader's separate decoded-name pool also counts UTF-8 bytes.

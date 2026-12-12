@@ -38,11 +38,13 @@ class Config:
         try:
             with path.open('rb') as stream:
                 self.data = tomllib.load(stream)
+            self.local = {}
             local = self.root / 'recon.local.toml'
             if local.exists():
                 source = local
                 with local.open('rb') as stream:
-                    self.data = merge(self.data, tomllib.load(stream))
+                    self.local = tomllib.load(stream)
+                    self.data = merge(self.data, self.local)
         except (OSError, tomllib.TOMLDecodeError) as error:
             raise ReconError(f"configuration {source}: {error}") from error
         self.validate()
@@ -72,7 +74,10 @@ class Config:
         expect(run.setdefault('gates', 'stop'), str, 'run.gates')
         if run['gates'] not in ('stop', 'continue'):
             raise ReconError('run.gates: expected stop or continue')
-        expect(run.setdefault('executor', ''), str, 'run.executor')
+        if 'executor' in run:
+            raise ReconError('run.executor: removed; configure models and tiers')
+        if set(run) - {'workers', 'lease_seconds', 'max_attempts', 'gates'}:
+            raise ReconError('run: unknown key')
         container = self.data.setdefault('container', {})
         expect(container.setdefault('engine', 'podman'), str, 'container.engine')
         if not container['engine']:
@@ -87,10 +92,16 @@ class Config:
             if not name or Path(name).name != name or name in ('.', '..'):
                 raise ReconError(f'programs.{name}: unsafe program name')
             expect(program, dict, 'programs.' + name)
+            if set(program) - {'root', 'file', 'step'}:
+                raise ReconError(f'programs.{name}: unknown key')
+            if 'step' in program and (type(program['step']) is not int or program['step'] < 1):
+                raise ReconError(f'programs.{name}.step: expected positive integer')
             for key in ('root', 'file'):
                 if key not in program:
                     raise ReconError(f'programs.{name}.{key}: missing')
                 expect(program[key], str, f'programs.{name}.{key}')
+        from .workers import validate as validate_workers
+        validate_workers(self.data.get('models', {}), self.data.get('tiers', {}), self.local)
         from .inventory import validate as validate_inventory
         validate_inventory(self.data.get('inventory', {}))
         from .inventory import name_key
@@ -101,6 +112,8 @@ class Config:
                 raise ReconError(f'programs.{name}: duplicate configured filename')
             configured_files.add(key)
         testing = self.data.get('testing', {})
+        if 'executor' in testing:
+            expect(testing['executor'], str, 'testing.executor')
         if 'enabled' in testing:
             expect(testing['enabled'], bool, 'testing.enabled')
         for key in ('sleep',):
@@ -117,6 +130,17 @@ class Config:
         for key in ('gate', 'dependencies'):
             if key in testing:
                 expect(testing[key], bool, 'testing.' + key)
+
+    def program_order(self):
+        programs = self.data.get('programs', {})
+        return sorted(programs, key=lambda name: ('step' not in programs[name], programs[name].get('step', 0)))
+
+    def program_groups(self):
+        groups = {}
+        for name in self.program_order():
+            step = self.data['programs'][name].get('step', 'calibration')
+            groups.setdefault(str(step), []).append(name)
+        return groups
 
     def path(self, value):
         return (self.root / value).resolve()

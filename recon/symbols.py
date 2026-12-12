@@ -1,7 +1,9 @@
 """Deterministic ELF symbol and local file-scope lists, without inferred extents."""
 from collections import Counter, defaultdict
 import hashlib
+import sys
 
+from .output import status
 from .config import ReconError
 from .identify import ELFFile
 from .inventory import csv_bytes, read_binary
@@ -9,12 +11,13 @@ from .journal import generated, generated_json
 from .toolchains import padding_instruction
 from .state import invalidate_stage
 
-LOGIC_VERSION = 2
+LOGIC_VERSION = 3
 SYMBOL_FIELDS = ('address', 'size', 'binding', 'section', 'name', 'alias', 'unit', 'unit_index', 'unit_table')
 UNIT_FIELDS = ('index', 'table', 'file', 'local_functions', 'code_bytes')
 GAP_FIELDS = ('section', 'start', 'end', 'size', 'class')
 OUTPUT_FILES = ('symbols.csv', 'units.csv', 'symbols.json', 'gaps.csv')
 MAX_OVERLAPS = 1000000
+MAX_EMITTED_NAME_BYTES = 16 * 1024 * 1024
 
 
 def filler_only(code, machine=3):
@@ -29,10 +32,16 @@ def filler_only(code, machine=3):
     return True
 
 
-def lists(data, gap_rows=None):
+def lists(data, gap_rows=None, *, program="<input>"):
     image = ELFFile(data)
     symbols = image.symbols()
     rows, units = [], []
+    emitted = 0
+    def names(*values):
+        nonlocal emitted
+        emitted += sum(len(value.encode("utf-8")) for value in values)
+        if emitted > MAX_EMITTED_NAME_BYTES:
+            raise ReconError(f"symbols: {program}: emitted name bytes exceed {MAX_EMITTED_NAME_BYTES}")
     current = table = None
     counts = Counter()
     by_section = defaultdict(list)
@@ -42,6 +51,7 @@ def lists(data, gap_rows=None):
         binding = symbol['binding']
         if symbol['type'] == 4:
             current = dict(index=symbol['index'], table=table, file=symbol['name'], local_functions=0, code_bytes=0)
+            names(current['file'])
             units.append(current)
         if binding != 0:
             current = None
@@ -66,12 +76,14 @@ def lists(data, gap_rows=None):
                    symbol_index=symbol['index'], symbol_table=table,
                    name=symbol['name'], alias=False, unit=unit['file'] if unit is not None else '',
                    unit_index=unit['index'] if unit is not None else '', unit_table=table if unit is not None else '')
+        names(row['name'], row['unit'], row['section'])
         rows.append(row)
         by_section[idx].append(row)
     addresses = Counter(row['address'] for row in rows)
     for row in rows:
         row['alias'] = addresses[row['address']] > 1
     rows.sort(key=lambda row: (row['address'], row['name'], row['section'], row['binding'], str(row['unit_table']), str(row['unit_index'])))
+    row_indices = {id(row): index for index, row in enumerate(rows)}
     covered = 0
     gaps, overlaps = [], []
     for idx, section in enumerate(image.sections):
@@ -87,10 +99,10 @@ def lists(data, gap_rows=None):
             for other in active:
                 if len(overlaps) >= MAX_OVERLAPS:
                     raise ReconError('symbols: overlap list exceeds 1000000 pairs')
-                overlaps.append(dict(section=image.section_name(section), first=other['name'], second=row['name'],
+                names(image.section_name(section))
+                overlaps.append(dict(section=image.section_name(section),
+                    first_row=row_indices[id(other)], second_row=row_indices[id(row)],
                     first_address=other['address'], second_address=start,
-                    **{prefix+'_'+field: source[field] for prefix, source in (('first', other), ('second', row))
-                       for field in ('symbol_index', 'symbol_table', 'unit', 'unit_index', 'unit_table')},
                     start=start, end=min(stop, other['address'] + other['size'])))
             active.append(row)
             if ranges and start <= ranges[-1][1]:
@@ -102,6 +114,7 @@ def lists(data, gap_rows=None):
             if start > cursor:
                 blob = code[cursor-section[3]:start-section[3]]
                 filler = filler_only(blob, image.header[1]) if image.header[1] in (3, 62) else not any(blob)
+                names(image.section_name(section), image.section_name(section) if not filler else '')
                 gaps.append(dict(section=image.section_name(section), start=cursor, end=start,
                                  size=start-cursor, **{'class': 'padding' if filler else 'unexplained'}))
             covered += stop - start
@@ -128,24 +141,28 @@ def lists(data, gap_rows=None):
     return csv_bytes(SYMBOL_FIELDS, csv_rows), csv_bytes(UNIT_FIELDS, units), summary
 
 
-def selected(config):
-    for name in sorted(config.data.get('programs', {})):
+def selected(config, *, announce=False):
+    for name in config.program_order():
         data = read_binary(config.original(name))
         if data is None or not data.startswith(b'\x7fELF'):
+            if announce:
+                status(f'{name}: skipped symbols (no reader for symbol lists)', file=sys.stderr)
             continue
         image = ELFFile(data)
         if any(s[1] in (2, 11) for s in image.sections):
             yield name, data
+        elif announce:
+            status(f'{name}: skipped symbols (no symbol table)', file=sys.stderr)
 
 
 def inputs(config):
-    return {'logic_version': LOGIC_VERSION, 'programs': config.data.get('programs', {}),
+    return {'logic_version': LOGIC_VERSION, 'programs': config.data.get('programs', {}), 'program_order': config.program_order(),
             'files': {name: hashlib.sha256(data).hexdigest() for name, data in selected(config)}}
 
 
 def stale_outputs(config, names):
-    return sorted(p.relative_to(config.root).as_posix() for p in (config.root/'targets').glob('*/symbols.*')
-                  if p.parent.name not in names)
+    return sorted(p.relative_to(config.root).as_posix() for p in (config.root/'targets').glob('*/*')
+                  if p.name in OUTPUT_FILES and p.parent.name not in names)
 
 
 def outputs(config):
@@ -165,9 +182,9 @@ def symbols(config, state=None):
         raise ReconError('symbols: stale outputs for unconfigured programs or absent symbol tables:\n' + '\n'.join(stale))
     invalidate_stage(config.root, 'symbols')
     reports = {}
-    for name, data in selected(config):
+    for name, data in selected(config, announce=True):
         gaps = []
-        functions, units, summary = lists(data, gaps)
+        functions, units, summary = lists(data, gaps, program=name)
         generated(config.root, f'targets/{name}/symbols.csv', functions)
         generated(config.root, f'targets/{name}/units.csv', units)
         generated_json(config.root, f'targets/{name}/symbols.json', summary)

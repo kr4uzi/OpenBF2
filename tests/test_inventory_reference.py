@@ -91,7 +91,7 @@ names=["a.dll", "A.DLL"]
             Config(self.root)
 
     def test_configured_program_resolves_case_and_inventory_agrees(self):
-        c = self.config([rule()], programs={'p': dict(root='windows', file='program.DLL')})
+        c = self.config([rule()], programs={'p': dict(root='windows', file='program.DLL', step=1)})
         c.data['inventory']['case_insensitive_roots'] = ['windows']
         self.write('windows', 'PROGRAM.dll', pe_image())
         self.assertEqual(c.original('p').name, 'PROGRAM.dll')
@@ -282,14 +282,15 @@ class InventoryReferenceTests(RootCase):
     write = fixtures.InventoryTests.write
 
     def fixture(self):
-        c = self.config([rule('reconstruct', names=['source']), rule('calibration', names=['cal']), rule('library')])
+        c = self.config([rule('reconstruct', names=['source']), rule('calibration', names=['cal']), rule('library')],
+                        programs={'source': dict(root='windows', file='source', step=1)})
         for name in ('source', 'cal', 'vendor'):
             self.write('windows', name, pe_image())
         inv.inventory(c, update=True)
         return c
 
     def test_missing_reference_is_reported_and_only_update_creates_it(self):
-        c = self.config([rule()])
+        c = self.config([rule()], programs={'p': dict(root='windows', file='p', step=1)})
         self.write('windows', 'p', pe_image())
         self.assertFalse(inv.inventory(c)['reference_exists'])
         self.assertFalse((self.root/'targets/inventory.csv').exists())
@@ -335,6 +336,8 @@ class InventoryReferenceTests(RootCase):
 
     def test_failure_never_rewrites_even_with_update(self):
         c = self.fixture(); path = self.root/'targets/inventory.csv'; before = path.read_bytes()
+        self.write('windows', 'vendor', pe_image(cpp=19))
+        self.assertNotEqual(inv.csv_bytes(inv.FIELDS, inv.scan(c)), before)
         c.data['programs'] = {'missing': dict(root='windows', file='absent')}
         with self.assertRaises(inv.InventoryError):
             inv.inventory(c, update=True)
@@ -386,7 +389,7 @@ class StageIntegrityTests(RootCase):
 
     def fixture(self):
         c = self.config([rule('calibration')], programs={'p': dict(root='linux_ia32', file='p')})
-        c.data['run']['executor'] = ''
+        c.data['testing']['executor'] = ''
         self.write('linux_ia32', 'p', elf_image())
         inv.inventory(c, update=True)
         return c

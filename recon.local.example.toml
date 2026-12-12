@@ -1,0 +1,16 @@
+# Copy these entries into recon.local.toml and set original roots there too.
+[models.agent-low]
+model = "gpt-6-luna"
+effort = "medium"
+
+[models.agent-medium]
+model = "gpt-6.2-sol"
+effort = "medium"
+
+[models.agent-high]
+model = "gpt-6.2-sol"
+effort = "high"
+
+[models.agent-xhigh]
+model = "gpt-6.3-astra"
+effort = "high"

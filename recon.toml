@@ -22,22 +22,133 @@ vs2003_disc2 = ""
 [programs.bf2-linux-ia32]
 root = "linux_ia32"
 file = "bf2"
+step = 1
 
 [programs.aidll-linux-ia32]
 root = "linux_ia32"
 file = "libaidll.so"
+step = 1
+
+[programs.bf2-w32ded]
+root = "windows"
+file = "Bf2_w32ded.exe"
+step = 2
+
+[programs.aidll-w32ded]
+root = "windows"
+file = "AIDLL_w32ded.dll"
+step = 2
+
+[programs.memory-w32ded]
+root = "windows"
+file = "Memory_w32ded.dll"
+step = 2
+
+[programs.voip-server-w32ded-dll]
+root = "windows"
+file = "BF2VoipServer_w32ded.dll"
+step = 2
+
+[programs.voip-server-w32ded]
+root = "windows"
+file = "BF2VoipServer_w32ded.exe"
+step = 2
+
+[programs.bf2-client]
+root = "windows"
+file = "BF2.exe"
+step = 3
+
+[programs.aidll-client]
+root = "windows"
+file = "AIDLL.dll"
+step = 3
+
+[programs.memory-client]
+root = "windows"
+file = "Memory.dll"
+step = 3
+
+[programs.voip-server-dll]
+root = "windows"
+file = "BF2VoipServer.dll"
+step = 3
+
+[programs.voip-server]
+root = "windows"
+file = "BF2VoipServer.exe"
+step = 3
+
+[programs.renddx9]
+root = "windows"
+file = "RendDX9.dll"
+step = 4
+
+[programs.bf2-audio]
+root = "windows"
+file = "BF2Audio.dll"
+step = 4
+
+[programs.swiff-player]
+root = "windows"
+file = "SwiffPlayer.dll"
+step = 4
+
+[programs.texture-atlas-builder]
+root = "windows"
+file = "TextureAtlasBuilder.dll"
+step = 4
+
+[programs.core-dll]
+root = "windows"
+file = "CoreDLL.dll"
+step = 4
+
+[programs.pc-regexp]
+root = "windows"
+file = "PCRegExp.dll"
+step = 4
+
+[programs.bf2-server-launcher]
+root = "windows"
+file = "BF2ServerLauncher.exe"
+step = 5
+
+[programs.firewall-dll]
+root = "windows"
+file = "FireWallDLL.dll"
+step = 5
+
+[programs.bf2-voice-setup]
+root = "windows"
+file = "BF2VoiceSetup.exe"
+step = 5
+
+[programs.bf2-linux-amd64]
+root = "linux_amd64"
+file = "bf2"
+step = 6
+
+[programs.aidll-linux-amd64]
+root = "linux_amd64"
+file = "libaidll.so"
+step = 6
 
 [programs.dice-py-linux-ia32]
 root = "linux_ia32"
 file = "libdice_py.so"
 
-[programs.bf2-w32ded]
-root = "windows"
-file = "Bf2_w32ded.exe"
+[programs.dice-py-linux-amd64]
+root = "linux_amd64"
+file = "libdice_py.so"
 
-[programs.bf2-client]
+[programs.dice-py]
 root = "windows"
-file = "BF2.exe"
+file = "dice_py.dll"
+
+[programs.zlib122]
+root = "windows"
+file = "zlib122.dll"
 
 [run]
 # "stop": end the run at each gate of PLAN.md section 11 and wait for the next start. "continue": run through.
@@ -45,9 +156,8 @@ gates = "stop"
 workers = 4
 lease_seconds = 120
 
-# Execution attempts before a failing job is parked. Executors are added separately.
+# Execution attempts before a failing job is parked.
 max_attempts = 3
-executor = ""
 
 [container]
 engine = "podman"
@@ -59,8 +169,8 @@ extract_timeout = 3600
 case_insensitive_roots = ["windows"]
 
 [inventory.pe_tools.vc6]
-c = [8, 10, 21, 23]
-cpp = [11, 22, 24]
+c = [8, 10, 21, 23, 35, 48, 50, 52]
+cpp = [11, 22, 24, 36, 49, 51, 53]
 assembler = [14, 18]
 linker = [2, 4, 16, 19]
 resource = [6]
@@ -68,8 +178,8 @@ import = [1]
 export = []
 
 [inventory.pe_tools.vc2002]
-c = [28]
-cpp = [29]
+c = [28, 43, 57, 65, 67]
+cpp = [29, 44, 58, 66, 68]
 assembler = []
 linker = [61]
 resource = [69]
@@ -77,8 +187,8 @@ import = [25]
 export = [63]
 
 [inventory.pe_tools.vc2003]
-c = [95]
-cpp = [96]
+c = [95, 97, 99, 101, 103]
+cpp = [96, 98, 100, 102, 104]
 assembler = [15]
 linker = [90]
 resource = [94]
@@ -161,10 +271,64 @@ format = "PE"
 bits = 32
 linker_version = "7.10"
 min_code_sections = 1
-tool_pairs = [{tool_id = 95, build = 3077}, {tool_id = 96, build = 3077}]
+tool_pairs = [{tool_id = 95, build = 3077}, {tool_id = 96, build = 3077}, {tool_id = 97, build = 3077}, {tool_id = 98, build = 3077}, {tool_id = 99, build = 3077}, {tool_id = 100, build = 3077}, {tool_id = 101, build = 3077}, {tool_id = 102, build = 3077}, {tool_id = 103, build = 3077}, {tool_id = 104, build = 3077}]
 min_count = 1
 min_fraction = 0.51
 
 [[inventory.rules]]
 class = "library"
 reason = "Program-format file outside the declared source compiler and calibration evidence."
+
+[models.agent-low]
+kind = "command"
+argv = ["codex", "exec", "-m", "MODEL", "-c", "model_reasoning_effort=EFFORT", "-s", "workspace-write", "--skip-git-repo-check", "--ephemeral", "-C", "{job}", "-o", "{job}/answer.md", "{prompt}"]
+time_limit = 600
+enabled = true
+efforts = ["low", "medium", "high", "xhigh"]
+limit_pattern = "(?im)^.*(?:usage limit|rate limit|quota exceeded).*$"
+
+[models.agent-medium]
+kind = "command"
+argv = ["codex", "exec", "-m", "MODEL", "-c", "model_reasoning_effort=EFFORT", "-s", "workspace-write", "--skip-git-repo-check", "--ephemeral", "-C", "{job}", "-o", "{job}/answer.md", "{prompt}"]
+time_limit = 1800
+enabled = true
+efforts = ["low", "medium", "high", "xhigh"]
+limit_pattern = "(?im)^.*(?:usage limit|rate limit|quota exceeded).*$"
+
+[models.agent-high]
+kind = "command"
+argv = ["codex", "exec", "-m", "MODEL", "-c", "model_reasoning_effort=EFFORT", "-s", "workspace-write", "--skip-git-repo-check", "--ephemeral", "-C", "{job}", "-o", "{job}/answer.md", "{prompt}"]
+time_limit = 3600
+enabled = true
+efforts = ["low", "medium", "high", "xhigh"]
+limit_pattern = "(?im)^.*(?:usage limit|rate limit|quota exceeded).*$"
+
+[models.agent-xhigh]
+kind = "command"
+argv = ["codex", "exec", "-m", "MODEL", "-c", "model_reasoning_effort=EFFORT", "-s", "workspace-write", "--skip-git-repo-check", "--ephemeral", "-C", "{job}", "-o", "{job}/answer.md", "{prompt}"]
+time_limit = 7200
+enabled = true
+efforts = ["low", "medium", "high", "xhigh"]
+limit_pattern = "(?im)^.*(?:usage limit|rate limit|quota exceeded).*$"
+
+[tiers.small]
+models = ["agent-low"]
+max_code_bytes = 128
+attempts = 3
+batch = 8
+
+[tiers.medium]
+models = ["agent-medium"]
+max_code_bytes = 512
+attempts = 3
+batch = 3
+
+[tiers.large]
+models = ["agent-high"]
+attempts = 3
+batch = 1
+
+[tiers.design]
+models = ["agent-xhigh"]
+attempts = 3
+batch = 1

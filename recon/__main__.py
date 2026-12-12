@@ -46,13 +46,23 @@ def parser():
         sub = commands.add_parser(name)
         sub.add_argument('--json', action='store_true')
         if name == 'inventory':
+            sub.add_argument('--remove-missing', action='store_true')
             sub.add_argument('--update', action='store_true', help='replace the checked inventory reference')
+    worker = commands.add_parser('worker')
+    worker_actions = worker.add_subparsers(dest='worker_action', required=True)
+    worker_check = worker_actions.add_parser('check')
+    worker_check.add_argument('model', nargs='?')
+    worker_run = worker_actions.add_parser('run')
+    worker_run.add_argument('--tier', required=True)
+    worker_run.add_argument('--model', required=True)
+    worker_run.add_argument('--job', required=True)
+    worker_run.add_argument('--trial', action='store_true', help='keep worker receipts only in disposable state')
     run = commands.add_parser('run')
     run.add_argument('--test-mode', action='store_true', help=argparse.SUPPRESS)
     # Accept root on either side of the command without replacing the global value.
     for sub in commands.choices.values():
         sub.add_argument('--root', default=argparse.SUPPRESS, help=argparse.SUPPRESS)
-    for sub in actions.choices.values():
+    for sub in list(actions.choices.values()) + list(worker_actions.choices.values()):
         sub.add_argument('--root', default=argparse.SUPPRESS, help=argparse.SUPPRESS)
     return p
 
@@ -98,7 +108,7 @@ def main(argv=None):
             failed = False
             with command_signals(), run_lock(config.root):
                 try:
-                    result = inventory.inventory(config, update=args.update) if args.command == 'inventory' else symbols.symbols(config)
+                    result = inventory.inventory(config, update=args.update, remove_missing=args.remove_missing) if args.command == 'inventory' else symbols.symbols(config)
                 except inventory.InventoryError as error:
                     result, failed = error.report, True
             if args.json:
@@ -109,6 +119,10 @@ def main(argv=None):
                     print('reconstruct, not configured: '+name)
                 if not result['reference_exists']:
                     print('inventory reference does not exist; inventory --update creates it')
+                for root in result['not_checked_here']:
+                    print('not checked here: '+root)
+                for difference in result['accepted_differences']:
+                    print('accepted reference difference: '+difference)
                 if result['updated']:
                     print('inventory reference updated')
                 for note in result['library_differences']:
@@ -119,6 +133,16 @@ def main(argv=None):
                 for name, count in result.items():
                     print(f'{name}: {count} function symbols')
             return 2 if failed else 0
+        elif args.command == 'worker':
+            from . import workers
+            if args.worker_action == 'check':
+                report = workers.check(config, args.model)
+                print(dumps(report), end='')
+                return 0 if all(m['exists'] for m in report.values()) else 2
+            with command_signals(), run_lock(config.root):
+                result = workers.run(config, args.tier, args.model, args.job, trial=args.trial)
+            print(dumps(result), end='')
+            return 0 if result['status'] == 'completed' else 2
         elif args.command == 'run':
             return Runner(config, test_mode=args.test_mode).run()
         elif args.command in ('ref', 'status'):
@@ -138,6 +162,9 @@ def main(argv=None):
                                                                'input_hash': None, 'started': None,
                                                                'finished': None, 'detail': 'not started'}))
                     status['stages'] = ordered + [recorded[name] for name in sorted(recorded)]
+                    from .workers import worker_status
+                    status['programs_by_step'] = config.program_groups()
+                    status.update(worker_status(config))
                     print(dumps(status), end='')
                 finally:
                     state.close()

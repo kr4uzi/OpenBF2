@@ -129,12 +129,14 @@ class SymbolReaderTests(unittest.TestCase):
     def test_overlaps_retain_symbol_indices_and_known_units(self):
         data = elf_image(records=[('u.cpp', 0, 0, 4, 0, 0xfff1), ('a', 0x1000, 3, 2, 0, 5),
                                   ('v.cpp', 0, 0, 4, 0, 0xfff1), ('b', 0x1001, 2, 2, 0, 5)])
-        pair = sy.lists(data)[2]['overlaps'][0]
-        self.assertEqual((pair['first_symbol_index'], pair['second_symbol_index']), (2, 4))
-        self.assertEqual((pair['first_symbol_table'], pair['second_symbol_table']), (4, 4))
-        self.assertEqual((pair['first_unit'], pair['second_unit']), ('u.cpp', 'v.cpp'))
-        self.assertEqual((pair['first_unit_index'], pair['second_unit_index']), (1, 3))
-        self.assertEqual((pair['first_unit_table'], pair['second_unit_table']), (4, 4))
+        functions, _, summary = sy.lists(data)
+        rows = list(csv.DictReader(io.StringIO(functions.decode())))
+        pair = summary['overlaps'][0]
+        self.assertEqual((pair['first_row'], pair['second_row']), (0, 1))
+        first, second = rows[pair['first_row']], rows[pair['second_row']]
+        self.assertEqual((first['unit'], second['unit']), ('u.cpp', 'v.cpp'))
+        self.assertEqual((first['unit_index'], second['unit_index']), ('1', '3'))
+        self.assertEqual((first['unit_table'], second['unit_table']), ('4', '4'))
 
     def test_gap_summary_has_only_unexplained_ranges_and_padding_histogram(self):
         gaps = []
