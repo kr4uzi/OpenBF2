@@ -211,6 +211,23 @@ def root_path(root, name, *, follow_final=True):
     return root.joinpath(*parts)
 
 
+def validate_symlinks(root):
+    """Recheck the complete installed graph after all package members are present."""
+    root = Path(root).resolve()
+    for directory, dirs, files in os.walk(root, followlinks=False):
+        for name in dirs + files:
+            path = Path(directory)/name
+            if path.is_symlink():
+                root_path(root, path.relative_to(root))
+
+
+def replace_entry(path):
+    if path.is_dir() and not path.is_symlink():
+        raise ReconError('package: link replaces directory')
+    if path.exists() or path.is_symlink():
+        path.unlink()
+
+
 def unpack_deb(data, root):
     root = Path(root).resolve(); root.mkdir(parents=True, exist_ok=True)
     members = list(ar_members(data))
@@ -235,8 +252,10 @@ def unpack_deb(data, root):
                 root_path(root, logical)
             elif member.islnk():
                 target = safe_name(member.linkname)
-                root_path(root, target)
-                links.append((relative, target))
+                target = root_path(root, target)
+                if path.is_dir() and not path.is_symlink():
+                    raise ReconError('package: link replaces directory')
+                links.append((path, target))
                 continue
             elif not (member.isdir() or member.isfile()):
                 raise ReconError(f'package: unsupported member {member.name}')
@@ -246,7 +265,7 @@ def unpack_deb(data, root):
                 path.mkdir(exist_ok=True)
                 path.chmod(member.mode & 0o777)
             elif member.issym():
-                if path.exists() or path.is_symlink(): path.unlink()
+                replace_entry(path)
                 path.symlink_to(member.linkname)
             else:
                 if path.is_symlink(): path.unlink()
@@ -254,14 +273,16 @@ def unpack_deb(data, root):
                 with path.open('wb') as output:
                     while chunk := stream.read(1024*1024): output.write(chunk)
                 path.chmod(member.mode & 0o777)
-        for relative, source in links:
-            # Both ends are resolved afresh: later members may change aliases.
-            path = root_path(root, relative, follow_final=False)
-            target = root_path(root, source)
+        for path, target in links:
+            # Freeze both walks at member-read time. Never let later aliases
+            # move the destination or source of a deferred hard link.
+            if (root_path(root, path.relative_to(root), follow_final=False) != path or
+                    root_path(root, target.relative_to(root)) != target):
+                raise ReconError('package: unsafe hard link path changed')
             if not target.is_file():
                 raise ReconError('package: unsafe hard link')
             if path == target:
                 continue
             path.parent.mkdir(parents=True, exist_ok=True)
-            if path.exists() or path.is_symlink(): path.unlink()
+            replace_entry(path)
             os.link(target, path)

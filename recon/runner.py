@@ -62,10 +62,6 @@ class Runner:
                         try:
                             from .toolchains import cleanup
                             cleanup(self.config)
-                        except (ReconError, OSError) as error:
-                            if not self.signals:
-                                raise
-                            print(f'container cleanup incomplete: {error}', file=sys.stderr, flush=True)
                         finally:
                             if self.state:
                                 try:

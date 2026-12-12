@@ -6,6 +6,7 @@ import sys
 from .config import Config, ReconError
 from .identify import identify, identify_program
 from .journal import run_lock
+from .lifetime import command_signals, CommandInterrupted
 from .reference import query, setup
 from .runner import Runner
 from .state import State
@@ -28,7 +29,7 @@ def parser():
     tc = commands.add_parser('toolchain')
     actions = tc.add_subparsers(dest='toolchain_action', required=True)
     tc_run = actions.add_parser('run')
-    tc_run.add_argument('--work', help='writable work folder (default: fresh folder under cache/)')
+    tc_run.add_argument('--work', help='writable work folder (default: fresh folder under cache/work/)')
     tc_run.add_argument('name')
     tc_run.add_argument('argv', nargs=argparse.REMAINDER)
     tc_prove = actions.add_parser('prove')
@@ -66,12 +67,13 @@ def main(argv=None):
                     if args.name or args.resolve: raise ReconError('--name and --resolve are only for toolchains')
                     setup(config, args.update)
         elif args.command == 'toolchain':
-            if args.toolchain_action == 'run':
-                command = args.argv[1:] if args.argv[:1] == ['--'] else args.argv
-                status = toolchains.run(config, args.name, command, work=args.work).returncode
-                return status if status >= 0 else 128-status
-            with run_lock(config.root):
-                return toolchains.prove(config, args.name)
+            with command_signals():
+                if args.toolchain_action == 'run':
+                    command = args.argv[1:] if args.argv[:1] == ['--'] else args.argv
+                    status = toolchains.run(config, args.name, command, work=args.work).returncode
+                    return status if status >= 0 else 128-status
+                with run_lock(config.root):
+                    return toolchains.prove(config, args.name)
         elif args.command == 'identify':
             if bool(args.file) == bool(args.program):
                 raise ReconError('identify: supply exactly one file or --program')
@@ -109,6 +111,8 @@ def main(argv=None):
                 finally:
                     state.close()
         return 0
+    except CommandInterrupted:
+        return 130
     except (ReconError, OSError, sqlite3.Error, ValueError) as error:
         print(f'recon: {error}', file=sys.stderr)
         return 2

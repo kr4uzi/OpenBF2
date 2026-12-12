@@ -197,7 +197,7 @@ def staged_contents(root):
         fields = entry.split()
         name = os.fsdecode(next(entries))
         # Unmerged paths and non-regular staged files never bypass protection.
-        if len(fields) != 5 or fields[1] not in (b'100644', b'100755', b'000000'):
+        if len(fields) != 5 or fields[4] == b'U' or fields[1] not in (b'100644', b'100755', b'000000'):
             objects[name] = False
         else:
             objects[name] = fields[3].decode() if fields[1] != b'000000' else None

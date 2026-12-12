@@ -66,6 +66,27 @@ class ELFFile:
         self.reader, self.bits, self.header = r, bits, header
         self.sections, self.names = sections, strings
 
+    def program_headers(self):
+        phoff, phsize, phnum = self.header[4], self.header[8], self.header[9]
+        if not phoff:
+            if phnum:
+                raise ReconError('ELF: missing program table')
+            return []
+        fmt = 'IIIIIIII' if self.bits == 32 else 'IIQQQQQQ'
+        if phsize < struct.calcsize(self.reader.endian + fmt):
+            raise ReconError('ELF: program header entry too small')
+        if phnum == 0xffff:
+            if not self.sections:
+                raise ReconError('ELF: extended program count requires section zero')
+            phnum = self.sections[0][7]
+        self.reader.take(phoff, phsize * phnum)
+        return [self.reader.unpack(fmt, phoff + i * phsize) for i in range(phnum)]
+
+    def is_shared_library(self):
+        # ET_DYN also describes position-independent executables.
+        return self.header[0] == 3 and not (self.header[3] and
+                                           any(p[0] == 3 for p in self.program_headers()))
+
     def section_name(self, section):
         return Reader(self.names).string(section[0]) if self.names else ''
 
@@ -195,19 +216,9 @@ def elf(data, units=False):
                 if tag == 1:
                     needed.append(text_at(blob, value))
     if not any(s[1] == 6 for s in sections) and header[4]:
-        phoff, phsize, phnum = header[4], header[8], header[9]
-        phfmt = 'IIIIIIII' if bits == 32 else 'IIQQQQQQ'
-        if phsize < struct.calcsize(r.endian + phfmt):
-            raise ReconError('ELF: program header entry too small')
-        if phnum == 0xffff:
-            if not sections:
-                raise ReconError('ELF: extended program count requires section zero')
-            phnum = sections[0][7]
-        r.take(phoff, phsize * phnum)
         segments = []
         dynamics = []
-        for i in range(phnum):
-            p = r.unpack(phfmt, phoff + i * phsize)
+        for p in image.program_headers():
             typ = p[0]
             offset, address, length = (p[1], p[2], p[4]) if bits == 32 else (p[2], p[3], p[5])
             if typ == 1:
@@ -380,6 +391,8 @@ def pe(data):
                 entry = r.unpack('8I', offset(imports + cursor))
                 if not any(entry):
                     break
+                if entry[0] not in (0, 1):
+                    raise ReconError('PE: delay import has unsupported attributes')
                 name_rva = entry[1] if entry[0] & 1 else entry[1] - image_base
                 delay_dlls.append(r.string(offset(name_rva)))
                 cursor += 32

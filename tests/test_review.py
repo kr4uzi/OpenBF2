@@ -32,6 +32,7 @@ def package_members(entries):
         for name, kind, value in entries:
             member = tarfile.TarInfo(name)
             member.type = kind
+            member.mode = 0o755 if kind == tarfile.DIRTYPE else 0o644
             if kind == tarfile.REGTYPE:
                 member.size = len(value)
                 tar.addfile(member, io.BytesIO(value))
@@ -113,11 +114,11 @@ class EngineReviewTests(RootCase):
             data[0x580:0x589] = b'LATE.dll\0'
             path = self.root/'pe'; path.write_bytes(data)
             self.assertEqual(identify(path)['delay_imported_dlls'], [] if size == 0 else ['LATE.dll'])
-        # Only the RVA/VA flag matters for the names; reserved flags do not
-        # make a bounded directory unterminated or invalidate its pointers.
+        # Reserved attribute bits are invalid even when the name pointer is valid.
         struct.pack_into('<I', data, 0x500, 3)
         path.write_bytes(data)
-        self.assertEqual(identify(path)['delay_imported_dlls'], ['LATE.dll'])
+        with self.assertRaisesRegex(ReconError, 'attributes'): identify(path)
+        struct.pack_into('<I', data, 0x500, 1)
         struct.pack_into('<I', data, 0x504, 0x999999)
         path.write_bytes(data)
         with self.assertRaises(ReconError): identify(path)
@@ -236,26 +237,26 @@ class EngineReviewTests(RootCase):
             while not list((self.root/'fake-containers').glob('*')) and time.monotonic() < deadline:
                 time.sleep(.02)
             self.assertTrue(list((self.root/'fake-containers').glob('*')))
-            self.assertTrue(list((self.root/'cache/toolchains/fixture').glob('proof-*')))
+            self.assertTrue(list((self.root/'cache/work').glob('proof-*')))
             proc.send_signal(signal.SIGTERM); time.sleep(.1)
             self.assertIsNone(proc.poll())
             proc.send_signal(signal.SIGTERM)
             out, err = proc.communicate(timeout=5)
             self.assertEqual(proc.returncode,130,out+err)
             self.assertFalse(list((self.root/'fake-containers').glob('*')))
-            self.assertFalse(list((self.root/'cache/toolchains/fixture').glob('proof-*')))
+            self.assertFalse(list((self.root/'cache/work').glob('proof-*')))
         finally:
             if proc.poll() is None: proc.kill()
             proc.communicate(timeout=5)
 
     def test_explicit_work_folder_is_the_only_writable_mount(self):
         c = test_toolchains.ToolchainTests.kit(self)
-        r = self.cli('toolchain','run','--work','cache/explicit','fixture','--','exit-seven')
+        r = self.cli('toolchain','run','--work','cache/work/explicit','fixture','--','exit-seven')
         self.assertEqual(r.returncode,7,r.stdout+r.stderr)
         calls = test_toolchains.ToolchainTests.calls(self)
         args = next(a for a in calls if a[0]=='run')
         mounts = [args[i+1] for i,a in enumerate(args) if a=='--volume']
-        self.assertEqual(mounts,[str(self.root)+':/checkout:ro', str(self.root/'cache/explicit')+':/work:rw'])
+        self.assertEqual(mounts,[str(self.root)+':/checkout:ro', str(self.root/'cache/work/explicit')+':/work:rw'])
         for work in (self.root, self.root/'.git', self.root/'state', self.root/'src',self.root/'cache'):
             with self.assertRaises(ReconError): toolchains.run(c,'fixture',['true'],work=work)
 

@@ -9,10 +9,19 @@ from recon.config import Config
 from recon.runner import Runner
 from recon.stages import Stage
 from recon.state import State
-from support import RootCase
+from support import RootCase, git
 
 
 class RunnerTests(RootCase):
+    def setUp(self):
+        super().setUp()
+        # Exercise startup and final cleanup even on hosts without an engine.
+        lock = self.root/'toolchains/cleanup/lock'
+        lock.parent.mkdir(parents=True)
+        lock.write_text('fixture cleanup lock\n')
+        git(self.root, 'add', 'toolchains'); git(self.root, 'commit', '-qm', 'cleanup lock')
+        (self.root/'recon.local.toml').write_text('[container]\nengine="./missing-engine"\n')
+
     def test_stage_input_hash_and_gates(self):
         values={'input':1}
         class Calls:
