@@ -162,10 +162,10 @@ subprocess.run(['./try.sh', 'f', 'try/f/1/candidate.cpp'], check=True)
         if interrupt:
             with self.assertRaises(CommandInterrupted): w.run(c, 'small', 'first', folder, compare)
         else:
-            self.assertEqual(w.run(c, 'small', 'first', folder, compare)['status'], 'timeout')
+            self.assertEqual(w.run(c, 'small', 'first', folder, compare)['status'], 'failed')
         # g was first seen only after the writer was ended, so it cannot settle.
         self.assertFalse((folder/'try/g/1/result.txt').exists())
-        self.assertEqual(self.metadata(folder)['status'], 'interrupted' if interrupt else 'timeout')
+        self.assertEqual(self.metadata(folder)['status'], 'interrupted' if interrupt else 'failed')
 
     def test_timeout_does_not_settle_new_candidate_written_during_slow_hook(self):
         self.final_submission(False)
@@ -461,6 +461,8 @@ Path(os.environ['TMPDIR'], 'draft').write_bytes(b'x'*65536)
         result = w.run(c, 'small', 'first', folder)
         self.assertEqual(result['status'], 'completed')
         data = self.metadata(folder)
+        self.assertEqual(list((folder/'work/tmp').iterdir()), [])
+        (folder/'work/draft').write_bytes(b'x'*65536)
         with patch.object(w, 'MAX_CANDIDATE_BYTES', 32768), self.assertRaisesRegex(ReconError, 'draft size limit'):
             w.inspect_job(folder, data, 3)
 
@@ -664,9 +666,11 @@ Path(os.environ['TMPDIR'], 'draft').write_bytes(b'x'*65536)
             return 'compared verdict'
         with patch.object(w, 'save_job', side_effect=save), self.assertRaises(CommandInterrupted):
             w.run(c, 'small', 'first', folder, compare)
-        self.assertIn('f/1', self.metadata(folder)['results'])
+        self.assertTrue(self.metadata(folder)['results']['f/1']['row_pending'])
+        c.data['models']['first']['argv'] = [sys.executable, '-c', 'pass']
+        w.run(c, 'small', 'first', folder, lambda *a: self.fail('must recover verdict'))
         with (self.root/'state/attempts.csv').open() as stream:
-            rows = list(csv.DictReader(stream))
+            rows = [r for r in csv.DictReader(stream) if r['attempts'] == '1']
         self.assertEqual([(r['attempts'], r['verdict']) for r in rows], [('1', 'compared verdict')])
 
     def test_killed_in_place_writer_does_not_make_partial_candidate_stable(self):
@@ -681,6 +685,163 @@ Path(os.environ['TMPDIR'], 'draft').write_bytes(b'x'*65536)
         calls = []
         with patch.object(w, 'end_group', side_effect=end):
             result = w.run(c, 'small', 'first', folder, lambda *a: calls.append(a) or 'verdict')
-        self.assertEqual(result['status'], 'timeout')
+        self.assertEqual(result['status'], 'failed')
+        self.assertIn('without verdict', result['reason'])
         self.assertEqual(calls, [])
         self.assertEqual(self.metadata(folder)['results'], {})
+
+
+    def test_tmp_allows_special_entries_large_files_and_many_entries_but_total_is_bounded(self):
+        c = self.fixture('pass\n')
+        folder = w.create_job(c, 'small', ['f'])
+        data = self.metadata(folder); tmp = folder/'work/tmp'
+        # Synthetic metadata exercises kind handling without binding a socket
+        # on hosts whose process sandbox forbids local sockets/FIFOs.
+        for name in ('socket', 'fifo'): (tmp/name).touch()
+        target = self.root/'outside'; target.write_bytes(b'keep')
+        (tmp/'link').symlink_to(target)
+        (tmp/'large').write_bytes(b'x'*(w.MAX_CANDIDATE_BYTES+1))
+        baseline = sum(1 for _ in folder.rglob('*'))
+        for n in range(30): (tmp/str(n)).touch()
+        real_stat = Path.lstat
+        def special(path, *args, **kw):
+            info = real_stat(path, *args, **kw)
+            if path.parent == tmp and path.name in ('socket', 'fifo'):
+                values = list(info)
+                values[0] = (stat.S_IFSOCK if path.name == 'socket' else stat.S_IFIFO) | 0o600
+                return os.stat_result(values)
+            return info
+        read = w.job_read
+        def never_read_tmp(folder, path, limit):
+            self.assertNotIn(tmp, path.parents)
+            return read(folder, path, limit)
+        with patch.object(Path, 'lstat', special), patch.object(w, 'job_read', side_effect=never_read_tmp):
+            with patch.object(w, 'MAX_ENTRIES', baseline):
+                self.assertEqual(w.inspect_job(folder, data, 3), [])
+            with patch.object(w, 'MAX_JOB_BYTES', w.MAX_CANDIDATE_BYTES), self.assertRaisesRegex(ReconError, 'total size'):
+                w.inspect_job(folder, data, 3)
+        self.assertEqual(w.run(c, 'small', 'first', folder)['status'], 'completed')
+        self.assertEqual(list(tmp.iterdir()), [])
+        self.assertEqual(target.read_bytes(), b'keep')
+
+    def test_tmp_emptied_after_group_even_when_worker_failed(self):
+        c = self.fixture("Path('work/tmp/left').write_text('left'); sys.exit(1)\n")
+        folder = w.create_job(c, 'small', ['f'])
+        self.assertEqual(w.run(c, 'small', 'first', folder)['status'], 'failed')
+        self.assertEqual(list((folder/'work/tmp').iterdir()), [])
+
+    def test_once_observed_candidate_compared_after_kill(self):
+        c = self.fixture('while True: time.sleep(.01)\n')
+        c.data['models']['first']['time_limit'] = .01
+        folder = w.create_job(c, 'small', ['f'])
+        self.candidate(folder)
+        calls = []
+        result = w.run(c, 'small', 'first', folder, lambda *a: calls.append(1) or 'verdict')
+        self.assertEqual(result['status'], 'timeout')
+        self.assertEqual(calls, [1])
+        self.assertIn('f/1', self.metadata(folder)['results'])
+
+    def test_completed_with_unobserved_published_candidate_is_failed(self):
+        c = self.fixture('pass\n')
+        folder = w.create_job(c, 'small', ['f'])
+        def end(proc):
+            proc.wait(timeout=5)
+            self.candidate(folder)
+        with patch.object(w, 'end_group', side_effect=end), patch.object(w, 'group_exists', return_value=True):
+            r = w.run(c, 'small', 'first', folder)
+        self.assertEqual(r['status'], 'failed')
+        self.assertIn('without verdict', r['reason'])
+
+    def test_append_then_interrupt_replays_pending_row_once(self):
+        c = self.fixture('pass\n')
+        folder = w.create_job(c, 'small', ['f'])
+        self.candidate(folder)
+        append = w.append_attempt
+        def interrupted(*args, **kw):
+            append(*args, **kw)
+            if args[4] == 1: raise CommandInterrupted()
+        with patch.object(w, 'append_attempt', side_effect=interrupted), self.assertRaises(CommandInterrupted):
+            w.run(c, 'small', 'first', folder, lambda *a: 'verdict')
+        self.assertTrue(self.metadata(folder)['results']['f/1']['row_pending'])
+        w.run(c, 'small', 'first', folder, lambda *a: self.fail('already judged'))
+        with (self.root/'state/attempts.csv').open() as stream:
+            rows = [r for r in csv.DictReader(stream) if r['attempts'] == '1']
+        self.assertEqual(len(rows), 1)
+        self.assertFalse(self.metadata(folder)['results']['f/1']['row_pending'])
+
+    def test_job_rules_are_short_worker_only_and_trial_explicit(self):
+        c = self.fixture('pass\n')
+        folder = w.create_job(c, 'small', ['f'], trial=True)
+        rules = (folder/'AGENTS.md').read_text()
+        self.assertIn('C++98', rules)
+        self.assertNotIn('PLAN.md', rules)
+        self.assertLess(len(rules), 1500)
+        self.assertTrue((folder/'TASK.md').read_text().startswith('Read nothing outside this folder.'))
+        self.assertIn('placeholder on purpose; submit a small dummy body', (folder/'TASK.md').read_text())
+        (folder/'AGENTS.md').write_text('changed')
+        with self.assertRaisesRegex(ReconError, 'protected packet'):
+            w.inspect_job(folder, self.metadata(folder), 3)
+
+
+    def test_trial_conversion_keeps_explicit_task_and_protected_hash(self):
+        c = self.fixture('pass\n')
+        folder = w.create_job(c, 'small', ['f'])
+        w.run(c, 'small', 'first', folder, trial=True)
+        task = (folder/'TASK.md').read_bytes()
+        self.assertIn(b'placeholder on purpose; submit a small dummy body', task)
+        self.assertEqual(self.metadata(folder)['protected']['TASK.md'], hashlib.sha256(task).hexdigest())
+
+    def test_attempt_identity_keeps_distinct_jobs_with_identical_row_values(self):
+        c = self.fixture('pass\n')
+        (self.root/'state').mkdir(exist_ok=True)
+        for identity in ('one/f/1', 'two/f/1', 'one/f/1'):
+            w.append_attempt(c, 'f', 'small', 'first', 1, 'verdict', 0, timestamp=1, identity=identity)
+        with (self.root/'state/attempts.csv').open() as stream:
+            rows = list(csv.DictReader(stream))
+        self.assertEqual([r['job_attempt'] for r in rows], ['one/f/1', 'two/f/1'])
+        with self.assertRaisesRegex(ReconError, 'conflicting replay'):
+            w.append_attempt(c, 'f', 'small', 'first', 1, 'other verdict', 0, timestamp=1, identity='one/f/1')
+
+
+    def test_compare_area_cleans_leftovers_without_locks(self):
+        c = self.fixture('pass\n')
+        base = self.root/'state/compare'
+        base.mkdir(parents=True)
+        (base/'.lock').touch()  # A leftover registry from an older run.
+        stale = base/'recon-compare-old'; stale.mkdir()
+        (stale/'candidate.cpp').write_bytes(b'old')
+        outside = self.root/'outside'; outside.mkdir()
+        (outside/'keep').write_bytes(b'keep')
+        (base/'link').symlink_to(outside, target_is_directory=True)
+        with patch.object(w.fcntl, 'flock', side_effect=AssertionError('comparison must not lock')):
+            with w.compare_area(c) as area:
+                self.assertEqual(list(base.iterdir()), [area])
+                self.assertEqual(stat.S_IMODE(area.stat().st_mode), 0o700)
+            self.assertEqual(list(base.iterdir()), [])
+        self.assertEqual((outside/'keep').read_bytes(), b'keep')
+
+    def test_compare_base_link_refused_before_cleanup(self):
+        c = self.fixture('pass\n')
+        target = self.root/'outside'; target.mkdir()
+        (self.root/'state').mkdir(exist_ok=True)
+        (self.root/'state/compare').symlink_to(target, target_is_directory=True)
+        with self.assertRaisesRegex(ReconError, 'links forbidden'):
+            with w.compare_area(c): self.fail('must refuse')
+        self.assertEqual(list(target.iterdir()), [])
+
+
+    def test_published_pair_without_verdict_cannot_complete(self):
+        c = self.fixture('pass\n')
+        folder = w.create_job(c, 'small', ['f'])
+        candidate = self.candidate(folder)
+        os.link(candidate, candidate.with_name('.candidate-'+'f'*32))
+        # Publish the pair only after startup's recovery cleanup.
+        inspect = w.inspect_job
+        def inspection(*args):
+            pair = candidate.with_name('.candidate-'+'f'*32)
+            if not pair.exists(): os.link(candidate, pair)
+            return inspect(*args)
+        with patch.object(w, 'inspect_job', side_effect=inspection):
+            result = w.run(c, 'small', 'first', folder)
+        self.assertEqual(result['status'], 'failed')
+        self.assertIn('without verdict', result['reason'])

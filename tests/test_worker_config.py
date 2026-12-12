@@ -172,5 +172,6 @@ efforts=["light"]
         c.local = tomllib.loads((PACKAGE_ROOT/'recon.local.example.toml').read_text())
         for name, values in c.local['models'].items():
             argv = w.resolved(c, name, self.root)
+            self.assertIn('project_root_markers=["TASK.md"]', argv)
             self.assertEqual(argv[argv.index('-m')+1], values['model'])
             self.assertEqual(argv[argv.index('-c')+1], 'model_reasoning_effort='+values['effort'])

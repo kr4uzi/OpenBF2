@@ -1,5 +1,7 @@
 # Rules for work in this tree
 
+## For people and engine work (not reconstruction workers)
+
 Read `PLAN.md` first. It says what is built here and why.
 
 ## For everyone

@@ -1,6 +1,7 @@
 """Command workers exchange bounded candidates with an engine-owned compare hook."""
 from contextlib import contextmanager
 import csv
+import fcntl
 import hashlib
 import json
 import os
@@ -234,6 +235,17 @@ def worker_interpreter(config):
     return value
 
 
+WORKER_RULES = '''# Reconstruction worker
+
+Read nothing outside this folder. You receive a packet for one function and return one function body.
+Header changes are requests, not edits: say which declaration you need and why.
+Write a candidate, submit with ./try.sh, read the differing lines, and repeat within the attempt limit.
+Return the best attempt and its reported percentage. Write C++98 or C89.
+No inline assembler, pragmas, attributes, or compiler conditionals.
+Platform or dedicated-server conditionals are allowed only where originals differ in behaviour or calls.
+'''
+
+
 TRY_SCRIPT = r'''import os, pathlib, sys, time, re, stat, uuid
 
 def main():
@@ -318,6 +330,7 @@ def create_job(config, tier, functions, *, identifier=None, trial=False):
         plain(function, 'function')
     folder = job_path(config, config.root/'state/jobs'/(identifier or uuid.uuid4().hex))
     folder.mkdir(parents=True)
+    (folder/'AGENTS.md').write_text(WORKER_RULES)
     (folder/'try').mkdir()
     (folder/'work').mkdir()
     (folder/'work/tmp').mkdir()
@@ -326,6 +339,8 @@ def create_job(config, tier, functions, *, identifier=None, trial=False):
         packet.mkdir(parents=True)
         (packet/'placeholder.md').write_text('Function packet is not built yet.\n')
     (folder/'TASK.md').write_text(
+        'Read nothing outside this folder. Read AGENTS.md here for worker rules.\n'
+        'The packet is a placeholder on purpose; submit a small dummy body for a trial job.\n'
         'Return function bodies only, C++98 or C89. No assembler, pragmas, attributes or compiler conditionals.\n'
         'Header changes are requests, never edits. Only platform or dedicated-server behaviour may use conditionals.\n'
         'Keep drafts in work/; write the final report in answer.md. The engine alone compares.\n'
@@ -467,39 +482,59 @@ def read_job(folder):
         for relative, fingerprint in data['protected'].items():
             parts = Path(relative).parts
             if (not parts or Path(relative).is_absolute() or '..' in parts or
-                    relative not in ('TASK.md', 'try.sh') and
+                    relative not in ('TASK.md', 'try.sh', 'AGENTS.md') and
                     not (len(parts) == 3 and parts[0] == 'packet' and parts[1] in data['functions'] and parts[2] == 'placeholder.md') or
                     not isinstance(fingerprint, str) or not re.fullmatch('[0-9a-f]{64}', fingerprint)):
                 raise ValueError('invalid protected path or hash')
-        expected = {'TASK.md', 'try.sh'} | {'packet/'+f+'/placeholder.md' for f in data['functions']}
+        expected = {'TASK.md', 'try.sh', 'AGENTS.md'} | {'packet/'+f+'/placeholder.md' for f in data['functions']}
         if set(data['protected']) != expected:
             raise ValueError('incomplete protected paths')
         for key, result in data['results'].items():
             function, number = key.split('/')
             if (function not in data['functions'] or number not in {str(n) for n in range(1, MAX_ATTEMPTS+1)} or
-                    set(result) != {'sha256', 'verdict'} or not re.fullmatch('[0-9a-f]{64}', result['sha256']) or
+                    set(result) - {'sha256', 'verdict', 'row_pending', 'row'} or not {'sha256', 'verdict'} <= set(result) or not re.fullmatch('[0-9a-f]{64}', result['sha256']) or
                     not isinstance(result['verdict'], str)):
                 raise ValueError('invalid result')
+            if 'row_pending' in result:
+                row = result.get('row')
+                if (type(result['row_pending']) is not bool or not isinstance(row, dict) or
+                        set(row) != {'model', 'seconds', 'time'} or
+                        not isinstance(row['model'], str) or
+                        any(type(row[k]) not in (int, float) or not 0 <= row[k] < 1e15 for k in ('seconds', 'time'))):
+                    raise ValueError('invalid pending row')
         return data
     except (ValueError, TypeError, KeyError, AttributeError) as error:
         raise ReconError('worker job: invalid manifest') from error
 
 
-def compare_snapshot(config, compare, function, content):
-    # The hook sees a stable engine-owned copy, outside the worker's writable job.
+@contextmanager
+def compare_area(config):
     base = config.root/'state/compare'
+    if base.is_symlink():
+        raise ReconError('worker compare: links forbidden')
     base.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(prefix='recon-compare-', dir=base) as temporary:
-        candidate = Path(temporary)/'candidate.cpp'
-        candidate.write_bytes(content)
-        verdict = compare(function, candidate)
-        try:
-            unchanged = bounded_read(candidate, MAX_CANDIDATE_BYTES) == content
-        except ReconError:
-            unchanged = False
-        if not unchanged:
-            raise ReconError('worker changed compare snapshot during comparison')
-        return verdict
+    clean_compare_temporaries(config)
+    path = Path(tempfile.mkdtemp(prefix='recon-compare-', dir=base))
+    try:
+        yield path
+    finally:
+        shutil.rmtree(path)
+
+
+def compare_snapshot(config, compare, function, content, area=None):
+    if area is None:
+        with compare_area(config) as area:
+            return compare_snapshot(config, compare, function, content, area)
+    candidate = area/'candidate.cpp'
+    candidate.write_bytes(content)
+    verdict = compare(function, candidate)
+    try:
+        unchanged = bounded_read(candidate, MAX_CANDIDATE_BYTES) == content
+    except ReconError:
+        unchanged = False
+    if not unchanged:
+        raise ReconError('worker changed compare snapshot during comparison')
+    return verdict
 
 
 def clean_compare_temporaries(config):
@@ -601,6 +636,11 @@ def inspect_job(folder, metadata, attempts):
                 continue
             except OSError as error:
                 raise ReconError(f'worker path: cannot inspect entry: {error}') from error
+            if relative.startswith('work/tmp/'):
+                total += info.st_size if not stat.S_ISDIR(info.st_mode) else 0
+                if total > MAX_JOB_BYTES:
+                    raise ReconError('worker job: total size limit exceeded')
+                continue
             entries += 1
             if entries > MAX_ENTRIES or stat.S_ISLNK(info.st_mode):
                 raise ReconError('worker path: link or entry limit violation')
@@ -701,36 +741,60 @@ def end_group(proc):
         return 'worker group leader did not exit after shutdown'
 
 
-def append_attempt(config, function, tier, model, attempts, verdict, seconds, *, trial=False):
+def append_attempt(config, function, tier, model, attempts, verdict, seconds, *, trial=False, timestamp=None, identity=''):
     path = config.root/'state/attempts.csv'
-    columns = ('time', 'function', 'tier', 'model', 'attempts', 'verdict', 'seconds', 'trial')
-    if path.exists():
-        with path.open(encoding='utf-8', newline='') as source:
-            reader = csv.reader(source)
-            if next(reader, None) == list(columns[:-1]):
-                # Preserve earlier rows, including quoted multiline verdicts.
-                temporary = None
-                try:
-                    with tempfile.NamedTemporaryFile(mode='w', encoding='utf-8', newline='',
-                                                     dir=path.parent, delete=False) as upgraded:
-                        temporary = Path(upgraded.name)
-                        writer = csv.writer(upgraded, lineterminator='\n')
-                        writer.writerow(columns)
-                        for row in reader:
-                            writer.writerow((*row, 'false'))
-                        upgraded.flush()
-                        os.fsync(upgraded.fileno())
-                    os.replace(temporary, path)
-                finally:
-                    if temporary is not None:
-                        temporary.unlink(missing_ok=True)
-    with path.open('a', encoding='utf-8', newline='') as stream:
-        writer = csv.writer(stream, lineterminator='\n')
-        if stream.tell() == 0:
-            writer.writerow(columns)
-        writer.writerow((time.time(), function, tier, model, attempts, verdict, round(seconds, 6), str(trial).lower()))
-        stream.flush()
-        os.fsync(stream.fileno())
+    columns = ('time', 'function', 'tier', 'model', 'attempts', 'verdict', 'seconds', 'trial', 'job_attempt')
+    row = list(map(str, (time.time() if timestamp is None else timestamp, function, tier, model,
+                        attempts, verdict, round(seconds, 6), str(trial).lower(), identity)))
+    with path.with_suffix('.lock').open('a') as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        rows = []
+        if path.exists():
+            with path.open(encoding='utf-8', newline='') as source:
+                reader = csv.reader(source)
+                header = next(reader, None)
+                if header not in (list(columns), list(columns[:-1]), list(columns[:-2])):
+                    raise ReconError('worker attempts: invalid CSV header')
+                for r in reader:
+                    if len(r) != len(header):
+                        raise ReconError('worker attempts: invalid CSV row')
+                    if header == list(columns[:-2]):
+                        r += ['false', '']
+                    elif header == list(columns[:-1]):
+                        r += ['']
+                    rows.append(r)
+        # Job/attempt identities make replay after append-before-clear idempotent.
+        if identity:
+            found = [r for r in rows if r[-1] == identity]
+            if found:
+                if found != [row]:
+                    raise ReconError('worker attempts: conflicting replay row')
+                return
+        temporary = None
+        try:
+            with tempfile.NamedTemporaryFile(mode='w', encoding='utf-8', newline='', dir=path.parent, delete=False) as stream:
+                temporary = Path(stream.name)
+                writer = csv.writer(stream, lineterminator='\n')
+                writer.writerow(columns)
+                writer.writerows(rows)
+                writer.writerow(row)
+                stream.flush()
+                os.fsync(stream.fileno())
+            os.replace(temporary, path)
+        finally:
+            if temporary is not None:
+                temporary.unlink(missing_ok=True)
+
+
+def flush_rows(config, folder, metadata):
+    for key, result in metadata['results'].items():
+        if result.get('row_pending'):
+            row = result['row']
+            append_attempt(config, key.split('/')[0], metadata['tier'], row['model'], int(key.split('/')[1]),
+                           result['verdict'], row['seconds'], trial=metadata.get('trial', False), timestamp=row['time'],
+                           identity=folder.name+'/'+key)
+            result['row_pending'] = False
+            save_job(folder, metadata)
 
 
 def validate_run(config, tier, model, folder):
@@ -754,6 +818,21 @@ def validate_run(config, tier, model, folder):
     return metadata, argv
 
 
+def empty_tmp(folder):
+    # shutil's descriptor-based implementation never follows links during removal.
+    with job_directory(folder, folder/'work') as directory:
+        try:
+            info = os.stat('tmp', dir_fd=directory, follow_symlinks=False)
+        except FileNotFoundError:
+            info = None
+        if info is not None:
+            if stat.S_ISDIR(info.st_mode):
+                shutil.rmtree('tmp', dir_fd=directory)
+            else:
+                os.unlink('tmp', dir_fd=directory)
+        os.mkdir('tmp', dir_fd=directory)
+
+
 def clean_job_temporaries(folder, metadata):
     with job_directory(folder, folder) as fd:
         for name in os.listdir(fd):
@@ -771,13 +850,19 @@ def clean_job_temporaries(folder, metadata):
 
 
 def _run(config, tier, model, folder, compare=None):
+    with compare_area(config) as area:
+        return _run_owned(config, tier, model, folder, compare, area)
+
+
+def _run_owned(config, tier, model, folder, compare, area):
     """Run one job. The hook returns verdict text and never accepts worker claims."""
     folder = job_path(config, folder)
     metadata, argv = validate_run(config, tier, model, folder)
     attempts = metadata['attempts']
     # The job copy is an output only, including after a coordinator crash.
     save_job(folder, metadata)
-    clean_compare_temporaries(config)
+    empty_tmp(folder)
+    flush_rows(config, folder, metadata)
     clean_job_temporaries(folder, metadata)
     recover_results(folder, metadata)
     inspect_job(folder, metadata, attempts)
@@ -793,7 +878,6 @@ def _run(config, tier, model, folder, compare=None):
     state = 'failed'
     compared = set()
     observed = {}
-    stable = {}
     require_stable = False
     failure = None
 
@@ -808,6 +892,7 @@ def _run(config, tier, model, folder, compare=None):
             group_ended = True
             # Drain time starts only after the bounded group-membership wait.
             capture.stop.set()
+            empty_tmp(folder)
 
     def compare_pass():
         for function, number, candidate in inspect_job(folder, metadata, attempts):
@@ -815,12 +900,11 @@ def _run(config, tier, model, folder, compare=None):
             info = candidate.stat()
             signature = (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns)
             previous = metadata['results'].get(key)
-            if not previous and require_stable and stable.get(key) != signature:
+            if not previous and require_stable and observed.get(key) != signature:
                 continue
             if not previous and observed.get(key) != signature:
                 observed[key] = signature
                 continue
-            stable[key] = signature
             content = job_read(folder, candidate, MAX_CANDIDATE_BYTES)
             fingerprint = hashlib.sha256(content).hexdigest()
             if previous:
@@ -831,16 +915,16 @@ def _run(config, tier, model, folder, compare=None):
                 raise ReconError('worker supplied its own result')
             if number != 1 + sum(k.startswith(function+'/') for k in metadata['results']):
                 raise ReconError('worker attempts must be sequential')
-            verdict = compare_snapshot(config, compare, function, content) if compare else 'not built yet: compare hook is unavailable\n'
+            verdict = compare_snapshot(config, compare, function, content, area) if compare else 'not built yet: compare hook is unavailable\n'
             if not isinstance(verdict, str) or len(verdict.encode()) > MAX_CANDIDATE_BYTES:
                 raise ReconError('compare hook: expected bounded verdict text')
             if job_read(folder, candidate, MAX_CANDIDATE_BYTES) != content:
                 raise ReconError('worker changed candidate during comparison')
-            append_attempt(config, function, tier, model, number, verdict, time.monotonic()-started,
-                           trial=metadata.get('trial', False))
             compared.add(function)
-            metadata['results'][key] = dict(sha256=fingerprint, verdict=verdict)
+            metadata['results'][key] = dict(sha256=fingerprint, verdict=verdict, row_pending=True,
+                row=dict(model=model, seconds=time.monotonic()-started, time=time.time()))
             save_job(folder, metadata)
+            flush_rows(config, folder, metadata)
             publish_result(folder, candidate.parent/'result.txt', verdict)
 
     try:
@@ -886,6 +970,14 @@ def _run(config, tier, model, folder, compare=None):
                     compare_pass()
                     if len(metadata['results']) == before:
                         break
+                inspect_job(folder, metadata, attempts)
+                # Include final names still paired with a publication temporary.
+                pending = [f'{f}/{n}' for f in metadata['functions'] for n in range(1, attempts+1)
+                           if (folder/'try'/f/str(n)/'candidate.cpp').exists() and
+                           f'{f}/{n}' not in metadata['results']]
+                if pending and state != 'interrupted':
+                    state = 'failed'
+                    record['reason'] = 'published candidate without verdict: '+', '.join(pending)
     except (KeyboardInterrupt, CommandInterrupted):
         state = 'interrupted'
         raise

@@ -421,3 +421,57 @@ symbols with 65536-byte names and 2016 overlap pairs; it must stay under 64 MiB
 traced peak memory and 5 MiB serialized output. Exceeding the emitted-byte cap
 fails with the program name, even when all symbols share one interned name.
 The reader's separate decoded-name pool also counts UTF-8 bytes.
+
+## Function-judge compiler check
+
+```
+./recon.sh matchcheck gcc336-i386
+./recon.sh matchcheck gcc424-i386
+```
+
+`matchcheck` requires an already prepared, pinned kit and an available container
+engine. It performs no downloads or setup. In an offline container it compiles
+`tests/fixtures/match/{base,constant,callee,order}.cpp` with the declared options
+in [match.md](match.md), links only the base with that kit's linker, and never
+executes the outputs. After container removal it reads those outputs and calls
+the independent `match function --all` judge. The base must be entirely exact;
+each variant must differ in precisely its intended function. Exit 0 prints
+`KIT: matchcheck PASS`; a completed failing check exits 1 and prints
+`KIT: matchcheck FAIL`. Unavailable inputs or execution failures exit 2.
+The reviewable report is `toolchains/KIT/matchcheck.md`, separate from
+`proof.md`; passing it does not replace a toolchain identity or calibration proof.
+
+## ELF unit layout evidence
+
+The `symbols` stage preserves local `STT_FILE` scopes as `unit_basis=record`.
+For `.text` only, all file-private functions are anchors in address order.
+A non-local function between neighbouring anchors of the same record is
+`anchored`. Between neighbouring anchors of different records, a `bounded` split occurs only
+at its single weak-to-nonweak transition, with consecutive file records in the
+same order and no conflicting data order evidence for that pair. With
+multiple transitions, no transition, mixed weak/nonweak aliases, reversed records or intervening anchorless
+records, the gap remains ambiguous. All intervening records are listed as
+candidate units. Before the first anchor and after the last, candidates include
+the respective leading/trailing file records; no boundary is invented.
+
+Weak functions remain header code (`unit` empty) and record the kept copy's
+`emitted_in` and `emitted_index`. A confidence basis on a weak function describes
+that emission location. Non-`.text` globals remain unassigned. Data-section
+file-private objects cross-check record order; disagreements are reported and
+block only the affected pair, not unrelated boundaries. No function size is
+inferred and no ledger state changes.
+
+`symbols.csv` includes `unit_basis`, JSON `unit_candidates`, `emitted_in` and
+`emitted_index`. `units.csv` includes `segments`, the number of separate anchor
+groups for each record in address order. `address_start` and exclusive `address_end`
+are populated only for records with one segment. It also includes
+counts `local/global/weak`, confidence counts `record/anchored/bounded/ambiguous`,
+and code bytes for its assigned functions and emitted weak copies. An ambiguous
+function counts for each candidate unit but contributes no assigned address or
+code bytes. Duplicate file names are distinguished by table and record index.
+`symbols.json` includes confidence totals, the anchored-unit count, kept header
+copy count, records with multiple segments, and code/data record-order check
+counts (`pairs`, `disagreements`, `overlaps`). A reversed neighbouring code-anchor
+pair makes only its intervening functions ambiguous. Output names and candidate lists
+share bounded emission budgets; excessive ambiguity refuses rather than
+silently truncating the candidate set.

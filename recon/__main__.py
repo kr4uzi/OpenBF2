@@ -26,6 +26,8 @@ def parser():
     setup_parser.add_argument('--update', action='store_true')
     setup_parser.add_argument('--name')
     setup_parser.add_argument('--resolve', action='store_true')
+    mc = commands.add_parser('matchcheck')
+    mc.add_argument('name', choices=['gcc336-i386', 'gcc424-i386'])
     tc = commands.add_parser('toolchain')
     actions = tc.add_subparsers(dest='toolchain_action', required=True)
     tc_run = actions.add_parser('run')
@@ -89,6 +91,10 @@ def main(argv=None):
                     return status if status >= 0 else 128-status
                 with run_lock(config.root):
                     return toolchains.prove(config, args.name)
+        elif args.command == 'matchcheck':
+            from . import matchcheck
+            with command_signals(), run_lock(config.root):
+                return matchcheck.run(config, args.name)
         elif args.command == 'identify':
             if bool(args.file) == bool(args.program):
                 raise ReconError('identify: supply exactly one file or --program')

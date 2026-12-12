@@ -62,11 +62,12 @@ packets and the match-test hook are outstanding. The folder contains:
 
 | Path | Owner and use |
 | --- | --- |
+| `AGENTS.md` | Engine: short reconstruction-worker rules; no engine plan. |
 | `TASK.md` | Engine: language rules, functions, attempt limit and return protocol. |
 | `packet/FUNCTION/placeholder.md` | Engine: placeholder for the function packet. |
 | `try.sh` | Engine: standalone script that submits a complete candidate, waits, prints the result. |
 | `work/` | Worker: drafts, with the candidate byte bound and the same link, entry and total-folder rules. |
-| `work/tmp/` | Engine-created command `TMPDIR`; subject to the job's file, entry and byte bounds. |
+| `work/tmp/` | Engine-created command `TMPDIR`; exempt from entry-kind, entry-count and per-file bounds, included in the total job byte bound. |
 | `try/FUNCTION/N/candidate.cpp` | Worker: one candidate per numbered attempt, starting at 1. |
 | `try/FUNCTION/N/result.txt` | Engine: compare-hook verdict and differing lines. |
 | `answer.md` | Worker: best attempt and the percentage returned by comparison; never judged. |
@@ -111,9 +112,11 @@ is required.
 For compatibility the engine also observes directly written `candidate.cpp`
 files. All new candidates must have unchanged inode, size and timestamps over
 two polls before comparison. This also settles submissions published by hard link.
-Results are immutable and attempt numbers must be sequential. The engine writes
-the attempt row before saving verdict ownership in its manifest, so a second
-interrupt cannot leave a stored verdict with only an interrupted process row.
+Results are immutable and attempt numbers must be sequential. The engine first stores the verdict, its row values and a `row_pending` mark in
+the manifest, then writes the attempt row, then clears the mark. Resume replays
+only pending rows. The saved row and job/attempt identity make the atomic CSV rewrite idempotent
+even after an interrupt between writing a row and clearing its mark. CSV updates
+hold a separate lock, so concurrent jobs cannot overwrite each other's rows.
 It then publishes the result by hard link, which refuses
 to replace any worker-created result. On resume it removes `.result-HEX`
 and `.candidate-HEX` publication temporaries in valid attempt directories,
@@ -126,8 +129,10 @@ links in parent directories, including directories changed during comparison.
 The engine polls candidate files and invokes the injected callable
 `compare(function, candidate_path) -> verdict_text`. The candidate path is a
 copy under `state/compare/` in a random directory with mode 0700, outside the
-worker's writable job and temporary directory. It is removed after comparison;
-resume removes abandoned snapshots before starting the command. Verdicts must
+worker's writable job and temporary directory. Each run removes its private
+folder afterwards, and startup removes leftovers without locking.
+One worker run at a time per root is supported.
+Verdicts must
 be text of at most 1 MiB encoded as UTF-8.
 The engine rereads both the snapshot and submitted candidate after the hook and
 refuses changes before saving or publishing the verdict. Saved results are compared as bytes,
@@ -149,6 +154,13 @@ its own sandbox and network restrictions; this adapter does not implement an
 operating-system sandbox.
 
 The command receives `TMPDIR` set to the engine-created `work/tmp/` in its job.
+The engine never opens files there: inspection uses metadata only and includes
+regular-file and special-entry sizes in the total job byte bound. Sockets, FIFOs,
+links, large individual files and many entries there are ordinary temporary use.
+Links are never followed. After the command group has ended, and again before
+the first inspection on resume, the engine removes the entire temporary tree
+using directory descriptors and creates an empty `work/tmp/`. Drafts elsewhere
+in `work/` retain the strict protocol rules.
 It inherits the engine's resource limits; the engine applies no child
 resource limits. Stdout and stderr share a pipe drained independently of the
 compare hook. The engine keeps at most 8 MiB of output in `log.txt` across all
@@ -177,9 +189,11 @@ in the external manifest and its `job.json` copy.
 An exit caused by a signal also records its name, for example `signal: "SIGXFSZ"`,
 alongside the negative exit status.
 Timeouts and interruption end the process group, including children, then perform
-a final inspection. Whenever shutdown ends a live group, only candidates already
-stable before shutdown can be compared in that pass, with the same unchanged
-signature. Stopping an in-place writer cannot settle its partial candidate.
+a final inspection. Whenever shutdown ends a live group, only candidates observed before shutdown can be compared in that pass, with the same unchanged
+signature. The post-kill observation must equal the pre-kill observation; stopping
+an in-place writer cannot settle a newly created or changed partial candidate.
+Any published candidate left without a verdict fails the run (interruption keeps
+its resumable status).
 After a natural exit with no group members remaining, final submissions can
 still settle over two polls.
 Interrupted jobs keep their folder and return their lease without consuming a failure
@@ -211,8 +225,9 @@ These records are disposable with `state/` and cannot rebuild a trial after
 state deletion. Normal jobs continue to publish reviewable receipts.
 
 `state/attempts.csv` is written from the first run. Its columns are `time`,
-`function`, `tier`, `model`, `attempts`, `verdict`, `seconds`, `trial`. The `trial`
-column is `true` or `false`. Existing logs without it are atomically upgraded,
+`function`, `tier`, `model`, `attempts`, `verdict`, `seconds`, `trial`, `job_attempt`.
+`job_attempt` identifies a comparison as `JOB/FUNCTION/N`; process rows leave it empty. The `trial`
+column is `true` or `false`. Existing logs without the trial or identity columns are atomically upgraded,
 with earlier rows marked `false`; engine manifests without a trial flag remain
 normal jobs, but a job-folder copy alone is never sufficient to resume.
 Each comparison produces a row, preserving its multiline verdict as a quoted CSV field. Its
@@ -223,3 +238,21 @@ it is not implemented yet. State is disposable, so deleting it also deletes
 pauses, selection cursors, the runtime attempt log and job folders. Queue
 definitions and process receipts under `results/` use the engine's existing
 reviewable receipt protocol.
+
+
+## Worker rule discovery
+
+Every job has its own protected short `AGENTS.md`, containing only the
+reconstruction-worker rules, and `TASK.md` begins with "Read nothing outside
+this folder." Trial tasks explicitly say the packet is a placeholder on purpose
+and request a small dummy body. General tree rules still require reading the
+plan for people and engine work, under a heading excluding reconstruction workers.
+
+All four committed command entries (`agent-low`, `agent-medium`, `agent-high`,
+`agent-xhigh`) pass `-c 'project_root_markers=["TASK.md"]'` and `-C {job}`.
+The job's `TASK.md` therefore establishes the project root for rule discovery;
+the parent checkout is not the worker's project root and its general rules and
+plan are not loaded. No Git repository is created in the job. The configuration
+keeps `--skip-git-repo-check` for this standalone project root. Custom command
+adapters must provide an equivalent project-root boundary for their own command;
+starting in a child directory alone does not establish that boundary.

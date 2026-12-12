@@ -1,0 +1,311 @@
+import contextlib
+import io
+import json
+from pathlib import Path
+import struct
+import subprocess
+import sys
+import tempfile
+import unittest
+
+from match import ELF, Unusable, compare
+from match.__main__ import main
+from match_fixtures import Writer, pair, u32
+
+
+class MatchTests(unittest.TestCase):
+    def judge(self, **kwargs):
+        p, o = pair(**kwargs)
+        rows, code = compare(ELF(p), ELF(o), all_functions=True)
+        self.assertEqual(len(rows), 1)
+        return rows[0], code
+
+    def test_call_and_named_data_reference_exact(self):
+        r, code = self.judge(named_data=True)
+        self.assertEqual((r['state'], code, r['percentage']), ('exact', 0, 100))
+        self.assertEqual(len(r['relocation_fields']), 2)
+
+    def test_anonymous_text_exact_and_equal_length_change(self):
+        self.assertEqual(self.judge()[1], 0)
+        r, code = self.judge(text=b'jello\0')
+        self.assertEqual(code, 1)
+        self.assertEqual(r['differing_plain_bytes'], 0)
+        self.assertEqual(r['differing_relocations'][0]['reason'], 'data content differs')
+
+    def test_changed_immediate(self):
+        r, code = self.judge(immediate=8)
+        self.assertEqual((code, r['differing_plain_bytes'], r['first_differing_offset']), (1, 1, 1))
+        self.assertEqual(r['percentage'], 93.75)
+
+    def test_same_size_swapped_callee(self):
+        r, code = self.judge(callee='other')
+        self.assertEqual((code, r['differing_plain_bytes']), (1, 0))
+        self.assertEqual(r['differing_relocations'][0]['original_target'], 'callee')
+        self.assertEqual(r['percentage'], 75)
+
+    def test_instructions_exchanged(self):
+        p, o = Writer(2), Writer(1)
+        p.section('.text', b'\x40\x48\xc3', flags=6, address=4096)
+        o.section('.text', b'\x48\x40\xc3', flags=6)
+        p.symbol('f', 4096, 3); o.symbol('f', 0, 3)
+        r, code = compare(ELF(p.build()), ELF(o.build()), name='f')
+        self.assertEqual((code, r[0]['differing_plain_bytes']), (1, 2))
+
+    def test_size_must_equal(self):
+        p, o = Writer(2), Writer(1)
+        p.section('.text', b'abc', flags=6, address=4096); p.symbol('f', 4096, 3)
+        o.section('.text', b'ab', flags=6); o.symbol('f', 0, 2)
+        r, code = compare(ELF(p.build()), ELF(o.build()), name='f')
+        self.assertEqual((code, r[0]['original_size'], r[0]['candidate_size']), (1, 3, 2))
+
+    def test_jump_table_nested_relocations(self):
+        p, o = pair(jump=True)
+        self.assertEqual(compare(ELF(p), ELF(o), name='f')[1], 0)
+        image = ELF(o)
+        rel = next(s for s in image.sections if s.name == '.rel.rodata')
+        altered = bytearray(o)
+        # Exchange entries' symbol indices while preserving all plain bytes.
+        a = altered[rel.offset+4:rel.offset+8]; b = altered[rel.offset+12:rel.offset+16]
+        altered[rel.offset+4:rel.offset+8] = b; altered[rel.offset+12:rel.offset+16] = a
+        r, code = compare(ELF(p), ELF(bytes(altered)), name='f')
+        self.assertEqual(code, 1)
+        self.assertIn('data relocation target differs', r[0]['differing_relocations'][0]['reason'])
+        self.assertTrue(r[0]['data_ranges'][0]['inferred'])
+        fields = r[0]['data_ranges'][0]['relocation_fields']
+        self.assertEqual([(f['offset'], f['candidate_target'], f['original_target']) for f in fields],
+                         [(0, 'other', 'callee'), (4, 'callee', 'other')])
+
+    def test_plt_name_from_dynamic_relocations(self):
+        self.assertEqual(self.judge(plt=True)[1], 0)
+        p, o = pair(plt=True)
+        modified = bytearray(p); s = next(s for s in ELF(p).sections if s.name == '.dynstr')
+        modified[s.offset+1:s.offset+9] = b'changed!'
+        self.assertEqual(compare(ELF(bytes(modified)), ELF(o), name='f')[1], 1)
+
+    def test_duplicate_locals_resolved_only_through_unique_file(self):
+        self.assertEqual(self.judge(duplicate='resolved')[1], 0)
+        r, code = self.judge(duplicate='unresolved')
+        self.assertEqual(code, 1)
+        self.assertEqual(r['differing_relocations'][0]['state'], 'unresolved')
+
+    def test_linkonce_and_comdat_functions_are_found(self):
+        self.assertEqual(self.judge(section_name='.gnu.linkonce.t.f')[1], 0)
+        self.assertEqual(self.judge(section_name='.text.f', comdat=True)[1], 0)
+
+    def test_every_pic_kind_is_refused(self):
+        for kind in (3, 4, 9, 10):
+            with self.subTest(kind=kind):
+                r, code = self.judge(pic=kind)
+                self.assertEqual((code, r['state'], r['reason']), (2, 'unsupported', 'unsupported: position-independent'))
+
+    def test_uninitialised_data_never_exact_named_or_anonymous(self):
+        for named in (False, True):
+            r, code = self.judge(bss=True, named_data=named)
+            self.assertEqual((code, r['data']), (1, 'unverified'))
+            self.assertIn('until match unit', r['reason'])
+            self.assertEqual(r['data_ranges'][0]['alignment'], 4)
+
+    def test_zero_size_noncode_and_duplicate_functions_unusable(self):
+        for mode in ('zero', 'noncode', 'duplicate'):
+            p, o = pair(); image = ELF(o); data = bytearray(o)
+            f = next(s for s in image.symtab if s.name == 'f')
+            table = image.sections[f.table]
+            if mode == 'zero': data[table.offset+f.index*16+8:table.offset+f.index*16+12] = u32(0)
+            elif mode == 'noncode':
+                shoff = struct.unpack_from('<I', data, 32)[0]
+                struct.pack_into('<I', data, shoff+f.section*40+8, 2)
+            else:
+                # Change the callee symbol into another defined f at a different offset.
+                sym = image.symtab[1]; name = struct.unpack_from('<I', data, table.offset+f.index*16)[0]
+                struct.pack_into('<I', data, table.offset+sym.index*16, name)
+                struct.pack_into('<I', data, table.offset+sym.index*16+4, 1)
+                struct.pack_into('<H', data, table.offset+sym.index*16+14, f.section)
+            r, code = compare(ELF(p), ELF(bytes(data)), name='f')
+            self.assertEqual((code, r[0]['state']), (2, 'unusable'))
+
+    def test_truncation_and_overflowing_tables(self):
+        p, o = pair(); image = ELF(o); shoff = struct.unpack_from('<I', o, 32)[0]
+        broken = [o[:n] for n in (0, 15, 30, 51, len(o)-1)]
+        for section in ('.symtab', '.rel.text', '.shstrtab'):
+            idx = next(i for i, s in enumerate(image.sections) if s.name == section)
+            for member, value in ((16, 0xfffffff0), (20, 0xfffffff0), (36, 3)):
+                if section == '.shstrtab' and member == 36: continue
+                b = bytearray(o); struct.pack_into('<I', b, shoff+idx*40+member, value); broken.append(bytes(b))
+        for b in broken:
+            with self.subTest(length=len(b)), self.assertRaises(Unusable): ELF(b)
+
+    def test_cli_json_and_one_line_hostile_error(self):
+        with tempfile.TemporaryDirectory() as directory:
+            p, o = pair(); a = Path(directory)/'program'; b = Path(directory)/'object'
+            a.write_bytes(p); b.write_bytes(o)
+            with contextlib.redirect_stdout(io.StringIO()) as out:
+                self.assertEqual(main(['function', '--program', str(a), '--object', str(b), '--all', '--json']), 0)
+            self.assertEqual(json.loads(out.getvalue())[0]['state'], 'exact')
+            b.write_bytes(b'invalid')
+            with contextlib.redirect_stderr(io.StringIO()) as err:
+                self.assertEqual(main(['function', '--program', str(a), '--object', str(b), '--all']), 2)
+            self.assertEqual(len(err.getvalue().splitlines()), 1)
+            self.assertNotIn('Traceback', err.getvalue())
+
+    def test_standalone_imports_no_engine(self):
+        result = subprocess.run([sys.executable, '-c', "import sys, match; assert not any(n == 'recon' or n.startswith('recon.') for n in sys.modules)"], capture_output=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def data_pair(self, *, boundary=None, merge=False, cycle=False, depth=0):
+        p, o = Writer(2), Writer(1)
+        p.section('.text', b'\xa1'+u32(0x4000)+b'\xc3', flags=6, address=0x1000)
+        o.section('.text', b'\xa1'+u32(0)+b'\xc3', flags=6)
+        p.symbol('f', 0x1000, 6); o.symbol('f', 0, 6)
+        od = o.section('.rodata', b'abcdWXYZ' if not cycle and not depth else u32(0),
+                       flags=2|16 if merge else 2, entry=4 if merge else 0, align=4)
+        p.section('.rodata', b'abcd1234' if not cycle and not depth else u32(0x4000 if cycle else 0x5000), address=0x4000, align=4)
+        target = o.symbol('', binding=0, kind=3, section=od)
+        o.relocation(1, [(1, target, 1)])
+        if boundary == 'symbol':
+            o.symbol('next_data', 4, 4, kind=1, section=od)
+        if boundary == 'relocation':
+            ref = o.section('.data', u32(4))
+            o.relocation(ref, [(0, target, 1)])
+        if cycle:
+            o.relocation(od, [(0, target, 1)])
+        previous = od
+        for n in range(depth):
+            section = o.section('.chain'+str(n), u32(0))
+            symbol = o.symbol('', binding=0, kind=3, section=section)
+            o.relocation(previous, [(0, symbol, 1)])
+            p.section('.chain'+str(n), u32(0x5000+(n+1)*0x1000), address=0x5000+n*0x1000)
+            previous = section
+        return p.build(), o.build()
+
+    def test_regular_data_extent_ends_at_next_symbol_or_relocation_target(self):
+        for boundary in ('symbol', 'relocation'):
+            with self.subTest(boundary=boundary):
+                p, o = self.data_pair(boundary=boundary)
+                r, code = compare(ELF(p), ELF(o), name='f')
+                self.assertEqual(code, 0)
+                self.assertEqual(r[0]['data_ranges'][0]['size'], 4)
+                self.assertTrue(r[0]['data_ranges'][0]['inferred'])
+        p, o = self.data_pair()
+        r, code = compare(ELF(p), ELF(o), name='f')
+        self.assertEqual((code, r[0]['data_ranges'][0]['size']), (1, 8))
+
+    def test_mergeable_constants_compare_one_entry(self):
+        p, o = self.data_pair(merge=True)
+        r, code = compare(ELF(p), ELF(o), name='f')
+        self.assertEqual((code, r[0]['data_ranges'][0]['size']), (0, 4))
+        self.assertFalse(r[0]['data_ranges'][0]['inferred'])
+        b = bytearray(o); s = next(s for s in ELF(o).sections if s.name == '.rodata')
+        b[s.offset] ^= 1
+        self.assertEqual(compare(ELF(p), ELF(bytes(b)), name='f')[1], 1)
+
+    def test_cycles_and_depth_are_unresolved(self):
+        for settings in ({'cycle': True}, {'depth': 10}):
+            p, o = self.data_pair(**settings)
+            r, code = compare(ELF(p), ELF(o), name='f')
+            self.assertEqual(code, 1)
+            self.assertEqual(r[0]['differing_relocations'][0]['state'], 'unresolved')
+
+    def test_section_relative_pc32_keeps_negative_addend(self):
+        p, o = Writer(2), Writer(1)
+        p.section('.text', b'\xe8'+u32(0x2000-0x1001-4)+b'\xc3', flags=6, address=0x1000)
+        o.section('.text', b'\xe8'+u32(-4)+b'\xc3', flags=6)
+        p.symbol('f', 0x1000, 6); o.symbol('f', 0, 6)
+        p.section('.text.other', b'\x40\xc3', flags=6, address=0x2000)
+        section = o.section('.text.other', b'\x40\xc3', flags=6)
+        target = o.symbol('', kind=3, binding=0, section=section)
+        o.relocation(1, [(1, target, 2)])
+        self.assertEqual(compare(ELF(p.build()), ELF(o.build()), name='f')[1], 0)
+
+    def test_relocation_straddling_function_is_unusable(self):
+        p, o = pair(); e = ELF(o); b = bytearray(o)
+        f = next(s for s in e.symtab if s.name == 'f'); t = e.section(f.table)
+        struct.pack_into('<I', b, t.offset+f.index*16+8, 13)
+        r, code = compare(ELF(p), ELF(bytes(b)), name='f')
+        self.assertEqual((code, r[0]['state']), (2, 'unusable'))
+        self.assertIn('straddles', r[0]['reason'])
+
+    def test_bad_symbol_relocation_indices_and_counts_are_refused(self):
+        p, o = pair(); e = ELF(o); shoff = struct.unpack_from('<I', o, 32)[0]
+        table = next(s for s in e.sections if s.name == '.symtab')
+        rel = next(s for s in e.sections if s.name == '.rel.text')
+        corruptions = [(table.offset+16+14, '<H', 60000), (table.offset+32+8, '<I', 0xffffffff),
+                       (rel.offset+4, '<I', 0xffffff01), (rel.offset, '<I', 0xfffffffc),
+                       (32, '<I', 0xfffffffc), (48, '<H', 65534)]
+        for at, fmt, value in corruptions:
+            with self.subTest(at=at, value=value):
+                b = bytearray(o); struct.pack_into(fmt, b, at, value)
+                with self.assertRaises(Unusable): ELF(bytes(b))
+
+    def test_missing_requested_symbol_and_unknown_relocation_are_refused(self):
+        p, o = pair(); e = ELF(o); b = bytearray(o)
+        r, code = compare(ELF(p), e, name='absent')
+        self.assertEqual((code, r[0]['state']), (2, 'unusable'))
+        rel = next(s for s in e.sections if s.name == '.rel.text')
+        b[rel.offset+4] = 250
+        r, code = compare(ELF(p), ELF(bytes(b)), name='f')
+        self.assertEqual((code, r[0]['state']), (2, 'unsupported'))
+
+    def test_data_byte_and_field_work_bounds(self):
+        from unittest.mock import patch
+        from match import function
+        p, o = self.data_pair(boundary='symbol')
+        for key, value in (('MAX_DATA_BYTES', 3), ('MAX_FIELDS', 0)):
+            with self.subTest(key=key), patch.object(function, key, value):
+                r, code = compare(ELF(p), ELF(o), name='f')
+                self.assertEqual((code, r[0]['state']), (2, 'unusable'))
+                self.assertIn('bound', r[0]['reason'])
+
+    def test_undefined_named_reference_to_program_bss_is_unverified(self):
+        p, o = pair(bss=True, named_data=True); e = ELF(o); b = bytearray(o)
+        sym = next(s for s in e.symtab if s.name == 'data'); table = e.section(sym.table)
+        struct.pack_into('<H', b, table.offset+sym.index*16+14, 0)
+        r, code = compare(ELF(p), ELF(bytes(b)), name='f')
+        self.assertEqual((code, r[0]['data']), (1, 'unverified'))
+
+    def test_invalid_mergeable_string_and_alignment_refusals(self):
+        p, o = pair(text=b'abcdef'); r, code = compare(ELF(p), ELF(o), name='f')
+        self.assertEqual((code, r[0]['state']), (2, 'unusable'))
+        self.assertIn('unterminated', r[0]['reason'])
+        p, o = self.data_pair(merge=True); b = bytearray(o); e = ELF(o)
+        rel = next(s for s in e.sections if s.name == '.rel.text')
+        code_section = e.section(1)
+        struct.pack_into('<I', b, code_section.offset+1, 1)
+        r, code = compare(ELF(p), ELF(bytes(b)), name='f')
+        self.assertEqual((code, r[0]['state']), (2, 'unusable'))
+        self.assertIn('unaligned', r[0]['reason'])
+
+    def test_elf_and_symbol_count_and_name_bounds(self):
+        from unittest.mock import patch
+        from match import elf
+        p, o = pair()
+        for key, limit in (('MAX_FILE', len(o)-1), ('MAX_SYMBOLS', 1), ('MAX_RELOCATIONS', 1)):
+            with self.subTest(key=key), patch.object(elf, key, limit), self.assertRaises(Unusable): ELF(o)
+        w = Writer(1); w.section('.text', b'\xc3', flags=6); w.symbol('a'*65537, 0, 1)
+        with self.assertRaisesRegex(Unusable, 'oversized name'): ELF(w.build())
+
+
+    def test_original_uninitialised_anonymous_target_is_unverified(self):
+        p, o = self.data_pair(boundary='symbol'); e = ELF(p); b = bytearray(p)
+        shoff = struct.unpack_from('<I', p, 32)[0]
+        idx = next(i for i, s in enumerate(e.sections) if s.name == '.rodata')
+        struct.pack_into('<I', b, shoff+idx*40+4, 8)
+        r, code = compare(ELF(bytes(b)), ELF(o), name='f')
+        self.assertEqual((code, r[0]['data']), (1, 'unverified'))
+
+    def test_plt_requires_dynamic_symbol_table(self):
+        p, o = pair(plt=True); e = ELF(p); b = bytearray(p)
+        shoff = struct.unpack_from('<I', p, 32)[0]
+        idx = next(i for i, s in enumerate(e.sections) if s.name == '.rel.plt')
+        table = next(i for i, s in enumerate(e.sections) if s.name == '.symtab')
+        struct.pack_into('<I', b, shoff+idx*40+24, table)
+        with self.assertRaisesRegex(Unusable, 'PLT'): ELF(bytes(b))
+
+
+    def test_common_symbol_records_size_and_alignment_without_exactness(self):
+        p, o = pair(bss=True, named_data=True); e = ELF(o); b = bytearray(o)
+        sym = next(s for s in e.symtab if s.name == 'data'); table = e.section(sym.table)
+        struct.pack_into('<H', b, table.offset+sym.index*16+14, 0xfff2)
+        struct.pack_into('<I', b, table.offset+sym.index*16+4, 4)
+        r, code = compare(ELF(p), ELF(bytes(b)), name='f')
+        self.assertEqual((code, r[0]['data']), (1, 'unverified'))
+        self.assertEqual((r[0]['data_ranges'][0]['section'], r[0]['data_ranges'][0]['alignment']), ('COMMON', 4))

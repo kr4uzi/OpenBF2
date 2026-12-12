@@ -281,7 +281,7 @@ reason = "Program-format file outside the declared source compiler and calibrati
 
 [models.agent-low]
 kind = "command"
-argv = ["codex", "exec", "-m", "{model}", "-c", "model_reasoning_effort={effort}", "-s", "workspace-write", "--skip-git-repo-check", "--ephemeral", "-C", "{job}", "-o", "{job}/answer.md", "{prompt}"]
+argv = ["codex", "exec", "-m", "{model}", "-c", "model_reasoning_effort={effort}", "-c", 'project_root_markers=["TASK.md"]', "-s", "workspace-write", "--skip-git-repo-check", "--ephemeral", "-C", "{job}", "-o", "{job}/answer.md", "{prompt}"]
 time_limit = 600
 enabled = true
 efforts = ["low", "medium", "high", "xhigh"]
@@ -289,7 +289,7 @@ limit_pattern = "(?im)^.*(?:usage limit|rate limit|quota exceeded).*$"
 
 [models.agent-medium]
 kind = "command"
-argv = ["codex", "exec", "-m", "{model}", "-c", "model_reasoning_effort={effort}", "-s", "workspace-write", "--skip-git-repo-check", "--ephemeral", "-C", "{job}", "-o", "{job}/answer.md", "{prompt}"]
+argv = ["codex", "exec", "-m", "{model}", "-c", "model_reasoning_effort={effort}", "-c", 'project_root_markers=["TASK.md"]', "-s", "workspace-write", "--skip-git-repo-check", "--ephemeral", "-C", "{job}", "-o", "{job}/answer.md", "{prompt}"]
 time_limit = 1800
 enabled = true
 efforts = ["low", "medium", "high", "xhigh"]
@@ -297,7 +297,7 @@ limit_pattern = "(?im)^.*(?:usage limit|rate limit|quota exceeded).*$"
 
 [models.agent-high]
 kind = "command"
-argv = ["codex", "exec", "-m", "{model}", "-c", "model_reasoning_effort={effort}", "-s", "workspace-write", "--skip-git-repo-check", "--ephemeral", "-C", "{job}", "-o", "{job}/answer.md", "{prompt}"]
+argv = ["codex", "exec", "-m", "{model}", "-c", "model_reasoning_effort={effort}", "-c", 'project_root_markers=["TASK.md"]', "-s", "workspace-write", "--skip-git-repo-check", "--ephemeral", "-C", "{job}", "-o", "{job}/answer.md", "{prompt}"]
 time_limit = 3600
 enabled = true
 efforts = ["low", "medium", "high", "xhigh"]
@@ -305,7 +305,7 @@ limit_pattern = "(?im)^.*(?:usage limit|rate limit|quota exceeded).*$"
 
 [models.agent-xhigh]
 kind = "command"
-argv = ["codex", "exec", "-m", "{model}", "-c", "model_reasoning_effort={effort}", "-s", "workspace-write", "--skip-git-repo-check", "--ephemeral", "-C", "{job}", "-o", "{job}/answer.md", "{prompt}"]
+argv = ["codex", "exec", "-m", "{model}", "-c", "model_reasoning_effort={effort}", "-c", 'project_root_markers=["TASK.md"]', "-s", "workspace-write", "--skip-git-repo-check", "--ephemeral", "-C", "{job}", "-o", "{job}/answer.md", "{prompt}"]
 time_limit = 7200
 enabled = true
 efforts = ["low", "medium", "high", "xhigh"]
