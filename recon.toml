@@ -53,3 +53,67 @@ executor = ""
 engine = "podman"
 timeout = 600
 extract_timeout = 3600
+
+# Shallow program folders only. Rules run in order; first match wins.
+[inventory]
+
+[[inventory.rules]]
+class = "calibration"
+reason = "Interpreter library used for known-source calibration."
+roots = ["linux_ia32", "linux_amd64"]
+names = ["libdice_py.so"]
+
+[[inventory.rules]]
+class = "calibration"
+reason = "Interpreter library used for known-source calibration."
+roots = ["windows"]
+names = ["dice_py.dll"]
+
+[[inventory.rules]]
+class = "calibration"
+reason = "Public compression library at a known version, built with the source toolchain."
+roots = ["windows"]
+names = ["zlib122.dll"]
+
+[[inventory.rules]]
+class = "library"
+reason = "Run-time library of the compiler's vendor (version label of the file), shipped as built by the vendor."
+roots = ["windows"]
+names = ["MFC71.dll", "BFMFC.DLL", "msvcp71.dll", "msvcp71d.dll", "msvcr71d.dll"]
+
+[[inventory.rules]]
+class = "reconstruct"
+reason = "Main compiler stamp agrees with the primary 32-bit source compiler."
+roots = ["linux_ia32"]
+format = "ELF"
+bits = 32
+compiler_stamps = ["GCC: (GNU) 3.3.6 (Ubuntu 1:3.3.6-15ubuntu4)"]
+min_count = 1
+min_fraction = 0.51
+
+[[inventory.rules]]
+class = "reconstruct"
+reason = "Main compiler stamp agrees with the 64-bit source compiler."
+roots = ["linux_amd64"]
+format = "ELF"
+bits = 64
+compiler_stamps = ["GCC: (GNU) 4.0.3 (Ubuntu 4.0.3-1ubuntu5)"]
+min_count = 1
+min_fraction = 0.51
+
+[[inventory.rules]]
+class = "reconstruct"
+reason = "Linker and main C++ producer agree with the source toolchain."
+roots = ["windows"]
+format = "PE"
+bits = 32
+linker_version = "7.10"
+min_code_sections = 1
+tool_id = 96
+build = 3077
+min_count = 1
+min_fraction = 0.51
+
+[[inventory.rules]]
+class = "library"
+reason = "Program-format file outside the declared source compiler and calibration evidence."

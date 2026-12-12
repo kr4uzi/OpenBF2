@@ -42,6 +42,9 @@ def parser():
     ident.add_argument('--program')
     ident.add_argument('--json', action='store_true')
     ident.add_argument('--units', action='store_true', help='include ordered ELF unit evidence, without compiler attribution')
+    for name in ('inventory', 'symbols'):
+        sub = commands.add_parser(name)
+        sub.add_argument('--json', action='store_true')
     run = commands.add_parser('run')
     run.add_argument('--test-mode', action='store_true', help=argparse.SUPPRESS)
     # Accept root on either side of the command without replacing the global value.
@@ -88,6 +91,19 @@ def main(argv=None):
                 print(f"{args.program or args.file}: {result['format']} {result['bits']}-bit")
                 for key, value in sorted(result.items()):
                     print(f'{key}: {dumps(value).strip()}')
+        elif args.command in ('inventory', 'symbols'):
+            from . import inventory, symbols
+            with command_signals(), run_lock(config.root):
+                result = inventory.inventory(config) if args.command == 'inventory' else symbols.symbols(config)
+            if args.json:
+                print(dumps(result), end='')
+            elif args.command == 'inventory':
+                print(f'inventory: {result["files"]} files; {result["unclassified"]} unclassified')
+                for name in result['unconfigured_reconstruct']:
+                    print('reconstruct, not configured: '+name)
+            else:
+                for name, count in result.items():
+                    print(f'{name}: {count} function symbols')
         elif args.command == 'run':
             return Runner(config, test_mode=args.test_mode).run()
         elif args.command in ('ref', 'status'):

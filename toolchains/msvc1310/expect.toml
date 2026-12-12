@@ -45,6 +45,9 @@ tool_id = 15
 build = 3077
 
 [link_check]
+object = "link-check.obj"
+tool_id = 95
+build = 3077
 compile = ["wine", "/opt/msvc1310/bin/cl.exe", "/nologo", "/c", "/O2", "/MD", "/Zi", "/Fdlink-compile.pdb", "/Folink-check.obj", "link-check.c"]
 link = ["wine", "/opt/msvc1310/bin/link.exe", "/nologo", "/out:link-check.exe", "/debug", "/pdb:link-check.pdb", "/opt:ref", "link-check.obj", '/libpath:Z:\opt\msvc1310\lib', '/libpath:Z:\opt\msvc1310\psdk\lib']
 output = "link-check.exe"

@@ -339,7 +339,7 @@ def pe(data):
     peoff, = r.unpack('I', 0x3c)
     if r.take(peoff, 4) != b'PE\0\0':
         raise ReconError('PE: invalid signature')
-    machine, nsections, stamp, _, _, optional_size, _ = r.unpack('HHIIIHH', peoff + 4)
+    machine, nsections, stamp, _, _, optional_size, characteristics = r.unpack('HHIIIHH', peoff + 4)
     opt = peoff + 24
     r.take(opt, optional_size)
     magic, major, minor = r.unpack('HBB', opt)
@@ -352,6 +352,7 @@ def pe(data):
     directory_count, = r.unpack('I', opt + countoff)
     header_size, = r.unpack('I', opt + 60)
     sections = []
+    r.take(opt + optional_size, 40 * nsections)
     for index in range(nsections):
         s = r.unpack('8sIIIIIIHHI', opt + optional_size + 40 * index)
         sections.append(s)
@@ -416,6 +417,9 @@ def pe(data):
                          'build': build, 'count': count})
     return {'format': 'PE', 'bits': bits, 'machine': machine,
             'linker_version': f'{major}.{minor:02d}', 'timestamp': stamp,
+            'kind': 'library' if characteristics & 0x2000 else 'program',
+            'code_sections': sum(bool(s[9] & 0x20) and bool(s[1] or s[3]) for s in sections),
+            'code_section_bytes': sum(s[1] for s in sections if s[9] & 0x20),
             'rich': sorted(rich, key=lambda v: (v['tool_id'], v['build'], v['count'])),
             'imported_dlls': sorted(set(dlls), key=str.lower),
             'delay_imported_dlls': sorted(set(delay_dlls), key=str.lower),

@@ -2,11 +2,11 @@
 
 Lock SHA-256: `10e309687a0d86acc7501e830f2b7c5f56f840d3707cf133078cb5349a05ef5b`.
 
-Image: `recon-msvc1310:a6d7a886ad8a`. Rootfs SHA-256: `c95a72b0c57b18a95c0f68bd7d91aea99dd1edef73bd9a716fbe24e33123907d`.
+Image: `recon-msvc1310:1544b8a624fe`. Rootfs SHA-256: `c95a72b0c57b18a95c0f68bd7d91aea99dd1edef73bd9a716fbe24e33123907d`.
 
 Identity: PASS. Every lock entry verified (195 downloads); every media-lock line verified (1746 files).
 
-expect.toml SHA-256: `9bbf07e18310857669886eec6a2195e8df318f4d952a12434259c9b461888a38`.
+expect.toml SHA-256: `5e2772f2978c49ac02e383b08ddf06e42f2d889dcfac07111f0043f996e44971`.
 
 media.lock SHA-256: `a996d48ebf909f2d6cd0366b2d89e314629b53aab2c3194ef7a5e10b9c3837b4`.
 
@@ -147,7 +147,7 @@ Link check: PASS.
 - link check debug PDB name: PASS; observed `Z:\work\link-check.pdb`, expected `Z:\work\link-check.pdb`.
 - link check PDB exists: PASS; observed `link-check.pdb`, expected `regular file`.
 - link check PDB 7 signature: PASS; observed `b'Microsoft C/C++ MSF 7.00\r\n\x1aDS\x00\x00\x00'`, expected `b'Microsoft C/C++ MSF 7.00\r\n\x1aDS\x00\x00\x00'`.
-- link check PDB GUID: PASS; observed `41c79bc4053fd54ca2890cc14793df43`, expected `41c79bc4053fd54ca2890cc14793df43`.
+- link check PDB GUID: PASS; observed `9686cf4e565329498bc497cd160e35b4`, expected `9686cf4e565329498bc497cd160e35b4`.
 - link check PDB age: PASS; observed `1`, expected `1`.
 
 The link check shows a complete compile, debug-information and link chain. It does not show that an original can be linked identically.

@@ -35,6 +35,8 @@ def load(source, entries):
         raise ReconError('kit: unknown keys')
     if 'timeout' in kit:
         positive_seconds(kit['timeout'], 'kit.timeout')
+    if 'runner' in kit and 'timeout' in kit:
+        raise ReconError('kit.timeout: refused beside kit.runner; use kit.runner.timeout')
     if 'runner' in kit:
         validate_runner(kit['runner'])
     rules = kit.get('derived', [])

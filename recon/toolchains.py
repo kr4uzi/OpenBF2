@@ -1027,8 +1027,12 @@ def proof_runner(config, name, kit, *, work=None, checkout=False, readonly_sourc
                         raise
         finally:
             try:
+                unwinding = failure is not None or sys.exc_info()[0] is not None
                 if not remove_container(config, container):
-                    raise ReconError('runner container removal failed; outputs cannot be read')
+                    error = ReconError('runner container removal failed; outputs cannot be read')
+                    cleanup_note(config, error, required=True)
+                    if not unwinding:
+                        raise error
             finally:
                 try:
                     if temporary is not None:

@@ -69,10 +69,13 @@ def validate_keys(spec, label, allowed):
             raise ReconError(f'proof: {label}: {key} must be boolean')
 
 
-def filename(value):
-    kits.relative(value)
-    if '/' in value or ':' in value:
-        raise ReconError('proof: link_check output must be a filename')
+def filename(value, key):
+    try:
+        kits.relative(value)
+        if '/' in value or ':' in value:
+            raise ReconError('must be a filename')
+    except ReconError as error:
+        raise ReconError(f'proof: link_check.{key}: {error}') from error
 
 
 def validate(expected, tools):
@@ -102,16 +105,18 @@ def validate(expected, tools):
             raise ReconError('proof: probe requires language, command, tool_id and build')
     if 'link_check' in expected:
         spec = expected['link_check']
-        keys = {'compile', 'link', 'output', 'pdb', 'pdb_folder', 'linker_version', 'records'}
+        keys = {'compile', 'link', 'output', 'pdb', 'pdb_folder', 'linker_version', 'records', 'object', 'tool_id', 'build'}
         validate_keys(spec, 'link_check', keys)
-        if (set(spec) != keys or not kits.command(spec['compile']) or not kits.command(spec['link']) or
+        if (set(spec) != keys or type(spec['tool_id']) is not int or type(spec['build']) is not int or
+                not 0 <= spec['tool_id'] <= 65535 or not 0 <= spec['build'] <= 65535 or
+                not kits.command(spec['compile']) or not kits.command(spec['link']) or
                 not isinstance(spec['linker_version'], str) or not spec['linker_version'] or
                 not isinstance(spec['records'], list) or not spec['records'] or
                 any(not isinstance(r, dict) or set(r) != {'tool_id', 'build'} or
                     type(r['tool_id']) is not int or type(r['build']) is not int for r in spec['records'])):
             raise ReconError('proof: invalid link_check declaration')
-        filename(spec['output'])
-        filename(spec['pdb'])
+        for key in ('output', 'pdb', 'object'):
+            filename(spec[key], key)
         prefix = spec['pdb_folder']
         if (not isinstance(prefix, str) or not ntpath.isabs(prefix) or
                 not prefix.endswith('\\') or '\0' in prefix or
@@ -309,7 +314,10 @@ def debug_pdb(data):
             raise ReconError('PE: CodeView record must be RSDS')
         guid = record.take(4, 16)
         age, = record.unpack('I', 20)
-        return record.string(24), guid, age
+        path = record.string(24)
+        if count != 24 + len(record.data[24:].split(b'\0', 1)[0]) + 1:
+            raise ReconError('PE: RSDS length must end at the path terminator')
+        return path, guid, age
     raise ReconError('PE: missing PDB CodeView record')
 
 
@@ -322,9 +330,16 @@ def pdb_identity(data):
     if r.take(0, 32) != PDB_SIGNATURE:
         raise ReconError('PDB: expected MSF 7.00 signature')
     block_size, _, blocks, directory_size, reserved, block_map = r.unpack('6I', 32)
-    if (not 512 <= block_size <= 65536 or block_size & (block_size-1) or
-            blocks * block_size != len(data) or reserved or directory_size > len(data)):
-        raise ReconError('PDB: invalid MSF header')
+    if not 512 <= block_size <= 65536:
+        raise ReconError('PDB: block size outside 512..65536')
+    if block_size & (block_size-1):
+        raise ReconError('PDB: block size must be a power of two')
+    if blocks * block_size != len(data):
+        raise ReconError('PDB: file size must equal block count times block size')
+    if reserved:
+        raise ReconError('PDB: reserved header field must be zero')
+    if directory_size > len(data):
+        raise ReconError('PDB: directory size exceeds file')
 
     def block(index):
         if index >= blocks:
@@ -338,8 +353,10 @@ def pdb_identity(data):
     directory = coffproof.Reader(b''.join(block(mapping.unpack('I', i*4)[0])
                                          for i in range(count))[:directory_size])
     streams, = directory.unpack('I', 0)
-    if streams < 2 or streams > directory_size//4-1:
-        raise ReconError('PDB: invalid stream count')
+    if streams < 2:
+        raise ReconError('PDB: at least two streams required')
+    if streams > directory_size//4-1:
+        raise ReconError('PDB: stream count exceeds directory')
     sizes = directory.unpack(str(streams)+'I', 4)
     cursor = 4+streams*4
     info = None
@@ -349,6 +366,8 @@ def pdb_identity(data):
         if size > len(data):
             raise ReconError('PDB: stream exceeds file size')
         count = (size+block_size-1)//block_size
+        if cursor + count*4 > directory_size:
+            raise ReconError('PDB: stream page list exceeds directory')
         indices = directory.unpack(str(count)+'I', cursor) if count else ()
         cursor += count*4
         for page in indices:
@@ -358,8 +377,12 @@ def pdb_identity(data):
             info = b''.join(block(page) for page in indices)[:size]
     if info is None:
         raise ReconError('PDB: missing information stream')
+    if len(info) < 28:
+        raise ReconError('PDB: information stream requires at least 28 bytes')
     reader = coffproof.Reader(info)
-    _, _, age = reader.unpack('III', 0)
+    version, _, age = reader.unpack('III', 0)
+    if version < 20000404:
+        raise ReconError('PDB: information stream version must be at least 20000404')
     return reader.take(12, 16), age
 
 
@@ -368,10 +391,10 @@ def check_link(spec, directory):
     from .toolchains import read_work_file
     checks = []
     try:
-        actual = comp_id(read_work_file(directory, 'link-check.obj'))
+        actual = comp_id(read_work_file(directory, spec['object']))
     except ReconError as error:
         actual = str(error)
-    want = (95, 3077)
+    want = (spec['tool_id'], spec['build'])
     checks.append(('link check object @comp.id', actual == want, str(actual), str(want)))
     try:
         data = read_work_file(directory, spec['output'])

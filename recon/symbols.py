@@ -1,0 +1,148 @@
+"""Deterministic ELF symbol and local file-scope lists, without inferred extents."""
+from collections import Counter, defaultdict
+import hashlib
+
+from .config import ReconError
+from .identify import ELFFile
+from .inventory import csv_bytes, read_binary
+from .journal import generated, generated_json
+from .toolchains import padding_instruction
+
+SYMBOL_FIELDS = ('address', 'size', 'binding', 'section', 'name', 'alias', 'unit', 'unit_index', 'unit_table')
+UNIT_FIELDS = ('index', 'table', 'file', 'local_functions', 'code_bytes')
+MAX_OVERLAPS = 1000000
+
+
+def filler_only(code):
+    # Strip the permitted zero suffix once, so a long NOP gap is linear.
+    limit = len(code.rstrip(b'\0'))
+    cursor = 0
+    while cursor < limit:
+        length = padding_instruction(code, cursor)
+        if not length:
+            return False
+        cursor += length
+    return True
+
+
+def lists(data):
+    image = ELFFile(data)
+    symbols = image.symbols()
+    rows, units = [], []
+    current = table = None
+    counts = Counter()
+    by_section = defaultdict(list)
+    for symbol in symbols:
+        if symbol['table'] != table:
+            current, table = None, symbol['table']
+        binding = symbol['binding']
+        if symbol['type'] == 4:
+            current = dict(index=symbol['index'], table=table, file=symbol['name'], local_functions=0, code_bytes=0)
+            units.append(current)
+        if binding != 0:
+            current = None
+        if symbol['type'] != 2 or not symbol['section']:
+            continue
+        idx = symbol['section']
+        if not 0 < idx < len(image.sections):
+            raise ReconError('symbols: function has invalid section index')
+        section = image.sections[idx]
+        if not section[2] & 4 or section[1] == 8:
+            raise ReconError('symbols: function is outside file-backed code')
+        start, size = symbol['value'] - section[3], symbol['size']
+        if start < 0 or start + size > section[5]:
+            raise ReconError('symbols: function range exceeds section')
+        name = {0: 'local', 1: 'global', 2: 'weak'}.get(binding, f'other_{binding}')
+        counts[name] += 1
+        unit = current if binding == 0 else None
+        if unit is not None:
+            unit['local_functions'] += 1
+            unit['code_bytes'] += size
+        row = dict(address=symbol['value'], size=size, binding=name, section=image.section_name(section),
+                   name=symbol['name'], alias=False, unit=unit['file'] if unit is not None else '',
+                   unit_index=unit['index'] if unit is not None else '', unit_table=table if unit is not None else '')
+        rows.append(row)
+        by_section[idx].append(row)
+    addresses = Counter(row['address'] for row in rows)
+    for row in rows:
+        row['alias'] = addresses[row['address']] > 1
+    rows.sort(key=lambda row: (row['address'], row['name'], row['section'], row['binding'], str(row['unit_table']), str(row['unit_index'])))
+    covered = 0
+    gaps, overlaps = [], []
+    for idx, section in enumerate(image.sections):
+        if not section[2] & 4 or section[1] == 8:
+            continue
+        code = image.reader.take(section[4], section[5])
+        active, ranges = [], []
+        for row in sorted(by_section[idx], key=lambda row: (row['address'], row['name'])):
+            if not row['size']:
+                continue
+            start, stop = row['address'], row['address'] + row['size']
+            active = [other for other in active if other['address'] + other['size'] > start]
+            for other in active:
+                if len(overlaps) >= MAX_OVERLAPS:
+                    raise ReconError('symbols: overlap list exceeds 1000000 pairs')
+                overlaps.append(dict(section=image.section_name(section), first=other['name'], second=row['name'],
+                    first_address=other['address'], second_address=start,
+                    start=start, end=min(stop, other['address'] + other['size'])))
+            active.append(row)
+            if ranges and start <= ranges[-1][1]:
+                ranges[-1][1] = max(ranges[-1][1], stop)
+            else:
+                ranges.append([start, stop])
+        cursor = section[3]
+        for start, stop in ranges + [[section[3] + section[5], section[3] + section[5]]]:
+            if start > cursor:
+                blob = code[cursor-section[3]:start-section[3]]
+                filler = filler_only(blob) if image.header[1] in (3, 62) else not any(blob)
+                gaps.append(dict(section=image.section_name(section), start=cursor, end=start,
+                                 size=start-cursor, classification='padding' if filler else 'unexplained'))
+            covered += stop - start
+            cursor = stop
+    with_unit = sum(row['unit_index'] != '' for row in rows)
+    summary = dict(format='ELF', bits=image.bits, sha256=hashlib.sha256(data).hexdigest(),
+        symbol_source='symtab' if any(s[1] == 2 for s in image.sections) else 'dynsym',
+        function_symbols={key: counts[key] for key in ('local', 'global', 'weak')},
+        other_bindings={key: value for key, value in sorted(counts.items()) if key.startswith('other_')},
+        function_symbols_total=len(rows), zero_size_function_symbols=sum(not row['size'] for row in rows),
+        unique_function_addresses=len(addresses),
+        unique_sized_function_addresses=len({row['address'] for row in rows if row['size']}),
+        alias_symbols=sum(row['alias'] for row in rows), code_bytes=sum(row['size'] for row in rows),
+        unique_code_bytes=covered, functions_with_unit=with_unit, functions_without_unit=len(rows)-with_unit,
+        file_records=len(units), overlaps=overlaps, gaps=gaps,
+        gap_totals={kind: dict(count=sum(g['classification'] == kind for g in gaps),
+            bytes=sum(g['size'] for g in gaps if g['classification'] == kind)) for kind in ('padding', 'unexplained')},
+        unit_basis='STT_FILE scopes following local symbols only. Global and weak functions have no assigned unit. Zero sizes are retained; no extent is inferred.')
+    csv_rows = [dict(row, address=f'0x{row["address"]:0{image.bits//4}x}', alias=str(row['alias']).lower()) for row in rows]
+    return csv_bytes(SYMBOL_FIELDS, csv_rows), csv_bytes(UNIT_FIELDS, units), summary
+
+
+def selected(config):
+    for name in sorted(config.data.get('programs', {})):
+        data = read_binary(config.original(name))
+        if data is None or not data.startswith(b'\x7fELF'):
+            continue
+        image = ELFFile(data)
+        if any(s[1] in (2, 11) for s in image.sections):
+            yield name, data
+
+
+def inputs(config):
+    return {'schema': 1, 'programs': config.data.get('programs', {}),
+            'files': {name: hashlib.sha256(data).hexdigest() for name, data in selected(config)}}
+
+
+def outputs_exist(config):
+    return all((config.root/f'targets/{name}/{file}').is_file()
+               for name, _ in selected(config) for file in ('symbols.csv', 'units.csv', 'symbols.json'))
+
+
+def symbols(config, state=None):
+    reports = {}
+    for name, data in selected(config):
+        functions, units, summary = lists(data)
+        generated(config.root, f'targets/{name}/symbols.csv', functions)
+        generated(config.root, f'targets/{name}/units.csv', units)
+        generated_json(config.root, f'targets/{name}/symbols.json', summary)
+        reports[name] = summary['function_symbols_total']
+    return reports

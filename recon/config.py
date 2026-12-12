@@ -10,8 +10,8 @@ class ReconError(Exception):
 
 
 def positive_seconds(value, key):
-    if type(value) is not int or value <= 0:
-        raise ReconError(f'{key}: expected positive integer seconds')
+    if type(value) is not int or not 0 < value <= 86400:
+        raise ReconError(f'{key}: expected positive integer seconds, at most 86400')
     return value
 
 
@@ -91,6 +91,8 @@ class Config:
                 if key not in program:
                     raise ReconError(f'programs.{name}.{key}: missing')
                 expect(program[key], str, f'programs.{name}.{key}')
+        from .inventory import validate as validate_inventory
+        validate_inventory(self.data.get('inventory', {}))
         testing = self.data.get('testing', {})
         if 'enabled' in testing:
             expect(testing['enabled'], bool, 'testing.enabled')

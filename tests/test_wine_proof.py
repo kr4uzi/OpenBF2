@@ -224,7 +224,7 @@ class RunnerTests(RootCase):
 
 class LinkCheckTests(RootCase):
     def link_checks(self, image=None, pdb=None, object_data=None):
-        spec = dict(output='out.exe', pdb='link-check.pdb', pdb_folder='Z:\\work\\',
+        spec = dict(object='link-check.obj', tool_id=95, build=3077, output='out.exe', pdb='link-check.pdb', pdb_folder='Z:\\work\\',
                     linker_version='7.10', records=[dict(tool_id=90, build=3077), dict(tool_id=95, build=3077)])
         (self.root/'out.exe').write_bytes(linked_image() if image is None else image)
         (self.root/'link-check.pdb').write_bytes(pdb_image() if pdb is None else pdb)
@@ -282,10 +282,10 @@ class LinkCheckTests(RootCase):
 
     def test_link_output_names_must_be_plain_filenames(self):
         base = dict(version=[dict(name='tool', command=['tool'], expected='v', exits=[0])],
-                    link_check=dict(compile=['compile'], link=['link'], output='out.exe', pdb='out.pdb',
+                    link_check=dict(object='link-check.obj', tool_id=95, build=3077, compile=['compile'], link=['link'], output='out.exe', pdb='out.pdb',
                                     pdb_folder='Z:\\work\\', linker_version='7.10', records=[dict(tool_id=95, build=3077)]))
         kitproof.validate(base, True)
-        for key in ('output', 'pdb'):
+        for key in ('output', 'pdb', 'object'):
             for name in ('../out', 'folder/out', '/out', 'folder\\out', 'C:out', '.', '', 'out\0'):
                 spec = dict(base, link_check=dict(base['link_check'], **{key: name}))
                 with self.subTest(key=key, name=name), self.assertRaises(ReconError):
@@ -295,7 +295,7 @@ class LinkCheckTests(RootCase):
                 kitproof.validate(dict(base, link_check=dict(base['link_check'], pdb_folder=folder)), True)
 
     def test_each_condition_independently_required(self):
-        spec = {'compile': ['compile'], 'link': ['link'], 'output': 'out.exe',
+        spec = {'object': 'link-check.obj', 'tool_id': 95, 'build': 3077, 'compile': ['compile'], 'link': ['link'], 'output': 'out.exe',
                 'pdb': 'link-check.pdb', 'pdb_folder': 'Z:\\work\\',
                 'linker_version': '7.10', 'records': [{'tool_id': 90, 'build': 3077}, {'tool_id': 95, 'build': 3077}]}
         for broken in (None, 'PE', 'version', 'linker record', 'compiler record', 'linker count', 'compiler count', 'debug', 'PDB missing', 'PDB signature'):

@@ -311,17 +311,21 @@ Declared links supply `bin -> usr/bin`, `lib -> usr/lib`, `usr/bin/sh -> busybox
 `usr/bin/wine -> wine-stable` and `usr/bin/wineserver -> ../lib/wine/wineserver`.
 
 `[kit.runner]` declares `environment`, `prepare` (an array of command arrays),
-`shutdown` (one command array) and `timeout` (positive seconds, default 60).
+`shutdown` (one command array) and `timeout` (positive seconds, at most 86400, default 60).
 Unknown runner keys are refused. These declarations use no kit-name dispatch.
 All prepare and tool commands, as well as start and shutdown, have a time limit;
 exceeding it fails with the command and limit. Stdin is `/dev/null`.
 A failed prepare prevents tool execution and is recorded in the failed proof.
 The ordinary command runner uses `[container] timeout` in `recon.toml`
-(positive integer seconds, default 600), overridden by an optional `[kit] timeout`
+(positive integer seconds, at most 86400, default 600), overridden by an optional `[kit] timeout`
 in the kit description. This covers ordinary tool commands and GCC proofs.
 Media listing and extraction use their own `[container] extract_timeout`
-(positive integer seconds, default 3600), independently of the ordinary limit.
-The Wine runner continues to use `[kit.runner] timeout` for its lifecycle and tools.
+(positive integer seconds, at most 86400, default 3600), independently of the ordinary limit.
+The Wine runner uses `[kit.runner] timeout` for its lifecycle and tools.
+A sibling `[kit] timeout` is refused when `[kit.runner]` is present; it cannot
+silently compete with the runner limit. A failed removal raises an outputs-cannot-be-read
+error only when no prepare/tool/shutdown failure or interrupt is unwinding.
+During failure cleanup it is a cleanup note and the original outcome is preserved.
 With podman, the read-only container root also gets writable tmpfs mounts on
 `/run`, `/var/tmp` and `/dev/shm`.
 
@@ -460,21 +464,30 @@ build-tool records carry the release. It does not identify the compiler code
 generator; known-source calibration checks that.
 
 The optional `[link_check]` declares `compile` and `link` command arrays, an
+`object` filename with its expected integer `tool_id` and `build` (0..65535),
 `output` filename, `pdb` filename, `pdb_folder` as seen by the tool (for example
 `Z:\work\`), `linker_version` and required `records` (`tool_id`, `build`).
-Output and PDB names must be plain filenames. All output files are read only
-after the runner container has ended and been removed, using the held-directory
+Object, output and PDB names must be plain filenames; a rejection names its key.
+The object identity and filename come entirely from this declaration. All output
+files are read only after the runner container has ended and been removed, using the held-directory
 regular-file, no-follow and size guards.
 The Microsoft check compiles a small C source with `/MD /Zi`, links it with
 `/debug` and kit library paths in `Z:\...` form, and requires both exits 0.
 Each condition has its own report line: a PE output, linker version 7.10,
 linker 90/3077 and C compiler 95/3077 build-tool records (the same reader as
 originals), and C compiler 95/3077 on `link-check.obj` itself. The CodeView
-debug record must be RSDS and name exactly `pdb_folder` plus `pdb`, ignoring
+debug record must be RSDS, have exactly 24 plus path-byte-length plus one bytes,
+and name exactly `pdb_folder` plus `pdb`, ignoring
 letter case. The PDB must be a regular file with the PDB 7 signature
 `Microsoft C/C++ MSF 7.00`; its MSF information stream (stream 1) must have
-the same GUID and age as the program's RSDS record. This shows that a complete
-compile, debug-information and link chain exists. It does not show that an
+at least 28 bytes, version at least 20000404, and the same GUID and age as the
+program's RSDS record. MSF block sizes must be powers of two in 512..65536;
+file size equals block count times block size. The directory must fit within the
+file and its page map within one block. There must be at least two streams, no
+more size entries than fit in the directory, and each non-nil stream must fit
+within the file with its page list inside the directory. All block indices are
+checked. Nil streams consume no page-list entries. `pdb_folder` refuses NUL bytes.
+This shows that a complete compile, debug-information and link chain exists. It does not show that an
 original can be linked identically. Kits without this declaration retain their
 existing report lines and verdict.
 
