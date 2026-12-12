@@ -59,7 +59,7 @@ def main(argv=None):
         if args.command == 'config':
             print(dumps(config.data), end='')
         elif args.command == 'setup':
-            with run_lock(config.root):
+            with command_signals(), run_lock(config.root):
                 if args.only == 'toolchains':
                     if args.update: raise ReconError('--update is only for setup --only ref')
                     toolchains.setup(config, args.name, resolve_pending=args.resolve)

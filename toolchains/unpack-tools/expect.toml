@@ -1,0 +1,99 @@
+[[version]]
+name = "msiextract"
+command = ["msiextract", "--version"]
+expected = "0.106"
+exits = [0]
+
+[[version]]
+name = "cabextract"
+command = ["cabextract", "--version"]
+expected = "cabextract version 1.11"
+exits = [0]
+
+[[version]]
+name = "7z"
+command = ["7z"]
+expected = "7-Zip 25.01 (x86)"
+first_nonempty = true
+prefix = true
+exits = [0]
+
+[kit]
+kind = "tools"
+
+[kit.links]
+lib = "usr/lib"
+bin = "usr/bin"
+"usr/bin/sh" = "busybox"
+
+[kit.entries."gcc-14-base"]
+kind = "package"
+
+[kit.entries."libgcc-s1"]
+kind = "package"
+
+[kit.entries."libc6"]
+kind = "package"
+
+[kit.entries."libstdc++6"]
+kind = "package"
+
+[kit.entries."7zip"]
+kind = "package"
+
+[kit.entries."busybox-static"]
+kind = "package"
+
+[kit.entries."libmspack0t64"]
+kind = "package"
+
+[kit.entries."cabextract"]
+kind = "package"
+
+[kit.entries."libatomic1"]
+kind = "package"
+
+[kit.entries."libblkid1"]
+kind = "package"
+
+[kit.entries."libbz2-1.0"]
+kind = "package"
+
+[kit.entries."libffi8"]
+kind = "package"
+
+[kit.entries."libpcre2-8-0"]
+kind = "package"
+
+[kit.entries."libselinux1"]
+kind = "package"
+
+[kit.entries."libmount1"]
+kind = "package"
+
+[kit.entries."zlib1g"]
+kind = "package"
+
+[kit.entries."libglib2.0-0t64"]
+kind = "package"
+
+[kit.entries."libgcab-1.0-0"]
+kind = "package"
+
+[kit.entries."libgsf-1-common"]
+kind = "package"
+
+[kit.entries."liblzma5"]
+kind = "package"
+
+[kit.entries."libxml2"]
+kind = "package"
+
+[kit.entries."libgsf-1-114"]
+kind = "package"
+
+[kit.entries."libmsi-1.0-0"]
+kind = "package"
+
+[kit.entries."msitools"]
+kind = "package"

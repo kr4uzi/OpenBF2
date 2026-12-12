@@ -1,0 +1,770 @@
+[[version]]
+name = "cl.exe"
+stream = "stderr"
+exits = [0]
+command = ["wine", "/opt/msvc1310/bin/cl.exe"]
+expected = "Microsoft (R) 32-bit C/C++ Optimizing Compiler Version 13.10.3077 for 80x86"
+
+[[version]]
+name = "ml.exe"
+exits = [0]
+stream = "stderr"
+command = ["wine", "/opt/msvc1310/bin/ml.exe"]
+expected = "Microsoft (R) Macro Assembler Version 7.10.3077"
+
+[[version]]
+name = "lib.exe"
+stream = "stdout"
+exits = [76]
+command = ["wine", "/opt/msvc1310/bin/lib.exe"]
+expected = "Microsoft (R) Library Manager Version 7.10.3077"
+
+[[version]]
+name = "link.exe"
+stream = "stdout"
+exits = [76]
+command = ["wine", "/opt/msvc1310/bin/link.exe"]
+expected = "Microsoft (R) Incremental Linker Version 7.10.3077"
+
+[[probe]]
+language = "c"
+command = ["wine", "/opt/msvc1310/bin/cl.exe", "/nologo", "/c", "/O2", "/I/opt/msvc1310/include", "/Fo{object}", "{source}"]
+tool_id = 95
+build = 3077
+
+[[probe]]
+language = "c++"
+command = ["wine", "/opt/msvc1310/bin/cl.exe", "/nologo", "/c", "/O2", "/I/opt/msvc1310/include", "/Fo{object}", "{source}"]
+tool_id = 96
+build = 3077
+
+[[probe]]
+language = "asm"
+command = ["wine", "/opt/msvc1310/bin/ml.exe", "/nologo", "/c", "/coff", "/Fo{object}", "{source}"]
+tool_id = 15
+build = 3077
+
+[link_check]
+compile = ["wine", "/opt/msvc1310/bin/cl.exe", "/nologo", "/c", "/O2", "/MD", "/Zi", "/Fdlink-compile.pdb", "/Folink-check.obj", "link-check.c"]
+link = ["wine", "/opt/msvc1310/bin/link.exe", "/nologo", "/out:link-check.exe", "/debug", "/pdb:link-check.pdb", "/opt:ref", "link-check.obj", '/libpath:Z:\opt\msvc1310\lib', '/libpath:Z:\opt\msvc1310\psdk\lib']
+output = "link-check.exe"
+linker_version = "7.10"
+records = [{tool_id = 90, build = 3077}, {tool_id = 95, build = 3077}]
+
+[[original]]
+name = "bf2-client"
+library = "lib/msvcrt.lib"
+import_libraries = ["lib/kernel32.lib"]
+entry = "_WinMainCRTStartup"
+pieces = { "??_Etype_info@@UAEPAXI@Z" = "ti_inst.obj", "??_M@YGXPAXIHP6EX0@Z@Z" = "ehvecdtr.obj", "?__ArrayUnwind@@YGXPAXIHP6EX0@Z@Z" = "ehvecdtr.obj", "_WinMainCRTStartup" = "crtexew.obj", "__EH_prolog" = "ehprolog.obj", "__SEH_epilog" = "sehprolg.obj", "__SEH_prolog" = "sehprolg.obj", "___security_init_cookie" = "seccinit.obj", "__alldiv" = "lldiv.obj", "__alldvrm" = "lldvrm.obj", "__allmul" = "llmul.obj", "__allshl" = "llshl.obj", "__allshr" = "llshr.obj", "__aulldiv" = "ulldiv.obj", "__chkstk" = "chkstk.obj", "__ftol2" = "ftol2.obj", "__onexit" = "atonexit.obj", "_report_failure" = "secchk.obj" }
+records = [{tool_id = 95, build = 3077}, {tool_id = 96, build = 3077}, {tool_id = 15, build = 3077}, {tool_id = 90, build = 3077}]
+
+[[original]]
+name = "bf2-w32ded"
+library = "lib/msvcrt.lib"
+import_libraries = ["lib/kernel32.lib"]
+entry = "_WinMainCRTStartup"
+pieces = { "??_Etype_info@@UAEPAXI@Z" = "ti_inst.obj", "??_M@YGXPAXIHP6EX0@Z@Z" = "ehvecdtr.obj", "?__ArrayUnwind@@YGXPAXIHP6EX0@Z@Z" = "ehvecdtr.obj", "_WinMainCRTStartup" = "crtexew.obj", "__EH_prolog" = "ehprolog.obj", "__SEH_epilog" = "sehprolg.obj", "__SEH_prolog" = "sehprolg.obj", "___security_init_cookie" = "seccinit.obj", "__alldiv" = "lldiv.obj", "__alldvrm" = "lldvrm.obj", "__allmul" = "llmul.obj", "__allshl" = "llshl.obj", "__aulldiv" = "ulldiv.obj", "__chkstk" = "chkstk.obj", "__ftol2" = "ftol2.obj", "__onexit" = "atonexit.obj", "_report_failure" = "secchk.obj" }
+records = [{tool_id = 95, build = 3077}, {tool_id = 96, build = 3077}, {tool_id = 15, build = 3077}, {tool_id = 90, build = 3077}]
+
+[kit]
+kind = "compiler"
+install = "opt/msvc1310"
+
+[[kit.derived]]
+kind = "wine-builtin"
+source = "usr/i686-w64-mingw32/lib/zlib1.dll"
+destination = "usr/lib/i386-linux-gnu/wine/i386-windows/zlib1.dll"
+
+[kit.runner]
+timeout = 60
+prepare = [["busybox", "mkdir", "/tmp/home"], ["wine", "wineboot", "-i"], ["wineserver", "-w"], ["wineserver", "-p"]]
+shutdown = ["wineserver", "-k"]
+
+[kit.runner.environment]
+WINEPREFIX = "/tmp/home/wp"
+HOME = "/tmp/home"
+WINEDEBUG = "-all"
+WINEDLLOVERRIDES = "mscoree,mshtml=;winewayland.drv,winex11.drv=d"
+
+[kit.links]
+bin = "usr/bin"
+lib = "usr/lib"
+"usr/bin/wine" = "wine-stable"
+"usr/bin/wineserver" = "../lib/wine/wineserver"
+"usr/bin/sh" = "busybox"
+
+[kit.entries.dxsdk]
+kind = "archive"
+
+[kit.entries."gcc-14-base"]
+kind = "package"
+
+[kit.entries."libgcc-s1"]
+kind = "package"
+
+[kit.entries."libc6"]
+kind = "package"
+
+[kit.entries."libexpat1"]
+kind = "package"
+
+[kit.entries."debconf"]
+kind = "package"
+
+[kit.entries."busybox-static"]
+kind = "package"
+
+[kit.entries."libbrotli1"]
+kind = "package"
+
+[kit.entries."libbz2-1.0"]
+kind = "package"
+
+[kit.entries."zlib1g"]
+kind = "package"
+
+[kit.entries."libpng16-16t64"]
+kind = "package"
+
+[kit.entries."libfreetype6"]
+kind = "package"
+
+[kit.entries."fonts-dejavu-mono"]
+kind = "package"
+
+[kit.entries."fonts-dejavu-core"]
+kind = "package"
+
+[kit.entries."fontconfig-config"]
+kind = "package"
+
+[kit.entries."libfontconfig1"]
+kind = "package"
+
+[kit.entries."fontconfig"]
+kind = "package"
+
+[kit.entries."iso-codes"]
+kind = "package"
+
+[kit.entries."libstdc++6"]
+kind = "package"
+
+[kit.entries."libabsl20240722"]
+kind = "package"
+
+[kit.entries."libaom3"]
+kind = "package"
+
+[kit.entries."libasound2-data"]
+kind = "package"
+
+[kit.entries."libasound2t64"]
+kind = "package"
+
+[kit.entries."libasyncns0"]
+kind = "package"
+
+[kit.entries."libatomic1"]
+kind = "package"
+
+[kit.entries."libdrm-common"]
+kind = "package"
+
+[kit.entries."libdrm2"]
+kind = "package"
+
+[kit.entries."libva2"]
+kind = "package"
+
+[kit.entries."libva-drm2"]
+kind = "package"
+
+[kit.entries."libxau6"]
+kind = "package"
+
+[kit.entries."libxdmcp6"]
+kind = "package"
+
+[kit.entries."libxcb1"]
+kind = "package"
+
+[kit.entries."libx11-data"]
+kind = "package"
+
+[kit.entries."libx11-6"]
+kind = "package"
+
+[kit.entries."libx11-xcb1"]
+kind = "package"
+
+[kit.entries."libxcb-dri3-0"]
+kind = "package"
+
+[kit.entries."libxext6"]
+kind = "package"
+
+[kit.entries."libxfixes3"]
+kind = "package"
+
+[kit.entries."libva-x11-2"]
+kind = "package"
+
+[kit.entries."libvdpau1"]
+kind = "package"
+
+[kit.entries."ocl-icd-libopencl1"]
+kind = "package"
+
+[kit.entries."libavutil59"]
+kind = "package"
+
+[kit.entries."libpixman-1-0"]
+kind = "package"
+
+[kit.entries."libxcb-render0"]
+kind = "package"
+
+[kit.entries."libxcb-shm0"]
+kind = "package"
+
+[kit.entries."libxrender1"]
+kind = "package"
+
+[kit.entries."libcairo2"]
+kind = "package"
+
+[kit.entries."libcodec2-1.2"]
+kind = "package"
+
+[kit.entries."libdav1d7"]
+kind = "package"
+
+[kit.entries."libffi8"]
+kind = "package"
+
+[kit.entries."libblkid1"]
+kind = "package"
+
+[kit.entries."libpcre2-8-0"]
+kind = "package"
+
+[kit.entries."libselinux1"]
+kind = "package"
+
+[kit.entries."libmount1"]
+kind = "package"
+
+[kit.entries."libglib2.0-0t64"]
+kind = "package"
+
+[kit.entries."libgsm1"]
+kind = "package"
+
+[kit.entries."libhwy1t64"]
+kind = "package"
+
+[kit.entries."liblcms2-2"]
+kind = "package"
+
+[kit.entries."libjxl0.11"]
+kind = "package"
+
+[kit.entries."liblzma5"]
+kind = "package"
+
+[kit.entries."libmp3lame0"]
+kind = "package"
+
+[kit.entries."libopenjp2-7"]
+kind = "package"
+
+[kit.entries."libopus0"]
+kind = "package"
+
+[kit.entries."librav1e0.7"]
+kind = "package"
+
+[kit.entries."libcairo-gobject2"]
+kind = "package"
+
+[kit.entries."libgdk-pixbuf2.0-common"]
+kind = "package"
+
+[kit.entries."libxml2"]
+kind = "package"
+
+[kit.entries."shared-mime-info"]
+kind = "package"
+
+[kit.entries."libjpeg62-turbo"]
+kind = "package"
+
+[kit.entries."libdeflate0"]
+kind = "package"
+
+[kit.entries."libjbig0"]
+kind = "package"
+
+[kit.entries."liblerc4"]
+kind = "package"
+
+[kit.entries."libsharpyuv0"]
+kind = "package"
+
+[kit.entries."libwebp7"]
+kind = "package"
+
+[kit.entries."libzstd1"]
+kind = "package"
+
+[kit.entries."libtiff6"]
+kind = "package"
+
+[kit.entries."libgdk-pixbuf-2.0-0"]
+kind = "package"
+
+[kit.entries."libfribidi0"]
+kind = "package"
+
+[kit.entries."libgraphite2-3"]
+kind = "package"
+
+[kit.entries."libharfbuzz0b"]
+kind = "package"
+
+[kit.entries."libthai-data"]
+kind = "package"
+
+[kit.entries."libdatrie1"]
+kind = "package"
+
+[kit.entries."libthai0"]
+kind = "package"
+
+[kit.entries."libpango-1.0-0"]
+kind = "package"
+
+[kit.entries."libpangoft2-1.0-0"]
+kind = "package"
+
+[kit.entries."libpangocairo-1.0-0"]
+kind = "package"
+
+[kit.entries."librsvg2-2"]
+kind = "package"
+
+[kit.entries."libshine3"]
+kind = "package"
+
+[kit.entries."libsnappy1v5"]
+kind = "package"
+
+[kit.entries."libspeex1"]
+kind = "package"
+
+[kit.entries."libsvtav1enc2"]
+kind = "package"
+
+[kit.entries."libgomp1"]
+kind = "package"
+
+[kit.entries."libsoxr0"]
+kind = "package"
+
+[kit.entries."libswresample5"]
+kind = "package"
+
+[kit.entries."libtheoradec1"]
+kind = "package"
+
+[kit.entries."libogg0"]
+kind = "package"
+
+[kit.entries."libtheoraenc1"]
+kind = "package"
+
+[kit.entries."libtwolame0"]
+kind = "package"
+
+[kit.entries."libvorbis0a"]
+kind = "package"
+
+[kit.entries."libvorbisenc2"]
+kind = "package"
+
+[kit.entries."libvpx9"]
+kind = "package"
+
+[kit.entries."libwebpmux3"]
+kind = "package"
+
+[kit.entries."libx264-164"]
+kind = "package"
+
+[kit.entries."libnuma1"]
+kind = "package"
+
+[kit.entries."libx265-215"]
+kind = "package"
+
+[kit.entries."libxvidcore4"]
+kind = "package"
+
+[kit.entries."libzvbi-common"]
+kind = "package"
+
+[kit.entries."libzvbi0t64"]
+kind = "package"
+
+[kit.entries."libavcodec61"]
+kind = "package"
+
+[kit.entries."libudfread0"]
+kind = "package"
+
+[kit.entries."libbluray2"]
+kind = "package"
+
+[kit.entries."libchromaprint1"]
+kind = "package"
+
+[kit.entries."libdvdread8t64"]
+kind = "package"
+
+[kit.entries."libdvdnav4"]
+kind = "package"
+
+[kit.entries."libgme0"]
+kind = "package"
+
+[kit.entries."libgmp10"]
+kind = "package"
+
+[kit.entries."libnettle8t64"]
+kind = "package"
+
+[kit.entries."libhogweed6t64"]
+kind = "package"
+
+[kit.entries."libunistring5"]
+kind = "package"
+
+[kit.entries."libidn2-0"]
+kind = "package"
+
+[kit.entries."libp11-kit0"]
+kind = "package"
+
+[kit.entries."libtasn1-6"]
+kind = "package"
+
+[kit.entries."libgnutls30t64"]
+kind = "package"
+
+[kit.entries."libmpg123-0t64"]
+kind = "package"
+
+[kit.entries."libvorbisfile3"]
+kind = "package"
+
+[kit.entries."libopenmpt0t64"]
+kind = "package"
+
+[kit.entries."openssl-provider-legacy"]
+kind = "package"
+
+[kit.entries."libssl3t64"]
+kind = "package"
+
+[kit.entries."librabbitmq4"]
+kind = "package"
+
+[kit.entries."libcjson1"]
+kind = "package"
+
+[kit.entries."libmbedcrypto16"]
+kind = "package"
+
+[kit.entries."librist4"]
+kind = "package"
+
+[kit.entries."libsrt1.5-gnutls"]
+kind = "package"
+
+[kit.entries."libkrb5support0"]
+kind = "package"
+
+[kit.entries."libcom-err2"]
+kind = "package"
+
+[kit.entries."libk5crypto3"]
+kind = "package"
+
+[kit.entries."libkeyutils1"]
+kind = "package"
+
+[kit.entries."libkrb5-3"]
+kind = "package"
+
+[kit.entries."libgssapi-krb5-2"]
+kind = "package"
+
+[kit.entries."libssh-4"]
+kind = "package"
+
+[kit.entries."libmd0"]
+kind = "package"
+
+[kit.entries."libbsd0"]
+kind = "package"
+
+[kit.entries."libnorm1t64"]
+kind = "package"
+
+[kit.entries."libpgm-5.3-0t64"]
+kind = "package"
+
+[kit.entries."libsodium23"]
+kind = "package"
+
+[kit.entries."libzmq5"]
+kind = "package"
+
+[kit.entries."libavformat61"]
+kind = "package"
+
+[kit.entries."libgav1-1"]
+kind = "package"
+
+[kit.entries."libyuv0"]
+kind = "package"
+
+[kit.entries."libavif16"]
+kind = "package"
+
+[kit.entries."libcap2"]
+kind = "package"
+
+[kit.entries."libcap2-bin"]
+kind = "package"
+
+[kit.entries."libcapi20-3t64"]
+kind = "package"
+
+[kit.entries."libdb5.3t64"]
+kind = "package"
+
+[kit.entries."libsasl2-modules-db"]
+kind = "package"
+
+[kit.entries."libsasl2-2"]
+kind = "package"
+
+[kit.entries."libldap2"]
+kind = "package"
+
+[kit.entries."libnghttp2-14"]
+kind = "package"
+
+[kit.entries."libnghttp3-9"]
+kind = "package"
+
+[kit.entries."libpsl5t64"]
+kind = "package"
+
+[kit.entries."librtmp1"]
+kind = "package"
+
+[kit.entries."libssh2-1t64"]
+kind = "package"
+
+[kit.entries."libcurl4t64"]
+kind = "package"
+
+[kit.entries."libsystemd0"]
+kind = "package"
+
+[kit.entries."libdbus-1-3"]
+kind = "package"
+
+[kit.entries."libde265-0"]
+kind = "package"
+
+[kit.entries."libexif12"]
+kind = "package"
+
+[kit.entries."libflac14"]
+kind = "package"
+
+[kit.entries."libheif-plugin-libde265"]
+kind = "package"
+
+[kit.entries."libheif-plugin-dav1d"]
+kind = "package"
+
+[kit.entries."libheif1"]
+kind = "package"
+
+[kit.entries."libimagequant0"]
+kind = "package"
+
+[kit.entries."libxpm4"]
+kind = "package"
+
+[kit.entries."libgd3"]
+kind = "package"
+
+[kit.entries."libltdl7"]
+kind = "package"
+
+[kit.entries."libudev1"]
+kind = "package"
+
+[kit.entries."libusb-1.0-0"]
+kind = "package"
+
+[kit.entries."libgphoto2-port12t64"]
+kind = "package"
+
+[kit.entries."libgphoto2-6t64"]
+kind = "package"
+
+[kit.entries."libgstreamer1.0-0"]
+kind = "package"
+
+[kit.entries."liborc-0.4-0t64"]
+kind = "package"
+
+[kit.entries."libgstreamer-plugins-base1.0-0"]
+kind = "package"
+
+[kit.entries."libpcap0.8t64"]
+kind = "package"
+
+[kit.entries."libpcsclite1"]
+kind = "package"
+
+[kit.entries."libsndfile1"]
+kind = "package"
+
+[kit.entries."libpulse0"]
+kind = "package"
+
+[kit.entries."libwayland-client0"]
+kind = "package"
+
+[kit.entries."libwayland-egl1"]
+kind = "package"
+
+[kit.entries."xkb-data"]
+kind = "package"
+
+[kit.entries."libxkbcommon0"]
+kind = "package"
+
+[kit.entries."libxkbregistry0"]
+kind = "package"
+
+[kit.entries."libz-mingw-w64"]
+kind = "package"
+
+[kit.entries."libwine"]
+kind = "package"
+
+[kit.entries."wine32"]
+kind = "package"
+
+[kit.entries."wine"]
+kind = "package"
+
+[kit.sources.disc1]
+media = "vs2003_disc1"
+
+[kit.sources.disc2]
+media = "vs2003_disc2"
+
+[kit.sources.installer]
+source = "disc1"
+member = "vs_setup.msi"
+reader = "msiextract"
+
+[kit.sources.dxsdk-outer]
+entry = "dxsdk"
+reader = "7z"
+
+[kit.sources.dxsdk]
+source = "dxsdk-outer"
+member = "dxsdk.exe"
+reader = "7z"
+
+[[kit.select]]
+source = "disc1"
+prefix = "Program Files/Microsoft Visual Studio .NET 2003/Vc7/bin/"
+destination = "bin/"
+
+[[kit.select]]
+source = "disc1"
+prefix = "Program Files/Microsoft Visual Studio .NET 2003/Vc7/include/"
+destination = "include/"
+
+[[kit.select]]
+source = "disc1"
+prefix = "Program Files/Microsoft Visual Studio .NET 2003/Vc7/lib/"
+destination = "lib/"
+
+[[kit.select]]
+source = "disc1"
+path = "Program Files/Microsoft Visual Studio .NET 2003/Common7/IDE/mspdb71.dll"
+destination = "bin/mspdb71.dll"
+
+[[kit.select]]
+source = "disc1"
+path = "msvcr71.dll"
+destination = "bin/msvcr71.dll"
+
+[[kit.select]]
+source = "disc1"
+path = "msvcp71.dll"
+destination = "bin/msvcp71.dll"
+
+[[kit.select]]
+source = "disc2"
+path = "Program Files/Microsoft Visual Studio .NET 2003/Common7/IDE/msobj71.dll"
+destination = "bin/msobj71.dll"
+
+[[kit.select]]
+source = "installer"
+prefix = "Program Files/Microsoft Visual Studio .NET 2003:VS71.NET|Microsoft Visual Studio .NET 2003/Vc7:Vc7|Vc7/PlatformSDK:PSDK|PlatformSDK/.:common/include/"
+destination = "psdk/include/"
+
+[[kit.select]]
+source = "installer"
+prefix = "Program Files/Microsoft Visual Studio .NET 2003:VS71.NET|Microsoft Visual Studio .NET 2003/Vc7:Vc7|Vc7/PlatformSDK:PSDK|PlatformSDK/.:common/Include/"
+destination = "psdk/include/"
+
+[[kit.select]]
+source = "installer"
+prefix = "Program Files/Microsoft Visual Studio .NET 2003:VS71.NET|Microsoft Visual Studio .NET 2003/Vc7:Vc7|Vc7/PlatformSDK:PSDK|PlatformSDK/.:common/Lib/"
+destination = "psdk/lib/"
+
+[[kit.select]]
+source = "installer"
+prefix = "Program Files/Microsoft Visual Studio .NET 2003:VS71.NET|Microsoft Visual Studio .NET 2003/Vc7:Vc7|Vc7/PlatformSDK:PSDK|PlatformSDK/.:common/lib/"
+destination = "psdk/lib/"
+
+[[kit.select]]
+source = "installer"
+prefix = "Program Files/Microsoft Visual Studio .NET 2003:VS71.NET|Microsoft Visual Studio .NET 2003/Vc7:Vc7|Vc7/PlatformSDK:PSDK|PlatformSDK/.:x86/Lib/"
+destination = "psdk/lib/"
+
+[[kit.select]]
+source = "dxsdk"
+prefix = "Include/"
+destination = "dxsdk/include/"
+
+[[kit.select]]
+source = "dxsdk"
+prefix = "Lib/x86/"
+destination = "dxsdk/lib/"

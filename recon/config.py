@@ -52,7 +52,7 @@ class Config:
             elif type(value) not in (str, bool, int, float) or (type(value) is float and not math.isfinite(value)):
                 raise ReconError(f'{key}: expected a finite JSON-compatible configuration value')
         check_json(self.data, '')
-        for section in ('reference', 'originals', 'programs', 'run', 'testing', 'container'):
+        for section in ('reference', 'originals', 'programs', 'run', 'testing', 'container', 'media'):
             if section in self.data:
                 expect(self.data[section], dict, section)
         ref = self.data.setdefault('reference', {})
@@ -71,6 +71,8 @@ class Config:
         expect(container.setdefault('engine', 'podman'), str, 'container.engine')
         if not container['engine']:
             raise ReconError('container.engine: must name an executable')
+        for key, value in self.data.get('media', {}).items():
+            expect(value, str, 'media.' + key)
         for key, value in self.data.get('originals', {}).items():
             expect(value, str, 'originals.' + key)
         for name, program in self.data.get('programs', {}).items():

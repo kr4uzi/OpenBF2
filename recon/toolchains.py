@@ -1,4 +1,5 @@
 """Content-pinned scratch images, one container entry point, and measured proofs."""
+from contextlib import contextmanager
 import hashlib
 import json
 import os
@@ -12,6 +13,7 @@ import tempfile
 import tomllib
 import uuid
 
+from . import kits, media
 from .output import status as print
 from .config import ReconError
 from .identify import ELFFile, elf
@@ -37,7 +39,10 @@ def names(config):
 
 
 def image_tag(config, name):
-    return f'recon-{name}:'+file_hash(folder(config, name)/'lock')[:12]
+    source = folder(config, name)
+    pins = kits.inputs(source)
+    pin = digest(pins) if 'expect.toml' in pins else pins['lock']
+    return f'recon-{name}:'+pin[:12]
 
 
 def engine(config, arguments, **kwargs):
@@ -60,7 +65,7 @@ def cleanup_note(config, error, *, required=False):
 
 def remove_container(config, name, *, required=True):
     try:
-        result = engine(config, ['rm', '--force', name], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        result = engine(config, ['rm', '--force', name], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=60)
         if result.returncode:
             raise ReconError(f'cannot remove {name} (exit {result.returncode})')
     except CommandInterrupted as error:
@@ -68,7 +73,7 @@ def remove_container(config, name, *, required=True):
         # A second signal must interrupt even a hanging removal command.
         if not error.repeated:
             try:
-                result = engine(config, ['rm', '--force', name], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                result = engine(config, ['rm', '--force', name], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=60)
                 if result.returncode:
                     raise ReconError(f'exit {result.returncode}')
             except CommandInterrupted:
@@ -96,7 +101,7 @@ def cleanup_resources(config):
     if names(config):
         try:
             result = engine(config, ['ps', '--all', '--filter', 'name='+prefix, '--format', '{{.Names}}'],
-                            capture_output=True, text=True)
+                            capture_output=True, text=True, timeout=60)
             if result.returncode:
                 raise ReconError(f'cannot list owned containers (exit {result.returncode})')
             for name in result.stdout.splitlines():
@@ -110,8 +115,9 @@ def cleanup_resources(config):
     paths = list((config.root/'cache/toolchains').glob('*/proof-*'))
     paths += list((config.root/'cache/work').glob('proof-*'))
     paths += list((config.root/'cache/work').glob('run-*'))
+    paths += list((config.root/'cache/work').glob('extract-*'))
     for path in paths:
-        match = re.fullmatch(r'(?:proof|run)-([0-9a-f]{64})-[a-z0-9_-]+', path.name)
+        match = re.fullmatch(r'(?:proof|run|extract)-([0-9a-f]{64})-[a-z0-9_-]+', path.name)
         try:
             if match and path.is_dir() and not path.is_symlink() and not owner_alive(config.root, match[1]):
                 shutil.rmtree(path)
@@ -141,9 +147,9 @@ def root_hash(root):
             if stat.S_ISLNK(mode):
                 value = ['link', relative, os.readlink(p)]
             elif stat.S_ISREG(mode):
-                value = ['file', relative, mode & 0o777, file_hash(p)]
+                value = ['file', relative, mode & 0o7777, file_hash(p)]
             elif stat.S_ISDIR(mode):
-                value = ['dir', relative, mode & 0o777]
+                value = ['dir', relative, mode & 0o7777]
             else:
                 raise ReconError(f'toolchain: unexpected rootfs entry {relative}')
             h.update((json.dumps(value)+'\n').encode())
@@ -165,70 +171,142 @@ def remove_previous_rootfs(cache, name):
             raise ReconError(f'{name}: installed rootfs retained; cannot remove previous rootfs {previous}: {error}') from error
 
 
+@contextmanager
+def media_sources(config, kit, downloads, *, require_matches=False):
+    if not kit.get('sources'):
+        yield {}, {}
+        return
+    owner = Holder(config.root)
+    temporary = None
+    try:
+        work_cache = config.root/'cache/work'; work_cache.mkdir(parents=True, exist_ok=True)
+        temporary = tempfile.TemporaryDirectory(prefix='extract-'+digest(owner.id)+'-', dir=work_cache)
+        sources = media.extract_sources(config, kit, downloads, Path(temporary.name))
+        yield sources, media.select(kit, sources, require_matches=require_matches)
+    finally:
+        try:
+            if temporary is not None:
+                temporary.cleanup()
+        except Exception as error:
+            cleanup_note(config, error, required=True)
+        finally:
+            try:
+                owner.close()
+            except Exception as error:
+                cleanup_note(config, error, required=True)
+
+
+def check_install(config, name):
+    source = folder(config, name)
+    entries = read_lock(source/'lock')
+    kit = kits.load(source, entries)
+    cache = cache_root(config, name); root = cache/'rootfs'
+    marker = cache/'built.json'
+    if not marker.exists():
+        raise ReconError(f'{name}: run setup --only toolchains first')
+    recorded = json.loads(marker.read_text())
+    pins = kits.inputs(source)
+    if (recorded.get('lock') != pins['lock'] or recorded.get('rootfs') != root_hash(root) or
+            (kit and recorded.get('inputs') != pins)):
+        raise ReconError(f'{name}: rootfs or lock changed (including kit/media description); run setup again')
+    for entry in entries:
+        verify(config.root/'cache/downloads'/(entry.sha256+'.deb'), entry)
+    if kit.get('sources'):
+        media.verify_installed(root, kit, media.read_lock(source/'media.lock'))
+    return entries, kit, root, recorded
+
+
 def setup_one(config, name, *, resolve_pending=False):
     source = folder(config, name)
-    if resolve_pending:
+    entries = read_lock(source/'lock', pending=resolve_pending)
+    kit = kits.load(source, entries)
+    if resolve_pending and not kit.get('sources'):
         resolve(source/'lock')
         print('review and commit the lock, then run setup')
         return
-    entries = read_lock(source/'lock')
-    pin = file_hash(source/'lock')
+    if kit.get('sources') and not resolve_pending:
+        locked = media.read_lock(source/'media.lock')
+    pins = kits.inputs(source)
+    pin = pins['lock']
     cache = cache_root(config, name); cache.mkdir(parents=True, exist_ok=True)
     state = State(config.root)
     stage = 'setup-toolchain:'+name
     try:
-        state.stage_start(stage, pin)
+        state.stage_start(stage, digest(pins) if kit else pin)
         packages = [download(e, config.root/'cache/downloads') for e in entries]
-        root = cache/'rootfs'; marker = cache/'built.json'
-        recorded = json.loads(marker.read_text()) if marker.exists() else {}
-        unchanged = (root.is_dir() and recorded.get('lock') == pin and recorded.get('rootfs') == root_hash(root))
-        if unchanged and image_exists(config, name):
-            remove_previous_rootfs(cache, name)
-            state.stage_end(stage, detail='inputs unchanged')
-            print(f'{name}: skipped (inputs unchanged)')
-            return
-        with tempfile.TemporaryDirectory(prefix='build-', dir=cache) as temporary:
-            context = Path(temporary)
-            newroot = context/'rootfs'; newroot.mkdir()
-            directory_modes = {}
-            for package in packages:
-                unpack_deb(package.read_bytes(), newroot, directory_modes=directory_modes)
-            sh = root_path(newroot, 'bin/sh', follow_final=False); sh.parent.mkdir(parents=True, exist_ok=True)
-            if sh.is_dir() and not sh.is_symlink():
-                raise ReconError('toolchain: shell link replaces directory')
-            if sh.exists() or sh.is_symlink(): sh.unlink()
-            sh.symlink_to('busybox')
-            # Busybox's shell may need /tmp; no package scripts or host files enter the image.
-            temporary_root = root_path(newroot, 'tmp')
-            temporary_root.mkdir(exist_ok=True); temporary_root.chmod(0o777)
-            directory_modes[temporary_root] = 0o777
-            validate_symlinks(newroot)
-            apply_directory_modes(newroot, directory_modes)
-            atomic_bytes(context/'Containerfile', b'FROM scratch\nCOPY rootfs/ /\nWORKDIR /work\n')
-            command = ['build', '--platform=linux/386', '--network=none', '-t', image_tag(config, name),
-                       '-f', str(context/'Containerfile'), str(context)]
-            result = engine(config, command)
-            if result.returncode:
-                raise ReconError(f'{name}: container build exited {result.returncode}')
-            sha = root_hash(newroot)
-            # Keep the previous tree until installation succeeds, and restore it
-            # if the final rename fails. Both paths are on the same filesystem.
-            previous = cache/('previous-rootfs-'+uuid.uuid4().hex)
-            try:
-                if root.exists():
-                    root.rename(previous)
+        downloads = dict(zip((e.package for e in entries), packages)) if kit else dict(enumerate(packages))
+        with media_sources(config, kit, downloads, require_matches=resolve_pending) as (sources, selected):
+            if resolve_pending:
+                media.write_lock(source/'media.lock', selected)
+                print('review and commit the media.lock, then run setup')
+                state.stage_end(stage, detail='media.lock resolved; review and commit before setup')
+                return
+            if kit.get('sources'):
+                media.compare(locked, selected)
+            root = cache/'rootfs'; marker = cache/'built.json'
+            recorded = json.loads(marker.read_text()) if marker.exists() else {}
+            unchanged = (root.is_dir() and recorded.get('lock') == pin and
+                         (not kit or recorded.get('inputs') == pins) and recorded.get('rootfs') == root_hash(root))
+            if unchanged and image_exists(config, name):
+                remove_previous_rootfs(cache, name)
+                state.stage_end(stage, detail='inputs unchanged')
+                print(f'{name}: skipped (inputs unchanged)')
+                return
+            with kits.creation_modes(bool(kit)), tempfile.TemporaryDirectory(prefix='build-', dir=cache) as temporary:
+                context = Path(temporary)
+                newroot = context/'rootfs'; newroot.mkdir()
+                directory_modes = {}
+                for entry, package in zip(entries, packages):
+                    spec = kit['entries'][entry.package] if kit else {'kind': 'package'}
+                    if spec['kind'] == 'package':
+                        unpack_deb(package.read_bytes(), newroot, directory_modes=directory_modes)
+                    elif spec['kind'] == 'file':
+                        target = root_path(newroot, spec['path'], follow_final=False)
+                        if os.path.lexists(target):
+                            raise ReconError(f'kit: file destination exists: {spec["path"]}')
+                        target.parent.mkdir(parents=True, exist_ok=True)
+                        shutil.copyfile(package, target); target.chmod(spec['mode'])
+                if kit:
+                    kits.add_links(newroot, kit.get('links', {}))
+                    kits.add_derived(newroot, kit.get('derived', []))
+                else:
+                    # Preserve the installed trees and hashes of package-only kits.
+                    sh = root_path(newroot, 'bin/sh', follow_final=False); sh.parent.mkdir(parents=True, exist_ok=True)
+                    if sh.is_dir() and not sh.is_symlink():
+                        raise ReconError('toolchain: shell link replaces directory')
+                    if sh.exists() or sh.is_symlink(): sh.unlink()
+                    sh.symlink_to('busybox')
+                if kit.get('sources'):
+                    media.install(newroot, kit, sources, selected)
+                temporary_root = root_path(newroot, 'tmp')
+                temporary_root.mkdir(exist_ok=True)
+                temporary_mode = 0o1777 if kit else 0o777
+                temporary_root.chmod(temporary_mode)
+                directory_modes[temporary_root] = temporary_mode
+                validate_symlinks(newroot)
+                apply_directory_modes(newroot, directory_modes)
+                atomic_bytes(context/'Containerfile', b'FROM scratch\nCOPY rootfs/ /\nWORKDIR /work\n')
+                command = ['build', '--platform=linux/386', '--network=none', '-t', image_tag(config, name),
+                           '-f', str(context/'Containerfile'), str(context)]
+                result = engine(config, command)
+                if result.returncode:
+                    raise ReconError(f'{name}: container build exited {result.returncode}')
+                sha = root_hash(newroot)
+                previous = cache/('previous-rootfs-'+uuid.uuid4().hex)
                 try:
-                    newroot.rename(root)
-                except OSError:
-                    if previous.exists():
-                        previous.rename(root)
-                    raise
-            except OSError as error:
-                detail = f'; previous rootfs preserved at {previous}' if previous.exists() else ''
-                raise ReconError(f'{name}: cannot install rootfs: {error}{detail}') from error
-            # Installation succeeded even if collecting an older tree fails.
-            atomic_json(marker, {'lock': pin, 'rootfs': sha})
-            remove_previous_rootfs(cache, name)
+                    if root.exists():
+                        root.rename(previous)
+                    try:
+                        newroot.rename(root)
+                    except OSError:
+                        if previous.exists():
+                            previous.rename(root)
+                        raise
+                except OSError as error:
+                    detail = f'; previous rootfs preserved at {previous}' if previous.exists() else ''
+                    raise ReconError(f'{name}: cannot install rootfs: {error}{detail}') from error
+                atomic_json(marker, dict(lock=pin, rootfs=sha, **({'inputs': pins} if kit else {})))
+                remove_previous_rootfs(cache, name)
         state.stage_end(stage, detail=image_tag(config, name))
         print(f'{name}: built {image_tag(config, name)}')
     except BaseException as error:
@@ -239,7 +317,11 @@ def setup_one(config, name, *, resolve_pending=False):
 
 
 def setup(config, name=None, *, resolve_pending=False):
-    selected = [name] if name else names(config)
+    def order(name):
+        source = folder(config, name)
+        kit = kits.load(source, read_lock(source/'lock', pending=resolve_pending))
+        return bool(kit.get('sources')), name
+    selected = [name] if name else sorted(names(config), key=order)
     if not selected: raise ReconError('toolchains: no locks found')
     if not resolve_pending:
         for selected_name in selected:
@@ -300,9 +382,14 @@ def validate_work(config, work):
             raise ReconError('toolchain run: work inside checkout must be a folder under cache/work/')
 
 
-def run(config, name, command, *, work=None, capture=False):
+def run(config, name, command, *, work=None, capture=False, readonly_sources=(), readonly=False, merged=False,
+        checkout=True):
     """Offline compiler: read-only checkout and one explicit writable work area."""
-    read_lock(folder(config, name)/'lock')
+    entries = read_lock(folder(config, name)/'lock')
+    kit = kits.load(folder(config, name), entries)
+    if 'runner' in kit:
+        with proof_runner(config, name, kit, work=work, checkout=checkout, readonly_sources=readonly_sources) as execute:
+            return execute(command, capture=capture, merged=merged)
     if not command:
         raise ReconError('toolchain run: command is required after --')
     cleanup(config)
@@ -328,9 +415,27 @@ def run(config, name, command, *, work=None, capture=False):
                      '--network=none', '--user', f'{os.getuid()}:{os.getgid()}']
         if Path(executable).name == 'podman':
             arguments.append('--userns=keep-id')
-        arguments += ['--volume', str(config.root.resolve())+':/checkout:ro',
-                      '--volume', str(work)+':/work:rw', '--workdir', '/work', image_tag(config, name), *command]
-        return engine(config, arguments, capture_output=capture, text=capture)
+        if readonly:
+            arguments += ['--read-only', '--env', 'TMPDIR=/work']
+        for source, destination in readonly_sources:
+            arguments += ['--mount', f'type=bind,src={source},dst={destination},readonly']
+        if checkout:
+            arguments += ['--volume', str(config.root.resolve())+':/checkout:ro']
+        arguments += ['--volume', str(work)+':/work:rw', '--workdir', '/work', image_tag(config, name), *command]
+        if merged or capture:
+            # Preserve CR bytes until the identity reader removes them; text
+            # mode would translate a lone CR to a new line before that check.
+            result = engine(config, arguments, stdout=subprocess.PIPE,
+                            stderr=subprocess.STDOUT if merged else subprocess.PIPE,
+                            stdin=subprocess.DEVNULL, timeout=60)
+            for stream in ('stdout', 'stderr'):
+                value = getattr(result, stream)
+                if isinstance(value, bytes):
+                    setattr(result, stream, value.decode('utf-8', 'replace'))
+            return result
+        return engine(config, arguments, capture_output=capture, text=capture, stdin=subprocess.DEVNULL, timeout=60)
+    except subprocess.TimeoutExpired as error:
+        raise ReconError(f'toolchain command time limit 60s exceeded: {command!r}') from error
     finally:
         try:
             remove_container(config, container)
@@ -575,13 +680,20 @@ def compiler_library(piece):
 
 
 def owned_declaration(expectations):
+    from .kitproof import validate_keys
+    for key in ('compiler_exits', 'assembler_exits'):
+        if key in expectations:
+            validate_keys({'exits': expectations[key]}, key, {'exits'})
     declaration = expectations.get('compiler_owned')
     if declaration is not None and (not isinstance(declaration, dict) or
             declaration.get('result') != 'not applicable' or
             not isinstance(declaration.get('reason'), str) or not declaration['reason'].strip()):
         raise ReconError('proof: compiler_owned requires result="not applicable" and a reason')
+    originals = expectations.get('original')
+    if not isinstance(originals, list) or not originals or any(not isinstance(spec, dict) for spec in originals):
+        raise ReconError('proof: expected nonempty [[original]] tables with a name')
     spellings = {}
-    for spec in expectations['original']:
+    for spec in originals:
         for key, piece in validate_claims(spec).items():
             if key in spellings and spellings[key] != piece:
                 raise ReconError(f'proof: piece paths differ only in case: {spellings[key]!r}, {piece!r}')
@@ -589,7 +701,18 @@ def owned_declaration(expectations):
         selected_pieces(spec, False, validated=True)
         if declaration and any(compiler_library(p) for p in spec.get('pieces', [])):
             raise ReconError('proof: compiler library presence contradicts not applicable declaration')
+    if any(not isinstance(spec.get('name'), str) or not spec['name'].strip() for spec in originals):
+        raise ReconError('proof: expected nonempty [[original]] tables with a name')
     return declaration
+
+
+def claim_path(root, piece):
+    root = root.resolve()
+    path = root_path(root, piece)
+    logical = root/piece
+    if path != logical:
+        raise ReconError(f'proof: claim traverses a symbolic link: {piece}; real path {path.relative_to(root)}')
+    return path
 
 
 def compiler_owned(root, expectations, config, *, validated=False):
@@ -598,6 +721,8 @@ def compiler_owned(root, expectations, config, *, validated=False):
     reports = []
     passed = True
     for spec in expectations['original']:
+        for piece in dict.fromkeys([*spec.get('pieces', []), *spec.get('optional', {}), *spec.get('absent', {})]):
+            claim_path(root, piece)
         program = spec['name']
         data = config.original(program).read_bytes()
         metadata = elf(data)
@@ -610,11 +735,12 @@ def compiler_owned(root, expectations, config, *, validated=False):
         dynamic = [n for n in metadata['needed_libraries'] if n.startswith(('libstdc++', 'libsupc++'))]
         comparisons = {}
         for piece, reason in selected_pieces(spec, image.is_shared_library(), validated=True):
+            claim_path(root, piece)
             # Header-emitted inline/template code is not static runtime evidence.
             if dynamic and Path(piece).name in ('libstdc++.a', 'libsupc++.a'):
                 continue
             if piece not in pieces:
-                path = root_path(root.resolve(), piece)
+                path = claim_path(root, piece)
                 if not path.is_file():
                     raise ReconError(f'{piece}: installed piece missing')
                 pieces[piece] = piece_functions(path)
@@ -663,17 +789,20 @@ def prove(config, name):
     cleanup(config)
     source = folder(config, name)
     entries = read_lock(source/'lock')
+    kit = kits.load(source, entries)
     with (source/'expect.toml').open('rb') as stream: expected = tomllib.load(stream)
-    owned_declaration(expected)
-    cache = cache_root(config, name); root = cache/'rootfs'
-    marker = cache/'built.json'
-    if not marker.exists(): raise ReconError(f'{name}: run setup --only toolchains first')
-    recorded = json.loads(marker.read_text())
-    if recorded['lock'] != file_hash(source/'lock') or recorded['rootfs'] != root_hash(root):
-        raise ReconError(f'{name}: rootfs or lock changed; run setup again')
-    for entry in entries: verify(config.root/'cache/downloads'/(entry.sha256+'.deb'), entry)
+    if not kit or kit['kind'] != 'tools' and not kit.get('sources'):
+        owned_declaration(expected)
+    else:
+        from .kitproof import validate
+        validate(expected, kit['kind'] == 'tools')
+    entries, kit, root, recorded = check_install(config, name)
+    cache = cache_root(config, name)
     owner = Holder(config.root)
     try:
+        if kit.get('kind') == 'tools' or kit.get('sources'):
+            from .kitproof import prove as prove_kit
+            return prove_kit(config, name, entries, kit, expected, recorded, owner)
         return prove_owned(config, name, source, entries, expected, cache, root, recorded, owner)
     finally:
         try:
@@ -702,7 +831,7 @@ def prove_owned(config, name, source, entries, expected, cache, root, recorded, 
                                         ('assembler', ['as', '--version'], expected['assembler_version'])]:
                 result = run(config, name, command, work=work, capture=True)
                 actual = result.stdout.splitlines()[0] if result.stdout else ''
-                checks.append((label, result.returncode == 0 and actual == want, actual, want))
+                checks.append((label, result.returncode in expected.get(label+'_exits', [0]) and actual == want, actual, want))
             result = run(config, name, [expected['compiler'], '-c', source_name, '-o', 'probe.o'], work=work, capture=True)
             actual = sorted(elf(read_work_file(directory, 'probe.o'))['comments']) if result.returncode == 0 else []
             checks.append(('.comment', result.returncode == 0 and actual == [expected['comment']], repr(actual), expected['comment']))
@@ -721,7 +850,7 @@ def prove_owned(config, name, source, entries, expected, cache, root, recorded, 
             text += declaration['reason']+'\n\n'
             text += f'System pieces and absence claims: {"PASS" if owned_ok else "FAIL"}.\n\n'
         text += 'Relocated i386 fields are masked on both sides. Unknown relocation types fail comparison. '
-        text += 'Trivial functions (fewer than 16 bytes after exclusions) are listed as equal, trivial and never count as evidence. Only trailing padding runs ending at the function end and bytes masked on either side are excluded; padding inside a function counts as ordinary bytes. Objects require every non-trivial function equal; archives require non-trivial equality and no global difference or ambiguity. Optional archives also reject local, not equal functions. Local names require a unique original definition. '
+        text += 'Trivial functions (fewer than 16 bytes after exclusions) are listed as equal, trivial and never count as evidence. Only trailing padding runs ending at the function end, a trailing all-zero remainder and bytes masked on either side are excluded; padding inside a function counts as ordinary bytes. Objects require every non-trivial function equal; archives require non-trivial equality and no global difference or ambiguity. Optional archives also reject local, not equal functions. Local names require a unique original definition. '
         text += 'Zero-size original extents compare over the installed contribution; any remainder must be recognized padding (equal (padded)), including jump-over NOP fill and 0f 1f forms. Zero bytes are accepted only as an entirely zero remainder, never between padding instructions. '
         text += 'The _init/_fini contributions from relocatable .init/.fini sections compare only their installed prefix; fragments are listed. '
         text += 'Each original requires presence evidence under usr/lib/gcc-lib/ or usr/lib/gcc/ unless compiler ownership is declared not applicable. '
@@ -789,3 +918,115 @@ def read_work_file(directory, name):
             return data
     except OSError as error:
         raise ReconError(f'proof: cannot read regular file {name}: {error}') from error
+
+
+@contextmanager
+def proof_runner(config, name, kit, *, work=None, checkout=False, readonly_sources=()):
+    """A runner's preparation and tools share one disposable, offline container."""
+    spec = kit.get('runner')
+    if spec is None:
+        yield lambda command, **kw: run(config, name, command, work=work, **kw)
+        return
+    kits.validate_runner(spec)
+    cleanup(config)
+    owner = Holder(config.root)
+    container = container_prefix(config)+digest(owner.id)+'-'+uuid.uuid4().hex
+    temporary = None
+    started = False
+    failure = None
+    limit = spec.get('timeout', 60)
+
+    def bounded(arguments, command, phase, **kw):
+        try:
+            return engine(config, arguments, stdin=subprocess.DEVNULL, timeout=limit, **kw)
+        except subprocess.TimeoutExpired as error:
+            raise ReconError(f'{phase}: time limit {limit}s exceeded: {command!r}') from error
+
+    def execute(command, *, capture=False, merged=False):
+        nonlocal started, failure
+        if not kits.command(command):
+            raise ReconError('toolchain run: command is required')
+        if failure:
+            raise ReconError(failure)
+        if not started:
+            try:
+                result = bounded(arguments, ['busybox', 'sleep', '2147483647'], 'runner start',
+                                 stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+            except ReconError as error:
+                failure = str(error)
+                raise
+            if result.returncode:
+                failure = f'runner start: exit {result.returncode}: {result.stderr!r}'
+                raise ReconError(failure)
+            started = True
+            try:
+                for prepare in spec.get('prepare', []):
+                    result = invoke(prepare, capture=True)
+                    if result.returncode:
+                        raise ReconError(f'{prepare!r}: exit {result.returncode}: {result.stderr or result.stdout}')
+            except ReconError as error:
+                failure = 'runner prepare: '+str(error)
+                raise ReconError(failure) from error
+        return invoke(command, capture=capture, merged=merged)
+
+    def invoke(command, *, capture=False, merged=False):
+        nonlocal failure
+        kw = {'stdout': subprocess.PIPE, 'stderr': subprocess.STDOUT if merged else subprocess.PIPE} if capture or merged else {}
+        try:
+            result = bounded(['exec', '--workdir', '/work', container, *command], command, 'runner command', **kw)
+        except ReconError as error:
+            failure = str(error)
+            raise
+        for stream in ('stdout', 'stderr'):
+            value = getattr(result, stream, None)
+            if isinstance(value, bytes):
+                setattr(result, stream, value.decode('utf-8', 'replace'))
+        return result
+
+    try:
+        if work is None:
+            cache = config.root/'cache/work'; cache.mkdir(parents=True, exist_ok=True)
+            temporary = tempfile.TemporaryDirectory(prefix='run-'+digest(owner.id)+'-', dir=cache)
+            work = Path(temporary.name)
+        work = config.path(work).resolve()
+        (config.root/'cache/work').mkdir(parents=True, exist_ok=True)
+        validate_work(config, work)
+        work.mkdir(parents=True, exist_ok=True)
+        validate_work(config, work)
+        arguments = ['run', '-d', '--name', container, '--pull=never', '--platform=linux/386',
+                     '--network=none', '--read-only', '--tmpfs', '/tmp:rw,exec,mode=1777',
+                     '--user', f'{os.getuid()}:{os.getgid()}']
+        executable = config.data.get('container', {}).get('engine', 'podman')
+        if Path(executable).name == 'podman':
+            arguments.append('--userns=keep-id')
+        for key, value in sorted(spec.get('environment', {}).items()):
+            arguments += ['--env', key+'='+value]
+        for source, destination in readonly_sources:
+            arguments += ['--mount', f'type=bind,src={source},dst={destination},readonly']
+        if checkout:
+            arguments += ['--volume', str(config.root.resolve())+':/checkout:ro']
+        arguments += ['--volume', str(work)+':/work:rw', '--workdir', '/work',
+                      image_tag(config, name), 'busybox', 'sleep', '2147483647']
+        yield execute
+    finally:
+        try:
+            if started and spec.get('shutdown'):
+                # Cleanup cannot replace a preparation or tool failure.
+                unwinding = failure is not None or sys.exc_info()[0] is not None
+                try:
+                    result = invoke(spec['shutdown'], capture=True)
+                    if result.returncode:
+                        raise ReconError(f'runner shutdown: {spec["shutdown"]!r}: exit {result.returncode}')
+                except ReconError as error:
+                    cleanup_note(config, error, required=True)
+                    if not unwinding:
+                        raise
+        finally:
+            try:
+                remove_container(config, container)
+            finally:
+                try:
+                    if temporary is not None:
+                        temporary.cleanup()
+                finally:
+                    owner.close()

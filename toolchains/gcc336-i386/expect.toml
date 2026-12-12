@@ -1,4 +1,6 @@
 compiler = "g++-3.3"
+compiler_exits = [0]
+assembler_exits = [0]
 language = "c++"
 compiler_version = "g++-3.3 (GCC) 3.3.6 (Ubuntu 1:3.3.6-15ubuntu4)"
 comment = "GCC: (GNU) 3.3.6 (Ubuntu 1:3.3.6-15ubuntu4)"

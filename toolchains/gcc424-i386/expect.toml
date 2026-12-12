@@ -1,4 +1,6 @@
 compiler = "gcc-4.2"
+compiler_exits = [0]
+assembler_exits = [0]
 language = "c"
 compiler_version = "gcc-4.2 (GCC) 4.2.4 (Ubuntu 4.2.4-1ubuntu4)"
 comment = "GCC: (GNU) 4.2.4 (Ubuntu 4.2.4-1ubuntu4)"

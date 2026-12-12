@@ -1,8 +1,9 @@
-"""Pinned archives and safe, script-free extraction of ar/data.tar.gz packages."""
+"""Pinned downloads and safe, script-free extraction of Debian packages."""
 from dataclasses import dataclass
 import gzip
 import hashlib
 import io
+import lzma
 import os
 from pathlib import Path, PurePosixPath
 import re
@@ -33,7 +34,10 @@ class Entry:
 
 def read_lock(path, *, pending=False):
     entries = []
-    for line in Path(path).read_text().splitlines():
+    text = Path(path).read_bytes().decode('utf-8')
+    if '\r' in text:
+        raise ReconError(f'{path}: lock requires LF line endings')
+    for line in text.split('\n'):
         if not line.strip() or line.startswith('#'):
             continue
         fields = line.split()
@@ -173,7 +177,7 @@ def ar_members(data):
 
 def safe_name(name):
     p = PurePosixPath(name)
-    if p.is_absolute() or '..' in p.parts:
+    if '\0' in name or '\\' in name or p.is_absolute() or '..' in p.parts:
         raise ReconError(f'package: unsafe path {name}')
     return p
 
@@ -286,7 +290,7 @@ def unpack_deb(data, root, *, directory_modes=None):
         if own_modes:
             validate_symlinks(root)
             apply_directory_modes(root, modes)
-    except OSError as error:
+    except (OSError, tarfile.TarError, lzma.LZMAError, EOFError) as error:
         raise ReconError(f'package: cannot unpack: {error}') from error
 
 
@@ -295,10 +299,10 @@ def unpack_members(data, root, modes):
     members = list(ar_members(data))
     if [blob for name,blob in members if name == 'debian-binary'] != [b'2.0\n']:
         raise ReconError('deb: expected debian-binary 2.0')
-    payload = [blob for name,blob in members if name == 'data.tar.gz']
+    payload = [(name, blob) for name,blob in members if name in ('data.tar.gz', 'data.tar.xz')]
     if len(payload) != 1:
-        raise ReconError('deb: expected one data.tar.gz')
-    with tarfile.open(fileobj=io.BytesIO(payload[0]), mode='r:gz') as archive:
+        raise ReconError('deb: expected one data.tar.gz or data.tar.xz')
+    with tarfile.open(fileobj=io.BytesIO(payload[0][1]), mode='r:gz' if payload[0][0].endswith('.gz') else 'r:xz') as archive:
         links = []
         for member in archive:
             relative = safe_name(member.name)

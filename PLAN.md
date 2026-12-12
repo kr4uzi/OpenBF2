@@ -86,8 +86,9 @@ Three facts shape the plan:
 
 **Compiling**
 - Container images (Podman), one per toolchain, built from the configuration file.
-- **Wine** or **wibo** in the container runs the Microsoft compiler on Linux, so one kind of machine serves
-  all targets. To verify against real Windows (section 12).
+- **Wine** in the container runs the Microsoft compiler on Linux, so one kind of machine serves
+  all targets. `recon setup` installs it from pinned packages. One long-lived container per machine
+  keeps one Wine server; compiles run in parallel inside it. To verify against real Windows (section 12).
 - Python 3 with its standard library for `recon`. No tool needs a network while working, except the calls
   to the configured models.
 
@@ -109,7 +110,8 @@ verify: which of our four compilers the site offers.
    recorded with its checksum in `toolchains/<name>/lock`.
 2. **Compiler-owned code.** Each original contains pieces from the compiler's own libraries (start-up
    code, 64-bit division helpers, exception helpers, stack probes). Those bytes must equal the bytes in our
-   installation's libraries. This proves the library revision without guessing.
+   installation's libraries. This shows these installation pieces are present; identical pieces in other releases
+   are not excluded. The build-tool records carry the release.
 3. **Known-source calibration.** The originals contain code whose source is public: Python 2.3
    (`libdice_py.so`, `dice_py.dll`), TinyXML, expat, minizip, gameswf (`SwiffPlayer.dll`), zlib, the GameSpy
    SDK (close, not exact). We compile it and search the options until the functions match. The source is
@@ -348,7 +350,7 @@ platform layer. This plan makes no choice that blocks them and decides nothing a
 - Resume: stop `recon run` at random points (also by killing it) in the pilot; after restart, `verify` must
   pass and no accepted function may be lost or repeated.
 - Repeatability: `recon setup` on a second machine from the same `recon.toml` must yield the same proofs
-  and the same objects for twenty sample files. The same test compares Wine or wibo with real Windows.
+  and the same objects for twenty sample files. The same test compares Wine with real Windows.
 - End to end, per program: when its files are exact, link it and compare with the original.
 
 ## 13. Risks
