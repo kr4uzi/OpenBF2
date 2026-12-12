@@ -1,0 +1,88 @@
+import argparse
+from pathlib import Path
+import sqlite3
+import sys
+from .config import Config, ReconError
+from .identify import identify, identify_program
+from .journal import run_lock
+from .reference import query, setup
+from .runner import Runner
+from .state import State
+from .stages import registered
+from .util import dumps
+
+
+def parser():
+    p = argparse.ArgumentParser(prog='recon')
+    p.add_argument('--root', default='.', help='folder containing recon.toml')
+    commands = p.add_subparsers(dest='command', required=True)
+    for name in ('config', 'status'):
+        commands.add_parser(name)
+    setup_parser = commands.add_parser('setup')
+    setup_parser.add_argument('--only', required=True, choices=['ref'])
+    setup_parser.add_argument('--update', action='store_true')
+    ref = commands.add_parser('ref')
+    ref.add_argument('query')
+    ref.add_argument('--program')
+    ident = commands.add_parser('identify')
+    ident.add_argument('file', nargs='?')
+    ident.add_argument('--program')
+    ident.add_argument('--json', action='store_true')
+    ident.add_argument('--units', action='store_true', help='include ordered ELF unit evidence, without compiler attribution')
+    run = commands.add_parser('run')
+    run.add_argument('--test-mode', action='store_true', help=argparse.SUPPRESS)
+    # Accept root on either side of the command without replacing the global value.
+    for sub in commands.choices.values():
+        sub.add_argument('--root', default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    return p
+
+
+def main(argv=None):
+    args = parser().parse_args(argv)
+    try:
+        config = Config(args.root)
+        if args.command == 'config':
+            print(dumps(config.data), end='')
+        elif args.command == 'setup':
+            with run_lock(config.root):
+                setup(config, args.update)
+        elif args.command == 'identify':
+            if bool(args.file) == bool(args.program):
+                raise ReconError('identify: supply exactly one file or --program')
+            result = identify_program(config, args.program, args.units) if args.program else identify(config.path(args.file), args.units)
+            if args.json:
+                print(dumps(result), end='')
+            else:
+                print(f"{args.program or args.file}: {result['format']} {result['bits']}-bit")
+                for key, value in sorted(result.items()):
+                    print(f'{key}: {dumps(value).strip()}')
+        elif args.command == 'run':
+            return Runner(config, test_mode=args.test_mode).run()
+        elif args.command in ('ref', 'status'):
+            with run_lock(config.root, required=args.command == 'ref') as exclusive:
+                state = State(config.root)
+                try:
+                    if args.command == 'ref':
+                        return 0 if query(config, state, args.query, args.program) else 1
+                    if exclusive:
+                        state.rebuild()
+                        state.recover()
+                    status = state.status()
+                    recorded = {stage['name']: stage for stage in status['stages']}
+                    ordered = []
+                    for stage in registered(config):
+                        ordered.append(recorded.pop(stage.name, {'name': stage.name, 'state': 'todo',
+                                                               'input_hash': None, 'started': None,
+                                                               'finished': None, 'detail': 'not started'}))
+                    status['stages'] = ordered + [recorded[name] for name in sorted(recorded)]
+                    print(dumps(status), end='')
+                finally:
+                    state.close()
+        return 0
+    except (ReconError, OSError, sqlite3.Error, ValueError) as error:
+        print(f'recon: {error}', file=sys.stderr)
+        return 2
+
+
+if __name__ == '__main__':
+    sys.exit(main())

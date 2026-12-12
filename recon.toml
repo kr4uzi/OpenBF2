@@ -35,3 +35,7 @@ file = "BF2.exe"
 gates = "stop"
 workers = 4
 lease_seconds = 120
+
+# Execution attempts before a failing job is parked. Executors are added separately.
+max_attempts = 3
+executor = ""

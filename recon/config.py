@@ -1,0 +1,116 @@
+"""Configuration overlay and paths, independent of the current directory."""
+import copy
+import math
+from pathlib import Path
+import tomllib
+
+
+class ReconError(Exception):
+    pass
+
+
+def merge(base, overlay):
+    result = copy.deepcopy(base)
+    for key, value in overlay.items():
+        if isinstance(value, dict) and isinstance(result.get(key), dict):
+            result[key] = merge(result[key], value)
+        else:
+            result[key] = copy.deepcopy(value)
+    return result
+
+
+def expect(value, kind, key):
+    if type(value) is not kind:
+        raise ReconError(f"{key}: expected {kind.__name__}")
+
+
+class Config:
+    def __init__(self, root):
+        self.root = Path(root).resolve()
+        path = self.root / 'recon.toml'
+        source = path
+        try:
+            with path.open('rb') as stream:
+                self.data = tomllib.load(stream)
+            local = self.root / 'recon.local.toml'
+            if local.exists():
+                source = local
+                with local.open('rb') as stream:
+                    self.data = merge(self.data, tomllib.load(stream))
+        except (OSError, tomllib.TOMLDecodeError) as error:
+            raise ReconError(f"configuration {source}: {error}") from error
+        self.validate()
+
+    def validate(self):
+        def check_json(value, key):
+            if isinstance(value, dict):
+                for name, item in value.items():
+                    check_json(item, f'{key}.{name}' if key else name)
+            elif isinstance(value, list):
+                for index, item in enumerate(value):
+                    check_json(item, f'{key}[{index}]')
+            elif type(value) not in (str, bool, int, float) or (type(value) is float and not math.isfinite(value)):
+                raise ReconError(f'{key}: expected a finite JSON-compatible configuration value')
+        check_json(self.data, '')
+        for section in ('reference', 'originals', 'programs', 'run', 'testing'):
+            if section in self.data:
+                expect(self.data[section], dict, section)
+        ref = self.data.setdefault('reference', {})
+        for key, default in (('commit', ''), ('path', 'ref')):
+            expect(ref.setdefault(key, default), str, 'reference.' + key)
+        run = self.data.setdefault('run', {})
+        for key, default in (('workers', 4), ('lease_seconds', 120), ('max_attempts', 3)):
+            expect(run.setdefault(key, default), int, 'run.' + key)
+            if run[key] < 1:
+                raise ReconError(f"run.{key}: must be positive")
+        expect(run.setdefault('gates', 'stop'), str, 'run.gates')
+        if run['gates'] not in ('stop', 'continue'):
+            raise ReconError('run.gates: expected stop or continue')
+        expect(run.setdefault('executor', ''), str, 'run.executor')
+        for key, value in self.data.get('originals', {}).items():
+            expect(value, str, 'originals.' + key)
+        for name, program in self.data.get('programs', {}).items():
+            if not name or Path(name).name != name or name in ('.', '..'):
+                raise ReconError(f'programs.{name}: unsafe program name')
+            expect(program, dict, 'programs.' + name)
+            for key in ('root', 'file'):
+                if key not in program:
+                    raise ReconError(f'programs.{name}.{key}: missing')
+                expect(program[key], str, f'programs.{name}.{key}')
+        testing = self.data.get('testing', {})
+        if 'enabled' in testing:
+            expect(testing['enabled'], bool, 'testing.enabled')
+        for key in ('sleep',):
+            if key in testing and (type(testing[key]) not in (float, int) or testing[key] < 0):
+                raise ReconError(f'testing.{key}: expected nonnegative number')
+        for key in ('failures', 'jobs'):
+            if key in testing:
+                expect(testing[key], int, 'testing.' + key)
+                if testing[key] < 0:
+                    raise ReconError(f'testing.{key}: must be nonnegative')
+        for key in ('record',):
+            if key in testing:
+                expect(testing[key], str, 'testing.' + key)
+        for key in ('gate', 'dependencies'):
+            if key in testing:
+                expect(testing[key], bool, 'testing.' + key)
+
+    def path(self, value):
+        return (self.root / value).resolve()
+
+    @property
+    def reference(self):
+        return self.path(self.data['reference']['path'])
+
+    def original(self, name):
+        programs = self.data.get('programs', {})
+        if name not in programs:
+            raise ReconError(f'programs.{name}: unknown program')
+        program = programs[name]
+        folder = self.data.get('originals', {}).get(program['root'])
+        if not folder:
+            raise ReconError(f"originals.{program['root']}: missing path for {name}")
+        result = self.path(folder) / program['file']
+        if not result.is_file():
+            raise ReconError(f'programs.{name}: missing input {result}')
+        return result

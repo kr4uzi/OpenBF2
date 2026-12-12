@@ -1,0 +1,41 @@
+{
+  "bits": 32,
+  "code_bytes": 3150970,
+  "comments": {
+    "GCC: (GNU) 3.3.6 (Ubuntu 1:3.3.6-15ubuntu4)": 481,
+    "GCC: (GNU) 4.2.4 (Ubuntu 4.2.4-1ubuntu1)": 2
+  },
+  "elf_type": 3,
+  "file_records_by_extension": {
+    ".c": 4,
+    ".cpp": 479
+  },
+  "format": "ELF",
+  "function_symbols": {
+    "global": 5696,
+    "local": 1634,
+    "weak": 4840
+  },
+  "function_symbols_total": 12170,
+  "machine": 3,
+  "needed_libraries": [
+    "libc.so.6",
+    "libdice_py.so",
+    "libgcc_s.so.1",
+    "libm.so.6",
+    "libncurses.so.5",
+    "libpthread.so.0",
+    "libstdc++.so.5",
+    "libz.so.1"
+  ],
+  "position_independence_basis": "ELF type (ET_DYN vs ET_EXEC); does not prove compiler flags for individual objects",
+  "position_independent": true,
+  "program": "aidll-linux-ia32",
+  "sha256": "cbf7fcae14e21631c8e8af4b2fa71d00a6c9236ac83f1669b5fdd226d065a813",
+  "size": 6461321,
+  "symbol_source": "symtab",
+  "unique_code_bytes": 3150970,
+  "unique_function_addresses": 12170,
+  "unique_sized_function_addresses": 12163,
+  "zero_size_function_symbols": 7
+}

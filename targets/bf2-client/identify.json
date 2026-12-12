@@ -1,0 +1,124 @@
+{
+  "bits": 32,
+  "cpp_type_names_present": true,
+  "format": "PE",
+  "imported_dlls": [
+    "ADVAPI32.dll",
+    "BF2VoipServer.dll",
+    "CRYPT32.dll",
+    "dbghelp.dll",
+    "dice_py.dll",
+    "DINPUT8.dll",
+    "DSOUND.dll",
+    "GDI32.dll",
+    "KERNEL32.dll",
+    "Memory.dll",
+    "MSVCP71.dll",
+    "MSVCR71.dll",
+    "NovintHFX.dll",
+    "ole32.dll",
+    "PSAPI.DLL",
+    "SHELL32.dll",
+    "USER32.dll",
+    "WINMM.dll",
+    "WS2_32.dll"
+  ],
+  "linker_version": "7.10",
+  "machine": 332,
+  "program": "bf2-client",
+  "rich": [
+    {
+      "build": 0,
+      "count": 703,
+      "tool": "unknown",
+      "tool_id": 1
+    },
+    {
+      "build": 3077,
+      "count": 11,
+      "tool": "assembler",
+      "tool_id": 15
+    },
+    {
+      "build": 9210,
+      "count": 2,
+      "tool": "unknown",
+      "tool_id": 25
+    },
+    {
+      "build": 3077,
+      "count": 1,
+      "tool": "linker",
+      "tool_id": 90
+    },
+    {
+      "build": 2067,
+      "count": 2,
+      "tool": "import library",
+      "tool_id": 93
+    },
+    {
+      "build": 2179,
+      "count": 23,
+      "tool": "import library",
+      "tool_id": 93
+    },
+    {
+      "build": 3077,
+      "count": 10,
+      "tool": "import library",
+      "tool_id": 93
+    },
+    {
+      "build": 4035,
+      "count": 4,
+      "tool": "import library",
+      "tool_id": 93
+    },
+    {
+      "build": 3052,
+      "count": 1,
+      "tool": "resource converter",
+      "tool_id": 94
+    },
+    {
+      "build": 3077,
+      "count": 131,
+      "tool": "C compiler",
+      "tool_id": 95
+    },
+    {
+      "build": 4035,
+      "count": 3,
+      "tool": "C compiler",
+      "tool_id": 95
+    },
+    {
+      "build": 3077,
+      "count": 896,
+      "tool": "C++ compiler",
+      "tool_id": 96
+    },
+    {
+      "build": 4035,
+      "count": 1,
+      "tool": "C++ compiler",
+      "tool_id": 96
+    },
+    {
+      "build": 2067,
+      "count": 6,
+      "tool": "alias object",
+      "tool_id": 105
+    },
+    {
+      "build": 21022,
+      "count": 2,
+      "tool": "unknown",
+      "tool_id": 147
+    }
+  ],
+  "sha256": "2f08d8fced27d8512fc0d0681c33a0eb066947af08d156b191744cc89f4ac257",
+  "size": 6556160,
+  "timestamp": 1250780713
+}
