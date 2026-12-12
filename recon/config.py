@@ -38,6 +38,12 @@ class Config:
         try:
             with path.open('rb') as stream:
                 self.data = tomllib.load(stream)
+            # Validate the committed table before the local overlay can hide it.
+            committed_models = self.data.get('models', {})
+            expect(committed_models, dict, 'models')
+            for entry in committed_models.values():
+                if isinstance(entry, dict) and set(entry) & {'model', 'effort'}:
+                    raise ReconError('models: model and effort belong in the local file only')
             self.local = {}
             local = self.root / 'recon.local.toml'
             if local.exists():
@@ -100,7 +106,8 @@ class Config:
                 if key not in program:
                     raise ReconError(f'programs.{name}.{key}: missing')
                 expect(program[key], str, f'programs.{name}.{key}')
-        from .workers import validate as validate_workers
+        from .workers import validate as validate_workers, worker_interpreter
+        worker_interpreter(self)
         validate_workers(self.data.get('models', {}), self.data.get('tiers', {}), self.local)
         from .inventory import validate as validate_inventory
         validate_inventory(self.data.get('inventory', {}))

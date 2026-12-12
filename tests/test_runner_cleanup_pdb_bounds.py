@@ -270,3 +270,39 @@ class PDBBoundsTests(RootCase):
                 spec = dict(base, link_check=dict(base['link_check'], **{key: value}))
                 with self.subTest(key=key, value=value), self.assertRaisesRegex(ReconError, 'invalid link_check'):
                     kitproof.validate(spec, True)
+
+
+class RunnerUnwindTests(RootCase):
+    create = CleanupTests.create
+    engine = CleanupTests.engine
+    resolve_build = CleanupTests.resolve_build
+    def test_pre_yield_exception_survives_failed_container_removal(self):
+        self.create(); self.resolve_build()
+        with patch.object(tc, 'validate_work', side_effect=ReconError('invalid work before yield')), \
+             patch.object(tc, 'remove_container', return_value=False) as removal, \
+             contextlib.redirect_stderr(io.StringIO()) as notes:
+            with self.assertRaisesRegex(ReconError, '^invalid work before yield$'):
+                with tc.proof_runner(self.config, 'msvc1310', self.kit):
+                    self.fail('invalid runner yielded')
+        removal.assert_called_once()
+        self.assertIn('container removal failed', notes.getvalue())
+
+    def test_removal_failure_combines_with_caught_command_failure(self):
+        self.create(); self.resolve_build()
+        command = self.expected['version'][0]['command']
+        real = self.engine
+        def engine(config, args, **kw):
+            if args[0] == 'exec' and args[4:] == command:
+                raise subprocess.TimeoutExpired(args, kw['timeout'])
+            return real(config, args, **kw)
+        with patch.object(tc, 'engine', side_effect=engine), \
+             patch.object(tc, 'remove_container', return_value=False), \
+             contextlib.redirect_stderr(io.StringIO()):
+            with self.assertRaises(ReconError) as caught:
+                with tc.proof_runner(self.config, 'msvc1310', self.kit) as execute:
+                    try:
+                        execute(command)
+                    except ReconError:
+                        pass
+        self.assertIn('runner command: time limit', str(caught.exception))
+        self.assertIn('runner container removal failed', str(caught.exception))

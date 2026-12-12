@@ -7,8 +7,8 @@ configuration is escalation order. Size routing chooses the first fitting bound:
 explicitly for headers and class layouts and never by size. Batch sizes are 8,
 3, 1 and 1; each function has three compare attempts inside its job.
 
-The committed command arguments contain `MODEL` and `EFFORT`. Copy the model
-entries from [recon.local.example.toml](../recon.local.example.toml) into the
+The committed command arguments contain `{model}` and `{effort}` fields. Copy
+the model entries from [recon.local.example.toml](../recon.local.example.toml) into the
 ignored local file. These starting values can be changed independently:
 
 | Entry | Command | Local model | Local effort | Seconds per job |
@@ -18,12 +18,16 @@ ignored local file. These starting values can be changed independently:
 | `agent-high` | `codex exec` | `gpt-6.2-sol` | `high` | 3600 |
 | `agent-xhigh` | `codex exec` | `gpt-6.3-astra` | `high` | 7200 |
 
-`model` and `effort` are local values. `efforts` in the committed entry lists
+`model` and `effort` are local values. Either key in the committed table is
+refused before applying the local overlay, even when the local value is identical.
+Every local model entry must be a table. `efforts` in the committed entry lists
 allowed efforts. Missing local values prevent running. `recon worker check
 [NAME]` resolves the argument vector and reports whether its executable exists;
-it never starts the command. No shell interprets the arguments. Only `{job}`,
-`{prompt}`, `MODEL` and `EFFORT` are substituted. Unknown model and tier keys,
-unknown formatting fields, disabled tier members, nonascending size bounds and
+it never starts the command. No shell interprets the arguments. `{job}`,
+`{prompt}`, `{model}` and `{effort}` fields can be embedded in arguments. Legacy
+`MODEL` and `EFFORT` are replaced only as whole arguments. Substitution takes
+one pass: inserted model or effort text is never interpreted again. Unknown model
+and tier keys, unknown formatting fields, disabled tier members, nonascending size bounds and
 out-of-range limits fail configuration loading. Time limits are integer seconds
 from 1 through 86400; attempts are 1 through 100, batch sizes 1 through 1024.
 
@@ -31,17 +35,21 @@ To enable another model, add a command entry with `argv`, `time_limit`, `enabled
 `efforts` and `limit_pattern`; add its local values, then include its name in a
 tier's `models` list. Run `worker check` before dispatching. Selection is
 round-robin within a tier and its cursor persists in `state/workers.json`.
-A nonempty `limit_pattern` is a regular expression matched against that run's
-retained stdout and stderr, excluding the truncation marker. Discarded output
-does not match the pattern. A match pauses the model for 60 seconds, doubling on each
-limit report up to 86400 seconds. Other models in that tier can take the job.
-Expired pauses permit selection again. `recon status` lists models, tiers and
-pause timestamps. Configure a bounded, simple pattern for the command's own
+A nonempty `limit_pattern` is tested only when the command did not exit zero.
+It searches the current run's last 1 MiB of stdout and stderr, independent of the
+job log's remaining budget and excluding the truncation marker. Earlier runs'
+output is never searched. Output older than this separate buffer is discarded.
+A match pauses the model for 60 seconds, doubling on each consecutive limit
+report up to 86400 seconds. A run without a match resets the pause count.
+Other models in that tier can take the job. Expired pauses permit selection again.
+`recon status` lists models, tiers and pause timestamps. Configure a bounded, simple pattern for the command's own
 usage or limit diagnostics; the engine does not infer a match verdict from them.
 
 `kind="chat"` reserves `protocol`, `endpoint` and `key`. The key is an identifier
-for a value in the local file, never a credential in committed configuration.
-This adapter reports `not built yet` when selected; it sends no requests.
+for a nonempty string under local `[keys]`; for example, `key="service_key"`
+requires a local `keys.service_key` entry. Absent entries and credential-shaped
+values are refused without echoing the supplied value. This adapter reports
+`not built yet` when selected; it sends no requests.
 
 ## Job folder and comparison
 
@@ -54,37 +62,72 @@ packets and the match-test hook are outstanding. The folder contains:
 | --- | --- |
 | `TASK.md` | Engine: language rules, functions, attempt limit and return protocol. |
 | `packet/FUNCTION/placeholder.md` | Engine: placeholder for the function packet. |
-| `try.sh` | Engine: standalone script that copies a candidate, waits, prints the result. |
+| `try.sh` | Engine: standalone script that submits a complete candidate, waits, prints the result. |
+| `work/` | Worker: drafts, with the candidate byte bound and the same link, entry and total-folder rules. |
 | `try/FUNCTION/N/candidate.cpp` | Worker: one candidate per numbered attempt, starting at 1. |
 | `try/FUNCTION/N/result.txt` | Engine: compare-hook verdict and differing lines. |
 | `answer.md` | Worker: best attempt and the percentage returned by comparison; never judged. |
 | `log.txt` | Engine: command stdout and stderr. |
-| `job.json` | Engine: functions, input hashes, evaluated candidate hashes, verdicts and run records. |
+| `job.json` | Engine: read-only protocol copy for the worker; never an engine input. |
 
-Run `./try.sh FUNCTION N answer.md` inside the job after writing that candidate
-to `answer.md`. The script writes the candidate once and waits for the engine's
-result. A source path must remain within the job folder. The worker can also
-write `candidate.cpp` directly, then wait for `result.txt`. Do not change a
-candidate once submitted. Results are immutable and attempt numbers must be
-sequential. The engine records verdict ownership before atomically publishing
-the result, so interrupted publication resumes without another comparison.
-Candidate reads and result publication hold directory descriptors and refuse
-links in parent directories, including directories changed during comparison. Resume keeps evaluated candidates and does not compare them again.
+The authoritative manifest is `state/manifests/ID.json`, outside the writable
+job folder. It contains functions, tier, attempt limit, protected hashes,
+evaluated candidate hashes, verdicts, run records and the trial flag. Every save
+writes the manifest first, then rewrites `job.json` from it. Resume never reads
+that copy back. A folder without its manifest is refused; create a new job.
+There is no migration from an older writable manifest.
+
+Write a draft inside `work/`, then submit it with this single protocol:
+
+```
+./try.sh FUNCTION work/candidate.cpp
+```
+
+The script chooses the next sequential attempt, writes a bounded temporary
+`.candidate-HEX` file, flushes it, and renames it to `candidate.cpp` before
+waiting for and printing `result.txt`. The engine ignores temporary candidates
+for comparison while still checking their bounds and links. If SOURCE already
+names a submitted candidate for that function, the script only waits and prints;
+it does not copy the file or allocate another attempt. All script refusals are
+one-line errors. Do not change a submitted candidate. `TASK.md` documents only
+this submission method and includes one example using job-relative paths.
+
+`[worker].interpreter` configures the executable used by `try.sh`, defaulting to
+`python3`. The generated shebang uses `/usr/bin/env` and that executable, never
+the creating engine's interpreter path. It must be one executable name or path
+without whitespace, available in the worker environment; Python 3.11 or newer
+is required.
+
+For compatibility the engine also observes directly written `candidate.cpp`
+files. All new candidates must have unchanged inode, size and timestamps over
+two polls before comparison. This deliberately also settles renamed submissions.
+Results are immutable and attempt numbers must be sequential. The engine saves
+verdict ownership in its manifest before publication by hard link, which refuses
+to replace any worker-created result. On resume it removes `.result-HEX`
+publication temporaries in valid attempt directories, including the extra link
+left by a kill after publication, and `.job.jsonXXXXXXXX` atomic-copy temporaries
+at the job root (eight lowercase letters, digits or underscores). It then recovers
+saved results without comparing again. Candidate reads and publication hold directory descriptors and refuse
+links in parent directories, including directories changed during comparison.
 
 The engine polls candidate files and invokes the injected callable
 `compare(function, candidate_path) -> verdict_text`. The candidate path is a
 stable engine-owned temporary copy outside the worker folder; it is removed
-after comparison. It writes that text to
-`result.txt`. Without a hook, the result says that the compare hook is not built
-yet; no exact claim is made. A command's successful exit means only that its
+after comparison. Verdicts must be text of at most 1 MiB encoded as UTF-8.
+The engine rereads the submitted candidate after the hook and refuses changes
+before saving or publishing the verdict. Saved results are compared as bytes,
+so invalid UTF-8 in a worker-modified `result.txt` gives a protocol refusal.
+It writes the hook's text to `result.txt`. Without a hook, the result says that
+the compare hook is not built yet; no exact claim is made. A command's successful exit means only that its
 process completed. Worker prose never changes a ledger or any kit verdict.
 
 The job must be a direct child of `state/jobs`. Links, hard links, unexpected
 paths, changed packets, forged results and changed evaluated candidates fail
 the job. Candidates and results are limited to 1 MiB each, retained log output to 8 MiB,
 the whole folder to 32 MiB and directory entries to 10000. The worker must write
-only `try/` and `answer.md`; all other worker-created files are refused. Engine
-metadata stays in memory while the worker runs and is checked against disk.
+only `work/`, submissions under `try/` and `answer.md`; all other worker-created
+files are refused. An unreadable directory refuses inspection. The log descriptor
+must pass a post-open regular-file and single-link check before any log write.
 These checks protect the exchange protocol. The configured command supplies
 its own sandbox and network restrictions; this adapter does not implement an
 operating-system sandbox.
@@ -108,23 +151,33 @@ python3 -m recon worker run --trial --tier TIER --model NAME --job state/jobs/ID
 python3 -m recon status
 ```
 
-`worker run` operates on an engine-created job. It takes the run lock and a
-queue lease, starts a fresh process group, applies the model's time limit and
-records exit status, seconds, status, log truncation and the matched limit message in `job.json`.
+`worker run` operates on an engine-created job. Before any queue or manifest
+write it validates tier and model against configuration, the manifest's tier,
+attempt limit and batch, local command values, executable and pause state.
+Invalid selections leave the job usable. It takes the run lock and a queue lease,
+starts a fresh process group, applies the model's time limit and records exit status, seconds, status, log truncation and the matched limit message
+in the external manifest and its `job.json` copy.
 An exit caused by a signal also records its name, for example `signal: "SIGXFSZ"`,
 alongside the negative exit status.
-Timeouts and interruption end the process group, including children. Interrupted
-jobs keep their folder and return their lease without consuming a failure
+Timeouts and interruption end the process group, including children, then perform
+the same final inspection and comparison as a finished command. This includes
+candidates written during a slow hook; new candidates settle over two polls.
+Interrupted jobs keep their folder and return their lease without consuming a failure
 allowance. Rerun the same command to resume. The engine's `dispatch` interface
 selects a model and hands a limited run to another available tier member.
 Once the process group has been ended, the engine drains remaining pipe bytes
-for at most 0.25 seconds, then closes the pipe even if a descendant still holds
-it open.
+for at most 0.25 seconds from group shutdown, independently of any final
+comparison, then closes the pipe even if a descendant still holds
+it open. Failure to reach EOF records `escaped`, even after an exit of zero,
+and prints the reason. An escaped job can never be continued or dispatched
+again; create a new job. This status takes precedence over a usage-limit match.
+The command's configured sandbox must deny writes outside its job folder;
+external manifests do not provide an operating-system sandbox.
 
 For a trial, call `create_job(config, tier, functions, trial=True)` or
 `dispatch(config, tier, functions, compare, trial=True)`. The CLI's `--trial`
 can also mark an existing job before its first run. Trial mode persists in
-`job.json`; resuming or dispatching that job without the flag keeps it a trial.
+the external manifest; resuming or dispatching without the flag keeps it a trial.
 A job that already has run records cannot be converted; create a new job.
 Trial jobs keep the same leases, comparisons, retries, pauses and time limits,
 but write nothing under `results/`, including queue definitions and attempt
@@ -136,12 +189,11 @@ state deletion. Normal jobs continue to publish reviewable receipts.
 `state/attempts.csv` is written from the first run. Its columns are `time`,
 `function`, `tier`, `model`, `attempts`, `verdict`, `seconds`, `trial`. The `trial`
 column is `true` or `false`. Existing logs without it are atomically upgraded,
-with earlier rows marked `false`; manifests without a trial flag remain normal jobs.
-Each comparison
-produces a row, preserving its multiline verdict as a quoted CSV field. Its
+with earlier rows marked `false`; engine manifests without a trial flag remain
+normal jobs, but a job-folder copy alone is never sufficient to resume.
+Each comparison produces a row, preserving its multiline verdict as a quoted CSV field. Its
 seconds value is elapsed time since that run started; process-only rows carry
-the full run duration. A run
-that produces no comparison for a function records zero attempts and its process
+the full run duration. A run that produces no comparison for a function records zero attempts and its process
 status, including interruption. The cost-based selector will build on this log;
 it is not implemented yet. State is disposable, so deleting it also deletes
 pauses, selection cursors, the runtime attempt log and job folders. Queue

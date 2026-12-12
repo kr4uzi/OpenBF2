@@ -36,7 +36,7 @@ class WorkerTests(RootCase):
         c = self.fixture('''
 for n in (1,2):
     source = Path('answer.md'); source.write_text('body '+str(n))
-    subprocess.run([str(Path('try.sh').absolute()), 'function', str(n), str(source)], check=True)
+    subprocess.run([str(Path('try.sh').absolute()), 'function', str(source)], check=True)
 print('worker finished')
 ''')
         folder = w.create_job(c, 'small', ['function'])
@@ -96,7 +96,7 @@ while True: time.sleep(.1)
         self.assertEqual(self.metadata(folder)['status'], 'timeout')
 
     def test_limit_message_pauses_then_uses_other_model(self):
-        c = self.fixture("print('LIMIT usage exhausted' if sys.argv[1]=='fixture-model' else 'ready')\n")
+        c = self.fixture("print('LIMIT usage exhausted' if sys.argv[1]=='fixture-model' else 'ready')\nsys.exit(1 if sys.argv[1]=='fixture-model' else 0)\n")
         c.local['models']['second']['model'] = 'other-fixture'
         folder, result = w.dispatch(c, 'small', ['function'])
         self.assertEqual([run['model'] for run in self.metadata(folder)['runs']], ['first','second'])
@@ -154,8 +154,7 @@ while True: time.sleep(.1)
             ('oversize', "p=Path('try/f/1'); p.mkdir(parents=True); (p/'candidate.cpp').write_bytes(b'x'*(1024*1024+1))", 'size limit'),
             ('forge', "p=Path('try/f/1'); p.mkdir(parents=True); (p/'result.txt').write_text('exact')", 'own result'),
             ('attempt', "p=Path('try/f/4'); p.mkdir(parents=True); (p/'candidate.cpp').write_text('x')", 'outside protocol'),
-            ('packet', "Path('packet/f/placeholder.md').write_text('forged')", 'protected packet'),
-            ('metadata', "Path('job.json').write_text('{}')", 'engine job metadata')]:
+            ('packet', "Path('packet/f/placeholder.md').write_text('forged')", 'protected packet')]:
             with self.subTest(name=name):
                 (self.root/'fake_command.py').write_text('from pathlib import Path\n'+code+'\n')
                 folder = w.create_job(c, 'small', ['f'])
@@ -202,7 +201,7 @@ batch=1
         folder = w.create_job(c, 'small', ['f'])
         data = self.metadata(folder)
         data['protected']['../outside'] = 'a'*64
-        (folder/'job.json').write_text(json.dumps(data))
+        w.manifest_path(folder).write_text(json.dumps(data))
         with self.assertRaisesRegex(ReconError, 'invalid manifest'):
             w.run(c, 'small', 'first', folder)
 
@@ -300,17 +299,15 @@ Path('answer.md').write_text('finished writing')
         self.assertFalse(result['log_truncated'])
         self.assertEqual((folder/'log.txt').read_bytes(), b'x'*2048)
 
-    def test_only_kept_output_matches_limit_pattern(self):
-        for prefix, suffix, expected in [('LIMIT', '', 'limited'), ('', 'LIMIT', 'completed')]:
-            with self.subTest(expected=expected):
-                c = self.fixture(f"sys.stdout.write({prefix!r}+'x'*4096+{suffix!r})\n")
-                folder = w.create_job(c, 'small', ['f'])
-                with patch.object(w, 'MAX_LOG_BYTES', 2048):
-                    result = w.run(c, 'small', 'first', folder)
-                self.assertEqual(result['status'], expected)
-                self.assertEqual(result['limit_message'], 'LIMIT' if prefix else '')
-                # The next case must be free to select this model again.
-                w.schedule_path(c).unlink(missing_ok=True)
+    def test_current_run_buffer_detects_limits_independent_of_log_budget(self):
+        c = self.fixture("print('x'*4096+'LIMIT'); sys.exit(1)\n")
+        folder = w.create_job(c, 'small', ['f'])
+        (folder/'log.txt').write_bytes(b'x'*2048)
+        with patch.object(w, 'MAX_LOG_BYTES', 2048):
+            result = w.run(c, 'small', 'first', folder)
+        self.assertEqual(result['status'], 'limited')
+        self.assertEqual(result['limit_message'], 'LIMIT')
+        self.assertNotIn(b'LIMIT', (folder/'log.txt').read_bytes())
 
     def test_resumed_log_stays_bounded_and_retains_only_one_marker(self):
         c = self.fixture("print('x'*4096); sys.exit(1)\n")
@@ -374,7 +371,10 @@ Path('answer.md').write_text(str(child.pid))
         try:
             result = w.run(c, 'small', 'first', folder)
             self.assertLess(time.monotonic()-started, 3)
-            self.assertEqual(result['status'], 'completed')
+            self.assertEqual(result['status'], 'escaped')
+            self.assertIn('EOF', result['reason'])
+            with self.assertRaisesRegex(ReconError, 'escaped job'):
+                w.run(c, 'small', 'first', folder)
         finally:
             if (folder/'answer.md').exists():
                 os.kill(int((folder/'answer.md').read_text()), signal.SIGKILL)
@@ -415,7 +415,7 @@ while not (p/'result.txt').exists(): time.sleep(.01)
         self.assertFalse(self.metadata(folder)['trial'])
 
     def test_trial_leaves_existing_receipts_unchanged_on_model_fallback(self):
-        c = self.fixture("print('LIMIT' if sys.argv[1]=='fixture-model' else 'ready')\n")
+        c = self.fixture("print('LIMIT' if sys.argv[1]=='fixture-model' else 'ready')\nsys.exit(1 if sys.argv[1]=='fixture-model' else 0)\n")
         c.local['models']['second']['model'] = 'other-fixture'
         state = State(self.root)
         state.enqueue('unrelated', 'preserved')
@@ -447,7 +447,7 @@ while not (p/'result.txt').exists(): time.sleep(.01)
         folder = w.create_job(c, 'small', ['f'])
         data = self.metadata(folder)
         data['trial'] = 'false'
-        (folder/'job.json').write_text(json.dumps(data))
+        w.manifest_path(folder).write_text(json.dumps(data))
         with self.assertRaisesRegex(ReconError, 'invalid manifest'):
             w.run(c, 'small', 'first', folder)
 
@@ -456,7 +456,7 @@ while not (p/'result.txt').exists(): time.sleep(.01)
         folder = w.create_job(c, 'small', ['f'])
         data = self.metadata(folder)
         del data['trial']
-        (folder/'job.json').write_text(json.dumps(data))
+        w.manifest_path(folder).write_text(json.dumps(data))
         path = self.root/'state/attempts.csv'
         with path.open('w', newline='') as stream:
             writer = csv.writer(stream)
@@ -501,7 +501,7 @@ while not (p/'result.txt').exists(): time.sleep(.01)
             proc.poll = observe_exit
             return proc
         with patch('recon.workers.subprocess.Popen', side_effect=start), patch('recon.workers.end_group'):
-            self.assertEqual(w.run(c,'small','first',folder,compare)['status'],'completed')
+            self.assertEqual(w._run(c,'small','first',folder,compare)['status'],'completed')
         self.assertEqual(calls,['final body'])
         self.assertEqual((folder/'try/f/1/result.txt').read_text(),'25% different\n')
 

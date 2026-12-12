@@ -1,6 +1,7 @@
 """Deterministic ELF symbol and local file-scope lists, without inferred extents."""
 from collections import Counter, defaultdict
 import hashlib
+import json
 import sys
 
 from .output import status
@@ -11,7 +12,7 @@ from .journal import generated, generated_json
 from .toolchains import padding_instruction
 from .state import invalidate_stage
 
-LOGIC_VERSION = 3
+LOGIC_VERSION = 4
 SYMBOL_FIELDS = ('address', 'size', 'binding', 'section', 'name', 'alias', 'unit', 'unit_index', 'unit_table')
 UNIT_FIELDS = ('index', 'table', 'file', 'local_functions', 'code_bytes')
 GAP_FIELDS = ('section', 'start', 'end', 'size', 'class')
@@ -99,11 +100,15 @@ def lists(data, gap_rows=None, *, program="<input>"):
             for other in active:
                 if len(overlaps) >= MAX_OVERLAPS:
                     raise ReconError('symbols: overlap list exceeds 1000000 pairs')
-                names(image.section_name(section))
-                overlaps.append(dict(section=image.section_name(section),
+                overlap = dict(section=image.section_name(section),
                     first_row=row_indices[id(other)], second_row=row_indices[id(row)],
                     first_address=other['address'], second_address=start,
-                    start=start, end=min(stop, other['address'] + other['size'])))
+                    start=start, end=min(stop, other['address'] + other['size']))
+                # Include every serialized field, indentation and list separator.
+                emitted += len(json.dumps(overlap, sort_keys=True, indent=2).replace('\n', '\n    ').encode()) + 6
+                if emitted > MAX_EMITTED_NAME_BYTES:
+                    raise ReconError(f"symbols: {program}: emitted name bytes exceed {MAX_EMITTED_NAME_BYTES}")
+                overlaps.append(overlap)
             active.append(row)
             if ranges and start <= ranges[-1][1]:
                 ranges[-1][1] = max(ranges[-1][1], stop)

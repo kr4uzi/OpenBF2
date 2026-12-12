@@ -84,6 +84,7 @@ class WorkerConfigTests(RootCase):
     def test_chat_configuration_is_reserved_and_does_not_resolve_a_key_value(self):
         c = self.fixture()
         c.data['models']['first'] = dict(kind='chat', protocol='fixture', endpoint='local', key='fixture_key', enabled=True, time_limit=60)
+        c.local['keys'] = {'fixture_key': 'invented-value'}
         c.validate()
         with self.assertRaisesRegex(ReconError, 'chat adapter not built yet'):
             w.resolved(c, 'first', self.root)
@@ -111,3 +112,65 @@ class WorkerConfigTests(RootCase):
         p.write_text(p.read_text().replace('[run]', '[run]\nexecutor="fixture"'))
         with self.assertRaisesRegex(ReconError,'run.executor: removed'):
             Config(self.root)
+
+    def test_committed_model_and_effort_refused_even_if_local_values_match(self):
+        base = (self.root/'recon.toml').read_text()
+        table = '''
+[models.fixture]
+kind="command"
+argv=["python3", "MODEL", "EFFORT"]
+time_limit=60
+enabled=true
+efforts=["light"]
+'''
+        (self.root/'recon.local.toml').write_text('[models.fixture]\nmodel="fixture"\neffort="light"\n')
+        for field, value in [('model', 'fixture'), ('effort', 'light')]:
+            (self.root/'recon.toml').write_text(base+table+f'{field}="{value}"\n')
+            with self.subTest(field=field), self.assertRaisesRegex(ReconError, 'local file only'):
+                Config(self.root)
+
+    def test_local_model_entry_must_be_table_with_one_line_cli_error(self):
+        c = self.fixture()
+        c.local['models']['first'] = 42
+        # Keep the merged model valid, so its separate table guard cannot catch this.
+        with self.assertRaisesRegex(ReconError, 'local models: expected tables'):
+            c.validate()
+        (self.root/'recon.local.toml').write_text('[models]\nfixture=42\n')
+        result = self.cli('worker', 'check')
+        self.assertEqual(result.returncode, 2)
+        self.assertEqual(len(result.stderr.splitlines()), 1, result.stderr)
+        self.assertIn('local models: expected tables', result.stderr)
+
+    def test_key_requires_named_local_entry_without_echoing_value(self):
+        c = self.fixture()
+        c.data['models']['first'] = dict(kind='chat', protocol='fixture', endpoint='local',
+                                        key='fixture_key', enabled=True, time_limit=60)
+        for value in ['fixture_key', 'sk-invented-credential-shaped-value', 'invented secret with spaces']:
+            c.data['models']['first']['key'] = value
+            with self.subTest(case='identifier' if value == 'fixture_key' else 'credential'), self.assertRaises(ReconError) as error:
+                c.validate()
+            self.assertNotIn(value, str(error.exception))
+        c.data['models']['first']['key'] = 'fixture_key'
+        c.local['keys'] = {'fixture_key': 'invented-value'}
+        c.validate()
+
+    def test_substitution_is_single_pass_for_tokens_and_fields(self):
+        c = self.fixture()
+        c.local['models']['first'] = dict(model='EFFORT{effort}', effort='deep')
+        c.data['models']['first'].update(c.local['models']['first'])
+        c.data['models']['first']['argv'] = [sys.executable, 'MODEL', 'EFFORT',
+            '--model={model}', 'effort={effort}', 'literalMODEL', '{{effort}}', '{job}', '{prompt}']
+        c.validate()
+        argv = w.resolved(c, 'first', self.root)
+        self.assertEqual(argv[1:7], ['EFFORT{effort}', 'deep', '--model=EFFORT{effort}',
+                                    'effort=deep', 'literalMODEL', '{effort}'])
+
+    def test_committed_argv_expands_local_model_and_effort(self):
+        import tomllib
+        from support import PACKAGE_ROOT
+        c = Config(PACKAGE_ROOT)
+        c.local = tomllib.loads((PACKAGE_ROOT/'recon.local.example.toml').read_text())
+        for name, values in c.local['models'].items():
+            argv = w.resolved(c, name, self.root)
+            self.assertEqual(argv[argv.index('-m')+1], values['model'])
+            self.assertEqual(argv[argv.index('-c')+1], 'model_reasoning_effort='+values['effort'])

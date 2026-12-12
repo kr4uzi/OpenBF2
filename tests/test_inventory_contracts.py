@@ -279,6 +279,16 @@ class SymbolOutputContractTests(RootCase):
         with patch.object(sy,'MAX_EMITTED_NAME_BYTES',19), self.assertRaisesRegex(ReconError,'boundary: emitted name bytes'):
             sy.lists(data,program='boundary')
 
+    def test_overlap_full_serialized_rows_count_towards_output_cap(self):
+        data = elf_image(records=[('f',0x1000,1,2,1,5)]*8)
+        # Repeated short names and sections are small; overlap fields dominate.
+        with patch.object(sy, 'MAX_EMITTED_NAME_BYTES', 2048), patch.object(sy, 'MAX_OVERLAPS', 1000):
+            with self.assertRaisesRegex(ReconError, 'overlap-cap: emitted name bytes exceed'):
+                sy.lists(data, program='overlap-cap')
+        functions, units, summary = sy.lists(data, program='overlap-cap')
+        self.assertEqual(len(summary['overlaps']), 28)
+        self.assertGreater(len(json.dumps(summary['overlaps']).encode()), 2048)
+
     def test_name_pool_boundary_counts_bytes_not_characters(self):
         with patch.object(ident,'MAX_NAME_POOL_BYTES',4):
             reader = ident.Reader('é\0é\0x\0'.encode())

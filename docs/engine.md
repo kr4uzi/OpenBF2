@@ -346,6 +346,19 @@ required durable outputs so deletion does not produce a false skip. A failed
 stage is recorded and retried. Change the stage input schema when its algorithm
 changes. Generated results must survive deletion of the database.
 
+Command-worker manifests live in engine-owned `state/manifests/ID.json`, outside
+`state/jobs/ID/`; the job's `job.json` is a disposable output copy and is never
+read back. Jobs without an external manifest are refused. Validate run selections
+before enqueueing: a wrong tier or model must leave no versioned definition.
+A pipe still open after the drain deadline records an escaped job and prohibits
+resume. Timeout and interruption end the group and then inspect and compare
+remaining stable submissions. See [workers.md](workers.md) for the submission,
+interpreter, usage-limit and recovery rules.
+
+The toolchain runner treats exceptions before yielding as unwinding too. Cleanup
+notes retain the escaping exception; when a command failure was caught inside
+the context, a later shutdown or container-removal failure reports both failures.
+
 Models and tiers are configured directly; see [workers.md](workers.md) for the
 command adapter, local model values, job folders and comparison hook. The former
 `run.executor` setting is refused. The queue test harness uses `testing.executor`
@@ -384,7 +397,9 @@ Catch-all libraries with source compiler evidence require review for PE and ELF;
 explicit filename library rules document deliberate exceptions.
 
 Symbol outputs cap emitted UTF-8 name bytes at 16 MiB per program, counting every
-appearance in function/unit rows, overlap sections and gap outputs. Overlap
+appearance in function/unit rows and gap outputs. Overlaps count their full
+serialized JSON rows, including numeric fields, field names, indentation and
+separators, against that same cap. Overlap
 entries identify zero-based `first_row` and `second_row` in `symbols.csv` plus
 addresses and section; names and unit text are looked up through those rows.
 There are at most 1,000,000 overlaps. The shared-name stress fixture has 64

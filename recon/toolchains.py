@@ -1014,11 +1014,10 @@ def proof_runner(config, name, kit, *, work=None, checkout=False, readonly_sourc
             arguments += ['--volume', str(config.root.resolve())+':/checkout:ro']
         arguments += ['--volume', str(work)+':/work:rw', '--workdir', '/work',
                       image_tag(config, name), 'busybox', 'sleep', '2147483647']
-        try:
-            yield execute
-        except BaseException:
-            unwinding = True
-            raise
+        yield execute
+    except BaseException:
+        unwinding = True
+        raise
     finally:
         try:
             if started and spec.get('shutdown'):
@@ -1041,6 +1040,8 @@ def proof_runner(config, name, kit, *, work=None, checkout=False, readonly_sourc
                     error = ReconError('runner container removal failed; outputs cannot be read')
                     cleanup_note(config, error, required=True)
                     if not unwinding:
+                        if failure:
+                            raise ReconError(f'{failure}; {error}') from error
                         raise error
             finally:
                 try:
