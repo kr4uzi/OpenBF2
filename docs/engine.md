@@ -9,6 +9,9 @@ recursively; machine paths belong only in that ignored file.
 | Command | Result |
 | --- | --- |
 | `config` | Merged configuration as sorted JSON; invalid values name their key. |
+| `setup --only toolchains [--name NAME] [--resolve]` | Pinned scratch images; see `docs/toolchains.md`. |
+| `toolchain run NAME -- COMMAND…` | Offline compiler command with the work folder and caller UID/GID. |
+| `toolchain prove NAME` | Measured identity and compiler-owned-code report, intended for commit. |
 | `setup --only ref [--update]` | Detached worktree at `reference.commit`; changing an existing pin requires `--update` and a clean reference. |
 | `ref SYMBOL_OR_ADDRESS [--program NAME]` | Unverified file hints and uniquely located definitions. |
 | `identify FILE [--json] [--units]` | ELF or PE metadata, input size and SHA-256; never executes the input. |
@@ -16,10 +19,12 @@ recursively; machine paths belong only in that ignored file.
 | `run` | Ordered stages, gate handling, then the subprocess job pool. |
 | `status` | Stage state, job counts by kind/state and parked reasons, as JSON. |
 
-The implemented stages are `reference` (a gate) and `identify`. `analyse`,
-`prove-toolchains`, `find-options`, `skeleton`, `match`, and `link` report their
-missing components and fail. Other commands and unsupported setup selections
-are argument errors. Toolchains, match decisions and model adapters are absent.
+The implemented stages are `reference` (a gate), `identify`, and
+`prove-toolchains` (a gate for proofs 1 and 2). `analyse`, `find-options`,
+`skeleton`, `match`, and `link` report their missing components and fail.
+Analysis still precedes toolchain proofs in `run`; use the direct `toolchain
+prove` command until analysis is implemented. Match decisions and model adapters
+are absent. Toolchain setup and proofs are described in `docs/toolchains.md`.
 
 The reference index reads the server ledger, client bodies, renderer attribution
 and other `docs/tracks/*/ledger.csv` tables. Table rows and renderer probable-file
@@ -46,7 +51,8 @@ establishes the missing compiler-to-file mapping.
 `run.gates` control execution. A newly finished gate with `gates="stop"` ends
 cleanly; its next unchanged run skips it and continues. `gates="continue"` walks
 through. `identify` outputs are reviewable tree files: their uncommitted changes
-will cause the next run to refuse until reviewed and committed.
+are reported as `to be committed`. The generated-output journal records hashes
+so unchanged outputs do not block the next run; a subsequent foreign edit does.
 
 ## State and recovery
 
@@ -60,9 +66,15 @@ will cause the next run to refuse until reviewed and committed.
 | `attempts` | Append-only completed attempts: job, tier, number, token, result JSON, cost JSON, acceptance and completion time. A unique partial index permits one acceptance per job. |
 | `reference_entries` | Program, address, symbol, reference file, optional line range and table provenance. |
 
-`results/queue/*.json` stores immutable job definitions; `results/attempts/*.json`
-stores immutable attempt receipts. Keep these with the tree's results, including
-when discarding `state/` and `cache/`. Enqueue prerequisites before their dependents.
+`results/` is versioned, never ignored. `results/queue/*.json` stores immutable
+job definitions; `results/attempts/*.json` stores immutable attempt receipts.
+Commit both with reviewed results. The engine reports these files as
+`to be committed` and never commits automatically. Pending results remain in the
+working tree until review; discarding uncommitted files discards pending work.
+Committed files alone reproduce accepted results, failure counts and costs,
+without `state/`, `cache/` or a separate receipt backup. Enqueue prerequisites
+before their dependents.
+
 The state rebuilds from definitions and receipts, validating missing dependencies
 and cycles. Stage outputs remain in the tree; the reference index rebuilds from
 its tables. No result exists only in SQLite.
@@ -70,8 +82,14 @@ its tables. No result exists only in SQLite.
 A result is fenced by its lease token and holder, and accepted in one SQLite
 transaction. Before the transaction commits, its receipt is atomically replaced,
 fsynced, and its directory fsynced. If the process dies between receipt and SQL
-commit, startup replays that receipt. Duplicate or expired results cannot be
-accepted. Completed receipts retain results and costs; an execution killed before
+commit, startup replays that receipt. Duplicate or fenced results cannot be
+accepted. A late result is accepted when its token and holder still match, even
+if its wall-clock expiry has passed. Recovery or a new lease fences the old
+token. `jobs.attempts` counts completed failure results only; a successful result,
+released lease, killed worker or recovered lease consumes no failure allowance.
+Receipt `number` orders all completed results, including success. Existing
+disposable databases normalize the former lease counts from their receipt log.
+Completed receipts retain results and costs; an execution killed before
 returning has no known result or cost. Executors may execute more than once and
 must leave source integration to the coordinator.
 
@@ -83,19 +101,36 @@ ones. An exclusive `state/run.lock` serializes tree recovery and coordinators.
 Status can read the WAL while a run holds the lock. State storage requires local
 filesystem semantics suitable for SQLite and locks.
 
-First SIGINT or SIGTERM stops dispatch and drains running executors; second
-signal terminates their process groups, escalating to SIGKILL if needed. Both
-exit 130 and release leases. SIGKILL leaves leases for startup recovery. Children
-left by SIGKILL may finish, but cannot accept results without their coordinator.
+First SIGINT, SIGTERM or SIGHUP stops dispatch and drains running executors or
+the current stage; the second signal ends them. Stages run in separate process
+groups with fresh database connections, so a blocking stage action can be killed.
+Every signal-caused coordinator exit, including a failed startup Git command,
+returns 130 and releases leases. Worker process groups watch a pipe held only
+by the coordinator; its death (including SIGKILL) closes the pipe and kills them.
+Stage process groups have the same lifetime guard. SIGKILL leaves leases for
+startup recovery, without charging an execution failure.
 
 Before a future integrator changes protected files, call `journal.begin(root,
 paths)` while holding the run lock, from a clean protected tree. It durably writes
-`state/journal.json`. After the integrator commits, call `journal.committed(root)`.
-The engine never commits itself. Startup restores only listed files to HEAD,
-removes listed files absent from HEAD, and removes the journal. Staged changes
-are covered. Any remaining changes under `src/`, `third_party/` or `targets/`
-refuse the run and are listed. Keep `state/` until an interrupted journal has
-been recovered; deleting it loses the ownership information needed for rollback.
+`state/journal.json`. Make every owned edit with `journal.write(root, name, bytes)`
+(or `None` for deletion); the expected hashes are recorded before each atomic
+write. After the integrator commits, call `journal.committed(root)`. The engine
+never commits itself. Startup validates all current and staged contents before
+restoring any listed file to HEAD or removing a listed file absent from HEAD.
+A post-crash edit refuses recovery with the path and preserves the journal and
+all files. An interrupted atomic write allows only its recorded before/after
+hashes. Legacy journals without hashes require manual recovery.
+
+Generated stage outputs and execution records use `journal.generated` or
+`generated_json`, which atomically publish files and record expected hashes in
+`state/generated.json`, including both sides of an interrupted write. They are
+reported as `to be committed`. The dirty guard exempts only those exact working
+and staged contents; edits made afterward remain protected. Generated files are
+not rolled back. All other changes under `src/`, `third_party/`, `targets/`,
+`results/` and `toolchains/` refuse the run and are listed. Deleting `state/`
+remains safe for committed results. If it is deleted with pending uncommitted
+work, ownership information disappears: the engine refuses those changes for
+manual review instead of discarding them.
 
 ## Extension points
 

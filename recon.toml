@@ -22,6 +22,10 @@ file = "bf2"
 root = "linux_ia32"
 file = "libaidll.so"
 
+[programs.dice-py-linux-ia32]
+root = "linux_ia32"
+file = "libdice_py.so"
+
 [programs.bf2-w32ded]
 root = "windows"
 file = "Bf2_w32ded.exe"
@@ -39,3 +43,6 @@ lease_seconds = 120
 # Execution attempts before a failing job is parked. Executors are added separately.
 max_attempts = 3
 executor = ""
+
+[container]
+engine = "podman"

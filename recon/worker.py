@@ -7,6 +7,8 @@ from .executors import execute
 def main():
     try:
         request = json.load(sys.stdin)
+        from .lifetime import watch
+        watch(request['lifetime_fd'])
         result = execute(request['executor'], request['job'], test_mode=request['test_mode'], settings=request['settings'])
         if not isinstance(result, dict) or type(result.get('ok')) is not bool:
             raise ValueError('executor result must contain boolean ok')

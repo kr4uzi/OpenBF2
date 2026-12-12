@@ -16,7 +16,7 @@ class JournalTests(RootCase):
         (self.root/'src').mkdir();(self.root/'src/a.cpp').write_text('original\n')
         git(self.root,'add','src');git(self.root,'commit','-qm','source')
         journal.begin(self.root,['src/a.cpp','src/new.cpp'])
-        (self.root/'src/a.cpp').write_text('broken\n');(self.root/'src/new.cpp').write_text('new\n')
+        journal.write(self.root,'src/a.cpp',b'broken\n');journal.write(self.root,'src/new.cpp',b'new\n')
         git(self.root,'add','src')
         (self.root/'src/foreign.cpp').write_text('mine\n')
         r=self.cli('run','--test-mode')
@@ -49,7 +49,7 @@ class JournalTests(RootCase):
     def test_recover_deleted_tracked_file(self):
         (self.root/'third_party').mkdir();p=self.root/'third_party/a';p.write_text('original')
         git(self.root,'add','third_party');git(self.root,'commit','-qm','library')
-        journal.begin(self.root,['third_party/a']);p.unlink()
+        journal.begin(self.root,['third_party/a']);journal.write(self.root,'third_party/a',None)
         self.assertEqual(journal.recover(self.root),['third_party/a'])
         self.assertEqual(p.read_text(),'original')
 
@@ -128,6 +128,6 @@ class JournalPathTests(RootCase):
         path.write_text('original')
         git(self.root,'add','src');git(self.root,'commit','-qm','unusual filename')
         journal.begin(self.root,[str(path.relative_to(self.root))])
-        path.write_text('broken')
+        journal.write(self.root,str(path.relative_to(self.root)),b'broken')
         journal.recover(self.root)
         self.assertEqual(path.read_text(),'original')

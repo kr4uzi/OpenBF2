@@ -10,6 +10,7 @@ from .runner import Runner
 from .state import State
 from .stages import registered
 from .util import dumps
+from . import toolchains
 
 
 def parser():
@@ -19,8 +20,17 @@ def parser():
     for name in ('config', 'status'):
         commands.add_parser(name)
     setup_parser = commands.add_parser('setup')
-    setup_parser.add_argument('--only', required=True, choices=['ref'])
+    setup_parser.add_argument('--only', required=True, choices=['ref', 'toolchains'])
     setup_parser.add_argument('--update', action='store_true')
+    setup_parser.add_argument('--name')
+    setup_parser.add_argument('--resolve', action='store_true')
+    tc = commands.add_parser('toolchain')
+    actions = tc.add_subparsers(dest='toolchain_action', required=True)
+    tc_run = actions.add_parser('run')
+    tc_run.add_argument('name')
+    tc_run.add_argument('argv', nargs=argparse.REMAINDER)
+    tc_prove = actions.add_parser('prove')
+    tc_prove.add_argument('name')
     ref = commands.add_parser('ref')
     ref.add_argument('query')
     ref.add_argument('--program')
@@ -34,6 +44,8 @@ def parser():
     # Accept root on either side of the command without replacing the global value.
     for sub in commands.choices.values():
         sub.add_argument('--root', default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    for sub in actions.choices.values():
+        sub.add_argument('--root', default=argparse.SUPPRESS, help=argparse.SUPPRESS)
     return p
 
 
@@ -45,11 +57,27 @@ def main(argv=None):
             print(dumps(config.data), end='')
         elif args.command == 'setup':
             with run_lock(config.root):
-                setup(config, args.update)
+                if args.only == 'toolchains':
+                    if args.update: raise ReconError('--update is only for setup --only ref')
+                    toolchains.setup(config, args.name, resolve_pending=args.resolve)
+                else:
+                    if args.name or args.resolve: raise ReconError('--name and --resolve are only for toolchains')
+                    setup(config, args.update)
+        elif args.command == 'toolchain':
+            if args.toolchain_action == 'run':
+                command = args.argv[1:] if args.argv[:1] == ['--'] else args.argv
+                status = toolchains.run(config, args.name, command).returncode
+                return status if status >= 0 else 128-status
+            with run_lock(config.root):
+                return toolchains.prove(config, args.name)
         elif args.command == 'identify':
             if bool(args.file) == bool(args.program):
                 raise ReconError('identify: supply exactly one file or --program')
-            result = identify_program(config, args.program, args.units) if args.program else identify(config.path(args.file), args.units)
+            if args.program:
+                with run_lock(config.root):
+                    result = identify_program(config, args.program, args.units)
+            else:
+                result = identify(config.path(args.file), args.units)
             if args.json:
                 print(dumps(result), end='')
             else:

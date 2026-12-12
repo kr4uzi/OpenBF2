@@ -9,7 +9,7 @@ import fcntl
 import time
 import uuid
 from .config import ReconError
-from .util import atomic_json, digest, dumps
+from .util import digest, dumps
 
 
 class Holder:
@@ -90,6 +90,8 @@ class State:
         self.db.execute('PRAGMA foreign_keys=ON')
         self.db.execute('PRAGMA synchronous=FULL')
         self.db.executescript(SCHEMA)
+        # Repair the former lease-count interpretation in disposable databases.
+        self.db.execute('UPDATE jobs SET attempts=(SELECT COUNT(*) FROM attempts a WHERE a.job=jobs.id AND a.accepted=0)')
 
     def close(self):
         self.db.close()
@@ -136,7 +138,8 @@ class State:
         path = self.root / 'results' / 'queue' / (digest([kind, key]) + '.json')
         if path.exists() and json.loads(path.read_text()) != definition:
             raise ReconError(f'job {kind}/{key}: definition changed; use a new key')
-        atomic_json(path, definition)
+        from .journal import generated_json
+        generated_json(self.root, path.relative_to(self.root).as_posix(), definition)
         with self.transaction():
             job = self._insert(definition)
             for dependency in dependency_ids:
@@ -192,7 +195,7 @@ class State:
             if row is None:
                 return None
             token = uuid.uuid4().hex
-            self.db.execute("UPDATE jobs SET state='leased',holder=?,expiry=?,token=?,attempts=attempts+1 WHERE id=?",
+            self.db.execute("UPDATE jobs SET state='leased',holder=?,expiry=?,token=? WHERE id=?",
                             (holder, time.time() + seconds, token, row['id']))
             return dict(self.db.execute('SELECT * FROM jobs WHERE id=?', (row['id'],)).fetchone())
 
@@ -211,14 +214,17 @@ class State:
         with self.transaction():
             row = self.db.execute("SELECT * FROM jobs WHERE id=? AND state='leased' AND token=? AND holder=?",
                                   (job['id'], job['token'], job['holder'])).fetchone()
-            if row is None or row['expiry'] <= time.time():
+            if row is None:
                 return False
             success = result.get('ok') is True
-            state = 'done' if success else ('parked' if job['attempts'] >= max_attempts else 'todo')
+            failures = row['attempts'] + int(not success)
+            state = 'done' if success else ('parked' if failures >= max_attempts else 'todo')
+            number = self.db.execute('SELECT COUNT(*) FROM attempts WHERE job=?', (job['id'],)).fetchone()[0] + 1
             receipt = {'kind': job['kind'], 'key': job['key'], 'tier': job['tier'],
-                       'number': job['attempts'], 'token': job['token'], 'result': result,
+                       'number': number, 'token': job['token'], 'result': result,
                        'cost': result.get('cost', {}), 'state': state, 'finished': time.time()}
-            atomic_json(self.root / 'results' / 'attempts' / (job['token'] + '.json'), receipt)
+            from .journal import generated_json
+            generated_json(self.root, 'results/attempts/' + job['token'] + '.json', receipt)
             self._apply(receipt)
         return True
 
@@ -234,8 +240,8 @@ class State:
         self.db.execute('INSERT INTO attempts(job,tier,number,token,result,cost,accepted,finished) VALUES(?,?,?,?,?,?,?,?)',
                         (row['id'], receipt['tier'], receipt['number'], receipt['token'], dumps(receipt['result']),
                          dumps(receipt['cost']), int(receipt['state'] == 'done'), receipt['finished']))
-        self.db.execute('UPDATE jobs SET state=?,attempts=MAX(attempts,?),result=?,reason=?,holder=NULL,expiry=NULL,token=NULL WHERE id=?',
-                        (receipt['state'], receipt['number'], dumps(receipt['result']),
+        self.db.execute('UPDATE jobs SET state=?,attempts=attempts+?,result=?,reason=?,holder=NULL,expiry=NULL,token=NULL WHERE id=?',
+                        (receipt['state'], int(receipt['result'].get('ok') is not True), dumps(receipt['result']),
                          (receipt['result'].get('reason') or 'executor failed') if receipt['state'] == 'parked' else None, row['id']))
 
     def status(self):

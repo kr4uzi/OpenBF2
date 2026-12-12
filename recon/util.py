@@ -22,12 +22,16 @@ def file_hash(path):
 
 
 def atomic_json(path, value):
+    atomic_bytes(path, dumps(value).encode())
+
+
+def atomic_bytes(path, value):
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     fd, temporary = tempfile.mkstemp(dir=path.parent, prefix='.' + path.name)
     try:
-        with os.fdopen(fd, 'w', encoding='utf-8') as stream:
-            stream.write(dumps(value))
+        with os.fdopen(fd, 'wb') as stream:
+            stream.write(value)
             stream.flush()
             os.fsync(stream.fileno())
         os.replace(temporary, path)

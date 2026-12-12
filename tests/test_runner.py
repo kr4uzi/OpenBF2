@@ -14,7 +14,13 @@ from support import RootCase
 
 class RunnerTests(RootCase):
     def test_stage_input_hash_and_gates(self):
-        values={'input':1};calls=[]
+        values={'input':1}
+        class Calls:
+            def append(inner, value):
+                with (self.root/'calls').open('a') as stream: stream.write(value+'\n')
+            def __eq__(inner, values):
+                return (self.root/'calls').read_text().splitlines() == values
+        calls=Calls()
         stages=[Stage('first',lambda c:values,lambda c,s:calls.append('first'),gate=True),
                 Stage('second',lambda c:0,lambda c,s:calls.append('second'))]
         self.configure(gates='stop')

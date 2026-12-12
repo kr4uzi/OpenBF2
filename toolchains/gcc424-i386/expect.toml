@@ -1,0 +1,7 @@
+compiler = "gcc-4.2"
+language = "c"
+compiler_version = "gcc-4.2 (GCC) 4.2.4 (Ubuntu 4.2.4-1ubuntu4)"
+comment = "GCC: (GNU) 4.2.4 (Ubuntu 4.2.4-1ubuntu4)"
+assembler_version = "GNU assembler (GNU Binutils for Ubuntu) 2.18.0.20080103"
+originals = ["bf2-linux-ia32", "dice-py-linux-ia32"]
+pieces = ["crt1.o", "crti.o", "crtn.o", "crtbegin.o", "crtend.o", "libc_nonshared.a", "libgcc.a", "libstdc++.a", "libsupc++.a"]

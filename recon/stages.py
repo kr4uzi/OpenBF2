@@ -41,11 +41,32 @@ def registered(config, test_mode=False):
             raise ReconError(f'{name}: not implemented; missing {explanation}')
         return Stage(name, lambda c: {}, action)
 
+    def prove_all(c, state):
+        from .toolchains import names, prove
+        selected = names(c)
+        if not selected:
+            raise ReconError('prove-toolchains: no locks configured')
+        for name in selected:
+            if prove(c, name):
+                raise ReconError(f'{name}: toolchain proof failed')
+        return 'identity and compiler-owned-code proofs passed; proofs 3 and 4 outstanding'
+
+    def proof_inputs(c):
+        from .toolchains import names, folder
+        return {'schema': 1, 'originals': originals(c), 'toolchains': {
+            name: {file: file_hash(folder(c, name)/file) for file in ('lock', 'expect.toml')}
+            for name in names(c)}}
+
+    def proofs_exist(c):
+        from .toolchains import names
+        return all((c.root/'toolchains'/name/'proof.md').is_file() for name in names(c))
+
     return [Stage('reference', index_inputs, build_index, gate=True),
             Stage('identify', originals, identify_all,
                   outputs_exist=lambda c: all((c.root / 'targets' / n / 'identify.json').is_file() for n in c.data.get('programs', {}))),
             missing('analyse', 'Ghidra export, splitter, symbol analysis and program ties'),
-            missing('prove-toolchains', 'toolchain setup and proofs'),
+            Stage('prove-toolchains', proof_inputs, prove_all, gate=True,
+                  outputs_exist=proofs_exist),
             missing('find-options', 'compiler option search'),
             missing('skeleton', 'source and header integration'),
             missing('match', 'match tests and model adapters'),

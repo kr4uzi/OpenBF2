@@ -1,10 +1,10 @@
 """Bounded, standard-library ELF and PE metadata readers. Never executes inputs."""
 from collections import Counter
+from bisect import bisect_left
 from pathlib import Path
 import hashlib
 import struct
 from .config import ReconError
-from .util import atomic_json
 
 
 class Reader:
@@ -31,34 +31,139 @@ class Reader:
         return self.data[offset:stop].decode('utf-8', errors='backslashreplace')
 
 
+class ELFFile:
+    """Shared section reader for metadata and relocation-masked code proofs."""
+    def __init__(self, data):
+        if len(data) < 16 or not data.startswith(b'\x7fELF'):
+            raise ReconError('ELF: invalid or truncated identification')
+        r = Reader(data)
+        bits = {1: 32, 2: 64}.get(data[4])
+        if bits is None or data[5] not in (1, 2):
+            raise ReconError('ELF: unsupported class or byte order')
+        r.endian = '<' if data[5] == 1 else '>'
+        header = r.unpack('HHIIIIIHHHHHH' if bits == 32 else 'HHIQQQIHHHHHH', 16)
+        kind, machine = header[:2]
+        shoff, shsize, shnum, names = header[5], header[10], header[11], header[12]
+        fmt = 'IIIIIIIIII' if bits == 32 else 'IIQQQQIIQQ'
+        size = struct.calcsize(r.endian + fmt)
+        sections = []
+        if shoff:
+            if shsize < size:
+                raise ReconError('ELF: section header entry too small')
+            first = r.unpack(fmt, shoff)
+            shnum = shnum or first[5]
+            names = first[6] if names == 0xffff else names
+            r.take(shoff, shsize * shnum)
+            sections = [r.unpack(fmt, shoff + i * shsize) for i in range(shnum)]
+        elif shnum:
+            raise ReconError('ELF: missing section table')
+        strings = b''
+        if names:
+            if names >= len(sections):
+                raise ReconError('ELF: invalid section-name index')
+            s = sections[names]
+            strings = r.take(s[4], s[5])
+        self.reader, self.bits, self.header = r, bits, header
+        self.sections, self.names = sections, strings
+
+    def section_name(self, section):
+        return Reader(self.names).string(section[0]) if self.names else ''
+
+    def symbols(self):
+        r, bits, sections = self.reader, self.bits, self.sections
+        tables = [(i,s) for i,s in enumerate(sections) if s[1] == 2]
+        if not tables:
+            tables = [(i,s) for i,s in enumerate(sections) if s[1] == 11]
+        symbols = []
+        for table_index,s in tables:
+            if s[6] >= len(sections):
+                raise ReconError('ELF: invalid symbol string table')
+            st = sections[s[6]]; blob = r.take(st[4], st[5])
+            fmt = 'IIIBBH' if bits == 32 else 'IBBHQQ'
+            if s[9] < struct.calcsize(r.endian+fmt) or s[5] % s[9]:
+                raise ReconError('ELF: invalid symbol entry size')
+            r.take(s[4], s[5])
+            for index,pos in enumerate(range(s[4],s[4]+s[5],s[9])):
+                f = r.unpack(fmt,pos)
+                name,value,size,info,other,section = f if bits == 32 else (f[0],f[4],f[5],f[1],f[2],f[3])
+                symbols.append(dict(name=Reader(blob).string(name), value=value, size=size, type=info&15,
+                                    binding=info>>4, section=section, table=table_index, index=index))
+        return symbols
+
+    def relocations(self):
+        r = self.reader
+        result = {}
+        for rel in self.sections:
+            if rel[1] not in (4, 9):
+                continue
+            fmt = ('II' if rel[1] == 9 else 'IIi') if self.bits == 32 else ('QQ' if rel[1] == 9 else 'QQq')
+            stride = rel[9]
+            if stride < struct.calcsize(r.endian+fmt) or rel[5] % stride:
+                raise ReconError('ELF: invalid relocation entry size')
+            r.take(rel[4], rel[5])
+            target = rel[7] if self.header[0] == 1 else None
+            if target is not None and not 0 < target < len(self.sections):
+                raise ReconError('ELF: invalid relocation target section')
+            for pos in range(rel[4], rel[4]+rel[5], stride):
+                offset, info = r.unpack(fmt, pos)[:2]
+                typ = info & (255 if self.bits == 32 else 0xffffffff)
+                result.setdefault(target, []).append((offset, typ))
+        return {key: sorted(values) for key,values in result.items()}
+
+    def functions(self):
+        r, sections = self.reader, self.sections
+        symbols = self.symbols()
+        relocations = self.relocations()
+        boundaries = {}
+        for sym in symbols:
+            if sym['type'] in (0, 2):
+                boundaries.setdefault(sym['section'], set()).add(sym['value'])
+        boundaries = {key: sorted(values) for key,values in boundaries.items()}
+        functions = []
+        for sym in symbols:
+            idx = sym['section']
+            if sym['type'] != 2 or not 0 < idx < len(sections) or not sym['name']:
+                continue
+            s = sections[idx]
+            if not s[2] & 4 or s[1] == 8:
+                continue
+            start = sym['value'] - s[3]
+            size = sym['size']
+            inferred = not size
+            if inferred:
+                following = boundaries[idx]
+                next_index = bisect_left(following, sym['value']+1)
+                stop = following[next_index] if next_index < len(following) else s[3]+s[5]
+                size = stop - sym['value']
+            if start < 0 or size < 0 or start+size > s[5]:
+                raise ReconError('ELF: function outside section: '+sym['name'])
+            code = r.take(s[4]+start, size)
+            masks = set(); unsupported = []
+            rels = relocations.get(idx if self.header[0] == 1 else None, [])
+            first = bisect_left(rels, (sym['value'], -1))
+            last = bisect_left(rels, (sym['value']+size, -1))
+            for offset,typ in rels[first:last]:
+                relative = offset - sym['value']
+                # Unknown widths cannot be guessed; this kit proves i386 only.
+                width = 4 if self.header[1] == 3 and typ in (1,2,3,4,6,7,8,9,10,11,14,15,16,17,18,19,32,33,34,35,36,37,38) else 0
+                if typ == 0:
+                    continue
+                if not width or relative+width > size:
+                    unsupported.append(typ)
+                else:
+                    masks.update(range(relative,relative+width))
+            fragment = (self.header[0] == 1 and sym['name'] in ('_init', '_fini')
+                        and self.section_name(s) in ('.init', '.fini') and start+size == s[5])
+            functions.append(dict(sym, code=code, masks=masks, unsupported=unsupported,
+                                  inferred=inferred, fragment=fragment))
+        return functions
+
+
 def elf(data, units=False):
-    r = Reader(data)
-    bits = {1: 32, 2: 64}.get(data[4])
-    if bits is None or data[5] not in (1, 2):
-        raise ReconError('ELF: unsupported class or byte order')
-    r.endian = '<' if data[5] == 1 else '>'
-    header = r.unpack('HHIIIIIHHHHHH' if bits == 32 else 'HHIQQQIHHHHHH', 16)
+    image = ELFFile(data)
+    r, bits, header = image.reader, image.bits, image.header
+    sections, strings = image.sections, image.names
     kind, machine = header[:2]
-    shoff, shsize, shnum, names = header[5], header[10], header[11], header[12]
-    fmt = 'IIIIIIIIII' if bits == 32 else 'IIQQQQIIQQ'
-    size = struct.calcsize(r.endian + fmt)
-    sections = []
-    if shoff:
-        if shsize < size:
-            raise ReconError('ELF: section header entry too small')
-        first = r.unpack(fmt, shoff)
-        shnum = shnum or first[5]
-        names = first[6] if names == 0xffff else names
-        r.take(shoff, shsize * shnum)
-        sections = [r.unpack(fmt, shoff + i * shsize) for i in range(shnum)]
-    elif shnum:
-        raise ReconError('ELF: missing section table')
-    strings = b''
-    if names:
-        if names >= len(sections):
-            raise ReconError('ELF: invalid section-name index')
-        s = sections[names]
-        strings = r.take(s[4], s[5])
     def text_at(blob, offset):
         return Reader(blob).string(offset)
     comments = []
@@ -143,44 +248,33 @@ def elf(data, units=False):
     function_addresses = set()
     sized_addresses = set()
     zero_size = 0
-    for s in tables:
-        if s[6] >= len(sections):
-            raise ReconError('ELF: invalid symbol string table')
-        st = sections[s[6]]
-        blob = r.take(st[4], st[5])
-        symfmt = 'IIIBBH' if bits == 32 else 'IBBHQQ'
-        symsize = struct.calcsize(r.endian + symfmt)
-        if s[9] < symsize or s[5] % s[9]:
-            raise ReconError('ELF: invalid symbol entry size')
-        r.take(s[4], s[5])
-        current = None
-        for index, pos in enumerate(range(s[4], s[4] + s[5], s[9])):
-            fields = r.unpack(symfmt, pos)
-            if bits == 32:
-                name, value, length, info, other, section = fields
+    current = None
+    last_table = None
+    for entry in image.symbols():
+        if entry['table'] != last_table:
+            current = None
+            last_table = entry['table']
+        symbol, value, length = entry['name'], entry['value'], entry['size']
+        typ, binding, section = entry['type'], entry['binding'], entry['section']
+        if typ == 4:
+            extensions[Path(symbol).suffix.lower() or '(none)'] += 1
+            current = {'file': symbol, 'symbol_index': entry['index'], 'local_functions': [], 'compiler': None}
+            files.append(current)
+        if binding != 0:
+            current = None  # STT_FILE scopes only local symbols, never later globals.
+        if typ == 2 and section != 0:
+            counts[{0: 'local', 1: 'global', 2: 'weak'}.get(binding, f'other_{binding}')] += 1
+            function_addresses.add(value)
+            if length:
+                sized_addresses.add(value)
             else:
-                name, info, other, section, value, length = fields
-            typ, binding = info & 15, info >> 4
-            symbol = text_at(blob, name)
-            if typ == 4:
-                extensions[Path(symbol).suffix.lower() or '(none)'] += 1
-                current = {'file': symbol, 'symbol_index': index, 'local_functions': [], 'compiler': None}
-                files.append(current)
-            if binding != 0:
-                current = None  # STT_FILE scopes only local symbols, never later globals.
-            if typ == 2 and section != 0:
-                counts[{0: 'local', 1: 'global', 2: 'weak'}.get(binding, f'other_{binding}')] += 1
-                function_addresses.add(value)
-                if length:
-                    sized_addresses.add(value)
-                else:
-                    zero_size += 1
-                code_bytes += length
-                if length:
-                    ranges.append((value, value + length))
-                if binding == 0:
-                    function = {'symbol': symbol, 'address': value, 'size': length, 'section': section}
-                    (current['local_functions'] if current else unowned).append(function)
+                zero_size += 1
+            code_bytes += length
+            if length:
+                ranges.append((value, value + length))
+            if binding == 0:
+                function = {'symbol': symbol, 'address': value, 'size': length, 'section': section}
+                (current['local_functions'] if current else unowned).append(function)
     covered = 0
     end = -1
     for start, stop in sorted(ranges):
@@ -274,6 +368,25 @@ def pe(data):
             else:
                 raise ReconError('PE: unterminated import table')
     rich = []
+    delay_dlls = []
+    if directory_count > 13:
+        if optional_size < diroff + 14 * 8:
+            raise ReconError('PE: missing delay import directory')
+        imports, import_size = r.unpack('II', opt + diroff + 13 * 8)
+        if imports:
+            image_base, = r.unpack('I' if bits == 32 else 'Q', opt + (28 if bits == 32 else 24))
+            cursor = 0
+            while cursor + 32 <= import_size:
+                entry = r.unpack('8I', offset(imports + cursor))
+                if not any(entry):
+                    break
+                if entry[0] not in (0, 1):
+                    raise ReconError('PE: unsupported delay import attributes')
+                name_rva = entry[1] if entry[0] & 1 else entry[1] - image_base
+                delay_dlls.append(r.string(offset(name_rva)))
+                cursor += 32
+            else:
+                raise ReconError('PE: unterminated delay import table')
     rich_pos = data.rfind(b'Rich', 0x40, peoff)
     if rich_pos >= 0:
         key, = r.unpack('I', rich_pos + 4)
@@ -296,6 +409,7 @@ def pe(data):
             'linker_version': f'{major}.{minor:02d}', 'timestamp': stamp,
             'rich': sorted(rich, key=lambda v: (v['tool_id'], v['build'], v['count'])),
             'imported_dlls': sorted(set(dlls), key=str.lower),
+            'delay_imported_dlls': sorted(set(delay_dlls), key=str.lower),
             'cpp_type_names_present': b'.?AV' in data}
 
 
@@ -325,5 +439,6 @@ def identify(path, units=False):
 def identify_program(config, name, units=False):
     result = identify(config.original(name), units)
     result['program'] = name
-    atomic_json(config.root / 'targets' / name / 'identify.json', result)
+    from .journal import generated_json
+    generated_json(config.root, f'targets/{name}/identify.json', result)
     return result

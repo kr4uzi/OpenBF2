@@ -21,7 +21,7 @@ class RootCase(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name).resolve()
         git(self.root, 'init', '-q')
-        (self.root / '.gitignore').write_text('state/\ncache/\nref/\nresults/\nexecutions.jsonl\n')
+        (self.root / '.gitignore').write_text('state/\ncache/\nref/\nexecutions.jsonl\n')
         (self.root / 'seed').write_text('seed\n')
         git(self.root, 'add', '.')
         git(self.root, 'commit', '-qm', 'fixture')

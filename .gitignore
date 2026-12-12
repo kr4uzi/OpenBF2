@@ -4,3 +4,5 @@
 /recon.local.toml
 __pycache__/
 *.pyc
+
+# results/ and generated target/toolchain reports are reviewable, versioned truth.

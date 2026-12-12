@@ -19,7 +19,7 @@ def execute(name, job, *, test_mode=False, settings=None):
         finally:
             os.close(fd)
         time.sleep(settings.get('sleep', 0))
-        ok = job['attempts'] > settings.get('failures', 0)
+        ok = job['attempts'] >= settings.get('failures', 0)
         return {'ok': ok, 'reason': '' if ok else 'configured failure', 'cost': {'units': 1}}
     if not name or ':' not in name:
         raise ReconError(f'executor {name!r}: missing executor; expected module:function')

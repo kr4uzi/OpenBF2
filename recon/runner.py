@@ -7,6 +7,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import pickle
 from .config import ReconError
 from . import journal
 from .stages import registered
@@ -24,6 +25,7 @@ class Runner:
         self.state = None
         self.holder = None
         self.identity = None
+        self.lifetime = None
 
     def interrupted(self, signum, frame):
         self.signals += 1
@@ -38,11 +40,17 @@ class Runner:
                 raise ReconError('--test-mode requires run.executor="fake" and testing.enabled=true')
         elif executor == 'fake':
             raise ReconError('fake executor requires explicit run --test-mode and testing.enabled=true')
-        previous = {sig: signal.signal(sig, self.interrupted) for sig in (signal.SIGINT, signal.SIGTERM)}
+        previous = {sig: signal.signal(sig, self.interrupted) for sig in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP)}
+        self.lifetime = os.pipe()
         try:
             with journal.run_lock(self.config.root):
                 try:
-                    return self.run_locked()
+                    try:
+                        return self.run_locked()
+                    except Exception:
+                        if self.signals:
+                            return 130
+                        raise
                 finally:
                     self.end_workers()
                     if self.state:
@@ -52,6 +60,8 @@ class Runner:
                     if self.identity:
                         self.identity.close()
         finally:
+            for fd in self.lifetime:
+                os.close(fd)
             for sig, handler in previous.items():
                 signal.signal(sig, handler)
 
@@ -76,10 +86,13 @@ class Runner:
                 continue
             self.state.stage_start(stage.name, inputs)
             try:
-                detail = stage.action(self.config, self.state)
+                detail = self.stage_action(stage)
             except Exception as error:
                 self.state.stage_end(stage.name, 'failed', str(error))
                 raise
+            if self.signals >= 2:
+                self.state.stage_end(stage.name, 'interrupted', 'signal')
+                return 130
             self.state.stage_end(stage.name, detail=str(detail or ''))
             print(f'{stage.name}: done', flush=True)
             if self.signals:
@@ -89,8 +102,71 @@ class Runner:
                 return 0
         return self.queue()
 
+    def stage_action(self, stage):
+        # fork preserves stage callables without requiring importable/picklable closures.
+        # The child owns a fresh SQLite connection and a separate process group.
+        sys.stdout.flush(); sys.stderr.flush()
+        with tempfile.TemporaryFile() as result:
+            pid = os.fork()
+            if pid == 0:
+                try:
+                    os.setsid()
+                    for sig in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
+                        signal.signal(sig, signal.SIG_DFL)
+                    os.close(self.lifetime[1])
+                    from .lifetime import watch
+                    watch(self.lifetime[0])
+                    self.state.close()
+                    child_state = State(self.config.root)
+                    try:
+                        value = (True, stage.action(self.config, child_state))
+                    except Exception as error:
+                        value = (False, error)
+                    finally:
+                        child_state.close()
+                    pickle.dump(value, result); result.flush()
+                    sys.stdout.flush(); sys.stderr.flush()
+                    os._exit(0)
+                except BaseException:
+                    os._exit(1)
+            try:
+                while True:
+                    done, status = os.waitpid(pid, os.WNOHANG)
+                    if done:
+                        break
+                    if self.signals >= 2:
+                        self.kill_stage(pid)
+                        self.state.stage_end(stage.name, 'interrupted', 'signal')
+                        return None
+                    time.sleep(.03)
+                if status:
+                    raise ReconError(f'{stage.name}: stage process ended with status {status}')
+                result.seek(0)
+                ok, value = pickle.load(result)
+                if not ok:
+                    raise value
+                return value
+            except BaseException:
+                self.kill_stage(pid)
+                raise
+
+    @staticmethod
+    def kill_stage(pid):
+        try:
+            os.killpg(pid, signal.SIGKILL)
+        except ProcessLookupError:
+            try:
+                os.kill(pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+        try:
+            os.waitpid(pid, 0)
+        except ChildProcessError:
+            pass
+
     def launch(self, job):
         request = {'executor': self.config.data['run']['executor'], 'test_mode': self.test_mode,
+                   'lifetime_fd': self.lifetime[0],
                    'settings': self.config.data.get('testing', {}),
                    'job': dict(job, root=str(self.config.root), payload=json.loads(job['payload']))}
         stdin = tempfile.TemporaryFile()
@@ -102,7 +178,8 @@ class Runner:
         env['PYTHONPATH'] = str(Path(__file__).resolve().parent.parent)
         try:
             proc = subprocess.Popen([sys.executable, '-m', 'recon.worker'], cwd=self.config.root,
-                                    stdin=stdin, stdout=stdout, stderr=stderr, env=env, start_new_session=True)
+                                    stdin=stdin, stdout=stdout, stderr=stderr, env=env, start_new_session=True,
+                                    pass_fds=(self.lifetime[0],))
         except BaseException:
             stdin.close(); stdout.close(); stderr.close()
             raise
@@ -138,6 +215,9 @@ class Runner:
                 out, err = stdout.read(), stderr.read()
                 stdout.close(); stderr.close()
                 del self.active[pid]
+                if proc.returncode < 0:
+                    self.state.unlease(job)
+                    continue
                 if proc.returncode:
                     result = {'ok': False, 'reason': err.decode(errors='replace')[-1000:] or f'executor exit {proc.returncode}'}
                 else:
