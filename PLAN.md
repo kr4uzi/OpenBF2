@@ -291,6 +291,18 @@ instructions, exception regions, signs of inlined code):
 A failed tier hands its best attempt upward, so the dearer model starts from 80 % instead of from nothing.
 Every attempt is logged (tier, attempts, result, cost); the routing limits are tuned from that log.
 
+**Choosing the model (owner decision 2026-12-12).** The tiers above are the starting guess. From the pilot on,
+`recon` chooses per function among a list of candidate models in `recon.toml`:
+- For each difficulty class it keeps, from its own attempt log, the expected cost per exact function of every
+  candidate (cost of all attempts divided by exact results), and sends a function to the cheapest.
+- A candidate that fails hands its best attempt to the next cheapest by that measure, as above.
+- A small fixed share of the work goes to the other candidates, so the numbers stay current and a new
+  candidate gets measured.
+- One daily spending limit covers all candidates. A routing service may sit in front as a gateway (the chat
+  adapter speaks the common chat protocol); the choice itself stays in `recon`, because only `recon` knows
+  what an exact function cost.
+Built and measured in the pilot (phase 4); the pilot report shows the saving against the fixed tiers.
+
 **Order:** leaves first. A function whose callees were inlined cannot match before those callees exist. The
 Linux files show which callees stayed real calls, so the order is computed.
 
