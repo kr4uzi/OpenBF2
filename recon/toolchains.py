@@ -18,7 +18,7 @@ from .identify import ELFFile, elf
 from .journal import generated
 from .lifetime import CommandInterrupted
 from .packages import (ar_members, read_lock, resolve, download, unpack_deb, verify, root_path,
-                       safe_name, validate_symlinks, apply_directory_modes)
+                       validate_symlinks, apply_directory_modes)
 from .state import State, Holder, owner_alive
 from .util import atomic_bytes, atomic_json, file_hash, digest
 
@@ -157,6 +157,14 @@ def cache_root(config, name):
     return config.root/'cache/toolchains'/name
 
 
+def remove_previous_rootfs(cache, name):
+    for previous in sorted(cache.glob('previous-rootfs-*')):
+        try:
+            shutil.rmtree(previous)
+        except OSError as error:
+            raise ReconError(f'{name}: installed rootfs retained; cannot remove previous rootfs {previous}: {error}') from error
+
+
 def setup_one(config, name, *, resolve_pending=False):
     source = folder(config, name)
     if resolve_pending:
@@ -175,6 +183,7 @@ def setup_one(config, name, *, resolve_pending=False):
         recorded = json.loads(marker.read_text()) if marker.exists() else {}
         unchanged = (root.is_dir() and recorded.get('lock') == pin and recorded.get('rootfs') == root_hash(root))
         if unchanged and image_exists(config, name):
+            remove_previous_rootfs(cache, name)
             state.stage_end(stage, detail='inputs unchanged')
             print(f'{name}: skipped (inputs unchanged)')
             return
@@ -217,9 +226,9 @@ def setup_one(config, name, *, resolve_pending=False):
             except OSError as error:
                 detail = f'; previous rootfs preserved at {previous}' if previous.exists() else ''
                 raise ReconError(f'{name}: cannot install rootfs: {error}{detail}') from error
-            if previous.exists():
-                shutil.rmtree(previous)
+            # Installation succeeded even if collecting an older tree fails.
             atomic_json(marker, {'lock': pin, 'rootfs': sha})
+            remove_previous_rootfs(cache, name)
         state.stage_end(stage, detail=image_tag(config, name))
         print(f'{name}: built {image_tag(config, name)}')
     except BaseException as error:
@@ -384,18 +393,18 @@ def padding_only(code):
 def trivial_function(function, masks=None):
     code = function['code']
     masks = function['masks'] if masks is None else masks
-    # Recognized alignment instructions contribute no evidence, including fill
-    # between basic blocks. An entirely zero remainder is also padding.
-    cursor = meaningful = 0
-    stop = len(code.rstrip(b'\0'))
-    while cursor < stop:
+    # Only complete padding suffixes are excluded. Patterns in operands or
+    # between basic blocks still contribute ordinary bytes to the count.
+    suffix = bytearray(len(code)+1)
+    suffix[-1] = 1
+    zero_start = len(code.rstrip(b'\0'))
+    stop = len(code)
+    for cursor in range(len(code)-1, -1, -1):
         length = padding_instruction(code, cursor)
-        if length:
-            cursor += length
-        else:
-            meaningful += cursor not in masks
-            cursor += 1
-    return meaningful < 16
+        if cursor >= zero_start or (length and suffix[cursor+length]):
+            suffix[cursor] = 1
+            stop = cursor
+    return sum(i not in masks for i in range(stop)) < 16
 
 
 def trivial_in_original(function, originals):
@@ -492,8 +501,7 @@ def equal_in_original(function, originals):
     return len(witnesses) == 1 and masked_equal(function, witnesses[0])
 
 
-def selected_pieces(spec, shared):
-    selected = []
+def validate_claims(spec):
     claimed = spec.get('pieces', [])
     if not isinstance(claimed, list) or any(not isinstance(p, str) for p in claimed) or len(set(claimed)) != len(claimed):
         raise ReconError('proof: pieces require unique paths')
@@ -502,23 +510,49 @@ def selected_pieces(spec, shared):
     for label, claims in (('optional', optional), ('absent', absent)):
         if not isinstance(claims, dict) or any(not isinstance(v,str) or not v.strip() for v in claims.values()):
             raise ReconError(f'proof: {label} pieces require a reason')
+    spellings = {}
+    for paths in (claimed, optional, absent):
+        for piece in paths:
+            if (not isinstance(piece, str) or '\0' in piece or
+                    any(p in ('', '.', '..') for p in piece.split('/'))):
+                raise ReconError(f'proof: piece path must be canonical and relative: {piece!r}')
+            if len(piece.split('/')) < 2:
+                raise ReconError('proof: pieces require paths in the rootfs')
+    present_keys = {p.casefold() for p in claimed}
+    optional_keys = {p.casefold() for p in optional}
+    absent_keys = {p.casefold() for p in absent}
+    if optional_keys & absent_keys:
+        raise ReconError('proof: piece cannot be optional and absent')
+    if present_keys & absent_keys:
+        raise ReconError('proof: piece cannot be present and absent')
+    if len(present_keys) != len(claimed):
+        raise ReconError('proof: pieces require unique paths ignoring case')
+    for piece in [*claimed, *optional, *absent]:
+        key = piece.casefold()
+        if key in spellings and spellings[key] != piece:
+            raise ReconError(f'proof: piece paths differ only in case: {spellings[key]!r}, {piece!r}')
+        spellings[key] = piece
     if set(optional)-set(claimed):
         raise ReconError('proof: optional piece is not claimed')
-    if set(optional) & set(absent):
-        raise ReconError('proof: piece cannot be optional and absent')
-    if set(claimed) & set(absent):
-        raise ReconError('proof: piece cannot be present and absent')
+    return spellings
+
+
+def selected_pieces(spec, shared, *, validated=False):
+    if not validated:
+        validate_claims(spec)
+    selected = []
+    claimed = spec.get('pieces', [])
+    optional = spec.get('optional', {})
+    absent = spec.get('absent', {})
     for piece in dict.fromkeys([*claimed, *absent]):
-        path = safe_name(piece)
-        if len(path.parts) < 2:
-            raise ReconError('proof: pieces require paths in the rootfs')
+        path = Path(piece)
         if shared and path.name == 'crt1.o':
             continue
         replacement = {} if piece in absent else {'crtbegin.o':'crtbeginS.o', 'crtend.o':'crtendS.o'} if shared else {
             'crtbeginS.o':'crtbegin.o', 'crtendS.o':'crtend.o'}
         chosen = path.with_name(replacement.get(path.name, path.name)).as_posix()
         selected.append((chosen, optional.get(piece)))
-    if len({p for p,_ in selected}) != len(selected):
+    if len({p.casefold() for p,_ in selected}) != len(selected):
         raise ReconError('proof: duplicate selected piece')
     return selected
 
@@ -526,7 +560,7 @@ def selected_pieces(spec, shared):
 def imported_helpers(image):
     helpers = {'__'+prefix+operation+'di3' for prefix in ('', 'u')
                for operation in ('div', 'mod', 'divmod', 'mul')}
-    helpers.update(('__ashldi3', '__ashrdi3', '__lshrdi3', '__ucmpdi2', '__cmpdi2',
+    helpers.update(('__udivmoddi4', '__ashldi3', '__ashrdi3', '__lshrdi3', '__ucmpdi2', '__cmpdi2',
                     '__floatdidf', '__floatdisf', '__floatundidf', '__floatundisf',
                     '__fixdfdi', '__fixsfdi', '__fixunsdfdi', '__fixunssfdi',
                     '__negdi2', '__floatdixf', '__floatundixf', '__fixxfdi', '__fixunsxfdi',
@@ -537,7 +571,7 @@ def imported_helpers(image):
 
 
 def compiler_library(piece):
-    return piece.startswith(('usr/lib/gcc-lib/', 'usr/lib/gcc/'))
+    return piece.casefold().startswith(('usr/lib/gcc-lib/', 'usr/lib/gcc/'))
 
 
 def owned_declaration(expectations):
@@ -546,15 +580,20 @@ def owned_declaration(expectations):
             declaration.get('result') != 'not applicable' or
             not isinstance(declaration.get('reason'), str) or not declaration['reason'].strip()):
         raise ReconError('proof: compiler_owned requires result="not applicable" and a reason')
+    spellings = {}
     for spec in expectations['original']:
-        selected_pieces(spec, False)
-        if declaration and any(compiler_library(Path(p).as_posix()) for p in spec.get('pieces', [])):
+        for key, piece in validate_claims(spec).items():
+            if key in spellings and spellings[key] != piece:
+                raise ReconError(f'proof: piece paths differ only in case: {spellings[key]!r}, {piece!r}')
+            spellings[key] = piece
+        selected_pieces(spec, False, validated=True)
+        if declaration and any(compiler_library(p) for p in spec.get('pieces', [])):
             raise ReconError('proof: compiler library presence contradicts not applicable declaration')
     return declaration
 
 
-def compiler_owned(root, expectations, config):
-    declaration = owned_declaration(expectations)
+def compiler_owned(root, expectations, config, *, validated=False):
+    declaration = expectations.get('compiler_owned') if validated else owned_declaration(expectations)
     pieces = {}
     reports = []
     passed = True
@@ -570,7 +609,7 @@ def compiler_owned(root, expectations, config):
             functions.setdefault(function['name'], []).append(function)
         dynamic = [n for n in metadata['needed_libraries'] if n.startswith(('libstdc++', 'libsupc++'))]
         comparisons = {}
-        for piece, reason in selected_pieces(spec, image.is_shared_library()):
+        for piece, reason in selected_pieces(spec, image.is_shared_library(), validated=True):
             # Header-emitted inline/template code is not static runtime evidence.
             if dynamic and Path(piece).name in ('libstdc++.a', 'libsupc++.a'):
                 continue
@@ -597,6 +636,8 @@ def compiler_owned(root, expectations, config):
                 result['passed'] = not (substantial_equal or result['ambiguous'])
             else:
                 bad = result['different'] or result['ambiguous']
+                if reason:
+                    bad = bad or result['local_different']
                 if not result['archive']:
                     bad = bad or result['nontrivial_missing']
                 result['passed'] = bool((result['evidence'] or reason) and not bad)
@@ -623,6 +664,7 @@ def prove(config, name):
     source = folder(config, name)
     entries = read_lock(source/'lock')
     with (source/'expect.toml').open('rb') as stream: expected = tomllib.load(stream)
+    owned_declaration(expected)
     cache = cache_root(config, name); root = cache/'rootfs'
     marker = cache/'built.json'
     if not marker.exists(): raise ReconError(f'{name}: run setup --only toolchains first')
@@ -634,12 +676,15 @@ def prove(config, name):
     try:
         return prove_owned(config, name, source, entries, expected, cache, root, recorded, owner)
     finally:
-        owner.close()
+        try:
+            owner.close()
+        except Exception as error:
+            cleanup_note(config, error, required=True)
 
 
 def prove_owned(config, name, source, entries, expected, cache, root, recorded, owner):
     checks = []
-    declaration = owned_declaration(expected)
+    declaration = expected.get('compiler_owned')
     work_cache = config.root/'cache/work'; work_cache.mkdir(parents=True, exist_ok=True)
     temporary = tempfile.TemporaryDirectory(prefix='proof-'+digest(owner.id)+'-', dir=work_cache)
     try:
@@ -663,7 +708,7 @@ def prove_owned(config, name, source, entries, expected, cache, root, recorded, 
             checks.append(('.comment', result.returncode == 0 and actual == [expected['comment']], repr(actual), expected['comment']))
         finally:
             os.close(directory)
-        reports, owned_ok = compiler_owned(root, expected, config)
+        reports, owned_ok = compiler_owned(root, expected, config, validated=True)
         identity_ok = all(ok for _,ok,_,_ in checks)
         text = f'# Toolchain proof: {name}\n\nLock SHA-256: `{file_hash(source/"lock")}`.\n\n'
         text += f'Image: `{image_tag(config,name)}`. Rootfs SHA-256: `{recorded["rootfs"]}`.\n\n'
@@ -676,7 +721,7 @@ def prove_owned(config, name, source, entries, expected, cache, root, recorded, 
             text += declaration['reason']+'\n\n'
             text += f'System pieces and absence claims: {"PASS" if owned_ok else "FAIL"}.\n\n'
         text += 'Relocated i386 fields are masked on both sides. Unknown relocation types fail comparison. '
-        text += 'Trivial functions (fewer than 16 bytes after masks on either side and padding are excluded) are listed as equal, trivial and never count as evidence. Objects require every non-trivial function equal; archives require non-trivial equality and no global difference or ambiguity. Local names require a unique original definition. '
+        text += 'Trivial functions (fewer than 16 bytes after exclusions) are listed as equal, trivial and never count as evidence. Only trailing padding runs ending at the function end and bytes masked on either side are excluded; padding inside a function counts as ordinary bytes. Objects require every non-trivial function equal; archives require non-trivial equality and no global difference or ambiguity. Optional archives also reject local, not equal functions. Local names require a unique original definition. '
         text += 'Zero-size original extents compare over the installed contribution; any remainder must be recognized padding (equal (padded)), including jump-over NOP fill and 0f 1f forms. Zero bytes are accepted only as an entirely zero remainder, never between padding instructions. '
         text += 'The _init/_fini contributions from relocatable .init/.fini sections compare only their installed prefix; fragments are listed. '
         text += 'Each original requires presence evidence under usr/lib/gcc-lib/ or usr/lib/gcc/ unless compiler ownership is declared not applicable. '

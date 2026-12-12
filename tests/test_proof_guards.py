@@ -86,11 +86,11 @@ class ClaimTests(RootCase):
         with self.assertRaisesRegex(ReconError, 'present and absent'):
             toolchains.selected_pieces(dict(pieces=[COMPILER], absent={COMPILER: 'No linked code.'}), False)
 
-    def test_internal_alignment_does_not_count(self):
+    def test_internal_alignment_counts_as_substance(self):
         for padding in (b'\x90'*40, b'\x8d\x74\x26\x00'*8, b'\x0f\x1f\x00'*8):
             f = function(b'\x40'*8+padding+b'\x40'*7)
-            self.assertTrue(toolchains.trivial_function(f))
-            self.assertEqual(toolchains.compare_piece([f], {'owned': [f]})['evidence'], [])
+            self.assertFalse(toolchains.trivial_function(f))
+            self.assertEqual(toolchains.compare_piece([f], {'owned': [f]})['evidence'], ['owned'])
 
     def test_object_missing_uses_both_masks(self):
         candidate = function(b'\x40'*20)
@@ -223,8 +223,8 @@ class OutcomeTests(RootCase):
         self.assertNotIn('Optional without', report)
         self.assertIn('absence is judged by symbol name', report)
         original_measure = toolchains.compiler_owned
-        def measured(*args):
-            reports, passed = original_measure(*args)
+        def measured(*args, **kwargs):
+            reports, passed = original_measure(*args, **kwargs)
             for r in reports[0]['pieces'].values():
                 r['nontrivial_missing'] = ['missing']
             next(iter(reports[0]['pieces'].values()))['absence_reason'] = 'No linked code.'
