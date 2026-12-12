@@ -4,7 +4,7 @@ import os
 import re
 import tomllib
 
-from .config import ReconError
+from .config import ReconError, positive_seconds
 from .packages import root_path, validate_symlinks
 from .util import file_hash
 
@@ -31,8 +31,10 @@ def load(source, entries):
         return {}
     if kit.get('kind') not in ('tools', 'compiler'):
         raise ReconError('kit: kind must be tools or compiler')
-    if set(kit)-{'kind', 'entries', 'links', 'sources', 'select', 'install', 'derived', 'runner'}:
+    if set(kit)-{'kind', 'entries', 'links', 'sources', 'select', 'install', 'derived', 'runner', 'timeout'}:
         raise ReconError('kit: unknown keys')
+    if 'timeout' in kit:
+        positive_seconds(kit['timeout'], 'kit.timeout')
     if 'runner' in kit:
         validate_runner(kit['runner'])
     rules = kit.get('derived', [])
@@ -175,6 +177,9 @@ def add_derived(root, rules):
         data = source.read_bytes()
         if len(data) < 96:
             raise ReconError('kit: wine-builtin source shorter than 96 bytes')
+        offset = int.from_bytes(data[60:64], 'little')
+        if data[:2] != b'MZ' or not 96 <= offset < len(data):
+            raise ReconError('kit: wine-builtin requires MZ and e_lfanew inside the file at or after byte 96')
         destination = root_path(root, rule['destination'], follow_final=False)
         if os.path.lexists(destination):
             raise ReconError(f'kit: derived destination exists: {rule["destination"]}')

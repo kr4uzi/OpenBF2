@@ -51,3 +51,5 @@ executor = ""
 
 [container]
 engine = "podman"
+timeout = 600
+extract_timeout = 3600

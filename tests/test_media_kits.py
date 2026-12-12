@@ -61,6 +61,24 @@ def linked_image():
     return bytes(data)
 
 
+def builtin_image():
+    data = bytearray(range(128))
+    data[:2] = b'MZ'
+    struct.pack_into('<I', data, 60, 96)
+    return bytes(data)
+
+
+def pdb_image(guid=bytes(16), age=0):
+    # Header, free-page map, directory block map, directory, information stream.
+    data = bytearray(5*512)
+    data[:32] = kitproof.PDB_SIGNATURE
+    struct.pack_into('<6I', data, 32, 512, 1, 5, 16, 0, 2)
+    struct.pack_into('<I', data, 2*512, 3)
+    struct.pack_into('<4I', data, 3*512, 2, 0, 28, 4)
+    struct.pack_into('<III16s', data, 4*512, 20000404, 123, age, guid)
+    return bytes(data)
+
+
 class ListingPathsTests(unittest.TestCase):
     member = 'Program Files/Microsoft Visual Studio .NET 2003/Vc7/bin/cl.exe'
 
@@ -125,7 +143,7 @@ class MediaKitTests(RootCase):
                 real = [e for e in real if e.package in retained]
             lines = []
             for entry in real:
-                content = xz_deb({'usr/bin/busybox': b'shell'}) if entry.package == 'busybox-static' else xz_deb({'usr/i686-w64-mingw32/lib/zlib1.dll': bytes(range(128))}) if entry.package == 'libz-mingw-w64' else b'download-'+entry.package.encode() if entry.package == 'dxsdk' else xz_deb({})
+                content = xz_deb({'usr/bin/busybox': b'shell'}) if entry.package == 'busybox-static' else xz_deb({'usr/i686-w64-mingw32/lib/zlib1.dll': builtin_image()}) if entry.package == 'libz-mingw-w64' else b'download-'+entry.package.encode() if entry.package == 'dxsdk' else xz_deb({})
                 sha = hashlib.sha256(content).hexdigest()
                 downloads = self.root/'cache/downloads'; downloads.mkdir(parents=True, exist_ok=True)
                 (downloads/(sha+'.deb')).write_bytes(content)
@@ -231,9 +249,10 @@ class MediaKitTests(RootCase):
                     code = version['exits'][0] if self.version_exit is None else self.version_exit
                 elif command == self.expected['link_check']['compile']:
                     (work/'link-check.obj').write_bytes(coff())
+                    (work/'link-compile.pdb').write_bytes(pdb_image(guid=b'C'*16))
                 elif command == self.expected['link_check']['link']:
                     (work/'link-check.exe').write_bytes(linked_image())
-                    (work/'link-check.pdb').write_bytes(b'Microsoft C/C++ MSF 7.00\r\n\x1aDS\0\0\0')
+                    (work/'link-check.pdb').write_bytes(pdb_image())
                 else:
                     filename = command[-1]
                     language, tool = ('asm',15) if filename.endswith('.asm') else ('c++',96) if filename.endswith('.cpp') else ('c',95)

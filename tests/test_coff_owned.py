@@ -466,6 +466,44 @@ class CoffLibraryFileTests(unittest.TestCase):
                 self.file.write_bytes(self.data)
 
 
+class ImportMemberTests(unittest.TestCase):
+    def test_invalid_utf8_does_not_shift_dll_or_export_name(self):
+        for kind in (3, 4):
+            payload = b'_A\xff@4\0KERNEL32.dll\0'+(b'Export\xff\0' if kind == 4 else b'')
+            data = struct.pack('<HHHHIIHH', 0, 0xffff, 0, 0x14c, 0, len(payload), 0, kind << 2)+payload
+            library = cp.archive(archive([('import/', data)]))
+            self.assertEqual(library.imports, {'__imp__A\ufffd@4': ('KERNEL32.dll', 'Export\ufffd' if kind == 4 else 'A\ufffd')})
+
+    def test_conflict_inside_single_archive_refused(self):
+        with self.assertRaisesRegex(ReconError, 'conflicting import member: __imp__Fixture@4'):
+            cp.archive(archive([('one/', import_object()), ('two/', import_object(dll='OTHER.dll'))]))
+
+    def test_other_machine_ordinary_and_import_members_skipped(self):
+        ordinary = bytearray(obj(b'A'*32)); struct.pack_into('<H', ordinary, 0, 0x8664)
+        imported = bytearray(import_object()); struct.pack_into('<H', imported, 6, 0x8664)
+        library = cp.archive(archive([('ordinary/', ordinary), ('import/', imported)]))
+        self.assertEqual(dict(library), {})
+        self.assertEqual(library.imports, {})
+
+    def test_ordinal_only_import_member_skipped(self):
+        data = bytearray(import_object()); struct.pack_into('<H', data, 18, 0)
+        library = cp.archive(archive([('ordinal/', data)]))
+        self.assertEqual(dict(library), {})
+        self.assertEqual(library.imports, {})
+
+    def test_zero_length_import_member_skips_name_reader(self):
+        data = struct.pack('<HHHHIIHH', 0, 0xffff, 0, 0x14c, 0, 0, 0, 3 << 2)
+        library = cp.archive(archive([('empty/', data)]))
+        self.assertEqual(dict(library), {})
+        self.assertEqual(library.imports, {})
+
+    def test_import_fields_must_be_terminated(self):
+        for payload, kind in ((b'_A', 1), (b'_A\0DLL', 1), (b'_A\0DLL\0export', 4)):
+            data = struct.pack('<HHHHIIHH', 0, 0xffff, 0, 0x14c, 0, len(payload), 0, kind << 2)+payload
+            with self.subTest(payload=payload), self.assertRaisesRegex(ReconError, 'unterminated import name'):
+                cp.archive(archive([('import/', data)]))
+
+
 class CoffProofIntegrationTests(RootCase):
     create = media_tests.MediaKitTests.create
     engine = media_tests.MediaKitTests.engine

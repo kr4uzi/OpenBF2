@@ -16,7 +16,7 @@ from recon.packages import read_lock
 from support import RootCase
 from test_coff_owned import archive, obj, executable, fixture
 import test_coff_owned as owned_tests
-from test_media_kits import linked_image
+from test_media_kits import linked_image, builtin_image, pdb_image, coff
 import test_media_kits as media_tests
 import test_toolchains as toolchain_tests
 
@@ -24,7 +24,7 @@ import test_toolchains as toolchain_tests
 class DerivedTests(RootCase):
     def test_exact_content_length_mode_and_repeatability(self):
         rule = dict(kind='wine-builtin', source='input', destination='usr/lib/builtin.dll')
-        data = bytes(range(256))
+        data = builtin_image()
         hashes = []
         for name in ('one', 'two'):
             root = self.root/name; root.mkdir()
@@ -46,7 +46,7 @@ class DerivedTests(RootCase):
             with self.subTest(size=size), self.assertRaises(ReconError):
                 kits.add_derived(self.root, [rule])
             self.assertFalse((self.root/'output').exists())
-        (self.root/'input').write_bytes(bytes(96))
+        (self.root/'input').write_bytes(builtin_image())
         for collision in ('regular', 'symlink', 'directory'):
             target = self.root/'output'
             if collision == 'regular': target.write_bytes(b'keep')
@@ -73,11 +73,62 @@ class DerivedTests(RootCase):
             with self.subTest(suffix=suffix), self.assertRaises(ReconError):
                 kits.load(source, read_lock(source/'lock'))
 
+    def test_unknown_kit_key_and_duplicate_derived_destination(self):
+        toolchain_tests.ToolchainTests.kit(self)
+        source = self.root/'toolchains/fixture'
+        base = (source/'expect.toml').read_text()
+        for extra, error in (('unknown=true\n', 'unknown keys'),
+                             ('', 'duplicate derived destination')):
+            rules = ''.join('\n[[kit.derived]]\nkind="wine-builtin"\nsource="input"\ndestination="'+name+'"\n'
+                            for name in ('output', 'OUTPUT')) if not extra else ''
+            (source/'expect.toml').write_text(base+'\n[kit]\nkind="compiler"\n'+extra+
+                                             '[kit.entries.fixture]\nkind="package"\n'+rules)
+            with self.subTest(extra=extra), self.assertRaisesRegex(ReconError, error):
+                kits.load(source, read_lock(source/'lock'))
+
+    def test_derived_symlink_source_refused(self):
+        (self.root/'regular').write_bytes(builtin_image())
+        (self.root/'input').symlink_to('regular')
+        with self.assertRaisesRegex(ReconError, 'source missing or not regular'):
+            kits.add_derived(self.root, [dict(kind='wine-builtin', source='input', destination='output')])
+        self.assertFalse((self.root/'output').exists())
+
+    def test_derived_requires_mz_and_bounded_header_offset(self):
+        for offset, magic in ((96, b'no'), (0, b'MZ'), (95, b'MZ'), (128, b'MZ'), (0xffffffff, b'MZ')):
+            data = bytearray(builtin_image()); data[:2] = magic
+            struct.pack_into('<I', data, 60, offset)
+            (self.root/'input').write_bytes(data)
+            with self.subTest(offset=offset, magic=magic), self.assertRaisesRegex(ReconError, 'MZ and e_lfanew'):
+                kits.add_derived(self.root, [dict(kind='wine-builtin', source='input', destination='output')])
+            self.assertFalse((self.root/'output').exists())
+
 
 class RunnerTests(RootCase):
     create = media_tests.MediaKitTests.create
     engine = media_tests.MediaKitTests.engine
     resolve_build = media_tests.MediaKitTests.resolve_build
+
+    def test_run_dispatches_runner_with_environment_mounts_and_lifecycle(self):
+        self.create(); self.resolve_build()
+        self.calls.clear(); self.engine_kwargs.clear()
+        command = self.expected['version'][0]['command']
+        result = tc.run(self.config, 'msvc1310', command, work='cache/work/command', capture=True,
+                        readonly_sources=[(self.root/'fixtures', '/inputs')])
+        self.assertEqual(result.returncode, self.expected['version'][0]['exits'][0])
+        starts = [a for a in self.calls if a[0] == 'run']
+        self.assertEqual(len(starts), 1)
+        args = starts[0]
+        self.assertIn('-d', args)
+        self.assertIn(str(self.root)+':/checkout:ro', args)
+        self.assertIn(str(self.root/'cache/work/command')+':/work:rw', args)
+        self.assertIn('type=bind,src='+str(self.root/'fixtures')+',dst=/inputs,readonly', args)
+        for key, value in self.kit['runner']['environment'].items():
+            self.assertIn(key+'='+value, args)
+        executions = [a for a in self.calls if a[0] == 'exec']
+        self.assertEqual([a[4:] for a in executions],
+                         self.kit['runner']['prepare']+[command, self.kit['runner']['shutdown']])
+        self.assertEqual({a[3] for a in executions}, {args[args.index('--name')+1]})
+        self.assertEqual([a for a in self.calls if a[0] == 'rm'][-1][-1], executions[0][3])
 
     def test_prepare_once_before_all_tools_and_shutdown_same_container(self):
         self.create(); self.resolve_build()
@@ -108,10 +159,13 @@ class RunnerTests(RootCase):
         for timeout in (False, True):
             with self.subTest(timeout=timeout):
                 if not hasattr(self, 'config'): self.create(); self.resolve_build()
+                self.calls.clear()
                 actual = self.engine
                 prepare = self.kit['runner']['prepare'][0]
                 def engine(config, args, **kw):
                     if args[0] == 'exec' and args[4:] == prepare:
+                        self.calls.append(args)
+                        self.engine_kwargs.append(kw)
                         if timeout:
                             raise subprocess.TimeoutExpired(args, kw['timeout'])
                         return subprocess.CompletedProcess(args, 3, '', 'prefix failed')
@@ -123,6 +177,8 @@ class RunnerTests(RootCase):
                 self.assertIn(prepare[-1], report)
                 self.assertIn('time limit 60s' if timeout else 'prefix failed', report)
                 self.assertIn('Identity: FAIL', report)
+                executions = [a[4:] for a in self.calls if a[0] == 'exec']
+                self.assertEqual(executions, [prepare, self.kit['runner']['shutdown']])
 
     def test_failed_shutdown_preserves_prepare_failure_report(self):
         self.create(); self.resolve_build()
@@ -167,10 +223,82 @@ class RunnerTests(RootCase):
 
 
 class LinkCheckTests(RootCase):
+    def link_checks(self, image=None, pdb=None, object_data=None):
+        spec = dict(output='out.exe', pdb='link-check.pdb', pdb_folder='Z:\\work\\',
+                    linker_version='7.10', records=[dict(tool_id=90, build=3077), dict(tool_id=95, build=3077)])
+        (self.root/'out.exe').write_bytes(linked_image() if image is None else image)
+        (self.root/'link-check.pdb').write_bytes(pdb_image() if pdb is None else pdb)
+        (self.root/'link-check.obj').write_bytes(coff() if object_data is None else object_data)
+        directory = os.open(self.root, os.O_RDONLY | os.O_DIRECTORY)
+        try:
+            return kitproof.check_link(spec, directory)
+        finally:
+            os.close(directory)
+
+    def test_rsds_path_guid_age_and_object_identity_are_required(self):
+        self.assertTrue(all(ok for _, ok, _, _ in self.link_checks()))
+        for broken in ('non-RSDS', 'suffix', 'folder', 'GUID', 'age', 'compiler PDB', 'object tool', 'object build'):
+            image = bytearray(linked_image()); pdb = pdb_image(); object_data = coff()
+            target = 'debug PDB name'
+            if broken == 'non-RSDS': image[0x440:0x444] = b'NB10'
+            if broken == 'suffix': image[0x440+24+8] ^= 1
+            if broken == 'folder': image[0x440+24+3] ^= 1
+            if broken in ('GUID', 'compiler PDB'):
+                pdb = pdb_image(guid=b'X'*16); target = 'PDB GUID'
+            if broken == 'age': pdb = pdb_image(age=1); target = 'PDB age'
+            if broken == 'object tool': object_data = coff(tool=96); target = 'object @comp.id'
+            if broken == 'object build': object_data = coff(build=3078); target = 'object @comp.id'
+            checks = self.link_checks(image, pdb, object_data)
+            with self.subTest(broken=broken):
+                self.assertFalse(dict((label, ok) for label, ok, _, _ in checks)['link check '+target], checks)
+                self.assertFalse(all(ok for _, ok, _, _ in checks))
+
+    def test_pdb_path_ignores_case(self):
+        image = bytearray(linked_image())
+        image[0x440+24:0x440+24+22] = image[0x440+24:0x440+24+22].lower()
+        self.assertTrue(all(ok for _, ok, _, _ in self.link_checks(image=image)))
+
+    def test_msf_bounds_and_information_stream_required(self):
+        cases = [pdb_image()[:32], pdb_image()[:-1]]
+        for offset, value in ((32, 0), (32, 513), (40, 0xffffffff), (44, 0xffffffff),
+                              (48, 1), (52, 5), (1024, 5), (1536, 0xffffffff),
+                              (1544, 0xffffffff), (1544, 12), (1544, 0xfffffffe), (1548, 5)):
+            data = bytearray(pdb_image()); struct.pack_into('<I', data, offset, value)
+            cases.append(bytes(data))
+        for data in cases:
+            with self.subTest(data=data[:56]), self.assertRaises(ReconError):
+                kitproof.pdb_identity(data)
+
+    def test_information_stream_follows_noncontiguous_block_lists(self):
+        data = bytearray(pdb_image(guid=bytes(range(16)), age=7))
+        data.extend(bytes(3*512))
+        struct.pack_into('<I', data, 40, 8)
+        struct.pack_into('<I', data, 44, 24)
+        # A present stream 0 precedes stream 1's two noncontiguous blocks.
+        struct.pack_into('<6I', data, 3*512, 2, 512, 540, 5, 7, 4)
+        data[7*512:7*512+28] = data[4*512:4*512+28]
+        data[4*512:4*512+28] = bytes(28)
+        self.assertEqual(kitproof.pdb_identity(bytes(data)), (bytes(range(16)), 7))
+
+    def test_link_output_names_must_be_plain_filenames(self):
+        base = dict(version=[dict(name='tool', command=['tool'], expected='v', exits=[0])],
+                    link_check=dict(compile=['compile'], link=['link'], output='out.exe', pdb='out.pdb',
+                                    pdb_folder='Z:\\work\\', linker_version='7.10', records=[dict(tool_id=95, build=3077)]))
+        kitproof.validate(base, True)
+        for key in ('output', 'pdb'):
+            for name in ('../out', 'folder/out', '/out', 'folder\\out', 'C:out', '.', '', 'out\0'):
+                spec = dict(base, link_check=dict(base['link_check'], **{key: name}))
+                with self.subTest(key=key, name=name), self.assertRaises(ReconError):
+                    kitproof.validate(spec, True)
+        for folder in ('work\\', 'Z:\\work', 'Z:\\work\\..\\', '', 1):
+            with self.subTest(folder=folder), self.assertRaises(ReconError):
+                kitproof.validate(dict(base, link_check=dict(base['link_check'], pdb_folder=folder)), True)
+
     def test_each_condition_independently_required(self):
         spec = {'compile': ['compile'], 'link': ['link'], 'output': 'out.exe',
+                'pdb': 'link-check.pdb', 'pdb_folder': 'Z:\\work\\',
                 'linker_version': '7.10', 'records': [{'tool_id': 90, 'build': 3077}, {'tool_id': 95, 'build': 3077}]}
-        for broken in (None, 'compile', 'link', 'PE', 'version', 'linker record', 'compiler record', 'linker count', 'compiler count', 'debug', 'PDB missing', 'PDB signature'):
+        for broken in (None, 'PE', 'version', 'linker record', 'compiler record', 'linker count', 'compiler count', 'debug', 'PDB missing', 'PDB signature'):
             data = bytearray(linked_image())
             if broken == 'PE': data[:2] = b'no'
             if broken == 'version': data[0x11a] = 8
@@ -185,18 +313,16 @@ class LinkCheckTests(RootCase):
             pdb = self.root/'link-check.pdb'
             if pdb.exists(): pdb.unlink()
             if broken != 'PDB missing':
-                pdb.write_bytes(b'bad' if broken == 'PDB signature' else b'Microsoft C/C++ MSF 7.00\r\n\x1aDS\0\0\0')
-            def execute(command, **kw):
-                return subprocess.CompletedProcess(command, 1 if command[0] == broken else 0, '', '')
+                pdb.write_bytes(b'bad' if broken == 'PDB signature' else pdb_image())
+            (self.root/'link-check.obj').write_bytes(coff())
             directory = os.open(self.root, os.O_RDONLY | os.O_DIRECTORY)
             try:
-                checks = kitproof.check_link(spec, execute, directory)
+                checks = kitproof.check_link(spec, directory)
             finally:
                 os.close(directory)
             with self.subTest(broken=broken):
-                self.assertEqual(len(checks), 9)
                 labels = {label: ok for label, ok, _, _ in checks}
-                target = {'compile': 'compile exit', 'link': 'link exit', 'PE': 'PE',
+                target = {'PE': 'PE',
                           'version': 'linker version', 'linker record': 'build-tool 90',
                           'compiler record': 'build-tool 95', 'linker count': 'build-tool 90',
                           'compiler count': 'build-tool 95', 'debug': 'debug PDB name',
@@ -204,8 +330,6 @@ class LinkCheckTests(RootCase):
                 if broken:
                     self.assertFalse(labels['link check '+target[broken]], checks)
                 self.assertEqual(all(ok for _, ok, _, _ in checks), broken is None, checks)
-                if broken in ('compile', 'link', 'version', 'linker record', 'compiler record', 'linker count', 'compiler count', 'debug', 'PDB missing', 'PDB signature'):
-                    self.assertEqual(sum(not ok for _, ok, _, _ in checks), 3 if broken == 'debug' else 2 if broken == 'PDB missing' else 1)
 
 
 class OwnedGuardsTests(unittest.TestCase):
@@ -318,18 +442,75 @@ class ProofRegressionTests(RootCase):
     resolve_build = media_tests.MediaKitTests.resolve_build
     configure_owned = owned_tests.CoffProofIntegrationTests.configure_owned
 
-    def test_link_failure_alone_controls_verdict_and_exit(self):
+    def test_compiler_pdb_cannot_stand_in_for_linker_pdb(self):
         self.configure_owned()
         real = self.engine
         def engine(config, args, **kw):
             result = real(config, args, **kw)
             if args[0] == 'exec' and args[4:] == self.expected['link_check']['link']:
-                result.returncode = 1
+                start = next(a for a in reversed(self.calls) if a[0] == 'run' and '-d' in a)
+                work = Path(next(a.removesuffix(':/work:rw') for a in start if a.endswith(':/work:rw')))
+                (work/'link-check.pdb').write_bytes((work/'link-compile.pdb').read_bytes())
             return result
         with patch('recon.toolchains.engine', side_effect=engine), contextlib.redirect_stdout(io.StringIO()) as output:
             self.assertEqual(tc.prove(self.config, 'msvc1310'), 1)
         self.assertEqual(output.getvalue().splitlines()[-1],
                          'msvc1310: identity PASS; compiler-owned code PASS; link check FAIL')
+        self.assertIn('link check PDB GUID: FAIL', (self.root/'toolchains/msvc1310/proof.md').read_text())
+
+    def test_shutdown_failure_alone_returns_nonzero_without_pass_report(self):
+        self.configure_owned()
+        real = self.engine
+        def engine(config, args, **kw):
+            result = real(config, args, **kw)
+            if args[0] == 'exec' and args[4:] == self.kit['runner']['shutdown']:
+                result.returncode = 1
+            return result
+        with patch('recon.toolchains.engine', side_effect=engine), contextlib.redirect_stdout(io.StringIO()) as output:
+            self.assertEqual(media_tests.main(['--root', str(self.root), 'toolchain', 'prove', 'msvc1310']), 2)
+        self.assertNotIn('PASS', output.getvalue())
+        self.assertFalse((self.root/'toolchains/msvc1310/proof.md').exists())
+        self.assertTrue(any(a[0] == 'rm' for a in self.calls))
+
+    def test_output_files_are_read_only_after_container_removal(self):
+        self.configure_owned()
+        self.calls.clear()
+        real = tc.read_work_file
+        def read(directory, filename):
+            commands = [a[0] for a in self.calls if a[0] in ('run', 'exec', 'rm')]
+            self.assertEqual(commands[-1], 'rm', filename)
+            return real(directory, filename)
+        with patch('recon.toolchains.read_work_file', side_effect=read) as reader:
+            self.assertEqual(tc.prove(self.config, 'msvc1310'), 0)
+        self.assertEqual({call.args[1] for call in reader.call_args_list},
+                         {'probe-0.obj', 'probe-1.obj', 'probe-2.obj', 'link-check.obj', 'link-check.exe', 'link-check.pdb'})
+
+    def test_failed_removal_prevents_output_reads_and_pass(self):
+        self.configure_owned()
+        real = self.engine
+        def engine(config, args, **kw):
+            result = real(config, args, **kw)
+            if args[0] == 'rm': result.returncode = 1
+            return result
+        with patch('recon.toolchains.engine', side_effect=engine), patch('recon.toolchains.read_work_file') as reader:
+            with self.assertRaisesRegex(ReconError, 'outputs cannot be read'):
+                tc.prove(self.config, 'msvc1310')
+        reader.assert_not_called()
+        self.assertFalse((self.root/'toolchains/msvc1310/proof.md').exists())
+
+    def test_compile_or_link_failure_alone_controls_verdict_and_exit(self):
+        self.configure_owned()
+        real = self.engine
+        for key in ('compile', 'link'):
+            def engine(config, args, **kw):
+                result = real(config, args, **kw)
+                if args[0] == 'exec' and args[4:] == self.expected['link_check'][key]:
+                    result.returncode = 1
+                return result
+            with self.subTest(key=key), patch('recon.toolchains.engine', side_effect=engine), contextlib.redirect_stdout(io.StringIO()) as output:
+                self.assertEqual(tc.prove(self.config, 'msvc1310'), 1)
+            self.assertEqual(output.getvalue().splitlines()[-1],
+                             'msvc1310: identity PASS; compiler-owned code PASS; link check FAIL')
 
     def test_kit_without_link_declaration_retains_verdict(self):
         self.configure_owned()

@@ -74,11 +74,15 @@ class Library(dict):
 def import_member(blob, library):
     r = Reader(blob)
     _, _, _, machine, _, length, _, flags = r.unpack('HHHHIIHH', 0)
-    payload = Reader(r.take(20, length))
+    payload = r.take(20, length).split(b'\0')
     if machine != 0x14c:
         return
-    symbol = payload.string(0)
-    dll = payload.string(len(symbol.encode('utf-8'))+1)
+    def field(index):
+        if index >= len(payload)-1:
+            raise ReconError('COFF archive: unterminated import name')
+        return payload[index].decode('utf-8', 'replace')
+    symbol = field(0)
+    dll = field(1)
     name_kind = (flags >> 2) & 7
     if name_kind == 0:  # ordinal import cannot establish a named import
         return
@@ -88,7 +92,7 @@ def import_member(blob, library):
         if name_kind == 3:
             name = name.split('@', 1)[0]
     elif name_kind == 4:
-        name = payload.string(len(symbol.encode('utf-8'))+len(dll.encode('utf-8'))+2)
+        name = field(2)
     elif name_kind != 1:
         raise ReconError('COFF archive: unsupported import name type')
     key = '__imp_'+symbol

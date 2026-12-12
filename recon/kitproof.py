@@ -1,6 +1,7 @@
 """Identity proofs for tool images and COFF compiler kits."""
 import os
 import hashlib
+import ntpath
 from pathlib import Path
 import struct
 import subprocess
@@ -68,6 +69,12 @@ def validate_keys(spec, label, allowed):
             raise ReconError(f'proof: {label}: {key} must be boolean')
 
 
+def filename(value):
+    kits.relative(value)
+    if '/' in value or ':' in value:
+        raise ReconError('proof: link_check output must be a filename')
+
+
 def validate(expected, tools):
     versions = expected.get('version')
     if not isinstance(versions, list) or not versions:
@@ -95,7 +102,7 @@ def validate(expected, tools):
             raise ReconError('proof: probe requires language, command, tool_id and build')
     if 'link_check' in expected:
         spec = expected['link_check']
-        keys = {'compile', 'link', 'output', 'linker_version', 'records'}
+        keys = {'compile', 'link', 'output', 'pdb', 'pdb_folder', 'linker_version', 'records'}
         validate_keys(spec, 'link_check', keys)
         if (set(spec) != keys or not kits.command(spec['compile']) or not kits.command(spec['link']) or
                 not isinstance(spec['linker_version'], str) or not spec['linker_version'] or
@@ -103,9 +110,13 @@ def validate(expected, tools):
                 any(not isinstance(r, dict) or set(r) != {'tool_id', 'build'} or
                     type(r['tool_id']) is not int or type(r['build']) is not int for r in spec['records'])):
             raise ReconError('proof: invalid link_check declaration')
-        kits.relative(spec['output'])
-        if '/' in spec['output']:
-            raise ReconError('proof: link_check output must be a filename')
+        filename(spec['output'])
+        filename(spec['pdb'])
+        prefix = spec['pdb_folder']
+        if (not isinstance(prefix, str) or not ntpath.isabs(prefix) or
+                not prefix.endswith('\\') or '\0' in prefix or
+                any(p in ('.', '..') for p in prefix.replace('\\', '/').split('/'))):
+            raise ReconError('proof: link_check pdb_folder must be an absolute folder ending in a backslash')
     if tools:
         return
     originals = expected.get('original')
@@ -154,6 +165,7 @@ def prove(config, name, entries, kit, expected, recorded, owner):
             if 'link_check' in expected:
                 tc.write_work_file(directory, 'link-check.c', b'int main(void) { return 0; }\n')
             link_checks = []
+            probe_results = []
             with tc.proof_runner(config, name, kit, work=work) as execute:
                 def run_command(argv, **kw):
                     try:
@@ -178,14 +190,22 @@ def prove(config, name, entries, kit, expected, recorded, owner):
                         output = 'probe-'+str(index)+'.obj'
                         command = [s.replace('{source}', filename).replace('{object}', output) for s in spec['command']]
                         result = run_command(command, capture=True, merged=True)
-                        want = (spec['tool_id'], spec['build'])
-                        try:
-                            actual = comp_id(tc.read_work_file(directory, output)) if result.returncode == 0 else 'compile exit '+str(result.returncode)
-                        except ReconError as error:
-                            actual = str(error)
-                        checks.append((spec['language']+' @comp.id', actual == want, str(actual), str(want)))
+                        probe_results.append((spec, output, result.returncode))
                 if 'link_check' in expected:
-                    link_checks = check_link(expected['link_check'], run_command, directory)
+                    for key in ('compile', 'link'):
+                        result = run_command(expected['link_check'][key], capture=True, merged=True)
+                        link_checks.append(('link check '+key+' exit', result.returncode == 0, str(result.returncode), '0'))
+            # The runner has shut down and removed its container before any
+            # output file is opened. Keep the held-directory/no-follow guards.
+            for spec, output, returncode in probe_results:
+                want = (spec['tool_id'], spec['build'])
+                try:
+                    actual = comp_id(tc.read_work_file(directory, output)) if returncode == 0 else 'compile exit '+str(returncode)
+                except ReconError as error:
+                    actual = str(error)
+                checks.append((spec['language']+' @comp.id', actual == want, str(actual), str(want)))
+            if 'link_check' in expected:
+                link_checks.extend(check_link(expected['link_check'], directory))
         finally:
             os.close(directory)
         owned_reports = []
@@ -286,22 +306,73 @@ def debug_pdb(data):
             continue
         record = coffproof.Reader(r.take(pointer, count))
         if record.take(0, 4) != b'RSDS':
-            continue
-        record.take(0, 24)
-        name = record.string(24).replace('\\', '/').rsplit('/', 1)[-1]
-        kits.relative(name)
-        if not name.lower().endswith('.pdb'):
-            raise ReconError('PE: CodeView record does not name a PDB')
-        return name
+            raise ReconError('PE: CodeView record must be RSDS')
+        guid = record.take(4, 16)
+        age, = record.unpack('I', 20)
+        return record.string(24), guid, age
     raise ReconError('PE: missing PDB CodeView record')
 
 
-def check_link(spec, execute, directory):
+PDB_SIGNATURE = b'Microsoft C/C++ MSF 7.00\r\n\x1aDS\0\0\0'
+
+
+def pdb_identity(data):
+    """Read stream 1's GUID and age from a bounded MSF 7.00 block map."""
+    r = coffproof.Reader(data)
+    if r.take(0, 32) != PDB_SIGNATURE:
+        raise ReconError('PDB: expected MSF 7.00 signature')
+    block_size, _, blocks, directory_size, reserved, block_map = r.unpack('6I', 32)
+    if (not 512 <= block_size <= 65536 or block_size & (block_size-1) or
+            blocks * block_size != len(data) or reserved or directory_size > len(data)):
+        raise ReconError('PDB: invalid MSF header')
+
+    def block(index):
+        if index >= blocks:
+            raise ReconError('PDB: block index out of range')
+        return r.take(index*block_size, block_size)
+
+    count = (directory_size+block_size-1)//block_size
+    if count*4 > block_size:
+        raise ReconError('PDB: directory block map exceeds one block')
+    mapping = coffproof.Reader(block(block_map))
+    directory = coffproof.Reader(b''.join(block(mapping.unpack('I', i*4)[0])
+                                         for i in range(count))[:directory_size])
+    streams, = directory.unpack('I', 0)
+    if streams < 2 or streams > directory_size//4-1:
+        raise ReconError('PDB: invalid stream count')
+    sizes = directory.unpack(str(streams)+'I', 4)
+    cursor = 4+streams*4
+    info = None
+    for index, size in enumerate(sizes):
+        if size == 0xffffffff:
+            continue
+        if size > len(data):
+            raise ReconError('PDB: stream exceeds file size')
+        count = (size+block_size-1)//block_size
+        indices = directory.unpack(str(count)+'I', cursor) if count else ()
+        cursor += count*4
+        for page in indices:
+            if page >= blocks:
+                raise ReconError('PDB: block index out of range')
+        if index == 1:
+            info = b''.join(block(page) for page in indices)[:size]
+    if info is None:
+        raise ReconError('PDB: missing information stream')
+    reader = coffproof.Reader(info)
+    _, _, age = reader.unpack('III', 0)
+    return reader.take(12, 16), age
+
+
+def check_link(spec, directory):
+    """Inspect outputs only after all runner commands and removal have ended."""
     from .toolchains import read_work_file
     checks = []
-    for key in ('compile', 'link'):
-        result = execute(spec[key], capture=True, merged=True)
-        checks.append(('link check '+key+' exit', result.returncode == 0, str(result.returncode), '0'))
+    try:
+        actual = comp_id(read_work_file(directory, 'link-check.obj'))
+    except ReconError as error:
+        actual = str(error)
+    want = (95, 3077)
+    checks.append(('link check object @comp.id', actual == want, str(actual), str(want)))
     try:
         data = read_work_file(directory, spec['output'])
         # Both readers are used: the same metadata reader as the originals,
@@ -320,20 +391,24 @@ def check_link(spec, execute, directory):
         want = (record['tool_id'], record['build'])
         checks.append((f'link check build-tool {want[0]}', want in present, str(sorted(present)), str(want)))
     try:
-        pdb = debug_pdb(data)
-        checks.append(('link check debug PDB name', True, pdb, 'PDB named by debug directory'))
+        path, guid, age = debug_pdb(data)
+        wanted_path = spec['pdb_folder']+spec['pdb']
+        checks.append(('link check debug PDB name', path.casefold() == wanted_path.casefold(), path, wanted_path))
     except ReconError as error:
-        pdb = None
+        guid, age = None, None
         checks.append(('link check debug PDB name', False, str(error), 'PDB named by debug directory'))
     try:
-        if pdb is None:
-            raise ReconError('no PDB named')
-        content = read_work_file(directory, pdb)
-        checks.append(('link check PDB exists', True, pdb, 'regular file'))
+        content = read_work_file(directory, spec['pdb'])
+        checks.append(('link check PDB exists', True, spec['pdb'], 'regular file'))
     except ReconError as error:
         content = b''
         checks.append(('link check PDB exists', False, str(error), 'regular file'))
-    signature = b'Microsoft C/C++ MSF 7.00\r\n\x1aDS\0\0\0'
-    checks.append(('link check PDB 7 signature', content.startswith(signature),
-                   repr(content[:len(signature)]), repr(signature)))
+    checks.append(('link check PDB 7 signature', content.startswith(PDB_SIGNATURE),
+                   repr(content[:32]), repr(PDB_SIGNATURE)))
+    try:
+        actual_guid, actual_age = pdb_identity(content)
+        checks.append(('link check PDB GUID', actual_guid == guid, actual_guid.hex(), guid.hex() if guid is not None else 'RSDS GUID'))
+        checks.append(('link check PDB age', actual_age == age, str(actual_age), str(age)))
+    except ReconError as error:
+        checks.append(('link check PDB information', False, str(error), 'MSF stream 1 GUID and age'))
     return checks

@@ -291,6 +291,8 @@ The compiler scratch image contains
 selected compiler files under `/opt/msvc1310` (0644), the pinned Wine package
 closure (including static busybox), declared links and `/tmp` (1777). The closure
 contains 194 packages: 182,081,012 download bytes and about 854 MB unpacked.
+The unpacked size is from one measurement run on one machine, given as
+orientation and not checked by any test.
 New directories use mode 0755 independently of the caller's umask. The image tag
 and `built.json` bind the download lock, media lock and kit description; the
 installed-tree hash includes modes, including the sticky bit. Package-only GCC
@@ -300,7 +302,8 @@ image hashes and tags retain their existing definition and content.
 and `destination`. Setup creates a regular file with source bytes 0..63,
 the 16 bytes `Wine builtin DLL`, sixteen zero bytes, and source bytes 96..end.
 The length is unchanged and the mode is 0644. Missing sources, sources shorter
-than 96 bytes, destination collisions, unknown kinds and unknown keys are
+than 96 bytes, sources without `MZ` or with `e_lfanew` below 96 or outside
+the file, destination collisions, unknown kinds and unknown keys are
 refused. For Wine this supplies `usr/lib/i386-linux-gnu/wine/i386-windows/zlib1.dll`
 from `usr/i686-w64-mingw32/lib/zlib1.dll` (136,206 bytes). A symlink does not work;
 without this file prefix creation fails on user32's missing zlib dependency.
@@ -313,7 +316,14 @@ Unknown runner keys are refused. These declarations use no kit-name dispatch.
 All prepare and tool commands, as well as start and shutdown, have a time limit;
 exceeding it fails with the command and limit. Stdin is `/dev/null`.
 A failed prepare prevents tool execution and is recorded in the failed proof.
-The ordinary command runner also uses a 60-second default limit.
+The ordinary command runner uses `[container] timeout` in `recon.toml`
+(positive integer seconds, default 600), overridden by an optional `[kit] timeout`
+in the kit description. This covers ordinary tool commands and GCC proofs.
+Media listing and extraction use their own `[container] extract_timeout`
+(positive integer seconds, default 3600), independently of the ordinary limit.
+The Wine runner continues to use `[kit.runner] timeout` for its lifecycle and tools.
+With podman, the read-only container root also gets writable tmpfs mounts on
+`/run`, `/var/tmp` and `/dev/shm`.
 
 One container serves a complete proof run: the prefix is created once and one
 Wine server stays up for all tool commands. Measured in the kit image on an
@@ -326,6 +336,9 @@ standard headers:
 | 4 | 19.3 s | 401 ms |
 | 8 | 12.3 s | 255 ms |
 | 16 | 8.9 s | 185 ms |
+
+These figures are from one measurement run on one machine, given as orientation,
+and are not checked by any test.
 
 With the server running, one compiler call costs 57 ms without a file and 61 to
 85 ms for a three-line C file; the rest is the compiler's own work. Twelve files
@@ -415,7 +428,10 @@ fields, then the proof independently checks their targets. Fields referring to
 another claimed, uniquely found piece must resolve to its found RVA. REL32
 uses place + 4 + field - object addend; DIR32 uses field - image base - object
 addend; DIR32NB uses field - object addend, in the 32-bit address space. Targets
-named `__imp__NAME`, with a trailing `@N` decoration removed, must resolve to an
+starting with `__imp_` use the full symbol to look up the library import member.
+That member's name rule selects the exported name: unchanged, with one leading
+`_`, `@` or `?` removed, with that prefix and the first `@` suffix removed, or
+from an explicit export-name field. The target must resolve to an
 import slot whose imported name is exactly the name from the library import
 member and whose DLL equals that member's DLL without regard to letter case.
 Expectations come first from the piece's own library, then from the declared
@@ -444,13 +460,20 @@ build-tool records carry the release. It does not identify the compiler code
 generator; known-source calibration checks that.
 
 The optional `[link_check]` declares `compile` and `link` command arrays, an
-`output` filename, `linker_version` and required `records` (`tool_id`, `build`).
+`output` filename, `pdb` filename, `pdb_folder` as seen by the tool (for example
+`Z:\work\`), `linker_version` and required `records` (`tool_id`, `build`).
+Output and PDB names must be plain filenames. All output files are read only
+after the runner container has ended and been removed, using the held-directory
+regular-file, no-follow and size guards.
 The Microsoft check compiles a small C source with `/MD /Zi`, links it with
 `/debug` and kit library paths in `Z:\...` form, and requires both exits 0.
 Each condition has its own report line: a PE output, linker version 7.10,
 linker 90/3077 and C compiler 95/3077 build-tool records (the same reader as
-originals), a debug-directory CodeView PDB name, an existing regular PDB file,
-and the PDB 7 signature `Microsoft C/C++ MSF 7.00`. This shows that a complete
+originals), and C compiler 95/3077 on `link-check.obj` itself. The CodeView
+debug record must be RSDS and name exactly `pdb_folder` plus `pdb`, ignoring
+letter case. The PDB must be a regular file with the PDB 7 signature
+`Microsoft C/C++ MSF 7.00`; its MSF information stream (stream 1) must have
+the same GUID and age as the program's RSDS record. This shows that a complete
 compile, debug-information and link chain exists. It does not show that an
 original can be linked identically. Kits without this declaration retain their
 existing report lines and verdict.

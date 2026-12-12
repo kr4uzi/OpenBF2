@@ -144,7 +144,8 @@ def extract_sources(config, kit, downloads, work):
             listing_output = Path(tempfile.mkdtemp(prefix=name+'-listing-', dir=work))
             def invoke(command, destination):
                 result = tc.run(config, 'unpack-tools', command, work=destination, capture=True,
-                                readonly_sources=[(mount, target)], readonly=True, checkout=False)
+                                readonly_sources=[(mount, target)], readonly=True, checkout=False,
+                                timeout=config.data.get('container', {}).get('extract_timeout', 3600))
                 if result.returncode:
                     raise ReconError(f'media: {name}: {reader} exited {result.returncode}: {result.stderr or result.stdout}')
                 return result.stdout

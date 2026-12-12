@@ -15,7 +15,7 @@ import uuid
 
 from . import kits, media
 from .output import status as print
-from .config import ReconError
+from .config import ReconError, positive_seconds
 from .identify import ELFFile, elf
 from .journal import generated
 from .lifetime import CommandInterrupted
@@ -86,6 +86,8 @@ def remove_container(config, name, *, required=True):
         raise
     except Exception as error:
         cleanup_note(config, f'cannot remove {name}: {error}', required=required)
+        return False
+    return True
 
 
 def cleanup(config):
@@ -383,10 +385,12 @@ def validate_work(config, work):
 
 
 def run(config, name, command, *, work=None, capture=False, readonly_sources=(), readonly=False, merged=False,
-        checkout=True):
+        checkout=True, timeout=None):
     """Offline compiler: read-only checkout and one explicit writable work area."""
     entries = read_lock(folder(config, name)/'lock')
     kit = kits.load(folder(config, name), entries)
+    limit = positive_seconds(timeout if timeout is not None else kit.get('timeout',
+                             config.data.get('container', {}).get('timeout', 600)), 'toolchain timeout')
     if 'runner' in kit:
         with proof_runner(config, name, kit, work=work, checkout=checkout, readonly_sources=readonly_sources) as execute:
             return execute(command, capture=capture, merged=merged)
@@ -427,15 +431,15 @@ def run(config, name, command, *, work=None, capture=False, readonly_sources=(),
             # mode would translate a lone CR to a new line before that check.
             result = engine(config, arguments, stdout=subprocess.PIPE,
                             stderr=subprocess.STDOUT if merged else subprocess.PIPE,
-                            stdin=subprocess.DEVNULL, timeout=60)
+                            stdin=subprocess.DEVNULL, timeout=limit)
             for stream in ('stdout', 'stderr'):
                 value = getattr(result, stream)
                 if isinstance(value, bytes):
                     setattr(result, stream, value.decode('utf-8', 'replace'))
             return result
-        return engine(config, arguments, capture_output=capture, text=capture, stdin=subprocess.DEVNULL, timeout=60)
+        return engine(config, arguments, capture_output=capture, text=capture, stdin=subprocess.DEVNULL, timeout=limit)
     except subprocess.TimeoutExpired as error:
-        raise ReconError(f'toolchain command time limit 60s exceeded: {command!r}') from error
+        raise ReconError(f'toolchain command time limit {limit}s exceeded: {command!r}') from error
     finally:
         try:
             remove_container(config, container)
@@ -1023,7 +1027,8 @@ def proof_runner(config, name, kit, *, work=None, checkout=False, readonly_sourc
                         raise
         finally:
             try:
-                remove_container(config, container)
+                if not remove_container(config, container):
+                    raise ReconError('runner container removal failed; outputs cannot be read')
             finally:
                 try:
                     if temporary is not None:

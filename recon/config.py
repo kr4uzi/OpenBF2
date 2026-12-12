@@ -9,6 +9,12 @@ class ReconError(Exception):
     pass
 
 
+def positive_seconds(value, key):
+    if type(value) is not int or value <= 0:
+        raise ReconError(f'{key}: expected positive integer seconds')
+    return value
+
+
 def merge(base, overlay):
     result = copy.deepcopy(base)
     for key, value in overlay.items():
@@ -71,6 +77,8 @@ class Config:
         expect(container.setdefault('engine', 'podman'), str, 'container.engine')
         if not container['engine']:
             raise ReconError('container.engine: must name an executable')
+        for key, default in (('timeout', 600), ('extract_timeout', 3600)):
+            positive_seconds(container.setdefault(key, default), 'container.'+key)
         for key, value in self.data.get('media', {}).items():
             expect(value, str, 'media.' + key)
         for key, value in self.data.get('originals', {}).items():
