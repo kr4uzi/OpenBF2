@@ -337,13 +337,13 @@ class CompilerEvidenceReviewTests(RootCase):
     def fixture(self, *, kind=2):
         root = self.root/'rootfs'
         (root/'usr/lib').mkdir(parents=True)
-        (self.root/'original').write_bytes(small_elf(b'\xc3', [('owned',0,1,1)],kind=kind))
+        (self.root/'original').write_bytes(small_elf(b'\x40'*20+b'\xc3', [('owned',0,21,1)],kind=kind))
         (self.root/'recon.local.toml').write_text('[originals]\nf="."\n[programs.fixture]\nroot="f"\nfile="original"\n')
         return root, Config(self.root)
 
     def test_each_claimed_piece_requires_evidence_and_exact_path(self):
         root, c = self.fixture()
-        good = small_elf(b'\xc3', [('owned',0,1,1)])
+        good = small_elf(b'\x40'*20+b'\xc3', [('owned',0,21,1)])
         absent = small_elf(b'\xc3', [('absent',0,1,1)])
         (root/'usr/lib/good.o').write_bytes(good)
         (root/'usr/lib/empty.o').write_bytes(absent)
@@ -360,7 +360,7 @@ class CompilerEvidenceReviewTests(RootCase):
     def test_shared_original_uses_s_objects_and_no_crt1(self):
         root, c = self.fixture(kind=3)
         for name in ('crtbeginS.o','crtendS.o'):
-            (root/'usr/lib'/name).write_bytes(small_elf(b'\xc3', [('owned',0,1,1)]))
+            (root/'usr/lib'/name).write_bytes(small_elf(b'\x40'*20+b'\xc3', [('owned',0,21,1)]))
         spec = {'original':[{'name':'fixture', 'pieces':['usr/lib/crt1.o','usr/lib/crtbegin.o','usr/lib/crtend.o']}]}
         reports, passed = toolchains.compiler_owned(root,spec,c)
         self.assertTrue(passed)
@@ -376,7 +376,8 @@ class CompilerEvidenceReviewTests(RootCase):
         self.assertIn('usr/lib/gcc-lib/i486-linux-gnu/3.3.6/crtbeginS.o', old['aidll-linux-ia32'])
         self.assertIn('usr/lib/crt1.o', new['bf2-linux-ia32'])
         self.assertFalse(any('crtbegin' in p or 'crtend' in p for p in new['bf2-linux-ia32']))
-        self.assertIn('usr/lib/gcc/i486-linux-gnu/4.2/crtbeginS.o', new['dice-py-linux-ia32'])
+        self.assertNotIn('usr/lib/gcc/i486-linux-gnu/4.2/crtbeginS.o', new['dice-py-linux-ia32'])
+        self.assertIn('usr/lib/gcc-lib/i486-linux-gnu/3.3.6/crtbeginS.o', old['dice-py-linux-ia32'])
         for pieces in [*old.values(), *new.values()]:
             self.assertTrue(all(p.startswith('usr/lib/') for p in pieces))
             self.assertFalse(any(Path(p).name in ('libstdc++.a','libsupc++.a') for p in pieces))
@@ -384,9 +385,9 @@ class CompilerEvidenceReviewTests(RootCase):
 
     def test_dynamic_cpp_dependency_excludes_header_code_archives(self):
         root, c = self.fixture()
-        (self.root/'original').write_bytes(small_elf(b'\xc3', [('owned',0,1,1),('_Z6inlinev',0,1,1)],
+        (self.root/'original').write_bytes(small_elf(b'\x40'*20+b'\xc3', [('owned',0,21,1),('_Z6inlinev',0,21,1)],
                                                     kind=2,needed=['libstdc++.so.5']))
-        (root/'usr/lib/good.o').write_bytes(small_elf(b'\xc3',[('owned',0,1,1)]))
+        (root/'usr/lib/good.o').write_bytes(small_elf(b'\x40'*20+b'\xc3',[('owned',0,21,1)]))
         for name in ('libstdc++.a','libsupc++.a'):
             (root/'usr/lib'/name).write_bytes(archive([('inline.o',small_elf(b'\xcc',[('_Z6inlinev',0,1,1)]))]))
         spec = {'original':[{'name':'fixture','pieces':['usr/lib/good.o','usr/lib/libstdc++.a','usr/lib/libsupc++.a']}]}

@@ -41,15 +41,16 @@ class EvidenceTests(RootCase):
         for witnesses in ([original, original], [original, function(b'\xcc')]):
             self.assertEqual(toolchains.compare_piece([original], {'owned': witnesses})['found'], [])
 
-    def test_local_difference_is_reported_but_only_equality_is_evidence(self):
+    def test_local_difference_fails_a_whole_object(self):
         c = self.kit()
         root = self.root/'rootfs'; (root/'usr/lib').mkdir(parents=True)
-        (self.root/'original').write_bytes(small_elf(b'\xc3\xc3', [('owned',0,1,0), ('other',1,1,0)], kind=2))
+        code=b'\x40'*20+b'\xc3'
+        (self.root/'original').write_bytes(small_elf(code*2, [('owned',0,len(code),0), ('other',len(code),len(code),0)], kind=2))
         piece = root/'usr/lib/owned.o'
         spec = {'original': [{'name': 'fixture', 'pieces': ['usr/lib/owned.o']}]}
-        piece.write_bytes(small_elf(b'\xcc\xc3', [('owned',0,1,0), ('other',1,1,1)]))
+        piece.write_bytes(small_elf(b'\xcc'+code[1:]+code, [('owned',0,len(code),0), ('other',len(code),len(code),1)]))
         reports, passed = toolchains.compiler_owned(root, spec, c)
-        self.assertTrue(passed)
+        self.assertFalse(passed)
         r = reports[0]['pieces']['usr/lib/owned.o']
         self.assertEqual(r['local_different'], ['owned'])
         self.assertEqual(r['different'], [])
@@ -69,12 +70,16 @@ class EvidenceTests(RootCase):
         for name in ('gcc336-i386', 'gcc424-i386'):
             spec = tomllib.loads((PACKAGE_ROOT/'toolchains'/name/'expect.toml').read_text())
             for original in spec['original']:
-                self.assertEqual(set(original.get('optional', {})), {'usr/lib/crtn.o'})
+                optional=set(original.get('optional', {}))
+                self.assertFalse(optional - {'usr/lib/crtn.o','usr/lib/libc_nonshared.a'})
+                if 'usr/lib/crtn.o' in original['pieces']:
+                    self.assertIn('usr/lib/crtn.o', optional)
 
     def test_pie_selects_executable_startup_objects(self):
         c = self.kit()
         root = self.root/'rootfs'; (root/'usr/lib').mkdir(parents=True)
-        blob = bytearray(small_elf(b'\xc3', [('owned',0,1,0)], kind=3))
+        code = b'\x40'*20+b'\xc3'
+        blob = bytearray(small_elf(code, [('owned',0,len(code),0)], kind=3))
         # Append a valid PT_INTERP without moving any section offsets.
         phoff = len(blob); interp = b'/lib/fixture-ld.so\0'
         blob += struct.pack('<8I', 3, phoff+32, 0, 0, len(interp), len(interp), 4, 1)+interp
@@ -83,7 +88,7 @@ class EvidenceTests(RootCase):
         struct.pack_into('<HH', blob, 42, 32, 1)
         (self.root/'original').write_bytes(blob)
         for name in ('crt1.o', 'crtbegin.o', 'crtend.o'):
-            (root/'usr/lib'/name).write_bytes(small_elf(b'\xc3', [('owned',0,1,1)]))
+            (root/'usr/lib'/name).write_bytes(small_elf(code, [('owned',0,len(code),1)]))
         spec = {'original': [{'name': 'fixture', 'pieces': ['usr/lib/crt1.o', 'usr/lib/crtbegin.o', 'usr/lib/crtend.o']}]}
         reports, passed = toolchains.compiler_owned(root, spec, c)
         self.assertTrue(passed)

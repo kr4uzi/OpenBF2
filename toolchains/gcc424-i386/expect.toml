@@ -4,12 +4,16 @@ compiler_version = "gcc-4.2 (GCC) 4.2.4 (Ubuntu 4.2.4-1ubuntu4)"
 comment = "GCC: (GNU) 4.2.4 (Ubuntu 4.2.4-1ubuntu4)"
 assembler_version = "GNU assembler (GNU Binutils for Ubuntu) 2.18.0.20080103"
 
+compiler_owned = { result = "not applicable", reason = "All ia-32 originals were linked by the 3.3.6 driver; none contains code from this compiler's own libraries." }
+
 [[original]]
 name = "bf2-linux-ia32"
-pieces = ["usr/lib/crt1.o", "usr/lib/crti.o", "usr/lib/crtn.o", "usr/lib/libc_nonshared.a", "usr/lib/gcc/i486-linux-gnu/4.2/libgcc.a"]
+pieces = ["usr/lib/crt1.o", "usr/lib/crti.o", "usr/lib/crtn.o", "usr/lib/libc_nonshared.a"]
 optional = { "usr/lib/crtn.o" = "Section tail has no named function contribution." }
+absent = { "usr/lib/gcc/i486-linux-gnu/4.2/crtbeginS.o" = "The original uses startup code from the 3.3.6 driver.", "usr/lib/gcc/i486-linux-gnu/4.2/crtendS.o" = "The original uses startup code from the 3.3.6 driver.", "usr/lib/gcc/i486-linux-gnu/4.2/libgcc.a" = "No non-trivial archive function is linked; undefined dynamic 64-bit helpers are reported separately." }
 
 [[original]]
 name = "dice-py-linux-ia32"
-pieces = ["usr/lib/crti.o", "usr/lib/crtn.o", "usr/lib/libc_nonshared.a", "usr/lib/gcc/i486-linux-gnu/4.2/crtbeginS.o", "usr/lib/gcc/i486-linux-gnu/4.2/crtendS.o", "usr/lib/gcc/i486-linux-gnu/4.2/libgcc.a"]
+pieces = ["usr/lib/crti.o", "usr/lib/crtn.o", "usr/lib/libc_nonshared.a"]
 optional = { "usr/lib/crtn.o" = "Section tail has no named function contribution." }
+absent = { "usr/lib/gcc/i486-linux-gnu/4.2/crtbeginS.o" = "The original uses startup code from the 3.3.6 driver.", "usr/lib/gcc/i486-linux-gnu/4.2/crtendS.o" = "The original uses startup code from the 3.3.6 driver.", "usr/lib/gcc/i486-linux-gnu/4.2/libgcc.a" = "No non-trivial archive function is linked; undefined dynamic 64-bit helpers are reported separately." }

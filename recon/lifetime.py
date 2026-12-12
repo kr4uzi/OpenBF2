@@ -18,6 +18,9 @@ def watch(fd):
 class CommandInterrupted(BaseException):
     """A handled stand-alone command signal; cleanup must unwind normally."""
 
+    def __init__(self, *, repeated=False):
+        self.repeated = repeated
+
 
 @contextmanager
 def command_signals():
@@ -25,9 +28,9 @@ def command_signals():
 
     def stop(signum, frame):
         nonlocal interrupted
-        if not interrupted:
-            interrupted = True
-            raise CommandInterrupted()
+        repeated = interrupted
+        interrupted = True
+        raise CommandInterrupted(repeated=repeated)
 
     previous = {sig: signal.signal(sig, stop) for sig in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP)}
     try:

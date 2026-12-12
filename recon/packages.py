@@ -6,6 +6,7 @@ import io
 import os
 from pathlib import Path, PurePosixPath
 import re
+import stat
 import tarfile
 import urllib.request
 
@@ -196,7 +197,13 @@ def root_path(root, name, *, follow_final=True):
             parts.pop()
             continue
         candidate = root.joinpath(*parts, part)
-        if candidate.is_symlink() and (pending or follow_final):
+        try:
+            mode = os.lstat(candidate).st_mode
+        except FileNotFoundError:
+            mode = None
+        except OSError as error:
+            raise ReconError(f'package: cannot inspect {candidate}: {error}') from error
+        if mode is not None and stat.S_ISLNK(mode) and (pending or follow_final):
             links += 1
             if links > 40:
                 raise ReconError('package: unsafe symlink loop')
@@ -205,7 +212,7 @@ def root_path(root, name, *, follow_final=True):
                 parts = []
             pending = target.split('/') + pending
         else:
-            if pending and candidate.exists() and not candidate.is_dir():
+            if pending and mode is not None and not stat.S_ISDIR(mode):
                 raise ReconError('package: non-directory path component')
             parts.append(part)
     return root.joinpath(*parts)
@@ -214,11 +221,52 @@ def root_path(root, name, *, follow_final=True):
 def validate_symlinks(root):
     """Recheck the complete installed graph after all package members are present."""
     root = Path(root).resolve()
-    for directory, dirs, files in os.walk(root, followlinks=False):
-        for name in dirs + files:
-            path = Path(directory)/name
-            if path.is_symlink():
-                root_path(root, path.relative_to(root))
+    try:
+        for directory, dirs, files in os.walk(root, followlinks=False, onerror=walk_error):
+            for name in dirs + files:
+                path = Path(directory)/name
+                if stat.S_ISLNK(os.lstat(path).st_mode):
+                    root_path(root, path.relative_to(root))
+    except OSError as error:
+        raise ReconError(f'package: cannot validate links: {error}') from error
+
+
+def walk_error(error):
+    raise error
+
+
+def prepare_directories(root, modes):
+    """Keep earlier packages' directories traversable until the final graph check."""
+    def allow(path):
+        value = os.lstat(path)
+        if stat.S_ISDIR(value.st_mode):
+            mode = stat.S_IMODE(value.st_mode)
+            modes.setdefault(path, mode)
+            path.chmod(mode | 0o700)
+    allow(root)
+    for directory, dirs, files in os.walk(root, followlinks=False, onerror=walk_error):
+        for name in dirs:
+            allow(Path(directory)/name)
+
+
+def make_directories(root, path, modes):
+    current = root
+    for part in path.relative_to(root).parts:
+        current = current/part
+        current.mkdir(exist_ok=True)
+        mode = stat.S_IMODE(os.lstat(current).st_mode)
+        modes.setdefault(current, mode)
+        current.chmod(mode | 0o700)
+
+
+def apply_directory_modes(root, modes):
+    try:
+        for path, mode in sorted(modes.items(), key=lambda item: len(item[0].parts), reverse=True):
+            # A package may have replaced a directory alias; never chmod links.
+            if stat.S_ISDIR(os.lstat(path).st_mode):
+                path.chmod(mode)
+    except OSError as error:
+        raise ReconError(f'package: cannot apply directory modes: {error}') from error
 
 
 def replace_entry(path):
@@ -228,7 +276,21 @@ def replace_entry(path):
         path.unlink()
 
 
-def unpack_deb(data, root):
+def unpack_deb(data, root, *, directory_modes=None):
+    own_modes = directory_modes is None
+    modes = {} if own_modes else directory_modes
+    try:
+        root = Path(root).resolve(); root.mkdir(parents=True, exist_ok=True)
+        prepare_directories(root, modes)
+        unpack_members(data, root, modes)
+        if own_modes:
+            validate_symlinks(root)
+            apply_directory_modes(root, modes)
+    except OSError as error:
+        raise ReconError(f'package: cannot unpack: {error}') from error
+
+
+def unpack_members(data, root, modes):
     root = Path(root).resolve(); root.mkdir(parents=True, exist_ok=True)
     members = list(ar_members(data))
     if [blob for name,blob in members if name == 'debian-binary'] != [b'2.0\n']:
@@ -241,7 +303,9 @@ def unpack_deb(data, root):
         for member in archive:
             relative = safe_name(member.name)
             if not relative.parts:
-                if member.isdir(): continue
+                if member.isdir():
+                    modes[root] = member.mode & 0o777
+                    continue
                 raise ReconError('package: empty member path')
             # Resolve parents on disk before mkdir; never follow the last link
             # when replacing a directory entry. Preserve symlink text verbatim.
@@ -259,15 +323,20 @@ def unpack_deb(data, root):
                 continue
             elif not (member.isdir() or member.isfile()):
                 raise ReconError(f'package: unsupported member {member.name}')
-            path.parent.mkdir(parents=True, exist_ok=True)
+            make_directories(root, path.parent, modes)
             if member.isdir():
                 if path.is_symlink(): raise ReconError('package: directory replaces symlink')
+                if path.exists() and not path.is_dir():
+                    raise ReconError('package: directory replaces file')
                 path.mkdir(exist_ok=True)
-                path.chmod(member.mode & 0o777)
+                modes[path] = member.mode & 0o777
+                path.chmod((member.mode & 0o777) | 0o700)
             elif member.issym():
                 replace_entry(path)
                 path.symlink_to(member.linkname)
             else:
+                if path.is_dir() and not path.is_symlink():
+                    raise ReconError('package: file replaces directory')
                 if path.is_symlink(): path.unlink()
                 stream = archive.extractfile(member)
                 with path.open('wb') as output:
@@ -283,6 +352,6 @@ def unpack_deb(data, root):
                 raise ReconError('package: unsafe hard link')
             if path == target:
                 continue
-            path.parent.mkdir(parents=True, exist_ok=True)
+            make_directories(root, path.parent, modes)
             replace_entry(path)
             os.link(target, path)

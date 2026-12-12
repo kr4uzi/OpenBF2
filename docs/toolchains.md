@@ -37,7 +37,9 @@ UID/GID. Podman additionally uses `--userns=keep-id`. The `--work FOLDER` option
 comes before the kit name; relative paths resolve in the checkout. Without it,
 the command uses a fresh folder under `cache/work/`, removed on normal return.
 An explicit folder persists. A folder inside the checkout must be below
-`cache/work/`; neither the checkout itself nor an ancestor is allowed. `.git`,
+`cache/work/`; neither the checkout itself nor an ancestor is allowed. Boundaries
+are checked by device/inode while walking ancestors, including alternate case
+and volume spellings, against the checkout, Git directories and protected caches. `.git`,
 `state/`, `recon.local.toml` and cache files outside the chosen work folder
 remain on the read-only mount. All later compiler invocations use
 `recon.toolchains.run`.
@@ -55,8 +57,15 @@ Live owners' resources and folders without a valid owner name are preserved.
 Both kinds of temporary folders include an owner digest. Cleanup is best effort:
 an unavailable or failing engine produces one note per command and preserves the
 command's outcome; operations requiring containers still report engine failures.
+Failure to remove the command's own container is always reported, even after a
+general cleanup note. Temporary work folders are removed before releasing their
+owner records.
 Stand-alone `toolchain run` and `toolchain prove` handle interrupt, termination
 and hangup signals by unwinding, removing the named container and returning 130.
+A second signal ends a blocked removal wait and still returns 130. Host sources
+are created exclusively with no-follow before the first container run; host
+output reads require a regular file by lstat and a no-follow open relative to a
+held work-directory descriptor.
 Scratch-image builds only copy files; they execute no build steps or original programs.
 
 Setup verifies every package's size (when supplied) and SHA-256, reuses correct
@@ -72,8 +81,11 @@ a changed resolved path is refused. Replacing a directory with either kind of
 link is refused with a package error. A symlink target is also walked before
 the link or its parent is created. Walking above the rootfs or through a link loop is refused;
 absolute symlink targets start at the rootfs root, as inside the container.
-After all packages are unpacked, every symlink is walked again against the
-complete installed tree; any escape or loop refuses the build.
+Directories retain owner read/write/search throughout unpacking and validation;
+package directory modes are applied afterwards. After all packages are unpacked,
+every symlink is walked again against the complete installed tree using lstat;
+any escape, loop or traversal error refuses the build. Entry type conflicts and
+filesystem errors are reported as package errors.
 Absolute and relative symlink text is preserved unchanged, including dangling
 links whose resolved location stays inside. Host filesystem symlink resolution
 is never used for these walks. Thus a package cannot make extraction create,
@@ -132,23 +144,30 @@ about which shared runtime was installed when the originals were linked.
 Each table has `name` (a program
 from `recon.toml`) and a `pieces` list of exact rootfs-relative paths. No basename
 search is performed, so copies under directories such as `usr/lib/xen/` are
-irrelevant. An optional `optional` table maps a claimed path to a nonempty reason
-why absence of comparable named functions is acceptable. It does not excuse a
-global difference, ambiguity, or a piece containing only unequal local candidates.
-For example:
+irrelevant. An `optional` table maps a claimed path to a nonempty reason why no
+non-trivial evidence is acceptable. It cannot excuse unequal non-trivial local
+functions in an object, global differences or ambiguity. An `absent` table maps
+exact rootfs paths to reasons: each claim passes only when no non-trivial
+function from that piece is equal. For `libgcc.a`, the report also lists any
+64-bit helpers imported as undefined symbols in `.dynsym`.
 
 ```toml
 [[original]]
 name = "bf2-linux-ia32"
 pieces = ["usr/lib/crti.o", "usr/lib/crtn.o"]
-optional = { "usr/lib/crtn.o" = "Section tail has no named global function contribution." }
+optional = { "usr/lib/crtn.o" = "Section tail has no named function contribution." }
+absent = { "usr/lib/gcc/i486-linux-gnu/4.2/libgcc.a" = "No linked archive code." }
 ```
 
-The GCC 3.3 kit claims its startup objects for `bf2` and the AI shared object.
-The GCC 4.2 kit claims C-library pieces and `libgcc.a` for `bf2`; its startup
-witness is the Python shared object. `crtn.o` has no named function contribution;
-`crtbegin`/`crtend` startup helper definitions are local and require matching
-evidence. Only `crtn.o` has an explicit optional reason.
+The GCC 3.3 kit claims its startup objects for all three ia-32 originals, with
+`libgcc.a` absent. Shared-object `libc_nonshared.a` claims are optional when only
+trivial functions match. The GCC 4.2 kit retains the system pieces of `bf2` and
+the Python library and claims its `crtbeginS.o`, `crtendS.o` and `libgcc.a` absent.
+Its top-level declaration is
+`compiler_owned = { result = "not applicable", reason = "..." }`: all ia-32
+originals were linked by the 3.3.6 driver. Proof prints **compiler-owned code
+NOT APPLICABLE**, records the reason and still checks every system/absence claim.
+This stage passes when those checks and identity pass.
 Add package-index support in `recon/packages.py` when a new kit needs another
 suite; never loosen exact version/checksum matching.
 
@@ -164,36 +183,35 @@ symbol and relocation reader is shared with `identify`.
 The report records lock, rootfs and original hashes, the image tag, observed and
 expected identity strings, per-piece pass/fail, optional reasons, and counts of
 found, equal, different, local-not-equal, ambiguous and absent functions.
-A local (STB_LOCAL) name is compared only if it occurs exactly once among the
-original's function symbols. Its candidates include every same-named function
-in the piece, regardless of binding or visibility. Equality is evidence; a
-**local, not equal** result is reported but does not fail a piece that has other
-equal evidence. Repeated local names in the original remain excluded.
-Global names retain their global-candidate comparison and ambiguous-original
-checks. Any equal member counts: this establishes that the piece contains the
-code, without identifying which member the linker took. Only the listed i386
-relocation fields are masked on both sides; unknown relocation types fail
-comparison.
+A function with fewer than 16 bytes after relocation masks and trailing padding
+are excluded is **trivial**; every register form of `8b 1c 24 c3` is trivial
+regardless of name. Equal trivial functions are listed as **equal, trivial** and
+never count as evidence. Objects are linked whole: every non-trivial function
+must be found equal, including local helpers. Archives need a non-trivial equal
+function and no global difference or ambiguity; unequal local candidates remain
+listed. Local names require a unique original function definition. Only the
+listed i386 relocation fields are masked; unknown types fail comparison.
 
 For a sizeless original symbol, the next symbol or section end bounds its
 inferred extent. Comparison uses the installed piece's contribution length and
 requires the rest of the original extent to consist entirely of these padding
 encodings: `90`, `89 f6`, `8d bf 00 00 00 00`, `8d 76 00`, `8d 74 26 00`,
 `8d b6 00 00 00 00`,
-`8d b4 26 00 00 00 00`, `8d bc 27 00 00 00 00`, `66 90`, or zero bytes.
+`8d b4 26 00 00 00 00`, `8d bc 27 00 00 00 00`, `66 90`, `0f 1f`
+no-operation forms, `eb xx` followed by exactly `xx` bytes of `90`, or zero bytes.
 Zero bytes are accepted only as an entirely zero remainder, including a zero
 suffix after recognized padding; a zero run between other instructions is
 refused. These matches are listed as **equal (padded)**. Sized functions still
 require identical lengths. The `_init` / `_fini` contributions from relocatable `.init`
-/ `.fini` sections retain their bounded prefix comparison and fragment labels.
+/ `.fini` sections retain their bounded prefix comparison and fragment labels;
+prefix fragments alone are not evidence.
 ET_DYN originals with an interpreter and a nonzero entry point are executables
 (position independent). Shared libraries omit `crt1.o` and select `crtbeginS.o` /
 `crtendS.o` in the claimed directory; executables select the ordinary forms.
 
-Every claimed piece must have at least one equal function and no global difference
-or ambiguity. A piece with no found function fails unless it has an explicit
-optional reason. Zero found functions across all pieces always fails. Absent
-functions never count as equal. Unresolved C++ linkage also fails.
+Each original needs non-trivial evidence across its presence claims; absence-only
+claims can pass without it. Optional claims never turn trivial equality into
+evidence. Unresolved C++ linkage also fails.
 
 A `DT_NEEDED` C++ runtime establishes dynamic linkage, recorded in the report.
 In that case `libstdc++.a` and `libsupc++.a` are omitted from comparisons: matching
@@ -205,7 +223,8 @@ C image reports no C++ runtime detected.
 
 `toolchains/<name>/proof.md` is a measured, generated file to review and commit.
 A normal completed proof prints `<name>: identity PASS; compiler-owned code PASS`
-and returns 0; measured differences produce a FAIL report and exit 1. Missing
+and returns 0 (or prints NOT APPLICABLE with passing system checks for a kit
+with that declaration); measured differences produce a FAIL report and exit 1. Missing
 inputs or invalid setup return 2. No placeholder proof is supplied: reports must
 come from real measurements. Passing these two proofs does not satisfy proofs
 3 and 4 (known-source calibration and DICE code probes) in `PLAN.md`.

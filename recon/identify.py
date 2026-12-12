@@ -90,10 +90,10 @@ class ELFFile:
     def section_name(self, section):
         return Reader(self.names).string(section[0]) if self.names else ''
 
-    def symbols(self):
+    def symbols(self, *, dynamic=False):
         r, bits, sections = self.reader, self.bits, self.sections
-        tables = [(i,s) for i,s in enumerate(sections) if s[1] == 2]
-        if not tables:
+        tables = [(i,s) for i,s in enumerate(sections) if s[1] == (11 if dynamic else 2)]
+        if not tables and not dynamic:
             tables = [(i,s) for i,s in enumerate(sections) if s[1] == 11]
         symbols = []
         for table_index,s in tables:

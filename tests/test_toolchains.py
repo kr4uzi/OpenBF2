@@ -141,7 +141,8 @@ class CodeProofTests(RootCase):
 class ToolchainTests(RootCase):
     def kit(self):
         source=self.root/'toolchains/fixture';source.mkdir(parents=True)
-        blob=object_elf();self.probe=self.root/'probe-fixture.o';self.probe.write_bytes(blob)
+        code=b'\x90\x11\x22\x33\x44'+b'\x40'*16+b'\xc3'
+        blob=object_elf(code);self.probe=self.root/'probe-fixture.o';self.probe.write_bytes(blob)
         package=deb({'usr/lib/crt1.o':blob,'usr/lib/libstdc++.a':archive([('runtime.o',blob)]),'bin/busybox':b'fixture'})
         sha=hashlib.sha256(package).hexdigest()
         downloads=self.root/'cache/downloads';downloads.mkdir(parents=True);(downloads/(sha+'.deb')).write_bytes(package)
@@ -155,7 +156,7 @@ assembler_version="Fixture assembler"
 name="fixture"
 pieces=["usr/lib/crt1.o", "usr/lib/libstdc++.a"]
 ''')
-        (self.root/'original').write_bytes(object_elf(b'\x90\xaa\xbb\xcc\xdd\xc3',linked=True,relocation=False))
+        (self.root/'original').write_bytes(object_elf(b'\x90\xaa\xbb\xcc\xdd'+b'\x40'*16+b'\xc3',linked=True,relocation=False))
         script=self.root/'fake-engine'
         script.write_text('#!'+__import__('sys').executable+'\n'+f'''
 import json, pathlib, shutil, sys
