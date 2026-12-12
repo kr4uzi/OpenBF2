@@ -7,16 +7,17 @@ assembler_version = "GNU assembler (GNU Binutils for Ubuntu) 2.18.0.20080103"
 [[original]]
 name = "bf2-linux-ia32"
 pieces = ["usr/lib/crt1.o", "usr/lib/crti.o", "usr/lib/crtn.o", "usr/lib/libc_nonshared.a", "usr/lib/gcc-lib/i486-linux-gnu/3.3.6/crtbegin.o", "usr/lib/gcc-lib/i486-linux-gnu/3.3.6/crtend.o"]
-optional = { "usr/lib/crtn.o" = "Section tail has no named function contribution." }
+optional = { "usr/lib/crti.o" = "Only prefix fragments of _init / _fini.", "usr/lib/crtn.o" = "Section tail has no named function contribution." }
 absent = { "usr/lib/gcc-lib/i486-linux-gnu/3.3.6/libgcc.a" = "No non-trivial archive function is linked; undefined dynamic 64-bit helpers are reported separately." }
 
 [[original]]
 name = "aidll-linux-ia32"
 pieces = ["usr/lib/crti.o", "usr/lib/crtn.o", "usr/lib/libc_nonshared.a", "usr/lib/gcc-lib/i486-linux-gnu/3.3.6/crtbeginS.o", "usr/lib/gcc-lib/i486-linux-gnu/3.3.6/crtendS.o"]
-optional = { "usr/lib/crtn.o" = "Section tail has no named function contribution.", "usr/lib/libc_nonshared.a" = "Trivial named equality cannot establish linked archive code in a shared object." }
+optional = { "usr/lib/crti.o" = "Only prefix fragments of _init / _fini.", "usr/lib/crtn.o" = "Section tail has no named function contribution.", "usr/lib/libc_nonshared.a" = "Trivial named equality cannot establish linked archive code in a shared object." }
 absent = { "usr/lib/gcc-lib/i486-linux-gnu/3.3.6/libgcc.a" = "No non-trivial archive function is linked; undefined dynamic 64-bit helpers are reported separately." }
 
 [[original]]
 name = "dice-py-linux-ia32"
-pieces = ["usr/lib/gcc-lib/i486-linux-gnu/3.3.6/crtbeginS.o", "usr/lib/gcc-lib/i486-linux-gnu/3.3.6/crtendS.o"]
+pieces = ["usr/lib/crti.o", "usr/lib/gcc-lib/i486-linux-gnu/3.3.6/crtbeginS.o", "usr/lib/gcc-lib/i486-linux-gnu/3.3.6/crtendS.o"]
+optional = { "usr/lib/crti.o" = "Only prefix fragments of _init / _fini." }
 absent = { "usr/lib/gcc-lib/i486-linux-gnu/3.3.6/libgcc.a" = "No non-trivial archive function is linked; undefined dynamic 64-bit helpers are reported separately." }

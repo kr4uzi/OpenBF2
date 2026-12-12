@@ -352,9 +352,11 @@ class CompilerEvidenceReviewTests(RootCase):
         reports, passed = toolchains.compiler_owned(root, spec, c)
         self.assertFalse(passed)
         spec['original'][0]['optional'] = {'usr/lib/empty.o':'No linked definition is expected.'}
+        spec['compiler_owned'] = {'result':'not applicable', 'reason':'Only system pieces are checked.'}
         reports, passed = toolchains.compiler_owned(root, spec, c)
         self.assertTrue(passed)
         spec['original'][0]['pieces'] = ['usr/lib/empty.o']
+        del spec['compiler_owned']
         self.assertFalse(toolchains.compiler_owned(root,spec,c)[1])
 
     def test_shared_original_uses_s_objects_and_no_crt1(self):
@@ -362,6 +364,7 @@ class CompilerEvidenceReviewTests(RootCase):
         for name in ('crtbeginS.o','crtendS.o'):
             (root/'usr/lib'/name).write_bytes(small_elf(b'\x40'*20+b'\xc3', [('owned',0,21,1)]))
         spec = {'original':[{'name':'fixture', 'pieces':['usr/lib/crt1.o','usr/lib/crtbegin.o','usr/lib/crtend.o']}]}
+        spec['compiler_owned'] = {'result':'not applicable', 'reason':'Only system pieces are checked.'}
         reports, passed = toolchains.compiler_owned(root,spec,c)
         self.assertTrue(passed)
         self.assertEqual(set(reports[0]['pieces']), {'usr/lib/crtbeginS.o','usr/lib/crtendS.o'})
@@ -391,6 +394,7 @@ class CompilerEvidenceReviewTests(RootCase):
         for name in ('libstdc++.a','libsupc++.a'):
             (root/'usr/lib'/name).write_bytes(archive([('inline.o',small_elf(b'\xcc',[('_Z6inlinev',0,1,1)]))]))
         spec = {'original':[{'name':'fixture','pieces':['usr/lib/good.o','usr/lib/libstdc++.a','usr/lib/libsupc++.a']}]}
+        spec['compiler_owned'] = {'result':'not applicable', 'reason':'Only system pieces are checked.'}
         reports, passed = toolchains.compiler_owned(root,spec,c)
         self.assertTrue(passed)
         self.assertEqual(reports[0]['cpp_linkage'],'dynamic')

@@ -143,7 +143,7 @@ class ToolchainTests(RootCase):
         source=self.root/'toolchains/fixture';source.mkdir(parents=True)
         code=b'\x90\x11\x22\x33\x44'+b'\x40'*16+b'\xc3'
         blob=object_elf(code);self.probe=self.root/'probe-fixture.o';self.probe.write_bytes(blob)
-        package=deb({'usr/lib/crt1.o':blob,'usr/lib/libstdc++.a':archive([('runtime.o',blob)]),'bin/busybox':b'fixture'})
+        package=deb({'usr/lib/crt1.o':blob,'usr/lib/gcc/fixture/libstdc++.a':archive([('runtime.o',blob)]),'bin/busybox':b'fixture'})
         sha=hashlib.sha256(package).hexdigest()
         downloads=self.root/'cache/downloads';downloads.mkdir(parents=True);(downloads/(sha+'.deb')).write_bytes(package)
         (source/'lock').write_text(f'{sha} {len(package)} https://example.invalid/fixture.deb fixture 1 hardy main\n')
@@ -154,7 +154,7 @@ comment="Fixture stamp"
 assembler_version="Fixture assembler"
 [[original]]
 name="fixture"
-pieces=["usr/lib/crt1.o", "usr/lib/libstdc++.a"]
+pieces=["usr/lib/crt1.o", "usr/lib/gcc/fixture/libstdc++.a"]
 ''')
         (self.root/'original').write_bytes(object_elf(b'\x90\xaa\xbb\xcc\xdd'+b'\x40'*16+b'\xc3',linked=True,relocation=False))
         script=self.root/'fake-engine'

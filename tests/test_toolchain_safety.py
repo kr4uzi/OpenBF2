@@ -36,10 +36,11 @@ def function(code=BODY, name='owned', binding=1, **extra):
 class ProofTests(RootCase):
     def fixture(self, functions, originals=None, archive_piece=False, **claim):
         c = test_toolchains.ToolchainTests.kit(self)
-        root = self.root/'rootfs'; (root/'usr/lib').mkdir(parents=True)
-        piece = 'usr/lib/owned.a' if archive_piece else 'usr/lib/owned.o'
+        root = self.root/'rootfs'; (root/'usr/lib/gcc/fixture').mkdir(parents=True)
+        piece = 'usr/lib/gcc/fixture/owned.a' if archive_piece else 'usr/lib/gcc/fixture/owned.o'
         (root/piece).write_bytes(b'!<arch>\n' if archive_piece else b'\x7fELF')
-        spec = {'original': [dict(name='fixture', pieces=[piece], **claim)]}
+        spec = {'original': [dict(name='fixture', pieces=[] if claim.get('absent') else [piece], **claim)]}
+        if claim.get('absent'): spec['compiler_owned'] = {'result':'not applicable', 'reason':'No linked compiler code.'}
         originals = functions if originals is None else originals
         with patch('recon.toolchains.piece_functions', return_value=functions), \
              patch.object(ELFFile, 'functions', return_value=originals):
@@ -80,15 +81,16 @@ class ProofTests(RootCase):
     def test_prefix_is_not_standalone_evidence(self):
         r, passed = self.fixture([function(fragment=True)])
         self.assertFalse(passed)
+        self.assertFalse(r['passed'])
         self.assertEqual(r['fragments'], ['owned'])
 
     def test_absent_claim_ignores_trivial_matches(self):
-        r, passed = self.fixture([function(b'\xc3')], absent={'usr/lib/owned.o': 'No linked code.'})
+        r, passed = self.fixture([function(b'\xc3')], absent={'usr/lib/gcc/fixture/owned.o': 'No linked code.'})
         self.assertTrue(passed)
         self.assertEqual(r['absence_reason'], 'No linked code.')
 
     def test_absent_claim_rejects_nontrivial_equality(self):
-        r, passed = self.fixture([function()], absent={'usr/lib/owned.o': 'No linked code.'})
+        r, passed = self.fixture([function()], absent={'usr/lib/gcc/fixture/owned.o': 'No linked code.'})
         self.assertFalse(passed)
 
     def test_archive_global_difference_fails_despite_other_evidence(self):
@@ -100,7 +102,7 @@ class ProofTests(RootCase):
     def test_optional_archive_with_only_trivial_matches(self):
         r, passed = self.fixture([function(), function(b'\xc3', name='small')],
                                 [function(b'\xc3', name='small')], True,
-                                optional={'usr/lib/owned.a': 'Only trivial equality is expected.'})
+                                optional={'usr/lib/gcc/fixture/owned.a': 'Only trivial equality is expected.'})
         self.assertTrue(r['passed'])
         # No claim in this original establishes ownership yet.
         self.assertFalse(passed)
@@ -133,7 +135,7 @@ class ProofTests(RootCase):
             for original in spec['original']:
                 self.assertTrue(any(p.endswith('/libgcc.a') for p in original['absent']))
                 if kit == 'gcc424-i386':
-                    self.assertTrue(any(p.endswith('/crtbeginS.o') for p in original['absent']))
+                    self.assertTrue(any(p.endswith('/'+('crtbegin.o' if original['name'] == 'bf2-linux-ia32' else 'crtbeginS.o')) for p in original['absent']))
 
     def test_jump_fill_and_multibyte_nops(self):
         for tail in (b'\xeb\x04'+b'\x90'*4, b'\x0f\x1f\x00', b'\x0f\x1f\x40\x00',
@@ -146,7 +148,7 @@ class ProofTests(RootCase):
     def test_not_applicable_still_checks_system_pieces(self):
         c = test_toolchains.ToolchainTests.kit(self); toolchains.setup(c, 'fixture')
         p = self.root/'toolchains/fixture/expect.toml'
-        p.write_text('compiler_owned = { result="not applicable", reason="No compiler runtime code is linked." }\n'+p.read_text())
+        p.write_text('compiler_owned = { result="not applicable", reason="No compiler runtime code is linked." }\n'+p.read_text().replace(', "usr/lib/gcc/fixture/libstdc++.a"', ''))
         result = self.cli('toolchain', 'prove', 'fixture')
         self.assertEqual(result.returncode, 0, result.stdout+result.stderr)
         self.assertIn('compiler-owned code NOT APPLICABLE', result.stdout)

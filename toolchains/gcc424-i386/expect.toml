@@ -9,11 +9,11 @@ compiler_owned = { result = "not applicable", reason = "All ia-32 originals were
 [[original]]
 name = "bf2-linux-ia32"
 pieces = ["usr/lib/crt1.o", "usr/lib/crti.o", "usr/lib/crtn.o", "usr/lib/libc_nonshared.a"]
-optional = { "usr/lib/crtn.o" = "Section tail has no named function contribution." }
-absent = { "usr/lib/gcc/i486-linux-gnu/4.2/crtbeginS.o" = "The original uses startup code from the 3.3.6 driver.", "usr/lib/gcc/i486-linux-gnu/4.2/crtendS.o" = "The original uses startup code from the 3.3.6 driver.", "usr/lib/gcc/i486-linux-gnu/4.2/libgcc.a" = "No non-trivial archive function is linked; undefined dynamic 64-bit helpers are reported separately." }
+optional = { "usr/lib/crti.o" = "Only prefix fragments of _init / _fini.", "usr/lib/crtn.o" = "Section tail has no named function contribution." }
+absent = { "usr/lib/gcc/i486-linux-gnu/4.2/crtbegin.o" = "The original uses startup code from the 3.3.6 driver.", "usr/lib/gcc/i486-linux-gnu/4.2/crtend.o" = "The original uses startup code from the 3.3.6 driver.", "usr/lib/gcc/i486-linux-gnu/4.2/libgcc.a" = "No non-trivial archive function is linked; undefined dynamic 64-bit helpers are reported separately." }
 
 [[original]]
 name = "dice-py-linux-ia32"
 pieces = ["usr/lib/crti.o", "usr/lib/crtn.o", "usr/lib/libc_nonshared.a"]
-optional = { "usr/lib/crtn.o" = "Section tail has no named function contribution." }
+optional = { "usr/lib/crti.o" = "Only prefix fragments of _init / _fini.", "usr/lib/crtn.o" = "Section tail has no named function contribution." }
 absent = { "usr/lib/gcc/i486-linux-gnu/4.2/crtbeginS.o" = "The original uses startup code from the 3.3.6 driver.", "usr/lib/gcc/i486-linux-gnu/4.2/crtendS.o" = "The original uses startup code from the 3.3.6 driver.", "usr/lib/gcc/i486-linux-gnu/4.2/libgcc.a" = "No non-trivial archive function is linked; undefined dynamic 64-bit helpers are reported separately." }

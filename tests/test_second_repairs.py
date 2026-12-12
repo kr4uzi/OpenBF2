@@ -71,7 +71,7 @@ class EvidenceTests(RootCase):
             spec = tomllib.loads((PACKAGE_ROOT/'toolchains'/name/'expect.toml').read_text())
             for original in spec['original']:
                 optional=set(original.get('optional', {}))
-                self.assertFalse(optional - {'usr/lib/crtn.o','usr/lib/libc_nonshared.a'})
+                self.assertFalse(optional - {'usr/lib/crti.o','usr/lib/crtn.o','usr/lib/libc_nonshared.a'})
                 if 'usr/lib/crtn.o' in original['pieces']:
                     self.assertIn('usr/lib/crtn.o', optional)
 
@@ -90,6 +90,7 @@ class EvidenceTests(RootCase):
         for name in ('crt1.o', 'crtbegin.o', 'crtend.o'):
             (root/'usr/lib'/name).write_bytes(small_elf(code, [('owned',0,len(code),1)]))
         spec = {'original': [{'name': 'fixture', 'pieces': ['usr/lib/crt1.o', 'usr/lib/crtbegin.o', 'usr/lib/crtend.o']}]}
+        spec['compiler_owned'] = {'result':'not applicable', 'reason':'Only system selection is checked.'}
         reports, passed = toolchains.compiler_owned(root, spec, c)
         self.assertTrue(passed)
         self.assertEqual(set(reports[0]['pieces']), set(spec['original'][0]['pieces']))

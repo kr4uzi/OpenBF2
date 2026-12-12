@@ -44,6 +44,12 @@ and volume spellings, against the checkout, Git directories and protected caches
 remain on the read-only mount. All later compiler invocations use
 `recon.toolchains.run`.
 
+The identity check and the later container mount both use the work-folder path.
+A container running at the same time with an ancestor of an explicitly given
+work folder mounted writable could swap that folder between the check and the
+mount. A single proof cannot do this: its own temporary folder's parent is
+read-only to containers.
+
 Each runtime container has a name of the form
 `recon-<checkout digest>-<owner digest>-<unique suffix>`. A kernel lock records
 its owner's lifetime, preventing PID reuse from reviving an owner. Normal
@@ -65,7 +71,10 @@ and hangup signals by unwinding, removing the named container and returning 130.
 A second signal ends a blocked removal wait and still returns 130. Host sources
 are created exclusively with no-follow before the first container run; host
 output reads require a regular file by lstat and a no-follow open relative to a
-held work-directory descriptor.
+held work-directory descriptor. Outputs above 64 MiB are refused using fstat on
+the opened descriptor before reading. Proof reports are written before temporary
+folder removal; cleanup and owner-release errors are noted without replacing the
+command outcome.
 Scratch-image builds only copy files; they execute no build steps or original programs.
 
 Setup verifies every package's size (when supplied) and SHA-256, reuses correct
@@ -82,7 +91,10 @@ link is refused with a package error. A symlink target is also walked before
 the link or its parent is created. Walking above the rootfs or through a link loop is refused;
 absolute symlink targets start at the rootfs root, as inside the container.
 Directories retain owner read/write/search throughout unpacking and validation;
-package directory modes are applied afterwards. After all packages are unpacked,
+package directory modes are applied afterwards. A `./` directory member cannot
+change the rootfs top folder's mode. Rootfs hashing refuses any folder it cannot
+list. Setup retains the previous rootfs until the replacement rename succeeds
+and restores it if that rename fails. After all packages are unpacked,
 every symlink is walked again against the complete installed tree using lstat;
 any escape, loop or traversal error refuses the build. Entry type conflicts and
 filesystem errors are reported as package errors.
@@ -148,7 +160,9 @@ irrelevant. An `optional` table maps a claimed path to a nonempty reason why no
 non-trivial evidence is acceptable. It cannot excuse unequal non-trivial local
 functions in an object, global differences or ambiguity. An `absent` table maps
 exact rootfs paths to reasons: each claim passes only when no non-trivial
-function from that piece is equal. For `libgcc.a`, the report also lists any
+function from that piece is equal and no name is ambiguous in the original.
+Absence is judged by symbol name. A path cannot be claimed both present and
+absent, or optional and absent. For `libgcc.a`, the report also lists any
 64-bit helpers imported as undefined symbols in `.dynsym`.
 
 ```toml
@@ -162,12 +176,16 @@ absent = { "usr/lib/gcc/i486-linux-gnu/4.2/libgcc.a" = "No linked archive code."
 The GCC 3.3 kit claims its startup objects for all three ia-32 originals, with
 `libgcc.a` absent. Shared-object `libc_nonshared.a` claims are optional when only
 trivial functions match. The GCC 4.2 kit retains the system pieces of `bf2` and
-the Python library and claims its `crtbeginS.o`, `crtendS.o` and `libgcc.a` absent.
-Its top-level declaration is
+the Python library and claims its executable `crtbegin.o` / `crtend.o` variants
+absent for `bf2`, its shared `crtbeginS.o` / `crtendS.o` variants absent for the
+Python library, and `libgcc.a` absent for both. All five claims allow `crti.o`
+without evidence because it contributes only `_init` / `_fini` prefix fragments.
+The GCC 4.2 kit's top-level declaration is
 `compiler_owned = { result = "not applicable", reason = "..." }`: all ia-32
 originals were linked by the 3.3.6 driver. Proof prints **compiler-owned code
 NOT APPLICABLE**, records the reason and still checks every system/absence claim.
-This stage passes when those checks and identity pass.
+This stage passes when those checks and identity pass. Such a declaration
+refuses any presence claim under `usr/lib/gcc-lib/` or `usr/lib/gcc/`.
 Add package-index support in `recon/packages.py` when a new kit needs another
 suite; never loosen exact version/checksum matching.
 
@@ -182,10 +200,13 @@ symbol and relocation reader is shared with `identify`.
 
 The report records lock, rootfs and original hashes, the image tag, observed and
 expected identity strings, per-piece pass/fail, optional reasons, and counts of
-found, equal, different, local-not-equal, ambiguous and absent functions.
-A function with fewer than 16 bytes after relocation masks and trailing padding
-are excluded is **trivial**; every register form of `8b 1c 24 c3` is trivial
-regardless of name. Equal trivial functions are listed as **equal, trivial** and
+found, equal, different, local-not-equal, ambiguous and absent functions, with
+evidence names listed per piece. Optional reasons are printed only when a piece
+passes without evidence.
+A function with fewer than 16 bytes after relocation masks from either side and
+recognized padding (including alignment inside a function) are excluded is
+**trivial**. This rule covers every register form of `8b 1c 24 c3` regardless of
+name. Equal trivial functions are listed as **equal, trivial** and
 never count as evidence. Objects are linked whole: every non-trivial function
 must be found equal, including local helpers. Archives need a non-trivial equal
 function and no global difference or ambiguity; unequal local candidates remain
@@ -209,9 +230,11 @@ ET_DYN originals with an interpreter and a nonzero entry point are executables
 (position independent). Shared libraries omit `crt1.o` and select `crtbeginS.o` /
 `crtendS.o` in the claimed directory; executables select the ordinary forms.
 
-Each original needs non-trivial evidence across its presence claims; absence-only
-claims can pass without it. Optional claims never turn trivial equality into
-evidence. Unresolved C++ linkage also fails.
+Without the not-applicable declaration, every original needs evidence from at
+least one presence claim under `usr/lib/gcc-lib/` or `usr/lib/gcc/`. System
+library evidence alone and absence-only claims cannot establish compiler
+ownership. Absence-only claims are accepted only under the declaration. Optional claims
+never turn trivial equality into evidence. Unresolved C++ linkage also fails.
 
 A `DT_NEEDED` C++ runtime establishes dynamic linkage, recorded in the report.
 In that case `libstdc++.a` and `libsupc++.a` are omitted from comparisons: matching

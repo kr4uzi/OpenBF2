@@ -304,7 +304,8 @@ def unpack_members(data, root, modes):
             relative = safe_name(member.name)
             if not relative.parts:
                 if member.isdir():
-                    modes[root] = member.mode & 0o777
+                    # The extraction boundary belongs to the caller. A package
+                    # root member must never restrict or otherwise change it.
                     continue
                 raise ReconError('package: empty member path')
             # Resolve parents on disk before mkdir; never follow the last link

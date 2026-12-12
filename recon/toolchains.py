@@ -126,17 +126,29 @@ def image_exists(config, name):
 
 def root_hash(root):
     h = hashlib.sha256()
-    for p in sorted(root.rglob('*')):
-        relative = p.relative_to(root).as_posix()
-        if p.is_symlink():
-            value = ['link', relative, os.readlink(p)]
-        elif p.is_file():
-            value = ['file', relative, p.stat().st_mode & 0o777, file_hash(p)]
-        elif p.is_dir():
-            value = ['dir', relative, p.stat().st_mode & 0o777]
-        else:
-            raise ReconError(f'toolchain: unexpected rootfs entry {relative}')
-        h.update((json.dumps(value)+'\n').encode())
+    try:
+        paths, pending = [], [root]
+        while pending:
+            with os.scandir(pending.pop()) as entries:
+                for entry in entries:
+                    p = Path(entry.path)
+                    mode = p.lstat().st_mode
+                    paths.append((p, mode))
+                    if stat.S_ISDIR(mode):
+                        pending.append(p)
+        for p, mode in sorted(paths):
+            relative = p.relative_to(root).as_posix()
+            if stat.S_ISLNK(mode):
+                value = ['link', relative, os.readlink(p)]
+            elif stat.S_ISREG(mode):
+                value = ['file', relative, mode & 0o777, file_hash(p)]
+            elif stat.S_ISDIR(mode):
+                value = ['dir', relative, mode & 0o777]
+            else:
+                raise ReconError(f'toolchain: unexpected rootfs entry {relative}')
+            h.update((json.dumps(value)+'\n').encode())
+    except OSError as error:
+        raise ReconError(f'toolchain: cannot hash rootfs: {error}') from error
     return h.hexdigest()
 
 
@@ -190,8 +202,23 @@ def setup_one(config, name, *, resolve_pending=False):
             if result.returncode:
                 raise ReconError(f'{name}: container build exited {result.returncode}')
             sha = root_hash(newroot)
-            if root.exists(): shutil.rmtree(root)
-            newroot.rename(root)
+            # Keep the previous tree until installation succeeds, and restore it
+            # if the final rename fails. Both paths are on the same filesystem.
+            previous = cache/('previous-rootfs-'+uuid.uuid4().hex)
+            try:
+                if root.exists():
+                    root.rename(previous)
+                try:
+                    newroot.rename(root)
+                except OSError:
+                    if previous.exists():
+                        previous.rename(root)
+                    raise
+            except OSError as error:
+                detail = f'; previous rootfs preserved at {previous}' if previous.exists() else ''
+                raise ReconError(f'{name}: cannot install rootfs: {error}{detail}') from error
+            if previous.exists():
+                shutil.rmtree(previous)
             atomic_json(marker, {'lock': pin, 'rootfs': sha})
         state.stage_end(stage, detail=image_tag(config, name))
         print(f'{name}: built {image_tag(config, name)}')
@@ -230,6 +257,8 @@ def file_identity(path):
         value = path.stat()
     except FileNotFoundError:
         return None
+    except OSError as error:
+        raise ReconError(f'toolchain: cannot inspect work path {path}: {error}') from error
     return value.st_dev, value.st_ino
 
 
@@ -304,7 +333,10 @@ def run(config, name, command, *, work=None, capture=False):
                     except Exception as error:
                         cleanup_note(config, error, required=True)
             finally:
-                owner.close()
+                try:
+                    owner.close()
+                except Exception as error:
+                    cleanup_note(config, error, required=True)
 
 
 PADDING = (b'\x90', b'\x8d\x76\x00', b'\x8d\x74\x26\x00', b'\x8d\xb6\x00\x00\x00\x00',
@@ -351,19 +383,27 @@ def padding_only(code):
 
 def trivial_function(function, masks=None):
     code = function['code']
-    # Name-independent i386 load-from-stack/return thunk, with any destination register.
-    if len(code) >= 4 and code[0] == 0x8b and code[1] & 0xc7 == 4 and code[2:4] == b'\x24\xc3':
-        if len(code) == 4 or padding_only(code[4:]):
-            return True
-    # Remove only a recognized suffix; internal zero/padding-looking bytes may
-    # be operands. Sized symbols ordinarily already exclude alignment fill.
-    stop = len(code)
-    for cursor in range(len(code)):
-        if (code[cursor] == 0 or padding_instruction(code, cursor)) and padding_only(code[cursor:]):
-            stop = cursor
-            break
     masks = function['masks'] if masks is None else masks
-    return sum(i not in masks for i in range(stop)) < 16
+    # Recognized alignment instructions contribute no evidence, including fill
+    # between basic blocks. An entirely zero remainder is also padding.
+    cursor = meaningful = 0
+    stop = len(code.rstrip(b'\0'))
+    while cursor < stop:
+        length = padding_instruction(code, cursor)
+        if length:
+            cursor += length
+        else:
+            meaningful += cursor not in masks
+            cursor += 1
+    return meaningful < 16
+
+
+def trivial_in_original(function, originals):
+    definitions = originals.get(function['name'], [])
+    witnesses = [w for w in definitions if w['binding'] != 0] or definitions
+    if not witnesses:
+        return trivial_function(function)
+    return all(trivial_function(function, function['masks'] | w['masks']) for w in witnesses)
 
 
 def masked_equal(left, right):
@@ -421,7 +461,7 @@ def compare_piece(functions, originals):
             matches = [c for c in candidates if masked_equal(c, witnesses[0])]
             if matches:
                 equal.append(name)
-                substantial = [c for c in matches if not trivial_function(c, c['masks'] | witnesses[0]['masks'])]
+                substantial = [c for c in matches if not trivial_in_original(c, originals)]
                 if not substantial:
                     trivial.append(name)
                 if any(not c.get('fragment') for c in substantial):
@@ -437,7 +477,19 @@ def compare_piece(functions, originals):
     return dict(found=found, equal=equal, different=different, ambiguous=ambiguous, inferred=inferred,
                 fragments=fragments, padded=padded, local_different=local_different,
                 trivial=trivial, evidence=evidence,
+                nontrivial_missing=sorted({f['name'] for f in functions
+                    if not trivial_in_original(f, originals)
+                    and not equal_in_original(f, originals)}),
                 absent=sorted(set(by_name)-set(found)))
+
+
+def equal_in_original(function, originals):
+    definitions = originals.get(function['name'], [])
+    witnesses = [w for w in definitions if w['binding'] != 0]
+    if witnesses and function['binding'] == 0:
+        return False
+    witnesses = witnesses or definitions
+    return len(witnesses) == 1 and masked_equal(function, witnesses[0])
 
 
 def selected_pieces(spec, shared):
@@ -454,7 +506,8 @@ def selected_pieces(spec, shared):
         raise ReconError('proof: optional piece is not claimed')
     if set(optional) & set(absent):
         raise ReconError('proof: piece cannot be optional and absent')
-    # Absent paths can be listed in pieces too; they retain their exact path.
+    if set(claimed) & set(absent):
+        raise ReconError('proof: piece cannot be present and absent')
     for piece in dict.fromkeys([*claimed, *absent]):
         path = safe_name(piece)
         if len(path.parts) < 2:
@@ -475,12 +528,33 @@ def imported_helpers(image):
                for operation in ('div', 'mod', 'divmod', 'mul')}
     helpers.update(('__ashldi3', '__ashrdi3', '__lshrdi3', '__ucmpdi2', '__cmpdi2',
                     '__floatdidf', '__floatdisf', '__floatundidf', '__floatundisf',
-                    '__fixdfdi', '__fixsfdi', '__fixunsdfdi', '__fixunssfdi'))
+                    '__fixdfdi', '__fixsfdi', '__fixunsdfdi', '__fixunssfdi',
+                    '__negdi2', '__floatdixf', '__floatundixf', '__fixxfdi', '__fixunsxfdi',
+                    '__absvdi2', '__addvdi3', '__subvdi3', '__mulvdi3', '__negvdi2',
+                    '__ffsdi2', '__clzdi2', '__ctzdi2', '__popcountdi2', '__paritydi2'))
     return sorted({s['name'] for s in image.symbols(dynamic=True)
                    if s['section'] == 0 and s['binding'] in (1,2) and s['name'] in helpers})
 
 
+def compiler_library(piece):
+    return piece.startswith(('usr/lib/gcc-lib/', 'usr/lib/gcc/'))
+
+
+def owned_declaration(expectations):
+    declaration = expectations.get('compiler_owned')
+    if declaration is not None and (not isinstance(declaration, dict) or
+            declaration.get('result') != 'not applicable' or
+            not isinstance(declaration.get('reason'), str) or not declaration['reason'].strip()):
+        raise ReconError('proof: compiler_owned requires result="not applicable" and a reason')
+    for spec in expectations['original']:
+        selected_pieces(spec, False)
+        if declaration and any(compiler_library(Path(p).as_posix()) for p in spec.get('pieces', [])):
+            raise ReconError('proof: compiler library presence contradicts not applicable declaration')
+    return declaration
+
+
 def compiler_owned(root, expectations, config):
+    declaration = owned_declaration(expectations)
     pieces = {}
     reports = []
     passed = True
@@ -511,23 +585,24 @@ def compiler_owned(root, expectations, config):
             result['absence_reason'] = spec.get('absent', {}).get(piece)
             # Equal trivial functions and bounded prefixes are always listed,
             # but neither can establish library ownership.
-            nontrivial = {f['name'] for f in candidates if not trivial_function(f)}
             substantial_equal = set(result['equal']) - set(result['trivial'])
             result['archive'] = (root_path(root.resolve(), piece).read_bytes().startswith(b'!<arch>\n'))
-            result['nontrivial_missing'] = [] if result['archive'] else sorted({
-                f['name'] for f in candidates if not trivial_function(f)
-                and f['name'] not in compare_piece([f], functions)['equal']})
+            if result['archive']:
+                result['nontrivial_missing'] = []
             if result['absence_reason']:
-                result['passed'] = not substantial_equal
+                # Absence is a name-based claim; duplicate local definitions
+                # cannot establish absence even though presence ignores them.
+                result['ambiguous'] = sorted(set(result['ambiguous']) | {
+                    f['name'] for f in candidates if len(functions.get(f['name'], [])) > 1})
+                result['passed'] = not (substantial_equal or result['ambiguous'])
             else:
-                support = result['evidence'] if result['archive'] else substantial_equal
-                evidence = support or (reason and not nontrivial.intersection(result['found']))
                 bad = result['different'] or result['ambiguous']
                 if not result['archive']:
                     bad = bad or result['nontrivial_missing']
-                result['passed'] = bool(evidence and not bad)
+                result['passed'] = bool((result['evidence'] or reason) and not bad)
             comparisons[piece] = result
-        evidence = any(r['evidence'] for r in comparisons.values() if not r['absence_reason'])
+        evidence = any(r['evidence'] for piece,r in comparisons.items()
+                       if compiler_library(piece) and not r['absence_reason'])
         cpp = [r for piece,r in comparisons.items() if Path(piece).name in ('libstdc++.a','libsupc++.a')]
         runtime = {'__cxa_throw', '__gxx_personality_v0', '_Znwj', '_ZdlPv', '__cxa_allocate_exception'}
         static = sorted(runtime.intersection(name for r in cpp for name in r['evidence']))
@@ -538,8 +613,7 @@ def compiler_owned(root, expectations, config):
         reports.append(dict(program=program, sha256=hashlib.sha256(data).hexdigest(), pieces=comparisons,
                             cpp_linkage=linkage, cpp_evidence=static, cpp_needed=dynamic,
                             imported_helpers=imported_helpers(image)))
-        only_absence = comparisons and all(r['absence_reason'] for r in comparisons.values())
-        if (not evidence and not only_absence) or not all(r['passed'] for r in comparisons.values()) or linkage == 'indeterminate':
+        if (not evidence and not declaration) or not all(r['passed'] for r in comparisons.values()) or linkage == 'indeterminate':
             passed = False
     return reports, passed and bool(reports)
 
@@ -565,14 +639,11 @@ def prove(config, name):
 
 def prove_owned(config, name, source, entries, expected, cache, root, recorded, owner):
     checks = []
-    declaration = expected.get('compiler_owned')
-    if declaration is not None and (not isinstance(declaration, dict) or
-            declaration.get('result') != 'not applicable' or
-            not isinstance(declaration.get('reason'), str) or not declaration['reason'].strip()):
-        raise ReconError('proof: compiler_owned requires result="not applicable" and a reason')
+    declaration = owned_declaration(expected)
     work_cache = config.root/'cache/work'; work_cache.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(prefix='proof-'+digest(owner.id)+'-', dir=work_cache) as temporary:
-        work = Path(temporary)
+    temporary = tempfile.TemporaryDirectory(prefix='proof-'+digest(owner.id)+'-', dir=work_cache)
+    try:
+        work = Path(temporary.name)
         # Hold the directory itself, so replacing a parent path cannot redirect
         # subsequent host I/O. Create all sources before exposing it to a container.
         directory = os.open(work, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
@@ -592,49 +663,56 @@ def prove_owned(config, name, source, entries, expected, cache, root, recorded, 
             checks.append(('.comment', result.returncode == 0 and actual == [expected['comment']], repr(actual), expected['comment']))
         finally:
             os.close(directory)
-    reports, owned_ok = compiler_owned(root, expected, config)
-    identity_ok = all(ok for _,ok,_,_ in checks)
-    text = f'# Toolchain proof: {name}\n\nLock SHA-256: `{file_hash(source/"lock")}`.\n\n'
-    text += f'Image: `{image_tag(config,name)}`. Rootfs SHA-256: `{recorded["rootfs"]}`.\n\n'
-    text += f'Identity: {"PASS" if identity_ok else "FAIL"}. Every lock entry verified ({len(entries)} packages).\n\n'
-    for label,ok,actual,want in checks:
-        text += f'- {label}: {"PASS" if ok else "FAIL"}; observed `{actual}`, expected `{want}`.\n'
-    owned_status = 'NOT APPLICABLE' if declaration else 'PASS' if owned_ok else 'FAIL'
-    text += f'\nCompiler-owned code: {owned_status}.\n\n'
-    if declaration:
-        text += declaration['reason']+'\n\n'
-        text += f'System pieces and absence claims: {"PASS" if owned_ok else "FAIL"}.\n\n'
-    text += 'Relocated i386 fields are masked on both sides. Unknown relocation types fail comparison. '
-    text += 'Trivial functions (fewer than 16 unmasked, non-padding bytes, or any register form of the i386 stack thunk) are listed as equal, trivial and never count as evidence. Objects require every non-trivial function equal; archives require non-trivial equality and no global difference or ambiguity. Local names require a unique original definition. '
-    text += 'Zero-size original extents compare over the installed contribution; any remainder must be recognized padding (equal (padded)), including jump-over NOP fill and 0f 1f forms. Zero bytes are accepted only as an entirely zero remainder, never between padding instructions. '
-    text += 'The _init/_fini contributions from relocatable .init/.fini sections compare only their installed prefix; fragments are listed. '
-    text += 'Fragments alone are not evidence. Claimed absence requires no non-trivial equal function. Absent functions are not evidence of equality. Proofs 3 and 4 remain outstanding.\n\n'
-    for report in reports:
-        text += f'## {report["program"]}\n\nOriginal SHA-256: `{report["sha256"]}`.\n\n'
-        text += f'C++ library linkage: {report["cpp_linkage"]}. '
-        text += f'Defined matching runtime symbols: {", ".join(report["cpp_evidence"]) or "none"}. '
-        text += f'Dynamic dependencies: {", ".join(report["cpp_needed"]) or "none"}.\n\n'
-        text += '| Piece | Found | Equal | Different | Local, not equal | Ambiguous | Absent | Equal, trivial | Evidence |\n| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |\n'
-        for piece,r in report['pieces'].items():
-            text += '| '+piece+' | '+' | '.join(str(len(r[k])) for k in ('found','equal','different','local_different','ambiguous','absent','trivial','evidence'))+' |\n'
-        for piece,r in report['pieces'].items():
-            text += f'\n{piece}: {"PASS" if r["passed"] else "FAIL"}.'
-            if r['optional']:
-                text += ' Optional without non-trivial evidence: '+r['optional']
-            if r['absence_reason']:
-                text += ' Claimed absent: '+r['absence_reason']
-                if Path(piece).name == 'libgcc.a':
-                    text += ' Undefined 64-bit helpers in .dynsym: '+(', '.join(report['imported_helpers']) or 'none')+'.'
-            text += '\n'
-            for kind in ('different','local_different','ambiguous','nontrivial_missing','inferred','fragments','padded','trivial'):
-                if r[kind]:
-                    label = {'padded': 'equal (padded)', 'local_different': 'local, not equal', 'trivial': 'equal, trivial'}.get(kind, kind)
-                    text += f'\n{piece}, {label}:\n\n'+''.join('- `'+n+'`\n' for n in r[kind])
-    generated(config.root, f'toolchains/{name}/proof.md', text.encode())
-    print(f'{name}: identity {"PASS" if identity_ok else "FAIL"}; compiler-owned code {owned_status}')
-    if declaration:
-        print(f'{name}: system pieces and absence claims {"PASS" if owned_ok else "FAIL"}; {declaration["reason"]}')
-    return 0 if identity_ok and owned_ok else 1
+        reports, owned_ok = compiler_owned(root, expected, config)
+        identity_ok = all(ok for _,ok,_,_ in checks)
+        text = f'# Toolchain proof: {name}\n\nLock SHA-256: `{file_hash(source/"lock")}`.\n\n'
+        text += f'Image: `{image_tag(config,name)}`. Rootfs SHA-256: `{recorded["rootfs"]}`.\n\n'
+        text += f'Identity: {"PASS" if identity_ok else "FAIL"}. Every lock entry verified ({len(entries)} packages).\n\n'
+        for label,ok,actual,want in checks:
+            text += f'- {label}: {"PASS" if ok else "FAIL"}; observed `{actual}`, expected `{want}`.\n'
+        owned_status = 'NOT APPLICABLE' if declaration else 'PASS' if owned_ok else 'FAIL'
+        text += f'\nCompiler-owned code: {owned_status}.\n\n'
+        if declaration:
+            text += declaration['reason']+'\n\n'
+            text += f'System pieces and absence claims: {"PASS" if owned_ok else "FAIL"}.\n\n'
+        text += 'Relocated i386 fields are masked on both sides. Unknown relocation types fail comparison. '
+        text += 'Trivial functions (fewer than 16 bytes after masks on either side and padding are excluded) are listed as equal, trivial and never count as evidence. Objects require every non-trivial function equal; archives require non-trivial equality and no global difference or ambiguity. Local names require a unique original definition. '
+        text += 'Zero-size original extents compare over the installed contribution; any remainder must be recognized padding (equal (padded)), including jump-over NOP fill and 0f 1f forms. Zero bytes are accepted only as an entirely zero remainder, never between padding instructions. '
+        text += 'The _init/_fini contributions from relocatable .init/.fini sections compare only their installed prefix; fragments are listed. '
+        text += 'Each original requires presence evidence under usr/lib/gcc-lib/ or usr/lib/gcc/ unless compiler ownership is declared not applicable. '
+        text += 'Fragments alone are not evidence. Claimed absence is judged by symbol name and requires no non-trivial equal function or ambiguous name. Absent functions are not evidence of equality. Proofs 3 and 4 remain outstanding.\n\n'
+        for report in reports:
+            text += f'## {report["program"]}\n\nOriginal SHA-256: `{report["sha256"]}`.\n\n'
+            text += f'C++ library linkage: {report["cpp_linkage"]}. '
+            text += f'Defined matching runtime symbols: {", ".join(report["cpp_evidence"]) or "none"}. '
+            text += f'Dynamic dependencies: {", ".join(report["cpp_needed"]) or "none"}.\n\n'
+            text += '| Piece | Found | Equal | Different | Local, not equal | Ambiguous | Absent | Equal, trivial | Evidence |\n| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |\n'
+            for piece,r in report['pieces'].items():
+                text += '| '+piece+' | '+' | '.join(str(len(r[k])) for k in ('found','equal','different','local_different','ambiguous','absent','trivial','evidence'))+' |\n'
+            for piece,r in report['pieces'].items():
+                text += f'\n{piece}: {"PASS" if r["passed"] else "FAIL"}.'
+                if r['optional'] and not r['evidence'] and r['passed']:
+                    text += ' Optional without non-trivial evidence: '+r['optional']
+                if r['absence_reason']:
+                    text += ' Claimed absent: '+r['absence_reason']
+                    if Path(piece).name == 'libgcc.a':
+                        text += ' Undefined 64-bit helpers in .dynsym: '+(', '.join(report['imported_helpers']) or 'none')+'.'
+                text += '\n'
+                for kind in ('different','local_different','ambiguous','nontrivial_missing','inferred','fragments','padded','trivial','evidence'):
+                    if r[kind] and not (kind == 'nontrivial_missing' and r['absence_reason']):
+                        label = {'padded': 'equal (padded)', 'local_different': 'local, not equal', 'trivial': 'equal, trivial', 'nontrivial_missing': 'non-trivial, not found'}.get(kind, kind)
+                        text += f'\n{piece}, {label}:\n\n'+''.join('- `'+n+'`\n' for n in r[kind])
+        generated(config.root, f'toolchains/{name}/proof.md', text.encode())
+        print(f'{name}: identity {"PASS" if identity_ok else "FAIL"}; compiler-owned code {owned_status}')
+        if declaration:
+            print(f'{name}: system pieces and absence claims {"PASS" if owned_ok else "FAIL"}; {declaration["reason"]}')
+        return 0 if identity_ok and owned_ok else 1
+
+    finally:
+        try:
+            temporary.cleanup()
+        except Exception as error:
+            cleanup_note(config, error, required=True)
 
 
 def write_work_file(directory, name, data):
@@ -658,6 +736,11 @@ def read_work_file(directory, name):
             opened = os.fstat(stream.fileno())
             if not stat.S_ISREG(opened.st_mode) or (before.st_dev, before.st_ino) != (opened.st_dev, opened.st_ino):
                 raise ReconError(f'proof: {name} must remain the same regular file')
-            return stream.read()
+            if opened.st_size > 64*1024*1024:
+                raise ReconError(f'proof: {name} exceeds 64 MiB limit')
+            data = stream.read(64*1024*1024+1)
+            if len(data) > 64*1024*1024:
+                raise ReconError(f'proof: {name} exceeds 64 MiB limit')
+            return data
     except OSError as error:
         raise ReconError(f'proof: cannot read regular file {name}: {error}') from error
