@@ -125,6 +125,14 @@ Option search space: optimisation level, processor target, frame pointer, inlini
 independence, floating-point model, exception model, string pooling, function-level linking, stack checks,
 structure packing. The search is a script (`recon flagsearch`), not a model's job.
 
+**Source paths belong to the options.** The originals carry the path of a source file exactly as the
+compiler was given it, next to the line number of each assertion (measured: full paths under
+`C:\dice\Projects\BF2Branches\Patch_1_50\Code\BF2\` on Windows, 163 source files in `BF2.exe`; paths relative
+to the build folder on Linux, 199 in `bf2`). The compile step presents the tree at the same path and
+spelling. The line number pins where the assertion stands in the source file. Where functions have no
+names (Windows), a reference to a `.cpp` path ties the function to that file and the line numbers order
+the functions in it; a header path proves nothing about ownership.
+
 ## 6. Which toolchain builds what
 
 | Toolchain | Source | Builds |
@@ -329,6 +337,9 @@ Linux files show which callees stayed real calls, so the order is computed.
   is revised before mass work. The pilot's numbers replace the estimates in section 10.*
 - **5. Skeleton.** Class definitions and header functions for the Linux server and the AI library, in
   dependency order, by tier 3 through the header queue. Tier 0 then closes what follows automatically.
+  Headers start from `ref/` as drafts, rewritten for the old compilers. The size and member-position
+  assertions of `ref/` (1,436 measured) are carried over as a first mechanical test of each header,
+  before any function is tried against it.
 - **6. Mass matching, Linux.** `bf2` and `libaidll.so`. Each function with a Windows twin is compared there
   in the same step.
 - **7. Windows.** The rest of `Bf2_w32ded.exe`, then `BF2.exe`, `RendDX9.dll`, the other DLLs. Client-only
