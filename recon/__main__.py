@@ -45,6 +45,8 @@ def parser():
     for name in ('inventory', 'symbols'):
         sub = commands.add_parser(name)
         sub.add_argument('--json', action='store_true')
+        if name == 'inventory':
+            sub.add_argument('--update', action='store_true', help='replace the checked inventory reference')
     run = commands.add_parser('run')
     run.add_argument('--test-mode', action='store_true', help=argparse.SUPPRESS)
     # Accept root on either side of the command without replacing the global value.
@@ -93,17 +95,30 @@ def main(argv=None):
                     print(f'{key}: {dumps(value).strip()}')
         elif args.command in ('inventory', 'symbols'):
             from . import inventory, symbols
+            failed = False
             with command_signals(), run_lock(config.root):
-                result = inventory.inventory(config) if args.command == 'inventory' else symbols.symbols(config)
+                try:
+                    result = inventory.inventory(config, update=args.update) if args.command == 'inventory' else symbols.symbols(config)
+                except inventory.InventoryError as error:
+                    result, failed = error.report, True
             if args.json:
                 print(dumps(result), end='')
             elif args.command == 'inventory':
                 print(f'inventory: {result["files"]} files; {result["unclassified"]} unclassified')
                 for name in result['unconfigured_reconstruct']:
                     print('reconstruct, not configured: '+name)
+                if not result['reference_exists']:
+                    print('inventory reference does not exist; inventory --update creates it')
+                if result['updated']:
+                    print('inventory reference updated')
+                for note in result['library_differences']:
+                    print('library_differences (note): '+note)
+                for problem in result['problems']:
+                    print(problem)
             else:
                 for name, count in result.items():
                     print(f'{name}: {count} function symbols')
+            return 2 if failed else 0
         elif args.command == 'run':
             return Runner(config, test_mode=args.test_mode).run()
         elif args.command in ('ref', 'status'):

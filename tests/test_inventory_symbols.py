@@ -16,6 +16,8 @@ from recon.runner import Runner
 from recon.stages import registered
 from support import RootCase, make_pe, PACKAGE_ROOT
 
+PE_TOOLS = {'fixture': dict(c=[95], cpp=[96], assembler=[15], linker=[90], resource=[94], **{'import': [93], 'export': [92]})}
+
 
 def elf_image(bits=32, stamps=('Compiler A',), records=None, code=b'AB\x90\x90CD\x01\x02EF\0\0', kind=2):
     if records is None:
@@ -23,7 +25,7 @@ def elf_image(bits=32, stamps=('Compiler A',), records=None, code=b'AB\x90\x90CD
                    ('global', 0x1004, 2, 2, 1, 5), ('weak', 0x1008, 2, 2, 2, 5)]
     pack = lambda fmt, *values: struct.pack('<'+fmt, *values)
     names = b'\0.shstrtab\0.comment\0.strtab\0.symtab\0.text\0'
-    strings = b'\0'+b''.join(name.encode()+b'\0' for name, *_ in records)
+    strings = b'\0'+b''.join(name.encode()+b'\0' for name in dict.fromkeys(name for name, *_ in records))
     symbols = bytes(16 if bits == 32 else 24)
     for name, value, size, typ, binding, section in records:
         pos = strings.index(name.encode()+b'\0')
@@ -68,7 +70,7 @@ class InventoryTests(RootCase):
         for key in inv.ROOTS:
             (self.root/key).mkdir(exist_ok=True)
         c.data['originals'] = roots or {key: key for key in inv.ROOTS}
-        c.data['inventory'] = {'rules': rules if rules is not None else [rule('library')]}
+        c.data['inventory'] = {'rules': rules if rules is not None else [rule('library')], 'pe_tools': PE_TOOLS}
         c.data['programs'] = programs or {}
         return c
 
@@ -85,20 +87,20 @@ class InventoryTests(RootCase):
         specifications = [dict(roots=['linux_ia32'], names=['own'], format='ELF', bits=32,
                                compiler_stamps=['Compiler A'], min_count=3, min_fraction=.75),
                           dict(roots=['windows'], names=['own.dll'], format='PE', bits=32, linker_version='7.10',
-                               tool_id=96, build=3077, min_count=7, min_fraction=.875, min_code_sections=1)]
+                               tool_id=96, build=3077, min_count=7, min_fraction=.7, min_code_sections=1)]
         changes = [dict(roots=['linux_amd64'], names=['other'], format='PE', bits=64,
                         compiler_stamps=['Compiler B'], min_count=4, min_fraction=.76),
                    dict(roots=['linux_ia32'], names=['other'], format='ELF', bits=64, linker_version='8.00',
-                        tool_id=95, build=3078, min_count=8, min_fraction=.876, min_code_sections=2)]
+                        tool_id=95, build=3078, min_count=8, min_fraction=.701, min_code_sections=2)]
         for index, (meta, spec) in enumerate(zip(metas, specifications)):
             root, name = spec['roots'][0], spec['names'][0]
             rules = [rule(**spec), rule('library')]
-            self.assertEqual(inv.classification(root, name, meta, rules)[0], 'reconstruct')
+            self.assertEqual(inv.classification(root, name, meta, rules, c.data['inventory'])[0], 'reconstruct')
             for key, value in changes[index].items():
                 with self.subTest(format=meta['format'], key=key):
                     # Every other predicate remains satisfied.
                     changed = dict(spec, **{key: value})
-                    self.assertEqual(inv.classification(root, name, meta, [rule(**changed), rule('library')])[0], 'library')
+                    self.assertEqual(inv.classification(root, name, meta, [rule(**changed), rule('library')], c.data['inventory'])[0], 'library')
 
     def test_order_first_match_and_name_override_with_reason(self):
         c = self.config([rule('calibration', names=['python.so']), rule('reconstruct', format='ELF'), rule('library')])
@@ -108,14 +110,15 @@ class InventoryTests(RootCase):
         c.data['inventory']['rules'].reverse()
         self.assertEqual(inv.scan(c)[0]['class'], 'library')
 
-    def test_unclassified_lists_every_file_and_writes_reviewable_csv(self):
+    def test_unclassified_lists_every_file_and_preserves_reference(self):
         c = self.config([])
         self.write('linux_ia32', 'b', elf_image()); self.write('windows', 'a.dll', pe_image())
         with self.assertRaises(ReconError) as failure:
             inv.inventory(c)
         self.assertIn('unclassified: linux_ia32/b', str(failure.exception))
         self.assertIn('unclassified: windows/a.dll', str(failure.exception))
-        self.assertEqual((self.root/'targets/inventory.csv').read_text().count('unclassified'), 2)
+        self.assertFalse((self.root/'targets/inventory.csv').exists())
+        self.assertEqual(len(json.loads((self.root/'state/inventory.json').read_text())['problems']), 2)
 
     def test_program_missing_or_wrong_class_is_failure(self):
         c = self.config(programs={'p': dict(root='linux_ia32', file='p')})
@@ -143,7 +146,7 @@ class InventoryTests(RootCase):
         struct.pack_into('<I', data, 0x9c, 0x12345678); p.write_bytes(data)
         self.write('linux_ia32', 'b', elf_image(stamps=('Compiler A', 'Compiler A')))
         self.write('linux_amd64', 'a.so', elf_image(bits=64, kind=3))
-        inv.inventory(c)
+        inv.inventory(c, update=True)
         path = self.root/'targets/inventory.csv'; first = path.read_bytes()
         inv.inventory(c); self.assertEqual(first, path.read_bytes())
         rows = list(csv.DictReader(io.StringIO(first.decode())))
@@ -156,7 +159,7 @@ class InventoryTests(RootCase):
         self.assertEqual(by_name['z.dll']['kind'], 'library')
         self.assertEqual(by_name['z.dll']['resource_only'], 'false')
         self.assertEqual(by_name['no-code.dll']['resource_only'], 'true')
-        self.assertEqual(by_name['no-objects.dll']['resource_only'], 'true')
+        self.assertEqual(by_name['no-objects.dll']['resource_only'], 'false')
         self.assertEqual(json.loads(by_name['z.dll']['compiler_evidence']), [
             dict(tool_id=15, build=3077, count=1), dict(tool_id=95, build=3077, count=2), dict(tool_id=96, build=3077, count=7)])
         refuse_dirty(self.root)  # Generated ownership permits these exact bytes.
@@ -165,7 +168,7 @@ class InventoryTests(RootCase):
             refuse_dirty(self.root)
 
     def test_duplicate_pe_records_are_combined_in_evidence_and_rules(self):
-        c = self.config([rule(format='PE', tool_id=96, build=3077, min_count=8, min_fraction=1)])
+        c = self.config([rule(format='PE', tool_id=96, build=3077, min_count=8, min_fraction=.8)])
         data = bytearray(pe_image())
         struct.pack_into('<II', data, 0xa0, ((96 << 16) | 3077) ^ 0x12345678, 1 ^ 0x12345678)
         self.write('windows', 'combined.dll', data)
@@ -192,7 +195,7 @@ class InventoryTests(RootCase):
         c = self.config()
         elf_data = bytearray(elf_image()); struct.pack_into('<H', elf_data, 48, 65535)
         pe_data = bytearray(pe_image()); struct.pack_into('<H', pe_data, 0x106, 65535)
-        for data in (b'\x7fELF', b'MZ', bytes(elf_data), bytes(pe_data)):
+        for data in (b'\x7fELF', bytes(elf_data), bytes(pe_data)):
             self.write('linux_ia32', 'broken', data)
             with self.subTest(data=data[:8]), self.assertRaisesRegex(ReconError, 'inventory: linux_ia32/broken'):
                 inv.scan(c)
@@ -287,7 +290,8 @@ class SymbolTests(RootCase):
             ('weak', 0x1008, 2, 2, 2, 5), ('unscoped', 0x1008, 2, 2, 0, 5),
             ('empty.cpp', 0, 0, 4, 0, 0xfff1), ('undefined', 0, 0, 2, 1, 0)]
         data = elf_image(records=records)
-        functions, units, report = sy.lists(data)
+        gaps = []
+        functions, units, report = sy.lists(data, gaps)
         rows = list(csv.DictReader(io.StringIO(functions.decode())))
         self.assertEqual([(r['address'], r['name']) for r in rows], sorted((r['address'], r['name']) for r in rows))
         self.assertEqual([r['name'] for r in rows if r['alias'] == 'true'], ['alias', 'zlocal', 'global', 'unscoped', 'weak'])
@@ -299,7 +303,7 @@ class SymbolTests(RootCase):
             ('alias', 'zlocal'), ('second', 'overlap'), ('global', 'unscoped'), ('global', 'weak'), ('unscoped', 'weak')])
         self.assertEqual(report['gap_totals'], {'padding': dict(count=2, bytes=4), 'unexplained': dict(count=1, bytes=2)})
         self.assertEqual(report['unique_code_bytes'], 6)
-        self.assertEqual([(g['start'], g['end'], g['classification']) for g in report['gaps']], [
+        self.assertEqual([(g['start'], g['end'], g['class']) for g in gaps], [
             (0x1002, 0x1004, 'padding'), (0x1006, 0x1008, 'unexplained'), (0x100a, 0x100c, 'padding')])
         scope = list(csv.DictReader(io.StringIO(units.decode())))
         self.assertEqual([(r['index'], r['file'], r['local_functions'], r['code_bytes']) for r in scope], [
@@ -365,6 +369,7 @@ class StageTests(RootCase):
         c = self.config([rule()], programs={'p': dict(root='linux_ia32', file='p')})
         c.data['run']['executor'] = ''
         self.write('linux_ia32', 'p', elf_image())
+        inv.inventory(c, update=True)
         stages = registered(c)
         names = [stage.name for stage in stages]
         self.assertEqual(names[names.index('identify'):names.index('analyse')], ['identify', 'inventory', 'symbols'])
@@ -382,12 +387,15 @@ class StageTests(RootCase):
         self.assertIn('symbols: done', run())
         self.assertEqual(snapshots, {p.name: p.read_bytes() for p in (self.root/'targets/p').iterdir()})
         self.write('linux_ia32', 'p', elf_image(code=b'AB\x90\x90CD\x01\x02EF\x90\x90'))
+        inv.inventory(c, update=True)
         output = run()
         self.assertIn('inventory: done', output); self.assertIn('symbols: done', output)
         c.data['inventory']['rules'][0]['reason'] = 'Changed decision.'
+        inv.inventory(c, update=True)
         output = run()
         self.assertIn('inventory: done', output); self.assertIn('symbols: skipped', output)
         self.write('windows', 'new.dll', pe_image())
+        inv.inventory(c, update=True)
         output = run()
         self.assertIn('inventory: done', output); self.assertIn('symbols: skipped', output)
 
@@ -419,7 +427,8 @@ reason="Declared source evidence."
 ''')
         (self.root/'originals').mkdir(); (self.root/'originals/p').write_bytes(elf_image())
         report = self.cli('inventory', '--json', check=True)
-        self.assertEqual(json.loads(report.stdout), dict(files=1, unclassified=0, unconfigured_reconstruct=[], problems=[]))
+        self.assertEqual(json.loads(report.stdout)['problems'], [])
+        self.assertFalse(json.loads(report.stdout)['reference_exists'])
         report = self.cli('symbols', '--json', check=True)
         self.assertEqual(json.loads(report.stdout), {'p': 3})
         self.assertIn('inventory: 1 files; 0 unclassified', self.cli('inventory', check=True).stdout)

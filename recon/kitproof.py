@@ -8,7 +8,7 @@ import subprocess
 import tempfile
 
 from .config import ReconError
-from .identify import pe
+from .identify import pe, Reader, MAX_SYMBOLS
 from .journal import generated
 from . import kits, media, coffproof
 from .util import digest, file_hash
@@ -23,6 +23,8 @@ def comp_id(data):
         return data[offset:offset+length]
     header = struct.unpack('<HHIIIHH', take(0, 20))
     machine, sections, stamp, start, count, optional, flags = header
+    if count > MAX_SYMBOLS:
+        raise ReconError(f'COFF: symbol count exceeds {MAX_SYMBOLS}')
     if machine != 0x14c or optional or not start or not count:
         raise ReconError('COFF: expected i386 object with symbols')
     take(20, sections*40)
@@ -31,19 +33,19 @@ def comp_id(data):
     size, = struct.unpack('<I', take(string_start, 4))
     if size < 4:
         raise ReconError('COFF: invalid string table')
-    strings = take(string_start, size)
+    strings = Reader(take(string_start, size))
     values = []
     index = 0
     while index < count:
         raw, value, section, typ, storage, aux = struct.unpack('<8sIhHBB', take(start+index*18, 18))
         if raw[:4] == bytes(4):
             offset, = struct.unpack('<I', raw[4:])
-            if not 4 <= offset < size or b'\0' not in strings[offset:]:
+            if not 4 <= offset < size:
                 raise ReconError('COFF: invalid symbol name')
-            name = strings[offset:].split(b'\0', 1)[0]
+            name = strings.string(offset)
         else:
-            name = raw.split(b'\0', 1)[0]
-        if name == b'@comp.id':
+            name = raw.split(b'\0', 1)[0].decode('utf-8', 'backslashreplace')
+        if name == '@comp.id':
             if section != -1:
                 raise ReconError('COFF: @comp.id must be absolute')
             values.append((value >> 16, value & 0xffff))

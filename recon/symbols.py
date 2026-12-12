@@ -7,25 +7,29 @@ from .identify import ELFFile
 from .inventory import csv_bytes, read_binary
 from .journal import generated, generated_json
 from .toolchains import padding_instruction
+from .state import invalidate_stage
 
+LOGIC_VERSION = 2
 SYMBOL_FIELDS = ('address', 'size', 'binding', 'section', 'name', 'alias', 'unit', 'unit_index', 'unit_table')
 UNIT_FIELDS = ('index', 'table', 'file', 'local_functions', 'code_bytes')
+GAP_FIELDS = ('section', 'start', 'end', 'size', 'class')
+OUTPUT_FILES = ('symbols.csv', 'units.csv', 'symbols.json', 'gaps.csv')
 MAX_OVERLAPS = 1000000
 
 
-def filler_only(code):
+def filler_only(code, machine=3):
     # Strip the permitted zero suffix once, so a long NOP gap is linear.
     limit = len(code.rstrip(b'\0'))
     cursor = 0
     while cursor < limit:
-        length = padding_instruction(code, cursor)
+        length = padding_instruction(code, cursor, machine)
         if not length:
             return False
         cursor += length
     return True
 
 
-def lists(data):
+def lists(data, gap_rows=None):
     image = ELFFile(data)
     symbols = image.symbols()
     rows, units = [], []
@@ -59,6 +63,7 @@ def lists(data):
             unit['local_functions'] += 1
             unit['code_bytes'] += size
         row = dict(address=symbol['value'], size=size, binding=name, section=image.section_name(section),
+                   symbol_index=symbol['index'], symbol_table=table,
                    name=symbol['name'], alias=False, unit=unit['file'] if unit is not None else '',
                    unit_index=unit['index'] if unit is not None else '', unit_table=table if unit is not None else '')
         rows.append(row)
@@ -84,6 +89,8 @@ def lists(data):
                     raise ReconError('symbols: overlap list exceeds 1000000 pairs')
                 overlaps.append(dict(section=image.section_name(section), first=other['name'], second=row['name'],
                     first_address=other['address'], second_address=start,
+                    **{prefix+'_'+field: source[field] for prefix, source in (('first', other), ('second', row))
+                       for field in ('symbol_index', 'symbol_table', 'unit', 'unit_index', 'unit_table')},
                     start=start, end=min(stop, other['address'] + other['size'])))
             active.append(row)
             if ranges and start <= ranges[-1][1]:
@@ -94,9 +101,9 @@ def lists(data):
         for start, stop in ranges + [[section[3] + section[5], section[3] + section[5]]]:
             if start > cursor:
                 blob = code[cursor-section[3]:start-section[3]]
-                filler = filler_only(blob) if image.header[1] in (3, 62) else not any(blob)
+                filler = filler_only(blob, image.header[1]) if image.header[1] in (3, 62) else not any(blob)
                 gaps.append(dict(section=image.section_name(section), start=cursor, end=start,
-                                 size=start-cursor, classification='padding' if filler else 'unexplained'))
+                                 size=start-cursor, **{'class': 'padding' if filler else 'unexplained'}))
             covered += stop - start
             cursor = stop
     with_unit = sum(row['unit_index'] != '' for row in rows)
@@ -109,11 +116,15 @@ def lists(data):
         unique_sized_function_addresses=len({row['address'] for row in rows if row['size']}),
         alias_symbols=sum(row['alias'] for row in rows), code_bytes=sum(row['size'] for row in rows),
         unique_code_bytes=covered, functions_with_unit=with_unit, functions_without_unit=len(rows)-with_unit,
-        file_records=len(units), overlaps=overlaps, gaps=gaps,
-        gap_totals={kind: dict(count=sum(g['classification'] == kind for g in gaps),
-            bytes=sum(g['size'] for g in gaps if g['classification'] == kind)) for kind in ('padding', 'unexplained')},
+        file_records=len(units), overlaps=overlaps,
+        unexplained_gaps=[g for g in gaps if g['class'] == 'unexplained'],
+        padding_gap_sizes=dict(sorted(Counter(str(g['size']) for g in gaps if g['class'] == 'padding').items(), key=lambda p: int(p[0]))),
+        gap_totals={kind: dict(count=sum(g['class'] == kind for g in gaps),
+            bytes=sum(g['size'] for g in gaps if g['class'] == kind)) for kind in ('padding', 'unexplained')},
         unit_basis='STT_FILE scopes following local symbols only. Global and weak functions have no assigned unit. Zero sizes are retained; no extent is inferred.')
-    csv_rows = [dict(row, address=f'0x{row["address"]:0{image.bits//4}x}', alias=str(row['alias']).lower()) for row in rows]
+    if gap_rows is not None:
+        gap_rows.extend(gaps)
+    csv_rows = [dict({k: row[k] for k in SYMBOL_FIELDS}, address=f'0x{row["address"]:0{image.bits//4}x}', alias=str(row['alias']).lower()) for row in rows]
     return csv_bytes(SYMBOL_FIELDS, csv_rows), csv_bytes(UNIT_FIELDS, units), summary
 
 
@@ -128,21 +139,38 @@ def selected(config):
 
 
 def inputs(config):
-    return {'schema': 1, 'programs': config.data.get('programs', {}),
+    return {'logic_version': LOGIC_VERSION, 'programs': config.data.get('programs', {}),
             'files': {name: hashlib.sha256(data).hexdigest() for name, data in selected(config)}}
 
 
+def stale_outputs(config, names):
+    return sorted(p.relative_to(config.root).as_posix() for p in (config.root/'targets').glob('*/symbols.*')
+                  if p.parent.name not in names)
+
+
+def outputs(config):
+    return [f'targets/{name}/{file}' for name, _ in selected(config) for file in OUTPUT_FILES]
+
+
 def outputs_exist(config):
-    return all((config.root/f'targets/{name}/{file}').is_file()
-               for name, _ in selected(config) for file in ('symbols.csv', 'units.csv', 'symbols.json'))
+    names = [name for name, _ in selected(config)]
+    return not stale_outputs(config, names) and all((config.root/f'targets/{name}/{file}').is_file()
+               for name in names for file in OUTPUT_FILES)
 
 
 def symbols(config, state=None):
+    names = {name for name, _ in selected(config)}
+    stale = stale_outputs(config, names)
+    if stale:
+        raise ReconError('symbols: stale outputs for unconfigured programs or absent symbol tables:\n' + '\n'.join(stale))
+    invalidate_stage(config.root, 'symbols')
     reports = {}
     for name, data in selected(config):
-        functions, units, summary = lists(data)
+        gaps = []
+        functions, units, summary = lists(data, gaps)
         generated(config.root, f'targets/{name}/symbols.csv', functions)
         generated(config.root, f'targets/{name}/units.csv', units)
         generated_json(config.root, f'targets/{name}/symbols.json', summary)
+        generated(config.root, f'targets/{name}/gaps.csv', csv_bytes(GAP_FIELDS, gaps))
         reports[name] = summary['function_symbols_total']
     return reports

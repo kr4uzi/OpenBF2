@@ -6,11 +6,18 @@ import hashlib
 import struct
 from .config import ReconError
 
+MAX_NAME_BYTES = 65536
+MAX_SYMBOLS = 1000000
+MAX_NAME_POOL_BYTES = 16 * 1024 * 1024
+
 
 class Reader:
-    def __init__(self, data, endian='<'):
+    def __init__(self, data, endian='<', *, errors='backslashreplace'):
         self.data = data
         self.endian = endian
+        self.errors = errors
+        self.strings = {}
+        self.string_bytes = 0
 
     def take(self, offset, size):
         if offset < 0 or size < 0 or offset + size > len(self.data):
@@ -25,10 +32,20 @@ class Reader:
             end = len(self.data)
         if offset < 0 or end < offset or end > len(self.data):
             raise ReconError(f'binary: invalid string offset {offset:#x}')
-        stop = self.data.find(b'\0', offset, end)
+        key = (offset, end)
+        if key in self.strings:
+            return self.strings[key]
+        stop = self.data.find(b'\0', offset, min(end, offset + MAX_NAME_BYTES + 1))
         if stop < 0:
+            if end > offset + MAX_NAME_BYTES:
+                raise ReconError(f'binary: name exceeds {MAX_NAME_BYTES} bytes at {offset:#x}')
             raise ReconError(f'binary: unterminated string at {offset:#x}')
-        return self.data[offset:stop].decode('utf-8', errors='backslashreplace')
+        value = self.data[offset:stop].decode('utf-8', errors=self.errors)
+        self.string_bytes += len(value.encode('utf-8'))
+        if self.string_bytes > MAX_NAME_POOL_BYTES:
+            raise ReconError('binary: decoded name pool exceeds 16 MiB')
+        self.strings[key] = value
+        return value
 
 
 class ELFFile:
@@ -65,6 +82,7 @@ class ELFFile:
             strings = r.take(s[4], s[5])
         self.reader, self.bits, self.header = r, bits, header
         self.sections, self.names = sections, strings
+        self.name_reader = Reader(strings)
 
     def program_headers(self):
         phoff, phsize, phnum = self.header[4], self.header[8], self.header[9]
@@ -88,7 +106,7 @@ class ELFFile:
                                            any(p[0] == 3 for p in self.program_headers()))
 
     def section_name(self, section):
-        return Reader(self.names).string(section[0]) if self.names else ''
+        return self.name_reader.string(section[0]) if self.names else ''
 
     def symbols(self, *, dynamic=False):
         r, bits, sections = self.reader, self.bits, self.sections
@@ -96,18 +114,24 @@ class ELFFile:
         if not tables and not dynamic:
             tables = [(i,s) for i,s in enumerate(sections) if s[1] == 11]
         symbols = []
+        string_tables = {}
         for table_index,s in tables:
             if s[6] >= len(sections):
                 raise ReconError('ELF: invalid symbol string table')
-            st = sections[s[6]]; blob = r.take(st[4], st[5])
+            st = sections[s[6]]
+            if s[6] not in string_tables:
+                string_tables[s[6]] = Reader(r.take(st[4], st[5]))
+            strings = string_tables[s[6]]
             fmt = 'IIIBBH' if bits == 32 else 'IBBHQQ'
             if s[9] < struct.calcsize(r.endian+fmt) or s[5] % s[9]:
                 raise ReconError('ELF: invalid symbol entry size')
+            if len(symbols) + s[5] // s[9] > MAX_SYMBOLS:
+                raise ReconError(f'ELF: symbol count exceeds {MAX_SYMBOLS}')
             r.take(s[4], s[5])
             for index,pos in enumerate(range(s[4],s[4]+s[5],s[9])):
                 f = r.unpack(fmt,pos)
                 name,value,size,info,other,section = f if bits == 32 else (f[0],f[4],f[5],f[1],f[2],f[3])
-                symbols.append(dict(name=Reader(blob).string(name), value=value, size=size, type=info&15,
+                symbols.append(dict(name=strings.string(name), value=value, size=size, type=info&15,
                                     binding=info>>4, section=section, table=table_index, index=index))
         return symbols
 
@@ -453,5 +477,7 @@ def identify_program(config, name, units=False):
     result = identify(config.original(name), units)
     result['program'] = name
     from .journal import generated_json
+    from .state import invalidate_stage
+    invalidate_stage(config.root, 'identify')
     generated_json(config.root, f'targets/{name}/identify.json', result)
     return result

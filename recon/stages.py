@@ -13,6 +13,7 @@ class Stage:
     action: object
     gate: bool = False
     outputs_exist: object = lambda config: True
+    outputs: object = lambda config: []
 
 
 def registered(config, test_mode=False):
@@ -29,7 +30,8 @@ def registered(config, test_mode=False):
     def originals(c):
         if not c.data.get('programs'):
             raise ReconError('programs: no programs configured for identify')
-        return {name: file_hash(c.original(name)) for name in sorted(c.data['programs'])}
+        return {'programs': c.data['programs'],
+                'files': {name: file_hash(c.original(name)) for name in sorted(c.data['programs'])}}
 
     def identify_all(c, state):
         for name in sorted(c.data['programs']):
@@ -65,10 +67,11 @@ def registered(config, test_mode=False):
 
     return [Stage('reference', index_inputs, build_index, gate=True),
             Stage('identify', originals, identify_all,
-                  outputs_exist=lambda c: all((c.root / 'targets' / n / 'identify.json').is_file() for n in c.data.get('programs', {}))),
+                  outputs_exist=lambda c: all((c.root / 'targets' / n / 'identify.json').is_file() for n in c.data.get('programs', {})),
+                  outputs=lambda c: [f'targets/{n}/identify.json' for n in sorted(c.data.get('programs', {}))]),
             Stage('inventory', inventory.inputs, inventory.inventory,
-                  outputs_exist=lambda c: (c.root/'targets/inventory.csv').is_file()),
-            Stage('symbols', symbols.inputs, symbols.symbols, outputs_exist=symbols.outputs_exist),
+                  outputs_exist=lambda c: all((c.root/p).is_file() for p in inventory.outputs(c)), outputs=inventory.outputs),
+            Stage('symbols', symbols.inputs, symbols.symbols, outputs_exist=symbols.outputs_exist, outputs=symbols.outputs),
             missing('analyse', 'Ghidra export, splitter and program ties'),
             Stage('prove-toolchains', proof_inputs, prove_all, gate=True,
                   outputs_exist=proofs_exist),

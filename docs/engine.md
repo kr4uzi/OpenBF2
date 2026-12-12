@@ -16,7 +16,7 @@ recursively; machine paths belong only in that ignored file.
 | `ref SYMBOL_OR_ADDRESS [--program NAME]` | Unverified file hints and uniquely located definitions. |
 | `identify FILE [--json] [--units]` | ELF or PE metadata, input size and SHA-256; never executes the input. |
 | `identify --program NAME [--json]` | Same metadata, saved deterministically to `targets/NAME/identify.json`. |
-| `inventory [--json]` | Shallow original-file inventory in `targets/inventory.csv`; report includes unconfigured reconstruction files. |
+| `inventory [--json] [--update]` | Check originals against `targets/inventory.csv`; only `--update` replaces the reference. Report includes library differences and source-evidence review files. |
 | `symbols [--json]` | ELF function and file-scope lists, with coverage summary, for configured programs with symbol tables. |
 | `run` | Ordered stages, gate handling, then the subprocess job pool. |
 | `status` | Stage state, job counts by kind/state and parked reasons, as JSON. |
@@ -55,8 +55,8 @@ failed attempts; only workers
 ended by the coordinator are exempt. Status output tolerates terminal hangup
 and closed pipes. A newly finished gate with `gates="stop"` ends
 cleanly; its next unchanged run skips it and continues. `gates="continue"` walks
-through. `identify`, `inventory` and `symbols` outputs are reviewable tree files: their uncommitted changes
-are reported as `to be committed`. The generated-output journal records hashes
+through. `identify`, `inventory` and `symbols` outputs are reviewable tree files: their generated changes
+are reported as `to be committed` (inventory only on `--update`). The generated-output journal records hashes
 so unchanged outputs do not block the next run; a subsequent foreign edit does.
 
 ## Original-file inventory
@@ -69,8 +69,10 @@ option. Subdirectories, symbolic links and non-regular files are skipped. Files
 ending in `.con`, `.dat`, `.txt` or `.profile`, and profile files named
 `profile`, `.profile`, `.bash_profile` or `.zprofile`, are excluded before opening;
 they are not program inputs. Other regular files are probed for ELF or MZ signatures regardless of name
-or extension. Non-program files contribute no rows. A signature followed by invalid
-metadata fails the stage; it is never silently omitted. Originals are never executed.
+or extension. Non-program files contribute no rows. Invalid ELF or PE metadata fails the stage. An MZ file without a PE signature
+is retained as `other-mz` (including DOS, NE and LE files); rules classify it.
+Unreadable files still fail. A filename that cannot be encoded as UTF-8 produces
+a one-line error containing the root and escaped filename. Originals are never executed.
 New binary reads use a held regular-file descriptor, refuse links and changing sizes,
 and cap input at 512 MiB. ELF and PE tables use the existing bounded readers.
 
@@ -81,12 +83,12 @@ must pass; omitted predicates impose no restriction:
 
 | Key | Predicate |
 | --- | --- |
-| `roots`, `names` | Nonempty lists of root keys or exact, case-sensitive plain filenames. |
-| `format`, `bits`, `linker_version` | Exact ELF/PE format, 32/64 bits, or linker version string. |
+| `roots`, `names` | Nonempty lists of root keys or plain filenames. Names use Unicode `casefold()` on `case_insensitive_roots`, exact matching elsewhere. |
+| `format`, `bits`, `linker_version` | Exact `ELF`, `PE` or `other-mz` format, 32/64 bits, or linker version string. |
 | `compiler_stamps` | ELF only: exact stamp strings whose counts are added. |
-| `tool_id`, `build` | PE only: a required pair; matching object counts are added, including duplicate records. |
-| `min_count` | Minimum evidence count, default 1 when evidence is declared. |
-| `min_fraction` | Minimum share in (0, 1], default unrestricted. ELF divides by all compiler stamps; PE divides by all builds of the declared tool ID. |
+| `tool_id`, `build` or `tool_pairs` | PE only: one scalar pair, or a nonempty array of `{tool_id, build}` pairs. Counts of matching records are added; repeated pairs do not double-count a record. |
+| `min_count` | Minimum evidence count, at least 1; defaults to 1 when evidence is declared. |
+| `min_fraction` | Minimum share in (0, 1], default unrestricted. ELF divides by all compiler stamps; PE divides by all compiler-produced C and C++ object records across every configured product and build. |
 | `min_code_sections` | Minimum number of nonempty code sections, default 0. |
 
 Count and fraction predicates require compiler evidence. Unknown keys, conflicting
@@ -94,36 +96,74 @@ evidence kinds and invalid values are refused. A name-only rule can force any
 supported class, with the person's decision recorded as its reason; place it before
 broader evidence rules. No filename-to-class mapping lives in code.
 
-The supplied rules follow the measured table in `PLAN.md` section 3, in this order:
-interpreter calibration names on both systems; the primary 32-bit compiler stamp;
-the 64-bit compiler stamp; the 32-bit PE linker and C++ build; then a catch-all
-library rule. Reconstruction evidence requires at least one matching contribution
-and a share of at least 0.51. PE reconstruction also requires a code section.
-These thresholds describe classification evidence, not proof of source ownership
-for each object. Startup and foreign contributions remain visible. No decisions
-are supplied for unseen program names beyond the plan's calibration names.
+`[inventory] case_insensitive_roots = ["windows"]` also controls configured
+program lookup. Case-folded duplicate names in one rule are refused at load;
+duplicate configured filenames on such a root are refused too. Two regular files
+in a declared root with case-folded equal names fail inventory, rather than making
+classification depend on directory order.
+
+`[inventory.pe_tools.PRODUCT]` declares lists of numeric ids for `c`, `cpp`,
+`assembler`, `linker`, `resource`, `import` and `export`. Each id belongs to one
+product and kind. C/C++ counts use the union of `c` and `cpp` ids across products;
+unknown ids remain in `compiler_evidence` and contribute no C/C++ objects.
+The supplied configuration declares the older compiler and 2002, 2003, 2005 and
+2008 products, including their declared compiler variants. The tool labels of the
+identity reader are descriptive only and do not determine these counts.
+
+The supplied name rules classify interpreter and compression calibration files,
+vendor runtimes and the disc renderer before source-evidence rules. Both ELF
+reconstruction rules retain the 0.51 stamp threshold: the main stamp must be the
+majority of all recorded stamps. The PE rule retains 0.51 but adds both C (95) and
+C++ (96), build 3077, to its numerator, with linker 7.10, 32 bits and a code section
+required. C-heavy source programs therefore retain their classification while
+foreign compiler products contribute to the denominator. These thresholds classify
+files; they do not prove ownership of individual objects.
 
 `targets/inventory.csv` is UTF-8 CSV with a header, LF endings and rows sorted by
-root key then filename. Columns are `root`, `file`, `size`, `sha256`, `format`,
-`bits`, `kind`, `linker_version`, `compiler_evidence`, `code_sections`,
+root key then filename; declared case-insensitive roots sort by case-folded
+filename with exact filename as the tie breaker. Columns are `root`, `file`, `size`, `sha256`, `format`,
+`bits`, `kind`, `linker_version`, `link_time`, `compiler_evidence`, `code_sections`,
 `code_section_bytes`, `c_cpp_objects`, `resource_only`, `class`, `reason`.
 `compiler_evidence` is compact JSON: a stamp-to-count object for ELF, or a sorted
 array of `{tool_id, build, count}` for PE. PE duplicate records are combined.
 ELF kind distinguishes shared objects from executables, including executables
 with an interpreter; PE kind uses the DLL flag. PE code metrics use section code
-flags and declared virtual sizes. `resource_only` is true when there is no nonempty
-code section or the build-tool records contain zero C/C++ objects; it is an
-observable indicator, not proof that all contents are resources. PE-only fields
-are empty on ELF rows. Size and SHA-256 cover the entire original file.
+flags and declared virtual sizes. `c_cpp_objects` counts every declared C/C++ id.
+`resource_only` is true only when no nonempty code section exists, regardless of
+compiler records. `link_time` is the PE header timestamp in UTC
+`YYYY-MM-DD HH:MM:SS`, including zero as the Unix epoch. PE-only fields are empty
+on ELF and `other-mz` rows; format-specific metadata unavailable on `other-mz` is
+empty as well. Size and SHA-256 cover the entire original file.
 
 No matching rule yields `unclassified`, with the file listed in the stage failure.
-The CSV is still published for review. Every configured program must have an
-inventory row classified as `reconstruct` or `calibration`; absence and other
-classes fail. Reconstruction rows without configured programs are listed as
-information, without failure. `--json` returns file/unclassified counts,
-`unconfigured_reconstruct` and `problems`; normal success prints
-`inventory: N files; 0 unclassified` and any unconfigured reconstruction names.
-Malformed binaries fail before publishing a new CSV.
+A `library` row with any positive record matching a declared `reconstruct`
+producer pair is a review problem unless its winning rule names the file explicitly.
+This applies even when another source predicate, such as the linker version or
+fraction, does not match. `library_with_source_evidence` lists every such file in
+the command result and stage output; it fails the stage. Add a named rule with a
+reason after reviewing the evidence. The catch-all library rule remains in place.
+Every configured program must be present as `reconstruct` or `calibration`;
+reconstruction rows without configured programs are informational.
+
+The existing `targets/inventory.csv` is the checked reference. Default inventory
+commands and the stage never rewrite it. Missing, extra or differing `reconstruct`
+and `calibration` rows fail; each differing file and its changed columns are
+reported in `reference_differences`. All columns are compared, including exact
+filename spelling (case-folded keys pair rows on declared roots). Library changes,
+additions and removals are `library_differences` notes; any class change fails.
+`recon inventory --update` explicitly publishes a new reference through
+`journal.generated`, provided classification and program checks pass. It can
+accept intended reference differences but cannot override a source-evidence review
+problem. A missing reference is reported by the command; `--update` creates it.
+The stage fails with that instruction until the reference exists.
+
+`--json` returns counts, unconfigured reconstruction files, reference status,
+reference differences, library notes, the review list and problems, even for a
+classification or reference failure (exit 2). Normal output prints the same notes
+and problems. `state/inventory.json` stores the full latest result, including a
+failed check, and the inventory stage detail stores that result too. Parse/read
+errors fail before a result can be produced. No invalid classification is written
+to the reference, including with `--update`.
 
 ## ELF symbol and unit lists
 
@@ -137,39 +177,63 @@ performed. Only following local symbols are assigned to an STT_FILE scope;
 changing symbol tables or entering nonlocal symbols ends that scope. Compiler
 stamps are not assigned to files.
 
-Each `targets/PROGRAM/` receives three generated files:
+Names are bounded at 65,536 encoded input bytes. Symbol readers accept at most
+1,000,000 symbols (ELF across all selected tables, COFF including auxiliaries).
+String-table readers cache decoded names by offset and limit each decoded pool to
+16 MiB. Thousands of symbols referring to one name share that string. Longer names
+or excessive counts/pools fail before unbounded copying.
+
+Each `targets/PROGRAM/` receives four generated files:
 
 | File | Contents |
 | --- | --- |
 | `symbols.csv` | `address` (zero-padded hexadecimal), `size`, `binding`, `section`, `name` (mangled), `alias`, `unit`, `unit_index`, `unit_table`. Sorted by address then name, with stable tie breakers. Every symbol at a shared address is marked `alias=true`. Global, weak and unscoped local functions have empty unit fields. |
 | `units.csv` | `index`, `table`, `file`, `local_functions`, `code_bytes`; one row per STT_FILE in table order, including empty scopes. Index is the zero-based symbol-table index. Bytes sum sizes of the scoped local functions, including aliases. |
-| `symbols.json` | Input SHA-256, bit width, symbol source, counts by binding, total, zero sizes, distinct addresses, aliases, summed sizes, union coverage, file records, functions with/without units, every overlap pair, gap ranges and count/byte totals by gap class. |
+| `symbols.json` | Input SHA-256, bit width, symbol source, counts by binding, total, zero sizes, distinct addresses, aliases, summed sizes, union coverage, file records, functions with/without units, every overlap pair with both symbol indices/tables and known unit fields, every unexplained gap, count/byte totals by gap class, and `padding_gap_sizes` (size-to-count histogram). No per-padding-gap list is stored in JSON. |
+| `gaps.csv` | Every gap: `section`, `start`, `end`, `size`, `class` (`padding` or `unexplained`); addresses are decimal integers. |
 
 Coverage unions nonzero ranges separately within each executable section. Every
-pair of intersecting nonzero ranges is listed, including aliases; zero-sized
+pair of intersecting nonzero ranges is listed, including aliases; touching ranges
+are not overlaps; zero-sized
 records have no covered range. Excessive overlap output (over 1,000,000 pairs)
 fails rather than truncating the list. Gaps include leading and trailing section
 bytes and whole uncovered executable sections. On the supported x86 architectures,
-only complete filler encodings already used by the proof reader, optionally ending
-in all-zero bytes, count as padding; all other gaps are unexplained. Other
+only complete filler encodings, optionally ending in all-zero bytes, count as
+padding. ia-32 retains its NOP, LEA, MOV and short-jump-over-NOP table. x86-64
+accepts `90`, up to four `66` prefixes followed by `90`, and valid `0f 1f` forms
+(up to the 15-byte instruction limit); it rejects the ia-32 LEA/MOV/jump fillers.
+Mixed gaps containing any other byte are unexplained. Other
 architectures accept only all-zero gaps as padding. The summary never hides gaps
 by extending a zero-sized function. CSV files are UTF-8 with LF endings; JSON is
 sorted and indented with no timestamps or machine paths.
 
-Both stages publish through `journal.generated`, so foreign edits are refused and
-pending generated files remain reviewable. `run` fingerprints original content,
-program mappings and inventory rules, and skips unchanged stages whose outputs
-exist. Added/removed binaries or changed rules invalidate inventory; changed
-symbol inputs or missing symbol outputs rerun symbols.
+Symbol publication uses `journal.generated`, so foreign edits are refused and
+pending generated files remain reviewable. Existing `targets/PROGRAM/symbols.*`
+files for an unconfigured program, a PE program or an ELF program without a symbol
+table are reported as stale problems by both the direct command and stage. They
+are never silently deleted. All four outputs must exist for symbols to skip.
+
+`run` fingerprints original content, program mappings, inventory settings and a
+module `LOGIC_VERSION` for each of inventory and symbols. Raise that constant when
+stage logic changes. A skip also requires every declared output's recorded SHA-256
+to equal its current on-disk contents. Hashes are recorded only after successful
+completion in `state/recon.db`; older records without hashes rerun. Inventory
+tracks its reference and `state/inventory.json`; symbols tracks all four files per
+selected program; identify tracks each `identify.json`. Direct commands invalidate
+the corresponding successful stage and its hashes before publishing outputs, so
+they cannot leave a stale successful skip. Inventory reference edits consequently
+force a new comparison. Missing outputs cannot skip either.
 
 On the machine holding the originals, run:
 
 ```
+python3 -m recon inventory --update --json
 python3 -m recon inventory --json
 python3 -m recon symbols --json
 ```
 
-A good inventory exits 0 with no unclassified rows and no program disagreements;
+Review an updated inventory before accepting it. A good check exits 0 with no
+unclassified rows, review problems, reference failures or program disagreements;
 review its unconfigured reconstruction list before extending `[programs]`.
 A good symbol report exits 0 and agrees with each committed `identify.json` on
 binding counts, total functions, zero sizes, summed sizes and unique code bytes.

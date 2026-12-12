@@ -147,7 +147,7 @@ Link check: PASS.
 - link check debug PDB name: PASS; observed `Z:\work\link-check.pdb`, expected `Z:\work\link-check.pdb`.
 - link check PDB exists: PASS; observed `link-check.pdb`, expected `regular file`.
 - link check PDB 7 signature: PASS; observed `b'Microsoft C/C++ MSF 7.00\r\n\x1aDS\x00\x00\x00'`, expected `b'Microsoft C/C++ MSF 7.00\r\n\x1aDS\x00\x00\x00'`.
-- link check PDB GUID: PASS; observed `9686cf4e565329498bc497cd160e35b4`, expected `9686cf4e565329498bc497cd160e35b4`.
+- link check PDB GUID: PASS; observed `9ad82347a3f9a246be5bc883246706b1`, expected `9ad82347a3f9a246be5bc883246706b1`.
 - link check PDB age: PASS; observed `1`, expected `1`.
 
 The link check shows a complete compile, debug-information and link chain. It does not show that an original can be linked identically.

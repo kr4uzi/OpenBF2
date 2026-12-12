@@ -3,6 +3,7 @@ import contextlib
 import io
 import os
 import struct
+import subprocess
 from unittest.mock import patch
 
 from recon import kitproof, kits, toolchains as tc
@@ -41,6 +42,41 @@ class CleanupTests(RootCase):
              contextlib.redirect_stderr(io.StringIO()) as notes:
             self.assertEqual(main(['--root', str(self.root), 'toolchain', 'run', 'msvc1310', '--', *command]), 130)
         self.assertIn('outputs cannot be read', notes.getvalue())
+
+    def test_caught_tool_timeout_then_failed_removal_raises_without_output_reads(self):
+        self.create(); self.resolve_build()
+        command = self.expected['version'][0]['command']
+        real = self.engine
+        def engine(config, args, **kw):
+            if args[0] == 'exec' and args[4:] == command:
+                raise subprocess.TimeoutExpired(args, kw['timeout'])
+            return real(config, args, **kw)
+        # The proof catches the tool error inside the runner's context.
+        # Successful shutdown must not suppress a subsequent removal error.
+        with patch('recon.toolchains.engine', side_effect=engine), \
+             patch('recon.toolchains.remove_container', return_value=False), \
+             patch('recon.toolchains.read_work_file', wraps=tc.read_work_file) as reader:
+            with self.assertRaisesRegex(ReconError, 'runner container removal failed; outputs cannot be read'):
+                tc.prove(self.config, 'msvc1310')
+        reader.assert_not_called()
+        self.assertFalse((self.root/'toolchains/msvc1310/proof.md').exists())
+
+    def test_caught_tool_failure_does_not_suppress_shutdown_failure(self):
+        self.create(); self.resolve_build()
+        command = self.expected['version'][0]['command']
+        real = self.engine
+        def engine(config, args, **kw):
+            if args[0] == 'exec' and args[4:] == command:
+                raise subprocess.TimeoutExpired(args, kw['timeout'])
+            result = real(config, args, **kw)
+            if args[0] == 'exec' and args[4:] == self.kit['runner']['shutdown']:
+                result.returncode = 1
+            return result
+        with patch('recon.toolchains.engine', side_effect=engine), \
+             patch('recon.toolchains.read_work_file', wraps=tc.read_work_file) as reader:
+            with self.assertRaisesRegex(ReconError, 'runner shutdown:'):
+                tc.prove(self.config, 'msvc1310')
+        reader.assert_not_called()
 
     def test_prepare_failure_with_failed_removal_keeps_prepare_error(self):
         self.create(); self.resolve_build()

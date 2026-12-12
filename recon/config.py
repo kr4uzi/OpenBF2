@@ -93,6 +93,13 @@ class Config:
                 expect(program[key], str, f'programs.{name}.{key}')
         from .inventory import validate as validate_inventory
         validate_inventory(self.data.get('inventory', {}))
+        from .inventory import name_key
+        configured_files = set()
+        for name, program in self.data.get('programs', {}).items():
+            key = (program['root'], name_key(self.data.get('inventory', {}), program['root'], program['file']))
+            if key in configured_files:
+                raise ReconError(f'programs.{name}: duplicate configured filename')
+            configured_files.add(key)
         testing = self.data.get('testing', {})
         if 'enabled' in testing:
             expect(testing['enabled'], bool, 'testing.enabled')
@@ -127,6 +134,13 @@ class Config:
         if not folder:
             raise ReconError(f"originals.{program['root']}: missing path for {name}")
         result = self.path(folder) / program['file']
+        if program['root'] in self.data.get('inventory', {}).get('case_insensitive_roots', []):
+            matches = sorted(p for p in self.path(folder).iterdir() if p.is_file() and
+                             p.name.casefold() == program['file'].casefold())
+            if len(matches) > 1:
+                raise ReconError(f'programs.{name}: case-folded filename collision')
+            if matches:
+                result = matches[0]
         if not result.is_file():
             raise ReconError(f'programs.{name}: missing input {result}')
         return result

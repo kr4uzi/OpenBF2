@@ -4,7 +4,7 @@ import hashlib
 import re
 
 from .config import ReconError
-from .identify import Reader
+from .identify import Reader, MAX_SYMBOLS
 from .kits import relative
 
 
@@ -74,13 +74,22 @@ class Library(dict):
 def import_member(blob, library):
     r = Reader(blob)
     _, _, _, machine, _, length, _, flags = r.unpack('HHHHIIHH', 0)
-    payload = r.take(20, length).split(b'\0')
+    payload = Reader(r.take(20, length), errors='replace')
     if machine != 0x14c:
         return
+    fields = []
     def field(index):
-        if index >= len(payload)-1:
-            raise ReconError('COFF archive: unterminated import name')
-        return payload[index].decode('utf-8', 'replace')
+        offset = 0
+        while len(fields) <= index:
+            if fields:
+                offset = fields[-1][0]
+            try:
+                value = payload.string(offset)
+            except ReconError as error:
+                raise ReconError(f'COFF archive: invalid or unterminated import name: {error}') from error
+            stop = payload.data.find(b'\0', offset) + 1
+            fields.append((stop, value))
+        return fields[index][1]
     symbol = field(0)
     dll = field(1)
     name_kind = (flags >> 2) & 7
@@ -184,6 +193,8 @@ def import_descriptor(data):
 def object_pieces(data, member):
     r = Reader(data)
     machine, count, _, symoff, nsym, optional, _ = r.unpack('HHIIIHH', 0)
+    if nsym > MAX_SYMBOLS:
+        raise ReconError(f'COFF: symbol count exceeds {MAX_SYMBOLS}')
     if machine != 0x14c or optional:
         raise ReconError('COFF: expected i386 object without optional header')
     r.take(20, count*40)
@@ -205,6 +216,7 @@ def object_pieces(data, member):
         raise ReconError('COFF: invalid string table size')
     strings = Reader(r.take(stringoff, stringsize) if nsym else b'\4\0\0\0')
     symbols = {}
+    inline_names = {}
     functions = {}
     index = 0
     while index < nsym:
@@ -215,7 +227,9 @@ def object_pieces(data, member):
                 raise ReconError('COFF: invalid symbol string offset')
             name = strings.string(nameoff)
         else:
-            name = raw.split(b'\0', 1)[0].decode('utf-8', 'backslashreplace')
+            if raw not in inline_names:
+                inline_names[raw] = raw.split(b'\0', 1)[0].decode('utf-8', 'backslashreplace')
+            name = inline_names[raw]
         if section > count or section < -2:
             raise ReconError('COFF: symbol section index out of range')
         symbols[index] = name

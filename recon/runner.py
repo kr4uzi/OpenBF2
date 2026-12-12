@@ -96,19 +96,21 @@ class Runner:
             if self.signals:
                 return 130
             inputs = digest(stage.inputs(self.config))
-            if self.state.stage_finished(stage.name, inputs) and stage.outputs_exist(self.config):
+            if (self.state.stage_finished(stage.name, inputs) and stage.outputs_exist(self.config) and
+                    self.state.outputs_match(stage.name, stage.outputs(self.config))):
                 print(f'{stage.name}: skipped (inputs unchanged)', flush=True)
                 continue
             self.state.stage_start(stage.name, inputs)
             try:
                 detail = self.stage_action(stage)
             except Exception as error:
-                self.state.stage_end(stage.name, 'failed', str(error))
+                self.state.stage_end(stage.name, 'failed', dumps(error.report) if hasattr(error, 'report') else str(error))
                 raise
             if self.signals >= 2:
                 self.state.stage_end(stage.name, 'interrupted', 'signal')
                 return 130
-            self.state.stage_end(stage.name, detail=str(detail or ''))
+            self.state.record_outputs(stage.name, stage.outputs(self.config))
+            self.state.stage_end(stage.name, detail=dumps(detail) if isinstance(detail, dict) else str(detail or ''))
             print(f'{stage.name}: done', flush=True)
             if self.signals:
                 return 130

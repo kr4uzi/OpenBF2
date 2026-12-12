@@ -56,6 +56,52 @@ extract_timeout = 3600
 
 # Shallow program folders only. Rules run in order; first match wins.
 [inventory]
+case_insensitive_roots = ["windows"]
+
+[inventory.pe_tools.vc6]
+c = [8, 10, 21, 23]
+cpp = [11, 22, 24]
+assembler = [14, 18]
+linker = [2, 4, 16, 19]
+resource = [6]
+import = [1]
+export = []
+
+[inventory.pe_tools.vc2002]
+c = [28]
+cpp = [29]
+assembler = []
+linker = [61]
+resource = [69]
+import = [25]
+export = [63]
+
+[inventory.pe_tools.vc2003]
+c = [95]
+cpp = [96]
+assembler = [15]
+linker = [90]
+resource = [94]
+import = [93]
+export = [92]
+
+[inventory.pe_tools.vc2005]
+c = [109, 111, 113, 115, 117]
+cpp = [110, 112, 114, 116, 118]
+assembler = []
+linker = [120]
+resource = [124]
+import = [123]
+export = [122]
+
+[inventory.pe_tools.vc2008]
+c = [131, 133, 135, 137, 139]
+cpp = [132, 134, 136, 138, 140]
+assembler = []
+linker = [145]
+resource = [148]
+import = [147]
+export = [146]
 
 [[inventory.rules]]
 class = "calibration"
@@ -83,7 +129,7 @@ names = ["MFC71.dll", "BFMFC.DLL", "msvcp71.dll", "msvcp71d.dll", "msvcr71d.dll"
 
 [[inventory.rules]]
 class = "library"
-reason = "Renderer of the installation disc, kept under this name by the patch; not part of the 1.50 build and different between disc editions. The 1.50 renderer is RendDX9.dll."
+reason = "Copy of the installation disc's renderer under a second name; not part of the 1.50 build and different between disc editions. The 1.50 renderer is RendDX9.dll."
 roots = ["windows"]
 names = ["RendDX9x2.dll"]
 
@@ -109,14 +155,13 @@ min_fraction = 0.51
 
 [[inventory.rules]]
 class = "reconstruct"
-reason = "Linker and main C++ producer agree with the source toolchain."
+reason = "Linker and main C/C++ producers agree with the source toolchain."
 roots = ["windows"]
 format = "PE"
 bits = 32
 linker_version = "7.10"
 min_code_sections = 1
-tool_id = 96
-build = 3077
+tool_pairs = [{tool_id = 95, build = 3077}, {tool_id = 96, build = 3077}]
 min_count = 1
 min_fraction = 0.51
 

@@ -180,19 +180,18 @@ class RunnerTests(RootCase):
                 executions = [a[4:] for a in self.calls if a[0] == 'exec']
                 self.assertEqual(executions, [prepare, self.kit['runner']['shutdown']])
 
-    def test_failed_shutdown_preserves_prepare_failure_report(self):
+    def test_failed_shutdown_after_caught_prepare_failure_raises(self):
         self.create(); self.resolve_build()
         real = self.engine
         def engine(config, args, **kw):
             if args[0] == 'exec' and args[4:] in (self.kit['runner']['prepare'][0], self.kit['runner']['shutdown']):
                 return subprocess.CompletedProcess(args, 1, '', 'prefix unavailable')
             return real(config, args, **kw)
-        with patch('recon.toolchains.engine', side_effect=engine), contextlib.redirect_stderr(io.StringIO()) as error:
-            self.assertEqual(tc.prove(self.config, 'msvc1310'), 1)
-        report = (self.root/'toolchains/msvc1310/proof.md').read_text()
-        self.assertIn('runner prepare:', report)
-        self.assertIn('prefix unavailable', report)
-        self.assertIn('runner shutdown:', error.getvalue())
+        with patch('recon.toolchains.engine', side_effect=engine), patch('recon.toolchains.read_work_file', wraps=tc.read_work_file) as reader:
+            with self.assertRaisesRegex(ReconError, 'runner shutdown:'):
+                tc.prove(self.config, 'msvc1310')
+        reader.assert_not_called()
+        self.assertFalse((self.root/'toolchains/msvc1310/proof.md').exists())
 
     def test_tool_timeout_is_named_and_container_removed(self):
         self.create(); self.resolve_build()

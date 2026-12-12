@@ -71,6 +71,8 @@ SCHEMA = '''
 CREATE TABLE IF NOT EXISTS stages (
  name TEXT PRIMARY KEY, input_hash TEXT NOT NULL, state TEXT NOT NULL,
  started REAL, finished REAL, detail TEXT NOT NULL DEFAULT '');
+CREATE TABLE IF NOT EXISTS stage_outputs (
+ name TEXT, path TEXT, sha256 TEXT NOT NULL, PRIMARY KEY(name,path));
 CREATE TABLE IF NOT EXISTS jobs (
  id INTEGER PRIMARY KEY, kind TEXT NOT NULL, key TEXT NOT NULL,
  state TEXT NOT NULL CHECK(state IN ('todo','leased','done','parked')),
@@ -129,7 +131,21 @@ class State:
         row = self.db.execute('SELECT * FROM stages WHERE name=?', (name,)).fetchone()
         return bool(row and row['input_hash'] == inputs and row['state'] == 'done')
 
+    def outputs_match(self, name, paths):
+        from .util import file_hash
+        recorded = dict(self.db.execute('SELECT path,sha256 FROM stage_outputs WHERE name=?', (name,)))
+        return set(recorded) == set(paths) and all((self.root/path).is_file() and
+            file_hash(self.root/path) == recorded[path] for path in paths)
+
+    def record_outputs(self, name, paths):
+        from .util import file_hash
+        values = [(name, path, file_hash(self.root/path)) for path in paths]
+        with self.transaction():
+            self.db.execute('DELETE FROM stage_outputs WHERE name=?', (name,))
+            self.db.executemany('INSERT INTO stage_outputs VALUES(?,?,?)', values)
+
     def stage_start(self, name, inputs):
+        self.db.execute('DELETE FROM stage_outputs WHERE name=?', (name,))
         self.db.execute('INSERT INTO stages VALUES(?,?,?, ?,NULL,?) '
                         'ON CONFLICT(name) DO UPDATE SET input_hash=excluded.input_hash, '
                         'state=excluded.state,started=excluded.started,finished=NULL,detail=excluded.detail',
@@ -137,7 +153,7 @@ class State:
 
     def stage_end(self, name, state='done', detail=''):
         self.db.execute('UPDATE stages SET state=?,finished=?,detail=? WHERE name=?',
-                        (state, time.time(), detail[:1000], name))
+                        (state, time.time(), detail, name))
 
     def enqueue(self, kind, key, *, tier=0, priority=0, payload=None, dependencies=()):
         if not isinstance(kind, str) or not kind or not isinstance(key, str) or not key:
@@ -274,3 +290,16 @@ class State:
         return {'stages': [dict(r) for r in self.db.execute('SELECT * FROM stages ORDER BY started,name')],
                 'jobs': [dict(r) for r in self.db.execute('SELECT kind,state,COUNT(*) AS count FROM jobs GROUP BY kind,state ORDER BY kind,state')],
                 'parked': [dict(r) for r in self.db.execute("SELECT kind,key,reason FROM jobs WHERE state='parked' ORDER BY kind,key")]}
+
+
+def invalidate_stage(root, name):
+    """Direct publishers invalidate successful skips before changing any output."""
+    if not (Path(root)/'state/recon.db').exists():
+        return
+    state = State(root)
+    try:
+        with state.transaction():
+            state.db.execute('DELETE FROM stage_outputs WHERE name=?', (name,))
+            state.db.execute("UPDATE stages SET state='stale' WHERE name=? AND state='done'", (name,))
+    finally:
+        state.close()

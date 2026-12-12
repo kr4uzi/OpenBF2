@@ -300,9 +300,8 @@ Every attempt is logged (tier, attempts, result, cost); the routing limits are t
 - A candidate that fails hands its best attempt to the next cheapest by that measure, as above.
 - A small fixed share of the work goes to the other candidates, so the numbers stay current and a new
   candidate gets measured.
-- One daily spending limit covers all candidates. A routing service may sit in front as a gateway (the chat
-  adapter speaks the common chat protocol); the choice itself stays in `recon`, because only `recon` knows
-  what an exact function cost.
+- One daily spending limit covers all candidates. Each model is reached directly through its own entry in
+  the configuration; the choice stays in `recon`, because only `recon` knows what an exact function cost.
 Built and measured in the pilot (phase 4); the pilot report shows the saving against the fixed tiers.
 
 **Order:** leaves first. A function whose callees were inlined cannot match before those callees exist. The
