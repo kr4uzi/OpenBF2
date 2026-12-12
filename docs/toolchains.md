@@ -157,8 +157,12 @@ Each table has `name` (a program
 from `recon.toml`) and a `pieces` list of exact rootfs-relative paths. No basename
 search is performed, so copies under directories such as `usr/lib/xen/` are
 irrelevant. An `optional` table maps a claimed path to a nonempty reason why no
-non-trivial evidence is acceptable. It cannot excuse unequal non-trivial local
-functions in an object, global differences or ambiguity. An `absent` table maps
+non-trivial evidence is acceptable. It cannot excuse unequal local functions
+(in an object or an archive), global differences or ambiguity. Keys of `pieces`,
+`optional` and `absent` must be canonical relative paths (no leading `./` or
+`/`, no `.` or `..` components, no doubled or trailing slashes); other spellings
+are refused before any comparison, and conflicts between the tables are judged
+without regard to letter case. An `absent` table maps
 exact rootfs paths to reasons: each claim passes only when no non-trivial
 function from that piece is equal and no name is ambiguous in the original.
 Absence is judged by symbol name. A path cannot be claimed both present and
@@ -203,9 +207,9 @@ expected identity strings, per-piece pass/fail, optional reasons, and counts of
 found, equal, different, local-not-equal, ambiguous and absent functions, with
 evidence names listed per piece. Optional reasons are printed only when a piece
 passes without evidence.
-A function with fewer than 16 bytes after relocation masks from either side and
-recognized padding (including alignment inside a function) are excluded is
-**trivial**. This rule covers every register form of `8b 1c 24 c3` regardless of
+A function with fewer than 16 bytes after relocation masks from either side, a
+trailing run of recognized padding and a trailing all-zero remainder are
+excluded is **trivial**. Padding inside a function counts as ordinary bytes. This rule covers every register form of `8b 1c 24 c3` regardless of
 name. Equal trivial functions are listed as **equal, trivial** and
 never count as evidence. Objects are linked whole: every non-trivial function
 must be found equal, including local helpers. Archives need a non-trivial equal
