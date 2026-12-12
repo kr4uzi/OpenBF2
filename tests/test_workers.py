@@ -500,7 +500,7 @@ while not (p/'result.txt').exists(): time.sleep(.01)
                 return status
             proc.poll = observe_exit
             return proc
-        with patch('recon.workers.subprocess.Popen', side_effect=start), patch('recon.workers.end_group'):
+        with patch('recon.workers.subprocess.Popen', side_effect=start), patch('recon.workers.end_group', return_value=None):
             self.assertEqual(w._run(c,'small','first',folder,compare)['status'],'completed')
         self.assertEqual(calls,['final body'])
         self.assertEqual((folder/'try/f/1/result.txt').read_text(),'25% different\n')

@@ -27,6 +27,7 @@ MAX_JOB_BYTES = 32 * 1024 * 1024
 MAX_LOG_BYTES = 8 * 1024 * 1024
 LOG_TRUNCATION_MARKER = b'\n[worker log truncated]\n'
 PIPE_DRAIN_SECONDS = .25
+GROUP_END_SECONDS = 1.0
 MAX_LIMIT_BYTES = 1024 * 1024
 MAX_FUNCTIONS = 1024
 MAX_ATTEMPTS = 100
@@ -265,23 +266,27 @@ def main():
         folder = source.parent
     else:
         base.mkdir(parents=True, exist_ok=True)
-        number = 1
-        while (base/str(number)/'candidate.cpp').exists(): number += 1
-        if number > metadata['attempts']: raise ValueError('attempt limit exceeded')
-        folder = base/str(number)
-        if folder.is_symlink(): raise ValueError('links forbidden')
-        folder.mkdir(exist_ok=True)
-        temporary = folder/('.candidate-'+uuid.uuid4().hex)
-        try:
-            fd = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
-            with os.fdopen(fd, 'wb') as stream:
-                stream.write(data)
-                stream.flush()
-                os.fsync(stream.fileno())
-            if (folder/'candidate.cpp').exists(): raise ValueError('attempt already submitted')
-            os.rename(temporary, folder/'candidate.cpp')
-        finally:
-            temporary.unlink(missing_ok=True)
+        for number in range(1, metadata['attempts']+1):
+            folder = base/str(number)
+            if folder.is_symlink(): raise ValueError('links forbidden')
+            folder.mkdir(exist_ok=True)
+            if (folder/'candidate.cpp').exists(): continue
+            temporary = folder/('.candidate-'+uuid.uuid4().hex)
+            try:
+                fd = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+                with os.fdopen(fd, 'wb') as stream:
+                    stream.write(data)
+                    stream.flush()
+                    os.fsync(stream.fileno())
+                try:
+                    os.link(temporary, folder/'candidate.cpp', follow_symlinks=False)
+                except FileExistsError:
+                    continue
+            finally:
+                temporary.unlink(missing_ok=True)
+            break
+        else:
+            raise ValueError('attempt limit exceeded')
     result = folder/'result.txt'
     deadline = time.monotonic()+86400
     while not result.exists():
@@ -315,6 +320,7 @@ def create_job(config, tier, functions, *, identifier=None, trial=False):
     folder.mkdir(parents=True)
     (folder/'try').mkdir()
     (folder/'work').mkdir()
+    (folder/'work/tmp').mkdir()
     for function in functions:
         packet = folder/'packet'/function
         packet.mkdir(parents=True)
@@ -432,7 +438,12 @@ def manifest_path(folder):
 
 def save_job(folder, metadata):
     atomic_json(manifest_path(folder), metadata)
-    atomic_json(folder/'job.json', metadata)
+    try:
+        atomic_json(folder/'job.json', metadata)
+    except OSError as error:
+        if metadata['runs']:
+            metadata['runs'][-1]['job_copy_note'] = ('worker job.json copy: '+str(error)).replace('\n', ' ')
+            atomic_json(manifest_path(folder), metadata)
 
 
 def read_job(folder):
@@ -474,12 +485,33 @@ def read_job(folder):
         raise ReconError('worker job: invalid manifest') from error
 
 
-def compare_snapshot(compare, function, content):
+def compare_snapshot(config, compare, function, content):
     # The hook sees a stable engine-owned copy, outside the worker's writable job.
-    with tempfile.TemporaryDirectory(prefix='recon-compare-') as temporary:
+    base = config.root/'state/compare'
+    base.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix='recon-compare-', dir=base) as temporary:
         candidate = Path(temporary)/'candidate.cpp'
         candidate.write_bytes(content)
-        return compare(function, candidate)
+        verdict = compare(function, candidate)
+        try:
+            unchanged = bounded_read(candidate, MAX_CANDIDATE_BYTES) == content
+        except ReconError:
+            unchanged = False
+        if not unchanged:
+            raise ReconError('worker changed compare snapshot during comparison')
+        return verdict
+
+
+def clean_compare_temporaries(config):
+    base = config.root/'state/compare'
+    if base.is_symlink():
+        raise ReconError('worker compare: links forbidden')
+    if base.exists():
+        for path in base.iterdir():
+            if path.is_dir() and not path.is_symlink():
+                shutil.rmtree(path)
+            else:
+                path.unlink()
 
 
 class CommandLog:
@@ -554,23 +586,53 @@ def inspect_job(folder, metadata, attempts):
     protected = metadata['protected']
     functions = set(metadata['functions'])
     def walk_error(error):
+        if isinstance(error, FileNotFoundError):
+            return
         raise ReconError(f'worker path: cannot inspect directory: {error}') from error
     for directory, dirs, files in os.walk(folder, followlinks=False, onerror=walk_error):
         for name in dirs + files:
             path = Path(directory)/name
             relative = path.relative_to(folder).as_posix()
-            info = path.lstat()
+            try:
+                info = path.lstat()
+            except FileNotFoundError:
+                if name in dirs:
+                    dirs.remove(name)
+                continue
+            except OSError as error:
+                raise ReconError(f'worker path: cannot inspect entry: {error}') from error
             entries += 1
             if entries > MAX_ENTRIES or stat.S_ISLNK(info.st_mode):
                 raise ReconError('worker path: link or entry limit violation')
             parts = path.relative_to(folder).parts
             if stat.S_ISDIR(info.st_mode):
-                allowed = parts[0] == 'work' or relative in ('packet', 'try') or relative.startswith('packet/') and any(k.startswith(relative+'/') for k in protected)
+                allowed = parts[0] == 'work' or relative in ('job.json', 'packet', 'try') or relative.startswith('packet/') and any(k.startswith(relative+'/') for k in protected)
                 allowed |= parts[0] == 'try' and len(parts) in (2, 3) and parts[1] in functions and (len(parts) == 2 or parts[2] in {str(n) for n in range(1, attempts+1)})
                 if not allowed:
                     raise ReconError(f'worker path outside protocol: {relative}')
                 continue
-            if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
+            submission = (len(parts) == 4 and parts[0] == 'try' and parts[1] in functions and
+                          parts[2] in {str(n) for n in range(1, attempts+1)})
+            temporary_candidate = submission and re.fullmatch(r'\.candidate-[0-9a-f]{32}', parts[3])
+            pending = False
+            if stat.S_ISREG(info.st_mode) and info.st_nlink == 2 and submission and (temporary_candidate or parts[3] == 'candidate.cpp'):
+                # Only the exact temporary/final publication pair is allowed.
+                try:
+                    peers = [path.with_name('candidate.cpp')] if temporary_candidate else list(path.parent.glob('.candidate-*'))
+                    for peer in peers:
+                        if peer == path or not (peer.name == 'candidate.cpp' or re.fullmatch(r'\.candidate-[0-9a-f]{32}', peer.name)):
+                            continue
+                        other = peer.lstat()
+                        if stat.S_ISREG(other.st_mode) and (other.st_dev, other.st_ino) == (info.st_dev, info.st_ino):
+                            pending = True
+                            break
+                    if not pending:
+                        info = path.lstat()  # The temporary may just have been removed.
+                except FileNotFoundError:
+                    continue
+                except OSError as error:
+                    raise ReconError(f'worker path: cannot inspect publication: {error}') from error
+            if not stat.S_ISREG(info.st_mode) or (info.st_nlink != 1 and not pending):
                 raise ReconError(f'worker path: regular file required: {relative}')
             total += info.st_size
             if total > MAX_JOB_BYTES:
@@ -585,7 +647,7 @@ def inspect_job(folder, metadata, attempts):
             elif parts[0] == 'work':
                 if info.st_size > MAX_CANDIDATE_BYTES:
                     raise ReconError('worker path: draft size limit exceeded')
-            elif len(parts) == 4 and parts[0] == 'try' and parts[1] in functions and parts[2] in {str(n) for n in range(1, attempts+1)} and re.fullmatch(r'\.candidate-[0-9a-f]{32}', parts[3]):
+            elif temporary_candidate:
                 if info.st_size > MAX_CANDIDATE_BYTES:
                     raise ReconError('worker path: candidate size limit exceeded')
             elif len(parts) == 4 and parts[0] == 'try' and parts[1] in functions and parts[2] in {str(n) for n in range(1, attempts+1)} and parts[3] in ('candidate.cpp', 'result.txt'):
@@ -593,7 +655,7 @@ def inspect_job(folder, metadata, attempts):
                     raise ReconError(f'worker path: candidate/result size limit: {relative}')
                 if parts[3] == 'result.txt' and '/'.join(parts[1:3]) not in metadata['results']:
                     raise ReconError('worker supplied its own result')
-                if parts[3] == 'candidate.cpp':
+                if parts[3] == 'candidate.cpp' and not pending:
                     candidates.append((parts[1], int(parts[2]), path))
             else:
                 raise ReconError(f'worker path outside try/: {relative}')
@@ -607,32 +669,36 @@ def inspect_job(folder, metadata, attempts):
     return sorted(candidates)
 
 
-def end_group(proc):
+def group_exists(pid):
     try:
-        os.killpg(proc.pid, signal.SIGTERM)
+        os.killpg(pid, 0)
+        return True
+    except ProcessLookupError:
+        return False
     except PermissionError:
-        # Some hosts deny signalling a group while its last process is exiting.
-        # Reap that process; a still-live leader remains a cleanup failure.
+        return True
+
+
+def end_group(proc):
+    leader_exited = False
+    for signum in (signal.SIGTERM, signal.SIGKILL):
+        try:
+            os.killpg(proc.pid, signum)
+        except (PermissionError, ProcessLookupError):
+            # Reap an exiting leader even when the host denies group signalling.
+            pass
         try:
             proc.wait(timeout=.15)
+            leader_exited = True
         except subprocess.TimeoutExpired:
             pass
-    except ProcessLookupError:
-        pass
-    try:
-        proc.wait(timeout=.15)
-    except subprocess.TimeoutExpired:
-        pass
-    # The leader may have exited while its children remain.
-    try:
-        os.killpg(proc.pid, signal.SIGKILL)
-    except PermissionError:
-        # Some hosts deny signalling a group while its last process is exiting.
-        # Reap that process; a still-live leader remains a cleanup failure.
-        proc.wait(timeout=.15)
-    except ProcessLookupError:
-        pass
-    proc.wait()
+    deadline = time.monotonic() + GROUP_END_SECONDS
+    while group_exists(proc.pid):
+        if time.monotonic() >= deadline:
+            return 'worker group still has members after shutdown wait'
+        time.sleep(.02)
+    if not leader_exited:
+        return 'worker group leader did not exit after shutdown'
 
 
 def append_attempt(config, function, tier, model, attempts, verdict, seconds, *, trial=False):
@@ -700,7 +766,7 @@ def clean_job_temporaries(folder, metadata):
                 continue
             with job_directory(folder, directory) as fd:
                 for name in os.listdir(fd):
-                    if re.fullmatch(r'\.result-[0-9a-f]{32}', name):
+                    if re.fullmatch(r'\.(result|candidate)-[0-9a-f]{32}', name):
                         os.unlink(name, dir_fd=fd)
 
 
@@ -711,6 +777,7 @@ def _run(config, tier, model, folder, compare=None):
     attempts = metadata['attempts']
     # The job copy is an output only, including after a coordinator crash.
     save_job(folder, metadata)
+    clean_compare_temporaries(config)
     clean_job_temporaries(folder, metadata)
     recover_results(folder, metadata)
     inspect_job(folder, metadata, attempts)
@@ -726,7 +793,21 @@ def _run(config, tier, model, folder, compare=None):
     state = 'failed'
     compared = set()
     observed = {}
+    stable = {}
+    require_stable = False
     failure = None
+
+    def stop_group():
+        nonlocal group_ended, failure, state
+        try:
+            reason = end_group(proc)
+            if reason:
+                failure = failure or ReconError(reason)
+                state = 'failed'
+        finally:
+            group_ended = True
+            # Drain time starts only after the bounded group-membership wait.
+            capture.stop.set()
 
     def compare_pass():
         for function, number, candidate in inspect_job(folder, metadata, attempts):
@@ -734,9 +815,12 @@ def _run(config, tier, model, folder, compare=None):
             info = candidate.stat()
             signature = (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns)
             previous = metadata['results'].get(key)
+            if not previous and require_stable and stable.get(key) != signature:
+                continue
             if not previous and observed.get(key) != signature:
                 observed[key] = signature
                 continue
+            stable[key] = signature
             content = job_read(folder, candidate, MAX_CANDIDATE_BYTES)
             fingerprint = hashlib.sha256(content).hexdigest()
             if previous:
@@ -747,22 +831,30 @@ def _run(config, tier, model, folder, compare=None):
                 raise ReconError('worker supplied its own result')
             if number != 1 + sum(k.startswith(function+'/') for k in metadata['results']):
                 raise ReconError('worker attempts must be sequential')
-            verdict = compare_snapshot(compare, function, content) if compare else 'not built yet: compare hook is unavailable\n'
+            verdict = compare_snapshot(config, compare, function, content) if compare else 'not built yet: compare hook is unavailable\n'
             if not isinstance(verdict, str) or len(verdict.encode()) > MAX_CANDIDATE_BYTES:
                 raise ReconError('compare hook: expected bounded verdict text')
             if job_read(folder, candidate, MAX_CANDIDATE_BYTES) != content:
                 raise ReconError('worker changed candidate during comparison')
-            metadata['results'][key] = dict(sha256=fingerprint, verdict=verdict)
-            save_job(folder, metadata)
             append_attempt(config, function, tier, model, number, verdict, time.monotonic()-started,
                            trial=metadata.get('trial', False))
             compared.add(function)
+            metadata['results'][key] = dict(sha256=fingerprint, verdict=verdict)
+            save_job(folder, metadata)
             publish_result(folder, candidate.parent/'result.txt', verdict)
 
     try:
         capture = CommandLog(folder)
+        with job_directory(folder, folder/'work') as directory:
+            try:
+                os.mkdir('tmp', dir_fd=directory)
+            except FileExistsError:
+                pass
+        with job_directory(folder, folder/'work/tmp'):
+            pass
         proc = subprocess.Popen(argv, cwd=folder, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
-                                stderr=subprocess.STDOUT, start_new_session=True)
+                                stderr=subprocess.STDOUT, start_new_session=True,
+                                env=dict(os.environ, TMPDIR=str(folder/'work/tmp')))
         capture.start(proc.stdout)
         try:
             while True:
@@ -780,10 +872,10 @@ def _run(config, tier, model, folder, compare=None):
             state = 'interrupted'
             raise
         finally:
-            end_group(proc)
-            group_ended = True
-            capture.stop.set()
-            # Settle newly written files over two polls, also on timeout/interrupt.
+            require_stable = state in ('timeout', 'interrupted') or group_exists(proc.pid)
+            stop_group()
+            # A killed writer cannot make an unfinished file stable by stopping.
+            # Natural exits can still settle their final submission over two polls.
             # Repeat if comparison exposed another submission during a slow hook.
             if state in ('completed', 'failed', 'timeout', 'interrupted') and sys.exc_info()[0] in (None, KeyboardInterrupt, CommandInterrupted):
                 recover_results(folder, metadata)
@@ -803,14 +895,17 @@ def _run(config, tier, model, folder, compare=None):
         raise
     finally:
         if proc is not None and not group_ended:
-            end_group(proc)
+            stop_group()
         if capture is not None:
-            capture.finish()
+            try:
+                capture.finish()
+            except OSError as error:
+                capture.error = capture.error or error
             record['log_truncated'] = capture.truncated
             if capture.error is not None and failure is None:
                 failure = ReconError(f'worker log: {capture.error}')
                 state = 'failed'
-            if capture.thread is not None and not capture.eof:
+            if capture.error is None and capture.thread is not None and not capture.eof:
                 state = 'escaped'
                 record['reason'] = 'worker pipe did not reach EOF at drain deadline; create a new job'
                 print(record['reason'], file=sys.stderr)
@@ -819,11 +914,14 @@ def _run(config, tier, model, folder, compare=None):
         if record['exit_status'] is not None and record['exit_status'] < 0:
             record['signal'] = signal.Signals(-record['exit_status']).name
         if failure:
-            record['error'] = str(failure)
+            record['error'] = str(failure).replace('\n', ' ')
+            record.setdefault('reason', record['error'])
         if capture is not None:
             log_data = capture.kept.decode(errors='replace')
             pattern = config.data['models'][model].get('limit_pattern', '')
-            match = re.search(pattern, log_data) if pattern and record['exit_status'] != 0 else None
+            match = (re.search(pattern, log_data) if pattern and failure is None and
+                     state in ('completed', 'failed') and record['exit_status'] is not None and
+                     record['exit_status'] > 0 else None)
             if match:
                 record['limit_message'] = match.group(0)
                 if state != 'escaped':

@@ -1,9 +1,11 @@
 """Protocol regressions isolate each boundary with all earlier guards satisfied."""
 import contextlib
+import csv
 import hashlib
 import io
 import json
 import os
+import runpy
 from pathlib import Path
 import signal
 import stat
@@ -161,13 +163,14 @@ subprocess.run(['./try.sh', 'f', 'try/f/1/candidate.cpp'], check=True)
             with self.assertRaises(CommandInterrupted): w.run(c, 'small', 'first', folder, compare)
         else:
             self.assertEqual(w.run(c, 'small', 'first', folder, compare)['status'], 'timeout')
-        self.assertEqual((folder/'try/g/1/result.txt').read_text(), 'verdict')
+        # g was first seen only after the writer was ended, so it cannot settle.
+        self.assertFalse((folder/'try/g/1/result.txt').exists())
         self.assertEqual(self.metadata(folder)['status'], 'interrupted' if interrupt else 'timeout')
 
-    def test_timeout_compares_candidate_written_during_slow_hook(self):
+    def test_timeout_does_not_settle_new_candidate_written_during_slow_hook(self):
         self.final_submission(False)
 
-    def test_interrupt_compares_candidate_written_during_slow_hook(self):
+    def test_interrupt_does_not_settle_new_candidate_written_during_slow_hook(self):
         self.final_submission(True)
 
     def test_successful_output_does_not_pause_and_nonmatching_run_resets_count(self):
@@ -250,9 +253,9 @@ subprocess.run(['./try.sh', 'f', 'try/f/1/candidate.cpp'], check=True)
     def test_permission_wait_timeout_does_not_skip_final_kill(self):
         proc = Mock(pid=123)
         proc.wait.side_effect = [subprocess.TimeoutExpired('worker', .15), None, None]
-        with patch.object(w.os, 'killpg', side_effect=[PermissionError(), None]) as kill:
+        with patch.object(w.os, 'killpg', side_effect=[PermissionError(), None, ProcessLookupError()]) as kill:
             w.end_group(proc)
-        self.assertEqual(kill.call_args_list[-1].args, (123, signal.SIGKILL))
+        self.assertIn((123, signal.SIGKILL), [call.args for call in kill.call_args_list])
 
     def test_non_utf8_result_is_refused_by_byte_comparison(self):
         c = self.fixture('pass\n')
@@ -329,19 +332,20 @@ subprocess.run(['./try.sh', 'f', 'try/f/1/candidate.cpp'], check=True)
         data = self.metadata(folder)
         inspected = []
         real_fsync = os.fsync
-        real_rename = os.rename
+        real_link = os.link
         def fsync(fd):
             inspected.append(w.inspect_job(folder, data, 3))
             self.assertFalse((folder/'try/f/1/candidate.cpp').exists())
             return real_fsync(fd)
-        def rename(before, after):
+        def link(before, after, **kwargs):
             self.assertTrue(Path(before).name.startswith('.candidate-'))
             self.assertEqual(Path(before).read_bytes(), source.read_bytes())
-            real_rename(before, after)
+            real_link(before, after, **kwargs)
             # Stand in for the engine after the complete submission is visible.
             Path(after).with_name('result.txt').write_text('engine result')
         with patch.object(sys, 'argv', [str(folder/'try.sh'), 'f', str(source)]), \
-             patch.object(os, 'fsync', side_effect=fsync), patch.object(os, 'rename', side_effect=rename), \
+             patch.object(os, 'fsync', side_effect=fsync), patch.object(os, 'link', side_effect=link), \
+             patch.object(os, 'rename', side_effect=AssertionError('submission must use hard link')), \
              contextlib.redirect_stdout(io.StringIO()) as output:
             runpy.run_path(str(folder/'try.sh'), run_name='__main__')
         self.assertEqual(inspected, [[]])
@@ -411,3 +415,272 @@ Path('answer.md').write_text(str(child.pid))
         self.assertFalse(temporary.exists())
         self.assertEqual(result.stat().st_nlink, 1)
         self.assertEqual(result.read_text(), 'saved verdict')
+
+    def test_snapshot_is_private_in_engine_tree_and_removed(self):
+        c = self.fixture('pass\n')
+        folder = w.create_job(c, 'small', ['f'])
+        self.candidate(folder)
+        paths = []
+        def compare(function, path):
+            paths.append(path)
+            self.assertEqual(path.parent.parent, self.root/'state/compare')
+            self.assertEqual(stat.S_IMODE(path.parent.stat().st_mode), 0o700)
+            return 'verdict'
+        w.run(c, 'small', 'first', folder, compare)
+        self.assertFalse(paths[0].parent.exists())
+
+    def test_changed_snapshot_stores_no_verdict(self):
+        c = self.fixture('pass\n')
+        folder = w.create_job(c, 'small', ['f'])
+        candidate = self.candidate(folder)
+        def compare(function, path):
+            path.write_bytes(b'other content')
+            return 'verdict'
+        with self.assertRaisesRegex(ReconError, 'changed compare snapshot') as error:
+            w.run(c, 'small', 'first', folder, compare)
+        self.assertEqual(len(str(error.exception).splitlines()), 1)
+        self.assertEqual(self.metadata(folder)['results'], {})
+        self.assertFalse(candidate.with_name('result.txt').exists())
+
+    def test_resume_removes_abandoned_compare_snapshot(self):
+        c = self.fixture('pass\n')
+        folder = w.create_job(c, 'small', ['f'])
+        stale = self.root/'state/compare/recon-compare-abandoned'
+        stale.mkdir(parents=True, mode=0o700)
+        (stale/'candidate.cpp').write_bytes(b'old')
+        w.run(c, 'small', 'first', folder)
+        self.assertFalse(stale.exists())
+
+    def test_worker_tmpdir_is_engine_created_and_bounded(self):
+        c = self.fixture("""
+assert Path(os.environ['TMPDIR']) == Path.cwd()/'work/tmp'
+assert Path(os.environ['TMPDIR']).is_dir()
+Path(os.environ['TMPDIR'], 'draft').write_bytes(b'x'*65536)
+""")
+        folder = w.create_job(c, 'small', ['f'])
+        result = w.run(c, 'small', 'first', folder)
+        self.assertEqual(result['status'], 'completed')
+        data = self.metadata(folder)
+        with patch.object(w, 'MAX_CANDIDATE_BYTES', 32768), self.assertRaisesRegex(ReconError, 'draft size limit'):
+            w.inspect_job(folder, data, 3)
+
+    def test_submit_collision_keeps_both_candidates_and_waits_for_own_result(self):
+        c = self.fixture('pass\n')
+        folder = w.create_job(c, 'small', ['f'])
+        source = folder/'work/draft.cpp'; source.write_bytes(b'mine')
+        real_link = os.link
+        real_rename = os.rename
+        linked = []
+        def publish(before, after, operation, **kwargs):
+            linked.append(Path(after))
+            if len(linked) == 1:
+                # Another caller wins between number selection and publication.
+                Path(after).write_bytes(b'other caller')
+                Path(after).with_name('result.txt').write_text('other result')
+            operation(before, after, **kwargs)
+            Path(after).with_name('result.txt').write_text('my result')
+        def link(before, after, **kwargs):
+            publish(before, after, real_link, **kwargs)
+        def rename(before, after):
+            publish(before, after, real_rename)
+        with patch.object(sys, 'argv', [str(folder/'try.sh'), 'f', str(source)]), \
+             patch.object(os, 'link', side_effect=link), \
+             patch.object(os, 'rename', side_effect=rename), \
+             contextlib.redirect_stdout(io.StringIO()) as output:
+            runpy.run_path(str(folder/'try.sh'), run_name='__main__')
+        self.assertEqual((folder/'try/f/1/candidate.cpp').read_bytes(), b'other caller')
+        self.assertEqual((folder/'try/f/2/candidate.cpp').read_bytes(), b'mine')
+        self.assertEqual(output.getvalue(), 'my result\n')
+
+    def test_candidate_publication_pair_is_ignored_until_temporary_is_removed(self):
+        c = self.fixture('pass\n')
+        folder = w.create_job(c, 'small', ['f'])
+        candidate = self.candidate(folder)
+        temporary = candidate.with_name('.candidate-'+'d'*32)
+        os.link(candidate, temporary)
+        self.assertEqual(w.inspect_job(folder, self.metadata(folder), 3), [])
+        temporary.unlink()
+        self.assertEqual(w.inspect_job(folder, self.metadata(folder), 3), [('f', 1, candidate)])
+
+    def test_disappearing_entries_are_skipped_but_other_lstat_errors_refuse(self):
+        c = self.fixture('pass\n')
+        folder = w.create_job(c, 'small', ['f'])
+        data = self.metadata(folder)
+        for relative, directory in [('work/draft', False), ('work/directory', True),
+                                    ('try/f/1/.candidate-'+'e'*32, False)]:
+            with self.subTest(relative=relative):
+                path = folder/relative
+                path.parent.mkdir(parents=True, exist_ok=True)
+                if directory: path.mkdir()
+                else: path.write_bytes(b'draft')
+                real_lstat = Path.lstat
+                def vanish(current, *args, **kwargs):
+                    if current == path:
+                        if directory: current.rmdir()
+                        else: current.unlink()
+                    return real_lstat(current, *args, **kwargs)
+                with patch.object(Path, 'lstat', vanish):
+                    self.assertEqual(w.inspect_job(folder, data, 3), [])
+        path = folder/'work/denied'; path.write_bytes(b'draft')
+        real_lstat = Path.lstat
+        def denied(current, *args, **kwargs):
+            if current == path: raise PermissionError('denied')
+            return real_lstat(current, *args, **kwargs)
+        with patch.object(Path, 'lstat', denied), self.assertRaisesRegex(ReconError, 'cannot inspect'):
+            w.inspect_job(folder, data, 3)
+
+    def test_limit_pattern_does_not_override_timeout_interrupt_or_hook_failure(self):
+        for mode in ('timeout', 'interrupt', 'hook'):
+            with self.subTest(mode=mode):
+                c = self.fixture("print('LIMIT', flush=True)\nPath('answer.md').write_text('ready')\nwhile True: time.sleep(.01)\n")
+                w.atomic_json(w.schedule_path(c), {'pauses': {}, 'cursors': {}})
+                c.data['models']['first']['time_limit'] = .15
+                folder = w.create_job(c, 'small', ['f'])
+                self.candidate(folder)
+                def compare(*args):
+                    deadline = time.monotonic()+5
+                    while not (folder/'answer.md').exists():
+                        if time.monotonic() > deadline: self.fail('worker did not print limit')
+                        time.sleep(.01)
+                    if mode == 'interrupt': raise CommandInterrupted()
+                    if mode == 'hook':
+                        time.sleep(.1)
+                        raise ReconError('hook failed')
+                    return 'verdict'
+                if mode == 'timeout':
+                    result = w.run(c, 'small', 'first', folder, compare)
+                    self.assertEqual(result['status'], 'timeout')
+                else:
+                    with self.assertRaises(CommandInterrupted if mode == 'interrupt' else ReconError):
+                        w.run(c, 'small', 'first', folder, compare)
+                record = self.metadata(folder)['runs'][-1]
+                self.assertEqual(record['limit_message'], '')
+                self.assertNotIn('first', w.scheduling(c)['pauses'])
+
+    def test_positive_command_exit_with_hook_failure_is_not_limited(self):
+        c = self.fixture("print('LIMIT', flush=True); sys.exit(2)\n")
+        folder = w.create_job(c, 'small', ['f'])
+        self.candidate(folder)
+        real_start = subprocess.Popen
+        def start(*args, **kwargs):
+            proc = real_start(*args, **kwargs)
+            proc.wait(timeout=5)
+            return proc
+        def compare(*args): raise ReconError('hook failed')
+        with patch.object(w.subprocess, 'Popen', side_effect=start), self.assertRaisesRegex(ReconError, 'hook failed'):
+            w.run(c, 'small', 'first', folder, compare)
+        self.assertEqual(self.metadata(folder)['runs'][-1]['exit_status'], 2)
+        self.assertEqual(self.metadata(folder)['runs'][-1]['limit_message'], '')
+        self.assertNotIn('first', w.scheduling(c)['pauses'])
+
+    def test_group_members_settle_before_pipe_drain_starts(self):
+        proc = Mock(pid=123)
+        members = [True, True, False]
+        with patch.object(w.os, 'killpg') as kill, patch.object(w.time, 'sleep') as sleep:
+            def signal_group(pid, sig):
+                if sig == 0 and members.pop(0): return None
+                if sig == 0: raise ProcessLookupError()
+            kill.side_effect = signal_group
+            w.end_group(proc)
+        self.assertFalse(members)
+        self.assertTrue(sleep.called)
+
+    def test_log_write_failure_is_failed_and_records_reason(self):
+        c = self.fixture("print('output', flush=True)\n")
+        folder = w.create_job(c, 'small', ['f'])
+        real_start = w.CommandLog.start
+        def start(capture, pipe):
+            capture.log.close()
+            capture.log = Mock()
+            capture.log.write.side_effect = OSError('log write failed')
+            real_start(capture, pipe)
+        with patch.object(w.CommandLog, 'start', start), self.assertRaisesRegex(ReconError, 'log write failed'):
+            w.run(c, 'small', 'first', folder)
+        record = self.metadata(folder)['runs'][-1]
+        self.assertEqual(record['status'], 'failed')
+        self.assertIn('log write failed', record['reason'])
+
+    def test_every_end_group_wait_is_bounded_and_timeout_does_not_escape(self):
+        proc = Mock(pid=123)
+        proc.wait.side_effect = subprocess.TimeoutExpired('worker', .15)
+        with patch.object(w.os, 'killpg', side_effect=PermissionError()), \
+             patch.object(w, 'GROUP_END_SECONDS', .01, create=True):
+            w.end_group(proc)
+        self.assertTrue(all(call.kwargs.get('timeout') is not None for call in proc.wait.call_args_list))
+
+    def test_shutdown_wait_timeout_still_finishes_log_status_and_attempt_rows(self):
+        c = self.fixture('pass\n')
+        folder = w.create_job(c, 'small', ['f'])
+        real_end = w.end_group
+        real_finish = w.CommandLog.finish
+        finished = []
+        def end(proc):
+            with patch.object(proc, 'wait', side_effect=subprocess.TimeoutExpired('worker', .15)), \
+                 patch.object(w.os, 'killpg', side_effect=PermissionError()), \
+                 patch.object(w, 'GROUP_END_SECONDS', .01, create=True):
+                return real_end(proc)
+        def finish(capture):
+            real_finish(capture)
+            finished.append(capture.log.closed)
+        with patch.object(w, 'end_group', side_effect=end), patch.object(w.CommandLog, 'finish', finish):
+            result = w.run(c, 'small', 'first', folder)
+        self.assertEqual(result['status'], 'failed')
+        self.assertEqual(finished, [True])
+        self.assertEqual(self.metadata(folder)['runs'][-1]['status'], 'failed')
+        with (self.root/'state/attempts.csv').open() as stream:
+            self.assertEqual([r['verdict'] for r in csv.DictReader(stream)], ['failed'])
+
+    def test_job_copy_directory_is_a_note_and_does_not_block_resume_or_hide_error(self):
+        c = self.fixture("Path('job.json').unlink(); Path('job.json').mkdir()\n")
+        folder = w.create_job(c, 'small', ['f'])
+        self.candidate(folder)
+        def compare(*args):
+            deadline = time.monotonic()+5
+            while not (folder/'job.json').is_dir():
+                if time.monotonic() > deadline: self.fail('worker did not replace job copy')
+                time.sleep(.01)
+            raise ReconError('original hook error')
+        with self.assertRaisesRegex(ReconError, 'original hook error'):
+            w.run(c, 'small', 'first', folder, compare)
+        record = json.loads(self.manifest(folder).read_bytes())['runs'][-1]
+        self.assertEqual(len(record['job_copy_note'].splitlines()), 1)
+        self.assertIn('original hook error', record['error'])
+        c.data['models']['first']['argv'] = [sys.executable, '-c', 'pass']
+        self.assertEqual(w.run(c, 'small', 'first', folder, lambda *a: 'verdict')['status'], 'completed')
+
+    def test_second_interrupt_after_final_pass_save_keeps_attempt_row(self):
+        c = self.fixture('while True: time.sleep(.01)\n')
+        folder = w.create_job(c, 'small', ['f'])
+        self.candidate(folder)
+        real_save = w.save_job
+        def save(current, metadata):
+            real_save(current, metadata)
+            if metadata['results']: raise CommandInterrupted(repeated=True)
+        def compare(*args):
+            # First interruption leaves the candidate stable for the extra pass.
+            if not getattr(compare, 'called', False):
+                compare.called = True
+                raise CommandInterrupted()
+            return 'compared verdict'
+        with patch.object(w, 'save_job', side_effect=save), self.assertRaises(CommandInterrupted):
+            w.run(c, 'small', 'first', folder, compare)
+        self.assertIn('f/1', self.metadata(folder)['results'])
+        with (self.root/'state/attempts.csv').open() as stream:
+            rows = list(csv.DictReader(stream))
+        self.assertEqual([(r['attempts'], r['verdict']) for r in rows], [('1', 'compared verdict')])
+
+    def test_killed_in_place_writer_does_not_make_partial_candidate_stable(self):
+        c = self.fixture("while True: time.sleep(.01)\n")
+        c.data['models']['first']['time_limit'] = .05
+        folder = w.create_job(c, 'small', ['f'])
+        real_end = w.end_group
+        def end(proc):
+            # A last in-place write occurs immediately before the writer is killed.
+            self.candidate(folder, data=b'partial')
+            return real_end(proc)
+        calls = []
+        with patch.object(w, 'end_group', side_effect=end):
+            result = w.run(c, 'small', 'first', folder, lambda *a: calls.append(a) or 'verdict')
+        self.assertEqual(result['status'], 'timeout')
+        self.assertEqual(calls, [])
+        self.assertEqual(self.metadata(folder)['results'], {})

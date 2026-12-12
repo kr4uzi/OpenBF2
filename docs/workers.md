@@ -35,7 +35,9 @@ To enable another model, add a command entry with `argv`, `time_limit`, `enabled
 `efforts` and `limit_pattern`; add its local values, then include its name in a
 tier's `models` list. Run `worker check` before dispatching. Selection is
 round-robin within a tier and its cursor persists in `state/workers.json`.
-A nonempty `limit_pattern` is tested only when the command did not exit zero.
+A nonempty `limit_pattern` is tested only when the command itself exited with a
+positive status and the run is `completed` or `failed`, with no hook or engine
+failure. Timeouts, interruptions, signal exits and escaped runs never match.
 It searches the current run's last 1 MiB of stdout and stderr, independent of the
 job log's remaining budget and excluding the truncation marker. Earlier runs'
 output is never searched. Output older than this separate buffer is discarded.
@@ -64,6 +66,7 @@ packets and the match-test hook are outstanding. The folder contains:
 | `packet/FUNCTION/placeholder.md` | Engine: placeholder for the function packet. |
 | `try.sh` | Engine: standalone script that submits a complete candidate, waits, prints the result. |
 | `work/` | Worker: drafts, with the candidate byte bound and the same link, entry and total-folder rules. |
+| `work/tmp/` | Engine-created command `TMPDIR`; subject to the job's file, entry and byte bounds. |
 | `try/FUNCTION/N/candidate.cpp` | Worker: one candidate per numbered attempt, starting at 1. |
 | `try/FUNCTION/N/result.txt` | Engine: compare-hook verdict and differing lines. |
 | `answer.md` | Worker: best attempt and the percentage returned by comparison; never judged. |
@@ -74,7 +77,10 @@ The authoritative manifest is `state/manifests/ID.json`, outside the writable
 job folder. It contains functions, tier, attempt limit, protected hashes,
 evaluated candidate hashes, verdicts, run records and the trial flag. Every save
 writes the manifest first, then rewrites `job.json` from it. Resume never reads
-that copy back. A folder without its manifest is refused; create a new job.
+that copy back. A failed copy write adds a one-line `job_copy_note` to the run
+record; it cannot replace another error or prevent a later run. An empty
+directory at `job.json` is tolerated as an unwritable output copy. A folder
+without its manifest is refused; create a new job.
 There is no migration from an older writable manifest.
 
 Write a draft inside `work/`, then submit it with this single protocol:
@@ -84,9 +90,13 @@ Write a draft inside `work/`, then submit it with this single protocol:
 ```
 
 The script chooses the next sequential attempt, writes a bounded temporary
-`.candidate-HEX` file, flushes it, and renames it to `candidate.cpp` before
-waiting for and printing `result.txt`. The engine ignores temporary candidates
-for comparison while still checking their bounds and links. If SOURCE already
+`.candidate-HEX` file, flushes it, and publishes `candidate.cpp` by hard link,
+then removes the temporary name before waiting for and printing `result.txt`.
+An existing final name makes the caller try the next number, so concurrent calls
+keep their own submissions and wait for their own results. The engine ignores
+the temporary/final pair while both names exist; after unlinking the temporary,
+the final file must have one link. Other hard links are refused. Temporary
+candidates still count toward bounds. If SOURCE already
 names a submitted candidate for that function, the script only waits and prints;
 it does not copy the file or allocate another attempt. All script refusals are
 one-line errors. Do not change a submitted candidate. `TASK.md` documents only
@@ -100,22 +110,27 @@ is required.
 
 For compatibility the engine also observes directly written `candidate.cpp`
 files. All new candidates must have unchanged inode, size and timestamps over
-two polls before comparison. This deliberately also settles renamed submissions.
-Results are immutable and attempt numbers must be sequential. The engine saves
-verdict ownership in its manifest before publication by hard link, which refuses
+two polls before comparison. This also settles submissions published by hard link.
+Results are immutable and attempt numbers must be sequential. The engine writes
+the attempt row before saving verdict ownership in its manifest, so a second
+interrupt cannot leave a stored verdict with only an interrupted process row.
+It then publishes the result by hard link, which refuses
 to replace any worker-created result. On resume it removes `.result-HEX`
-publication temporaries in valid attempt directories, including the extra link
-left by a kill after publication, and `.job.jsonXXXXXXXX` atomic-copy temporaries
+and `.candidate-HEX` publication temporaries in valid attempt directories,
+including the extra link left by a kill after publication, and
+`.job.jsonXXXXXXXX` atomic-copy temporaries
 at the job root (eight lowercase letters, digits or underscores). It then recovers
 saved results without comparing again. Candidate reads and publication hold directory descriptors and refuse
 links in parent directories, including directories changed during comparison.
 
 The engine polls candidate files and invokes the injected callable
 `compare(function, candidate_path) -> verdict_text`. The candidate path is a
-stable engine-owned temporary copy outside the worker folder; it is removed
-after comparison. Verdicts must be text of at most 1 MiB encoded as UTF-8.
-The engine rereads the submitted candidate after the hook and refuses changes
-before saving or publishing the verdict. Saved results are compared as bytes,
+copy under `state/compare/` in a random directory with mode 0700, outside the
+worker's writable job and temporary directory. It is removed after comparison;
+resume removes abandoned snapshots before starting the command. Verdicts must
+be text of at most 1 MiB encoded as UTF-8.
+The engine rereads both the snapshot and submitted candidate after the hook and
+refuses changes before saving or publishing the verdict. Saved results are compared as bytes,
 so invalid UTF-8 in a worker-modified `result.txt` gives a protocol refusal.
 It writes the hook's text to `result.txt`. Without a hook, the result says that
 the compare hook is not built yet; no exact claim is made. A command's successful exit means only that its
@@ -126,13 +141,15 @@ paths, changed packets, forged results and changed evaluated candidates fail
 the job. Candidates and results are limited to 1 MiB each, retained log output to 8 MiB,
 the whole folder to 32 MiB and directory entries to 10000. The worker must write
 only `work/`, submissions under `try/` and `answer.md`; all other worker-created
-files are refused. An unreadable directory refuses inspection. The log descriptor
+files are refused. Entries or directories that disappear during inspection are
+skipped until the next pass; other inspection errors refuse the job. The log descriptor
 must pass a post-open regular-file and single-link check before any log write.
 These checks protect the exchange protocol. The configured command supplies
 its own sandbox and network restrictions; this adapter does not implement an
 operating-system sandbox.
 
-The command inherits the engine's resource limits; the engine applies no child
+The command receives `TMPDIR` set to the engine-created `work/tmp/` in its job.
+It inherits the engine's resource limits; the engine applies no child
 resource limits. Stdout and stderr share a pipe drained independently of the
 compare hook. The engine keeps at most 8 MiB of output in `log.txt` across all
 runs of a job. On the first excess byte it appends exactly one marker line,
@@ -160,17 +177,24 @@ in the external manifest and its `job.json` copy.
 An exit caused by a signal also records its name, for example `signal: "SIGXFSZ"`,
 alongside the negative exit status.
 Timeouts and interruption end the process group, including children, then perform
-the same final inspection and comparison as a finished command. This includes
-candidates written during a slow hook; new candidates settle over two polls.
+a final inspection. Whenever shutdown ends a live group, only candidates already
+stable before shutdown can be compared in that pass, with the same unchanged
+signature. Stopping an in-place writer cannot settle its partial candidate.
+After a natural exit with no group members remaining, final submissions can
+still settle over two polls.
 Interrupted jobs keep their folder and return their lease without consuming a failure
 allowance. Rerun the same command to resume. The engine's `dispatch` interface
 selects a model and hands a limited run to another available tier member.
-Once the process group has been ended, the engine drains remaining pipe bytes
-for at most 0.25 seconds from group shutdown, independently of any final
+Shutdown sends TERM and KILL with bounded leader waits; wait timeouts do not
+escape cleanup. After KILL, it waits up to one second for group membership to
+disappear. A group still present records a cleanup failure and reason. Only
+then does the engine start the pipe-drain deadline. It drains remaining bytes
+for at most 0.25 seconds, independently of any final
 comparison, then closes the pipe even if a descendant still holds
 it open. Failure to reach EOF records `escaped`, even after an exit of zero,
 and prints the reason. An escaped job can never be continued or dispatched
-again; create a new job. This status takes precedence over a usage-limit match.
+again; create a new job. A log-write error records `failed` and its reason,
+without classifying the broken log drain as an escape.
 The command's configured sandbox must deny writes outside its job folder;
 external manifests do not provide an operating-system sandbox.
 

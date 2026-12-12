@@ -350,9 +350,23 @@ Command-worker manifests live in engine-owned `state/manifests/ID.json`, outside
 `state/jobs/ID/`; the job's `job.json` is a disposable output copy and is never
 read back. Jobs without an external manifest are refused. Validate run selections
 before enqueueing: a wrong tier or model must leave no versioned definition.
-A pipe still open after the drain deadline records an escaped job and prohibits
-resume. Timeout and interruption end the group and then inspect and compare
-remaining stable submissions. See [workers.md](workers.md) for the submission,
+Copy-write failures are one-line notes in the run record and do not mask other
+errors or block resume. Commands receive a bounded job-local `work/tmp/` as
+`TMPDIR`. Comparison snapshots live in private mode-0700 directories under
+`state/compare/`, are reread along with the submission after the hook, and are
+removed after use or on resume. No changed snapshot can acquire a saved verdict.
+Submission uses a hard link that refuses an existing number and retries the next;
+inspection ignores the temporary/final pair until the temporary is removed.
+Vanished entries are skipped; other inspection errors still refuse the job.
+Attempt rows precede stored verdicts, including during an interrupted final pass.
+Group shutdown uses bounded waits, including up to one second for membership to
+disappear after KILL, before starting the independent 0.25-second drain deadline.
+A pipe still open after that deadline records an escaped job and prohibits
+resume; log-write errors instead record failure and a reason. Timeout and
+interruption compare only submissions already stable before group shutdown;
+natural exits with no remaining group members can settle final submissions.
+Usage-limit matching requires a positive command exit and a completed or failed
+run without a hook or engine failure. See [workers.md](workers.md) for the submission,
 interpreter, usage-limit and recovery rules.
 
 The toolchain runner treats exceptions before yielding as unwinding too. Cleanup
