@@ -1,0 +1,37 @@
+# Settings for the engine and the match tests.
+# Values that belong to one machine (paths, hosts, model endpoints) go into recon.local.toml beside this
+# file. That file is not committed and overrides this one key by key.
+
+[reference]
+# The earlier reconstruction, shown read-only in ref/ as a git worktree of this commit.
+commit = "f8cd6928e0ed9e77a1f2d35a3419aa59f9d4b582"
+path = "ref"
+
+[originals]
+# Folders holding the original programs. Set them in recon.local.toml.
+linux_ia32 = ""
+linux_amd64 = ""
+windows = ""
+debug_builds = ""
+
+[programs.bf2-linux-ia32]
+root = "linux_ia32"
+file = "bf2"
+
+[programs.aidll-linux-ia32]
+root = "linux_ia32"
+file = "libaidll.so"
+
+[programs.bf2-w32ded]
+root = "windows"
+file = "Bf2_w32ded.exe"
+
+[programs.bf2-client]
+root = "windows"
+file = "BF2.exe"
+
+[run]
+# "stop": end the run at each gate of PLAN.md section 11 and wait for the next start. "continue": run through.
+gates = "stop"
+workers = 4
+lease_seconds = 120
