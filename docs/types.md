@@ -508,3 +508,74 @@ The four trials retaining the baseline matched 4,665 of 9,350 unique
 probe bytes. Camera with the converted declaration order matched 4,619.
 These source experiments reuse the study corpus. They do not change
 the [independent compiler evaluation](dice.md#measurements).
+
+## Following Camera dispatch into base classes
+
+After preparing the ordered study, use the same local reference revision
+and the configured compiler host.
+
+```sh
+PYTHONPATH=. python3 tests/prepare_parents.py
+python3 -m recon types batch targets/bf2-linux-ia32/camera-parents.json --limit 1
+```
+
+The [parent study](../targets/bf2-linux-ia32/camera-parents.json) adds
+`Scene/Object/Object.cpp` and `Game/Objects/Game/RotationalBundle.cpp`
+with their remaining includes. These are complete dedicated-server
+translation units. The preparation step keeps the three target definitions
+verbatim and adapts surrounding code for C++98. It uses the ordered
+study's math types and native math library hypothesis. It retains the
+83 earlier pins, paths, flags and 67 probe identities in a 106-input,
+nine-unit manifest. The original study still copies only its own inputs.
+
+A target's optional `bases` list identifies up to 16 primary ancestors by
+qualified name and original file record. Each ancestor requires a separate
+layout diagnostic. Its headers must be shared unchanged with the child.
+The linked image must show the same secondary slot, receiver adjustment,
+direct jump destination and primary slot in both tables. The manifest
+must include probes for each selected thunk and its normal target in
+the original emitting unit. This matters for the two distinct file
+records named `Object.cpp`.
+
+The child ledger retains the local measurements. The trial's `family`
+section includes the ancestor ledgers and separately lists inherited
+symbols. A shared primary method must have the same original slot,
+address, name and symbol, a resolved signature without aliases, a
+known owning or emitting unit and a supported definition in that unit.
+Any explicit probe must also match. Both complete tables must match
+before that evidence contributes to the combined counts. An external
+reference in Camera alone cannot satisfy these conditions.
+
+| Defining unit | Normal targets supported in that unit | Shared with Camera | Camera thunks supported |
+| --- | ---: | ---: | ---: |
+| Camera | 9/133 | 9 | 35 |
+| Object | 20/96 | 18 | 1 |
+| RotationalBundle | 3/104 | 3 | 2 |
+| **Distinct Camera coverage** | | **30/133** | **38/38** |
+
+All three complete tables matched. The original entry blocks for C1, C2,
+D0, D1 and D2 show 10 address-point writes in Object at offsets 0 and
+128, and 15 in RotationalBundle at 0, 128 and 316. The compiled layout
+diagnostics measured 300 bytes for Object and 432 for RotationalBundle.
+The rebuilt complete constructors remain unmatched. The measurements
+do not establish original size or every member type. The ordered headers
+introduce `dice::hfe::Vec3` into `Math` with a using-declaration. This
+explains how the two `getVelocity` return spellings compile together.
+The original return type remains unconfirmed.
+
+The added probes matched all three adjustment thunks and both
+RotationalBundle accessors. That is 5/6 functions but only 67/1,680
+unique bytes. The Object thunk at +128, slot 4 adjusts the pointer and
+jumps to `makeScript`. Its 1,613-byte destination differs. The pinned
+body emitted 1,540 bytes and first differed at byte offset 482. The
+original writes the position label before fetching the absolute position.
+A separate trial that saved the output stream after writing that label
+improved the comparison from 33.97% to 38.62%. Using vectors for the
+angles and rotation scored 35.59%. Both kept the thunk and previous
+unit facts. Neither change entered the pinned inputs.
+
+The extended study matched 51/73 probes and 4,732/11,030 unique bytes.
+All 67 prior probe results and all seven prior sets of verified unit
+facts were unchanged. The mesh object's compiler-generated anonymous
+namespace names differed in the section and symbol string tables.
+The production compiler evaluation remains separate.

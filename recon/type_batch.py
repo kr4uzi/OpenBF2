@@ -3,7 +3,7 @@ from hashlib import sha256
 from pathlib import Path
 from types import SimpleNamespace
 
-from . import (calibration, comparison, type_catalog, type_check, type_inventory, type_ledger,
+from . import (calibration, comparison, type_catalog, type_check, type_family, type_inventory, type_ledger,
                type_probe, type_reconcile, type_variants, types)
 from .config import ReconError
 from .type_signatures import qualified
@@ -22,12 +22,13 @@ def validate(plan, revision, limit):
         raise ValueError('expected version 1, configured revision, 1-64 targets and limit 1-64')
     seen = set()
     for row in plan['targets']:
-        calibration.fields(row, 'class unit imports variants')
+        calibration.fields(row, 'class unit imports variants', ('bases',))
         if (not all(calibration.text(row[k]) for k in ('class', 'unit')) or row['class'] in seen
                 or not calibration.strings(row['imports']) or len(set(row['imports'])) != len(row['imports'])
                 or not calibration.strings(row['variants']) or not row['variants']
                 or len(set(row['variants'])) != len(row['variants']) or set(row['variants']) - set(VARIANTS)):
             raise ValueError('invalid or duplicate type target, import or variant')
+        type_family.validate(row)
         seen.add(row['class'])
 
 
@@ -87,7 +88,10 @@ def prepare(context, target):
                            sources=context.sources, evidence=evidence, interface={'partial': True})
     record = dict(plan=plan, reference=inputs, reachable=closure, projected=projected,
                   evidence=evidence, reconciliation=reconciliation)
-    return SimpleNamespace(item=item, record=record, declaration=declaration, converted=converted)
+    parents = type_family.prepare(context, item, target.get('bases'), projection)
+    if parents:
+        record['bases'] = [p.record for p in parents]
+    return SimpleNamespace(item=item, record=record, declaration=declaration, converted=converted, parents=parents)
 
 
 def layout_report(case, probe):
@@ -186,6 +190,17 @@ def compare(context, case, variant, folder):
     if edits['skipped']:
         review.append('skipped declaration edits')
     review.extend(projected['issues'])
+    if case.parents:
+        family = type_family.compare(context, case, after, proposal_id, folder, checks,
+                                     ledger['table_supported'], diagnostic, positions)
+        ledger['family'] = family
+        for base in family['bases']:
+            problems = base['failures'] + base['issues']
+            if not base['table_supported']:
+                problems.append('unconfirmed ancestor table')
+            problems.extend('unconfirmed target '+r['target'] for r in base['links'] if not r['target_supported'])
+            problems.extend('unconfirmed thunk '+r['symbol'] for r in base['links'] if not r['thunk_supported'])
+            review.extend(base['owner']+' '+issue for issue in problems)
     return dict(ledger, template=positions(case.record['reconciliation']), candidate=positions(projected),
                 status='measured', failures=result['failures'], review=review, lost=result['lost'],
                 lost_facts=lost, before=result['before'], after=result['after'], edits=edits,
@@ -223,10 +238,11 @@ def load(config, folder):
                 or not source.is_file() or file_hash(source) != expected):
             raise ValueError('changed trial artifact '+name)
     row = doc['row']
-    if row['status'] == 'measured':
-        ledger = config.root/'state/types/ledger'/(row['ledger_sha256']+'.json')
-        if (ledger.resolve() != ledger or ledger.relative_to(config.root).as_posix() != row['ledger']
-                or file_hash(ledger) != row['ledger_sha256']):
+    records = [row, *row.get('family', {}).get('bases', [])] if row['status'] == 'measured' else []
+    for record in records:
+        ledger = config.root/'state/types/ledger'/(record['ledger_sha256']+'.json')
+        if (ledger.resolve() != ledger or ledger.relative_to(config.root).as_posix() != record['ledger']
+                or file_hash(ledger) != record['ledger_sha256']):
             raise ValueError('changed trial ledger')
     return row
 
@@ -238,6 +254,9 @@ def shortlist(rows):
     for row in rows:
         if (not row.get('table_supported') or row['lost'] or row['lost_facts']
                 or set(row['failures']) - incomplete):
+            continue
+        if any(not base['table_supported'] or set(base['failures']) - incomplete
+               for base in row.get('family', {}).get('bases', [])):
             continue
         score = (row['supported_fields'], row['supported_methods'], row['supported_thunks'],
                  row['after']['exact'])
@@ -261,6 +280,15 @@ def summarize(context, rows, new, reused):
                    measured=len(measured), blocked=len(rows)-len(measured)-pending, review=len(queue),
                    shortlist=shortlist(measured),
                    report=(context.folder/'report.json').relative_to(context.config.root).as_posix())
+    families = []
+    for row in measured:
+        if 'family' in row:
+            family = row['family']
+            families.append(dict(owner=row['owner'], variant=row['variant'],
+                                 thunks=family['thunks'], supported_thunks=family['thunks']-len(family['open_thunks']),
+                                 methods=family['methods'], supported_methods=family['methods']-len(family['open_methods'])))
+    if families:
+        summary['families'] = families
     atomic_json(context.folder/'queue.json', queue)
     atomic_json(context.folder/'report.json', dict(summary=summary, trials=rows, inputs=context.inputs))
     return summary
@@ -282,7 +310,9 @@ def execute(context, limit, retry):
         for variant in target['variants']:
             folder = type_catalog.directory(context.config, path+'/'+variant)
             row = load(context.config, folder)
-            failed = row is not None and (row['status'] == 'blocked' or row['layout'].get('error'))
+            failed = row is not None and (
+                row['status'] == 'blocked' or row['layout'].get('error') or
+                any(b['layout'].get('error') for b in row.get('family', {}).get('bases', [])))
             if row is not None and not (retry and failed):
                 reused += 1
             elif new >= limit:
