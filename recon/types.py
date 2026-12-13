@@ -9,6 +9,8 @@ from . import (build, calibration, profiles, type_allocations, type_camera, type
 from .type_evidence import TypeEvidence
 from .util import atomic_bytes, atomic_json, digest
 
+STREAM_PLANS = ('stream', 'stream-checks', 'stream-interfaces')
+
 
 def commands(parser):
     actions = parser.add_subparsers(dest='operation', required=True)
@@ -82,7 +84,7 @@ def snapshot(config, path):
     plan = request(config, path)
     calibration.fields(plan, 'version snapshot table unit header', ('refinement',))
     if (type(plan['version']) is not int or plan['version'] != 1
-            or ('refinement' in plan and plan['refinement'] not in ('stream', 'stream-checks', 'camera'))
+            or ('refinement' in plan and plan['refinement'] not in (*STREAM_PLANS, 'camera'))
             or not all(calibration.text(plan[k]) for k in ('unit', 'table', 'header'))):
         raise ValueError('invalid type plan')
     doc, prefix, sources = inputs(config, plan['snapshot'])
@@ -106,14 +108,18 @@ def proposal(config, path):
     text, body, interface = generate(sources[header], sources[source], evidence)
     proposed = {**sources, header: text, source: body}
     paths = [header, source]
-    if plan.get('refinement') in ('stream', 'stream-checks'):
+    if plan.get('refinement') in STREAM_PLANS:
         type_refinements.stream(item, proposed, interface)
         paths.append(type_refinements.IDS)
-        if plan['refinement'] == 'stream-checks':
+        if plan['refinement'] != 'stream':
             from . import stream_checks
             if source != stream_checks.SOURCE:
                 raise ValueError('unexpected stream diagnostic unit')
             proposed[source] = stream_checks.candidate(proposed)
+        if plan['refinement'] == 'stream-interfaces':
+            from . import stream_interfaces
+            proposed = stream_interfaces.candidate(proposed)
+            paths.extend(p for p in stream_interfaces.HEADERS if p != header)
     record = dict(plan=plan, evidence=evidence, interface=interface,
                   before={p: doc['pins'][prefix+p] for p in paths},
                   after={p: sha256(proposed[p].encode()).hexdigest() for p in paths},
@@ -126,6 +132,9 @@ def proposal(config, path):
     atomic_bytes(folder/'definition.cpp', proposed[source].encode())
     if type_refinements.IDS in paths:
         atomic_bytes(folder/'Ids.h', proposed[type_refinements.IDS].encode())
+    for path in paths:
+        if path not in (header, source, type_refinements.IDS):
+            atomic_bytes(build.tree_path(folder, path), proposed[path].encode())
     return SimpleNamespace(config=config, plan=plan, doc=doc, prefix=prefix, folder=folder,
                            evidence=evidence, interface=interface, sources=sources, proposed=proposed)
 
