@@ -144,12 +144,21 @@ Linker script and memory map
                         checks=[dict(check='functions',name='exact_body',state='exact')],header_copies=[]),0
         truth=dict(passed=True,findings=[],counts={kind:{basis:dict(right=1,wrong=0,undecided=0)
                    for basis in ('record','anchored','bounded','ambiguous')} for kind in ('functions','weak')})
+        def joint(program, reports, *, all_units, objects):
+            self.assertEqual(len(reports), len(objects))
+            if len(reports) < len(u.FILES):
+                return dict(state='open', objects_checked=True, coverage=[dict(
+                    state='open', reason='allocated symbol has no tested definition')]), 1
+            return dict(state='closed'), 0
         with patch.object(u,'compare_unit',side_effect=compare), patch.object(u,'truth',return_value=truth), \
-                patch.object(u,'check_boundaries',return_value=(dict(state='closed'),0)) as boundary:
+                patch.object(u,'check_boundaries',side_effect=joint) as boundary:
             checks,text=u.inspect(read)
         self.assertEqual(len(calls),len(u.ORDERS)*len(u.FILES)*(1+len(u.VARIANTS)))
-        self.assertEqual(boundary.call_count,len(u.ORDERS)*(1+len(u.VARIANTS)))
+        self.assertEqual(boundary.call_count,len(u.ORDERS)*(1+len(u.VARIANTS)+len(u.FILES)))
         self.assertTrue(all(c.kwargs['all_units'] for c in boundary.call_args_list))
+        self.assertTrue(all('objects' in c.kwargs for c in boundary.call_args_list))
+        self.assertEqual(sum('omitted report' in label and ok for label,ok in checks), 8)
+        self.assertIn('Omitted report omega.cpp: open; allocated-symbol coverage:', text)
         self.assertEqual(sum('named check' in label for label,_ in checks),2*len(u.VARIANTS))
         self.assertNotIn('exact_body',text)
         self.assertEqual(text.count('| Kind | Basis |'),2)

@@ -71,9 +71,16 @@ def main(argv=None):
                 for row in result['contributions']:
                     if 'section' in row:
                         print(f"section {row['name']} 0x{row['start']:x}..0x{row['end']:x}: {row['state']}"+
-                              ('; '+row['reason'] if row.get('reason') else ''))
+                              ('; '+row['reason'] if row.get('reason') else '')+
+                              ('; first symbol '+row['symbol'] if 'symbol' in row else ''))
                     else:
                         print(f"{row.get('input_name', 'other '+str(row.get('other', '?')))}: {row['state']}; {row['reason']}")
+                for row in result['coverage']:
+                    label = (f"file record {row['index']} {row['name']}" if 'index' in row else
+                             'symbol '+row['symbol']['name'])
+                    print(f"{label}: {row['state']}; {row['reason']}")
+                for row in result['reports']:
+                    print(f"report {row.get('unit', '')}: {row['state']}; {row['reason']}")
                 for row in result['weak_symbols']:
                     print(f"kept weak {row['symbol']['name']}: {row['state']}")
             return code

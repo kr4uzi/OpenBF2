@@ -278,6 +278,11 @@ The checks are:
    Bytes before and after the established contribution are outside the unit's
    coverage. They cannot by themselves make a unit unverified; the joint boundary
    check settles them from the neighbouring contributions' program addresses.
+   A zero-initialized contribution located only through references needs two
+   distinct agreeing reference fields, or a paired named object. One reference
+   leaves its location `unverified`, even when all bytes or its BSS extent agree.
+   Its contribution and data check say `neighbours required`; only the joint
+   check can confirm that location as described below.
    A thread-local symbol (kind 6) on either side, or an allocated `.tdata`/`.tbss`
    contribution, makes the unit `unverified` with an explicit thread-local reason;
    thread-local ownership and layout are unsupported.
@@ -349,6 +354,12 @@ user's keeper checks or separate header list. A changed referenced constant may
 also make the function that references it different, as required by the function
 rules; this is not a second changed source file.
 
+Every joint compiler check supplies `--all-units` and each report's object.
+Separate planted omissions leave out each unit's report and object in turn,
+including the unit without file-private functions or objects. Each omission must
+leave allocated-symbol coverage open; the kit report names whether an absent
+file record or an allocated symbol without a tested definition caught it.
+
 The kit driver only compiles and links. After the container is removed, ordinary
 Python reads the resulting objects, programs and linker maps, runs the judges and
 writes all results to `toolchains/KIT/matchcheck.md`. No fixture program is run.
@@ -393,6 +404,34 @@ with `_end` at that end, `__bss_start` marking the section start or earlier, and
 no object occupying the tail. The report names this rule. No general output-end
 alignment allowance covers other bytes.
 
+Padding must contain no program symbol of any kind or binding, including an
+unnamed or zero-sized label, and no sized symbol may overlap it. Absolute
+addresses and all recorded symbol addresses/extents are checked directly from
+the program symbol table. A veto produces `open` with section, range and first
+symbol name. The same test applies to interior alignment gaps and the `.bss`
+end rule. That rule can exclude tails of four or more bytes, wrong word
+boundaries, missing script markers and any symbol-bearing or symbol-overlapped
+tail. It cannot distinguish a symbol-free input contribution of one to three
+bytes from script rounding at exactly those addresses. Script markers and zero
+initialization alone do not prove that no such input existed.
+
+With `--all-units`, coverage also starts from the program symbol table and its
+derived layout, independently of the supplied reports. Every file record owning
+an allocated function or object, with any binding, needs a report or compared
+`--other` definitions covering its symbols. An absent record is `open`, with its
+numeric record index and name. Every allocated symbol without a layout owner
+also needs a tested definition; uncovered entries are `open` by symbol identity.
+The JSON `coverage` rows retain these findings even if other contributions cover
+the same bytes. Records with no allocated symbols impose no record requirement.
+
+A zero-initialized contribution pending location confirmation can be
+`confirmed by neighbours` only in the joint output. It must tile exactly between
+two independently exact contributions from other inputs, with no overlap or
+alignment violation. A section boundary, alignment padding, an unverified
+neighbour or two pending locations cannot supply this confirmation. The unit
+report remains unverified. This confirmation settles only its specific location
+check; every other unit comparison must still pass.
+
 Repeatable `--other OBJECT` inputs explicitly name start-up objects or extracted
 library members outside the reconstruction. The unit machinery locates and
 compares their allocated contributions and relocation targets; BSS has its
@@ -423,8 +462,19 @@ program. `--object UNIT=FILE` is repeatable, with UNIT the program's numeric
 file-record index. When supplied, an object is required for every report, with
 no extra or repeated units, and each file's SHA-256 must equal its report's object
 digest. A mismatch is unusable. The Python API accepts the same index-to-ELF
-mapping in `objects`. Without this option, text output says once that the reports
-were not checked against objects; JSON has `objects_checked=false`.
-Reports are evidence records, not signed attestations; regenerate them
-from the unit judge when evaluating changed objects. All units complete plus a
-closed `--all-units` boundary check is the coverage gate.
+mapping in `objects`. After validating the digest, the joint checker runs the
+same unit judge on the object and program again. All verdicts, claims and
+contribution starts, sizes and alignments come from that result. The JSON only
+names the unit/file record and expected digests. Any difference from the newly
+derived result is an `open` finding named `stale report` in `reports`; an
+incomplete comparison also leaves the joint check open except for the specific
+neighbour confirmation above. Contribution output section names retain their
+raw identity for comparison; unsafe names are escaped only for display.
+
+Without objects, text output says once that reports were not checked against
+objects; JSON has `objects_checked=false`. With `--all-units` this is unusable,
+exit 2, even if the report claims full coverage. Partial or extra object mappings
+are also unusable. Reports are evidence records, not signed attestations;
+regenerate them when evaluating changed objects. A closed, object-verified
+`--all-units` check, with all unit comparisons complete or specifically confirmed
+by neighbours, is the coverage gate.

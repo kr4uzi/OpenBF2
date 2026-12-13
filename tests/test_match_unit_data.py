@@ -47,14 +47,14 @@ class UnitDataTests(unittest.TestCase):
         r,code=self.judge(p,o)
         self.assertEqual(code,0,r)
         self.assertEqual(check_boundaries(ELF(p.build()),[r])[1],0)
-        self.assertEqual(check_boundaries(ELF(p.build()),[r],all_units=True)[1],1)
+        self.assertEqual(check_boundaries(ELF(p.build()),[r],all_units=True, objects={1: ELF(o.build())})[1],1)
 
     def test_anonymous_readonly_per_reference_extent(self):
         p,o,_=data_pair(extra=4)
         r,code=self.judge(p,o)
         self.assertEqual(code,0,r)
         self.assertTrue(any(x.get('inferred') for x in r['checks']))
-        self.assertEqual(check_boundaries(ELF(p.build()),[r],all_units=True)[1],1)
+        self.assertEqual(check_boundaries(ELF(p.build()),[r],all_units=True, objects={1: ELF(o.build())})[1],1)
 
     def test_unreferenced_equal_readonly_bytes_are_not_searched(self):
         p,o,_=data_pair(referenced=False)

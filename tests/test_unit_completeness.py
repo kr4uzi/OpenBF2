@@ -35,7 +35,7 @@ class UnitCompletenessTests(unittest.TestCase):
             p, _, _, records = fixture(data=data, weak=True)
             _, _, objects, _ = fixture(data=data)
             reports = [compare_unit(p, o, file_record=records[f])[0] for f, o in objects.items()]
-            r, code = check_boundaries(p, reports, all_units=True)
+            r, code = check_boundaries(p, reports, all_units=True, objects={records[f]: o for f, o in objects.items()})
             self.assertEqual((r['state'], code), ('open', 1), r)
             self.assertEqual(r['weak_symbols'][0]['state'], 'open')
             self.assertEqual(r['weak_symbols'][0]['symbol']['name'], '_ZTV1W' if data else 'weak_function')
@@ -62,7 +62,7 @@ class UnitCompletenessTests(unittest.TestCase):
             r, code = self.judge(p, o)
             self.assertEqual(code, 0, r)
             self.assertEqual(check_boundaries(ELF(p.build()), [r])[1], 0)
-            joint, code = check_boundaries(ELF(p.build()), [r], all_units=True)
+            joint, code = check_boundaries(ELF(p.build()), [r], all_units=True, objects={1: ELF(o.build())})
             self.assertEqual(code, 1, joint)
             self.assertTrue(any(x.get('start') == 0x4008 and x['state'] == 'open'
                                 for x in joint['contributions']), joint)

@@ -60,18 +60,18 @@ class BoundariesTests(unittest.TestCase):
     def test_prefix_suffix_both_neighbours_and_edge_claims(self):
         for data in (False, True):
             with self.subTest(data=data):
-                p, reports, _, _ = fixture(data=data)
+                p, reports, objects, records = fixture(data=data)
                 self.assertTrue(all(r['state'] == 'complete' for r in reports.values()), reports)
                 self.assertTrue(all(r['counts']['boundary'] for r in reports.values()))
                 self.assertTrue(all(r['condition'] for r in reports.values()))
-                r, code = check_boundaries(p, list(reports.values()), all_units=True)
+                r, code = check_boundaries(p, list(reports.values()), all_units=True, objects={records[f]: o for f, o in objects.items()})
                 self.assertEqual((r['state'], code), ('closed', 0), r)
                 self.assertEqual({c['side'] for r in reports.values() for c in r['claims']}, {'before', 'after'})
 
     def test_hole_or_wrong_end_is_different(self):
         for names in (['leading', 'g0', 'g2'], ['leading', 'g1']):
             for data in (False, True):
-                p, reports, _, _ = fixture(data=data, claims={'a.cpp': names, 'b.cpp': ['g3', 'trailing']})
+                p, reports, objects, records = fixture(data=data, claims={'a.cpp': names, 'b.cpp': ['g3', 'trailing']})
                 a = reports['a.cpp']
                 self.assertEqual(a['state'], 'incomplete')
                 self.assertTrue(any(r['state'] == 'different' and 'misplaced' in r.get('reason', '') for r in a['checks']), a)
@@ -84,22 +84,22 @@ class BoundariesTests(unittest.TestCase):
 
     def test_unit_without_private_symbols_claims_one_interior_run(self):
         for data in (False, True):
-            p, reports, _, _ = fixture(middle=True, data=data)
+            p, reports, objects, records = fixture(middle=True, data=data)
             self.assertTrue(all(r['state'] == 'complete' for r in reports.values()), reports)
             self.assertEqual(reports['middle.cpp']['claims'][0]['side'], 'inside')
-            self.assertEqual(check_boundaries(p, list(reports.values()), all_units=True)[1], 0)
-            p, reports, _, _ = fixture(middle=True, data=data, claims={
+            self.assertEqual(check_boundaries(p, list(reports.values()), all_units=True, objects={records[f]: o for f, o in objects.items()})[1], 0)
+            p, reports, objects, records = fixture(middle=True, data=data, claims={
                 'a.cpp': ['leading', 'g0'], 'middle.cpp': ['g1', 'g3'], 'b.cpp': ['trailing']})
             self.assertEqual(reports['middle.cpp']['state'], 'incomplete')
 
     def test_double_claim_and_unclaimed_entry_are_named(self):
         for data in (False, True):
-            p, reports, _, _ = fixture(data=data, claims={
+            p, reports, objects, records = fixture(data=data, claims={
                 'a.cpp': ['leading', 'g0', 'g1', 'g2'], 'b.cpp': ['g2', 'g3', 'trailing']})
             r, code = check_boundaries(p, list(reports.values()))
             self.assertEqual(code, 1)
             self.assertIn('g2', [n for g in r['gaps'] for n in g['overlapping']])
-            p, reports, _, _ = fixture(data=data, claims={
+            p, reports, objects, records = fixture(data=data, claims={
                 'a.cpp': ['leading', 'g0'], 'b.cpp': ['g2', 'g3', 'trailing']})
             self.assertTrue(all(r['state'] == 'complete' for r in reports.values()))
             r, code = check_boundaries(p, list(reports.values()))
@@ -107,23 +107,23 @@ class BoundariesTests(unittest.TestCase):
             self.assertIn('g1', [n for g in r['gaps'] for n in g['unclaimed']])
 
     def test_open_end_only_fails_with_all_units(self):
-        p, reports, _, _ = fixture()
+        p, reports, objects, records = fixture()
         r, code = check_boundaries(p, [reports['a.cpp']])
         self.assertEqual(code, 0)
         self.assertIn('open end', [g['state'] for g in r['gaps']])
-        self.assertEqual(check_boundaries(p, [reports['a.cpp']], all_units=True)[1], 1)
-        p, reports, _, _ = fixture(middle=True)
+        self.assertEqual(check_boundaries(p, [reports['a.cpp']], all_units=True, objects={records['a.cpp']: objects['a.cpp']})[1], 1)
+        p, reports, objects, records = fixture(middle=True)
         r, code = check_boundaries(p, [reports['a.cpp'], reports['b.cpp']])
         self.assertEqual(code, 1, r)
         self.assertIn('g1', [name for g in r['gaps'] for name in g['unclaimed']])
-        p, reports, _, _ = fixture(middle=True, claims={
+        p, reports, objects, records = fixture(middle=True, claims={
             'a.cpp': ['leading', 'g0'], 'middle.cpp': ['g2'], 'b.cpp': ['g3', 'trailing']})
         # The absent right neighbour cannot excuse a hole between tested runs.
         r, code = check_boundaries(p, [reports['a.cpp'], reports['middle.cpp']])
         self.assertEqual(code, 1, r)
 
     def test_anchorless_runs_must_follow_unit_order(self):
-        p, reports, _, _ = fixture(middle=True, claims={
+        p, reports, objects, records = fixture(middle=True, claims={
             'a.cpp': ['leading'], 'middle.cpp': ['g0', 'g1'], 'b.cpp': ['g2', 'g3', 'trailing']})
         # Hand-edited reports can each describe a contiguous run and still
         # disagree with the link order. Refuse that partition as open.
@@ -146,14 +146,14 @@ class BoundariesTests(unittest.TestCase):
 
     def test_kept_weak_joint_check_requires_one_exact_defining_report(self):
         for data in (False, True):
-            p, exact, _, _ = fixture(data=data, weak=True)
-            _, changed, _, _ = fixture(data=data, weak=True, changed=True)
-            r, code = check_boundaries(p, list(changed.values()), all_units=True)
+            p, exact, exact_objects, records = fixture(data=data, weak=True)
+            _, changed, changed_objects, _ = fixture(data=data, weak=True, changed=True)
+            r, code = check_boundaries(p, list(changed.values()), all_units=True, objects={records[f]: o for f, o in changed_objects.items()})
             self.assertEqual(code, 1, r)
             self.assertEqual(r['weak_symbols'][0]['state'], 'different')
             self.assertTrue(all(x['weak_symbols'][0]['state'] == 'different' for x in changed.values()))
-            r, code = check_boundaries(p, [exact['a.cpp'], changed['b.cpp']], all_units=True)
-            self.assertEqual(code, 0, r)
+            r, code = check_boundaries(p, [exact['a.cpp'], changed['b.cpp']], all_units=True, objects={records['a.cpp']: exact_objects['a.cpp'], records['b.cpp']: changed_objects['b.cpp']})
+            self.assertEqual(code, 1, r)
             self.assertEqual(r['weak_symbols'][0]['state'], 'closed')
 
     def test_object_digest_and_weak_symbol_evidence_are_validated(self):
@@ -168,13 +168,18 @@ class BoundariesTests(unittest.TestCase):
                        lambda r: r['weak_symbols'][0].update(state='missing'),
                        lambda r: r['weak_symbols'].append(r['weak_symbols'][0])):
             r = copy.deepcopy(a); mutate(r)
-            with self.assertRaises(Unusable):
-                check_boundaries(p, [r], objects={records['a.cpp']: objects['a.cpp']})
+            if r.get('object_sha256') == '0'*64:
+                with self.assertRaises(Unusable):
+                    check_boundaries(p, [r], objects={records['a.cpp']: objects['a.cpp']})
+            else:
+                result, code = check_boundaries(p, [r], objects={records['a.cpp']: objects['a.cpp']})
+                self.assertEqual(code, 1, result)
+                self.assertEqual(result['reports'][0]['reason'], 'stale report')
         with self.assertRaises(Unusable):
             check_boundaries(p, list(reports.values()), objects={})
 
     def test_bad_provenance_unknown_gap_omission_and_duplicate_report_unusable(self):
-        p, reports, _, _ = fixture()
+        p, reports, objects, records = fixture()
         a = reports['a.cpp']
         for mutate in (lambda r: r.update(program_sha256='bad'), lambda r: r.update(claims=[]),
                        lambda r: r['claims'][0]['gap'].update(section=999),
@@ -193,8 +198,8 @@ class BoundariesTests(unittest.TestCase):
         result, code = compare_unit(p, objects['a.cpp'], file_record=records['a.cpp'])
         self.assertEqual(code, 1)
         self.assertTrue(any(r['check'] == 'extent' for r in result['checks']))
-        with self.assertRaisesRegex(Unusable, 'no certain extent'):
-            check_boundaries(p, [result], all_units=True)
+        self.assertEqual(check_boundaries(p, [result], all_units=True,
+                         objects={records['a.cpp']: objects['a.cpp']})[1], 1)
 
     def test_cli_report_roundtrip_and_exit_codes(self):
         p, reports, objects, records = fixture()
@@ -210,8 +215,12 @@ class BoundariesTests(unittest.TestCase):
                 self.assertEqual(main(args), 0)
                 self.assertIn('boundaries: closed, 2 open ends', output.getvalue())
                 self.assertIn('Reports were not checked against objects.', output.getvalue())
-                self.assertEqual(main(args+['--all-units']), 1)
-                self.assertEqual(main(args+[str(root/'b.json'), '--all-units']), 0)
+                self.assertEqual(main(args+['--all-units']), 2)
+                self.assertEqual(main(args+[str(root/'b.json'), '--all-units']), 2)
+                (root/'b.o').write_bytes(objects['b.cpp'].data)
+                self.assertEqual(main(args+[str(root/'b.json'), '--all-units',
+                    '--object', str(records['a.cpp'])+'='+str(root/'o'),
+                    '--object', str(records['b.cpp'])+'='+str(root/'b.o')]), 0)
             with contextlib.redirect_stdout(io.StringIO()) as output:
                 self.assertEqual(main(args+['--object', str(records['a.cpp'])+'='+str(root/'o')]), 0)
                 self.assertNotIn('not checked', output.getvalue())

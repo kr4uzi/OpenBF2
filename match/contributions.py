@@ -5,9 +5,20 @@ from .elf import Unusable
 from .padding import padding_instruction
 
 
+def gap_symbol(program, start, end):
+    """Symbols of any kind/binding veto padding, including zero-sized labels.
+
+    Do not infer occupancy from a symbol's type, binding or section classification.
+    A recorded address or sized extent in the gap is enough to refuse padding.
+    """
+    return min((s for s in program.symtab if (start <= s.value < end or
+                     s.size and s.value < end and s.value+s.size > start)),
+               key=lambda s: (s.value, s.table, s.index), default=None)
+
+
 def linker_padding(program, section, start, end, alignment):
     """Only the later input's alignment can explain an interior linker gap."""
-    if not 0 < end-start < alignment or end % alignment:
+    if not 0 < end-start < alignment or end % alignment or gap_symbol(program, start, end):
         return False
     sec = program.section(section)
     if sec.kind == 8:
@@ -39,11 +50,11 @@ def bss_end_padding(program, section, start):
     if ('_end', end) not in markers or not any(name == '__bss_start' and value <= sec.address
                                              for name, value in markers):
         return False
-    return not any(s.section == section and s.kind in (1, 2, 6) and
-                   s.value < end and s.value+s.size > start for s in program.symtab)
+    return gap_symbol(program, start, end) is None
 
 
 def check_contributions(program, reports, *, all_units):
+    from .ownership import public
     sections = defaultdict(list)
     rows = []
     weak = {(s.table, s.index): s for s in program.symtab if s.binding == 2}
@@ -98,7 +109,8 @@ def check_contributions(program, reports, *, all_units):
                     s = weak[tuple(sid)]
                     if c['state'] == 'exact' and (s.section != pi or not start <= s.value or s.value+s.size > start+size):
                         raise Unusable('shared weak symbol lies outside contribution')
-            if c['state'] != 'exact' or start % align and c['sharing'] != 'mergeable':
+            tentative = c.get('confirmation') == 'neighbours required' and c['state'] == 'unverified'
+            if (c['state'] != 'exact' and not tentative) or start % align and c['sharing'] != 'mergeable':
                 # An unsuccessful discarded header comparison does not claim bytes.
                 if c['sharing'] != 'weak':
                     rows.append(dict(section=pi, name=ps.name, start=start, end=start+size,
@@ -110,6 +122,21 @@ def check_contributions(program, reports, *, all_units):
         if not ps.flags & 2 or not ps.size:
             continue
         spans = sorted(sections[pi], key=lambda c: (c['start'], c['start']+c['size']))
+        for n, c in enumerate(spans):
+            if c.get('confirmation') != 'neighbours required':
+                continue
+            start, stop = c['start'], c['start']+c['size']
+            left, right = spans[n-1] if n else None, spans[n+1] if n+1 < len(spans) else None
+            confirmed = (left is not None and right is not None and
+                         left['state'] == right['state'] == 'exact' and
+                         left['owner'] != c['owner'] != right['owner'] and
+                         left['start']+left['size'] == start and stop == right['start'] and
+                         not start % c['alignment'] and
+                         all(a is c or a['start'] >= stop or a['start']+a['size'] <= start for a in spans))
+            rows.append(dict(section=pi, name=ps.name, start=start, end=stop,
+                             unit=list(c['owner']), input_section=c['input_section'],
+                             state='confirmed by neighbours' if confirmed else 'open',
+                             reason='zero-initialized contribution requires two neighbours'))
         if not spans:
             rows.append(dict(section=pi, name=ps.name, start=ps.address, end=ps.address+ps.size,
                              state='open' if all_units else 'open end'))
@@ -133,9 +160,13 @@ def check_contributions(program, reports, *, all_units):
                                      end=min(stop, a['start']+a['size']), state='overlapping'))
             if start > end:
                 padding = linker_padding(program, pi, end, start, c['alignment'])
-                rows.append(dict(section=pi, name=ps.name, start=end, end=start,
+                row = dict(section=pi, name=ps.name, start=end, end=start,
                                  state='closed' if padding else 'open',
-                                 reason='linker alignment padding' if padding else 'uncovered program bytes'))
+                                 reason='linker alignment padding' if padding else 'uncovered program bytes')
+                symbol = gap_symbol(program, end, start)
+                if symbol is not None:
+                    row.update(reason='program symbol occupies uncovered range', symbol=public(symbol.name))
+                rows.append(row)
             active.append(c)
             end = max(end, stop)
         if end < ps.address+ps.size:
@@ -144,5 +175,8 @@ def check_contributions(program, reports, *, all_units):
                        state='closed' if padding else 'open' if all_units else 'open end')
             if padding:
                 row['reason'] = 'GNU i386 .bss end rounded to four bytes (_end, __bss_start)'
+            symbol = gap_symbol(program, end, ps.address+ps.size)
+            if symbol is not None and ps.name == '.bss' and ps.kind == 8:
+                row.update(state='open', reason='program symbol occupies uncovered range', symbol=public(symbol.name))
             rows.append(row)
-    return rows
+    return public(rows)

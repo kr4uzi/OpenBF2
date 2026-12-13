@@ -167,6 +167,7 @@ def build(execute, work, source, compiler, commands, checks):
 def inspect(read):
     objects = {f[:-4]+'.o': ELF(read(f[:-4]+'.o')) for f in FILES}
     base, variants, layouts, boundaries, variant_boundaries = {}, {}, [], {}, {}
+    omissions = {}
     for n in range(len(ORDERS)):
         program = ELF(read('unit-program'+str(n)))
         results = {}
@@ -176,21 +177,39 @@ def inspect(read):
                 raise Unusable('unit fixture has no unique program file record: '+file)
             results[file], _ = compare_unit(program, objects[file[:-4]+'.o'], file_record=records[0].index)
         base[str(n)] = results
-        boundaries[str(n)], _ = check_boundaries(program, list(results.values()), all_units=True)
+        supplied = {next(s.index for s in program.symtab if s.kind == 4 and s.name == f): objects[f[:-4]+'.o']
+                    for f in FILES}
+        boundaries[str(n)], _ = check_boundaries(program, list(results.values()), all_units=True, objects=supplied)
+        # Exercise omitted reports separately from changed candidate objects,
+        # including inputs with no private symbol anchors.
+        omissions[str(n)] = {}
+        for omitted in FILES:
+            index = next(s.index for s in program.symtab if s.kind == 4 and s.name == omitted)
+            omissions[str(n)][omitted], _ = check_boundaries(program,
+                [r for f, r in results.items() if f != omitted], all_units=True,
+                objects={i: o for i, o in supplied.items() if i != index})
         layouts.append(truth(program, objects, read('layout'+str(n)+'.map').decode()))
         variants[str(n)], variant_boundaries[str(n)] = {}, {}
         for variant, (changed, _, _, _) in VARIANTS.items():
             v = variants[str(n)][variant] = {}
+            variant_objects = {}
             for file in FILES:
                 obj = ELF(read(variant+'-'+file[:-4]+'.o')) if changed.endswith('.h') or file == changed else objects[file[:-4]+'.o']
                 record = next(s for s in program.symtab if s.kind == 4 and s.name == file)
+                variant_objects[record.index] = obj
                 v[file], _ = compare_unit(program, obj, file_record=record.index)
-            variant_boundaries[str(n)][variant], _ = check_boundaries(program, list(v.values()), all_units=True)
+            variant_boundaries[str(n)][variant], _ = check_boundaries(program, list(v.values()),
+                                                                     all_units=True, objects=variant_objects)
     checks = []
     for n in base:
         checks += [('order '+n+' '+label, ok) for label, ok in assess_units(base[n], variants[n], variant_boundaries[n])]
     checks += [('layout truth '+str(n), r['passed']) for n, r in enumerate(layouts)]
     checks += [('unit boundaries '+n, r['state'] == 'closed') for n, r in boundaries.items()]
+    for n, group in omissions.items():
+        for file, r in group.items():
+            caught = any(c['state'] == 'open' for c in r.get('coverage', []))
+            checks.append(('order '+n+' omitted report '+file+' allocated-symbol coverage',
+                           r['state'] == 'open' and caught and r.get('objects_checked', False)))
     for n, group in variants.items():
         for variant, results in group.items():
             changed, _, _, _ = VARIANTS[variant]
@@ -217,6 +236,9 @@ def inspect(read):
         for file, r in results.items():
             text += compact(file, r)
         text += '- Boundaries: '+joint(boundaries[n])+'.\n'
+        for file, r in omissions[n].items():
+            reasons = sorted({c['reason'] for c in r.get('coverage', []) if c['state'] == 'open'})
+            text += '- Omitted report '+file+': '+r['state']+'; allocated-symbol coverage: '+', '.join(reasons)+'.\n'
     for n, group in variants.items():
         for variant, results in group.items():
             text += 'Order '+n+' '+variant+'; boundaries '+joint(variant_boundaries[n][variant])+':\n'

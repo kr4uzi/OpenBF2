@@ -81,6 +81,8 @@ class Unit:
         self.rows, self.headers = [], []
         self.section_contributions = []
         self.data_bases = {}
+        self.reference_places = defaultdict(set)
+        self.neighbour_sections = set()
         self.ambiguous_arrays = set()
         self.weak_comparisons = {}
         self.function_states = {}
@@ -405,6 +407,7 @@ class Unit:
                 addend = int.from_bytes(self.o.bytes(s.section, rel.offset, 4), 'little', signed=True)
                 base = ((value+(place if rel.kind == 2 else 0))-addend-target.value) & 0xffffffff
                 bases[target.section].add(base)
+                self.reference_places[target.section].add((s.section, rel.offset))
         for s in defined(self.o, 1):
             p = self.pairs.get(s.index)
             if p and s.section != 0xfff2:
@@ -497,9 +500,19 @@ class Unit:
                 except Unusable as error:
                     state, reason = 'unverified', str(error)
                 self.charge()
-            self.add('data', s.name, state, reason, size=s.size, extent='whole contribution', header=foreign)
+            tentative = (state == 'exact' and not anchors and s.name not in ARRAYS
+                         and len(self.reference_places[i]) < 2
+                         and (s.kind == 8 or not self.o.relocations.get(i)
+                              and not any(self.o.bytes(i, 0, s.size))))
+            details = {}
+            if tentative:
+                self.neighbour_sections.add(i)
+                details = dict(input_section=i, confirmation='neighbours required')
+            self.add('data', s.name, 'unverified' if tentative else state,
+                     'zero-initialized contribution has only one reference place' if tentative else reason,
+                     size=s.size, extent='whole contribution', header=foreign, **details)
             self.covered[i].append((0, s.size))
-            self.data_bases[i] = (base, pi, state,
+            self.data_bases[i] = (base, pi, 'unverified' if tentative else state,
                                   'named object' if anchors else
                                   'array entry' if s.name in ARRAYS else 'reference')
             if state != 'exact':
@@ -620,10 +633,12 @@ class Unit:
             sharing = 'weak'
             if any(s.size != self.pairs[s.index].size for s in symbols):
                 state = 'different'
-        self.section_contributions.append(dict(input_section=i, input_name=public(sec.name),
-            offset=offset, section=pi, output_section=public(self.p.section(pi).name),
+        self.section_contributions.append(dict(input_section=i, input_name=sec.name,
+            offset=offset, section=pi, output_section=self.p.section(pi).name,
             start=base, size=size, alignment=max(1, sec.alignment), basis=basis, state=state,
             sharing=sharing, shared_symbols=shared if sharing == 'weak' else []))
+        if i in self.neighbour_sections:
+            self.section_contributions[-1]['confirmation'] = 'neighbours required'
 
     def contributions(self):
         """Report established input spans; bytes outside them are joint evidence."""
@@ -716,7 +731,7 @@ class Unit:
             for lo, hi in span_gaps(0, sec.size, spans):
                 self.add('coverage', sec.name+f'+0x{lo:x}', 'unverified',
                          'allocated contribution has no established program span', size=hi-lo)
-                self.section_contributions.append(dict(input_section=i, input_name=public(sec.name),
+                self.section_contributions.append(dict(input_section=i, input_name=sec.name,
                     offset=lo, section=None, output_section=None, start=None, size=hi-lo,
                     alignment=max(1, sec.alignment), basis=None, state='unverified',
                     sharing='', shared_symbols=[]))
@@ -764,7 +779,7 @@ def render(result, *, nonexact=False):
         lines[0] += '; '+result['condition']
     lines += ['program SHA-256: '+result['program_sha256'],
               'object SHA-256: '+result['object_sha256']]
-    lines += [f"contribution {r['input_name']} -> {r['output_section']} {hex(r['start']) if r['start'] is not None else '?'}+0x{r['size']:x}; alignment {r['alignment']}; {r['basis']}; {r['state']}" for r in result['contributions']]
+    lines += [f"contribution {public(r['input_name'])} -> {public(r['output_section'])} {hex(r['start']) if r['start'] is not None else '?'}+0x{r['size']:x}; alignment {r['alignment']}; {r['basis']}; {r['state']}" for r in result['contributions']]
     lines += [f"kept weak {r['symbol']['name']}: {r['state']}" for r in result['weak_symbols']]
     def show(row, prefix=''):
         lines.append(prefix+f"{row['check']} {row['name']}: {row['state']}"+
