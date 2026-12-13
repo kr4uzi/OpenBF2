@@ -128,3 +128,69 @@ The reduced study digest is
 `6087a22dd930898f87321337b1d37cac60fc42e2222979d5b85238495ff7fe12`.
 The rejected study digest is
 `d2141c8c27652144af03c3cfbd551603093a6f464ea3c9119ece57b840d02b21`.
+
+## Ordered mesh definitions
+
+The ordered candidate starts from the reduced snapshot. It matches
+**46/67** functions and **4,665/9,350** unique bytes, retaining all 45
+reduced matches. The seven full unit comparisons found zero lost facts.
+Only the Camera and CollisionMeshTemplate objects changed. All seven units
+remain incomplete. The compiler selection and production tree are unchanged.
+
+The [mesh transformation](../tests/mesh_abi.py) checks a pinned source
+digest and moves each line exactly once into the linked definition order.
+It restores the `dice::hfe::Vec3` type identity. The vector has explicit
+construction, copying and assignment. The debug palette stays an array
+of constant triples and converts to a vector at use sites. This avoids
+the dynamic array initialization that displaced the index guard.
+The unsigned-short vector helper at `33:48825` retains its verified copy
+and span. The independent judge accepts the Camera virtual table. See
+[interface reconstruction](types.md) for its remaining evidence gaps.
+
+Both missing mesh names now resolve. `addVertex` (`33:34275`) matches
+all 153 bytes including the references to `getValidLod`, the vector
+insertion helper and `LocalBoundingBox::expand`.
+`getBoundingBoxMinMax` (`33:48524`) compares as different at 372 bytes
+against the original 374. Overall, 17 functions differ and four remain
+unverified. No selected name is unusable.
+
+### Storage and stream limits
+
+The [storage report](../tests/abi_storage.py) groups five direct references
+to two four-byte globals in the original uninitialized data section.
+It checks caller identities and embedded pointer values before reporting
+possible defining records. Each row describes a gap between established file
+contributions. Neither object has a certain owner.
+
+| Global | Symbol | Referring functions and byte offsets | Candidate file records |
+| --- | --- | --- | --- |
+| `playerManager` | `33:15547` | `handleMessage` +99 and +172 | `Module.cpp`, `ModuleIDs.cpp`, `ModuleWorld.cpp` |
+| `g_system` | `33:36306` | `handleExplosion` +87, `voteInProgress` +7, `timeRemaining` +7 | `StringUtil.cpp`, `System.cpp` |
+
+To close these checks, the defining contributions must establish ownership
+and storage layout. The probe judge currently verifies local spans. It
+would also need to bind a verified external definition and joint ownership
+evidence to each referring object. The report grants no credit for
+candidate ownership.
+
+Removing the five explicit stream interface destructors while keeping
+`IBase` intact reproduced the reduced MemStream object byte for byte.
+The complete destructor still emits two `IBase` table writes and occupies
+62 bytes against 43. Removing the shared base destructor lost existing
+type evidence. The ordered snapshot preserves the reduced stream declarations.
+
+### Reproduce the comparison
+
+After the reduced run above, use the same configured original and compiler.
+
+```sh
+python3 tests/prepare_abi.py --ordered
+python3 -m recon flagsearch cache/dice-abi-ordered.json --limit 1
+python3 tests/report_abi.py --ordered > state/dice-abi-ordered-replay.json
+```
+
+The ordered digest is
+`239533f779804338e6850cf48754a739ade685ed7b35a6e444bed31c0d8bc011`.
+The replay checks both snapshots against the original symbol set and
+frozen compiler setting, then compares the ordered result to the reduced
+one. The exploratory result remains a separate negative control.

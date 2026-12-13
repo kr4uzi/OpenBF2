@@ -196,3 +196,7 @@ The audit writes no header, receipt or ledger. The reviewed integration
 path still requires a baseline, an after-build, actual consumption of the
 proposed header and preservation of every established fact. This protects
 against regressions without claiming knowledge of unobserved declarations.
+
+The [type evidence report](types.md) connects RTTI base records and
+virtual table entries to the unit judge's individual comparison results.
+It also records where the candidate still uses opaque dispatch helpers.
