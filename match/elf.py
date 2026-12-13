@@ -203,6 +203,9 @@ class ELF:
             rels.sort(key=lambda r: r.offset)
             if any(a.offset+4 > b.offset for a, b in zip(rels, rels[1:])):
                 raise Unusable('ELF: overlapping relocation fields')
+        write_starts.sort()
+        write_ends.sort()
+        self._write_starts, self._write_ends = write_starts, write_ends
         self.copy_objects = {}
         if 0 < len(copies) <= 4096:
             # Invalid or unfamiliar dynamic metadata cannot establish a copy.
@@ -228,6 +231,10 @@ class ELF:
                 words = self.unpack(str(s.size//4)+'I', s.offset)
                 if any(not 0 < idx < count for idx in words[1:]):
                     raise Unusable('ELF: COMDAT member outside section table')
+
+    def relocated(self, address, size):
+        """Does any executable relocation write into this linked range?"""
+        return bisect_left(self._write_starts, address+size) > bisect_right(self._write_ends, address)
 
     def _copy_objects(self, copies, write_starts, write_ends):
         """Only the classic i386 ET_EXEC, REL and GNU version-need layout."""
@@ -307,8 +314,6 @@ class ELF:
             return {}
         names = Counter(s.name for s in self.tables[vers.link])
         count = Counter(r.symbol.name for _, _, r in copies)
-        write_starts.sort()
-        write_ends.sort()
         static = {}
         for s in self.symtab:
             if s.name and s.binding in (1, 2):

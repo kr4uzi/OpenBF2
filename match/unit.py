@@ -462,7 +462,11 @@ class Unit:
     def anonymous_data(self):
         bases = self.reference_bases()
         self.array_bases(bases)
-        for i, s in enumerate(self.o.sections):
+        pointer = self.judge.startup_pointer(bases)
+        sections = list(enumerate(self.o.sections))
+        if pointer:
+            sections.insert(0, sections.pop(pointer['input_section']))
+        for i, s in sections:
             if not s.flags & 2 or s.flags & 4 or not s.size or s.flags & 16:
                 continue
             if thread_local(s):
@@ -525,6 +529,12 @@ class Unit:
                          and (s.kind == 8 or not self.o.relocations.get(i)
                               and not any(self.o.bytes(i, 0, s.size))))
             details = {}
+            if state == 'exact' and pointer:
+                if i == pointer['input_section']:
+                    self.judge.section_end = pointer
+                elif any('section_end' in f for d in self.judge.result['data_ranges']
+                         for f in d.get('relocation_fields', [])):
+                    details['section_end'] = pointer
             if tentative:
                 self.neighbour_sections.add(i)
                 details = dict(input_section=i, confirmation='neighbours required')
