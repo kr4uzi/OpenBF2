@@ -1,4 +1,4 @@
-"""Two isolated, single-function Linux comparisons. Only --send contacts a model."""
+"""Isolated single-function Linux comparisons. Only --send can contact a model."""
 import argparse
 from copy import copy
 from pathlib import Path
@@ -19,13 +19,46 @@ UNIT = '33:4677'
 SOURCE = 'IO/Stream/MemStream.cpp'
 TARGETS = {'skip': ('33:51570', 'int MemStream::skip(unsigned int n)'),
            'read': ('33:13234', 'unsigned int MemStream::read(void* dest, unsigned int n)')}
+SOURCE_FIRST = {
+    'seek': ('33:54898', 'int MemStream::seek(SeekOrigin origin, int offset)'),
+    'write': ('33:32759', 'unsigned int MemStream::write(const void* src, unsigned int n)'),
+    'beginRead': ('33:55296', 'IAsyncResult* MemStream::beginRead(void* dest, unsigned int offset, unsigned int n)'),
+}
 
 
-def prepare(config, name):
+def mark(data, signature, source_first):
+    text = data.decode()
+    if text.count(signature+'\n{') != 1:
+        raise ValueError('unexpected target signature')
+    start = text.index(signature+'\n{')+len(signature)+1
+    end = text.index('\n}', start)+2
+    original = text[start:end]
+    comparison.body_bytes(original.encode())
+    body = original if source_first else '{ return 0; }'
+    return (text[:start]+'/* recon:target */ '+body+' /* end:target */'+text[end:]).encode(), body.encode()
+
+
+def declarations(root, name):
+    header = (root/'src/IO/Stream/MemStream.h').read_text()
+    start = header.index('class MemStream :')
+    extra = ''
+    if name == 'seek':
+        stream = (root/'src/IO/Stream/IStream.h').read_text()
+        enum = stream.index('enum SeekOrigin\n')
+        helper = stream.index('bool calcSeek(')
+        extra = stream[enum:stream.index('\n};', enum)+3]+'\n'+stream[helper:stream.index(';', helper)+1]+'\n'
+    if name == 'beginRead':
+        result = header.index('class IAsyncResult :')
+        extra = header[result:header.index('\n};', header.index('class DummySyncResult :'))+3]+'\n'
+    return extra+header[start:header.index('\n};', start)+3]
+
+
+def prepare(config, name, source_first=False):
     """Use the pinned full source tree. Keep job, spend and receipt state in the canonical checkout."""
-    symbol, signature = TARGETS[name]
+    symbol, signature = (SOURCE_FIRST if source_first else TARGETS)[name]
     pilot = copy(config)
-    root = pilot.root = build.tree_path(config.root, 'cache/stream-pilot/'+name)
+    folder = 'cache/stream-source-first/' if source_first else 'cache/stream-pilot/'
+    root = pilot.root = build.tree_path(config.root, folder+name)
     pilot.original = config.original
     root.mkdir(parents=True, exist_ok=True)
     doc, axes = profiles.component(config, SNAPSHOT)
@@ -50,32 +83,24 @@ def prepare(config, name):
         if not path.startswith(prefix) or file_hash(root/path) != doc['pins'][path]:
             raise ValueError('changed snapshot file '+path)
         if path == doc['units'][UNIT]:
-            text = data.decode()
-            if text.count(signature+'\n{') != 1:
-                raise ValueError('unexpected target signature')
-            start = text.index(signature+'\n{')+len(signature)+1
-            end = text.index('\n}', start)+2
-            comparison.body_bytes(text[start:end].encode())
-            data = (text[:start]+'/* recon:target */ { return 0; } /* end:target */'+text[end:]).encode()
+            data, body = mark(data, signature, source_first)
         atomic_bytes(build.tree_path(root, 'src/'+path[len(prefix):]), data)
 
     record = dict(name='MemStream.cpp', kind='source', source='src/'+SOURCE, bodies={symbol: 'target'})
     atomic_json(root/target/'build.json', dict(version=1, defaults={}, option_sets={}, units={UNIT: record}))
-    header = (root/'src/IO/Stream/MemStream.h').read_text()
-    start = header.index('class MemStream :')
-    declaration = header[start:header.index('\n};', start)+3]
+    declaration = declarations(root, name)
     task = dict(profile=SNAPSHOT['path'], experiment='1', unit=UNIT, symbol=symbol,
                 declarations='Inside namespace dice::hfe::io, with <cstring> included.\n'+declaration+
                              '\nReturn only the braced body of '+signature+'.')
     unit = comparison.Unit(pilot, task, pilot=True)
-    if (unit.body() != b'{ return 0; }' or unit.profile['pins'] != doc['pins'] or
+    if (unit.body() != body or unit.profile['pins'] != doc['pins'] or
             set(unit.inputs) != {'src/'+p[len(prefix):] for p in doc['pins']}):
         raise ValueError('unexpected source snapshot or profile')
     baseline = unit.measure()
-    if baseline['unit_state'] == 'unusable' or baseline['state'] != 'different':
-        raise ValueError('expected a compilable, differing baseline')
-    # Measure the existing reconstruction as a separate control. It never
-    # supplies feedback, replaces a submission or earns a worker attempt.
+    allowed = ('different', 'exact') if source_first else ('different',)
+    if baseline['unit_state'] == 'unusable' or baseline['state'] not in allowed:
+        raise ValueError('unsupported pilot baseline')
+    # Always measure the unmarked control independently of the worker.
     pinned = doc['units'][UNIT]
     original_source = build.tree_path(root, pinned).read_bytes()
     if file_hash(root/pinned) != doc['pins'][pinned]:
@@ -83,18 +108,45 @@ def prepare(config, name):
     control = unit.measure({unit.source: original_source})
     if control['source_sha256'] != doc['pins'][pinned]:
         raise ValueError('control source hash differs')
+    if source_first:
+        # Only the marked source file may differ. Check the entire object,
+        # judge result and other dependency hashes, including every header.
+        def evidence(result):
+            return {**result, 'source_sha256': None, 'dependencies': {
+                k: v for k, v in result['dependencies'].items() if k != '/checkout/'+unit.source}}
+        if evidence(baseline) != evidence(control):
+            raise ValueError('source markers changed the control measurement')
     atomic_json(root/'source-control.json', dict(symbol=symbol, profile=unit.profile['fingerprint'],
                                                 result=control))
     function, packet = unit.packet()
+    compare = loop.Comparison(unit, baseline, function)
+    if source_first:
+        from recon.worker_context import enrich
+        packet = enrich(compare, packet)
     chat.bounded_text(packet, config.data['chat']['packet_bytes'], 'packet')
     atomic_bytes(root/'packet.md', packet.encode())
-    return loop.Comparison(unit, baseline, function), packet
+    return compare, packet
 
 
-def run(config, name, send):
-    compare, packet = prepare(config, name)
+def run(config, name, send, *, source_first=False):
+    compare, packet = prepare(config, name, source_first)
     unit = compare.unit
     root = unit.config.root
+    report = dict(scope='isolated MemStream pilot', method=name, symbol=unit.task['symbol'],
+                  profile=unit.profile['status'], profile_id=unit.profile['fingerprint'],
+                  context=compare.context, packet_sha256=file_hash(root/'packet.md'),
+                  baseline=compare.baseline['state'], baseline_percentage=compare.baseline['percentage'],
+                  folder=str(root.relative_to(config.root)), published=False)
+    if source_first:
+        report.update(source_first=True, control_object=compare.baseline['object_sha256'])
+        report['retained'], report['best'] = loop.retained(compare, [])
+        report['worker_best'] = None
+        if compare.baseline['state'] == 'exact':
+            unit.check_inputs()
+            report.update(worker=dict(status='skipped', runs=0, attempts=0, comparisons=0),
+                          reason='existing source already matches the original function')
+            atomic_json(root/('report.json' if send else 'preview.json'), report)
+            return report
     tier = workers.tier_for(config, unit.target.size)
     settings = config.data['tiers'][tier]
     model = settings['models'][0]
@@ -103,11 +155,7 @@ def run(config, name, send):
             or adapter.get('transport', 'http') != 'http' or not adapter['enabled']):
         raise ValueError('requires an enabled small or medium HTTP chat route')
     settings['attempts'] = min(settings['attempts'], 3)
-    report = dict(scope='isolated MemStream pilot', method=name, symbol=unit.task['symbol'], tier=tier,
-                  profile=unit.profile['status'], profile_id=unit.profile['fingerprint'],
-                  context=compare.context, packet_sha256=file_hash(root/'packet.md'),
-                  baseline=compare.baseline['state'], baseline_percentage=compare.baseline['percentage'],
-                  folder=str(root.relative_to(config.root)), limit=settings['attempts'], published=False)
+    report.update(tier=tier, limit=settings['attempts'])
     if not send:
         atomic_json(root/'preview.json', report)
         return report
@@ -148,19 +196,27 @@ def run(config, name, send):
     summary.pop('model')
     report.update(worker=summary, best=best, reason=metadata.get('reason', ''), header_request=loop.header_request(
         folder, metadata, compare.function, False))
+    if source_first:
+        report['worker_best'] = best
+        report['retained'], report['best'] = loop.retained(compare, measured)
     atomic_json(root/'report.json', report)
     return report
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--function', choices=TARGETS)
+    parser.add_argument('--source-first', action='store_true',
+                        help='start from existing seek, write and beginRead bodies, skipping matches')
+    parser.add_argument('--function', choices=[*TARGETS, *SOURCE_FIRST])
     parser.add_argument('--send', action='store_true', help='submit or resume the bounded HTTP pilot')
     args = parser.parse_args()
+    targets = SOURCE_FIRST if args.source_first else TARGETS
+    if args.function and args.function not in targets:
+        parser.error('this mode allows only '+', '.join(targets))
     try:
         with journal.run_lock(ROOT), command_signals():
             config = Config(ROOT)
-            for name in ([args.function] if args.function else TARGETS):
-                print(dumps(run(config, name, args.send)), end='', flush=True)
+            for name in ([args.function] if args.function else targets):
+                print(dumps(run(config, name, args.send, source_first=args.source_first)), end='', flush=True)
     except (OSError, ValueError, ReconError) as error:
         sys.exit('stream pilot failed: '+str(error))

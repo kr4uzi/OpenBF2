@@ -361,3 +361,51 @@ differ even when the stream is readable. For `read`, the best submission
 and existing source both reserve 24 stack bytes. The original reserves
 376. The call operand for `memcpy` is also at a different offset.
 The measurements leave the cause of the frame-size difference open.
+
+## Stream comparison starting from existing source
+
+The same runner has a separate three-method pilot on the ordered
+snapshot. It keeps the existing body inside the markers and compares
+the complete object, judge report and header dependencies against the
+untouched control. A discrepancy stops the pilot. The preview is local.
+Adding `--send` can incur charges on differing functions. Use
+`--function seek`, `--function write` or `--function beginRead` to
+restrict either command.
+
+```sh
+python3 -B tests/stream_pilot.py --source-first
+python3 -B tests/stream_pilot.py --source-first --send
+```
+
+The existing bodies for these three methods coincide with the pinned
+reference bodies. All three controls produced the same complete object.
+The packets include the measured body, comparison diagnostics, class
+declarations and linked virtual slots. Each differing method had at most
+three HTTP attempts. The runner retained the existing source on ties.
+
+| Function | Existing source | Best HTTP body | Requests | Worker seconds | Tokens |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| seek | Exact, 76 bytes | Skipped | 0 | 0 | 0 |
+| write | 8.05% | 8.05% | 3 | 11.09 | 10,247 |
+| beginRead | 8.75% | 8.75% | 3 | 9.45 | 9,018 |
+
+The six completed requests used 16,566 input tokens, including 9,984
+cached tokens, and 2,699 output tokens. The estimated cost was $0.0178308.
+Replaying the command produced identical reports and an unchanged usage
+log. Reports, packets and local comparison evidence are under
+`cache/stream-source-first/<method>/`. The candidate profile and pilot
+results confer no production credit.
+
+For `beginRead`, the original reserves 360 stack bytes at offset 3.
+The control reserves 24, using a three-byte instruction in place of a
+six-byte instruction. Comparing the remaining ranges separately
+(original offsets 9–79, control offsets 6–76) accounts for all 59 plain
+bytes and three four-byte relocation fields. The plain bytes agree,
+and the corresponding fields resolve to the same copy routine, allocation
+routine and virtual table. This diagnostic explains the low positional
+score. The frame sizes and instruction positions still differ, so the
+judge reports `different`. The original source construct behind the
+larger frame is unknown. For `write`, the original reserves 376 bytes
+and the control reserves 24. The growth calculation also differs.
+The original selects the size with a conditional branch and the
+control emits a conditional move.
