@@ -18,7 +18,7 @@ def answer(body):
     return Response(completion('## F1\n```cpp\n'+body+'\n```\n'))
 
 
-class LoopTests(RootCase):
+class LoopFixture(RootCase):
     def setUp(self):
         super().setUp()
         c = self.config = test_http_chat.HttpTests.fixture(self)
@@ -98,6 +98,8 @@ subprocess.run(['./try.sh', name, 'work/body.cpp'], check=True)
         with journal.run_lock(self.root):
             return loop.solve(self.config, self.task, **kwargs)
 
+
+class LoopTests(LoopFixture):
     def test_both_pilot_independent_results_and_replay(self):
         self.profile['status'] = 'candidate'
         self.sender.responses = [answer('{ return second(7); }'), answer('{ return first(7); }')]

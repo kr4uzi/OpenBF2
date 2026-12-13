@@ -153,6 +153,56 @@ the next one. A chat `header` block or an agent's `HEADER REQUEST` asks for
 design review and skips ordinary escalation. Review proposals separately
 using [`worker header`](headers.md). No worker writes shared headers.
 
+## Retry a saved body with a checked declaration
+
+For an isolated pilot, the coordinator can permit a single local retry
+by adding a pinned `type_plan` to the task. The example below is a task
+fragment for the [MemStream plan](../targets/bf2-linux-ia32/memstream-type.json).
+
+```json
+{
+  "type_plan": {
+    "path": "targets/bf2-linux-ia32/memstream-type.json",
+    "sha256": "2bf4789a326dea482ab3a703fa8227182aa911ecf733c5d16f2a24f0bff6bb4e"
+  }
+}
+```
+
+Run `python3 -m recon worker solve state/task.json --pilot` on a mapped
+unit. The unit must match the proposal's implementation outside the
+marked body. This matters when the proposal moves definitions into the
+header. Keep source paths under `src/` relative to the snapshot include
+root. The header must match its source pin or the optional reviewed
+`type_plan.before_sha256`. Any additional dependencies must already agree
+with the proposed files. The worker cannot supply a path or replacement.
+
+After submitting a candidate, the worker can request the approved class
+in a chat `header` block or after the CLI's `HEADER REQUEST` marker.
+
+```json
+{"type":"dice::hfe::io::MemStream","reason":"The size limit getter reads the position field."}
+```
+
+An incomplete-type or missing-member compiler diagnostic naming that
+class can also trigger the retry. The coordinator persists the body and
+retry intent, runs the [type checks](types.md#persistent-type-evidence)
+and verifies the ledger, compiler and source identities. It overlays the
+header for one saved body, verifies actual dependencies and compares
+against both the baseline and any compiled first attempt. The original
+and revised results are in `before_type.json` and `comparison.json`.
+The loop report records the trigger, candidate and ledger hash or a
+blocking reason. Resume rechecks the same evidence. There is no new
+model request for this retry. Production rejects tasks with `type_plan`.
+
+`python3 tests/type_retry_pilot.py` exercises the compiler and coordinator
+without a live worker. It swaps the last two fields of the generated
+MemStream header in a private copy while preserving its size. It simulates
+an interruption after saving the request and resumes the identical body
+for `getSizeLimit` (`33:19085`). The first comparison was 90.91% and
+different. The retry matched exactly with zero lost facts. The fixture
+shows recovery from a controlled declaration error. Its result adds no
+new game match to the calibration corpus.
+
 ## Inspect results and resume
 
 The coordinator builds each body in place in an isolated source snapshot.

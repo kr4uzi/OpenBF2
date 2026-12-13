@@ -4,7 +4,7 @@ import json
 import time
 import uuid
 
-from . import assessment, build, journal, packets, usage, workers
+from . import assessment, build, journal, packets, type_retry, usage, workers
 from .comparison import CompileError, Unit
 from .config import ReconError
 from .util import atomic_bytes, atomic_json, digest, file_hash
@@ -14,6 +14,7 @@ class Comparison:
     """Keep large judge reports and source snapshots outside the writable job."""
     def __init__(self, unit, baseline, function):
         self.unit, self.baseline, self.function = unit, baseline, function
+        self.retry = None
         self.context = digest([unit.identity, unit.inputs, baseline])
         self.base = unit.config.root/'state/comparisons'/self.context
         atomic_json(self.base/'baseline.json', dict(identity=unit.identity, profile=unit.profile,
@@ -24,7 +25,7 @@ class Comparison:
             raise ReconError('unexpected comparison function')
         return self.evaluate(path.read_bytes())
 
-    def evaluate(self, content):
+    def evaluate(self, content, request=''):
         key = sha256(content).hexdigest()
         folder = self.base/key
         atomic_bytes(folder/'body', content)
@@ -34,17 +35,28 @@ class Comparison:
         except (ReconError, UnicodeError) as error:
             measured = dict(state='refused', percentage=0.0, diagnostics=str(error))
         else:
+            prior = [self.baseline]
             try:
                 measured = self.unit.measure({self.unit.source: source})
             except CompileError as error:
                 measured = dict(state='compile_failed', percentage=0.0, diagnostics=str(error))
-            else:
-                lost = assessment.regressions(self.baseline, measured)
+            if self.retry:
+                revised = self.retry.evaluate(key, source, measured, request)
+                if revised is not None:
+                    atomic_json(folder/'before_type.json', measured)
+                    if measured['state'] != 'compile_failed':
+                        prior.append(measured)
+                    measured = revised
+                    evidence['type_retry'] = self.retry.record['validation']
+            if measured['state'] != 'compile_failed':
+                lost = [fact for before in prior for fact in assessment.regressions(before, measured)]
                 if lost:
                     measured['regressions'] = lost
                     if measured['state'] == 'exact':
                         measured['state'] = 'unverified'
                     measured['diagnostics'] += '\nLost verified facts: '+', '.join(lost[:4])
+            if 'type_retry' in evidence:
+                self.retry.finish(measured)
         atomic_json(folder/'comparison.json', measured)
         evidence.update(state=measured['state'], percentage=measured['percentage'],
                         report=digest(measured), diagnostics=measured['diagnostics'][:4096])
@@ -125,11 +137,24 @@ def submissions(folder, metadata, compare):
         if sha256(body).hexdigest() != row['sha256'] or evidence['candidate'] != row['sha256']:
             raise ReconError('changed candidate after comparison')
         report = compare.base/evidence['candidate']/'comparison.json'
-        if (evidence['context'] != compare.context or not report.is_file() or
+        recheck = (compare.retry and compare.retry.record and compare.retry.item is None and
+                   compare.retry.record['candidate'] == evidence['candidate'])
+        if (recheck or evidence['context'] != compare.context or not report.is_file() or
                 digest(json.loads(report.read_bytes())) != evidence['report']):
             # Old results are historical usage. Always judge the body again on new inputs.
             evidence = compare.evaluate(body)
         yield evidence
+
+
+def header_request(folder, metadata, function, agent):
+    request = ''
+    for run in metadata['runs']:
+        request = run.get('header_requests', {}).get(function, request)
+    if agent and (folder/'answer.md').exists():
+        answer = workers.job_read(folder, folder/'answer.md', workers.MAX_CANDIDATE_BYTES)
+        if answer.startswith(b'HEADER REQUEST'):
+            request = answer[:8192].decode(errors='replace')
+    return request
 
 
 def ranking(result):
@@ -223,9 +248,13 @@ def solve(config, task, *, pilot=False, both=False):
     """Caller holds run_lock. A second invocation resumes the same bounded jobs."""
     if both and not pilot:
         raise ReconError('--both requires --pilot')
-    if not isinstance(task, dict) or set(task)-{'profile', 'experiment', 'unit', 'symbol', 'declarations', 'pseudocode'}:
+    if not isinstance(task, dict) or set(task)-{'profile', 'experiment', 'unit', 'symbol', 'declarations',
+                                              'pseudocode', 'type_plan'}:
         raise ReconError('unknown worker task fields')
+    approval = type_retry.approved(config, task, pilot)
     unit = Unit(config, task, pilot=pilot)
+    if approval:
+        unit.identity['type_plan'] = task['type_plan']
     unit.body()
     if not pilot:
         single_owner(unit)
@@ -251,14 +280,24 @@ def solve(config, task, *, pilot=False, both=False):
     if baseline['state'] == 'exact' and not pilot:
         return dict(report, status='exact', action='verified current source')
     function, packet = unit.packet()
+    if approval:
+        packet += ('\nFor a missing declaration, submit a body first. Use the header request format '
+                   'with this JSON object and a specific reason.\n'+packets.fenced(
+                       json.dumps(dict(type=approval[1], reason='missing declaration')), 'json'))
     compare = Comparison(unit, baseline, function)
     if not session:
         route = routes(config, unit.target.size, both)
         preflight(config, route)
         session = dict(route=route, both=both, unit=unit.unit, jobs={})
+        if approval:
+            session['type_plan'] = task['type_plan']
         atomic_json(path, session)
     elif session['both'] != both or unit.unit != session['unit']:
         raise ReconError('existing bounded task has a different mode or unit')
+    if session.get('type_plan') != task.get('type_plan'):
+        raise ReconError('type plan differs from the saved task')
+    if approval:
+        compare.retry = type_retry.Retry(unit, approval, compare.context, session, path)
     best = None
     request = ''
     route = session['route'].copy()
@@ -309,6 +348,22 @@ def solve(config, task, *, pilot=False, both=False):
         workers.flush_rows(config, folder, metadata)
         usage.record_usage(config, folder, metadata)
         measured = list(submissions(folder, metadata, compare))
+        header = (header_request(folder, metadata, function, agent)
+                  if tier != 'design' and (not both or compare.retry) else '')
+        if compare.retry:
+            if not compare.retry.record and type_retry.requested(header, compare.retry.owner):
+                candidates = [i for i, e in enumerate(measured) if e['state'] not in ('refused', 'exact')]
+                if candidates:
+                    i = candidates[-1]
+                    chosen = measured[i]['candidate']
+                    content = (compare.base/chosen/'body').read_bytes()
+                    if sha256(content).hexdigest() != chosen:
+                        raise ReconError('changed type retry candidate')
+                    measured[i] = compare.evaluate(content, request=header)
+                else:
+                    report['type_retry'] = dict(status='skipped', reason='no eligible saved candidate')
+            if compare.retry.record:
+                report['type_retry'] = compare.retry.record
         report['runs'].append(report_for(folder, metadata, measured))
         for evidence in measured:
             if not best or ranking(evidence) > ranking(best):
@@ -321,18 +376,18 @@ def solve(config, task, *, pilot=False, both=False):
         if best and best['state'] == 'exact' and not both:
             break
         if not both and tier != 'design':
-            for run in metadata['runs']:
-                request = run.get('header_requests', {}).get(function, request)
-            if agent and (folder/'answer.md').exists():
-                answer = workers.job_read(folder, folder/'answer.md', workers.MAX_CANDIDATE_BYTES)
-                if answer.startswith(b'HEADER REQUEST'):
-                    request = answer[:8192].decode(errors='replace')
+            request = header
             if request and 'design' in config.data['tiers']:
                 if 'design' not in session:
                     session['design'] = config.data['tiers']['design']['models'][0]
                     atomic_json(path, session)
                 route.append(['design', session['design']])
     unit.check_inputs()
+    if compare.retry:
+        if type_retry.approved(config, task, pilot) != approval:
+            raise ReconError('type plan changed before acceptance')
+        if compare.retry.item:
+            compare.retry.checked_ledger(compare.retry.record['validation'])
     report.update(status='parked', best=best)
     if request:
         report['header_request'] = request
