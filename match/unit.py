@@ -10,6 +10,7 @@ from .layout import derive, derive_objects
 from .linker import linker_sections, appended_symbols, localized_symbols, symbol_basis, report_appended
 from .padding import filler_only
 from .ownership import Ownership, identity, public, entry
+from .runtime import HANDLE, runtime_proof
 
 VERDICTS = ('exact', 'different', 'missing', 'extra', 'unverified', 'boundary')
 MAX_REPORT = 16*1024*1024
@@ -48,6 +49,14 @@ class UnitJudge(Judge):
         super().__init__(*args, **kwargs)
         self.verified_bss = set()
         self.contributions = {}
+        self.runtime = None
+
+    def reference(self, rel, section, addend, place):
+        if (self.runtime and rel.symbol.name == HANDLE and rel.kind == 1 and not addend
+                and self.candidate.section(section).flags == 6 and self.candidate_function is not None
+                and self.candidate_function.section == section and not self.program.relocated(place, 4)):
+            return {self.runtime['symbol']['address']}
+        return super().reference(rel, section, addend, place)
 
     def allow_writable(self, section):
         return bool(self.candidate.section(section).flags & 1)
@@ -820,23 +829,28 @@ class Unit:
                       contributions=self.section_contributions,
                       condition='Boundary entries require settlement in the joint check.' if counts['boundary'] else '',
                       header_note='Copies kept elsewhere are header findings and do not fail this unit.')
+        if self.judge.runtime:
+            result['runtime'] = self.judge.runtime
         if len(json.dumps(result, ensure_ascii=True, indent=2).encode()) > MAX_REPORT:
             raise Unusable('unit report byte bound exceeded')
         return result, 0 if result['state'] == 'complete' else 1
 
 
-def run_unit(program, candidate, file_record, *, other=False, appended=()):
+def run_unit(program, candidate, file_record, *, other=False, appended=(), runtime=None):
+    proof = runtime_proof(program, candidate, file_record, runtime)
     judge = Unit(program, candidate, file_record, other=other, appended=appended)
+    judge.judge.runtime = proof
     result, code = judge.run()
     excluded = report_appended(result)
     if excluded-set(appended):
         judge = Unit(program, candidate, file_record, other=other, appended=set(appended)|excluded)
+        judge.judge.runtime = proof
         result, code = judge.run()
     return judge, result, code
 
 
-def compare_unit(program, candidate, *, file_record, appended=()):
-    _, result, code = run_unit(program, candidate, file_record, appended=appended)
+def compare_unit(program, candidate, *, file_record, appended=(), runtime=None):
+    _, result, code = run_unit(program, candidate, file_record, appended=appended, runtime=runtime)
     return result, code
 
 
@@ -865,6 +879,9 @@ def render(result, *, nonexact=False):
     lines = [result['state']+'; '+', '.join(f'{k} {v}' for k, v in result['counts'].items())]
     if result.get('condition'):
         lines[0] += '; '+result['condition']
+    if result.get('runtime'):
+        proof = result['runtime']
+        lines.append(f"runtime input {proof['unit']['index']} SHA-256: {proof['object_sha256']}")
     lines += ['program SHA-256: '+result['program_sha256'],
               'object SHA-256: '+result['object_sha256']]
     lines += [f"contribution {public(r['input_name'])} -> {public(r['output_section'])} {hex(r['start']) if r['start'] is not None else '?'}+0x{r['size']:x}; alignment {r['alignment']}; {r['basis']}; {r['state']}" for r in result['contributions']]

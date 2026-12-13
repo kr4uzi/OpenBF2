@@ -55,6 +55,9 @@ class Judge:
         names = sorted(self.by_address.get(address, []))
         return '|'.join(names) if names else f'0x{address:08x}'
 
+    def reference(self, rel, section, addend, place):
+        return self.named(rel.symbol)
+
     def named(self, sym):
         if not sym.name:
             return None
@@ -297,7 +300,7 @@ class Judge:
         row = dict(kind=KINDS[rel.kind], candidate_target=sym.name or self.candidate.section(sym.section).name,
                    original_target=self.original_label((target-a) & 0xffffffff), state='different')
         if sym.kind != 3 and sym.name:
-            addresses = self.named(sym)
+            addresses = self.reference(rel, section, a, place)
             if addresses is None:
                 row.update(state='unresolved', reason='duplicate local name without a unique file record')
                 return row

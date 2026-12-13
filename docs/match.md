@@ -228,7 +228,7 @@ commands, per-function verdicts and the final result without host paths.
 # Unit matching
 
 ```
-./match.sh unit --program PROGRAM --object OBJECT --file-record N [--json] [--report FILE]
+./match.sh unit --program PROGRAM --object OBJECT --file-record N [--runtime N=OBJECT] [--json] [--report FILE]
 ```
 
 This asks whether one source file is complete. Inputs have the same ELF ia-32
@@ -256,6 +256,55 @@ with name, gap identity and side; these rows do not make the unit incomplete.
 The verdict states in one line that completeness requires neighbouring units to
 claim the listed entries. An omitted definition in a gap therefore cannot prove
 whole-program coverage through a unit verdict alone.
+
+### Distant code with no established owner
+
+When the last two private code ranges reverse file-record order, the
+intervening globals have no usable adjoining gap. The matcher retains
+them as unplaced. A separate, earlier unit can exclude these globals
+from its required definitions under a narrow set of conditions.
+
+* The executable has a single ordinary `.text` section. The private
+  ranges are disjoint and their earlier file records are ordered.
+* The candidate has one fully verified ordinary code contribution.
+  Its local functions match the linked private anchors. A separate
+  sized private function intervenes before the unplaced range.
+* Any additional executable input sections are individually verified
+  weak copies placed before that intervening range. The candidate
+  defines none of the excluded names and has no other failed checks.
+
+Each exclusion is an `extent` row with state `boundary`. It records the
+original symbol, verified input span and separating records. Neither
+endpoint, an anchorless unit nor an unverified layout can use this
+rule. Data stays subject to ordinary ownership checks. In a joint
+`--all-units` check each unplaced global still has an open coverage row.
+
+### Runtime data supplied by a separate object
+
+`--runtime N=OBJECT` selects the startup object by its own program
+file-record index. This permits an absolute, zero-addend reference
+to the localized `__dso_handle` in an executable. A standalone function
+check has no such evidence. The unit checker compares the startup
+input independently, without a runtime input of its own.
+
+The supported layout has an eight-byte initialized data contribution.
+Its hidden global definition and the executable's hidden local definition
+are unique and zero-sized. The first word is zero. The local `p.0` in the
+selected scope independently places the second word. That word contains
+the sole absolute section reference to the end of a four-byte `.dtors`
+sentinel. The matcher verifies the sentinel contribution first, checks
+the two local array labels in distinct startup records, then requires
+the linked pointer to equal the address of the zero terminator. Missing
+anchors, aliases, conflicting ranges or dynamic relocation writes prevent
+the proof. The rule confers no general permission to point past a section.
+
+The ordinary relocation comparison uses this address only when both
+defining contributions are exact. The JSON `runtime` record identifies
+the startup object digest, file record, linked marker, contributions and
+section-end evidence. The startup object's own unit verdict is independent.
+For a [worked example](stream-units.md), see the two stream objects.
+
+### Unit reports
 
 The JSON object contains `state`, verdict `counts`, `checks`, `header_copies`,
 `program_sha256`, `object_sha256`, `weak_symbols`, `unit`, `claims`, and explanations of header findings and
@@ -544,6 +593,13 @@ derived result is an `open` finding named `stale report` in `reports`; an
 incomplete comparison also leaves the joint check open except for the specific
 neighbour confirmation above. Contribution output section names retain their
 raw identity for comparison; unsafe names are escaped only for display.
+
+Reports with a `runtime` proof require objects for replay. Supply the
+startup object's own report and `--object N=FILE` alongside each
+consumer report and object. The joint checker selects a unique supplied
+definition and repeats the comparisons. A missing or changed provider
+leaves the dependent report stale. The manifest checker uses the same
+selection when the provider is a source or library input.
 
 Without objects, text output says once that reports were not checked against
 objects; JSON has `objects_checked=false`. With `--all-units` this is unusable,

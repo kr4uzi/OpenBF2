@@ -9,6 +9,7 @@ from .linker import (linker_sections, linker_symbols, LINKER_NAMES, appended_sym
                      appended_context, symbol_basis)
 from .contributions import check_contributions
 from .layout import derive, derive_objects
+from .runtime import select_runtime
 
 
 def public(value):
@@ -222,6 +223,7 @@ def check_boundaries(program, reports, *, all_units=False, objects=None, others=
         raise Unusable('other record selections must correspond to other inputs')
     made = linker_sections(program, [*(objects or {}).values(), *others])
     context = appended_context(program, objects or {}, others, other_records)
+    runtime = select_runtime(objects or {}, others, other_records)
     basis = symbol_basis(program, context)
     evidence = Ownership(basis, linker_made=made)
     report_rows = []
@@ -245,6 +247,8 @@ def check_boundaries(program, reports, *, all_units=False, objects=None, others=
     for report in reports:
         if not isinstance(report, dict) or report.get('program_sha256') != evidence.digest:
             raise Unusable('boundary report belongs to another program or has no identity')
+        if 'runtime' in report and objects is None:
+            raise Unusable('runtime-dependent reports require the original input objects')
         unit = report.get('unit', {})
         if not isinstance(unit, dict):
             raise Unusable('boundary report requires a unit')
@@ -261,9 +265,10 @@ def check_boundaries(program, reports, *, all_units=False, objects=None, others=
             if obj is None or hashlib.sha256(obj.data).hexdigest() != digest:
                 raise Unusable('boundary report object digest does not match supplied object')
             from .unit import compare_unit
-            derived, _ = compare_unit(program, obj, file_record=key[1], appended=context)
+            derived, _ = compare_unit(program, obj, file_record=key[1], appended=context, runtime=runtime)
             if report != derived:
-                ordinary, _ = compare_unit(program, obj, file_record=key[1])
+                ordinary, _ = compare_unit(program, obj, file_record=key[1],
+                                           runtime=runtime if 'runtime' in report else None)
                 if report != ordinary:
                     report_rows.append(dict(unit=list(key), state='open', reason='stale report'))
             report = derived

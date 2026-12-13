@@ -34,6 +34,7 @@ def main(argv=None):
     unit.add_argument('--program', required=True)
     unit.add_argument('--object', required=True)
     unit.add_argument('--file-record', type=int, required=True, metavar='N')
+    unit.add_argument('--runtime', metavar='UNIT=FILE', help='startup object with its original file-record index')
     unit.add_argument('--json', action='store_true')
     unit.add_argument('--report', metavar='FILE')
     boundaries = commands.add_parser('boundaries')
@@ -105,10 +106,18 @@ def main(argv=None):
                     print(f"kept weak {row['symbol']['name']}: {row['state']}")
             return code
         if args.command == 'unit':
-            result, code = compare_unit(ELF.read(args.program), ELF.read(args.object), file_record=args.file_record)
+            runtime = None
+            if args.runtime is not None:
+                index, separator, file = args.runtime.partition('=')
+                if not separator or not index.isdecimal() or int(index) == args.file_record or not file:
+                    raise Unusable('runtime requires a distinct UNIT=FILE (file-record index)')
+                runtime = int(index), ELF.read(file)
+            result, code = compare_unit(ELF.read(args.program), ELF.read(args.object),
+                                        file_record=args.file_record, runtime=runtime)
             report = render(result)
             if args.report:
-                if Path(args.report).resolve() in (Path(args.program).resolve(), Path(args.object).resolve()):
+                inputs = [args.program, args.object] + ([file] if runtime else [])
+                if Path(args.report).resolve() in [Path(i).resolve() for i in inputs]:
                     raise Unusable('report must not replace an input')
                 Path(args.report).write_text(json.dumps(result, sort_keys=True, indent=2)+'\n' if args.json else report,
                                             encoding='utf-8', newline='\n')
