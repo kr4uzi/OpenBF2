@@ -51,22 +51,25 @@ def constant_lines(listing):
         if key in seen and ref['kind'] != 'constant':
             continue
         seen.add(key)
-        label = disasm.escaped(ref['label'])+ref.get('relative', '')
+        label = ref['label']+ref.get('relative', '')
         if ref['kind'] == 'string':
-            lines.append('inferred string: '+label)
+            lines.append('inferred string: '+label+(' [literal shortened to 256 characters]' if ref.get('shortened') else ''))
+        elif ref['kind'] == 'table':
+            lines.append('inferred address table '+label+(' (table-relative offsets)' if ref.get('table_relative') else '')+':')
+            lines.extend(f'  +0x{n*4:x}: '+entry['label'] for n, entry in enumerate(ref['entries']))
         elif ref['kind'] == 'constant':
             lines.append('inferred constant '+label+':')
             if not ref['values']:
-                lines.append('  available bytes: '+ref['hex']+' (fewer than 4 bytes remain)')
+                lines.append('  available bytes: '+ref['hex']+' (fewer than the requested width remain)')
             for value in ref['values']:
                 line = f'  {value["size"]} bytes: '+value['hex']
-                for kind in ('float', 'double', 'integer', 'unsigned_integer'):
+                for kind in ('float', 'int32', 'uint32', 'double', 'int64'):
                     if kind in value:
                         line += '; '+kind.replace('_', ' ')+': '+str(value[kind])
                 lines.append(line)
         elif 'hex' in ref:
             lines.append('inferred read-only object '+label+': '+ref['hex'])
-    return '\n'.join(lines)+'\n' if lines else ''
+    return fenced('\n'.join(lines)) if lines else ''
 
 
 class Source:
@@ -114,6 +117,17 @@ class Source:
         return render(self.config, function, self.hint(function['name']))
 
 
+def file_record(function):
+    if function['unit']:
+        title, name, index = 'File record', function['unit'], function['unit_index']
+    elif function.get('emitted_in'):
+        title, name, index = 'Emitted with file record', function['emitted_in'], function['emitted_index']
+    else:
+        return 'File record: unassigned'
+    return (title+': '+name+f' (table {function["unit_table"] or function["symbol_table"]}, '
+            f'index {index}; basis {function["unit_basis"] or "unknown"})')
+
+
 def render(config, function, hint=''):
     listing = function['listing']
     size = function['size']
@@ -121,15 +135,22 @@ def render(config, function, hint=''):
     parts = [('Prototype', plain(prototype+'\nMangled name: '+function['name'])+'\n')]
     constants = constant_lines(listing)
     if size <= 16:
+        parts.append(('Unit and order', plain(file_record(function))+'\n'))
         parts += [('Bytes', function['body']+'\n'), ('Listing', fenced(listing['text'], 'asm'))]
         if constants:
             parts.append(('Referenced constants', constants))
     else:
         neighbours = function['neighbours']
-        parts += [('Unit and order', plain('File record: '+(function['unit'] or 'unassigned')+
-                   f' (table {function["unit_table"]}, index {function["unit_index"]}; basis {function["unit_basis"] or "unknown"})\n'+
-                   f'Symbol table order: {function["symbol_table"]}:{function["symbol_index"]}\n'+
-                   'Previous: '+neighbours['previous']+'\nNext: '+neighbours['next'])+'\n'),
+        record = file_record(function)
+        order = 'Previous and next assigned function by address in that record:\n'
+        for direction, title in (('previous', 'Previous'), ('next', 'Next')):
+            count = neighbours.get(direction+'_intervening', 0)
+            order += title+': '+(neighbours[direction] or 'none')
+            if count:
+                order += f' ({count} functions of other or undecided records in between)'
+            order += '\n'
+        parts += [('Unit and order', plain(record+'\n'+
+                   f'Symbol table order: {function["symbol_table"]}:{function["symbol_index"]}\n'+order)+'\n'),
                   ('Difficulty', json.dumps(listing['metrics'], sort_keys=True)+'\n'),
                   ('Listing', fenced(listing['text'], 'asm'))]
         parts += [('Referenced constants', constants),

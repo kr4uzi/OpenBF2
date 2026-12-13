@@ -128,7 +128,8 @@ def build(config, functions):
                         bytes=sum(rows[i]['size'] for i in relevant))
             result.update(loops=sum(bool(rows[i].get('backward_jumps')) for i in relevant),
                           floating_point=sum(bool(rows[i].get('floating_point')) for i in relevant),
-                          switch_tables=sum(bool(rows[i].get('indirect_jumps')) for i in relevant),
+                          switch_tables=sum(bool(rows[i].get('switch_tables')) for i in relevant),
+                          other_indirect_jumps=sum(bool(rows[i].get('other_indirect_jumps')) for i in relevant),
                           difficulty_available=sum('instructions' in rows[i] for i in relevant))
             if any('packet_bytes' in rows[i] for i in relevant):
                 def distribution(key):
@@ -165,12 +166,12 @@ def markdown(report):
     for g in report['largest_clone_groups']:
         lines.append(f'| {g["id"]} | {g["program"]} | {g["address"]} | {g["members"]} | {g["size"]} | {g["hex"]} |')
     lines += ['', '## Difficulty by tier', '',
-              'Indirect jumps are switch-table candidates; instruction counts do not prove a table.', '',
-              '| Program / tier | Listings | Functions with a backward jump | Floating point | Switch candidates |',
-              '| --- | ---: | ---: | ---: | ---: |']
+              'Address tables and other indirect jumps are counted separately; inferred tables do not prove a switch.', '',
+              '| Program / tier | Listings | Functions with a backward jump | Floating point | Address tables | Other indirect jumps |',
+              '| --- | ---: | ---: | ---: | ---: | ---: |']
     for name, value in report['programs'].items():
         for tier, s in value['tiers'].items():
-            lines.append(f'| {name} / {tier} | {s["difficulty_available"]} | {s["loops"]} | {s["floating_point"]} | {s["switch_tables"]} |')
+            lines.append(f'| {name} / {tier} | {s["difficulty_available"]} | {s["loops"]} | {s["floating_point"]} | {s["switch_tables"]} | {s["other_indirect_jumps"]} |')
     if report.get('packet_sizes_requested'):
         lines += ['', '## Packet sizes by tier', '',
                   f'Byte bound: {report["packet_byte_bound"]}. Exceeding functions carry a next-tier mark.', '',
@@ -259,7 +260,7 @@ def workitems(config, state=None, *, packet_sizes=False):
 
 
 def inputs(config):
-    return dict(logic_version=2, symbols=symbols.inputs(config), tiers=config.data.get('tiers', {}),
+    return dict(logic_version=3, symbols=symbols.inputs(config), tiers=config.data.get('tiers', {}),
                 packet_byte_bound=config.data['chat']['packet_bytes'],
                 reference_hints=packets.inputs(config),
                 disassembly={name: file_hash(disasm.index_path(config, name))

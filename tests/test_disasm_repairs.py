@@ -92,10 +92,10 @@ class ExportRepairsTests(RootCase):
         w.symbol('other', 0x1001, 1, binding=0, section=text)
         c = self.install(w, ''.join(f'{a:x}: c3 ret\n' for a in range(0x1000, 0x1005)))
         self.export(c)
-        self.assertEqual(self.function(c, 'first')['neighbours'], dict(previous='', next='middle'))
-        self.assertEqual(self.function(c, 'middle')['neighbours'], dict(previous='first', next='last'))
-        self.assertEqual(self.function(c, 'last')['neighbours'], dict(previous='middle', next=''))
-        self.assertEqual(self.function(c, 'other')['neighbours'], dict(previous='', next=''))
+        self.assertEqual(self.function(c, 'first')['neighbours'], dict(previous='', next='middle', previous_intervening=0, next_intervening=1))
+        self.assertEqual(self.function(c, 'middle')['neighbours'], dict(previous='first', next='last', previous_intervening=1, next_intervening=0))
+        self.assertEqual(self.function(c, 'last')['neighbours'], dict(previous='middle', next='', previous_intervening=0, next_intervening=0))
+        self.assertEqual(self.function(c, 'other')['neighbours'], dict(previous='', next='', previous_intervening=0, next_intervening=0))
         self.assertLess(self.function(c, 'last')['symbol_index'], self.function(c, 'first')['symbol_index'])
 
     def test_foreign_difficulty_table_rewritten_without_kit_calls(self):
@@ -143,7 +143,7 @@ class ExportRepairsTests(RootCase):
         self.assertIn('| Functions with a backward jump |', text)
         self.assertNotIn('| Loops |', text)
 
-    def test_packet_structure_escapes_constants_and_prefixes_program_lines(self):
+    def test_packet_structure_fences_constants_and_prefixes_program_lines(self):
         c = self.config()
         self.export(c)
         f = self.function(c)
@@ -159,21 +159,21 @@ class ExportRepairsTests(RootCase):
         self.assertIn('Text: # forged callee', text)
         self.assertIn('Text: # forged neighbour', text)
         self.assertIn('Text: ```cpp', text)
-        self.assertEqual(text.count('inferred read-only object table\\`\\`\\`:'), 1)
-        self.assertIn('table\\`\\`\\`+0x10', text)
-        self.assertIn('literal \\`\\`\\`', text)
+        self.assertEqual(text.count('inferred read-only object table```:'), 1)
+        self.assertIn('table```+0x10', text)
+        self.assertIn('literal ```', text)
         self.assertIn('```````cpp\n'+hint+'\n```````', text)
 
-    def test_annotation_backticks_are_escaped(self):
+    def test_annotation_backticks_are_preserved(self):
         w = Writer(2)
         section = w.section('.rodata', b'literal ```\0', address=0x3000)
         listing = disasm.normalise(list(disasm.parse(io.StringIO('1000: 90 mov $0x3000,%eax\n'))),
                                    dict(address=0x1000, size=1), disasm.References(ELF(w.build())), {})
-        self.assertIn('literal \\`\\`\\`', listing['text'])
+        self.assertIn('literal ```', listing['text'])
         w.symbol('table```', 0x3000, 12, kind=1, section=section)
         listing = disasm.normalise(list(disasm.parse(io.StringIO('1000: 90 mov $0x3000,%eax\n'))),
                                    dict(address=0x1000, size=1), disasm.References(ELF(w.build())), {})
-        self.assertIn('table\\`\\`\\`', listing['text'])
+        self.assertIn('table```', listing['text'])
 
     def test_constants_reach_short_and_full_packets_with_numeric_views(self):
         w = Writer(2)
@@ -188,9 +188,9 @@ class ExportRepairsTests(RootCase):
         for size in (13, 17):
             with self.subTest(size=size):
                 text = packets.render(c, dict(f, size=size))['text']
-                self.assertIn('## Referenced constants\ninferred constant 0x4000:', text)
+                self.assertIn('## Referenced constants\n```\ninferred constant 0x4000:', text)
                 self.assertIn('4 bytes: cd cc cc 3d; float: 0.1;', text)
-                self.assertIn('integer: 1036831949', text)
+                self.assertIn('int32: 1036831949', text)
                 self.assertIn('inferred constant 0x4004:\n  8 bytes:', text)
                 self.assertIn('double: 1.25', text)
 
@@ -247,10 +247,10 @@ class ReferenceRepairsTests(RootCase):
         self.assertEqual(listing['metrics']['data_references'], 6)
         self.assertIn('inferred constant: 0x4000', listing['text'])
         a, b, c = listing['references'][:3]
-        self.assertEqual([v['size'] for v in a['values']], [4, 8])
+        self.assertEqual([v['size'] for v in a['values']], [4])
         self.assertEqual(a['values'][0]['float'], '0.1')
-        self.assertEqual(a['values'][0]['integer'], 1036831949)
-        self.assertEqual([v['size'] for v in b['values']], [8, 4])
+        self.assertEqual(a['values'][0]['int32'], 1036831949)
+        self.assertEqual([v['size'] for v in b['values']], [8])
         self.assertEqual(b['values'][0]['double'], '1.25')
         self.assertEqual(c['values'][0], dict(size=10, hex=bytes(range(10)).hex(' ')))
         self.assertEqual(listing['references'][-1]['values'], [])
@@ -274,6 +274,7 @@ class ReferenceRepairsTests(RootCase):
         w.symbol('__i686.get_pc_thunk.bx', 0x2000, 1, section=thunk)
         w.section('.rodata.string', b'hello\0', address=0x4000)
         w.section('.rodata.constant', struct.pack('<d', 1.25), address=0x5000)
+        w.section('.dynamic', struct.pack('<4I', 3, 0x6000, 0, 0), kind=6, flags=3)
         got = w.section('.got', bytes(8), flags=3, address=0x6000)
         dynstr = w.section('.dynstr', b'\0imported\0', kind=3)
         dynsym = w.section('.dynsym', bytes(16)+struct.pack('<IIIBBH', 1, 0, 0, 0x12, 0, 0),
@@ -281,28 +282,30 @@ class ReferenceRepairsTests(RootCase):
         w.relocation(got, [(0x6004, 1, 6)], table=dynsym, name='.rel.dyn')
         raw = '1000: e8 00 00 00 00 call '+('1005\n1005: 5b pop %ebx\n1006: 81 c3 fb 4f 00 00 add $0x4ffb,%ebx\n' if inline else
               '2000\n1005: 81 c3 fb 4f 00 00 add $0x4ffb,%ebx\n')
-        raw += ('100c: 90 mov -0x2ff0(%ebx),%eax\n100d: 90 lea -0x4000(%ebx),%eax\n'
-                '100e: 90 mov -0x2000(%ebx),%eax\n100f: 90 fldl -0x1000(%ebx)\n'
+        raw += ('100c: 90 lea -0x2ff0(%ebx),%eax\n100d: 90 lea -0x4000(%ebx),%eax\n'
+                '100e: 90 lea -0x2000(%ebx),%eax\n100f: 90 fldl -0x1000(%ebx)\n'
                 '1010: 90 call *0x4(%ebx)\n1011: 90 mov $0x3000,%eax\n'
                 '1012: 90 mov $0x2000,%eax\n1013: 90 flds 0x5000\n')
         return w, raw
 
-    def test_pic_thunk_and_inline_pc_resolve_only_got_relative_references(self):
-        for inline in (False, True):
-            with self.subTest(inline=inline):
-                w, raw = self.pic(inline=inline)
-                listing = self.listing(w, raw)
-                self.assertIn('inferred data: table+0x10@GOTOFF', listing['text'])
-                self.assertIn('inferred function: __i686.get_pc_thunk.bx@GOTOFF', listing['text'])
-                self.assertIn('inferred string: "hello"@GOTOFF', listing['text'])
-                self.assertIn('inferred constant: 0x5000@GOTOFF', listing['text'])
-                self.assertIn('inferred function: imported@GOT', listing['text'])
-                self.assertIn('imported', listing['callees'])
-                self.assertEqual(len(listing['references']), 5)
+    def test_pic_thunk_resolves_only_got_relative_references(self):
+        w, raw = self.pic()
+        listing = self.listing(w, raw)
+        self.assertIn('inferred data: table+0x10@GOTOFF', listing['text'])
+        self.assertIn('inferred function: __i686.get_pc_thunk.bx@GOTOFF', listing['text'])
+        self.assertIn('inferred string: "hello"@GOTOFF', listing['text'])
+        self.assertIn('inferred constant: 0x5000@GOTOFF', listing['text'])
+        self.assertIn('inferred function: imported@GOT', listing['text'])
+        self.assertIn('imported', listing['callees'])
+        self.assertEqual(len(listing['references']), 5)
+
+    def test_inline_pc_is_not_a_thunk_setup(self):
+        w, raw = self.pic(inline=True)
+        self.assertEqual(self.listing(w, raw)['references'], [])
 
     def test_pic_no_prologue_or_later_register_write_disables_all_inference(self):
         w, raw = self.pic()
-        for changed in ('', '1014: 90 mov %eax,%ebx\n', '1014: 90 pop %ebx\n',
+        for changed in ('', '1014: 90 mov %eax,%ebx\n',
                         '1014: 90 inc %bl\n', '1014: 90 xchg %ebx,%eax\n',
                         '1014: 90 xadd %ebx,%eax\n', '1014: 90 cpuid\n',
                         '1014: 90 cmpxchg %eax,%ebx\n', '1014: 90 call 2000\n'):

@@ -406,7 +406,8 @@ command adapter receives the same folder. Packets are deterministic UTF-8 text.
 
 A full packet contains the demangled prototype and mangled name, file-record
 assignment and basis, neighbouring functions by address within the same file
-record (none at its ends), the separate symbol-table position,
+record (none at its ends), with counts of intervening functions from other or
+undecided records, the separate symbol-table position,
 size and difficulty, disassembly, inferred constants, demangled callee prototypes,
 an available reference-index excerpt labelled `hint, unverified`, and worker rules.
 Demangled signatures contain only types encoded in the symbol; missing return
@@ -414,13 +415,16 @@ types and C parameter types remain unknown.
 The reference index must already exist in state to supply a hint; packet creation
 does not check out reference source or infer an index. Functions of at most 16
 bytes use the short prototype/bytes/listing form, retaining referenced constants
-when present. Decode failures and a shared listing's representative remain
+when present, and a file-record line. Header copies without their own record say
+`Emitted with file record: NAME (table, index; basis)` using their emission
+record; functions with neither say `File record: unassigned`. Decode failures and a shared listing's representative remain
 explicit even in short packets.
 
-Program text cannot open packet sections: annotations and constant labels escape
-backticks, and prototype, callee and neighbour lines beginning with a heading or
-fence are prefixed as plain text. The renderer owns listing and reference fences;
-a reference hint uses a fence longer than every backtick run it contains.
+Program text cannot open packet sections: listing, constants and reference
+sections use fences longer than every backtick run they contain. String labels
+remain valid JSON string literals without extra backslash escapes for backticks.
+Prototype, callee and neighbour lines beginning with a heading or fence are
+prefixed as plain text. The renderer owns every section fence.
 Shortening counts fence lines and closes any retained open fence. All files
 written for workers explicitly use UTF-8.
 

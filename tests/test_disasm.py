@@ -137,7 +137,7 @@ class DisassemblyTests(RootCase):
         w.section('.rodata', b'line\n"quote"\0'+b'x'*300+b'\0\xff\0', address=0x4000)
         refs = disasm.References(ELF(w.build()))
         self.assertIn('\\n\\"quote\\"', refs.data(0x4000)['label'])
-        self.assertIn('shortened to 256', refs.data(0x400d)['label'])
+        self.assertTrue(refs.data(0x400d)['shortened'])
         self.assertEqual(refs.data(0x400d+301)['kind'], 'constant')
         raw = '1000: e8 11 20 00 00 call 3016 <wrong>\n'
         listing = disasm.normalise(list(disasm.parse(io.StringIO(raw))), dict(address=0x1000,size=5),refs,{0x3010:'imported@plt'})
@@ -218,8 +218,8 @@ class DisassemblyTests(RootCase):
         self.assertEqual((m['conditional_branches'],m['backward_jumps'],m['indirect_jumps'],m['floating_point'],m['stack_frame']), (2,1,1,2,32))
         self.assertIn('L0003:', listing['text'])
         self.assertIn('inferred function: other', listing['text'])
-        ref = next(r for r in listing['references'] if r['name'] == 'table')
-        self.assertEqual(len(bytes.fromhex(ref['hex'])),64)
+        ref = next(r for r in listing['references'] if r.get('name', r['label']) == 'table')
+        self.assertEqual(len(bytes.fromhex(ref['hex'])),8)
         # A branch outside the function gets a named offset.
         row = dict(address=0x1000,size=16)
         short = disasm.normalise(rows, row, disasm.References(ELF(w.build())), {})

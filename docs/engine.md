@@ -738,56 +738,76 @@ count is the number of distinct stored listings. Byte-identical groups split by
 differing normalized text or callees are counted separately. Extent checks always
 use each function's own original address.
 
-Data-reference annotations are **inferred**. For `ET_EXEC`, the rule is numerical
-equality: each
-hexadecimal immediate or displacement is looked up at a defined named function or
-object address, or inside that symbol's nonzero extent. Exact-start symbols take
-precedence; a containing symbol is selected by size then name. The annotation is
-`symbol` or `symbol+offset`. Otherwise, a value inside file-backed allocated
-read-only non-code data is a string candidate when a NUL appears within 4096 bytes
-and all preceding UTF-8 characters are printable or ordinary text whitespace.
-The escaped literal is bounded to 256 characters, with explicit shortening text.
-Each annotation says `inferred`; a coincident integer can be a false reference.
-No linked-text relocations or unwind tables are assumed. A named read-only object
-supplies at most 64 bytes starting at the referenced offset, bounded by the object's
-end. Each distinct object and offset occurs once in the packet. Mutable data does
-not supply constants.
+Data-reference annotations are **inferred**. For `ET_EXEC`, hexadecimal
+absolute displacements and address immediates are looked up at named functions
+and objects, including their nonzero extents. Exact-start symbols take precedence;
+a containing symbol is selected by size then name. The annotation is `symbol`
+or `symbol+offset`. Displacements off ordinary run-time registers and arithmetic
+immediates do not establish addresses. Mutable data supplies names, not constants.
+No linked-text relocations or unwind tables are assumed.
 
-An unnamed address in read-only data that is not a string receives an
-`inferred constant` annotation. Its packet entry contains 4-byte and 8-byte hex
-views when those bytes remain in the section, binary32 and binary64 decimal
-interpretations with the shortest round-trip precision, and signed and unsigned
-32-bit integer interpretations. The instruction's operand width comes first:
-`flds` uses 4 bytes, `fldl` uses 8, and `fldt` uses 10 bytes as hex only; SSE scalar
-single and double operands similarly prefer 4 and 8; packed operands prefer their
-memory width as hex. A shorter section tail shows only its available bytes.
-Constants count as data references in difficulty numbers.
+Only an address taken by an immediate push, move or store, or by `lea`, is a
+string candidate. A NUL must appear within 4096 file-backed read-only bytes, and
+all preceding UTF-8 characters must be printable or ordinary text whitespace.
+Labels remain JSON string literals, bounded to 256 characters; shortening is
+stated outside the literal. Reading memory as a number never tests it as text.
+A coincident value can still be a false reference; annotations remain inferred.
 
-For `ET_DYN`, plain numerical values never infer a function, object, string or
-constant address. Only the common EBX prologue is tracked: a direct
-`call __i686.get_pc_thunk.bx` followed by `add $N,%ebx`, or `call next; pop %ebx;
-add $N,%ebx`, within the first 32 bytes. The return address plus the linked addend
-establishes the GOT base. Subsequent simple displacements off EBX resolve to
-named functions or objects, strings and constants as `@GOTOFF`. A GOT slot named
-by a dynamic global-data or jump-slot relocation resolves to that symbol as `@GOT`.
-Every such annotation remains inferred. If the pattern is absent or any later
-instruction writes EBX (including a partial register or restore), no reference
-annotations are emitted. Indexed addressing and other base registers are not
-tracked. This is a bounded inference rule, not general register dataflow.
+Read-only numeric references use the instruction's memory width alone when
+known. x87, SSE, integer suffixes and explicit register sizes establish widths.
+A 4-byte view labels `float`, `int32` and `uint32`; an 8-byte view labels `double`
+and `int64`. Binary32 decimals use the shortest round-trip precision. Ten-byte
+and packed views contain hex only. Unknown widths supply 4- then 8-byte views;
+an incomplete section or object tail supplies only its available bytes. Named
+read-only objects retain their names. Taking a nonzero-size object's address
+supplies at most 64 bytes, bounded by its end; a zero-size object name does not
+hide the bytes at that address. Constants count as data references.
+
+A read-only location beginning with a nonzero address inside allocated program
+code or data is an address table. Consecutive 4-byte entries stop at the first
+non-address, section or nonzero-size object end, or 64 entries. Targets use local
+labels inside the current function, named functions or objects with offsets,
+or section offsets when no symbol supplies a name. Tables have no numeric views.
+Indexed indirect jumps and calls use this rule too. `switch_tables` counts
+instructions referencing such tables; `other_indirect_jumps` counts indirect
+jumps without a table. These inferred tables do not prove source-level switches.
+
+For `ET_DYN`, plain numerical values never infer addresses. A direct call to
+`__i686.get_pc_thunk.REG` followed immediately by `add $N,%REG` establishes a
+table register only when the add instruction's address plus N, modulo 32 bits,
+equals `DT_PLTGOT` from the dynamic section exactly. Hexadecimal and decimal
+addends are accepted. The pair can appear anywhere in the function. Across the
+whole function, the register may be written only by that setup and full-register
+`pop` restores; partial and implicit writes also veto inference. For a register
+other than EBX, any call other than the setup thunk also vetoes inference.
+Inline call/pop patterns do not establish a table register.
+
+After the add, simple displacements off the validated register resolve as
+`@GOTOFF`, following the same address-use and constant-width rules. Dynamic
+symbol relocations name table slots as `@GOT`. Scaled-index operands
+`disp(%REG,%index,4)` identify address tables whose entries are offsets relative
+to the established table address. Instructions below the add's address receive
+no annotations. This is a bounded inference rule, not general register dataflow.
+The position-independent report counts functions with validated setups,
+functions receiving annotations, skipped functions by reason (`no_setup`,
+`missing_got`, `got_mismatch`, `register_write`, `other_call`, `no_references`), and annotated
+operand occurrences by reference kind. A valid setup without a resolvable
+reference counts as a setup and as skipped with `no_references`, not as an
+annotated function.
 
 Difficulty columns are `size`, `instructions`, `conditional_branches`,
-`backward_jumps`, `calls`, `indirect_jumps`, `floating_point`, `stack_frame`,
-`string_references` and `data_references`. Backward jumps are direct branches back
-inside the function. Indirect jumps are switch-table candidates, not proof of a
-switch. Floating-point counts recognise x87 mnemonics and SSE floating-point/vector
-operations; an early `sub $N,%esp` or `enter $N,$0` supplies an evident frame
-allocation, otherwise the frame is unknown. This is an observed allocation, not a
-proof of maximum stack usage. Reference counts count annotated operand occurrences.
-Missing listings leave difficulty fields empty, not zero.
+`backward_jumps`, `calls`, `indirect_jumps`, `switch_tables`,
+`other_indirect_jumps`, `floating_point`, `stack_frame`, `string_references`
+and `data_references`. Backward jumps are direct branches back inside the
+function. Floating-point counts recognise x87 mnemonics and SSE floating-point
+and vector operations; an early `sub $N,%esp` or `enter $N,$0` supplies an evident
+frame allocation, otherwise the frame is unknown. This is an observed allocation,
+not proof of maximum stack usage. Reference counts count annotated operand
+occurrences. Missing listings leave difficulty fields empty, not zero.
 
 Work-item rows include function ids and these numbers without changing size-tier
-boundaries. Tier summaries count functions with a backward jump, floating point and switch
-candidates, and state how many have listings. Packet metadata adds emitted and full
+boundaries. Tier summaries count functions with a backward jump, floating point,
+address tables and other indirect jumps, and state how many have listings. Packet metadata adds emitted and full
 byte sizes, shortened sections, an exceeds-bound flag and `next_tier`. The latter
 marks routing to the following size tier, or the design tier/parking after the
 last size tier; it does not change the size tier or a ledger. `--packet-sizes`
