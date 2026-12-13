@@ -199,3 +199,49 @@ each setting against the discovery evidence. It checks for reused file
 records, symbols and overlapping code ranges, then replays the independent
 judge against the original and cached objects. The control study digest
 is `7b17025b23ad81f59f43bf76b093a9b74de4b43d7a53d509024520fc8bd68daa`.
+
+## Type evidence and the tied options
+
+The [Camera refinement](types.md#camera-and-multiple-inheritance) supplies
+a fixed discovery input with nine additional supported virtual targets.
+The following commands use the existing study, original kit and saved
+discovery objects.
+
+```sh
+python3 -m recon flagsearch targets/bf2-linux-ia32/dice.json --limit 1
+python3 tests/type_calibration.py > state/type-control-comparison.json
+python3 tests/report_type_sections.py > state/types-sections-replay.json
+```
+
+The [Camera diagnostic](../tests/type_calibration.py) checks the pinned
+selection, applies only the three tied option sets to the same Camera
+source, and verifies that the saved selection and independent evaluation
+digests stay unchanged. It keeps all 16 Camera probes. This diagnostic
+does not run alternative options on the held-out units.
+
+| Setting | Selected matches | Matched bytes | Supported virtual targets | Supported thunks |
+| --- | ---: | ---: | ---: | ---: |
+| 1 | 11/16 | 580/1,776 | 9/133 | 28/38 |
+| 10 | 11/16 | 580/1,776 | 9/133 | 28/38 |
+| 11 | 11/16 | 580/1,776 | 9/133 | 28/38 |
+
+All three builds match the complete Camera table. Settings 1 and 10
+produce identical Camera objects. With function sections, the unit judge
+also accepts the 31-byte static initializer at `33:1776` and its span.
+The object with function sections has a relocation at +23 in the initializer.
+The other objects resolve that reference within the text section.
+
+The [whole-unit replay](../tests/report_type_sections.py) separately
+checks the five **original discovery** units. It reuses their pinned
+objects and runs the original probe comparisons and the independent unit
+judge. Relative to setting 1, setting 10 changes no verified facts. With
+setting 11 the judge can verify 20 additional contribution spans and one
+additional initializer, `33:3773` in CollisionMeshTemplate. No prior fact
+is lost. These spans can include code already counted as function matches.
+Separating functions changes what can be verified in an incomplete unit.
+
+These additional checks are outside the registered ranking. They show a
+difference in object structure and comparison coverage. The selected probe
+identities remain tied. Setting 1 stays measured with 12/12 required and
+5/12 independent functions. A production selection still requires the
+independent game gate to pass.
