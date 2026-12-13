@@ -5,7 +5,7 @@ import json
 from match import Unusable
 from match.layout import derive
 from match.ownership import identity, public
-from match.unit import run_unit
+from match.unit import defined, run_unit
 
 from .config import ReconError
 
@@ -46,14 +46,34 @@ def resolve(program, unit, symbol):
     return target
 
 
+def _unpaired_orders(judge):
+    """Find data order checks with no original object to put in order."""
+    objects = defined(judge.o, 1)
+    sections = {s.section for s in objects}
+    unpaired = sections - {s.section for s in objects if s.index in judge.pairs}
+    if not unpaired:
+        return set()
+    # Unit.data_order reports only a public name. Keep every row when that
+    # label could also identify another section or a function order check.
+    labels = Counter(public(s.name) for s in judge.o.sections)
+    labels.update(('functions', 'headers'))
+    if 0xfff2 in sections:
+        labels['COMMON'] += 1
+    names = {'COMMON' if i == 0xfff2 else public(judge.o.section(i).name) for i in unpaired}
+    return {name for name in names if labels[name] == 1}
+
+
 def _facts(judge, report, provisional):
     """Keep identities in the original, independent of object symbol numbering."""
     facts = [f"unit {_key(judge.record)} {report['program_sha256']}"]
+    unpaired = _unpaired_orders(judge)
     if report['state'] == 'complete':
         facts.append('unit complete')
     for group in ('checks', 'header_copies'):
         for row in report[group]:
             if row['state'] != 'exact':
+                continue
+            if group == 'checks' and row['check'] == 'order' and row['name'] in unpaired:
                 continue
             if 'function' in row:
                 origin = row['function']['original']

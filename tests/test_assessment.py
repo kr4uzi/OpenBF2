@@ -2,6 +2,7 @@
 import unittest
 
 from match import ELF
+from match.unit import run_unit
 from match_fixtures import Writer, u32
 from test_match_unit import fixture
 from test_match_unit_data import data_pair
@@ -36,7 +37,63 @@ def call_pair(*, immediate=7, callee='first', relocation=2, binding=0, file='uni
     return ELF(p.build()), ELF(o.build())
 
 
+def order_pair(*sections):
+    p, o = Writer(2), Writer(1)
+    for w, base in ((p, 0x1000), (o, 0)):
+        w.symbol('unit.cpp', binding=0, kind=4, section=0xfff1)
+        w.section('.text', b'\xc3', flags=6, address=base)
+        w.symbol('f', base, 1, binding=0)
+    section = p.section('.rodata', u32(1)*2, address=0x2000)
+    for i, name in enumerate(('first', 'last')):
+        p.symbol(name, 0x2000+4*i, 4, binding=0, kind=1, section=section)
+    for label, names in sections:
+        section = o.section(label, u32(1)*len(names)) if label else 0xfff2
+        for i, name in enumerate(names):
+            binding = 0 if name in ('first', 'last') else 2
+            o.symbol(name, 4*i if label else 4, 4, binding=binding, kind=1, section=section)
+    return ELF(p.build()), ELF(o.build())
+
+
 class AssessmentTests(unittest.TestCase):
+    def test_unpaired_data_order_does_not_become_a_verified_fact(self):
+        empty = measure(*order_pair())
+        for label, objects in (('.gnu.linkonce.r._ZTV1A', ('_ZTV1A',)),
+                               ('.extra', ('other', 'another')), (None, ('other',))):
+            with self.subTest(label=label):
+                p, o = order_pair((label, objects))
+                report = run_unit(p, o, 1)[1]
+                name = label or 'COMMON'
+                self.assertIn(dict(check='order', name=name, state='exact'), report['checks'])
+                result = measure(p, o)
+                self.assertEqual((result['state'], result['unit_state']), ('exact', 'incomplete'))
+                self.assertNotIn('checks order {"name": "'+name+'"}', result['facts'])
+                self.assertFalse(regressions(result, empty))
+                for group in ('functions', 'headers'):
+                    self.assertIn('checks order {"name": "'+group+'"}', result['facts'])
+
+    def test_paired_data_order_remains_protected(self):
+        def result(*names):
+            return measure(*order_pair(('.data', names)))
+
+        fact = 'checks order {"name": ".data"}'
+        unpaired = result('other')
+        for names in (('first',), ('first', 'other'), ('first', 'last')):
+            with self.subTest(names=names):
+                before = result(*names)
+                self.assertIn(fact, before['facts'])
+                self.assertIn(fact, regressions(before, unpaired))
+        self.assertIn(fact, regressions(result('first', 'last'), result('last', 'first')))
+
+    def test_ambiguous_order_labels_keep_every_row(self):
+        for first, second, label in (('.same', '.same', '.same'), ('data/a', 'data/b', 'data<path>'),
+                                     (None, 'COMMON', 'COMMON')):
+            with self.subTest(label=label):
+                result = measure(*order_pair((first, ('other',)), (second, ('first',))))
+                self.assertEqual(result['facts'].count('checks order {"name": "'+label+'"}'), 2)
+        for label in ('functions', 'headers'):
+            result = measure(*order_pair((label, ('other',))))
+            self.assertEqual(result['facts'].count('checks order {"name": "'+label+'"}'), 2)
+
     def test_incomplete_unit_and_wrong_bytes_or_call_target(self):
         p, good = call_pair()
         exact = measure(p, good)
