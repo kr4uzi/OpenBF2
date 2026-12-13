@@ -164,14 +164,31 @@ The experiment digest is
 These differences do not isolate a header defect. The source expressions
 and compiler choices can also change the instructions.
 
+### Expanded game evidence
+
+An additional check used the [game study](dice.md) discovery winner and
+both held-out objects. The same dependency and unit checks over all seven
+units found 76 project headers, 44 unchanged reference files and 22
+unchanged quoted include trees. All seven units were incomplete.
+The earlier two-unit inventory remains independently reproducible.
+
+The MemStream unit supplies an exact copy at `33:65308` tied to
+`IO/Stream/IStream.h` in the prior ledger. Of six addresses attributed to
+`IO/Stream/MemStream.h`, three matched and three differed. Together with
+the ObjectPredicator copy this gives five matching observations across three
+files. No file has evidence for every declaration. These additional header
+observations do not participate in compiler ranking or the holdout score.
+
 ### Publication status
 
-The checkout has no mapped production units or accepted header receipts,
-and the [known-source gate](tinyxml.md) remains open. The best library
-result is 68 of 205 eligible addresses, with 56 addresses of unresolved
-ownership. Even a perfect result on the other 149 would fall short of the
-195 needed for 95 percent. Source identity, whole-library scope and the
-remaining differences also require evidence. No comparison under
-a validated profile can currently demonstrate that every dependent unit
-keeps its verified facts. The inventory writes no header, receipt or ledger.
-Use the reviewed integration path above for any later publication.
+The checkout has no mapped production units or accepted header receipts.
+[Game validation](dice.md) now has a separate route to header review. It
+requires a validated profile for each mapped source record. The game study
+matched the twelve required probes and five of the twelve independent
+functions. Its measured profile cannot authorize publication. The
+[TinyXML score](tinyxml.md) has no bearing on that decision.
+
+The audit writes no header, receipt or ledger. The reviewed integration
+path still requires a baseline, an after-build, actual consumption of the
+proposed header and preservation of every established fact. This protects
+against regressions without claiming knowledge of unobserved declarations.

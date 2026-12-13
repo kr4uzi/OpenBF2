@@ -22,7 +22,7 @@ recursively; machine paths belong only in that ignored file.
 | `symbols [--json]` | ELF function and file-scope lists, with coverage summary, for configured programs with symbol tables. |
 | `describe PROGRAM` | Refresh the file records in `targets/PROGRAM/build.json` while preserving source mappings. |
 | `build PROGRAM [--unit TABLE:INDEX]...` | Compile selected mapped units with their configured option sets. |
-| `flagsearch PROFILE --limit N` | Measure up to N new compiler combinations using the [calibration corpus](calibration.md). |
+| `flagsearch PROFILE --limit N` | Measure up to N new [calibration](calibration.md) combinations. [Game studies](dice.md) count the held-out evaluation as one additional measurement. |
 | `worker check [MODEL]` | Resolve local configuration and command availability without sending requests. |
 | `worker solve TASK [--pilot] [--both]` | Run or resume the [single-function comparison loop](loop.md). |
 | `worker header REQUEST` | Compare and publish a [reviewed header](headers.md) under the run lock. |

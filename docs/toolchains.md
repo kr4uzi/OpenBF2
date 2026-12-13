@@ -661,12 +661,17 @@ python3 -m recon flagsearch targets/bf2-linux-ia32/tinyxml.json --limit 2
 
 The study tests a source candidate with a known signature difference. Its
 partial coverage and uncertain source identity preclude whole-library
-validation. It contains no DICE probes. Production requires both settings
+validation. It contains no DICE probes. Combined profiles require both settings
 gates in [the plan](../PLAN.md#5-identifying-a-toolchain-and-proving-it-is-the-right-one).
 At least 95% of the eligible functions of the whole calibration component
 must match with every other difference explained. All twelve declared DICE
-probes must independently match one option set. Profile selection repeats the
-measurement against current inputs. Evidence stays under `state/calibration/`.
+probes must independently match one option set.
+
+[Game profiles](dice.md) use those same twelve required checks plus a
+separate held-out evaluation on the winning discovery setting. The library
+score remains supplementary for that scope. Profile selection repeats the
+required measurements against current inputs. Evidence stays under
+`state/calibration/`.
 
 This path supports Linux ia32 non-PIC executables. Compiler-owned library
 comparisons may mask known relocation fields when finding runtime pieces.

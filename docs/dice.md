@@ -23,3 +23,133 @@ The holdout manifest SHA-256 is
   Discovery beyond the twelve ranks options. Its mismatches remain visible.
   A validated profile applies only to the measured game file records.
   Library studies have separate evidence and cannot validate a game profile.
+
+## Reproduction and scope
+
+Use the checked [target plan](../targets/bf2-linux-ia32/dice.json) and a
+configured ia32 executable with the pinned `gcc336-i386` kit. The local
+build host configuration applies to both groups. No models are called.
+
+```sh
+python3 tests/prepare_dice.py
+python3 -m recon flagsearch targets/bf2-linux-ia32/dice.json --limit 14
+python3 -m recon flagsearch targets/bf2-linux-ia32/dice.json --limit 1
+```
+
+A clean run spends the first 14 measurements on discovery. A single call
+with limit 15 also covers the independent evaluation. The limit counts new
+measurements, including compilation failures. A repeated command resumes
+from completed evidence. The reported discovery measurements were made
+with `python3 -m recon flagsearch cache/dice-discovery.json --limit 14`
+after both manifests were frozen. The registered plan reused that exact
+study for selection and the separate validation call.
+
+The [profile selector](../recon/profiles.py) accepts a version 2 plan
+matching `targets/<program>/dice.json`. It checks both version 1 component
+digests. Each component has its own source snapshot. They share the
+executable, toolchain, language, macros, base options and include roots.
+A shared header must have the same digest in both snapshots. Disjoint
+source files can have common header dependencies.
+
+A plan needs at least 50 discovery functions across three units, and at
+least 12 held-out functions from two other units with at least three
+categories and a function longer than 16 bytes. All must have unambiguous
+owners, strong or local definitions and disjoint, positive-sized extents.
+The twelve required probes are a subset of discovery. The declaration
+lists for the [additional game units](../tests/dice_discovery.py) and
+[holdout](../tests/dice_holdout.py) explain the exclusions made before
+scoring. No candidate was dropped on the basis of a comparison.
+
+At least two distinct declared settings must build every discovery unit.
+After the full search, `selection.json` binds the winner, ties and all
+discovery result digests before the first holdout build. The original
+twelve checks have to reproduce on identical discovery objects.
+`validation.json` records the independent measurements. Both files live
+under the reported `evidence` folder. A failed evaluation leaves the
+setting measured or blocked. There is no fallback to testing the runner-up.
+Further work using these revealed results should reserve new units for
+independent validation.
+
+For a worker or a [reviewed header](headers.md), select the registered plan
+and the winning experiment number. Production rechecks the decision,
+scoped record, hashes, objects, required probes and independent results.
+The live checkout uses the registered `src` and `include` search paths.
+Calibration inputs stay in the disposable snapshots. A successful profile
+does not grant credit for a whole translation unit or a header.
+
+## Measurements
+
+The best setting is **measured**. It matched 24 of 55 discovery functions
+and 5 of 12 held-out functions. The twelve original required probes account
+for 1,600 of the 2,135 matching discovery bytes. The other 43 functions
+account for 535 of 6,815 bytes. The accuracy on the original twelve reflects
+earlier source work on those same functions.
+
+The baseline uses GCC 3.3.6 and the following arguments.
+
+```text
+-fno-pic -fno-omit-frame-pointer -fno-strict-aliasing -march=i686 -fno-exceptions -O2 -DDEDICATED=1
+```
+
+Each other row changes one factor while keeping the source pins fixed.
+The probe column counts the twelve required functions within discovery.
+
+| Number | Change from baseline | Probes / 12 | Exact / 55 | Exact bytes / 8,415 |
+| ---: | --- | ---: | ---: | ---: |
+| 1 | Baseline | 12 | 24 | 2,135 |
+| 2 | Replace `-O2` with `-O3` | 1 | 2 | 87 |
+| 3 | Remove `-fno-exceptions` | 11 | 22 | 1,444 |
+| 4 | Remove `-march=i686` | 11 | 22 | 1,885 |
+| 5 | Remove `-fno-strict-aliasing` | 7 | 18 | 965 |
+| 6 | Omit the frame pointer | 0 | 0 | 0 |
+| 7 | Add `-finline-functions` | 12 | 23 | 2,075 |
+| 8 | Add `-fno-inline` | 6 | 11 | 637 |
+| 9 | Add `-ffast-math` | 10 | 21 | 1,781 |
+| 10 | Add `-fmerge-all-constants` | 12 | 24 | 2,135 |
+| 11 | Add `-ffunction-sections` | 12 | 24 | 2,135 |
+| 12 | Add `-fstack-check` | 6 | 12 | 544 |
+| 13 | Add `-falign-functions=1` | 8 | 18 | 1,102 |
+| 14 | Add `-fpack-struct` | Blocked | Blocked | Blocked |
+
+The packed-struct build failed the 60-byte `LocalBoundingBox` constraint
+in Camera and CollisionMeshTemplate. The partial result from the other
+units had two matches covering 106 bytes. It was ineligible for ranking.
+Settings 1, 10 and 11 matched precisely the same functions. None of the
+other settings gained a match outside that set. These controls show which
+individual changes matter for this corpus. Combinations of changes and
+the unique historical command line remain unresolved.
+
+| Unit at setting 1 | Record | Exact functions | Exact bytes |
+| --- | --- | ---: | ---: |
+| Camera | `33:1738` | 10/16 | 534/1,776 |
+| CollisionMeshTemplate | `33:3739` | 9/16 | 1,367/3,676 |
+| Mat3 | `33:3809` | 0/5 | 0/986 |
+| ActionBuffer | `33:571` | 2/7 | 106/723 |
+| Vote | `33:992` | 3/11 | 128/1,254 |
+| **Discovery** | | **24/55** | **2,135/8,415** |
+| BoneManager | `33:3176` | 0/2 | 0/276 |
+| MemStream | `33:4677` | 5/10 | 278/659 |
+| **Holdout** | | **5/12** | **278/935** |
+
+There were 25 ordinary discovery differences, four unverified references
+to uninitialized storage and two unusable symbol comparisons. The latter
+are `addVertex` and `getBoundingBoxMinMax`. The executable encodes
+`dice::hfe::Vec3` in their parameter types and the candidate encodes
+`dice::hfe::Math::Vec3`. Changing the flags did not resolve those names.
+
+Both withheld units compiled with the selected arguments. The constructor,
+`getAvailableBytes`, `seek`, `setSize` and `skip` in MemStream matched.
+Its destructor, `read`, `write`, `beginRead` and `endRead` differed.
+Both BoneManager functions differed. Some differences can arise from
+reconstructed declarations or expressions. These data do not identify a
+compiler option responsible for each discrepancy.
+
+The [separate TinyXML comparison](tinyxml.md#fixed-game-setting) matched
+113 of 205 eligible addresses with these arguments. It supplies supporting
+evidence only. The failed independent game evaluation prevents production
+selection even if library evidence later improves.
+
+The discovery digest is
+`65966536671d42505596443cd5a1d4ad39bbd6237585d4e98b16b5ac1edd08e6`.
+The selection and validation digest is
+`d3c9d1d7c0a721588a4d61222d989dea94c31c8a1714827a25dd043b5bd04efb`.

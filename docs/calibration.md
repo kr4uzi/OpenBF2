@@ -15,7 +15,10 @@ original, kit or pinned corpus blocks this command. Use a copy of the manifest
 with a reviewed corpus, then repeat the same command to resume. The search
 runs without models.
 
-For a real measured corpus, see [TinyXML](tinyxml.md). The following
+The [DICE study](dice.md) uses version 2 of the manifest and selects a game
+profile on a frozen discovery corpus before opening separate validation units.
+[Library measurements](tinyxml.md) have their own scope. The remaining
+sections describe version 1 declarations and their combined gates. The following
 separate study checks whether the full reference units can supply the game
 probes.
 
@@ -84,8 +87,8 @@ The measured study digest is
 `1479f8549529a238b434122a4828ccdb4e27bbcd32a6be0909a727115a9c3136`.
 
 Only setting 1 of the three measured combinations passes the game gate.
-There are 13 unmeasured settings, including the alternative aliasing and CPU
-choices. Both units are incomplete in the [header audit](headers.md).
+Thirteen settings in this particular grid remain unmeasured. The
+[larger discovery study](dice.md) independently varies aliasing and CPU choices. Both units are incomplete in the [header audit](headers.md).
 The independent [library requirement](tinyxml.md) is unsatisfied.
 The profile remains measured. No production profile was published.
 
@@ -212,7 +215,9 @@ saved atomically. No experiment updates a progress ledger. Preserve the
 declaration and inputs to reproduce measurements after state deletion.
 
 An unmeasured combination is a **candidate**. A successful comparison yields
-a **measured** profile. Only both passing gates yield **validated**. Missing
+a **measured** profile. Version 1 requires both passing gates for **validated**
+status. Version 2 requires the twelve original game probes and the complete
+held-out sample to match in the selected game scope. Missing
 inputs or failed compilation are **blocked**. Production selection verifies
 the scope and fingerprints and reruns the selected comparison through the
 cache. Explicit pilots can select a candidate or measured profile. Changes

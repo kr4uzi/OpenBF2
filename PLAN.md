@@ -107,10 +107,10 @@ verify: which of our four compilers the site offers.
   imported run-time DLLs, presence of RTTI and of stack-check code.
 - Options are recorded nowhere. They are found by trial (below).
 
-**Prove.** Accept a toolchain only with all four checks accounted for.
-The first two concern the installation and are recorded in
+**Prove.** The first two checks concern the installation and are recorded in
 `toolchains/<name>/proof.md`. The other two concern build settings for a specific
-program, toolchain and language. Both settings gates must pass for a production profile.
+program, toolchain and language. A game profile requires independent game validation.
+Combined profiles also require the known-source gate.
 
 1. **Identity.** The compiler prints the exact version of the stamp; every package or media file is
    recorded with its checksum in `toolchains/<name>/lock`.
@@ -127,11 +127,14 @@ program, toolchain and language. Both settings gates must pass for a production 
    unsupported comparisons, a partial survey or uncertain source identity prevent validation.
    The [TinyXML study](docs/tinyxml.md) uses a 2.3.4 candidate with a known signature
    difference. Compiler flags alone cannot explain that discrepancy.
-4. **DICE code probes.** All twelve declared functions must match under one option set
-   in their translation units. Include accessors, calls, loops or containers, floating-point
-   operations and, for C++, constructors and destructors. Verify a call relocation and include
-   a function beyond the trivial size range. Library settings may differ from game settings.
-   A translation-unit override needs evidence from the affected file.
+4. **DICE code probes.** [Game discovery](docs/dice.md) ranks settings on at least 50
+   functions across three or more units. Freeze the ranking rule, option order and separate
+   validation units in advance. Under the selected option set, all twelve required functions
+   and every held-out function must match. Include accessors, calls, loops or containers,
+   floating-point operations and, for C++, constructors and destructors. Verify a call relocation
+   and include a function beyond the trivial size range. Game profiles are limited to the measured
+   file records. Library settings may differ and the library's independent result is supplementary.
+   Combined profiles retain both gates. A translation-unit override needs evidence from its file.
 
 The [bounded option search](docs/calibration.md) enumerates declared combinations of
 optimisation level, processor target, frame pointer, inlining, floating-point behaviour,
@@ -359,9 +362,10 @@ Linux files show which callees stayed real calls, so the order is computed.
   `libaidll.so`, `Bf2_w32ded.exe`, `BF2.exe`; difficulty numbers; ties of Windows functions to Linux names.
   *Gate: every original function compares with itself as exact, and a changed constant, a swapped callee
   and a reordered instruction are each detected.*
-- **3. Options.** Apply both gates in section 5 to each profile. Require at least 95% exact
-  across the eligible calibration library with all residual differences explained, and
-  **all 12** declared DICE probes exact with one option set.
+- **3. Options.** Apply the section 5 gates for the declared profile. A game profile requires
+  **all 12** declared DICE probes and the separate held-out units' selected functions to match
+  under one setting. The known-source gate requires 95% exact with all residual differences
+  explained. It applies to library evidence and combined profiles.
 - **4. Pilot.** Three source files (one math, one game-logic class, one container-heavy) through the whole
   program on Linux, then on `Bf2_w32ded.exe`, including a deliberate stop and restart. Measures: exact
   rate per tier, attempts, time and cost per function, how often one text matches both compilers. *Gate: at

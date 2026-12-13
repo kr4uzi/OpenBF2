@@ -50,7 +50,11 @@ Production requires saved and reproducible `validated` evidence. A pilot may
 also use an unmeasured candidate or a measured profile. Blocked or stale
 evidence stops selection. A declared library record cannot be used as a game
 task. A unit override applies only to its own record and source.
-The [TinyXML experiments](tinyxml.md) illustrate partial calibration.
+A [version 2 game profile](dice.md) can select only its locked winner and
+the measured game records. Its pilot mode allows a measured result after
+the held-out evaluation. Workers use the declared source include roots and
+recheck both required sets, including all selected object hashes.
+The [TinyXML experiments](tinyxml.md) supply separate library evidence.
 
 ## Map the source and task
 
