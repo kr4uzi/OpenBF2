@@ -30,9 +30,16 @@ aggregate name pool. Every table, field and compared range is checked before use
 
 A function needs a nonzero symbol size and a file-backed code section. Repeated
 function names are selected using the candidate's `STT_FILE` record
-against the program's file records. Repeated file names are distinguished only
-when exactly one scope contains every named local function and object defined
-by the candidate, with matching symbol types. The selected scope must have one
+against the program's file records. A file record name occurring once selects that
+scope. A repeated name is `unusable`: `file record name occurs N times; pass --file-record`.
+`--file-record N` selects the program's `STT_FILE` at zero-based symbol-table index N,
+the same number written as `unit_index` in `symbols.csv` and `index` in
+`targets/<program>/units.csv` by `recon symbols`. This counts all symbol-table entries,
+not just file records. The index must identify exactly one file record, and its name
+must equal the candidate's unique file record name. Candidate local names never
+choose a scope. Local targets and repeated function names resolve only within the
+selected scope; a unique global/weak function keeps its global binding.
+The selected scope must have one
 section/address/size tuple for the function. Missing scope and remaining ambiguity
 are `unusable` with a reason; no entry is silently chosen. Distinct symbol aliases
 are allowed. No function extent is inferred. Sizes must agree and every byte
@@ -59,8 +66,18 @@ Section-symbol targets establish identity before comparing content:
 - A covering candidate symbol is resolved by name and binding in its file scope.
   The original target must equal the resolved symbol address plus the candidate
   offset into that symbol. Equal bytes at another address cannot replace this
-  check. A pointer one past the last sized object uses that identity and offset
-  only at the section end; data following the object must be compared.
+  check. A pointer one past the last sized object at the section end uses that
+  identity and offset.
+- Content alone identifies a target only when it cannot be a position relative
+  to a named object. For an uncovered offset, find the nearest preceding named
+  sized symbol ending at `e` and the next symbol start `n` (or section end).
+  The target needs the preceding object's identity and the same distance from
+  its program address when it is exactly at `e`, or lies in a zero-filled gap
+  `[e, n)` shorter than the section alignment. If identity cannot be established,
+  it is `unverified`, even when padding bytes agree. Once established, content and
+  relocated fields from the target through `n` are compared as before. Other
+  uncovered read-only data keeps content identity. The section-end rule above
+  is unchanged.
 - An anonymous code target without either identity is `unverified`, even if bytes
   at another address agree. Code is never identified by content.
 - Only unnamed constants in read-only, non-code sections are identified by content.

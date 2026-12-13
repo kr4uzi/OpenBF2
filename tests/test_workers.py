@@ -605,6 +605,54 @@ while not (p/'result.txt').exists(): time.sleep(.01)
             sys.setrecursionlimit(old_limit)
         self.assertEqual(list((folder/'work/tmp').iterdir()), [])
 
+    def test_temporary_cleanup_refill_exhausts_operation_budget(self):
+        c = self.fixture('pass\n')
+        folder = w.create_job(c, 'small', ['f'])
+        tmp = folder/'work/tmp'
+        scandir = w.os.scandir
+        listings = 0
+
+        def refill(fd):
+            nonlocal listings
+            listings += 1
+            # Finite even without the bound, so the regression itself cannot hang.
+            if listings <= 100:
+                (tmp/'refilled').touch()
+            return scandir(fd)
+
+        with patch.object(w, 'MAX_TMP_CLEANUP_OPERATIONS', 40, create=True), \
+                patch.object(w.os, 'scandir', side_effect=refill):
+            with self.assertRaisesRegex(ReconError, str(folder)+'.*operation limit'):
+                w.empty_tmp(folder)
+        self.assertLess(listings, 100)
+        w.empty_tmp(folder)
+
+    def test_temporary_cleanup_depth_is_bounded(self):
+        c = self.fixture('pass\n')
+        folder = w.create_job(c, 'small', ['f'])
+        tmp = folder/'work/tmp'
+        path = tmp
+        for _ in range(5):
+            path /= 'd'
+            path.mkdir()
+        with patch.object(w, 'MAX_TMP_CLEANUP_DEPTH', 4, create=True):
+            with self.assertRaisesRegex(ReconError, str(folder)+'.*depth limit'):
+                w.empty_tmp(folder)
+        w.empty_tmp(folder)
+
+    def test_temporary_cleanup_limit_marks_job_failed_before_and_after_launch(self):
+        for before in (False, True):
+            with self.subTest(before=before):
+                c = self.fixture("Path('work/tmp/a/b/c').mkdir(parents=True)\n")
+                folder = w.create_job(c, 'small', ['f'])
+                if before:
+                    (folder/'work/tmp/a/b/c').mkdir(parents=True)
+                with patch.object(w, 'MAX_TMP_CLEANUP_DEPTH', 2):
+                    with self.assertRaisesRegex(ReconError, str(folder)+'.*depth limit'):
+                        w.run(c, 'small', 'first', folder)
+                self.assertEqual(self.metadata(folder)['status'], 'failed')
+                w.empty_tmp(folder)
+
     def test_deep_temporary_cleanup_with_low_descriptor_limit(self):
         c = self.fixture('pass\n')
         folder = w.create_job(c, 'small', ['f'])

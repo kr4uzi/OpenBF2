@@ -16,8 +16,9 @@ class Unsupported(Unusable):
 
 
 class Judge:
-    def __init__(self, program, candidate):
+    def __init__(self, program, candidate, file_record=None):
         self.program, self.candidate = program, candidate
+        self.file_record = file_record
         if program.kind not in (2, 3) or candidate.kind != 1:
             raise Unusable('requires a linked ELF program and a relocatable ELF object')
         if not program.symtab or not candidate.symtab:
@@ -32,17 +33,9 @@ class Judge:
         self.boundaries = {section: sorted(values) for section, values in boundaries.items()}
         self.candidate_files = Counter(s.name for s in candidate.symtab if s.kind == 4)
         self.scopes = {}
-        self.scope_locals = {}
-        self.candidate_locals = {}
-        self.selected_scopes = {}
         for s in program.symtab:
             if s.kind == 4:
                 self.scopes.setdefault(s.name, []).append(s.scope)
-            if s.binding == 0 and s.section and s.name and s.kind in (0, 1, 2):
-                self.scope_locals.setdefault(s.scope, set()).add((s.name, s.kind))
-        for s in candidate.symtab:
-            if s.binding == 0 and s.section and s.name and s.kind in (0, 1, 2):
-                self.candidate_locals.setdefault(s.file, set()).add((s.name, s.kind))
         self.by_name = {}
         for s in program.symtab:
             if s.name and s.section:
@@ -74,13 +67,15 @@ class Judge:
         return addresses if len(addresses) <= 1 else None
 
     def program_scope(self, file):
-        if file not in self.selected_scopes:
-            scopes = self.scopes.get(file, []) if file and self.candidate_files[file] == 1 else []
-            if len(scopes) > 1:
-                required = self.candidate_locals.get(file, set())
-                scopes = [scope for scope in scopes if required <= self.scope_locals.get(scope, set())]
-            self.selected_scopes[file] = scopes[0] if len(scopes) == 1 else None
-        return self.selected_scopes[file]
+        if self.file_record is not None:
+            record = self.program.file_record(self.file_record)
+            if not file or self.candidate_files[file] != 1 or record.name != file:
+                raise Unusable('file record name must equal the unique candidate file record name')
+            return record.scope
+        scopes = self.scopes.get(file, []) if file and self.candidate_files[file] == 1 else []
+        if len(scopes) > 1:
+            raise Unusable(f'file record name occurs {len(scopes)} times; pass --file-record')
+        return scopes[0] if scopes else None
 
     def covering(self, section, offset):
         symbols = [s for s in self.candidate.symtab if s.section == section and
@@ -91,6 +86,23 @@ class Judge:
         # actually containing the target when another starts at this address.
         return covered or ([s for s in symbols if s.size and s.value+s.size == offset]
                            if offset == self.candidate.section(section).size else [])
+
+    def preceding(self, section, offset):
+        """An object end or its short zero padding still needs object identity."""
+        s = self.candidate.section(section)
+        if offset == s.size:
+            return []  # Section-end targets retain the covering rule.
+        symbols = [sym for sym in self.candidate.symtab if sym.section == section and
+                   sym.kind in (0, 1, 2) and (sym.name or sym.size)]
+        previous = [sym for sym in symbols if sym.name and sym.size and sym.value+sym.size <= offset]
+        if not previous:
+            return []
+        end = max(sym.value+sym.size for sym in previous)
+        next_start = min((sym.value for sym in symbols if sym.value >= end), default=s.size)
+        if offset == end or (end < offset < next_start and next_start-end < s.alignment and
+                            s.kind != 8 and not any(self.candidate.bytes(section, end, next_start-end))):
+            return [sym for sym in previous if sym.value+sym.size == end]
+        return []
 
     def compare(self, name):
         result = dict(name=name, state='unusable', original_size=None, candidate_size=None,
@@ -104,9 +116,8 @@ class Judge:
             self.candidate_file = candidate.file or (files[0] if len(files) == 1 else '')
             if candidate.binding == 0 and self.candidate_files[self.candidate_file] != 1:
                 raise Unusable('local function requires a unique candidate file record')
-            scope = None
+            scope = self.program_scope(self.candidate_file)
             if candidate.binding == 0:
-                scope = self.program_scope(self.candidate_file)
                 if scope is None:
                     raise Unusable('function name requires a unique candidate file record scope in program')
             original = self.program.function(name, file=self.candidate_file, binding=candidate.binding, scope=scope)
@@ -278,6 +289,12 @@ class Judge:
             expected = self.function_symbol.value+offset-function.value
             return ('equal', '') if address == expected else ('different', 'function-relative target differs')
         covering = self.covering(section, offset)
+        if not covering:
+            for sym in self.preceding(section, offset):
+                addresses = self.named(sym)
+                expected_base = (address-(offset-sym.value)) & 0xffffffff
+                if addresses is None or expected_base not in addresses:
+                    return 'unresolved', 'object-relative target has no established identity'
         if covering:
             for sym in covering:
                 addresses = self.named(sym)
@@ -344,8 +361,8 @@ class Judge:
         return 'equal', ''
 
 
-def compare(program, candidate, *, name=None, all_functions=False):
-    judge = Judge(program, candidate)
+def compare(program, candidate, *, name=None, all_functions=False, file_record=None):
+    judge = Judge(program, candidate, file_record)
     names = sorted({s.name for s in candidate.symtab if s.kind == 2 and s.section and s.name}) if all_functions else [name]
     if not names or names == [None]:
         raise Unusable('no requested function symbols')

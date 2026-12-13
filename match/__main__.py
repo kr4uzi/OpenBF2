@@ -9,13 +9,16 @@ def main(argv=None):
     sub = parser.add_subparsers(dest='command', required=True).add_parser('function')
     sub.add_argument('--program', required=True)
     sub.add_argument('--object', required=True)
+    sub.add_argument('--file-record', type=int, metavar='N',
+                     help='program STT_FILE symbol-table index (unit_index from the symbol stage)')
     selection = sub.add_mutually_exclusive_group(required=True)
     selection.add_argument('--name')
     selection.add_argument('--all', action='store_true')
     sub.add_argument('--json', action='store_true')
     args = parser.parse_args(argv)
     try:
-        rows, code = compare(ELF.read(args.program), ELF.read(args.object), name=args.name, all_functions=args.all)
+        rows, code = compare(ELF.read(args.program), ELF.read(args.object), name=args.name,
+                             all_functions=args.all, file_record=args.file_record)
         if args.json:
             print(json.dumps(rows, sort_keys=True, indent=2))
         else:

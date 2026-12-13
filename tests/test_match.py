@@ -1,4 +1,5 @@
 import contextlib
+import csv
 import io
 import json
 from pathlib import Path
@@ -85,8 +86,8 @@ class MatchTests(unittest.TestCase):
     def test_duplicate_locals_resolved_only_through_unique_file(self):
         self.assertEqual(self.judge(duplicate='resolved')[1], 0)
         r, code = self.judge(duplicate='unresolved')
-        self.assertEqual(code, 1)
-        self.assertEqual(r['differing_relocations'][0]['state'], 'unresolved')
+        self.assertEqual((r['state'], code), ('unusable', 2))
+        self.assertEqual(r['reason'], 'file record name occurs 2 times; pass --file-record')
 
     def test_linkonce_and_comdat_functions_are_found(self):
         self.assertEqual(self.judge(section_name='.gnu.linkonce.t.f')[1], 0)
@@ -395,6 +396,52 @@ class MatchTests(unittest.TestCase):
             self.assertEqual((rows[0]['state'], code), ('different', 1) if wrong else ('exact', 0))
             self.assertEqual(len(rows[0]['data_ranges'][0]['relocation_fields']), 1)
 
+    def test_uncovered_object_end_and_padding_require_identity(self):
+        for offset in (5, 6, 7):
+            for wrong in (False, True):
+                for changed in (False, True):
+                    with self.subTest(offset=offset, wrong=wrong, changed=changed):
+                        p, o = Writer(2), Writer(1)
+                        address = 0x4000+(16 if wrong else 0)+offset
+                        p.section('.text', b'\xa1'+u32(address)+b'\xc3', flags=6, address=0x1000)
+                        o.section('.text', b'\xa1'+u32(offset)+b'\xc3', flags=6)
+                        p.symbol('f', 0x1000, 6); o.symbol('f', 0, 6)
+                        data = b'abcd\0\0\0\0next'
+                        original = bytearray(data+b'\0'*4+data)
+                        if changed:
+                            original[(16 if wrong else 0)+offset] = 1
+                        pd = p.section('.rodata', bytes(original), address=0x4000, align=4)
+                        od = o.section('.rodata', data, align=4)
+                        for w, section, base in ((p, pd, 0x4000), (o, od, 0)):
+                            w.symbol('a', base, 5, kind=1, section=section)
+                            w.symbol('b', base+8, 4, kind=1, section=section)
+                        p.symbol('c', 0x4010, 5, kind=1, section=pd)
+                        target = o.symbol('', kind=3, binding=0, section=od)
+                        o.relocation(1, [(1, target, 1)])
+                        rows, code = compare(ELF(p.build()), ELF(o.build()), name='f')
+                        expected = ('unverified', 1) if wrong else ('different', 1) if changed else ('exact', 0)
+                        self.assertEqual((rows[0]['state'], code), expected)
+                        if not wrong:
+                            self.assertEqual(rows[0]['data_ranges'][0]['size'], 8-offset)
+
+    def test_real_anonymous_data_after_object_keeps_content_identity(self):
+        for gap, alignment in ((b'\0'*4, 4), (b'\0x\0', 4)):
+            with self.subTest(gap=gap):
+                p, o = Writer(2), Writer(1)
+                p.section('.text', b'\xa1'+u32(0x4016)+b'\xc3', flags=6, address=0x1000)
+                o.section('.text', b'\xa1'+u32(6)+b'\xc3', flags=6)
+                p.symbol('f', 0x1000, 6); o.symbol('f', 0, 6)
+                data = b'abcd\0'+gap+b'next'
+                pd = p.section('.rodata', data+b'\0'*(16-len(data))+data, address=0x4000)
+                od = o.section('.rodata', data, align=alignment)
+                for w, section, base in ((p, pd, 0x4000), (o, od, 0)):
+                    w.symbol('a', base, 5, kind=1, section=section)
+                    w.symbol('b', base+5+len(gap), 4, kind=1, section=section)
+                target = o.symbol('', kind=3, binding=0, section=od)
+                o.relocation(1, [(1, target, 1)])
+                rows, code = compare(ELF(p.build()), ELF(o.build()), name='f')
+                self.assertEqual((rows[0]['state'], code), ('exact', 0))
+
     def test_uncovered_writable_data_has_no_content_identity(self):
         for after_object in (False, True):
             for changed in (False, True):
@@ -431,7 +478,7 @@ class MatchTests(unittest.TestCase):
                 self.assertEqual((rows[0]['state'], code), ('different', 1) if changed else ('exact', 0))
                 self.assertEqual((rows[0]['data_ranges'][0]['offset'], rows[0]['data_ranges'][0]['size']), (offset-4, 8))
 
-    def test_repeated_file_scope_requires_all_candidate_locals_and_types(self):
+    def test_repeated_file_scope_requires_caller_selection(self):
         for selected in (0, 1):
             for mode in ('unique', 'function', 'ambiguous', 'missing', 'missing_function', 'wrong_type', 'wrong_target'):
                 with self.subTest(selected=selected, mode=mode):
@@ -457,9 +504,59 @@ class MatchTests(unittest.TestCase):
                     x = o.symbol('x', 0, 4, binding=0, kind=1, section=od)
                     o.symbol('marker', 0, 4, binding=0, kind=1, section=od)
                     o.relocation(1, [(1, x, 1)])
-                    rows, code = compare(ELF(p.build()), ELF(o.build()), name='f')
-                    expected = ('exact', 0) if mode in ('unique', 'function') else ('different', 1) if mode == 'wrong_target' else ('unusable', 2)
+                    program, candidate = ELF(p.build()), ELF(o.build())
+                    rows, code = compare(program, candidate, name='f')
+                    self.assertEqual((rows[0]['state'], code), ('unusable', 2))
+                    self.assertEqual(rows[0]['reason'], 'file record name occurs 2 times; pass --file-record')
+                    records = [s.index for s in program.symtab if s.kind == 4]
+                    rows, code = compare(program, candidate, name='f', file_record=records[selected])
+                    self.assertEqual((rows[0]['state'], code), ('different', 1) if mode == 'wrong_target' else ('exact', 0))
+
+    def test_file_record_selects_function_and_local_targets_without_borrowing(self):
+        for selected in (0, 1):
+            for missing in ('', 'function', 'object'):
+                with self.subTest(selected=selected, missing=missing):
+                    p, o = Writer(2), Writer(1)
+                    p.section('.text', b'\xa1'+u32(0x4000)+b'\xc3'+b'\xa1'+u32(0x4004)+b'\xc3',
+                              flags=6, address=0x1000)
+                    o.section('.text', b'\xa1'+u32(0)+b'\xc3', flags=6)
+                    pd = p.section('.data', u32(1)*2, address=0x4000)
+                    od = o.section('.data', u32(1))
+                    records = []
+                    for index in range(2):
+                        records.append(p.symbol('unit.cpp', kind=4, binding=0, section=0xfff1))
+                        if not (index == selected and missing == 'function'):
+                            p.symbol('f', 0x1000+6*index, 6, binding=0)
+                        if not (index == selected and missing == 'object'):
+                            p.symbol('x', 0x4000+4*index, 4, kind=1, binding=0, section=pd)
+                    o.symbol('unit.cpp', kind=4, binding=0, section=0xfff1)
+                    target = o.symbol('x', 0, 4, kind=1, binding=0, section=od)
+                    o.symbol('f', 0, 6, binding=0)
+                    o.relocation(1, [(1, target, 1)])
+                    rows, code = compare(ELF(p.build()), ELF(o.build()), name='f', file_record=records[selected])
+                    expected = ('unusable', 2) if missing == 'function' else ('different', 1) if missing else ('exact', 0)
                     self.assertEqual((rows[0]['state'], code), expected)
+
+    def test_file_record_cli_uses_symbol_stage_index_and_checks_name(self):
+        from recon.symbols import lists
+        p, o = pair(duplicate='resolved')
+        _, unit_csv, _ = lists(p)
+        units = list(csv.DictReader(io.StringIO(unit_csv.decode())))
+        record = int(next(unit['index'] for unit in units if unit['file'] == 'a.cpp'))
+        self.assertNotEqual(record, 0)  # Not the ordinal among file records.
+        with tempfile.TemporaryDirectory() as directory:
+            program, candidate = Path(directory)/'program', Path(directory)/'object'
+            program.write_bytes(p); candidate.write_bytes(o)
+            for number, reason in ((record, ''), (-1, 'file record index'),
+                                   (9999, 'file record index'), (record+1, 'file record index'),
+                                   (int(next(unit['index'] for unit in units if unit['file'] != 'a.cpp')), 'file record name')):
+                with self.subTest(number=number), contextlib.redirect_stdout(io.StringIO()) as out:
+                    code = main(['function', '--program', str(program), '--object', str(candidate),
+                                 '--name', 'f', '--file-record', str(number), '--json'])
+                row = json.loads(out.getvalue())[0]
+                self.assertEqual((row['state'], code), ('unusable', 2) if reason else ('exact', 0))
+                if reason:
+                    self.assertIn(reason, row['reason'])
 
     def test_symbol_binding_and_file_scope_must_fit(self):
         for candidate_binding in (0, 1, 2):
@@ -493,7 +590,7 @@ class MatchTests(unittest.TestCase):
             o.symbol('f', 0, 1, binding=0)
             rows, code = compare(ELF(p.build()), ELF(o.build()), name='f')
             self.assertEqual((rows[0]['state'], code), ('unusable', 2) if repeated_file else ('exact', 0))
-            if repeated_file: self.assertIn('unique candidate file record', rows[0]['reason'])
+            if repeated_file: self.assertEqual(rows[0]['reason'], 'file record name occurs 2 times; pass --file-record')
 
 
     def test_function_relative_pc32_identity(self):

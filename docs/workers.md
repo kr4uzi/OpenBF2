@@ -167,6 +167,11 @@ After the command group has ended, and again before
 the first inspection on resume, the engine removes the entire temporary tree
 using directory descriptors and creates an empty `work/tmp/`. Drafts elsewhere
 in `work/` retain the strict protocol rules.
+Cleanup separately permits at most 512 directory levels and 200,000 operations,
+charging for reopened path components as well as directory and removal work.
+Exceeding either bound raises an error naming the job folder and marks the job
+failed, including before launch on resume. A continuously refilled directory
+therefore cannot keep cleanup running indefinitely. Links are never followed.
 It inherits the engine's resource limits; the engine applies no child
 resource limits. Stdout and stderr share a pipe drained independently of the
 compare hook. The engine keeps at most 8 MiB of output in `log.txt` across all

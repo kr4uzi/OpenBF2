@@ -33,6 +33,9 @@ MAX_LIMIT_BYTES = 1024 * 1024
 MAX_FUNCTIONS = 1024
 MAX_ATTEMPTS = 100
 MAX_ENTRIES = 10000
+# Cleanup has a separate safety envelope, including trees rejected by inspection.
+MAX_TMP_CLEANUP_DEPTH = 512
+MAX_TMP_CLEANUP_OPERATIONS = 10 * 20000
 MAX_PATTERN_BYTES = 1024
 MODEL_KEYS = {'kind', 'argv', 'time_limit', 'enabled', 'efforts', 'model', 'effort',
               'limit_pattern', 'protocol', 'endpoint', 'key'}
@@ -844,6 +847,14 @@ def validate_run(config, tier, model, folder):
 
 def empty_tmp(folder):
     # Reopen each path without following links; descriptors stay bounded with depth.
+    operations = 0
+
+    def charge(count):
+        nonlocal operations
+        operations += count
+        if operations > MAX_TMP_CLEANUP_OPERATIONS:
+            raise ReconError(f'worker temporary cleanup: {folder}: operation limit exceeded')
+
     with job_directory(folder, folder/'work') as directory:
         try:
             info = os.stat('tmp', dir_fd=directory, follow_symlinks=False)
@@ -853,6 +864,11 @@ def empty_tmp(folder):
             if stat.S_ISDIR(info.st_mode):
                 path = folder/'work/tmp'
                 while path != folder/'work':
+                    depth = len(path.relative_to(folder/'work/tmp').parts)
+                    if depth > MAX_TMP_CLEANUP_DEPTH:
+                        raise ReconError(f'worker temporary cleanup: {folder}: depth limit exceeded')
+                    # Include every reopened component plus listing and unlink work.
+                    charge(depth+5)
                     with job_directory(folder, path) as fd:
                         with os.scandir(fd) as scan:
                             entry = next(scan, None)
@@ -862,6 +878,7 @@ def empty_tmp(folder):
                     if child is not None:
                         path /= child
                     elif entry is None:
+                        charge(depth+3)
                         with job_directory(folder, path.parent) as parent:
                             os.rmdir(path.name, dir_fd=parent)
                         path = path.parent
@@ -899,7 +916,12 @@ def _run_owned(config, tier, model, folder, compare, area):
     tmp_limits = {key: config.data['run'][key] for key in ('tmp_entries', 'tmp_depth')}
     # The job copy is an output only, including after a coordinator crash.
     save_job(folder, metadata)
-    empty_tmp(folder)
+    try:
+        empty_tmp(folder)
+    except ReconError:
+        metadata['status'] = 'failed'
+        save_job(folder, metadata)
+        raise
     flush_rows(config, folder, metadata)
     clean_job_temporaries(folder, metadata)
     recover_results(folder, metadata)

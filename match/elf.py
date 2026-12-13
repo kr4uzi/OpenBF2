@@ -218,6 +218,12 @@ class ELF:
             raise Unusable('ELF: target address has no unique allocated section')
         return found[0]
 
+    def file_record(self, index):
+        records = [s for s in self.symtab if s.kind == 4 and s.index == index]
+        if len(records) != 1:
+            raise Unusable('file record index must identify one STT_FILE symbol in .symtab')
+        return records[0]
+
     def function(self, name, *, file=None, binding=None, scope=None):
         found = self.functions.get(name, [])
         if not found:
@@ -226,7 +232,7 @@ class ELF:
             found = [s for s in found if (s.binding == 0 if binding == 0 else s.binding in (1, 2))]
             if not found:
                 raise Unusable('function symbol binding does not fit candidate')
-        if scope is not None:
+        if scope is not None and (binding == 0 or len(found) > 1):
             found = [s for s in found if s.scope == scope]
             if not found:
                 raise Unusable('function missing from candidate file scope')
