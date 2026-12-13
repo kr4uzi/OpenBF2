@@ -46,6 +46,9 @@ def parser():
     mc.add_argument('name', choices=['gcc336-i386', 'gcc424-i386'])
     from . import progress
     progress.commands(commands.add_parser('progress', help='render or verify the public matching dashboard'))
+    retail = commands.add_parser('retail', help='infer provisional Windows method ranges from linked originals')
+    retail.add_argument('program', choices=['bf2-w32ded'])
+    retail.add_argument('--check-hints', action='store_true', help='compare previous hints only after discovery')
     from . import seed
     seed.commands(commands.add_parser('seed', help='compare indexed bodies using isolated reference header trials'))
     from . import types
@@ -162,6 +165,12 @@ def main(argv=None):
                     result = progress.run(config, args)
             print(dumps(result), end='')
             return int(args.check and bool(result['changed']))
+        elif args.command == 'retail':
+            from . import retail
+            with command_signals(), run_lock(config.root):
+                result = retail.run(config, check_hints=args.check_hints)
+            print(dumps(result), end='')
+            return int(result['status'] != 'provisional')
         elif args.command == 'seed':
             from . import seed
             with command_signals(), run_lock(config.root):

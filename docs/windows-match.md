@@ -69,6 +69,11 @@ end reports a size conflict without reading past it.
 
 ## Diagnostics without symbols
 
+For the three dedicated server pilot classes,
+`python3 -m recon retail bf2-w32ded` produces a provisional range file
+from the [original call relationships and types](retail.md). Pass the
+reported `ranges.json` path to the command below.
+
 ```sh
 python3 -m match function --program IMAGE --object OBJECT --hints RANGES --name SYMBOL --json
 ```

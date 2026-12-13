@@ -78,13 +78,23 @@ def summary(rows):
                 relocation_fields={state: fields[state] for state in ('equal', 'different', 'unresolved')})
 
 
-def run(config, name):
+def run(config, name, *, discovered=False):
+    if discovered:
+        from recon import retail
+        report = retail.discover(config)
+        manifest = retail.ranges(report)
+        population = report['declarations']['methods']
+        if not manifest['functions'] or report['summary']['conflicts']:
+            raise ValueError('no usable or conflicting discovered ranges')
+        hints = dumps(manifest).encode()
+    else:
+        hints = read_input(config.root/'targets'/PROGRAM/'three-hints.json')
+        if sha256(hints).hexdigest() != HINTS_SHA256:
+            raise ValueError('changed pilot hints')
+        manifest = json.loads(hints)
+        population = manifest['functions']
     sources = candidate(config.root, name)
     objects, receipt, identity = saved_objects(config.root, sources)
-    hints = read_input(config.root/'targets'/PROGRAM/'three-hints.json')
-    if sha256(hints).hexdigest() != HINTS_SHA256:
-        raise ValueError('changed pilot hints')
-    manifest = json.loads(hints)
     pe = PE.read(config.original(PROGRAM))
     if sha256(pe.data).hexdigest() != manifest['program_sha256']:
         raise ValueError('wrong retail program digest')
@@ -92,7 +102,7 @@ def run(config, name):
     groups, rows = {}, []
     for group, count in METHODS.items():
         obj = objects[group]
-        names = sorted(n for n in manifest['functions'] if group+'@hfe@dice@@' in n)
+        names = sorted(n for n in population if group+'@hfe@dice@@' in n)
         if len(names) != count or any(len(obj.functions.get(n, ())) != 1 for n in names):
             raise ValueError('missing or ambiguous candidate method in '+group)
         methods = []
@@ -105,7 +115,8 @@ def run(config, name):
         groups[group] = dict(summary(methods), object_sha256=sha256(obj.data).hexdigest())
         rows.extend(methods)
     return dict(scope='provisional-windows-methods', program=PROGRAM, program_sha256=manifest['program_sha256'],
-                hints_sha256=HINTS_SHA256, candidate=digest(sources), compilation_record_sha256=receipt,
+                hints_sha256=sha256(hints).hexdigest(), candidate=digest(sources), compilation_record_sha256=receipt,
+                **(dict(discovery_sha256=digest(report)) if discovered else {}),
                 identity=identity, groups=groups, summary=summary(rows), rows=rows,
                 limits=['Method names and ranges in the retail image are hypotheses. Even 100% agreement is provisional.',
                         'Only the 27 listed methods are compared. No unit, compiler profile or ledger is validated.',
@@ -115,10 +126,11 @@ def run(config, name):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--discovered', action='store_true', help='derive ranges from original images and headers')
     parser.add_argument('candidate', type=Path)
     args = parser.parse_args()
     try:
-        report = run(Config(Path.cwd()), args.candidate)
+        report = run(Config(Path.cwd()), args.candidate, discovered=args.discovered)
     except (OSError, ValueError, ReconError, RecursionError) as error:
         parser.error(str(error))
     print(dumps(report), end='')

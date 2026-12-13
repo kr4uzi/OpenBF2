@@ -2,6 +2,7 @@
 from contextlib import contextmanager
 from copy import deepcopy
 from hashlib import sha256
+import json
 from pathlib import Path
 import struct
 import tempfile
@@ -154,6 +155,26 @@ class OfflineWindowsTests(unittest.TestCase):
         self.receipt.write_text(dumps(self.record))
         with self.assertRaisesRegex(ValueError, 'three saved'):
             pilot.run(self.config, self.name)
+
+    def test_discovered_locations_do_not_fall_back_to_manual_hints(self):
+        manifest = json.loads(self.hints.read_bytes())
+        self.hints.unlink()
+        names = list(manifest['functions'])
+        report = dict(program_sha256=manifest['program_sha256'], summary=dict(conflicts=0),
+                      declarations=dict(methods=dict.fromkeys(names)), methods={})
+        for name in names[:-1]:
+            report['methods'][name] = dict(manifest['functions'][name], state='corroborated',
+                                           linux_symbol='3:5', sources=['fixture'])
+        with patch('recon.retail.discover', return_value=report):
+            result = pilot.run(self.config, self.name, discovered=True)
+            self.assertEqual(result['summary']['methods'], 27)
+            self.assertEqual(result['summary']['scored'], 26)
+            self.assertEqual(result['summary']['exact'], 0)
+            self.assertEqual([r['name'] for r in result['rows'] if r['percentage'] is None], names[-1:])
+            self.assertEqual(result['discovery_sha256'], digest(report))
+            report['summary']['conflicts'] = 1
+            with self.assertRaisesRegex(ValueError, 'conflicting'):
+                pilot.run(self.config, self.name, discovered=True)
 
     def test_linked_or_changed_objects_and_rebound_compiler(self):
         path = self.folder/'Mat3.obj'

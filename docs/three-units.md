@@ -197,6 +197,11 @@ comparison. These observations award no dashboard credit.
 
 ### Reproduce the Windows comparison
 
+The [original-to-original analysis](retail.md#bounded-comparison)
+independently proposes 23 of the 27 locations. Add `--discovered` to
+the offline comparison below to use only those proposals. Four methods
+then remain unscored. The default comparison retains all 27 manual ranges.
+
 With the selected 13-file candidate on the kit host, save the three
 objects and the compilation record together. The save step requires an
 unused output directory. Existing complete output can be replayed directly.

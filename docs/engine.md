@@ -20,6 +20,7 @@ recursively; machine paths belong only in that ignored file.
 | `workitems [--json] [--packet-sizes]` | Disposable clone/shared-name groups, difficulty summaries and optional packet-size distributions. |
 | `disasm PROGRAM [--function NAME]... [--report]` | Cached kit disassembly, per-function extent self-check and difficulty tables for ELF ia-32. |
 | `symbols [--json]` | ELF function and file-scope lists, with coverage summary, for configured programs with symbol tables. |
+| `retail bf2-w32ded [--check-hints]` | [Locate provisional methods](retail.md) from original calls, virtual tables and pinned declarations. Compare earlier locations only after discovery. |
 | `describe PROGRAM` | Refresh the file records in `targets/PROGRAM/build.json` while preserving source mappings. |
 | `build PROGRAM [--unit TABLE:INDEX]...` | Compile selected mapped units with their configured option sets. |
 | `progress [--check]` | Render or check the public [reconstruction dashboards](progress.md) offline, including [known file scopes, estimates and unknown unit totals](progress.md#translation-units). |
