@@ -43,6 +43,9 @@ def parser():
             sub.add_argument('--manifest')
     mc = commands.add_parser('matchcheck')
     mc.add_argument('name', choices=['gcc336-i386', 'gcc424-i386'])
+    search = commands.add_parser('flagsearch', help='measure bounded, pinned compiler experiments')
+    search.add_argument('profile')
+    search.add_argument('--limit', type=int, required=True)
     tc = commands.add_parser('toolchain')
     actions = tc.add_subparsers(dest='toolchain_action', required=True)
     tc_run = actions.add_parser('run')
@@ -136,6 +139,12 @@ def main(argv=None):
                     return status if status >= 0 else 128-status
                 with run_lock(config.root):
                     return toolchains.prove(config, args.name)
+        elif args.command == 'flagsearch':
+            from . import calibration
+            with command_signals(), run_lock(config.root):
+                result = calibration.flagsearch(config, config.path(args.profile), args.limit)
+            print(dumps(result), end='')
+            return 2 if result['status'] == 'blocked' else 0
         elif args.command == 'matchcheck':
             from . import matchcheck
             with command_signals(), run_lock(config.root):

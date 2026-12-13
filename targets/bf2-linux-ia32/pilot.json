@@ -1,0 +1,33 @@
+{
+  "profile": {
+    "version": 1,
+    "program": "bf2-linux-ia32",
+    "program_sha256": "375142257fd35ccef948701755ec133015251664eb8bdf8b5c1ef0b95379d675",
+    "kit": "gcc336-i386",
+    "language": "c++",
+    "options": ["-O2", "-march=i686", "-fno-pic", "-fno-omit-frame-pointer"],
+    "macros": [],
+    "includes": [],
+    "axes": {},
+    "pins": {},
+    "units": {},
+    "probes": []
+  },
+  "tasks": [
+    {
+      "unit": "33:1738",
+      "symbol": "33:23148",
+      "file": "Camera.cpp",
+      "candidates": ["{ hasTarget = !enabled; }", "{ hasTarget = enabled; }"]
+    },
+    {
+      "unit": "33:3739",
+      "symbol": "33:45429",
+      "file": "CollisionMeshTemplate.cpp",
+      "candidates": [
+        "{ return levels[group].begin[index]; }",
+        "{\n    const LodList& list = levels[group];\n    if (index < 0 || index >= list.end - list.begin) return 0;\n    return list.begin[index];\n}"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "program": "bf2-linux-ia32",
+  "program_sha256": "375142257fd35ccef948701755ec133015251664eb8bdf8b5c1ef0b95379d675",
+  "kit": "gcc336-i386",
+  "language": "c++",
+  "includes": [],
+  "macros": [],
+  "options": ["-fno-pic"],
+  "axes": {
+    "optimization": [["-O2"], ["-O3"]],
+    "cpu": [["-march=i386"], ["-march=i686"]],
+    "frame": [["-fomit-frame-pointer"], ["-fno-omit-frame-pointer"]],
+    "inline": [[], ["-finline-functions"]],
+    "float": [[], ["-ffast-math"]],
+    "exceptions": [[], ["-fno-exceptions"]],
+    "pooling": [[], ["-fmerge-all-constants"]],
+    "linking": [[], ["-ffunction-sections", "-fdata-sections"]],
+    "stack": [[], ["-fstack-check"]],
+    "alignment": [[], ["-falign-functions=16"]],
+    "packing": [[], ["-fpack-struct"]]
+  },
+  "pins": {},
+  "units": {},
+  "probes": []
+}

@@ -38,7 +38,7 @@ The plan is written for any agent or person; nothing in it depends on one model 
 |---|---|---|
 | Linux ia-32 `bf2` | 720 units GCC 3.3.6 (Ubuntu 1:3.3.6-15ubuntu4); 63 units GCC 4.2.4 (4.2.4-1ubuntu4); 6 start-up units (4.2.4-1ubuntu1) | 718 `.cpp` and 68 `.c` file records. The counts fit **C++ with g++ 3.3.6, C with gcc 4.2.4** (to verify per unit; the stamps are not tied to file names yet). Full symbol names. 48,726 functions, 8.3 MB code. |
 | Linux ia-32 `libaidll.so` | 481 units GCC 3.3.6, 2 start-up units 4.2.4 | Position-independent. 12,163 functions, 3.2 MB code. |
-| Linux ia-32 `libdice_py.so` | GCC 4.2.4 | Python 2.3 interpreter: library, not reconstructed; used for calibration (section 5). |
+| Linux ia-32 `libdice_py.so` | GCC 4.2.4 | Python 2.3 interpreter. Calibration requires support for position-independent code (section 5). |
 | Linux amd-64 `bf2`, `libaidll.so` | GCC 4.0.3 (Ubuntu 4.0.3-1ubuntu5), start-up units 3.4.6 | Built on a different, older system. Second witness, later. |
 | `BF2.exe` (2009-08-20) | Microsoft C/C++ 13.10 build 3077 (Visual C++ .NET 2003, no service pack), linker 7.10 | 896 C++ objects, 131 C objects, 11 assembler objects. No whole-program optimisation. DLL run-time (MSVCR71 / MSVCP71). No RTTI. No symbols. |
 | `Bf2_w32ded.exe` | same | 615 C++ objects, 48 C objects: a subset of the client. |
@@ -89,8 +89,9 @@ Three facts shape the plan:
 - **Wine** in the container runs the Microsoft compiler on Linux, so one kind of machine serves
   all targets. `recon setup` installs it from pinned packages. One long-lived container per machine
   keeps one Wine server; compiles run in parallel inside it. To verify against real Windows (section 12).
-- Python 3 with its standard library for `recon`. No tool needs a network while working, except the calls
-  to the configured models.
+- Python 3.11 or newer with its standard library for `recon`. Compiler containers run offline.
+  The coordinator can reach an explicitly configured [Linux build host](docs/remote.md) over SSH
+  and send requests to configured models. Setup downloads pinned inputs.
 
 **decomp.me** (public site): one function, its context and a compiler in a web page, editable by anyone.
 Two uses: parked functions are posted there so that people can help, and its compiler builds serve as an
@@ -100,36 +101,51 @@ verify: which of our four compilers the site offers.
 ## 5. Identifying a toolchain, and proving it is the right one
 
 **Identify** (`recon identify`, prints section 3's table for any binary):
-- Linux: the compiler stamp of every unit in the `.comment` section; file records; position independence.
+- Linux records compiler stamps from `.comment`, file records and the ELF type.
+  Stamp counts cannot assign compilers to individual source files.
 - Windows: the build-tool record in the file header (tool kind, build number, object count), linker version,
   imported run-time DLLs, presence of RTTI and of stack-check code.
 - Options are recorded nowhere. They are found by trial (below).
 
-**Prove** (a toolchain is accepted only when all four pass; results in `toolchains/<name>/proof.md`):
+**Prove.** Accept a toolchain only with all four checks accounted for.
+The first two concern the installation and are recorded in
+`toolchains/<name>/proof.md`. The other two concern build settings for a specific
+program, toolchain and language. Both settings gates must pass for a production profile.
+
 1. **Identity.** The compiler prints the exact version of the stamp; every package or media file is
    recorded with its checksum in `toolchains/<name>/lock`.
 2. **Compiler-owned code.** Each original contains pieces from the compiler's own libraries (start-up
    code, 64-bit division helpers, exception helpers, stack probes). Those bytes must equal the bytes in our
    installation's libraries. This shows these installation pieces are present; identical pieces in other releases
    are not excluded. The build-tool records carry the release.
-3. **Known-source calibration.** The originals contain code whose source is public: Python 2.3
-   (`libdice_py.so`, `dice_py.dll`), TinyXML, expat, minizip, gameswf (`SwiffPlayer.dll`), zlib, the GameSpy
-   SDK (close, not exact). We compile it and search the options until the functions match. The source is
-   not in doubt, so every difference is an option or compiler difference. Gate: 95 % of a calibration
-   library's functions exact, the rest explained.
-4. **DICE code probe.** Twelve small unambiguous functions per target (accessors, vector helpers, a
-   constructor, a floating-point function, one using a standard container) must match with one option set.
-   This fixes DICE's own options, which may differ from a library's.
+3. **Known-source calibration.** Candidate components include Python 2.3, TinyXML, expat,
+   minizip, gameswf, zlib and the GameSpy SDK. Establish that the component occurs in the original.
+   Pin its version, applied patches, full sources, headers, assumptions, linked file records
+   and expected eligible function count before scoring. At least 95% of the whole library's
+   eligible functions must be exact. Explain each remaining difference. Count sized aliases
+   once per address and measure code bytes by the union of ranges. Unresolved ownership,
+   unsupported comparisons, a partial survey or uncertain source identity prevent validation.
+   The [TinyXML study](docs/tinyxml.md) uses a 2.3.4 candidate with a known signature
+   difference. Compiler flags alone cannot explain that discrepancy.
+4. **DICE code probes.** All twelve declared functions must match under one option set
+   in their translation units. Include accessors, calls, loops or containers, floating-point
+   operations and, for C++, constructors and destructors. Verify a call relocation and include
+   a function beyond the trivial size range. Library settings may differ from game settings.
+   A translation-unit override needs evidence from the affected file.
 
-Option search space: optimisation level, processor target, frame pointer, inlining level, position
-independence, floating-point model, exception model, string pooling, function-level linking, stack checks,
-structure packing. The search is a script (`recon flagsearch`), not a model's job.
+The [bounded option search](docs/calibration.md) enumerates declared combinations of
+optimisation level, processor target, frame pointer, inlining, floating-point behaviour,
+exceptions, pooling, function-level linking, stack checks, alignment and packing.
+`recon flagsearch` currently supports Linux ia-32 non-PIC executables. PIC and Windows
+calibration require additional independent comparison support. Several combinations can
+fit the same evidence, so a passing profile does not establish a unique historical command.
 
 **Source paths belong to the options.** The originals carry the path of a source file exactly as the
 compiler was given it, next to the line number of each assertion (measured: full paths under
 `C:\dice\Projects\BF2Branches\Patch_1_50\Code\BF2\` on Windows, 163 source files in `BF2.exe`; paths relative
-to the build folder on Linux, 199 in `bf2`). The compile step presents the tree at the same path and
-spelling. The line number pins where the assertion stands in the source file. Where functions have no
+to the build folder on Linux, 199 in `bf2`). Matching that spelling is the goal. The current GCC
+build records the path passed under `/checkout/` and leaves any difference visible to the judge.
+The line number pins where the assertion stands in the source file. Where functions have no
 names (Windows), a reference to a `.cpp` path ties the function to that file and the line numbers order
 the functions in it; a header path proves nothing about ownership.
 
@@ -343,8 +359,9 @@ Linux files show which callees stayed real calls, so the order is computed.
   `libaidll.so`, `Bf2_w32ded.exe`, `BF2.exe`; difficulty numbers; ties of Windows functions to Linux names.
   *Gate: every original function compares with itself as exact, and a changed constant, a swapped callee
   and a reordered instruction are each detected.*
-- **3. Options.** Proofs 3 and 4 per target. *Gate: 95 % on calibration; 10 of 12 probe functions exact
-  with one option set.*
+- **3. Options.** Apply both gates in section 5 to each profile. Require at least 95% exact
+  across the eligible calibration library with all residual differences explained, and
+  **all 12** declared DICE probes exact with one option set.
 - **4. Pilot.** Three source files (one math, one game-logic class, one container-heavy) through the whole
   program on Linux, then on `Bf2_w32ded.exe`, including a deliberate stop and restart. Measures: exact
   rate per tier, attempts, time and cost per function, how often one text matches both compilers. *Gate: at
