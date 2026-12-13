@@ -272,3 +272,62 @@ wall time per function including the coordinator's work. Replaying the same
 jobs after a comparison change rechecked the saved bodies without launching
 either responder again. The usage log retained six rows. No production
 receipt or ledger was produced.
+
+## Isolated stream worker comparison
+
+The [stream table study](retail-streams.md) is independent of this
+two-function Linux ia32 pilot. The pilot measures `MemStream::skip`
+and `MemStream::read` from original file record `33:4677`. Neither a
+model response nor an earlier source comparison selects Windows tables.
+
+Prepare the [ordered source snapshot](abi.md) and the original Linux
+disassembly index. The local small or medium tier selected by function
+size must start with an enabled HTTP chat worker. Use the
+[worker preflight](workers.md) to check local model, credentials, output
+bound, token prices and daily limit. The following preview builds the
+controls without sending a model request.
+
+```sh
+python3 -B tests/stream_pilot.py
+```
+
+The next command can incur charges. It submits or resumes one job per
+function with up to three requests per job, subject to the lower
+configured attempt limit. There is no escalation. Select only one
+function by appending `--function skip` or `--function read`.
+
+```sh
+python3 -B tests/stream_pilot.py --send
+```
+
+The pilot uses experiment 1 of the pinned ordered snapshot as a
+candidate profile. It keeps the complete source tree and replaces one
+body with a zero return for each baseline. The worker receives the
+original listing, prototype and class declaration. The untouched
+source is compiled independently as a control. This control supplies
+no candidate body or feedback to the worker.
+
+The canonical checkout holds the job, saved answers and spending
+records. Use the same command to resume. A changed packet, model or
+comparison context cannot silently start a new budget. The preview,
+packet, separate `source-control.json`, worker report and comparison
+evidence are under `cache/stream-pilot/<method>/`. No source, profile,
+production receipt or progress record is published.
+
+| Function | Zero-return baseline | Existing source | Best HTTP body | Attempts | Worker seconds | Tokens |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| skip | 1.64% | Exact, 61 bytes | 96.72% | 3 | 7.34 | 5,674 |
+| read | 5.56% | 23.33% | 10.00% | 3 | 12.02 | 7,082 |
+
+The six worker requests returned 10,350 input tokens, including 5,632
+cached tokens, and 2,406 output tokens. The recorded price estimate
+was $0.0147879 for the six requests. The connection check was separate.
+Replaying the pilot reused both reports without another request.
+
+All three `skip` attempts called slot 9 (`canRead`) and tested a byte.
+The original uses slot 7 (`getAvailableBytes`) and tests a 32-bit
+integer. Two bytes differ. The return values of these methods can
+differ even when the stream is readable. For `read`, the best submission
+and existing source both reserve 24 stack bytes. The original reserves
+376. The call operand for `memcpy` is also at a different offset.
+The measurements leave the cause of the frame-size difference open.
