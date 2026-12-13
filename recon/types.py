@@ -82,7 +82,7 @@ def snapshot(config, path):
     plan = request(config, path)
     calibration.fields(plan, 'version snapshot table unit header', ('refinement',))
     if (type(plan['version']) is not int or plan['version'] != 1
-            or ('refinement' in plan and plan['refinement'] not in ('stream', 'camera'))
+            or ('refinement' in plan and plan['refinement'] not in ('stream', 'stream-checks', 'camera'))
             or not all(calibration.text(plan[k]) for k in ('unit', 'table', 'header'))):
         raise ValueError('invalid type plan')
     doc, prefix, sources = inputs(config, plan['snapshot'])
@@ -106,9 +106,14 @@ def proposal(config, path):
     text, body, interface = generate(sources[header], sources[source], evidence)
     proposed = {**sources, header: text, source: body}
     paths = [header, source]
-    if plan.get('refinement') == 'stream':
+    if plan.get('refinement') in ('stream', 'stream-checks'):
         type_refinements.stream(item, proposed, interface)
         paths.append(type_refinements.IDS)
+        if plan['refinement'] == 'stream-checks':
+            from . import stream_checks
+            if source != stream_checks.SOURCE:
+                raise ValueError('unexpected stream diagnostic unit')
+            proposed[source] = stream_checks.candidate(proposed)
     record = dict(plan=plan, evidence=evidence, interface=interface,
                   before={p: doc['pins'][prefix+p] for p in paths},
                   after={p: sha256(proposed[p].encode()).hexdigest() for p in paths},
@@ -118,7 +123,7 @@ def proposal(config, path):
         raise ValueError('linked type output')
     atomic_json(folder/'proposal.json', record)
     atomic_bytes(folder/'proposal.h', proposed[header].encode())
-    atomic_bytes(folder/'definition.cpp', body.encode())
+    atomic_bytes(folder/'definition.cpp', proposed[source].encode())
     if type_refinements.IDS in paths:
         atomic_bytes(folder/'Ids.h', proposed[type_refinements.IDS].encode())
     return SimpleNamespace(config=config, plan=plan, doc=doc, prefix=prefix, folder=folder,
