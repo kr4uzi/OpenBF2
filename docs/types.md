@@ -351,8 +351,9 @@ file record remains ambiguous.
 
 The [stream unit comparison](stream-units.md) splits out `StreamUtil.cpp`
 and checks all 59 attributed functions across the two stream objects.
-The 53 non-startup functions and four startup functions match. Both
-units remain incomplete on startup and program-wide ownership checks.
+All 59 match when the judge also receives the pinned startup object,
+giving both units conditional `complete` verdicts. Without that input
+57 match. The whole-program check still has 21 unplaced globals.
 
 ### Camera and multiple inheritance
 

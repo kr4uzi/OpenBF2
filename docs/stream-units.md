@@ -6,23 +6,29 @@ function populations against the configured executable. It retains the
 unit separates the seek helper from the memory stream. Both builds use
 the same compiler, options and fixed probes.
 
-| Original file record | Supported functions | Supported function bytes | Unit verdict |
-| --- | ---: | ---: | --- |
-| `MemStream.cpp` (`33:4677`) | 54/55 | 1,574/1,640 | Incomplete |
-| `StreamUtil.cpp` (`33:4509`) | 3/4 | 161/227 | Incomplete |
-| **Combined** | **57/59** | **1,735/1,867** | **0/2 complete** |
+Both stream units reach the conditional `complete` verdict with the
+pinned startup object. The two comparisons below use identical stream
+objects. The extra input establishes the target of a runtime relocation.
 
-The control supported 52 of these identities, covering 1,527 bytes.
-The five gains are `calcSeek`, the utility's cleanup and startup wrapper,
-and `DummySyncResult<unsigned int>::addRef` and `queryInterface`.
-Together they account for 208 additional bytes.
+| Original file record | Functions without runtime | Functions with runtime | Function bytes with runtime |
+| --- | ---: | ---: | ---: |
+| `MemStream.cpp` (`33:4677`) | 54/55 | 55/55 | 1,640/1,640 |
+| `StreamUtil.cpp` (`33:4509`) | 3/4 | 4/4 | 227/227 |
+| **Combined** | **57/59** | **59/59** | **1,867/1,867** |
+
+Without runtime evidence the eight-unit control supports 52 of these
+identities, covering 1,527 bytes. The source changes add `calcSeek`,
+the utility's cleanup and startup wrapper, and
+`DummySyncResult<unsigned int>::addRef` and `queryInterface`. Those
+five gains cover 208 bytes. Supplying the runtime object establishes
+the remaining two initializers, another 132 bytes. It also settles the
+initializer in the eight-unit control, which remains incomplete.
 
 The linked layout determines the population before compilation. Weak
 definitions count at their identified emission site. The comparison
 checks each symbol identity, address, size and name, and rejects duplicate
-or missing rows. Function bytes exclude padding and data. The two pending
-functions contribute no supported bytes even though their plain bytes
-agree. The independent unit reports also cover data, types and ordering.
+or missing rows. Function bytes exclude padding and data. The independent
+unit reports also cover data, types and ordering.
 
 ## Reproduce
 
@@ -41,9 +47,24 @@ python3 -B tests/stream_startup.py --measurement "$(dirname "$report")/after/mea
 The printed report path locates the isolated study. Its directory holds
 `candidate/` with the changed sources, `before/` and `after/` with build
 measurements, and `MemStream.cpp.json` and `StreamUtil.cpp.json` with the
-full unit verdicts. A study status of `measured` means its controls held.
-Check each unit's `state` for completion. No model, production receipts
-or progress updates are involved.
+full unit verdicts. The `unaided/` subdirectory holds the same comparisons
+without the startup input. The replay verifies both pairs of reports,
+the measurement, matcher digest, objects and current compiler kit. The
+isolated study leaves production receipts and progress unchanged.
+
+The [unit command](match.md#runtime-data-supplied-by-a-separate-object)
+also accepts these objects directly. With the original executable in
+`$program`, the candidate object in `$object` and the report path above,
+the following command compares the memory stream.
+
+```sh
+python3 -m match unit --program "$program" --object "$object" --file-record 4677 \
+  --runtime "34=$(dirname "$report")/runtime/crtbegin.o" --json
+```
+
+For the utility object use file record `4509`. The runtime file record
+`34` is selected by its local `__DTOR_LIST__` label. Two records share
+the filename `crtstuff.c` in this comparison.
 
 ## What changed in the candidate
 
@@ -70,37 +91,46 @@ The separate six factories and their registration caller retain **7/7**
 and **1,978/1,978 bytes**. The comparison loses no previously verified
 unit facts. The three possible registration file records remain ambiguous.
 
-## Why both units remain incomplete
+## What the runtime object establishes
 
-Each object has a matching 16-byte cleanup and 31-byte wrapper. The
-66-byte initializer in each (`33:4679` and `33:4511`) has one differing
-`R_386_32` field at offset 45. Across all 59 functions, 62 of 64 relocation
-fields agree and there are zero differing plain bytes. Each initializer
-also prevents exact coverage of its enclosing `.text` contribution.
+Both objects contain a 16-byte cleanup and 31-byte wrapper. In the
+66-byte initializers (`33:4679` and `33:4511`), an `R_386_32` field at
+offset 45 refers to an undefined global `__dso_handle`. The executable
+contains a hidden local symbol with that name (`33:10368`). With only
+the stream objects the judge rejects both fields, leaving 62 of 64
+relocations verified. Each initializer prevents exact coverage of its
+enclosing code contribution.
 
-The [startup diagnostic](../tests/stream_startup.py) checks the actual
-objects, measurement, kit and original. Each object refers to an undefined
-global `__dso_handle`. The linked field contains the address of a hidden
-local symbol with that name (`33:10368`). Its definition in `crtbegin.o`
-has size zero. [The judge](match.md) requires an exact containing
-contribution to establish its location.
+The [startup input](../match/runtime.py) defines the handle at the
+start of an eight-byte data contribution. A second local label, `p.0`,
+independently locates its second word. That pointer targets `.dtors + 4`,
+one past the input sentinel. The matcher checks the sentinel and its
+linked terminator, then verifies the pointer, the full data contribution
+and the hidden marker's location. All 64 relocation fields now agree.
+The separate runtime unit remains incomplete. Its zero-size `p.0` label
+has no independently comparable extent.
 
-The first four bytes of that eight-byte data contribution are zero.
-The pointer at `p.0` in the second word refers to `.dtors + 4`, one past
-the verified four-byte destructor list contribution. Its linked value
-equals `__DTOR_END__`. The judge leaves the target and the enclosing
-data unverified. The diagnostic checks this arithmetic without changing
-the verdict.
+## What remains open
 
-For a joint check, select `crtstuff.c` file record `34` for `crtbegin.o`.
-The name alone is ambiguous. Supplying the object and its unit report
-alongside the two streams to `match boundaries` still leaves all three
-unit comparisons open.
+The final code gap between `BFConsole.cpp` (`33:10349`) and `crtstuff.c`
+(`33:42`) contains 16 courier functions and five runtime functions.
+The file records run in reverse order there. The [ownership check](../match/ownership.py)
+places the two stream code contributions, each with three local anchors,
+before a separate private code range intervenes. Each unit reports 21
+conditional exclusions for the distant globals and claims none of them.
 
-Both reports also contain the same 21 unverified `extent` rows. These
-are 16 courier functions and five runtime functions in the final code
-gap between `BFConsole.cpp` (`33:10349`) and `crtstuff.c` (`33:42`).
-Their file records run in reverse order across that gap. The
-[ownership check](../match/ownership.py) cannot assign those globals
-to a reliable range of files. Each unit reports them once. They add
-no stream functions to the denominator.
+| File | Exact checks | Ordinary boundaries | Distant globals | Failed checks |
+| --- | ---: | ---: | ---: | ---: |
+| `MemStream.cpp` | 224 | 57 | 21 | 0 |
+| `StreamUtil.cpp` | 22 | 94 | 21 | 0 |
+
+The object-backed joint check with these two files and the startup
+object remains open. Both stream reports replay successfully. All 21
+global identities still require owners under `--all-units`. The runtime
+unit and unsupplied neighbours also prevent whole-program closure.
+
+An isolated `match all` manifest with file records 4509 and 4677 as
+source inputs and 34 as a library independently reports 59 exact
+functions, 1,867 exact function bytes, two complete units and a
+`partial` joint state. The general compiler profile and production
+totals stay unchanged.
