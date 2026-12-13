@@ -349,6 +349,11 @@ The separate eight-unit comparison recovers the weak factory binding
 and the six registrations in `FileModule::getClassList`. The original
 file record remains ambiguous.
 
+The [stream unit comparison](stream-units.md) splits out `StreamUtil.cpp`
+and checks all 59 attributed functions across the two stream objects.
+The 53 non-startup functions and four startup functions match. Both
+units remain incomplete on startup and program-wide ownership checks.
+
 ### Camera and multiple inheritance
 
 The [Camera plan](../targets/bf2-linux-ia32/camera-type.json) tests one

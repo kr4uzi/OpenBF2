@@ -118,11 +118,10 @@ file records also permit `ModuleNetwork.cpp` and `ModuleInput.cpp`.
 The registration reference establishes the caller. Distinguishing
 the three file records needs additional evidence at their boundaries.
 
-Both translation units remain incomplete. The stream object still has
-differences in `calcSeek` placement, startup code, function and thunk
-order, and `DummySyncResult<unsigned int>::addRef` and `queryInterface`.
-The linked layout places the 114-byte `calcSeek` (`33:28427`) within
-`StreamUtil.cpp` (`33:4509`). The snapshot defines it in `MemStream.cpp`.
-The registration object has unresolved string coverage and a differing
-vector insertion helper. These measurements establish no production
-receipt or unique original compiler command.
+In this eight-unit build the snapshot still defines `calcSeek` in
+`MemStream.cpp`. The [stream unit comparison](stream-units.md) tests
+the helper separately in `StreamUtil.cpp`, restores definition order
+and checks the remaining asynchronous result methods. It retains all
+seven registration matches. The registration object still has unresolved
+string coverage and a differing vector insertion helper. Neither build
+establishes a production receipt or a unique original compiler command.
