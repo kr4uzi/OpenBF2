@@ -156,9 +156,13 @@ Start with the first tier that fits the original byte size. The coordinator
 uses the first entry of each eligible tier in order, skipping repeated entries
 and reserving `design` for explicit header requests. With the local example
 a function through 512 bytes starts in HTTP chat and can advance to the large
-agent. Larger functions start with that agent. The coordinator checks the
-initial route before dispatch. A missing listing, shortened packet, unusable
-baseline or unresolved configuration prevents a new measured run.
+agent. Larger functions start with that agent. For separate small and
+medium models, define two local HTTP entries and select a distinct entry
+in each tier. The coordinator checks every eligible escalation route before
+the first request. A missing large-tier model can therefore prevent even
+a small task from starting. The design route is checked when requested.
+A missing listing, shortened packet or unusable baseline also prevents
+dispatch.
 
 Choose **one** of these commands. Use `--both` only for a paired pilot, with
 a chat and an agent available from the starting tier onward. It runs each
@@ -413,3 +417,54 @@ control emits a conditional move.
 The [release assertion study](stream-frames.md) compares an isolated
 proposal containing both source changes and the refined class. Its
 results are independent of the HTTP attempts above.
+
+## Independent comparison of three function tiers
+
+The [paired stream runner](../tests/stream_pair.py) withholds the body of
+`MemStream::beginWrite` (`33:49311`, 80 bytes) from the
+[isolated stream tree](stream-units.md#inspect-the-isolated-source-tree).
+The zero-return baseline scores 1.25%. The separate control matches
+the original function and reproduces the complete memory stream object.
+
+Use the measured [stream study](dice.md#stream-compiler-profile) and
+the Linux ia32 disassembly index. Configure distinct HTTP models for
+small and medium and a CLI agent for large. The first command checks
+the source and routes without sending a request. The second incurs
+model usage and can resume the same bounded jobs.
+
+```sh
+python3 -B tests/stream_pair.py
+python3 -B tests/stream_pair.py --send
+```
+
+Each route receives the same packet with the original listing, callee
+names, class declarations and the availability of `BF_ASSERT`. Workers
+receive neither the control body nor another route's answers. This
+isolates the routes even when one would normally produce a handoff
+or end the search. Each has up to three attempts, subject to any lower
+local limit. The design route is outside this function comparison.
+The runner saves the control, packet, per-tier and combined reports in
+`cache/stream-pair/`. It records usage in the regular ledger. Its
+jobs are pilots and cannot publish source.
+
+| Tier | Adapter | Attempts | Best match | Worker seconds | Tokens | Estimated cost |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Small | HTTP | 3 | 13.75% | 16.40 | 7,635 | $0.0013951 |
+| Medium | HTTP | 2 | Exact | 4.91 | 4,093 | $0.0092500 |
+| Large | CLI | 1 | Exact | 32.09 | 9,403 | Unknown |
+
+HTTP time covers model requests. CLI time also includes the agent waiting
+for its comparison. The small worker produced a 77-byte function with
+a 24-byte frame. All three attempts missed the disabled assertion. The
+medium worker made the same omission on its first attempt. Its second
+attempt and the large worker's first submission both added
+`BF_ASSERT(offset + n <= m_size)`. Both bodies reproduced the control's
+complete object, including the 360-byte frame and all three relocation
+fields in the function.
+
+The [editor evidence](stream-frames.md#evidence-from-the-editor) gives
+`mData && buffer != 0` at line 193. The staged source retains the
+corresponding pointer check. The two checks differ when enabled, but
+both disappear in the Linux build. This comparison establishes that the
+two larger routes can recover one release function. The original Linux
+assertion and the success rate across other tasks remain unknown.
