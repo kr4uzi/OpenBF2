@@ -12,14 +12,16 @@ class Writer:
         self.kind = kind
         self.sections = [dict(name='', kind=0, flags=0, address=0, data=b'', size=0, link=0, info=0, align=0, entry=0)]
         self.symbols = [('', 0, 0, 0, 0, 0)]
+        self.visibilities = {}
 
     def section(self, name, data=b'', *, kind=1, flags=2, address=0, size=None, link=0, info=0, align=1, entry=0):
         self.sections.append(dict(name=name, kind=kind, flags=flags, address=address, data=data,
             size=len(data) if size is None else size, link=link, info=info, align=align, entry=entry))
         return len(self.sections)-1
 
-    def symbol(self, name, value=0, size=0, *, binding=1, kind=2, section=1):
+    def symbol(self, name, value=0, size=0, *, binding=1, kind=2, section=1, visibility=0):
         self.symbols.append((name, value, size, binding, kind, section))
+        self.visibilities[len(self.symbols)-1] = visibility
         return len(self.symbols)-1
 
     def relocation(self, section, fields, *, table=None, name=None):
@@ -34,9 +36,9 @@ class Writer:
     def _build(self):
         names = bytearray(b'\0')
         syms = bytearray()
-        for name, value, size, binding, kind, section in self.symbols:
+        for n, (name, value, size, binding, kind, section) in enumerate(self.symbols):
             offset = len(names); names.extend(name.encode()+b'\0')
-            syms.extend(struct.pack('<IIIBBH', offset, value, size, binding*16+kind, 0, section))
+            syms.extend(struct.pack('<IIIBBH', offset, value, size, binding*16+kind, self.visibilities.get(n, 0), section))
         strings = self.section('.strtab', bytes(names), kind=3, flags=0)
         table = self.section('.symtab', bytes(syms), kind=2, flags=0, link=strings, info=1, align=4, entry=16)
         for s in self.sections:

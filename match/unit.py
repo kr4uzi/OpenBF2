@@ -7,7 +7,7 @@ import hashlib
 from .elf import Unusable
 from .function import Judge, MAX_DATA_BYTES, MAX_FIELDS
 from .layout import derive, derive_objects
-from .linker import linker_sections
+from .linker import linker_sections, appended_symbols, localized_symbols, symbol_basis, report_appended
 from .padding import filler_only
 from .ownership import Ownership, identity, public, entry
 
@@ -66,7 +66,7 @@ class UnitJudge(Judge):
 
 
 class Unit:
-    def __init__(self, program, candidate, file_record, *, other=False):
+    def __init__(self, program, candidate, file_record, *, other=False, appended=()):
         self.p, self.o = program, candidate
         self.other = other
         if len({s.table for s in program.symtab}) != 1 or len({s.table for s in candidate.symtab}) != 1:
@@ -75,10 +75,16 @@ class Unit:
         self.record = program.file_record(file_record) if file_record is not None else None
         if not other and (self.record is None or len(files) != 1 or files[0].name != self.record.name):
             raise Unusable('unit requires one candidate file record matching the selected program record')
-        self.layout, self.units, self.layout_summary = derive(program)
-        self.object_layout = derive_objects(program)
+        self.excluded = set(appended)
+        basis = symbol_basis(program, self.excluded)
+        self.layout, self.units, self.layout_summary = derive(basis)
+        self.object_layout = derive_objects(basis)
         self.object_owners = {(r["symbol_table"], r["symbol_index"]): r for r in self.object_layout}
         self.key = self.record.scope if self.record else None
+        self.localized = localized_symbols(program, candidate, self.key)
+        self.localized_comparisons = {}
+        self.localized_data_rows = {}
+        self.appended = []
         self.rows, self.headers = [], []
         self.section_contributions = []
         self.data_bases = {}
@@ -94,7 +100,7 @@ class Unit:
         self.foreign_objects = set()
         self.used_bytes = self.used_fields = 0
         self.judge = UnitJudge(program, candidate, file_record, symbol_pairs=self.pairs)
-        self.ownership = Ownership(program, linker_made=linker_sections(program, (candidate,)))
+        self.ownership = Ownership(basis, linker_made=linker_sections(program, (candidate,)))
         for e in self.ownership.unplaced:
             self.add('extent', e['name'], 'unverified', 'program global has no certain extent or usable adjoining gap')
         definitions = set()
@@ -106,6 +112,7 @@ class Unit:
                 definitions.add(identity(matches[0]))
         self.claims = self.ownership.claim(self.key, definitions) if self.key else []
         self.owned = {k for k, v in self.ownership.certain.items() if v == self.key}
+        self.owned.update(identity(p) for p in self.localized.values())
         for claim in self.claims:
             if claim['valid']:
                 self.owned.update((e['table'], e['index']) for e in claim['claimed'])
@@ -135,7 +142,7 @@ class Unit:
             self.covered[sym.section].append((sym.value, sym.value+sym.size))
 
     def binding(self, s, p, check):
-        if s.binding != p.binding:
+        if s.binding != p.binding and self.localized.get(s.index) is not p:
             self.add(check, s.name, 'different', 'symbol binding differs')
 
     def kept_weak(self, s, p, state):
@@ -158,6 +165,7 @@ class Unit:
             if self.owner(r) == self.key:
                 own.append(ps[(r['symbol_table'], r['symbol_index'])])
         candidates = defined(self.o, 2)
+        own += [p for p in self.localized.values() if p.kind == 2 and p not in own]
         used = set()
         # Compiler-made identifiers include source-dependent spellings. Match by
         # family and section position, never by matching code bytes.
@@ -173,7 +181,8 @@ class Unit:
             own = []
             for s in candidates:
                 matches = [p for p in defined(self.p, 2) if p.name == s.name and
-                           (p.binding in (1, 2) if s.binding else self.key is not None and p.scope == self.key)]
+                           (p.binding in (1, 2) or self.localized.get(s.index) is p if s.binding else
+                            self.key is not None and p.scope == self.key)]
                 if len(matches) == 1 and matches[0] not in own:
                     own.append(matches[0])
         for original in own:
@@ -188,7 +197,7 @@ class Unit:
                     matches = [right[left.index(original)]]
             if len(matches) != 1:
                 self.add('startup' if STARTUP.fullmatch(original.name) else 'headers' if original.binding == 2 else 'functions', original.name,
-                         'missing' if not matches else 'unverified', 'no unique candidate function')
+                         'missing' if not matches else 'unverified', 'no unique candidate function', symbol=entry(original))
                 continue
             s = matches[0]
             self.pairs[s.index] = original
@@ -236,6 +245,8 @@ class Unit:
             raise Unusable('unit data work bound exceeded')
 
     def resolve_object(self, s):
+        if s.index in self.localized:
+            return self.localized[s.index]
         matches = [p for p in defined(self.p, 1) if p.name == s.name and
                    (p.binding == 0 and p.scope == self.key if s.binding == 0 else p.binding in (1, 2))]
         if not matches:
@@ -262,7 +273,7 @@ class Unit:
         for p in defined(self.p, 1):
             evidence = self.object_owners.get((p.table, p.index))
             if not self.other and evidence is not None and self.owner(evidence) == self.key and (p.table, p.index) not in paired:
-                self.add('types' if p.name.startswith(TYPE_DATA) else 'bss' if self.p.section(p.section).kind == 8 else 'data', p.name, 'missing', 'program object of this unit absent from candidate')
+                self.add('types' if p.name.startswith(TYPE_DATA) else 'bss' if self.p.section(p.section).kind == 8 else 'data', p.name, 'missing', 'program object of this unit absent from candidate', symbol=entry(p))
         for s in sorted(objects, key=lambda s: 0 if s.section == 0xfff2 or self.o.section(s.section).kind == 8 else 1):
             p = self.pairs.get(s.index)
             if p is None:
@@ -274,7 +285,7 @@ class Unit:
             foreign = False
             undecided = False
             evidence = self.object_owners.get((p.table, p.index))
-            if evidence and s.binding == 2:
+            if evidence and s.binding == 2 and s.index not in self.localized:
                 if evidence['unit_basis'] in ('record', 'anchored', 'bounded'):
                     foreign = self.owner(evidence) != self.key
                 else:
@@ -316,10 +327,14 @@ class Unit:
             if foreign:
                 self.foreign_objects.add(s.index)
             self.kept_weak(s, p, state)
+            if s.index in self.localized:
+                self.localized_comparisons[s.index] = dict(symbol=entry(p), state=state)
             if undecided and state != 'exact':
                 self.add(check, s.name, state, reason, header=True, size=s.size, data_ranges=ranges)
                 state, reason = 'unverified', 'kept weak data differs with undecided ownership'
-            self.add(check, s.name, state, reason, header=foreign, size=s.size, alignment=alignment, data_ranges=ranges)
+            row = self.add(check, s.name, state, reason, header=foreign, size=s.size, alignment=alignment, data_ranges=ranges)
+            if s.index in self.localized:
+                self.localized_data_rows[s.index] = row
             self.account(s)
         self.data_order(objects)
 
@@ -361,6 +376,8 @@ class Unit:
             check = 'startup' if STARTUP.fullmatch(s.name) else 'headers' if s.binding == 2 else 'functions'
             state, reason = row['state'], row.get('reason', '')
             self.kept_weak(s, original, state)
+            if s.index in self.localized:
+                self.localized_comparisons[s.index] = dict(symbol=entry(original), state=state)
             self.function_states[s.index] = state
             if s.index in self.undecided_functions and state != 'exact':
                 self.add(check, s.name, state, reason, header=True, function=row)
@@ -479,7 +496,7 @@ class Unit:
                 self.covered[i].append((0, s.size))
                 continue
             ps = self.p.section(pi)
-            if not self.other and not foreign and any(x.section == pi and x.scope and x.scope != self.key and x.value < base+s.size and x.value+x.size > base for x in self.p.symtab if x.kind in (1, 2)):
+            if not self.other and not foreign and any(x.section == pi and x.scope and x.scope != self.key and identity(x) not in self.owned and identity(x) not in self.excluded and x.value < base+s.size and x.value+x.size > base for x in self.p.symtab if x.kind in (1, 2)):
                 self.add('data', s.name, 'unverified', 'contribution overlaps another file record', size=s.size)
                 self.data_bases[i] = (base, pi, 'unverified',
                                       'named object' if anchors else
@@ -693,8 +710,10 @@ class Unit:
         # All disjoint assigned code runs are checked; no inferred file size or
         # address hull crossing a foreign function becomes a claimed extent.
         assigned = defaultdict(list)
+        localized_ids = {identity(p) for p in self.localized.values()}
         for r in self.layout:
-            if not self.other and self.owner(r) == self.key:
+            if (not self.other and self.owner(r) == self.key and
+                    (r['symbol_table'], r['symbol_index']) not in localized_ids):
                 assigned[r['section']].append(r)
         for name, rows in assigned.items():
             for sec, ps in enumerate(self.p.sections):
@@ -710,6 +729,36 @@ class Unit:
                         state = 'exact' if filler_only(self.p.bytes(sec, lo-ps.address, hi-lo)) else 'unverified'
                         self.add('coverage', name+f'+0x{lo-ps.address:x}', state, 'program padding' if state == 'exact' else 'uncovered program code', size=hi-lo)
 
+    def appended_checks(self):
+        records = [s for s in self.p.symtab if s.kind == 4]
+        if not self.record or self.record is not records[-1]:
+            return
+        self.appended = appended_symbols(self.p, self.o, self.section_contributions)
+        ids = {identity(s) for s in self.appended}
+        for s in self.p.symtab:
+            if identity(s) in self.excluded-ids:
+                self.add('boundary', s.name, 'unverified',
+                         'appended exclusion is not established by final contributions', symbol=entry(s))
+        self.rows = [r for r in self.rows if not (r['state'] == 'missing' and
+                     (r.get('symbol', {}).get('table'), r.get('symbol', {}).get('index')) in ids)]
+        self.owned.difference_update(ids)
+        for s in self.appended:
+            self.ownership.certain.pop(identity(s), None)
+            self.add('boundary', s.name, 'boundary', 'local symbol appended after input locals',
+                     kind='appended', symbol=entry(s))
+
+    def localized_checks(self):
+        for index, row in self.localized_data_rows.items():
+            if row.get('reason') != 'zero-size object has no compared extent':
+                continue
+            s = next(s for s in self.o.symtab if s.index == index)
+            p = self.localized[index]
+            if any(c['state'] == 'exact' and c['input_section'] == s.section and
+                   c['section'] == p.section and c['offset'] <= s.value <= c['offset']+c['size'] and
+                   c['start']+s.value-c['offset'] == p.value for c in self.section_contributions):
+                row.update(state='exact', reason='zero-size localized definition located by exact contribution')
+                self.localized_comparisons[index]['state'] = 'exact'
+
     def run(self):
         for image in (self.p, self.o):
             for s in image.symtab:
@@ -724,7 +773,6 @@ class Unit:
         self.function_checks()
         self.mergeable()
         self.startup_arrays()
-        self.leftovers()
         self.contributions()
         for i, sec in enumerate(self.o.sections):
             if not sec.flags & 2 or not sec.size:
@@ -738,6 +786,9 @@ class Unit:
                     offset=lo, section=None, output_section=None, start=None, size=hi-lo,
                     alignment=max(1, sec.alignment), basis=None, state='unverified',
                     sharing='', shared_symbols=[]))
+        self.appended_checks()
+        self.localized_checks()
+        self.leftovers()
         counts = {v: sum(r['state'] == v for r in self.rows) for v in VERDICTS}
         complete = not any(counts[v] for v in VERDICTS[1:-1])
         result = dict(state='complete' if complete else 'incomplete',
@@ -745,22 +796,33 @@ class Unit:
                       program_sha256=self.ownership.digest,
                       object_sha256=hashlib.sha256(self.o.data).hexdigest(),
                       weak_symbols=list(self.weak_comparisons.values()),
+                      localized_symbols=list(self.localized_comparisons.values()),
                       unit=public(dict(table=self.key[0], index=self.key[1], name=self.record.name)) if self.key else None,
                       claims=public(self.claims),
                       contributions=self.section_contributions,
-                      condition=('Complete, provided neighbouring units claim the listed boundary entries.' if complete else
-                                 'Neighbouring units must also claim the listed boundary entries.') if counts['boundary'] else '',
+                      condition='Boundary entries require settlement in the joint check.' if counts['boundary'] else '',
                       header_note='Copies kept elsewhere are header findings and do not fail this unit.')
         if len(json.dumps(result, ensure_ascii=True, indent=2).encode()) > MAX_REPORT:
             raise Unusable('unit report byte bound exceeded')
         return result, 0 if result['state'] == 'complete' else 1
 
 
-def compare_unit(program, candidate, *, file_record):
-    return Unit(program, candidate, file_record).run()
+def run_unit(program, candidate, file_record, *, other=False, appended=()):
+    judge = Unit(program, candidate, file_record, other=other, appended=appended)
+    result, code = judge.run()
+    excluded = report_appended(result)
+    if excluded-set(appended):
+        judge = Unit(program, candidate, file_record, other=other, appended=set(appended)|excluded)
+        result, code = judge.run()
+    return judge, result, code
 
 
-def compare_other(program, candidate, *, file_record=None):
+def compare_unit(program, candidate, *, file_record, appended=()):
+    _, result, code = run_unit(program, candidate, file_record, appended=appended)
+    return result, code
+
+
+def compare_other(program, candidate, *, file_record=None, appended=()):
     """Use the unit comparison machinery for an explicitly supplied foreign input."""
     if candidate.kind != 1:
         raise Unusable('other input requires a relocatable object')
@@ -773,8 +835,8 @@ def compare_other(program, candidate, *, file_record=None):
         records = [record]
     elif len(records) > 1:
         raise Unusable('other input has no unique program file record')
-    judge = Unit(program, candidate, records[0].index if records else None, other=True)
-    result, code = judge.run()
+    judge, result, code = run_unit(program, candidate, records[0].index if records else None,
+                                   other=True, appended=appended)
     if any(r['state'] != 'exact' for r in result['header_copies']):
         result['state'], code = 'incomplete', 1
     result['symbols'] = [entry(p) for p in judge.pairs.values()]

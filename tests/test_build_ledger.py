@@ -381,6 +381,47 @@ class BuildLedgerTests(unittest.TestCase):
         self.assertEqual(build.dependency_hashes(self.root, ['/checkout/alias/../header.h']),
                          {'/checkout/alias/../header.h': dict(path='/checkout/sub/header.h',
                                                            sha256=build.file_hash(self.root/'sub/header.h'))})
+        for name in ('//checkout/header.h', '///checkout/header.h', '/./checkout/header.h',
+                     '/kit/../checkout/header.h', '//./checkout/alias/../header.h',
+                     '/kit/../checkout/alias/../header.h'):
+            with self.subTest(name=name):
+                nested = 'alias' in name
+                self.assertEqual(build.dependency_hashes(self.root, [name]),
+                    {name: dict(path='/checkout/'+('sub/' if nested else '')+'header.h',
+                                sha256=build.file_hash(self.root/('sub/header.h' if nested else 'header.h')))})
+        for name in ('//work/header.h', '/kit/../work/header.h', '//checkout/../kit/header.h',
+                     '/./checkout/escape/outside.h'):
+            with self.subTest(name=name), self.assertRaises(ReconError):
+                build.dependency_hashes(self.root, [name])
+
+    def test_normalized_checkout_header_edit_rebuilds_and_compile_race_fails(self):
+        selection = [next(iter(self.desc['units']))]
+        atomic_json(self.description, self.desc)
+        for spelling in ('//checkout/header.h', '///checkout/header.h', '/./checkout/header.h',
+                         '/kit/../checkout/header.h'):
+            with self.subTest(spelling=spelling):
+                mutate = False
+                def compile_step(config, kit, command, work):
+                    result = self.fake_compile(config, kit, command, work)
+                    path = work/'unit.d'
+                    path.write_text(path.read_text().replace('/checkout/header.h', spelling))
+                    if mutate and '-c' in command:
+                        (self.root/'header.h').write_text('during compile')
+                    return result
+                with patch.object(build, 'compile_step', compile_step):
+                    def run():
+                        return build.build(self.config, 'mini', units=selection, description=self.description,
+                                           identity_fn=lambda *_: self.identity)['units'][0]
+                    self.assertEqual(run()['status'], 'built')
+                    self.assertEqual(run()['status'], 'cached')
+                    (self.root/'header.h').write_text(spelling)
+                    self.assertEqual(run()['status'], 'built')
+                    self.assertEqual(run()['status'], 'cached')
+                    (self.root/'header.h').write_text('before compile')
+                    mutate = True
+                    row = run()
+                    self.assertEqual(row['status'], 'failed', row)
+                    self.assertIn('dependencies changed during compile', row['reason'])
 
     def test_compile_accepts_dependency_that_climbs_within_checkout(self):
         (self.root/'sub').mkdir()

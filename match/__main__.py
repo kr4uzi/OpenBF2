@@ -78,6 +78,8 @@ def main(argv=None):
                     print('Reports were not checked against objects.')
                 made = result['linker_made']
                 print(f"linker-made: {made['count']}; "+', '.join(made['names']))
+                for row in result['appended_symbols']:
+                    print(f"appended {row['symbol']['name']}: {row['state']}")
                 for row in result['gaps']:
                     gap = row['gap']
                     print(f"section {gap['section']} {gap['first']['name']}..{gap['last']['name']}: {row['state']}; "

@@ -38,6 +38,7 @@ class Symbol:
     index: int
     file: str = ''
     scope: tuple[int, int] | None = None
+    visibility: int = 0
 
 
 @dataclass
@@ -137,7 +138,7 @@ class ELF:
                 if info >> 4:
                     file = ''
                     scope = None
-                sym = Symbol(name, value, size, info >> 4, info & 15, sec, ti, n, file, scope)
+                sym = Symbol(name, value, size, info >> 4, info & 15, sec, ti, n, file, scope, other & 3)
                 table.append(sym)
             if s.info > len(table):
                 raise Unusable('ELF: symbol local count outside table')

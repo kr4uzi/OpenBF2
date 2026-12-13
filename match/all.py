@@ -12,7 +12,7 @@ import tempfile
 
 from .elf import ELF, Unusable
 from .layout import derive, derive_objects
-from .linker import linker_sections
+from .linker import linker_sections, appended_context, symbol_basis
 from .ownership import check_boundaries, public, identity
 from .unit import compare_unit, compare_other
 
@@ -64,6 +64,21 @@ def measure(program, manifest, *, manifest_directory=Path('.')):
     by_id = {identity(s): s for s in program.symtab}
     records = {key(u['table'], u['index']): u for u in units}
     manifests = {r['unit']: r for r in manifest}
+    inputs = {}
+    for unit_key, row in manifests.items():
+        if row.get('object'):
+            obj = ELF.read(manifest_directory/row['object'])
+            if hashlib.sha256(obj.data).hexdigest() != row['sha256']:
+                raise Unusable('manifest object digest mismatch: '+unit_key)
+            inputs[unit_key] = obj
+    sources = {records[k]['index']: obj for k, obj in inputs.items() if manifests[k]['kind'] != 'library'}
+    libraries = [(records[k]['index'], obj) for k, obj in inputs.items() if manifests[k]['kind'] == 'library']
+    context = appended_context(program, sources, [obj for _, obj in libraries], [i for i, _ in libraries])
+    if context:
+        basis = symbol_basis(program, context)
+        scoped_layout, _, _ = derive(basis)
+        layout = scoped_layout+[r for r in layout if (r['symbol_table'], r['symbol_index']) in context]
+        data_layout = derive_objects(basis)
     objects, reports, others, library_reports, other_records = {}, [], [], [], []
     measured = defaultdict(list)
     required = defaultdict(set)
@@ -74,17 +89,15 @@ def measure(program, manifest, *, manifest_directory=Path('.')):
     for unit_key, row in sorted(manifests.items()):
         if not row.get('object'):
             continue
-        obj = ELF.read(manifest_directory/row['object'])
-        if hashlib.sha256(obj.data).hexdigest() != row['sha256']:
-            raise Unusable('manifest object digest mismatch: '+unit_key)
+        obj = inputs[unit_key]
         if row['kind'] == 'library':
             index = records[unit_key]['index']
-            report, _ = compare_other(program, obj, file_record=index)
+            report, _ = compare_other(program, obj, file_record=index, appended=context)
             others.append(obj); library_reports.append(report)
             other_records.append(index)
         else:
             index = records[unit_key]['index']
-            report, _ = compare_unit(program, obj, file_record=index)
+            report, _ = compare_unit(program, obj, file_record=index, appended=context)
             reports.append(report); objects[index] = obj
         # Only results of the function judge can produce exact function rows.
         for check in report['checks']+report['header_copies']:
@@ -126,6 +139,16 @@ def measure(program, manifest, *, manifest_directory=Path('.')):
     if uncovered:
         joint['state'] = 'partial'
     joint['uncovered'] = uncovered
+    for row in joint['appended_symbols']:
+        symbol = row['symbol']
+        sid = symbol['table'], symbol['index']
+        definitions = {key(*d['unit']) for d in row['definitions'] if 'unit' in d}
+        definitions.update(key(program.symtab[0].table, other_records[d['other']])
+                           for d in row['definitions'] if 'other' in d and other_records[d['other']] is not None)
+        candidates = [v for v in measured[sid] if v[0] in definitions]
+        candidates.sort(key=lambda v: (v[2]['state'] != 'exact', -v[2]['percentage'], v[0]))
+        if candidates:
+            owner[sid] = candidates[0][0]
     ledger = []
     for r in layout:
         sid = r['symbol_table'], r['symbol_index']

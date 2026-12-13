@@ -5,7 +5,8 @@ import json
 import re
 
 from .elf import Unusable
-from .linker import linker_sections, linker_symbols
+from .linker import (linker_sections, linker_symbols, LINKER_NAMES, appended_symbols,
+                     appended_context, symbol_basis)
 from .contributions import check_contributions
 from .layout import derive, derive_objects
 
@@ -137,7 +138,9 @@ def check_boundaries(program, reports, *, all_units=False, objects=None, others=
     if len(other_records) != len(others) or any(v is not None and type(v) is not int for v in other_records):
         raise Unusable('other record selections must correspond to other inputs')
     made = linker_sections(program, [*(objects or {}).values(), *others])
-    evidence = Ownership(program, linker_made=made)
+    context = appended_context(program, objects or {}, others, other_records)
+    basis = symbol_basis(program, context)
+    evidence = Ownership(basis, linker_made=made)
     report_rows = []
     units, claims, weak = {}, defaultdict(list), defaultdict(list)
     def gap_key(value):
@@ -175,9 +178,11 @@ def check_boundaries(program, reports, *, all_units=False, objects=None, others=
             if obj is None or hashlib.sha256(obj.data).hexdigest() != digest:
                 raise Unusable('boundary report object digest does not match supplied object')
             from .unit import compare_unit
-            derived, _ = compare_unit(program, obj, file_record=key[1])
+            derived, _ = compare_unit(program, obj, file_record=key[1], appended=context)
             if report != derived:
-                report_rows.append(dict(unit=list(key), state='open', reason='stale report'))
+                ordinary, _ = compare_unit(program, obj, file_record=key[1])
+                if report != ordinary:
+                    report_rows.append(dict(unit=list(key), state='open', reason='stale report'))
             report = derived
         units[key] = report
         if not isinstance(report.get('claims'), list):
@@ -240,9 +245,44 @@ def check_boundaries(program, reports, *, all_units=False, objects=None, others=
     other_definitions = defaultdict(list)
     for n, obj in enumerate(others):
         from .unit import compare_other
-        result, code = compare_other(program, obj, file_record=other_records[n])
+        result, code = compare_other(program, obj, file_record=other_records[n], appended=context)
         key = ('other', n)
         other_reports.append((key, result))
+    appended_rows = []
+    appended = {}
+    # Only actual supplied objects can establish that the last scope extends
+    # beyond its input contributions. Reports alone cannot grant this rule.
+    supplied = [(objects[k[1]], r, dict(unit=list(k))) for k, r in units.items()] if objects is not None else []
+    supplied += [(o, r, dict(other=n)) for n, (o, (_, r)) in enumerate(zip(others, other_reports))]
+    records = [s for s in program.symtab if s.kind == 4]
+    last = records[-1].scope if records else None
+    if objects is None:
+        for report in units.values():
+            for row in report.get('checks', []):
+                if row.get('state') == 'boundary' and row.get('kind') == 'appended':
+                    appended_rows.append(dict(symbol=row['symbol'], kind='appended', state='open',
+                                              reason='appended symbols require supplied objects', definitions=[]))
+    for obj, report, _ in supplied:
+        unit = report.get('unit')
+        if unit and (unit['table'], unit['index']) == last:
+            appended.update((identity(s), s) for s in appended_symbols(program, obj, report['contributions']))
+    linker_appended = set()
+    for sid, symbol in appended.items():
+        definitions = [(obj, report, owner, s) for obj, report, owner in supplied for s in obj.symtab
+                       if s.name == symbol.name and s.section and s.kind != 4]
+        comparisons = []
+        for obj, report, owner, s in definitions:
+            if s.binding in (1, 2) and s.visibility in (1, 2):
+                for d in report['localized_symbols']:
+                    if d['symbol'] == entry(symbol):
+                        comparisons.append(dict(owner, state=d['state']))
+        state = 'closed' if any(c['state'] == 'exact' for c in comparisons) else 'open'
+        if not definitions and symbol.size == 0 and symbol.name in LINKER_NAMES:
+            state = 'linker-made'
+            linker_appended.add(sid)
+        appended_rows.append(dict(symbol=entry(symbol), kind='appended', state=state,
+                                  definitions=comparisons))
+    made = linker_sections(program, [obj for obj, _, _ in supplied], appended=linker_appended)
     contribution_rows = check_contributions(program, list(units.items())+other_reports, all_units=all_units, linker_made=made)
     for key, result in other_reports:
         if (complete_with_neighbours(result, key, contribution_rows) and
@@ -301,8 +341,8 @@ def check_boundaries(program, reports, *, all_units=False, objects=None, others=
         weak_rows.append(dict(symbol=symbol, state=state, definitions=definitions))
     coverage_rows = []
     if all_units:
-        layout, _, _ = derive(program)
-        layout += derive_objects(program)
+        layout, _, _ = derive(basis)
+        layout += derive_objects(basis)
         owners = {}
         for r in layout:
             index = r['emitted_index'] if r['binding'] == 'weak' else r['unit_index']
@@ -318,6 +358,8 @@ def check_boundaries(program, reports, *, all_units=False, objects=None, others=
             defined.update((d['symbol']['table'], d['symbol']['index'])
                            for d in report['weak_symbols'] if d['state'] == 'exact')
         for s in allocated:
+            if identity(s) in appended:
+                continue
             owner = s.scope if s.scope in evidence.units else owners.get(identity(s))
             if owner is not None:
                 required[owner].add(identity(s))
@@ -331,14 +373,17 @@ def check_boundaries(program, reports, *, all_units=False, objects=None, others=
     for key, report in units.items():
         if not complete_with_neighbours(report, key, contribution_rows):
             report_rows.append(dict(unit=list(key), state='open', reason='unit comparison is incomplete'))
-    combined = rows+weak_rows+contribution_rows+coverage_rows+report_rows
+    combined = rows+weak_rows+contribution_rows+coverage_rows+report_rows+appended_rows
     code = int(any(r['state'] in ('open', 'overlapping', 'different') for r in combined))
     if all_units and objects is None:
         report_rows.append(dict(state='open', reason='reports were not checked against objects'))
         code = 2
+    made_symbols = {identity(s): s for s in linker_symbols(program, made)}
+    made_symbols.update((sid, appended[sid]) for sid in linker_appended)
     return dict(state='open' if code else 'closed', gaps=rows, weak_symbols=weak_rows,
-                linker_made=dict(state='linker-made', count=len(linker_symbols(program, made)),
-                                 names=[public(s.name) for s in linker_symbols(program, made)],
+                appended_symbols=appended_rows,
+                linker_made=dict(state='linker-made', count=len(made_symbols),
+                                 names=[public(s.name) for s in made_symbols.values()],
                                  sections=[public(program.section(i).name) for i in sorted(made)]),
                 contributions=contribution_rows, coverage=coverage_rows, reports=report_rows,
                 other_objects=[dict(object_sha256=r['object_sha256'], state=r['state'],

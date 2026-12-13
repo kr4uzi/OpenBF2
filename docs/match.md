@@ -489,6 +489,50 @@ by neighbours, is the coverage gate.
 
 ## Linker-made output
 
+The last `STT_FILE` record has one additional boundary rule. Linker-created
+symbols and globals that the linker turns local follow the locals of all input
+objects, so the final record's scope can contain symbols from outside that input.
+With its object supplied, a named local in that scope is appended only when the
+object does not define its name and its address/extent lies outside every
+allocated section contribution of that object. A zero-size symbol at a
+contribution's end is outside; a symbol starting inside or overlapping any
+contribution remains required (`missing` if its definition is absent). Unlocated
+contributions cannot prove exclusion. Earlier file records keep their ordinary
+ownership rules. Without the last record's object, its scope remains uncovered
+under the ordinary coverage rules.
+Once the last object's contributions establish appended symbols, the joint check
+recomputes ownership without using those symbols as file anchors, then rechecks
+the supplied inputs. This also prevents an appended symbol at an earlier address
+from distorting the neighbouring globals' ownership. The all-unit measurement
+uses the same object-backed context. Original symbol identities and program bytes
+remain unchanged.
+
+An appended symbol produces a unit `boundary` row with `kind: appended`, rather
+than failing that unit. The joint check reports each in `appended_symbols` and
+requires one of these settlements:
+
+- A supplied unit or other input defines a global or weak symbol of that name
+  with hidden (2) or internal (1) ELF visibility. Its definition is compared at
+  the local program symbol's address, using the ordinary function/data and
+  relocation checks. Exact comparison closes the symbol. A zero-size localized
+  data definition needs its location established by an exactly compared input
+  contribution; its name alone supplies no bytes.
+- No supplied object defines the name, its size is zero, and its name is in this
+  fixed linker-definition list: `_DYNAMIC`, `_GLOBAL_OFFSET_TABLE_`,
+  `__preinit_array_start`, `__preinit_array_end`, `__init_array_start`,
+  `__init_array_end`, `__fini_array_start`, `__fini_array_end`. It is
+  `linker-made`. `__dso_handle` and `__i686.get_pc_thunk.*` are excluded: they need
+  object evidence.
+
+Otherwise the joint check remains `open`, naming the symbol. Any supplied
+definition, including a local, default-visible or protected definition, prevents
+the linker-name fallback. Reports without objects cannot settle appended
+symbols. Section coverage is still required independently: a zero-size marker
+does not cover bytes. Text output lists `appended NAME: STATE`; the
+`linker_made` summary includes the settled linker definitions.
+Compared appended functions are attributed in the function ledger to the input
+defining the hidden/internal symbol, rather than to the final file record.
+
 The joint check exempts an allocated output section only when its name and ELF
 section type match this fixed table, read directly from the program:
 
@@ -510,7 +554,8 @@ An allocated section of the same name in **any supplied object**, including an
 other input and a zero-sized input section, disables the exemption for that
 output section. A symbol in a listed section counts as linker-made only when
 the program assigns it to no file record (neither file scope nor layout owner)
-and no supplied object defines it. Any symbol belonging to a file record makes
+and no supplied object defines it. A last-scope appended symbol settled as
+`linker-made` by the rule above is also eligible. Any other symbol belonging to a file record makes
 that record required like every other allocated symbol, even when its object
 is absent. Its section is then judged as an ordinary section for that program
 in both individual and joint measurements. A supplied definition disables the

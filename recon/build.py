@@ -122,21 +122,30 @@ def dependencies(text):
 
 def dependency_hashes(root, names):
     hashes = {}
+    checkout = root.resolve()
     for name in names:
-        if name.startswith('/checkout/'):
+        if not name.startswith('/'):
+            raise ReconError('build: dependency outside checkout or kit: '+name)
+        # POSIX normpath preserves exactly two leading slashes. The compiler's
+        # mount namespace has one root, including for this spelling.
+        folded = '/'+name.lstrip('/')
+        normal = posixpath.normpath(folded)
+        parts = folded.split('/')
+        # Normalize the prefix to find the mount, retaining the rest for real
+        # symlink traversal (including aliases reached through a dotted prefix).
+        mount = next((n for n in range(1, len(parts))
+                      if posixpath.normpath('/'.join(parts[:n+1])) == '/checkout'), None)
+        if mount is not None:
             # Resolve before removing '..': a symlink can change its meaning.
-            path = (root/name[len('/checkout/'):]).resolve()
-            if not path.is_relative_to(root.resolve()):
+            path = checkout.joinpath(*parts[mount+1:]).resolve()
+            if not path.is_relative_to(checkout) or not path.is_file():
                 raise ReconError('build: dependency outside checkout or kit: '+name)
             # Keep the compiler's spelling too: __FILE__ can distinguish two
             # search-path aliases of the same bytes (including symlink shadows).
-            hashes[name] = dict(path='/checkout/'+path.relative_to(root.resolve()).as_posix(),
+            hashes[name] = dict(path='/checkout/'+path.relative_to(checkout).as_posix(),
                                 sha256=file_hash(path))
-        elif name.startswith('/') and not name.startswith('/work/'):
+        elif normal != '/work' and not normal.startswith('/work/'):
             # Read-only kit files are covered by the verified image/rootfs identity.
-            normal = posixpath.normpath(name)
-            if normal == '/checkout' or normal.startswith(('/checkout/', '/work/')):
-                raise ReconError('build: dependency outside checkout or kit: '+name)
             hashes[normal] = 'kit'
         else:
             raise ReconError('build: dependency outside checkout or kit: '+name)
