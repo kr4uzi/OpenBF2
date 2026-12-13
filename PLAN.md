@@ -312,6 +312,21 @@ Every attempt is logged (tier, attempts, result, cost); the routing limits are t
   the configuration; the choice stays in `recon`, because only `recon` knows what an exact function cost.
 Built and measured in the pilot (phase 4); the pilot report shows the saving against the fixed tiers.
 
+**Keeping the cost per function low.** Measured: one agent job for a trivial function costs about 37,000
+tokens, nearly all of it the agent program's own overhead. So:
+- *No model where the bytes follow from something else.* A third of the functions in ia-32 `bf2` (15,823)
+  and 18 % in `libaidll.so` have a body byte-identical to another function's: one solution is tried on all
+  of them. 16,427 functions in `bf2` are at most 16 bytes: a generator writes them from the prototype.
+  Header code (65 % of `bf2`) is solved once per header function, not per copy. Near misses go to the
+  permuter first.
+- *The chat adapter for small functions.* One packet in, code out, then only the differing lines. The agent
+  adapter is for large functions and header design.
+- *One class or source file per request.* Rules and class definitions stand first and unchanged, so they
+  are sent once per group and a provider's prompt cache applies to every retry.
+- *Small packets.* Only the declarations the function uses, compact disassembly, one matched example.
+- *Tokens per exact function* are logged per difficulty class and model; routing follows that number.
+The pilot reports the figures per measure.
+
 **Order:** leaves first. A function whose callees were inlined cannot match before those callees exist. The
 Linux files show which callees stayed real calls, so the order is computed.
 
