@@ -44,6 +44,8 @@ def parser():
             sub.add_argument('--manifest')
     mc = commands.add_parser('matchcheck')
     mc.add_argument('name', choices=['gcc336-i386', 'gcc424-i386'])
+    from . import types
+    type_actions = types.commands(commands.add_parser('types', help='inspect and test ia32 type proposals'))
     search = commands.add_parser('flagsearch', help='measure bounded, pinned compiler experiments')
     search.add_argument('profile')
     search.add_argument('--limit', type=int, required=True)
@@ -104,8 +106,9 @@ def parser():
     # Accept root on either side of the command without replacing the global value.
     for sub in commands.choices.values():
         sub.add_argument('--root', default=argparse.SUPPRESS, help=argparse.SUPPRESS)
-    for sub in list(actions.choices.values()) + list(worker_actions.choices.values()) + list(model_actions.choices.values()):
-        sub.add_argument('--root', default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    for group in (type_actions, actions, worker_actions, model_actions):
+        for sub in group.choices.values():
+            sub.add_argument('--root', default=argparse.SUPPRESS, help=argparse.SUPPRESS)
     return p
 
 
@@ -146,6 +149,12 @@ def main(argv=None):
                     return status if status >= 0 else 128-status
                 with run_lock(config.root):
                     return toolchains.prove(config, args.name)
+        elif args.command == 'types':
+            from . import types
+            with command_signals(), run_lock(config.root):
+                result = types.run(config, args)
+            print(dumps(result), end='')
+            return 1 if result.get('status') == 'blocked' else 0
         elif args.command == 'flagsearch':
             from . import profiles
             with command_signals(), run_lock(config.root):

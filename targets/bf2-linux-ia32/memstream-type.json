@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "snapshot": {
+    "path": "cache/dice-abi-ordered.json",
+    "sha256": "cd513f06417dfb3f612e6c139eb3f854c16a1134df769064a08c371f1fec64af"
+  },
+  "table": "_ZTVN4dice3hfe2io9MemStreamE",
+  "unit": "33:4677",
+  "header": "IO/Stream/MemStream.h"
+}
