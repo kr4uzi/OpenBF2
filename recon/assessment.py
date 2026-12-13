@@ -207,18 +207,30 @@ def _unsettled(judge, report):
     return provisional
 
 
-def assess(program, candidate, unit, symbol, name):
+def assess(program, candidate, unit, symbol, name, *, runtime=None):
     """Measure the selected definition even while the rest of the file is incomplete."""
     target = resolve(program, unit, symbol)
     if target.name != name:
         raise ReconError('function identity differs from the requested symbol name')
     outcome = dict(state='unverified', percentage=0.0, facts=[], unit_state='unusable')
     try:
-        judge, report, _ = run_unit(program, candidate, int(unit.split(':')[1]))
+        judge, report, _ = run_unit(program, candidate, int(unit.split(':')[1]), runtime=runtime)
     except Unusable as error:
         return dict(outcome, diagnostics=public(str(error))[:1024])
     provisional = _unsettled(judge, report)
     outcome.update(unit_state=report['state'], facts=_facts(judge, report, provisional))
+    if runtime is not None:
+        from .stream_units import runtime_proof
+        try:
+            proof = runtime_proof(program, runtime, report)
+        except ValueError as error:
+            return dict(state='unverified', percentage=0.0, facts=[], unit_state='unusable',
+                        diagnostics=public(str(error))[:1024])
+        outcome['runtime'] = proof
+        # Header receipts retain only the facts and selected identity.
+        provider = proof['unit']
+        outcome['facts'].append(f"runtime {provider['table']}:{provider['index']} {proof['object_sha256']}")
+        outcome['facts'].sort()
     results = [r['function'] for r in report['checks'] if 'function' in r and
                r['function']['original']['index'] == target.index and
                r['function']['original']['table'] == target.table]

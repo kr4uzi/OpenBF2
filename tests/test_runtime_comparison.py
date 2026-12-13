@@ -1,0 +1,112 @@
+"""Synthetic linked program and startup object, with no compiler or remote host."""
+from hashlib import sha256
+from pathlib import Path
+import tempfile
+from types import SimpleNamespace
+import unittest
+from unittest.mock import patch
+
+from recon import assessment, build, comparison, headers, profiles, stream_units
+from recon.config import ReconError
+from recon.util import atomic_json, file_hash
+from test_stream_startup import fixture
+
+
+class RuntimeComparison(unittest.TestCase):
+    def setUp(self):
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        program, crt, stream, _ = fixture()
+        self.config = SimpleNamespace(root=root, original=lambda name: root/'original', path=Path)
+        (root/'original').write_bytes(program.data)
+        (root/'src').mkdir()
+        (root/'src/MemStream.cpp').write_text('void example() {}\n')
+        obj = root/'input.o'
+        obj.write_bytes(stream.data)
+        kit = stream_units.KIT
+        expect = root/'toolchains'/kit/'expect.toml'
+        expect.parent.mkdir(parents=True)
+        expect.write_text('[[original]]\nname="bf2-linux-ia32"\npieces=["kit/crtbegin.o"]\n')
+        spec = dict(kit=kit, compiler='g++', includes=['src'], options=['-O2'])
+        self.task = dict(unit='5:6', symbol='5:7', experiment='1', profile='plan.json')
+        self.profile = dict(program=stream_units.PROGRAM, program_sha256=file_hash(root/'original'),
+                            status='validated', unit_name='MemStream.cpp', language='c++',
+                            fingerprint='chosen', kit=kit, identity={'kit': kit}, spec=spec)
+        self.path = build.description_path(self.config, self.profile['program'])
+        self.row = dict(kind='library', name='crtstuff.c', source='', option_set='streams',
+                        input='/kit/crtbegin.o')
+        self.desc = dict(version=1, defaults={}, option_sets={'streams': spec}, units={
+            '5:1': self.row, '5:6': dict(kind='source', source='src/MemStream.cpp',
+                                        name='MemStream.cpp', option_set='streams')})
+        atomic_json(self.path, self.desc)
+        self.sha = sha256(crt.data).hexdigest()
+        # The synthetic ELF's file records are in table 5 and have smaller indices.
+        self.enterContext(patch.object(comparison, '_RUNTIME_UNIT', '5:1'))
+        self.enterContext(patch.object(stream_units, 'TARGETS', ('5:6',)))
+        self.enterContext(patch.object(stream_units, 'CRT_SHA', self.sha))
+        self.provider = self.enterContext(patch.object(stream_units, 'runtime_object', return_value=(1, crt)))
+        self.enterContext(patch.object(profiles, 'select', return_value=self.profile))
+        row = dict(status='built', identity=dict(self.profile['identity'], options=spec),
+                   object=str(obj), sha256=file_hash(obj), dependencies={})
+        self.enterContext(patch.object(build, 'build', return_value=dict(
+            program_sha256=self.profile['program_sha256'], units=[row])))
+
+    def unit(self):
+        return comparison.Unit(self.config, self.task)
+
+    def test_baseline_body_header_and_fresh_replay_use_same_proof(self):
+        unit = self.unit()
+        self.assertEqual(unit.identity['runtime'], dict(unit='5:1', object_sha256=self.sha))
+        before = unit.measure()
+        self.assertEqual((before['unit_state'], before['state']), ('complete', 'exact'))
+        self.assertEqual(before['runtime']['object_sha256'], self.sha)
+        fact = 'runtime 5:1 '+self.sha
+        self.assertIn(fact, headers._summary(before)['facts'])
+        for replacement in ({unit.source: b'void example() { }'}, {'src/header.h': b''}):
+            after = unit.measure(replacement)
+            self.assertEqual(after['runtime'], before['runtime'])
+            self.assertFalse(assessment.regressions(before, after))
+        self.assertEqual(self.unit().measure(), before)
+        self.assertEqual(self.provider.call_count, 2)
+        del self.desc['units']['5:1']
+        atomic_json(self.path, self.desc)
+        with self.assertRaisesRegex(ReconError, 'stale'):
+            unit.check_inputs()
+        plain = self.unit().measure()
+        self.assertNotIn('runtime', plain)
+        self.assertEqual(plain['state'], 'different')
+        self.assertIn(fact, assessment.regressions(before, plain))
+        atomic_json(self.config.root/'results/functions/saved.json', dict(identity=unit.identity, after=before))
+        with self.assertRaisesRegex(ReconError, 'lost verified facts'):
+            self.unit().check_baseline(plain)
+
+    def test_other_units_and_unvalidated_profile_do_not_get_runtime(self):
+        with patch.object(stream_units, 'TARGETS', ('33:4509', '33:4677')):
+            self.assertIsNone(self.unit().runtime)
+        self.profile['status'] = 'measured'
+        with self.assertRaisesRegex(ReconError, 'validated'):
+            self.unit()
+        self.provider.assert_not_called()
+
+    def test_reject_wrong_mapping_and_provider(self):
+        for change in (dict(name='different.c'), dict(input='/other/crtbegin.o'),
+                       dict(member='crtbegin.o'), dict(source='src/crtstuff.c'), dict(option_set='other')):
+            self.desc['units']['5:1'] = dict(self.row, **change)
+            atomic_json(self.path, self.desc)
+            with self.subTest(change=change), self.assertRaisesRegex(ReconError, 'mapping'):
+                self.unit()
+        self.provider.assert_not_called()
+        self.desc['units']['5:1'] = self.row
+        atomic_json(self.path, self.desc)
+        with patch.object(stream_units, 'CRT_SHA', '0'*64), self.assertRaisesRegex(ReconError, 'digest'):
+            self.unit()
+        self.provider.return_value = (4, self.provider.return_value[1])
+        with self.assertRaisesRegex(ReconError, 'runtime record'):
+            self.unit()
+
+    def test_matching_digest_alone_cannot_prove_relocation(self):
+        _, broken, _, _ = fixture(addend=0)
+        self.provider.return_value = (1, broken)
+        with patch.object(stream_units, 'CRT_SHA', sha256(broken.data).hexdigest()):
+            result = self.unit().measure()
+        self.assertEqual((result['unit_state'], result['state'], result['facts']), ('unusable', 'unverified', []))
+        self.assertIn('runtime evidence', result['diagnostics'])

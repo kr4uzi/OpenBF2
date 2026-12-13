@@ -382,6 +382,14 @@ are checked byte for byte. Neither a successful command exit nor `answer.md`
 can establish a match. The [loop guide](loop.md) describes ranking, escalation,
 regression checks and publication.
 
+For the two [Linux ia32 stream units](stream-units.md), a library mapping
+at file record `33:34` requests independent startup evidence. The source
+and library must use the selected options. The engine checks the kit path,
+file record and object digest, then verifies the linked data and destructor
+list with the unit judge. The runtime identity is part of the comparison
+and the retained facts, so removing the mapping loses a verified fact.
+With no mapping the startup references receive the ordinary unaided check.
+
 An ordinary job with no measured task is refused. An injected text callback
 such as `compare(function, candidate_path) -> verdict_text` exercises only
 the disposable trial protocol. A trial with no comparator reports `unverified`.

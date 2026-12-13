@@ -21,15 +21,20 @@ INIT = '_Z41__static_initialization_and_destruction_0ii'
 HANDLE = '__dso_handle'
 
 
+def runtime_input(config):
+    expect = tomllib.loads((config.root/'toolchains'/KIT/'expect.toml').read_text())
+    piece = unique([p for s in expect['original'] if s['name'] == PROGRAM
+                    for p in s['pieces'] if p.endswith('/crtbegin.o')], 'crtbegin.o')
+    return '/'+piece
+
+
 def runtime_object(config, image):
     """Select crtbegin.o by the kit's original program list and the linked list head."""
     start = unique([s for s in image.symtab if s.name == '__DTOR_LIST__'], 'destructor list')
     if start.file != 'crtstuff.c' or not start.scope:
         raise ValueError('unexpected runtime file record')
-    expect = tomllib.loads((config.root/'toolchains'/KIT/'expect.toml').read_text())
-    piece = unique([p for s in expect['original'] if s['name'] == PROGRAM
-                    for p in s['pieces'] if p.endswith('/crtbegin.o')], 'crtbegin.o')
-    command = ['busybox', 'cp', '/'+piece, '/work/unit.o']
+    piece = runtime_input(config)
+    command = ['busybox', 'cp', piece, '/work/unit.o']
     with calibration.workspace(config) as work:
         if remote.enabled(config):
             proc = remote.run(config, KIT, command, work=work)

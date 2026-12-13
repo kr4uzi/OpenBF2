@@ -14,6 +14,38 @@ from .source import MASK, masked
 from .util import atomic_json, file_hash
 
 
+_RUNTIME_UNIT = '33:34'
+
+
+def _runtime(config, original, profile, unit, desc):
+    """Only the two measured stream units can request this linked provider."""
+    row = desc['units'].get(_RUNTIME_UNIT)
+    if not row or row['kind'] != 'library':
+        return None
+    from . import stream_units
+    if profile['program'] != stream_units.PROGRAM or unit not in stream_units.TARGETS:
+        return None
+
+    def spec(record):
+        name = record.get('option_set', desc['defaults'].get(build.language(record['name'])))
+        return desc['option_sets'].get(name, {})
+
+    kit = stream_units.KIT
+    try:
+        if (row['name'] != 'crtstuff.c' or row['source'] or row.get('member')
+                or row.get('input') != stream_units.runtime_input(config) or spec(row) != profile['spec']
+                or profile['kit'] != kit or spec(desc['units'][unit]) != profile['spec']):
+            raise ReconError('inconsistent stream runtime or profile mapping')
+        index, obj = stream_units.runtime_object(config, original)
+        record = original.file_record(index)
+        if (build.record_key(record) != _RUNTIME_UNIT or record.name != row['name']
+                or sha256(obj.data).hexdigest() != stream_units.CRT_SHA):
+            raise ReconError('unexpected stream runtime record or digest')
+    except (OSError, ValueError, KeyError) as error:
+        raise ReconError('stream runtime unavailable: '+str(error)) from error
+    return index, obj
+
+
 class CompileError(ReconError):
     """The submitted translation unit failed to compile."""
 
@@ -106,6 +138,9 @@ class Unit:
                              profile=self.profile['fingerprint'], source=self.source,
                              description=self.description_hash, judge=build.judge_hash(),
                              assessment=file_hash(assessment.__file__), comparison=file_hash(__file__))
+        self.runtime = _runtime(config, self.original, self.profile, self.unit, desc)
+        if self.runtime:
+            self.identity['runtime'] = dict(unit=_RUNTIME_UNIT, object_sha256=sha256(self.runtime[1].data).hexdigest())
 
     def select(self):
         return profiles.select(self.config, self.config.path(self.task['profile']),
@@ -222,7 +257,8 @@ class Unit:
             obj = ELF.read(row['object'])
             if sha256(obj.data).hexdigest() != row['sha256']:
                 raise ReconError('changed comparison object')
-            result = assessment.assess(self.original, obj, self.unit, self.task['symbol'], self.target.name)
+            result = assessment.assess(self.original, obj, self.unit, self.task['symbol'], self.target.name,
+                                       runtime=self.runtime)
             result.update(dependencies=row['dependencies'], object_sha256=row['sha256'],
                           source_sha256=file_hash(tree/self.source))
             return result
