@@ -147,9 +147,9 @@ def main(argv=None):
                 with run_lock(config.root):
                     return toolchains.prove(config, args.name)
         elif args.command == 'flagsearch':
-            from . import calibration
+            from . import profiles
             with command_signals(), run_lock(config.root):
-                result = calibration.flagsearch(config, config.path(args.profile), args.limit)
+                result = profiles.flagsearch(config, config.path(args.profile), args.limit)
             print(dumps(result), end='')
             return 2 if result['status'] == 'blocked' else 0
         elif args.command == 'matchcheck':

@@ -91,9 +91,11 @@ def freeze(label, sources, units):
 
 def main():
     anchors = ['33:'+str(index) for _, probes in game.reference.UNITS.values() for index, _, _ in probes]
-    plan = dict(version=2, anchors=anchors, discovery=freeze('discovery', *discovery()),
+    plan = dict(version=2, anchors=anchors, worker_includes=['src', 'include'],
+                discovery=freeze('discovery', *discovery()),
                 holdout=freeze('holdout', *dice_holdout.prepare()))
-    game.publish('cache/dice.json', dumps(plan).encode())
+    if plan != json.loads((game.ROOT/'targets/bf2-linux-ia32/dice.json').read_bytes()):
+        raise ValueError('prepared inputs differ from the registered study')
 
 
 if __name__ == '__main__':

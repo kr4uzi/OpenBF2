@@ -8,7 +8,7 @@ from types import SimpleNamespace
 
 from match import ELF
 
-from . import assessment, build, calibration, disasm, packets
+from . import assessment, build, disasm, packets, profiles
 from .config import ReconError
 from .source import MASK, masked
 from .util import atomic_json, file_hash
@@ -108,7 +108,7 @@ class Unit:
                              assessment=file_hash(assessment.__file__), comparison=file_hash(__file__))
 
     def select(self):
-        return calibration.select(self.config, self.config.path(self.task['profile']),
+        return profiles.select(self.config, self.config.path(self.task['profile']),
                                   self.task['experiment'], self.unit, pilot=self.pilot)
 
     def check_inputs(self):

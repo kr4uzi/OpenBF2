@@ -1,0 +1,29 @@
+{
+  "anchors": [
+    "33:25511",
+    "33:23148",
+    "33:15235",
+    "33:60004",
+    "33:58978",
+    "33:67191",
+    "33:32612",
+    "33:26380",
+    "33:45429",
+    "33:18117",
+    "33:43097",
+    "33:64673"
+  ],
+  "discovery": {
+    "path": "cache/dice-discovery.json",
+    "sha256": "5164ab3de72d777f3aa61ae507f5d88f77ab4317ba60e4b7b865abeceb713e93"
+  },
+  "holdout": {
+    "path": "cache/dice-holdout.json",
+    "sha256": "6b29139db405fe8bea61e95379aa337f832d88d011620de74b4e043146860ee1"
+  },
+  "version": 2,
+  "worker_includes": [
+    "src",
+    "include"
+  ]
+}
