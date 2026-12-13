@@ -48,7 +48,9 @@ def parser():
     progress.commands(commands.add_parser('progress', help='render or verify the public matching dashboard'))
     retail = commands.add_parser('retail', help='infer provisional Windows method ranges from linked originals')
     retail.add_argument('program', choices=['bf2-w32ded'])
-    retail.add_argument('--check-hints', action='store_true', help='compare previous hints only after discovery')
+    study = retail.add_mutually_exclusive_group()
+    study.add_argument('--check-hints', action='store_true', help='compare previous hints only after discovery')
+    study.add_argument('--event-holdout', action='store_true', help='evaluate virtual slots on eight unseen classes')
     from . import seed
     seed.commands(commands.add_parser('seed', help='compare indexed bodies using isolated reference header trials'))
     from . import types
@@ -168,7 +170,11 @@ def main(argv=None):
         elif args.command == 'retail':
             from . import retail
             with command_signals(), run_lock(config.root):
-                result = retail.run(config, check_hints=args.check_hints)
+                if args.event_holdout:
+                    from . import retail_holdout
+                    result = retail_holdout.run(config)
+                else:
+                    result = retail.run(config, check_hints=args.check_hints)
             print(dumps(result), end='')
             return int(result['status'] != 'provisional')
         elif args.command == 'seed':

@@ -133,3 +133,10 @@ declarations remain in the report. The ten unverified rows include the
 four without a score. Three short bodies agree in full across 11 bytes.
 No exact Windows match, calibration result, unit completion or production
 coverage follows from this evidence.
+
+## Evaluation on other classes
+
+The [event evaluation](retail-events.md) uses the vote registration as
+its sole development sample. It tests projected virtual slots against
+withheld event IDs and calls in eight additional classes. Its output
+stays separate from the three-class range file.
