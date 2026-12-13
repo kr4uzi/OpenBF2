@@ -30,8 +30,19 @@ class Judge:
                 if sym.size:
                     boundaries[sym.section].add(sym.value+sym.size)
         self.boundaries = {section: sorted(values) for section, values in boundaries.items()}
-        self.file_records = Counter(s.name for s in program.symtab if s.kind == 4)
         self.candidate_files = Counter(s.name for s in candidate.symtab if s.kind == 4)
+        self.scopes = {}
+        self.scope_locals = {}
+        self.candidate_locals = {}
+        self.selected_scopes = {}
+        for s in program.symtab:
+            if s.kind == 4:
+                self.scopes.setdefault(s.name, []).append(s.scope)
+            if s.binding == 0 and s.section and s.name and s.kind in (0, 1, 2):
+                self.scope_locals.setdefault(s.scope, set()).add((s.name, s.kind))
+        for s in candidate.symtab:
+            if s.binding == 0 and s.section and s.name and s.kind in (0, 1, 2):
+                self.candidate_locals.setdefault(s.file, set()).add((s.name, s.kind))
         self.by_name = {}
         for s in program.symtab:
             if s.name and s.section:
@@ -53,13 +64,23 @@ class Judge:
         matches = self.by_name.get(sym.name, [])
         if sym.binding == 0 and sym.section:
             file = sym.file
-            if not file or self.file_records[file] != 1 or self.candidate_files[file] != 1:
+            scope = self.program_scope(file)
+            if scope is None:
                 return None
-            matches = [s for s in matches if s.binding == 0 and s.file == file]
+            matches = [s for s in matches if s.binding == 0 and s.scope == scope]
         else:
             matches = [s for s in matches if s.binding in (1, 2)]
         addresses = {s.value for s in matches}
         return addresses if len(addresses) <= 1 else None
+
+    def program_scope(self, file):
+        if file not in self.selected_scopes:
+            scopes = self.scopes.get(file, []) if file and self.candidate_files[file] == 1 else []
+            if len(scopes) > 1:
+                required = self.candidate_locals.get(file, set())
+                scopes = [scope for scope in scopes if required <= self.scope_locals.get(scope, set())]
+            self.selected_scopes[file] = scopes[0] if len(scopes) == 1 else None
+        return self.selected_scopes[file]
 
     def covering(self, section, offset):
         symbols = [s for s in self.candidate.symtab if s.section == section and
@@ -68,7 +89,8 @@ class Judge:
                    s.value == offset and not s.size]
         # A final one-past pointer still identifies its object. Prefer an object
         # actually containing the target when another starts at this address.
-        return covered or [s for s in symbols if s.size and s.value+s.size == offset]
+        return covered or ([s for s in symbols if s.size and s.value+s.size == offset]
+                           if offset == self.candidate.section(section).size else [])
 
     def compare(self, name):
         result = dict(name=name, state='unusable', original_size=None, candidate_size=None,
@@ -82,7 +104,12 @@ class Judge:
             self.candidate_file = candidate.file or (files[0] if len(files) == 1 else '')
             if candidate.binding == 0 and self.candidate_files[self.candidate_file] != 1:
                 raise Unusable('local function requires a unique candidate file record')
-            original = self.program.function(name, file=self.candidate_file, binding=candidate.binding)
+            scope = None
+            if candidate.binding == 0:
+                scope = self.program_scope(self.candidate_file)
+                if scope is None:
+                    raise Unusable('function name requires a unique candidate file record scope in program')
+            original = self.program.function(name, file=self.candidate_file, binding=candidate.binding, scope=scope)
             result['original_size'] = original.size
             self.candidate_function = candidate
             result['candidate_size'] = candidate.size
@@ -206,7 +233,7 @@ class Judge:
     def extent(self, section, offset):
         c = self.candidate
         s = c.section(section)
-        if not 0 <= offset < s.size:
+        if not 0 <= offset <= s.size:
             raise Unusable('anonymous data target outside section')
         covering = self.covering(section, offset)
         if covering:
@@ -223,9 +250,9 @@ class Judge:
                 if end < 0:
                     raise Unusable('unterminated mergeable string')
                 return end+1, False
-            if offset % s.entry:
-                raise Unusable('unaligned mergeable constant target')
             return s.entry, False
+        if offset == s.size:
+            raise Unusable('anonymous data target outside section')
         boundaries = self.boundaries.get(section, [])
         index = bisect_right(boundaries, offset)
         end = min(s.size, boundaries[index]) if index < len(boundaries) else s.size
@@ -234,10 +261,18 @@ class Judge:
     def data(self, section, offset, address, trail, depth):
         if depth > MAX_DEPTH:
             return 'unresolved', 'data recursion depth exceeds bound'
+        s = self.candidate.section(section)
+        if s.flags & 16 and not s.flags & 32:
+            if not 0 <= offset < s.size:
+                raise Unusable('anonymous data target outside section')
+            interior = offset % s.entry
+            if address % s.entry != interior:
+                return 'different', 'original constant entry offset differs'
+            offset -= interior
+            address -= interior
         key = (section, offset)
         if key in trail:
             return 'unresolved', 'cyclic data relocation'
-        s = self.candidate.section(section)
         function = self.candidate_function
         if section == function.section and function.value <= offset < function.value+function.size:
             expected = self.function_symbol.value+offset-function.value
@@ -259,12 +294,12 @@ class Judge:
                 self.result['data_ranges'].append(dict(section=s.name, offset=offset,
                     size=0 if offset == s.size else s.size-offset, alignment=s.alignment, uninitialised=True))
                 return 'unresolved', 'uninitialised data: unverified until match unit exists'
-            if all(sym.size and offset == sym.value+sym.size for sym in covering):
-                return 'equal', ''
             if s.flags & 4:
                 return 'equal', ''
         elif s.flags & 4:
             return 'unresolved', 'anonymous code target has no established identity'
+        elif s.flags & 1:
+            return 'unresolved', 'anonymous writable data target has no established identity'
         size, inferred = self.extent(section, offset)
         range_record = dict(section=s.name, offset=offset, size=size,
             alignment=s.alignment, inferred=inferred, uninitialised=s.kind == 8, relocation_fields=[])
@@ -284,6 +319,8 @@ class Judge:
                 return 'unresolved', 'uninitialised data: unverified until match unit exists'
             if self.program.section(oi).flags & 4:
                 return 'unresolved', 'anonymous original code target has no established identity'
+            if not covering and self.program.section(oi).flags & 1:
+                return 'unresolved', 'anonymous original writable data target has no established identity'
             old = self.program.bytes(oi, oo, size)
         except Unusable:
             return 'different', 'original data range outside file-backed section'

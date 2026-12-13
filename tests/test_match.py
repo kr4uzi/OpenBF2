@@ -275,8 +275,8 @@ class MatchTests(unittest.TestCase):
         code_section = e.section(1)
         struct.pack_into('<I', b, code_section.offset+1, 1)
         r, code = compare(ELF(p), ELF(bytes(b)), name='f')
-        self.assertEqual((code, r[0]['state']), (2, 'unusable'))
-        self.assertIn('unaligned', r[0]['reason'])
+        self.assertEqual((code, r[0]['state']), (1, 'different'))
+        self.assertIn('entry offset', r[0]['differing_relocations'][0]['reason'])
 
     def test_elf_and_symbol_count_and_name_bounds(self):
         from unittest.mock import patch
@@ -359,6 +359,107 @@ class MatchTests(unittest.TestCase):
             o.relocation(1, [(1, target, 1)])
             rows, code = compare(ELF(p.build()), ELF(o.build()), name='f')
             self.assertEqual((rows[0]['state'], code), ('different', 1) if wrong else ('exact', 0))
+
+    def trailing_data_pair(self, *, flags=2, data=b'hello\0', original=None, relocated=False, named=True):
+        p, o = Writer(2), Writer(1)
+        p.section('.text', b'\xa1'+u32(0x4004)+b'\xc3', flags=6, address=0x1000)
+        o.section('.text', b'\xa1'+u32(4)+b'\xc3', flags=6)
+        p.symbol('f', 0x1000, 6); o.symbol('f', 0, 6)
+        name = '.data' if flags & 1 else '.rodata'
+        pd = p.section(name, u32(1)+(data if original is None else original), flags=flags, address=0x4000)
+        od = o.section(name, u32(1)+data, flags=flags)
+        if named:
+            p.symbol('last', 0x4000, 4, kind=1, section=pd)
+            o.symbol('last', 0, 4, kind=1, section=od)
+        target = o.symbol('', kind=3, binding=0, section=od)
+        o.relocation(1, [(1, target, 1)])
+        if relocated:
+            p.symbol('callee', 0x1000, 6)
+            callee = o.symbol('callee', section=0)
+            o.relocation(od, [(4, callee, 1)])
+        return p.build(), o.build()
+
+    def test_data_after_sized_object_is_read(self):
+        for data, original in ((b'hello\0', b'jello\0'), (u32(7)+u32(8), u32(99)+u32(98))):
+            for changed in (False, True):
+                with self.subTest(data=data, changed=changed):
+                    p, o = self.trailing_data_pair(data=data, original=original if changed else data)
+                    rows, code = compare(ELF(p), ELF(o), name='f')
+                    self.assertEqual((rows[0]['state'], code), ('different', 1) if changed else ('exact', 0))
+                    self.assertEqual(rows[0]['data_ranges'][0]['size'], len(data))
+
+    def test_data_after_sized_object_checks_relocated_fields(self):
+        for wrong in (False, True):
+            p, o = self.trailing_data_pair(data=u32(0), original=u32(0x1001 if wrong else 0x1000), relocated=True)
+            rows, code = compare(ELF(p), ELF(o), name='f')
+            self.assertEqual((rows[0]['state'], code), ('different', 1) if wrong else ('exact', 0))
+            self.assertEqual(len(rows[0]['data_ranges'][0]['relocation_fields']), 1)
+
+    def test_uncovered_writable_data_has_no_content_identity(self):
+        for after_object in (False, True):
+            for changed in (False, True):
+                p, o = self.trailing_data_pair(flags=3, original=b'jello\0' if changed else b'hello\0', named=after_object)
+                rows, code = compare(ELF(p), ELF(o), name='f')
+                self.assertEqual((rows[0]['state'], code), ('unverified', 1))
+                self.assertIn('writable', rows[0]['differing_relocations'][0]['reason'])
+
+    def test_original_uncovered_writable_data_has_no_content_identity(self):
+        p, o = self.trailing_data_pair()
+        e = ELF(p); b = bytearray(p)
+        shoff = struct.unpack_from('<I', p, 32)[0]
+        idx = next(i for i, s in enumerate(e.sections) if s.name == '.rodata')
+        struct.pack_into('<I', b, shoff+idx*40+8, 3)
+        rows, code = compare(ELF(bytes(b)), ELF(o), name='f')
+        self.assertEqual((rows[0]['state'], code), ('unverified', 1))
+        self.assertIn('writable', rows[0]['differing_relocations'][0]['reason'])
+
+    def test_interior_constant_reference_compares_whole_entry(self):
+        for offset in (4, 12):
+            for changed in (False, True):
+                p, o = Writer(2), Writer(1)
+                p.section('.text', b'\xa1'+u32(0x4000+offset)+b'\xc3', flags=6, address=0x1000)
+                o.section('.text', b'\xa1'+u32(offset)+b'\xc3', flags=6)
+                p.symbol('f', 0x1000, 6); o.symbol('f', 0, 6)
+                data = u32(1)+u32(2)+u32(3)+u32(4)
+                original = bytearray(data)
+                if changed: original[offset-4] ^= 1
+                p.section('.rodata', bytes(original), address=0x4000, align=8)
+                od = o.section('.rodata.cst8', data, flags=18, entry=8, align=8)
+                target = o.symbol('', kind=3, binding=0, section=od)
+                o.relocation(1, [(1, target, 1)])
+                rows, code = compare(ELF(p.build()), ELF(o.build()), name='f')
+                self.assertEqual((rows[0]['state'], code), ('different', 1) if changed else ('exact', 0))
+                self.assertEqual((rows[0]['data_ranges'][0]['offset'], rows[0]['data_ranges'][0]['size']), (offset-4, 8))
+
+    def test_repeated_file_scope_requires_all_candidate_locals_and_types(self):
+        for selected in (0, 1):
+            for mode in ('unique', 'function', 'ambiguous', 'missing', 'missing_function', 'wrong_type', 'wrong_target'):
+                with self.subTest(selected=selected, mode=mode):
+                    p, o = Writer(2), Writer(1)
+                    address = 0x4000+4*(1-selected if mode == 'wrong_target' else selected)
+                    p.section('.text', b'\xa1'+u32(address)+b'\xc3'+b'\xc3'*2, flags=6, address=0x1000)
+                    o.section('.text', b'\xa1'+u32(0)+b'\xc3\xc3', flags=6)
+                    pd = p.section('.data', u32(1)*2, flags=3, address=0x4000)
+                    od = o.section('.data', u32(1), flags=3)
+                    for i in range(2):
+                        p.symbol('unit.cpp', kind=4, binding=0, section=0xfff1)
+                        p.symbol('f', 0x1000, 6, binding=0)
+                        if not (mode == 'function' and i != selected or mode == 'missing_function' and i == selected):
+                            p.symbol('helper', 0x1006+i, 1, binding=0)
+                        p.symbol('x', 0x4000+4*i, 4, binding=0, kind=1, section=pd)
+                        if mode != 'missing' and (i == selected or mode in ('ambiguous', 'function')):
+                            p.symbol('marker', 0x1006+i if mode == 'wrong_type' else 0x4000+4*i,
+                                     1 if mode == 'wrong_type' else 4, binding=0,
+                                     kind=2 if mode == 'wrong_type' else 1, section=1 if mode == 'wrong_type' else pd)
+                    o.symbol('unit.cpp', kind=4, binding=0, section=0xfff1)
+                    o.symbol('f', 0, 6, binding=0)
+                    o.symbol('helper', 6, 1, binding=0)
+                    x = o.symbol('x', 0, 4, binding=0, kind=1, section=od)
+                    o.symbol('marker', 0, 4, binding=0, kind=1, section=od)
+                    o.relocation(1, [(1, x, 1)])
+                    rows, code = compare(ELF(p.build()), ELF(o.build()), name='f')
+                    expected = ('exact', 0) if mode in ('unique', 'function') else ('different', 1) if mode == 'wrong_target' else ('unusable', 2)
+                    self.assertEqual((rows[0]['state'], code), expected)
 
     def test_symbol_binding_and_file_scope_must_fit(self):
         for candidate_binding in (0, 1, 2):

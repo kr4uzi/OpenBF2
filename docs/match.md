@@ -30,11 +30,12 @@ aggregate name pool. Every table, field and compared range is checked before use
 
 A function needs a nonzero symbol size and a file-backed code section. Repeated
 function names are selected using the candidate's `STT_FILE` record
-against the program's file records. The program must contain that file record
-exactly once, and the selected scope must have one section/address/size tuple.
-Missing scope, repeated file names and remaining ambiguity are `unusable` with
-a reason; no entry is silently chosen. Distinct symbol aliases are allowed. No
-function extent is inferred. Sizes must agree and every byte
+against the program's file records. Repeated file names are distinguished only
+when exactly one scope contains every named local function and object defined
+by the candidate, with matching symbol types. The selected scope must have one
+section/address/size tuple for the function. Missing scope and remaining ambiguity
+are `unusable` with a reason; no entry is silently chosen. Distinct symbol aliases
+are allowed. No function extent is inferred. Sizes must agree and every byte
 outside a relocation field must agree. Supported fields are four-byte
 `R_386_32` and `R_386_PC32` REL relocations; partial or overlapping fields are
 unusable. Arithmetic is modulo 2^32. The original field plus its place for
@@ -44,10 +45,10 @@ A changed callee therefore fails even when all plain instruction bytes agree.
 Named function and object targets must have the same symbol name and compatible
 binding in the program. Undefined or global/weak candidate symbols resolve only
 to global or weak program symbols. A defined local candidate symbol resolves
-only to a local program symbol in its own file scope, with a unique file record
-in each input. A global function cannot supply file ownership for a local
-reference. Missing or ambiguous scope prevents exactness even when a name has
-only one address. Undefined global/weak symbols can resolve to the program's
+only to a local program symbol in its own file scope, with a unique candidate
+file record and a uniquely selected program scope. A global function cannot supply
+file ownership for a local reference. Missing or ambiguous scope prevents exactness
+even when a name has only one address. Undefined global/weak symbols can resolve to the program's
 PLT: `.rel.plt` and `.dynsym` name classic SysV i386 16-byte PLT slots (after the
 resolver slot). Other PLT layouts are refused.
 
@@ -58,13 +59,16 @@ Section-symbol targets establish identity before comparing content:
 - A covering candidate symbol is resolved by name and binding in its file scope.
   The original target must equal the resolved symbol address plus the candidate
   offset into that symbol. Equal bytes at another address cannot replace this
-  check. A pointer one past the last sized object is checked by that same identity
-  and offset, including when it equals the end of the section.
+  check. A pointer one past the last sized object uses that identity and offset
+  only at the section end; data following the object must be compared.
 - An anonymous code target without either identity is `unverified`, even if bytes
   at another address agree. Code is never identified by content.
-- Only uncovered non-code targets are identified by content. Mergeable byte
+- Only unnamed constants in read-only, non-code sections are identified by content.
+  Uncovered writable targets are `unverified`. Mergeable byte
   strings compare through the terminating NUL; other mergeable constants compare
-  one aligned entity. A covering sized data symbol fixes the range end regardless
+  one whole entry, starting at the entry boundary on both sides even for an
+  interior reference. Both references must have the same offset within the entry.
+  A covering sized data symbol fixes the range end regardless
   of interior symbols or references from any other function. Otherwise the next
   symbol boundary or section end bounds the remaining anonymous data, marked
   `inferred`. Relocation targets never shorten a range. An unsized covering object
@@ -88,8 +92,8 @@ range. Anonymous content checks do not establish whole-unit layout, order or
 ownership.
 
 `unverified` means that no concrete difference was found but some target or data
-could not be established: missing/ambiguous local scope, anonymous code identity,
-cyclic or overly deep data references, and uninitialised/COMMON data remain in
+could not be established: missing/ambiguous local scope, anonymous code or writable
+data identity, cyclic or overly deep data references, and uninitialised/COMMON data remain in
 this category. Such fields are reported as `unresolved`. A proven byte or target
 difference still yields `different` when another field is unresolved. Ambiguous
 function selection and unknown object extents are `unusable`, never `exact`.

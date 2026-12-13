@@ -37,6 +37,7 @@ class Symbol:
     table: int
     index: int
     file: str = ''
+    scope: tuple[int, int] | None = None
 
 
 @dataclass
@@ -115,7 +116,7 @@ class ELF:
             if st.kind != 3:
                 raise Unusable('ELF: symbol names require string table')
             strings = self.take(st.offset, st.size)
-            table, file = [], ''
+            table, file, scope = [], '', None
             for n in range(s.size//16):
                 name, value, size, info, other, sec = self.unpack('IIIBBH', s.offset+n*16)
                 if sec == 0xffff or sec < 0xff00 and sec >= count:
@@ -125,9 +126,11 @@ class ELF:
                 name = self.string(strings, name)
                 if info & 15 == 4:
                     file = name
+                    scope = (ti, n)
                 if info >> 4:
                     file = ''
-                sym = Symbol(name, value, size, info >> 4, info & 15, sec, ti, n, file)
+                    scope = None
+                sym = Symbol(name, value, size, info >> 4, info & 15, sec, ti, n, file, scope)
                 table.append(sym)
             if s.info > len(table):
                 raise Unusable('ELF: symbol local count outside table')
@@ -215,7 +218,7 @@ class ELF:
             raise Unusable('ELF: target address has no unique allocated section')
         return found[0]
 
-    def function(self, name, *, file=None, binding=None):
+    def function(self, name, *, file=None, binding=None, scope=None):
         found = self.functions.get(name, [])
         if not found:
             raise Unusable('function missing from .symtab')
@@ -223,7 +226,11 @@ class ELF:
             found = [s for s in found if (s.binding == 0 if binding == 0 else s.binding in (1, 2))]
             if not found:
                 raise Unusable('function symbol binding does not fit candidate')
-        if len(found) > 1 or binding == 0 and self.kind != 1:
+        if scope is not None:
+            found = [s for s in found if s.scope == scope]
+            if not found:
+                raise Unusable('function missing from candidate file scope')
+        elif len(found) > 1 or binding == 0 and self.kind != 1:
             records = [s for s in self.symtab if s.kind == 4 and s.name == file]
             if not file or len(records) != 1:
                 raise Unusable('function name requires a unique candidate file record in program')

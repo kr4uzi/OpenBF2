@@ -3,6 +3,7 @@ import copy
 import csv
 import json
 import os
+import resource
 from pathlib import Path
 import signal
 import subprocess
@@ -603,3 +604,29 @@ while not (p/'result.txt').exists(): time.sleep(.01)
         finally:
             sys.setrecursionlimit(old_limit)
         self.assertEqual(list((folder/'work/tmp').iterdir()), [])
+
+    def test_deep_temporary_cleanup_with_low_descriptor_limit(self):
+        c = self.fixture('pass\n')
+        folder = w.create_job(c, 'small', ['f'])
+        tmp = folder/'work/tmp'
+        outside = self.root/'outside'; outside.mkdir()
+        (outside/'keep').write_text('preserved')
+        old_limit = resource.getrlimit(resource.RLIMIT_NOFILE)
+        try:
+            resource.setrlimit(resource.RLIMIT_NOFILE, (min(256, old_limit[0]), old_limit[1]))
+            for _ in range(2):
+                path = tmp
+                for _ in range(300):
+                    path /= 'd'
+                    path.mkdir()
+                (path/'leaf').touch()
+                (path/'link').symlink_to(outside, target_is_directory=True)
+                with self.assertRaisesRegex(ReconError, 'temporary depth limit'):
+                    w.inspect_job(folder, self.metadata(folder), 3)
+                w.empty_tmp(folder)
+                self.assertEqual(list(tmp.iterdir()), [])
+        finally:
+            resource.setrlimit(resource.RLIMIT_NOFILE, old_limit)
+            # Also remove the deep fixture if the regression fails on an older runtime.
+            w.empty_tmp(folder)
+        self.assertEqual((outside/'keep').read_text(), 'preserved')

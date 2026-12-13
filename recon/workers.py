@@ -843,7 +843,7 @@ def validate_run(config, tier, model, folder):
 
 
 def empty_tmp(folder):
-    # Descriptor-relative postorder removal, with no Python recursion or link following.
+    # Reopen each path without following links; descriptors stay bounded with depth.
     with job_directory(folder, folder/'work') as directory:
         try:
             info = os.stat('tmp', dir_fd=directory, follow_symlinks=False)
@@ -851,26 +851,20 @@ def empty_tmp(folder):
             info = None
         if info is not None:
             if stat.S_ISDIR(info.st_mode):
-                root = os.open('tmp', os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=directory)
-                stack = [(root, os.scandir(root), directory, 'tmp')]
-                try:
-                    while stack:
-                        fd, scan, parent, name = stack[-1]
-                        entry = next(scan, None)
-                        if entry is None:
-                            scan.close()
-                            os.close(fd)
-                            stack.pop()
-                            os.rmdir(name, dir_fd=parent)
-                        elif entry.is_dir(follow_symlinks=False):
-                            child = os.open(entry.name, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=fd)
-                            stack.append((child, os.scandir(child), fd, entry.name))
-                        else:
+                path = folder/'work/tmp'
+                while path != folder/'work':
+                    with job_directory(folder, path) as fd:
+                        with os.scandir(fd) as scan:
+                            entry = next(scan, None)
+                            child = entry.name if entry and entry.is_dir(follow_symlinks=False) else None
+                        if entry is not None and child is None:
                             os.unlink(entry.name, dir_fd=fd)
-                finally:
-                    for fd, scan, _, _ in reversed(stack):
-                        scan.close()
-                        os.close(fd)
+                    if child is not None:
+                        path /= child
+                    elif entry is None:
+                        with job_directory(folder, path.parent) as parent:
+                            os.rmdir(path.name, dir_fd=parent)
+                        path = path.parent
             else:
                 os.unlink('tmp', dir_fd=directory)
         os.mkdir('tmp', dir_fd=directory)
