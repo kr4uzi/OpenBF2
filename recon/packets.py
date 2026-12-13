@@ -2,6 +2,7 @@
 import json
 from contextlib import closing
 from pathlib import Path
+import re
 import sqlite3
 
 from . import disasm
@@ -13,6 +14,59 @@ RULES = ('Return one C++98 or C89 function body. Header changes are requests, ne
          'Platform or dedicated-server conditionals require an original behavioural or call difference.\n'
          'Write a candidate, run the supplied compare command, read the differences, repeat within the attempt limit.\n'
          'Return the best body and its measured percentage. Only the match tests decide exactness.\n')
+
+
+def plain(text):
+    """Prevent program text from introducing headings or fenced sections."""
+    return '\n'.join('Text: '+line if re.match(r'^\s*(?:#|`{3}|~{3})', line) else line
+                     for line in text.split('\n'))
+
+
+def fenced(text, language=''):
+    fence = '`'*max(3, 1+max((len(m[0]) for m in re.finditer(r'`+', text)), default=0))
+    return fence+language+'\n'+text.rstrip('\n')+'\n'+fence+'\n'
+
+
+def shortened_text(text, keep):
+    # Only whole lines survive. Count actual fence lines, never inline backticks.
+    prefix = text.encode('utf-8')[:keep].decode('utf-8', errors='ignore')
+    prefix = prefix.rsplit('\n', 1)[0]+'\n' if '\n' in prefix else ''
+    opened = None
+    for line in prefix.split('\n'):
+        match = re.fullmatch(r'(`{3,})([^`]*)', line)
+        if match:
+            if opened is None:
+                opened = match[1]
+            elif not match[2] and len(match[1]) >= len(opened):
+                opened = None
+    if opened:
+        prefix += opened+'\n'
+    return prefix+'[section shortened]\n'
+
+
+def constant_lines(listing):
+    lines, seen = [], set()
+    for ref in listing['references']:
+        key = (ref['kind'], ref['value'])
+        if key in seen and ref['kind'] != 'constant':
+            continue
+        seen.add(key)
+        label = disasm.escaped(ref['label'])+ref.get('relative', '')
+        if ref['kind'] == 'string':
+            lines.append('inferred string: '+label)
+        elif ref['kind'] == 'constant':
+            lines.append('inferred constant '+label+':')
+            if not ref['values']:
+                lines.append('  available bytes: '+ref['hex']+' (fewer than 4 bytes remain)')
+            for value in ref['values']:
+                line = f'  {value["size"]} bytes: '+value['hex']
+                for kind in ('float', 'double', 'integer', 'unsigned_integer'):
+                    if kind in value:
+                        line += '; '+kind.replace('_', ' ')+': '+str(value[kind])
+                lines.append(line)
+        elif 'hex' in ref:
+            lines.append('inferred read-only object '+label+': '+ref['hex'])
+    return '\n'.join(lines)+'\n' if lines else ''
 
 
 class Source:
@@ -48,7 +102,7 @@ class Source:
                     parts.append('Source excerpt unavailable: reference file byte bound.\n')
                 else:
                     lines = path.read_text(encoding='utf-8', errors='replace').splitlines()
-                    parts.append('```cpp\n'+'\n'.join(lines[start-1:end])+'\n```\n')
+                    parts.append('\n'.join(lines[start-1:end])+'\n')
         return ''.join(parts)
 
     def packet(self, value):
@@ -64,34 +118,31 @@ def render(config, function, hint=''):
     listing = function['listing']
     size = function['size']
     prototype = function['prototype']
-    parts = [('Prototype', prototype+'\nMangled name: '+function['name']+'\n')]
+    parts = [('Prototype', plain(prototype+'\nMangled name: '+function['name'])+'\n')]
+    constants = constant_lines(listing)
     if size <= 16:
-        parts += [('Bytes', function['body']+'\n'), ('Listing', '```asm\n'+listing['text']+'```\n')]
+        parts += [('Bytes', function['body']+'\n'), ('Listing', fenced(listing['text'], 'asm'))]
+        if constants:
+            parts.append(('Referenced constants', constants))
     else:
         neighbours = function['neighbours']
-        parts += [('Unit and order', 'File record: '+(function['unit'] or 'unassigned')+
+        parts += [('Unit and order', plain('File record: '+(function['unit'] or 'unassigned')+
                    f' (table {function["unit_table"]}, index {function["unit_index"]}; basis {function["unit_basis"] or "unknown"})\n'+
                    f'Symbol table order: {function["symbol_table"]}:{function["symbol_index"]}\n'+
-                   'Previous: '+neighbours['previous']+'\nNext: '+neighbours['next']+'\n'),
+                   'Previous: '+neighbours['previous']+'\nNext: '+neighbours['next'])+'\n'),
                   ('Difficulty', json.dumps(listing['metrics'], sort_keys=True)+'\n'),
-                  ('Listing', '```asm\n'+listing['text']+'```\n')]
-        constants = []
-        for ref in listing['references']:
-            if ref['kind'] == 'string':
-                constants.append('inferred string: '+ref['label'])
-            elif 'hex' in ref:
-                constants.append('inferred read-only object '+ref['label']+': '+ref['hex'])
-        parts += [('Referenced constants', '\n'.join(constants)+'\n'),
-                  ('Callees', '\n'.join(listing.get('callee_prototypes', {}).values())+'\n')]
-        if hint: parts.append(('Reference', hint))
+                  ('Listing', fenced(listing['text'], 'asm'))]
+        parts += [('Referenced constants', constants),
+                  ('Callees', plain('\n'.join(listing.get('callee_prototypes', {}).values()))+'\n')]
+        if hint: parts.append(('Reference', fenced(hint, 'cpp')))
         parts.append(('Rules', RULES))
     # The short form also makes any failed decode or canonical clone explicit.
     status = ''
     if not function['coverage']:
-        status += 'Disassembly coverage failed: '+function['failure']+'\n'
+        status += plain('Disassembly coverage failed: '+function['failure'])+'\n'
     if function['id'] != function['clone_representative']:
-        status += ('Shared byte-clone listing: '+function['clone_representative']+
-                   f'; targets are at representative origin 0x{listing["origin"]:x}.\n')
+        status += ('Shared normalized listing: '+function['clone_representative']+
+                   '; normalized text and callees are identical.\n')
     if status: parts.insert(1, ('Listing status', status))
 
     def document():
@@ -116,11 +167,9 @@ def render(config, function, hint=''):
             # Preserve a bounded prefix when useful, with an explicit marker.
             keep = max(0, len(text.encode())+remaining-32)
             if keep:
-                prefix = text.encode()[:keep].decode('utf-8', errors='ignore')
-                prefix = prefix.rsplit('\n', 1)[0]+'\n' if '\n' in prefix else prefix+'\n'
-                if prefix.count('```') % 2:
-                    prefix += '```\n'
-                parts[i] = (heading, prefix+'[section shortened]\n')
+                parts[i] = (heading, shortened_text(text, keep))
+                if len((marker+document()).encode('utf-8')) > bound:
+                    parts.pop(i)
             else:
                 parts.pop(i)
             break

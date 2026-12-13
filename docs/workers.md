@@ -405,15 +405,24 @@ The request adapter selects the filename from the protected manifest, and the
 command adapter receives the same folder. Packets are deterministic UTF-8 text.
 
 A full packet contains the demangled prototype and mangled name, file-record
-assignment and basis, neighbouring functions in original symbol-table order,
+assignment and basis, neighbouring functions by address within the same file
+record (none at its ends), the separate symbol-table position,
 size and difficulty, disassembly, inferred constants, demangled callee prototypes,
 an available reference-index excerpt labelled `hint, unverified`, and worker rules.
 Demangled signatures contain only types encoded in the symbol; missing return
 types and C parameter types remain unknown.
 The reference index must already exist in state to supply a hint; packet creation
 does not check out reference source or infer an index. Functions of at most 16
-bytes use the short prototype/bytes/listing form. Decode failures and a shared
-clone listing's representative origin remain explicit even in short packets.
+bytes use the short prototype/bytes/listing form, retaining referenced constants
+when present. Decode failures and a shared listing's representative remain
+explicit even in short packets.
+
+Program text cannot open packet sections: annotations and constant labels escape
+backticks, and prototype, callee and neighbour lines beginning with a heading or
+fence are prefixed as plain text. The renderer owns listing and reference fences;
+a reference hint uses a fence longer than every backtick run it contains.
+Shortening counts fence lines and closes any retained open fence. All files
+written for workers explicitly use UTF-8.
 
 `chat.packet_bytes` bounds one packet for either adapter. If the full packet
 exceeds it, the packet names every shortened section and says that the next tier

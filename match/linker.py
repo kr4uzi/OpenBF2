@@ -32,7 +32,8 @@ def appended_symbols(program, obj, contributions):
         return []
     definitions = {s.name for s in obj.symtab if s.section and s.kind != 4}
     locals_ = last_scope_symbols(program)
-    last_defined = max((s.index for s in locals_ if s.name in definitions), default=-1)
+    local_definitions = {s.name for s in obj.symtab if s.binding == 0 and s.section and s.kind != 4}
+    last_defined = max((s.index for s in locals_ if s.name in local_definitions), default=-1)
     return [s for s in locals_ if s.index > last_defined and s.name not in definitions and
             not any((c['start'] <= s.value < c['start']+c['size'] or
                      s.size and s.value < c['start']+c['size'] and s.value+s.size > c['start'])

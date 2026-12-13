@@ -705,6 +705,8 @@ changes a match ledger. An unchanged input, kit and analysis version reuse the
 checked index. Removing a cache database causes the next export to rebuild it
 from the cached raw output. A missing database leaves worker packets as placeholders
 until `disasm` rebuilds it; changed originals or symbol logic require another export.
+The export record hashes `difficulty.csv`; a missing or foreign table is rewritten
+from the current export instead of reused.
 
 Each function is independently checked against its symbol-stage extent: instructions
 must start at the extent start, abut without gaps or overlaps, stop at its end,
@@ -713,21 +715,31 @@ printed bytes agree. Zero-sized symbols have an empty extent, not an inferred en
 Window headers are advisory; a window starting inside an instruction never extends
 a symbol or proves coverage. `--report` prints function, exact-coverage, failure,
 instruction and shared-listing counts, inferred-reference counts by kind, and the
-first 20 failing names. The manifest retains every failure. Failures return exit 2;
+first 20 failing names. It also counts byte-identical groups split by differing
+normalized targets and lists jumps into instructions. The manifest retains every
+failure. Failures return exit 2;
 a complete decode returns 0. A cached report describes the check against the same
 original content, not a new match decision.
 
 Listings store offsets, raw bytes, mnemonic and operands. Internal branches use
-local labels. External calls and branches name functions and offsets; imported
+local labels; a target inside the extent but between instruction starts carries
+`(inside instruction)` instead of a label definition. Prediction suffixes such as
+`je,pn` and `jne,pt` remain branches. External calls and branches name functions
+and offsets; imported
 calls use the `.plt` name (including slot offsets). Import names are taken from
 the ELF PLT relocation table and raw PLT labels. Function listings are indexed
-individually, so reading one does not load the program's text. Byte clones share
-one canonical listing, chosen in the same sorted function order as work items.
-A clone packet identifies the representative and its origin: relative targets in
-that listing describe that representative and still require comparison for each
-clone. Extent checks always use each clone's own original address.
+individually, so reading one does not load the program's text. Every function is
+normalized at its own address, with its own targets and demangled callees.
+Listings share storage only when their normalized text, callee list, prototypes,
+reference contents and coverage result agree. The representative is chosen in
+the same sorted function order as work items; a sharing packet identifies it.
+Passed and failed extent checks never share a listing. The reported shared-listing
+count is the number of distinct stored listings. Byte-identical groups split by
+differing normalized text or callees are counted separately. Extent checks always
+use each function's own original address.
 
-Data-reference annotations are **inferred**. The rule is numerical equality: each
+Data-reference annotations are **inferred**. For `ET_EXEC`, the rule is numerical
+equality: each
 hexadecimal immediate or displacement is looked up at a defined named function or
 object address, or inside that symbol's nonzero extent. Exact-start symbols take
 precedence; a containing symbol is selected by size then name. The annotation is
@@ -736,8 +748,32 @@ read-only non-code data is a string candidate when a NUL appears within 4096 byt
 and all preceding UTF-8 characters are printable or ordinary text whitespace.
 The escaped literal is bounded to 256 characters, with explicit shortening text.
 Each annotation says `inferred`; a coincident integer can be a false reference.
-No linked-text relocations or unwind tables are assumed. Named read-only constants
-supply at most their first 64 bytes as hex. Mutable data does not supply constants.
+No linked-text relocations or unwind tables are assumed. A named read-only object
+supplies at most 64 bytes starting at the referenced offset, bounded by the object's
+end. Each distinct object and offset occurs once in the packet. Mutable data does
+not supply constants.
+
+An unnamed address in read-only data that is not a string receives an
+`inferred constant` annotation. Its packet entry contains 4-byte and 8-byte hex
+views when those bytes remain in the section, binary32 and binary64 decimal
+interpretations with the shortest round-trip precision, and signed and unsigned
+32-bit integer interpretations. The instruction's operand width comes first:
+`flds` uses 4 bytes, `fldl` uses 8, and `fldt` uses 10 bytes as hex only; SSE scalar
+single and double operands similarly prefer 4 and 8; packed operands prefer their
+memory width as hex. A shorter section tail shows only its available bytes.
+Constants count as data references in difficulty numbers.
+
+For `ET_DYN`, plain numerical values never infer a function, object, string or
+constant address. Only the common EBX prologue is tracked: a direct
+`call __i686.get_pc_thunk.bx` followed by `add $N,%ebx`, or `call next; pop %ebx;
+add $N,%ebx`, within the first 32 bytes. The return address plus the linked addend
+establishes the GOT base. Subsequent simple displacements off EBX resolve to
+named functions or objects, strings and constants as `@GOTOFF`. A GOT slot named
+by a dynamic global-data or jump-slot relocation resolves to that symbol as `@GOT`.
+Every such annotation remains inferred. If the pattern is absent or any later
+instruction writes EBX (including a partial register or restore), no reference
+annotations are emitted. Indexed addressing and other base registers are not
+tracked. This is a bounded inference rule, not general register dataflow.
 
 Difficulty columns are `size`, `instructions`, `conditional_branches`,
 `backward_jumps`, `calls`, `indirect_jumps`, `floating_point`, `stack_frame`,
@@ -750,7 +786,7 @@ proof of maximum stack usage. Reference counts count annotated operand occurrenc
 Missing listings leave difficulty fields empty, not zero.
 
 Work-item rows include function ids and these numbers without changing size-tier
-boundaries. Tier summaries count functions with loops, floating point and switch
+boundaries. Tier summaries count functions with a backward jump, floating point and switch
 candidates, and state how many have listings. Packet metadata adds emitted and full
 byte sizes, shortened sections, an exceeds-bound flag and `next_tier`. The latter
 marks routing to the following size tier, or the design tier/parking after the

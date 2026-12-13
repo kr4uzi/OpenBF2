@@ -8,6 +8,7 @@ import json
 from pathlib import Path
 import re
 import sqlite3
+import struct
 import tempfile
 
 from match import ELF
@@ -16,7 +17,7 @@ from .config import ReconError
 from .inventory import read_binary, csv_bytes
 from .util import atomic_json, atomic_bytes, digest, file_hash
 
-LOGIC_VERSION = 1
+LOGIC_VERSION = 2
 KIT = 'gcc336-i386'
 COMMAND = ['objdump', '-d', '-z', '-w', '/original/program']
 MAX_RAW_BYTES = 1024 * 1024 * 1024
@@ -26,7 +27,7 @@ METRICS = ('size', 'instructions', 'conditional_branches', 'backward_jumps', 'ca
 LINE = re.compile(r'^\s*([0-9a-fA-F]+):\s*((?:[0-9a-fA-F]{2}(?:\s+|$))+)(.*)$')
 HEADER = re.compile(r'^([0-9a-fA-F]+) <(.*)>:$')
 VALUE = re.compile(r'(?<![\w-])(?:0x[0-9a-fA-F]+)(?![\w])')
-BRANCH = re.compile(r'^(?:j\w+|loop\w*)$')
+BRANCH = re.compile(r'^(?:j\w+|loop\w*)(?:,p[nt])?$')
 SSE_FLOAT = re.compile(r'^(?:(?:add|sub|mul|div|sqrt|rsqrt|rcp|min|max|cmp|comi|ucomi|'
                        r'mov[a-z]*|shuf|unpck[lh]|hadd|hsub|addsub|xor|andn?|or|round|dp|blend)'
                        r'(?:ss|sd|ps|pd)|cvt\w+|movddup|movshdup|movsldup)$')
@@ -85,6 +86,19 @@ class References:
             end = max(end, *(s.value+max(1, s.size) for s in self.named[start]))
             self.prefix_ends.append(end)
         self.ro = [s for s in image.sections if s.flags & 2 and not s.flags & (1 | 4) and s.kind == 1]
+        # Linked relocations are not retained by the function judge. Here only
+        # dynamic symbol relocations identify GOT slots, without guessing a value.
+        self.got_slots = {}
+        got_sections = [s for s in image.sections if s.name in ('.got', '.got.plt')]
+        for sec in image.sections:
+            if sec.kind != 9 or image.section(sec.link).kind != 11:
+                continue
+            for offset in range(0, sec.size, 8):
+                address, info = image.unpack('II', sec.offset+offset)
+                symbol = image.tables[sec.link][info >> 8]
+                if (info & 255 in (6, 7) and symbol.name and
+                        any(s.address <= address and address+4 <= s.address+s.size for s in got_sections)):
+                    self.got_slots[address] = symbol
 
     def named_at(self, value, kind=None):
         i = bisect_right(self.starts, value)-1
@@ -96,15 +110,15 @@ class References:
             i -= 1
         return min(candidates, key=lambda s: (s.value != value, s.size, s.name), default=None)
 
-    def data(self, value):
+    def data(self, value, width=None):
         s = self.named_at(value)
         if s is not None:
             label = s.name+(f'+0x{value-s.value:x}' if value != s.value else '')
             result = dict(kind='function' if s.kind == 2 else 'data', value=value, label=label, name=s.name)
             sec = self.image.section(s.section)
             if s.kind == 1 and sec.flags & 2 and not sec.flags & (1 | 4) and sec.kind == 1:
-                count = min(64, s.size, sec.address+sec.size-s.value)
-                result['hex'] = self.image.bytes(s.section, s.value-sec.address, count).hex(' ')
+                count = min(64, s.value+s.size-value, sec.address+sec.size-value)
+                result['hex'] = self.image.bytes(s.section, value-sec.address, count).hex(' ')
             return result
         for sec in self.ro:
             if sec.address <= value < sec.address+sec.size:
@@ -117,11 +131,120 @@ class References:
                 try:
                     text = content.decode('utf-8')
                 except UnicodeDecodeError:
-                    return None
+                    text = ''
                 if 0 < zero <= 4096 and text and all(c.isprintable() or c in '\n\r\t' for c in text):
                     return dict(kind='string', value=value,
                                 label=json.dumps(text[:256], ensure_ascii=True)+(' [literal shortened to 256 characters]' if len(text) > 256 else ''))
+                widths = list(dict.fromkeys(([width] if width else [])+[4, 8]))
+                values = []
+                for count in widths:
+                    if value+count > sec.address+sec.size:
+                        continue
+                    sample = self.image.data[start:start+count]
+                    item = dict(size=count, hex=sample.hex(' '))
+                    if count in (4, 8):
+                        item.update(float=decimal32(sample[:4]),
+                                    integer=struct.unpack('<i', sample[:4])[0],
+                                    unsigned_integer=struct.unpack('<I', sample[:4])[0])
+                        if count == 8:
+                            item['double'] = repr(struct.unpack('<d', sample)[0])
+                    values.append(item)
+                return dict(kind='constant', value=value, label=f'0x{value:x}', values=values,
+                            hex=raw[:8].hex(' '))
         return None
+
+
+def decimal32(raw):
+    """The fewest significant decimal digits that round-trip through binary32."""
+    value = struct.unpack('<f', raw)[0]
+    for digits in range(1, 10):
+        text = format(value, f'.{digits}g')
+        try:
+            if struct.pack('<f', float(text)) == raw:
+                return text
+        except OverflowError:
+            continue
+    return repr(value)  # NaN payloads have no decimal round-trip representation.
+
+
+def escaped(text):
+    return text.replace('`', '\\`')
+
+
+def operand_width(mnemonic):
+    if mnemonic.startswith(('fild', 'fist', 'fiadd', 'fisub', 'fimul', 'fidiv', 'ficom')):
+        return 8 if mnemonic.endswith('ll') else {'s': 2, 'l': 4}.get(mnemonic[-1:])
+    if mnemonic.startswith(('fld', 'fst', 'fadd', 'fsub', 'fmul', 'fdiv', 'fcom')):
+        return {'s': 4, 'l': 8, 't': 10}.get(mnemonic[-1:])
+    conversion = re.match(r'^cvtt?(ss|sd|si|pi|ps|pd|dq)2(ss|sd|si|pi|ps|pd|dq)', mnemonic)
+    if conversion:
+        source, destination = conversion.groups()
+        if source in ('ps', 'dq') and destination in ('pd', 'pi'):
+            return 8
+        return {'ss': 4, 'sd': 8, 'si': 4, 'pi': 8, 'ps': 16, 'pd': 16, 'dq': 16}[source]
+    if mnemonic in ('movlps', 'movhps', 'movlpd', 'movhpd', 'movddup'):
+        return 8
+    if SSE_FLOAT.fullmatch(mnemonic):
+        return 4 if mnemonic.endswith('ss') else 8 if mnemonic.endswith('sd') else 16
+    return None
+
+
+def split_instruction(ins):
+    fields = ins['text'].split(None, 1)
+    return (fields[0], fields[1] if len(fields) > 1 else '') if fields else ('', '')
+
+
+def writes_bx(ins, refs):
+    """Conservative AT&T destination check, including partial register writes."""
+    mnemonic, operands = split_instruction(ins)
+    operands = operands.split('#', 1)[0].strip()
+    if mnemonic in ('call', 'calll'):
+        direct = re.match(r'^([0-9a-fA-F]+)(?:\s|$)', operands)
+        symbol = refs.named_at(int(direct[1], 16), 2) if direct else None
+        return symbol is not None and symbol.name == '__i686.get_pc_thunk.bx'
+    if (re.fullmatch(r'(?:cmp|test)[bwl]?', mnemonic) or mnemonic.startswith(('push', 'j', 'loop'))
+            or mnemonic in ('nop', 'ret', 'retl')):
+        return False
+    # Commas in an address expression are not operand separators.
+    args = re.split(r',\s*(?![^()]*\))', operands)
+    destinations = args if mnemonic.startswith(('xchg', 'xadd')) else args[-1:]
+    if any(re.fullmatch(r'%(?:ebx|bx|bl|bh)', arg.strip()) for arg in destinations):
+        return True
+    return mnemonic in ('popa', 'popal', 'cpuid')
+
+
+def pic_base(instructions, row, refs):
+    """Only a prologue-established, otherwise unwritten EBX is tracked."""
+    for n, ins in enumerate(instructions):
+        if ins['address']-row['address'] > 32:
+            break
+        mnemonic, operands = split_instruction(ins)
+        if mnemonic not in ('call', 'calll'):
+            continue
+        direct = re.match(r'^([0-9a-fA-F]+)(?:\s|$)', operands)
+        if not direct:
+            continue
+        target = int(direct[1], 16)
+        pc = ins['address']+len(ins['bytes'])
+        symbol = refs.named_at(target, 2)
+        add_index = n+1
+        if target == pc and add_index < len(instructions):
+            pop, destination = split_instruction(instructions[add_index])
+            if pop not in ('pop', 'popl') or destination.strip() != '%ebx':
+                continue
+            add_index += 1
+        elif symbol is None or symbol.value != target or symbol.name != '__i686.get_pc_thunk.bx':
+            continue
+        if add_index >= len(instructions):
+            continue
+        add, operands = split_instruction(instructions[add_index])
+        immediate = re.match(r'^\$(-?0x[0-9a-fA-F]+),\s*%ebx(?:\s|$)', operands)
+        if add not in ('add', 'addl') or not immediate:
+            continue
+        if any(writes_bx(i, refs) for i in instructions[add_index+1:]):
+            return None
+        return (add_index, (pc+int(immediate[1], 16)) & 0xffffffff)
+    return None
 
 
 def normalise(instructions, row, refs, plt):
@@ -131,11 +254,15 @@ def normalise(instructions, row, refs, plt):
     metrics = dict.fromkeys(METRICS, 0)
     metrics.update(size=size, stack_frame=None)
     referenced, callees = {}, set()
+    inside_instruction_jumps = []
+    instruction_starts = {i['address'] for i in instructions}
+    base = pic_base(instructions, row, refs) if refs.image.kind == 3 else None
     plt_starts = sorted(plt)
-    for ins in instructions:
+    for number, ins in enumerate(instructions):
         text = ins['text']
         fields = text.split(None, 1)
         mnemonic = fields[0] if fields else ''
+        operation = mnemonic.split(',', 1)[0]
         operands = fields[1] if len(fields) > 1 else ''
         branch = bool(BRANCH.fullmatch(mnemonic))
         call = mnemonic in ('call', 'calll')
@@ -145,7 +272,11 @@ def normalise(instructions, row, refs, plt):
         if target is not None:
             if branch and start <= target < start+size:
                 label = f'L{target-start:04x}'
-                labels.add(target-start)
+                if target in instruction_starts:
+                    labels.add(target-start)
+                else:
+                    label += ' (inside instruction)'
+                    inside_instruction_jumps.append(dict(offset=ins['address']-start, target=target-start))
             else:
                 symbol = refs.named_at(target, 2)
                 slot = bisect_right(plt_starts, target)-1
@@ -154,7 +285,7 @@ def normalise(instructions, row, refs, plt):
                 if label is None and symbol is not None:
                     label = symbol.name+(f'+0x{target-symbol.value:x}' if target != symbol.value else '')
                 label = label or f'0x{target:x}'
-                if call or mnemonic in ('jmp', 'jmpl'):
+                if call or operation in ('jmp', 'jmpl'):
                     if plt_start is not None:
                         callees.add(plt[plt_start].removesuffix('@plt'))
                     elif symbol is not None:
@@ -164,18 +295,37 @@ def normalise(instructions, row, refs, plt):
             # Drop objdump's advisory target comment; numerical values below
             # are independently classified against the original's sections.
             operands = re.sub(r'\s*<.*>\s*$', '', operands)
-            for match in VALUE.finditer(operands):
-                ref = refs.data(int(match[0], 16))
+            operands = operands.split('#', 1)[0].rstrip()
+            candidates = []
+            if refs.image.kind != 3:
+                candidates = [(int(match[0], 16), '') for match in VALUE.finditer(operands)]
+            elif base is not None and number > base[0]:
+                for match in re.finditer(r'(?<![\w])(-?(?:0x[0-9a-fA-F]+|[0-9]+))?\(%ebx\)', operands):
+                    displacement = int(match[1], 16 if '0x' in (match[1] or '') else 10) if match[1] else 0
+                    candidates.append(((base[1]+displacement) & 0xffffffff, '@GOTOFF'))
+            for value, relative in candidates:
+                slot = refs.got_slots.get(value) if relative else None
+                if slot is not None:
+                    ref = dict(kind='function' if slot.kind == 2 else 'data', value=value,
+                               label=slot.name, name=slot.name)
+                    relative = '@GOT'
+                else:
+                    ref = refs.data(value, operand_width(mnemonic))
                 if ref is not None:
-                    referenced[(ref['kind'], ref['value'])] = ref
-                    notes.append('inferred '+ref['kind']+': '+ref['label'])
+                    ref = dict(ref, relative=relative)
+                    # Distinct instruction widths at one anonymous address are
+                    # kept so the packet retains each preferred interpretation.
+                    referenced[(ref['kind'], ref['value'], operand_width(mnemonic) if ref['kind'] == 'constant' else None)] = ref
+                    notes.append('inferred '+ref['kind']+': '+escaped(ref['label'])+relative)
+                    if (call or operation in ('jmp', 'jmpl')) and ref['kind'] == 'function':
+                        callees.add(ref['name'])
                     if ref['kind'] == 'string': metrics['string_references'] += 1
-                    elif ref['kind'] == 'data': metrics['data_references'] += 1
+                    elif ref['kind'] in ('data', 'constant'): metrics['data_references'] += 1
         metrics['instructions'] += 1
-        metrics['conditional_branches'] += int(branch and mnemonic not in ('jmp', 'jmpl'))
+        metrics['conditional_branches'] += int(branch and operation not in ('jmp', 'jmpl'))
         metrics['backward_jumps'] += int(branch and target is not None and start <= target < ins['address'])
         metrics['calls'] += int(call)
-        metrics['indirect_jumps'] += int(mnemonic in ('jmp', 'jmpl') and operands.startswith('*'))
+        metrics['indirect_jumps'] += int(operation in ('jmp', 'jmpl') and operands.startswith('*'))
         metrics['floating_point'] += int(mnemonic.startswith('f') or bool(SSE_FLOAT.fullmatch(mnemonic)))
         frame = re.fullmatch(r'\$0x([0-9a-fA-F]+),%esp', operands.replace(' ', ''))
         if mnemonic in ('sub', 'subl') and frame and ins['address']-start <= 32:
@@ -193,7 +343,8 @@ def normalise(instructions, row, refs, plt):
         if ins['inferred']: line += ' ; '+'; '.join(ins['inferred'])
         lines.append(line)
     return dict(text='\n'.join(lines)+'\n' if lines else '', instructions=parsed, metrics=metrics,
-                references=list(referenced.values()), callees=sorted(callees), origin=start)
+                references=list(referenced.values()), callees=sorted(callees), origin=start,
+                inside_instruction_jumps=inside_instruction_jumps)
 
 
 def index_path(config, program):
@@ -230,6 +381,7 @@ def read_function(connection, value):
         raise ReconError('disasm: ambiguous function name; use its function id')
     row = rows[0]
     listing = json.loads(connection.execute('SELECT content FROM listings WHERE id=?', (row['listing'],)).fetchone()[0])
+    listing['origin'] = row['address']
     return dict(json.loads(row['metadata']), id=row['id'], listing=listing,
                 coverage=bool(row['coverage']), failure=row['failure'])
 
@@ -256,7 +408,8 @@ def export(config, program, *, identity_fn=None):
                 cached = None
             if cached is not None:
                 cached.close()
-                if (config.root/'targets'/program/'difficulty.csv').is_file():
+                difficulty_path = config.root/'targets'/program/'difficulty.csv'
+                if (difficulty_path.is_file() and manifest.get('difficulty_sha256') == file_hash(difficulty_path)):
                     return manifest['report']
     table, _, _ = symbols.lists(data, program=program)
     rows = list(csv.DictReader(io.StringIO(table.decode())))
@@ -278,8 +431,10 @@ def export(config, program, *, identity_fn=None):
         if raw.stat().st_size > MAX_RAW_BYTES:
             raise ReconError('disasm: raw output byte limit exceeded')
         plt = {address: name+'@plt' for address, name in image.plt.items()}
+        refs = References(image)
         all_names = {s.name for s in image.symtab if s.name and s.kind in (1, 2)}
         all_names.update(image.plt.values())
+        all_names.update(s.name for s in refs.got_slots.values())
         with raw.open(encoding='utf-8', errors='replace') as stream:
             for line in stream:
                 header = HEADER.match(line.strip())
@@ -299,7 +454,7 @@ def export(config, program, *, identity_fn=None):
             container_call(config, KIT, work, ['sh', '-c', 'exec c++filt < names > demangled'], original)
             if (work/'demangled').stat().st_size > MAX_NAMES_BYTES:
                 raise ReconError('disasm: demangler output byte limit exceeded')
-            decoded = (work/'demangled').read_text().splitlines()
+            decoded = (work/'demangled').read_text(encoding='utf-8').splitlines()
             if len(decoded) != len(names):
                 raise ReconError('disasm: demangler changed name count')
             atomic_json(demangled_path, dict(zip(names, decoded)))
@@ -317,16 +472,28 @@ def export(config, program, *, identity_fn=None):
             with raw.open(encoding='utf-8', errors='replace') as stream:
                 for ins in parse(stream):
                     db.execute('INSERT INTO raw VALUES(?,?,?)', (ins['address'], ins['bytes'], ins['text']))
-            refs = References(image)
             source_symbols = defaultdict(list)
             ordered = [s for s in image.symtab if s.kind == 2 and s.section]
             neighbours = {}
-            for n, s in enumerate(ordered):
+            units = defaultdict(list)
+            for s in ordered:
                 source_symbols[(s.value, s.size, s.name)].append(s)
-                neighbours[(s.table, s.index)] = dict(previous=ordered[n-1].name if n else '',
-                                                     next=ordered[n+1].name if n+1 < len(ordered) else '')
+            for row in rows:
+                # Use the symbol stage's file-record assignment, including the
+                # kept weak copy's record. Unassigned functions have no unit.
+                table = source_symbols[(row['address'], row['size'], row['name'])][0].table
+                unit = (row['unit_table'] or str(table), row['unit_index'] or row.get('emitted_index', ''))
+                if unit[1] != '':
+                    units[unit].append(row)
+            for functions in units.values():
+                functions.sort(key=lambda r: (r['address'], r['name']))
+                for n, row in enumerate(functions):
+                    neighbours[function_id(program, row)] = dict(previous=functions[n-1]['name'] if n else '',
+                                                               next=functions[n+1]['name'] if n+1 < len(functions) else '')
             clones = {}
+            byte_groups = defaultdict(set)
             failures, inferred = [], Counter()
+            inside_jumps = []
             total_instructions = coverage = 0
             difficulty = []
             for row in rows:
@@ -349,20 +516,27 @@ def export(config, program, *, identity_fn=None):
                 coverage += covered
                 if failure: failures.append(dict(name=row['name'], address=f'0x{start:x}', reason=failure))
                 listing = normalise(instructions, row, refs, plt)
+                inside_jumps.extend(dict(name=row['name'], address=f'0x{start:x}', **jump)
+                                    for jump in listing['inside_instruction_jumps'])
                 total_instructions += listing['metrics']['instructions']
                 for ins in listing['instructions']:
                     for note in ins['inferred']:
                         inferred[note.split()[1].rstrip(':')] += 1
-                clone_key = hashlib.sha256(body).hexdigest() if size else 'empty-'+function_id(program, row)
+                listing['callee_prototypes'] = {name: demangled.get(name, name) for name in listing['callees']}
+                normalized = dict(text=listing['text'], callees=listing['callees'],
+                                  prototypes=listing['callee_prototypes'])
+                if size:
+                    byte_groups[hashlib.sha256(body).hexdigest()].add(digest(normalized))
+                content = {k: v for k, v in listing.items() if k != 'origin'}
+                clone_key = digest(dict(content, coverage=covered, failure=failure))
                 if clone_key not in clones:
                     clones[clone_key] = function_id(program, row)
-                    listing['callee_prototypes'] = {name: demangled.get(name, name) for name in listing['callees']}
                     db.execute('INSERT INTO listings VALUES(?,?)', (clone_key, json.dumps(listing, sort_keys=True)))
                 syms = source_symbols[(start, size, row['name'])]
                 symbol = syms.pop(0)
                 metadata = dict(row, prototype=demangled.get(row['name'], row['name']),
                                 symbol_table=symbol.table, symbol_index=symbol.index,
-                                neighbours=neighbours[(symbol.table, symbol.index)],
+                                neighbours=neighbours.get(function_id(program, row), dict(previous='', next='')),
                                 clone_representative=clones[clone_key], body=body.hex(' ') if size <= 16 else '')
                 identifier = function_id(program, row)
                 db.execute('INSERT INTO functions VALUES(?,?,?,?,?,?,?)',
@@ -380,12 +554,15 @@ def export(config, program, *, identity_fn=None):
         database.replace(database_path)
     report = dict(program=program, functions=len(rows), exact_coverage=coverage, failures=failures,
                   instructions=total_instructions, inferred_references=dict(sorted(inferred.items())),
-                  shared_listings=len(clones))
+                  shared_listings=len(clones), byte_identical_groups_split=sum(len(v) > 1 for v in byte_groups.values()),
+                  inside_instruction_jumps=inside_jumps)
     destination = config.root/'targets'/program
-    atomic_bytes(destination/'difficulty.csv', csv_bytes(('function', 'name', 'address', 'coverage', *METRICS), difficulty))
+    difficulty_blob = csv_bytes(('function', 'name', 'address', 'coverage', *METRICS), difficulty)
+    atomic_bytes(destination/'difficulty.csv', difficulty_blob)
     atomic_json(index_path(config, program), dict(logic_version=LOGIC_VERSION,
                 symbols_logic_version=symbols.LOGIC_VERSION, raw_key=key, sha256=sha,
-                database=database_path.relative_to(config.root).as_posix(), report=report))
+                database=database_path.relative_to(config.root).as_posix(), report=report,
+                difficulty_sha256=hashlib.sha256(difficulty_blob).hexdigest()))
     return report
 
 
@@ -393,5 +570,9 @@ def report_text(report):
     lines = [f'{report["program"]}: functions {report["functions"]}; exact coverage {report["exact_coverage"]}; '
              f'failures {len(report["failures"])}; instructions {report["instructions"]}; shared listings {report["shared_listings"]}',
              'Inferred references: '+json.dumps(report['inferred_references'], sort_keys=True)]
+    lines.append(f'Byte-identical groups split because targets differ: {report["byte_identical_groups_split"]}')
+    lines.append(f'Jumps inside instructions: {len(report["inside_instruction_jumps"])}')
+    lines.extend('inside instruction '+j['name']+f': +0x{j["offset"]:x} -> +0x{j["target"]:x}'
+                 for j in report['inside_instruction_jumps'])
     lines.extend('failure '+f['name']+': '+f['reason'] for f in report['failures'][:20])
     return '\n'.join(lines)+'\n'

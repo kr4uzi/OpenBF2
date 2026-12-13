@@ -123,11 +123,12 @@ class DisassemblyTests(RootCase):
         report = self.export(c)
         self.assertEqual((report['exact_coverage'], report['shared_listings']), (2, 1))
         first, second = self.function(c, 'first'), self.function(c, 'second')
-        self.assertEqual(first['listing'], second['listing'])
+        self.assertEqual(first['listing']['text'], second['listing']['text'])
+        self.assertEqual(second['listing']['origin'], 0x1001)
         packet = packets.find(c, second['id'])['text']
         self.assertIn('Bytes\nc3', packet)
         self.assertNotIn('Rules', packet)
-        self.assertIn('representative origin 0x1000', packet)
+        self.assertIn('Shared normalized listing', packet)
 
     def test_plt_offsets_and_bounded_escaped_string_annotations(self):
         w = Writer(2)
@@ -137,7 +138,7 @@ class DisassemblyTests(RootCase):
         refs = disasm.References(ELF(w.build()))
         self.assertIn('\\n\\"quote\\"', refs.data(0x4000)['label'])
         self.assertIn('shortened to 256', refs.data(0x400d)['label'])
-        self.assertIsNone(refs.data(0x400d+301))
+        self.assertEqual(refs.data(0x400d+301)['kind'], 'constant')
         raw = '1000: e8 11 20 00 00 call 3016 <wrong>\n'
         listing = disasm.normalise(list(disasm.parse(io.StringIO(raw))), dict(address=0x1000,size=5),refs,{0x3010:'imported@plt'})
         self.assertIn('call imported@plt+0x6', listing['text'])

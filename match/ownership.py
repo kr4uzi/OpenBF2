@@ -277,7 +277,7 @@ def check_boundaries(program, reports, *, all_units=False, objects=None, others=
                     if d['symbol'] == entry(symbol):
                         holding = [c for c in report['contributions']
                                    if c['input_section'] == s.section and
-                                   c['offset'] <= s.value < c['offset']+c['size'] and
+                                   c['offset'] <= s.value <= c['offset']+c['size'] and
                                    s.value+s.size <= c['offset']+c['size']]
                         verified = bool(holding) and all(c['state'] == 'exact' for c in holding)
                         comparisons.append(dict(owner, state=d['state'] if verified else 'unverified',

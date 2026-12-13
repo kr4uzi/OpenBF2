@@ -5,7 +5,7 @@ from pathlib import Path
 import tempfile
 
 from match import ELF
-from match.linker import LINKER_NAMES, last_scope_symbols
+from match.linker import LINKER_NAMES, last_scope_symbols, appended_symbols
 from match.ownership import check_boundaries
 from match.unit import compare_unit
 from match import all as judge
@@ -13,7 +13,7 @@ from match_fixtures import Writer, u32
 
 
 def fixture(*, name='hidden', size=4, kind=1, supplied=True, binding=1, visibility=2,
-            changed=False, last=True, inside=False, linker=False):
+            changed=False, last=True, inside=False, linker=False, at_end=False):
     p = Writer(2)
     pt = p.section('.text', b'\xc3\xc3', flags=6, address=0x1000)
     pd = p.section('.dynamic' if linker else '.data', bytes(4), kind=6 if linker else 1,
@@ -25,14 +25,14 @@ def fixture(*, name='hidden', size=4, kind=1, supplied=True, binding=1, visibili
         if inside and n == 1:
             p.symbol('anchor', 0x4000, 4, binding=0, kind=1, section=pd)
         if n == (1 if last else 0):
-            p.symbol(name, 0x4000, size, binding=0, kind=kind, section=pd)
+            p.symbol(name, 0x4000+(4 if at_end else 0), size, binding=0, kind=kind, section=pd)
         o = Writer(1)
         ot = o.section('.text', b'\xc3', flags=6)
         o.symbol(str(n)+'.cpp', kind=4, binding=0, section=0xfff1)
         o.symbol('f'+str(n), 0, 1, binding=0, section=ot)
         if n == 0 and supplied or n == 1 and inside:
             od = o.section('.data', b'\x01\0\0\0' if changed else bytes(4), flags=3)
-            o.symbol('anchor' if inside else name, 0, 4 if inside else size, kind=1,
+            o.symbol('anchor' if inside else name, 4 if at_end else 0, 4 if inside else size, kind=1,
                      binding=0 if inside else binding, visibility=visibility, section=od)
         objects[records[-1]] = ELF(o.build())
     program = ELF(p.build())
@@ -41,6 +41,33 @@ def fixture(*, name='hidden', size=4, kind=1, supplied=True, binding=1, visibili
 
 
 class AppendedSymbolsTests(unittest.TestCase):
+    def test_localized_globals_in_last_object_do_not_push_local_bound(self):
+        for visibility in (1, 2):
+            with self.subTest(visibility=visibility):
+                p, o = Writer(2), Writer(1)
+                pt = p.section('.text', b'\xc3', flags=6, address=0x1000)
+                pd = p.section('.data', bytes(8), flags=3, address=0x4000)
+                p.symbol('last.cpp', binding=0, kind=4, section=0xfff1)
+                p.symbol('local', 0x1000, 1, binding=0, section=pt)
+                p.symbol('appended', 0x4000, 4, binding=0, kind=1, section=pd)
+                p.symbol('localized', 0x4004, 4, binding=0, kind=1, section=pd)
+                ot = o.section('.text', b'\xc3', flags=6)
+                od = o.section('.data', bytes(4), flags=3)
+                o.symbol('last.cpp', binding=0, kind=4, section=0xfff1)
+                o.symbol('local', 0, 1, binding=0, section=ot)
+                o.symbol('localized', 0, 4, visibility=visibility, kind=1, section=od)
+                result = appended_symbols(ELF(p.build()), ELF(o.build()),
+                                          [dict(start=0x1000, size=1), dict(start=0x4004, size=4)])
+                self.assertEqual([s.name for s in result], ['appended'])
+
+    def test_zero_size_appended_definition_at_contribution_end_is_held(self):
+        for changed in (False, True):
+            with self.subTest(changed=changed):
+                p, objects, reports, _ = fixture(size=0, at_end=True, changed=changed)
+                joint, code = check_boundaries(p, reports, objects=objects, all_units=True)
+                self.assertEqual(code, int(changed), joint)
+                self.assertEqual(joint['appended_symbols'][0]['state'], 'open' if changed else 'closed')
+
     def test_absent_local_before_last_defined_local_is_missing(self):
         p = Writer(2)
         text = p.section('.text', b'\xc3', flags=6, address=0x1000)

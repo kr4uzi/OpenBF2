@@ -365,7 +365,7 @@ def create_job(config, tier, functions, *, identifier=None, trial=False, shared_
                 for function in functions}
     folder = job_path(config, config.root/'state/jobs'/(identifier or uuid.uuid4().hex))
     folder.mkdir(parents=True)
-    (folder/'AGENTS.md').write_text(WORKER_RULES)
+    (folder/'AGENTS.md').write_text(WORKER_RULES, encoding='utf-8')
     (folder/'try').mkdir()
     (folder/'work').mkdir()
     (folder/'work/tmp').mkdir()
@@ -374,7 +374,7 @@ def create_job(config, tier, functions, *, identifier=None, trial=False, shared_
         packet.mkdir(parents=True)
         content = prepared[function]
         (packet/('packet.md' if content else 'placeholder.md')).write_text(
-            content['text'] if content else 'Function packet is not built yet.\n')
+            content['text'] if content else 'Function packet is not built yet.\n', encoding='utf-8')
     (folder/'TASK.md').write_text(
         'Read nothing outside this folder. Read AGENTS.md here for worker rules.\n'
         + ('The packet is a placeholder on purpose; submit a small dummy body for a trial job.\n'
@@ -385,9 +385,9 @@ def create_job(config, tier, functions, *, identifier=None, trial=False, shared_
         'Submit with ./try.sh FUNCTION SOURCE; it chooses the next attempt, waits, and prints the result.\n'
         f'Example: ./try.sh {functions[0]} work/candidate.cpp\n'
         f'Tier: {tier}. Attempts per function: {settings["attempts"]}. Functions: {", ".join(functions)}.\n'
-        'Read each result; repeat within the limit. Return the best attempt and its reported percentage in answer.md.\n')
+        'Read each result; repeat within the limit. Return the best attempt and its reported percentage in answer.md.\n', encoding='utf-8')
     script = folder/'try.sh'
-    script.write_text('#!/usr/bin/env '+worker_interpreter(config)+'\n'+TRY_SCRIPT)
+    script.write_text('#!/usr/bin/env '+worker_interpreter(config)+'\n'+TRY_SCRIPT, encoding='utf-8')
     script.chmod(0o700)
     protected = {}
     for file in folder.rglob('*'):

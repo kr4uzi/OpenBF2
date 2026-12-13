@@ -166,7 +166,7 @@ def markdown(report):
         lines.append(f'| {g["id"]} | {g["program"]} | {g["address"]} | {g["members"]} | {g["size"]} | {g["hex"]} |')
     lines += ['', '## Difficulty by tier', '',
               'Indirect jumps are switch-table candidates; instruction counts do not prove a table.', '',
-              '| Program / tier | Listings | Loops | Floating point | Switch candidates |',
+              '| Program / tier | Listings | Functions with a backward jump | Floating point | Switch candidates |',
               '| --- | ---: | ---: | ---: | ---: |']
     for name, value in report['programs'].items():
         for tier, s in value['tiers'].items():
