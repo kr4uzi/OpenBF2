@@ -64,8 +64,8 @@ print('TOKENS 1,234', file=sys.stderr)
         self.assertEqual(result['status'], 'completed')
         self.assertEqual(calls, ['f', 'g', 'g'])
         first, second = [(self.root/f'audit/request-{i}').read_text() for i in (1, 2)]
-        self.assertEqual(first.split('## f\n')[0], second.split('## g\n')[0])
-        self.assertNotIn('## f\n', second)
+        self.assertEqual(first.split('## F1\n')[0], second.split('## F2\n')[0])
+        self.assertNotIn('## F1\n', second)
         self.assertIn('Last candidate:', second)
         self.assertIn('differing line 1', second)
         self.assertNotIn('Function packet', second)
@@ -87,7 +87,7 @@ print('TOKENS 1,234', file=sys.stderr)
 
     def test_missing_functions_unknown_ids_and_malformed_answers_use_attempts(self):
         for code, malformed, unknown in [
-            ("answer.write_text('nonsense')", True, 0),
+            ("answer.write_text('nonsense')", False, 0),
             ("answer.write_text('## alien\\n```cpp\\nx\\n```\\n')", False, 1),
             ("answer.write_text('')", False, 0)]:
             with self.subTest(code=code):
@@ -104,16 +104,18 @@ print('TOKENS 1,234', file=sys.stderr)
                 self.assertIsNone(data['runs'][0]['tokens'])
                 self.assertEqual(usage.summary(c)['first']['unknown_token_runs'], len(usage.rows(c)))
 
-    def test_strict_parser_and_byte_bounds(self):
+    def test_section_parser_and_byte_bounds(self):
         answer = '## f\n```cpp\nbody\n```\n'
         self.assertEqual(chat.parse(answer, ['f'], 100)[0], {'f': 'body\n'})
-        for bad in [answer+answer, 'prose\n'+answer, answer+'tail', answer[:-5], '## f\n```python\nx\n```', '## f\n```cpp\n```cpp\nx\n```']:
-            with self.subTest(bad=bad), self.assertRaisesRegex(ReconError, 'chat answer'):
-                chat.parse(bad, ['f'], 1000)
+        for prose in ['prose\n'+answer, answer+'tail']:
+            self.assertEqual(chat.parse(prose, ['f'], 1000)[0], {'f': 'body\n'})
+        for bad in [answer+answer, answer[:-5], '## f\n```python\nx\n```', '## f\n```cpp\n```cpp\nx\n```']:
+            with self.subTest(bad=bad):
+                self.assertEqual(chat.parse(bad, ['f'], 1000)[0], {})
         with self.assertRaisesRegex(ReconError, 'byte limit'):
             chat.parse(answer, ['f'], 2)
-        with patch.object(w, 'MAX_CANDIDATE_BYTES', 2), self.assertRaisesRegex(ReconError, 'candidate'):
-            chat.parse(answer, ['f'], 100)
+        with patch.object(w, 'MAX_CANDIDATE_BYTES', 2):
+            self.assertEqual(chat.parse(answer, ['f'], 100)[0], {})
 
     def test_request_context_packet_feedback_and_total_bounds(self):
         c = self.fixture()
@@ -173,8 +175,8 @@ print('TOKENS 1,234', file=sys.stderr)
         c = self.fixture()
         folder = w.create_job(c, 'small', ['f'], trial=True)
         real = chat.command
-        def interrupt(*args):
-            result, _ = real(*args)
+        def interrupt(*args, **kwargs):
+            result, _ = real(*args, **kwargs)
             result.pop('answer', None)
             result['status'] = 'interrupted'
             return result, CommandInterrupted()
@@ -183,7 +185,7 @@ print('TOKENS 1,234', file=sys.stderr)
         result = w.run(c, 'small', 'first', folder, lambda *args: '100% exact\n')
         self.assertEqual(result['status'], 'completed')
         self.assertEqual(len(w.read_job(folder)['runs']), 2)
-        self.assertEqual(len(w.read_job(folder)['results']), 2)
+        self.assertEqual(len(w.read_job(folder)['results']), 1)
 
     def test_answer_file_link_and_oversize_are_refused(self):
         for code in ["answer.symlink_to(request)", "answer.write_text('x'*2048)"]:
@@ -286,7 +288,7 @@ print('TOKENS 5,000')
         c = self.fixture("print('LIMIT'); sys.exit(1)")
         c.data['models']['second'] = copy.deepcopy(c.data['models']['first'])
         good = self.root/'good.py'
-        good.write_text("from pathlib import Path\nimport sys\nPath(sys.argv[1]).write_text('## f\\n```cpp\\nvoid f() {}\\n```\\n')\n")
+        good.write_text("from pathlib import Path\nimport sys\nPath(sys.argv[1]).write_text('## F1\\n```cpp\\nvoid f() {}\\n```\\n')\n")
         c.data['models']['second']['argv'] = [sys.executable, str(good), '{answer}']
         c.local['models']['second'] = copy.deepcopy(c.local['models']['first'])
         c.data['tiers']['small']['models'].append('second')
@@ -299,8 +301,8 @@ print('TOKENS 5,000')
     def test_missing_executable_and_hook_failure_leave_resumable_manifest(self):
         c = self.fixture()
         folder = w.create_job(c, 'small', ['f'], trial=True)
-        with patch.object(chat.subprocess, 'Popen', side_effect=OSError('spawn failed')), self.assertRaisesRegex(OSError, 'spawn failed'):
-            w.run(c, 'small', 'first', folder)
+        with patch.object(chat.subprocess, 'Popen', side_effect=OSError('spawn failed')):
+            self.assertEqual(w.run(c, 'small', 'first', folder)['status'], 'failed')
         self.assertEqual(w.read_job(folder)['status'], 'failed')
         self.assertEqual(w.run(c, 'small', 'first', folder, lambda *args: '100% exact\n')['status'], 'completed')
         folder = w.create_job(c, 'small', ['g'], trial=True)

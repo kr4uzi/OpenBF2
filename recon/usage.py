@@ -9,7 +9,10 @@ MAX_USAGE_BYTES = 64 * 1024 * 1024
 
 def tokens(model, tail):
     pattern = model.get('tokens_pattern', '')
-    match = re.search(pattern, bytes(tail).decode(errors='replace')) if pattern else None
+    match = None
+    if pattern:
+        for match in re.finditer(pattern, bytes(tail).decode(errors='replace')):
+            pass
     if match is None:
         return None
     value = match.group(1)

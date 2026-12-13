@@ -153,12 +153,12 @@ def tier_for(config, size):
     raise ReconError('no size tier fits function')
 
 
-def resolved(config, name, job):
+def resolved(config, name, job, *, trial=False):
     models = config.data.get('models', {})
     if name not in models:
         raise ReconError(f'models.{name}: unknown model')
     model = models[name]
-    if not model['enabled']:
+    if not model['enabled'] and not trial:
         raise ReconError(f'models.{name}: disabled')
     if model['kind'] == 'chat' and model.get('transport', 'http') == 'http':
         raise ReconError(f'models.{name}: chat adapter not built yet (http)')
@@ -177,6 +177,11 @@ def resolved(config, name, job):
 
 def check(config, name=None):
     result = {}
+    from .chat import request_leftovers
+    try:
+        leftovers = request_leftovers(config)
+    except (ReconError, OSError) as error:
+        leftovers = [str(error)]
     for current in [name] if name else config.data.get('models', {}):
         try:
             argv = resolved(config, current, config.root/'state/jobs/CHECK')
@@ -184,6 +189,11 @@ def check(config, name=None):
             result[current] = dict(argv=argv, exists=executable is not None, executable=executable)
         except ReconError as error:
             result[current] = dict(error=str(error), exists=False)
+        if leftovers:
+            reason = 'chat request leftover: '+', '.join(leftovers)
+            if result[current].get('error'):
+                reason = result[current]['error']+'; '+reason
+            result[current].update(exists=False, error=reason)
     return result
 
 
@@ -398,16 +408,22 @@ def bounded_read(path, limit):
 
 
 @contextmanager
-def job_directory(folder, directory):
+def job_directory(folder, directory, *, restore_permissions=False):
     """Hold each directory without following worker-controlled links."""
     parts = directory.relative_to(folder).parts
     if '..' in parts:
         raise ReconError('worker path escapes job')
     fd = None
+    def open_directory(path, parent=None):
+        if restore_permissions:
+            info = os.stat(path, dir_fd=parent, follow_symlinks=False)
+            if stat.S_ISDIR(info.st_mode) and info.st_uid == os.geteuid():
+                os.chmod(path, stat.S_IMODE(info.st_mode) | 0o700, dir_fd=parent, follow_symlinks=False)
+        return os.open(path, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=parent)
     try:
-        fd = os.open(folder, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+        fd = open_directory(folder)
         for part in parts:
-            child = os.open(part, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=fd)
+            child = open_directory(part, fd)
             os.close(fd)
             fd = child
         yield fd
@@ -489,7 +505,7 @@ def read_job(folder):
         raise ReconError('worker job: missing engine manifest; create a new job')
     try:
         data = json.loads(bounded_read(path, MAX_JOB_BYTES))
-        if (not isinstance(data, dict) or set(data) - {'tier', 'functions', 'protected', 'status', 'runs', 'results', 'trial', 'attempts', 'shared_context', 'chat_pending'} or
+        if (not isinstance(data, dict) or set(data) - {'tier', 'functions', 'protected', 'status', 'runs', 'results', 'trial', 'attempts', 'shared_context', 'chat_pending', 'answer_head', 'reason', 'trial_model'} or
                 not {'tier', 'functions', 'protected', 'status', 'runs', 'results'} <= set(data) or
                 type(data.get('trial', False)) is not bool or
                 type(data.get('attempts')) is not int or not 1 <= data['attempts'] <= MAX_ATTEMPTS or
@@ -500,6 +516,15 @@ def read_job(folder):
             raise ValueError('invalid manifest fields')
         if not isinstance(data.get('shared_context', ''), str):
             raise ValueError('invalid shared context')
+        if not isinstance(data.get('reason', ''), str):
+            raise ValueError('invalid failure reason')
+        head = data.get('answer_head', '')
+        if not isinstance(head, str) or len(head.encode()) > 8192:
+            raise ValueError('invalid answer head')
+        if 'trial_model' in data:
+            if not data.get('trial', False):
+                raise ValueError('trial model on real job')
+            plain(data['trial_model'], 'trial model')
         for function in data['functions']:
             plain(function, 'job function')
         plain(data['tier'], 'job tier')
@@ -585,6 +610,7 @@ class CommandLog:
         self.log = os.fdopen(fd, 'ab', buffering=0)
         self.size = self.log.seek(0, os.SEEK_END)
         self.kept = bytearray()
+        self.token_tail = bytearray()
         self.truncated = False
         self.error = None
         self.eof = False
@@ -625,6 +651,11 @@ class CommandLog:
                     self.kept.extend(data)
                     if len(self.kept) > MAX_LIMIT_BYTES:
                         del self.kept[:-MAX_LIMIT_BYTES]
+                    # Stdout belongs to the answer when it has a separate bound.
+                    if fd != primary or not self.stdout_limit:
+                        self.token_tail.extend(data)
+                        if len(self.token_tail) > MAX_LIMIT_BYTES:
+                            del self.token_tail[:-MAX_LIMIT_BYTES]
                     self.size += len(kept)
                     if len(data) > len(kept):
                         self.truncated = True
@@ -898,10 +929,17 @@ def evaluate(config, folder, metadata, model, function, number, content, compare
     publish_result(folder, candidate.parent/'result.txt', verdict)
 
 
+def open_functions(metadata):
+    return [f for f in metadata['functions']
+            if not any(k.split('/')[0] == f and is_exact(v['verdict']) for k, v in metadata['results'].items())
+            and sum(k.split('/')[0] == f for k in metadata['results']) < metadata['attempts']]
+
+
 def validate_run(config, tier, model, folder):
     metadata = read_job(folder)
     settings = config.data.get('tiers', {}).get(tier)
-    if settings is None or model not in settings['models']:
+    trial_model = metadata.get('trial', False) and metadata.get('trial_model') == model
+    if settings is None or (model not in settings['models'] and not trial_model):
         raise ReconError('worker run: model is not enabled in tier')
     if metadata['tier'] != tier:
         raise ReconError('worker run: job tier differs')
@@ -911,7 +949,7 @@ def validate_run(config, tier, model, folder):
         raise ReconError('worker run: job attempt limit differs')
     if len(metadata['functions']) > settings['batch']:
         raise ReconError('worker run: job exceeds batch')
-    argv = resolved(config, model, folder)
+    argv = resolved(config, model, folder, trial=trial_model)
     if not shutil.which(argv[0]):
         raise ReconError(f'models.{model}: command does not exist: {argv[0]}')
     if scheduling(config)['pauses'].get(model, {}).get('until', 0) > time.time():
@@ -919,9 +957,11 @@ def validate_run(config, tier, model, folder):
     return metadata, argv
 
 
-def empty_tmp(folder, *, tmp_entries=20000, tmp_depth=64):
+def remove_tree(folder, base, *, tmp_entries=20000, tmp_depth=64, restore_permissions=False, check_limits=False):
     # Reopen each path without following links; descriptors stay bounded with depth.
     operations = 0
+    entries = 0
+    violation = None
 
     def charge(count):
         nonlocal operations
@@ -929,14 +969,13 @@ def empty_tmp(folder, *, tmp_entries=20000, tmp_depth=64):
         if operations > (tmp_entries+1) * (4*(tmp_depth+1)+16):
             raise ReconError(f'worker temporary cleanup: {folder}: operation limit exceeded')
 
-    with job_directory(folder, folder/'work') as directory:
+    with job_directory(folder, base.parent, restore_permissions=restore_permissions) as directory:
         try:
-            info = os.stat('tmp', dir_fd=directory, follow_symlinks=False)
+            info = os.stat(base.name, dir_fd=directory, follow_symlinks=False)
         except FileNotFoundError:
             info = None
         if info is not None:
             if stat.S_ISDIR(info.st_mode):
-                base = folder/'work/tmp'
                 pending = [(base, False)]
                 while pending:
                     path, remove = pending.pop()
@@ -945,7 +984,7 @@ def empty_tmp(folder, *, tmp_entries=20000, tmp_depth=64):
                         raise ReconError(f'worker temporary cleanup: {folder}: depth limit exceeded')
                     charge(depth+5)
                     if remove:
-                        with job_directory(folder, path.parent) as parent:
+                        with job_directory(folder, path.parent, restore_permissions=restore_permissions) as parent:
                             try:
                                 os.rmdir(path.name, dir_fd=parent)
                             except OSError as error:
@@ -955,16 +994,29 @@ def empty_tmp(folder, *, tmp_entries=20000, tmp_depth=64):
                                 pending.append((path, False))
                         continue
                     pending.append((path, True))
-                    with job_directory(folder, path) as fd:
+                    with job_directory(folder, path, restore_permissions=restore_permissions) as fd:
                         with os.scandir(fd) as scan:
                             for entry in scan:
                                 charge(1)
+                                if check_limits:
+                                    entries += 1
+                                    if entries > tmp_entries:
+                                        violation = violation or 'entry limit exceeded'
+                                    if depth+1 > tmp_depth:
+                                        violation = violation or 'depth limit exceeded'
                                 if entry.is_dir(follow_symlinks=False):
                                     pending.append((path/entry.name, False))
                                 else:
                                     os.unlink(entry.name, dir_fd=fd)
             else:
-                os.unlink('tmp', dir_fd=directory)
+                os.unlink(base.name, dir_fd=directory)
+    if violation:
+        raise ReconError(f'worker temporary cleanup: {base}: {violation}')
+
+
+def empty_tmp(folder, *, tmp_entries=20000, tmp_depth=64):
+    remove_tree(folder, folder/'work/tmp', tmp_entries=tmp_entries, tmp_depth=tmp_depth)
+    with job_directory(folder, folder/'work') as directory:
         os.mkdir('tmp', dir_fd=directory)
 
 
@@ -1011,7 +1063,7 @@ def _run_owned(config, tier, model, folder, compare, area):
     recover_results(folder, metadata)
     inspect_job(folder, metadata, attempts, **tmp_limits)
     metadata['status'] = 'running'
-    run_results = set(metadata['results'])
+    run_functions = open_functions(metadata)
     record = dict(model=model, model_value=config.local['models'][model]['model'], started=time.time(), status='running', exit_status=None, seconds=0,
                   limit_message='', log_truncated=False)
     metadata['runs'].append(record)
@@ -1170,10 +1222,10 @@ def _run_owned(config, tier, model, folder, compare, area):
                 data['pauses'].pop(model, None)
                 atomic_json(schedule_path(config), data)
         from .usage import tokens, record_usage
-        record.update(tokens=tokens(config.data['models'][model], capture.kept if capture else b''),
-                      kind='agent', functions=list(metadata['functions']),
-                      exact_functions=len({k.split('/')[0] for k in metadata['results']
-                                           if k not in run_results and is_exact(metadata['results'][k]['verdict'])}))
+        record.update(tokens=tokens(config.data['models'][model], capture.token_tail if capture else b''),
+                      kind='agent', functions=run_functions,
+                      exact_functions=sum(any(k.split('/')[0] == f and is_exact(v['verdict'])
+                                              for k, v in metadata['results'].items()) for f in run_functions))
         metadata['status'] = record['status']
         save_job(folder, metadata)
         record_usage(config, folder, metadata)
@@ -1247,10 +1299,12 @@ def trial(config, tier, model=None, functions=None):
         return '50% near\ndiffering line: placeholder\n' if calls[function] == 1 else '100% exact\n'
     if model:
         # Validate selection before creating a disposable job.
-        if model not in settings['models']:
-            raise ReconError('worker trial: model is not enabled in tier')
-        resolved(config, model, config.root/'state/requests/CHECK')
+        resolved(config, model, config.root/'state/requests/CHECK', trial=True)
     folder = create_job(config, tier, names, trial=True)
+    if model:
+        metadata = read_job(folder)
+        metadata['trial_model'] = model
+        save_job(folder, metadata)
     started = time.monotonic()
     if model:
         result = run(config, tier, model, folder, compare, trial=True)
@@ -1258,6 +1312,7 @@ def trial(config, tier, model=None, functions=None):
         folder, result = dispatch(config, tier, names, compare, folder=folder, trial=True)
     metadata = read_job(folder)
     known = [r['tokens'] for r in metadata['runs'] if r.get('tokens') is not None]
-    return dict(status=result['status'], kind=config.data['models'][metadata['runs'][-1]['model']]['kind'],
+    last_model = metadata['runs'][-1]['model'] if metadata['runs'] else result['model']
+    return dict(status=result['status'], kind=config.data['models'][last_model]['kind'],
                 runs=len(metadata['runs']), compare_calls=sum(calls.values()),
                 seconds=time.monotonic()-started, tokens=sum(known) if known else None)
