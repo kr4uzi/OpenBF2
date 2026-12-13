@@ -44,8 +44,50 @@ Both dependency scans exited 1. The pinned reference's `Platform/X87Compat.h`
 requires `<cfenv>` and `<cstdint>`, unavailable in the original C++ kit.
 The search returns `blocked` with command exit 2. No probe was comparable.
 The [two-function pilot](loop.md) uses partial units and supplies no credit
-toward this gate. A new study needs reviewed C++98 units and headers, new
-pins and a complete library declaration before a profile can validate.
+toward this gate.
+
+### Full dedicated C++98 units
+
+[Prepare the adapted units](../tests/prepare_game.py) from the same 77 Git
+blobs. The script checks their aggregate digest and the digest of the 70
+resulting input pins. It specializes dedicated branches, replaces newer
+syntax and headers, uses portable math, and retains layout constraints as
+compile-time array bounds. The [camera](../tests/camera_probe_edits.py) and
+[mesh](../tests/mesh_probe_edits.py) changes test hypotheses about declarations,
+initialization, linkage, evaluation order and signed comparisons. These choices
+use observations from the same original methods. They can establish byte
+agreement for those probes, but they give no independent evidence of a unique
+historical command line. Source files outside the two units remain untested.
+
+```sh
+python3 tests/prepare_game.py
+python3 -m recon flagsearch cache/game98.json --limit 3
+```
+
+On a new study the command measures the three rows below. Repetition starts
+the next three outstanding combinations, up to the declared bound of 16.
+All rows use `-fno-pic -fno-omit-frame-pointer -fno-strict-aliasing -march=i686`
+and `-DDEDICATED=1`.
+
+| Experiment | Additional options | Exact addresses | Exact code bytes |
+| --- | --- | ---: | ---: |
+| 1 | `-fno-exceptions -O2` | 12/12 | 1,600/1,600 |
+| 2 | `-fno-exceptions -O3` | 1/12 | 45/1,600 |
+| 3 | `-O2` | 11/12 | 969/1,600 |
+
+With exceptions enabled the 631-byte collision destructor differs. At
+setting 1 the constructor has four independently identified references to
+versioned external storage. Two camera references point to original objects
+`33:1755` and `33:1753` within a 124-byte BSS contribution with 31 local
+objects. The [matcher](match.md) requires unit evidence for this storage.
+The measured study digest is
+`1479f8549529a238b434122a4828ccdb4e27bbcd32a6be0909a727115a9c3136`.
+
+Only setting 1 of the three measured combinations passes the game gate.
+There are 13 unmeasured settings, including the alternative aliasing and CPU
+choices. Both units are incomplete in the [header audit](headers.md).
+The independent [library requirement](tinyxml.md) is unsatisfied.
+The profile remains measured. No production profile was published.
 
 ## Search bounds
 
