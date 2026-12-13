@@ -1,7 +1,8 @@
 # Merge these entries into the ignored recon.local.toml. Keep working local
 # choices. Replace every selected model id and the direct service URL. The
 # zero cap disables paid requests. Set the three actual prices per million
-# tokens and a positive daily limit before starting a pilot.
+# tokens and a positive daily limit before starting a pilot. To rely solely
+# on a provider's allowance, see the spending policy in docs/workers.md.
 # [originals]
 # linux_ia32 = "/path/to/originals"
 # [sources.patch150]

@@ -41,6 +41,8 @@ class Config:
             # Validate the committed table before the local overlay can hide it.
             if 'build_host' in self.data:
                 raise ReconError('build_host: set only in recon.local.toml')
+            if isinstance(self.data.get('spending'), dict) and 'provider_managed' in self.data['spending']:
+                raise ReconError('spending.provider_managed: set only in recon.local.toml')
             committed_models = self.data.get('models', {})
             expect(committed_models, dict, 'models')
             for entry in committed_models.values():
@@ -75,7 +77,7 @@ class Config:
             raise ReconError('keys: use keys.local.toml, separate from configuration')
         spending = self.data.setdefault('spending', {})
         expect(spending, dict, 'spending')
-        if set(spending) - {'daily_limits'}:
+        if set(spending) - {'daily_limits', 'provider_managed'}:
             raise ReconError('spending: unknown key')
         limits = spending.setdefault('daily_limits', {})
         expect(limits, dict, 'spending.daily_limits')
@@ -84,6 +86,16 @@ class Config:
             plain(name, 'spending key name')
             if type(limit) not in (int, float) or not math.isfinite(limit) or limit < 0:
                 raise ReconError('spending.daily_limits: expected nonnegative finite money limits')
+        managed = spending.get('provider_managed', [])
+        expect(managed, list, 'spending.provider_managed')
+        if managed != self.local.get('spending', {}).get('provider_managed', []):
+            raise ReconError('spending.provider_managed: set only in recon.local.toml')
+        for name in managed:
+            plain(name, 'spending.provider_managed key name')
+            if name in limits:
+                raise ReconError('spending.provider_managed: key also in spending.daily_limits')
+        if len(set(managed)) != len(managed):
+            raise ReconError('spending.provider_managed: duplicate key name')
         for section in ('reference', 'originals', 'programs', 'run', 'testing', 'container', 'media'):
             if section in self.data:
                 expect(self.data[section], dict, section)

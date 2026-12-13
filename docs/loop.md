@@ -111,7 +111,7 @@ shareable context. The selected experiment supplies the compiler settings.
 Merge the [local example](../recon.local.example.toml) as described in
 [workers.md](workers.md). The default tiers use commands. For direct HTTP set
 the endpoint, key source, model id, maximum output, account prices and a
-positive UTC daily spending limit. Configure separate account limits and
+spending policy for the key. Configure separate account limits and
 sandboxing for CLI agents. Check the selected entries without sending requests.
 
 ```sh
@@ -228,9 +228,10 @@ The coordinator makes no Git commit.
 
 `worker solve` exits 0 for exact, 1 for `parked` or `budget`, 2 on command
 errors and 130 on interruption. Check the report for unknown cost and token
-counts. Totals cover reported values only. The last HTTP request can cross the
-limit. Unknown spending stops further requests on that capped key for the UTC
-day. Aggregate usage in `status` includes protocol checks and trials.
+counts. Totals cover reported values only. The last HTTP request can cross a
+local limit. Unknown spending stops further requests on a capped or
+provider-managed key for the UTC day. Aggregate usage in `status` includes
+protocol checks and trials.
 
 Repeat the **same command** after interruption. Keep the task, mode, route
 and state intact. Recovery finishes saved answers or pending agent submissions
@@ -284,7 +285,7 @@ Prepare the [ordered source snapshot](abi.md) and the original Linux
 disassembly index. The local small or medium tier selected by function
 size must start with an enabled HTTP chat worker. Use the
 [worker preflight](workers.md) to check local model, credentials, output
-bound, token prices and daily limit. The following preview builds the
+bound, token prices and spending policy. The following preview builds the
 controls without sending a model request.
 
 ```sh

@@ -327,8 +327,9 @@ Every attempt is logged (tier, attempts, result, cost); the routing limits are t
 - A candidate that fails hands its best attempt to the next cheapest by that measure, as above.
 - A small fixed share of the work goes to the other candidates, so the numbers stay current and a new
   candidate gets measured.
-- One daily spending limit covers all candidates. Each model is reached directly through its own entry in
-  the configuration; the choice stays in `recon`, because only `recon` knows what an exact function cost.
+- Each model has a direct configuration entry. Entries sharing a key share its spending policy.
+  A key can use a daily limit or explicitly rely on its provider's allowance in local configuration.
+  The coordinator tracks costs under either policy so it can compare the cost of an exact function.
 Built and measured in the pilot (phase 4); the pilot report shows the saving against the fixed tiers.
 
 **Keeping the cost per function low.** Measured: one agent job for a trivial function costs about 37,000

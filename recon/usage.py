@@ -15,6 +15,12 @@ def day(timestamp=None):
     return datetime.fromtimestamp(time.time() if timestamp is None else timestamp, timezone.utc).date().isoformat()
 
 
+def guarded(config, key):
+    """Both local limits and provider-managed keys stop on uncertain costs."""
+    policy = config.data.get('spending', {})
+    return key in policy.get('daily_limits', {}) or key in policy.get('provider_managed', ())
+
+
 def spending(config):
     result = {}
     recorded = {row['id']: row for row in rows(config)}
@@ -51,8 +57,11 @@ def spending(config):
             value['unknown_cost_requests'] += 1
         if row.get('cost') is not None:
             value['cost'] = math.fsum((value['cost'] or 0, row['cost']))
-    for key, limit in config.data.get('spending', {}).get('daily_limits', {}).items():
+    policy = config.data.get('spending', {})
+    for key, limit in policy.get('daily_limits', {}).items():
         result.setdefault(key, dict(cost=0, unknown_cost_requests=0))['limit'] = limit
+    for key in policy.get('provider_managed', ()):
+        result.setdefault(key, dict(cost=0, unknown_cost_requests=0))['provider_managed'] = True
     return dict(day=day(), keys=result)
 
 
@@ -69,8 +78,10 @@ def require_budget(config, name):
     if not settings.get('max_output_tokens'):
         raise ReconError(f'models.{name}: set max_output_tokens')
     key = settings['key']
-    if config.data.get('spending', {}).get('daily_limits', {}).get(key, 0) <= 0:
-        raise ReconError(f'spending.daily_limits.{key}: set a positive daily spending limit')
+    limit = config.data.get('spending', {}).get('daily_limits', {}).get(key)
+    if not guarded(config, key) or (limit is not None and limit <= 0):
+        raise ReconError(f'spending.daily_limits.{key}: set a positive daily spending limit '
+                         'or list the key in spending.provider_managed')
     if not any(local.get(field) for field in ('price_input', 'price_output', 'price_cached')):
         raise ReconError(f'models.{name}: replace the zero price placeholders with account prices')
 
@@ -78,13 +89,12 @@ def require_budget(config, name):
 def budget_reason(config, name):
     settings = config.data['models'][name]
     key = settings.get('key')
-    limit = config.data.get('spending', {}).get('daily_limits', {}).get(key)
-    if limit is None:
+    if not guarded(config, key):
         return None
     spent = spending(config)['keys'][key]
     if spent['unknown_cost_requests']:
         return 'daily spending unknown for key '+key+'; stopped cleanly; next day continues'
-    if spent['cost'] >= limit:
+    if 'limit' in spent and spent['cost'] >= spent['limit']:
         return 'daily spending limit reached for key '+key+'; stopped cleanly; next day continues'
     return None
 

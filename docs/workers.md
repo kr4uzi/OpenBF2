@@ -15,8 +15,9 @@ starting a pilot.
 | `design` | explicit header or layout investigation | `agent-xhigh`, CLI | 1 | 3 |
 
 Replace the selected model ids and service endpoint. Set actual account prices
-per million tokens and a positive daily cap for `routine`. The example's zero
-values disable paid work. Supply the secret through `ROUTINE_MODEL_KEY` or
+per million tokens and a spending policy for `routine`. Use a positive daily
+limit or explicitly select provider-managed spending in the local file.
+The example's zero values disable paid work. Supply the secret through `ROUTINE_MODEL_KEY` or
 `keys.local.toml`. Review the CLI effort values and the command's own account,
 sandbox and spending controls. Command billing cannot be inferred from a token count.
 
@@ -153,9 +154,9 @@ Pause and credential checks apply again before sending.
 
 An interrupted request with no durable answer may already have reached the
 service. The run records `delivery_uncertain`, preserves available counts and
-leaves missing usage and cost unknown. A capped key stops spending for that
-UTC day when cost is unknown. A limit, command timeout, launch failure or
-nonzero command exit consumes no source attempt. For pilot and production
+leaves missing usage and cost unknown. Both capped and provider-managed keys
+stop spending for that UTC day when cost is unknown. A limit, command timeout,
+launch failure or nonzero command exit consumes no source attempt. For pilot and production
 jobs, the tier attempt limit also caps the total number of chat requests,
 including unsuccessful and interrupted requests. Resume finishes a saved
 answer even at the limit. An escaped process cannot resume.
@@ -172,7 +173,7 @@ serial.
 
 Each entry names `key`, `model`, `time_limit` and local `price_input`, `price_output`
 and `price_cached` amounts per million tokens. Pilot and production tasks require
-`max_output_tokens`, account prices and a positive daily spending limit. The
+`max_output_tokens`, account prices and an explicit allowance for the key. The
 `messages` protocol also requires an output bound for trials. Both protocols
 send `temperature` and `effort` only when set. The first sends effort in the
 reasoning field and the second in an output configuration. `headers` holds
@@ -198,10 +199,11 @@ A limit response pauses the entry using the same exponential pause as commands.
 `Retry-After` seconds or HTTP dates can extend it up to 86400 seconds. An overload
 response from the second protocol also counts as a limit. Server failures allow
 at most three sends with waits of one then two seconds within `time_limit`.
-Uncapped protocol checks also allow those retries on network failures. A capped
-request that loses the response stops immediately. Client errors and redirects
-are never retried. Records include HTTP status when known, error class and a
-bounded, redacted message. In pilot and production tasks a transport failure
+Protocol checks without a spending policy also allow those retries on network
+failures. Capped and provider-managed requests stop immediately on a lost
+response. Client errors and redirects are never retried. Records include HTTP
+status when known, error class and a bounded, redacted message. In pilot and
+production tasks a transport failure
 produces no candidate. A length stop records `truncated`, usage and cost and
 consumes one unusable attempt without parsing. Disposable protocol trials also
 consume an attempt on an HTTP error response.
@@ -214,14 +216,32 @@ writes at `price_input`, cache reads at `price_cached` and output at
 from the cache pricing adjustment. Missing input or output counts leave tokens
 and cost unknown. Status includes per-model totals and today's per-key spending.
 
-All entries sharing a key, including checks and trials, share its UTC day's
-allowance in `[spending.daily_limits]`. Explicit protocol checks and trials
-allow an uncapped key. Zero disables requests. Before a request the engine
-replays completed usage and checks the total, including paid answers pending
-comparison. Reaching a limit returns `budget` and leaves work resumable the
-next day. **A final request can cross the limit.** The daily guard checks
-spending between requests. It cannot reserve an unknown charge in advance.
-Usage survives midnight.
+All entries sharing a key, including checks and trials, share its spending
+policy. For a local daily ceiling set a positive amount for the key label in
+`[spending.daily_limits]`. Zero disables requests. A key without a policy is
+blocked for pilots and production. Explicit protocol checks and disposable
+trials continue to allow unlisted keys.
+
+To rely on the provider's allowance, list the label once in the ignored
+`recon.local.toml` and remove that label from `[spending.daily_limits]`.
+
+```toml
+[spending]
+provider_managed = ["routine"]
+```
+
+**Provider-managed keys have no local monetary ceiling.** Charges can continue
+as long as the provider accepts requests. Status marks those keys with
+`provider_managed=true` and keeps recording token counts and estimated costs.
+The request, attempt, time and output bounds still apply.
+
+Before a request the engine replays usage for the UTC day, including paid
+answers pending comparison. For both policies, uncertain delivery or unknown
+cost blocks further requests for that key until the next UTC day. Reaching a
+local limit also returns `budget` and leaves work resumable the next day.
+**A final request can cross the limit.** The daily guard checks spending
+between requests. It cannot reserve an unknown charge in advance. Usage
+survives midnight.
 
 ```
 python3 -m recon model check NAME

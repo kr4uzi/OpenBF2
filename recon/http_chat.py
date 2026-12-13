@@ -247,6 +247,7 @@ def read_response(response, bound, deadline, *, truncate=False):
 def send(config, name, fixed, text, *, opener=None, trial=False, receive=None):
     """Return the command adapter's result shape; the opener is injectable offline."""
     from . import workers as w
+    from .usage import guarded
     settings = config.data['models'][name]
     w.resolved(config, name, config.root, trial=trial)
     if w.scheduling(config)['pauses'].get(name, {}).get('until', 0) > time.time():
@@ -316,9 +317,8 @@ def send(config, name, fixed, text, *, opener=None, trial=False, receive=None):
             except (error.URLError, OSError, HTTPException) as exc:
                 result.update(error_class='network', reason='network request failed: '+type(exc).__name__,
                               delivery_uncertain=True)
-                # A lost response might already have incurred a charge. A capped
-                # key cannot retry until its daily guard has seen that uncertainty.
-                transient = settings['key'] not in config.data['spending']['daily_limits']
+                # A lost response might already have incurred a charge.
+                transient = not guarded(config, settings['key'])
             except (ValueError, KeyError, IndexError, TypeError, AttributeError):
                 result.update(status='failed', error_class='response', reason='invalid or oversized HTTP response')
                 break
