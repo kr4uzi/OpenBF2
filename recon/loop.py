@@ -4,7 +4,7 @@ import json
 import time
 import uuid
 
-from . import assessment, build, journal, packets, type_retry, usage, workers
+from . import assessment, build, chat, journal, packets, type_retry, usage, worker_context, workers
 from .comparison import CompileError, Unit
 from .config import ReconError
 from .util import atomic_bytes, atomic_json, digest, file_hash
@@ -162,6 +162,24 @@ def ranking(result):
             result['percentage'])
 
 
+def retained(compare, measured, seed=None):
+    """Prefer the existing source on ties, excluding edits that lost unit facts."""
+    baseline = compare.baseline
+    best = dict(context=compare.context, candidate=sha256(compare.unit.body()).hexdigest(),
+                state=baseline['state'], percentage=baseline['percentage'], report=digest(baseline))
+    selected = 'source'
+    for evidence in [seed, *measured]:
+        if not evidence or ranking(evidence) <= ranking(best):
+            continue
+        filename = 'reference.json' if evidence is seed else 'comparison.json'
+        detail = json.loads((compare.base/evidence['candidate']/filename).read_bytes())
+        if digest(detail) != evidence['report']:
+            raise ReconError('changed candidate comparison')
+        if not detail.get('regressions'):
+            best, selected = evidence, 'reference' if evidence is seed else 'worker'
+    return selected, best
+
+
 def handoff(compare, best, request):
     text = ''
     if best:
@@ -266,7 +284,7 @@ def solve(config, task, *, pilot=False, both=False):
     key = digest([unit.profile['program_sha256'], task['symbol'], pilot])
     path = config.root/'state/loops'/(key+'.json')
     report = dict(program=unit.program, symbol=task['symbol'], profile=unit.profile['status'],
-                  pilot=pilot, runs=[], baseline=baseline['state'])
+                  pilot=pilot, runs=[], baseline=baseline['state'], baseline_percentage=baseline['percentage'])
     session = json.loads(path.read_bytes()) if path.exists() else None
     if session and session.get('pending'):
         pending = session['pending']
@@ -277,7 +295,17 @@ def solve(config, task, *, pilot=False, both=False):
             finish(unit, path, session)
         elif unit.inputs[unit.source] != pending['before']:
             raise ReconError('foreign source edit during pending integration')
-    if baseline['state'] == 'exact' and not pilot:
+        else:
+            # The guarded write never happened. Retain the consumed jobs, but
+            # require a fresh comparison before recording another intent.
+            unit.check_inputs()
+            session.pop('pending')
+            atomic_json(path, session)
+    if session and not session['route'] and not session['jobs'] and session.get('reference'):
+        # A local-only comparison has no paid attempts to resume.
+        session = None
+    if baseline['state'] == 'exact':
+        unit.check_inputs()
         return dict(report, status='exact', action='verified current source')
     function, packet = unit.packet()
     if approval:
@@ -285,20 +313,45 @@ def solve(config, task, *, pilot=False, both=False):
                    'with this JSON object and a specific reason.\n'+packets.fenced(
                        json.dumps(dict(type=approval[1], reason='missing declaration')), 'json'))
     compare = Comparison(unit, baseline, function)
+    listing = worker_context.listing(compare)
+    # Resume the original bounded jobs even if a new reference becomes available.
+    reference = (worker_context.reference(compare, listing) if not session else session.get('reference'))
+    seed = (reference or {}).get('evidence')
+    if seed and seed['context'] != compare.context:
+        reference = seed = None
+    if reference:
+        report['reference'] = reference
+    seeded = bool(seed and seed['state'] == 'exact')
+    if not session and baseline['state'] != 'different' and not (seed and seed['state'] in ('different', 'exact')):
+        unit.check_inputs()
+        return dict(report, status='parked', reason=baseline['diagnostics'], best=None)
+    saved_packet = (session or {}).get('packet', {})
+    if not seeded and saved_packet.get('context') != compare.context:
+        packet = worker_context.enrich(compare, packet, reference, function=listing)
     if not session:
-        route = routes(config, unit.target.size, both)
+        route = [] if seeded else routes(config, unit.target.size, both)
         preflight(config, route)
         session = dict(route=route, both=both, unit=unit.unit, jobs={})
+        if reference:
+            session['reference'] = reference
         if approval:
             session['type_plan'] = task['type_plan']
-        atomic_json(path, session)
+        if route:
+            # Freeze optional hints across retries and escalation, including
+            # any excerpts from the read-only reference checkout.
+            chat.bounded_text(packet, config.data['chat']['packet_bytes'], 'packet')
+            stamp = sha256(packet.encode()).hexdigest()
+            atomic_bytes(compare.base/(key+'.md'), packet.encode())
+            session['packet'] = dict(context=compare.context, sha256=stamp)
+            atomic_json(path, session)
     elif session['both'] != both or unit.unit != session['unit']:
         raise ReconError('existing bounded task has a different mode or unit')
     if session.get('type_plan') != task.get('type_plan'):
         raise ReconError('type plan differs from the saved task')
     if approval:
         compare.retry = type_retry.Retry(unit, approval, compare.context, session, path)
-    best = None
+    best = seed if seeded else None
+    submissions_seen = []
     request = ''
     route = session['route'].copy()
     for tier, model in route:
@@ -311,6 +364,12 @@ def solve(config, task, *, pilot=False, both=False):
         if not workers.manifest_path(folder).exists():
             if tier in session['jobs'] or (folder.exists() and session.get('initializing') != handle):
                 raise ReconError('incomplete job folder, refusing to reset its budget')
+            if saved_packet.get('context') == compare.context:
+                stamp = saved_packet['sha256']
+                content = workers.bounded_read(compare.base/(key+'.md'), config.data['chat']['packet_bytes'])
+                if sha256(content).hexdigest() != stamp:
+                    raise ReconError('changed saved function packet')
+                packet = content.decode()
             preflight(config, [(tier, model)])
             earlier = '' if both else handoff(compare, best, request)
             # An interrupt during packet construction cannot consume a request.
@@ -365,11 +424,13 @@ def solve(config, task, *, pilot=False, both=False):
             if compare.retry.record:
                 report['type_retry'] = compare.retry.record
         report['runs'].append(report_for(folder, metadata, measured))
+        submissions_seen.extend(measured)
         for evidence in measured:
             if not best or ranking(evidence) > ranking(best):
                 best = evidence
         if budget:
             report.update(status='budget', reason=budget, best=best)
+            report['retained'], report['strongest'] = retained(compare, submissions_seen, seed)
             atomic_json(path.with_suffix('.report.json'), report)
             return report
         workers.finish_recovered(config, folder, metadata)
@@ -389,6 +450,7 @@ def solve(config, task, *, pilot=False, both=False):
         if compare.retry.item:
             compare.retry.checked_ledger(compare.retry.record['validation'])
     report.update(status='parked', best=best)
+    report['retained'], report['strongest'] = retained(compare, submissions_seen, seed)
     if request:
         report['header_request'] = request
     if best and best['state'] == 'exact':

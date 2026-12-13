@@ -49,6 +49,25 @@ def transplant(reference, target, name, lines, signature=None):
     return target[:begin]+body+target[finish:], body, original
 
 
+def indexed(db, program, target, prototype, unit, owner=None):
+    """Bind one ordinary method to a unique indexed range in the owning source."""
+    signature = type_signatures._parse(target.name, prototype)
+    name = prototype.partition('(')[0]
+    if (owner is not None and signature['owner'] != owner or signature['destructor']
+            or signature['method'] == signature['owner'].split('::')[-1]):
+        raise ValueError('not an ordinary method of this class')
+    rows = db.execute(
+        'SELECT DISTINCT file,start,end FROM reference_entries WHERE program=? AND address=? '
+        'AND symbol=? AND start IS NOT NULL AND end IS NOT NULL',
+        (program, hex(target.value), prototype)).fetchall()
+    if len(rows) != 1:
+        raise ValueError('missing or ambiguous reference body')
+    path, start, end = rows[0]
+    if path != 'Code/BF2/'+unit or Path(unit).suffix != '.cpp':
+        raise ValueError('reference file differs from the pinned unit')
+    return name, signature, path, start, end
+
+
 def locate(config, state, db, case, candidate, probe, target, pinned):
     item = case.item
     owner = case.declaration['name']
@@ -57,21 +76,8 @@ def locate(config, state, db, case, candidate, probe, target, pinned):
             or probe['symbol'] != f'{target.table}:{target.index}' or probe['address'] != target.value):
         raise ValueError('wrong function or owning unit')
     prototype = type_signatures._prototype(db, target)
-    signature = type_signatures._parse(target.name, prototype)
-    name = prototype.partition('(')[0]
-    if (name.rpartition('::')[0] != owner or not re.fullmatch(r'[A-Za-z_]\w*', name.split('::')[-1])
-            or name.split('::')[-1] == owner.split('::')[-1]):
-        raise ValueError('not an ordinary method of this class')
-    rows = state.db.execute(
-        'SELECT DISTINCT file,start,end FROM reference_entries WHERE program=? AND address=? '
-        'AND symbol=? AND start IS NOT NULL AND end IS NOT NULL',
-        (program, hex(target.value), prototype)).fetchall()
-    if len(rows) != 1:
-        raise ValueError('missing or ambiguous reference body')
-    path, start, end = rows[0]
     unit = item.doc['units'][probe['unit']].removeprefix(item.prefix)
-    if path != 'Code/BF2/'+unit or Path(unit).suffix != '.cpp':
-        raise ValueError('reference file differs from the pinned unit')
+    name, signature, path, start, end = indexed(state.db, program, target, prototype, unit, owner)
     file = config.reference/path
     if file.resolve() != file or not file.is_relative_to(config.reference) or file.stat().st_size > 16*1024*1024:
         raise ValueError('unsupported reference path or size')

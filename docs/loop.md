@@ -106,6 +106,33 @@ shareable context. The selected experiment supplies the compiler settings.
 }
 ```
 
+## Measure existing implementations first
+
+Both pilot and production compare the mapped body before selecting a
+worker. An exact result stops dispatch, including paired pilots. For an
+ordinary out-of-class C++ method the coordinator can also use the local
+reference index. The program, original address, prototype, file and
+line range must resolve uniquely. The path under `src/` must correspond
+to the same path under `Code/BF2/` at the pinned commit. The definition,
+parameters, qualifiers and marked body must agree. A missing or ambiguous
+reference leaves the mapped body available.
+
+The coordinator reads the pinned Git blob locally and tests a distinct
+body in the mapped translation unit. A reference match goes through the
+same fresh acceptance checks as a worker match. Neither local comparison
+consumes a worker attempt. A new task with only unverified comparisons
+parks for investigation before spending a request.
+
+For a mismatch the worker receives the measured source, its diagnostics
+and any separately measured reference body. The linked Linux ia32 primary
+table can supply up to twelve named slots. The coordinator checks the
+original symbol and instruction bytes before identifying a call through
+the receiver's first virtual pointer. Only a narrow first-call pattern
+has this annotation. Aliases, thunks and ambiguous targets are omitted.
+These observations allow runtime overrides and do not prove a whole type.
+Optional sections fit as complete units within the packet limit. The
+saved packet is reused across tiers for the same comparison inputs.
+
 ## Check and run the route
 
 Merge the [local example](../recon.local.example.toml) as described in
@@ -211,7 +238,9 @@ targets. A measured `different` outranks `unverified`, which outranks a refused
 body or compiler failure. Percentage breaks ties. Even 100% can remain
 unverified. Transport failures have no measured candidate.
 
-The production path can verify an already exact baseline without a worker.
+The report records the origin of the strongest non-regressing result in
+`retained` and its evidence in `strongest` after dispatch. Ties favor
+existing source. The per-tier evidence still shows every measured attempt.
 Before publication it rebuilds and compares the baseline and candidate,
 checking prior receipts and preserving verified functions, data, ordering and
 layout. An incomplete unit can gain an exact function. Review the source diff,
