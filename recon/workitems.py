@@ -1,0 +1,201 @@
+"""Bounded source-work groups: byte clones and conservative cross-program names."""
+from collections import Counter, defaultdict
+import csv
+import io
+import json
+
+from .config import ReconError
+from .identify import ELFFile
+from .journal import generated
+from . import symbols
+from .workers import tier_for
+from .util import file_hash
+
+MAX_FUNCTIONS = 500000
+MAX_TABLE_BYTES = 64 * 1024 * 1024
+MAX_BODY_BYTES = 256 * 1024 * 1024
+MAX_OUTPUT_BYTES = 128 * 1024 * 1024
+OUTPUTS = ['targets/work-items.csv', 'targets/work-items.md']
+FIELDS = ('item_id', 'kind', 'representative_program', 'representative_address', 'representative_name',
+          'members', 'members_per_program', 'total_bytes', 'representative_size', 'tier', 'first_step',
+          'program', 'address', 'name', 'size', 'binding', 'unit', 'clone_group', 'clone_role')
+
+
+def build(config, functions):
+    """Each input row has program, address, size, name, binding, unit and body.
+
+    unit_unique describes the original file record, including records with no
+    functions. Missing or ambiguous local scopes never join by name.
+    """
+    if len(functions) > MAX_FUNCTIONS:
+        raise ReconError('workitems: function limit exceeded')
+    rows = sorted(functions, key=lambda r: (r['program'], r['address'], r['name'],
+                                           r.get('unit', ''), str(r.get('unit_table', '')), str(r.get('unit_index', '')),
+                                           r.get('binding', ''), r.get('section', ''), r['body']))
+    if sum(len(r['body']) for r in rows) > MAX_BODY_BYTES:
+        raise ReconError('workitems: body byte limit exceeded')
+    parent = list(range(len(rows)))
+
+    def root(i):
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+
+    def join(indices):
+        first = root(indices[0])
+        for i in indices[1:]:
+            parent[root(i)] = first
+
+    clones, names = defaultdict(list), defaultdict(list)
+    for i, row in enumerate(rows):
+        if row['size'] != len(row['body']) or row['size'] < 0:
+            raise ReconError('workitems: body size differs from symbol')
+        # Empty symbols have no known body, so cannot establish a clone.
+        if row['size']:
+            clones[(row['program'], row['body'])].append(i)
+        if not row['name']:
+            continue
+        if row['binding'] == 'local':
+            if row.get('unit') and row.get('unit_unique', False):
+                names[('local', row['unit'], row['name'])].append(i)
+        elif row['binding'] in ('global', 'weak'):
+            names[('public', row['name'])].append(i)
+    clone_ids, shared_members = {}, set()
+    clone_groups = []
+    for indices in clones.values():
+        if len(indices) < 2:
+            continue
+        join(indices)
+        identifier = f'clone-{len(clone_groups)+1:06d}'
+        for i in indices:
+            clone_ids[i] = identifier
+        rep = rows[indices[0]]
+        clone_groups.append(dict(id=identifier, program=rep['program'], address=f'0x{rep["address"]:x}',
+            name=rep['name'], members=len(indices), size=rep['size'],
+            hex=rep['body'].hex(' ') if rep['size'] <= 16 else ''))
+    for indices in names.values():
+        counts = Counter(rows[i]['program'] for i in indices)
+        unique = [i for i in indices if counts[rows[i]['program']] == 1]
+        if len(unique) > 1:
+            join(unique)
+            shared_members.update(unique)
+    groups = defaultdict(list)
+    for i in range(len(rows)):
+        groups[root(i)].append(i)
+    output, summaries = [], {}
+    item_members = []
+    for number, indices in enumerate(sorted(groups.values(), key=lambda g: g[0]), 1):
+        rep = rows[indices[0]]
+        cloned = any(i in clone_ids for i in indices)
+        shared = any(i in shared_members for i in indices)
+        kind = 'clones+shared' if cloned and shared else 'clones' if cloned else 'shared' if shared else 'single'
+        steps = [config.data['programs'][rows[i]['program']].get('step') for i in indices]
+        common = dict(item_id=f'item-{number:06d}', kind=kind, representative_program=rep['program'],
+            representative_address=f'0x{rep["address"]:x}', representative_name=rep['name'], members=len(indices),
+            members_per_program=json.dumps(dict(sorted(Counter(rows[i]['program'] for i in indices).items())), separators=(',', ':')),
+            total_bytes=sum(rows[i]['size'] for i in indices), representative_size=rep['size'],
+            tier=tier_for(config, rep['size']), first_step=min((s for s in steps if s is not None), default=''))
+        item_members.append(indices)
+        for i in indices:
+            row = rows[i]
+            output.append(dict(common, **{k:row.get(k, '') for k in ('program', 'name', 'size', 'binding', 'unit')},
+                address=f'0x{row["address"]:x}', clone_group=clone_ids.get(i, ''),
+                clone_role=('representative' if i == clones[(row['program'], row['body'])][0] else 'member') if i in clone_ids else ''))
+
+    def summary(selected):
+        chosen = set(selected)
+        def count(subset):
+            relevant = set(subset)
+            items = sum(bool(relevant.intersection(g)) for g in item_members)
+            functions = len(relevant)
+            return dict(functions=functions, work_items=items, members=functions-items,
+                        no_request_share=(functions-items)/functions if functions else 0,
+                        bytes=sum(rows[i]['size'] for i in relevant))
+        value = count(chosen)
+        tiers = defaultdict(list)
+        for i in chosen:
+            tiers[tier_for(config, rows[i]['size'])].append(i)
+        value['tiers'] = {tier: count(indices) for tier, indices in sorted(tiers.items())}
+        return value
+    for program in sorted({r['program'] for r in rows}):
+        summaries[program] = summary(i for i, r in enumerate(rows) if r['program'] == program)
+    first = min((p['step'] for p in config.data['programs'].values() if 'step' in p), default=None)
+    report = dict(programs=summaries, first_step=first,
+                  first_step_summary=summary(i for i, r in enumerate(rows) if config.data['programs'][r['program']].get('step') == first and first is not None),
+                  functions=len(rows), work_items=len(groups),
+                  largest_clone_groups=sorted(clone_groups, key=lambda g: (-g['members'], g['id']))[:20])
+    return output, report
+
+
+def markdown(report):
+    lines = ['# Source work items', '', 'Clone groups are hints; relative references still require comparison.', '',
+             '| Program | Functions | Work items | Members | No own request | Bytes |',
+             '| --- | ---: | ---: | ---: | ---: | ---: |']
+    for name, value in list(report['programs'].items()) + [(f'First step ({report["first_step"]})', report['first_step_summary'])]:
+        for label, s in [(name, value)] + [(name+' / '+tier, s) for tier, s in value['tiers'].items()]:
+            lines.append(f'| {label} | {s["functions"]} | {s["work_items"]} | {s["members"]} | {s["no_request_share"]:.2%} | {s["bytes"]} |')
+    lines += ['', '## Largest clone groups', '', '| Group | Program | Representative | Members | Size | Body (at most 16 bytes) |', '| --- | --- | --- | ---: | ---: | --- |']
+    for g in report['largest_clone_groups']:
+        lines.append(f'| {g["id"]} | {g["program"]} | {g["address"]} | {g["members"]} | {g["size"]} | {g["hex"]} |')
+    return '\n'.join(lines)+'\n'
+
+
+def workitems(config, state=None):
+    selected = list(symbols.selected(config))
+    if any(not (config.root/'targets'/name/'symbols.csv').exists() for name, _ in selected):
+        symbols.symbols(config)
+    rows = []
+    body_bytes = 0
+    for program, data in selected:
+        image = ELFFile(data)
+        records = Counter(s['name'] for s in image.symbols() if s['type'] == 4)
+        sections = {image.section_name(s): s for s in image.sections if s[2] & 4 and s[1] != 8}
+        path = config.root/'targets'/program/'symbols.csv'
+        if path.stat().st_size > MAX_TABLE_BYTES:
+            raise ReconError('workitems: symbol table byte limit exceeded')
+        table = csv.DictReader(io.StringIO(path.read_text(encoding='utf-8'), newline=''))
+        if table.fieldnames != list(symbols.SYMBOL_FIELDS):
+            raise ReconError('workitems: invalid symbol table header')
+        for row in table:
+            if None in row or any(value is None for value in row.values()):
+                raise ReconError('workitems: invalid symbol table row')
+            if len(rows) >= MAX_FUNCTIONS:
+                raise ReconError('workitems: function limit exceeded')
+            address, size = int(row['address'], 0), int(row['size'])
+            section = sections.get(row['section'])
+            if section is None or size < 0 or address < section[3] or address+size > section[3]+section[5]:
+                raise ReconError('workitems: function range exceeds code section')
+            body_bytes += size
+            if body_bytes > MAX_BODY_BYTES:
+                raise ReconError('workitems: body byte limit exceeded')
+            body = image.reader.take(section[4]+address-section[3], size)
+            rows.append(dict(row, program=program, address=address, size=size, body=body,
+                             unit_unique=records[row['unit']] == 1))
+    output, report = build(config, rows)
+    # Charge encoded CSV as it is produced, before a repeated large name can
+    # expand the complete output beyond the bound.
+    class BoundedCSV:
+        def __init__(self):
+            self.data = bytearray()
+        def write(self, text):
+            data = text.encode('utf-8')
+            if len(self.data)+len(data) > MAX_OUTPUT_BYTES:
+                raise ReconError('workitems: output byte limit exceeded')
+            self.data.extend(data)
+    stream = BoundedCSV()
+    writer = csv.DictWriter(stream, FIELDS, lineterminator='\n')
+    writer.writeheader()
+    writer.writerows(output)
+    blobs = [bytes(stream.data), markdown(report).encode()]
+    if sum(map(len, blobs)) > MAX_OUTPUT_BYTES:
+        raise ReconError('workitems: output byte limit exceeded')
+    for path, blob in zip(OUTPUTS, blobs):
+        generated(config.root, path, blob)
+    return report
+
+
+def inputs(config):
+    return dict(logic_version=1, symbols=symbols.inputs(config), tiers=config.data.get('tiers', {}),
+                tables={name: file_hash(config.root/'targets'/name/'symbols.csv')
+                        for name, _ in symbols.selected(config) if (config.root/'targets'/name/'symbols.csv').is_file()})

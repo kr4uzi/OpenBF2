@@ -35,10 +35,9 @@ MAX_ATTEMPTS = 100
 MAX_ENTRIES = 10000
 # Cleanup has a separate safety envelope, including trees rejected by inspection.
 MAX_TMP_CLEANUP_DEPTH = 512
-MAX_TMP_CLEANUP_OPERATIONS = 10 * 20000
 MAX_PATTERN_BYTES = 1024
 MODEL_KEYS = {'kind', 'argv', 'time_limit', 'enabled', 'efforts', 'model', 'effort',
-              'limit_pattern', 'protocol', 'endpoint', 'key'}
+              'limit_pattern', 'tokens_pattern', 'protocol', 'endpoint', 'key', 'transport', 'stdin', 'answer'}
 TIER_KEYS = {'models', 'max_code_bytes', 'attempts', 'batch'}
 
 
@@ -71,16 +70,31 @@ def validate(models, tiers, local):
             re.compile(pattern)
         except re.error as error:
             raise ReconError(f'{key}.limit_pattern: {error}') from error
-        if kind == 'command':
+        tokens_pattern = model.get('tokens_pattern', '')
+        if not isinstance(tokens_pattern, str) or len(tokens_pattern.encode()) > MAX_PATTERN_BYTES:
+            raise ReconError(f'{key}.tokens_pattern: expected bounded regular expression')
+        try:
+            if 'tokens_pattern' in model and re.compile(tokens_pattern).groups != 1:
+                raise ValueError('expected one capturing group')
+        except (re.error, ValueError) as error:
+            raise ReconError(f'{key}.tokens_pattern: {error}') from error
+        transport = model.get('transport', 'http') if kind == 'chat' else 'command'
+        if transport not in ('command', 'http'):
+            raise ReconError(f'{key}.transport: expected command or http')
+        if kind == 'command' and set(model) & {'transport', 'stdin', 'answer'}:
+            raise ReconError(f'{key}: chat transport keys on command model')
+        if transport == 'command':
             if set(model) & {'protocol', 'endpoint', 'key'}:
                 raise ReconError(f'{key}: chat keys on command model')
+            if kind == 'chat' and (type(model.get('stdin')) is not bool or model.get('answer') not in ('file', 'stdout')):
+                raise ReconError(f'{key}: chat command requires stdin boolean and answer file or stdout')
             argv = model.get('argv')
             if not isinstance(argv, list) or not argv or any(not isinstance(v, str) or '\0' in v for v in argv) or not argv[0]:
                 raise ReconError(f'{key}.argv: expected non-empty string list')
             try:
                 for arg in argv:
                     for _, field, spec, conversion in string.Formatter().parse(arg):
-                        if field is not None and (field not in ('job', 'prompt', 'model', 'effort') or spec or conversion):
+                        if field is not None and (field not in (('job', 'prompt', 'model', 'effort') if kind == 'command' else ('work', 'answer', 'request', 'model', 'effort')) or spec or conversion):
                             raise ValueError('unknown placeholder')
                     # Literal replacement tokens have no formatting syntax.
             except ValueError as error:
@@ -89,7 +103,7 @@ def validate(models, tiers, local):
             if not isinstance(efforts, list) or not efforts or any(not isinstance(e, str) or not e for e in efforts) or len(set(efforts)) != len(efforts):
                 raise ReconError(f'{key}.efforts: expected unique allowed effort strings')
         else:
-            if set(model) & {'argv', 'efforts', 'effort'}:
+            if set(model) & {'argv', 'efforts', 'effort', 'stdin', 'answer'}:
                 raise ReconError(f'{key}: command keys on chat model')
             for field in ('protocol', 'endpoint', 'key'):
                 if not isinstance(model.get(field), str) or not model[field]:
@@ -146,14 +160,16 @@ def resolved(config, name, job):
     model = models[name]
     if not model['enabled']:
         raise ReconError(f'models.{name}: disabled')
-    if model['kind'] == 'chat':
-        raise ReconError(f'models.{name}: chat adapter not built yet')
+    if model['kind'] == 'chat' and model.get('transport', 'http') == 'http':
+        raise ReconError(f'models.{name}: chat adapter not built yet (http)')
     values = config.local.get('models', {}).get(name, {})
     if not values.get('model'):
         raise ReconError(f'models.{name}: missing local model value')
     if values.get('effort') not in model['efforts']:
         raise ReconError(f'models.{name}: missing or invalid local effort')
-    fields = dict(job=str(job), prompt='Read TASK.md and follow its job protocol.', **values)
+    fields = dict(job=str(job), prompt='Read TASK.md and follow its job protocol.',
+                  work=str(job), answer=str(job/'answer.txt'), request=str(job/'request.txt'),
+                  model=values['model'], effort=values['effort'])
     # Whole legacy tokens or format fields; inserted values are never scanned again.
     return [values[arg.lower()] if arg in ('MODEL', 'EFFORT') else arg.format_map(fields)
             for arg in model['argv']]
@@ -187,7 +203,8 @@ def scheduling(config):
 
 def worker_status(config):
     data = scheduling(config)
-    return dict(models=check(config), tiers=config.data.get('tiers', {}), pauses=data['pauses'])
+    from .usage import summary
+    return dict(models=check(config), tiers=config.data.get('tiers', {}), pauses=data['pauses'], usage=summary(config))
 
 
 def choose(config, tier):
@@ -323,7 +340,9 @@ except (Exception, KeyboardInterrupt) as error:
 '''
 
 
-def create_job(config, tier, functions, *, identifier=None, trial=False):
+def create_job(config, tier, functions, *, identifier=None, trial=False, shared_context=""):
+    from .chat import bounded_text
+    bounded_text(shared_context, config.data["chat"]["context_bytes"], "shared context")
     settings = config.data.get('tiers', {}).get(tier)
     if settings is None:
         raise ReconError(f'tiers.{tier}: unknown tier')
@@ -359,7 +378,7 @@ def create_job(config, tier, functions, *, identifier=None, trial=False):
         if file.is_file():
             protected[file.relative_to(folder).as_posix()] = hashlib.sha256(file.read_bytes()).hexdigest()
     save_job(folder, dict(tier=tier, functions=list(functions), attempts=settings['attempts'], protected=protected,
-        status='pending', runs=[], results={}, trial=trial))
+        status='pending', runs=[], results={}, trial=trial, shared_context=shared_context))
     return folder
 
 
@@ -470,7 +489,7 @@ def read_job(folder):
         raise ReconError('worker job: missing engine manifest; create a new job')
     try:
         data = json.loads(bounded_read(path, MAX_JOB_BYTES))
-        if (not isinstance(data, dict) or set(data) - {'tier', 'functions', 'protected', 'status', 'runs', 'results', 'trial', 'attempts'} or
+        if (not isinstance(data, dict) or set(data) - {'tier', 'functions', 'protected', 'status', 'runs', 'results', 'trial', 'attempts', 'shared_context', 'chat_pending'} or
                 not {'tier', 'functions', 'protected', 'status', 'runs', 'results'} <= set(data) or
                 type(data.get('trial', False)) is not bool or
                 type(data.get('attempts')) is not int or not 1 <= data['attempts'] <= MAX_ATTEMPTS or
@@ -479,6 +498,8 @@ def read_job(folder):
                 not isinstance(data['protected'], dict) or not isinstance(data['results'], dict) or
                 not isinstance(data['runs'], list)):
             raise ValueError('invalid manifest fields')
+        if not isinstance(data.get('shared_context', ''), str):
+            raise ValueError('invalid shared context')
         for function in data['functions']:
             plain(function, 'job function')
         plain(data['tier'], 'job tier')
@@ -570,45 +591,52 @@ class CommandLog:
         self.stop = threading.Event()
         self.thread = None
 
-    def start(self, pipe):
-        self.thread = threading.Thread(target=self.drain, args=(pipe,), daemon=True)
+    def start(self, pipe, stderr=None, *, stdout_limit=0):
+        self.stdout_data = bytearray()
+        self.stdout_limit = stdout_limit
+        self.thread = threading.Thread(target=self.drain, args=(pipe, stderr), daemon=True)
         self.thread.start()
 
-    def drain(self, pipe):
+    def drain(self, pipe, stderr=None):
+        pipes = [p for p in (pipe, stderr) if p is not None]
         try:
-            fd = pipe.fileno()
-            os.set_blocking(fd, False)
+            primary = pipe.fileno()
+            active = {p.fileno(): p for p in pipes}
+            for fd in active:
+                os.set_blocking(fd, False)
             deadline = None
-            while True:
-                # Even a descendant outside the group cannot hold shutdown open.
+            while active:
                 if self.stop.is_set() and deadline is None:
                     deadline = time.monotonic() + PIPE_DRAIN_SECONDS
                 if deadline is not None and time.monotonic() >= deadline:
                     break
-                if not select.select([fd], [], [], .02)[0]:
-                    continue
-                try:
-                    data = os.read(fd, 65536)
-                except BlockingIOError:
-                    continue
-                if not data:
-                    self.eof = True
-                    break
-                kept = data[:max(0, MAX_LOG_BYTES-self.size)]
-                self.log.write(kept)
-                self.kept.extend(data)
-                if len(self.kept) > MAX_LIMIT_BYTES:
-                    del self.kept[:-MAX_LIMIT_BYTES]
-                self.size += len(kept)
-                if len(data) > len(kept):
-                    self.truncated = True
-                    if self.size == MAX_LOG_BYTES:
-                        self.log.write(LOG_TRUNCATION_MARKER)
-                        self.size += len(LOG_TRUNCATION_MARKER)
+                for fd in select.select(list(active), [], [], .02)[0]:
+                    try:
+                        data = os.read(fd, 65536)
+                    except BlockingIOError:
+                        continue
+                    if not data:
+                        active.pop(fd).close()
+                        continue
+                    if fd == primary and self.stdout_limit:
+                        self.stdout_data.extend(data[:max(0, self.stdout_limit+1-len(self.stdout_data))])
+                    kept = data[:max(0, MAX_LOG_BYTES-self.size)]
+                    self.log.write(kept)
+                    self.kept.extend(data)
+                    if len(self.kept) > MAX_LIMIT_BYTES:
+                        del self.kept[:-MAX_LIMIT_BYTES]
+                    self.size += len(kept)
+                    if len(data) > len(kept):
+                        self.truncated = True
+                        if self.size == MAX_LOG_BYTES:
+                            self.log.write(LOG_TRUNCATION_MARKER)
+                            self.size += len(LOG_TRUNCATION_MARKER)
+            self.eof = not active
         except BaseException as error:
             self.error = error
         finally:
-            pipe.close()
+            for p in pipes:
+                p.close()
 
     def finish(self):
         self.stop.set()
@@ -824,6 +852,52 @@ def flush_rows(config, folder, metadata):
             save_job(folder, metadata)
 
 
+def is_exact(verdict):
+    return re.match(r'^(?:100(?:\.0+)?%\s+)?exact(?:\s|$)', verdict) is not None
+
+
+def evaluate(config, folder, metadata, model, function, number, content, compare, seconds, area, *, missing=False, create=False):
+    key = f'{function}/{number}'
+    if key in metadata['results']:
+        return
+    candidate = folder/'try'/key/'candidate.cpp'
+    if create:
+        with job_directory(folder, folder/'try') as directory:
+            try:
+                os.mkdir(function, dir_fd=directory)
+            except FileExistsError:
+                pass
+        with job_directory(folder, folder/'try'/function) as directory:
+            try:
+                os.mkdir(str(number), dir_fd=directory)
+            except FileExistsError:
+                pass
+        with job_directory(folder, candidate.parent) as directory:
+            try:
+                fd = os.open('candidate.cpp', os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600, dir_fd=directory)
+            except FileExistsError:
+                pass
+            else:
+                with os.fdopen(fd, 'wb') as stream:
+                    stream.write(content)
+                    stream.flush()
+                    os.fsync(stream.fileno())
+    if job_read(folder, candidate, MAX_CANDIDATE_BYTES) != content:
+        raise ReconError('worker changed candidate before comparison')
+    verdict = ('no candidate in answer\n' if missing else
+               compare_snapshot(config, compare, function, content, area) if compare else
+               'not built yet: compare hook is unavailable\n')
+    if not isinstance(verdict, str) or len(verdict.encode()) > MAX_CANDIDATE_BYTES:
+        raise ReconError('compare hook: expected bounded verdict text')
+    if job_read(folder, candidate, MAX_CANDIDATE_BYTES) != content:
+        raise ReconError('worker changed candidate during comparison')
+    metadata['results'][key] = dict(sha256=hashlib.sha256(content).hexdigest(), verdict=verdict, row_pending=True,
+                                   row=dict(model=model, seconds=seconds, time=time.time()))
+    save_job(folder, metadata)
+    flush_rows(config, folder, metadata)
+    publish_result(folder, candidate.parent/'result.txt', verdict)
+
+
 def validate_run(config, tier, model, folder):
     metadata = read_job(folder)
     settings = config.data.get('tiers', {}).get(tier)
@@ -845,14 +919,14 @@ def validate_run(config, tier, model, folder):
     return metadata, argv
 
 
-def empty_tmp(folder):
+def empty_tmp(folder, *, tmp_entries=20000, tmp_depth=64):
     # Reopen each path without following links; descriptors stay bounded with depth.
     operations = 0
 
     def charge(count):
         nonlocal operations
         operations += count
-        if operations > MAX_TMP_CLEANUP_OPERATIONS:
+        if operations > (tmp_entries+1) * (4*(tmp_depth+1)+16):
             raise ReconError(f'worker temporary cleanup: {folder}: operation limit exceeded')
 
     with job_directory(folder, folder/'work') as directory:
@@ -862,26 +936,33 @@ def empty_tmp(folder):
             info = None
         if info is not None:
             if stat.S_ISDIR(info.st_mode):
-                path = folder/'work/tmp'
-                while path != folder/'work':
-                    depth = len(path.relative_to(folder/'work/tmp').parts)
+                base = folder/'work/tmp'
+                pending = [(base, False)]
+                while pending:
+                    path, remove = pending.pop()
+                    depth = len(path.relative_to(base).parts)
                     if depth > MAX_TMP_CLEANUP_DEPTH:
                         raise ReconError(f'worker temporary cleanup: {folder}: depth limit exceeded')
-                    # Include every reopened component plus listing and unlink work.
                     charge(depth+5)
+                    if remove:
+                        with job_directory(folder, path.parent) as parent:
+                            try:
+                                os.rmdir(path.name, dir_fd=parent)
+                            except OSError as error:
+                                import errno
+                                if error.errno != errno.ENOTEMPTY:
+                                    raise
+                                pending.append((path, False))
+                        continue
+                    pending.append((path, True))
                     with job_directory(folder, path) as fd:
                         with os.scandir(fd) as scan:
-                            entry = next(scan, None)
-                            child = entry.name if entry and entry.is_dir(follow_symlinks=False) else None
-                        if entry is not None and child is None:
-                            os.unlink(entry.name, dir_fd=fd)
-                    if child is not None:
-                        path /= child
-                    elif entry is None:
-                        charge(depth+3)
-                        with job_directory(folder, path.parent) as parent:
-                            os.rmdir(path.name, dir_fd=parent)
-                        path = path.parent
+                            for entry in scan:
+                                charge(1)
+                                if entry.is_dir(follow_symlinks=False):
+                                    pending.append((path/entry.name, False))
+                                else:
+                                    os.unlink(entry.name, dir_fd=fd)
             else:
                 os.unlink('tmp', dir_fd=directory)
         os.mkdir('tmp', dir_fd=directory)
@@ -904,6 +985,9 @@ def clean_job_temporaries(folder, metadata):
 
 
 def _run(config, tier, model, folder, compare=None):
+    if config.data['models'][model]['kind'] == 'chat':
+        from .chat import run_chat
+        return run_chat(config, tier, model, folder, compare)
     with compare_area(config) as area:
         return _run_owned(config, tier, model, folder, compare, area)
 
@@ -917,7 +1001,7 @@ def _run_owned(config, tier, model, folder, compare, area):
     # The job copy is an output only, including after a coordinator crash.
     save_job(folder, metadata)
     try:
-        empty_tmp(folder)
+        empty_tmp(folder, **tmp_limits)
     except ReconError:
         metadata['status'] = 'failed'
         save_job(folder, metadata)
@@ -927,7 +1011,8 @@ def _run_owned(config, tier, model, folder, compare, area):
     recover_results(folder, metadata)
     inspect_job(folder, metadata, attempts, **tmp_limits)
     metadata['status'] = 'running'
-    record = dict(model=model, started=time.time(), status='running', exit_status=None, seconds=0,
+    run_results = set(metadata['results'])
+    record = dict(model=model, model_value=config.local['models'][model]['model'], started=time.time(), status='running', exit_status=None, seconds=0,
                   limit_message='', log_truncated=False)
     metadata['runs'].append(record)
     save_job(folder, metadata)
@@ -958,7 +1043,7 @@ def _run_owned(config, tier, model, folder, compare, area):
                 failure = failure or error
                 state = 'failed'
             finally:
-                empty_tmp(folder)
+                empty_tmp(folder, **tmp_limits)
 
     def compare_pass():
         for function, number, candidate in inspect_job(folder, metadata, attempts, **tmp_limits):
@@ -981,17 +1066,12 @@ def _run_owned(config, tier, model, folder, compare, area):
                 raise ReconError('worker supplied its own result')
             if number != 1 + sum(k.startswith(function+'/') for k in metadata['results']):
                 raise ReconError('worker attempts must be sequential')
-            verdict = compare_snapshot(config, compare, function, content, area) if compare else 'not built yet: compare hook is unavailable\n'
-            if not isinstance(verdict, str) or len(verdict.encode()) > MAX_CANDIDATE_BYTES:
-                raise ReconError('compare hook: expected bounded verdict text')
-            if job_read(folder, candidate, MAX_CANDIDATE_BYTES) != content:
-                raise ReconError('worker changed candidate during comparison')
-            compared.add(function)
-            metadata['results'][key] = dict(sha256=fingerprint, verdict=verdict, row_pending=True,
-                row=dict(model=model, seconds=time.monotonic()-started, time=time.time()))
-            save_job(folder, metadata)
-            flush_rows(config, folder, metadata)
-            publish_result(folder, candidate.parent/'result.txt', verdict)
+            try:
+                evaluate(config, folder, metadata, model, function, number, content, compare,
+                         time.monotonic()-started, area)
+            finally:
+                if key in metadata['results']:
+                    compared.add(function)
 
     try:
         capture = CommandLog(folder)
@@ -1089,8 +1169,14 @@ def _run_owned(config, tier, model, folder, compare, area):
                 data = scheduling(config)
                 data['pauses'].pop(model, None)
                 atomic_json(schedule_path(config), data)
+        from .usage import tokens, record_usage
+        record.update(tokens=tokens(config.data['models'][model], capture.kept if capture else b''),
+                      kind='agent', functions=list(metadata['functions']),
+                      exact_functions=len({k.split('/')[0] for k in metadata['results']
+                                           if k not in run_results and is_exact(metadata['results'][k]['verdict'])}))
         metadata['status'] = record['status']
         save_job(folder, metadata)
+        record_usage(config, folder, metadata)
         for function in metadata['functions']:
             if function not in compared:
                 append_attempt(config, function, tier, model, 0, record['status'], record['seconds'],
@@ -1108,6 +1194,8 @@ def run(config, tier, model, folder, compare=None, *, trial=False):
     if trial and not metadata.get('trial', False):
         if metadata['runs']:
             raise ReconError('worker trial: cannot convert an already-run job; create a new job')
+    from .usage import record_usage
+    record_usage(config, folder, metadata)
     state = State(config.root)
     owner = Holder(config.root)
     leased = None
@@ -1143,3 +1231,33 @@ def dispatch(config, tier, functions, compare=None, *, folder=None, trial=False)
         if record['status'] != 'limited':
             return folder, record
     return folder, record
+
+
+def trial(config, tier, model=None, functions=None):
+    settings = config.data.get('tiers', {}).get(tier)
+    if settings is None:
+        raise ReconError(f'tiers.{tier}: unknown tier')
+    functions = settings['batch'] if functions is None else functions
+    if type(functions) is not int or not 1 <= functions <= settings['batch']:
+        raise ReconError('worker trial: functions must fit tier batch')
+    names = [f'trial_{i+1}' for i in range(functions)]
+    calls = {}
+    def compare(function, candidate):
+        calls[function] = calls.get(function, 0)+1
+        return '50% near\ndiffering line: placeholder\n' if calls[function] == 1 else '100% exact\n'
+    if model:
+        # Validate selection before creating a disposable job.
+        if model not in settings['models']:
+            raise ReconError('worker trial: model is not enabled in tier')
+        resolved(config, model, config.root/'state/requests/CHECK')
+    folder = create_job(config, tier, names, trial=True)
+    started = time.monotonic()
+    if model:
+        result = run(config, tier, model, folder, compare, trial=True)
+    else:
+        folder, result = dispatch(config, tier, names, compare, folder=folder, trial=True)
+    metadata = read_job(folder)
+    known = [r['tokens'] for r in metadata['runs'] if r.get('tokens') is not None]
+    return dict(status=result['status'], kind=config.data['models'][metadata['runs'][-1]['model']]['kind'],
+                runs=len(metadata['runs']), compare_calls=sum(calls.values()),
+                seconds=time.monotonic()-started, tokens=sum(known) if known else None)

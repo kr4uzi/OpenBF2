@@ -78,6 +78,9 @@ class Config:
             expect(run.setdefault(key, default), int, 'run.' + key)
             if run[key] < 1:
                 raise ReconError(f"run.{key}: must be positive")
+        from .workers import MAX_TMP_CLEANUP_DEPTH
+        if run['tmp_depth'] > MAX_TMP_CLEANUP_DEPTH:
+            raise ReconError(f'run.tmp_depth: must be at most {MAX_TMP_CLEANUP_DEPTH}')
         expect(run.setdefault('gates', 'stop'), str, 'run.gates')
         if run['gates'] not in ('stop', 'continue'):
             raise ReconError('run.gates: expected stop or continue')
@@ -85,6 +88,15 @@ class Config:
             raise ReconError('run.executor: removed; configure models and tiers')
         if set(run) - {'workers', 'lease_seconds', 'max_attempts', 'gates', 'tmp_entries', 'tmp_depth'}:
             raise ReconError('run: unknown key')
+        from .chat import DEFAULTS
+        chat = self.data.setdefault('chat', {})
+        expect(chat, dict, 'chat')
+        if set(chat) - set(DEFAULTS):
+            raise ReconError('chat: unknown key')
+        for key, default in DEFAULTS.items():
+            expect(chat.setdefault(key, default), int, 'chat.'+key)
+            if not 1 <= chat[key] <= 32*1024*1024:
+                raise ReconError(f'chat.{key}: expected byte bound in 1..33554432')
         container = self.data.setdefault('container', {})
         expect(container.setdefault('engine', 'podman'), str, 'container.engine')
         if not container['engine']:

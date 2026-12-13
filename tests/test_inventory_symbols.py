@@ -376,7 +376,7 @@ class StageTests(RootCase):
         inv.inventory(c, update=True)
         stages = registered(c)
         names = [stage.name for stage in stages]
-        self.assertEqual(names[names.index('identify'):names.index('analyse')], ['identify', 'inventory', 'symbols'])
+        self.assertEqual(names[names.index('identify'):names.index('analyse')], ['identify', 'inventory', 'symbols', 'workitems'])
         selected = [stage for stage in stages if stage.name in ('inventory', 'symbols')]
         def run():
             with patch('recon.toolchains.cleanup'), contextlib.redirect_stdout(io.StringIO()) as output:

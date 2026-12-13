@@ -609,21 +609,19 @@ while not (p/'result.txt').exists(): time.sleep(.01)
         c = self.fixture('pass\n')
         folder = w.create_job(c, 'small', ['f'])
         tmp = folder/'work/tmp'
-        scandir = w.os.scandir
+        rmdir = w.os.rmdir
         listings = 0
 
-        def refill(fd):
+        def refill(name, **kwargs):
             nonlocal listings
             listings += 1
-            # Finite even without the bound, so the regression itself cannot hang.
             if listings <= 100:
                 (tmp/'refilled').touch()
-            return scandir(fd)
+            return rmdir(name, **kwargs)
 
-        with patch.object(w, 'MAX_TMP_CLEANUP_OPERATIONS', 40, create=True), \
-                patch.object(w.os, 'scandir', side_effect=refill):
+        with patch.object(w.os, 'rmdir', side_effect=refill):
             with self.assertRaisesRegex(ReconError, str(folder)+'.*operation limit'):
-                w.empty_tmp(folder)
+                w.empty_tmp(folder, tmp_entries=1, tmp_depth=1)
         self.assertLess(listings, 100)
         w.empty_tmp(folder)
 
@@ -678,3 +676,42 @@ while not (p/'result.txt').exists(): time.sleep(.01)
             # Also remove the deep fixture if the regression fails on an older runtime.
             w.empty_tmp(folder)
         self.assertEqual((outside/'keep').read_text(), 'preserved')
+
+    def test_cleanup_of_many_files_at_allowed_depth(self):
+        c = self.fixture('pass\n')
+        folder = w.create_job(c, 'small', ['f'])
+        path = folder/'work/tmp'
+        for _ in range(9):
+            path /= 'd'
+            path.mkdir()
+        for i in range(19991):
+            (path/str(i)).touch()
+        self.assertEqual(w.inspect_job(folder, self.metadata(folder), 3), [])
+        w.empty_tmp(folder)
+        self.assertEqual(list((folder/'work/tmp').iterdir()), [])
+
+    def test_agent_tokens_use_current_tail_and_count_exact_functions(self):
+        from recon.usage import summary
+        c = self.fixture("p=Path('try/f/1'); p.mkdir(parents=True); (p/'candidate.cpp').write_text('body')\nprint('TOKENS 2,345')\n")
+        c.data['models']['first']['tokens_pattern'] = r'TOKENS ([0-9,]+)'
+        folder = w.create_job(c, 'small', ['f', 'g'], trial=True)
+        with patch.object(w, 'MAX_LOG_BYTES', 16):
+            record = w.run(c, 'small', 'first', folder, lambda *args: '100% exact\n')
+        self.assertEqual(record['tokens'], 2345)
+        stats = summary(c)['first']
+        self.assertEqual((stats['runs'], stats['functions'], stats['exact_functions']), (1, 2, 1))
+        self.assertEqual(stats['tokens_per_function'], 1172.5)
+        other = w.create_job(c, 'small', ['f'], trial=True)
+        c.data['models']['first']['tokens_pattern'] = r'ABSENT ([0-9]+)'
+        self.assertIsNone(w.run(c, 'small', 'first', other)['tokens'])
+        self.assertEqual(summary(c)['first']['unknown_token_runs'], 1)
+
+    def test_agent_tokens_count_saved_exact_verdict_before_interrupted_publication(self):
+        from recon.usage import summary
+        c = self.fixture("p=Path('try/f/1'); p.mkdir(parents=True); (p/'candidate.cpp').write_text('body')\nwhile not (p/'result.txt').exists(): time.sleep(.01)\n")
+        folder = w.create_job(c, 'small', ['f'], trial=True)
+        with patch.object(w, 'publish_result', side_effect=CommandInterrupted()), self.assertRaises(CommandInterrupted):
+            w.run(c, 'small', 'first', folder, lambda *args: '100% exact\n')
+        self.assertEqual(summary(c)['first']['exact_functions'], 1)
+        with (self.root/'state/attempts.csv').open() as stream:
+            self.assertEqual(len(list(csv.DictReader(stream))), 1)

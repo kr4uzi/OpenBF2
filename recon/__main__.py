@@ -20,7 +20,9 @@ def parser():
     p.add_argument('--root', default='.', help='folder containing recon.toml')
     commands = p.add_subparsers(dest='command', required=True)
     for name in ('config', 'status'):
-        commands.add_parser(name)
+        sub = commands.add_parser(name)
+        if name == 'status':
+            sub.add_argument('--json', action='store_true')
     setup_parser = commands.add_parser('setup')
     setup_parser.add_argument('--only', required=True, choices=['ref', 'toolchains'])
     setup_parser.add_argument('--update', action='store_true')
@@ -44,7 +46,7 @@ def parser():
     ident.add_argument('--program')
     ident.add_argument('--json', action='store_true')
     ident.add_argument('--units', action='store_true', help='include ordered ELF unit evidence, without compiler attribution')
-    for name in ('inventory', 'symbols'):
+    for name in ('inventory', 'symbols', 'workitems'):
         sub = commands.add_parser(name)
         sub.add_argument('--json', action='store_true')
         if name == 'inventory':
@@ -59,6 +61,10 @@ def parser():
     worker_run.add_argument('--model', required=True)
     worker_run.add_argument('--job', required=True)
     worker_run.add_argument('--trial', action='store_true', help='keep worker receipts only in disposable state')
+    trial = worker_actions.add_parser('trial')
+    trial.add_argument('--tier', required=True)
+    trial.add_argument('--model')
+    trial.add_argument('--functions', type=int)
     run = commands.add_parser('run')
     run.add_argument('--test-mode', action='store_true', help=argparse.SUPPRESS)
     # Accept root on either side of the command without replacing the global value.
@@ -109,6 +115,11 @@ def main(argv=None):
                 print(f"{args.program or args.file}: {result['format']} {result['bits']}-bit")
                 for key, value in sorted(result.items()):
                     print(f'{key}: {dumps(value).strip()}')
+        elif args.command == 'workitems':
+            from . import workitems
+            with command_signals(), run_lock(config.root):
+                result = workitems.workitems(config)
+            print(dumps(result) if args.json else workitems.markdown(result), end='')
         elif args.command in ('inventory', 'symbols'):
             from . import inventory, symbols
             failed = False
@@ -145,6 +156,12 @@ def main(argv=None):
                 report = workers.check(config, args.model)
                 print(dumps(report), end='')
                 return 0 if all(m['exists'] for m in report.values()) else 2
+            if args.worker_action == 'trial':
+                with command_signals(), run_lock(config.root):
+                    result = workers.trial(config, args.tier, args.model, args.functions)
+                print('kind  requests/runs  compare calls  seconds  tokens')
+                print(f'{result["kind"]}  {result["runs"]}  {result["compare_calls"]}  {result["seconds"]:.3f}  {result["tokens"] if result["tokens"] is not None else "unknown"}')
+                return 0 if result['status'] == 'completed' else 2
             with command_signals(), run_lock(config.root):
                 result = workers.run(config, args.tier, args.model, args.job, trial=args.trial)
             print(dumps(result), end='')

@@ -47,11 +47,105 @@ Other models in that tier can take the job. Expired pauses permit selection agai
 `recon status` lists models, tiers and pause timestamps. Configure a bounded, simple pattern for the command's own
 usage or limit diagnostics; the engine does not infer a match verdict from them.
 
-`kind="chat"` reserves `protocol`, `endpoint` and `key`. The key is an identifier
-for a nonempty string under local `[keys]`; for example, `key="service_key"`
-requires a local `keys.service_key` entry. Absent entries and credential-shaped
-values are refused without echoing the supplied value. This adapter reports
-`not built yet` when selected; it sends no requests.
+`kind="chat"` selects an engine-owned request loop. `transport="command"` is
+implemented; `transport="http"` retains `protocol`, `endpoint` and a named local
+`key`, but reports `not built yet` and sends nothing. An omitted transport keeps
+that HTTP behaviour for older entries. The disabled `chat-low` example uses the
+same command family as the agent entries, with a read-only sandbox, stdin request
+and answer file. It is absent from every tier; enabling it requires a local
+configuration change. Tier lists are unchanged.
+
+## Text requests
+
+The engine sends one request for all open functions in a job. Fixed language
+rules and answer instructions come first, followed by the group's shared context.
+Those two parts remain byte-identical across retries, allowing a provider to
+cache their prefix. Job ids, paths, times and counters never precede the function
+sections. The first request contains each function's placeholder packet. A retry
+contains only each open function's last candidate and bounded compare feedback.
+Exact functions are omitted. `create_job(..., shared_context=TEXT)` supplies the
+shared context. Real packets and a production comparison hook remain outstanding.
+
+Answers contain only sections in this format:
+
+````
+## FUNCTION_ID
+```cpp
+void placeholder() {}
+```
+````
+
+Each heading is a plain function id and is followed immediately by exactly one
+fenced block (`cpp`, `c++`, `c`, or no language). Blank lines between sections are
+allowed. Extra prose, duplicate requested ids, nested or unclosed fences and
+oversized candidates reject the answer. Unknown ids are ignored and counted.
+Missing functions, including every function in a malformed answer, consume an
+attempt without calling the comparison hook. Nonempty accepted code goes through
+the same private comparison snapshot, immutable verdict publication and attempt
+rows as an agent submission. Only the hook's exact verdict removes a function.
+The loop finishes when all functions are exact or their attempts are exhausted;
+its job status is respectively `completed` or `failed`.
+
+`[chat]` configures UTF-8 byte bounds: `request_bytes` (4 MiB), `context_bytes`
+(256 KiB), `packet_bytes` (256 KiB per packet), `feedback_bytes` (64 KiB per function),
+and `answer_bytes` (4 MiB). Each is an integer from 1 to 32 MiB. Candidate and
+verdict bounds remain 1 MiB. Feedback truncation ends at a UTF-8 character boundary;
+a request exceeding its aggregate bound is refused before launching the command.
+
+Chat command arguments support `{model}`, `{effort}`, `{work}`, `{answer}` and
+optional `{request}` with one-pass substitution and no shell. Agent-only `{job}`
+and `{prompt}` are refused. `stdin=true` feeds the entire request; `stdin=false`
+uses the request file. `answer="file"` reads the answer path; `answer="stdout"`
+collects bounded stdout independently of stderr. Both streams still feed the
+bounded diagnostic tail used for limit and token patterns. Each invocation runs
+in a fresh mode-0700 folder under `state/requests/`, containing the request and
+transport log. It receives no job folder, source tree or compare command. The
+command supplies its sandbox. The engine removes the folder afterwards, including
+on timeout or interruption, and removes stale request folders before another
+invocation. Timeouts, process-group shutdown, output bounds, limit detection and
+model pauses follow the agent rules below.
+
+A request's pending answers and attempt numbers are persisted before comparison.
+Resume completes any pending publication without comparing accepted candidates
+again, then starts the next request. A request interrupted before its answer was
+saved counts as missing candidates. Limits and timeouts are resumable, subject to
+pauses and remaining attempts. An escaped process cannot resume.
+
+## Protocol trial and token accounting
+
+```
+./recon.sh worker trial --tier small --model NAME --functions 2
+./recon.sh status --json
+```
+
+`worker trial` creates placeholder packets and uses an engine stand-in comparison:
+the first candidate per function is near, the second exact. It works for either
+adapter kind and prints requests/runs, compare calls, seconds and tokens. Omitting
+`--model` uses normal tier selection and limit fallback; omitting `--functions`
+uses the tier batch size. Trials never write `results/`. Disposable job state and
+accounting remain under `state/`, just as for the existing `worker run --trial`.
+Tests use local stand-in commands for correct and malformed answers, timeouts and
+limits; no live model command is needed to test the protocol.
+
+A model's optional `tokens_pattern` is a regular expression of at most 1024 UTF-8
+bytes with exactly one capturing group. It searches the same current-run 1 MiB
+output tail as `limit_pattern`, including on failures and interruptions. The
+capture must be decimal digits, optionally grouped in thousands with commas,
+spaces or underscores. No match or invalid digits means unknown (`null`), never
+an assumed zero. Model command output determines tokens, never match acceptance.
+
+Every agent run or chat request records model entry and resolved model value,
+tier, adapter kind, function ids, exact-function count, seconds, tokens and trial
+flag in append-only `state/usage.jsonl`. Saved manifests allow idempotent replay;
+a pending chat comparison finishes before its usage row is appended. The file
+has a hard 64 MiB cap: archive disposable state before continuing when reached;
+rows are never silently dropped. `recon status` (also `--json`) includes `usage`
+per model: runs, function appearances, exact functions, known token sum, tokens
+per function and per exact function, and unknown-token runs. Retries count as new
+function appearances. Ratios divide the known token sum by the reported counts;
+unknown-token runs make them partial measurements. All-unknown sums and ratios
+with no denominator are `null`. Trial rows are included and explicitly labelled
+in the underlying log.
 
 ## Job folder and comparison
 
@@ -160,15 +254,17 @@ links, large individual files and many entries there are ordinary temporary use.
 Links are never followed. All entries, including empty directories, empty files
 and links, count toward `run.tmp_entries` (default 20,000); their relative depth
 below `work/tmp/` is at most `run.tmp_depth` (default 64, immediate children have
-depth 1). Both values must be positive integers. Exceeding either fails the run,
+depth 1). Both values must be positive integers; depth cannot exceed 512. Exceeding either fails the run,
 including at command exit before cleanup. Traversal and descriptor-based
 postorder removal are iterative, independent of the interpreter recursion limit.
 After the command group has ended, and again before
 the first inspection on resume, the engine removes the entire temporary tree
 using directory descriptors and creates an empty `work/tmp/`. Drafts elsewhere
 in `work/` retain the strict protocol rules.
-Cleanup separately permits at most 512 directory levels and 200,000 operations,
-charging for reopened path components as well as directory and removal work.
+Cleanup separately permits at most 512 directory levels. Its operation budget is
+`(tmp_entries + 1) * (4 * (tmp_depth + 1) + 16)`, derived from the configured
+inspection limits, charging for reopened path components, listings and removals.
+Each listing unlinks all non-directory entries before postorder directory removal.
 Exceeding either bound raises an error naming the job folder and marks the job
 failed, including before launch on resume. A continuously refilled directory
 therefore cannot keep cleanup running indefinitely. Links are never followed.

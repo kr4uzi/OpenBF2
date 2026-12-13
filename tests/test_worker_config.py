@@ -96,7 +96,7 @@ class WorkerConfigTests(RootCase):
         import tomllib
         from support import PACKAGE_ROOT
         c = Config(PACKAGE_ROOT)
-        self.assertEqual([m['time_limit'] for m in c.data['models'].values()], [600, 1800, 3600, 7200])
+        self.assertEqual([m['time_limit'] for m in c.data['models'].values()], [600, 1800, 3600, 7200, 600])
         self.assertEqual(list(c.data['tiers']), ['small', 'medium', 'large', 'design'])
         self.assertEqual([(t.get('max_code_bytes'), t['batch']) for t in c.data['tiers'].values()], [(128,8), (512,3), (None,1), (None,1)])
         self.assertNotIn('executor', c.data['run'])
@@ -105,7 +105,7 @@ class WorkerConfigTests(RootCase):
         for name, settings in example['models'].items():
             data['models'][name].update(settings)
         w.validate(data['models'], data['tiers'], example)
-        self.assertEqual([m['effort'] for m in example['models'].values()], ['medium', 'medium', 'high', 'high'])
+        self.assertEqual([m['effort'] for m in example['models'].values()], ['medium', 'medium', 'high', 'high', 'medium'])
 
     def test_removed_executor_is_refused_even_for_test_configuration(self):
         p = self.root/'recon.toml'
@@ -171,8 +171,9 @@ efforts=["light"]
         c = Config(PACKAGE_ROOT)
         c.local = tomllib.loads((PACKAGE_ROOT/'recon.local.example.toml').read_text())
         for name, values in c.local['models'].items():
+            c.data['models'][name]['enabled'] = True
             argv = w.resolved(c, name, self.root)
-            self.assertIn('project_root_markers=["TASK.md"]', argv)
+            self.assertIn('project_root_markers=["request.txt"]' if name == 'chat-low' else 'project_root_markers=["TASK.md"]', argv)
             self.assertEqual(argv[argv.index('-m')+1], values['model'])
             self.assertEqual(argv[argv.index('-c')+1], 'model_reasoning_effort='+values['effort'])
 
@@ -188,3 +189,11 @@ efforts=["light"]
             c.data['run'][key] = 3
         c.validate()
         self.assertEqual((c.data['run']['tmp_entries'], c.data['run']['tmp_depth']), (3, 3))
+
+    def test_temporary_depth_cannot_exceed_cleanup_envelope(self):
+        c = self.fixture()
+        c.data['run']['tmp_depth'] = w.MAX_TMP_CLEANUP_DEPTH
+        c.validate()
+        c.data['run']['tmp_depth'] += 1
+        with self.assertRaisesRegex(ReconError, 'run.tmp_depth: must be at most'):
+            c.validate()

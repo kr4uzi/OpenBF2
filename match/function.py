@@ -116,7 +116,8 @@ class Judge:
             self.candidate_file = candidate.file or (files[0] if len(files) == 1 else '')
             if candidate.binding == 0 and self.candidate_files[self.candidate_file] != 1:
                 raise Unusable('local function requires a unique candidate file record')
-            scope = self.program_scope(self.candidate_file)
+            scope = (self.program_scope(self.candidate_file)
+                     if candidate.binding == 0 or self.file_record is not None else None)
             if candidate.binding == 0:
                 if scope is None:
                     raise Unusable('function name requires a unique candidate file record scope in program')

@@ -79,7 +79,7 @@ def registered(config, test_mode=False):
         from .toolchains import names
         return all((c.root/'toolchains'/name/'proof.md').is_file() for name in names(c))
 
-    from . import inventory, symbols
+    from . import inventory, symbols, workitems
 
     return [Stage('reference', index_inputs, build_index, gate=True),
             Stage('identify', originals, identify_all,
@@ -88,6 +88,9 @@ def registered(config, test_mode=False):
             Stage('inventory', inventory.inputs, inventory.inventory,
                   outputs_exist=lambda c: all((c.root/p).is_file() for p in inventory.outputs(c)), outputs=inventory.outputs),
             Stage('symbols', symbols.inputs, symbols.symbols, outputs_exist=symbols.outputs_exist, outputs=symbols.outputs),
+            Stage('workitems', workitems.inputs, workitems.workitems,
+                  outputs_exist=lambda c: all((c.root/p).is_file() for p in workitems.OUTPUTS),
+                  outputs=lambda c: workitems.OUTPUTS),
             missing('analyse', 'Ghidra export, splitter and program ties'),
             Stage('prove-toolchains', proof_inputs, prove_all, gate=True,
                   outputs_exist=proofs_exist),

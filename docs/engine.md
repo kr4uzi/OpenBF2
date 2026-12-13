@@ -17,13 +17,14 @@ recursively; machine paths belong only in that ignored file.
 | `identify FILE [--json] [--units]` | ELF or PE metadata, input size and SHA-256; never executes the input. |
 | `identify --program NAME [--json]` | Same metadata, saved deterministically to `targets/NAME/identify.json`. |
 | `inventory [--json] [--update] [--remove-missing]` | Check originals against `targets/inventory.csv`; only `--update` replaces the reference. Report includes library differences and source-evidence review files. |
+| `workitems [--json]` | Disposable clone/shared-name source groups and per-program, first-step and tier summaries. |
 | `symbols [--json]` | ELF function and file-scope lists, with coverage summary, for configured programs with symbol tables. |
 | `worker check [MODEL]` | Resolve argv and command availability without running. |
 | `worker run --tier TIER --model MODEL --job FOLDER` | Run a command job; see [workers.md](workers.md). |
 | `run` | Ordered stages, gate handling, then the subprocess job pool. |
 | `status` | Stage state, job counts by kind/state and parked reasons, as JSON. |
 
-The implemented stages are `reference` (a gate), `identify`, `inventory`, `symbols`, and
+The implemented stages are `reference` (a gate), `identify`, `inventory`, `symbols`, `workitems`, and
 `prove-toolchains` (a gate for proofs 1 and 2). `analyse`, `find-options`,
 `skeleton`, `match`, and `link` report their missing components and fail.
 Analysis still precedes toolchain proofs in `run`; use the direct `toolchain
@@ -63,7 +64,7 @@ so unchanged outputs do not block the next run; a subsequent foreign edit does.
 
 ## Original-file inventory
 
-Stage order is `identify → inventory → symbols → analyse`. Direct commands need
+Stage order is `identify → inventory → symbols → workitems → analyse`. Direct commands need
 no containers. Set original-folder paths only in `recon.local.toml`.
 Inventory visits the configured `linux_ia32`, `linux_amd64` and `windows` roots.
 Each root is a single program folder: scanning is always shallow, with no recursion
@@ -481,3 +482,47 @@ counts (`pairs`, `disagreements`, `overlaps`). A reversed neighbouring code-anch
 pair makes only its intervening functions ambiguous. Output names and candidate lists
 share bounded emission budgets; excessive ambiguity refuses rather than
 silently truncating the candidate set.
+
+
+## Source work items
+
+`./recon.sh workitems [--json]` reads `symbols.csv` for all configured ELF targets
+and their original program bytes. Missing tables trigger the symbol stage first.
+The stage follows `symbols` in `recon run`; original hashes, symbol-table hashes,
+program steps and size-tier configuration invalidate its saved inputs.
+
+Within each program, nonzero-sized byte-identical bodies form clone groups with
+the lowest-address representative. This is a hint: equal relative-call bytes at
+different addresses can name different targets. The eventual engine must try the
+representative's accepted source on every member and let comparison decide.
+Zero-size symbols have unknown bodies and never establish byte clones.
+
+Full public symbol names join across programs when unique within each program.
+Local names join only when the name and file-record name agree, both names are
+unique per program, and the original file record occurs once on each side.
+Missing or repeated local records stay apart. Clone and shared-name relations
+are combined transitively into work items; they never claim an exact match.
+
+The disposable, ignored `targets/work-items.csv` has one row per function with
+its item id and kind (`single`, `clones`, `shared`, `clones+shared`), representative
+program/address/name, member count and per-program counts, summed bytes,
+representative size and size tier, and lowest configured step among its members.
+Functions also retain program, address, symbol name, size, linkage, file record,
+clone group and clone role. Items and ids are deterministic in program-name,
+address and symbol order. The item representative is the first member in that
+order. Calibration-only items have an empty first step.
+
+`targets/work-items.md` and `--json` summarize every program and the configured
+first step alone: function symbols, distinct intersecting work items, members
+(functions minus items), member share and summed symbol bytes. Each size tier
+also has that split, classified by each function's own size; an item may intersect
+more than one tier. Aliases and zero-sized function symbols count explicitly;
+bytes sum symbol sizes rather than section coverage. The 20 largest clone groups
+include a body hex dump when at most 16 bytes, to expose generator patterns.
+
+Bounds are 500,000 functions overall, 64 MiB per input symbol table, 256 MiB of
+function bodies and 128 MiB combined generated output. ELF inputs retain the
+inventory reader's file bounds. Output is charged while encoding CSV, before
+publication through generated-file ownership. These two work-item reports are
+estimates, excluded from version control; comparison ledgers remain versioned.
+No source reconstruction or accepted-text propagation runs in this stage.

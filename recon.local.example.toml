@@ -14,3 +14,7 @@ effort = "high"
 [models.agent-xhigh]
 model = "gpt-6.3-astra"
 effort = "high"
+
+[models.chat-low]
+model = "gpt-6-luna"
+effort = "medium"

@@ -288,6 +288,7 @@ time_limit = 600
 enabled = true
 efforts = ["low", "medium", "high", "xhigh"]
 limit_pattern = "(?im)^.*(?:usage limit|rate limit|quota exceeded).*$"
+tokens_pattern = '(?im)^tokens used\s*\n([0-9][0-9,]*)\s*$'
 
 [models.agent-medium]
 kind = "command"
@@ -296,6 +297,7 @@ time_limit = 1800
 enabled = true
 efforts = ["low", "medium", "high", "xhigh"]
 limit_pattern = "(?im)^.*(?:usage limit|rate limit|quota exceeded).*$"
+tokens_pattern = '(?im)^tokens used\s*\n([0-9][0-9,]*)\s*$'
 
 [models.agent-high]
 kind = "command"
@@ -304,6 +306,7 @@ time_limit = 3600
 enabled = true
 efforts = ["low", "medium", "high", "xhigh"]
 limit_pattern = "(?im)^.*(?:usage limit|rate limit|quota exceeded).*$"
+tokens_pattern = '(?im)^tokens used\s*\n([0-9][0-9,]*)\s*$'
 
 [models.agent-xhigh]
 kind = "command"
@@ -312,6 +315,20 @@ time_limit = 7200
 enabled = true
 efforts = ["low", "medium", "high", "xhigh"]
 limit_pattern = "(?im)^.*(?:usage limit|rate limit|quota exceeded).*$"
+tokens_pattern = '(?im)^tokens used\s*\n([0-9][0-9,]*)\s*$'
+
+# Text request transport, available for explicit local selection after enabling.
+[models.chat-low]
+kind = "chat"
+transport = "command"
+argv = ["codex", "exec", "-m", "{model}", "-c", "model_reasoning_effort={effort}", "-c", 'project_root_markers=["request.txt"]', "-s", "read-only", "--skip-git-repo-check", "--ephemeral", "-C", "{work}", "-o", "{answer}", "-"]
+stdin = true
+answer = "file"
+time_limit = 600
+enabled = false
+efforts = ["low", "medium", "high", "xhigh"]
+limit_pattern = "(?im)^.*(?:usage limit|rate limit|quota exceeded).*$"
+tokens_pattern = '(?im)^tokens used\s*\n([0-9][0-9,]*)\s*$'
 
 [tiers.small]
 models = ["agent-low"]

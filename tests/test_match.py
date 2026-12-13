@@ -478,6 +478,18 @@ class MatchTests(unittest.TestCase):
                 self.assertEqual((rows[0]['state'], code), ('different', 1) if changed else ('exact', 0))
                 self.assertEqual((rows[0]['data_ranges'][0]['offset'], rows[0]['data_ranges'][0]['size']), (offset-4, 8))
 
+    def test_global_function_needs_no_scope_for_repeated_file_record(self):
+        p, o = Writer(2), Writer(1)
+        p.section('.text', b'\xc3', flags=6, address=0x1000)
+        o.section('.text', b'\xc3', flags=6)
+        for _ in range(2):
+            p.symbol('unit.cpp', kind=4, binding=0, section=0xfff1)
+        o.symbol('unit.cpp', kind=4, binding=0, section=0xfff1)
+        p.symbol('f', 0x1000, 1)
+        o.symbol('f', 0, 1)
+        rows, code = compare(ELF(p.build()), ELF(o.build()), name='f')
+        self.assertEqual((rows[0]['state'], code), ('exact', 0))
+
     def test_repeated_file_scope_requires_caller_selection(self):
         for selected in (0, 1):
             for mode in ('unique', 'function', 'ambiguous', 'missing', 'missing_function', 'wrong_type', 'wrong_target'):
