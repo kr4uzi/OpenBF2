@@ -179,6 +179,11 @@ The complete destructor still emits two `IBase` table writes and occupies
 62 bytes against 43. Removing the shared base destructor lost existing
 type evidence. The ordered snapshot preserves the reduced stream declarations.
 
+The [stream assertion study](stream-frames.md) uses this frozen snapshot
+as input. Its isolated class and body proposal raises the stream subset
+from five to nine matches among the same ten functions. The destructor
+remains open.
+
 ### Reproduce the comparison
 
 After the reduced run above, use the same configured original and compiler.

@@ -323,12 +323,21 @@ Remaining differences have distinct causes or constraints.
   original is weak. Simply marking the unused definition inline removed
   it from this object and lost a verified body. Resolving ownership needs
   a real consumer of the factory.
-* The original read and write methods reserve 376 bytes of stack. A
-  diagnostic using a conditional read count and separate growth branches
-  recovered the register and branch choices but reserved only 24 bytes.
-  Both begin methods reserve 360 bytes against 24. Both end methods
-  reserve 328 bytes against zero. The original source construct remains
-  unknown. No artificial storage was added.
+* Seven methods reserve unexpectedly large stack frames. The
+  [release assertion study](stream-frames.md) reproduces all seven
+  functions exactly in an isolated proposal. It keeps the refined class
+  declaration and tests the bodies against the original Linux program.
+
+### MemStream release assertions
+
+The [stream checks plan](../targets/bf2-linux-ia32/memstream-checks.json)
+supports **24/26 normal targets**, all **15 adjustment thunks** and
+all **6 field ranges**. Both open targets are destructor variants.
+The unit also has a factory binding conflict. Across the same seven
+units, the candidate preserves all 46 probe matches and adds four,
+reaching **50/67** and **5,003/9,350**
+unique bytes. These are post-evaluation observations. Production and
+the locked compiler selection are unchanged.
 
 ### Camera and multiple inheritance
 

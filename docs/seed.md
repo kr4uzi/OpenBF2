@@ -141,4 +141,5 @@ and copy operation. Rebuilding all nine units preserved the 51 matching
 probes and the previously verified unit facts. The method still scored
 12.22%. At offset 5 the original reserves 376 stack bytes and the candidate
 reserves 24. The candidate has 87 bytes against 90 in the original. The
-[stack discrepancy](types.md#memstream-refinements) remains unresolved.
+[release assertion study](stream-frames.md) also tests the conditional
+expression with disabled diagnostics and matches the complete function.

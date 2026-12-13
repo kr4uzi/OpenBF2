@@ -360,7 +360,8 @@ integer. Two bytes differ. The return values of these methods can
 differ even when the stream is readable. For `read`, the best submission
 and existing source both reserve 24 stack bytes. The original reserves
 376. The call operand for `memcpy` is also at a different offset.
-The measurements leave the cause of the frame-size difference open.
+The separate [release assertion study](stream-frames.md) reproduces
+the stack reservation and matches the complete method.
 
 ## Stream comparison starting from existing source
 
@@ -404,8 +405,11 @@ bytes and three four-byte relocation fields. The plain bytes agree,
 and the corresponding fields resolve to the same copy routine, allocation
 routine and virtual table. This diagnostic explains the low positional
 score. The frame sizes and instruction positions still differ, so the
-judge reports `different`. The original source construct behind the
-larger frame is unknown. For `write`, the original reserves 376 bytes
+judge reports `different`. For `write`, the original reserves 376 bytes
 and the control reserves 24. The growth calculation also differs.
 The original selects the size with a conditional branch and the
 control emits a conditional move.
+
+The [release assertion study](stream-frames.md) compares an isolated
+proposal containing both source changes and the refined class. Its
+results are independent of the HTTP attempts above.
