@@ -101,8 +101,6 @@ class Unit:
         self.used_bytes = self.used_fields = 0
         self.judge = UnitJudge(program, candidate, file_record, symbol_pairs=self.pairs)
         self.ownership = Ownership(basis, linker_made=linker_sections(program, (candidate,)))
-        for e in self.ownership.unplaced:
-            self.add('extent', e['name'], 'unverified', 'program global has no certain extent or usable adjoining gap')
         definitions = set()
         for s in candidate.symtab:
             if s.binding != 1 or s.kind not in (1, 2) or not s.section:
@@ -799,6 +797,16 @@ class Unit:
         self.appended_checks()
         self.localized_checks()
         self.leftovers()
+        distant = {}
+        if not self.other and all(r['state'] in ('exact', 'boundary') for r in self.rows):
+            distant = self.ownership.distant_extents(self.key, self.o, self.pairs, self.section_contributions)
+        for e in self.ownership.unplaced:
+            proof = distant.get((e['table'], e['index']))
+            if proof:
+                self.add('extent', e['name'], 'boundary', 'unplaced global beyond a separate private code run',
+                         symbol=e, exclusion=proof)
+            else:
+                self.add('extent', e['name'], 'unverified', 'program global has no certain extent or usable adjoining gap')
         counts = {v: sum(r['state'] == v for r in self.rows) for v in VERDICTS}
         complete = not any(counts[v] for v in VERDICTS[1:-1])
         result = dict(state='complete' if complete else 'incomplete',

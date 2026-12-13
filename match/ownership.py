@@ -41,6 +41,7 @@ class Ownership:
         self.units = [s.scope for s in program.symtab if s.kind == 4]
         order = {key: n for n, key in enumerate(self.units)}
         self.certain, self.gaps, self.unplaced = {}, [], []
+        self._tail = None
         self.weak = {identity(s): entry(s) for s in program.symtab
                      if s.name and s.binding == 2 and s.kind in (1, 2, 6)
                      and 0 < s.section < len(program.sections)
@@ -84,7 +85,89 @@ class Ownership:
                            before=list(left[2]) if left else None, after=list(right[2]) if right else None)
                 self.gaps.append(gap)
                 in_gaps.update(identity(s) for s in entries)
-            self.unplaced.extend(entry(s) for s in globals_ if identity(s) not in self.certain and identity(s) not in in_gaps)
+            unplaced = [s for s in globals_ if identity(s) not in self.certain and identity(s) not in in_gaps]
+            self.unplaced.extend(entry(s) for s in unplaced)
+            if (unplaced and kind == 2 and program.kind == 2 and len(spans) >= 3
+                    and program.section(section).name == '.text'
+                    and sum(s.name == '.text' for s in program.sections) == 1):
+                self._tail = self._reversed_tail(program, section, order, spans, unplaced)
+
+    @staticmethod
+    def _reversed_tail(program, section, order, spans, unplaced):
+        """Only the last two private runs reverse file order. Never assign their gap."""
+        text = program.section(section)
+        if (text.kind != 1 or text.flags != 6 or
+                any(i != section and s.flags & 2 and s.size and s.address < text.address+text.size
+                    and text.address < s.address+s.size for i, s in enumerate(program.sections))):
+            return None
+        left, right = spans[-2:]
+        if (order[left[2]] <= order[right[2]]
+                or any(a[1] > b[0] or a[0] == b[0] for a, b in zip(spans, spans[1:]))
+                or any(order[a[2]] >= order[b[2]] for a, b in zip(spans[:-2], spans[1:-1]))):
+            return None
+        anchors = defaultdict(set)
+        separator = None
+        for s in program.symtab:
+            if s.section != section or s.binding != 0 or s.kind != 2:
+                continue
+            if (not s.name or s.scope not in order or s.value < text.address or
+                    s.value+s.size > text.address+text.size):
+                return None
+            anchors[s.scope].add(identity(s))
+            if s.scope == left[2] and s.size:
+                separator = identity(s)
+        if not separator:
+            return None
+        # A zero-sized function still occupies a named position.
+        distant = {identity(s): s.name for s in unplaced
+                   if left[1] <= s.value and s.value+max(s.size, 1) <= right[0]}
+        return section, left, right, separator, anchors, distant
+
+    def distant_extents(self, key, obj, pairs, contributions):
+        """Exclude the final gap only for a positively located, earlier source unit."""
+        if not self._tail or obj.kind != 1:
+            return {}
+        section, left, right, separator, anchors, distant = self._tail
+        if key not in anchors or not right[2] < key < left[2]:
+            return {}
+        ordinary = [i for i, s in enumerate(obj.sections) if s.name == '.text']
+        if len(ordinary) != 1:
+            return {}
+        main, = ordinary
+        placed = defaultdict(list)
+        for c in contributions:
+            placed[c['input_section']].append(c)
+        functions = defaultdict(list)
+        definitions = {s.name for s in obj.symtab if s.section}
+        for s in obj.symtab:
+            if s.section and s.kind == 2:
+                functions[s.section].append(s)
+        for i, sec in enumerate(obj.sections):
+            if i != main and not (sec.size and sec.flags & 4):
+                continue
+            if sec.flags != 6 or sec.kind != 1 or not functions[i] or len(placed[i]) != 1:
+                return {}
+            span, = placed[i]
+            if (span['section'] != section or span['state'] != 'exact' or span['offset']
+                    or span['basis'] != 'named object' or span['size'] != sec.size
+                    or span['start']+sec.size > left[0]):
+                return {}
+            # Only independently located weak copies can accompany the ordinary run.
+            if i != main and (span['sharing'] != 'weak' or len(functions[i]) != 1
+                              or sec.name != '.gnu.linkonce.t.'+functions[i][0].name):
+                return {}
+            for s in functions[i]:
+                original = pairs.get(s.index)
+                if (not original or not s.size or original.binding != s.binding
+                        or original.size != s.size or original.section != section
+                        or s.value+s.size > sec.size or original.value != span['start']+s.value):
+                    return {}
+        local = {identity(pairs[s.index]) for s in functions[main] if s.binding == 0}
+        if local != anchors[key]:
+            return {}
+        return {sid: dict(section=section, start=placed[main][0]['start'], size=obj.section(main).size,
+                          separator=list(left[2]), private_function=list(separator), end_anchor=list(right[2]))
+                for sid, name in distant.items() if name not in definitions}
 
     @staticmethod
     def side(gap, key):
@@ -349,6 +432,10 @@ def check_boundaries(program, reports, *, all_units=False, objects=None, others=
         weak_rows.append(dict(symbol=symbol, state=state, definitions=definitions))
     coverage_rows = []
     if all_units:
+        # An exclusion from a distant file is never proof of a definition.
+        unplaced = {(s['table'], s['index']) for s in evidence.unplaced}
+        coverage_rows.extend(dict(symbol=s, state='open', reason='program global has no established owner')
+                             for s in evidence.unplaced)
         layout, _, _ = derive(basis)
         layout += derive_objects(basis)
         owners = {}
@@ -366,7 +453,7 @@ def check_boundaries(program, reports, *, all_units=False, objects=None, others=
             defined.update((d['symbol']['table'], d['symbol']['index'])
                            for d in report['weak_symbols'] if d['state'] == 'exact')
         for s in allocated:
-            if identity(s) in appended:
+            if identity(s) in appended or identity(s) in unplaced:
                 continue
             owner = s.scope if s.scope in evidence.units else owners.get(identity(s))
             if owner is not None:
