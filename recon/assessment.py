@@ -14,7 +14,7 @@ def _key(symbol):
     return f'{symbol.table}:{symbol.index}'
 
 
-def resolve(program, unit, symbol):
+def resolve(program, unit, symbol, *, layout=None):
     """Require an original identity and owner before offering a worker the task."""
     if program.kind != 2 or len({s.table for s in program.symtab}) != 1:
         raise ReconError('comparison requires a non-PIC ELF ia32 executable with one static symbol table')
@@ -36,8 +36,11 @@ def resolve(program, unit, symbol):
         # A global's name alone says nothing about where the definition lives.
         # Allow the sole possible file in a gap. The candidate's actual claim
         # still has to be accepted by the independent unit judge.
-        rows, _, _ = derive(program)
-        row = next(r for r in rows if (r['symbol_table'], r['symbol_index']) == identity(target))
+        if layout is None:
+            rows, _, _ = derive(program)
+            row = next(r for r in rows if (r['symbol_table'], r['symbol_index']) == identity(target))
+        else:
+            row = layout[identity(target)]
         owner = row['emitted_index'] if target.binding == 2 else row['unit_index']
         if owner != record.index:
             possible = json.loads(row['unit_candidates'] or '[]')
@@ -217,6 +220,13 @@ def assess(program, candidate, unit, symbol, name, *, runtime=None):
         judge, report, _ = run_unit(program, candidate, int(unit.split(':')[1]), runtime=runtime)
     except Unusable as error:
         return dict(outcome, diagnostics=public(str(error))[:1024])
+    return from_report(program, candidate, target, judge, report, runtime=runtime)
+
+
+def from_report(program, candidate, target, judge, report, *, runtime=None):
+    """Apply the same function checks when evaluating several definitions from one build."""
+    name = target.name
+    outcome = dict(state='unverified', percentage=0.0)
     provisional = _unsettled(judge, report)
     outcome.update(unit_state=report['state'], facts=_facts(judge, report, provisional))
     if runtime is not None:

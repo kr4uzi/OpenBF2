@@ -15,15 +15,19 @@ from .util import atomic_json, file_hash
 
 
 _RUNTIME_UNIT = '33:34'
+# BoneManager, CollisionMeshTemplate and Mat3 also reference the linked
+# handle. The matcher still has to verify the provider and each relocation.
+_EXTRA_RUNTIME_UNITS = frozenset(('33:3176', '33:3739', '33:3809'))
 
 
 def _runtime(config, original, profile, unit, desc):
-    """Only the two measured stream units can request this linked provider."""
+    """Limit the provider to file records with observed handle references."""
     row = desc['units'].get(_RUNTIME_UNIT)
     if not row or row['kind'] != 'library':
         return None
     from . import stream_units
-    if profile['program'] != stream_units.PROGRAM or unit not in stream_units.TARGETS:
+    if (profile['program'] != stream_units.PROGRAM
+            or unit not in stream_units.TARGETS and unit not in _EXTRA_RUNTIME_UNITS):
         return None
 
     def spec(record):
@@ -102,6 +106,13 @@ def source_inputs(root):
 
 
 class Unit:
+    @property
+    def source_root(self):
+        return self.config.root
+
+    def description_path(self):
+        return build.description_path(self.config, self.program)
+
     def __init__(self, config, task, *, pilot=False):
         self.config, self.task, self.pilot = config, task, pilot
         if not isinstance(task, dict) or not all(isinstance(task.get(k), str) and task[k].strip()
@@ -116,7 +127,7 @@ class Unit:
         if sha256(self.original.data).hexdigest() != self.profile['program_sha256']:
             raise ReconError('original changed after selecting profile')
         self.target = assessment.resolve(self.original, self.unit, task['symbol'])
-        self.description = build.description_path(config, self.program)
+        self.description = self.description_path()
         contents = self.description.read_bytes()
         self.description_hash = sha256(contents).hexdigest()
         desc = build.validate_description(json.loads(contents))
@@ -129,8 +140,8 @@ class Unit:
                 build.language(self.source) != self.profile['language'] or
                 override and override['source'] != self.source):
             raise ReconError('missing or inconsistent source, file record or profile scope')
-        build.tree_path(config.root, self.source)
-        self.inputs = source_inputs(config.root)
+        build.tree_path(self.source_root, self.source)
+        self.inputs = source_inputs(self.source_root)
         if self.source not in self.inputs:
             raise ReconError('missing translation unit '+self.source)
         self.identity = dict(program=self.program, program_sha256=self.profile['program_sha256'],
@@ -147,7 +158,7 @@ class Unit:
                                   self.task['experiment'], self.unit, pilot=self.pilot)
 
     def check_inputs(self):
-        if (self.inputs != source_inputs(self.config.root) or file_hash(self.description) != self.description_hash
+        if (self.inputs != source_inputs(self.source_root) or file_hash(self.description) != self.description_hash
                 or file_hash(self.config.original(self.program)) != self.profile['program_sha256']
                 or self.identity['judge'] != build.judge_hash() or self.select() != self.profile):
             raise ReconError('stale comparison inputs, re-run against the current baseline')
@@ -174,7 +185,7 @@ class Unit:
         if (not isinstance(slot, str) or not re.fullmatch(r'[A-Za-z_]\w{0,127}', slot) or
                 list(slots.values()).count(slot) != 1):
             raise ReconError('build.json requires a unique body slot for the original symbol')
-        data = (self.config.root/self.source).read_bytes()
+        data = (self.source_root/self.source).read_bytes()
         if sha256(data).hexdigest() != self.inputs[self.source]:
             raise ReconError('translation unit changed')
         start, end = (f'/* {tag}:{slot} */'.encode() for tag in ('recon', 'end'))
@@ -234,7 +245,7 @@ class Unit:
                 path.parent.mkdir(parents=True, exist_ok=True)
                 data = replacements.get(name)
                 if data is None:
-                    data = (config.root/name).read_bytes()
+                    data = (self.source_root/name).read_bytes()
                     if sha256(data).hexdigest() != self.inputs[name]:
                         raise ReconError('input changed during snapshot: '+name)
                 with path.open('xb') as stream:

@@ -271,6 +271,17 @@ def solve(config, task, *, pilot=False, both=False):
         raise ReconError('unknown worker task fields')
     approval = type_retry.approved(config, task, pilot)
     unit = Unit(config, task, pilot=pilot)
+    return _solve(config, task, unit, pilot, both, approval)
+
+
+def session_key(program_sha256, symbol, pilot, *, queue=None):
+    key = digest([program_sha256, symbol, pilot])
+    return digest([queue, key]) if queue else key
+
+
+def _solve(config, task, unit, pilot, both, approval, *, queue=None):
+    if queue and not pilot:
+        raise ReconError('an isolated queue can only run pilot comparisons')
     if approval:
         unit.identity['type_plan'] = task['type_plan']
     unit.body()
@@ -281,7 +292,7 @@ def solve(config, task, *, pilot=False, both=False):
         raise ReconError('unusable baseline: '+baseline['diagnostics'])
     if not pilot:
         unit.check_baseline(baseline)
-    key = digest([unit.profile['program_sha256'], task['symbol'], pilot])
+    key = session_key(unit.profile['program_sha256'], task['symbol'], pilot, queue=queue)
     path = config.root/'state/loops'/(key+'.json')
     report = dict(program=unit.program, symbol=task['symbol'], profile=unit.profile['status'],
                   pilot=pilot, runs=[], baseline=baseline['state'], baseline_percentage=baseline['percentage'])

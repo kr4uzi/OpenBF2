@@ -87,6 +87,25 @@ class RuntimeComparison(unittest.TestCase):
             self.unit()
         self.provider.assert_not_called()
 
+    def test_additional_owners_use_the_same_proof_and_fail_closed(self):
+        self.assertEqual(comparison._EXTRA_RUNTIME_UNITS, {'33:3176', '33:3739', '33:3809'})
+        with patch.object(stream_units, 'TARGETS', ()), \
+                patch.object(comparison, '_EXTRA_RUNTIME_UNITS', frozenset(('5:6',))):
+            aided = self.unit().measure()
+            self.assertEqual((aided['state'], aided['runtime']['object_sha256']), ('exact', self.sha))
+            self.desc['units']['5:6']['option_set'] = 'other'
+            atomic_json(self.path, self.desc)
+            with self.assertRaisesRegex(ReconError, 'mapping'):
+                self.unit()
+        self.provider.assert_called_once()
+
+    def test_non_consumers_do_not_request_the_provider(self):
+        for key in ('33:1738', '33:571', '33:992', '33:34', '34:3176'):
+            self.assertIsNone(comparison._runtime(self.config, None, self.profile, key, self.desc))
+        foreign = dict(self.profile, program='other')
+        self.assertIsNone(comparison._runtime(self.config, None, foreign, '33:3176', self.desc))
+        self.provider.assert_not_called()
+
     def test_reject_wrong_mapping_and_provider(self):
         for change in (dict(name='different.c'), dict(input='/other/crtbegin.o'),
                        dict(member='crtbegin.o'), dict(source='src/crtstuff.c'), dict(option_set='other')):
