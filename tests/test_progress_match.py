@@ -1,0 +1,191 @@
+"""Independent measurements on invented ELF files. No kit or compiler."""
+import json
+from pathlib import Path
+import tempfile
+from types import SimpleNamespace
+import unittest
+from unittest.mock import patch
+
+from match import ELF
+from match_fixtures import Writer
+from recon import build, progress_match
+from recon.config import ReconError
+from recon.util import atomic_json, file_hash
+
+
+class ProgressTests(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.root = Path(folder.name).resolve()
+        self.original = self.root/'secret-original'
+        self.config = SimpleNamespace(root=self.root, original=lambda name: self.original)
+        self.description = self.root/'targets/mini/build.json'
+        self.manifest = self.root/'cache/build/mini/manifest.json'
+        self.objects = {}
+        p = Writer(2)
+        text = p.section('.text', b'abcdefg', flags=6, address=0x1000)
+        for offset, data, name in ((0, b'abc', 'secret.cpp'), (3, b'defg', 'runtime.c')):
+            p.symbol(name, binding=0, kind=4, section=0xfff1)
+            p.symbol('secret'+str(offset), 0x1000+offset, len(data), binding=0, section=text)
+            obj = Writer(1)
+            code = obj.section('.text', data, flags=6)
+            obj.symbol(name, binding=0, kind=4, section=0xfff1)
+            obj.symbol('secret'+str(offset), 0, len(data), binding=0, section=code)
+            self.objects[name] = obj
+        self.program = p
+        self.original.write_bytes(p.build())
+
+    def snapshot(self, **kwargs):
+        return progress_match.measure(self.config, 'mini', **kwargs)
+
+    def fixture(self):
+        (self.root/'src').mkdir()
+        (self.root/'src/secret.cpp').write_text('source')
+        (self.root/'src/shared.h').write_text('header')
+        desc = build.refresh(ELF.read(self.original))
+        desc['option_sets']['fixture'] = dict(kit='fixture', compiler='cc', options=['-O2'], includes=['src'])
+        desc['defaults'] = {'c++': 'fixture', 'c': 'fixture'}
+        source, library = desc['units'].values()
+        source['source'] = 'src/secret.cpp'
+        library.update(kind='library', input='/lib/secret.a', member='runtime.o')
+        atomic_json(self.description, desc)
+
+        def fake_compile(config, kit, command, work):
+            name = 'runtime.c' if command[0] == 'sh' else 'secret.cpp'
+            (work/'unit.o').write_bytes(self.objects[name].build())
+            (work/'unit.d').write_text('unit.o: /checkout/src/secret.cpp /checkout/src/shared.h\n')
+            return SimpleNamespace(returncode=0, stdout='secret compiler output')
+
+        with patch.object(build, 'compile_step', fake_compile):
+            return build.build(self.config, 'mini', identity_fn=lambda *_: dict(
+                kit='fixture', image='secret-id', rootfs='a'*64))
+
+    def test_empty_checkout_fresh_joint_summary_and_vtable_denominator(self):
+        data = self.program.section('.rodata', bytes(12), address=0x2000)
+        for name in ('_ZTV1A', '_ZTV1B'):
+            self.program.symbol(name, 0x2000, 12, kind=1, section=data)
+        self.original.write_bytes(self.program.build())
+        before = set(self.root.rglob('*'))
+        result = self.snapshot()
+        self.assertEqual(before, set(self.root.rglob('*')))
+        self.assertEqual(result['program_sha256'], file_hash(self.original))
+        self.assertEqual(result['input'], 'no-source')
+        self.assertEqual(result['functions'], dict(total=2, todo=2, exact=0, near=0, library=0))
+        self.assertEqual(result['units']['no_source'], 2)
+        self.assertEqual(result['joint'], dict(state='partial', uncovered=2))
+        self.assertEqual(result['vtables'], dict(total=1, exact=None))
+        self.assertEqual(len(result['heatmap']), 256)
+        self.assertEqual(sum(b['symbols'] for b in result['heatmap']), 2)
+        self.assertEqual(sum(b['total'] for b in result['heatmap']), 7)
+        self.assertNotIn('secret', json.dumps(result))
+
+    def test_source_and_library_and_manifest_privacy(self):
+        self.fixture()
+        before = {p: file_hash(p) for p in self.root.rglob('*') if p.is_file()}
+        result = self.snapshot(cells=2)
+        self.assertEqual(result['input'], 'manifest')
+        self.assertEqual(result['functions'], dict(total=2, exact=1, near=0, todo=0, library=1))
+        self.assertEqual(result['bytes'], dict(total=7, exact=3, near=0, todo=0, library=4))
+        self.assertEqual(result['units']['complete'], 1)
+        self.assertEqual(result['joint'], dict(state='closed', uncovered=0))
+        self.assertEqual(result['heatmap'][0]['exact'], 3)
+        self.assertEqual(result['heatmap'][0]['library'], 1)
+        self.assertIsNone(result['vtables'])
+        self.assertEqual(result, self.snapshot(manifest=self.manifest.relative_to(self.root), cells=2))
+        self.assertEqual(before, {p: file_hash(p) for p in self.root.rglob('*') if p.is_file()})
+        payload = json.dumps(result)
+        self.assertEqual(result, json.loads(payload))
+        for value in ('secret', 'runtime.c', str(self.root), 'fixture', '/checkout', '0x1000'):
+            self.assertNotIn(value, payload)
+
+    def test_incomplete_library_and_near_source_do_not_inflate_coverage(self):
+        self.objects['runtime.c'].sections[1]['data'] = b'xxxx'
+        self.objects['secret.cpp'].sections[1]['data'] = b'axx'
+        self.fixture()
+        result = self.snapshot()
+        self.assertEqual(result['functions']['library'], 1)
+        self.assertEqual(result['bytes'], dict(total=7, exact=0, near=3, todo=4, library=0))
+
+    def test_old_inputs_and_experimental_objects_rejected(self):
+        doc = self.fixture()
+        row = doc['units'][0]
+        obj = Path(row['object'])
+        for path in (self.original, self.root/'src/secret.cpp', self.root/'src/shared.h', obj,
+                     obj.with_name('receipt.json'), self.description):
+            with self.subTest(path=path):
+                data = path.read_bytes()
+                path.write_bytes(data+b'!')
+                with self.assertRaisesRegex(ReconError, '^Production measurement'):
+                    self.snapshot()
+                path.write_bytes(data)
+        other = self.root/'cache/calibration/unit.o'
+        other.parent.mkdir()
+        other.write_bytes(obj.read_bytes())
+        row['object'] = str(other)
+        atomic_json(self.manifest, doc)
+        with self.assertRaises(ReconError):
+            self.snapshot()
+
+    def test_wrong_original_duplicate_keys_and_changed_input_during_read(self):
+        doc = self.fixture()
+        atomic_json(self.manifest, dict(doc, program_sha256='0'*64))
+        with self.assertRaises(ReconError):
+            self.snapshot()
+        self.manifest.write_text('{"version": 1, '+json.dumps(doc)[1:])
+        with self.assertRaises(ReconError):
+            self.snapshot()
+        atomic_json(self.manifest, doc)
+        independent = progress_match.judge.measure
+
+        def change_source(*args, **kwargs):
+            result = independent(*args, **kwargs)
+            (self.root/'src/secret.cpp').write_text('changed')
+            return result
+
+        with patch.object(progress_match.judge, 'measure', change_source):
+            with self.assertRaisesRegex(ReconError, 'inputs changed'):
+                self.snapshot()
+
+    def test_absent_manifest_with_mapped_inputs(self):
+        self.fixture()
+        self.manifest.unlink()
+        (self.root/'src/secret.cpp').unlink()
+        (self.root/'src/shared.h').unlink()
+        with self.assertRaises(ReconError):
+            self.snapshot()
+
+    def test_partial_build_cannot_replace_a_full_target(self):
+        doc = self.fixture()
+        for subset in ([], doc['units'][:1], doc['units'][1:]):
+            atomic_json(self.manifest, dict(doc, units=subset))
+            with self.assertRaises(ReconError):
+                self.snapshot()
+
+    def test_missing_or_unsupported_measurement_fails_closed(self):
+        for count in (True, 0, 4097):
+            with self.assertRaises(ReconError):
+                self.snapshot(cells=count)
+        with self.assertRaises(ReconError):
+            self.snapshot(manifest='missing')
+        (self.root/'src').mkdir()
+        (self.root/'src/a.cpp').write_text('source')
+        with self.assertRaises(ReconError):
+            self.snapshot()
+        (self.root/'src/a.cpp').unlink()
+        self.original.write_bytes(self.objects['secret.cpp'].build())
+        with self.assertRaises(ReconError):
+            self.snapshot()
+
+    def test_aliases_partial_overlaps_and_gaps(self):
+        def row(start, size, state):
+            return dict(address=hex(start), size=size, state=state, unit='u')
+        ledger = [row(10, 6, 'exact'), row(10, 6, 'exact'), row(12, 1, 'todo'), row(14, 4, 'near'),
+                  row(90, 8, 'library'), row(91, 1, 'exact'), row(99, 0, 'todo')]
+        counts, bins = progress_match._coverage(ledger, {'u'}, 4)
+        self.assertEqual(counts, dict(total=16, exact=3, near=4, todo=2, library=7))
+        self.assertEqual([b['total'] for b in bins], [4]*4)
+        self.assertEqual([b['symbols'] for b in bins], [3, 1, 2, 1])
+        self.assertEqual([b['exact'] for b in bins], [3, 0, 0, 0])
+        for key in counts:
+            self.assertEqual(sum(b[key] for b in bins), counts[key])
