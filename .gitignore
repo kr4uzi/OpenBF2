@@ -2,6 +2,7 @@
 /state/
 /cache/
 /recon.local.toml
+/keys.local.toml
 __pycache__/
 *.pyc
 

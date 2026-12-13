@@ -10,7 +10,7 @@ import time
 from .config import ReconError
 from .lifetime import CommandInterrupted
 from . import workers as w
-from .usage import tokens, record_usage, check_capacity
+from .usage import tokens, record_usage, check_capacity, budget_reason
 
 RULES = ('Return C++98 or C89 function bodies. No inline assembler, pragmas, attributes, or compiler conditionals.\n'
          'Platform or dedicated-server conditionals are allowed only where originals differ in behaviour or calls.\n'
@@ -38,11 +38,15 @@ def labels(metadata):
     return {function: f'F{i+1}' for i, function in enumerate(metadata['functions'])}
 
 
+def fixed_prefix(config, metadata):
+    placeholders = all('packet/'+f+'/placeholder.md' in metadata['protected'] for f in metadata['functions'])
+    return RULES+(TRIAL_RULE if metadata.get('trial', False) and placeholders else '')+'\nShared context:\n'+bounded_text(metadata.get('shared_context', ''), config.data['chat']['context_bytes'], 'context')+'\n'
+
+
 def compose(config, folder, metadata, functions):
     settings = config.data['chat']
     # No job identity, paths, counters or open-function list enter this prefix.
-    placeholders = all('packet/'+f+'/placeholder.md' in metadata['protected'] for f in metadata['functions'])
-    prefix = RULES+(TRIAL_RULE if metadata.get('trial', False) and placeholders else '')+'\nShared context:\n'+bounded_text(metadata.get('shared_context', ''), settings['context_bytes'], 'context')+'\n'
+    prefix = fixed_prefix(config, metadata)
     share = (settings['request_bytes']-len(prefix.encode())) // max(1, len(functions))
     names = labels(metadata)
     sections = []
@@ -248,7 +252,7 @@ def _run_chat(config, tier, model, folder, compare, metadata):
                 if record['status'] == 'running':
                     record.update(status='interrupted', tokens=None, seconds=0)
                 try:
-                    for function in pending['functions'] if record['status'] == 'completed' else []:
+                    for function in pending['functions'] if record['status'] == 'completed' or record.get('consume_attempt') else []:
                         # The request stores attempt numbers; replay cannot allocate another.
                         number = pending['numbers'][function]
                         content = pending['candidates'].get(function)
@@ -284,6 +288,11 @@ def _run_chat(config, tier, model, folder, compare, metadata):
             if w.scheduling(config)['pauses'].get(model, {}).get('until', 0) > time.time():
                 raise ReconError(f'models.{model}: paused')
             record_usage(config, folder, metadata)
+            reason = budget_reason(config, model)
+            if reason:
+                metadata.update(status='budget', reason=reason)
+                w.save_job(folder, metadata)
+                return dict(last, model=model, status='budget', reason=reason)
             check_capacity(config, folder, metadata, model, open_functions)
             try:
                 request = compose(config, folder, metadata, open_functions)
@@ -295,13 +304,21 @@ def _run_chat(config, tier, model, folder, compare, metadata):
                            numbers={f: 1+sum(k.split('/')[0] == f for k in metadata['results']) for f in open_functions})
             record = dict(model=model, model_value=config.local['models'][model]['model'], kind='chat', started=time.time(), status='running', seconds=0,
                           functions=open_functions, exact_functions=0)
+            if config.data['models'][model].get('transport', 'http') == 'http':
+                record['key_name'] = config.data['models'][model]['key']
             metadata['chat_pending'] = pending
             metadata['runs'].append(record)
             metadata['status'] = 'running'
             metadata.pop('reason', None)
             w.save_job(folder, metadata)
             try:
-                result, interrupted = command(config, model, request, trial=metadata.get('trial_model') == model)
+                if config.data['models'][model].get('transport', 'http') == 'http':
+                    from .http_chat import send
+                    prefix = fixed_prefix(config, metadata)
+                    result, interrupted = send(config, model, prefix, request[len(prefix):], trial=metadata.get('trial_model') == model)
+                    result['consume_attempt'] = result['status'] in ('failed', 'truncated')
+                else:
+                    result, interrupted = command(config, model, request, trial=metadata.get('trial_model') == model)
             except Exception as error:
                 record.update(status='failed', reason=str(error), tokens=None)
                 metadata['status'] = 'failed'
@@ -324,15 +341,15 @@ def _run_chat(config, tier, model, folder, compare, metadata):
                     record.update(reason=str(error), malformed=True)
                 if len(pending['candidates']) < len(open_functions):
                     metadata['answer_head'] = shorten(answer, 8192)
-            else:
+            elif not record.get('consume_attempt'):
                 metadata['status'] = record['status']
                 metadata.pop('chat_pending')
             w.save_job(folder, metadata)
-            if record['status'] != 'completed':
+            if record['status'] != 'completed' and not record.get('consume_attempt'):
                 record_usage(config, folder, metadata)
             if interrupted:
                 metadata['status'] = 'interrupted'
                 w.save_job(folder, metadata)
                 raise interrupted
-            if record['status'] != 'completed':
+            if record['status'] != 'completed' and not record.get('consume_attempt'):
                 return record

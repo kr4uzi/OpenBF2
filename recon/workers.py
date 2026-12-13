@@ -22,6 +22,7 @@ import uuid
 from .config import ReconError, positive_seconds
 from .lifetime import CommandInterrupted
 from .util import atomic_json
+from .http_chat import HTTP_KEYS
 
 MAX_CANDIDATE_BYTES = 1024 * 1024
 MAX_JOB_BYTES = 32 * 1024 * 1024
@@ -37,7 +38,7 @@ MAX_ENTRIES = 10000
 MAX_TMP_CLEANUP_DEPTH = 512
 MAX_PATTERN_BYTES = 1024
 MODEL_KEYS = {'kind', 'argv', 'time_limit', 'enabled', 'efforts', 'model', 'effort',
-              'limit_pattern', 'tokens_pattern', 'protocol', 'endpoint', 'key', 'transport', 'stdin', 'answer'}
+              'limit_pattern', 'tokens_pattern', 'transport', 'stdin', 'answer'} | HTTP_KEYS
 TIER_KEYS = {'models', 'max_code_bytes', 'attempts', 'batch'}
 
 
@@ -84,7 +85,7 @@ def validate(models, tiers, local):
         if kind == 'command' and set(model) & {'transport', 'stdin', 'answer'}:
             raise ReconError(f'{key}: chat transport keys on command model')
         if transport == 'command':
-            if set(model) & {'protocol', 'endpoint', 'key'}:
+            if set(model) & HTTP_KEYS:
                 raise ReconError(f'{key}: chat keys on command model')
             if kind == 'chat' and (type(model.get('stdin')) is not bool or model.get('answer') not in ('file', 'stdout')):
                 raise ReconError(f'{key}: chat command requires stdin boolean and answer file or stdout')
@@ -103,19 +104,19 @@ def validate(models, tiers, local):
             if not isinstance(efforts, list) or not efforts or any(not isinstance(e, str) or not e for e in efforts) or len(set(efforts)) != len(efforts):
                 raise ReconError(f'{key}.efforts: expected unique allowed effort strings')
         else:
-            if set(model) & {'argv', 'efforts', 'effort', 'stdin', 'answer'}:
+            if set(model) & {'argv', 'efforts', 'stdin', 'answer'}:
                 raise ReconError(f'{key}: command keys on chat model')
             for field in ('protocol', 'endpoint', 'key'):
                 if not isinstance(model.get(field), str) or not model[field]:
                     raise ReconError(f'{key}.{field}: required string')
             plain(model['key'], key+'.key')
-            keys = local.get('keys', {})
-            if not isinstance(keys, dict) or not isinstance(keys.get(model['key']), str) or not keys[model['key']]:
-                raise ReconError(f'{key}.key: expected an entry in local keys')
+            from .http_chat import validate as validate_http
+            validate_http(model, local_models.get(name, {}), key)
         local_model = local.get('models', {}).get(name, {})
         if 'model' in model and (model['model'] != local_model.get('model') or not isinstance(model['model'], str) or not model['model'].strip()):
             raise ReconError(f'{key}.model: set a nonempty value in the local file only')
-        if 'effort' in model and (model['effort'] != local_model.get('effort') or model['effort'] not in model.get('efforts', [])):
+        if 'effort' in model and (model['effort'] != local_model.get('effort') or
+                (transport == 'command' and model['effort'] not in model.get('efforts', []))):
             raise ReconError(f'{key}.effort: local value must be in efforts')
     previous = 0
     unbounded = False
@@ -161,7 +162,11 @@ def resolved(config, name, job, *, trial=False):
     if not model['enabled'] and not trial:
         raise ReconError(f'models.{name}: disabled')
     if model['kind'] == 'chat' and model.get('transport', 'http') == 'http':
-        raise ReconError(f'models.{name}: chat adapter not built yet (http)')
+        if not config.local.get('models', {}).get(name, {}).get('model'):
+            raise ReconError(f'models.{name}: missing local model value')
+        from .http_chat import credentials
+        credentials(config, model)
+        return []
     values = config.local.get('models', {}).get(name, {})
     if not values.get('model'):
         raise ReconError(f'models.{name}: missing local model value')
@@ -185,8 +190,8 @@ def check(config, name=None):
     for current in [name] if name else config.data.get('models', {}):
         try:
             argv = resolved(config, current, config.root/'state/jobs/CHECK')
-            executable = shutil.which(argv[0])
-            result[current] = dict(argv=argv, exists=executable is not None, executable=executable)
+            executable = shutil.which(argv[0]) if argv else None
+            result[current] = dict(argv=argv, exists=not argv or executable is not None, executable=executable)
         except ReconError as error:
             result[current] = dict(error=str(error), exists=False)
         if leftovers:
@@ -213,8 +218,8 @@ def scheduling(config):
 
 def worker_status(config):
     data = scheduling(config)
-    from .usage import summary
-    return dict(models=check(config), tiers=config.data.get('tiers', {}), pauses=data['pauses'], usage=summary(config))
+    from .usage import summary, spending
+    return dict(models=check(config), tiers=config.data.get('tiers', {}), pauses=data['pauses'], usage=summary(config), spending=spending(config))
 
 
 def choose(config, tier):
@@ -234,10 +239,12 @@ def choose(config, tier):
     raise ReconError(f'tiers.{tier}: all models paused')
 
 
-def pause(config, name):
+def pause(config, name, retry_after=None):
     data = scheduling(config)
     count = data['pauses'].get(name, {}).get('count', 0) + 1
     wait = min(86400, 60 * 2 ** min(count-1, 11))
+    if retry_after is not None:
+        wait = min(86400, max(wait, retry_after))
     data['pauses'][name] = dict(count=count, until=time.time()+wait, seconds=wait)
     atomic_json(schedule_path(config), data)
 
@@ -965,7 +972,7 @@ def validate_run(config, tier, model, folder):
     if len(metadata['functions']) > settings['batch']:
         raise ReconError('worker run: job exceeds batch')
     argv = resolved(config, model, folder, trial=trial_model)
-    if not shutil.which(argv[0]):
+    if argv and not shutil.which(argv[0]):
         raise ReconError(f'models.{model}: command does not exist: {argv[0]}')
     if scheduling(config)['pauses'].get(model, {}).get('until', 0) > time.time():
         raise ReconError(f'models.{model}: paused')
@@ -1276,7 +1283,7 @@ def run(config, tier, model, folder, compare=None, *, trial=False):
             metadata['trial'] = True
             save_job(folder, metadata)
         result = _run(config, tier, model, folder, compare)
-        if result['status'] == 'limited':
+        if result['status'] in ('limited', 'budget'):
             state.unlease(leased)
         else:
             state.accept(leased, {'ok': result['status'] == 'completed', 'reason': result['status']},
@@ -1349,4 +1356,5 @@ def trial(config, tier, model=None, functions=None, *, real_packets=False):
     last_model = metadata['runs'][-1]['model'] if metadata['runs'] else result['model']
     return dict(status=result['status'], kind=config.data['models'][last_model]['kind'],
                 runs=len(metadata['runs']), compare_calls=sum(calls.values()),
-                seconds=time.monotonic()-started, tokens=sum(known) if known else None)
+                seconds=time.monotonic()-started, tokens=sum(known) if known else None,
+                reason=result.get('reason', ''))

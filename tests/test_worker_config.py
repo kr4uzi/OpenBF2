@@ -81,13 +81,12 @@ class WorkerConfigTests(RootCase):
         with self.assertRaisesRegex(ReconError, 'one unbounded'):
             c.validate()
 
-    def test_chat_configuration_is_reserved_and_does_not_resolve_a_key_value(self):
+    def test_chat_configuration_validates_protocol_without_loading_keys(self):
         c = self.fixture()
         c.data['models']['first'] = dict(kind='chat', protocol='fixture', endpoint='local', key='fixture_key', enabled=True, time_limit=60)
         c.local['keys'] = {'fixture_key': 'invented-value'}
-        c.validate()
-        with self.assertRaisesRegex(ReconError, 'chat adapter not built yet'):
-            w.resolved(c, 'first', self.root)
+        with self.assertRaisesRegex(ReconError, 'protocol'):
+            c.validate()
         c.data['models']['first']['key'] = 'secret value with spaces'
         with self.assertRaisesRegex(ReconError, 'plain identifier'):
             c.validate()
@@ -103,9 +102,10 @@ class WorkerConfigTests(RootCase):
         example = tomllib.loads((PACKAGE_ROOT/'recon.local.example.toml').read_text())
         data = copy.deepcopy(c.data)
         for name, settings in example['models'].items():
-            data['models'][name].update(settings)
+            data['models'].setdefault(name, {}).update(settings)
         w.validate(data['models'], data['tiers'], example)
-        self.assertEqual([m['effort'] for m in example['models'].values()], ['medium', 'medium', 'high', 'high', 'medium'])
+        self.assertEqual([m['effort'] for m in example['models'].values() if 'effort' in m], ['medium', 'medium', 'high', 'high', 'medium'])
+        self.assertTrue(all(not m['enabled'] for m in example['models'].values() if m.get('transport') == 'http'))
 
     def test_removed_executor_is_refused_even_for_test_configuration(self):
         p = self.root/'recon.toml'
@@ -152,7 +152,8 @@ efforts=["light"]
             self.assertNotIn(value, str(error.exception))
         c.data['models']['first']['key'] = 'fixture_key'
         c.local['keys'] = {'fixture_key': 'invented-value'}
-        c.validate()
+        with self.assertRaisesRegex(ReconError, 'protocol'):
+            c.validate()
 
     def test_substitution_is_single_pass_for_tokens_and_fields(self):
         c = self.fixture()
@@ -171,6 +172,8 @@ efforts=["light"]
         c = Config(PACKAGE_ROOT)
         c.local = tomllib.loads((PACKAGE_ROOT/'recon.local.example.toml').read_text())
         for name, values in c.local['models'].items():
+            if values.get('transport') == 'http':
+                continue
             c.data['models'][name]['enabled'] = True
             argv = w.resolved(c, name, self.root)
             self.assertIn('project_root_markers=["request.txt"]' if name == 'chat-low' else 'project_root_markers=["TASK.md"]', argv)

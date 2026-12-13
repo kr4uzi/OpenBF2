@@ -65,6 +65,10 @@ def parser():
             sub.add_argument('--remove-missing', action='store_true')
             sub.add_argument('--update', action='store_true', help='replace the checked inventory reference')
     worker = commands.add_parser('worker')
+    model = commands.add_parser('model')
+    model_actions = model.add_subparsers(dest='model_action', required=True)
+    model_check = model_actions.add_parser('check')
+    model_check.add_argument('name')
     worker_actions = worker.add_subparsers(dest='worker_action', required=True)
     worker_check = worker_actions.add_parser('check')
     worker_check.add_argument('model', nargs='?')
@@ -83,7 +87,7 @@ def parser():
     # Accept root on either side of the command without replacing the global value.
     for sub in commands.choices.values():
         sub.add_argument('--root', default=argparse.SUPPRESS, help=argparse.SUPPRESS)
-    for sub in list(actions.choices.values()) + list(worker_actions.choices.values()):
+    for sub in list(actions.choices.values()) + list(worker_actions.choices.values()) + list(model_actions.choices.values()):
         sub.add_argument('--root', default=argparse.SUPPRESS, help=argparse.SUPPRESS)
     return p
 
@@ -190,6 +194,12 @@ def main(argv=None):
                 for name, count in result.items():
                     print(f'{name}: {count} function symbols')
             return 2 if failed else 0
+        elif args.command == 'model':
+            from .http_chat import check
+            with command_signals():
+                result = check(config, args.name)
+            print(dumps(result), end='')
+            return 0 if result['status'] in ('completed', 'budget') else 2
         elif args.command == 'worker':
             from . import workers
             if args.worker_action == 'check':
@@ -201,11 +211,13 @@ def main(argv=None):
                     result = workers.trial(config, args.tier, args.model, args.functions, real_packets=args.real_packets)
                 print('kind  requests/runs  compare calls  seconds  tokens')
                 print(f'{result["kind"]}  {result["runs"]}  {result["compare_calls"]}  {result["seconds"]:.3f}  {result["tokens"] if result["tokens"] is not None else "unknown"}')
-                return 0 if result['status'] == 'completed' else 2
+                if result['status'] == 'budget':
+                    print(result['reason'])
+                return 0 if result['status'] in ('completed', 'budget') else 2
             with command_signals(), run_lock(config.root):
                 result = workers.run(config, args.tier, args.model, args.job, trial=args.trial)
             print(dumps(result), end='')
-            return 0 if result['status'] == 'completed' else 2
+            return 0 if result['status'] in ('completed', 'budget') else 2
         elif args.command == 'run':
             return Runner(config, test_mode=args.test_mode).run()
         elif args.command in ('ref', 'status'):

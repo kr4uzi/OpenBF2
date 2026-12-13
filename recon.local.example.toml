@@ -3,6 +3,46 @@
 model = "gpt-6-luna"
 effort = "medium"
 
+# Direct entries are disabled and absent from tiers. Set the model and prices locally.
+[models.chat-direct-low]
+kind = "chat"
+transport = "http"
+protocol = "chat-completions"
+endpoint = "https://api.openai.com/v1/chat/completions"
+key = "service-a"
+key_env = "SERVICE_A_KEY"
+model = "replace-with-model-id"
+enabled = false
+time_limit = 600
+max_output_tokens = 4096
+# Placeholder prices per million tokens; replace with the account's actual prices.
+price_input = 1.0
+price_output = 5.0
+price_cached = 0.1
+
+[models.messages-direct-low]
+kind = "chat"
+transport = "http"
+protocol = "messages"
+endpoint = "https://api.anthropic.com/v1/messages"
+key = "service-b"
+key_env = "SERVICE_B_KEY"
+model = "claude-haiku-5-5"
+enabled = false
+time_limit = 600
+max_output_tokens = 4096
+cache = true
+headers = { anthropic-version = "2023-06-01" }
+# Placeholder prices per million tokens; replace with the account's actual prices.
+price_input = 1.0
+price_output = 5.0
+price_cached = 0.1
+
+# Money amounts for each key, shared by all entries that use it, including trials/checks.
+[spending.daily_limits]
+service-a = 1.0
+service-b = 1.0
+
 [models.agent-medium]
 model = "gpt-6.2-sol"
 effort = "medium"

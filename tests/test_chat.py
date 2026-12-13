@@ -212,9 +212,8 @@ print('TOKENS 1,234', file=sys.stderr)
         c.data['chat']['answer_bytes'] = 1024
         c.data['models']['first'] = dict(kind='chat', transport='http', protocol='fixture', endpoint='local', key='fixture', time_limit=1, enabled=True)
         c.local['keys'] = {'fixture':'invented'}
-        c.validate()
-        with patch('subprocess.Popen', side_effect=AssertionError('must not send')), self.assertRaisesRegex(ReconError, 'not built yet'):
-            w.resolved(c, 'first', self.root)
+        with self.assertRaisesRegex(ReconError, 'protocol'):
+            c.validate()
 
     def test_tokens_tail_unknown_separators_and_usage_cap(self):
         model = {'tokens_pattern': r'TOKENS (.*)'}

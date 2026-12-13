@@ -1,0 +1,379 @@
+"""Bounded direct text requests. Credentials stay in memory, outside request records."""
+import ipaddress
+import json
+import math
+import os
+import ssl
+import time
+import tomllib
+import uuid
+from datetime import timezone
+from email.utils import parsedate_to_datetime
+from http.client import HTTPException
+from urllib import error, parse, request
+
+from .config import ReconError
+from .lifetime import CommandInterrupted
+
+# Wire spelling and service-specific rules live here, separate from the worker loop.
+PROTOCOLS = {
+    'chat-completions': dict(path='/v1/chat/completions', auth='Authorization', prefix='Bearer ',
+                             bound='max_completion_tokens', reasoning='reasoning_effort',
+                             answer='choices', message='message', text='content', stop='finish_reason',
+                             truncated='length', input='prompt_tokens', output='completion_tokens',
+                             details='prompt_tokens_details', cached='cached_tokens', limits=(429,)),
+    'messages': dict(path='/v1/messages', auth='x-api-key', prefix='', version='anthropic-version',
+                     bound='max_tokens', reasoning='output_config', effort='effort', answer='content',
+                     text='text', stop='stop_reason', truncated='max_tokens', input='input_tokens',
+                     output='output_tokens', cached='cache_read_input_tokens', write='cache_creation_input_tokens',
+                     limits=(429, 529)),
+}
+WIRE = dict(model='model', messages='messages', role='role', content='content', system='system',
+            user='user', usage='usage', temperature='temperature', type='type', text='text',
+            cache='cache_control', ephemeral='ephemeral', error='error', message='message')
+HTTP_KEYS = {'protocol', 'endpoint', 'key', 'key_env', 'max_output_tokens', 'temperature',
+             'headers', 'cache', 'price_input', 'price_output', 'price_cached'}
+MAX_RESPONSE_OVERHEAD = 1024 * 1024
+MAX_ERROR_BYTES = 8192
+MAX_SENDS = 3
+
+
+def endpoint(settings):
+    try:
+        url = parse.urlsplit(settings['endpoint'])
+        loopback = url.hostname == 'localhost'
+        if url.hostname and not loopback:
+            try:
+                loopback = ipaddress.ip_address(url.hostname).is_loopback
+            except ValueError:
+                pass
+        if (url.scheme != 'https' and not (url.scheme == 'http' and loopback) or
+                not url.hostname or url.username is not None or url.password is not None or
+                url.query or url.fragment or url.port == 0):
+            raise ValueError()
+        path = PROTOCOLS[settings['protocol']]['path']
+        if url.path not in ('', '/', path):
+            raise ValueError()
+        return parse.urlunsplit((url.scheme, url.netloc, path, '', ''))
+    except (KeyError, ValueError):
+        raise ReconError('http endpoint: expected HTTPS service URL (HTTP loopback allowed for tests)') from None
+
+
+def validate(settings, local, label):
+    if settings.get('protocol') not in PROTOCOLS:
+        raise ReconError(label+'.protocol: unsupported request format')
+    endpoint(settings)
+    for field in ('key_env', 'effort'):
+        if field in settings and (not isinstance(settings[field], str) or not settings[field].strip()):
+            raise ReconError(label+'.'+field+': expected nonempty string')
+    if 'max_output_tokens' in settings and (type(settings['max_output_tokens']) is not int or
+                                           not 1 <= settings['max_output_tokens'] <= 10**7):
+        raise ReconError(label+'.max_output_tokens: expected integer in 1..10000000')
+    if settings['protocol'] == 'messages' and 'max_output_tokens' not in settings:
+        raise ReconError(label+'.max_output_tokens: required for this protocol')
+    if 'temperature' in settings and (type(settings['temperature']) not in (int, float) or
+                                       not math.isfinite(settings['temperature']) or not 0 <= settings['temperature'] <= 2):
+        raise ReconError(label+'.temperature: expected finite number in 0..2')
+    if 'cache' in settings and (type(settings['cache']) is not bool or settings['protocol'] != 'messages'):
+        raise ReconError(label+'.cache: expected boolean for messages protocol')
+    headers = settings.get('headers', {})
+    if not isinstance(headers, dict) or any(not isinstance(k, str) or not k or
+            any(c not in "!#$%&'*+-.^_`|~0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ" for c in k) or
+            not isinstance(v, str) or any(ord(c) < 32 or ord(c) > 126 for c in v)
+            for k, v in headers.items()):
+        raise ReconError(label+'.headers: expected fixed HTTP header strings')
+    if {k.lower() for k in headers} & {'authorization', 'x-api-key', 'host', 'content-length',
+                                      'content-type', 'transfer-encoding', 'connection'}:
+        raise ReconError(label+'.headers: reserved header')
+    version = PROTOCOLS[settings['protocol']].get('version')
+    if version and not any(k.lower() == version and v.strip() for k, v in headers.items()):
+        raise ReconError(label+'.headers: protocol version header required')
+    for field in ('price_input', 'price_output', 'price_cached'):
+        value = settings.get(field)
+        if (type(value) not in (int, float) or not math.isfinite(value) or value < 0 or
+                local.get(field) != value):
+            raise ReconError(label+'.'+field+': expected nonnegative finite local price per million tokens')
+
+
+def credentials(config, settings):
+    """Do not retain parser diagnostics: a malformed line can contain a credential."""
+    path = config.root/'keys.local.toml'
+    keys = {}
+    try:
+        if path.exists():
+            with path.open('rb') as stream:
+                data = tomllib.load(stream)
+            keys = data.get('keys', {})
+            if set(data) != {'keys'} or not isinstance(keys, dict) or any(
+                    not isinstance(v, str) or not v for v in keys.values()):
+                raise ValueError()
+    except (OSError, ValueError):
+        raise ReconError('keys.local.toml: cannot read key table') from None
+    secrets = list(keys.values())
+    for entry in config.data.get('models', {}).values():
+        value = os.environ.get(entry.get('key_env', ''), '')
+        if value:
+            secrets.append(value)
+    value = keys.get(settings['key'])
+    if value is None:
+        value = os.environ.get(settings.get('key_env', ''), '')
+    if not value:
+        raise ReconError('missing key '+settings['key']+' in keys.local.toml or configured environment')
+    if any(ord(c) < 33 or ord(c) > 126 for c in value):
+        raise ReconError('keys.local.toml: key must be printable header text')
+    return value, secrets
+
+
+def redact(value, secrets):
+    if isinstance(value, str):
+        for secret in sorted(set(secrets), key=len, reverse=True):
+            if secret:
+                value = value.replace(secret, '[REDACTED]')
+        return value
+    if isinstance(value, dict):
+        return {redact(k, secrets): redact(v, secrets) for k, v in value.items()}
+    if isinstance(value, list):
+        return [redact(v, secrets) for v in value]
+    return value
+
+
+def payload(settings, fixed, text):
+    spec = PROTOCOLS[settings['protocol']]
+    body = {WIRE['model']: settings['model']}
+    user = {WIRE['role']: WIRE['user'], WIRE['content']: text}
+    if settings['protocol'] == 'chat-completions':
+        body[WIRE['messages']] = [{WIRE['role']: WIRE['system'], WIRE['content']: fixed}, user]
+    else:
+        system = fixed
+        if settings.get('cache', False):
+            system = [{WIRE['type']: WIRE['text'], WIRE['text']: fixed,
+                       WIRE['cache']: {WIRE['type']: WIRE['ephemeral']}}]
+        body.update({WIRE['system']: system, WIRE['messages']: [user]})
+    if 'max_output_tokens' in settings:
+        body[spec['bound']] = settings['max_output_tokens']
+    if 'temperature' in settings:
+        body[WIRE['temperature']] = settings['temperature']
+    if 'effort' in settings:
+        body[spec['reasoning']] = (settings['effort'] if settings['protocol'] == 'chat-completions'
+                                    else {spec['effort']: settings['effort']})
+    return body
+
+
+def decode(settings, data):
+    spec = PROTOCOLS[settings['protocol']]
+    counts = data.get(WIRE['usage'], {})
+    def count(key, source=counts):
+        value = source.get(key)
+        if value is not None and (type(value) is not int or not 0 <= value < 10**12):
+            raise ValueError('invalid token count')
+        return value
+    inp, out = count(spec['input']), count(spec['output'])
+    cached = count(spec['cached'], counts.get(spec['details'], {}) if 'details' in spec else counts)
+    written = count(spec['write']) if 'write' in spec else None
+    if settings['protocol'] == 'chat-completions':
+        choice = data[spec['answer']][0]
+        stop = choice.get(spec['stop'])
+        answer = '' if stop == spec['truncated'] else choice[spec['message']][spec['text']]
+        if inp is not None and (cached or 0) > inp:
+            raise ValueError('invalid cached count')
+    else:
+        stop = data.get(spec['stop'])
+        answer = '' if stop == spec['truncated'] else ''.join(
+            b[spec['text']] for b in data[spec['answer']] if b.get(WIRE['type']) == WIRE['text'])
+        if inp is not None:
+            inp += (cached or 0)+(written or 0)
+    if not isinstance(answer, str):
+        raise ValueError('invalid answer text')
+    if stop is not None and (not isinstance(stop, str) or len(stop) > 128):
+        raise ValueError('invalid stop reason')
+    cost = None
+    if inp is not None and out is not None:
+        cost = ((inp-(cached or 0))*settings['price_input'] +
+                (cached or 0)*settings['price_cached'] + out*settings['price_output'])/1_000_000
+    return dict(answer=answer, status='truncated' if stop == spec['truncated'] else 'completed',
+                stop_reason=stop, input_tokens=inp, output_tokens=out, cached_tokens=cached,
+                cache_write_tokens=written, tokens=inp+out if inp is not None and out is not None else None, cost=cost)
+
+
+class NoRedirect(request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+def make_opener():
+    return request.build_opener(request.ProxyHandler({}), NoRedirect(),
+                                request.HTTPSHandler(context=ssl.create_default_context()))
+
+
+def retry_after(value):
+    try:
+        seconds = float(value)
+        if not math.isfinite(seconds):
+            return None
+    except (TypeError, ValueError):
+        try:
+            date = parsedate_to_datetime(value)
+            if date.tzinfo is None:
+                date = date.replace(tzinfo=timezone.utc)
+            seconds = date.timestamp()-time.time()
+        except (TypeError, ValueError, OverflowError):
+            return None
+    return min(86400, max(0, seconds))
+
+
+def read_response(response, bound, deadline, *, truncate=False):
+    chunks, size = [], 0
+    while size <= bound:
+        remaining = deadline-time.monotonic()
+        if remaining <= 0:
+            raise TimeoutError()
+        # A read deadline also covers a peer sending small chunks indefinitely.
+        sock = getattr(getattr(getattr(response, 'fp', None), 'raw', None), '_sock', None)
+        if sock is not None:
+            sock.settimeout(remaining)
+        chunk = getattr(response, 'read1', response.read)(min(65536, bound+1-size))
+        if not chunk:
+            return b''.join(chunks)
+        size += len(chunk)
+        chunks.append(chunk)
+    if truncate:
+        return b''.join(chunks)[:bound]
+    raise ValueError('response byte limit exceeded')
+
+
+def send(config, name, fixed, text, *, opener=None, trial=False):
+    """Return the command adapter's result shape; the opener is injectable offline."""
+    from . import workers as w
+    settings = config.data['models'][name]
+    w.resolved(config, name, config.root, trial=trial)
+    if w.scheduling(config)['pauses'].get(name, {}).get('until', 0) > time.time():
+        raise ReconError('models.'+name+': paused')
+    secret, secrets = credentials(config, settings)
+    spec = PROTOCOLS[settings['protocol']]
+    started = time.monotonic()
+    deadline = started+settings['time_limit']
+    result = dict(status='failed', tokens=None, cost=None, seconds=0, key_name=settings['key'], reached=False)
+    interrupted = None
+    headers = dict(settings.get('headers', {}))
+    headers.update({'Content-Type': 'application/json', spec['auth']: spec['prefix']+secret})
+    wire = payload(settings, fixed, text)
+    req = request.Request(endpoint(settings), data=json.dumps(wire).encode(), headers=headers, method='POST')
+    # Record no request body: packets already belong to the job; credentials never do.
+    result['request_headers'] = redact(headers, secrets)
+    try:
+        sender = opener if opener is not None else make_opener()
+        for attempt in range(MAX_SENDS):
+            result['sends'] = attempt+1
+            transient = False
+            response = None
+            try:
+                remaining = deadline-time.monotonic()
+                if remaining <= 0:
+                    raise TimeoutError()
+                try:
+                    open_request = sender.open if hasattr(sender, 'open') else sender
+                    response = open_request(req, timeout=remaining)
+                except error.HTTPError as exc:
+                    response = exc
+                status = response.code
+                result.update(reached=True, http_status=status)
+                if status != 200:
+                    limited = status in spec['limits']
+                    if limited:
+                        result['status'] = 'limited'
+                        w.pause(config, name, retry_after(response.headers.get('Retry-After')))
+                    try:
+                        raw = read_response(response, MAX_ERROR_BYTES+max(map(len, secrets), default=0), deadline, truncate=True)
+                    except (OSError, error.URLError, HTTPException):
+                        raw = b'response body unavailable'
+                    message = raw.decode('utf-8', errors='replace')
+                    try:
+                        parsed = json.loads(message)
+                        detail = parsed.get(WIRE['error'], parsed)
+                        message = detail.get(WIRE['message'], message) if isinstance(detail, dict) else str(detail)
+                        if isinstance(detail, dict) and isinstance(detail.get(WIRE['type']), str):
+                            result['service_error'] = redact(detail[WIRE['type']], secrets)[:128]
+                    except (ValueError, AttributeError):
+                        pass
+                    message = redact(str(message), secrets).encode()[:MAX_ERROR_BYTES].decode('utf-8', errors='ignore')
+                    result.update(error_class='http', reason=f'HTTP {status}: '+message)
+                    if limited:
+                        break
+                    transient = 500 <= status <= 599
+                    if not transient:
+                        break
+                else:
+                    raw = read_response(response, config.data['chat']['answer_bytes']*6+MAX_RESPONSE_OVERHEAD, deadline)
+                    result.update(decode(settings, json.loads(raw)))
+                    for field in ('error_class', 'reason', 'service_error'):
+                        result.pop(field, None)
+                    if len(result['answer'].encode()) > config.data['chat']['answer_bytes']:
+                        raise ValueError('answer byte limit exceeded')
+                    break
+            except (error.URLError, OSError, HTTPException) as exc:
+                result.update(error_class='network', reason='network request failed: '+type(exc).__name__)
+                transient = True
+            except (ValueError, KeyError, IndexError, TypeError, AttributeError):
+                result.update(status='failed', error_class='response', reason='invalid or oversized HTTP response')
+                break
+            finally:
+                if response is not None:
+                    response.close()
+            wait = 2**attempt
+            if not transient or attempt+1 == MAX_SENDS or deadline-time.monotonic() <= wait:
+                break
+            time.sleep(wait)
+    except (KeyboardInterrupt, CommandInterrupted) as exc:
+        result['status'] = 'interrupted'
+        interrupted = exc
+    except Exception as exc:
+        result.update(status='failed', error_class='transport', reason='HTTP transport failed: '+type(exc).__name__)
+    finally:
+        result['seconds'] = round(time.monotonic()-started, 6)
+        if result['status'] != 'completed':
+            result.pop('answer', None)
+        if result['status'] != 'limited':
+            data = w.scheduling(config)
+            data['pauses'].pop(name, None)
+            w.atomic_json(w.schedule_path(config), data)
+    return redact(result, secrets), interrupted
+
+
+def check(config, name, *, opener=None):
+    """A paid probe uses the same accounting and daily guard as a worker request."""
+    from . import workers as w
+    from .usage import budget_reason, check_capacity, record_usage
+    w.resolved(config, name, config.root, trial=True)
+    settings = config.data['models'][name]
+    if settings['kind'] != 'chat':
+        raise ReconError('model check: requires a chat entry')
+    reason = budget_reason(config, name)
+    if reason:
+        return dict(status='budget', reason=reason, reached=False, seconds=0, tokens=None, cost=None)
+    if w.scheduling(config)['pauses'].get(name, {}).get('until', 0) > time.time():
+        raise ReconError('models.'+name+': paused')
+    folder = config.root/'state/model-checks'/('check-'+uuid.uuid4().hex)
+    metadata = dict(tier='check', trial=True, runs=[])
+    check_capacity(config, folder, metadata, name, [])
+    record = dict(model=name, model_value=settings['model'], kind='chat', functions=[],
+                  exact_functions=0, started=time.time(), status='running')
+    if settings.get('transport', 'http') == 'http':
+        record['key_name'] = settings['key']
+    metadata['runs'].append(record)
+    folder.mkdir(parents=True)
+    w.atomic_json(folder/'check.json', metadata)
+    if settings.get('transport', 'http') == 'http':
+        result, interrupted = send(config, name, 'Answer with the word ready.',
+                                   'answer with the word ready', opener=opener, trial=True)
+    else:
+        from .chat import command
+        result, interrupted = command(config, name, 'answer with the word ready', trial=True)
+        result['reached'] = result['status'] == 'completed'
+    if 'answer' in result:
+        result['answer'] = result['answer'].encode()[:512].decode('utf-8', errors='ignore')
+    record.update(result)
+    w.atomic_json(folder/'check.json', metadata)
+    record_usage(config, folder, metadata)
+    if interrupted:
+        raise interrupted
+    return result

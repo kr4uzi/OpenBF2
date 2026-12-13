@@ -47,10 +47,9 @@ Other models in that tier can take the job. Expired pauses permit selection agai
 `recon status` lists models, tiers and pause timestamps. Configure a bounded, simple pattern for the command's own
 usage or limit diagnostics; the engine does not infer a match verdict from them.
 
-`kind="chat"` selects an engine-owned request loop. `transport="command"` is
-implemented; `transport="http"` retains `protocol`, `endpoint` and a named local
-`key`, but reports `not built yet` and sends nothing. An omitted transport keeps
-that HTTP behaviour for older entries. The disabled `chat-low` example uses the
+`kind="chat"` selects an engine-owned request loop. `transport="command"` runs a
+private command; `transport="http"` posts the composed request directly. An omitted
+transport selects HTTP. The disabled `chat-low` example uses the
 same command family as the agent entries, with a read-only sandbox, stdin request
 and answer file. It is absent from every tier; enabling it requires a local
 configuration change. Tier lists are unchanged.
@@ -67,7 +66,8 @@ Each open section gets an equal share of the bytes left after the fixed prefix.
 Feedback is shortened first. If the last candidate cannot fit its share, the
 section omits it with a one-line notice and includes the feedback that fits.
 Exact functions are omitted. `create_job(..., shared_context=TEXT)` supplies the
-shared context. Real packets and a production comparison hook remain outstanding.
+shared context. Indexed real packets are available; a production comparison hook
+remains outstanding.
 Only trial jobs include the instruction to return dummy bodies for placeholder
 packets; normal jobs receive the language and answer rules without that sentence.
 
@@ -135,6 +135,85 @@ creates no function results and consumes no function attempts. Resume of an
 unanswered request starts with the same attempt numbers. A resumed limited
 request respects the model's pause before sending again. Limits and timeouts are
 resumable, subject to pauses. An escaped process cannot resume.
+
+## Direct text requests
+
+An HTTP entry selects `protocol="chat-completions"` or `protocol="messages"`.
+`endpoint` is the HTTPS service root or its protocol's full request URL. Credentials,
+queries, fragments and other paths in URLs are refused. Only literal loopback
+addresses and `localhost` allow HTTP for local tests. Certificates and hostnames
+are verified, redirects are refused, and environment proxy settings are not used.
+The HTTP sender receives an injectable opener, so protocol tests need no service.
+Requests are serial; there is no background request pool.
+
+Each entry names `key`, `model`, `time_limit`, and local `price_input`, `price_output`
+and `price_cached` amounts per million tokens. Optional `max_output_tokens` bounds
+the answer (`messages` requires it); `temperature` and `effort` are sent only when
+set. The first protocol sends effort in its reasoning field; the second uses an
+output configuration with an effort field. `headers` holds fixed extra headers;
+authentication, routing and framing headers cannot be overridden. The second
+protocol requires its version header in this table. It also accepts `cache=true`
+to mark the fixed system text for caching. The system text contains rules, output
+format and shared context, with function sections in the user message. Both are
+exactly the corresponding parts of the command request, with stable system text
+across retries. The local example has two disabled direct entries; tier lists do
+not change automatically.
+
+Store secrets only in the ignored tree-root `keys.local.toml`, for example:
+
+```toml
+[keys]
+your-key-name = "replace-with-secret"
+```
+
+The entry's `key` is the name in this table. If the name is absent, `key_env` names
+the fallback environment variable. Keys in either configuration file are refused.
+Missing-key errors name the key and `keys.local.toml`. Parser errors from the key
+file omit its contents. Credentials stay in memory and authentication headers
+are redacted in request records. All returned text is redacted by credential value
+before any answer, service error, job diagnostic or usage record is written.
+Keys never enter command arguments or request folders.
+
+Limit responses pause the entry using the same exponential pause as commands.
+`Retry-After` seconds or HTTP dates can extend that pause, bounded by 86400 seconds.
+The second protocol's overload response is also a limit. Other server errors and
+network failures make at most three sends, waiting one then two seconds only
+when time remains within the entry's total `time_limit`. Other client errors and
+redirects are not retried. Records include HTTP status, error class and a bounded,
+redacted service message. An exhausted transport failure consumes one failed
+function attempt per open function, then returns; resume uses the next attempt.
+A length stop records `truncated`, its usage and cost, consumes an unusable attempt,
+and never enters the answer parser. Limit and interrupted requests consume no
+function attempts. Successful answers use the usual parser and compare feedback.
+
+HTTP usage adds `input_tokens`, `output_tokens`, `cached_tokens`,
+`cache_write_tokens`, `key_name`, UTC `day`, and `cost` to each usage row. Input
+counts include all input tokens: for the second format this is ordinary input
+plus cache reads and writes. Cost is uncached input at `price_input`, cache reads
+at `price_cached`, and output at `price_output`; cache writes use the input price.
+Missing optional cache counts mean no reported cache use for pricing; the stored
+count remains unknown. Missing input or output counts leave tokens and cost
+unknown. Status includes these per-model totals and today's per-key spending.
+
+Set `[spending.daily_limits]` entries by key name to money amounts. All entries
+sharing a key, checks and trials share that UTC day's allowance. No configured
+limit means no daily cap for that key; zero permits no request. Before a request,
+the engine replays completed usage and checks the total. A reached limit returns
+`budget` with exit status zero and leaves the job resumable the next day. The
+last request can cross the limit; subsequent requests stop. A request with unknown
+cost stops further spending for a capped key that day. Usage is never discarded
+at midnight; the daily calculation selects the matching date.
+
+```
+python3 -m recon model check NAME
+```
+
+This sends the fixed request `answer with the word ready`, prints whether the
+service was reached, bounded answer text, token counts, cost and elapsed seconds,
+and accounts for the probe under `state/model-checks/` and `state/usage.jsonl`.
+It accepts a disabled chat entry for explicit testing, like `worker trial`.
+A good response has `status="completed"`, `reached=true`, answer `ready`, known
+input/output counts and cost. It checks connectivity and framing, not matching.
 
 ## Protocol trial and token accounting
 

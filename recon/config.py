@@ -66,6 +66,19 @@ class Config:
             elif type(value) not in (str, bool, int, float) or (type(value) is float and not math.isfinite(value)):
                 raise ReconError(f'{key}: expected a finite JSON-compatible configuration value')
         check_json(self.data, '')
+        if 'keys' in self.data:
+            raise ReconError('keys: use keys.local.toml, separate from configuration')
+        spending = self.data.setdefault('spending', {})
+        expect(spending, dict, 'spending')
+        if set(spending) - {'daily_limits'}:
+            raise ReconError('spending: unknown key')
+        limits = spending.setdefault('daily_limits', {})
+        expect(limits, dict, 'spending.daily_limits')
+        from .workers import plain
+        for name, limit in limits.items():
+            plain(name, 'spending key name')
+            if type(limit) not in (int, float) or not math.isfinite(limit) or limit < 0:
+                raise ReconError('spending.daily_limits: expected nonnegative finite money limits')
         for section in ('reference', 'originals', 'programs', 'run', 'testing', 'container', 'media'):
             if section in self.data:
                 expect(self.data[section], dict, section)

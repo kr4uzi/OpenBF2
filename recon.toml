@@ -281,6 +281,9 @@ min_fraction = 0.51
 class = "library"
 reason = "Program-format file outside the declared source compiler and calibration evidence."
 
+# Money limits are per named key and UTC day; local entries set the amounts.
+[spending.daily_limits]
+
 [models.agent-low]
 kind = "command"
 argv = ["codex", "exec", "-m", "{model}", "-c", "model_reasoning_effort={effort}", "-c", 'project_root_markers=["TASK.md"]', "-s", "workspace-write", "--skip-git-repo-check", "--ephemeral", "-C", "{job}", "-o", "{job}/answer.md", "{prompt}"]
