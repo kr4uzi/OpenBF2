@@ -55,16 +55,21 @@ def measure(item, baseline, sources, folder):
     return result, _objects(search, result)
 
 
+def type_names(evidence):
+    names = [evidence['table']['name']]
+    for node in evidence['table']['hierarchy'].values():
+        names.extend((node['name'], '_ZTS'+node['name'][4:]))
+    return names
+
+
 def facts(program, obj, unit, evidence):
     judge, report, _ = run_unit(program, obj, int(unit.split(':')[1]))
     pending = assessment._unsettled(judge, report)
-    names = {evidence['table']['name']}
-    for node in evidence['table']['hierarchy'].values():
-        names.update((node['name'], '_ZTS'+node['name'][4:]))
+    names = type_names(evidence) if evidence is not None else None
     types, functions, binding = {}, {}, []
     for group in ('checks', 'header_copies'):
         for row in report[group]:
-            if row['name'] in names and row['check'] == 'types':
+            if row['check'] == 'types' and (names is None or row['name'] in names):
                 types.setdefault(row['name'], []).append(dict(group=group, state=row['state'],
                                                                reason=row.get('reason')))
             if 'function' in row:
@@ -86,9 +91,7 @@ def supported(unit, symbol):
 def type_checks(evidence, unit):
     """Keep class data, method bindings and layout witnesses separate."""
     table, layout = evidence['table'], evidence['layout']
-    names = [table['name']]
-    for node in table['hierarchy'].values():
-        names.extend((node['name'], '_ZTS'+node['name'][4:]))
+    names = type_names(evidence)
     open_types = [n for n in names if n in unit['binding_conflicts'] or
                   [r['state'] for r in unit['types'].get(n, [])] != ['exact']]
     thunks = {t['symbol'] for g in table['groups'] for s in g['slots']
@@ -118,7 +121,8 @@ def type_checks(evidence, unit):
                 fields=fields, binding_conflicts=unit['binding_conflicts'])
 
 
-def compare(item, program, before, after):
+def compare(item, program, before, after, *, observer=None):
+    observe = observer or facts
     old, objects = before
     new, changed = after
     header = '/checkout/'+item.prefix+item.plan['header']
@@ -143,10 +147,10 @@ def compare(item, program, before, after):
             failures.append('missing header dependency '+unit)
         if (headers-{header}) & (a['dependencies'].keys()-b['dependencies'].keys()):
             failures.append('missing additional header dependency '+unit)
-        original = facts(program, objects[unit], unit, item.evidence)
+        original = observe(program, objects[unit], unit, item.evidence)
         if unit == item.plan['unit']:
             prior = type_checks(item.evidence, original)
-        current = original if a['sha256'] == b['sha256'] else facts(program, candidate, unit, item.evidence)
+        current = original if a['sha256'] == b['sha256'] else observe(program, candidate, unit, item.evidence)
         checked[unit] = current
         losses = assessment.regressions(original, current)
         if losses:

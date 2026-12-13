@@ -15,6 +15,12 @@ def commands(parser):
     inspect = actions.add_parser('inspect', help='read a named ia32 vtable, prototypes and layout evidence')
     inspect.add_argument('program')
     inspect.add_argument('table')
+    catalog = actions.add_parser('catalog', help='index the pinned headers and linked class tables')
+    catalog.add_argument('program')
+    batch = actions.add_parser('batch', help='compare bounded reference header candidates without model calls')
+    batch.add_argument('plan')
+    batch.add_argument('--retry-blocked', action='store_true', help='retry failed generation, compilation or layout diagnostics')
+    batch.add_argument('--limit', type=int, required=True, help='maximum new candidate comparisons')
     for name in ('propose', 'check', 'audit'):
         action = actions.add_parser(name)
         action.add_argument('plan')
@@ -53,17 +59,10 @@ def request(config, path):
     return doc
 
 
-def snapshot(config, path):
-    plan = request(config, path)
-    calibration.fields(plan, 'version snapshot table unit header', ('refinement',))
-    if (type(plan['version']) is not int or plan['version'] != 1
-            or ('refinement' in plan and plan['refinement'] not in ('stream', 'camera'))
-            or not all(calibration.text(plan[k]) for k in ('unit', 'table', 'header'))):
-        raise ValueError('invalid type plan')
-    doc, axes = profiles.component(config, plan['snapshot'])
-    if (axes or doc['language'] != 'c++' or len(doc['includes']) != 1
-            or plan['unit'] not in doc['units'] or not plan['header'].endswith(('.h', '.hpp'))):
-        raise ValueError('expected a fixed C++ snapshot, one include root, owning unit and header')
+def inputs(config, ref):
+    doc, axes = profiles.component(config, ref)
+    if axes or doc['language'] != 'c++' or len(doc['includes']) != 1:
+        raise ValueError('expected a fixed C++ snapshot with one include root')
     prefix = doc['includes'][0]+'/'
     sources = {}
     for name, expected in doc['pins'].items():
@@ -73,6 +72,19 @@ def snapshot(config, path):
         if sha256(data).hexdigest() != expected:
             raise ValueError('changed source '+name)
         sources[name[len(prefix):]] = data.decode()
+    return doc, prefix, sources
+
+
+def snapshot(config, path):
+    plan = request(config, path)
+    calibration.fields(plan, 'version snapshot table unit header', ('refinement',))
+    if (type(plan['version']) is not int or plan['version'] != 1
+            or ('refinement' in plan and plan['refinement'] not in ('stream', 'camera'))
+            or not all(calibration.text(plan[k]) for k in ('unit', 'table', 'header'))):
+        raise ValueError('invalid type plan')
+    doc, prefix, sources = inputs(config, plan['snapshot'])
+    if plan['unit'] not in doc['units'] or not plan['header'].endswith(('.h', '.hpp')):
+        raise ValueError('expected an owning unit and header')
     header = plan['header']
     if header not in sources:
         raise ValueError('header missing from snapshot')
@@ -111,6 +123,12 @@ def proposal(config, path):
 
 
 def run(config, args):
+    if args.operation == 'catalog':
+        from . import type_catalog
+        return type_catalog.run(config, args.program)
+    if args.operation == 'batch':
+        from . import type_batch
+        return type_batch.run(config, args.plan, args.limit, args.retry_blocked)
     if args.operation == 'inspect':
         return inspect(config, args.program, args.table)
     if args.operation == 'audit':

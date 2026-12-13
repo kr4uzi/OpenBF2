@@ -370,3 +370,141 @@ separate RTTI and type-name comparisons. The complete constructor is
 unconfirmed, two observed fields remain open and ten thunks lack support.
 The original observations are useful for reconstruction even though
 the partial header cannot trigger an automatic retry.
+
+## Mechanical header trials
+
+Use the local reference commit, the configured ia32 original and its
+indexed function signatures. The batch also needs the compiler kit and
+the [ordered snapshot](abi.md#ordered-mesh-definitions) with the exact
+study digest in the [batch plan](../targets/bf2-linux-ia32/type-batch.json).
+
+```sh
+python3 -m recon types catalog bf2-linux-ia32
+python3 -m recon types batch targets/bf2-linux-ia32/type-batch.json --limit 1
+python3 -m recon types batch targets/bf2-linux-ia32/type-batch.json --limit 4
+```
+
+### Inventory
+
+The catalog reads regular header and include blobs under `Code/BF2`
+from the configured Git commit. It needs no working copy of the reference.
+It reads the original ELF locally and never compiles candidates or calls
+a model. Under `state/types/catalog/`, `index.json` gives source digests,
+include edges, direct bases, virtuals, member annotations, possible C++98
+edits and linked tables. The inventory retains both sides of conditionals.
+It records unresolved directives and includes in `queue.json`. A unique
+qualified name provides a starting point only. Multiple definitions,
+unsupported table encodings and missing declarations remain separate.
+
+### Plan and bounds
+
+A version 1 plan pins the reference revision and a fixed C++ study with
+one include root. Each target names a class, the owning file record,
+additional headers to import from its reference include graph and a list
+of variants. Every import must have a path in the pinned study. Other
+files come from that study, including the platform-specific base headers.
+The compiler dependency list must confirm the projected class headers
+and imported bytes in the owner's object.
+
+* `converted` applies the recorded language edits. Supported forms include
+  simple integer enums, class and method specifiers, and constant size
+  assertions. Unknown directives or unsupported declarations in an import
+  stop that target.
+* `order` moves standalone virtual declarations within their access level
+  by unique primary implementation slot. It leaves destructors in place.
+* `inline` tries header placement for uniquely identified weak definitions
+  with simple bodies. It can carry over a guarded direct include from the
+  owning source when that header supplies a referenced scalar constant.
+* `order-inline` applies both placement experiments.
+
+The plan allows 1 to 64 classes and the mandatory limit allows 1 to 64
+new variant attempts per invocation. A failed compilation spends one
+attempt. A class with no usable declaration goes straight to the queue.
+The limit excludes the inventory, baseline and one diagnostic compilation
+per attempted class per invocation. A trial checks all study units. Byte
+identical inputs reuse the baseline. No body is synthesized.
+
+The batch stores `report.json`, `queue.json`, proposed sources, diagnostics,
+comparison details and links to the type ledgers under `state/types/batches/`.
+The identity covers the plan, catalog, compiler study and tool code. Each
+class also binds the extracted evidence and declaration comparison. Rerun
+the command to resume. Saved trial records, candidate files and ledger
+digests are checked before reuse. Use `--retry-blocked` to repeat failed
+generation, compilation or layout diagnostics. Exit 1 means every trial was blocked. Check the
+`pending` and `review` counts on a partial result.
+
+### Reading the evidence
+
+The declaration projection follows the primary inheritance chain and
+resolved secondary interfaces, checking repeated overrides and destructor
+pairs. The report compares method names, parameter types and constness at
+each position before and after the edits. Ordinary mangled names leave
+return types open. Offset annotations and this projection are hypotheses.
+
+A separate diagnostic compilation measures the converted class before
+reordering or moving bodies. It adds a static member declaration to a
+private copy so it can take addresses of private fields. The object records
+`sizeof` as initialized data and member offsets as relocation addends
+against one undefined instance. Nothing is linked or executed. Candidate
+size, annotated offsets, independently observed ranges and corroboration
+by matching functions have separate entries. A minimum observed size
+cannot establish total object size.
+
+The shortlist only considers variants with a matching complete table,
+no lost probe identities or unit facts, and no conflicting size, offset
+or dependency evidence. It orders them by supported fields, methods,
+thunks and matching probes, retaining ties. Open checks remain in the
+queue even for a shortlisted variant. Only the independent comparisons
+supply match results. Neither command publishes a header, writes to
+`src/`, changes the compiler profile or starts a reconstruction worker.
+
+### Linux ia32 measurements
+
+At the reference revision in the plan, 2,423 of 2,431 header and include
+files decoded as UTF-8. The inventory recorded 3,372 class or struct
+definitions, 3,215 project include edges, 216 unresolved includes and
+possible C++98 edits in 51 headers. Of 1,849 supported named tables, 678
+had a unique qualified declaration. The declarations can still contain
+unsupported constructs.
+
+The five trials use one fixed compiler setting and the same seven units.
+Method counts include inherited targets. Each thunk adjusts the receiver
+for a secondary interface. A matching thunk alone cannot establish the
+body it calls.
+
+| Class and variant | Complete table | Supported methods | Supported thunks | Corroborated fields | Study probes |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Camera converted | Differs | 0/133 | 18/38 | 0/5 | 45/67 |
+| Camera order | Matches | 0/133 | 18/38 | 0/5 | 46/67 |
+| Camera order-inline | Matches | 9/133 | 35/38 | 3/5 | 46/67 |
+| MemStream inline | Matches | 16/26 | 15/15 | 6/6 | 46/67 |
+| CollisionMeshTemplate converted | Matches | 2/2 | None | No witnesses | 46/67 |
+
+Camera's converted header agreed at 107 of 131 primary positions.
+The first difference was at zero-based slot 104. Moving 33 declarations
+restored all 131 positions, the 716-byte table and the lost
+`disableCachedObject` probe. All 40 secondary positions agreed throughout.
+The combined trial also moved 13 weak definitions and included
+`Core/Ids.h` for constants used by `queryInterface`. It preserved all
+previously verified unit facts and matched seven more thunks than the
+[nine-method proposal](#camera-and-multiple-inheritance). Ten thunks
+also have supported normal targets. The three remaining thunks belong
+to `Object::makeScript`, `RotationalBundle::getTransform` and
+`RotationalBundle::getVelocity`. The last has differing return type
+spellings in the supplied headers. The complete constructor, two
+observed fields and separate checks for nine reachable types remain open.
+
+All 50 Camera annotations agree with the compiler offsets for the
+816-byte candidate. Only five ranges have independent linked evidence.
+The 32-byte MemStream candidate has six agreeing offsets and a factory
+allocation of that size. Its four moved definitions leave ten methods
+open. The [separate stream refinements](#memstream-refinements) still
+support two more methods. The converted CollisionMeshTemplate header
+already equals the pinned snapshot. Its 13 annotations agree with the
+56-byte candidate, but there is no independent field, full-size or
+matched constructor placement evidence in this check.
+
+The four trials retaining the baseline matched 4,665 of 9,350 unique
+probe bytes. Camera with the converted declaration order matched 4,619.
+These source experiments reuse the study corpus. They do not change
+the [independent compiler evaluation](dice.md#measurements).

@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "revision": "f8cd6928e0ed9e77a1f2d35a3419aa59f9d4b582",
+  "snapshot": {
+    "path": "cache/dice-abi-ordered.json",
+    "sha256": "cd513f06417dfb3f612e6c139eb3f854c16a1134df769064a08c371f1fec64af"
+  },
+  "targets": [
+    {
+      "class": "dice::hfe::world::Camera",
+      "unit": "33:1738",
+      "imports": ["Game/Objects/ICameraObject.h"],
+      "variants": ["converted", "order", "order-inline"]
+    },
+    {
+      "class": "dice::hfe::io::MemStream",
+      "unit": "33:4677",
+      "imports": [],
+      "variants": ["inline"]
+    },
+    {
+      "class": "dice::hfe::world::CollisionMeshTemplate",
+      "unit": "33:3739",
+      "imports": [],
+      "variants": ["converted"]
+    }
+  ]
+}
