@@ -97,6 +97,9 @@ def validate(settings, local, label):
 
 def credentials(config, settings):
     """Do not retain parser diagnostics: a malformed line can contain a credential."""
+    if (settings.get('model', '').startswith('replace-with-') or
+            settings.get('endpoint', '').startswith('https://replace-with-')):
+        raise ReconError('http: replace the local model and service endpoint placeholders')
     path = config.root/'keys.local.toml'
     keys = {}
     try:
@@ -241,7 +244,7 @@ def read_response(response, bound, deadline, *, truncate=False):
     raise ValueError('response byte limit exceeded')
 
 
-def send(config, name, fixed, text, *, opener=None, trial=False):
+def send(config, name, fixed, text, *, opener=None, trial=False, receive=None):
     """Return the command adapter's result shape; the opener is injectable offline."""
     from . import workers as w
     settings = config.data['models'][name]
@@ -311,8 +314,11 @@ def send(config, name, fixed, text, *, opener=None, trial=False):
                         raise ValueError('answer byte limit exceeded')
                     break
             except (error.URLError, OSError, HTTPException) as exc:
-                result.update(error_class='network', reason='network request failed: '+type(exc).__name__)
-                transient = True
+                result.update(error_class='network', reason='network request failed: '+type(exc).__name__,
+                              delivery_uncertain=True)
+                # A lost response might already have incurred a charge. A capped
+                # key cannot retry until its daily guard has seen that uncertainty.
+                transient = settings['key'] not in config.data['spending']['daily_limits']
             except (ValueError, KeyError, IndexError, TypeError, AttributeError):
                 result.update(status='failed', error_class='response', reason='invalid or oversized HTTP response')
                 break
@@ -324,7 +330,8 @@ def send(config, name, fixed, text, *, opener=None, trial=False):
                 break
             time.sleep(wait)
     except (KeyboardInterrupt, CommandInterrupted) as exc:
-        result['status'] = 'interrupted'
+        if result['status'] != 'completed':
+            result.update(status='interrupted', delivery_uncertain=True)
         interrupted = exc
     except Exception as exc:
         result.update(status='failed', error_class='transport', reason='HTTP transport failed: '+type(exc).__name__)
@@ -332,11 +339,15 @@ def send(config, name, fixed, text, *, opener=None, trial=False):
         result['seconds'] = round(time.monotonic()-started, 6)
         if result['status'] != 'completed':
             result.pop('answer', None)
+        result = redact(result, secrets)
+        if receive is not None and result['status'] == 'completed':
+            # Persist this answer before even the local scheduler is advanced.
+            receive(result)
         if result['status'] != 'limited':
             data = w.scheduling(config)
             data['pauses'].pop(name, None)
             w.atomic_json(w.schedule_path(config), data)
-    return redact(result, secrets), interrupted
+    return result, interrupted
 
 
 def check(config, name, *, opener=None):

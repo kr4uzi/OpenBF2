@@ -58,7 +58,7 @@ class ProtocolTests(RootCase):
         folder = w.create_job(c, 'small', ['f'])
         self.manifest(folder).unlink()
         with self.assertRaisesRegex(ReconError, 'missing engine manifest'):
-            w.run(c, 'small', 'first', folder)
+            w.run(c, 'small', 'first', folder, trial=True)
         self.assertFalse((self.root/'results').exists())
 
     def test_wrong_tier_or_model_has_no_writes_and_job_remains_usable(self):
@@ -70,7 +70,7 @@ class ProtocolTests(RootCase):
                 w.run(c, tier, model, folder)
             self.assertFalse((self.root/'results').exists())
             self.assertEqual(before, {p.relative_to(self.root): p.read_bytes() for p in (self.root/'state').rglob('*') if p.is_file()})
-        self.assertEqual(w.run(c, 'small', 'first', folder)['status'], 'completed')
+        self.assertEqual(w.run(c, 'small', 'first', folder, trial=True)['status'], 'completed')
 
     def test_drafts_submit_next_attempt_and_resubmission_only_waits(self):
         c = self.fixture("""
@@ -178,7 +178,7 @@ subprocess.run(['./try.sh', 'f', 'try/f/1/candidate.cpp'], check=True)
         w.pause(c, 'first')
         data = w.scheduling(c); data['pauses']['first']['until'] = 0
         w.atomic_json(w.schedule_path(c), data)
-        result = w.run(c, 'small', 'first', w.create_job(c, 'small', ['f']))
+        result = w.run(c, 'small', 'first', w.create_job(c, 'small', ['f'], trial=True))
         self.assertEqual(result['status'], 'completed')
         self.assertEqual(result['limit_message'], '')
         self.assertNotIn('first', w.scheduling(c)['pauses'])
@@ -190,7 +190,7 @@ subprocess.run(['./try.sh', 'f', 'try/f/1/candidate.cpp'], check=True)
         w.pause(c, 'first'); w.pause(c, 'first')
         data = w.scheduling(c); data['pauses']['first']['until'] = 0
         w.atomic_json(w.schedule_path(c), data)
-        w.run(c, 'small', 'first', w.create_job(c, 'small', ['f']))
+        w.run(c, 'small', 'first', w.create_job(c, 'small', ['f'], trial=True))
         w.pause(c, 'first')
         self.assertEqual(w.scheduling(c)['pauses']['first']['seconds'], 60)
 
@@ -204,7 +204,7 @@ subprocess.run(['./try.sh', 'f', 'try/f/1/candidate.cpp'], check=True)
             capture.start(proc.stdout); proc.wait(); capture.finish()
             self.assertEqual(len(capture.kept), 1024)
             self.assertNotIn(b'LIMIT', capture.kept)
-            result = w.run(c, 'small', 'first', folder)
+            result = w.run(c, 'small', 'first', folder, trial=True)
         self.assertEqual(result['status'], 'failed')
         self.assertEqual(result['limit_message'], '')
 
@@ -396,7 +396,7 @@ Path('answer.md').write_text(str(child.pid))
         folder = w.create_job(c, 'small', ['f'])
         temporary = folder/'.job.jsonabcdefgh'
         temporary.write_bytes(b'partial output copy')
-        self.assertEqual(w.run(c, 'small', 'first', folder)['status'], 'completed')
+        self.assertEqual(w.run(c, 'small', 'first', folder, trial=True)['status'], 'completed')
         self.assertFalse(temporary.exists())
 
     def test_post_link_cleanup_removes_only_the_extra_publication_name(self):
@@ -445,7 +445,7 @@ Path('answer.md').write_text(str(child.pid))
         stale = self.root/'state/compare/recon-compare-abandoned'
         stale.mkdir(parents=True, mode=0o700)
         (stale/'candidate.cpp').write_bytes(b'old')
-        w.run(c, 'small', 'first', folder)
+        w.run(c, 'small', 'first', folder, trial=True)
         self.assertFalse(stale.exists())
 
     def test_worker_tmpdir_is_engine_created_and_bounded(self):
@@ -455,7 +455,7 @@ assert Path(os.environ['TMPDIR']).is_dir()
 Path(os.environ['TMPDIR'], 'draft').write_bytes(b'x'*65536)
 """)
         folder = w.create_job(c, 'small', ['f'])
-        result = w.run(c, 'small', 'first', folder)
+        result = w.run(c, 'small', 'first', folder, trial=True)
         self.assertEqual(result['status'], 'completed')
         data = self.metadata(folder)
         self.assertEqual(list((folder/'work/tmp').iterdir()), [])
@@ -594,7 +594,7 @@ Path(os.environ['TMPDIR'], 'draft').write_bytes(b'x'*65536)
             capture.log.write.side_effect = OSError('log write failed')
             real_start(capture, pipe)
         with patch.object(w.CommandLog, 'start', start), self.assertRaisesRegex(ReconError, 'log write failed'):
-            w.run(c, 'small', 'first', folder)
+            w.run(c, 'small', 'first', folder, trial=True)
         record = self.metadata(folder)['runs'][-1]
         self.assertEqual(record['status'], 'failed')
         self.assertIn('log write failed', record['reason'])
@@ -622,7 +622,7 @@ Path(os.environ['TMPDIR'], 'draft').write_bytes(b'x'*65536)
             real_finish(capture)
             finished.append(capture.log.closed)
         with patch.object(w, 'end_group', side_effect=end), patch.object(w.CommandLog, 'finish', finish):
-            result = w.run(c, 'small', 'first', folder)
+            result = w.run(c, 'small', 'first', folder, trial=True)
         self.assertEqual(result['status'], 'failed')
         self.assertEqual(finished, [True])
         self.assertEqual(self.metadata(folder)['runs'][-1]['status'], 'failed')
@@ -717,14 +717,14 @@ Path(os.environ['TMPDIR'], 'draft').write_bytes(b'x'*65536)
                 self.assertEqual(w.inspect_job(folder, data, 3), [])
             with patch.object(w, 'MAX_JOB_BYTES', w.MAX_CANDIDATE_BYTES), self.assertRaisesRegex(ReconError, 'total size'):
                 w.inspect_job(folder, data, 3)
-        self.assertEqual(w.run(c, 'small', 'first', folder)['status'], 'completed')
+        self.assertEqual(w.run(c, 'small', 'first', folder, trial=True)['status'], 'completed')
         self.assertEqual(list(tmp.iterdir()), [])
         self.assertEqual(target.read_bytes(), b'keep')
 
     def test_tmp_emptied_after_group_even_when_worker_failed(self):
         c = self.fixture("Path('work/tmp/left').write_text('left'); sys.exit(1)\n")
         folder = w.create_job(c, 'small', ['f'])
-        self.assertEqual(w.run(c, 'small', 'first', folder)['status'], 'failed')
+        self.assertEqual(w.run(c, 'small', 'first', folder, trial=True)['status'], 'failed')
         self.assertEqual(list((folder/'work/tmp').iterdir()), [])
 
     def test_once_observed_candidate_compared_after_kill(self):
@@ -745,7 +745,7 @@ Path(os.environ['TMPDIR'], 'draft').write_bytes(b'x'*65536)
             proc.wait(timeout=5)
             self.candidate(folder)
         with patch.object(w, 'end_group', side_effect=end), patch.object(w, 'group_exists', return_value=True):
-            r = w.run(c, 'small', 'first', folder)
+            r = w.run(c, 'small', 'first', folder, trial=True)
         self.assertEqual(r['status'], 'failed')
         self.assertIn('without verdict', r['reason'])
 
@@ -839,6 +839,6 @@ Path(os.environ['TMPDIR'], 'draft').write_bytes(b'x'*65536)
             if not pair.exists(): os.link(candidate, pair)
             return inspect(*args, **limits)
         with patch.object(w, 'inspect_job', side_effect=inspection):
-            result = w.run(c, 'small', 'first', folder)
+            result = w.run(c, 'small', 'first', folder, trial=True)
         self.assertEqual(result['status'], 'failed')
         self.assertIn('without verdict', result['reason'])

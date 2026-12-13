@@ -1,4 +1,6 @@
-"""One bounded request per batch, engine-owned retries and private command transport."""
+"""Bounded chat requests, durable responses and engine-owned retries."""
+import hashlib
+import json
 import os
 from pathlib import Path
 import re
@@ -6,17 +8,20 @@ import signal
 import subprocess
 import tempfile
 import time
+import uuid
 
 from .config import ReconError
 from .lifetime import CommandInterrupted
 from . import workers as w
-from .usage import tokens, record_usage, check_capacity, budget_reason
+from .usage import tokens, record_usage, check_capacity, budget_reason, require_budget
+from .packets import fenced
 
 RULES = ('Return C++98 or C89 function bodies. No inline assembler, pragmas, attributes, or compiler conditionals.\n'
          'Platform or dedicated-server conditionals are allowed only where originals differ in behaviour or calls.\n'
          'Header changes are requests, never edits. Only the engine comparison decides a match.\n'
          'Return only sections of this form, one per function:\n'
-         '## LABEL\n```cpp\nfunction body\n```\n'
+         '## LABEL\n```cpp\nfunction body including braces\n```\n'
+         'If blocked on a declaration, use a header fence instead of cpp and give the declaration and reason.\n'
          'The opening fence follows the label line directly, with no blank line. End lines with LF.\n'
          'Use each requested id once. Do not claim a verdict.\n')
 TRIAL_RULE = 'The packets are placeholders for a protocol trial; return small dummy bodies.\n'
@@ -40,7 +45,19 @@ def labels(metadata):
 
 def fixed_prefix(config, metadata):
     placeholders = all('packet/'+f+'/placeholder.md' in metadata['protected'] for f in metadata['functions'])
-    return RULES+(TRIAL_RULE if metadata.get('trial', False) and placeholders else '')+'\nShared context:\n'+bounded_text(metadata.get('shared_context', ''), config.data['chat']['context_bytes'], 'context')+'\n'
+    context = metadata.get('shared_context', '')
+    if metadata.get('handoff'):
+        context += '\nPrior candidate and evidence:\n'+metadata['handoff']
+    return RULES+(TRIAL_RULE if metadata.get('trial', False) and placeholders else '')+'\nShared context:\n'+bounded_text(context, config.data['chat']['context_bytes'], 'context')+'\n'
+
+
+def best_attempt(results, function):
+    """Rank judge evidence only. With no measurements, show the latest attempt."""
+    def rank(key):
+        evidence = results[key].get('evidence') or {}
+        measured = evidence.get('state') in ('exact', 'near', 'different')
+        return measured, evidence.get('percentage', 0) if measured else 0, bool(evidence), int(key.split('/')[1])
+    return max((k for k in results if k.split('/')[0] == function), key=rank, default=None)
 
 
 def compose(config, folder, metadata, functions):
@@ -53,18 +70,21 @@ def compose(config, folder, metadata, functions):
     for function in functions:
         heading = '## '+names[function]+'\n'
         budget = share-len((heading+'\n').encode())
-        previous = [k for k in metadata['results'] if k.split('/')[0] == function]
-        if previous:
-            key = max(previous, key=lambda k: int(k.split('/')[1]))
-            candidate = w.job_read(folder, folder/'try'/key/'candidate.cpp', w.MAX_CANDIDATE_BYTES).decode('utf-8')
-            packet = 'Last candidate:\n```cpp\n'+candidate+'\n```\nCompare differences:\n'
-            if len(packet.encode()) > budget:
-                packet = 'Last candidate omitted: request byte limit.\nCompare differences:\n'
-            feedback = shorten(metadata['results'][key]['verdict'], min(settings['feedback_bytes'], budget-len(packet.encode())))
-            packet += feedback
-        else:
-            name = 'packet.md' if 'packet/'+function+'/packet.md' in metadata['protected'] else 'placeholder.md'
+        key = best_attempt(metadata['results'], function)
+        real_packet = 'packet/'+function+'/packet.md' in metadata['protected']
+        packet = ''
+        if real_packet or not key:
+            name = 'packet.md' if real_packet else 'placeholder.md'
             packet = w.job_read(folder, folder/'packet'/function/name, settings['packet_bytes']).decode('utf-8')
+        if key:
+            candidate = w.job_read(folder, folder/'try'/key/'candidate.cpp', w.MAX_CANDIDATE_BYTES).decode('utf-8')
+            result = metadata['results'][key]
+            title = 'Best candidate' if result.get('evidence') else 'Last candidate'
+            draft = title+':\n'+fenced(candidate, 'cpp')+'Compare differences:\n'
+            if len((packet+draft).encode()) > budget:
+                draft = title+' omitted: request byte limit.\nCompare differences:\n'
+            packet += draft
+            packet += shorten(result['verdict'], min(settings['feedback_bytes'], budget-len(packet.encode())))
         section = heading+packet+'\n'
         bounded_text(section, share, 'request section')
         sections.append(section)
@@ -75,7 +95,7 @@ def parse(answer, functions, limit, diagnostics=None):
     bounded_text(answer, limit, 'answer')
     # Only LF frames the protocol; candidate CR and Unicode separators are data.
     lines = answer.split('\n')
-    candidates, unknown = {}, 0
+    candidates, headers, unknown = {}, {}, 0
     headings = [(i, m[1]) for i, line in enumerate(lines) if (m := re.fullmatch(r'## (\S+)', line))]
     outside_end = headings[0][0] if headings else len(lines)
     outside = sum(bool(line.strip()) for line in lines[:outside_end])
@@ -85,7 +105,7 @@ def parse(answer, functions, limit, diagnostics=None):
         section = lines[start+1:end]
         fences = [i for i, line in enumerate(section) if line.startswith('```')]
         valid = (len(fences) == 2 and fences[0] == 0 and
-                 section[0] in ('```', '```c', '```cpp', '```c++') and section[fences[1]] == '```')
+                 section[0] in ('```', '```c', '```cpp', '```c++', '```header') and section[fences[1]] == '```')
         if valid:
             outside += sum(bool(line.strip()) for line in section[fences[1]+1:])
         if function not in functions:
@@ -96,15 +116,21 @@ def parse(answer, functions, limit, diagnostics=None):
         seen.add(function)
         if valid:
             content = '\n'.join(section[1:fences[1]])+'\n'
-            if len(content.encode()) > w.MAX_CANDIDATE_BYTES:
+            if section[0] == '```header':
+                if content.strip() and len(content.encode()) <= 8192:
+                    headers[function] = content
+                else:
+                    bad.add(function)
+            elif len(content.encode()) > w.MAX_CANDIDATE_BYTES:
                 bad.add(function)
             else:
                 candidates[function] = content
     for function in bad:
         candidates.pop(function, None)
+        headers.pop(function, None)
     if diagnostics is not None:
-        diagnostics.update(outside_lines=outside, malformed=bool(bad),
-                           lost_sections=[f for f in functions if f not in candidates])
+        diagnostics.update(outside_lines=outside, malformed=bool(bad), header_requests=headers,
+                           lost_sections=[f for f in functions if f not in candidates and f not in headers])
     return candidates, unknown
 
 
@@ -124,7 +150,7 @@ def sweep_request(config, path):
                   **{key: config.data['run'][key] for key in ('tmp_entries', 'tmp_depth')})
 
 
-def command(config, model, request, *, trial=False):
+def command(config, model, request, *, trial=False, receive=None):
     """The process sees only the fresh work folder, never a job or compare path."""
     base = config.root/'state/requests'
     if base.is_symlink():
@@ -205,6 +231,8 @@ def command(config, model, request, *, trial=False):
                         raise ReconError('chat answer: stdout byte limit exceeded')
                     answer = capture.stdout_data.decode('utf-8')
                 result['answer'] = answer
+                if receive is not None:
+                    receive(dict(result, cleanup=work.name))
         except (ReconError, UnicodeError, OSError) as error:
             result.update(status='failed', reason=str(error))
         finally:
@@ -235,6 +263,59 @@ def run_chat(config, tier, model, folder, compare):
         raise
 
 
+def receipt_path(config, pending):
+    name = pending['receipt']
+    base = config.root/'state/answers'
+    if base.is_symlink() or not re.fullmatch('[0-9a-f]{32}', name):
+        raise ReconError('chat: invalid receipt location')
+    return base/(name+'.json')
+
+
+def pending_candidates(config, folder, metadata, pending, record):
+    """An answer and its usage reach disk together before the parser runs."""
+    if 'receipt' not in pending:
+        # Older manifests already contain parsed candidates.
+        return pending.get('candidates', {})
+    path = receipt_path(config, pending)
+    if record['status'] == 'running' and not path.exists():
+        return {}
+    limit = pending['answer_bytes']
+    # JSON escaping takes up to six bytes per UTF-8 input byte.
+    try:
+        response = json.loads(w.bounded_read(path, 6*limit+1024*1024))
+        answer = response.pop('answer')
+        digest = hashlib.sha256(answer.encode()).hexdigest()
+    except (AttributeError, KeyError, TypeError, ValueError) as error:
+        raise ReconError('chat: invalid answer receipt') from error
+    if record.get('answer_sha256', digest) != digest or response.get('status') != 'completed':
+        raise ReconError('chat: changed answer receipt')
+    cleanup = response.pop('cleanup', None)
+    if record['status'] == 'running':
+        record.update(response, answer_sha256=digest, receipt=pending['receipt'])
+        metadata.pop('answer_head', None)
+        w.save_job(folder, metadata)
+    if cleanup and cleanup in request_leftovers(config):
+        # A command may have exited just before the coordinator stopped.
+        # Only its own private directory can be due for cleanup here.
+        if not re.fullmatch(r'request-[a-z0-9_]+', cleanup):
+            raise ReconError('chat: invalid request directory')
+        sweep_request(config, config.root/'state/requests'/cleanup)
+    names = labels(metadata)
+    requested = {names[f]: f for f in pending['functions']}
+    details = {}
+    try:
+        candidates, record['unknown_ids'] = parse(answer, requested, limit, details)
+        details['header_requests'] = {requested[label]: value
+                                      for label, value in details['header_requests'].items()}
+        record.update(details)
+    except ReconError as error:
+        record.update(reason=str(error), malformed=True)
+        candidates = {}
+    if len(candidates)+len(record.get('header_requests', {})) < len(requested):
+        metadata['answer_head'] = shorten(answer, 8192)
+    return {requested[label]: value for label, value in candidates.items()}
+
+
 def _run_chat(config, tier, model, folder, compare, metadata):
     folder = w.job_path(config, folder)
     w.clean_job_temporaries(folder, metadata)
@@ -249,25 +330,23 @@ def _run_chat(config, tier, model, folder, compare, metadata):
             pending = metadata.get('chat_pending')
             if pending:
                 record = metadata['runs'][pending['run']]
+                candidates = (pending_candidates(config, folder, metadata, pending, record)
+                              if record['status'] in ('running', 'completed') else {})
                 if record['status'] == 'running':
-                    record.update(status='interrupted', tokens=None, seconds=0)
-                try:
-                    for function in pending['functions'] if record['status'] == 'completed' or record.get('consume_attempt') else []:
+                    record.update(status='interrupted', tokens=None, seconds=0, delivery_uncertain=True,
+                                  reason='No durable answer. Request delivery and cost are unknown.')
+                if record['status'] == 'completed' or record.get('consume_attempt'):
+                    for function in pending['functions']:
+                        if function in record.get('header_requests', {}):
+                            continue
                         # The request stores attempt numbers; replay cannot allocate another.
                         number = pending['numbers'][function]
-                        content = pending['candidates'].get(function)
+                        content = candidates.get(function)
                         w.evaluate(config, folder, metadata, record['model'], function, number,
                                    (content or '').encode(), compare, record['seconds'], area, missing=content is None, create=True)
-                except (KeyboardInterrupt, CommandInterrupted):
-                    metadata['status'] = 'interrupted'
-                    w.save_job(folder, metadata)
-                    raise
-                except Exception:
-                    metadata['status'] = 'failed'
-                    w.save_job(folder, metadata)
-                    raise
                 record['exact_functions'] = sum(w.is_exact(metadata['results'][f'{f}/{pending["numbers"][f]}']['verdict'])
-                                                for f in pending['functions'] if record['status'] == 'completed')
+                                                for f in pending['functions'] if record['status'] == 'completed'
+                                                and f not in record.get('header_requests', {}))
                 metadata.pop('chat_pending')
                 w.save_job(folder, metadata)
                 record_usage(config, folder, metadata)
@@ -278,15 +357,32 @@ def _run_chat(config, tier, model, folder, compare, metadata):
                     w.save_job(folder, metadata)
                     return record
                 resuming_pending = False
-            open_functions = w.open_functions(metadata)
+            requested = {f for r in metadata['runs'] for f in r.get('header_requests', {})}
+            open_functions = [f for f in w.open_functions(metadata) if f not in requested]
             if not open_functions:
                 exact = all(any(w.is_exact(v['verdict']) for k, v in metadata['results'].items() if k.split('/')[0] == f)
                             for f in metadata['functions'])
                 metadata['status'] = 'completed' if exact else 'failed'
+                if requested:
+                    metadata['reason'] = 'header change requested'
+                    last = dict(last, reason=metadata['reason'])
                 w.save_job(folder, metadata)
                 return dict(last, status=metadata['status'])
-            if w.scheduling(config)['pauses'].get(model, {}).get('until', 0) > time.time():
-                raise ReconError(f'models.{model}: paused')
+            if metadata.get('task') and len(metadata['runs']) >= metadata['attempts']:
+                metadata.update(status='failed', reason='request budget exhausted')
+                w.save_job(folder, metadata)
+                return dict(last, status='failed', reason=metadata['reason'])
+            # A pending comparison can finish even if the credential has expired.
+            # Resolve again only when another request is actually necessary.
+            if isinstance(metadata.get('task'), dict) and metadata['task']['context'] != compare.context:
+                metadata.update(status='failed', reason='inputs changed since packet creation')
+                w.save_job(folder, metadata)
+                return dict(last, status='failed', reason=metadata['reason'])
+            w.validate_run(config, tier, model, folder)
+            if config.data['models'][model]['kind'] != 'chat':
+                raise ReconError('chat: pending answer recovered, resume with the selected agent')
+            if metadata.get('task'):
+                require_budget(config, model)
             record_usage(config, folder, metadata)
             reason = budget_reason(config, model)
             if reason:
@@ -300,7 +396,8 @@ def _run_chat(config, tier, model, folder, compare, metadata):
                 metadata.update(status='failed', reason=str(error))
                 w.save_job(folder, metadata)
                 return dict(last, model=model, status='failed', reason=str(error))
-            pending = dict(run=len(metadata['runs']), functions=open_functions, candidates={},
+            pending = dict(run=len(metadata['runs']), functions=open_functions,
+                           receipt=uuid.uuid4().hex, answer_bytes=config.data['chat']['answer_bytes'],
                            numbers={f: 1+sum(k.split('/')[0] == f for k in metadata['results']) for f in open_functions})
             record = dict(model=model, model_value=config.local['models'][model]['model'], kind='chat', started=time.time(), status='running', seconds=0,
                           functions=open_functions, exact_functions=0)
@@ -310,46 +407,52 @@ def _run_chat(config, tier, model, folder, compare, metadata):
             metadata['runs'].append(record)
             metadata['status'] = 'running'
             metadata.pop('reason', None)
+            receipt = receipt_path(config, pending)
             w.save_job(folder, metadata)
+            def receive(reply):
+                w.atomic_json(receipt, reply)
             try:
                 if config.data['models'][model].get('transport', 'http') == 'http':
                     from .http_chat import send
                     prefix = fixed_prefix(config, metadata)
-                    result, interrupted = send(config, model, prefix, request[len(prefix):], trial=metadata.get('trial_model') == model)
-                    result['consume_attempt'] = result['status'] in ('failed', 'truncated')
+                    result, interrupted = send(config, model, prefix, request[len(prefix):],
+                                               trial=metadata.get('trial_model') == model,
+                                               receive=receive)
+                    result['consume_attempt'] = result['status'] == 'truncated' or (
+                        not metadata.get('task') and result['status'] == 'failed' and result.get('error_class') == 'http')
                 else:
-                    result, interrupted = command(config, model, request, trial=metadata.get('trial_model') == model)
+                    result, interrupted = command(config, model, request, trial=metadata.get('trial_model') == model,
+                                                  receive=receive)
             except Exception as error:
+                if receipt.exists():
+                    raise
                 record.update(status='failed', reason=str(error), tokens=None)
                 metadata['status'] = 'failed'
                 metadata.pop('chat_pending')
                 w.save_job(folder, metadata)
                 record_usage(config, folder, metadata)
                 raise
-            answer = result.pop('answer', '')
+            if result['status'] == 'completed':
+                # The already journalled id recovers a crash immediately after
+                # this rename, even before the job manifest changes again.
+                if not receipt.exists():
+                    w.atomic_json(receipt, result)
+                if interrupted:
+                    raise interrupted
+                continue
             record.update(result)
             metadata.pop('answer_head', None)
-            if record['status'] == 'completed':
-                details = {}
-                try:
-                    names = labels(metadata)
-                    requested = {names[f]: f for f in open_functions}
-                    candidates, record['unknown_ids'] = parse(answer, requested, config.data['chat']['answer_bytes'], details)
-                    pending['candidates'] = {requested[label]: value for label, value in candidates.items()}
-                    record.update(details)
-                except ReconError as error:
-                    record.update(reason=str(error), malformed=True)
-                if len(pending['candidates']) < len(open_functions):
-                    metadata['answer_head'] = shorten(answer, 8192)
-            elif not record.get('consume_attempt'):
+            if interrupted:
+                record['delivery_uncertain'] = True
+            if not record.get('consume_attempt'):
                 metadata['status'] = record['status']
                 metadata.pop('chat_pending')
             w.save_job(folder, metadata)
-            if record['status'] != 'completed' and not record.get('consume_attempt'):
+            if not record.get('consume_attempt'):
                 record_usage(config, folder, metadata)
             if interrupted:
                 metadata['status'] = 'interrupted'
                 w.save_job(folder, metadata)
                 raise interrupted
-            if record['status'] != 'completed' and not record.get('consume_attempt'):
+            if not record.get('consume_attempt'):
                 return record

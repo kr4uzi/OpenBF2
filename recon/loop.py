@@ -1,0 +1,352 @@
+"""One original symbol, a bounded sequence of existing adapters, one integration owner."""
+from hashlib import sha256
+import json
+import time
+import uuid
+
+from . import assessment, build, journal, packets, usage, workers
+from .comparison import CompileError, Unit
+from .config import ReconError
+from .util import atomic_bytes, atomic_json, digest, file_hash
+
+
+class Comparison:
+    """Keep large judge reports and source snapshots outside the writable job."""
+    def __init__(self, unit, baseline, function):
+        self.unit, self.baseline, self.function = unit, baseline, function
+        self.context = digest([unit.identity, unit.inputs, baseline])
+        self.base = unit.config.root/'state/comparisons'/self.context
+        atomic_json(self.base/'baseline.json', dict(identity=unit.identity, profile=unit.profile,
+                                                    inputs=unit.inputs, baseline=baseline))
+
+    def __call__(self, function, path):
+        if function != self.function:
+            raise ReconError('unexpected comparison function')
+        return self.evaluate(path.read_bytes())
+
+    def evaluate(self, content):
+        key = sha256(content).hexdigest()
+        folder = self.base/key
+        atomic_bytes(folder/'body', content)
+        evidence = dict(context=self.context, candidate=key)
+        try:
+            source = self.unit.body(content)
+        except (ReconError, UnicodeError) as error:
+            measured = dict(state='refused', percentage=0.0, diagnostics=str(error))
+        else:
+            try:
+                measured = self.unit.measure({self.unit.source: source})
+            except CompileError as error:
+                measured = dict(state='compile_failed', percentage=0.0, diagnostics=str(error))
+            else:
+                lost = assessment.regressions(self.baseline, measured)
+                if lost:
+                    measured['regressions'] = lost
+                    if measured['state'] == 'exact':
+                        measured['state'] = 'unverified'
+                    measured['diagnostics'] += '\nLost verified facts: '+', '.join(lost[:4])
+        atomic_json(folder/'comparison.json', measured)
+        evidence.update(state=measured['state'], percentage=measured['percentage'],
+                        report=digest(measured), diagnostics=measured['diagnostics'][:4096])
+        return evidence
+
+
+def routes(config, size, both):
+    tiers = config.data.get('tiers', {})
+    first = workers.tier_for(config, size)
+    result, seen = [], set()
+    for tier in list(tiers)[list(tiers).index(first):]:
+        if tier == 'design':
+            continue
+        for model in tiers[tier]['models']:
+            if model not in seen:
+                result.append([tier, model])
+                seen.add(model)
+            # Tier members are alternatives. Escalate to a distinct next tier.
+            break
+    if both:
+        kinds = {}
+        for pair in result:
+            kinds.setdefault(config.data['models'][pair[1]]['kind'], pair)
+        if set(kinds) != {'command', 'chat'}:
+            raise ReconError('--both requires a chat and an agent tier for this size')
+        return [kinds['chat'], kinds['command']]
+    return result
+
+
+def preflight(config, route):
+    for tier, model in route:
+        usage.require_budget(config, model)
+        row = workers.check(config, model)[model]
+        if not row['exists']:
+            raise ReconError(row.get('error', 'command unavailable for '+tier))
+
+
+def recover_agent(config, folder, metadata, compare):
+    """A submitted body can outlive the CLI process. Finish it locally first."""
+    workers.clean_job_temporaries(folder, metadata)
+    workers.recover_results(folder, metadata)
+    workers.flush_rows(config, folder, metadata)
+    limits = {k: config.data['run'][k] for k in ('tmp_entries', 'tmp_depth')}
+    candidates = workers.inspect_job(folder, metadata, metadata['attempts'], **limits)
+    record = metadata['runs'][-1]
+    with workers.compare_area(config) as area:
+        for function, number, path in candidates:
+            if f'{function}/{number}' in metadata['results']:
+                continue
+            pending = metadata.get('agent_pending')
+            if pending and f'{function}/{number}' != pending['key']:
+                continue
+            if (path.parent/'result.txt').exists():
+                raise ReconError('worker supplied its own result')
+            if number != 1+len(metadata['results']):
+                raise ReconError('worker attempts must be sequential')
+            content = workers.job_read(folder, path, workers.MAX_CANDIDATE_BYTES)
+            workers.evaluate(config, folder, metadata, record['model'], function, number, content,
+                             compare, record['seconds'], area)
+    if metadata.get('agent_pending'):
+        raise ReconError('missing pending agent submission')
+    if record['status'] == 'running':
+        record.update(status='interrupted', kind='agent', tokens=None, delivery_uncertain=True,
+                      functions=metadata['functions'])
+        metadata['status'] = 'interrupted'
+    record['exact_functions'] = int(workers.measured_receipt(metadata)['ok'])
+    workers.save_job(folder, metadata)
+    usage.record_usage(config, folder, metadata)
+
+
+def submissions(folder, metadata, compare):
+    workers.recover_results(folder, metadata)
+    for key, row in metadata['results'].items():
+        evidence = row.get('evidence')
+        if not evidence:
+            continue
+        body = workers.job_read(folder, folder/'try'/key/'candidate.cpp', workers.MAX_CANDIDATE_BYTES)
+        if sha256(body).hexdigest() != row['sha256'] or evidence['candidate'] != row['sha256']:
+            raise ReconError('changed candidate after comparison')
+        report = compare.base/evidence['candidate']/'comparison.json'
+        if (evidence['context'] != compare.context or not report.is_file() or
+                digest(json.loads(report.read_bytes())) != evidence['report']):
+            # Old results are historical usage. Always judge the body again on new inputs.
+            evidence = compare.evaluate(body)
+        yield evidence
+
+
+def ranking(result):
+    return ({'exact': 3, 'different': 2, 'unverified': 1}.get(result['state'], 0),
+            result['percentage'])
+
+
+def handoff(compare, best, request):
+    text = ''
+    if best:
+        body = (compare.base/best['candidate']/'body').read_bytes()
+        if sha256(body).hexdigest() != best['candidate']:
+            raise ReconError('changed best candidate')
+        text = ('Best earlier submission\n'+packets.fenced(body.decode(errors='replace'), 'cpp')
+                +str(best['percentage'])+'% '+best['state']+'\n'+best['diagnostics'])
+    if request:
+        text += '\nHeader request for review\n'+packets.fenced(request)
+    return text
+
+
+def report_for(folder, metadata, measured):
+    runs = metadata['runs']
+    def known(key):
+        values = [r[key] for r in runs if r.get(key) is not None]
+        return sum(values) if values else None
+    return dict(job=folder.name, tier=metadata['tier'], model=metadata['task']['model'],
+                runs=len(runs), attempts=len(metadata['results']), comparisons=len(measured),
+                exact=int(any(e['state'] == 'exact' for e in measured)), seconds=known('seconds'),
+                tokens=known('tokens'), cost=known('cost'),
+                unknown_cost_runs=sum(r.get('cost') is None for r in runs),
+                unknown_token_runs=sum(r.get('tokens') is None for r in runs),
+                status=metadata['status'], transports=[r['status'] for r in runs],
+                evidence=[{k: v for k, v in e.items() if k != 'diagnostics'} for e in measured])
+
+
+def single_owner(unit):
+    from .headers import refuse_pending_header
+    if (unit.config.root/'state/journal.json').exists():
+        raise ReconError('unfinished integration journal')
+    refuse_pending_header(unit.config.root)
+    for path in (unit.config.root/'state/loops').glob('*.json'):
+        pending = json.loads(path.read_bytes()).get('pending')
+        if pending and pending['identity']['source'] == unit.source and (
+                pending['identity']['symbol'] != unit.task['symbol'] or
+                pending['identity']['program'] != unit.program):
+            raise ReconError('another function in this source has a pending integration')
+    if any((unit.config.root/unit.source).samefile(unit.config.root/p) for p in unit.profile.get('pins', {})):
+        raise ReconError('cannot edit a pinned calibration source')
+    journal.refuse_dirty(unit.config.root)
+    owners = []
+    for path in (unit.config.root/'targets').glob('*/build.json'):
+        desc = build.validate_description(json.loads(path.read_bytes()))
+        for key, record in desc['units'].items():
+            source = unit.config.root/record['source']
+            if record['source'] and source.exists() and source.samefile(unit.config.root/unit.source):
+                owners.append((path.parent.name, key))
+    if owners != [(unit.program, unit.unit)]:
+        raise ReconError('shared translation unit requires comparison on all its targets')
+
+
+def publish(unit, path, session, candidate, evidence):
+    """A durable intent covers both sides of the atomic source replacement."""
+    unit.check_inputs()
+    baseline = unit.measure()
+    unit.check_baseline(baseline)
+    after = unit.measure({unit.source: candidate})
+    if (after['state'] != 'exact' or digest(after) != evidence['report'] or
+            assessment.regressions(baseline, after)):
+        raise ReconError('candidate did not pass the fresh unit regression gate')
+    pending = dict(identity=unit.identity, profile=unit.profile, candidate=evidence['candidate'],
+                   before=baseline['source_sha256'], after=after, baseline=digest(baseline['facts']))
+    session['pending'] = pending
+    atomic_json(path, session)
+    single_owner(unit)
+    unit.check_inputs()
+    journal.generated(unit.config.root, unit.source, candidate)
+    finish(unit, path, session)
+
+
+def finish(unit, path, session):
+    pending = session['pending']
+    if file_hash(unit.config.root/unit.source) != pending['after']['source_sha256']:
+        raise ReconError('source changed before receipt')
+    journal.generated_json(unit.config.root, 'results/functions/'+path.name, pending)
+    session.pop('pending')
+    session['integrated'] = pending['after']['source_sha256']
+    atomic_json(path, session)
+
+
+def solve(config, task, *, pilot=False, both=False):
+    """Caller holds run_lock. A second invocation resumes the same bounded jobs."""
+    if both and not pilot:
+        raise ReconError('--both requires --pilot')
+    if not isinstance(task, dict) or set(task)-{'profile', 'experiment', 'unit', 'symbol', 'declarations', 'pseudocode'}:
+        raise ReconError('unknown worker task fields')
+    unit = Unit(config, task, pilot=pilot)
+    unit.body()
+    if not pilot:
+        single_owner(unit)
+    baseline = unit.measure()
+    if baseline['unit_state'] == 'unusable':
+        raise ReconError('unusable baseline: '+baseline['diagnostics'])
+    if not pilot:
+        unit.check_baseline(baseline)
+    key = digest([unit.profile['program_sha256'], task['symbol'], pilot])
+    path = config.root/'state/loops'/(key+'.json')
+    report = dict(program=unit.program, symbol=task['symbol'], profile=unit.profile['status'],
+                  pilot=pilot, runs=[], baseline=baseline['state'])
+    session = json.loads(path.read_bytes()) if path.exists() else None
+    if session and session.get('pending'):
+        pending = session['pending']
+        if unit.inputs[unit.source] == pending['after']['source_sha256']:
+            if unit.identity != pending['identity'] or baseline != pending['after']:
+                raise ReconError('changed evidence after source publication')
+            unit.check_inputs()
+            finish(unit, path, session)
+        elif unit.inputs[unit.source] != pending['before']:
+            raise ReconError('foreign source edit during pending integration')
+    if baseline['state'] == 'exact' and not pilot:
+        return dict(report, status='exact', action='verified current source')
+    function, packet = unit.packet()
+    compare = Comparison(unit, baseline, function)
+    if not session:
+        route = routes(config, unit.target.size, both)
+        preflight(config, route)
+        session = dict(route=route, both=both, unit=unit.unit, jobs={})
+        atomic_json(path, session)
+    elif session['both'] != both or unit.unit != session['unit']:
+        raise ReconError('existing bounded task has a different mode or unit')
+    best = None
+    request = ''
+    route = session['route'].copy()
+    for tier, model in route:
+        if request and tier != 'design':
+            continue
+        handle = digest([key, tier, model])
+        folder = workers.job_path(config, config.root/'state/jobs'/handle)
+        binding = dict(request=task, model=model, both=both, context=compare.context,
+                       adapter=digest(config.data['models'][model]))
+        if not workers.manifest_path(folder).exists():
+            if tier in session['jobs'] or (folder.exists() and session.get('initializing') != handle):
+                raise ReconError('incomplete job folder, refusing to reset its budget')
+            preflight(config, [(tier, model)])
+            earlier = '' if both else handoff(compare, best, request)
+            # An interrupt during packet construction cannot consume a request.
+            # Keep the incomplete directory for inspection. Never use the job's
+            # writable copy as a substitute for a dispatched engine manifest.
+            if folder.exists():
+                archive = config.root/'state/unstarted'
+                archive.mkdir(exist_ok=True)
+                folder.rename(archive/(handle+'-'+uuid.uuid4().hex))
+            session['initializing'] = handle
+            atomic_json(path, session)
+            workers.create_job(config, tier, [function], identifier=handle, trial=pilot, task=binding,
+                               handoff=earlier, packet_text=packet)
+        session.pop('initializing', None)
+        session['jobs'][tier] = handle
+        atomic_json(path, session)
+        metadata = workers.read_job(folder)
+        if (metadata['functions'] != [function] or metadata['task']['model'] != model or
+                metadata['trial'] != pilot or metadata['tier'] != tier):
+            raise ReconError('saved job does not match task')
+        if metadata['status'] == 'escaped':
+            raise ReconError('escaped worker, review required')
+        agent = bool(metadata.get('agent_pending') or
+                     (not metadata.get('chat_pending') and config.data['models'][model]['kind'] == 'command'))
+        budget = None
+        if agent and metadata['runs']:
+            if metadata.get('agent_pending') or metadata['status'] == 'running':
+                recover_agent(config, folder, metadata, compare)
+        elif (metadata.get('chat_pending') or not metadata['runs'] or
+              metadata['status'] in ('interrupted', 'running', 'budget')):
+            result = workers.run(config, tier, model, folder, compare, trial=pilot)
+            if result['status'] == 'budget':
+                budget = result['reason']
+            metadata = workers.read_job(folder)
+        workers.flush_rows(config, folder, metadata)
+        usage.record_usage(config, folder, metadata)
+        measured = list(submissions(folder, metadata, compare))
+        report['runs'].append(report_for(folder, metadata, measured))
+        for evidence in measured:
+            if not best or ranking(evidence) > ranking(best):
+                best = evidence
+        if budget:
+            report.update(status='budget', reason=budget, best=best)
+            atomic_json(path.with_suffix('.report.json'), report)
+            return report
+        workers.finish_recovered(config, folder, metadata)
+        if best and best['state'] == 'exact' and not both:
+            break
+        if not both and tier != 'design':
+            for run in metadata['runs']:
+                request = run.get('header_requests', {}).get(function, request)
+            if agent and (folder/'answer.md').exists():
+                answer = workers.job_read(folder, folder/'answer.md', workers.MAX_CANDIDATE_BYTES)
+                if answer.startswith(b'HEADER REQUEST'):
+                    request = answer[:8192].decode(errors='replace')
+            if request and 'design' in config.data['tiers']:
+                if 'design' not in session:
+                    session['design'] = config.data['tiers']['design']['models'][0]
+                    atomic_json(path, session)
+                route.append(['design', session['design']])
+    unit.check_inputs()
+    report.update(status='parked', best=best)
+    if request:
+        report['header_request'] = request
+    if best and best['state'] == 'exact':
+        body = (compare.base/best['candidate']/'body').read_bytes()
+        if sha256(body).hexdigest() != best['candidate']:
+            raise ReconError('changed accepted candidate')
+        if pilot:
+            fresh = compare.evaluate(body)
+            if fresh != best:
+                raise ReconError('pilot evidence changed before acceptance')
+            report.update(status='exact', action='pilot only')
+        else:
+            publish(unit, path, session, unit.body(body), best)
+            report.update(status='exact', action='source and receipt ready for review')
+    atomic_json(path.with_suffix('.report.json'), report)
+    return report

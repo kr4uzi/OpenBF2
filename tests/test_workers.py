@@ -89,7 +89,7 @@ while True: time.sleep(.1)
 ''')
         c.data['models']['first']['time_limit'] = .15
         folder = w.create_job(c, 'small', ['function'])
-        result = w.run(c, 'small', 'first', folder)
+        result = w.run(c, 'small', 'first', folder, trial=True)
         self.assertEqual(result['status'], 'timeout')
         time.sleep(.65)
         self.assertFalse((folder/'answer.md').exists(), 'descendant survived timeout')
@@ -99,7 +99,7 @@ while True: time.sleep(.1)
     def test_limit_message_pauses_then_uses_other_model(self):
         c = self.fixture("print('LIMIT usage exhausted' if sys.argv[1]=='fixture-model' else 'ready')\nsys.exit(1 if sys.argv[1]=='fixture-model' else 0)\n")
         c.local['models']['second']['model'] = 'other-fixture'
-        folder, result = w.dispatch(c, 'small', ['function'])
+        folder, result = w.dispatch(c, 'small', ['function'], trial=True)
         self.assertEqual([run['model'] for run in self.metadata(folder)['runs']], ['first','second'])
         self.assertEqual(result['status'], 'completed')
         pauses = w.worker_status(c)['pauses']
@@ -135,14 +135,14 @@ while True: time.sleep(.1)
             return real(*args, **limits)
         c.data['models']['first']['argv'] = [sys.executable, '-c', 'import time; time.sleep(10)']
         with patch('recon.workers.inspect_job', side_effect=interrupt), self.assertRaises(CommandInterrupted):
-            w.run(c, 'small', 'first', folder)
+            w.run(c, 'small', 'first', folder, trial=True)
         self.assertEqual(self.metadata(folder)['status'], 'interrupted')
         self.assertTrue((folder/'TASK.md').exists())
         state = State(self.root)
         self.assertEqual(state.db.execute("SELECT state,attempts,holder FROM jobs").fetchone()[:], ('todo',0,None))
         state.close()
         c.data['models']['first']['argv'] = [sys.executable, str(self.root/'fake_command.py')]
-        self.assertEqual(w.run(c, 'small', 'first', folder)['status'], 'completed')
+        self.assertEqual(w.run(c, 'small', 'first', folder, trial=True)['status'], 'completed')
         self.assertEqual([r['status'] for r in self.metadata(folder)['runs']], ['interrupted','completed'])
 
     def test_candidate_and_batch_limits_and_forged_results(self):
@@ -165,7 +165,7 @@ while True: time.sleep(.1)
     def test_exit_status_and_answer_never_decide_a_match(self):
         c = self.fixture("Path('answer.md').write_text('100% exact')\nsys.exit(7)\n")
         folder = w.create_job(c, 'small', ['f'])
-        result = w.run(c, 'small', 'first', folder)
+        result = w.run(c, 'small', 'first', folder, trial=True)
         self.assertEqual((result['status'],result['exit_status']), ('failed',7))
         self.assertEqual(self.metadata(folder)['results'], {})
         self.assertTrue((self.root/'state/attempts.csv').is_file())
@@ -204,7 +204,7 @@ batch=1
         data['protected']['../outside'] = 'a'*64
         w.manifest_path(folder).write_text(json.dumps(data))
         with self.assertRaisesRegex(ReconError, 'invalid manifest'):
-            w.run(c, 'small', 'first', folder)
+            w.run(c, 'small', 'first', folder, trial=True)
 
     def test_compare_reads_snapshot_and_unsupported_hook_makes_no_claim(self):
         c = self.fixture("p=Path('try/f/1'); p.mkdir(parents=True); (p/'candidate.cpp').write_text('body')\nwhile not (p/'result.txt').exists(): time.sleep(.01)\n")
@@ -215,8 +215,10 @@ batch=1
             return '42% different\n'
         w.run(c, 'small', 'first', folder, compare)
         folder = w.create_job(c, 'small', ['f'])
-        w.run(c, 'small', 'first', folder)
-        self.assertEqual((folder/'try/f/1/result.txt').read_text(),'not built yet: compare hook is unavailable\n')
+        with self.assertRaisesRegex(ReconError, 'no real comparison'):
+            w.run(c, 'small', 'first', folder)
+        self.assertFalse((folder/'log.txt').exists())
+        self.assertFalse((self.root/'results').exists())
 
     def test_cli_run_uses_existing_job_and_can_mark_it_trial(self):
         c = self.fixture('print("fixture output")\n')
@@ -239,7 +241,14 @@ batch=1
             with self.subTest(trial=trial):
                 folder = w.create_job(c, 'small', ['f'])
                 result = self.cli('worker','run','--tier','small','--model','fixture','--job',str(folder),
-                                  *(['--trial'] if trial else []), check=True)
+                                  *(['--trial'] if trial else []))
+                if not trial:
+                    self.assertEqual(result.returncode, 2)
+                    self.assertIn('no real comparison', result.stderr)
+                    self.assertFalse((folder/'log.txt').exists())
+                    self.assertFalse((self.root/'results').exists())
+                    continue
+                self.assertEqual(result.returncode, 0)
                 self.assertEqual(json.loads(result.stdout[result.stdout.index('{'):])['status'],'completed')
                 self.assertIn('fixture output',(folder/'log.txt').read_text())
                 self.assertEqual(self.metadata(folder)['trial'], trial)
@@ -270,7 +279,7 @@ Path('answer.md').write_text(json.dumps({name: resource.getrlimit(getattr(resour
 """)
         folder = w.create_job(c, 'small', ['f'])
         with patch.object(w, 'MAX_LOG_BYTES', 2048):
-            result = w.run(c, 'small', 'first', folder)
+            result = w.run(c, 'small', 'first', folder, trial=True)
         self.assertEqual(result['status'], 'completed')
         self.assertEqual((self.root/'external-state').stat().st_size, 65536)
         self.assertEqual(json.loads((folder/'answer.md').read_text()),
@@ -284,7 +293,7 @@ Path('answer.md').write_text('finished writing')
 """)
         folder = w.create_job(c, 'small', ['f'])
         with patch.object(w, 'MAX_LOG_BYTES', 2048):
-            result = w.run(c, 'small', 'first', folder)
+            result = w.run(c, 'small', 'first', folder, trial=True)
         self.assertEqual(result['status'], 'completed')
         self.assertTrue(result['log_truncated'])
         self.assertTrue(self.metadata(folder)['runs'][0]['log_truncated'])
@@ -295,7 +304,7 @@ Path('answer.md').write_text('finished writing')
         c = self.fixture("sys.stdout.buffer.write(b'x'*2048)\n")
         folder = w.create_job(c, 'small', ['f'])
         with patch.object(w, 'MAX_LOG_BYTES', 2048):
-            result = w.run(c, 'small', 'first', folder)
+            result = w.run(c, 'small', 'first', folder, trial=True)
         self.assertEqual(result['status'], 'completed')
         self.assertFalse(result['log_truncated'])
         self.assertEqual((folder/'log.txt').read_bytes(), b'x'*2048)
@@ -305,7 +314,7 @@ Path('answer.md').write_text('finished writing')
         folder = w.create_job(c, 'small', ['f'])
         (folder/'log.txt').write_bytes(b'x'*2048)
         with patch.object(w, 'MAX_LOG_BYTES', 2048):
-            result = w.run(c, 'small', 'first', folder)
+            result = w.run(c, 'small', 'first', folder, trial=True)
         self.assertEqual(result['status'], 'limited')
         self.assertEqual(result['limit_message'], 'LIMIT')
         self.assertNotIn(b'LIMIT', (folder/'log.txt').read_bytes())
@@ -315,7 +324,7 @@ Path('answer.md').write_text('finished writing')
         folder = w.create_job(c, 'small', ['f'])
         with patch.object(w, 'MAX_LOG_BYTES', 2048):
             for _ in range(2):
-                result = w.run(c, 'small', 'first', folder)
+                result = w.run(c, 'small', 'first', folder, trial=True)
                 self.assertEqual(result['status'], 'failed')
                 self.assertTrue(result['log_truncated'])
         self.assertEqual((folder/'log.txt').read_bytes(), b'x'*2048+w.LOG_TRUNCATION_MARKER)
@@ -342,7 +351,7 @@ while not (p/'result.txt').exists(): time.sleep(.01)
     def test_signalled_command_records_signal_name(self):
         c = self.fixture('signal.signal(signal.SIGXFSZ, signal.SIG_DFL)\nos.kill(os.getpid(), signal.SIGXFSZ)\n')
         folder = w.create_job(c, 'small', ['f'])
-        result = w.run(c, 'small', 'first', folder)
+        result = w.run(c, 'small', 'first', folder, trial=True)
         self.assertEqual((result['status'], result['exit_status'], result['signal']),
                          ('failed', -signal.SIGXFSZ, 'SIGXFSZ'))
         self.assertEqual(self.metadata(folder)['runs'][0]['signal'], 'SIGXFSZ')
@@ -357,7 +366,7 @@ time.sleep(.1)
 """)
         folder = w.create_job(c, 'small', ['f'])
         started = time.monotonic()
-        result = w.run(c, 'small', 'first', folder)
+        result = w.run(c, 'small', 'first', folder, trial=True)
         self.assertLess(time.monotonic()-started, 3)
         self.assertEqual(result['status'], 'completed')
         self.assertIn('grandchild started', (folder/'log.txt').read_text())
@@ -370,12 +379,12 @@ Path('answer.md').write_text(str(child.pid))
         folder = w.create_job(c, 'small', ['f'])
         started = time.monotonic()
         try:
-            result = w.run(c, 'small', 'first', folder)
+            result = w.run(c, 'small', 'first', folder, trial=True)
             self.assertLess(time.monotonic()-started, 3)
             self.assertEqual(result['status'], 'escaped')
             self.assertIn('EOF', result['reason'])
             with self.assertRaisesRegex(ReconError, 'escaped job'):
-                w.run(c, 'small', 'first', folder)
+                w.run(c, 'small', 'first', folder, trial=True)
         finally:
             if (folder/'answer.md').exists():
                 os.kill(int((folder/'answer.md').read_text()), signal.SIGKILL)
@@ -401,7 +410,7 @@ while not (p/'result.txt').exists(): time.sleep(.01)
         c = self.fixture('sys.exit(1)\n')
         folder = w.create_job(c, 'small', ['f'], trial=True)
         for _ in range(2):
-            self.assertEqual(w.run(c, 'small', 'first', folder)['status'], 'failed')
+            self.assertEqual(w.run(c, 'small', 'first', folder, trial=True)['status'], 'failed')
         self.assertFalse((self.root/'results').exists())
         self.assertTrue(self.metadata(folder)['trial'])
         with (self.root/'state/attempts.csv').open() as stream:
@@ -410,7 +419,9 @@ while not (p/'result.txt').exists(): time.sleep(.01)
     def test_trial_cannot_convert_job_with_existing_runs(self):
         c = self.fixture('sys.exit(1)\n')
         folder = w.create_job(c, 'small', ['f'])
-        w.run(c, 'small', 'first', folder)
+        metadata = w.read_job(folder)
+        metadata['runs'].append(dict(status='failed'))
+        w.save_job(folder, metadata)
         with self.assertRaisesRegex(ReconError, 'already-run'):
             w.run(c, 'small', 'first', folder, trial=True)
         self.assertFalse(self.metadata(folder)['trial'])
@@ -450,7 +461,7 @@ while not (p/'result.txt').exists(): time.sleep(.01)
         data['trial'] = 'false'
         w.manifest_path(folder).write_text(json.dumps(data))
         with self.assertRaisesRegex(ReconError, 'invalid manifest'):
-            w.run(c, 'small', 'first', folder)
+            w.run(c, 'small', 'first', folder, trial=True)
 
     def test_old_manifest_and_attempt_csv_remain_readable(self):
         c = self.fixture('pass\n')
@@ -463,10 +474,10 @@ while not (p/'result.txt').exists(): time.sleep(.01)
             writer = csv.writer(stream)
             writer.writerow(('time', 'function', 'tier', 'model', 'attempts', 'verdict', 'seconds'))
             writer.writerow((1, 'old', 'small', 'first', 1, '50%\ndifferent', 2))
-        self.assertEqual(w.run(c, 'small', 'first', folder)['status'], 'completed')
+        self.assertEqual(w.run(c, 'small', 'first', folder, trial=True)['status'], 'completed')
         with path.open(newline='') as stream:
             rows = list(csv.DictReader(stream))
-        self.assertEqual([r['trial'] for r in rows], ['false', 'false'])
+        self.assertEqual([r['trial'] for r in rows], ['false', 'true'])
         self.assertEqual(rows[0]['verdict'], '50%\ndifferent')
 
     def test_worker_lease_does_not_take_another_queued_job(self):
@@ -475,7 +486,7 @@ while not (p/'result.txt').exists(): time.sleep(.01)
         state.enqueue('unrelated','earlier',tier=0,priority=100)
         state.close()
         folder = w.create_job(c,'small',['f'])
-        w.run(c,'small','first',folder)
+        w.run(c,'small','first',folder,trial=True)
         state = State(self.root)
         self.addCleanup(state.close)
         self.assertEqual(state.db.execute("SELECT state FROM jobs WHERE kind='unrelated'").fetchone()[0],'todo')
@@ -576,7 +587,7 @@ while not (p/'result.txt').exists(): time.sleep(.01)
                     c.data['run'][limit] = 2
                     folder = w.create_job(c, 'small', ['f'])
                     try:
-                        result = w.run(c, 'small', 'first', folder)
+                        result = w.run(c, 'small', 'first', folder, trial=True)
                     except ReconError as error:
                         self.assertIn('temporary', str(error))
                     else:
@@ -647,7 +658,7 @@ while not (p/'result.txt').exists(): time.sleep(.01)
                     (folder/'work/tmp/a/b/c').mkdir(parents=True)
                 with patch.object(w, 'MAX_TMP_CLEANUP_DEPTH', 2):
                     with self.assertRaisesRegex(ReconError, str(folder)+'.*depth limit'):
-                        w.run(c, 'small', 'first', folder)
+                        w.run(c, 'small', 'first', folder, trial=True)
                 self.assertEqual(self.metadata(folder)['status'], 'failed')
                 w.empty_tmp(folder)
 

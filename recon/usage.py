@@ -41,18 +41,38 @@ def spending(config):
         for number, run in enumerate(metadata['runs']):
             identity_row = f'{identity}/{number}'
             if 'key_name' in run and identity_row not in recorded:
-                recorded[identity_row] = dict(key_name=run['key_name'], day=day(run['started']), cost=run.get('cost'))
+                recorded[identity_row] = dict(key_name=run['key_name'], day=day(run['started']),
+                                              cost=run.get('cost'), delivery_uncertain=run.get('delivery_uncertain'))
     for row in recorded.values():
         if 'key_name' not in row or row.get('day') != day():
             continue
-        value = result.setdefault(row['key_name'], dict(cost=0, unknown_cost_requests=0))
-        if row.get('cost') is None:
+        value = result.setdefault(row['key_name'], dict(cost=None, unknown_cost_requests=0))
+        if row.get('cost') is None or row.get('delivery_uncertain'):
             value['unknown_cost_requests'] += 1
-        else:
-            value['cost'] = math.fsum((value['cost'], row['cost']))
+        if row.get('cost') is not None:
+            value['cost'] = math.fsum((value['cost'] or 0, row['cost']))
     for key, limit in config.data.get('spending', {}).get('daily_limits', {}).items():
         result.setdefault(key, dict(cost=0, unknown_cost_requests=0))['limit'] = limit
     return dict(day=day(), keys=result)
+
+
+def require_budget(config, name):
+    """Refuse incomplete settings before a pilot or reconstruction request."""
+    settings = config.data['models'][name]
+    local = config.local.get('models', {}).get(name, {})
+    if not local.get('model') or local['model'].startswith('replace-with-'):
+        raise ReconError(f'models.{name}: set the local model id')
+    if settings['kind'] != 'chat' or settings.get('transport', 'http') != 'http':
+        return
+    if settings['endpoint'].startswith('https://replace-with-'):
+        raise ReconError(f'models.{name}: set the local service endpoint')
+    if not settings.get('max_output_tokens'):
+        raise ReconError(f'models.{name}: set max_output_tokens')
+    key = settings['key']
+    if config.data.get('spending', {}).get('daily_limits', {}).get(key, 0) <= 0:
+        raise ReconError(f'spending.daily_limits.{key}: set a positive daily spending limit')
+    if not any(local.get(field) for field in ('price_input', 'price_output', 'price_cached')):
+        raise ReconError(f'models.{name}: replace the zero price placeholders with account prices')
 
 
 def budget_reason(config, name):
@@ -123,6 +143,10 @@ def record_usage(config, folder, metadata):
         if 'key_name' in run:
             row.update({key: run.get(key) for key in HTTP_USAGE})
             row['day'] = day(run['started'])
+        if run.get('delivery_uncertain'):
+            row['delivery_uncertain'] = True
+        if metadata.get('task') and metadata.get('trial'):
+            row['pilot'] = True
         if row['id'] in existing:
             if existing[row['id']] != row:
                 raise ReconError('worker usage: conflicting replay')
@@ -156,7 +180,7 @@ def summary(config):
         for key in ('input_tokens', 'output_tokens', 'cached_tokens', 'cache_write_tokens', 'cost'):
             if row.get(key) is not None:
                 value[key] = (value[key] or 0)+row[key]
-        if 'key_name' in row and row.get('cost') is None:
+        if row.get('cost') is None or row.get('delivery_uncertain'):
             value['unknown_cost_runs'] += 1
     for value in result.values():
         for key, denominator in (('tokens_per_function', 'functions'), ('tokens_per_exact_function', 'exact_functions')):

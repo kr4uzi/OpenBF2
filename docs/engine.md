@@ -20,17 +20,26 @@ recursively; machine paths belong only in that ignored file.
 | `workitems [--json] [--packet-sizes]` | Disposable clone/shared-name groups, difficulty summaries and optional packet-size distributions. |
 | `disasm PROGRAM [--function NAME]... [--report]` | Cached kit disassembly, per-function extent self-check and difficulty tables for ELF ia-32. |
 | `symbols [--json]` | ELF function and file-scope lists, with coverage summary, for configured programs with symbol tables. |
-| `worker check [MODEL]` | Resolve argv and command availability without running. |
-| `worker run --tier TIER --model MODEL --job FOLDER` | Run a command job; see [workers.md](workers.md). |
+| `describe PROGRAM` | Refresh the file records in `targets/PROGRAM/build.json` while preserving source mappings. |
+| `build PROGRAM [--unit TABLE:INDEX]...` | Compile selected mapped units with their configured option sets. |
+| `flagsearch PROFILE --limit N` | Measure up to N new compiler combinations using the [calibration corpus](calibration.md). |
+| `worker check [MODEL]` | Resolve local configuration and command availability without sending requests. |
+| `worker solve TASK [--pilot] [--both]` | Run or resume the [single-function comparison loop](loop.md). |
+| `worker header REQUEST` | Compare and publish a [reviewed header](headers.md) under the run lock. |
+| `worker trial --tier TIER [--real-packets]` | Exercise an adapter with a synthetic verdict. This can contact a model. |
+| `worker run --tier TIER --model MODEL --job FOLDER` | Resume an assigned job. See [workers.md](workers.md). |
 | `run` | Ordered stages, gate handling, then the subprocess job pool. |
-| `status` | Stage state, job counts by kind/state and parked reasons, as JSON. |
+| `status [--json]` | Stage state, queue counts, parked reasons, resolved routes, pauses, usage and spending. |
 
 The implemented stages are `reference` (a gate), `identify`, `inventory`, `symbols`, `workitems`, and
 `prove-toolchains` (a gate for proofs 1 and 2). `analyse`, `find-options`,
 `skeleton`, `match`, and `link` report their missing components and fail.
-Analysis still precedes toolchain proofs in `run`; use the direct `toolchain
-prove` command until analysis is implemented. Match decisions and chat adapters
-are absent; command workers use the protocol in [workers.md](workers.md). Toolchain setup and proofs are described in `docs/toolchains.md`.
+Analysis still precedes toolchain proofs in `run`. Use the direct commands for
+[kit setup and proofs](toolchains.md), [calibration](calibration.md) and
+[one measured task](loop.md). The task command uses an independent unit
+comparison with chat or command workers. The operator supplies a mapped source,
+a symbol and a profile. Automatic project-wide discovery and integration remain
+outside this command.
 
 The reference index reads the server ledger, client bodies, renderer attribution
 and other `docs/tracks/*/ledger.csv` tables. Table rows and renderer probable-file
@@ -385,7 +394,7 @@ required durable outputs so deletion does not produce a false skip. A failed
 stage is recorded and retried. Change the stage input schema when its algorithm
 changes. Generated results must survive deletion of the database.
 
-Command-worker manifests live in engine-owned `state/manifests/ID.json`, outside
+Worker manifests live in engine-owned `state/manifests/ID.json`, outside
 `state/jobs/ID/`; the job's `job.json` is a disposable output copy and is never
 read back. Jobs without an external manifest are refused. Validate run selections
 before enqueueing: a wrong tier or model must leave no versioned definition.
@@ -400,7 +409,8 @@ removed after use or on resume. No changed snapshot can acquire a saved verdict.
 Submission uses a hard link that refuses an existing number and retries the next;
 inspection ignores the temporary/final pair until the temporary is removed.
 Vanished entries are skipped; other inspection errors still refuse the job.
-Attempt rows precede stored verdicts, including during an interrupted final pass.
+The manifest saves each verdict with its pending attempt row. The engine then
+writes the row and publishes the verdict in the job folder.
 Group shutdown uses bounded waits, including up to one second for membership to
 disappear after KILL, before starting the independent 0.25-second drain deadline.
 A pipe still open after that deadline records an escaped job and prohibits
@@ -416,7 +426,7 @@ notes retain the escaping exception; when a command failure was caught inside
 the context, a later shutdown or container-removal failure reports both failures.
 
 Models and tiers are configured directly; see [workers.md](workers.md) for the
-command adapter, local model values, job folders and comparison hook. The former
+HTTP and command transports, local model values, job folders and comparison protocol. The former
 `run.executor` setting is refused. The queue test harness uses `testing.executor`
 for invented executions; it does not call a model. Its fake implementation also
 requires explicit `run --test-mode` and `testing.enabled=true`. Testing settings
@@ -623,6 +633,8 @@ No source reconstruction or accepted-text propagation runs in this stage.
 static file records. Version 1 JSON is sorted and indented; refreshing twice
 produces identical bytes. Existing values and extra fields are preserved,
 including entries absent from the program, so refresh never discards hand work.
+The [comparison loop](loop.md) uses each source record's optional `bodies` map
+to locate a single replacement in a compilable translation unit.
 Only current program records are built. Each unit key is `TABLE:INDEX`, the same
 symbol-table and record index used by the symbol stage. Repeated file names keep
 separate entries. No description implies a source reconstruction or a match.
@@ -740,8 +752,8 @@ name, address, coverage and difficulty columns. Both target files are ignored,
 as are the existing work-item tables. No listing, difficulty number or packet
 changes a match ledger. An unchanged input, kit and analysis version reuse the
 checked index. Removing a cache database causes the next export to rebuild it
-from the cached raw output. A missing database leaves worker packets as placeholders
-until `disasm` rebuilds it; changed originals or symbol logic require another export.
+from the cached raw output. A missing database blocks measured worker dispatch
+until `disasm` rebuilds it. Changed originals or symbol logic require another export.
 The export record hashes `difficulty.csv`; a missing or foreign table is rewritten
 from the current export instead of reused.
 

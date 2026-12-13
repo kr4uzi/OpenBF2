@@ -1,5 +1,6 @@
 from .output import status as print
 import argparse
+import json
 from pathlib import Path
 import sqlite3
 import sys
@@ -82,6 +83,12 @@ def parser():
     worker_actions = worker.add_subparsers(dest='worker_action', required=True)
     worker_check = worker_actions.add_parser('check')
     worker_check.add_argument('model', nargs='?')
+    solve = worker_actions.add_parser('solve', help='run or resume one measured function')
+    solve.add_argument('task', help='JSON task defining one profile, file record and symbol')
+    solve.add_argument('--pilot', action='store_true', help='measure only, allow a candidate profile')
+    solve.add_argument('--both', action='store_true', help='pilot the chat and agent independently')
+    header = worker_actions.add_parser('header', help='check and publish a reviewed header request')
+    header.add_argument('request')
     worker_run = worker_actions.add_parser('run')
     worker_run.add_argument('--tier', required=True)
     worker_run.add_argument('--model', required=True)
@@ -223,6 +230,16 @@ def main(argv=None):
             return 0 if result['status'] in ('completed', 'budget') else 2
         elif args.command == 'worker':
             from . import workers
+            if args.worker_action in ('solve', 'header'):
+                from . import headers, loop
+                with command_signals(), run_lock(config.root):
+                    if args.worker_action == 'header':
+                        result = headers.apply_header(config, args.request)
+                    else:
+                        task = json.loads(config.path(args.task).read_bytes())
+                        result = loop.solve(config, task, pilot=args.pilot, both=args.both)
+                print(dumps(result), end='')
+                return int(result['status'] in ('parked', 'budget'))
             if args.worker_action == 'check':
                 report = workers.check(config, args.model)
                 print(dumps(report), end='')
@@ -238,7 +255,7 @@ def main(argv=None):
             with command_signals(), run_lock(config.root):
                 result = workers.run(config, args.tier, args.model, args.job, trial=args.trial)
             print(dumps(result), end='')
-            return 0 if result['status'] in ('completed', 'budget') else 2
+            return 0 if result['status'] in ('completed', 'budget', 'exact') else 2
         elif args.command == 'run':
             return Runner(config, test_mode=args.test_mode).run()
         elif args.command in ('ref', 'status'):

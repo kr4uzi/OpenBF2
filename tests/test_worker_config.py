@@ -92,20 +92,22 @@ class WorkerConfigTests(RootCase):
             c.validate()
 
     def test_committed_defaults_and_local_example(self):
-        import tomllib
         from support import PACKAGE_ROOT
-        c = Config(PACKAGE_ROOT)
+        # The checkout may already have additional HTTP models in its local overlay.
+        (self.root/'recon.toml').write_bytes((PACKAGE_ROOT/'recon.toml').read_bytes())
+        c = Config(self.root)
         self.assertEqual([m['time_limit'] for m in c.data['models'].values()], [600, 1800, 3600, 7200, 600])
         self.assertEqual(list(c.data['tiers']), ['small', 'medium', 'large', 'design'])
         self.assertEqual([(t.get('max_code_bytes'), t['batch']) for t in c.data['tiers'].values()], [(128,8), (512,3), (None,1), (None,1)])
         self.assertNotIn('executor', c.data['run'])
-        example = tomllib.loads((PACKAGE_ROOT/'recon.local.example.toml').read_text())
-        data = copy.deepcopy(c.data)
-        for name, settings in example['models'].items():
-            data['models'].setdefault(name, {}).update(settings)
-        w.validate(data['models'], data['tiers'], example)
-        self.assertEqual([m['effort'] for m in example['models'].values() if 'effort' in m], ['medium', 'medium', 'high', 'high', 'medium'])
-        self.assertTrue(all(not m['enabled'] for m in example['models'].values() if m.get('transport') == 'http'))
+        (self.root/'recon.local.toml').write_bytes((PACKAGE_ROOT/'recon.local.example.toml').read_bytes())
+        merged = Config(self.root)
+        routes = [merged.data['models'][tier['models'][0]] for tier in merged.data['tiers'].values()]
+        self.assertEqual([(m['kind'], m.get('transport')) for m in routes],
+                         [('chat', 'http'), ('chat', 'http'), ('command', None), ('command', None)])
+        self.assertTrue(all(m['enabled'] for m in routes))
+        self.assertEqual(merged.data['spending']['daily_limits'][routes[0]['key']], 0)
+        self.assertFalse(merged.data['models']['chat-low']['enabled'])
 
     def test_removed_executor_is_refused_even_for_test_configuration(self):
         p = self.root/'recon.toml'
@@ -169,7 +171,8 @@ efforts=["light"]
     def test_committed_argv_expands_local_model_and_effort(self):
         import tomllib
         from support import PACKAGE_ROOT
-        c = Config(PACKAGE_ROOT)
+        (self.root/'recon.toml').write_bytes((PACKAGE_ROOT/'recon.toml').read_bytes())
+        c = Config(self.root)
         c.local = tomllib.loads((PACKAGE_ROOT/'recon.local.example.toml').read_text())
         for name, values in c.local['models'].items():
             if values.get('transport') == 'http':

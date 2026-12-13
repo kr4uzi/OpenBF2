@@ -1,0 +1,220 @@
+# Comparing one original function
+
+Use `python3 -m recon worker solve TASK` to run or resume **one** function.
+The coordinator owns the working source, comparison and publication. A worker
+receives a packet and submits one braced body at a time. Choose the mode before
+dispatching. All three commands below can contact configured models.
+
+| Command | Evidence and effects |
+| --- | --- |
+| `worker trial --tier small --functions 1` | Synthetic comparison, even with `--real-packets`. Tests the protocol only. |
+| `worker solve TASK --pilot` | Real compilation and comparison. Allows a candidate profile. Saves evidence in disposable state without publishing source or receipts. |
+| `worker solve TASK` | Requires a validated profile for the selected scope. A fresh exact result can publish source and a reviewable receipt. |
+
+## Prepare the inputs
+
+Configure the original folder and the [pinned compiler kit](toolchains.md)
+locally or use an [existing build host](remote.md). Keep the original available
+locally for the judge. This path supports non-PIC Linux ia32 executables with
+one static symbol table, `gcc336-i386` for C++ and `gcc424-i386` for C.
+
+```sh
+python3 -m recon symbols
+python3 -m recon describe bf2-linux-ia32
+python3 -m recon disasm bf2-linux-ia32 --report
+```
+
+Choose a named, sized function with unambiguous file ownership. Use the
+file record's `table:index` from `units.csv` and the function's **own**
+table and index. Resolve repeated names by address, scope and original symbol
+identity. The following lookup prints the original symbol keys and addresses
+for two overloads. The pilot uses the non-const overload at `33:45429`.
+The disassembly packet id is a separate identifier.
+
+```sh
+python3 - <<'PY'
+from pathlib import Path
+from match import ELF
+from recon.config import Config
+
+image = ELF.read(Config(Path.cwd()).original('bf2-linux-ia32'))
+for item in image.symtab:
+    if item.kind == 2 and 'getValidLodRaw' in item.name:
+        print(f'{item.table}:{item.index}', hex(item.value), item.name)
+PY
+```
+
+Prepare a [calibration declaration](calibration.md) for this program. Use
+`flagsearch PROFILE --limit N` to measure a bounded number of combinations.
+Production requires saved and reproducible `validated` evidence. A pilot may
+also use an unmeasured candidate or a measured profile. Blocked or stale
+evidence stops selection. A declared library record cannot be used as a game
+task. A unit override applies only to its own record and source.
+The [TinyXML experiments](tinyxml.md) illustrate partial calibration.
+
+## Map the source and task
+
+These identifiers are illustrative. In `targets/bf2-linux-ia32/build.json`,
+set the matching entry inside `units`. Keep the original name and other
+records. Each `bodies` entry maps a function key to a unique marker name.
+
+```json
+{
+  "12:4": {
+    "name": "Point.cpp",
+    "kind": "source",
+    "source": "src/Point.cpp",
+    "bodies": {"12:5": "point_x"}
+  }
+}
+```
+
+The source basename and language must agree with the file record. Supply a
+compilable translation unit, with one ordered pair of standalone block comments
+around the existing braced body. For example, after the class declaration use
+
+```cpp
+int Point::x() const
+/* recon:point_x */ { return 0; } /* end:point_x */
+```
+
+Use a simple identifier of at most 128 characters for each slot. Submit only
+the replacement body with braces in UTF-8 C++98 or C89. The automatic path
+refuses preprocessor directives, inline assembly, pragmas, attributes, compiler
+extensions and source markers in a submission. Keep source files under `src/`
+and use ordinary files and directories under `src/`, `include/` and `third_party/`.
+Production rejects shared translation units and edits to pinned inputs.
+Review and commit hand-written source and mapping changes before production.
+The integration guard refuses unrecognized changes in protected paths.
+
+Save a task such as `state/task.json`. The first four fields are required
+strings. The experiment number starts at `"1"`. Optional `declarations` and
+`pseudocode` contain text to send with the disassembly. Include only relevant,
+shareable context. The selected experiment supplies the compiler settings.
+
+```json
+{
+  "profile": "targets/bf2-linux-ia32/profile.json",
+  "experiment": "1",
+  "unit": "12:4",
+  "symbol": "12:5",
+  "declarations": "class Point { int value; public: int x() const; };"
+}
+```
+
+## Check and run the route
+
+Merge the [local example](../recon.local.example.toml) as described in
+[workers.md](workers.md). The default tiers use commands. For direct HTTP set
+the endpoint, key source, model id, maximum output, account prices and a
+positive UTC daily spending limit. Configure separate account limits and
+sandboxing for CLI agents. Check the selected entries without sending requests.
+
+```sh
+python3 -m recon status --json
+python3 -m recon worker check chat-direct-low
+python3 -m recon worker check agent-high
+python3 -m recon worker check agent-xhigh
+```
+
+Inspect `routing` for entry, model, kind, transport, effort, attempts and
+any `blocked` reason. Also check `pauses` and `spending`. The separate
+`model check` command sends a potentially billable request.
+
+Start with the first tier that fits the original byte size. The coordinator
+uses the first entry of each eligible tier in order, skipping repeated entries
+and reserving `design` for explicit header requests. With the local example
+a function through 512 bytes starts in HTTP chat and can advance to the large
+agent. Larger functions start with that agent. The coordinator checks the
+initial route before dispatch. A missing listing, shortened packet, unusable
+baseline or unresolved configuration prevents a new measured run.
+
+Choose **one** of these commands. Use `--both` only for a paired pilot, with
+a chat and an agent available from the starting tier onward. It runs each
+independently on the same input, even after a first success. Check the chat
+transport in `routing` when comparing HTTP with the CLI.
+
+```sh
+python3 -m recon worker solve state/task.json --pilot
+python3 -m recon worker solve state/task.json --pilot --both
+python3 -m recon worker solve state/task.json
+```
+
+Chat retries include the original packet, best body and focused diagnostics.
+The tier attempt limit also bounds chat invocations, including interrupted
+requests. HTTP transport retries are described in [workers.md](workers.md).
+An agent gets one timed session and the tier's submission limit through
+`try.sh`. Ordinarily a failed tier passes its best attempt and evidence to
+the next one. A chat `header` block or an agent's `HEADER REQUEST` asks for
+design review and skips ordinary escalation. Review proposals separately
+using [`worker header`](headers.md). No worker writes shared headers.
+
+## Inspect results and resume
+
+The coordinator builds each body in place in an isolated source snapshot.
+The [judge](match.md) checks identity, ownership, binding, bytes and relocation
+targets. A measured `different` outranks `unverified`, which outranks a refused
+body or compiler failure. Percentage breaks ties. Even 100% can remain
+unverified. Transport failures have no measured candidate.
+
+The production path can verify an already exact baseline without a worker.
+Before publication it rebuilds and compares the baseline and candidate,
+checking prior receipts and preserving verified functions, data, ordering and
+layout. An incomplete unit can gain an exact function. Review the source diff,
+`results/functions/*.json` and associated queue and attempt receipts together.
+The coordinator makes no Git commit.
+
+| Location | What to inspect |
+| --- | --- |
+| `state/loops/ID.json` | Saved route, jobs and pending source publication for this original digest, symbol and pilot mode. |
+| `state/loops/ID.report.json` | Best result, per-tier runs, attempts, comparisons, exact count, seconds, usage and transport outcomes. |
+| `state/comparisons/CONTEXT/` | `baseline.json` and each candidate digest's `body` and `comparison.json`, including failures. |
+| `state/manifests/JOB.json` and `state/answers/` | Authoritative attempt records and saved chat answers. Keep the matching `state/jobs/JOB/` folder. |
+| `state/attempts.csv` and `state/usage.jsonl` | Comparison rows and usage per run. Filter out `trial: true` for production. Pilots additionally carry `pilot: true` in usage. |
+
+`worker solve` exits 0 for exact, 1 for `parked` or `budget`, 2 on command
+errors and 130 on interruption. Check the report for unknown cost and token
+counts. Totals cover reported values only. The last HTTP request can cross the
+limit. Unknown spending stops further requests on that capped key for the UTC
+day. Aggregate usage in `status` includes protocol checks and trials.
+
+Repeat the **same command** after interruption. Keep the task, mode, route
+and state intact. Recovery finishes saved answers or pending agent submissions
+locally. A request with no durable answer can have uncertain delivery. Inspect
+`delivery_uncertain` in usage. The engine retains the consumed request budget,
+rechecks stale comparisons and reconciles pending publication with the source
+digest. A foreign edit, missing job or escaped process requires inspection.
+Deleting state loses spending history and recovery information.
+
+## Reproduce the two-function pilot without model calls
+
+After disassembly, use the [fixed inputs](../targets/bf2-linux-ia32/pilot.json)
+and [pilot runner](../tests/real_pilot.py). The interruption check requires a
+fresh pilot. It stops after saving the first answer and exits 130. The second
+command resumes. For an uninterrupted run use only the second command.
+
+```sh
+python3 tests/real_pilot.py --stop-after-answer
+python3 tests/real_pilot.py
+```
+
+This uses a separate tree in `cache/pilot/`, minimal source fixtures and two
+fixed submissions per adapter. Both command chat and the CLI fixture exercised
+real compilation and comparison against the pinned executable. Both reached
+`exact` on their second submission for `CameraTemplate::setHasTarget`
+(`33:23148`, first comparison 19.05%) and the bounds-checking
+`CollisionMeshTemplate::getValidLodRaw` (`33:45429`, first comparison 22.22%).
+The fixtures use a candidate profile. These results establish no validated
+profile, complete unit, live service performance, token count or model price.
+
+| Function | Command chat time, two requests | CLI session time, two submissions |
+| --- | ---: | ---: |
+| `setHasTarget` | 0.145 s | 12.706 s |
+| `getValidLodRaw` | 0.142 s | 13.742 s |
+
+Chat time measures the responder processes. CLI time includes waiting for
+comparisons. The two timings cannot rank the adapters. The runner also prints
+wall time per function including the coordinator's work. Replaying the same
+jobs after a comparison change rechecked the saved bodies without launching
+either responder again. The usage log retained six rows. No production
+receipt or ledger was produced.
