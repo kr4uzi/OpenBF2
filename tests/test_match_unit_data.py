@@ -1,6 +1,7 @@
 import unittest
 from match import ELF
 from match.unit import compare_unit
+from match.ownership import check_boundaries
 from match_fixtures import Writer, u32
 
 
@@ -41,17 +42,19 @@ class UnitDataTests(unittest.TestCase):
         self.assertEqual(code,1)
         self.assertTrue(any(x['state']=='different' for x in r['checks']))
 
-    def test_unknown_writable_extent_remains_unverified(self):
+    def test_writable_bytes_after_contribution_are_joint_evidence(self):
         p,o,_=data_pair(writable=True,extra=4)
         r,code=self.judge(p,o)
-        self.assertEqual(code,1)
-        self.assertTrue(any(x['check']=='coverage' and x['state']=='unverified' for x in r['checks']))
+        self.assertEqual(code,0,r)
+        self.assertEqual(check_boundaries(ELF(p.build()),[r])[1],0)
+        self.assertEqual(check_boundaries(ELF(p.build()),[r],all_units=True)[1],1)
 
     def test_anonymous_readonly_per_reference_extent(self):
         p,o,_=data_pair(extra=4)
         r,code=self.judge(p,o)
         self.assertEqual(code,0,r)
         self.assertTrue(any(x.get('inferred') for x in r['checks']))
+        self.assertEqual(check_boundaries(ELF(p.build()),[r],all_units=True)[1],1)
 
     def test_unreferenced_equal_readonly_bytes_are_not_searched(self):
         p,o,_=data_pair(referenced=False)

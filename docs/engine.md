@@ -500,21 +500,22 @@ the objects' section offsets. Counts per link order (right / wrong / undecided):
 | Kit | Order | Kind | record | anchored | bounded | ambiguous |
 | --- | ---: | --- | --- | --- | --- | --- |
 | gcc336-i386 | 0 | functions | 13 / 0 / 0 | 12 / 0 / 0 | 1 / 0 / 0 | 0 / 0 / 5 |
-| gcc336-i386 | 0 | kept weak functions | — | — | 3 / 0 / 0 | 0 / 0 / 2 |
+| gcc336-i386 | 0 | kept weak functions | — | — | 3 / 0 / 0 | 0 / 0 / 4 |
 | gcc336-i386 | 1 | functions | 13 / 0 / 0 | 12 / 0 / 0 | — | 0 / 0 / 6 |
-| gcc336-i386 | 1 | kept weak functions | — | — | — | 0 / 0 / 5 |
+| gcc336-i386 | 1 | kept weak functions | — | — | — | 0 / 0 / 7 |
 | gcc424-i386 | 0 | functions | 13 / 0 / 0 | 11 / 0 / 0 | 2 / 0 / 0 | 0 / 0 / 5 |
-| gcc424-i386 | 0 | kept weak functions | — | — | 3 / 0 / 0 | 0 / 0 / 2 |
+| gcc424-i386 | 0 | kept weak functions | — | — | 3 / 0 / 0 | 0 / 0 / 4 |
 | gcc424-i386 | 1 | functions | 13 / 0 / 0 | 11 / 0 / 0 | — | 0 / 0 / 7 |
-| gcc424-i386 | 1 | kept weak functions | — | — | — | 0 / 0 / 5 |
+| gcc424-i386 | 1 | kept weak functions | — | — | — | 0 / 0 / 7 |
 
 Every `record`, `anchored` and `bounded` assignment was right. `ambiguous`
 entries stay undecided at the symbol stage: globals outside the file-private
 anchors, and everything next to a unit without file-private functions or
-objects. The unit test and the boundary check settle them: every base unit is
-`complete` with closed boundaries in both link orders, and each of the ten
-planted changes is found. `recon matchcheck KIT` repeats the measurement and
-writes it to `toolchains/KIT/matchcheck.md`.
+objects. Unit comparisons and joint contribution coverage settle these claims.
+`recon matchcheck KIT` requires every base unit to be `complete` and the joint
+`--all-units` check to be closed in both link orders. It checks missing unique
+weak copies, changed data spacing and omission of the last BSS object, and writes
+the results to `toolchains/KIT/matchcheck.md`.
 
 The original ia-32 symbol-stage derivation was rerun after moving the code; all
 assignment counts match the previous generated reports:

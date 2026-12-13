@@ -4,7 +4,7 @@ Lock SHA-256: `7b2d39c0a2694dea592f8c234abcc55c3c54d179ece0e4b89865a7a79e1b8607`
 
 Image: `recon-gcc336-i386:7b2d39c0a269`. Rootfs SHA-256: `0d737996ad1977035e1020e9095b3a4dea158fd959b85808112428da94573bfa`.
 
-Judge SHA-256: `dfc40e691514c2ce50c0110531937ab03c93da472bebb21de7664434e271be68`.
+Judge SHA-256: `2b131db9115567031577aa0b8ac6bbc336d28e603fa48c8b6f60927300c2425f`.
 
 base.cpp SHA-256: `2dc220d492c23325d21d51ad55bbc256aaff5b3d32c8e87b2dc3845882f657f6`.
 
@@ -18,15 +18,15 @@ neighbour.cpp SHA-256: `d630b9d9208a071b272207a78c9906aff80f7ff681f26561c64f6822
 
 unit/alpha.cpp SHA-256: `19064189121682f586a94dd7a5701b7332cde789e59f7634988310a2f9b93e84`.
 
-unit/beta.cpp SHA-256: `dc020d35abbc95aaa94ce48f8a4f67ca24aa81c9ceaf360cd910c3a0fde3e9e3`.
+unit/beta.cpp SHA-256: `e0f331617dc088cd15824d5b751e4488f2f08ae025c7f462f772548d65774584`.
 
-unit/gamma.cpp SHA-256: `cf8537746926633c277d1a8df05236c19921f5c30b69ab3d96c96e046e184a50`.
+unit/gamma.cpp SHA-256: `04c68160dcae538fbe9170c8408d4a1b813ff13fb5a661865c9af4ec60850f2e`.
 
 unit/omega.cpp SHA-256: `8c942a058a5bd925bbd350e5676b890c9fa65c92b54196e6987a902b7d281170`.
 
 unit/shared.h SHA-256: `4146bd071c544bacbdc08c218701954a6f22cb6f36bc28d0e2bc637dcd79ea44`.
 
-unit/template.h SHA-256: `ca3d5371def1075fcbfeb49291aa72f74b580acb45a42fec558a60e33e983e54`.
+unit/template.h SHA-256: `f09b358ef5ea10869992b2bba62031b85cf32ddc67c720a8810762c0f8b1941c`.
 
 
 ## Unit matching
@@ -34,139 +34,149 @@ unit/template.h SHA-256: `ca3d5371def1075fcbfeb49291aa72f74b580acb45a42fec558a60
 
 ### Base order 0
 
-- alpha.cpp: complete; exact 47, different 0, missing 0, extra 0, unverified 0, boundary 2; boundary beta_gap_before: boundary; boundary unit_virtual: boundary.
-- beta.cpp: complete; exact 47, different 0, missing 0, extra 0, unverified 0, boundary 2; boundary _Z11alpha_afteri: boundary; boundary alpha_gap_after: boundary.
-- gamma.cpp: complete; exact 31, different 0, missing 0, extra 0, unverified 0, boundary 9; boundary _Z13private_firsti: boundary; boundary _Z11match_entryv: boundary; boundary _Z10omega_datav: boundary; boundary _Z12private_lasti: boundary; boundary beta_gap_after: boundary; boundary data_begin: boundary; boundary omega_anchors: boundary; boundary data_end: boundary; boundary unit_virtual: boundary.
-- omega.cpp: complete; exact 14, different 0, missing 0, extra 0, unverified 0, boundary 0.
+- alpha.cpp: complete; exact 52, different 0, missing 0, extra 0, unverified 0, boundary 2; boundary beta_gap_before: boundary; boundary unit_virtual: boundary.
+- beta.cpp: complete; exact 53, different 0, missing 0, extra 0, unverified 0, boundary 2; boundary _Z11alpha_afteri: boundary; boundary alpha_gap_after: boundary.
+- gamma.cpp: complete; exact 45, different 0, missing 0, extra 0, unverified 0, boundary 9; boundary _Z13private_firsti: boundary; boundary _Z11match_entryv: boundary; boundary _Z10omega_datav: boundary; boundary _Z12private_lasti: boundary; boundary beta_gap_after: boundary; boundary data_begin: boundary; boundary omega_anchors: boundary; boundary data_end: boundary; boundary unit_virtual: boundary.
+- omega.cpp: complete; exact 16, different 0, missing 0, extra 0, unverified 0, boundary 0.
 - Boundaries: closed.
 
 ### Base order 1
 
-- alpha.cpp: complete; exact 45, different 0, missing 0, extra 0, unverified 0, boundary 9; boundary _Z13private_firsti: boundary; boundary _Z11match_entryv: boundary; boundary _Z10omega_datav: boundary; boundary _Z12private_lasti: boundary; boundary data_begin: boundary; boundary omega_anchors: boundary; boundary data_end: boundary; boundary beta_gap_before: boundary; boundary unit_virtual: boundary.
-- beta.cpp: complete; exact 48, different 0, missing 0, extra 0, unverified 0, boundary 2; boundary _Z11alpha_afteri: boundary; boundary alpha_gap_after: boundary.
-- gamma.cpp: complete; exact 33, different 0, missing 0, extra 0, unverified 0, boundary 10; boundary _Z13private_firsti: boundary; boundary _Z11match_entryv: boundary; boundary _Z10omega_datav: boundary; boundary _Z12private_lasti: boundary; boundary _Z12alpha_beforei: boundary; boundary data_begin: boundary; boundary omega_anchors: boundary; boundary data_end: boundary; boundary alpha_gap_before: boundary; boundary unit_zero: boundary.
-- omega.cpp: complete; exact 14, different 0, missing 0, extra 0, unverified 0, boundary 3; boundary _Z12alpha_beforei: boundary; boundary alpha_gap_before: boundary; boundary unit_zero: boundary.
+- alpha.cpp: complete; exact 50, different 0, missing 0, extra 0, unverified 0, boundary 9; boundary _Z13private_firsti: boundary; boundary _Z11match_entryv: boundary; boundary _Z10omega_datav: boundary; boundary _Z12private_lasti: boundary; boundary data_begin: boundary; boundary omega_anchors: boundary; boundary data_end: boundary; boundary beta_gap_before: boundary; boundary unit_virtual: boundary.
+- beta.cpp: complete; exact 56, different 0, missing 0, extra 0, unverified 0, boundary 2; boundary _Z11alpha_afteri: boundary; boundary alpha_gap_after: boundary.
+- gamma.cpp: complete; exact 49, different 0, missing 0, extra 0, unverified 0, boundary 10; boundary _Z13private_firsti: boundary; boundary _Z11match_entryv: boundary; boundary _Z10omega_datav: boundary; boundary _Z12private_lasti: boundary; boundary _Z12alpha_beforei: boundary; boundary data_begin: boundary; boundary omega_anchors: boundary; boundary data_end: boundary; boundary alpha_gap_before: boundary; boundary unit_zero: boundary.
+- omega.cpp: complete; exact 16, different 0, missing 0, extra 0, unverified 0, boundary 3; boundary _Z12alpha_beforei: boundary; boundary alpha_gap_before: boundary; boundary unit_zero: boundary.
 - Boundaries: closed.
-
-Order 0 function_order; boundaries closed:
-- alpha.cpp: incomplete; exact 46, different 1, missing 0, extra 0, unverified 0, boundary 2; boundary beta_gap_before: boundary; boundary unit_virtual: boundary; order functions: different (first out-of-order name: _Z8unit_onei).
-- beta.cpp: complete; exact 47, different 0, missing 0, extra 0, unverified 0, boundary 2; boundary _Z11alpha_afteri: boundary; boundary alpha_gap_after: boundary.
-- gamma.cpp: complete; exact 31, different 0, missing 0, extra 0, unverified 0, boundary 9; boundary _Z13private_firsti: boundary; boundary _Z11match_entryv: boundary; boundary _Z10omega_datav: boundary; boundary _Z12private_lasti: boundary; boundary beta_gap_after: boundary; boundary data_begin: boundary; boundary omega_anchors: boundary; boundary data_end: boundary; boundary unit_virtual: boundary.
-- omega.cpp: complete; exact 14, different 0, missing 0, extra 0, unverified 0, boundary 0.
-
-Order 0 missing_function; boundaries closed:
-- alpha.cpp: incomplete; exact 43, different 0, missing 1, extra 0, unverified 1, boundary 2; boundary beta_gap_before: boundary; boundary unit_virtual: boundary; functions _Z8unit_onei: missing (no unique candidate function); coverage .text+0x6f: unverified (uncovered program code).
-- beta.cpp: complete; exact 47, different 0, missing 0, extra 0, unverified 0, boundary 2; boundary _Z11alpha_afteri: boundary; boundary alpha_gap_after: boundary.
-- gamma.cpp: complete; exact 31, different 0, missing 0, extra 0, unverified 0, boundary 9; boundary _Z13private_firsti: boundary; boundary _Z11match_entryv: boundary; boundary _Z10omega_datav: boundary; boundary _Z12private_lasti: boundary; boundary beta_gap_after: boundary; boundary data_begin: boundary; boundary omega_anchors: boundary; boundary data_end: boundary; boundary unit_virtual: boundary.
-- omega.cpp: complete; exact 14, different 0, missing 0, extra 0, unverified 0, boundary 0.
-
-Order 0 missing_global_data; boundaries open:
-- alpha.cpp: complete; exact 46, different 0, missing 0, extra 0, unverified 0, boundary 3; boundary alpha_gap_after: boundary; boundary beta_gap_before: boundary; boundary unit_virtual: boundary.
-- beta.cpp: complete; exact 47, different 0, missing 0, extra 0, unverified 0, boundary 2; boundary _Z11alpha_afteri: boundary; boundary alpha_gap_after: boundary.
-- gamma.cpp: complete; exact 31, different 0, missing 0, extra 0, unverified 0, boundary 9; boundary _Z13private_firsti: boundary; boundary _Z11match_entryv: boundary; boundary _Z10omega_datav: boundary; boundary _Z12private_lasti: boundary; boundary beta_gap_after: boundary; boundary data_begin: boundary; boundary omega_anchors: boundary; boundary data_end: boundary; boundary unit_virtual: boundary.
-- omega.cpp: complete; exact 14, different 0, missing 0, extra 0, unverified 0, boundary 0.
-
-Order 0 extra_function; boundaries closed:
-- alpha.cpp: incomplete; exact 48, different 0, missing 0, extra 1, unverified 0, boundary 2; boundary beta_gap_before: boundary; boundary unit_virtual: boundary; functions _Z10unit_extrai: extra (no program function for candidate definition).
-- beta.cpp: complete; exact 47, different 0, missing 0, extra 0, unverified 0, boundary 2; boundary _Z11alpha_afteri: boundary; boundary alpha_gap_after: boundary.
-- gamma.cpp: complete; exact 31, different 0, missing 0, extra 0, unverified 0, boundary 9; boundary _Z13private_firsti: boundary; boundary _Z11match_entryv: boundary; boundary _Z10omega_datav: boundary; boundary _Z12private_lasti: boundary; boundary beta_gap_after: boundary; boundary data_begin: boundary; boundary omega_anchors: boundary; boundary data_end: boundary; boundary unit_virtual: boundary.
-- omega.cpp: complete; exact 14, different 0, missing 0, extra 0, unverified 0, boundary 0.
-
-Order 0 table; boundaries closed:
-- alpha.cpp: incomplete; exact 46, different 1, missing 0, extra 0, unverified 0, boundary 2; boundary beta_gap_before: boundary; boundary unit_virtual: boundary; data unit_table: different (data relocation target differs).
-- beta.cpp: complete; exact 47, different 0, missing 0, extra 0, unverified 0, boundary 2; boundary _Z11alpha_afteri: boundary; boundary alpha_gap_after: boundary.
-- gamma.cpp: complete; exact 31, different 0, missing 0, extra 0, unverified 0, boundary 9; boundary _Z13private_firsti: boundary; boundary _Z11match_entryv: boundary; boundary _Z10omega_datav: boundary; boundary _Z12private_lasti: boundary; boundary beta_gap_after: boundary; boundary data_begin: boundary; boundary omega_anchors: boundary; boundary data_end: boundary; boundary unit_virtual: boundary.
-- omega.cpp: complete; exact 14, different 0, missing 0, extra 0, unverified 0, boundary 0.
-
-Order 0 data_order; boundaries closed:
-- alpha.cpp: complete; exact 47, different 0, missing 0, extra 0, unverified 0, boundary 2; boundary beta_gap_before: boundary; boundary unit_virtual: boundary.
-- beta.cpp: incomplete; exact 46, different 1, missing 0, extra 0, unverified 0, boundary 2; boundary _Z11alpha_afteri: boundary; boundary alpha_gap_after: boundary; order .data: different (first out-of-order name: unit_data_one).
-- gamma.cpp: complete; exact 31, different 0, missing 0, extra 0, unverified 0, boundary 9; boundary _Z13private_firsti: boundary; boundary _Z11match_entryv: boundary; boundary _Z10omega_datav: boundary; boundary _Z12private_lasti: boundary; boundary beta_gap_after: boundary; boundary data_begin: boundary; boundary omega_anchors: boundary; boundary data_end: boundary; boundary unit_virtual: boundary.
-- omega.cpp: complete; exact 14, different 0, missing 0, extra 0, unverified 0, boundary 0.
-
-Order 0 virtual_order; boundaries closed:
-- alpha.cpp: complete; exact 47, different 0, missing 0, extra 0, unverified 0, boundary 2; boundary beta_gap_before: boundary; boundary unit_virtual: boundary.
-- beta.cpp: incomplete; exact 46, different 0, missing 0, extra 0, unverified 1, boundary 2; boundary _Z11alpha_afteri: boundary; boundary alpha_gap_after: boundary; types _ZTV11UnitVirtual: unverified (kept weak data differs with undecided ownership); header types _ZTV11UnitVirtual: different (data relocation target differs).
-- gamma.cpp: complete; exact 31, different 0, missing 0, extra 0, unverified 0, boundary 9; boundary _Z13private_firsti: boundary; boundary _Z11match_entryv: boundary; boundary _Z10omega_datav: boundary; boundary _Z12private_lasti: boundary; boundary beta_gap_after: boundary; boundary data_begin: boundary; boundary omega_anchors: boundary; boundary data_end: boundary; boundary unit_virtual: boundary.
-- omega.cpp: complete; exact 14, different 0, missing 0, extra 0, unverified 0, boundary 0.
-
-Order 0 static_object; boundaries closed:
-- alpha.cpp: complete; exact 47, different 0, missing 0, extra 0, unverified 0, boundary 2; boundary beta_gap_before: boundary; boundary unit_virtual: boundary.
-- beta.cpp: complete; exact 47, different 0, missing 0, extra 0, unverified 0, boundary 2; boundary _Z11alpha_afteri: boundary; boundary alpha_gap_after: boundary.
-- gamma.cpp: incomplete; exact 16, different 0, missing 6, extra 0, unverified 1, boundary 9; boundary _Z13private_firsti: boundary; boundary _Z11match_entryv: boundary; boundary _Z10omega_datav: boundary; boundary _Z12private_lasti: boundary; boundary beta_gap_after: boundary; boundary data_begin: boundary; boundary omega_anchors: boundary; boundary data_end: boundary; boundary unit_virtual: boundary; startup _Z41__static_initialization_and_destruction_0ii: missing (no unique candidate function); startup _GLOBAL__I__Z10unit_gammai: missing (no unique candidate function); startup _GLOBAL__D__Z10unit_gammai: missing (no unique candidate function); data unit_static: missing (program object of this unit absent from candidate); startup .ctors: missing (unit array entries absent from candidate); startup .dtors: missing (unit array entries absent from candidate); coverage .text+0x2bb: unverified (uncovered program code).
-- omega.cpp: complete; exact 14, different 0, missing 0, extra 0, unverified 0, boundary 0.
-
-Order 0 string; boundaries closed:
-- alpha.cpp: complete; exact 47, different 0, missing 0, extra 0, unverified 0, boundary 2; boundary beta_gap_before: boundary; boundary unit_virtual: boundary.
-- beta.cpp: incomplete; exact 45, different 2, missing 0, extra 0, unverified 0, boundary 2; boundary _Z11alpha_afteri: boundary; boundary alpha_gap_after: boundary; functions _Z11unit_stringv: different; rodata .rodata.str1.1+0x0: different.
-- gamma.cpp: complete; exact 31, different 0, missing 0, extra 0, unverified 0, boundary 9; boundary _Z13private_firsti: boundary; boundary _Z11match_entryv: boundary; boundary _Z10omega_datav: boundary; boundary _Z12private_lasti: boundary; boundary beta_gap_after: boundary; boundary data_begin: boundary; boundary omega_anchors: boundary; boundary data_end: boundary; boundary unit_virtual: boundary.
-- omega.cpp: complete; exact 14, different 0, missing 0, extra 0, unverified 0, boundary 0.
-
-Order 0 inline; boundaries closed:
-- alpha.cpp: incomplete; exact 46, different 1, missing 0, extra 0, unverified 0, boundary 2; boundary beta_gap_before: boundary; boundary unit_virtual: boundary; headers _Z11unit_inlinei: different.
-- beta.cpp: complete; exact 47, different 0, missing 0, extra 0, unverified 0, boundary 2; boundary _Z11alpha_afteri: boundary; boundary alpha_gap_after: boundary; header headers _Z11unit_inlinei: different.
-- gamma.cpp: complete; exact 31, different 0, missing 0, extra 0, unverified 0, boundary 9; boundary _Z13private_firsti: boundary; boundary _Z11match_entryv: boundary; boundary _Z10omega_datav: boundary; boundary _Z12private_lasti: boundary; boundary beta_gap_after: boundary; boundary data_begin: boundary; boundary omega_anchors: boundary; boundary data_end: boundary; boundary unit_virtual: boundary; header headers _Z11unit_inlinei: different.
-- omega.cpp: complete; exact 14, different 0, missing 0, extra 0, unverified 0, boundary 0.
-
-Order 1 function_order; boundaries closed:
-- alpha.cpp: incomplete; exact 44, different 1, missing 0, extra 0, unverified 0, boundary 9; boundary _Z13private_firsti: boundary; boundary _Z11match_entryv: boundary; boundary _Z10omega_datav: boundary; boundary _Z12private_lasti: boundary; boundary data_begin: boundary; boundary omega_anchors: boundary; boundary data_end: boundary; boundary beta_gap_before: boundary; boundary unit_virtual: boundary; order functions: different (first out-of-order name: _Z8unit_onei).
-- beta.cpp: complete; exact 48, different 0, missing 0, extra 0, unverified 0, boundary 2; boundary _Z11alpha_afteri: boundary; boundary alpha_gap_after: boundary.
-- gamma.cpp: complete; exact 33, different 0, missing 0, extra 0, unverified 0, boundary 10; boundary _Z13private_firsti: boundary; boundary _Z11match_entryv: boundary; boundary _Z10omega_datav: boundary; boundary _Z12private_lasti: boundary; boundary _Z12alpha_beforei: boundary; boundary data_begin: boundary; boundary omega_anchors: boundary; boundary data_end: boundary; boundary alpha_gap_before: boundary; boundary unit_zero: boundary.
-- omega.cpp: complete; exact 14, different 0, missing 0, extra 0, unverified 0, boundary 3; boundary _Z12alpha_beforei: boundary; boundary alpha_gap_before: boundary; boundary unit_zero: boundary.
-
-Order 1 missing_function; boundaries closed:
-- alpha.cpp: incomplete; exact 41, different 0, missing 1, extra 0, unverified 1, boundary 9; boundary _Z13private_firsti: boundary; boundary _Z11match_entryv: boundary; boundary _Z10omega_datav: boundary; boundary _Z12private_lasti: boundary; boundary data_begin: boundary; boundary omega_anchors: boundary; boundary data_end: boundary; boundary beta_gap_before: boundary; boundary unit_virtual: boundary; functions _Z8unit_onei: missing (no unique candidate function); coverage .text+0x23f: unverified (uncovered program code).
-- beta.cpp: complete; exact 48, different 0, missing 0, extra 0, unverified 0, boundary 2; boundary _Z11alpha_afteri: boundary; boundary alpha_gap_after: boundary.
-- gamma.cpp: complete; exact 33, different 0, missing 0, extra 0, unverified 0, boundary 10; boundary _Z13private_firsti: boundary; boundary _Z11match_entryv: boundary; boundary _Z10omega_datav: boundary; boundary _Z12private_lasti: boundary; boundary _Z12alpha_beforei: boundary; boundary data_begin: boundary; boundary omega_anchors: boundary; boundary data_end: boundary; boundary alpha_gap_before: boundary; boundary unit_zero: boundary.
-- omega.cpp: complete; exact 14, different 0, missing 0, extra 0, unverified 0, boundary 3; boundary _Z12alpha_beforei: boundary; boundary alpha_gap_before: boundary; boundary unit_zero: boundary.
-
-Order 1 missing_global_data; boundaries open:
-- alpha.cpp: complete; exact 44, different 0, missing 0, extra 0, unverified 0, boundary 10; boundary _Z13private_firsti: boundary; boundary _Z11match_entryv: boundary; boundary _Z10omega_datav: boundary; boundary _Z12private_lasti: boundary; boundary data_begin: boundary; boundary omega_anchors: boundary; boundary data_end: boundary; boundary alpha_gap_after: boundary; boundary beta_gap_before: boundary; boundary unit_virtual: boundary.
-- beta.cpp: complete; exact 48, different 0, missing 0, extra 0, unverified 0, boundary 2; boundary _Z11alpha_afteri: boundary; boundary alpha_gap_after: boundary.
-- gamma.cpp: complete; exact 33, different 0, missing 0, extra 0, unverified 0, boundary 10; boundary _Z13private_firsti: boundary; boundary _Z11match_entryv: boundary; boundary _Z10omega_datav: boundary; boundary _Z12private_lasti: boundary; boundary _Z12alpha_beforei: boundary; boundary data_begin: boundary; boundary omega_anchors: boundary; boundary data_end: boundary; boundary alpha_gap_before: boundary; boundary unit_zero: boundary.
-- omega.cpp: complete; exact 14, different 0, missing 0, extra 0, unverified 0, boundary 3; boundary _Z12alpha_beforei: boundary; boundary alpha_gap_before: boundary; boundary unit_zero: boundary.
-
-Order 1 extra_function; boundaries closed:
-- alpha.cpp: incomplete; exact 46, different 0, missing 0, extra 1, unverified 0, boundary 9; boundary _Z13private_firsti: boundary; boundary _Z11match_entryv: boundary; boundary _Z10omega_datav: boundary; boundary _Z12private_lasti: boundary; boundary data_begin: boundary; boundary omega_anchors: boundary; boundary data_end: boundary; boundary beta_gap_before: boundary; boundary unit_virtual: boundary; functions _Z10unit_extrai: extra (no program function for candidate definition).
-- beta.cpp: complete; exact 48, different 0, missing 0, extra 0, unverified 0, boundary 2; boundary _Z11alpha_afteri: boundary; boundary alpha_gap_after: boundary.
-- gamma.cpp: complete; exact 33, different 0, missing 0, extra 0, unverified 0, boundary 10; boundary _Z13private_firsti: boundary; boundary _Z11match_entryv: boundary; boundary _Z10omega_datav: boundary; boundary _Z12private_lasti: boundary; boundary _Z12alpha_beforei: boundary; boundary data_begin: boundary; boundary omega_anchors: boundary; boundary data_end: boundary; boundary alpha_gap_before: boundary; boundary unit_zero: boundary.
-- omega.cpp: complete; exact 14, different 0, missing 0, extra 0, unverified 0, boundary 3; boundary _Z12alpha_beforei: boundary; boundary alpha_gap_before: boundary; boundary unit_zero: boundary.
-
-Order 1 table; boundaries closed:
-- alpha.cpp: incomplete; exact 44, different 1, missing 0, extra 0, unverified 0, boundary 9; boundary _Z13private_firsti: boundary; boundary _Z11match_entryv: boundary; boundary _Z10omega_datav: boundary; boundary _Z12private_lasti: boundary; boundary data_begin: boundary; boundary omega_anchors: boundary; boundary data_end: boundary; boundary beta_gap_before: boundary; boundary unit_virtual: boundary; data unit_table: different (data relocation target differs).
-- beta.cpp: complete; exact 48, different 0, missing 0, extra 0, unverified 0, boundary 2; boundary _Z11alpha_afteri: boundary; boundary alpha_gap_after: boundary.
-- gamma.cpp: complete; exact 33, different 0, missing 0, extra 0, unverified 0, boundary 10; boundary _Z13private_firsti: boundary; boundary _Z11match_entryv: boundary; boundary _Z10omega_datav: boundary; boundary _Z12private_lasti: boundary; boundary _Z12alpha_beforei: boundary; boundary data_begin: boundary; boundary omega_anchors: boundary; boundary data_end: boundary; boundary alpha_gap_before: boundary; boundary unit_zero: boundary.
-- omega.cpp: complete; exact 14, different 0, missing 0, extra 0, unverified 0, boundary 3; boundary _Z12alpha_beforei: boundary; boundary alpha_gap_before: boundary; boundary unit_zero: boundary.
-
-Order 1 data_order; boundaries closed:
-- alpha.cpp: complete; exact 45, different 0, missing 0, extra 0, unverified 0, boundary 9; boundary _Z13private_firsti: boundary; boundary _Z11match_entryv: boundary; boundary _Z10omega_datav: boundary; boundary _Z12private_lasti: boundary; boundary data_begin: boundary; boundary omega_anchors: boundary; boundary data_end: boundary; boundary beta_gap_before: boundary; boundary unit_virtual: boundary.
-- beta.cpp: incomplete; exact 47, different 1, missing 0, extra 0, unverified 0, boundary 2; boundary _Z11alpha_afteri: boundary; boundary alpha_gap_after: boundary; order .data: different (first out-of-order name: unit_data_one).
-- gamma.cpp: complete; exact 33, different 0, missing 0, extra 0, unverified 0, boundary 10; boundary _Z13private_firsti: boundary; boundary _Z11match_entryv: boundary; boundary _Z10omega_datav: boundary; boundary _Z12private_lasti: boundary; boundary _Z12alpha_beforei: boundary; boundary data_begin: boundary; boundary omega_anchors: boundary; boundary data_end: boundary; boundary alpha_gap_before: boundary; boundary unit_zero: boundary.
-- omega.cpp: complete; exact 14, different 0, missing 0, extra 0, unverified 0, boundary 3; boundary _Z12alpha_beforei: boundary; boundary alpha_gap_before: boundary; boundary unit_zero: boundary.
-
-Order 1 virtual_order; boundaries closed:
-- alpha.cpp: complete; exact 45, different 0, missing 0, extra 0, unverified 0, boundary 9; boundary _Z13private_firsti: boundary; boundary _Z11match_entryv: boundary; boundary _Z10omega_datav: boundary; boundary _Z12private_lasti: boundary; boundary data_begin: boundary; boundary omega_anchors: boundary; boundary data_end: boundary; boundary beta_gap_before: boundary; boundary unit_virtual: boundary.
-- beta.cpp: incomplete; exact 47, different 0, missing 0, extra 0, unverified 1, boundary 2; boundary _Z11alpha_afteri: boundary; boundary alpha_gap_after: boundary; types _ZTV11UnitVirtual: unverified (kept weak data differs with undecided ownership); header types _ZTV11UnitVirtual: different (data relocation target differs).
-- gamma.cpp: complete; exact 33, different 0, missing 0, extra 0, unverified 0, boundary 10; boundary _Z13private_firsti: boundary; boundary _Z11match_entryv: boundary; boundary _Z10omega_datav: boundary; boundary _Z12private_lasti: boundary; boundary _Z12alpha_beforei: boundary; boundary data_begin: boundary; boundary omega_anchors: boundary; boundary data_end: boundary; boundary alpha_gap_before: boundary; boundary unit_zero: boundary.
-- omega.cpp: complete; exact 14, different 0, missing 0, extra 0, unverified 0, boundary 3; boundary _Z12alpha_beforei: boundary; boundary alpha_gap_before: boundary; boundary unit_zero: boundary.
-
-Order 1 static_object; boundaries closed:
-- alpha.cpp: complete; exact 45, different 0, missing 0, extra 0, unverified 0, boundary 9; boundary _Z13private_firsti: boundary; boundary _Z11match_entryv: boundary; boundary _Z10omega_datav: boundary; boundary _Z12private_lasti: boundary; boundary data_begin: boundary; boundary omega_anchors: boundary; boundary data_end: boundary; boundary beta_gap_before: boundary; boundary unit_virtual: boundary.
-- beta.cpp: complete; exact 48, different 0, missing 0, extra 0, unverified 0, boundary 2; boundary _Z11alpha_afteri: boundary; boundary alpha_gap_after: boundary.
-- gamma.cpp: incomplete; exact 18, different 0, missing 6, extra 0, unverified 1, boundary 10; boundary _Z13private_firsti: boundary; boundary _Z11match_entryv: boundary; boundary _Z10omega_datav: boundary; boundary _Z12private_lasti: boundary; boundary _Z12alpha_beforei: boundary; boundary data_begin: boundary; boundary omega_anchors: boundary; boundary data_end: boundary; boundary alpha_gap_before: boundary; boundary unit_zero: boundary; startup _Z41__static_initialization_and_destruction_0ii: missing (no unique candidate function); startup _GLOBAL__I__Z10unit_gammai: missing (no unique candidate function); startup _GLOBAL__D__Z10unit_gammai: missing (no unique candidate function); data unit_static: missing (program object of this unit absent from candidate); startup .ctors: missing (unit array entries absent from candidate); startup .dtors: missing (unit array entries absent from candidate); coverage .text+0x7b: unverified (uncovered program code).
-- omega.cpp: complete; exact 14, different 0, missing 0, extra 0, unverified 0, boundary 3; boundary _Z12alpha_beforei: boundary; boundary alpha_gap_before: boundary; boundary unit_zero: boundary.
-
-Order 1 string; boundaries closed:
-- alpha.cpp: complete; exact 45, different 0, missing 0, extra 0, unverified 0, boundary 9; boundary _Z13private_firsti: boundary; boundary _Z11match_entryv: boundary; boundary _Z10omega_datav: boundary; boundary _Z12private_lasti: boundary; boundary data_begin: boundary; boundary omega_anchors: boundary; boundary data_end: boundary; boundary beta_gap_before: boundary; boundary unit_virtual: boundary.
-- beta.cpp: incomplete; exact 46, different 2, missing 0, extra 0, unverified 0, boundary 2; boundary _Z11alpha_afteri: boundary; boundary alpha_gap_after: boundary; functions _Z11unit_stringv: different; rodata .rodata.str1.1+0x0: different.
-- gamma.cpp: complete; exact 33, different 0, missing 0, extra 0, unverified 0, boundary 10; boundary _Z13private_firsti: boundary; boundary _Z11match_entryv: boundary; boundary _Z10omega_datav: boundary; boundary _Z12private_lasti: boundary; boundary _Z12alpha_beforei: boundary; boundary data_begin: boundary; boundary omega_anchors: boundary; boundary data_end: boundary; boundary alpha_gap_before: boundary; boundary unit_zero: boundary.
-- omega.cpp: complete; exact 14, different 0, missing 0, extra 0, unverified 0, boundary 3; boundary _Z12alpha_beforei: boundary; boundary alpha_gap_before: boundary; boundary unit_zero: boundary.
-
-Order 1 inline; boundaries closed:
-- alpha.cpp: incomplete; exact 44, different 0, missing 0, extra 0, unverified 1, boundary 9; boundary _Z13private_firsti: boundary; boundary _Z11match_entryv: boundary; boundary _Z10omega_datav: boundary; boundary _Z12private_lasti: boundary; boundary data_begin: boundary; boundary omega_anchors: boundary; boundary data_end: boundary; boundary beta_gap_before: boundary; boundary unit_virtual: boundary; headers _Z11unit_inlinei: unverified (kept weak function differs with undecided ownership); header headers _Z11unit_inlinei: different.
-- beta.cpp: incomplete; exact 47, different 0, missing 0, extra 0, unverified 1, boundary 2; boundary _Z11alpha_afteri: boundary; boundary alpha_gap_after: boundary; headers _Z11unit_inlinei: unverified (kept weak function differs with undecided ownership); header headers _Z11unit_inlinei: different.
-- gamma.cpp: incomplete; exact 32, different 0, missing 0, extra 0, unverified 1, boundary 10; boundary _Z13private_firsti: boundary; boundary _Z11match_entryv: boundary; boundary _Z10omega_datav: boundary; boundary _Z12private_lasti: boundary; boundary _Z12alpha_beforei: boundary; boundary data_begin: boundary; boundary omega_anchors: boundary; boundary data_end: boundary; boundary alpha_gap_before: boundary; boundary unit_zero: boundary; headers _Z11unit_inlinei: unverified (kept weak function differs with undecided ownership); header headers _Z11unit_inlinei: different.
-- omega.cpp: complete; exact 14, different 0, missing 0, extra 0, unverified 0, boundary 3; boundary _Z12alpha_beforei: boundary; boundary alpha_gap_before: boundary; boundary unit_zero: boundary.
+Order 0 function_order; boundaries open (.text: open (unlocated allocated contribution); .text 0x80480a0..0x80481a0: open):
+- alpha.cpp: incomplete; exact 50, different 1, missing 0, extra 0, unverified 2, boundary 2; boundary beta_gap_before: boundary; boundary unit_virtual: boundary; order functions: different (first out-of-order name: _Z8unit_onei); coverage .text: unverified (code contribution has no unique base); coverage .text+0x0: unverified (allocated contribution has no established program span).
+- beta.cpp: complete; exact 53, different 0, missing 0, extra 0, unverified 0, boundary 2; boundary _Z11alpha_afteri: boundary; boundary alpha_gap_after: boundary.
+- gamma.cpp: complete; exact 45, different 0, missing 0, extra 0, unverified 0, boundary 9; boundary _Z13private_firsti: boundary; boundary _Z11match_entryv: boundary; boundary _Z10omega_datav: boundary; boundary _Z12private_lasti: boundary; boundary beta_gap_after: boundary; boundary data_begin: boundary; boundary omega_anchors: boundary; boundary data_end: boundary; boundary unit_virtual: boundary.
+- omega.cpp: complete; exact 16, different 0, missing 0, extra 0, unverified 0, boundary 0.
+Order 0 missing_function; boundaries open (.text: open (unlocated allocated contribution); .text 0x80480a0..0x80481a0: open):
+- alpha.cpp: incomplete; exact 47, different 0, missing 1, extra 0, unverified 3, boundary 2; boundary beta_gap_before: boundary; boundary unit_virtual: boundary; functions _Z8unit_onei: missing (no unique candidate function); coverage .text+0x6f: unverified (uncovered program code); coverage .text: unverified (code contribution has no unique base); coverage .text+0x0: unverified (allocated contribution has no established program span).
+- beta.cpp: complete; exact 53, different 0, missing 0, extra 0, unverified 0, boundary 2; boundary _Z11alpha_afteri: boundary; boundary alpha_gap_after: boundary.
+- gamma.cpp: complete; exact 45, different 0, missing 0, extra 0, unverified 0, boundary 9; boundary _Z13private_firsti: boundary; boundary _Z11match_entryv: boundary; boundary _Z10omega_datav: boundary; boundary _Z12private_lasti: boundary; boundary beta_gap_after: boundary; boundary data_begin: boundary; boundary omega_anchors: boundary; boundary data_end: boundary; boundary unit_virtual: boundary.
+- omega.cpp: complete; exact 16, different 0, missing 0, extra 0, unverified 0, boundary 0.
+Order 0 missing_global_data; boundaries open (.data 0x8049514..0x8049520: open (uncovered program bytes)):
+- alpha.cpp: complete; exact 51, different 0, missing 0, extra 0, unverified 0, boundary 3; boundary alpha_gap_after: boundary; boundary beta_gap_before: boundary; boundary unit_virtual: boundary.
+- beta.cpp: complete; exact 53, different 0, missing 0, extra 0, unverified 0, boundary 2; boundary _Z11alpha_afteri: boundary; boundary alpha_gap_after: boundary.
+- gamma.cpp: complete; exact 45, different 0, missing 0, extra 0, unverified 0, boundary 9; boundary _Z13private_firsti: boundary; boundary _Z11match_entryv: boundary; boundary _Z10omega_datav: boundary; boundary _Z12private_lasti: boundary; boundary beta_gap_after: boundary; boundary data_begin: boundary; boundary omega_anchors: boundary; boundary data_end: boundary; boundary unit_virtual: boundary.
+- omega.cpp: complete; exact 16, different 0, missing 0, extra 0, unverified 0, boundary 0.
+Order 0 extra_function; boundaries open (.text: open (unlocated allocated contribution); .text 0x80480a0..0x80481a0: open):
+- alpha.cpp: incomplete; exact 52, different 0, missing 0, extra 1, unverified 2, boundary 2; boundary beta_gap_before: boundary; boundary unit_virtual: boundary; functions _Z10unit_extrai: extra (no program function for candidate definition); coverage .text: unverified (code contribution has no unique base); coverage .text+0x0: unverified (allocated contribution has no established program span).
+- beta.cpp: complete; exact 53, different 0, missing 0, extra 0, unverified 0, boundary 2; boundary _Z11alpha_afteri: boundary; boundary alpha_gap_after: boundary.
+- gamma.cpp: complete; exact 45, different 0, missing 0, extra 0, unverified 0, boundary 9; boundary _Z13private_firsti: boundary; boundary _Z11match_entryv: boundary; boundary _Z10omega_datav: boundary; boundary _Z12private_lasti: boundary; boundary beta_gap_after: boundary; boundary data_begin: boundary; boundary omega_anchors: boundary; boundary data_end: boundary; boundary unit_virtual: boundary.
+- omega.cpp: complete; exact 16, different 0, missing 0, extra 0, unverified 0, boundary 0.
+Order 0 table; boundaries open (.data 0x80494f0..0x8049518: open (contribution comparison is not exact)):
+- alpha.cpp: incomplete; exact 50, different 2, missing 0, extra 0, unverified 0, boundary 2; boundary beta_gap_before: boundary; boundary unit_virtual: boundary; data unit_table: different (data relocation target differs); data .data: different (data relocation target differs).
+- beta.cpp: complete; exact 53, different 0, missing 0, extra 0, unverified 0, boundary 2; boundary _Z11alpha_afteri: boundary; boundary alpha_gap_after: boundary.
+- gamma.cpp: complete; exact 45, different 0, missing 0, extra 0, unverified 0, boundary 9; boundary _Z13private_firsti: boundary; boundary _Z11match_entryv: boundary; boundary _Z10omega_datav: boundary; boundary _Z12private_lasti: boundary; boundary beta_gap_after: boundary; boundary data_begin: boundary; boundary omega_anchors: boundary; boundary data_end: boundary; boundary unit_virtual: boundary.
+- omega.cpp: complete; exact 16, different 0, missing 0, extra 0, unverified 0, boundary 0.
+Order 0 data_order; boundaries open (.data 0x8049520..0x8049554: open (contribution comparison is not exact)):
+- alpha.cpp: complete; exact 52, different 0, missing 0, extra 0, unverified 0, boundary 2; boundary beta_gap_before: boundary; boundary unit_virtual: boundary.
+- beta.cpp: incomplete; exact 51, different 5, missing 0, extra 0, unverified 0, boundary 2; boundary _Z11alpha_afteri: boundary; boundary alpha_gap_after: boundary; order .data: different (first out-of-order name: unit_data_one); data unit_data_two: different (object spacing differs within section contribution); data unit_data_one: different (object spacing differs within section contribution); data .data: different (section contribution bases disagree (spacing or references)); data .data: different (data content differs).
+- gamma.cpp: complete; exact 45, different 0, missing 0, extra 0, unverified 0, boundary 9; boundary _Z13private_firsti: boundary; boundary _Z11match_entryv: boundary; boundary _Z10omega_datav: boundary; boundary _Z12private_lasti: boundary; boundary beta_gap_after: boundary; boundary data_begin: boundary; boundary omega_anchors: boundary; boundary data_end: boundary; boundary unit_virtual: boundary.
+- omega.cpp: complete; exact 16, different 0, missing 0, extra 0, unverified 0, boundary 0.
+Order 0 data_spacing; boundaries open (.data 0x8049520..0x8049548: open (contribution comparison is not exact); .data 0x8049548..0x8049554: open (uncovered program bytes)):
+- alpha.cpp: complete; exact 52, different 0, missing 0, extra 0, unverified 0, boundary 2; boundary beta_gap_before: boundary; boundary unit_virtual: boundary.
+- beta.cpp: incomplete; exact 50, different 8, missing 0, extra 0, unverified 0, boundary 2; boundary _Z11alpha_afteri: boundary; boundary alpha_gap_after: boundary; data data_end: different (address disproves candidate alignment); data beta_anchors: different (address disproves candidate alignment); data unit_data_two: different (object spacing differs within section contribution); data beta_anchors: different (object spacing differs within section contribution); data data_end: different (object spacing differs within section contribution); data beta_gap_after: different (object spacing differs within section contribution); data .data: different (section contribution bases disagree (spacing or references)); data .data: different (data content differs).
+- gamma.cpp: complete; exact 45, different 0, missing 0, extra 0, unverified 0, boundary 9; boundary _Z13private_firsti: boundary; boundary _Z11match_entryv: boundary; boundary _Z10omega_datav: boundary; boundary _Z12private_lasti: boundary; boundary beta_gap_after: boundary; boundary data_begin: boundary; boundary omega_anchors: boundary; boundary data_end: boundary; boundary unit_virtual: boundary.
+- omega.cpp: complete; exact 16, different 0, missing 0, extra 0, unverified 0, boundary 0.
+Order 0 missing_bss_tail; boundaries open (.text 0x80480a0..0x804819b: open (contribution comparison is not exact); .bss 0x804957c..0x8049580: open (uncovered program bytes)):
+- alpha.cpp: incomplete; exact 49, different 2, missing 1, extra 0, unverified 0, boundary 2; boundary beta_gap_before: boundary; boundary unit_virtual: boundary; bss bss_end: missing (program object of this unit absent from candidate); functions _Z10alpha_datav: different (uninitialised data: requires unit verification); coverage .text: different (code contribution contains a nonexact function).
+- beta.cpp: complete; exact 53, different 0, missing 0, extra 0, unverified 0, boundary 2; boundary _Z11alpha_afteri: boundary; boundary alpha_gap_after: boundary.
+- gamma.cpp: complete; exact 45, different 0, missing 0, extra 0, unverified 0, boundary 9; boundary _Z13private_firsti: boundary; boundary _Z11match_entryv: boundary; boundary _Z10omega_datav: boundary; boundary _Z12private_lasti: boundary; boundary beta_gap_after: boundary; boundary data_begin: boundary; boundary omega_anchors: boundary; boundary data_end: boundary; boundary unit_virtual: boundary.
+- omega.cpp: complete; exact 16, different 0, missing 0, extra 0, unverified 0, boundary 0.
+Order 0 missing_header; boundaries open (.text 0x80483ef..0x8048410: open (uncovered program bytes); .rodata 0x80484d0..0x80484dc: open):
+- alpha.cpp: complete; exact 52, different 0, missing 0, extra 0, unverified 0, boundary 2; boundary beta_gap_before: boundary; boundary unit_virtual: boundary.
+- beta.cpp: complete; exact 53, different 0, missing 0, extra 0, unverified 0, boundary 2; boundary _Z11alpha_afteri: boundary; boundary alpha_gap_after: boundary.
+- gamma.cpp: complete; exact 38, different 0, missing 0, extra 0, unverified 0, boundary 9; boundary _Z13private_firsti: boundary; boundary _Z11match_entryv: boundary; boundary _Z10omega_datav: boundary; boundary _Z12private_lasti: boundary; boundary beta_gap_after: boundary; boundary data_begin: boundary; boundary omega_anchors: boundary; boundary data_end: boundary; boundary unit_virtual: boundary.
+- omega.cpp: complete; exact 16, different 0, missing 0, extra 0, unverified 0, boundary 0.
+Order 0 virtual_order; boundaries open (.rodata 0x80484bc..0x80484d0: open (uncovered program bytes)):
+- alpha.cpp: complete; exact 52, different 0, missing 0, extra 0, unverified 0, boundary 2; boundary beta_gap_before: boundary; boundary unit_virtual: boundary.
+- beta.cpp: incomplete; exact 51, different 1, missing 0, extra 0, unverified 1, boundary 2; boundary _Z11alpha_afteri: boundary; boundary alpha_gap_after: boundary; types _ZTV11UnitVirtual: unverified (kept weak data differs with undecided ownership); data .gnu.linkonce.r._ZTV11UnitVirtual: different (data relocation target differs); header types _ZTV11UnitVirtual: different (data relocation target differs).
+- gamma.cpp: complete; exact 45, different 0, missing 0, extra 0, unverified 0, boundary 9; boundary _Z13private_firsti: boundary; boundary _Z11match_entryv: boundary; boundary _Z10omega_datav: boundary; boundary _Z12private_lasti: boundary; boundary beta_gap_after: boundary; boundary data_begin: boundary; boundary omega_anchors: boundary; boundary data_end: boundary; boundary unit_virtual: boundary.
+- omega.cpp: complete; exact 16, different 0, missing 0, extra 0, unverified 0, boundary 0.
+Order 0 static_object; boundaries open (.text 0x804835b..0x80483f0: open (uncovered program bytes); .text 0x804840b..0x8048430: open (uncovered program bytes); .ctors 0x80494e0..0x80494e4: open; .dtors 0x80494e4..0x80494e8: open; .bss 0x8049584..0x8049588: open):
+- alpha.cpp: complete; exact 52, different 0, missing 0, extra 0, unverified 0, boundary 2; boundary beta_gap_before: boundary; boundary unit_virtual: boundary.
+- beta.cpp: complete; exact 53, different 0, missing 0, extra 0, unverified 0, boundary 2; boundary _Z11alpha_afteri: boundary; boundary alpha_gap_after: boundary.
+- gamma.cpp: incomplete; exact 25, different 0, missing 6, extra 0, unverified 1, boundary 9; boundary _Z13private_firsti: boundary; boundary _Z11match_entryv: boundary; boundary _Z10omega_datav: boundary; boundary _Z12private_lasti: boundary; boundary beta_gap_after: boundary; boundary data_begin: boundary; boundary omega_anchors: boundary; boundary data_end: boundary; boundary unit_virtual: boundary; startup _Z41__static_initialization_and_destruction_0ii: missing (no unique candidate function); startup _GLOBAL__I__Z10unit_gammai: missing (no unique candidate function); startup _GLOBAL__D__Z10unit_gammai: missing (no unique candidate function); bss unit_static: missing (program object of this unit absent from candidate); startup .ctors: missing (unit array entries absent from candidate); startup .dtors: missing (unit array entries absent from candidate); coverage .text+0x2bb: unverified (uncovered program code).
+- omega.cpp: complete; exact 16, different 0, missing 0, extra 0, unverified 0, boundary 0.
+Order 0 string; boundaries open (.text 0x80481c0..0x80482cf: open (contribution comparison is not exact); .rodata.str1.1: open (unlocated allocated contribution); .rodata 0x80484b0..0x80484c0: open):
+- alpha.cpp: complete; exact 52, different 0, missing 0, extra 0, unverified 0, boundary 2; boundary beta_gap_before: boundary; boundary unit_virtual: boundary.
+- beta.cpp: incomplete; exact 50, different 3, missing 0, extra 0, unverified 1, boundary 2; boundary _Z11alpha_afteri: boundary; boundary alpha_gap_after: boundary; functions _Z11unit_stringv: different; rodata .rodata.str1.1+0x0: different; coverage .text: different (code contribution contains a nonexact function); coverage .rodata.str1.1+0x0: unverified (allocated contribution has no established program span).
+- gamma.cpp: complete; exact 45, different 0, missing 0, extra 0, unverified 0, boundary 9; boundary _Z13private_firsti: boundary; boundary _Z11match_entryv: boundary; boundary _Z10omega_datav: boundary; boundary _Z12private_lasti: boundary; boundary beta_gap_after: boundary; boundary data_begin: boundary; boundary omega_anchors: boundary; boundary data_end: boundary; boundary unit_virtual: boundary.
+- omega.cpp: complete; exact 16, different 0, missing 0, extra 0, unverified 0, boundary 0.
+Order 0 inline; boundaries open (.text 0x80481ad..0x80481c0: open (uncovered program bytes)):
+- alpha.cpp: incomplete; exact 50, different 2, missing 0, extra 0, unverified 0, boundary 2; boundary beta_gap_before: boundary; boundary unit_virtual: boundary; headers _Z11unit_inlinei: different; coverage .gnu.linkonce.t._Z11unit_inlinei: different (code contribution contains a nonexact function).
+- beta.cpp: complete; exact 53, different 0, missing 0, extra 0, unverified 0, boundary 2; boundary _Z11alpha_afteri: boundary; boundary alpha_gap_after: boundary; header headers _Z11unit_inlinei: different; header coverage .gnu.linkonce.t._Z11unit_inlinei: different (code contribution contains a nonexact function).
+- gamma.cpp: complete; exact 45, different 0, missing 0, extra 0, unverified 0, boundary 9; boundary _Z13private_firsti: boundary; boundary _Z11match_entryv: boundary; boundary _Z10omega_datav: boundary; boundary _Z12private_lasti: boundary; boundary beta_gap_after: boundary; boundary data_begin: boundary; boundary omega_anchors: boundary; boundary data_end: boundary; boundary unit_virtual: boundary; header headers _Z11unit_inlinei: different; header coverage .gnu.linkonce.t._Z11unit_inlinei: different (code contribution contains a nonexact function).
+- omega.cpp: complete; exact 16, different 0, missing 0, extra 0, unverified 0, boundary 0.
+Order 1 function_order; boundaries open (.text: open (unlocated allocated contribution); .text 0x804828b..0x8048390: open (uncovered program bytes)):
+- alpha.cpp: incomplete; exact 48, different 1, missing 0, extra 0, unverified 2, boundary 9; boundary _Z13private_firsti: boundary; boundary _Z11match_entryv: boundary; boundary _Z10omega_datav: boundary; boundary _Z12private_lasti: boundary; boundary data_begin: boundary; boundary omega_anchors: boundary; boundary data_end: boundary; boundary beta_gap_before: boundary; boundary unit_virtual: boundary; order functions: different (first out-of-order name: _Z8unit_onei); coverage .text: unverified (code contribution has no unique base); coverage .text+0x0: unverified (allocated contribution has no established program span).
+- beta.cpp: complete; exact 56, different 0, missing 0, extra 0, unverified 0, boundary 2; boundary _Z11alpha_afteri: boundary; boundary alpha_gap_after: boundary.
+- gamma.cpp: complete; exact 49, different 0, missing 0, extra 0, unverified 0, boundary 10; boundary _Z13private_firsti: boundary; boundary _Z11match_entryv: boundary; boundary _Z10omega_datav: boundary; boundary _Z12private_lasti: boundary; boundary _Z12alpha_beforei: boundary; boundary data_begin: boundary; boundary omega_anchors: boundary; boundary data_end: boundary; boundary alpha_gap_before: boundary; boundary unit_zero: boundary.
+- omega.cpp: complete; exact 16, different 0, missing 0, extra 0, unverified 0, boundary 3; boundary _Z12alpha_beforei: boundary; boundary alpha_gap_before: boundary; boundary unit_zero: boundary.
+Order 1 missing_function; boundaries open (.text: open (unlocated allocated contribution); .text 0x804828b..0x8048390: open (uncovered program bytes)):
+- alpha.cpp: incomplete; exact 45, different 0, missing 1, extra 0, unverified 3, boundary 9; boundary _Z13private_firsti: boundary; boundary _Z11match_entryv: boundary; boundary _Z10omega_datav: boundary; boundary _Z12private_lasti: boundary; boundary data_begin: boundary; boundary omega_anchors: boundary; boundary data_end: boundary; boundary beta_gap_before: boundary; boundary unit_virtual: boundary; functions _Z8unit_onei: missing (no unique candidate function); coverage .text+0x25f: unverified (uncovered program code); coverage .text: unverified (code contribution has no unique base); coverage .text+0x0: unverified (allocated contribution has no established program span).
+- beta.cpp: complete; exact 56, different 0, missing 0, extra 0, unverified 0, boundary 2; boundary _Z11alpha_afteri: boundary; boundary alpha_gap_after: boundary.
+- gamma.cpp: complete; exact 49, different 0, missing 0, extra 0, unverified 0, boundary 10; boundary _Z13private_firsti: boundary; boundary _Z11match_entryv: boundary; boundary _Z10omega_datav: boundary; boundary _Z12private_lasti: boundary; boundary _Z12alpha_beforei: boundary; boundary data_begin: boundary; boundary omega_anchors: boundary; boundary data_end: boundary; boundary alpha_gap_before: boundary; boundary unit_zero: boundary.
+- omega.cpp: complete; exact 16, different 0, missing 0, extra 0, unverified 0, boundary 3; boundary _Z12alpha_beforei: boundary; boundary alpha_gap_before: boundary; boundary unit_zero: boundary.
+Order 1 missing_global_data; boundaries open (.data 0x8049534..0x8049540: open (uncovered program bytes)):
+- alpha.cpp: complete; exact 49, different 0, missing 0, extra 0, unverified 0, boundary 10; boundary _Z13private_firsti: boundary; boundary _Z11match_entryv: boundary; boundary _Z10omega_datav: boundary; boundary _Z12private_lasti: boundary; boundary data_begin: boundary; boundary omega_anchors: boundary; boundary data_end: boundary; boundary alpha_gap_after: boundary; boundary beta_gap_before: boundary; boundary unit_virtual: boundary.
+- beta.cpp: complete; exact 56, different 0, missing 0, extra 0, unverified 0, boundary 2; boundary _Z11alpha_afteri: boundary; boundary alpha_gap_after: boundary.
+- gamma.cpp: complete; exact 49, different 0, missing 0, extra 0, unverified 0, boundary 10; boundary _Z13private_firsti: boundary; boundary _Z11match_entryv: boundary; boundary _Z10omega_datav: boundary; boundary _Z12private_lasti: boundary; boundary _Z12alpha_beforei: boundary; boundary data_begin: boundary; boundary omega_anchors: boundary; boundary data_end: boundary; boundary alpha_gap_before: boundary; boundary unit_zero: boundary.
+- omega.cpp: complete; exact 16, different 0, missing 0, extra 0, unverified 0, boundary 3; boundary _Z12alpha_beforei: boundary; boundary alpha_gap_before: boundary; boundary unit_zero: boundary.
+Order 1 extra_function; boundaries open (.text: open (unlocated allocated contribution); .text 0x804828b..0x8048390: open (uncovered program bytes)):
+- alpha.cpp: incomplete; exact 50, different 0, missing 0, extra 1, unverified 2, boundary 9; boundary _Z13private_firsti: boundary; boundary _Z11match_entryv: boundary; boundary _Z10omega_datav: boundary; boundary _Z12private_lasti: boundary; boundary data_begin: boundary; boundary omega_anchors: boundary; boundary data_end: boundary; boundary beta_gap_before: boundary; boundary unit_virtual: boundary; functions _Z10unit_extrai: extra (no program function for candidate definition); coverage .text: unverified (code contribution has no unique base); coverage .text+0x0: unverified (allocated contribution has no established program span).
+- beta.cpp: complete; exact 56, different 0, missing 0, extra 0, unverified 0, boundary 2; boundary _Z11alpha_afteri: boundary; boundary alpha_gap_after: boundary.
+- gamma.cpp: complete; exact 49, different 0, missing 0, extra 0, unverified 0, boundary 10; boundary _Z13private_firsti: boundary; boundary _Z11match_entryv: boundary; boundary _Z10omega_datav: boundary; boundary _Z12private_lasti: boundary; boundary _Z12alpha_beforei: boundary; boundary data_begin: boundary; boundary omega_anchors: boundary; boundary data_end: boundary; boundary alpha_gap_before: boundary; boundary unit_zero: boundary.
+- omega.cpp: complete; exact 16, different 0, missing 0, extra 0, unverified 0, boundary 3; boundary _Z12alpha_beforei: boundary; boundary alpha_gap_before: boundary; boundary unit_zero: boundary.
+Order 1 table; boundaries open (.data 0x8049510..0x8049538: open (contribution comparison is not exact)):
+- alpha.cpp: incomplete; exact 48, different 2, missing 0, extra 0, unverified 0, boundary 9; boundary _Z13private_firsti: boundary; boundary _Z11match_entryv: boundary; boundary _Z10omega_datav: boundary; boundary _Z12private_lasti: boundary; boundary data_begin: boundary; boundary omega_anchors: boundary; boundary data_end: boundary; boundary beta_gap_before: boundary; boundary unit_virtual: boundary; data unit_table: different (data relocation target differs); data .data: different (data relocation target differs).
+- beta.cpp: complete; exact 56, different 0, missing 0, extra 0, unverified 0, boundary 2; boundary _Z11alpha_afteri: boundary; boundary alpha_gap_after: boundary.
+- gamma.cpp: complete; exact 49, different 0, missing 0, extra 0, unverified 0, boundary 10; boundary _Z13private_firsti: boundary; boundary _Z11match_entryv: boundary; boundary _Z10omega_datav: boundary; boundary _Z12private_lasti: boundary; boundary _Z12alpha_beforei: boundary; boundary data_begin: boundary; boundary omega_anchors: boundary; boundary data_end: boundary; boundary alpha_gap_before: boundary; boundary unit_zero: boundary.
+- omega.cpp: complete; exact 16, different 0, missing 0, extra 0, unverified 0, boundary 3; boundary _Z12alpha_beforei: boundary; boundary alpha_gap_before: boundary; boundary unit_zero: boundary.
+Order 1 data_order; boundaries open (.data 0x8049540..0x8049574: open (contribution comparison is not exact)):
+- alpha.cpp: complete; exact 50, different 0, missing 0, extra 0, unverified 0, boundary 9; boundary _Z13private_firsti: boundary; boundary _Z11match_entryv: boundary; boundary _Z10omega_datav: boundary; boundary _Z12private_lasti: boundary; boundary data_begin: boundary; boundary omega_anchors: boundary; boundary data_end: boundary; boundary beta_gap_before: boundary; boundary unit_virtual: boundary.
+- beta.cpp: incomplete; exact 54, different 5, missing 0, extra 0, unverified 0, boundary 2; boundary _Z11alpha_afteri: boundary; boundary alpha_gap_after: boundary; order .data: different (first out-of-order name: unit_data_one); data unit_data_two: different (object spacing differs within section contribution); data unit_data_one: different (object spacing differs within section contribution); data .data: different (section contribution bases disagree (spacing or references)); data .data: different (data content differs).
+- gamma.cpp: complete; exact 49, different 0, missing 0, extra 0, unverified 0, boundary 10; boundary _Z13private_firsti: boundary; boundary _Z11match_entryv: boundary; boundary _Z10omega_datav: boundary; boundary _Z12private_lasti: boundary; boundary _Z12alpha_beforei: boundary; boundary data_begin: boundary; boundary omega_anchors: boundary; boundary data_end: boundary; boundary alpha_gap_before: boundary; boundary unit_zero: boundary.
+- omega.cpp: complete; exact 16, different 0, missing 0, extra 0, unverified 0, boundary 3; boundary _Z12alpha_beforei: boundary; boundary alpha_gap_before: boundary; boundary unit_zero: boundary.
+Order 1 data_spacing; boundaries open (.data 0x8049540..0x8049568: open (contribution comparison is not exact); .data 0x8049568..0x8049574: open):
+- alpha.cpp: complete; exact 50, different 0, missing 0, extra 0, unverified 0, boundary 9; boundary _Z13private_firsti: boundary; boundary _Z11match_entryv: boundary; boundary _Z10omega_datav: boundary; boundary _Z12private_lasti: boundary; boundary data_begin: boundary; boundary omega_anchors: boundary; boundary data_end: boundary; boundary beta_gap_before: boundary; boundary unit_virtual: boundary.
+- beta.cpp: incomplete; exact 53, different 8, missing 0, extra 0, unverified 0, boundary 2; boundary _Z11alpha_afteri: boundary; boundary alpha_gap_after: boundary; data data_end: different (address disproves candidate alignment); data beta_anchors: different (address disproves candidate alignment); data unit_data_two: different (object spacing differs within section contribution); data beta_anchors: different (object spacing differs within section contribution); data data_end: different (object spacing differs within section contribution); data beta_gap_after: different (object spacing differs within section contribution); data .data: different (section contribution bases disagree (spacing or references)); data .data: different (data content differs).
+- gamma.cpp: complete; exact 49, different 0, missing 0, extra 0, unverified 0, boundary 10; boundary _Z13private_firsti: boundary; boundary _Z11match_entryv: boundary; boundary _Z10omega_datav: boundary; boundary _Z12private_lasti: boundary; boundary _Z12alpha_beforei: boundary; boundary data_begin: boundary; boundary omega_anchors: boundary; boundary data_end: boundary; boundary alpha_gap_before: boundary; boundary unit_zero: boundary.
+- omega.cpp: complete; exact 16, different 0, missing 0, extra 0, unverified 0, boundary 3; boundary _Z12alpha_beforei: boundary; boundary alpha_gap_before: boundary; boundary unit_zero: boundary.
+Order 1 missing_bss_tail; boundaries open (.text 0x8048290..0x804838b: open (contribution comparison is not exact); .bss 0x8049580..0x8049584: open (uncovered program bytes)):
+- alpha.cpp: incomplete; exact 47, different 2, missing 1, extra 0, unverified 0, boundary 9; boundary _Z13private_firsti: boundary; boundary _Z11match_entryv: boundary; boundary _Z10omega_datav: boundary; boundary _Z12private_lasti: boundary; boundary data_begin: boundary; boundary omega_anchors: boundary; boundary data_end: boundary; boundary beta_gap_before: boundary; boundary unit_virtual: boundary; bss bss_end: missing (program object of this unit absent from candidate); functions _Z10alpha_datav: different (uninitialised data: requires unit verification); coverage .text: different (code contribution contains a nonexact function).
+- beta.cpp: complete; exact 56, different 0, missing 0, extra 0, unverified 0, boundary 2; boundary _Z11alpha_afteri: boundary; boundary alpha_gap_after: boundary.
+- gamma.cpp: complete; exact 49, different 0, missing 0, extra 0, unverified 0, boundary 10; boundary _Z13private_firsti: boundary; boundary _Z11match_entryv: boundary; boundary _Z10omega_datav: boundary; boundary _Z12private_lasti: boundary; boundary _Z12alpha_beforei: boundary; boundary data_begin: boundary; boundary omega_anchors: boundary; boundary data_end: boundary; boundary alpha_gap_before: boundary; boundary unit_zero: boundary.
+- omega.cpp: complete; exact 16, different 0, missing 0, extra 0, unverified 0, boundary 3; boundary _Z12alpha_beforei: boundary; boundary alpha_gap_before: boundary; boundary unit_zero: boundary.
+Order 1 missing_header; boundaries open (.text 0x80481af..0x80481d0: open (uncovered program bytes); .rodata 0x80484b0..0x80484bc: open):
+- alpha.cpp: complete; exact 50, different 0, missing 0, extra 0, unverified 0, boundary 9; boundary _Z13private_firsti: boundary; boundary _Z11match_entryv: boundary; boundary _Z10omega_datav: boundary; boundary _Z12private_lasti: boundary; boundary data_begin: boundary; boundary omega_anchors: boundary; boundary data_end: boundary; boundary beta_gap_before: boundary; boundary unit_virtual: boundary.
+- beta.cpp: complete; exact 56, different 0, missing 0, extra 0, unverified 0, boundary 2; boundary _Z11alpha_afteri: boundary; boundary alpha_gap_after: boundary.
+- gamma.cpp: complete; exact 42, different 0, missing 0, extra 0, unverified 0, boundary 10; boundary _Z13private_firsti: boundary; boundary _Z11match_entryv: boundary; boundary _Z10omega_datav: boundary; boundary _Z12private_lasti: boundary; boundary _Z12alpha_beforei: boundary; boundary data_begin: boundary; boundary omega_anchors: boundary; boundary data_end: boundary; boundary alpha_gap_before: boundary; boundary unit_zero: boundary.
+- omega.cpp: complete; exact 16, different 0, missing 0, extra 0, unverified 0, boundary 3; boundary _Z12alpha_beforei: boundary; boundary alpha_gap_before: boundary; boundary unit_zero: boundary.
+Order 1 virtual_order; boundaries open (.rodata 0x80484c8..0x80484d8: open):
+- alpha.cpp: complete; exact 50, different 0, missing 0, extra 0, unverified 0, boundary 9; boundary _Z13private_firsti: boundary; boundary _Z11match_entryv: boundary; boundary _Z10omega_datav: boundary; boundary _Z12private_lasti: boundary; boundary data_begin: boundary; boundary omega_anchors: boundary; boundary data_end: boundary; boundary beta_gap_before: boundary; boundary unit_virtual: boundary.
+- beta.cpp: incomplete; exact 54, different 1, missing 0, extra 0, unverified 1, boundary 2; boundary _Z11alpha_afteri: boundary; boundary alpha_gap_after: boundary; types _ZTV11UnitVirtual: unverified (kept weak data differs with undecided ownership); data .gnu.linkonce.r._ZTV11UnitVirtual: different (data relocation target differs); header types _ZTV11UnitVirtual: different (data relocation target differs).
+- gamma.cpp: complete; exact 49, different 0, missing 0, extra 0, unverified 0, boundary 10; boundary _Z13private_firsti: boundary; boundary _Z11match_entryv: boundary; boundary _Z10omega_datav: boundary; boundary _Z12private_lasti: boundary; boundary _Z12alpha_beforei: boundary; boundary data_begin: boundary; boundary omega_anchors: boundary; boundary data_end: boundary; boundary alpha_gap_before: boundary; boundary unit_zero: boundary.
+- omega.cpp: complete; exact 16, different 0, missing 0, extra 0, unverified 0, boundary 3; boundary _Z12alpha_beforei: boundary; boundary alpha_gap_before: boundary; boundary unit_zero: boundary.
+Order 1 static_object; boundaries open (.text 0x804811b..0x80481b0: open (uncovered program bytes); .text 0x80481eb..0x8048210: open (uncovered program bytes); .ctors 0x80494d8..0x80494dc: open; .dtors 0x80494e0..0x80494e4: open; .bss 0x8049574..0x8049578: open):
+- alpha.cpp: complete; exact 50, different 0, missing 0, extra 0, unverified 0, boundary 9; boundary _Z13private_firsti: boundary; boundary _Z11match_entryv: boundary; boundary _Z10omega_datav: boundary; boundary _Z12private_lasti: boundary; boundary data_begin: boundary; boundary omega_anchors: boundary; boundary data_end: boundary; boundary beta_gap_before: boundary; boundary unit_virtual: boundary.
+- beta.cpp: complete; exact 56, different 0, missing 0, extra 0, unverified 0, boundary 2; boundary _Z11alpha_afteri: boundary; boundary alpha_gap_after: boundary.
+- gamma.cpp: incomplete; exact 29, different 0, missing 6, extra 0, unverified 1, boundary 10; boundary _Z13private_firsti: boundary; boundary _Z11match_entryv: boundary; boundary _Z10omega_datav: boundary; boundary _Z12private_lasti: boundary; boundary _Z12alpha_beforei: boundary; boundary data_begin: boundary; boundary omega_anchors: boundary; boundary data_end: boundary; boundary alpha_gap_before: boundary; boundary unit_zero: boundary; startup _Z41__static_initialization_and_destruction_0ii: missing (no unique candidate function); startup _GLOBAL__I__Z10unit_gammai: missing (no unique candidate function); startup _GLOBAL__D__Z10unit_gammai: missing (no unique candidate function); bss unit_static: missing (program object of this unit absent from candidate); startup .ctors: missing (unit array entries absent from candidate); startup .dtors: missing (unit array entries absent from candidate); coverage .text+0x7b: unverified (uncovered program code).
+- omega.cpp: complete; exact 16, different 0, missing 0, extra 0, unverified 0, boundary 3; boundary _Z12alpha_beforei: boundary; boundary alpha_gap_before: boundary; boundary unit_zero: boundary.
+Order 1 string; boundaries open (.text 0x8048390..0x804849f: open (contribution comparison is not exact); .rodata.str1.1: open (unlocated allocated contribution); .rodata 0x80484bc..0x80484c8: open (uncovered program bytes)):
+- alpha.cpp: complete; exact 50, different 0, missing 0, extra 0, unverified 0, boundary 9; boundary _Z13private_firsti: boundary; boundary _Z11match_entryv: boundary; boundary _Z10omega_datav: boundary; boundary _Z12private_lasti: boundary; boundary data_begin: boundary; boundary omega_anchors: boundary; boundary data_end: boundary; boundary beta_gap_before: boundary; boundary unit_virtual: boundary.
+- beta.cpp: incomplete; exact 53, different 3, missing 0, extra 0, unverified 1, boundary 2; boundary _Z11alpha_afteri: boundary; boundary alpha_gap_after: boundary; functions _Z11unit_stringv: different; rodata .rodata.str1.1+0x0: different; coverage .text: different (code contribution contains a nonexact function); coverage .rodata.str1.1+0x0: unverified (allocated contribution has no established program span).
+- gamma.cpp: complete; exact 49, different 0, missing 0, extra 0, unverified 0, boundary 10; boundary _Z13private_firsti: boundary; boundary _Z11match_entryv: boundary; boundary _Z10omega_datav: boundary; boundary _Z12private_lasti: boundary; boundary _Z12alpha_beforei: boundary; boundary data_begin: boundary; boundary omega_anchors: boundary; boundary data_end: boundary; boundary alpha_gap_before: boundary; boundary unit_zero: boundary.
+- omega.cpp: complete; exact 16, different 0, missing 0, extra 0, unverified 0, boundary 3; boundary _Z12alpha_beforei: boundary; boundary alpha_gap_before: boundary; boundary unit_zero: boundary.
+Order 1 inline; boundaries open (.text 0x80481dd..0x80481f0: open (uncovered program bytes)):
+- alpha.cpp: incomplete; exact 48, different 1, missing 0, extra 0, unverified 1, boundary 9; boundary _Z13private_firsti: boundary; boundary _Z11match_entryv: boundary; boundary _Z10omega_datav: boundary; boundary _Z12private_lasti: boundary; boundary data_begin: boundary; boundary omega_anchors: boundary; boundary data_end: boundary; boundary beta_gap_before: boundary; boundary unit_virtual: boundary; headers _Z11unit_inlinei: unverified (kept weak function differs with undecided ownership); coverage .gnu.linkonce.t._Z11unit_inlinei: different (code contribution contains a nonexact function); header headers _Z11unit_inlinei: different.
+- beta.cpp: incomplete; exact 54, different 1, missing 0, extra 0, unverified 1, boundary 2; boundary _Z11alpha_afteri: boundary; boundary alpha_gap_after: boundary; headers _Z11unit_inlinei: unverified (kept weak function differs with undecided ownership); coverage .gnu.linkonce.t._Z11unit_inlinei: different (code contribution contains a nonexact function); header headers _Z11unit_inlinei: different.
+- gamma.cpp: incomplete; exact 47, different 1, missing 0, extra 0, unverified 1, boundary 10; boundary _Z13private_firsti: boundary; boundary _Z11match_entryv: boundary; boundary _Z10omega_datav: boundary; boundary _Z12private_lasti: boundary; boundary _Z12alpha_beforei: boundary; boundary data_begin: boundary; boundary omega_anchors: boundary; boundary data_end: boundary; boundary alpha_gap_before: boundary; boundary unit_zero: boundary; headers _Z11unit_inlinei: unverified (kept weak function differs with undecided ownership); coverage .gnu.linkonce.t._Z11unit_inlinei: different (code contribution contains a nonexact function); header headers _Z11unit_inlinei: different.
+- omega.cpp: complete; exact 16, different 0, missing 0, extra 0, unverified 0, boundary 3; boundary _Z12alpha_beforei: boundary; boundary alpha_gap_before: boundary; boundary unit_zero: boundary.
 
 ## Layout truth
 
@@ -181,8 +191,10 @@ Order 1 inline; boundaries closed:
 | weak | record | 0 | 0 | 0 |
 | weak | anchored | 0 | 0 | 0 |
 | weak | bounded | 3 | 0 | 0 |
-| weak | ambiguous | 0 | 0 | 2 |
+| weak | ambiguous | 0 | 0 | 4 |
 - _Z12alpha_beforei: ambiguous, undecided; truth alpha.cpp.
+- _Z9unit_onlyIiEiT_: ambiguous, undecided; truth gamma.cpp.
+- _ZN15UnitOnlyVirtualIiE4callEi: ambiguous, undecided; truth gamma.cpp.
 - _ZN10UnitStaticC1Ev: ambiguous, undecided; truth gamma.cpp.
 - _ZN10UnitStaticD1Ev: ambiguous, undecided; truth gamma.cpp.
 - _Z13private_firsti: ambiguous, undecided; truth omega.cpp.
@@ -201,7 +213,9 @@ Order 1 inline; boundaries closed:
 | weak | record | 0 | 0 | 0 |
 | weak | anchored | 0 | 0 | 0 |
 | weak | bounded | 0 | 0 | 0 |
-| weak | ambiguous | 0 | 0 | 5 |
+| weak | ambiguous | 0 | 0 | 7 |
+- _Z9unit_onlyIiEiT_: ambiguous, undecided; truth gamma.cpp.
+- _ZN15UnitOnlyVirtualIiE4callEi: ambiguous, undecided; truth gamma.cpp.
 - _ZNK7UnitBoxIiE3getEv: ambiguous, undecided; truth gamma.cpp.
 - _Z11unit_inlinei: ambiguous, undecided; truth gamma.cpp.
 - _ZN10UnitStaticC1Ev: ambiguous, undecided; truth gamma.cpp.
@@ -233,6 +247,9 @@ Commands (offline kit container; outputs are never executed):
 - `g++-3.3 -O2 -fno-inline -fno-exceptions -fno-rtti -fno-pic -fno-common -fno-use-cxa-atexit -fno-asynchronous-unwind-tables -fno-unwind-tables -c alpha.cpp -o extra_function-alpha.o`
 - `g++-3.3 -O2 -fno-inline -fno-exceptions -fno-rtti -fno-pic -fno-common -fno-use-cxa-atexit -fno-asynchronous-unwind-tables -fno-unwind-tables -c alpha.cpp -o table-alpha.o`
 - `g++-3.3 -O2 -fno-inline -fno-exceptions -fno-rtti -fno-pic -fno-common -fno-use-cxa-atexit -fno-asynchronous-unwind-tables -fno-unwind-tables -c beta.cpp -o data_order-beta.o`
+- `g++-3.3 -O2 -fno-inline -fno-exceptions -fno-rtti -fno-pic -fno-common -fno-use-cxa-atexit -fno-asynchronous-unwind-tables -fno-unwind-tables -c beta.cpp -o data_spacing-beta.o`
+- `g++-3.3 -O2 -fno-inline -fno-exceptions -fno-rtti -fno-pic -fno-common -fno-use-cxa-atexit -fno-asynchronous-unwind-tables -fno-unwind-tables -c alpha.cpp -o missing_bss_tail-alpha.o`
+- `g++-3.3 -O2 -fno-inline -fno-exceptions -fno-rtti -fno-pic -fno-common -fno-use-cxa-atexit -fno-asynchronous-unwind-tables -fno-unwind-tables -c gamma.cpp -o missing_header-gamma.o`
 - `g++-3.3 -O2 -fno-inline -fno-exceptions -fno-rtti -fno-pic -fno-common -fno-use-cxa-atexit -fno-asynchronous-unwind-tables -fno-unwind-tables -c alpha.cpp -o virtual_order-alpha.o`
 - `g++-3.3 -O2 -fno-inline -fno-exceptions -fno-rtti -fno-pic -fno-common -fno-use-cxa-atexit -fno-asynchronous-unwind-tables -fno-unwind-tables -c beta.cpp -o virtual_order-beta.o`
 - `g++-3.3 -O2 -fno-inline -fno-exceptions -fno-rtti -fno-pic -fno-common -fno-use-cxa-atexit -fno-asynchronous-unwind-tables -fno-unwind-tables -c gamma.cpp -o virtual_order-gamma.o`
@@ -264,6 +281,9 @@ Judge command for each object: `match function --program program --object VARIAN
 - extra_function compile alpha.cpp: PASS.
 - table compile alpha.cpp: PASS.
 - data_order compile beta.cpp: PASS.
+- data_spacing compile beta.cpp: PASS.
+- missing_bss_tail compile alpha.cpp: PASS.
+- missing_header compile gamma.cpp: PASS.
 - virtual_order compile alpha.cpp: PASS.
 - virtual_order compile beta.cpp: PASS.
 - virtual_order compile gamma.cpp: PASS.
@@ -297,6 +317,14 @@ Judge command for each object: `match function --program program --object VARIAN
 - order 0 table named check: PASS.
 - order 0 data_order unaffected units: PASS.
 - order 0 data_order named check: PASS.
+- order 0 data_spacing unaffected units: PASS.
+- order 0 data_spacing named check: PASS.
+- order 0 missing_bss_tail unaffected units: PASS.
+- order 0 missing_bss_tail omission gate: PASS.
+- order 0 missing_bss_tail named check: PASS.
+- order 0 missing_header unaffected units: PASS.
+- order 0 missing_header weak function and vtable omission gate: PASS.
+- order 0 missing_header named check: PASS.
 - order 0 virtual_order unaffected units: PASS.
 - order 0 virtual_order named check: PASS.
 - order 0 static_object unaffected units: PASS.
@@ -326,6 +354,14 @@ Judge command for each object: `match function --program program --object VARIAN
 - order 1 table named check: PASS.
 - order 1 data_order unaffected units: PASS.
 - order 1 data_order named check: PASS.
+- order 1 data_spacing unaffected units: PASS.
+- order 1 data_spacing named check: PASS.
+- order 1 missing_bss_tail unaffected units: PASS.
+- order 1 missing_bss_tail omission gate: PASS.
+- order 1 missing_bss_tail named check: PASS.
+- order 1 missing_header unaffected units: PASS.
+- order 1 missing_header weak function and vtable omission gate: PASS.
+- order 1 missing_header named check: PASS.
 - order 1 virtual_order unaffected units: PASS.
 - order 1 virtual_order named check: PASS.
 - order 1 static_object unaffected units: PASS.
@@ -347,6 +383,9 @@ Judge command for each object: `match function --program program --object VARIAN
 - order 0 extra_function unchanged reports: PASS.
 - order 0 table unchanged reports: PASS.
 - order 0 data_order unchanged reports: PASS.
+- order 0 data_spacing unchanged reports: PASS.
+- order 0 missing_bss_tail unchanged reports: PASS.
+- order 0 missing_header unchanged reports: PASS.
 - order 0 virtual_order unchanged reports: PASS.
 - order 0 static_object unchanged reports: PASS.
 - order 0 string unchanged reports: PASS.
@@ -357,6 +396,9 @@ Judge command for each object: `match function --program program --object VARIAN
 - order 1 extra_function unchanged reports: PASS.
 - order 1 table unchanged reports: PASS.
 - order 1 data_order unchanged reports: PASS.
+- order 1 data_spacing unchanged reports: PASS.
+- order 1 missing_bss_tail unchanged reports: PASS.
+- order 1 missing_header unchanged reports: PASS.
 - order 1 virtual_order unchanged reports: PASS.
 - order 1 static_object unchanged reports: PASS.
 - order 1 string unchanged reports: PASS.

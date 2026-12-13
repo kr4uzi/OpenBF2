@@ -2,6 +2,7 @@
 import contextlib
 import copy
 import io
+import hashlib
 import json
 from pathlib import Path
 import tempfile
@@ -143,6 +144,35 @@ class BoundariesTests(unittest.TestCase):
                 self.assertTrue(any(x['state'] == 'unverified' and 'undecided ownership' in x.get('reason', '') for x in r['checks']), r)
                 self.assertTrue(any(x['state'] == 'different' for x in r['header_copies']), r)
 
+    def test_kept_weak_joint_check_requires_one_exact_defining_report(self):
+        for data in (False, True):
+            p, exact, _, _ = fixture(data=data, weak=True)
+            _, changed, _, _ = fixture(data=data, weak=True, changed=True)
+            r, code = check_boundaries(p, list(changed.values()), all_units=True)
+            self.assertEqual(code, 1, r)
+            self.assertEqual(r['weak_symbols'][0]['state'], 'different')
+            self.assertTrue(all(x['weak_symbols'][0]['state'] == 'different' for x in changed.values()))
+            r, code = check_boundaries(p, [exact['a.cpp'], changed['b.cpp']], all_units=True)
+            self.assertEqual(code, 0, r)
+            self.assertEqual(r['weak_symbols'][0]['state'], 'closed')
+
+    def test_object_digest_and_weak_symbol_evidence_are_validated(self):
+        p, reports, objects, records = fixture(weak=True)
+        a = reports['a.cpp']
+        self.assertEqual(a['object_sha256'], hashlib.sha256(objects['a.cpp'].data).hexdigest())
+        options = {records[f]: o for f, o in objects.items()}
+        self.assertTrue(check_boundaries(p, list(reports.values()), objects=options)[0]['objects_checked'])
+        for mutate in (lambda r: r.update(object_sha256='0'*64),
+                       lambda r: r.pop('weak_symbols'),
+                       lambda r: r['weak_symbols'][0]['symbol'].update(name='invented'),
+                       lambda r: r['weak_symbols'][0].update(state='missing'),
+                       lambda r: r['weak_symbols'].append(r['weak_symbols'][0])):
+            r = copy.deepcopy(a); mutate(r)
+            with self.assertRaises(Unusable):
+                check_boundaries(p, [r], objects={records['a.cpp']: objects['a.cpp']})
+        with self.assertRaises(Unusable):
+            check_boundaries(p, list(reports.values()), objects={})
+
     def test_bad_provenance_unknown_gap_omission_and_duplicate_report_unusable(self):
         p, reports, _, _ = fixture()
         a = reports['a.cpp']
@@ -178,8 +208,16 @@ class BoundariesTests(unittest.TestCase):
             args = ['boundaries', '--program', str(root/'p'), str(root/'a.json')]
             with contextlib.redirect_stdout(io.StringIO()) as output:
                 self.assertEqual(main(args), 0)
-                self.assertIn('open end', output.getvalue())
+                self.assertIn('boundaries: closed, 2 open ends', output.getvalue())
+                self.assertIn('Reports were not checked against objects.', output.getvalue())
                 self.assertEqual(main(args+['--all-units']), 1)
                 self.assertEqual(main(args+[str(root/'b.json'), '--all-units']), 0)
+            with contextlib.redirect_stdout(io.StringIO()) as output:
+                self.assertEqual(main(args+['--object', str(records['a.cpp'])+'='+str(root/'o')]), 0)
+                self.assertNotIn('not checked', output.getvalue())
+            (root/'o').write_bytes(objects['b.cpp'].data)
+            with contextlib.redirect_stderr(io.StringIO()) as output:
+                self.assertEqual(main(args+['--object', str(records['a.cpp'])+'='+str(root/'o')]), 2)
+                self.assertIn('object digest', output.getvalue())
             (root/'a.json').write_text('{}')
             with contextlib.redirect_stderr(io.StringIO()): self.assertEqual(main(args), 2)

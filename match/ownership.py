@@ -5,6 +5,7 @@ import json
 import re
 
 from .elf import Unusable
+from .contributions import check_contributions
 
 
 def public(value):
@@ -35,6 +36,10 @@ class Ownership:
         self.units = [s.scope for s in program.symtab if s.kind == 4]
         order = {key: n for n, key in enumerate(self.units)}
         self.certain, self.gaps, self.unplaced = {}, [], []
+        self.weak = {identity(s): entry(s) for s in program.symtab
+                     if s.name and s.binding == 2 and s.kind in (1, 2, 6)
+                     and 0 < s.section < len(program.sections)
+                     and program.section(s.section).flags & 2}
         sections = defaultdict(list)
         for s in program.symtab:
             if (s.name and s.kind in (1, 2) and 0 < s.section < len(program.sections)
@@ -109,13 +114,13 @@ class Ownership:
         return claims
 
 
-def check_boundaries(program, reports, *, all_units=False):
+def check_boundaries(program, reports, *, all_units=False, objects=None, others=()):
     """Validate report provenance and reconcile each touched gap's partition."""
     evidence = Ownership(program)
     if evidence.unplaced:
         raise Unusable('program globals have no certain extent or usable adjoining gap: '+
                        ', '.join(e['name'] for e in evidence.unplaced[:10]))
-    units, claims = {}, defaultdict(list)
+    units, claims, weak = {}, defaultdict(list), defaultdict(list)
     def gap_key(value):
         return json.dumps(value, sort_keys=True)
     gaps = {gap_key(g['id']): g for g in evidence.gaps}
@@ -133,6 +138,28 @@ def check_boundaries(program, reports, *, all_units=False):
         if key not in evidence.units or key in units:
             raise Unusable('boundary report has an unknown or repeated unit')
         units[key] = report
+        digest = report.get('object_sha256')
+        if not isinstance(digest, str) or not re.fullmatch('[0-9a-f]{64}', digest):
+            raise Unusable('boundary report has no valid object digest')
+        if objects is not None:
+            obj = objects.get(key[1])
+            if obj is None or hashlib.sha256(obj.data).hexdigest() != digest:
+                raise Unusable('boundary report object digest does not match supplied object')
+        definitions = report.get('weak_symbols')
+        if not isinstance(definitions, list):
+            raise Unusable('boundary report requires kept weak comparisons')
+        seen_weak = set()
+        for definition in definitions:
+            if not isinstance(definition, dict) or not isinstance(definition.get('symbol'), dict):
+                raise Unusable('invalid kept weak comparison')
+            symbol = definition['symbol']
+            sid = (symbol.get('table'), symbol.get('index'))
+            if (any(type(v) is not int for v in sid) or sid not in evidence.weak
+                    or sid in seen_weak or symbol != evidence.weak[sid]
+                    or definition.get('state') not in ('exact', 'different', 'unverified')):
+                raise Unusable('kept weak comparison does not describe the program symbol')
+            seen_weak.add(sid)
+            weak[sid].append(dict(unit=list(key), state=definition['state']))
         expected = {gap_key(g['id']) for g in evidence.gaps if list(key) in g['units']}
         seen = set()
         for claim in report.get('claims', []):
@@ -169,9 +196,22 @@ def check_boundaries(program, reports, *, all_units=False):
             claims[gid].append((key, claim))
         if seen != expected:
             raise Unusable('boundary report omits an adjoining gap')
+    other_reports = []
+    other_definitions = defaultdict(list)
+    for n, obj in enumerate(others):
+        from .unit import compare_other
+        result, code = compare_other(program, obj)
+        key = ('other', n)
+        other_reports.append((key, result))
+        if not code:
+            for symbol in result['symbols']:
+                other_definitions[(symbol['table'], symbol['index'])].append(key)
+            for definition in result['weak_symbols']:
+                sid = (definition['symbol']['table'], definition['symbol']['index'])
+                weak[sid].append(dict(other=n, state=definition['state']))
     rows = []
     for gid, gap in gaps.items():
-        if gid not in claims and not all_units:
+        if gid not in claims and not all_units and not other_reports:
             continue
         missing_units = [key for key in gap['units'] if tuple(key) not in units]
         group = claims[gid]
@@ -181,6 +221,7 @@ def check_boundaries(program, reports, *, all_units=False):
             for e in claim['claimed']:
                 assignments[e['index']].append(key)
         for e in gap['entries']:
+            assignments[e['index']].extend(other_definitions[(e['table'], e['index'])])
             count = len(assignments[e['index']])
             if not count:
                 missing.append(e['name'])
@@ -188,7 +229,7 @@ def check_boundaries(program, reports, *, all_units=False):
                 overlap.append(e['name'])
         # Ordered runs must follow file-record order, even for anchorless units.
         owners = [next(iter(assignments[e['index']]), None) for e in gap['entries']]
-        sequence = [evidence.units.index(key) for key in owners if key is not None]
+        sequence = [evidence.units.index(key) for key in owners if key in evidence.units]
         invalid = any(not c['valid'] for _, c in group) or sequence != sorted(sequence)
         open_end = any(tuple(k) not in units for k in (gap['units'][0], gap['units'][-1]))
         occupied = [n for n, owner in enumerate(owners) if owner is not None]
@@ -198,9 +239,29 @@ def check_boundaries(program, reports, *, all_units=False):
         state = ('overlapping' if overlap else 'open' if invalid else
                  'open' if interior_missing else
                  'open end' if open_end and not all_units else 'open' if missing else 'closed')
-        if all_units and missing_units:
+        if all_units and missing_units and missing:
             state = 'open'
         rows.append(dict(gap=gap['id'], state=state, unclaimed=missing, overlapping=overlap,
                          absent_units=missing_units, invalid_claim=invalid))
-    code = int(any(r['state'] in ('open', 'overlapping') for r in rows))
-    return dict(state='open' if code else 'closed', gaps=rows), code
+    if objects is not None and set(objects) != {key[1] for key in units}:
+        raise Unusable('supplied objects must identify exactly the reported units')
+    weak_rows = []
+    for sid, symbol in evidence.weak.items():
+        definitions = weak[sid]
+        states = [d['state'] for d in definitions]
+        state = ('closed' if 'exact' in states else
+                 'different' if states and all(s == 'different' for s in states) else
+                 'open' if states or all_units else 'open end')
+        weak_rows.append(dict(symbol=symbol, state=state, definitions=definitions))
+    contribution_rows = check_contributions(program, list(units.items())+other_reports, all_units=all_units)
+    for n, (_, report) in enumerate(other_reports):
+        if report['state'] != 'complete':
+            contribution_rows.append(dict(other=n, state='open', reason='other object differs or is unverified'))
+    combined = rows+weak_rows+contribution_rows
+    code = int(any(r['state'] in ('open', 'overlapping', 'different') for r in combined))
+    return dict(state='open' if code else 'closed', gaps=rows, weak_symbols=weak_rows,
+                contributions=contribution_rows,
+                other_objects=[dict(object_sha256=r['object_sha256'], state=r['state'],
+                                    contributions=r['contributions']) for _, r in other_reports],
+                open_ends=sum(r['state'] == 'open end' for r in combined),
+                objects_checked=objects is not None), code

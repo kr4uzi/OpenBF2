@@ -21,8 +21,12 @@ VARIANTS = {
     'extra_function': ('alpha.cpp', 'int unit_one(int x) { return x + 1; }',
                        'int unit_extra(int x) { return x + 9; }\nint unit_one(int x) { return x + 1; }', 'functions'),
     'table': ('alpha.cpp', '{ unit_one, unit_two }', '{ unit_two, unit_two }', 'data'),
-    'data_order': ('beta.cpp', 'int unit_data_one = 31;\nint unit_data_two = 47;',
-                   'int unit_data_two = 47;\nint unit_data_one = 31;', 'order'),
+    'data_order': ('beta.cpp', 'int unit_data_one __attribute__((aligned(16))) = 31;\nint unit_data_two __attribute__((aligned(16))) = 47;',
+                   'int unit_data_two __attribute__((aligned(16))) = 47;\nint unit_data_one __attribute__((aligned(16))) = 31;', 'order'),
+    'data_spacing': ('beta.cpp', 'int unit_data_two __attribute__((aligned(16))) = 47;',
+                     'int unit_data_two = 47;', 'data'),
+    'missing_bss_tail': ('alpha.cpp', 'static volatile int bss_end;', 'extern volatile int bss_end;', 'bss'),
+    'missing_header': ('gamma.cpp', 'template int unit_only<int>(int);\ntemplate class UnitOnlyVirtual<int>;', '', 'headers'),
     'virtual_order': ('shared.h', 'virtual int first(int);\n    virtual int second(int);',
                       'virtual int second(int);\n    virtual int first(int);', 'types'),
     'static_object': ('gamma.cpp', 'static UnitStatic unit_static;', '', 'startup'),
@@ -113,7 +117,17 @@ def assess_units(base, variants, boundaries=None):
             elif variant == 'inline':
                 checks.append((variant+' '+file, bool(matches or headers)))
         checks.append((variant+' unaffected units', all(unaffected)))
-        if variant in ('missing_function', 'missing_global_data') and boundaries is not None:
+        if variant == 'data_spacing':
+            detected = any(r['check'] == 'data' and r['state'] == 'different' and
+                           'spacing' in r.get('reason', '') for r in results[changed]['checks'])
+        if variant == 'missing_header' and boundaries is not None:
+            rows = boundaries[variant].get('weak_symbols', [])
+            missing = [r for r in rows if r['state'] == 'open' and not r['definitions']]
+            function = any('unit_only' in r['symbol']['name'] for r in missing)
+            vtable = any(r['symbol']['name'].startswith('_ZTV') and 'UnitOnlyVirtual' in r['symbol']['name'] for r in missing)
+            detected = function and vtable and boundaries[variant]['state'] == 'open'
+            checks.append((variant+' weak function and vtable omission gate', detected))
+        if variant in ('missing_function', 'missing_global_data', 'missing_bss_tail') and boundaries is not None:
             changed_unit = results[changed]
             detected |= boundaries[variant]['state'] == 'open'
             checks.append((variant+' omission gate', detected or changed_unit['state'] != 'complete'))
@@ -184,6 +198,12 @@ def inspect(read):
                 result == base[n][file] for file, result in results.items()
                 if file != changed and not changed.endswith('.h'))))
     text = '\n## Unit matching\n\n'
+    def joint(r):
+        findings = '; '.join(c.get('name', c.get('input_name', 'other'))+
+                             (f" 0x{c['start']:x}..0x{c['end']:x}" if 'start' in c else '')+
+                             ': '+c['state']+(' ('+c['reason']+')' if c.get('reason') else '')
+                             for c in r.get('contributions', []) if c['state'] != 'closed')
+        return r['state']+(' ('+findings+')' if findings else '')
     def compact(file, r):
         summary = ', '.join(f'{key} {value}' for key, value in r['counts'].items())
         rows = [row for row in r['checks'] if row['state'] != 'exact']
@@ -196,10 +216,10 @@ def inspect(read):
         text += '\n### Base order '+n+'\n\n'
         for file, r in results.items():
             text += compact(file, r)
-        text += '- Boundaries: '+boundaries[n]['state']+'.\n'
+        text += '- Boundaries: '+joint(boundaries[n])+'.\n'
     for n, group in variants.items():
         for variant, results in group.items():
-            text += '\nOrder '+n+' '+variant+'; boundaries '+variant_boundaries[n][variant]['state']+':\n'
+            text += 'Order '+n+' '+variant+'; boundaries '+joint(variant_boundaries[n][variant])+':\n'
             for file, r in results.items():
                 text += compact(file, r)
     text += '\n## Layout truth\n'

@@ -98,6 +98,37 @@ Linker script and memory map
         checks=u.assess_units(base,variants,{'missing_global_data':dict(state='closed')})
         self.assertFalse(all(ok for _,ok in checks))
 
+    def test_bss_tail_omission_requires_named_difference_or_open_joint_check(self):
+        base={f:dict(state='complete',checks=[],header_copies=[]) for f in u.FILES}
+        for joint, rows, expected in (
+                ('open', [], True),
+                ('closed', [dict(check='bss',state='missing')], True),
+                ('closed', [dict(check='bss',state='unverified')], False),
+                ('closed', [], False)):
+            results=dict(base)
+            results['alpha.cpp']=dict(state='incomplete' if rows else 'complete', checks=rows, header_copies=[])
+            checks=u.assess_units(base,{'missing_bss_tail':results},
+                                  {'missing_bss_tail':dict(state=joint)})
+            self.assertEqual(all(ok for _,ok in checks),expected,checks)
+
+    def test_unique_header_omission_requires_both_named_weak_symbols_open(self):
+        base={f:dict(state='complete',checks=[],header_copies=[]) for f in u.FILES}
+        rows=[dict(symbol=dict(name=n),state='open',definitions=[])
+              for n in ('_Z9unit_onlyIiEiT_', '_ZTV15UnitOnlyVirtualIiE')]
+        for group, expected in ((rows,True),(rows[:1],False),([],False)):
+            checks=u.assess_units(base,{'missing_header':base},
+                                  {'missing_header':dict(state='open',weak_symbols=group)})
+            self.assertEqual(all(ok for _,ok in checks),expected,checks)
+
+    def test_spacing_variant_requires_spacing_difference(self):
+        base={f:dict(state='complete',checks=[],header_copies=[]) for f in u.FILES}
+        for reason, expected in (('object spacing differs within section contribution',True),
+                                 ('plain bytes differ',False)):
+            results=dict(base)
+            results['beta.cpp']=dict(state='incomplete',checks=[dict(check='data',state='different',reason=reason)],header_copies=[])
+            checks=u.assess_units(base,{'data_spacing':results})
+            self.assertEqual(all(ok for _,ok in checks),expected,checks)
+
     def test_inspect_checks_boundaries_and_variants_in_both_orders_and_is_compact(self):
         # Hand-made inputs supply the file records. Mock comparison results to
         # isolate the driver's gates, both-order coverage and report formatting.

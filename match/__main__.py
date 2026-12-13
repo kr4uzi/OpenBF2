@@ -29,6 +29,10 @@ def main(argv=None):
     boundaries.add_argument('--program', required=True)
     boundaries.add_argument('--all-units', action='store_true')
     boundaries.add_argument('--json', action='store_true')
+    boundaries.add_argument('--object', action='append', default=[], metavar='UNIT=FILE',
+                            help='object judged for a report, keyed by program file-record index')
+    boundaries.add_argument('--other', action='append', default=[], metavar='OBJECT',
+                            help='explicit non-unit relocatable input to locate and compare')
     boundaries.add_argument('reports', nargs='+')
     args = parser.parse_args(argv)
     try:
@@ -44,16 +48,34 @@ def main(argv=None):
                 if total > 256*1024*1024:
                     raise Unusable('boundary reports total byte bound exceeded')
                 reports.append(json.loads(data))
-            result, code = check_boundaries(ELF.read(args.program), reports, all_units=args.all_units)
+            objects = {} if args.object else None
+            for value in args.object:
+                unit, separator, file = value.partition('=')
+                if not separator or not unit.isdecimal() or int(unit) in objects:
+                    raise Unusable('object requires a distinct UNIT=FILE (file-record index)')
+                objects[int(unit)] = ELF.read(file)
+            result, code = check_boundaries(ELF.read(args.program), reports, all_units=args.all_units, objects=objects,
+                                            others=[ELF.read(file) for file in args.other])
             if args.json:
                 print(json.dumps(result, sort_keys=True, indent=2))
             else:
-                print('boundaries: '+result['state'])
+                suffix = f", {result['open_ends']} open ends" if result['open_ends'] else ''
+                print('boundaries: '+result['state']+suffix)
+                if not result['objects_checked']:
+                    print('Reports were not checked against objects.')
                 for row in result['gaps']:
                     gap = row['gap']
                     print(f"section {gap['section']} {gap['first']['name']}..{gap['last']['name']}: {row['state']}; "
                           f"unclaimed {', '.join(row['unclaimed'])}; overlapping {', '.join(row['overlapping'])}"+
                           ('; invalid claim order' if row['invalid_claim'] else ''))
+                for row in result['contributions']:
+                    if 'section' in row:
+                        print(f"section {row['name']} 0x{row['start']:x}..0x{row['end']:x}: {row['state']}"+
+                              ('; '+row['reason'] if row.get('reason') else ''))
+                    else:
+                        print(f"{row.get('input_name', 'other '+str(row.get('other', '?')))}: {row['state']}; {row['reason']}")
+                for row in result['weak_symbols']:
+                    print(f"kept weak {row['symbol']['name']}: {row['state']}")
             return code
         if args.command == 'unit':
             result, code = compare_unit(ELF.read(args.program), ELF.read(args.object), file_record=args.file_record)

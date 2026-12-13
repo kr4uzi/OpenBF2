@@ -2,6 +2,8 @@ static int private_first(int x) { return x + 3; }
 static volatile int data_begin = 29;
 #include "shared.h"
 #include "template.h"
+template int unit_only<int>(int);
+template class UnitOnlyVirtual<int>;
 class UnitStatic {
 public:
     UnitStatic() { unit_sink = 41; }

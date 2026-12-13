@@ -191,7 +191,7 @@ claim the listed entries. An omitted definition in a gap therefore cannot prove
 whole-program coverage through a unit verdict alone.
 
 The JSON object contains `state`, verdict `counts`, `checks`, `header_copies`,
-`program_sha256`, `unit`, `claims`, and explanations of header findings and
+`program_sha256`, `object_sha256`, `weak_symbols`, `unit`, `claims`, and explanations of header findings and
 conditional completeness. Each claim contains the gap identity (section index,
 symbol kind, first and last entries), its side (`before`, `after`, or `inside`),
 the entries `claimed`, the entries `left`, and claim validity. Entry identities
@@ -199,6 +199,10 @@ include symbol table/index, name and address. `--json --report FILE` saves this
 JSON for the boundary checker; without `--json`, `--report` saves text. Every
 check row has a category, name, verdict and any applicable reason, size, field
 comparisons or function result.
+Both digests are SHA-256 of the complete input files. `weak_symbols` lists each
+kept weak function or data object defined and compared by this object, with its
+program symbol identity and comparison verdict, including copies kept elsewhere.
+Text reports also show the input digests and kept weak comparisons.
 The text output and optional UTF-8 LF report contain the same check rows. Reports
 exclude host paths, escape control characters in binary names, and refuse over
 100,000 rows or 16 MiB of serialized content rather than silently truncating.
@@ -217,7 +221,9 @@ The checks are:
    present and pass the function judge, including its local-target identity rules.
    Certainly owned absent bodies are `missing`. Nonweak candidate bodies absent
    from the program are `extra`; misplaced definitions are `different` under the
-   joint claim rules above. Zero-sized bodies and unsupported
+   joint claim rules above. Function and data bindings must agree: local, global
+   and weak substitutions are `different` (binding), even for equal bytes or
+   header copies kept elsewhere. Zero-sized bodies and unsupported
    relocation kinds remain unverified.
 2. **Header copies (`headers`).** A weak function kept in this unit is required
    and compared like an own function, including a missing candidate copy. A
@@ -228,6 +234,9 @@ The checks are:
    into the header list and produces a required `unverified` row because the kept
    copy may belong to another unit. These comparisons retain all function-judge
    refusals.
+   Every kept weak function and data object also participates in the joint
+   boundary check, including symbols without an assigned owner. A unit can be
+   complete while omitting an unassigned weak copy; the joint check must settle it.
 3. **Order (`order`).** Own functions and this unit's kept header copies have
    separate relative-order checks, including functions in separate object sections.
    Named data has one order check per object section; BSS and COMMON have their
@@ -235,13 +244,21 @@ The checks are:
    reported. Missing/undecided entries retain their separate findings; an exact
    order row cannot cancel one. No adjacency is required for header copies kept
    elsewhere or mergeable constants.
+   In each allocated nonmergeable data section, the first paired named object
+   establishes the program base as its program address minus its object offset.
+   Every other paired object must be at that base plus its object offset, in the
+   same program section. A disagreement is `different` (spacing) on the object;
+   contradictory bases from references are also `different`.
 4. **Read-only data (`data`, `rodata`).** Named constants have their sizes,
    permissions, observable alignment, plain bytes and every relocated field read.
    Named data comparisons use the function judge's recursive field rules. Unnamed
-   nonmergeable constants are located only through relocation places in otherwise
-   matching functions. A contribution with an established end is compared whole;
-   otherwise exact function references account for their compared ranges, marked
-   inferred where applicable. Unreferenced bytes remain unverified. For mergeable
+   nonmergeable constants are located through paired named objects or relocation
+   places in otherwise matching functions. Each allocated input data section is
+   one contribution, including `.data`/`.rodata` variants, BSS and constructor or
+   destructor lists. Its entire span is compared, including unnamed bytes and
+   padding, with relocation-aware fields. Its base must satisfy the input section
+   alignment. An unlocated contribution remains unverified, even if individual
+   references account for some bytes. For mergeable
    strings and fixed-width constants, every contributed entry needs a referencing
    place in a compared function or named object. Every such place must reach that
    entry, including the same interior offset. Sharing and suffix sharing are
@@ -254,11 +271,16 @@ The checks are:
    anchor certain named-object extents, with joint claims settling adjoining
    globals separately in each data section. A missing certainly owned object is
    missing; an unclaimed gap object is a conditional boundary. A whole anonymous writable contribution needs a
-   location from references, an established end, and no overlap with another
+   location from references and no overlap with another
    record. Once all of it compares, function references into it must land at the
    same distance. Only that established identity resolves anonymous writable
    references; named BSS/COMMON references are resolved by their verified objects.
-   Unknown ends and unsupported thread-local layout remain unverified.
+   Bytes before and after the established contribution are outside the unit's
+   coverage. They cannot by themselves make a unit unverified; the joint boundary
+   check settles them from the neighbouring contributions' program addresses.
+   A thread-local symbol (kind 6) on either side, or an allocated `.tdata`/`.tbss`
+   contribution, makes the unit `unverified` with an explicit thread-local reason;
+   thread-local ownership and layout are unsupported.
 6. **Virtual tables and type data (`types`).** `_ZTV`, `_ZTI`, `_ZTS`, `_ZTT` and
    `_ZTC` objects are compared field by field, including relocation targets in
    every slot and plain type-name bytes. Weak kept data uses the same separate
@@ -274,7 +296,9 @@ The checks are:
    to their corresponding program functions; both named and section-relative
    relocations are supported. Multiplicity is checked. Original entries pointing
    into this unit must also exist in the object. Entries without a supported
-   relocation or a unique function target are unverified or missing.
+   relocation or a unique function target are unverified or missing. A symbol-less
+   section's base follows from its entries' own function targets. Several candidate
+   bases remain unverified; disagreeing unique bases are different.
 8. **Coverage (`coverage`).** Every allocated object byte belongs to a comparison
    above or an explicit leftover range with section name and size. Only recognised
    code filler can be accounted as padding. Code gaps inside the assigned unit
@@ -282,6 +306,16 @@ The checks are:
    unexplained gap, an interval crossing another/undecided function, an unknown
    allocated section or any unread contribution is unverified. A missing body
    retains its missing row even if a symbol-sized interval also bounds a gap.
+   The report's `contributions` list identifies every nonempty allocated input
+   section: input index/name and offset, output section index/name, program start,
+   size, alignment, location basis (`named object`, `reference`, `array entry`), and
+   comparison state. Unlocated spans carry null output/start and are unverified.
+   Mergeable sections report their separately located entries, including suffix
+   sharing; they need not remain one contiguous input span. Kept weak contributions
+   carry their program symbol identities so shared header copies count once.
+   Code bases follow paired function addresses minus their input offsets; every
+   function must agree on the base. Input and program padding inside that span
+   must both be recognised filler. Contribution bases retain strict input alignment.
 
 A single unit test cannot settle a gap's whole partition, prove alignment
 stronger than an address shows, or verify removed/garbage-collected definitions and discarded
@@ -295,14 +329,21 @@ The compiler check also builds `tests/fixtures/unit/`: four source files and two
 shared headers, with inline/template copies, file statics, duplicate private
 function names, initialized and zero-initialized globals, pointer tables, strings,
 a virtual class, a unit without private symbols, globals before/after private
-anchors, and a static object's constructor and destructor. Ten variants
+anchors, unique template function and virtual-table instantiations, and a static
+object's constructor and destructor. Thirteen variants
 exercise function order, missing/extra functions, missing global data, table entries, data order,
-virtual slots, static-object removal, strings and changed inline code. Variants
+virtual slots, static-object removal, strings, changed inline code, missing unique
+header instantiations, removed data alignment and omission of the last BSS object. Variants
 keep the base file spelling. A header change recompiles its users. Base and
 permuted link orders must both give complete units and closed all-unit boundary
 checks. Variants are judged against both link orders. Changed units need the
 named check; missing functions and missing global data must leave the boundary
-check open or the unit incomplete. Unaffected reports must equal their base
+check open or the unit incomplete. The BSS-tail variant removes only the last
+BSS definition from its candidate object, retaining the program's space and the
+function reference through an external declaration; its unit must differ or the
+joint check must be open. Removed unique instantiations must leave both
+the kept weak function and virtual table open with no defining report. Removed
+alignment must produce a data spacing difference. Unaffected reports must equal their base
 reports. Inline changes must appear in each
 user's keeper checks or separate header list. A changed referenced constant may
 also make the function that references it different, as required by the function
@@ -322,23 +363,68 @@ undecided assignments are listed. Missing map/object truth evidence also fails.
 ## Boundaries across units
 
 ```
-./match.sh boundaries --program PROGRAM REPORT.json... [--all-units] [--json]
+./match.sh boundaries --program PROGRAM REPORT.json... [--all-units] [--object UNIT=FILE]... [--other OBJECT]... [--json]
 ```
 
-`match.ownership.check_boundaries(program, reports, all_units=False)` provides the
-same standalone check. For every touched gap, the given units' claims must form
+`match.ownership.check_boundaries(program, reports, all_units=False, objects=None, others=())`
+provides the same standalone check. `others` is a sequence of relocatable ELF
+objects. For every touched symbol gap, the given units' claims must form
 an ordered, exact partition: no entry claimed twice and no entry left between
 tested neighbours. Duplicate claims and unclaimed entries are listed by name.
 Anchorless units' runs must also follow file-record order. A malformed individual
 claim fails the partition even if another report happens to fill its holes.
 
+For each allocated output section, located contributions are sorted by program
+address, independently of file-record order or the order reports were supplied.
+Overlaps are `overlapping`, except independently compared mergeable entries and
+identical kept weak spans with the same symbol identities. Between two tested
+contributions, an uncovered range is `open` unless the later input's alignment
+explains it: fewer bytes than that alignment, ending on that alignment, with zero
+fill for data, no file bytes for BSS, or recognised x86 linker NOP fill for code.
+The output section's alignment and a later symbol's address do not substitute
+for the later input's alignment. Output rows give section, start and end.
+
+Without `--all-units`, section starts and ends outside the supplied contributions
+are `open end` findings. With it, every allocated output section must be covered
+from start to end; unexplained prefixes, suffixes and wholly unclaimed sections
+are `open`, even if zero-filled. One specific linker rule covers GNU i386's final
+`.bss` word rounding: a tail shorter than four bytes ending at a four-byte boundary,
+with `_end` at that end, `__bss_start` marking the section start or earlier, and
+no object occupying the tail. The report names this rule. No general output-end
+alignment allowance covers other bytes.
+
+Repeatable `--other OBJECT` inputs explicitly name start-up objects or extracted
+library members outside the reconstruction. The unit machinery locates and
+compares their allocated contributions and relocation targets; BSS has its
+uninitialised extent checked. A unique matching file record supplies local-name
+identity when available; objects without a file record can use unique named
+global definitions and references. Unlocated or differing inputs leave the check
+open. Exact contributions count as covered, and their compared definitions can
+settle symbol gaps and kept weak entries. `other_objects` records their digests,
+verdicts and contributions. Their source paths do not enter reports.
+
+Every kept weak function and data object in the program is checked independently
+of ownership and gap partitions. It is settled when at least one supplied report
+defines it and compares it exactly. If every defining report differs, it is
+`different`; unresolved comparisons leave it open. With no defining report, it
+is an `open end`, or an `open` failure with `--all-units`. The output lists each
+symbol and defining reports' verdicts. Discarded weak copies without a kept copy
+remain outside this check.
+
 A gap whose other neighbour was not supplied is listed as an `open end` and is
 not a failure. With `--all-units`, absent neighbours and untouched gaps are open
 failures too. Overlapping claims fail even at an open end. Exit 0 means closed
-for the tested neighbours (possibly with open ends); exit 1 means open or
-overlapping; exit 2 means unusable inputs. JSON reports must identify the same
-program hash, distinct valid file records and all their adjoining gaps. Gap ids,
+for the tested neighbours; the text summary says `closed, N open ends` when any
+remain. Exit 1 means open, different or overlapping; exit 2 means unusable inputs.
+JSON reports must identify the same program hash, distinct valid file records,
+an object digest, allocated contributions, kept weak comparisons and all their adjoining gaps. Gap ids,
 entry identities, partitions, sides and validity are checked again against the
-program. Reports are evidence records, not signed attestations; regenerate them
+program. `--object UNIT=FILE` is repeatable, with UNIT the program's numeric
+file-record index. When supplied, an object is required for every report, with
+no extra or repeated units, and each file's SHA-256 must equal its report's object
+digest. A mismatch is unusable. The Python API accepts the same index-to-ELF
+mapping in `objects`. Without this option, text output says once that the reports
+were not checked against objects; JSON has `objects_checked=false`.
+Reports are evidence records, not signed attestations; regenerate them
 from the unit judge when evaluating changed objects. All units complete plus a
 closed `--all-units` boundary check is the coverage gate.

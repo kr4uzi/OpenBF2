@@ -60,7 +60,12 @@ def fixture(*, change='', foreign=False):
         if binding:
             p.symbol(name, 0x1104 if foreign and binding == 2 else 0x1000+pos, size, binding=binding, section=pt)
         if change == 'missing' and name == 'middle' or change == 'missing_header' and binding == 2: continue
-        candidate_symbols[name] = o.symbol(name, pos, size, binding=binding, section=ot)
+        candidate_section = ot
+        if foreign and binding == 2:
+            candidate_section = o.section('.gnu.linkonce.t.inline_helper', b'\xcc' if change == 'header' else b'\xc3', flags=6)
+            new[pos] = 0x90
+            o.sections[ot]['data'] = bytes(new)
+        candidate_symbols[name] = o.symbol(name, 0 if candidate_section != ot else pos, size, binding=binding, section=candidate_section)
     if change == 'extra': o.symbol('extra',2,1,section=ot)
     string = o.symbol('',kind=3,binding=0,section=odr)
     data = o.symbol('',kind=3,binding=0,section=od)
@@ -74,7 +79,8 @@ def fixture(*, change='', foreign=False):
     if change == 'unused': o.section('.mystery',b'1234',flags=2)
     if change == 'unreachable_string': o.sections[odr]['data'] += b'unused\0'; o.sections[odr]['size'] += 7
     if change == 'header':
-        new[16] = 0xcc; o.sections[ot]['data']=bytes(new)
+        if not foreign:
+            new[16] = 0xcc; o.sections[ot]['data']=bytes(new)
     return p.build(), o.build(), record
 
 
