@@ -11,7 +11,7 @@ import tomllib
 from types import SimpleNamespace
 
 from match import ELF
-from match.function import Judge
+from match.unit import ProbeJudge
 from match.layout import derive
 
 from . import build, toolchains
@@ -224,7 +224,7 @@ def score(entries, program, objects):
     for row in entries.values():
         by_unit[row['unit']].append(row)
     for unit, rows in by_unit.items():
-        judge = Judge(program, objects[unit], file_record=int(unit.split(':')[1])) if unit in objects else None
+        judge = ProbeJudge(program, objects[unit], file_record=int(unit.split(':')[1])) if unit in objects else None
         for row in rows:
             result = compare(row, judge)
             details[row['symbol']] = result

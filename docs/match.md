@@ -132,6 +132,17 @@ the object's contents. Section-relative data additionally checks the referenced
 range. Anonymous content checks do not establish whole-unit layout, order or
 ownership.
 
+For calibration, `ProbeJudge` retries an otherwise unverified function when it
+needs data evidence. It runs the unit checks once per candidate and uses only
+file-local BSS identities from exact named contributions. Every byte in that
+contribution must belong to a uniquely named, sized local object. The object
+sequence, section, alignment, scope, visibility and addresses must agree.
+An alias, gap, changed binding, overlapping section or provisional contribution
+blocks this proof. Each reference records the original symbol index, offset,
+size and contribution extent in `bss_evidence`. This establishes the storage
+identities only. Function order, startup behavior and unit completeness have
+their own checks.
+
 `unverified` means that no concrete difference was found but some target or data
 could not be established: missing/ambiguous local scope, anonymous code or writable
 data identity, cyclic or overly deep data references, and uninitialised/COMMON data remain in

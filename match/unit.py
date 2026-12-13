@@ -872,3 +872,70 @@ def render(result, *, nonexact=False):
             if not nonexact or row['state'] != 'exact':
                 show(row, 'header ')
     return '\n'.join(lines)+'\n'
+
+
+class ProbeJudge(Judge):
+    """Compare a function with independently anchored file-local BSS evidence.
+
+    A partial unit cannot establish function order or whole-unit equality.
+    Only fully named, independently located BSS contributions can supply
+    additional object identities to the ordinary function comparison.
+    """
+
+    def compare(self, name):
+        self._use_bss = False
+        result = super().compare(name)
+        if result['state'] != 'unverified' or result['data'] != 'unverified':
+            return result
+        if not hasattr(self, '_bss'):
+            self._bss = {}
+            try:
+                unit, report, _ = run_unit(self.program, self.candidate, self.file_record)
+                for span in report['contributions']:
+                    self._verify_span(unit, span)
+            except Unusable:
+                self._bss.clear()
+        self._use_bss = bool(self._bss)
+        return super().compare(name) if self._use_bss else result
+
+    def _verify_span(self, unit, span):
+        section = span['input_section']
+        source = self.candidate.section(section)
+        if (source.kind != 8 or source.flags != 3 or span['state'] != 'exact'
+                or span['basis'] != 'named object' or section in unit.neighbour_sections
+                or span['offset'] or span['size'] != source.size):
+            return
+        start, end = span['start'], span['start']+source.size
+        out = self.program.section(span['section'])
+        if out.kind != 8 or out.flags != 3 or any(
+                i != span['section'] and s.flags & 2 and s.size and s.address < end and s.address+s.size > start
+                for i, s in enumerate(self.program.sections)):
+            return
+        objects = [s for s in self.candidate.symtab if s.section == section and s.kind != 3]
+        original = [s for s in self.program.symtab if s.section == span['section'] and s.kind != 3
+                    and s.value < end and s.value+max(1, s.size) > start]
+        if len(original) != len(objects):
+            return
+        offset = 0
+        proof = {}
+        for sym in sorted(objects, key=lambda s: s.value):
+            target = unit.pairs.get(sym.index)
+            if (not target or sym.value != offset or not sym.size or not sym.name
+                    or sym.kind != 1 or sym.binding or target.binding or target.scope != unit.key
+                    or target.kind != 1 or target.name != sym.name or target.size != sym.size
+                    or target.visibility != sym.visibility or target.section != span['section']
+                    or target.value != start+offset or (sym.index, target.value) not in unit.judge.verified_bss
+                    or [s for s in self.by_name[sym.name] if not s.binding and s.scope == unit.key] != [target]):
+                return
+            proof[sym.index, target.value] = dict(name=sym.name, offset=offset, size=sym.size,
+                original=target.index, section=section, base=start, extent=source.size)
+            offset += sym.size
+        if offset == source.size:
+            self._bss.update(proof)
+
+    def uninitialised_verified(self, sym, address):
+        proof = self._bss.get((sym.index, address)) if self._use_bss else None
+        if proof is None:
+            return False
+        self.result.setdefault('bss_evidence', []).append(proof)
+        return True
