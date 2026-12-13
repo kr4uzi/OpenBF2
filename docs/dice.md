@@ -245,3 +245,67 @@ difference in object structure and comparison coverage. The selected probe
 identities remain tied. Setting 1 stays measured with 12/12 required and
 5/12 independent functions. A production selection still requires the
 independent game gate to pass.
+
+## Stream compiler profile
+
+The [additional plan](../targets/bf2-linux-ia32/stream-profile.json) is
+**measured** on Linux ia32. Its worker scope is limited to MemStream
+(`33:4677`) and StreamUtil (`33:4509`). Neither has a validated profile.
+The earlier plan and the scores above remain separate.
+
+The [preparation script](../tests/prepare_stream_profile.py) uses the
+[ordered snapshot](abi.md#reproduce-the-comparison), the stream interface
+proposal, the disassembly index and the pinned reference commit.
+It carries all 55 discovery and 12 previously revealed validation identities
+into discovery, then adds `calcSeek` at `33:28427`. The 68 definitions
+span eight units. Both snapshots use the same headers, including the
+hypothesis that `IPersistant` has an implicit nonvirtual destructor.
+
+The four settings cover the baseline, the optimization level control
+and both earlier ties. Selection ranks by exact functions, then distinct
+bytes, then declaration order. Only the selected setting sees the holdout.
+
+| Setting | Change | Anchors / 12 | Exact / 68 | Exact bytes / 9,464 |
+| ---: | --- | ---: | ---: | ---: |
+| 1 | Baseline above | 12 | 52 | 5,160 |
+| 2 | Replace `-O2` with `-O3` | 1 | 7 | 597 |
+| 3 | Add `-fmerge-all-constants` | 12 | 52 | 5,160 |
+| 4 | Add `-ffunction-sections` | 12 | 52 | 5,160 |
+
+Setting 1 reproduces all 1,600 required bytes. Twelve other discovery
+functions differ and four remain unverified. The tie leaves the historical
+command line unresolved.
+
+The independent inputs are the complete, unchanged reference implementations
+of `IObjectTemplate.cpp` (`33:2990`) and `IPlayer.cpp` (`33:2996`). The
+holdout takes every unambiguously attributed strong method in these files.
+Each contributes two constructor variants, three destructor variants and
+`getWeakPtr`. These twelve addresses represent closely related operations.
+Some discovery units already include the interface headers.
+
+Only the four constructors match, covering **84/612 bytes**. All twelve
+would have to match for production. To reproduce the evaluation after
+preparing the ordered inputs, run the following commands.
+
+```sh
+python3 -B tests/prepare_stream_profile.py
+python3 -B -m recon flagsearch targets/bf2-linux-ia32/stream-profile.json --limit 5
+python3 -B tests/stream_weak_review.py
+```
+
+The last command runs a [source review](../tests/stream_weak_review.py)
+on the revealed files under the locked setting. Its two builds preserve
+every dependency except the two implementation files. Clearing the
+target through the owner member and reading the control block from that
+member afterwards matches all six destructor variants. The reference
+post-decrement stays unchanged. With the four constructors this accounts
+for **10/12 functions and 464/612 bytes**.
+
+Initializing the control block before storing it on the owner makes both
+getters 69 bytes. The originals are 74 bytes. The first difference is
+the conditional jump displacement at offset 24. The originals include
+five alignment bytes at offsets 43 through 47 before allocation. This
+also shifts the call relocation and backward jump. Both functions remain
+different. The review stores the source pairs and reports under
+`state/stream-weak-review/`. No review can change the frozen 4/12 result
+or serve as another independent evaluation.

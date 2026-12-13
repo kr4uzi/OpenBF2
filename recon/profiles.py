@@ -46,9 +46,46 @@ def component(config, ref):
     return doc, axes
 
 
-def prepare(config, doc):
+_STREAM_PLAN = 'targets/bf2-linux-ia32/stream-profile.json'
+_STREAM_UNITS = frozenset(('33:4509', '33:4677'))
+# DemoConfig, ConsoleObjects, RotationalBundle, Object and ModuleFile have
+# already served as controls. The four TinyXML records were measured separately.
+_REVEALED = frozenset(('33:1120', '33:3867', '33:1815', '33:3002', '33:5514',
+                       '33:2830', '33:2834', '33:2844', '33:2845'))
+
+
+def _registration(config, doc, first, last, path):
+    """The supplementary study can only narrow the normal measured scope."""
+    registered = build.tree_path(config.root, 'targets/'+first['program']+'/dice.json')
+    original = plan(registered)
+    sibling = config.root/_STREAM_PLAN
+    if doc == original and path != sibling:
+        return None
+    require(first['program'] == 'bf2-linux-ia32' and original and doc != original
+            and (path is None or path == sibling) and sibling.resolve() == sibling
+            and plan(sibling) == doc, 'study differs from the registered target plan')
+    require(doc['anchors'] == original['anchors'] and doc['worker_includes'] == original['worker_includes'],
+            'stream profile changed required anchors or worker includes')
+    expected = {('33:4509', '33:28427')}  # StreamUtil::calcSeek
+    for label in ('discovery', 'holdout'):
+        prior, _ = component(config, original[label])
+        require(all(prior[k] == first[k] for k in ('program', 'program_sha256', 'kit', 'language')),
+                'stream profile changed original target')
+        expected.update((p['unit'], p['symbol']) for p in prior['probes'])
+    require(len(expected) == 68 and len(first['probes']) == len(expected)
+            and {(p['unit'], p['symbol']) for p in first['probes']} == expected
+            and set(first['units']) == {u for u, _ in expected},
+            'stream discovery must retain all prior probes and calcSeek')
+    require(_REVEALED.isdisjoint(last['units']) and first['units'].keys().isdisjoint(last['units'])
+            and {s for _, s in expected}.isdisjoint(p['symbol'] for p in last['probes']),
+            'stream holdout reuses measured evidence')
+    return _STREAM_UNITS
+
+
+def prepare(config, doc, *, path=None):
     first, axes = component(config, doc['discovery'])
     last, reserved = component(config, doc['holdout'])
+    scope = _registration(config, doc, first, last, path)
     require(not reserved and all(first[key] == last[key] for key in
             ('program', 'program_sha256', 'kit', 'language', 'options', 'macros', 'includes')),
             'holdout must use the discovery target and settings without another search')
@@ -62,8 +99,6 @@ def prepare(config, doc):
     search = calibration.prepare(config, first, axes)
     for name in doc['worker_includes']:
         build.tree_path(config.root, name)
-    registered = build.tree_path(config.root, 'targets/'+first['program']+'/dice.json')
-    require(registered.is_file() and plan(registered) == doc, 'study differs from the registered target plan')
     options = {tuple(itertools.chain.from_iterable(choice)) for choice in itertools.product(*axes)}
     require(len(options) == search.total >= 2, 'discovery requires distinct competing settings')
     test = copy(search)
@@ -87,7 +122,7 @@ def prepare(config, doc):
     test.fingerprint = key
     test.folder = config.root/'state/calibration'/key
     return SimpleNamespace(discovery=search, holdout=test, doc=doc, inputs=inputs, pins=pins,
-                           folder=test.folder, key=key)
+                           folder=test.folder, key=key, scope=scope)
 
 
 def ranking(study):
@@ -162,7 +197,7 @@ def flagsearch(config, path, limit):
     require(type(limit) is int and 1 <= limit <= calibration.MAX_EXPERIMENTS, 'explicit positive limit required')
     report = dict(status='blocked', completed=0, experiments={})
     try:
-        study = prepare(config, doc)
+        study = prepare(config, doc, path=path)
         train = study.discovery
         report.update(total=train.total+1, evidence=str(study.folder.relative_to(config.root)),
                       discovery=str(train.folder.relative_to(config.root)))
@@ -203,8 +238,9 @@ def select(config, path, experiment, unit, *, pilot=False):
     doc = plan(path)
     if doc is None:
         return calibration.select(config, path, experiment, unit, pilot=pilot)
-    study = prepare(config, doc)
+    study = prepare(config, doc, path=path)
     train = study.discovery
+    require(study.scope is None or unit in study.scope, 'unit outside stream profile scope')
     require(unit in train.doc['units'] or unit in study.holdout.doc['units'], 'unit outside measured game scope')
     _, selection = ranking(study)
     require(selection and selection['winner'] == experiment, 'expected the selected discovery experiment')
