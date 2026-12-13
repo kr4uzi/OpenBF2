@@ -9,7 +9,7 @@ from match import ELF, compare
 from .config import ReconError
 from .journal import generated
 from . import toolchains as tc
-from . import unitcheck
+from . import unitcheck, buildcheck
 from .util import file_hash
 
 COMPILERS = {'gcc336-i386': 'g++-3.3', 'gcc424-i386': 'g++-4.2'}
@@ -33,6 +33,7 @@ def run(config, name):
     source = config.root/'tests/fixtures/match'
     work_cache = config.root/'cache/work'; work_cache.mkdir(parents=True, exist_ok=True)
     commands, reports, checks, sources = [], {}, [], {}
+    mini_labels = set()
     text = f'# Match check: {name}\n\n'
     text += f'Lock SHA-256: `{file_hash(tc.folder(config, name)/"lock")}`.\n\n'
     text += f'Image: `{tc.image_tag(config, name)}`. Rootfs SHA-256: `{recorded["rootfs"]}`.\n\n'
@@ -87,6 +88,14 @@ def run(config, name):
                     text += unit_report
                 except (ValueError, OSError) as error:
                     checks.append(('unit unusable input: '+str(error).replace('\n', ' '), False))
+                try:
+                    mini_checks, mini_report = buildcheck.run(config, name, COMPILERS[name],
+                                                             tc.read_work_file(directory, 'unit-program0'))
+                    checks.extend(mini_checks)
+                    mini_labels = {label for label, _ in mini_checks}
+                    text += mini_report
+                except (ValueError, OSError, ReconError) as error:
+                    checks.append(('mini target unusable input: '+str(error).replace('\n', ' '), False))
             finally:
                 os.close(directory)
     passed = all(ok for _, ok in checks)
@@ -94,6 +103,8 @@ def run(config, name):
     text += ''.join('- `'+' '.join(c)+'`\n' for c in commands)
     text += '\nJudge command for each object: `match function --program program --object VARIANT.o --all`.\n\n'
     for label, ok in checks:
+        if label in mini_labels:
+            continue
         text += f'- {label}: {"PASS" if ok else "FAIL"}.\n'
     for variant, rows in reports.items():
         text += f'\n## {variant}\n\n'

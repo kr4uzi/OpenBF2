@@ -4,7 +4,7 @@ Lock SHA-256: `7b2d39c0a2694dea592f8c234abcc55c3c54d179ece0e4b89865a7a79e1b8607`
 
 Image: `recon-gcc336-i386:7b2d39c0a269`. Rootfs SHA-256: `0d737996ad1977035e1020e9095b3a4dea158fd959b85808112428da94573bfa`.
 
-Judge SHA-256: `c9c448bbdf10ecc5d5396c4b672a81fb2bb8e2e8b4e1b01a871fd1e622d77257`.
+Judge SHA-256: `28dc7eca827c9826e0d475b4c3c28ce0a56ef261f068f845e220670535be3e6e`.
 
 base.cpp SHA-256: `2dc220d492c23325d21d51ad55bbc256aaff5b3d32c8e87b2dc3845882f657f6`.
 
@@ -235,6 +235,17 @@ Order 1 inline; boundaries open (.text 0x80481dd..0x80481f0: open (program symbo
 - _Z12alpha_beforei: ambiguous, undecided; truth alpha.cpp.
 - _Z11alpha_afteri: ambiguous, undecided; truth alpha.cpp.
 - _ZN11UnitVirtualC1Ev: ambiguous, undecided; truth beta.cpp.
+
+## Mini target
+
+- mini base functions exact, units complete, joint closed: PASS.
+- mini second build cached with identical digests: PASS.
+- mini base ledger check exits 0: PASS.
+- mini changed function near below 100, unit different, other rows unchanged: PASS.
+- mini changed ledger check exits 1 and names unit_one: PASS.
+- mini absent source todo and joint partial naming record: PASS.
+- mini compile error failed, other units cached: PASS.
+- mini header change rebuilds exactly its users: PASS.
 Commands (offline kit container; outputs are never executed):
 
 - `g++-3.3 -O2 -fno-inline -fno-exceptions -fno-rtti -fno-pic -fno-common -c fixture.cpp -o base.o`

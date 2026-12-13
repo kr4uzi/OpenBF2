@@ -5,6 +5,7 @@ import json
 import re
 
 from .elf import Unusable
+from .linker import linker_sections, linker_symbols
 from .contributions import check_contributions
 from .layout import derive, derive_objects
 
@@ -31,7 +32,8 @@ def entry(symbol):
 
 
 class Ownership:
-    def __init__(self, program):
+    def __init__(self, program, *, linker_made=None):
+        excluded = linker_sections(program) if linker_made is None else linker_made
         if program.kind not in (2, 3) or len({s.table for s in program.symtab}) != 1:
             raise Unusable('ownership requires a linked program with one static symbol table')
         self.digest = hashlib.sha256(program.data).hexdigest()
@@ -41,11 +43,11 @@ class Ownership:
         self.weak = {identity(s): entry(s) for s in program.symtab
                      if s.name and s.binding == 2 and s.kind in (1, 2, 6)
                      and 0 < s.section < len(program.sections)
-                     and program.section(s.section).flags & 2}
+                     and program.section(s.section).flags & 2 and s.section not in excluded}
         sections = defaultdict(list)
         for s in program.symtab:
             if (s.name and s.kind in (1, 2) and 0 < s.section < len(program.sections)
-                    and program.section(s.section).flags & 2):
+                    and program.section(s.section).flags & 2 and s.section not in excluded):
                 sections[s.section, s.kind].append(s)
         for (section, kind), symbols in sorted(sections.items()):
             locals_ = defaultdict(list)
@@ -127,16 +129,33 @@ def complete_with_neighbours(report, owner, rows):
                                r.get('input_section') in confirmed for r in failed)
 
 
-def check_boundaries(program, reports, *, all_units=False, objects=None, others=()):
+def check_boundaries(program, reports, *, all_units=False, objects=None, others=(), other_records=None):
     """Validate report provenance and reconcile each touched gap's partition."""
-    evidence = Ownership(program)
+    others = tuple(others)
+    if other_records is None:
+        other_records = [None]*len(others)
+    if len(other_records) != len(others) or any(v is not None and type(v) is not int for v in other_records):
+        raise Unusable('other record selections must correspond to other inputs')
+    made = linker_sections(program, [*(objects or {}).values(), *others])
+    evidence = Ownership(program, linker_made=made)
     report_rows = []
     units, claims, weak = {}, defaultdict(list), defaultdict(list)
     def gap_key(value):
         return json.dumps(value, sort_keys=True)
     gaps = {gap_key(g['id']): g for g in evidence.gaps}
-    if not reports:
-        raise Unusable('boundaries requires unit reports')
+    if not reports and objects is None and not others:
+        raise Unusable('boundaries requires unit reports or explicit objects')
+    if objects is not None:
+        indices = set()
+        for report in reports:
+            if not isinstance(report, dict) or not isinstance(report.get('unit'), dict):
+                raise Unusable('boundary report requires a unit')
+            index = report['unit'].get('index')
+            if type(index) is not int:
+                raise Unusable('boundary unit identity requires integers')
+            indices.add(index)
+        if any(type(k) is not int for k in objects) or set(objects) != indices:
+            raise Unusable('supplied objects must identify exactly the reported units')
     for report in reports:
         if not isinstance(report, dict) or report.get('program_sha256') != evidence.digest:
             raise Unusable('boundary report belongs to another program or has no identity')
@@ -178,7 +197,11 @@ def check_boundaries(program, reports, *, all_units=False, objects=None, others=
                 raise Unusable('kept weak comparison does not describe the program symbol')
             seen_weak.add(sid)
             weak[sid].append(dict(unit=list(key), state=definition['state']))
-        expected = {gap_key(g['id']) for g in evidence.gaps if list(key) in g['units']}
+        # A unit with no input in a linker section does not make claims there.
+        # The recomputed report uses that object's section-name exclusions;
+        # joint coverage still includes sections contributed by other inputs.
+        expected = ({gap_key(c['gap']) for c in report['claims']} if objects is not None else
+                    {gap_key(g['id']) for g in evidence.gaps if list(key) in g['units']})
         seen = set()
         for claim in report.get('claims', []):
             if not isinstance(claim, dict):
@@ -218,10 +241,10 @@ def check_boundaries(program, reports, *, all_units=False, objects=None, others=
     other_definitions = defaultdict(list)
     for n, obj in enumerate(others):
         from .unit import compare_other
-        result, code = compare_other(program, obj)
+        result, code = compare_other(program, obj, file_record=other_records[n])
         key = ('other', n)
         other_reports.append((key, result))
-    contribution_rows = check_contributions(program, list(units.items())+other_reports, all_units=all_units)
+    contribution_rows = check_contributions(program, list(units.items())+other_reports, all_units=all_units, linker_made=made)
     for key, result in other_reports:
         if (complete_with_neighbours(result, key, contribution_rows) and
                 all(r['state'] == 'exact' for r in result['header_copies'])):
@@ -287,7 +310,8 @@ def check_boundaries(program, reports, *, all_units=False, objects=None, others=
             if index != '':
                 owners[(r['symbol_table'], r['symbol_index'])] = (r['symbol_table'], index)
         allocated = [s for s in program.symtab if s.kind in (1, 2, 6)
-                     and 0 < s.section < len(program.sections) and program.section(s.section).flags & 2]
+                     and 0 < s.section < len(program.sections) and program.section(s.section).flags & 2
+                     and s.section not in made]
         required = defaultdict(set)
         defined = set(other_covered)
         for report in units.values():
@@ -314,6 +338,9 @@ def check_boundaries(program, reports, *, all_units=False, objects=None, others=
         report_rows.append(dict(state='open', reason='reports were not checked against objects'))
         code = 2
     return dict(state='open' if code else 'closed', gaps=rows, weak_symbols=weak_rows,
+                linker_made=dict(state='linker-made', count=len(linker_symbols(program, made)),
+                                 names=[public(s.name) for s in linker_symbols(program, made)],
+                                 sections=[public(program.section(i).name) for i in sorted(made)]),
                 contributions=contribution_rows, coverage=coverage_rows, reports=report_rows,
                 other_objects=[dict(object_sha256=r['object_sha256'], state=r['state'],
                                     contributions=r['contributions']) for _, r in other_reports],

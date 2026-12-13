@@ -90,7 +90,7 @@ class JointGateTests(unittest.TestCase):
 
     def test_bss_final_rounding_cannot_hide_labels_or_overlapping_symbols(self):
         from match.contributions import bss_end_padding, gap_symbol
-        for kind in (0, 1, 2, 3, 6):
+        for kind in (0, 1, 2, 3):
             for binding in (0, 1, 2, 10):
                 for address, size in ((0x4005, 0), (0x4003, 3)):
                     p, _, _, section = neighbours(((0, 4, 4), (4, 1, 1)), size=5, tail=3,
@@ -99,7 +99,7 @@ class JointGateTests(unittest.TestCase):
                     p.symtab.append(Symbol('tail_label', address, size, binding, kind, section,
                                            p.symtab[0].table, 100))
                     self.assertFalse(bss_end_padding(p, section, 0x4005))
-                    self.assertEqual(gap_symbol(p, 0x4005, 0x4008).name, 'tail_label')
+                    self.assertEqual(gap_symbol(p, section, 0x4005, 0x4008).name, 'tail_label')
 
     def test_padding_cannot_hide_private_object_or_its_record(self):
         for kind in (1, 8):
@@ -113,7 +113,7 @@ class JointGateTests(unittest.TestCase):
                                 and c['state'] == 'open' for c in r['coverage']), r)
 
     def test_padding_rejects_every_kind_binding_zero_size_and_overlap(self):
-        for kind in (0, 1, 2, 3, 6):
+        for kind in (0, 1, 2, 3):
             for binding in (0, 1, 2, 10):
                 for address, size in ((0x4004, 0), (0x4002, 4)):
                     p, objects, reports, _, section = hidden_fixture(

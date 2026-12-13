@@ -572,3 +572,93 @@ inventory reader's file bounds. Output is charged while encoding CSV, before
 publication through generated-file ownership. These two work-item reports are
 estimates, excluded from version control; comparison ledgers remain versioned.
 No source reconstruction or accepted-text propagation runs in this stage.
+
+
+## Target build descriptions and object cache
+
+```
+./recon.sh describe PROGRAM
+./recon.sh build PROGRAM [--unit TABLE:INDEX]... [--manifest FILE]
+```
+
+`describe` creates or refreshes `targets/PROGRAM/build.json` from the program's
+static file records. Version 1 JSON is sorted and indented; refreshing twice
+produces identical bytes. Existing values and extra fields are preserved,
+including entries absent from the program, so refresh never discards hand work.
+Only current program records are built. Each unit key is `TABLE:INDEX`, the same
+symbol-table and record index used by the symbol stage. Repeated file names keep
+separate entries. No description implies a source reconstruction or a match.
+
+A description has `option_sets`, `defaults` and `units`:
+
+```json
+{
+  "version": 1,
+  "option_sets": {
+    "code": {
+      "kit": "gcc336-i386",
+      "compiler": "g++-3.3",
+      "options": ["-O2", "-fno-pic"],
+      "includes": ["include"]
+    }
+  },
+  "defaults": {"c": "", "c++": "code"},
+  "units": {
+    "9:12": {"name": "example.cpp", "source": "src/example.cpp", "kind": "source"}
+  }
+}
+```
+
+Each unit has its original `name`, a relative tree `source` (empty until source
+exists) and a `kind`. C defaults apply to `.c`; other names use the C++ default.
+`option_set` on a unit overrides the language default. An empty/missing option
+set is unresolved; a unit with source fails with a retained diagnostic until
+configured. Include folders are relative tree paths. Paths must stay within the
+checkout, including symlinks. The checkout is read-only at `/checkout` in the
+kit; compiler outputs go to a fresh writable `/work` directory. Compiler paths
+and options describe the kit, never the host.
+
+A `library` unit is linked as supplied. It uses the selected option set's kit and
+has `input` naming an absolute object/archive path **inside the kit**, and an
+optional `member` for an archive. Object inputs are read with `cat`; archive
+members with `ar p`; the bytes are validated as relocatable inputs and stored
+in the cache. `source` stays empty. A missing library input gives `failed`.
+Archives themselves are not passed to the judge; describe one kept member per
+file record. This build/judge path supports ELF ia-32 and dependency flags from
+the supported C/C++ kits; other compiler dependency formats require a driver.
+
+`build` selects all current records, or just repeated `--unit` keys. It proceeds
+past each unit failure. The default manifest is
+`cache/build/PROGRAM/manifest.json`; `--manifest` chooses another location.
+The deterministic JSON array is ordered by numeric table/index. Each row has
+unit, kind, object path, object SHA-256, status (`built`, `cached`, `failed`,
+`no source`, `library`), option-set name and identity (verified kit image id,
+rootfs hash and full option set). Failed compiler output is retained as
+`compiler.log`; its path and diagnostic are in the manifest. Build exits 1 if
+any selected unit fails, 0 otherwise; unusable descriptions/selections exit 2.
+
+Cache lookup hashes the verified image/rootfs, command and source path, then
+compares the source content and every dependency's content. Compilation uses
+`-MD -MF unit.d -MT unit.o` so dependencies include system headers. Escaped make
+paths and continuations are decoded. Read-only kit dependencies are covered by
+the image/rootfs identity; checkout dependencies are SHA-256 hashed individually.
+Times are not cache inputs. A missing dependency or changed object digest forces
+a rebuild. The small `compile_step` function is the single execution boundary
+and is replaced by fake compiles in tests.
+
+A compiler writes only to a temporary work directory. Completed objects are
+atomically published, then an atomic receipt records source, dependencies and
+object hash. A receipt is invalidated before replacing an existing result.
+Interruption cannot publish a partly written object as complete. A missing or
+corrupt receipt/object is rebuilt on the next invocation. The engine runs one
+build at a time; this cache has no concurrent-run coordination.
+
+The compiler check also uses the four-file fixture as a temporary mini target,
+linked in order 0. It creates a description, builds through this cache and runs
+standalone program measurements. Its compact report checks base exactness and
+closure, cached digests, the ledger gate, a single changed body, absent source,
+compile failure and header dependency invalidation. The gate must return 0 for
+the base and 1 naming the changed function against the base CSV. No fixture or
+original program is executed. Run `./recon.sh matchcheck KIT`; a pass prints
+`KIT: matchcheck PASS`. Tests substitute invented object bytes at the compile
+boundary and do not install or run a compiler.

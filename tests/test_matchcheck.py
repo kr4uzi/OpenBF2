@@ -62,11 +62,13 @@ class MatchcheckTests(RootCase):
         real_read = mc.tc.read_work_file
         def read(*args):
             self.assertFalse(active, 'outputs must be read after container removal')
+            if args[1] == 'unit-program0': return image(2)
             return real_read(*args)
         with patch.object(mc.tc, 'check_install', return_value=([], {}, None, {'rootfs': 'fixture'})), \
              patch.object(mc.tc, 'proof_runner', runner), patch.object(mc.tc, 'image_tag', return_value='fixture'), \
              patch.object(mc.unitcheck, 'build', return_value={}) as unit_build, \
              patch.object(mc.unitcheck, 'inspect', return_value=([('unit fixture', True)], 'Unit fixture report.')) as unit_inspect, \
+             patch.object(mc.buildcheck, 'run', return_value=([('mini fixture', True)], 'Mini fixture report.')), \
              patch.object(mc.tc, 'read_work_file', side_effect=read), contextlib.redirect_stdout(io.StringIO()) as output:
             self.assertEqual(mc.run(config, 'gcc336-i386'), 0)
         self.assertEqual(output.getvalue(), 'gcc336-i386: matchcheck PASS\n')

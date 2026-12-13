@@ -28,6 +28,12 @@ def parser():
     setup_parser.add_argument('--update', action='store_true')
     setup_parser.add_argument('--name')
     setup_parser.add_argument('--resolve', action='store_true')
+    for name in ('describe', 'build'):
+        sub = commands.add_parser(name)
+        sub.add_argument('program')
+        if name == 'build':
+            sub.add_argument('--unit', action='append', default=[])
+            sub.add_argument('--manifest')
     mc = commands.add_parser('matchcheck')
     mc.add_argument('name', choices=['gcc336-i386', 'gcc424-i386'])
     tc = commands.add_parser('toolchain')
@@ -81,6 +87,16 @@ def main(argv=None):
         config = Config(args.root)
         if args.command == 'config':
             print(dumps(config.data), end='')
+        elif args.command in ('describe', 'build'):
+            from . import build
+            with command_signals():
+                result = (build.describe(config, args.program) if args.command == 'describe' else
+                          build.build(config, args.program, units=args.unit, manifest=args.manifest))
+            if args.command == 'build':
+                for row in result['units']:
+                    print(row['unit']+': '+row['status'])
+                return int(any(r['status'] == 'failed' for r in result['units']))
+            print(args.program+': build description written')
         elif args.command == 'setup':
             with command_signals(), run_lock(config.root):
                 if args.only == 'toolchains':

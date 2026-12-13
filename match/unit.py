@@ -7,6 +7,7 @@ import hashlib
 from .elf import Unusable
 from .function import Judge, MAX_DATA_BYTES, MAX_FIELDS
 from .layout import derive, derive_objects
+from .linker import linker_sections
 from .padding import filler_only
 from .ownership import Ownership, identity, public, entry
 
@@ -93,7 +94,7 @@ class Unit:
         self.foreign_objects = set()
         self.used_bytes = self.used_fields = 0
         self.judge = UnitJudge(program, candidate, file_record, symbol_pairs=self.pairs)
-        self.ownership = Ownership(program)
+        self.ownership = Ownership(program, linker_made=linker_sections(program, (candidate,)))
         for e in self.ownership.unplaced:
             self.add('extent', e['name'], 'unverified', 'program global has no certain extent or usable adjoining gap')
         definitions = set()
@@ -354,6 +355,8 @@ class Unit:
             if original is None:
                 continue
             row = self.judge.compare(s.name)
+            row.setdefault('original', dict(table=original.table, index=original.index,
+                                            address=original.value))
             self.charge()
             check = 'startup' if STARTUP.fullmatch(s.name) else 'headers' if s.binding == 2 else 'functions'
             state, reason = row['state'], row.get('reason', '')
@@ -757,13 +760,18 @@ def compare_unit(program, candidate, *, file_record):
     return Unit(program, candidate, file_record).run()
 
 
-def compare_other(program, candidate):
+def compare_other(program, candidate, *, file_record=None):
     """Use the unit comparison machinery for an explicitly supplied foreign input."""
     if candidate.kind != 1:
         raise Unusable('other input requires a relocatable object')
     files = [s.name for s in candidate.symtab if s.kind == 4]
     records = [s for s in program.symtab if s.kind == 4 and s.name in files]
-    if len(records) > 1:
+    if file_record is not None and files:
+        record = program.file_record(file_record)
+        if len(files) != 1 or record.name != files[0]:
+            raise Unusable('other input file record does not match selected program record')
+        records = [record]
+    elif len(records) > 1:
         raise Unusable('other input has no unique program file record')
     judge = Unit(program, candidate, records[0].index if records else None, other=True)
     result, code = judge.run()

@@ -378,7 +378,10 @@ undecided assignments are listed. Missing map/object truth evidence also fails.
 ```
 
 `match.ownership.check_boundaries(program, reports, all_units=False, objects=None, others=())`
-provides the same standalone check. `others` is a sequence of relocatable ELF
+provides the same standalone check. The optional `other_records` sequence supplies
+a program file-record index (or `None` for inference) for each other input; it
+keeps repeated library file names distinct when reading a build manifest.
+`others` is a sequence of relocatable ELF
 objects. For every touched symbol gap, the given units' claims must form
 an ordered, exact partition: no entry claimed twice and no entry left between
 tested neighbours. Duplicate claims and unclaimed entries are listed by name.
@@ -404,10 +407,11 @@ with `_end` at that end, `__bss_start` marking the section start or earlier, and
 no object occupying the tail. The report names this rule. No general output-end
 alignment allowance covers other bytes.
 
-Padding must contain no program symbol of any kind or binding, including an
-unnamed or zero-sized label, and no sized symbol may overlap it. Absolute
-addresses and all recorded symbol addresses/extents are checked directly from
-the program symbol table. A veto produces `open` with section, range and first
+Padding must contain no non-thread-local symbol defined in that output section,
+with any kind or binding, including an unnamed or zero-sized label; no sized
+definition in that section may overlap it. Undefined, absolute, COMMON, TLS and
+other-section symbols do not occupy this section, even when their numeric values
+fall in the gap. Addresses and extents are read from the program symbol table. A veto produces `open` with section, range and first
 symbol name. The same test applies to interior alignment gaps and the `.bss`
 end rule. That rule can exclude tails of four or more bytes, wrong word
 boundaries, missing script markers and any symbol-bearing or symbol-overlapped
@@ -478,3 +482,96 @@ are also unusable. Reports are evidence records, not signed attestations;
 regenerate them when evaluating changed objects. A closed, object-verified
 `--all-units` check, with all unit comparisons complete or specifically confirmed
 by neighbours, is the coverage gate.
+
+
+## Linker-made output
+
+The joint check exempts an allocated output section only when its name and ELF
+section type match this fixed table, read directly from the program:
+
+| Names | Type |
+| --- | --- |
+| `.dynamic` | `SHT_DYNAMIC` (6) |
+| `.got`, `.got.plt`, `.plt`, `.interp` | `SHT_PROGBITS` (1) |
+| `.hash` | `SHT_HASH` (5) |
+| `.gnu.hash` | `0x6ffffff6` |
+| `.dynsym` | `SHT_DYNSYM` (11) |
+| `.dynstr` | `SHT_STRTAB` (3) |
+| `.gnu.version` | `0x6fffffff` |
+| `.gnu.version_d` | `0x6ffffffd` |
+| `.gnu.version_r` | `0x6ffffffe` |
+| `.rel.dyn`, `.rel.plt`, `.rel.bss` | `SHT_REL` (9) |
+| `.rela.dyn`, `.rela.plt`, `.rela.bss` | `SHT_RELA` (4) |
+
+An allocated section of the same name in **any supplied object**, including an
+other input and a zero-sized input section, disables the exemption for that
+output section. A name alone, dynamic linkage alone, or an unexplained span in
+ordinary code/data never grants an exemption. RELA remains outside the ia-32
+reader's supported input formats; its listed types do not enable decoding it.
+
+Symbols defined in exempt sections need no unit report. The joint result's
+`linker_made` object has state `linker-made`, the static-symbol count, names
+(including empty names for unnamed section symbols), and output section names.
+Text output prints `linker-made: COUNT; NAMES`. These sections are excluded as
+whole output sections; their bytes are never accepted as padding inside a unit
+contribution. Their bytes and symbols remain for the program-level test.
+
+## Program measurements and regression gate
+
+```
+./match.sh all --program PROGRAM --manifest MANIFEST.json --ledger ledger.csv --units units.csv --progress progress.md
+./match.sh all --program PROGRAM --manifest MANIFEST.json --ledger ledger.csv --units units.csv --check
+```
+
+This command reads only program, manifest and object bytes, plus existing CSVs
+for `--check`. It imports only the independent judge and the standard library.
+The manifest is version 1 JSON with a `units` array. Each entry identifies `unit`
+as `SYMBOL_TABLE:FILE_RECORD_INDEX`, `kind` (`source` or `library`), `status`
+(`built`, `cached`, `failed`, `no source`, `library`), `object` and `sha256`.
+Objectless entries use empty object/digest strings. Paths in the manifest are
+absolute or relative to its containing folder. An optional `program_sha256`
+must match the input. Unknown/repeated keys and changed object digests are
+unusable. The empty manifest is `{"version":1,"units":[]}`.
+
+Every source object gets a unit comparison. Library objects are compared as
+other inputs. The joint check receives the objects and the derived reports.
+`--all-units` is used only when every allocated-symbol file record has a report
+or compared library definitions. Missing records produce `joint.state=partial`
+and `joint.uncovered` lists keys and names. Missing candidate records next to
+unsettled, unassigned symbols are listed with `basis=unsettled ownership`.
+When all required records are supplied, failed comparisons or missing symbols
+leave the joint state `open`; supplying objects alone cannot close it.
+
+The function CSV has columns `name,file_record,address,unit,size,state,percentage`,
+sorted by name, file-record key and address. Every allocated function symbol is
+a row, including aliases and zero-sized functions. File-record and unit keys
+use the symbol stage's table/index identity; unsettled ownership has an empty
+key until tested definitions establish it. A known emission owner needs its own
+object, including kept weak copies; a foreign header copy cannot fill a missing
+owner in the ledger. No object or no corresponding function gives `todo`; a function
+judge result of `exact` alone gives `exact`; other compared functions are `near`
+with that judge's percentage. Library definitions are `library`. A 100-percent
+unverified function remains `near`. The function judge runs with unit-verified
+data and symbol pairing, as in `match unit`; its result retains the original
+symbol identity. Neither a complete unit nor a closed joint check creates an
+exact function row.
+
+The unit CSV contains `unit,kind,functions_exact,functions_total,code_bytes_exact,
+code_bytes_total,verdict,failing_checks`. Verdicts are `complete`, `different`,
+`unverified`, `failed`, `no source`, `library`; failing checks are a JSON array
+of category/name strings inside the CSV field. Totals sum symbol sizes, including
+aliases, rather than deduplicating byte ranges. Progress reports exact functions,
+exact code bytes, complete units and joint state. Ledgers and unit tables contain
+no timestamps or filesystem paths. Each output is atomically replaced, and
+identical inputs give identical bytes.
+
+`--check` writes nothing, including progress. It requires both existing CSVs,
+recomputes every measurement and refuses any exact row that is not measured exact,
+a higher saved percentage, a complete unit that is not measured complete, or
+higher exact function/byte counts. It prints at most 40 offending row identities
+and the total; exit 1 means overclaims, exit 0 prints `check: 0 overclaims`.
+Missing/malformed inputs, duplicate rows and invalid percentages exit 2.
+Missing measured functions count as `todo` for this gate. Ordinary measurement
+exits 0 after producing its results, even for partial/open programs; unusable
+inputs exit 2. `--json` prints the full measurements, or the bounded gate findings.
+Output destinations must be distinct and cannot overwrite any input.

@@ -10,6 +10,14 @@ from . import ELF, Unusable, compare
 def main(argv=None):
     parser = argparse.ArgumentParser(prog='match')
     commands = parser.add_subparsers(dest='command', required=True)
+    all_parser = commands.add_parser('all')
+    all_parser.add_argument('--program', required=True)
+    all_parser.add_argument('--manifest', required=True)
+    all_parser.add_argument('--ledger')
+    all_parser.add_argument('--units')
+    all_parser.add_argument('--progress')
+    all_parser.add_argument('--check', action='store_true')
+    all_parser.add_argument('--json', action='store_true')
     sub = commands.add_parser('function')
     sub.add_argument('--program', required=True)
     sub.add_argument('--object', required=True)
@@ -36,6 +44,11 @@ def main(argv=None):
     boundaries.add_argument('reports', nargs='+')
     args = parser.parse_args(argv)
     try:
+        if args.command == 'all':
+            if args.check and (not args.ledger or not args.units):
+                raise Unusable('--check requires --ledger and --units')
+            from .all import run
+            return run(args)
         if args.command == 'boundaries':
             reports = []
             total = 0
@@ -63,6 +76,8 @@ def main(argv=None):
                 print('boundaries: '+result['state']+suffix)
                 if not result['objects_checked']:
                     print('Reports were not checked against objects.')
+                made = result['linker_made']
+                print(f"linker-made: {made['count']}; "+', '.join(made['names']))
                 for row in result['gaps']:
                     gap = row['gap']
                     print(f"section {gap['section']} {gap['first']['name']}..{gap['last']['name']}: {row['state']}; "

@@ -133,6 +133,8 @@ class Judge:
             self.candidate_function = candidate
             result['candidate_size'] = candidate.size
             self.function_symbol = original
+            result['original'] = dict(table=original.table, index=original.index,
+                                      address=original.value)
             size = min(original.size, candidate.size)
             old = self.program.bytes(original.section, original.value-self.program.section(original.section).address, original.size)
             new = self.candidate.bytes(candidate.section, candidate.value, candidate.size)

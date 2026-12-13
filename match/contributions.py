@@ -5,20 +5,16 @@ from .elf import Unusable
 from .padding import padding_instruction
 
 
-def gap_symbol(program, start, end):
-    """Symbols of any kind/binding veto padding, including zero-sized labels.
-
-    Do not infer occupancy from a symbol's type, binding or section classification.
-    A recorded address or sized extent in the gap is enough to refuse padding.
-    """
-    return min((s for s in program.symtab if (start <= s.value < end or
-                     s.size and s.value < end and s.value+s.size > start)),
+def gap_symbol(program, section, start, end):
+    """Only non-TLS definitions in this section occupy its padding."""
+    return min((s for s in program.symtab if s.section == section and s.kind != 6 and
+                (start <= s.value < end or s.size and s.value < end and s.value+s.size > start)),
                key=lambda s: (s.value, s.table, s.index), default=None)
 
 
 def linker_padding(program, section, start, end, alignment):
     """Only the later input's alignment can explain an interior linker gap."""
-    if not 0 < end-start < alignment or end % alignment or gap_symbol(program, start, end):
+    if not 0 < end-start < alignment or end % alignment or gap_symbol(program, section, start, end):
         return False
     sec = program.section(section)
     if sec.kind == 8:
@@ -50,10 +46,10 @@ def bss_end_padding(program, section, start):
     if ('_end', end) not in markers or not any(name == '__bss_start' and value <= sec.address
                                              for name, value in markers):
         return False
-    return gap_symbol(program, start, end) is None
+    return gap_symbol(program, section, start, end) is None
 
 
-def check_contributions(program, reports, *, all_units):
+def check_contributions(program, reports, *, all_units, linker_made=()):
     from .ownership import public
     sections = defaultdict(list)
     rows = []
@@ -119,7 +115,7 @@ def check_contributions(program, reports, *, all_units):
                     continue
             sections[pi].append(dict(c, owner=owner))
     for pi, ps in enumerate(program.sections):
-        if not ps.flags & 2 or not ps.size:
+        if not ps.flags & 2 or not ps.size or pi in linker_made:
             continue
         spans = sorted(sections[pi], key=lambda c: (c['start'], c['start']+c['size']))
         for n, c in enumerate(spans):
@@ -163,7 +159,7 @@ def check_contributions(program, reports, *, all_units):
                 row = dict(section=pi, name=ps.name, start=end, end=start,
                                  state='closed' if padding else 'open',
                                  reason='linker alignment padding' if padding else 'uncovered program bytes')
-                symbol = gap_symbol(program, end, start)
+                symbol = gap_symbol(program, pi, end, start)
                 if symbol is not None:
                     row.update(reason='program symbol occupies uncovered range', symbol=public(symbol.name))
                 rows.append(row)
@@ -175,7 +171,7 @@ def check_contributions(program, reports, *, all_units):
                        state='closed' if padding else 'open' if all_units else 'open end')
             if padding:
                 row['reason'] = 'GNU i386 .bss end rounded to four bytes (_end, __bss_start)'
-            symbol = gap_symbol(program, end, ps.address+ps.size)
+            symbol = gap_symbol(program, pi, end, ps.address+ps.size)
             if symbol is not None and ps.name == '.bss' and ps.kind == 8:
                 row.update(state='open', reason='program symbol occupies uncovered range', symbol=public(symbol.name))
             rows.append(row)
