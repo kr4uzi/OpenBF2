@@ -152,12 +152,75 @@ and shutdown of the kit runner.
 | Vote.cpp | 0 | 95,719 |
 | ActionBuffer.cpp | 0 | 62,998 |
 
-**Windows matching remains unmeasured.** The retail `Bf2_w32ded.exe`
-has no COFF symbol table, exported function list or exception directory.
-Its debug directory contains a CodeView reference. No corresponding
-symbol database was available. Source comments and paths cannot establish
-the required function boundaries or relocation targets. The independent
-[matcher](match.md) handles ELF ia32 and lacks a PE/COFF comparison path.
+## Windows retail comparison
+
+The [PE32 function judge](windows-match.md) compared the saved objects
+against 27 [provisional ranges](../targets/bf2-w32ded/three-hints.json)
+in the dedicated server. The ranges use call sites, object offsets,
+control flow and surrounding alignment. The evidence for each range is
+recorded with its proposed decorated name and the original image digest.
+This is a diagnostic selection of class methods. The Linux population
+also counts startup functions, template instances and separate lifetime
+entry points. The denominators differ.
+
+| Class | Methods | Different | Unverified | All bytes agree | Original bytes | Candidate bytes |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Mat3 | 5 | 5 | 0 | 0 | 788 | 825 |
+| Vote | 14 | 9 | 5 | 2 | 858 | 847 |
+| ActionBuffer | 8 | 7 | 1 | 1 | 623 | 623 |
+| **Total** | **27** | **21** | **6** | **3** | **2,269** | **2,295** |
+
+The three full agreements cover just 11 bytes. They are
+`ActionBuffer::size` (4), `Vote::getMajority` (4) and `Vote::update` (3).
+All three were settled in the Linux comparison. Such short bodies
+could be shared by unrelated functions. **No Windows match is verified.**
+
+Three longer methods agree in size and all plain bytes. The 111-byte
+`Vote` constructor has 103 equal plain bytes and two unverified fields.
+One points to a named string constructor in `MSVCP71.dll` at import
+slot RVA `0x383344`. Its decorated name agrees with the object after
+removing the import prefix. The candidate's library binding remains
+unknown. The other points to an unidentified procedure at RVA `0x5add0`.
+`Vote::timeRemaining` and `Vote::voteInProgress` each refer to the same
+unidentified location at RVA `0x43b120`. Their candidate references name
+`g_system`. Across all 27 methods, 33 relocation fields remain unresolved
+and four extend beyond a shorter proposed original. No field earned credit.
+The byte comparison uses corresponding offsets, so a changed instruction
+length can shift the remaining bytes out of alignment.
+
+The retail `Bf2_w32ded.exe` has no COFF symbol table, exported function
+list or exception directory. Its RSDS record identifies a missing PDB
+with GUID `d4576886-9cbf-47c4-8695-742899f7c68a` and age 98.
+The function judge needs matching public and procedure records.
+Production measurement also needs retail unit ownership and a PE unit
+comparison. These observations award no dashboard credit.
+
+### Reproduce the Windows comparison
+
+With the selected 13-file candidate on the kit host, save the three
+objects and the compilation record together. The save step requires an
+unused output directory. Existing complete output can be replayed directly.
+
+```sh
+tree="state/three-units/$study/candidates/$candidate"
+PYTHONPATH=. python3 -B tests/three_windows.py --save "$tree"
+```
+
+Keep `state/win-three/$candidate/` alongside the selected tree in the
+local checkout with the configured retail image. Run the offline
+[comparison](../tests/windows_pilot.py) there.
+
+```sh
+PYTHONPATH=. python3 -B tests/windows_pilot.py "$tree" >state/windows-comparison.json
+```
+
+The replay checks the recorded source hashes, kit inputs, root filesystem
+digest, commands, compiler IDs, object sizes and hashes. The saved image
+ID records the build environment. Replay cannot independently inspect
+that environment. A fresh build of the same sources reproduced all three
+objects apart from their COFF timestamps and yielded identical comparison
+rows. Exit 0 from this script means all diagnostics ran. Inspect the
+individual verdicts in the JSON report.
 
 The Linux rate exceeds 70%. The second part of the pilot threshold needs
 at least 18 of those 35 functions to match on Windows from the same text.
