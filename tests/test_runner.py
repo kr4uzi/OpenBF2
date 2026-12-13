@@ -123,14 +123,27 @@ class RunnerTests(RootCase):
         finally:s.close()
 
     def test_run_lock(self):
-        self.configure(sleep=.6,jobs=1)
-        proc=self.start();self.wait_executions(1)
-        other=self.cli('run','--test-mode')
-        self.assertEqual(other.returncode,2)
-        self.assertIn('another recon run',other.stderr)
-        status=json.loads(self.cli('status',check=True).stdout)
-        self.assertEqual(status['jobs'],[{'kind':'fake','state':'leased','count':1}])
-        proc.communicate(timeout=10)
+        # The fake worker opens its record for writing while it holds the lease.
+        # Give it a reader only after checking the lock and the concurrent status.
+        self.configure(jobs=1)
+        record = self.root/'executions.jsonl'
+        os.mkfifo(record)
+        with contextlib.closing(State(self.root)) as state:
+            proc = self.start()
+            deadline = time.monotonic()+10
+            while not state.db.execute("SELECT 1 FROM jobs WHERE state='leased'").fetchone():
+                if proc.poll() is not None or time.monotonic() > deadline:
+                    self.fail('runner did not lease the fixture job')
+                time.sleep(.02)
+            other = self.cli('run', '--test-mode')
+            self.assertEqual(other.returncode, 2)
+            self.assertIn('another recon run', other.stderr)
+            status = json.loads(self.cli('status', check=True).stdout)
+            self.assertEqual(status['jobs'], [{'kind': 'fake', 'state': 'leased', 'count': 1}])
+            with os.fdopen(os.open(record, os.O_RDONLY | os.O_NONBLOCK)) as reader:
+                out, err = proc.communicate(timeout=10)
+                self.assertEqual(proc.returncode, 0, out+err)
+                self.assertEqual(json.loads(reader.read())['key'], 'job-0')
 
     def test_unimplemented_is_honest(self):
         stages=[Stage('unavailable',lambda c:{},lambda c,s: (_ for _ in ()).throw(ValueError('missing stage')))]
