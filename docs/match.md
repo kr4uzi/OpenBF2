@@ -127,8 +127,32 @@ unverified data are explicit in the data-range list.
 Position-independent kinds `R_386_PLT32`, `R_386_GOT32`, `R_386_GOTOFF` and
 `R_386_GOTPC` yield `unsupported: position-independent` and exit 2 for that
 function. Other unknown kinds, RELA, non-byte mergeable strings, Windows
-objects, and non-ia-32 inputs are unsupported. Unit matching is described below. Program matching is a later level; the
-function command makes no claim about either.
+objects, and non-ia-32 inputs are unsupported. Unit matching is described below.
+Program matching is a later level.
+
+## Calibration and worker comparisons
+
+The [option search](calibration.md) uses the independent function judge
+for Linux ia32 non-PIC executables. The original symbol table and file record
+identify each function. Only the judge's `exact` result for that identity
+counts. The calibration report groups aliases by address and counts the
+union of byte ranges. The [TinyXML study](tinyxml.md) shows how unresolved
+ownership affects the denominator. The symbol-level CSVs from
+`match all` retain their existing totals described below.
+
+The engine compares submissions from both [worker adapters](workers.md) in
+the owning translation unit against the pinned original. It checks the
+selected definition and preserves verified functions, bindings, data and
+layout facts from the baseline. An incomplete unit can gain an exact
+function. A changed target,
+lost fact, unsupported comparison or worker's assertion of success cannot
+establish acceptance. [Header changes](headers.md) require a separate review
+and rebuild. Protocol trials and calibration results never update ledgers.
+
+An [optional build host](remote.md) may compile the object. All byte and
+relocation checks still run locally. The kit's runtime-library proofs and
+Windows COFF reader provide separate evidence about installed pieces. They
+cannot substitute for an independent PIC or PE/COFF function comparison.
 
 # Compiler check
 
@@ -137,7 +161,8 @@ five committed C++98 fixtures in `tests/fixtures/match/`, link the base object
 with the kit's own driver/linker, and apply `match function --all` semantics to
 each object against that base program. All variants compile as `fixture.cpp` so
 their file-private symbols have the same file scope. No resulting program is
-executed.
+executed. These options exercise the fixtures only. They provide no evidence
+for a production profile.
 
 Declared options are `-O2 -fno-inline -fno-exceptions -fno-rtti -fno-pic
 -fno-common`; linking uses `-nostdlib -Wl,-e,match_entry`. Disabling inlining

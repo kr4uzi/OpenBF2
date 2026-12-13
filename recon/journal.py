@@ -13,7 +13,7 @@ from .reference import git
 from .util import atomic_json, atomic_bytes, dumps, file_hash, digest
 
 
-PROTECTED = ('src', 'third_party', 'targets', 'results', 'toolchains')
+PROTECTED = ('src', 'include', 'third_party', 'targets', 'results', 'toolchains')
 
 
 def content(path):
