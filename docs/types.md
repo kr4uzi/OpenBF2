@@ -123,8 +123,8 @@ destructor entry sequences against every table address point. A proposed
 four-byte field requires a consistent initializer and a separate simple
 getter. Destructor reads alone cannot qualify. The report preserves the
 symbol keys and instruction offsets behind each observation. Unrecognized
-sequences appear in `layout.ambiguities`. Camera yielded no supported
-constructor sequence or fields.
+sequences appear in `layout.ambiguities`. Camera has a separate reader
+for base constructor calls, saved receiver pointers and secondary thunks.
 
 For MemStream, both constructor variants and three destructor variants
 store the primary table pointer at +0 and the IAsyncStream pointer at +4.
@@ -203,7 +203,7 @@ The factory still has a binding conflict. Both constructor variants match.
 The destructor variants, `addRef`, `queryInterface`, `read`, `write` and the
 four asynchronous read and write methods still differ. This study uses
 the [measured game settings](dice.md). It creates no production source,
-receipts or ledger entries and cannot authorize [publication](headers.md).
+receipts or production ledger entries and cannot authorize [publication](headers.md).
 
 ## Replace one reviewed call
 
@@ -252,3 +252,121 @@ The four geometry callers above still use opaque pointers. The dedicated
 executable lacks the concrete renderer tables needed to establish the
 receivers and higher slots. Resolving them requires renderer evidence and
 a supported comparison for that target. No game call was changed.
+
+## Persistent type evidence
+
+```sh
+python3 -m recon types audit targets/bf2-linux-ia32/camera-type.json
+python3 -m recon types check targets/bf2-linux-ia32/memstream-refined.json
+python3 -m recon types check targets/bf2-linux-ia32/camera-type.json
+```
+
+An audit measures the plan's original pinned snapshot. A check generates
+a separate proposal and measures both versions. Each command prints a
+`ledger` path and a `ledger_sha256`. The JSON file is named by its content
+digest under `state/types/ledger/`. The record binds the original, study,
+plan, proposal, compiler, settings, judge, dependencies and unit objects.
+Rechecking the same content reuses the file. A changed object produces
+a separate record. A damaged record at the expected digest is rejected.
+
+Read the properties individually. The full header always requires
+[separate review](headers.md).
+
+| Property | Original observation | Candidate corroboration |
+| --- | --- | --- |
+| Inheritance | Direct base, offset and access | Both RTTI records and their names match |
+| Virtual dispatch | Group, slot, symbol, indexed prototype | Table and target match, including binding and any required adjustment thunk |
+| Scalar storage | Read and independent write to the same range | A matching getter and complete constructor or setter from separate symbols |
+| Size | Highest observed byte plus one and any factory request | Generated size check compiled, with conflicts reported separately |
+| Header | Plan and declaration digest | Actual consumers, previously verified facts and blocking results in the comparison |
+
+Member names, return types, access choices and qualifiers reconstructed
+from source hints remain hypotheses. The ledger records the states
+returned by the unit judge alongside those hints. Missing comparisons,
+unresolved references and incompatible bindings stay open. An observed
+slot can have an unsupported target. A blocked check still records the
+properties the judge could assess. Neither command writes `src/` or
+issues a receipt. The [pilot retry](loop.md#retry-a-saved-body-with-a-checked-declaration)
+requires successful validation and checks the ledger against the pinned
+plan and actual build inputs before recompiling the saved body.
+
+### MemStream refinements
+
+The [refined candidate](../targets/bf2-linux-ia32/memstream-refined.json)
+uses a volatile counter with an explicit local decrement and store. This
+is a source hypothesis about access order. It establishes no synchronization
+guarantee. The straightforward volatile predecrement caused an additional
+load and lost the previous `release` match. The separate decrement and
+store preserve that match and recover `addRef`.
+
+The original `queryInterface` compares against six global identifier
+objects. Each must have a unique global four-byte definition in the
+original, with exactly the value in the pinned declarations. The candidate
+uses external declarations for those six identifiers and one return per
+supported interface. The comparison now accepts the function including
+all six relocation targets. Camera, CollisionMeshTemplate and MemStream
+consume the revised identifiers. Only MemStream consumes the revised
+class. The proposal folder includes both header candidates.
+
+The refined study supports **18/26 normal targets**, **15/15 adjustment
+thunks**, **6/6 field ranges** and all 15 table and RTTI checks. All
+46 matching probe identities and 4,665 matching bytes survive across the
+seven units. The two new supported methods are outside those probes.
+
+Remaining differences have distinct causes or constraints.
+
+* Implicit destructors throughout the base chain reproduced the three
+  MemStream destructor variants but lost the existing IBase table order
+  check. Keeping the shared base explicit emits two extra table stores.
+  The complete destructor is 62 bytes against 43 in the original.
+* The factory body matches but its definition is global where the
+  original is weak. Simply marking the unused definition inline removed
+  it from this object and lost a verified body. Resolving ownership needs
+  a real consumer of the factory.
+* The original read and write methods reserve 376 bytes of stack. A
+  diagnostic using a conditional read count and separate growth branches
+  recovered the register and branch choices but reserved only 24 bytes.
+  Both begin methods reserve 360 bytes against 24. Both end methods
+  reserve 328 bytes against zero. The original source construct remains
+  unknown. No artificial storage was added.
+
+### Camera and multiple inheritance
+
+The [Camera plan](../targets/bf2-linux-ia32/camera-type.json) tests one
+change to a partial class. It moves nine weak definitions into the header
+after checking their symbol identities. It leaves the rest of the
+declaration intact. It makes no claim about the total size of Camera.
+
+The linked constructor entry blocks preserve the receiver across a call
+to the RotationalBundle constructor. Both constructors and two destructor
+variants write the four expected address points, giving 16 observations.
+The reader checks the instruction sequence, adjustment, jump destination
+and corresponding primary slot for 38 named thunks. Secondary slots 31
+and 32 at +432 are ordinary entries without this adjustment evidence.
+
+| Check in Camera's own object | Ordered snapshot | Partial proposal |
+| --- | ---: | ---: |
+| Complete Camera table | 1/1 | 1/1 |
+| Supported normal targets | 0/133 | 9/133 |
+| Supported adjustment thunks | 18/38 | 28/38 |
+| Corroborated scalar ranges | 0/5 | 3/5 |
+| Selected Camera probes | 11/16 | 11/16 |
+
+The denominator of 133 includes inherited methods. Many have no body
+in this object. A byte match can also have a binding conflict. The nine
+newly supported bodies had such conflicts. Of the 28 supported thunks,
+ten also have supported normal targets. A matching adjustment cannot
+establish its destination's implementation.
+
+The corroborated ranges are the active byte at +480, trace object ID
+at +596 and camera ID at +672. Each has a separate matched getter and
+setter. The reference count at +436 and view mode at +440 have original
+constructor stores but lack matched constructor evidence. A setter at
++676 lacks an independent reader. The audit keeps it in the ambiguities.
+
+The seven-unit check retained all previous facts and all 46 probe matches.
+It exits 1 with a blocked result. Nine of eleven reachable types lack
+separate RTTI and type-name comparisons. The complete constructor is
+unconfirmed, two observed fields remain open and ten thunks lack support.
+The original observations are useful for reconstruction even though
+the partial header cannot trigger an automatic retry.

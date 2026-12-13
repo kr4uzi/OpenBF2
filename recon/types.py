@@ -4,7 +4,8 @@ import json
 from types import SimpleNamespace
 
 from match import ELF
-from . import build, calibration, profiles, type_allocations, type_header, type_layout, type_signatures
+from . import (build, calibration, profiles, type_allocations, type_camera, type_header,
+               type_layout, type_refinements, type_signatures)
 from .type_evidence import TypeEvidence
 from .util import atomic_bytes, atomic_json, digest
 
@@ -14,7 +15,7 @@ def commands(parser):
     inspect = actions.add_parser('inspect', help='read a named ia32 vtable, prototypes and layout evidence')
     inspect.add_argument('program')
     inspect.add_argument('table')
-    for name in ('propose', 'check'):
+    for name in ('propose', 'check', 'audit'):
         action = actions.add_parser(name)
         action.add_argument('plan')
         if name == 'check':
@@ -25,8 +26,14 @@ def commands(parser):
 def inspect(config, program, name):
     image = ELF.read(config.original(program))
     table = TypeEvidence(image).describe(name)
-    layout = type_layout.infer(image, table)
-    layout['allocations'] = type_allocations.observe(image, table, layout)
+    if name == type_camera.CAMERA:
+        layout = type_camera.observe(config, program, image, table)
+        layout['allocations'] = []
+        layout['minimum_size'] = max([s['subobject_offset']+4 for s in table['groups']]+
+                                     [r['offset']+r['size'] for r in layout['fields']])
+    else:
+        layout = type_layout.infer(image, table)
+        layout['allocations'] = type_allocations.observe(image, table, layout)
     return dict(program=program, original=sha256(image.data).hexdigest(), table=table,
                 signatures=type_signatures.signatures(config, program, image, table),
                 layout=layout)
@@ -46,10 +53,11 @@ def request(config, path):
     return doc
 
 
-def proposal(config, path):
+def snapshot(config, path):
     plan = request(config, path)
-    calibration.fields(plan, 'version snapshot table unit header')
+    calibration.fields(plan, 'version snapshot table unit header', ('refinement',))
     if (type(plan['version']) is not int or plan['version'] != 1
+            or ('refinement' in plan and plan['refinement'] not in ('stream', 'camera'))
             or not all(calibration.text(plan[k]) for k in ('unit', 'table', 'header'))):
         raise ValueError('invalid type plan')
     doc, axes = profiles.component(config, plan['snapshot'])
@@ -71,19 +79,33 @@ def proposal(config, path):
     evidence = inspect(config, doc['program'], plan['table'])
     if evidence['original'] != doc['program_sha256']:
         raise ValueError('original differs from snapshot')
+    return SimpleNamespace(config=config, plan=plan, doc=doc, prefix=prefix, sources=sources, evidence=evidence)
+
+
+def proposal(config, path):
+    item = snapshot(config, path)
+    plan, doc, prefix, sources, evidence = item.plan, item.doc, item.prefix, item.sources, item.evidence
+    header = plan['header']
     source = doc['units'][plan['unit']][len(prefix):]
-    text, body, interface = type_header.generate(sources[header], sources[source], evidence)
+    generate = type_refinements.camera if plan.get('refinement') == 'camera' else type_header.generate
+    text, body, interface = generate(sources[header], sources[source], evidence)
     proposed = {**sources, header: text, source: body}
+    paths = [header, source]
+    if plan.get('refinement') == 'stream':
+        type_refinements.stream(item, proposed, interface)
+        paths.append(type_refinements.IDS)
     record = dict(plan=plan, evidence=evidence, interface=interface,
-                  before={p: doc['pins'][prefix+p] for p in (header, source)},
-                  after={p: sha256(proposed[p].encode()).hexdigest() for p in (header, source)},
+                  before={p: doc['pins'][prefix+p] for p in paths},
+                  after={p: sha256(proposed[p].encode()).hexdigest() for p in paths},
                   status='candidate', scope='isolated', judge=build.judge_hash())
     folder = build.tree_path(config.root, 'state/types/'+digest(record))
     if folder.resolve() != folder:
         raise ValueError('linked type output')
     atomic_json(folder/'proposal.json', record)
-    atomic_bytes(folder/'proposal.h', text.encode())
+    atomic_bytes(folder/'proposal.h', proposed[header].encode())
     atomic_bytes(folder/'definition.cpp', body.encode())
+    if type_refinements.IDS in paths:
+        atomic_bytes(folder/'Ids.h', proposed[type_refinements.IDS].encode())
     return SimpleNamespace(config=config, plan=plan, doc=doc, prefix=prefix, folder=folder,
                            evidence=evidence, interface=interface, sources=sources, proposed=proposed)
 
@@ -91,6 +113,9 @@ def proposal(config, path):
 def run(config, args):
     if args.operation == 'inspect':
         return inspect(config, args.program, args.table)
+    if args.operation == 'audit':
+        from . import type_ledger
+        return type_ledger.audit(snapshot(config, args.plan))
     item = proposal(config, args.plan)
     result = dict(status='candidate', scope='isolated', folder=str(item.folder.relative_to(config.root)),
                   table=item.interface['table'], declarations=len(item.interface['declarations']),

@@ -24,6 +24,7 @@ recursively; machine paths belong only in that ignored file.
 | `build PROGRAM [--unit TABLE:INDEX]...` | Compile selected mapped units with their configured option sets. |
 | `flagsearch PROFILE --limit N` | Measure up to N new [calibration](calibration.md) combinations. [Game studies](dice.md) count the held-out evaluation as one additional measurement. |
 | `types inspect PROGRAM TABLE` | Read a linked ia32 vtable, signatures and [layout evidence](types.md#inspect-one-class). |
+| `types audit PLAN` | Compare the pinned inputs and save a [type ledger](types.md#persistent-type-evidence) even for a partial class. |
 | `types propose PLAN` | Generate an isolated C++98 class and implementation from a pinned study. |
 | `types check PLAN [--site SITE]` | Rebuild all pinned units, compare type and function evidence and optionally test one [named virtual call](types.md#replace-one-reviewed-call). |
 | `worker check [MODEL]` | Resolve local configuration and command availability without sending requests. |

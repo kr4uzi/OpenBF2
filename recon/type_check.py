@@ -99,8 +99,10 @@ def type_checks(evidence, unit):
     for field in layout['fields']:
         reads = [r['symbol'] for r in field['evidence'] if 'getter' in r]
         writes = [r['symbol'] for r in field['evidence'] if r.get('variant') == 'C1']
-        fields[str(field['offset'])] = dict(getters=reads, constructors=writes,
-            corroborated=all(any(supported(unit, s) for s in ids) for ids in (reads, writes)))
+        setters = [r['symbol'] for r in field['evidence'] if 'setter' in r]
+        fields[str(field['offset'])] = dict(getters=reads, constructors=writes, setters=setters,
+            corroborated=any(r != w and supported(unit, r) and supported(unit, w)
+                             for r in reads for w in writes+setters))
     methods = {s['symbol']: dict(name=n, **{k: unit['functions'].get(s['symbol'], {}).get(k)
                                            for k in ('state', 'pending')})
                for n, s in evidence['signatures'].items() if s['symbol']}
@@ -120,6 +122,10 @@ def compare(item, program, before, after):
     old, objects = before
     new, changed = after
     header = '/checkout/'+item.prefix+item.plan['header']
+    headers = {header}
+    if hasattr(item, 'proposed'):
+        headers.update('/checkout/'+item.prefix+path for path, value in item.proposed.items()
+                       if path.endswith(('.h', '.hpp')) and value != item.sources[path])
     reports, checked, failures = {}, {}, []
     if not (item.doc['units'].keys() == objects.keys() == changed.keys()
             == old['builds'].keys() == new['builds'].keys()):
@@ -135,14 +141,21 @@ def compare(item, program, before, after):
         was_used, used = header in a['dependencies'], header in b['dependencies']
         if was_used and not used or unit == item.plan['unit'] and not used:
             failures.append('missing header dependency '+unit)
+        if (headers-{header}) & (a['dependencies'].keys()-b['dependencies'].keys()):
+            failures.append('missing additional header dependency '+unit)
         original = facts(program, objects[unit], unit, item.evidence)
+        if unit == item.plan['unit']:
+            prior = type_checks(item.evidence, original)
         current = original if a['sha256'] == b['sha256'] else facts(program, candidate, unit, item.evidence)
         checked[unit] = current
         losses = assessment.regressions(original, current)
         if losses:
             failures.append('lost unit facts '+unit)
         reports[unit] = dict(before=a['sha256'], after=b['sha256'], consumed=used, previously_used=was_used,
+                             headers=sorted(headers & b['dependencies'].keys()),
                              unit_state=current['unit_state'], lost_facts=losses, facts=digest(current['facts']))
+    if any(not any(h in r['headers'] for r in reports.values()) for h in headers):
+        failures.append('unused proposed header')
     details = type_checks(item.evidence, checked[item.plan['unit']])
     for name in ('open_types', 'unconfirmed_vptr_offsets', 'open_thunks'):
         if details[name]:
@@ -151,16 +164,21 @@ def compare(item, program, before, after):
         failures.append('unconfirmed fields')
     if any(not row['agrees'] for row in details['allocations']):
         failures.append('conflicting allocation size')
-    return dict(units=reports, lost=lost, failures=failures, type_checks=details,
+    return dict(units=reports, lost=lost, failures=failures, type_checks=details, prior_type_checks=prior,
                 before=old['scores']['probes'], after=new['scores']['probes']), checked
+
+
+def baseline(item, search, folder):
+    before = measure(item, search, item.sources, folder)
+    saved = calibration.evidence(search, '1')
+    if saved and (saved['builds'] != before[0]['builds'] or saved['checks'] != before[0]['checks']):
+        raise ValueError('baseline differs from recorded calibration')
+    return before
 
 
 def validate(item, folder):
     search = calibration.prepare(item.config, item.doc, [])
-    before = measure(item, search, item.sources, folder/'before')
-    saved = calibration.evidence(search, '1')
-    if saved and (saved['builds'] != before[0]['builds'] or saved['checks'] != before[0]['checks']):
-        raise ValueError('baseline differs from recorded calibration')
+    before = baseline(item, search, folder/'before')
     after = measure(item, search, item.proposed, folder/'after')
     result, units = compare(item, search.program, before, after)
     result.update(scope='isolated', baseline=search.fingerprint, proposal=item.folder.name)
@@ -217,6 +235,7 @@ def migrate(item, search, after, units, result, folder, site):
 
 
 def run(item, site=None):
+    from . import type_ledger
     if site is not None:
         review_site(item, site)
     folder = item.folder/'checks'/digest(site)
@@ -227,8 +246,11 @@ def run(item, site=None):
     if site is not None and not result['failures']:
         migrate(item, search, after, units, result, folder, site)
     result['status'] = 'blocked' if result['failures'] else 'measured'
+    ledger = type_ledger.persist(item, search, after[0], units, proposal=item.folder.name,
+                                 failures=result['failures'])
+    result.update(ledger)
     atomic_json(folder/'report.json', result)
-    return dict(status=result['status'], report=str((folder/'report.json').relative_to(item.config.root)),
+    return dict(ledger, status=result['status'], report=str((folder/'report.json').relative_to(item.config.root)),
                 failures=result['failures'], units=len(units), probes=result['after'],
                 open_methods=result['type_checks']['open_methods'],
                 consumed=[u for u, row in result['units'].items() if row['consumed']],
