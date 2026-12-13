@@ -52,6 +52,7 @@ def parser():
     study.add_argument('--check-hints', action='store_true', help='compare previous hints only after discovery')
     study.add_argument('--event-holdout', action='store_true', help='evaluate virtual slots on eight unseen classes')
     study.add_argument('--event-review', action='store_true', help='repeat on the same classes after reviewing misses')
+    study.add_argument('--stream-holdout', action='store_true', help='evaluate primary and secondary stream tables')
     from . import seed
     seed.commands(commands.add_parser('seed', help='compare indexed bodies using isolated reference header trials'))
     from . import types
@@ -171,7 +172,10 @@ def main(argv=None):
         elif args.command == 'retail':
             from . import retail
             with command_signals(), run_lock(config.root):
-                if args.event_holdout or args.event_review:
+                if args.stream_holdout:
+                    from . import retail_streams
+                    result = retail_streams.run(config)
+                elif args.event_holdout or args.event_review:
                     from . import retail_holdout
                     result = retail_holdout.run(config, review=args.event_review)
                 else:

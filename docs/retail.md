@@ -142,3 +142,9 @@ withheld event IDs and calls in eight additional classes. Its output
 stays separate from the three-class range file.
 The extended rules are reported separately after reviewing the missed
 registrations and inheritance.
+
+## Stream interfaces
+
+The [stream study](retail-streams.md) tests a class family without
+registration strings. It uses interface IDs and keeps return expressions,
+shared implementations and secondary tables for separate checks.
