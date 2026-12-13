@@ -67,7 +67,7 @@ packets and the match-test hook are outstanding. The folder contains:
 | `packet/FUNCTION/placeholder.md` | Engine: placeholder for the function packet. |
 | `try.sh` | Engine: standalone script that submits a complete candidate, waits, prints the result. |
 | `work/` | Worker: drafts, with the candidate byte bound and the same link, entry and total-folder rules. |
-| `work/tmp/` | Engine-created command `TMPDIR`; exempt from entry-kind, entry-count and per-file bounds, included in the total job byte bound. |
+| `work/tmp/` | Engine-created command `TMPDIR`; exempt from entry-kind and per-file bounds; limited by `run.tmp_entries`, `run.tmp_depth` and total job bytes. |
 | `try/FUNCTION/N/candidate.cpp` | Worker: one candidate per numbered attempt, starting at 1. |
 | `try/FUNCTION/N/result.txt` | Engine: compare-hook verdict and differing lines. |
 | `answer.md` | Worker: best attempt and the percentage returned by comparison; never judged. |
@@ -157,7 +157,13 @@ The command receives `TMPDIR` set to the engine-created `work/tmp/` in its job.
 The engine never opens files there: inspection uses metadata only and includes
 regular-file and special-entry sizes in the total job byte bound. Sockets, FIFOs,
 links, large individual files and many entries there are ordinary temporary use.
-Links are never followed. After the command group has ended, and again before
+Links are never followed. All entries, including empty directories, empty files
+and links, count toward `run.tmp_entries` (default 20,000); their relative depth
+below `work/tmp/` is at most `run.tmp_depth` (default 64, immediate children have
+depth 1). Both values must be positive integers. Exceeding either fails the run,
+including at command exit before cleanup. Traversal and descriptor-based
+postorder removal are iterative, independent of the interpreter recursion limit.
+After the command group has ended, and again before
 the first inspection on resume, the engine removes the entire temporary tree
 using directory descriptors and creates an empty `work/tmp/`. Drafts elsewhere
 in `work/` retain the strict protocol rules.

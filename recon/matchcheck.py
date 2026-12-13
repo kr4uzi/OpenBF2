@@ -12,7 +12,8 @@ from .util import file_hash
 
 COMPILERS = {'gcc336-i386': 'g++-3.3', 'gcc424-i386': 'g++-4.2'}
 OPTIONS = ['-O2', '-fno-inline', '-fno-exceptions', '-fno-rtti', '-fno-pic', '-fno-common']
-EXPECTED = {'base': None, 'constant': 'match_constant', 'callee': 'match_call', 'order': 'match_order'}
+EXPECTED = {'base': None, 'constant': 'match_constant', 'callee': 'match_call', 'order': 'match_order',
+            'neighbour': 'match_private'}
 
 
 def assess(rows, expected):
@@ -29,7 +30,7 @@ def run(config, name):
     _, kit, _, recorded = tc.check_install(config, name)
     source = config.root/'tests/fixtures/match'
     work_cache = config.root/'cache/work'; work_cache.mkdir(parents=True, exist_ok=True)
-    commands, reports, checks = [], {}, []
+    commands, reports, checks, sources = [], {}, [], {}
     text = f'# Function match check: {name}\n\n'
     text += f'Lock SHA-256: `{file_hash(tc.folder(config, name)/"lock")}`.\n\n'
     text += f'Image: `{tc.image_tag(config, name)}`. Rootfs SHA-256: `{recorded["rootfs"]}`.\n\n'
@@ -41,11 +42,13 @@ def run(config, name):
         work = Path(temporary)
         for variant in EXPECTED:
             data = (source/(variant+'.cpp')).read_bytes()
-            (work/(variant+'.cpp')).write_bytes(data)
+            sources[variant] = data
             text += f'{variant}.cpp SHA-256: `{hashlib.sha256(data).hexdigest()}`.\n\n'
         with tc.proof_runner(config, name, kit, work=work, checkout=False) as execute:
             for variant in EXPECTED:
-                argv = [COMPILERS[name], *OPTIONS, '-c', variant+'.cpp', '-o', variant+'.o']
+                # All variants represent the same translation unit/file scope.
+                (work/'fixture.cpp').write_bytes(sources[variant])
+                argv = [COMPILERS[name], *OPTIONS, '-c', 'fixture.cpp', '-o', variant+'.o']
                 commands.append(argv)
                 result = execute(argv, capture=True, merged=True)
                 checks.append((variant+' compile', result.returncode == 0))

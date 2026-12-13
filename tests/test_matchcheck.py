@@ -50,7 +50,9 @@ class MatchcheckTests(RootCase):
             def execute(argv, **kw):
                 commands.append(argv)
                 if '-c' in argv:
-                    variant = Path(argv[argv.index('-c')+1]).stem
+                    variant = Path(argv[argv.index('-o')+1]).stem
+                    self.assertEqual((work/'fixture.cpp').read_bytes(),
+                                     (config.root/'tests/fixtures/match'/f'{variant}.cpp').read_bytes())
                     (work/(variant+'.o')).write_bytes(image(1, variant))
                 else:
                     (work/'program').write_bytes(image(2))
@@ -66,8 +68,8 @@ class MatchcheckTests(RootCase):
              patch.object(mc.tc, 'read_work_file', side_effect=read), contextlib.redirect_stdout(io.StringIO()) as output:
             self.assertEqual(mc.run(config, 'gcc336-i386'), 0)
         self.assertEqual(output.getvalue(), 'gcc336-i386: matchcheck PASS\n')
-        self.assertEqual(len(commands), 5)
-        self.assertTrue(all('-fno-pic' in c for c in commands[:4]))
+        self.assertEqual(len(commands), 6)
+        self.assertTrue(all('-fno-pic' in c for c in commands[:5]))
         self.assertIn('-nostdlib', commands[-1])
         report = (self.root/'toolchains/gcc336-i386/matchcheck.md').read_text()
         self.assertIn('Match check: PASS.', report)
@@ -86,7 +88,7 @@ class MatchcheckTests(RootCase):
              patch.object(mc.tc, 'proof_runner', runner), patch.object(mc.tc, 'image_tag', return_value='fixture'), \
              contextlib.redirect_stdout(io.StringIO()):
             self.assertEqual(mc.run(config, 'gcc336-i386'), 1)
-        self.assertEqual(len(commands), 4)
+        self.assertEqual(len(commands), 5)
         self.assertIn('Match check: FAIL.', (self.root/'toolchains/gcc336-i386/matchcheck.md').read_text())
 
     def test_unsupported_kit_refused_before_runner(self):
@@ -96,7 +98,7 @@ class MatchcheckTests(RootCase):
     def test_committed_variants_change_only_intended_line(self):
         directory = PACKAGE_ROOT/'tests/fixtures/match'
         base = (directory/'base.cpp').read_text().splitlines()
-        for variant in ('constant', 'callee', 'order'):
+        for variant in ('constant', 'callee', 'order', 'neighbour'):
             changed = (directory/(variant+'.cpp')).read_text().splitlines()
             self.assertEqual(len(base), len(changed))
             self.assertEqual(sum(a != b for a, b in zip(base, changed)), 1)

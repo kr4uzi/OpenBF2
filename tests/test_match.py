@@ -10,7 +10,7 @@ import unittest
 
 from match import ELF, Unusable, compare
 from match.__main__ import main
-from match_fixtures import Writer, pair, u32
+from match_fixtures import Writer, pair, u32, identity_pair
 
 
 class MatchTests(unittest.TestCase):
@@ -177,15 +177,15 @@ class MatchTests(unittest.TestCase):
             previous = section
         return p.build(), o.build()
 
-    def test_regular_data_extent_ends_at_next_symbol_or_relocation_target(self):
-        for boundary in ('symbol', 'relocation'):
+    def test_regular_data_extent_ends_at_next_symbol(self):
+        for boundary in ('symbol',):
             with self.subTest(boundary=boundary):
                 p, o = self.data_pair(boundary=boundary)
                 r, code = compare(ELF(p), ELF(o), name='f')
                 self.assertEqual(code, 0)
                 self.assertEqual(r[0]['data_ranges'][0]['size'], 4)
                 self.assertTrue(r[0]['data_ranges'][0]['inferred'])
-        p, o = self.data_pair()
+        p, o = self.data_pair(boundary='relocation')
         r, code = compare(ELF(p), ELF(o), name='f')
         self.assertEqual((code, r[0]['data_ranges'][0]['size']), (1, 8))
 
@@ -214,6 +214,10 @@ class MatchTests(unittest.TestCase):
         section = o.section('.text.other', b'\x40\xc3', flags=6)
         target = o.symbol('', kind=3, binding=0, section=section)
         o.relocation(1, [(1, target, 2)])
+        rows, code = compare(ELF(p.build()), ELF(o.build()), name='f')
+        self.assertEqual((code, rows[0]['state']), (1, 'unverified'))
+        p.symbol('target', 0x2000, 2, section=2)
+        o.symbol('target', 0, 2, section=section)
         self.assertEqual(compare(ELF(p.build()), ELF(o.build()), name='f')[1], 0)
 
     def test_relocation_straddling_function_is_unusable(self):
@@ -309,3 +313,153 @@ class MatchTests(unittest.TestCase):
         r, code = compare(ELF(p), ELF(bytes(b)), name='f')
         self.assertEqual((code, r[0]['data']), (1, 'unverified'))
         self.assertEqual((r[0]['data_ranges'][0]['section'], r[0]['data_ranges'][0]['alignment']), ('COMMON', 4))
+
+
+    def test_anonymous_targets_require_identity(self):
+        for mode in ('object', 'self', 'static_code', 'code', 'jump', 'jump_self'):
+            for wrong in (False, True):
+                with self.subTest(mode=mode, wrong=wrong):
+                    p, o = identity_pair(mode=mode, wrong=wrong)
+                    rows, code = compare(ELF(p), ELF(o), name='f')
+                    if mode in ('code', 'jump'):
+                        self.assertEqual((rows[0]['state'], code), ('unverified', 1))
+                    else:
+                        self.assertEqual((rows[0]['state'], code), ('different', 1) if wrong else ('exact', 0))
+
+    def test_sized_object_extent_ignores_interior_symbols_and_references(self):
+        for changed in (False, True):
+            p, o = Writer(2), Writer(1)
+            p.section('.text', b'\xa1'+u32(0x4000)+b'\xc3', flags=6, address=0x1000)
+            o.section('.text', b'\xa1'+u32(0)+b'\xc3', flags=6)
+            p.symbol('f', 0x1000, 6); o.symbol('f', 0, 6)
+            pd = p.section('.rodata', b'abcd1234' if changed else b'abcdWXYZ', address=0x4000)
+            od = o.section('.rodata', b'abcdWXYZ')
+            p.symbol('table', 0x4000, 8, kind=1, section=pd)
+            o.symbol('table', 0, 8, kind=1, section=od)
+            o.symbol('interior', 4, kind=0, section=od)
+            target = o.symbol('', kind=3, binding=0, section=od)
+            o.relocation(1, [(1, target, 1)])
+            g = o.section('.text.g', b'\xa1'+u32(4)+b'\xc3', flags=6)
+            o.symbol('g', 0, 6, section=g); o.relocation(g, [(1, target, 1)])
+            rows, code = compare(ELF(p.build()), ELF(o.build()), name='f')
+            self.assertEqual(code, 1 if changed else 0)
+            self.assertEqual(rows[0]['data_ranges'][0]['size'], 8)
+
+    def test_one_past_last_object_has_identity(self):
+        for wrong in (False, True):
+            p, o = Writer(2), Writer(1)
+            p.section('.text', b'\xa1'+u32(0x4004 if not wrong else 0x4000)+b'\xc3', flags=6, address=0x1000)
+            o.section('.text', b'\xa1'+u32(4)+b'\xc3', flags=6)
+            p.symbol('f', 0x1000, 6); o.symbol('f', 0, 6)
+            pd = p.section('.data', u32(1), address=0x4000)
+            od = o.section('.data', u32(1))
+            p.symbol('last', 0x4000, 4, kind=1, section=pd)
+            o.symbol('last', 0, 4, kind=1, section=od)
+            target = o.symbol('', kind=3, binding=0, section=od)
+            o.relocation(1, [(1, target, 1)])
+            rows, code = compare(ELF(p.build()), ELF(o.build()), name='f')
+            self.assertEqual((rows[0]['state'], code), ('different', 1) if wrong else ('exact', 0))
+
+    def test_symbol_binding_and_file_scope_must_fit(self):
+        for candidate_binding in (0, 1, 2):
+            for program_binding in (0, 1, 2):
+                for defined in (False, True):
+                    if candidate_binding == 0 and not defined:
+                        continue
+                    with self.subTest(candidate=candidate_binding, program=program_binding, defined=defined):
+                        p, o = Writer(2), Writer(1)
+                        for w in (p, o): w.symbol('unit.cpp', kind=4, binding=0, section=0xfff1)
+                        p.section('.text', b'\xa1'+u32(0x4000)+b'\xc3', flags=6, address=0x1000)
+                        o.section('.text', b'\xa1'+u32(0)+b'\xc3', flags=6)
+                        pd = p.section('.data', u32(1), address=0x4000)
+                        od = o.section('.data', u32(1))
+                        p.symbol('x', 0x4000, 4, kind=1, binding=program_binding, section=pd)
+                        target = o.symbol('x', 0, 4, kind=1, binding=candidate_binding, section=od if defined else 0)
+                        p.symbol('f', 0x1000, 6); o.symbol('f', 0, 6)
+                        o.relocation(1, [(1, target, 1)])
+                        rows, code = compare(ELF(p.build()), ELF(o.build()), name='f')
+                        self.assertEqual(code, 0 if (candidate_binding == 0) == (program_binding == 0) else 1)
+
+    def test_duplicate_function_names_require_unique_candidate_file(self):
+        for repeated_file in (False, True):
+            p, o = Writer(2), Writer(1)
+            p.section('.text', b'\xc3\xc3', flags=6, address=0x1000)
+            o.section('.text', b'\xc3', flags=6)
+            for index, file in enumerate(('a.cpp', 'a.cpp' if repeated_file else 'b.cpp')):
+                p.symbol(file, kind=4, binding=0, section=0xfff1)
+                p.symbol('f', 0x1000+index, 1, binding=0)
+            o.symbol('b.cpp' if not repeated_file else 'a.cpp', kind=4, binding=0, section=0xfff1)
+            o.symbol('f', 0, 1, binding=0)
+            rows, code = compare(ELF(p.build()), ELF(o.build()), name='f')
+            self.assertEqual((rows[0]['state'], code), ('unusable', 2) if repeated_file else ('exact', 0))
+            if repeated_file: self.assertIn('unique candidate file record', rows[0]['reason'])
+
+
+    def test_function_relative_pc32_identity(self):
+        for wrong in (False, True):
+            p, o = identity_pair(mode='self', wrong=wrong, pc32=True)
+            rows, code = compare(ELF(p), ELF(o), name='f')
+            self.assertEqual((rows[0]['state'], code), ('different', 1) if wrong else ('exact', 0))
+
+    def test_unknown_sized_object_extent_is_unusable(self):
+        p, o = identity_pair()
+        image = ELF(o); data = bytearray(o)
+        sym = next(s for s in image.symtab if s.name == 'a')
+        struct.pack_into('<I', data, image.section(sym.table).offset+sym.index*16+8, 0)
+        rows, code = compare(ELF(p), ELF(bytes(data)), name='f')
+        self.assertEqual((rows[0]['state'], code), ('unusable', 2))
+        self.assertIn('sized covering symbol', rows[0]['reason'])
+
+
+    def test_local_symbol_never_borrows_another_file_scope(self):
+        p, o = identity_pair()
+        e = ELF(p); b = bytearray(p)
+        file = next(s for s in e.symtab if s.kind == 4)
+        name_table = e.section(e.section(file.table).link)
+        b[name_table.offset+1:name_table.offset+9] = b'else.cpp'
+        rows, code = compare(ELF(bytes(b)), ELF(o), name='f')
+        self.assertEqual((rows[0]['state'], code), ('unverified', 1))
+
+    def test_plt_binding_must_fit_global_reference(self):
+        p, _ = pair(plt=True)
+        e = ELF(p); b = bytearray(p)
+        dynamic = next(s for s in e.sections if s.name == '.dynsym')
+        b[dynamic.offset+16+12] = 2  # Local function, despite the imported name.
+        with self.assertRaisesRegex(Unusable, 'PLT symbol binding'):
+            ELF(bytes(b))
+
+    def test_anonymous_original_code_is_not_a_constant(self):
+        p, o = self.data_pair(merge=True)
+        e = ELF(p); b = bytearray(p)
+        shoff = struct.unpack_from('<I', p, 32)[0]
+        index = next(i for i, s in enumerate(e.sections) if s.name == '.rodata')
+        struct.pack_into('<I', b, shoff+index*40+8, 6)
+        rows, code = compare(ELF(bytes(b)), ELF(o), name='f')
+        self.assertEqual((rows[0]['state'], code), ('unverified', 1))
+
+    def test_next_function_start_does_not_belong_to_previous_function(self):
+        p, o = Writer(2), Writer(1)
+        p.section('.text', b'\xa1'+u32(0x1006)+b'\xc3'+b'\x90'*4, flags=6, address=0x1000)
+        o.section('.text', b'\xa1'+u32(6)+b'\xc3\x90', flags=6)
+        p.symbol('f', 0x1000, 6); o.symbol('f', 0, 6)
+        p.symbol('next', 0x1008, 1); o.symbol('next', 6, 1)
+        target = o.symbol('', kind=3, binding=0, section=1)
+        o.relocation(1, [(1, target, 1)])
+        rows, code = compare(ELF(p.build()), ELF(o.build()), name='f')
+        self.assertEqual((rows[0]['state'], code), ('different', 1))
+
+
+    def test_one_past_uninitialised_object_stays_unverified(self):
+        for side in ('candidate', 'program'):
+            p, o = Writer(2), Writer(1)
+            p.section('.text', b'\xa1'+u32(0x4004)+b'\xc3', flags=6, address=0x1000)
+            o.section('.text', b'\xa1'+u32(4)+b'\xc3', flags=6)
+            p.symbol('f', 0x1000, 6); o.symbol('f', 0, 6)
+            pd = p.section('.data', u32(1), kind=8 if side == 'program' else 1, address=0x4000)
+            od = o.section('.data', u32(1), kind=8 if side == 'candidate' else 1)
+            p.symbol('last', 0x4000, 4, kind=1, section=pd)
+            o.symbol('last', 0, 4, kind=1, section=od)
+            target = o.symbol('', kind=3, binding=0, section=od)
+            o.relocation(1, [(1, target, 1)])
+            rows, code = compare(ELF(p.build()), ELF(o.build()), name='f')
+            self.assertEqual((rows[0]['state'], code), ('unverified', 1))

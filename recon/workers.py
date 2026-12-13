@@ -614,17 +614,41 @@ class CommandLog:
         self.log.close()
 
 
-def inspect_job(folder, metadata, attempts):
+def job_walk(folder, tmp_entries, tmp_depth):
+    """Iterative traversal: bound temporary names before descending further."""
+    pending = [folder]
+    temporary_count = 0
+    while pending:
+        directory = pending.pop()
+        dirs, files = [], []
+        try:
+            with os.scandir(directory) as scan:
+                for entry in scan:
+                    parts = Path(entry.path).relative_to(folder).parts
+                    if parts[:2] == ('work', 'tmp') and len(parts) > 2:
+                        temporary_count += 1
+                        if temporary_count > tmp_entries:
+                            raise ReconError('worker temporary entry limit exceeded')
+                        if len(parts)-2 > tmp_depth:
+                            raise ReconError('worker temporary depth limit exceeded')
+                    (dirs if entry.is_dir(follow_symlinks=False) else files).append(entry.name)
+                    if len(dirs)+len(files) > MAX_ENTRIES+tmp_entries:
+                        raise ReconError('worker path: entry limit exceeded')
+        except FileNotFoundError:
+            continue
+        except OSError as error:
+            raise ReconError(f'worker path: cannot inspect directory: {error}') from error
+        yield directory, dirs, files
+        pending.extend(Path(directory)/name for name in dirs)
+
+
+def inspect_job(folder, metadata, attempts, *, tmp_entries=20000, tmp_depth=64):
     """Reject unexpected paths before reading any worker-owned bytes."""
     total = entries = 0
     candidates = []
     protected = metadata['protected']
     functions = set(metadata['functions'])
-    def walk_error(error):
-        if isinstance(error, FileNotFoundError):
-            return
-        raise ReconError(f'worker path: cannot inspect directory: {error}') from error
-    for directory, dirs, files in os.walk(folder, followlinks=False, onerror=walk_error):
+    for directory, dirs, files in job_walk(folder, tmp_entries, tmp_depth):
         for name in dirs + files:
             path = Path(directory)/name
             relative = path.relative_to(folder).as_posix()
@@ -819,7 +843,7 @@ def validate_run(config, tier, model, folder):
 
 
 def empty_tmp(folder):
-    # shutil's descriptor-based implementation never follows links during removal.
+    # Descriptor-relative postorder removal, with no Python recursion or link following.
     with job_directory(folder, folder/'work') as directory:
         try:
             info = os.stat('tmp', dir_fd=directory, follow_symlinks=False)
@@ -827,7 +851,26 @@ def empty_tmp(folder):
             info = None
         if info is not None:
             if stat.S_ISDIR(info.st_mode):
-                shutil.rmtree('tmp', dir_fd=directory)
+                root = os.open('tmp', os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=directory)
+                stack = [(root, os.scandir(root), directory, 'tmp')]
+                try:
+                    while stack:
+                        fd, scan, parent, name = stack[-1]
+                        entry = next(scan, None)
+                        if entry is None:
+                            scan.close()
+                            os.close(fd)
+                            stack.pop()
+                            os.rmdir(name, dir_fd=parent)
+                        elif entry.is_dir(follow_symlinks=False):
+                            child = os.open(entry.name, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=fd)
+                            stack.append((child, os.scandir(child), fd, entry.name))
+                        else:
+                            os.unlink(entry.name, dir_fd=fd)
+                finally:
+                    for fd, scan, _, _ in reversed(stack):
+                        scan.close()
+                        os.close(fd)
             else:
                 os.unlink('tmp', dir_fd=directory)
         os.mkdir('tmp', dir_fd=directory)
@@ -859,13 +902,14 @@ def _run_owned(config, tier, model, folder, compare, area):
     folder = job_path(config, folder)
     metadata, argv = validate_run(config, tier, model, folder)
     attempts = metadata['attempts']
+    tmp_limits = {key: config.data['run'][key] for key in ('tmp_entries', 'tmp_depth')}
     # The job copy is an output only, including after a coordinator crash.
     save_job(folder, metadata)
     empty_tmp(folder)
     flush_rows(config, folder, metadata)
     clean_job_temporaries(folder, metadata)
     recover_results(folder, metadata)
-    inspect_job(folder, metadata, attempts)
+    inspect_job(folder, metadata, attempts, **tmp_limits)
     metadata['status'] = 'running'
     record = dict(model=model, started=time.time(), status='running', exit_status=None, seconds=0,
                   limit_message='', log_truncated=False)
@@ -892,10 +936,16 @@ def _run_owned(config, tier, model, folder, compare, area):
             group_ended = True
             # Drain time starts only after the bounded group-membership wait.
             capture.stop.set()
-            empty_tmp(folder)
+            try:
+                inspect_job(folder, metadata, attempts, **tmp_limits)
+            except ReconError as error:
+                failure = failure or error
+                state = 'failed'
+            finally:
+                empty_tmp(folder)
 
     def compare_pass():
-        for function, number, candidate in inspect_job(folder, metadata, attempts):
+        for function, number, candidate in inspect_job(folder, metadata, attempts, **tmp_limits):
             key = f'{function}/{number}'
             info = candidate.stat()
             signature = (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns)
@@ -970,7 +1020,7 @@ def _run_owned(config, tier, model, folder, compare, area):
                     compare_pass()
                     if len(metadata['results']) == before:
                         break
-                inspect_job(folder, metadata, attempts)
+                inspect_job(folder, metadata, attempts, **tmp_limits)
                 # Include final names still paired with a publication temporary.
                 pending = [f'{f}/{n}' for f in metadata['functions'] for n in range(1, attempts+1)
                            if (folder/'try'/f/str(n)/'candidate.cpp').exists() and

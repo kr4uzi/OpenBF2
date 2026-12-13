@@ -166,6 +166,8 @@ class ELF:
                     if (self.sections[s.link].kind != 11 or len(plt) != 1 or
                             rel.kind != 7 or (n+2)*16 > plt[0].size):
                         raise Unusable('ELF: unsupported PLT layout')
+                    if rel.symbol.binding not in (1, 2):
+                        raise Unusable('ELF: PLT symbol binding must be global or weak')
                     self.plt[plt[0].address+(n+1)*16] = rel.symbol.name
         for rels in self.relocations.values():
             rels.sort(key=lambda r: r.offset)
@@ -213,12 +215,23 @@ class ELF:
             raise Unusable('ELF: target address has no unique allocated section')
         return found[0]
 
-    def function(self, name):
+    def function(self, name, *, file=None, binding=None):
         found = self.functions.get(name, [])
         if not found:
             raise Unusable('function missing from .symtab')
+        if binding is not None:
+            found = [s for s in found if (s.binding == 0 if binding == 0 else s.binding in (1, 2))]
+            if not found:
+                raise Unusable('function symbol binding does not fit candidate')
+        if len(found) > 1 or binding == 0 and self.kind != 1:
+            records = [s for s in self.symtab if s.kind == 4 and s.name == file]
+            if not file or len(records) != 1:
+                raise Unusable('function name requires a unique candidate file record in program')
+            found = [s for s in found if s.file == file]
+            if not found:
+                raise Unusable('function missing from candidate file scope')
         if len({(s.section, s.value, s.size) for s in found}) != 1:
-            raise Unusable('function name has multiple addresses or sizes')
+            raise Unusable('function name has multiple addresses or sizes in candidate file scope')
         f = found[0]
         s = self.section(f.section)
         if not f.size:

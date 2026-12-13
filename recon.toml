@@ -154,6 +154,8 @@ file = "zlib122.dll"
 # "stop": end the run at each gate of PLAN.md section 11 and wait for the next start. "continue": run through.
 gates = "stop"
 workers = 4
+tmp_entries = 20000
+tmp_depth = 64
 lease_seconds = 120
 
 # Execution attempts before a failing job is parked.

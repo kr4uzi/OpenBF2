@@ -73,7 +73,8 @@ class Config:
         for key, default in (('commit', ''), ('path', 'ref')):
             expect(ref.setdefault(key, default), str, 'reference.' + key)
         run = self.data.setdefault('run', {})
-        for key, default in (('workers', 4), ('lease_seconds', 120), ('max_attempts', 3)):
+        for key, default in (('workers', 4), ('lease_seconds', 120), ('max_attempts', 3),
+                             ('tmp_entries', 20000), ('tmp_depth', 64)):
             expect(run.setdefault(key, default), int, 'run.' + key)
             if run[key] < 1:
                 raise ReconError(f"run.{key}: must be positive")
@@ -82,7 +83,7 @@ class Config:
             raise ReconError('run.gates: expected stop or continue')
         if 'executor' in run:
             raise ReconError('run.executor: removed; configure models and tiers')
-        if set(run) - {'workers', 'lease_seconds', 'max_attempts', 'gates'}:
+        if set(run) - {'workers', 'lease_seconds', 'max_attempts', 'gates', 'tmp_entries', 'tmp_depth'}:
             raise ReconError('run: unknown key')
         container = self.data.setdefault('container', {})
         expect(container.setdefault('engine', 'podman'), str, 'container.engine')

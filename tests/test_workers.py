@@ -127,11 +127,11 @@ while True: time.sleep(.1)
         folder = w.create_job(c, 'small', ['function'])
         real = w.inspect_job
         count = 0
-        def interrupt(*args):
+        def interrupt(*args, **limits):
             nonlocal count
             count += 1
             if count == 3: raise CommandInterrupted()
-            return real(*args)
+            return real(*args, **limits)
         c.data['models']['first']['argv'] = [sys.executable, '-c', 'import time; time.sleep(10)']
         with patch('recon.workers.inspect_job', side_effect=interrupt), self.assertRaises(CommandInterrupted):
             w.run(c, 'small', 'first', folder)
@@ -544,3 +544,62 @@ while not (p/'result.txt').exists(): time.sleep(.01)
             rows = list(csv.DictReader(stream))
         self.assertEqual(rows[0]['attempts'], '1')
         self.assertEqual(rows[0]['verdict'], '75% different\n')
+
+
+    def test_temporary_entry_and_depth_bounds_include_empty_files_and_links(self):
+        c = self.fixture('pass\n')
+        folder = w.create_job(c, 'small', ['f'])
+        data = self.metadata(folder)
+        tmp = folder/'work/tmp'
+        (tmp/'directory').mkdir()
+        (tmp/'directory/empty').touch()
+        outside = self.root/'outside'; outside.mkdir()
+        (outside/'preserved').write_text('keep')
+        (tmp/'link').symlink_to(outside, target_is_directory=True)
+        self.assertEqual(w.inspect_job(folder, data, 3, tmp_entries=3, tmp_depth=2), [])
+        with self.assertRaisesRegex(ReconError, 'temporary entry limit'):
+            w.inspect_job(folder, data, 3, tmp_entries=2, tmp_depth=2)
+        with self.assertRaisesRegex(ReconError, 'temporary depth limit'):
+            w.inspect_job(folder, data, 3, tmp_entries=3, tmp_depth=1)
+        w.empty_tmp(folder)
+        self.assertEqual(list(tmp.iterdir()), [])
+        self.assertEqual((outside/'preserved').read_text(), 'keep')
+
+    def test_temporary_limits_fail_runs_even_at_immediate_exit_and_empty_tree(self):
+        for pause in ('', 'time.sleep(10)'):
+            for limit, code in (
+                ('tmp_entries', "[Path('work/tmp/'+str(n)).touch() for n in range(3)]"),
+                ('tmp_depth', "Path('work/tmp/a/b/c').mkdir(parents=True)")):
+                with self.subTest(limit=limit, pause=pause):
+                    c = self.fixture(code+'\n'+pause+'\n')
+                    c.data['run'][limit] = 2
+                    folder = w.create_job(c, 'small', ['f'])
+                    try:
+                        result = w.run(c, 'small', 'first', folder)
+                    except ReconError as error:
+                        self.assertIn('temporary', str(error))
+                    else:
+                        self.assertEqual(result['status'], 'failed')
+                        self.assertIn('temporary', result['reason'])
+                    self.assertEqual(self.metadata(folder)['status'], 'failed')
+                    self.assertEqual(list((folder/'work/tmp').iterdir()), [])
+
+    def test_deep_temporary_inspection_and_cleanup_are_iterative(self):
+        c = self.fixture('pass\n')
+        folder = w.create_job(c, 'small', ['f'])
+        path = folder/'work/tmp'
+        for _ in range(110):
+            path /= 'd'
+            path.mkdir()
+        (path/'leaf').touch()
+        old_limit = sys.getrecursionlimit()
+        try:
+            sys.setrecursionlimit(80)
+            with self.assertRaisesRegex(ReconError, 'temporary depth limit'):
+                w.inspect_job(folder, self.metadata(folder), 3)
+            # Python 3.11's rmtree recurses; simulate its failure on newer runtimes.
+            with patch.object(w.shutil, 'rmtree', side_effect=RecursionError('recursive cleanup')):
+                w.empty_tmp(folder)
+        finally:
+            sys.setrecursionlimit(old_limit)
+        self.assertEqual(list((folder/'work/tmp').iterdir()), [])

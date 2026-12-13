@@ -17,7 +17,7 @@ Undefined functions are references, not requested comparisons. Padding between
 functions is ignored.
 
 Exit status is 0 if every requested function is `exact`, 1 if any function is
-`different`, and 2 if an input or requested function is `unusable` or
+`different` or `unverified`, and 2 if an input or requested function is `unusable` or
 `unsupported`. An empty selection is unusable. A malformed file produces a
 one-line error on stderr without a traceback. Per-function refusals are rows,
 so other requested functions can still be reported. JSON is an array of the
@@ -28,46 +28,71 @@ Parsing is bounded to 256 MiB per file, 65,536 sections, one million symbols
 and one million relocations. Names are at most 65,536 bytes with a 16 MiB
 aggregate name pool. Every table, field and compared range is checked before use.
 
-A function needs a nonzero symbol size and a file-backed code section. A name
-at multiple section/address/size tuples is unusable; aliases at the same range
-are allowed. No function extent is inferred. Sizes must agree and every byte
+A function needs a nonzero symbol size and a file-backed code section. Repeated
+function names are selected using the candidate's `STT_FILE` record
+against the program's file records. The program must contain that file record
+exactly once, and the selected scope must have one section/address/size tuple.
+Missing scope, repeated file names and remaining ambiguity are `unusable` with
+a reason; no entry is silently chosen. Distinct symbol aliases are allowed. No
+function extent is inferred. Sizes must agree and every byte
 outside a relocation field must agree. Supported fields are four-byte
 `R_386_32` and `R_386_PC32` REL relocations; partial or overlapping fields are
 unusable. Arithmetic is modulo 2^32. The original field plus its place for
 PC32 gives S+A; subtracting the candidate addend gives the named symbol address.
 A changed callee therefore fails even when all plain instruction bytes agree.
 
-Named function and object targets must have the same symbol name in the
-program. Duplicate local names require one unique file record for the function
-under test and one address for the target in that scope. A global function
-without a file scope cannot silently borrow the last file record. Ambiguity is
-`unresolved` in the field and prevents function exactness. Undefined symbols
-can resolve to the program's PLT: `.rel.plt` and `.dynsym` name classic SysV i386
-16-byte PLT slots (after the resolver slot). Other PLT layouts are refused.
+Named function and object targets must have the same symbol name and compatible
+binding in the program. Undefined or global/weak candidate symbols resolve only
+to global or weak program symbols. A defined local candidate symbol resolves
+only to a local program symbol in its own file scope, with a unique file record
+in each input. A global function cannot supply file ownership for a local
+reference. Missing or ambiguous scope prevents exactness even when a name has
+only one address. Undefined global/weak symbols can resolve to the program's
+PLT: `.rel.plt` and `.dynsym` name classic SysV i386 16-byte PLT slots (after the
+resolver slot). Other PLT layouts are refused.
 
-Anonymous section targets compare content:
+Section-symbol targets establish identity before comparing content:
 
-- Mergeable strings with entry size 1 compare through the first terminating NUL.
-- Other mergeable constants compare exactly one aligned entry.
-- Other sections compare from the target to the next symbol, next relocation
-  target in that section, or section end. The report marks this extent as
-  `inferred`; it is a conservative range, not proof of an entire data object.
-- Relocations in those ranges follow the same target rules recursively. Cycles
-  and depth beyond eight are unresolved. The comparison is bounded to 10,000
-  fields and 16 MiB of referenced data per function.
+- A target inside the function under test must be at the original function's
+  address plus the same offset. This includes its own address and case labels.
+- A covering candidate symbol is resolved by name and binding in its file scope.
+  The original target must equal the resolved symbol address plus the candidate
+  offset into that symbol. Equal bytes at another address cannot replace this
+  check. A pointer one past the last sized object is checked by that same identity
+  and offset, including when it equals the end of the section.
+- An anonymous code target without either identity is `unverified`, even if bytes
+  at another address agree. Code is never identified by content.
+- Only uncovered non-code targets are identified by content. Mergeable byte
+  strings compare through the terminating NUL; other mergeable constants compare
+  one aligned entity. A covering sized data symbol fixes the range end regardless
+  of interior symbols or references from any other function. Otherwise the next
+  symbol boundary or section end bounds the remaining anonymous data, marked
+  `inferred`. Relocation targets never shorten a range. An unsized covering object
+  or inconsistent covering extents cannot establish the end and are `unusable`.
+- Every relocated field in a data range follows these rules recursively; bytes
+  between fields compare as bytes. Jump tables therefore check label identity,
+  not the first instruction byte at each destination. Cycles and depth beyond
+  eight remain `unverified`. Work is bounded to 10,000 fields and 16 MiB of
+  referenced data per function; exceeding a work bound is `unusable`.
 
 For anonymous PC32 operands, both targets are normalized by four bytes to the
-end of the field before content comparison (the ia-32 relative operand bias).
-This preserves REL addends while allowing section-relative calls and jump-table
-entries to be compared without instruction decoding.
+end of the field before applying these rules (the ia-32 relative operand bias).
+This preserves negative REL addends without instruction decoding.
 
-Uninitialised sections and COMMON symbols provide only a candidate symbol/range size and alignment.
-Any such reference carries `data: unverified`; the function is `different` even
-if its code and named targets agree. **It cannot become function-exact until
-`match unit` exists.** A percentage of 100 alone is never an exact verdict.
-Named initialized data references prove the symbol target, not the contents of
-that named object. Anonymous content checks do not establish whole-unit data
-layout, order or ownership.
+Uninitialised sections and COMMON symbols provide only a candidate symbol/range
+size and alignment. Any such reference carries `data: unverified` and cannot be
+function-exact until `match unit` exists. A percentage of 100 alone is never an
+exact verdict. Named initialized data references prove the symbol target, not
+the object's contents. Section-relative data additionally checks the referenced
+range. Anonymous content checks do not establish whole-unit layout, order or
+ownership.
+
+`unverified` means that no concrete difference was found but some target or data
+could not be established: missing/ambiguous local scope, anonymous code identity,
+cyclic or overly deep data references, and uninitialised/COMMON data remain in
+this category. Such fields are reported as `unresolved`. A proven byte or target
+difference still yields `different` when another field is unresolved. Ambiguous
+function selection and unknown object extents are `unusable`, never `exact`.
 
 The percentage is
 `100 * (equal plain bytes + 4 * equal relocation fields) / max(original size, candidate size)`.
@@ -87,9 +112,11 @@ later levels; this command makes no claim about either.
 # Compiler check
 
 `recon matchcheck gcc336-i386` and `recon matchcheck gcc424-i386` compile the
-four committed C++98 fixtures in `tests/fixtures/match/`, link the base object
+five committed C++98 fixtures in `tests/fixtures/match/`, link the base object
 with the kit's own driver/linker, and apply `match function --all` semantics to
-each object against that base program. No resulting program is executed.
+each object against that base program. All variants compile as `fixture.cpp` so
+their file-private symbols have the same file scope. No resulting program is
+executed.
 
 Declared options are `-O2 -fno-inline -fno-exceptions -fno-rtti -fno-pic
 -fno-common`; linking uses `-nostdlib -Wl,-e,match_entry`. Disabling inlining
@@ -98,11 +125,14 @@ callees from changing their callers by inlining. The initialized static local
 avoids an uninitialised-data reference. Volatile stores make exchanged
 statements observable. The fixture needs no standard library or startup code.
 The sources cover calls, virtual dispatch, strings, floating-point constants,
-switch tables, a static local and an inline helper used twice.
+switch tables, a static local and an inline helper used twice. Two equal-content
+file-private tables are retained using volatile accesses; a separate function
+references interior elements, exercising range boundaries independently of
+relocations from other functions.
 
 A pass requires every base function exact and exactly `match_constant`,
-`match_call`, or `match_order` different in its respective variant, with all
-other functions exact and the same function-name set. Compiler/link failures,
+`match_call`, `match_order`, or `match_private` different in its respective
+variant, with all other functions exact and the same function-name set. Compiler/link failures,
 unusable inputs, missing differences and unexpected differences fail the check.
 `toolchains/KIT/matchcheck.md` records input hashes, image/rootfs identity,
 commands, per-function verdicts and the final result without host paths.

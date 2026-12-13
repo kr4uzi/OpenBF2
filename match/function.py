@@ -22,20 +22,16 @@ class Judge:
             raise Unusable('requires a linked ELF program and a relocatable ELF object')
         if not program.symtab or not candidate.symtab:
             raise Unusable('requires .symtab in both inputs')
-        self.targets = {}
-        for section, rels in candidate.relocations.items():
-            for r in rels:
-                if r.kind not in (1, 2) or not 0 < r.symbol.section < len(candidate.sections):
-                    continue
-                # Relocation targets delimit anonymous data even in another section.
-                a = int.from_bytes(candidate.bytes(section, r.offset, 4), 'little', signed=True)
-                offset = r.symbol.value+a+(4 if r.kind == 2 else 0)
-                self.targets.setdefault(r.symbol.section, set()).add(offset)
-        self.boundaries = {}
+        # Relocation targets are references, never object boundaries.
+        boundaries = {}
         for sym in candidate.symtab:
-            self.targets.setdefault(sym.section, set()).add(sym.value)
-        self.boundaries = {section: sorted(values) for section, values in self.targets.items()}
+            if sym.kind in (0, 1, 2) and sym.section and (sym.name or sym.size):
+                boundaries.setdefault(sym.section, set()).add(sym.value)
+                if sym.size:
+                    boundaries[sym.section].add(sym.value+sym.size)
+        self.boundaries = {section: sorted(values) for section, values in boundaries.items()}
         self.file_records = Counter(s.name for s in program.symtab if s.kind == 4)
+        self.candidate_files = Counter(s.name for s in candidate.symtab if s.kind == 4)
         self.by_name = {}
         for s in program.symtab:
             if s.name and s.section:
@@ -51,20 +47,28 @@ class Judge:
         names = sorted(self.by_address.get(address, []))
         return '|'.join(names) if names else f'0x{address:08x}'
 
-    def named(self, sym, function):
+    def named(self, sym):
+        if not sym.name:
+            return None
         matches = self.by_name.get(sym.name, [])
+        if sym.binding == 0 and sym.section:
+            file = sym.file
+            if not file or self.file_records[file] != 1 or self.candidate_files[file] != 1:
+                return None
+            matches = [s for s in matches if s.binding == 0 and s.file == file]
+        else:
+            matches = [s for s in matches if s.binding in (1, 2)]
         addresses = {s.value for s in matches}
-        if len(addresses) <= 1:
-            return addresses
-        # Only a unique FILE record of the function under test can disambiguate locals.
-        files = {s.file for s in self.program.functions.get(function.name, []) if s.file}
-        if len(files) != 1:
-            return None
-        file = next(iter(files))
-        if self.file_records[file] != 1:
-            return None
-        scoped = {s.value for s in matches if s.file == file and s.binding == 0}
-        return scoped if len(scoped) == 1 else None
+        return addresses if len(addresses) <= 1 else None
+
+    def covering(self, section, offset):
+        symbols = [s for s in self.candidate.symtab if s.section == section and
+                   s.kind in (0, 1, 2) and (s.name or s.size)]
+        covered = [s for s in symbols if s.value <= offset < s.value+s.size or
+                   s.value == offset and not s.size]
+        # A final one-past pointer still identifies its object. Prefer an object
+        # actually containing the target when another starts at this address.
+        return covered or [s for s in symbols if s.size and s.value+s.size == offset]
 
     def compare(self, name):
         result = dict(name=name, state='unusable', original_size=None, candidate_size=None,
@@ -73,9 +77,14 @@ class Judge:
         self.result = result
         self.data_bytes = self.fields = 0
         try:
-            original = self.program.function(name)
-            result['original_size'] = original.size
             candidate = self.candidate.function(name)
+            files = [s.name for s in self.candidate.symtab if s.kind == 4]
+            self.candidate_file = candidate.file or (files[0] if len(files) == 1 else '')
+            if candidate.binding == 0 and self.candidate_files[self.candidate_file] != 1:
+                raise Unusable('local function requires a unique candidate file record')
+            original = self.program.function(name, file=self.candidate_file, binding=candidate.binding)
+            result['original_size'] = original.size
+            self.candidate_function = candidate
             result['candidate_size'] = candidate.size
             self.function_symbol = original
             size = min(original.size, candidate.size)
@@ -125,6 +134,9 @@ class Judge:
             result['percentage'] = round(100*(equal_plain+4*equal_fields)/max(len(old), len(new)), 6)
             result['state'] = 'exact' if (len(old) == len(new) and not differences and
                 not result['differing_relocations'] and result['data'] != 'unverified') else 'different'
+            if result['state'] != 'exact' and not differences and len(old) == len(new) and not any(
+                    f['state'] == 'different' for f in result['differing_relocations']):
+                result['state'] = 'unverified'
             if result['data'] == 'unverified':
                 result['reason'] = 'uninitialised data: unverified until match unit exists'
         except Unsupported as error:
@@ -159,12 +171,13 @@ class Judge:
         row = dict(kind=KINDS[rel.kind], candidate_target=sym.name or self.candidate.section(sym.section).name,
                    original_target=self.original_label((target-a) & 0xffffffff), state='different')
         if sym.kind != 3 and sym.name:
-            addresses = self.named(sym, self.function_symbol)
+            addresses = self.named(sym)
             if addresses is None:
                 row.update(state='unresolved', reason='duplicate local name without a unique file record')
                 return row
             address = (target-a) & 0xffffffff
-            equal = address in addresses or self.program.plt.get(address) == sym.name
+            equal = address in addresses or (sym.binding in (1, 2) and
+                self.program.plt.get(address) == sym.name)
             row['state'] = 'equal' if equal else 'different'
             original_bss = any(s.value == address and 0 < s.section < len(self.program.sections) and
                 self.program.section(s.section).kind == 8 for s in self.by_name.get(sym.name, []))
@@ -195,6 +208,12 @@ class Judge:
         s = c.section(section)
         if not 0 <= offset < s.size:
             raise Unusable('anonymous data target outside section')
+        covering = self.covering(section, offset)
+        if covering:
+            ends = {sym.value+sym.size for sym in covering if sym.size}
+            if len(ends) != 1 or any(not sym.size for sym in covering):
+                raise Unusable('anonymous data extent has no unique sized covering symbol')
+            return next(iter(ends))-offset, False
         if s.flags & 16:
             if s.flags & 32:
                 if s.entry != 1:
@@ -218,8 +237,35 @@ class Judge:
         key = (section, offset)
         if key in trail:
             return 'unresolved', 'cyclic data relocation'
-        size, inferred = self.extent(section, offset)
         s = self.candidate.section(section)
+        function = self.candidate_function
+        if section == function.section and function.value <= offset < function.value+function.size:
+            expected = self.function_symbol.value+offset-function.value
+            return ('equal', '') if address == expected else ('different', 'function-relative target differs')
+        covering = self.covering(section, offset)
+        if covering:
+            for sym in covering:
+                addresses = self.named(sym)
+                if addresses is None:
+                    return 'unresolved', 'covered target has no unique file-scoped symbol'
+                expected_base = (address-(offset-sym.value)) & 0xffffffff
+                if expected_base not in addresses:
+                    return 'different', 'covered target symbol or offset differs'
+            original_bss = any(ps.value == ((address-offset+sym.value) & 0xffffffff) and
+                0 < ps.section < len(self.program.sections) and self.program.section(ps.section).kind == 8
+                for sym in covering for ps in self.by_name.get(sym.name, []))
+            if s.kind == 8 or original_bss:
+                self.result['data'] = 'unverified'
+                self.result['data_ranges'].append(dict(section=s.name, offset=offset,
+                    size=0 if offset == s.size else s.size-offset, alignment=s.alignment, uninitialised=True))
+                return 'unresolved', 'uninitialised data: unverified until match unit exists'
+            if all(sym.size and offset == sym.value+sym.size for sym in covering):
+                return 'equal', ''
+            if s.flags & 4:
+                return 'equal', ''
+        elif s.flags & 4:
+            return 'unresolved', 'anonymous code target has no established identity'
+        size, inferred = self.extent(section, offset)
         range_record = dict(section=s.name, offset=offset, size=size,
             alignment=s.alignment, inferred=inferred, uninitialised=s.kind == 8, relocation_fields=[])
         self.result['data_ranges'].append(range_record)
@@ -236,6 +282,8 @@ class Judge:
                 self.result['data'] = 'unverified'
                 range_record['original_uninitialised'] = True
                 return 'unresolved', 'uninitialised data: unverified until match unit exists'
+            if self.program.section(oi).flags & 4:
+                return 'unresolved', 'anonymous original code target has no established identity'
             old = self.program.bytes(oi, oo, size)
         except Unusable:
             return 'different', 'original data range outside file-backed section'

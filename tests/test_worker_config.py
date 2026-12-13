@@ -175,3 +175,16 @@ efforts=["light"]
             self.assertIn('project_root_markers=["TASK.md"]', argv)
             self.assertEqual(argv[argv.index('-m')+1], values['model'])
             self.assertEqual(argv[argv.index('-c')+1], 'model_reasoning_effort='+values['effort'])
+
+
+    def test_temporary_limits_default_validate_and_allow_configuration(self):
+        c = self.fixture()
+        self.assertEqual((c.data['run']['tmp_entries'], c.data['run']['tmp_depth']), (20000, 64))
+        for key in ('tmp_entries', 'tmp_depth'):
+            for invalid in (0, -1, True, 1.5, '64'):
+                c.data['run'][key] = invalid
+                with self.subTest(key=key, invalid=invalid), self.assertRaisesRegex(ReconError, 'run.'+key):
+                    c.validate()
+            c.data['run'][key] = 3
+        c.validate()
+        self.assertEqual((c.data['run']['tmp_entries'], c.data['run']['tmp_depth']), (3, 3))

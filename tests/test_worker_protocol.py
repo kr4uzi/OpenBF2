@@ -127,12 +127,12 @@ subprocess.run(['./try.sh', 'f', 'try/f/1/candidate.cpp'], check=True)
         folder = w.create_job(c, 'small', ['f'])
         inspect = w.inspect_job
         count = 0
-        def polling(*args):
+        def polling(*args, **limits):
             nonlocal count
             count += 1
             if count == 2: self.candidate(folder, data=b'half')
             if count == 3: (folder/'try/f/1/candidate.cpp').write_bytes(b'complete')
-            return inspect(*args)
+            return inspect(*args, **limits)
         calls = []
         with patch.object(w, 'inspect_job', side_effect=polling):
             w.run(c, 'small', 'first', folder, lambda f,p: calls.append(p.read_bytes()) or 'verdict')
@@ -230,10 +230,7 @@ subprocess.run(['./try.sh', 'f', 'try/f/1/candidate.cpp'], check=True)
     def test_walk_errors_refuse_inspection(self):
         c = self.fixture('pass\n')
         folder = w.create_job(c, 'small', ['f'])
-        def walk(*args, **kwargs):
-            if kwargs.get('onerror'): kwargs['onerror'](PermissionError('unreadable'))
-            return iter(())
-        with patch.object(w.os, 'walk', side_effect=walk), self.assertRaisesRegex(ReconError, 'cannot inspect directory'):
+        with patch.object(w.os, 'scandir', side_effect=PermissionError('unreadable')), self.assertRaisesRegex(ReconError, 'cannot inspect directory'):
             w.inspect_job(folder, self.metadata(folder), 3)
 
     def test_killed_publication_temporaries_are_removed_before_inspect(self):
@@ -837,10 +834,10 @@ Path(os.environ['TMPDIR'], 'draft').write_bytes(b'x'*65536)
         os.link(candidate, candidate.with_name('.candidate-'+'f'*32))
         # Publish the pair only after startup's recovery cleanup.
         inspect = w.inspect_job
-        def inspection(*args):
+        def inspection(*args, **limits):
             pair = candidate.with_name('.candidate-'+'f'*32)
             if not pair.exists(): os.link(candidate, pair)
-            return inspect(*args)
+            return inspect(*args, **limits)
         with patch.object(w, 'inspect_job', side_effect=inspection):
             result = w.run(c, 'small', 'first', folder)
         self.assertEqual(result['status'], 'failed')

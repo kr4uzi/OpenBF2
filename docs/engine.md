@@ -352,7 +352,10 @@ read back. Jobs without an external manifest are refused. Validate run selection
 before enqueueing: a wrong tier or model must leave no versioned definition.
 Copy-write failures are one-line notes in the run record and do not mask other
 errors or block resume. Commands receive a bounded job-local `work/tmp/` as
-`TMPDIR`. Comparison snapshots live in private mode-0700 directories under
+`TMPDIR`. `run.tmp_entries` defaults to 20,000 and `run.tmp_depth` to 64;
+exceeding either limit fails the run like the job byte limit. Inspection and
+descriptor-based cleanup are iterative and do not depend on Python's recursion
+limit. Comparison snapshots live in private mode-0700 directories under
 `state/compare/`, are reread along with the submission after the hook, and are
 removed after use or on resume. No changed snapshot can acquire a saved verdict.
 Submission uses a hard link that refuses an existing number and retries the next;
@@ -431,7 +434,7 @@ The reader's separate decoded-name pool also counts UTF-8 bytes.
 
 `matchcheck` requires an already prepared, pinned kit and an available container
 engine. It performs no downloads or setup. In an offline container it compiles
-`tests/fixtures/match/{base,constant,callee,order}.cpp` with the declared options
+`tests/fixtures/match/{base,constant,callee,order,neighbour}.cpp` with the declared options
 in [match.md](match.md), links only the base with that kit's linker, and never
 executes the outputs. After container removal it reads those outputs and calls
 the independent `match function --all` judge. The base must be entirely exact;
@@ -448,7 +451,10 @@ For `.text` only, all file-private functions are anchors in address order.
 A non-local function between neighbouring anchors of the same record is
 `anchored`. Between neighbouring anchors of different records, a `bounded` split occurs only
 at its single weak-to-nonweak transition, with consecutive file records in the
-same order and no conflicting data order evidence for that pair. With
+same order and no conflicting data order evidence for that pair. This assumes
+weak functions in a unit are header copies placed after that unit's own
+functions. A function declared weak by hand within a unit's own code would be
+misassigned by this boundary rule. With
 multiple transitions, no transition, mixed weak/nonweak aliases, reversed records or intervening anchorless
 records, the gap remains ambiguous. All intervening records are listed as
 candidate units. Before the first anchor and after the last, candidates include

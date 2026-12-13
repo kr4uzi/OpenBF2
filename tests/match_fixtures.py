@@ -1,4 +1,5 @@
 """Tiny ELF32 writer. No host compiler or executable input is needed."""
+import copy
 import struct
 
 
@@ -28,6 +29,9 @@ class Writer:
             kind=9, flags=0, link=table, info=section, align=4, entry=8)
 
     def build(self):
+        return copy.deepcopy(self)._build()
+
+    def _build(self):
         names = bytearray(b'\0')
         syms = bytearray()
         for name, value, size, binding, kind, section in self.symbols:
@@ -82,10 +86,11 @@ def pair(*, immediate=7, callee='callee', text=b'hello\0', section_name='.text',
             p.symbol('dup', 0x1100, 4, binding=0, section=pt)
         p.symbol('b.cpp', kind=4, binding=0, section=0xfff1)
         p.symbol('dup', 0x1110, 4, binding=0, section=pt)
-        call = o.symbol('dup', section=0)
+        o.symbol('a.cpp', kind=4, binding=0, section=0xfff1)
+        call = o.symbol('dup', binding=0, kind=1, section=ot)
     else:
         call = o.symbol('external' if plt else callee, section=0)
-    o.symbol('f', 0, len(new), section=ot)
+    o.symbol('f', 0, len(new), binding=0 if duplicate == 'resolved' else 1, section=ot)
     if bss:
         od = o.section('.bss', kind=8, size=8, align=4)
         pd = p.section('.bss', kind=8, size=8, align=4, address=0x4000)
@@ -113,4 +118,48 @@ def pair(*, immediate=7, callee='callee', text=b'hello\0', section_name='.text',
         o.section('.group', u32(1)+u32(ot), kind=17, flags=0, link=0, info=2, entry=4)
         # build adds symtab near the end, before shstrtab.
         o.sections[-1]['link'] = len(o.sections)+1
+    return p.build(), o.build()
+
+
+def identity_pair(*, mode='object', wrong=False, pc32=False):
+    """Equal-content neighbours must still have distinct target identities."""
+    p, o = Writer(2), Writer(1)
+    file = 'unit.cpp'
+    for w in (p, o):
+        w.symbol(file, kind=4, binding=0, section=0xfff1)
+    code = mode in ('self', 'code', 'static_code', 'jump', 'jump_self')
+    target_offset = 6 if code and mode != 'static_code' else 0
+    address = (0x1000 if mode in ('self', 'jump_self') else 0x2000 if code else 0x4000)+target_offset
+    delta = 8 if mode == 'static_code' else 1 if code else 4
+    old_address = address+(delta if wrong else 0)
+    old = b'\xa1'+u32(old_address-0x1001-4 if pc32 else old_address)+b'\xc3'
+    new = b'\xa1'+u32(target_offset-4 if pc32 else target_offset)+b'\xc3'
+    if mode in ('self', 'jump_self'):
+        old += b'\x90'*4
+        new += b'\x90'*3
+    pt = p.section('.text', old, flags=6, address=0x1000)
+    ot = o.section('.text', new, flags=6)
+    if mode in ('self', 'jump_self'):
+        pd, od = pt, ot
+    elif code:
+        pd = p.section('.text.labels', b'\x90'*16, flags=6, address=0x2000)
+        od = o.section('.text.labels', b'\x90'*15, flags=6)
+    else:
+        pd = p.section('.data', u32(1)*2, address=0x4000, align=4)
+        od = o.section('.data', u32(1)*2, align=4)
+    if mode in ('object', 'static_code'):
+        for w, section, base in ((p, pd, 0x2000 if code else 0x4000), (o, od, 0)):
+            w.symbol('a', base, 8 if code else 4, binding=0, kind=2 if code else 1, section=section)
+            w.symbol('b', base+8 if code else base+4, 7 if code else 4, binding=0, kind=2 if code else 1, section=section)
+    target = o.symbol('', kind=3, binding=0, section=od)
+    if mode in ('jump', 'jump_self'):
+        table = o.section('.rodata', u32(target_offset), align=4)
+        p.section('.rodata', u32(old_address), address=0x4000, align=4)
+        o.relocation(table, [(0, target, 1)])
+        target = o.symbol('', kind=3, binding=0, section=table)
+        o.sections[ot]['data'] = b'\xa1'+u32(0)+b'\xc3'+(b'\x90'*3 if mode == 'jump_self' else b'')
+        p.sections[pt]['data'] = b'\xa1'+u32(0x4000)+b'\xc3'+(b'\x90'*4 if mode == 'jump_self' else b'')
+    p.symbol('f', 0x1000, 9 if mode in ('self', 'jump_self') else 6, section=pt)
+    o.symbol('f', 0, len(new), section=ot)
+    o.relocation(ot, [(1, target, 2 if pc32 else 1)])
     return p.build(), o.build()

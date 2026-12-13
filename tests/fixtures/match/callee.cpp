@@ -1,7 +1,11 @@
 // C++98 fixture: compile and link only; the resulting program is never executed.
 class Interface { public: virtual int value(int) = 0; };
 inline int increment(int x) { return x + 3; }
+static volatile int private_table[2] = { 7, 11 };
+static volatile int private_neighbour[2] = { 7, 11 };
 extern "C" {
+int match_private(int x) { return private_table[x & 1]; }
+int match_neighbour_touch() { return private_neighbour[1] + private_table[1]; }
 int match_callee_a(int x) { return x + 1; }
 int match_callee_b(int x) { return x - 1; }
 int match_call(int x) { return match_callee_b(x); }
