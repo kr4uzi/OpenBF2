@@ -1,17 +1,16 @@
-"""Read-only summaries of isolated, content-addressed experiments.
+"""Offline summaries of a program's registered compiler calibration.
 
-The stored validation gate describes that compiler study alone. Production
-selection still needs the independent replay in profiles.select. Type gates
-count participant ledgers with no header failures, never complete classes.
+The recorded gate describes the compiler study alone. Production selection
+still requires independent replay in profiles.select.
 """
 import itertools
+import json
 import math
-from pathlib import Path
 import re
 from types import SimpleNamespace
 
 from match import ELF
-from . import build, calibration, profiles, type_batch, type_check, type_family, types
+from . import build, calibration, profiles, type_check
 from .config import ReconError
 from .util import digest, file_hash
 
@@ -31,12 +30,12 @@ def _path(config, name):
     return path
 
 
-def _read(config, path, pin=None):
+def _read(config, path, pin):
     path = _path(config, path)
     _check(path.is_file() and path.stat().st_size <= 32 << 20)
-    if pin is not None:
-        _check(file_hash(path) == pin)
-    return types.request(config, path)
+    doc = json.loads(path.read_bytes())
+    _check(isinstance(doc, dict) and digest(doc) == pin and file_hash(path) == pin)
+    return doc
 
 
 def _verify(config, program, inputs, manifest):
@@ -109,7 +108,11 @@ def _compiler(config, program):
         folder = path.parent
         if not _HASH.fullmatch(folder.name):
             continue
-        saved = _read(config, folder/'inputs.json', folder.name)
+        try:
+            saved = _read(config, folder/'inputs.json', folder.name)
+        except _INVALID:
+            # A broken receipt for another program cannot invalidate this plan.
+            continue
         if saved.get('plan') == plan and saved.get('policy_sha256') == file_hash(profiles.__file__):
             candidates.append((folder, saved))
     if not candidates:
@@ -154,115 +157,11 @@ def _compiler(config, program):
                 evidence_sha256=digest([folder.name, result]))
 
 
-def _measurement(config, path):
-    saved = _read(config, path)
-    inputs, result = saved['inputs'], saved['result']
-    _check(saved['fingerprint'] == digest([digest(inputs), result]))
-    return inputs, result
-
-
-def _participant(config, record, folder, owner, program, baseline, proposal, after):
-    ledger = _read(config, record['ledger'], record['ledger_sha256'])
-    props = ledger['properties']
-    _check(ledger['scope'] == 'isolated' and ledger['owner'] == owner == record['owner']
-           and ledger['program'] == program and ledger['judge'] == build.judge_hash()
-           and ledger['baseline'] == baseline and ledger['proposal'] == proposal
-           and props['table_supported'] is record['table_supported']
-           and ledger['header']['failures'] == record['failures']
-           and ledger['objects'].keys() == after['builds'].keys())
-    for unit, obj in ledger['objects'].items():
-        _check(obj['sha256'] == after['builds'][unit]['sha256']
-               and obj['dependencies'] == digest(after['builds'][unit]['dependencies']))
-    probe = record['layout']['probe']
-    location = folder/'bases'/ledger['plan']['table'] if 'unit' in record else folder.parent/'layout'
-    _check(probe == _read(config, location/'probe.json') and probe['owner'] == owner
-           and probe['status'] == 'diagnostic' and probe['fingerprint'] == baseline
-           and file_hash(_path(config, location/'probe.o')) == probe['object_sha256']
-           and type(probe['size']) is int and probe['size'] > 0)
-    return dict(owner=owner, layout_bytes=probe['size'])
-
-
-def _study(config, program, path):
-    path = _path(config, path)
-    _check(path.name == 'report.json' and path.parent.parent == config.root/'state/types/batches'
-           and _HASH.fullmatch(path.parent.name))
-    report = _read(config, path)
-    inputs, summary = report['inputs'], report['summary']
-    relative = 'state/types/batches/'+digest(inputs)+'/report.json'
-    _check(path == config.root/relative and summary['report'] == relative and file_hash(path) == digest(report)
-           and summary['scope'] == 'isolated' and summary['measured'] == 1
-           and summary['pending'] == summary['blocked'] == 0)
-    plan = _read(config, 'targets/'+program+'/camera-parents.json')
-    _check(inputs['plan'] == plan)
-    type_batch.validate(plan, config.data['reference']['commit'], 1)
-    modules = Path(__file__).parent
-    code = [*modules.glob('type*.py'), modules/'source.py', modules/'comparison.py', modules/'assessment.py']
-    _check(inputs['code'] == {p.name: file_hash(p) for p in code})
-    target, = plan['targets']
-    variant, = target['variants']
-    _check(all(re.fullmatch(r'[a-zA-Z_]\w*(?:::[a-zA-Z_]\w*)*', row['class'], re.ASCII)
-               for row in [target, *target['bases']]))
-    trial, = report['trials']
-    folder = _path(config, trial['path'])
-    _check(folder.parent.parent == path.parent and folder.name == variant and _HASH.fullmatch(folder.parent.name))
-    row = type_batch.load(config, folder)
-    owner = target['class']
-    _check(trial == dict(row, path=folder.relative_to(config.root).as_posix(), owner=owner, variant=variant)
-           and row['status'] == 'measured')
-    source = _read(config, folder.parent/'source.json', folder.parent.name)
-    proposal = _read(config, folder/'proposal.json')
-    _check(row['proposal'] == digest([path.parent.name, source, proposal['edits'], proposal['changes']]))
-    manifest, prefix, _ = types.inputs(config, plan['snapshot'])
-    before, _ = _measurement(config, path.parent/'before/measurement.json')
-    _verify(config, program, before, manifest)
-    _check(digest(before) == inputs['baseline'])
-    changed, after = _measurement(config, folder/'after/measurement.json')
-    pins = manifest['pins'].copy()
-    for name, edit in proposal['changes'].items():
-        pin = file_hash(_path(config, folder/'candidate'/name))
-        _check(edit == dict(before=pins[prefix+name], after=pin))
-        pins[prefix+name] = pin
-    _check(changed == dict(before, manifest=dict(manifest, pins=pins))
-           and row['after'] == after['scores']['probes'] and after['builds'].keys() == manifest['units'].keys()
-           and row['units'] == len(manifest['units']))
-    probes = _scores(changed['corpus']['probes'], after['checks'], row['after'])
-    family = row['family']
-    records = [trial, *family['bases']]
-    classes = [_participant(config, record, folder, member['class'], program, inputs['baseline'],
-                            row['proposal'], after)
-               for member, record in zip([target, *target['bases']], records, strict=True)]
-    comparison = _read(config, folder/'comparison.json')
-    checks = comparison['type_checks']
-    tally = type_family.tally(checks, family['bases'], row['table_supported'])
-    _check(family == dict(tally, bases=family['bases']))
-    counts = dict(owner=owner, variant=variant, methods=tally['methods'], thunks=tally['thunks'],
-                  supported_methods=tally['methods']-len(tally['open_methods']),
-                  supported_thunks=tally['thunks']-len(tally['open_thunks']))
-    _check(summary['families'] == [counts] and _HASH.fullmatch(inputs['catalog']))
-    index = _read(config, 'state/types/catalog/'+inputs['catalog']+'/index.json', inputs['catalog'])
-    _check(index['program'] == program and index['original'] == manifest['program_sha256']
-           and index['revision'] == plan['revision'])
-    catalog = dict(headers=len(index['graph']['edges']), named_tables=len(index['tables']),
-                   unique_pairs=sum('header' in t for t in index['tables'].values()))
-    return dict(counts, units=len(after['builds']), classes=classes, layout_bytes=classes[0]['layout_bytes'],
-                tables=len(records), supported_tables=sum(r['table_supported'] for r in records),
-                type_gates_passed=sum(not r['failures'] for r in records),
-                fields=len(checks['fields']), supported_fields=sum(f['corroborated'] for f in checks['fields'].values()),
-                probes=probes, catalog=catalog, report_sha256=digest(report))
-
-
-def collect(config, program, report_path=None):
-    """Allow only the registered studies. Never read results from mock runs or invoke a compiler."""
+def collect(config, program):
+    """Return verified calibration counts for one program, or None if unavailable."""
     try:
         _check(re.fullmatch('[A-Za-z0-9_.-]+', program) and program in config.data['programs']
                and not config.data.get('testing', {}).get('enabled'))
-        study = _study(config, program, report_path) if report_path else None
+        return _compiler(config, program)
     except _INVALID:
-        if report_path:
-            raise ValueError('unverified isolated study') from None
-        return dict(scope='isolated', study=None, compiler=None)
-    try:
-        compiler = _compiler(config, program)
-    except _INVALID:
-        compiler = None
-    return dict(scope='isolated', study=study, compiler=compiler)
+        return None

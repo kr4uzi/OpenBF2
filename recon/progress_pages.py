@@ -21,9 +21,6 @@ def overview(row, record, total):
               f'[Executable map]({detail}#executable-map) · [Measurement rules](docs/progress.md)']
     if record['match']['input'] == 'no-source':
         result.extend(['', 'This baseline has no production objects. Only the independent matcher can credit exact bytes.'])
-    if any(record['studies'][k] for k in ('study', 'compiler')):
-        result.extend(['', f'[![Isolated type and compiler measurements](docs/progress/{link(program, "study")})]'
-                       f'({detail}#experimental-results)'])
     result.extend(['', '<details>', '<summary>History and executable map</summary>', '',
                    f'![Daily exact byte coverage](docs/progress/{link(program, "history")})', '',
                    f'![Symbol density and coverage in address order](docs/progress/{link(program, "map")})', '',
@@ -56,27 +53,6 @@ def index(inventory, records, images):
     return '\n'.join(lines)+'\n'
 
 
-def experiments(data):
-    study, compiler = data['study'], data['compiler']
-    out = []
-    if study:
-        catalog = study['catalog']
-        names = ', '.join(f"`{c['owner'].split('::')[-1]}` ({c['layout_bytes']:,} bytes)"
-                          for c in study['classes'])
-        out += [f"**{study['units']} translation units** in the [isolated parent study](../types.md#following-camera-dispatch-into-base-classes). "
-                f"The compiler measured {names}. The field bar covers independently observed ranges in the child. "
-                "A matching table or adjustment thunk cannot prove the method it calls.", '',
-                f"Of {catalog['named_tables']:,} supported named tables, {catalog['unique_pairs']:,} had a unique declaration "
-                f"in the {catalog['headers']:,}-file reference inventory. Class checks count ledgers with no recorded header failures. "
-                "Every class here remains outside production.", '']
-    if compiler:
-        status = 'passed' if compiler['production_validated'] else 'has yet to pass'
-        out += [f"**Compiler profile** · [Discovery](../dice.md#measurements) considered {compiler['settings']} settings. "
-                f"Only setting {compiler['experiment']} went to the independent holdout. It {status} validation. "
-                "The required probes belong to the discovery set. Overlapping study counts cannot be added together.", '']
-    return out
-
-
 def measured(row, record, pages):
     program = row['program']
     m = record['match']
@@ -102,11 +78,14 @@ def measured(row, record, pages):
             'Blue intensity shows the density of symbol starts on a logarithmic scale. '
             'The strip at the bottom of each cell shows its share of exact, inexact and verified library bytes.',
             '', '## History', '', f'![Daily exact byte coverage]({link(program, "history")})', '']
-    study = svg.study(record)
-    if study:
-        pages[link(program, 'study')] = study
-        out += ['## Experimental results', '', f'![Isolated type and compiler measurements]({link(program, "study")})',
-                '', *experiments(record['studies'])]
+    compiler = record['compiler']
+    if compiler:
+        pages[link(program, 'compiler')] = svg.calibration(compiler)
+        status = 'passed' if compiler['production_validated'] else 'has yet to pass'
+        out += ['## Compiler calibration', '', f'![Compiler probe results]({link(program, "compiler")})', '',
+                f"[Discovery](../dice.md#measurements) considered {compiler['settings']} settings. "
+                f"Only setting {compiler['experiment']} went to the independent holdout. It {status} validation. "
+                "The required probes belong to the discovery set. These results are excluded from production coverage.", '']
     return out
 
 

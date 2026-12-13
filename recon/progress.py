@@ -15,7 +15,6 @@ START, END = '<!-- progress:start -->', '<!-- progress:end -->'
 def commands(parser):
     parser.add_argument('--measure', metavar='PROGRAM', help='refresh one production measurement from local inputs')
     parser.add_argument('--manifest', metavar='FILE', help='production build manifest for --measure')
-    parser.add_argument('--study', metavar='REPORT', help='attach a verified isolated batch report to --measure')
     parser.add_argument('--image', nargs=2, metavar=('PROGRAM', 'FILE'), help='compare raw bytes of a rebuilt linked file')
     parser.add_argument('--check', action='store_true', help='compare generated files without writing them')
 
@@ -38,41 +37,20 @@ def counters(group, keys):
     require(all(map(number, group.values())))
 
 
-def check_studies(data):
-    fields(data, 'scope compiler study')
-    require(data['scope'] == 'isolated')
-
-    def scores(row):
+def check_compiler(compiler):
+    if compiler is None:
+        return
+    fields(compiler, 'experiment settings discovery required holdout status production_validated evidence_sha256')
+    require(re.fullmatch('[0-9a-f]{64}', compiler['evidence_sha256']) and
+            number(compiler['settings']) and re.fullmatch('[0-9]+', compiler['experiment']))
+    for key in ('discovery', 'required', 'holdout'):
+        row = compiler[key]
         counters(row, 'symbols exact code_bytes exact_bytes')
         require(row['exact'] <= row['symbols'] and row['exact_bytes'] <= row['code_bytes'])
-
-    study, compiler = data['study'], data['compiler']
-    if study is not None:
-        fields(study, 'owner variant units classes layout_bytes catalog tables supported_tables type_gates_passed '
-                      'methods supported_methods thunks supported_thunks fields supported_fields probes report_sha256')
-        require(re.fullmatch('[0-9a-f]{64}', study['report_sha256']) and
-                re.fullmatch('[a-z-]+', study['variant']))
-        for key in ('methods', 'thunks', 'tables', 'fields'):
-            require(number(study[key]) and number(study['supported_'+key]) and study['supported_'+key] <= study[key])
-        require(number(study['type_gates_passed']) and study['type_gates_passed'] <= study['tables']
-                and number(study['units']) and len(study['classes']) == study['tables'] > 0)
-        for row in study['classes']:
-            fields(row, 'owner layout_bytes')
-            require(re.fullmatch(r'\w+(?:::\w+)*', row['owner']) and number(row['layout_bytes']))
-        require(study['classes'][0] == dict(owner=study['owner'], layout_bytes=study['layout_bytes']))
-        counters(study['catalog'], 'headers named_tables unique_pairs')
-        require(study['catalog']['unique_pairs'] <= study['catalog']['named_tables'])
-        scores(study['probes'])
-    if compiler is not None:
-        fields(compiler, 'experiment settings discovery required holdout status production_validated evidence_sha256')
-        require(re.fullmatch('[0-9a-f]{64}', compiler['evidence_sha256']) and
-                number(compiler['settings']) and re.fullmatch('[0-9]+', compiler['experiment']))
-        for key in ('discovery', 'required', 'holdout'):
-            scores(compiler[key])
-        require(compiler['status'] in ('validated', 'measured') and number(compiler['production_validated'])
-                and compiler['production_validated'] == int(compiler['status'] == 'validated'))
-        if compiler['production_validated']:
-            require(all(compiler[k]['exact'] == compiler[k]['symbols'] > 0 for k in ('required', 'holdout')))
+    require(compiler['status'] in ('validated', 'measured') and number(compiler['production_validated'])
+            and compiler['production_validated'] == int(compiler['status'] == 'validated'))
+    if compiler['production_validated']:
+        require(all(compiler[k]['exact'] == compiler[k]['symbols'] > 0 for k in ('required', 'holdout')))
 
 
 def point(record):
@@ -82,7 +60,7 @@ def point(record):
 
 
 def validate(row, record):
-    fields(record, 'day judge match studies history')
+    fields(record, 'day judge match compiler history')
     m = record['match']
     fields(m, 'program_sha256 authority input heatmap functions units bytes joint vtables')
     require(m['program_sha256'] == row['sha256'] and not row['blocker'],
@@ -109,7 +87,7 @@ def validate(row, record):
         require(sum(bin_.values())-bin_['symbols'] == 2*bin_['total'])
     for key, amount in dict(m['bytes'], symbols=m['functions']['total']).items():
         require(sum(cell[key] for cell in m['heatmap']) == amount)
-    check_studies(record['studies'])
+    check_compiler(record['compiler'])
     prior = ''
     for sample in record['history']:
         fields(sample, 'day exact functions units')
@@ -120,19 +98,18 @@ def validate(row, record):
     require(record['history'] and record['history'][-1] == point(record))
 
 
-def refresh(config, row, previous, manifest, study, today):
+def refresh(config, row, previous, manifest, today):
     from . import build, progress_match, progress_studies
 
     if row['blocker']:
         raise ValueError(row['program']+' '+row['blocker'])
     m = progress_match.measure(config, row['program'], manifest)
-    studies = progress_studies.collect(config, row['program'], study)
+    compiler = progress_studies.collect(config, row['program'])
     retained = []
-    for key in ('study', 'compiler'):
-        if previous and studies[key] is None and previous['studies'][key] is not None:
-            studies[key] = previous['studies'][key]
-            retained.append(key)
-    record = dict(day=today, judge=build.judge_hash(), match=m, studies=studies)
+    if compiler is None and previous and previous['compiler'] is not None:
+        compiler = previous['compiler']
+        retained.append('compiler')
+    record = dict(day=today, judge=build.judge_hash(), match=m, compiler=compiler)
     history = list(previous['history']) if previous else []
     if history and history[-1]['day'] == today:
         history.pop()
@@ -161,7 +138,7 @@ def compare_image(original, rebuilt, row, today):
 
 def encode(records, images):
     """Keep address bins on one line each for reviewable diffs."""
-    data = dict(version=1, records=records, images=images, checksum=digest([records, images]))
+    data = dict(version=2, records=records, images=images, checksum=digest([records, images]))
     text = json.dumps(data, sort_keys=True, indent=2)
     def cell(match):
         return json.dumps(json.loads(match[0]), sort_keys=True)
@@ -176,10 +153,14 @@ def read(config, inventory):
     data = json.loads(path.read_bytes())
     fields(data, 'version checksum records images')
     records, images = data['records'], data['images']
-    require(data['version'] == 1 and isinstance(records, dict) and records.keys() <= inventory.keys()
+    require(data['version'] in (1, 2) and isinstance(records, dict) and records.keys() <= inventory.keys()
             and isinstance(images, dict) and images.keys() <= inventory.keys()
             and data['checksum'] == digest([records, images]), 'invalid dashboard snapshot')
     for program, record in records.items():
+        if data['version'] == 1:
+            # Preserve historical measurements while dropping all class-level samples.
+            fields(record, 'day judge match studies history')
+            record['compiler'] = record.pop('studies')['compiler']
         validate(inventory[program], record)
     for program, item in images.items():
         fields(item, 'original sha256 size equal day')
@@ -201,7 +182,7 @@ def replace(text, content):
 def run(config, args):
     from . import progress_inventory, progress_pages
 
-    require(args.measure or not (args.manifest or args.study), '--manifest and --study require --measure')
+    require(args.measure or not args.manifest, '--manifest requires --measure')
     inventory = {row['program']: row for row in progress_inventory.inventory(config)}
     retained = []
     try:
@@ -220,7 +201,7 @@ def run(config, args):
             if args.check and previous:
                 today = previous['day']
             records[args.measure], retained = refresh(config, inventory[args.measure], previous,
-                                                      args.manifest, args.study, today)
+                                                      args.manifest, today)
         require(PRIMARY in records, 'missing baseline, run recon progress --measure '+PRIMARY)
     except (KeyError, IndexError, TypeError, AttributeError) as error:
         raise ValueError('malformed dashboard snapshot') from error

@@ -23,7 +23,7 @@ recursively; machine paths belong only in that ignored file.
 | `describe PROGRAM` | Refresh the file records in `targets/PROGRAM/build.json` while preserving source mappings. |
 | `build PROGRAM [--unit TABLE:INDEX]...` | Compile selected mapped units with their configured option sets. |
 | `progress [--check]` | Render or check the public [reconstruction dashboards](progress.md) offline. |
-| `progress --measure PROGRAM [--manifest FILE] [--study REPORT] [--check]` | Recompute coverage with the independent matcher and optionally verify an isolated study. |
+| `progress --measure PROGRAM [--manifest FILE] [--check]` | Recompute whole-binary coverage with the independent matcher. |
 | `progress --image PROGRAM FILE [--check]` | Compare a rebuilt linked file with the original at identical byte offsets. |
 | `flagsearch PROFILE --limit N` | Measure up to N new [calibration](calibration.md) combinations. [Game studies](dice.md) count the held-out evaluation as one additional measurement. |
 | `types catalog PROGRAM` | Index the pinned reference headers, literal includes and linked ia32 class tables [without compiling](types.md#mechanical-header-trials). |

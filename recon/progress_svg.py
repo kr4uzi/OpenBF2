@@ -97,46 +97,17 @@ def coverage(row, record):
     return panel.render()
 
 
-def study(record):
-    data = record['studies']
-    trial, compiler = data['study'], data['compiler']
-    if not trial and not compiler:
-        return None
-    sections = []
-    if trial:
-        sections.append(('Class reconstruction', [
-            ('Virtual tables', trial['supported_tables'], trial['tables']),
-            ('Adjustment thunks', trial['supported_thunks'], trial['thunks']),
-            ('Normal method targets', trial['supported_methods'], trial['methods']),
-            ('Corroborated field ranges', trial['supported_fields'], trial['fields']),
-            ('Classes passing type checks', trial['type_gates_passed'], trial['tables']),
-        ]))
-    measurements = []
-    if compiler:
-        for key, label in [('discovery', 'Compiler discovery'), ('required', 'Required probes'),
-                           ('holdout', 'Independent holdout')]:
-            group = compiler[key]
-            measurements.append((label, group['exact'], group['symbols']))
-    if trial:
-        p = trial['probes']
-        measurements.extend([('Study functions', p['exact'], p['symbols']),
-                             ('Study code bytes', p['exact_bytes'], p['code_bytes'])])
-    sections.append(('Compiler and source studies', measurements))
-    name = trial['owner'].split('::')[-1]+' family' if trial else 'Compiler calibration'
-    summary = '. '.join(f'{label} {n} of {total}' for _, rows in sections for label, n, total in rows)
-    panel = Panel(394, name+' isolated experiments', summary, GOLD)
-    panel.header('Experimental   /   '+name, 'Excluded from production')
-    if len(sections) > 1:
-        panel.box(539, 78, 1, 277)
-    for i, (heading, rows) in enumerate(sections):
-        x, w = 40+i*530, 470 if len(sections) > 1 else 1000
-        color = BLUE if heading.startswith('Class') else GOLD
-        panel.label(x, 98, heading, 24, INK, 650)
-        for j, (label, value, total) in enumerate(rows):
-            y = 141+j*50
-            panel.label(x, y, label, 18, MUTED)
-            panel.label(x+w, y, f'{value:,} / {total:,}', 17, INK, 600, end=True, mono=True)
-            panel.bar(x, y+12, w, 7, value, total, color)
+def calibration(compiler):
+    rows = [('Discovery', compiler['discovery']), ('Required probes', compiler['required']),
+            ('Independent holdout', compiler['holdout'])]
+    summary = '. '.join(f"{label} {row['exact']} of {row['symbols']}" for label, row in rows)
+    panel = Panel(252, 'Compiler calibration', summary, GOLD)
+    panel.header('Compiler calibration', 'Excluded from production')
+    for i, (label, row) in enumerate(rows):
+        y = 91+i*55
+        panel.label(40, y, label, 18, MUTED)
+        panel.label(1040, y, f"{row['exact']:,} / {row['symbols']:,}", 17, INK, 600, end=True, mono=True)
+        panel.bar(40, y+12, 1000, 7, row['exact'], row['symbols'], GOLD)
     return panel.render()
 
 

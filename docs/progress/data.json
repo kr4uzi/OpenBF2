@@ -1,8 +1,33 @@
 {
-  "checksum": "2b3f2432b7b66500331ee93a0521fec9dd706cd256f93abbbdfc520b38869048",
+  "checksum": "5963a935f45e49efacea96259699a2e82fd704fad965deed485e872137b123bd",
   "images": {},
   "records": {
     "bf2-linux-ia32": {
+      "compiler": {
+        "discovery": {
+          "code_bytes": 8415,
+          "exact": 24,
+          "exact_bytes": 2135,
+          "symbols": 55
+        },
+        "evidence_sha256": "a9c80ce94de3c80e7f9854cb273585948e37a507ac1ff138c6a3ce8a4582a833",
+        "experiment": "1",
+        "holdout": {
+          "code_bytes": 935,
+          "exact": 5,
+          "exact_bytes": 278,
+          "symbols": 12
+        },
+        "production_validated": 0,
+        "required": {
+          "code_bytes": 1600,
+          "exact": 12,
+          "exact_bytes": 1600,
+          "symbols": 12
+        },
+        "settings": 14,
+        "status": "measured"
+      },
       "day": "2026-12-13",
       "history": [
         {
@@ -306,77 +331,8 @@
           "exact": null,
           "total": 2939
         }
-      },
-      "studies": {
-        "compiler": {
-          "discovery": {
-            "code_bytes": 8415,
-            "exact": 24,
-            "exact_bytes": 2135,
-            "symbols": 55
-          },
-          "evidence_sha256": "a9c80ce94de3c80e7f9854cb273585948e37a507ac1ff138c6a3ce8a4582a833",
-          "experiment": "1",
-          "holdout": {
-            "code_bytes": 935,
-            "exact": 5,
-            "exact_bytes": 278,
-            "symbols": 12
-          },
-          "production_validated": 0,
-          "required": {
-            "code_bytes": 1600,
-            "exact": 12,
-            "exact_bytes": 1600,
-            "symbols": 12
-          },
-          "settings": 14,
-          "status": "measured"
-        },
-        "scope": "isolated",
-        "study": {
-          "catalog": {
-            "headers": 2431,
-            "named_tables": 1849,
-            "unique_pairs": 678
-          },
-          "classes": [
-            {
-              "layout_bytes": 816,
-              "owner": "dice::hfe::world::Camera"
-            },
-            {
-              "layout_bytes": 300,
-              "owner": "dice::hfe::world::Object"
-            },
-            {
-              "layout_bytes": 432,
-              "owner": "dice::hfe::world::RotationalBundle"
-            }
-          ],
-          "fields": 5,
-          "layout_bytes": 816,
-          "methods": 133,
-          "owner": "dice::hfe::world::Camera",
-          "probes": {
-            "code_bytes": 11030,
-            "exact": 51,
-            "exact_bytes": 4732,
-            "symbols": 73
-          },
-          "report_sha256": "f59b792f5751ca7d9ba761c2d8c90f886f79656bea1d6410869d5c94d85ad064",
-          "supported_fields": 3,
-          "supported_methods": 30,
-          "supported_tables": 3,
-          "supported_thunks": 38,
-          "tables": 3,
-          "thunks": 38,
-          "type_gates_passed": 0,
-          "units": 9,
-          "variant": "order-inline"
-        }
       }
     }
   },
-  "version": 1
+  "version": 2
 }

@@ -27,15 +27,11 @@ Each cell covers approximately 1/256 of the unique function bytes in address ord
 
 ![Daily exact byte coverage](bf2-linux-ia32-history.svg)
 
-## Experimental results
+## Compiler calibration
 
-![Isolated type and compiler measurements](bf2-linux-ia32-study.svg)
+![Compiler probe results](bf2-linux-ia32-compiler.svg)
 
-**9 translation units** in the [isolated parent study](../types.md#following-camera-dispatch-into-base-classes). The compiler measured `Camera` (816 bytes), `Object` (300 bytes), `RotationalBundle` (432 bytes). The field bar covers independently observed ranges in the child. A matching table or adjustment thunk cannot prove the method it calls.
-
-Of 1,849 supported named tables, 678 had a unique declaration in the 2,431-file reference inventory. Class checks count ledgers with no recorded header failures. Every class here remains outside production.
-
-**Compiler profile** · [Discovery](../dice.md#measurements) considered 14 settings. Only setting 1 went to the independent holdout. It has yet to pass validation. The required probes belong to the discovery set. Overlapping study counts cannot be added together.
+[Discovery](../dice.md#measurements) considered 14 settings. Only setting 1 went to the independent holdout. It has yet to pass validation. The required probes belong to the discovery set. These results are excluded from production coverage.
 
 ## Linked image
 

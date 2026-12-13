@@ -14,6 +14,7 @@ from unittest.mock import patch
 from xml.etree import ElementTree
 
 from recon import progress, progress_inventory, progress_match, progress_studies, progress_svg
+from recon.util import digest
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -35,22 +36,22 @@ class DashboardTests(unittest.TestCase):
                         unique_code_bytes=4)
         self.readme = self.root/'README.md'
         self.readme.write_text('Human text\n'+progress.START+'\nold\n'+progress.END+'\nEnd.\n')
-        self.args = Namespace(check=False, measure=PRIMARY, study=None, manifest=None, image=None)
+        self.args = Namespace(check=False, measure=PRIMARY, manifest=None, image=None)
         self.match = dict(program_sha256=self.row['sha256'], authority='match.all', input='no-source',
                           functions=dict(total=1, todo=1, exact=0, near=0, library=0),
                           units=dict(total=1, complete=0, different=0, unverified=0, failed=0, no_source=1, library=0),
                           joint=dict(state='partial', uncovered=1), vtables=None)
         self.match['bytes'], self.match['heatmap'] = progress_match._coverage(
             [dict(address='0x1000', size=4, state='todo')], set(), 256)
-        self.studies = dict(scope='isolated', compiler=None, study=None)
+        self.compiler = None
         for mock in (patch.object(progress_inventory, 'inventory', return_value=[self.row]),
                      patch.object(progress_match, 'measure', return_value=self.match),
-                     patch.object(progress_studies, 'collect', side_effect=lambda *_: deepcopy(self.studies))):
+                     patch.object(progress_studies, 'collect', side_effect=lambda *_: deepcopy(self.compiler))):
             mock.start()
             self.addCleanup(mock.stop)
 
     def refresh(self, previous=None, day=DAY):
-        return progress.refresh(self.config, self.row, previous, None, None, day)[0]
+        return progress.refresh(self.config, self.row, previous, None, day)[0]
 
     def test_only_one_actual_measurement_per_day_and_no_invented_history(self):
         record = self.refresh()
@@ -76,22 +77,54 @@ class DashboardTests(unittest.TestCase):
 
     def test_isolated_compiler_evidence_does_not_change_production(self):
         score = dict(symbols=12, exact=12, code_bytes=50, exact_bytes=50)
-        self.studies['compiler'] = dict(settings=4, experiment='1', discovery=score, required=score,
-                                        holdout=score, status='validated', production_validated=1,
-                                        evidence_sha256='a'*64)
+        self.compiler = dict(settings=4, experiment='1', discovery=score, required=score,
+                             holdout=score, status='validated', production_validated=1,
+                             evidence_sha256='a'*64)
         first = self.refresh()
-        self.assertIn('12 / 12', progress_svg.study(first))
+        self.assertIn('12 / 12', progress_svg.calibration(first['compiler']))
         self.assertEqual(first['history'][-1]['exact'], 0)
-        self.studies['compiler'] = None
-        current, retained = progress.refresh(self.config, self.row, first, None, None, DAY)
+        progress.run(self.config, self.args)
+        self.assertNotIn('compiler.svg', self.readme.read_text())
+        self.assertIn('compiler.svg', (self.root/f'docs/progress/{PRIMARY}.md').read_text())
+        self.compiler = None
+        current, retained = progress.refresh(self.config, self.row, first, None, DAY)
         self.assertEqual(current, first)
         self.assertEqual(retained, ['compiler'])
+
+    def test_old_class_sample_is_dropped_without_changing_production_or_history(self):
+        original = self.refresh()
+        record = deepcopy(original)
+        record['studies'] = dict(scope='isolated', compiler=record.pop('compiler'),
+                                 study=dict(owner='ExampleClass', methods=41, supported_methods=13))
+        records = {PRIMARY: record}
+        path = self.root/progress.DATA
+        path.parent.mkdir(parents=True)
+        path.write_text(json.dumps(dict(version=1, records=records, images={}, checksum=digest([records, {}]))))
+        self.args.measure = None
+        progress.run(self.config, self.args)
+        data = json.loads(path.read_text())
+        self.assertEqual(data['version'], 2)
+        self.assertEqual(data['records'][PRIMARY], original)
+        for output in self.root.rglob('*'):
+            if output.is_file():
+                self.assertNotIn(b'ExampleClass', output.read_bytes())
+        self.assertEqual(progress.run(self.config, self.args)['changed'], [])
+
+    def test_program_type_inventory_cannot_claim_proven_virtual_targets(self):
+        self.match['vtables'] = dict(total=3, exact=None)
+        progress.run(self.config, self.args)
+        report = (self.root/f'docs/progress/{PRIMARY}.md').read_text()
+        self.assertIn('3 distinct table addresses', report)
+        self.assertNotIn('Virtual method targets', report)
+        self.match['vtables']['exact'] = 3
+        with self.assertRaises(ValueError):
+            self.refresh()
 
     def test_invalid_totals_history_and_unknown_fields_fail(self):
         record = self.refresh()
         for keys, value in [(('match', 'heatmap', 0, 'symbols'), 4), (('match', 'bytes', 'exact'), 1),
                             (('history', 0, 'day'), '2025-02-30'), (('history', 0, 'exact'), 4),
-                            (('match', 'functions', 'todo'), True), (('studies', 'path'), 'private')]:
+                            (('match', 'functions', 'todo'), True), (('study',), {'owner': 'Example'})]:
             with self.subTest(keys=keys):
                 changed = deepcopy(record)
                 obj = changed
@@ -106,8 +139,8 @@ class DashboardTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 progress.replace(content, 'generated')
         self.args.measure = None
-        self.args.study = 'report.json'
-        with self.assertRaisesRegex(ValueError, 'require --measure'):
+        self.args.manifest = 'manifest.json'
+        with self.assertRaisesRegex(ValueError, 'requires --measure'):
             progress.run(self.config, self.args)
         self.row['blocker'] = 'unsupported'
         self.args.measure = PRIMARY

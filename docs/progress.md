@@ -74,27 +74,20 @@ and `docs/progress/` together.
   address order. Blue indicates symbol density even where nothing matches.
   The colored strips show coverage within each region.
 
-## Experimental results
+## Type inventory and compiler calibration
 
-To publish the [Camera parent study](types.md#following-camera-dispatch-into-base-classes),
-pass the report path printed by the completed batch.
+The type inventory counts distinct addresses of defined, named virtual tables
+in one original binary. Multiple slots and classes can share a method.
+Counting tables therefore gives no denominator for virtual method coverage.
+The matcher does not yet establish that denominator or a whole-program
+count of proven layouts. [Individual class studies](types.md) stay outside
+the dashboard, including its snapshot and history.
 
-```sh
-python3 -m recon progress --measure bf2-linux-ia32 --study "$report"
-```
-
-The reader checks the registered plan, inputs, comparison results, layout
-probes and participant ledgers. An invalid explicit report stops the refresh.
-A table can match while its target methods still differ. Layout sizes describe
-the compiled candidates. The type checks count participants with no recorded
-header failures. None of these figures proves a complete production class.
-
-A measurement also looks for a single verifiable [compiler study](dice.md#measurements)
-for the registered plan. Only the selected setting goes through the holdout.
-The command keeps the last published type study when `--study` is omitted
-and keeps the compiler results when local validation evidence is unavailable.
-Its `retained_studies` list identifies any results carried forward during
-measurement. Study counts are excluded from every production reading.
+The binary detail page separately shows [compiler calibration](dice.md#measurements)
+when evidence exists for the registered plan. Only the selected setting goes
+through the holdout. A refresh keeps the published calibration when local
+validation evidence is unavailable and lists `compiler` in `retained_studies`.
+Calibration probes contribute no production credit.
 
 ## Compare a linked file
 

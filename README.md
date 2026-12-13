@@ -13,8 +13,6 @@ original machine code byte for byte. `PLAN.md` describes the method, the tools a
 
 This baseline has no production objects. Only the independent matcher can credit exact bytes.
 
-[![Isolated type and compiler measurements](docs/progress/bf2-linux-ia32-study.svg)](docs/progress/bf2-linux-ia32.md#experimental-results)
-
 <details>
 <summary>History and executable map</summary>
 
