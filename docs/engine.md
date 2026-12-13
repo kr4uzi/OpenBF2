@@ -28,6 +28,7 @@ recursively; machine paths belong only in that ignored file.
 | `flagsearch PROFILE --limit N` | Measure up to N new [calibration](calibration.md) combinations. [Game studies](dice.md) count the held-out evaluation as one additional measurement. |
 | `types catalog PROGRAM` | Index the pinned reference headers, literal includes and linked ia32 class tables [without compiling](types.md#mechanical-header-trials). |
 | `types batch PLAN --limit N [--retry-blocked]` | Generate and compare [isolated C++98 header variants](types.md#mechanical-header-trials) against a fixed study. |
+| `seed PLAN --trials N --functions N [--headers N]` | [Draft headers and compare indexed method bodies](seed.md) against the original in isolation. |
 | `types inspect PROGRAM TABLE` | Read a linked ia32 vtable, signatures and [layout evidence](types.md#inspect-one-class). |
 | `types audit PLAN` | Compare the pinned inputs and save a [type ledger](types.md#persistent-type-evidence) even for a partial class. |
 | `types propose PLAN` | Generate an isolated C++98 class and implementation from a pinned study. |

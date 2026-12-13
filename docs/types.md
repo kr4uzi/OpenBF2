@@ -384,6 +384,9 @@ python3 -m recon types batch targets/bf2-linux-ia32/type-batch.json --limit 1
 python3 -m recon types batch targets/bf2-linux-ia32/type-batch.json --limit 4
 ```
 
+For dependency-ordered drafts and function comparisons using the measured
+headers, see [Matching methods from the reference](seed.md).
+
 ### Inventory
 
 The catalog reads regular header and include blobs under `Code/BF2`

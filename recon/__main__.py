@@ -46,6 +46,8 @@ def parser():
     mc.add_argument('name', choices=['gcc336-i386', 'gcc424-i386'])
     from . import progress
     progress.commands(commands.add_parser('progress', help='render or verify the public matching dashboard'))
+    from . import seed
+    seed.commands(commands.add_parser('seed', help='compare indexed bodies using isolated reference header trials'))
     from . import types
     type_actions = types.commands(commands.add_parser('types', help='inspect and test ia32 type proposals'))
     search = commands.add_parser('flagsearch', help='measure bounded, pinned compiler experiments')
@@ -160,6 +162,12 @@ def main(argv=None):
                     result = progress.run(config, args)
             print(dumps(result), end='')
             return int(args.check and bool(result['changed']))
+        elif args.command == 'seed':
+            from . import seed
+            with command_signals(), run_lock(config.root):
+                result = seed.run(config, args)
+            print(dumps(result), end='')
+            return int(result['status'] == 'blocked')
         elif args.command == 'types':
             from . import types
             with command_signals(), run_lock(config.root):
