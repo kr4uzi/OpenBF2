@@ -1,0 +1,73 @@
+# Automatic function reconstruction
+
+`python3 -m recon auto run` starts or resumes a bounded queue for the
+Linux ia32 dedicated executable. It uses the real compilers, independent
+unit judge and [function workers](loop.md). The queue can spend against
+the configured model endpoints. Its only working tree is
+`state/auto/current/src/`. It never writes production source or progress.
+
+## Inputs and commands
+
+Use the configured original, [build host](remote.md), pinned reference,
+reference index and complete disassembly. Prepare the [stream study](dice.md)
+and measure its first discovery experiment. It supplies eight C++98
+translation units, the header closure and one candidate setting. The
+[independent property study](dice.md#independent-property-checks) describes
+the current limits of the compiler evidence.
+
+| Command | Effect |
+| --- | --- |
+| `python3 -m recon auto prepare` | Freeze the source and selection, compile eight units and measure all mapped bodies. Repeating this checks the frozen results. |
+| `python3 -m recon auto verify` | Rebuild the working tree, applying the initial file-order and runtime checks if needed. No model calls. |
+| `python3 -m recon auto run --pilot --limit 4` | Process up to four outstanding differences within the 100-function pilot. |
+| `python3 -m recon auto run` | Prepare missing inputs from the study, process the pilot, recheck it, then process the reserved group and recheck the combined tree. |
+| `python3 -m recon auto status` | Read per-group coverage, pending differences, tier use, known cost and unknown counts without the run lock. |
+
+Create `state/auto/pause` to pause between functions. Remove that file and
+repeat the run command to resume. An interrupted worker retains its job
+identity and attempts. The last dispatch describes the recorded process and
+its job manifests. A stale dispatch after interruption can be resumed with
+the same command. While a job runs, its costs appear separately from the
+group totals. A budget pause includes completed attempts in the group
+totals. Unknown delivery or cost can block further requests under the
+configured spending policy.
+
+## Reading the measurements
+
+The queue checks the listing against original ownership, ignores aliases
+and weak definitions, and maps ordinary definitions by scope, parameter
+types and qualifiers. Unsupported constructs and ambiguous overloads stay
+outside the selection. The coordinator marks existing bodies without
+adding lines. The source hashes, slots and two ordered populations live in
+`state/auto/plan.json`. Selection takes one function per file in turn,
+ordered by original address within each file. It does not use scores.
+Within a population, shorter outstanding functions run first.
+
+The frozen source contains 125 mapped bodies. Of the first 100, 50 match,
+22 differ and 28 lack complete verification. The initial working-tree check
+restores a missing constructor and script method to their original location
+in Camera.cpp using two pinned reference files. The constructor emits two
+variants. The judge can then establish the file's full sequence of 45 strong
+symbols. A separate startup object supplies evidence for the hidden runtime
+handle in the five files that reference it. These changes raise the pilot
+to 59 exact, 37 different and four unverified before worker changes.
+The 25 reserved bodies have 16 matches and nine differences at that point.
+All counts refer to the isolated study.
+
+The queue dispatches only measurable differences. It compares a distinct
+indexed body first when available. Workers see the current source, original
+listing, declaration hints and comparison diagnostics. The configured
+size tiers escalate on misses. Header requests can reach the design tier
+and are retained for review. Workers cannot publish headers. Each accepted
+body needs another exact comparison without lost unit facts. The source
+write has a durable intent so recovery works on either side of the rename.
+Failed attempts and their strongest candidates remain in private state.
+
+`baseline.json` records the first build. `run.json` records the current
+source hashes, completed jobs and the latest full comparison under
+`checks/`. The status command counts exact functions and their original
+byte sizes. A 100% provisional score remains unverified. A byte match
+cannot recover spelling or establish the contents of optimized-out code.
+Review the candidate source before considering publication. Production
+requires a separately validated profile, applicable matching gates and
+ordinary reviewable receipts.

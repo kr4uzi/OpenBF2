@@ -89,6 +89,10 @@ def parser():
         if name == 'inventory':
             sub.add_argument('--remove-missing', action='store_true')
             sub.add_argument('--update', action='store_true', help='replace the checked inventory reference')
+    auto = commands.add_parser('auto', help='prepare, run or inspect the isolated function queue')
+    auto.add_argument('action', choices=['prepare', 'run', 'status', 'verify'])
+    auto.add_argument('--pilot', action='store_true', help='stop after the frozen pilot')
+    auto.add_argument('--limit', type=int, help='maximum number of nonmatching functions to dispatch')
     worker = commands.add_parser('worker')
     model = commands.add_parser('model')
     model_actions = model.add_subparsers(dest='model_action', required=True)
@@ -130,6 +134,22 @@ def main(argv=None):
         config = Config(args.root)
         if args.command == 'config':
             print(dumps(config.data), end='')
+        elif args.command == 'auto':
+            from . import auto
+            if (args.action != 'run' and (args.limit is not None or args.pilot)
+                    or args.limit is not None and args.limit < 1):
+                raise ReconError('use --pilot and a positive --limit only with auto run')
+            if args.action == 'status':
+                result = auto.status(config)
+            else:
+                with command_signals(), run_lock(config.root):
+                    if args.action == 'prepare':
+                        auto.auto_plan.prepare(config)
+                        result = auto.status(config)
+                    else:
+                        result = auto.run(config, limit=args.limit, pilot=args.pilot, verify=args.action == 'verify')
+            print(dumps(result), end='')
+            return int('stopped' in result)
         elif args.command == 'extract':
             from . import extract
             with command_signals(), run_lock(config.root):

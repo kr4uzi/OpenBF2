@@ -1,0 +1,220 @@
+"""Freeze a reproducible, isolated queue before measuring any worker outputs."""
+from collections import defaultdict
+from contextlib import closing
+from hashlib import sha256
+from itertools import zip_longest
+import json
+from pathlib import Path
+from types import SimpleNamespace
+
+from match import ELF
+from match.layout import derive
+from match.unit import run_unit
+from . import (assessment, auto_slots, build, calibration, comparison, disasm, profiles,
+               stream_stage, stream_tree, stream_units)
+from .config import ReconError
+from .util import atomic_bytes, atomic_json, digest
+
+
+PROGRAM = 'bf2-linux-ia32'
+STUDY = 'targets/'+PROGRAM+'/stream-profile.json'
+EXPERIMENT = '1'
+PILOT = 100
+
+
+def folder(config):
+    path = build.tree_path(config.root, 'state/auto')
+    if path.resolve() != path:
+        raise ReconError('linked automatic queue folder')
+    return path
+
+
+def interleave(groups):
+    """Take one definition per owner in turn, in original address order."""
+    owners = sorted(groups, key=lambda u: tuple(map(int, u.split(':'))))
+    ordered = [sorted(groups[u], key=lambda r: (r['address'], r['symbol'])) for u in owners]
+    return [r for batch in zip_longest(*ordered) for r in batch if r]
+
+
+def sources(config, doc):
+    prefix = doc['includes'][0]+'/'
+    files = {}
+    for path, expected in doc['pins'].items():
+        if not path.startswith(prefix):
+            raise ReconError('source outside study include root')
+        content = build.tree_path(config.root, path).read_bytes()
+        if sha256(content).hexdigest() != expected:
+            raise ReconError('changed study input '+path)
+        files[path[len(prefix):]] = content.decode()
+    streams = stream_tree.candidate(files)
+    for name in (stream_tree.CPP, stream_tree.UTILITY):
+        files[name] = streams[name]
+    debug = files[stream_tree.DEBUG]
+    offset = debug.rindex('#endif')
+    files[stream_tree.DEBUG] = (debug[:offset]+'namespace dice { namespace hfe { '
+        'static const bool assertionsEnabled = false; } }\n'+stream_tree.ASSERT_MACRO+'\n\n'+debug[offset:])
+    return {'src/'+k: v for k, v in files.items()}
+
+
+def population(config, doc, image):
+    rows = derive(image)[0]
+    owners = {(r['symbol_table'], r['symbol_index']): r for r in rows}
+    indexed = defaultdict(dict)
+    db = disasm.open_index(config, PROGRAM, expected_sha=doc['program_sha256'])
+    if db is None:
+        raise ReconError('missing listing, run recon disasm '+PROGRAM)
+    with closing(db):
+        for metadata, in db.execute('SELECT metadata FROM functions WHERE coverage=1'):
+            row = json.loads(metadata)
+            unit = f"{row['unit_table']}:{row['unit_index']}"
+            if (unit not in doc['units'] or row['binding'] not in ('global', 'local')
+                    or row['alias'] != 'false' or not row['size']):
+                continue
+            key = row['symbol_table'], row['symbol_index']
+            true = owners.get(key)
+            symbol = '%d:%d' % key
+            if (not true or symbol in indexed[unit] or any(str(row[k]) != str(true[k]) for k in
+                    ('name', 'address', 'size', 'binding', 'unit_table', 'unit_index', 'unit'))):
+                raise ReconError('inconsistent function listing '+symbol)
+            indexed[unit][symbol] = dict(unit=unit, symbol=symbol, prototype=row['prototype'],
+                                        address=row['address'], size=row['size'])
+    return indexed
+
+
+def freeze(config):
+    study = profiles.plan(config.root/STUDY)
+    doc, axes = profiles.component(config, study['discovery'])
+    search = calibration.prepare(config, doc, axes)
+    evidence = calibration.evidence(search, EXPERIMENT)
+    if doc['program'] != PROGRAM or not evidence or evidence['status'] != 'measured':
+        raise ReconError('missing candidate compiler experiment')
+    if evidence['spec'] != calibration.spec(search, doc, next(iter(search.choices))):
+        raise ReconError('unexpected first experiment settings')
+    spec = dict(evidence['spec'], includes=study['worker_includes'])
+    profile = dict(status='candidate', spec=spec, identity=search.inputs['identity'],
+                   judge_sha256=search.inputs['judge_sha256'], fingerprint=digest([search.fingerprint, spec]),
+                   **{k: doc[k] for k in ('program', 'program_sha256', 'kit', 'language')})
+    files = sources(config, doc)
+    indexed = population(config, doc, search.program)
+    units, groups, missing = {}, {}, {}
+    desc = stream_stage.description(config, spec)
+    for unit, name in doc['units'].items():
+        source = units[unit] = 'src/'+name.removeprefix(doc['includes'][0]+'/')
+        pool = indexed[unit]
+        files[source], slots, rejected = auto_slots.map_slots(
+            files[source], {k: r['prototype'] for k, r in pool.items()})
+        missing.update(rejected)
+        groups[unit] = [pool[s] for s in slots]
+        desc['units'][unit] = dict(kind='source', source=source, name=search.records[unit],
+                                   option_set='streams', bodies=slots)
+    build.validate_description(desc)
+    queue = interleave(groups)
+    spans = [(i['address'], i['size']) for i in queue]
+    if calibration.unique_bytes(spans) != sum(n for _, n in spans):
+        raise ReconError('overlapping queue definitions')
+    if len(queue) < PILOT or len(set(units.values())) != len(units):
+        raise ReconError('insufficient independent definitions')
+    hashes = {name: sha256(text.encode()).hexdigest() for name, text in files.items()}
+    plan = dict(version=1, profile=profile, files=hashes, units=units, description=desc,
+                pilot=queue[:PILOT], remainder=queue[PILOT:], excluded=missing)
+    root = folder(config)
+    path = root/'plan.json'
+    if path.exists() and json.loads(path.read_bytes()) != plan:
+        raise ReconError('automatic queue inputs changed, preserve and archive the prior run')
+    baseline = root/'baseline'
+    if baseline.resolve() != baseline:
+        raise ReconError('linked automatic baseline folder')
+    if not path.exists():
+        if any(hashes.get(name) != value for name, value in comparison.source_inputs(baseline).items()):
+            raise ReconError('unexpected existing baseline input')
+        for name, text in files.items():
+            atomic_bytes(build.tree_path(baseline, name), text.encode())
+    if comparison.source_inputs(baseline) != hashes:
+        raise ReconError('changed frozen source tree')
+    if not path.exists():
+        atomic_json(path, plan)
+    return plan, search.program
+
+
+def measure(config, plan, image, tree, selected, *, assisted=False, replacements=None):
+    """Build each owner once, retaining ordinary comparison evidence for each body."""
+    profile, desc = plan['profile'], plan['description']
+    runtime_id = stream_stage.RUNTIME
+    owners = {r['unit'] for r in selected}
+    providers = set(stream_stage.FILES)
+    if assisted:
+        providers.update(comparison._EXTRA_RUNTIME_UNITS)
+    if owners.intersection(providers):
+        owners.add(runtime_id)
+    original = comparison.source_inputs(tree)
+    replacements = replacements or {}
+    if replacements.keys() - original.keys():
+        raise ReconError('unexpected additional source')
+    hashes = original | {k: sha256(v).hexdigest() for k, v in replacements.items()}
+    with calibration.workspace(config) as temp:
+        work = Path(temp)
+        for name in hashes:
+            content = replacements[name] if name in replacements else (tree/name).read_bytes()
+            atomic_bytes(work/'tree'/name, content)
+        if comparison.source_inputs(work/'tree') != hashes:
+            raise ReconError('source changed during queue snapshot')
+        atomic_json(work/'build.json', desc)
+        isolated = SimpleNamespace(root=work/'tree', original=config.original, kit_config=config)
+        manifest = build.build(isolated, PROGRAM, units=list(owners), description=work/'build.json',
+                               manifest=work/'manifest.json', cache=config.root/'cache/comparison'/PROGRAM/'objects')
+    if (manifest['program_sha256'] != profile['program_sha256'] or build.judge_hash() != profile['judge_sha256']
+            or len(manifest['units']) != len(owners) or {r['unit'] for r in manifest['units']} != owners):
+        raise ReconError('changed queue program, judge or owners')
+    rows = {row['unit']: row for row in manifest['units']}
+    for key, row in rows.items():
+        allowed = ('library',) if key == runtime_id else ('cached', 'built')
+        if (row['status'] not in allowed or row['kind'] != desc['units'][key]['kind']
+                or row['identity'] != dict(profile['identity'], options=profile['spec'])):
+            raise ReconError('queue build failed '+key+' '+row.get('reason', row['status']))
+        for path, info in row.get('dependencies', {}).items():
+            if info == 'kit' and not path.startswith('/checkout/'):
+                continue
+            name = path.removeprefix('/checkout/')
+            if name not in hashes or info != dict(path=path, sha256=hashes[name]):
+                raise ReconError('changed project dependency '+path)
+    layout = {(r['symbol_table'], r['symbol_index']): r for r in derive(image)[0]}
+    results = {}
+    for key in sorted(owners-{runtime_id}):
+        row = rows[key]
+        obj = ELF.read(row['object'])
+        if sha256(obj.data).hexdigest() != row['sha256']:
+            raise ReconError('changed queue object')
+        runtime = None
+        if key in providers:
+            lib = ELF.read(rows[runtime_id]['object'])
+            if sha256(lib.data).hexdigest() != stream_units.CRT_SHA:
+                raise ReconError('changed linked runtime')
+            runtime = (int(runtime_id.split(':')[1]), lib)
+        judge, report, _ = run_unit(image, obj, int(key.split(':')[1]), runtime=runtime)
+        for item in selected:
+            if item['unit'] != key:
+                continue
+            sid = item['symbol']
+            target = assessment.resolve(image, key, sid, layout=layout)
+            result = assessment.from_report(image, obj, target, judge, report, runtime=runtime)
+            results[sid] = dict(result, dependencies=row['dependencies'], object_sha256=row['sha256'],
+                                source_sha256=hashes[plan['units'][key]])
+    if original != comparison.source_inputs(tree):
+        raise ReconError('source changed during queue comparison')
+    return results
+
+
+def prepare(config):
+    plan, image = freeze(config)
+    root = folder(config)
+    results = measure(config, plan, image, root/'baseline', plan['pilot']+plan['remainder'])
+    path = root/'baseline.json'
+    record = dict(plan=digest(plan), results=results)
+    if path.exists():
+        if json.loads(path.read_bytes()) != record:
+            raise ReconError('baseline replay differs, retained the frozen run')
+    elif (root/'run.json').exists():
+        raise ReconError('missing frozen results for an existing run')
+    else:
+        atomic_json(path, record)
+    return results

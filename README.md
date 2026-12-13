@@ -31,5 +31,6 @@ The original programs and the compilers are not part of this repository.
 
 For the Linux ia32 executable, see [DICE discovery and validation](docs/dice.md),
 [bounded calibration](docs/calibration.md),
-[the TinyXML measurements](docs/tinyxml.md) and [single-function work](docs/loop.md).
+[the TinyXML measurements](docs/tinyxml.md), [single-function work](docs/loop.md) and
+[the automatic reconstruction queue](docs/automatic.md).
 An [existing Linux build host](docs/remote.md) can supply the pinned compiler kits.
