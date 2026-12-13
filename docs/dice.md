@@ -157,3 +157,45 @@ The selection and validation digest is
 [Source and ABI comparisons](abi.md) hold setting 1 fixed and replay all
 seven units after inspecting the results. The original selection and
 independent validation above stay frozen.
+
+## Fresh comparison of the tied settings
+
+[Fourteen controls](../tests/prepare_controls.py) cover two additional
+complete translation units, disjoint from the seven game study units.
+The source pins, method list and choices were frozen before compiling
+the controls. The comparison uses dedicated executable branches and omits
+the reference port's modern FileManager layout assertions. It retains
+the declaration. Three methods with known const-signature conflicts in
+ConsoleObjects were excluded before measurement. The control manifest
+digest is `cf659cfcc5d4dd9b380dc1bc683762a1f9f5dbf5154a0ce8ced982790606a46c`.
+
+Each setting matched **the same five of fourteen addresses** and
+**1,663 of 6,220 bytes**. Nine methods differed. All six objects built.
+The measurements do not distinguish the settings on the selected matches.
+
+| Discovery setting | Control number | DemoConfig | ConsoleObjects | Exact bytes |
+| --- | ---: | ---: | ---: | ---: |
+| 1, baseline | 1 | 4/9 | 1/5 | 1,663 |
+| 10, add `-fmerge-all-constants` | 2 | 4/9 | 1/5 | 1,663 |
+| 11, add `-ffunction-sections` | 3 | 4/9 | 1/5 | 1,663 |
+
+The matching DemoConfig functions are the complete constructor, complete
+destructor, `getFOV` and stream output. The last accounts for 1,289 matching
+bytes. The ConsoleObjects match is `getConsoleObjects`. The controls compare
+three settings on the same material, so they cannot serve as a new blind
+validation of one selected winner. The independent score above remains
+5/12. A historical command line is still unresolved.
+
+After completing the registered game study, run the following commands.
+
+```sh
+python3 tests/prepare_controls.py
+python3 -m recon flagsearch cache/dice-controls.json --limit 3
+python3 tests/report_controls.py
+```
+
+The [replay](../tests/report_controls.py) verifies the locked tie and
+each setting against the discovery evidence. It checks for reused file
+records, symbols and overlapping code ranges, then replays the independent
+judge against the original and cached objects. The control study digest
+is `7b17025b23ad81f59f43bf76b093a9b74de4b43d7a53d509024520fc8bd68daa`.
