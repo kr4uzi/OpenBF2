@@ -96,7 +96,7 @@ def measure(program, manifest, *, manifest_directory=Path('.')):
                 if not owner.get(sid): owner[sid] = unit_key
     made = linker_sections(program, [*objects.values(), *others])
     for s in program.symtab:
-        if (s.kind in (1, 2, 6) and 0 < s.section < len(program.sections) and
+        if ((s.kind in (1, 2, 6) or s.scope is not None) and 0 < s.section < len(program.sections) and
                 program.section(s.section).flags & 2 and s.section not in made):
             unit_key = key(*s.scope) if s.scope else owner.get(identity(s), '')
             if unit_key: required[unit_key].add(identity(s))
@@ -212,8 +212,12 @@ def regressions(result, ledger, units):
         if not math.isfinite(p) or not 0 <= p <= 100:
             raise Unusable('invalid gate percentage')
         actual = measured.get(k, dict(state='todo', percentage=0))
-        if r['state'] == 'exact' and actual['state'] != 'exact' or p > actual['percentage']:
-            findings.append('function '+r['name']+' '+r['file_record']+' '+r['address'])
+        mismatch = (r['state'] == 'library') != (actual['state'] == 'library')
+        supported = (r['state'] == actual['state'] or r['state'] == 'todo' or
+                     r['state'] == 'near' and actual['state'] == 'exact')
+        if mismatch or not supported or p > actual['percentage']:
+            findings.append('function '+r['name']+' '+r['file_record']+' '+r['address']+
+                            (' kind mismatch' if mismatch else ''))
     measured_units = {r['unit']: r for r in result['units']}
     seen.clear()
     for r in read_csv(units, UNIT_FIELDS):
@@ -226,8 +230,10 @@ def regressions(result, ledger, units):
                 raise Unusable('invalid gate unit count')
         actual = measured_units.get(r['unit'], {})
         excess = any(int(r[f]) > actual.get(f, 0) for f in ('functions_exact', 'code_bytes_exact'))
-        if r['verdict'] == 'complete' and actual.get('verdict') != 'complete' or excess:
-            findings.append('unit '+r['unit'])
+        mismatch = r['kind'] != actual.get('kind') or ((r['verdict'] == 'library') !=
+                                                     (actual.get('verdict') == 'library'))
+        if mismatch or r['verdict'] != actual.get('verdict') or excess:
+            findings.append('unit '+r['unit']+(' kind mismatch' if mismatch else ''))
     return findings
 
 

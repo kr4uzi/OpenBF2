@@ -86,6 +86,13 @@ class ELF:
             if h[8] < 32:
                 raise Unusable('ELF: invalid program-header stride')
             self.take(h[4], h[8]*h[9])
+        self.tls_address = None
+        for n in range(h[9]):
+            segment = self.unpack('8I', h[4]+n*h[8])
+            if segment[0] == 7:  # PT_TLS: STT_TLS values are offsets from p_vaddr.
+                if self.tls_address is not None:
+                    raise Unusable('ELF: multiple thread-local segments')
+                self.tls_address = segment[2]
         if not h[5] or h[10] != 40:
             raise Unusable('ELF: missing or invalid section table')
         zero = self.unpack('10I', h[5])

@@ -637,14 +637,28 @@ rootfs hash and full option set). Failed compiler output is retained as
 `compiler.log`; its path and diagnostic are in the manifest. Build exits 1 if
 any selected unit fails, 0 otherwise; unusable descriptions/selections exit 2.
 
-Cache lookup hashes the verified image/rootfs, command and source path, then
-compares the source content and every dependency's content. Compilation uses
+Cache lookup hashes the verified image/rootfs, command and source path. Before
+each lookup, a preprocessing pass with the configured compiler and the same
+options resolves the current dependencies; their compiler spellings, normalized
+paths and content hashes must equal the receipt. Keeping spellings detects
+symlink shadows of equal bytes that can still change `__FILE__`.
+This pass runs even on cache hits, so a new
+shadowing header in the source directory, beside an including header, or in an
+earlier include directory invalidates the object, as does removal of a header
+that shadowed another. Search order comes from the compiler, including include
+paths in option flags; directory timestamps are not trusted. Compilation uses
 `-MD -MF unit.d -MT unit.o` so dependencies include system headers. Escaped make
 paths and continuations are decoded. Read-only kit dependencies are covered by
 the image/rootfs identity; checkout dependencies are SHA-256 hashed individually.
-Times are not cache inputs. A missing dependency or changed object digest forces
-a rebuild. The small `compile_step` function is the single execution boundary
-and is replaced by fake compiles in tests.
+Paths containing `..` are resolved with symlinks before checking containment;
+checkout dependencies must remain inside the checkout. Times are not cache
+inputs. A missing dependency, a failed preprocessing pass or a changed object
+digest prevents cache reuse. Dependency hashes from preprocessing guard every
+checkout input before compilation; the compile's dependency paths and hashes
+must still agree afterward, or no new object or receipt is published. Kit
+dependencies remain covered by the verified image/rootfs identity. The small
+`compile_step` function is the single execution boundary for preprocessing,
+compilation and extraction and is replaced by fake compiles in tests.
 
 A compiler writes only to a temporary work directory. Completed objects are
 atomically published, then an atomic receipt records source, dependencies and

@@ -2,6 +2,7 @@
 import hashlib
 import json
 from pathlib import Path, PurePosixPath
+import posixpath
 import re
 import tempfile
 
@@ -59,12 +60,15 @@ def validate_description(value):
             any(not isinstance(value.get(k), dict) for k in ('option_sets', 'defaults', 'units'))):
         raise ReconError('build: invalid description')
     for key, unit in value['units'].items():
-        if (not re.fullmatch(r'[0-9]+:[0-9]+', key) or not isinstance(unit, dict) or
+        if (not isinstance(key, str) or not re.fullmatch(r'[0-9]+:[0-9]+', key) or not isinstance(unit, dict) or
                 unit.get('kind') not in ('source', 'library') or not isinstance(unit.get('source'), str) or
-                not isinstance(unit.get('name'), str)):
+                not isinstance(unit.get('name'), str) or
+                any(k in unit and not isinstance(unit[k], str) for k in ('option_set', 'input', 'member'))):
             raise ReconError('build: invalid unit record')
-    for spec in value['option_sets'].values():
-        if (not isinstance(spec, dict) or any(not isinstance(spec.get(k), str) or not spec[k]
+    if any(not isinstance(k, str) or not isinstance(v, str) for k, v in value['defaults'].items()):
+        raise ReconError('build: invalid defaults')
+    for name, spec in value['option_sets'].items():
+        if (not isinstance(name, str) or not isinstance(spec, dict) or any(not isinstance(spec.get(k), str) or not spec[k]
                 for k in ('kit', 'compiler')) or
                 any(not isinstance(spec.get(k), list) or any(not isinstance(x, str) or '\0' in x
                     for x in spec[k]) for k in ('options', 'includes'))):
@@ -120,11 +124,20 @@ def dependency_hashes(root, names):
     hashes = {}
     for name in names:
         if name.startswith('/checkout/'):
-            relative = name[len('/checkout/'):]
-            hashes[name] = file_hash(tree_path(root, relative))
-        elif name.startswith('/') and not name.startswith(('/work/', '/checkout/')):
+            # Resolve before removing '..': a symlink can change its meaning.
+            path = (root/name[len('/checkout/'):]).resolve()
+            if not path.is_relative_to(root.resolve()):
+                raise ReconError('build: dependency outside checkout or kit: '+name)
+            # Keep the compiler's spelling too: __FILE__ can distinguish two
+            # search-path aliases of the same bytes (including symlink shadows).
+            hashes[name] = dict(path='/checkout/'+path.relative_to(root.resolve()).as_posix(),
+                                sha256=file_hash(path))
+        elif name.startswith('/') and not name.startswith('/work/'):
             # Read-only kit files are covered by the verified image/rootfs identity.
-            hashes[name] = 'kit'
+            normal = posixpath.normpath(name)
+            if normal == '/checkout' or normal.startswith(('/checkout/', '/work/')):
+                raise ReconError('build: dependency outside checkout or kit: '+name)
+            hashes[normal] = 'kit'
         else:
             raise ReconError('build: dependency outside checkout or kit: '+name)
     return hashes
@@ -172,24 +185,42 @@ def build(config, name, *, units=(), description=None, manifest=None, identity_f
             else:
                 source = tree_path(config.root, unit['source'])
                 source_hash = file_hash(source)
+                source_key = '/checkout/'+unit['source']
                 command = [spec['compiler'], *spec['options'], *includes, '-MD', '-MF', 'unit.d',
                            '-MT', 'unit.o', '-c', '/checkout/'+unit['source'], '-o', 'unit.o']
             cache_key = digest(dict(identity=row['identity'], command=command, source=unit['source']))
             directory = base/key.replace(':', '-')/cache_key
             receipt = directory/'receipt.json'; obj = directory/'unit.o'
-            if receipt.exists():
-                try:
-                    old = json.loads(receipt.read_text())
-                    if (old['source'] == source_hash and old['dependencies'] ==
-                            dependency_hashes(config.root, list(old['dependencies'])) and
-                            obj.exists() and file_hash(obj) == old['sha256']):
-                        row.update(object=str(obj.resolve()), sha256=old['sha256'],
-                                   status='library' if unit['kind'] == 'library' else 'cached')
-                        continue
-                except (OSError, ValueError, KeyError):
-                    pass
             with tempfile.TemporaryDirectory(prefix='build-', dir=work_cache) as temporary:
                 work = Path(temporary)
+                before = {}
+                if unit['kind'] == 'source':
+                    # Re-resolve includes even on cache hits. Recorded hashes alone
+                    # cannot notice a newly created earlier search-path candidate.
+                    scan = command.copy()
+                    scan[scan.index('-c')] = '-E'
+                    scan[-1] = 'unit.i'
+                    result = compile_step(config, kit, scan, work)
+                    output = getattr(result, 'stdout', '') or ''
+                    atomic_bytes(directory/'compiler.log', output.encode() if isinstance(output, str) else output)
+                    row['log'] = str((directory/'compiler.log').resolve())
+                    if result.returncode:
+                        raise ReconError('dependency scan exit '+str(result.returncode))
+                    before = dependency_hashes(config.root, dependencies((work/'unit.d').read_text()))
+                    if before.get(source_key, {}).get('sha256') != source_hash:
+                        raise ReconError('build: source missing from dependencies or changed during dependency scan')
+                    (work/'unit.d').unlink()
+                    (work/'unit.o').unlink(missing_ok=True)
+                if receipt.exists():
+                    try:
+                        old = json.loads(receipt.read_text())
+                        if (old['source'] == source_hash and old['dependencies'] == before and
+                                obj.exists() and file_hash(obj) == old['sha256']):
+                            row.update(object=str(obj.resolve()), sha256=old['sha256'],
+                                       status='library' if unit['kind'] == 'library' else 'cached')
+                            continue
+                    except (OSError, ValueError, KeyError, TypeError):
+                        pass
                 result = compile_step(config, kit, command, work)
                 output = getattr(result, 'stdout', '') or ''
                 if isinstance(output, str): output = output.encode()
@@ -201,8 +232,10 @@ def build(config, name, *, units=(), description=None, manifest=None, identity_f
                     dep_hashes = {}
                 else:
                     dep_hashes = dependency_hashes(config.root, dependencies((work/'unit.d').read_text()))
-                    if '/checkout/'+unit['source'] not in dep_hashes or file_hash(source) != source_hash:
+                    if source_key not in dep_hashes or file_hash(source) != source_hash:
                         raise ReconError('build: source missing from dependencies or changed during compile')
+                    if dep_hashes != before:
+                        raise ReconError('build: dependencies changed during compile')
                 data = (work/'unit.o').read_bytes()
                 if ELF(data).kind != 1:
                     raise ReconError('build: compiler output is not relocatable')

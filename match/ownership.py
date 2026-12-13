@@ -197,9 +197,8 @@ def check_boundaries(program, reports, *, all_units=False, objects=None, others=
                 raise Unusable('kept weak comparison does not describe the program symbol')
             seen_weak.add(sid)
             weak[sid].append(dict(unit=list(key), state=definition['state']))
-        # A unit with no input in a linker section does not make claims there.
-        # The recomputed report uses that object's section-name exclusions;
-        # joint coverage still includes sections contributed by other inputs.
+        # Supplied inputs can disable more exemptions than a single unit does;
+        # program-owned sections are always ordinary sections in both checks.
         expected = ({gap_key(c['gap']) for c in report['claims']} if objects is not None else
                     {gap_key(g['id']) for g in evidence.gaps if list(key) in g['units']})
         seen = set()
@@ -309,7 +308,7 @@ def check_boundaries(program, reports, *, all_units=False, objects=None, others=
             index = r['emitted_index'] if r['binding'] == 'weak' else r['unit_index']
             if index != '':
                 owners[(r['symbol_table'], r['symbol_index'])] = (r['symbol_table'], index)
-        allocated = [s for s in program.symtab if s.kind in (1, 2, 6)
+        allocated = [s for s in program.symtab if (s.kind in (1, 2, 6) or s.scope is not None)
                      and 0 < s.section < len(program.sections) and program.section(s.section).flags & 2
                      and s.section not in made]
         required = defaultdict(set)

@@ -407,11 +407,14 @@ with `_end` at that end, `__bss_start` marking the section start or earlier, and
 no object occupying the tail. The report names this rule. No general output-end
 alignment allowance covers other bytes.
 
-Padding must contain no non-thread-local symbol defined in that output section,
+Padding must contain no symbol defined in that output section,
 with any kind or binding, including an unnamed or zero-sized label; no sized
-definition in that section may overlap it. Undefined, absolute, COMMON, TLS and
+definition in that section may overlap it. Undefined, absolute, COMMON and
 other-section symbols do not occupy this section, even when their numeric values
-fall in the gap. Addresses and extents are read from the program symbol table. A veto produces `open` with section, range and first
+fall in the gap. A thread-local symbol in a thread-local section uses its value
+as an offset from the `PT_TLS` segment address; the resulting section address
+and extent veto padding in `.tdata` and `.tbss` too. Without a thread-local
+segment it remains ignored. Addresses and extents are read from the program symbol table. A veto produces `open` with section, range and first
 symbol name. The same test applies to interior alignment gaps and the `.bss`
 end rule. That rule can exclude tails of four or more bytes, wrong word
 boundaries, missing script markers and any symbol-bearing or symbol-overlapped
@@ -505,7 +508,14 @@ section type match this fixed table, read directly from the program:
 
 An allocated section of the same name in **any supplied object**, including an
 other input and a zero-sized input section, disables the exemption for that
-output section. A name alone, dynamic linkage alone, or an unexplained span in
+output section. A symbol in a listed section counts as linker-made only when
+the program assigns it to no file record (neither file scope nor layout owner)
+and no supplied object defines it. Any symbol belonging to a file record makes
+that record required like every other allocated symbol, even when its object
+is absent. Its section is then judged as an ordinary section for that program
+in both individual and joint measurements. A supplied definition disables the
+section exemption even when its input section has a different name.
+A name alone, dynamic linkage alone, or an unexplained span in
 ordinary code/data never grants an exemption. RELA remains outside the ia-32
 reader's supported input formats; its listed types do not enable decoding it.
 
@@ -568,7 +578,12 @@ identical inputs give identical bytes.
 `--check` writes nothing, including progress. It requires both existing CSVs,
 recomputes every measurement and refuses any exact row that is not measured exact,
 a higher saved percentage, a complete unit that is not measured complete, or
-higher exact function/byte counts. It prints at most 40 offending row identities
+higher exact function/byte counts. Every stored unit verdict must agree with
+measurement, and every stored function state must be supported: `todo` can
+advance to `near` or `exact`, and `near` can advance to `exact`. A stored
+`library` function or unit requires a measured `library` result; a change
+between source and library is reported as a kind mismatch in either direction.
+It prints at most 40 offending row identities
 and the total; exit 1 means overclaims, exit 0 prints `check: 0 overclaims`.
 Missing/malformed inputs, duplicate rows and invalid percentages exit 2.
 Missing measured functions count as `todo` for this gate. Ordinary measurement

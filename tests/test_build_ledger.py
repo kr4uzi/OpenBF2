@@ -5,6 +5,7 @@ import hashlib
 import io
 import json
 import os
+import struct
 from pathlib import Path
 import tempfile
 from types import SimpleNamespace
@@ -40,16 +41,81 @@ def images(values=(1, 2), repeated=False, dynamic=False):
         o.symbol('f'+str(n), 0, 1, binding=0, section=ot)
         objects[name] = o.build()
     if dynamic:
+        first = len(p.symbols)
         for name, kind in (('.dynamic', 6), ('.got', 1), ('.interp', 1), ('.hash', 5),
                            ('.gnu.version', 0x6fffffff), ('.dynstr', 3)):
             section = p.section(name, bytes(4), kind=kind, flags=3, address=0x4000+len(p.sections)*16)
             p.symbol('_DYNAMIC' if name == '.dynamic' else '_GLOBAL_OFFSET_TABLE_' if name == '.got' else '',
                      p.sections[section]['address'], 0, kind=1 if name == '.dynamic' else 0,
                      binding=0, section=section)
+        # Linker definitions precede file scopes, as unowned local symbols do.
+        p.symbols[1:] = p.symbols[first:]+p.symbols[1:first]
+        records = [n for n, s in enumerate(p.symbols) if s[4] == 4]
     return ELF(p.build()), objects, records
 
 
 class LinkerRepairs(unittest.TestCase):
+    def test_missing_interp_record_is_required_without_its_object(self):
+        p = Writer(2)
+        pt = p.section('.text', b'\x01\x02', flags=6, address=0x1000)
+        objects = {}
+        for n in range(2):
+            name = f'u{n}.cpp'
+            record = p.symbol(name, binding=0, kind=4, section=0xfff1)
+            p.symbol('f'+str(n), 0x1000+n, 1, binding=0, section=pt)
+            o = Writer(1); ot = o.section('.text', bytes([n+1]), flags=6)
+            o.symbol(name, binding=0, kind=4, section=0xfff1)
+            o.symbol('f'+str(n), 0, 1, binding=0, section=ot)
+            objects[record] = ELF(o.build())
+        interp = p.section('.interp', b'/lib/ld\0', flags=2, address=0x2000)
+        missing = p.symbol('interp.c', binding=0, kind=4, section=0xfff1)
+        p.symbol('__invoke_dynamic_linker__', 0x2000, 8, binding=0, kind=1, section=interp)
+        program = ELF(p.build())
+        reports = [compare_unit(program, obj, file_record=r)[0] for r, obj in objects.items()]
+        joint, code = check_boundaries(program, reports, all_units=True, objects=objects)
+        self.assertEqual(code, 1, joint)
+        self.assertNotIn('.interp', joint['linker_made']['sections'])
+        self.assertTrue(any(r.get('name') == 'interp.c' for r in joint['coverage']))
+        with tempfile.TemporaryDirectory() as temporary:
+            manifest = []
+            for r, obj in objects.items():
+                path = Path(temporary)/str(r); path.write_bytes(obj.data)
+                manifest.append(dict(unit=judge.key(program.symtab[0].table, r), kind='source', status='built',
+                                     object=str(path), sha256=hashlib.sha256(obj.data).hexdigest()))
+            result = judge.measure(program, manifest)
+        self.assertEqual(result['joint']['state'], 'partial')
+        self.assertIn(dict(unit=judge.key(program.symtab[0].table, missing), name='interp.c'),
+                      result['joint']['uncovered'])
+
+    def test_layout_owned_global_in_listed_section_disables_exemption(self):
+        p = Writer(2); sec = p.section('.got', bytes(3), address=0x2000)
+        p.symbol('owner.c', binding=0, kind=4, section=0xfff1)
+        p.symbol('left', 0x2000, 1, binding=0, kind=1, section=sec)
+        p.symbol('right', 0x2002, 1, binding=0, kind=1, section=sec)
+        p.symbol('middle', 0x2001, 1, kind=1, section=sec)
+        self.assertNotIn(sec, linker_sections(ELF(p.build())))
+
+    def test_file_scoped_labels_also_require_the_missing_record(self):
+        for symbol_kind in (0, 3, 6):
+            with self.subTest(kind=symbol_kind):
+                p = Writer(2); sec = p.section('.interp', bytes(4), address=0x2000)
+                p.symbol('interp.c', binding=0, kind=4, section=0xfff1)
+                p.symbol('label', 0x2000, 0, kind=symbol_kind, binding=0, section=sec)
+                program = ELF(p.build())
+                result = judge.measure(program, [])
+                self.assertEqual(result['joint']['state'], 'partial')
+                self.assertEqual([r['name'] for r in result['joint']['uncovered']], ['interp.c'])
+                result, code = check_boundaries(program, [], all_units=True, objects={})
+                self.assertEqual(code, 1)
+                self.assertTrue(any(r.get('name') == 'interp.c' for r in result['coverage']))
+
+    def test_definition_in_differently_named_input_disables_exemption(self):
+        p, _, _ = images(dynamic=True)
+        o = Writer(1); sec = o.section('.data', bytes(4))
+        o.symbol('_DYNAMIC', 0, 4, kind=1, section=sec)
+        made = linker_sections(p, [ELF(o.build())])
+        self.assertFalse(any(p.section(i).name == '.dynamic' for i in made))
+
     def test_dynamic_sections_close_without_reports_and_list_symbols(self):
         p, objects, records = images(dynamic=True)
         objs = {r: ELF(b) for r, b in zip(records, objects.values())}
@@ -95,6 +161,28 @@ class LinkerRepairs(unittest.TestCase):
         p.symtab.append(Symbol('real label', 0x1002, 0, 0, 0, section, 8, 101))
         self.assertEqual(gap_symbol(p, section, 0x1002, 0x1004).name, 'real label')
 
+    def test_tls_segment_offsets_veto_alignment_padding(self):
+        for name, kind in (('.tdata', 1), ('.tbss', 8)):
+            with self.subTest(section=name):
+                p = Writer(2)
+                sec = p.section(name, bytes(16) if kind == 1 else b'', kind=kind,
+                                size=16, flags=0x403, address=0x4010)
+                p.symbol('foreign', 0x15, 1, kind=6, section=sec)
+                blob = bytearray(p.build())
+                # An appended PT_TLS uses a different base from this section.
+                offset = len(blob)
+                blob.extend(struct.pack('<8I', 7, 0, 0x4000, 0, 0, 0x20, 4, 4))
+                struct.pack_into('<I', blob, 28, offset)
+                struct.pack_into('<HH', blob, 42, 32, 1)
+                program = ELF(bytes(blob))
+                self.assertFalse(linker_padding(program, sec, 0x4014, 0x4018, 8))
+                self.assertEqual(gap_symbol(program, sec, 0x4014, 0x4018).name, 'foreign')
+                program.symtab[-1].value = 0x13
+                program.symtab[-1].size = 2
+                self.assertFalse(linker_padding(program, sec, 0x4014, 0x4018, 8))
+                program.tls_address = None
+                self.assertTrue(linker_padding(program, sec, 0x4014, 0x4018, 8))
+
     def test_extra_python_object_without_report_refused(self):
         p, reports, objects, records = fixture()
         mapping = {records['a.cpp']: objects['a.cpp'], records['b.cpp']: objects['b.cpp']}
@@ -122,7 +210,7 @@ class BuildLedgerTests(unittest.TestCase):
         self.fail = set()
 
     def fake_compile(self, config, kit, argv, work):
-        source = argv[argv.index('-c')+1]
+        source = argv[argv.index('-c' if '-c' in argv else '-E')+1]
         name = Path(source).name; self.calls.append(name)
         if name in self.fail:
             return SimpleNamespace(returncode=1, stdout='compile failed')
@@ -196,6 +284,188 @@ class BuildLedgerTests(unittest.TestCase):
                          ['/checkout/a b.h', '/kit/$x', '/kit/one#two'])
         with self.assertRaises(ReconError): build.dependencies('nothing')
 
+    def test_header_shadowing_and_removal_in_each_search_location(self):
+        selection = [next(iter(self.desc['units']))]
+        unit = self.desc['units'][selection[0]]
+        for location in ('source', 'earlier include', 'including header'):
+            with self.subTest(location=location), tempfile.TemporaryDirectory(dir=self.root) as temporary:
+                base = Path(temporary)
+                src, early, headers, late = [base/n for n in ('src', 'early', 'headers', 'late')]
+                for folder in (src, early, headers, late): folder.mkdir()
+                source = src/'u0.cpp'; source.write_text('include')
+                outer = headers/'outer.h'; outer.write_text('nested include')
+                (late/'pick.h').write_text('1')
+                unit['source'] = str(source.relative_to(self.root))
+                self.desc['option_sets']['default']['includes'] = [
+                    str(folder.relative_to(self.root)) for folder in (early, headers, late)]
+                shadow = {'source': src, 'earlier include': early, 'including header': headers}[location]/'pick.h'
+                def compile_step(config, kit, command, work):
+                    including = outer if location == 'including header' else source
+                    chosen = next(folder/'pick.h' for folder in (including.parent, early, headers, late)
+                                  if (folder/'pick.h').exists())
+                    o = Writer(1); sec = o.section('.text', bytes([int(chosen.read_text())]), flags=6)
+                    o.symbol('u0.cpp', binding=0, kind=4, section=0xfff1)
+                    o.symbol('f0', 0, 1, binding=0, section=sec)
+                    (work/'unit.o').write_bytes(o.build())
+                    deps = [source, chosen]+([outer] if location == 'including header' else [])
+                    (work/'unit.d').write_text('unit.o: '+' '.join('/checkout/'+str(p.relative_to(self.root)) for p in deps))
+                    return SimpleNamespace(returncode=0, stdout='')
+                atomic_json(self.description, self.desc)
+                with patch.object(build, 'compile_step', compile_step):
+                    def run():
+                        return build.build(self.config, 'mini', units=selection, description=self.description,
+                                           identity_fn=lambda *_: self.identity)['units'][0]
+                    first = run(); self.assertEqual(first['status'], 'built', first)
+                    self.assertEqual(run()['status'], 'cached')
+                    shadow.write_text('2')
+                    changed = run(); self.assertEqual(changed['status'], 'built', changed)
+                    self.assertNotEqual(first['sha256'], changed['sha256'])
+                    self.assertEqual(run()['status'], 'cached')
+                    shadow.unlink()
+                    removed = run(); self.assertEqual(removed['status'], 'built', removed)
+                    self.assertEqual(removed['sha256'], first['sha256'])
+                    self.assertEqual(run()['status'], 'cached')
+                    # Equal bytes at a new spelling can still change __FILE__.
+                    shadow.symlink_to(late/'pick.h')
+                    self.assertEqual(run()['status'], 'built')
+                    self.assertEqual(run()['status'], 'cached')
+
+    def test_header_changed_during_compile_never_gets_receipt(self):
+        selection = [next(iter(self.desc['units']))]
+        atomic_json(self.description, self.desc)
+        def compile_step(config, kit, command, work):
+            result = self.fake_compile(config, kit, command, work)
+            if '-c' in command:
+                (self.root/'header.h').write_text('changed during compile')
+            return result
+        with patch.object(build, 'compile_step', compile_step):
+            row = build.build(self.config, 'mini', units=selection, description=self.description,
+                              identity_fn=lambda *_: self.identity)['units'][0]
+        self.assertEqual(row['status'], 'failed', row)
+        self.assertIn('dependencies changed during compile', row['reason'])
+        self.assertFalse(list((self.root/'cache/build').rglob('receipt.json')))
+        self.assertEqual(self.build(units=selection)['units'][0]['status'], 'built')
+
+    def test_dependency_set_changed_during_compile_never_gets_receipt(self):
+        selection = [next(iter(self.desc['units']))]
+        atomic_json(self.description, self.desc)
+        def compile_step(config, kit, command, work):
+            result = self.fake_compile(config, kit, command, work)
+            if '-c' in command:
+                (self.root/'shadow.h').write_text('new shadow')
+                path = work/'unit.d'
+                path.write_text(path.read_text().replace('/checkout/header.h', '/checkout/shadow.h'))
+            return result
+        with patch.object(build, 'compile_step', compile_step):
+            row = build.build(self.config, 'mini', units=selection, description=self.description,
+                              identity_fn=lambda *_: self.identity)['units'][0]
+        self.assertEqual(row['status'], 'failed', row)
+        self.assertIn('dependencies changed during compile', row['reason'])
+        self.assertFalse(list((self.root/'cache/build').rglob('receipt.json')))
+
+    def test_dependency_paths_normalise_inside_checkout_and_refuse_escape(self):
+        (self.root/'sub').mkdir()
+        self.assertEqual(build.dependency_hashes(self.root, ['/checkout/sub/../header.h']),
+                         {'/checkout/sub/../header.h': dict(path='/checkout/header.h',
+                                                         sha256=build.file_hash(self.root/'header.h'))})
+        with self.assertRaises(ReconError):
+            build.dependency_hashes(self.root, ['/checkout/sub/../../outside.h'])
+        with self.assertRaises(ReconError):
+            build.dependency_hashes(self.root, ['/checkout/../kit/header.h'])
+        (self.root/'escape').symlink_to(self.root.parent, target_is_directory=True)
+        with self.assertRaises(ReconError):
+            build.dependency_hashes(self.root, ['/checkout/escape/outside.h'])
+        (self.root/'sub/deeper').mkdir()
+        (self.root/'sub/header.h').write_text('nested')
+        (self.root/'alias').symlink_to('sub/deeper', target_is_directory=True)
+        self.assertEqual(build.dependency_hashes(self.root, ['/checkout/alias/../header.h']),
+                         {'/checkout/alias/../header.h': dict(path='/checkout/sub/header.h',
+                                                           sha256=build.file_hash(self.root/'sub/header.h'))})
+
+    def test_compile_accepts_dependency_that_climbs_within_checkout(self):
+        (self.root/'sub').mkdir()
+        selection = [next(iter(self.desc['units']))]
+        original = self.fake_compile
+        def compile_step(config, kit, command, work):
+            result = original(config, kit, command, work)
+            path = work/'unit.d'
+            path.write_text(path.read_text().replace('/checkout/header.h', '/checkout/sub/../header.h'))
+            return result
+        atomic_json(self.description, self.desc)
+        with patch.object(build, 'compile_step', compile_step):
+            def run():
+                return build.build(self.config, 'mini', units=selection, description=self.description,
+                                   identity_fn=lambda *_: self.identity)['units'][0]
+            self.assertEqual(run()['status'], 'built')
+            self.assertEqual(run()['status'], 'cached')
+
+    def test_description_wrong_types_are_unusable(self):
+        key = next(iter(self.desc['units']))
+        cases = [('units', key, field, bad) for field in ('option_set', 'input', 'member')
+                 for bad in (None, [], {}, 1)]
+        cases += [('option_sets', 'default', field, bad) for field in ('options', 'includes')
+                  for bad in (None, 'text', {}, [1], [[]])]
+        for section, entry, field, bad in cases:
+            with self.subTest(section=section, field=field, bad=bad):
+                desc = copy.deepcopy(self.desc); desc[section][entry][field] = bad
+                atomic_json(self.description, desc)
+                with self.assertRaises(ReconError):
+                    build.build(self.config, 'mini', description=self.description)
+        for bad in (None, [], 'text', {'c++': []}, {'c++': {}}):
+            with self.subTest(defaults=bad):
+                desc = copy.deepcopy(self.desc); desc['defaults'] = bad
+                with self.assertRaises(ReconError): build.validate_description(desc)
+
+    def test_gate_reports_library_kind_and_other_unsupported_states(self):
+        measured = self.measure(self.build())
+        ledger, units = self.root/'ledger.csv', self.root/'units.csv'
+        def findings(stored):
+            ledger.write_text(judge.csv_text(stored['ledger'], judge.LEDGER_FIELDS))
+            units.write_text(judge.csv_text(stored['units'], judge.UNIT_FIELDS))
+            return judge.regressions(measured, ledger, units)
+        for actual in ('todo', 'near', 'exact'):
+            with self.subTest(actual=actual):
+                measured['ledger'][0]['state'] = actual
+                stored = copy.deepcopy(measured); stored['ledger'][0]['state'] = 'library'
+                self.assertIn('kind mismatch', findings(stored)[0])
+        for actual in ('no source', 'failed', 'unverified', 'different', 'complete'):
+            with self.subTest(unit=actual):
+                measured['units'][0]['verdict'] = actual
+                stored = copy.deepcopy(measured); stored['units'][0].update(kind='library', verdict='library')
+                self.assertTrue(any('kind mismatch' in f for f in findings(stored)))
+        stored = copy.deepcopy(measured); stored['units'][0]['verdict'] = 'different'
+        self.assertIn('unit '+stored['units'][0]['unit'], findings(stored))
+        measured['ledger'][0]['state'] = 'library'
+        measured['units'][0].update(kind='library', verdict='library')
+        stored = copy.deepcopy(measured); stored['ledger'][0]['state'] = 'todo'
+        stored['units'][0].update(kind='source', verdict='unverified')
+        self.assertEqual(sum('kind mismatch' in f for f in findings(stored)), 2)
+        measured['ledger'][0]['state'] = 'todo'
+        stored = copy.deepcopy(measured); stored['ledger'][0]['state'] = 'near'
+        self.assertTrue(any(f.startswith('function f0 ') for f in findings(stored)))
+
+    def test_cli_gate_library_mismatches_exit_one(self):
+        manifest = self.root/'cache/build/mini/manifest.json'
+        ledger, units = self.root/'ledger.csv', self.root/'units.csv'
+        args = ['all', '--program', str(self.program), '--manifest', str(manifest),
+                '--ledger', str(ledger), '--units', str(units), '--check']
+        first_unit = next(iter(self.desc['units'].values()))
+        for state in ('exact', 'near', 'todo'):
+            with self.subTest(state=state):
+                (self.root/'u0.cpp').write_text('change' if state == 'near' else 'base')
+                first_unit['source'] = '' if state == 'todo' else 'u0.cpp'
+                measured = self.measure(self.build())
+                self.assertEqual(measured['ledger'][0]['state'], state)
+                measured['ledger'][0]['state'] = 'library'
+                measured['units'][0].update(kind='library', verdict='library')
+                ledger.write_text(judge.csv_text(measured['ledger'], judge.LEDGER_FIELDS))
+                units.write_text(judge.csv_text(measured['units'], judge.UNIT_FIELDS))
+                with redirect_stdout(io.StringIO()) as output:
+                    self.assertEqual(main(args), 1)
+                self.assertIn('function f0 ', output.getvalue())
+                self.assertIn('unit '+next(iter(self.desc['units'])), output.getvalue())
+                self.assertEqual(output.getvalue().count('kind mismatch'), 2)
+
     def test_ledger_base_change_check_and_determinism(self):
         result = self.measure(self.build())
         self.assertEqual(result['joint']['state'], 'closed', result['joint'])
@@ -247,7 +517,7 @@ class BuildLedgerTests(unittest.TestCase):
             b = build.build(self.config, 'mini', description=self.description, identity_fn=lambda *_: self.identity)
         self.assertEqual([r['status'] for r in a['units']], ['library', 'built'])
         self.assertEqual([r['status'] for r in b['units']], ['library', 'cached'])
-        self.assertEqual(len(calls), 2)
+        self.assertEqual(len(calls), 4)  # extraction, scan/compile, cached scan
         self.assertEqual(self.measure(a)['joint']['state'], 'closed')
 
     def test_missing_function_is_todo_even_when_unit_has_object(self):
@@ -284,7 +554,7 @@ class MiniTargetTests(unittest.TestCase):
             program = p.build()
             calls = []
             def compile_step(config, kit, command, work):
-                name = Path(command[command.index('-c')+1]).name
+                name = Path(command[command.index('-c' if '-c' in command else '-E')+1]).name
                 calls.append(name)
                 text = (config.root/name).read_text()
                 if 'this is a compile error' in text:

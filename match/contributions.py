@@ -6,10 +6,19 @@ from .padding import padding_instruction
 
 
 def gap_symbol(program, section, start, end):
-    """Only non-TLS definitions in this section occupy its padding."""
-    return min((s for s in program.symtab if s.section == section and s.kind != 6 and
-                (start <= s.value < end or s.size and s.value < end and s.value+s.size > start)),
-               key=lambda s: (s.value, s.table, s.index), default=None)
+    """Definitions occupy section addresses, including segment-relative TLS."""
+    found = []
+    for s in program.symtab:
+        if s.section != section:
+            continue
+        value = s.value
+        if s.kind == 6:
+            if not program.section(section).flags & 0x400 or program.tls_address is None:
+                continue
+            value += program.tls_address
+        if start <= value < end or s.size and value < end and value+s.size > start:
+            found.append((value, s.table, s.index, s))
+    return min(found, key=lambda v: v[:3])[-1] if found else None
 
 
 def linker_padding(program, section, start, end, alignment):
