@@ -1,0 +1,238 @@
+{
+  "checksum": "910cbe4bd87268a46b26c13bedaa1fdcc89d1afc2ceb18f37ec01882bb7f9d05",
+  "installer_sha256": "f94767cdaca359618664edefaa44839698ba2f9f0fc213ade7291ab0d104944d",
+  "programs": {
+    "aidll-client": {
+      "editor": {
+        "c_objects": 6,
+        "cpp_objects": 423,
+        "name": "AIDLL_r.dll",
+        "objects": 429,
+        "paths": 209,
+        "sha256": "c584aba2fbb5036c0a993d0b04e93c0cab9ab46ff05a45d2ed355b361e9d3275"
+      },
+      "editor_only_paths": 169,
+      "retail": {
+        "c_objects": 6,
+        "cpp_objects": 425,
+        "objects": 431,
+        "paths": 40,
+        "sha256": "4f56fa54a540e91844fa654cf25b09e261463b66db58bb1498f540df197db00b"
+      },
+      "retail_only_paths": 0,
+      "shared_paths": 40,
+      "unresolved_objects": 429
+    },
+    "bf2-audio": {
+      "editor": {
+        "c_objects": 28,
+        "cpp_objects": 21,
+        "name": "BF2Audio_r.dll",
+        "objects": 49,
+        "paths": 11,
+        "sha256": "3221b3bf8ddad63753b3839be88daa2e10510a4ccfa8cbe2fb5543cacf1b901b"
+      },
+      "editor_only_paths": 1,
+      "retail": {
+        "c_objects": 30,
+        "cpp_objects": 21,
+        "objects": 51,
+        "paths": 10,
+        "sha256": "f8f9ae26dc93c929745541ea587e978bb1122d0a093c212edbe81a3116303d28"
+      },
+      "retail_only_paths": 0,
+      "shared_paths": 10,
+      "unresolved_objects": 49
+    },
+    "bf2-client": {
+      "editor": {
+        "c_objects": 133,
+        "cpp_objects": 896,
+        "name": "BF2_r.exe",
+        "objects": 1029,
+        "paths": 413,
+        "sha256": "1804e4ae811e3e7d0bd7b4584032c6d77102b4573a3b26f0482ddaac5cdd3bdc"
+      },
+      "editor_only_paths": 250,
+      "retail": {
+        "c_objects": 134,
+        "cpp_objects": 897,
+        "objects": 1031,
+        "paths": 163,
+        "sha256": "2f08d8fced27d8512fc0d0681c33a0eb066947af08d156b191744cc89f4ac257"
+      },
+      "retail_only_paths": 0,
+      "shared_paths": 163,
+      "unresolved_objects": 1029
+    },
+    "core-dll": {
+      "editor": {
+        "c_objects": 6,
+        "cpp_objects": 2,
+        "name": "CoreDLL_r.dll",
+        "objects": 8,
+        "paths": 0,
+        "sha256": "28397d2dc11364deb0e73b948c3fb3917339765119cbfb0ffc675c0a12a44085"
+      },
+      "editor_only_paths": 0,
+      "retail": {
+        "c_objects": 6,
+        "cpp_objects": 2,
+        "objects": 8,
+        "paths": 0,
+        "sha256": "b10f2fe5ca101d5f7973f74628463d74678dc55bde409522ccb5190826a7e55e"
+      },
+      "retail_only_paths": 0,
+      "shared_paths": 0,
+      "unresolved_objects": 8
+    },
+    "memory-client": {
+      "editor": {
+        "c_objects": 6,
+        "cpp_objects": 13,
+        "name": "Memory_r.dll",
+        "objects": 19,
+        "paths": 0,
+        "sha256": "4a5983526f4ceca7a4505a869710f875eff00da23e16ebfb7b495a796917d4b5"
+      },
+      "editor_only_paths": 0,
+      "retail": {
+        "c_objects": 6,
+        "cpp_objects": 13,
+        "objects": 19,
+        "paths": 0,
+        "sha256": "6940da10520c59ba857144efc0541f399d2c1f659ea8e2abd5fcde0fb670689f"
+      },
+      "retail_only_paths": 0,
+      "shared_paths": 0,
+      "unresolved_objects": 19
+    },
+    "pc-regexp": {
+      "editor": {
+        "c_objects": 13,
+        "cpp_objects": 6,
+        "name": "PCRegExp_r.dll",
+        "objects": 19,
+        "paths": 0,
+        "sha256": "8363f7ccfc0b83f15806290aedea234c3c70d3819f0234d04a81acc91bf20c34"
+      },
+      "editor_only_paths": 0,
+      "retail": {
+        "c_objects": 15,
+        "cpp_objects": 6,
+        "objects": 21,
+        "paths": 0,
+        "sha256": "3d58b7b7625f71511528f15698381a1d2e6aaed3b7fc8b4b232867d76d1f161d"
+      },
+      "retail_only_paths": 0,
+      "shared_paths": 0,
+      "unresolved_objects": 19
+    },
+    "renddx9": {
+      "editor": {
+        "c_objects": 8,
+        "cpp_objects": 239,
+        "name": "RendDX9_r.dll",
+        "objects": 247,
+        "paths": 159,
+        "sha256": "dd0ee12ac2e3ee61f97a57cfd0d2317df9323513547fc9c4f8ea73e0ffebb219"
+      },
+      "editor_only_paths": 68,
+      "retail": {
+        "c_objects": 8,
+        "cpp_objects": 229,
+        "objects": 237,
+        "paths": 91,
+        "sha256": "eba84194e6871109024a747831b7c4d8007787dd4c5257a1ba4bf88b83ea485c"
+      },
+      "retail_only_paths": 0,
+      "shared_paths": 91,
+      "unresolved_objects": 247
+    },
+    "swiff-player": {
+      "editor": {
+        "c_objects": 12,
+        "cpp_objects": 71,
+        "name": "SwiffPlayer_r.dll",
+        "objects": 83,
+        "paths": 20,
+        "sha256": "e4347ce5809544123d5180a79ba5939eefe358fa56e42bfe061c0c61699715d1"
+      },
+      "editor_only_paths": 18,
+      "retail": {
+        "c_objects": 48,
+        "cpp_objects": 75,
+        "objects": 123,
+        "paths": 2,
+        "sha256": "800efc309f9c2a46d44230bc0585b0b900168eeec9a95ff9cb652bdb1f87b57d"
+      },
+      "retail_only_paths": 0,
+      "shared_paths": 2,
+      "unresolved_objects": 83
+    },
+    "texture-atlas-builder": {
+      "editor": {
+        "c_objects": 8,
+        "cpp_objects": 14,
+        "name": "TextureAtlasBuilder_r.dll",
+        "objects": 22,
+        "paths": 0,
+        "sha256": "d9d89eee7bf9ebec8ab44a9ff63a407e8c038fa7e855d5f5cfe1826a3418d6d1"
+      },
+      "editor_only_paths": 0,
+      "retail": {
+        "c_objects": 8,
+        "cpp_objects": 14,
+        "objects": 22,
+        "paths": 0,
+        "sha256": "23f3f1366477003b8a7d40356871985a20cf03b46d2972efc508fa0073e094a8"
+      },
+      "retail_only_paths": 0,
+      "shared_paths": 0,
+      "unresolved_objects": 22
+    },
+    "voip-server": {
+      "editor": {
+        "c_objects": 15,
+        "cpp_objects": 52,
+        "name": "BF2VoipServer_r.exe",
+        "objects": 67,
+        "paths": 20,
+        "sha256": "789e3da29e599dc1ff8e7aceaf9e9ff5dff0a606a47fb48dc1cf1fb73b6bc0b7"
+      },
+      "editor_only_paths": 16,
+      "retail": {
+        "c_objects": 15,
+        "cpp_objects": 50,
+        "objects": 65,
+        "paths": 4,
+        "sha256": "f56d6eb2d4010866f5e1b86345954da515201f3dd9a1ae0563db917492ec3a1a"
+      },
+      "retail_only_paths": 0,
+      "shared_paths": 4,
+      "unresolved_objects": 67
+    },
+    "voip-server-dll": {
+      "editor": {
+        "c_objects": 10,
+        "cpp_objects": 55,
+        "name": "BF2VoipServer_r.dll",
+        "objects": 65,
+        "paths": 25,
+        "sha256": "8408ed88f861939a41e3b821c27e1ba5c781e72424dcc9363b426993aaa7ed9f"
+      },
+      "editor_only_paths": 24,
+      "retail": {
+        "c_objects": 10,
+        "cpp_objects": 53,
+        "objects": 63,
+        "paths": 1,
+        "sha256": "06b66699959d3ed2dad9aef8637857075c5b4a13dcbed0783ff322fedf3f10de"
+      },
+      "retail_only_paths": 0,
+      "shared_paths": 1,
+      "unresolved_objects": 65
+    }
+  },
+  "version": 1
+}
