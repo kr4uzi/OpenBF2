@@ -179,6 +179,10 @@ the ObjectPredicator copy this gives five matching observations across three
 files. No file has evidence for every declaration. These additional header
 observations do not participate in compiler ranking or the holdout score.
 
+The [fixed-setting source comparisons](abi.md) reproduce three Mat3
+products without changing the matrix header. They also show how a matching
+Camera virtual table can coexist with regressions in other header evidence.
+
 ### Publication status
 
 The checkout has no mapped production units or accepted header receipts.

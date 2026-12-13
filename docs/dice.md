@@ -153,3 +153,7 @@ The discovery digest is
 `65966536671d42505596443cd5a1d4ad39bbd6237585d4e98b16b5ac1edd08e6`.
 The selection and validation digest is
 `d3c9d1d7c0a721588a4d61222d989dea94c31c8a1714827a25dd043b5bd04efb`.
+
+[Source and ABI comparisons](abi.md) hold setting 1 fixed and replay all
+seven units after inspecting the results. The original selection and
+independent validation above stay frozen.
