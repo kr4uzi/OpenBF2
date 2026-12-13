@@ -23,6 +23,8 @@ def commands(parser):
     batch.add_argument('plan')
     batch.add_argument('--retry-blocked', action='store_true', help='retry failed generation, compilation or layout diagnostics')
     batch.add_argument('--limit', type=int, required=True, help='maximum new candidate comparisons')
+    stage = actions.add_parser('stream-stage', help='rebuild the isolated stream sources with worker paths')
+    stage.add_argument('--pilot', action='store_true', help='allow a measured profile in this isolated check')
     units = actions.add_parser('stream-units', help='compare stream and seek objects in the registration build')
     units.add_argument('plan')
     for name in ('propose', 'check', 'audit', 'factories'):
@@ -142,6 +144,9 @@ def proposal(config, path):
 
 
 def run(config, args):
+    if args.operation == 'stream-stage':
+        from . import stream_stage
+        return stream_stage.run(config, pilot=args.pilot)
     if args.operation == 'catalog':
         from . import type_catalog
         return type_catalog.run(config, args.program)

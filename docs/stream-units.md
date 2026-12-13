@@ -134,3 +134,48 @@ source inputs and 34 as a library independently reports 59 exact
 functions, 1,867 exact function bytes, two complete units and a
 `partial` joint state. The general compiler profile and production
 totals stay unchanged.
+
+## Inspect the isolated source tree
+
+With the [stream compiler profile](dice.md#stream-compiler-profile)
+measured, run the following command.
+
+```sh
+python3 -B -m recon types stream-stage --pilot
+```
+
+Open the printed `folder` under `state/stream-stage/`. The directory name
+binds the profile, file hashes and build description. It contains
+`build.json`, `report.json` and seven reconstructed files.
+
+```text
+src/Core/Debug.h
+src/Core/IBase.h
+src/Core/Ids.h
+src/IO/Stream/IStream.h
+src/IO/Stream/MemStream.h
+src/IO/Stream/MemStream.cpp
+src/IO/Stream/StreamUtil.cpp
+```
+
+The [generator](../recon/stream_tree.py) checks every input digest, removes
+unused declarations and replaces seven expanded diagnostic expressions
+with `BF_ASSERT(condition)`. The macro captures the call location and
+stringizes the condition in `Core/Debug.h`. Its false release switch
+keeps the [diagnostic temporaries](stream-frames.md) visible during
+compilation. The name and definition are reconstruction choices. The
+generator supplies this fixed definition after checking variable content.
+Workers can call the macro. The header itself requires separate review
+because ordinary header proposals cannot define macros.
+
+The [staging check](../recon/stream_stage.py) replays the selected study
+for each record, then performs a fresh build in a private tree using
+`src` and `include` search paths. It verifies project dependencies, compiler
+identity and the runtime input. Both complete objects have the same hashes
+as the discovery builds with expanded diagnostics. Both pass the conditional
+unit comparisons above.
+
+Without `--pilot` the command requires a validated profile and currently
+refuses to stage the files. Both modes are isolated. This is a whole-unit
+build description without worker body slots. It creates no production
+source, receipts or progress entries.
