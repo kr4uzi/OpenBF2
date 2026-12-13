@@ -75,7 +75,7 @@ def _word(evidence, address):
     return value
 
 
-def _comparisons(code, starts):
+def _comparisons(code, starts, *, review=False):
     """Track the second argument through register moves to equality decisions.
 
     Registers contain 'iid', an absolute word address, or None. Follow both
@@ -85,14 +85,17 @@ def _comparisons(code, starts):
         raise ValueError('unsupported queryInterface frame')
     points = sorted(starts)+[len(code)]
     instructions = {a: code[a:b] for a, b in zip(points, points[1:])}
-    return decisions(instructions)
+    return decisions(instructions, review=review)
 
 
-def decisions(instructions, *, windows=False):
+def decisions(instructions, *, windows=False, review=False):
     """Trace the argument in a framed function, with thiscall or a stack receiver."""
     argument = 8 if windows else 12
     cleanup = b'\xc2\x04\x00' if windows else b'\xc3'
-    pending = [((3, (None,)*8, None), frozenset())]
+    registers = [None]*8
+    if windows and review:
+        registers[1] = 'this'
+    pending = [((3, tuple(registers), None), frozenset())]
     seen, addresses = set(), set()
     returned = False
     while pending:
@@ -121,7 +124,18 @@ def decisions(instructions, *, windows=False):
         if raw == b'\x5d' and instructions.get(pc) == cleanup:
             returned = True
             continue
-        if op == 0x8b and size == 3 and mod & 0xc7 == 0x45 and raw[2] in (8, 12):
+        if (review and not windows and raw == b'\x5d' and instructions.get(pc) == b'\x89\xd0'
+                and instructions.get(pc+2) == cleanup):
+            returned = True  # move EDX to EAX after restoring the frame
+            continue
+        if (review and windows and op == 0x85 and size == 2 and mod >= 0xc0 and reg == rm
+                and regs[reg] == 'this'):
+            # The receiver's null test guards a subobject adjustment. Its
+            # branch is real control flow, but contributes no interface ID.
+            flag = 'receiver'
+        elif review and not windows and raw == b'\x8d\x74\x26\x00':
+            pass  # lea esi,[esi+0] alignment
+        elif op == 0x8b and size == 3 and mod & 0xc7 == 0x45 and raw[2] in (8, 12):
             write(reg, 'iid' if raw[2] == argument else None)
         elif op in (0x89, 0x8b) and size == 2 and mod >= 0xc0:
             dst, src = (rm, reg) if op == 0x89 else (reg, rm)
@@ -147,14 +161,15 @@ def decisions(instructions, *, windows=False):
               or raw[:2] in (b'\x0f\x44', b'\x0f\x45') and size == 3 and raw[2] >= 0xc0):
             if flag is None:
                 raise ValueError('unknown queryInterface condition')
-            addresses.add(flag)
+            if flag != 'receiver':
+                addresses.add(flag)
             if size == 3:  # cmove or cmovne
                 write(raw[2] >> 3 & 7)
             else:
                 jump = pc+int.from_bytes(raw[1 if size == 2 else 2:], 'little', signed=True)
                 pending.append(((jump, registers, flag), path))
         elif raw[:2] in (b'\x0f\x94', b'\x0f\x95') and size == 3 and 0xc0 <= raw[2] <= 0xc7:
-            if flag is None:
+            if not isinstance(flag, int):
                 raise ValueError('unknown queryInterface comparison result')
             addresses.add(flag)
             write(raw[2] & 3)  # writing AL or AH invalidates EAX
@@ -181,7 +196,7 @@ def decisions(instructions, *, windows=False):
     return addresses
 
 
-def identifiers(evidence, db, shape):
+def identifiers(evidence, db, shape, *, review=False):
     """Return distinct named IID values compared by the linked primary queryInterface."""
     table = unique([s for s in evidence.program.symtab if s.kind == 1 and key(s) == shape['table']],
                    'linked stream table')
@@ -190,4 +205,4 @@ def identifiers(evidence, db, shape):
         raise ValueError('missing index or inconsistent primary stream interface')
     name = original['slots'][3]['name']
     _, data, starts = _indexed(evidence.program, db, name)
-    return sorted({_word(evidence, address) for address in _comparisons(data, starts)})
+    return sorted({_word(evidence, address) for address in _comparisons(data, starts, review=review)})

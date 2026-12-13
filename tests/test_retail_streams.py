@@ -75,6 +75,22 @@ class StreamDiscoveryTests(unittest.TestCase):
                 tables = stream.prefixes(pe, altered)
                 self.assertFalse(stream.identify(pe, altered, tables, 97)[0])
 
+    def test_review_follows_receiver_null_guard_without_inventing_an_id(self):
+        pe, fixups = windows()
+        data = bytearray(pe.data)
+        # JE from the first comparison and JNE from the second reach
+        # separate returns. Only EAX still carries the ECX receiver.
+        tail = bytes.fromhex('75 0b 85 c0 74 07 83 c0 04 5d c2 04 00 33 c0 5d c2 04 00')
+        data[0x218:0x218+len(tail)] = tail
+        data[0x20f] = 17
+        updated = PE(bytes(data))
+        with self.assertRaises(ValueError):
+            stream.windows_ids(updated, fixups, 0x1000)
+        self.assertEqual(stream.windows_ids(updated, fixups, 0x1000, review=True), [13, 97])
+        data[0x21b] = 0xc9  # test ecx,ecx after ECX has become the requested IID
+        with self.assertRaises(ValueError):
+            stream.windows_ids(PE(bytes(data)), fixups, 0x1000, review=True)
+
     def test_only_require_stub_for_supported_linux_noop_write(self):
         self.assertEqual(predict(zero=True)[0]['state'], 'proposed')
         self.assertEqual(predict(zero=True, stub=False)[0]['state'], 'unresolved')

@@ -61,6 +61,17 @@ class CapabilityTests(unittest.TestCase):
                 self.assertEqual([r['state'] for r in rows], ['unresolved', 'agree'])
                 self.assertTrue(rows[0]['reason'])
 
+    def test_review_recognizes_framed_delegation_and_mismatched_slots(self):
+        body = ('55 89 e5 81 ec 48 01 00 00 8b 45 08 8b 40 10 8b 10 89 04 24 '
+                'ff 52 24 89 ec 5d 0f b6 c0 c3')
+        win = ('8b 49 10 8b 01 ff 60 24', '8b 49 10 8b 01 ff 60 28')
+        args = fixture((body, body), win)
+        self.assertEqual([r['state'] for r in check(*args)], ['unresolved']*2)
+        self.assertEqual([r['state'] for r in check(*args, review=True)], ['agree', 'different'])
+        for old, new in [('48 01', '00 00'), ('89 04 24', '89 14 24')]:
+            bad = fixture((body.replace(old, new), body), win)
+            self.assertEqual(check(*bad, review=True)[0]['state'], 'unresolved')
+
     def test_reject_fixup_overlap_invalid_target_and_mislabeled_slot(self):
         elf, pe, _, methods = fixture()
         for field in (0xffd, 0x1000, 0x1008):

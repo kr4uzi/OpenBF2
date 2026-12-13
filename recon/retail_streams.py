@@ -40,7 +40,7 @@ def _length(raw):
     return retail_calls._length(raw)
 
 
-def windows_ids(pe, fixups, start):
+def windows_ids(pe, fixups, start, *, review=False):
     """Decode reachable comparisons. Every absolute operand requires a HIGHLOW record."""
     raw = next((data[start-base:start-base+512] for base, data in pe.code
                 if base <= start < base+len(data)), b'')
@@ -74,7 +74,7 @@ def windows_ids(pe, fixups, start):
         pending.append(after)
 
     values = set()
-    for address in interface.decisions(instructions, windows=True):
+    for address in interface.decisions(instructions, windows=True, review=review):
         word = address-pe.base
         require(word > 0 and word % 4 == 0, 'invalid interface ID address')
         _storage(pe, word, 4, writable=False)
@@ -85,7 +85,7 @@ def windows_ids(pe, fixups, start):
     return sorted(values)
 
 
-def identify(pe, fixups, tables, stream_id):
+def identify(pe, fixups, tables, stream_id, *, review=False):
     """Do not inspect capability, flush or secondary implementations here."""
     rows, failures = [], Counter()
     for table, targets in tables:
@@ -94,7 +94,7 @@ def identify(pe, fixups, tables, stream_id):
             require(getter[:2] == b'\x8b\x41' and getter[3] == 0xc3 and
                     0 < getter[2] < 128 and not getter[2] % 4, 'unsupported getRef')
             _operands(fixups, targets[1], 4)
-            values = windows_ids(pe, fixups, targets[3])
+            values = windows_ids(pe, fixups, targets[3], review=review)
             require(stream_id in values and len(values) >= 2, 'no stream ID')
             rows.append(dict(table_rva=table, targets=targets, ids=values, ref_offset=getter[2]))
         except ValueError as error:
@@ -131,15 +131,15 @@ def propose(pe, fixups, candidates, shape, ids, stub):
     return dict(result, state='proposed', methods=methods, **match)
 
 
-def predictions(evidence, db, pe, fixups, tables):
+def predictions(evidence, db, pe, fixups, tables, *, review=False):
     stream = unique(evidence.objects['_ZN4dice3hfe2io11IID_IStreamE'], 'stream IID')
     stream_id = interface._word(evidence, stream.value)
-    candidates, gaps = identify(pe, fixups, tables, stream_id)
+    candidates, gaps = identify(pe, fixups, tables, stream_id, review=review)
     rows = {}
     for name in (SAMPLE, *COHORT):
         try:
             shape = interface.interface(evidence, name)
-            ids = interface.identifiers(evidence, db, shape)
+            ids = interface.identifiers(evidence, db, shape, review=review)
             require(stream_id in ids and len(ids) >= 2, 'no named stream ID in Linux method')
             rows[name] = propose(pe, fixups, candidates, shape, ids, zero_write(evidence.program, shape))
         except (ValueError, sqlite3.Error) as error:
@@ -175,7 +175,8 @@ def score(evidence, pe, fixups, tables, snapshot):
         for i in (9, 10):
             exchanged[i]['windows_rva'] = projected[19-i]['windows_rva']
         def compare(targets):
-            return retail_stream_checks.check(evidence.program, pe, fixups, targets)
+            return retail_stream_checks.check(evidence.program, pe, fixups, targets,
+                                              review=snapshot.get('cohort_use') == 'post-hoc')
         groups = retail_stream_secondary.check(evidence, name, pe, fixups, projected, tables)
         checks[name] = dict(capabilities=compare(projected), exchanged=compare(exchanged),
                             flush=flush(sample, row), secondary=groups)
@@ -190,7 +191,7 @@ def score(evidence, pe, fixups, tables, snapshot):
     return dict(summary=summary, checks=checks)
 
 
-def run(config):
+def run(config, *, review=False):
     elf, linux_sha = retail._original(config, retail.LINUX, ELF)
     pe, windows_sha = retail._original(config, retail.PROGRAM, PE)
     evidence, fixups = TypeEvidence(elf), highlow(pe)
@@ -200,15 +201,22 @@ def run(config):
     with closing(db):
         snapshot = dict(version=1, scope='provisional', program=retail.PROGRAM, program_sha256=windows_sha,
                         linux_program=retail.LINUX, linux_sha256=linux_sha, sample=SAMPLE, cohort=list(COHORT),
-                        **predictions(evidence, db, pe, fixups, tables))
+                        **predictions(evidence, db, pe, fixups, tables, review=review))
+    if review:
+        snapshot['cohort_use'] = 'post-hoc'
     key = digest(snapshot)
     path = retail_holdout._save(config, 'predictions.json', snapshot)
     report = score(evidence, pe, fixups, tables, snapshot)
     require(key == digest(snapshot), 'prediction changed during scoring')
     report.update(version=1, scope='provisional', predictions=path, predictions_sha256=key)
+    if review:
+        report['cohort_use'] = 'post-hoc'
     result = retail_holdout._save(config, 'evaluation.json', report)
     summary = report['summary']
     status = 'provisional' if summary['proposed'] else 'blocked'
     if summary['conflicts'] or any(summary[field]['different'] for field in ('capabilities', 'flush')):
         status = 'conflict'
-    return dict(status=status, predictions=path, evaluation=result, summary=summary)
+    output = dict(status=status, predictions=path, evaluation=result, summary=summary)
+    if review:
+        output['cohort_use'] = 'post-hoc'
+    return output

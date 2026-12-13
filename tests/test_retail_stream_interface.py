@@ -93,6 +93,21 @@ class StreamInterfaceTests(unittest.TestCase):
             result = streams.identifiers(evidence, object(), streams.interface(evidence, 'Probe'))
         self.assertEqual(result, [97])
 
+    def test_review_epilogue_after_an_alignment_instruction(self):
+        query = ['55', '89e5', '8b4d0c', '3b0d00230000', '0f44d0', '8d742600', '5d', '89d0', 'c3']
+        for move in ('89d0', '89d1'):
+            query[-2] = move
+            evidence, read = fixture(query=query)
+            args = evidence, object(), streams.interface(evidence, 'Probe')
+            with patch.object(disasm, 'read_function', read):
+                with self.assertRaises(ValueError):
+                    streams.identifiers(*args)
+                if move == '89d0':
+                    self.assertEqual(streams.identifiers(*args, review=True), [97])
+                else:
+                    with self.assertRaises(ValueError):
+                        streams.identifiers(*args, review=True)
+
     def test_ambiguous_data_and_stale_index(self):
         for options in (dict(alias='word'), dict(iid='_ZN4dice3hfe2io11BAD_IStreamE'), {}):
             evidence, read = fixture(**options)

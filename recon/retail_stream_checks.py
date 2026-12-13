@@ -32,9 +32,17 @@ _WINDOWS = (
 )
 
 
-def _classify(raw, *, linux):
+def _classify(raw, *, linux, review=False):
     text = raw.hex(' ')
-    for kind, pattern in (_LINUX if linux else _WINDOWS):
+    forms = _LINUX if linux else _WINDOWS
+    if linux and review and raw.startswith(b'\x55\x89\xe5\x81\xec'):
+        # Allocate the outgoing argument area, pass the member as this,
+        # dispatch through its table and zero-extend the returned byte.
+        size = int.from_bytes(raw[5:9], 'little')
+        if 4 <= size <= 65536 and size % 4 == 0:
+            forms += (('delegate', r'55 89 e5 81 ec .. .. .. .. 8b 45 08 8b 40 (..) 8b 10 '
+                                   r'89 04 24 ff 52 (..) 89 ec 5d 0f b6 c0 c3'),)
+    for kind, pattern in forms:
         match = re.fullmatch(pattern, text) if linux else re.match(pattern, text)
         if not match:
             continue
@@ -55,7 +63,7 @@ def _classify(raw, *, linux):
     raise ValueError('unsupported capability return sequence')
 
 
-def classify_linux(elf, symbol):
+def classify_linux(elf, symbol, *, review=False):
     """Read the full sized ELF definition, never a prefix of its body."""
     if (elf.kind != 2 or not 0 < symbol.size <= 32 or elf.function(symbol.name) != symbol
             or elf.section(symbol.section).kind != 1):
@@ -63,7 +71,7 @@ def classify_linux(elf, symbol):
     section, offset = elf.at(symbol.value, symbol.size)
     if section != symbol.section:
         raise ValueError('ELF capability outside declared section')
-    return _classify(elf.bytes(section, offset, symbol.size), linux=True)[0]
+    return _classify(elf.bytes(section, offset, symbol.size), linux=True, review=review)[0]
 
 
 def _windows(pe, fixups, rva):
@@ -77,7 +85,7 @@ def _windows(pe, fixups, rva):
     return result
 
 
-def check(elf, pe, fixups, methods):
+def check(elf, pe, fixups, methods, *, review=False):
     """Inspect only the two proposed canRead and canWrite entries."""
     rows = []
     for slot, method in ((9, 'canRead'), (10, 'canWrite')):
@@ -95,12 +103,15 @@ def check(elf, pe, fixups, methods):
             parts, suffix = _names(name[4:] if name.startswith('_ZNK') else name[3:])
             if len(parts) < 2 or parts[-1] != method or suffix != 'Ev':
                 raise ValueError('unexpected capability name')
-            linux = row['linux'] = classify_linux(elf, elf.function(name))
+            linux = row['linux'] = classify_linux(elf, elf.function(name), review=review)
             windows = row['windows'] = _windows(pe, fixups, choices[0].get('windows_rva'))
             if linux == windows:
                 row.update(state='agree', reason='same capability return expression')
             elif linux['kind'] == windows['kind'] == 'constant':
                 row.update(state='different', reason='opposite constant returns')
+            elif (review and linux['kind'] == windows['kind'] == 'delegate'
+                  and linux['offset'] == windows['offset'] and linux['slot'] != windows['slot']):
+                row.update(state='different', reason='different delegated slot at the same member offset')
             else:
                 row['reason'] = 'cannot establish equivalent member layout or delegation'
         except ValueError as error:

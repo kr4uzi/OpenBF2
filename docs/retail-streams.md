@@ -75,3 +75,42 @@ A window can overlap another window's withheld slots. The scan only
 uses the specified roles as selection criteria. No capability result,
 shared flush address or secondary adjustment selects a primary table.
 A unique proposal within this supported subset can still be wrong.
+
+## Results after examining the missed cases
+
+```sh
+python3 -m recon retail bf2-w32ded --stream-review
+```
+
+The extended reader follows one additional Linux return sequence,
+including an alignment instruction, and allows the Windows implementation
+to test the original receiver before adjusting it. The receiver test
+contributes no interface ID. The capability checker also recognizes a
+framed Linux call that forwards the member object as the receiver and
+zero-extends the result. These changes use the previously missed cases.
+The summary and both evidence files carry the label `post-hoc`.
+
+| Class | IDs compared | Primary capability returns | Secondary prefixes |
+| --- | ---: | --- | --- |
+| ZipReadStream | 3 | True, false | None |
+| MemStream | 6 | True, true | One at offset 4 |
+| BufferedStream | 5 | Two calls through the member at offset 16, slots 9 and 10 | Two at offsets 4 and 8 |
+
+All three primary tables have a single supported location. The 36
+projected slots refer to 35 distinct Windows entries. All three flush
+sharing checks agree. All six capability expressions agree. Only four
+of the six exchanged controls disagree. Both `MemStream` capabilities
+return true, so exchanging them preserves both results.
+
+The three secondary prefixes each agree at all twelve positions.
+Linux supplies named adjustment thunks and their receiver deltas.
+The Windows check follows the corresponding receiver adjustments and
+direct jumps to the proposed primary entries. It found 35 adjusted
+targets and one direct inherited flush method. No secondary table
+was used to rename a primary entry.
+
+These results concern three classes and the shared prefix. A match for
+an adjustment, a return expression or an alias relationship cannot
+prove every method, recover a class layout, or verify a Windows
+function extent. The [Windows judge](windows-match.md) still lacks
+the retail debug database.
