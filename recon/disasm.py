@@ -35,9 +35,13 @@ SSE_FLOAT = re.compile(r'^(?:(?:add|sub|mul|div|sqrt|rsqrt|rcp|min|max|cmp|comi|
 
 def container_call(config, kit, work, command, original):
     """The single replaceable boundary for disassembly and batched demangling."""
-    result = toolchains.run(config, kit, command, work=str(work), capture=True,
-                            checkout=False, readonly=True,
-                            readonly_sources=((original, '/original/program'),))
+    from . import remote
+    if remote.enabled(config):
+        result = remote.run(config, kit, command, work=work, original=original)
+    else:
+        result = toolchains.run(config, kit, command, work=str(work), capture=True,
+                                checkout=False, readonly=True,
+                                readonly_sources=((original, '/original/program'),))
     if result.returncode:
         raise ReconError('disasm: kit command failed: '+str(result.stderr or result.stdout))
 

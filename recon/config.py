@@ -39,6 +39,8 @@ class Config:
             with path.open('rb') as stream:
                 self.data = tomllib.load(stream)
             # Validate the committed table before the local overlay can hide it.
+            if 'build_host' in self.data:
+                raise ReconError('build_host: set only in recon.local.toml')
             committed_models = self.data.get('models', {})
             expect(committed_models, dict, 'models')
             for entry in committed_models.values():
@@ -56,6 +58,9 @@ class Config:
         self.validate()
 
     def validate(self):
+        if 'build_host' in self.data:
+            from .remote import enabled
+            enabled(self)
         def check_json(value, key):
             if isinstance(value, dict):
                 for name, item in value.items():
