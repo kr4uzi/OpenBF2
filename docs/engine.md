@@ -493,35 +493,28 @@ boundaries. `match boundaries` checks that tested units partition each gap.
 Ownership of globals in gaps is settled by joint unit evidence and that boundary
 check, rather than promoted to certainty by the symbol stage.
 
-Measured compiler/linker evidence from the four-object fixture, in both link
-orders, found **no wrong assignment on either compiler**. Allocated linker-map
-contributions were confirmed against object section offsets. The measured totals
-per link order were:
+Measured with both compilers on the four-object fixture, in both link orders:
+**no wrong assignment**. The linker map's contributions were confirmed against
+the objects' section offsets. Counts per link order (right / wrong / undecided):
 
-| Kit | Kind | record right | anchored right | bounded right | ambiguous undecided |
-| --- | --- | ---: | ---: | ---: | ---: |
-| gcc336-i386 | functions | 15 | 14 | 0 | 0 |
-| gcc336-i386 | kept weak functions | 0 | 0 | 5 | 0 |
-| gcc424-i386 | functions, order 0 | 15 | 12 | 1 | 1 |
-| gcc424-i386 | functions, order 1 | 15 | 12 | 1 | 2 |
-| gcc424-i386 | kept weak functions | 0 | 0 | 5 | 0 |
+| Kit | Order | Kind | record | anchored | bounded | ambiguous |
+| --- | ---: | --- | --- | --- | --- | --- |
+| gcc336-i386 | 0 | functions | 13 / 0 / 0 | 12 / 0 / 0 | 1 / 0 / 0 | 0 / 0 / 5 |
+| gcc336-i386 | 0 | kept weak functions | — | — | 3 / 0 / 0 | 0 / 0 / 2 |
+| gcc336-i386 | 1 | functions | 13 / 0 / 0 | 12 / 0 / 0 | — | 0 / 0 / 6 |
+| gcc336-i386 | 1 | kept weak functions | — | — | — | 0 / 0 / 5 |
+| gcc424-i386 | 0 | functions | 13 / 0 / 0 | 11 / 0 / 0 | 2 / 0 / 0 | 0 / 0 / 5 |
+| gcc424-i386 | 0 | kept weak functions | — | — | 3 / 0 / 0 | 0 / 0 / 2 |
+| gcc424-i386 | 1 | functions | 13 / 0 / 0 | 11 / 0 / 0 | — | 0 / 0 / 7 |
+| gcc424-i386 | 1 | kept weak functions | — | — | — | 0 / 0 / 5 |
 
-These measurements validate the observed assignments, while the listed ambiguous
-functions remain undecided at the symbol stage. All nine original variant named
-checks passed on both compilers. No base unit completed under the earlier
-program-only ownership gate: ambiguous/undecided global data, weak data, and the
-listed functions prevented completeness even in unaffected units. This is the
-reason for joint evidence and conditional boundary checks.
-
-The extended fixture adds globals outside private function/data anchors and a
-unit with no private functions or objects, at an end and inside a link order.
-The driver tests complete bases and closed boundaries in both orders, ten named
-variants, and missing-function/global-data omissions. Its compact report includes
-per-unit counts and only nonexact rows, plus one truth table per order.
-The extended compiler checks require regeneration with
-`recon matchcheck gcc336-i386` and `recon matchcheck gcc424-i386`;
-success prints `KIT: matchcheck PASS`. The measured table above describes the
-previous fixture, not a compiler run of these extensions.
+Every `record`, `anchored` and `bounded` assignment was right. `ambiguous`
+entries stay undecided at the symbol stage: globals outside the file-private
+anchors, and everything next to a unit without file-private functions or
+objects. The unit test and the boundary check settle them: every base unit is
+`complete` with closed boundaries in both link orders, and each of the ten
+planted changes is found. `recon matchcheck KIT` repeats the measurement and
+writes it to `toolchains/KIT/matchcheck.md`.
 
 The original ia-32 symbol-stage derivation was rerun after moving the code; all
 assignment counts match the previous generated reports:
