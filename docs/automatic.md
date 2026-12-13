@@ -52,7 +52,16 @@ symbols. A separate startup object supplies evidence for the hidden runtime
 handle in the five files that reference it. These changes raise the pilot
 to 59 exact, 37 different and four unverified before worker changes.
 The 25 reserved bodies have 16 matches and nine differences at that point.
-All counts refer to the isolated study.
+
+A local check then tries the shared release assertion in both overloads
+of `CollisionMeshTemplate::getValidLod`. It uses the mapped slot and the
+active geometry's vector size. The mutable overload still indexes directly
+and the const overload still clamps. Both match on two comparisons of the
+combined file, adding 114 bytes and bringing the pilot to 61 matches before
+model work. The predicate is a hypothesis. Release code cannot identify the
+exact editor expression. A parked worker outcome remains in the history
+even when this check subsequently resolves that function. All counts
+refer to the isolated study.
 
 The queue dispatches only measurable differences. It compares a distinct
 indexed body first when available. Workers see the current source, original
@@ -61,6 +70,8 @@ size tiers escalate on misses. Header requests can reach the design tier
 and are retained for review. Workers cannot publish headers. Each accepted
 body needs another exact comparison without lost unit facts. The source
 write has a durable intent so recovery works on either side of the rename.
+An identical nonmatching source within the same task reuses its comparison
+only while the inputs still agree. This consumes the submitted attempt.
 Failed attempts and their strongest candidates remain in private state.
 
 `baseline.json` records the first build. `run.json` records the current

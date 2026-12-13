@@ -5,7 +5,7 @@ import json
 import os
 from pathlib import Path
 
-from . import assessment, auto_camera, auto_plan, auto_slots, build, comparison, loop, workers
+from . import assessment, auto_camera, auto_checks, auto_plan, auto_slots, build, comparison, loop, workers
 from .config import ReconError
 from .output import status as log
 from .util import atomic_bytes, atomic_json, digest, file_hash
@@ -19,6 +19,7 @@ class Candidate(comparison.Unit):
     def __init__(self, config, plan, item, original):
         self.plan = plan
         self.before = original
+        self.misses = {}
         source = self.source_root_for(config)/plan['units'][item['unit']]
         marker = plan['description']['units'][item['unit']]['bodies'][item['symbol']]
         header = source.with_suffix('.h')
@@ -53,11 +54,23 @@ class Candidate(comparison.Unit):
         return dict(self.plan['profile'], unit_name=Path(self.plan['units'][self.unit]).name)
 
     def measure(self, replacements=None):
-        if (self.before['source_sha256'] == self.inputs[self.source]
-                and (not replacements or set(replacements) == {self.source}
-                     and sha256(replacements[self.source]).hexdigest() == self.inputs[self.source])):
+        if not replacements:
+            if self.before['source_sha256'] != self.inputs[self.source]:
+                self.before = super().measure()
             return self.before.copy()
-        return super().measure(replacements)
+        if set(replacements) != {self.source}:
+            return super().measure(replacements)
+        key = sha256(replacements[self.source]).hexdigest()
+        if key == self.before['source_sha256'] or key in self.misses:
+            self.check_inputs()
+            result = self.misses.get(key, self.before).copy()
+            result['diagnostics'] += '\nIdentical source already measured. Try a different expression or request a declaration.'
+            return result
+        measured = super().measure(replacements)
+        # Every potential acceptance must still rebuild, including the final replay.
+        if measured['state'] != 'exact':
+            self.misses[key] = measured.copy()
+        return measured
 
 
 def recover(root, plan, state):
@@ -79,6 +92,8 @@ def recover(root, plan, state):
     state['files'][name] = pending['after']
     if 'snapshot' in pending:
         state['snapshot'] = pending['snapshot']
+        if 'assertions' in pending:
+            state['assertions'] = pending['assertions']
     else:
         state['finished'][pending['symbol']] = pending['report']
         state.pop('active', None)
@@ -182,6 +197,47 @@ def checkpoint(config, plan, image, state, old):
     return rows
 
 
+def check_assertions(config, plan, image, state, old):
+    """Run once per queue, including when previous worker attempts have been exhausted."""
+    unit = auto_checks.UNIT
+    if unit not in plan['units'] or 'assertions' in state:
+        return old
+    root = auto_plan.folder(config)
+    tree = root/'current'
+    name = plan['units'][unit]
+    if comparison.source_inputs(tree) != state['files']:
+        raise ReconError('unexpected input before assertion comparison')
+    text, symbols = auto_checks.propose(plan, old, (tree/name).read_text())
+    if not symbols:
+        return old
+    content = text.encode()
+    owners = [r for r in plan['pilot']+plan['remainder'] if r['unit'] == unit]
+
+    def measure():
+        return auto_plan.measure(config, plan, image, tree, owners, assisted=True, replacements={name: content})
+
+    trial = measure()
+    previous = {i['symbol']: old[i['symbol']] for i in owners}
+    if any(trial[sid]['state'] != 'exact' for sid in symbols):
+        atomic_json(root/'assertion-misses.json', trial)
+        state['assertions'] = []
+        atomic_json(root/'run.json', state)
+        return old
+    preserved(previous, trial, state['finished'])
+    if measure() != trial or comparison.source_inputs(tree) != state['files']:
+        raise ReconError('changed assertion replay')
+    results = old | trial
+    record = dict(plan=digest(plan), results=results)
+    key = digest(record)
+    atomic_json(root/'checks'/(key+'.json'), record)
+    atomic_bytes(root/'next.cpp', content)
+    state['pending'] = dict(source=name, after=sha256(content).hexdigest(), snapshot=key, assertions=symbols)
+    atomic_json(root/'run.json', state)
+    recover(root, plan, state)
+    log('Verified release checks', *symbols, flush=True)
+    return results
+
+
 def dispatch(config, plan, state, item, before):
     unit = Candidate(config, plan, item, before)
     if unit.inputs != state['files']:
@@ -201,6 +257,7 @@ def run(config, *, limit=None, pilot=False, verify=False):
     if verify or 'snapshot' not in state:
         log('Rechecking all function owners against the original', flush=True)
         baseline = checkpoint(config, plan, image, state, baseline)
+    baseline = check_assertions(config, plan, image, state, baseline)
     if verify:
         return status(config)
     count = 0
@@ -257,6 +314,7 @@ def summary(items, base, current, state):
                 exact=len(matches), exact_bytes=sum(i['size'] for i in matches),
                 bytes=sum(i['size'] for i in items), pending=len(pending),
                 unverified=sum(current[s]['state'] == 'unverified' for s in symbols),
+                assertion_matches=sum(s in symbols for s in state.get('assertions', [])),
                 outcomes=dict(outcomes), attempts=sum(r['attempts'] for r in runs),
                 tiers=dict(Counter(r['tier'] for r in runs)), **totals)
 
