@@ -5,6 +5,7 @@ import json
 from types import SimpleNamespace
 
 import prepare_abi as abi
+from abi_storage import storage
 from match import ELF
 from match.unit import run_unit
 from recon import assessment, build, calibration, profiles
@@ -93,11 +94,22 @@ def delta(entries, before, after):
                 units={u: totals([s for s, r in entries.items() if r['unit'] == u]) for u in units})
 
 
-def main():
-    label = abi.variant()
-    config = Config(abi.ROOT)
-    study = profiles.prepare(config, profiles.plan(abi.PLAN))
-    train, test = study.discovery, study.holdout
+def snapshot(config, train, rows, option, label):
+    doc, files = abi.prepare(config, label)
+    if (profiles.component(config, dict(path='cache/'+label+'.json', sha256=abi.PINS[label]))[0] != doc
+            or any(build.tree_path(config.root, n).read_bytes() != b for n, b in files.items())):
+        raise ValueError('diagnostic snapshot changed')
+    inputs = dict(train.inputs, manifest=doc, corpus=dict(library={}, probes=rows))
+    key = digest(inputs)
+    candidate = SimpleNamespace(config=config, fingerprint=key, folder=config.root/'state/calibration'/key,
+                                program=train.program, inputs=inputs, doc=doc, dice=rows)
+    measured = calibration.evidence(candidate, '1')
+    after = replay(candidate, inputs, measured, dict(option, includes=doc['includes']))
+    return key, measured, after
+
+
+def locked_baseline(study):
+    train = study.discovery
     selection = json.loads((study.folder/'selection.json').read_bytes())
     original = calibration.evidence(train, '1')
     reserved = profiles.locked(study, selection, create=False)
@@ -105,23 +117,31 @@ def main():
             or selection['evidence']['1'] != digest(original)
             or not reserved or reserved['selection'] != selection):
         raise ValueError('missing or changed baseline selection')
-    option = calibration.spec(train, train.doc, next(train.choices))
-    before = replay(train, train.inputs, original, option) | replay(test, study.inputs, reserved, option)
+    return original, reserved
 
-    doc, files = abi.prepare(config, label)
-    if (profiles.component(config, dict(path='cache/'+label+'.json', sha256=abi.PINS[label]))[0] != doc
-            or any(build.tree_path(config.root, n).read_bytes() != b for n, b in files.items())):
-        raise ValueError('diagnostic snapshot changed')
+
+def main():
+    label = abi.variant()
+    config = Config(abi.ROOT)
+    study = profiles.prepare(config, profiles.plan(abi.PLAN))
+    train, test = study.discovery, study.holdout
+    original, reserved = locked_baseline(study)
+    option = calibration.spec(train, train.doc, next(train.choices))
     rows = train.dice | test.dice
-    inputs = dict(train.inputs, manifest=doc, corpus=dict(library={}, probes=rows))
-    key = digest(inputs)
-    candidate = SimpleNamespace(config=config, fingerprint=key, folder=config.root/'state/calibration'/key,
-                                program=train.program, inputs=inputs, doc=doc, dice=rows)
-    measured = calibration.evidence(candidate, '1')
-    after = replay(candidate, inputs, measured, dict(option, includes=doc['includes']))
-    result = delta(rows, original['checks'] | reserved['checks'], measured['checks'])
+    extra = {}
+    if label == 'dice-abi-ordered':
+        base, prior, before = snapshot(config, train, rows, option, 'dice-abi-reduced')
+        prior_checks = prior['checks']
+        extra['baseline'] = base
+    else:
+        before = replay(train, train.inputs, original, option) | replay(test, study.inputs, reserved, option)
+        prior_checks = original['checks'] | reserved['checks']
+    key, measured, after = snapshot(config, train, rows, option, label)
+    if label == 'dice-abi-ordered':
+        extra['external_storage'] = storage(train.program, measured['checks'])
+    result = delta(rows, prior_checks, measured['checks'])
     result.update(diagnostic=key, discovery=train.fingerprint, validation=study.key,
-                  unit_comparison=changes(train.program, before, after))
+                  unit_comparison=changes(train.program, before, after), **extra)
     print(dumps(result), end='')
     if result['lost'] or any(r['lost_facts'] for r in result['unit_comparison'].values()):
         raise SystemExit('regression in diagnostic snapshot')

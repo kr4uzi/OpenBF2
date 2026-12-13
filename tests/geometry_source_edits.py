@@ -84,8 +84,11 @@ def apply(sources, exploratory):
     sources[base] = sources[base].replace(getter, getter.replace(' const', ''))
     path = 'Physics/CollisionMeshTemplate.cpp'
     sources[path] = mesh(sources[path], exploratory)
-    if not exploratory:
-        return
+    if exploratory:
+        construct_vectors(sources)
+
+
+def construct_vectors(sources):
     # With an explicit copy constructor the vector insertion helper copies
     # three floats. Converting the old aggregate sites keeps these units C++98.
     name = 'Math/Vec3.h'
@@ -99,6 +102,6 @@ def apply(sources, exploratory):
         text = re.sub(r'\bVec3 (\w+)\s*=\s*\{([^{};]+)\};', r'Vec3 \1(\2);', text)
         sources[name] = text
     name = 'Physics/CollisionMeshTemplate.cpp'
-    sources[name] = re.sub(r'(collisionDebugColors\[10\] = \{[^;]+;)',
+    sources[name] = re.sub(r'(static const Vec3 collisionDebugColors\[10\] = \{[^;]+;)',
                            lambda m: re.sub(r'\{([^{}]+)\}', r'Vec3(\1)', m[1]), sources[name])
     sources[name] = re.sub(r'\{ ((?:box|axis)Color\.x[^{}]+) \}', r'Vec3(\1)', sources[name])

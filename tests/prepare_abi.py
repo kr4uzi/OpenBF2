@@ -5,6 +5,7 @@ from hashlib import sha256
 import prepare_dice as dice
 import geometry_source_edits
 import logic_source_edits
+import mesh_abi
 import matrix_source_edits
 import stream_source_edits
 import vector_source_edits
@@ -15,6 +16,7 @@ from recon.util import digest, dumps
 ROOT = dice.game.ROOT
 PLAN = ROOT/'targets/bf2-linux-ia32/dice.json'
 PINS = {
+    'dice-abi-ordered': 'cd513f06417dfb3f612e6c139eb3f854c16a1134df769064a08c371f1fec64af',
     'dice-abi-fixed': '61d3c32c3f4d9e81170d181011104265c67aa737aa6b8e72f77deb7b8172aad3',
     'dice-abi-reduced': 'e3ca4a73a805782933af3b8c4b20cf68d5a66162dfeeb60d784be542600a7155',
 }
@@ -22,8 +24,12 @@ PINS = {
 
 def variant():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--exploratory', action='store_true', help='include rejected shared-header changes')
-    return 'dice-abi-fixed' if parser.parse_args().exploratory else 'dice-abi-reduced'
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument('--exploratory', dest='label', action='store_const', const='dice-abi-fixed',
+                       help='include rejected shared-header changes')
+    group.add_argument('--ordered', dest='label', action='store_const', const='dice-abi-ordered',
+                       help='compare vector and mesh definition changes with the reduced snapshot')
+    return parser.parse_args().label or 'dice-abi-reduced'
 
 
 def combine(first, last, base):
@@ -64,6 +70,8 @@ def prepare(config, label):
     matrix_source_edits.apply(sources)
     logic_source_edits.apply(sources)
     stream_source_edits.apply(sources, exploratory)
+    if label == 'dice-abi-ordered':
+        mesh_abi.apply(sources)
     files = {base+'/'+name: text.encode() for name, text in sources.items()}
     doc['pins'] = {name: sha256(data).hexdigest() for name, data in files.items()}
     if digest(doc) != PINS[label]:
