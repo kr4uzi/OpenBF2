@@ -21,6 +21,9 @@ def main(argv=None):
     sub = commands.add_parser('function')
     sub.add_argument('--program', required=True)
     sub.add_argument('--object', required=True)
+    evidence = sub.add_mutually_exclusive_group()
+    evidence.add_argument('--pdb', help='matching PE32 symbol database')
+    evidence.add_argument('--hints', help='provisional PE32 location hints for diagnostics only')
     sub.add_argument('--file-record', type=int, metavar='N',
                      help='program STT_FILE symbol-table index (unit_index from the symbol stage)')
     selection = sub.add_mutually_exclusive_group(required=True)
@@ -111,6 +114,26 @@ def main(argv=None):
                                             encoding='utf-8', newline='\n')
             print(json.dumps(result, sort_keys=True, indent=2) if args.json else report, end='\n' if args.json else '')
             return code
+        with Path(args.program).open('rb') as stream:
+            windows = stream.read(2) == b'MZ'
+        if windows:
+            from .coff import COFF
+            from .elf import MAX_FILE
+            from .pe import PE
+            from .windows import MAX_HINTS, compare as compare_windows, render as render_windows
+            if args.file_record is not None:
+                raise Unusable('--file-record requires ELF')
+            inputs = {}
+            for key, path, bound in [('pdb', args.pdb, MAX_FILE), ('hints', args.hints, MAX_HINTS)]:
+                if path is not None:
+                    with Path(path).open('rb') as stream:
+                        inputs[key] = stream.read(bound+1)
+            rows, code = compare_windows(PE.read(args.program), COFF.read(args.object),
+                                         name=args.name, all_functions=args.all, **inputs)
+            print(json.dumps(rows, sort_keys=True, indent=2) if args.json else '\n'.join(render_windows(rows)))
+            return code
+        if args.pdb is not None or args.hints is not None:
+            raise Unusable('--pdb and --hints require a PE32 image')
         rows, code = compare(ELF.read(args.program), ELF.read(args.object), name=args.name,
                              all_functions=args.all, file_record=args.file_record)
         if args.json:

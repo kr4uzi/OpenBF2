@@ -224,7 +224,9 @@ cache. Explicit pilots can select a candidate or measured profile. Changes
 to any source, header, original, compiler or judge invalidate old authority.
 
 Shared objects including the ia32 interpreter and AI library require PIC
-comparison. The judge refuses GOT, PLT and related PIC relocations. Windows
-requires a PE/COFF comparison path and corresponding source records.
-Neither scope can be validated here. The candidate template intentionally
+comparison. The judge refuses GOT, PLT and related PIC relocations.
+The [Windows function matcher](windows-match.md) requires original procedure
+records for exact results. The Windows calibration corpus still lacks
+verified original identities and unit assignments. Neither scope can be
+validated here. The candidate template intentionally
 supplies no guessed upstream version or probe identities.

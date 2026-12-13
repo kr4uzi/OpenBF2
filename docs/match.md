@@ -1,15 +1,22 @@
 # Function matching
 
 `match/` is a stand-alone Python 3.11+ package using only the standard library.
-It imports nothing from the reconstruction engine. Both inputs are read-only;
-no compiler, disassembler or input program is executed by this command.
+It imports nothing from the reconstruction engine. All inputs are read-only.
+The command runs no compiler, disassembler or input program.
 
 ```
 ./match.sh function --program PROGRAM --object OBJECT --name SYMBOL
 python3 -m match function --program PROGRAM --object OBJECT --all --json
+python3 -m match function --program IMAGE --object OBJECT --pdb DATABASE --all
 ```
 
-This level supports little-endian ELF ia-32 REL objects and linked ELF ia-32
+For i386 PE images, see [Windows function matching](windows-match.md).
+The same command selects the reader from the program header. PE comparisons
+use the same exit codes. A provisional range never establishes an exact match.
+
+## ELF function matching
+
+This path supports little-endian ELF ia-32 REL objects and linked ELF ia-32
 programs with `.symtab`. Functions are selected by symbol, including ordinary
 `.text`, `.gnu.linkonce.t.*` and COMDAT member sections. `--all` selects all named,
 defined function symbols in the object, including weak and local functions.
@@ -161,8 +168,8 @@ unverified data are explicit in the data-range list.
 
 Position-independent kinds `R_386_PLT32`, `R_386_GOT32`, `R_386_GOTOFF` and
 `R_386_GOTPC` yield `unsupported: position-independent` and exit 2 for that
-function. Other unknown kinds, RELA, non-byte mergeable strings, Windows
-objects, and non-ia-32 inputs are unsupported. Unit matching is described below.
+function. Other unknown kinds, RELA, non-byte mergeable strings and
+non-ia-32 inputs are unsupported. ELF unit matching is described below.
 Program matching is a later level.
 
 ## Calibration and worker comparisons
@@ -185,9 +192,9 @@ establish acceptance. [Header changes](headers.md) require a separate review
 and rebuild. Protocol trials and calibration results never update ledgers.
 
 An [optional build host](remote.md) may compile the object. All byte and
-relocation checks still run locally. The kit's runtime-library proofs and
-Windows COFF reader provide separate evidence about installed pieces. They
-cannot substitute for an independent PIC or PE/COFF function comparison.
+relocation checks still run locally. Kit runtime-library proofs cover
+installed pieces only. A Windows game function needs independent evidence
+from the original image and its symbol database.
 
 # Compiler check
 
