@@ -6,6 +6,11 @@
 
 **Unmeasured.** The function matcher does not support position-independent relocations.
 
+## Translation units
+
+The original contains **483 ELF file records**. Each record defines one file scope.
+All scopes remain unmeasured. The number of completed units is unknown.
+
 ## Linked image
 
 No rebuilt linked image has been compared with this original.

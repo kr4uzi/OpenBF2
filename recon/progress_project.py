@@ -93,7 +93,7 @@ def status(inventory, records, counts, stamp):
     panel.label(40, 420, f"{counts['compared']:,} bytes in exact or inexact functions from production source", 17, MUTED)
     stats = [(40, 'Binaries measured', f'{len(records)} / {len(inventory)}'),
              (388, 'Exact symbols in measured files', f"{counts['functions']:,} / {counts['symbols']:,}"),
-             (735, 'Complete units in measured files', f"{counts['complete']:,} / {counts['units']:,}")]
+             (735, 'File scopes with verdicts', f"{counts['units']:,}")]
     for x, label, value in stats:
         panel.label(x, 461, label, 17, MUTED)
         panel.label(x, 496, value, 25, INK, 650, mono=True)

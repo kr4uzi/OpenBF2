@@ -11,8 +11,6 @@ The matcher established this baseline with no production objects or mapped sourc
 | Unique function bytes | 0 | 0 | 0 | 8,281,113 | 8,281,113 |
 | Function symbols | 0 | 0 | 0 | 48,734 | 48,734 |
 
-**Units** · 0 complete, 0 different, 0 unverified, 0 failed, 786 without source and 0 library.
-
 **Joint check** · Partial with 786 uncovered units.
 
 **Type inventory** · 2,939 distinct table addresses. Whole-program totals for proven layouts, virtual tables and thunks are unavailable.
@@ -32,6 +30,12 @@ Each cell covers approximately 1/256 of the unique function bytes in address ord
 ![Compiler probe results](bf2-linux-ia32-compiler.svg)
 
 [Discovery](../dice.md#measurements) considered 14 settings. Only setting 1 went to the independent holdout. It has yet to pass validation. The required probes belong to the discovery set. These results are excluded from production coverage.
+
+## Translation units
+
+The original contains **786 ELF file records**. Each record defines one file scope.
+
+**Unit verdicts** · 0 complete, 0 different, 0 unverified, 0 failed, 786 without source and 0 library.
 
 ## Linked image
 

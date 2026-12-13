@@ -83,9 +83,13 @@ class DashboardInventoryTests(unittest.TestCase):
                 self.assertEqual(server['code_section_bytes'], 200)
 
     def test_known_totals_are_independent_of_function_matcher_support(self):
-        self.report.write_text(json.dumps(self.counts))
-        self.publish(dict(self.elf, kind='library'), self.client)
-        library = inventory(self.config)[0]
+        self.report.write_text(json.dumps(dict(self.counts, file_records_by_extension={'.c': 2, '.cpp': 6})))
+        self.publish(dict(self.elf, kind='library'), dict(self.client, c_cpp_objects=35))
+        library, client = inventory(self.config)
+        self.assertEqual(library['file_records'], 8)
+        self.assertIsNone(library['c_cpp_objects'])
+        self.assertEqual(client['c_cpp_objects'], 35)
+        self.assertIsNone(client['file_records'])
         self.assertEqual(library['functions'], 8)
         self.assertIn('position-independent', library['blocker'])
         with (self.root / 'recon.toml').open('a') as stream:
@@ -94,7 +98,21 @@ class DashboardInventoryTests(unittest.TestCase):
         large = inventory(self.config)[-1]
         self.assertEqual(large['platform'], 'Linux AMD64')
         self.assertIsNone(large['functions'])
+        self.assertIsNone(large['file_records'])
         self.assertIn('ELF64', large['blocker'])
+
+    def test_unit_evidence_requires_checked_identity_and_nonnegative_counts(self):
+        counts = dict(self.counts, sha256='b'*64, file_records_by_extension={'.c': 3})
+        self.report.write_text(json.dumps(counts))
+        self.assertIsNone(inventory(self.config)[0]['file_records'])
+        for bad in (True, -1, '3'):
+            self.report.write_text(json.dumps(dict(self.counts, file_records_by_extension={'.c': bad})))
+            with self.assertRaises(ReconError):
+                inventory(self.config)
+        self.report.unlink()
+        self.publish(self.elf, dict(self.client, c_cpp_objects=-1))
+        with self.assertRaises(ReconError):
+            inventory(self.config)
 
     def test_duplicate_missing_or_unmapped_rows_cannot_change_the_population_silently(self):
         for rows in ((self.client,), (self.elf, self.client, dict(self.client, file='SAMPLE.exe')),

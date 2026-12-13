@@ -41,6 +41,6 @@
 <text x="40" y="496" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="25" font-weight="650" fill="#f1f6fa" text-anchor="start" letter-spacing="0">1 / 23</text>
 <text x="388" y="461" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="17" font-weight="500" fill="#abc0cf" text-anchor="start" letter-spacing="0">Exact symbols in measured files</text>
 <text x="388" y="496" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="25" font-weight="650" fill="#f1f6fa" text-anchor="start" letter-spacing="0">0 / 48,734</text>
-<text x="735" y="461" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="17" font-weight="500" fill="#abc0cf" text-anchor="start" letter-spacing="0">Complete units in measured files</text>
-<text x="735" y="496" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="25" font-weight="650" fill="#f1f6fa" text-anchor="start" letter-spacing="0">0 / 786</text>
+<text x="735" y="461" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="17" font-weight="500" fill="#abc0cf" text-anchor="start" letter-spacing="0">File scopes with verdicts</text>
+<text x="735" y="496" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="25" font-weight="650" fill="#f1f6fa" text-anchor="start" letter-spacing="0">786</text>
 </svg>

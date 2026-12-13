@@ -6,6 +6,16 @@
 
 **Unmeasured.** PE function matching and confirmed function boundaries are unavailable.
 
+## Translation units
+
+The retail Rich header reports **19 C/C++ objects**. This gives a unit estimate. Retail source assignments and completion are unknown.
+
+Source identities remain unresolved for all 19 editor objects. Embedded paths provide clues without adding retail units or completion credit.
+
+| Distinct retail source paths | Distinct `_r` source paths | Shared paths |
+| ---: | ---: | ---: |
+| 0 | 0 | 0 |
+
 ## Linked image
 
 No rebuilt linked image has been compared with this original.

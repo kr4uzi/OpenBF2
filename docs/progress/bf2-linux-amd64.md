@@ -6,6 +6,10 @@
 
 **Unmeasured.** The function matcher does not support ELF64.
 
+## Translation units
+
+**Unknown.** No checked file record count or C/C++ object estimate is available.
+
 ## Linked image
 
 No rebuilt linked image has been compared with this original.

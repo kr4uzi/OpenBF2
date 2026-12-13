@@ -198,6 +198,7 @@ class PublicDashboardTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
             for path in [ROOT/'README.md', ROOT/'recon.toml', ROOT/'targets/inventory.csv',
+                         *ROOT.glob('targets/editor-units.json'),
                          *ROOT.glob('targets/*/identify.json'), *ROOT.glob('docs/progress/*')]:
                 target = root/path.relative_to(ROOT)
                 target.parent.mkdir(parents=True, exist_ok=True)

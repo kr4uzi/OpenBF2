@@ -11,7 +11,7 @@ For ELF it sums the sizes of file-backed sections flagged `SHF_EXECINSTR`.
 For PE it sums the virtual sizes of sections flagged `IMAGE_SCN_CNT_CODE`.
 Linked-image comparisons use actual file lengths.
 
-## Reading the four charts
+## Reading the project charts
 
 - **Verified rebuild** divides exact source bytes plus independently verified
   library bytes by the combined size of all original executable sections.
@@ -20,6 +20,10 @@ Linked-image comparisons use actual file lengths.
   output, receive no automatic credit. **Source compared** counts exact and
   inexact source ranges together. The function and unit counts beneath these
   bars cover the measured binaries only.
+- **Translation units** counts complete file scopes across all binaries with
+  known scopes. A second strip gives every binary equal width, including
+  targets with only estimates or no known count. The project total remains
+  unknown until all targets have reliable counts.
 - **Progress over time** uses the latest result for each binary as of each
   recorded UTC date. It shows exact source and compared source as shares of
   the current executable inventory. A binary contributes no verified bytes
@@ -39,6 +43,40 @@ bytes as the denominator for exact source coverage. They also show the matcher
 and joint verdicts. This narrower measurement can reach 100% while executable
 section bytes outside functions remain unverified.
 
+## Translation units
+
+The [binary reports](progress/README.md#translation-units) separate three
+kinds of evidence.
+
+- **Known file scopes** come from ELF `STT_FILE` records. The identification
+  reports count records by extension, including repeated filenames. Each
+  record belongs to one linked binary. The same source built into another
+  binary needs a separate comparison. The matcher must account for the same
+  number of records when a measurement exists.
+- **Estimates** use the retail Windows Rich header counts of C and C++
+  objects in `targets/inventory.csv`. These include library contributions
+  and give no source assignment per object. They never enter the file scope
+  denominator.
+- **Unknown** means a binary has neither a checked file record count nor a
+  usable object estimate. Its executable bytes still count in the project
+  coverage bar.
+
+Only a production `complete` verdict earns a completed unit. **Unresolved**
+combines different, failed and unverified unit verdicts. **Library** counts
+units designated as library inputs. **No source** means a measured file
+scope has no assigned production source. **Unmeasured** means the file
+record is known but the binary has no production measurement. The progress
+bar shows confirmed completions among known scopes, a lower bound.
+
+The third strip compares [Windows editor builds](editor-units.md) with
+their retail counterparts. It counts distinct embedded C and C++ paths
+under `Code/BF2` once per `_r` binary. Each path is shared with retail,
+unique to the editor within that pair, or of unknown overlap when the
+retail file was unavailable. A shared path cannot identify the object
+that produced it or establish a retail unit match. The dashboard reports
+these unresolved identities separately. Editor builds contribute no
+retail targets, units or verified bytes.
+
 ## Reproduce the published pages
 
 Run these commands from the checkout with Python 3.11 or newer.
@@ -53,7 +91,7 @@ with 0 for a clean result, 1 for differences and 2 for an invalid input.
 The second command regenerates the pages and the marked block of the root
 README. It leaves surrounding text in place. Both commands use the public
 [inventory](../targets/inventory.csv), program mapping, identification
-reports and [measurement snapshot](progress/data.json). Neither needs
+reports, editor reference counts and [measurement snapshot](progress/data.json). Neither needs
 original binaries, a reference tree, a compiler or a network connection.
 
 The snapshot includes a checksum, aggregate counts, evidence digests and

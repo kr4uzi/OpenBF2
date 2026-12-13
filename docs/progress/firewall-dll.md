@@ -6,6 +6,10 @@
 
 **Unmeasured.** PE function matching and confirmed function boundaries are unavailable.
 
+## Translation units
+
+The retail Rich header reports **97 C/C++ objects**. This gives a unit estimate. Retail source assignments and completion are unknown.
+
 ## Linked image
 
 No rebuilt linked image has been compared with this original.

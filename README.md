@@ -13,6 +13,10 @@ Function measurements cover **1 of 23 binaries**. The remaining 30,977,642 execu
 
 [![Verified rebuild and source coverage](docs/progress/progress.svg)](docs/progress/README.md)
 
+The matcher has confirmed **0 of 1,269 known file scopes** as complete. The project-wide translation unit total is unknown.
+
+[![Translation unit verdicts and unknown counts](docs/progress/progress_units.svg)](docs/progress/README.md#translation-units)
+
 ![Exact source and source compared over time](docs/progress/progress_chart.svg)
 
 [![Executable coverage by binary and address](docs/progress/progress_map.svg)](docs/progress/README.md)

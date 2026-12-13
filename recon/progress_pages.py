@@ -1,5 +1,5 @@
 """Generate the README block, inventory and per-binary reports from public counts."""
-from . import progress_project as project, progress_svg as svg
+from . import progress_project as project, progress_svg as svg, progress_units as units
 
 
 def count(n):
@@ -15,10 +15,16 @@ def overview(inventory, records, images, pages):
     samples = project.timeline(records)
     stamp = samples[-1]['day']
     pages['progress.svg'] = project.status(inventory, records, counts, stamp)
+    file_counts = units.totals(inventory, records)
+    pages['progress_units.svg'] = units.chart(file_counts, inventory)
     pages['progress_chart.svg'] = project.history(samples, counts['total'])
     pages['progress_map.svg'] = project.executable_map(inventory, records)
     pages['progress_image.svg'] = project.linked_images(inventory, images)
     pct = svg.percent(counts['rebuilt'], counts['total'])
+    unit_text = (f"The matcher has confirmed **{file_counts['complete']:,} of {file_counts['scopes']:,} "
+                 "known file scopes** as complete." if file_counts['scopes'] else 'No file scopes are known.')
+    if file_counts['known'] < len(inventory):
+        unit_text += ' The project-wide translation unit total is unknown.'
     return '\n'.join([
         '## Reconstruction progress', '',
         f"As of {stamp}, the matcher has verified **{pct}** of the executable bytes across **{len(inventory)} binaries** "
@@ -30,6 +36,8 @@ def overview(inventory, records, images, pages):
         "The percentage is a lower bound. Each target counts separately, including shared code.",
         '',
         '[![Verified rebuild and source coverage](docs/progress/progress.svg)](docs/progress/README.md)', '',
+        unit_text, '',
+        '[![Translation unit verdicts and unknown counts](docs/progress/progress_units.svg)](docs/progress/README.md#translation-units)', '',
         '![Exact source and source compared over time](docs/progress/progress_chart.svg)', '',
         '[![Executable coverage by binary and address](docs/progress/progress_map.svg)](docs/progress/README.md)', '',
         '![Linked image comparisons by platform](docs/progress/progress_image.svg)', '',
@@ -46,9 +54,19 @@ def index(inventory, records, images):
              'Select a binary to see its measurements, original identity and open checks. '
              'A dash means the comparison is unavailable. The project bar uses executable section bytes. Individual function percentages use unique function bytes.', '',
              '[Measurement rules and commands](../progress.md) · [Public counts](data.json) · [Project](../../README.md)']
+    counts = units.totals(inventory, records)
+    lines += ['', '## Translation units', '', '![Unit verdicts and inventory](progress_units.svg)', '',
+              f"The {counts['estimated']} Windows binaries report {counts['objects']:,} C/C++ objects. "
+              f"These estimates stay outside the completion ratio. "
+              f"Unit counts are unknown for {counts['unknown']} binaries."]
+    references = [row['reference'] for row in inventory.values() if 'reference' in row]
+    if references:
+        lines += ['', f"The [editor builds](../../targets/editor-units.json) provide reference evidence for "
+                  f"{len(references)} retail binaries. Source identities remain unresolved for all "
+                  f"{sum(r['unresolved'] for r in references):,} editor objects. These builds add no retail units."]
     for platform in dict.fromkeys(r['platform'] for r in inventory.values()):
-        lines += ['', '## '+platform, '', '| Binary | File bytes | Executable bytes | Exact function bytes | Raw image agreement |',
-                  '| --- | ---: | ---: | ---: | ---: |']
+        lines += ['', '## '+platform, '', '| Binary | File bytes | Executable bytes | Exact function bytes | Translation units | Raw image agreement |',
+                  '| --- | ---: | ---: | ---: | ---: | ---: |']
         for program, r in inventory.items():
             if r['platform'] != platform:
                 continue
@@ -59,14 +77,16 @@ def index(inventory, records, images):
             if program in images:
                 info = images[program]
                 image = svg.percent(info['equal'], max(info['size'], r['size']))
-            lines.append(f"| [{r['label']}]({program}.md) | {r['size']:,} | {r['code_section_bytes']:,} | {code} | {image} |")
+            description = units.caption(r, records.get(program))
+            lines.append(f"| [{r['label']}]({program}.md) | {r['size']:,} | {r['code_section_bytes']:,} "
+                         f"| {code} | {description} | {image} |")
     return '\n'.join(lines)+'\n'
 
 
 def measured(row, record, pages):
     program = row['program']
     m = record['match']
-    b, f, u = m['bytes'], m['functions'], m['units']
+    b, f = m['bytes'], m['functions']
     pages[link(program, 'coverage')] = svg.coverage(row, record)
     pages[link(program, 'map')] = svg.heatmap(row, record)
     pages[link(program, 'history')] = svg.history(row, record)
@@ -77,9 +97,7 @@ def measured(row, record, pages):
             '| --- | ---: | ---: | ---: | ---: | ---: |']
     for title, group in [('Unique function bytes', b), ('Function symbols', f)]:
         out.append('| '+title+' | '+' | '.join(count(group[k]) for k in ('exact', 'near', 'library', 'todo', 'total'))+' |')
-    out += ['', f"**Units** · {u['complete']:,} complete, {u['different']:,} different, {u['unverified']:,} unverified, "
-            f"{u['failed']:,} failed, {u['no_source']:,} without source and {u['library']:,} library.",
-            '', f"**Joint check** · {m['joint']['state'].capitalize()} with {m['joint']['uncovered']:,} uncovered units."]
+    out += ['', f"**Joint check** · {m['joint']['state'].capitalize()} with {m['joint']['uncovered']:,} uncovered units."]
     if m['vtables']:
         out += ['', f"**Type inventory** · {m['vtables']['total']:,} distinct table addresses. "
                 "Whole-program totals for proven layouts, virtual tables and thunks are unavailable."]
@@ -108,6 +126,7 @@ def generate(inventory, records, images):
             out.extend(measured(row, records[program], pages))
         else:
             out += ['## Production coverage', '', '**Unmeasured.** '+(row['blocker'] or 'No matcher snapshot is recorded.'), '']
+        out.extend(units.detail(row, records.get(program)))
         out += ['## Linked image', '']
         if program in images:
             image = images[program]
