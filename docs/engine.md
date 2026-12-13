@@ -51,6 +51,10 @@ comparison with chat or command workers. The operator supplies a mapped source,
 a symbol and a profile. Automatic project-wide discovery and integration remain
 outside this command.
 
+The [three-unit pilot](three-units.md) compares an isolated source tree on
+Linux and checks the same inputs with the Windows compiler. It runs without
+worker dispatch and keeps its results separate from production.
+
 The reference index reads the server ledger, client bodies, renderer attribution
 and other `docs/tracks/*/ledger.csv` tables. Table rows and renderer probable-file
 hints are all unverified. A function is counted once per program/address even
