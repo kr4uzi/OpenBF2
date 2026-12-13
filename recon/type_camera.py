@@ -159,20 +159,9 @@ def _fields(accesses, start, problems):
     return fields
 
 
-def observe(config, program_name, image, table):
-    """Use only the linked image. No external disassembly or candidate inputs."""
-    if table['name'] != CAMERA or TypeEvidence(image).describe(CAMERA) != table:
-        raise ValueError('requires the original Camera table')
-    symbols = _Symbols(image)
-    points = {g['subobject_offset']: g['address_point'] for g in table['groups']}
-    writes, accesses, thunks, problems, unresolved = [], [], [], [], []
-    for variant in ('C1', 'C2', 'D1', 'D0'):
-        try:
-            stores, words = _placements(symbols, points, variant)
-            writes.extend(stores)
-            accesses.extend(words)
-        except ValueError as error:
-            problems.append(dict(variant=variant, reason=str(error)))
+def dispatch(symbols, table):
+    """Check secondary adjustment sequences against unique primary slot addresses."""
+    thunks, unresolved = [], []
     primary = table['groups'][0]['slots']
     for group in table['groups'][1:]:
         offset = group['subobject_offset']
@@ -181,6 +170,24 @@ def observe(config, program_name, image, table):
                 thunks.append(_thunk(symbols, primary, offset, slot))
             except ValueError as error:
                 unresolved.append(dict(offset=offset, slot=slot['index'], targets=slot['targets'], reason=str(error)))
+    return thunks, unresolved
+
+
+def observe(config, program_name, image, table):
+    """Use only the linked image. No external disassembly or candidate inputs."""
+    if table['name'] != CAMERA or TypeEvidence(image).describe(CAMERA) != table:
+        raise ValueError('requires the original Camera table')
+    symbols = _Symbols(image)
+    points = {g['subobject_offset']: g['address_point'] for g in table['groups']}
+    writes, accesses, problems = [], [], []
+    for variant in ('C1', 'C2', 'D1', 'D0'):
+        try:
+            stores, words = _placements(symbols, points, variant)
+            writes.extend(stores)
+            accesses.extend(words)
+        except ValueError as error:
+            problems.append(dict(variant=variant, reason=str(error)))
+    thunks, unresolved = dispatch(symbols, table)
     for name in sorted({t['target_name'] for t in thunks}):
         row = _accessor(symbols, name)
         if row:

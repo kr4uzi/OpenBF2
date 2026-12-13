@@ -5,7 +5,7 @@ from types import SimpleNamespace
 
 from match import ELF
 from . import (build, calibration, profiles, type_allocations, type_camera, type_header,
-               type_layout, type_refinements, type_signatures)
+               type_layout, type_parent_layout, type_refinements, type_signatures)
 from .type_evidence import TypeEvidence
 from .util import atomic_bytes, atomic_json, digest
 
@@ -40,6 +40,9 @@ def inspect(config, program, name):
     else:
         layout = type_layout.infer(image, table)
         layout['allocations'] = type_allocations.observe(image, table, layout)
+        if name in type_parent_layout.TABLES:
+            layout = type_parent_layout.enrich(image, table, layout)
+            layout['thunks'], layout['open_slots'] = type_camera.dispatch(type_camera._Symbols(image), table)
     return dict(program=program, original=sha256(image.data).hexdigest(), table=table,
                 signatures=type_signatures.signatures(config, program, image, table),
                 layout=layout)
