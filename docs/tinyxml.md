@@ -1,8 +1,9 @@
 # TinyXML in the Linux ia32 executable
 
 [The reference study](../targets/bf2-linux-ia32/tinyxml.json), the
-[API study](#api-study) and the [string conversion study](#string-conversion-study)
-use the same frozen inventory. All three supply partial evidence.
+[API study](#api-study), the [string conversion study](#string-conversion-study)
+and the [fixed game setting](#fixed-game-setting) use the same frozen inventory.
+They supply partial evidence.
 Source identity remains uncertain and file ownership is incomplete.
 These declarations contain no game probes and cannot validate a production profile.
 
@@ -257,3 +258,45 @@ the API study. The manifest SHA-256 is
 `40bb33834e211ed9ddd7b1b696d72a91535e809e000e3a11a826d4b8e679793b`.
 The measured study digest is
 `082cd4642a2876057110f02fdc37e07ed1e5efc598b29b3745bf1946de26984f`.
+
+## Fixed game setting
+
+The [supplementary declaration](../tests/prepare_tinyxml_game.py) applies
+one game candidate to the string conversion study. It verifies the parent
+manifest's digest and preserves the six file hashes, both patches, compiler
+paths, ownership proposals and eligibility rules. The axes are empty.
+The entire option list is
+`-fno-pic -fno-omit-frame-pointer -fno-strict-aliasing -march=i686 -fno-exceptions -O2 -DDEDICATED=1`.
+RTTI stays at the kit default, assertions remain enabled and the STL switch
+remains undefined. The explicit function alignment option is absent.
+
+All four units compiled. The judge found **113 of 205 eligible addresses
+exact** (55.1%), covering **11,903 of 28,911 unique code bytes** (41.2%).
+There were 36 different symbols, 57 ambiguous symbols at 56 addresses and
+one zero-sized ineligible symbol. Compared with the previous i686 setting,
+45 more addresses matched and all 68 previous matches held.
+Both `FirstChild` and `NextSibling` now match all 125 bytes and their
+relocation targets. The two `IterateChildren` overloads still differ.
+Several flags changed together, so this comparison cannot identify the
+effect of any single switch. The result is **measured**. It falls short
+of the library gate, and the declaration includes no game probes.
+
+Reproduce the single comparison with the same local prerequisites.
+
+```sh
+python3 tests/prepare_tinyxml_game.py
+python3 - <<'PY'
+import json
+from pathlib import Path
+from recon import calibration
+from recon.config import Config
+print(json.dumps(calibration.flagsearch(Config('.'), Path('cache/tinyxml-game.json'), 1), indent=2))
+PY
+```
+
+The manifest SHA-256 is
+`5a4759f7c90e5b2c74b3f0251211d58c8aaec9454833d4fa4297cc36b0933c61`.
+The measured input digest is
+`4935294eff5085643f1f3c17b2596ac068507ce31a0d324adcac01a18cc1eabb`.
+The string conversion study and this comparison used the same judge digest
+`740f0d4651072f22547561206018c6464254beeb777e70bd102472203bd64bf3`.
