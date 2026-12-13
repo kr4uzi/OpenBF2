@@ -309,3 +309,29 @@ also shifts the call relocation and backward jump. Both functions remain
 different. The review stores the source pairs and reports under
 `state/stream-weak-review/`. No review can change the frozen 4/12 result
 or serve as another independent evaluation.
+
+## Independent property checks
+
+The [automatic queue study](../targets/bf2-linux-ia32/auto-profile.json)
+includes all 80 revealed probes from the stream study in discovery.
+The 12 mandatory anchors, four settings and selection rule remain fixed.
+The independent population covers 20 property methods across MapInfo
+and DemoAvailableInfo. It includes string assignments and lazy vector
+reads. Constructors, bulk deserialization and serialization have separate
+responsibilities and are outside this property set.
+
+With the pinned stream inputs available, reproduce the declaration and
+run the four discovery builds and one validation.
+
+```sh
+python3 -B tests/prepare_auto_profile.py
+python3 -B -m recon flagsearch targets/bf2-linux-ia32/auto-profile.json --limit 5
+```
+
+Settings 1, 3 and 4 tie at 56/80 and 5,244/10,076 bytes. The first
+setting matches all 12 anchors, then 17/20 independent methods and
+400/502 independent bytes. Both vector data getters contain an extra
+empty check, and the Boolean setter differs in instruction order.
+The profile remains measured. Even a successful validation would cover
+only the ten discovery units. A change to the policy module invalidates
+prior validation receipts. Replay a study before selecting its profile.

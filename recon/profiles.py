@@ -52,6 +52,32 @@ _STREAM_UNITS = frozenset(('33:4509', '33:4677'))
 # already served as controls. The four TinyXML records were measured separately.
 _REVEALED = frozenset(('33:1120', '33:3867', '33:1815', '33:3002', '33:5514',
                        '33:2830', '33:2834', '33:2844', '33:2845'))
+_AUTO_PLAN = 'targets/bf2-linux-ia32/auto-profile.json'
+AUTO_ROOT = 'cache/calibration-inputs/auto-profile'
+# Fixed before compilation. Do not substitute newly authored evidence for
+# any of the twenty property probes after examining a validation result.
+_METADATA_HOLDOUT = '5626e4d4eae465b486aad5abf9065694b39cc1c775d8ba8a5cebda08550b829b'
+
+
+def auto_discovery(config):
+    """Carry both revealed stream groups into discovery, including all misses."""
+    stream = plan(config.root/_STREAM_PLAN)
+    require(stream, 'missing prior stream plan')
+    first, last = (component(config, stream[label])[0] for label in ('discovery', 'holdout'))
+    require(_registration(config, stream, first, last, config.root/_STREAM_PLAN) == _STREAM_UNITS
+            and len(last['probes']) == 12 and set(last['units']) == {'33:2990', '33:2996'}
+            and not last['axes'] and all(first[k] == last[k] for k in
+                ('program', 'program_sha256', 'kit', 'language', 'options', 'macros', 'includes')),
+            'unexpected prior stream corpus')
+    require(all(first['pins'][p] == last['pins'][p] for p in first['pins'].keys() & last['pins'].keys()),
+            'conflicting stream pins')
+    prefix, = first['includes']
+    pins = first['pins'] | last['pins']
+    require(all(p.startswith(prefix+'/') for p in pins), 'unexpected stream input path')
+    names = {p: AUTO_ROOT+p[len(prefix):] for p in pins}
+    units = {k: names[p] for k, p in (first['units'] | last['units']).items()}
+    return stream, dict(first, probes=first['probes']+last['probes'], units=units, includes=[AUTO_ROOT],
+                        pins={names[p]: h for p, h in pins.items()}), names
 
 
 def _registration(config, doc, first, last, path):
@@ -59,6 +85,17 @@ def _registration(config, doc, first, last, path):
     registered = build.tree_path(config.root, 'targets/'+first['program']+'/dice.json')
     original = plan(registered)
     sibling = config.root/_STREAM_PLAN
+    automatic = config.root/_AUTO_PLAN
+    if path == automatic or path is None and plan(automatic) == doc:
+        require(automatic.resolve() == automatic and plan(automatic) == doc,
+                'study differs from the registered target plan')
+        prior, expected, _ = auto_discovery(config)
+        require(first == expected and all(doc[k] == prior[k] for k in ('anchors', 'worker_includes')),
+                'automatic discovery changed the prior probes, inputs or settings')
+        require(doc['holdout']['sha256'] == _METADATA_HOLDOUT and
+                set(last['units']) == {'33:91', '33:119'} and len(last['probes']) == 20,
+                'expected both complete metadata property sets')
+        return frozenset(first['units'])
     if doc == original and path != sibling:
         return None
     require(first['program'] == 'bf2-linux-ia32' and original and doc != original
@@ -240,7 +277,8 @@ def select(config, path, experiment, unit, *, pilot=False):
         return calibration.select(config, path, experiment, unit, pilot=pilot)
     study = prepare(config, doc, path=path)
     train = study.discovery
-    require(study.scope is None or unit in study.scope, 'unit outside stream profile scope')
+    require(study.scope is None or unit in study.scope,
+            'unit outside stream profile scope' if study.scope == _STREAM_UNITS else 'unit outside discovery scope')
     require(unit in train.doc['units'] or unit in study.holdout.doc['units'], 'unit outside measured game scope')
     _, selection = ranking(study)
     require(selection and selection['winner'] == experiment, 'expected the selected discovery experiment')

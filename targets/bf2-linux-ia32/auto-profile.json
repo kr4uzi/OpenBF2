@@ -1,0 +1,29 @@
+{
+  "anchors": [
+    "33:25511",
+    "33:23148",
+    "33:15235",
+    "33:60004",
+    "33:58978",
+    "33:67191",
+    "33:32612",
+    "33:26380",
+    "33:45429",
+    "33:18117",
+    "33:43097",
+    "33:64673"
+  ],
+  "discovery": {
+    "path": "cache/auto-profile-discovery.json",
+    "sha256": "79102442ecb1913b744c5c16193e0b2f97ad397dbdc80f3365d03e7d172df744"
+  },
+  "holdout": {
+    "path": "cache/auto-profile-holdout.json",
+    "sha256": "5626e4d4eae465b486aad5abf9065694b39cc1c775d8ba8a5cebda08550b829b"
+  },
+  "version": 2,
+  "worker_includes": [
+    "src",
+    "include"
+  ]
+}
