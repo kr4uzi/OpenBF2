@@ -1,0 +1,105 @@
+--- a/tinystr.cpp
++++ b/tinystr.cpp
+@@ -128 +128,2 @@ void TiXmlString ::operator = (const TiXmlString & copy)
+-void TiXmlString::append( const char* str, size_t len )
++// Altered for the ia32 API comparison.
++void TiXmlString::append( const char* str, int len )
+--- a/tinystr.h
++++ b/tinystr.h
+@@ -164 +164,2 @@ class TiXmlString
+-    void append (const char *str, size_t len );
++// Altered for the ia32 API comparison.
++    void append (const char *str, int len );
+--- a/tinyxml.cpp
++++ b/tinyxml.cpp
+@@ -316,13 +316,2 @@ bool TiXmlNode::RemoveChild( TiXmlNode* removeThis )
+-const TiXmlNode* TiXmlNode::FirstChild( const char * _value ) const
+-{
+-	const TiXmlNode* node;
+-	for ( node = firstChild; node; node = node->next )
+-	{
+-		if ( node->SValue() == _value )
+-			return node;
+-	}
+-	return 0;
+-}
+-
+-
+-TiXmlNode* TiXmlNode::FirstChild( const char * _value )
++// Altered for the ia32 API comparison.
++TiXmlNode* TiXmlNode::FirstChild( const char * _value ) const
+@@ -362,14 +351 @@ TiXmlNode* TiXmlNode::LastChild( const char * _value )
+-const TiXmlNode* TiXmlNode::IterateChildren( const TiXmlNode* previous ) const
+-{
+-	if ( !previous )
+-	{
+-		return FirstChild();
+-	}
+-	else
+-	{
+-		assert( previous->parent == this );
+-		return previous->NextSibling();
+-	}
+-}
+-
+-TiXmlNode* TiXmlNode::IterateChildren( TiXmlNode* previous )
++TiXmlNode* TiXmlNode::IterateChildren( TiXmlNode* previous ) const
+@@ -388 +364 @@ TiXmlNode* TiXmlNode::IterateChildren( TiXmlNode* previous )
+-const TiXmlNode* TiXmlNode::IterateChildren( const char * val, const TiXmlNode* previous ) const
++TiXmlNode* TiXmlNode::IterateChildren( const char * val, TiXmlNode* previous ) const
+@@ -401,25 +377 @@ const TiXmlNode* TiXmlNode::IterateChildren( const char * val, const TiXmlNode*
+-TiXmlNode* TiXmlNode::IterateChildren( const char * val, TiXmlNode* previous )
+-{
+-	if ( !previous )
+-	{
+-		return FirstChild( val );
+-	}
+-	else
+-	{
+-		assert( previous->parent == this );
+-		return previous->NextSibling( val );
+-	}
+-}
+-
+-const TiXmlNode* TiXmlNode::NextSibling( const char * _value ) const
+-{
+-	const TiXmlNode* node;
+-	for ( node = next; node; node = node->next )
+-	{
+-		if ( node->SValue() == _value )
+-			return node;
+-	}
+-	return 0;
+-}
+-
+-TiXmlNode* TiXmlNode::NextSibling( const char * _value )
++TiXmlNode* TiXmlNode::NextSibling( const char * _value ) const
+--- a/tinyxml.h
++++ b/tinyxml.h
+@@ -452,4 +452,3 @@ public:
+-	const TiXmlNode* FirstChild()	const	{ return firstChild; }		///< The first child of this node. Will be null if there are no children.
+-	TiXmlNode* FirstChild()					{ return firstChild; }
+-	const TiXmlNode* FirstChild( const char * value ) const;			///< The first child of this node with the matching 'value'. Will be null if none found.
+-	TiXmlNode* FirstChild( const char * value );						///< The first child of this node with the matching 'value'. Will be null if none found.
++// Altered for the ia32 API comparison.
++	TiXmlNode* FirstChild()	const	{ return firstChild; }		///< The first child of this node. Will be null if there are no children.
++	TiXmlNode* FirstChild( const char * value ) const;			///< The first child of this node with the matching 'value'. Will be null if none found.
+@@ -485,2 +484 @@ public:
+-	const TiXmlNode* IterateChildren( const TiXmlNode* previous ) const;
+-	TiXmlNode* IterateChildren( TiXmlNode* previous );
++	TiXmlNode* IterateChildren( TiXmlNode* previous ) const;
+@@ -489,2 +487 @@ public:
+-	const TiXmlNode* IterateChildren( const char * value, const TiXmlNode* previous ) const;
+-	TiXmlNode* IterateChildren( const char * value, TiXmlNode* previous );
++	TiXmlNode* IterateChildren( const char * value, TiXmlNode* previous ) const;
+@@ -493 +490 @@ public:
+-	const TiXmlNode* IterateChildren( const std::string& _value, const TiXmlNode* previous ) const	{	return IterateChildren (_value.c_str (), previous);	}	///< STL std::string form.
++	TiXmlNode* IterateChildren( const std::string& _value, TiXmlNode* previous ) const	{	return IterateChildren (_value.c_str (), previous);	}	///< STL std::string form.
+@@ -548,2 +545 @@ public:
+-	const TiXmlNode* NextSibling() const				{ return next; }
+-	TiXmlNode* NextSibling()							{ return next; }
++	TiXmlNode* NextSibling() const				{ return next; }
+@@ -552,2 +548 @@ public:
+-	const TiXmlNode* NextSibling( const char * ) const;
+-	TiXmlNode* NextSibling( const char * );
++	TiXmlNode* NextSibling( const char * ) const;
