@@ -71,3 +71,26 @@ cannot recover spelling or establish the contents of optimized-out code.
 Review the candidate source before considering publication. Production
 requires a separately validated profile, applicable matching gates and
 ordinary reviewable receipts.
+
+## Windows comparison
+
+With the original Windows dedicated executable and the matching compiler
+kit on the configured host, run the following commands once per frozen
+input set. Omit `--compile` to replay the stored objects offline.
+
+```sh
+PYTHONPATH=. python3 -B tests/auto_windows.py --compile
+PYTHONPATH=. python3 -B tests/auto_windows.py --compile --portable
+```
+
+The baseline builds four of eight files. The other four include
+`Platform/X87Compat.h`, which requires the unavailable `fenv.h`. A failed
+compilation gives exit code 1 on both the build and its replay. Five of
+the 100 functions have both a compiled object and an independently
+located range. All five differ.
+
+The separate compatibility check changes two headers for Mat3,
+ActionBuffer and Vote. All three files compile. Of their 22 selected
+functions, 19 have usable ranges and three have full provisional byte
+agreement. No trusted retail debug database establishes their boundaries.
+Neither comparison awards Windows match credit.
