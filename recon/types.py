@@ -23,6 +23,8 @@ def commands(parser):
     batch.add_argument('plan')
     batch.add_argument('--retry-blocked', action='store_true', help='retry failed generation, compilation or layout diagnostics')
     batch.add_argument('--limit', type=int, required=True, help='maximum new candidate comparisons')
+    units = actions.add_parser('stream-units', help='compare stream and seek objects in the registration build')
+    units.add_argument('plan')
     for name in ('propose', 'check', 'audit', 'factories'):
         action = actions.add_parser(name)
         action.add_argument('plan')
@@ -152,6 +154,9 @@ def run(config, args):
         from . import type_ledger
         return type_ledger.audit(snapshot(config, args.plan))
     item = proposal(config, args.plan)
+    if args.operation == 'stream-units':
+        from . import stream_units
+        return stream_units.run(item)
     if args.operation == 'factories':
         from . import stream_factory
         return stream_factory.run(item)

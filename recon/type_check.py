@@ -27,13 +27,16 @@ def _objects(search, result):
 
 
 def measure(item, baseline, sources, folder, *, companion=None):
-    """Use the same source paths and command. Only the in-memory input bytes vary."""
+    return measure_units(item, baseline, sources, folder, () if companion is None else (companion,))
+
+
+def measure_units(item, baseline, sources, folder, companions):
+    """Keep the pinned files and command, permitting explicitly named additional file records."""
     units = baseline.doc['units'].copy()
     extra = set()
-    if companion is not None:
-        unit, path = companion
-        if unit in units or path in item.sources:
-            raise ValueError('companion would replace a pinned input')
+    for unit, path in companions:
+        if unit in units or path in item.sources or path in extra:
+            raise ValueError('companion would replace an existing input')
         units[unit] = item.prefix+path
         extra.add(path)
     if sources.keys() != item.sources.keys() | extra:
@@ -41,7 +44,7 @@ def measure(item, baseline, sources, folder, *, companion=None):
     search = copy(baseline)
     pins = {item.prefix+n: sha256(t.encode()).hexdigest() for n, t in sources.items()}
     search.doc = dict(baseline.doc, pins=pins, units=units)
-    if companion is not None:
+    if extra:
         search.records = calibration.records_for(search.program, search.doc)
     search.inputs = dict(baseline.inputs, manifest=search.doc)
     search.fingerprint = digest(search.inputs)
@@ -51,7 +54,10 @@ def measure(item, baseline, sources, folder, *, companion=None):
         calibration.snapshot(baseline, work/'tree')
         for name, text in sources.items():
             if name in extra or text != item.sources[name]:
-                build.tree_path(work/'tree', item.prefix+name).write_bytes(text.encode())
+                path = build.tree_path(work/'tree', item.prefix+name)
+                if name in extra:
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(text.encode())
         result = calibration.measure(search, work, option)
     atomic_json(folder/'measurement.json', dict(inputs=search.inputs, result=result,
                                                 fingerprint=digest([search.fingerprint, result])))
@@ -74,6 +80,11 @@ def type_names(evidence):
 
 def facts(program, obj, unit, evidence):
     judge, report, _ = run_unit(program, obj, int(unit.split(':')[1]))
+    return unit_facts(judge, report, evidence)
+
+
+def unit_facts(judge, report, evidence):
+    """Keep the fact set tied to the same comparison as the saved unit report."""
     pending = assessment._unsettled(judge, report)
     names = type_names(evidence) if evidence is not None else None
     types, functions, binding = {}, {}, []
