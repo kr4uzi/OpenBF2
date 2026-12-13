@@ -197,6 +197,8 @@ path still requires a baseline, an after-build, actual consumption of the
 proposed header and preservation of every established fact. This protects
 against regressions without claiming knowledge of unobserved declarations.
 
-The [type evidence report](types.md) connects RTTI base records and
-virtual table entries to the unit judge's individual comparison results.
-It also records where the candidate still uses opaque dispatch helpers.
+The [type comparison](types.md#generate-and-check-a-candidate) tests
+candidate class definitions against the original tables, methods,
+constructor writes and independent getters. Its scope is a fixed study.
+It issues no header receipt. Moving a definition into a header can also
+require a coordinated implementation change, as in the MemStream example.

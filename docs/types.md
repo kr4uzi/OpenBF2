@@ -99,24 +99,156 @@ The JSON includes the original digest, judge digest, symbol keys, both
 study fingerprints and object hashes. The reader writes no source or
 ledger. Its current pilot covers Camera and MemStream.
 
-A broader reconstruction can use these records in four steps.
+## Inspect one class
 
-1. Group calls by the static interface, subobject and slot. Preserve the
-   original symbol identities and the evidence for each signature. Leave
-   missing return types, parameter types and calling conventions open.
-2. Check constructors and destructors for pointer placement. Cross-check
-   member loads, stores, array strides and allocation sizes in independent
-   callers. A vtable alone cannot recover private fields or a complete
-   class size.
-3. Propose one [reviewed header](headers.md) and replace individual opaque
-   calls with named methods in isolated builds. A partial interface with
-   guessed filler virtuals cannot establish the missing declarations.
-4. Compare every affected unit, the table targets including thunks, type
-   information, function bodies and data layout. Preserve previous facts.
-   Record what was verified for the measured target and retain unresolved
-   declarations as open questions.
+The type commands use the original executable and a fixed study. Build the
+[disassembly index](engine.md) for demangled signatures and prepare the
+[ordered snapshot](abi.md#ordered-mesh-definitions) for the build steps.
 
-The missing geometry interface is a useful next candidate. Before replacing
-the wrappers, identify the concrete tables behind the stored geometry
-pointers. Renderer evidence may be needed for operations absent from the
-dedicated executable.
+```sh
+python3 -m recon disasm bf2-linux-ia32
+python3 -m recon types inspect bf2-linux-ia32 _ZTVN4dice3hfe2io9MemStreamE > state/types-stream.json
+python3 -m recon types inspect bf2-linux-ia32 _ZTVN4dice3hfe5world6CameraE > state/types-camera.json
+```
+
+The original symbol key, mangled name, address and size must agree with
+the index entry. Aliases, thunk identities and destructor variants remain
+separate. The index resolved 26 distinct normal method targets for MemStream
+and 133 for Camera, including inherited entries. It supplies parameter lists
+and qualifiers. Ordinary method symbols leave return types open.
+
+The layout reader recognizes a limited set of ia32 instruction sequences
+starting at function entries. It checks complete constructor stores and
+destructor entry sequences against every table address point. A proposed
+four-byte field requires a consistent initializer and a separate simple
+getter. Destructor reads alone cannot qualify. The report preserves the
+symbol keys and instruction offsets behind each observation. Unrecognized
+sequences appear in `layout.ambiguities`. Camera yielded no supported
+constructor sequence or fields.
+
+For MemStream, both constructor variants and three destructor variants
+store the primary table pointer at +0 and the IAsyncStream pointer at +4.
+The original factory `33:36766` passes 32 to scalar operator new and hands
+its result to complete constructor `33:16458`. This corroborates the
+32-byte span observed in the methods. Allocation can include extra
+storage. The names, field types and any unobserved padding remain hypotheses.
+
+| Byte offset | Getter | Candidate field | Type hint |
+| ---: | --- | --- | --- |
+| 8 | getRef | m_refCount | int |
+| 12 | getPtr | m_buffer | char* |
+| 16 | getSize | m_size | unsigned int |
+| 20 | getMaxSize | m_maxSize | unsigned int |
+| 24 | getPosition | m_position | unsigned int |
+| 28 | getSizeLimit | m_sizeLimit | unsigned int |
+
+## Generate and check a candidate
+
+```sh
+python3 -m recon types propose targets/bf2-linux-ia32/memstream-type.json
+python3 -m recon types check targets/bf2-linux-ia32/memstream-type.json
+```
+
+The [plan](../targets/bf2-linux-ia32/memstream-type.json) pins the study
+by file digest, names the complete table and gives the owning file record
+and header relative to the single include root. The study pins the
+original, sources, options, macros, units and probes. The proposal uses
+one existing declaration-only class as context. It derives public bases
+from RTTI and orders virtual declarations by primary slot, combining the
+two destructor entries and retaining inherited implementations. The other
+declarations and surrounding interfaces come from the pinned hints.
+
+A missing virtual needs a uniquely identified method and an out-of-line
+definition for its return type. A missing member can take a type hint
+from a direct getter. A cast requires a separate field declaration.
+Unsupported signatures, extra virtuals, ambiguous targets and gaps in the
+observed word layout stop generation. The generated C++98 size check tests
+the candidate against the observed span. It cannot prove original spelling.
+
+The proposal directory under `state/types/` contains `proposal.json`,
+`proposal.h` and `definition.cpp`. The generator tries inline header
+definitions for weak virtual methods. The original binding makes this a
+candidate placement. Only the comparison can show what it changes.
+
+The check rebuilds the pinned baseline and proposal using the same
+compiler and paths. It checks the recorded baseline when present, rejects
+dependencies outside the pins and records who consumed the header.
+Each unit goes through the independent judge. Lost probe identities or
+unit facts block the comparison, including binding, spacing, contribution
+spans and verified header copies. It also requires the table, reachable
+type information and names, adjustment thunks, constructor placements and
+independent field witnesses. Conflicting allocation sizes block the check.
+The output gives the path to `report.json` and adjacent before and after
+measurements. A measured result can still list open methods.
+
+### MemStream results
+
+The candidate has two direct bases and 24 virtual declarations. It places
+`addRef`, `getRef`, `release` and `queryInterface` inline. Only the MemStream
+unit consumed this header in the seven-unit study. The comparison lost no
+probe or unit fact. All seven units remain incomplete.
+
+| Check | Ordered snapshot | Generated candidate |
+| --- | ---: | ---: |
+| Complete table, RTTI records and type names | 15/15 | 15/15 |
+| Supported normal targets, including destructor variants | 14/26 | 16/26 |
+| Supported adjustment thunks | 11/15 | 15/15 |
+| Fields with matched constructor and getter | 5/6 | 6/6 |
+| Selected probes across seven units | 46/67 | 46/67 |
+| Matched probe bytes | 4,665/9,350 | 4,665/9,350 |
+
+Support requires a matching body with settled references and compatible
+binding. The additional supported methods are `getRef` and `release`.
+The factory still has a binding conflict. Both constructor variants match.
+The destructor variants, `addRef`, `queryInterface`, `read`, `write` and the
+four asynchronous read and write methods still differ. This study uses
+the [measured game settings](dice.md). It creates no production source,
+receipts or ledger entries and cannot authorize [publication](headers.md).
+
+## Replace one reviewed call
+
+`python3 -m recon types check PLAN --site SITE` takes one JSON object
+containing the original caller's file record key in `unit`, its function
+key in `caller`, and an `adapter` object. The adapter fields are as follows.
+
+| Fields | Required evidence |
+| --- | --- |
+| `path`, `sha256` | Caller implementation relative to the include root and digest after proposing the header |
+| `function`, `receiver` | Free forwarding function and named, class-typed pointer parameter |
+| `helper` | Verified lookup template name, or JSON null for a direct table lookup |
+| `index`, `method`, `symbol` | Zero-based primary ordinal, member name and original target key |
+| Optional `range` | One-based inclusive lines covering the entire adapter at file scope |
+
+The [examples](../tests/test_type_calls.py) show the accepted grammar.
+The check requires a supported original caller and target, a matching
+indexed caller prototype, a unique primary target and consistent typedef,
+receiver and forwarded arguments. It tests the named call against the
+original and checks all units again. Only a successful comparison writes
+the isolated `named.cpp`. Erased receivers, unresolved slots and secondary
+adjustments require further type evidence.
+
+### Compiler diagnostic
+
+```sh
+python3 tests/type_pilot.py
+```
+
+The diagnostic uses two synthetic callers and the generated MemStream
+header. Each reads primary slot 14, `getSize` (`33:37348`), at byte offset
+56. Both named versions call `stream->getSize()`.
+
+| Original expression | Raw bytes | Named bytes | Equal caller bytes |
+| --- | ---: | ---: | --- |
+| Direct table lookup through a local pointer | 21 | 21 | Yes |
+| Lookup through the forwarding template | 23 | 21 | No |
+
+All four callers have one indirect call and no relocation fields. The
+helper version loads the target into a register before calling it. The
+other versions call through the memory operand. The diagnostic saves both
+comparisons under `example/` and exits 1 when either pair differs. These
+callers supply no game matches.
+
+The four geometry callers above still use opaque pointers. The dedicated
+executable lacks the concrete renderer tables needed to establish the
+receivers and higher slots. Resolving them requires renderer evidence and
+a supported comparison for that target. No game call was changed.
