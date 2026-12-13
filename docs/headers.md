@@ -57,3 +57,121 @@ publication blocks conflicting integrations. After interruption run the same com
 request. It repeats the comparison if the old bytes remain. If the new bytes
 are already present, it checks all current measurements against the receipt
 and leaves the file alone. No model is called and no commit is made.
+
+## Evidence for the pinned ia32 headers
+
+No complete project header qualifies for publication from the available
+measurements. The reference commit is
+`f8cd6928e0ed9e77a1f2d35a3419aa59f9d4b582`. Its
+`docs/tracks/bf2/ledger-summary.md` defines `done` as a body attribution.
+An address, a size assertion or a matching function can support a specific
+part of a declaration. Fields unused by that code, uninstantiated templates,
+other virtual slots and omitted definitions can remain invisible to it.
+Even matching every emitted method cannot recover private identifiers or
+prove the original spelling of source types.
+
+The [inventory script](../tests/audit_headers.py) reads Git objects directly.
+It checks the calibration inputs, original, object hashes and judge identity,
+then runs the independent unit checks on the two complete candidate sources
+from [game experiment 1](calibration.md#full-dedicated-c98-units). This is
+an offline replay. It needs the measured objects and makes no source changes.
+
+```sh
+python3 tests/audit_headers.py 1479f8549529a238b434122a4828ccdb4e27bbcd32a6be0909a727115a9c3136
+```
+
+`state/header-audit.csv` lists paths under `Code/BF2/`, including the
+separate `External/` inventory. It joins old ledger rows by path, address
+and size. `state/header-evidence.json` retains the unit checks with original
+symbol identities, conditional results and measured dependency hashes.
+An empty measurement cell means that the study supplied no corresponding
+evidence. The quoted-include check follows literal project include paths
+recursively, including inactive branches. It cannot establish semantic
+coverage or identify a definition supplied by a system header.
+
+| Scope | Count |
+| --- | ---: |
+| Project headers and inline files | 1,669 |
+| External headers and inline files | 731 |
+| Project files attributed at least one row in the original server ledger | 172 |
+| Project files with only `done` rows among those 172 | 129 |
+| Distinct project headers included in the two builds | 68 |
+| Byte-identical to the pinned reference | 38 |
+| Also unchanged throughout the quoted project include tree in a consuming unit | 18 |
+
+Of those 18, six have ledger entries. Only one check on that group matched
+an attributed address and size. The two translation units both remain
+incomplete. The following findings cover all five files where unit checks
+could be joined to the reference ledger. The address ties are hints about
+ownership. The independent matcher decides each symbol result.
+
+| Header | Observation |
+| --- | --- |
+| `Scene/Object/ObjectPredicator.h` | The 11-byte copy of `ObjectFlagPredicator::getFlags() const` matches `33:32109`. The other 15 prior attributions remain unconfirmed here. |
+| `Game/Objects/Base/Camera.h` | The two destructor definitions differ at `33:28361` and `33:52525`. Several accessors and arithmetic probes match in the same build. |
+| `Game/Objects/CameraTemplate.h` | Three expected definitions are absent, including both destructor variants. The candidate also moves one inline setter out of the class. |
+| `Physics/CollisionGeometry.h` | The unit lacks the `Lod` constructor at `33:42244`. The matching collision methods exercise selected fields only. |
+| `Math/LocalBoundingBox.h` | One check of `calcRadius` at `33:34116` is unresolved and the compared copy differs. The header was adapted. |
+
+### Independent declaration evidence
+
+- The linked type information for `IPersistant` at `33:50819` references
+  `IBase` at `33:35341`. Both `IObjectTemplate` at `33:19100` and `IObject`
+  at `33:57429` reference `IPersistant`. The type information for
+  `IConsoleSaveable` at `33:67598` references `IBase` as well. This supports
+  those base relationships. Destructor visibility and the complete method
+  signatures require separate evidence.
+- `Core/Flag32Bits.h` has one `done` row for constructor `33:13411`.
+  The executable scopes static object `33:54502` to that constructor.
+  The reference scopes its static to a separate `usedFlags()` helper.
+- `Core/WeakPtr.h` leaves the ordering operator unverified here. The two
+  `Core/ClassManager.h` attributions leave registry fields untested.
+  `IO/Input/Input.h` uses a chosen array extent. The two `IO/Stream/IStream.h`
+  ties cannot verify the stream interface's full virtual order.
+- The reference itself leaves declarations unresolved or partial in
+  `Core/Debug.h`, `Core/Ids.h`, `Game/GameServer/ServerInfo.h`,
+  `Game/MapInfo.h`, `Game/Objects/IObjectComponent.h`, `Math/Quat.h` and
+  `Sound/ISoundNode.h`. No complete instantiation coverage was found for
+  `Core/SmartPtr.h` or the `IO/Input/PlayerInput.h` specialization.
+
+### Fixed-setting matrix check
+
+A separate check examines the five methods declared by `Math/Mat3.h` in
+record `33:3809`. The [preparation script](../tests/prepare_mat3.py)
+pins both reference blobs, converts the 36-byte size assertion to a C++98
+array bound, retains the declarations and tests portable arithmetic in
+the implementation. The two full products expand the dedicated write order.
+
+```sh
+python3 tests/prepare_mat3.py
+python3 -m recon flagsearch cache/mat3.json --limit 1
+```
+
+The compile-time layout assertion held. The compiler emitted all five
+definitions with the expected names. None matched exactly, covering
+0 of 986 original bytes at the settings of game experiment 1.
+
+| Method | Symbol | Original bytes | Candidate bytes |
+| --- | --- | ---: | ---: |
+| `setInverse` | `33:18277` | 94 | 76 |
+| `mult` | `33:34328` | 149 | 149 |
+| `fullMult` | `33:14114` | 250 | 250 |
+| `rotMult` | `33:67821` | 87 | 87 |
+| `operator*` | `33:25129` | 406 | 272 |
+
+The experiment digest is
+`4d89e8ec89f821d36778dd146ee4f31bcad1eb4fb4569644f12a4e9faf7de0c8`.
+These differences do not isolate a header defect. The source expressions
+and compiler choices can also change the instructions.
+
+### Publication status
+
+The checkout has no mapped production units or accepted header receipts,
+and the [known-source gate](tinyxml.md) remains open. The best library
+result is 68 of 205 eligible addresses, with 56 addresses of unresolved
+ownership. Even a perfect result on the other 149 would fall short of the
+195 needed for 95 percent. Source identity, whole-library scope and the
+remaining differences also require evidence. No comparison under
+a validated profile can currently demonstrate that every dependent unit
+keeps its verified facts. The inventory writes no header, receipt or ledger.
+Use the reviewed integration path above for any later publication.
