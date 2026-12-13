@@ -19,7 +19,7 @@ _PLATFORMS = {
 def _identify(root, row, machine):
     """Use only the aggregate counts from a matching full ELF symbol table."""
     if row['format'] == 'PE':
-        return 'PE function matching and confirmed function boundaries are unavailable.'
+        return 'Windows coverage requires verified retail function boundaries and PE unit matching.'
     if row['bits'] == 64:
         blocker = 'The function matcher does not support ELF64.'
     elif row['kind'] == 'library':

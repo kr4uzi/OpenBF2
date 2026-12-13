@@ -4,7 +4,7 @@
 
 ## Production coverage
 
-**Unmeasured.** PE function matching and confirmed function boundaries are unavailable.
+**Unmeasured.** Windows coverage requires verified retail function boundaries and PE unit matching.
 
 ## Translation units
 

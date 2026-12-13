@@ -43,6 +43,11 @@ bytes as the denominator for exact source coverage. They also show the matcher
 and joint verdicts. This narrower measurement can reach 100% while executable
 section bytes outside functions remain unverified.
 
+The [Windows function judge](windows-match.md) can check individual procedures.
+Production measurement still requires verified retail boundaries and a unit
+comparison. Provisional locations and isolated compiler controls contribute
+no bytes, functions or units to these charts.
+
 ## Translation units
 
 The [binary reports](progress/README.md#translation-units) separate three
