@@ -39,8 +39,11 @@ def _git(config, *args):
                 proc.kill()
 
 
-def headers(config, prefix='Code/BF2'):
-    """Return the exact configured commit and project-relative, regular header blobs."""
+def headers(config, prefix='Code/BF2', *, sources=()):
+    """Read headers plus only the explicitly requested translation units."""
+    sources = tuple(sources)
+    if any(not _safe(p) or not p.endswith('.cpp') for p in sources):
+        raise ValueError('invalid additional reference source')
     revision = config.data.get('reference', {}).get('commit')
     if not isinstance(revision, str) or not re.fullmatch('[0-9a-f]{40}(?:[0-9a-f]{24})?', revision):
         raise ValueError('expected a full reference commit ID')
@@ -62,13 +65,15 @@ def headers(config, prefix='Code/BF2'):
         if mode not in (b'100644', b'100755') or kind != b'blob':
             continue
         path = name.decode()
-        if not path.lower().endswith(SUFFIXES):
+        if not path.lower().endswith(SUFFIXES) and path not in sources:
             continue
         if not _safe(path) or path in objects:
             raise ValueError('invalid reference header path')
         objects[path] = oid
         if len(objects) > MAX_HEADERS:
             raise ValueError('too many reference headers')
+    if set(sources)-objects.keys():
+        raise ValueError('missing regular reference source')
     if not objects:
         raise ValueError('no reference headers in '+prefix)
     files = {}

@@ -36,6 +36,14 @@ class InventoryTests(RootCase):
         _, files = inventory.headers(self.config, 'Code/BF2/Sub')
         self.assertEqual(files, {p[4:]: d for p, d in self.files.items() if p.startswith('Sub/')})
 
+    def test_only_explicit_pinned_sources_extend_the_header_inventory(self):
+        (self.folder/'a.cpp').write_text('changed')
+        _, files = inventory.headers(self.config, sources=['a.cpp'])
+        self.assertEqual(files, {**self.files, 'a.cpp': b'// ignored'})
+        for name in ('alias.h', '../outside.cpp', 'missing.cpp', 'a.h', '/a.cpp'):
+            with self.subTest(name=name), self.assertRaises(ValueError):
+                inventory.headers(self.config, sources=[name])
+
     def test_no_symbolic_names_missing_commits_or_escaping_prefixes(self):
         for prefix in ('/Code', 'Code/../BF2', 'Code:BF2', 'Code\\BF2', '.', '.git'):
             with self.subTest(prefix=prefix), self.assertRaises(ValueError):
