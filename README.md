@@ -7,20 +7,19 @@ original machine code byte for byte. `PLAN.md` describes the method, the tools a
 <!-- progress:start -->
 ## Reconstruction progress
 
-[![bf2 on Linux IA-32 · 0 / 8,281,113 unique function bytes exact](docs/progress/bf2-linux-ia32-coverage.svg)](docs/progress/bf2-linux-ia32.md)
+As of 2026-12-13, the matcher has verified **0.00%** of the executable bytes across **23 binaries** (0 of 39,588,246). Source matches account for 0 bytes and verified libraries for 0 bytes.
 
-[All 23 binaries](docs/progress/README.md) · [History](docs/progress/bf2-linux-ia32.md#history) · [Executable map](docs/progress/bf2-linux-ia32.md#executable-map) · [Measurement rules](docs/progress.md)
+Function measurements cover **1 of 23 binaries**. The remaining 30,977,642 executable bytes are unmeasured. The percentage is a lower bound. Each target counts separately, including shared code.
 
-This baseline has no production objects. Only the independent matcher can credit exact bytes.
+[![Verified rebuild and source coverage](docs/progress/progress.svg)](docs/progress/README.md)
 
-<details>
-<summary>History and executable map</summary>
+![Exact source and source compared over time](docs/progress/progress_chart.svg)
 
-![Daily exact byte coverage](docs/progress/bf2-linux-ia32-history.svg)
+[![Executable coverage by binary and address](docs/progress/progress_map.svg)](docs/progress/README.md)
 
-![Symbol density and coverage in address order](docs/progress/bf2-linux-ia32-map.svg)
+![Linked image comparisons by platform](docs/progress/progress_image.svg)
 
-</details>
+[All 23 binary reports](docs/progress/README.md) · [Measurement rules](docs/progress.md) · [Public counts](docs/progress/data.json)
 <!-- progress:end -->
 
 The original programs and the compilers are not part of this repository.

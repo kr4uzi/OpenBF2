@@ -1,5 +1,5 @@
 """Generate the README block, inventory and per-binary reports from public counts."""
-from . import progress_svg as svg
+from . import progress_project as project, progress_svg as svg
 
 
 def count(n):
@@ -10,22 +10,32 @@ def link(program, name):
     return f'{program}-{name}.svg'
 
 
-def overview(row, record, total):
-    program = row['program']
-    detail = f'docs/progress/{program}.md'
-    b = record['match']['bytes']
-    alt = f"{row['label']} on {row['platform']} · {b['exact']:,} / {b['total']:,} unique function bytes exact"
-    result = ['## Reconstruction progress', '',
-              f'[![{alt}](docs/progress/{link(program, "coverage")})]({detail})',
-              '', f'[All {total} binaries](docs/progress/README.md) · [History]({detail}#history) · '
-              f'[Executable map]({detail}#executable-map) · [Measurement rules](docs/progress.md)']
-    if record['match']['input'] == 'no-source':
-        result.extend(['', 'This baseline has no production objects. Only the independent matcher can credit exact bytes.'])
-    result.extend(['', '<details>', '<summary>History and executable map</summary>', '',
-                   f'![Daily exact byte coverage](docs/progress/{link(program, "history")})', '',
-                   f'![Symbol density and coverage in address order](docs/progress/{link(program, "map")})', '',
-                   '</details>'])
-    return '\n'.join(result)
+def overview(inventory, records, images, pages):
+    counts = project.totals(inventory, records)
+    samples = project.timeline(records)
+    stamp = samples[-1]['day']
+    pages['progress.svg'] = project.status(inventory, records, counts, stamp)
+    pages['progress_chart.svg'] = project.history(samples, counts['total'])
+    pages['progress_map.svg'] = project.executable_map(inventory, records)
+    pages['progress_image.svg'] = project.linked_images(inventory, images)
+    pct = svg.percent(counts['rebuilt'], counts['total'])
+    return '\n'.join([
+        '## Reconstruction progress', '',
+        f"As of {stamp}, the matcher has verified **{pct}** of the executable bytes across **{len(inventory)} binaries** "
+        f"({counts['rebuilt']:,} of {counts['total']:,}). "
+        f"Source matches account for {counts['exact']:,} bytes and verified libraries for {counts['library']:,} bytes.",
+        '',
+        f"Function measurements cover **{len(records)} of {len(inventory)} binaries**. "
+        f"The remaining {counts['unmeasured']:,} executable bytes are unmeasured. "
+        "The percentage is a lower bound. Each target counts separately, including shared code.",
+        '',
+        '[![Verified rebuild and source coverage](docs/progress/progress.svg)](docs/progress/README.md)', '',
+        '![Exact source and source compared over time](docs/progress/progress_chart.svg)', '',
+        '[![Executable coverage by binary and address](docs/progress/progress_map.svg)](docs/progress/README.md)', '',
+        '![Linked image comparisons by platform](docs/progress/progress_image.svg)', '',
+        f'[All {len(inventory)} binary reports](docs/progress/README.md) · [Measurement rules](docs/progress.md) · '
+        '[Public counts](docs/progress/data.json)',
+    ])
 
 
 def index(inventory, records, images):
@@ -34,7 +44,7 @@ def index(inventory, records, images):
              f'**{len(inventory)} binaries** · {len(records)} with function measurements · '
              f'{len(images)} with linked-image comparisons · {size:,} executable section bytes', '',
              'Select a binary to see its measurements, original identity and open checks. '
-             'A dash means the comparison is unavailable. Section sizes describe the inventory only.', '',
+             'A dash means the comparison is unavailable. The project bar uses executable section bytes. Individual function percentages use unique function bytes.', '',
              '[Measurement rules and commands](../progress.md) · [Public counts](data.json) · [Project](../../README.md)']
     for platform in dict.fromkeys(r['platform'] for r in inventory.values()):
         lines += ['', '## '+platform, '', '| Binary | File bytes | Executable bytes | Exact function bytes | Raw image agreement |',
@@ -89,7 +99,7 @@ def measured(row, record, pages):
     return out
 
 
-def generate(inventory, records, images, primary):
+def generate(inventory, records, images):
     pages = {'README.md': index(inventory, records, images)}
     for program, row in inventory.items():
         out = [f"# {row['label']} · {row['platform']}", '',
@@ -103,7 +113,14 @@ def generate(inventory, records, images, primary):
             image = images[program]
             pages[link(program, 'image')] = svg.image_agreement(row, image)
             out += [f'![Raw linked image comparison]({link(program, "image")})', '',
-                    f"Rebuilt file digest `{image['sha256']}`", '']
+                    '| Original section | Equal bytes | File bytes | Agreement |',
+                    '| --- | ---: | ---: | ---: |']
+            for part in image['sections']:
+                out.append(f"| {part['name']} | {part['equal']:,} | {part['total']:,} | "
+                           f"{svg.percent(part['equal'], part['total'])} |")
+            if image['size'] > row['size']:
+                out.append(f"| Extra rebuilt bytes | 0 | {image['size']-row['size']:,} | 0.00% |")
+            out += ['', f"Rebuilt file digest `{image['sha256']}`", '']
         else:
             out += ['No rebuilt linked image has been compared with this original.', '']
         out += ['## Original inventory', '', '| Measure | Value |', '| --- | ---: |',
@@ -115,4 +132,4 @@ def generate(inventory, records, images, primary):
                 f"| Unique function bytes | {count(row['unique_code_bytes'])} |",
                 '', f"Original SHA-256 `{row['sha256']}`", '']
         pages[program+'.md'] = '\n'.join(out)
-    return pages, overview(inventory[primary], records[primary], len(inventory))
+    return pages, overview(inventory, records, images, pages)

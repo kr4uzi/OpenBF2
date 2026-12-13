@@ -13,12 +13,12 @@ import unittest
 from unittest.mock import patch
 from xml.etree import ElementTree
 
-from recon import progress, progress_inventory, progress_match, progress_studies, progress_svg
+from recon import progress, progress_images, progress_inventory, progress_match, progress_studies, progress_svg
 from recon.util import digest
 
 
 ROOT = Path(__file__).resolve().parents[1]
-PRIMARY = progress.PRIMARY
+PRIMARY = 'sample-program'
 DAY = '2025-01-02'
 
 
@@ -41,8 +41,8 @@ class DashboardTests(unittest.TestCase):
                           functions=dict(total=1, todo=1, exact=0, near=0, library=0),
                           units=dict(total=1, complete=0, different=0, unverified=0, failed=0, no_source=1, library=0),
                           joint=dict(state='partial', uncovered=1), vtables=None)
-        self.match['bytes'], self.match['heatmap'] = progress_match._coverage(
-            [dict(address='0x1000', size=4, state='todo')], set(), 256)
+        self.match['bytes'], self.match['heatmap'], self.match['regions'] = progress_match._coverage(
+            [dict(address='0x1000', size=4, state='todo')], set(), 256, [(0x1000, 0x1004)])
         self.compiler = None
         for mock in (patch.object(progress_inventory, 'inventory', return_value=[self.row]),
                      patch.object(progress_match, 'measure', return_value=self.match),
@@ -62,8 +62,8 @@ class DashboardTests(unittest.TestCase):
         previous = deepcopy(record)
         self.match['input'] = 'manifest'
         self.match['functions'].update(exact=1, todo=0)
-        self.match['bytes'], self.match['heatmap'] = progress_match._coverage(
-            [dict(address='0x1000', size=4, state='exact')], set(), 256)
+        self.match['bytes'], self.match['heatmap'], self.match['regions'] = progress_match._coverage(
+            [dict(address='0x1000', size=4, state='exact')], set(), 256, [(0x1000, 0x1004)])
         updated = self.refresh(previous)
         self.assertEqual([p['exact'] for p in updated['history']], [4])
         next_day = self.refresh(previous, '2025-01-09')
@@ -94,6 +94,9 @@ class DashboardTests(unittest.TestCase):
     def test_old_class_sample_is_dropped_without_changing_production_or_history(self):
         original = self.refresh()
         record = deepcopy(original)
+        record['match'].pop('regions')
+        original['match']['regions'] = None
+        record['history'][0].pop('near')
         record['studies'] = dict(scope='isolated', compiler=record.pop('compiler'),
                                  study=dict(owner='ExampleClass', methods=41, supported_methods=13))
         records = {PRIMARY: record}
@@ -103,7 +106,7 @@ class DashboardTests(unittest.TestCase):
         self.args.measure = None
         progress.run(self.config, self.args)
         data = json.loads(path.read_text())
-        self.assertEqual(data['version'], 2)
+        self.assertEqual(data['version'], 3)
         self.assertEqual(data['records'][PRIMARY], original)
         for output in self.root.rglob('*'):
             if output.is_file():
@@ -162,10 +165,10 @@ class DashboardTests(unittest.TestCase):
                 self.assertNotIn('private-', (self.root/progress.DATA).read_text())
                 ElementTree.parse(self.root/'docs/progress'/f'{PRIMARY}-image.svg')
         with self.assertRaises(ValueError):
-            progress.compare_image(self.original, self.original, self.row, DAY)
+            progress_images.compare_image(self.original, self.original, self.row, DAY)
         self.original.write_bytes(b'other')
         with self.assertRaises(ValueError):
-            progress.compare_image(self.original, rebuilt, self.row, DAY)
+            progress_images.compare_image(self.original, rebuilt, self.row, DAY)
 
     def test_preserve_text_and_reject_broken_snapshot_before_render(self):
         progress.run(self.config, self.args)

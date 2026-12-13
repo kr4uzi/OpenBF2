@@ -91,6 +91,9 @@ class ProgressTests(unittest.TestCase):
         self.assertEqual(result['joint'], dict(state='closed', uncovered=0))
         self.assertEqual(result['heatmap'][0]['exact'], 3)
         self.assertEqual(result['heatmap'][0]['library'], 1)
+        self.assertEqual(len(result['regions']), 128)
+        self.assertEqual(sum(b['exact'] for b in result['regions']), 3)
+        self.assertEqual(sum(b['library'] for b in result['regions']), 4)
         self.assertIsNone(result['vtables'])
         self.assertEqual(result, self.snapshot(manifest=self.manifest.relative_to(self.root), cells=2))
         self.assertEqual(before, {p: file_hash(p) for p in self.root.rglob('*') if p.is_file()})
@@ -106,6 +109,29 @@ class ProgressTests(unittest.TestCase):
         result = self.snapshot()
         self.assertEqual(result['functions']['library'], 1)
         self.assertEqual(result['bytes'], dict(total=7, exact=0, near=3, todo=4, library=0))
+        self.assertEqual(sum(b['todo'] for b in result['regions']), 4)
+        self.assertEqual(sum(b['library'] for b in result['regions']), 0)
+
+    def test_regions_use_executable_section_bytes_in_address_order(self):
+        # Four bytes precede the seven function bytes. Another 117 follow.
+        # The sections intentionally appear out of address order in the ELF.
+        self.program.section('.tail', bytes(117), flags=6, address=0x5000)
+        self.program.section('.plt', bytes(4), flags=6, address=0x400)
+        self.program.section('.rodata', bytes(80), flags=2, address=0x2000)
+        self.program.section('.bss', kind=8, size=32, flags=6, address=0x3000)
+        self.original.write_bytes(self.program.build())
+        result = self.snapshot(cells=3)
+        self.assertEqual(result['bytes']['total'], 7)
+        self.assertEqual(len(result['heatmap']), 3)
+        unattributed = dict(total=1, exact=0, near=0, library=0, todo=0, unattributed=1)
+        todo = dict(unattributed, unattributed=0, todo=1)
+        self.assertEqual(result['regions'], [unattributed]*4+[todo]*7+[unattributed]*117)
+
+    def test_regions_refuse_overlapping_or_missing_executable_ranges(self):
+        ledger = [dict(address='0x10', size=8, state='exact')]
+        for ranges in ([], [(16, 20)], [(16, 22), (20, 24)]):
+            with self.assertRaises(ValueError):
+                progress_match._coverage(ledger, set(), 2, ranges)
 
     def test_old_inputs_and_experimental_objects_rejected(self):
         doc = self.fixture()
@@ -189,3 +215,10 @@ class ProgressTests(unittest.TestCase):
         self.assertEqual([b['exact'] for b in bins], [3, 0, 0, 0])
         for key in counts:
             self.assertEqual(sum(b[key] for b in bins), counts[key])
+        sizes, detail, regions = progress_match._coverage(ledger, {'u'}, 4, [(90, 206), (8, 20)])
+        self.assertEqual((sizes, detail), (counts, bins))
+        self.assertEqual(sum(b['unattributed'] for b in regions), 112)
+        for key in ('exact', 'near', 'todo', 'library'):
+            self.assertEqual(sum(b[key] for b in regions), counts[key])
+        self.assertEqual([i for i, b in enumerate(regions) if b['exact']], [2, 3, 5])
+        self.assertEqual([i for i, b in enumerate(regions) if b['todo']], [4, 13])

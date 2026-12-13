@@ -146,12 +146,29 @@ def _counts(rows, key, states):
     return dict(total=len(rows), **{s.replace(' ', '_'): counts[s] for s in states})
 
 
-def _coverage(ledger, libraries, cells):
-    """Sweep unique byte intervals in address order, excluding gaps and padding.
+def _bins(spans, cells, labels):
+    """Split consecutive (cumulative end, state) runs into equal byte bins."""
+    total = spans[-1][0]
+    bins = [dict.fromkeys(('total', *labels), 0) for _ in range(cells)]
+    start = 0
+    for end, state in spans:
+        while start < end:
+            index = start*cells//total
+            stop = min(end, ((index+1)*total+cells-1)//cells)
+            bins[index][state] += stop-start
+            bins[index]['total'] += stop-start
+            start = stop
+    return bins
+
+
+def _coverage(ledger, libraries, cells, sections=None):
+    """Sweep function bytes and optional half-open executable section ranges.
 
     A byte is exact or library-covered only by unanimous covering rows. An
     unresolved alias or mixed library/source range stays todo. Count starts
     separately, including aliases and zero-sized symbols at the next byte.
+    The detail heatmap excludes padding. The separate section map includes
+    every executable byte, skipping address gaps between sections.
     """
     events = defaultdict(Counter)
     starts = Counter()
@@ -163,34 +180,42 @@ def _coverage(ledger, libraries, cells):
         starts[address] += 1
         events[address][state] += 1
         events[address+row['size']][state] -= 1
+    edges = Counter()
+    for start, end in sections or ():
+        _require(0 <= start < end)
+        edges[start] += 1
+        edges[end] -= 1
     active = Counter()
-    spans = []
-    total = previous = 0
+    spans, regions = [], []
+    total = previous = section_total = inside = 0
     ranks = Counter()
-    for address, changes in sorted(events.items()):
-        if active and address > previous:
+    for address in sorted(events.keys() | edges.keys()):
+        length = address-previous
+        state = 'unattributed'
+        if active:
+            _require(sections is None or inside)
             state = ('todo' if 'todo' in active or ('library' in active and len(active) > 1)
                      else 'near' if 'near' in active else next(iter(active)))
-            total += address-previous
+            total += length
             spans.append((total, state))
+        if inside:
+            section_total += length
+            regions.append((section_total, state))
         ranks[total] += starts[address]
-        active.update(changes)
+        inside += edges[address]
+        _require(inside in (0, 1))
+        active.update(events[address])
         active = +active
         previous = address
     _require(total > 0)
-    heatmap = [dict.fromkeys(('total', 'symbols', *_STATES), 0) for _ in range(cells)]
+    heatmap = _bins(spans, cells, ('symbols', *_STATES))
     for rank, count in ranks.items():
         heatmap[min(rank*cells//total, cells-1)]['symbols'] += count
-    start = 0
-    for end, state in spans:
-        while start < end:
-            index = start*cells//total
-            stop = min(end, ((index+1)*total+cells-1)//cells)
-            heatmap[index][state] += stop-start
-            heatmap[index]['total'] += stop-start
-            start = stop
     counts = {s: sum(c[s] for c in heatmap) for s in _STATES}
-    return dict(total=total, **counts), heatmap
+    detail = dict(total=total, **counts), heatmap
+    if sections is None:
+        return detail
+    return (*detail, _bins(regions, 128, (*_STATES, 'unattributed')))
 
 
 def _tables(image):
@@ -238,9 +263,13 @@ def measure(config, program, manifest=None, cells=256):
                      and reports[r['sha256']] == ['complete']}
         functions = _counts(result['ledger'], 'state', _STATES)
         units = _counts(result['units'], 'verdict', _VERDICTS)
-        coverage, heatmap = _coverage(result['ledger'], libraries, cells)
+        # Match inventory's SHF_EXECINSTR rule, including executable sections
+        # without function symbols and excluding SHT_NOBITS.
+        sections = [(s.address, s.address+s.size) for s in image.sections
+                    if s.flags & 4 and s.kind != 8 and s.size]
+        coverage, heatmap, regions = _coverage(result['ledger'], libraries, cells, sections)
         return dict(authority='match.all', input=source, program_sha256=original_hash,
-                    functions=functions, units=units, bytes=coverage, heatmap=heatmap,
+                    functions=functions, units=units, bytes=coverage, heatmap=heatmap, regions=regions,
                     joint=dict(state=joint['state'], uncovered=len(joint['uncovered'])), vtables=tables)
     except (OSError, ValueError, LookupError, TypeError, RuntimeError, ReconError):
         raise ReconError('Production measurement '+reason+'.') from None

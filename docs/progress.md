@@ -1,10 +1,43 @@
 # Reading and refreshing reconstruction progress
 
-The [project overview](../README.md#reconstruction-progress) follows the Linux
-IA-32 server. The [binary index](progress/README.md) lists every reconstruction
-target in build order. Each file has its own denominator. A dash means the
-measurement is unavailable. Combining executable section sizes across platforms
-would mix code, padding and overlapping implementations of the same functions.
+The [project overview](../README.md#reconstruction-progress) covers every
+reconstruction target in the [binary index](progress/README.md). The unit
+of work is one executable byte in one original file. A function present in
+three binaries needs three independent comparisons. Larger binaries therefore
+contribute more to the project percentage.
+
+The denominator comes from `code_section_bytes` in the checked inventory.
+For ELF it sums the sizes of file-backed sections flagged `SHF_EXECINSTR`.
+For PE it sums the virtual sizes of sections flagged `IMAGE_SCN_CNT_CODE`.
+Linked-image comparisons use actual file lengths.
+
+## Reading the four charts
+
+- **Verified rebuild** divides exact source bytes plus independently verified
+  library bytes by the combined size of all original executable sections.
+  This is a lower bound. Unmeasured files stay in the denominator with their
+  own color. Bytes outside function ranges, including any padding and linker
+  output, receive no automatic credit. **Source compared** counts exact and
+  inexact source ranges together. The function and unit counts beneath these
+  bars cover the measured binaries only.
+- **Progress over time** uses the latest result for each binary as of each
+  recorded UTC date. It shows exact source and compared source as shares of
+  the current executable inventory. A binary contributes no verified bytes
+  before its first reading. The first date stands alone until another reading
+  exists. Earlier snapshots lacking inexact counts leave that series unknown.
+- **Executable map** shows each file at the same visual width. The code-byte
+  column gives its actual weight. Each measured strip divides that file's
+  executable sections into 128 equal-sized regions in address order, skipping
+  address gaps between sections. Colors within a region represent the fraction
+  of bytes in each category. A dash marks an unavailable measurement.
+- **Linked images** compares entire files, including data sections. Its
+  ratios sum the equal bytes and comparison lengths of submitted pairs only.
+  A platform with no rebuilt file has no agreement percentage.
+
+The [individual reports](progress/README.md) use each binary's unique function
+bytes as the denominator for exact source coverage. They also show the matcher
+and joint verdicts. This narrower measurement can reach 100% while executable
+section bytes outside functions remain unverified.
 
 ## Reproduce the published pages
 
@@ -70,7 +103,7 @@ and `docs/progress/` together.
 - **Complete units** require the unit verdict `complete`. The joint check
   covers cross-unit constraints and lists how many units lack coverage.
   An exact function can occur in an incomplete unit.
-- **Executable map** cells divide unique function bytes into 256 regions in
+- **Individual binary maps** divide unique function bytes into 256 regions in
   address order. Blue indicates symbol density even where nothing matches.
   The colored strips show coverage within each region.
 
@@ -98,5 +131,7 @@ python3 -m recon progress --image bf2-linux-ia32 "$rebuilt"
 Supply a separate rebuilt linked file. This optional diagnostic works even
 for programs without a function matcher. It compares all bytes at identical
 offsets, including headers and padding, and divides equal bytes by the longer
-file size. Extra or missing bytes count as differences. The dashboard stores
-counts, date and file digests. Raw image agreement grants no function credit.
+file size. Extra or missing bytes count as differences. A binary report
+breaks the comparison down by original file-backed section, with remaining
+bytes grouped together. The dashboard stores counts, date and file digests.
+Raw image agreement grants no function credit.

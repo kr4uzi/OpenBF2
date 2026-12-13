@@ -1,14 +1,13 @@
 """Refresh independent measurements or reproduce the public dashboard offline."""
 from datetime import date, datetime, timezone
-from hashlib import sha256
 import json
 import re
 
+from . import progress_images
 from .util import atomic_bytes, digest
 
 
 DATA = 'docs/progress/data.json'
-PRIMARY = 'bf2-linux-ia32'
 START, END = '<!-- progress:start -->', '<!-- progress:end -->'
 
 
@@ -55,14 +54,14 @@ def check_compiler(compiler):
 
 def point(record):
     m = record['match']
-    return dict(day=record['day'], exact=m['bytes']['exact'], functions=m['functions']['exact'],
-                units=m['units']['complete'])
+    return dict(day=record['day'], exact=m['bytes']['exact'], near=m['bytes']['near'],
+                functions=m['functions']['exact'], units=m['units']['complete'])
 
 
 def validate(row, record):
     fields(record, 'day judge match compiler history')
     m = record['match']
-    fields(m, 'program_sha256 authority input heatmap functions units bytes joint vtables')
+    fields(m, 'program_sha256 authority input heatmap regions functions units bytes joint vtables')
     require(m['program_sha256'] == row['sha256'] and not row['blocker'],
             'measurement differs from the checked target inventory')
     require(re.fullmatch('[0-9a-f]{64}', record['judge']) and m['authority'] == 'match.all'
@@ -87,14 +86,25 @@ def validate(row, record):
         require(sum(bin_.values())-bin_['symbols'] == 2*bin_['total'])
     for key, amount in dict(m['bytes'], symbols=m['functions']['total']).items():
         require(sum(cell[key] for cell in m['heatmap']) == amount)
+    if m['regions'] is not None:
+        require(len(m['regions']) == 128)
+        for cell in m['regions']:
+            counters(cell, 'total exact near library todo unattributed')
+            require(sum(cell.values()) == 2*cell['total'])
+        size = row['code_section_bytes']
+        expected = dict(m['bytes'], total=size, unattributed=size-m['bytes']['total'])
+        for key, amount in expected.items():
+            require(sum(cell[key] for cell in m['regions']) == amount)
     check_compiler(record['compiler'])
     prior = ''
     for sample in record['history']:
-        fields(sample, 'day exact functions units')
+        fields(sample, 'day exact near functions units')
         require(date.fromisoformat(sample['day']).isoformat() == sample['day'] > prior)
         prior = sample['day']
         for key, scope in [('exact', 'bytes'), ('functions', 'functions'), ('units', 'units')]:
             require(number(sample[key]) and sample[key] <= m[scope]['total'])
+        require(sample['near'] is None or (number(sample['near']) and
+                sample['exact'] + sample['near'] <= m['bytes']['total']))
     require(record['history'] and record['history'][-1] == point(record))
 
 
@@ -118,32 +128,14 @@ def refresh(config, row, previous, manifest, today):
     return record, retained
 
 
-def compare_image(original, rebuilt, row, today):
-    """Raw byte agreement at identical offsets. No ignored regions or source credit."""
-    require(rebuilt.is_file() and not rebuilt.samefile(original), 'supply a separate rebuilt linked file')
-    original_hash, rebuilt_hash = sha256(), sha256()
-    equal, size = 0, 0
-    with original.open('rb') as a, rebuilt.open('rb') as b:
-        while True:
-            left, right = a.read(1024*1024), b.read(1024*1024)
-            if not left and not right:
-                break
-            original_hash.update(left)
-            rebuilt_hash.update(right)
-            size += len(right)
-            equal += len(left) if left == right else sum(x == y for x, y in zip(left, right))
-    require(original_hash.hexdigest() == row['sha256'] and size, 'wrong original or empty linked image')
-    return dict(original=row['sha256'], sha256=rebuilt_hash.hexdigest(), size=size, equal=equal, day=today)
-
-
 def encode(records, images):
     """Keep address bins on one line each for reviewable diffs."""
-    data = dict(version=2, records=records, images=images, checksum=digest([records, images]))
+    data = dict(version=3, records=records, images=images, checksum=digest([records, images]))
     text = json.dumps(data, sort_keys=True, indent=2)
     def cell(match):
         return json.dumps(json.loads(match[0]), sort_keys=True)
-    return re.sub(r'\{\s*"exact": \d+,\s*"library": \d+,\s*"near": \d+,\s*"symbols": \d+,'
-                  r'\s*"todo": \d+,\s*"total": \d+\s*\}', cell, text)+'\n'
+    return re.sub(r'\{\s*"exact": \d+,\s*"library": \d+,\s*"near": \d+,(?:\s*"symbols": \d+,)?'
+                  r'\s*"todo": \d+,\s*"total": \d+(?:,\s*"unattributed": \d+)?\s*\}', cell, text)+'\n'
 
 
 def read(config, inventory):
@@ -153,7 +145,7 @@ def read(config, inventory):
     data = json.loads(path.read_bytes())
     fields(data, 'version checksum records images')
     records, images = data['records'], data['images']
-    require(data['version'] in (1, 2) and isinstance(records, dict) and records.keys() <= inventory.keys()
+    require(type(data['version']) is int and data['version'] in (1, 2, 3) and isinstance(records, dict) and records.keys() <= inventory.keys()
             and isinstance(images, dict) and images.keys() <= inventory.keys()
             and data['checksum'] == digest([records, images]), 'invalid dashboard snapshot')
     for program, record in records.items():
@@ -161,15 +153,18 @@ def read(config, inventory):
             # Preserve historical measurements while dropping all class-level samples.
             fields(record, 'day judge match studies history')
             record['compiler'] = record.pop('studies')['compiler']
+        if data['version'] < 3:
+            # Function totals alone cannot reconstruct addresses or prior inexact counts.
+            record['match'].setdefault('regions', None)
+            for point_ in record['history']:
+                point_['near'] = record['match']['bytes']['near'] if point_['day'] == record['day'] else None
         validate(inventory[program], record)
     for program, item in images.items():
-        fields(item, 'original sha256 size equal day')
         row = inventory[program]
-        require(item['original'] == row['sha256'] and re.fullmatch('[0-9a-f]{64}', item['sha256'])
-                and number(item['size']) and item['size'] > 0 and number(item['equal'])
-                and item['equal'] <= min(row['size'], item['size'])
-                and (item['original'] == item['sha256']) == (item['equal'] == item['size'] == row['size'])
-                and date.fromisoformat(item['day']).isoformat() == item['day'])
+        if data['version'] < 3:
+            fields(item, 'original sha256 size equal day')
+            item['sections'] = [dict(name='Other file bytes', total=row['size'], equal=item['equal'])]
+        progress_images.validate(row, item)
     return records, images
 
 
@@ -193,7 +188,8 @@ def run(config, args):
             today = datetime.now(timezone.utc).date().isoformat()
             if args.check and program in images:
                 today = images[program]['day']
-            images[program] = compare_image(config.original(program), config.path(rebuilt), inventory[program], today)
+            images[program] = progress_images.compare_image(
+                config.original(program), config.path(rebuilt), inventory[program], today)
         if args.measure:
             require(args.measure in inventory, 'unknown reconstruction target')
             previous = records.get(args.measure)
@@ -202,10 +198,10 @@ def run(config, args):
                 today = previous['day']
             records[args.measure], retained = refresh(config, inventory[args.measure], previous,
                                                       args.manifest, today)
-        require(PRIMARY in records, 'missing baseline, run recon progress --measure '+PRIMARY)
+        require(records, 'missing baseline, run recon progress --measure PROGRAM')
     except (KeyError, IndexError, TypeError, AttributeError) as error:
         raise ValueError('malformed dashboard snapshot') from error
-    pages, readme = progress_pages.generate(inventory, records, images, PRIMARY)
+    pages, readme = progress_pages.generate(inventory, records, images)
     files = {'docs/progress/'+name: text for name, text in pages.items()}
     files[DATA] = encode(records, images)
     files['README.md'] = replace((config.root/'README.md').read_bytes().decode(), readme)

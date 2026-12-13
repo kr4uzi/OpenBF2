@@ -2,7 +2,7 @@
 
 **23 binaries** · 1 with function measurements · 0 with linked-image comparisons · 39,588,246 executable section bytes
 
-Select a binary to see its measurements, original identity and open checks. A dash means the comparison is unavailable. Section sizes describe the inventory only.
+Select a binary to see its measurements, original identity and open checks. A dash means the comparison is unavailable. The project bar uses executable section bytes. Individual function percentages use unique function bytes.
 
 [Measurement rules and commands](../progress.md) · [Public counts](data.json) · [Project](../../README.md)
 
