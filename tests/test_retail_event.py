@@ -62,7 +62,7 @@ def linux_fixture():
 
 
 def windows_fixture(*, missing=None, duplicate=False, number=42, loop_target=0x1180, stride=64,
-                    label='VoteEvent', duplicate_name=False, registration=None, getter='a1'):
+                    label='VoteEvent', duplicate_name=False, registration=None, getter='a1', helper=None):
     blob = image()
     blob[TABLE+48:TABLE+52] = u32(512)
     blob[DIR:DIR+8] = bytes(8)
@@ -107,6 +107,11 @@ def windows_fixture(*, missing=None, duplicate=False, number=42, loop_target=0x1
              '83 c7 40 83 eb 01 75 f1', '8d be 10 01 00 00 bb 03 00 00 00 8d 64 24 00 8b cf',
              (loop_target,), f'83 c7 {stride:02x} 83 eb 01 75 f1')
     assemble(0x1150, '55 8b ec 51 a1', 0x21d0, '85 c0 89 4d fc')
+    if helper is not None:
+        write(0x2044, u32(0x2280))
+        write(0x2054, u32(0x2280))
+        write(0x2282, event.STRING_DTOR.encode()+b'\0')
+        assemble(0x11a0, *helper)
     if duplicate:
         assemble(0x11a0, '68', 0x2180)
     directory = b''
@@ -153,6 +158,36 @@ class RegistrationTests(unittest.TestCase):
                                     '8b 0d', 0x21c0, 'c7 45 d0', 0x2100)
         cursor = self.cursor(registration=registration)
         self.assertEqual(event.registration_candidate(cursor, 'VoteEvent', 12), self.expected)
+
+    def helper_cursor(self, *, argument='f0', destroy='f0', destructor=0x2054, save='8b f1',
+                      frame='34', local='cc', pushes='56 50', store='cc', **kwargs):
+        caller = ('8d 4d f0 ff 15', 0x2050, '8d 4d '+argument, (0x11a0,),
+                  f'8d 4d {destroy} ff 15', destructor)
+        helper = (f'55 8b ec 83 ec {frame} a1', 0x21d0, f'56 {save} 89 45 fc 8d 4d {local}', (0x1190,),
+                  'a1', 0x2030, '8b 0d', 0x21c0, '68', 0x21c4, f'{pushes} c7 45 {store}', 0x2100,
+                  (0x1190,))
+        return self.cursor(registration=caller, helper=helper, label='Fixture', **kwargs)
+
+    def test_helper_registration_is_separate_from_inline_and_getter_checks(self):
+        c = self.helper_cursor(getter='c3', number=0)
+        self.assertEqual(event.helper_registration(c, 'Fixture', 12),
+                         dict(self.expected, constructor_rva=0x1190, helper_rva=0x11a0))
+        with self.assertRaises(ValueError):
+            event.registration_candidate(c, 'Fixture', 12)
+        with self.assertRaises(ValueError):
+            event.helper_registration(self.cursor(), 'VoteEvent', 12)
+
+    def test_helper_requires_string_flow_frame_and_relocations(self):
+        alternate = self.helper_cursor(frame='40', local='c0', store='c0')
+        self.assertEqual(event.helper_registration(alternate, 'Fixture', 12)['table_rva'], 0x2100)
+        for change in (dict(argument='ec'), dict(destroy='ec'), dict(destructor=0x2050),
+                       dict(save='8b f2'), dict(local='d0', store='d0'), dict(store='d0'),
+                       dict(frame='04', local='fc', store='fc'), dict(frame='32', local='ce', store='ce'),
+                       dict(frame='80', local='80', store='80'), dict(frame='40'),
+                       dict(pushes='57 50'), dict(pushes='50 56'), dict(pushes='8d 55 f0 52 50'),
+                       dict(missing=0x101b), dict(missing=0x11a7), dict(missing=0x212c)):
+            with self.subTest(**change), self.assertRaises(ValueError):
+                event.helper_registration(self.helper_cursor(**change), 'Fixture', 12)
 
     def test_ambiguity_and_missing_relocations(self):
         for changes in (dict(duplicate=True), dict(duplicate_name=True), dict(missing=0x1001),

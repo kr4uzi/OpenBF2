@@ -35,6 +35,8 @@ class EvaluationTests(unittest.TestCase):
         self.assertTrue(parser().parse_args(cmd).event_holdout)
         with redirect_stderr(StringIO()), self.assertRaises(SystemExit):
             parser().parse_args(cmd+['--check-hints'])
+        with redirect_stderr(StringIO()), self.assertRaises(SystemExit):
+            parser().parse_args(cmd+['--event-review'])
 
     def test_declarations_ignore_numeric_comments(self):
         self.assertEqual(study.declaration(HEADER, 'Example'),
@@ -44,6 +46,10 @@ class EvaluationTests(unittest.TestCase):
                 study.declaration(HEADER.replace(old, new), 'Example')
         with self.assertRaisesRegex(ValueError, 'conditional'):
             study.declaration(b'#if 0\n'+HEADER+b'#endif\n', 'Example')
+        derived = HEADER.replace(b'GameEvent', b'Middle')
+        self.assertEqual(study.declaration(derived, 'Example', review=True)['base'], 'Middle')
+        with self.assertRaisesRegex(ValueError, 'unsupported base'):
+            study.declaration(derived.replace(b'public Middle', b'private Middle'), 'Example', review=True)
 
     def test_missing_headers_are_retained_and_answers_are_hidden(self):
         with (patch.object(study.type_inventory, 'headers', return_value=('abc', {})),
@@ -122,7 +128,7 @@ class EvaluationTests(unittest.TestCase):
         original = study.score
 
         def inspect(*args):
-            path, = root.glob('state/retail/*/predictions.json')
+            path = root/'state/retail'/study.digest(args[-1])/'predictions.json'
             self.assertEqual(json.loads(path.read_text())['classes'], sample['classes'])
             self.assertEqual(file_hash(path), path.parent.name)
             self.assertNotIn('getters', json.loads(path.read_text()))
@@ -136,6 +142,11 @@ class EvaluationTests(unittest.TestCase):
               patch.object(study.retail_serialization, 'train', side_effect=ValueError('no calibration')),
               patch.object(study.disasm, 'open_index', return_value=None)):
             result = study.run(config)
+            review = study.run(config, review=True)
+        for path in ('predictions', 'evaluation'):
+            self.assertNotEqual(result[path], review[path])
+            self.assertEqual(json.loads((root/review[path]).read_text())['cohort_use'], 'post-hoc')
+            self.assertNotIn('cohort_use', json.loads((root/result[path]).read_text()))
         report = json.loads((root/result['evaluation']).read_text())
         self.assertEqual(result['status'], 'provisional')
         self.assertEqual(report['predictions_sha256'], file_hash(root/result['predictions']))

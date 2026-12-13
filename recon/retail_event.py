@@ -19,6 +19,7 @@ from .type_evidence import TypeEvidence, key, unique
 
 EVENT = 'N4dice3hfe9VoteEvent'
 STRING_CTOR = '??0?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@PBD@Z'
+STRING_DTOR = '??1?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@XZ'
 MANAGER = '_ZN4dice3hfe17ServerVoteManager'
 ROLES = dict(executeServer='_Z'+EVENT+'13executeServerEi',
              getInstance=MANAGER+'11getInstanceEv',
@@ -123,10 +124,11 @@ def _local(c, opcode, expected=None):
     return reg, offset
 
 
-def _registration_args(c, string, event):
-    # After the two constructors there are no known live registers. Track
-    # only values explicitly loaded here, consuming each on its argument push.
-    registers, args = {}, []
+def _registration_args(c, string, event, *, saved_name=False):
+    # Only the helper preserves the caller's name in ESI across the event
+    # constructor. Consume each known value on its argument push.
+    registers = {6: ('name', string)} if saved_name else {}
+    args = []
     table = None
     for _ in range(7):
         op = c.pe.read_range(c.pc, 1, executable=True)[0]
@@ -134,6 +136,7 @@ def _registration_args(c, string, event):
             break
         if op in (0x8d, 0x8b, 0xa1):
             if op == 0x8d:
+                require(not saved_name, 'expected saved event name')
                 reg, offset = _local(c, '8d')
                 require(offset == string, 'event name variable changed')
                 value = ('name', offset)
@@ -187,18 +190,8 @@ def registration_start(c, class_name):
     return push, string
 
 
-def registration_candidate(c, class_name, slots):
-    """Locate a named registration independently of the number and getter.
-
-    The requested slot count checks only a prefix. Adjacent pointers do not
-    establish where this table ends.
-    """
-    require(type(slots) is int and 1 <= slots <= 256, 'unsupported event slot count')
-    push, string = registration_start(c, class_name)
-    _, event = _local(c, '8d', 1)
-    require(event != string, 'overlapping event locals')
-    c.call()
-    table, event_id = _registration_args(c, string, event)
+def _candidate(c, push, slots, table, event_id):
+    """Check a table prefix only. Adjacent pointers cannot establish its end."""
     sections = _data_sections(c.pe)
     for rva, length in ((event_id, 4), (table, slots*4)):
         require(rva % 4 == 0 and any(start <= rva and rva+length <= start+size
@@ -209,6 +202,40 @@ def registration_candidate(c, class_name, slots):
         require(any(start <= target < start+len(raw) for start, raw in c.pe.code),
                 'non-executable event slot')
     return dict(table_rva=table, push_rva=push, number_rva=event_id)
+
+
+def registration_candidate(c, class_name, slots):
+    """Locate an inline registration independently of the number and getter."""
+    require(type(slots) is int and 1 <= slots <= 256, 'unsupported event slot count')
+    push, string = registration_start(c, class_name)
+    _, event = _local(c, '8d', 1)
+    require(event != string, 'overlapping event locals')
+    c.call()
+    return _candidate(c, push, slots, *_registration_args(c, string, event))
+
+
+def helper_registration(c, class_name, slots):
+    """Follow one out-of-line registration taking the constructed string in ECX."""
+    require(type(slots) is int and 1 <= slots <= 256, 'unsupported event slot count')
+    push, string = registration_start(c, class_name)
+    require(_local(c, '8d', 1)[1] == string, 'different helper argument')
+    helper = c.call()
+    require(_local(c, '8d', 1)[1] == string, 'different string destructor receiver')
+    dll, name = c.pe.imports.get(c.absolute('ff 15'), ('', ''))
+    require(dll.lower() == 'msvcp71.dll' and name == STRING_DTOR, 'expected imported string destructor')
+
+    c.pc = helper
+    frame = c.op('55 8b ec 83 ec', 1, signed=True)
+    # One word each for the vptr and cookie is the minimum visible here.
+    require(frame >= 8 and frame % 4 == 0, 'invalid event helper frame')
+    c.absolute('a1')
+    c.op('56 8b f1 89 45 fc')  # save ESI, preserve the argument in ESI, store the frame cookie
+    _, event = _local(c, '8d', 1)
+    require(event == -frame, 'unexpected event helper local')
+    ctor = c.call()
+    require(ctor != helper, 'recursive event helper')
+    table, event_id = _registration_args(c, string, event, saved_name=True)
+    return dict(_candidate(c, push, slots, table, event_id), constructor_rva=ctor, helper_rva=helper)
 
 
 def registration(c, number):

@@ -96,3 +96,45 @@ inherits through another event class. Some classes share identical
 read and write counts, so those counts alone cannot distinguish their
 identities. The study establishes no accuracy estimate outside this
 family or against an independently labelled Windows symbol database.
+
+## After inspecting the three gaps
+
+```sh
+python3 -m recon retail bf2-w32ded --event-review
+```
+
+This command labels the predictions, evaluation and summary
+`cohort_use: post-hoc`. The original command retains the original rules.
+Two additional patterns apply to the same eight classes.
+
+- A registration helper takes the constructed string in ECX and saves it
+  in ESI across the event constructor. The caller destroys the same
+  string. The helper must use the shared constructor, the same stack
+  local for construction and table installation, and the same inherited
+  virtual targets as the development class.
+- One intervening public base is allowed when the declared base agrees
+  with Linux type information. Inherited anchors must agree in name and
+  projected slot across all three tables.
+
+| Additional class | Proposed own slots | Getter | Direct reads | Direct writes |
+| --- | ---: | --- | ---: | ---: |
+| ChangePlayerNameEvent | 6 | Agrees | 2 | 3 |
+| ChangeSquadNameEvent | 6 | Agrees | 5 | 6 |
+| LeaveSquadEvent | 5 | Agrees | 4 | 5 |
+
+The five earlier tables and all their targets remained unchanged.
+Across all eight classes the extended rules proposed 44 distinct
+method entries. Eight getter IDs and sixteen serialization call counts
+agreed. No wrong-class ID agreed in 56 comparisons. All sixteen swapped
+destinations disagreed. The other twenty entries remain untested
+projections. The additional patterns were derived from failures on these
+same classes. Only the first evaluation measures transfer to new classes.
+
+The header reader also reports an unsupported member declaration in
+`ChangeSquadNameEvent`. Only the class, immediate base and getter
+declarations are used here. The object layout remains unverified.
+
+For the independent Windows judge, the [retail debug database](three-units.md#windows-retail-comparison)
+is still missing. A [function comparison](windows-match.md) also needs
+the candidate object, matching function boundaries and verified
+relocation targets.

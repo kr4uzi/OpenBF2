@@ -86,6 +86,40 @@ class TableTests(unittest.TestCase):
         self.assertEqual(row['state'], 'unresolved')
         self.assertEqual([c['table_rva'] for c in row['candidates']], [0x2140, 0x2280])
 
+    def test_review_requires_intermediate_rtti_and_shared_inherited_targets(self):
+        pe, fixups = pair()
+        child = dict(shape(), base='_ZTIN4dice3hfe6MiddleE')
+        sample, _ = self.predict()
+        args = None, pe, fixups, 'Fixture', sample
+        with patch.object(tables.retail_interface, 'interface',
+                          side_effect=lambda _, name: child if name == 'Fixture' else shape()):
+            with self.assertRaisesRegex(ValueError, 'different immediate base'):
+                tables.predict(*args)
+            with self.assertRaisesRegex(ValueError, 'differs from Linux'):
+                tables.predict(*args, review_base='Other')
+            result = tables.predict(*args, review_base='Middle')
+            self.assertEqual(result['state'], 'proposed')
+            self.assertEqual(result['intermediate'], shape())
+        bad = shape()
+        bad['inherited'].pop()
+        with self.assertRaisesRegex(ValueError, 'insufficient shared'):
+            tables._anchors(sample, child, bad)
+
+    def test_helper_shape_requires_review_and_a_known_constructor(self):
+        import test_retail_event
+        c = test_retail_event.RegistrationTests().helper_cursor(getter='c3')
+        base = dict(shape(), base='_ZTIN4dice3hfe4BaseE')
+        sample = dict(interface=base, targets=[0x1190]*12, constructor_rva=0x1190)
+        args = None, c.pe, c.fixups, 'Fixture', sample
+        with patch.object(tables.retail_interface, 'interface', return_value=base):
+            with self.assertRaisesRegex(ValueError, 'same local'):
+                tables.predict(*args)
+            result = tables.predict(*args, review_base='Base')
+            self.assertEqual(result['registration']['helper_rva'], 0x11a0)
+            sample['constructor_rva'] += 1
+            with self.assertRaisesRegex(ValueError, 'helper constructor'):
+                tables.predict(*args, review_base='Base')
+
     def test_collisions_reject_both_predictions_but_preserve_sample(self):
         sample, row = self.predict()
         other = dict(row, table_rva=0x2280)  # Same getter, disjoint tables.

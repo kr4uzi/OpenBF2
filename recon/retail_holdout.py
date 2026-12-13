@@ -20,20 +20,25 @@ COHORT = ('BeginRoundEvent', 'EndOfRoundEvent', 'ChangePlayerNameEvent', 'Change
           'FixPlayerTeamEvent', 'VerifyPlayerTeamEvent', 'JoinSquadEvent', 'LeaveSquadEvent')
 
 
-def declaration(raw, name):
+def declaration(raw, name, *, review=False):
     """Use the declared base and getter, excluding comments and method bodies."""
     rows = type_declarations.analyze(raw.decode('utf-8-sig'))['declarations']
     owner = unique([r for r in rows if r['name'] == 'dice::hfe::'+name], 'reference class')
     require('unresolved file context' not in owner['issues'], 'conditional or malformed class declaration')
-    require(owner['bases'] == [dict(name='GameEvent', public=True, virtual=False)],
+    bases = owner['bases']
+    require(len(bases) == 1 and bases[0]['public'] and not bases[0]['virtual']
+            and (review or bases[0]['name'] == 'GameEvent'),
             'unsupported base declaration')
     getter = unique([m for m in owner['virtuals'] if m['name'] == 'getType'], 'reference getter')
     require(getter['return_type'] == 'int' and getter['const'] and not getter['parameters'].strip()
             and not getter['pure'], 'unsupported getter declaration')
-    return dict(line=owner['line'], getter_line=getter['line'], issues=owner['issues'])
+    result = dict(line=owner['line'], getter_line=getter['line'], issues=owner['issues'])
+    if review:
+        result['base'] = bases[0]['name']
+    return result
 
 
-def predictions(config, evidence, pe, fixups):
+def predictions(config, evidence, pe, fixups, *, review=False):
     revision, files = type_inventory.headers(config, prefix='Code/BF2/Game')
     sample = retail_tables.predict(evidence, pe, fixups, SAMPLE)
     headers, rows = {}, {}
@@ -43,8 +48,8 @@ def predictions(config, evidence, pe, fixups):
         try:
             require(path in files, 'missing reference header')
             header['sha256'] = sha256(files[path]).hexdigest()
-            header.update(declaration(files[path], name))
-            rows[name] = retail_tables.predict(evidence, pe, fixups, name, sample)
+            header.update(declaration(files[path], name, review=review))
+            rows[name] = retail_tables.predict(evidence, pe, fixups, name, sample, review_base=header.get('base'))
         except ValueError as error:
             rows[name] = dict(state='unresolved', reason=str(error))
     retail_tables.exclude_collisions(sample, rows)
@@ -160,13 +165,15 @@ def _save(config, filename, data):
     return relative
 
 
-def run(config):
+def run(config, *, review=False):
     elf, linux_sha = retail._original(config, retail.LINUX, ELF)
     pe, windows_sha = retail._original(config, retail.PROGRAM, PE)
     evidence, fixups = TypeEvidence(elf), highlow(pe)
     snapshot = dict(version=1, scope='provisional', program=retail.PROGRAM, program_sha256=windows_sha,
                     linux_program=retail.LINUX, linux_sha256=linux_sha, cohort=list(COHORT), sample=SAMPLE,
-                    **predictions(config, evidence, pe, fixups))
+                    **predictions(config, evidence, pe, fixups, review=review))
+    if review:
+        snapshot['cohort_use'] = 'post-hoc'
     path = _save(config, 'predictions.json', snapshot)
     try:
         db = disasm.open_index(config, retail.LINUX, expected_sha=linux_sha)
@@ -179,10 +186,15 @@ def run(config):
         report['index_gap'] = index_gap
     require(path == 'state/retail/'+digest(snapshot)+'/predictions.json', 'prediction changed during scoring')
     report.update(version=1, scope='provisional', predictions=path, predictions_sha256=digest(snapshot))
+    if review:
+        report['cohort_use'] = 'post-hoc'
     result = _save(config, 'evaluation.json', report)
     summary = report['summary']
     status = 'provisional' if summary['getters']['agree'] else 'blocked'
     if (summary['conflicts'] or summary['getters']['different'] or summary['wrong_class_agreements']
             or summary['serialization']['different'] or summary['swapped']['agree']):
         status = 'conflict'
-    return dict(status=status, predictions=path, evaluation=result, summary=summary)
+    output = dict(status=status, predictions=path, evaluation=result, summary=summary)
+    if review:
+        output['cohort_use'] = 'post-hoc'
+    return output

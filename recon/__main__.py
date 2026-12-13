@@ -51,6 +51,7 @@ def parser():
     study = retail.add_mutually_exclusive_group()
     study.add_argument('--check-hints', action='store_true', help='compare previous hints only after discovery')
     study.add_argument('--event-holdout', action='store_true', help='evaluate virtual slots on eight unseen classes')
+    study.add_argument('--event-review', action='store_true', help='repeat on the same classes after reviewing misses')
     from . import seed
     seed.commands(commands.add_parser('seed', help='compare indexed bodies using isolated reference header trials'))
     from . import types
@@ -170,9 +171,9 @@ def main(argv=None):
         elif args.command == 'retail':
             from . import retail
             with command_signals(), run_lock(config.root):
-                if args.event_holdout:
+                if args.event_holdout or args.event_review:
                     from . import retail_holdout
-                    result = retail_holdout.run(config)
+                    result = retail_holdout.run(config, review=args.event_review)
                 else:
                     result = retail.run(config, check_hints=args.check_hints)
             print(dumps(result), end='')

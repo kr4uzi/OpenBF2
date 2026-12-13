@@ -2,6 +2,7 @@
 from . import retail_calls, retail_event, retail_interface
 from .retail_dispatch import _storage
 from .retail_event import Cursor, require
+from .type_signatures import qualified
 
 
 def _targets(c, table, count):
@@ -48,19 +49,29 @@ def _stores(c, start, local=None):
         yield field, c.pointer(field)
 
 
-def _anchors(sample, interface):
+def _anchors(sample, interface, intermediate=None):
     """Intersect inherited slots by symbol and index, never by equal machine bytes."""
-    require(interface['base'] and interface['base'] == sample['interface']['base'], 'different immediate base')
+    require((intermediate or interface)['base'] and
+            (intermediate or interface)['base'] == sample['interface']['base'], 'different immediate base')
     inherited = {(s['name'], s['windows_slot']) for s in sample['interface']['inherited']}
+    if intermediate:
+        inherited.intersection_update((s['name'], s['windows_slot']) for s in intermediate['inherited'])
     common = {s['windows_slot'] for s in interface['inherited'] if (s['name'], s['windows_slot']) in inherited}
     require(len(common) >= 4, 'insufficient shared inherited slots')
     return {slot: sample['targets'][slot] for slot in sorted(common)}
 
 
-def _propose(c, name, shape, sample):
-    anchors = _anchors(sample, shape)
+def _propose(c, name, shape, sample, *, review=False, intermediate=None):
+    anchors = _anchors(sample, shape, intermediate)
     push, string = retail_event.registration_start(c, name)
     _, local = retail_event._local(c, '8d', 1)
+    if review and local == string:
+        reg = retail_event.helper_registration(c, name, shape['windows_slots'])
+        require(reg['constructor_rva'] == sample['constructor_rva'], 'unexpected helper constructor')
+        targets = _targets(c, reg['table_rva'], shape['windows_slots'])
+        require(all(targets[i] == expected for i, expected in anchors.items()), 'different inherited targets')
+        candidate = dict(table_rva=reg['table_rva'], helper_rva=reg['helper_rva'])
+        return dict(registration=reg, candidates=[candidate], inherited_slots=sorted(anchors))
     require(local != string, 'event and name refer to the same local')
     ctor = c.call()
     candidates, initializers = {}, []
@@ -91,7 +102,7 @@ def _propose(c, name, shape, sample):
     return proposal
 
 
-def predict(evidence, pe, fixups, name, sample=None):
+def predict(evidence, pe, fixups, name, sample=None, *, review_base=None):
     """Use a full registration as the development anchor. Check all competing stores."""
     c = Cursor(pe, fixups)
     shape = retail_interface.interface(evidence, name)
@@ -101,7 +112,15 @@ def predict(evidence, pe, fixups, name, sample=None):
         retail_event._local(c, '8d', 1)
         proposal = dict(registration=reg, table_rva=reg['table_rva'], constructor_rva=c.call())
     else:
-        proposal = _propose(c, name, shape, sample)
+        intermediate = None
+        if review_base is not None:
+            require(shape['base'] and qualified(shape['base']) == 'dice::hfe::'+review_base,
+                    'declared base differs from Linux RTTI')
+            if shape['base'] != sample['interface']['base']:
+                intermediate = retail_interface.interface(evidence, review_base)
+        proposal = _propose(c, name, shape, sample, review=review_base is not None, intermediate=intermediate)
+        if intermediate:
+            proposal['intermediate'] = intermediate
         candidates = proposal['candidates']
         if len(candidates) != 1:
             reason = 'competing table stores' if candidates else 'no supported shared table store'

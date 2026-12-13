@@ -140,3 +140,5 @@ The [event evaluation](retail-events.md) uses the vote registration as
 its sole development sample. It tests projected virtual slots against
 withheld event IDs and calls in eight additional classes. Its output
 stays separate from the three-class range file.
+The extended rules are reported separately after reviewing the missed
+registrations and inheritance.
