@@ -6,6 +6,7 @@ These observations supply neither a function extent nor a match verdict.
 """
 from contextlib import closing
 from hashlib import sha256
+import re
 import sqlite3
 import struct
 
@@ -111,37 +112,114 @@ class Cursor:
         return self.pc+delta
 
 
-def registration(c, number):
-    pe = c.pe
+def _local(c, opcode, expected=None):
+    """Decode register and signed displacement for [ebp + disp8/disp32]."""
+    modrm = c.op(opcode, 1)
+    reg = modrm >> 3 & 7
+    require(modrm & 0xc7 in (0x45, 0x85) and (expected is None or reg == expected),
+            'unsupported event local')
+    offset = c.op('', 1 if modrm < 0x80 else 4, signed=True)
+    require(offset < 0, 'expected stack local')
+    return reg, offset
+
+
+def _registration_args(c, string, event):
+    # After the two constructors there are no known live registers. Track
+    # only values explicitly loaded here, consuming each on its argument push.
+    registers, args = {}, []
+    table = None
+    for _ in range(7):
+        op = c.pe.read_range(c.pc, 1, executable=True)[0]
+        if op == 0xe8:
+            break
+        if op in (0x8d, 0x8b, 0xa1):
+            if op == 0x8d:
+                reg, offset = _local(c, '8d')
+                require(offset == string, 'event name variable changed')
+                value = ('name', offset)
+            elif op == 0xa1:
+                reg, value = 0, ('global', c.absolute('a1'))
+            else:
+                modrm = c.op('8b', 1)
+                require(modrm & 0xc7 == 5, 'expected absolute load')
+                reg, value = modrm >> 3 & 7, ('global', c.absolute(''))
+            require(reg not in (4, 5) and reg not in registers, 'invalid event register assignment')
+            registers[reg] = value
+        elif op == 0x68:
+            args.append(('metadata', c.absolute('68')))
+        elif op == 0xff:
+            args.append(('global', c.absolute('ff 35')))
+        elif 0x50 <= op <= 0x57:
+            c.op(f'{op:02x}')
+            require(op-0x50 in registers, 'unknown event argument')
+            args.append(registers.pop(op-0x50))
+        elif op == 0xc7:
+            require(table is None and _local(c, 'c7', 0)[1] == event, 'unexpected event vptr store')
+            table = c.absolute('')
+        else:
+            raise ValueError('unsupported event registration instruction')
+    c.call()
+    require(table is not None and [kind for kind, _ in args] == ['metadata', 'name', 'global']
+            and set(registers) == {1} and registers[1][0] == 'global'
+            and registers[1][1] != args[2][1], 'unexpected event registration arguments')
+    return table, args[2][1]
+
+
+def _data_sections(pe):
     code = {rva for rva, _ in pe.code}
-    data = ((rva, pe.read_range(rva, size)) for rva, size in zip(pe.section_rvas, pe.section_sizes)
-            if size and rva not in code)
-    literal = locate(data, b'\0VoteEvent\0', 'event name')+1
+    return [(rva, size) for rva, size in zip(pe.section_rvas, pe.section_sizes)
+            if size and rva not in code]
+
+
+def registration_start(c, class_name):
+    """Consume the unique name push and string constructor, returning push RVA and EBP offset."""
+    require(isinstance(class_name, str) and re.fullmatch(r'[A-Za-z_][A-Za-z_0-9]{0,127}', class_name),
+            'expected unqualified event class name')
+    pe = c.pe
+    data = ((rva, pe.read_range(rva, size)) for rva, size in _data_sections(pe))
+    literal = locate(data, b'\0'+class_name.encode('ascii')+b'\0', 'event name')+1
     push = locate(pe.code, b'\x68'+struct.pack('<I', pe.base+literal), 'event name push')
     c.pc = push
     c.absolute('68')
-    string = c.op('8d 4d', 1)  # lea ecx, [ebp+disp8]
+    _, string = _local(c, '8d', 1)  # thiscall receivers in ECX
     dll, name = pe.imports.get(c.absolute('ff 15'), ('', ''))
     require(dll.lower() == 'msvcp71.dll' and name == STRING_CTOR, 'expected imported string constructor')
-    event = c.op('8d 4d', 1)
+    return push, string
+
+
+def registration_candidate(c, class_name, slots):
+    """Locate a named registration independently of the number and getter.
+
+    The requested slot count checks only a prefix. Adjacent pointers do not
+    establish where this table ends.
+    """
+    require(type(slots) is int and 1 <= slots <= 256, 'unsupported event slot count')
+    push, string = registration_start(c, class_name)
+    _, event = _local(c, '8d', 1)
+    require(event != string, 'overlapping event locals')
     c.call()
-    event_id = c.absolute('a1')
+    table, event_id = _registration_args(c, string, event)
+    sections = _data_sections(c.pe)
+    for rva, length in ((event_id, 4), (table, slots*4)):
+        require(rva % 4 == 0 and any(start <= rva and rva+length <= start+size
+                                    for start, size in sections), 'invalid event data')
+    require(not table <= event_id < table+4*slots, 'event number overlaps table')
+    for i in range(slots):
+        target = c.pointer(table+4*i)
+        require(any(start <= target < start+len(raw) for start, raw in c.pe.code),
+                'non-executable event slot')
+    return dict(table_rva=table, push_rva=push, number_rva=event_id)
+
+
+def registration(c, number):
+    candidate = registration_candidate(c, 'VoteEvent', 12)
+    table, event_id = candidate['table_rva'], candidate['number_rva']
+    pe = c.pe
     require(int.from_bytes(pe.read_range(event_id, 4), 'little') == number, 'different event number')
-    c.absolute('8b 0d')  # registry
-    c.absolute('68')  # registration metadata
-    require(event != string and c.op('8d 55', 1) == string, 'event name variable changed')
-    c.op('52 50')  # push name, push event number
-    table = c.absolute(f'c7 45 {event:02x}')  # install the local event vptr
-    c.call()
-    require(table % 4 == 0 and not any(start <= table < start+len(raw) for start, raw in pe.code),
-            'invalid event table')
-    pe.read_range(table, 12*4)
-    for i in range(12):
-        pe.read_range(c.pointer(table+4*i), 1, executable=True)
     c.pc = c.pointer(table+5*4)
     require(c.absolute('a1') == event_id, 'different event getter')
     c.op('c3')
-    return table, push
+    return table, candidate['push_rva']
 
 
 def dispatch(c, table):

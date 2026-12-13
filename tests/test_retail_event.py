@@ -61,7 +61,8 @@ def linux_fixture():
     return elf, listings, read
 
 
-def windows_fixture(*, missing=None, duplicate=False, number=42, loop_target=0x1180, stride=64):
+def windows_fixture(*, missing=None, duplicate=False, number=42, loop_target=0x1180, stride=64,
+                    label='VoteEvent', duplicate_name=False, registration=None, getter='a1'):
     blob = image()
     blob[TABLE+48:TABLE+52] = u32(512)
     blob[DIR:DIR+8] = bytes(8)
@@ -88,13 +89,17 @@ def windows_fixture(*, missing=None, duplicate=False, number=42, loop_target=0x1
 
     write(0x2060, b'MSVCP71.dll\0')
     write(0x2082, event.STRING_CTOR.encode()+b'\0')
-    write(0x2180, b'VoteEvent\0')
+    write(0x2180, label.encode('ascii')+b'\0')
+    if duplicate_name:
+        write(0x21a0, label.encode('ascii')+b'\0')
     write(0x2030, u32(number))
     for i in range(12):
         absolute(0x2100+i*4, {5: 0x1050, 9: 0x1060}.get(i, 0x1190))
-    assemble(0x1000, '68', 0x2180, '8d 4d f0 ff 15', 0x2050, '8d 4d d0', (0x1190,), 'a1', 0x2030,
-             '8b 0d', 0x21c0, '68', 0x21c4, '8d 55 f0 52 50 c7 45 d0', 0x2100, (0x1190,))
-    assemble(0x1050, 'a1', 0x2030, 'c3')
+    if registration is None:
+        registration = ('8d 4d f0 ff 15', 0x2050, '8d 4d d0', (0x1190,), 'a1', 0x2030,
+                        '8b 0d', 0x21c0, '68', 0x21c4, '8d 55 f0 52 50 c7 45 d0', 0x2100)
+    assemble(0x1000, '68', 0x2180, *registration, (0x1190,))
+    assemble(0x1050, getter, 0x2030, 'c3')
     assemble(0x1060, '55 8b ec 8b 45 08 51 50', (0x10a0,), '8b c8', (0x1150,), 'b0 01 5d c2 04 00')
     assemble(0x10a0, 'a1', 0x21c8, '85 c0 75 25 68 00 02 00 00', (0x1190,),
              '83 c4 04 85 c0 74 0d 8b c8', (0x10e0,), 'a3', 0x21c8, 'c3 33 c0 a3', 0x21c8, 'c3')
@@ -112,6 +117,70 @@ def windows_fixture(*, missing=None, duplicate=False, number=42, loop_target=0x1
     write(0x2300, directory)
     struct.pack_into('<II', blob, DIR+5*8, 0x2300, len(directory))
     return PE(bytes(blob))
+
+
+class RegistrationTests(unittest.TestCase):
+    expected = dict(table_rva=0x2100, push_rva=0x1000, number_rva=0x2030)
+    prefix = ('8d 4d f0 ff 15', 0x2050, '8d 4d d0', (0x1190,))
+
+    def cursor(self, **kwargs):
+        pe = windows_fixture(**kwargs)
+        return event.Cursor(pe, event.highlow(pe))
+
+    def test_number_and_getter_are_separate_checks(self):
+        for changes in (dict(number=0), dict(number=0xffffffff), dict(getter='c3'),
+                        dict(missing=0x1051)):
+            with self.subTest(**changes):
+                cursor = self.cursor(**changes)
+                self.assertEqual(event.registration_candidate(cursor, 'VoteEvent', 12), self.expected)
+                with self.assertRaises(ValueError):
+                    event.registration(cursor, 42)
+
+    def test_named_registration_with_long_offsets_and_reordered_registers(self):
+        # EDX holds the number and EAX the string. The vptr precedes the argument pushes.
+        registration = ('8d 8d 00 ff ff ff ff 15', 0x2050, '8d 8d 00 fe ff ff', (0x1190,),
+                        'c7 85 00 fe ff ff', 0x2100, '8b 0d', 0x21c0, '8b 15', 0x2030,
+                        '8d 85 00 ff ff ff 68', 0x21c4, '50 52')
+        cursor = self.cursor(registration=registration, label='Fixture')
+        self.assertEqual(event.registration_start(cursor, 'Fixture'), (0x1000, -256))
+        self.assertEqual(cursor.pc, 0x1011)
+        self.assertEqual(event.registration_candidate(cursor, 'Fixture', 12), self.expected)
+        with self.assertRaises(ValueError):
+            event.registration_candidate(cursor, 'VoteEvent', 12)
+
+    def test_direct_number_push(self):
+        registration = self.prefix+('68', 0x21c4, '8d 45 f0 50 ff 35', 0x2030,
+                                    '8b 0d', 0x21c0, 'c7 45 d0', 0x2100)
+        cursor = self.cursor(registration=registration)
+        self.assertEqual(event.registration_candidate(cursor, 'VoteEvent', 12), self.expected)
+
+    def test_ambiguity_and_missing_relocations(self):
+        for changes in (dict(duplicate=True), dict(duplicate_name=True), dict(missing=0x1001),
+                        dict(missing=0x100a), dict(missing=0x1017), dict(missing=0x212c)):
+            with self.subTest(**changes), self.assertRaises(ValueError):
+                event.registration_candidate(self.cursor(**changes), 'VoteEvent', 12)
+
+    def test_slot_count_and_name(self):
+        cursor = self.cursor(missing=0x212c)
+        self.assertEqual(event.registration_candidate(cursor, 'VoteEvent', 11), self.expected)
+        for slots in (0, -1, True, 12, 13, 257):
+            with self.subTest(slots=slots), self.assertRaises(ValueError):
+                event.registration_candidate(cursor, 'VoteEvent', slots)
+        for name in ('Event', '', 'VoteEvent\0', 'ns::VoteEvent', b'VoteEvent'):
+            with self.subTest(name=name), self.assertRaises(ValueError):
+                event.registration_candidate(cursor, name, 11)
+
+    def test_wrong_local_register_order_or_argument(self):
+        before = self.prefix+('a1', 0x2030, '8b 0d', 0x21c0, '68', 0x21c4)
+        for ops in ('8d 55 f4 52 50 c7 45 d0',  # wrong string
+                    '8d 55 f0 52 50 c7 45 d4',  # wrong event
+                    '8d 45 f0 50 50 c7 45 d0',  # overwritten number
+                    '8d 55 f0 50 52 c7 45 d0',  # swapped arguments
+                    '8d 55 f0 52 51 c7 45 d0',  # pushes registry
+                    '8d 55 f0 52 53 c7 45 d0'):  # unknown register
+            with self.subTest(ops=ops), self.assertRaises(ValueError):
+                cursor = self.cursor(registration=before+(ops, 0x2100))
+                event.registration_candidate(cursor, 'VoteEvent', 12)
 
 
 class EventTests(unittest.TestCase):
