@@ -33,6 +33,19 @@ def rows(config):
         raise ReconError(f'worker usage: {error}') from error
 
 
+def check_capacity(config, folder, metadata, model, functions):
+    """Reserve room for the next bounded usage row before spending a request."""
+    rows(config)  # Refuse malformed or already oversized state before launch.
+    row = dict(id=f'{folder.name}/{len(metadata["runs"])}', model=model,
+               model_value=config.local['models'][model]['model'], tier=metadata['tier'],
+               kind='chat', functions=functions, exact_functions=len(functions),
+               tokens=10**64-1, seconds=1e308, trial=metadata.get('trial', False))
+    reserve = len((json.dumps(row, sort_keys=True, separators=(',', ':'))+'\n').encode())+64
+    path = config.root/'state/usage.jsonl'
+    if (path.stat().st_size if path.exists() else 0)+reserve > MAX_USAGE_BYTES:
+        raise ReconError('worker usage: state cap reached; archive state before continuing')
+
+
 def record_usage(config, folder, metadata):
     existing = {r['id']: r for r in rows(config)}
     path = config.root/'state/usage.jsonl'

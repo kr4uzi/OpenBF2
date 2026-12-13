@@ -103,7 +103,7 @@ class MatchTests(unittest.TestCase):
         for named in (False, True):
             r, code = self.judge(bss=True, named_data=named)
             self.assertEqual((code, r['data']), (1, 'unverified'))
-            self.assertIn('until match unit', r['reason'])
+            self.assertIn('requires unit verification', r['reason'])
             self.assertEqual(r['data_ranges'][0]['alignment'], 4)
 
     def test_zero_size_noncode_and_duplicate_functions_unusable(self):

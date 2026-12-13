@@ -3,11 +3,13 @@ import hashlib
 import os
 from pathlib import Path
 import tempfile
+from collections import Counter
 
 from match import ELF, compare
 from .config import ReconError
 from .journal import generated
 from . import toolchains as tc
+from . import unitcheck
 from .util import file_hash
 
 COMPILERS = {'gcc336-i386': 'g++-3.3', 'gcc424-i386': 'g++-4.2'}
@@ -31,7 +33,7 @@ def run(config, name):
     source = config.root/'tests/fixtures/match'
     work_cache = config.root/'cache/work'; work_cache.mkdir(parents=True, exist_ok=True)
     commands, reports, checks, sources = [], {}, [], {}
-    text = f'# Function match check: {name}\n\n'
+    text = f'# Match check: {name}\n\n'
     text += f'Lock SHA-256: `{file_hash(tc.folder(config, name)/"lock")}`.\n\n'
     text += f'Image: `{tc.image_tag(config, name)}`. Rootfs SHA-256: `{recorded["rootfs"]}`.\n\n'
     judge_hash = hashlib.sha256()
@@ -59,6 +61,10 @@ def run(config, name):
                 checks.append(('link', result.returncode == 0))
             else:
                 checks.append(('link', False))
+            if all(ok for _, ok in checks):
+                hashes = unitcheck.build(execute, work, config.root/'tests/fixtures/unit', COMPILERS[name], commands, checks)
+                for file, digest in hashes.items():
+                    text += f'unit/{file} SHA-256: `{digest}`.\n\n'
         # Read compiler outputs only after the container has ended.
         if all(ok for _, ok in checks):
             directory = os.open(work, os.O_RDONLY | os.O_DIRECTORY)
@@ -75,6 +81,12 @@ def run(config, name):
                         checks.append((variant+' verdicts', names == base_names and assess(rows, expected)))
                     except ValueError as error:
                         checks.append((variant+' unusable input: '+str(error).replace('\n', ' '), False))
+                try:
+                    unit_checks, unit_report = unitcheck.inspect(lambda file: tc.read_work_file(directory, file))
+                    checks.extend(unit_checks)
+                    text += unit_report
+                except (ValueError, OSError) as error:
+                    checks.append(('unit unusable input: '+str(error).replace('\n', ' '), False))
             finally:
                 os.close(directory)
     passed = all(ok for _, ok in checks)
@@ -85,7 +97,10 @@ def run(config, name):
         text += f'- {label}: {"PASS" if ok else "FAIL"}.\n'
     for variant, rows in reports.items():
         text += f'\n## {variant}\n\n'
+        text += ', '.join(f'{state} {count}' for state, count in sorted(Counter(r['state'] for r in rows).items()))+'.\n'
         for r in rows:
+            if r['state'] == 'exact':
+                continue
             text += f'- `{r["name"]}`: {r["state"]}, {r["percentage"]:.2f}%'+('; '+r['reason'] if 'reason' in r else '')+'.\n'
     text += '\nMatch check: '+('PASS' if passed else 'FAIL')+'.\n'
     generated(config.root, f'toolchains/{name}/matchcheck.md', text.encode())

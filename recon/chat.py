@@ -10,13 +10,14 @@ import time
 from .config import ReconError
 from .lifetime import CommandInterrupted
 from . import workers as w
-from .usage import tokens, record_usage
+from .usage import tokens, record_usage, check_capacity
 
 RULES = ('Return C++98 or C89 function bodies. No inline assembler, pragmas, attributes, or compiler conditionals.\n'
          'Platform or dedicated-server conditionals are allowed only where originals differ in behaviour or calls.\n'
          'Header changes are requests, never edits. Only the engine comparison decides a match.\n'
          'Return only sections of this form, one per function:\n'
          '## LABEL\n```cpp\nfunction body\n```\n'
+         'The opening fence follows the label line directly, with no blank line. End lines with LF.\n'
          'Use each requested id once. Do not claim a verdict.\n')
 TRIAL_RULE = 'The packets are placeholders for a protocol trial; return small dummy bodies.\n'
 DEFAULTS = dict(request_bytes=4*1024*1024, context_bytes=256*1024, packet_bytes=256*1024,
@@ -123,14 +124,7 @@ def command(config, model, request, *, trial=False):
     if base.is_symlink():
         raise ReconError('chat requests: links forbidden')
     base.mkdir(parents=True, exist_ok=True)
-    # One run per root: leftovers can only be from an interrupted coordinator.
-    for name in request_leftovers(config):
-        try:
-            sweep_request(config, base/name)
-        except (ReconError, OSError):
-            # worker check reports leftovers; a fresh name isolates later runs.
-            pass
-    work = Path(tempfile.mkdtemp(prefix='request-', dir=base))
+    work = None
     capture = None
     proc = None
     started = time.monotonic()
@@ -138,6 +132,14 @@ def command(config, model, request, *, trial=False):
     settings = config.data['models'][model]
     interrupted = None
     try:
+        # One run per root: leftovers can only be from an interrupted coordinator.
+        for name in request_leftovers(config):
+            try:
+                sweep_request(config, base/name)
+            except (ReconError, OSError):
+                # worker check reports leftovers; a fresh name isolates later runs.
+                pass
+        work = Path(tempfile.mkdtemp(prefix='request-', dir=base))
         argv = w.resolved(config, model, work, trial=trial)
         request_file = work/'request.txt'
         # stdin comes from a regular file, avoiding a blocked writer or inherited pipe.
@@ -182,7 +184,7 @@ def command(config, model, request, *, trial=False):
                          if settings.get('limit_pattern') and result['status'] in ('completed', 'failed') and
                          result['exit_status'] is not None and result['exit_status'] > 0 else None)
                 if match:
-                    result.update(status='limited', limit_message=match[0])
+                    result.update(status='limited', limit_message=shorten(match[0], 8192))
                     w.pause(config, model)
                 else:
                     data = w.scheduling(config)
@@ -201,9 +203,10 @@ def command(config, model, request, *, trial=False):
             result.update(status='failed', reason=str(error))
         finally:
             try:
-                sweep_request(config, work)
+                if work is not None:
+                    sweep_request(config, work)
             except (ReconError, OSError) as error:
-                result.update(status='failed', reason=f'chat request cleanup: {work.name}: {error}')
+                result.update(status='failed', reason=f'chat request cleanup: {work.name if work else "requests"}: {error}')
             if result['status'] != 'completed':
                 result.pop('answer', None)
     return result, interrupted
@@ -212,10 +215,27 @@ def command(config, model, request, *, trial=False):
 def run_chat(config, tier, model, folder, compare):
     folder = w.job_path(config, folder)
     metadata, _ = w.validate_run(config, tier, model, folder)
+    try:
+        return _run_chat(config, tier, model, folder, compare, metadata)
+    except (KeyboardInterrupt, CommandInterrupted):
+        metadata['status'] = 'interrupted'
+        w.save_job(folder, metadata)
+        raise
+    except Exception as error:
+        # Keep a pending answer for replay; failures after a paid request cannot
+        # bypass inspection or usage replay and launch again on resume.
+        metadata.update(status='failed', reason=str(error))
+        w.save_job(folder, metadata)
+        raise
+
+
+def _run_chat(config, tier, model, folder, compare, metadata):
+    folder = w.job_path(config, folder)
     w.clean_job_temporaries(folder, metadata)
     w.recover_results(folder, metadata)
     w.flush_rows(config, folder, metadata)
     w.inspect_job(folder, metadata, metadata['attempts'])
+    record_usage(config, folder, metadata)
     last = dict(status='completed', seconds=0)
     resuming_pending = bool(metadata.get('chat_pending'))
     with w.compare_area(config) as area:
@@ -261,6 +281,8 @@ def run_chat(config, tier, model, folder, compare):
                 return dict(last, status=metadata['status'])
             if w.scheduling(config)['pauses'].get(model, {}).get('until', 0) > time.time():
                 raise ReconError(f'models.{model}: paused')
+            record_usage(config, folder, metadata)
+            check_capacity(config, folder, metadata, model, open_functions)
             try:
                 request = compose(config, folder, metadata, open_functions)
             except (ReconError, OSError, UnicodeError) as error:

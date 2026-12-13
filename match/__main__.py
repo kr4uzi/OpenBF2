@@ -1,12 +1,16 @@
 import argparse
 import json
 import sys
+from pathlib import Path
+from .unit import compare_unit, render
+from .ownership import check_boundaries
 from . import ELF, Unusable, compare
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(prog='match')
-    sub = parser.add_subparsers(dest='command', required=True).add_parser('function')
+    commands = parser.add_subparsers(dest='command', required=True)
+    sub = commands.add_parser('function')
     sub.add_argument('--program', required=True)
     sub.add_argument('--object', required=True)
     sub.add_argument('--file-record', type=int, metavar='N',
@@ -15,8 +19,52 @@ def main(argv=None):
     selection.add_argument('--name')
     selection.add_argument('--all', action='store_true')
     sub.add_argument('--json', action='store_true')
+    unit = commands.add_parser('unit')
+    unit.add_argument('--program', required=True)
+    unit.add_argument('--object', required=True)
+    unit.add_argument('--file-record', type=int, required=True, metavar='N')
+    unit.add_argument('--json', action='store_true')
+    unit.add_argument('--report', metavar='FILE')
+    boundaries = commands.add_parser('boundaries')
+    boundaries.add_argument('--program', required=True)
+    boundaries.add_argument('--all-units', action='store_true')
+    boundaries.add_argument('--json', action='store_true')
+    boundaries.add_argument('reports', nargs='+')
     args = parser.parse_args(argv)
     try:
+        if args.command == 'boundaries':
+            reports = []
+            total = 0
+            for file in args.reports:
+                with Path(file).open('rb') as stream:
+                    data = stream.read(16*1024*1024+1)
+                if len(data) > 16*1024*1024:
+                    raise Unusable('boundary report byte bound exceeded')
+                total += len(data)
+                if total > 256*1024*1024:
+                    raise Unusable('boundary reports total byte bound exceeded')
+                reports.append(json.loads(data))
+            result, code = check_boundaries(ELF.read(args.program), reports, all_units=args.all_units)
+            if args.json:
+                print(json.dumps(result, sort_keys=True, indent=2))
+            else:
+                print('boundaries: '+result['state'])
+                for row in result['gaps']:
+                    gap = row['gap']
+                    print(f"section {gap['section']} {gap['first']['name']}..{gap['last']['name']}: {row['state']}; "
+                          f"unclaimed {', '.join(row['unclaimed'])}; overlapping {', '.join(row['overlapping'])}"+
+                          ('; invalid claim order' if row['invalid_claim'] else ''))
+            return code
+        if args.command == 'unit':
+            result, code = compare_unit(ELF.read(args.program), ELF.read(args.object), file_record=args.file_record)
+            report = render(result)
+            if args.report:
+                if Path(args.report).resolve() in (Path(args.program).resolve(), Path(args.object).resolve()):
+                    raise Unusable('report must not replace an input')
+                Path(args.report).write_text(json.dumps(result, sort_keys=True, indent=2)+'\n' if args.json else report,
+                                            encoding='utf-8', newline='\n')
+            print(json.dumps(result, sort_keys=True, indent=2) if args.json else report, end='\n' if args.json else '')
+            return code
         rows, code = compare(ELF.read(args.program), ELF.read(args.object), name=args.name,
                              all_functions=args.all, file_record=args.file_record)
         if args.json:
@@ -35,7 +83,7 @@ def main(argv=None):
                             print(f"  data {data['section']}+0x{data['offset']+f['offset']:x} {f['kind']}: "
                                   f"{f['candidate_target']} -> {f['original_target']} ({f['state']})")
         return code
-    except (Unusable, OSError, ValueError) as error:
+    except (Unusable, OSError, ValueError, RecursionError) as error:
         print('match: '+str(error).replace('\n', ' ').replace('\r', ' '), file=sys.stderr)
         return 2
 

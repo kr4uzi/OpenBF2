@@ -16,9 +16,10 @@ class Unsupported(Unusable):
 
 
 class Judge:
-    def __init__(self, program, candidate, file_record=None):
+    def __init__(self, program, candidate, file_record=None, *, symbol_pairs=None):
         self.program, self.candidate = program, candidate
         self.file_record = file_record
+        self.symbol_pairs = symbol_pairs if symbol_pairs is not None else {}
         if program.kind not in (2, 3) or candidate.kind != 1:
             raise Unusable('requires a linked ELF program and a relocatable ELF object')
         if not program.symtab or not candidate.symtab:
@@ -54,6 +55,8 @@ class Judge:
     def named(self, sym):
         if not sym.name:
             return None
+        if sym.index in self.symbol_pairs:
+            return {self.symbol_pairs[sym.index].value}
         matches = self.by_name.get(sym.name, [])
         if sym.binding == 0 and sym.section:
             file = sym.file
@@ -121,7 +124,11 @@ class Judge:
             if candidate.binding == 0:
                 if scope is None:
                     raise Unusable('function name requires a unique candidate file record scope in program')
-            original = self.program.function(name, file=self.candidate_file, binding=candidate.binding, scope=scope)
+            original = self.symbol_pairs.get(candidate.index)
+            if original is None:
+                original = self.program.function(name, file=self.candidate_file, binding=candidate.binding, scope=scope)
+            if not original.size or not self.program.section(original.section).flags & 4:
+                raise Unusable("original function has no file-backed code extent")
             result['original_size'] = original.size
             self.candidate_function = candidate
             result['candidate_size'] = candidate.size
@@ -177,7 +184,7 @@ class Judge:
                     f['state'] == 'different' for f in result['differing_relocations']):
                 result['state'] = 'unverified'
             if result['data'] == 'unverified':
-                result['reason'] = 'uninitialised data: unverified until match unit exists'
+                result['reason'] = 'uninitialised data: requires unit verification'
         except Unsupported as error:
             result.update(state='unsupported', reason=str(error))
         except Unusable as error:
@@ -222,7 +229,7 @@ class Judge:
                 self.program.section(s.section).kind == 8 for s in self.by_name.get(sym.name, []))
             candidate_bss = (0 < sym.section < len(self.candidate.sections) and
                              self.candidate.section(sym.section).kind == 8)
-            if candidate_bss or original_bss or sym.section == 0xfff2:
+            if (candidate_bss or original_bss or sym.section == 0xfff2) and not self.uninitialised_verified(sym, address):
                 self.result['data'] = 'unverified'
                 cs = self.candidate.section(sym.section) if 0 < sym.section < len(self.candidate.sections) else None
                 common = sym.section == 0xfff2
@@ -286,7 +293,7 @@ class Judge:
         if key in trail:
             return 'unresolved', 'cyclic data relocation'
         function = self.candidate_function
-        if section == function.section and function.value <= offset < function.value+function.size:
+        if function is not None and section == function.section and function.value <= offset < function.value+function.size:
             expected = self.function_symbol.value+offset-function.value
             return ('equal', '') if address == expected else ('different', 'function-relative target differs')
         covering = self.covering(section, offset)
@@ -308,10 +315,12 @@ class Judge:
                 0 < ps.section < len(self.program.sections) and self.program.section(ps.section).kind == 8
                 for sym in covering for ps in self.by_name.get(sym.name, []))
             if s.kind == 8 or original_bss:
+                if all(self.uninitialised_verified(sym, address-offset+sym.value) for sym in covering):
+                    return 'equal', ''
                 self.result['data'] = 'unverified'
                 self.result['data_ranges'].append(dict(section=s.name, offset=offset,
                     size=0 if offset == s.size else s.size-offset, alignment=s.alignment, uninitialised=True))
-                return 'unresolved', 'uninitialised data: unverified until match unit exists'
+                return 'unresolved', 'uninitialised data: requires unit verification'
             if s.flags & 4:
                 return 'equal', ''
         elif s.flags & 4:
@@ -319,12 +328,23 @@ class Judge:
         elif s.flags & 1:
             return 'unresolved', 'anonymous writable data target has no established identity'
         size, inferred = self.extent(section, offset)
+        return self.compare_range(section, offset, address, size, inferred, trail, depth)
+
+    def allow_writable(self, section):
+        return False
+
+    def uninitialised_verified(self, sym, address):
+        return False
+
+    def compare_range(self, section, offset, address, size, inferred, trail=(), depth=0):
+        s = self.candidate.section(section)
+        key = (section, offset)
         range_record = dict(section=s.name, offset=offset, size=size,
             alignment=s.alignment, inferred=inferred, uninitialised=s.kind == 8, relocation_fields=[])
         self.result['data_ranges'].append(range_record)
         if s.kind == 8:
             self.result['data'] = 'unverified'
-            return 'unresolved', 'uninitialised data: unverified until match unit exists'
+            return 'unresolved', 'uninitialised data: requires unit verification'
         self.data_bytes += size
         if self.data_bytes > MAX_DATA_BYTES:
             raise Unusable('data comparison bytes exceed bound')
@@ -334,10 +354,10 @@ class Judge:
             if self.program.section(oi).kind == 8:
                 self.result['data'] = 'unverified'
                 range_record['original_uninitialised'] = True
-                return 'unresolved', 'uninitialised data: unverified until match unit exists'
+                return 'unresolved', 'uninitialised data: requires unit verification'
             if self.program.section(oi).flags & 4:
                 return 'unresolved', 'anonymous original code target has no established identity'
-            if not covering and self.program.section(oi).flags & 1:
+            if not self.covering(section, offset) and self.program.section(oi).flags & 1 and not self.allow_writable(section):
                 return 'unresolved', 'anonymous original writable data target has no established identity'
             old = self.program.bytes(oi, oo, size)
         except Unusable:

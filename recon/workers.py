@@ -418,7 +418,10 @@ def job_directory(folder, directory, *, restore_permissions=False):
         if restore_permissions:
             info = os.stat(path, dir_fd=parent, follow_symlinks=False)
             if stat.S_ISDIR(info.st_mode) and info.st_uid == os.geteuid():
-                os.chmod(path, stat.S_IMODE(info.st_mode) | 0o700, dir_fd=parent, follow_symlinks=False)
+                try:
+                    os.chmod(path, stat.S_IMODE(info.st_mode) | 0o700, dir_fd=parent, follow_symlinks=False)
+                except (NotImplementedError, ValueError) as error:
+                    raise ReconError('worker path: cannot restore directory permissions') from error
         return os.open(path, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=parent)
     try:
         fd = open_directory(folder)
@@ -1213,7 +1216,7 @@ def _run_owned(config, tier, model, folder, compare, area):
                      state in ('completed', 'failed') and record['exit_status'] is not None and
                      record['exit_status'] > 0 else None)
             if match:
-                record['limit_message'] = match.group(0)
+                record['limit_message'] = match.group(0).encode()[:8192].decode('utf-8', errors='ignore')
                 if state != 'escaped':
                     record['status'] = 'limited'
                 pause(config, model)

@@ -484,6 +484,58 @@ share bounded emission budgets; excessive ambiguity refuses rather than
 silently truncating the candidate set.
 
 
+The derivation lives in the stand-alone `match/layout.py`; the symbol stage
+imports it without changing its assignment rule. The unit judge independently
+uses `match/ownership.py`: file-private extents are certain, and the object under
+test claims a contiguous prefix or suffix of adjoining global gaps. Anchorless
+units claim contiguous interior runs. Unclaimed entries become conditional
+boundaries. `match boundaries` checks that tested units partition each gap.
+Ownership of globals in gaps is settled by joint unit evidence and that boundary
+check, rather than promoted to certainty by the symbol stage.
+
+Measured compiler/linker evidence from the four-object fixture, in both link
+orders, found **no wrong assignment on either compiler**. Allocated linker-map
+contributions were confirmed against object section offsets. The measured totals
+per link order were:
+
+| Kit | Kind | record right | anchored right | bounded right | ambiguous undecided |
+| --- | --- | ---: | ---: | ---: | ---: |
+| gcc336-i386 | functions | 15 | 14 | 0 | 0 |
+| gcc336-i386 | kept weak functions | 0 | 0 | 5 | 0 |
+| gcc424-i386 | functions, order 0 | 15 | 12 | 1 | 1 |
+| gcc424-i386 | functions, order 1 | 15 | 12 | 1 | 2 |
+| gcc424-i386 | kept weak functions | 0 | 0 | 5 | 0 |
+
+These measurements validate the observed assignments, while the listed ambiguous
+functions remain undecided at the symbol stage. All nine original variant named
+checks passed on both compilers. No base unit completed under the earlier
+program-only ownership gate: ambiguous/undecided global data, weak data, and the
+listed functions prevented completeness even in unaffected units. This is the
+reason for joint evidence and conditional boundary checks.
+
+The extended fixture adds globals outside private function/data anchors and a
+unit with no private functions or objects, at an end and inside a link order.
+The driver tests complete bases and closed boundaries in both orders, ten named
+variants, and missing-function/global-data omissions. Its compact report includes
+per-unit counts and only nonexact rows, plus one truth table per order.
+The extended compiler checks require regeneration with
+`recon matchcheck gcc336-i386` and `recon matchcheck gcc424-i386`;
+success prints `KIT: matchcheck PASS`. The measured table above describes the
+previous fixture, not a compiler run of these extensions.
+
+The original ia-32 symbol-stage derivation was rerun after moving the code; all
+assignment counts match the previous generated reports:
+
+| Program | record | anchored | bounded | ambiguous | outside these bases |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| bf2-linux-ia32 | 4,591 | 383 | 34,113 | 9,645 | 2 |
+| aidll-linux-ia32 | 1,634 | 0 | 4,527 | 6,007 | 2 |
+| dice-py-linux-ia32 | 2,174 | 515 | 0 | 263 | 2 |
+
+The stand-alone derivation and the symbol stage produced the same counts. Only
+program files and the local configuration were read; no original was executed.
+
+
 ## Source work items
 
 `./recon.sh workitems [--json]` reads `symbols.csv` for all configured ELF targets

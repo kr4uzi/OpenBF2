@@ -268,3 +268,79 @@ class AgentAccountingRepairs(RootCase):
         rows = usage.rows(c)
         self.assertEqual(rows[1]['functions'], ['g'])
         self.assertEqual(rows[1]['exact_functions'], 1)
+
+
+class RequestTerminalRepairs(RootCase):
+    fixture_config = test_chat.ChatTests.fixture_config
+    fixture = test_chat.ChatTests.fixture
+
+    def test_usage_preflight_refuses_each_resume_before_request(self):
+        c=self.fixture()
+        folder=w.create_job(c,'small',['f'],trial=True)
+        with patch.object(usage,'MAX_USAGE_BYTES',10), patch.object(chat,'command',side_effect=AssertionError('no paid request')):
+            for _ in range(2):
+                with self.assertRaisesRegex(ReconError,'state cap'):
+                    w.run(c,'small','first',folder)
+                self.assertEqual(w.read_job(folder)['status'],'failed')
+        self.assertEqual(w.read_job(folder)['runs'],[])
+
+    def test_postrequest_usage_failure_is_replayed_before_another_request(self):
+        c=self.fixture(); folder=w.create_job(c,'small',['f','g'],trial=True)
+        original=chat.record_usage
+        def record(config,folder,data):
+            if data['runs']: raise ReconError('usage persistence failed')
+            return original(config,folder,data)
+        with patch.object(chat,'record_usage',side_effect=record):
+            with self.assertRaisesRegex(ReconError,'usage persistence'):
+                w.run(c,'small','first',folder,lambda *args:'50% near\n')
+            self.assertEqual(w.read_job(folder)['status'],'failed')
+            with patch.object(chat,'command',side_effect=AssertionError('no second request')):
+                with self.assertRaisesRegex(ReconError,'usage persistence'):
+                    w.run(c,'small','first',folder)
+        self.assertEqual(len(w.read_job(folder)['runs']),1)
+
+    def test_postrequest_inspection_failure_persists_and_resume_checks_first(self):
+        c=self.fixture(); folder=w.create_job(c,'small',['f'],trial=True)
+        real=w.inspect_job
+        def inspect(*args,**kw):
+            if w.read_job(folder)['runs']: raise ReconError('inspection refused')
+            return real(*args,**kw)
+        with patch.object(w,'inspect_job',side_effect=inspect):
+            with self.assertRaisesRegex(ReconError,'inspection refused'):
+                w.run(c,'small','first',folder,lambda *args:'50% near\n')
+            self.assertEqual(w.read_job(folder)['status'],'failed')
+            with patch.object(chat,'command',side_effect=AssertionError('no second request')):
+                with self.assertRaisesRegex(ReconError,'inspection refused'):
+                    w.run(c,'small','first',folder)
+        self.assertEqual(len(w.read_job(folder)['runs']),1)
+
+    def test_unavailable_nofollow_chmod_is_leftover_not_crash(self):
+        c=self.fixture("answer.write_text('')")
+        real=w.os.chmod
+        for error in (NotImplementedError,ValueError):
+            def chmod(*args,**kw):
+                if kw.get('follow_symlinks') is False: raise error('not supported')
+                return real(*args,**kw)
+            with self.subTest(error=error),patch.object(w.os,'chmod',side_effect=chmod):
+                result,_=chat.command(c,'first','Shared context:\n')
+                self.assertEqual(result['status'],'failed')
+                self.assertIn('cannot restore',result['reason'])
+            self.assertTrue(chat.request_leftovers(c))
+        base=c.root/'state/requests'
+        for path in list(base.iterdir()): chat.sweep_request(c,path)
+
+    def test_leftover_inspection_is_inside_request_handler(self):
+        c=self.fixture()
+        with patch.object(chat,'request_leftovers',side_effect=ReconError('inspection refused')):
+            result,_=chat.command(c,'first','Shared context:\n')
+        self.assertEqual(result['status'],'failed')
+        self.assertIn('inspection refused',result['reason'])
+
+    def test_limit_message_bound_and_format_rules_in_stable_prefix(self):
+        c=self.fixture("print('L'*16000,file=sys.stderr); sys.exit(1)")
+        c.data['models']['first']['limit_pattern']='L+'
+        result,_=chat.command(c,'first','Shared context:\n')
+        self.assertEqual(result['status'],'limited')
+        self.assertEqual(len(result['limit_message'].encode()),8192)
+        self.assertIn('follows the label line directly',chat.RULES)
+        self.assertIn('End lines with LF',chat.RULES)

@@ -65,9 +65,13 @@ class MatchcheckTests(RootCase):
             return real_read(*args)
         with patch.object(mc.tc, 'check_install', return_value=([], {}, None, {'rootfs': 'fixture'})), \
              patch.object(mc.tc, 'proof_runner', runner), patch.object(mc.tc, 'image_tag', return_value='fixture'), \
+             patch.object(mc.unitcheck, 'build', return_value={}) as unit_build, \
+             patch.object(mc.unitcheck, 'inspect', return_value=([('unit fixture', True)], 'Unit fixture report.')) as unit_inspect, \
              patch.object(mc.tc, 'read_work_file', side_effect=read), contextlib.redirect_stdout(io.StringIO()) as output:
             self.assertEqual(mc.run(config, 'gcc336-i386'), 0)
         self.assertEqual(output.getvalue(), 'gcc336-i386: matchcheck PASS\n')
+        unit_build.assert_called_once()
+        unit_inspect.assert_called_once()
         self.assertEqual(len(commands), 6)
         self.assertTrue(all('-fno-pic' in c for c in commands[:5]))
         self.assertIn('-nostdlib', commands[-1])
