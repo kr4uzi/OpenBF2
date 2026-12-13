@@ -1,0 +1,186 @@
+"""Offline production history, public dashboard generation and linked-image diagnostics."""
+from argparse import Namespace
+from copy import deepcopy
+from hashlib import sha256
+import json
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+from types import SimpleNamespace
+import unittest
+from unittest.mock import patch
+from xml.etree import ElementTree
+
+from recon import progress, progress_inventory, progress_match, progress_studies, progress_svg
+
+
+ROOT = Path(__file__).resolve().parents[1]
+PRIMARY = progress.PRIMARY
+DAY = '2025-01-02'
+
+
+class DashboardTests(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.root = Path(folder.name).resolve()
+        self.original = self.root/'private-original'
+        self.original.write_bytes(b'abcd')
+        self.config = SimpleNamespace(root=self.root, original=lambda _: self.original, path=lambda p: self.root/p)
+        self.row = dict(program=PRIMARY, platform='Linux IA-32', label='sample', bits=32, format='ELF',
+                        kind='program', size=4, sha256=sha256(b'abcd').hexdigest(), blocker=None,
+                        functions=1, function_symbols_total=1, code_section_bytes=4, code_sections=1,
+                        unique_code_bytes=4)
+        self.readme = self.root/'README.md'
+        self.readme.write_text('Human text\n'+progress.START+'\nold\n'+progress.END+'\nEnd.\n')
+        self.args = Namespace(check=False, measure=PRIMARY, study=None, manifest=None, image=None)
+        self.match = dict(program_sha256=self.row['sha256'], authority='match.all', input='no-source',
+                          functions=dict(total=1, todo=1, exact=0, near=0, library=0),
+                          units=dict(total=1, complete=0, different=0, unverified=0, failed=0, no_source=1, library=0),
+                          joint=dict(state='partial', uncovered=1), vtables=None)
+        self.match['bytes'], self.match['heatmap'] = progress_match._coverage(
+            [dict(address='0x1000', size=4, state='todo')], set(), 256)
+        self.studies = dict(scope='isolated', compiler=None, study=None)
+        for mock in (patch.object(progress_inventory, 'inventory', return_value=[self.row]),
+                     patch.object(progress_match, 'measure', return_value=self.match),
+                     patch.object(progress_studies, 'collect', side_effect=lambda *_: deepcopy(self.studies))):
+            mock.start()
+            self.addCleanup(mock.stop)
+
+    def refresh(self, previous=None, day=DAY):
+        return progress.refresh(self.config, self.row, previous, None, None, day)[0]
+
+    def test_only_one_actual_measurement_per_day_and_no_invented_history(self):
+        record = self.refresh()
+        self.assertEqual(self.refresh(record), record)
+        chart = progress_svg.history(self.row, record)
+        self.assertIn('First reading', chart)
+        self.assertNotIn('polyline', chart)
+        previous = deepcopy(record)
+        self.match['input'] = 'manifest'
+        self.match['functions'].update(exact=1, todo=0)
+        self.match['bytes'], self.match['heatmap'] = progress_match._coverage(
+            [dict(address='0x1000', size=4, state='exact')], set(), 256)
+        updated = self.refresh(previous)
+        self.assertEqual([p['exact'] for p in updated['history']], [4])
+        next_day = self.refresh(previous, '2025-01-09')
+        self.assertEqual([p['exact'] for p in next_day['history']], [0, 4])
+        chart = progress_svg.history(self.row, next_day)
+        self.assertIn('<polyline', chart)
+        self.assertIn('+4 bytes', chart)
+        self.assertEqual(chart.count('<circle'), 2)
+        with self.assertRaises(ValueError):
+            self.refresh(next_day, DAY)
+
+    def test_isolated_compiler_evidence_does_not_change_production(self):
+        score = dict(symbols=12, exact=12, code_bytes=50, exact_bytes=50)
+        self.studies['compiler'] = dict(settings=4, experiment='1', discovery=score, required=score,
+                                        holdout=score, status='validated', production_validated=1,
+                                        evidence_sha256='a'*64)
+        first = self.refresh()
+        self.assertIn('12 / 12', progress_svg.study(first))
+        self.assertEqual(first['history'][-1]['exact'], 0)
+        self.studies['compiler'] = None
+        current, retained = progress.refresh(self.config, self.row, first, None, None, DAY)
+        self.assertEqual(current, first)
+        self.assertEqual(retained, ['compiler'])
+
+    def test_invalid_totals_history_and_unknown_fields_fail(self):
+        record = self.refresh()
+        for keys, value in [(('match', 'heatmap', 0, 'symbols'), 4), (('match', 'bytes', 'exact'), 1),
+                            (('history', 0, 'day'), '2025-02-30'), (('history', 0, 'exact'), 4),
+                            (('match', 'functions', 'todo'), True), (('studies', 'path'), 'private')]:
+            with self.subTest(keys=keys):
+                changed = deepcopy(record)
+                obj = changed
+                for key in keys[:-1]:
+                    obj = obj[key]
+                obj[keys[-1]] = value
+                with self.assertRaises(ValueError):
+                    progress.validate(self.row, changed)
+
+    def test_cli_rejects_ambiguous_markers_missing_program_and_blockers(self):
+        for content in ('', progress.END+progress.START, progress.START*2+progress.END):
+            with self.assertRaises(ValueError):
+                progress.replace(content, 'generated')
+        self.args.measure = None
+        self.args.study = 'report.json'
+        with self.assertRaisesRegex(ValueError, 'require --measure'):
+            progress.run(self.config, self.args)
+        self.row['blocker'] = 'unsupported'
+        self.args.measure = PRIMARY
+        with self.assertRaisesRegex(ValueError, 'unsupported'):
+            progress.run(self.config, self.args)
+
+    def test_image_denominator_and_raw_agreement_never_affect_coverage(self):
+        rebuilt = self.root/'private-rebuild'
+        self.args.image = [PRIMARY, rebuilt.name]
+        for contents, equal, ratio in [(b'abc', 3, '75.00%'), (b'abcde', 4, '80.00%'),
+                                        (b'aXcd', 3, '75.00%'), (b'abcd', 4, '100.00%')]:
+            with self.subTest(contents=contents):
+                rebuilt.write_bytes(contents)
+                progress.run(self.config, self.args)
+                records, images = progress.read(self.config, {PRIMARY: self.row})
+                self.assertEqual(images[PRIMARY]['equal'], equal)
+                self.assertEqual(records[PRIMARY]['match']['bytes']['exact'], 0)
+                self.assertIn(ratio, (self.root/'docs/progress/README.md').read_text())
+                self.assertNotIn('private-', (self.root/progress.DATA).read_text())
+                ElementTree.parse(self.root/'docs/progress'/f'{PRIMARY}-image.svg')
+        with self.assertRaises(ValueError):
+            progress.compare_image(self.original, self.original, self.row, DAY)
+        self.original.write_bytes(b'other')
+        with self.assertRaises(ValueError):
+            progress.compare_image(self.original, rebuilt, self.row, DAY)
+
+    def test_preserve_text_and_reject_broken_snapshot_before_render(self):
+        progress.run(self.config, self.args)
+        text = self.readme.read_text()
+        self.assertTrue(text.startswith('Human text\n'+progress.START))
+        self.assertTrue(text.endswith(progress.END+'\nEnd.\n'))
+        self.assertEqual(progress.run(self.config, self.args)['changed'], [])
+        path = self.root/progress.DATA
+        data = json.loads(path.read_bytes())
+        data['checksum'] = '0'*64
+        path.write_text(json.dumps(data))
+        with self.assertRaisesRegex(ValueError, 'invalid dashboard snapshot'):
+            progress.run(self.config, self.args)
+        self.assertEqual(text, self.readme.read_text())
+
+    def test_svg_escaping_and_precision(self):
+        self.assertEqual(progress_svg.percent(1, 2000000), '<0.01%')
+        self.assertEqual(progress_svg.percent(1999999, 2000000), '>99.99%')
+        self.assertEqual(progress_svg.percent(0, 0), '—')
+        result = progress_svg.coverage(dict(self.row, label='A & B <C>'), self.refresh())
+        self.assertIn('A &amp; B &lt;C&gt;', result)
+        ElementTree.fromstring(result)
+
+
+class PublicDashboardTests(unittest.TestCase):
+    def test_checked_files_reproduce_without_any_private_inputs(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            for path in [ROOT/'README.md', ROOT/'recon.toml', ROOT/'targets/inventory.csv',
+                         *ROOT.glob('targets/*/identify.json'), *ROOT.glob('docs/progress/*')]:
+                target = root/path.relative_to(ROOT)
+                target.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(path, target)
+                if target.suffix == '.svg':
+                    ElementTree.parse(target)
+
+            def check(status):
+                result = subprocess.run([sys.executable, '-m', 'recon', '--root', str(root), 'progress', '--check'],
+                                        cwd=ROOT, capture_output=True, text=True)
+                self.assertEqual(result.returncode, status, result.stdout+result.stderr)
+                return json.loads(result.stdout)['changed']
+
+            self.assertEqual(check(0), [])
+            (root/'README.md').write_text((root/'README.md').read_text().replace('## Reconstruction progress', 'old'))
+            page = root/'docs/progress/README.md'
+            page.unlink()
+            self.assertEqual(set(check(1)), {'README.md', 'docs/progress/README.md'})
+            self.assertFalse(page.exists())
+            self.assertIn('old', (root/'README.md').read_text())
+            for private in ('ref', 'cache', 'state', 'recon.local.toml'):
+                self.assertFalse((root/private).exists())

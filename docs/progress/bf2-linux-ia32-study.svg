@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 394" width="1080" height="394" role="img" aria-labelledby="heading description">
+<title id="heading">Camera family isolated experiments</title>
+<desc id="description">Virtual tables 3 of 3. Adjustment thunks 38 of 38. Normal method targets 30 of 133. Corroborated field ranges 3 of 5. Classes passing type checks 0 of 3. Compiler discovery 24 of 55. Required probes 12 of 12. Independent holdout 5 of 12. Study functions 51 of 73. Study code bytes 4732 of 11030</desc>
+<rect width="1080" height="394" rx="18" fill="#101c29"/>
+<rect x="38" y="40" width="4" height="9" rx="1" fill="#ffbf69"/>
+<rect x="45" y="34" width="4" height="15" rx="1" fill="#ffbf69"/>
+<rect x="52" y="28" width="4" height="21" rx="1" fill="#ffbf69"/>
+<text x="69" y="47" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="16" font-weight="700" fill="#ffbf69" text-anchor="start" letter-spacing="1.7">EXPERIMENTAL   /   CAMERA FAMILY</text>
+<text x="1040" y="47" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#abc0cf" text-anchor="end" letter-spacing="0">Excluded from production</text>
+<rect x="539" y="78" width="1" height="277" rx="0" fill="#2b4052"/>
+<text x="40" y="98" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="24" font-weight="650" fill="#f1f6fa" text-anchor="start" letter-spacing="0">Class reconstruction</text>
+<text x="40" y="141" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="18" font-weight="500" fill="#abc0cf" text-anchor="start" letter-spacing="0">Virtual tables</text>
+<text x="510" y="141" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="17" font-weight="600" fill="#f1f6fa" text-anchor="end" letter-spacing="0">3 / 3</text>
+<rect x="40" y="153" width="470" height="7" rx="3" fill="#2b4052"/>
+<rect x="40" y="153" width="470" height="7" rx="3" fill="#74bafc"/>
+<text x="40" y="191" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="18" font-weight="500" fill="#abc0cf" text-anchor="start" letter-spacing="0">Adjustment thunks</text>
+<text x="510" y="191" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="17" font-weight="600" fill="#f1f6fa" text-anchor="end" letter-spacing="0">38 / 38</text>
+<rect x="40" y="203" width="470" height="7" rx="3" fill="#2b4052"/>
+<rect x="40" y="203" width="470" height="7" rx="3" fill="#74bafc"/>
+<text x="40" y="241" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="18" font-weight="500" fill="#abc0cf" text-anchor="start" letter-spacing="0">Normal method targets</text>
+<text x="510" y="241" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="17" font-weight="600" fill="#f1f6fa" text-anchor="end" letter-spacing="0">30 / 133</text>
+<rect x="40" y="253" width="470" height="7" rx="3" fill="#2b4052"/>
+<rect x="40" y="253" width="106.015" height="7" rx="3" fill="#74bafc"/>
+<text x="40" y="291" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="18" font-weight="500" fill="#abc0cf" text-anchor="start" letter-spacing="0">Corroborated field ranges</text>
+<text x="510" y="291" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="17" font-weight="600" fill="#f1f6fa" text-anchor="end" letter-spacing="0">3 / 5</text>
+<rect x="40" y="303" width="470" height="7" rx="3" fill="#2b4052"/>
+<rect x="40" y="303" width="282" height="7" rx="3" fill="#74bafc"/>
+<text x="40" y="341" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="18" font-weight="500" fill="#abc0cf" text-anchor="start" letter-spacing="0">Classes passing type checks</text>
+<text x="510" y="341" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="17" font-weight="600" fill="#f1f6fa" text-anchor="end" letter-spacing="0">0 / 3</text>
+<rect x="40" y="353" width="470" height="7" rx="3" fill="#2b4052"/>
+<text x="570" y="98" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="24" font-weight="650" fill="#f1f6fa" text-anchor="start" letter-spacing="0">Compiler and source studies</text>
+<text x="570" y="141" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="18" font-weight="500" fill="#abc0cf" text-anchor="start" letter-spacing="0">Compiler discovery</text>
+<text x="1040" y="141" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="17" font-weight="600" fill="#f1f6fa" text-anchor="end" letter-spacing="0">24 / 55</text>
+<rect x="570" y="153" width="470" height="7" rx="3" fill="#2b4052"/>
+<rect x="570" y="153" width="205.091" height="7" rx="3" fill="#ffbf69"/>
+<text x="570" y="191" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="18" font-weight="500" fill="#abc0cf" text-anchor="start" letter-spacing="0">Required probes</text>
+<text x="1040" y="191" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="17" font-weight="600" fill="#f1f6fa" text-anchor="end" letter-spacing="0">12 / 12</text>
+<rect x="570" y="203" width="470" height="7" rx="3" fill="#2b4052"/>
+<rect x="570" y="203" width="470" height="7" rx="3" fill="#ffbf69"/>
+<text x="570" y="241" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="18" font-weight="500" fill="#abc0cf" text-anchor="start" letter-spacing="0">Independent holdout</text>
+<text x="1040" y="241" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="17" font-weight="600" fill="#f1f6fa" text-anchor="end" letter-spacing="0">5 / 12</text>
+<rect x="570" y="253" width="470" height="7" rx="3" fill="#2b4052"/>
+<rect x="570" y="253" width="195.833" height="7" rx="3" fill="#ffbf69"/>
+<text x="570" y="291" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="18" font-weight="500" fill="#abc0cf" text-anchor="start" letter-spacing="0">Study functions</text>
+<text x="1040" y="291" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="17" font-weight="600" fill="#f1f6fa" text-anchor="end" letter-spacing="0">51 / 73</text>
+<rect x="570" y="303" width="470" height="7" rx="3" fill="#2b4052"/>
+<rect x="570" y="303" width="328.356" height="7" rx="3" fill="#ffbf69"/>
+<text x="570" y="341" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="18" font-weight="500" fill="#abc0cf" text-anchor="start" letter-spacing="0">Study code bytes</text>
+<text x="1040" y="341" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="17" font-weight="600" fill="#f1f6fa" text-anchor="end" letter-spacing="0">4,732 / 11,030</text>
+<rect x="570" y="353" width="470" height="7" rx="3" fill="#2b4052"/>
+<rect x="570" y="353" width="201.636" height="7" rx="3" fill="#ffbf69"/>
+</svg>

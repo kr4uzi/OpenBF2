@@ -44,6 +44,8 @@ def parser():
             sub.add_argument('--manifest')
     mc = commands.add_parser('matchcheck')
     mc.add_argument('name', choices=['gcc336-i386', 'gcc424-i386'])
+    from . import progress
+    progress.commands(commands.add_parser('progress', help='render or verify the public matching dashboard'))
     from . import types
     type_actions = types.commands(commands.add_parser('types', help='inspect and test ia32 type proposals'))
     search = commands.add_parser('flagsearch', help='measure bounded, pinned compiler experiments')
@@ -149,6 +151,15 @@ def main(argv=None):
                     return status if status >= 0 else 128-status
                 with run_lock(config.root):
                     return toolchains.prove(config, args.name)
+        elif args.command == 'progress':
+            from . import progress
+            if args.check and not (args.measure or args.image):
+                result = progress.run(config, args)
+            else:
+                with command_signals(), run_lock(config.root):
+                    result = progress.run(config, args)
+            print(dumps(result), end='')
+            return int(args.check and bool(result['changed']))
         elif args.command == 'types':
             from . import types
             with command_signals(), run_lock(config.root):

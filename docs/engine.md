@@ -22,6 +22,9 @@ recursively; machine paths belong only in that ignored file.
 | `symbols [--json]` | ELF function and file-scope lists, with coverage summary, for configured programs with symbol tables. |
 | `describe PROGRAM` | Refresh the file records in `targets/PROGRAM/build.json` while preserving source mappings. |
 | `build PROGRAM [--unit TABLE:INDEX]...` | Compile selected mapped units with their configured option sets. |
+| `progress [--check]` | Render or check the public [reconstruction dashboards](progress.md) offline. |
+| `progress --measure PROGRAM [--manifest FILE] [--study REPORT] [--check]` | Recompute coverage with the independent matcher and optionally verify an isolated study. |
+| `progress --image PROGRAM FILE [--check]` | Compare a rebuilt linked file with the original at identical byte offsets. |
 | `flagsearch PROFILE --limit N` | Measure up to N new [calibration](calibration.md) combinations. [Game studies](dice.md) count the held-out evaluation as one additional measurement. |
 | `types catalog PROGRAM` | Index the pinned reference headers, literal includes and linked ia32 class tables [without compiling](types.md#mechanical-header-trials). |
 | `types batch PLAN --limit N [--retry-blocked]` | Generate and compare [isolated C++98 header variants](types.md#mechanical-header-trials) against a fixed study. |
