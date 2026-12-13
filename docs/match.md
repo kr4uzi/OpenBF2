@@ -59,6 +59,30 @@ even when a name has only one address. Undefined global/weak symbols can resolve
 PLT: `.rel.plt` and `.dynsym` name classic SysV i386 16-byte PLT slots (after the
 resolver slot). Other PLT layouts are refused.
 
+An executable can allocate a copy of a versioned external object. A named
+`R_386_32` reference to that storage requires all the following evidence.
+
+- The sole nonlocal candidate symbol of that name is undefined, default-visible,
+  global or weak, with object or unspecified type. Its value is zero and its size is either zero
+  or the copied size. The addend lies within the object. The linked field
+  must equal the verified address plus that addend.
+- A unique `.dynsym` entry and `R_386_COPY` in `.rel.dyn` identify the same
+  named object at its start. The writable storage has nonzero size.
+  Exactly one allocated section covers every byte of the copy. No other
+  relocation write may overlap it, including the tail of an earlier copy.
+  The static symbol must spell `name@@version` exactly and agree with the
+  dynamic symbol on binding, visibility, address, section and size.
+- `.gnu.version` supplies a non-hidden index above 1. The linked
+  `.gnu.version_r` entry identifies a required library and version with its
+  matching hash. Dynamic table addresses, sizes and links must agree.
+  The reader supports packed version records and at most 4,096 copies.
+
+The relocation row records the addend, a reason and a `copy` object containing
+the two symbol identities, copy location and extent, relocation index, library
+and version evidence. A suffix alone cannot resolve a reference. This checks
+the imported object's identity only. Its runtime contents remain external.
+Ordinary uninitialized objects still require unit verification.
+
 Section-symbol targets establish identity before comparing content:
 
 - A target inside the function under test must be at the original function's

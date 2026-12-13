@@ -33,6 +33,8 @@ class Judge:
                     boundaries[sym.section].add(sym.value+sym.size)
         self.boundaries = {section: sorted(values) for section, values in boundaries.items()}
         self.candidate_files = Counter(s.name for s in candidate.symtab if s.kind == 4)
+        self.copy_names = Counter(s.name for s in candidate.symbols
+                                  if s.binding and s.name in program.copy_objects)
         self.scopes = {}
         for s in program.symtab:
             if s.kind == 4:
@@ -224,6 +226,21 @@ class Judge:
                 row.update(state='unresolved', reason='duplicate local name without a unique file record')
                 return row
             address = (target-a) & 0xffffffff
+            # A reference to an external object can bind to storage allocated by
+            # the executable's dynamic linker. Never infer this from a suffix.
+            if (rel.kind == 1 and not addresses and not sym.section and not sym.value and
+                    sym.kind in (0, 1) and sym.binding in (1, 2) and not sym.visibility):
+                copy = self.program.copy_objects.get(sym.name)
+                if copy:
+                    row.update(copy=copy, addend=a)
+                    if self.copy_names[sym.name] != 1:
+                        row.update(state='unresolved', reason='ambiguous candidate reference to dynamic copy')
+                    elif (address == copy['address'] and 0 <= a < copy['size']
+                            and sym.size in (0, copy['size'])):
+                        row.update(state='equal', reason='verified default-versioned dynamic copy')
+                    else:
+                        row['reason'] = 'dynamic copy address, addend or extent differs'
+                    return row
             equal = address in addresses or (sym.binding in (1, 2) and
                 self.program.plt.get(address) == sym.name)
             row['state'] = 'equal' if equal else 'different'
