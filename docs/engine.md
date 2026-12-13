@@ -63,6 +63,43 @@ through. `identify`, `inventory` and `symbols` outputs are reviewable tree files
 are reported as `to be committed` (inventory only on `--update`). The generated-output journal records hashes
 so unchanged outputs do not block the next run; a subsequent foreign edit does.
 
+## Original programs from the patch file
+
+Set `[sources.patch150].path` in `recon.local.toml` to the official 1.41 → 1.50
+patch executable, then run `python3 -m recon extract patch150`. It checks the
+pinned size and streamed SHA-256 and extracts 34 `*.exe`/`*.dll` destinations
+under `cache/originals/patch150`. A receipt in `state/extract/` remembers the hash
+by path, size, timestamps and file identity. `--out DIR` overrides the output;
+`--all` extracts all installable destinations regardless of the filename filter.
+No installer or extracted program is executed.
+
+`--list` prints destination, size, MD5, groups and storage kind, checking the
+source size without hashing payloads. `--list --all` lists all 381 descriptors,
+including invalid entries and installer self-references. The PE overlay contains
+name/path/version/decimal-size records with bounded file bodies. These hold a
+cabinet header and two volumes: descriptors name the groups, offsets, sizes,
+MD5 values and earlier-file links; payloads are stored bytes or length-prefixed
+raw-deflate blocks. Group destinations and later-descriptor precedence follow
+the setup policy. Differing orphan candidates have no group precedence and fail
+with their descriptor numbers and groups.
+
+Each file becomes visible by atomic rename after size and MD5 verification;
+verified existing files are kept on resume. The sorted destination/size/SHA-256
+rows in `targets/sources/patch150.lock` pin the completed output. Extraction
+fails on missing, extra-selected or differing lock rows. `--write-lock` writes
+the lock after successful extraction; `--check` verifies output without needing
+the patch. Unselected files are ignored unless named by the lock or `--all`.
+Malformed bounds, groups, links, storage, hashes and unsafe paths stop extraction.
+Absolute paths, parent or empty components, drive letters, NULs, ambiguous
+Windows names and symlinks in output paths or ancestors are refused. The source
+cannot lie inside the output folder.
+
+When `[originals].windows` is empty, program lookup and inventory use the patch
+output; a missing folder names `recon extract patch150` as the required command.
+An explicit original root takes precedence. The patch does not supply the
+configured `BF2ServerLauncher.exe`, `BF2VoiceSetup.exe`, `FireWallDLL.dll`,
+`dice_py.dll` or `zlib122.dll`; those need another original source.
+
 ## Original-file inventory
 
 Stage order is `identify → inventory → symbols → workitems → analyse`. Direct commands need

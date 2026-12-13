@@ -216,10 +216,9 @@ def scan(config, review=None):
             if tool in ids:
                 source_pairs.update((other, build) for other in ids)
     for root in sorted(ROOTS):
-        value = config.data.get('originals', {}).get(root)
-        if not value:
+        folder = config.original_folder(root)
+        if folder is None:
             continue
-        folder = config.path(value)
         try:
             paths = list(folder.iterdir())
             seen = {}
@@ -337,7 +336,7 @@ def inventory(config, state=None, *, update=False, remove_missing=False):
     rows = scan(config, review)
     settings = config.data.get('inventory', {})
     reference = read_reference(config) or []
-    unchecked = sorted({r['root'] for r in reference if not config.data.get('originals', {}).get(r['root'])})
+    unchecked = sorted({r['root'] for r in reference if config.original_folder(r['root']) is None})
     rows.extend(r for r in reference if r['root'] in unchecked)
     rows.sort(key=lambda r: (r['root'], name_key(settings, r['root'], r['file']), r['file']))
     by_file = {(r['root'], name_key(settings, r['root'], r['file'])): r for r in rows}
@@ -346,7 +345,7 @@ def inventory(config, state=None, *, update=False, remove_missing=False):
     for name, program in sorted(config.data.get('programs', {}).items()):
         key = (program['root'], name_key(settings, program['root'], program['file']))
         configured.add(key)
-        if program['root'] in unchecked or not config.data.get('originals', {}).get(program['root']):
+        if program['root'] in unchecked or config.original_folder(program['root']) is None:
             continue
         row = by_file.get(key)
         if row is not None and row['class'] == 'reconstruct' and 'step' not in program:

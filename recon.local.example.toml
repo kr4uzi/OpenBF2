@@ -1,4 +1,7 @@
 # Copy these entries into recon.local.toml and set original roots there too.
+# [sources.patch150]
+# path = "/path/to/patch.exe"
+
 [models.agent-low]
 model = "gpt-6-luna"
 effort = "medium"

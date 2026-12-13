@@ -28,6 +28,13 @@ def parser():
     setup_parser.add_argument('--update', action='store_true')
     setup_parser.add_argument('--name')
     setup_parser.add_argument('--resolve', action='store_true')
+    extract = commands.add_parser('extract')
+    extract.add_argument('name')
+    extract.add_argument('--list', dest='list_only', action='store_true')
+    extract.add_argument('--all', dest='all_files', action='store_true')
+    extract.add_argument('--out')
+    extract.add_argument('--check', action='store_true')
+    extract.add_argument('--write-lock', action='store_true')
     for name in ('describe', 'build'):
         sub = commands.add_parser(name)
         sub.add_argument('program')
@@ -98,6 +105,11 @@ def main(argv=None):
         config = Config(args.root)
         if args.command == 'config':
             print(dumps(config.data), end='')
+        elif args.command == 'extract':
+            from . import extract
+            with command_signals(), run_lock(config.root):
+                extract.run(config, args.name, list_only=args.list_only, all_files=args.all_files,
+                            out=args.out, check=args.check, write_lock=args.write_lock)
         elif args.command in ('describe', 'build'):
             from . import build
             with command_signals():

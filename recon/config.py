@@ -120,6 +120,8 @@ class Config:
             expect(value, str, 'media.' + key)
         for key, value in self.data.get('originals', {}).items():
             expect(value, str, 'originals.' + key)
+        from .extract import validate_sources
+        validate_sources(self.data.get('sources', {}))
         for name, program in self.data.get('programs', {}).items():
             if not name or Path(name).name != name or name in ('.', '..'):
                 raise ReconError(f'programs.{name}: unsafe program name')
@@ -182,17 +184,27 @@ class Config:
     def reference(self):
         return self.path(self.data['reference']['path'])
 
+    def original_folder(self, root):
+        folder = self.data.get('originals', {}).get(root)
+        if not folder and root == 'windows':
+            folder = self.data.get('sources', {}).get('patch150', {}).get('output')
+            if folder and not self.path(folder).is_dir():
+                raise ReconError('originals.windows: extracted programs missing; run recon extract patch150')
+        return self.path(folder) if folder else None
+
     def original(self, name):
         programs = self.data.get('programs', {})
         if name not in programs:
             raise ReconError(f'programs.{name}: unknown program')
         program = programs[name]
-        folder = self.data.get('originals', {}).get(program['root'])
+        folder = self.original_folder(program['root'])
         if not folder:
+            if program['root'] == 'windows':
+                raise ReconError('originals.windows: extracted programs missing; run recon extract patch150')
             raise ReconError(f"originals.{program['root']}: missing path for {name}")
-        result = self.path(folder) / program['file']
+        result = folder / program['file']
         if program['root'] in self.data.get('inventory', {}).get('case_insensitive_roots', []):
-            matches = sorted(p for p in self.path(folder).iterdir() if p.is_file() and
+            matches = sorted(p for p in folder.iterdir() if p.is_file() and
                              p.name.casefold() == program['file'].casefold())
             if len(matches) > 1:
                 raise ReconError(f'programs.{name}: case-folded filename collision')

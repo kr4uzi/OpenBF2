@@ -5,3 +5,4 @@ original machine code byte for byte. `PLAN.md` describes the method, the tools a
 `AGENTS.md` holds the rules for work in this tree.
 
 The original programs and the compilers are not part of this repository.
+`python3 -m recon extract patch150` extracts the Windows programs supplied by the official patch; see [the engine guide](docs/engine.md#original-programs-from-the-patch-file).
