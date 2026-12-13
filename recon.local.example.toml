@@ -1,6 +1,10 @@
 # Copy these entries into recon.local.toml and set original roots there too.
 # [sources.patch150]
 # path = "/path/to/patch.exe"
+# [sources.editor]
+# path = "/path/to/editor-setup.exe"
+# [media]
+# bf2_disc = "/path/to/game-disc.iso"
 
 [models.agent-low]
 model = "gpt-6-luna"
