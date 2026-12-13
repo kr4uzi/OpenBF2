@@ -350,7 +350,7 @@ except (Exception, KeyboardInterrupt) as error:
 '''
 
 
-def create_job(config, tier, functions, *, identifier=None, trial=False, shared_context=""):
+def create_job(config, tier, functions, *, identifier=None, trial=False, shared_context="", real_packets=False):
     from .chat import bounded_text
     bounded_text(shared_context, config.data["chat"]["context_bytes"], "shared context")
     settings = config.data.get('tiers', {}).get(tier)
@@ -360,6 +360,9 @@ def create_job(config, tier, functions, *, identifier=None, trial=False, shared_
         raise ReconError('worker job: functions must fit tier batch and be unique')
     for function in functions:
         plain(function, 'function')
+    from . import packets
+    prepared = {function: packets.find(config, function) if not trial or real_packets else None
+                for function in functions}
     folder = job_path(config, config.root/'state/jobs'/(identifier or uuid.uuid4().hex))
     folder.mkdir(parents=True)
     (folder/'AGENTS.md').write_text(WORKER_RULES)
@@ -369,10 +372,13 @@ def create_job(config, tier, functions, *, identifier=None, trial=False, shared_
     for function in functions:
         packet = folder/'packet'/function
         packet.mkdir(parents=True)
-        (packet/'placeholder.md').write_text('Function packet is not built yet.\n')
+        content = prepared[function]
+        (packet/('packet.md' if content else 'placeholder.md')).write_text(
+            content['text'] if content else 'Function packet is not built yet.\n')
     (folder/'TASK.md').write_text(
         'Read nothing outside this folder. Read AGENTS.md here for worker rules.\n'
-        'The packet is a placeholder on purpose; submit a small dummy body for a trial job.\n'
+        + ('The packet is a placeholder on purpose; submit a small dummy body for a trial job.\n'
+           if not any(prepared.values()) else 'Read the function packet; its analysis and reference hints require comparison.\n') +
         'Return function bodies only, C++98 or C89. No assembler, pragmas, attributes or compiler conditionals.\n'
         'Header changes are requests, never edits. Only platform or dedicated-server behaviour may use conditionals.\n'
         'Keep drafts in work/; write the final report in answer.md. The engine alone compares.\n'
@@ -535,10 +541,16 @@ def read_job(folder):
             parts = Path(relative).parts
             if (not parts or Path(relative).is_absolute() or '..' in parts or
                     relative not in ('TASK.md', 'try.sh', 'AGENTS.md') and
-                    not (len(parts) == 3 and parts[0] == 'packet' and parts[1] in data['functions'] and parts[2] == 'placeholder.md') or
+                    not (len(parts) == 3 and parts[0] == 'packet' and parts[1] in data['functions'] and parts[2] in ('placeholder.md', 'packet.md')) or
                     not isinstance(fingerprint, str) or not re.fullmatch('[0-9a-f]{64}', fingerprint)):
                 raise ValueError('invalid protected path or hash')
-        expected = {'TASK.md', 'try.sh', 'AGENTS.md'} | {'packet/'+f+'/placeholder.md' for f in data['functions']}
+        expected = {'TASK.md', 'try.sh', 'AGENTS.md'}
+        for function in data['functions']:
+            choices = {'packet/'+function+'/'+name for name in ('placeholder.md', 'packet.md')}
+            actual = choices.intersection(data['protected'])
+            if len(actual) != 1:
+                raise ValueError('incomplete or duplicate function packet')
+            expected.update(actual)
         if set(data['protected']) != expected:
             raise ValueError('incomplete protected paths')
         for key, result in data['results'].items():
@@ -1288,7 +1300,7 @@ def dispatch(config, tier, functions, compare=None, *, folder=None, trial=False)
     return folder, record
 
 
-def trial(config, tier, model=None, functions=None):
+def trial(config, tier, model=None, functions=None, *, real_packets=False):
     settings = config.data.get('tiers', {}).get(tier)
     if settings is None:
         raise ReconError(f'tiers.{tier}: unknown tier')
@@ -1296,6 +1308,25 @@ def trial(config, tier, model=None, functions=None):
     if type(functions) is not int or not 1 <= functions <= settings['batch']:
         raise ReconError('worker trial: functions must fit tier batch')
     names = [f'trial_{i+1}' for i in range(functions)]
+    if real_packets:
+        from . import packets
+        names = []
+        for program in config.program_order():
+            source = packets.Source(config, program)
+            try:
+                if source.db is None:
+                    continue
+                for row in source.db.execute('SELECT id,metadata FROM functions ORDER BY address,name,id'):
+                    if tier_for(config, json.loads(row['metadata'])['size']) == tier:
+                        names.append(row['id'])
+                        if len(names) == functions:
+                            break
+            finally:
+                source.close()
+            if len(names) == functions:
+                break
+        if len(names) != functions:
+            raise ReconError('worker trial: not enough real packets for tier; run disasm first')
     calls = {}
     def compare(function, candidate):
         calls[function] = calls.get(function, 0)+1
@@ -1303,7 +1334,7 @@ def trial(config, tier, model=None, functions=None):
     if model:
         # Validate selection before creating a disposable job.
         resolved(config, model, config.root/'state/requests/CHECK', trial=True)
-    folder = create_job(config, tier, names, trial=True)
+    folder = create_job(config, tier, names, trial=True, real_packets=real_packets)
     if model:
         metadata = read_job(folder)
         metadata['trial_model'] = model

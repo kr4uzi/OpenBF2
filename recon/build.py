@@ -131,6 +131,9 @@ def dependency_hashes(root, names):
         folded = '/'+name.lstrip('/')
         normal = posixpath.normpath(folded)
         parts = folded.split('/')
+        if any(posixpath.normpath('/'.join(parts[:n+1])) == '/proc'
+               for n in range(1, len(parts))):
+            raise ReconError('build: dependencies under /proc are refused: '+name)
         # Normalize the prefix to find the mount, retaining the rest for real
         # symlink traversal (including aliases reached through a dotted prefix).
         mount = next((n for n in range(1, len(parts))

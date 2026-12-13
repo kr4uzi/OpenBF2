@@ -41,7 +41,8 @@ def labels(metadata):
 def compose(config, folder, metadata, functions):
     settings = config.data['chat']
     # No job identity, paths, counters or open-function list enter this prefix.
-    prefix = RULES+(TRIAL_RULE if metadata.get('trial', False) else '')+'\nShared context:\n'+bounded_text(metadata.get('shared_context', ''), settings['context_bytes'], 'context')+'\n'
+    placeholders = all('packet/'+f+'/placeholder.md' in metadata['protected'] for f in metadata['functions'])
+    prefix = RULES+(TRIAL_RULE if metadata.get('trial', False) and placeholders else '')+'\nShared context:\n'+bounded_text(metadata.get('shared_context', ''), settings['context_bytes'], 'context')+'\n'
     share = (settings['request_bytes']-len(prefix.encode())) // max(1, len(functions))
     names = labels(metadata)
     sections = []
@@ -58,7 +59,8 @@ def compose(config, folder, metadata, functions):
             feedback = shorten(metadata['results'][key]['verdict'], min(settings['feedback_bytes'], budget-len(packet.encode())))
             packet += feedback
         else:
-            packet = w.job_read(folder, folder/'packet'/function/'placeholder.md', settings['packet_bytes']).decode('utf-8')
+            name = 'packet.md' if 'packet/'+function+'/packet.md' in metadata['protected'] else 'placeholder.md'
+            packet = w.job_read(folder, folder/'packet'/function/name, settings['packet_bytes']).decode('utf-8')
         section = heading+packet+'\n'
         bounded_text(section, share, 'request section')
         sections.append(section)

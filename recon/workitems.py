@@ -1,13 +1,17 @@
 """Bounded source-work groups: byte clones and conservative cross-program names."""
 from collections import Counter, defaultdict
 import csv
+import hashlib
 import io
 import json
+import math
+import statistics
 
 from .config import ReconError
 from .identify import ELFFile
 from .journal import generated
 from . import symbols
+from . import disasm, packets
 from .workers import tier_for
 from .util import file_hash
 
@@ -18,7 +22,15 @@ MAX_OUTPUT_BYTES = 128 * 1024 * 1024
 OUTPUTS = ['targets/work-items.csv', 'targets/work-items.md']
 FIELDS = ('item_id', 'kind', 'representative_program', 'representative_address', 'representative_name',
           'members', 'members_per_program', 'total_bytes', 'representative_size', 'tier', 'first_step',
-          'program', 'address', 'name', 'size', 'binding', 'unit', 'clone_group', 'clone_role')
+          'program', 'address', 'name', 'size', 'binding', 'unit', 'clone_group', 'clone_role',
+          'function_id', *disasm.METRICS[1:], 'packet_bytes', 'packet_full_bytes',
+          'packet_exceeds_bound', 'packet_shortened', 'next_tier')
+
+
+def next_tier(config, tier):
+    tiers = [name for name in config.data['tiers'] if name != 'design']
+    index = tiers.index(tier)
+    return tiers[index+1] if index+1 < len(tiers) else 'design' if 'design' in config.data['tiers'] else 'parked'
 
 
 def build(config, functions):
@@ -85,6 +97,7 @@ def build(config, functions):
         groups[root(i)].append(i)
     output, summaries = [], {}
     item_members = []
+    detail_fields = FIELDS[FIELDS.index('function_id'):]
     for number, indices in enumerate(sorted(groups.values(), key=lambda g: g[0]), 1):
         rep = rows[indices[0]]
         cloned = any(i in clone_ids for i in indices)
@@ -100,6 +113,7 @@ def build(config, functions):
         for i in indices:
             row = rows[i]
             output.append(dict(common, **{k:row.get(k, '') for k in ('program', 'name', 'size', 'binding', 'unit')},
+                **{k:row.get(k, '') for k in detail_fields},
                 address=f'0x{row["address"]:x}', clone_group=clone_ids.get(i, ''),
                 clone_role=('representative' if i == clones[(row['program'], row['body'])][0] else 'member') if i in clone_ids else ''))
 
@@ -109,9 +123,21 @@ def build(config, functions):
             relevant = set(subset)
             items = sum(bool(relevant.intersection(g)) for g in item_members)
             functions = len(relevant)
-            return dict(functions=functions, work_items=items, members=functions-items,
+            result = dict(functions=functions, work_items=items, members=functions-items,
                         no_request_share=(functions-items)/functions if functions else 0,
                         bytes=sum(rows[i]['size'] for i in relevant))
+            result.update(loops=sum(bool(rows[i].get('backward_jumps')) for i in relevant),
+                          floating_point=sum(bool(rows[i].get('floating_point')) for i in relevant),
+                          switch_tables=sum(bool(rows[i].get('indirect_jumps')) for i in relevant),
+                          difficulty_available=sum('instructions' in rows[i] for i in relevant))
+            if any('packet_bytes' in rows[i] for i in relevant):
+                def distribution(key):
+                    values = sorted(rows[i][key] for i in relevant if key in rows[i])
+                    return dict(median=statistics.median(values), p90=values[math.ceil(.9*len(values))-1], maximum=max(values))
+                result['packet_sizes'] = dict(functions=sum('packet_bytes' in rows[i] for i in relevant),
+                    exceeds_bound=sum(rows[i].get('packet_exceeds_bound', False) for i in relevant),
+                    emitted=distribution('packet_bytes'), full=distribution('packet_full_bytes'))
+            return result
         value = count(chosen)
         tiers = defaultdict(list)
         for i in chosen:
@@ -138,10 +164,30 @@ def markdown(report):
     lines += ['', '## Largest clone groups', '', '| Group | Program | Representative | Members | Size | Body (at most 16 bytes) |', '| --- | --- | --- | ---: | ---: | --- |']
     for g in report['largest_clone_groups']:
         lines.append(f'| {g["id"]} | {g["program"]} | {g["address"]} | {g["members"]} | {g["size"]} | {g["hex"]} |')
+    lines += ['', '## Difficulty by tier', '',
+              'Indirect jumps are switch-table candidates; instruction counts do not prove a table.', '',
+              '| Program / tier | Listings | Loops | Floating point | Switch candidates |',
+              '| --- | ---: | ---: | ---: | ---: |']
+    for name, value in report['programs'].items():
+        for tier, s in value['tiers'].items():
+            lines.append(f'| {name} / {tier} | {s["difficulty_available"]} | {s["loops"]} | {s["floating_point"]} | {s["switch_tables"]} |')
+    if report.get('packet_sizes_requested'):
+        lines += ['', '## Packet sizes by tier', '',
+                  f'Byte bound: {report["packet_byte_bound"]}. Exceeding functions carry a next-tier mark.', '',
+                  '| Program / tier | Packets | Median | 90th percentile | Maximum | Exceed bound | Full median | Full 90th percentile | Full maximum |',
+                  '| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |']
+        for name, value in report['programs'].items():
+            for tier, s in value['tiers'].items():
+                p = s.get('packet_sizes')
+                if p:
+                    e, f = p['emitted'], p['full']
+                    lines.append(f'| {name} / {tier} | {p["functions"]} | {e["median"]} | {e["p90"]} | {e["maximum"]} | {p["exceeds_bound"]} | {f["median"]} | {f["p90"]} | {f["maximum"]} |')
+                else:
+                    lines.append(f'| {name} / {tier} | 0 | unavailable | unavailable | unavailable | unavailable | unavailable | unavailable | unavailable |')
     return '\n'.join(lines)+'\n'
 
 
-def workitems(config, state=None):
+def workitems(config, state=None, *, packet_sizes=False):
     selected = list(symbols.selected(config))
     if any(not (config.root/'targets'/name/'symbols.csv').exists() for name, _ in selected):
         symbols.symbols(config)
@@ -157,22 +203,39 @@ def workitems(config, state=None):
         table = csv.DictReader(io.StringIO(path.read_text(encoding='utf-8'), newline=''))
         if table.fieldnames != list(symbols.SYMBOL_FIELDS):
             raise ReconError('workitems: invalid symbol table header')
-        for row in table:
-            if None in row or any(value is None for value in row.values()):
-                raise ReconError('workitems: invalid symbol table row')
-            if len(rows) >= MAX_FUNCTIONS:
-                raise ReconError('workitems: function limit exceeded')
-            address, size = int(row['address'], 0), int(row['size'])
-            section = sections.get(row['section'])
-            if section is None or size < 0 or address < section[3] or address+size > section[3]+section[5]:
-                raise ReconError('workitems: function range exceeds code section')
-            body_bytes += size
-            if body_bytes > MAX_BODY_BYTES:
-                raise ReconError('workitems: body byte limit exceeded')
-            body = image.reader.take(section[4]+address-section[3], size)
-            rows.append(dict(row, program=program, address=address, size=size, body=body,
-                             unit_unique=records[row['unit']] == 1))
+        source = packets.Source(config, program, expected_sha=hashlib.sha256(data).hexdigest())
+        try:
+            for row in table:
+                if None in row or any(value is None for value in row.values()):
+                    raise ReconError('workitems: invalid symbol table row')
+                if len(rows) >= MAX_FUNCTIONS:
+                    raise ReconError('workitems: function limit exceeded')
+                address, size = int(row['address'], 0), int(row['size'])
+                section = sections.get(row['section'])
+                if section is None or size < 0 or address < section[3] or address+size > section[3]+section[5]:
+                    raise ReconError('workitems: function range exceeds code section')
+                body_bytes += size
+                if body_bytes > MAX_BODY_BYTES:
+                    raise ReconError('workitems: body byte limit exceeded')
+                body = image.reader.take(section[4]+address-section[3], size)
+                entry = dict(row, program=program, address=address, size=size, body=body,
+                             unit_unique=records[row['unit']] == 1)
+                entry['function_id'] = disasm.function_id(program, entry)
+                if source.db is not None:
+                    function = disasm.read_function(source.db, entry['function_id'])
+                    if function is None:
+                        raise ReconError('workitems: listing does not match symbol table; rerun disasm '+program)
+                    entry.update({k: v for k, v in function['listing']['metrics'].items() if k != 'size'})
+                    packet = packets.render(config, function, source.hint(entry['name']))
+                    entry.update(packet_bytes=packet['bytes'], packet_full_bytes=packet['full_bytes'],
+                                 packet_exceeds_bound=packet['exceeds_bound'],
+                                 packet_shortened=', '.join(packet['shortened']),
+                                 next_tier=next_tier(config, tier_for(config, size)) if packet['exceeds_bound'] else '')
+                rows.append(entry)
+        finally:
+            source.close()
     output, report = build(config, rows)
+    report.update(packet_sizes_requested=packet_sizes, packet_byte_bound=config.data['chat']['packet_bytes'])
     # Charge encoded CSV as it is produced, before a repeated large name can
     # expand the complete output beyond the bound.
     class BoundedCSV:
@@ -196,6 +259,10 @@ def workitems(config, state=None):
 
 
 def inputs(config):
-    return dict(logic_version=1, symbols=symbols.inputs(config), tiers=config.data.get('tiers', {}),
+    return dict(logic_version=2, symbols=symbols.inputs(config), tiers=config.data.get('tiers', {}),
+                packet_byte_bound=config.data['chat']['packet_bytes'],
+                reference_hints=packets.inputs(config),
+                disassembly={name: file_hash(disasm.index_path(config, name))
+                             for name, _ in symbols.selected(config) if disasm.index_path(config, name).is_file()},
                 tables={name: file_hash(config.root/'targets'/name/'symbols.csv')
                         for name, _ in symbols.selected(config) if (config.root/'targets'/name/'symbols.csv').is_file()})

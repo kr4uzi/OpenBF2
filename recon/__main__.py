@@ -52,9 +52,15 @@ def parser():
     ident.add_argument('--program')
     ident.add_argument('--json', action='store_true')
     ident.add_argument('--units', action='store_true', help='include ordered ELF unit evidence, without compiler attribution')
+    disasm = commands.add_parser('disasm')
+    disasm.add_argument('program')
+    disasm.add_argument('--function', action='append', default=[])
+    disasm.add_argument('--report', action='store_true')
     for name in ('inventory', 'symbols', 'workitems'):
         sub = commands.add_parser(name)
         sub.add_argument('--json', action='store_true')
+        if name == 'workitems':
+            sub.add_argument('--packet-sizes', action='store_true')
         if name == 'inventory':
             sub.add_argument('--remove-missing', action='store_true')
             sub.add_argument('--update', action='store_true', help='replace the checked inventory reference')
@@ -71,6 +77,7 @@ def parser():
     trial.add_argument('--tier', required=True)
     trial.add_argument('--model')
     trial.add_argument('--functions', type=int)
+    trial.add_argument('--real-packets', action='store_true')
     run = commands.add_parser('run')
     run.add_argument('--test-mode', action='store_true', help=argparse.SUPPRESS)
     # Accept root on either side of the command without replacing the global value.
@@ -131,10 +138,27 @@ def main(argv=None):
                 print(f"{args.program or args.file}: {result['format']} {result['bits']}-bit")
                 for key, value in sorted(result.items()):
                     print(f'{key}: {dumps(value).strip()}')
+        elif args.command == 'disasm':
+            from . import disasm
+            with command_signals():
+                result = disasm.export(config, args.program)
+                if args.function:
+                    connection = disasm.open_index(config, args.program)
+                    try:
+                        for name in args.function:
+                            function = disasm.read_function(connection, name)
+                            if function is None:
+                                raise ReconError('disasm: function not found: '+name)
+                            print(function['prototype']+'\n'+function['listing']['text'])
+                    finally:
+                        connection.close()
+            if args.report or not args.function:
+                print(disasm.report_text(result), end='')
+            return 2 if result['failures'] else 0
         elif args.command == 'workitems':
             from . import workitems
             with command_signals(), run_lock(config.root):
-                result = workitems.workitems(config)
+                result = workitems.workitems(config, packet_sizes=args.packet_sizes)
             print(dumps(result) if args.json else workitems.markdown(result), end='')
         elif args.command in ('inventory', 'symbols'):
             from . import inventory, symbols
@@ -174,7 +198,7 @@ def main(argv=None):
                 return 0 if all(m['exists'] for m in report.values()) else 2
             if args.worker_action == 'trial':
                 with command_signals(), run_lock(config.root):
-                    result = workers.trial(config, args.tier, args.model, args.functions)
+                    result = workers.trial(config, args.tier, args.model, args.functions, real_packets=args.real_packets)
                 print('kind  requests/runs  compare calls  seconds  tokens')
                 print(f'{result["kind"]}  {result["runs"]}  {result["compare_calls"]}  {result["seconds"]:.3f}  {result["tokens"] if result["tokens"] is not None else "unknown"}')
                 return 0 if result['status'] == 'completed' else 2

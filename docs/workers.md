@@ -143,7 +143,7 @@ resumable, subject to pauses. An escaped process cannot resume.
 ./recon.sh status --json
 ```
 
-`worker trial` creates placeholder packets and uses an engine stand-in comparison:
+`worker trial` creates placeholder packets by default and uses an engine stand-in comparison:
 the first candidate per function is near, the second exact. It works for either
 adapter kind and prints requests/runs, compare calls, seconds and tokens. An explicit
 `--model NAME` accepts any configured entry with its local values, including a
@@ -182,14 +182,14 @@ in the underlying log.
 
 `recon.workers.create_job(config, tier, functions)` creates
 `state/jobs/ID/`. Stages supply plain function identifiers in groups no larger
-than the tier's batch. Packets currently contain a placeholder; real analysis
-packets and the match-test hook are outstanding. The folder contains:
+than the tier's batch. Packets use an indexed listing when present; absent listings
+and default trials use placeholders. The match-test hook is outstanding. The folder contains:
 
 | Path | Owner and use |
 | --- | --- |
 | `AGENTS.md` | Engine: short reconstruction-worker rules; no engine plan. |
 | `TASK.md` | Engine: language rules, functions, attempt limit and return protocol. |
-| `packet/FUNCTION/placeholder.md` | Engine: placeholder for the function packet. |
+| `packet/FUNCTION/packet.md` or `placeholder.md` | Engine: real function packet when available, otherwise a placeholder. |
 | `try.sh` | Engine: standalone script that submits a complete candidate, waits, prints the result. |
 | `work/` | Worker: drafts, with the candidate byte bound and the same link, entry and total-folder rules. |
 | `work/tmp/` | Engine-created command `TMPDIR`; exempt from entry-kind and per-file bounds; limited by `run.tmp_entries`, `run.tmp_depth` and total job bytes. |
@@ -394,3 +394,43 @@ plan are not loaded. No Git repository is created in the job. The configuration
 keeps `--skip-git-repo-check` for this standalone project root. Custom command
 adapters must provide an equivalent project-root boundary for their own command;
 starting in a child directory alone does not establish that boundary.
+
+## Real function packets
+
+When an indexed listing exists, normal jobs write a protected
+`packet/FUNCTION/packet.md`; absent listings keep `placeholder.md`. Both adapters
+read the same packet. Function ids are in the generated difficulty and work-item
+tables; a unique plain symbol name can also be used. Duplicate names require an id.
+The request adapter selects the filename from the protected manifest, and the
+command adapter receives the same folder. Packets are deterministic UTF-8 text.
+
+A full packet contains the demangled prototype and mangled name, file-record
+assignment and basis, neighbouring functions in original symbol-table order,
+size and difficulty, disassembly, inferred constants, demangled callee prototypes,
+an available reference-index excerpt labelled `hint, unverified`, and worker rules.
+Demangled signatures contain only types encoded in the symbol; missing return
+types and C parameter types remain unknown.
+The reference index must already exist in state to supply a hint; packet creation
+does not check out reference source or infer an index. Functions of at most 16
+bytes use the short prototype/bytes/listing form. Decode failures and a shared
+clone listing's representative origin remain explicit even in short packets.
+
+`chat.packet_bytes` bounds one packet for either adapter. If the full packet
+exceeds it, the packet names every shortened section and says that the next tier
+is required. The generated work-item row records full and emitted sizes, the
+shortened sections and the next-tier mark. Optional reference, constants and
+callee sections are shortened before the listing. Nothing silently truncates a
+packet. A bound too small even for the shortening notice is refused. Request
+batch bounds still apply independently and may require smaller batches.
+
+`worker trial` continues to use placeholders and its stand-in comparison. Add
+`--real-packets` to select actual indexed functions in the requested size tier:
+
+```
+python3 -m recon worker trial --tier small --model NAME --functions 2 --real-packets
+```
+
+This changes only trial input. The stand-in comparison remains a protocol test
+and cannot establish an original-byte match. Trials still write no reviewable
+receipts. A missing listing or too few indexed functions for the tier gives an
+explicit error instead of silently substituting placeholders.

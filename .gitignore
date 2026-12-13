@@ -10,3 +10,5 @@ __pycache__/
 # Disposable source-work estimates; the compare ledgers remain versioned.
 /targets/work-items.csv
 /targets/work-items.md
+/targets/*/difficulty.csv
+/targets/*/disasm.json

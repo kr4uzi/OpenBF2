@@ -275,12 +275,20 @@ def check_boundaries(program, reports, *, all_units=False, objects=None, others=
             if s.binding in (1, 2) and s.visibility in (1, 2):
                 for d in report['localized_symbols']:
                     if d['symbol'] == entry(symbol):
-                        comparisons.append(dict(owner, state=d['state']))
+                        holding = [c for c in report['contributions']
+                                   if c['input_section'] == s.section and
+                                   c['offset'] <= s.value < c['offset']+c['size'] and
+                                   s.value+s.size <= c['offset']+c['size']]
+                        verified = bool(holding) and all(c['state'] == 'exact' for c in holding)
+                        comparisons.append(dict(owner, state=d['state'] if verified else 'unverified',
+                                                reason='' if verified else 'defining contribution is not verified'))
         state = 'closed' if any(c['state'] == 'exact' for c in comparisons) else 'open'
         if not definitions and symbol.size == 0 and symbol.name in LINKER_NAMES:
             state = 'linker-made'
             linker_appended.add(sid)
-        appended_rows.append(dict(symbol=entry(symbol), kind='appended', state=state,
+        reason = ('defining contribution is not verified' if any(c['state'] == 'unverified' for c in comparisons)
+                  else 'no exact supplied definition') if state == 'open' else ''
+        appended_rows.append(dict(symbol=entry(symbol), kind='appended', state=state, reason=reason,
                                   definitions=comparisons))
     made = linker_sections(program, [obj for obj, _, _ in supplied], appended=linker_appended)
     contribution_rows = check_contributions(program, list(units.items())+other_reports, all_units=all_units, linker_made=made)

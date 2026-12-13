@@ -41,6 +41,47 @@ def fixture(*, name='hidden', size=4, kind=1, supplied=True, binding=1, visibili
 
 
 class AppendedSymbolsTests(unittest.TestCase):
+    def test_absent_local_before_last_defined_local_is_missing(self):
+        p = Writer(2)
+        text = p.section('.text', b'\xc3', flags=6, address=0x1000)
+        data = p.section('.data', bytes(4), flags=3, address=0x4000)
+        record = p.symbol('last.cpp', kind=4, binding=0, section=0xfff1)
+        p.symbol('absent', 0x4000, 4, kind=1, binding=0, section=data)
+        p.symbol('later', 0x1000, 1, binding=0, section=text)
+        o = Writer(1)
+        text = o.section('.text', b'\xc3', flags=6)
+        o.symbol('last.cpp', kind=4, binding=0, section=0xfff1)
+        o.symbol('later', 0, 1, binding=0, section=text)
+        report, code = compare_unit(ELF(p.build()), ELF(o.build()), file_record=record)
+        self.assertEqual(code, 1)
+        self.assertTrue(any(r['name'] == 'absent' and r['state'] == 'missing' for r in report['checks']))
+        self.assertFalse(any(r.get('kind') == 'appended' for r in report['checks']))
+
+    def test_exact_appended_function_requires_exact_defining_contribution(self):
+        p = Writer(2)
+        text = p.section('.text', b'\xc3'*3, flags=6, address=0x1000)
+        objects = {}
+        for n in range(2):
+            record = p.symbol(str(n)+'.cpp', kind=4, binding=0, section=0xfff1)
+            p.symbol('f'+str(n), 0x1000+n*2, 1, binding=0, section=text)
+            o = Writer(1)
+            ot = o.section('.text', b'\xcc\xc3' if n == 0 else b'\xc3', flags=6)
+            o.symbol(str(n)+'.cpp', kind=4, binding=0, section=0xfff1)
+            o.symbol('f'+str(n), 0, 1, binding=0, section=ot)
+            if n == 0:
+                o.symbol('hidden', 1, 1, visibility=2, section=ot)
+            objects[record] = ELF(o.build())
+        p.symbol('hidden', 0x1001, 1, binding=0, section=text)
+        p = ELF(p.build())
+        reports = [compare_unit(p, obj, file_record=r)[0] for r, obj in objects.items()]
+        joint, code = check_boundaries(p, reports, objects=objects, all_units=True)
+        self.assertEqual(code, 1)
+        row = joint['appended_symbols'][0]
+        self.assertEqual(row['state'], 'open', row)
+        self.assertIn('contribution', row['reason'])
+        self.assertEqual(row['definitions'][0]['state'], 'unverified')
+        self.assertIn('contribution', row['definitions'][0]['reason'])
+
     def test_appended_local_cannot_distort_neighbouring_globals_ownership(self):
         p = Writer(2)
         pt = p.section('.text', b'\xc3\xc3', flags=6, address=0x1000)

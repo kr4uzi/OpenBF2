@@ -394,6 +394,13 @@ class BuildLedgerTests(unittest.TestCase):
             with self.subTest(name=name), self.assertRaises(ReconError):
                 build.dependency_hashes(self.root, [name])
 
+    def test_process_alias_dependencies_are_refused_before_kit_classification(self):
+        for name in ('/proc/self/root/checkout/header.h', '/proc/self/cwd/header.h',
+                     '/proc/123/root/checkout/header.h', '//proc/123/cwd/header.h',
+                     '/kit/../proc/self/root/checkout/header.h', '/proc/self/root/usr/include/header.h'):
+            with self.subTest(name=name), self.assertRaisesRegex(ReconError, '/proc'):
+                build.dependency_hashes(self.root, [name])
+
     def test_normalized_checkout_header_edit_rebuilds_and_compile_race_fails(self):
         selection = [next(iter(self.desc['units']))]
         atomic_json(self.description, self.desc)

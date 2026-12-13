@@ -17,7 +17,8 @@ recursively; machine paths belong only in that ignored file.
 | `identify FILE [--json] [--units]` | ELF or PE metadata, input size and SHA-256; never executes the input. |
 | `identify --program NAME [--json]` | Same metadata, saved deterministically to `targets/NAME/identify.json`. |
 | `inventory [--json] [--update] [--remove-missing]` | Check originals against `targets/inventory.csv`; only `--update` replaces the reference. Report includes library differences and source-evidence review files. |
-| `workitems [--json]` | Disposable clone/shared-name source groups and per-program, first-step and tier summaries. |
+| `workitems [--json] [--packet-sizes]` | Disposable clone/shared-name groups, difficulty summaries and optional packet-size distributions. |
+| `disasm PROGRAM [--function NAME]... [--report]` | Cached kit disassembly, per-function extent self-check and difficulty tables for ELF ia-32. |
 | `symbols [--json]` | ELF function and file-scope lists, with coverage summary, for configured programs with symbol tables. |
 | `worker check [MODEL]` | Resolve argv and command availability without running. |
 | `worker run --tier TIER --model MODEL --job FOLDER` | Run a command job; see [workers.md](workers.md). |
@@ -676,3 +677,100 @@ the base and 1 naming the changed function against the base CSV. No fixture or
 original program is executed. Run `./recon.sh matchcheck KIT`; a pass prints
 `KIT: matchcheck PASS`. Tests substitute invented object bytes at the compile
 boundary and do not install or run a compiler.
+
+## Indexed disassembly and difficulty
+
+```
+python3 -m recon disasm bf2-linux-ia32 --report
+python3 -m recon disasm aidll-linux-ia32 --report
+python3 -m recon disasm bf2-linux-ia32 --function MANGLED_NAME --function FUNCTION_ID
+python3 -m recon workitems --packet-sizes
+```
+
+`disasm` supports linked little-endian ELF ia-32 inputs with symbols. It never executes
+an original. It uses `objdump -d -z -w` from `gcc336-i386`, in an offline kit container
+with the original mounted read-only. Zero blocks are disassembled explicitly. One
+raw export covers all executable sections, including `.plt`; selecting a function
+never launches a separate disassembler. All function, object and imported names go
+through one batched kit `c++filt` call. `recon.disasm.container_call` is the replaceable
+container boundary used by sample-based tests.
+
+`cache/disasm/` keys the raw text by original SHA-256, verified kit image/rootfs
+identity and disassembler argv. Demangling has its own name-input, image and argv
+key. `targets/PROGRAM/disasm.json` points to a SQLite index in that cache and stores
+the self-check report. `targets/PROGRAM/difficulty.csv` contains the function id,
+name, address, coverage and difficulty columns. Both target files are ignored,
+as are the existing work-item tables. No listing, difficulty number or packet
+changes a match ledger. An unchanged input, kit and analysis version reuse the
+checked index. Removing a cache database causes the next export to rebuild it
+from the cached raw output. A missing database leaves worker packets as placeholders
+until `disasm` rebuilds it; changed originals or symbol logic require another export.
+
+Each function is independently checked against its symbol-stage extent: instructions
+must start at the extent start, abut without gaps or overlaps, stop at its end,
+and concatenate to exactly its original bytes. `(bad)` is a failure even when its
+printed bytes agree. Zero-sized symbols have an empty extent, not an inferred end.
+Window headers are advisory; a window starting inside an instruction never extends
+a symbol or proves coverage. `--report` prints function, exact-coverage, failure,
+instruction and shared-listing counts, inferred-reference counts by kind, and the
+first 20 failing names. The manifest retains every failure. Failures return exit 2;
+a complete decode returns 0. A cached report describes the check against the same
+original content, not a new match decision.
+
+Listings store offsets, raw bytes, mnemonic and operands. Internal branches use
+local labels. External calls and branches name functions and offsets; imported
+calls use the `.plt` name (including slot offsets). Import names are taken from
+the ELF PLT relocation table and raw PLT labels. Function listings are indexed
+individually, so reading one does not load the program's text. Byte clones share
+one canonical listing, chosen in the same sorted function order as work items.
+A clone packet identifies the representative and its origin: relative targets in
+that listing describe that representative and still require comparison for each
+clone. Extent checks always use each clone's own original address.
+
+Data-reference annotations are **inferred**. The rule is numerical equality: each
+hexadecimal immediate or displacement is looked up at a defined named function or
+object address, or inside that symbol's nonzero extent. Exact-start symbols take
+precedence; a containing symbol is selected by size then name. The annotation is
+`symbol` or `symbol+offset`. Otherwise, a value inside file-backed allocated
+read-only non-code data is a string candidate when a NUL appears within 4096 bytes
+and all preceding UTF-8 characters are printable or ordinary text whitespace.
+The escaped literal is bounded to 256 characters, with explicit shortening text.
+Each annotation says `inferred`; a coincident integer can be a false reference.
+No linked-text relocations or unwind tables are assumed. Named read-only constants
+supply at most their first 64 bytes as hex. Mutable data does not supply constants.
+
+Difficulty columns are `size`, `instructions`, `conditional_branches`,
+`backward_jumps`, `calls`, `indirect_jumps`, `floating_point`, `stack_frame`,
+`string_references` and `data_references`. Backward jumps are direct branches back
+inside the function. Indirect jumps are switch-table candidates, not proof of a
+switch. Floating-point counts recognise x87 mnemonics and SSE floating-point/vector
+operations; an early `sub $N,%esp` or `enter $N,$0` supplies an evident frame
+allocation, otherwise the frame is unknown. This is an observed allocation, not a
+proof of maximum stack usage. Reference counts count annotated operand occurrences.
+Missing listings leave difficulty fields empty, not zero.
+
+Work-item rows include function ids and these numbers without changing size-tier
+boundaries. Tier summaries count functions with loops, floating point and switch
+candidates, and state how many have listings. Packet metadata adds emitted and full
+byte sizes, shortened sections, an exceeds-bound flag and `next_tier`. The latter
+marks routing to the following size tier, or the design tier/parking after the
+last size tier; it does not change the size tier or a ledger. `--packet-sizes`
+prints per-tier median, nearest-rank 90th percentile and maximum for emitted and
+full packets, plus the number exceeding `chat.packet_bytes`. Unavailable listings
+are reported explicitly. The full sizes permit request-token estimates to be
+recomputed without treating bounded packets as complete context.
+
+A good full-input export has zero failures and exact coverage equal to the symbol
+count (48,734 for `bf2-linux-ia32`, 12,170 for `aidll-linux-ia32` in the recorded
+identities). Review any difference rather than adjusting extents to hide it. A good
+packet-size report has one packet per function of these programs, numeric size
+distributions, and a next-tier mark for every packet exceeding the bound. Other
+architectures may still have work items with unavailable listings.
+
+Build dependencies whose spelling enters `/proc` are refused before kit-file
+classification, including dotted prefixes and process root/cwd aliases. Checkout
+paths resolve symbolic links before `..` and hash the resolved checkout file while
+retaining the compiler's spelling. An escaping checkout link is refused. A
+last-record local absent from its object is appended only after every local that
+object defines in the original symbol-table order. An appended localized symbol
+can close only with an exact definition and a verified defining contribution.
