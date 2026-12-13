@@ -23,7 +23,7 @@ def commands(parser):
     batch.add_argument('plan')
     batch.add_argument('--retry-blocked', action='store_true', help='retry failed generation, compilation or layout diagnostics')
     batch.add_argument('--limit', type=int, required=True, help='maximum new candidate comparisons')
-    for name in ('propose', 'check', 'audit'):
+    for name in ('propose', 'check', 'audit', 'factories'):
         action = actions.add_parser(name)
         action.add_argument('plan')
         if name == 'check':
@@ -152,6 +152,9 @@ def run(config, args):
         from . import type_ledger
         return type_ledger.audit(snapshot(config, args.plan))
     item = proposal(config, args.plan)
+    if args.operation == 'factories':
+        from . import stream_factory
+        return stream_factory.run(item)
     result = dict(status='candidate', scope='isolated', folder=str(item.folder.relative_to(config.root)),
                   table=item.interface['table'], declarations=len(item.interface['declarations']),
                   fields=len(item.interface['fields']), inline=item.interface['inline'])

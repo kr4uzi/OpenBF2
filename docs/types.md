@@ -335,9 +335,19 @@ supports **24/26 normal targets**, all **15 adjustment thunks** and
 all **6 field ranges**. Both open targets are destructor variants.
 The unit also has a factory binding conflict. Across the same seven
 units, the candidate preserves all 46 probe matches and adds four,
-reaching **50/67** and **5,003/9,350**
-unique bytes. These are post-evaluation observations. Production and
-the locked compiler selection are unchanged.
+reaching **50/67** and **5,003/9,350** unique bytes. These are
+post-evaluation observations. Production and the locked compiler
+selection are unchanged.
+
+### Shared interfaces and factory registration
+
+The [interface comparison](stream-lifetime.md) retains the assertion
+changes and reproduces the three destructor variants. That brings the
+stream class to **26/26** supported virtual targets and the fixed probe
+set to **51/67**. It also reproduces both Camera destructor targets.
+The separate eight-unit comparison recovers the weak factory binding
+and the six registrations in `FileModule::getClassList`. The original
+file record remains ambiguous.
 
 ### Camera and multiple inheritance
 

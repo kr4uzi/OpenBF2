@@ -94,6 +94,10 @@ destructor occupies 74 against 58. The factory also has conflicting
 binding. The unit is incomplete. This post-evaluation study leaves the
 compiler selection, production source and progress totals unchanged.
 
+The [shared interface and registration study](stream-lifetime.md)
+retains these bodies, tests the destructors and checks the weak factory
+in a separate consumer.
+
 ## Reproduce
 
 Use the [ordered snapshot](abi.md#reproduce-the-comparison), its pinned

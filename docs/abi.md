@@ -181,8 +181,9 @@ type evidence. The ordered snapshot preserves the reduced stream declarations.
 
 The [stream assertion study](stream-frames.md) uses this frozen snapshot
 as input. Its isolated class and body proposal raises the stream subset
-from five to nine matches among the same ten functions. The destructor
-remains open.
+from five to nine matches among the same ten functions. The
+[interface comparison](stream-lifetime.md) reproduces the destructor
+and reaches ten matches while retaining the shared type information.
 
 ### Reproduce the comparison
 

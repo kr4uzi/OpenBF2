@@ -26,13 +26,23 @@ def _objects(search, result):
     return objects
 
 
-def measure(item, baseline, sources, folder):
+def measure(item, baseline, sources, folder, *, companion=None):
     """Use the same source paths and command. Only the in-memory input bytes vary."""
-    if sources.keys() != item.sources.keys():
+    units = baseline.doc['units'].copy()
+    extra = set()
+    if companion is not None:
+        unit, path = companion
+        if unit in units or path in item.sources:
+            raise ValueError('companion would replace a pinned input')
+        units[unit] = item.prefix+path
+        extra.add(path)
+    if sources.keys() != item.sources.keys() | extra:
         raise ValueError('snapshot membership changed')
     search = copy(baseline)
     pins = {item.prefix+n: sha256(t.encode()).hexdigest() for n, t in sources.items()}
-    search.doc = dict(baseline.doc, pins=pins)
+    search.doc = dict(baseline.doc, pins=pins, units=units)
+    if companion is not None:
+        search.records = calibration.records_for(search.program, search.doc)
     search.inputs = dict(baseline.inputs, manifest=search.doc)
     search.fingerprint = digest(search.inputs)
     option = calibration.spec(search, search.doc)
@@ -40,7 +50,7 @@ def measure(item, baseline, sources, folder):
         work = Path(temporary)
         calibration.snapshot(baseline, work/'tree')
         for name, text in sources.items():
-            if text != item.sources[name]:
+            if name in extra or text != item.sources[name]:
                 build.tree_path(work/'tree', item.prefix+name).write_bytes(text.encode())
         result = calibration.measure(search, work, option)
     atomic_json(folder/'measurement.json', dict(inputs=search.inputs, result=result,
