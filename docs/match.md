@@ -344,8 +344,9 @@ The checks are:
 2. **Header copies (`headers`).** A weak function kept in this unit is required
    and compared like an own function, including a missing candidate copy. A
    candidate copy kept in another established unit is compared against the kept
-   copy and goes into `header_copies`. A difference in that list is a finding
-   about the header: **it is shown but does not fail this unit**. Undecided weak
+   copy and goes into `header_copies`. A difference in that list alone does
+   not fail the unit. It can still prevent proof of a string's placement or a
+   code boundary, as in the [isolated duplicate links](linkonce.md). Undecided weak
    copies are always compared: exact content is exact; differing content goes
    into the header list and produces a required `unverified` row because the kept
    copy may belong to another unit. These comparisons retain all function-judge

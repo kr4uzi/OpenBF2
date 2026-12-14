@@ -228,7 +228,8 @@ The unit report directs bounded repairs for startup, storage, constructors,
 method placement, binding and definition order. Some proposals depend on
 specific original symbols and source forms. Other findings remain open.
 A differing weak copy can explain an unplaced reference without proving
-its placement. These diagnostics never change a match verdict.
+its placement. The [isolated link study](linkonce.md) reproduces this
+case for `DemoAvailableInfo`. These diagnostics never change a match verdict.
 
 For `MapInfo`, `ClientInfo` and `DemoAvailableInfo`, the loop can propose
 the reader and writer together. It checks the original image, file and
