@@ -86,6 +86,7 @@ def dependencies(name, graph):
 
 def discover(config):
     """Read pinned inputs once per invocation. No builds or worker requests."""
+    from . import auto_storage
     parent = auto_plan.folder(auto_extend.extended(config))
     if not (parent/'baseline.json').exists():
         raise ReconError('prepare the measured continuation with auto recheck first')
@@ -107,6 +108,7 @@ def discover(config):
     if any(sha256(data).hexdigest() != plan['files']['src/'+k] for k, data in pinned.items()):
         raise ReconError('changed pinned header')
     files.update(pinned)
+    files.update(auto_storage.declarations(files, pinned))
     graph = type_inventory.graph(files)
     population = auto_plan.population(config, dict(program_sha256=profile['program_sha256'], units=units), image)
     inventory = dict(revision=revision, parent=digest(plan), units={}, skipped={})
@@ -119,7 +121,8 @@ def discover(config):
         try:
             if not selected:
                 raise ValueError('no independent indexed address and signature')
-            text = adapt(files[path].decode('utf-8-sig'))
+            local = auto_storage.provider(files, path, selected, image)
+            text = adapt(local.get(path, files[path]).decode('utf-8-sig'))
             marked, slots, rejected = auto_slots.map_slots(text, selected)
             if not slots:
                 raise ValueError(next(iter(rejected.values()), 'no mapped body'))
@@ -130,7 +133,7 @@ def discover(config):
                     continue
                 if name not in pinned and name not in cache:
                     cache[name] = header_drafts._convert(name, files[name], graph)
-                data = pinned.get(name)
+                data = local.get(name, pinned.get(name))
                 if data is None:
                     data, _, issues = cache[name]
                     if issues:

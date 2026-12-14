@@ -237,6 +237,7 @@ def replay(config, image, baseline, files, desc, accepted, profile, trials):
 
 
 def _select(config, candidates, scope, baseline, desc, units, unit, limit, pending_proof):
+    from . import auto_storage
     if pending_proof:
         keys = pending_proof['owners']
         require(not unit or [unit] == list(keys), 'another owner integration is pending')
@@ -268,18 +269,31 @@ def _select(config, candidates, scope, baseline, desc, units, unit, limit, pendi
         # An unrelated new owner does not change the available header closure.
         dependencies = owners.project(candidate.dependencies)
         pins = {p: live[p] for p in dependencies if p in live}
+        if parked := auto_storage.parked(candidate):
+            pins['parked_storage'] = digest(parked)
+        # An independently checked local input table can introduce a new
+        # dependency even when the original candidate did not include it.
+        pins[auto_storage.INPUT] = live.get(auto_storage.INPUT)
+        pins['storage'] = file_hash(auto_storage.__file__)
         pins.update(auto_reconcile.pins(dependencies, live))
         if candidate.path in auto_serialization.PAIRS:
             pins[auto_serialization.DEBUG] = live.get(auto_serialization.DEBUG, sha256(b'').hexdigest())
         if candidate.path in auto_serialization.PAIRS or auto_serialization.STREAM in pins:
             pins['serialization'] = file_hash(auto_serialization.__file__)
-        stamp = digest([candidate.checkpoint, pins, policy, limit])
+        # The queue snapshot also covers unrelated source files. Memoize
+        # this owner's actual compiler results, including its dependencies.
+        # Pending publication above still requires the complete checkpoint.
+        checkpoint = candidate.checkpoint
+        if isinstance(checkpoint, dict) and 'results' in checkpoint:
+            checkpoint = {k: v for k, v in checkpoint.items() if k != 'snapshot'}
+        stamp = digest([key, checkpoint, pins, policy, limit])
         path = headers._path(config.root, 'state/owners/blocked/'+stamp+'.json')
         if path.is_file() and _unchanged(path, desc):
             waiting[key] = 'unchanged blocked trial '+stamp
             continue
         ready.append((candidate, path))
-    ready.sort(key=lambda entry: _priority(entry[0], live))
+    requested = auto_coverage.providers(config)
+    ready.sort(key=lambda entry: (entry[0].key not in requested, _priority(entry[0], live)))
     return ready[:units], waiting
 
 

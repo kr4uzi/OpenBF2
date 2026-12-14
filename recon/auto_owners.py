@@ -10,7 +10,7 @@ from types import SimpleNamespace
 from match import ELF, Unusable
 from match.unit import run_unit
 from . import (assessment, auto, auto_completion, auto_discover, auto_extend, auto_headers,
-               auto_plan, auto_publish, auto_reconcile, auto_slots, build, calibration, comparison, headers,
+               auto_plan, auto_publish, auto_reconcile, auto_slots, auto_storage, build, calibration, comparison, headers,
                stream_stage, stream_units, type_check)
 from .config import ReconError
 from .util import atomic_bytes, atomic_json, digest, file_hash
@@ -286,9 +286,16 @@ def trial(config, image, owner, files, desc, profile, expected):
                                  if r['state'] == 'exact' and owner.rows[s]['state'] != 'exact'}
         if not complete:
             detail['foreign_literals'] = auto_coverage.foreign_literals(judge, report)
+            runtime = (int(RUNTIME.split(':')[1]), ELF.read(rows[RUNTIME]['object'])) if 'runtime' in report else None
+            storage = auto_coverage.storage(judge, report, owner.items, results, runtime)
+            if storage:
+                detail['unresolved_storage'] = storage
             provider = joint_request(judge, report, results, detail['foreign_literals'])
-            if provider and provider in desc['units'] and not lost:
-                detail['requires_joint_owner'] = provider
+            if provider and not lost:
+                if provider in desc['units']:
+                    detail['requires_joint_owner'] = provider
+                else:
+                    detail['missing_provider'] = provider
         if not lost and (complete or 'requires_joint_owner' in detail):
             if 'runtime' in report:
                 desc['units'][owner.key]['runtime'] = RUNTIME
@@ -307,6 +314,19 @@ def _retain(config, owner, files, detail):
     return base
 
 
+def _proposals(owner, files, report, image):
+    for retry in auto_storage.retries(owner, files):
+        # The declared source dependencies and startup are independent of
+        # the parked body. Rebuild both together under the same trial limit.
+        options = auto_completion.proposals(owner.path, files | retry['changes'], report, image=image)
+        first = next(options, {})
+        if first.get('reused') and first['changes'].keys() == {owner.path}:
+            retry.update(changes=first['changes'], reused=first['reused'],
+                         reason=retry['reason']+' '+first['reason'])
+        yield retry
+    yield from auto_completion.proposals(owner.path, files, report, image=image)
+
+
 def attempt(config, image, owner, live, desc, profile, scope, limit, result, *, retain=False):
     changes, mapping, reused = owner.proposal(live, desc, profile, scope)
     result.update(reused=reused, headers=sorted(changes.keys()-{owner.path}), trials=[])
@@ -318,29 +338,34 @@ def attempt(config, image, owner, live, desc, profile, scope, limit, result, *, 
         return changes, mapping
     best = detail
     retained = None
-    for proposal in islice(auto_completion.proposals(owner.path, files, report), limit):
+    for proposal in islice(_proposals(owner, files, report, image), limit):
         require(not auto.paused(owner.view), 'pause file')
         edits = proposal['changes']
+        additional = set(proposal.get('reused', [])) - expected
+        require(additional <= live.keys() and additional <= {auto_completion._INPUT},
+                'unverified extra dependency')
         require(edits.keys() <= changes.keys(), 'repair outside new source or staged headers')
         for name, data in edits.items():
             if name == owner.path:
                 edits[name] = owner.clean(data)
+                auto_headers._includes(name, edits[name].decode(), files.keys(), expected | additional)
             else:
                 comparison.style(data.decode(), header=True)
         note = dict(kind=proposal['kind'], reason=proposal['reason'])
         try:
-            detail, _, passed = trial(config, image, owner, files | edits, mapping, profile, expected)
+            detail, _, passed = trial(config, image, owner, files | edits, mapping, profile, expected | additional)
         except comparison.CompileError as error:
             result['trials'].append(dict(note, state='failed', error=str(error)))
             continue
         result['trials'].append(dict(note, **detail))
         if passed:
+            result['reused'] = sorted(set(reused) | additional)
             return changes | edits, mapping
         if not detail['regressions'] and (detail['exact'], detail['counts']['exact']) > (
                 best['exact'], best['counts']['exact']):
             best = detail
-            retained = changes | edits
+            retained = changes | edits | {name: live[name] for name in additional}
     if retain and retained:
         improved = live | retained
-        result['retained'] = _retain(config, owner, {k: improved[k] for k in expected}, best)
+        result['retained'] = _retain(config, owner, {k: improved[k] for k in expected | retained.keys()}, best)
     raise ReconError('no complete, regression-free owner')

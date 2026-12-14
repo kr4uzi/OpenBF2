@@ -3,7 +3,65 @@
 Foreign copy diagnostics supply no placement evidence. An object offset can
 be translated only between two independently placed, verified strings.
 """
+from collections import defaultdict
 from hashlib import sha256
+import json
+import re
+
+from match import Unusable
+from .config import ReconError
+
+
+def storage(judge, report, items, results, runtime=None):
+    """Only report pending BSS operands reproduced by the independent consumer check."""
+    from . import auto_data
+    pending = [(items[sid], dict(row, object_sha256=report['object_sha256']))
+               for sid, row in results.items() if row['state'] == 'unverified' and row['percentage'] == 100]
+    if not pending:
+        return {}
+    try:
+        consumers, variables = auto_data.inspect_unit(judge.p, judge.o, _key(judge.record), pending, runtime=runtime)
+    except (ReconError, Unusable, ValueError, KeyError):
+        return {}
+    return dict(callers=consumers, globals=variables) if variables else {}
+
+
+def providers(config):
+    """Bounded scheduling hints only, never proof that a provider is usable."""
+    folder = config.root/'state/owners/blocked'
+    if folder.resolve() != folder or not folder.is_dir():
+        return {}
+    waiting = defaultdict(set)
+    budget = 8 * 1024 * 1024
+    for path in sorted(folder.glob('*.json'))[:512]:
+        if not re.fullmatch(r'[a-f0-9]{64}', path.stem) or path.is_symlink() or not path.is_file():
+            continue
+        try:
+            size = path.stat().st_size
+            if size > min(budget, 256*1024):
+                continue
+            budget -= size
+            with path.open('rb') as stream:
+                data = stream.read(size+1)
+            if len(data) != size:
+                continue
+            detail = json.loads(data)
+            name = detail['source']
+            if (detail['status'] != 'blocked' or not isinstance(name, str)
+                    or not re.fullmatch(r'src/(?:[\w-]+/)*[\w-]+\.cpp', name, re.ASCII)
+                    or (config.root/name).exists()):
+                continue
+            for trial in detail['trials']:
+                if (trial.get('state') != 'incomplete' or trial.get('regressions') != []
+                        or not trial.get('exact') or trial['exact'] != detail['total']
+                        or len(trial.get('foreign_literals', ())) != 1):
+                    continue
+                provider = trial['foreign_literals'][0]['owner']
+                if re.fullmatch(r'[1-9]\d{0,8}:[1-9]\d{0,8}', provider, re.ASCII):
+                    waiting[provider].add(name)
+        except (OSError, ValueError, AttributeError, KeyError, TypeError, RecursionError):
+            continue
+    return {key: sorted(names) for key, names in sorted(waiting.items())}
 
 
 def _key(symbol):

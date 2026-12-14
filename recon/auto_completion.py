@@ -1,13 +1,13 @@
 """Bounded source hypotheses for incomplete units. Only a fresh compare can accept one."""
 import re
 
-from . import auto_serialization, source as cpp, type_signatures
+from . import auto_serialization, auto_storage, source as cpp, type_signatures
 
 
 # Observations tied to this original, not universal assumptions about input layouts.
 _GAME = auto_serialization.PROGRAM_SHA
-_AXES = '_ZN4dice3hfe2io15playerInputAxesE'
-_INPUT = 'src/IO/Input/Input.h'
+_AXES = auto_storage.AXES
+_INPUT = auto_storage.INPUT
 _ACTION = 'src/Game/Common/PlayerAction.h'
 _INSERT = '_ZNSt4listIN4dice3hfe17ActionBufferEntryESaIS2_EE6insertESt14_List_iteratorIS2_RS2_PS2_ERKS2_'
 _INITIALIZER = '_Z41__static_initialization_and_destruction_0ii'
@@ -54,7 +54,7 @@ def tasks(report):
 
 
 def _axis_table(text, header):
-    """The local writable objects 33:572 and 33:994 each contain 0..7,64 as nine words."""
+    """The local writable arrays contain 0..7,64 as nine words."""
     names = 'PIYaw PIPitch PIRoll PIThrottle PIMouseLookX PIMouseLookY PICameraX PICameraY PINone'.split()
     enums = re.findall(r'\benum\s+PlayerInputMap\s*\{([^{}]*)\}', cpp.masked(header))
     if len(enums) != 1 or 'playerInputAxes' in cpp.masked(header+text):
@@ -214,7 +214,7 @@ def _client_constructor(text, rows):
         return text.replace(prefix, prefix.replace('m_clanTag()', 'm_clanTag("")'))
 
 
-def _steps(path, files, report):
+def _steps(path, files, report, include_axes=False):
     """One source transformation per independent piece of evidence."""
     rows = report['checks']
     missing = {row['name']: row for row in rows if row['state'] == 'missing'}
@@ -235,7 +235,11 @@ def _steps(path, files, report):
         helpers = _demo(files[path], rows)
         if helpers:
             yield 'extra', 'Both private serialization helpers appear only in the candidate.', {path: helpers}
-    # Vote also has a local copy, but its verified source closure lacks the required enum.
+    if linked and include_axes and owner != 571 and not re.search(r'(?m)^\s*#\s*include.*\bInput\.h', text):
+        table = _axis_table(files[path], files[_INPUT])
+        if table:
+            yield 'data', 'Reuse the installed enum for the independently checked local array.', {
+                path: auto_storage.input_include(path)+'\n'+table}
     if linked and owner == 571 and _INPUT in files and _AXES in missing:
         obj = missing[_AXES].get('symbol', {})
         if obj.get('table') == 33 and obj.get('index') == 572:
@@ -282,7 +286,7 @@ def _steps(path, files, report):
             yield 'order', 'Arrange paired definitions by their linked function addresses.', {path: ordered}
 
 
-def proposals(source, files, report):
+def proposals(source, files, report, *, image=None):
     """Yield one combined repair, then bounded isolated alternatives on the same inputs."""
     if (not re.fullmatch(r'src/(?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_-]+\.cpp', source)
             or source not in files or source.rsplit('/', 1)[-1] != report['unit']['name']):
@@ -296,11 +300,26 @@ def proposals(source, files, report):
         return
     current = original.copy()
     reasons = []
-    for kind, reason, edits in _steps(source, current, report):
+    include_axes = auto_storage.input_dependency(source, files, image, report)
+
+    def proposal(kind, reason, edits):
+        result = dict(kind=kind, reason=reason, changes={p: s.encode() for p, s in edits.items()})
+        if include_axes and auto_storage.input_include(source) in edits.get(source, ''):
+            result['reused'] = [_INPUT]
+        return result
+
+    storage = None
+    kinds = []
+    for kind, reason, edits in _steps(source, current, report, include_axes):
         current.update(edits)
         reasons.append(reason)
+        kinds.append(kind)
+        if include_axes and kinds == ['startup', 'data']:
+            storage = proposal('storage', ' '.join(reasons), edits)
+    # Avoid tying a proven data dependency to an unrelated body/order experiment.
+    if storage and len(reasons) > 2:
+        yield storage
     if len(reasons) > 1:
-        yield dict(kind='combined', reason=' '.join(reasons),
-                   changes={p: s.encode() for p, s in current.items() if original[p] != s})
-    for kind, reason, edits in _steps(source, original, report):
-        yield dict(kind=kind, reason=reason, changes={p: s.encode() for p, s in edits.items()})
+        yield proposal('combined', ' '.join(reasons), {p: s for p, s in current.items() if original[p] != s})
+    for kind, reason, edits in _steps(source, original, report, include_axes):
+        yield proposal(kind, reason, edits)

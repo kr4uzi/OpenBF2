@@ -56,9 +56,9 @@ def _target(image, obj, rel, address):
     return target
 
 
-def inspect_unit(image, obj, unit, items):
+def inspect_unit(image, obj, unit, items, *, runtime=None):
     """Use the unit judge, since a caller may also reference local BSS."""
-    judge, report, _ = run_unit(image, obj, int(unit.split(':')[1]))
+    judge, report, _ = run_unit(image, obj, int(unit.split(':')[1]), runtime=runtime)
     _require(build.record_key(judge.record) == unit, 'unexpected caller unit')
     layout = {(r['symbol_table'], r['symbol_index']): r for r in judge.layout}
     globals_, callers = {}, {}
@@ -67,7 +67,7 @@ def inspect_unit(image, obj, unit, items):
         target = assessment.resolve(image, unit, key, layout=layout)
         _require(task['unit'] == unit and task['address'] == target.value and task['size'] == target.size
                  and saved['object_sha256'] == report['object_sha256'], 'changed caller or object')
-        actual = assessment.from_report(image, obj, target, judge, report)
+        actual = assessment.from_report(image, obj, target, judge, report, runtime=runtime)
         _require(actual['state'] == 'unverified' and actual['percentage'] == 100
                  and all(saved.get(k) == v for k, v in actual.items()), 'changed consumer comparison')
         matches = [r['function'] for r in report['checks'] if r.get('function', {}).get('name') == target.name]
