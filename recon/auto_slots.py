@@ -4,9 +4,10 @@ The caller establishes file ownership. A slot only locates a proposed body;
 the compiler and matcher must still establish the generated symbol and bytes.
 """
 from collections import defaultdict
+from functools import lru_cache
 import re
 
-from . import comparison, source, type_reconcile
+from . import comparison, source, type_declarations, type_reconcile
 from .config import ReconError
 
 
@@ -138,10 +139,26 @@ def map_slots(text, symbols):
     return ''.join(chunks)+text[cursor:], slots, missing
 
 
+@lru_cache(maxsize=128)
+def _classes(header, *, grouped=False):
+    """Share the same scoped field reader across functions of a translation unit."""
+    if grouped:
+        # The layout reader deliberately skips comma declarations. Expand just
+        # simple scalar groups (e.g. float x, y, z) in this private hint view.
+        scalars = (rf'(?m)(?:^|(?<=[;{{}}]))[ \t]*((?:(?:unsigned|signed)\s+)?'
+                   rf'(?:bool|char|short|int|long|float|double))\s+({_ID}(?:\s*,\s*{_ID})+)\s*;')
+        header = re.sub(scalars, lambda m: ''.join(m[1]+' '+n.strip()+';' for n in m[2].split(',')),
+                        source.masked(header))
+    return type_declarations.analyze(header)['declarations']
+
+
+def _field(field):
+    kind, bracket, extent = field['type'].partition('[')
+    return kind.rstrip()+' '+field['name']+bracket+extent+';'
+
+
 def declarations(text, marker, header):
     """Return just the marked signature and partial, unverified owner field hints."""
-    from .type_declarations import analyze
-
     if not re.fullmatch(r'[A-Za-z_]\w{0,127}', marker, re.ASCII):
         raise ValueError('invalid body marker')
     left, right = '/* recon:'+marker+' */', '/* end:'+marker+' */'
@@ -169,7 +186,7 @@ def declarations(text, marker, header):
         raise ValueError('oversized source signature')
     if not header or not owner:
         return result
-    classes = [c for c in analyze(header)['declarations'] if c['name'] == owner]
+    classes = [c for c in _classes(header) if c['name'] == owner]
     if len(classes) != 1 or 'unresolved file context' in classes[0]['issues']:
         return result
     row = classes[0]
@@ -177,8 +194,7 @@ def declarations(text, marker, header):
     if row['bases']:
         hints.append('// Inherits '+', '.join(base['name'] for base in row['bases']))
     for field in row['fields']:
-        kind, bracket, extent = field['type'].partition('[')
-        line = kind.rstrip()+' '+field['name']+bracket+extent+';'
+        line = _field(field)
         if field['offset'] is not None:
             line += ' // +'+hex(field['offset'])
         hints.append(line)
@@ -189,21 +205,85 @@ def declarations(text, marker, header):
     return result
 
 
+def _members(code):
+    return set(re.findall(rf'(?:->|\.)\s*({_ID})\b(?!\s*\()', code))
+
+
+def _records(headers):
+    records = defaultdict(list)
+    for path, text in headers:
+        if (not re.fullmatch(r'[A-Za-z0-9_./-]{1,192}', path) or path.startswith('/')
+                or '..' in path.split('/') or len(text) > 128*1024):
+            continue
+        for row in _classes(text, grouped=True):
+            records[row['name']].append((path, row))
+    # An unresolved inner declaration also prevents lookup in a wider scope.
+    return {key: entries[0] if len(entries) == 1 and 'unresolved file context' not in entries[0][1]['issues']
+            else None for key, entries in records.items()}
+
+
+def _direct(keys, records):
+    """Fallback for a direct access with one possible field declaration."""
+    matches = defaultdict(list)
+    for path, row in filter(None, records.values()):
+        for field in row['fields']:
+            if field['name'] in keys:
+                matches[field['name']].append('// '+path+' declares '+_field(field)+'\n')
+    return ''.join(h[0] for h in list(matches.values())[:12] if len(h) == 1 and len(h[0].encode()) <= 256)
+
+
 def used_fields(body, headers):
-    """Describe directly accessed fields such as a nested record's vector element type."""
-    keys = set(re.findall(r'(?:->|\.)\s*([A-Za-z_]\w*)', source.masked(body)))
-    if not keys:
-        return ''
-    result = []
-    for name, text in headers:
-        for line in source.masked(text).splitlines():
-            found = re.fullmatch(r'\s*([\w:<>,*& \t]+?)\s+([a-zA-Z_]\w*)\s*(\[[^];]*\])?\s*;\s*', line)
-            if found and found[2] in keys and found[1].strip() not in ('return', 'delete'):
-                hint = '// '+name+' declares '+' '.join(line.split())
-                if hint not in result and len(hint.encode()) < 256:
-                    result.append(hint)
-                    if len(result) == 12:
-                        break
-        if len(result) == 12:
-            break
-    return ''.join(h+'\n' for h in result)
+    """Only fields, never locals from inline implementations or method calls."""
+    keys = _members(source.masked(body))
+    return _direct(keys, _records(headers)) if keys else ''
+
+
+def dependency_hints(body: str, headers, declaration: str) -> str:
+    """Partial C++98 field hints from the actual include closure, within 4 KiB.
+
+    Follow named types and one level of owner fields, including template arguments.
+    A field list is neither a complete layout nor evidence of a virtual slot.
+    """
+    records = _records(headers)
+    code = source.masked(body)
+    keys = _members(code)
+    target, _, rest = declaration.partition('\n')
+    owner = target.removeprefix('// Target ').rpartition('::')[0] if target.startswith('// Target ') else ''
+    signature = rest.split('\n', 1)[0] if target.startswith('// Target ') else target
+    words = set(re.findall(_ID, code))
+    types = []
+    if records.get(owner):
+        types.extend(f['type'] for f in records[owner][1]['fields'] if f['name'] in words)
+    types.extend((code, source.masked(signature)))
+    related = {}
+    for name in re.findall(_TYPE, ' '.join(types)):
+        scope = '' if name.startswith('::') else owner
+        while True:
+            key = scope+'::'+name if scope else name.removeprefix('::')
+            if key in records:
+                if key != owner and records[key]:
+                    related[key] = records[key]
+                break
+            if not scope:
+                break
+            scope = scope.rpartition('::')[0]
+
+    result = ''
+    shown = set()
+    for key, (path, row) in related.items():
+        fields = row['fields']
+        # Small value types help with aggregate initialization. For larger
+        # records expose just the directly accessed members.
+        if len(fields) > 12:
+            fields = [f for f in fields if f['name'] in keys]
+        if not fields:
+            continue
+        block = '// Partial field hints for '+key+' ('+path+'), unverified.\n'
+        block += ''.join(_field(f)+'\n' for f in fields)
+        if len(block.encode()) <= 1024 and len((result+block).encode()) <= 4096:
+            result += block
+            shown.update(f['name'] for f in fields)
+    for line in _direct(keys-shown, records).splitlines(keepends=True):
+        if len((result+line).encode()) <= 4096:
+            result += line
+    return result

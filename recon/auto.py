@@ -30,7 +30,7 @@ class Candidate(comparison.Unit):
         headers = ((name, build.tree_path(self.source_root, name).read_text())
                    for name in sorted(self.inputs) if name.endswith('.h')
                    and '/checkout/'+name in original['dependencies'])
-        self.task['declarations'] += auto_slots.used_fields(self.body().decode(), headers)
+        self.task['declarations'] += auto_slots.dependency_hints(self.body().decode(), headers, declaration)
         self.task['declarations'] += (
             '// Use the declared types and ordinary C++98 expressions. Avoid raw offset or vtable calls.\n'
             '// Request missing declarations. Do not invent unreachable debug code or padding.\n')

@@ -6,7 +6,7 @@ import tempfile
 from types import SimpleNamespace
 import unittest
 
-from recon.auto_slots import declarations, map_slots
+from recon.auto_slots import declarations, dependency_hints, map_slots, used_fields
 from recon.comparison import Unit
 
 
@@ -189,3 +189,86 @@ class Box : public Parent {
                      self.text.replace('/* end:'+self.marker+' */', '')):
             with self.assertRaises(ValueError):
                 declarations(text, self.marker, self.header)
+
+
+class Dependencies(unittest.TestCase):
+    CAMERA = '''namespace demo {
+class Camera {
+    struct Frame {
+        Vec3 position;
+        float time;
+        virtual void log() { int privateLocal; secret(); }
+    };
+    std::list<Frame> frames;
+    struct Other { int unrelated; };
+    Other ignored;
+};
+struct Frame { double wrong; };
+struct Vec3 { float x, y, z; };
+}
+'''
+    SIGNATURE = '// Target demo::Camera::writeFrame\nvoid Camera::writeFrame(const Vec3& p);\n'
+
+    def test_scope_and_aggregate_fields_exclude_bodies_and_duplicate_names(self):
+        headers = [('camera.h', self.CAMERA), ('other.h', 'struct Clock { double time; };')]
+        body = '{ Frame f = {p, frames.front().time}; frames.push_back(f); }'
+        result = dependency_hints(body, iter(headers), self.SIGNATURE)
+        self.assertIn('demo::Camera::Frame (camera.h)', result)
+        self.assertIn('Vec3 position;\nfloat time;', result)
+        self.assertIn('float x;\nfloat y;\nfloat z;', result)
+        self.assertIn('unverified', result)
+        self.assertEqual(result, dependency_hints(body, reversed(headers), self.SIGNATURE))
+        for hidden in ('double', 'secret', 'unrelated', 'privateLocal', 'virtual', 'log', '{', '}'):
+            self.assertNotIn(hidden, result)
+
+    def test_type_in_owner_container_reaches_sibling_header(self):
+        headers = [
+            ('mesh.h', 'namespace d { struct Geometry; class Mesh { std::vector<Geometry> items; }; }'),
+            ('geom.h', '''namespace d {
+struct Geometry {
+    std::vector<Lod*> lods;
+    int remap[5];
+    void reset() { hidden(); }
+};
+}'''),
+            ('other.h', 'struct Unrelated { int size; };'),
+        ]
+        body = '{ if (items.size()) items[0].lods.clear(); }'
+        result = dependency_hints(body, headers, '// Target d::Mesh::shift\nvoid Mesh::shift();\n')
+        self.assertIn('d::Geometry (geom.h)', result)
+        self.assertIn('std::vector<Lod*> lods;\nint remap[5];', result)
+        self.assertNotIn('size', result)
+        self.assertNotIn('hidden', result)
+
+    def test_ambiguous_or_conditional_types_and_fake_references(self):
+        body = '{ Frame f; }'
+        for headers in ([('a.h', self.CAMERA), ('b.h', self.CAMERA)],
+                        [('a.h', '#if ENABLED\n'+self.CAMERA+'\n#endif\n')],
+                        [('../path.h', self.CAMERA)], [('bad\nname.h', self.CAMERA)]):
+            self.assertEqual(dependency_hints(body, headers, self.SIGNATURE), '')
+        result = dependency_hints('{ /* Frame */ const char* s = "frames.front().time"; }',
+                                  [('a.h', self.CAMERA)], '// Target demo::Camera::tick\nvoid Camera::tick();')
+        self.assertEqual(result, '')
+
+    def test_direct_member_fallback_never_scans_locals(self):
+        h = '''struct Cache {
+    int capacity;
+    int size;
+    void f() {
+        int privateLocal;
+    }
+};
+struct Other { int size; };'''
+        body = '{ return p->capacity + p->size + q->privateLocal; }'
+        expected = '// cache.h declares int capacity;\n'
+        self.assertEqual(used_fields(body, [('cache.h', h)]), expected)
+        self.assertEqual(dependency_hints(body, [('cache.h', h)], ''), expected)
+
+    def test_related_type_hints_are_bounded_without_cutting_a_declaration(self):
+        headers = [('records.h', ''.join(f'struct R{i} {{ int field{i}; }};' for i in range(150)))]
+        body = '{'+''.join(f'R{i} r{i};' for i in range(150))+'}'
+        result = dependency_hints(body, headers, '')
+        self.assertIn('int field0;', result)
+        self.assertNotIn('int field149;', result)
+        self.assertLessEqual(len(result.encode()), 4096)
+        self.assertTrue(result.endswith(';\n'))
