@@ -1,9 +1,4 @@
-"""Obtain inventory-pinned Windows images using a local, trusted bf2_setup CLI.
-
-Only the CLI is executed. Its install command verifies the disc contents and
-published tree against the supplied edition manifest. Keep that entire tree
-private and disposable; only the independently pinned images leave it.
-"""
+"""Install into private scratch space using the pinned CLI or a local override."""
 from contextlib import suppress
 import os
 from pathlib import Path
@@ -12,7 +7,7 @@ import signal
 import subprocess
 from tempfile import TemporaryDirectory
 
-from . import extract, originals_windows
+from . import extract, originals_windows, setup_tool
 from .config import ReconError, positive_seconds
 from .media import open_regular
 from .util import file_hash
@@ -77,7 +72,7 @@ def _receipt(support, name):
         return data
 
 
-def _published(support, manifest_sha, special_forces):
+def _published(support, manifest_sha, special_forces, detected=None):
     """Only a committed generation named by both local receipt files is eligible."""
     with extract.directory(support):
         current = _receipt(support, 'Current.txt')
@@ -86,6 +81,8 @@ def _published(support, manifest_sha, special_forces):
         relative, receipt = current.splitlines()
         lines = _receipt(support, receipt.decode('ascii'))[:-1].split(b'\n')
         version = lines.pop(0)
+        if detected is not None:
+            _require(version == f'openbf2-setup-v{detected}'.encode(), 'disc edition changed during setup')
         suffix = b'' if special_forces else b'-base'
         _require(lines and lines.pop() == b'generation='+relative, 'different published generation')
         if version == b'openbf2-setup-v1':
@@ -99,6 +96,8 @@ def _published(support, manifest_sha, special_forces):
             counts = (6,)
         # Earlier receipts identify the image once. Current ones enumerate
         # three base cabinet files and three more for Complete Edition.
+        if detected is not None:
+            counts = (6,) if detected == 3 else (3,)
         expected = [_PATCHES[v][1].encode() for v in ('1.41', '1.50')]+[manifest_sha.encode()]
         _require(len(lines)-3 in counts and all(re.fullmatch(rb'[0-9a-f]{64}', v) for v in lines[:-3])
                  and lines[-3:] == expected, 'disc, patches or manifest differ in setup receipt')
@@ -107,35 +106,49 @@ def _published(support, manifest_sha, special_forces):
             return game
 
 
-def acquire(config, spec):
+def acquire(config, spec, *, offline=False):
     """Return independently checked Windows images without publishing any files."""
     source = config.data.get('sources', {}).get('patch150', {})
     special_forces = spec.get('special_forces', True)
     _require(type(special_forces) is bool, 'original_setup.windows.special_forces must be a boolean')
-    command = _input(config, spec.get('command'), 'original_setup.windows.command')
-    manifest = _input(config, spec.get('manifest'), 'original_setup.windows.manifest')
-    old = _input(config, spec.get('patch141'), 'original_setup.windows.patch141')
+    custom = 'command' in spec or 'manifest' in spec
+    if custom:
+        command = _input(config, spec.get('command'), 'original_setup.windows.command')
+        manifest = _input(config, spec.get('manifest'), 'original_setup.windows.manifest')
+    old = None
+    if custom or spec.get('patch141'):
+        old = _input(config, spec.get('patch141'), 'original_setup.windows.patch141')
     new = _input(config, source.get('path'), 'sources.patch150.path')
     disc = _input(config, config.data.get('media', {}).get('bf2_disc'), 'media.bf2_disc', directory=True)
     timeout = positive_seconds(config.data.get('container', {}).get('extract_timeout', 3600),
                                'container.extract_timeout')
     _require((source.get('size'), source.get('sha256')) == _PATCHES['1.50'], 'unexpected 1.50 source pins')
     try:
-        _require(os.access(command, os.X_OK) and not any(command.samefile(p) for p in (disc, old, new, manifest)),
-                 'configure a separate executable bf2_setup CLI')
-        stamps = {p: _stamp(p) for p in (command, disc, old, new, manifest)}
-        for version, path in (('1.41', old), ('1.50', new)):
+        patches = {'1.50': new}
+        if old:
+            patches['1.41'] = old
+        stamps = {p: _stamp(p) for p in (disc, *patches.values())}
+        for version, path in patches.items():
             size, sha = _PATCHES[version]
             _require(stamps[path][2] == size, version+' patch size mismatch')
             _require(file_hash(path) == sha, version+' patch SHA-256 mismatch')
-        manifest_sha = file_hash(manifest)
         cache = config.root/'cache'
         with extract.directory(cache, create=True), TemporaryDirectory(dir=cache, prefix='disc-') as temp:
             support = Path(temp)/'install'
             _require(not support.is_relative_to(disc), 'input disc overlaps setup workspace')
-            _install(command, disc, old, new, support, manifest, timeout, special_forces)
+            detected = None
+            if not custom:
+                command, manifest, detected = setup_tool.prepare(config.root, Path(temp), disc, special_forces,
+                                                                offline=offline, timeout=timeout)
+            # Only Complete Edition supplies its own checked copy of patch 1.41.
+            _require(old or detected == 3, 'configure original_setup.windows.patch141 for this disc')
+            _require(os.access(command, os.X_OK) and not any(command.samefile(p) for p in (*stamps, manifest)),
+                     'configure a separate executable bf2_setup CLI')
+            stamps.update({command: _stamp(command), manifest: _stamp(manifest)})
+            manifest_sha = file_hash(manifest)
+            _install(command, disc, '-' if detected == 3 else old, new, support, manifest, timeout, special_forces)
             _require(all(_stamp(p) == stamp for p, stamp in stamps.items()), 'inputs changed during installation')
-            game = _published(support, manifest_sha, special_forces)
+            game = _published(support, manifest_sha, special_forces, detected)
             images = originals_windows.acquire(config, installed=game)
             _require(images, 'installation yielded no inventory-pinned images')
             return images

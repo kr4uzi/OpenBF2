@@ -3,16 +3,37 @@
 # zero cap disables paid requests. Set the three actual prices per million
 # tokens and a positive daily limit before starting a pilot. To rely solely
 # on a provider's allowance, see the spending policy in docs/workers.md.
-# [originals]
-# linux_ia32 = "/path/to/originals"
-# [sources.patch150]
-# path = "/path/to/patch.exe"
-# [sources.editor]
-# path = "/path/to/editor-setup.exe"
-# [media]
-# bf2_disc = "/path/to/game-disc.iso"
+
+# Run python3 -m recon setup --only originals, then repeat with --check.
+# See docs/engine.md for offline setup and optional read-only original folders.
+[media]
+# Windows requires either a fully patched 1.50 game folder or a DVD/ISO
+# with patches 1.41 and 1.50. Fill in one route and leave the other empty.
+bf2_install = ""
+bf2_disc = ""
 # vs2003_disc1 = "/path/to/disc1.iso"
 # vs2003_disc2 = "/path/to/disc2.iso"
+
+[original_setup.windows]
+# Disc route only. Complete Edition includes 1.41, so leave this empty for it.
+# Setup builds the pinned disc tool and selects the matching manifest.
+patch141 = ""
+# special_forces = false
+
+[sources.patch150]
+# Official 1.50 patch executable for the disc route.
+path = ""
+
+[original_setup.linux]
+# Optional local installer archive. When empty, setup downloads from
+# https://ftp.bf-games.net/server-files/bf2/bf2-linuxded-1.5.3153.0-installer.tgz
+# to cache/downloads/linux-dedicated.tgz if needed.
+# Expected SHA-256 is 4d849218c1725e7bd6a7e7f164e27b036248f8ded2e30340dd0722c1dfffbab6
+path = ""
+
+[sources.editor]
+# Local BF2 Editor 1.3 installer.
+path = ""
 
 # Optional existing Linux ia32 GCC host. See docs/remote.md.
 # [build_host]

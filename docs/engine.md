@@ -97,8 +97,9 @@ program's file size and SHA-256 against the [inventory](../targets/inventory.csv
 or the [editor file list](../targets/sources/editor.lock). It leaves match
 results unchanged.
 
-For a patched installation, put these entries in the ignored
-`recon.local.toml`. Replace the example paths with local inputs. On macOS
+Merge the relevant settings from [the local example](../recon.local.example.toml)
+into the ignored `recon.local.toml`. For a patched installation, set the
+paths below to your local inputs. On macOS
 the Windows folder can be omitted when a matching installation already
 exists under the setup application's GameData folder.
 
@@ -158,13 +159,10 @@ Keep those versions available when applying the 1.41 patch.
 
 ### Windows from original media
 
-The original disc contains an earlier server launcher. The full 1.41 patch
-transforms it into the pinned version. The later 1.50 cabinet omits that file.
-To build the Windows cache from the disc, supply a trusted, locally built
-[`bf2_setup` command](https://github.com/kr4uzi/openbf2-setup#readme)
-and its content manifest for the disc edition. Set `media.bf2_disc` to an ISO
-or a folder containing the disc contents. Configuring `[original_setup.windows]`
-selects this route when inputs are missing, even if `media.bf2_install` is set.
+Leave `media.bf2_install` empty. Supply an ISO or disc directory, plus the
+official 1.41 and 1.50 patches. Complete Edition includes 1.41 on disc, so
+leave `patch141` empty for that edition. For a base-only installation on
+Deluxe or Complete, set `special_forces = false` under `[original_setup.windows]`.
 
 ```toml
 [media]
@@ -174,20 +172,32 @@ bf2_disc = "inputs/game.iso"
 path = "inputs/patch-1.50.exe"
 
 [original_setup.windows]
-command = "tools/bf2_setup"
 patch141 = "inputs/patch-1.41.exe"
-manifest = "inputs/content-150.tsv"
 ```
 
-For a base-only Deluxe or Complete installation, set `special_forces = false`
-in `[original_setup.windows]` and supply the corresponding base-only manifest.
-Use `python3 -m recon setup --only originals --name windows`. Setup verifies
-the size and SHA-256 of both official patches. The configured command validates
-the disc contents and builds a temporary installation under `cache/`. Allow
-space for a full installation. Setup checks the receipt against the patches
-and edition manifest, then verifies the same files as for an installed game.
-There is no single required ISO hash. Setup discards the temporary tree.
-No game or patch executable runs.
+Run `python3 -m recon setup --only originals --name windows`. When files are
+missing, setup builds the command-line tool and disc reader from
+[a pinned revision of openbf2-setup](https://github.com/kr4uzi/openbf2-setup/tree/d6a1fec50ea70626fa8f19d0b01841c908f67d10).
+The build requires CMake 3.24 or later, Make, a C++23 compiler, zlib development
+files and Rust with Cargo supporting edition 2024. A patched folder needs none
+of these tools.
+
+The source archive and six dependencies pinned by its Cargo lockfile are
+verified with SHA-256 and kept in `cache/downloads/`. The native build runs
+offline in temporary storage. For a disconnected build, copy the seven
+`openbf2-setup-*` archives into that directory and use `--offline`.
+
+The disc reader selects the matching manifest from that same revision.
+Setup checks its SHA-256 and verifies the disc cabinets and both official
+patches. Allow space under `cache/` for a full temporary installation.
+Setup checks the receipt against the edition, patches and manifest, then
+verifies the same programs as for a patched folder. It discards the build
+and temporary installation. No game or patch executable runs.
+
+To use a trusted local build instead, set both `command` and `manifest` under
+`[original_setup.windows]` to the paths of the `bf2_setup` executable and its
+edition-specific content manifest. This override skips the setup downloads
+and build and requires both patch paths.
 
 ## Original programs from the patch file
 

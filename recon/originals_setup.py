@@ -89,13 +89,18 @@ def _require_complete(missing, hint):
         raise ReconError('missing '+names+'. '+hint)
 
 
-def _windows(config):
+def _windows(config, offline):
     from . import originals_windows
     spec = config.data.get('original_setup', {}).get('windows', {})
-    if spec:
+    media = config.data.get('media', {})
+    folder = media.get('bf2_install')
+    patch = config.data.get('sources', {}).get('patch150', {}).get('path')
+    # Empty paths in the example do not opt into a build. A legacy disc path
+    # alone should still allow discovery of an already patched installation.
+    if (spec.get('patch141') or spec.keys() - {'patch141'}
+            or (media.get('bf2_disc') and patch and not folder)):
         from . import originals_disc
-        return originals_disc.acquire(config, spec)
-    folder = config.data.get('media', {}).get('bf2_install')
+        return originals_disc.acquire(config, spec, offline=offline)
     return originals_windows.acquire(config, installed=config.root/folder if folder else None)
 
 
@@ -117,8 +122,8 @@ def _retail(config, group, check, offline):
             raise ReconError('original_setup.linux is not configured')
         data = originals_linux.acquire(config, spec, download=not offline)
     else:
-        data = _windows(config)
-    hint = ('Set media.bf2_install to a complete patched installation or configure the disc and both patches.'
+        data = _windows(config, offline)
+    hint = ('Set media.bf2_install to a patched installation or configure the disc and required patches.'
             if group == 'windows' else 'Check the pinned Linux installer and the reference inventory.')
     _require_complete([key for key in needed if key not in data], hint)
     selected = [key for key in missing if key in data]

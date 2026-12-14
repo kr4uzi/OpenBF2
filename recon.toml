@@ -37,8 +37,8 @@ select = ["*.exe", "*.dll"]
 output = "cache/originals/editor"
 
 # Local image files or disc-content folders; set in recon.local.toml.
-# bf2_install accepts a patched game folder. For disc setup configure
-# original_setup.windows and sources.patch150.path in recon.local.toml.
+# Supply a fully patched Windows folder or the disc and patch files.
+# See recon.local.example.toml for the two routes and Linux archive override.
 [media]
 vs2003_disc1 = ""
 vs2003_disc2 = ""

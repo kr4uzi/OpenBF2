@@ -6,7 +6,7 @@ import sys
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 import unittest
-from unittest.mock import patch
+from unittest.mock import ANY, patch
 
 from recon import originals_disc as disc
 from recon.config import ReconError
@@ -26,7 +26,9 @@ import sys
 assert sys.argv[1] == 'install' and sys.argv[7:] in ([], ['--no-special-forces'])
 image, first, second, support, manifest = map(Path, sys.argv[2:7])
 assert image.name == 'my disc' and image.exists()
-assert first.read_bytes() == b'first' and second.read_bytes() == b'second'
+included = sys.argv[3] == '-'
+patch141 = b'first' if included else first.read_bytes()
+assert patch141 == b'first' and second.read_bytes() == b'second'
 assert not support.exists() and support.parent == Path.cwd()
 assert os.environ['HOME'] == os.environ['TMPDIR'] == str(support.parent)
 assert not os.getenv('EXAMPLE_SECRET') and not os.getenv('PYTHONPATH')
@@ -38,8 +40,11 @@ game = support / root
 game.mkdir(parents=True)
 (game/'a.dll').write_bytes(b'image')
 (game/'unrelated.dll').write_bytes(b'unrelated')
-ids = ['0'*64]*3 + [sha256(f.read_bytes()).hexdigest() for f in (first,second,manifest)]
+ids = ['0'*64]*3 + [sha256(b).hexdigest() for b in (patch141,second.read_bytes(),manifest.read_bytes())]
 receipt = ['openbf2-setup-v1',*ids,'generation='+root]
+if included:
+    edition = 'complete-base' if sys.argv[7:] else 'complete'
+    receipt = ['openbf2-setup-v3', *(['0'*64]*3), *ids, 'edition='+edition, receipt[-1]]
 (setup/'Receipt-48.txt').write_text('\n'.join(receipt)+'\n')
 (setup/'Current.txt').write_text(root+'\nReceipt-48.txt\n')
 print('Published /untrusted/path')
@@ -156,6 +161,55 @@ payload = ['openbf2-setup-v'+str(version)]+['0'*64]*count + ids[-3:] + ['edition
         self.spec['special_forces'] = 'false'
         with self.assertRaisesRegex(ReconError, 'boolean'):
             self.acquire()
+        self.clean()
+
+    def test_managed_complete_uses_the_embedded_patch_and_verifies_both_pins(self):
+        self.old.unlink()
+        self.spec = dict(special_forces=False)
+        self.config.data['container'] = dict(extract_timeout=123)
+        with patch('recon.setup_tool.prepare', return_value=(self.command, self.manifest, 3)) as prepare:
+            self.cli("assert included and sys.argv[7:] == ['--no-special-forces']")
+            self.assertEqual(disc.acquire(self.config, self.spec, offline=True), {('windows','A.dll'): b'image'})
+            prepare.assert_called_once_with(self.root, ANY, self.image, False, offline=True, timeout=123)
+            for index in (-5, -4):  # 1.41 and 1.50 precede manifest, edition, generation
+                self.cli(f"receipt[{index}] = 'a'*64\n"
+                         "(setup/'Receipt-48.txt').write_text('\\n'.join(receipt)+'\\n')")
+                with self.subTest(index=index), self.assertRaises(ReconError):
+                    self.acquire()
+            self.cli("receipt = ['openbf2-setup-v1',*ids,'generation='+root]\n"
+                     "(setup/'Receipt-48.txt').write_text('\\n'.join(receipt)+'\\n')")
+            with self.assertRaises(ReconError):
+                self.acquire()
+        self.clean()
+
+    def test_managed_detection_requires_external_patch_and_matching_version(self):
+        self.spec = {}
+        for version in (1, 2):
+            with (patch('recon.setup_tool.prepare', return_value=(self.command, self.manifest, version)),
+                  patch.object(disc, '_install', side_effect=AssertionError('missing external patch')),
+                  self.assertRaises(ReconError)):
+                self.acquire()
+        self.spec['patch141'] = self.old.name
+        self.cli("assert not included")
+        with patch('recon.setup_tool.prepare', return_value=(self.command, self.manifest, 1)):
+            self.assertTrue(self.acquire())
+        # Valid regular receipt, but the probe identified a Deluxe disc.
+        with (patch('recon.setup_tool.prepare', return_value=(self.command, self.manifest, 2)),
+              patch.object(disc.originals_windows, 'acquire', side_effect=AssertionError('edition changed')),
+              self.assertRaises(ReconError)):
+            self.acquire()
+        self.clean()
+
+    def test_managed_patches_are_checked_before_preparing_the_tool(self):
+        with patch('recon.setup_tool.prepare', side_effect=AssertionError('prepared unexpectedly')):
+            self.spec = dict(patch141=self.old.name)
+            self.old.write_bytes(b'wrong')
+            with self.assertRaisesRegex(ReconError, '1.41'):
+                self.acquire()
+            self.spec = {}
+            self.new.write_bytes(b'wrong!')
+            with self.assertRaisesRegex(ReconError, '1.50'):
+                self.acquire()
         self.clean()
 
     def test_failures_and_timeout_leave_no_content(self):

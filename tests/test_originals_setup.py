@@ -6,7 +6,7 @@ from unittest.mock import patch
 
 from recon import __main__, inventory, journal, originals_linux, originals_setup
 from recon.config import Config, ReconError
-from support import RootCase
+from support import PACKAGE_ROOT, RootCase
 
 
 class OriginalSetup(RootCase):
@@ -191,8 +191,40 @@ select=["*.exe", "*.dll"]
         self.settings.write_text('[original_setup.windows]\nspecial_forces=false\n')
         code, text = self.run_setup('--name', 'windows')
         self.assertEqual(code, 1)
-        self.assertIn('original_setup.windows.command', text)
+        self.assertIn('sources.patch150.path', text)
         self.assertFalse(self.cache.exists())
         with patch('recon.originals_disc.acquire', return_value=self.images) as disc:
             self.assertEqual(self.run_setup('--name', 'windows')[0], 0)
             self.assertFalse(disc.call_args.args[1]['special_forces'])
+
+    def test_local_example_accepts_both_routes_without_activating_empty_overrides(self):
+        example = (PACKAGE_ROOT/'recon.local.example.toml').read_text()
+        (self.root/'recon.toml').write_bytes((PACKAGE_ROOT/'recon.toml').read_bytes())
+        self.settings.write_text(example)
+        config = Config(self.root)
+        linux = config.data['original_setup']['linux']
+        self.assertEqual(linux['path'], '')
+        self.assertIn(linux['url'], example)
+        self.assertIn(linux['sha256'], example)
+        self.assertIn(originals_linux._CACHE, example)
+        self.assertEqual(config.data['media']['bf2_install'], '')
+        self.assertEqual(config.data['media']['bf2_disc'], '')
+        self.assertEqual(config.data['original_setup']['windows']['patch141'], '')
+        self.assertEqual(config.data['sources']['patch150']['path'], '')
+        with (patch('recon.originals_windows.acquire') as installed,
+              patch('recon.originals_disc.acquire') as disc):
+            originals_setup._windows(config, offline=True)
+            installed.assert_called_once_with(config, installed=None)
+            self.settings.write_text(example.replace('bf2_install = ""', 'bf2_install = "game"'))
+            config = Config(self.root)
+            originals_setup._windows(config, offline=True)
+            installed.assert_called_with(config, installed=self.game)
+            disc.assert_not_called()
+            before, after = example.split('[sources.patch150]')
+            sample = before+'[sources.patch150]'+after.replace('path = ""', 'path = "patch150.exe"', 1)
+            for first in ('', 'patch141.exe'):
+                self.settings.write_text(sample.replace('bf2_disc = ""', 'bf2_disc = "game.iso"')
+                                         .replace('patch141 = ""', f'patch141 = "{first}"'))
+                config = Config(self.root)
+                originals_setup._windows(config, offline=True)
+                disc.assert_called_with(config, {'patch141': first}, offline=True)
