@@ -2,11 +2,18 @@
 import copy
 import math
 from pathlib import Path
+import re
 import tomllib
 
 
 class ReconError(Exception):
     pass
+
+
+def editor_target(name):
+    """Canonical editor paths only. Reference builds and bundled tools stay separate."""
+    return re.fullmatch(r'BF2Editor\.exe|(?:BF2Editor|Editor)[A-Za-z0-9]+\.dll|'
+                        r'BF2Editor/(?:P4Wrapper|Plugin/[A-Za-z0-9]+)\.dll', name) is not None
 
 
 def positive_seconds(value, key):
@@ -151,6 +158,8 @@ class Config:
                 if key not in program:
                     raise ReconError(f'programs.{name}.{key}: missing')
                 expect(program[key], str, f'programs.{name}.{key}')
+            if program['root'] == 'editor' and not editor_target(program['file']):
+                raise ReconError(f'programs.{name}: invalid editor target')
         from .workers import validate as validate_workers, worker_interpreter
         worker_interpreter(self)
         validate_workers(self.data.get('models', {}), self.data.get('tiers', {}), self.local)
@@ -203,6 +212,14 @@ class Config:
 
     def original_folder(self, root):
         folder = self.data.get('originals', {}).get(root)
+        if root == 'editor':
+            folder = folder or self.data.get('sources', {}).get('editor', {}).get('output')
+            if not folder:
+                return None
+            path = self.root / folder
+            if not path.exists() and not path.is_symlink():
+                return None
+            return path
         if not folder and root == 'windows':
             folder = self.data.get('sources', {}).get('patch150', {}).get('output')
             if folder and not self.path(folder).is_dir():
@@ -215,6 +232,22 @@ class Config:
             raise ReconError(f'programs.{name}: unknown program')
         program = programs[name]
         folder = self.original_folder(program['root'])
+        if program['root'] == 'editor':
+            from .extract import directory, hash_output, read_lock
+            path = program['file']
+            if folder is None:
+                raise ReconError('editor programs missing; run recon extract editor')
+            lock = read_lock(self.root/'targets/sources/editor.lock')
+            if not editor_target(path) or path not in lock:
+                raise ReconError(f'programs.{name}: unknown editor target')
+            try:
+                with directory(folder) as fd:
+                    actual = hash_output(fd, path)
+            except OSError as error:
+                raise ReconError(f'programs.{name}: cannot read editor target; run recon extract editor') from error
+            if not actual or (actual[0], actual[2]) != lock[path]:
+                raise ReconError(f'programs.{name}: missing or changed editor target; run recon extract editor')
+            return folder / path
         if not folder:
             if program['root'] == 'windows':
                 raise ReconError('originals.windows: extracted programs missing; run recon extract patch150')

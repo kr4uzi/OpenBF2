@@ -8,6 +8,8 @@ import unittest
 from recon.config import ReconError
 from recon.inventory import FIELDS, csv_bytes
 from recon.progress_inventory import inventory
+from recon.progress_pages import populations
+from recon.progress_units import detail
 
 
 class DashboardInventoryTests(unittest.TestCase):
@@ -48,6 +50,30 @@ class DashboardInventoryTests(unittest.TestCase):
 
     def publish(self, *rows):
         (self.root / 'targets/inventory.csv').write_bytes(csv_bytes(FIELDS, rows))
+
+    def test_editor_counts_are_independent_and_pinned_to_the_extracted_path(self):
+        path = 'BF2Editor/Plugin/Sample.dll'
+        with (self.root/'recon.toml').open('a') as stream:
+            stream.write(f'[programs.plugin]\nroot="editor"\nfile="{path}"\nstep=7\n')
+        editor = dict(self.client, root='editor', file=path, kind='library', sha256='c'*64,
+                      c_cpp_objects=5, code_section_bytes=150)
+        self.publish(self.elf, dict(self.client, c_cpp_objects=7), editor)
+        lock = self.root/'targets/sources/editor.lock'
+        lock.parent.mkdir()
+        lock.write_text(f"{path}\t1000\t{editor['sha256']}\n")
+        rows = {row['program']: row for row in inventory(self.config)}
+        row = rows['plugin']
+        self.assertEqual((row['label'],row['editor_path']), ('Sample.dll',path))
+        self.assertNotIn('reference', row)
+        self.assertIn('Editor', row['blocker'])
+        self.assertNotIn('retail', ' '.join(detail(row,None)).lower())
+        rows['client']['reference'] = dict(paths=4, unresolved=91)
+        report = populations(rows, {})
+        self.assertIn('| Retail | 0 / 2 | 0 | 400 | 0.00% | 7 |', report)
+        self.assertIn('| Editor and plugins | 0 / 1 | 0 | 150 | 0.00% | 5 |', report)
+        self.publish(self.elf, self.client, dict(editor,sha256='d'*64))
+        with self.assertRaisesRegex(ReconError, 'checked extraction'):
+            inventory(self.config)
 
     def test_separate_symbol_byte_and_section_counts_and_ignore_machine_data(self):
         self.report.write_text(json.dumps(self.counts))

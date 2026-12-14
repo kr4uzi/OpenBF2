@@ -2,6 +2,7 @@
 import contextlib
 import copy
 import csv
+from hashlib import sha256
 import io
 import json
 from pathlib import Path
@@ -190,9 +191,55 @@ class ProgramOrderTests(RootCase):
         expected = {(r['root'],inv.name_key(c.data['inventory'],r['root'],r['file'])):r['class'] for r in reference if r['class'] in ('reconstruct','calibration')}
         actual = {(p['root'],inv.name_key(c.data['inventory'],p['root'],p['file'])):p for p in c.data['programs'].values()}
         self.assertEqual(set(expected),set(actual))
-        self.assertEqual([len(g) for g in c.program_groups().values()],[2,5,5,6,3,2,4])
+        self.assertEqual([len(g) for g in c.program_groups().values()],[2,5,5,6,3,2,20,4])
         for key,cls in expected.items():
             self.assertEqual('step' in actual[key],cls=='reconstruct')
+
+    def test_editor_scan_uses_registered_locked_paths_only(self):
+        path = 'BF2Editor/Plugin/Sample.dll'
+        c = self.config([rule(format='PE')], programs={'plugin':dict(root='editor',file=path,step=7)})
+        c.data['originals'].pop('editor')
+        c.data['sources'] = {'editor': {'output': 'cache/editor'}}
+        with self.assertRaisesRegex(ReconError, 'extract editor'):
+            c.original('plugin')
+        self.assertEqual(inv.scan(c), [])
+        data = pe_image(dll=True)
+        folder = self.root/'cache/editor'
+        output = folder/path
+        output.parent.mkdir(parents=True)
+        output.write_bytes(data)
+        (folder/'Sample_r.dll').write_bytes(data)
+        (output.parent/'Extra.dll').write_bytes(data)
+        lock = self.root/'targets/sources/editor.lock'
+        lock.parent.mkdir(parents=True, exist_ok=True)
+        lock.write_text(f'{path}\t{len(data)}\t{sha256(data).hexdigest()}\n')
+        self.assertEqual(c.original('plugin'), output)
+        self.assertEqual([(r['root'],r['file'],r['class']) for r in inv.scan(c)],
+                         [('editor',path,'reconstruct')])
+        inv.inventory(c,update=True)
+        folder.rename(self.root/'removed')
+        self.assertEqual(inv.inventory(c)['not_checked_here'], ['editor'])
+        (self.root/'removed').rename(folder)
+        output.write_bytes(data[:-1]+bytes((data[-1]^1,)))
+        with self.assertRaisesRegex(ReconError, 'changed editor'):
+            inv.scan(c)
+        output.unlink()
+        output.symlink_to(folder/'Sample_r.dll')
+        with self.assertRaisesRegex(ReconError, 'regular output'):
+            inv.scan(c)
+
+    def test_editor_rejects_references_traversal_and_unpinned_files(self):
+        c = self.config([rule('library')], programs={'tool':dict(root='editor',file='BF2Editor.exe',step=7)})
+        lock = self.root/'targets/sources/editor.lock'
+        lock.parent.mkdir(parents=True, exist_ok=True)
+        lock.write_text('')
+        with self.assertRaisesRegex(ReconError, 'unknown editor target'):
+            c.original('tool')
+        for name in ['BF2_r.exe','Editor_r.dll','BF2Editor/Plugin/../Editor.dll',
+                     '/BF2Editor.exe','BF2Editor/Plugin/Test_r.dll','Navmesh/Test.dll']:
+            c.data['programs']['tool']['file'] = name
+            with self.subTest(name=name), self.assertRaisesRegex(ReconError, 'invalid editor target'):
+                c.validate()
 
     def test_step_orders_stage_and_status_with_file_order_inside_step(self):
         c = self.config(programs={'last':dict(root='linux_ia32',file='last',step=2),

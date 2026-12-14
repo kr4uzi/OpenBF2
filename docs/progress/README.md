@@ -1,6 +1,13 @@
 # Reconstruction dashboards
 
-**23 binaries** · 1 with function measurements · 0 with linked-image comparisons · 39,588,246 executable section bytes
+**43 binaries** · 1 with function measurements · 0 with linked-image comparisons · 73,524,203 executable section bytes
+
+| Target set | Binaries measured | Verified bytes | Executable bytes | Verified share | Windows object estimate |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Retail | 1 / 23 | 14,388 | 39,588,246 | 0.04% | 3,607 |
+| Editor and plugins | 0 / 20 | 0 | 33,935,957 | 0.00% | 4,050 |
+
+The `_r` reference builds contribute no targets, bytes or objects to these totals.
 
 Select a binary to see its measurements, original identity and open checks. A dash means the comparison is unavailable. The project bar uses executable section bytes. Individual function percentages use unique function bytes.
 
@@ -10,9 +17,9 @@ Select a binary to see its measurements, original identity and open checks. A da
 
 ![Unit verdicts and inventory](progress_units.svg)
 
-The 19 Windows binaries report 3,607 C/C++ objects. These estimates stay outside the completion ratio. Unit counts are unknown for 2 binaries.
+The 39 Windows binaries report 7,657 C/C++ objects. These estimates stay outside the completion ratio. Unit counts are unknown for 2 binaries.
 
-The [editor builds](../../targets/editor-units.json) provide reference evidence for 11 retail binaries. Source identities remain unresolved for all 2,037 editor objects. These builds add no retail units.
+The [`_r` builds](../../targets/editor-units.json) provide reference evidence for 11 retail binaries. Source identities remain unresolved for all 2,037 reference objects.
 
 ## Linux IA-32
 
@@ -51,3 +58,28 @@ The [editor builds](../../targets/editor-units.json) provide reference evidence 
 | --- | ---: | ---: | ---: | ---: | ---: |
 | [libaidll.so](aidll-linux-amd64.md) | 7,022,706 | 2,709,998 | — | Unknown | — |
 | [bf2](bf2-linux-amd64.md) | 18,108,271 | 7,469,294 | — | Unknown | — |
+
+## Windows IA-32 editor
+
+| Binary | File bytes | Executable bytes | Exact function bytes | Translation units | Raw image agreement |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [BF2Editor.exe](bf2-editor.md) | 1,380,352 | 969,962 | — | 150 objects (estimate) | — |
+| [EditorAIDLL.dll](editor-aidll.md) | 3,014,656 | 2,585,537 | — | 421 objects (estimate) | — |
+| [BF2EditorAudio.dll](editor-audio.md) | 315,392 | 235,466 | — | 49 objects (estimate) | — |
+| [EditorEngine.dll](editor-engine.md) | 10,641,408 | 8,572,367 | — | 879 objects (estimate) | — |
+| [EditorMemory.dll](editor-memory.md) | 40,960 | 16,346 | — | 19 objects (estimate) | — |
+| [P4Wrapper.dll](editor-p4-wrapper.md) | 430,080 | 189,277 | — | 284 objects (estimate) | — |
+| [EditorPCRegExp.dll](editor-pc-regexp.md) | 65,536 | 37,540 | — | 18 objects (estimate) | — |
+| [AnimationEditor.dll](editor-plugin-animation.md) | 1,286,144 | 981,391 | — | 135 objects (estimate) | — |
+| [Backup.dll](editor-plugin-backup.md) | 880,640 | 700,351 | — | 85 objects (estimate) | — |
+| [ConsoleUI.dll](editor-plugin-console-ui.md) | 958,464 | 745,439 | — | 91 objects (estimate) | — |
+| [Import.dll](editor-plugin-import.md) | 901,120 | 710,287 | — | 86 objects (estimate) | — |
+| [LevelEditor.dll](editor-plugin-level.md) | 1,548,288 | 1,152,127 | — | 151 objects (estimate) | — |
+| [MaterialEditor.dll](editor-plugin-material.md) | 1,167,360 | 896,687 | — | 124 objects (estimate) | — |
+| [ObjectEditor.dll](editor-plugin-object.md) | 1,490,944 | 1,118,911 | — | 144 objects (estimate) | — |
+| [ProfilerUI.dll](editor-plugin-profiler-ui.md) | 1,052,672 | 810,991 | — | 113 objects (estimate) | — |
+| [SinglePlayerEditor.dll](editor-plugin-single-player.md) | 9,932,800 | 8,065,823 | — | 870 objects (estimate) | — |
+| [TerrainEditor.dll](editor-plugin-terrain.md) | 1,359,872 | 1,019,231 | — | 139 objects (estimate) | — |
+| [EditorRendDX9.dll](editor-renddx9.md) | 6,057,984 | 4,828,993 | — | 224 objects (estimate) | — |
+| [EditorTextureAtlasBuilder.dll](editor-texture-atlas-builder.md) | 282,624 | 116,836 | — | 22 objects (estimate) | — |
+| [BF2EditorVoipServer.dll](editor-voip-server.md) | 266,240 | 182,395 | — | 46 objects (estimate) | — |

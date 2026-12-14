@@ -95,7 +95,7 @@ def chart(counts, inventory=None):
         objects = sum(row['unresolved'] for row in refs)
         panel.box(40, 354, 1000, 1)
         panel.label(40, 389, f'Windows _r source paths · {len(refs)} reference builds', 20, INK, 650)
-        panel.label(1040, 389, 'Excluded from retail counts', 17, SUB, end=True)
+        panel.label(1040, 389, 'Excluded from target counts', 17, SUB, end=True)
         x = 40
         for amount, color in [(shared, BLUE), (paths-shared-unknown, LILAC), (unknown, '#e58890')]:
             width = 1000*amount/paths if paths else 0
@@ -134,8 +134,9 @@ def detail(row, record):
         else:
             out.append('All scopes remain unmeasured. The number of completed units is unknown.')
     elif row.get('c_cpp_objects') is not None:
-        out.append(f"The retail Rich header reports **{row['c_cpp_objects']:,} C/C++ objects**. "
-                   "This gives a unit estimate. Retail source assignments and completion are unknown.")
+        group = 'Editor' if 'editor_path' in row else 'Retail'
+        out.append(f"The {group.lower()} Rich header reports **{row['c_cpp_objects']:,} C/C++ objects**. "
+                   f"This gives a unit estimate. {group} source assignments and completion are unknown.")
     else:
         out.append('**Unknown.** No checked file record count or C/C++ object estimate is available.')
     if 'reference' in row:

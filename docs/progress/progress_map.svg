@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1012" width="1080" height="1012" role="img" aria-labelledby="heading description">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1641" width="1080" height="1641" role="img" aria-labelledby="heading description">
 <title id="heading">Executable map by binary</title>
 <desc id="description">Each strip represents one binary from low to high address, in executable sections only. Gray marks unmeasured binaries. Dashes mean no match evidence.</desc>
-<rect width="1080" height="1012" rx="18" fill="#101c29"/>
+<rect width="1080" height="1641" rx="18" fill="#101c29"/>
 <rect x="38" y="40" width="4" height="9" rx="1" fill="#74bafc"/>
 <rect x="45" y="34" width="4" height="15" rx="1" fill="#74bafc"/>
 <rect x="52" y="28" width="4" height="21" rx="1" fill="#74bafc"/>
@@ -409,6 +409,111 @@
 <rect x="301" y="898" width="381" height="17" rx="3" fill="#39495c"/>
 <text x="926" y="912" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
 <text x="1040" y="912" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
-<text x="40" y="952" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="16" font-weight="500" fill="#abc0cf" text-anchor="start" letter-spacing="0">Each strip spans one file’s executable sections. Other bytes fall outside function ranges.</text>
-<text x="40" y="980" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="16" font-weight="500" fill="#abc0cf" text-anchor="start" letter-spacing="0">Exact functions count symbols. A dash means no measurement is available.</text>
+<rect x="40" y="927" width="1000" height="1" rx="0" fill="#2b4052"/>
+<text x="40" y="957" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="19" font-weight="650" fill="#74bafc" text-anchor="start" letter-spacing="0">Windows IA-32 editor</text>
+<text x="805" y="957" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="15" font-weight="500" fill="#abc0cf" text-anchor="end" letter-spacing="0">Code bytes</text>
+<text x="926" y="957" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="15" font-weight="500" fill="#abc0cf" text-anchor="end" letter-spacing="0">Exact fns</text>
+<text x="1040" y="957" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="15" font-weight="500" fill="#abc0cf" text-anchor="end" letter-spacing="0">Rebuilt</text>
+<text x="40" y="990" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="start" letter-spacing="0">BF2Editor.exe</text>
+<text x="805" y="990" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#abc0cf" text-anchor="end" letter-spacing="0">969,962</text>
+<rect x="301" y="976" width="381" height="17" rx="3" fill="#39495c"/>
+<text x="926" y="990" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="1040" y="990" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="40" y="1019" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="start" letter-spacing="0">EditorAIDLL.dll</text>
+<text x="805" y="1019" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#abc0cf" text-anchor="end" letter-spacing="0">2,585,537</text>
+<rect x="301" y="1005" width="381" height="17" rx="3" fill="#39495c"/>
+<text x="926" y="1019" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="1040" y="1019" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="40" y="1048" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="start" letter-spacing="0">BF2EditorAudio.dll</text>
+<text x="805" y="1048" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#abc0cf" text-anchor="end" letter-spacing="0">235,466</text>
+<rect x="301" y="1034" width="381" height="17" rx="3" fill="#39495c"/>
+<text x="926" y="1048" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="1040" y="1048" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="40" y="1077" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="start" letter-spacing="0">EditorEngine.dll</text>
+<text x="805" y="1077" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#abc0cf" text-anchor="end" letter-spacing="0">8,572,367</text>
+<rect x="301" y="1063" width="381" height="17" rx="3" fill="#39495c"/>
+<text x="926" y="1077" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="1040" y="1077" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="40" y="1106" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="start" letter-spacing="0">EditorMemory.dll</text>
+<text x="805" y="1106" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#abc0cf" text-anchor="end" letter-spacing="0">16,346</text>
+<rect x="301" y="1092" width="381" height="17" rx="3" fill="#39495c"/>
+<text x="926" y="1106" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="1040" y="1106" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="40" y="1135" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="start" letter-spacing="0">P4Wrapper.dll</text>
+<text x="805" y="1135" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#abc0cf" text-anchor="end" letter-spacing="0">189,277</text>
+<rect x="301" y="1121" width="381" height="17" rx="3" fill="#39495c"/>
+<text x="926" y="1135" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="1040" y="1135" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="40" y="1164" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="start" letter-spacing="0">EditorPCRegExp.dll</text>
+<text x="805" y="1164" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#abc0cf" text-anchor="end" letter-spacing="0">37,540</text>
+<rect x="301" y="1150" width="381" height="17" rx="3" fill="#39495c"/>
+<text x="926" y="1164" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="1040" y="1164" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="40" y="1193" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="start" letter-spacing="0">AnimationEditor.dll</text>
+<text x="805" y="1193" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#abc0cf" text-anchor="end" letter-spacing="0">981,391</text>
+<rect x="301" y="1179" width="381" height="17" rx="3" fill="#39495c"/>
+<text x="926" y="1193" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="1040" y="1193" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="40" y="1222" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="start" letter-spacing="0">Backup.dll</text>
+<text x="805" y="1222" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#abc0cf" text-anchor="end" letter-spacing="0">700,351</text>
+<rect x="301" y="1208" width="381" height="17" rx="3" fill="#39495c"/>
+<text x="926" y="1222" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="1040" y="1222" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="40" y="1251" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="start" letter-spacing="0">ConsoleUI.dll</text>
+<text x="805" y="1251" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#abc0cf" text-anchor="end" letter-spacing="0">745,439</text>
+<rect x="301" y="1237" width="381" height="17" rx="3" fill="#39495c"/>
+<text x="926" y="1251" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="1040" y="1251" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="40" y="1280" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="start" letter-spacing="0">Import.dll</text>
+<text x="805" y="1280" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#abc0cf" text-anchor="end" letter-spacing="0">710,287</text>
+<rect x="301" y="1266" width="381" height="17" rx="3" fill="#39495c"/>
+<text x="926" y="1280" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="1040" y="1280" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="40" y="1309" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="start" letter-spacing="0">LevelEditor.dll</text>
+<text x="805" y="1309" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#abc0cf" text-anchor="end" letter-spacing="0">1,152,127</text>
+<rect x="301" y="1295" width="381" height="17" rx="3" fill="#39495c"/>
+<text x="926" y="1309" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="1040" y="1309" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="40" y="1338" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="start" letter-spacing="0">MaterialEditor.dll</text>
+<text x="805" y="1338" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#abc0cf" text-anchor="end" letter-spacing="0">896,687</text>
+<rect x="301" y="1324" width="381" height="17" rx="3" fill="#39495c"/>
+<text x="926" y="1338" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="1040" y="1338" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="40" y="1367" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="start" letter-spacing="0">ObjectEditor.dll</text>
+<text x="805" y="1367" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#abc0cf" text-anchor="end" letter-spacing="0">1,118,911</text>
+<rect x="301" y="1353" width="381" height="17" rx="3" fill="#39495c"/>
+<text x="926" y="1367" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="1040" y="1367" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="40" y="1396" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="start" letter-spacing="0">ProfilerUI.dll</text>
+<text x="805" y="1396" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#abc0cf" text-anchor="end" letter-spacing="0">810,991</text>
+<rect x="301" y="1382" width="381" height="17" rx="3" fill="#39495c"/>
+<text x="926" y="1396" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="1040" y="1396" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="40" y="1425" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="start" letter-spacing="0">SinglePlayerEditor.dll</text>
+<text x="805" y="1425" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#abc0cf" text-anchor="end" letter-spacing="0">8,065,823</text>
+<rect x="301" y="1411" width="381" height="17" rx="3" fill="#39495c"/>
+<text x="926" y="1425" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="1040" y="1425" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="40" y="1454" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="start" letter-spacing="0">TerrainEditor.dll</text>
+<text x="805" y="1454" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#abc0cf" text-anchor="end" letter-spacing="0">1,019,231</text>
+<rect x="301" y="1440" width="381" height="17" rx="3" fill="#39495c"/>
+<text x="926" y="1454" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="1040" y="1454" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="40" y="1483" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="start" letter-spacing="0">EditorRendDX9.dll</text>
+<text x="805" y="1483" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#abc0cf" text-anchor="end" letter-spacing="0">4,828,993</text>
+<rect x="301" y="1469" width="381" height="17" rx="3" fill="#39495c"/>
+<text x="926" y="1483" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="1040" y="1483" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="40" y="1512" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="start" letter-spacing="0">EditorTextureAtlasBuilder.dll</text>
+<text x="805" y="1512" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#abc0cf" text-anchor="end" letter-spacing="0">116,836</text>
+<rect x="301" y="1498" width="381" height="17" rx="3" fill="#39495c"/>
+<text x="926" y="1512" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="1040" y="1512" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="40" y="1541" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="start" letter-spacing="0">BF2EditorVoipServer.dll</text>
+<text x="805" y="1541" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#abc0cf" text-anchor="end" letter-spacing="0">182,395</text>
+<rect x="301" y="1527" width="381" height="17" rx="3" fill="#39495c"/>
+<text x="926" y="1541" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="1040" y="1541" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="40" y="1581" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="16" font-weight="500" fill="#abc0cf" text-anchor="start" letter-spacing="0">Each strip spans one file’s executable sections. Other bytes fall outside function ranges.</text>
+<text x="40" y="1609" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="16" font-weight="500" fill="#abc0cf" text-anchor="start" letter-spacing="0">Exact functions count symbols. A dash means no measurement is available.</text>
 </svg>

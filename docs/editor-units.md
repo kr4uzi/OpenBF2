@@ -2,9 +2,10 @@
 
 [The checked report](../targets/editor-units.json) compares 11 Windows retail
 images with the corresponding `_r` images in the version 1.3 editor installer.
-The retail program id is the key. The dashboard uses the editor images as
-reference evidence only. Each retail program contributes once to production
-totals. Extraction keeps all 13 `_r` files. The report excludes `dice_py_r.dll`
+The retail program id is the key. The dashboard uses the `_r` images as
+reference evidence only. The [editor host and its DLLs](engine.md#editor-installer)
+have their own reconstruction targets. Each retail program contributes once to
+production totals. Extraction keeps all 13 `_r` files. The report excludes `dice_py_r.dll`
 and `zlib121_r.dll` from the comparison.
 
 ## Reading the counts

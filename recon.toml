@@ -153,6 +153,107 @@ root = "linux_amd64"
 file = "libaidll.so"
 step = 6
 
+# Independent targets from the editor installer. The _r files are reference evidence only.
+[programs.bf2-editor]
+root = "editor"
+file = "BF2Editor.exe"
+step = 7
+
+[programs.editor-aidll]
+root = "editor"
+file = "EditorAIDLL.dll"
+step = 7
+
+[programs.editor-audio]
+root = "editor"
+file = "BF2EditorAudio.dll"
+step = 7
+
+[programs.editor-engine]
+root = "editor"
+file = "EditorEngine.dll"
+step = 7
+
+[programs.editor-memory]
+root = "editor"
+file = "EditorMemory.dll"
+step = 7
+
+[programs.editor-pc-regexp]
+root = "editor"
+file = "EditorPCRegExp.dll"
+step = 7
+
+[programs.editor-renddx9]
+root = "editor"
+file = "EditorRendDX9.dll"
+step = 7
+
+[programs.editor-texture-atlas-builder]
+root = "editor"
+file = "EditorTextureAtlasBuilder.dll"
+step = 7
+
+[programs.editor-voip-server]
+root = "editor"
+file = "BF2EditorVoipServer.dll"
+step = 7
+
+[programs.editor-p4-wrapper]
+root = "editor"
+file = "BF2Editor/P4Wrapper.dll"
+step = 7
+
+[programs.editor-plugin-animation]
+root = "editor"
+file = "BF2Editor/Plugin/AnimationEditor.dll"
+step = 7
+
+[programs.editor-plugin-backup]
+root = "editor"
+file = "BF2Editor/Plugin/Backup.dll"
+step = 7
+
+[programs.editor-plugin-console-ui]
+root = "editor"
+file = "BF2Editor/Plugin/ConsoleUI.dll"
+step = 7
+
+[programs.editor-plugin-import]
+root = "editor"
+file = "BF2Editor/Plugin/Import.dll"
+step = 7
+
+[programs.editor-plugin-level]
+root = "editor"
+file = "BF2Editor/Plugin/LevelEditor.dll"
+step = 7
+
+[programs.editor-plugin-material]
+root = "editor"
+file = "BF2Editor/Plugin/MaterialEditor.dll"
+step = 7
+
+[programs.editor-plugin-object]
+root = "editor"
+file = "BF2Editor/Plugin/ObjectEditor.dll"
+step = 7
+
+[programs.editor-plugin-profiler-ui]
+root = "editor"
+file = "BF2Editor/Plugin/ProfilerUI.dll"
+step = 7
+
+[programs.editor-plugin-single-player]
+root = "editor"
+file = "BF2Editor/Plugin/SinglePlayerEditor.dll"
+step = 7
+
+[programs.editor-plugin-terrain]
+root = "editor"
+file = "BF2Editor/Plugin/TerrainEditor.dll"
+step = 7
+
 [programs.dice-py-linux-ia32]
 root = "linux_ia32"
 file = "libdice_py.so"
@@ -185,7 +286,7 @@ engine = "podman"
 timeout = 600
 extract_timeout = 3600
 
-# Shallow program folders only. Rules run in order; first match wins.
+# Shallow retail program folders and registered editor paths. Rules run in order; first match wins.
 [inventory]
 case_insensitive_roots = ["windows"]
 
@@ -287,7 +388,7 @@ min_fraction = 0.51
 [[inventory.rules]]
 class = "reconstruct"
 reason = "Linker and main C/C++ producers agree with the source toolchain."
-roots = ["windows"]
+roots = ["windows", "editor"]
 format = "PE"
 bits = 32
 linker_version = "7.10"

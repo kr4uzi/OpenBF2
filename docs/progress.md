@@ -11,6 +11,14 @@ For ELF it sums the sizes of file-backed sections flagged `SHF_EXECINSTR`.
 For PE it sums the virtual sizes of sections flagged `IMAGE_SCN_CNT_CODE`.
 Linked-image comparisons use actual file lengths.
 
+The project total includes 23 retail targets and 20 independent
+[editor targets](engine.md#editor-installer). The summary table separates
+their executable byte totals, verified shares and Windows object estimates.
+Retail covers both clients and servers. The editor group includes the host,
+its service DLLs and its plugins. Each target starts unmeasured until the
+matcher verifies its own production inputs. The `_r` files in the installer
+provide reference evidence only and contribute to neither denominator.
+
 ## Reading the project charts
 
 - **Verified rebuild** divides exact source bytes plus independently verified
@@ -44,7 +52,7 @@ and joint verdicts. This narrower measurement can reach 100% while executable
 section bytes outside functions remain unverified.
 
 The [Windows function judge](windows-match.md) can check individual procedures.
-Production measurement still requires verified retail boundaries and a unit
+Production measurement still requires verified target boundaries and a unit
 comparison. Provisional locations and isolated compiler controls contribute
 no bytes, functions or units to these charts.
 
@@ -58,7 +66,7 @@ kinds of evidence.
   record belongs to one linked binary. The same source built into another
   binary needs a separate comparison. The matcher must account for the same
   number of records when a measurement exists.
-- **Estimates** use the retail Windows Rich header counts of C and C++
+- **Estimates** use the retail and editor Windows Rich header counts of C and C++
   objects in `targets/inventory.csv`. These include library contributions
   and give no source assignment per object. They never enter the file scope
   denominator.
@@ -73,14 +81,13 @@ scope has no assigned production source. **Unmeasured** means the file
 record is known but the binary has no production measurement. The progress
 bar shows confirmed completions among known scopes, a lower bound.
 
-The third strip compares [Windows editor builds](editor-units.md) with
+The third strip compares [Windows `_r` builds](editor-units.md) with
 their retail counterparts. It counts distinct embedded C and C++ paths
 under `Code/BF2` once per `_r` binary. Each path is shared with retail,
 unique to the editor within that pair, or of unknown overlap when the
 retail file was unavailable. A shared path cannot identify the object
 that produced it or establish a retail unit match. The dashboard reports
-these unresolved identities separately. Editor builds contribute no
-retail targets, units or verified bytes.
+these unresolved identities separately.
 
 ## Reproduce the published pages
 
@@ -96,7 +103,8 @@ with 0 for a clean result, 1 for differences and 2 for an invalid input.
 The second command regenerates the pages and the marked block of the root
 README. It leaves surrounding text in place. Both commands use the public
 [inventory](../targets/inventory.csv), program mapping, identification
-reports, editor reference counts and [measurement snapshot](progress/data.json). Neither needs
+reports, [editor extraction lock](../targets/sources/editor.lock),
+editor reference counts and [measurement snapshot](progress/data.json). Neither needs
 original binaries, a reference tree, a compiler or a network connection.
 
 The snapshot includes a checksum, aggregate counts, evidence digests and

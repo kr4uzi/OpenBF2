@@ -10,6 +10,24 @@ def link(program, name):
     return f'{program}-{name}.svg'
 
 
+def populations(inventory, records):
+    """Account for editor targets separately from retail and from _r references."""
+    if not any('editor_path' in row for row in inventory.values()):
+        return []
+    lines = ['| Target set | Binaries measured | Verified bytes | Executable bytes | Verified share | Windows object estimate |',
+             '| --- | ---: | ---: | ---: | ---: | ---: |']
+    for label, editor in [('Retail', False), ('Editor and plugins', True)]:
+        group = {key: row for key, row in inventory.items() if ('editor_path' in row) == editor}
+        if not group:
+            continue
+        counts = project.totals(group, records)
+        objects = units.totals(group, records)['objects']
+        lines.append(f"| {label} | {len(group.keys() & records.keys())} / {len(group)} | "
+                     f"{counts['rebuilt']:,} | {counts['total']:,} | "
+                     f"{svg.percent(counts['rebuilt'], counts['total'])} | {objects:,} |")
+    return lines + ['', 'The `_r` reference builds contribute no targets, bytes or objects to these totals.', '']
+
+
 def overview(inventory, records, images, pages):
     counts = project.totals(inventory, records)
     samples = project.timeline(records)
@@ -35,6 +53,7 @@ def overview(inventory, records, images, pages):
         f"The remaining {counts['unmeasured']:,} executable bytes are unmeasured. "
         "The percentage is a lower bound. Each target counts separately, including shared code.",
         '',
+        *populations(inventory, records),
         '[![Verified rebuild and source coverage](docs/progress/progress.svg)](docs/progress/README.md)', '',
         unit_text, '',
         '[![Translation unit verdicts and unknown counts](docs/progress/progress_units.svg)](docs/progress/README.md#translation-units)', '',
@@ -51,6 +70,7 @@ def index(inventory, records, images):
     lines = ['# Reconstruction dashboards', '',
              f'**{len(inventory)} binaries** · {len(records)} with function measurements · '
              f'{len(images)} with linked-image comparisons · {size:,} executable section bytes', '',
+             *populations(inventory, records),
              'Select a binary to see its measurements, original identity and open checks. '
              'A dash means the comparison is unavailable. The project bar uses executable section bytes. Individual function percentages use unique function bytes.', '',
              '[Measurement rules and commands](../progress.md) · [Public counts](data.json) · [Project](../../README.md)']
@@ -61,9 +81,9 @@ def index(inventory, records, images):
               f"Unit counts are unknown for {counts['unknown']} binaries."]
     references = [row['reference'] for row in inventory.values() if 'reference' in row]
     if references:
-        lines += ['', f"The [editor builds](../../targets/editor-units.json) provide reference evidence for "
+        lines += ['', f"The [`_r` builds](../../targets/editor-units.json) provide reference evidence for "
                   f"{len(references)} retail binaries. Source identities remain unresolved for all "
-                  f"{sum(r['unresolved'] for r in references):,} editor objects. These builds add no retail units."]
+                  f"{sum(r['unresolved'] for r in references):,} reference objects."]
     for platform in dict.fromkeys(r['platform'] for r in inventory.values()):
         lines += ['', '## '+platform, '', '| Binary | File bytes | Executable bytes | Exact function bytes | Translation units | Raw image agreement |',
                   '| --- | ---: | ---: | ---: | ---: | ---: |']
@@ -122,6 +142,8 @@ def generate(inventory, records, images):
     for program, row in inventory.items():
         out = [f"# {row['label']} · {row['platform']}", '',
                '[All binaries](README.md) · [Measurement rules](../progress.md)', '']
+        if 'editor_path' in row:
+            out += [f"Editor target `{program}` · installer path `{row['editor_path']}`", '']
         if program in records:
             out.extend(measured(row, records[program], pages))
         else:

@@ -59,8 +59,9 @@ Three facts shape the plan:
 
 **Inputs (nothing else)**
 1. The retail programs: Linux ia-32 and amd-64, Windows 1.50.
-2. DICE's 2006 debug builds. Usable in full (names, source paths, assertion
-   texts), not only names.
+2. The editor installer supplies the editor programs and diagnostic builds.
+   The latter provide names, source paths and assertion texts. The suffix
+   alone establishes neither the optimization settings nor symbol availability.
 3. Public upstream source of the third-party libraries, at the exact versions.
 4. The present reconstruction, as an unverified hint (section 7).
 
@@ -381,8 +382,11 @@ Linux files show which callees stayed real calls, so the order is computed.
   in the same step.
 - **7. Windows.** The rest of `Bf2_w32ded.exe`, then `BF2.exe`, `RendDX9.dll`, the other DLLs. Client-only
   code has no Linux names; names come from the debug builds and from use.
-- **8. Whole programs.** `match program`; unit-exact everywhere, then program-exact where feasible; the amd-64 server as a further
-  check; the editor's scope decided then.
+- **8. Whole programs.** Use `match program` to measure complete units and then
+  whole images where feasible. The amd-64 server provides a further check.
+  The editor executable, its engine libraries and its plugins have their own
+  reconstruction targets. Prioritize sources shared with the game. Keep the
+  installer’s `_r` builds as supporting evidence outside progress totals.
 
 The playable macOS, Linux and 64-bit Windows clients are a later consumer of this tree through a separate
 platform layer. This plan makes no choice that blocks them and decides nothing about them.

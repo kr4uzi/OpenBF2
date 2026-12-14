@@ -4,7 +4,8 @@ import re
 import tomllib
 
 from . import editor_units
-from .config import ReconError
+from .config import ReconError, editor_target
+from .extract import read_lock
 from .inventory import name_key, read_reference
 
 
@@ -13,12 +14,15 @@ _PLATFORMS = {
     'linux_ia32': ('Linux IA-32', 'ELF', 32, 3),
     'linux_amd64': ('Linux AMD64', 'ELF', 64, 62),
     'windows': ('Windows IA-32', 'PE', 32, 332),
+    'editor': ('Windows IA-32 editor', 'PE', 32, 332),
 }
 
 
 def _identify(root, row, machine):
     """Use only the aggregate counts from a matching full ELF symbol table."""
     if row['format'] == 'PE':
+        if 'editor_path' in row:
+            return 'Editor coverage requires verified function boundaries and PE unit matching.'
         return 'Windows coverage requires verified retail function boundaries and PE unit matching.'
     if row['bits'] == 64:
         blocker = 'The function matcher does not support ELF64.'
@@ -96,6 +100,7 @@ def inventory(config):
         return root, name_key(settings.get('inventory', {}), root, entry['file'])
 
     editor = editor_units.read(config)
+    editor_lock = None
     by_file = {}
     for entry in reference:
         if key(entry) in by_file:
@@ -105,8 +110,10 @@ def inventory(config):
     for program, spec in settings.get('programs', {}).items():
         if 'step' not in spec:
             continue
+        valid_name = (editor_target(spec['file']) if spec['root'] == 'editor'
+                      else re.fullmatch(r'[\w][\w .-]*', spec['file']))
         if (not re.fullmatch(r'[a-zA-Z0-9][a-zA-Z0-9_.-]*', program)
-                or not re.fullmatch(r'[\w][\w .-]*', spec['file'])
+                or not valid_name
                 or spec['root'] not in _PLATFORMS
                 or type(spec['step']) is not int or spec['step'] < 1):
             raise ReconError('Invalid reconstruction program mapping')
@@ -116,6 +123,13 @@ def inventory(config):
         metadata, machine = _metadata(entry)
         row = dict(program=program, label=spec['file'], step=spec['step'], file_records=None, **metadata,
                    functions=None, unique_code_bytes=None, function_symbols_total=None)
+        if spec['root'] == 'editor':
+            if editor_lock is None:
+                editor_lock = read_lock(config.root/'targets/sources/editor.lock')
+            if editor_lock.get(spec['file']) != (row['size'], row['sha256']):
+                raise ReconError('Editor inventory differs from the checked extraction')
+            row['editor_path'] = spec['file']
+            row['label'] = spec['file'].rsplit('/', 1)[-1]
         if program in editor:
             pair = editor[program]
             row['reference'] = dict(paths=pair['editor']['paths'],

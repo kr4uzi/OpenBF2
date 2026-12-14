@@ -148,17 +148,36 @@ out of the export. Unknown groups and ambiguous destinations stop extraction.
 verify a full export separately, use `--all --write-lock` and `--all --check`.
 These use `targets/sources/editor.all.lock`.
 
-The [editor report](editor-units.md#reproduction) populates this cache on
-demand. Retail inventory, matching targets and progress totals stay separate.
+Step 7 registers 20 independent reconstruction targets from this cache.
+The host is `bf2-editor` (`BF2Editor.exe`). Eight root DLLs supply editor
+services, `BF2Editor/P4Wrapper.dll` exports the editor source-control wrapper,
+and all ten DLLs under `BF2Editor/Plugin/` export `LoadPlugin` and
+`UnloadPlugin`. Their
+[individual reports](progress/README.md#windows-ia-32-editor) list the program
+ids and extraction paths. Each needs its own comparison, even when code is
+shared with a retail binary.
+
+The 13 `_r` files are excluded from reconstruction counts, including
+`dice_py_r.dll`, which both `EditorEngine.dll` and `SinglePlayerEditor.dll`
+import. The
+[editor report](editor-units.md#reproduction) populates the cache on demand
+and pairs 11 of those files with retail programs. Bundled tools and support
+libraries outside the 20 registered paths stay outside the editor target set.
 Extraction uses the same run lock as reconstruction and never runs the installer.
 
 ## Original-file inventory
 
 Stage order is `identify → inventory → symbols → workitems → analyse`. Direct commands need
 no containers. Set original-folder paths only in `recon.local.toml`.
-Inventory visits the configured `linux_ia32`, `linux_amd64` and `windows` roots.
-Each root is a single program folder: scanning is always shallow, with no recursion
-option. Subdirectories, symbolic links and non-regular files are skipped. Files
+The `editor` root uses the configured extraction output. Inventory visits only
+its registered relative paths and checks each against `editor.lock` before
+applying the Windows PE compiler rule. A missing extraction folder leaves
+the checked editor rows intact and reports `editor` as unchecked. An incomplete
+or damaged extraction fails. Run `python3 -m recon extract editor` to restore
+it before identifying an editor program or running an all-program stage.
+
+Inventory scans the configured `linux_ia32`, `linux_amd64` and `windows` roots
+one folder deep. Subdirectories, symbolic links and non-regular files are skipped. Files
 ending in `.con`, `.dat`, `.txt` or `.profile`, and profile files named
 `profile`, `.profile`, `.bash_profile` or `.zprofile`, are excluded before opening;
 they are not program inputs. Other regular files are probed for ELF or MZ signatures regardless of name
@@ -234,8 +253,8 @@ This applies even when another source predicate, such as the linker version or
 fraction, does not match. `library_with_source_evidence` lists every such file in
 the command result and stage output; it fails the stage. Add a named rule with a
 reason after reviewing the evidence. The catch-all library rule remains in place.
-Every configured program must be present as `reconstruct` or `calibration`;
-reconstruction rows without configured programs are informational.
+Every configured program must be present as `reconstruct` or `calibration`.
+Reconstruction rows without configured programs fail the check.
 
 The existing `targets/inventory.csv` is the checked reference. Default inventory
 commands and the stage never rewrite it. Missing, extra or differing `reconstruct`
