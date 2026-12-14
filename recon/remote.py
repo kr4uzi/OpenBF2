@@ -1,4 +1,4 @@
-"""One-shot SSH transport for an existing checkout's pinned Linux kits."""
+"""SSH transport for an existing checkout's pinned Linux kits."""
 import gzip
 import hashlib
 import json
@@ -64,17 +64,22 @@ def regular(path):
     return info.st_size
 
 
-def pack(stream, message, files):
+def inventory(files, *, inputs):
     # Hash every file before transmission and check the same bytes on receipt.
     rows, total = [], 0
     for name, path in files.items():
         size = regular(path)
         total += size
-        if len(rows) >= 50000 or 'action' in message and total > 512*MIB:
+        if len(rows) >= 50000 or inputs and total > 512*MIB:
             raise ReconError('build_host: excessive file count or input bytes')
         if size > OUTPUTS.get(name, 256*MIB):
             raise ReconError('build_host: oversized file '+name)
         rows.append([name, size, file_hash(path)])
+    return rows
+
+
+def pack(stream, message, files):
+    rows = inventory(files, inputs='action' in message)
     with gzip.GzipFile(fileobj=stream, mode='wb', compresslevel=1) as archive:
         archive.write(json.dumps([message, rows]).encode()+b'\n')
         for path in files.values():
@@ -121,9 +126,49 @@ def unpack(stream, folder, *, reply=False):
     return message, files
 
 
+def host_identity(config, kit):
+    from recon.build import kit_identity
+    identity = kit_identity(config, kit)
+    expected = tomllib.loads((config.root/'toolchains'/kit/'expect.toml').read_text())
+    root = config.root/'cache/toolchains'/kit/'rootfs'
+    identity['compiler_sha256'] = file_hash(root_path(root, 'usr/bin/'+expected['compiler']))
+    return identity
+
+
+def execute(config, request, files, base, *, runner=None, identity=None):
+    """Produce only the allowed files from this request's fresh workspace."""
+    kit = request['kit']
+    actual = pins(config, kit)
+    if request['pins'] != actual:
+        raise ReconError('build_host: differing kit lock or expectations')
+    if request['action'] == 'identity':
+        return dict(identity=identity or host_identity(config, kit), pins=actual), {}
+    if request['action'] != 'run' or type(request['sources']) is not bool:
+        raise ReconError('build_host: invalid action')
+    mounts = []
+    sources = None
+    if request['sources']:
+        sources = base/'sources'
+        sources.mkdir(exist_ok=True)
+        mounts.append((sources, '/checkout'))
+    if 'original' in files:
+        mounts.append((base/'original', '/original/program'))
+    work = base/'work'
+    work.mkdir(exist_ok=True)
+    result = None
+    if runner is not None and 'original' not in files:
+        result = runner.run(kit, request['command'], work=work, sources=sources, pins=actual, identity=identity)
+    if result is None:
+        result = toolchains.run(config, kit, request['command'], work=str(work), capture=True,
+                                merged=request['sources'], readonly=True, checkout=False,
+                                readonly_sources=tuple(mounts))
+    response = dict(pins=actual, returncode=result.returncode,
+                    stdout=(result.stdout or '')[:MIB], stderr=(result.stderr or '')[:MIB])
+    return response, {name: work/name for name in OUTPUTS if (work/name).exists()}
+
+
 def serve(stream, output):
     """Invoked in the existing remote checkout. No checkout is mounted in the kit."""
-    from recon.build import kit_identity
     config = Config('.')
     if enabled(config):
         raise ReconError('build_host: nested remote execution is disabled')
@@ -132,34 +177,52 @@ def serve(stream, output):
     with tempfile.TemporaryDirectory(dir=parent, prefix='remote-') as temp:
         base = Path(temp)
         request, files = unpack(stream, base)
-        kit = request['kit']
-        actual = pins(config, kit)
-        if request['pins'] != actual:
+        pack(output, *execute(config, request, files, base))
+
+
+def ssh(host, code):
+    command = 'cd '+shlex.quote(host['root'])+' && '+shlex.join(['python3', '-B', '-c', code])
+    return ['ssh', '-T', '-o', 'BatchMode=yes', '-o', 'StrictHostKeyChecking=yes',
+            '-o', 'IdentitiesOnly=yes', '-o', 'ConnectTimeout=10', '-o', 'ForwardAgent=no',
+            '-o', 'ClearAllForwardings=yes', '-i', host['identity_file'], host['host'], command]
+
+
+def response(stream, expected, work, *, serial=None):
+    with tempfile.TemporaryDirectory(dir=work) as stage:
+        try:
+            value, returned = unpack(stream, Path(stage), reply=True)
+        except (OSError, EOFError, ValueError, TypeError) as error:
+            raise ReconError('build_host: invalid remote response') from error
+        if value.get('pins') != expected:
             raise ReconError('build_host: differing kit lock or expectations')
-        if request['action'] == 'identity':
-            identity = kit_identity(config, kit)
-            expected = tomllib.loads((config.root/'toolchains'/kit/'expect.toml').read_text())
-            root = config.root/'cache/toolchains'/kit/'rootfs'
-            identity['compiler_sha256'] = file_hash(root_path(root, 'usr/bin/'+expected['compiler']))
-            pack(output, dict(identity=identity, pins=actual), {})
-            return
-        mounts = []
-        if request['sources']:
-            (base/'sources').mkdir(exist_ok=True)
-            mounts.append((base/'sources', '/checkout'))
-        if 'original' in files:
-            mounts.append((base/'original', '/original/program'))
-        work = base/'work'
-        work.mkdir(exist_ok=True)
-        result = toolchains.run(config, kit, request['command'], work=str(work), capture=True,
-                                merged=request['sources'], readonly=True, checkout=False,
-                                readonly_sources=tuple(mounts))
-        response = dict(pins=actual, returncode=result.returncode,
-                        stdout=(result.stdout or '')[:MIB], stderr=(result.stderr or '')[:MIB])
-        pack(output, response, {name: work/name for name in OUTPUTS if (work/name).exists()})
+        if serial is not None:
+            if type(value.get('serial')) is not int or value['serial'] != serial:
+                raise ReconError('build_host: response sequence mismatch')
+            stats = value.get('stats')
+            if (not isinstance(stats, dict) or any(type(stats.get(k)) is not int or stats[k] not in (0, 1)
+                    for k in ('container_starts', 'warm_commands', 'identity_checks', 'identity_reuses'))):
+                raise ReconError('build_host: invalid SSH helper counters')
+            if 'identity' in value:
+                if returned or work is not None:
+                    raise ReconError('build_host: unexpected identity response')
+            elif (type(value.get('returncode')) is not int
+                  or any(not isinstance(value.get(k), str) for k in ('stdout', 'stderr'))):
+                raise ReconError('build_host: invalid compiler response')
+        if returned and work is None:
+            raise ReconError('build_host: unexpected remote outputs')
+        for name, path in returned.items():
+            path.replace(work/name)
+        return value
+
+
+def pool(config, workers):
+    """Enable scoped reuse across threads and build proxies, with zero for one-shot calls."""
+    from . import remote_pool
+    return remote_pool.pool(getattr(config, 'kit_config', config), workers)
 
 
 def exchange(config, kit, request, files, work=None):
+    config = getattr(config, 'kit_config', config)
     if not enabled(config):
         raise ReconError('build_host: no local configuration')
     host = config.local['build_host']
@@ -170,14 +233,12 @@ def exchange(config, kit, request, files, work=None):
         raise ReconError('build_host: private input refused')
     expected = pins(config, kit)
     request.update(kit=kit, pins=expected)
-    # No code installation. Only this transport module is passed to python -c.
-    # All compiler arguments, files and paths travel in the framed stdin stream.
-    command = 'cd '+shlex.quote(host['root'])+' && '+shlex.join(
-        ['python3', '-B', '-c', Path(__file__).read_text(encoding='utf-8')])
-    argv = ['ssh', '-T', '-o', 'BatchMode=yes', '-o', 'StrictHostKeyChecking=yes',
-            '-o', 'IdentitiesOnly=yes', '-o', 'ConnectTimeout=10', '-o', 'ForwardAgent=no',
-            '-o', 'ClearAllForwardings=yes', '-i', host['identity_file'], host['host'], command]
     timeout = config.data.get('container', {}).get('timeout', 600)+60
+    from recon import remote_pool
+    active = remote_pool.current(config)
+    if active is not None:
+        return active.exchange(request, files, work, timeout)
+    argv = ssh(host, Path(__file__).read_text(encoding='utf-8'))
     with tempfile.TemporaryFile() as source, tempfile.TemporaryFile() as output:
         pack(source, request, files)
         source.seek(0)
@@ -189,18 +250,7 @@ def exchange(config, kit, request, files, work=None):
             reason = process.stderr.decode('utf-8', 'replace').strip()[-1024:]
             raise ReconError(f'build_host: SSH exit {process.returncode}: '+reason)
         output.seek(0)
-        with tempfile.TemporaryDirectory(dir=work) as stage:
-            try:
-                response, returned = unpack(output, Path(stage), reply=True)
-            except (OSError, EOFError, ValueError, TypeError) as error:
-                raise ReconError('build_host: invalid remote response') from error
-            if response.get('pins') != expected:
-                raise ReconError('build_host: differing kit lock or expectations')
-            if returned and work is None:
-                raise ReconError('build_host: unexpected remote outputs')
-            for name, path in returned.items():
-                path.replace(work/name)
-            return response
+        return response(output, expected, work)
 
 
 def identity(config, kit):
@@ -241,6 +291,7 @@ def source_files(config, folder):
 
 
 def run(config, kit, command, *, work=None, sources=None, original=None):
+    config = getattr(config, 'kit_config', config)
     if not enabled(config):
         raise ReconError('build_host: no local configuration')
     files = {} if sources is None else source_files(config, Path(sources))
