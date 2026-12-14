@@ -89,8 +89,10 @@ compile_workers = 4
 
 `parallel_jobs` defaults to one and accepts one through three. The
 supervisor can dispatch one function from each of several isolated queues
-together when every tier uses [provider-managed HTTP keys](workers.md).
-Command routes and locally capped keys keep the job sequence serial.
+together when every tier uses [guarded HTTP keys](workers.md#direct-text-requests).
+Each key needs either provider-managed spending or a positive daily limit
+and bounded outputs. Jobs sharing a local cap reserve estimated costs
+before sending. Command routes keep the job sequence serial.
 The admission and total job limits still apply. An interrupted batch
 replays alone before fresh work. The supervisor waits for each group to
 finish before reranking, verifying production or publishing. A pause file

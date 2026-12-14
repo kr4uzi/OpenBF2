@@ -251,6 +251,7 @@ def send(config, name, fixed, text, *, opener=None, trial=False, receive=None, s
     settings = config.data['models'][name]
     w.resolved(config, name, config.root, trial=trial)
     parallel = slot is not None and hasattr(config, 'automatic_cancelled')
+    capped = slot is not None and slot.reserved_cost is not None
     if not parallel and w.scheduling(config)['pauses'].get(name, {}).get('until', 0) > time.time():
         raise ReconError('models.'+name+': paused')
     secret, secrets = credentials(config, settings)
@@ -268,13 +269,13 @@ def send(config, name, fixed, text, *, opener=None, trial=False, receive=None, s
     try:
         sender = opener if opener is not None else make_opener()
         for attempt in range(MAX_SENDS):
-            if parallel:
+            if parallel or capped:
                 # A peer may have lost a response, reached a provider limit
                 # or requested cancellation during preparation or backoff.
-                reason = budget_reason(config, name)
+                reason = budget_reason(config, name, slot=slot)
                 if not reason and w.scheduling(config)['pauses'].get(name, {}).get('until', 0) > time.time():
                     reason = 'models.'+name+': paused'
-                if config.automatic_cancelled.is_set():
+                if parallel and config.automatic_cancelled.is_set():
                     reason = 'worker interrupted'
                 if reason:
                     result.update(status='budget', sends=attempt, reason=reason)
@@ -317,7 +318,9 @@ def send(config, name, fixed, text, *, opener=None, trial=False, receive=None, s
                     result.update(error_class='http', reason=f'HTTP {status}: '+message)
                     if limited:
                         break
-                    transient = 500 <= status <= 599
+                    # A local cost hold admits one send. Never reuse it for
+                    # another charge after a server error of unknown cost.
+                    transient = not capped and 500 <= status <= 599
                     if not transient:
                         break
                 else:

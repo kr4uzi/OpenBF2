@@ -177,7 +177,7 @@ addresses and `localhost` allow HTTP for local tests. Certificates and hostnames
 are verified, redirects are refused, and environment proxy settings are not used.
 The HTTP sender accepts an injectable opener for offline tests. Each job
 sends its attempts in order. The [automatic supervisor](automatic.md)
-can overlap independent jobs when all selected routes use provider-managed
+can overlap independent jobs when all selected routes use guarded
 HTTP keys and `run.http_only` is enabled.
 
 Each entry names `key`, `model`, `time_limit` and local `price_input`, `price_output`
@@ -206,8 +206,9 @@ and authentication headers before recording answers, errors or usage.
 
 A limit response pauses the entry using the same exponential pause as commands.
 `Retry-After` seconds or HTTP dates can extend it up to 86400 seconds. An overload
-response from the second protocol also counts as a limit. Server failures allow
-at most three sends with waits of one then two seconds within `time_limit`.
+response from the second protocol also counts as a limit. A request with
+a local cost reservation permits a single send. Otherwise server failures
+allow at most three sends with waits of one then two seconds within `time_limit`.
 Protocol checks without a spending policy also allow those retries on network
 failures. Capped and provider-managed requests stop immediately on a lost
 response. Client errors and redirects are never retried. Records include HTTP
@@ -248,12 +249,20 @@ Before a request the engine replays usage for the UTC day, including paid
 answers pending comparison. For both policies, uncertain delivery or unknown
 cost blocks further requests for that key until the next UTC day. Reaching a
 local limit also returns `budget` and leaves work resumable the next day.
-**A final request can cross the limit.** The daily guard checks spending
-between requests. It cannot reserve an unknown charge in advance. Usage
-survives midnight.
+**The ledger uses configured prices and service-reported usage.** A final
+charge can cross the local limit. Usage survives midnight.
 
 Overlapping jobs reserve log capacity and record the request before
-sending. A pending provider-managed request can overlap another request
+sending. For capped keys the parallel supervisor also reserves an estimated
+cost under the accounting lock, including when a saved batch runs alone.
+It prices the full output allowance and counts one input token per
+JSON-escaped request byte plus 1,024 for message framing, using the higher
+of the input and cached rates. All models sharing the key share this limit.
+If today's charges plus outstanding reservations and the proposed request
+exceed the limit, the request waits for a later resume without consuming
+an attempt. The reported cost replaces the reservation on receipt.
+
+A pending request can overlap another request
 only while the same supervisor holds its matching in-memory reservation.
 An interrupted process loses that reservation. Uncertain delivery or a
 missing cost then blocks new requests as usual. A peer's rate limit

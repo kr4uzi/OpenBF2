@@ -129,16 +129,21 @@ def _windows(config, state):
 
 
 def _configure(view):
-    """Only independent, provider-managed HTTP workers can overlap paid requests."""
+    """Only guarded HTTP routes can overlap independent requests."""
     data = getattr(view, 'data', {})
     run = data.get('run', {})
     view.build_locks = {}
     view.parallel_jobs = 1
+    view.automatic_models = frozenset()
     if run.get('parallel_jobs', 1) > 1 and run.get('http_only'):
-        managed = data.get('spending', {}).get('provider_managed', ())
+        policy = data.get('spending', {})
+        managed = policy.get('provider_managed', ())
+        limits = policy.get('daily_limits', {})
         selected = {name for tier in data.get('tiers', {}).values() for name in tier['models']}
         routes = {name for name, m in data.get('models', {}).items()
-                  if m['kind'] == 'chat' and m.get('transport', 'http') == 'http' and m.get('key') in managed}
+                  if m['kind'] == 'chat' and m.get('transport', 'http') == 'http' and
+                  (m.get('key') in managed or
+                   limits.get(m.get('key'), 0) > 0 and m.get('max_output_tokens', 0) > 0)}
         if selected and selected <= routes:
             view.automatic_models = frozenset(selected)
             view.parallel_jobs = run['parallel_jobs']

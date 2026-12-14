@@ -102,7 +102,7 @@ class Supervisor(unittest.TestCase):
         self.assertEqual((report['passes'], report['dispatched']), (1, 1))
         self.assertEqual(report['reason'], 'function limit')
 
-    def test_only_fully_managed_http_routes_overlap(self):
+    def test_only_guarded_http_routes_overlap(self):
         managed = dict(kind='chat', key='direct')
         data = self.config.data = dict(run=dict(parallel_jobs=3, http_only=True),
             tiers=dict(small=dict(models=['a']), design=dict(models=['b'])),
@@ -110,6 +110,16 @@ class Supervisor(unittest.TestCase):
         supervisor._configure(self.config)
         self.assertEqual(self.config.parallel_jobs, 3)
         self.assertEqual(self.config.automatic_models, {'a', 'b'})
+        data['spending']['daily_limits'] = {'local': 200, 'disabled': 0}
+        data['models']['b'] = dict(managed, key='local', max_output_tokens=1024)
+        supervisor._configure(self.config)
+        self.assertEqual(self.config.parallel_jobs, 3)
+        self.assertEqual(self.config.automatic_models, {'a', 'b'})
+        for model in (dict(managed, key='local'), dict(managed, key='disabled', max_output_tokens=1024)):
+            data['models']['b'] = model
+            supervisor._configure(self.config)
+            self.assertEqual(self.config.parallel_jobs, 1)
+            self.assertFalse(self.config.automatic_models)
         for model in (dict(managed, key='capped'), dict(managed, transport='command'), dict(kind='command')):
             data['models']['b'] = model
             supervisor._configure(self.config)

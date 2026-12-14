@@ -162,7 +162,7 @@ def require_transport(config, name):
             model['kind'] != 'chat' or model.get('transport', 'http') != 'http'):
         raise ReconError(f'models.{name}: command workers forbidden by run.http_only')
     if hasattr(config, 'automatic_cancelled') and name not in config.automatic_models:
-        raise ReconError(f'models.{name}: parallel workers require a provider-managed HTTP route')
+        raise ReconError(f'models.{name}: parallel workers require an approved HTTP route')
 
 
 def resolved(config, name, job, *, trial=False):

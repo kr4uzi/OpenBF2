@@ -13,7 +13,8 @@ import uuid
 from .config import ReconError
 from .lifetime import CommandInterrupted
 from . import workers as w
-from .usage import accounting, reservation, tokens, record_usage, check_capacity, budget_reason, require_budget
+from .usage import (accounting, reservation, tokens, record_usage, check_capacity,
+                    budget_reason, request_bound, require_budget)
 from .packets import fenced
 
 RULES = ('Return C++98 or C89 function bodies. No inline assembler, pragmas, attributes, or compiler conditionals.\n'
@@ -21,7 +22,10 @@ RULES = ('Return C++98 or C89 function bodies. No inline assembler, pragmas, att
          'Header changes are requests, never edits. Only the engine comparison decides a match.\n'
          'Return only sections of this form, one per function:\n'
          '## LABEL\n```cpp\nfunction body including braces\n```\n'
-         'If blocked on a declaration, use a header fence instead of cpp and give the declaration and reason.\n'
+         'Submit your best compilable body using existing declarations, even if the match is uncertain. '
+         'The engine can compare a partial match and return differences. Keep the answer short.\n'
+         'Only if a missing declaration prevents a body, use a header fence instead of cpp and give '
+         'the specific declaration and reason. Never invent offsets or stub out the function.\n'
          'The opening fence follows the label line directly, with no blank line. End lines with LF.\n'
          'Use each requested id once. Do not claim a verdict.\n')
 TRIAL_RULE = 'The packets are placeholders for a protocol trial; return small dummy bodies.\n'
@@ -386,11 +390,6 @@ def _run_chat(config, tier, model, folder, compare, metadata, slot):
             # Network calls and comparisons run outside this section.
             with accounting:
                 record_usage(config, folder, metadata)
-                reason = budget_reason(config, model)
-                if reason:
-                    metadata.update(status='budget', reason=reason)
-                    w.save_job(folder, metadata)
-                    return dict(last, model=model, status='budget', reason=reason)
                 reserve = check_capacity(config, folder, metadata, model, open_functions)
                 try:
                     request = compose(config, folder, metadata, open_functions)
@@ -398,6 +397,16 @@ def _run_chat(config, tier, model, folder, compare, metadata, slot):
                     metadata.update(status='failed', reason=str(error))
                     w.save_job(folder, metadata)
                     return dict(last, model=model, status='failed', reason=str(error))
+                settings = config.data['models'][model]
+                hold = None
+                if (model in getattr(config, 'automatic_models', ())
+                        and settings.get('key') in config.data.get('spending', {}).get('daily_limits', {})):
+                    hold = request_bound(settings, request)
+                reason = budget_reason(config, model, reserve=hold or 0)
+                if reason:
+                    metadata.update(status='budget', reason=reason)
+                    w.save_job(folder, metadata)
+                    return dict(last, model=model, status='budget', reason=reason)
                 pending = dict(run=len(metadata['runs']), functions=open_functions,
                                receipt=uuid.uuid4().hex, answer_bytes=config.data['chat']['answer_bytes'],
                                numbers={f: 1+sum(k.split('/')[0] == f for k in metadata['results']) for f in open_functions})
@@ -411,7 +420,7 @@ def _run_chat(config, tier, model, folder, compare, metadata, slot):
                 metadata.pop('reason', None)
                 receipt = receipt_path(config, pending)
                 w.save_job(folder, metadata)
-                slot.start(pending, record, reserve)
+                slot.start(pending, record, reserve, hold)
 
             def receive(reply):
                 w.atomic_json(receipt, reply)

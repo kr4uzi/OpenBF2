@@ -33,11 +33,13 @@ class Request:
     def __init__(self, parallel):
         self.parallel = parallel
         self.reserved = 0
+        self.reserved_cost = None
         self.identity = None
         self.outcome = None
 
-    def start(self, pending, record, reserve):
+    def start(self, pending, record, reserve, reserved_cost=None):
         self.reserved = reserve
+        self.reserved_cost = reserved_cost
         self.identity = (pending['run'], pending['receipt'], record['started'], record.get('key_name'))
         self.outcome = None
 
@@ -73,8 +75,25 @@ def guarded(config, key):
     return key in policy.get('daily_limits', {}) or key in policy.get('provider_managed', ())
 
 
-@serialized
+def request_bound(settings, request):
+    """Conservative scheduling estimate in the same units as the daily ledger."""
+    # Reserve the full output allowance, including reasoning. Price each
+    # escaped request byte as an input token and allow for message framing.
+    inputs = len(json.dumps(request)) + 1024
+    price = max(settings['price_input'], settings['price_cached'])
+    estimate = (inputs*price + settings['max_output_tokens']*settings['price_output'])/1_000_000
+    if not math.isfinite(estimate) or estimate <= 0:
+        raise ReconError('worker spending: invalid request estimate')
+    return estimate
+
+
 def spending(config):
+    return _spending(config)[0]
+
+
+@serialized
+def _spending(config, sending=None):
+    live_hold = False
     result = {}
     policy = config.data.get('spending', {})
     today = day()
@@ -105,12 +124,19 @@ def spending(config):
                 slot = _active.get((config.root, identity))
                 pending = metadata.get('chat_pending', {})
                 key = run['key_name']
-                if (slot and slot.parallel and key in policy.get('provider_managed', ())
-                        and key not in policy.get('daily_limits', {})
+                capped = key in policy.get('daily_limits', {})
+                managed = key in policy.get('provider_managed', ())
+                if (slot and (slot.parallel or slot is sending)
+                        and (capped and slot.reserved_cost is not None or managed)
                         and run['status'] == 'running' and not run.get('delivery_uncertain')
                         and pending.get('run') == number and slot.identity == (
                             number, pending.get('receipt'), run['started'], key)):
                     if slot.outcome is None:
+                        if capped and day(run['started']) == today:
+                            value = result.setdefault(key, dict(cost=0, unknown_cost_requests=0))
+                            value['reserved_cost'] = math.fsum((value.get('reserved_cost', 0), slot.reserved_cost))
+                            if slot is sending:
+                                live_hold = True
                         continue
                     run = run | slot.outcome
                 recorded[identity_row] = dict(key_name=run['key_name'], day=day(run['started']),
@@ -127,7 +153,7 @@ def spending(config):
         result.setdefault(key, dict(cost=0, unknown_cost_requests=0))['limit'] = limit
     for key in policy.get('provider_managed', ()):
         result.setdefault(key, dict(cost=0, unknown_cost_requests=0))['provider_managed'] = True
-    return dict(day=today, keys=result)
+    return dict(day=today, keys=result), live_hold
 
 
 def require_budget(config, name):
@@ -151,7 +177,7 @@ def require_budget(config, name):
         raise ReconError(f'models.{name}: replace the zero price placeholders with account prices')
 
 
-def budget_reason(config, name):
+def budget_reason(config, name, *, reserve=0, slot=None):
     cancelled = getattr(config, 'automatic_cancelled', None)
     if cancelled is not None and cancelled.is_set():
         return 'worker interrupted'
@@ -159,11 +185,16 @@ def budget_reason(config, name):
     key = settings.get('key')
     if not guarded(config, key):
         return None
-    spent = spending(config)['keys'][key]
+    snapshot, live_hold = _spending(config, slot)
+    spent = snapshot['keys'][key]
+    if slot is not None and 'limit' in spent and (not live_hold or slot.identity[-1] != key):
+        return 'daily spending reservation expired or changed for key '+key
     if spent['unknown_cost_requests']:
         return 'daily spending unknown for key '+key+'; stopped cleanly; next day continues'
     if 'limit' in spent and spent['cost'] >= spent['limit']:
         return 'daily spending limit reached for key '+key+'; stopped cleanly; next day continues'
+    if 'limit' in spent and math.fsum((spent['cost'], spent.get('reserved_cost', 0), reserve)) > spent['limit']:
+        return 'daily spending limit cannot cover reserved requests for key '+key
     return None
 
 
