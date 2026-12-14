@@ -32,6 +32,45 @@ another method has a score. No scores gives `blocked`. Both exit with code 1.
 The diagnostic leaves the Linux queue, sources, compiler profiles, match
 ledgers and dashboard unchanged.
 
+An automatic supervisor pass with `--windows` uses the same checks. For a
+new set of source bytes, kit locks or commands it requests a build. A
+saved compilation failure replays like any other result. An inconsistent
+record blocks replay and cannot silently trigger a replacement build.
+
+## Measured coverage
+
+The seven shared sources compiled with 59 marked Linux methods. A fresh
+Windows build and an offline replay both reported `measured` with identical
+observations. All 37 unscored methods lack supported independent ranges.
+
+| Source | Marked | Scored | Different | All bytes agree |
+| --- | ---: | ---: | ---: | ---: |
+| MemStream.cpp | 21 | 19 | 10 | 9 |
+| ActionBuffer.cpp | 5 | 3 | 2 | 1 |
+| StreamUtil.cpp | 1 | 0 | 0 | 0 |
+| ClientInfo.cpp | 4 | 0 | 0 | 0 |
+| DemoAvailableInfo.cpp | 9 | 0 | 0 | 0 |
+| StatsMonitor.cpp | 2 | 0 | 0 | 0 |
+| MapInfo.cpp | 17 | 0 | 0 | 0 |
+| **Total** | **59** | **22** | **12** | **10** |
+
+The ten full agreements cover just 45 bytes. All remain unverified.
+Across the 22 scored methods, the original ranges cover 816 bytes and
+the object functions cover 788 bytes. Eleven relocation fields remain
+unresolved.
+
+The Windows vector iterator lacks the `base()` extension. Using the
+address of the first serialized byte in `MapInfo::getNetBuffer` preserves
+the complete Linux object and all 17 marked method matches. The constructor
+marks the buffer dirty. Only the writer clears the flag after serialization.
+
+Calling conventions still limit range discovery. The sole call
+in the proposed Windows `MemStream::seek` leads
+to a callee that pops eight argument bytes. The Linux method calls
+`calcSeek`, whose shared declaration uses caller cleanup under these
+Windows settings. The caller relationship alone cannot establish a
+compatible Windows identity.
+
 ## Scope and evidence
 
 The runner accepts 1–16 source files with distinct object basenames,

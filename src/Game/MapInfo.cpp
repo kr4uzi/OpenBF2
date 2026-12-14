@@ -69,7 +69,7 @@ const void* MapInfo::getNetBuffer()
 /* recon:slot_33_61642 */ {
     if (m_netBufferDirty)
         updateNetBuffer();
-    return m_netBuffer.begin().base();
+    return &m_netBuffer[0];
 } /* end:slot_33_61642 */
 
 int MapInfo::getNetBufferSize()
