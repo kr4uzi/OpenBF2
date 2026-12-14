@@ -9,7 +9,7 @@ from types import SimpleNamespace
 
 from match import ELF, Unusable
 from match.unit import run_unit
-from . import (assessment, auto, auto_completion, auto_discover, auto_extend, auto_headers,
+from . import (assessment, auto_build, auto, auto_completion, auto_discover, auto_extend, auto_headers,
                auto_plan, auto_publish, auto_reconcile, auto_slots, auto_storage, build, calibration, comparison, headers,
                stream_stage, stream_units, type_check)
 from .config import ReconError
@@ -164,7 +164,7 @@ def compile_tree(config, work, files, desc, profile, keys):
         atomic_bytes(build.tree_path(tree, name), data)
     atomic_json(work/'build.json', desc)
     isolated = SimpleNamespace(root=tree, original=config.original, kit_config=config)
-    manifest = build.build(isolated, PROGRAM, units=sorted(keys), description=work/'build.json',
+    manifest = auto_build.compile_units(isolated, PROGRAM, units=sorted(keys), description=work/'build.json',
                            manifest=work/'manifest.json', cache=work/'objects')
     rows = {r['unit']: r for r in manifest['units']}
     require(len(rows) == len(manifest['units']) and rows.keys() == set(keys)

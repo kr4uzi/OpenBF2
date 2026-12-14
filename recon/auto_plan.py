@@ -11,7 +11,7 @@ from types import SimpleNamespace
 from match import ELF
 from match.layout import derive
 from match.unit import run_unit
-from . import (assessment, auto_slots, build, calibration, comparison, disasm, profiles,
+from . import (assessment, auto_build, auto_slots, build, calibration, comparison, disasm, profiles,
                stream_stage, stream_tree, stream_units)
 from .config import ReconError
 from .util import atomic_bytes, atomic_json, digest
@@ -187,7 +187,7 @@ def measure(config, plan, image, tree, selected, *, assisted=False, replacements
             raise ReconError('source changed during queue snapshot')
         atomic_json(work/'build.json', desc)
         isolated = SimpleNamespace(root=work/'tree', original=config.original, kit_config=config)
-        manifest = build.build(isolated, PROGRAM, units=list(owners), description=work/'build.json',
+        manifest = auto_build.compile_units(isolated, PROGRAM, units=list(owners), description=work/'build.json',
                                manifest=work/'manifest.json', cache=config.root/'cache/comparison'/PROGRAM/'objects')
     if (manifest['program_sha256'] != profile['program_sha256'] or build.judge_hash() != profile['judge_sha256']
             or len(manifest['units']) != len(owners) or {r['unit'] for r in manifest['units']} != owners):

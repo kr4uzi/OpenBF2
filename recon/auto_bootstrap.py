@@ -10,7 +10,7 @@ from types import SimpleNamespace
 
 from match import ELF
 from match.unit import run_unit
-from . import (assessment, auto, auto_plan, auto_publish, auto_slots, build, calibration,
+from . import (assessment, auto_build, auto, auto_plan, auto_publish, auto_slots, build, calibration,
                comparison, headers, journal, stream_stage, stream_tree, stream_units, type_check)
 from .config import ReconError
 from .util import atomic_bytes, digest, dumps
@@ -97,7 +97,7 @@ def _replay(config, work, profile, experiment, proposal, description):
         expected[key] = saved[symbol]['object_sha256']
     _require(len({g.profile['fingerprint'] for g in guards.values()}) == 1, 'inconsistent profile selections')
     isolated = SimpleNamespace(root=tree, original=config.original, kit_config=config)
-    manifest = build.build(isolated, auto_plan.PROGRAM, units=list(desc['units']), description=tree/description,
+    manifest = auto_build.compile_units(isolated, auto_plan.PROGRAM, units=list(desc['units']), description=tree/description,
                            manifest=work/'manifest.json', cache=work/'objects')
     builds = stream_stage.verify(manifest, choice, expected, _hashes(files))
     population = stream_units.population(owner.original)

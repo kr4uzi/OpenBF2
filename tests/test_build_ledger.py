@@ -8,6 +8,7 @@ import os
 import struct
 from pathlib import Path
 import tempfile
+import threading
 from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
@@ -18,7 +19,7 @@ from match.contributions import gap_symbol, linker_padding
 from match.linker import linker_sections
 from match.ownership import check_boundaries
 from match.unit import compare_unit
-from recon import build, buildcheck
+from recon import auto_build, build, buildcheck
 from recon.config import ReconError
 from recon.util import atomic_json
 from match_fixtures import Writer
@@ -230,6 +231,29 @@ class BuildLedgerTests(unittest.TestCase):
 
     def measure(self, manifest):
         return judge.measure(self.p, manifest['units'])
+
+    def test_parallel_units_share_one_identity_and_keep_manifest_order(self):
+        config = SimpleNamespace(root=self.root, original=self.config.original, kit_config=self.config)
+        self.config.compile_workers = 4
+        self.config.build_locks = {}
+        scans = threading.Barrier(2, timeout=5)
+
+        def compiler(c, kit, command, work):
+            if '-E' in command:
+                scans.wait()
+            return self.fake_compile(c, kit, command, work)
+
+        atomic_json(self.description, self.desc)
+        with patch.object(build, 'compile_step', compiler), patch.object(
+                build, 'kit_identity', return_value=self.identity) as identity:
+            for status in ('built', 'cached'):
+                rows = auto_build.compile_units(config, 'mini', units=list(self.desc['units']),
+                    description=self.description, manifest=self.root/'manifest.json', cache=self.root/'objects')['units']
+                self.assertEqual([r['unit'] for r in rows], list(self.desc['units']))
+                self.assertEqual([r['status'] for r in rows], [status]*2)
+                identity.assert_called_once()
+                identity.reset_mock()
+        self.assertEqual(len(self.calls), 6)
 
     def test_refresh_preserves_manual_values_and_repeated_names(self):
         p, _, _ = images(repeated=True)
