@@ -66,13 +66,44 @@ compiler study before dispatch.
 
 The supervisor records each function reservation before the worker starts
 in `state/auto-supervisor.json`. Repeat the same command after interruption
-or a pause to recover the existing reservations. Changing the options or
-starting again after a terminal result starts a fresh allowance. Prior
-queue outcomes, attempts and publication receipts remain in effect.
+or a pause to recover the existing reservations. Add `--resume` to require
+recovery of the same run, including after resolving a blocked pass. It
+refuses changed command options, missing checkpoints and finished or idle
+runs. Without this guard, changing the options or starting again after a
+terminal result starts a fresh allowance. Prior queue outcomes, attempts
+and publication receipts remain in effect.
 `auto status` includes the latest pass summary. An SSH timeout or transport
 exit 255 gets one retry per pass by default. Use `--retries 0` to stop on
 the first transport failure. Model delivery and attempt recovery remain
 under the worker protocol.
+
+To overlap independent work, set the following keys in the existing
+`[run]` table of the ignored local configuration.
+
+```toml
+[run]
+http_only = true
+parallel_jobs = 3
+compile_workers = 4
+```
+
+`parallel_jobs` defaults to one and accepts one through three. The
+supervisor can dispatch one function from each of several isolated queues
+together when every tier uses [provider-managed HTTP keys](workers.md).
+Command routes and locally capped keys keep the job sequence serial.
+The admission and total job limits still apply. An interrupted batch
+replays alone before fresh work. The supervisor waits for each group to
+finish before reranking, verifying production or publishing. A pause file
+prevents new work and allows the current jobs to checkpoint.
+
+`compile_workers` defaults to zero. Values from one through four enable
+[SSH reuse](remote.md) on the configured build host. Independent jobs
+share that bound. The supervisor can also split a private multi-unit
+build across the connections. It uses the same calibrated builder for
+each group and checks the program, description and full unit list before
+joining the manifests. Source and dependency scans still run on cache hits.
+These two concurrency settings can change between invocations of the
+same interrupted run without resetting its reservations.
 
 Newly measured or rejected files, queue checkpoints, production changes
 and cached failed owner comparisons allow another pass. Repeated reports

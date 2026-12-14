@@ -2,6 +2,7 @@
 from hashlib import sha256
 from pathlib import Path
 import tempfile
+import threading
 from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
@@ -61,6 +62,78 @@ class Schedule(unittest.TestCase):
             saved['batch'] = dict(phase='batch-2', symbols=batch)
         atomic_json(root/'run.json', saved)
         return schedule.Queue(view, plan, saved, self.policy)
+
+    def test_distinct_queues_overlap_and_checkpoints_remain_independent(self):
+        self.config.parallel_jobs = 3
+        a = self.queue([('3:1', {}, [('3:11', 1), ('3:12', 2)])])
+        b = self.queue([('3:2', {}, [('3:13', 3)])], pool=True)
+        c = self.queue([('3:3', {}, [('3:14', 4)])], pool=True)
+        both = threading.Barrier(2, timeout=5)
+
+        def overlap(view, *args):
+            both.wait()
+            return self.worker(view, *args)
+
+        self.job.side_effect = overlap
+        self.assertEqual(schedule.dispatch([c, a, b], None, 2), (2, None))
+        self.assertCountEqual(self.calls, ['3:11', '3:13'])
+        self.assertEqual([q.dispatched for q in (a, b, c)], [1, 1, 0])
+        for q in (a, b):
+            self.assertEqual(q.state['checked'], ['baseline', 'batch-2'])
+            self.assertEqual(auto.read(q.root/'run.json'), q.state)
+            self.assertFalse(hasattr(q.view, 'automatic_cancelled'))
+        self.assertNotIn('batch', c.state)
+        self.job.side_effect = self.worker
+        self.assertEqual(schedule.dispatch([c, a, b], None, 1), (1, None))
+        self.assertEqual(self.calls[-1], '3:12')
+
+    def test_error_drains_peer_then_recovers_incomplete_jobs_serially(self):
+        self.config.parallel_jobs = 2
+        a = self.queue([('3:1', {}, [('3:11', 1)])])
+        b = self.queue([('3:2', {}, [('3:12', 2)])], pool=True)
+        both = threading.Barrier(2, timeout=5)
+
+        def interrupted(view, plan, state, item, before):
+            both.wait()
+            if item['symbol'] == '3:11':
+                raise ReconError('connection lost')
+            self.assertTrue(view.automatic_cancelled.wait(5))
+            return dict(status='budget', symbol=item['symbol'], reason='worker interrupted', runs=[])
+
+        self.job.side_effect = interrupted
+        with self.assertRaisesRegex(ReconError, 'connection lost'):
+            schedule.dispatch([a, b], None, 2)
+        self.assertIn('active', auto.read(a.root/'run.json'))
+        self.assertIn('paused', auto.read(b.root/'run.json'))
+        for q in (a, b):
+            q.refresh()
+        self.job.side_effect = self.worker
+        self.assertEqual(schedule.dispatch([a, b], None, 2), (2, None))
+        self.assertEqual(self.calls, ['3:11', '3:12'])
+        for call in self.job.call_args_list[-2:]:
+            self.assertFalse(hasattr(call.args[0], 'automatic_cancelled'))
+
+    def test_parallel_refuses_overlap_or_paused_peer_before_debit(self):
+        self.config.parallel_jobs = 2
+        a = self.queue([('3:1', {}, [('3:11', 1)])])
+        b = self.queue([('3:2', {}, [('3:12', 2)])], pool=True)
+        with self.assertRaisesRegex(ReconError, 'overlapping'):
+            schedule.dispatch([a, a], None, 2)
+        (b.root/'pause').touch()
+        self.assertEqual(schedule.dispatch([a, b], None, 2), (0, 'pause file'))
+        self.job.assert_not_called()
+        self.assertNotIn('batch', a.state)
+
+    def test_recovered_last_debit_replays_and_leaves_no_spurious_batch(self):
+        self.config.parallel_jobs = 3
+        self.config.automatic_remaining = lambda: 0
+        a = self.queue([('3:1', {}, [('3:11', 1)])])
+        b = self.queue([('3:2', {}, [('3:12', 2)])], pool=True,
+                       batch=['3:12'], active=dict(symbol='3:12'))
+        self.assertEqual(schedule.dispatch([a, b], None, 3), (1, None))
+        self.assertEqual(self.calls, ['3:12'])
+        self.assertNotIn('batch', a.state)
+        self.assertEqual(b.state['checked'], ['baseline', 'batch-2'])
 
     def test_equal_cost_considers_consumers_across_queues(self):
         a = self.queue([('3:1', {'src/V.h': b'v'}, [('3:11', 80)]),
@@ -145,6 +218,7 @@ class Schedule(unittest.TestCase):
         self.assertEqual(order, ['3:2'])
 
     def test_interrupted_work_precedes_new_work_and_budget_stops_both(self):
+        self.config.parallel_jobs = 3
         self.policy.covered = {'3:11': '3:1'}
         a = self.queue([('3:1', {'src/A.h': b'a'}, [('3:11', 24)])], pool=True,
                        batch=['3:11'], active=dict(symbol='3:11'))

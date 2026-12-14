@@ -1,6 +1,7 @@
 """Run checkpointed automatic passes under the existing coordinator lock."""
 from copy import copy
 import re
+import threading
 import time
 
 from . import auto, auto_advance, auto_dashboard, auto_discover, build, journal
@@ -34,7 +35,7 @@ def _read(path):
 
 
 def summary(state):
-    return {k: v for k, v in state.items() if k not in ('before', 'claims', 'version')}
+    return {k: v for k, v in state.items() if k not in ('before', 'claims', 'version', 'pass_start')}
 
 
 def status(config):
@@ -126,34 +127,80 @@ def _windows(config, state):
             state['probes'] = dict(status='blocked', reason=str(error))
 
 
-def run(config, units=1, limit=0, *, passes=None, retries=1, publish=False, windows=False):
+def _configure(view):
+    """Only independent, provider-managed HTTP workers can overlap paid requests."""
+    data = getattr(view, 'data', {})
+    run = data.get('run', {})
+    view.build_locks = {}
+    view.parallel_jobs = 1
+    if run.get('parallel_jobs', 1) > 1 and run.get('http_only'):
+        managed = data.get('spending', {}).get('provider_managed', ())
+        selected = {name for tier in data.get('tiers', {}).values() for name in tier['models']}
+        routes = {name for name, m in data.get('models', {}).items()
+                  if m['kind'] == 'chat' and m.get('transport', 'http') == 'http' and m.get('key') in managed}
+        if selected and selected <= routes:
+            view.automatic_models = frozenset(selected)
+            view.parallel_jobs = run['parallel_jobs']
+    return run.get('compile_workers', 0)
+
+
+def run(config, units=1, limit=0, *, passes=None, retries=1, publish=False, windows=False, resume=False):
     """A positive job limit is shared across all passes, including crash recovery."""
     if (type(units) is not int or units < 1 or type(limit) is not int or limit < 0
             or passes is not None and (type(passes) is not int or passes < 1)
             or type(retries) is not int or retries < 0):
         raise ReconError('invalid supervisor bounds')
-    path = _path(config)
+    from . import remote
+    view = copy(config)
+    size = _configure(view)
+    with remote.pool(view, size) as channels:
+        if channels is not None:
+            view.compile_workers = size
+        return _supervise(view, units, limit, passes, retries, publish, windows, resume)
+
+
+def _supervise(view, units, limit, passes, retries, publish, windows, resume):
     options = dict(units=units, limit=limit, passes=passes, retries=retries, publish=publish, windows=windows)
+    path = _path(view)
     state = _read(path)
-    if state.get('status') in ('running', 'paused') and state['options'] == options:
+    if resume and (state.get('status') not in ('running', 'paused', 'blocked')
+                   or state.get('options') != options or len(state['claims']) != state['dispatched']
+                   or not 0 <= state['dispatched'] <= limit):
+        raise ReconError('no matching unfinished supervisor to resume')
+    if resume or state.get('status') in ('running', 'paused') and state['options'] == options:
+        if state['status'] == 'blocked':
+            # A blocked production pass already consumed its function work.
+            # Older checkpoints kept that count only in the last report.
+            last = state.get('last', {})
+            if 'before' in state and last.get('production') == 'blocked':
+                used = min(last['dispatched'], state['allowance'], state['dispatched'])
+                state.setdefault('pass_start', state['dispatched']-used)
+            state.pop('reason', None)
         state.pop('stopped', None)
         state['status'] = 'running'
     else:
         state = dict(version=1, options=options, status='running', passes=0, dispatched=0,
                      claims={}, retries=0, published=[])
-    view = copy(config)
+    claims_lock = threading.Lock()
+
+    def remaining():
+        # A restarted pass can contain already completed peers as well as
+        # interrupted claims. Only fresh batches need unused reservations.
+        with claims_lock:
+            return min(limit, state['pass_start']+state['allowance'])-state['dispatched']
 
     def reserve(plan, symbol, retry=None):
         # Write ahead of the worker. One resumed function may reuse its own
         # debit even if the coordinator died before the next queue checkpoint.
         key = digest([retry or digest(plan), symbol])
-        if key not in state['claims']:
-            if state['dispatched'] >= limit:
-                return False
-            state['claims'][key] = symbol
-            state['dispatched'] += 1
-            _save(path, state)
-        return True
+        with claims_lock:
+            if key not in state['claims']:
+                if state['dispatched'] >= limit:
+                    return False
+                state['claims'][key] = symbol
+                state['dispatched'] += 1
+                _save(path, state)
+            return True
 
     def stop(status, reason):
         state['status'] = status
@@ -162,6 +209,7 @@ def run(config, units=1, limit=0, *, passes=None, retries=1, publish=False, wind
         return summary(state)
 
     view.reserve_automatic_job = reserve
+    view.automatic_remaining = remaining
     while True:
         if auto_advance._paused(view):
             return stop('paused', 'pause file')
@@ -173,6 +221,8 @@ def run(config, units=1, limit=0, *, passes=None, retries=1, publish=False, wind
             state['before'] = frontier(view)
             state['allowance'] = min(3, limit-state['dispatched'])
             state['attempt'] = 0
+        # An older checkpoint lacks a per-pass count. Its total still binds.
+        state.setdefault('pass_start', state['dispatched'])
         _save(path, state)
         log('Automatic pass', state['passes']+1, 'jobs reserved', state['dispatched'], flush=True)
 
@@ -215,7 +265,10 @@ def run(config, units=1, limit=0, *, passes=None, retries=1, publish=False, wind
         changed = state.pop('before') != frontier(view)
         state.pop('attempt')
         state.pop('allowance')
+        state.pop('pass_start')
         _save(path, state)
+        if limit and state['dispatched'] >= limit:
+            return stop('complete', 'function limit')
         if not changed:
             return stop('blocked' if result.get('status') == 'blocked' else 'idle',
                         row['reason'] or 'no progress')

@@ -20,6 +20,12 @@
 # identity_file = "/absolute/path/to/ssh-identity"
 # root = "/absolute/path/to/checkout"
 
+# Optional automatic supervisor concurrency. See docs/automatic.md.
+# [run]
+# compile_workers = 4
+# http_only = true
+# parallel_jobs = 3
+
 [models.chat-direct-low]
 kind = "chat"
 transport = "http"

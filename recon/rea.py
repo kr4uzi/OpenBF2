@@ -4,11 +4,15 @@ import os
 import re
 import signal
 import subprocess
+import threading
 
 from . import build, packets
 from .config import ReconError, positive_seconds
 from .output import status as log
 from .util import atomic_json, file_hash
+
+
+_analysis_lock = threading.Lock()
 
 
 def path(config, sha, symbol):
@@ -109,7 +113,9 @@ def expert(config, profile, item):
     if settings and settings.get('on_demand', True) and not path(config, sha, item['symbol']).exists():
         log('Collecting decompiler evidence for', item['symbol'], flush=True)
         try:
-            collect(config, profile, item)
+            # Concurrent function jobs share one writable per-image checkpoint.
+            with _analysis_lock:
+                collect(config, profile, item)
         except (OSError, subprocess.TimeoutExpired, ReconError, ValueError, TypeError, KeyError) as error:
             log('Optional decompiler evidence unavailable for', item['symbol'], str(error)[:500], flush=True)
             return ''

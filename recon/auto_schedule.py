@@ -1,6 +1,9 @@
 """Choose work from frozen queues. Scheduling hints never change comparison evidence."""
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
+from copy import copy
 from dataclasses import dataclass
+import threading
 
 from . import (auto, auto_blockers, auto_evidence, auto_plan, auto_published, auto_reconcile, build,
                comparison, disasm)
@@ -195,43 +198,105 @@ class Queue:
         return self.interrupted or bool(self.replay or self.ready)
 
 
+def _select(available, remaining, resume_only):
+    """A saved batch or interruption always takes precedence, by itself."""
+    first = available[0]
+    width = getattr(first.view, 'parallel_jobs', 1)
+    if first.interrupted or first.replay or resume_only or width <= 1:
+        return [first]
+    selected = available[:min(width, remaining) if remaining is not None else width]
+    roots, owners, symbols = set(), set(), set()
+    for q in selected:
+        # Never race two writers for a queue, compilation unit or function.
+        if q.root in roots or owners.intersection(q.plan['units']) or symbols.intersection(q.rows):
+            raise ReconError('overlapping automatic queues')
+        roots.add(q.root)
+        owners.update(q.plan['units'])
+        symbols.update(q.rows)
+    return selected
+
+
+def _process(work, image, cancelled=None):
+    q, rows, group, limit = work
+    view = q.view
+    if cancelled is not None:
+        view = copy(view)
+        view.automatic_cancelled = cancelled
+    before = len(q.state['finished'])+len(q.state.get('retried', {}))
+    try:
+        result = auto.process(view, q.plan, image, rows, q.state, [group], limit,
+                              deferred=q.deferred, retries=q.retries)
+    except BaseException:
+        if cancelled is not None:
+            cancelled.set()
+        raise
+    completed = len(q.state['finished'])+len(q.state.get('retried', {}))-before
+    q.dispatched += completed
+    return completed, result.get('stopped')
+
+
+def _run_batch(batch, image):
+    if len(batch) == 1:
+        return [_process(batch[0], image)]
+    cancelled = threading.Event()
+    with ThreadPoolExecutor(max_workers=len(batch)) as pool:
+        try:
+            futures = [pool.submit(_process, work, image, cancelled) for work in batch]
+            return [future.result() for future in futures]
+        except BaseException:
+            # Signal handlers run on the coordinator thread. Let workers save
+            # received answers and drain before releasing the coordinator lock.
+            cancelled.set()
+            raise
+
+
 def dispatch(queues, image, limit, *, resume_only=False):
-    """Select a single batch at a time under one shared job bound."""
+    """One writer per isolated queue. Ranking and production stay on the coordinator."""
     from . import auto_extend
     count = 0
     while limit is None or count < limit:
-        available = [q for q in queues if q.eligible()]
+        available = sorted((q for q in queues if q.eligible()), key=Queue.priority)
         if not available:
             break
-        queue = min(available, key=Queue.priority)
-        if auto.paused(queue.view):
+        remaining = None if limit is None else limit-count
+        capacity = getattr(available[0].view, 'automatic_remaining', None)
+        if capacity and not (available[0].interrupted or available[0].replay):
+            unused = capacity()
+            if unused <= 0:
+                break
+            remaining = unused if remaining is None else min(remaining, unused)
+        selected = _select(available, remaining, resume_only)
+        if any(auto.paused(q.view) for q in selected):
             return count, 'pause file'
-        # Load and recover only the chosen queue, keeping saved batches intact.
-        rows, queue.state = auto.initialize(queue.view, queue.plan)
-        queue.refresh()
-        if queue.interrupted and not queue.replay:
-            raise ReconError('interrupted job without a saved batch')
-        if resume_only and not queue.replay:
-            return count, None
-        if not queue.eligible():
+        batch = []
+        for q in selected:
+            rows, q.state = auto.initialize(q.view, q.plan)
+            q.refresh()
+            if q.interrupted and not q.replay:
+                raise ReconError('interrupted job without a saved batch')
+            if resume_only and not q.replay:
+                return count, None
+            if not q.eligible():
+                continue
+            if len(selected) > 1 and (q.replay or q.interrupted):
+                raise ReconError('queue changed during automatic selection')
+            bound = 1 if len(selected) > 1 else remaining
+            size = len(q.ready) if bound is None else bound
+            if not q.replay and size > 1:
+                others = [other for other in available if other is not q and other.ready]
+                if others:
+                    threshold = min(rank(other.ready[0]) for other in others)
+                    size = min(size, sum(rank(i) < threshold for i in q.ready))
+            groups = auto_extend.batches(q.root, q.plan, q.base, q.state,
+                                         size=max(1, min(3, size)), ready=q.ready)
+            batch.append((q, rows, next(groups), bound))
+        if not batch:
             continue
-        size = len(queue.ready) if limit is None else limit-count
-        if not queue.replay:
-            others = [q for q in available if q is not queue and q.ready]
-            if others:
-                threshold = min(rank(q.ready[0]) for q in others)
-                size = min(size, sum(rank(i) < threshold for i in queue.ready))
-        groups = auto_extend.batches(queue.root, queue.plan, queue.base, queue.state,
-                                     size=max(1, min(3, size)), ready=queue.ready)
-        group = next(groups)
-        before = len(queue.state['finished'])+len(queue.state.get('retried', {}))
-        result = auto.process(queue.view, queue.plan, image, rows, queue.state, [group],
-                              None if limit is None else limit-count, deferred=queue.deferred,
-                              retries=queue.retries)
-        completed = len(queue.state['finished'])+len(queue.state.get('retried', {}))-before
-        queue.dispatched += completed
-        count += completed
-        if 'stopped' in result or resume_only:
-            return count, result.get('stopped')
-        queue.refresh()
+        results = _run_batch(batch, image)
+        count += sum(n for n, _ in results)
+        stopped = next((why for _, why in results if why), None)
+        if stopped or resume_only:
+            return count, stopped
+        for q, *_ in batch:
+            q.refresh()
     return count, None

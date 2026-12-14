@@ -1,4 +1,5 @@
 """Exercise durable pass bounds, production guard failures and restart accounting."""
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import tempfile
 from types import SimpleNamespace
@@ -89,6 +90,90 @@ class Supervisor(unittest.TestCase):
         self.assertEqual((report['passes'], report['dispatched']), (1, 1))
         self.assertEqual(report['reason'], 'function limit')
 
+    def test_only_fully_managed_http_routes_overlap(self):
+        managed = dict(kind='chat', key='direct')
+        data = self.config.data = dict(run=dict(parallel_jobs=3, http_only=True),
+            tiers=dict(small=dict(models=['a']), design=dict(models=['b'])),
+            models=dict(a=managed, b=managed), spending=dict(provider_managed=['direct']))
+        supervisor._configure(self.config)
+        self.assertEqual(self.config.parallel_jobs, 3)
+        self.assertEqual(self.config.automatic_models, {'a', 'b'})
+        for model in (dict(managed, key='capped'), dict(managed, transport='command'), dict(kind='command')):
+            data['models']['b'] = model
+            supervisor._configure(self.config)
+            self.assertEqual(self.config.parallel_jobs, 1)
+        data['models']['b'] = managed
+        data['run']['http_only'] = False
+        supervisor._configure(self.config)
+        self.assertEqual(self.config.parallel_jobs, 1)
+
+    def test_concurrent_debits_durable_and_shared_after_interruption(self):
+        def wave(view, *args, **kwargs):
+            self.assertEqual(view.automatic_remaining(), 3)
+            with ThreadPoolExecutor(4) as pool:
+                results = list(pool.map(lambda i: view.reserve_automatic_job({}, str(i)), range(12)))
+            self.assertEqual(sum(results), 3)
+            self.assertEqual(view.automatic_remaining(), 0)
+            raise CommandInterrupted()
+
+        self.step.side_effect = wave
+        with self.assertRaises(CommandInterrupted):
+            supervisor.run(self.config, limit=3)
+        saved = supervisor._read(self.path)
+        self.assertEqual(len(saved['claims']), 3)
+
+        def recover(view, *args, **kwargs):
+            for symbol in saved['claims'].values():
+                self.assertTrue(view.reserve_automatic_job({}, symbol))
+            self.assertEqual(view.automatic_remaining(), 0)
+            self.assertFalse(view.reserve_automatic_job({}, 'another'))
+            return measured(production=dict(status='published', accepted=['3:1']))
+
+        self.step.side_effect = recover
+        result = supervisor.run(self.config, limit=3, publish=False)
+        self.assertEqual((result['dispatched'], result['passes'], result['reason']), (3, 1, 'function limit'))
+        self.assertEqual(saved['claims'], supervisor._read(self.path)['claims'])
+
+    def test_supervisor_pool_scoped_to_command(self):
+        from recon import remote
+        self.config.data = dict(run=dict(compile_workers=4))
+        self.step.return_value = measured()
+        with patch.object(remote, 'pool') as pool:
+            supervisor.run(self.config)
+            view = self.step.call_args.args[0]
+            pool.assert_called_once_with(view, 4)
+            self.assertEqual(view.compile_workers, 4)
+            pool.return_value.__exit__.assert_called_once()
+            self.assertFalse(hasattr(self.config, 'compile_workers'))
+
+    def test_explicit_resume_guard_and_prior_production_debits(self):
+        def blocked(view, *args, **kwargs):
+            self.assertTrue(view.reserve_automatic_job({}, '3:1'))
+            return measured(dispatched=1, production=dict(status='blocked', reason='stale'))
+
+        self.step.side_effect = blocked
+        with self.assertRaisesRegex(ReconError, 'no matching'):
+            supervisor.run(self.config, limit=1, resume=True)
+        self.assertEqual(supervisor.run(self.config, limit=1)['status'], 'blocked')
+        state = supervisor._read(self.path)
+        state.pop('pass_start')  # Checkpoints written before per-pass accounting.
+        supervisor._save(self.path, state)
+        with self.assertRaisesRegex(ReconError, 'no matching'):
+            supervisor.run(self.config, limit=2, resume=True)
+        self.assertEqual(supervisor._read(self.path), state)
+
+        def recovered(view, *args, **kwargs):
+            self.assertEqual(view.automatic_remaining(), 0)
+            self.assertFalse(view.reserve_automatic_job({}, '3:2'))
+            return measured()
+
+        self.step.side_effect = recovered
+        result = supervisor.run(self.config, limit=1, resume=True)
+        self.assertEqual(result['reason'], 'function limit')
+        self.assertEqual(supervisor._read(self.path)['claims'], state['claims'])
+        with self.assertRaisesRegex(ReconError, 'no matching'):
+            supervisor.run(self.config, limit=1, resume=True)
+
     def test_transient_exception_and_caught_remote_failure_are_bounded(self):
         reason = 'build_host: SSH exit 255: connection lost'
         self.step.side_effect = [ReconError(reason), measured(production={'owners': {'3:1': {'reason': reason}}})]
@@ -171,8 +256,10 @@ class Supervisor(unittest.TestCase):
                 patch.object(supervisor, 'run', return_value={}) as run:
             self.assertEqual(cli.main(['auto', 'supervise', '--passes', '2', '--units', '3', '--limit', '1',
                                        '--apply', '--retries', '0']), 0)
-            run.assert_called_once_with(self.config, 3, 1, passes=2, retries=0, publish=True, windows=False)
+            run.assert_called_once_with(self.config, 3, 1, passes=2, retries=0, publish=True, windows=False, resume=False)
+            self.assertEqual(cli.main(['auto', 'supervise', '--resume']), 0)
+            self.assertTrue(run.call_args.kwargs['resume'])
             for args in (['supervise', '--passes', '0'], ['supervise', '--limit', '0'],
                          ['supervise', '--retries', '-1'], ['advance', '--passes', '1'],
-                         ['promote', '--retries', '0'], ['supervise', '--compile']):
+                         ['promote', '--retries', '0'], ['supervise', '--compile'], ['advance', '--resume']):
                 self.assertEqual(cli.main(['auto', *args]), 2)

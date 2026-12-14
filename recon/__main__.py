@@ -97,6 +97,7 @@ def parser():
     auto.add_argument('--program', help='one registered PE target, or a paired diagnostic for windows')
     auto.add_argument('--passes', type=int, help='maximum supervisor passes, default until idle or stopped')
     auto.add_argument('--retries', type=int, help='supervisor retries per pass for transient build-host failures')
+    auto.add_argument('--resume', action='store_true', help='require the same unfinished supervisor, including a blocked run')
     auto.add_argument('--compile', action='store_true', help='build fresh Windows comparison objects')
     auto.add_argument('--windows', action='store_true', help='also check shared production sources against Windows')
     auto.add_argument('--pilot', action='store_true', help='stop after the frozen pilot')
@@ -156,7 +157,7 @@ def main(argv=None):
                     or args.program is not None and (args.action not in ('targets', 'windows') or not args.program)
                     or args.compile and (args.action not in ('windows', 'targets')
                                          or args.action == 'windows' and args.program)
-                    or args.windows and args.action != 'supervise'
+                    or (args.windows or args.resume) and args.action != 'supervise'
                     or args.passes is not None and (args.action != 'supervise' or args.passes < 1)
                     or args.retries is not None and (args.action != 'supervise' or args.retries < 0)
                     or args.limit is not None and args.action not in (
@@ -218,7 +219,7 @@ def main(argv=None):
                         from . import auto_supervise
                         result = auto_supervise.run(config, args.units or 1, args.limit or 0, passes=args.passes,
                                                     retries=1 if args.retries is None else args.retries,
-                                                    publish=args.apply, windows=args.windows)
+                                                    publish=args.apply, windows=args.windows, resume=args.resume)
                     elif args.action == 'evidence':
                         from . import auto_evidence
                         result = auto_evidence.run(config, args.symbol)

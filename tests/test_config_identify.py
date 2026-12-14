@@ -18,6 +18,8 @@ class ConfigTests(RootCase):
 
     def test_validation(self):
         for body,key in [('[run]\nworkers="4"','run.workers'),('[run]\nworkers=true','run.workers'),
+                         ('[run]\nparallel_jobs=4','run.parallel_jobs'),('[run]\nparallel_jobs=0','run.parallel_jobs'),
+                         ('[run]\ncompile_workers=true','run.compile_workers'),('[run]\ncompile_workers=5','run.compile_workers'),
                          ('[run]\ngates="bad"','run.gates'),('[run]\nlease_seconds=0','run.lease_seconds'),
                          ('[reference]\ncommit=3','reference.commit'),('[originals]\nfoo=2','originals.foo'),
                          ('[programs.x]\nroot="a"\nfile=4','programs.x.file'),
