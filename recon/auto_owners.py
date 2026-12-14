@@ -92,7 +92,7 @@ class Owner:
         files = {p: build.tree_path(tree, p).read_bytes() for p in project(deps)}
         require(hashes(files).items() <= self.state['files'].items(), 'changed isolated input')
         files, production, overlay = auto_reconcile.prepare(
-            path, files, live, dedicated='-DDEDICATED=1' in profile['spec']['options'])
+            path, files, live, config=self.view, dedicated='-DDEDICATED=1' in profile['spec']['options'])
         needed = files.keys()-{path}
         require(not overlay['conflicts'], 'header conflicts '+str(overlay['conflicts'])[:1024])
         changes = overlay['changes']

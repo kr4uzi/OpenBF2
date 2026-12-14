@@ -8,7 +8,7 @@ from hashlib import sha256
 import posixpath
 import re
 
-from . import auto_headers, auto_serialization as serial, source, stream_tree, type_inventory
+from . import auto_headers, auto_interfaces, auto_serialization as serial, source, stream_tree, type_inventory
 from .config import ReconError
 from .util import file_hash
 
@@ -42,10 +42,12 @@ _GUARDED = {
 
 def pins(paths, live):
     """Include possible shared declarations in this owner's failed trial key."""
-    affected = _NARROW.keys() | _GUARDED.keys() | {serial.STREAM, serial.DEBUG, 'src/'+stream_tree.IDS}
+    affected = _NARROW.keys() | _GUARDED.keys() | {
+        serial.STREAM, serial.DEBUG, 'src/'+stream_tree.IDS, auto_interfaces.ADAPTER}
     if paths.isdisjoint(affected):
         return {}
     result = {'reconciliation': file_hash(__file__)}
+    result.update(auto_interfaces.pins(paths, live))
     for path in paths & _GUARDED.keys():
         for name in _GUARDED[path]:
             target = 'src/Game/Enums/'+name+'.h'
@@ -155,9 +157,10 @@ def _prune(files, path):
         files.pop(name, None)
 
 
-def prepare(path, inputs, live, *, dedicated):
+def prepare(path, inputs, live, *, dedicated, config=None):
     """Return proposed files, extra live dependencies and the normal header overlay."""
     files = auto_headers.owner_inputs(path, inputs)
+    files = auto_interfaces.project(config, path, files)
     debug, extended_debug = _debug_views(live)
     checked = live if not debug else live | {serial.DEBUG: debug}
     files, extra = serial.inputs(path, files, checked)
@@ -191,6 +194,12 @@ def prepare(path, inputs, live, *, dedicated):
         updates[serial.DEBUG] = extended_debug
         staged[serial.DEBUG] = files[serial.DEBUG] = live[serial.DEBUG].replace(macro, b'')
     overlay = auto_headers.propose(staged, files, files.keys()-{path}, dedicated=dedicated)
+    interface = auto_interfaces.HEADER
+    if interface in overlay['changes'] and interface not in inputs:
+        overlay['changes'][interface] = (
+            b'// Partial interface. Private slots preserve order, their signatures are unknown.\n'
+            b'// Operation names and discarded return types are provisional.\n'
+            + overlay['changes'][interface])
     for name in enums.keys() & overlay['changes'].keys():
         overlay['changes'][name] = overlay['changes'][name].replace(
             b'\nenum ', b'\n// The original enumerators are unknown.\nenum ')

@@ -78,7 +78,8 @@ class Policy:
             files = {p: build.tree_path(root/'current', p).read_bytes() for p in deps}
             try:
                 files, extra, overlay = auto_reconcile.prepare(
-                    source, files, self.sources, dedicated='-DDEDICATED=1' in self.profile['spec']['options'])
+                    source, files, self.sources, config=self.config,
+                    dedicated='-DDEDICATED=1' in self.profile['spec']['options'])
             except ReconError as error:
                 return cost, 'header prerequisites: '+str(error)
             cost = dict(unresolved=len(overlay['changes'])+len(overlay['conflicts']),
