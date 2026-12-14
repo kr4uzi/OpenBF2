@@ -160,4 +160,13 @@ def run(config, units, limit=0, *, publish=False, require_validated=False):
     outcome = result['production'] = production(config, study, publish, resume, units=units)
     if publish and outcome['status'] in ('blocked', 'partial'):
         result['status'] = 'blocked'
+    if not resume and study['status'] == 'validated' and not _paused(config) and not _resume(config):
+        from . import auto_templates
+        try:
+            templates = auto_templates.run(config)
+        except auto_owners.ERRORS as error:
+            # A private control cannot block unrelated work or undo publication.
+            templates = dict(status='blocked', reason=str(error)[:512])
+        if templates['status'] != 'idle':
+            result['templates'] = templates
     return result

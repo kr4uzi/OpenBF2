@@ -93,7 +93,7 @@ def parser():
     auto.add_argument('action', choices=['prepare', 'run', 'status', 'verify', 'continue', 'recheck',
                                          'discover', 'schedule', 'evidence', 'expand', 'repair', 'profiles', 'eligible', 'publish',
                                          'bootstrap', 'advance', 'promote', 'supervise', 'windows', 'targets',
-                                         'globals'])
+                                         'globals', 'templates'])
     auto.add_argument('--program', help='one registered PE target, or a paired diagnostic for windows')
     auto.add_argument('--passes', type=int, help='maximum supervisor passes, default until idle or stopped')
     auto.add_argument('--retries', type=int, help='supervisor retries per pass for transient build-host failures')
@@ -160,7 +160,7 @@ def main(argv=None):
                     or args.passes is not None and (args.action != 'supervise' or args.passes < 1)
                     or args.retries is not None and (args.action != 'supervise' or args.retries < 0)
                     or args.limit is not None and args.action not in (
-                        'run', 'continue', 'expand', 'advance', 'repair', 'profiles', 'promote', 'supervise')
+                        'run', 'continue', 'expand', 'advance', 'repair', 'profiles', 'promote', 'supervise', 'templates')
                     or args.limit is not None and args.limit < 1
                     or args.units is not None and (args.action not in ('expand', 'advance', 'promote', 'supervise', 'targets') or args.units < 1)
                     or args.apply and args.action not in ('bootstrap', 'advance', 'promote', 'supervise')
@@ -203,6 +203,9 @@ def main(argv=None):
                     if args.action == 'globals':
                         from . import auto_globals
                         result = auto_globals.diagnose(config)
+                    elif args.action == 'templates':
+                        from . import auto_templates
+                        result = auto_templates.run(config, args.limit or 1)
                     elif args.action == 'windows':
                         from . import auto_windows
                         result = (auto_windows.additional(config, args.program, save=True) if args.program

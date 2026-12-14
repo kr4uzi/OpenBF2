@@ -67,6 +67,36 @@ the extent calculation. The remaining executable sections establish all
 program coverage. The historical bytes of the discarded body and its
 literal reference remain unknown.
 
+## Compiler controls
+
+`python3 -m recon auto templates --limit 1` follows a blocked pooled string
+to the original weak function. The search groups full-section definitions
+by their unique linked symbol and requires an anchored or bounded provider.
+An object must agree with the hash in a measured queue. The report lists
+missing objects and covers only the available copies. A missing waiting
+consumer defers the group.
+
+The engine rebuilds the baseline before trying any change. At least one
+consumer must reproduce the foreign string reference to that provider.
+The limit bounds new settings from one to six, each across at most eight
+objects. They vary alias analysis, the inlining limit, default inlining,
+optimization or the visibility of standard stream declarations. Private
+reports in `state/auto-templates/` bind the control to the tool, plans and
+comparison receipts. A validated automatic pass can try one new setting.
+No model is needed. Controls cannot change the registered options, accept
+an owner, or supply a body to production.
+
+The retained string vector insertion helper in ServerInfo has 509 bytes.
+The baseline emits 493 bytes there and 676 in BoneManager. The first
+difference in the provider is at offset 236. The allocation and
+deallocation calls use the same helper names but their final positions
+differ. Enabling strict alias analysis reduced the two owners from eight
+and five matching selected functions to seven and four. An inlining
+limit of 300 produced 402 bytes in both objects and lost verified facts.
+Including the standard stream declarations preserved both function counts
+but lost evidence in BoneManager. These results leave the 18-byte string
+and provider unresolved.
+
 ## Reproduce
 
 Run the six controls with the configured IA-32 [build host](remote.md).

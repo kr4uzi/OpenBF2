@@ -78,7 +78,9 @@ def _report(result):
     dashboard = result.get('dashboard', {})
     study = result.get('study', {})
     pool = result.get('pool', {})
+    templates = result.get('templates', {})
     return dict(dispatched=result.get('dispatched', 0), selected=pool.get('selected', []),
+                templates={k: templates[k] for k in ('status', 'reason', 'experiments') if k in templates},
                 blocked_files=len(pool.get('blocked', {})), study=study.get('status'),
                 production=production.get('status'), accepted=production.get('accepted', []),
                 owners={k: v.get('reason', v.get('status')) for k, v in owners.items()},

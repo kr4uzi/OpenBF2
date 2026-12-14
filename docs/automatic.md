@@ -32,6 +32,8 @@ the current limits of the compiler evidence.
 | `python3 -m recon auto recheck --unit 33:85` | Replay the enrolled file and its dependencies without workers. |
 | `python3 -m recon auto repair --limit 1` | Try one supported declaration change from retained evidence in the continuation. |
 | `python3 -m recon auto profiles --limit 4` | Complete up to three discovery builds and one independent validation. |
+| `python3 -m recon auto globals` | Replay the evidence for [unresolved globals](data-owners.md#global-prerequisites) and list possible defining units. |
+| `python3 -m recon auto templates --limit 1` | Rebuild a [shared weak function](linkonce.md#compiler-controls) and test one new setting across the observed copies. |
 | `python3 -m recon auto advance --units 1 --limit 2` | Run a bounded pass with one additional owner and a shared budget of two function dispatches. |
 | `python3 -m recon auto supervise --passes 2 --units 1 --limit 3 --apply` | Run up to two passes with a total budget of three function jobs. Install only independently verified changes. |
 | `python3 -m recon auto windows --compile` | Compile the current shared production sources for the Windows dedicated server and record a provisional comparison. Omit `--compile` for an offline replay. |

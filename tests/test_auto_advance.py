@@ -26,6 +26,15 @@ class Advance(unittest.TestCase):
         self.publish = self.enterContext(patch.object(auto_publish, 'run'))
         self.enterContext(patch.object(auto, 'status', return_value={}))
 
+    def test_template_measurements_are_separate_from_dispatch_and_publication(self):
+        self.study.return_value = dict(status='validated', winner='2')
+        with patch('recon.auto_templates.run', side_effect=ReconError('unavailable copy')) as study:
+            result = advance.run(self.config, 1)
+        study.assert_called_once_with(self.config)
+        self.assertEqual(result['templates'], dict(status='blocked', reason='unavailable copy'))
+        self.assertEqual(result['dispatched'], 0)
+        self.assertEqual(result['production']['status'], 'published')
+
     def test_disabled_workers_and_measured_study(self):
         result = advance.run(self.config, 2)
         self.study.assert_called_once_with(self.config, 4)
