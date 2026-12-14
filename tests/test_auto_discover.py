@@ -86,6 +86,22 @@ class Discovery(unittest.TestCase):
             with self.assertRaises(ReconError):
                 auto.initialize(self.view, self.plan)
 
+    def test_measured_draft_can_enter_production_schedule_without_an_extra_pass(self):
+        from recon import auto_promote
+        self.plan['profile']['spec'] = dict(options=[])
+        sha = self.plan['files'][self.file]
+        deps = {'/checkout/'+self.file: dict(path='/checkout/'+self.file, sha256=sha)}
+        row = dict(state='different', facts=[], source_sha256=sha, dependencies=deps, object_sha256='b'*64)
+        drafts = {self.key: (self.plan, self.values)}
+        with patch.object(intake, 'discover', return_value=(self.catalog, drafts, None)), \
+                patch.object(auto_promote, '_registered', return_value={}), \
+                patch.object(auto_plan, 'measure', return_value={'3:9': row}), \
+                patch.object(auto, 'dispatch', return_value=dict(status='different', runs=[])) as job:
+            result = intake.run(self.config, 1, 1, production=True)
+            self.assertEqual(result['dispatched'], 1)
+            self.assertEqual(result['deferred'], {})
+            self.assertEqual(job.call_args.args[3], self.item)
+
     def test_catalog_preserves_old_and_new_populations_on_change(self):
         atomic_json(intake.pool(self.config)/'catalog.json', self.catalog)
         replacement = dict(self.catalog, revision='other')

@@ -204,6 +204,33 @@ def prepare(config, plan, files, image):
     return auto.status(config)
 
 
+def reproducible(config, key, plan):
+    """Check a fresh discovery draft against the measured owner. This grants no match."""
+    if (key in RESERVED or set(plan['units']) != {key} or plan.get('experiments')
+            or plan.get('pilot') or not plan.get('remainder')):
+        return False
+    root = auto_plan.folder(owner_view(config, key))
+    if ((root/'blocked.json').exists() or not (root/'run.json').is_file()
+            or not (root/'baseline.json').is_file()):
+        return False
+    for name in ('plan.json', 'baseline.json', 'run.json', 'baseline'):
+        if (root/name).resolve() != root/name:
+            raise ReconError('linked enrollment input '+name)
+    base = auto.read(root/'baseline.json')
+    state = auto.read(root/'run.json')
+    if (auto.read(root/'plan.json') != plan or base['plan'] != digest(plan)
+            or state['baseline'] != digest(base) or 'baseline' not in state.get('checked', [])
+            or not state.get('snapshot') or comparison.source_inputs(root/'baseline') != plan['files']):
+        return False
+    source = plan['units'][key]
+    symbols = {item['symbol'] for item in plan['remainder'] if item['unit'] == key}
+    rows = base['results']
+    return (len(symbols) == len(plan['remainder']) and rows.keys() == symbols
+            and auto.latest(root, base, state).keys() == symbols
+            and len({row['object_sha256'] for row in rows.values()}) == 1
+            and all(row['source_sha256'] == plan['files'][source] for row in rows.values()))
+
+
 def status(config):
     """Count distinct enrolled owners only, separate from the continuation and production."""
     root = pool(config)
@@ -363,6 +390,11 @@ def run(config, units, limit=0, *, continuation=False, production=False):
             state['checked'] = ['baseline']
             atomic_json(root/'run.json', state)
         if policy:
+            # The policy was built before admission. The freshly generated
+            # plan and its checked baseline can qualify in this same pass.
+            if (policy.scope is not None and key not in policy.scope
+                    and reproducible(config, key, plan)):
+                policy.scope[key] = plan['units'][key]
             queue = auto_schedule.Queue(view, plan, state, policy)
             queues.append(queue)
             measured[key] = queue

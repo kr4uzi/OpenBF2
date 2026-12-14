@@ -311,6 +311,14 @@ A differing weak copy can explain an unplaced reference without proving
 its placement. The [isolated link study](linkonce.md) reproduces this
 case for `DemoAvailableInfo`. These diagnostics never change a match verdict.
 
+Enrollment is automatic. A regenerated draft must agree with a single
+original file identity, the frozen input tree, a complete set of results
+from one compiled object and a checked queue snapshot. The first scheduler
+pass that measures the draft can select it. A blocked build, settings
+override or reserved study file prevents enrollment. The compiler selection
+still checks the original filename, language, validated settings and
+independent controls. Enrollment never changes the study population.
+
 For `MapInfo`, `ClientInfo` and `DemoAvailableInfo`, the loop can propose
 the reader and writer together. It checks the original image, file and
 symbol identities, function sizes, local helpers and both input bodies.

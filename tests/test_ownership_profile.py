@@ -7,21 +7,31 @@ from dice_fixtures import DiceCase
 from recon import auto_discover, auto_profiles, comparison, component_corpus as corpus
 from recon import ownership_profile as study, profiles
 from recon.config import Config, ReconError
-from recon.util import atomic_json, digest, file_hash
+from recon.util import atomic_bytes, atomic_json, digest, file_hash
 from support import PACKAGE_ROOT, RootCase
 
 
 class Registration(RootCase):
     def test_enrollment_requires_reproduced_plan_and_baseline(self):
         config = Config(self.root)
-        key, path = '33:85', 'src/Game/Example.cpp'
+        key, path = '33:535', 'src/Game/Example.cpp'
+        self.assertNotIn(key, study.PRIOR_MEASUREMENTS)
         folder = self.root/'state/auto-pool/units'/key
-        plan = dict(units={key: path}, files={'source': 'pin'})
+        source = folder/'baseline'/path
+        atomic_bytes(source, b'int f() { return 0; }')
+        plan = dict(units={key: path}, files={path: file_hash(source)}, remainder=[dict(unit=key, symbol='33:2')])
+        def checkpoint():
+            base = dict(plan=digest(plan), results={'33:2': dict(source_sha256=file_hash(source),
+                                                                  object_sha256='a'*64)})
+            atomic_json(folder/'plan.json', plan)
+            atomic_json(folder/'baseline.json', base)
+            atomic_json(folder/'checks'/(digest(base)+'.json'), base)
+            atomic_json(folder/'run.json', dict(checked=['baseline'], baseline=digest(base), snapshot=digest(base)))
+
         with patch.object(auto_discover, 'discover', return_value=({}, {key: (plan, {})}, None)) as discover:
             self.assertEqual(study.enrolled(config), {})
             discover.assert_not_called()
-            atomic_json(folder/'plan.json', plan)
-            atomic_json(folder/'baseline.json', dict(plan=digest(plan)))
+            checkpoint()
             self.assertEqual(study.enrolled(config), {key: path})
             with patch.object(auto_discover, 'RESERVED', {key}):
                 self.assertEqual(study.enrolled(config), {})
@@ -31,8 +41,14 @@ class Registration(RootCase):
             atomic_json(folder/'baseline.json', dict(plan='changed'))
             self.assertEqual(study.enrolled(config), {})
             plan['experiments'] = {key: 'override'}
-            atomic_json(folder/'plan.json', plan)
-            atomic_json(folder/'baseline.json', dict(plan=digest(plan)))
+            checkpoint()
+            self.assertEqual(study.enrolled(config), {})
+            del plan['experiments']
+            checkpoint()
+            (folder/'run.json').unlink()
+            self.assertEqual(study.enrolled(config), {})
+            checkpoint()
+            source.write_bytes(b'changed')
             self.assertEqual(study.enrolled(config), {})
 
     def test_fixed_corpus_and_separate_units(self):
@@ -45,7 +61,7 @@ class Registration(RootCase):
         self.assertEqual(len(record['required_controls']), 12)
         self.assertEqual(len(record['corrected_files']), 3)
         self.assertTrue(set(corpus.UNITS) <= auto_discover.RESERVED)
-        self.assertTrue(set(corpus.UNITS).isdisjoint(study.ENROLLED | profiles._REVEALED | set(auto_profiles.UNITS)))
+        self.assertTrue(set(corpus.UNITS).isdisjoint(study.PRIOR_MEASUREMENTS | profiles._REVEALED | set(auto_profiles.UNITS)))
         self.assertEqual(len({s for g in corpus.CHECKS.values() for ids in g.values() for s in ids}), 14)
 
     def test_only_output_overload_is_changed(self):
@@ -110,7 +126,7 @@ class Selection(DiceCase):
     def test_enrollment_never_opens_the_holdout_or_pilot(self):
         reserved = next(iter(self.holdout['units']))
         extra = '33:85'
-        with patch.object(study, 'ENROLLED', {reserved, extra}), patch.object(study, 'enrolled') as check:
+        with patch.object(study, 'enrolled') as check:
             with self.assertRaisesRegex(ReconError, 'scope'):
                 study.select(self.config, '1', reserved)
             with self.assertRaisesRegex(ReconError, 'scope'):

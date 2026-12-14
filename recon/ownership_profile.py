@@ -12,7 +12,8 @@ from .util import atomic_bytes, atomic_json, digest, dumps, file_hash
 
 PATH = 'targets/bf2-linux-ia32/ownership.json'
 ROOT = 'cache/calibration-inputs/ownership/'
-ENROLLED = frozenset(('33:85', '33:3927', '33:1854'))
+# Keep earlier measurements out of the fixed validation set.
+PRIOR_MEASUREMENTS = frozenset(('33:85', '33:3927', '33:1854'))
 CONTROL = '33:63197'
 
 
@@ -86,7 +87,7 @@ def _registered(config, write):
 
 
 def _coverage(first, last, study, layout):
-    require(not (first['units'].keys() | profiles._REVEALED | ENROLLED) & last['units'].keys()
+    require(not (first['units'].keys() | profiles._REVEALED | PRIOR_MEASUREMENTS) & last['units'].keys()
             and last['units'] == {k: ROOT+p for k, p in corpus.UNITS.items()}
             and len(first['units']) == 14 and set(prior.UNITS) <= first['units'].keys(),
             'component study reuses a measured unit')
@@ -206,32 +207,20 @@ def run(config, limit):
 
 
 def enrolled(config):
-    """Reproduce existing enrollments without adding any calibration or validation probes."""
-    from . import auto, auto_discover, auto_plan
-    paths = {}
-    for key in ENROLLED - auto_discover.RESERVED:
-        folder = auto_plan.folder(auto_discover.owner_view(config, key))
-        if (folder/'baseline.json').is_file():
-            paths[key] = folder
-    if not paths:
+    """Re-derive production candidates without modifying either compiler study set."""
+    from . import auto_discover
+    if not any((auto_discover.pool(config)/'units').glob('*/baseline.json')):
         return {}
     _, drafts, _ = auto_discover.discover(config)
-    result = {}
-    for key, folder in paths.items():
-        if key not in drafts:
-            continue
-        plan, _ = drafts[key]
-        if (auto.read(folder/'plan.json') == plan and auto.read(folder/'baseline.json')['plan'] == digest(plan)
-                and set(plan['units']) == {key} and key not in plan.get('experiments', {})):
-            result[key] = plan['units'][key]
-    return result
+    return {key: plan['units'][key] for key, (plan, _) in drafts.items()
+            if auto_discover.reproducible(config, key, plan)}
 
 
 def select(config, experiment, unit, *, pilot=False):
     study = prepare(config)
     train = study.discovery
     if unit not in train.doc['units']:
-        require(unit in ENROLLED and unit not in study.holdout.doc['units'] and not pilot,
+        require(unit not in study.holdout.doc['units'] and not pilot,
                 'unit outside component study discovery scope')
         path = enrolled(config).get(unit)
         require(path and train.records.get(unit) == path.split('/')[-1]
