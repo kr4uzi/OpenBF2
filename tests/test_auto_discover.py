@@ -1,0 +1,95 @@
+"""Discovery consumes an index as a locator and matches each admitted unit independently."""
+from hashlib import sha256
+from pathlib import Path
+import tempfile
+from types import SimpleNamespace
+import unittest
+from unittest.mock import patch
+
+from recon import auto, auto_discover as intake, auto_plan, comparison, type_inventory
+from recon.config import ReconError
+from recon.util import atomic_json
+
+
+class Discovery(unittest.TestCase):
+    def setUp(self):
+        self.root = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
+        self.config = SimpleNamespace(root=self.root, original=lambda _: self.root/'binary')
+        self.key = '3:1'
+        self.view = intake.owner_view(self.config, self.key)
+        self.folder = auto_plan.folder(self.view)
+        self.raw = b'int f() { return 3; }\n'
+        self.file = 'src/Test.cpp'
+        self.item = dict(symbol='3:9', unit=self.key, address=10, prototype='f()', size=11)
+        self.plan = dict(version=3, files={self.file: sha256(self.raw).hexdigest()},
+                         parent='parent', units={self.key: self.file}, description={},
+                         profile=dict(status='candidate', program_sha256='a'*64), seeds={},
+                         pilot=[], remainder=[self.item])
+        self.values = {self.file: self.raw}
+        self.catalog = dict(revision='commit', parent='parent', units={self.key: dict(path='Test.cpp')},
+                            order=[self.key], summary={'candidates': 1})
+        self.enterContext(patch.object(intake, 'log'))
+
+    def test_owner_and_name_ambiguity_exclude_both(self):
+        def record(i, name):
+            return SimpleNamespace(kind=4, name=name, table=3, index=i)
+        program = SimpleNamespace(symtab=[record(1, 'First.cpp'), record(2, 'Second.cpp'),
+                                          record(3, 'Second.cpp'), record(4, 'Third.cpp'),
+                                          record(5, 'Fourth.cpp')])
+        rows = {(1, 'f'): {'Code/BF2/First.cpp'}, (2, 'g'): {'Code/BF2/Second.cpp'},
+                (3, 'h'): {'Code/BF2/a/Third.cpp', 'Code/BF2/b/Third.cpp'},
+                (4, 'j'): {'Code/BF2/Fourth.cpp'}}
+        self.assertEqual(intake.owners(program, {'3:5'}, rows), {'3:1': 'First.cpp'})
+
+    def test_adapt_only_changes_tokens_and_rejects_directives(self):
+        code = 'const char* s = "nullptr"; // nullptr\nint* p = nullptr;\n'
+        self.assertEqual(intake.adapt(code), code.replace('p = nullptr', 'p = 0'))
+        with self.assertRaises(ReconError):
+            intake.adapt('#if __GNUC__\nint i;\n#endif\n')
+        with self.assertRaises(ReconError):
+            auto_plan.folder(intake.owner_view(self.config, '../other'))
+
+    def test_dependency_closure_rejects_include_escapes_and_source_includes(self):
+        graph = type_inventory.graph({'A.cpp': b'#include "B.h"\n', 'B.h': b'#include "../C.h"\n'})
+        with self.assertRaisesRegex(ValueError, 'unresolved'):
+            intake.dependencies('A.cpp', graph)
+        graph = type_inventory.graph({'A.cpp': b'#include "B.cpp"\n', 'B.cpp': b''})
+        with self.assertRaisesRegex(ValueError, 'translation unit'):
+            intake.dependencies('A.cpp', graph)
+
+    def test_compile_failure_archived_and_host_failure_retryable(self):
+        with patch.object(auto_plan, 'measure', side_effect=ReconError('offline')):
+            with self.assertRaisesRegex(ReconError, 'offline'):
+                intake.prepare(self.view, self.plan, self.values, None)
+        self.assertFalse((self.folder/'blocked.json').exists())
+        with patch.object(auto_plan, 'measure', side_effect=comparison.CompileError('bad declaration')) as build:
+            first = intake.prepare(self.view, self.plan, self.values, None)
+            self.assertEqual(intake.prepare(self.view, self.plan, self.values, None), first)
+        self.assertEqual(first['status'], 'blocked')
+        build.assert_called_once()
+        with self.assertRaisesRegex(ReconError, 'changed automatic'):
+            intake.prepare(self.view, dict(self.plan, version=4), self.values, None)
+
+    def test_measure_replay_and_resume_without_repeating_completed_jobs(self):
+        rows = {'3:9': dict(state='exact', unit_state='complete', facts=['existing'],
+                            source_sha256=self.plan['files'][self.file])}
+        with patch.object(intake, 'discover', return_value=(self.catalog, {self.key: (self.plan, self.values)}, None)), \
+                patch.object(auto_plan, 'measure', return_value=rows) as build, patch.object(auto, 'dispatch') as job:
+            first = intake.run(self.config, 1, 1)
+            second = intake.run(self.config, 1, 1)
+            self.assertEqual((first['selected'], first['functions'], first['exact']), ([self.key], 1, 1))
+            self.assertEqual(second['selected'], [])
+            self.assertEqual(build.call_count, 2)
+            job.assert_not_called()
+            self.assertFalse((self.root/'state/auto-next').exists())
+            (self.folder/'current'/self.file).write_bytes(b'foreign')
+            with self.assertRaises(ReconError):
+                auto.initialize(self.view, self.plan)
+
+    def test_catalog_preserves_old_and_new_populations_on_change(self):
+        atomic_json(intake.pool(self.config)/'catalog.json', self.catalog)
+        replacement = dict(self.catalog, revision='other')
+        with patch.object(intake, 'discover', return_value=(replacement, {}, None)):
+            with self.assertRaisesRegex(ReconError, 'changed reference'):
+                intake.run(self.config, 1)
+        self.assertEqual(auto.read(intake.pool(self.config)/'catalog.json'), self.catalog)

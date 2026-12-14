@@ -4,6 +4,7 @@ from contextlib import closing
 from hashlib import sha256
 from itertools import zip_longest
 import json
+import re
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -23,7 +24,13 @@ PILOT = 100
 
 
 def folder(config):
-    path = build.tree_path(config.root, 'state/auto-next' if getattr(config, 'extended_queue', False) else 'state/auto')
+    name = 'state/auto-next' if getattr(config, 'extended_queue', False) else 'state/auto'
+    unit = getattr(config, 'pool_unit', None)
+    if unit is not None:
+        if not re.fullmatch(r'[1-9]\d*:[1-9]\d*', unit, re.ASCII):
+            raise ReconError('invalid automatic owner')
+        name = 'state/auto-pool/units/'+unit
+    path = build.tree_path(config.root, name)
     if path.resolve() != path:
         raise ReconError('linked automatic queue folder')
     return path
@@ -168,6 +175,11 @@ def measure(config, plan, image, tree, selected, *, assisted=False, replacements
     rows = {row['unit']: row for row in manifest['units']}
     for key, row in rows.items():
         allowed = ('library',) if key == runtime_id else ('cached', 'built')
+        if row['status'] == 'failed' and row.get('reason', '').startswith(
+                ('compiler exit ', 'dependency scan exit ')):
+            with Path(row['log']).open('rb') as stream:
+                message = stream.read(4096).decode(errors='replace')
+            raise comparison.CompileError('queue build failed '+key+' '+row['reason']+'\n'+message)
         if (row['status'] not in allowed or row['kind'] != desc['units'][key]['kind']
                 or row['identity'] != dict(profile['identity'],
                     options=plan.get('experiments', {}).get(key, profile['spec']))):

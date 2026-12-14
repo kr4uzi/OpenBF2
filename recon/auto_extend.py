@@ -233,4 +233,13 @@ def run(config, *, limit=None, verify=False):
         auto.checkpoint(view, plan, image, state, current)
         return auto.status(view)
     groups = batches(root, plan, auto.read(root/'baseline.json'), state)
-    return auto.process(view, plan, image, current, state, groups, limit)
+    before = len(state['finished'])
+    result = auto.process(view, plan, image, current, state, groups, limit)
+    if limit and 'stopped' not in result and not any(result[k]['pending'] for k in ('pilot', 'remainder')):
+        remaining = limit-(len(state['finished'])-before)
+        if remaining > 0:
+            from . import auto_discover
+            result['pool'] = auto_discover.run(config, units=remaining, limit=remaining)
+            if 'stopped' in result['pool']:
+                result['stopped'] = result['pool']['stopped']
+    return result

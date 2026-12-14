@@ -164,10 +164,15 @@ class _Reader:
                 self.issue(pos, 'unsupported class, struct or union', row)
             elif re.match(r'static_assert\b', head):
                 assertion = self.text[pos:start]
-                match = re.fullmatch(rf'static_assert\((sizeof\({_NAME}\) *== *[1-9]\d*), *"[^"\n]*"\);', assertion)
+                # Preserve both sides of the width guard, including offset checks.
+                measure = rf'(?:sizeof\({_NAME}\)|offsetof\({_NAME}, *{_ID}\))'
+                guard = r'(?:sizeof\(void\*\) *!= *4 *\|\| *)?'
+                width = r'(?:[1-9]\d*|0[xX][0-9a-fA-F]+)'
+                match = re.fullmatch(rf'static_assert\(({guard}{measure} *== *{width}),\s*"[^"\n]*"\);', assertion)
                 if match:
                     check = 'check_'+re.sub(r'\W', '_', match[1])
-                    self.edit(pos, start, 'size-check', f'typedef char {check}[({match[1]}) ? 1 : -1];')
+                    breaks = ''.join(re.findall(r'\r?\n', assertion))
+                    self.edit(pos, start, 'size-check', f'typedef char {check}[({match[1]}) ? 1 : -1];'+breaks)
                 else:
                     self.issue(pos, 'unsupported static assertion', row)
             elif row:

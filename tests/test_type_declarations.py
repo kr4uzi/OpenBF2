@@ -6,6 +6,17 @@ from recon.type_declarations import analyze
 
 
 class DeclarationTests(unittest.TestCase):
+    def test_layout_guards_remain_compile_time_requirements(self):
+        for expression in ('sizeof(Record) == 0x14',
+                           'sizeof(void*) != 4 || offsetof(Record, field) == 0x10'):
+            code = 'static_assert('+expression+',\r\n  "layout");\r\n'
+            converted = analyze(code)
+            self.assertFalse(converted['issues'])
+            self.assertIn('[('+expression+') ? 1 : -1]', converted['converted'])
+            self.assertEqual(converted['converted'].count('\r\n'), 2)
+            self.assertFalse(analyze(converted['converted'])['changes'])
+        self.assertTrue(analyze('static_assert(sizeof(A) == getSize(), "x");')['issues'])
+
     def test_classes_access_bases_and_nested_scope(self):
         text = '''#ifndef OBJECT_H
 #define OBJECT_H
