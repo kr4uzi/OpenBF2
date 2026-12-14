@@ -27,6 +27,7 @@ class Comparison:
 
     def evaluate(self, content, request=''):
         key = sha256(content).hexdigest()
+        note = ''
         folder = self.base/key
         atomic_bytes(folder/'body', content)
         evidence = dict(context=self.context, candidate=key)
@@ -38,6 +39,9 @@ class Comparison:
             prior = [self.baseline]
             try:
                 measured = self.unit.measure({self.unit.source: source})
+                # Feedback about a repeat belongs to this attempt. Including it
+                # in the shared report would invalidate the first attempt's hash.
+                note = measured.pop('worker_note', '')
             except CompileError as error:
                 measured = dict(state='compile_failed', percentage=0.0, diagnostics=str(error))
             if self.retry:
@@ -59,7 +63,7 @@ class Comparison:
                 self.retry.finish(measured)
         atomic_json(folder/'comparison.json', measured)
         evidence.update(state=measured['state'], percentage=measured['percentage'],
-                        report=digest(measured), diagnostics=measured['diagnostics'][:4096])
+                        report=digest(measured), diagnostics=(measured['diagnostics']+('\n'+note if note else ''))[:4096])
         return evidence
 
 

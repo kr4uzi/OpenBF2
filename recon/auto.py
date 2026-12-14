@@ -107,7 +107,7 @@ class Candidate(comparison.Unit):
         if key == self.before['source_sha256'] or key in self.misses:
             self.check_inputs()
             result = self.misses.get(key, self.before).copy()
-            result['diagnostics'] += '\nIdentical source already measured. Try a different expression or request a declaration.'
+            result['worker_note'] = 'Identical source already measured. Try a different expression or request a declaration.'
             return result
         measured = super().measure(replacements)
         # Every potential acceptance must still rebuild, including the final replay.
