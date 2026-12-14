@@ -78,6 +78,88 @@ class Promotion(BootstrapFixture):
         self.assertTrue(select({auto_serialization.DEBUG: b'changed'}))
         self.assertTrue(select({}))
 
+    def test_new_headers_before_queue_ratio_then_closure_and_key(self):
+        live = {'src/X.h': b'same', 'src/Y.h': b'different'}
+
+        def candidate(key, headers, exact):
+            path = 'src/F'+key[-1]+'.cpp'
+            deps = {('/checkout/'+p): dict(path='/checkout/'+p, sha256=pin)
+                    for p, pin in owners.hashes({path: b'source', **headers}).items()}
+            if 'src/Y.h' in headers:
+                deps['/checkout/src/./Y.h'] = deps['/checkout/src/Y.h']
+            deps['/usr/include/kit.h'] = 'kit'
+            return SimpleNamespace(key=key, path=path, checkpoint=key, plan={}, items=range(4),
+                                   dependencies=deps, exact=exact)
+
+        same = {'src/X.h': b'same'}
+        changed = {'src/Y.h': b'different\n'}
+        missing = {'src/Z.h': b'new'}
+        queue = [candidate('5:2', changed | missing, 4), candidate('5:3', changed, 3),
+                 candidate('5:4', missing, 2), candidate('5:5', same, 1),
+                 candidate('5:6', same | missing, 3), candidate('5:7', missing, 3)]
+        entries = {o.key: o for o in queue}
+
+        def select(unit=None, proof=None):
+            ready, _ = promote._select(self.config, entries, entries, live, self.desc, len(entries), unit, 1, proof)
+            return [o.key for o, _ in ready]
+
+        self.assertEqual(select(), ['5:5', '5:3', '5:7', '5:6', '5:4', '5:2'])
+        self.assertEqual(select(unit='5:2'), ['5:2'])
+        order = ['5:2', '5:5']
+        self.assertEqual(select(proof=dict(order=order, owners={k: k for k in order})), order)
+
+    def test_only_a_changed_foreign_mapping_retries_a_dependent_blocker(self):
+        owner, = owners.candidates(self.config)
+        provider = '5:8'
+
+        def blocked(*args, **kwargs):
+            args[-1]['trials'] = [dict(state='failed'), dict(foreign_literals=[dict(owner=provider)])]
+            raise ReconError('no complete, regression-free owner')
+
+        def select(units):
+            ready, _ = promote._select(self.config, {self.key: owner}, {self.key}, {}, dict(units=units),
+                                       1, None, 1, None)
+            return ready
+
+        (_, path), = select({})
+        mapped = {provider: dict(kind='source', source='src/Provider.cpp')}
+        other = {'5:9': dict(source='src/Other.cpp')}
+        with patch.object(owners, 'attempt', side_effect=blocked):
+            self.assertEqual(self.check()['status'], 'blocked')
+            self.assertFalse(select(other))
+            self.assertTrue(select(mapped))
+            # The provider is present on this second failed trial.
+            with patch.object(build, 'validate_description', return_value=dict(units=mapped)):
+                self.assertEqual(self.check()['status'], 'blocked')
+        self.assertFalse(select(mapped | other))
+        self.assertTrue(select({provider: dict(source='src/New.cpp')}))
+        self.assertTrue(select({}))
+        # Old cache records include the diagnostic without any mapping pins.
+        atomic_json(path, dict(trials=[dict(foreign_literals=[dict(owner=provider)])]))
+        self.assertFalse(select(other))
+        self.assertTrue(select(mapped))
+
+    def test_trial_with_an_earlier_staged_owner_does_not_poison_the_cache(self):
+        owner, = owners.candidates(self.config)
+        deps = {p: dict(path=p, sha256='input') for p in ('/checkout/src/Second.cpp', '/checkout/src/Second.h')}
+        other = SimpleNamespace(key='5:8', path='src/Second.cpp', plan={}, rows=owner.rows,
+                                checkpoint='second', exact=1, items=range(5), verify=lambda: None, dependencies=deps)
+        attempt = owners.attempt
+
+        def fail_second(*args, **kwargs):
+            if args[2] is other:
+                self.assertIn(self.key, args[4]['units'])
+                raise ReconError('no complete, regression-free owner')
+            return attempt(*args, **kwargs)
+
+        with patch.object(owners, 'candidates', return_value=[owner, other]), \
+                patch.object(promote, '_registered', return_value={o.key: o.path for o in (owner, other)}), \
+                patch.object(owners, 'attempt', side_effect=fail_second):
+            report = self.check(units=2)
+        self.assertEqual(report['status'], 'partial', report)
+        self.assertEqual(report['owners'][other.key]['status'], 'blocked')
+        self.assertFalse(list((self.root/'state/owners/blocked').glob('*.json')))
+
     def test_replay_must_reproduce_the_candidate(self):
         attempt = owners.attempt
         def drift(*args, **kwargs):

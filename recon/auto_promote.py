@@ -84,9 +84,31 @@ def _registered(config):
     return paths | enrolled
 
 
-def _priority(owner):
-    # Discount very small samples, then prefer the smaller dependency closure.
-    return (-(owner.exact+1)/(len(owner.items)+2), len(owners.project(owner.dependencies)), owner.key)
+def _priority(owner, live):
+    # The compiler can name the same header via multiple include paths.
+    changed = set()
+    for dep in owner.dependencies.values():
+        if dep != 'kit':
+            path = dep['path'].removeprefix('/checkout/')
+            if path != owner.path and live.get(path) != dep['sha256']:
+                changed.add(path)
+    return (len(changed), -(owner.exact+1)/(len(owner.items)+2), len(owners.project(owner.dependencies)), owner.key)
+
+
+def _foreign_mappings(detail, desc):
+    """A retry hint only. Joint evidence is always recomputed from fresh objects."""
+    keys = {entry['owner'] for trial in detail.get('trials', ())
+            for entry in trial.get('foreign_literals', ())}
+    return {key: digest(desc['units'][key]) for key in keys & desc['units'].keys()}
+
+
+def _unchanged(path, desc):
+    try:
+        detail = auto.read(path)
+        # Legacy trials had no mapping pins. Retry when a provider is now present.
+        return _foreign_mappings(detail, desc) == detail.get('foreign_mappings', {})
+    except (AttributeError, KeyError, TypeError, ValueError):
+        return False
 
 
 def _production(rows, before, after, accepted):
@@ -232,6 +254,7 @@ def _select(config, candidates, scope, baseline, desc, units, unit, limit, pendi
         return [(candidates[unit], None)], {}
     waiting = {}
     ready = []
+    live = hashes(baseline)
     policy = [file_hash(m.__file__) for m in (owners, auto_headers, auto_completion, auto_coverage, comparison)]
     for key, candidate in candidates.items():
         if key in desc['units']:
@@ -243,18 +266,18 @@ def _select(config, candidates, scope, baseline, desc, units, unit, limit, pendi
             waiting[key] = 'no exact queue body'
             continue
         # An unrelated new owner does not change the available header closure.
-        inputs = {p: baseline[p] for p in owners.project(candidate.dependencies) if p in baseline}
+        pins = {p: live[p] for p in owners.project(candidate.dependencies) if p in live}
         if candidate.path in auto_serialization.PAIRS:
-            inputs[auto_serialization.DEBUG] = baseline.get(auto_serialization.DEBUG, b'')
-        if candidate.path in auto_serialization.PAIRS or auto_serialization.STREAM in inputs:
-            inputs['serialization'] = Path(auto_serialization.__file__).read_bytes()
-        stamp = digest([candidate.checkpoint, hashes(inputs), policy, limit])
+            pins[auto_serialization.DEBUG] = live.get(auto_serialization.DEBUG, sha256(b'').hexdigest())
+        if candidate.path in auto_serialization.PAIRS or auto_serialization.STREAM in pins:
+            pins['serialization'] = file_hash(auto_serialization.__file__)
+        stamp = digest([candidate.checkpoint, pins, policy, limit])
         path = headers._path(config.root, 'state/owners/blocked/'+stamp+'.json')
-        if path.is_file():
+        if path.is_file() and _unchanged(path, desc):
             waiting[key] = 'unchanged blocked trial '+stamp
             continue
         ready.append((candidate, path))
-    ready.sort(key=lambda entry: _priority(entry[0]))
+    ready.sort(key=lambda entry: _priority(entry[0], live))
     return ready[:units], waiting
 
 
@@ -300,9 +323,10 @@ def run(config, units=1, *, unit=None, limit=1, publish=False, study=None):
                 detail.update(status='blocked', reason=str(error))
                 deterministic = (str(error) == 'no complete, regression-free owner'
                                  or str(error).startswith('owner: header conflicts'))
-                if publish and not proof and blocked and deterministic and all(
-                        live.get(p) == baseline.get(p) for p in owners.project(owner.dependencies)):
-                    atomic_json(blocked, detail)
+                # After staging any owner the mappings and include search can
+                # differ from the production snapshot used for selection.
+                if publish and not proof and blocked and deterministic and not accepted:
+                    atomic_json(blocked, dict(detail, foreign_mappings=_foreign_mappings(detail, desc)))
                 continue
             detail.update(status='staged')
             live.update(changes)
