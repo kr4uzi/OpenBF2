@@ -35,9 +35,10 @@ def commands(parser):
     return actions
 
 
-def inspect(config, program, name):
+def inspect(config, program, name, *, trace=False):
     image = ELF.read(config.original(program))
-    table = TypeEvidence(image).describe(name)
+    reader = TypeEvidence(image)
+    table = reader.describe(name)
     if name == type_camera.CAMERA:
         layout = type_camera.observe(config, program, image, table)
         layout['allocations'] = []
@@ -49,9 +50,12 @@ def inspect(config, program, name):
         if name in type_parent_layout.TABLES:
             layout = type_parent_layout.enrich(image, table, layout)
             layout['thunks'], layout['open_slots'] = type_camera.dispatch(type_camera._Symbols(image), table)
-    return dict(program=program, original=sha256(image.data).hexdigest(), table=table,
-                signatures=type_signatures.signatures(config, program, image, table),
-                layout=layout)
+    result = dict(program=program, original=sha256(image.data).hexdigest(), table=table,
+                  signatures=type_signatures.signatures(config, program, image, table), layout=layout)
+    if trace:
+        from . import destructor_trace
+        result['destructor'] = destructor_trace.observe(config, program, reader, table)
+    return result
 
 
 def unique(pairs):
@@ -154,7 +158,7 @@ def run(config, args):
         from . import type_batch
         return type_batch.run(config, args.plan, args.limit, args.retry_blocked)
     if args.operation == 'inspect':
-        return inspect(config, args.program, args.table)
+        return inspect(config, args.program, args.table, trace=True)
     if args.operation == 'audit':
         from . import type_ledger
         return type_ledger.audit(snapshot(config, args.plan))

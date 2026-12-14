@@ -107,6 +107,7 @@ The type commands use the original executable and a fixed study. Build the
 
 ```sh
 python3 -m recon disasm bf2-linux-ia32
+python3 -m recon types inspect bf2-linux-ia32 _ZTVN4dice3hfe7console12LocalConsoleE > state/types-console.json
 python3 -m recon types inspect bf2-linux-ia32 _ZTVN4dice3hfe2io9MemStreamE > state/types-stream.json
 python3 -m recon types inspect bf2-linux-ia32 _ZTVN4dice3hfe5world6CameraE > state/types-camera.json
 ```
@@ -116,6 +117,15 @@ the index entry. Aliases, thunk identities and destructor variants remain
 separate. The index resolved 26 distinct normal method targets for MemStream
 and 133 for Camera, including inherited entries. It supplies parameter lists
 and qualifiers. Ordinary method symbols leave return types open.
+
+The `destructor` section traces the adjacent D1 and D0 slots through
+single public base tables. Each link records its table and symbol keys.
+An uninterrupted chain can show which class introduced the pair.
+A missing base table leaves ownership unresolved unless a separate
+witness supports a proposal. For LocalConsole, the report includes the
+typed constructor stores and member deallocation sites described in the
+[compiler study](dice.md#component-lifetime-validation). These observations
+do not assign a match verdict or modify an existing type snapshot.
 
 The layout reader recognizes a limited set of ia32 instruction sequences
 starting at function entries. It checks complete constructor stores and
