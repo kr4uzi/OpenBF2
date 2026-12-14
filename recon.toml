@@ -21,9 +21,8 @@ sha256 = "c5b150c96916a4c642daff03da3e9e52a7bccec6a7d6c6492494b57733c77977"
 select = ["*.exe", "*.dll"]
 output = "cache/originals/patch150"
 
-# The editor installer (version 1.3): editor programs and the `_r` builds. Same container
-# kind as the patch; its file-group folders are not mapped yet, so extraction stops with
-# "unmapped patch group" until they are.
+# The version 1.3 installer supplies the editor, its tools and the _r builds.
+# Set sources.editor.path in recon.local.toml and run recon extract editor.
 [sources.editor]
 kind = "sfx-cabinet"
 size = 53627617

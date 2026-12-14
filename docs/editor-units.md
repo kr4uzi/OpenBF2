@@ -4,7 +4,8 @@
 images with the corresponding `_r` images in the version 1.3 editor installer.
 The retail program id is the key. The dashboard uses the editor images as
 reference evidence only. Each retail program contributes once to production
-totals. Interpreter and compression library builds are outside this comparison.
+totals. Extraction keeps all 13 `_r` files. The report excludes `dice_py_r.dll`
+and `zlib121_r.dll` from the comparison.
 
 ## Reading the counts
 
@@ -47,20 +48,26 @@ unit was linked. Neither object counts nor path overlap establish a match.
 
 ## Reproduction
 
-Use a local copy of the installer and the configured Windows originals.
-From the checkout root, run the first command to regenerate the report and
-the second to compare a fresh measurement with the checked report.
+Set `[sources.editor].path` in `recon.local.toml` to the version 1.3 installer
+and configure the Windows originals. From the checkout root, run the first
+command to verify the report or the second to regenerate it.
 
 ```sh
-python3 -m recon.editor_units --installer "$EDITOR_INSTALLER"
-python3 -m recon.editor_units --installer "$EDITOR_INSTALLER" --check
+python3 -m recon.editor_units --check
+python3 -m recon.editor_units
 ```
 
-The reader checks the installer size and SHA-256 against `recon.toml`, then
-reads only matching members of the `Editor Root` cabinet group. Each expanded
-member must pass the cabinet size and MD5 checks. The per-image limit is
-32 MiB and the aggregate editor expansion limit is 64 MiB. Images stay in
-memory. No installer runs and no program files are extracted to disk.
+Both commands automatically [extract and verify](engine.md#editor-installer)
+the configured programs, reusing intact files. The reader checks each matching
+`_r` image at the cache root against its extraction digest. The `--check` option
+leaves the report unchanged even when the cache needs repair.
+
+To read directly from the cabinet without writing any program files, pass
+`--installer "$EDITOR_INSTALLER"` to either command. This mode checks the
+installer size and SHA-256 against `recon.toml` and expands only matching
+members of `Editor Root` in memory, verifying each member's size and MD5.
+Both modes limit the images used for comparison to 32 MiB each and 64 MiB
+in total. Neither runs the installer.
 
 A retail image must match its size, SHA-256 and C/C++ object total in
 `targets/inventory.csv`. A missing retail image gives null retail and overlap

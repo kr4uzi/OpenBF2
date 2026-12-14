@@ -1,4 +1,4 @@
-"""Compare the editor's _r images with their registered retail counterparts in memory."""
+"""Compare the editor's _r images with their registered retail counterparts."""
 import argparse
 from hashlib import sha256
 import json
@@ -8,6 +8,7 @@ import tomllib
 
 from . import extract, inventory
 from .config import Config, ReconError
+from .journal import run_lock
 from .media import open_regular
 from .util import atomic_json, digest, dumps
 
@@ -89,10 +90,7 @@ def _retail(config, key, row, settings):
     return result, paths
 
 
-def collect(config, installer):
-    settings, pairs = _mapping(config)
-    spec = settings['sources']['editor']
-    programs = {}
+def _installer_images(installer, spec):
     path = Path(installer)
     with open_regular(path.parent, path.name) as stream:
         image = extract.View(stream)
@@ -103,24 +101,52 @@ def collect(config, installer):
             h.update(block)
         _require(h.hexdigest() == spec['sha256'], 'installer SHA-256 mismatch')
         cab = extract.READERS[spec['kind']](image)
-        budget = 64 << 20
         for index, entry in enumerate(cab.files):
-            name = entry.path.lower()
-            if entry.groups != ['Editor Root'] or name not in pairs:
-                continue
-            key, row = pairs[name]
-            _require(key not in programs, 'duplicate editor counterpart for '+key)
-            _require(0 < entry.size <= min(_LIMIT, budget), 'oversized editor image')
-            budget -= entry.size
-            # Exhaust the generator to run Cabinet's length and MD5 checks.
-            editor, hints = _metadata(b''.join(cab.extract(index)), settings['inventory'], row['kind'])
-            retail, paths = _retail(config, key, row, settings['inventory'])
-            programs[key] = dict(editor=dict(editor, name=entry.path), retail=retail,
-                                 shared_paths=len(hints & paths) if paths is not None else None,
-                                 editor_only_paths=len(hints - paths) if paths is not None else None,
-                                 retail_only_paths=len(paths - hints) if paths is not None else None,
-                                 unresolved_objects=editor['objects'])
+            if entry.groups == ['Editor Root']:
+                yield entry.path, entry.size, cab.extract(index)
         _require(extract.source_stamp(stream, path) == stamp, 'installer changed during reading')
+
+
+def _cached_image(root, name, size, expected):
+    with open_regular(root, name) as stream:
+        data = stream.read(size+1)
+    _require(len(data) == size and sha256(data).hexdigest() == expected, 'changed editor image: '+name)
+    yield data
+
+
+def _configured_images(config, spec):
+    source = config.data['sources']['editor']
+    _require(all(source[k] == spec[k] for k in ('kind', 'size', 'sha256', 'select')),
+             'local settings changed the pinned editor source')
+    with run_lock(config.root):
+        rows = extract.run(config, 'editor')
+    root = config.root/source['output']
+    for name, (size, expected) in rows.items():
+        if '/' not in name:
+            yield name, size, _cached_image(root, name, size, expected)
+
+
+def collect(config, installer=None):
+    settings, pairs = _mapping(config)
+    spec = settings['sources']['editor']
+    images = _configured_images(config, spec) if installer is None else _installer_images(installer, spec)
+    programs = {}
+    budget = 64 << 20
+    for name, size, chunks in images:
+        if name.lower() not in pairs:
+            continue
+        key, row = pairs[name.lower()]
+        _require(key not in programs, 'duplicate editor counterpart for '+key)
+        _require(0 < size <= min(_LIMIT, budget), 'oversized editor image')
+        budget -= size
+        # Exhaust the generator to run all member integrity checks.
+        editor, hints = _metadata(b''.join(chunks), settings['inventory'], row['kind'])
+        retail, paths = _retail(config, key, row, settings['inventory'])
+        programs[key] = dict(editor=dict(editor, name=name), retail=retail,
+                             shared_paths=len(hints & paths) if paths is not None else None,
+                             editor_only_paths=len(hints - paths) if paths is not None else None,
+                             retail_only_paths=len(paths - hints) if paths is not None else None,
+                             unresolved_objects=editor['objects'])
     _require(programs, 'no matching editor programs')
     result = dict(version=1, installer_sha256=spec['sha256'], programs=programs)
     return dict(result, checksum=digest(result))
@@ -171,7 +197,7 @@ def read(config):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--root', type=Path, default=Path.cwd())
-    parser.add_argument('--installer', type=Path, required=True)
+    parser.add_argument('--installer', type=Path, help='read this installer in memory instead of populating the configured cache')
     parser.add_argument('--check', action='store_true')
     args = parser.parse_args()
     try:

@@ -13,6 +13,7 @@ recursively; machine paths belong only in that ignored file.
 | `toolchain run [--work FOLDER] NAME -- COMMAND…` | Offline compiler command with the work folder and caller UID/GID. |
 | `toolchain prove NAME` | Measured identity and compiler-owned-code report, intended for commit. |
 | `setup --only ref [--update]` | Detached worktree at `reference.commit`; changing an existing pin requires `--update` and a clean reference. |
+| `extract NAME [--list] [--all] [--out DIR] [--check] [--write-lock]` | Extract or verify programs from the [patch](#original-programs-from-the-patch-file) or [editor installer](#editor-installer). |
 | `ref SYMBOL_OR_ADDRESS [--program NAME]` | Unverified file hints and uniquely located definitions. |
 | `identify FILE [--json] [--units]` | ELF or PE metadata, input size and SHA-256; never executes the input. |
 | `identify --program NAME [--json]` | Same metadata, saved deterministically to `targets/NAME/identify.json`. |
@@ -123,6 +124,33 @@ output; a missing folder names `recon extract patch150` as the required command.
 An explicit original root takes precedence. The patch does not supply the
 configured `BF2ServerLauncher.exe`, `BF2VoiceSetup.exe`, `FireWallDLL.dll`,
 `dice_py.dll` or `zlib122.dll`; those need another original source.
+
+## Editor installer
+
+Set `[sources.editor].path` in `recon.local.toml` to the version 1.3 installer.
+Run `python3 -m recon extract editor` to populate `cache/originals/editor/`.
+The extractor checks the pinned installer and verifies the 56 selected EXE
+and DLL files against [editor.lock](../targets/sources/editor.lock). A repeat
+run keeps verified files and restores missing or damaged files. Use
+`python3 -m recon extract editor --check` to check the cache without the installer.
+
+| Cabinet group | Cache folder | Selected files |
+| --- | --- | ---: |
+| `Editor Root` | Cache root, including `BF2Editor.exe` and the `_r` builds | 29 |
+| `BF2Editor` | `BF2Editor/`, including `Plugin/` | 11 |
+| `Maya` | `Maya/` | 4 |
+| `Navmesh` | `Navmesh/` | 12 |
+
+The cache preserves paths within each group. Installer support files stay
+out of the export. Unknown groups and ambiguous destinations stop extraction.
+`--list` prints the selected paths. `--list --all` shows all 911 descriptors.
+`--all` exports 872 files and still checks the program lock. To pin and
+verify a full export separately, use `--all --write-lock` and `--all --check`.
+These use `targets/sources/editor.all.lock`.
+
+The [editor report](editor-units.md#reproduction) populates this cache on
+demand. Retail inventory, matching targets and progress totals stay separate.
+Extraction uses the same run lock as reconstruction and never runs the installer.
 
 ## Original-file inventory
 
