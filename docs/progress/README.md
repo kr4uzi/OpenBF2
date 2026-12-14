@@ -19,7 +19,7 @@ The [editor builds](../../targets/editor-units.json) provide reference evidence 
 | Binary | File bytes | Executable bytes | Exact function bytes | Translation units | Raw image agreement |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | [libaidll.so](aidll-linux-ia32.md) | 6,461,321 | 3,293,388 | — | 483 scopes, unmeasured | — |
-| [bf2](bf2-linux-ia32.md) | 16,042,193 | 8,610,604 | 13,276 / 8,281,113 (0.16%) | 6 / 786 complete | — |
+| [bf2](bf2-linux-ia32.md) | 16,042,193 | 8,610,604 | 14,388 / 8,281,113 (0.17%) | 7 / 786 complete | — |
 
 ## Windows IA-32
 

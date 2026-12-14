@@ -53,6 +53,17 @@
       "option_set": "streams",
       "source": ""
     },
+    "33:3927": {
+      "bodies": {
+        "33:33099": "slot_33_33099",
+        "33:42802": "slot_33_42802"
+      },
+      "kind": "source",
+      "name": "StatsMonitor.cpp",
+      "option_set": "streams",
+      "runtime": "33:34",
+      "source": "src/Game/Main/StatsMonitor.cpp"
+    },
     "33:4509": {
       "bodies": {
         "33:28427": "slot_33_28427"
