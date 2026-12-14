@@ -56,6 +56,17 @@ class Analysis(unittest.TestCase):
             with self.assertRaises(ReconError):
                 rea.expert(self.config, self.profile, self.item | change)
 
+    def test_large_procedure_keeps_two_bounded_sections_with_an_explicit_gap(self):
+        code = 'start\n'+'return 7;\n'*2400+'middle\n'+'return 8;\n'*2400+'end'
+        atomic_json(self.path, dict(item=self.item, sha256=self.sha,
+                                    result=dict(self.result, normalized_result=code)))
+        packet = rea.section(self.config, self.sha, self.item)
+        self.assertIn('start', packet)
+        self.assertIn('end', packet)
+        self.assertIn('Intervening lines omitted', packet)
+        self.assertNotIn('middle', packet)
+        self.assertLess(len(packet.encode()), 32768)
+
     def test_optional_absent_oversized_or_failed(self):
         self.assertFalse(rea.expert(self.config, self.profile, self.item))
         self.config.local['rea'] = dict(command=[sys.executable, '-c', 'raise SystemExit(4)'])
