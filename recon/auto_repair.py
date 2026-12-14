@@ -65,8 +65,14 @@ def proposals(config, plan, state, current, files, histories, db):
                         failed_body=body.decode() if diagnostics else ''):
                     if (proposal['kind'] == 'arithmetic') != bool(diagnostics):
                         continue
-                    key = digest([sid, proposal, (evidence or {}).get('candidate'), state['files']])
-                    if key in state.get('type_trials', {}) or key in seen:
+                    # Only consumers of these headers are rebuilt. Other
+                    # source changes do not justify repeating a failed trial.
+                    consumers = affected(plan, current, item, proposal['changes'])
+                    inputs = {i['unit']: current[i['symbol']]['dependencies'] for i in consumers}
+                    base = [sid, proposal, (evidence or {}).get('candidate')]
+                    key = digest([*base, inputs])
+                    legacy = digest([*base, state['files']])
+                    if {key, legacy} & state.get('type_trials', {}).keys() or key in seen:
                         continue
                     seen.add(key)
                     yield key, item, proposal, body
@@ -133,12 +139,22 @@ def check(config, plan, image, state, current, key, item, proposal, body):
     unit = auto.Candidate(config, plan, item, current[sid])
     if body:
         edits[unit.source] = unit.body(body)
+    if proposal['kind'] == 'virtual-return':
+        # The compiler's return convention is part of the declaration, not
+        # expressible by a replacement body. Re-derive both edits locally.
+        from . import auto_returns
+        files = {p: (tree/p).read_bytes().decode() for p in state['files']}
+        if body or proposal != auto_returns.propose(plan, image, files, current[sid], item):
+            raise ReconError('changed virtual return evidence')
+        edits[unit.source] = proposal['definition'].encode()
     if unit.inputs != state['files']:
         raise ReconError('changed type proposal source')
     selected = affected(plan, current, item, changes)
     prior = {i['symbol']: current[i['symbol']] for i in selected}
     trial = dict(symbol=sid, kind=proposal['kind'], type=proposal['type'], headers=sorted(changes),
                  owners=sorted({i['unit'] for i in selected}), status='rejected')
+    if proposal.get('unresolved'):
+        trial['unresolved'] = proposal['unresolved']
 
     def measure():
         return auto_plan.measure(config, plan, image, tree, selected, assisted=True, replacements=edits)
@@ -177,6 +193,31 @@ def check(config, plan, image, state, current, key, item, proposal, body):
     atomic_json(root/'run.json', state)
     recover(root, plan, state)
     return trial
+
+
+def prerequisite(config, plan, image, state, current):
+    """At most one original-backed declaration trial at a clean batch boundary."""
+    from . import auto_returns
+    if (len(plan['units']) != 1 or {'active', 'pending', 'paused', 'pending_type'} & state.keys()
+            or state.get('batch') and state['batch']['phase'] not in state.get('checked', [])
+            or auto_returns.BASE not in state['files'] or auto.paused(config)):
+        return None
+    root = auto_plan.folder(config)
+    files = {p: (root/'current'/p).read_bytes().decode() for p in state['files']}
+    for item in plan['remainder']:
+        sid = item['symbol']
+        proposal = auto_returns.propose(plan, image, files, current[sid], item)
+        if not proposal:
+            continue
+        key = digest([sid, proposal, state['files']])
+        if key in state.get('type_trials', {}):
+            continue
+        log('Checking virtual return', item['prototype'], flush=True)
+        trial = check(config, plan, image, state, current, key, item, proposal, None)
+        if trial['status'] != 'accepted':
+            state.setdefault('type_trials', {})[key] = trial
+            atomic_json(root/'run.json', state)
+        return trial
 
 
 def repair(config, plan, image, state, current, limit, *, previous=None):

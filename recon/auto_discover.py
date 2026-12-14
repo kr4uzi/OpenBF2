@@ -9,7 +9,7 @@ import sqlite3
 import unicodedata
 
 from match import ELF, Unusable
-from . import (auto, auto_evidence, auto_extend, auto_plan, auto_profiles, auto_schedule, auto_slots, build,
+from . import (auto, auto_evidence, auto_extend, auto_plan, auto_profiles, auto_repair, auto_schedule, auto_slots, build,
                calibration, comparison, component_corpus, header_drafts, source, type_inventory)
 from .config import ReconError
 from .output import status as log
@@ -285,7 +285,8 @@ def recheck(config, unit):
     if prepare(view, plan, values, image).get('status') == 'blocked':
         raise ReconError('blocked owner '+unit)
     rows, state = auto.initialize(view, plan)
-    auto.checkpoint(view, plan, image, state, rows)
+    rows = auto.checkpoint(view, plan, image, state, rows)
+    auto_repair.prerequisite(view, plan, image, state, rows)
     return auto.status(view)
 
 
@@ -389,9 +390,10 @@ def run(config, units, limit=0, *, continuation=False, production=False):
         rows, state = auto.initialize(view, plan)
         if not state.get('checked'):
             if not state.get('snapshot'):
-                auto.checkpoint(view, plan, image, state, rows)
+                rows = auto.checkpoint(view, plan, image, state, rows)
             state['checked'] = ['baseline']
             atomic_json(root/'run.json', state)
+        auto_repair.prerequisite(view, plan, image, state, rows)
         if policy:
             # The policy was built before admission. The freshly generated
             # plan and its checked baseline can qualify in this same pass.
