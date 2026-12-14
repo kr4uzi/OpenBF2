@@ -108,3 +108,18 @@ class Advance(unittest.TestCase):
                 self.assertEqual(cli.main(['auto']+args), 2)
             self.publish.return_value = dict(blocked=256, candidates=256)
             self.assertEqual(cli.main(['auto', 'publish']), 1)
+
+    def test_promote_cli_and_distinct_limits(self):
+        from recon import auto_dashboard, auto_promote
+        with patch.object(cli, 'Config', return_value=self.config), patch.object(cli, 'print'), \
+                patch.object(auto_promote, 'run', return_value=dict(status='verified')) as promote, \
+                patch.object(auto_dashboard, 'run', side_effect=lambda _, execute: execute()) as dashboard:
+            self.assertEqual(cli.main(['auto', 'promote', '--unit', '3:1', '--limit', '2']), 0)
+            promote.assert_called_once_with(self.config, 1, unit='3:1', limit=2, publish=False)
+            dashboard.assert_not_called()
+            self.assertEqual(cli.main(['auto', 'promote', '--units', '2', '--apply']), 0)
+            promote.assert_called_with(self.config, 2, unit=None, limit=1, publish=True)
+            dashboard.assert_called_once()
+            for args in (['--units', '0'], ['--limit', '-1'], ['--symbol', '3:2'],
+                         ['--unit', '3:1', '--units', '2'], ['--profile', 'other']):
+                self.assertEqual(cli.main(['auto', 'promote']+args), 2)

@@ -31,6 +31,8 @@ the current limits of the compiler evidence.
 | `python3 -m recon auto profiles --limit 4` | Complete up to three discovery builds and one independent validation. |
 | `python3 -m recon auto advance --units 1 --limit 2` | Run a bounded pass with one additional owner and a shared budget of two function dispatches. |
 | `python3 -m recon auto bootstrap` | Preview the first complete production units. Add `--apply` to request installation after validation. |
+| `python3 -m recon auto promote --units 2 --limit 1` | Try up to two new production units with one completion proposal per file. No worker calls. Add `--apply` to install complete units. |
+| `python3 -m recon auto promote --unit 33:571` | Select one unmapped continuation or enrolled file, including a previously blocked file. |
 | `python3 -m recon auto eligible` | Inspect production mappings for exact checkpoint bodies. |
 | `python3 -m recon auto publish --symbol 33:51921 --unit 33:85` | Request an independent production comparison for a mapped pool body. Omit `--unit` for the continuation. |
 
@@ -190,15 +192,66 @@ The engine replays the comparisons and records the source hashes and
 mapping in a generated receipt. An interrupted installation resumes before
 another dispatch.
 
-Subsequent passes can publish only bodies with compatible production
-mappings and marked declarations. The engine checks the original,
-compiler identity, settings, dependencies and runtime, then replays
-the queue comparison and independently checks the production unit for
-regressions. `auto eligible` checks mappings only. Both `eligible` and
-`publish` accept repeated `--symbol` selectors. Without selectors they
-inspect all exact bodies in the chosen queue. Unmapped owners need
-a supported production build description and validated compiler scope.
-No isolated count contributes to the production progress meter.
+For an existing mapping the engine compares changed bodies with the
+ordinary function publication checks. It verifies the original, compiler
+identity, settings, dependencies and runtime, then replays the queue
+comparison and independently checks production for regressions.
+`auto eligible` checks mappings only. Both `eligible` and `publish` accept
+repeated `--symbol` selectors. Without selectors they inspect all exact
+bodies in the chosen queue.
+
+### Adding a source file
+
+After the initial installation, `auto advance` also tries up to `--units`
+new production mappings, with one repair proposal per file. This is
+separate from its isolated discovery bound and its `--limit` worker
+budget. Use `auto promote` to run just this stage. Its `--limit` sets
+the number of completion proposals per file, in addition to the first
+source comparison. Both bounds default to one. A preview runs the real
+compiler and joint comparison without installing sources.
+
+A candidate needs a frozen checkpoint, an exact body, a registered
+discovery path and validated compiler settings. Experimental overrides
+and independent validation files stay outside this selection. The
+coordinator checks that all rows refer to one object and the same
+resolved dependencies. It recreates the body markers and builds a private
+tree from the production sources and the compared include closure.
+Compatible declarations can be reused. Small sets of missing constants
+can be added. Conflicts block the file. Some inputs allow a narrower
+declaration set, such as the input record without the device interfaces.
+
+The unit report directs bounded repairs for startup, storage, constructors,
+method placement, binding and definition order. Some proposals depend on
+specific original symbols and source forms. Other findings remain open.
+A differing weak copy can explain an unplaced reference without proving
+its placement. These diagnostics never change a match verdict.
+
+Installation requires a complete unit verdict, exact mapped bodies,
+no binding conflicts and preservation of earlier facts. A second fresh
+build must reproduce the candidate object and leave every previous
+production object unchanged. Joint comparisons before and after must
+retain the exact functions and complete units and confirm each new
+body. A complete object verifies emitted code and data. Unused header
+members and declarations can still require separate type evidence.
+
+With `--apply`, incomplete trials are recorded under `state/owners/blocked/`.
+An improved, regression-free source can be retained privately under
+`state/owners/trials/`. Unchanged blocked candidates yield to other files.
+Use an explicit `--unit` to retry. A partial batch reports the outcome
+of every selected file. Only complete owners enter the production tree.
+The header receipt records the preimages and new hashes. The mapping
+is written last. An interrupted publication must replay the same evidence
+before new work can run. A conflicting edit stops recovery.
+
+### Updating progress
+
+Applying commands run the ordinary production build and refresh the
+dashboard after production inputs change. A private intent permits
+recovery if the build or render is interrupted. User edits to generated
+files block replacement. Text outside the progress block in the README
+is preserved. Only production comparisons contribute to the meter.
+Check a local measurement with `python3 -m recon progress --measure bf2-linux-ia32 --check`
+and the saved pages with `python3 -m recon progress --check`.
 
 ## Windows comparison
 

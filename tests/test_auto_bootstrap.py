@@ -11,7 +11,7 @@ from support import RootCase
 from test_stream_startup import fixture
 
 
-class Bootstrap(RootCase):
+class BootstrapFixture(RootCase):
     def setUp(self):
         super().setUp()
         image, crt, self.obj, _ = fixture()
@@ -77,6 +77,8 @@ class Bootstrap(RootCase):
         atomic_json(queue/'run.json', dict(baseline=digest(snapshot), snapshot=digest(snapshot),
                                            files=comparison.source_inputs(tree)))
 
+
+class Bootstrap(BootstrapFixture):
     def check(self, publish=True):
         with journal.run_lock(self.root):
             return boot.run(self.config, profile='profile.json', experiment='1', publish=publish)

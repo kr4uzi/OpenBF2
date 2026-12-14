@@ -92,12 +92,12 @@ def parser():
     auto = commands.add_parser('auto', help='prepare, run or inspect the isolated function queue')
     auto.add_argument('action', choices=['prepare', 'run', 'status', 'verify', 'continue', 'recheck',
                                          'discover', 'expand', 'repair', 'profiles', 'eligible', 'publish',
-                                         'bootstrap', 'advance'])
+                                         'bootstrap', 'advance', 'promote'])
     auto.add_argument('--pilot', action='store_true', help='stop after the frozen pilot')
     auto.add_argument('--limit', type=int, help='function, repair or compiler experiment bound')
-    auto.add_argument('--units', type=int, help='maximum number of source files to examine during expansion')
-    auto.add_argument('--apply', action='store_true', help='apply verified production changes during bootstrap or advance')
-    auto.add_argument('--unit', help='enrolled pool owner to inspect, recheck or publish')
+    auto.add_argument('--units', type=int, help='maximum number of source files to examine during expansion or promotion')
+    auto.add_argument('--apply', action='store_true', help='apply verified production changes during bootstrap, promotion or advance')
+    auto.add_argument('--unit', help='isolated owner to inspect, recheck, publish or promote')
     auto.add_argument('--profile', help='registered compiler study or production profile')
     auto.add_argument('--experiment', help='selected production experiment number')
     auto.add_argument('--symbol', action='append', help='restrict publication to a symbol, repeatable')
@@ -148,17 +148,24 @@ def main(argv=None):
             selected = args.profile or ownership_profile.PATH
             if (args.action != 'run' and args.pilot
                     or args.limit is not None and args.action not in (
-                        'run', 'continue', 'expand', 'advance', 'repair', 'profiles')
+                        'run', 'continue', 'expand', 'advance', 'repair', 'profiles', 'promote')
                     or args.limit is not None and args.limit < 1
-                    or args.units is not None and (args.action not in ('expand', 'advance') or args.units < 1)
-                    or args.apply and args.action not in ('bootstrap', 'advance')
+                    or args.units is not None and (args.action not in ('expand', 'advance', 'promote') or args.units < 1)
+                    or args.apply and args.action not in ('bootstrap', 'advance', 'promote')
                     or args.action not in ('eligible', 'publish') and args.symbol
-                    or args.unit is not None and (not args.unit or args.action not in ('eligible', 'publish', 'recheck'))
+                    or args.unit is not None and (not args.unit or args.action not in ('eligible', 'publish', 'recheck', 'promote'))
+                    or args.unit and args.units is not None
                     or args.action not in ('eligible', 'publish', 'bootstrap', 'profiles') and args.profile is not None
                     or args.action not in ('eligible', 'publish', 'bootstrap') and args.experiment is not None
                     or args.action == 'profiles' and selected not in (auto_profiles.PATH, ownership_profile.PATH)):
                 raise ReconError('incompatible automatic action or nonpositive bound')
             view = auto_discover.owner_view(config, args.unit) if args.unit else auto_extend.extended(config)
+            def production(execute):
+                if not args.apply and args.action != 'publish':
+                    return execute()
+                from . import auto_dashboard
+                return auto_dashboard.run(config, execute)
+
             if args.action == 'status':
                 result = auto.status(config)
                 if (auto.auto_plan.folder(view)/'baseline.json').exists():
@@ -173,16 +180,21 @@ def main(argv=None):
             elif args.action in ('publish', 'eligible'):
                 publish = args.action == 'publish'
                 with command_signals(), run_lock(config.root, required=publish):
-                    result = auto_publish.run(view, publish=publish, profile=selected,
-                                              experiment=args.experiment or '1', symbols=args.symbol)
+                    result = production(lambda: auto_publish.run(
+                        view, publish=publish, profile=selected, experiment=args.experiment or '1', symbols=args.symbol))
             else:
                 with command_signals(), run_lock(config.root):
                     if args.action == 'advance':
                         from . import auto_advance
-                        result = auto_advance.run(config, args.units or 1, args.limit or 0, publish=args.apply)
+                        result = production(lambda: auto_advance.run(
+                            config, args.units or 1, args.limit or 0, publish=args.apply))
+                    elif args.action == 'promote':
+                        from . import auto_promote
+                        result = production(lambda: auto_promote.run(
+                            config, args.units or 1, unit=args.unit, limit=args.limit or 1, publish=args.apply))
                     elif args.action == 'bootstrap':
-                        result = auto_bootstrap.run(view, profile=selected,
-                                                    experiment=args.experiment or '1', publish=args.apply)
+                        result = production(lambda: auto_bootstrap.run(
+                            view, profile=selected, experiment=args.experiment or '1', publish=args.apply))
                     elif args.action == 'profiles':
                         study = auto_profiles if selected == auto_profiles.PATH else ownership_profile
                         result = study.run(config, args.limit or 1)

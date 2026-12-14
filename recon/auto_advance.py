@@ -1,6 +1,8 @@
 """One bounded pass across independent compiler, type, worker and production gates."""
+import re
+
 from . import (auto, auto_bootstrap, auto_discover, auto_extend, auto_plan, ownership_profile,
-               auto_publish, auto_repair, build)
+               auto_owners, auto_promote, auto_publish, auto_repair, build, headers, source)
 from .config import ReconError
 from .util import digest
 
@@ -14,6 +16,8 @@ def _resume(config):
     receipt = config.root/auto_bootstrap.RECEIPT
     if receipt.exists() and not auto.read(receipt)['applied']:
         return 'bootstrap'
+    if auto_promote.pending(config.root):
+        return 'owners'
     for path in sorted((config.root/'state/loops').glob('*.json')):
         record = auto.read(path)
         if record.get('pending') and record.get('automatic'):
@@ -21,24 +25,76 @@ def _resume(config):
     return None
 
 
-def production(config, study, apply, resume=None):
+def _without_comments(body):
+    # Preserve whitespace inside literals and separation across comments.
+    plain = source.MASK.sub(lambda m: ' ' if m[0].startswith('/') else m[0], body.decode())
+    return re.sub(source.MASK.pattern+r'|\s+', lambda m: ' ' if m[0].isspace() else m[0], plain, flags=re.S)
+
+
+def _changes(queue, desc):
+    """Avoid selecting a compiler profile once per unchanged published body."""
+    root = auto_plan.folder(queue)
+    if not (root/'run.json').is_file():
+        return []
+    state = auto.read(root/'run.json')
+    if not state.get('snapshot') or {'active', 'pending', 'pending_type', 'paused'} & state.keys():
+        return []
+    plan, items, rows = auto_publish._queue(queue, root, state)
+    selected = []
+    sources = {}
+    for item in items:
+        key, sid = item['unit'], item['symbol']
+        record = desc['units'].get(key)
+        if not record or rows[sid]['state'] != 'exact':
+            continue
+        path = plan['units'][key]
+        slot = record.get('bodies', {}).get(sid)
+        if slot and record.get('source') == path and slot == plan['description']['units'][key]['bodies'].get(sid):
+            left, right = (f'/* {tag}:{slot} */'.encode() for tag in ('recon', 'end'))
+            if path not in sources:
+                sources[path] = [headers._path(base, path).read_bytes() for base in (queue.root, root/'current')]
+            data = sources[path]
+            if all(d.count(left) == d.count(right) == 1 and d.index(left) < d.index(right) for d in data):
+                bodies = [d.split(left)[1].split(right)[0].strip() for d in data]
+                if bodies[0] == bodies[1]:
+                    continue
+                # Automatic registration removes reference comments. Equality
+                # here only saves dispatch and never supplies a match fact.
+                if all(b'__LINE__' not in b for b in bodies) and len(set(map(_without_comments, bodies))) == 1:
+                    continue
+        selected.append(sid)
+    return selected
+
+
+def production(config, study, apply, resume=None, *, units=1):
     view = auto_extend.extended(config)
     if study['status'] != 'validated':
         return dict(status='blocked', reason=study.get('reason', 'validated game profile required for production'))
     options = dict(profile=ownership_profile.PATH, experiment=study['winner'], publish=apply)
     if resume == 'bootstrap' or not build.description_path(config, auto_plan.PROGRAM).exists():
         return auto_bootstrap.run(view, **options)
-    views = [view]+[auto_discover.owner_view(config, key) for key in auto_discover.status(config).get('owners', {})]
+    if resume == 'owners':
+        return auto_promote.run(config, units, publish=apply, study=study)
+    desc = None if resume else build.validate_description(auto.read(build.description_path(config, auto_plan.PROGRAM)))
     reports = {}
-    for queue in views:
+    for queue in auto_owners.queues(config):
         folder = auto_plan.folder(queue)
         if resume and digest(auto.read(folder/'plan.json')) != resume['plan']:
             continue
         if auto.paused(queue):
             return dict(status='blocked', reason='pause file', queues=reports)
-        selected = [resume['symbol']] if resume else None
+        selected = [resume['symbol']] if resume else _changes(queue, desc)
+        if not selected:
+            continue
         report = auto_publish.run(queue, symbols=selected, **options)
         reports[folder.name] = {k: v for k, v in report.items() if k != 'rows'}
+    if not resume:
+        if _resume(config):
+            return dict(status='blocked', reason='pending symbol integration', queues=reports)
+        result = auto_promote.run(config, units, publish=apply, study=study)
+        if any(r['blocked'] for r in reports.values()):
+            result['status'] = 'blocked'
+        return dict(result, queues=reports)
     if not reports:
         return dict(status='blocked', reason='pending publication has no matching queue')
     done = sum(row['published']+row['current']+row['mapped'] for row in reports.values())
@@ -89,7 +145,7 @@ def run(config, units, limit=0, *, publish=False):
             result['continuation'] = auto.status(view)
     if _paused(config):
         return dict(result, stopped='pause file')
-    outcome = result['production'] = production(config, study, publish, resume)
+    outcome = result['production'] = production(config, study, publish, resume, units=units)
     if publish and outcome['status'] in ('blocked', 'partial'):
         result['status'] = 'blocked'
     return result

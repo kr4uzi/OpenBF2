@@ -145,3 +145,18 @@ class RuntimeComparison(unittest.TestCase):
             result = self.unit().measure()
         self.assertEqual((result['unit_state'], result['state'], result['facts']), ('unusable', 'unverified', []))
         self.assertIn('runtime evidence', result['diagnostics'])
+
+    def test_newly_registered_runtime_still_requires_the_pinned_provider(self):
+        with patch.object(stream_units, 'TARGETS', ()):
+            self.desc['units']['5:6']['runtime'] = '5:1'
+            atomic_json(self.path, self.desc)
+            self.assertEqual(self.unit().measure()['state'], 'exact')
+            self.desc['units']['5:6']['runtime'] = '5:2'
+            atomic_json(self.path, self.desc)
+            with self.assertRaisesRegex(ReconError, 'provider'):
+                self.unit()
+            self.desc['units']['5:6']['runtime'] = '5:1'
+            del self.desc['units']['5:1']
+            atomic_json(self.path, self.desc)
+            with self.assertRaisesRegex(ReconError, 'provider'):
+                self.unit()

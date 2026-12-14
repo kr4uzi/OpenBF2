@@ -1,0 +1,282 @@
+"""Prepare new production owners from frozen queue snapshots. No live source writes here."""
+from dataclasses import dataclass
+from hashlib import sha256
+from itertools import islice
+from pathlib import Path
+import re
+from types import SimpleNamespace
+
+from match import ELF, Unusable
+from match.unit import run_unit
+from . import (assessment, auto, auto_completion, auto_discover, auto_extend, auto_headers,
+               auto_plan, auto_publish, auto_slots, build, calibration, comparison, headers,
+               stream_stage, stream_units, type_check)
+from .config import ReconError
+from .util import atomic_bytes, atomic_json, digest, file_hash
+
+
+PROGRAM = auto_plan.PROGRAM
+MAPPING = 'targets/'+PROGRAM+'/build.json'
+RUNTIME = stream_stage.RUNTIME
+ERRORS = (ReconError, Unusable, OSError, ValueError, KeyError)
+
+
+def require(ok, message):
+    if not ok:
+        raise ReconError('owner: '+message)
+
+
+def hashes(files):
+    return {k: sha256(v).hexdigest() for k, v in files.items()}
+
+
+def project(dependencies):
+    return {v['path'].removeprefix('/checkout/') for v in dependencies.values() if v != 'kit'}
+
+
+@dataclass
+class Owner:
+    view: object
+    state: dict
+    plan: dict
+    key: str
+    items: dict
+    rows: dict
+
+    @property
+    def path(self):
+        return self.plan['units'][self.key]
+
+    @property
+    def exact(self):
+        return sum(r['state'] == 'exact' for r in self.rows.values())
+
+    @property
+    def dependencies(self):
+        return next(iter(self.rows.values()))['dependencies']
+
+    @property
+    def checkpoint(self):
+        return dict(plan=digest(self.plan), snapshot=self.state['snapshot'], results=digest(self.rows))
+
+    def verify(self):
+        require(not auto.paused(self.view), 'pause file')
+        folder = auto_plan.folder(self.view)
+        require(auto.read(folder/'run.json') == self.state, 'queue changed during comparison')
+        plan, _, rows = auto_publish._queue(self.view, folder, self.state)
+        require(plan == self.plan and self.rows == {s: rows[s] for s in self.items},
+                'different queue checkpoint')
+
+    def proposal(self, live, desc, profile, scope):
+        path = self.path
+        require(self.key in scope and scope[self.key] == path, 'outside validated discovery paths')
+        require(self.key not in self.plan.get('experiments', {}) and all(
+            profile[k] == self.plan['profile'][k] for k in
+            ('program', 'program_sha256', 'kit', 'language', 'identity', 'judge_sha256', 'spec')),
+            'experimental settings or profile drift')
+        require(self.key not in desc['units'] and path.casefold() not in {p.casefold() for p in live},
+                'source or mapping already present')
+        require(re.fullmatch(r'src/(?:[\w-]+/)*[\w-]+\.cpp', path, re.ASCII), 'unsupported source path')
+        record = self.plan['description']['units'][self.key]
+        require(record['kind'] == 'source' and record['source'] == path and record['name'] == Path(path).name
+                and record['bodies'].keys() == self.items.keys()
+                and self.plan['description']['option_sets'][record['option_set']] == profile['spec'],
+                'inconsistent isolated mapping')
+        tree = auto_plan.folder(self.view)/'current'
+        deps = self.dependencies
+        require(path in project(deps) and build.dependency_hashes(tree, deps) == deps
+                and len({r['object_sha256'] for r in self.rows.values()}) == 1
+                and all(r['dependencies'] == deps and r['source_sha256'] == self.state['files'][path]
+                        for r in self.rows.values()), 'inconsistent queue object or dependencies')
+        files = {p: build.tree_path(tree, p).read_bytes() for p in project(deps)}
+        require(hashes(files).items() <= self.state['files'].items(), 'changed isolated input')
+        files = auto_headers.owner_inputs(path, files)
+        needed = files.keys()-{path}
+        overlay = auto_headers.propose(live, files, needed, dedicated='-DDEDICATED=1' in profile['spec']['options'])
+        require(not overlay['conflicts'], 'header conflicts '+str(overlay['conflicts'])[:1024])
+        changes = overlay['changes']
+        changes[path] = self.clean(files[path])
+        auto_headers._includes(path, changes[path].decode(), live.keys() | files.keys(), needed)
+        sets = desc['option_sets'].copy()
+        option = next((k for k, spec in sets.items() if spec == profile['spec']), None)
+        if not option:
+            option = 'game-'+digest(profile['spec'])[:12]
+            require(option not in sets, 'conflicting option set')
+            sets[option] = profile['spec']
+        new = dict(kind='source', source=path, name=record['name'], option_set=option, bodies=record['bodies'])
+        mapping = dict(desc, option_sets=sets, units=desc['units'] | {self.key: new})
+        return changes, build.validate_description(mapping), overlay['reused']
+
+    def clean(self, data):
+        """Remove unreviewed annotations and derive every slot from the marked prototype again."""
+        text = data.decode()
+        original = self.plan['description']['units'][self.key]['bodies']
+        for slot in original.values():
+            text = text.replace('/* recon:'+slot+' */ ', '').replace(' /* end:'+slot+' */', '')
+        plain = auto_headers._clean(text.encode())
+        plain = re.sub(r'\{\n\n', '{\n', plain)
+        plain = re.sub(r'\n\n(?=[ \t]*\})', '\n', plain)
+        comparison.style(plain, header=True)
+        marked, slots, rejected = auto_slots.map_slots(plain, {s: i['prototype'] for s, i in self.items.items()})
+        require(not rejected and slots == original and all(
+            auto_slots.declarations(marked, slot, '') == auto_slots.declarations(data.decode(), slot, '')
+            for slot in slots.values()), 'changed body mapping')
+        return marked.encode()
+
+
+def queues(config):
+    yield auto_extend.extended(config)
+    for key in auto_discover.status(config).get('owners', {}):
+        yield auto_discover.owner_view(config, key)
+
+
+def candidates(config):
+    for view in queues(config):
+        folder = auto_plan.folder(view)
+        if not (folder/'run.json').exists():
+            continue
+        state = auto.read(folder/'run.json')
+        if not state.get('snapshot') or {'pending', 'paused', 'active', 'pending_type'} & state.keys():
+            continue
+        plan, items, rows = auto_publish._queue(view, folder, state)
+        for key in plan['units']:
+            group = {r['symbol']: r for r in items if r['unit'] == key}
+            if group:
+                yield Owner(view, state, plan, key, group, {s: rows[s] for s in group})
+
+
+def compile_tree(config, work, files, desc, profile, keys):
+    """Use a new object directory on every call, including the independent replay."""
+    for key in keys:
+        record = desc['units'][key]
+        option = record.get('option_set', desc['defaults'].get(build.language(record['name'])))
+        require(desc['option_sets'].get(option) == profile['spec'], 'unregistered build settings '+key)
+        if key == RUNTIME:
+            require(record['kind'] == 'library' and record['name'] == 'crtstuff.c'
+                    and not record['source'] and not record.get('member')
+                    and record['input'] == stream_units.runtime_input(config), 'unexpected runtime provider')
+        else:
+            require(record['kind'] == 'source' and record['source'] in files
+                    and record['name'] == Path(record['source']).name, 'unexpected source input '+key)
+    tree = work/'tree'
+    for name, data in files.items():
+        atomic_bytes(build.tree_path(tree, name), data)
+    atomic_json(work/'build.json', desc)
+    isolated = SimpleNamespace(root=tree, original=config.original, kit_config=config)
+    manifest = build.build(isolated, PROGRAM, units=sorted(keys), description=work/'build.json',
+                           manifest=work/'manifest.json', cache=work/'objects')
+    rows = {r['unit']: r for r in manifest['units']}
+    require(len(rows) == len(manifest['units']) and rows.keys() == set(keys)
+            and manifest['program_sha256'] == profile['program_sha256']
+            and build.judge_hash() == profile['judge_sha256'], 'different program, judge or population')
+    for key, row in rows.items():
+        library = key == RUNTIME
+        if row['status'] == 'failed':
+            log = Path(row['log']).read_text(errors='replace')[:1024] if 'log' in row else ''
+            raise comparison.CompileError(key+' '+row['reason']+' '+log)
+        require(row['status'] == ('library' if library else 'built')
+                and row['kind'] == ('library' if library else 'source')
+                and row['identity'] == dict(profile['identity'], options=profile['spec'])
+                and file_hash(row['object']) == row['sha256'], 'unverified compiler or object '+key)
+        if library:
+            require(row['sha256'] == stream_units.CRT_SHA and
+                    desc['units'][key]['input'] == stream_units.runtime_input(config), 'changed runtime provider')
+        else:
+            deps = row['dependencies']
+            require(build.dependency_hashes(tree, deps) == deps and
+                    desc['units'][key]['source'] in project(deps), 'changed build dependencies '+key)
+    require(comparison.source_inputs(tree) == hashes(files), 'changed staging inputs')
+    return rows
+
+
+def compare(image, rows, key, items):
+    row = rows[key]
+    obj = ELF.read(row['object'])
+    runtime = None
+    if key in stream_stage.FILES or key in comparison._EXTRA_RUNTIME_UNITS or any(
+            s.name == stream_units.HANDLE and not s.section for s in obj.symtab):
+        runtime = int(RUNTIME.split(':')[1]), ELF.read(rows[RUNTIME]['object'])
+    judge, report, code = run_unit(image, obj, int(key.split(':')[1]), runtime=runtime)
+    require(build.record_key(judge.record) == key and report['object_sha256'] == row['sha256'],
+            'wrong compared owner')
+    facts = type_check.unit_facts(judge, report, None)
+    layout = {(r['symbol_table'], r['symbol_index']): r for r in judge.layout}
+    results = {}
+    for sid, item in items.items():
+        target = assessment.resolve(image, key, sid, layout=layout)
+        require(target.binding in (0, 1) and (target.value, target.size) == (item['address'], item['size']),
+                'wrong function identity '+sid)
+        results[sid] = assessment.from_report(image, obj, target, judge, report, runtime=runtime)
+    complete = (not code and report['state'] == 'complete' and not facts['binding_conflicts']
+                and all(r['state'] == 'exact' and type_check.supported(facts, s) for s, r in results.items()))
+    return judge, report, results, complete
+
+
+def trial(config, image, owner, files, desc, profile, expected):
+    from . import auto_coverage
+    with calibration.workspace(config) as tmp:
+        rows = compile_tree(config, Path(tmp), files, desc, profile, {owner.key, RUNTIME})
+        row = rows[owner.key]
+        require(project(row['dependencies']) == expected, 'different project dependency set')
+        judge, report, results, complete = compare(image, rows, owner.key, owner.items)
+        lost = sorted({f for s, r in results.items() for f in assessment.regressions(owner.rows[s], r)})
+        detail = dict(state=report['state'], counts=report['counts'], object_sha256=row['sha256'],
+                      exact=sum(r['state'] == 'exact' for r in results.values()), regressions=lost[:5],
+                      tasks=auto_completion.tasks(report))
+        if not complete:
+            detail['foreign_literals'] = auto_coverage.foreign_literals(judge, report)
+        if complete and not lost:
+            if 'runtime' in report:
+                desc['units'][owner.key]['runtime'] = RUNTIME
+            return detail, report, True
+        return detail, report, False
+
+
+def _retain(config, owner, files, detail):
+    """Keep a private, content-addressed trial for further work. Never use it as evidence."""
+    key = digest([owner.checkpoint, hashes(files), detail])
+    base = 'state/owners/trials/'+key+'/'
+    for name, data in files.items():
+        atomic_bytes(headers._path(config.root, base+name), data)
+    atomic_json(headers._path(config.root, base+'trial.json'),
+                dict(checkpoint=owner.checkpoint, files=hashes(files), comparison=detail))
+    return base
+
+
+def attempt(config, image, owner, live, desc, profile, scope, limit, result, *, retain=False):
+    changes, mapping, reused = owner.proposal(live, desc, profile, scope)
+    result.update(reused=reused, headers=sorted(changes.keys()-{owner.path}), trials=[])
+    files = live | changes
+    expected = changes.keys() | set(reused)
+    detail, report, passed = trial(config, image, owner, files, mapping, profile, expected)
+    result['trials'].append(dict(kind='source', **detail))
+    if passed:
+        return changes, mapping
+    best = detail
+    retained = None
+    for proposal in islice(auto_completion.proposals(owner.path, files, report), limit):
+        require(not auto.paused(owner.view), 'pause file')
+        edits = proposal['changes']
+        require(edits.keys() <= changes.keys(), 'repair outside new source or staged headers')
+        for name, data in edits.items():
+            if name == owner.path:
+                edits[name] = owner.clean(data)
+            else:
+                comparison.style(data.decode(), header=True)
+        note = dict(kind=proposal['kind'], reason=proposal['reason'])
+        try:
+            detail, _, passed = trial(config, image, owner, files | edits, mapping, profile, expected)
+        except comparison.CompileError as error:
+            result['trials'].append(dict(note, state='failed', error=str(error)))
+            continue
+        result['trials'].append(dict(note, **detail))
+        if passed:
+            return changes | edits, mapping
+        if not detail['regressions'] and (detail['exact'], detail['counts']['exact']) > (
+                best['exact'], best['counts']['exact']):
+            best = detail
+            retained = changes | edits
+    if retain and retained:
+        improved = live | retained
+        result['retained'] = _retain(config, owner, {k: improved[k] for k in expected}, best)
+    raise ReconError('no complete, regression-free owner')

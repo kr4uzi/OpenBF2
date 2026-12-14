@@ -23,11 +23,15 @@ _EXTRA_RUNTIME_UNITS = frozenset(('33:3176', '33:3739', '33:3809'))
 def _runtime(config, original, profile, unit, desc):
     """Limit the provider to file records with observed handle references."""
     row = desc['units'].get(_RUNTIME_UNIT)
+    from . import stream_units
+    registered = desc['units'].get(unit, {}).get('runtime')
+    if registered is not None and (registered != _RUNTIME_UNIT or not row or row['kind'] != 'library'
+                                   or profile['program'] != stream_units.PROGRAM):
+        raise ReconError('unrecognized startup provider')
     if not row or row['kind'] != 'library':
         return None
-    from . import stream_units
     if (profile['program'] != stream_units.PROGRAM
-            or unit not in stream_units.TARGETS and unit not in _EXTRA_RUNTIME_UNITS):
+            or not registered and unit not in stream_units.TARGETS and unit not in _EXTRA_RUNTIME_UNITS):
         return None
 
     def spec(record):
