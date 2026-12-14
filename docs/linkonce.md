@@ -44,21 +44,28 @@ linker version, flags and full input order remain unknown.
 
 ## What remains unverified
 
-All nine functions selected for the demo trial match. A separate joint
-comparison with both objects and the pinned startup object covers the full
-set of functions assigned to each file. It credits the surviving helper
-to the client.
+All nine functions selected for the demo trial match. A comparison with both
+objects and the pinned startup object covers the full set of functions
+assigned to each file. It credits the surviving helper to the client.
 
-| File | Exact functions | Exact code bytes | Unit verdict |
-| --- | ---: | ---: | --- |
-| `ClientInfo.cpp` | 14/14 | 4,315/4,315 | `complete` |
-| `DemoAvailableInfo.cpp` | 14/14 | 1,597/1,597 | `unverified` |
+| File | Exact functions | Exact code bytes | Standalone | Joint |
+| --- | ---: | ---: | --- | --- |
+| `ClientInfo.cpp` | 14/14 | 4,315/4,315 | `complete` | `complete` |
+| `DemoAvailableInfo.cpp` | 14/14 | 1,597/1,597 | `incomplete` | `complete` |
 
 The demo [unit check](match.md) still lacks a location for the 18 bytes.
 It also leaves 21 global extents unverified. Excluding those distant globals
 requires every executable section to have an established span and every
 function to agree in size with its linked counterpart. The larger weak copy
 fails this condition independently of the string.
+
+The [joint proof](match.md#discarded-weak-functions) locates the live
+string through the client reader and verifies the two demo references
+to the retained helper. It excludes the unselected input section from
+the extent calculation. The remaining executable sections establish all
+21 exclusions. These globals still need their own definitions for whole
+program coverage. The historical bytes of the discarded body and its
+literal reference remain unknown.
 
 ## Reproduce
 

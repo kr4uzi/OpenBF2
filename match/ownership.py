@@ -8,6 +8,7 @@ from .elf import Unusable
 from .linker import (linker_sections, linker_symbols, LINKER_NAMES, appended_symbols,
                      appended_context, symbol_basis)
 from .contributions import check_contributions
+from . import discard
 from .layout import derive, derive_objects
 from .runtime import select_runtime
 
@@ -124,7 +125,7 @@ class Ownership:
                    if left[1] <= s.value and s.value+max(s.size, 1) <= right[0]}
         return section, left, right, separator, anchors, distant
 
-    def distant_extents(self, key, obj, pairs, contributions):
+    def distant_extents(self, key, obj, pairs, contributions, *, discarded=None):
         """Exclude the final gap only for a positively located, earlier source unit."""
         if not self._tail or obj.kind != 1:
             return {}
@@ -144,6 +145,10 @@ class Ownership:
             if s.section and s.kind == 2:
                 functions[s.section].append(s)
         for i, sec in enumerate(obj.sections):
+            # Only a joint proof can identify a whole unselected section.
+            # Its names still participate in the definition check below.
+            if i == discarded and i != main:
+                continue
             if i != main and not (sec.size and sec.flags & 4):
                 continue
             if sec.flags != 6 or sec.kind != 1 or not functions[i] or len(placed[i]) != 1:
@@ -228,6 +233,7 @@ def check_boundaries(program, reports, *, all_units=False, objects=None, others=
     evidence = Ownership(basis, linker_made=made)
     report_rows = []
     units, claims, weak = {}, defaultdict(list), defaultdict(list)
+    witnesses = {}
     def gap_key(value):
         return json.dumps(value, sort_keys=True)
     gaps = {gap_key(g['id']): g for g in evidence.gaps}
@@ -264,14 +270,17 @@ def check_boundaries(program, reports, *, all_units=False, objects=None, others=
             obj = objects.get(key[1])
             if obj is None or hashlib.sha256(obj.data).hexdigest() != digest:
                 raise Unusable('boundary report object digest does not match supplied object')
-            from .unit import compare_unit
-            derived, _ = compare_unit(program, obj, file_record=key[1], appended=context, runtime=runtime)
-            if report != derived:
+            from .unit import compare_unit, run_unit
+            judge, derived, _ = run_unit(program, obj, key[1], appended=context, runtime=runtime)
+            if report == derived:
+                witnesses[key] = discard.Witness.capture(judge)
+            else:
                 ordinary, _ = compare_unit(program, obj, file_record=key[1],
                                            runtime=runtime if 'runtime' in report else None)
                 if report != ordinary:
                     report_rows.append(dict(unit=list(key), state='open', reason='stale report'))
             report = derived
+            del judge
         units[key] = report
         if not isinstance(report.get('claims'), list):
             raise Unusable('boundary report requires claims')
@@ -470,8 +479,20 @@ def check_boundaries(program, reports, *, all_units=False, objects=None, others=
                 record = program.file_record(key[1])
                 coverage_rows.append(dict(table=key[0], index=key[1], name=public(record.name),
                                           state='open', reason='allocated file record has no report or other object'))
+    proofs = {}
+    if not any(r.get('invalid_claim') or r['state'] in ('overlapping', 'different')
+               for r in rows+weak_rows+contribution_rows+appended_rows):
+        proofs = discard.resolve(program, evidence, units, witnesses, others)
+    # Settle only the identified input atom. Failed weak comparisons already
+    # claim no output bytes. All ordinary gaps and coverage checks remain.
+    if proofs:
+        excluded = {(k, p['literal']['input_section'], p['literal']['offset'], p['literal']['size'])
+                    for k, p in proofs.items()}
+        contribution_rows = [r for r in contribution_rows
+                             if r.get('reason') != 'unlocated allocated contribution' or
+                             (tuple(r['unit']), r['input_section'], r['offset'], r['size']) not in excluded]
     for key, report in units.items():
-        if not complete_with_neighbours(report, key, contribution_rows):
+        if key not in proofs and not complete_with_neighbours(report, key, contribution_rows):
             report_rows.append(dict(unit=list(key), state='open', reason='unit comparison is incomplete'))
     combined = rows+weak_rows+contribution_rows+coverage_rows+report_rows+appended_rows
     code = int(any(r['state'] in ('open', 'overlapping', 'different') for r in combined))
@@ -481,7 +502,7 @@ def check_boundaries(program, reports, *, all_units=False, objects=None, others=
     made_symbols = {identity(s): s for s in linker_symbols(program, made)}
     made_symbols.update((sid, appended[sid]) for sid in linker_appended)
     return dict(state='open' if code else 'closed', gaps=rows, weak_symbols=weak_rows,
-                appended_symbols=appended_rows,
+                appended_symbols=appended_rows, discarded=[proofs[k] for k in sorted(proofs)],
                 linker_made=dict(state='linker-made', count=len(made_symbols),
                                  names=[public(s.name) for s in made_symbols.values()],
                                  sections=[public(program.section(i).name) for i in sorted(made)]),

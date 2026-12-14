@@ -170,6 +170,7 @@ def measure(program, manifest, *, manifest_directory=Path('.')):
                            unit=unit_key, size=s.size, state=state, percentage=percentage))
     ledger.sort(key=lambda r: (r['name'], r['file_record'], r['address']))
     report_by_unit = {key(r['unit']['table'], r['unit']['index']): r for r in reports}
+    settled = {key(*proof['unit']) for proof in joint['discarded']}
     table = []
     grouped = defaultdict(list)
     for row in ledger: grouped[row['unit']].append(row)
@@ -182,6 +183,7 @@ def measure(program, manifest, *, manifest_directory=Path('.')):
         if definition.get('status') == 'failed': verdict = 'failed'
         elif kind == 'library': verdict = 'library'
         elif report is None: verdict = 'no source'
+        elif unit_key in settled: verdict = 'complete'
         else:
             bad = [r for r in report['checks'] if r['state'] not in ('exact', 'boundary')]
             failures = sorted({r['check']+':'+r['name'] for r in bad})

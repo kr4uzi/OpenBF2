@@ -102,6 +102,9 @@ def main(argv=None):
                     print(f"{label}: {row['state']}; {row['reason']}")
                 for row in result['reports']:
                     print(f"report {row.get('unit', '')}: {row['state']}; {row['reason']}")
+                for proof in result['discarded']:
+                    print(f"discarded {proof['symbol']['name']} in {proof['unit']}, kept by {proof['owner']}, "
+                          f"{proof['literal']['size']} shared string bytes, {len(proof['extents'])} extent exclusions")
                 for row in result['weak_symbols']:
                     print(f"kept weak {row['symbol']['name']}: {row['state']}")
             return code

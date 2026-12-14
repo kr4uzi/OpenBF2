@@ -611,6 +611,39 @@ regenerate them when evaluating changed objects. A closed, object-verified
 by neighbours, is the coverage gate.
 
 
+### Discarded weak functions
+
+For an IA-32 executable, the joint checker can settle one specific
+[linkonce case](linkonce.md). It requires both source objects and fresh
+reports that reproduce under the same runtime and symbol context.
+
+* The linked weak function has a unique, earlier emission owner established
+  by anchored or bounded layout. That unit is independently complete. Its
+  full, unaliased weak definition matches the surviving function. Both inputs
+  use one whole, equally aligned `.gnu.linkonce.t.` function section.
+* Every reference to the larger copy comes from verified ordinary code.
+  Each PC-relative field targets the surviving entry. The larger section's
+  only local data dependency is one complete `.rodata.str1.1` string.
+  Every reference to it is an absolute field wholly beyond the retained
+  function's end. Other fields must refer to external symbols or verified
+  weak code.
+* The emission owner has an identical, independently located mergeable
+  string with matching flags, entry size and alignment. Ordinary verified
+  code must point to that complete string. A byte search, interior pointer,
+  unrelated supplier or unverified reference cannot establish this.
+* All remaining contributions must be exact. Any pending distant globals
+  must pass the ordinary extent exclusion with just the unselected code
+  section omitted. Its defined names still participate. Conflicting claims
+  and overlapping contributions prevent the proof.
+
+The JSON `discarded` list records the source and provider identities and
+digests, both sizes, live references, input string hash and relocation
+offsets, verified provider location and each conditional extent exclusion.
+The unselected inputs claim no output range or exact bytes. The standalone
+report and its differing header findings are unchanged. `match all` reports
+the consumer as complete only while that proof is present. Global coverage,
+ordinary gaps and the function ledger remain independent.
+
 ## Linker-made output
 
 The last `STT_FILE` record has one additional boundary rule. Linker-created
