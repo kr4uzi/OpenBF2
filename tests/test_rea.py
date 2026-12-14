@@ -1,0 +1,89 @@
+"""Engine-owned command evidence and tier separation, including HTTP workers."""
+import json
+from pathlib import Path
+import sys
+import tempfile
+from types import SimpleNamespace
+import unittest
+from unittest.mock import patch
+
+from recon import comparison, rea
+from recon.config import ReconError
+from recon.util import atomic_json, file_hash
+from test_loop import LoopFixture, answer
+
+
+class Analysis(unittest.TestCase):
+    def setUp(self):
+        root = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
+        binary = root/'test file'
+        binary.write_bytes(b'fixture')
+        self.sha = file_hash(binary)
+        self.item = dict(symbol='3:1', unit='3:2', address=4096, size=12)
+        self.config = SimpleNamespace(root=root, local={}, original=lambda _: binary)
+        self.profile = dict(program='test', program_sha256=self.sha)
+        self.result = dict(evidence_id='ev_'+'a'*64, provider=dict(id='ghidra'),
+                           subject=dict(identity=dict(sha256=self.sha)),
+                           parameters=dict(procedure='ram:0x1000'), operation='procedure_pseudo_code',
+                           normalized_result='int f() { return 7; }')
+        self.path = rea.path(self.config, self.sha, '3:1')
+
+    def test_cli_and_cache(self):
+        command = self.config.root/'provider.py'
+        command.write_text("import sys, json, os\n"
+                           "assert sys.argv[1] == 'decompile' and sys.argv[2].endswith('test file')\n"
+                           "assert sys.argv[3:] == ['ram:0x1000','--provider','ghidra','--json','--detail','complete']\n"
+                           "assert os.path.isdir(os.environ['REA_GHIDRA_CHECKPOINT_DIR'])\n"
+                           "assert os.environ['MARK'] == 'enabled' and 'MODEL_KEY' not in os.environ\n"
+                           "print("+repr(json.dumps(self.result))+")\n")
+        self.config.local['rea'] = dict(command=[sys.executable, str(command)], env=dict(MARK='enabled'))
+        with patch.dict('os.environ', MODEL_KEY='hidden'):
+            section = rea.expert(self.config, self.profile, self.item)
+        self.assertIn('return 7;', section)
+        self.assertIn(self.result['evidence_id'], section)
+        command.unlink()
+        self.assertEqual(rea.expert(self.config, self.profile, self.item), section)
+
+    def test_provider_file_address_owner_and_size_must_agree(self):
+        for changes in [dict(provider=dict(id='other')), dict(subject=dict(identity=dict(sha256='x'))),
+                        dict(parameters=dict(procedure='ram:0x1010')), dict(evidence_id='bogus'),
+                        dict(operation='unrelated')]:
+            atomic_json(self.path, dict(item=self.item, sha256=self.sha, result=self.result | changes))
+            with self.assertRaises(ReconError):
+                rea.expert(self.config, self.profile, self.item)
+        atomic_json(self.path, dict(item=self.item, sha256=self.sha, result=self.result))
+        for change in [dict(size=13), dict(unit='3:3')]:
+            with self.assertRaises(ReconError):
+                rea.expert(self.config, self.profile, self.item | change)
+
+    def test_optional_absent_oversized_or_failed(self):
+        self.assertFalse(rea.expert(self.config, self.profile, self.item))
+        self.config.local['rea'] = dict(command=[sys.executable, '-c', 'raise SystemExit(4)'])
+        self.assertFalse(rea.expert(self.config, self.profile, self.item))
+        for text in (None, 'x'*32769):
+            atomic_json(self.path, dict(item=self.item, sha256=self.sha,
+                                        result=dict(self.result, normalized_result=text)))
+            self.assertFalse(rea.expert(self.config, self.profile, self.item))
+
+
+class TierEvidence(LoopFixture):
+    def test_only_escalated_packet_has_local_analysis(self):
+        self.sender.responses = [answer('{ return first(8); }') for _ in range(2)]
+        with patch.object(comparison.Unit, 'expert_context', create=True, return_value='LOCAL ANALYSIS') as read:
+            report = self.solve(pilot=True)
+            self.assertEqual(self.solve(pilot=True), report)
+        read.assert_called_once()
+        self.assertEqual([r['tier'] for r in report['runs']], ['small', 'large'])
+        for row in report['runs']:
+            folder = self.root/'state/jobs'/row['job']
+            packet, = folder.glob('packet/*/packet.md')
+            self.assertEqual('LOCAL ANALYSIS' in packet.read_text(), row['tier'] == 'large')
+
+    def test_local_replay_can_finish_before_adapter(self):
+        with patch.object(comparison.Unit, 'prior_body', create=True,
+                          new=(dict(prior='previous'), b'{ return first(7); }')):
+            result = self.solve(pilot=True)
+        self.assertEqual(result['status'], 'exact')
+        self.assertEqual(result['reference']['prior'], 'previous')
+        self.assertFalse(result['runs'])
+        self.assertFalse(self.sender.calls)

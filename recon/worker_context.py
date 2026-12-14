@@ -52,14 +52,21 @@ def pinned_body(unit, function):
 def reference(compare, function):
     """Compare a distinct pinned implementation once, outside worker accounting."""
     unit = compare.unit
+    prior = getattr(unit, 'prior_body', None)
+    if prior is not None:
+        info, body = prior
+        return measure_reference(compare, info, body)
     try:
         found = pinned_body(unit, function)
     except (ValueError, ReconError) as error:
         return dict(skipped=str(error))
     if not found:
         return None
-    info, body = found
-    if body == unit.body():
+    return measure_reference(compare, *found)
+
+
+def measure_reference(compare, info, body):
+    if body == compare.unit.body():
         return dict(info, skipped='identical to current body')
     evidence = compare.evaluate(body)
     # A later submission may compile this very body with a revised header.
@@ -87,7 +94,8 @@ def enrich(compare, packet, reference=None, *, function=None):
         body = (compare.base/evidence['candidate']/'body').read_bytes()
         if sha256(body).hexdigest() != evidence['candidate']:
             raise ReconError('changed reference candidate')
-        sections.append(measured('Unverified reference body', body, evidence))
+        title = 'Rechecked earlier candidate' if 'prior' in reference else 'Unverified reference body'
+        sections.append(measured(title, body, evidence))
     for section in sections:
         if section:
             available = limit-len(packet.encode())

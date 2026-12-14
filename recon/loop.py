@@ -392,8 +392,19 @@ def _solve(config, task, unit, pilot, both, approval, *, queue=None):
                 folder.rename(archive/(handle+'-'+uuid.uuid4().hex))
             session['initializing'] = handle
             atomic_json(path, session)
+            job_packet = packet
+            if tier in ('large', 'design') and hasattr(unit, 'expert_context'):
+                # Freeze the optional local analysis when the first eligible tier
+                # starts, even if no evidence is available yet.
+                if 'analysis' not in session:
+                    section = unit.expert_context()
+                    if len((packet+section).encode()) > config.data['chat']['packet_bytes']:
+                        section = ''
+                    session['analysis'] = section
+                    atomic_json(path, session)
+                job_packet += session['analysis']
             workers.create_job(config, tier, [function], identifier=handle, trial=pilot, task=binding,
-                               handoff=earlier, packet_text=packet)
+                               handoff=earlier, packet_text=job_packet)
         session.pop('initializing', None)
         session['jobs'][tier] = handle
         atomic_json(path, session)
