@@ -214,6 +214,20 @@ def compare(image, rows, key, items):
     return judge, report, results, complete
 
 
+def joint_request(judge, report, results, literals):
+    """Select a bounded replay. This is never sufficient for installation."""
+    if len(literals) != 1 or not results or report['state'] != 'incomplete':
+        return None
+    failed = [r for r in report['checks'] if r['state'] not in ('exact', 'boundary')]
+    if (any(r['state'] != 'unverified' for r in failed) or
+            [r['check'] for r in failed if r['check'] != 'extent'] != ['coverage']):
+        return None
+    facts = type_check.unit_facts(judge, report, None)
+    if not facts['binding_conflicts'] and all(
+            r['state'] == 'exact' and type_check.supported(facts, s) for s, r in results.items()):
+        return literals[0]['owner']
+
+
 def _lost(before, results, moves=()):
     """Compare the same facts, translating only independently proved object labels."""
     def label(offset, size):
@@ -273,7 +287,10 @@ def trial(config, image, owner, files, desc, profile, expected):
                                  if r['state'] == 'exact' and owner.rows[s]['state'] != 'exact'}
         if not complete:
             detail['foreign_literals'] = auto_coverage.foreign_literals(judge, report)
-        if complete and not lost:
+            provider = joint_request(judge, report, results, detail['foreign_literals'])
+            if provider and provider in desc['units'] and not lost:
+                detail['requires_joint_owner'] = provider
+        if not lost and (complete or 'requires_joint_owner' in detail):
             if 'runtime' in report:
                 desc['units'][owner.key]['runtime'] = RUNTIME
             return detail, report, True

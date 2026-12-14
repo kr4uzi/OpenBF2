@@ -264,7 +264,16 @@ Both comparisons must establish the same string bytes, linked span,
 alignment and references from the same original instructions. The receipt
 records both object offsets and the checked references. Replaying the
 installation must reproduce this evidence. An unplaced string in a
-discarded weak copy cannot qualify.
+discarded weak copy cannot qualify for this offset translation.
+
+When all selected bodies already match and the remaining checks concern
+a single foreign literal and distant extents, a trial can request its
+mapped provider through `requires_joint_owner`. This only stages the
+candidate. The fresh production measurement must supply a
+[joint discard proof](match.md#discarded-weak-functions) for the same
+consumer and provider objects. The receipt keeps the standalone findings
+and records the proof separately as `joint_discard`. Subsequent source
+and header edits must preserve the complete units in a joint replay.
 
 Each trial lists newly matched symbols and their byte sizes in
 `new_matches`, relative to its frozen queue. These figures can overlap

@@ -108,7 +108,43 @@ def _production(rows, before, after, accepted):
                 complete=after['units_complete'], objects={k: r['sha256'] for k, r in rows.items()})
 
 
-def _records(config, image, desc, rows, accepted, profile, files, trials):
+def _joint_proof(key, provider, rows, current):
+    """Bind a conditional unit to this full measurement and both fresh objects."""
+    proofs = [p for p in current['joint']['discarded'] if whole.key(*p['unit']) == key]
+    complete = {r['unit'] for r in current['units'] if r['verdict'] == 'complete'}
+    require(provider and {key, provider} <= complete and len(proofs) == 1
+            and whole.key(*proofs[0]['owner']) == provider
+            and proofs[0]['object_sha256'] == rows[key]['sha256']
+            and proofs[0]['owner_sha256'] == rows[provider]['sha256'],
+            'incomplete production comparison '+key)
+    return proofs[0]
+
+
+def preserve_joint(unit, replacements, expected):
+    """A later body or header edit can invalidate a different file's proof."""
+    if unit.program != PROGRAM:
+        return
+    required = set()
+    for _, record in headers.accepted_units(unit.config.root):
+        if record['program'] == PROGRAM and 'joint_discard' in record:
+            required.update([record['unit'], whole.key(*record['joint_discard']['owner'])])
+    if not required:
+        return
+    desc = auto.read(unit.description)
+    files = {p: headers._path(unit.config.root, p).read_bytes() for p in unit.inputs}
+    require(hashes(files) == unit.inputs and digest(desc) == unit.description_hash,
+            'changed production inputs before joint comparison')
+    with calibration.workspace(unit.config) as tmp:
+        rows = owners.compile_tree(unit.config, Path(tmp), files | replacements, desc, unit.profile, desc['units'])
+        require(all(rows[k]['sha256'] == sha for k, sha in expected.items()),
+                'joint replay did not reproduce the proposed objects')
+        current = whole.measure(unit.original, list(rows.values()))
+        require(required <= {r['unit'] for r in current['units'] if r['verdict'] == 'complete'},
+                'edit lost a jointly verified unit')
+    unit.check_inputs()
+
+
+def _records(config, image, desc, rows, accepted, profile, files, trials, current):
     """Check every registered body again on fresh objects, including the old tree's consumers."""
     records = []
     obligations = [(p, r, r['after']) for p, r in headers.accepted_units(config.root)]
@@ -127,12 +163,16 @@ def _records(config, image, desc, rows, accepted, profile, files, trials):
         items = {s: dict(address=by_id[s].value, size=by_id[s].size) for s in slots}
         row = rows[key]
         judge, report, results, complete = owners.compare(image, rows, key, items)
-        require(complete, 'incomplete production comparison '+key)
+        provider = proof = None
+        if not complete:
+            provider = owners.joint_request(judge, report, results, auto_coverage.foreign_literals(judge, report))
+            proof = _joint_proof(key, provider, rows, current)
         moves = []
         if key in accepted:
             expected = {accepted[key].path, *trials[key]['headers'], *trials[key]['reused']}
             lost, moves = owners.check_history(config, image, accepted[key], profile, judge, results, complete)
             require(row['sha256'] == trials[key]['trials'][-1]['object_sha256']
+                    and provider == trials[key]['trials'][-1].get('requires_joint_owner')
                     and owners.project(row['dependencies']) == expected
                     and not lost and moves == trials[key]['trials'][-1].get('relocated_literals', []),
                     'independent owner replay differs '+key)
@@ -150,6 +190,8 @@ def _records(config, image, desc, rows, accepted, profile, files, trials):
                        compiler_sha256=profile['compiler_sha256'], after=headers._summary(after))
         if moves:
             receipt['relocated_literals'] = moves
+        if proof:
+            receipt['joint_discard'] = proof
         if 'runtime' in report:
             receipt.update(runtime=dict(unit=RUNTIME, object_sha256=rows[RUNTIME]['sha256']),
                            runtime_proof=after['runtime'])
@@ -166,9 +208,9 @@ def replay(config, image, baseline, files, desc, accepted, profile, trials):
         after = owners.compile_tree(config, Path(tmp)/'after', files, desc, profile, desc['units'])
         require(all(row['sha256'] == after[k]['sha256'] for k, row in before.items()),
                 'production object changed under new headers')
-        units = _records(config, image, desc, after, accepted, profile, files, trials)
         previous = whole.measure(image, list(before.values()))
         current = whole.measure(image, list(after.values()))
+        units = _records(config, image, desc, after, accepted, profile, files, trials, current)
         return units, _production(after, previous, current, accepted)
 
 

@@ -235,6 +235,7 @@ def single_owner(unit):
 
 def publish(unit, path, session, candidate, evidence):
     """A durable intent covers both sides of the atomic source replacement."""
+    from .auto_promote import preserve_joint
     unit.check_inputs()
     baseline = unit.measure()
     unit.check_baseline(baseline)
@@ -242,6 +243,7 @@ def publish(unit, path, session, candidate, evidence):
     if (after['state'] != 'exact' or digest(after) != evidence['report'] or
             assessment.regressions(baseline, after)):
         raise ReconError('candidate did not pass the fresh unit regression gate')
+    preserve_joint(unit, {unit.source: candidate}, {unit.unit: after['object_sha256']})
     pending = dict(identity=unit.identity, profile=unit.profile, candidate=evidence['candidate'],
                    before=baseline['source_sha256'], after=after, baseline=digest(baseline['facts']))
     session['pending'] = pending

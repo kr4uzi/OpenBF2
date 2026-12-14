@@ -163,6 +163,11 @@ def apply_header(config, path):
             _require(consumed or record['before'] == record['after'], 'unrelated unit changed during rebuild')
         records.append(record)
     _require(used, 'no mapped unit used the proposed header')
+    from .auto_promote import PROGRAM, preserve_joint
+    production = next((u for u in guards.values() if u.program == PROGRAM), None)
+    if production:
+        expected = {r['unit']: r['after']['object_sha256'] for r in records if r['program'] == PROGRAM}
+        preserve_joint(production, {name: content}, expected)
     evidence = dict(version=2, header=name, before_sha256=expected, after_sha256=after_hash,
                     descriptions=files, units=records)
     for guard in guards.values():
