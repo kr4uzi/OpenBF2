@@ -1,7 +1,7 @@
 """Offline summaries of a program's registered compiler calibration.
 
 The recorded gate describes the compiler study alone. Production selection
-still requires independent replay in profiles.select.
+still requires independent replay by the registered selector.
 """
 import itertools
 import json
@@ -72,10 +72,11 @@ def _scores(probes, checks, recorded):
     return result
 
 
-def _positive_gate(config, image, manifest, fingerprint, result, anchors=None):
+def _positive_gate(config, image, manifest, fingerprint, result, anchors=None, controls=()):
     """A recorded positive needs an independent match against the saved objects."""
     records = calibration.records_for(image, manifest)
     library, probes, units = calibration.corpus(image, manifest, records)
+    extra = {s: probes[s] for s in controls}
     if anchors:
         probes = {s: probes[s] for s in anchors}
     search = SimpleNamespace(config=config, program=image, doc=manifest, fingerprint=fingerprint,
@@ -87,10 +88,27 @@ def _positive_gate(config, image, manifest, fingerprint, result, anchors=None):
         checks[s] == result['checks'][s] and checks[s]['state'] == 'exact' for s in probes))
     if anchors:
         _check(scores['probes']['passed'])
+    if extra:
+        _, checks = calibration.score(extra, image, objects)
+        _check(all(checks[s] == result['checks'][s] and checks[s]['state'] == 'exact' for s in extra))
+
+
+def _registered_study(config, program):
+    """Use the explicitly registered component study when its manifests are installed."""
+    from . import ownership_profile
+    if (ownership_profile.PATH == 'targets/'+program+'/ownership.json'
+            and _path(config, ownership_profile.PATH).is_file()
+            and _path(config, 'cache/ownership-discovery.json').is_file()):
+        record, proof = ownership_profile._registered(config, False)
+        return record['study'], dict(declaration=record, ownership=proof,
+                                     policy_sha256=file_hash(ownership_profile.__file__),
+                                     profiles_sha256=file_hash(profiles.__file__)), record['required_controls']
+    plan = profiles.plan(_path(config, 'targets/'+program+'/dice.json'))
+    return plan, dict(plan=plan, policy_sha256=file_hash(profiles.__file__)), []
 
 
 def _compiler(config, program):
-    plan = profiles.plan(_path(config, 'targets/'+program+'/dice.json'))
+    plan, registration, controls = _registered_study(config, program)
     if plan is None:
         return None
     train, axes = profiles.component(config, plan['discovery'])
@@ -113,7 +131,7 @@ def _compiler(config, program):
         except _INVALID:
             # A broken receipt for another program cannot invalidate this plan.
             continue
-        if saved.get('plan') == plan and saved.get('policy_sha256') == file_hash(profiles.__file__):
+        if all(saved.get(k) == v for k, v in registration.items()):
             candidates.append((folder, saved))
     if not candidates:
         return None
@@ -139,6 +157,10 @@ def _compiler(config, program):
     _check(probes.keys() == {r['symbol'] for r in train['probes']}
            and saved['corpus'].keys() == {r['symbol'] for r in test['probes']}
            and probes.keys().isdisjoint(saved['corpus']))
+    if controls:
+        _check(len(set(controls)) == len(controls) == 12 and set(controls).isdisjoint(plan['anchors'])
+               and result['controls'] == {k: 'exact' for k in controls}
+               and all(winner['checks'][k]['state'] == 'exact' for k in controls))
     discovery = _scores(probes, winner['checks'], winner['scores']['probes'])
     required = _scores({s: probes[s] for s in plan['anchors']}, winner['checks'], result['anchors'])
     held = _scores(saved['corpus'], result['checks'], result['holdout'])
@@ -150,7 +172,7 @@ def _compiler(config, program):
            and result['status'] == ('validated' if passed else 'measured'))
     if passed:
         image = ELF.read(config.original(program))
-        _positive_gate(config, image, train, key, winner, plan['anchors'])
+        _positive_gate(config, image, train, key, winner, plan['anchors'], controls)
         _positive_gate(config, image, test, folder.name, result)
     return dict(experiment=selection['winner'], settings=total, discovery=discovery, required=required,
                 holdout=held, status=result['status'], production_validated=int(passed),

@@ -1,5 +1,9 @@
 # DICE compiler discovery and independent validation
 
+The [component lifetime study](#component-lifetime-validation) supplies
+the validated Linux ia32 C++ profile for fourteen discovery file records.
+The other studies have their own immutable settings and results.
+
 The Linux ia32 C++ study measures one executable. The [preparation script](../tests/prepare_dice.py)
 freezes both groups, the twelve required game probes and the option order
 before any comparison. The discovery manifest SHA-256 is
@@ -250,7 +254,7 @@ independent game gate to pass.
 
 The [additional plan](../targets/bf2-linux-ia32/stream-profile.json) is
 **measured** on Linux ia32. Its worker scope is limited to MemStream
-(`33:4677`) and StreamUtil (`33:4509`). Neither has a validated profile.
+(`33:4677`) and StreamUtil (`33:4509`). The component lifetime study now covers both files.
 The earlier plan and the scores above remain separate.
 
 The [preparation script](../tests/prepare_stream_profile.py) uses the
@@ -344,7 +348,7 @@ integer and x87 settings with two variants enabling SSE and SSE2 while
 keeping x87 arithmetic. Exact function count, unique exact bytes and
 declaration order determine the winner. Every mandatory anchor and
 every independent validation probe must match for production use.
-Run `python3 -B -m recon auto profiles --limit 4` with the pinned
+Run `python3 -B -m recon auto profiles --profile targets/bf2-linux-ia32/extended.json --limit 4` with the pinned
 reference and earlier study inputs available.
 
 LocalConsole and NetServerThread contribute twelve independent probes
@@ -362,3 +366,69 @@ write. The call in `executeLine` has the expected size and target but
 the argument setup differs. The study remains measured. The misses
 alone cannot distinguish a declaration difference from a compiler
 setting. Any new selection needs independent validation inputs.
+
+## Component lifetime validation
+
+The [registered study](../targets/bf2-linux-ia32/ownership.json) uses the
+pinned reference, the original ia32 executable and its indexed listing,
+and the earlier study inputs. Run the following command to prepare the
+source snapshots and complete up to four measurements.
+
+```sh
+python3 -B -m recon auto profiles --limit 4
+```
+
+### What moved into discovery
+
+All 100 earlier discovery functions and all twelve revealed wrappers are
+in discovery. The original twelve mandatory anchors stay fixed. Every
+revealed wrapper must now match as a control. A miss in either group
+stops the study before the independent comparison. Neither the original
+8/12 result nor any other historical receipt changes.
+
+The ownership reader checks the direct public RTTI base, primary address
+point, distinct destructor variants and the complete and deleting slots.
+For LocalConsole those slots follow the nine ordinary interface methods.
+The derived table alone cannot identify which class introduced them.
+Both InteractiveConsole constructors store a typed Console pointer at
+offset `0x1bc`. All three destruction paths free that member directly.
+The linked binary has no separate backend Console destructor or table.
+Together these observations support an implicit nonvirtual base destructor
+and an explicitly virtual LocalConsole destructor. On the original setting
+this change alone raised the diagnostic wrapper score to 11/12.
+
+In the two-argument `executeLine` overload, binding the embedded parser to
+a local reference before calling it reproduces the 47-byte function,
+including argument order and the target of the relocation at offset 39.
+This is a matching C++98 spelling. The binary cannot establish the original
+local variable name or whether the historical source used a reference.
+
+### Independent comparison
+
+Both new component files were reserved before compilation. The validation
+set contains every attributed strong constructor and destructor and every
+direct component field store or payload address getter in AbilityGLComp
+and StrategicObjectComp. It includes four constructor entries, six destructor
+entries and four field operations. Delegation, shared state and the separate
+holder class are listed as exclusions. Each entire file compiles.
+The primary tables contain the derived destructor pairs at slots 15 and 16
+and slots 29 and 30 respectively. The concrete classes declare virtual
+destructors. The abstract bases have no separate table or destructor symbol.
+These are scoped declaration hypotheses.
+
+| Setting | Exact discovery functions | Exact discovery bytes |
+| --- | ---: | ---: |
+| Existing x87 setting | 85 / 112 | 5,996 / 10,930 |
+| SSE enabled with x87 arithmetic | 85 / 112 | 5,996 / 10,930 |
+| SSE2 enabled with x87 arithmetic | 83 / 112 | 5,743 / 10,930 |
+
+Declaration order breaks the tie before the independent comparison.
+Setting 1 matches all twelve anchors (1,600 bytes), all twelve wrapper
+controls (352 bytes) and **14/14 independent functions (304 bytes)**.
+The selected options are `-fno-pic -fno-omit-frame-pointer -fno-strict-aliasing
+-march=i686 -fno-exceptions -O2 -DDEDICATED=1`.
+
+The verified profile covers the fourteen Linux ia32 discovery file records.
+The two validation files stay outside its publication scope. The tie leaves
+the original SSE setting unresolved. Every production owner still needs
+an independent comparison with its own headers, runtime and build mapping.

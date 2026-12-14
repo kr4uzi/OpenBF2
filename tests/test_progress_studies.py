@@ -85,3 +85,26 @@ class StudyTests(DiceCase):
         locked['winner'] = '2'
         atomic_json(path, locked)
         self.assertIsNone(self.read())
+
+    def test_corrected_controls_are_replayed_offline(self):
+        folder = self.profile()
+        meta = json.loads((folder/'inputs.json').read_bytes())
+        controls = [p['symbol'] for p in self.discovery['probes'] if p['symbol'] not in self.anchors][:12]
+        registration = {key: meta[key] for key in ('policy_sha256', 'plan')}
+        path = folder/'validation.json'
+        result = json.loads(path.read_bytes())['result']
+        result['controls'] = dict.fromkeys(controls, 'exact')
+
+        def store():
+            atomic_json(path, dict(result=result, fingerprint=digest([folder.name, 'validation', result])))
+        store()
+        with patch.object(studies, '_registered_study', return_value=(meta['plan'], registration, controls)):
+            self.assertEqual(self.read()['production_validated'], 1)
+            result['controls'][controls[0]] = 'different'
+            store()
+            self.assertIsNone(self.read())
+            result['controls'][controls[0]] = 'exact'
+            store()
+            with patch.object(studies.calibration, 'score', wraps=studies.calibration.score) as calls:
+                self.assertEqual(self.read()['production_validated'], 1)
+                self.assertIn(set(controls), [set(call.args[0]) for call in calls.call_args_list])

@@ -175,7 +175,25 @@ identity and the runtime input. Both complete objects have the same hashes
 as the discovery builds with expanded diagnostics. Both pass the conditional
 unit comparisons above.
 
-Without `--pilot` the command requires a validated profile and currently
-refuses to stage the files. Both modes are isolated. This is a whole-unit
-build description without worker body slots. It creates no production
-source, receipts or progress entries.
+The staging command uses the historical stream study. Without `--pilot`
+it requires that study to pass independent validation. Both staging modes
+are isolated and use a whole-unit build description without body slots.
+
+## Production comparison
+
+The [component lifetime study](dice.md#component-lifetime-validation)
+validated the settings for these two file records. The automatic installation
+replayed both complete objects and their runtime provider, then generated
+[the production mapping](../targets/bf2-linux-ia32/build.json) and the
+[installation receipt](../results/headers/stream-bootstrap.json).
+The source files live under [src/IO/Stream](../src/IO/Stream).
+The production matcher credits 59 functions and 1,867 unique bytes.
+The 22 marked worker bodies are a subset of those functions.
+
+Rebuild the production measurement and check it against the dashboard with
+the original and compiler kit available.
+
+```sh
+python3 -B -m recon build bf2-linux-ia32
+python3 -B -m recon progress --measure bf2-linux-ia32 --check
+```

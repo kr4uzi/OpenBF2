@@ -111,7 +111,7 @@ def measured(row, record, pages):
         pages[link(program, 'compiler')] = svg.calibration(compiler)
         status = 'passed' if compiler['production_validated'] else 'has yet to pass'
         out += ['## Compiler calibration', '', f'![Compiler probe results]({link(program, "compiler")})', '',
-                f"[Discovery](../dice.md#measurements) considered {compiler['settings']} settings. "
+                f"[Discovery](../dice.md) considered {compiler['settings']} settings. "
                 f"Only setting {compiler['experiment']} went to the independent holdout. It {status} validation. "
                 "The required probes belong to the discovery set. These results are excluded from production coverage.", '']
     return out

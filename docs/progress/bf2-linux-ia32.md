@@ -4,14 +4,12 @@
 
 ![Production progress](bf2-linux-ia32-coverage.svg)
 
-The matcher established this baseline with no production objects or mapped sources.
-
 | Production measure | Exact | Inexact | Library | Remaining | Total |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Unique function bytes | 0 | 0 | 0 | 8,281,113 | 8,281,113 |
-| Function symbols | 0 | 0 | 0 | 48,734 | 48,734 |
+| Unique function bytes | 1,867 | 0 | 0 | 8,279,246 | 8,281,113 |
+| Function symbols | 59 | 0 | 2 | 48,673 | 48,734 |
 
-**Joint check** · Partial with 786 uncovered units.
+**Joint check** · Partial with 784 uncovered units.
 
 **Type inventory** · 2,939 distinct table addresses. Whole-program totals for proven layouts, virtual tables and thunks are unavailable.
 
@@ -29,13 +27,13 @@ Each cell covers approximately 1/256 of the unique function bytes in address ord
 
 ![Compiler probe results](bf2-linux-ia32-compiler.svg)
 
-[Discovery](../dice.md#measurements) considered 14 settings. Only setting 1 went to the independent holdout. It has yet to pass validation. The required probes belong to the discovery set. These results are excluded from production coverage.
+[Discovery](../dice.md) considered 3 settings. Only setting 1 went to the independent holdout. It passed validation. The required probes belong to the discovery set. These results are excluded from production coverage.
 
 ## Translation units
 
 The original contains **786 ELF file records**. Each record defines one file scope.
 
-**Unit verdicts** · 0 complete, 0 different, 0 unverified, 0 failed, 786 without source and 0 library.
+**Unit verdicts** · 2 complete, 0 different, 0 unverified, 0 failed, 783 without source and 1 library.
 
 ## Linked image
 

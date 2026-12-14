@@ -12,7 +12,7 @@ Use the configured original, [build host](remote.md), pinned reference,
 reference index and complete disassembly. Prepare the [stream study](dice.md)
 and measure its first discovery experiment. It supplies eight C++98
 translation units, the header closure and one candidate setting. The
-[independent property study](dice.md#independent-property-checks) describes
+[component lifetime study](dice.md#component-lifetime-validation) describes
 the current limits of the compiler evidence.
 
 | Command | Effect |
@@ -24,7 +24,7 @@ the current limits of the compiler evidence.
 | `python3 -m recon auto continue --limit 6` | Continue from a completed queue. Dispatch up to six outstanding functions, including local candidate replays. |
 | `python3 -m recon auto recheck` | Prepare or recheck all continuation owners without model calls. |
 | `python3 -m recon auto status` | Read coverage, pending differences, tier use and costs. The isolated totals include the continuation and all measured additional files. |
-| `python3 -m recon auto discover` | Inspect additional eligible owners and reasons for exclusion without compiling or calling workers. |
+| `python3 -m recon auto discover` | Refresh the private list of eligible owners and reasons for exclusion without compiling or calling workers. |
 | `python3 -m recon auto expand --units 2 --limit 1` | Examine up to two owners and dispatch at most one function. Omit the function limit to measure new files without workers. |
 | `python3 -m recon auto recheck --unit 33:85` | Replay the enrolled file and its dependencies without workers. |
 | `python3 -m recon auto repair --limit 1` | Try one supported declaration change from retained evidence in the continuation. |
@@ -142,7 +142,7 @@ the required evidence.
 ## A bounded pass
 
 Once the original pilot and reserved group are complete, `auto advance`
-checks the [registered compiler study](dice.md#additional-wrapper-validation),
+checks the [registered compiler study](dice.md#component-lifetime-validation),
 tries a retained type request and measures one more source file by default.
 It makes no model calls without an explicit positive `--limit`. With a limit,
 it resumes interrupted work, tries measured differences in the additional
@@ -155,13 +155,13 @@ The pool lives under `state/auto-pool/units/<file-record>/current/src/`.
 The reference index locates a source blob in the pinned revision. Admission
 requires a unique source and original file record, an independent match of
 address and signature, non-overlapping original bytes, a marked definition
-and a convertible include closure. The two reserved validation units stay
+and a convertible include closure. The reserved wrapper and component files stay
 outside this selection. An unsupported file has a recorded reason. A failed
 compiler invocation for a source is separate from a host or identity failure.
 Only measured files enter coverage. The status command counts the earlier
 pilot through the continuation, then adds the disjoint pool.
 
-The pinned reference provides 26 additional candidates with 106 mapped
+The pinned reference provides 25 additional candidates with 104 mapped
 bodies. The measured examples cover StatsMonitor, ClientInfo and
 SimpleSoundTemplate. Seven of their ten bodies match on the first build.
 A worker also matches `ClientInfo::getNetBuffer`. The four matches in

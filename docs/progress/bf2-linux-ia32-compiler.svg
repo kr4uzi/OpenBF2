@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 252" width="1080" height="252" role="img" aria-labelledby="heading description">
 <title id="heading">Compiler calibration</title>
-<desc id="description">Discovery 24 of 55. Required probes 12 of 12. Independent holdout 5 of 12</desc>
+<desc id="description">Discovery 85 of 112. Required probes 12 of 12. Independent holdout 14 of 14</desc>
 <rect width="1080" height="252" rx="18" fill="#101c29"/>
 <rect x="38" y="40" width="4" height="9" rx="1" fill="#ffbf69"/>
 <rect x="45" y="34" width="4" height="15" rx="1" fill="#ffbf69"/>
@@ -8,15 +8,15 @@
 <text x="69" y="47" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="16" font-weight="700" fill="#ffbf69" text-anchor="start" letter-spacing="1.7">COMPILER CALIBRATION</text>
 <text x="1040" y="47" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#abc0cf" text-anchor="end" letter-spacing="0">Excluded from production</text>
 <text x="40" y="91" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="18" font-weight="500" fill="#abc0cf" text-anchor="start" letter-spacing="0">Discovery</text>
-<text x="1040" y="91" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="17" font-weight="600" fill="#f1f6fa" text-anchor="end" letter-spacing="0">24 / 55</text>
+<text x="1040" y="91" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="17" font-weight="600" fill="#f1f6fa" text-anchor="end" letter-spacing="0">85 / 112</text>
 <rect x="40" y="103" width="1000" height="7" rx="3" fill="#2b4052"/>
-<rect x="40" y="103" width="436.364" height="7" rx="3" fill="#ffbf69"/>
+<rect x="40" y="103" width="758.929" height="7" rx="3" fill="#ffbf69"/>
 <text x="40" y="146" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="18" font-weight="500" fill="#abc0cf" text-anchor="start" letter-spacing="0">Required probes</text>
 <text x="1040" y="146" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="17" font-weight="600" fill="#f1f6fa" text-anchor="end" letter-spacing="0">12 / 12</text>
 <rect x="40" y="158" width="1000" height="7" rx="3" fill="#2b4052"/>
 <rect x="40" y="158" width="1000" height="7" rx="3" fill="#ffbf69"/>
 <text x="40" y="201" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="18" font-weight="500" fill="#abc0cf" text-anchor="start" letter-spacing="0">Independent holdout</text>
-<text x="1040" y="201" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="17" font-weight="600" fill="#f1f6fa" text-anchor="end" letter-spacing="0">5 / 12</text>
+<text x="1040" y="201" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="17" font-weight="600" fill="#f1f6fa" text-anchor="end" letter-spacing="0">14 / 14</text>
 <rect x="40" y="213" width="1000" height="7" rx="3" fill="#2b4052"/>
-<rect x="40" y="213" width="416.667" height="7" rx="3" fill="#ffbf69"/>
+<rect x="40" y="213" width="1000" height="7" rx="3" fill="#ffbf69"/>
 </svg>

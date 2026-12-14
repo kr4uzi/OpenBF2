@@ -159,9 +159,12 @@ The matcher does not yet establish that denominator or a whole-program
 count of proven layouts. [Individual class studies](types.md) stay outside
 the dashboard, including its snapshot and history.
 
-The binary detail page separately shows [compiler calibration](dice.md#measurements)
+The binary detail page separately shows [compiler calibration](dice.md#component-lifetime-validation)
 when evidence exists for the registered plan. Only the selected setting goes
-through the holdout. A refresh keeps the published calibration when local
+through the holdout. The component study also requires the corrected
+wrapper controls. The dashboard replays those checks, the original anchors
+and the independent probes against the saved objects before reporting
+successful validation. A refresh keeps the published calibration when local
 validation evidence is unavailable and lists `compiler` in `retained_studies`.
 Calibration probes contribute no production credit.
 
