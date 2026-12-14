@@ -46,8 +46,9 @@ class Config:
             with path.open('rb') as stream:
                 self.data = tomllib.load(stream)
             # Validate the committed table before the local overlay can hide it.
-            if 'build_host' in self.data:
-                raise ReconError('build_host: set only in recon.local.toml')
+            for key in ('build_host', 'publication'):
+                if key in self.data:
+                    raise ReconError(f'{key}: set only in recon.local.toml')
             if isinstance(self.data.get('spending'), dict) and 'provider_managed' in self.data['spending']:
                 raise ReconError('spending.provider_managed: set only in recon.local.toml')
             committed_models = self.data.get('models', {})
@@ -70,6 +71,21 @@ class Config:
         if 'build_host' in self.data:
             from .remote import enabled
             enabled(self)
+        if 'publication' in self.data:
+            target = self.data['publication']
+            expect(target, dict, 'publication')
+            if target != self.local.get('publication'):
+                raise ReconError('publication: set only in recon.local.toml')
+            if set(target) != {'remote', 'branch'}:
+                raise ReconError('publication: expected exactly remote and branch')
+            for key, value in target.items():
+                expect(value, str, 'publication.'+key)
+                parts = value.split('/') if key == 'branch' else [value]
+                if (value == 'HEAD' or value.startswith('refs/') or '..' in value
+                        or any(not re.fullmatch(r'[A-Za-z0-9_][A-Za-z0-9_.-]*', part)
+                               or part.lower().endswith(('.', '.lock')) for part in parts)):
+                    raise ReconError(f'publication.{key}: expected a safe short Git name')
+
         def check_json(value, key):
             if isinstance(value, dict):
                 for name, item in value.items():

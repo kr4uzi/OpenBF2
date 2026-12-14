@@ -7,6 +7,39 @@ from support import RootCase, make_elf, make_pe, PACKAGE_ROOT
 
 
 class ConfigTests(RootCase):
+    def test_publication_requires_local_opt_in(self):
+        self.assertNotIn('publication', Config(self.root).data)
+        local = self.root/'recon.local.toml'
+        local.write_text('[publication]\nremote="origin"\nbranch="matching"\n')
+        self.assertEqual(Config(self.root).data['publication'], dict(remote='origin', branch='matching'))
+        local.write_text('[publication]\nremote="mirror_2"\nbranch="dev-1/reconstruction/v1.2"\n')
+        self.assertEqual(Config(self.root).data['publication']['branch'], 'dev-1/reconstruction/v1.2')
+        for table in ('[publication]', '[publication]\nremote="other"\nbranch="main"'):
+            self.configure(table)
+            with self.assertRaisesRegex(ReconError, 'publication: set only in recon.local.toml'):
+                Config(self.root)
+
+    def test_publication_requires_both_names_and_no_other_options(self):
+        for body in ('publication=true', '[publication]', '[publication]\nremote="origin"',
+                     '[publication]\nbranch="matching"',
+                     '[publication]\nremote="origin"\nbranch="matching"\nforce=true'):
+            (self.root/'recon.local.toml').write_text(body)
+            with self.subTest(body=body), self.assertRaisesRegex(ReconError, 'publication'):
+                Config(self.root)
+
+    def test_publication_rejects_paths_options_and_refspecs(self):
+        invalid = (True, 1, [], '', ' ', 'x y', 'nonasciié', 'HEAD', '--all', '.hidden',
+                   'x..y', 'x.', 'x.lock', 'x.LOCK', 'x\\y', '+branch', 'x:y', 'x@{1}', 'x*', 'x\n')
+        for key, extra in [('remote', ('owner/repo', '/tmp/example', 'https://example.invalid')),
+                           ('branch', ('/x', 'x/', 'x//y', 'x/../y', 'x/.y', 'x/-y', 'x.lock/y', 'refs/heads/x'))]:
+            for bad in invalid + extra:
+                target = dict(remote='origin', branch='matching')
+                target[key] = bad
+                body = '[publication]\n' + ''.join(f'{k}={json.dumps(v)}\n' for k, v in target.items())
+                (self.root/'recon.local.toml').write_text(body)
+                with self.subTest(key=key, bad=bad), self.assertRaisesRegex(ReconError, 'publication.'+key):
+                    Config(self.root)
+
     def test_overlay_and_paths(self):
         (self.root/'recon.local.toml').write_text('[run]\nworkers=7\n[originals]\nfixture="inputs"\n[programs.fixture]\nroot="fixture"\nfile="input"\n')
         (self.root/'inputs').mkdir();(self.root/'inputs/input').write_bytes(make_elf())
