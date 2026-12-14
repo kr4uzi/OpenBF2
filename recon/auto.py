@@ -337,6 +337,9 @@ def process(config, plan, image, baseline, state, groups, limit, *, deferred=())
                         for i in group):
                     checkpoint(config, plan, image, state, baseline, batch=group)
                 return status(config)
+            reserve = getattr(config, 'reserve_automatic_job', None)
+            if reserve and not reserve(plan, sid):
+                return dict(status(config), stopped='supervisor function limit')
             log(phase, sid, item['prototype'], flush=True)
             state['active'] = dict(pid=os.getpid(), phase=phase, symbol=sid)
             atomic_json(root/'run.json', state)

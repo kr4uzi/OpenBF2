@@ -103,7 +103,7 @@ def production(config, study, apply, resume=None, *, units=1):
     return dict(status=result, queues=reports)
 
 
-def run(config, units, limit=0, *, publish=False):
+def run(config, units, limit=0, *, publish=False, require_validated=False):
     """Share a dispatch bound between queues. Never infer a worker budget from file count."""
     if type(units) is not int or units < 1 or type(limit) is not int or limit < 0:
         raise ReconError('invalid automatic pass bounds')
@@ -114,6 +114,8 @@ def run(config, units, limit=0, *, publish=False):
     if resume and not publish:
         return dict(result, stopped='resume pending production integration with --apply')
     study = result['study'] = ownership_profile.run(config, 4)
+    if require_validated and study['status'] != 'validated':
+        return dict(result, status='blocked')
     if not resume:
         view = auto_extend.extended(config)
         path = auto_plan.folder(view)/'run.json'

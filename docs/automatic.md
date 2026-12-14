@@ -33,6 +33,7 @@ the current limits of the compiler evidence.
 | `python3 -m recon auto repair --limit 1` | Try one supported declaration change from retained evidence in the continuation. |
 | `python3 -m recon auto profiles --limit 4` | Complete up to three discovery builds and one independent validation. |
 | `python3 -m recon auto advance --units 1 --limit 2` | Run a bounded pass with one additional owner and a shared budget of two function dispatches. |
+| `python3 -m recon auto supervise --passes 2 --units 1 --limit 3 --apply` | Run up to two passes with a total budget of three function jobs. Install only independently verified changes. |
 | `python3 -m recon auto windows --compile` | Compile the current shared production sources for the Windows dedicated server and record a provisional comparison. Omit `--compile` for an offline replay. |
 | `python3 -m recon auto bootstrap` | Preview the first complete production units. Add `--apply` to request installation after validation. |
 | `python3 -m recon auto promote --units 2 --limit 1` | Try up to two new production units with one completion proposal per file. No worker calls. Add `--apply` to install complete units. |
@@ -48,6 +49,36 @@ the same command. While a job runs, its costs appear separately from the
 group totals. A budget pause includes completed attempts in the group
 totals. Unknown delivery or cost can block further requests under the
 configured spending policy.
+
+### Supervising repeated passes
+
+`auto supervise` runs in the foreground under the coordinator lock. Without
+`--passes` it continues until it reaches the job limit, runs out of work,
+encounters a stop condition or sees an unchanged pass. The default is one
+file per pass for each of discovery and promotion. A positive `--limit`
+enables workers, with at most three function jobs per pass and one total
+limit for the run. Each job can include multiple attempts and model tiers.
+Omitting `--limit` allows local measurements only. Omitting `--apply`
+previews production comparisons. The supervisor requires a validated
+compiler study before dispatch.
+
+The supervisor records each function reservation before the worker starts
+in `state/auto-supervisor.json`. Repeat the same command after interruption
+or a pause to recover the existing reservations. Changing the options or
+starting again after a terminal result starts a fresh allowance. Prior
+queue outcomes, attempts and publication receipts remain in effect.
+`auto status` includes the latest pass summary. An SSH timeout or transport
+exit 255 gets one retry per pass by default. Use `--retries 0` to stop on
+the first transport failure. Model delivery and attempt recovery remain
+under the worker protocol.
+
+Newly measured or rejected files, queue checkpoints, production changes
+and cached failed owner comparisons allow another pass. Repeated reports
+and unchanged failures do not. A dashboard error stops publication.
+Use `--windows` to check the production source snapshot after a pass,
+reusing a current Windows comparison and checking again after the source
+or build mapping changes. The Windows result is reported separately and
+cannot award production credit.
 
 ## Reading the measurements
 

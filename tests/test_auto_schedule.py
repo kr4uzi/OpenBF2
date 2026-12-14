@@ -168,6 +168,16 @@ class Schedule(unittest.TestCase):
             schedule.Queue(q.view, q.plan, dict(q.state, baseline='bad'), self.policy)
         self.job.assert_not_called()
 
+    def test_durable_budget_checked_before_job_and_checkpoint_replayed(self):
+        q = self.queue([('3:1', {}, [('3:11', 1), ('3:12', 2)])])
+        q.view.reserve_automatic_job = lambda plan, symbol: symbol == '3:11'
+        self.assertEqual(schedule.dispatch([q], None, 2), (1, 'supervisor function limit'))
+        self.assertEqual(self.calls, ['3:11'])
+        self.assertNotIn('active', auto.read(q.root/'run.json'))
+        q.view.reserve_automatic_job = lambda plan, symbol: True
+        self.assertEqual(schedule.dispatch([q], None, 1), (1, None))
+        self.assertEqual(self.calls, ['3:11', '3:12'])
+
     def test_distinct_named_callees_and_indirect_sites_require_a_unique_listing(self):
         db = SimpleNamespace(execute=lambda *args: [('id',)])
         item = dict(symbol='3:9', unit='3:1', address=123, size=10, prototype='f()')

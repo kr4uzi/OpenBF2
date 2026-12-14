@@ -37,6 +37,13 @@ class Advance(unittest.TestCase):
         self.publish.assert_not_called()
         self.bootstrap.assert_not_called()
 
+    def test_supervisor_never_falls_back_to_unvalidated_dispatch(self):
+        result = advance.run(self.config, 1, 2, require_validated=True)
+        self.assertEqual(result['status'], 'blocked')
+        self.pool.assert_not_called()
+        self.more.assert_not_called()
+        self.repair.assert_not_called()
+
     def test_one_job_budget_between_queues(self):
         self.pool.return_value = dict(dispatched=2, continuation=dict(dispatched=1))
         result = advance.run(self.config, 3, 3)

@@ -92,12 +92,15 @@ def parser():
     auto = commands.add_parser('auto', help='prepare, run or inspect the isolated function queue')
     auto.add_argument('action', choices=['prepare', 'run', 'status', 'verify', 'continue', 'recheck',
                                          'discover', 'schedule', 'evidence', 'expand', 'repair', 'profiles', 'eligible', 'publish',
-                                         'bootstrap', 'advance', 'promote', 'windows'])
+                                         'bootstrap', 'advance', 'promote', 'supervise', 'windows'])
+    auto.add_argument('--passes', type=int, help='maximum supervisor passes, default until idle or stopped')
+    auto.add_argument('--retries', type=int, help='supervisor retries per pass for transient build-host failures')
     auto.add_argument('--compile', action='store_true', help='build fresh Windows comparison objects')
+    auto.add_argument('--windows', action='store_true', help='also check shared production sources against Windows')
     auto.add_argument('--pilot', action='store_true', help='stop after the frozen pilot')
     auto.add_argument('--limit', type=int, help='function, repair or compiler experiment bound')
     auto.add_argument('--units', type=int, help='maximum number of source files to examine during expansion or promotion')
-    auto.add_argument('--apply', action='store_true', help='apply verified production changes during bootstrap, promotion or advance')
+    auto.add_argument('--apply', action='store_true', help='install verified production changes')
     auto.add_argument('--unit', help='isolated owner to inspect, recheck, publish or promote')
     auto.add_argument('--profile', help='registered compiler study or production profile')
     auto.add_argument('--experiment', help='selected production experiment number')
@@ -149,11 +152,14 @@ def main(argv=None):
             selected = args.profile or ownership_profile.PATH
             if (args.action != 'run' and args.pilot
                     or args.compile and args.action != 'windows'
+                    or args.windows and args.action != 'supervise'
+                    or args.passes is not None and (args.action != 'supervise' or args.passes < 1)
+                    or args.retries is not None and (args.action != 'supervise' or args.retries < 0)
                     or args.limit is not None and args.action not in (
-                        'run', 'continue', 'expand', 'advance', 'repair', 'profiles', 'promote')
+                        'run', 'continue', 'expand', 'advance', 'repair', 'profiles', 'promote', 'supervise')
                     or args.limit is not None and args.limit < 1
-                    or args.units is not None and (args.action not in ('expand', 'advance', 'promote') or args.units < 1)
-                    or args.apply and args.action not in ('bootstrap', 'advance', 'promote')
+                    or args.units is not None and (args.action not in ('expand', 'advance', 'promote', 'supervise') or args.units < 1)
+                    or args.apply and args.action not in ('bootstrap', 'advance', 'promote', 'supervise')
                     or args.action not in ('eligible', 'publish', 'evidence') and args.symbol
                     or args.unit is not None and (not args.unit or args.action not in ('eligible', 'publish', 'recheck', 'promote'))
                     or args.unit and args.units is not None
@@ -169,7 +175,10 @@ def main(argv=None):
                 return auto_dashboard.run(config, execute)
 
             if args.action == 'status':
+                from . import auto_supervise
                 result = auto.status(config)
+                if supervisor := auto_supervise.status(config):
+                    result['supervisor'] = supervisor
                 if (auto.auto_plan.folder(view)/'baseline.json').exists():
                     result['continuation'] = auto.status(view)
                 if pool := auto_discover.status(config):
@@ -190,6 +199,11 @@ def main(argv=None):
                     if args.action == 'windows':
                         from . import auto_windows
                         result = auto_windows.run(config, compile=args.compile)
+                    elif args.action == 'supervise':
+                        from . import auto_supervise
+                        result = auto_supervise.run(config, args.units or 1, args.limit or 0, passes=args.passes,
+                                                    retries=1 if args.retries is None else args.retries,
+                                                    publish=args.apply, windows=args.windows)
                     elif args.action == 'evidence':
                         from . import auto_evidence
                         result = auto_evidence.run(config, args.symbol)
