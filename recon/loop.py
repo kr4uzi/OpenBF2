@@ -1,6 +1,7 @@
 """One original symbol, a bounded sequence of existing adapters, one integration owner."""
 from hashlib import sha256
 import json
+import re
 import time
 import uuid
 
@@ -10,15 +11,68 @@ from .config import ReconError
 from .util import atomic_bytes, atomic_json, digest, file_hash
 
 
+_REPEATS = 5
+
+
+def _attempts(metadata):
+    """Use attempt numbers, preserving gaps and failed requests as breaks."""
+    tier = metadata['tier']
+    if any(r['status'] != 'completed' or r.get('header_requests') for r in metadata['runs']):
+        return [(tier, None)]
+    function, = metadata['functions']
+    results = metadata['results']
+    return [(tier, results.get(f'{function}/{n}', {}).get('evidence'))
+            for n in range(1, len(results)+1)] or [(tier, None)]
+
+
 class Comparison:
     """Keep large judge reports and source snapshots outside the writable job."""
+    stall_reason = 'unchanged object and comparison across worker tiers'
+
     def __init__(self, unit, baseline, function):
         self.unit, self.baseline, self.function = unit, baseline, function
         self.retry = None
+        self.prior_attempts = None
         self.context = digest([unit.identity, unit.inputs, baseline])
         self.base = unit.config.root/'state/comparisons'/self.context
         atomic_json(self.base/'baseline.json', dict(identity=unit.identity, profile=unit.profile,
                                                     inputs=unit.inputs, baseline=baseline))
+
+    def stagnation(self, metadata):
+        """Scheduling signal only. A stronger tier gets at least two attempts."""
+        if not self.prior_attempts or metadata['task']['context'] != self.context:
+            return None
+        current = _attempts(metadata)
+        tail = (self.prior_attempts + current)[-_REPEATS:]
+        tiers = list(dict.fromkeys(t for t, _ in tail))
+        if len(tail) < _REPEATS or len(tiers) < 2 or len(current) < 2:
+            return None
+        # The full checked report includes the object digest, diagnostics,
+        # dependencies and all verified facts. Only the source spelling may
+        # differ. Never use rounded scores or truncated worker feedback.
+        first = None
+        for _, evidence in tail:
+            if (not isinstance(evidence, dict) or evidence.get('context') != self.context
+                    or evidence.get('state') not in ('different', 'unverified')
+                    or not isinstance(evidence.get('candidate'), str)
+                    or not re.fullmatch('[0-9a-f]{64}', evidence['candidate'])):
+                return None
+            try:
+                row = json.loads((self.base/evidence['candidate']/'comparison.json').read_bytes())
+                if (digest(row) != evidence['report'] or not row['diagnostics']
+                        or row['state'] != evidence['state'] or row['percentage'] != evidence['percentage']
+                        or not re.fullmatch('[0-9a-f]{64}', row['object_sha256'])):
+                    return None
+                path = '/checkout/'+self.unit.source
+                if row['dependencies'].pop(path) != dict(path=path, sha256=row.pop('source_sha256')):
+                    return None
+            except (OSError, KeyError, AttributeError, TypeError, ValueError):
+                return None
+            if first is not None and first != row:
+                return None
+            first = row
+        return dict(attempts=len(tail), tiers=tiers, object_sha256=first['object_sha256'],
+                    candidates=len({e['candidate'] for _, e in tail}))
 
     def __call__(self, function, path):
         if function != self.function:
@@ -395,6 +449,11 @@ def _solve(config, task, unit, pilot, both, approval, *, queue=None):
     submissions_seen = []
     request = ''
     route = session['route'].copy()
+    prior = []
+    # Never abandon an existing job or a pending response on replay.
+    saved_jobs = set(session['jobs'].values())
+    if session.get('initializing'):
+        saved_jobs.add(session['initializing'])
     for tier, model in route:
         if request and tier != 'design':
             continue
@@ -434,6 +493,9 @@ def _solve(config, task, unit, pilot, both, approval, *, queue=None):
             raise ReconError('saved job does not match task')
         if metadata['status'] == 'escaped':
             raise ReconError('escaped worker, review required')
+        saved_jobs.discard(handle)
+        automatic = queue and not both and not approval and tier != 'design'
+        compare.prior_attempts = prior if automatic and not saved_jobs else None
         agent = bool(metadata.get('agent_pending') or
                      (not metadata.get('chat_pending') and config.data['models'][model]['kind'] == 'command'))
         budget = None
@@ -484,6 +546,12 @@ def _solve(config, task, unit, pilot, both, approval, *, queue=None):
                 # Preserve the comparison for a unit trial. Changing the
                 # same body again cannot resolve a missing BSS binding.
                 break
+        if automatic and not header:
+            if tier != route[-1][0] or metadata.get('reason') == compare.stall_reason:
+                if stalled := compare.stagnation(metadata):
+                    report.update(reason=compare.stall_reason, stagnation=stalled)
+                    break
+            prior.extend(_attempts(metadata))
         if not both and tier != 'design':
             request = header
             if request and 'design' in config.data['tiers']:

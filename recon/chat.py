@@ -381,6 +381,12 @@ def _run_chat(config, tier, model, folder, compare, metadata, slot):
                 metadata.update(status='failed', reason='inputs changed since packet creation')
                 w.save_job(folder, metadata)
                 return dict(last, status='failed', reason=metadata['reason'])
+            # Pending replies and their usage have been recovered above. Only
+            # an automatic single-function comparison may stop a new request.
+            if metadata.get('task') and getattr(compare, 'prior_attempts', None) and compare.stagnation(metadata):
+                metadata.update(status='failed', reason=compare.stall_reason)
+                w.save_job(folder, metadata)
+                return dict(last, status='failed', reason=metadata['reason'])
             w.validate_run(config, tier, model, folder)
             if config.data['models'][model]['kind'] != 'chat':
                 raise ReconError('chat: pending answer recovered, resume with the selected agent')
