@@ -80,6 +80,27 @@ class SharedWindows(unittest.TestCase):
         with self.assertRaisesRegex(ReconError, 'replay differs'):
             windows.run(self.config)
 
+    def test_separate_additional_comparisons_never_build_or_overwrite(self):
+        pe = PE(image())
+        self.enterContext(patch.object(windows.windows_exports, 'original', return_value=pe))
+        with self.assertRaisesRegex(ReconError, 'missing'):
+            windows.additional(self.config, windows.retail.PROGRAM)
+        prior = windows.run(self.config, compile=True)
+        measured = windows.additional(self.config, windows.retail.PROGRAM, save=True)
+        self.assertEqual(measured['summary'], prior['summary'])
+        self.assertEqual(measured['summary']['exact'], 0)
+        self.assertNotEqual(measured['report'], prior['report'])
+        self.assertEqual(windows.additional(self.config, windows.retail.PROGRAM), measured)
+        other = windows.additional(self.config, 'editor-engine')
+        self.assertIsNone(other['report'])
+        self.assertEqual(other['status'], 'blocked')
+        self.assertEqual(other['exports']['code'], 1)
+        (self.root/measured['report']).write_text('tampered')
+        with self.assertRaisesRegex(ReconError, 'changed Windows identification'):
+            windows.additional(self.config, windows.retail.PROGRAM, save=True)
+        self.assertEqual(windows.run(self.config), dict(prior, replay=True))
+        self.assertEqual(self.call.call_count, 1)
+
     def test_stale_source_markers_and_mapping(self):
         windows.run(self.config, compile=True)
         original = self.source.read_text()

@@ -12,7 +12,7 @@ from match.layout import derive
 from match.pe import PE
 from match.windows import compare
 from . import (assessment, auto_slots, auto_windows_build as host, build, comparison, disasm,
-               retail, type_signatures, windows_streams)
+               retail, type_signatures, windows_buffers, windows_exports, windows_streams)
 from .config import ReconError
 from .retail_event import require
 from .type_evidence import key
@@ -154,6 +154,77 @@ def _record(folder, result, compile):
 def ensure(config):
     """Compile once per shared input set and replay on subsequent supervisor passes."""
     return run(config, compile=None)
+
+
+def _additional_ranges(config, program, elf, db, pe, files, tasks):
+    claims, gaps, previous = {}, {}, None
+    if program == retail.PROGRAM:
+        claims, gaps, previous = _ranges(config, elf, pe, files, tasks)
+    elif windows_streams.HEADER in files:
+        try:
+            found, skipped = windows_streams.discover(config, elf, pe, files[windows_streams.HEADER])
+        except ValueError as error:
+            gaps['streams'] = str(error)
+        else:
+            claims.update({sid: entry for sid, entry in found.items() if sid in tasks})
+            gaps.update({sid: reason for sid, reason in skipped.items() if sid in tasks})
+    if all('Game/'+owner+'.h' in files for owner in windows_buffers.CLASSES):
+        try:
+            found = windows_buffers.discover(elf, db, pe, files)
+        except ValueError as error:
+            gaps['buffers'] = str(error)
+        else:
+            for sid, entry in found.items():
+                if sid in tasks:
+                    require(sid not in claims, 'multiple Windows roles for a Linux method')
+                    claims[sid] = entry
+    for sid, claim in claims.items():
+        require(claim['linux_name'] == tasks[sid]['linux_name'], 'inconsistent shared method identity')
+    return claims, gaps, previous
+
+
+def additional(config, program, *, save=False):
+    """Recheck one pinned image with the same shared objects. Never compile here.
+
+    Keep these comparisons separate from the dedicated-server replay, whose
+    exact observation record must still reproduce under its original rules.
+    """
+    try:
+        inputs = _inputs(config)
+        desc, files, mapping = inputs
+        elf, linux = retail._original(config, retail.LINUX, ELF)
+        pe = windows_exports.original(config, program)
+        exports = windows_exports.inspect(pe, program)
+        db = disasm.open_index(config, retail.LINUX, expected_sha=linux)
+        require(db is not None, 'missing Linux listing')
+        with closing(db):
+            units, tasks = _population(desc, files, elf, db)
+            claims, gaps, previous = _additional_ranges(config, program, elf, db, pe, files, tasks)
+        sources = sorted(units.values())
+        _, compilation, data = host.objects(config, files, sources, shared=True)
+        measured = _measure(pe, tasks, units, claims, data)
+        status = 'partial' if measured['failures'] else 'measured'
+        if not measured['summary']['scored']:
+            status = 'blocked'
+        result = dict(version=1, status=status, scope='provisional', program=program,
+                      program_sha256=exports['program_sha256'], linux_sha256=linux, mapping_sha256=mapping,
+                      object_variant='dedicated', judge_sha256=build.judge_hash(), compiled=len(data),
+                      attempted=len(units), compilation_sha256=digest(compilation), discovery_sha256=previous,
+                      claims=claims, gaps=gaps, exports=exports['summary'], entries=exports['exports'], **measured)
+        require(_inputs(config) == inputs and file_hash(config.original(retail.LINUX)) == linux
+                and windows_exports.original(config, program).data == pe.data,
+                'changed Windows study inputs')
+        info = config.root/'state/windows-identification'/(digest(result)+'.json')
+        require(info.resolve() == info, 'linked Windows identification output')
+        if info.exists():
+            require(host.read_input(info) == dumps(result).encode(), 'changed Windows identification record')
+        elif save:
+            require(len(dumps(result).encode()) <= 1024*1024, 'oversized identification report')
+            atomic_json(info, result)
+        return dict(report=info.relative_to(config.root).as_posix() if info.exists() else None,
+                    **{k: v for k, v in result.items() if k not in ('rows', 'claims', 'entries')})
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, IndexError, sqlite3.Error) as error:
+        raise ReconError('Windows identification: '+str(error)) from error
 
 
 def run(config, *, compile=False):
