@@ -1,0 +1,22 @@
+#ifndef CORE_IDS_H
+#define CORE_IDS_H
+
+namespace dice {
+namespace hfe {
+
+extern const unsigned int IID_IBase;
+
+namespace io {
+
+extern const unsigned int IID_IStream;
+extern const unsigned int IID_INonlinearStream;
+extern const unsigned int IID_IMemMapStream;
+extern const unsigned int IID_IMemStream;
+extern const unsigned int IID_IAsyncStream;
+extern const unsigned int IID_IAsyncResult;
+
+} // namespace io
+} // namespace hfe
+} // namespace dice
+
+#endif

@@ -1,0 +1,70 @@
+{
+  "defaults": {},
+  "option_sets": {
+    "streams": {
+      "compiler": "g++-3.3",
+      "includes": [
+        "src",
+        "include"
+      ],
+      "kit": "gcc336-i386",
+      "options": [
+        "-fno-pic",
+        "-fno-omit-frame-pointer",
+        "-fno-strict-aliasing",
+        "-march=i686",
+        "-fno-exceptions",
+        "-O2",
+        "-DDEDICATED=1"
+      ]
+    }
+  },
+  "units": {
+    "33:34": {
+      "input": "/usr/lib/gcc-lib/i486-linux-gnu/3.3.6/crtbegin.o",
+      "kind": "library",
+      "name": "crtstuff.c",
+      "option_set": "streams",
+      "source": ""
+    },
+    "33:4509": {
+      "bodies": {
+        "33:28427": "slot_33_28427"
+      },
+      "kind": "source",
+      "name": "StreamUtil.cpp",
+      "option_set": "streams",
+      "source": "src/IO/Stream/StreamUtil.cpp"
+    },
+    "33:4677": {
+      "bodies": {
+        "33:13234": "slot_33_13234",
+        "33:14743": "slot_33_14743",
+        "33:15562": "slot_33_15562",
+        "33:15635": "slot_33_15635",
+        "33:19085": "slot_33_19085",
+        "33:21355": "slot_33_21355",
+        "33:23428": "slot_33_23428",
+        "33:32759": "slot_33_32759",
+        "33:35232": "slot_33_35232",
+        "33:35612": "slot_33_35612",
+        "33:37348": "slot_33_37348",
+        "33:40022": "slot_33_40022",
+        "33:46362": "slot_33_46362",
+        "33:49311": "slot_33_49311",
+        "33:51570": "slot_33_51570",
+        "33:54491": "slot_33_54491",
+        "33:54898": "slot_33_54898",
+        "33:55296": "slot_33_55296",
+        "33:56098": "slot_33_56098",
+        "33:56334": "slot_33_56334",
+        "33:59636": "slot_33_59636"
+      },
+      "kind": "source",
+      "name": "MemStream.cpp",
+      "option_set": "streams",
+      "source": "src/IO/Stream/MemStream.cpp"
+    }
+  },
+  "version": 1
+}
