@@ -28,6 +28,10 @@ class Candidate(comparison.Unit):
         task = dict(profile=auto_plan.STUDY, experiment=auto_plan.EXPERIMENT, unit=item['unit'],
                     symbol=item['symbol'], declarations=declaration)
         super().__init__(config, task, pilot=True)
+        if self.runtime is None and 'runtime' in original and getattr(config, 'pool_unit', None):
+            self.runtime = auto_plan.pool_runtime(config, plan, self.original, self.unit)
+            proof = auto_plan.stream_units.runtime_proof(self.original, self.runtime, original)
+            self.identity['runtime'] = dict(unit=auto_plan.stream_stage.RUNTIME, object_sha256=proof['object_sha256'])
         headers = ((name, build.tree_path(self.source_root, name).read_text())
                    for name in sorted(self.inputs) if name.endswith('.h')
                    and '/checkout/'+name in original['dependencies'])

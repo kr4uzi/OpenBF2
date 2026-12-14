@@ -77,3 +77,20 @@ startup names before changing the source and its own header.
 
 All three measurements used private source trees. They add no production
 credit and leave BoneManager's provider requirement open.
+
+## Startup runtime in discovered files
+
+A discovered object can reference the undefined external `__dso_handle`.
+A single-owner queue detects the reference after compilation and selects
+the checked `crtbegin.o` using the same settings and mapping validation
+as a registered production owner. The frozen source and mapping remain
+unchanged. The original file record, object hash, handle identity, data
+and destructor-list evidence must agree. Candidate workers require the
+same provider in their comparison identity. A configuration experiment
+cannot use this path.
+
+In the isolated ServerInfo build, the singleton accessor had the correct
+72-byte instruction sequence but a differing four-byte relocation. The
+startup proof resolved it on recheck. The checked snapshot then held eight
+of ten exact marked functions, including a new getDataBlock body. The
+complete owner and retained weak provider still require separate proofs.

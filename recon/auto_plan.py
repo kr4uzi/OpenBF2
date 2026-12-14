@@ -143,6 +143,26 @@ def freeze(config):
     return plan, search.program
 
 
+def pool_runtime(config, plan, image, key):
+    """Bind the kit's startup object to one measured pool owner, without changing its frozen inputs."""
+    if (getattr(config, 'pool_unit', None) != key or set(plan['units']) != {key}
+            or plan.get('experiments') or plan['profile']['program'] != PROGRAM):
+        raise ReconError('unexpected discovered runtime scope')
+    desc = plan['description']
+    entry = desc['units'][key]
+    if set(desc['units']) != {key} or entry.get('runtime') or entry['kind'] != 'source':
+        raise ReconError('unexpected discovered runtime mapping')
+    runtime = stream_stage.RUNTIME
+    mapping = dict(desc, units={
+        key: dict(entry, runtime=runtime),
+        runtime: dict(name='crtstuff.c', kind='library', source='', option_set=entry['option_set'],
+                      input=stream_units.runtime_input(config))})
+    provider = comparison._runtime(config, image, plan['profile'], key, build.validate_description(mapping))
+    if not provider:
+        raise ReconError('missing discovered startup provider')
+    return provider
+
+
 def measure(config, plan, image, tree, selected, *, assisted=False, replacements=None):
     """Build each owner once, retaining ordinary comparison evidence for each body."""
     profile, desc = plan['profile'], plan['description']
@@ -203,7 +223,14 @@ def measure(config, plan, image, tree, selected, *, assisted=False, replacements
             if sha256(lib.data).hexdigest() != stream_units.CRT_SHA:
                 raise ReconError('changed linked runtime')
             runtime = (int(runtime_id.split(':')[1]), lib)
+        elif (assisted and getattr(config, 'pool_unit', None) == key
+              and any(s.name == stream_units.HANDLE and not s.section for s in obj.symtab)):
+            # Discovery cannot know whether an object needs this input
+            # before compilation. Production resolves the same undefined symbol.
+            runtime = pool_runtime(config, plan, image, key)
         judge, report, _ = run_unit(image, obj, int(key.split(':')[1]), runtime=runtime)
+        if runtime and getattr(config, 'pool_unit', None) == key:
+            stream_units.runtime_proof(image, runtime, report)
         for item in selected:
             if item['unit'] != key:
                 continue

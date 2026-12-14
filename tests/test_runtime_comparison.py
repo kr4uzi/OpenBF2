@@ -160,3 +160,21 @@ class RuntimeComparison(unittest.TestCase):
             atomic_json(self.path, self.desc)
             with self.assertRaisesRegex(ReconError, 'provider'):
                 self.unit()
+
+    def test_single_pool_owner_can_prove_its_undefined_runtime_handle(self):
+        from recon import auto_plan
+        self.config.pool_unit = '5:6'
+        original = self.unit().original
+        del self.desc['units']['5:1']
+        plan = dict(units={'5:6': 'src/MemStream.cpp'}, profile=self.profile, description=self.desc)
+        with patch.object(auto_plan.stream_stage, 'RUNTIME', '5:1'), patch.object(stream_units, 'TARGETS', ()):
+            provider = auto_plan.pool_runtime(self.config, plan, original, '5:6')
+            self.assertEqual(sha256(provider[1].data).hexdigest(), self.sha)
+            self.assertEqual(list(self.desc['units']), ['5:6'])
+            self.assertNotIn('runtime', self.desc['units']['5:6'])
+            with self.assertRaisesRegex(ReconError, 'scope'):
+                auto_plan.pool_runtime(self.config, plan, original, '5:8')
+            with self.assertRaisesRegex(ReconError, 'scope'):
+                auto_plan.pool_runtime(self.config, dict(plan, experiments={'5:6': {}}), original, '5:6')
+            with patch.object(stream_units, 'CRT_SHA', 'f'*64), self.assertRaisesRegex(ReconError, 'digest'):
+                auto_plan.pool_runtime(self.config, plan, original, '5:6')
