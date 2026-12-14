@@ -123,7 +123,9 @@ class Config:
             raise ReconError('run.gates: expected stop or continue')
         if 'executor' in run:
             raise ReconError('run.executor: removed; configure models and tiers')
-        if set(run) - {'workers', 'lease_seconds', 'max_attempts', 'gates', 'tmp_entries', 'tmp_depth'}:
+        if 'http_only' in run:
+            expect(run['http_only'], bool, 'run.http_only')
+        if set(run) - {'workers', 'lease_seconds', 'max_attempts', 'gates', 'tmp_entries', 'tmp_depth', 'http_only'}:
             raise ReconError('run: unknown key')
         from .chat import DEFAULTS
         chat = self.data.setdefault('chat', {})
@@ -160,9 +162,12 @@ class Config:
                 expect(program[key], str, f'programs.{name}.{key}')
             if program['root'] == 'editor' and not editor_target(program['file']):
                 raise ReconError(f'programs.{name}: invalid editor target')
-        from .workers import validate as validate_workers, worker_interpreter
+        from .workers import validate as validate_workers, worker_interpreter, require_transport
         worker_interpreter(self)
         validate_workers(self.data.get('models', {}), self.data.get('tiers', {}), self.local)
+        for tier in self.data.get('tiers', {}).values():
+            for name in tier['models']:
+                require_transport(self, name)
         from .inventory import validate as validate_inventory
         validate_inventory(self.data.get('inventory', {}))
         from .inventory import name_key

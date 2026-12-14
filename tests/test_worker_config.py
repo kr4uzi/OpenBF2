@@ -41,6 +41,20 @@ class WorkerConfigTests(RootCase):
         c.data['models']['first']['argv'][0] = 'absent-fixture-command'
         self.assertFalse(w.check(c, 'first')['first']['exists'])
 
+    def test_http_only_blocks_saved_agents_and_command_chat_even_in_trials(self):
+        c = self.fixture()
+        c.data['run']['http_only'] = 'true'
+        with self.assertRaisesRegex(ReconError, 'http_only'):
+            c.validate()
+        c.data['run']['http_only'] = True
+        with self.assertRaisesRegex(ReconError, 'http_only'):
+            c.validate()
+        c.data['models']['second'].update(kind='chat', transport='command')
+        for model in ('first', 'second'):
+            for trial in (True, False):
+                with self.subTest(model=model, trial=trial), self.assertRaisesRegex(ReconError, 'http_only'):
+                    w.resolved(c, model, self.root, trial=trial)
+
     def test_invalid_model_values_fail_at_their_own_rule(self):
         c = self.fixture()
         cases = [('unknown', 1, 'unknown'), ('kind', 'other', 'kind'), ('enabled', 1, 'enabled'),

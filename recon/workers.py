@@ -154,10 +154,19 @@ def tier_for(config, size):
     raise ReconError('no size tier fits function')
 
 
+def require_transport(config, name):
+    """Enforce the local transport policy even on explicit trials and saved routes."""
+    model = config.data['models'][name]
+    if config.data.get('run', {}).get('http_only') and (
+            model['kind'] != 'chat' or model.get('transport', 'http') != 'http'):
+        raise ReconError(f'models.{name}: command workers forbidden by run.http_only')
+
+
 def resolved(config, name, job, *, trial=False):
     models = config.data.get('models', {})
     if name not in models:
         raise ReconError(f'models.{name}: unknown model')
+    require_transport(config, name)
     model = models[name]
     if not model['enabled'] and not trial:
         raise ReconError(f'models.{name}: disabled')

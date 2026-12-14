@@ -40,6 +40,13 @@ receives one text request in a private folder. A `kind="command"` agent instead
 works in its job folder with the packet, drafts and `try.sh`. Both submit
 candidate bodies to the engine. The independent matcher decides exactness.
 
+To restrict all worker requests to HTTP, select only HTTP entries in each
+tier's `models` list, including `design`, and set `http_only = true` under
+`[run]` in the local file. Validation rejects command fallbacks. Explicit
+trials and saved routes also check this restriction before launch. Unused
+command entries can stay defined. Their checks report the policy restriction.
+Local compilation, comparison and analysis tools still run as usual.
+
 ### Command configuration
 
 `model` and `effort` are local values. Either key in the committed table is
