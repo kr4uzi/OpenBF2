@@ -1,0 +1,195 @@
+"""Collect only the installed output of a verified automatic publication."""
+from contextlib import contextmanager
+from contextvars import ContextVar
+from hashlib import sha256
+import json
+import re
+import sys
+
+from . import build, comparison, journal, progress
+from .auto_plan import PROGRAM
+from .config import ReconError
+from .output import status as log
+from .util import atomic_json, digest, file_hash
+
+
+INTENT = 'state/auto-publication.json'
+MAPPING = 'targets/'+PROGRAM+'/build.json'
+_ACTIVE = ContextVar('automatic_publication', default=None)
+
+
+def require(ok, message):
+    if not ok:
+        raise ReconError('publication: '+message)
+
+
+def _file(root, name):
+    path = build.tree_path(root, name)
+    require(path.resolve() == path and not path.is_symlink(), 'linked path '+name)
+    return path
+
+
+def _inputs(root):
+    inputs = comparison.source_inputs(root)
+    path = _file(root, MAPPING)
+    if path.is_file():
+        inputs[MAPPING] = file_hash(path)
+    return inputs
+
+
+def _outside(root):
+    text = _file(root, 'README.md').read_bytes().decode()
+    return digest(progress.replace(text, ''))
+
+
+def _pages(root):
+    folder = _file(root, 'docs/progress')
+    names = ['README.md', *(p.relative_to(root).as_posix() for p in folder.iterdir() if p.is_file())]
+    return {name: file_hash(_file(root, name)) for name in names}
+
+
+def _outputs(name, proof, inputs):
+    """Replay the ordered source hashes, including successive edits to one file."""
+    if re.fullmatch(r'results/functions/[0-9a-f]{64}\.json', name):
+        identity, after = proof['identity'], proof['after']
+        source = identity['source']
+        require(identity['program'] == PROGRAM and source.startswith('src/')
+                and proof['profile']['status'] == 'validated' and after['state'] == 'exact'
+                and inputs.get(source) == proof['before'], 'inconsistent function receipt '+name)
+        return {source: after['source_sha256']}
+    require(proof['version'] == 2 and proof['applied'] is True and proof['units'] and all(
+        r['program'] == PROGRAM and r['after']['state'] == 'exact' for r in proof['units']),
+        'incomplete owner proof '+name)
+    if name == 'results/headers/stream-bootstrap.json':
+        require(not inputs, 'unexpected initial production files')
+        outputs = proof['bootstrap']
+    else:
+        expected = 'results/headers/owners-'+digest(dict(proof, applied=False))+'.json'
+        require(name == expected and proof['owners'] and proof['before'] == inputs,
+                'inconsistent owner receipt '+name)
+        outputs = proof['outputs']
+    require(MAPPING in outputs and all(k == MAPPING or k.startswith('src/') for k in outputs),
+            'unexpected owner outputs')
+    return outputs
+
+
+@contextmanager
+def observe(batch):
+    token = _ACTIVE.set(batch)
+    try:
+        yield
+    finally:
+        _ACTIVE.reset(token)
+
+
+def accepted(root, name, proof):
+    """Called at the final acceptance write, never for a draft or a pending receipt."""
+    batch = _ACTIVE.get()
+    if batch is not None:
+        require(root == batch.root, 'unexpected checkout')
+        proofs = batch.record['proofs']
+        stamp = [name, digest(proof)]
+        # Record the expected receipt first. The ordinary publication recovery
+        # finishes its durable write before a Git commit can be prepared.
+        if not proofs or proofs[-1] != stamp:
+            proofs.append(stamp)
+            batch.save()
+    journal.generated_json(root, name, proof)
+
+
+class Batch:
+    def __init__(self, root, path, record):
+        self.root, self.path, self.record = root, path, record
+
+    def save(self):
+        atomic_json(self.path, dict(self.record, checksum=digest(self.record)))
+
+    def rendered(self, files):
+        # Capture the actual renderer output before its first write. The
+        # dashboard's normal recovery can regenerate a partially written set.
+        self.record.setdefault('rendered', {}).update(
+            {name: sha256(data).hexdigest() for name, data in files.items()})
+        self.save()
+
+    def files(self):
+        record = self.record
+        root = self.root
+        expected = record['before'].copy()
+        files = {}
+        for name, checksum in record['proofs']:
+            path = _file(root, name)
+            require(file_hash(path) == checksum, 'changed receipt '+name)
+            proof = json.loads(path.read_bytes())
+            require(digest(proof) == checksum, 'invalid receipt '+name)
+            expected.update(_outputs(name, proof, expected))
+            files[name] = checksum
+        require(expected == _inputs(root), 'production inputs differ from accepted receipts')
+        changes = {k: v for k, v in expected.items() if record['before'].get(k) != v}
+        if not any(k.startswith('src/') for k in changes):
+            require(not files, 'accepted receipts without a source change')
+            return {}
+        files.update(changes)
+        for name, checksum in files.items():
+            require(journal.owned_hashes(root, name) == [checksum], 'unowned output '+name)
+        require('rendered' in record, 'missing production progress refresh')
+        require(_outside(root) == record['outside'], 'README edits outside generated progress')
+        rendered = record['rendered']
+        require(_pages(root) == record['pages'] | rendered, 'changed progress outputs')
+        files.update({k: v for k, v in rendered.items() if record['pages'].get(k) != v})
+        return files
+
+    def finish(self):
+        from . import publish_git
+        record = self.record
+        files = self.files()
+        if 'files' in record:
+            require(files == record['files'], 'changed acceptance evidence during recovery')
+        else:
+            if not files:
+                self.path.unlink()
+                return None
+            record['files'] = files
+            self.save()
+        args = self.root, record['remote'], record['branch'], record['parent']
+        if 'commit' not in record:
+            record['commit'] = publish_git.create(*args, record['files'])
+            self.save()
+        commit = record['commit']
+        publish_git.deliver(*args, commit, record['files'])
+        self.path.unlink()
+        sources = sorted(k for k in record['files'] if k.startswith('src/'))
+        log('Published', commit, *sources, file=sys.stderr, flush=True)
+        return dict(status='pushed', commit=commit, sources=sources)
+
+
+def begin(config):
+    """Complete an interrupted delivery before admitting any more worker jobs."""
+    root = config.root
+    destination = getattr(config, 'local', {}).get('publication')
+    path = _file(root, INTENT)
+    if not destination:
+        require(not path.exists(), 'restore local publication settings to finish pending work')
+        return None, None
+    from . import publish_git
+    recovered = None
+    if path.exists():
+        record = json.loads(path.read_bytes())
+        require(isinstance(record, dict) and record.pop('checksum', None) == digest(record)
+                and record.get('version') == 1 and destination.items() <= record.items(),
+                'invalid intent or changed destination')
+        batch = Batch(root, path, record)
+        if 'files' in record:
+            recovered = batch.finish()
+        else:
+            require(publish_git.base(root, **destination) == record['parent'], 'changed parent during recovery')
+            return batch, None
+    parent = publish_git.base(root, **destination)
+    # Never treat an earlier edit as part of a new proof. Unrelated paths
+    # outside the production inputs and generated reports are left alone.
+    scope = ['src', 'include', 'third_party', MAPPING, 'README.md', 'docs/progress',
+             'results/functions', 'results/headers']
+    publish_git.clean(root, scope)
+    batch = Batch(root, path, dict(version=1, parent=parent, **destination, proofs=[],
+                                    before=_inputs(root), pages=_pages(root), outside=_outside(root)))
+    batch.save()
+    return batch, recovered

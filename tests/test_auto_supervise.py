@@ -50,6 +50,18 @@ class Supervisor(unittest.TestCase):
         self.assertEqual(report['published'], ['3:2'])
         self.assertEqual(self.dashboard.call_count, 2)
 
+    def test_git_failure_stops_then_resume_retains_delivery_in_status(self):
+        self.dashboard.side_effect = [
+            dict(status='blocked', publication=dict(status='blocked', reason='remote diverged')),
+            measured(publication=dict(status='pushed', commit='b'*40, sources=['src/example.cpp']))]
+        result = supervisor.run(self.config, publish=True)
+        self.assertEqual((result['status'], result['stopped']), ('blocked', 'remote diverged'))
+        self.assertNotIn('last_push', result)
+        result = supervisor.run(self.config, publish=True, resume=True)
+        self.assertEqual(result['status'], 'idle')
+        self.assertEqual(supervisor.status(self.config)['last_push']['commit'], 'b'*40)
+        self.assertEqual(result['dispatched'], 0)
+
     def test_job_budget_independent_of_pass_and_file_limits(self):
         def advance(view, units, limit, **kwargs):
             self.assertEqual(units, 4)

@@ -3,7 +3,7 @@ from hashlib import sha256
 import json
 from types import SimpleNamespace
 
-from . import build, comparison, headers, progress
+from . import auto_commit, build, comparison, headers, progress
 from .auto_plan import PROGRAM
 from .config import ReconError
 from .util import atomic_bytes, atomic_json, digest, file_hash
@@ -98,7 +98,7 @@ def _save(path, pending):
     atomic_json(path, dict(pending, checksum=digest(pending)))
 
 
-def _refresh(config, path, inputs, before, measured):
+def _refresh(config, path, inputs, before, measured, batch=None):
     root = config.root
     headers.refuse_pending_header(root)
     progress.require(not any(json.loads(p.read_bytes()).get('pending') for p in (root/'state/loops').glob('*.json')),
@@ -112,6 +112,8 @@ def _refresh(config, path, inputs, before, measured):
         progress.require(measured == _inputs(root), 'production inputs changed during measurement')
         progress.require(before == _snapshot(root), 'dashboard edited during measurement')
         outputs = {k: _hash(k, v) for k, v in files.items()}
+        if batch is not None:
+            batch.rendered(files)
         _save(path, dict(inputs=inputs, measured=measured, previous=before, outputs=outputs))
         _publish(root, before, files)
         progress.require(_snapshot(root) == {**before, **outputs}, 'dashboard edited during publication')
@@ -133,18 +135,31 @@ def run(config, execute):
     """Keep the original input digest across interrupted or failed publications."""
     path = config.root/INTENT
     try:
+        batch, recovered = auto_commit.begin(config)
+    except ERRORS as error:
+        return dict(status='blocked', publication=dict(status='blocked', reason=str(error)))
+    try:
         inputs, before, report = _preflight(config, path)
     except ERRORS as error:
         return _blocked({}, error)
 
-    result = execute()  # The caller owns production recovery and errors.
+    with auto_commit.observe(batch):
+        result = execute()  # The caller owns production recovery and errors.
+    if recovered:
+        result['publication'] = recovered
     try:
         measured = _inputs(config.root)
         if inputs != measured:
-            report = _refresh(config, path, inputs, before, measured)
+            report = _refresh(config, path, inputs, before, measured, batch)
         if report:
             result['dashboard'] = report
         path.unlink()
     except ERRORS as error:
         return _blocked(result, error)
+    if batch is not None:
+        try:
+            if published := batch.finish():
+                result['publication'] = published
+        except ERRORS as error:
+            result.update(status='blocked', publication=dict(status='blocked', reason=str(error)))
     return result

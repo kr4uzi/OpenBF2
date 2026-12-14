@@ -13,7 +13,8 @@ Read `PLAN.md` first. It says what is built here and why.
   Nothing from it enters `src/` except through the compare loop.
 - Tools are Python 3.11 or newer, standard library only. Tests use `unittest` under `tests/`;
   `python3 -m unittest discover -s tests` must pass before anything is handed over.
-- Tools use no network, except the configured model endpoints and the pinned downloads of `recon setup`.
+- Tools use the network only for configured model endpoints, pinned downloads of `recon setup`
+  and delivery of accepted source to the Git remote explicitly enabled in `recon.local.toml`.
 - Machine-specific paths and addresses live in `recon.local.toml`, never in committed files.
 - Committed text describes the state of things. It names no work round, tool vendor, person or machine.
 - Never report a check as passed that did not run. Say what ran, what it printed, and what did not run.

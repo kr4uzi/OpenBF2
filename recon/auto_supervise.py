@@ -77,6 +77,7 @@ def _report(result):
     production = result.get('production', {})
     owners = production.get('owners', {})
     dashboard = result.get('dashboard', {})
+    publication = result.get('publication', {})
     study = result.get('study', {})
     pool = result.get('pool', {})
     templates = result.get('templates', {})
@@ -86,7 +87,7 @@ def _report(result):
                 production=production.get('status'), accepted=production.get('accepted', []),
                 owners={k: v.get('reason', v.get('status')) for k, v in owners.items()},
                 dashboard=dashboard.get('status'),
-                reason=(dashboard.get('reason') or result.get('stopped') or
+                reason=(publication.get('reason') or dashboard.get('reason') or result.get('stopped') or
                         study.get('reason') or production.get('reason')))
 
 
@@ -232,6 +233,11 @@ def _supervise(view, units, limit, passes, retries, publish, windows, resume):
         try:
             result = auto_dashboard.run(view, advance) if publish else advance()
             row = state['last'] = _report(result)
+            if publication := result.get('publication'):
+                row['publication'] = publication
+                if publication['status'] == 'blocked':
+                    return stop('blocked', publication['reason'])
+                state['last_push'] = publication
             transient = next((v for v in [row['reason'], *row['owners'].values()] if _transient(v)), None)
         except ReconError as error:
             if not _transient(error):

@@ -279,7 +279,12 @@ def finish(unit, path, session):
     pending = session['pending']
     if file_hash(unit.config.root/unit.source) != pending['after']['source_sha256']:
         raise ReconError('source changed before receipt')
-    journal.generated_json(unit.config.root, 'results/functions/'+path.name, pending)
+    receipt = 'results/functions/'+path.name
+    if session.get('automatic'):
+        from . import auto_commit
+        auto_commit.accepted(unit.config.root, receipt, pending)
+    else:
+        journal.generated_json(unit.config.root, receipt, pending)
     session.pop('pending')
     session['integrated'] = pending['after']['source_sha256']
     atomic_json(path, session)

@@ -70,7 +70,8 @@ def install(root, prior, baseline, outputs, proof):
             journal.generated(root, key, outputs[key])
         require(journal.content(target) == proof['outputs'][key], 'write failed '+key)
     require(_live(root) == baseline | outputs and auto.read(path) == proof, 'changed tree during installation')
-    journal.generated_json(root, name, dict(proof, applied=True))
+    from . import auto_commit
+    auto_commit.accepted(root, name, dict(proof, applied=True))
     return name
 
 

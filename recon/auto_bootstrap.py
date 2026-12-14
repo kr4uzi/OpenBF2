@@ -193,7 +193,8 @@ def run(config, *, profile, experiment, publish=False):
             _require(journal.content(path) == hashes[name], 'changed output '+name)
         _require(_guard(config.root, hashes) == evidence and all(
             journal.content(config.root/k) == h for k, h in hashes.items()), 'changed production tree')
-        journal.generated_json(config.root, RECEIPT, dict(evidence, applied=True))
+        from . import auto_commit
+        auto_commit.accepted(config.root, RECEIPT, dict(evidence, applied=True))
         return dict(status='published', units=units, receipt=RECEIPT, reason='')
     except (ReconError, OSError, ValueError, KeyError) as error:
         return dict(status='blocked', units=units, reason=str(error))

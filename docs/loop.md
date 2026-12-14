@@ -249,7 +249,8 @@ Before publication it rebuilds and compares the baseline and candidate,
 checking prior receipts and preserving verified functions, data, ordering and
 layout. An incomplete unit can gain an exact function. Review the source diff,
 `results/functions/*.json` and associated queue and attempt receipts together.
-The coordinator makes no Git commit.
+Direct `worker solve` leaves the commit to the operator. Applying automatic
+commands support [optional publication of accepted source](automatic.md#pushing-accepted-source).
 
 | Location | What to inspect |
 | --- | --- |

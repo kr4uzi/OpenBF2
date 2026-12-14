@@ -26,6 +26,11 @@
 # http_only = true
 # parallel_jobs = 3
 
+# Optional publication destination. See docs/automatic.md.
+# [publication]
+# remote = "origin"
+# branch = "matching"
+
 [models.chat-direct-low]
 kind = "chat"
 transport = "http"

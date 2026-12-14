@@ -491,6 +491,40 @@ is preserved. Only production comparisons contribute to the meter.
 Check a local measurement with `python3 -m recon progress --measure bf2-linux-ia32 --check`
 and the saved pages with `python3 -m recon progress --check`.
 
+### Pushing accepted source
+
+Git publication is off by default. To enable it for applying automatic
+commands, add the following table to the ignored `recon.local.toml`.
+
+```toml
+[publication]
+remote = "origin"
+branch = "matching"
+```
+
+Switch to the configured branch and bring it level with its upstream
+before starting. Keep the production inputs, receipts and dashboard clean.
+The supervisor checks the local branch at the start of each applying pass.
+It contacts the remote only to deliver a verified source change.
+
+After installation and a successful production build and progress refresh,
+the coordinator checks each applied receipt against the previous and final
+file hashes. It creates one commit per applying pass that changed `src/`.
+Only the accepted sources, accompanying receipts, required build mapping
+and generated progress changes are eligible. A private index keeps other
+staged files out of the commit. Previews, work under `state/` and passes
+without accepted source changes produce no push.
+
+The push targets the configured branch by commit ID and never forces an
+update. A conflicting edit, changed branch or failed push blocks the run.
+Inspect `git status` and `python3 -m recon auto status`. Resolve the cause
+and resume the same supervisor command with `--resume`. For a single
+applying command, repeat that command. Keep `state/auto-publication.json`
+and the destination settings intact during recovery. A saved commit is
+verified and delivered before new jobs start. An already delivered commit
+is recognized by its remote ID. The supervisor's `last_push` records the
+verified commit and source paths.
+
 ## Windows comparison
 
 Use [shared production verification](windows-shared.md) for the current
