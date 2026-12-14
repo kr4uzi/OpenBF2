@@ -8,6 +8,19 @@ have their own reconstruction targets. Each retail program contributes once to
 production totals. Extraction keeps all 13 `_r` files. The report excludes `dice_py_r.dll`
 and `zlib121_r.dll` from the comparison.
 
+## Diagnostic builds
+
+The installer catalog has 911 entries and no PDB files. `BF2_r.exe`
+references a PDB and uses the release runtime. It retains assertions
+and source paths. The installer also supplies distinct `_d` and `_r`
+versions of the Python and compression libraries.
+
+Both client executables report 896 C++ object contributions. Executable
+code accounts for 5,401,320 of the 6,022,656 additional file bytes in
+`BF2_r.exe`. The builds come from different revisions. These figures
+cannot separate changes in optimization, inlining, diagnostics or code
+content. They do not establish a specific compiler switch.
+
 ## Reading the counts
 
 | Retail program | Retail objects | Editor objects | Retail paths | Editor paths | Shared paths |
