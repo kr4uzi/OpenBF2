@@ -87,7 +87,11 @@ class SharedWindows(unittest.TestCase):
             windows.additional(self.config, windows.retail.PROGRAM)
         prior = windows.run(self.config, compile=True)
         measured = windows.additional(self.config, windows.retail.PROGRAM, save=True)
-        self.assertEqual(measured['summary'], prior['summary'])
+        summary = measured['summary'].copy()
+        validation = summary.pop('validation')
+        self.assertEqual(summary, prior['summary'])
+        self.assertEqual(validation['status'], 'unavailable')  # no HIGHLOW directory
+        self.assertNotEqual(validation['report'], measured['report'])
         self.assertEqual(measured['summary']['exact'], 0)
         self.assertNotEqual(measured['report'], prior['report'])
         self.assertEqual(windows.additional(self.config, windows.retail.PROGRAM), measured)

@@ -12,7 +12,8 @@ from match.layout import derive
 from match.pe import PE
 from match.windows import compare
 from . import (assessment, auto_slots, auto_windows_build as host, build, comparison, disasm,
-               retail, type_signatures, windows_buffers, windows_exports, windows_streams)
+               retail, type_signatures, windows_buffers, windows_exports, windows_streams,
+               windows_validation)
 from .config import ReconError
 from .retail_event import require
 from .type_evidence import key
@@ -183,6 +184,17 @@ def _additional_ranges(config, program, elf, db, pe, files, tasks):
     return claims, gaps, previous
 
 
+def _observation(config, result, save):
+    info = config.root/'state/windows-identification'/(digest(result)+'.json')
+    require(info.resolve() == info, 'linked Windows identification output')
+    if info.exists():
+        require(host.read_input(info) == dumps(result).encode(), 'changed Windows identification record')
+    elif save:
+        require(len(dumps(result).encode()) <= 1024*1024, 'oversized identification report')
+        atomic_json(info, result)
+    return info.relative_to(config.root).as_posix() if info.exists() else None
+
+
 def additional(config, program, *, save=False):
     """Recheck one pinned image with the same shared objects. Never compile here.
 
@@ -214,14 +226,15 @@ def additional(config, program, *, save=False):
         require(_inputs(config) == inputs and file_hash(config.original(retail.LINUX)) == linux
                 and windows_exports.original(config, program).data == pe.data,
                 'changed Windows study inputs')
-        info = config.root/'state/windows-identification'/(digest(result)+'.json')
-        require(info.resolve() == info, 'linked Windows identification output')
-        if info.exists():
-            require(host.read_input(info) == dumps(result).encode(), 'changed Windows identification record')
-        elif save:
-            require(len(dumps(result).encode()) <= 1024*1024, 'oversized identification report')
-            atomic_json(info, result)
-        return dict(report=info.relative_to(config.root).as_posix() if info.exists() else None,
+        info = _observation(config, result, save)
+        # Keep the original comparison and hint inputs byte-for-byte stable.
+        # Candidate-dependent checks can never feed back into selection.
+        review = windows_validation.check(pe, claims, tasks, units, data)
+        sidecar = dict(version=1, scope='provisional', program=program, comparison_sha256=digest(result),
+                       program_sha256=exports['program_sha256'], **review)
+        validation = dict(review['summary'], report=_observation(config, sidecar, save))
+        result = dict(result, summary=dict(result['summary'], validation=validation))
+        return dict(report=info,
                     **{k: v for k, v in result.items() if k not in ('rows', 'claims', 'entries')})
     except (OSError, ValueError, KeyError, TypeError, AttributeError, IndexError, sqlite3.Error) as error:
         raise ReconError('Windows identification: '+str(error)) from error

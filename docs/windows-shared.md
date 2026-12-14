@@ -163,6 +163,53 @@ bounded decoder finds 114 provisional extents. None yielded a comparison
 against the seven shared units. Even for a named export, inferred length
 leaves the procedure boundary unverified.
 
+## Independent placement checks for stripped images
+
+`summary.validation` on each `--program` result links a separate report
+to the original comparison digest. The supervisor retains that summary.
+The [checker](../recon/windows_validation.py) runs after the unchanged
+matcher. It never feeds candidate-derived addresses back into scoring.
+
+The [second search](../recon/windows_witness.py) receives the PE and
+shared COFF objects without the Linux names, proposed RVAs or lengths.
+It uses two types of evidence.
+
+* A read-only COFF virtual table supplies decorated method names through
+  DIR32 relocations. The search examines aligned HIGHLOW pointer runs in
+  the original. It withholds the selected slot and other slots with its
+  body. A single window must agree on four or more distinct remaining
+  relocation-free bodies totalling at least 16 bytes. Aliased entries and
+  competing windows block corroboration.
+* The two getter objects must each have a single external procedure
+  REL32 with zero addend. Each getter must occur once when allowing its
+  original byte test or one equivalent test and following the relative
+  call. Two different getters must reach the same writer. Multiple
+  targets or a shared target across names invalidate the association.
+
+The checker compares those predictions with the original range hints.
+It checks qualified ownership and constness, unique candidate definitions,
+and return flow from the entry without a supplied length. Both traversals
+use the same basic IA32 instruction-length helper. Unsupported jumps,
+interior entry references and base relocations overlapping a direct call
+displacement block the check. **High** means independent placement with
+consistent decoded return cleanup on both sides. **Medium** has independent
+placement with unsupported candidate flow. **Low** has a reproduced
+boundary only. These labels describe address evidence. They imply no
+agreement on bytes, calling convention beyond the observed cleanup,
+linker binding or method semantics.
+
+| Image | High | Medium | Boundary only | Rejected | Negative controls rejected |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Dedicated server | 20 | 1 | 7 | 0 | 35 |
+| Retail client | 12 | 1 | 2 | 0 | 21 |
+| Diagnostic client | 13 | 0 | 4 | 0 | 17 |
+
+Across the three images the checker rejected 60 one-byte length
+extensions and 13 address substitutions using another method with
+the same short name. These controls test rejection rules on the measured
+ranges. They cannot estimate the rate of wrong identifications in the
+unmeasured code. EditorEngine had no proposed shared ranges to check.
+
 ## Scheduling editor and shared exports
 
 `auto schedule` includes the registered PE programs in `windows.programs`.
