@@ -5,7 +5,7 @@ import json
 import os
 from pathlib import Path
 
-from . import assessment, auto_camera, auto_checks, auto_plan, auto_slots, build, comparison, loop, workers
+from . import assessment, auto_camera, auto_checks, auto_plan, auto_slots, build, comparison, loop, rea, workers
 from .config import ReconError
 from .output import status as log
 from .util import atomic_bytes, atomic_json, digest, file_hash
@@ -18,6 +18,7 @@ def read(path):
 class Candidate(comparison.Unit):
     def __init__(self, config, plan, item, original):
         self.plan = plan
+        self.item = item
         self.before = original
         self.misses = {}
         source = self.source_root_for(config)/plan['units'][item['unit']]
@@ -30,12 +31,26 @@ class Candidate(comparison.Unit):
         headers = ((name, build.tree_path(self.source_root, name).read_text())
                    for name in sorted(self.inputs) if name.endswith('.h')
                    and '/checkout/'+name in original['dependencies'])
-        self.task['declarations'] += auto_slots.dependency_hints(self.body().decode(), headers, declaration)
+        body = self.body()
+        sid = item['symbol']
+        if sid in plan.get('seeds', {}):
+            key = plan['seeds'][sid]
+            earlier = build.tree_path(auto_plan.folder(config)/'seeds', key).read_bytes()
+            if sha256(earlier).hexdigest() != key:
+                raise ReconError('changed retained body '+sid)
+            self.prior_body = (dict(prior=plan['parent'], sha256=key), earlier)
+            body += b'\n'+earlier
+        self.task['declarations'] += auto_slots.dependency_hints(body.decode(), headers, declaration)
+        if sid in plan.get('hints', {}):
+            self.task['declarations'] += '// '+plan['hints'][sid]+'\n'
         self.task['declarations'] += (
             '// Use the declared types and ordinary C++98 expressions. Avoid raw offset or vtable calls.\n'
             '// Request missing declarations. Do not invent unreachable debug code or padding.\n')
         if self.description_hash != digest(plan['description']):
             raise ReconError('changed queue build description')
+
+    def expert_context(self):
+        return rea.expert(self.config, self.profile, self.item)
 
     @staticmethod
     def source_root_for(config):
@@ -51,7 +66,12 @@ class Candidate(comparison.Unit):
     def select(self):
         if read(auto_plan.folder(self.config)/'plan.json') != self.plan:
             raise ReconError('changed automatic plan')
-        return dict(self.plan['profile'], unit_name=Path(self.plan['units'][self.unit]).name)
+        profile = dict(self.plan['profile'], unit_name=Path(self.plan['units'][self.unit]).name)
+        experiment = self.plan.get('experiments', {}).get(self.unit)
+        if experiment:
+            profile.update(runtime_spec=profile['spec'], spec=experiment,
+                           fingerprint=digest([profile['fingerprint'], self.unit, experiment]))
+        return profile
 
     def measure(self, replacements=None):
         if not replacements:
@@ -168,17 +188,27 @@ def preserved(old, new, finished):
             raise ReconError('queue replay lost verified evidence at '+sid)
 
 
-def checkpoint(config, plan, image, state, old):
+def checkpoint(config, plan, image, state, old, *, batch=None):
     root = auto_plan.folder(config)
     tree = root/'current'
     if comparison.source_inputs(tree) != state['files']:
         raise ReconError('changed source before checkpoint')
     changes = {}
-    if 'snapshot' not in state:
+    if 'snapshot' not in state and 'parent' not in plan:
         source = plan['units'][auto_camera.UNIT]
         changes[source] = auto_camera.candidate(config, (tree/source).read_text()).encode()
-    rows = auto_plan.measure(config, plan, image, tree, plan['pilot']+plan['remainder'],
-                             assisted=True, replacements=changes)
+    selected = plan['pilot']+plan['remainder']
+    if batch is not None:
+        # Continuation jobs may edit only marked bodies. Recheck every function
+        # of the dispatched owners and any other owner with a changed source.
+        owners = {i['unit'] for i in batch}
+        owners.update(i['unit'] for i in selected
+                      if state['files'][plan['units'][i['unit']]] != old[i['symbol']]['source_sha256'])
+        selected = [i for i in selected if i['unit'] in owners]
+    measured = auto_plan.measure(config, plan, image, tree, selected, assisted=True, replacements=changes)
+    if measured.keys() != {i['symbol'] for i in selected}:
+        raise ReconError('incomplete checkpoint population')
+    rows = old | measured
     preserved(old, rows, state['finished'])
     if comparison.source_inputs(tree) != state['files']:
         raise ReconError('changed source at checkpoint')
@@ -260,13 +290,20 @@ def run(config, *, limit=None, pilot=False, verify=False):
     baseline = check_assertions(config, plan, image, state, baseline)
     if verify:
         return status(config)
+    phases = ['pilot'] if pilot else ['pilot', 'remainder']
+    groups = ((phase, sorted(plan[phase], key=lambda i: i['size'])) for phase in phases)
+    return process(config, plan, image, baseline, state, groups, limit)
+
+
+def process(config, plan, image, baseline, state, groups, limit):
+    root = auto_plan.folder(config)
     count = 0
-    for phase in (['pilot'] if pilot else ['pilot', 'remainder']):
-        for item in sorted(plan[phase], key=lambda i: i['size']):
+    for phase, group in groups:
+        for item in group:
             sid = item['symbol']
             if sid in state['finished'] or baseline[sid]['state'] != 'different':
                 continue
-            if (root/'pause').exists():
+            if (root/'pause').exists() or (config.root/'state/auto/pause').exists():
                 return dict(status(config), stopped='pause file')
             if count == limit:
                 return status(config)
@@ -285,10 +322,14 @@ def run(config, *, limit=None, pilot=False, verify=False):
             atomic_json(root/'run.json', state)
             count += 1
         if phase not in state.get('checked', []):
-            baseline = checkpoint(config, plan, image, state, baseline)
+            baseline = checkpoint(config, plan, image, state, baseline,
+                                  batch=group if 'parent' in plan else None)
             state.setdefault('checked', []).append(phase)
             atomic_json(root/'run.json', state)
-            log(phase, 'replayed', status(config)[phase], flush=True)
+            if phase in plan:
+                log(phase, 'replayed', status(config)[phase], flush=True)
+            else:
+                log(phase, 'replayed', len(group), 'functions', flush=True)
     return status(config)
 
 
@@ -347,6 +388,11 @@ def status(config):
         raise ReconError('changed queue plan or baseline')
     current = latest(root, base, state)
     result = dict(scope='isolated', profile=plan['profile']['status'], checked=state.get('checked', []))
+    if 'parent' in plan:
+        result.update(units=len(plan['units']), retained_candidates=len(plan['seeds']),
+                      population=len(current), refilled=state.get('batch'))
+        result['analysis_available'] = sum(
+            rea.path(config, plan['profile']['program_sha256'], sid).is_file() for sid in current)
     if 'active' in state:
         result['last_dispatch'] = activity(config, plan, state['active'])
     if 'paused' in state:

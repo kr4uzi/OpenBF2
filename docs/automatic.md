@@ -3,7 +3,7 @@
 `python3 -m recon auto run` starts or resumes a bounded queue for the
 Linux ia32 dedicated executable. It uses the real compilers, independent
 unit judge and [function workers](loop.md). The queue can spend against
-the configured model endpoints. Its only working tree is
+the configured model endpoints. Its initial working tree is
 `state/auto/current/src/`. It never writes production source or progress.
 
 ## Inputs and commands
@@ -21,7 +21,9 @@ the current limits of the compiler evidence.
 | `python3 -m recon auto verify` | Rebuild the working tree, applying the initial file-order and runtime checks if needed. No model calls. |
 | `python3 -m recon auto run --pilot --limit 4` | Process up to four outstanding differences within the 100-function pilot. |
 | `python3 -m recon auto run` | Prepare missing inputs from the study, process the pilot, recheck it, then process the reserved group and recheck the combined tree. |
-| `python3 -m recon auto status` | Read per-group coverage, pending differences, tier use, known cost and unknown counts without the run lock. |
+| `python3 -m recon auto continue --limit 6` | Continue from a completed queue. Dispatch up to six outstanding functions, including local candidate replays. |
+| `python3 -m recon auto recheck` | Prepare or recheck all continuation owners without model calls. |
+| `python3 -m recon auto status` | Read coverage, pending differences, tier use, known cost and unknown counts for both trees without the run lock. |
 
 Create `state/auto/pause` to pause between functions. Remove that file and
 repeat the run command to resume. An interrupted worker retains its job
@@ -82,6 +84,49 @@ cannot recover spelling or establish the contents of optimized-out code.
 Review the candidate source before considering publication. Production
 requires a separately validated profile, applicable matching gates and
 ordinary reviewable receipts.
+
+## Continuing after the reserved group
+
+The continuation uses `state/auto-next/current/src/`. Its pilot column
+contains the completed queue's entire population. Its remainder column
+covers additional definitions from previously measured validation units.
+Count each definition once. Adding the two queues' scores would count
+the original functions twice. The working tree includes a nested geometry
+type proposal and a file-local matrix compiler experiment. The startup
+provider stays pinned to the original settings. These proposals must
+preserve every previously verified fact.
+
+The engine checks the study selection, source hashes, listing and ownership
+before marking additional definitions. It excludes unrevealed validation
+studies and only accepts the same target and compiler setting. A retained
+body needs its old comparison, identity and hash. The engine measures it
+again against the new tree before dispatch. A match can finish locally.
+All declarations are partial hints from actual header dependencies.
+
+The coordinator persists up to three eligible differences at a time,
+alternating old and new owners. It replays their translation units before
+selecting more. It stops at the requested limit, a pause, a budget stop
+or exhaustion of the frozen inputs. Without a limit, each eligible
+difference can consume one bounded routing sequence. Repeating the
+command resumes a partial batch and skips completed jobs. The continuation
+does not train a new compiler profile or authorize production publication.
+
+The large and design tiers can use local decompiler observations. Set
+`rea.command` to the local executable argument list in `recon.local.toml`
+and put the required runtime paths in `rea.env`. The coordinator invokes
+the command directly. Workers receive only a fenced excerpt and evidence
+identifier. No worker needs its own analysis connection. The optional
+`rea.startup_seconds` bounds a cold import. Set `rea.on_demand = false`
+to read only the cache. The engine checks the provider, operation,
+binary digest, address and original function identity. It freezes the
+first eligible tier's observations for any design review. Pseudocode can
+suggest declarations or call structure but cannot support a match verdict.
+
+Use `python3 -B -m recon.auto_math` to compare matrix settings and the
+separate zero-store proposal. `python3 -B -m recon.auto_data` replays
+external storage references from the original queue's cached objects.
+Ambiguous ownership remains unverified until defining objects provide
+the required evidence.
 
 ## Windows comparison
 

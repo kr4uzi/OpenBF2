@@ -35,9 +35,12 @@ def _runtime(config, original, profile, unit, desc):
         return desc['option_sets'].get(name, {})
 
     kit = stream_units.KIT
+    if 'runtime_spec' in profile and (profile['status'] != 'candidate' or unit not in _EXTRA_RUNTIME_UNITS):
+        raise ReconError('separate runtime settings require a candidate unit experiment')
     try:
         if (row['name'] != 'crtstuff.c' or row['source'] or row.get('member')
-                or row.get('input') != stream_units.runtime_input(config) or spec(row) != profile['spec']
+                or row.get('input') != stream_units.runtime_input(config)
+                or spec(row) != profile.get('runtime_spec', profile['spec'])
                 or profile['kit'] != kit or spec(desc['units'][unit]) != profile['spec']):
             raise ReconError('inconsistent stream runtime or profile mapping')
         index, obj = stream_units.runtime_object(config, original)

@@ -90,7 +90,7 @@ def parser():
             sub.add_argument('--remove-missing', action='store_true')
             sub.add_argument('--update', action='store_true', help='replace the checked inventory reference')
     auto = commands.add_parser('auto', help='prepare, run or inspect the isolated function queue')
-    auto.add_argument('action', choices=['prepare', 'run', 'status', 'verify'])
+    auto.add_argument('action', choices=['prepare', 'run', 'status', 'verify', 'continue', 'recheck'])
     auto.add_argument('--pilot', action='store_true', help='stop after the frozen pilot')
     auto.add_argument('--limit', type=int, help='maximum number of nonmatching functions to dispatch')
     worker = commands.add_parser('worker')
@@ -135,15 +135,21 @@ def main(argv=None):
         if args.command == 'config':
             print(dumps(config.data), end='')
         elif args.command == 'auto':
-            from . import auto
-            if (args.action != 'run' and (args.limit is not None or args.pilot)
+            from . import auto, auto_extend
+            if (args.action != 'run' and args.pilot
+                    or args.action not in ('run', 'continue') and args.limit is not None
                     or args.limit is not None and args.limit < 1):
-                raise ReconError('use --pilot and a positive --limit only with auto run')
+                raise ReconError('use --pilot for run only and a positive --limit for run or continue')
             if args.action == 'status':
                 result = auto.status(config)
+                view = auto_extend.extended(config)
+                if (auto.auto_plan.folder(view)/'baseline.json').exists():
+                    result['continuation'] = auto.status(view)
             else:
                 with command_signals(), run_lock(config.root):
-                    if args.action == 'prepare':
+                    if args.action in ('continue', 'recheck'):
+                        result = auto_extend.run(config, limit=args.limit, verify=args.action == 'recheck')
+                    elif args.action == 'prepare':
                         auto.auto_plan.prepare(config)
                         result = auto.status(config)
                     else:

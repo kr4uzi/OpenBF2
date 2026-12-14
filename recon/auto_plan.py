@@ -23,7 +23,7 @@ PILOT = 100
 
 
 def folder(config):
-    path = build.tree_path(config.root, 'state/auto')
+    path = build.tree_path(config.root, 'state/auto-next' if getattr(config, 'extended_queue', False) else 'state/auto')
     if path.resolve() != path:
         raise ReconError('linked automatic queue folder')
     return path
@@ -169,7 +169,8 @@ def measure(config, plan, image, tree, selected, *, assisted=False, replacements
     for key, row in rows.items():
         allowed = ('library',) if key == runtime_id else ('cached', 'built')
         if (row['status'] not in allowed or row['kind'] != desc['units'][key]['kind']
-                or row['identity'] != dict(profile['identity'], options=profile['spec'])):
+                or row['identity'] != dict(profile['identity'],
+                    options=plan.get('experiments', {}).get(key, profile['spec']))):
             raise ReconError('queue build failed '+key+' '+row.get('reason', row['status']))
         for path, info in row.get('dependencies', {}).items():
             if info == 'kit' and not path.startswith('/checkout/'):

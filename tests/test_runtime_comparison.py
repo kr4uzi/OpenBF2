@@ -99,6 +99,22 @@ class RuntimeComparison(unittest.TestCase):
                 self.unit()
         self.provider.assert_called_once()
 
+    def test_owner_experiment_preserves_independent_runtime_pin(self):
+        self.profile['runtime_spec'] = self.profile['spec']
+        spec = dict(self.profile['spec'], options=['-O2', '-msse', '-mfpmath=387'])
+        self.desc['option_sets']['matrix'] = self.profile['spec'] = spec
+        self.desc['units']['5:6']['option_set'] = 'matrix'
+        atomic_json(self.path, self.desc)
+        with patch.object(comparison, '_EXTRA_RUNTIME_UNITS', frozenset(('5:6',))):
+            with self.assertRaisesRegex(ReconError, 'candidate unit'):
+                self.unit()
+            self.profile['status'] = 'candidate'
+            unit = comparison.Unit(self.config, self.task, pilot=True)
+            self.assertEqual(unit.identity['runtime']['object_sha256'], self.sha)
+            self.profile['runtime_spec'] = spec
+            with self.assertRaisesRegex(ReconError, 'mapping'):
+                comparison.Unit(self.config, self.task, pilot=True)
+
     def test_non_consumers_do_not_request_the_provider(self):
         for key in ('33:1738', '33:571', '33:992', '33:34', '34:3176'):
             self.assertIsNone(comparison._runtime(self.config, None, self.profile, key, self.desc))
