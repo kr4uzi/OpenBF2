@@ -99,6 +99,11 @@ def recover(root, plan, state):
     if (digest(snapshot) != pending['snapshot'] or snapshot['plan'] != digest(plan)
             or not updates or updates.keys()-state['files'].keys() or state.get('pending')):
         raise ReconError('damaged pending type checkpoint')
+    if 'worker' in pending:
+        sid = pending['trial']['symbol']
+        if (state.get('active', {}).get('symbol') != sid or pending['worker'].get('symbol') != sid
+                or pending['worker']['status'] != 'exact' or snapshot['results'][sid]['state'] != 'exact'):
+            raise ReconError('changed pending interface worker')
     actual = comparison.source_inputs(root/'current')
     if actual.keys() != state['files'].keys():
         raise ReconError('foreign files during type integration')
@@ -121,11 +126,15 @@ def recover(root, plan, state):
         raise ReconError('inconsistent type integration')
     state['snapshot'] = pending['snapshot']
     state.setdefault('type_trials', {})[pending['key']] = pending['trial']
+    if 'worker' in pending:
+        state['finished'][sid] = pending['worker']
+        state.pop('active')
+        state.pop('paused', None)
     del state['pending_type']
     atomic_json(root/'run.json', state)
 
 
-def check(config, plan, image, state, current, key, item, proposal, body):
+def check(config, plan, image, state, current, key, item, proposal, body, *, typed=None):
     root = auto_plan.folder(config)
     tree = root/'current'
     sid = item['symbol']
@@ -137,7 +146,14 @@ def check(config, plan, image, state, current, key, item, proposal, body):
         comparison.style(data, header=True)
     edits = {name: text.encode() for name, text in changes.items()}
     unit = auto.Candidate(config, plan, item, current[sid])
-    if body:
+    if typed:
+        worker, report = typed
+        if (proposal['kind'] != 'virtual-interface' or worker.item != item or worker.source != unit.source
+                or report.get('symbol') != sid or report.get('status') != 'exact'
+                or state.get('active', {}).get('symbol') != sid):
+            raise ReconError('inconsistent typed worker')
+        edits[unit.source] = worker.body(body) if report.get('best') else (worker.source_root/worker.source).read_bytes()
+    elif body:
         edits[unit.source] = unit.body(body)
     if proposal['kind'] == 'virtual-return':
         # The compiler's return convention is part of the declaration, not
@@ -190,6 +206,8 @@ def check(config, plan, image, state, current, key, item, proposal, body):
         atomic_bytes(root/'type-stage'/value, edits[name])
     trial.update(status='accepted', snapshot=stamp)
     state['pending_type'] = dict(key=key, updates=updates, snapshot=stamp, trial=trial)
+    if typed:
+        state['pending_type']['worker'] = report
     atomic_json(root/'run.json', state)
     recover(root, plan, state)
     return trial

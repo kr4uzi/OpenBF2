@@ -292,17 +292,23 @@ def check_assertions(config, plan, image, state, old):
 
 
 def dispatch(config, plan, state, item, before):
-    unit = Candidate(config, plan, item, before)
-    if unit.inputs != state['files']:
-        raise ReconError('changed inputs between queue jobs')
+    from . import auto_interfaces
     queue = state.get('active', {}).get('queue') or digest(plan)
-    report = loop._solve(config, unit.task, unit, pilot=True, both=False, approval=None, queue=queue)
+    if (item['symbol'] == auto_interfaces.CALLER and getattr(config, 'extended_queue', False)
+            and auto_interfaces.ADAPTER in state['files']):
+        from . import auto_interface_worker
+        report = auto_interface_worker.run(config, plan, state, item, before, queue)
+    else:
+        unit = Candidate(config, plan, item, before)
+        if unit.inputs != state['files']:
+            raise ReconError('changed inputs between queue jobs')
+        report = loop._solve(config, unit.task, unit, pilot=True, both=False, approval=None, queue=queue)
+        if report['status'] == 'exact' and report.get('best'):
+            integrate(unit, state, report)
     if report['status'] == 'parked' and 'parent' in plan:
         from . import auto_blockers, auto_evidence
         report['worker_inputs'] = auto_blockers.evidence(
             config, plan, item, before, auto_evidence.current(config, plan['profile']))
-    if report['status'] == 'exact' and report.get('best'):
-        integrate(unit, state, report)
     return report
 
 

@@ -60,6 +60,34 @@ class TypeTrials(unittest.TestCase):
         self.assertEqual(self.attempt()['status'], 'rejected')
         self.assertEqual(comparison.source_inputs(self.tree), self.state['files'])
 
+    def test_typed_worker_recovers_header_body_and_job_together(self):
+        self.state['active'] = dict(symbol='3:1')
+        report = dict(symbol='3:1', status='exact', best={'state': 'exact'})
+        typed = SimpleNamespace(item=self.items[0], source=self.paths[0],
+                                body=lambda body: b'int f() '+body+b'\n')
+        proposal = dict(self.proposal, kind='virtual-interface')
+
+        def attempt():
+            return repair.check(self.config, self.plan, None, self.state, self.before, 'interface',
+                                self.items[0], proposal, b'{ return 7; }', typed=(typed, report))
+        self.after['3:2']['facts'] = []
+        self.assertEqual(attempt()['status'], 'rejected')
+        self.assertEqual(self.state['finished'], {})
+        self.assertEqual(comparison.source_inputs(self.tree), self.state['files'])
+        self.after['3:2']['facts'] = ['other']
+        with patch.object(repair, 'recover', side_effect=KeyboardInterrupt), self.assertRaises(KeyboardInterrupt):
+            attempt()
+        pending = auto.read(self.root/'run.json')
+        pending['pending_type']['worker']['symbol'] = '3:2'
+        with self.assertRaisesRegex(ReconError, 'pending interface'):
+            auto.recover(self.root, self.plan, pending)
+        pending = auto.read(self.root/'run.json')
+        auto.recover(self.root, self.plan, pending)
+        self.assertNotIn('active', pending)
+        self.assertEqual(pending['finished'], {'3:1': report})
+        self.assertIn('struct V', (self.tree/'src/V.h').read_text())
+        self.assertIn('return 7', (self.tree/'src/A.cpp').read_text())
+
     def test_changed_or_incomplete_replay_fails_closed(self):
         self.measure.side_effect = [self.after, self.before]
         with self.assertRaisesRegex(ReconError, 'reproduce'):

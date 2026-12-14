@@ -71,6 +71,15 @@ operation names and unused return values remain unresolved. The proposal
 adds no concrete implementation or data members. Other raw dispatch sites,
 including the collision debug helpers, remain outside this rule.
 
+When the caller comes up for reconstruction, the [worker comparison](../recon/auto_interface_worker.py)
+uses a disposable source tree with the generated interface and typed
+calls. The compiler must read the expected header and retain prior facts.
+The worker can change only the marked body. If it finds an exact result,
+the coordinator rechecks the original inputs and rebuilds every affected
+definition twice. The queue records the header, source and job outcome in
+one recoverable update. A differing body leaves the original queue files
+unchanged. Production still requires the separate owner and joint checks.
+
 The isolated Linux build retained all 19 exact functions among 40 mapped
 Camera functions and lost no recorded facts. The caller used all seven
 expected displacements and both typed insertion relocations. It remained

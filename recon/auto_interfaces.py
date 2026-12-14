@@ -10,6 +10,9 @@ from .util import file_hash
 CAMERA = 'src/Game/Objects/Base/Camera.cpp'
 ADAPTER = 'src/Game/Objects/GeometryPartAccess.h'
 HEADER = 'src/Geom/IGeometry.h'
+CALLER = '33:22232'
+_OLD_INCLUDE = b'#include "../GeometryPartAccess.h"'
+_NEW_INCLUDE = b'#include "../../../Geom/IGeometry.h"'
 _ADAPTER = '3ee7ed00254ee530a80680f2cafa0f555e1a1ffcd61740c842d8fafb67d88dc0'
 _HELPERS = '6a09e9e4e7fb6597016a0c9511e382d4d56b7964a9a311609f45545cc5668a1b'
 _BODY = '8c944775e3c6c96b0175a5489ac90ad47926c6c79cb26fcc9430574fe376bc01'
@@ -106,14 +109,29 @@ def project(config, path, files):
     """Propose only the measured adapter. Unrelated inputs keep their ordinary checks."""
     if path != CAMERA or ADAPTER not in files:
         return files
-    _require(config is not None and HEADER not in files and sha256(files[ADAPTER]).hexdigest() == _ADAPTER,
-             'expected the original geometry adapter and evidence inputs')
-    revised = _camera(files[path].decode())
+    _require(config is not None and HEADER not in files, 'expected pinned geometry evidence inputs')
     evidence = interface_evidence.inspect(config)
     _require(evidence['linux']['sites'].keys() == _GEOMETRY.keys(), 'missing Linux calls')
     slot = evidence['renderers']['renddx9']['destructor_slot']
     header = declaration('dice::hfe::geom::IGeometry', _GEOMETRY, slot)
+    if files[ADAPTER] == header:
+        # An exact worker can already have replaced the adapter under its
+        # frozen include path. Translate only the name for production.
+        _require(files[path].count(_OLD_INCLUDE) == 1 and not re.search(
+            r'\b(?:BF2_VCALL|geometry_part|geomSubGeometryCount|geomSetSubGeometry|geomSetLod)\b',
+            source.masked(files[path].decode())), 'unexpected typed geometry caller')
+        revised = files[path].replace(_OLD_INCLUDE, _NEW_INCLUDE)
+    else:
+        _require(sha256(files[ADAPTER]).hexdigest() == _ADAPTER, 'unexpected geometry adapter')
+        revised = _camera(files[path].decode())
     result = files.copy()
     del result[ADAPTER]
     result[path], result[HEADER] = revised, header
     return result
+
+
+def isolated(config, files):
+    """Use the existing input paths so a successful trial can recover both files atomically."""
+    mapped = project(config, CAMERA, files)
+    _require(mapped[CAMERA].count(_NEW_INCLUDE) == 1, 'missing projected geometry declaration')
+    return {CAMERA: mapped[CAMERA].replace(_NEW_INCLUDE, _OLD_INCLUDE), ADAPTER: mapped[HEADER]}

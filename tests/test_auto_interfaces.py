@@ -48,6 +48,15 @@ class PrefixTests(unittest.TestCase):
             self.assertEqual(proposal['changes'].keys(), {interfaces.HEADER})
             self.assertIn(b'Partial interface', proposal['changes'][interfaces.HEADER])
             self.assertEqual(propose(files, proposal['changes'])[2]['reused'], [interfaces.HEADER])
+            typed = interfaces.isolated(object(), files)
+            self.assertEqual(typed.keys(), files.keys())
+            self.assertEqual(typed[interfaces.ADAPTER], result[interfaces.HEADER])
+            self.assertIn(b'g->setLod(1)', typed[interfaces.CAMERA])
+            self.assertEqual(propose(typed)[0], result)
+            edited = typed | {interfaces.CAMERA: typed[interfaces.CAMERA].replace(b'g->setLod(1)', b'g->setLod(2)')}
+            self.assertIn(b'g->setLod(2)', propose(edited)[0][interfaces.CAMERA])
+            with self.assertRaisesRegex(ReconError, 'unexpected typed'):
+                propose(typed | {interfaces.CAMERA: code.encode()})
             other = {interfaces.HEADER: b'class Other {};'}
             self.assertIn(interfaces.HEADER, propose(files, other)[2]['conflicts'])
             for value in (code.replace('g, 1', 'g, 2'), code.replace('int index', 'int i'),
@@ -110,3 +119,48 @@ class EvidenceTests(unittest.TestCase):
         self.assertTrue(evidence._selectors(PE(data), set(), slots))
         data[0x230+len(level)-5] += 4
         self.assertFalse(evidence._selectors(PE(data), set(), slots))
+
+
+class InterfaceWork(unittest.TestCase):
+    def test_parked_worker_receives_private_declaration_and_leaves_queue_untouched(self):
+        from pathlib import Path
+        import tempfile
+        from types import SimpleNamespace
+        from recon import auto, auto_interface_worker as typed, auto_plan, comparison
+        from recon.util import atomic_bytes, atomic_json
+
+        config = SimpleNamespace(root=Path(self.enterContext(tempfile.TemporaryDirectory())).resolve(),
+                                 extended_queue=True)
+        root = auto_plan.folder(config)/'current'
+        marker = dict(units={'3:1': interfaces.CAMERA}, description={'version': 1})
+        atomic_json(root/'targets'/auto_plan.PROGRAM/'build.json', marker['description'])
+        atomic_bytes(root/interfaces.ADAPTER, b'old')
+        atomic_bytes(root/interfaces.CAMERA, b'old definition')
+        state = dict(files=comparison.source_inputs(root))
+        before = dict(state='different', dependencies={'/checkout/'+interfaces.ADAPTER: {}}, facts=[])
+        changed = {interfaces.ADAPTER: b'class IGeometry {};', interfaces.CAMERA: b'new definition'}
+        item = dict(unit='3:1', symbol=interfaces.CALLER)
+
+        def prepare(unit, config, plan, item, original):
+            unit.inputs = comparison.source_inputs(unit.tree)
+            unit.source = interfaces.CAMERA
+            unit.before = dict(original, source_sha256=unit.inputs[unit.source], dependencies={
+                '/checkout/'+interfaces.ADAPTER: dict(sha256=unit.inputs[interfaces.ADAPTER])})
+            unit.task = dict(declarations='')
+
+        def solve(config, task, unit, **options):
+            self.assertIn('class IGeometry', task['declarations'])
+            self.assertEqual((unit.tree/interfaces.CAMERA).read_bytes(), b'new definition')
+            self.assertEqual((root/interfaces.CAMERA).read_bytes(), b'old definition')
+            return dict(status='parked')
+
+        with patch.object(interfaces, 'isolated', return_value=changed), \
+                patch.object(auto.Candidate, '__init__', prepare), patch.object(typed.Typed, 'measure'), \
+                patch.object(typed.loop, '_solve', side_effect=solve) as worker:
+            self.assertEqual(typed.run(config, marker, state, item, before, 'key')['status'], 'parked')
+            self.assertFalse(worker.call_args.args[2].tree.exists())
+            self.assertEqual(comparison.source_inputs(root), state['files'])
+            atomic_bytes(root/interfaces.ADAPTER, b'foreign')
+            with self.assertRaisesRegex(ReconError, 'changed interface worker'):
+                typed.run(config, marker, state, item, before, 'key')
+            worker.assert_called_once()
