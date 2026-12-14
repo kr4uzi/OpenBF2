@@ -12,6 +12,29 @@ from support import PACKAGE_ROOT, RootCase
 
 
 class Registration(RootCase):
+    def test_enrollment_requires_reproduced_plan_and_baseline(self):
+        config = Config(self.root)
+        key, path = '33:85', 'src/Game/Example.cpp'
+        folder = self.root/'state/auto-pool/units'/key
+        plan = dict(units={key: path}, files={'source': 'pin'})
+        with patch.object(auto_discover, 'discover', return_value=({}, {key: (plan, {})}, None)) as discover:
+            self.assertEqual(study.enrolled(config), {})
+            discover.assert_not_called()
+            atomic_json(folder/'plan.json', plan)
+            atomic_json(folder/'baseline.json', dict(plan=digest(plan)))
+            self.assertEqual(study.enrolled(config), {key: path})
+            with patch.object(auto_discover, 'RESERVED', {key}):
+                self.assertEqual(study.enrolled(config), {})
+            atomic_json(folder/'plan.json', dict(plan, files={}))
+            self.assertEqual(study.enrolled(config), {})
+            atomic_json(folder/'plan.json', plan)
+            atomic_json(folder/'baseline.json', dict(plan='changed'))
+            self.assertEqual(study.enrolled(config), {})
+            plan['experiments'] = {key: 'override'}
+            atomic_json(folder/'plan.json', plan)
+            atomic_json(folder/'baseline.json', dict(plan=digest(plan)))
+            self.assertEqual(study.enrolled(config), {})
+
     def test_fixed_corpus_and_separate_units(self):
         record = json.loads((PACKAGE_ROOT/study.PATH).read_bytes())
         prior = json.loads((PACKAGE_ROOT/auto_profiles.PATH).read_bytes())
@@ -83,6 +106,19 @@ class Selection(DiceCase):
             return prepared
         self.enterContext(patch.object(study, 'prepare', side_effect=prepare))
         self.enterContext(patch.object(auto_profiles, 'UNITS', self.units))
+
+    def test_enrollment_never_opens_the_holdout_or_pilot(self):
+        reserved = next(iter(self.holdout['units']))
+        extra = '33:85'
+        with patch.object(study, 'ENROLLED', {reserved, extra}), patch.object(study, 'enrolled') as check:
+            with self.assertRaisesRegex(ReconError, 'scope'):
+                study.select(self.config, '1', reserved)
+            with self.assertRaisesRegex(ReconError, 'scope'):
+                study.select(self.config, '1', extra, pilot=True)
+            check.assert_not_called()
+            check.return_value = {extra: 'src/Other.cpp'}
+            with self.assertRaisesRegex(ReconError, 'enrollment'):
+                study.select(self.config, '1', extra)
 
     def test_only_winner_is_replayed_on_new_files(self):
         for bound in (0, -1, 5, True):

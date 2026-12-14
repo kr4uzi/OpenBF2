@@ -205,10 +205,37 @@ def run(config, limit):
         return dict(status='blocked', profile=PATH, reason=str(error))
 
 
+def enrolled(config):
+    """Reproduce existing enrollments without adding any calibration or validation probes."""
+    from . import auto, auto_discover, auto_plan
+    paths = {}
+    for key in ENROLLED - auto_discover.RESERVED:
+        folder = auto_plan.folder(auto_discover.owner_view(config, key))
+        if (folder/'baseline.json').is_file():
+            paths[key] = folder
+    if not paths:
+        return {}
+    _, drafts, _ = auto_discover.discover(config)
+    result = {}
+    for key, folder in paths.items():
+        if key not in drafts:
+            continue
+        plan, _ = drafts[key]
+        if (auto.read(folder/'plan.json') == plan and auto.read(folder/'baseline.json')['plan'] == digest(plan)
+                and set(plan['units']) == {key} and key not in plan.get('experiments', {})):
+            result[key] = plan['units'][key]
+    return result
+
+
 def select(config, experiment, unit, *, pilot=False):
     study = prepare(config)
     train = study.discovery
-    require(unit in train.doc['units'], 'unit outside component study discovery scope')
+    if unit not in train.doc['units']:
+        require(unit in ENROLLED and unit not in study.holdout.doc['units'] and not pilot,
+                'unit outside component study discovery scope')
+        path = enrolled(config).get(unit)
+        require(path and train.records.get(unit) == path.split('/')[-1]
+                and calibration.language(path) == train.doc['language'], 'unverified source enrollment')
     _, decision = profiles.ranking(study)
     require(decision and decision['winner'] == experiment, 'expected selected discovery experiment')
     saved = profiles.locked(study, decision, create=False)

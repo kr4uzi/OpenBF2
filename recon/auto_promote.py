@@ -78,7 +78,10 @@ def _registered(config):
     registration, inputs, _ = ownership_profile.declaration(config)
     require(auto.read(config.root/ownership_profile.PATH) == registration, 'changed profile registration')
     doc = json.loads(inputs[registration['study']['discovery']['path']])
-    return {key: 'src/'+name.removeprefix(ownership_profile.ROOT) for key, name in doc['units'].items()}
+    paths = {key: 'src/'+name.removeprefix(ownership_profile.ROOT) for key, name in doc['units'].items()}
+    enrolled = ownership_profile.enrolled(config)
+    require(paths.keys().isdisjoint(enrolled), 'overlapping discovery and enrollment')
+    return paths | enrolled
 
 
 def _priority(owner):
