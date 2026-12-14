@@ -24,6 +24,7 @@ the current limits of the compiler evidence.
 | `python3 -m recon auto continue --limit 6` | Continue from a completed queue. Dispatch up to six outstanding functions, including local candidate replays. |
 | `python3 -m recon auto recheck` | Prepare or recheck all continuation owners without model calls. |
 | `python3 -m recon auto status` | Read coverage, pending differences, tier use and costs. The isolated totals include the continuation and all measured additional files. |
+| `python3 -m recon auto efficiency` | Read the current supervisor's API spend, repeated attempts, truncations, exact functions and accepted units. |
 | `python3 -m recon auto evidence` | Build the private editor index, compare supported methods across images and read cached procedure observations. No worker calls. |
 | `python3 -m recon auto evidence --symbol 33:56334` | Also show the observations for this Linux symbol. Repeat the selector for other functions. |
 | `python3 -m recon auto schedule` | Preview pending worker priorities, saved batches, deferrals and new file admissions for production. No builds or worker requests. |
@@ -76,6 +77,17 @@ and publication receipts remain in effect.
 exit 255 gets one retry per pass by default. Use `--retries 0` to stop on
 the first transport failure. Model delivery and attempt recovery remain
 under the worker protocol.
+
+`auto efficiency` joins the saved reservations to worker manifests, including
+separate reservations for retries. It counts each recorded request once.
+The numerator includes unsuccessful requests with a recorded price. The
+two denominators count distinct functions solved by a worker and distinct
+units published by this supervisor. Baseline matches do not count as worker
+successes. A function can match while its file still awaits verification.
+An empty denominator gives `null`. Pending requests, unknown charges or
+missing manifests leave the full cost unavailable. Fields beginning with
+`known_` sum just the recorded charges. Repeated source and truncated output
+are breakdowns of that spend. Command runs contribute time only.
 
 To overlap independent work, set the following keys in the existing
 `[run]` table of the ignored local configuration.
@@ -272,7 +284,11 @@ checks the [registered compiler study](dice.md#component-lifetime-validation),
 tries a retained type request and measures one more source file by default.
 It makes no model calls without an explicit positive `--limit`. With a limit,
 it resumes interrupted work and shares the dispatch budget between the
-continuation and the selected additional files. A dispatch
+continuation and all eligible measured files. In production, `--units`
+bounds new baseline builds per pass. Previously measured files do not
+consume those slots. Each fresh draft is compiled and checked before it
+can receive a worker request. The same bound applies separately to local
+prerequisite trials on measured files and to production promotions. A dispatch
 can include several worker attempts. Each completed batch with a parked
 function can trigger one more local declaration trial. Repeating the command
 continues from disk. No background service starts.
@@ -287,8 +303,14 @@ compiler invocation for a source is separate from a host or identity failure.
 Only measured files enter coverage. The status command counts the earlier
 pilot through the continuation, then adds the disjoint pool.
 
-The pinned reference provides 29 additional candidates with 126 mapped
-bodies. The measured examples cover StatsMonitor, ClientInfo and
+The pinned reference provides 56 additional candidates with 278 mapped
+bodies. Discovery keeps existing conversions intact. For a skipped draft
+it can retain simple callback and array declarations, normalize a template
+parameter or remove inactive client declarations under the dedicated build
+settings. An opaque enum draft is allowed only for parameter declarations
+in headers, with a unique definition and no other uses in the file or its
+include closure. These conversions establish no layout or match facts.
+The measured examples cover StatsMonitor, ClientInfo and
 SimpleSoundTemplate. Seven of their ten bodies match on the first build.
 A worker also matches `ClientInfo::getNetBuffer`. The four matches in
 SimpleSoundTemplate cover 34 bytes in total. These are isolated measurements.
@@ -299,8 +321,9 @@ SimpleSoundTemplate cover 34 bytes in total. These are isolated measurements.
 Saved batches in `replay` keep their original order and checkpoint coverage.
 An interrupted job resumes first. Newly eligible work is ranked again after
 each checkpoint. `admissions` lists new files in the order proposed for
-measurement. The scheduler estimates their cost from the reference include
-closure and current production file hashes.
+measurement. Requested providers come first, followed by files with fewer
+mapped bodies. The reference include closure and current production file
+hashes estimate how much header work each file needs.
 
 `blockers` and `blocked_files` distinguish virtual dispatch, declarations,
 dependencies, compiler settings, storage and body differences. The category
@@ -310,14 +333,40 @@ possible global owners from [data ownership trials](data-owners.md) take priorit
 `providers` identifies the waiting consumers. A provider still passes
 the same compile, mapping and comparison checks as any other owner.
 
+`prerequisites` lists measured pool files with unresolved work, their
+providers and the files waiting on them. A parked file can receive a local
+declaration trial even when it has no eligible worker. The trial checks
+saved requests against the current inputs, rebuilds affected owners and
+replays a successful result. An unchanged rejected proposal stays parked.
+Full byte agreement awaiting storage proof can trigger an independent unit
+trial even when the queue has no exact function for that file.
+
+Production scheduling prefers providers and retries supported by new
+evidence, then bodies that can publish independently or have fewer
+unfinished siblings. Remaining ties favor fewer unverified functions and
+fewer other unresolved checks in the same object. The queue stores these
+counts separately from the function evidence and ignores stale object
+hashes. A parked function in an unmapped file holds back fresh sibling
+requests until a recheck resolves it. Saved work and eligible retries can
+still run. Independent queues can run concurrently. Each new function
+checkpoints before another is selected from the same queue.
+
 For measured work the compiler supplies the actual dependencies. Count each
-project header once, excluding the source itself and kit files. Prefer fewer
-headers that need adding or changing, then fewer headers overall. Break ties
+project header once, excluding the source itself and kit files. For otherwise
+equal work prefer fewer headers that need adding or changing, then fewer
+headers overall. Break ties
 by unambiguous cross-build confidence, current type evidence, more owners
 sharing the [same declaration](automatic-types.md), fewer distinct callees
 and indirect call sites, function size and symbol identity. Among new files at equal header cost, prefer stronger links and
 then more distinct linked functions. A missing or ambiguous listing has unknown
 cost. Calls help order work without requiring every callee to be reconstructed.
+
+An automatic single-function job can stop early after five consecutive
+non-exact comparisons across at least two tiers, including at least two
+attempts on the current tier. The object hash, diagnostics and checked
+report must agree after excluding source spelling. An equal percentage
+alone is insufficient. Pending replies are recovered first. Declaration
+requests use the separate repair route.
 
 After a worker exhausts its attempts, the engine stores the hashes of that
 function's compiler-observed headers and procedure observation, plus the

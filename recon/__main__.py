@@ -106,7 +106,7 @@ def parser():
     auto.add_argument('action', choices=['prepare', 'run', 'status', 'verify', 'continue', 'recheck',
                                          'discover', 'schedule', 'evidence', 'expand', 'repair', 'profiles', 'eligible', 'publish',
                                          'bootstrap', 'advance', 'promote', 'supervise', 'windows', 'targets',
-                                         'globals', 'templates'])
+                                         'globals', 'templates', 'efficiency'])
     auto.add_argument('--program', help='one registered PE target, or a paired diagnostic for windows')
     auto.add_argument('--passes', type=int, help='maximum supervisor passes, default until idle or stopped')
     auto.add_argument('--retries', type=int, help='supervisor retries per pass for transient build-host failures')
@@ -222,6 +222,9 @@ def main(argv=None):
                     result['pool'] = pool
                 if 'continuation' in result:
                     result['isolated_totals'] = auto_discover.totals(result['continuation'], pool)
+            elif args.action == 'efficiency':
+                from . import auto_efficiency
+                result = auto_efficiency.report(config)
             elif args.action in ('discover', 'schedule'):
                 with command_signals(), run_lock(config.root):
                     result = (auto_discover.preview(config) if args.action == 'schedule'
