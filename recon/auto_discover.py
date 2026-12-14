@@ -10,14 +10,14 @@ import unicodedata
 
 from match import ELF, Unusable
 from . import (auto, auto_extend, auto_plan, auto_profiles, auto_slots, build, calibration, comparison,
-               header_drafts, source, type_inventory)
+               component_corpus, header_drafts, source, type_inventory)
 from .config import ReconError
 from .output import status as log
 from .util import atomic_bytes, atomic_json, digest
 
 
 # These file records are reserved from worker training for independent validation.
-RESERVED = frozenset(auto_profiles.UNITS)
+RESERVED = frozenset(auto_profiles.UNITS) | frozenset(component_corpus.UNITS)
 PREFIX = 'Code/BF2/'
 
 

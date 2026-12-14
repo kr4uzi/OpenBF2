@@ -1,5 +1,5 @@
 """One bounded pass across independent compiler, type, worker and production gates."""
-from . import (auto, auto_bootstrap, auto_discover, auto_extend, auto_plan, auto_profiles,
+from . import (auto, auto_bootstrap, auto_discover, auto_extend, auto_plan, ownership_profile,
                auto_publish, auto_repair, build)
 from .config import ReconError
 from .util import digest
@@ -25,7 +25,7 @@ def production(config, study, apply, resume=None):
     view = auto_extend.extended(config)
     if study['status'] != 'validated':
         return dict(status='blocked', reason=study.get('reason', 'validated game profile required for production'))
-    options = dict(profile=auto_profiles.PATH, experiment=study['winner'], publish=apply)
+    options = dict(profile=ownership_profile.PATH, experiment=study['winner'], publish=apply)
     if resume == 'bootstrap' or not build.description_path(config, auto_plan.PROGRAM).exists():
         return auto_bootstrap.run(view, **options)
     views = [view]+[auto_discover.owner_view(config, key) for key in auto_discover.status(config).get('owners', {})]
@@ -57,7 +57,7 @@ def run(config, units, limit=0, *, publish=False):
     resume = _resume(config)
     if resume and not publish:
         return dict(result, stopped='resume pending production integration with --apply')
-    study = result['study'] = auto_profiles.run(config, 4)
+    study = result['study'] = ownership_profile.run(config, 4)
     if not resume:
         view = auto_extend.extended(config)
         path = auto_plan.folder(view)/'run.json'

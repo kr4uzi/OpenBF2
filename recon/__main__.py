@@ -98,7 +98,7 @@ def parser():
     auto.add_argument('--units', type=int, help='maximum number of source files to examine during expansion')
     auto.add_argument('--apply', action='store_true', help='apply verified production changes during bootstrap or advance')
     auto.add_argument('--unit', help='enrolled pool owner to inspect, recheck or publish')
-    auto.add_argument('--profile', help='registered production profile for publication')
+    auto.add_argument('--profile', help='registered compiler study or production profile')
     auto.add_argument('--experiment', help='selected production experiment number')
     auto.add_argument('--symbol', action='append', help='restrict publication to a symbol, repeatable')
     worker = commands.add_parser('worker')
@@ -143,7 +143,9 @@ def main(argv=None):
         if args.command == 'config':
             print(dumps(config.data), end='')
         elif args.command == 'auto':
-            from . import auto, auto_bootstrap, auto_discover, auto_extend, auto_profiles, auto_publish, auto_repair
+            from . import (auto, auto_bootstrap, auto_discover, auto_extend, auto_profiles,
+                           auto_publish, auto_repair, ownership_profile)
+            selected = args.profile or ownership_profile.PATH
             if (args.action != 'run' and args.pilot
                     or args.limit is not None and args.action not in (
                         'run', 'continue', 'expand', 'advance', 'repair', 'profiles')
@@ -152,8 +154,9 @@ def main(argv=None):
                     or args.apply and args.action not in ('bootstrap', 'advance')
                     or args.action not in ('eligible', 'publish') and args.symbol
                     or args.unit is not None and (not args.unit or args.action not in ('eligible', 'publish', 'recheck'))
-                    or args.action not in ('eligible', 'publish', 'bootstrap') and (
-                        args.profile is not None or args.experiment is not None)):
+                    or args.action not in ('eligible', 'publish', 'bootstrap', 'profiles') and args.profile is not None
+                    or args.action not in ('eligible', 'publish', 'bootstrap') and args.experiment is not None
+                    or args.action == 'profiles' and selected not in (auto_profiles.PATH, ownership_profile.PATH)):
                 raise ReconError('incompatible automatic action or nonpositive bound')
             view = auto_discover.owner_view(config, args.unit) if args.unit else auto_extend.extended(config)
             if args.action == 'status':
@@ -169,7 +172,7 @@ def main(argv=None):
             elif args.action in ('publish', 'eligible'):
                 publish = args.action == 'publish'
                 with command_signals(), run_lock(config.root, required=publish):
-                    result = auto_publish.run(view, publish=publish, profile=args.profile or auto_profiles.PATH,
+                    result = auto_publish.run(view, publish=publish, profile=selected,
                                               experiment=args.experiment or '1', symbols=args.symbol)
             else:
                 with command_signals(), run_lock(config.root):
@@ -177,10 +180,11 @@ def main(argv=None):
                         from . import auto_advance
                         result = auto_advance.run(config, args.units or 1, args.limit or 0, publish=args.apply)
                     elif args.action == 'bootstrap':
-                        result = auto_bootstrap.run(view, profile=args.profile or auto_profiles.PATH,
+                        result = auto_bootstrap.run(view, profile=selected,
                                                     experiment=args.experiment or '1', publish=args.apply)
                     elif args.action == 'profiles':
-                        result = auto_profiles.run(config, args.limit or 1)
+                        study = auto_profiles if selected == auto_profiles.PATH else ownership_profile
+                        result = study.run(config, args.limit or 1)
                     elif args.action == 'expand':
                         result = auto_discover.run(config, args.units or 1, args.limit or 0)
                     elif args.action == 'repair':

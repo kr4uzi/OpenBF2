@@ -6,7 +6,7 @@ import unittest
 from unittest.mock import patch
 
 from recon import (__main__ as cli, auto, auto_advance as advance, auto_bootstrap, auto_discover,
-                   auto_extend, auto_plan, auto_profiles, auto_publish, auto_repair)
+                   auto_extend, auto_plan, ownership_profile, auto_publish, auto_repair)
 from recon.config import ReconError
 from recon.util import atomic_json, digest
 
@@ -18,7 +18,7 @@ class Advance(unittest.TestCase):
         self.view = auto_extend.extended(self.config)
         self.folder = auto_plan.folder(self.view)
         atomic_json(self.folder/'run.json', dict(snapshot='checked'))
-        self.study = self.enterContext(patch.object(auto_profiles, 'run', return_value=dict(status='measured')))
+        self.study = self.enterContext(patch.object(ownership_profile, 'run', return_value=dict(status='measured')))
         self.repair = self.enterContext(patch.object(auto_repair, 'run', return_value=dict(trials=[])))
         self.more = self.enterContext(patch.object(auto_extend, 'run', return_value=dict(dispatched=1)))
         self.pool = self.enterContext(patch.object(auto_discover, 'run', return_value=dict(dispatched=0)))
@@ -79,7 +79,7 @@ class Advance(unittest.TestCase):
         self.bootstrap.assert_not_called()
         result = advance.run(self.config, 1, 2, publish=True)
         self.assertEqual(result['production']['status'], 'published')
-        self.bootstrap.assert_called_once_with(self.view, profile=auto_profiles.PATH, experiment='2', publish=True)
+        self.bootstrap.assert_called_once_with(self.view, profile=ownership_profile.PATH, experiment='2', publish=True)
         self.repair.assert_not_called()
         self.pool.assert_not_called()
         self.more.assert_not_called()
@@ -94,7 +94,7 @@ class Advance(unittest.TestCase):
         result = advance.run(self.config, 1, 2, publish=True)
         self.assertEqual(result['production']['status'], 'checked')
         self.publish.assert_called_once_with(self.view, symbols=['3:4'], publish=True,
-                                             profile=auto_profiles.PATH, experiment='1')
+                                             profile=ownership_profile.PATH, experiment='1')
         self.pool.assert_not_called()
         self.repair.assert_not_called()
 

@@ -6,7 +6,7 @@ without invoking a kit. The caller holds run_lock for actual publication.
 from hashlib import sha256
 from pathlib import Path
 
-from . import auto, auto_plan, auto_profiles, auto_slots, build, comparison, loop
+from . import auto, auto_plan, ownership_profile, auto_slots, build, comparison, loop
 from .config import ReconError
 from .util import digest, file_hash
 
@@ -124,7 +124,7 @@ def _promote(config, root, plan, state, item, row, task, desc):
     return dict(status='published', receipt=receipt)
 
 
-def run(config, *, publish=False, profile=auto_profiles.PATH, experiment='1', symbols=None):
+def run(config, *, publish=False, profile=ownership_profile.PATH, experiment='1', symbols=None):
     """Report static mappings or independently replay and publish selected bodies."""
     root = auto_plan.folder(config)
     state = auto.read(root/'run.json') if (root/'run.json').is_file() else {}
