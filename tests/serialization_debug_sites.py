@@ -1,4 +1,4 @@
-"""Check six editor diagnostics independently of serialization candidates and scoring."""
+"""Check editor diagnostics independently of serialization candidates and scoring."""
 import argparse
 from hashlib import sha256
 from pathlib import Path
@@ -14,9 +14,12 @@ STATUS = 'bs.getErrorStatus() == io::BSNoError'
 SITES = {
     'DemoAvailableInfo.cpp': {36: 'urlLen < 256', 43: 'mapNameLen < 256', 49: STATUS, 79: STATUS},
     'MapInfo.cpp': {55: STATUS, 89: STATUS},
+    'ClientInfo.cpp': {28: STATUS, 52: STATUS},
 }
-# Both writers also log a buffer size with an empty expression and kind zero.
-LOG = {'DemoAvailableInfo.cpp': 83, 'MapInfo.cpp': 93}
+# Size logs carry an empty expression and kind zero.
+LOG = {'DemoAvailableInfo.cpp': (83,), 'MapInfo.cpp': (93,), 'ClientInfo.cpp': (29, 56)}
+CLIENT_LOG = {29: 'dep: read clientinfo from datablock of size ',
+              56: 'dep: created clientinfo marshalling buffer of size '}
 
 
 def _filename(pe, file):
@@ -66,10 +69,15 @@ def _site(c, file, path, field):
     require(abs(arg-filename) == 28, 'overlapping diagnostic strings')
     log = c.pe.read_range(expression, 1) == b'\0'
     if log:
-        # Size of the byte vector or zero. These calls do not represent assertions.
-        c.op('8b 47 04 85 c0 75 04')
-        c.op('33 f6 eb 05 8b 77 08 2b f0' if file == 'DemoAvailableInfo.cpp' else
-             '33 ff eb 05 8b 7f 08 2b f8')
+        if file == 'ClientInfo.cpp':
+            # Only the writer computes a vector size. The reader has the input count.
+            size_from_vector = c.pe.read_range(c.pc, 1) == b'\x8b'
+            if size_from_vector:
+                c.op('8b 43 04 3b c6 74 05 8b 73 08 2b f0')
+        else:
+            c.op('8b 47 04 85 c0 75 04')
+            c.op('33 f6 eb 05 8b 77 08 2b f0' if file == 'DemoAvailableInfo.cpp' else
+                 '33 ff eb 05 8b 7f 08 2b f8')
     _push_local(c, arg)
     line = c.op('6a', 1)
     _push_local(c, filename)
@@ -77,8 +85,17 @@ def _site(c, file, path, field):
     _, receiver = _local(c, '8d', 1)
     ctor = c.call()
     if log:
-        require(kind == 0 and LOG[file] == line, 'unexpected non-assertion reference')
-        return None
+        require(kind == 0 and line in LOG[file], 'unexpected non-assertion reference')
+        if file == 'ClientInfo.cpp':
+            require(size_from_vector == (line == 56), 'unexpected size source')
+            c.op('57 83 c0 40' if line == 29 else '56 83 c0 40')
+            _literal(c.pe, pointer('68'), CLIENT_LOG[line])
+            c.op('50')
+            if line == 29:
+                c.op('ff d6')
+            else:
+                require(pointer('ff 15') in c.pe.imports, 'missing size log operation')
+        return dict(line=line, kind=kind)
     require(kind == 3 and line in SITES[file], 'unexpected assertion line or kind')
     expected = SITES[file][line]
     _literal(c.pe, expression, expected)
@@ -90,6 +107,14 @@ def _site(c, file, path, field):
     if length:
         c.pc = start = start-8
         c.op('8b d8 81 fb 00 01 00 00')  # compare the returned unsigned length to 256
+    elif line == 28:
+        c.pc = start = start-22
+        c.op('8b 45 84 85 c0')
+        insertion = pointer('8b 35')
+        c.op('c7 45 84 00 00 00 00 c6 45 80 00')
+    elif line == 52:
+        c.pc = start = start-17
+        c.op('8b 45 80 33 f6 3b c6 89 75 80 c6 85 7c ff ff ff 00')
     resume = c.branch('72' if length else '74')
     c.pc = after_ctor
     c.op('83 c0 40')
@@ -98,11 +123,16 @@ def _site(c, file, path, field):
         text = 'url length too long' if line == 36 else 'mapname length too long'
     elif line in (49, 55):
         text = 'deserialize of '+file[:-4]+' failed'
+    elif file == 'ClientInfo.cpp':
+        # Both operations use the same wording, including the read-side check.
+        text = 'dep: stream write size mismatch, check data size members of ClientInfo'
     else:
         text = 'dep: stream write size mismatch, check data size for members of '+file[:-4]
     _literal(c.pe, message, text)
     c.op('50')
-    if line == 89:
+    if line == 28:
+        c.op('ff d6')
+    elif line == 89:
         c.op('ff d3')
         saved = c.pc
         c.pc = start = field-37
@@ -124,16 +154,33 @@ def _site(c, file, path, field):
                 message=text, call_rvas=[ctor, dtor], insertion_rva=insertion)
 
 
+def _client_log(c, line, field):
+    """Follow each successful status branch to the corresponding size log."""
+    start = c.pc
+    if line == 56:
+        # Choose the bit cursor and pass (cursor + 7) >> 3 to the buffer operation.
+        c.op('83 7d 94 01 8b 85 70 ff ff ff 74 06 8b 85 74 ff ff ff')
+        c.op('83 c0 07 56 c1 e8 03 50 8b cb')
+        c.call()
+        _operands(c.fixups, start, c.pc-start)
+    require(c.pc == field-15, 'status branch does not reach the size log')
+
+
 def _sites(c):
     rows = []
     for file, expected in SITES.items():
         path = _filename(c.pe, file)
         ptr = (c.pe.base+path).to_bytes(4, 'little')
         fields = [f for f in c.fixups if c.pe.read_range(f, 4) == ptr]
-        require(len(fields) == len(expected)+1, 'unexpected filename reference count')
-        group = [row for f in sorted(fields) if (row := _site(c, file, path, f))]
-        require([r['line'] for r in group] == sorted(expected), 'missing or duplicate assertion')
-        rows.extend(group)
+        lines = sorted([*expected, *LOG[file]])
+        require(len(fields) == len(lines), 'unexpected filename reference count')
+        group = []
+        for line, field in zip(lines, sorted(fields)):
+            if file == 'ClientInfo.cpp' and line in CLIENT_LOG:
+                _client_log(c, line, field)
+            group.append(_site(c, file, path, field))
+        require([r['line'] for r in group] == lines, 'missing or duplicate diagnostic')
+        rows.extend(r for r in group if r['kind'] == 3)
     require(len({(*r['call_rvas'], r['insertion_rva']) for r in rows}) == 1,
             'inconsistent diagnostic targets')
     return rows

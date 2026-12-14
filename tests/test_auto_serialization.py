@@ -34,7 +34,31 @@ class Serialization(TestCase):
                       program_sha256=auto_completion._GAME, checks=rows)
         if reverse:
             marked.reverse()
-        return '\n'.join([DEBUG, BITSTREAM, HELPER, 'int untouched;', *marked]), report
+        includes = [x.replace('../', '../../') for x in (DEBUG, BITSTREAM)] if path == serial.CLIENT else [DEBUG, BITSTREAM]
+        return '\n'.join([*includes, HELPER, 'int untouched;', *marked]), report
+
+    def test_client_reader_and_writer_share_field_order_and_stream_status(self):
+        path = serial.CLIENT
+        text, report = self.candidate(path)
+        body = serial.repair(path, text, report)
+        self.assertIn('m_netBuffer.resize(198, 0)', body)
+        self.assertIn('m_shouldUpdateNetBuffer = false;', body)
+        self.assertEqual(body.count('BF_ASSERT(bs.getErrorStatus() == io::BSNoError)'), 2)
+        self.assertNotIn('oldHelper', body)
+        self.assertNotIn('shorter(', body)
+        for name, cap in [('m_playerName', 64), ('m_clanTag', 32), ('m_gameSpyAuthString', 92)]:
+            self.assertIn(f'bs.readString({name})', body)
+            self.assertIn(f'bs.writeString(std::string({name}, 0, {cap}))', body)
+        self.assertIn('m_playerNameHash = bs.readUnsigned(32)', body)
+        self.assertIn('bs.writeUnsigned(m_playerNameHash, 32)', body)
+        self.assertIn('bs.readSigned(m_profileId)', body)
+        self.assertIn('bs.writeSigned(m_profileId)', body)
+        for part in body.split('void write()'):
+            fields = ['m_playerName', 'm_playerNameHash', 'm_profileId', 'm_clanTag',
+                      'm_gameSpyAuthString', 'm_usesVoip']
+            positions = [part.index(f) for f in fields]
+            self.assertEqual(positions, sorted(positions))
+        self.assertIsNone(serial.repair(path, text.replace('../../', '../'), report))
 
     def test_paired_map_order_and_single_combined_proposal(self):
         path = serial.MAP
@@ -105,17 +129,26 @@ class Serialization(TestCase):
         live = {serial.DEBUG: b'release'}
         self.enterContext(patch.object(serial, '_STREAM_SHA', sha256(stream).hexdigest()))
         self.enterContext(patch.object(serial, '_DEBUG_SHA', sha256(live[serial.DEBUG]).hexdigest()))
-        for path in (serial.MAP, serial.DEMO):
+        for path in (serial.MAP, serial.DEMO, serial.CLIENT):
             header = path[:-4]+'.h'
             queue = {path: BITSTREAM.encode(), header: b'class Owner {};', serial.STREAM: stream,
                      serial.STRINGS: b'class StringUtil {};', 'src/Math/Quat.h': b'',
                      'src/Math/Vec3.h': b'', 'src/Platform/X87Compat.h': b''}
+            if path == serial.CLIENT:
+                del queue[serial.STRINGS]
+                queue[path] = BITSTREAM.replace('../', '../../').encode()
             before = queue.copy()
             files, reused = serial.inputs(path, queue, live)
             self.assertEqual(queue, before)
             self.assertEqual(reused, {serial.DEBUG})
-            self.assertEqual(set(files), {path, header, serial.STREAM, serial.STRINGS})
-            self.assertEqual(files[path], (DEBUG+'\n'+BITSTREAM).encode())
+            wanted = {path, header, serial.STREAM}
+            includes = DEBUG+'\n'+BITSTREAM
+            if path == serial.CLIENT:
+                includes = includes.replace('../', '../../')
+            else:
+                wanted.add(serial.STRINGS)
+            self.assertEqual(set(files), wanted)
+            self.assertEqual(files[path], includes.encode())
             self.assertIn(b'unsigned char* m_buffer;', files[serial.STREAM])
             self.assertNotIn(b'queue annotation', files[serial.STREAM])
             self.assertIn(b'writeUnsigned(-static_cast<unsigned int>(value), 31)', files[serial.STREAM])
@@ -123,6 +156,8 @@ class Serialization(TestCase):
             self.assertEqual(proposal['conflicts'], {})
             if path == serial.DEMO:
                 self.assertEqual(set(proposal['reused']), {serial.STREAM, serial.STRINGS})
+            if path == serial.CLIENT:
+                self.assertEqual(proposal['reused'], [serial.STREAM])
             live.update(proposal['changes'])
             for edit in ({'unexpected': b''}, {serial.STREAM: b'changed'}, {path: b'no include'}):
                 with self.assertRaises(ReconError):

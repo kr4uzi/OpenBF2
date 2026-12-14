@@ -31,11 +31,14 @@ class Pair:
 
 MAP = 'src/Game/MapInfo.cpp'
 DEMO = 'src/Game/DemoAvailableInfo.cpp'
+CLIENT = 'src/Game/GameServer/ClientInfo.cpp'
 PAIRS = {
     MAP: Pair(119, (39785, 1823), (26823, 1472),
               'c22b517e413c41c9c7cae4d526c5f9dd36721ba409e682078fb0283414ea4d99'),
     DEMO: Pair(91, (42716, 459), (20773, 639),
                '5e6489e91a244fdefc0180ca307bd6bf0cac8b6bb3cda7d3293006d7a77ea352'),
+    CLIENT: Pair(85, (30676, 1615), (25724, 1184),
+                 '0aa726f09128cb1b51baef5586a4452152696809f615c1cc28902efe9d2a4fc7'),
 }
 
 
@@ -172,24 +175,32 @@ def inputs(path, files, live):
         return files, set()
     if sha256(live.get(DEBUG, b'')).hexdigest() != _DEBUG_SHA:
         raise ReconError('expected the checked release assertion header')
-    if files.keys() != closure | {STRINGS}:
+    if path != CLIENT:
+        closure.add(STRINGS)
+    if files.keys() != closure:
         raise ReconError('changed metadata include closure')
-    marker = b'#include "../IO/BitStream.h"'
-    if files[path].count(marker) != 1 or b'../Core/Debug.h' in files[path]:
+    prefix = '../' * (path.count('/')-1)
+    marker = f'#include "{prefix}IO/BitStream.h"'.encode()
+    if files[path].count(marker) != 1 or b'Core/Debug.h' in files[path]:
         raise ReconError('different metadata includes')
     result = {k: v for k, v in files.items() if k not in unused}
-    result[path] = files[path].replace(marker, b'#include "../Core/Debug.h"\n'+marker)
+    result[path] = files[path].replace(marker, f'#include "{prefix}Core/Debug.h"\n'.encode()+marker)
     cleaned = auto_headers._clean(files[header])
     result[header] = re.sub(r'(?m)^      (?=\S.* m_\w+)', '    ', cleaned).encode()
     result[STREAM] = _stream_header(files[STREAM])
     return result, {DEBUG}
 
 
-# The map format uses 16-bit lengths and bulk bytes. Announcements encode a
+# Map and client records use 16-bit lengths and bulk bytes. Announcements encode a
 # length and individual characters in eight bits, including the original cap.
 _MAP_FIELDS = (('m_gameMode', 32), ('m_levelPath', 256), ('m_mapName', 64),
                ('m_maxNumberOfPlayers', 'signed'), ('m_commanderEnabled', 'bool'),
                ('m_challengeOrdinal', 'signed'), ('m_field18', 'bool'), ('m_field19', 'bool'))
+_CLIENT_FIELDS = (('m_playerName', 64), ('m_playerNameHash', 'unsigned'), ('m_profileId', 'signed'),
+                  ('m_clanTag', 32), ('m_gameSpyAuthString', 92), ('m_usesVoip', 'bool'))
+_FORMATS = {MAP: (369, 'm_netBufferDirty', _MAP_FIELDS),
+            CLIENT: (198, 'm_shouldUpdateNetBuffer', _CLIENT_FIELDS),
+            DEMO: (367, 'm_dirty', ())}
 _ANNOUNCEMENTS = (('m_url', 'urlLen'), ('m_mapName', 'mapNameLen'))
 _STATUS = '    BF_ASSERT(bs.getErrorStatus() == io::BSNoError);'
 _SHORTER = '''namespace {
@@ -203,17 +214,20 @@ inline unsigned int shorter(unsigned int a, unsigned int b)
 def _bodies(path):
     reader = ['{', '    io::BitStream bs(static_cast<unsigned char*>(const_cast<void*>(data)), size);',
               '    bs.setReadMode();', '    bs.setBitSize(8 * size);', '']
-    reserve, dirty = (369, 'm_netBufferDirty') if path == MAP else (367, 'm_dirty')
+    reserve, dirty, fields = _FORMATS[path]
     writer = ['{', f'    m_netBuffer.resize({reserve}, 0);',
               '    io::BitStream bs(&m_netBuffer[0], static_cast<unsigned int>(m_netBuffer.size()));', '']
-    if path == MAP:
-        for field, kind in _MAP_FIELDS:
+    if fields:
+        for field, kind in fields:
             if kind == 'signed':
                 reader.append(f'    bs.readSigned({field});')
                 writer.append(f'    bs.writeSigned({field});')
             elif kind == 'bool':
                 reader.append(f'    {field} = bs.readBool();')
                 writer.append(f'    bs.writeBool({field});')
+            elif kind == 'unsigned':
+                reader.append(f'    {field} = bs.readUnsigned(32);')
+                writer.append(f'    bs.writeUnsigned({field}, 32);')
             else:
                 reader.append(f'    bs.readString({field});')
                 writer.append(f'    bs.writeString(std::string({field}, 0, {kind}));')
@@ -236,9 +250,10 @@ def _bodies(path):
 def repair(path, text, report):
     """Replace an identified pair together. No partial or already exact body is overwritten."""
     pair = PAIRS.get(path)
+    prefix = '../' * (path.count('/')-1)
     if (not pair or report.get('program_sha256') != PROGRAM_SHA
             or report['unit'] != dict(table=33, index=pair.owner, name=path.split('/')[-1])
-            or text.count('#include "../Core/Debug.h"') != 1 or text.count('namespace {') != 1):
+            or text.count(f'#include "{prefix}Core/Debug.h"') != 1 or text.count('namespace {') != 1):
         return
     blocks = []
     for index, size in (pair.reader, pair.writer):
@@ -263,7 +278,7 @@ def repair(path, text, report):
     if sha256(source.encode()).hexdigest() != pair.inputs:
         return
     edits = [(lo, hi, ' '+body+' ') for (lo, hi, _), body in zip(blocks, _bodies(path))]
-    edits.append((*helper.span(), '' if path == MAP else _SHORTER))
+    edits.append((*helper.span(), _SHORTER if path == DEMO else ''))
     for lo, hi, replacement in sorted(edits, reverse=True):
         text = text[:lo]+replacement+text[hi:]
     return text

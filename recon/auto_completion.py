@@ -204,6 +204,16 @@ def _demo(text, rows):
     return text
 
 
+def _client_constructor(text, rows):
+    """Both original constructors pass a second C string, the empty clan tag."""
+    constructors = {r['function']['original']['index'] for r in rows
+                    if r['check'] == 'functions' and r['state'] == 'different' and 'function' in r
+                    and r['function']['original']['table'] == 33 and r['function'].get('original_size') == 138}
+    prefix = 'ClientInfo::ClientInfo()\n    : m_playerName("Player")\n    , m_clanTag()'
+    if {54105, 57747} <= constructors and text.count(prefix) == 1:
+        return text.replace(prefix, prefix.replace('m_clanTag()', 'm_clanTag("")'))
+
+
 def _steps(path, files, report):
     """One source transformation per independent piece of evidence."""
     rows = report['checks']
@@ -217,6 +227,10 @@ def _steps(path, files, report):
     linked = report.get('program_sha256') == _GAME and report['unit']['table'] == 33
     if linked and owner == 119 and path.endswith('/MapInfo.cpp'):
         yield from _map_info(path, files, rows)
+    if linked and owner == 85 and path == auto_serialization.CLIENT:
+        ctor = _client_constructor(files[path], rows)
+        if ctor:
+            yield 'constructor', 'Construct the clan tag from the linked empty string.', {path: ctor}
     if linked and owner == 91 and path.endswith('/DemoAvailableInfo.cpp'):
         helpers = _demo(files[path], rows)
         if helpers:
@@ -246,7 +260,11 @@ def _steps(path, files, report):
             if row['check'] != 'functions':
                 continue
             binding = _kind(row) == 'binding' and row['name'] in weak
-            if not binding and (row['state'] != 'extra' or _kind(row) != 'extra'):
+            if not binding and (row['state'] != 'extra' or _kind(row) not in ('extra', 'destructor')):
+                continue
+            if _kind(row) == 'destructor' and any(
+                    r['check'] == 'functions' and r['state'] != 'extra'
+                    and _method(r['name']) == _method(row['name']) for r in rows):
                 continue
             result = _inline(files[path], files[sibling], row['name'])
             if result:
@@ -254,13 +272,14 @@ def _steps(path, files, report):
                           'No standalone symbol for this member. Preserve its implementation in the class.')
                 yield 'binding' if binding else 'extra', reason, dict(zip((path, sibling), result))
                 break
+    # Remove the identified local helpers before attempting to reorder the method group.
+    paired = auto_serialization.repair(path, files[path], report)
+    if paired:
+        yield 'serialization', 'Use typed bit operations and the paired reader and writer assertions.', {path: paired}
     if any(r['check'] == 'order' and r['name'] == 'functions' and r['state'] == 'different' for r in rows):
         ordered = _ordered(files[path], rows)
         if ordered:
             yield 'order', 'Arrange paired definitions by their linked function addresses.', {path: ordered}
-    paired = auto_serialization.repair(path, files[path], report)
-    if paired:
-        yield 'serialization', 'Use typed bit operations and the paired reader and writer assertions.', {path: paired}
 
 
 def proposals(source, files, report):

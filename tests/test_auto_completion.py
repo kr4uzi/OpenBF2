@@ -40,6 +40,33 @@ class TaskTests(unittest.TestCase):
 
 
 class ProposalTests(unittest.TestCase):
+    def test_client_constructor_requires_both_variants_and_literal_initializer(self):
+        path = 'src/Game/GameServer/ClientInfo.cpp'
+        text = 'ClientInfo::ClientInfo()\n    : m_playerName("Player")\n    , m_clanTag()\n{\n}\n'
+        rows = [paired('_ZN4dice3hfe10ClientInfoC'+n+'Ev', i, 'different')
+                for n, i in [('1', 57747), ('2', 54105)]]
+        for r in rows:
+            r['function']['original_size'] = 138
+        doc = report(*rows, name='ClientInfo.cpp', index=85)
+        trial, = completion.proposals(path, {path: text.encode()}, doc)
+        self.assertIn(b'm_clanTag("")', trial['changes'][path])
+        self.assertIsNone(completion._client_constructor(text.replace('Player', 'Other'), rows))
+        self.assertIsNone(completion._client_constructor(text, rows[:1]))
+        rows[1]['state'] = 'exact'
+        self.assertIsNone(completion._client_constructor(text, rows))
+
+    def test_inline_only_when_no_destructor_variant_is_required(self):
+        path, header = 'src/Thing.cpp', 'src/Thing.h'
+        files = {path: b'Thing::~Thing()\n{\n    cleanup();\n}\n',
+                 header: b'class Thing\n{\npublic:\n    ~Thing();\n};\n'}
+        doc = report(row('functions', '_ZN5ThingD1Ev', 'extra'),
+                     row('functions', '_ZN5ThingD2Ev', 'extra'), name='Thing.cpp')
+        proposal, = completion.proposals(path, files, doc)
+        self.assertNotIn(b'~Thing', proposal['changes'][path])
+        self.assertIn(b'cleanup();', proposal['changes'][header])
+        doc['checks'][1]['state'] = 'missing'
+        self.assertFalse(list(completion.proposals(path, files, doc)))
+
     def test_startup_requires_both_linked_facts_and_safe_input(self):
         path = 'src/Sample.cpp'
         files = {path: b'int f();\n'}
