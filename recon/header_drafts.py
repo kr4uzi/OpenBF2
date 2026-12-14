@@ -11,7 +11,7 @@ import re
 import unicodedata
 
 from match import ELF
-from . import comparison, type_catalog, type_declarations, type_inventory, type_reconcile
+from . import comparison, source, type_catalog, type_declarations, type_inventory, type_reconcile
 from .config import ReconError
 from .util import atomic_bytes, digest, dumps, file_hash
 
@@ -77,17 +77,44 @@ def _ancestors(record, roots):
     return classes
 
 
-def _convert(path, data, graph):
+_CALL_ARG = r'(?:const +)?(?:int|char|void|bool) *\*?'
+_CALLBACK = re.compile(r'(?:void|int|bool) +\( *\* *[a-zA-Z_]\w* *\) *\( *(?:'
+                       +_CALL_ARG+r'(?: *, *'+_CALL_ARG+r')*)? *\) *;')
+_ARRAY = re.compile(r'char +[a-zA-Z_]\w* *\[ *([A-Z_]\w*) *\+ *1 *\] *;')
+
+
+def _issues(text, parsed, syntax_only):
+    """Discovery needs no layout inference for ordinary C++98 callback and array fields."""
+    if not syntax_only:
+        return parsed['issues']
+    code = source.masked(text)
+    lines = code.split('\n')
+    remaining = []
+    for issue in parsed['issues']:
+        match = re.fullmatch(r'line (\d+) unsupported (macro or function pointer|field or macro) member', issue)
+        if match:
+            line = lines[int(match[1])-1].strip()
+            if match[2].startswith('macro') and _CALLBACK.fullmatch(line):
+                continue
+            if (match[2].startswith('field') and (array := _ARRAY.fullmatch(line))
+                    and re.search(r'\benum\s*\{\s*'+array[1]+r'\s*=\s*[1-9]\d{0,3}\s*\}\s*;', code)):
+                continue
+        remaining.append(issue)
+    return remaining
+
+
+def _convert(path, data, graph, *, syntax_only=False):
     """Reparse the actual pinned bytes and reject unhandled constructs."""
     issues = ['unresolved include '+name for name in graph['unresolved'][path]]
     try:
-        parsed = type_declarations.analyze(data.decode('utf-8-sig'))
-        issues.extend(parsed['issues'])
+        text = data.decode('utf-8-sig')
+        parsed = type_declarations.analyze(text)
+        issues.extend(_issues(text, parsed, syntax_only))
         converted = parsed['converted']
         comparison.style(converted, header=True)
         if not issues:
             check = type_declarations.analyze(converted)
-            if check['changes'] or check['issues']:
+            if check['changes'] or _issues(converted, check, syntax_only):
                 issues.append('conversion needs further edits')
     except (ValueError, ReconError, RecursionError) as error:
         issues.append(str(error))
@@ -95,6 +122,79 @@ def _convert(path, data, graph):
         return None, [], issues
     edits = [dict(line=e['line'], kind=e['kind']) for e in parsed['changes']]
     return converted.encode(), edits, []
+
+
+_OPAQUE = re.compile(r'(?m)^[ \t]*enum[ \t]+([A-Za-z_]\w*)[ \t]*:[ \t]*int[ \t]*;[ \t]*$')
+_TEMPLATE = re.compile(r'\btemplate\s*<\s*(class)\s+([A-Za-z_]\w*)\s*>\s*inline\s+\2\s*\*?\s*\w+\s*\(')
+
+
+def discovery(path, data, graph, *, dedicated=False):
+    """Fallback for skipped private drafts. The caller must check_discovery on the assembled unit."""
+    from . import auto_headers
+    original = _convert(path, data, graph)
+    if not original[2] or graph['unresolved'][path]:
+        return original
+    try:
+        text = data.decode('utf-8-sig')
+        edits = []
+        if dedicated is True and '!DEDICATED' in text:
+            clean = auto_headers._clean(text.encode())
+            reduced = auto_headers._reduce(clean, True, False)
+            if reduced != clean:
+                edits.extend(dict(kind='inactive-client', line=i)
+                             for i, line in enumerate(clean.splitlines(), 1)
+                             if auto_headers._CLIENT.fullmatch(line))
+                text = reduced
+        code = source.masked(text)
+        changes = [(m.start(1), m.end(1), 'typename', 'template-parameter')
+                   for m in _TEMPLATE.finditer(code)]
+        for m in _OPAQUE.finditer(code):
+            start, end = m.end(1), code.index(';', m.end(1))+1
+            if text[start:end] == code[start:end]:
+                changes.append((start, end, ' {};', 'opaque-enum'))
+        for start, end, value, kind in sorted(changes, reverse=True):
+            edit = dict(line=code.count('\n', 0, start)+1, kind=kind)
+            if kind == 'opaque-enum':
+                edit['name'] = code[:start].split()[-1]
+            edits.append(edit)
+            text = text[:start]+value+text[end:]
+        result, more, issues = _convert(path, text.encode(), graph, syntax_only=True)
+        if not issues:
+            return result, sorted(edits+more, key=lambda e: e['line']), []
+    except (ValueError, ReconError, RecursionError):
+        pass
+    return original
+
+
+def check_discovery(values, cache):
+    """Only use empty named enum drafts for isolated parameter declarations.
+
+    No values, representation or signedness are inferred. Reject even a possible
+    second declaration in another namespace, or any use in an implementation.
+    """
+    names = set()
+    for key, data in values.items():
+        item = cache.get(key.removeprefix('src/'))
+        if item and item[0] == data:
+            names.update(e['name'] for e in item[1] if e['kind'] == 'opaque-enum')
+    for name in sorted(names):
+        word = re.compile(r'\b'+name+r'\b')
+        parameter = re.compile(r'[(,]\s*'+name+r'(?:\s+[a-zA-Z_]\w*)?\s*(?=[,)])')
+        definitions = 0
+        for key, data in values.items():
+            if name.encode() not in data:
+                continue
+            for line in source.masked(data.decode('utf-8-sig')).splitlines():
+                if not word.search(line):
+                    continue
+                if key.endswith('.h') and re.fullmatch(r'\s*enum\s+'+name+r' \{\};\s*', line):
+                    definitions += 1
+                elif (not key.endswith('.h') or not re.fullmatch(
+                        r'[\w: *&]+\([\w: ,*&]+\)\s*(?:const\s*)?(?:=\s*0\s*)?;', line.strip())
+                      or word.search(parameter.sub('', line))):
+                    raise ValueError('unresolved opaque enum use '+name)
+        if definitions != 1:
+            raise ValueError('ambiguous opaque enum '+name)
 
 
 def _plan(record, files, roots, limit):

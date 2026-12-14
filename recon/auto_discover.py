@@ -132,13 +132,15 @@ def discover(config):
                 if name == path:
                     continue
                 if name not in pinned and name not in cache:
-                    cache[name] = header_drafts._convert(name, files[name], graph)
+                    cache[name] = header_drafts.discovery(name, files[name], graph,
+                                                          dedicated='-DDEDICATED=1' in profile['spec']['options'])
                 data = local.get(name, pinned.get(name))
                 if data is None:
                     data, _, issues = cache[name]
                     if issues:
                         raise ValueError(name+' '+issues[0])
                 values['src/'+name] = data
+            header_drafts.check_discovery(values, cache)
             items = [pool_[s] for s in slots]
             proposed = spans+[(i['address'], i['size']) for i in items]
             if calibration.unique_bytes(proposed) != sum(n for _, n in proposed):
