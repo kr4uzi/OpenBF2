@@ -139,6 +139,15 @@ class Promotion(BootstrapFixture):
         self.assertFalse(select(other))
         self.assertTrue(select(mapped))
 
+    def test_cache_reproducible_source_diagnostics_only(self):
+        with patch.object(owners, 'attempt') as attempt:
+            for reason in ('build_host: SSH exit 255: disconnected', 'compiler exit 137 killed',
+                           'compiler exit 1 disk full', 'compiler exit 1 src/F.cpp:12: error: missing field'):
+                attempt.side_effect = owners.comparison.CompileError(self.key+' '+reason)
+                self.assertEqual(self.check()['status'], 'blocked')
+            self.assertEqual(self.check()['status'], 'current')
+            self.assertEqual(attempt.call_count, 4)
+
     def test_trial_with_an_earlier_staged_owner_does_not_poison_the_cache(self):
         owner, = owners.candidates(self.config)
         deps = {p: dict(path=p, sha256='input') for p in ('/checkout/src/Second.cpp', '/checkout/src/Second.h')}

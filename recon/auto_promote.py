@@ -6,7 +6,7 @@ from pathlib import Path
 
 from match import ELF, all as whole
 from . import (assessment, auto, auto_completion, auto_coverage, auto_headers, auto_owners as owners,
-               auto_serialization, build, calibration, comparison, headers, journal, ownership_profile)
+               auto_reconcile, auto_serialization, build, calibration, comparison, headers, journal, ownership_profile)
 from .auto_owners import PROGRAM, MAPPING, RUNTIME, require, hashes
 from .config import ReconError
 from .util import atomic_bytes, atomic_json, digest, dumps, file_hash
@@ -266,7 +266,9 @@ def _select(config, candidates, scope, baseline, desc, units, unit, limit, pendi
             waiting[key] = 'no exact queue body'
             continue
         # An unrelated new owner does not change the available header closure.
-        pins = {p: live[p] for p in owners.project(candidate.dependencies) if p in live}
+        dependencies = owners.project(candidate.dependencies)
+        pins = {p: live[p] for p in dependencies if p in live}
+        pins.update(auto_reconcile.pins(dependencies, live))
         if candidate.path in auto_serialization.PAIRS:
             pins[auto_serialization.DEBUG] = live.get(auto_serialization.DEBUG, sha256(b'').hexdigest())
         if candidate.path in auto_serialization.PAIRS or auto_serialization.STREAM in pins:
@@ -322,7 +324,10 @@ def run(config, units=1, *, unit=None, limit=1, publish=False, study=None):
             except owners.ERRORS as error:
                 detail.update(status='blocked', reason=str(error))
                 deterministic = (str(error) == 'no complete, regression-free owner'
-                                 or str(error).startswith('owner: header conflicts'))
+                                 or str(error).startswith('owner: header conflicts')
+                                 or isinstance(error, comparison.CompileError)
+                                 and str(error).startswith(key+' compiler exit 1 ')
+                                 and ': error:' in str(error))
                 # After staging any owner the mappings and include search can
                 # differ from the production snapshot used for selection.
                 if publish and not proof and blocked and deterministic and not accepted:

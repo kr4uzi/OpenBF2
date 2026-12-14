@@ -242,7 +242,8 @@ then more distinct linked functions. A missing or ambiguous listing has unknown
 cost. Calls help order work without requiring every callee to be reconstructed.
 
 With a validated study, `auto advance` checks registered paths, compiler
-overrides and header compatibility before requesting new worker jobs.
+overrides and [shared header compatibility](header-reconciliation.md)
+before requesting new worker jobs.
 Compatible production headers can satisfy dependencies. Files with conflicting
 headers or unsupported settings remain available for isolated measurements.
 Explicit `continue` and `expand` runs can work on isolated differences

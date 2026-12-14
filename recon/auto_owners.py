@@ -10,7 +10,7 @@ from types import SimpleNamespace
 from match import ELF, Unusable
 from match.unit import run_unit
 from . import (assessment, auto, auto_completion, auto_discover, auto_extend, auto_headers,
-               auto_plan, auto_publish, auto_serialization, auto_slots, build, calibration, comparison, headers,
+               auto_plan, auto_publish, auto_reconcile, auto_slots, build, calibration, comparison, headers,
                stream_stage, stream_units, type_check)
 from .config import ReconError
 from .util import atomic_bytes, atomic_json, digest, file_hash
@@ -91,10 +91,9 @@ class Owner:
                         for r in self.rows.values()), 'inconsistent queue object or dependencies')
         files = {p: build.tree_path(tree, p).read_bytes() for p in project(deps)}
         require(hashes(files).items() <= self.state['files'].items(), 'changed isolated input')
-        files = auto_headers.owner_inputs(path, files)
-        files, production = auto_serialization.inputs(path, files, live)
+        files, production, overlay = auto_reconcile.prepare(
+            path, files, live, dedicated='-DDEDICATED=1' in profile['spec']['options'])
         needed = files.keys()-{path}
-        overlay = auto_headers.propose(live, files, needed, dedicated='-DDEDICATED=1' in profile['spec']['options'])
         require(not overlay['conflicts'], 'header conflicts '+str(overlay['conflicts'])[:1024])
         changes = overlay['changes']
         changes[path] = self.clean(files[path])

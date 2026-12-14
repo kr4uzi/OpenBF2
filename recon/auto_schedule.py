@@ -2,7 +2,7 @@
 from contextlib import closing
 from dataclasses import dataclass
 
-from . import (auto, auto_evidence, auto_headers, auto_plan, auto_published, auto_serialization, build,
+from . import (auto, auto_evidence, auto_plan, auto_published, auto_reconcile, build,
                comparison, disasm)
 from .config import ReconError
 from .util import digest
@@ -77,10 +77,8 @@ class Policy:
             # needs the independent production build and comparison.
             files = {p: build.tree_path(root/'current', p).read_bytes() for p in deps}
             try:
-                files = auto_headers.owner_inputs(source, files)
-                files, extra = auto_serialization.inputs(source, files, self.sources)
-                overlay = auto_headers.propose(self.sources, files, files.keys()-{source},
-                                               dedicated='-DDEDICATED=1' in self.profile['spec']['options'])
+                files, extra, overlay = auto_reconcile.prepare(
+                    source, files, self.sources, dedicated='-DDEDICATED=1' in self.profile['spec']['options'])
             except ReconError as error:
                 return cost, 'header prerequisites: '+str(error)
             cost = dict(unresolved=len(overlay['changes'])+len(overlay['conflicts']),
