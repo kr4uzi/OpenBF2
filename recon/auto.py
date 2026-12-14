@@ -49,8 +49,24 @@ class Candidate(comparison.Unit):
         if self.description_hash != digest(plan['description']):
             raise ReconError('changed queue build description')
 
+    def cross_context(self):
+        from . import auto_evidence
+        return auto_evidence.worker_links(self.config, self.profile, self.item, self.source, self.body())
+
+    def medium_context(self):
+        # HTTP workers can use a warm observation without starting an analysis process.
+        section = rea.section(self.config, self.profile['program_sha256'], self.item, code_limit=4096)
+        return self._observations(section)
+
     def expert_context(self):
-        return rea.expert(self.config, self.profile, self.item)
+        return self._observations(rea.expert(self.config, self.profile, self.item))
+
+    def _observations(self, section):
+        if not section:
+            return ''
+        from . import rea_types
+        observed = rea_types.inspect(self.config, self.profile, self.item)
+        return section + rea_types.format_hints(observed)
 
     @staticmethod
     def source_root_for(config):

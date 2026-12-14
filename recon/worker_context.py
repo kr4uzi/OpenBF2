@@ -96,6 +96,8 @@ def enrich(compare, packet, reference=None, *, function=None):
             raise ReconError('changed reference candidate')
         title = 'Rechecked earlier candidate' if 'prior' in reference else 'Unverified reference body'
         sections.append(measured(title, body, evidence))
+    if hasattr(unit, 'cross_context'):
+        sections.append(unit.cross_context())
     for section in sections:
         if section:
             available = limit-len(packet.encode())

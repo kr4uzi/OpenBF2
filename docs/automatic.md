@@ -24,6 +24,8 @@ the current limits of the compiler evidence.
 | `python3 -m recon auto continue --limit 6` | Continue from a completed queue. Dispatch up to six outstanding functions, including local candidate replays. |
 | `python3 -m recon auto recheck` | Prepare or recheck all continuation owners without model calls. |
 | `python3 -m recon auto status` | Read coverage, pending differences, tier use and costs. The isolated totals include the continuation and all measured additional files. |
+| `python3 -m recon auto evidence` | Build the private editor index, compare supported methods across images and read cached procedure observations. No worker calls. |
+| `python3 -m recon auto evidence --symbol 33:56334` | Also show the observations for this Linux symbol. Repeat the selector for other functions. |
 | `python3 -m recon auto schedule` | Preview pending worker priorities, saved batches, deferrals and new file admissions for production. No builds or worker requests. |
 | `python3 -m recon auto discover` | Refresh the private list of eligible owners and reasons for exclusion without compiling or calling workers. |
 | `python3 -m recon auto expand --units 2 --limit 1` | Examine up to two owners and dispatch at most one function. Omit the function limit to measure new files without workers. |
@@ -117,23 +119,43 @@ All declarations are partial hints from actual header dependencies.
 
 The coordinator persists up to three eligible differences at a time.
 It replays their translation units before selecting more. It stops at the
-requested limit, a pause, a budget stop or exhaustion of the frozen inputs. A bounded continuation can spend its
-remaining dispatches on additional eligible files. Without a limit, each
+requested limit, a pause, a budget stop or exhaustion of the frozen inputs.
+A bounded continuation can spend its remaining dispatches on additional eligible files. Without a limit, each
 eligible difference in the frozen continuation can consume one bounded
 routing sequence. Repeating the command resumes a partial batch
 and skips completed jobs. The continuation does not train a new compiler
 profile or authorize production publication.
 
-The large and design tiers can use local decompiler observations. Set
-`rea.command` to the local executable argument list in `recon.local.toml`
-and put the required runtime paths in `rea.env`. The coordinator invokes
-the command directly. Workers receive only a fenced excerpt and evidence
-identifier. No worker needs its own analysis connection. The optional
-`rea.startup_seconds` bounds a cold import. Set `rea.on_demand = false`
-to read only the cache. The engine checks the provider, operation,
-binary digest, address and original function identity. It freezes the
-first eligible tier's observations for any design review. Pseudocode can
-suggest declarations or call structure but cannot support a match verdict.
+### Local procedure evidence
+
+Set `rea.command` to the local executable argument list in `recon.local.toml`
+and put the required runtime paths in `rea.env`. The coordinator invokes the
+command directly. Workers need no analysis connection. The engine checks
+the provider, operation, binary digest, address and original function
+identity. The optional `rea.startup_seconds` bounds a cold import.
+Set `rea.on_demand = false` to read only the cache.
+
+| Tier | Procedure context |
+| --- | --- |
+| Small | No decompiler listing. |
+| Medium | A cached excerpt with a 4,096-byte code budget. A cache miss starts no process. |
+| Large and design | Reuse a cached listing or collect it on demand. The code budget is 32,768 bytes. |
+
+Long excerpts keep whole lines at both ends and mark the omitted range.
+Each eligible packet can also include up to 1,800 bytes of type observations.
+A separate decision for Medium preserves the option to collect evidence
+later. Large and design share the first expert observation. Each decision
+is frozen before dispatch, including omission for lack of packet space.
+Previously issued packets keep their contents.
+
+The reader correlates pseudocode lines with instruction offsets in
+byte-checked Linux listings. It records coincidences of displacement and
+access width, indirect calls with the same slot displacement, named direct
+calls and tail jumps. Linux type information supplies direct bases and
+possible table memberships. A parameter can represent hidden return
+storage. An offset alone establishes neither a member's type nor a virtual
+receiver. Each observation retains the procedure evidence identifier and
+input digests. Only the independent compile and comparison can earn credit.
 
 Use `python3 -B -m recon.auto_math` to compare matrix settings and the
 separate zero-store proposal. `python3 -B -m recon.auto_data` replays
@@ -181,8 +203,10 @@ closure and current production file hashes.
 For measured work the compiler supplies the actual dependencies. Count each
 project header once, excluding the source itself and kit files. Prefer fewer
 headers that need adding or changing, then fewer headers overall. Break ties
-by the number of distinct named callees plus indirect call sites, then by
-function size and symbol identity. A missing or ambiguous listing has unknown
+by unambiguous cross-build confidence, current type evidence, the number of
+distinct named callees plus indirect call sites, function size and symbol
+identity. Among new files at equal header cost, prefer stronger links and
+then more distinct linked functions. A missing or ambiguous listing has unknown
 cost. Calls help order work without requiring every callee to be reconstructed.
 
 With a validated study, `auto advance` checks registered paths, compiler
@@ -198,6 +222,32 @@ judge, settings, mapping, source inputs, dependencies and joint object
 evidence to agree. A skipped job stays pending in isolated totals and uses
 no worker budget. The next pass checks the evidence and prerequisites again.
 No scheduling decision supplies a match fact.
+
+### Private evidence index
+
+With the [editor source](editor-units.md) configured, an `auto advance`
+pass with remaining worker budget prepares missing evidence and refreshes
+changed inputs before choosing new work. An unavailable index is reported
+and contributes no priority. `auto schedule` only reads current hints.
+To rebuild explicitly, run `python3 -m recon auto evidence` after preparing
+the Linux disassembly and the Windows originals. The command reads existing
+procedure observations without launching a decompiler or a worker.
+
+The index lives under `state/auto-evidence/`. The file `windows.json`
+contains per-image observations and `hints.json` holds function links,
+file diagnostics, procedure observations and input digests. They remain
+private. A changed original, listing database, reader or extraction lock
+invalidates the combined index. New cached procedure observations can be
+incorporated without scanning the Windows images again.
+
+The `correspondence` field in the schedule reports the strongest usable
+association. A missing value means there is no unambiguous supported
+association for the function and owner. `type_evidence` indicates a current
+procedure record with at least one supported observation. Neither field
+can override blocked prerequisites, reserved validation data or a saved
+batch. A Windows assertion can enter the worker packet as a file hint
+only if the normalized project path matches and the expression occurs
+in the candidate body. Workers must verify all hints against the target.
 
 ### Declaration changes
 

@@ -67,6 +67,26 @@ class Analysis(unittest.TestCase):
         self.assertNotIn('middle', packet)
         self.assertLess(len(packet.encode()), 32768)
 
+    def test_medium_is_cache_only_with_bounded_lines_and_type_context(self):
+        from recon import auto, rea_types
+        unit = object.__new__(auto.Candidate)
+        unit.profile, unit.config, unit.item = self.profile, self.config, self.item
+        self.config.local['rea'] = dict(command=['unused'], on_demand=True)
+        with patch.object(rea, 'collect', side_effect=AssertionError('cold start')), \
+                patch.object(rea_types, 'inspect', return_value={}) as inspect, \
+                patch.object(rea_types, 'format_hints', return_value='TYPE DATA'):
+            self.assertEqual(unit.medium_context(), '')
+            inspect.assert_not_called()
+            text = 'start\n'+'return 1;\n'*400+'middle\n'+'return 2;\n'*400+'end'
+            atomic_json(self.path, dict(item=self.item, sha256=self.sha,
+                                        result=dict(self.result, normalized_result=text)))
+            medium = unit.medium_context()
+            self.assertIn('Intervening lines omitted', medium)
+            self.assertNotIn('middle', medium)
+            self.assertIn('TYPE DATA', medium)
+            self.assertIn('middle', unit.expert_context())
+            self.assertLess(len(medium.encode()), 4096)
+
     def test_optional_absent_oversized_or_failed(self):
         self.assertFalse(rea.expert(self.config, self.profile, self.item))
         self.config.local['rea'] = dict(command=[sys.executable, '-c', 'raise SystemExit(4)'])
@@ -98,3 +118,43 @@ class TierEvidence(LoopFixture):
         self.assertEqual(result['reference']['prior'], 'previous')
         self.assertFalse(result['runs'])
         self.assertFalse(self.sender.calls)
+
+
+class MediumEvidence(LoopFixture):
+    def test_cached_observation_in_http_request_and_separate_expert_slot(self):
+        config = self.config
+        config.data['tiers'] = dict(medium=config.data['tiers']['small'], large=config.data['tiers']['large'])
+        self.sender.responses = [answer('{ return first(8); }') for _ in range(2)]
+        with patch.object(comparison.Unit, 'medium_context', create=True, return_value='WARM ONLY') as medium, \
+                patch.object(comparison.Unit, 'expert_context', create=True, return_value='DEEP') as expert, \
+                patch.object(comparison.Unit, 'cross_context', create=True, return_value='OTHER BUILD') as links:
+            result = self.solve(pilot=True)
+            self.assertEqual(self.solve(pilot=True), result)
+        self.assertEqual([row['tier'] for row in result['runs']], ['medium', 'large'])
+        for source in (medium, expert, links):
+            source.assert_called_once()
+        self.assertEqual(len(self.sender.calls), 2)
+        for request, _ in self.sender.calls:
+            text = json.loads(request.data)['messages'][1]['content']
+            self.assertIn('WARM ONLY', text)
+            self.assertIn('OTHER BUILD', text)
+            self.assertNotIn('DEEP', text)
+        packet, = (self.root/'state/jobs'/result['runs'][-1]['job']).glob('packet/*/packet.md')
+        self.assertIn('DEEP', packet.read_text())
+        self.assertNotIn('WARM ONLY', packet.read_text())
+        self.assertIn('OTHER BUILD', packet.read_text())
+
+    def test_empty_or_over_budget_medium_does_not_block_expert_context(self):
+        from recon import loop
+        session, path = {}, self.root/'state/session.json'
+        self.config.data['chat']['packet_bytes'] = 10
+        unit = SimpleNamespace(medium_context=lambda: 'é'*5, expert_context=lambda: 'deep')
+        packet = loop.tier_packet(self.config, unit, session, path, 'medium', 'ab')
+        self.assertEqual(packet, 'ab')
+        self.assertEqual(json.loads(path.read_text()), dict(medium_analysis=''))
+        unit.medium_context = lambda: self.fail('re-read frozen context')
+        self.assertEqual(loop.tier_packet(self.config, unit, session, path, 'medium', 'ab'), 'ab')
+        self.assertEqual(loop.tier_packet(self.config, unit, session, path, 'large', 'ab'), 'abdeep')
+        unit.expert_context = lambda: self.fail('re-read expert context')
+        self.assertEqual(loop.tier_packet(self.config, unit, session, path, 'design', 'ab'), 'abdeep')
+        self.assertEqual(loop.tier_packet(self.config, unit, session, path, 'small', 'ab'), 'ab')

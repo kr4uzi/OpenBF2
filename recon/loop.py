@@ -63,6 +63,23 @@ class Comparison:
         return evidence
 
 
+def tier_packet(config, unit, session, path, tier, packet):
+    # Cache-only context has a separate slot so it cannot suppress subsequent
+    # on-demand analysis. Keep even an empty decision stable across restarts.
+    if tier == 'medium' and hasattr(unit, 'medium_context'):
+        key, render = 'medium_analysis', unit.medium_context
+    elif tier in ('large', 'design') and hasattr(unit, 'expert_context'):
+        key, render = 'analysis', unit.expert_context
+    else:
+        return packet
+    limit = config.data['chat']['packet_bytes']
+    if key not in session:
+        section = render()
+        session[key] = section if len((packet+section).encode()) <= limit else ''
+        atomic_json(path, session)
+    return packet+session[key]
+
+
 def routes(config, size, both):
     tiers = config.data.get('tiers', {})
     first = workers.tier_for(config, size)
@@ -394,17 +411,7 @@ def _solve(config, task, unit, pilot, both, approval, *, queue=None):
                 folder.rename(archive/(handle+'-'+uuid.uuid4().hex))
             session['initializing'] = handle
             atomic_json(path, session)
-            job_packet = packet
-            if tier in ('large', 'design') and hasattr(unit, 'expert_context'):
-                # Freeze the optional local analysis when the first eligible tier
-                # starts, even if no evidence is available yet.
-                if 'analysis' not in session:
-                    section = unit.expert_context()
-                    if len((packet+section).encode()) > config.data['chat']['packet_bytes']:
-                        section = ''
-                    session['analysis'] = section
-                    atomic_json(path, session)
-                job_packet += session['analysis']
+            job_packet = tier_packet(config, unit, session, path, tier, packet)
             workers.create_job(config, tier, [function], identifier=handle, trial=pilot, task=binding,
                                handoff=earlier, packet_text=job_packet)
         session.pop('initializing', None)

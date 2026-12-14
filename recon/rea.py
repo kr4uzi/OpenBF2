@@ -30,7 +30,7 @@ def validate(record, sha, item):
     return data
 
 
-def section(config, sha, item):
+def section(config, sha, item, *, code_limit=32768):
     source = path(config, sha, item['symbol'])
     if not source.is_file():
         return ''
@@ -44,10 +44,13 @@ def section(config, sha, item):
     if not isinstance(code, str) or not code.strip():
         return ''
     raw = code.encode()
-    if len(raw) > 32768:
+    if len(raw) > code_limit:
         # Never cut a token in half or splice disjoint blocks into one expression.
-        head = raw[:15360].rpartition(b'\n')[0]
-        tail = raw[-15360:].partition(b'\n')[2]
+        keep = (code_limit-1024)//2
+        if keep < 1:
+            return ''
+        head = raw[:keep].rpartition(b'\n')[0]
+        tail = raw[-keep:].partition(b'\n')[2]
         if not head.strip() or not tail.strip():
             return ''
         excerpt = ('Partial listing. Intervening lines omitted.\n'+packets.fenced(head.decode(), 'c')

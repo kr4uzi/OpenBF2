@@ -46,6 +46,41 @@ The extra 546 hints can guide a source search. A path can come from a
 diagnostic or a string literal and cannot establish that its translation
 unit was linked. Neither object counts nor path overlap establish a match.
 
+## Reconstruction evidence
+
+The [automatic evidence command](automatic.md#private-evidence-index)
+uses the same pinned extraction. Its private index covers all 13 `_r`
+images and the 11 paired retail images. Source and header literals,
+relocated code references, guarded assertion arguments, exports, type
+descriptors, complete object locators and candidate virtual tables retain
+their image identities and relative addresses.
+
+A relocated run of executable addresses may contain adjacent tables,
+switch data or shared targets. Only a consistent locator and hierarchy
+support naming a table from runtime type information. In these images
+the 18 such tables describe runtime `type_info`. The two voice server
+executables lack the relocations required by the table reader.
+The index records these limits and keeps anonymous runs separate.
+
+Function links use the Linux ia32 executable, `BF2_r.exe`, the retail
+client and, when available, the Windows dedicated server. The readers
+cover recognized stream interfaces, event registrations and clock
+wrappers. Each association identifies one Linux symbol and one editor
+and retail observation. A symbol may have several associations. The
+reader records their basis and any remaining ambiguity.
+
+| Confidence | Support |
+| --- | --- |
+| High | A shared structural anchor and a separate agreeing body observation across the three images. |
+| Medium | A unique projected virtual role or a recognized clock wrapper with an unresolved editor constructor. |
+| Low | A Windows entry shared by multiple relocated slots. |
+
+Low-confidence links, conflicting destinations and ambiguous source
+ownership cannot raise priority. A weak emission can identify a function
+without identifying its source owner. Windows offsets and table positions
+are specific to that build. None of these associations establishes
+function extent, byte equality or a production match.
+
 ## Reproduction
 
 Set `[sources.editor].path` in `recon.local.toml` to the version 1.3 installer
