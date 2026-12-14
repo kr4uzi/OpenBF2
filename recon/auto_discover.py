@@ -250,10 +250,8 @@ def recheck(config, unit):
     return auto.status(view)
 
 
-def run(config, units, limit=0):
-    """Bound owner admissions independently from the number of model-capable jobs."""
-    if type(units) is not int or units < 1 or type(limit) is not int or limit < 0:
-        raise ReconError('expected a positive source limit and a nonnegative job limit')
+def refresh(config):
+    """Refresh selection under the run lock without enrolling or building any source."""
     catalog, drafts, image = discover(config)
     path = pool(config)/'catalog.json'
     if path.exists():
@@ -266,6 +264,14 @@ def run(config, units, limit=0):
                     or auto.read(auto_plan.folder(owner_view(config, key))/'plan.json') != drafts[key][0]):
                 raise ReconError('changed enrolled source '+key)
     atomic_json(path, catalog)
+    return catalog, drafts, image
+
+
+def run(config, units, limit=0):
+    """Bound owner admissions independently from the number of model-capable jobs."""
+    if type(units) is not int or units < 1 or type(limit) is not int or limit < 0:
+        raise ReconError('expected a positive source limit and a nonnegative job limit')
+    catalog, drafts, image = refresh(config)
     admitted, dispatched, stopped = [], 0, None
     for key in catalog['order']:
         view = owner_view(config, key)

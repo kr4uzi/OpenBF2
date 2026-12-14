@@ -168,7 +168,8 @@ def main(argv=None):
                 if 'continuation' in result:
                     result['isolated_totals'] = auto_discover.totals(result['continuation'], pool)
             elif args.action == 'discover':
-                result = auto_discover.discover(config)[0]
+                with command_signals(), run_lock(config.root):
+                    result = auto_discover.refresh(config)[0]
             elif args.action in ('publish', 'eligible'):
                 publish = args.action == 'publish'
                 with command_signals(), run_lock(config.root, required=publish):

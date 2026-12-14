@@ -148,3 +148,14 @@ class Discovery(unittest.TestCase):
             self.assertTrue(auto.paused(self.view))
             path.unlink()
         self.assertFalse(auto.paused(self.view))
+
+    def test_refresh_replaces_catalog_without_enrolling_or_compiling(self):
+        prior = dict(self.catalog, units=self.catalog['units'] | {'3:3': dict(path='Reserved.cpp')})
+        atomic_json(intake.pool(self.config)/'catalog.json', prior)
+        with patch.object(intake, 'discover', return_value=(self.catalog, {}, None)), \
+                patch.object(auto_plan, 'measure') as build, patch.object(auto, 'dispatch') as job:
+            intake.refresh(self.config)
+            self.assertEqual(auto.read(intake.pool(self.config)/'catalog.json'), self.catalog)
+            self.assertFalse(self.folder.exists())
+            build.assert_not_called()
+            job.assert_not_called()
