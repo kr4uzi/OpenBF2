@@ -92,7 +92,8 @@ def parser():
     auto = commands.add_parser('auto', help='prepare, run or inspect the isolated function queue')
     auto.add_argument('action', choices=['prepare', 'run', 'status', 'verify', 'continue', 'recheck',
                                          'discover', 'schedule', 'evidence', 'expand', 'repair', 'profiles', 'eligible', 'publish',
-                                         'bootstrap', 'advance', 'promote', 'supervise', 'windows', 'targets'])
+                                         'bootstrap', 'advance', 'promote', 'supervise', 'windows', 'targets',
+                                         'globals'])
     auto.add_argument('--program', help='one registered PE target, or a paired diagnostic for windows')
     auto.add_argument('--passes', type=int, help='maximum supervisor passes, default until idle or stopped')
     auto.add_argument('--retries', type=int, help='supervisor retries per pass for transient build-host failures')
@@ -199,7 +200,10 @@ def main(argv=None):
                         view, publish=publish, profile=selected, experiment=args.experiment or '1', symbols=args.symbol))
             else:
                 with command_signals(), run_lock(config.root):
-                    if args.action == 'windows':
+                    if args.action == 'globals':
+                        from . import auto_globals
+                        result = auto_globals.diagnose(config)
+                    elif args.action == 'windows':
                         from . import auto_windows
                         result = (auto_windows.additional(config, args.program, save=True) if args.program
                                   else auto_windows.run(config, compile=args.compile))

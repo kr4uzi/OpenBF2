@@ -48,6 +48,44 @@ zero-addend relocation and an unambiguous aligned storage extent. The
 possible defining units come from the original section's ownership gap.
 Only independent evidence from defining objects can resolve that gap.
 
+## Global prerequisites
+
+Run `python3 -m recon auto globals` for a private, read-only report. It
+checks the continuation queue (or the original queue if there is no
+continuation), enrolled owners and saved data-only worker comparisons.
+Each observation needs a current original and judge, a matching compiler
+receipt and a fresh unit comparison of the cached object. A parked body
+describes its earlier compilation. The owner still has to rebuild it.
+The report notes retained trial directories only when their checkpoint,
+files and operand observations agree with the replay.
+
+`possible_units` preserves the original alternatives. For each candidate,
+`required_symbols` gives the smallest contiguous run in the gap allowed
+by its position. A preceding file can supply a prefix and a following
+file a suffix. A file between them can supply an interior run. The report
+checks production objects against the build manifest. A definition can
+constrain that run only with an accepted complete unit, matching object
+hash and compatible storage. Conflicting claims suppress the suggestion.
+The scheduler uses the remaining candidates as prerequisites. All
+production decisions still require the ordinary owner and joint checks.
+
+The report separately checks direct absolute stores against indexed
+instruction boundaries and original bytes. It associates a named startup
+wrapper only with a matching local initializer call and a unique entry
+in the constructor list. These are clues about use and startup. Neither
+proves a definition, and an empty list of direct stores leaves indirect
+or unsupported stores open.
+
+* Two Vote clock readers and a Camera method refer to `g_system`.
+  A direct store in `main` leaves both StringUtil and System possible.
+* The parked UpdateTriggerEvent reader refers to `game`. The startup
+  wrapper makes ModuleBF2 the first lead. ModuleSpawnSystem remains
+  possible. The separate store in `shutdownGame` cannot settle ownership.
+* The Camera reference to `playerManager` is in a seven-symbol gap.
+  Module, ModuleIDs and ModuleWorld require runs of at least three,
+  one and five symbols respectively. The named ModuleWorld initializer
+  belongs to the observation for `objectManager` only.
+
 ## Pooled strings and weak providers
 
 When the sole remaining coverage gap is a mergeable string used only

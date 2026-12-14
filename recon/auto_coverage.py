@@ -27,6 +27,16 @@ def storage(judge, report, items, results, runtime=None):
 
 
 def providers(config):
+    """Combine weak provider requests with independent storage leads."""
+    from . import auto_globals
+    waiting = defaultdict(set)
+    for hints in (literal_providers(config), auto_globals.providers(config)):
+        for key, sources in hints.items():
+            waiting[key].update(sources)
+    return {key: sorted(names) for key, names in sorted(waiting.items())}
+
+
+def literal_providers(config):
     """Bounded scheduling hints only, never proof that a provider is usable."""
     folder = config.root/'state/owners/blocked'
     if folder.resolve() != folder or not folder.is_dir():

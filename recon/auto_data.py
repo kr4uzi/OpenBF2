@@ -31,6 +31,7 @@ def _location(judge, symbol):
     owners = {f'{t}:{i}': image.file_record(i).name for t, i in gap['units']}
     return dict(name=symbol.name, address=symbol.value, size=symbol.size, section=symbol.section,
                 section_name=image.section(symbol.section).name, possible_units=owners,
+                before=gap['before'], after=gap['after'],
                 gap_symbols=[f"{s['table']}:{s['index']}" for s in gap['entries']])
 
 
