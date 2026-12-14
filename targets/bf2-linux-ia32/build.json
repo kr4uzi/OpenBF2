@@ -117,6 +117,24 @@
       "option_set": "streams",
       "runtime": "33:34",
       "source": "src/Game/GameServer/ClientInfo.cpp"
+    },
+    "33:91": {
+      "bodies": {
+        "33:14480": "slot_33_14480",
+        "33:20773": "slot_33_20773",
+        "33:42536": "slot_33_42536",
+        "33:42716": "slot_33_42716",
+        "33:47493": "slot_33_47493",
+        "33:50990": "slot_33_50990",
+        "33:52821": "slot_33_52821",
+        "33:57665": "slot_33_57665",
+        "33:59547": "slot_33_59547"
+      },
+      "kind": "source",
+      "name": "DemoAvailableInfo.cpp",
+      "option_set": "streams",
+      "runtime": "33:34",
+      "source": "src/Game/DemoAvailableInfo.cpp"
     }
   },
   "version": 1
