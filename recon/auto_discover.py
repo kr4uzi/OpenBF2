@@ -340,6 +340,46 @@ def _continuation(config, policy):
     return auto_schedule.Queue(view, auto.read(root/'plan.json'), auto.read(root/'run.json'), policy)
 
 
+def _prerequisites(measured, policy):
+    """Plan compiler work even for owners with no eligible paid request."""
+    tasks = []
+    for key, queue in measured.items():
+        if queue.interrupted or queue.replay or key in policy.mapped or key not in policy.scope:
+            continue
+        kinds = {row['kind'] for row in queue.blockers.values()}
+        if not kinds:
+            continue
+        path = queue.plan['units'][key]
+        providers = [k for k, sources in policy.providers.items() if path in sources]
+        tasks.append(dict(unit=key, source=path, blockers=sorted(kinds), providers=sorted(providers),
+                          declarations=bool(kinds & {'type', 'dispatch', 'dependency'}),
+                          storage='data' in kinds, needed_by=policy.providers.get(key, []),
+                          **auto_schedule.completion(list(queue.rows.values()),
+                                                     hint=queue.state.get('unit_counts', {}).get(key))))
+    return sorted(tasks, key=lambda task: (not task['needed_by'], task['remaining'],
+                                           task['unit_gaps'], task['unit']))
+
+
+def _repair(measured, tasks, image, limit):
+    """Bound actual trials, not inspections. A rejected proposal is memoized by its inputs."""
+    trials = []
+    for task in tasks:
+        if len(trials) >= limit:
+            break
+        if not task['declarations'] and not task['needed_by']:
+            continue
+        q = measured[task['unit']]
+        if auto.paused(q.view):
+            break
+        rows, state = auto.initialize(q.view, q.plan)
+        trial = auto_repair.prerequisite(q.view, q.plan, image, state, rows, requests=True)
+        if trial:
+            q.state = state
+            q.refresh()
+            trials.append(dict(unit=task['unit'], **trial))
+    return trials
+
+
 def preview(config):
     """Inspect production-oriented worker priorities without changing any queue."""
     from .auto_blockers import classify
@@ -368,6 +408,7 @@ def preview(config):
     return dict(ready=ready, deferred=deferred, measured_pending=len(ready)+len(deferred),
                 blockers={sid: info for q in queues for sid, info in q.blockers.items()},
                 blocked_files=blocked, providers=policy.providers, windows=auto_targets.plan(config)[0],
+                prerequisites=_prerequisites(measured, policy),
                 replay=[dict(queue=q.root.name, symbols=q.replay) for q in
                         sorted((q for q in queues if q.replay), key=auto_schedule.Queue.priority)],
                 admissions=admissions)
@@ -388,6 +429,15 @@ def run(config, units, limit=0, *, continuation=False, production=False):
     order, measured = _queues(config, catalog, drafts, policy)
     queues = [_continuation(config, policy)] if continuation and policy else []
     admitted, dispatched, stopped = [], 0, None
+    # In production the file bound controls new baseline builds. Already
+    # measured owners compete with the continuation for the same jobs.
+    combined = production and policy is not None
+    trials = []
+    if combined:
+        recovering = any(q.interrupted or q.replay for q in [*queues, *measured.values()])
+        order = [] if recovering else [k for k in order if k not in measured]
+        if not recovering:
+            trials = _repair(measured, _prerequisites(measured, policy), image, units)
     for key in order[:units]:
         view = owner_view(config, key)
         root = auto_plan.folder(view)
@@ -406,7 +456,9 @@ def run(config, units, limit=0, *, continuation=False, production=False):
                 rows = auto.checkpoint(view, plan, image, state, rows)
             state['checked'] = ['baseline']
             atomic_json(root/'run.json', state)
-        auto_repair.prerequisite(view, plan, image, state, rows)
+        trial = auto_repair.prerequisite(view, plan, image, state, rows)
+        if trial:
+            trials.append(dict(unit=key, **trial))
         if policy:
             # The policy was built before admission. The freshly generated
             # plan and its checked baseline can qualify in this same pass.
@@ -414,12 +466,15 @@ def run(config, units, limit=0, *, continuation=False, production=False):
                     and reproducible(config, key, plan)):
                 policy.scope[key] = plan['units'][key]
             queue = auto_schedule.Queue(view, plan, state, policy)
-            queues.append(queue)
+            if not combined:
+                queues.append(queue)
             measured[key] = queue
+    if combined:
+        queues.extend(measured.values())
     if queues and not stopped:
         auto_schedule.rank_types([*measured.values(), *(queues[:1] if continuation else [])])
         dispatched, stopped = auto_schedule.dispatch(queues, image, limit)
-    result = dict(status(config), selected=admitted, dispatched=dispatched,
+    result = dict(status(config), selected=admitted, dispatched=dispatched, repairs=trials,
                   blockers={sid: info for q in queues for sid, info in q.blockers.items()},
                   deferred={sid: why for q in measured.values() for sid, why in q.deferred.items()})
     if continuation and policy:

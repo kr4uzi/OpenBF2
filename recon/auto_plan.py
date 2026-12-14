@@ -163,7 +163,7 @@ def pool_runtime(config, plan, image, key):
     return provider
 
 
-def measure(config, plan, image, tree, selected, *, assisted=False, replacements=None):
+def measure(config, plan, image, tree, selected, *, assisted=False, replacements=None, unit_counts=None):
     """Build each owner once, retaining ordinary comparison evidence for each body."""
     profile, desc = plan['profile'], plan['description']
     runtime_id = stream_stage.RUNTIME
@@ -229,6 +229,9 @@ def measure(config, plan, image, tree, selected, *, assisted=False, replacements
             # before compilation. Production resolves the same undefined symbol.
             runtime = pool_runtime(config, plan, image, key)
         judge, report, _ = run_unit(image, obj, int(key.split(':')[1]), runtime=runtime)
+        # Scheduling hints must stay out of replayable function assessments.
+        if unit_counts is not None:
+            unit_counts[key] = dict(object_sha256=row['sha256'], counts=report['counts'])
         if runtime and getattr(config, 'pool_unit', None) == key:
             stream_units.runtime_proof(image, runtime, report)
         for item in selected:

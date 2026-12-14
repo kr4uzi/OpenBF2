@@ -345,6 +345,79 @@ class Schedule(unittest.TestCase):
         self.assertEqual(schedule.dispatch([regular, provider, interrupted], None, 3), (3, None))
         self.assertEqual(self.calls, ['3:12', '3:10', '3:11'])
 
+    def production(self, *keys):
+        scope = {k: 'src/F'+k.split(':')[1]+'.cpp' for k in keys}
+        with patch.object(auto_promote, '_registered', return_value=scope):
+            self.policy = schedule.Policy(self.config, self.profile, production=True)
+        return scope
+
+    def test_completion_precedes_header_cost_and_accounts_for_whole_unit_checks(self):
+        self.production('3:1', '3:2')
+        queue = self.queue([('3:1', {}, [('3:11', 1), ('3:12', 2)]),
+                            ('3:2', {'src/V.h': b'struct V {};'}, [('3:13', 90)])])
+        self.assertEqual(queue.ready[0]['symbol'], '3:13')
+        same = dict(queue.ready[0])
+        hint = dict(object_sha256='current', counts=dict(different=3, unverified=10, extra=2, missing=1, exact=80))
+        costs = schedule.completion([dict(state='different', object_sha256='current')], hint=hint)
+        stale = schedule.completion([dict(state='different', object_sha256='previous')], hint=hint)
+        self.assertEqual(stale['unit_gaps'], 0)
+        self.assertEqual(costs, dict(remaining=1, unverified=0, unit_gaps=15))
+        self.assertLess(schedule.rank(same), schedule.rank(same | costs))
+        self.assertLess(schedule.rank(same | schedule.completion([], mapped=True)), schedule.rank(same))
+
+    def test_parked_sibling_waits_for_repair_even_in_a_serial_batch(self):
+        self.production('3:1', '3:2')
+        queue = self.queue([('3:1', {}, [('3:11', 1), ('3:12', 2)]),
+                            ('3:2', {}, [('3:13', 3), ('3:14', 4)])])
+        self.job.return_value = dict(status='parked', runs=[], header_request='missing declaration')
+        self.job.side_effect = None
+        with patch('recon.auto_repair.repair', side_effect=lambda c, p, i, s, r, n: (r, [])):
+            self.assertEqual(schedule.dispatch([queue], None, 3), (2, None))
+        self.assertEqual([call.args[3]['symbol'] for call in self.job.call_args_list], ['3:11', '3:13'])
+        self.assertEqual(set(queue.deferred), {'3:12', '3:14'})
+        self.assertFalse(queue.eligible())
+        # A successful isolated repair can leave the old job report in place.
+        rows = dict(queue.rows)
+        rows['3:11'] = dict(rows['3:11'], state='exact')
+        with patch.object(auto, 'latest', return_value=rows):
+            queue.refresh()
+        self.assertEqual([i['symbol'] for i in queue.ready], ['3:12'])
+
+    def test_parked_provider_gets_a_declaration_trial_without_a_paid_job(self):
+        self.production('3:1', '3:2')
+        self.policy.providers = {'3:2': ['src/F1.cpp']}
+        measured = {}
+        for key, sid in [('3:1', '3:11'), ('3:2', '3:12')]:
+            report = dict(status='parked', runs=[], header_request='missing declaration')
+            measured[key] = self.queue([(key, {}, [(sid, 2)])], pool=True, finished={sid: report})
+        tasks = auto_discover._prerequisites(measured, self.policy)
+        self.assertEqual(tasks[0]['unit'], '3:2')
+        self.assertEqual(tasks[1]['providers'], ['3:2'])
+        with patch('recon.auto_repair.prerequisite', return_value=dict(status='rejected')) as attempt:
+            trials = auto_discover._repair(measured, tasks, object(), 1)
+        self.assertEqual(trials, [dict(unit='3:2', status='rejected')])
+        self.assertTrue(attempt.call_args.kwargs['requests'])
+        attempt.assert_called_once()
+        self.job.assert_not_called()
+
+    def test_pool_measures_new_files_while_all_eligible_queues_compete(self):
+        scope = self.production('3:1', '3:2', '3:3')
+        a = self.queue([('3:1', {}, [('3:11', 80), ('3:12', 90)])])
+        b = self.queue([('3:2', {}, [('3:13', 20)])], pool=True)
+        c = self.queue([('3:3', {}, [('3:14', 10)])], pool=True)
+        # The third queue is a frozen draft awaiting its first baseline check.
+        (c.root/'run.json').unlink()
+        catalog = dict(revision='pinned', parent='test', order=['3:2', '3:3'],
+                       units={k: dict(path=scope[k]) for k in ['3:2', '3:3']}, summary={})
+        drafts = {'3:2': (b.plan, {}), '3:3': (c.plan, {})}
+        with (patch.object(auto_discover, 'discover', return_value=(catalog, drafts, None)),
+              patch.object(auto_promote, '_registered', return_value=scope), patch.object(auto_discover, 'log')):
+            result = auto_discover.run(self.config, 1, 2, continuation=True, production=True)
+        self.assertEqual(result['selected'], ['3:3'])
+        self.assertEqual(self.calls, ['3:14', '3:13'])
+        self.assertEqual(result['dispatched'], 2)
+        self.assertEqual(result['continuation']['dispatched'], 0)
+
     def test_blockers_and_data_only_dispatch(self):
         from recon import auto_blockers
         for reason, kind in [('vtable calls', 'dispatch'), ('header conflicts', 'type'),

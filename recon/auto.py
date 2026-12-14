@@ -220,7 +220,9 @@ def checkpoint(config, plan, image, state, old, *, batch=None):
         owners.update(i['unit'] for i in selected
                       if state['files'][plan['units'][i['unit']]] != old[i['symbol']]['source_sha256'])
         selected = [i for i in selected if i['unit'] in owners]
-    measured = auto_plan.measure(config, plan, image, tree, selected, assisted=True, replacements=changes)
+    counts = {}
+    measured = auto_plan.measure(config, plan, image, tree, selected, assisted=True, replacements=changes,
+                                 unit_counts=counts)
     if measured.keys() != {i['symbol'] for i in selected}:
         raise ReconError('incomplete checkpoint population')
     rows = old | measured
@@ -228,6 +230,8 @@ def checkpoint(config, plan, image, state, old, *, batch=None):
     if comparison.source_inputs(tree) != state['files']:
         raise ReconError('changed source at checkpoint')
     record = dict(plan=digest(plan), results=rows)
+    if counts:
+        state.setdefault('unit_counts', {}).update(counts)
     key = digest(record)
     atomic_json(root/'checks'/(key+'.json'), record)
     if changes:

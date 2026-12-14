@@ -172,8 +172,11 @@ def check(config, plan, image, state, current, key, item, proposal, body, *, typ
     if proposal.get('unresolved'):
         trial['unresolved'] = proposal['unresolved']
 
+    counts = {}
+
     def measure():
-        return auto_plan.measure(config, plan, image, tree, selected, assisted=True, replacements=edits)
+        return auto_plan.measure(config, plan, image, tree, selected, assisted=True, replacements=edits,
+                                 unit_counts=counts)
 
     try:
         after = measure()
@@ -205,6 +208,8 @@ def check(config, plan, image, state, current, key, item, proposal, body, *, typ
     for name, value in updates.items():
         atomic_bytes(root/'type-stage'/value, edits[name])
     trial.update(status='accepted', snapshot=stamp)
+    if counts:
+        state.setdefault('unit_counts', {}).update(counts)
     state['pending_type'] = dict(key=key, updates=updates, snapshot=stamp, trial=trial)
     if typed:
         state['pending_type']['worker'] = report
@@ -227,7 +232,7 @@ def structural(config, plan, image, state, current, files):
             yield key, item, proposal, body
 
 
-def prerequisite(config, plan, image, state, current):
+def prerequisite(config, plan, image, state, current, *, requests=False):
     """At most one original-backed declaration trial at a clean batch boundary."""
     from . import auto_returns
     if (len(plan['units']) != 1 or {'active', 'pending', 'paused', 'pending_type'} & state.keys()
@@ -246,6 +251,13 @@ def prerequisite(config, plan, image, state, current):
                     key = digest([sid, proposal, state['files']])
                     if key not in state.get('type_trials', {}):
                         yield key, item, proposal, None
+        if requests:
+            # A parked queue may no longer have any dispatchable functions.
+            # Replay its saved request against the current compiler inputs.
+            db = disasm.open_index(config, auto_plan.PROGRAM, expected_sha=plan['profile']['program_sha256'])
+            if db is not None:
+                with closing(db):
+                    yield from proposals(config, plan, state, current, files, (state['finished'],), db)
         yield from structural(config, plan, image, state, current, files)
 
     candidate = next(choices(), None)

@@ -1,4 +1,5 @@
 """Choose work from frozen queues. Scheduling hints never change comparison evidence."""
+from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 from copy import copy
@@ -96,8 +97,10 @@ class Policy:
 
 def rank(row):
     missing, calls = row['unresolved'], row['calls']
-    # A stronger association can break a dependency tie, never bypass a prerequisite.
-    return (not row.get('needed_by'), missing is None, missing, row['headers'],
+    # Only production queues supply completion estimates. A mapped body can
+    # be checked independently. New files also have to pass the unit judge.
+    return (not row.get('needed_by'), not row.get('retry'), row.get('remaining', 0),
+            row.get('unverified', 0), row.get('unit_gaps', 0), missing is None, missing, row['headers'],
             -auto_evidence.LEVELS.get(row.get('correspondence'), 0),
             not row.get('type_evidence'), -row.get('type_consumers', 0), calls is None, calls, row['size'], row['symbol'])
 
@@ -107,8 +110,24 @@ def draft_priority(plan, key, policy):
     # ordered the remaining ties by source size and file identity.
     missing, headers = dependency_cost(plan['units'][key], plan['files'], policy.live)
     level = auto_evidence.draft_support(policy.config, policy.evidence, plan)['correspondence']
-    return (2, key not in getattr(policy, "providers", {}), False, missing, headers,
-            -auto_evidence.LEVELS.get(level, 0), True, 0, True, None, float('inf'))
+    remaining = len(plan.get('remainder', ())) if getattr(policy, 'scope', None) is not None else 0
+    return (2, *rank(dict(needed_by=getattr(policy, 'providers', {}).get(key),
+                          remaining=remaining,
+                          unresolved=missing, headers=headers, correspondence=level,
+                          calls=None, size=float('inf'), symbol=key))[:-1])
+
+
+def completion(rows, mapped=False, hint=None):
+    """Count unfinished mapped bodies and other checks on the same queue object."""
+    if mapped:
+        return dict(remaining=0, unverified=0, unit_gaps=0)
+    states = Counter(row['state'] for row in rows)
+    remaining = len(rows)-states['exact']
+    counts = {}
+    if hint and all(r.get('object_sha256') == hint['object_sha256'] for r in rows):
+        counts = hint['counts']
+    gaps = sum(counts.get(k, 0) for k in ('different', 'missing', 'extra', 'unverified'))
+    return dict(remaining=remaining, unverified=states['unverified'], unit_gaps=max(0, gaps-remaining))
 
 
 def rank_types(queues):
@@ -164,11 +183,31 @@ class Queue:
             pending.append(item)
         active = {state[k].get('symbol') for k in ('active', 'paused', 'pending') if k in state}
         self.deferred, self.ready = {}, []
+        self.holds = defaultdict(list)
+        progress = {}
+        if self.policy.scope is not None:
+            grouped = defaultdict(list)
+            for item in plan['pilot']+plan['remainder']:
+                key, sid = item['unit'], item['symbol']
+                if self.policy.covered.get(sid) == key:
+                    continue
+                grouped[key].append(self.rows[sid])
+                if (key not in self.policy.mapped and self.rows[sid]['state'] != 'exact'
+                        and state['finished'].get(sid, {}).get('status') == 'parked'):
+                    self.holds[key].append(sid)
+            progress = {k: completion(rows, k in self.policy.mapped, state.get('unit_counts', {}).get(k))
+                        for k, rows in grouped.items()}
         owners = {}
         for item in pending:
             key, sid = item['unit'], item['symbol']
             if sid not in active and self.policy.covered.get(sid) == key:
                 self.deferred[sid] = 'verified in production'
+                continue
+            # A paid sibling cannot release a new file with a parked body.
+            # Re-evaluate immediately after a repair or evidence-backed retry.
+            if (key in self.holds and sid not in self.retries and sid not in active
+                    and sid not in self.replay):
+                self.deferred[sid] = 'waiting for parked functions '+', '.join(self.holds[key])
                 continue
             if key not in owners:
                 owners[key] = self.policy.owner(self.root, plan, key, self.rows[sid])
@@ -180,7 +219,7 @@ class Queue:
             support = auto_evidence.strength(self.view, self.policy.evidence, item)
             self.ready.append(dict(item, source=plan['units'][key], unresolved=cost.get('unresolved'),
                                    headers=cost.get('headers'), needed_by=self.policy.providers.get(key, []),
-                                   retry=self.retries.get(sid), **support))
+                                   retry=self.retries.get(sid), **progress.get(key, {}), **support))
         self.policy.index(self.ready)
         for item in self.ready:
             item['calls'] = self.policy.calls.get(item['symbol'])
@@ -280,7 +319,9 @@ def dispatch(queues, image, limit, *, resume_only=False):
                 continue
             if len(selected) > 1 and (q.replay or q.interrupted):
                 raise ReconError('queue changed during automatic selection')
-            bound = 1 if len(selected) > 1 else remaining
+            # Refresh production holds after each new function. A previously
+            # saved batch keeps its original replay and reservation rules.
+            bound = 1 if len(selected) > 1 or (q.policy.scope is not None and not q.replay) else remaining
             size = len(q.ready) if bound is None else bound
             if not q.replay and size > 1:
                 others = [other for other in available if other is not q and other.ready]

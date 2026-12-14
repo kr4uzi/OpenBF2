@@ -55,6 +55,14 @@ class AutoPublish(LoopFixture):
         with journal.run_lock(self.root):
             return auto_publish.run(self.config, profile='profile.json', publish=True, **kwargs)
 
+    def test_unit_scheduling_hints_preserve_the_isolated_replay(self):
+        rows = auto.checkpoint(self.config, self.plan, ELF.read(self.original), self.state, self.rows)
+        self.assertEqual(rows, self.rows)
+        hint = auto.read(self.queue/'run.json')['unit_counts'][self.unit]
+        self.assertEqual(hint['object_sha256'], rows[self.sid]['object_sha256'])
+        self.assertIn('different', hint['counts'])
+        self.assertEqual(self.promote()['published'], 1)
+
     def test_preflight_and_promotion(self):
         self.config.extended_queue = True
         self.queue.rename(auto_plan.folder(self.config))

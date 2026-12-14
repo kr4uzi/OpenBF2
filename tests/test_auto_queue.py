@@ -63,7 +63,7 @@ class AutoQueue(unittest.TestCase):
         self.measure = self.enterContext(patch.object(auto.auto_plan, 'measure', side_effect=self.replay))
         self.solve = self.enterContext(patch.object(auto.loop, '_solve', side_effect=self.accept))
 
-    def replay(self, config, plan, image, tree, selected, *, assisted, replacements):
+    def replay(self, config, plan, image, tree, selected, *, assisted, replacements, unit_counts=None):
         self.assertTrue(assisted)
         self.assertEqual(selected, self.plan['pilot']+self.plan['remainder'])
         content = replacements.get(self.source, self.current.read_bytes())

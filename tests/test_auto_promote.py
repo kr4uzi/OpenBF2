@@ -62,6 +62,24 @@ class Promotion(BootstrapFixture):
         self.assertEqual(result['owners'][self.key]['trials'][0]['new_matches'], {'5:7': 66})
         self.assertFalse((self.root/'src').exists())
 
+    def test_provisional_data_body_can_request_a_unit_trial_without_match_credit(self):
+        owner, = owners.candidates(self.config)
+        for row in owner.rows.values():
+            row['state'] = 'different'
+        self.assertEqual(owner.exact, 0)
+        def selection():
+            return promote._select(self.config, {self.key: owner}, {self.key}, {}, self.desc, 1, None, 1, None)
+        self.assertFalse(selection()[0])
+        symbol = next(iter(owner.items))
+        evidence = dict(candidate='a'*64, context='b'*64, report='c'*64, percentage=100, state='unverified')
+        owner.state['finished'] = {symbol: dict(status='parked', runs=[dict(evidence=[evidence])],
+            best=dict(evidence, diagnostics='uninitialised data: requires unit verification'))}
+        (selected, _), = selection()[0]
+        self.assertIs(selected, owner)
+        self.assertEqual(owner.exact, 0)
+        self.assertFalse((self.root/'src').exists())
+        self.assertFalse((self.root/'results').exists())
+
     def test_serialization_blocker_tracks_the_extra_production_dependency(self):
         owner, = owners.candidates(self.config)
         owner.plan['units'][self.key] = auto_serialization.MAP

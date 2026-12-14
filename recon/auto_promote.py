@@ -86,6 +86,7 @@ def _registered(config):
 
 
 def _priority(owner, live):
+    from .auto_schedule import completion
     # The compiler can name the same header via multiple include paths.
     changed = set()
     for dep in owner.dependencies.values():
@@ -93,7 +94,11 @@ def _priority(owner, live):
             path = dep['path'].removeprefix('/checkout/')
             if path != owner.path and live.get(path) != dep['sha256']:
                 changed.add(path)
-    return (len(changed), -(owner.exact+1)/(len(owner.items)+2), len(owners.project(owner.dependencies)), owner.key)
+    rows = list(getattr(owner, 'rows', {}).values())
+    hint = getattr(owner, 'state', {}).get('unit_counts', {}).get(owner.key)
+    work = completion(rows, hint=hint) if rows else {}
+    return (work.get('remaining', 0), work.get('unverified', 0), work.get('unit_gaps', 0),
+            len(changed), -(owner.exact+1)/(len(owner.items)+2), len(owners.project(owner.dependencies)), owner.key)
 
 
 def _foreign_mappings(detail, desc):
@@ -264,13 +269,16 @@ def _select(config, candidates, scope, baseline, desc, units, unit, limit, pendi
         if key not in scope or key in candidate.plan.get('experiments', {}):
             waiting[key] = 'outside validated discovery settings'
             continue
-        if not candidate.exact:
+        parked = auto_storage.parked(candidate)
+        # A parked data-only comparison needs an independent unit build.
+        # It is eligible for a trial, never credited as an exact queue body.
+        if not candidate.exact and not parked:
             waiting[key] = 'no exact queue body'
             continue
         # An unrelated new owner does not change the available header closure.
         dependencies = owners.project(candidate.dependencies)
         pins = {p: live[p] for p in dependencies if p in live}
-        if parked := auto_storage.parked(candidate):
+        if parked:
             pins['parked_storage'] = digest(parked)
         # An independently checked local input table can introduce a new
         # dependency even when the original candidate did not include it.
