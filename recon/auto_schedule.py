@@ -2,7 +2,7 @@
 from contextlib import closing
 from dataclasses import dataclass
 
-from . import (auto, auto_headers, auto_plan, auto_published, auto_serialization, build,
+from . import (auto, auto_evidence, auto_headers, auto_plan, auto_published, auto_serialization, build,
                comparison, disasm)
 from .config import ReconError
 from .util import digest
@@ -41,6 +41,7 @@ class Policy:
         self.covered = auto_published.covered(config, profile)
         self.live = comparison.source_inputs(config.root)
         self.calls = {}
+        self.evidence = auto_evidence.current(config, profile)
         self.scope = None
         if production:
             from . import auto_promote
@@ -91,14 +92,17 @@ class Policy:
 
 def rank(row):
     missing, calls = row['unresolved'], row['calls']
-    return (missing is None, missing, row['headers'], calls is None, calls, row['size'], row['symbol'])
+    # A stronger association can break a dependency tie, never bypass a prerequisite.
+    return (missing is None, missing, row['headers'], -auto_evidence.LEVELS.get(row.get('correspondence'), 0),
+            not row.get('type_evidence'), calls is None, calls, row['size'], row['symbol'])
 
 
-def draft_priority(plan, key, live):
+def draft_priority(plan, key, policy):
     # Prefer measured functions at equal header cost. Discovery has already
     # ordered the remaining ties by source size and file identity.
-    missing, headers = dependency_cost(plan['units'][key], plan['files'], live)
-    return 2, False, missing, headers, True, None, float('inf')
+    missing, headers = dependency_cost(plan['units'][key], plan['files'], policy.live)
+    level = auto_evidence.draft_support(policy.config, policy.evidence, plan)['correspondence']
+    return 2, False, missing, headers, -auto_evidence.LEVELS.get(level, 0), True, True, None, float('inf')
 
 
 @dataclass
@@ -139,8 +143,9 @@ class Queue:
             if reason and sid not in active:
                 self.deferred[sid] = reason
                 continue
+            support = auto_evidence.strength(self.view, self.policy.evidence, item)
             self.ready.append(dict(item, source=plan['units'][key], unresolved=cost.get('unresolved'),
-                                   headers=cost.get('headers')))
+                                   headers=cost.get('headers'), **support))
         self.policy.index(self.ready)
         for item in self.ready:
             item['calls'] = self.policy.calls.get(item['symbol'])

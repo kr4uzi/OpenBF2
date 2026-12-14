@@ -91,7 +91,7 @@ def parser():
             sub.add_argument('--update', action='store_true', help='replace the checked inventory reference')
     auto = commands.add_parser('auto', help='prepare, run or inspect the isolated function queue')
     auto.add_argument('action', choices=['prepare', 'run', 'status', 'verify', 'continue', 'recheck',
-                                         'discover', 'schedule', 'expand', 'repair', 'profiles', 'eligible', 'publish',
+                                         'discover', 'schedule', 'evidence', 'expand', 'repair', 'profiles', 'eligible', 'publish',
                                          'bootstrap', 'advance', 'promote'])
     auto.add_argument('--pilot', action='store_true', help='stop after the frozen pilot')
     auto.add_argument('--limit', type=int, help='function, repair or compiler experiment bound')
@@ -100,7 +100,7 @@ def parser():
     auto.add_argument('--unit', help='isolated owner to inspect, recheck, publish or promote')
     auto.add_argument('--profile', help='registered compiler study or production profile')
     auto.add_argument('--experiment', help='selected production experiment number')
-    auto.add_argument('--symbol', action='append', help='restrict publication to a symbol, repeatable')
+    auto.add_argument('--symbol', action='append', help='show evidence or restrict publication for a symbol, repeatable')
     worker = commands.add_parser('worker')
     model = commands.add_parser('model')
     model_actions = model.add_subparsers(dest='model_action', required=True)
@@ -152,7 +152,7 @@ def main(argv=None):
                     or args.limit is not None and args.limit < 1
                     or args.units is not None and (args.action not in ('expand', 'advance', 'promote') or args.units < 1)
                     or args.apply and args.action not in ('bootstrap', 'advance', 'promote')
-                    or args.action not in ('eligible', 'publish') and args.symbol
+                    or args.action not in ('eligible', 'publish', 'evidence') and args.symbol
                     or args.unit is not None and (not args.unit or args.action not in ('eligible', 'publish', 'recheck', 'promote'))
                     or args.unit and args.units is not None
                     or args.action not in ('eligible', 'publish', 'bootstrap', 'profiles') and args.profile is not None
@@ -185,7 +185,10 @@ def main(argv=None):
                         view, publish=publish, profile=selected, experiment=args.experiment or '1', symbols=args.symbol))
             else:
                 with command_signals(), run_lock(config.root):
-                    if args.action == 'advance':
+                    if args.action == 'evidence':
+                        from . import auto_evidence
+                        result = auto_evidence.run(config, args.symbol)
+                    elif args.action == 'advance':
                         from . import auto_advance
                         result = production(lambda: auto_advance.run(
                             config, args.units or 1, args.limit or 0, publish=args.apply))

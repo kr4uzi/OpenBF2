@@ -1,8 +1,8 @@
 """One bounded pass across independent compiler, type, worker and production gates."""
 import re
 
-from . import (auto, auto_bootstrap, auto_discover, auto_extend, auto_plan, auto_schedule, ownership_profile,
-               auto_owners, auto_promote, auto_publish, auto_repair, build, headers, source)
+from . import (auto, auto_bootstrap, auto_discover, auto_evidence, auto_extend, auto_plan, auto_schedule,
+               auto_owners, auto_promote, auto_publish, auto_repair, build, headers, ownership_profile, source)
 from .config import ReconError
 from .util import digest
 
@@ -134,6 +134,8 @@ def run(config, units, limit=0, *, publish=False):
             return dict(result, stopped='pause file')
         result['repair'] = auto_repair.run(config, 1)
         remaining = limit-result['dispatched']
+        if remaining and (evidence := auto_evidence.ensure(config)):
+            result['evidence'] = evidence
         options = dict(continuation=True, production=validated) if remaining else {}
         pool = result['pool'] = auto_discover.run(config, units, remaining, **options)
         if 'continuation' in pool:

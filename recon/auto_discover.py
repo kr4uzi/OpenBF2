@@ -9,8 +9,8 @@ import sqlite3
 import unicodedata
 
 from match import ELF, Unusable
-from . import (auto, auto_extend, auto_plan, auto_profiles, auto_schedule, auto_slots, build, calibration, comparison,
-               component_corpus, header_drafts, source, type_inventory)
+from . import (auto, auto_evidence, auto_extend, auto_plan, auto_profiles, auto_schedule, auto_slots, build,
+               calibration, comparison, component_corpus, header_drafts, source, type_inventory)
 from .config import ReconError
 from .output import status as log
 from .util import atomic_bytes, atomic_json, digest
@@ -158,9 +158,16 @@ def discover(config):
     inventory['summary'] = dict(candidates=len(drafts), functions=sum(
         u['bodies'] for u in inventory['units'].values()), skipped=len(inventory['skipped']))
     live = comparison.source_inputs(config.root)
-    inventory['order'] = sorted(drafts, key=lambda k: (
-        auto_schedule.dependency_cost(drafts[k][0]['units'][k], drafts[k][0]['files'], live),
-        inventory['units'][k]['source_bytes'], k))
+    evidence = auto_evidence.current(config, profile)
+
+    def priority(key):
+        candidate, _ = drafts[key]
+        cost = auto_schedule.dependency_cost(candidate['units'][key], candidate['files'], live)
+        hints = auto_evidence.draft_support(config, evidence, candidate)
+        return (cost, -auto_evidence.LEVELS.get(hints['correspondence'], 0), -hints['linked'],
+                inventory['units'][key]['source_bytes'], key)
+
+    inventory['order'] = sorted(drafts, key=priority)
     return inventory, drafts, image
 
 
@@ -288,7 +295,7 @@ def _queues(config, catalog, drafts, policy):
                     ranked.append((queue.priority(), key))
                 continue
         if policy:
-            ranked.append((auto_schedule.draft_priority(plan, key, policy.live), key))
+            ranked.append((auto_schedule.draft_priority(plan, key, policy), key))
         else:
             ranked.append(((2,), key))
     return [key for _, key in sorted(ranked, key=lambda pair: pair[0])], measured
@@ -314,7 +321,8 @@ def preview(config):
         if key not in measured:
             plan, _ = drafts[key]
             missing, _ = auto_schedule.dependency_cost(plan['units'][key], plan['files'], policy.live)
-            admissions.append(dict(unit=key, unresolved=missing, **catalog['units'][key]))
+            hints = auto_evidence.draft_support(config, policy.evidence, plan)
+            admissions.append(dict(unit=key, unresolved=missing, **hints, **catalog['units'][key]))
     return dict(ready=ready, deferred=deferred, measured_pending=len(ready)+len(deferred),
                 replay=[dict(queue=q.root.name, symbols=q.replay) for q in
                         sorted((q for q in queues if q.replay), key=auto_schedule.Queue.priority)],

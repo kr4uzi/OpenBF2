@@ -56,6 +56,14 @@ class Advance(unittest.TestCase):
         self.assertEqual(result['dispatched'], 3)
         self.assertEqual(result['continuation']['dispatched'], 2)
 
+    def test_optional_evidence_prepared_only_for_new_automatic_jobs(self):
+        with patch.object(advance.auto_evidence, 'ensure', return_value=dict(status='indexed')) as ensure:
+            advance.run(self.config, 1)
+            ensure.assert_not_called()
+            result = advance.run(self.config, 1, 1)
+            ensure.assert_called_once_with(self.config)
+            self.assertEqual(result['evidence']['status'], 'indexed')
+
     def test_worker_stop_does_not_fall_through_to_more_work(self):
         self.pool.return_value = dict(dispatched=0, stopped='budget')
         self.assertEqual(advance.run(self.config, 2, 1)['stopped'], 'budget')
