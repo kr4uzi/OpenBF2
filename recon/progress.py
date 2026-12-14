@@ -174,7 +174,7 @@ def replace(text, content):
     return text.split(START)[0]+START+'\n'+content.strip()+'\n'+END+text.split(END)[1]
 
 
-def run(config, args):
+def run(config, args, *, publish=None):
     from . import progress_inventory, progress_pages
 
     require(args.measure or not args.manifest, '--manifest requires --measure')
@@ -212,7 +212,9 @@ def run(config, args):
                 'linked dashboard output')
         if not path.exists() or path.read_bytes() != text.encode():
             changed.append(name)
-    if not args.check:
+    if not args.check and publish is not None:
+        publish({name: files[name].encode() for name in changed})
+    elif not args.check:
         for name in changed:
             atomic_bytes(config.root/name, files[name].encode())
     return dict(mode='check' if args.check else 'render', targets=len(inventory), measured=len(records),
