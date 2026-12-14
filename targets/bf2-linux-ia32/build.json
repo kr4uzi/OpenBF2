@@ -104,6 +104,19 @@
       "option_set": "streams",
       "runtime": "33:34",
       "source": "src/Game/GameLogic/ActionBuffer.cpp"
+    },
+    "33:85": {
+      "bodies": {
+        "33:25724": "slot_33_25724",
+        "33:30676": "slot_33_30676",
+        "33:40142": "slot_33_40142",
+        "33:51921": "slot_33_51921"
+      },
+      "kind": "source",
+      "name": "ClientInfo.cpp",
+      "option_set": "streams",
+      "runtime": "33:34",
+      "source": "src/Game/GameServer/ClientInfo.cpp"
     }
   },
   "version": 1
