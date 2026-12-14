@@ -1,0 +1,198 @@
+"""Choose work from frozen queues. Scheduling hints never change comparison evidence."""
+from contextlib import closing
+from dataclasses import dataclass
+
+from . import (auto, auto_headers, auto_plan, auto_published, auto_serialization, build,
+               comparison, disasm)
+from .config import ReconError
+from .util import digest
+
+
+INTERRUPTED = {'active', 'pending', 'pending_type', 'paused'}
+
+
+def dependency_cost(source, files, live):
+    """Estimate a draft's cost from distinct includes before compiler evidence exists."""
+    names = files.keys()-{source}
+    return sum(files[p] != live.get(p) for p in names), len(names)
+
+
+def call_cost(db, item):
+    """A local estimate of call complexity. Unknown listings are never treated as leaves."""
+    matches = []
+    for key, in db.execute('SELECT id FROM functions WHERE address=? AND coverage=1', (item['address'],)):
+        row = disasm.read_function(db, key)
+        if (item['symbol'] == f"{row['symbol_table']}:{row['symbol_index']}"
+                and item['unit'] == f"{row['unit_table']}:{row['unit_index']}"
+                and (item['size'], item['prototype']) == (row['size'], row['prototype'])
+                and not row['listing']['inside_instruction_jumps']):
+            listing = row['listing']
+            indirect = sum(ins['mnemonic'] in ('call', 'calll') and ins['operands'].startswith('*')
+                           for ins in listing['instructions'])
+            matches.append(len(set(listing['callees'])-{row['name']}) + indirect)
+    return matches[0] if len(matches) == 1 else None
+
+
+class Policy:
+    """One pass uses a fixed production tree. Re-evaluate the queue after every checkpoint."""
+    def __init__(self, config, profile, *, production=False):
+        self.config = config
+        self.profile = profile
+        self.covered = auto_published.covered(config, profile)
+        self.live = comparison.source_inputs(config.root)
+        self.calls = {}
+        self.scope = None
+        if production:
+            from . import auto_promote
+            self.scope = auto_promote._registered(config)
+            self.sources = {p: (config.root/p).read_bytes() for p in self.live}
+            mapping = build.description_path(config, auto_plan.PROGRAM)
+            self.mapped = build.validate_description(auto.read(mapping))['units'] if mapping.exists() else {}
+
+    def index(self, items):
+        missing = [i for i in items if i['symbol'] not in self.calls]
+        if missing:
+            db = disasm.open_index(self.config, auto_plan.PROGRAM, expected_sha=self.profile['program_sha256'])
+            if db is not None:
+                with closing(db):
+                    for item in missing:
+                        self.calls[item['symbol']] = call_cost(db, item)
+
+    def owner(self, root, plan, key, row):
+        source = plan['units'][key]
+        if self.scope is not None:
+            if key in plan.get('experiments', {}):
+                return {}, 'experimental compiler settings'
+            if self.scope.get(key) != source:
+                return {}, 'outside registered production paths'
+        deps = {v['path'].removeprefix('/checkout/'): v['sha256']
+                for v in row.get('dependencies', {}).values() if v != 'kit'}
+        if source not in deps:
+            return {}, 'missing compiler dependencies' if self.scope is not None else None
+        unresolved, total = dependency_cost(source, deps, self.live)
+        cost = dict(unresolved=unresolved, headers=total)
+        if self.scope is not None and key not in self.mapped:
+            # Use the same structural check as promotion. Compatibility still
+            # needs the independent production build and comparison.
+            files = {p: build.tree_path(root/'current', p).read_bytes() for p in deps}
+            try:
+                files = auto_headers.owner_inputs(source, files)
+                files, extra = auto_serialization.inputs(source, files, self.sources)
+                overlay = auto_headers.propose(self.sources, files, files.keys()-{source},
+                                               dedicated='-DDEDICATED=1' in self.profile['spec']['options'])
+            except ReconError as error:
+                return cost, 'header prerequisites: '+str(error)
+            cost = dict(unresolved=len(overlay['changes'])+len(overlay['conflicts']),
+                        headers=len(files)-1+len(extra))
+            if overlay['conflicts']:
+                return cost, 'header conflicts: '+', '.join(sorted(overlay['conflicts']))
+        return cost, None
+
+
+def rank(row):
+    missing, calls = row['unresolved'], row['calls']
+    return (missing is None, missing, row['headers'], calls is None, calls, row['size'], row['symbol'])
+
+
+def draft_priority(plan, key, live):
+    # Prefer measured functions at equal header cost. Discovery has already
+    # ordered the remaining ties by source size and file identity.
+    missing, headers = dependency_cost(plan['units'][key], plan['files'], live)
+    return 2, False, missing, headers, True, None, float('inf')
+
+
+@dataclass
+class Queue:
+    view: object
+    plan: dict
+    state: dict
+    policy: Policy
+    dispatched: int = 0
+
+    def __post_init__(self):
+        self.root = auto_plan.folder(self.view)
+        self.base = auto.read(self.root/'baseline.json')
+        if (self.plan['profile'] != self.policy.profile or self.base['plan'] != digest(self.plan)
+                or self.state['baseline'] != digest(self.base)):
+            raise ReconError('inconsistent scheduling inputs')
+        self.refresh()
+
+    def refresh(self):
+        state, plan = self.state, self.plan
+        self.rows = auto.latest(self.root, self.base, state)
+        batch = state.get('batch')
+        self.replay = batch['symbols'] if batch and batch['phase'] not in state.get('checked', []) else []
+        self.interrupted = bool(INTERRUPTED.intersection(state))
+        pending = [i for i in plan['pilot']+plan['remainder'] if i['symbol'] not in state['finished']
+                   and self.rows[i['symbol']]['state'] == 'different']
+        active = {state[k].get('symbol') for k in ('active', 'paused', 'pending') if k in state}
+        self.deferred, self.ready = {}, []
+        owners = {}
+        for item in pending:
+            key, sid = item['unit'], item['symbol']
+            if sid not in active and self.policy.covered.get(sid) == key:
+                self.deferred[sid] = 'verified in production'
+                continue
+            if key not in owners:
+                owners[key] = self.policy.owner(self.root, plan, key, self.rows[sid])
+            cost, reason = owners[key]
+            if reason and sid not in active:
+                self.deferred[sid] = reason
+                continue
+            self.ready.append(dict(item, source=plan['units'][key], unresolved=cost.get('unresolved'),
+                                   headers=cost.get('headers')))
+        self.policy.index(self.ready)
+        for item in self.ready:
+            item['calls'] = self.policy.calls.get(item['symbol'])
+        self.ready.sort(key=rank)
+
+    def priority(self):
+        if self.interrupted:
+            return (0,)
+        if self.replay:
+            return (1,)
+        return (2, *rank(self.ready[0]))
+
+    def eligible(self):
+        return self.interrupted or bool(self.replay or self.ready)
+
+
+def dispatch(queues, image, limit, *, resume_only=False):
+    """Select a single batch at a time under one shared job bound."""
+    from . import auto_extend
+    count = 0
+    while limit is None or count < limit:
+        available = [q for q in queues if q.eligible()]
+        if not available:
+            break
+        queue = min(available, key=Queue.priority)
+        if auto.paused(queue.view):
+            return count, 'pause file'
+        # Load and recover only the chosen queue, keeping saved batches intact.
+        rows, queue.state = auto.initialize(queue.view, queue.plan)
+        queue.refresh()
+        if queue.interrupted and not queue.replay:
+            raise ReconError('interrupted job without a saved batch')
+        if resume_only and not queue.replay:
+            return count, None
+        if not queue.eligible():
+            continue
+        size = len(queue.ready) if limit is None else limit-count
+        if not queue.replay:
+            others = [q for q in available if q is not queue and q.ready]
+            if others:
+                threshold = min(rank(q.ready[0]) for q in others)
+                size = min(size, sum(rank(i) < threshold for i in queue.ready))
+        groups = auto_extend.batches(queue.root, queue.plan, queue.base, queue.state,
+                                     size=max(1, min(3, size)), ready=queue.ready)
+        group = next(groups)
+        before = len(queue.state['finished'])
+        result = auto.process(queue.view, queue.plan, image, rows, queue.state, [group],
+                              None if limit is None else limit-count, deferred=queue.deferred)
+        completed = len(queue.state['finished'])-before
+        queue.dispatched += completed
+        count += completed
+        if 'stopped' in result or resume_only:
+            return count, result.get('stopped')
+        queue.refresh()
+    return count, None

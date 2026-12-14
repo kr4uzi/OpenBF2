@@ -1,7 +1,7 @@
 """One bounded pass across independent compiler, type, worker and production gates."""
 import re
 
-from . import (auto, auto_bootstrap, auto_discover, auto_extend, auto_plan, ownership_profile,
+from . import (auto, auto_bootstrap, auto_discover, auto_extend, auto_plan, auto_schedule, ownership_profile,
                auto_owners, auto_promote, auto_publish, auto_repair, build, headers, source)
 from .config import ReconError
 from .util import digest
@@ -118,11 +118,13 @@ def run(config, units, limit=0, *, publish=False):
         view = auto_extend.extended(config)
         path = auto_plan.folder(view)/'run.json'
         state = auto.read(path) if path.exists() else {}
-        interrupted = bool({'paused', 'active', 'pending'} & state.keys())
+        interrupted = bool(auto_schedule.INTERRUPTED.intersection(state))
+        validated = study['status'] == 'validated'
         if interrupted and not limit:
             return dict(result, stopped='resume interrupted work with a function limit')
         if interrupted:
-            result['continuation'] = auto_extend.run(config, limit=limit, refill=False)
+            result['continuation'] = auto_extend.run(
+                config, limit=limit, refill=False, resume_only=True, production=validated)
             result['dispatched'] = result['continuation']['dispatched']
             if 'stopped' in result['continuation']:
                 return dict(result, stopped=result['continuation']['stopped'])
@@ -131,18 +133,18 @@ def run(config, units, limit=0, *, publish=False):
         if _paused(config):
             return dict(result, stopped='pause file')
         result['repair'] = auto_repair.run(config, 1)
-        pool = result['pool'] = auto_discover.run(config, units, limit-result['dispatched'])
+        remaining = limit-result['dispatched']
+        options = dict(continuation=True, production=validated) if remaining else {}
+        pool = result['pool'] = auto_discover.run(config, units, remaining, **options)
+        if 'continuation' in pool:
+            report = result['continuation'] = pool.pop('continuation')
+            report['dispatched'] += result['dispatched']
+            result['dispatched'] = report['dispatched']
+        elif not interrupted:
+            result['continuation'] = auto.status(view)
         result['dispatched'] += pool['dispatched']
         if 'stopped' in pool:
             return dict(result, stopped=pool['stopped'])
-        if result['dispatched'] < limit and not interrupted:
-            more = auto_extend.run(config, limit=limit-result['dispatched'], refill=False)
-            result['continuation'] = more
-            result['dispatched'] += more['dispatched']
-            if 'stopped' in more:
-                return dict(result, stopped=more['stopped'])
-        elif not interrupted:
-            result['continuation'] = auto.status(view)
     if _paused(config):
         return dict(result, stopped='pause file')
     outcome = result['production'] = production(config, study, publish, resume, units=units)

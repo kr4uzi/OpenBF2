@@ -305,13 +305,13 @@ def paused(config):
     return any((folder/'pause').exists() for folder in folders)
 
 
-def process(config, plan, image, baseline, state, groups, limit):
+def process(config, plan, image, baseline, state, groups, limit, *, deferred=()):
     root = auto_plan.folder(config)
     count = 0
     for phase, group in groups:
         for item in group:
             sid = item['symbol']
-            if sid in state['finished'] or baseline[sid]['state'] != 'different':
+            if sid in deferred or sid in state['finished'] or baseline[sid]['state'] != 'different':
                 continue
             if paused(config):
                 return dict(status(config), stopped='pause file')

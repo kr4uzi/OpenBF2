@@ -1,0 +1,181 @@
+"""The scheduler only chooses work. Existing checkpoints still judge the original population."""
+from hashlib import sha256
+from pathlib import Path
+import tempfile
+from types import SimpleNamespace
+import unittest
+from unittest.mock import patch
+
+from recon import auto, auto_discover, auto_extend, auto_plan, auto_promote, auto_schedule as schedule
+from recon.config import ReconError
+from recon.util import atomic_bytes, atomic_json, digest
+
+
+class Schedule(unittest.TestCase):
+    def setUp(self):
+        self.root = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
+        self.config = SimpleNamespace(root=self.root, original=lambda _: self.root/'program')
+        self.profile = dict(status='candidate', program_sha256='a'*64, spec=dict(options=[]))
+        self.policy = schedule.Policy(self.config, self.profile)
+        self.enterContext(patch.object(auto_extend, 'log'))
+        self.enterContext(patch.object(auto, 'log'))
+        self.build = self.enterContext(patch.object(auto_plan, 'measure', side_effect=self.measure))
+        self.calls = []
+        self.job = self.enterContext(patch.object(auto, 'dispatch', side_effect=self.worker))
+
+    def measure(self, config, plan, image, tree, selected, **kwargs):
+        rows = auto.read(auto_plan.folder(config)/'baseline.json')['results']
+        return {i['symbol']: rows[i['symbol']] for i in selected}
+
+    def worker(self, config, plan, state, item, before):
+        self.calls.append(item['symbol'])
+        return dict(status='different', runs=[])
+
+    def queue(self, groups, *, pool=False, batch=None, **state):
+        view = (auto_discover.owner_view(self.config, groups[0][0]) if pool
+                else auto_extend.extended(self.config))
+        root = auto_plan.folder(view)
+        items, rows, files, units = [], {}, {}, {}
+        for key, headers, symbols in groups:
+            source = units[key] = 'src/F'+key.split(':')[1]+'.cpp'
+            inputs = {source: b'int f();', **headers}
+            files.update(inputs)
+            deps = {'/checkout/'+p: dict(path='/checkout/'+p, sha256=sha256(v).hexdigest())
+                    for p, v in inputs.items()}
+            deps['/usr/include/system.h'] = 'kit'
+            if headers:
+                deps['alias'] = deps['/checkout/'+next(iter(headers))]
+            for sid, size in symbols:
+                items.append(dict(unit=key, symbol=sid, size=size, address=len(items)+1, prototype='f()'))
+                rows[sid] = dict(state='different', facts=[], dependencies=deps,
+                                 source_sha256=deps['/checkout/'+source]['sha256'])
+        for name, data in files.items():
+            atomic_bytes(root/'baseline'/name, data)
+        plan = dict(profile=self.profile, description={}, units=units, parent='test', seeds={}, pilot=[],
+                    remainder=items, files={p: sha256(v).hexdigest() for p, v in files.items()})
+        atomic_json(root/'plan.json', plan)
+        atomic_json(root/'baseline.json', dict(plan=digest(plan), results=rows))
+        _, saved = auto.initialize(view, plan)
+        saved.update(checked=['baseline'], **state)
+        if batch:
+            saved['batch'] = dict(phase='batch-2', symbols=batch)
+        atomic_json(root/'run.json', saved)
+        return schedule.Queue(view, plan, saved, self.policy)
+
+    def test_cross_queue_cost_and_limit_preserve_unstarted_work(self):
+        a = self.queue([('3:1', {}, [('3:11', 80)]),
+                        ('3:2', {'src/A.h': b'a', 'src/B.h': b'b'}, [('3:12', 10)])])
+        b = self.queue([('3:3', {'src/C.h': b'c'}, [('3:13', 20)])], pool=True)
+        self.assertEqual(schedule.dispatch([b, a], None, 2), (2, None))
+        self.assertEqual(self.calls, ['3:11', '3:13'])
+        self.assertEqual(a.state['batch']['symbols'], ['3:11'])
+        self.assertEqual(a.state['checked'], ['baseline', 'batch-2'])
+        self.assertEqual([r['symbol'] for r in a.ready], ['3:12'])
+        self.assertEqual((a.dispatched, b.dispatched), (1, 1))
+        self.assertEqual(schedule.dispatch([b, a], None, 1), (1, None))
+        self.assertEqual(self.calls[-1], '3:12')
+
+    def test_measured_queues_share_budget_in_production_order(self):
+        a = self.queue([('3:1', {}, [('3:11', 80)]),
+                        ('3:2', {'src/A.h': b'struct A {};', 'src/B.h': b'struct B {};'}, [('3:12', 1)])])
+        b = self.queue([('3:3', {'src/C.h': b'struct C {};'}, [('3:13', 20)])], pool=True)
+        catalog = dict(revision='pinned', parent='test', order=['3:3'], units={'3:3': dict(path='F3.cpp')}, summary={})
+        drafts = {'3:3': (b.plan, {})}
+        atomic_json(auto_discover.pool(self.config)/'catalog.json', catalog)
+        scope = a.plan['units'] | b.plan['units']
+        with patch.object(auto_discover, 'discover', return_value=(catalog, drafts, None)), \
+                patch.object(auto_promote, '_registered', return_value=scope), patch.object(auto_discover, 'log'):
+            preview = auto_discover.preview(self.config)
+            self.assertEqual([i['symbol'] for i in preview['ready']], ['3:11', '3:13', '3:12'])
+            self.assertEqual(auto.read(a.root/'run.json'), a.state)
+            self.assertEqual(auto.read(b.root/'run.json'), b.state)
+            self.job.assert_not_called()
+            self.build.assert_not_called()
+            result = auto_discover.run(self.config, 1, 2, continuation=True, production=True)
+            self.assertEqual(self.calls, ['3:11', '3:13'])
+            self.assertEqual((result['dispatched'], result['continuation']['dispatched']), (1, 1))
+
+    def test_header_reuse_outranks_size_and_call_cost_breaks_ties(self):
+        self.policy.live = {'src/A.h': sha256(b'a').hexdigest(), 'src/B.h': sha256(b'b').hexdigest()}
+        self.policy.calls = {'3:10': 0, '3:12': 3, '3:13': 0}
+        q = self.queue([('3:1', {'src/A.h': b'changed'}, [('3:10', 10)]),
+                        ('3:2', {'src/A.h': b'a', 'src/B.h': b'b'}, [('3:11', 1), ('3:12', 15), ('3:13', 60)])])
+        self.assertEqual([(i['symbol'], i['unresolved'], i['headers']) for i in q.ready],
+                         [('3:13', 0, 2), ('3:12', 0, 2), ('3:11', 0, 2), ('3:10', 1, 1)])
+
+    def test_saved_batch_replays_skipped_symbols_and_reconsiders_stale_evidence(self):
+        self.policy.covered = {'3:11': '3:1', '3:13': '3:1', '3:12': '3:9'}
+        batch = ['3:13', '3:12', '3:11']
+        q = self.queue([('3:1', {}, [(s, 11) for s in batch])], batch=batch)
+        self.assertEqual(schedule.dispatch([q], None, 3), (1, None))
+        self.assertEqual(self.calls, ['3:12'])
+        self.assertEqual(q.state['batch']['symbols'], batch)
+        self.assertEqual(set(q.state['finished']), {'3:12'})
+        self.assertEqual(len(self.build.call_args.args[4]), 3)
+        self.assertEqual(auto.status(q.view)['remainder']['pending'], 2)
+        self.assertFalse(q.eligible())
+        self.policy.covered.clear()
+        q.refresh()
+        self.assertEqual(schedule.dispatch([q], None, 1), (1, None))
+        self.assertEqual(self.calls, ['3:12', '3:11'])
+
+    def test_all_deferred_replayed_once_and_no_admission_starvation(self):
+        self.policy.covered = {'3:11': '3:1'}
+        q = self.queue([('3:1', {}, [('3:11', 12)])], pool=True, batch=['3:11'])
+        self.assertEqual(schedule.dispatch([q], None, 1), (0, None))
+        self.assertEqual(q.state['checked'], ['baseline', 'batch-2'])
+        self.assertEqual(q.state['finished'], {})
+        self.job.assert_not_called()
+        self.build.assert_called_once()
+        draft = dict(units={'3:2': 'src/New.cpp'}, files={'src/New.cpp': 'sha'})
+        order, _ = auto_discover._queues(self.config, dict(order=['3:1', '3:2']),
+                                         {'3:1': (q.plan, {}), '3:2': (draft, {})}, self.policy)
+        self.assertEqual(order, ['3:2'])
+
+    def test_interrupted_work_precedes_new_work_and_budget_stops_both(self):
+        self.policy.covered = {'3:11': '3:1'}
+        a = self.queue([('3:1', {'src/A.h': b'a'}, [('3:11', 24)])], pool=True,
+                       batch=['3:11'], active=dict(symbol='3:11'))
+        b = self.queue([('3:2', {}, [('3:12', 1)])])
+        self.job.side_effect = None
+        self.job.return_value = dict(status='budget', symbol='3:11', reason='budget', runs=[])
+        self.assertEqual(schedule.dispatch([b, a], None, 2), (0, 'budget'))
+        self.assertEqual(self.job.call_args.args[3]['symbol'], '3:11')
+        self.job.assert_called_once()
+        self.assertNotIn('batch', b.state)
+        self.assertIn('paused', auto.read(a.root/'run.json'))
+
+    def test_automatic_header_conflict_reconsidered_after_inputs_change(self):
+        atomic_bytes(self.root/'src/A.h', b'struct Different {};')
+        with patch.object(auto_promote, '_registered', return_value={'3:1': 'src/F1.cpp'}):
+            self.policy = schedule.Policy(self.config, self.profile, production=True)
+            q = self.queue([('3:1', {'src/A.h': b'struct A {};'}, [('3:11', 2)]),
+                            ('3:2', {}, [('3:12', 4)])])
+            self.assertIn('header conflicts', q.deferred['3:11'])
+            self.assertIn('outside registered', q.deferred['3:12'])
+            self.assertEqual(schedule.dispatch([q], None, 1), (0, None))
+            atomic_bytes(self.root/'src/A.h', b'struct A {};')
+            fresh = schedule.Queue(q.view, q.plan, q.state, schedule.Policy(self.config, self.profile, production=True))
+            self.assertEqual(fresh.ready[0]['unresolved'], 0)
+            self.assertEqual(schedule.dispatch([fresh], None, 1), (1, None))
+            self.assertEqual(self.calls, ['3:11'])
+
+    def test_pause_and_stale_baseline_prevent_dispatch(self):
+        q = self.queue([('3:1', {}, [('3:11', 10)])])
+        (q.root/'pause').touch()
+        self.assertEqual(schedule.dispatch([q], None, 1), (0, 'pause file'))
+        with self.assertRaisesRegex(ReconError, 'scheduling inputs'):
+            schedule.Queue(q.view, q.plan, dict(q.state, baseline='bad'), self.policy)
+        self.job.assert_not_called()
+
+    def test_distinct_named_callees_and_indirect_sites_require_a_unique_listing(self):
+        db = SimpleNamespace(execute=lambda *args: [('id',)])
+        item = dict(symbol='3:9', unit='3:1', address=123, size=10, prototype='f()')
+        row = dict(symbol_table=3, symbol_index=9, unit_table=3, unit_index=1, name='f',
+                   size=10, prototype='f()', listing=dict(inside_instruction_jumps=[], callees=['f', 'a', 'a'],
+                   instructions=[dict(mnemonic='call', operands='*%eax')]))
+        with patch.object(schedule.disasm, 'read_function', return_value=row):
+            self.assertEqual(schedule.call_cost(db, item), 2)
+            self.assertIsNone(schedule.call_cost(db, dict(item, size=11)))
+            db.execute = lambda *args: [('one',), ('two',)]
+            self.assertIsNone(schedule.call_cost(db, item))

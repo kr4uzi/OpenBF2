@@ -24,6 +24,7 @@ the current limits of the compiler evidence.
 | `python3 -m recon auto continue --limit 6` | Continue from a completed queue. Dispatch up to six outstanding functions, including local candidate replays. |
 | `python3 -m recon auto recheck` | Prepare or recheck all continuation owners without model calls. |
 | `python3 -m recon auto status` | Read coverage, pending differences, tier use and costs. The isolated totals include the continuation and all measured additional files. |
+| `python3 -m recon auto schedule` | Preview pending worker priorities, saved batches, deferrals and new file admissions for production. No builds or worker requests. |
 | `python3 -m recon auto discover` | Refresh the private list of eligible owners and reasons for exclusion without compiling or calling workers. |
 | `python3 -m recon auto expand --units 2 --limit 1` | Examine up to two owners and dispatch at most one function. Omit the function limit to measure new files without workers. |
 | `python3 -m recon auto recheck --unit 33:85` | Replay the enrolled file and its dependencies without workers. |
@@ -114,15 +115,14 @@ body needs its old comparison, identity and hash. The engine measures it
 again against the new tree before dispatch. A match can finish locally.
 All declarations are partial hints from actual header dependencies.
 
-The coordinator persists up to three eligible differences at a time,
-alternating old and new owners. It replays their translation units before
-selecting more. It stops at the requested limit, a pause, a budget stop
-or exhaustion of the frozen inputs. A bounded continuation can spend its
+The coordinator persists up to three eligible differences at a time.
+It replays their translation units before selecting more. It stops at the
+requested limit, a pause, a budget stop or exhaustion of the frozen inputs. A bounded continuation can spend its
 remaining dispatches on additional eligible files. Without a limit, each
 eligible difference in the frozen continuation can consume one bounded
-routing sequence. Repeating the
-command resumes a partial batch and skips completed jobs. The continuation
-does not train a new compiler profile or authorize production publication.
+routing sequence. Repeating the command resumes a partial batch
+and skips completed jobs. The continuation does not train a new compiler
+profile or authorize production publication.
 
 The large and design tiers can use local decompiler observations. Set
 `rea.command` to the local executable argument list in `recon.local.toml`
@@ -147,8 +147,8 @@ Once the original pilot and reserved group are complete, `auto advance`
 checks the [registered compiler study](dice.md#component-lifetime-validation),
 tries a retained type request and measures one more source file by default.
 It makes no model calls without an explicit positive `--limit`. With a limit,
-it resumes interrupted work, tries measured differences in the additional
-files and spends any remaining dispatches on the continuation. A dispatch
+it resumes interrupted work and shares the dispatch budget between the
+continuation and the selected additional files. A dispatch
 can include several worker attempts. Each completed batch with a parked
 function can trigger one more local declaration trial. Repeating the command
 continues from disk. No background service starts.
@@ -168,6 +168,36 @@ bodies. The measured examples cover StatsMonitor, ClientInfo and
 SimpleSoundTemplate. Seven of their ten bodies match on the first build.
 A worker also matches `ClientInfo::getNetBuffer`. The four matches in
 SimpleSoundTemplate cover 34 bytes in total. These are isolated measurements.
+
+### Choosing work
+
+`auto schedule` shows the measured differences in `ready` and `deferred`.
+Saved batches in `replay` keep their original order and checkpoint coverage.
+An interrupted job resumes first. Newly eligible work is ranked again after
+each checkpoint. `admissions` lists new files in the order proposed for
+measurement. The scheduler estimates their cost from the reference include
+closure and current production file hashes.
+
+For measured work the compiler supplies the actual dependencies. Count each
+project header once, excluding the source itself and kit files. Prefer fewer
+headers that need adding or changing, then fewer headers overall. Break ties
+by the number of distinct named callees plus indirect call sites, then by
+function size and symbol identity. A missing or ambiguous listing has unknown
+cost. Calls help order work without requiring every callee to be reconstructed.
+
+With a validated study, `auto advance` checks registered paths, compiler
+overrides and header compatibility before requesting new worker jobs.
+Compatible production headers can satisfy dependencies. Files with conflicting
+headers or unsupported settings remain available for isolated measurements.
+Explicit `continue` and `expand` runs can work on isolated differences
+outside production scope. They use byte equality to estimate header reuse.
+
+All three commands skip a pending job when a current applied production
+receipt verifies its owner, binding and function. This requires the original,
+judge, settings, mapping, source inputs, dependencies and joint object
+evidence to agree. A skipped job stays pending in isolated totals and uses
+no worker budget. The next pass checks the evidence and prerequisites again.
+No scheduling decision supplies a match fact.
 
 ### Declaration changes
 
@@ -280,8 +310,11 @@ Each trial lists newly matched symbols and their byte sizes in
 between trials and give no production credit on their own.
 With `--apply`, automatic selection records blocked trials under `state/owners/blocked/`.
 An improved, regression-free source can be retained privately under
-`state/owners/trials/`. Unchanged blocked candidates yield to other files.
-Use an explicit `--unit` to retry. A partial batch reports the outcome
+`state/owners/trials/`. Automatic promotion prefers fewer missing or
+byte-different project headers, then the adjusted exact fraction. Unchanged
+blocked candidates yield to other files. A changed mapping for a provider
+named by a foreign literal can trigger a fresh trial. Use an explicit
+`--unit` to retry. A partial batch reports the outcome
 of every selected file. Only complete owners enter the production tree.
 The header receipt records the preimages and new hashes. The mapping
 is written last. An interrupted publication must replay the same evidence

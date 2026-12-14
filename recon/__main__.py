@@ -91,7 +91,7 @@ def parser():
             sub.add_argument('--update', action='store_true', help='replace the checked inventory reference')
     auto = commands.add_parser('auto', help='prepare, run or inspect the isolated function queue')
     auto.add_argument('action', choices=['prepare', 'run', 'status', 'verify', 'continue', 'recheck',
-                                         'discover', 'expand', 'repair', 'profiles', 'eligible', 'publish',
+                                         'discover', 'schedule', 'expand', 'repair', 'profiles', 'eligible', 'publish',
                                          'bootstrap', 'advance', 'promote'])
     auto.add_argument('--pilot', action='store_true', help='stop after the frozen pilot')
     auto.add_argument('--limit', type=int, help='function, repair or compiler experiment bound')
@@ -174,9 +174,10 @@ def main(argv=None):
                     result['pool'] = pool
                 if 'continuation' in result:
                     result['isolated_totals'] = auto_discover.totals(result['continuation'], pool)
-            elif args.action == 'discover':
+            elif args.action in ('discover', 'schedule'):
                 with command_signals(), run_lock(config.root):
-                    result = auto_discover.refresh(config)[0]
+                    result = (auto_discover.preview(config) if args.action == 'schedule'
+                              else auto_discover.refresh(config)[0])
             elif args.action in ('publish', 'eligible'):
                 publish = args.action == 'publish'
                 with command_signals(), run_lock(config.root, required=publish):

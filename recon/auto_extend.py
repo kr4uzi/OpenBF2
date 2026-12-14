@@ -5,7 +5,7 @@ from hashlib import sha256
 from pathlib import Path
 
 from match import ELF
-from . import (auto, auto_geometry, auto_math, auto_plan, auto_slots, build,
+from . import (auto, auto_geometry, auto_math, auto_plan, auto_schedule, auto_slots, build,
                calibration, comparison, profiles, stream_tree)
 from .config import ReconError
 from .output import status as log
@@ -200,7 +200,7 @@ def order(plan, rows):
             yield old[i]
 
 
-def batches(root, plan, initial, state, size=3):
+def batches(root, plan, initial, state, size=3, *, ready=None):
     """Persist each refill before dispatch. A restart resumes the same partial batch."""
     by_id = {i['symbol']: i for i in plan['pilot']+plan['remainder']}
     while True:
@@ -208,8 +208,8 @@ def batches(root, plan, initial, state, size=3):
         phase = 'batch-'+str(number)
         batch = state.get('batch')
         if not batch or batch['phase'] in state.get('checked', []):
-            current = auto.latest(root, initial, state)
-            todo = [i['symbol'] for i in order(plan, current) if i['symbol'] not in state['finished']]
+            ranked = order(plan, auto.latest(root, initial, state)) if ready is None else ready
+            todo = [i['symbol'] for i in ranked if i['symbol'] not in state['finished']]
             if not todo:
                 return
             # Confirm the repaired type with its retained body before trying
@@ -225,18 +225,19 @@ def batches(root, plan, initial, state, size=3):
             raise ReconError('cannot refill before a batch has been replayed')
 
 
-def run(config, *, limit=None, verify=False, refill=True):
+def run(config, *, limit=None, verify=False, refill=True, resume_only=False, production=False):
     view, plan, image = prepare(config)
-    root = auto_plan.folder(view)
     current, state = auto.initialize(view, plan)
     if verify:
         auto.checkpoint(view, plan, image, state, current)
         return auto.status(view)
-    groups = batches(root, plan, auto.read(root/'baseline.json'), state)
-    before = len(state['finished'])
-    result = auto.process(view, plan, image, current, state, groups, limit)
-    result['dispatched'] = len(state['finished'])-before
-    if refill and limit and 'stopped' not in result and not any(result[k]['pending'] for k in ('pilot', 'remainder')):
+    policy = auto_schedule.Policy(config, plan['profile'], production=production)
+    queue = auto_schedule.Queue(view, plan, state, policy)
+    count, stopped = auto_schedule.dispatch([queue], image, limit, resume_only=resume_only)
+    result = dict(auto.status(view), dispatched=count, deferred=queue.deferred)
+    if stopped:
+        return dict(result, stopped=stopped)
+    if refill and limit and not queue.eligible():
         remaining = limit-result['dispatched']
         if remaining > 0:
             from . import auto_discover

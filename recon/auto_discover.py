@@ -9,7 +9,7 @@ import sqlite3
 import unicodedata
 
 from match import ELF, Unusable
-from . import (auto, auto_extend, auto_plan, auto_profiles, auto_slots, build, calibration, comparison,
+from . import (auto, auto_extend, auto_plan, auto_profiles, auto_schedule, auto_slots, build, calibration, comparison,
                component_corpus, header_drafts, source, type_inventory)
 from .config import ReconError
 from .output import status as log
@@ -157,8 +157,10 @@ def discover(config):
         drafts[key] = draft, values
     inventory['summary'] = dict(candidates=len(drafts), functions=sum(
         u['bodies'] for u in inventory['units'].values()), skipped=len(inventory['skipped']))
+    live = comparison.source_inputs(config.root)
     inventory['order'] = sorted(drafts, key=lambda k: (
-        len(drafts[k][1]), inventory['units'][k]['source_bytes'], k))
+        auto_schedule.dependency_cost(drafts[k][0]['units'][k], drafts[k][0]['files'], live),
+        inventory['units'][k]['source_bytes'], k))
     return inventory, drafts, image
 
 
@@ -267,47 +269,103 @@ def refresh(config):
     return catalog, drafts, image
 
 
-def run(config, units, limit=0):
+def _queues(config, catalog, drafts, policy):
+    """Rank untouched drafts and measured owners, preserving recovery before new work."""
+    ranked, measured = [], {}
+    for key in catalog['order']:
+        view = owner_view(config, key)
+        root = auto_plan.folder(view)
+        if (root/'blocked.json').exists():
+            continue
+        plan, _ = drafts[key]
+        if (root/'run.json').exists():
+            state = auto.read(root/'run.json')
+            if state.get('checked') or auto_schedule.INTERRUPTED.intersection(state):
+                if not policy:
+                    continue
+                queue = measured[key] = auto_schedule.Queue(view, plan, state, policy)
+                if queue.eligible():
+                    ranked.append((queue.priority(), key))
+                continue
+        if policy:
+            ranked.append((auto_schedule.draft_priority(plan, key, policy.live), key))
+        else:
+            ranked.append(((2,), key))
+    return [key for _, key in sorted(ranked, key=lambda pair: pair[0])], measured
+
+
+def _continuation(config, policy):
+    view = auto_extend.extended(config)
+    root = auto_plan.folder(view)
+    return auto_schedule.Queue(view, auto.read(root/'plan.json'), auto.read(root/'run.json'), policy)
+
+
+def preview(config):
+    """Inspect production-oriented worker priorities without changing any queue."""
+    catalog, drafts, _ = discover(config)
+    profile = auto.read(auto_plan.folder(auto_extend.extended(config))/'plan.json')['profile']
+    policy = auto_schedule.Policy(config, profile, production=True)
+    order, measured = _queues(config, catalog, drafts, policy)
+    queues = [_continuation(config, policy), *measured.values()]
+    deferred = {sid: why for q in queues for sid, why in q.deferred.items()}
+    ready = sorted((i for q in queues for i in q.ready), key=auto_schedule.rank)
+    admissions = []
+    for key in order:
+        if key not in measured:
+            plan, _ = drafts[key]
+            missing, _ = auto_schedule.dependency_cost(plan['units'][key], plan['files'], policy.live)
+            admissions.append(dict(unit=key, unresolved=missing, **catalog['units'][key]))
+    return dict(ready=ready, deferred=deferred, measured_pending=len(ready)+len(deferred),
+                replay=[dict(queue=q.root.name, symbols=q.replay) for q in
+                        sorted((q for q in queues if q.replay), key=auto_schedule.Queue.priority)],
+                admissions=admissions)
+
+
+def run(config, units, limit=0, *, continuation=False, production=False):
     """Bound owner admissions independently from the number of model-capable jobs."""
     if type(units) is not int or units < 1 or type(limit) is not int or limit < 0:
         raise ReconError('expected a positive source limit and a nonnegative job limit')
     catalog, drafts, image = refresh(config)
+    policy = None
+    if limit and (continuation or drafts):
+        if continuation:
+            profile = auto.read(auto_plan.folder(auto_extend.extended(config))/'plan.json')['profile']
+        else:
+            profile = next(iter(drafts.values()))[0]['profile']
+        policy = auto_schedule.Policy(config, profile, production=production)
+    order, measured = _queues(config, catalog, drafts, policy)
+    queues = [_continuation(config, policy)] if continuation and policy else []
     admitted, dispatched, stopped = [], 0, None
-    for key in catalog['order']:
+    for key in order[:units]:
         view = owner_view(config, key)
         root = auto_plan.folder(view)
         if auto.paused(view):
             stopped = 'pause file'
             break
-        if (root/'blocked.json').exists():
-            continue
-        enrolled = (root/'baseline.json').exists()
-        if enrolled and (root/'run.json').exists():
-            summary = auto.status(view)
-            batch = summary.get('refilled')
-            replay = batch and batch['phase'] not in summary['checked']
-            if summary['checked'] and (not limit or not (replay or summary['remainder']['pending'])):
-                continue
         plan, files = drafts[key]
         admitted.append(key)
         log('Checking owner', key, plan['units'][key], flush=True)
         outcome = prepare(view, plan, files, image)
-        if outcome.get('status') != 'blocked':
-            rows, state = auto.initialize(view, plan)
-            if not state.get('checked'):
-                if not state.get('snapshot'):
-                    rows = auto.checkpoint(view, plan, image, state, rows)
-                state['checked'] = ['baseline']
-                atomic_json(root/'run.json', state)
-            if limit:
-                before = len(state['finished'])
-                groups = auto_extend.batches(root, plan, auto.read(root/'baseline.json'), state)
-                summary = auto.process(view, plan, image, rows, state, groups, limit-dispatched)
-                dispatched += len(state['finished'])-before
-                stopped = summary.get('stopped')
-        if len(admitted) == units or stopped or limit and dispatched == limit:
-            break
-    result = dict(status(config), selected=admitted, dispatched=dispatched)
+        if outcome.get('status') == 'blocked':
+            continue
+        rows, state = auto.initialize(view, plan)
+        if not state.get('checked'):
+            if not state.get('snapshot'):
+                auto.checkpoint(view, plan, image, state, rows)
+            state['checked'] = ['baseline']
+            atomic_json(root/'run.json', state)
+        if policy:
+            queue = auto_schedule.Queue(view, plan, state, policy)
+            queues.append(queue)
+            measured[key] = queue
+    if queues and not stopped:
+        dispatched, stopped = auto_schedule.dispatch(queues, image, limit)
+    result = dict(status(config), selected=admitted, dispatched=dispatched,
+                  deferred={sid: why for q in measured.values() for sid, why in q.deferred.items()})
+    if continuation and policy:
+        result['dispatched'] -= queues[0].dispatched
+        result['continuation'] = dict(auto.status(queues[0].view), deferred=queues[0].deferred,
+                                      dispatched=queues[0].dispatched)
     if stopped:
         result['stopped'] = stopped
     return result

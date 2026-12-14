@@ -38,14 +38,23 @@ class Advance(unittest.TestCase):
         self.bootstrap.assert_not_called()
 
     def test_one_job_budget_between_queues(self):
-        self.pool.return_value = dict(dispatched=2)
+        self.pool.return_value = dict(dispatched=2, continuation=dict(dispatched=1))
         result = advance.run(self.config, 3, 3)
         self.assertEqual(result['dispatched'], 3)
-        self.more.assert_called_once_with(self.config, limit=1, refill=False)
-        self.more.reset_mock()
-        result = advance.run(self.config, 1, 2)
-        self.assertEqual(result['dispatched'], 2)
+        self.pool.assert_called_once_with(self.config, 3, 3, continuation=True, production=False)
+        self.assertEqual(result['continuation']['dispatched'], 1)
+        self.assertEqual(result['pool']['dispatched'], 2)
         self.more.assert_not_called()
+
+    def test_shared_limit_after_recovery_and_validated_study(self):
+        atomic_json(self.folder/'run.json', dict(snapshot='checked', active={}))
+        self.study.return_value = dict(status='validated', winner='2')
+        self.pool.return_value = dict(dispatched=1, continuation=dict(dispatched=1))
+        result = advance.run(self.config, 2, 3)
+        self.more.assert_called_once_with(self.config, limit=3, refill=False, resume_only=True, production=True)
+        self.pool.assert_called_once_with(self.config, 2, 2, continuation=True, production=True)
+        self.assertEqual(result['dispatched'], 3)
+        self.assertEqual(result['continuation']['dispatched'], 2)
 
     def test_worker_stop_does_not_fall_through_to_more_work(self):
         self.pool.return_value = dict(dispatched=0, stopped='budget')
@@ -60,7 +69,7 @@ class Advance(unittest.TestCase):
         self.pool.assert_not_called()
         self.more.return_value = dict(dispatched=1, stopped='budget')
         self.assertEqual(advance.run(self.config, 1, 2)['stopped'], 'budget')
-        self.more.assert_called_once_with(self.config, limit=2, refill=False)
+        self.more.assert_called_once_with(self.config, limit=2, refill=False, resume_only=True, production=False)
         self.repair.assert_not_called()
         self.pool.assert_not_called()
 
