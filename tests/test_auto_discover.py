@@ -93,3 +93,58 @@ class Discovery(unittest.TestCase):
             with self.assertRaisesRegex(ReconError, 'changed reference'):
                 intake.run(self.config, 1)
         self.assertEqual(auto.read(intake.pool(self.config)/'catalog.json'), self.catalog)
+
+    def test_recheck_replays_only_an_existing_owner(self):
+        with self.assertRaisesRegex(ReconError, 'missing measured'):
+            intake.recheck(self.config, self.key)
+        rows = {'3:9': dict(state='exact', unit_state='complete', facts=['existing'],
+                            source_sha256=self.plan['files'][self.file])}
+        drafts = {self.key: (self.plan, self.values)}
+        with patch.object(intake, 'discover', return_value=(self.catalog, drafts, None)), \
+                patch.object(auto_plan, 'measure', return_value=rows) as build, patch.object(auto, 'dispatch') as job:
+            intake.run(self.config, 1)
+            result = intake.recheck(self.config, self.key)
+            self.assertEqual(result['remainder']['exact'], 1)
+            self.assertEqual(build.call_count, 3)
+            job.assert_not_called()
+            drafts.clear()
+            with self.assertRaisesRegex(ReconError, 'no longer an eligible owner'):
+                intake.recheck(self.config, self.key)
+
+    def test_resume_checks_the_last_completed_dispatch_before_refill(self):
+        rows = {'3:9': dict(state='different', unit_state='partial', facts=[],
+                            source_sha256=self.plan['files'][self.file])}
+        drafts = {self.key: (self.plan, self.values)}
+        with patch.object(intake, 'discover', return_value=(self.catalog, drafts, None)), \
+                patch.object(auto_plan, 'measure', return_value=rows) as build, \
+                patch('recon.auto_repair.repair', return_value=(rows, [])), patch.object(auto, 'dispatch') as job:
+            intake.run(self.config, 1)
+            state = auto.read(self.folder/'run.json')
+            state['batch'] = dict(phase='batch-2', symbols=['3:9'])
+            state['finished'] = {'3:9': dict(status='parked', runs=[])}
+            atomic_json(self.folder/'run.json', state)
+            result = intake.run(self.config, 1, 1)
+            self.assertEqual(result['dispatched'], 0)
+            self.assertEqual(auto.status(self.view)['checked'], ['baseline', 'batch-2'])
+            self.assertEqual(build.call_count, 3)
+            job.assert_not_called()
+
+    def test_totals_include_each_measured_population_only_once(self):
+        record = dict(size=5, exact=3, exact_bytes=8, bytes=21, unverified=1, pending=1)
+        continuation = dict(pilot=record, remainder=dict(record, pending=0), units=2)
+        pool = dict(owners={'3:3': record}, catalog={'candidates': 44})
+        self.assertEqual(intake.totals(continuation, pool),
+                         dict(scope='isolated', units=3, functions=15, exact=9, exact_bytes=24,
+                              bytes=63, unverified=3, pending=2, parked=1))
+        atomic_json(intake.pool(self.config)/'catalog.json', dict(self.catalog, order=[self.key]*2))
+        with self.assertRaisesRegex(ReconError, 'inconsistent automatic'):
+            intake.status(self.config)
+
+    def test_pool_honors_all_pause_locations(self):
+        for base in ('state/auto', 'state/auto-next', 'state/auto-pool', self.folder):
+            path = self.root/base/'pause'
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.touch()
+            self.assertTrue(auto.paused(self.view))
+            path.unlink()
+        self.assertFalse(auto.paused(self.view))

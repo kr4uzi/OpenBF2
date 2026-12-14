@@ -4,7 +4,7 @@
 Linux ia32 dedicated executable. It uses the real compilers, independent
 unit judge and [function workers](loop.md). The queue can spend against
 the configured model endpoints. Its initial working tree is
-`state/auto/current/src/`. It never writes production source or progress.
+`state/auto/current/src/`. The isolated queue writes only private state. Production publication has a separate gate.
 
 ## Inputs and commands
 
@@ -23,7 +23,16 @@ the current limits of the compiler evidence.
 | `python3 -m recon auto run` | Prepare missing inputs from the study, process the pilot, recheck it, then process the reserved group and recheck the combined tree. |
 | `python3 -m recon auto continue --limit 6` | Continue from a completed queue. Dispatch up to six outstanding functions, including local candidate replays. |
 | `python3 -m recon auto recheck` | Prepare or recheck all continuation owners without model calls. |
-| `python3 -m recon auto status` | Read coverage, pending differences, tier use, known cost and unknown counts for both trees without the run lock. |
+| `python3 -m recon auto status` | Read coverage, pending differences, tier use and costs. The isolated totals include the continuation and all measured additional files. |
+| `python3 -m recon auto discover` | Inspect additional eligible owners and reasons for exclusion without compiling or calling workers. |
+| `python3 -m recon auto expand --units 2 --limit 1` | Examine up to two owners and dispatch at most one function. Omit the function limit to measure new files without workers. |
+| `python3 -m recon auto recheck --unit 33:85` | Replay the enrolled file and its dependencies without workers. |
+| `python3 -m recon auto repair --limit 1` | Try one supported declaration change from retained evidence in the continuation. |
+| `python3 -m recon auto profiles --limit 4` | Complete up to three discovery builds and one independent validation. |
+| `python3 -m recon auto advance --units 1 --limit 2` | Run a bounded pass with one additional owner and a shared budget of two function dispatches. |
+| `python3 -m recon auto bootstrap` | Preview the first complete production units. Add `--apply` to request installation after validation. |
+| `python3 -m recon auto eligible` | Inspect production mappings for exact checkpoint bodies. |
+| `python3 -m recon auto publish --symbol 33:51921 --unit 33:85` | Request an independent production comparison for a mapped pool body. Omit `--unit` for the continuation. |
 
 Create `state/auto/pause` to pause between functions. Remove that file and
 repeat the run command to resume. An interrupted worker retains its job
@@ -106,8 +115,10 @@ All declarations are partial hints from actual header dependencies.
 The coordinator persists up to three eligible differences at a time,
 alternating old and new owners. It replays their translation units before
 selecting more. It stops at the requested limit, a pause, a budget stop
-or exhaustion of the frozen inputs. Without a limit, each eligible
-difference can consume one bounded routing sequence. Repeating the
+or exhaustion of the frozen inputs. A bounded continuation can spend its
+remaining dispatches on additional eligible files. Without a limit, each
+eligible difference in the frozen continuation can consume one bounded
+routing sequence. Repeating the
 command resumes a partial batch and skips completed jobs. The continuation
 does not train a new compiler profile or authorize production publication.
 
@@ -127,6 +138,67 @@ separate zero-store proposal. `python3 -B -m recon.auto_data` replays
 external storage references from the original queue's cached objects.
 Ambiguous ownership remains unverified until defining objects provide
 the required evidence.
+
+## A bounded pass
+
+Once the original pilot and reserved group are complete, `auto advance`
+checks the [registered compiler study](dice.md#additional-wrapper-validation),
+tries a retained type request and measures one more source file by default.
+It makes no model calls without an explicit positive `--limit`. With a limit,
+it resumes interrupted work, tries measured differences in the additional
+files and spends any remaining dispatches on the continuation. A dispatch
+can include several worker attempts. Each completed batch with a parked
+function can trigger one more local declaration trial. Repeating the command
+continues from disk. No background service starts.
+
+The pool lives under `state/auto-pool/units/<file-record>/current/src/`.
+The reference index locates a source blob in the pinned revision. Admission
+requires a unique source and original file record, an independent match of
+address and signature, non-overlapping original bytes, a marked definition
+and a convertible include closure. The two reserved validation units stay
+outside this selection. An unsupported file has a recorded reason. A failed
+compiler invocation for a source is separate from a host or identity failure.
+Only measured files enter coverage. The status command counts the earlier
+pilot through the continuation, then adds the disjoint pool.
+
+The pinned reference provides 26 additional candidates with 106 mapped
+bodies. The measured examples cover StatsMonitor, ClientInfo and
+SimpleSoundTemplate. Seven of their ten bodies match on the first build.
+A worker also matches `ClientInfo::getNetBuffer`. The four matches in
+SimpleSoundTemplate cover 34 bytes in total. These are isolated measurements.
+
+### Declaration changes
+
+A retained request can suggest a nested container element when original
+callee prototypes establish its qualified name. A failed comparison can
+suggest vector arithmetic when the diagnostics, operands and field types
+agree. The coordinator generates the declaration from verified input bytes.
+Worker text and worker-selected paths cannot edit headers. Other types
+remain unresolved. A trial rebuilds every consumer of an edited header
+and needs two identical comparisons, an exact target and preservation of
+verified facts. Successful writes share a recoverable intent. Rejected
+proposals retain their evidence and do not change the working tree.
+
+### Production publication
+
+The default pass reports the production decision. `auto advance --apply`
+requests installation under the selected profile. A measured profile
+allows isolated work and blocks installation. The first installation
+requires an empty production tree and complete MemStream and StreamUtil
+objects with the reduced declarations and matching runtime provider.
+The engine replays the comparisons and records the source hashes and
+mapping in a generated receipt. An interrupted installation resumes before
+another dispatch.
+
+Subsequent passes can publish only bodies with compatible production
+mappings and marked declarations. The engine checks the original,
+compiler identity, settings, dependencies and runtime, then replays
+the queue comparison and independently checks the production unit for
+regressions. `auto eligible` checks mappings only. Both `eligible` and
+`publish` accept repeated `--symbol` selectors. Without selectors they
+inspect all exact bodies in the chosen queue. Unmapped owners need
+a supported production build description and validated compiler scope.
+No isolated count contributes to the production progress meter.
 
 ## Windows comparison
 

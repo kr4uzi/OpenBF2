@@ -335,3 +335,30 @@ empty check, and the Boolean setter differs in instruction order.
 The profile remains measured. Even a successful validation would cover
 only the ten discovery units. A change to the policy module invalidates
 prior validation receipts. Replay a study before selecting its profile.
+
+## Additional wrapper validation
+
+The [extended study](../targets/bf2-linux-ia32/extended.json) combines
+100 revealed discovery probes from twelve files. It compares the existing
+integer and x87 settings with two variants enabling SSE and SSE2 while
+keeping x87 arithmetic. Exact function count, unique exact bytes and
+declaration order determine the winner. Every mandatory anchor and
+every independent validation probe must match for production use.
+Run `python3 -B -m recon auto profiles --limit 4` with the pinned
+reference and earlier study inputs available.
+
+LocalConsole and NetServerThread contribute twelve independent probes
+from seventeen attributed functions. The declaration records all five
+exclusions for loops and owning local objects. Both complete files
+compile. Constructor and destructor variants retain their own identities.
+The selection is frozen before the single evaluation on these files.
+The function queue excludes both files.
+
+Settings 1 and 2 tie at 73/100 discovery matches and setting 3 has 71.
+Setting 1 matches all twelve mandatory anchors, then eight of twelve
+independent functions and 202 of 352 independent bytes. The three
+LocalConsole destructor variants emit an extra base virtual table pointer
+write. The call in `executeLine` has the expected size and target but
+the argument setup differs. The study remains measured. The misses
+alone cannot distinguish a declaration difference from a compiler
+setting. Any new selection needs independent validation inputs.

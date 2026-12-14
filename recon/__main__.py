@@ -90,9 +90,17 @@ def parser():
             sub.add_argument('--remove-missing', action='store_true')
             sub.add_argument('--update', action='store_true', help='replace the checked inventory reference')
     auto = commands.add_parser('auto', help='prepare, run or inspect the isolated function queue')
-    auto.add_argument('action', choices=['prepare', 'run', 'status', 'verify', 'continue', 'recheck'])
+    auto.add_argument('action', choices=['prepare', 'run', 'status', 'verify', 'continue', 'recheck',
+                                         'discover', 'expand', 'repair', 'profiles', 'eligible', 'publish',
+                                         'bootstrap', 'advance'])
     auto.add_argument('--pilot', action='store_true', help='stop after the frozen pilot')
-    auto.add_argument('--limit', type=int, help='maximum number of nonmatching functions to dispatch')
+    auto.add_argument('--limit', type=int, help='function, repair or compiler experiment bound')
+    auto.add_argument('--units', type=int, help='maximum number of source files to examine during expansion')
+    auto.add_argument('--apply', action='store_true', help='apply verified production changes during bootstrap or advance')
+    auto.add_argument('--unit', help='enrolled pool owner to inspect, recheck or publish')
+    auto.add_argument('--profile', help='registered production profile for publication')
+    auto.add_argument('--experiment', help='selected production experiment number')
+    auto.add_argument('--symbol', action='append', help='restrict publication to a symbol, repeatable')
     worker = commands.add_parser('worker')
     model = commands.add_parser('model')
     model_actions = model.add_subparsers(dest='model_action', required=True)
@@ -135,19 +143,51 @@ def main(argv=None):
         if args.command == 'config':
             print(dumps(config.data), end='')
         elif args.command == 'auto':
-            from . import auto, auto_extend
+            from . import auto, auto_bootstrap, auto_discover, auto_extend, auto_profiles, auto_publish, auto_repair
             if (args.action != 'run' and args.pilot
-                    or args.action not in ('run', 'continue') and args.limit is not None
-                    or args.limit is not None and args.limit < 1):
-                raise ReconError('use --pilot for run only and a positive --limit for run or continue')
+                    or args.limit is not None and args.action not in (
+                        'run', 'continue', 'expand', 'advance', 'repair', 'profiles')
+                    or args.limit is not None and args.limit < 1
+                    or args.units is not None and (args.action not in ('expand', 'advance') or args.units < 1)
+                    or args.apply and args.action not in ('bootstrap', 'advance')
+                    or args.action not in ('eligible', 'publish') and args.symbol
+                    or args.unit is not None and (not args.unit or args.action not in ('eligible', 'publish', 'recheck'))
+                    or args.action not in ('eligible', 'publish', 'bootstrap') and (
+                        args.profile is not None or args.experiment is not None)):
+                raise ReconError('incompatible automatic action or nonpositive bound')
+            view = auto_discover.owner_view(config, args.unit) if args.unit else auto_extend.extended(config)
             if args.action == 'status':
                 result = auto.status(config)
-                view = auto_extend.extended(config)
                 if (auto.auto_plan.folder(view)/'baseline.json').exists():
                     result['continuation'] = auto.status(view)
+                if pool := auto_discover.status(config):
+                    result['pool'] = pool
+                if 'continuation' in result:
+                    result['isolated_totals'] = auto_discover.totals(result['continuation'], pool)
+            elif args.action == 'discover':
+                result = auto_discover.discover(config)[0]
+            elif args.action in ('publish', 'eligible'):
+                publish = args.action == 'publish'
+                with command_signals(), run_lock(config.root, required=publish):
+                    result = auto_publish.run(view, publish=publish, profile=args.profile or auto_profiles.PATH,
+                                              experiment=args.experiment or '1', symbols=args.symbol)
             else:
                 with command_signals(), run_lock(config.root):
-                    if args.action in ('continue', 'recheck'):
+                    if args.action == 'advance':
+                        from . import auto_advance
+                        result = auto_advance.run(config, args.units or 1, args.limit or 0, publish=args.apply)
+                    elif args.action == 'bootstrap':
+                        result = auto_bootstrap.run(view, profile=args.profile or auto_profiles.PATH,
+                                                    experiment=args.experiment or '1', publish=args.apply)
+                    elif args.action == 'profiles':
+                        result = auto_profiles.run(config, args.limit or 1)
+                    elif args.action == 'expand':
+                        result = auto_discover.run(config, args.units or 1, args.limit or 0)
+                    elif args.action == 'repair':
+                        result = auto_repair.run(config, args.limit or 1)
+                    elif args.action == 'recheck' and args.unit:
+                        result = auto_discover.recheck(config, args.unit)
+                    elif args.action in ('continue', 'recheck'):
                         result = auto_extend.run(config, limit=args.limit, verify=args.action == 'recheck')
                     elif args.action == 'prepare':
                         auto.auto_plan.prepare(config)
@@ -155,7 +195,8 @@ def main(argv=None):
                     else:
                         result = auto.run(config, limit=args.limit, pilot=args.pilot, verify=args.action == 'verify')
             print(dumps(result), end='')
-            return int('stopped' in result)
+            return int('stopped' in result or result.get('status') == 'blocked'
+                       or args.action == 'publish' and (result['blocked'] > 0 or not result['candidates']))
         elif args.command == 'extract':
             from . import extract
             with command_signals(), run_lock(config.root):

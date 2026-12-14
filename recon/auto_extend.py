@@ -225,7 +225,7 @@ def batches(root, plan, initial, state, size=3):
             raise ReconError('cannot refill before a batch has been replayed')
 
 
-def run(config, *, limit=None, verify=False):
+def run(config, *, limit=None, verify=False, refill=True):
     view, plan, image = prepare(config)
     root = auto_plan.folder(view)
     current, state = auto.initialize(view, plan)
@@ -235,11 +235,13 @@ def run(config, *, limit=None, verify=False):
     groups = batches(root, plan, auto.read(root/'baseline.json'), state)
     before = len(state['finished'])
     result = auto.process(view, plan, image, current, state, groups, limit)
-    if limit and 'stopped' not in result and not any(result[k]['pending'] for k in ('pilot', 'remainder')):
-        remaining = limit-(len(state['finished'])-before)
+    result['dispatched'] = len(state['finished'])-before
+    if refill and limit and 'stopped' not in result and not any(result[k]['pending'] for k in ('pilot', 'remainder')):
+        remaining = limit-result['dispatched']
         if remaining > 0:
             from . import auto_discover
             result['pool'] = auto_discover.run(config, units=remaining, limit=remaining)
+            result['dispatched'] += result['pool']['dispatched']
             if 'stopped' in result['pool']:
                 result['stopped'] = result['pool']['stopped']
     return result

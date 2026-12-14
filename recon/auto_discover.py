@@ -9,7 +9,7 @@ import sqlite3
 import unicodedata
 
 from match import ELF, Unusable
-from . import (auto, auto_extend, auto_plan, auto_slots, build, calibration, comparison,
+from . import (auto, auto_extend, auto_plan, auto_profiles, auto_slots, build, calibration, comparison,
                header_drafts, source, type_inventory)
 from .config import ReconError
 from .output import status as log
@@ -17,7 +17,7 @@ from .util import atomic_bytes, atomic_json, digest
 
 
 # These file records are reserved from worker training for independent validation.
-RESERVED = frozenset(('33:4544', '33:4631'))
+RESERVED = frozenset(auto_profiles.UNITS)
 PREFIX = 'Code/BF2/'
 
 
@@ -202,6 +202,8 @@ def status(config):
     if not inventory.exists():
         return {}
     catalog = auto.read(inventory)
+    if len(catalog['order']) != len(catalog['units']) or set(catalog['order']) != catalog['units'].keys():
+        raise ReconError('inconsistent automatic pool catalog')
     report = dict(catalog=catalog['summary'], owners={}, blocked={}, functions=0, exact=0, pending=0,
                   unverified=0, exact_bytes=0, bytes=0)
     for key in catalog['order']:
@@ -219,6 +221,33 @@ def status(config):
             for metric in ('exact', 'exact_bytes', 'bytes', 'unverified', 'pending'):
                 report[metric] += group[metric]
     return report
+
+
+def totals(continuation, enrolled):
+    """The continuation already includes the original pilot, and the pool is disjoint."""
+    groups = [continuation['pilot'], continuation['remainder'], *enrolled.get('owners', {}).values()]
+    counts = {field: sum(g[field] for g in groups)
+              for field in ('size', 'exact', 'exact_bytes', 'bytes', 'pending', 'unverified')}
+    counts['functions'] = counts.pop('size')
+    counts['parked'] = counts['functions']-counts['exact']-counts['pending']-counts['unverified']
+    return dict(scope='isolated', units=continuation['units']+len(groups)-2, **counts)
+
+
+def recheck(config, unit):
+    """Independently replay a single enrolled owner without dispatching more work."""
+    view = owner_view(config, unit)
+    folder = auto_plan.folder(view)
+    if not (folder/'baseline.json').exists():
+        raise ReconError('missing measured owner '+unit)
+    _, drafts, image = discover(config)
+    if unit not in drafts:
+        raise ReconError('no longer an eligible owner '+unit)
+    plan, values = drafts[unit]
+    if prepare(view, plan, values, image).get('status') == 'blocked':
+        raise ReconError('blocked owner '+unit)
+    rows, state = auto.initialize(view, plan)
+    auto.checkpoint(view, plan, image, state, rows)
+    return auto.status(view)
 
 
 def run(config, units, limit=0):
@@ -241,8 +270,7 @@ def run(config, units, limit=0):
     for key in catalog['order']:
         view = owner_view(config, key)
         root = auto_plan.folder(view)
-        if any((folder/'pause').exists() for folder in (root, pool(config), config.root/'state/auto',
-                                                       config.root/'state/auto-next')):
+        if auto.paused(view):
             stopped = 'pause file'
             break
         if (root/'blocked.json').exists():
@@ -250,7 +278,9 @@ def run(config, units, limit=0):
         enrolled = (root/'baseline.json').exists()
         if enrolled and (root/'run.json').exists():
             summary = auto.status(view)
-            if (not limit or not summary['remainder']['pending']) and summary['checked']:
+            batch = summary.get('refilled')
+            replay = batch and batch['phase'] not in summary['checked']
+            if summary['checked'] and (not limit or not (replay or summary['remainder']['pending'])):
                 continue
         plan, files = drafts[key]
         admitted.append(key)
@@ -258,8 +288,9 @@ def run(config, units, limit=0):
         outcome = prepare(view, plan, files, image)
         if outcome.get('status') != 'blocked':
             rows, state = auto.initialize(view, plan)
-            if not state.get('snapshot'):
-                rows = auto.checkpoint(view, plan, image, state, rows)
+            if not state.get('checked'):
+                if not state.get('snapshot'):
+                    rows = auto.checkpoint(view, plan, image, state, rows)
                 state['checked'] = ['baseline']
                 atomic_json(root/'run.json', state)
             if limit:
