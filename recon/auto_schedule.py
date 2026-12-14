@@ -292,6 +292,10 @@ def dispatch(queues, image, limit, *, resume_only=False):
             batch.append((q, rows, next(groups), bound))
         if not batch:
             continue
+        from . import rea_queue
+        rea_queue.before_workers(batch)
+        if any(auto.paused(q.view) for q in selected):
+            return count, 'pause file'
         results = _run_batch(batch, image)
         count += sum(n for n, _ in results)
         stopped = next((why for _, why in results if why), None)

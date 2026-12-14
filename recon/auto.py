@@ -60,20 +60,9 @@ class Candidate(comparison.Unit):
         hints = auto_type_plan.hints(self.config, self.plan, self.item, self.before, image=self.original)
         return links + ('\n'+hints if hints else '')
 
-    def medium_context(self):
-        # HTTP workers can use a warm observation without starting an analysis process.
-        section = rea.section(self.config, self.profile['program_sha256'], self.item, code_limit=4096)
-        return self._observations(section)
-
-    def expert_context(self):
-        return self._observations(rea.expert(self.config, self.profile, self.item))
-
-    def _observations(self, section):
-        if not section:
-            return ''
-        from . import rea_types
-        observed = rea_types.inspect(self.config, self.profile, self.item)
-        return section + rea_types.format_hints(observed)
+    def analysis_context(self, *, code_limit, limit):
+        return rea.worker_section(self.config, self.profile, self.item,
+                                  code_limit=code_limit, limit=limit)
 
     @staticmethod
     def source_root_for(config):

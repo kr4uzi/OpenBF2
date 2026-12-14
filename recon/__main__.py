@@ -24,6 +24,17 @@ def parser():
         sub = commands.add_parser(name)
         if name == 'status':
             sub.add_argument('--json', action='store_true')
+    analysis = commands.add_parser('analysis', help='inspect or prepare private program and worker evidence')
+    modes = analysis.add_subparsers(dest='scope', required=True)
+    for scope in ('programs', 'queue'):
+        sub = modes.add_parser(scope, help='inventory only unless --limit or --all is supplied')
+        bounds = sub.add_mutually_exclusive_group()
+        bounds.add_argument('--limit', type=int, help='maximum new analysis requests')
+        bounds.add_argument('--all', action='store_true', help='prepare every missing selected entry')
+        if scope == 'programs':
+            sub.add_argument('--program', action='append', help='program ID, repeatable')
+        else:
+            sub.add_argument('--symbol', action='append', default=[], help='eligible symbol ID, repeatable')
     setup_parser = commands.add_parser('setup')
     setup_parser.add_argument('--only', required=True, choices=['ref', 'toolchains'])
     setup_parser.add_argument('--update', action='store_true')
@@ -149,6 +160,25 @@ def main(argv=None):
         config = Config(args.root)
         if args.command == 'config':
             print(dumps(config.data), end='')
+        elif args.command == 'analysis':
+            from . import rea_programs, rea_queue
+            if args.limit is not None and args.limit < 1:
+                raise ReconError('expected a positive analysis limit')
+            limit = (sys.maxsize if args.all else args.limit or 0)
+
+            def cancelled():
+                return (config.root/'state/analysis/pause').exists()
+
+            with command_signals():
+                if args.scope == 'programs':
+                    # Independent projects can be prepared during a run. Each
+                    # query holds its own image lock, never the worker lock.
+                    result = rea_programs.run(config, programs=args.program, limit=limit, cancel=cancelled)
+                else:
+                    with run_lock(config.root, required=bool(limit)):
+                        result = rea_queue.queue(config, symbols=args.symbol, limit=limit, cancel=cancelled)
+            print(dumps(result), end='')
+            return int(result['status'] != 'ok')
         elif args.command == 'auto':
             from . import (auto, auto_bootstrap, auto_discover, auto_extend, auto_profiles,
                            auto_publish, auto_repair, ownership_profile)

@@ -124,6 +124,34 @@ class Schedule(unittest.TestCase):
         self.job.assert_not_called()
         self.assertNotIn('batch', a.state)
 
+    def test_pause_during_procedure_preparation_preserves_unspent_batch(self):
+        from recon import rea_queue
+        self.config.local = dict(rea=dict(command=['unused']))
+        queue = self.queue([('3:1', {}, [('3:11', 1), ('3:12', 2)])])
+        calls = []
+        queue.view.reserve_automatic_job = lambda plan, sid: calls.append(sid) or True
+
+        def prepare(config, profile, rows, *, cancel, **kwargs):
+            self.assertFalse(cancel())
+            self.assertEqual([i['symbol'] for i in rows], ['3:11'])
+            self.assertEqual(calls, [])
+            (queue.root/'pause').touch()
+            self.assertTrue(cancel())
+            return dict(status='cancelled', counts={}, rows=[])
+
+        with patch.object(rea_queue, 'prepare', side_effect=prepare):
+            self.assertEqual(schedule.dispatch([queue], None, 1), (0, 'pause file'))
+        self.job.assert_not_called()
+        self.assertEqual(calls, [])
+        self.assertEqual(queue.state['batch']['symbols'], ['3:11'])
+        (queue.root/'pause').unlink()
+        with patch.object(rea_queue, 'prepare', return_value=dict(
+                status='ok', counts={'cached': 1}, rows=[dict(symbol='3:11')])) as prepared:
+            self.assertEqual(schedule.dispatch([queue], None, 1), (1, None))
+            prepared.assert_called_once()
+        self.assertEqual(calls, ['3:11'])
+        self.assertEqual(self.job.call_args.args[0].analysis_attempted, {'3:11'})
+
     def test_recovered_last_debit_replays_and_leaves_no_spurious_batch(self):
         self.config.parallel_jobs = 3
         self.config.automatic_remaining = lambda: 0

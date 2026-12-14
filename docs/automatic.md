@@ -203,34 +203,61 @@ profile or authorize production publication.
 
 ### Local procedure evidence
 
-Set `rea.command` to the local executable argument list in `recon.local.toml`
-and put the required runtime paths in `rea.env`. The coordinator invokes the
-command directly. Workers need no analysis connection. The engine checks
-the provider, operation, binary digest, address and original function
-identity. The optional `rea.startup_seconds` bounds a cold import.
-Set `rea.on_demand = false` to read only the cache.
+The coordinator runs the local analysis command directly. Configure its
+argument list in `rea.command` and runtime paths in `rea.env` in the local
+file. Workers receive bounded observations in their packets. They need no
+analysis connection. `rea.startup_seconds` bounds each command, including
+any initial import. Set `rea.on_demand = false` to keep automatic dispatch
+in cache-only mode. Explicit preparation commands can still fill the cache.
 
-| Tier | Procedure context |
-| --- | --- |
-| Small | No decompiler listing. |
-| Medium | A cached excerpt with a 4,096-byte code budget. A cache miss starts no process. |
-| Large and design | Reuse a cached listing or collect it on demand. The code budget is 32,768 bytes. |
+Run either inventory without a bound to inspect coverage. Add `--limit N`
+to cap new requests or `--all` to prepare the entire selection.
+
+```sh
+python3 -m recon analysis programs
+python3 -m recon analysis programs --all
+python3 -m recon analysis queue
+python3 -m recon analysis queue --all
+```
+
+* `programs` checks pinned images, including editor targets and the separate
+  `_r` references. It imports each distinct available image once and checks
+  the packed project and its manifest under `cache/analysis/`. Use repeated
+  `--program ID` options for a subset. The serial importer can run alongside
+  the supervisor. Queries for the same image share an exclusive lock.
+* `queue` uses the scheduler's measured, eligible Linux IA-32 functions.
+  It checks the provider, operation, binary digest, address and function
+  identity before reusing pseudocode under `state/analysis/`. Use repeated
+  `--symbol ID` options for a subset. Queue preparation needs an idle
+  coordinator. It makes no model requests and reserves no jobs.
+* Create `state/analysis/pause` to stop explicit preparation between requests.
+  Remove the marker and repeat the command to continue. Inspect the JSON
+  report for unavailable inputs, rejected caches or failed requests.
+  Partial or cancelled runs exit with status 1. A project alone establishes
+  neither a function boundary nor a match.
+
+Before reserving a new batch the scheduler prepares its procedure listings
+and updates the private index under `state/rea-index/`. The index joins
+byte-checked direct calls and jumps, incoming references, unresolved indirect
+sites, possible first-argument accesses and type observations with production
+and pinned reference declarations. Instruction coverage and supported operand
+forms limit the graph. A matching field offset can still have a conflicting
+width. Hidden result storage can occupy the first argument. Neither an offset
+nor a table slot identifies the receiver on its own.
+
+| Tier | Maximum pseudocode budget in bytes |
+| --- | ---: |
+| Small | 4,096 |
+| Medium | 8,192 |
+| Large and design | 32,768 |
 
 Long excerpts keep whole lines at both ends and mark the omitted range.
-Each eligible packet can also include up to 1,800 bytes of type observations.
-A separate decision for Medium preserves the option to collect evidence
-later. Large and design share the first expert observation. Each decision
-is frozen before dispatch, including omission for lack of packet space.
-Previously issued packets keep their contents.
-
-The reader correlates pseudocode lines with instruction offsets in
-byte-checked Linux listings. It records coincidences of displacement and
-access width, indirect calls with the same slot displacement, named direct
-calls and tail jumps. Linux type information supplies direct bases and
-possible table memberships. A parameter can represent hidden return
-storage. An offset alone establishes neither a member's type nor a virtual
-receiver. Each observation retains the procedure evidence identifier and
-input digests. Only the independent compile and comparison can earn credit.
+Each packet can also include up to 1,800 bytes each of graph and declaration
+hints and correlated type observations. The overall packet limit takes
+precedence. The coordinator freezes each tier's decision before dispatch,
+including omissions. Large and design share one decision. Previously issued
+packets keep their contents. Only independent compilation and comparison
+can earn credit.
 
 Use `python3 -B -m recon.auto_math` to compare matrix settings and the
 separate zero-store proposal. `python3 -B -m recon.auto_data` replays

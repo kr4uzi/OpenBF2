@@ -68,18 +68,20 @@ class Comparison:
 
 
 def tier_packet(config, unit, session, path, tier, packet):
-    # Cache-only context has a separate slot so it cannot suppress subsequent
-    # on-demand analysis. Keep even an empty decision stable across restarts.
-    if tier == 'medium' and hasattr(unit, 'medium_context'):
-        key, render = 'medium_analysis', unit.medium_context
-    elif tier in ('large', 'design') and hasattr(unit, 'expert_context'):
-        key, render = 'analysis', unit.expert_context
-    else:
+    """Freeze each tier's optional observations before publishing its job."""
+    if not hasattr(unit, 'analysis_context'):
         return packet
-    limit = config.data['chat']['packet_bytes']
+    # Preserve the legacy medium_analysis and shared analysis decisions,
+    # including empty strings. Custom tiers get the small budget independently.
+    expert = tier in ('large', 'design')
+    key = 'analysis' if expert else tier+'_analysis'
     if key not in session:
-        section = render()
-        session[key] = section if len((packet+section).encode()) <= limit else ''
+        code_limit = 32768 if expert else 8192 if tier == 'medium' else 4096
+        available = config.data['chat']['packet_bytes'] - len(packet.encode())
+        # Allow compact type and reference observations plus section framing.
+        limit = min(available, code_limit + 4096 + 600)
+        section = unit.analysis_context(code_limit=code_limit, limit=limit) if limit > 0 else ''
+        session[key] = section if len(section.encode()) <= limit else ''
         atomic_json(path, session)
     return packet+session[key]
 
