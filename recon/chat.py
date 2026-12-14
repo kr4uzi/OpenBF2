@@ -13,7 +13,7 @@ import uuid
 from .config import ReconError
 from .lifetime import CommandInterrupted
 from . import workers as w
-from .usage import tokens, record_usage, check_capacity, budget_reason, require_budget
+from .usage import accounting, reservation, tokens, record_usage, check_capacity, budget_reason, require_budget
 from .packets import fenced
 
 RULES = ('Return C++98 or C89 function bodies. No inline assembler, pragmas, attributes, or compiler conditionals.\n'
@@ -219,9 +219,7 @@ def command(config, model, request, *, trial=False, receive=None):
                     result.update(status='limited', limit_message=shorten(match[0], 8192))
                     w.pause(config, model)
                 else:
-                    data = w.scheduling(config)
-                    data['pauses'].pop(model, None)
-                    w.atomic_json(w.schedule_path(config), data)
+                    w.clear_pause(config, model)
             result['seconds'] = round(time.monotonic()-started, 6)
             if result['status'] == 'completed':
                 if settings['answer'] == 'file':
@@ -248,19 +246,20 @@ def command(config, model, request, *, trial=False, receive=None):
 
 def run_chat(config, tier, model, folder, compare):
     folder = w.job_path(config, folder)
-    metadata, _ = w.validate_run(config, tier, model, folder)
-    try:
-        return _run_chat(config, tier, model, folder, compare, metadata)
-    except (KeyboardInterrupt, CommandInterrupted):
-        metadata['status'] = 'interrupted'
-        w.save_job(folder, metadata)
-        raise
-    except Exception as error:
-        # Keep a pending answer for replay; failures after a paid request cannot
-        # bypass inspection or usage replay and launch again on resume.
-        metadata.update(status='failed', reason=str(error))
-        w.save_job(folder, metadata)
-        raise
+    with reservation(config, folder) as slot:
+        metadata, _ = w.validate_run(config, tier, model, folder)
+        try:
+            return _run_chat(config, tier, model, folder, compare, metadata, slot)
+        except (KeyboardInterrupt, CommandInterrupted):
+            metadata['status'] = 'interrupted'
+            w.save_job(folder, metadata)
+            raise
+        except Exception as error:
+            # Keep a pending answer for replay. Failures after a paid request cannot
+            # bypass inspection or usage replay and launch again on resume.
+            metadata.update(status='failed', reason=str(error))
+            w.save_job(folder, metadata)
+            raise
 
 
 def receipt_path(config, pending):
@@ -316,7 +315,7 @@ def pending_candidates(config, folder, metadata, pending, record):
     return {requested[label]: value for label, value in candidates.items()}
 
 
-def _run_chat(config, tier, model, folder, compare, metadata):
+def _run_chat(config, tier, model, folder, compare, metadata, slot):
     folder = w.job_path(config, folder)
     w.clean_job_temporaries(folder, metadata)
     w.recover_results(folder, metadata)
@@ -383,32 +382,37 @@ def _run_chat(config, tier, model, folder, compare, metadata):
                 raise ReconError('chat: pending answer recovered, resume with the selected agent')
             if metadata.get('task'):
                 require_budget(config, model)
-            record_usage(config, folder, metadata)
-            reason = budget_reason(config, model)
-            if reason:
-                metadata.update(status='budget', reason=reason)
+            # Publish the pending identity and its capacity reservation together.
+            # Network calls and comparisons run outside this section.
+            with accounting:
+                record_usage(config, folder, metadata)
+                reason = budget_reason(config, model)
+                if reason:
+                    metadata.update(status='budget', reason=reason)
+                    w.save_job(folder, metadata)
+                    return dict(last, model=model, status='budget', reason=reason)
+                reserve = check_capacity(config, folder, metadata, model, open_functions)
+                try:
+                    request = compose(config, folder, metadata, open_functions)
+                except (ReconError, OSError, UnicodeError) as error:
+                    metadata.update(status='failed', reason=str(error))
+                    w.save_job(folder, metadata)
+                    return dict(last, model=model, status='failed', reason=str(error))
+                pending = dict(run=len(metadata['runs']), functions=open_functions,
+                               receipt=uuid.uuid4().hex, answer_bytes=config.data['chat']['answer_bytes'],
+                               numbers={f: 1+sum(k.split('/')[0] == f for k in metadata['results']) for f in open_functions})
+                record = dict(model=model, model_value=config.local['models'][model]['model'], kind='chat', started=time.time(), status='running', seconds=0,
+                              functions=open_functions, exact_functions=0)
+                if config.data['models'][model].get('transport', 'http') == 'http':
+                    record['key_name'] = config.data['models'][model]['key']
+                metadata['chat_pending'] = pending
+                metadata['runs'].append(record)
+                metadata['status'] = 'running'
+                metadata.pop('reason', None)
+                receipt = receipt_path(config, pending)
                 w.save_job(folder, metadata)
-                return dict(last, model=model, status='budget', reason=reason)
-            check_capacity(config, folder, metadata, model, open_functions)
-            try:
-                request = compose(config, folder, metadata, open_functions)
-            except (ReconError, OSError, UnicodeError) as error:
-                metadata.update(status='failed', reason=str(error))
-                w.save_job(folder, metadata)
-                return dict(last, model=model, status='failed', reason=str(error))
-            pending = dict(run=len(metadata['runs']), functions=open_functions,
-                           receipt=uuid.uuid4().hex, answer_bytes=config.data['chat']['answer_bytes'],
-                           numbers={f: 1+sum(k.split('/')[0] == f for k in metadata['results']) for f in open_functions})
-            record = dict(model=model, model_value=config.local['models'][model]['model'], kind='chat', started=time.time(), status='running', seconds=0,
-                          functions=open_functions, exact_functions=0)
-            if config.data['models'][model].get('transport', 'http') == 'http':
-                record['key_name'] = config.data['models'][model]['key']
-            metadata['chat_pending'] = pending
-            metadata['runs'].append(record)
-            metadata['status'] = 'running'
-            metadata.pop('reason', None)
-            receipt = receipt_path(config, pending)
-            w.save_job(folder, metadata)
+                slot.start(pending, record, reserve)
+
             def receive(reply):
                 w.atomic_json(receipt, reply)
             try:
@@ -417,7 +421,7 @@ def _run_chat(config, tier, model, folder, compare, metadata):
                     prefix = fixed_prefix(config, metadata)
                     result, interrupted = send(config, model, prefix, request[len(prefix):],
                                                trial=metadata.get('trial_model') == model,
-                                               receive=receive)
+                                               receive=receive, slot=slot)
                     result['consume_attempt'] = result['status'] == 'truncated' or (
                         not metadata.get('task') and result['status'] == 'failed' and result.get('error_class') == 'http')
                 else:
@@ -432,6 +436,14 @@ def _run_chat(config, tier, model, folder, compare, metadata):
                 w.save_job(folder, metadata)
                 record_usage(config, folder, metadata)
                 raise
+            if result['status'] == 'budget' and result.get('sends') == 0:
+                # A concurrent stop arrived after journalling, before the
+                # transport opened. No charge or attempt has been incurred.
+                metadata['runs'].pop()
+                metadata.pop('chat_pending')
+                metadata.update(status='budget', reason=result['reason'])
+                w.save_job(folder, metadata)
+                return result
             if result['status'] == 'completed':
                 # The already journalled id recovers a crash immediately after
                 # this rename, even before the job manifest changes again.

@@ -175,8 +175,10 @@ An HTTP entry selects `protocol="chat-completions"` or `protocol="messages"`.
 queries, fragments and other paths in URLs are refused. Only literal loopback
 addresses and `localhost` allow HTTP for local tests. Certificates and hostnames
 are verified, redirects are refused, and environment proxy settings are not used.
-The HTTP sender accepts an injectable opener for offline tests. Requests are
-serial.
+The HTTP sender accepts an injectable opener for offline tests. Each job
+sends its attempts in order. The [automatic supervisor](automatic.md)
+can overlap independent jobs when all selected routes use provider-managed
+HTTP keys and `run.http_only` is enabled.
 
 Each entry names `key`, `model`, `time_limit` and local `price_input`, `price_output`
 and `price_cached` amounts per million tokens. Pilot and production tasks require
@@ -249,6 +251,13 @@ local limit also returns `budget` and leaves work resumable the next day.
 **A final request can cross the limit.** The daily guard checks spending
 between requests. It cannot reserve an unknown charge in advance. Usage
 survives midnight.
+
+Overlapping jobs reserve log capacity and record the request before
+sending. A pending provider-managed request can overlap another request
+only while the same supervisor holds its matching in-memory reservation.
+An interrupted process loses that reservation. Uncertain delivery or a
+missing cost then blocks new requests as usual. A peer's rate limit
+survives a successful response from an earlier request.
 
 ```
 python3 -m recon model check NAME

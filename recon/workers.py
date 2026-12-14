@@ -23,6 +23,7 @@ from .config import ReconError, positive_seconds
 from .lifetime import CommandInterrupted
 from .util import atomic_json, digest
 from .http_chat import HTTP_KEYS
+from .usage import serialized
 
 MAX_CANDIDATE_BYTES = 1024 * 1024
 MAX_JOB_BYTES = 32 * 1024 * 1024
@@ -160,6 +161,8 @@ def require_transport(config, name):
     if config.data.get('run', {}).get('http_only') and (
             model['kind'] != 'chat' or model.get('transport', 'http') != 'http'):
         raise ReconError(f'models.{name}: command workers forbidden by run.http_only')
+    if hasattr(config, 'automatic_cancelled') and name not in config.automatic_models:
+        raise ReconError(f'models.{name}: parallel workers require a provider-managed HTTP route')
 
 
 def resolved(config, name, job, *, trial=False):
@@ -253,6 +256,7 @@ def routing(config):
     return routes
 
 
+@serialized
 def choose(config, tier):
     settings = config.data.get('tiers', {}).get(tier)
     if settings is None:
@@ -270,14 +274,27 @@ def choose(config, tier):
     raise ReconError(f'tiers.{tier}: all models paused')
 
 
+@serialized
 def pause(config, name, retry_after=None):
     data = scheduling(config)
     count = data['pauses'].get(name, {}).get('count', 0) + 1
     wait = min(86400, 60 * 2 ** min(count-1, 11))
     if retry_after is not None:
         wait = min(86400, max(wait, retry_after))
-    data['pauses'][name] = dict(count=count, until=time.time()+wait, seconds=wait)
+    now = time.time()
+    wait = max(wait, data['pauses'].get(name, {}).get('until', 0)-now)
+    data['pauses'][name] = dict(count=count, until=now+wait, seconds=wait)
     atomic_json(schedule_path(config), data)
+
+
+@serialized
+def clear_pause(config, name):
+    """Never clear an unexpired limit received by a concurrent request."""
+    data = scheduling(config)
+    pause = data['pauses'].get(name)
+    if not pause or pause['until'] <= time.time():
+        data['pauses'].pop(name, None)
+        atomic_json(schedule_path(config), data)
 
 
 def job_path(config, folder):
@@ -557,6 +574,7 @@ def manifest_path(folder):
     return path
 
 
+@serialized
 def save_job(folder, metadata):
     atomic_json(manifest_path(folder), metadata)
     try:
@@ -567,6 +585,7 @@ def save_job(folder, metadata):
             atomic_json(manifest_path(folder), metadata)
 
 
+@serialized
 def read_job(folder):
     path = manifest_path(folder)
     if not path.exists():
@@ -630,18 +649,26 @@ def read_job(folder):
         raise ReconError('worker job: invalid manifest') from error
 
 
+_compare_paths = set()
+_compare_lock = threading.Lock()
+
+
 @contextmanager
 def compare_area(config):
     base = config.root/'state/compare'
     if base.is_symlink():
         raise ReconError('worker compare: links forbidden')
     base.mkdir(parents=True, exist_ok=True)
-    clean_compare_temporaries(config)
-    path = Path(tempfile.mkdtemp(prefix='recon-compare-', dir=base))
+    with _compare_lock:
+        _clean_compare_temporaries(config)
+        path = Path(tempfile.mkdtemp(prefix='recon-compare-', dir=base))
+        _compare_paths.add(path)
     try:
         yield path
     finally:
-        shutil.rmtree(path)
+        with _compare_lock:
+            _compare_paths.discard(path)
+            shutil.rmtree(path)
 
 
 def compare_snapshot(config, compare, function, content, area=None):
@@ -661,11 +688,18 @@ def compare_snapshot(config, compare, function, content, area=None):
 
 
 def clean_compare_temporaries(config):
+    with _compare_lock:
+        _clean_compare_temporaries(config)
+
+
+def _clean_compare_temporaries(config):
     base = config.root/'state/compare'
     if base.is_symlink():
         raise ReconError('worker compare: links forbidden')
     if base.exists():
         for path in base.iterdir():
+            if path in _compare_paths:
+                continue
             if path.is_dir() and not path.is_symlink():
                 shutil.rmtree(path)
             else:
@@ -1030,6 +1064,8 @@ def validate_run(config, tier, model, folder):
     if len(metadata['functions']) > settings['batch']:
         raise ReconError('worker run: job exceeds batch')
     if metadata.get('chat_pending'):
+        if hasattr(config, 'automatic_cancelled'):
+            require_transport(config, model)
         return metadata, []
     if metadata.get('task') and isinstance(metadata['task'], dict):
         if metadata['task'].get('adapter') != digest(config.data['models'][model]):
@@ -1306,9 +1342,7 @@ def _run_owned(config, tier, model, folder, compare, area):
                     record['status'] = 'limited'
                 pause(config, model)
             else:
-                data = scheduling(config)
-                data['pauses'].pop(model, None)
-                atomic_json(schedule_path(config), data)
+                clear_pause(config, model)
         from .usage import tokens, record_usage
         record.update(tokens=tokens(config.data['models'][model], capture.token_tail if capture else b''),
                       kind='agent', functions=run_functions,
@@ -1327,6 +1361,19 @@ def _run_owned(config, tier, model, folder, compare, area):
     return record
 
 
+@serialized
+def _worker_state(config):
+    # SQLite creates its WAL on the first connection. Serialize that transition
+    # and the independent holder IDs, then use a private connection per worker.
+    from .state import State, Holder
+    state = State(config.root)
+    try:
+        return state, Holder(config.root)
+    except BaseException:
+        state.close()
+        raise
+
+
 def measured_receipt(metadata):
     ok = any(r.get('evidence', {}).get('state') == 'exact' for r in metadata['results'].values())
     return dict(ok=ok, reason='comparison complete' if ok else 'no verified candidate')
@@ -1334,9 +1381,7 @@ def measured_receipt(metadata):
 
 def finish_recovered(config, folder, metadata):
     """Close a lease lost between the last saved comparison and queue acceptance."""
-    from .state import State, Holder
-    state = State(config.root)
-    owner = Holder(config.root)
+    state, owner = _worker_state(config)
     try:
         state.recover()
         if not metadata['trial']:
@@ -1351,7 +1396,6 @@ def finish_recovered(config, folder, metadata):
 
 
 def run(config, tier, model, folder, compare=None, *, trial=False):
-    from .state import State, Holder
     folder = job_path(config, folder)
     metadata, _ = validate_run(config, tier, model, folder)
     trial = trial or metadata.get('trial', False)
@@ -1376,8 +1420,7 @@ def run(config, tier, model, folder, compare=None, *, trial=False):
             raise ReconError('worker trial: cannot convert an already-run job; create a new job')
     from .usage import record_usage
     record_usage(config, folder, metadata)
-    state = State(config.root)
-    owner = Holder(config.root)
+    state, owner = _worker_state(config)
     leased = None
     try:
         state.recover()

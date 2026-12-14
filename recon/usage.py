@@ -4,11 +4,63 @@ import os
 import re
 import math
 import time
+import threading
+from contextlib import contextmanager
+from functools import wraps
 from datetime import datetime, timezone
 from .config import ReconError
 
 MAX_USAGE_BYTES = 64 * 1024 * 1024
 HTTP_USAGE = ('key_name', 'input_tokens', 'output_tokens', 'cached_tokens', 'cache_write_tokens', 'cost')
+
+
+# The command already owns the checkout run lock. Threads share this much
+# shorter critical section for receipts, reservations and ledger appends only.
+accounting = threading.RLock()
+_active = {}
+
+
+def serialized(function):
+    @wraps(function)
+    def run(*args, **kwargs):
+        with accounting:
+            return function(*args, **kwargs)
+    return run
+
+
+class Request:
+    """Process-local proof of a request in flight. Never reconstructed from disk."""
+    def __init__(self, parallel):
+        self.parallel = parallel
+        self.reserved = 0
+        self.identity = None
+        self.outcome = None
+
+    def start(self, pending, record, reserve):
+        self.reserved = reserve
+        self.identity = (pending['run'], pending['receipt'], record['started'], record.get('key_name'))
+        self.outcome = None
+
+    @serialized
+    def settled(self, result):
+        # The receipt and comparison may still be pending. An unknown result
+        # must block new sends as soon as the transport returns it.
+        self.outcome = dict(cost=result.get('cost'), delivery_uncertain=result.get('delivery_uncertain'))
+
+
+@contextmanager
+def reservation(config, folder):
+    key = config.root, folder.name
+    slot = Request(parallel=hasattr(config, 'automatic_cancelled'))
+    with accounting:
+        if key in _active:
+            raise ReconError('worker job already active')
+        _active[key] = slot
+    try:
+        yield slot
+    finally:
+        with accounting:
+            _active.pop(key)
 
 
 def day(timestamp=None):
@@ -21,8 +73,11 @@ def guarded(config, key):
     return key in policy.get('daily_limits', {}) or key in policy.get('provider_managed', ())
 
 
+@serialized
 def spending(config):
     result = {}
+    policy = config.data.get('spending', {})
+    today = day()
     recorded = {row['id']: row for row in rows(config)}
     # Paid answers can be waiting for comparison/publication. A different job must
     # count them too, without prematurely fixing their final exact-function count.
@@ -47,22 +102,32 @@ def spending(config):
         for number, run in enumerate(metadata['runs']):
             identity_row = f'{identity}/{number}'
             if 'key_name' in run and identity_row not in recorded:
+                slot = _active.get((config.root, identity))
+                pending = metadata.get('chat_pending', {})
+                key = run['key_name']
+                if (slot and slot.parallel and key in policy.get('provider_managed', ())
+                        and key not in policy.get('daily_limits', {})
+                        and run['status'] == 'running' and not run.get('delivery_uncertain')
+                        and pending.get('run') == number and slot.identity == (
+                            number, pending.get('receipt'), run['started'], key)):
+                    if slot.outcome is None:
+                        continue
+                    run = run | slot.outcome
                 recorded[identity_row] = dict(key_name=run['key_name'], day=day(run['started']),
                                               cost=run.get('cost'), delivery_uncertain=run.get('delivery_uncertain'))
     for row in recorded.values():
-        if 'key_name' not in row or row.get('day') != day():
+        if 'key_name' not in row or row.get('day') != today:
             continue
         value = result.setdefault(row['key_name'], dict(cost=None, unknown_cost_requests=0))
         if row.get('cost') is None or row.get('delivery_uncertain'):
             value['unknown_cost_requests'] += 1
         if row.get('cost') is not None:
             value['cost'] = math.fsum((value['cost'] or 0, row['cost']))
-    policy = config.data.get('spending', {})
     for key, limit in policy.get('daily_limits', {}).items():
         result.setdefault(key, dict(cost=0, unknown_cost_requests=0))['limit'] = limit
     for key in policy.get('provider_managed', ()):
         result.setdefault(key, dict(cost=0, unknown_cost_requests=0))['provider_managed'] = True
-    return dict(day=day(), keys=result)
+    return dict(day=today, keys=result)
 
 
 def require_budget(config, name):
@@ -87,6 +152,9 @@ def require_budget(config, name):
 
 
 def budget_reason(config, name):
+    cancelled = getattr(config, 'automatic_cancelled', None)
+    if cancelled is not None and cancelled.is_set():
+        return 'worker interrupted'
     settings = config.data['models'][name]
     key = settings.get('key')
     if not guarded(config, key):
@@ -113,6 +181,7 @@ def tokens(model, tail):
     return int(re.sub(r'[, _]', '', value))
 
 
+@serialized
 def rows(config):
     path = config.root/'state/usage.jsonl'
     if not path.exists():
@@ -125,6 +194,7 @@ def rows(config):
         raise ReconError(f'worker usage: {error}') from error
 
 
+@serialized
 def check_capacity(config, folder, metadata, model, functions):
     """Reserve room for the next bounded usage row before spending a request."""
     rows(config)  # Refuse malformed or already oversized state before launch.
@@ -134,10 +204,14 @@ def check_capacity(config, folder, metadata, model, functions):
                tokens=10**64-1, seconds=1e308, trial=metadata.get('trial', False))
     reserve = len((json.dumps(row, sort_keys=True, separators=(',', ':'))+'\n').encode())+2048
     path = config.root/'state/usage.jsonl'
-    if (path.stat().st_size if path.exists() else 0)+reserve > MAX_USAGE_BYTES:
+    others = sum(slot.reserved for (root, job), slot in _active.items()
+                 if root == config.root and job != folder.name)
+    if (path.stat().st_size if path.exists() else 0)+others+reserve > MAX_USAGE_BYTES:
         raise ReconError('worker usage: state cap reached; archive state before continuing')
+    return reserve
 
 
+@serialized
 def record_usage(config, folder, metadata):
     existing = {r['id']: r for r in rows(config)}
     path = config.root/'state/usage.jsonl'
@@ -170,6 +244,9 @@ def record_usage(config, folder, metadata):
             stream.flush()
             os.fsync(stream.fileno())
         existing[row['id']] = row
+        slot = _active.get((config.root, folder.name))
+        if slot and slot.identity and slot.identity[0] == number:
+            slot.reserved = 0
 
 
 def summary(config):

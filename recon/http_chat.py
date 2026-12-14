@@ -244,13 +244,14 @@ def read_response(response, bound, deadline, *, truncate=False):
     raise ValueError('response byte limit exceeded')
 
 
-def send(config, name, fixed, text, *, opener=None, trial=False, receive=None):
+def send(config, name, fixed, text, *, opener=None, trial=False, receive=None, slot=None):
     """Return the command adapter's result shape; the opener is injectable offline."""
     from . import workers as w
-    from .usage import guarded
+    from .usage import guarded, budget_reason
     settings = config.data['models'][name]
     w.resolved(config, name, config.root, trial=trial)
-    if w.scheduling(config)['pauses'].get(name, {}).get('until', 0) > time.time():
+    parallel = slot is not None and hasattr(config, 'automatic_cancelled')
+    if not parallel and w.scheduling(config)['pauses'].get(name, {}).get('until', 0) > time.time():
         raise ReconError('models.'+name+': paused')
     secret, secrets = credentials(config, settings)
     spec = PROTOCOLS[settings['protocol']]
@@ -267,6 +268,19 @@ def send(config, name, fixed, text, *, opener=None, trial=False, receive=None):
     try:
         sender = opener if opener is not None else make_opener()
         for attempt in range(MAX_SENDS):
+            if parallel:
+                # A peer may have lost a response, reached a provider limit
+                # or requested cancellation during preparation or backoff.
+                reason = budget_reason(config, name)
+                if not reason and w.scheduling(config)['pauses'].get(name, {}).get('until', 0) > time.time():
+                    reason = 'models.'+name+': paused'
+                if config.automatic_cancelled.is_set():
+                    reason = 'worker interrupted'
+                if reason:
+                    result.update(status='budget', sends=attempt, reason=reason)
+                    if not attempt:
+                        result.update(tokens=0, cost=0)
+                    break
             result['sends'] = attempt+1
             transient = False
             response = None
@@ -340,13 +354,13 @@ def send(config, name, fixed, text, *, opener=None, trial=False, receive=None):
         if result['status'] != 'completed':
             result.pop('answer', None)
         result = redact(result, secrets)
+        if slot is not None:
+            slot.settled(result)
         if receive is not None and result['status'] == 'completed':
             # Persist this answer before even the local scheduler is advanced.
             receive(result)
-        if result['status'] != 'limited':
-            data = w.scheduling(config)
-            data['pauses'].pop(name, None)
-            w.atomic_json(w.schedule_path(config), data)
+        if result['status'] not in ('limited', 'budget'):
+            w.clear_pause(config, name)
     return result, interrupted
 
 
