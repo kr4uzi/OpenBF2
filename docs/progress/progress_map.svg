@@ -31,7 +31,8 @@
 <text x="1040" y="176" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
 <text x="40" y="205" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="start" letter-spacing="0">bf2</text>
 <text x="805" y="205" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#abc0cf" text-anchor="end" letter-spacing="0">8,610,604</text>
-<rect x="301" y="191" width="2.6427" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 59,725 bytes</title></rect>
+<rect x="301" y="191" width="0.190929" height="17" rx="0" fill="#53dfb6"><title>Exact source · 4,315 bytes</title></rect>
+<rect x="301.191" y="191" width="2.45177" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 55,410 bytes</title></rect>
 <rect x="303.643" y="191" width="0.333894" height="17" rx="0" fill="#e58890"><title>Outside functions · 7,546 bytes</title></rect>
 <rect x="303.977" y="191" width="0.178495" height="17" rx="0" fill="#53dfb6"><title>Exact source · 4,034 bytes</title></rect>
 <rect x="304.155" y="191" width="2.69823" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 60,980 bytes</title></rect>
@@ -290,8 +291,8 @@
 <rect x="678.879" y="191" width="0.144779" height="17" rx="0" fill="#e58890"><title>Outside functions · 3,272 bytes</title></rect>
 <rect x="679.023" y="191" width="2.85549" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 64,534 bytes</title></rect>
 <rect x="681.879" y="191" width="0.121062" height="17" rx="0" fill="#e58890"><title>Outside functions · 2,736 bytes</title></rect>
-<text x="926" y="205" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">96</text>
-<text x="1040" y="205" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">0.09%</text>
+<text x="926" y="205" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">110</text>
+<text x="1040" y="205" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">0.14%</text>
 <rect x="40" y="220" width="1000" height="1" rx="0" fill="#2b4052"/>
 <text x="40" y="250" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="19" font-weight="650" fill="#74bafc" text-anchor="start" letter-spacing="0">Windows IA-32</text>
 <text x="805" y="250" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="15" font-weight="500" fill="#abc0cf" text-anchor="end" letter-spacing="0">Code bytes</text>
