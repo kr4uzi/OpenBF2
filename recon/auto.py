@@ -95,6 +95,9 @@ class Candidate(comparison.Unit):
 
 def recover(root, plan, state):
     """Resolve a crash on either side of an atomic replacement without another model call."""
+    if 'pending_type' in state:
+        from . import auto_repair
+        auto_repair.recover(root, plan, state)
     pending = state.get('pending')
     if not pending:
         return
@@ -295,6 +298,13 @@ def run(config, *, limit=None, pilot=False, verify=False):
     return process(config, plan, image, baseline, state, groups, limit)
 
 
+def paused(config):
+    folders = [auto_plan.folder(config), config.root/'state/auto']
+    if getattr(config, 'pool_unit', None) is not None:
+        folders.extend([config.root/'state/auto-next', config.root/'state/auto-pool'])
+    return any((folder/'pause').exists() for folder in folders)
+
+
 def process(config, plan, image, baseline, state, groups, limit):
     root = auto_plan.folder(config)
     count = 0
@@ -303,9 +313,13 @@ def process(config, plan, image, baseline, state, groups, limit):
             sid = item['symbol']
             if sid in state['finished'] or baseline[sid]['state'] != 'different':
                 continue
-            if (root/'pause').exists() or (config.root/'state/auto/pause').exists():
+            if paused(config):
                 return dict(status(config), stopped='pause file')
             if count == limit:
+                if 'parent' in plan and any(
+                        baseline[i['symbol']]['source_sha256'] != state['files'][plan['units'][i['unit']]]
+                        for i in group):
+                    checkpoint(config, plan, image, state, baseline, batch=group)
                 return status(config)
             log(phase, sid, item['prototype'], flush=True)
             state['active'] = dict(pid=os.getpid(), phase=phase, symbol=sid)
@@ -324,6 +338,10 @@ def process(config, plan, image, baseline, state, groups, limit):
         if phase not in state.get('checked', []):
             baseline = checkpoint(config, plan, image, state, baseline,
                                   batch=group if 'parent' in plan else None)
+            if 'parent' in plan and any(state['finished'].get(i['symbol'], {}).get('status') == 'parked'
+                                        for i in group):
+                from . import auto_repair
+                baseline, _ = auto_repair.repair(config, plan, image, state, baseline, 1)
             state.setdefault('checked', []).append(phase)
             atomic_json(root/'run.json', state)
             if phase in plan:
@@ -389,6 +407,7 @@ def status(config):
     current = latest(root, base, state)
     result = dict(scope='isolated', profile=plan['profile']['status'], checked=state.get('checked', []))
     if 'parent' in plan:
+        result['type_trials'] = dict(Counter(t['status'] for t in state.get('type_trials', {}).values()))
         result.update(units=len(plan['units']), retained_candidates=len(plan['seeds']),
                       population=len(current), refilled=state.get('batch'))
         result['analysis_available'] = sum(

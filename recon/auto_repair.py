@@ -1,0 +1,225 @@
+"""Check bounded type proposals against affected owners in an isolated source queue."""
+from contextlib import closing
+from hashlib import sha256
+import re
+
+from match import Unusable
+from . import auto, auto_plan, auto_types, build, comparison, disasm
+from .config import ReconError
+from .output import status as log
+from .util import atomic_bytes, atomic_json, digest
+
+
+def saved(config, profile, item, evidence, *, reference=False):
+    """Read only an engine comparison for the named original, symbol and owner."""
+    key, candidate = evidence['context'], evidence['candidate']
+    if not all(re.fullmatch('[0-9a-f]{64}', k) for k in (key, candidate)):
+        raise ReconError('invalid saved comparison')
+    folder = build.tree_path(config.root, 'state/comparisons/'+key)
+    record = auto.read(folder/'baseline.json')
+    identity = record['identity']
+    report = auto.read(folder/candidate/('reference.json' if reference else 'comparison.json'))
+    body = (folder/candidate/'body').read_bytes()
+    if (digest([identity, record['inputs'], record['baseline']]) != key
+            or any(identity[k] != profile[k] for k in ('program', 'program_sha256'))
+            or any(identity[k] != item[k] for k in ('symbol', 'unit'))
+            or sha256(body).hexdigest() != candidate or digest(report) != evidence['report']
+            or report['state'] != evidence['state'] or report.get('regressions')):
+        raise ReconError('changed type trial evidence')
+    comparison.body_bytes(body)
+    return body, report
+
+
+def callees(db, item):
+    rows = [disasm.read_function(db, key) for key, in db.execute(
+        'SELECT id FROM functions WHERE address=? AND coverage=1', (item['address'],))]
+    matches = [row for row in rows if (item['symbol'] == f"{row['symbol_table']}:{row['symbol_index']}"
+               and item['unit'] == f"{row['unit_table']}:{row['unit_index']}"
+               and row['prototype'] == item['prototype'] and row['size'] == item['size'])]
+    return list(matches[0]['listing'].get('callee_prototypes', {}).values()) if len(matches) == 1 else []
+
+
+def proposals(config, plan, state, current, files, histories, db):
+    items = {i['symbol']: i for i in plan['pilot']+plan['remainder']}
+    seen = set()
+    for finished in histories:
+        for sid, result in sorted(finished.items(), key=lambda pair: not pair[1].get('header_request')):
+            if sid not in items or current[sid]['state'] != 'different' or result['status'] != 'parked':
+                continue
+            item = items[sid]
+            sources = []
+            if result.get('header_request'):
+                sources.append((result.get('strongest') if result.get('retained') != 'source' else None,
+                                result.get('retained') == 'reference'))
+            sources.extend((e, False) for job in result['runs'] for e in job.get('evidence', [])
+                           if e['state'] == 'compile_failed')
+            for evidence, reference in sources:
+                body, diagnostics = None, []
+                if evidence:
+                    body, report = saved(config, plan['profile'], item, evidence, reference=reference)
+                    if report['state'] == 'compile_failed':
+                        diagnostics.append(report['diagnostics'])
+                for proposal in auto_types.proposals(
+                        files, item, current[sid], request=result.get('header_request', ''),
+                        diagnostics=diagnostics, evidence=callees(db, item),
+                        failed_body=body.decode() if diagnostics else ''):
+                    if (proposal['kind'] == 'arithmetic') != bool(diagnostics):
+                        continue
+                    key = digest([sid, proposal, (evidence or {}).get('candidate'), state['files']])
+                    if key in state.get('type_trials', {}) or key in seen:
+                        continue
+                    seen.add(key)
+                    yield key, item, proposal, body
+
+
+def affected(plan, current, item, changes):
+    """Every consumer of any edited header participates, including exact siblings."""
+    paths = {'/checkout/'+name for name in changes}
+    owners = {item['unit']}
+    items = plan['pilot']+plan['remainder']
+    for other in items:
+        dependencies = current[other['symbol']]['dependencies']
+        if paths.intersection(dependencies) or any(isinstance(info, dict) and info.get('path') in paths
+                                                 for info in dependencies.values()):
+            owners.add(other['unit'])
+    return [i for i in items if i['unit'] in owners]
+
+
+def recover(root, plan, state):
+    """Complete a group of verified replacements after interruption at any write."""
+    pending = state['pending_type']
+    updates = pending['updates']
+    snapshot = auto.read(build.tree_path(root/'checks', pending['snapshot']+'.json'))
+    if (digest(snapshot) != pending['snapshot'] or snapshot['plan'] != digest(plan)
+            or not updates or updates.keys()-state['files'].keys() or state.get('pending')):
+        raise ReconError('damaged pending type checkpoint')
+    actual = comparison.source_inputs(root/'current')
+    if actual.keys() != state['files'].keys():
+        raise ReconError('foreign files during type integration')
+    for name, old in state['files'].items():
+        if actual[name] not in (old, updates.get(name, old)):
+            raise ReconError('foreign edit during type integration')
+    staged = {}
+    for name, expected in updates.items():
+        if name not in plan['units'].values() and not name.endswith('.h'):
+            raise ReconError('unexpected type update')
+        content = build.tree_path(root/'type-stage', expected).read_bytes()
+        if sha256(content).hexdigest() != expected:
+            raise ReconError('damaged staged type update')
+        staged[name] = content
+    for name, content in staged.items():
+        if actual[name] != updates[name]:
+            atomic_bytes(build.tree_path(root/'current', name), content)
+    state['files'].update(updates)
+    if comparison.source_inputs(root/'current') != state['files']:
+        raise ReconError('inconsistent type integration')
+    state['snapshot'] = pending['snapshot']
+    state.setdefault('type_trials', {})[pending['key']] = pending['trial']
+    del state['pending_type']
+    atomic_json(root/'run.json', state)
+
+
+def check(config, plan, image, state, current, key, item, proposal, body):
+    root = auto_plan.folder(config)
+    tree = root/'current'
+    sid = item['symbol']
+    changes = proposal['changes']
+    if not changes or not all(name in state['files'] and name.endswith('.h') and
+                              '/checkout/'+name in current[sid]['dependencies'] for name in changes):
+        raise ReconError('unexpected type proposal input')
+    for data in changes.values():
+        comparison.style(data, header=True)
+    edits = {name: text.encode() for name, text in changes.items()}
+    unit = auto.Candidate(config, plan, item, current[sid])
+    if body:
+        edits[unit.source] = unit.body(body)
+    if unit.inputs != state['files']:
+        raise ReconError('changed type proposal source')
+    selected = affected(plan, current, item, changes)
+    prior = {i['symbol']: current[i['symbol']] for i in selected}
+    trial = dict(symbol=sid, kind=proposal['kind'], type=proposal['type'], headers=sorted(changes),
+                 owners=sorted({i['unit'] for i in selected}), status='rejected')
+
+    def measure():
+        return auto_plan.measure(config, plan, image, tree, selected, assisted=True, replacements=edits)
+
+    try:
+        after = measure()
+    except (comparison.CompileError, Unusable) as error:
+        trial['reason'] = str(error)[:1024]
+        return trial
+    if prior.keys() != after.keys():
+        raise ReconError('incomplete type trial')
+    trial.update(state=after[sid]['state'], percentage=after[sid]['percentage'], measured=digest(after))
+    if after[sid]['state'] != 'exact':
+        trial['reason'] = 'target remains unresolved'
+        return trial
+    try:
+        auto.preserved(prior, after, state['finished'])
+    except ReconError as error:
+        trial['reason'] = str(error)
+        return trial
+    if any(before['state'] == 'unverified' and before['percentage'] == 100
+           and after[s]['state'] != 'exact' and after[s]['percentage'] < 100 for s, before in prior.items()):
+        trial['reason'] = 'lost provisional byte agreement'
+        return trial
+    if measure() != after:
+        raise ReconError('type comparison did not reproduce')
+    unit.check_inputs()
+    snapshot = dict(plan=digest(plan), results=current | after)
+    stamp = digest(snapshot)
+    atomic_json(root/'checks'/(stamp+'.json'), snapshot)
+    updates = {name: sha256(data).hexdigest() for name, data in edits.items()}
+    for name, value in updates.items():
+        atomic_bytes(root/'type-stage'/value, edits[name])
+    trial.update(status='accepted', snapshot=stamp)
+    state['pending_type'] = dict(key=key, updates=updates, snapshot=stamp, trial=trial)
+    atomic_json(root/'run.json', state)
+    recover(root, plan, state)
+    return trial
+
+
+def repair(config, plan, image, state, current, limit, *, previous=None):
+    """Run serially under the coordinator lock, only at a checked batch boundary."""
+    if any(k in state for k in ('active', 'pending', 'paused', 'pending_type')):
+        raise ReconError('finish interrupted function work before type trials')
+    root = auto_plan.folder(config)
+    results = []
+    db = disasm.open_index(config, auto_plan.PROGRAM, expected_sha=plan['profile']['program_sha256'])
+    if db is None:
+        raise ReconError('missing listing for type analysis')
+    with closing(db):
+        while len(results) < limit:
+            if auto.paused(config):
+                break
+            files = {name: (root/'current'/name).read_bytes().decode() for name in state['files']}
+            candidate = next(proposals(config, plan, state, current, files,
+                                       (state['finished'], previous or {}), db), None)
+            if not candidate:
+                break
+            key, item, proposal, body = candidate
+            log('Checking type', proposal['type'], item['symbol'], flush=True)
+            trial = check(config, plan, image, state, current, key, item, proposal, body)
+            if trial['status'] == 'accepted':
+                current = auto.latest(root, auto.read(root/'baseline.json'), state)
+            else:
+                state.setdefault('type_trials', {})[key] = trial
+                atomic_json(root/'run.json', state)
+            results.append(trial)
+    return current, results
+
+
+def run(config, limit):
+    """Check the continuation's requests and older attempts against today's declarations."""
+    from . import auto_extend
+    view, plan, image = auto_extend.prepare(config)
+    current, state = auto.initialize(view, plan)
+    if 'active' in state or 'paused' in state:
+        raise ReconError('resume active work before type trials')
+    changed = [i for i in plan['pilot']+plan['remainder']
+               if state['files'][plan['units'][i['unit']]] != current[i['symbol']]['source_sha256']]
+    if changed:
+        current = auto.checkpoint(view, plan, image, state, current, batch=changed)
+    previous = auto.read(auto_plan.folder(config)/'run.json')['finished']
+    _, trials = repair(view, plan, image, state, current, limit, previous=previous)
+    return dict(scope='isolated', trials=trials, accepted=sum(t['status'] == 'accepted' for t in trials))

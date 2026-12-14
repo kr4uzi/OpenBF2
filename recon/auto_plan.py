@@ -175,14 +175,14 @@ def measure(config, plan, image, tree, selected, *, assisted=False, replacements
     rows = {row['unit']: row for row in manifest['units']}
     for key, row in rows.items():
         allowed = ('library',) if key == runtime_id else ('cached', 'built')
-        if row['status'] == 'failed' and row.get('reason', '').startswith(
+        identity = dict(profile['identity'], options=plan.get('experiments', {}).get(key, profile['spec']))
+        if row['status'] == 'failed' and row['identity'] == identity and row.get('reason', '').startswith(
                 ('compiler exit ', 'dependency scan exit ')):
             with Path(row['log']).open('rb') as stream:
                 message = stream.read(4096).decode(errors='replace')
             raise comparison.CompileError('queue build failed '+key+' '+row['reason']+'\n'+message)
         if (row['status'] not in allowed or row['kind'] != desc['units'][key]['kind']
-                or row['identity'] != dict(profile['identity'],
-                    options=plan.get('experiments', {}).get(key, profile['spec']))):
+                or row['identity'] != identity):
             raise ReconError('queue build failed '+key+' '+row.get('reason', row['status']))
         for path, info in row.get('dependencies', {}).items():
             if info == 'kit' and not path.startswith('/checkout/'):
