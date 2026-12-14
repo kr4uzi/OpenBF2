@@ -233,6 +233,10 @@ still differ. The proposal uses a common C++98 bit stream declaration and
 the existing release assertion macro. Map strings use 16-bit lengths and
 bulk reads. Demo announcements use 8-bit lengths and individual characters.
 The two formats share the final stream check and buffer trimming.
+Other files that depend only on their own header and the same bit stream
+include tree can try the installed declaration without a body rewrite.
+Both the queued layout and the installed subset must match the expected
+inputs. The compiler checks the reduced dependency list on the fresh build.
 
 Run `python3 tests/serialization_debug_sites.py --installer <installer>`
 with the pinned editor installer to check the six assertion expressions

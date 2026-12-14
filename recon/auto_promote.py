@@ -197,6 +197,7 @@ def _select(config, candidates, scope, baseline, desc, units, unit, limit, pendi
         inputs = {p: baseline[p] for p in owners.project(candidate.dependencies) if p in baseline}
         if candidate.path in auto_serialization.PAIRS:
             inputs[auto_serialization.DEBUG] = baseline.get(auto_serialization.DEBUG, b'')
+        if candidate.path in auto_serialization.PAIRS or auto_serialization.STREAM in inputs:
             inputs['serialization'] = Path(auto_serialization.__file__).read_bytes()
         stamp = digest([candidate.checkpoint, hashes(inputs), policy, limit])
         path = headers._path(config.root, 'state/owners/blocked/'+stamp+'.json')

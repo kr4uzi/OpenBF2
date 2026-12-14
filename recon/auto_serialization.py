@@ -158,20 +158,27 @@ private:
 
 
 def inputs(path, files, live):
-    """One extra production dependency is needed for the editor's release assertions."""
+    """Share one checked layout. The paired proposal also needs the release assertions."""
+    unused = {'src/Math/Quat.h', 'src/Math/Vec3.h', 'src/Platform/X87Compat.h'}
+    header = path[:-4]+'.h'
+    closure = unused | {path, header, STREAM}
     if path not in PAIRS:
+        # A later consumer can have the same isolated stream and no other project
+        # dependencies. Try the installed subset without changing any of its bodies.
+        if (STREAM in live and files.keys() == closure
+                and sha256(files[STREAM]).hexdigest() == _STREAM_SHA
+                and live[STREAM] == _stream_header(files[STREAM])):
+            return {path: files[path], header: files[header], STREAM: live[STREAM]}, set()
         return files, set()
     if sha256(live.get(DEBUG, b'')).hexdigest() != _DEBUG_SHA:
         raise ReconError('expected the checked release assertion header')
-    unused = {'src/Math/Quat.h', 'src/Math/Vec3.h', 'src/Platform/X87Compat.h'}
-    if files.keys() != unused | {path, path[:-4]+'.h', STREAM, STRINGS}:
+    if files.keys() != closure | {STRINGS}:
         raise ReconError('changed metadata include closure')
     marker = b'#include "../IO/BitStream.h"'
     if files[path].count(marker) != 1 or b'../Core/Debug.h' in files[path]:
         raise ReconError('different metadata includes')
     result = {k: v for k, v in files.items() if k not in unused}
     result[path] = files[path].replace(marker, b'#include "../Core/Debug.h"\n'+marker)
-    header = path[:-4]+'.h'
     cleaned = auto_headers._clean(files[header])
     result[header] = re.sub(r'(?m)^      (?=\S.* m_\w+)', '    ', cleaned).encode()
     result[STREAM] = _stream_header(files[STREAM])

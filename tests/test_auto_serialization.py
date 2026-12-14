@@ -130,3 +130,21 @@ class Serialization(TestCase):
             with self.assertRaises(ReconError):
                 serial.inputs(path, queue, {serial.DEBUG: b'changed'})
         self.assertEqual(serial.inputs('src/Other.cpp', queue, {}), (queue, set()))
+
+    def test_other_stream_consumer_reuses_only_the_checked_subset(self):
+        path, header = 'src/Game/Other.cpp', 'src/Game/Other.h'
+        stream = b'unsigned char* m_buffer;\nunsigned int getBitPosition() const;'
+        queue = {path: BITSTREAM.encode(), header: b'class Other {};', serial.STREAM: stream,
+                 'src/Math/Quat.h': b'', 'src/Math/Vec3.h': b'', 'src/Platform/X87Compat.h': b''}
+        self.enterContext(patch.object(serial, '_STREAM_SHA', sha256(stream).hexdigest()))
+        live = {serial.STREAM: serial._stream_header(stream)}
+        files, added = serial.inputs(path, queue, live)
+        self.assertEqual(files, {path: queue[path], header: queue[header], **live})
+        self.assertEqual(added, set())
+        overlay = auto_headers.propose(live, files, files.keys()-{path})
+        self.assertEqual(overlay['reused'], [serial.STREAM])
+        self.assertEqual(overlay['conflicts'], {})
+        for source, existing in [(queue, {}), (queue, {serial.STREAM: b'changed'}),
+                                 (queue | {serial.STREAM: b'changed'}, live),
+                                 (queue | {'extra.h': b'unchanged'}, live)]:
+            self.assertEqual(serial.inputs(path, source, existing), (source, set()))
