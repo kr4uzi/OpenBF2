@@ -106,3 +106,98 @@ independent range, with an unsupported signature or with a failed object
 remain in the denominator with no percentage. A trusted retail database
 with procedure lengths and function publics is still missing. Linked
 translation unit ownership and complete Windows unit checks remain open.
+
+## Independent image checks
+
+The [additional comparisons](../recon/auto_windows.py) reuse those saved
+dedicated-server objects. They leave the original 22-method replay intact.
+These settings may differ from client, diagnostic and editor settings.
+The following local check requires the saved compilation for the current
+production sources. It invokes no compiler.
+
+```sh
+python3 -m recon auto windows --program bf2-w32ded
+python3 -m recon auto windows --program bf2-client
+python3 -m recon auto windows --program BF2_r.exe
+python3 -m recon auto windows --program editor-engine
+```
+
+The program selects one registered 32-bit PE from the inventory or the
+client's diagnostic counterpart from the editor extraction lock.
+The report includes the image digest, source mapping, compilation digest,
+judge digest and proposed locations. A changed input or result produces
+a distinct report under `state/windows-identification/`. If a record for
+the same result already exists it must agree byte for byte. Running the
+same command again rechecks the same inputs. The editor engine has no
+scored shared methods and returns `blocked` with exit code 1.
+
+Measurements with the same seven sources and 59 marked methods gave the
+following per-image results. The same method can appear on several rows.
+
+| Image | Scored | Proposed original bytes | Full byte agreements | Exact |
+| --- | ---: | ---: | ---: | ---: |
+| Dedicated server | 28 | 1,836 | 10 | 0 |
+| Retail client | 15 | 1,549 | 2 | 0 |
+| Diagnostic client | 17 | 788 | 9 | 0 |
+| Editor engine | 0 | 0 | 0 | 0 |
+
+The [buffer reader](../recon/windows_buffers.py) extends dedicated coverage
+by six methods and finds the same six in the retail client. It pairs the
+pointer and size getters for MapInfo and DemoAvailableInfo with their
+writers. Each pair must test the same dirty flag and call one writer.
+Two occurrences of a resize constant and the relative dirty-flag offset
+come from the named Linux methods. Both PE writers must agree on three
+helper destinations. The reader checks reachable instructions and return
+flow, allowing one recognized alignment instruction between blocks.
+The six scores range from 0.38% to 20%. The diagnostic client lacks the
+same MapInfo discriminator, so the buffer reader withholds both pairs.
+Its 17 ranges come exclusively from the stream reader.
+
+The [export reader](../recon/windows_exports.py) also runs without
+objects or Linux input through `windows_exports.identify(config, program)`.
+It records executable entries, excludes forwarded exports and keeps
+data separate. Aliases, overlapping ordinal entries, unsupported flow and
+gaps prevent a proposed range. A direct call records a destination only.
+The editor engine has 131 named code entries and 32 data exports. The
+bounded decoder finds 114 provisional extents. None yielded a comparison
+against the seven shared units. Even for a named export, inferred length
+leaves the procedure boundary unverified.
+
+## Scheduling editor and shared exports
+
+`auto schedule` includes the registered PE programs in `windows.programs`.
+It lists unavailable inputs separately. A diagnostic build can supply
+evidence but cannot enter the target queue. The scheduler counts shared
+decorated names only among independently bounded exports. An unqualified
+name such as `LoadPlugin` can refer to a different implementation in each
+plugin.
+
+Use `auto targets` for isolated source hypotheses that do not require a
+shared production unit. It accepts a registered PE program. Omitting the
+program considers all registered PE targets with the editor engine first.
+The default is one probe. A command can request up to 16.
+
+```sh
+python3 -m recon auto targets --program editor-engine --units 3 --compile
+python3 -m recon auto targets --program editor-engine --units 3
+```
+
+The first command can compile missing probes with the checked Windows kit
+using `/O2 /MD` without the dedicated-server definition. The second replays
+the saved object, source and comparison offline. A matching source and
+compile command can share one compilation across images. Each original
+image, entry and range still needs an independent comparison. The source
+and report stay under `state/auto-targets/`. Partial classes never supply
+production headers or proof of a full class layout.
+
+The editor engine has 32 candidate copy assignments. The initial three
+five-byte bodies return the destination object. All 15 bytes agreed on
+build and replay. The four-byte stack adjustment and decorated method
+names support this hypothesis. Other operations, field layout and
+original source ownership remain unresolved. The original extents are
+provisional. No probe updates a ledger.
+
+For `CBF2VoipServer::IsRunning`, the editor and retail DLLs shared one
+compiled object. Both three-byte ranges agreed in separate measurements
+and replayed offline. This checks a getter hypothesis, including its
+assumed member location. The remaining class layout is unknown.

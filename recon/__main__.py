@@ -92,7 +92,8 @@ def parser():
     auto = commands.add_parser('auto', help='prepare, run or inspect the isolated function queue')
     auto.add_argument('action', choices=['prepare', 'run', 'status', 'verify', 'continue', 'recheck',
                                          'discover', 'schedule', 'evidence', 'expand', 'repair', 'profiles', 'eligible', 'publish',
-                                         'bootstrap', 'advance', 'promote', 'supervise', 'windows'])
+                                         'bootstrap', 'advance', 'promote', 'supervise', 'windows', 'targets'])
+    auto.add_argument('--program', help='one registered PE target, or a paired diagnostic for windows')
     auto.add_argument('--passes', type=int, help='maximum supervisor passes, default until idle or stopped')
     auto.add_argument('--retries', type=int, help='supervisor retries per pass for transient build-host failures')
     auto.add_argument('--compile', action='store_true', help='build fresh Windows comparison objects')
@@ -151,14 +152,16 @@ def main(argv=None):
                            auto_publish, auto_repair, ownership_profile)
             selected = args.profile or ownership_profile.PATH
             if (args.action != 'run' and args.pilot
-                    or args.compile and args.action != 'windows'
+                    or args.program is not None and (args.action not in ('targets', 'windows') or not args.program)
+                    or args.compile and (args.action not in ('windows', 'targets')
+                                         or args.action == 'windows' and args.program)
                     or args.windows and args.action != 'supervise'
                     or args.passes is not None and (args.action != 'supervise' or args.passes < 1)
                     or args.retries is not None and (args.action != 'supervise' or args.retries < 0)
                     or args.limit is not None and args.action not in (
                         'run', 'continue', 'expand', 'advance', 'repair', 'profiles', 'promote', 'supervise')
                     or args.limit is not None and args.limit < 1
-                    or args.units is not None and (args.action not in ('expand', 'advance', 'promote', 'supervise') or args.units < 1)
+                    or args.units is not None and (args.action not in ('expand', 'advance', 'promote', 'supervise', 'targets') or args.units < 1)
                     or args.apply and args.action not in ('bootstrap', 'advance', 'promote', 'supervise')
                     or args.action not in ('eligible', 'publish', 'evidence') and args.symbol
                     or args.unit is not None and (not args.unit or args.action not in ('eligible', 'publish', 'recheck', 'promote'))
@@ -198,7 +201,12 @@ def main(argv=None):
                 with command_signals(), run_lock(config.root):
                     if args.action == 'windows':
                         from . import auto_windows
-                        result = auto_windows.run(config, compile=args.compile)
+                        result = (auto_windows.additional(config, args.program, save=True) if args.program
+                                  else auto_windows.run(config, compile=args.compile))
+                    elif args.action == 'targets':
+                        from . import auto_targets
+                        result = auto_targets.run(config, [args.program] if args.program else (),
+                                                  units=args.units or 1, compile=args.compile)
                     elif args.action == 'supervise':
                         from . import auto_supervise
                         result = auto_supervise.run(config, args.units or 1, args.limit or 0, passes=args.passes,
@@ -236,7 +244,7 @@ def main(argv=None):
                         result = auto.run(config, limit=args.limit, pilot=args.pilot, verify=args.action == 'verify')
             print(dumps(result), end='')
             return int('stopped' in result or result.get('status') == 'blocked'
-                       or args.action == 'windows' and result['status'] != 'measured'
+                       or args.action in ('windows', 'targets') and result['status'] != 'measured'
                        or args.action == 'publish' and (result['blocked'] > 0 or not result['candidates']))
         elif args.command == 'extract':
             from . import extract

@@ -33,8 +33,8 @@ def unique_keys(pairs):
     return dict(pairs)
 
 
-def compile_command(unit):
-    return ['wine', '/opt/msvc1310/bin/cl.exe', '/nologo', '/c', '/O2', '/MD', '/DDEDICATED=1',
+def compile_command(unit, *, dedicated=True):
+    return ['wine', '/opt/msvc1310/bin/cl.exe', '/nologo', '/c', '/O2', '/MD', *(['/DDEDICATED=1'] if dedicated else []),
             r'/IZ:\opt\msvc1310\include', r'/IZ:\opt\msvc1310\psdk\include', r'/IZ:\checkout',
             '/Fo'+Path(unit).stem+'.obj', 'Z:\\checkout\\'+unit.replace('/', '\\')]
 
@@ -103,7 +103,7 @@ def _serve(payload):
             for unit in payload['units']:
                 if unit not in payload['files'] or not unit.endswith('.cpp'):
                     raise ValueError('missing source')
-                command = compile_command(unit)
+                command = compile_command(unit, dedicated=payload['dedicated'])
                 start = time.monotonic()
                 proc = execute(command, capture=True, merged=True)
                 row = dict(unit=unit, command=command, status=proc.returncode,
@@ -148,7 +148,7 @@ def _call(config, payload):
     return json.loads(result.stdout, object_pairs_hook=unique_keys)
 
 
-def _request(config, files, units, shared):
+def _request(config, files, units, shared, dedicated=True):
     pins = {k: file_hash(config.root/'toolchains'/KIT/k) for k in ('lock', 'expect.toml', 'media.lock')}
     sources = {k: sha256(data).hexdigest() for k, data in files.items()}
     if (not 1 <= len(units) <= 16 or not shared and len(units) not in (3, 8)
@@ -160,7 +160,7 @@ def _request(config, files, units, shared):
                    or Path(p).suffix not in ('.cpp', '.h', '.hpp', '.inl')
                    for p in files)):
         raise ValueError('invalid pilot source set')
-    commands = [compile_command(u) for u in units]
+    commands = [compile_command(u, dedicated=dedicated) for u in units]
     key = digest([sources, pins, commands])
     folder = config.root/('state/windows' if shared else 'state/auto/windows')/key
     if folder.resolve() != folder:
@@ -168,27 +168,31 @@ def _request(config, files, units, shared):
     return folder, pins, sources, commands
 
 
-def recorded(config, files, units):
+def recorded(config, files, units, *, dedicated=True):
     """A present record must replay, including a damaged record or broken link."""
-    folder, _, _, _ = _request(config, files, units, True)
+    folder, _, _, _ = _request(config, files, units, True, dedicated)
     current = folder/'current.json'
     return current.exists() or current.is_symlink()
 
 
-def objects(config, files, units, *, compile=False, shared=False):
+def objects(config, files, units, *, compile=False, shared=False, dedicated=True, compilation=None):
     """Compile once in a disposable tree or recheck the recorded bytes offline."""
-    folder, pins, sources, commands = _request(config, files, units, shared)
+    folder, pins, sources, commands = _request(config, files, units, shared, dedicated)
+    if compilation is not None and (compile or not shared):
+        raise ValueError('compilation identity requires shared offline replay')
     if compile and not shared and folder.exists():
         raise ValueError('linked or existing Windows pilot output')
     if compile:
-        report = _call(config, dict(units=units, pins=pins, sources=sources,
+        report = _call(config, dict(units=units, pins=pins, sources=sources, dedicated=dedicated,
                                     files={k: base64.b64encode(v).decode('ascii') for k, v in files.items()}))
     else:
         if shared:
-            current = json.loads(read_input(folder/'current.json'), object_pairs_hook=unique_keys)
-            if not re.fullmatch('[a-f0-9]{64}', current['compilation_sha256']):
+            if compilation is None:
+                current = json.loads(read_input(folder/'current.json'), object_pairs_hook=unique_keys)
+                compilation = current['compilation_sha256']
+            if not re.fullmatch('[a-f0-9]{64}', compilation):
                 raise ValueError('invalid Windows compilation reference')
-            folder /= current['compilation_sha256']
+            folder /= compilation
         report = json.loads(read_input(folder/'results.json'), object_pairs_hook=unique_keys)
         if shared and digest(report) != folder.name:
             raise ValueError('changed Windows compilation record')
