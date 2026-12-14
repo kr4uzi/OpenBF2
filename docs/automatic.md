@@ -78,7 +78,9 @@ and unchanged failures do not. A dashboard error stops publication.
 Use `--windows` to check the production source snapshot after a pass,
 reusing a current Windows comparison and checking again after the source
 or build mapping changes. The Windows result is reported separately and
-cannot award production credit.
+cannot award production credit. The supervisor summary in `auto status`
+sets `windows.current_inputs` to false when its comparison predates a
+source or mapping change. Use `auto windows` for the current replay.
 
 ## Reading the measurements
 
@@ -252,7 +254,10 @@ outside production scope. They use byte equality to estimate header reuse.
 All three commands skip a pending job when a current applied production
 receipt verifies its owner, binding and function. This requires the original,
 judge, settings, mapping, source inputs, dependencies and joint object
-evidence to agree. A skipped job stays pending in isolated totals and uses
+evidence to agree. A subsequent checked body edit can retain this scheduling
+hint when a function receipt connects the two source hashes, the entire
+object and all comparison facts are unchanged, and the only dependency
+change is that source file. A skipped job stays pending in isolated totals and uses
 no worker budget. The next pass checks the evidence and prerequisites again.
 No scheduling decision supplies a match fact.
 

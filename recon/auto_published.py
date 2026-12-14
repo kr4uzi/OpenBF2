@@ -4,6 +4,7 @@ An isolated queue can retain an older, different implementation. Never change
 its verdicts, account a worker attempt or award a match from this lookup.
 """
 from collections import Counter
+from hashlib import sha256
 import json
 from pathlib import Path
 import re
@@ -88,8 +89,42 @@ def _symbols(root, profile, desc, live, receipt):
     return result
 
 
+def _same_object(root, row, entry, previous, current):
+    """Accept one checked body replacement only if the complete object is unchanged."""
+    from .loop import session_key
+    old = row['after']
+    name = row['source']
+    _check(old['source_sha256'] == previous and old['unit_state'] == 'complete'
+           and old['facts_sha256'] == digest(old['facts']))
+    for sid, slot in entry['bodies'].items():
+        key = session_key(row['program_sha256'], sid, False)
+        path = headers._path(root, 'results/functions/'+key+'.json')
+        if not path.is_file():
+            continue
+        record = json.loads(path.read_bytes())
+        new = record['after']
+        if record['before'] != previous or new['source_sha256'] != current:
+            continue
+        identity, settings = record['identity'], record['profile']
+        _check(file_hash(path) == digest(record) and identity['symbol'] == sid
+               and all(identity[k] == row[k] for k in ('program', 'program_sha256', 'unit', 'source',
+                                                       'description', 'judge', 'assessment', 'comparison'))
+               and identity.get('runtime') == row.get('runtime')
+               and settings['status'] == 'validated' and settings['fingerprint'] == identity['profile']
+               and settings['identity'] == row['toolchain'] and settings['spec'] == row['options'])
+        body = (root/name).read_bytes().partition(('/* recon:'+slot+' */').encode())[2]
+        body = comparison.body_bytes(body.partition(('/* end:'+slot+' */').encode())[0])
+        _check(sha256(body).hexdigest() == record['candidate'] and record['baseline'] == old['facts_sha256']
+               and all(new[k] == old[k] for k in ('facts', 'state', 'unit_state', 'object_sha256')))
+        dep = '/checkout/'+name
+        _check(old['dependencies'][dep] == dict(path=dep, sha256=previous)
+               and new['dependencies'] == old['dependencies'] | {dep: dict(path=dep, sha256=current)})
+        return dict(row, after=headers._summary(new))
+    raise ValueError('no matching production function receipt')
+
+
 def covered(config, profile):
-    """Return symbol-to-owner hints only for the complete, unchanged input tree."""
+    """Return scheduling hints only for a fully accounted production snapshot."""
     try:
         root = config.root
         program = profile['program']
@@ -105,10 +140,20 @@ def covered(config, profile):
         matches = []
         for path, receipt in headers._receipts(root):
             _check(receipt['applied'])
-            if path.name.startswith('owners-') and receipt['before'] | receipt['outputs'] == live:
+            if path.name.startswith('owners-'):
+                prior = receipt['before'] | receipt['outputs']
+                if prior.keys() != live.keys() or prior[mapping] != live[mapping]:
+                    continue
+                changed = {p for p in live if live[p] != prior[p]}
+                if changed - {row['source'] for row in receipt['units']}:
+                    continue
                 _check(path.name == 'owners-'+digest(dict(receipt, applied=False))+'.json'
                        and file_hash(path) == digest(receipt) and receipt['selection'] == ownership_profile.PATH
                        and mapping in receipt['outputs'])
+                if changed:
+                    rows = [_same_object(root, row, desc['units'][row['unit']], prior[row['source']], live[row['source']])
+                            if row['source'] in changed else row for row in receipt['units']]
+                    receipt = dict(receipt, units=rows)
                 matches.append(receipt)
         if len(matches) == 1:
             return _symbols(root, profile, desc, live, matches[0])

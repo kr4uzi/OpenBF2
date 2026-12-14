@@ -148,6 +148,9 @@ class Supervisor(unittest.TestCase):
         self.assertEqual(report['windows']['summary'], {'scored': 2})
         self.assertEqual(report['published'], [])
         self.assertEqual(report['passes'], 3)
+        self.assertTrue(supervisor.status(self.config)['windows']['current_inputs'])
+        atomic_json(self.root/'targets/bf2-linux-ia32/build.json', dict(updated=False))
+        self.assertFalse(supervisor.status(self.config)['windows']['current_inputs'])
 
     def test_cli_bounds(self):
         with patch.object(cli, 'Config', return_value=self.config), patch.object(cli, 'print'), \

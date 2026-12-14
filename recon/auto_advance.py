@@ -2,7 +2,7 @@
 import re
 
 from . import (auto, auto_bootstrap, auto_discover, auto_evidence, auto_extend, auto_plan, auto_schedule,
-               auto_owners, auto_promote, auto_publish, auto_repair, build, headers, ownership_profile, source)
+               auto_owners, auto_promote, auto_publish, auto_published, auto_repair, build, headers, ownership_profile, source)
 from .config import ReconError
 from .util import digest
 
@@ -63,6 +63,12 @@ def _changes(queue, desc):
                 if all(b'__LINE__' not in b for b in bodies) and len(set(map(_without_comments, bodies))) == 1:
                     continue
         selected.append(sid)
+    if selected:
+        # A portable production body may reproduce the exact same object as
+        # the older isolated text. Do not keep replaying that old spelling.
+        covered = auto_published.covered(queue, plan['profile'])
+        owners = {item['symbol']: item['unit'] for item in items}
+        selected = [sid for sid in selected if covered.get(sid) != owners[sid]]
     return selected
 
 

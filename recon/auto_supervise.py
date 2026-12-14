@@ -39,6 +39,8 @@ def summary(state):
 
 def status(config):
     result = summary(_read(_path(config)))
+    if 'windows' in result:
+        result['windows']['current_inputs'] = result['windows']['inputs'] == auto_dashboard._inputs(config.root)
     if result.get('status') == 'running':
         with journal.run_lock(config.root, required=False) as available:
             if available:

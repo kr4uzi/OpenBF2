@@ -1,4 +1,5 @@
 from copy import deepcopy
+from hashlib import sha256
 from pathlib import Path
 import tempfile
 from types import SimpleNamespace
@@ -83,6 +84,36 @@ class PublishedTest(unittest.TestCase):
         atomic_json(path, dict(self.proof, applied=False))
         self.assertEqual(self.lookup(), {})
         atomic_json(path, dict(self.proof, limit=3))
+        self.assertEqual(self.lookup(), {})
+
+    def test_function_replacement_must_reproduce_the_joint_object(self):
+        from recon.loop import session_key
+        self.store(self.proof)
+        row = self.proof['units'][0]
+        sid = row['symbol']
+        source = self.root/row['source']
+        old = row['after']
+        source.write_text(source.read_text().replace('return 1;', 'return 1 + 0;'))
+        self.assertEqual(self.lookup(), {})
+        new = dict(old, source_sha256=file_hash(source),
+                   dependencies=build.dependency_hashes(self.root, old['dependencies']))
+        del new['facts_sha256']
+        record = dict(identity={k: v for k, v in row.items() if k != 'after'},
+                      profile=dict(status='validated', fingerprint=row['profile'], spec=row['options'],
+                                   identity=row['toolchain']), candidate=sha256(b'{ return 1 + 0; }').hexdigest(),
+                      before=old['source_sha256'], baseline=old['facts_sha256'], after=new)
+        key = session_key(row['program_sha256'], sid, False)
+        path = self.root/'results/functions'/(key+'.json')
+        atomic_json(path, record)
+        self.assertEqual(self.lookup(), self.expected)
+        for k in ('candidate', 'before', 'baseline'):
+            atomic_json(path, record | {k: 'stale'})
+            self.assertEqual(self.lookup(), {}, k)
+        for k in ('source_sha256', 'object_sha256', 'dependencies', 'facts', 'state', 'unit_state'):
+            atomic_json(path, dict(record, after=new | {k: 'changed'}))
+            self.assertEqual(self.lookup(), {}, k)
+        atomic_json(path, record)
+        (self.root/'src/t.h').write_text('struct T { int i; };')
         self.assertEqual(self.lookup(), {})
 
     def test_resealed_but_inconsistent_proof(self):
