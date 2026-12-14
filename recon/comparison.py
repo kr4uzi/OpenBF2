@@ -157,8 +157,11 @@ class Unit:
             self.identity['runtime'] = dict(unit=_RUNTIME_UNIT, object_sha256=sha256(self.runtime[1].data).hexdigest())
 
     def select(self):
-        return profiles.select(self.config, self.config.path(self.task['profile']),
-                                  self.task['experiment'], self.unit, pilot=self.pilot)
+        from . import auto_profiles
+        path = self.config.path(self.task['profile'])
+        if path == self.config.root/auto_profiles.PATH:
+            return auto_profiles.select(self.config, self.task['experiment'], self.unit, pilot=self.pilot)
+        return profiles.select(self.config, path, self.task['experiment'], self.unit, pilot=self.pilot)
 
     def check_inputs(self):
         if (self.inputs != source_inputs(self.source_root) or file_hash(self.description) != self.description_hash
