@@ -1,0 +1,113 @@
+{
+  "eligibility": "All attributed strong wrapper methods without a local owning string, local container or iteration loop. Keep distinct ABI lifetime entries, connection state queries and the borrowed-output parser forwarder. Compile both complete translation units. Test only the winner. Require every probe.",
+  "eligible": {
+    "33:4544": {
+      "accessor": [
+        37981,
+        45270,
+        29977
+      ],
+      "call": [
+        63197
+      ],
+      "destructor": [
+        12214,
+        61111,
+        59090
+      ]
+    },
+    "33:4631": {
+      "constructor": [
+        20583,
+        11493
+      ],
+      "destructor": [
+        17693,
+        37408,
+        15201
+      ]
+    }
+  },
+  "omitted": {
+    "33:4544": {
+      "33:25066": "line loop and local result string",
+      "33:27984": "completion loops",
+      "33:34449": "line loop and local result string",
+      "33:46346": "local result string"
+    },
+    "33:4631": {
+      "33:37139": "receive loop and local socket vector"
+    }
+  },
+  "prior_sha256": "54009c5ae207371de37d52d9e1e734ac011ba9f55014779a14d3374004beb4e4",
+  "ranking": "Exact discovery functions, unique exact bytes, then declaration order.",
+  "reference": "f8cd6928e0ed9e77a1f2d35a3419aa59f9d4b582",
+  "reference_pins": {
+    "Core/IBase.h": "81006185b52afe10e94d7165ef595a9be457a862cf8fa033e7ccba3188553f9e",
+    "Core/Mutex.h": "53d1b125be403431267331f6c45c7f671751da2186f6882083c2e14959414323",
+    "Core/StringUtil.h": "74963b75c247dae9d08aa526c38326f8bee96515eeae7dab8c21adcc5b669b5c",
+    "Core/Thread.h": "7a47b224c4f1bedd4be08faad4b15de3f204ba48e6a17a624dd5cd55e13a3662",
+    "IO/Console/BackendConsole.h": "c218f2acdd0fdef489ab6a5bc945c6974527d6c64358bfa9d36cdcf058534299",
+    "IO/Console/Console.h": "141ab3538738c39c3e822e48f728b5419f1ae519b3d7e8e15d37fb6010e8e627",
+    "IO/Console/LocalConsole.cpp": "13cb891f4376ed441805a137575a79a70e339eab6a8374a2302ba3c9b746870e",
+    "IO/Console/LocalConsole.h": "5dbfd5ded252ba324d8ac47fb564051c2f8915cc9c3d472271736ab206951f70",
+    "IO/Console/Manager.h": "1f4ce654a915f3078a2fa2bb508f99cccad57d71c034d469dc7bea29c7fb0725",
+    "IO/Console/Object.h": "346653e158963b09d494c34aad727b3cfe3d42c682f3db76f5783c0593d09d7b",
+    "IO/Console/Parser.h": "9451762619b7c15aa17b54761929a9593c1f9a1ced8594bb6bdbdec9027cacfe",
+    "IO/File/IFileSystem.h": "eb6863bbf7ff080969bb7fcb88470d2a50bad1d11ad97e4aea8273b21b09f09e",
+    "IO/Network/NetworkLayer/Socket/ISocket.h": "eef8d9a9891385511c9c0a5f370ee473ce670e007fb5d65997f164081b3833b2",
+    "IO/Network/NetworkLayer/Socket/UDPSocket.h": "3b031a36f45d1eb8c275baec569003815592e92a7d260db3b6924346f8ca8d34",
+    "IO/Network/PacketFilter.h": "7a97b3621e9d5c4c0b19387c8ec76cdbfca3546b9ccbae147c973ba300040af3",
+    "IO/Network/ProtocolLayer/NetServer.h": "b3b3410e454defde7bc27f55b3785112424223645879fc033f457b6e8b557303",
+    "IO/Network/ProtocolLayer/NetServerThread.cpp": "802b5190319b85c963f5c9a924984302c05d5f20bc3015c4300cb1cdd02f91c3",
+    "IO/Network/ProtocolLayer/NetServerThread.h": "a4d0d01dc00045fa2e99750df06d4ab59a062e4445926a3615f64643320b9440",
+    "IO/Network/ProtocolLayer/PResult.h": "a6d9a310a740f43a48c5f4f04c5f99da4509f55b868953bd26a97b1a2275a21e",
+    "IO/Network/ProtocolLayer/Packet.h": "0229f032b45f853d36ca107a70bfc1fb2118a70cd1611083c433cafacaeb2ae3",
+    "IO/Network/SocketManager.h": "66d5a7b5a44bc33929ca254daf347741eec69c6a9cd933c78d828f489231231d",
+    "IO/Stream/IStream.h": "924709955a7fd316b0fc63bfde6b5fbe35c458cf1132ac89ae514edd862f62c3"
+  },
+  "revealed_in_discovery": {
+    "auto-profile.json": {
+      "path": "cache/auto-profile-holdout.json",
+      "sha256": "5626e4d4eae465b486aad5abf9065694b39cc1c775d8ba8a5cebda08550b829b"
+    },
+    "dice.json": {
+      "path": "cache/dice-holdout.json",
+      "sha256": "6b29139db405fe8bea61e95379aa337f832d88d011620de74b4e043146860ee1"
+    },
+    "stream-profile.json": {
+      "path": "cache/stream-profile-holdout.json",
+      "sha256": "ff4dd68815d7ae5120d38cf1ef46b4784835e02dd0559460942847fea771301d"
+    }
+  },
+  "study": {
+    "anchors": [
+      "33:25511",
+      "33:23148",
+      "33:15235",
+      "33:60004",
+      "33:58978",
+      "33:67191",
+      "33:32612",
+      "33:26380",
+      "33:45429",
+      "33:18117",
+      "33:43097",
+      "33:64673"
+    ],
+    "discovery": {
+      "path": "cache/extended-discovery.json",
+      "sha256": "7a0911bd2ee1b86314721600be1e1937eedc1dc3ae41496ecfdc85f83a284410"
+    },
+    "holdout": {
+      "path": "cache/extended-holdout.json",
+      "sha256": "c6be3043f627993f1562f6a9a0af17373bd5d96fc55965bfa2c43883c8c38934"
+    },
+    "version": 2,
+    "worker_includes": [
+      "src",
+      "include"
+    ]
+  },
+  "version": 1
+}

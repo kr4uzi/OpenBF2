@@ -86,7 +86,8 @@ def check_contributions(program, reports, *, all_units, linker_made=()):
                     raise Unusable('repeated contribution range')
                 seen.add(key)
                 rows.append(dict(state='open', reason='unlocated allocated contribution',
-                                 input_name=c['input_name']))
+                                 unit=list(owner), input_name=c['input_name'], input_section=i,
+                                 offset=offset, size=size))
                 continue
             if any(type(c.get(k)) is not int for k in ('section', 'start')):
                 raise Unusable('contribution ranges require integers')

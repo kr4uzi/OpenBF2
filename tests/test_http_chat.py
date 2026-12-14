@@ -72,6 +72,19 @@ class HttpTests(RootCase):
     def send(self, c, opener):
         return h.send(c, 'direct', 'fixed rules\n', 'function packet', opener=opener)[0]
 
+    def test_http_only_covers_fallback_and_design(self):
+        c = self.fixture()
+        c.data['run']['http_only'] = True
+        c.data['models']['agent'] = dict(kind='command', enabled=True, time_limit=60,
+                                        argv=['worker', '{job}', '{prompt}'], efforts=['deep'])
+        c.data['tiers']['design'] = dict(models=['direct'], attempts=1, batch=1)
+        c.validate()
+        self.assertEqual(w.resolved(c, 'direct', self.root), [])
+        for name in ('small', 'design'):
+            with self.subTest(tier=name), patch.dict(c.data['tiers'][name], models=['direct', 'agent']):
+                with self.assertRaisesRegex(ReconError, 'http_only'):
+                    c.validate()
+
     def assert_no_secret_files(self):
         for base in ('state', 'cache', 'results'):
             for path in (self.root/base).rglob('*'):

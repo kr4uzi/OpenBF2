@@ -1,0 +1,54 @@
+# bf2 · Linux IA-32
+
+[All binaries](README.md) · [Measurement rules](../progress.md)
+
+![Production progress](bf2-linux-ia32-coverage.svg)
+
+| Production measure | Exact | Inexact | Library | Remaining | Total |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Unique function bytes | 14,388 | 0 | 0 | 8,266,725 | 8,281,113 |
+| Function symbols | 130 | 0 | 2 | 48,602 | 48,734 |
+
+**Joint check** · Partial with 779 uncovered units.
+
+**Type inventory** · 2,939 distinct table addresses. Whole-program totals for proven layouts, virtual tables and thunks are unavailable.
+
+## Executable map
+
+![Function density and exact byte coverage](bf2-linux-ia32-map.svg)
+
+Each cell covers approximately 1/256 of the unique function bytes in address order. Blue intensity shows the density of symbol starts on a logarithmic scale. The strip at the bottom of each cell shows its share of exact, inexact and verified library bytes.
+
+## History
+
+![Daily exact byte coverage](bf2-linux-ia32-history.svg)
+
+## Compiler calibration
+
+![Compiler probe results](bf2-linux-ia32-compiler.svg)
+
+[Discovery](../dice.md) considered 3 settings. Only setting 1 went to the independent holdout. It passed validation. The required probes belong to the discovery set. These results are excluded from production coverage.
+
+## Translation units
+
+The original contains **786 ELF file records**. Each record defines one file scope.
+
+**Unit verdicts** · 7 complete, 0 different, 0 unverified, 0 failed, 778 without source and 1 library.
+
+## Linked image
+
+No rebuilt linked image has been compared with this original.
+
+## Original inventory
+
+| Measure | Value |
+| --- | ---: |
+| File format | 32-bit ELF program |
+| File bytes | 16,042,193 |
+| Executable sections | 4 |
+| Executable section bytes | 8,610,604 |
+| Function symbols | 48,734 |
+| Unique sized function starts | 48,726 |
+| Unique function bytes | 8,281,113 |
+
+Original SHA-256 `375142257fd35ccef948701755ec133015251664eb8bdf8b5c1ef0b95379d675`

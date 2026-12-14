@@ -1,0 +1,221 @@
+"""Run checkpointed automatic passes under the existing coordinator lock."""
+from copy import copy
+import re
+import time
+
+from . import auto, auto_advance, auto_dashboard, auto_discover, build, journal
+from .config import ReconError
+from .output import status as log
+from .util import atomic_json, digest, file_hash
+
+
+RECORD = 'state/auto-supervisor.json'
+
+
+def _path(config):
+    path = build.tree_path(config.root, RECORD)
+    if path.resolve() != path:
+        raise ReconError('linked supervisor record')
+    return path
+
+
+def _save(path, state):
+    atomic_json(path, dict(state, checksum=digest(state)))
+
+
+def _read(path):
+    if not path.exists():
+        return {}
+    state = auto.read(path)
+    if (not isinstance(state, dict) or state.pop('checksum', None) != digest(state)
+            or state.get('version') != 1):
+        raise ReconError('invalid supervisor checkpoint')
+    return state
+
+
+def summary(state):
+    return {k: v for k, v in state.items() if k not in ('before', 'claims', 'version')}
+
+
+def status(config):
+    result = summary(_read(_path(config)))
+    if 'windows' in result:
+        result['windows']['current_inputs'] = result['windows']['inputs'] == auto_dashboard._inputs(config.root)
+    if result.get('status') == 'running':
+        with journal.run_lock(config.root, required=False) as available:
+            if available:
+                result['status'] = 'interrupted'
+    return result
+
+
+def frontier(config):
+    """Observe durable changes only. Ignore timestamps, logs, caches and model costs."""
+    root = config.root
+    pool = auto_discover.pool(config)/'units'
+    queues = [root/'state/auto-next', *sorted(pool.glob('*'))]
+    observed = {}
+    for folder in queues:
+        for name in ('baseline.json', 'run.json', 'blocked.json'):
+            path = folder/name
+            if path.is_file():
+                if path.resolve() != path:
+                    raise ReconError('linked supervisor queue')
+                observed[str(path.relative_to(root))] = file_hash(path)
+    waiting = sorted(p.name for p in (root/'state/owners/blocked').glob('*.json'))
+    return digest([observed, waiting, auto_dashboard._inputs(root), auto_advance._resume(config)])
+
+
+def _transient(message):
+    return re.match(r'^(?:(?:queue build failed )?[0-9]+:[0-9]+ |build unavailable: |'
+                    r'toolchain identity differs from profile: )?build_host: SSH (?:exit 255:|operation timed out)',
+                    str(message)) is not None
+
+
+def _report(result):
+    # A blocked owner can be left behind. A broken host or publication cannot.
+    production = result.get('production', {})
+    owners = production.get('owners', {})
+    dashboard = result.get('dashboard', {})
+    study = result.get('study', {})
+    pool = result.get('pool', {})
+    templates = result.get('templates', {})
+    return dict(dispatched=result.get('dispatched', 0), selected=pool.get('selected', []),
+                templates={k: templates[k] for k in ('status', 'reason', 'experiments') if k in templates},
+                blocked_files=len(pool.get('blocked', {})), study=study.get('status'),
+                production=production.get('status'), accepted=production.get('accepted', []),
+                owners={k: v.get('reason', v.get('status')) for k, v in owners.items()},
+                dashboard=dashboard.get('status'),
+                reason=(dashboard.get('reason') or result.get('stopped') or
+                        study.get('reason') or production.get('reason')))
+
+
+def _windows(config, state):
+    """Measure each distinct production snapshot once. Keep Windows results advisory."""
+    from . import auto_windows
+    inputs = auto_dashboard._inputs(config.root)
+    if state.get('windows', {}).get('inputs') == inputs:
+        return
+    try:
+        result = auto_windows.ensure(config)
+        state['windows'] = dict(inputs=inputs, **{k: result[k] for k in (
+            'status', 'report', 'replay', 'attempted', 'compiled', 'summary', 'skipped')})
+    except (OSError, ReconError) as error:
+        state['windows'] = dict(inputs=inputs, status='blocked', reason=str(error))
+    from . import auto_targets, correspondence
+    registered = getattr(config, 'data', {}).get('programs', {})
+    if auto_targets.FIRST not in registered:
+        return
+    if state['windows'].get('compiled'):
+        images = state['windows']['images'] = {}
+        for name in ('bf2-w32ded', 'bf2-client', correspondence.EDITOR, auto_targets.FIRST):
+            if auto_advance._paused(config):
+                return
+            try:
+                row = auto_windows.additional(config, name, save=True)
+                images[name] = {k: row[k] for k in ('status', 'summary', 'report', 'exports')}
+            except (OSError, ReconError) as error:
+                images[name] = dict(status='blocked', reason=str(error))
+    # The editor queue has its own bounded compiler work. It cannot consume
+    # model reservations or trigger an unbounded pass on its own.
+    if 'probes' not in state and not auto_advance._paused(config):
+        try:
+            row = auto_targets.run(config, units=min(3, state['options']['units']), compile=True, advance=True)
+            state['probes'] = {k: row[k] for k in ('status', 'attempted', 'eligible', 'summary', 'failures')}
+            state['probes']['reports'] = [r['report'] for r in row['rows']]
+        except auto_targets.ERRORS as error:
+            state['probes'] = dict(status='blocked', reason=str(error))
+
+
+def run(config, units=1, limit=0, *, passes=None, retries=1, publish=False, windows=False):
+    """A positive job limit is shared across all passes, including crash recovery."""
+    if (type(units) is not int or units < 1 or type(limit) is not int or limit < 0
+            or passes is not None and (type(passes) is not int or passes < 1)
+            or type(retries) is not int or retries < 0):
+        raise ReconError('invalid supervisor bounds')
+    path = _path(config)
+    options = dict(units=units, limit=limit, passes=passes, retries=retries, publish=publish, windows=windows)
+    state = _read(path)
+    if state.get('status') in ('running', 'paused') and state['options'] == options:
+        state.pop('stopped', None)
+        state['status'] = 'running'
+    else:
+        state = dict(version=1, options=options, status='running', passes=0, dispatched=0,
+                     claims={}, retries=0, published=[])
+    view = copy(config)
+
+    def reserve(plan, symbol, retry=None):
+        # Write ahead of the worker. One resumed function may reuse its own
+        # debit even if the coordinator died before the next queue checkpoint.
+        key = digest([retry or digest(plan), symbol])
+        if key not in state['claims']:
+            if state['dispatched'] >= limit:
+                return False
+            state['claims'][key] = symbol
+            state['dispatched'] += 1
+            _save(path, state)
+        return True
+
+    def stop(status, reason):
+        state['status'] = status
+        state['stopped' if status in ('paused', 'blocked') else 'reason'] = reason
+        _save(path, state)
+        return summary(state)
+
+    view.reserve_automatic_job = reserve
+    while True:
+        if auto_advance._paused(view):
+            return stop('paused', 'pause file')
+        if 'before' not in state:
+            if passes is not None and state['passes'] >= passes:
+                return stop('complete', 'pass limit')
+            if limit and state['dispatched'] >= limit:
+                return stop('complete', 'function limit')
+            state['before'] = frontier(view)
+            state['allowance'] = min(3, limit-state['dispatched'])
+            state['attempt'] = 0
+        _save(path, state)
+        log('Automatic pass', state['passes']+1, 'jobs reserved', state['dispatched'], flush=True)
+
+        def advance():
+            return auto_advance.run(view, units, state['allowance'], publish=publish, require_validated=True)
+
+        try:
+            result = auto_dashboard.run(view, advance) if publish else advance()
+            row = state['last'] = _report(result)
+            transient = next((v for v in [row['reason'], *row['owners'].values()] if _transient(v)), None)
+        except ReconError as error:
+            if not _transient(error):
+                raise
+            transient = str(error)
+        if transient:
+            if state['attempt'] >= retries:
+                return stop('blocked', transient)
+            state['attempt'] += 1
+            state['retries'] += 1
+            _save(path, state)
+            time.sleep(2 ** min(5, state['attempt']-1))
+            continue
+        if result.get('dashboard', {}).get('status') == 'blocked':
+            return stop('blocked', row['reason'])
+        if result.get('stopped') == 'supervisor function limit':
+            return stop('complete', 'function limit')
+        if 'stopped' in result:
+            return stop('paused', result['stopped'])
+        if row['study'] != 'validated':
+            return stop('blocked', row['reason'] or 'validated compiler settings required')
+        if row['production'] == 'blocked' and (not row['owners'] or row['accepted']):
+            # Failed joint proof or an unavailable production tree affects
+            # the whole run. Only a rejected individual owner can be skipped.
+            return stop('blocked', row['reason'] or 'production integration blocked')
+        if publish and row['production'] in ('published', 'partial'):
+            state['published'].extend(row['accepted'])
+        if windows and not auto_advance._paused(view) and not auto_advance._resume(view):
+            _windows(view, state)
+        state['passes'] += 1
+        changed = state.pop('before') != frontier(view)
+        state.pop('attempt')
+        state.pop('allowance')
+        _save(path, state)
+        if not changed:
+            return stop('blocked' if result.get('status') == 'blocked' else 'idle',
+                        row['reason'] or 'no progress')

@@ -15,6 +15,7 @@ from .layout import derive, derive_objects
 from .linker import linker_sections, appended_context, symbol_basis
 from .ownership import check_boundaries, public, identity
 from .unit import compare_unit, compare_other
+from .runtime import select_runtime
 
 LEDGER_FIELDS = ('name', 'file_record', 'address', 'unit', 'size', 'state', 'percentage')
 UNIT_FIELDS = ('unit', 'kind', 'functions_exact', 'functions_total', 'code_bytes_exact',
@@ -73,6 +74,7 @@ def measure(program, manifest, *, manifest_directory=Path('.')):
             inputs[unit_key] = obj
     sources = {records[k]['index']: obj for k, obj in inputs.items() if manifests[k]['kind'] != 'library'}
     libraries = [(records[k]['index'], obj) for k, obj in inputs.items() if manifests[k]['kind'] == 'library']
+    runtime = select_runtime({records[k]['index']: obj for k, obj in inputs.items()})
     context = appended_context(program, sources, [obj for _, obj in libraries], [i for i, _ in libraries])
     if context:
         basis = symbol_basis(program, context)
@@ -97,7 +99,7 @@ def measure(program, manifest, *, manifest_directory=Path('.')):
             other_records.append(index)
         else:
             index = records[unit_key]['index']
-            report, _ = compare_unit(program, obj, file_record=index, appended=context)
+            report, _ = compare_unit(program, obj, file_record=index, appended=context, runtime=runtime)
             reports.append(report); objects[index] = obj
         # Only results of the function judge can produce exact function rows.
         for check in report['checks']+report['header_copies']:
@@ -168,6 +170,7 @@ def measure(program, manifest, *, manifest_directory=Path('.')):
                            unit=unit_key, size=s.size, state=state, percentage=percentage))
     ledger.sort(key=lambda r: (r['name'], r['file_record'], r['address']))
     report_by_unit = {key(r['unit']['table'], r['unit']['index']): r for r in reports}
+    settled = {key(*proof['unit']) for proof in joint['discarded']}
     table = []
     grouped = defaultdict(list)
     for row in ledger: grouped[row['unit']].append(row)
@@ -180,6 +183,7 @@ def measure(program, manifest, *, manifest_directory=Path('.')):
         if definition.get('status') == 'failed': verdict = 'failed'
         elif kind == 'library': verdict = 'library'
         elif report is None: verdict = 'no source'
+        elif unit_key in settled: verdict = 'complete'
         else:
             bad = [r for r in report['checks'] if r['state'] not in ('exact', 'boundary')]
             failures = sorted({r['check']+':'+r['name'] for r in bad})

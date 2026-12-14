@@ -1,0 +1,429 @@
+"""Find additional isolated C++ owners from linked addresses and pinned source blobs."""
+from collections import defaultdict
+from contextlib import closing
+from copy import copy
+from hashlib import sha256
+from pathlib import Path
+import re
+import sqlite3
+import unicodedata
+
+from match import ELF, Unusable
+from . import (auto, auto_evidence, auto_extend, auto_plan, auto_profiles, auto_repair, auto_schedule, auto_slots, build,
+               calibration, comparison, component_corpus, header_drafts, source, type_inventory)
+from .config import ReconError
+from .output import status as log
+from .util import atomic_bytes, atomic_json, digest
+
+
+# These file records are reserved from worker training for independent validation.
+RESERVED = frozenset(auto_profiles.UNITS) | frozenset(component_corpus.UNITS)
+PREFIX = 'Code/BF2/'
+
+
+def owner_view(config, unit):
+    view = copy(config)
+    view.pool_unit = unit
+    return view
+
+
+def pool(config):
+    root = build.tree_path(config.root, 'state/auto-pool')
+    if root.resolve() != root:
+        raise ReconError('linked automatic pool')
+    return root
+
+
+def index(config):
+    """The reference table can point at a file. It cannot grant ownership or a match."""
+    path = config.root/'state/recon.db'
+    if not path.is_file():
+        raise ReconError('missing reference index')
+    rows = defaultdict(set)
+    with closing(sqlite3.connect(path.as_uri()+'?mode=ro', uri=True)) as db:
+        for address, name, file in db.execute(
+                'SELECT address, symbol, file FROM reference_entries WHERE program=? '
+                'AND start > 0 AND end >= start', (auto_plan.PROGRAM,)):
+            rows[int(address, 16), name].add(file)
+    return rows
+
+
+def owners(image, excluded, rows):
+    records, files = defaultdict(list), defaultdict(set)
+    for symbol in image.symtab:
+        if symbol.kind == 4 and symbol.name.endswith('.cpp'):
+            records[symbol.name].append(build.record_key(symbol))
+    for paths in rows.values():
+        for path in paths:
+            if path.startswith(PREFIX) and path.endswith('.cpp'):
+                relative = path[len(PREFIX):]
+                if type_inventory._safe(relative):
+                    files[Path(relative).name].add(relative)
+    return {ids[0]: next(iter(files[name])) for name, ids in records.items()
+            if len(ids) == 1 and ids[0] not in excluded and len(files[name]) == 1}
+
+
+def adapt(text):
+    """Change unambiguous null literals only, leaving comments and strings intact."""
+    code = source.masked(text)
+    for match in reversed(list(re.finditer(r'\bnullptr\b', code))):
+        text = text[:match.start()]+'0'+text[match.end():]
+    comparison.style(text, header=True)
+    return text
+
+
+def dependencies(name, graph):
+    closure = type_inventory.closure(graph, name)
+    if len({unicodedata.normalize('NFC', f).casefold() for f in closure}) != len(closure):
+        raise ValueError('colliding dependency paths')
+    for path in closure:
+        if graph['unresolved'][path]:
+            raise ValueError('unresolved include in '+path)
+        if name != path and path.endswith('.cpp'):
+            raise ValueError('included translation unit '+path)
+    return closure
+
+
+def discover(config):
+    """Read pinned inputs once per invocation. No builds or worker requests."""
+    from . import auto_storage
+    parent = auto_plan.folder(auto_extend.extended(config))
+    if not (parent/'baseline.json').exists():
+        raise ReconError('prepare the measured continuation with auto recheck first')
+    plan = auto.read(parent/'plan.json')
+    profile = plan['profile']
+    image = ELF.read(config.original(auto_plan.PROGRAM))
+    if (auto.read(parent/'baseline.json')['plan'] != digest(plan)
+            or comparison.source_inputs(parent/'baseline') != plan['files']
+            or profile['status'] != 'candidate' or profile['program'] != auto_plan.PROGRAM
+            or sha256(image.data).hexdigest() != profile['program_sha256']
+            or profile['judge_sha256'] != build.judge_hash()):
+        raise ReconError('changed source or compiler study')
+    rows = index(config)
+    units = owners(image, set(plan['units']) | RESERVED, rows)
+    revision, files = type_inventory.headers(config, sources=units.values())
+    # Reuse existing compatible header definitions, including their own dependencies.
+    pinned = {k[4:]: (parent/'baseline'/k).read_bytes() for k in plan['files']
+              if k.startswith('src/') and not k.endswith('.cpp')}
+    if any(sha256(data).hexdigest() != plan['files']['src/'+k] for k, data in pinned.items()):
+        raise ReconError('changed pinned header')
+    files.update(pinned)
+    files.update(auto_storage.declarations(files, pinned))
+    graph = type_inventory.graph(files)
+    population = auto_plan.population(config, dict(program_sha256=profile['program_sha256'], units=units), image)
+    inventory = dict(revision=revision, parent=digest(plan), units={}, skipped={})
+    drafts, cache = {}, {}
+    spans = [(i['address'], i['size']) for i in plan['pilot']+plan['remainder']]
+    for key, path in sorted(units.items()):
+        pool_ = population[key]
+        selected = {s: item['prototype'] for s, item in pool_.items()
+                    if rows.get((item['address'], item['prototype'])) == {PREFIX+path}}
+        try:
+            if not selected:
+                raise ValueError('no independent indexed address and signature')
+            local = auto_storage.provider(files, path, selected, image)
+            text = adapt(local.get(path, files[path]).decode('utf-8-sig'))
+            marked, slots, rejected = auto_slots.map_slots(text, selected)
+            if not slots:
+                raise ValueError(next(iter(rejected.values()), 'no mapped body'))
+            inputs = dependencies(path, graph)
+            values = {'src/'+path: marked.encode()}
+            for name in inputs:
+                if name == path:
+                    continue
+                if name not in pinned and name not in cache:
+                    cache[name] = header_drafts._convert(name, files[name], graph)
+                data = local.get(name, pinned.get(name))
+                if data is None:
+                    data, _, issues = cache[name]
+                    if issues:
+                        raise ValueError(name+' '+issues[0])
+                values['src/'+name] = data
+            items = [pool_[s] for s in slots]
+            proposed = spans+[(i['address'], i['size']) for i in items]
+            if calibration.unique_bytes(proposed) != sum(n for _, n in proposed):
+                raise ValueError('overlapping definition')
+        except (ValueError, ReconError, RecursionError) as error:
+            inventory['skipped'][key] = dict(path=path, reason=str(error)[:300])
+            continue
+        spans = proposed
+        hashes = {k: sha256(v).hexdigest() for k, v in values.items()}
+        inventory['units'][key] = dict(path=path, bodies=len(items), dependencies=len(inputs)-1,
+                                       source_bytes=len(files[path]), source_sha256=graph['sha256'][path])
+        code = 'src/'+path
+        entry = dict(kind='source', name=Path(path).name, source=code, option_set='candidate', bodies=slots)
+        desc = dict(version=1, defaults={}, option_sets=dict(candidate=profile['spec']), units={key: entry})
+        build.validate_description(desc)
+        draft = dict(version=3, parent=inventory['parent'], revision=revision, profile=profile,
+                     description=desc, units={key: code}, files=hashes, pilot=[], remainder=items,
+                     excluded=rejected, seeds={}, hints={}, reference=graph['sha256'][path])
+        drafts[key] = draft, values
+    inventory['summary'] = dict(candidates=len(drafts), functions=sum(
+        u['bodies'] for u in inventory['units'].values()), skipped=len(inventory['skipped']))
+    live = comparison.source_inputs(config.root)
+    evidence = auto_evidence.current(config, profile)
+
+    def priority(key):
+        candidate, _ = drafts[key]
+        cost = auto_schedule.dependency_cost(candidate['units'][key], candidate['files'], live)
+        hints = auto_evidence.draft_support(config, evidence, candidate)
+        return (cost, -auto_evidence.LEVELS.get(hints['correspondence'], 0), -hints['linked'],
+                inventory['units'][key]['source_bytes'], key)
+
+    inventory['order'] = sorted(drafts, key=priority)
+    return inventory, drafts, image
+
+
+def prepare(config, plan, files, image):
+    """Freeze one owner. Preserve failed compiles separately from infrastructure errors."""
+    root = auto_plan.folder(config)
+    tree = root/'baseline'
+    record = root/'plan.json'
+    if record.exists() and auto.read(record) != plan:
+        raise ReconError('changed automatic source enrollment, preserve the prior queue')
+    if tree.resolve() != tree or any(plan['files'].get(k) != v for k, v in comparison.source_inputs(tree).items()):
+        raise ReconError('unexpected source file in automatic pool')
+    if not record.exists():
+        for name, data in files.items():
+            atomic_bytes(build.tree_path(tree, name), data)
+        atomic_json(record, plan)
+    if comparison.source_inputs(tree) != plan['files']:
+        raise ReconError('changed discovered source')
+    if (root/'blocked.json').exists():
+        blocked = auto.read(root/'blocked.json')
+        if blocked['plan'] != digest(plan):
+            raise ReconError('changed blocked enrollment')
+        return blocked
+    if not (root/'baseline.json').exists():
+        if (root/'run.json').exists():
+            raise ReconError('missing discovered baseline')
+        try:
+            rows = auto_plan.measure(config, plan, image, tree, plan['remainder'], assisted=True)
+        except (comparison.CompileError, Unusable) as error:
+            blocked = dict(plan=digest(plan), status='blocked', reason=str(error)[:4096])
+            atomic_json(root/'blocked.json', blocked)
+            return blocked
+        atomic_json(root/'baseline.json', dict(plan=digest(plan), results=rows))
+    return auto.status(config)
+
+
+def reproducible(config, key, plan):
+    """Check a fresh discovery draft against the measured owner. This grants no match."""
+    if (key in RESERVED or set(plan['units']) != {key} or plan.get('experiments')
+            or plan.get('pilot') or not plan.get('remainder')):
+        return False
+    root = auto_plan.folder(owner_view(config, key))
+    if ((root/'blocked.json').exists() or not (root/'run.json').is_file()
+            or not (root/'baseline.json').is_file()):
+        return False
+    for name in ('plan.json', 'baseline.json', 'run.json', 'baseline'):
+        if (root/name).resolve() != root/name:
+            raise ReconError('linked enrollment input '+name)
+    base = auto.read(root/'baseline.json')
+    state = auto.read(root/'run.json')
+    if (auto.read(root/'plan.json') != plan or base['plan'] != digest(plan)
+            or state['baseline'] != digest(base) or 'baseline' not in state.get('checked', [])
+            or not state.get('snapshot') or comparison.source_inputs(root/'baseline') != plan['files']):
+        return False
+    source = plan['units'][key]
+    symbols = {item['symbol'] for item in plan['remainder'] if item['unit'] == key}
+    rows = base['results']
+    return (len(symbols) == len(plan['remainder']) and rows.keys() == symbols
+            and auto.latest(root, base, state).keys() == symbols
+            and len({row['object_sha256'] for row in rows.values()}) == 1
+            and all(row['source_sha256'] == plan['files'][source] for row in rows.values()))
+
+
+def status(config):
+    """Count distinct enrolled owners only, separate from the continuation and production."""
+    root = pool(config)
+    inventory = root/'catalog.json'
+    if not inventory.exists():
+        return {}
+    catalog = auto.read(inventory)
+    if len(catalog['order']) != len(catalog['units']) or set(catalog['order']) != catalog['units'].keys():
+        raise ReconError('inconsistent automatic pool catalog')
+    report = dict(catalog=catalog['summary'], owners={}, blocked={}, functions=0, exact=0, pending=0,
+                  unverified=0, exact_bytes=0, bytes=0)
+    for key in catalog['order']:
+        view = owner_view(config, key)
+        folder = auto_plan.folder(view)
+        if (folder/'blocked.json').exists():
+            report['blocked'][key] = auto.read(folder/'blocked.json')['reason'][:240]
+        elif (folder/'baseline.json').exists():
+            queue = auto.status(view)
+            group = queue['remainder']
+            report['owners'][key] = dict(path=catalog['units'][key]['path'], **group)
+            if queue.get('last_dispatch'):
+                report['last_dispatch'] = queue['last_dispatch']
+            report['functions'] += group['size']
+            for metric in ('exact', 'exact_bytes', 'bytes', 'unverified', 'pending'):
+                report[metric] += group[metric]
+    return report
+
+
+def totals(continuation, enrolled):
+    """The continuation already includes the original pilot, and the pool is disjoint."""
+    groups = [continuation['pilot'], continuation['remainder'], *enrolled.get('owners', {}).values()]
+    counts = {field: sum(g[field] for g in groups)
+              for field in ('size', 'exact', 'exact_bytes', 'bytes', 'pending', 'unverified')}
+    counts['functions'] = counts.pop('size')
+    counts['parked'] = counts['functions']-counts['exact']-counts['pending']-counts['unverified']
+    return dict(scope='isolated', units=continuation['units']+len(groups)-2, **counts)
+
+
+def recheck(config, unit):
+    """Independently replay a single enrolled owner without dispatching more work."""
+    view = owner_view(config, unit)
+    folder = auto_plan.folder(view)
+    if not (folder/'baseline.json').exists():
+        raise ReconError('missing measured owner '+unit)
+    _, drafts, image = discover(config)
+    if unit not in drafts:
+        raise ReconError('no longer an eligible owner '+unit)
+    plan, values = drafts[unit]
+    if prepare(view, plan, values, image).get('status') == 'blocked':
+        raise ReconError('blocked owner '+unit)
+    rows, state = auto.initialize(view, plan)
+    rows = auto.checkpoint(view, plan, image, state, rows)
+    auto_repair.prerequisite(view, plan, image, state, rows)
+    return auto.status(view)
+
+
+def refresh(config):
+    """Refresh selection under the run lock without enrolling or building any source."""
+    catalog, drafts, image = discover(config)
+    path = pool(config)/'catalog.json'
+    if path.exists():
+        prior = auto.read(path)
+        if (prior['revision'], prior['parent']) != (catalog['revision'], catalog['parent']):
+            raise ReconError('changed reference or parent queue')
+        for key in prior['units']:
+            if (auto_plan.folder(owner_view(config, key))/'plan.json').exists() and (
+                    catalog['units'].get(key) != prior['units'][key]
+                    or auto.read(auto_plan.folder(owner_view(config, key))/'plan.json') != drafts[key][0]):
+                raise ReconError('changed enrolled source '+key)
+    atomic_json(path, catalog)
+    return catalog, drafts, image
+
+
+def _queues(config, catalog, drafts, policy):
+    """Rank untouched drafts and measured owners, preserving recovery before new work."""
+    ranked, measured = [], {}
+    for key in catalog['order']:
+        view = owner_view(config, key)
+        root = auto_plan.folder(view)
+        if (root/'blocked.json').exists():
+            continue
+        plan, _ = drafts[key]
+        if (root/'run.json').exists():
+            state = auto.read(root/'run.json')
+            if state.get('checked') or auto_schedule.INTERRUPTED.intersection(state):
+                if not policy:
+                    continue
+                queue = measured[key] = auto_schedule.Queue(view, plan, state, policy)
+                continue
+        if policy:
+            ranked.append((auto_schedule.draft_priority(plan, key, policy), key))
+        else:
+            ranked.append(((2,), key))
+    auto_schedule.rank_types(measured.values())
+    ranked.extend((q.priority(), key) for key, q in measured.items() if q.eligible())
+    return [key for _, key in sorted(ranked, key=lambda pair: pair[0])], measured
+
+
+def _continuation(config, policy):
+    view = auto_extend.extended(config)
+    root = auto_plan.folder(view)
+    return auto_schedule.Queue(view, auto.read(root/'plan.json'), auto.read(root/'run.json'), policy)
+
+
+def preview(config):
+    """Inspect production-oriented worker priorities without changing any queue."""
+    from .auto_blockers import classify
+    from . import auto_targets
+    catalog, drafts, _ = discover(config)
+    profile = auto.read(auto_plan.folder(auto_extend.extended(config))/'plan.json')['profile']
+    policy = auto_schedule.Policy(config, profile, production=True)
+    order, measured = _queues(config, catalog, drafts, policy)
+    queues = [_continuation(config, policy), *measured.values()]
+    auto_schedule.rank_types(queues)
+    deferred = {sid: why for q in queues for sid, why in q.deferred.items()}
+    ready = sorted((i for q in queues for i in q.ready), key=auto_schedule.rank)
+    admissions = []
+    for key in order:
+        if key not in measured:
+            plan, _ = drafts[key]
+            missing, _ = auto_schedule.dependency_cost(plan['units'][key], plan['files'], policy.live)
+            hints = auto_evidence.draft_support(config, policy.evidence, plan)
+            admissions.append(dict(unit=key, unresolved=missing, needed_by=policy.providers.get(key, []),
+                                   **hints, **catalog['units'][key]))
+    blocked = {k: dict(classify(v['reason']), path=v['path']) for k, v in catalog.get('skipped', {}).items()}
+    for key in catalog['order']:
+        path = auto_plan.folder(owner_view(config, key))/'blocked.json'
+        if path.exists():
+            blocked[key] = dict(classify(auto.read(path)['reason']), path=catalog['units'][key]['path'])
+    return dict(ready=ready, deferred=deferred, measured_pending=len(ready)+len(deferred),
+                blockers={sid: info for q in queues for sid, info in q.blockers.items()},
+                blocked_files=blocked, providers=policy.providers, windows=auto_targets.plan(config)[0],
+                replay=[dict(queue=q.root.name, symbols=q.replay) for q in
+                        sorted((q for q in queues if q.replay), key=auto_schedule.Queue.priority)],
+                admissions=admissions)
+
+
+def run(config, units, limit=0, *, continuation=False, production=False):
+    """Bound owner admissions independently from the number of model-capable jobs."""
+    if type(units) is not int or units < 1 or type(limit) is not int or limit < 0:
+        raise ReconError('expected a positive source limit and a nonnegative job limit')
+    catalog, drafts, image = refresh(config)
+    policy = None
+    if limit and (continuation or drafts):
+        if continuation:
+            profile = auto.read(auto_plan.folder(auto_extend.extended(config))/'plan.json')['profile']
+        else:
+            profile = next(iter(drafts.values()))[0]['profile']
+        policy = auto_schedule.Policy(config, profile, production=production)
+    order, measured = _queues(config, catalog, drafts, policy)
+    queues = [_continuation(config, policy)] if continuation and policy else []
+    admitted, dispatched, stopped = [], 0, None
+    for key in order[:units]:
+        view = owner_view(config, key)
+        root = auto_plan.folder(view)
+        if auto.paused(view):
+            stopped = 'pause file'
+            break
+        plan, files = drafts[key]
+        admitted.append(key)
+        log('Checking owner', key, plan['units'][key], flush=True)
+        outcome = prepare(view, plan, files, image)
+        if outcome.get('status') == 'blocked':
+            continue
+        rows, state = auto.initialize(view, plan)
+        if not state.get('checked'):
+            if not state.get('snapshot'):
+                rows = auto.checkpoint(view, plan, image, state, rows)
+            state['checked'] = ['baseline']
+            atomic_json(root/'run.json', state)
+        auto_repair.prerequisite(view, plan, image, state, rows)
+        if policy:
+            # The policy was built before admission. The freshly generated
+            # plan and its checked baseline can qualify in this same pass.
+            if (policy.scope is not None and key not in policy.scope
+                    and reproducible(config, key, plan)):
+                policy.scope[key] = plan['units'][key]
+            queue = auto_schedule.Queue(view, plan, state, policy)
+            queues.append(queue)
+            measured[key] = queue
+    if queues and not stopped:
+        auto_schedule.rank_types([*measured.values(), *(queues[:1] if continuation else [])])
+        dispatched, stopped = auto_schedule.dispatch(queues, image, limit)
+    result = dict(status(config), selected=admitted, dispatched=dispatched,
+                  blockers={sid: info for q in queues for sid, info in q.blockers.items()},
+                  deferred={sid: why for q in measured.values() for sid, why in q.deferred.items()})
+    if continuation and policy:
+        result['dispatched'] -= queues[0].dispatched
+        result['continuation'] = dict(auto.status(queues[0].view), deferred=queues[0].deferred,
+                                      dispatched=queues[0].dispatched)
+    if stopped:
+        result['stopped'] = stopped
+    return result

@@ -1,0 +1,172 @@
+"""One bounded pass across independent compiler, type, worker and production gates."""
+import re
+
+from . import (auto, auto_bootstrap, auto_discover, auto_evidence, auto_extend, auto_plan, auto_schedule,
+               auto_owners, auto_promote, auto_publish, auto_published, auto_repair, build, headers, ownership_profile, source)
+from .config import ReconError
+from .util import digest
+
+
+def _paused(config):
+    return auto.paused(auto_extend.extended(config)) or (auto_discover.pool(config)/'pause').exists()
+
+
+def _resume(config):
+    """A pending production intent must retain its original queue checkpoint."""
+    receipt = config.root/auto_bootstrap.RECEIPT
+    if receipt.exists() and not auto.read(receipt)['applied']:
+        return 'bootstrap'
+    if auto_promote.pending(config.root):
+        return 'owners'
+    for path in sorted((config.root/'state/loops').glob('*.json')):
+        record = auto.read(path)
+        if record.get('pending') and record.get('automatic'):
+            return record['automatic']
+    return None
+
+
+def _without_comments(body):
+    # Preserve whitespace inside literals and separation across comments.
+    plain = source.MASK.sub(lambda m: ' ' if m[0].startswith('/') else m[0], body.decode())
+    return re.sub(source.MASK.pattern+r'|\s+', lambda m: ' ' if m[0].isspace() else m[0], plain, flags=re.S)
+
+
+def _changes(queue, desc):
+    """Avoid selecting a compiler profile once per unchanged published body."""
+    root = auto_plan.folder(queue)
+    if not (root/'run.json').is_file():
+        return []
+    state = auto.read(root/'run.json')
+    if not state.get('snapshot') or {'active', 'pending', 'pending_type', 'paused'} & state.keys():
+        return []
+    plan, items, rows = auto_publish._queue(queue, root, state)
+    selected = []
+    sources = {}
+    for item in items:
+        key, sid = item['unit'], item['symbol']
+        record = desc['units'].get(key)
+        if not record or rows[sid]['state'] != 'exact':
+            continue
+        path = plan['units'][key]
+        slot = record.get('bodies', {}).get(sid)
+        if slot and record.get('source') == path and slot == plan['description']['units'][key]['bodies'].get(sid):
+            left, right = (f'/* {tag}:{slot} */'.encode() for tag in ('recon', 'end'))
+            if path not in sources:
+                sources[path] = [headers._path(base, path).read_bytes() for base in (queue.root, root/'current')]
+            data = sources[path]
+            if all(d.count(left) == d.count(right) == 1 and d.index(left) < d.index(right) for d in data):
+                bodies = [d.split(left)[1].split(right)[0].strip() for d in data]
+                if bodies[0] == bodies[1]:
+                    continue
+                # Automatic registration removes reference comments. Equality
+                # here only saves dispatch and never supplies a match fact.
+                if all(b'__LINE__' not in b for b in bodies) and len(set(map(_without_comments, bodies))) == 1:
+                    continue
+        selected.append(sid)
+    if selected:
+        # A portable production body may reproduce the exact same object as
+        # the older isolated text. Do not keep replaying that old spelling.
+        covered = auto_published.covered(queue, plan['profile'])
+        owners = {item['symbol']: item['unit'] for item in items}
+        selected = [sid for sid in selected if covered.get(sid) != owners[sid]]
+    return selected
+
+
+def production(config, study, apply, resume=None, *, units=1):
+    view = auto_extend.extended(config)
+    if study['status'] != 'validated':
+        return dict(status='blocked', reason=study.get('reason', 'validated game profile required for production'))
+    options = dict(profile=ownership_profile.PATH, experiment=study['winner'], publish=apply)
+    if resume == 'bootstrap' or not build.description_path(config, auto_plan.PROGRAM).exists():
+        return auto_bootstrap.run(view, **options)
+    if resume == 'owners':
+        return auto_promote.run(config, units, publish=apply, study=study)
+    desc = None if resume else build.validate_description(auto.read(build.description_path(config, auto_plan.PROGRAM)))
+    reports = {}
+    for queue in auto_owners.queues(config):
+        folder = auto_plan.folder(queue)
+        if resume and digest(auto.read(folder/'plan.json')) != resume['plan']:
+            continue
+        if auto.paused(queue):
+            return dict(status='blocked', reason='pause file', queues=reports)
+        selected = [resume['symbol']] if resume else _changes(queue, desc)
+        if not selected:
+            continue
+        report = auto_publish.run(queue, symbols=selected, **options)
+        reports[folder.name] = {k: v for k, v in report.items() if k != 'rows'}
+    if not resume:
+        if _resume(config):
+            return dict(status='blocked', reason='pending symbol integration', queues=reports)
+        result = auto_promote.run(config, units, publish=apply, study=study)
+        if any(r['blocked'] for r in reports.values()):
+            result['status'] = 'blocked'
+        return dict(result, queues=reports)
+    if not reports:
+        return dict(status='blocked', reason='pending publication has no matching queue')
+    done = sum(row['published']+row['current']+row['mapped'] for row in reports.values())
+    missed = sum(row['blocked'] for row in reports.values())
+    result = 'blocked' if not done else 'partial' if missed else 'checked'
+    return dict(status=result, queues=reports)
+
+
+def run(config, units, limit=0, *, publish=False, require_validated=False):
+    """Share a dispatch bound between queues. Never infer a worker budget from file count."""
+    if type(units) is not int or units < 1 or type(limit) is not int or limit < 0:
+        raise ReconError('invalid automatic pass bounds')
+    result = dict(dispatched=0)
+    if _paused(config):
+        return dict(result, stopped='pause file')
+    resume = _resume(config)
+    if resume and not publish:
+        return dict(result, stopped='resume pending production integration with --apply')
+    study = result['study'] = ownership_profile.run(config, 4)
+    if require_validated and study['status'] != 'validated':
+        return dict(result, status='blocked')
+    if not resume:
+        view = auto_extend.extended(config)
+        path = auto_plan.folder(view)/'run.json'
+        state = auto.read(path) if path.exists() else {}
+        interrupted = bool(auto_schedule.INTERRUPTED.intersection(state))
+        validated = study['status'] == 'validated'
+        if interrupted and not limit:
+            return dict(result, stopped='resume interrupted work with a function limit')
+        if interrupted:
+            result['continuation'] = auto_extend.run(
+                config, limit=limit, refill=False, resume_only=True, production=validated)
+            result['dispatched'] = result['continuation']['dispatched']
+            if 'stopped' in result['continuation']:
+                return dict(result, stopped=result['continuation']['stopped'])
+        if not state.get('snapshot') and not interrupted:
+            auto_extend.run(config, verify=True)
+        if _paused(config):
+            return dict(result, stopped='pause file')
+        result['repair'] = auto_repair.run(config, 1)
+        remaining = limit-result['dispatched']
+        if remaining and (evidence := auto_evidence.ensure(config)):
+            result['evidence'] = evidence
+        options = dict(continuation=True, production=validated) if remaining else {}
+        pool = result['pool'] = auto_discover.run(config, units, remaining, **options)
+        if 'continuation' in pool:
+            report = result['continuation'] = pool.pop('continuation')
+            report['dispatched'] += result['dispatched']
+            result['dispatched'] = report['dispatched']
+        elif not interrupted:
+            result['continuation'] = auto.status(view)
+        result['dispatched'] += pool['dispatched']
+        if 'stopped' in pool:
+            return dict(result, stopped=pool['stopped'])
+    if _paused(config):
+        return dict(result, stopped='pause file')
+    outcome = result['production'] = production(config, study, publish, resume, units=units)
+    if publish and outcome['status'] in ('blocked', 'partial'):
+        result['status'] = 'blocked'
+    if not resume and study['status'] == 'validated' and not _paused(config) and not _resume(config):
+        from . import auto_templates
+        try:
+            templates = auto_templates.run(config)
+        except auto_owners.ERRORS as error:
+            # A private control cannot block unrelated work or undo publication.
+            templates = dict(status='blocked', reason=str(error)[:512])
+        if templates['status'] != 'idle':
+            result['templates'] = templates
+    return result

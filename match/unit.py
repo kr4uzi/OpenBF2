@@ -10,6 +10,7 @@ from .layout import derive, derive_objects
 from .linker import linker_sections, appended_symbols, localized_symbols, symbol_basis, report_appended
 from .padding import filler_only
 from .ownership import Ownership, identity, public, entry
+from .runtime import HANDLE, runtime_proof
 
 VERDICTS = ('exact', 'different', 'missing', 'extra', 'unverified', 'boundary')
 MAX_REPORT = 16*1024*1024
@@ -48,6 +49,14 @@ class UnitJudge(Judge):
         super().__init__(*args, **kwargs)
         self.verified_bss = set()
         self.contributions = {}
+        self.runtime = None
+
+    def reference(self, rel, section, addend, place):
+        if (self.runtime and rel.symbol.name == HANDLE and rel.kind == 1 and not addend
+                and self.candidate.section(section).flags == 6 and self.candidate_function is not None
+                and self.candidate_function.section == section and not self.program.relocated(place, 4)):
+            return {self.runtime['symbol']['address']}
+        return super().reference(rel, section, addend, place)
 
     def allow_writable(self, section):
         return bool(self.candidate.section(section).flags & 1)
@@ -101,8 +110,6 @@ class Unit:
         self.used_bytes = self.used_fields = 0
         self.judge = UnitJudge(program, candidate, file_record, symbol_pairs=self.pairs)
         self.ownership = Ownership(basis, linker_made=linker_sections(program, (candidate,)))
-        for e in self.ownership.unplaced:
-            self.add('extent', e['name'], 'unverified', 'program global has no certain extent or usable adjoining gap')
         definitions = set()
         for s in candidate.symtab:
             if s.binding != 1 or s.kind not in (1, 2) or not s.section:
@@ -462,7 +469,11 @@ class Unit:
     def anonymous_data(self):
         bases = self.reference_bases()
         self.array_bases(bases)
-        for i, s in enumerate(self.o.sections):
+        pointer = self.judge.startup_pointer(bases)
+        sections = list(enumerate(self.o.sections))
+        if pointer:
+            sections.insert(0, sections.pop(pointer['input_section']))
+        for i, s in sections:
             if not s.flags & 2 or s.flags & 4 or not s.size or s.flags & 16:
                 continue
             if thread_local(s):
@@ -525,6 +536,12 @@ class Unit:
                          and (s.kind == 8 or not self.o.relocations.get(i)
                               and not any(self.o.bytes(i, 0, s.size))))
             details = {}
+            if state == 'exact' and pointer:
+                if i == pointer['input_section']:
+                    self.judge.section_end = pointer
+                elif any('section_end' in f for d in self.judge.result['data_ranges']
+                         for f in d.get('relocation_fields', [])):
+                    details['section_end'] = pointer
             if tentative:
                 self.neighbour_sections.add(i)
                 details = dict(input_section=i, confirmation='neighbours required')
@@ -789,6 +806,16 @@ class Unit:
         self.appended_checks()
         self.localized_checks()
         self.leftovers()
+        distant = {}
+        if not self.other and all(r['state'] in ('exact', 'boundary') for r in self.rows):
+            distant = self.ownership.distant_extents(self.key, self.o, self.pairs, self.section_contributions)
+        for e in self.ownership.unplaced:
+            proof = distant.get((e['table'], e['index']))
+            if proof:
+                self.add('extent', e['name'], 'boundary', 'unplaced global beyond a separate private code run',
+                         symbol=e, exclusion=proof)
+            else:
+                self.add('extent', e['name'], 'unverified', 'program global has no certain extent or usable adjoining gap')
         counts = {v: sum(r['state'] == v for r in self.rows) for v in VERDICTS}
         complete = not any(counts[v] for v in VERDICTS[1:-1])
         result = dict(state='complete' if complete else 'incomplete',
@@ -802,23 +829,28 @@ class Unit:
                       contributions=self.section_contributions,
                       condition='Boundary entries require settlement in the joint check.' if counts['boundary'] else '',
                       header_note='Copies kept elsewhere are header findings and do not fail this unit.')
+        if self.judge.runtime:
+            result['runtime'] = self.judge.runtime
         if len(json.dumps(result, ensure_ascii=True, indent=2).encode()) > MAX_REPORT:
             raise Unusable('unit report byte bound exceeded')
         return result, 0 if result['state'] == 'complete' else 1
 
 
-def run_unit(program, candidate, file_record, *, other=False, appended=()):
+def run_unit(program, candidate, file_record, *, other=False, appended=(), runtime=None):
+    proof = runtime_proof(program, candidate, file_record, runtime)
     judge = Unit(program, candidate, file_record, other=other, appended=appended)
+    judge.judge.runtime = proof
     result, code = judge.run()
     excluded = report_appended(result)
     if excluded-set(appended):
         judge = Unit(program, candidate, file_record, other=other, appended=set(appended)|excluded)
+        judge.judge.runtime = proof
         result, code = judge.run()
     return judge, result, code
 
 
-def compare_unit(program, candidate, *, file_record, appended=()):
-    _, result, code = run_unit(program, candidate, file_record, appended=appended)
+def compare_unit(program, candidate, *, file_record, appended=(), runtime=None):
+    _, result, code = run_unit(program, candidate, file_record, appended=appended, runtime=runtime)
     return result, code
 
 
@@ -847,6 +879,9 @@ def render(result, *, nonexact=False):
     lines = [result['state']+'; '+', '.join(f'{k} {v}' for k, v in result['counts'].items())]
     if result.get('condition'):
         lines[0] += '; '+result['condition']
+    if result.get('runtime'):
+        proof = result['runtime']
+        lines.append(f"runtime input {proof['unit']['index']} SHA-256: {proof['object_sha256']}")
     lines += ['program SHA-256: '+result['program_sha256'],
               'object SHA-256: '+result['object_sha256']]
     lines += [f"contribution {public(r['input_name'])} -> {public(r['output_section'])} {hex(r['start']) if r['start'] is not None else '?'}+0x{r['size']:x}; alignment {r['alignment']}; {r['basis']}; {r['state']}" for r in result['contributions']]
@@ -872,3 +907,70 @@ def render(result, *, nonexact=False):
             if not nonexact or row['state'] != 'exact':
                 show(row, 'header ')
     return '\n'.join(lines)+'\n'
+
+
+class ProbeJudge(Judge):
+    """Compare a function with independently anchored file-local BSS evidence.
+
+    A partial unit cannot establish function order or whole-unit equality.
+    Only fully named, independently located BSS contributions can supply
+    additional object identities to the ordinary function comparison.
+    """
+
+    def compare(self, name):
+        self._use_bss = False
+        result = super().compare(name)
+        if result['state'] != 'unverified' or result['data'] != 'unverified':
+            return result
+        if not hasattr(self, '_bss'):
+            self._bss = {}
+            try:
+                unit, report, _ = run_unit(self.program, self.candidate, self.file_record)
+                for span in report['contributions']:
+                    self._verify_span(unit, span)
+            except Unusable:
+                self._bss.clear()
+        self._use_bss = bool(self._bss)
+        return super().compare(name) if self._use_bss else result
+
+    def _verify_span(self, unit, span):
+        section = span['input_section']
+        source = self.candidate.section(section)
+        if (source.kind != 8 or source.flags != 3 or span['state'] != 'exact'
+                or span['basis'] != 'named object' or section in unit.neighbour_sections
+                or span['offset'] or span['size'] != source.size):
+            return
+        start, end = span['start'], span['start']+source.size
+        out = self.program.section(span['section'])
+        if out.kind != 8 or out.flags != 3 or any(
+                i != span['section'] and s.flags & 2 and s.size and s.address < end and s.address+s.size > start
+                for i, s in enumerate(self.program.sections)):
+            return
+        objects = [s for s in self.candidate.symtab if s.section == section and s.kind != 3]
+        original = [s for s in self.program.symtab if s.section == span['section'] and s.kind != 3
+                    and s.value < end and s.value+max(1, s.size) > start]
+        if len(original) != len(objects):
+            return
+        offset = 0
+        proof = {}
+        for sym in sorted(objects, key=lambda s: s.value):
+            target = unit.pairs.get(sym.index)
+            if (not target or sym.value != offset or not sym.size or not sym.name
+                    or sym.kind != 1 or sym.binding or target.binding or target.scope != unit.key
+                    or target.kind != 1 or target.name != sym.name or target.size != sym.size
+                    or target.visibility != sym.visibility or target.section != span['section']
+                    or target.value != start+offset or (sym.index, target.value) not in unit.judge.verified_bss
+                    or [s for s in self.by_name[sym.name] if not s.binding and s.scope == unit.key] != [target]):
+                return
+            proof[sym.index, target.value] = dict(name=sym.name, offset=offset, size=sym.size,
+                original=target.index, section=section, base=start, extent=source.size)
+            offset += sym.size
+        if offset == source.size:
+            self._bss.update(proof)
+
+    def uninitialised_verified(self, sym, address):
+        proof = self._bss.get((sym.index, address)) if self._use_bss else None
+        if proof is None:
+            return False
+        self.result.setdefault('bss_evidence', []).append(proof)
+        return True

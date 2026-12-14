@@ -21,7 +21,7 @@ import uuid
 
 from .config import ReconError, positive_seconds
 from .lifetime import CommandInterrupted
-from .util import atomic_json
+from .util import atomic_json, digest
 from .http_chat import HTTP_KEYS
 
 MAX_CANDIDATE_BYTES = 1024 * 1024
@@ -154,10 +154,19 @@ def tier_for(config, size):
     raise ReconError('no size tier fits function')
 
 
+def require_transport(config, name):
+    """Enforce the local transport policy even on explicit trials and saved routes."""
+    model = config.data['models'][name]
+    if config.data.get('run', {}).get('http_only') and (
+            model['kind'] != 'chat' or model.get('transport', 'http') != 'http'):
+        raise ReconError(f'models.{name}: command workers forbidden by run.http_only')
+
+
 def resolved(config, name, job, *, trial=False):
     models = config.data.get('models', {})
     if name not in models:
         raise ReconError(f'models.{name}: unknown model')
+    require_transport(config, name)
     model = models[name]
     if not model['enabled'] and not trial:
         raise ReconError(f'models.{name}: disabled')
@@ -219,7 +228,29 @@ def scheduling(config):
 def worker_status(config):
     data = scheduling(config)
     from .usage import summary, spending
-    return dict(models=check(config), tiers=config.data.get('tiers', {}), pauses=data['pauses'], usage=summary(config), spending=spending(config))
+    return dict(models=check(config), tiers=config.data.get('tiers', {}), routing=routing(config),
+                pauses=data['pauses'], usage=summary(config), spending=spending(config))
+
+
+def routing(config):
+    from .usage import require_budget
+    routes = {}
+    for name, tier in config.data.get('tiers', {}).items():
+        routes[name] = []
+        for key in tier['models']:
+            model = config.data['models'][key]
+            row = dict(entry=key, kind=model['kind'], model=model.get('model'), effort=model.get('effort'),
+                       transport=model.get('transport', 'http' if model['kind'] == 'chat' else 'command'),
+                       attempts=tier['attempts'])
+            try:
+                require_budget(config, key)
+                check_row = check(config, key)[key]
+                if not check_row['exists']:
+                    raise ReconError(check_row.get('error', 'command unavailable'))
+            except ReconError as error:
+                row['blocked'] = str(error)
+            routes[name].append(row)
+    return routes
 
 
 def choose(config, tier):
@@ -344,6 +375,13 @@ def main():
     fd = os.open(result, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
     with os.fdopen(fd, 'rb') as stream:
         info = os.fstat(stream.fileno())
+        # The engine publishes by link followed by unlink. A fast reader can
+        # briefly see the engine's second name before the unlink.
+        for _ in range(10):
+            if info.st_nlink != 2:
+                break
+            time.sleep(.01)
+            info = os.fstat(stream.fileno())
         if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
             raise ValueError('regular result without links required')
         data = stream.read(1024*1024+1)
@@ -357,7 +395,8 @@ except (Exception, KeyboardInterrupt) as error:
 '''
 
 
-def create_job(config, tier, functions, *, identifier=None, trial=False, shared_context="", real_packets=False):
+def create_job(config, tier, functions, *, identifier=None, trial=False, shared_context="", real_packets=False,
+               task=None, packet_text=None, handoff=''):
     from .chat import bounded_text
     bounded_text(shared_context, config.data["chat"]["context_bytes"], "shared context")
     settings = config.data.get('tiers', {}).get(tier)
@@ -368,8 +407,13 @@ def create_job(config, tier, functions, *, identifier=None, trial=False, shared_
     for function in functions:
         plain(function, 'function')
     from . import packets
-    prepared = {function: packets.find(config, function) if not trial or real_packets else None
-                for function in functions}
+    if task:
+        if len(functions) != 1 or not packet_text:
+            raise ReconError('comparison requires one indexed packet')
+        prepared = {functions[0]: dict(text=bounded_text(packet_text, config.data['chat']['packet_bytes'], 'packet'))}
+    else:
+        prepared = {function: packets.find(config, function) if not trial or real_packets else None
+                    for function in functions}
     folder = job_path(config, config.root/'state/jobs'/(identifier or uuid.uuid4().hex))
     folder.mkdir(parents=True)
     (folder/'AGENTS.md').write_text(WORKER_RULES, encoding='utf-8')
@@ -392,7 +436,9 @@ def create_job(config, tier, functions, *, identifier=None, trial=False, shared_
         'Submit with ./try.sh FUNCTION SOURCE; it chooses the next attempt, waits, and prints the result.\n'
         f'Example: ./try.sh {functions[0]} work/candidate.cpp\n'
         f'Tier: {tier}. Attempts per function: {settings["attempts"]}. Functions: {", ".join(functions)}.\n'
-        'Read each result; repeat within the limit. Return the best attempt and its reported percentage in answer.md.\n', encoding='utf-8')
+        'Read each result; repeat within the limit. Return the best attempt and its reported percentage in answer.md.\n'
+        + ('Submit one braced body. For a header request start answer.md with HEADER REQUEST followed by the declaration and reason.\n'
+           + shared_context+'\n'+handoff if task else ''), encoding='utf-8')
     script = folder/'try.sh'
     script.write_text('#!/usr/bin/env '+worker_interpreter(config)+'\n'+TRY_SCRIPT, encoding='utf-8')
     script.chmod(0o700)
@@ -401,7 +447,8 @@ def create_job(config, tier, functions, *, identifier=None, trial=False, shared_
         if file.is_file():
             protected[file.relative_to(folder).as_posix()] = hashlib.sha256(file.read_bytes()).hexdigest()
     save_job(folder, dict(tier=tier, functions=list(functions), attempts=settings['attempts'], protected=protected,
-        status='pending', runs=[], results={}, trial=trial, shared_context=shared_context))
+        status='pending', runs=[], results={}, trial=trial, shared_context=shared_context,
+        **(dict(task=task, handoff=handoff) if task else {})))
     return folder
 
 
@@ -467,19 +514,24 @@ def job_read(folder, path, limit):
 
 
 def publish_result(folder, path, verdict):
+    publish_bytes(folder, path, verdict.encode(), 'result')
+
+
+def publish_bytes(folder, path, content, kind):
     with job_directory(folder, path.parent) as directory:
-        temporary = '.result-'+uuid.uuid4().hex
+        temporary = '.'+kind+'-'+uuid.uuid4().hex
         try:
             fd = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600, dir_fd=directory)
             with os.fdopen(fd, 'wb') as stream:
-                stream.write(verdict.encode())
+                stream.write(content)
                 stream.flush()
                 os.fsync(stream.fileno())
             # Publish complete bytes atomically, refusing a worker-created result.
             os.link(temporary, path.name, src_dir_fd=directory, dst_dir_fd=directory, follow_symlinks=False)
+            os.unlink(temporary, dir_fd=directory)
             os.fsync(directory)
         except OSError as error:
-            raise ReconError(f'worker path: cannot publish result: {error}') from error
+            raise ReconError(f'worker path: cannot publish {kind}: {error}') from error
         finally:
             try:
                 os.unlink(temporary, dir_fd=directory)
@@ -521,7 +573,7 @@ def read_job(folder):
         raise ReconError('worker job: missing engine manifest; create a new job')
     try:
         data = json.loads(bounded_read(path, MAX_JOB_BYTES))
-        if (not isinstance(data, dict) or set(data) - {'tier', 'functions', 'protected', 'status', 'runs', 'results', 'trial', 'attempts', 'shared_context', 'chat_pending', 'answer_head', 'reason', 'trial_model'} or
+        if (not isinstance(data, dict) or set(data) - {'tier', 'functions', 'protected', 'status', 'runs', 'results', 'trial', 'attempts', 'shared_context', 'chat_pending', 'agent_pending', 'answer_head', 'reason', 'trial_model', 'task', 'handoff'} or
                 not {'tier', 'functions', 'protected', 'status', 'runs', 'results'} <= set(data) or
                 type(data.get('trial', False)) is not bool or
                 type(data.get('attempts')) is not int or not 1 <= data['attempts'] <= MAX_ATTEMPTS or
@@ -563,7 +615,7 @@ def read_job(folder):
         for key, result in data['results'].items():
             function, number = key.split('/')
             if (function not in data['functions'] or number not in {str(n) for n in range(1, MAX_ATTEMPTS+1)} or
-                    set(result) - {'sha256', 'verdict', 'row_pending', 'row'} or not {'sha256', 'verdict'} <= set(result) or not re.fullmatch('[0-9a-f]{64}', result['sha256']) or
+                    set(result) - {'sha256', 'verdict', 'row_pending', 'row', 'evidence'} or not {'sha256', 'verdict'} <= set(result) or not re.fullmatch('[0-9a-f]{64}', result['sha256']) or
                     not isinstance(result['verdict'], str)):
                 raise ValueError('invalid result')
             if 'row_pending' in result:
@@ -925,27 +977,33 @@ def evaluate(config, folder, metadata, model, function, number, content, compare
                 os.mkdir(str(number), dir_fd=directory)
             except FileExistsError:
                 pass
-        with job_directory(folder, candidate.parent) as directory:
-            try:
-                fd = os.open('candidate.cpp', os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600, dir_fd=directory)
-            except FileExistsError:
-                pass
-            else:
-                with os.fdopen(fd, 'wb') as stream:
-                    stream.write(content)
-                    stream.flush()
-                    os.fsync(stream.fileno())
+        if not candidate.exists():
+            publish_bytes(folder, candidate, content, 'candidate')
     if job_read(folder, candidate, MAX_CANDIDATE_BYTES) != content:
         raise ReconError('worker changed candidate before comparison')
+    if metadata.get('task') and not create:
+        pending = dict(key=key, sha256=hashlib.sha256(content).hexdigest())
+        if metadata.get('agent_pending', pending) != pending:
+            raise ReconError('changed pending agent submission')
+        metadata['agent_pending'] = pending
+        save_job(folder, metadata)
     verdict = ('no candidate in answer\n' if missing else
                compare_snapshot(config, compare, function, content, area) if compare else
-               'not built yet: compare hook is unavailable\n')
+               'unverified: protocol trial without a comparison\n')
+    evidence = None
+    if metadata.get('task') and not missing:
+        evidence = verdict
+        verdict = (f"{evidence['percentage']:.2f}% {evidence['state']}\n"
+                   + evidence['diagnostics']+'\n')
     if not isinstance(verdict, str) or len(verdict.encode()) > MAX_CANDIDATE_BYTES:
         raise ReconError('compare hook: expected bounded verdict text')
     if job_read(folder, candidate, MAX_CANDIDATE_BYTES) != content:
         raise ReconError('worker changed candidate during comparison')
     metadata['results'][key] = dict(sha256=hashlib.sha256(content).hexdigest(), verdict=verdict, row_pending=True,
                                    row=dict(model=model, seconds=seconds, time=time.time()))
+    if evidence is not None:
+        metadata['results'][key]['evidence'] = evidence
+    metadata.pop('agent_pending', None)
     save_job(folder, metadata)
     flush_rows(config, folder, metadata)
     publish_result(folder, candidate.parent/'result.txt', verdict)
@@ -971,6 +1029,11 @@ def validate_run(config, tier, model, folder):
         raise ReconError('worker run: job attempt limit differs')
     if len(metadata['functions']) > settings['batch']:
         raise ReconError('worker run: job exceeds batch')
+    if metadata.get('chat_pending'):
+        return metadata, []
+    if metadata.get('task') and isinstance(metadata['task'], dict):
+        if metadata['task'].get('adapter') != digest(config.data['models'][model]):
+            raise ReconError('worker run: model settings changed since dispatch')
     argv = resolved(config, model, folder, trial=trial_model)
     if argv and not shutil.which(argv[0]):
         raise ReconError(f'models.{model}: command does not exist: {argv[0]}')
@@ -1059,7 +1122,7 @@ def clean_job_temporaries(folder, metadata):
 
 
 def _run(config, tier, model, folder, compare=None):
-    if config.data['models'][model]['kind'] == 'chat':
+    if config.data['models'][model]['kind'] == 'chat' or read_job(folder).get('chat_pending'):
         from .chat import run_chat
         return run_chat(config, tier, model, folder, compare)
     with compare_area(config) as area:
@@ -1086,6 +1149,9 @@ def _run_owned(config, tier, model, folder, compare, area):
     inspect_job(folder, metadata, attempts, **tmp_limits)
     metadata['status'] = 'running'
     run_functions = open_functions(metadata)
+    if metadata.get('task'):
+        from .usage import check_capacity
+        check_capacity(config, folder, metadata, model, run_functions)
     record = dict(model=model, model_value=config.local['models'][model]['model'], started=time.time(), status='running', exit_status=None, seconds=0,
                   limit_message='', log_truncated=False)
     metadata['runs'].append(record)
@@ -1250,7 +1316,8 @@ def _run_owned(config, tier, model, folder, compare, area):
                                               for k, v in metadata['results'].items()) for f in run_functions))
         metadata['status'] = record['status']
         save_job(folder, metadata)
-        record_usage(config, folder, metadata)
+        if not (metadata.get('task') and metadata.get('agent_pending')):
+            record_usage(config, folder, metadata)
         for function in metadata['functions']:
             if function not in compared:
                 append_attempt(config, function, tier, model, 0, record['status'], record['seconds'],
@@ -1260,11 +1327,50 @@ def _run_owned(config, tier, model, folder, compare, area):
     return record
 
 
+def measured_receipt(metadata):
+    ok = any(r.get('evidence', {}).get('state') == 'exact' for r in metadata['results'].values())
+    return dict(ok=ok, reason='comparison complete' if ok else 'no verified candidate')
+
+
+def finish_recovered(config, folder, metadata):
+    """Close a lease lost between the last saved comparison and queue acceptance."""
+    from .state import State, Holder
+    state = State(config.root)
+    owner = Holder(config.root)
+    try:
+        state.recover()
+        if not metadata['trial']:
+            state.rebuild()
+        leased = state.lease(owner.id, 86400, kind='worker', key=folder.name)
+        if leased:
+            state.accept(leased, measured_receipt(metadata), 1, trial=metadata['trial'])
+    finally:
+        state.release(owner.id)
+        owner.close()
+        state.close()
+
+
 def run(config, tier, model, folder, compare=None, *, trial=False):
     from .state import State, Holder
     folder = job_path(config, folder)
     metadata, _ = validate_run(config, tier, model, folder)
     trial = trial or metadata.get('trial', False)
+    if metadata.get('task'):
+        from .loop import Comparison, solve
+        if trial != metadata['trial']:
+            raise ReconError('cannot change a measured job to a protocol trial')
+        if compare is None:
+            task = metadata['task']
+            if model != task['model']:
+                raise ReconError('worker run: resume with the assigned model')
+            return solve(config, task['request'], pilot=trial, both=task['both'])
+        if not isinstance(compare, Comparison):
+            raise ReconError('measured job requires the independent comparison')
+    elif not trial:
+        if compare is None:
+            raise ReconError('worker run: no real comparison configured, use worker solve with a task')
+        # Injected callbacks exercise the protocol only, never production receipts.
+        trial = True
     if trial and not metadata.get('trial', False):
         if metadata['runs']:
             raise ReconError('worker trial: cannot convert an already-run job; create a new job')
@@ -1283,11 +1389,14 @@ def run(config, tier, model, folder, compare=None, *, trial=False):
             metadata['trial'] = True
             save_job(folder, metadata)
         result = _run(config, tier, model, folder, compare)
-        if result['status'] in ('limited', 'budget'):
+        if result['status'] == 'budget' or result['status'] == 'limited' and not metadata.get('task'):
             state.unlease(leased)
         else:
-            state.accept(leased, {'ok': result['status'] == 'completed', 'reason': result['status']},
-                         config.data['run']['max_attempts'], trial=trial)
+            receipt = dict(ok=result['status'] == 'completed', reason=result['status'])
+            if metadata.get('task'):
+                receipt = measured_receipt(read_job(folder))
+            state.accept(leased, receipt, 1 if metadata.get('task') else config.data['run']['max_attempts'],
+                         trial=trial)
         return result
     finally:
         if leased:

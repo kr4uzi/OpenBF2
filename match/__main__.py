@@ -21,6 +21,9 @@ def main(argv=None):
     sub = commands.add_parser('function')
     sub.add_argument('--program', required=True)
     sub.add_argument('--object', required=True)
+    evidence = sub.add_mutually_exclusive_group()
+    evidence.add_argument('--pdb', help='matching PE32 symbol database')
+    evidence.add_argument('--hints', help='provisional PE32 location hints for diagnostics only')
     sub.add_argument('--file-record', type=int, metavar='N',
                      help='program STT_FILE symbol-table index (unit_index from the symbol stage)')
     selection = sub.add_mutually_exclusive_group(required=True)
@@ -31,6 +34,7 @@ def main(argv=None):
     unit.add_argument('--program', required=True)
     unit.add_argument('--object', required=True)
     unit.add_argument('--file-record', type=int, required=True, metavar='N')
+    unit.add_argument('--runtime', metavar='UNIT=FILE', help='startup object with its original file-record index')
     unit.add_argument('--json', action='store_true')
     unit.add_argument('--report', metavar='FILE')
     boundaries = commands.add_parser('boundaries')
@@ -98,19 +102,50 @@ def main(argv=None):
                     print(f"{label}: {row['state']}; {row['reason']}")
                 for row in result['reports']:
                     print(f"report {row.get('unit', '')}: {row['state']}; {row['reason']}")
+                for proof in result['discarded']:
+                    print(f"discarded {proof['symbol']['name']} in {proof['unit']}, kept by {proof['owner']}, "
+                          f"{proof['literal']['size']} shared string bytes, {len(proof['extents'])} extent exclusions")
                 for row in result['weak_symbols']:
                     print(f"kept weak {row['symbol']['name']}: {row['state']}")
             return code
         if args.command == 'unit':
-            result, code = compare_unit(ELF.read(args.program), ELF.read(args.object), file_record=args.file_record)
+            runtime = None
+            if args.runtime is not None:
+                index, separator, file = args.runtime.partition('=')
+                if not separator or not index.isdecimal() or int(index) == args.file_record or not file:
+                    raise Unusable('runtime requires a distinct UNIT=FILE (file-record index)')
+                runtime = int(index), ELF.read(file)
+            result, code = compare_unit(ELF.read(args.program), ELF.read(args.object),
+                                        file_record=args.file_record, runtime=runtime)
             report = render(result)
             if args.report:
-                if Path(args.report).resolve() in (Path(args.program).resolve(), Path(args.object).resolve()):
+                inputs = [args.program, args.object] + ([file] if runtime else [])
+                if Path(args.report).resolve() in [Path(i).resolve() for i in inputs]:
                     raise Unusable('report must not replace an input')
                 Path(args.report).write_text(json.dumps(result, sort_keys=True, indent=2)+'\n' if args.json else report,
                                             encoding='utf-8', newline='\n')
             print(json.dumps(result, sort_keys=True, indent=2) if args.json else report, end='\n' if args.json else '')
             return code
+        with Path(args.program).open('rb') as stream:
+            windows = stream.read(2) == b'MZ'
+        if windows:
+            from .coff import COFF
+            from .elf import MAX_FILE
+            from .pe import PE
+            from .windows import MAX_HINTS, compare as compare_windows, render as render_windows
+            if args.file_record is not None:
+                raise Unusable('--file-record requires ELF')
+            inputs = {}
+            for key, path, bound in [('pdb', args.pdb, MAX_FILE), ('hints', args.hints, MAX_HINTS)]:
+                if path is not None:
+                    with Path(path).open('rb') as stream:
+                        inputs[key] = stream.read(bound+1)
+            rows, code = compare_windows(PE.read(args.program), COFF.read(args.object),
+                                         name=args.name, all_functions=args.all, **inputs)
+            print(json.dumps(rows, sort_keys=True, indent=2) if args.json else '\n'.join(render_windows(rows)))
+            return code
+        if args.pdb is not None or args.hints is not None:
+            raise Unusable('--pdb and --hints require a PE32 image')
         rows, code = compare(ELF.read(args.program), ELF.read(args.object), name=args.name,
                              all_functions=args.all, file_record=args.file_record)
         if args.json:

@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 390" width="1080" height="390" role="img" aria-labelledby="heading description">
+<title id="heading">OpenBF2 linked image agreement</title>
+<desc id="description">0 of 43 binaries compared. 0 equal bytes across 0 compared offsets.</desc>
+<rect width="1080" height="390" rx="18" fill="#101c29"/>
+<rect x="38" y="40" width="4" height="9" rx="1" fill="#baa5ff"/>
+<rect x="45" y="34" width="4" height="15" rx="1" fill="#baa5ff"/>
+<rect x="52" y="28" width="4" height="21" rx="1" fill="#baa5ff"/>
+<text x="69" y="47" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="16" font-weight="700" fill="#baa5ff" text-anchor="start" letter-spacing="1.7">OPENBF2   /   LINKED IMAGES</text>
+<text x="1040" y="47" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#abc0cf" text-anchor="end" letter-spacing="0">0 of 43 files compared</text>
+<text x="40" y="103" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="27" font-weight="650" fill="#f1f6fa" text-anchor="start" letter-spacing="0">Raw byte agreement</text>
+<text x="1040" y="103" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="30" font-weight="650" fill="#baa5ff" text-anchor="end" letter-spacing="0">Unmeasured</text>
+<text x="40" y="139" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="18" font-weight="500" fill="#abc0cf" text-anchor="start" letter-spacing="0">113,888,315 original file bytes · awaiting the first rebuilt linked file</text>
+<text x="40" y="183" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="16" font-weight="500" fill="#abc0cf" text-anchor="start" letter-spacing="0">Platform</text>
+<text x="598" y="183" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="16" font-weight="500" fill="#abc0cf" text-anchor="end" letter-spacing="0">Original bytes</text>
+<text x="819" y="183" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="16" font-weight="500" fill="#abc0cf" text-anchor="end" letter-spacing="0">Files compared</text>
+<text x="1040" y="183" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="16" font-weight="500" fill="#abc0cf" text-anchor="end" letter-spacing="0">Raw agreement</text>
+<rect x="40" y="196" width="1000" height="1" rx="0" fill="#2b4052"/>
+<text x="40" y="226" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="18" font-weight="500" fill="#f1f6fa" text-anchor="start" letter-spacing="0">Linux IA-32</text>
+<text x="598" y="226" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="18" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">22,503,514</text>
+<text x="819" y="226" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="18" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">0 / 2</text>
+<text x="1040" y="226" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="18" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="40" y="265" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="18" font-weight="500" fill="#f1f6fa" text-anchor="start" letter-spacing="0">Windows IA-32</text>
+<text x="598" y="265" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="18" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">23,180,288</text>
+<text x="819" y="265" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="18" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">0 / 19</text>
+<text x="1040" y="265" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="18" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="40" y="304" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="18" font-weight="500" fill="#f1f6fa" text-anchor="start" letter-spacing="0">Linux AMD64</text>
+<text x="598" y="304" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="18" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">25,130,977</text>
+<text x="819" y="304" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="18" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">0 / 2</text>
+<text x="1040" y="304" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="18" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="40" y="343" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="18" font-weight="500" fill="#f1f6fa" text-anchor="start" letter-spacing="0">Windows IA-32 editor</text>
+<text x="598" y="343" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="18" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">43,073,536</text>
+<text x="819" y="343" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="18" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">0 / 20</text>
+<text x="1040" y="343" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="18" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+</svg>

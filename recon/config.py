@@ -2,11 +2,18 @@
 import copy
 import math
 from pathlib import Path
+import re
 import tomllib
 
 
 class ReconError(Exception):
     pass
+
+
+def editor_target(name):
+    """Canonical editor paths only. Reference builds and bundled tools stay separate."""
+    return re.fullmatch(r'BF2Editor\.exe|(?:BF2Editor|Editor)[A-Za-z0-9]+\.dll|'
+                        r'BF2Editor/(?:P4Wrapper|Plugin/[A-Za-z0-9]+)\.dll', name) is not None
 
 
 def positive_seconds(value, key):
@@ -39,6 +46,10 @@ class Config:
             with path.open('rb') as stream:
                 self.data = tomllib.load(stream)
             # Validate the committed table before the local overlay can hide it.
+            if 'build_host' in self.data:
+                raise ReconError('build_host: set only in recon.local.toml')
+            if isinstance(self.data.get('spending'), dict) and 'provider_managed' in self.data['spending']:
+                raise ReconError('spending.provider_managed: set only in recon.local.toml')
             committed_models = self.data.get('models', {})
             expect(committed_models, dict, 'models')
             for entry in committed_models.values():
@@ -56,6 +67,9 @@ class Config:
         self.validate()
 
     def validate(self):
+        if 'build_host' in self.data:
+            from .remote import enabled
+            enabled(self)
         def check_json(value, key):
             if isinstance(value, dict):
                 for name, item in value.items():
@@ -70,7 +84,7 @@ class Config:
             raise ReconError('keys: use keys.local.toml, separate from configuration')
         spending = self.data.setdefault('spending', {})
         expect(spending, dict, 'spending')
-        if set(spending) - {'daily_limits'}:
+        if set(spending) - {'daily_limits', 'provider_managed'}:
             raise ReconError('spending: unknown key')
         limits = spending.setdefault('daily_limits', {})
         expect(limits, dict, 'spending.daily_limits')
@@ -79,6 +93,16 @@ class Config:
             plain(name, 'spending key name')
             if type(limit) not in (int, float) or not math.isfinite(limit) or limit < 0:
                 raise ReconError('spending.daily_limits: expected nonnegative finite money limits')
+        managed = spending.get('provider_managed', [])
+        expect(managed, list, 'spending.provider_managed')
+        if managed != self.local.get('spending', {}).get('provider_managed', []):
+            raise ReconError('spending.provider_managed: set only in recon.local.toml')
+        for name in managed:
+            plain(name, 'spending.provider_managed key name')
+            if name in limits:
+                raise ReconError('spending.provider_managed: key also in spending.daily_limits')
+        if len(set(managed)) != len(managed):
+            raise ReconError('spending.provider_managed: duplicate key name')
         for section in ('reference', 'originals', 'programs', 'run', 'testing', 'container', 'media'):
             if section in self.data:
                 expect(self.data[section], dict, section)
@@ -99,7 +123,9 @@ class Config:
             raise ReconError('run.gates: expected stop or continue')
         if 'executor' in run:
             raise ReconError('run.executor: removed; configure models and tiers')
-        if set(run) - {'workers', 'lease_seconds', 'max_attempts', 'gates', 'tmp_entries', 'tmp_depth'}:
+        if 'http_only' in run:
+            expect(run['http_only'], bool, 'run.http_only')
+        if set(run) - {'workers', 'lease_seconds', 'max_attempts', 'gates', 'tmp_entries', 'tmp_depth', 'http_only'}:
             raise ReconError('run: unknown key')
         from .chat import DEFAULTS
         chat = self.data.setdefault('chat', {})
@@ -134,9 +160,14 @@ class Config:
                 if key not in program:
                     raise ReconError(f'programs.{name}.{key}: missing')
                 expect(program[key], str, f'programs.{name}.{key}')
-        from .workers import validate as validate_workers, worker_interpreter
+            if program['root'] == 'editor' and not editor_target(program['file']):
+                raise ReconError(f'programs.{name}: invalid editor target')
+        from .workers import validate as validate_workers, worker_interpreter, require_transport
         worker_interpreter(self)
         validate_workers(self.data.get('models', {}), self.data.get('tiers', {}), self.local)
+        for tier in self.data.get('tiers', {}).values():
+            for name in tier['models']:
+                require_transport(self, name)
         from .inventory import validate as validate_inventory
         validate_inventory(self.data.get('inventory', {}))
         from .inventory import name_key
@@ -186,6 +217,14 @@ class Config:
 
     def original_folder(self, root):
         folder = self.data.get('originals', {}).get(root)
+        if root == 'editor':
+            folder = folder or self.data.get('sources', {}).get('editor', {}).get('output')
+            if not folder:
+                return None
+            path = self.root / folder
+            if not path.exists() and not path.is_symlink():
+                return None
+            return path
         if not folder and root == 'windows':
             folder = self.data.get('sources', {}).get('patch150', {}).get('output')
             if folder and not self.path(folder).is_dir():
@@ -198,6 +237,22 @@ class Config:
             raise ReconError(f'programs.{name}: unknown program')
         program = programs[name]
         folder = self.original_folder(program['root'])
+        if program['root'] == 'editor':
+            from .extract import directory, hash_output, read_lock
+            path = program['file']
+            if folder is None:
+                raise ReconError('editor programs missing; run recon extract editor')
+            lock = read_lock(self.root/'targets/sources/editor.lock')
+            if not editor_target(path) or path not in lock:
+                raise ReconError(f'programs.{name}: unknown editor target')
+            try:
+                with directory(folder) as fd:
+                    actual = hash_output(fd, path)
+            except OSError as error:
+                raise ReconError(f'programs.{name}: cannot read editor target; run recon extract editor') from error
+            if not actual or (actual[0], actual[2]) != lock[path]:
+                raise ReconError(f'programs.{name}: missing or changed editor target; run recon extract editor')
+            return folder / path
         if not folder:
             if program['root'] == 'windows':
                 raise ReconError('originals.windows: extracted programs missing; run recon extract patch150')

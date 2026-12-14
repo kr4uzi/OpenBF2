@@ -20,6 +20,7 @@ class Judge:
         self.program, self.candidate = program, candidate
         self.file_record = file_record
         self.symbol_pairs = symbol_pairs if symbol_pairs is not None else {}
+        self.section_end = None
         if program.kind not in (2, 3) or candidate.kind != 1:
             raise Unusable('requires a linked ELF program and a relocatable ELF object')
         if not program.symtab or not candidate.symtab:
@@ -33,6 +34,8 @@ class Judge:
                     boundaries[sym.section].add(sym.value+sym.size)
         self.boundaries = {section: sorted(values) for section, values in boundaries.items()}
         self.candidate_files = Counter(s.name for s in candidate.symtab if s.kind == 4)
+        self.copy_names = Counter(s.name for s in candidate.symbols
+                                  if s.binding and s.name in program.copy_objects)
         self.scopes = {}
         for s in program.symtab:
             if s.kind == 4:
@@ -51,6 +54,9 @@ class Judge:
             return self.program.plt[address]+'@plt'
         names = sorted(self.by_address.get(address, []))
         return '|'.join(names) if names else f'0x{address:08x}'
+
+    def reference(self, rel, section, addend, place):
+        return self.named(rel.symbol)
 
     def named(self, sym):
         if not sym.name:
@@ -208,6 +214,81 @@ class Judge:
                 rels.append(r)
         return rels
 
+    def startup_pointer(self, bases):
+        """Identify the sole reference to a one-word destructor list sentinel.
+
+        Zero-size local labels have no implied extent. Require both halves
+        of the linked array, the independently paired pointer place, and an
+        explicit unit comparison of the entire input contribution.
+        """
+        c, p = self.candidate, self.program
+        if self.file_record is None or p.kind != 2:
+            return
+        labels = [s for s in c.symtab if s.name == '__DTOR_LIST__']
+        ends = self.by_name.get('__DTOR_END__', [])
+        if len(labels) != 1 or len(ends) != 1:
+            return
+        label, end = labels[0], ends[0]
+        start = self.symbol_pairs.get(label.index)
+        if (not start or self.by_name.get(label.name) != [start] or
+                not 0 < label.section < len(c.sections) or not 0 < start.section < len(p.sections)):
+            return
+        index = label.section
+        sec = c.section(index)
+        out = p.section(start.section)
+        if (sec.size != 4 or out.size != 8 or c.relocations.get(index) or
+                [s for s in c.symtab if s.section == index and s.kind != 3] != [label] or
+                any(s.name != '.dtors' or s.kind != 1 or s.flags != 3 or s.alignment != 4
+                    for s in (sec, out)) or out.address % 4 or
+                c.bytes(index, 0, 4) != b'\xff'*4 or p.bytes(start.section, 0, 8) != b'\xff'*4+bytes(4)):
+            return
+        # Visiting this independent contribution first must not make any
+        # other reference eligible for ordinary in-range resolution.
+        refs = [(i, r) for i, rows in c.relocations.items() for r in rows if r.symbol.section == index]
+        if len(refs) != 1:
+            return
+        data, rel = refs[0]
+        sym = rel.symbol
+        if (rel.kind != 1 or sym.kind != 3 or sym.name or sym.value or sym.size or sym.binding or
+                sym.visibility or c.section(data).kind != 1 or c.bytes(data, rel.offset, 4) != b'\x04\0\0\0'):
+            return
+        pointers = [s for s in c.symtab if s.section == data and s.kind != 3 and s.value == rel.offset]
+        if len(pointers) != 1:
+            return
+        pointer = pointers[0]
+        place = self.symbol_pairs.get(pointer.index)
+        if not place or not pointer.name or place.name != pointer.name or not 0 < place.section < len(p.sections):
+            return
+        scope = p.file_record(self.file_record).scope
+        if (not label.scope or pointer.scope != label.scope or start.scope != scope or place.scope != scope
+                or not end.scope or end.scope == scope or end.scope not in self.scopes.get(start.file, [])
+                or start.file != label.file or self.candidate_files[label.file] != 1
+                or any(s.kind != 1 or s.binding or s.visibility or s.size
+                       for s in (label, start, end, pointer, place))):
+            return
+        if (label.value or start.value != out.address or end.section != start.section or
+                end.value != start.value+4 or bases[index] != {start.value} or
+                bases[data] != {place.value-pointer.value} or pointer.value % 4 or place.value % 4 or
+                any(s.name != '.data' or s.kind != 1 or s.flags != 3 or s.alignment < 4
+                    for s in (c.section(data), p.section(place.section)))):
+            return
+        for image, section, pos, size, markers in (
+                (c, index, 0, 4, [label]), (p, start.section, start.value, 8, [start, end]),
+                (c, data, pointer.value, 4, [pointer]), (p, place.section, place.value, 4, [place])):
+            if any(s.section == section and s.kind != 3 and s not in markers and
+                   s.value < pos+size and s.value+max(1, s.size) > pos for s in image.symtab):
+                return
+            if image is p and any(i != section and s.flags & 2 and s.size and
+                                  s.address < pos+size and s.address+s.size > pos
+                                  for i, s in enumerate(p.sections)):
+                return
+        # The file bytes do not prove a pointer or sentinel overwritten at load time.
+        if p.relocated(place.value, 4) or p.relocated(start.value, 8):
+            return
+        return dict(input_section=index, offset=4, anchor=start.name, target=end.name,
+                    section=start.section, base=start.value, pointer=place.name, place=place.value,
+                    source_section=data, source_offset=rel.offset)
+
     def field(self, rel, section, original_bytes, place, trail, depth):
         self.fields += 1
         if self.fields > MAX_FIELDS:
@@ -219,11 +300,26 @@ class Judge:
         row = dict(kind=KINDS[rel.kind], candidate_target=sym.name or self.candidate.section(sym.section).name,
                    original_target=self.original_label((target-a) & 0xffffffff), state='different')
         if sym.kind != 3 and sym.name:
-            addresses = self.named(sym)
+            addresses = self.reference(rel, section, a, place)
             if addresses is None:
                 row.update(state='unresolved', reason='duplicate local name without a unique file record')
                 return row
             address = (target-a) & 0xffffffff
+            # A reference to an external object can bind to storage allocated by
+            # the executable's dynamic linker. Never infer this from a suffix.
+            if (rel.kind == 1 and not addresses and not sym.section and not sym.value and
+                    sym.kind in (0, 1) and sym.binding in (1, 2) and not sym.visibility):
+                copy = self.program.copy_objects.get(sym.name)
+                if copy:
+                    row.update(copy=copy, addend=a)
+                    if self.copy_names[sym.name] != 1:
+                        row.update(state='unresolved', reason='ambiguous candidate reference to dynamic copy')
+                    elif (address == copy['address'] and 0 <= a < copy['size']
+                            and sym.size in (0, copy['size'])):
+                        row.update(state='equal', reason='verified default-versioned dynamic copy')
+                    else:
+                        row['reason'] = 'dynamic copy address, addend or extent differs'
+                    return row
             equal = address in addresses or (sym.binding in (1, 2) and
                 self.program.plt.get(address) == sym.name)
             row['state'] = 'equal' if equal else 'different'
@@ -246,6 +342,13 @@ class Judge:
         original_target = (target+(4 if rel.kind == 2 else 0)) & 0xffffffff
         row.update(candidate_target=self.candidate.section(sym.section).name+f'+0x{offset:x}',
                    original_target=self.original_label(original_target))
+        proof = self.section_end
+        if (proof and rel.kind == 1 and sym.kind == 3 and sym.section == proof['input_section']
+                and section == proof['source_section'] and rel.offset == proof['source_offset']
+                and offset == proof['offset'] and place == proof['place']):
+            row.update(state='equal' if original_target == proof['base']+offset else 'different',
+                       section_end=proof)
+            return row
         row['state'], detail = self.data(sym.section, offset, original_target, trail, depth+1)
         if detail:
             row['reason'] = detail

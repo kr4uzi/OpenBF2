@@ -10,14 +10,14 @@ from pathlib import Path
 import stat
 import struct
 
-from .config import ReconError
+from .config import ReconError, editor_target
 from .identify import ELFFile, elf, pe
 from .journal import generated
 from .state import invalidate_stage
 from .util import atomic_json
 
-LOGIC_VERSION = 3
-ROOTS = ('linux_ia32', 'linux_amd64', 'windows')
+LOGIC_VERSION = 4
+ROOTS = ('linux_ia32', 'linux_amd64', 'windows', 'editor')
 MAX_BINARY_SIZE = 512 * 1024 * 1024
 TOOL_KINDS = {'c', 'cpp', 'assembler', 'linker', 'resource', 'import', 'export'}
 FIELDS = ('root', 'file', 'size', 'sha256', 'format', 'bits', 'kind', 'linker_version',
@@ -172,6 +172,8 @@ def metadata(data):
 
 
 def matching_rule(root, name, meta, settings):
+    if root == 'editor' and not editor_target(name):
+        return None
     for rule in settings.get('rules', []):
         if 'roots' in rule and root not in rule['roots']:
             continue
@@ -220,21 +222,28 @@ def scan(config, review=None):
         if folder is None:
             continue
         try:
-            paths = list(folder.iterdir())
+            # Only explicitly registered, lock-verified editor outputs are targets.
+            # Never walk the installer tree or count its _r reference builds.
+            if root == 'editor':
+                paths = [config.original(name) for name, spec in config.data.get('programs', {}).items()
+                         if spec['root'] == root]
+            else:
+                paths = list(folder.iterdir())
             seen = {}
             for path in paths:
                 try:
                     path.name.encode('utf-8')
                 except UnicodeEncodeError as error:
                     raise ReconError(f'inventory: {root}: filename is not UTF-8: {ascii(path.name)}') from error
-            paths.sort(key=lambda p: (name_key(settings, root, p.name), p.name))
-            for path in paths:
+            names = [p.relative_to(folder).as_posix() for p in paths]
+            for name in sorted(names, key=lambda n: (name_key(settings, root, n), n)):
+                path = folder / name
                 if not stat.S_ISREG(path.lstat().st_mode):
                     continue
-                key = name_key(settings, root, path.name)
+                key = name_key(settings, root, name)
                 if key in seen:
-                    raise ReconError(f'inventory: {root}: case-folded filename collision: {ascii(seen[key])}, {ascii(path.name)}')
-                seen[key] = path.name
+                    raise ReconError(f'inventory: {root}: case-folded filename collision: {ascii(seen[key])}, {ascii(name)}')
+                seen[key] = name
                 if (path.suffix.lower() in ('.con', '.dat', '.txt', '.profile') or
                         path.name.casefold() in ('profile', '.profile', '.bash_profile', '.zprofile')):
                     continue
@@ -244,22 +253,22 @@ def scan(config, review=None):
                         continue
                     meta = metadata(data)
                 except ReconError as error:
-                    raise ReconError(f'inventory: {root}/{path.name}: {error}') from error
-                rule = matching_rule(root, path.name, meta, settings)
+                    raise ReconError(f'inventory: {root}/{name}: {error}') from error
+                rule = matching_rule(root, name, meta, settings)
                 cls, reason = (rule['class'], rule['reason']) if rule else ('unclassified', 'No declared rule matched.')
                 if (review is not None and cls == 'library' and 'names' not in rule and
                         (any((r['tool_id'], r['build']) in source_pairs and r['count'] for r in meta.get('rich', [])) or
-                         any(matching_rule(root, path.name, meta, dict(settings, rules=[
+                         any(matching_rule(root, name, meta, dict(settings, rules=[
                              {k: v for k, v in r.items() if k in ('class', 'reason', 'roots', 'format', 'compiler_stamps', 'min_count', 'min_fraction')}]))
                              for r in source_rules if r.get('format') == 'ELF' and meta['format'] == 'ELF'))):
-                    review.append(f'{root}/{path.name}')
+                    review.append(f'{root}/{name}')
                 records = Counter()
                 for record in meta.get('rich', []):
                     records[(record['tool_id'], record['build'])] += record['count']
                 evidence = meta['comments'] if meta['format'] == 'ELF' else [
                     dict(tool_id=k[0], build=k[1], count=count) for k, count in sorted(records.items())]
                 objects = sum(r['count'] for r in meta.get('rich', []) if r['tool_id'] in tool_ids(settings, 'c', 'cpp'))
-                rows.append(dict(root=root, file=path.name, size=len(data), sha256=hashlib.sha256(data).hexdigest(),
+                rows.append(dict(root=root, file=name, size=len(data), sha256=hashlib.sha256(data).hexdigest(),
                     format=meta['format'], bits=meta['bits'], kind=meta['kind'], linker_version=meta.get('linker_version', ''),
                     link_time=(datetime(1970, 1, 1, tzinfo=timezone.utc) + timedelta(seconds=meta['timestamp'])).strftime('%Y-%m-%d %H:%M:%S') if meta['format'] == 'PE' else '',
                     compiler_evidence=json.dumps(evidence, sort_keys=True, separators=(',', ':'), ensure_ascii=True),

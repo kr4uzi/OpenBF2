@@ -261,10 +261,16 @@ PATCH_ROOTS = {
 }
 
 
-def destination(group, path):
+EDITOR_ROOTS = {'Editor Root': '', 'BF2Editor': 'BF2Editor', 'Maya': 'Maya', 'Navmesh': 'Navmesh'}
+
+
+def destination(group, path, *, source='patch150'):
     if not group or group.startswith('<') or not path:
         return None
-    if group in PATCH_ROOTS:
+    if source == 'editor':
+        require(group in EDITOR_ROOTS, 'unmapped editor group: '+group)
+        root = EDITOR_ROOTS[group]
+    elif group in PATCH_ROOTS:
         root = PATCH_ROOTS[group]
     elif group.startswith('Mods - bf2 - levels - '):
         rest = group[22:]
@@ -284,8 +290,8 @@ def matches(path, patterns):
     return any(fnmatch.fnmatchcase(path.lower(), pattern.lower()) for pattern in patterns)
 
 
-def choose(cabinet, patterns, all_files=False):
-    """InstallScript's mapped groups use descriptor order (the last wins).
+def choose(cabinet, patterns, all_files=False, *, source='patch150'):
+    """Mapped patch groups use descriptor order. Editor paths must be unique.
 
     Orphan descriptors have no installer precedence. Equal aliases are harmless;
     differing orphan candidates require an explicit destination policy.
@@ -294,7 +300,9 @@ def choose(cabinet, patterns, all_files=False):
     for index, entry in enumerate(cabinet.files):
         if entry.flags & 8 or not entry.path:
             continue
-        destinations = [destination(group, entry.path) for group in entry.groups]
+        if source == 'editor':
+            require(len(entry.groups) == 1, 'expected one editor group: '+entry.path)
+        destinations = [destination(group, entry.path, source=source) for group in entry.groups]
         if not entry.groups:
             destinations = [entry.path]
         for path in dict.fromkeys(p for p in destinations if p is not None):
@@ -302,6 +310,7 @@ def choose(cabinet, patterns, all_files=False):
                 continue
             old = candidates.get(path.lower())
             if old is not None:
+                require(source != 'editor', 'duplicate editor destination: '+path)
                 previous = cabinet.files[old[0]]
                 if not (previous.groups and entry.groups) and (previous.size, previous.md5) != (entry.size, entry.md5):
                     raise ReconError(f'extract: undecided destination {path}: descriptor {old[0]} '
@@ -530,13 +539,26 @@ def run(config, name, *, list_only=False, all_files=False, out=None, check=False
     spec = sources[name]
     output = Path(os.path.abspath(config.root/(out if out is not None else spec['output'])))
     lock = config.root/'targets/sources'/f'{name}.lock'
+    # A full editor export includes hundreds of additional tool and data files.
+    # Preserve the regular program lock and verify its subset in both modes.
+    programs = None
+    if name == 'editor' and all_files and not list_only:
+        programs = read_lock(lock) if lock.exists() else None
+        lock = lock.with_suffix('.all.lock')
+        require(not check or lock.exists(), 'full editor lock missing; run extract editor --all --write-lock')
+
+    def verify_programs(rows):
+        if programs is not None:
+            compare_lock({p: row for p, row in rows.items() if matches(p, spec['select'])}, programs)
+
     if check:
         expected = read_lock(lock)
+        verify_programs(expected)
         with directory(output) as fd:
             compare_lock(output_rows(fd, spec['select'], all_files, expected), expected)
         status(f'{name}: lock matches ({len(expected)} files)')
         return
-    require(bool(spec.get('path')), f'sources.{name}.path: set the patch file in recon.local.toml')
+    require(bool(spec.get('path')), f'sources.{name}.path: set the installer path in recon.local.toml')
     path = Path(os.path.abspath(config.root/spec['path']))
     require(list_only or not path.is_relative_to(output), 'source/output overlap')
     with directory(path.parent):
@@ -552,15 +574,16 @@ def run(config, name, *, list_only=False, all_files=False, out=None, check=False
                 status('path\tsize\tMD5\tgroups\tstorage')
                 if all_files:
                     for entry in cabinet.files:
-                        paths = list(dict.fromkeys(p for g in entry.groups if (p := destination(g, entry.path)) is not None))
+                        paths = list(dict.fromkeys(p for g in entry.groups
+                                                   if (p := destination(g, entry.path, source=name)) is not None))
                         status(f'{"|".join(paths) or entry.path}\t{entry.size}\t{entry.md5}\t{"|".join(entry.groups)}\t{entry.storage}')
                 else:
-                    for dest, index in choose(cabinet, spec['select']).items():
+                    for dest, index in choose(cabinet, spec['select'], source=name).items():
                         entry = cabinet.files[index]
                         status(f'{dest}\t{entry.size}\t{entry.md5}\t{"|".join(entry.groups)}\t{entry.storage}')
                 require(source_stamp(stream, path) == stamp, 'source changed while listing')
                 return
-            selected = choose(cabinet, spec['select'], all_files)
+            selected = choose(cabinet, spec['select'], all_files, source=name)
             expected = read_lock(lock) if lock.exists() and not write_lock else None
             written, kept, rows = 0, 0, {}
             with directory(output, create=True) as fd:
@@ -584,6 +607,7 @@ def run(config, name, *, list_only=False, all_files=False, out=None, check=False
                 require(source_stamp(stream, path) == stamp, 'source changed during extraction')
                 actual = output_rows(fd, spec['select'], all_files, rows)
                 compare_lock(actual, rows)
+                verify_programs(actual)
                 if expected is not None:
                     compare_lock(actual, expected)
                 if write_lock:
@@ -591,3 +615,4 @@ def run(config, name, *, list_only=False, all_files=False, out=None, check=False
             status(f'{name}: {len(cabinet.files)} descriptors; {len(selected)} selected; '
                    f'{written} bytes written; {kept} kept; {time.monotonic()-start:.2f}s' +
                    ('; lock written' if write_lock else ''))
+            return rows

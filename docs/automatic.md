@@ -1,0 +1,491 @@
+# Automatic function reconstruction
+
+`python3 -m recon auto run` starts or resumes a bounded queue for the
+Linux ia32 dedicated executable. It uses the real compilers, independent
+unit judge and [function workers](loop.md). The queue can spend against
+the configured model endpoints. Its initial working tree is
+`state/auto/current/src/`. The isolated queue writes only private state. Production publication has a separate gate.
+
+## Inputs and commands
+
+Use the configured original, [build host](remote.md), pinned reference,
+reference index and complete disassembly. Prepare the [stream study](dice.md)
+and measure its first discovery experiment. It supplies eight C++98
+translation units, the header closure and one candidate setting. The
+[component lifetime study](dice.md#component-lifetime-validation) describes
+the current limits of the compiler evidence.
+
+| Command | Effect |
+| --- | --- |
+| `python3 -m recon auto prepare` | Freeze the source and selection, compile eight units and measure all mapped bodies. Repeating this checks the frozen results. |
+| `python3 -m recon auto verify` | Rebuild the working tree, applying the initial file-order and runtime checks if needed. No model calls. |
+| `python3 -m recon auto run --pilot --limit 4` | Process up to four outstanding differences within the 100-function pilot. |
+| `python3 -m recon auto run` | Prepare missing inputs from the study, process the pilot, recheck it, then process the reserved group and recheck the combined tree. |
+| `python3 -m recon auto continue --limit 6` | Continue from a completed queue. Dispatch up to six outstanding functions, including local candidate replays. |
+| `python3 -m recon auto recheck` | Prepare or recheck all continuation owners without model calls. |
+| `python3 -m recon auto status` | Read coverage, pending differences, tier use and costs. The isolated totals include the continuation and all measured additional files. |
+| `python3 -m recon auto evidence` | Build the private editor index, compare supported methods across images and read cached procedure observations. No worker calls. |
+| `python3 -m recon auto evidence --symbol 33:56334` | Also show the observations for this Linux symbol. Repeat the selector for other functions. |
+| `python3 -m recon auto schedule` | Preview pending worker priorities, saved batches, deferrals and new file admissions for production. No builds or worker requests. |
+| `python3 -m recon auto discover` | Refresh the private list of eligible owners and reasons for exclusion without compiling or calling workers. |
+| `python3 -m recon auto expand --units 2 --limit 1` | Examine up to two owners and dispatch at most one function. Omit the function limit to measure new files without workers. |
+| `python3 -m recon auto recheck --unit 33:85` | Replay the enrolled file and its dependencies without workers. |
+| `python3 -m recon auto repair --limit 1` | Try one supported declaration change from retained evidence in the continuation. |
+| `python3 -m recon auto profiles --limit 4` | Complete up to three discovery builds and one independent validation. |
+| `python3 -m recon auto globals` | Replay the evidence for [unresolved globals](data-owners.md#global-prerequisites) and list possible defining units. |
+| `python3 -m recon auto templates --limit 1` | Rebuild a [shared weak function](linkonce.md#compiler-controls) and test one new setting across the observed copies. |
+| `python3 -m recon auto advance --units 1 --limit 2` | Run a bounded pass with one additional owner and a shared budget of two function dispatches. |
+| `python3 -m recon auto supervise --passes 2 --units 1 --limit 3 --apply` | Run up to two passes with a total budget of three function jobs. Install only independently verified changes. |
+| `python3 -m recon auto windows --compile` | Compile the current shared production sources for the Windows dedicated server and record a provisional comparison. Omit `--compile` for an offline replay. |
+| `python3 -m recon auto bootstrap` | Preview the first complete production units. Add `--apply` to request installation after validation. |
+| `python3 -m recon auto promote --units 2 --limit 1` | Try up to two new production units with one completion proposal per file. No worker calls. Add `--apply` to install complete units. |
+| `python3 -m recon auto promote --unit 33:571` | Select one unmapped continuation or enrolled file, including a previously blocked file. |
+| `python3 -m recon auto eligible` | Inspect production mappings for exact checkpoint bodies. |
+| `python3 -m recon auto publish --symbol 33:51921 --unit 33:85` | Request an independent production comparison for a mapped pool body. Omit `--unit` for the continuation. |
+
+Create `state/auto/pause` to pause between functions. Remove that file and
+repeat the run command to resume. An interrupted worker retains its job
+identity and attempts. The last dispatch describes the recorded process and
+its job manifests. A stale dispatch after interruption can be resumed with
+the same command. While a job runs, its costs appear separately from the
+group totals. A budget pause includes completed attempts in the group
+totals. Unknown delivery or cost can block further requests under the
+configured spending policy.
+
+### Supervising repeated passes
+
+`auto supervise` runs in the foreground under the coordinator lock. Without
+`--passes` it continues until it reaches the job limit, runs out of work,
+encounters a stop condition or sees an unchanged pass. The default is one
+file per pass for each of discovery and promotion. A positive `--limit`
+enables workers, with at most three function jobs per pass and one total
+limit for the run. Each job can include multiple attempts and model tiers.
+Omitting `--limit` allows local measurements only. Omitting `--apply`
+previews production comparisons. The supervisor requires a validated
+compiler study before dispatch.
+
+The supervisor records each function reservation before the worker starts
+in `state/auto-supervisor.json`. Repeat the same command after interruption
+or a pause to recover the existing reservations. Changing the options or
+starting again after a terminal result starts a fresh allowance. Prior
+queue outcomes, attempts and publication receipts remain in effect.
+`auto status` includes the latest pass summary. An SSH timeout or transport
+exit 255 gets one retry per pass by default. Use `--retries 0` to stop on
+the first transport failure. Model delivery and attempt recovery remain
+under the worker protocol.
+
+Newly measured or rejected files, queue checkpoints, production changes
+and cached failed owner comparisons allow another pass. Repeated reports
+and unchanged failures do not. A dashboard error stops publication.
+Use `--windows` to check the production source snapshot after a pass,
+reusing a current Windows comparison and checking again after the source
+or build mapping changes. The Windows result is reported separately and
+cannot award production credit. The supervisor summary in `auto status`
+sets `windows.current_inputs` to false when its comparison predates a
+source or mapping change. Use `auto windows` for the current replay.
+The supervisor also checks the shared compilation against the dedicated,
+client, diagnostic and editor images. Independent editor probes can run
+even when shared compilation is blocked. Each supervisor invocation tries
+at most three fresh probes, bounded by `--units`. These use no worker jobs.
+The `probes` entries link to separate reports. Provisional PE observations
+cannot change the Linux queue or keep a pass running by themselves.
+
+## Reading the measurements
+
+The queue checks the listing against original ownership, ignores aliases
+and weak definitions, and maps ordinary definitions by scope, parameter
+types and qualifiers. Unsupported constructs and ambiguous overloads stay
+outside the selection. The coordinator marks existing bodies without
+adding lines. The source hashes, slots and two ordered populations live in
+`state/auto/plan.json`. Selection takes one function per file in turn,
+ordered by original address within each file. It does not use scores.
+Within a population, shorter outstanding functions run first.
+
+The frozen source contains 125 mapped bodies. Of the first 100, 50 match,
+22 differ and 28 lack complete verification. The initial working-tree check
+restores a missing constructor and script method to their original location
+in Camera.cpp using two pinned reference files. The constructor emits two
+variants. The judge can then establish the file's full sequence of 45 strong
+symbols. A separate startup object supplies evidence for the hidden runtime
+handle in the five files that reference it. These changes raise the pilot
+to 59 exact, 37 different and four unverified before worker changes.
+The 25 reserved bodies have 16 matches and nine differences at that point.
+
+A local check then tries the shared release assertion in both overloads
+of `CollisionMeshTemplate::getValidLod`. It uses the mapped slot and the
+active geometry's vector size. The mutable overload still indexes directly
+and the const overload still clamps. Both match on two comparisons of the
+combined file, adding 114 bytes and bringing the pilot to 61 matches before
+model work. The predicate is a hypothesis. Release code cannot identify the
+exact editor expression. A parked worker outcome remains in the history
+even when this check subsequently resolves that function. All counts
+refer to the isolated study.
+
+The queue dispatches only measurable differences. It compares a distinct
+indexed body first when available. Workers see the current source, original
+listing, declaration hints and comparison diagnostics. The configured
+size tiers escalate on misses. Header requests can reach the design tier
+and are retained for review. Workers cannot publish headers. Each accepted
+body needs another exact comparison without lost unit facts. The source
+write has a durable intent so recovery works on either side of the rename.
+An identical nonmatching source within the same task reuses its comparison
+only while the inputs still agree. This consumes the submitted attempt.
+Failed attempts and their strongest candidates remain in private state.
+
+`baseline.json` records the first build. `run.json` records the current
+source hashes, completed jobs and the latest full comparison under
+`checks/`. The status command counts exact functions and their original
+byte sizes. A 100% provisional score remains unverified. A byte match
+cannot recover spelling or establish the contents of optimized-out code.
+Review the candidate source before considering publication. Production
+requires a separately validated profile, applicable matching gates and
+ordinary reviewable receipts.
+
+## Continuing after the reserved group
+
+The continuation uses `state/auto-next/current/src/`. Its pilot column
+contains the completed queue's entire population. Its remainder column
+covers additional definitions from previously measured validation units.
+Count each definition once. Adding the two queues' scores would count
+the original functions twice. The working tree includes a nested geometry
+type proposal and a file-local matrix compiler experiment. The startup
+provider stays pinned to the original settings. These proposals must
+preserve every previously verified fact.
+
+The engine checks the study selection, source hashes, listing and ownership
+before marking additional definitions. It excludes unrevealed validation
+studies and only accepts the same target and compiler setting. A retained
+body needs its old comparison, identity and hash. The engine measures it
+again against the new tree before dispatch. A match can finish locally.
+All declarations are partial hints from actual header dependencies.
+
+The coordinator persists up to three eligible differences at a time.
+It replays their translation units before selecting more. It stops at the
+requested limit, a pause, a budget stop or exhaustion of the frozen inputs.
+A bounded continuation can spend its remaining dispatches on additional eligible files. Without a limit, each
+eligible difference in the frozen continuation can consume one bounded
+routing sequence. Repeating the command resumes a partial batch
+and skips completed jobs. The continuation does not train a new compiler
+profile or authorize production publication.
+
+### Local procedure evidence
+
+Set `rea.command` to the local executable argument list in `recon.local.toml`
+and put the required runtime paths in `rea.env`. The coordinator invokes the
+command directly. Workers need no analysis connection. The engine checks
+the provider, operation, binary digest, address and original function
+identity. The optional `rea.startup_seconds` bounds a cold import.
+Set `rea.on_demand = false` to read only the cache.
+
+| Tier | Procedure context |
+| --- | --- |
+| Small | No decompiler listing. |
+| Medium | A cached excerpt with a 4,096-byte code budget. A cache miss starts no process. |
+| Large and design | Reuse a cached listing or collect it on demand. The code budget is 32,768 bytes. |
+
+Long excerpts keep whole lines at both ends and mark the omitted range.
+Each eligible packet can also include up to 1,800 bytes of type observations.
+A separate decision for Medium preserves the option to collect evidence
+later. Large and design share the first expert observation. Each decision
+is frozen before dispatch, including omission for lack of packet space.
+Previously issued packets keep their contents.
+
+The reader correlates pseudocode lines with instruction offsets in
+byte-checked Linux listings. It records coincidences of displacement and
+access width, indirect calls with the same slot displacement, named direct
+calls and tail jumps. Linux type information supplies direct bases and
+possible table memberships. A parameter can represent hidden return
+storage. An offset alone establishes neither a member's type nor a virtual
+receiver. Each observation retains the procedure evidence identifier and
+input digests. Only the independent compile and comparison can earn credit.
+
+Use `python3 -B -m recon.auto_math` to compare matrix settings and the
+separate zero-store proposal. `python3 -B -m recon.auto_data` replays
+external storage references from the original queue's cached objects.
+Ambiguous ownership remains unverified until defining objects provide
+the required evidence.
+
+## A bounded pass
+
+Once the original pilot and reserved group are complete, `auto advance`
+checks the [registered compiler study](dice.md#component-lifetime-validation),
+tries a retained type request and measures one more source file by default.
+It makes no model calls without an explicit positive `--limit`. With a limit,
+it resumes interrupted work and shares the dispatch budget between the
+continuation and the selected additional files. A dispatch
+can include several worker attempts. Each completed batch with a parked
+function can trigger one more local declaration trial. Repeating the command
+continues from disk. No background service starts.
+
+The pool lives under `state/auto-pool/units/<file-record>/current/src/`.
+The reference index locates a source blob in the pinned revision. Admission
+requires a unique source and original file record, an independent match of
+address and signature, non-overlapping original bytes, a marked definition
+and a convertible include closure. The reserved wrapper and component files stay
+outside this selection. An unsupported file has a recorded reason. A failed
+compiler invocation for a source is separate from a host or identity failure.
+Only measured files enter coverage. The status command counts the earlier
+pilot through the continuation, then adds the disjoint pool.
+
+The pinned reference provides 29 additional candidates with 126 mapped
+bodies. The measured examples cover StatsMonitor, ClientInfo and
+SimpleSoundTemplate. Seven of their ten bodies match on the first build.
+A worker also matches `ClientInfo::getNetBuffer`. The four matches in
+SimpleSoundTemplate cover 34 bytes in total. These are isolated measurements.
+
+### Choosing work
+
+`auto schedule` shows the measured differences in `ready` and `deferred`.
+Saved batches in `replay` keep their original order and checkpoint coverage.
+An interrupted job resumes first. Newly eligible work is ranked again after
+each checkpoint. `admissions` lists new files in the order proposed for
+measurement. The scheduler estimates their cost from the reference include
+closure and current production file hashes.
+
+`blockers` and `blocked_files` distinguish virtual dispatch, declarations,
+dependencies, compiler settings, storage and body differences. The category
+selects the next check. A diagnostic alone cannot establish a cause.
+After interrupted work and saved batches, missing weak providers and
+possible global owners from [data ownership trials](data-owners.md) take priority.
+`providers` identifies the waiting consumers. A provider still passes
+the same compile, mapping and comparison checks as any other owner.
+
+For measured work the compiler supplies the actual dependencies. Count each
+project header once, excluding the source itself and kit files. Prefer fewer
+headers that need adding or changing, then fewer headers overall. Break ties
+by unambiguous cross-build confidence, current type evidence, more owners
+sharing the [same declaration](automatic-types.md), fewer distinct callees
+and indirect call sites, function size and symbol identity. Among new files at equal header cost, prefer stronger links and
+then more distinct linked functions. A missing or ambiguous listing has unknown
+cost. Calls help order work without requiring every callee to be reconstructed.
+
+After a worker exhausts its attempts, the engine stores the hashes of that
+function's compiler-observed headers and procedure observation, plus the
+strength of its cross-build identity. One further bounded job is possible
+on a header change, new supported observation or stronger identity. The
+new job consumes another reservation and retains the prior attempts and
+costs. Earlier jobs without these inputs stay parked. A different sibling
+body alone cannot trigger a retry. A full byte agreement awaiting proof of
+uninitialized storage goes to the owner trial instead of another tier.
+
+With a validated study, `auto advance` checks registered paths, compiler
+overrides and [shared header compatibility](header-reconciliation.md)
+before requesting new worker jobs.
+Compatible production headers can satisfy dependencies. Files with conflicting
+headers or unsupported settings remain available for isolated measurements.
+Explicit `continue` and `expand` runs can work on isolated differences
+outside production scope. They use byte equality to estimate header reuse.
+
+All three commands skip a pending job when a current applied production
+receipt verifies its owner, binding and function. This requires the original,
+judge, settings, mapping, source inputs, dependencies and joint object
+evidence to agree. A subsequent checked body edit can retain this scheduling
+hint when a function receipt connects the two source hashes, the entire
+object and all comparison facts are unchanged, and the only dependency
+change is that source file. A skipped job stays pending in isolated totals and uses
+no worker budget. The next pass checks the evidence and prerequisites again.
+No scheduling decision supplies a match fact.
+
+### Private evidence index
+
+With the [editor source](editor-units.md) configured, an `auto advance`
+pass with remaining worker budget prepares missing evidence and refreshes
+changed inputs before choosing new work. An unavailable index is reported
+and contributes no priority. `auto schedule` only reads current hints.
+To rebuild explicitly, run `python3 -m recon auto evidence` after preparing
+the Linux disassembly and the Windows originals. The command reads existing
+procedure observations without launching a decompiler or a worker.
+
+The index lives under `state/auto-evidence/`. The file `windows.json`
+contains per-image observations and `hints.json` holds function links,
+file diagnostics, procedure observations and input digests. They remain
+private. A changed original, listing database, reader or extraction lock
+invalidates the combined index. New cached procedure observations can be
+incorporated without scanning the Windows images again.
+
+The `correspondence` field in the schedule reports the strongest usable
+association. A missing value means there is no unambiguous supported
+association for the function and owner. `type_evidence` indicates a current
+procedure record with at least one supported observation. Neither field
+can override blocked prerequisites, reserved validation data or a saved
+batch. A Windows assertion can enter the worker packet as a file hint
+only if the normalized project path matches and the expression occurs
+in the candidate body. Workers must verify all hints against the target.
+
+### Declaration changes
+
+A retained request can suggest a nested container element when original
+callee prototypes establish its qualified name. A failed comparison can
+suggest vector arithmetic when the diagnostics, operands and field types
+agree. The coordinator generates the declaration from verified input bytes.
+Worker text and worker-selected paths cannot edit headers. Other types
+remain unresolved. A trial rebuilds every consumer of an edited header
+and needs two identical comparisons, an exact target and preservation of
+verified facts. Successful writes share a recoverable intent. Rejected
+proposals retain their evidence and do not change the working tree.
+
+For a single event owner, the engine can trial an empty `executeClient`
+override whose original and base implementation both return a constant one.
+It checks the declarations of the base and both visible overrides, changes
+the return to `bool` and tries `return true;` before worker dispatch.
+The same check runs on `auto recheck --unit`. For UpdateTriggerEvent the
+ten-byte implementation matched and the existing match survived both
+measurements. The source-level choice of `bool` remains an inference.
+Other source-level return types can produce the same instructions.
+
+### Production publication
+
+The default pass reports the production decision. `auto advance --apply`
+requests installation under the selected profile. A measured profile
+allows isolated work and blocks installation. The first installation
+requires an empty production tree and complete MemStream and StreamUtil
+objects with the reduced declarations and matching runtime provider.
+The engine replays the comparisons and records the source hashes and
+mapping in a generated receipt. An interrupted installation resumes before
+another dispatch.
+
+For an existing mapping the engine compares changed bodies with the
+ordinary function publication checks. It verifies the original, compiler
+identity, settings, dependencies and runtime, then replays the queue
+comparison and independently checks production for regressions.
+`auto eligible` checks mappings only. Both `eligible` and `publish` accept
+repeated `--symbol` selectors. Without selectors they inspect all exact
+bodies in the chosen queue.
+
+### Adding a source file
+
+After the initial installation, `auto advance` also tries up to `--units`
+new production mappings, with one repair proposal per file. This is
+separate from its isolated discovery bound and its `--limit` worker
+budget. Use `auto promote` to run just this stage. Its `--limit` sets
+the number of completion proposals per file, in addition to the first
+source comparison. Both bounds default to one. A preview runs the real
+compiler and joint comparison without installing sources.
+
+A candidate needs a frozen checkpoint, an exact body, validated compiler
+settings and a registered path. The path can come from the discovery
+study or a separately enrolled file. For the latter, the coordinator
+regenerates the plan from the pinned inputs and checks it against the
+saved plan and baseline. Enrolled files cannot supply compiler validation
+evidence. Experimental overrides and independent validation files stay
+outside this selection. The coordinator checks that all rows refer to
+one object and the same resolved dependencies. It recreates the body
+markers and builds a private tree from the production sources and the
+compared include closure.
+Compatible declarations can be reused. Small sets of missing constants
+can be added. Conflicts block the file. Some inputs allow a narrower
+declaration set, such as the input record without the device interfaces.
+
+The unit report directs bounded repairs for startup, storage, constructors,
+method placement, binding and definition order. Some proposals depend on
+specific original symbols and source forms. Other findings remain open.
+A differing weak copy can explain an unplaced reference without proving
+its placement. The [isolated link study](linkonce.md) reproduces this
+case for `DemoAvailableInfo`. These diagnostics never change a match verdict.
+
+Enrollment is automatic. A regenerated draft must agree with a single
+original file identity, the frozen input tree, a complete set of results
+from one compiled object and a checked queue snapshot. The first scheduler
+pass that measures the draft can select it. A blocked build, settings
+override or reserved study file prevents enrollment. The compiler selection
+still checks the original filename, language, validated settings and
+independent controls. Enrollment never changes the study population.
+
+For `MapInfo`, `ClientInfo` and `DemoAvailableInfo`, the loop can propose
+the reader and writer together. It checks the original image, file and
+symbol identities, function sizes, local helpers and both input bodies.
+Both functions must still differ. The proposal uses a common C++98 bit stream declaration and
+the existing release assertion macro. Map and client strings use 16-bit
+lengths and bulk reads. Demo announcements use 8-bit lengths and individual
+characters. All three share the final stream check and buffer trimming.
+Other files that depend only on their own header and the same bit stream
+include tree can try the installed declaration without a body rewrite.
+Both the queued layout and the installed subset must match the expected
+inputs. The compiler checks the reduced dependency list on the fresh build.
+
+Run `python3 tests/serialization_debug_sites.py --installer <installer>`
+with the pinned editor installer to check the eight assertion expressions
+and their source lines independently. The check distinguishes assertions
+from four size messages. It supplies evidence about the editor
+build only. The Linux comparison still decides whether the proposal matches.
+
+Installation requires a complete unit verdict, exact mapped bodies,
+no binding conflicts and preservation of earlier facts. A second fresh
+build must reproduce the candidate object and leave every previous
+production object unchanged. Joint comparisons before and after must
+retain the exact functions and complete units and confirm each new
+body. A complete object verifies emitted code and data. Unused header
+members and declarations can still require separate type evidence.
+
+Reordering methods can move a mergeable string within the input object.
+If this is the only apparent loss in a complete unit, the coordinator
+rebuilds the frozen queue object and verifies its hash and prior facts.
+Both comparisons must establish the same string bytes, linked span,
+alignment and references from the same original instructions. The receipt
+records both object offsets and the checked references. Replaying the
+installation must reproduce this evidence. An unplaced string in a
+discarded weak copy cannot qualify for this offset translation.
+
+When all selected bodies already match and the remaining checks concern
+a single foreign literal and distant extents, a trial can request its
+mapped provider through `requires_joint_owner`. This only stages the
+candidate. The fresh production measurement must supply a
+[joint discard proof](match.md#discarded-weak-functions) for the same
+consumer and provider objects. The receipt keeps the standalone findings
+and records the proof separately as `joint_discard`. Subsequent source
+and header edits must preserve the complete units in a joint replay.
+
+Each trial lists newly matched symbols and their byte sizes in
+`new_matches`, relative to its frozen queue. These figures can overlap
+between trials and give no production credit on their own.
+With `--apply`, automatic selection records blocked trials under `state/owners/blocked/`.
+An improved, regression-free source can be retained privately under
+`state/owners/trials/`. After requested providers, promotion prefers fewer missing or
+byte-different project headers, then the adjusted exact fraction. Unchanged
+blocked candidates yield to other files. A changed mapping for a provider
+named by a foreign literal can trigger a fresh trial. Use an explicit
+`--unit` to retry. A partial batch reports the outcome
+of every selected file. Only complete owners enter the production tree.
+The header receipt records the preimages and new hashes. The mapping
+is written last. An interrupted publication must replay the same evidence
+before new work can run. A conflicting edit stops recovery.
+
+### Updating progress
+
+Applying commands run the ordinary production build and refresh the
+dashboard after production inputs change. A private intent permits
+recovery if the build or render is interrupted. User edits to generated
+files block replacement. Text outside the progress block in the README
+is preserved. Only production comparisons contribute to the meter.
+Check a local measurement with `python3 -m recon progress --measure bf2-linux-ia32 --check`
+and the saved pages with `python3 -m recon progress --check`.
+
+## Windows comparison
+
+Use [shared production verification](windows-shared.md) for the current
+production sources and `auto targets --program editor-engine --units 3`
+for the independent export replay. The `windows` section of `auto schedule`
+lists the available programs, provisional extents, shared names and source
+hypotheses. The following historical comparison uses frozen
+isolated files. A changed queue plan or judge invalidates its saved replay.
+
+With the original Windows dedicated executable and the matching compiler
+kit on the configured host, run the following commands once per frozen
+input set. Omit `--compile` to replay the stored objects offline.
+
+```sh
+PYTHONPATH=. python3 -B tests/auto_windows.py --compile
+PYTHONPATH=. python3 -B tests/auto_windows.py --compile --portable
+```
+
+The baseline builds four of eight files. The other four include
+`Platform/X87Compat.h`, which requires the unavailable `fenv.h`. A failed
+compilation gives exit code 1 on both the build and its replay. Five of
+the 100 functions have both a compiled object and an independently
+located range. All five differ.
+
+The separate compatibility check changes two headers for Mat3,
+ActionBuffer and Vote. All three files compile. Of their 22 selected
+functions, 19 have usable ranges and three have full provisional byte
+agreement. No trusted retail debug database establishes their boundaries.
+Neither comparison awards Windows match credit.

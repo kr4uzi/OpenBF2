@@ -1,0 +1,141 @@
+{
+  "functions": {
+    "??0ActionBuffer@hfe@dice@@QAE@XZ": {
+      "evidence": "Initializes list and replay count, calls clear with zero, then writes minus one to +0x14 before the neutral action call at RVA 0x15bae0.",
+      "rva": 1424000,
+      "size": 110
+    },
+    "??0Vote@hfe@dice@@QAE@XZ": {
+      "evidence": "Initializes deadline to minus one, option limits to zero and one, majority near two thirds. Manager constructs one instance and two arrays of three with stride 0x64.",
+      "rva": 2229872,
+      "size": 111
+    },
+    "??1ActionBuffer@hfe@dice@@QAE@XZ": {
+      "evidence": "Calls the clear candidate with zero then tail-jumps to RVA 0x1f2a80. The caller at RVA 0x74c37 frees the object next. Ownership inferred.",
+      "rva": 1423968,
+      "size": 18
+    },
+    "??1Vote@hfe@dice@@QAE@XZ": {
+      "evidence": "Manager calls this at RVA 0x162fb0 after two array cleanup loops. Destroys string at +0x38, vector at +0x20 and tree at +0x14. Unit ownership uncertain.",
+      "rva": 1453680,
+      "size": 89
+    },
+    "??DMat3@hfe@dice@@QBE?AU012@ABU012@@Z": {
+      "evidence": "Nine dot products in three local rows passed to RVA 0x28fcf0 to initialize the return buffer. Chained calls at RVAs 0x28b261 and 0x28b274. Operator inferred.",
+      "rva": 2685920,
+      "size": 260
+    },
+    "?add@ActionBuffer@hfe@dice@@QAEPAVActionBufferEntry@23@ABVPlayerAction@23@@Z": {
+      "evidence": "Copies 28 bytes, stamps from +0xc, increments the stamp, inserts and returns the last node plus eight. Structural hint only.",
+      "rva": 1424112,
+      "size": 108
+    },
+    "?cancelVote@Vote@hfe@dice@@QAEXXZ": {
+      "evidence": "Clears deadline and active flag, frees tally storage at +0x24 and invalidates +0x30 without clearing the ballot map. Structural hint only.",
+      "rva": 2229600,
+      "size": 42
+    },
+    "?clear@ActionBuffer@hfe@dice@@QAEXH@Z": {
+      "evidence": "Resets list, writes the argument to +0xc, +0x10 and +0x14, then sets neutral input. Called by both adjacent lifetime candidates.",
+      "rva": 1423840,
+      "size": 122
+    },
+    "?fullMult@Mat3@hfe@dice@@QAEAAU123@ABU123@0@Z": {
+      "evidence": "27 multiplies and nine stores in column order with 12-byte row stride. Audio DLL RVA 0xd340 is a cross-image hint only.",
+      "rva": 2685600,
+      "size": 235
+    },
+    "?getMajority@Vote@hfe@dice@@QBEMXZ": {
+      "evidence": "Generic +0x10 float getter. Caller at RVA 0x1618ef indexes the same team vote array as the paired setter. Possible alias.",
+      "rva": 2229344,
+      "size": 4
+    },
+    "?getPlayerVote@Vote@hfe@dice@@QAEHH@Z": {
+      "evidence": "Returns minus one for inactive or missing ballot, otherwise uses the map a second time. Caller at RVA 0x161fe0 tests the sign before the clock check.",
+      "rva": 2229648,
+      "size": 80
+    },
+    "?getVoteCount@Vote@hfe@dice@@QAEAAV?$vector@HV?$allocator@H@std@@@std@@XZ": {
+      "evidence": "Checks cache flag +0x30, calls the tally candidate if invalid and returns +0x20. Call at RVA 0x1620b8 follows the ballot insertion.",
+      "rva": 2229984,
+      "size": 19
+    },
+    "?issueVote@Vote@hfe@dice@@QAEXMHV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@HHHHI@Z": {
+      "evidence": "Caller at RVA 0x162096 passes option limits zero and two. Sets the deadline from clock plus duration, clears ballots and records both thresholds.",
+      "rva": 2229440,
+      "size": 160
+    },
+    "?layVote@Vote@hfe@dice@@QAE_NHH@Z": {
+      "evidence": "Checks active flag and option bounds, inserts two integers at +0x14 and invalidates the tally at +0x30. Call at RVA 0x1620ae follows issueVote.",
+      "rva": 2229360,
+      "size": 74
+    },
+    "?mult@Mat3@hfe@dice@@QAEAAU123@ABU123@0@Z": {
+      "evidence": "Six two-term products with two translations, then a fixed final column of zero, zero and one. Audio DLL RVA 0xd2b0 is a cross-image hint only.",
+      "rva": 2685456,
+      "size": 134
+    },
+    "?popFront@ActionBuffer@hfe@dice@@QAEXXZ": {
+      "evidence": "Call at RVA 0x47f19 and inline counterpart at 0x47d12. Latches index and copies 28 bytes to +0x14 before unlinking the first node. Name inferred.",
+      "rva": 324128,
+      "size": 78
+    },
+    "?pushBack@ActionBuffer@hfe@dice@@QAE_NAAVPlayerAction@23@@Z": {
+      "evidence": "Called at RVA 0x46aa0. Inserts a 28-byte action through the same helpers as add, retains the supplied stamp at +0xc and returns true.",
+      "rva": 1424320,
+      "size": 97
+    },
+    "?removeOlderThanIndex@ActionBuffer@hfe@dice@@QAEXH@Z": {
+      "evidence": "Guards on first stamp and repeatedly unlinks until the supplied index is found or the list empties. Structural hint only.",
+      "rva": 1424224,
+      "size": 86
+    },
+    "?rotMult@Mat3@hfe@dice@@QAEAAU123@ABU123@0@Z": {
+      "evidence": "Eight multiplies and stores only to offsets 0, 12, 4 and 16. Audio DLL RVA 0xd430 is a cross-image hint only.",
+      "rva": 2685840,
+      "size": 80
+    },
+    "?setInverse@Mat3@hfe@dice@@QAEAAU123@ABU123@@Z": {
+      "evidence": "Transposes the two rotation axes, negates two translation dot products and leaves +0x20 alone. Audio DLL RVA 0xd260 is a cross-image hint only.",
+      "rva": 2685376,
+      "size": 79
+    },
+    "?setMajority@Vote@hfe@dice@@QAEXM@Z": {
+      "evidence": "Generic +0x10 setter. Caller at RVA 0x1618c3 clamps team to 1 or 2 and indexes the vote array with stride 0x64. Possible alias.",
+      "rva": 2229328,
+      "size": 13
+    },
+    "?size@ActionBuffer@hfe@dice@@QBEHXZ": {
+      "evidence": "Generic +8 getter. Calls at RVAs 0x47cfc and 0x47d69 test for more than four entries around the inline front removal. Possible alias.",
+      "rva": 1423824,
+      "size": 4
+    },
+    "?sumVotes@Vote@hfe@dice@@QAEXXZ": {
+      "evidence": "Sizes the tally from maximum minus minimum plus one, walks tree nodes and increments indexed totals. Called at RVAs 0x2206e9 and 0x220709.",
+      "rva": 2229728,
+      "size": 142
+    },
+    "?timeRemaining@Vote@hfe@dice@@QAEMXZ": {
+      "evidence": "Subtracts the same clock value from the deadline at +4. Called at RVAs 0x162425 and 0x16253c in the manager cluster.",
+      "rva": 2229296,
+      "size": 19
+    },
+    "?update@Vote@hfe@dice@@QAEXM@Z": {
+      "evidence": "Empty body popping four bytes. Call at RVA 0x162614 immediately precedes the active vote check in the manager update candidate. Possible alias.",
+      "rva": 2229232,
+      "size": 3
+    },
+    "?voteComplete@Vote@hfe@dice@@QAE_NXZ": {
+      "evidence": "Compares the first two counts summed against +0x60, then checks the running flag and clock. Called at RVA 0x16264a after the tally getter.",
+      "rva": 2230016,
+      "size": 68
+    },
+    "?voteInProgress@Vote@hfe@dice@@QAE_NXZ": {
+      "evidence": "Compares the clock from virtual slot +0x14 with the deadline at +4. Called at RVA 0x16265c after the completion test.",
+      "rva": 2229248,
+      "size": 34
+    }
+  },
+  "program_sha256": "6707351b6ecb35198725c69f76dff30edb2c0783745a664b349605e197f7edae",
+  "version": 1
+}

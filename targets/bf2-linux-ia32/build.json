@@ -1,0 +1,152 @@
+{
+  "defaults": {},
+  "option_sets": {
+    "streams": {
+      "compiler": "g++-3.3",
+      "includes": [
+        "src",
+        "include"
+      ],
+      "kit": "gcc336-i386",
+      "options": [
+        "-fno-pic",
+        "-fno-omit-frame-pointer",
+        "-fno-strict-aliasing",
+        "-march=i686",
+        "-fno-exceptions",
+        "-O2",
+        "-DDEDICATED=1"
+      ]
+    }
+  },
+  "units": {
+    "33:119": {
+      "bodies": {
+        "33:16361": "slot_33_16361",
+        "33:20920": "slot_33_20920",
+        "33:21537": "slot_33_21537",
+        "33:23578": "slot_33_23578",
+        "33:26823": "slot_33_26823",
+        "33:28857": "slot_33_28857",
+        "33:28887": "slot_33_28887",
+        "33:30792": "slot_33_30792",
+        "33:30844": "slot_33_30844",
+        "33:39785": "slot_33_39785",
+        "33:44482": "slot_33_44482",
+        "33:44757": "slot_33_44757",
+        "33:49916": "slot_33_49916",
+        "33:50498": "slot_33_50498",
+        "33:61642": "slot_33_61642",
+        "33:65410": "slot_33_65410",
+        "33:65475": "slot_33_65475"
+      },
+      "kind": "source",
+      "name": "MapInfo.cpp",
+      "option_set": "streams",
+      "runtime": "33:34",
+      "source": "src/Game/MapInfo.cpp"
+    },
+    "33:34": {
+      "input": "/usr/lib/gcc-lib/i486-linux-gnu/3.3.6/crtbegin.o",
+      "kind": "library",
+      "name": "crtstuff.c",
+      "option_set": "streams",
+      "source": ""
+    },
+    "33:3927": {
+      "bodies": {
+        "33:33099": "slot_33_33099",
+        "33:42802": "slot_33_42802"
+      },
+      "kind": "source",
+      "name": "StatsMonitor.cpp",
+      "option_set": "streams",
+      "runtime": "33:34",
+      "source": "src/Game/Main/StatsMonitor.cpp"
+    },
+    "33:4509": {
+      "bodies": {
+        "33:28427": "slot_33_28427"
+      },
+      "kind": "source",
+      "name": "StreamUtil.cpp",
+      "option_set": "streams",
+      "source": "src/IO/Stream/StreamUtil.cpp"
+    },
+    "33:4677": {
+      "bodies": {
+        "33:13234": "slot_33_13234",
+        "33:14743": "slot_33_14743",
+        "33:15562": "slot_33_15562",
+        "33:15635": "slot_33_15635",
+        "33:19085": "slot_33_19085",
+        "33:21355": "slot_33_21355",
+        "33:23428": "slot_33_23428",
+        "33:32759": "slot_33_32759",
+        "33:35232": "slot_33_35232",
+        "33:35612": "slot_33_35612",
+        "33:37348": "slot_33_37348",
+        "33:40022": "slot_33_40022",
+        "33:46362": "slot_33_46362",
+        "33:49311": "slot_33_49311",
+        "33:51570": "slot_33_51570",
+        "33:54491": "slot_33_54491",
+        "33:54898": "slot_33_54898",
+        "33:55296": "slot_33_55296",
+        "33:56098": "slot_33_56098",
+        "33:56334": "slot_33_56334",
+        "33:59636": "slot_33_59636"
+      },
+      "kind": "source",
+      "name": "MemStream.cpp",
+      "option_set": "streams",
+      "source": "src/IO/Stream/MemStream.cpp"
+    },
+    "33:571": {
+      "bodies": {
+        "33:24738": "slot_33_24738",
+        "33:34358": "slot_33_34358",
+        "33:45664": "slot_33_45664",
+        "33:46565": "slot_33_46565",
+        "33:49812": "slot_33_49812"
+      },
+      "kind": "source",
+      "name": "ActionBuffer.cpp",
+      "option_set": "streams",
+      "runtime": "33:34",
+      "source": "src/Game/GameLogic/ActionBuffer.cpp"
+    },
+    "33:85": {
+      "bodies": {
+        "33:25724": "slot_33_25724",
+        "33:30676": "slot_33_30676",
+        "33:40142": "slot_33_40142",
+        "33:51921": "slot_33_51921"
+      },
+      "kind": "source",
+      "name": "ClientInfo.cpp",
+      "option_set": "streams",
+      "runtime": "33:34",
+      "source": "src/Game/GameServer/ClientInfo.cpp"
+    },
+    "33:91": {
+      "bodies": {
+        "33:14480": "slot_33_14480",
+        "33:20773": "slot_33_20773",
+        "33:42536": "slot_33_42536",
+        "33:42716": "slot_33_42716",
+        "33:47493": "slot_33_47493",
+        "33:50990": "slot_33_50990",
+        "33:52821": "slot_33_52821",
+        "33:57665": "slot_33_57665",
+        "33:59547": "slot_33_59547"
+      },
+      "kind": "source",
+      "name": "DemoAvailableInfo.cpp",
+      "option_set": "streams",
+      "runtime": "33:34",
+      "source": "src/Game/DemoAvailableInfo.cpp"
+    }
+  },
+  "version": 1
+}

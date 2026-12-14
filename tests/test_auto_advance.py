@@ -1,0 +1,158 @@
+"""Independent study, file and dispatch bounds for the automatic pass."""
+from pathlib import Path
+import tempfile
+from types import SimpleNamespace
+import unittest
+from unittest.mock import patch
+
+from recon import (__main__ as cli, auto, auto_advance as advance, auto_bootstrap, auto_discover,
+                   auto_extend, auto_plan, ownership_profile, auto_publish, auto_repair)
+from recon.config import ReconError
+from recon.util import atomic_json, digest
+
+
+class Advance(unittest.TestCase):
+    def setUp(self):
+        self.root = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
+        self.config = SimpleNamespace(root=self.root, original=lambda _: self.root/'program')
+        self.view = auto_extend.extended(self.config)
+        self.folder = auto_plan.folder(self.view)
+        atomic_json(self.folder/'run.json', dict(snapshot='checked'))
+        self.study = self.enterContext(patch.object(ownership_profile, 'run', return_value=dict(status='measured')))
+        self.repair = self.enterContext(patch.object(auto_repair, 'run', return_value=dict(trials=[])))
+        self.more = self.enterContext(patch.object(auto_extend, 'run', return_value=dict(dispatched=1)))
+        self.pool = self.enterContext(patch.object(auto_discover, 'run', return_value=dict(dispatched=0)))
+        self.bootstrap = self.enterContext(patch.object(auto_bootstrap, 'run', return_value=dict(status='published')))
+        self.publish = self.enterContext(patch.object(auto_publish, 'run'))
+        self.enterContext(patch.object(auto, 'status', return_value={}))
+
+    def test_template_measurements_are_separate_from_dispatch_and_publication(self):
+        self.study.return_value = dict(status='validated', winner='2')
+        with patch('recon.auto_templates.run', side_effect=ReconError('unavailable copy')) as study:
+            result = advance.run(self.config, 1)
+        study.assert_called_once_with(self.config)
+        self.assertEqual(result['templates'], dict(status='blocked', reason='unavailable copy'))
+        self.assertEqual(result['dispatched'], 0)
+        self.assertEqual(result['production']['status'], 'published')
+
+    def test_disabled_workers_and_measured_study(self):
+        result = advance.run(self.config, 2)
+        self.study.assert_called_once_with(self.config, 4)
+        self.pool.assert_called_once_with(self.config, 2, 0)
+        self.repair.assert_called_once_with(self.config, 1)
+        self.more.assert_not_called()
+        self.assertEqual(result['production']['status'], 'blocked')
+        self.assertEqual(advance.run(self.config, 1, publish=True)['status'], 'blocked')
+        self.publish.assert_not_called()
+        self.bootstrap.assert_not_called()
+
+    def test_supervisor_never_falls_back_to_unvalidated_dispatch(self):
+        result = advance.run(self.config, 1, 2, require_validated=True)
+        self.assertEqual(result['status'], 'blocked')
+        self.pool.assert_not_called()
+        self.more.assert_not_called()
+        self.repair.assert_not_called()
+
+    def test_one_job_budget_between_queues(self):
+        self.pool.return_value = dict(dispatched=2, continuation=dict(dispatched=1))
+        result = advance.run(self.config, 3, 3)
+        self.assertEqual(result['dispatched'], 3)
+        self.pool.assert_called_once_with(self.config, 3, 3, continuation=True, production=False)
+        self.assertEqual(result['continuation']['dispatched'], 1)
+        self.assertEqual(result['pool']['dispatched'], 2)
+        self.more.assert_not_called()
+
+    def test_shared_limit_after_recovery_and_validated_study(self):
+        atomic_json(self.folder/'run.json', dict(snapshot='checked', active={}))
+        self.study.return_value = dict(status='validated', winner='2')
+        self.pool.return_value = dict(dispatched=1, continuation=dict(dispatched=1))
+        result = advance.run(self.config, 2, 3)
+        self.more.assert_called_once_with(self.config, limit=3, refill=False, resume_only=True, production=True)
+        self.pool.assert_called_once_with(self.config, 2, 2, continuation=True, production=True)
+        self.assertEqual(result['dispatched'], 3)
+        self.assertEqual(result['continuation']['dispatched'], 2)
+
+    def test_optional_evidence_prepared_only_for_new_automatic_jobs(self):
+        with patch.object(advance.auto_evidence, 'ensure', return_value=dict(status='indexed')) as ensure:
+            advance.run(self.config, 1)
+            ensure.assert_not_called()
+            result = advance.run(self.config, 1, 1)
+            ensure.assert_called_once_with(self.config)
+            self.assertEqual(result['evidence']['status'], 'indexed')
+
+    def test_worker_stop_does_not_fall_through_to_more_work(self):
+        self.pool.return_value = dict(dispatched=0, stopped='budget')
+        self.assertEqual(advance.run(self.config, 2, 1)['stopped'], 'budget')
+        self.more.assert_not_called()
+        self.bootstrap.assert_not_called()
+
+    def test_resume_interrupted_dispatch_before_type_trial(self):
+        atomic_json(self.folder/'run.json', dict(snapshot='checked', paused={}))
+        self.assertIn('stopped', advance.run(self.config, 1))
+        self.repair.assert_not_called()
+        self.pool.assert_not_called()
+        self.more.return_value = dict(dispatched=1, stopped='budget')
+        self.assertEqual(advance.run(self.config, 1, 2)['stopped'], 'budget')
+        self.more.assert_called_once_with(self.config, limit=2, refill=False, resume_only=True, production=False)
+        self.repair.assert_not_called()
+        self.pool.assert_not_called()
+
+    def test_pause_or_bad_bound_prevents_study(self):
+        for units, jobs in [(0, 1), (1, -1), (True, 1), (1, False)]:
+            with self.assertRaises(ReconError):
+                advance.run(self.config, units, jobs)
+        self.folder.joinpath('pause').touch()
+        self.assertEqual(advance.run(self.config, 2, 3)['stopped'], 'pause file')
+        self.study.assert_not_called()
+
+    def test_validated_winner_bootstraps_or_recovers_without_dispatch(self):
+        self.study.return_value = dict(status='validated', winner='2')
+        atomic_json(self.root/auto_bootstrap.RECEIPT, dict(applied=False))
+        self.assertIn('stopped', advance.run(self.config, 1, 2))
+        self.bootstrap.assert_not_called()
+        result = advance.run(self.config, 1, 2, publish=True)
+        self.assertEqual(result['production']['status'], 'published')
+        self.bootstrap.assert_called_once_with(self.view, profile=ownership_profile.PATH, experiment='2', publish=True)
+        self.repair.assert_not_called()
+        self.pool.assert_not_called()
+        self.more.assert_not_called()
+
+    def test_only_recover_the_pending_symbol_before_queue_changes(self):
+        self.study.return_value = dict(status='validated', winner='1')
+        atomic_json(self.root/'targets'/auto_plan.PROGRAM/'build.json', {})
+        atomic_json(self.folder/'plan.json', dict(version=2))
+        origin = dict(plan=digest(dict(version=2)), symbol='3:4')
+        atomic_json(self.root/'state/loops/task.json', dict(pending={'before': 'sha'}, automatic=origin))
+        self.publish.return_value = dict(blocked=0, published=1, mapped=0, current=0)
+        result = advance.run(self.config, 1, 2, publish=True)
+        self.assertEqual(result['production']['status'], 'checked')
+        self.publish.assert_called_once_with(self.view, symbols=['3:4'], publish=True,
+                                             profile=ownership_profile.PATH, experiment='1')
+        self.pool.assert_not_called()
+        self.repair.assert_not_called()
+
+    def test_command_defaults_and_exit_codes(self):
+        with patch.object(cli, 'Config', return_value=self.config), patch.object(cli, 'print'), \
+                patch.object(advance, 'run', return_value={}) as run:
+            self.assertEqual(cli.main(['auto', 'advance']), 0)
+            run.assert_called_once_with(self.config, 1, 0, publish=False)
+            for args in (['advance', '--limit', '0'], ['publish', '--apply'], ['bootstrap', '--unit', '3:1'],
+                         ['repair', '--units', '1'], ['continue', '--apply'], ['advance', '--profile', 'x']):
+                self.assertEqual(cli.main(['auto']+args), 2)
+            self.publish.return_value = dict(blocked=256, candidates=256)
+            self.assertEqual(cli.main(['auto', 'publish']), 1)
+
+    def test_promote_cli_and_distinct_limits(self):
+        from recon import auto_dashboard, auto_promote
+        with patch.object(cli, 'Config', return_value=self.config), patch.object(cli, 'print'), \
+                patch.object(auto_promote, 'run', return_value=dict(status='verified')) as promote, \
+                patch.object(auto_dashboard, 'run', side_effect=lambda _, execute: execute()) as dashboard:
+            self.assertEqual(cli.main(['auto', 'promote', '--unit', '3:1', '--limit', '2']), 0)
+            promote.assert_called_once_with(self.config, 1, unit='3:1', limit=2, publish=False)
+            dashboard.assert_not_called()
+            self.assertEqual(cli.main(['auto', 'promote', '--units', '2', '--apply']), 0)
+            promote.assert_called_with(self.config, 2, unit=None, limit=1, publish=True)
+            dashboard.assert_called_once()
+            for args in (['--units', '0'], ['--limit', '-1'], ['--symbol', '3:2'],
+                         ['--unit', '3:1', '--units', '2'], ['--profile', 'other']):
+                self.assertEqual(cli.main(['auto', 'promote']+args), 2)

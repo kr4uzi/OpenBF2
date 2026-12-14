@@ -21,6 +21,12 @@ def language(name):
     return 'c' if name.endswith('.c') else 'c++'
 
 
+def judge_hash():
+    """Bind reusable evidence to the complete independent judge."""
+    package = Path(__file__).resolve().parent.parent/'match'
+    return digest({p.name: file_hash(p) for p in package.glob('*.py')})
+
+
 def description_path(config, program):
     config.original(program)  # Validate the configured target name.
     return config.root/'targets'/program/'build.json'
@@ -77,7 +83,10 @@ def validate_description(value):
 
 
 def kit_identity(config, name):
+    from . import remote
     config = getattr(config, 'kit_config', config)
+    if remote.enabled(config):
+        return remote.identity(config, name)
     _, _, _, recorded = tc.check_install(config, name)
     result = tc.engine(config, ['image', 'inspect', '--format', '{{.Id}}', tc.image_tag(config, name)],
                        capture_output=True, text=True)
@@ -88,6 +97,10 @@ def kit_identity(config, name):
 
 def compile_step(config, kit, command, work):
     """The sole compiler/extraction call; tests replace it without running a kit."""
+    from . import remote
+    host = getattr(config, 'kit_config', config)
+    if remote.enabled(host):
+        return remote.run(host, kit, command, work=work, sources=config.root)
     if hasattr(config, 'kit_config'):
         return tc.run(config.kit_config, kit, command, work=str(work), capture=True, merged=True,
                       checkout=False, readonly_sources=((config.root, '/checkout'),))
@@ -155,7 +168,7 @@ def dependency_hashes(root, names):
     return hashes
 
 
-def build(config, name, *, units=(), description=None, manifest=None, identity_fn=None):
+def build(config, name, *, units=(), description=None, manifest=None, identity_fn=None, cache=None):
     path = Path(description) if description else description_path(config, name)
     desc = validate_description(json.loads(path.read_text()))
     program = ELF.read(config.original(name))
@@ -163,8 +176,9 @@ def build(config, name, *, units=(), description=None, manifest=None, identity_f
     if set(units)-set(records) or set(units)-set(desc['units']):
         raise ReconError('build: unknown selected unit')
     identities, rows = {}, []
-    base = config.root/'cache/build'/name
-    work_cache = config.root/'cache/work'; work_cache.mkdir(parents=True, exist_ok=True)
+    base = Path(cache) if cache is not None else config.root/'cache/build'/name
+    work_cache = getattr(config, 'kit_config', config).root/'cache/work'
+    work_cache.mkdir(parents=True, exist_ok=True)
     for key in sorted(records, key=lambda k: tuple(map(int, k.split(':')))):
         if units and key not in units:
             continue
@@ -200,7 +214,10 @@ def build(config, name, *, units=(), description=None, manifest=None, identity_f
                 source_key = '/checkout/'+unit['source']
                 command = [spec['compiler'], *spec['options'], *includes, '-MD', '-MF', 'unit.d',
                            '-MT', 'unit.o', '-c', '/checkout/'+unit['source'], '-o', 'unit.o']
-            cache_key = digest(dict(identity=row['identity'], command=command, source=unit['source']))
+            inputs = dict(identity=row['identity'], command=command, source=unit['source'])
+            if cache is not None:
+                inputs['snapshot'] = source_hash
+            cache_key = digest(inputs)
             directory = base/key.replace(':', '-')/cache_key
             receipt = directory/'receipt.json'; obj = directory/'unit.o'
             with tempfile.TemporaryDirectory(prefix='build-', dir=work_cache) as temporary:
@@ -219,6 +236,7 @@ def build(config, name, *, units=(), description=None, manifest=None, identity_f
                     if result.returncode:
                         raise ReconError('dependency scan exit '+str(result.returncode))
                     before = dependency_hashes(config.root, dependencies((work/'unit.d').read_text()))
+                    row['dependencies'] = before
                     if before.get(source_key, {}).get('sha256') != source_hash:
                         raise ReconError('build: source missing from dependencies or changed during dependency scan')
                     (work/'unit.d').unlink()

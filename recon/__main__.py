@@ -1,5 +1,6 @@
 from .output import status as print
 import argparse
+import json
 from pathlib import Path
 import sqlite3
 import sys
@@ -43,6 +44,23 @@ def parser():
             sub.add_argument('--manifest')
     mc = commands.add_parser('matchcheck')
     mc.add_argument('name', choices=['gcc336-i386', 'gcc424-i386'])
+    from . import progress
+    progress.commands(commands.add_parser('progress', help='render or verify the public matching dashboard'))
+    retail = commands.add_parser('retail', help='infer provisional Windows method ranges from linked originals')
+    retail.add_argument('program', choices=['bf2-w32ded'])
+    study = retail.add_mutually_exclusive_group()
+    study.add_argument('--check-hints', action='store_true', help='compare previous hints only after discovery')
+    study.add_argument('--event-holdout', action='store_true', help='evaluate virtual slots on eight unseen classes')
+    study.add_argument('--event-review', action='store_true', help='repeat on the same classes after reviewing misses')
+    study.add_argument('--stream-holdout', action='store_true', help='evaluate primary and secondary stream tables')
+    study.add_argument('--stream-review', action='store_true', help='repeat after reviewing stream query methods')
+    from . import seed
+    seed.commands(commands.add_parser('seed', help='compare indexed bodies using isolated reference header trials'))
+    from . import types
+    type_actions = types.commands(commands.add_parser('types', help='inspect and test ia32 type proposals'))
+    search = commands.add_parser('flagsearch', help='measure bounded, pinned compiler experiments')
+    search.add_argument('profile')
+    search.add_argument('--limit', type=int, required=True)
     tc = commands.add_parser('toolchain')
     actions = tc.add_subparsers(dest='toolchain_action', required=True)
     tc_run = actions.add_parser('run')
@@ -71,6 +89,24 @@ def parser():
         if name == 'inventory':
             sub.add_argument('--remove-missing', action='store_true')
             sub.add_argument('--update', action='store_true', help='replace the checked inventory reference')
+    auto = commands.add_parser('auto', help='prepare, run or inspect the isolated function queue')
+    auto.add_argument('action', choices=['prepare', 'run', 'status', 'verify', 'continue', 'recheck',
+                                         'discover', 'schedule', 'evidence', 'expand', 'repair', 'profiles', 'eligible', 'publish',
+                                         'bootstrap', 'advance', 'promote', 'supervise', 'windows', 'targets',
+                                         'globals', 'templates'])
+    auto.add_argument('--program', help='one registered PE target, or a paired diagnostic for windows')
+    auto.add_argument('--passes', type=int, help='maximum supervisor passes, default until idle or stopped')
+    auto.add_argument('--retries', type=int, help='supervisor retries per pass for transient build-host failures')
+    auto.add_argument('--compile', action='store_true', help='build fresh Windows comparison objects')
+    auto.add_argument('--windows', action='store_true', help='also check shared production sources against Windows')
+    auto.add_argument('--pilot', action='store_true', help='stop after the frozen pilot')
+    auto.add_argument('--limit', type=int, help='function, repair or compiler experiment bound')
+    auto.add_argument('--units', type=int, help='maximum number of source files to examine during expansion or promotion')
+    auto.add_argument('--apply', action='store_true', help='install verified production changes')
+    auto.add_argument('--unit', help='isolated owner to inspect, recheck, publish or promote')
+    auto.add_argument('--profile', help='registered compiler study or production profile')
+    auto.add_argument('--experiment', help='selected production experiment number')
+    auto.add_argument('--symbol', action='append', help='show evidence or restrict publication for a symbol, repeatable')
     worker = commands.add_parser('worker')
     model = commands.add_parser('model')
     model_actions = model.add_subparsers(dest='model_action', required=True)
@@ -79,6 +115,12 @@ def parser():
     worker_actions = worker.add_subparsers(dest='worker_action', required=True)
     worker_check = worker_actions.add_parser('check')
     worker_check.add_argument('model', nargs='?')
+    solve = worker_actions.add_parser('solve', help='run or resume one measured function')
+    solve.add_argument('task', help='JSON task defining one profile, file record and symbol')
+    solve.add_argument('--pilot', action='store_true', help='measure only, allow a candidate profile')
+    solve.add_argument('--both', action='store_true', help='pilot the chat and agent independently')
+    header = worker_actions.add_parser('header', help='check and publish a reviewed header request')
+    header.add_argument('request')
     worker_run = worker_actions.add_parser('run')
     worker_run.add_argument('--tier', required=True)
     worker_run.add_argument('--model', required=True)
@@ -94,8 +136,9 @@ def parser():
     # Accept root on either side of the command without replacing the global value.
     for sub in commands.choices.values():
         sub.add_argument('--root', default=argparse.SUPPRESS, help=argparse.SUPPRESS)
-    for sub in list(actions.choices.values()) + list(worker_actions.choices.values()) + list(model_actions.choices.values()):
-        sub.add_argument('--root', default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    for group in (type_actions, actions, worker_actions, model_actions):
+        for sub in group.choices.values():
+            sub.add_argument('--root', default=argparse.SUPPRESS, help=argparse.SUPPRESS)
     return p
 
 
@@ -105,6 +148,111 @@ def main(argv=None):
         config = Config(args.root)
         if args.command == 'config':
             print(dumps(config.data), end='')
+        elif args.command == 'auto':
+            from . import (auto, auto_bootstrap, auto_discover, auto_extend, auto_profiles,
+                           auto_publish, auto_repair, ownership_profile)
+            selected = args.profile or ownership_profile.PATH
+            if (args.action != 'run' and args.pilot
+                    or args.program is not None and (args.action not in ('targets', 'windows') or not args.program)
+                    or args.compile and (args.action not in ('windows', 'targets')
+                                         or args.action == 'windows' and args.program)
+                    or args.windows and args.action != 'supervise'
+                    or args.passes is not None and (args.action != 'supervise' or args.passes < 1)
+                    or args.retries is not None and (args.action != 'supervise' or args.retries < 0)
+                    or args.limit is not None and args.action not in (
+                        'run', 'continue', 'expand', 'advance', 'repair', 'profiles', 'promote', 'supervise', 'templates')
+                    or args.limit is not None and args.limit < 1
+                    or args.units is not None and (args.action not in ('expand', 'advance', 'promote', 'supervise', 'targets') or args.units < 1)
+                    or args.apply and args.action not in ('bootstrap', 'advance', 'promote', 'supervise')
+                    or args.action not in ('eligible', 'publish', 'evidence') and args.symbol
+                    or args.unit is not None and (not args.unit or args.action not in ('eligible', 'publish', 'recheck', 'promote'))
+                    or args.unit and args.units is not None
+                    or args.action not in ('eligible', 'publish', 'bootstrap', 'profiles') and args.profile is not None
+                    or args.action not in ('eligible', 'publish', 'bootstrap') and args.experiment is not None
+                    or args.action == 'profiles' and selected not in (auto_profiles.PATH, ownership_profile.PATH)):
+                raise ReconError('incompatible automatic action or nonpositive bound')
+            view = auto_discover.owner_view(config, args.unit) if args.unit else auto_extend.extended(config)
+            def production(execute):
+                if not args.apply and args.action != 'publish':
+                    return execute()
+                from . import auto_dashboard
+                return auto_dashboard.run(config, execute)
+
+            if args.action == 'status':
+                from . import auto_supervise
+                result = auto.status(config)
+                if supervisor := auto_supervise.status(config):
+                    result['supervisor'] = supervisor
+                if (auto.auto_plan.folder(view)/'baseline.json').exists():
+                    result['continuation'] = auto.status(view)
+                if pool := auto_discover.status(config):
+                    result['pool'] = pool
+                if 'continuation' in result:
+                    result['isolated_totals'] = auto_discover.totals(result['continuation'], pool)
+            elif args.action in ('discover', 'schedule'):
+                with command_signals(), run_lock(config.root):
+                    result = (auto_discover.preview(config) if args.action == 'schedule'
+                              else auto_discover.refresh(config)[0])
+            elif args.action in ('publish', 'eligible'):
+                publish = args.action == 'publish'
+                with command_signals(), run_lock(config.root, required=publish):
+                    result = production(lambda: auto_publish.run(
+                        view, publish=publish, profile=selected, experiment=args.experiment or '1', symbols=args.symbol))
+            else:
+                with command_signals(), run_lock(config.root):
+                    if args.action == 'globals':
+                        from . import auto_globals
+                        result = auto_globals.diagnose(config)
+                    elif args.action == 'templates':
+                        from . import auto_templates
+                        result = auto_templates.run(config, args.limit or 1)
+                    elif args.action == 'windows':
+                        from . import auto_windows
+                        result = (auto_windows.additional(config, args.program, save=True) if args.program
+                                  else auto_windows.run(config, compile=args.compile))
+                    elif args.action == 'targets':
+                        from . import auto_targets
+                        result = auto_targets.run(config, [args.program] if args.program else (),
+                                                  units=args.units or 1, compile=args.compile)
+                    elif args.action == 'supervise':
+                        from . import auto_supervise
+                        result = auto_supervise.run(config, args.units or 1, args.limit or 0, passes=args.passes,
+                                                    retries=1 if args.retries is None else args.retries,
+                                                    publish=args.apply, windows=args.windows)
+                    elif args.action == 'evidence':
+                        from . import auto_evidence
+                        result = auto_evidence.run(config, args.symbol)
+                    elif args.action == 'advance':
+                        from . import auto_advance
+                        result = production(lambda: auto_advance.run(
+                            config, args.units or 1, args.limit or 0, publish=args.apply))
+                    elif args.action == 'promote':
+                        from . import auto_promote
+                        result = production(lambda: auto_promote.run(
+                            config, args.units or 1, unit=args.unit, limit=args.limit or 1, publish=args.apply))
+                    elif args.action == 'bootstrap':
+                        result = production(lambda: auto_bootstrap.run(
+                            view, profile=selected, experiment=args.experiment or '1', publish=args.apply))
+                    elif args.action == 'profiles':
+                        study = auto_profiles if selected == auto_profiles.PATH else ownership_profile
+                        result = study.run(config, args.limit or 1)
+                    elif args.action == 'expand':
+                        result = auto_discover.run(config, args.units or 1, args.limit or 0)
+                    elif args.action == 'repair':
+                        result = auto_repair.run(config, args.limit or 1)
+                    elif args.action == 'recheck' and args.unit:
+                        result = auto_discover.recheck(config, args.unit)
+                    elif args.action in ('continue', 'recheck'):
+                        result = auto_extend.run(config, limit=args.limit, verify=args.action == 'recheck')
+                    elif args.action == 'prepare':
+                        auto.auto_plan.prepare(config)
+                        result = auto.status(config)
+                    else:
+                        result = auto.run(config, limit=args.limit, pilot=args.pilot, verify=args.action == 'verify')
+            print(dumps(result), end='')
+            return int('stopped' in result or result.get('status') == 'blocked'
+                       or args.action in ('windows', 'targets') and result['status'] != 'measured'
+                       or args.action == 'publish' and (result['blocked'] > 0 or not result['candidates']))
         elif args.command == 'extract':
             from . import extract
             with command_signals(), run_lock(config.root):
@@ -136,6 +284,46 @@ def main(argv=None):
                     return status if status >= 0 else 128-status
                 with run_lock(config.root):
                     return toolchains.prove(config, args.name)
+        elif args.command == 'progress':
+            from . import progress
+            if args.check and not (args.measure or args.image):
+                result = progress.run(config, args)
+            else:
+                with command_signals(), run_lock(config.root):
+                    result = progress.run(config, args)
+            print(dumps(result), end='')
+            return int(args.check and bool(result['changed']))
+        elif args.command == 'retail':
+            from . import retail
+            with command_signals(), run_lock(config.root):
+                if args.stream_holdout or args.stream_review:
+                    from . import retail_streams
+                    result = retail_streams.run(config, review=args.stream_review)
+                elif args.event_holdout or args.event_review:
+                    from . import retail_holdout
+                    result = retail_holdout.run(config, review=args.event_review)
+                else:
+                    result = retail.run(config, check_hints=args.check_hints)
+            print(dumps(result), end='')
+            return int(result['status'] != 'provisional')
+        elif args.command == 'seed':
+            from . import seed
+            with command_signals(), run_lock(config.root):
+                result = seed.run(config, args)
+            print(dumps(result), end='')
+            return int(result['status'] == 'blocked')
+        elif args.command == 'types':
+            from . import types
+            with command_signals(), run_lock(config.root):
+                result = types.run(config, args)
+            print(dumps(result), end='')
+            return 1 if result.get('status') == 'blocked' else 0
+        elif args.command == 'flagsearch':
+            from . import profiles
+            with command_signals(), run_lock(config.root):
+                result = profiles.flagsearch(config, config.path(args.profile), args.limit)
+            print(dumps(result), end='')
+            return 2 if result['status'] == 'blocked' else 0
         elif args.command == 'matchcheck':
             from . import matchcheck
             with command_signals(), run_lock(config.root):
@@ -214,6 +402,16 @@ def main(argv=None):
             return 0 if result['status'] in ('completed', 'budget') else 2
         elif args.command == 'worker':
             from . import workers
+            if args.worker_action in ('solve', 'header'):
+                from . import headers, loop
+                with command_signals(), run_lock(config.root):
+                    if args.worker_action == 'header':
+                        result = headers.apply_header(config, args.request)
+                    else:
+                        task = json.loads(config.path(args.task).read_bytes())
+                        result = loop.solve(config, task, pilot=args.pilot, both=args.both)
+                print(dumps(result), end='')
+                return int(result['status'] in ('parked', 'budget'))
             if args.worker_action == 'check':
                 report = workers.check(config, args.model)
                 print(dumps(report), end='')
@@ -229,7 +427,7 @@ def main(argv=None):
             with command_signals(), run_lock(config.root):
                 result = workers.run(config, args.tier, args.model, args.job, trial=args.trial)
             print(dumps(result), end='')
-            return 0 if result['status'] in ('completed', 'budget') else 2
+            return 0 if result['status'] in ('completed', 'budget', 'exact') else 2
         elif args.command == 'run':
             return Runner(config, test_mode=args.test_mode).run()
         elif args.command in ('ref', 'status'):

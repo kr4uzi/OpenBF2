@@ -1,0 +1,519 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1641" width="1080" height="1641" role="img" aria-labelledby="heading description">
+<title id="heading">Executable map by binary</title>
+<desc id="description">Each strip represents one binary from low to high address, in executable sections only. Gray marks unmeasured binaries. Dashes mean no match evidence.</desc>
+<rect width="1080" height="1641" rx="18" fill="#101c29"/>
+<rect x="38" y="40" width="4" height="9" rx="1" fill="#74bafc"/>
+<rect x="45" y="34" width="4" height="15" rx="1" fill="#74bafc"/>
+<rect x="52" y="28" width="4" height="21" rx="1" fill="#74bafc"/>
+<text x="69" y="47" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="16" font-weight="700" fill="#74bafc" text-anchor="start" letter-spacing="1.7">OPENBF2   /   EXECUTABLE MAP</text>
+<text x="1040" y="47" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#abc0cf" text-anchor="end" letter-spacing="0">Low to high address per file</text>
+<rect x="40" y="77" width="13" height="13" rx="3" fill="#53dfb6"/>
+<text x="60" y="89" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="16" font-weight="500" fill="#abc0cf" text-anchor="start" letter-spacing="0">Exact source</text>
+<rect x="190" y="77" width="13" height="13" rx="3" fill="#baa5ff"/>
+<text x="210" y="89" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="16" font-weight="500" fill="#abc0cf" text-anchor="start" letter-spacing="0">Verified libraries</text>
+<rect x="378" y="77" width="13" height="13" rx="3" fill="#ffbf69"/>
+<text x="398" y="89" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="16" font-weight="500" fill="#abc0cf" text-anchor="start" letter-spacing="0">Inexact source</text>
+<rect x="540" y="77" width="13" height="13" rx="3" fill="#4f88bc"/>
+<text x="560" y="89" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="16" font-weight="500" fill="#abc0cf" text-anchor="start" letter-spacing="0">Unmatched</text>
+<rect x="730" y="77" width="13" height="13" rx="3" fill="#e58890"/>
+<text x="750" y="89" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="16" font-weight="500" fill="#abc0cf" text-anchor="start" letter-spacing="0">Other bytes</text>
+<rect x="896" y="77" width="13" height="13" rx="3" fill="#39495c"/>
+<text x="916" y="89" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="16" font-weight="500" fill="#abc0cf" text-anchor="start" letter-spacing="0">Unmeasured</text>
+<rect x="40" y="113" width="1000" height="1" rx="0" fill="#2b4052"/>
+<text x="40" y="143" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="19" font-weight="650" fill="#74bafc" text-anchor="start" letter-spacing="0">Linux IA-32</text>
+<text x="805" y="143" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="15" font-weight="500" fill="#abc0cf" text-anchor="end" letter-spacing="0">Code bytes</text>
+<text x="926" y="143" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="15" font-weight="500" fill="#abc0cf" text-anchor="end" letter-spacing="0">Exact fns</text>
+<text x="1040" y="143" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="15" font-weight="500" fill="#abc0cf" text-anchor="end" letter-spacing="0">Rebuilt</text>
+<text x="40" y="176" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="start" letter-spacing="0">libaidll.so</text>
+<text x="805" y="176" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#abc0cf" text-anchor="end" letter-spacing="0">3,293,388</text>
+<rect x="301" y="162" width="381" height="17" rx="3" fill="#39495c"/>
+<text x="926" y="176" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="1040" y="176" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="40" y="205" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="start" letter-spacing="0">bf2</text>
+<text x="805" y="205" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#abc0cf" text-anchor="end" letter-spacing="0">8,610,604</text>
+<rect x="301" y="191" width="0.261593" height="17" rx="0" fill="#53dfb6"><title>Exact source · 5,912 bytes</title></rect>
+<rect x="301.262" y="191" width="2.38111" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 53,813 bytes</title></rect>
+<rect x="303.643" y="191" width="0.333894" height="17" rx="0" fill="#e58890"><title>Outside functions · 7,546 bytes</title></rect>
+<rect x="303.977" y="191" width="0.178495" height="17" rx="0" fill="#53dfb6"><title>Exact source · 4,034 bytes</title></rect>
+<rect x="304.155" y="191" width="2.69823" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 60,980 bytes</title></rect>
+<rect x="306.853" y="191" width="0.099823" height="17" rx="0" fill="#e58890"><title>Outside functions · 2,256 bytes</title></rect>
+<rect x="306.953" y="191" width="2.82292" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 63,798 bytes</title></rect>
+<rect x="309.776" y="191" width="0.153672" height="17" rx="0" fill="#e58890"><title>Outside functions · 3,473 bytes</title></rect>
+<rect x="309.93" y="191" width="0.0647345" height="17" rx="0" fill="#53dfb6"><title>Exact source · 1,463 bytes</title></rect>
+<rect x="309.994" y="191" width="2.81075" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 63,523 bytes</title></rect>
+<rect x="312.805" y="191" width="0.101062" height="17" rx="0" fill="#e58890"><title>Outside functions · 2,284 bytes</title></rect>
+<rect x="312.906" y="191" width="2.91049" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 65,777 bytes</title></rect>
+<rect x="315.817" y="191" width="0.0660619" height="17" rx="0" fill="#e58890"><title>Outside functions · 1,493 bytes</title></rect>
+<rect x="315.883" y="191" width="2.93916" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 66,425 bytes</title></rect>
+<rect x="318.822" y="191" width="0.0374336" height="17" rx="0" fill="#e58890"><title>Outside functions · 846 bytes</title></rect>
+<rect x="318.859" y="191" width="2.85925" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 64,619 bytes</title></rect>
+<rect x="321.719" y="191" width="0.117301" height="17" rx="0" fill="#e58890"><title>Outside functions · 2,651 bytes</title></rect>
+<rect x="321.836" y="191" width="2.90363" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 65,622 bytes</title></rect>
+<rect x="324.74" y="191" width="0.0729203" height="17" rx="0" fill="#e58890"><title>Outside functions · 1,648 bytes</title></rect>
+<rect x="324.813" y="191" width="2.90841" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 65,730 bytes</title></rect>
+<rect x="327.721" y="191" width="0.0681858" height="17" rx="0" fill="#e58890"><title>Outside functions · 1,541 bytes</title></rect>
+<rect x="327.789" y="191" width="2.94062" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 66,458 bytes</title></rect>
+<rect x="330.73" y="191" width="0.0359292" height="17" rx="0" fill="#e58890"><title>Outside functions · 812 bytes</title></rect>
+<rect x="330.766" y="191" width="2.87456" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 64,965 bytes</title></rect>
+<rect x="333.64" y="191" width="0.101991" height="17" rx="0" fill="#e58890"><title>Outside functions · 2,305 bytes</title></rect>
+<rect x="333.742" y="191" width="2.8881" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 65,271 bytes</title></rect>
+<rect x="336.63" y="191" width="0.0884955" height="17" rx="0" fill="#e58890"><title>Outside functions · 2,000 bytes</title></rect>
+<rect x="336.719" y="191" width="2.84243" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 64,239 bytes</title></rect>
+<rect x="339.561" y="191" width="0.134115" height="17" rx="0" fill="#e58890"><title>Outside functions · 3,031 bytes</title></rect>
+<rect x="339.695" y="191" width="2.89181" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 65,355 bytes</title></rect>
+<rect x="342.587" y="191" width="0.0847345" height="17" rx="0" fill="#e58890"><title>Outside functions · 1,915 bytes</title></rect>
+<rect x="342.672" y="191" width="2.92363" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 66,074 bytes</title></rect>
+<rect x="345.596" y="191" width="0.0529646" height="17" rx="0" fill="#e58890"><title>Outside functions · 1,197 bytes</title></rect>
+<rect x="345.648" y="191" width="2.91372" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 65,850 bytes</title></rect>
+<rect x="348.562" y="191" width="0.0628318" height="17" rx="0" fill="#e58890"><title>Outside functions · 1,420 bytes</title></rect>
+<rect x="348.625" y="191" width="2.90487" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 65,650 bytes</title></rect>
+<rect x="351.53" y="191" width="0.0716814" height="17" rx="0" fill="#e58890"><title>Outside functions · 1,620 bytes</title></rect>
+<rect x="351.602" y="191" width="2.8073" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 63,445 bytes</title></rect>
+<rect x="354.409" y="191" width="0.169292" height="17" rx="0" fill="#e58890"><title>Outside functions · 3,826 bytes</title></rect>
+<rect x="354.578" y="191" width="2.82566" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 63,860 bytes</title></rect>
+<rect x="357.404" y="191" width="0.150885" height="17" rx="0" fill="#e58890"><title>Outside functions · 3,410 bytes</title></rect>
+<rect x="357.555" y="191" width="2.83708" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 64,118 bytes</title></rect>
+<rect x="360.392" y="191" width="0.139469" height="17" rx="0" fill="#e58890"><title>Outside functions · 3,152 bytes</title></rect>
+<rect x="360.531" y="191" width="2.87823" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 65,048 bytes</title></rect>
+<rect x="363.409" y="191" width="0.0983628" height="17" rx="0" fill="#e58890"><title>Outside functions · 2,223 bytes</title></rect>
+<rect x="363.508" y="191" width="2.88478" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 65,196 bytes</title></rect>
+<rect x="366.393" y="191" width="0.0917699" height="17" rx="0" fill="#e58890"><title>Outside functions · 2,074 bytes</title></rect>
+<rect x="366.484" y="191" width="2.86801" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 64,817 bytes</title></rect>
+<rect x="369.352" y="191" width="0.10854" height="17" rx="0" fill="#e58890"><title>Outside functions · 2,453 bytes</title></rect>
+<rect x="369.461" y="191" width="2.84916" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 64,391 bytes</title></rect>
+<rect x="372.31" y="191" width="0.127434" height="17" rx="0" fill="#e58890"><title>Outside functions · 2,880 bytes</title></rect>
+<rect x="372.438" y="191" width="2.84141" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 64,216 bytes</title></rect>
+<rect x="375.279" y="191" width="0.135133" height="17" rx="0" fill="#e58890"><title>Outside functions · 3,054 bytes</title></rect>
+<rect x="375.414" y="191" width="2.84814" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 64,368 bytes</title></rect>
+<rect x="378.262" y="191" width="0.128407" height="17" rx="0" fill="#e58890"><title>Outside functions · 2,902 bytes</title></rect>
+<rect x="378.391" y="191" width="2.87124" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 64,890 bytes</title></rect>
+<rect x="381.262" y="191" width="0.105354" height="17" rx="0" fill="#e58890"><title>Outside functions · 2,381 bytes</title></rect>
+<rect x="381.367" y="191" width="2.80549" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 63,404 bytes</title></rect>
+<rect x="384.173" y="191" width="0.171062" height="17" rx="0" fill="#e58890"><title>Outside functions · 3,866 bytes</title></rect>
+<rect x="384.344" y="191" width="2.79093" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 63,075 bytes</title></rect>
+<rect x="387.135" y="191" width="0.185619" height="17" rx="0" fill="#e58890"><title>Outside functions · 4,195 bytes</title></rect>
+<rect x="387.32" y="191" width="2.86102" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 64,659 bytes</title></rect>
+<rect x="390.181" y="191" width="0.115575" height="17" rx="0" fill="#e58890"><title>Outside functions · 2,612 bytes</title></rect>
+<rect x="390.297" y="191" width="2.92584" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 66,124 bytes</title></rect>
+<rect x="393.223" y="191" width="0.0507079" height="17" rx="0" fill="#e58890"><title>Outside functions · 1,146 bytes</title></rect>
+<rect x="393.273" y="191" width="2.80827" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 63,467 bytes</title></rect>
+<rect x="396.082" y="191" width="0.168274" height="17" rx="0" fill="#e58890"><title>Outside functions · 3,803 bytes</title></rect>
+<rect x="396.25" y="191" width="2.76641" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 62,521 bytes</title></rect>
+<rect x="399.016" y="191" width="0.210177" height="17" rx="0" fill="#e58890"><title>Outside functions · 4,750 bytes</title></rect>
+<rect x="399.227" y="191" width="2.7431" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 61,994 bytes</title></rect>
+<rect x="401.97" y="191" width="0.233451" height="17" rx="0" fill="#e58890"><title>Outside functions · 5,276 bytes</title></rect>
+<rect x="402.203" y="191" width="2.77088" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 62,622 bytes</title></rect>
+<rect x="404.974" y="191" width="0.205708" height="17" rx="0" fill="#e58890"><title>Outside functions · 4,649 bytes</title></rect>
+<rect x="405.18" y="191" width="2.77464" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 62,707 bytes</title></rect>
+<rect x="407.954" y="191" width="0.201903" height="17" rx="0" fill="#e58890"><title>Outside functions · 4,563 bytes</title></rect>
+<rect x="408.156" y="191" width="2.83124" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 63,986 bytes</title></rect>
+<rect x="410.988" y="191" width="0.14531" height="17" rx="0" fill="#e58890"><title>Outside functions · 3,284 bytes</title></rect>
+<rect x="411.133" y="191" width="2.83372" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 64,042 bytes</title></rect>
+<rect x="413.967" y="191" width="0.142876" height="17" rx="0" fill="#e58890"><title>Outside functions · 3,229 bytes</title></rect>
+<rect x="414.109" y="191" width="2.90031" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 65,547 bytes</title></rect>
+<rect x="417.01" y="191" width="0.0762389" height="17" rx="0" fill="#e58890"><title>Outside functions · 1,723 bytes</title></rect>
+<rect x="417.086" y="191" width="2.9761" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 67,260 bytes</title></rect>
+<rect x="420.062" y="191" width="0.000442478" height="17" rx="0" fill="#e58890"><title>Outside functions · 10 bytes</title></rect>
+<rect x="420.063" y="191" width="2.97659" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 67,271 bytes</title></rect>
+<rect x="423.039" y="191" width="2.91606" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 65,903 bytes</title></rect>
+<rect x="425.955" y="191" width="0.0604867" height="17" rx="0" fill="#e58890"><title>Outside functions · 1,367 bytes</title></rect>
+<rect x="426.016" y="191" width="2.85491" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 64,521 bytes</title></rect>
+<rect x="428.871" y="191" width="0.121637" height="17" rx="0" fill="#e58890"><title>Outside functions · 2,749 bytes</title></rect>
+<rect x="428.992" y="191" width="2.90274" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 65,602 bytes</title></rect>
+<rect x="431.895" y="191" width="0.0738495" height="17" rx="0" fill="#e58890"><title>Outside functions · 1,669 bytes</title></rect>
+<rect x="431.969" y="191" width="2.87752" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 65,032 bytes</title></rect>
+<rect x="434.846" y="191" width="0.0990265" height="17" rx="0" fill="#e58890"><title>Outside functions · 2,238 bytes</title></rect>
+<rect x="434.945" y="191" width="2.8838" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 65,174 bytes</title></rect>
+<rect x="437.829" y="191" width="0.0927433" height="17" rx="0" fill="#e58890"><title>Outside functions · 2,096 bytes</title></rect>
+<rect x="437.922" y="191" width="2.93009" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 66,220 bytes</title></rect>
+<rect x="440.852" y="191" width="0.0465044" height="17" rx="0" fill="#e58890"><title>Outside functions · 1,051 bytes</title></rect>
+<rect x="440.898" y="191" width="2.86318" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 64,708 bytes</title></rect>
+<rect x="443.762" y="191" width="0.113363" height="17" rx="0" fill="#e58890"><title>Outside functions · 2,562 bytes</title></rect>
+<rect x="443.875" y="191" width="2.90695" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 65,697 bytes</title></rect>
+<rect x="446.782" y="191" width="0.0696017" height="17" rx="0" fill="#e58890"><title>Outside functions · 1,573 bytes</title></rect>
+<rect x="446.852" y="191" width="2.89575" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 65,444 bytes</title></rect>
+<rect x="449.747" y="191" width="0.0808407" height="17" rx="0" fill="#e58890"><title>Outside functions · 1,827 bytes</title></rect>
+<rect x="449.828" y="191" width="2.89964" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 65,532 bytes</title></rect>
+<rect x="452.728" y="191" width="0.0769026" height="17" rx="0" fill="#e58890"><title>Outside functions · 1,738 bytes</title></rect>
+<rect x="452.805" y="191" width="2.90248" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 65,596 bytes</title></rect>
+<rect x="455.707" y="191" width="0.0740708" height="17" rx="0" fill="#e58890"><title>Outside functions · 1,674 bytes</title></rect>
+<rect x="455.781" y="191" width="2.92155" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 66,027 bytes</title></rect>
+<rect x="458.703" y="191" width="0.0550442" height="17" rx="0" fill="#e58890"><title>Outside functions · 1,244 bytes</title></rect>
+<rect x="458.758" y="191" width="2.87951" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 65,077 bytes</title></rect>
+<rect x="461.637" y="191" width="0.0970354" height="17" rx="0" fill="#e58890"><title>Outside functions · 2,193 bytes</title></rect>
+<rect x="461.734" y="191" width="0.0492035" height="17" rx="0" fill="#53dfb6"><title>Exact source · 1,112 bytes</title></rect>
+<rect x="461.784" y="191" width="2.77376" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 62,687 bytes</title></rect>
+<rect x="464.557" y="191" width="0.153584" height="17" rx="0" fill="#e58890"><title>Outside functions · 3,471 bytes</title></rect>
+<rect x="464.711" y="191" width="2.82318" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 63,804 bytes</title></rect>
+<rect x="467.534" y="191" width="0.153407" height="17" rx="0" fill="#e58890"><title>Outside functions · 3,467 bytes</title></rect>
+<rect x="467.688" y="191" width="2.84416" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 64,278 bytes</title></rect>
+<rect x="470.532" y="191" width="0.132389" height="17" rx="0" fill="#e58890"><title>Outside functions · 2,992 bytes</title></rect>
+<rect x="470.664" y="191" width="2.8665" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 64,783 bytes</title></rect>
+<rect x="473.531" y="191" width="0.110044" height="17" rx="0" fill="#e58890"><title>Outside functions · 2,487 bytes</title></rect>
+<rect x="473.641" y="191" width="2.84133" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 64,214 bytes</title></rect>
+<rect x="476.482" y="191" width="0.135265" height="17" rx="0" fill="#e58890"><title>Outside functions · 3,057 bytes</title></rect>
+<rect x="476.617" y="191" width="2.79482" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 63,163 bytes</title></rect>
+<rect x="479.412" y="191" width="0.181726" height="17" rx="0" fill="#e58890"><title>Outside functions · 4,107 bytes</title></rect>
+<rect x="479.594" y="191" width="2.86796" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 64,816 bytes</title></rect>
+<rect x="482.462" y="191" width="0.108584" height="17" rx="0" fill="#e58890"><title>Outside functions · 2,454 bytes</title></rect>
+<rect x="482.57" y="191" width="0.0100442" height="17" rx="0" fill="#53dfb6"><title>Exact source · 227 bytes</title></rect>
+<rect x="482.58" y="191" width="2.94093" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 66,465 bytes</title></rect>
+<rect x="485.521" y="191" width="0.0256195" height="17" rx="0" fill="#e58890"><title>Outside functions · 579 bytes</title></rect>
+<rect x="485.547" y="191" width="2.91956" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 65,982 bytes</title></rect>
+<rect x="488.466" y="191" width="0.0569911" height="17" rx="0" fill="#e58890"><title>Outside functions · 1,288 bytes</title></rect>
+<rect x="488.523" y="191" width="2.91982" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 65,988 bytes</title></rect>
+<rect x="491.443" y="191" width="0.0567256" height="17" rx="0" fill="#e58890"><title>Outside functions · 1,282 bytes</title></rect>
+<rect x="491.5" y="191" width="2.89451" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 65,416 bytes</title></rect>
+<rect x="494.395" y="191" width="0.0820796" height="17" rx="0" fill="#e58890"><title>Outside functions · 1,855 bytes</title></rect>
+<rect x="494.477" y="191" width="0.0400885" height="17" rx="0" fill="#53dfb6"><title>Exact source · 906 bytes</title></rect>
+<rect x="494.517" y="191" width="2.8288" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 63,931 bytes</title></rect>
+<rect x="497.345" y="191" width="0.107655" height="17" rx="0" fill="#e58890"><title>Outside functions · 2,433 bytes</title></rect>
+<rect x="497.453" y="191" width="0.0324779" height="17" rx="0" fill="#53dfb6"><title>Exact source · 734 bytes</title></rect>
+<rect x="497.486" y="191" width="2.84717" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 64,346 bytes</title></rect>
+<rect x="500.333" y="191" width="0.0969469" height="17" rx="0" fill="#e58890"><title>Outside functions · 2,191 bytes</title></rect>
+<rect x="500.43" y="191" width="2.94332" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 66,519 bytes</title></rect>
+<rect x="503.373" y="191" width="0.0332301" height="17" rx="0" fill="#e58890"><title>Outside functions · 751 bytes</title></rect>
+<rect x="503.406" y="191" width="2.90796" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 65,720 bytes</title></rect>
+<rect x="506.314" y="191" width="0.068584" height="17" rx="0" fill="#e58890"><title>Outside functions · 1,550 bytes</title></rect>
+<rect x="506.383" y="191" width="2.88942" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 65,301 bytes</title></rect>
+<rect x="509.272" y="191" width="0.0871681" height="17" rx="0" fill="#e58890"><title>Outside functions · 1,970 bytes</title></rect>
+<rect x="509.359" y="191" width="2.88619" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 65,228 bytes</title></rect>
+<rect x="512.246" y="191" width="0.0903539" height="17" rx="0" fill="#e58890"><title>Outside functions · 2,042 bytes</title></rect>
+<rect x="512.336" y="191" width="2.89389" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 65,402 bytes</title></rect>
+<rect x="515.23" y="191" width="0.0826548" height="17" rx="0" fill="#e58890"><title>Outside functions · 1,868 bytes</title></rect>
+<rect x="515.313" y="191" width="2.88274" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 65,150 bytes</title></rect>
+<rect x="518.195" y="191" width="0.0938495" height="17" rx="0" fill="#e58890"><title>Outside functions · 2,121 bytes</title></rect>
+<rect x="518.289" y="191" width="2.94097" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 66,466 bytes</title></rect>
+<rect x="521.23" y="191" width="0.0355752" height="17" rx="0" fill="#e58890"><title>Outside functions · 804 bytes</title></rect>
+<rect x="521.266" y="191" width="2.83341" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 64,035 bytes</title></rect>
+<rect x="524.099" y="191" width="0.143142" height="17" rx="0" fill="#e58890"><title>Outside functions · 3,235 bytes</title></rect>
+<rect x="524.242" y="191" width="2.90513" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 65,656 bytes</title></rect>
+<rect x="527.147" y="191" width="0.0714601" height="17" rx="0" fill="#e58890"><title>Outside functions · 1,615 bytes</title></rect>
+<rect x="527.219" y="191" width="2.83566" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 64,086 bytes</title></rect>
+<rect x="530.054" y="191" width="0.140885" height="17" rx="0" fill="#e58890"><title>Outside functions · 3,184 bytes</title></rect>
+<rect x="530.195" y="191" width="2.82925" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 63,941 bytes</title></rect>
+<rect x="533.025" y="191" width="0.147301" height="17" rx="0" fill="#e58890"><title>Outside functions · 3,329 bytes</title></rect>
+<rect x="533.172" y="191" width="2.82155" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 63,767 bytes</title></rect>
+<rect x="535.993" y="191" width="0.155044" height="17" rx="0" fill="#e58890"><title>Outside functions · 3,504 bytes</title></rect>
+<rect x="536.148" y="191" width="2.84593" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 64,318 bytes</title></rect>
+<rect x="538.994" y="191" width="0.130619" height="17" rx="0" fill="#e58890"><title>Outside functions · 2,952 bytes</title></rect>
+<rect x="539.125" y="191" width="2.88433" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 65,186 bytes</title></rect>
+<rect x="542.009" y="191" width="0.0922123" height="17" rx="0" fill="#e58890"><title>Outside functions · 2,084 bytes</title></rect>
+<rect x="542.102" y="191" width="2.97296" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 67,189 bytes</title></rect>
+<rect x="545.075" y="191" width="0.00362832" height="17" rx="0" fill="#e58890"><title>Outside functions · 82 bytes</title></rect>
+<rect x="545.078" y="191" width="2.97655" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 67,270 bytes</title></rect>
+<rect x="548.055" y="191" width="2.97526" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 67,241 bytes</title></rect>
+<rect x="551.03" y="191" width="0.00128319" height="17" rx="0" fill="#e58890"><title>Outside functions · 29 bytes</title></rect>
+<rect x="551.031" y="191" width="2.79292" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 63,120 bytes</title></rect>
+<rect x="553.824" y="191" width="0.183672" height="17" rx="0" fill="#e58890"><title>Outside functions · 4,151 bytes</title></rect>
+<rect x="554.008" y="191" width="2.78779" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 63,004 bytes</title></rect>
+<rect x="556.796" y="191" width="0.188761" height="17" rx="0" fill="#e58890"><title>Outside functions · 4,266 bytes</title></rect>
+<rect x="556.984" y="191" width="2.78535" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 62,949 bytes</title></rect>
+<rect x="559.77" y="191" width="0.191195" height="17" rx="0" fill="#e58890"><title>Outside functions · 4,321 bytes</title></rect>
+<rect x="559.961" y="191" width="2.78659" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 62,977 bytes</title></rect>
+<rect x="562.748" y="191" width="0.19" height="17" rx="0" fill="#e58890"><title>Outside functions · 4,294 bytes</title></rect>
+<rect x="562.938" y="191" width="2.78429" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 62,925 bytes</title></rect>
+<rect x="565.722" y="191" width="0.192257" height="17" rx="0" fill="#e58890"><title>Outside functions · 4,345 bytes</title></rect>
+<rect x="565.914" y="191" width="2.76513" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 62,492 bytes</title></rect>
+<rect x="568.679" y="191" width="0.211416" height="17" rx="0" fill="#e58890"><title>Outside functions · 4,778 bytes</title></rect>
+<rect x="568.891" y="191" width="2.80146" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 63,313 bytes</title></rect>
+<rect x="571.692" y="191" width="0.175133" height="17" rx="0" fill="#e58890"><title>Outside functions · 3,958 bytes</title></rect>
+<rect x="571.867" y="191" width="2.81128" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 63,535 bytes</title></rect>
+<rect x="574.679" y="191" width="0.165265" height="17" rx="0" fill="#e58890"><title>Outside functions · 3,735 bytes</title></rect>
+<rect x="574.844" y="191" width="2.80226" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 63,331 bytes</title></rect>
+<rect x="577.646" y="191" width="0.174292" height="17" rx="0" fill="#e58890"><title>Outside functions · 3,939 bytes</title></rect>
+<rect x="577.82" y="191" width="2.79717" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 63,216 bytes</title></rect>
+<rect x="580.617" y="191" width="0.179425" height="17" rx="0" fill="#e58890"><title>Outside functions · 4,055 bytes</title></rect>
+<rect x="580.797" y="191" width="2.8396" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 64,175 bytes</title></rect>
+<rect x="583.637" y="191" width="0.136947" height="17" rx="0" fill="#e58890"><title>Outside functions · 3,095 bytes</title></rect>
+<rect x="583.773" y="191" width="2.94004" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 66,445 bytes</title></rect>
+<rect x="586.713" y="191" width="0.0365044" height="17" rx="0" fill="#e58890"><title>Outside functions · 825 bytes</title></rect>
+<rect x="586.75" y="191" width="2.80212" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 63,328 bytes</title></rect>
+<rect x="589.552" y="191" width="0.174469" height="17" rx="0" fill="#e58890"><title>Outside functions · 3,943 bytes</title></rect>
+<rect x="589.727" y="191" width="2.80606" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 63,417 bytes</title></rect>
+<rect x="592.533" y="191" width="0.170487" height="17" rx="0" fill="#e58890"><title>Outside functions · 3,853 bytes</title></rect>
+<rect x="592.703" y="191" width="2.79858" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 63,248 bytes</title></rect>
+<rect x="595.502" y="191" width="0.178009" height="17" rx="0" fill="#e58890"><title>Outside functions · 4,023 bytes</title></rect>
+<rect x="595.68" y="191" width="2.92389" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 66,080 bytes</title></rect>
+<rect x="598.604" y="191" width="0.0526548" height="17" rx="0" fill="#e58890"><title>Outside functions · 1,190 bytes</title></rect>
+<rect x="598.656" y="191" width="2.94827" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 66,631 bytes</title></rect>
+<rect x="601.605" y="191" width="0.0282743" height="17" rx="0" fill="#e58890"><title>Outside functions · 639 bytes</title></rect>
+<rect x="601.633" y="191" width="2.85243" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 64,465 bytes</title></rect>
+<rect x="604.485" y="191" width="0.124159" height="17" rx="0" fill="#e58890"><title>Outside functions · 2,806 bytes</title></rect>
+<rect x="604.609" y="191" width="2.85084" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 64,429 bytes</title></rect>
+<rect x="607.46" y="191" width="0.125708" height="17" rx="0" fill="#e58890"><title>Outside functions · 2,841 bytes</title></rect>
+<rect x="607.586" y="191" width="2.84438" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 64,283 bytes</title></rect>
+<rect x="610.43" y="191" width="0.132168" height="17" rx="0" fill="#e58890"><title>Outside functions · 2,987 bytes</title></rect>
+<rect x="610.563" y="191" width="2.84287" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 64,249 bytes</title></rect>
+<rect x="613.405" y="191" width="0.133717" height="17" rx="0" fill="#e58890"><title>Outside functions · 3,022 bytes</title></rect>
+<rect x="613.539" y="191" width="2.84456" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 64,287 bytes</title></rect>
+<rect x="616.384" y="191" width="0.131991" height="17" rx="0" fill="#e58890"><title>Outside functions · 2,983 bytes</title></rect>
+<rect x="616.516" y="191" width="2.82265" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 63,792 bytes</title></rect>
+<rect x="619.338" y="191" width="0.153894" height="17" rx="0" fill="#e58890"><title>Outside functions · 3,478 bytes</title></rect>
+<rect x="619.492" y="191" width="2.88009" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 65,090 bytes</title></rect>
+<rect x="622.372" y="191" width="0.0965044" height="17" rx="0" fill="#e58890"><title>Outside functions · 2,181 bytes</title></rect>
+<rect x="622.469" y="191" width="2.88478" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 65,196 bytes</title></rect>
+<rect x="625.354" y="191" width="0.0917699" height="17" rx="0" fill="#e58890"><title>Outside functions · 2,074 bytes</title></rect>
+<rect x="625.445" y="191" width="2.89009" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 65,316 bytes</title></rect>
+<rect x="628.335" y="191" width="0.0864601" height="17" rx="0" fill="#e58890"><title>Outside functions · 1,954 bytes</title></rect>
+<rect x="628.422" y="191" width="2.85004" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 64,411 bytes</title></rect>
+<rect x="631.272" y="191" width="0.126549" height="17" rx="0" fill="#e58890"><title>Outside functions · 2,860 bytes</title></rect>
+<rect x="631.398" y="191" width="2.87451" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 64,964 bytes</title></rect>
+<rect x="634.273" y="191" width="0.102035" height="17" rx="0" fill="#e58890"><title>Outside functions · 2,306 bytes</title></rect>
+<rect x="634.375" y="191" width="2.90252" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 65,597 bytes</title></rect>
+<rect x="637.278" y="191" width="0.0740265" height="17" rx="0" fill="#e58890"><title>Outside functions · 1,673 bytes</title></rect>
+<rect x="637.352" y="191" width="2.86049" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 64,647 bytes</title></rect>
+<rect x="640.212" y="191" width="0.116106" height="17" rx="0" fill="#e58890"><title>Outside functions · 2,624 bytes</title></rect>
+<rect x="640.328" y="191" width="2.88566" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 65,216 bytes</title></rect>
+<rect x="643.214" y="191" width="0.0908849" height="17" rx="0" fill="#e58890"><title>Outside functions · 2,054 bytes</title></rect>
+<rect x="643.305" y="191" width="2.89522" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 65,432 bytes</title></rect>
+<rect x="646.2" y="191" width="0.0813274" height="17" rx="0" fill="#e58890"><title>Outside functions · 1,838 bytes</title></rect>
+<rect x="646.281" y="191" width="2.84929" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 64,394 bytes</title></rect>
+<rect x="649.131" y="191" width="0.127301" height="17" rx="0" fill="#e58890"><title>Outside functions · 2,877 bytes</title></rect>
+<rect x="649.258" y="191" width="2.8796" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 65,079 bytes</title></rect>
+<rect x="652.137" y="191" width="0.0969469" height="17" rx="0" fill="#e58890"><title>Outside functions · 2,191 bytes</title></rect>
+<rect x="652.234" y="191" width="2.83774" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 64,133 bytes</title></rect>
+<rect x="655.072" y="191" width="0.138805" height="17" rx="0" fill="#e58890"><title>Outside functions · 3,137 bytes</title></rect>
+<rect x="655.211" y="191" width="2.86796" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 64,816 bytes</title></rect>
+<rect x="658.079" y="191" width="0.108628" height="17" rx="0" fill="#e58890"><title>Outside functions · 2,455 bytes</title></rect>
+<rect x="658.188" y="191" width="2.80265" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 63,340 bytes</title></rect>
+<rect x="660.99" y="191" width="0.173894" height="17" rx="0" fill="#e58890"><title>Outside functions · 3,930 bytes</title></rect>
+<rect x="661.164" y="191" width="2.87796" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 65,042 bytes</title></rect>
+<rect x="664.042" y="191" width="0.098584" height="17" rx="0" fill="#e58890"><title>Outside functions · 2,228 bytes</title></rect>
+<rect x="664.141" y="191" width="2.78372" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 62,912 bytes</title></rect>
+<rect x="666.924" y="191" width="0.192876" height="17" rx="0" fill="#e58890"><title>Outside functions · 4,359 bytes</title></rect>
+<rect x="667.117" y="191" width="2.82287" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 63,797 bytes</title></rect>
+<rect x="669.94" y="191" width="0.153672" height="17" rx="0" fill="#e58890"><title>Outside functions · 3,473 bytes</title></rect>
+<rect x="670.094" y="191" width="2.80677" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 63,433 bytes</title></rect>
+<rect x="672.901" y="191" width="0.169779" height="17" rx="0" fill="#e58890"><title>Outside functions · 3,837 bytes</title></rect>
+<rect x="673.07" y="191" width="2.90394" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 65,629 bytes</title></rect>
+<rect x="675.974" y="191" width="0.0726548" height="17" rx="0" fill="#e58890"><title>Outside functions · 1,642 bytes</title></rect>
+<rect x="676.047" y="191" width="2.83177" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 63,998 bytes</title></rect>
+<rect x="678.879" y="191" width="0.144779" height="17" rx="0" fill="#e58890"><title>Outside functions · 3,272 bytes</title></rect>
+<rect x="679.023" y="191" width="2.85549" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 64,534 bytes</title></rect>
+<rect x="681.879" y="191" width="0.121062" height="17" rx="0" fill="#e58890"><title>Outside functions · 2,736 bytes</title></rect>
+<text x="926" y="205" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">130</text>
+<text x="1040" y="205" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">0.17%</text>
+<rect x="40" y="220" width="1000" height="1" rx="0" fill="#2b4052"/>
+<text x="40" y="250" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="19" font-weight="650" fill="#74bafc" text-anchor="start" letter-spacing="0">Windows IA-32</text>
+<text x="805" y="250" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="15" font-weight="500" fill="#abc0cf" text-anchor="end" letter-spacing="0">Code bytes</text>
+<text x="926" y="250" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="15" font-weight="500" fill="#abc0cf" text-anchor="end" letter-spacing="0">Exact fns</text>
+<text x="1040" y="250" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="15" font-weight="500" fill="#abc0cf" text-anchor="end" letter-spacing="0">Rebuilt</text>
+<text x="40" y="283" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="start" letter-spacing="0">AIDLL_w32ded.dll</text>
+<text x="805" y="283" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#abc0cf" text-anchor="end" letter-spacing="0">2,534,369</text>
+<rect x="301" y="269" width="381" height="17" rx="3" fill="#39495c"/>
+<text x="926" y="283" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="1040" y="283" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="40" y="312" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="start" letter-spacing="0">Bf2_w32ded.exe</text>
+<text x="805" y="312" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#abc0cf" text-anchor="end" letter-spacing="0">3,677,235</text>
+<rect x="301" y="298" width="381" height="17" rx="3" fill="#39495c"/>
+<text x="926" y="312" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="1040" y="312" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="40" y="341" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="start" letter-spacing="0">Memory_w32ded.dll</text>
+<text x="805" y="341" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#abc0cf" text-anchor="end" letter-spacing="0">13,130</text>
+<rect x="301" y="327" width="381" height="17" rx="3" fill="#39495c"/>
+<text x="926" y="341" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="1040" y="341" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="40" y="370" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="start" letter-spacing="0">BF2VoipServer_w32ded.exe</text>
+<text x="805" y="370" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#abc0cf" text-anchor="end" letter-spacing="0">518,804</text>
+<rect x="301" y="356" width="381" height="17" rx="3" fill="#39495c"/>
+<text x="926" y="370" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="1040" y="370" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="40" y="399" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="start" letter-spacing="0">BF2VoipServer_w32ded.dll</text>
+<text x="805" y="399" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#abc0cf" text-anchor="end" letter-spacing="0">525,292</text>
+<rect x="301" y="385" width="381" height="17" rx="3" fill="#39495c"/>
+<text x="926" y="399" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="1040" y="399" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="40" y="428" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="start" letter-spacing="0">AIDLL.dll</text>
+<text x="805" y="428" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#abc0cf" text-anchor="end" letter-spacing="0">1,216,995</text>
+<rect x="301" y="414" width="381" height="17" rx="3" fill="#39495c"/>
+<text x="926" y="428" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="1040" y="428" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="40" y="457" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="start" letter-spacing="0">BF2.exe</text>
+<text x="805" y="457" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#abc0cf" text-anchor="end" letter-spacing="0">4,706,843</text>
+<rect x="301" y="443" width="381" height="17" rx="3" fill="#39495c"/>
+<text x="926" y="457" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="1040" y="457" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="40" y="486" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="start" letter-spacing="0">Memory.dll</text>
+<text x="805" y="486" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#abc0cf" text-anchor="end" letter-spacing="0">13,130</text>
+<rect x="301" y="472" width="381" height="17" rx="3" fill="#39495c"/>
+<text x="926" y="486" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="1040" y="486" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="40" y="515" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="start" letter-spacing="0">BF2VoipServer.exe</text>
+<text x="805" y="515" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#abc0cf" text-anchor="end" letter-spacing="0">138,117</text>
+<rect x="301" y="501" width="381" height="17" rx="3" fill="#39495c"/>
+<text x="926" y="515" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="1040" y="515" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="40" y="544" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="start" letter-spacing="0">BF2VoipServer.dll</text>
+<text x="805" y="544" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#abc0cf" text-anchor="end" letter-spacing="0">131,322</text>
+<rect x="301" y="530" width="381" height="17" rx="3" fill="#39495c"/>
+<text x="926" y="544" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="1040" y="544" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="40" y="573" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="start" letter-spacing="0">BF2Audio.dll</text>
+<text x="805" y="573" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#abc0cf" text-anchor="end" letter-spacing="0">226,154</text>
+<rect x="301" y="559" width="381" height="17" rx="3" fill="#39495c"/>
+<text x="926" y="573" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="1040" y="573" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="40" y="602" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="start" letter-spacing="0">CoreDLL.dll</text>
+<text x="805" y="602" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#abc0cf" text-anchor="end" letter-spacing="0">748</text>
+<rect x="301" y="588" width="381" height="17" rx="3" fill="#39495c"/>
+<text x="926" y="602" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="1040" y="602" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="40" y="631" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="start" letter-spacing="0">PCRegExp.dll</text>
+<text x="805" y="631" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#abc0cf" text-anchor="end" letter-spacing="0">43,354</text>
+<rect x="301" y="617" width="381" height="17" rx="3" fill="#39495c"/>
+<text x="926" y="631" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="1040" y="631" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="40" y="660" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="start" letter-spacing="0">RendDX9.dll</text>
+<text x="805" y="660" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#abc0cf" text-anchor="end" letter-spacing="0">1,937,876</text>
+<rect x="301" y="646" width="381" height="17" rx="3" fill="#39495c"/>
+<text x="926" y="660" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="1040" y="660" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="40" y="689" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="start" letter-spacing="0">SwiffPlayer.dll</text>
+<text x="805" y="689" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#abc0cf" text-anchor="end" letter-spacing="0">876,541</text>
+<rect x="301" y="675" width="381" height="17" rx="3" fill="#39495c"/>
+<text x="926" y="689" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="1040" y="689" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="40" y="718" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="start" letter-spacing="0">TextureAtlasBuilder.dll</text>
+<text x="805" y="718" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#abc0cf" text-anchor="end" letter-spacing="0">106,388</text>
+<rect x="301" y="704" width="381" height="17" rx="3" fill="#39495c"/>
+<text x="926" y="718" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="1040" y="718" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="40" y="747" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="start" letter-spacing="0">BF2ServerLauncher.exe</text>
+<text x="805" y="747" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#abc0cf" text-anchor="end" letter-spacing="0">695,040</text>
+<rect x="301" y="733" width="381" height="17" rx="3" fill="#39495c"/>
+<text x="926" y="747" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="1040" y="747" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="40" y="776" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="start" letter-spacing="0">BF2VoiceSetup.exe</text>
+<text x="805" y="776" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#abc0cf" text-anchor="end" letter-spacing="0">115,588</text>
+<rect x="301" y="762" width="381" height="17" rx="3" fill="#39495c"/>
+<text x="926" y="776" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="1040" y="776" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="40" y="805" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="start" letter-spacing="0">FireWallDLL.dll</text>
+<text x="805" y="805" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#abc0cf" text-anchor="end" letter-spacing="0">28,036</text>
+<rect x="301" y="791" width="381" height="17" rx="3" fill="#39495c"/>
+<text x="926" y="805" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="1040" y="805" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<rect x="40" y="820" width="1000" height="1" rx="0" fill="#2b4052"/>
+<text x="40" y="850" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="19" font-weight="650" fill="#74bafc" text-anchor="start" letter-spacing="0">Linux AMD64</text>
+<text x="805" y="850" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="15" font-weight="500" fill="#abc0cf" text-anchor="end" letter-spacing="0">Code bytes</text>
+<text x="926" y="850" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="15" font-weight="500" fill="#abc0cf" text-anchor="end" letter-spacing="0">Exact fns</text>
+<text x="1040" y="850" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="15" font-weight="500" fill="#abc0cf" text-anchor="end" letter-spacing="0">Rebuilt</text>
+<text x="40" y="883" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="start" letter-spacing="0">libaidll.so</text>
+<text x="805" y="883" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#abc0cf" text-anchor="end" letter-spacing="0">2,709,998</text>
+<rect x="301" y="869" width="381" height="17" rx="3" fill="#39495c"/>
+<text x="926" y="883" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="1040" y="883" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="40" y="912" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="start" letter-spacing="0">bf2</text>
+<text x="805" y="912" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#abc0cf" text-anchor="end" letter-spacing="0">7,469,294</text>
+<rect x="301" y="898" width="381" height="17" rx="3" fill="#39495c"/>
+<text x="926" y="912" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="1040" y="912" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<rect x="40" y="927" width="1000" height="1" rx="0" fill="#2b4052"/>
+<text x="40" y="957" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="19" font-weight="650" fill="#74bafc" text-anchor="start" letter-spacing="0">Windows IA-32 editor</text>
+<text x="805" y="957" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="15" font-weight="500" fill="#abc0cf" text-anchor="end" letter-spacing="0">Code bytes</text>
+<text x="926" y="957" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="15" font-weight="500" fill="#abc0cf" text-anchor="end" letter-spacing="0">Exact fns</text>
+<text x="1040" y="957" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="15" font-weight="500" fill="#abc0cf" text-anchor="end" letter-spacing="0">Rebuilt</text>
+<text x="40" y="990" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="start" letter-spacing="0">BF2Editor.exe</text>
+<text x="805" y="990" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#abc0cf" text-anchor="end" letter-spacing="0">969,962</text>
+<rect x="301" y="976" width="381" height="17" rx="3" fill="#39495c"/>
+<text x="926" y="990" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="1040" y="990" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="40" y="1019" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="start" letter-spacing="0">EditorAIDLL.dll</text>
+<text x="805" y="1019" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#abc0cf" text-anchor="end" letter-spacing="0">2,585,537</text>
+<rect x="301" y="1005" width="381" height="17" rx="3" fill="#39495c"/>
+<text x="926" y="1019" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="1040" y="1019" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="40" y="1048" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="start" letter-spacing="0">BF2EditorAudio.dll</text>
+<text x="805" y="1048" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#abc0cf" text-anchor="end" letter-spacing="0">235,466</text>
+<rect x="301" y="1034" width="381" height="17" rx="3" fill="#39495c"/>
+<text x="926" y="1048" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="1040" y="1048" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="40" y="1077" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="start" letter-spacing="0">EditorEngine.dll</text>
+<text x="805" y="1077" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#abc0cf" text-anchor="end" letter-spacing="0">8,572,367</text>
+<rect x="301" y="1063" width="381" height="17" rx="3" fill="#39495c"/>
+<text x="926" y="1077" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="1040" y="1077" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="40" y="1106" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="start" letter-spacing="0">EditorMemory.dll</text>
+<text x="805" y="1106" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#abc0cf" text-anchor="end" letter-spacing="0">16,346</text>
+<rect x="301" y="1092" width="381" height="17" rx="3" fill="#39495c"/>
+<text x="926" y="1106" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="1040" y="1106" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="40" y="1135" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="start" letter-spacing="0">P4Wrapper.dll</text>
+<text x="805" y="1135" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#abc0cf" text-anchor="end" letter-spacing="0">189,277</text>
+<rect x="301" y="1121" width="381" height="17" rx="3" fill="#39495c"/>
+<text x="926" y="1135" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="1040" y="1135" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="40" y="1164" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="start" letter-spacing="0">EditorPCRegExp.dll</text>
+<text x="805" y="1164" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#abc0cf" text-anchor="end" letter-spacing="0">37,540</text>
+<rect x="301" y="1150" width="381" height="17" rx="3" fill="#39495c"/>
+<text x="926" y="1164" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="1040" y="1164" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="40" y="1193" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="start" letter-spacing="0">AnimationEditor.dll</text>
+<text x="805" y="1193" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#abc0cf" text-anchor="end" letter-spacing="0">981,391</text>
+<rect x="301" y="1179" width="381" height="17" rx="3" fill="#39495c"/>
+<text x="926" y="1193" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="1040" y="1193" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="40" y="1222" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="start" letter-spacing="0">Backup.dll</text>
+<text x="805" y="1222" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#abc0cf" text-anchor="end" letter-spacing="0">700,351</text>
+<rect x="301" y="1208" width="381" height="17" rx="3" fill="#39495c"/>
+<text x="926" y="1222" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="1040" y="1222" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="40" y="1251" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="start" letter-spacing="0">ConsoleUI.dll</text>
+<text x="805" y="1251" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#abc0cf" text-anchor="end" letter-spacing="0">745,439</text>
+<rect x="301" y="1237" width="381" height="17" rx="3" fill="#39495c"/>
+<text x="926" y="1251" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="1040" y="1251" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="40" y="1280" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="start" letter-spacing="0">Import.dll</text>
+<text x="805" y="1280" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#abc0cf" text-anchor="end" letter-spacing="0">710,287</text>
+<rect x="301" y="1266" width="381" height="17" rx="3" fill="#39495c"/>
+<text x="926" y="1280" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="1040" y="1280" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="40" y="1309" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="start" letter-spacing="0">LevelEditor.dll</text>
+<text x="805" y="1309" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#abc0cf" text-anchor="end" letter-spacing="0">1,152,127</text>
+<rect x="301" y="1295" width="381" height="17" rx="3" fill="#39495c"/>
+<text x="926" y="1309" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="1040" y="1309" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="40" y="1338" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="start" letter-spacing="0">MaterialEditor.dll</text>
+<text x="805" y="1338" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#abc0cf" text-anchor="end" letter-spacing="0">896,687</text>
+<rect x="301" y="1324" width="381" height="17" rx="3" fill="#39495c"/>
+<text x="926" y="1338" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="1040" y="1338" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="40" y="1367" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="start" letter-spacing="0">ObjectEditor.dll</text>
+<text x="805" y="1367" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#abc0cf" text-anchor="end" letter-spacing="0">1,118,911</text>
+<rect x="301" y="1353" width="381" height="17" rx="3" fill="#39495c"/>
+<text x="926" y="1367" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="1040" y="1367" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="40" y="1396" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="start" letter-spacing="0">ProfilerUI.dll</text>
+<text x="805" y="1396" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#abc0cf" text-anchor="end" letter-spacing="0">810,991</text>
+<rect x="301" y="1382" width="381" height="17" rx="3" fill="#39495c"/>
+<text x="926" y="1396" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="1040" y="1396" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="40" y="1425" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="start" letter-spacing="0">SinglePlayerEditor.dll</text>
+<text x="805" y="1425" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#abc0cf" text-anchor="end" letter-spacing="0">8,065,823</text>
+<rect x="301" y="1411" width="381" height="17" rx="3" fill="#39495c"/>
+<text x="926" y="1425" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="1040" y="1425" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="40" y="1454" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="start" letter-spacing="0">TerrainEditor.dll</text>
+<text x="805" y="1454" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#abc0cf" text-anchor="end" letter-spacing="0">1,019,231</text>
+<rect x="301" y="1440" width="381" height="17" rx="3" fill="#39495c"/>
+<text x="926" y="1454" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="1040" y="1454" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="40" y="1483" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="start" letter-spacing="0">EditorRendDX9.dll</text>
+<text x="805" y="1483" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#abc0cf" text-anchor="end" letter-spacing="0">4,828,993</text>
+<rect x="301" y="1469" width="381" height="17" rx="3" fill="#39495c"/>
+<text x="926" y="1483" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="1040" y="1483" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="40" y="1512" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="start" letter-spacing="0">EditorTextureAtlasBuilder.dll</text>
+<text x="805" y="1512" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#abc0cf" text-anchor="end" letter-spacing="0">116,836</text>
+<rect x="301" y="1498" width="381" height="17" rx="3" fill="#39495c"/>
+<text x="926" y="1512" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="1040" y="1512" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="40" y="1541" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="start" letter-spacing="0">BF2EditorVoipServer.dll</text>
+<text x="805" y="1541" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#abc0cf" text-anchor="end" letter-spacing="0">182,395</text>
+<rect x="301" y="1527" width="381" height="17" rx="3" fill="#39495c"/>
+<text x="926" y="1541" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="1040" y="1541" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">—</text>
+<text x="40" y="1581" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="16" font-weight="500" fill="#abc0cf" text-anchor="start" letter-spacing="0">Each strip spans one file’s executable sections. Other bytes fall outside function ranges.</text>
+<text x="40" y="1609" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="16" font-weight="500" fill="#abc0cf" text-anchor="start" letter-spacing="0">Exact functions count symbols. A dash means no measurement is available.</text>
+</svg>

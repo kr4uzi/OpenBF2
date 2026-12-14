@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 502" width="1080" height="502" role="img" aria-labelledby="heading description">
+<title id="heading">Translation unit coverage</title>
+<desc id="description">7 of 1,269 known file scopes complete. 39 binaries have only estimates from 7,657 C/C++ objects. 2 binaries have unknown totals.</desc>
+<rect width="1080" height="502" rx="18" fill="#101c29"/>
+<rect x="38" y="40" width="4" height="9" rx="1" fill="#74bafc"/>
+<rect x="45" y="34" width="4" height="15" rx="1" fill="#74bafc"/>
+<rect x="52" y="28" width="4" height="21" rx="1" fill="#74bafc"/>
+<text x="69" y="47" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="16" font-weight="700" fill="#74bafc" text-anchor="start" letter-spacing="1.7">OPENBF2   /   TRANSLATION UNITS</text>
+<text x="1040" y="47" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#abc0cf" text-anchor="end" letter-spacing="0">Project total unknown</text>
+<text x="40" y="102" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="26" font-weight="650" fill="#f1f6fa" text-anchor="start" letter-spacing="0">Known file scopes</text>
+<text x="1040" y="102" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="24" font-weight="650" fill="#53dfb6" text-anchor="end" letter-spacing="0">7 / 1,269 complete</text>
+<rect x="40" y="123" width="5.51615" height="16" rx="0" fill="#53dfb6"><title>Complete · 7 file scopes</title></rect>
+<rect x="40" y="158" width="13" height="13" rx="3" fill="#53dfb6"/>
+<text x="60" y="170" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="17" font-weight="500" fill="#abc0cf" text-anchor="start" letter-spacing="0">Complete</text>
+<text x="40" y="202" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="22" font-weight="650" fill="#f1f6fa" text-anchor="start" letter-spacing="0">7</text>
+<rect x="245" y="158" width="13" height="13" rx="3" fill="#ffbf69"/>
+<text x="265" y="170" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="17" font-weight="500" fill="#abc0cf" text-anchor="start" letter-spacing="0">Unresolved</text>
+<text x="245" y="202" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="22" font-weight="650" fill="#f1f6fa" text-anchor="start" letter-spacing="0">0</text>
+<rect x="45.5162" y="123" width="0.788022" height="16" rx="0" fill="#baa5ff"><title>Library · 1 file scopes</title></rect>
+<rect x="450" y="158" width="13" height="13" rx="3" fill="#baa5ff"/>
+<text x="470" y="170" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="17" font-weight="500" fill="#abc0cf" text-anchor="start" letter-spacing="0">Library</text>
+<text x="450" y="202" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="22" font-weight="650" fill="#f1f6fa" text-anchor="start" letter-spacing="0">1</text>
+<rect x="46.3042" y="123" width="613.081" height="16" rx="0" fill="#74bafc"><title>No source · 778 file scopes</title></rect>
+<rect x="655" y="158" width="13" height="13" rx="3" fill="#74bafc"/>
+<text x="675" y="170" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="17" font-weight="500" fill="#abc0cf" text-anchor="start" letter-spacing="0">No source</text>
+<text x="655" y="202" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="22" font-weight="650" fill="#f1f6fa" text-anchor="start" letter-spacing="0">778</text>
+<rect x="659.385" y="123" width="380.615" height="16" rx="0" fill="#506681"><title>Unmeasured · 483 file scopes</title></rect>
+<rect x="860" y="158" width="13" height="13" rx="3" fill="#506681"/>
+<text x="880" y="170" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="17" font-weight="500" fill="#abc0cf" text-anchor="start" letter-spacing="0">Unmeasured</text>
+<text x="860" y="202" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="22" font-weight="650" fill="#f1f6fa" text-anchor="start" letter-spacing="0">483</text>
+<rect x="40" y="223" width="1000" height="1" rx="0" fill="#2b4052"/>
+<text x="40" y="260" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="20" font-weight="650" fill="#f1f6fa" text-anchor="start" letter-spacing="0">How many binaries have unit counts?</text>
+<text x="1040" y="260" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="17" font-weight="500" fill="#8da7bc" text-anchor="end" letter-spacing="0">One block per binary</text>
+<rect x="40" y="279" width="19.3488" height="15" rx="2" fill="#53dfb6"/>
+<rect x="63.3488" y="279" width="19.3488" height="15" rx="2" fill="#53dfb6"/>
+<rect x="40" y="316" width="13" height="13" rx="3" fill="#53dfb6"/>
+<text x="61" y="329" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="17" font-weight="500" fill="#abc0cf" text-anchor="start" letter-spacing="0">2 · Known</text>
+<rect x="86.6977" y="279" width="19.3488" height="15" rx="2" fill="#ffbf69"/>
+<rect x="110.047" y="279" width="19.3488" height="15" rx="2" fill="#ffbf69"/>
+<rect x="133.395" y="279" width="19.3488" height="15" rx="2" fill="#ffbf69"/>
+<rect x="156.744" y="279" width="19.3488" height="15" rx="2" fill="#ffbf69"/>
+<rect x="180.093" y="279" width="19.3488" height="15" rx="2" fill="#ffbf69"/>
+<rect x="203.442" y="279" width="19.3488" height="15" rx="2" fill="#ffbf69"/>
+<rect x="226.791" y="279" width="19.3488" height="15" rx="2" fill="#ffbf69"/>
+<rect x="250.14" y="279" width="19.3488" height="15" rx="2" fill="#ffbf69"/>
+<rect x="273.488" y="279" width="19.3488" height="15" rx="2" fill="#ffbf69"/>
+<rect x="296.837" y="279" width="19.3488" height="15" rx="2" fill="#ffbf69"/>
+<rect x="320.186" y="279" width="19.3488" height="15" rx="2" fill="#ffbf69"/>
+<rect x="343.535" y="279" width="19.3488" height="15" rx="2" fill="#ffbf69"/>
+<rect x="366.884" y="279" width="19.3488" height="15" rx="2" fill="#ffbf69"/>
+<rect x="390.233" y="279" width="19.3488" height="15" rx="2" fill="#ffbf69"/>
+<rect x="413.581" y="279" width="19.3488" height="15" rx="2" fill="#ffbf69"/>
+<rect x="436.93" y="279" width="19.3488" height="15" rx="2" fill="#ffbf69"/>
+<rect x="460.279" y="279" width="19.3488" height="15" rx="2" fill="#ffbf69"/>
+<rect x="483.628" y="279" width="19.3488" height="15" rx="2" fill="#ffbf69"/>
+<rect x="506.977" y="279" width="19.3488" height="15" rx="2" fill="#ffbf69"/>
+<rect x="530.326" y="279" width="19.3488" height="15" rx="2" fill="#ffbf69"/>
+<rect x="553.674" y="279" width="19.3488" height="15" rx="2" fill="#ffbf69"/>
+<rect x="577.023" y="279" width="19.3488" height="15" rx="2" fill="#ffbf69"/>
+<rect x="600.372" y="279" width="19.3488" height="15" rx="2" fill="#ffbf69"/>
+<rect x="623.721" y="279" width="19.3488" height="15" rx="2" fill="#ffbf69"/>
+<rect x="647.07" y="279" width="19.3488" height="15" rx="2" fill="#ffbf69"/>
+<rect x="670.419" y="279" width="19.3488" height="15" rx="2" fill="#ffbf69"/>
+<rect x="693.767" y="279" width="19.3488" height="15" rx="2" fill="#ffbf69"/>
+<rect x="717.116" y="279" width="19.3488" height="15" rx="2" fill="#ffbf69"/>
+<rect x="740.465" y="279" width="19.3488" height="15" rx="2" fill="#ffbf69"/>
+<rect x="763.814" y="279" width="19.3488" height="15" rx="2" fill="#ffbf69"/>
+<rect x="787.163" y="279" width="19.3488" height="15" rx="2" fill="#ffbf69"/>
+<rect x="810.512" y="279" width="19.3488" height="15" rx="2" fill="#ffbf69"/>
+<rect x="833.86" y="279" width="19.3488" height="15" rx="2" fill="#ffbf69"/>
+<rect x="857.209" y="279" width="19.3488" height="15" rx="2" fill="#ffbf69"/>
+<rect x="880.558" y="279" width="19.3488" height="15" rx="2" fill="#ffbf69"/>
+<rect x="903.907" y="279" width="19.3488" height="15" rx="2" fill="#ffbf69"/>
+<rect x="927.256" y="279" width="19.3488" height="15" rx="2" fill="#ffbf69"/>
+<rect x="950.605" y="279" width="19.3488" height="15" rx="2" fill="#ffbf69"/>
+<rect x="973.953" y="279" width="19.3488" height="15" rx="2" fill="#ffbf69"/>
+<rect x="300" y="316" width="13" height="13" rx="3" fill="#ffbf69"/>
+<text x="321" y="329" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="17" font-weight="500" fill="#abc0cf" text-anchor="start" letter-spacing="0">39 · Estimates from 7,657 C/C++ objects</text>
+<rect x="997.302" y="279" width="19.3488" height="15" rx="2" fill="#e58890"/>
+<rect x="1020.65" y="279" width="19.3488" height="15" rx="2" fill="#e58890"/>
+<rect x="860" y="316" width="13" height="13" rx="3" fill="#e58890"/>
+<text x="881" y="329" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="17" font-weight="500" fill="#abc0cf" text-anchor="start" letter-spacing="0">2 · Unknown</text>
+<rect x="40" y="354" width="1000" height="1" rx="0" fill="#2b4052"/>
+<text x="40" y="389" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="20" font-weight="650" fill="#f1f6fa" text-anchor="start" letter-spacing="0">Windows _r source paths · 11 reference builds</text>
+<text x="1040" y="389" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="17" font-weight="500" fill="#8da7bc" text-anchor="end" letter-spacing="0">Excluded from target counts</text>
+<rect x="40" y="406" width="362.894" height="13" rx="0" fill="#74bafc"/>
+<rect x="402.894" y="406" width="637.106" height="13" rx="0" fill="#baa5ff"/>
+<rect x="40" y="437" width="13" height="13" rx="3" fill="#74bafc"/>
+<text x="61" y="450" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="17" font-weight="500" fill="#abc0cf" text-anchor="start" letter-spacing="0">311 · shared with retail</text>
+<rect x="362" y="437" width="13" height="13" rx="3" fill="#baa5ff"/>
+<text x="383" y="450" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="17" font-weight="500" fill="#abc0cf" text-anchor="start" letter-spacing="0">546 · only in _r</text>
+<rect x="718" y="437" width="13" height="13" rx="3" fill="#e58890"/>
+<text x="739" y="450" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="17" font-weight="500" fill="#abc0cf" text-anchor="start" letter-spacing="0">0 · unknown overlap</text>
+<text x="40" y="481" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="16" font-weight="500" fill="#abc0cf" text-anchor="start" letter-spacing="0">Object identities remain unknown for 2,037 reference C/C++ objects.</text>
+</svg>

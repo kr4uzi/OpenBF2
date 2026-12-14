@@ -1,4 +1,6 @@
 """Bounded ELF32 reader for the independent match judge. Inputs are never executed."""
+from bisect import bisect_left, bisect_right
+from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
 import struct
@@ -46,6 +48,15 @@ class Relocation:
     offset: int
     kind: int
     symbol: Symbol
+
+
+def version_hash(name):
+    """The SysV hash stored in Elf32_Vernaux.vna_hash."""
+    value = 0
+    for byte in name.encode('ascii'):
+        value = (value << 4) + byte
+        value = (value ^ ((value & 0xf0000000) >> 24)) & 0xfffffff
+    return value
 
 
 class ELF:
@@ -146,6 +157,8 @@ class ELF:
             self.symbols.extend(table)
         self.symtab = [sym for sym in self.symbols if self.sections[sym.table].kind == 2]
         self.relocations, self.plt = {}, {}
+        copies = []
+        write_starts, write_ends = [], []
         total = 0
         for s in self.sections:
             if s.kind == 4:
@@ -167,6 +180,12 @@ class ELF:
                 if info >> 8 >= len(table):
                     raise Unusable('ELF: relocation symbol outside table')
                 rel = Relocation(offset, info & 255, table[info >> 8])
+                if self.kind == 2:
+                    width = (rel.symbol.size or 4) if rel.kind == 5 else 4
+                    write_starts.append(offset)
+                    write_ends.append(offset+width)
+                    if rel.kind == 5:
+                        copies.append((s, n, rel))
                 if self.kind == 1:
                     if offset+4 > target.size:
                         raise Unusable('ELF: relocation field outside section')
@@ -184,6 +203,17 @@ class ELF:
             rels.sort(key=lambda r: r.offset)
             if any(a.offset+4 > b.offset for a, b in zip(rels, rels[1:])):
                 raise Unusable('ELF: overlapping relocation fields')
+        write_starts.sort()
+        write_ends.sort()
+        self._write_starts, self._write_ends = write_starts, write_ends
+        self.copy_objects = {}
+        if 0 < len(copies) <= 4096:
+            # Invalid or unfamiliar dynamic metadata cannot establish a copy.
+            # Other functions can still be judged using ordinary symbol rules.
+            try:
+                self.copy_objects = self._copy_objects(copies, write_starts, write_ends)
+            except Unusable:
+                pass
         self.functions = {}
         for sym in self.symtab:
             if sym.kind == 2 and sym.section:
@@ -201,6 +231,119 @@ class ELF:
                 words = self.unpack(str(s.size//4)+'I', s.offset)
                 if any(not 0 < idx < count for idx in words[1:]):
                     raise Unusable('ELF: COMDAT member outside section table')
+
+    def relocated(self, address, size):
+        """Does any executable relocation write into this linked range?"""
+        return bisect_left(self._write_starts, address+size) > bisect_right(self._write_ends, address)
+
+    def _copy_objects(self, copies, write_starts, write_ends):
+        """Only the classic i386 ET_EXEC, REL and GNU version-need layout."""
+        def unique(starts, ends, address, size):
+            # Count all intervals intersecting [address, address+size), including
+            # earlier copies that extend into this range and partial overlaps.
+            return bisect_left(starts, address+size)-bisect_right(ends, address) == 1
+
+        def one(name, kind):
+            found = [s for s in self.sections if s.name == name or s.kind == kind]
+            if len(found) != 1 or found[0].name != name or found[0].kind != kind or not found[0].flags & 2:
+                raise Unusable('ELF: missing or ambiguous '+name)
+            return found[0]
+
+        dyn = one('.dynsym', 11)
+        vers = one('.gnu.version', 0x6fffffff)
+        need = one('.gnu.version_r', 0x6ffffffe)
+        dynamic = one('.dynamic', 6)
+        strings = self.section(dyn.link)
+        rels = [s for s in self.sections if s.name == '.rel.dyn']
+        if (strings.name != '.dynstr' or not strings.flags & 2 or len(rels) != 1 or
+                rels[0].kind != 9 or not rels[0].flags & 2 or self.section(rels[0].link) is not dyn or
+                self.section(vers.link) is not dyn or vers.entry != 2 or vers.size != dyn.size//8 or
+                need.link != dyn.link or dynamic.link != dyn.link or dynamic.entry != 8 or
+                dynamic.size % 8 or dynamic.size > 65536 or
+                sum(s.kind == 2 for s in self.sections) != 1):
+            return {}
+        allocated = [s for s in self.sections if s.flags & 2 and s.size]
+        starts = sorted(s.address for s in allocated)
+        ends = sorted(s.address+s.size for s in allocated)
+        for table in (dyn, strings, vers, need, rels[0], dynamic):
+            if not table.address or not table.size or not unique(starts, ends, table.address, table.size):
+                return {}
+        pool = self.take(strings.offset, strings.size)
+        # DT_STRTAB, SYMTAB, STRSZ, SYMENT, REL, RELSZ, RELENT, VERSYM, VERNEED, VERNEEDNUM.
+        required = {5: strings.address, 6: dyn.address, 10: strings.size, 11: 16,
+                    17: rels[0].address, 18: rels[0].size, 19: 8,
+                    0x6ffffff0: vers.address, 0x6ffffffe: need.address, 0x6fffffff: need.info}
+        tags, libraries = {}, set()
+        for off in range(0, dynamic.size, 8):
+            tag, value = self.unpack('II', dynamic.offset+off)
+            if tag == 0:
+                break
+            if tag == 1:
+                libraries.add(self.string(pool, value))
+            if tag in required:
+                if tag in tags:
+                    return {}
+                tags[tag] = value
+        else:
+            return {}
+        if tags != required or not 0 < need.info < 0x8000:
+            return {}
+        # Accept packed, forward-only Elf32_Verneed/Vernaux chains.
+        versions = {}
+        pos = need.offset
+        end = pos+need.size
+        for i in range(need.info):
+            if pos+16 > end:
+                return {}
+            revision, count, file, aux, following = self.unpack('HHIII', pos)
+            library = self.string(pool, file)
+            stride = 16*(count+1)
+            if (revision != 1 or not count or not library or library not in libraries or
+                    aux != 16 or pos+stride > end or following != (stride if i+1 < need.info else 0)):
+                return {}
+            for j in range(count):
+                hashed, flags, index, text, step = self.unpack('IHHII', pos+16*(j+1))
+                version = self.string(pool, text)
+                if (not 1 < index < 0x8000 or index in versions or flags or not version or
+                        not version.isascii() or '@' in version or hashed != version_hash(version) or
+                        step != (16 if j+1 < count else 0)):
+                    return {}
+                versions[index] = (library, version)
+            pos += stride
+        if pos != end:
+            return {}
+        names = Counter(s.name for s in self.tables[vers.link])
+        count = Counter(r.symbol.name for _, _, r in copies)
+        static = {}
+        for s in self.symtab:
+            if s.name and s.binding in (1, 2):
+                static[s.name] = s if s.name not in static else None
+        objects = {}
+        for section, number, rel in copies:
+            sym = rel.symbol
+            if (section is not rels[0] or not sym.name or '@' in sym.name or
+                    sym.name in static or names[sym.name] != 1 or count[sym.name] != 1 or
+                    sym.kind != 1 or sym.binding not in (1, 2) or sym.visibility or not sym.size or
+                    sym.value != rel.offset or
+                    not 0 < sym.section < len(self.sections)):
+                continue
+            target = self.section(sym.section)
+            index, = self.unpack('H', vers.offset+2*sym.index)
+            if (index not in versions or target.kind != 8 or target.flags != 3 or
+                    not unique(starts, ends, sym.value, sym.size) or
+                    not unique(write_starts, write_ends, sym.value, sym.size)):
+                continue
+            library, version = versions[index]
+            original = static.get(sym.name+'@@'+version)
+            if (not original or original.kind != 1 or original.visibility or
+                    original.binding != sym.binding or original.section != sym.section or
+                    original.value != sym.value or original.size != sym.size):
+                continue
+            objects[sym.name] = dict(kind='R_386_COPY', address=rel.offset, size=sym.size,
+                section=sym.section, binding=sym.binding, relocation=number,
+                dynsym=[sym.table, sym.index], symtab=[original.table, original.index],
+                library=library, version=version, version_index=index, name=original.name)
+        return objects
 
     @classmethod
     def read(cls, path):

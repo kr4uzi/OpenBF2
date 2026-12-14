@@ -13,6 +13,7 @@ recursively; machine paths belong only in that ignored file.
 | `toolchain run [--work FOLDER] NAME -- COMMAND…` | Offline compiler command with the work folder and caller UID/GID. |
 | `toolchain prove NAME` | Measured identity and compiler-owned-code report, intended for commit. |
 | `setup --only ref [--update]` | Detached worktree at `reference.commit`; changing an existing pin requires `--update` and a clean reference. |
+| `extract NAME [--list] [--all] [--out DIR] [--check] [--write-lock]` | Extract or verify programs from the [patch](#original-programs-from-the-patch-file) or [editor installer](#editor-installer). |
 | `ref SYMBOL_OR_ADDRESS [--program NAME]` | Unverified file hints and uniquely located definitions. |
 | `identify FILE [--json] [--units]` | ELF or PE metadata, input size and SHA-256; never executes the input. |
 | `identify --program NAME [--json]` | Same metadata, saved deterministically to `targets/NAME/identify.json`. |
@@ -20,17 +21,41 @@ recursively; machine paths belong only in that ignored file.
 | `workitems [--json] [--packet-sizes]` | Disposable clone/shared-name groups, difficulty summaries and optional packet-size distributions. |
 | `disasm PROGRAM [--function NAME]... [--report]` | Cached kit disassembly, per-function extent self-check and difficulty tables for ELF ia-32. |
 | `symbols [--json]` | ELF function and file-scope lists, with coverage summary, for configured programs with symbol tables. |
-| `worker check [MODEL]` | Resolve argv and command availability without running. |
-| `worker run --tier TIER --model MODEL --job FOLDER` | Run a command job; see [workers.md](workers.md). |
+| `retail bf2-w32ded [--check-hints]` | [Locate provisional methods](retail.md) from original calls, virtual tables and pinned declarations. Compare earlier locations only after discovery. |
+| `describe PROGRAM` | Refresh the file records in `targets/PROGRAM/build.json` while preserving source mappings. |
+| `build PROGRAM [--unit TABLE:INDEX]...` | Compile selected mapped units with their configured option sets. |
+| `progress [--check]` | Render or check the public [reconstruction dashboards](progress.md) offline, including [known file scopes, estimates and unknown unit totals](progress.md#translation-units). |
+| `progress --measure PROGRAM [--manifest FILE] [--check]` | Recompute source coverage and translation unit verdicts for one binary with the independent matcher. |
+| `progress --image PROGRAM FILE [--check]` | Compare a rebuilt linked file with the original at identical byte offsets. |
+| `flagsearch PROFILE --limit N` | Measure up to N new [calibration](calibration.md) combinations. [Game studies](dice.md) count the held-out evaluation as one additional measurement. |
+| `types catalog PROGRAM` | Index the pinned reference headers, literal includes and linked ia32 class tables [without compiling](types.md#mechanical-header-trials). |
+| `types batch PLAN --limit N [--retry-blocked]` | Generate and compare [isolated C++98 header variants](types.md#mechanical-header-trials) against a fixed study. |
+| `seed PLAN --trials N --functions N [--headers N]` | [Draft headers and compare indexed method bodies](seed.md) against the original in isolation. |
+| `types inspect PROGRAM TABLE` | Read a linked ia32 vtable, signatures and [layout evidence](types.md#inspect-one-class). |
+| `types audit PLAN` | Compare the pinned inputs and save a [type ledger](types.md#persistent-type-evidence) even for a partial class. |
+| `types propose PLAN` | Generate an isolated C++98 class and implementation from a pinned study. |
+| `types check PLAN [--site SITE]` | Rebuild all pinned units, compare type and function evidence and optionally test one [named virtual call](types.md#replace-one-reviewed-call). |
+| `worker check [MODEL]` | Resolve local configuration and command availability without sending requests. |
+| `worker solve TASK [--pilot] [--both]` | Run or resume the [single-function comparison loop](loop.md). |
+| `worker header REQUEST` | Compare and publish a [reviewed header](headers.md) under the run lock. |
+| `worker trial --tier TIER [--real-packets]` | Exercise an adapter with a synthetic verdict. This can contact a model. |
+| `worker run --tier TIER --model MODEL --job FOLDER` | Resume an assigned job. See [workers.md](workers.md). |
 | `run` | Ordered stages, gate handling, then the subprocess job pool. |
-| `status` | Stage state, job counts by kind/state and parked reasons, as JSON. |
+| `status [--json]` | Stage state, queue counts, parked reasons, resolved routes, pauses, usage and spending. |
 
 The implemented stages are `reference` (a gate), `identify`, `inventory`, `symbols`, `workitems`, and
 `prove-toolchains` (a gate for proofs 1 and 2). `analyse`, `find-options`,
 `skeleton`, `match`, and `link` report their missing components and fail.
-Analysis still precedes toolchain proofs in `run`; use the direct `toolchain
-prove` command until analysis is implemented. Match decisions and chat adapters
-are absent; command workers use the protocol in [workers.md](workers.md). Toolchain setup and proofs are described in `docs/toolchains.md`.
+Analysis still precedes toolchain proofs in `run`. Use the direct commands for
+[kit setup and proofs](toolchains.md), [calibration](calibration.md) and
+[one measured task](loop.md). The task command uses an independent unit
+comparison with chat or command workers. The operator supplies a mapped source,
+a symbol and a profile. Automatic project-wide discovery and integration remain
+outside this command.
+
+The [three-unit pilot](three-units.md) compares an isolated source tree on
+Linux and checks the same inputs with the Windows compiler. It runs without
+worker dispatch and keeps its results separate from production.
 
 The reference index reads the server ledger, client bodies, renderer attribution
 and other `docs/tracks/*/ledger.csv` tables. Table rows and renderer probable-file
@@ -100,13 +125,59 @@ An explicit original root takes precedence. The patch does not supply the
 configured `BF2ServerLauncher.exe`, `BF2VoiceSetup.exe`, `FireWallDLL.dll`,
 `dice_py.dll` or `zlib122.dll`; those need another original source.
 
+## Editor installer
+
+Set `[sources.editor].path` in `recon.local.toml` to the version 1.3 installer.
+Run `python3 -m recon extract editor` to populate `cache/originals/editor/`.
+The extractor checks the pinned installer and verifies the 56 selected EXE
+and DLL files against [editor.lock](../targets/sources/editor.lock). A repeat
+run keeps verified files and restores missing or damaged files. Use
+`python3 -m recon extract editor --check` to check the cache without the installer.
+
+| Cabinet group | Cache folder | Selected files |
+| --- | --- | ---: |
+| `Editor Root` | Cache root, including `BF2Editor.exe` and the `_r` builds | 29 |
+| `BF2Editor` | `BF2Editor/`, including `Plugin/` | 11 |
+| `Maya` | `Maya/` | 4 |
+| `Navmesh` | `Navmesh/` | 12 |
+
+The cache preserves paths within each group. Installer support files stay
+out of the export. Unknown groups and ambiguous destinations stop extraction.
+`--list` prints the selected paths. `--list --all` shows all 911 descriptors.
+`--all` exports 872 files and still checks the program lock. To pin and
+verify a full export separately, use `--all --write-lock` and `--all --check`.
+These use `targets/sources/editor.all.lock`.
+
+Step 7 registers 20 independent reconstruction targets from this cache.
+The host is `bf2-editor` (`BF2Editor.exe`). Eight root DLLs supply editor
+services, `BF2Editor/P4Wrapper.dll` exports the editor source-control wrapper,
+and all ten DLLs under `BF2Editor/Plugin/` export `LoadPlugin` and
+`UnloadPlugin`. Their
+[individual reports](progress/README.md#windows-ia-32-editor) list the program
+ids and extraction paths. Each needs its own comparison, even when code is
+shared with a retail binary.
+
+The 13 `_r` files are excluded from reconstruction counts, including
+`dice_py_r.dll`, which both `EditorEngine.dll` and `SinglePlayerEditor.dll`
+import. The
+[editor report](editor-units.md#reproduction) populates the cache on demand
+and pairs 11 of those files with retail programs. Bundled tools and support
+libraries outside the 20 registered paths stay outside the editor target set.
+Extraction uses the same run lock as reconstruction and never runs the installer.
+
 ## Original-file inventory
 
 Stage order is `identify → inventory → symbols → workitems → analyse`. Direct commands need
 no containers. Set original-folder paths only in `recon.local.toml`.
-Inventory visits the configured `linux_ia32`, `linux_amd64` and `windows` roots.
-Each root is a single program folder: scanning is always shallow, with no recursion
-option. Subdirectories, symbolic links and non-regular files are skipped. Files
+The `editor` root uses the configured extraction output. Inventory visits only
+its registered relative paths and checks each against `editor.lock` before
+applying the Windows PE compiler rule. A missing extraction folder leaves
+the checked editor rows intact and reports `editor` as unchecked. An incomplete
+or damaged extraction fails. Run `python3 -m recon extract editor` to restore
+it before identifying an editor program or running an all-program stage.
+
+Inventory scans the configured `linux_ia32`, `linux_amd64` and `windows` roots
+one folder deep. Subdirectories, symbolic links and non-regular files are skipped. Files
 ending in `.con`, `.dat`, `.txt` or `.profile`, and profile files named
 `profile`, `.profile`, `.bash_profile` or `.zprofile`, are excluded before opening;
 they are not program inputs. Other regular files are probed for ELF or MZ signatures regardless of name
@@ -182,8 +253,8 @@ This applies even when another source predicate, such as the linker version or
 fraction, does not match. `library_with_source_evidence` lists every such file in
 the command result and stage output; it fails the stage. Add a named rule with a
 reason after reviewing the evidence. The catch-all library rule remains in place.
-Every configured program must be present as `reconstruct` or `calibration`;
-reconstruction rows without configured programs are informational.
+Every configured program must be present as `reconstruct` or `calibration`.
+Reconstruction rows without configured programs fail the check.
 
 The existing `targets/inventory.csv` is the checked reference. Default inventory
 commands and the stage never rewrite it. Missing, extra or differing `reconstruct`
@@ -385,7 +456,7 @@ required durable outputs so deletion does not produce a false skip. A failed
 stage is recorded and retried. Change the stage input schema when its algorithm
 changes. Generated results must survive deletion of the database.
 
-Command-worker manifests live in engine-owned `state/manifests/ID.json`, outside
+Worker manifests live in engine-owned `state/manifests/ID.json`, outside
 `state/jobs/ID/`; the job's `job.json` is a disposable output copy and is never
 read back. Jobs without an external manifest are refused. Validate run selections
 before enqueueing: a wrong tier or model must leave no versioned definition.
@@ -400,7 +471,8 @@ removed after use or on resume. No changed snapshot can acquire a saved verdict.
 Submission uses a hard link that refuses an existing number and retries the next;
 inspection ignores the temporary/final pair until the temporary is removed.
 Vanished entries are skipped; other inspection errors still refuse the job.
-Attempt rows precede stored verdicts, including during an interrupted final pass.
+The manifest saves each verdict with its pending attempt row. The engine then
+writes the row and publishes the verdict in the job folder.
 Group shutdown uses bounded waits, including up to one second for membership to
 disappear after KILL, before starting the independent 0.25-second drain deadline.
 A pipe still open after that deadline records an escaped job and prohibits
@@ -416,7 +488,7 @@ notes retain the escaping exception; when a command failure was caught inside
 the context, a later shutdown or container-removal failure reports both failures.
 
 Models and tiers are configured directly; see [workers.md](workers.md) for the
-command adapter, local model values, job folders and comparison hook. The former
+HTTP and command transports, local model values, job folders and comparison protocol. The former
 `run.executor` setting is refused. The queue test harness uses `testing.executor`
 for invented executions; it does not call a model. Its fake implementation also
 requires explicit `run --test-mode` and `testing.enabled=true`. Testing settings
@@ -623,6 +695,8 @@ No source reconstruction or accepted-text propagation runs in this stage.
 static file records. Version 1 JSON is sorted and indented; refreshing twice
 produces identical bytes. Existing values and extra fields are preserved,
 including entries absent from the program, so refresh never discards hand work.
+The [comparison loop](loop.md) uses each source record's optional `bodies` map
+to locate a single replacement in a compilable translation unit.
 Only current program records are built. Each unit key is `TABLE:INDEX`, the same
 symbol-table and record index used by the symbol stage. Repeated file names keep
 separate entries. No description implies a source reconstruction or a match.
@@ -740,8 +814,8 @@ name, address, coverage and difficulty columns. Both target files are ignored,
 as are the existing work-item tables. No listing, difficulty number or packet
 changes a match ledger. An unchanged input, kit and analysis version reuse the
 checked index. Removing a cache database causes the next export to rebuild it
-from the cached raw output. A missing database leaves worker packets as placeholders
-until `disasm` rebuilds it; changed originals or symbol logic require another export.
+from the cached raw output. A missing database blocks measured worker dispatch
+until `disasm` rebuilds it. Changed originals or symbol logic require another export.
 The export record hashes `difficulty.csv`; a missing or foreign table is rewritten
 from the current export instead of reused.
 

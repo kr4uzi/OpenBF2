@@ -1,15 +1,22 @@
 # Function matching
 
 `match/` is a stand-alone Python 3.11+ package using only the standard library.
-It imports nothing from the reconstruction engine. Both inputs are read-only;
-no compiler, disassembler or input program is executed by this command.
+It imports nothing from the reconstruction engine. All inputs are read-only.
+The command runs no compiler, disassembler or input program.
 
 ```
 ./match.sh function --program PROGRAM --object OBJECT --name SYMBOL
 python3 -m match function --program PROGRAM --object OBJECT --all --json
+python3 -m match function --program IMAGE --object OBJECT --pdb DATABASE --all
 ```
 
-This level supports little-endian ELF ia-32 REL objects and linked ELF ia-32
+For i386 PE images, see [Windows function matching](windows-match.md).
+The same command selects the reader from the program header. PE comparisons
+use the same exit codes. A provisional range never establishes an exact match.
+
+## ELF function matching
+
+This path supports little-endian ELF ia-32 REL objects and linked ELF ia-32
 programs with `.symtab`. Functions are selected by symbol, including ordinary
 `.text`, `.gnu.linkonce.t.*` and COMDAT member sections. `--all` selects all named,
 defined function symbols in the object, including weak and local functions.
@@ -58,6 +65,30 @@ file ownership for a local reference. Missing or ambiguous scope prevents exactn
 even when a name has only one address. Undefined global/weak symbols can resolve to the program's
 PLT: `.rel.plt` and `.dynsym` name classic SysV i386 16-byte PLT slots (after the
 resolver slot). Other PLT layouts are refused.
+
+An executable can allocate a copy of a versioned external object. A named
+`R_386_32` reference to that storage requires all the following evidence.
+
+- The sole nonlocal candidate symbol of that name is undefined, default-visible,
+  global or weak, with object or unspecified type. Its value is zero and its size is either zero
+  or the copied size. The addend lies within the object. The linked field
+  must equal the verified address plus that addend.
+- A unique `.dynsym` entry and `R_386_COPY` in `.rel.dyn` identify the same
+  named object at its start. The writable storage has nonzero size.
+  Exactly one allocated section covers every byte of the copy. No other
+  relocation write may overlap it, including the tail of an earlier copy.
+  The static symbol must spell `name@@version` exactly and agree with the
+  dynamic symbol on binding, visibility, address, section and size.
+- `.gnu.version` supplies a non-hidden index above 1. The linked
+  `.gnu.version_r` entry identifies a required library and version with its
+  matching hash. Dynamic table addresses, sizes and links must agree.
+  The reader supports packed version records and at most 4,096 copies.
+
+The relocation row records the addend, a reason and a `copy` object containing
+the two symbol identities, copy location and extent, relocation index, library
+and version evidence. A suffix alone cannot resolve a reference. This checks
+the imported object's identity only. Its runtime contents remain external.
+Ordinary uninitialized objects still require unit verification.
 
 Section-symbol targets establish identity before comparing content:
 
@@ -108,6 +139,17 @@ the object's contents. Section-relative data additionally checks the referenced
 range. Anonymous content checks do not establish whole-unit layout, order or
 ownership.
 
+For calibration, `ProbeJudge` retries an otherwise unverified function when it
+needs data evidence. It runs the unit checks once per candidate and uses only
+file-local BSS identities from exact named contributions. Every byte in that
+contribution must belong to a uniquely named, sized local object. The object
+sequence, section, alignment, scope, visibility and addresses must agree.
+An alias, gap, changed binding, overlapping section or provisional contribution
+blocks this proof. Each reference records the original symbol index, offset,
+size and contribution extent in `bss_evidence`. This establishes the storage
+identities only. Function order, startup behavior and unit completeness have
+their own checks.
+
 `unverified` means that no concrete difference was found but some target or data
 could not be established: missing/ambiguous local scope, anonymous code or writable
 data identity, cyclic or overly deep data references, and uninitialised/COMMON data remain in
@@ -126,9 +168,33 @@ unverified data are explicit in the data-range list.
 
 Position-independent kinds `R_386_PLT32`, `R_386_GOT32`, `R_386_GOTOFF` and
 `R_386_GOTPC` yield `unsupported: position-independent` and exit 2 for that
-function. Other unknown kinds, RELA, non-byte mergeable strings, Windows
-objects, and non-ia-32 inputs are unsupported. Unit matching is described below. Program matching is a later level; the
-function command makes no claim about either.
+function. Other unknown kinds, RELA, non-byte mergeable strings and
+non-ia-32 inputs are unsupported. ELF unit matching is described below.
+Program matching is a later level.
+
+## Calibration and worker comparisons
+
+The [option search](calibration.md) uses the independent function judge
+for Linux ia32 non-PIC executables. The original symbol table and file record
+identify each function. Only the judge's `exact` result for that identity
+counts. The calibration report groups aliases by address and counts the
+union of byte ranges. The [TinyXML study](tinyxml.md) shows how unresolved
+ownership affects the denominator. The symbol-level CSVs from
+`match all` retain their existing totals described below.
+
+The engine compares submissions from both [worker adapters](workers.md) in
+the owning translation unit against the pinned original. It checks the
+selected definition and preserves verified functions, bindings, data and
+layout facts from the baseline. An incomplete unit can gain an exact
+function. A changed target,
+lost fact, unsupported comparison or worker's assertion of success cannot
+establish acceptance. [Header changes](headers.md) require a separate review
+and rebuild. Protocol trials and calibration results never update ledgers.
+
+An [optional build host](remote.md) may compile the object. All byte and
+relocation checks still run locally. Kit runtime-library proofs cover
+installed pieces only. A Windows game function needs independent evidence
+from the original image and its symbol database.
 
 # Compiler check
 
@@ -137,7 +203,8 @@ five committed C++98 fixtures in `tests/fixtures/match/`, link the base object
 with the kit's own driver/linker, and apply `match function --all` semantics to
 each object against that base program. All variants compile as `fixture.cpp` so
 their file-private symbols have the same file scope. No resulting program is
-executed.
+executed. These options exercise the fixtures only. They provide no evidence
+for a production profile.
 
 Declared options are `-O2 -fno-inline -fno-exceptions -fno-rtti -fno-pic
 -fno-common`; linking uses `-nostdlib -Wl,-e,match_entry`. Disabling inlining
@@ -161,7 +228,7 @@ commands, per-function verdicts and the final result without host paths.
 # Unit matching
 
 ```
-./match.sh unit --program PROGRAM --object OBJECT --file-record N [--json] [--report FILE]
+./match.sh unit --program PROGRAM --object OBJECT --file-record N [--runtime N=OBJECT] [--json] [--report FILE]
 ```
 
 This asks whether one source file is complete. Inputs have the same ELF ia-32
@@ -189,6 +256,55 @@ with name, gap identity and side; these rows do not make the unit incomplete.
 The verdict states in one line that completeness requires neighbouring units to
 claim the listed entries. An omitted definition in a gap therefore cannot prove
 whole-program coverage through a unit verdict alone.
+
+### Distant code with no established owner
+
+When the last two private code ranges reverse file-record order, the
+intervening globals have no usable adjoining gap. The matcher retains
+them as unplaced. A separate, earlier unit can exclude these globals
+from its required definitions under a narrow set of conditions.
+
+* The executable has a single ordinary `.text` section. The private
+  ranges are disjoint and their earlier file records are ordered.
+* The candidate has one fully verified ordinary code contribution.
+  Its local functions match the linked private anchors. A separate
+  sized private function intervenes before the unplaced range.
+* Any additional executable input sections are individually verified
+  weak copies placed before that intervening range. The candidate
+  defines none of the excluded names and has no other failed checks.
+
+Each exclusion is an `extent` row with state `boundary`. It records the
+original symbol, verified input span and separating records. Neither
+endpoint, an anchorless unit nor an unverified layout can use this
+rule. Data stays subject to ordinary ownership checks. In a joint
+`--all-units` check each unplaced global still has an open coverage row.
+
+### Runtime data supplied by a separate object
+
+`--runtime N=OBJECT` selects the startup object by its own program
+file-record index. This permits an absolute, zero-addend reference
+to the localized `__dso_handle` in an executable. A standalone function
+check has no such evidence. The unit checker compares the startup
+input independently, without a runtime input of its own.
+
+The supported layout has an eight-byte initialized data contribution.
+Its hidden global definition and the executable's hidden local definition
+are unique and zero-sized. The first word is zero. The local `p.0` in the
+selected scope independently places the second word. That word contains
+the sole absolute section reference to the end of a four-byte `.dtors`
+sentinel. The matcher verifies the sentinel contribution first, checks
+the two local array labels in distinct startup records, then requires
+the linked pointer to equal the address of the zero terminator. Missing
+anchors, aliases, conflicting ranges or dynamic relocation writes prevent
+the proof. The rule confers no general permission to point past a section.
+
+The ordinary relocation comparison uses this address only when both
+defining contributions are exact. The JSON `runtime` record identifies
+the startup object digest, file record, linked marker, contributions and
+section-end evidence. The startup object's own unit verdict is independent.
+For a [worked example](stream-units.md), see the two stream objects.
+
+### Unit reports
 
 The JSON object contains `state`, verdict `counts`, `checks`, `header_copies`,
 `program_sha256`, `object_sha256`, `weak_symbols`, `unit`, `claims`, and explanations of header findings and
@@ -228,8 +344,9 @@ The checks are:
 2. **Header copies (`headers`).** A weak function kept in this unit is required
    and compared like an own function, including a missing candidate copy. A
    candidate copy kept in another established unit is compared against the kept
-   copy and goes into `header_copies`. A difference in that list is a finding
-   about the header: **it is shown but does not fail this unit**. Undecided weak
+   copy and goes into `header_copies`. A difference in that list alone does
+   not fail the unit. It can still prevent proof of a string's placement or a
+   code boundary, as in the [isolated duplicate links](linkonce.md). Undecided weak
    copies are always compared: exact content is exact; differing content goes
    into the header list and produces a required `unverified` row because the kept
    copy may belong to another unit. These comparisons retain all function-judge
@@ -478,6 +595,13 @@ incomplete comparison also leaves the joint check open except for the specific
 neighbour confirmation above. Contribution output section names retain their
 raw identity for comparison; unsafe names are escaped only for display.
 
+Reports with a `runtime` proof require objects for replay. Supply the
+startup object's own report and `--object N=FILE` alongside each
+consumer report and object. The joint checker selects a unique supplied
+definition and repeats the comparisons. A missing or changed provider
+leaves the dependent report stale. The manifest checker uses the same
+selection when the provider is a source or library input.
+
 Without objects, text output says once that reports were not checked against
 objects; JSON has `objects_checked=false`. With `--all-units` this is unusable,
 exit 2, even if the report claims full coverage. Partial or extra object mappings
@@ -486,6 +610,39 @@ regenerate them when evaluating changed objects. A closed, object-verified
 `--all-units` check, with all unit comparisons complete or specifically confirmed
 by neighbours, is the coverage gate.
 
+
+### Discarded weak functions
+
+For an IA-32 executable, the joint checker can settle one specific
+[linkonce case](linkonce.md). It requires both source objects and fresh
+reports that reproduce under the same runtime and symbol context.
+
+* The linked weak function has a unique, earlier emission owner established
+  by anchored or bounded layout. That unit is independently complete. Its
+  full, unaliased weak definition matches the surviving function. Both inputs
+  use one whole, equally aligned `.gnu.linkonce.t.` function section.
+* Every reference to the larger copy comes from verified ordinary code.
+  Each PC-relative field targets the surviving entry. The larger section's
+  only local data dependency is one complete `.rodata.str1.1` string.
+  Every reference to it is an absolute field wholly beyond the retained
+  function's end. Other fields must refer to external symbols or verified
+  weak code.
+* The emission owner has an identical, independently located mergeable
+  string with matching flags, entry size and alignment. Ordinary verified
+  code must point to that complete string. A byte search, interior pointer,
+  unrelated supplier or unverified reference cannot establish this.
+* All remaining contributions must be exact. Any pending distant globals
+  must pass the ordinary extent exclusion with just the unselected code
+  section omitted. Its defined names still participate. Conflicting claims
+  and overlapping contributions prevent the proof.
+
+The JSON `discarded` list records the source and provider identities and
+digests, both sizes, live references, input string hash and relocation
+offsets, verified provider location and each conditional extent exclusion.
+The unselected inputs claim no output range or exact bytes. The standalone
+report and its differing header findings are unchanged. `match all` reports
+the consumer as complete only while that proof is present. Global coverage,
+ordinary gaps and the function ledger remain independent.
 
 ## Linker-made output
 

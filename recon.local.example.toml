@@ -1,67 +1,67 @@
-# Copy these entries into recon.local.toml and set original roots there too.
+# Merge these entries into the ignored recon.local.toml. Keep working local
+# choices. Replace every selected model id and the direct service URL. The
+# zero cap disables paid requests. Set the three actual prices per million
+# tokens and a positive daily limit before starting a pilot. To rely solely
+# on a provider's allowance, see the spending policy in docs/workers.md.
+# [originals]
+# linux_ia32 = "/path/to/originals"
 # [sources.patch150]
 # path = "/path/to/patch.exe"
 # [sources.editor]
 # path = "/path/to/editor-setup.exe"
 # [media]
 # bf2_disc = "/path/to/game-disc.iso"
+# vs2003_disc1 = "/path/to/disc1.iso"
+# vs2003_disc2 = "/path/to/disc2.iso"
 
-[models.agent-low]
-model = "gpt-6-luna"
-effort = "medium"
+# Optional existing Linux ia32 GCC host. See docs/remote.md.
+# [build_host]
+# host = "user@host"
+# identity_file = "/absolute/path/to/ssh-identity"
+# root = "/absolute/path/to/checkout"
 
-# Direct entries are disabled and absent from tiers. Set the model and prices locally.
 [models.chat-direct-low]
 kind = "chat"
 transport = "http"
 protocol = "chat-completions"
-endpoint = "https://api.openai.com/v1/chat/completions"
-key = "service-a"
-key_env = "SERVICE_A_KEY"
-model = "replace-with-model-id"
-enabled = false
+endpoint = "https://replace-with-service.invalid/v1/chat/completions"
+key = "routine"
+key_env = "ROUTINE_MODEL_KEY"
+model = "replace-with-routine-model"
+enabled = true
 time_limit = 600
 max_output_tokens = 4096
-# Placeholder prices per million tokens; replace with the account's actual prices.
-price_input = 1.0
-price_output = 5.0
-price_cached = 0.1
+# Inactive placeholders, never estimates of service prices.
+price_input = 0.0
+price_output = 0.0
+price_cached = 0.0
 
-[models.messages-direct-low]
-kind = "chat"
-transport = "http"
-protocol = "messages"
-endpoint = "https://api.anthropic.com/v1/messages"
-key = "service-b"
-key_env = "SERVICE_B_KEY"
-model = "claude-haiku-5-5"
-enabled = false
-time_limit = 600
-max_output_tokens = 4096
-cache = true
-headers = { anthropic-version = "2023-06-01" }
-# Placeholder prices per million tokens; replace with the account's actual prices.
-price_input = 1.0
-price_output = 5.0
-price_cached = 0.1
-
-# Money amounts for each key, shared by all entries that use it, including trials/checks.
 [spending.daily_limits]
-service-a = 1.0
-service-b = 1.0
+routine = 0.0
 
-[models.agent-medium]
-model = "gpt-6.2-sol"
-effort = "medium"
+[tiers.small]
+models = ["chat-direct-low"]
+
+[tiers.medium]
+models = ["chat-direct-low"]
+
+[tiers.large]
+models = ["agent-high"]
+
+[tiers.design]
+models = ["agent-xhigh"]
 
 [models.agent-high]
-model = "gpt-6.2-sol"
+model = "replace-with-investigation-model"
 effort = "high"
 
 [models.agent-xhigh]
-model = "gpt-6.3-astra"
+model = "replace-with-design-model"
 effort = "high"
 
+# Optional alternatives outside the selected tiers. Command chat sends text
+# by stdin. To choose it, enable chat-low and change the desired tier list.
 [models.chat-low]
-model = "gpt-6-luna"
+model = "replace-with-command-chat-model"
 effort = "medium"
+enabled = false

@@ -1,110 +1,130 @@
 # Workers
 
-The engine selects a model directly from the named tier. Each model has its own
-entry under `models`; a tier can name several enabled models. Tier order in the
-configuration is escalation order. Size routing chooses the first fitting bound:
-128 bytes for `small`, 512 for `medium`, otherwise `large`. `design` is selected
-explicitly for headers and class layouts and never by size. Batch sizes are 8,
-3, 1 and 1; each function has three compare attempts inside its job.
+## Hybrid routing
 
-The committed command arguments contain `{model}` and `{effort}` fields. Copy
-the model entries from [recon.local.example.toml](../recon.local.example.toml) into the
-ignored local file. These starting values can be changed independently:
+The base tiers use CLI agents. Merge [recon.local.example.toml](../recon.local.example.toml)
+into the ignored `recon.local.toml` to select the hybrid routes below. Preserve any
+working local model and toolchain settings. Set the four selected routes before
+starting a pilot.
 
-| Entry | Command | Local model | Local effort | Seconds per job |
+| Tier | Selection | Adapter in the local example | Batch limit | Attempts per function |
 | --- | --- | --- | --- | --- |
-| `agent-low` | `codex exec` | `gpt-6-luna` | `medium` | 600 |
-| `agent-medium` | `codex exec` | `gpt-6.2-sol` | `medium` | 1800 |
-| `agent-high` | `codex exec` | `gpt-6.2-sol` | `high` | 3600 |
-| `agent-xhigh` | `codex exec` | `gpt-6.3-astra` | `high` | 7200 |
+| `small` | through 128 bytes | `chat-direct-low`, HTTP | 8 | 3 |
+| `medium` | 129–512 bytes | `chat-direct-low`, HTTP | 3 | 3 |
+| `large` | above 512 bytes | `agent-high`, CLI | 1 | 3 |
+| `design` | explicit header or layout investigation | `agent-xhigh`, CLI | 1 | 3 |
+
+Replace the selected model ids and service endpoint. Set actual account prices
+per million tokens and a spending policy for `routine`. Use a positive daily
+limit or explicitly select provider-managed spending in the local file.
+The example's zero values disable paid work. Supply the secret through `ROUTINE_MODEL_KEY` or
+`keys.local.toml`. Review the CLI effort values and the command's own account,
+sandbox and spending controls. Command billing cannot be inferred from a token count.
+
+```
+python3 -m recon status --json
+python3 -m recon worker check chat-direct-low
+python3 -m recon worker check agent-high
+python3 -m recon worker check agent-xhigh
+```
+
+These checks resolve configuration locally without sending a request. Inspect
+the tier lists, model availability and pauses. An unqualified `worker check`
+also checks unused and disabled entries.
+
+`kind="chat"` puts the engine in charge of composing each request and scheduling
+retries. HTTP is the default transport. To explicitly choose the command
+transport, set a local model and effort for `chat-low`, enable that entry and
+replace the desired tier's `models` list with `["chat-low"]`. This command
+receives one text request in a private folder. A `kind="command"` agent instead
+works in its job folder with the packet, drafts and `try.sh`. Both submit
+candidate bodies to the engine. The independent matcher decides exactness.
+
+To restrict all worker requests to HTTP, select only HTTP entries in each
+tier's `models` list, including `design`, and set `http_only = true` under
+`[run]` in the local file. Validation rejects command fallbacks. Explicit
+trials and saved routes also check this restriction before launch. Unused
+command entries can stay defined. Their checks report the policy restriction.
+Local compilation, comparison and analysis tools still run as usual.
+
+### Command configuration
 
 `model` and `effort` are local values. Either key in the committed table is
 refused before applying the local overlay, even when the local value is identical.
-Every local model entry must be a table. `efforts` in the committed entry lists
-allowed efforts. Missing local values prevent running. `recon worker check
-[NAME]` resolves the argument vector and reports whether its executable exists;
-it never starts the command. No shell interprets the arguments. `{job}`,
-`{prompt}`, `{model}` and `{effort}` fields can be embedded in arguments. Legacy
-`MODEL` and `EFFORT` are replaced only as whole arguments. Substitution takes
-one pass: inserted model or effort text is never interpreted again. Unknown model
-and tier keys, unknown formatting fields, disabled tier members, nonascending size bounds and
-out-of-range limits fail configuration loading. Time limits are integer seconds
-from 1 through 86400; attempts are 1 through 100, batch sizes 1 through 1024.
+Every local model entry must be a table. `efforts` lists allowed efforts. Missing
+local values prevent running. `worker check NAME` resolves the argument vector
+and checks the executable. No shell interprets the arguments. Embed `{job}`,
+`{prompt}`, `{model}` and `{effort}` in arguments. Legacy `MODEL` and `EFFORT`
+work only as whole arguments. Substitution proceeds in one pass. Unknown keys,
+unknown fields, disabled tier members, nonascending size bounds and out-of-range
+limits fail configuration loading. Time limits are integer seconds from 1 through
+86400. Attempts range from 1 through 100 and batch sizes from 1 through 1024.
 
-To enable another model, add a command entry with `argv`, `time_limit`, `enabled`,
-`efforts` and `limit_pattern`; add its local values, then include its name in a
-tier's `models` list. Run `worker check` before dispatching. Selection is
-round-robin within a tier and its cursor persists in `state/workers.json`.
-A nonempty `limit_pattern` is tested only when the command itself exited with a
-positive status and the run is `completed` or `failed`, with no hook or engine
-failure. Timeouts, interruptions, signal exits and escaped runs never match.
-It searches the current run's last 1 MiB of stdout and stderr, independent of the
-job log's remaining budget and excluding the truncation marker. Earlier runs'
-output is never searched. Output older than this separate buffer is discarded.
-A match pauses the model for 60 seconds, doubling on each consecutive limit
-report up to 86400 seconds. A run without a match resets the pause count.
-Other models in that tier can take the job. Expired pauses permit selection again.
-`recon status` lists models, tiers and pause timestamps. Configure a bounded, simple pattern for the command's own
-usage or limit diagnostics; the engine does not infer a match verdict from them.
-
-`kind="chat"` selects an engine-owned request loop. `transport="command"` runs a
-private command; `transport="http"` posts the composed request directly. An omitted
-transport selects HTTP. The disabled `chat-low` example uses the
-same command family as the agent entries, with a read-only sandbox, stdin request
-and answer file. It is absent from every tier; enabling it requires a local
-configuration change. Tier lists are unchanged.
+For an additional command, configure `argv`, `time_limit`, `enabled`, `efforts`
+and optional `limit_pattern`. Set its local values and add its name to a tier's
+`models` list. The dispatch helper selects round-robin within a tier and keeps
+its cursor in `state/workers.json`. A nonempty `limit_pattern` is tested only
+when the command exited with a positive status and the run is `completed` or
+`failed`, with no engine failure. Timeouts, interruptions, signal exits and
+escaped runs never match. It searches the current run's last 1 MiB of stdout
+and stderr, independent of the job log's remaining budget. Earlier runs,
+older output and the truncation marker are excluded. A match pauses the model
+for 60 seconds, doubling on each consecutive limit report up to 86400 seconds.
+A run without a match resets the pause count. Other configured members of the
+same tier can take the job. Expired pauses permit selection again.
 
 ## Text requests
 
-The engine sends one request for all open functions in a job. Fixed language
-rules and answer instructions come first, followed by the group's shared context.
-Those two parts remain byte-identical across retries, allowing a provider to
-cache their prefix. Job ids, paths, times and counters never precede the function
-sections. The first request contains each function's placeholder packet. A retry
-contains only each open function's last candidate and bounded compare feedback.
-Each open section gets an equal share of the bytes left after the fixed prefix.
-Feedback is shortened first. If the last candidate cannot fit its share, the
-section omits it with a one-line notice and includes the feedback that fits.
-Exact functions are omitted. `create_job(..., shared_context=TEXT)` supplies the
-shared context. Indexed real packets are available; a production comparison hook
-remains outstanding.
-Only trial jobs include the instruction to return dummy bodies for placeholder
-packets; normal jobs receive the language and answer rules without that sentence.
+A request includes all open functions in a job. Language rules, answer instructions,
+shared declarations and any handoff from a previous tier remain stable across
+retries. `create_job(..., shared_context=TEXT)` supplies shared context. Each
+open section gets an equal share of the remaining bytes. A retry includes the
+original real packet, the best measured candidate and its bounded diagnostics.
+An unverified comparison cannot displace a measured mismatch by reporting
+a high percentage. Without measured evidence the latest submission supplies
+feedback. Placeholder trials omit the placeholder on retries.
 
-Answers contain only sections in this format:
+Feedback is shortened first. If the candidate cannot fit, the section names
+the omission and includes the feedback that fits. A packet that cannot fit
+fails composition before sending. Closed functions leave the request. Only
+placeholder trials ask for dummy bodies.
+
+The following answer submits a body for one function and requests a declaration
+for another.
 
 ````
 ## F1
 ```cpp
-void placeholder() {}
+{ return count; }
+```
+## F2
+```header
+struct Item;
+A pointer parameter needs a declaration of Item in the enclosing namespace.
 ```
 ````
 
-Headings use short labels `F1` through `Fn` assigned in job order. A function
-keeps its label across requests, even after earlier functions become exact; the
-engine maps labels back to function ids. The label list stays in the function
-sections, outside the fixed prefix. Each heading is followed immediately by
-exactly one fenced block (`cpp`, `c++`, `c`, or no language). Text outside sections
-is ignored; its nonblank lines are counted in the run's `outside_lines`.
-Unknown ids are ignored and counted. A missing, unclosed or repeated fence,
-an oversized candidate, or a duplicate requested label invalidates only that
-function. Missing or invalid functions consume an attempt without calling the
-comparison hook; valid functions in the same answer still run. Lines split only
-at LF; carriage returns and other line separators inside a candidate are preserved.
-When any requested section is lost, the manifest keeps the answer's first 8 KiB
-as `answer_head`, ending at a UTF-8 character boundary. Each request replaces this
-diagnostic; a complete answer or an unanswered request clears it. Accepted code
-goes through the same private comparison snapshot, immutable verdict publication and attempt
-rows as an agent submission. Only the hook's exact verdict removes a function.
-The loop finishes when all functions are exact or their attempts are exhausted;
-its job status is respectively `completed` or `failed`.
+Labels `F1` through `Fn` are assigned in job order and remain stable across
+requests. Follow a label immediately with one fenced block. A body uses
+`cpp`, `c++`, `c` or no language. A `header` block holds a nonempty request
+of at most 8 KiB. The run records it under `header_requests` by function id.
+The function leaves automatic retries pending review. A header request
+produces no compilation, edit or exact result.
 
-`[chat]` configures UTF-8 byte bounds: `request_bytes` (4 MiB), `context_bytes`
-(256 KiB), `packet_bytes` (256 KiB per packet), `feedback_bytes` (64 KiB per function),
-and `answer_bytes` (4 MiB). Each is an integer from 1 to 32 MiB. Candidate and
-verdict bounds remain 1 MiB. Feedback truncation ends at a UTF-8 character boundary;
-any remaining composition failure marks the job `failed` with its reason before
-launching the command.
+The parser ignores text outside sections and counts nonblank lines in
+`outside_lines`. It ignores and counts unknown labels. A missing, unclosed or
+repeated fence, oversized candidate or duplicate requested label invalidates
+only that function. A missing or invalid reply consumes an attempt without
+comparison. Valid sections still run. Lines split only at LF. Carriage returns
+and other line separators within a candidate survive. If a requested section
+is lost, the manifest keeps the answer's first 8 KiB as `answer_head`, ending
+at a UTF-8 character boundary. A complete or unanswered request clears it.
+
+`[chat]` configures UTF-8 byte bounds. Defaults are `request_bytes` (4 MiB),
+`context_bytes` (256 KiB), `packet_bytes` (256 KiB per packet), `feedback_bytes`
+(64 KiB per function) and `answer_bytes` (4 MiB). Each is an integer from 1
+through 32 MiB. Candidate and verdict bounds remain 1 MiB. Feedback truncation
+ends at a UTF-8 character boundary.
 
 Chat command arguments support `{model}`, `{effort}`, `{work}`, `{answer}` and
 optional `{request}` with one-pass substitution and no shell. Agent-only `{job}`
@@ -127,14 +147,26 @@ reports any leftover. Later requests use fresh folder names and can proceed even
 if a stale entry still cannot be removed. Timeouts, process-group shutdown,
 output bounds, limit detection and model pauses follow the agent rules below.
 
-A request's pending answers and attempt numbers are persisted before comparison.
-Resume completes any pending publication without comparing accepted candidates
-again, then starts the next request. A limit, timeout, launch failure, nonzero
-exit or interruption without an answer records the run and known tokens, but
-creates no function results and consumes no function attempts. Resume of an
-unanswered request starts with the same attempt numbers. A resumed limited
-request respects the model's pause before sending again. Limits and timeouts are
-resumable, subject to pauses. An escaped process cannot resume.
+### Saved answers
+
+Before sending, the engine saves a receipt id and attempt numbers in the
+authoritative manifest. A complete answer and its reported usage are written
+together by atomic rename under `state/answers/` before parsing. The manifest
+records the answer's SHA-256. Command chat saves the receipt before removing
+its private request directory. Recovery finishes any pending cleanup and
+uses the saved receipt even when the
+process stopped between its rename and the next manifest write. A pending
+answer can finish comparison and usage recording without another request.
+Pause and credential checks apply again before sending.
+
+An interrupted request with no durable answer may already have reached the
+service. The run records `delivery_uncertain`, preserves available counts and
+leaves missing usage and cost unknown. Both capped and provider-managed keys
+stop spending for that UTC day when cost is unknown. A limit, command timeout,
+launch failure or nonzero command exit consumes no source attempt. For pilot and production
+jobs, the tier attempt limit also caps the total number of chat requests,
+including unsuccessful and interrupted requests. Resume finishes a saved
+answer even at the limit. An escaped process cannot resume.
 
 ## Direct text requests
 
@@ -143,77 +175,91 @@ An HTTP entry selects `protocol="chat-completions"` or `protocol="messages"`.
 queries, fragments and other paths in URLs are refused. Only literal loopback
 addresses and `localhost` allow HTTP for local tests. Certificates and hostnames
 are verified, redirects are refused, and environment proxy settings are not used.
-The HTTP sender receives an injectable opener, so protocol tests need no service.
-Requests are serial; there is no background request pool.
+The HTTP sender accepts an injectable opener for offline tests. Requests are
+serial.
 
-Each entry names `key`, `model`, `time_limit`, and local `price_input`, `price_output`
-and `price_cached` amounts per million tokens. Optional `max_output_tokens` bounds
-the answer (`messages` requires it); `temperature` and `effort` are sent only when
-set. The first protocol sends effort in its reasoning field; the second uses an
-output configuration with an effort field. `headers` holds fixed extra headers;
-authentication, routing and framing headers cannot be overridden. The second
-protocol requires its version header in this table. It also accepts `cache=true`
-to mark the fixed system text for caching. The system text contains rules, output
-format and shared context, with function sections in the user message. Both are
-exactly the corresponding parts of the command request, with stable system text
-across retries. The local example has two disabled direct entries; tier lists do
-not change automatically.
+Each entry names `key`, `model`, `time_limit` and local `price_input`, `price_output`
+and `price_cached` amounts per million tokens. Pilot and production tasks require
+`max_output_tokens`, account prices and an explicit allowance for the key. The
+`messages` protocol also requires an output bound for trials. Both protocols
+send `temperature` and `effort` only when set. The first sends effort in the
+reasoning field and the second in an output configuration. `headers` holds
+fixed extra headers. Authentication, routing and framing headers cannot be
+overridden. The second protocol requires its version header and accepts
+`cache=true` for the fixed system text. The system text carries rules, output
+format and shared context. The user message holds the function sections.
 
-Store secrets only in the ignored tree-root `keys.local.toml`, for example:
+For a file-backed credential, put the key under its configured name in the
+ignored tree-root `keys.local.toml`.
 
 ```toml
 [keys]
-your-key-name = "replace-with-secret"
+routine = "replace-with-secret"
 ```
 
-The entry's `key` is the name in this table. If the name is absent, `key_env` names
-the fallback environment variable. Keys in either configuration file are refused.
-Missing-key errors name the key and `keys.local.toml`. Parser errors from the key
-file omit its contents. Credentials stay in memory and authentication headers
-are redacted in request records. All returned text is redacted by credential value
-before any answer, service error, job diagnostic or usage record is written.
-Keys never enter command arguments or request folders.
+If that name is absent, `key_env` names the fallback environment variable.
+Keys in either configuration file are refused. Parser diagnostics omit key
+file contents. The sender redacts configured credentials from returned text
+and authentication headers before recording answers, errors or usage.
 
-Limit responses pause the entry using the same exponential pause as commands.
-`Retry-After` seconds or HTTP dates can extend that pause, bounded by 86400 seconds.
-The second protocol's overload response is also a limit. Other server errors and
-network failures make at most three sends, waiting one then two seconds only
-when time remains within the entry's total `time_limit`. Other client errors and
-redirects are not retried. Records include HTTP status, error class and a bounded,
-redacted service message. An exhausted transport failure consumes one failed
-function attempt per open function, then returns; resume uses the next attempt.
-A length stop records `truncated`, its usage and cost, consumes an unusable attempt,
-and never enters the answer parser. Limit and interrupted requests consume no
-function attempts. Successful answers use the usual parser and compare feedback.
+A limit response pauses the entry using the same exponential pause as commands.
+`Retry-After` seconds or HTTP dates can extend it up to 86400 seconds. An overload
+response from the second protocol also counts as a limit. Server failures allow
+at most three sends with waits of one then two seconds within `time_limit`.
+Protocol checks without a spending policy also allow those retries on network
+failures. Capped and provider-managed requests stop immediately on a lost
+response. Client errors and redirects are never retried. Records include HTTP
+status when known, error class and a bounded, redacted message. In pilot and
+production tasks a transport failure
+produces no candidate. A length stop records `truncated`, usage and cost and
+consumes one unusable attempt without parsing. Disposable protocol trials also
+consume an attempt on an HTTP error response.
 
 HTTP usage adds `input_tokens`, `output_tokens`, `cached_tokens`,
-`cache_write_tokens`, `key_name`, UTC `day`, and `cost` to each usage row. Input
-counts include all input tokens: for the second format this is ordinary input
-plus cache reads and writes. Cost is uncached input at `price_input`, cache reads
-at `price_cached`, and output at `price_output`; cache writes use the input price.
-Missing optional cache counts mean no reported cache use for pricing; the stored
-count remains unknown. Missing input or output counts leave tokens and cost
-unknown. Status includes these per-model totals and today's per-key spending.
+`cache_write_tokens`, `key_name`, UTC `day` and `cost` to each usage row.
+Input counts include cache reads and writes. Cost is uncached input and cache
+writes at `price_input`, cache reads at `price_cached` and output at
+`price_output`. Unreported optional cache counts stay unknown and are omitted
+from the cache pricing adjustment. Missing input or output counts leave tokens
+and cost unknown. Status includes per-model totals and today's per-key spending.
 
-Set `[spending.daily_limits]` entries by key name to money amounts. All entries
-sharing a key, checks and trials share that UTC day's allowance. No configured
-limit means no daily cap for that key; zero permits no request. Before a request,
-the engine replays completed usage and checks the total. A reached limit returns
-`budget` with exit status zero and leaves the job resumable the next day. The
-last request can cross the limit; subsequent requests stop. A request with unknown
-cost stops further spending for a capped key that day. Usage is never discarded
-at midnight; the daily calculation selects the matching date.
+All entries sharing a key, including checks and trials, share its spending
+policy. For a local daily ceiling set a positive amount for the key label in
+`[spending.daily_limits]`. Zero disables requests. A key without a policy is
+blocked for pilots and production. Explicit protocol checks and disposable
+trials continue to allow unlisted keys.
+
+To rely on the provider's allowance, list the label once in the ignored
+`recon.local.toml` and remove that label from `[spending.daily_limits]`.
+
+```toml
+[spending]
+provider_managed = ["routine"]
+```
+
+**Provider-managed keys have no local monetary ceiling.** Charges can continue
+as long as the provider accepts requests. Status marks those keys with
+`provider_managed=true` and keeps recording token counts and estimated costs.
+The request, attempt, time and output bounds still apply.
+
+Before a request the engine replays usage for the UTC day, including paid
+answers pending comparison. For both policies, uncertain delivery or unknown
+cost blocks further requests for that key until the next UTC day. Reaching a
+local limit also returns `budget` and leaves work resumable the next day.
+**A final request can cross the limit.** The daily guard checks spending
+between requests. It cannot reserve an unknown charge in advance. Usage
+survives midnight.
 
 ```
 python3 -m recon model check NAME
 ```
 
-This sends the fixed request `answer with the word ready`, prints whether the
-service was reached, bounded answer text, token counts, cost and elapsed seconds,
-and accounts for the probe under `state/model-checks/` and `state/usage.jsonl`.
-It accepts a disabled chat entry for explicit testing, like `worker trial`.
-A good response has `status="completed"`, `reached=true`, answer `ready`, known
-input/output counts and cost. It checks connectivity and framing, not matching.
+This paid probe sends the fixed request `answer with the word ready`, prints
+reachability, bounded answer text, token counts, cost and elapsed seconds,
+and records the check under `state/model-checks/` and `state/usage.jsonl`.
+It accepts a disabled chat entry for explicit testing. A good response has
+`status="completed"`, `reached=true`, answer `ready`, known input/output counts
+and cost. This tests connectivity and framing only.
 
 ## Protocol trial and token accounting
 
@@ -222,59 +268,57 @@ input/output counts and cost. It checks connectivity and framing, not matching.
 ./recon.sh status --json
 ```
 
-`worker trial` creates placeholder packets by default and uses an engine stand-in comparison:
-the first candidate per function is near, the second exact. It works for either
-adapter kind and prints requests/runs, compare calls, seconds and tokens. An explicit
-`--model NAME` accepts any configured entry with its local values, including a
-disabled entry or one absent from every tier; this exception is only for the
-disposable protocol trial. Omitting `--model` uses normal tier selection and
-limit fallback; omitting `--functions`
-uses the tier batch size. Trials never write `results/`. Disposable job state and
-accounting remain under `state/`, just as for the existing `worker run --trial`.
-Tests use local stand-in commands for correct and malformed answers, timeouts and
-limits; no live model command is needed to test the protocol.
+`worker trial` uses placeholders by default. Its stand-in comparison returns
+near for the first candidate and exact for the second. Even with
+`--real-packets` these results measure only the exchange protocol. Both
+adapters report request or run count, comparisons, elapsed seconds and tokens.
+Explicit `--model NAME` accepts a configured entry with local values even if
+disabled or absent from the tier. Omit `--model` to use normal tier selection
+and limit fallback. Omit `--functions` to use the tier's batch size. Trials
+keep disposable jobs and accounting under `state/` and never write `results/`.
+The adapter tests use offline replies and command stand-ins.
 
-A model's optional `tokens_pattern` is a regular expression of at most 1024 UTF-8
-bytes with exactly one capturing group. It takes the last match in the current-run
-1 MiB output tail, including on failures and interruptions. Answer text is never
-searched: `answer="stdout"` uses only a separate stderr tail; file answers are
-also excluded. The capture must be decimal digits, optionally grouped in thousands with commas,
-spaces or underscores. No match or invalid digits means unknown (`null`), never
-an assumed zero. Model command output determines tokens, never match acceptance.
+A model's optional `tokens_pattern` is a regular expression of at most 1024
+UTF-8 bytes with one capturing group. It takes the last match in the current
+run's 1 MiB output tail, including on failures and interruptions. With
+`answer="stdout"` only stderr is searched. Answer files are also excluded.
+The capture must be decimal digits, optionally grouped in thousands with
+commas, spaces or underscores. A missing or invalid count stays `null`.
+Command output cannot establish a match.
 
-Every agent run or chat request records model entry and resolved model value,
-tier, adapter kind, function ids, exact-function count, seconds, tokens and trial
-flag in append-only `state/usage.jsonl`. A run lists only functions open when it
-started, and its exact-function count counts each of those functions that ended
-exact once. Saved manifests allow idempotent replay; a pending chat comparison
-finishes before its usage row is appended. The file
-has a hard 64 MiB cap: archive disposable state before continuing when reached;
-rows are never silently dropped. `recon status` (also `--json`) includes `usage`
-per model: runs, function appearances, exact functions, known token sum, tokens
-per function and per exact function, and unknown-token runs. Retries count as new
-function appearances. Ratios divide the known token sum by the reported counts;
-unknown-token runs make them partial measurements. All-unknown sums and ratios
-with no denominator are `null`. Trial rows are included and explicitly labelled
-in the underlying log.
+Each run or request records its entry, model id, tier, adapter, open functions,
+exact count, seconds, tokens and trial flag in append-only `state/usage.jsonl`.
+Only the functions open at the start of the run count toward its exact total,
+each at most once. The engine completes pending comparisons before appending
+usage. Replay checks the run id for duplicates. Archive disposable state
+before continuing when the file reaches its 64 MiB limit.
+
+`recon status` summarizes runs, function appearances, exact results, known
+tokens and cost, unknown counts and token ratios by model. Retries add new
+function appearances. A ratio based on partial token data includes only known
+tokens in the numerator. All-unknown sums and ratios without a denominator
+are `null`. These usage totals include trials. Filter by `trial=false` for
+production. Real pilot rows carry both `trial=true` and `pilot=true`.
 
 ## Job folder and comparison
 
-`recon.workers.create_job(config, tier, functions)` creates
-`state/jobs/ID/`. Stages supply plain function identifiers in groups no larger
-than the tier's batch. Packets use an indexed listing when present; absent listings
-and default trials use placeholders. The match-test hook is outstanding. The folder contains:
+Start a measured job with [`worker solve`](loop.md). It creates one
+`state/jobs/ID/` per selected tier for a single original function. The
+manifest binds the job to the task, model and comparison inputs. Measured
+dispatch requires a complete indexed listing. The lower-level `create_job`
+helper also supports protocol tests in batches up to the tier limit.
 
 | Path | Owner and use |
 | --- | --- |
 | `AGENTS.md` | Engine: short reconstruction-worker rules; no engine plan. |
 | `TASK.md` | Engine: language rules, functions, attempt limit and return protocol. |
-| `packet/FUNCTION/packet.md` or `placeholder.md` | Engine: real function packet when available, otherwise a placeholder. |
+| `packet/FUNCTION/packet.md` or `placeholder.md` | Engine packet. Only protocol tests can use placeholders. |
 | `try.sh` | Engine: standalone script that submits a complete candidate, waits, prints the result. |
 | `work/` | Worker: drafts, with the candidate byte bound and the same link, entry and total-folder rules. |
 | `work/tmp/` | Engine-created command `TMPDIR`; exempt from entry-kind and per-file bounds; limited by `run.tmp_entries`, `run.tmp_depth` and total job bytes. |
 | `try/FUNCTION/N/candidate.cpp` | Worker: one candidate per numbered attempt, starting at 1. |
-| `try/FUNCTION/N/result.txt` | Engine: compare-hook verdict and differing lines. |
-| `answer.md` | Worker: best attempt and the percentage returned by comparison; never judged. |
+| `try/FUNCTION/N/result.txt` | Engine verdict, percentage and diagnostics. |
+| `answer.md` | Agent report of best attempt and measured percentage, or an explicit header request. |
 | `log.txt` | Engine: command stdout and stderr. |
 | `job.json` | Engine: read-only protocol copy for the worker; never an engine input. |
 
@@ -285,10 +329,12 @@ writes the manifest first, then rewrites `job.json` from it. Resume never reads
 that copy back. A failed copy write adds a one-line `job_copy_note` to the run
 record; it cannot replace another error or prevent a later run. An empty
 directory at `job.json` is tolerated as an unwritable output copy. A folder
-without its manifest is refused; create a new job.
-There is no migration from an older writable manifest.
+without its manifest is refused. Recover the matching state before continuing
+a measured job. There is no migration from an older writable manifest.
 
-Write a draft inside `work/`, then submit it with this single protocol:
+For an agent job, write one braced body inside `work/`. For a declaration
+change, start `answer.md` with `HEADER REQUEST` followed by the requested
+declaration and reason. No worker edits a shared header. Submit a body with
 
 ```
 ./try.sh FUNCTION work/candidate.cpp
@@ -330,20 +376,30 @@ at the job root (eight lowercase letters, digits or underscores). It then recove
 saved results without comparing again. Candidate reads and publication hold directory descriptors and refuse
 links in parent directories, including directories changed during comparison.
 
-The engine polls candidate files and invokes the injected callable
-`compare(function, candidate_path) -> verdict_text`. The candidate path is a
-copy under `state/compare/` in a random directory with mode 0700, outside the
-worker's writable job and temporary directory. Each run removes its private
-folder afterwards, and startup removes leftovers without locking.
-One worker run at a time per root is supported.
-Verdicts must
-be text of at most 1 MiB encoded as UTF-8.
-The engine rereads both the snapshot and submitted candidate after the hook and
-refuses changes before saving or publishing the verdict. Saved results are compared as bytes,
-so invalid UTF-8 in a worker-modified `result.txt` gives a protocol refusal.
-It writes the hook's text to `result.txt`. Without a hook, the result says that
-the compare hook is not built yet; no exact claim is made. A command's successful exit means only that its
-process completed. Worker prose never changes a ledger or any kit verdict.
+The engine copies each submitted body to a private mode-0700 directory
+under `state/compare/`. It rereads both files after comparison and refuses
+changes to either one. It removes the directory after use and cleans leftovers
+on startup. Run only one coordinator per root.
+
+For a measured task the engine compiles the replacement in the mapped unit
+and saves the independent judge's evidence in `state/comparisons/`. It
+records the candidate, context and report hashes in the external manifest
+and publishes a UTF-8 verdict of at most 1 MiB to `result.txt`. Saved results
+are checked byte for byte. Neither a successful command exit nor `answer.md`
+can establish a match. The [loop guide](loop.md) describes ranking, escalation,
+regression checks and publication.
+
+For the two [Linux ia32 stream units](stream-units.md), a library mapping
+at file record `33:34` requests independent startup evidence. The source
+and library must use the selected options. The engine checks the kit path,
+file record and object digest, then verifies the linked data and destructor
+list with the unit judge. The runtime identity is part of the comparison
+and the retained facts, so removing the mapping loses a verified fact.
+With no mapping the startup references receive the ordinary unaided check.
+
+An ordinary job with no measured task is refused. An injected text callback
+such as `compare(function, candidate_path) -> verdict_text` exercises only
+the disposable trial protocol. A trial with no comparator reports `unverified`.
 
 The job must be a direct child of `state/jobs`. Links, hard links, unexpected
 paths, changed packets, forged results and changed evaluated candidates fail
@@ -391,18 +447,24 @@ job folder are unaffected by this log bound.
 ## Running and resuming
 
 ```
-python3 -m recon worker check
+python3 -m recon worker check NAME
+python3 -m recon worker solve state/task.json --pilot
 python3 -m recon worker run --tier TIER --model NAME --job state/jobs/ID
 python3 -m recon worker run --trial --tier TIER --model NAME --job state/jobs/ID
 python3 -m recon status
 ```
 
-`worker run` operates on an engine-created job. Before any queue or manifest
-write it validates tier and model against configuration, the manifest's tier,
-attempt limit and batch, local command values, executable and pause state.
-Invalid selections leave the job usable. It takes the run lock and a queue lease,
-starts a fresh process group, applies the model's time limit and records exit status, seconds, status, log truncation and the matched limit message
-in the external manifest and its `job.json` copy.
+Prefer repeating the original `worker solve` command to resume a measured
+task. `worker run` with the assigned model, tier and job folder also reenters
+the saved task. It cannot change a production job to a pilot. The external
+manifest controls the mode. Use the `--trial` form for protocol jobs only.
+
+The coordinator takes the run lock. It checks the assignment, tier limits,
+model configuration and pause state before launching a worker. Saved answers
+can finish local comparison before another launch. Each worker runs under a
+queue lease. A command starts in a fresh process group with the configured
+time limit. The engine records exit status, seconds, run status, log truncation
+and any matched limit message in the manifest and its `job.json` copy.
 An exit caused by a signal also records its name, for example `signal: "SIGXFSZ"`,
 alongside the negative exit status.
 Timeouts and interruption end the process group, including children, then perform
@@ -414,8 +476,10 @@ its resumable status).
 After a natural exit with no group members remaining, final submissions can
 still settle over two polls.
 Interrupted jobs keep their folder and return their lease without consuming a failure
-allowance. Rerun the same command to resume. The engine's `dispatch` interface
-selects a model and hands a limited run to another available tier member.
+allowance. A measured task recovers submitted bodies before considering
+another tier. It does not launch the same agent session a second time.
+The separate `dispatch` helper selects a model and hands a limited protocol
+run to another available tier member.
 Shutdown sends TERM and KILL with bounded leader waits; wait timeouts do not
 escape cleanup. After KILL, it waits up to one second for group membership to
 disappear. A group still present records a cleanup failure and reason. Only
@@ -424,35 +488,36 @@ for at most 0.25 seconds, independently of any final
 comparison, then closes the pipe even if a descendant still holds
 it open. Failure to reach EOF records `escaped`, even after an exit of zero,
 and prints the reason. An escaped job can never be continued or dispatched
-again; create a new job. A log-write error records `failed` and its reason,
-without classifying the broken log drain as an escape.
+again. Inspect its process and state before further work. A log-write error
+records `failed` and its reason without classifying the broken log drain as
+an escape.
 The command's configured sandbox must deny writes outside its job folder;
 external manifests do not provide an operating-system sandbox.
 
-For a trial, call `create_job(config, tier, functions, trial=True)` or
-`dispatch(config, tier, functions, compare, trial=True)`. The CLI's `--trial`
-can also mark an existing job before its first run. Trial mode persists in
-the external manifest; resuming or dispatching without the flag keeps it a trial.
-A job that already has run records cannot be converted; create a new job.
-Trial jobs keep the same leases, comparisons, retries, pauses and time limits,
-but write nothing under `results/`, including queue definitions and attempt
-receipts. Existing files there are left alone. Their SQLite job payloads and
-attempt results contain `trial: true`; their CSV attempt rows have `trial=true`.
-These records are disposable with `state/` and cannot rebuild a trial after
-state deletion. Normal jobs continue to publish reviewable receipts.
+`worker trial` uses a synthetic comparison even with `--real-packets`.
+Programmatic protocol tests can use `create_job(..., trial=True)` or
+`dispatch(..., trial=True)`. A taskless job can be marked `--trial` before
+its first run. The mode persists in the external manifest.
+
+`worker solve TASK --pilot` uses real compilation and comparison. Both
+pilots and protocol trials use disposable queue state and write nothing
+under `results/`, including queue definitions and attempt receipts. Their
+SQLite job payloads and attempt results contain `trial: true`. Their CSV
+attempt rows have `trial=true`.
+Use `pilot: true` in `state/usage.jsonl` to distinguish measured pilot runs
+from protocol trials. Deleting `state/` loses the job, its limits and its
+usage history. Production jobs publish reviewable receipts.
 
 `state/attempts.csv` is written from the first run. Its columns are `time`,
 `function`, `tier`, `model`, `attempts`, `verdict`, `seconds`, `trial`, `job_attempt`.
 `job_attempt` identifies a comparison as `JOB/FUNCTION/N`; process rows leave it empty. The `trial`
 column is `true` or `false`. Existing logs without the trial or identity columns are atomically upgraded,
-with earlier rows marked `false`; engine manifests without a trial flag remain
-normal jobs, but a job-folder copy alone is never sufficient to resume.
+with earlier rows marked `false`. Always use the external manifest for resume.
 Each comparison produces a row, preserving its multiline verdict as a quoted CSV field. Its
 seconds value is elapsed time since that run started; process-only rows carry
 the full run duration. A run that produces no comparison for a function records zero attempts and its process
-status, including interruption. The cost-based selector will build on this log;
-it is not implemented yet. State is disposable, so deleting it also deletes
-pauses, selection cursors, the runtime attempt log and job folders. Queue
+status, including interruption. The comparison loop follows configured tiers.
+It does not select a worker from historical cost estimates. Queue
 definitions and process receipts under `results/` use the engine's existing
 reviewable receipt protocol.
 
@@ -461,9 +526,9 @@ reviewable receipt protocol.
 
 Every job has its own protected short `AGENTS.md`, containing only the
 reconstruction-worker rules, and `TASK.md` begins with "Read nothing outside
-this folder." Trial tasks explicitly say the packet is a placeholder on purpose
-and request a small dummy body. General tree rules still require reading the
-plan for people and engine work, under a heading excluding reconstruction workers.
+this folder." Only tasks with placeholder packets request a small dummy body.
+General tree rules still require reading the plan for people and engine work,
+under a heading excluding reconstruction workers.
 
 All four committed command entries (`agent-low`, `agent-medium`, `agent-high`,
 `agent-xhigh`) pass `-c 'project_root_markers=["TASK.md"]'` and `-C {job}`.
@@ -476,10 +541,11 @@ starting in a child directory alone does not establish that boundary.
 
 ## Real function packets
 
-When an indexed listing exists, normal jobs write a protected
-`packet/FUNCTION/packet.md`; absent listings keep `placeholder.md`. Both adapters
-read the same packet. Function ids are in the generated difficulty and work-item
-tables; a unique plain symbol name can also be used. Duplicate names require an id.
+Measured jobs write a protected `packet/FUNCTION/packet.md`.
+Both adapters use the same packet. The coordinator adds any task-supplied
+declarations and pseudocode. Packet ids are in the generated difficulty
+and work-item tables. The packet lookup helper also accepts unique plain
+symbol names. Measured tasks require an original table and symbol index.
 The request adapter selects the filename from the protected manifest, and the
 command adapter receives the same folder. Packets are deterministic UTF-8 text.
 
@@ -514,6 +580,8 @@ shortened sections and the next-tier mark. Optional reference, constants and
 callee sections are shortened before the listing. Nothing silently truncates a
 packet. A bound too small even for the shortening notice is refused. Request
 batch bounds still apply independently and may require smaller batches.
+`worker solve` refuses shortened packets before sending. Raise the packet
+bound only after checking the input and request sizes.
 
 `worker trial` continues to use placeholders and its stand-in comparison. Add
 `--real-packets` to select actual indexed functions in the requested size tier:

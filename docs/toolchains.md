@@ -12,6 +12,13 @@ Configure `[container] engine = "podman"` or `"docker"` in `recon.local.toml`.
 An executable path is also accepted. The host must already have its engine and
 support Linux i386 execution. The kit installs no host software.
 
+Run setup and proofs on the host that executes the compilers. A coordinator
+can reuse an [existing Linux build host](remote.md) for ia32 GCC disassembly,
+unit builds, calibration and worker comparisons. Configure `[build_host]`
+only in the coordinator's ignored `recon.local.toml`. Both checkouts need
+identical kit locks and expectations. The independent judge runs on the
+coordinator with the pinned original and returned object.
+
 ```
 ./recon.sh setup --only toolchains --name gcc336-i386 --resolve
 ./recon.sh setup --only toolchains --name gcc424-i386 --resolve
@@ -34,9 +41,10 @@ A completed lock requires no index, and its stored URLs are authoritative:
 resolution preserves completed entries and downloads do not rewrite addresses.
 The supplied locks and index configuration use HTTPS.
 
-Only setup downloads; compiler runs have `--network=none` and `--pull=never`.
-A run mounts the checkout read-only at `/checkout`, and one work folder
-read-write at `/work`, using `/work` as its working directory and the caller's
+Only setup downloads packages. Compiler containers have `--network=none` and
+`--pull=never`. A local `toolchain run` mounts the checkout read-only at
+`/checkout` and one work folder read-write at `/work`, using `/work` as its
+working directory and the caller's
 UID/GID. Podman additionally uses `--userns=keep-id`. The `--work FOLDER` option
 comes before the kit name; relative paths resolve in the checkout. Without it,
 the command uses a fresh folder under `cache/work/`, removed on normal return.
@@ -633,9 +641,43 @@ C image reports no C++ runtime detected.
 A normal completed proof prints `<name>: identity PASS; compiler-owned code PASS`
 and returns 0 (or prints NOT APPLICABLE with passing system checks for a kit
 with that declaration); measured differences produce a FAIL report and exit 1. Missing
-inputs or invalid setup return 2. No placeholder proof is supplied: reports must
-come from real measurements. Passing these two proofs does not satisfy proofs
-3 and 4 (known-source calibration and DICE code probes) in `PLAN.md`.
+inputs or invalid setup return 2. Reports must come from real measurements.
+
+## Compiler settings for game code
+
+An installation proof, a successful link and a passing `matchcheck` fixture
+leave the production settings open. The [calibration command](calibration.md)
+measures a profile scoped to one original, kit and language. It uses the
+dependency-aware build cache and the [independent function judge](match.md).
+The `--limit` argument bounds new option combinations on each invocation.
+Reusing the same pinned inputs resumes the experiment.
+
+The [TinyXML study](tinyxml.md) includes input preparation and its eligibility
+inventory. Once those inputs are in place, run
+
+```
+python3 -m recon flagsearch targets/bf2-linux-ia32/tinyxml.json --limit 2
+```
+
+The study tests a source candidate with a known signature difference. Its
+partial coverage and uncertain source identity preclude whole-library
+validation. It contains no DICE probes. Combined profiles require both settings
+gates in [the plan](../PLAN.md#5-identifying-a-toolchain-and-proving-it-is-the-right-one).
+At least 95% of the eligible functions of the whole calibration component
+must match with every other difference explained. All twelve declared DICE
+probes must independently match one option set.
+
+[Game profiles](dice.md) use those same twelve required checks plus a
+separate held-out evaluation on the winning discovery setting. The library
+score remains supplementary for that scope. Profile selection repeats the
+required measurements against current inputs. Evidence stays under
+`state/calibration/`.
+
+This path supports Linux ia32 non-PIC executables. Compiler-owned library
+comparisons may mask known relocation fields when finding runtime pieces.
+Calibration instead checks relocation targets. PIC relocations remain
+unsupported. The Windows COFF reader used by the runtime proof cannot judge
+a reconstructed game function against its linked PE image.
 
 ## Checks
 
