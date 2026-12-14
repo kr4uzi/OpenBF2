@@ -5,8 +5,8 @@ import json
 from pathlib import Path
 
 from match import ELF, all as whole
-from . import (assessment, auto, auto_completion, auto_headers, auto_owners as owners, auto_serialization, build,
-               calibration, comparison, headers, journal, ownership_profile)
+from . import (assessment, auto, auto_completion, auto_coverage, auto_headers, auto_owners as owners,
+               auto_serialization, build, calibration, comparison, headers, journal, ownership_profile)
 from .auto_owners import PROGRAM, MAPPING, RUNTIME, require, hashes
 from .config import ReconError
 from .util import atomic_bytes, atomic_json, digest, dumps, file_hash
@@ -126,13 +126,15 @@ def _records(config, image, desc, rows, accepted, profile, files, trials):
         require(slots, 'missing mapped bodies '+key)
         items = {s: dict(address=by_id[s].value, size=by_id[s].size) for s in slots}
         row = rows[key]
-        _, report, results, complete = owners.compare(image, rows, key, items)
+        judge, report, results, complete = owners.compare(image, rows, key, items)
         require(complete, 'incomplete production comparison '+key)
+        moves = []
         if key in accepted:
             expected = {accepted[key].path, *trials[key]['headers'], *trials[key]['reused']}
+            lost, moves = owners.check_history(config, image, accepted[key], profile, judge, results, complete)
             require(row['sha256'] == trials[key]['trials'][-1]['object_sha256']
                     and owners.project(row['dependencies']) == expected
-                    and all(not assessment.regressions(accepted[key].rows[s], r) for s, r in results.items()),
+                    and not lost and moves == trials[key]['trials'][-1].get('relocated_literals', []),
                     'independent owner replay differs '+key)
         sid = min(results)
         after = dict(results[sid], dependencies=row['dependencies'], object_sha256=row['sha256'],
@@ -146,6 +148,8 @@ def _records(config, image, desc, rows, accepted, profile, files, trials):
                        assessment=file_hash(assessment.__file__), comparison=file_hash(comparison.__file__),
                        options=profile['spec'], toolchain=profile['identity'], experiment=profile['experiment'],
                        compiler_sha256=profile['compiler_sha256'], after=headers._summary(after))
+        if moves:
+            receipt['relocated_literals'] = moves
         if 'runtime' in report:
             receipt.update(runtime=dict(unit=RUNTIME, object_sha256=rows[RUNTIME]['sha256']),
                            runtime_proof=after['runtime'])
@@ -186,7 +190,7 @@ def _select(config, candidates, scope, baseline, desc, units, unit, limit, pendi
         return [(candidates[unit], None)], {}
     waiting = {}
     ready = []
-    policy = [file_hash(m.__file__) for m in (owners, auto_headers, auto_completion, comparison)]
+    policy = [file_hash(m.__file__) for m in (owners, auto_headers, auto_completion, auto_coverage, comparison)]
     for key, candidate in candidates.items():
         if key in desc['units']:
             continue

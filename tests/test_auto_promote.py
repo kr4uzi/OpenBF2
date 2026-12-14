@@ -90,6 +90,31 @@ class Promotion(BootstrapFixture):
         self.assertIn('incomplete production', result['reason'])
         self.assertFalse((self.root/'src').exists())
 
+    def test_literal_replay_refuses_changed_frozen_object_or_facts(self):
+        owner, = owners.candidates(self.config)
+        result = {sid: dict(row) for sid, row in owner.rows.items()}
+        sid, = result
+        old = owner.rows[sid]
+        owner.rows[sid] = dict(old, facts=old['facts']+['checks rodata {"name": ".rodata.str1.1+0x1", "size": 2}'])
+        image = owners.ELF.read(self.root/'image')
+        args = self.config, image, owner, self.profile, None, result
+        with patch.object(owners, 'compile_tree', side_effect=AssertionError):
+            lost, moves = owners.check_history(*args, False)
+        self.assertTrue(lost)
+        self.assertFalse(moves)
+        with self.assertRaisesRegex(ReconError, 'queue facts'):
+            owners.check_history(*args, True)
+        owner.rows[sid]['object_sha256'] = 'changed'
+        with self.assertRaisesRegex(ReconError, 'queue object'):
+            owners.check_history(*args, True)
+
+    def test_moved_literal_evidence_must_reproduce_during_replay(self):
+        with patch.object(owners, 'check_history', side_effect=[([], [dict(before=7, after=0)]), ([], [])]):
+            report = self.check()
+        self.assertEqual(report['status'], 'blocked')
+        self.assertIn('independent owner replay differs', report['reason'])
+        self.assertFalse((self.root/'src').exists())
+
     def test_unverified_owner_stays_private_and_does_not_starve_next_pass(self):
         self.obj = fixture(different=True)[2]
         report = self.check()

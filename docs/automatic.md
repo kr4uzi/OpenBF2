@@ -210,12 +210,16 @@ the number of completion proposals per file, in addition to the first
 source comparison. Both bounds default to one. A preview runs the real
 compiler and joint comparison without installing sources.
 
-A candidate needs a frozen checkpoint, an exact body, a registered
-discovery path and validated compiler settings. Experimental overrides
-and independent validation files stay outside this selection. The
-coordinator checks that all rows refer to one object and the same
-resolved dependencies. It recreates the body markers and builds a private
-tree from the production sources and the compared include closure.
+A candidate needs a frozen checkpoint, an exact body, validated compiler
+settings and a registered path. The path can come from the discovery
+study or a separately enrolled file. For the latter, the coordinator
+regenerates the plan from the pinned inputs and checks it against the
+saved plan and baseline. Enrolled files cannot supply compiler validation
+evidence. Experimental overrides and independent validation files stay
+outside this selection. The coordinator checks that all rows refer to
+one object and the same resolved dependencies. It recreates the body
+markers and builds a private tree from the production sources and the
+compared include closure.
 Compatible declarations can be reused. Small sets of missing constants
 can be added. Conflicts block the file. Some inputs allow a narrower
 declaration set, such as the input record without the device interfaces.
@@ -226,22 +230,22 @@ specific original symbols and source forms. Other findings remain open.
 A differing weak copy can explain an unplaced reference without proving
 its placement. These diagnostics never change a match verdict.
 
-For `MapInfo` and `DemoAvailableInfo`, the loop can propose the reader and
-writer together. It checks the original image, file and symbol identities,
-function sizes, local helpers and both input bodies. Both functions must
-still differ. The proposal uses a common C++98 bit stream declaration and
-the existing release assertion macro. Map strings use 16-bit lengths and
-bulk reads. Demo announcements use 8-bit lengths and individual characters.
-The two formats share the final stream check and buffer trimming.
+For `MapInfo`, `ClientInfo` and `DemoAvailableInfo`, the loop can propose
+the reader and writer together. It checks the original image, file and
+symbol identities, function sizes, local helpers and both input bodies.
+Both functions must still differ. The proposal uses a common C++98 bit stream declaration and
+the existing release assertion macro. Map and client strings use 16-bit
+lengths and bulk reads. Demo announcements use 8-bit lengths and individual
+characters. All three share the final stream check and buffer trimming.
 Other files that depend only on their own header and the same bit stream
 include tree can try the installed declaration without a body rewrite.
 Both the queued layout and the installed subset must match the expected
 inputs. The compiler checks the reduced dependency list on the fresh build.
 
 Run `python3 tests/serialization_debug_sites.py --installer <installer>`
-with the pinned editor installer to check the six assertion expressions
+with the pinned editor installer to check the eight assertion expressions
 and their source lines independently. The check distinguishes assertions
-from the two buffer size messages. It supplies evidence about the editor
+from four size messages. It supplies evidence about the editor
 build only. The Linux comparison still decides whether the proposal matches.
 
 Installation requires a complete unit verdict, exact mapped bodies,
@@ -251,6 +255,15 @@ production object unchanged. Joint comparisons before and after must
 retain the exact functions and complete units and confirm each new
 body. A complete object verifies emitted code and data. Unused header
 members and declarations can still require separate type evidence.
+
+Reordering methods can move a mergeable string within the input object.
+If this is the only apparent loss in a complete unit, the coordinator
+rebuilds the frozen queue object and verifies its hash and prior facts.
+Both comparisons must establish the same string bytes, linked span,
+alignment and references from the same original instructions. The receipt
+records both object offsets and the checked references. Replaying the
+installation must reproduce this evidence. An unplaced string in a
+discarded weak copy cannot qualify.
 
 Each trial lists newly matched symbols and their byte sizes in
 `new_matches`, relative to its frozen queue. These figures can overlap

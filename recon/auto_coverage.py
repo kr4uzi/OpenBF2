@@ -1,7 +1,7 @@
-"""Explain unplaced byte strings referenced by one differing foreign weak copy.
+"""Inspect mergeable strings during automatic owner comparisons.
 
-These observations identify the object-side references and the linked keeper.
-They establish no linked string address, unit placement, match or regression fact.
+Foreign copy diagnostics supply no placement evidence. An object offset can
+be translated only between two independently placed, verified strings.
 """
 from hashlib import sha256
 
@@ -105,4 +105,72 @@ def foreign_literals(judge, report):
                 and span['section'] is None and span['start'] is None and span['basis'] is None
                 and (entry := _explain(judge, report, span))]
     except (AttributeError, KeyError, IndexError, TypeError, ValueError):
+        return []
+
+
+def _placed_string(judge, span):
+    """Identify a complete string and every use by linked function and relative offset."""
+    obj = judge.o
+    index, offset, size = span['input_section'], span['offset'], span['size']
+    name = span['input_name']
+    if (name != '.rodata.str1.1' or obj.section(index).name != name
+            or span['basis'] != 'reference' or span['sharing'] != 'mergeable'
+            or span['state'] != 'exact' or span['shared_symbols']):
+        return
+    label = name+f'+0x{offset:x}'
+    rows = [r for r in judge.rows if r['check'] == 'rodata' and r['name'] == label]
+    if len(rows) != 1 or rows[0]['state'] != 'exact' or rows[0]['size'] != size:
+        return
+    uses = _references(obj, index, offset, offset+size)
+    if not uses:
+        return
+    data = obj.bytes(index, offset, size)
+    address, section = span['start'], span['section']
+    if judge.p.bytes(section, address-judge.p.section(section).address, size) != data:
+        return
+    references = []
+    for source, place in uses:
+        fn = _single(s for s in obj.symbols if s.section == source and s.kind == 2
+                     and s.value <= place <= s.value+s.size-4)
+        original = judge.pairs[fn.index]
+        delta = place-fn.value
+        if (fn.index in judge.foreign or original.kind != 2 or delta+4 > original.size
+                or fn.binding != original.binding):
+            return
+        pos = original.value-judge.p.section(original.section).address+delta
+        if int.from_bytes(judge.p.bytes(original.section, pos, 4), 'little') != address:
+            return
+        references.append((_key(original), delta))
+    return (section, address, size, span['alignment'], data, tuple(sorted(references)))
+
+
+def relocated_literals(before, after):
+    """Prove object-local offset changes independently of equal bytes elsewhere.
+
+    Both judges must already have verified the same linked span and references.
+    Never infer a location for a foreign copy or a partially checked string.
+    """
+    if before.p is not after.p or before.record != after.record:
+        return []
+    try:
+        def indexed(judge):
+            result = {}
+            for span in judge.section_contributions:
+                key = _placed_string(judge, span)
+                if key:
+                    if key in result or span['offset'] in result.values():
+                        raise ValueError('ambiguous literal')
+                    result[key] = span['offset']
+            return result
+        old, new = indexed(before), indexed(after)
+        moves = []
+        for key, offset in old.items():
+            if key not in new or offset == new[key]:
+                continue
+            section, address, size, alignment, data, references = key
+            moves.append(dict(section=section, address=address, size=size, alignment=alignment,
+                              before=offset, after=new[key], sha256=sha256(data).hexdigest(),
+                              references=[dict(symbol=s, offset=d) for s, d in references]))
+        return sorted(moves, key=lambda m: m['before'])
+    except (AttributeError, IndexError, KeyError, TypeError, ValueError):
         return []

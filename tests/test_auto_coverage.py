@@ -62,3 +62,67 @@ class AutoCoverage(unittest.TestCase):
         for key in ('program_sha256', 'object_sha256', 'contributions', 'checks', 'header_copies', 'unit'):
             with self.subTest(key=key):
                 self.assertEqual(foreign_literals(judge, dict(report, **{key: None})), [])
+
+
+def literal_pair(*, changed=False, missing=False, different_owner=False):
+    """One linked function loads the same two-byte string twice."""
+    p = Writer(2)
+    code = b'\xb8'+u32(0x3000)+b'\xb9'+u32(0x3000)+b'\xc3'
+    p.section('.text', code, flags=6, address=0x1000)
+    p.section('.rodata', b'a\0a\0', flags=2, address=0x3000)
+    p.symbol('file.cpp', kind=4, binding=0, section=0xfff1)
+    p.symbol('use', 0x1000, len(code), binding=0)
+    program = ELF(p.build())
+
+    def unit(prefix, new):
+        o = Writer(1)
+        o.symbol('file.cpp', kind=4, binding=0, section=0xfff1)
+        offset = len(prefix)
+        text = o.section('.text', b'\xb8'+u32(offset)+b'\xb9'+u32(offset)+b'\xc3', flags=6)
+        o.symbol('use', 0, len(code), binding=0)
+        section = o.section('.rodata.str1.1', prefix+(b'b\0' if changed and new else b'a\0'), flags=50, entry=1)
+        anchor = o.symbol('', kind=3, binding=0, section=section)
+        places = [1] if new and missing else [1, 6]
+        o.relocation(text, [(place, anchor, 1) for place in places])
+        image = ELF(p.build()) if new and different_owner else program
+        return run_unit(image, ELF(o.build()), 1)
+
+    return unit(b'prefix\0', False), unit(b'', True)
+
+
+class LiteralMoves(unittest.TestCase):
+    def test_only_object_offset_changes(self):
+        from recon import auto_coverage, auto_owners, assessment
+        (old, baseline, _), (new, result, code) = literal_pair()
+        self.assertEqual(code, 0)
+        before = dict(facts=assessment._facts(old, baseline, {}))
+        after = dict(facts=assessment._facts(new, result, {}))
+        original = deepcopy((before, after))
+        moves = auto_coverage.relocated_literals(old, new)
+        move, = moves
+        self.assertEqual((move['before'], move['after'], move['address'], move['size']), (7, 0, 0x3000, 2))
+        self.assertEqual([ref['offset'] for ref in move['references']], [1, 6])
+        self.assertTrue(auto_owners._lost({'sym': before}, {'sym': after}))
+        self.assertEqual(auto_owners._lost({'sym': before}, {'sym': after}, moves), [])
+        self.assertEqual((before, after), original)
+        before['facts'].append('another verified fact')
+        self.assertEqual(auto_owners._lost({'sym': before}, {'sym': after}, moves), ['another verified fact'])
+
+    def test_changed_contents_references_and_program_do_not_transfer(self):
+        from recon.auto_coverage import relocated_literals
+        for fault in ('changed', 'missing', 'different_owner'):
+            (old, _, _), (new, _, _) = literal_pair(**{fault: True})
+            with self.subTest(fault=fault):
+                self.assertEqual(relocated_literals(old, new), [])
+
+    def test_same_bytes_elsewhere_and_ambiguous_spans_do_not_transfer(self):
+        from recon.auto_coverage import relocated_literals
+        for edit in ('start', 'duplicate', 'basis', 'state'):
+            (old, _, _), (new, _, _) = literal_pair()
+            span, = [s for s in new.section_contributions if s['sharing'] == 'mergeable']
+            if edit == 'duplicate':
+                new.section_contributions.append(span.copy())
+            else:
+                span[edit] = {'start': 0x3002, 'basis': 'other', 'state': 'unverified'}[edit]
+            with self.subTest(edit=edit):
+                self.assertEqual(relocated_literals(old, new), [])

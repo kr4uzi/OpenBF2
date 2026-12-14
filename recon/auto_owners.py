@@ -2,6 +2,7 @@
 from dataclasses import dataclass
 from hashlib import sha256
 from itertools import islice
+import json
 from pathlib import Path
 import re
 from types import SimpleNamespace
@@ -213,6 +214,47 @@ def compare(image, rows, key, items):
     return judge, report, results, complete
 
 
+def _lost(before, results, moves=()):
+    """Compare the same facts, translating only independently proved object labels."""
+    def label(offset, size):
+        return 'checks rodata '+json.dumps(dict(name=f'.rodata.str1.1+0x{offset:x}', size=size), sort_keys=True)
+
+    names = {label(m['before'], m['size']): label(m['after'], m['size']) for m in moves}
+    lost = set()
+    for sid, result in results.items():
+        prior = before[sid]
+        if names:
+            prior = dict(prior, facts=[names.get(f, f) for f in prior['facts']])
+        lost.update(assessment.regressions(prior, result))
+    return sorted(lost)
+
+
+def check_history(config, image, owner, profile, judge, results, complete):
+    """Rebuild the frozen input if only mergeable string offsets appear to have moved."""
+    from . import auto_coverage
+    lost = _lost(owner.rows, results)
+    if not complete or not lost or not all(f.startswith('checks rodata ') for f in lost):
+        return lost, []
+    tree = auto_plan.folder(owner.view)/'current'
+    files = {p: build.tree_path(tree, p).read_bytes() for p in project(owner.dependencies)}
+    require(hashes(files).items() <= owner.state['files'].items(), 'changed literal replay input')
+    desc = owner.plan['description']
+    keys = {owner.key}
+    if RUNTIME in desc['units']:
+        keys.add(RUNTIME)
+    with calibration.workspace(config) as tmp:
+        rows = compile_tree(config, Path(tmp), files, desc, profile, keys)
+        row = rows[owner.key]
+        require(row['dependencies'] == owner.dependencies and
+                all(row['sha256'] == r['object_sha256'] for r in owner.rows.values()),
+                'literal replay did not reproduce the queue object')
+        prior, _, baseline, _ = compare(image, rows, owner.key, owner.items)
+        require(all(r['facts'] == owner.rows[s]['facts'] for s, r in baseline.items()),
+                'literal replay did not reproduce the queue facts')
+        moves = auto_coverage.relocated_literals(prior, judge)
+    return _lost(owner.rows, results, moves), moves
+
+
 def trial(config, image, owner, files, desc, profile, expected):
     from . import auto_coverage
     with calibration.workspace(config) as tmp:
@@ -220,10 +262,12 @@ def trial(config, image, owner, files, desc, profile, expected):
         row = rows[owner.key]
         require(project(row['dependencies']) == expected, 'different project dependency set')
         judge, report, results, complete = compare(image, rows, owner.key, owner.items)
-        lost = sorted({f for s, r in results.items() for f in assessment.regressions(owner.rows[s], r)})
+        lost, moves = check_history(config, image, owner, profile, judge, results, complete)
         detail = dict(state=report['state'], counts=report['counts'], object_sha256=row['sha256'],
                       exact=sum(r['state'] == 'exact' for r in results.values()), regressions=lost[:5],
                       tasks=auto_completion.tasks(report))
+        if moves:
+            detail['relocated_literals'] = moves
         # Keep individual gains visible even if an unrelated contribution blocks installation.
         detail['new_matches'] = {s: owner.items[s]['size'] for s, r in results.items()
                                  if r['state'] == 'exact' and owner.rows[s]['state'] != 'exact'}
