@@ -62,6 +62,18 @@ class Schedule(unittest.TestCase):
         atomic_json(root/'run.json', saved)
         return schedule.Queue(view, plan, saved, self.policy)
 
+    def test_equal_cost_considers_consumers_across_queues(self):
+        a = self.queue([('3:1', {'src/V.h': b'v'}, [('3:11', 80)]),
+                        ('3:2', {'src/W.h': b'w'}, [('3:12', 10)])])
+        b = self.queue([('3:3', {'src/V.h': b'v'}, [('3:13', 20)])], pool=True)
+        a.plan['remainder'][0]['prototype'] = 'V::f()'
+        schedule.rank_types([a, b])
+        self.assertEqual(a.ready[0]['symbol'], '3:11')
+        self.assertEqual(a.ready[0]['type_consumers'], 1)
+        b.rows['3:13']['dependencies']['/checkout/src/V.h']['sha256'] = 'b'*64
+        schedule.rank_types([a, b])
+        self.assertEqual(a.ready[0]['symbol'], '3:12')
+
     def test_cross_queue_cost_and_limit_preserve_unstarted_work(self):
         a = self.queue([('3:1', {}, [('3:11', 80)]),
                         ('3:2', {'src/A.h': b'a', 'src/B.h': b'b'}, [('3:12', 10)])])

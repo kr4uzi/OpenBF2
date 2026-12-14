@@ -213,29 +213,51 @@ def check(config, plan, image, state, current, key, item, proposal, body, *, typ
     return trial
 
 
+def structural(config, plan, image, state, current, files):
+    """Build type proposals from the current receipts, never from a saved hint."""
+    from . import auto_type_plan
+    for item, proposal in auto_type_plan.proposals(config, plan, image, current, files):
+        consumers = affected(plan, current, item, proposal['changes'])
+        dependencies = {i['unit']: current[i['symbol']]['dependencies'] for i in consumers}
+        key = digest([item['symbol'], proposal, dependencies])
+        if key not in state.get('type_trials', {}):
+            body = proposal.get('body', '').encode() or None
+            if body:
+                comparison.body_bytes(body)
+            yield key, item, proposal, body
+
+
 def prerequisite(config, plan, image, state, current):
     """At most one original-backed declaration trial at a clean batch boundary."""
     from . import auto_returns
     if (len(plan['units']) != 1 or {'active', 'pending', 'paused', 'pending_type'} & state.keys()
             or state.get('batch') and state['batch']['phase'] not in state.get('checked', [])
-            or auto_returns.BASE not in state['files'] or auto.paused(config)):
+            or image is None or auto.paused(config)):
         return None
     root = auto_plan.folder(config)
     files = {p: (root/'current'/p).read_bytes().decode() for p in state['files']}
-    for item in plan['remainder']:
-        sid = item['symbol']
-        proposal = auto_returns.propose(plan, image, files, current[sid], item)
-        if not proposal:
-            continue
-        key = digest([sid, proposal, state['files']])
-        if key in state.get('type_trials', {}):
-            continue
-        log('Checking virtual return', item['prototype'], flush=True)
-        trial = check(config, plan, image, state, current, key, item, proposal, None)
-        if trial['status'] != 'accepted':
-            state.setdefault('type_trials', {})[key] = trial
-            atomic_json(root/'run.json', state)
-        return trial
+
+    def choices():
+        if auto_returns.BASE in files:
+            for item in plan['remainder']:
+                sid = item['symbol']
+                proposal = auto_returns.propose(plan, image, files, current[sid], item)
+                if proposal:
+                    key = digest([sid, proposal, state['files']])
+                    if key not in state.get('type_trials', {}):
+                        yield key, item, proposal, None
+        yield from structural(config, plan, image, state, current, files)
+
+    candidate = next(choices(), None)
+    if not candidate:
+        return
+    key, item, proposal, body = candidate
+    log('Checking', proposal['kind'], item['prototype'], flush=True)
+    trial = check(config, plan, image, state, current, key, item, proposal, body)
+    if trial['status'] != 'accepted':
+        state.setdefault('type_trials', {})[key] = trial
+        atomic_json(root/'run.json', state)
+    return trial
 
 
 def repair(config, plan, image, state, current, limit, *, previous=None):
@@ -254,6 +276,8 @@ def repair(config, plan, image, state, current, limit, *, previous=None):
             files = {name: (root/'current'/name).read_bytes().decode() for name in state['files']}
             candidate = next(proposals(config, plan, state, current, files,
                                        (state['finished'], previous or {}), db), None)
+            if not candidate:
+                candidate = next(structural(config, plan, image, state, current, files), None)
             if not candidate:
                 break
             key, item, proposal, body = candidate

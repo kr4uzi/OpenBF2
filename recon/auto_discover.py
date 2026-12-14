@@ -322,13 +322,13 @@ def _queues(config, catalog, drafts, policy):
                 if not policy:
                     continue
                 queue = measured[key] = auto_schedule.Queue(view, plan, state, policy)
-                if queue.eligible():
-                    ranked.append((queue.priority(), key))
                 continue
         if policy:
             ranked.append((auto_schedule.draft_priority(plan, key, policy), key))
         else:
             ranked.append(((2,), key))
+    auto_schedule.rank_types(measured.values())
+    ranked.extend((q.priority(), key) for key, q in measured.items() if q.eligible())
     return [key for _, key in sorted(ranked, key=lambda pair: pair[0])], measured
 
 
@@ -347,6 +347,7 @@ def preview(config):
     policy = auto_schedule.Policy(config, profile, production=True)
     order, measured = _queues(config, catalog, drafts, policy)
     queues = [_continuation(config, policy), *measured.values()]
+    auto_schedule.rank_types(queues)
     deferred = {sid: why for q in queues for sid, why in q.deferred.items()}
     ready = sorted((i for q in queues for i in q.ready), key=auto_schedule.rank)
     admissions = []
@@ -414,6 +415,7 @@ def run(config, units, limit=0, *, continuation=False, production=False):
             queues.append(queue)
             measured[key] = queue
     if queues and not stopped:
+        auto_schedule.rank_types([*measured.values(), *(queues[:1] if continuation else [])])
         dispatched, stopped = auto_schedule.dispatch(queues, image, limit)
     result = dict(status(config), selected=admitted, dispatched=dispatched,
                   blockers={sid: info for q in queues for sid, info in q.blockers.items()},

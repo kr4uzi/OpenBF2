@@ -245,17 +245,17 @@ closure and current production file hashes.
 `blockers` and `blocked_files` distinguish virtual dispatch, declarations,
 dependencies, compiler settings, storage and body differences. The category
 selects the next check. A diagnostic alone cannot establish a cause.
-After interrupted work and saved batches, a missing retained provider
-identified by a [data ownership trial](data-owners.md) takes priority.
+After interrupted work and saved batches, missing weak providers and
+possible global owners from [data ownership trials](data-owners.md) take priority.
 `providers` identifies the waiting consumers. A provider still passes
 the same compile, mapping and comparison checks as any other owner.
 
 For measured work the compiler supplies the actual dependencies. Count each
 project header once, excluding the source itself and kit files. Prefer fewer
 headers that need adding or changing, then fewer headers overall. Break ties
-by unambiguous cross-build confidence, current type evidence, the number of
-distinct named callees plus indirect call sites, function size and symbol
-identity. Among new files at equal header cost, prefer stronger links and
+by unambiguous cross-build confidence, current type evidence, more owners
+sharing the [same declaration](automatic-types.md), fewer distinct callees
+and indirect call sites, function size and symbol identity. Among new files at equal header cost, prefer stronger links and
 then more distinct linked functions. A missing or ambiguous listing has unknown
 cost. Calls help order work without requiring every callee to be reconstructed.
 

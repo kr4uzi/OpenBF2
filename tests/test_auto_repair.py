@@ -40,6 +40,21 @@ class TypeTrials(unittest.TestCase):
         return repair.check(self.config, self.plan, None, self.state, self.before, 'trial',
                             self.items[0], self.proposal, b'{ return 5; }')
 
+    def test_structural_proposal_checks_the_body_and_all_receipts_once(self):
+        proposal = dict(self.proposal, body='{ return 5; }')
+        def candidates():
+            return list(repair.structural(self.config, self.plan, None, self.state, self.before, {}))
+        with patch('recon.auto_type_plan.proposals', return_value=[(self.items[0], proposal)]):
+            candidate, = candidates()
+            self.assertEqual(candidate[3], b'{ return 5; }')
+            self.state['type_trials'] = {candidate[0]: dict(status='rejected')}
+            self.assertEqual(candidates(), [])
+            self.before['3:2']['dependencies']['alias'] = 'kit'
+            self.assertNotEqual(candidates()[0][0], candidate[0])
+            proposal['body'] = 'int f() { return 5; }'
+            with self.assertRaises(ReconError):
+                candidates()
+
     def test_consumer_rebuild_and_fresh_replay(self):
         outcome = self.attempt()
         self.assertEqual(outcome['status'], 'accepted')

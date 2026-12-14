@@ -175,8 +175,10 @@ def prepare(path, inputs, live, *, dedicated, config=None):
     # Add only the two nonvirtual accessors exercised by event serializers.
     stream = files.get(serial.STREAM, b'')
     updates = {}
-    if sha256(inputs.get(serial.STREAM, b'')).hexdigest() == serial._STREAM_SHA:
-        base = serial._stream_header(inputs[serial.STREAM])
+    from .auto_type_events import original_header
+    original = original_header(inputs.get(serial.STREAM, b''))
+    if sha256(original).hexdigest() == serial._STREAM_SHA:
+        base = serial._stream_header(original)
         extended = base.replace(b'    int getErrorStatus()', b'    bool hasError() const { return m_error; }\n'
                                 b'    void clearError() { m_errorCode = 0; m_error = false; }\n'
                                 b'    int getErrorStatus()')

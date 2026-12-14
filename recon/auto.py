@@ -49,13 +49,16 @@ class Candidate(comparison.Unit):
             self.task['declarations'] += '// '+plan['hints'][sid]+'\n'
         self.task['declarations'] += (
             '// Use the declared types and ordinary C++98 expressions. Avoid raw offset or vtable calls.\n'
-            '// Request missing declarations. Do not invent unreachable debug code or padding.\n')
+            '// Request missing declarations. Do not invent unreachable debug code or padding.\n'
+            '// Prefer typed accessors. Do not introduce volatile casts to force loads or spills.\n')
         if self.description_hash != digest(plan['description']):
             raise ReconError('changed queue build description')
 
     def cross_context(self):
-        from . import auto_evidence
-        return auto_evidence.worker_links(self.config, self.profile, self.item, self.source, self.body())
+        from . import auto_evidence, auto_type_plan
+        links = auto_evidence.worker_links(self.config, self.profile, self.item, self.source, self.body())
+        hints = auto_type_plan.hints(self.config, self.plan, self.item, self.before, image=self.original)
+        return links + ('\n'+hints if hints else '')
 
     def medium_context(self):
         # HTTP workers can use a warm observation without starting an analysis process.

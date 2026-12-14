@@ -96,7 +96,7 @@ def rank(row):
     # A stronger association can break a dependency tie, never bypass a prerequisite.
     return (not row.get('needed_by'), missing is None, missing, row['headers'],
             -auto_evidence.LEVELS.get(row.get('correspondence'), 0),
-            not row.get('type_evidence'), calls is None, calls, row['size'], row['symbol'])
+            not row.get('type_evidence'), -row.get('type_consumers', 0), calls is None, calls, row['size'], row['symbol'])
 
 
 def draft_priority(plan, key, policy):
@@ -105,7 +105,20 @@ def draft_priority(plan, key, policy):
     missing, headers = dependency_cost(plan['units'][key], plan['files'], policy.live)
     level = auto_evidence.draft_support(policy.config, policy.evidence, plan)['correspondence']
     return (2, key not in getattr(policy, "providers", {}), False, missing, headers,
-            -auto_evidence.LEVELS.get(level, 0), True, True, None, float('inf'))
+            -auto_evidence.LEVELS.get(level, 0), True, 0, True, None, float('inf'))
+
+
+def rank_types(queues):
+    """Use matching dependency hashes across queues, including finished consumers."""
+    from . import auto_type_plan
+    items = [i for q in queues for i in q.plan['pilot']+q.plan['remainder']]
+    counts = auto_type_plan.rank(dict(pilot=[], remainder=items),
+                                 {k: v for q in queues for k, v in q.rows.items()})
+    for queue in queues:
+        queue.type_consumers = counts
+        for row in queue.ready:
+            row['type_consumers'] = counts.get(row['symbol'], 0)
+        queue.ready.sort(key=rank)
 
 
 @dataclass
@@ -168,6 +181,7 @@ class Queue:
         self.policy.index(self.ready)
         for item in self.ready:
             item['calls'] = self.policy.calls.get(item['symbol'])
+            item['type_consumers'] = getattr(self, 'type_consumers', {}).get(item['symbol'], 0)
         self.ready.sort(key=rank)
 
     def priority(self):
