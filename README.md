@@ -33,8 +33,10 @@ The matcher has confirmed **7 of 1,269 known file scopes** as complete. The proj
 [All 43 binary reports](docs/progress/README.md) · [Measurement rules](docs/progress.md) · [Public counts](docs/progress/data.json)
 <!-- progress:end -->
 
-The original programs and the compilers are not part of this repository.
-`python3 -m recon extract patch150` extracts the Windows programs supplied by the official patch; see [the engine guide](docs/engine.md#original-programs-from-the-patch-file).
+Follow the [original program setup guide](docs/engine.md#setting-up-original-programs)
+to configure local media, then run `python3 -m recon setup --only originals`.
+Verify the files with `python3 -m recon setup --only originals --check`.
+Original programs and [compiler kits](docs/toolchains.md) stay outside version control.
 
 For the Linux ia32 executable, see [DICE discovery and validation](docs/dice.md),
 [bounded calibration](docs/calibration.md),

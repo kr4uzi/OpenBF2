@@ -8,11 +8,17 @@ commit = "f8cd6928e0ed9e77a1f2d35a3419aa59f9d4b582"
 path = "ref"
 
 [originals]
-# Folders holding the original programs. Set them in recon.local.toml.
+# Optional read-only folders. Leave empty to use setup --only originals.
 linux_ia32 = ""
 linux_amd64 = ""
 windows = ""
 debug_builds = ""
+
+[original_setup.linux]
+# Optional local archive override in recon.local.toml. Only setup may download it.
+url = "https://ftp.bf-games.net/server-files/bf2/bf2-linuxded-1.5.3153.0-installer.tgz"
+size = 330688322
+sha256 = "4d849218c1725e7bd6a7e7f164e27b036248f8ded2e30340dd0722c1dfffbab6"
 
 [sources.patch150]
 kind = "sfx-cabinet"
@@ -31,12 +37,13 @@ select = ["*.exe", "*.dll"]
 output = "cache/originals/editor"
 
 # Local image files or disc-content folders; set in recon.local.toml.
-# vs2003_*: Visual Studio .NET 2003. bf2_disc: the game disc, the source of the
-# programs the patch does not supply (no reader for it yet).
+# bf2_install accepts a patched game folder. For disc setup configure
+# original_setup.windows and sources.patch150.path in recon.local.toml.
 [media]
 vs2003_disc1 = ""
 vs2003_disc2 = ""
 bf2_disc = ""
+bf2_install = ""
 
 [programs.bf2-linux-ia32]
 root = "linux_ia32"

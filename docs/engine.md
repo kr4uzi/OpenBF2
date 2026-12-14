@@ -9,6 +9,7 @@ recursively; machine paths belong only in that ignored file.
 | Command | Result |
 | --- | --- |
 | `config` | Merged configuration as sorted JSON; invalid values name their key. |
+| `setup --only originals [--name GROUP] [--offline] [--check]` | [Prepare or verify original programs](#setting-up-original-programs) before analysis. |
 | `setup --only toolchains [--name NAME] [--resolve]` | Pinned scratch images; see `docs/toolchains.md`. |
 | `toolchain run [--work FOLDER] NAME -- COMMAND…` | Offline compiler command with the work folder and caller UID/GID. |
 | `toolchain prove NAME` | Measured identity and compiler-owned-code report, intended for commit. |
@@ -88,6 +89,106 @@ through. `identify`, `inventory` and `symbols` outputs are reviewable tree files
 are reported as `to be committed` (inventory only on `--update`). The generated-output journal records hashes
 so unchanged outputs do not block the next run; a subsequent foreign edit does.
 
+## Setting up original programs
+
+Run setup before analysis or a reconstruction supervisor. Configuration reads,
+ordinary runs and worker jobs never fetch original media. Setup checks each
+program's file size and SHA-256 against the [inventory](../targets/inventory.csv)
+or the [editor file list](../targets/sources/editor.lock). It leaves match
+results unchanged.
+
+For a patched installation, put these entries in the ignored
+`recon.local.toml`. Replace the example paths with local inputs. On macOS
+the Windows folder can be omitted when a matching installation already
+exists under the setup application's GameData folder.
+
+```toml
+[media]
+bf2_install = "inputs/game-1.50"
+
+[sources.editor]
+path = "inputs/BF2_EditorSetup_v1.3.exe"
+```
+
+```sh
+python3 -m recon setup --only originals
+python3 -m recon setup --only originals --check
+```
+
+Use `--name linux`, `--name windows` or `--name editor` to select one group.
+The default attempts each independently. A missing or changed required input
+returns a nonzero exit status. Repeating the command keeps verified files.
+`--check` verifies the installed files without writes, media access or
+network requests and can run while workers are active. `--offline` permits
+local extraction and skips downloading. Keep all supplied originals, caches
+and installers out of version control.
+
+| Group | Setup inputs and outputs |
+| --- | --- |
+| Linux | The pinned 1.5.3153.0 dedicated server archive supplies three files each in `cache/originals/ia32` and `cache/originals/amd64`. Setup checks the nested archives without running the installer. |
+| Windows | The 19 reconstruction targets and two calibration files are required. Setup copies matching files to `cache/originals/windows`. The other 41 inventory entries are optional supporting libraries that can vary by edition. |
+| Editor | The local 1.3 installer supplies 56 programs, tools and reference images under `cache/originals/editor`. The editor inventory contains 20 targets. |
+
+The Linux group can download its pinned archive over HTTPS once to
+`cache/downloads/linux-dedicated.tgz`. To supply it locally, set
+`[original_setup.linux]` with `path = "inputs/bf2-linuxded-1.5.3153.0-installer.tgz"`.
+An explicit file must match the same size and SHA-256 as the download.
+Existing folders in `[originals]` take precedence over the managed cache.
+An external folder is read-only and must contain the required files. To import files from
+a Windows installation, use `media.bf2_install` and leave `originals.windows` empty.
+
+### Minimum Windows inputs
+
+An installed game folder containing the 21 final files is sufficient.
+Standard, Deluxe and Complete share the required hashes. No expansion or DVD
+is needed for this route. Setup reports optional library differences separately.
+
+If you already have the 1.50 patch executable, configure `sources.patch150.path`
+and run `python3 -m recon extract patch150` first. Its output supplies 16 targets.
+Point `media.bf2_install` at a directory with the remaining five **final** files,
+then run `python3 -m recon setup --only originals --name windows`.
+
+| Source of final bytes | Files |
+| --- | --- |
+| Unchanged base game | `BF2VoiceSetup.exe`, `FireWallDLL.dll`, `zlib122.dll` |
+| Updated by the 1.41 patch | `BF2ServerLauncher.exe`, `dice_py.dll` |
+
+The earlier disc versions of the two updated files do not satisfy the pins.
+Keep those versions available when applying the 1.41 patch.
+
+### Windows from original media
+
+The original disc contains an earlier server launcher. The full 1.41 patch
+transforms it into the pinned version. The later 1.50 cabinet omits that file.
+To build the Windows cache from the disc, supply a trusted, locally built
+[`bf2_setup` command](https://github.com/kr4uzi/openbf2-setup#readme)
+and its content manifest for the disc edition. Set `media.bf2_disc` to an ISO
+or a folder containing the disc contents. Configuring `[original_setup.windows]`
+selects this route when inputs are missing, even if `media.bf2_install` is set.
+
+```toml
+[media]
+bf2_disc = "inputs/game.iso"
+
+[sources.patch150]
+path = "inputs/patch-1.50.exe"
+
+[original_setup.windows]
+command = "tools/bf2_setup"
+patch141 = "inputs/patch-1.41.exe"
+manifest = "inputs/content-150.tsv"
+```
+
+For a base-only Deluxe or Complete installation, set `special_forces = false`
+in `[original_setup.windows]` and supply the corresponding base-only manifest.
+Use `python3 -m recon setup --only originals --name windows`. Setup verifies
+the size and SHA-256 of both official patches. The configured command validates
+the disc contents and builds a temporary installation under `cache/`. Allow
+space for a full installation. Setup checks the receipt against the patches
+and edition manifest, then verifies the same files as for an installed game.
+There is no single required ISO hash. Setup discards the temporary tree.
+No game or patch executable runs.
+
 ## Original programs from the patch file
 
 Set `[sources.patch150].path` in `recon.local.toml` to the official 1.41 → 1.50
@@ -119,9 +220,8 @@ Absolute paths, parent or empty components, drive letters, NULs, ambiguous
 Windows names and symlinks in output paths or ancestors are refused. The source
 cannot lie inside the output folder.
 
-When `[originals].windows` is empty, program lookup and inventory use the patch
-output; a missing folder names `recon extract patch150` as the required command.
-An explicit original root takes precedence. The patch does not supply the
+When `[originals].windows` is empty, program lookup and inventory prefer the
+managed Windows cache and fall back to the patch output. The patch does not supply the
 configured `BF2ServerLauncher.exe`, `BF2VoiceSetup.exe`, `FireWallDLL.dll`,
 `dice_py.dll` or `zlib122.dll`; those need another original source.
 

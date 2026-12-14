@@ -6,6 +6,10 @@ import re
 import tomllib
 
 
+ORIGINAL_CACHES = dict(linux_ia32='cache/originals/ia32', linux_amd64='cache/originals/amd64',
+                       windows='cache/originals/windows')
+
+
 class ReconError(Exception):
     pass
 
@@ -168,6 +172,21 @@ class Config:
             expect(value, str, 'media.' + key)
         for key, value in self.data.get('originals', {}).items():
             expect(value, str, 'originals.' + key)
+        inputs = self.data.get('original_setup', {})
+        expect(inputs, dict, 'original_setup')
+        if inputs.keys() - {'linux', 'windows'}:
+            raise ReconError('original_setup: expected linux or windows')
+        if 'linux' in inputs:
+            from .originals_linux import validate
+            validate(inputs['linux'])
+        if 'windows' in inputs:
+            windows = inputs['windows']
+            expect(windows, dict, 'original_setup.windows')
+            if (windows.keys() - {'command', 'manifest', 'patch141', 'special_forces'}
+                    or windows != self.local.get('original_setup', {}).get('windows')):
+                raise ReconError('original_setup.windows: set supported disc options only in recon.local.toml')
+            for key, value in windows.items():
+                expect(value, bool if key == 'special_forces' else str, 'original_setup.windows.'+key)
         from .extract import validate_sources
         validate_sources(self.data.get('sources', {}))
         for name, program in self.data.get('programs', {}).items():
@@ -239,6 +258,12 @@ class Config:
 
     def original_folder(self, root):
         folder = self.data.get('originals', {}).get(root)
+        if not folder and root in ORIGINAL_CACHES:
+            cache = self.root/ORIGINAL_CACHES[root]
+            if cache.is_dir() or cache.is_symlink():
+                if cache.resolve() != cache or not cache.is_dir():
+                    raise ReconError('unsafe original cache for '+root)
+                return cache
         if root == 'editor':
             folder = folder or self.data.get('sources', {}).get('editor', {}).get('output')
             if not folder:

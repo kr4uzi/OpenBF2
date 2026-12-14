@@ -36,9 +36,11 @@ def parser():
         else:
             sub.add_argument('--symbol', action='append', default=[], help='eligible symbol ID, repeatable')
     setup_parser = commands.add_parser('setup')
-    setup_parser.add_argument('--only', required=True, choices=['ref', 'toolchains'])
+    setup_parser.add_argument('--only', required=True, choices=['ref', 'toolchains', 'originals'])
+    setup_parser.add_argument('--check', action='store_true', help='verify originals without writing or downloading')
+    setup_parser.add_argument('--offline', action='store_true', help='use local media and cached archives only')
     setup_parser.add_argument('--update', action='store_true')
-    setup_parser.add_argument('--name')
+    setup_parser.add_argument('--name', help='toolchain name or original input group (linux, windows, editor)')
     setup_parser.add_argument('--resolve', action='store_true')
     extract = commands.add_parser('extract')
     extract.add_argument('name')
@@ -300,6 +302,17 @@ def main(argv=None):
                 return int(any(r['status'] == 'failed' for r in result['units']))
             print(args.program+': build description written')
         elif args.command == 'setup':
+            if args.only == 'originals':
+                from . import originals_setup
+                if args.resolve or args.update:
+                    raise ReconError('--resolve and --update do not apply to original inputs')
+                with command_signals():
+                    if args.check:
+                        return originals_setup.run(config, name=args.name, check=True)
+                    with run_lock(config.root):
+                        return originals_setup.run(config, name=args.name, offline=args.offline)
+            if args.check or args.offline:
+                raise ReconError('--check and --offline require setup --only originals')
             with command_signals(), run_lock(config.root):
                 if args.only == 'toolchains':
                     if args.update: raise ReconError('--update is only for setup --only ref')
