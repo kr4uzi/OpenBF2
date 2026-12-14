@@ -2,8 +2,8 @@
 from unittest.mock import patch
 from types import SimpleNamespace
 
-from recon import (auto, auto_advance, auto_owners as owners, auto_plan, auto_promote as promote, build,
-                   headers, journal, ownership_profile)
+from recon import (auto, auto_advance, auto_owners as owners, auto_plan, auto_promote as promote,
+                   auto_serialization, build, headers, journal, ownership_profile)
 from recon.config import ReconError
 from recon.util import atomic_json
 from support import git
@@ -35,6 +35,7 @@ class Promotion(BootstrapFixture):
     def test_preview_replay_publication_and_idempotence(self):
         report = self.check(False)
         self.assertEqual(report['status'], 'verified', report)
+        self.assertEqual(report['owners'][self.key]['trials'][0]['new_matches'], {})
         self.assertEqual(self.compiles-self.start, 2)
         self.assertFalse((self.root/'src').exists())
         self.assertFalse((self.root/'results').exists())
@@ -52,6 +53,30 @@ class Promotion(BootstrapFixture):
         self.assertEqual(self.check()['status'], 'current')
         self.assertEqual(self.check(unit=self.key)['deferred'], {self.key: 'already mapped'})
         self.assertEqual(self.compiles-self.start, 4)
+
+    def test_trial_reports_individual_gains_against_the_frozen_queue(self):
+        owner, = owners.candidates(self.config)
+        owner.rows['5:7'] = dict(owner.rows['5:7'], state='different')
+        with patch.object(owners, 'candidates', return_value=[owner]), patch.object(owner, 'verify'):
+            result = self.check(False, unit=self.key)
+        self.assertEqual(result['owners'][self.key]['trials'][0]['new_matches'], {'5:7': 66})
+        self.assertFalse((self.root/'src').exists())
+
+    def test_serialization_blocker_tracks_the_extra_production_dependency(self):
+        owner, = owners.candidates(self.config)
+        owner.plan['units'][self.key] = auto_serialization.MAP
+
+        def select(live):
+            ready, _ = promote._select(self.config, {self.key: owner}, {self.key}, live,
+                                       self.desc, 1, None, 1, None)
+            return ready
+
+        live = {auto_serialization.DEBUG: b'original'}
+        (_, blocked), = select(live)
+        atomic_json(blocked, {})
+        self.assertFalse(select(live | {'src/Unrelated.h': b'changed'}))
+        self.assertTrue(select({auto_serialization.DEBUG: b'changed'}))
+        self.assertTrue(select({}))
 
     def test_replay_must_reproduce_the_candidate(self):
         attempt = owners.attempt

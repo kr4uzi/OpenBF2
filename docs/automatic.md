@@ -226,6 +226,20 @@ specific original symbols and source forms. Other findings remain open.
 A differing weak copy can explain an unplaced reference without proving
 its placement. These diagnostics never change a match verdict.
 
+For `MapInfo` and `DemoAvailableInfo`, the loop can propose the reader and
+writer together. It checks the original image, file and symbol identities,
+function sizes, local helpers and both input bodies. Both functions must
+still differ. The proposal uses a common C++98 bit stream declaration and
+the existing release assertion macro. Map strings use 16-bit lengths and
+bulk reads. Demo announcements use 8-bit lengths and individual characters.
+The two formats share the final stream check and buffer trimming.
+
+Run `python3 tests/serialization_debug_sites.py --installer <installer>`
+with the pinned editor installer to check the six assertion expressions
+and their source lines independently. The check distinguishes assertions
+from the two buffer size messages. It supplies evidence about the editor
+build only. The Linux comparison still decides whether the proposal matches.
+
 Installation requires a complete unit verdict, exact mapped bodies,
 no binding conflicts and preservation of earlier facts. A second fresh
 build must reproduce the candidate object and leave every previous
@@ -234,7 +248,10 @@ retain the exact functions and complete units and confirm each new
 body. A complete object verifies emitted code and data. Unused header
 members and declarations can still require separate type evidence.
 
-With `--apply`, incomplete trials are recorded under `state/owners/blocked/`.
+Each trial lists newly matched symbols and their byte sizes in
+`new_matches`, relative to its frozen queue. These figures can overlap
+between trials and give no production credit on their own.
+With `--apply`, automatic selection records blocked trials under `state/owners/blocked/`.
 An improved, regression-free source can be retained privately under
 `state/owners/trials/`. Unchanged blocked candidates yield to other files.
 Use an explicit `--unit` to retry. A partial batch reports the outcome

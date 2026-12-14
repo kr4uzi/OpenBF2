@@ -1,11 +1,11 @@
 """Bounded source hypotheses for incomplete units. Only a fresh compare can accept one."""
 import re
 
-from . import source as cpp, type_signatures
+from . import auto_serialization, source as cpp, type_signatures
 
 
 # Observations tied to this original, not universal assumptions about input layouts.
-_GAME = '375142257fd35ccef948701755ec133015251664eb8bdf8b5c1ef0b95379d675'
+_GAME = auto_serialization.PROGRAM_SHA
 _AXES = '_ZN4dice3hfe2io15playerInputAxesE'
 _INPUT = 'src/IO/Input/Input.h'
 _ACTION = 'src/Game/Common/PlayerAction.h'
@@ -258,6 +258,9 @@ def _steps(path, files, report):
         ordered = _ordered(files[path], rows)
         if ordered:
             yield 'order', 'Arrange paired definitions by their linked function addresses.', {path: ordered}
+    paired = auto_serialization.repair(path, files[path], report)
+    if paired:
+        yield 'serialization', 'Use typed bit operations and the paired reader and writer assertions.', {path: paired}
 
 
 def proposals(source, files, report):

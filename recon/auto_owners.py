@@ -9,7 +9,7 @@ from types import SimpleNamespace
 from match import ELF, Unusable
 from match.unit import run_unit
 from . import (assessment, auto, auto_completion, auto_discover, auto_extend, auto_headers,
-               auto_plan, auto_publish, auto_slots, build, calibration, comparison, headers,
+               auto_plan, auto_publish, auto_serialization, auto_slots, build, calibration, comparison, headers,
                stream_stage, stream_units, type_check)
 from .config import ReconError
 from .util import atomic_bytes, atomic_json, digest, file_hash
@@ -91,12 +91,13 @@ class Owner:
         files = {p: build.tree_path(tree, p).read_bytes() for p in project(deps)}
         require(hashes(files).items() <= self.state['files'].items(), 'changed isolated input')
         files = auto_headers.owner_inputs(path, files)
+        files, production = auto_serialization.inputs(path, files, live)
         needed = files.keys()-{path}
         overlay = auto_headers.propose(live, files, needed, dedicated='-DDEDICATED=1' in profile['spec']['options'])
         require(not overlay['conflicts'], 'header conflicts '+str(overlay['conflicts'])[:1024])
         changes = overlay['changes']
         changes[path] = self.clean(files[path])
-        auto_headers._includes(path, changes[path].decode(), live.keys() | files.keys(), needed)
+        auto_headers._includes(path, changes[path].decode(), live.keys() | files.keys(), needed | production)
         sets = desc['option_sets'].copy()
         option = next((k for k, spec in sets.items() if spec == profile['spec']), None)
         if not option:
@@ -105,7 +106,7 @@ class Owner:
             sets[option] = profile['spec']
         new = dict(kind='source', source=path, name=record['name'], option_set=option, bodies=record['bodies'])
         mapping = dict(desc, option_sets=sets, units=desc['units'] | {self.key: new})
-        return changes, build.validate_description(mapping), overlay['reused']
+        return changes, build.validate_description(mapping), sorted(production | set(overlay['reused']))
 
     def clean(self, data):
         """Remove unreviewed annotations and derive every slot from the marked prototype again."""
@@ -223,6 +224,9 @@ def trial(config, image, owner, files, desc, profile, expected):
         detail = dict(state=report['state'], counts=report['counts'], object_sha256=row['sha256'],
                       exact=sum(r['state'] == 'exact' for r in results.values()), regressions=lost[:5],
                       tasks=auto_completion.tasks(report))
+        # Keep individual gains visible even if an unrelated contribution blocks installation.
+        detail['new_matches'] = {s: owner.items[s]['size'] for s, r in results.items()
+                                 if r['state'] == 'exact' and owner.rows[s]['state'] != 'exact'}
         if not complete:
             detail['foreign_literals'] = auto_coverage.foreign_literals(judge, report)
         if complete and not lost:

@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 
 from match import ELF, all as whole
-from . import (assessment, auto, auto_completion, auto_headers, auto_owners as owners, build,
+from . import (assessment, auto, auto_completion, auto_headers, auto_owners as owners, auto_serialization, build,
                calibration, comparison, headers, journal, ownership_profile)
 from .auto_owners import PROGRAM, MAPPING, RUNTIME, require, hashes
 from .config import ReconError
@@ -195,6 +195,9 @@ def _select(config, candidates, scope, baseline, desc, units, unit, limit, pendi
             continue
         # An unrelated new owner does not change the available header closure.
         inputs = {p: baseline[p] for p in owners.project(candidate.dependencies) if p in baseline}
+        if candidate.path in auto_serialization.PAIRS:
+            inputs[auto_serialization.DEBUG] = baseline.get(auto_serialization.DEBUG, b'')
+            inputs['serialization'] = Path(auto_serialization.__file__).read_bytes()
         stamp = digest([candidate.checkpoint, hashes(inputs), policy, limit])
         path = headers._path(config.root, 'state/owners/blocked/'+stamp+'.json')
         if path.is_file():
