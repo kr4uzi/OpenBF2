@@ -23,8 +23,10 @@
 <rect x="923" y="77" width="14" height="14" rx="3" fill="#baa5ff"/>
 <text x="946" y="91" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="16" font-weight="500" fill="#abc0cf" text-anchor="start" letter-spacing="0">Library</text>
 <rect x="40" y="120" width="27" height="23" rx="3" fill="#66a5d8"><title>Region 1 · 218 symbol starts · 0 of 32,349 bytes exact</title></rect>
-<rect x="71.4" y="120" width="27" height="23" rx="3" fill="#66a5d8"><title>Region 2 · 137 symbol starts · 0 of 32,348 bytes exact</title></rect>
-<rect x="102.8" y="120" width="27" height="23" rx="3" fill="#5089b6"><title>Region 3 · 96 symbol starts · 0 of 32,348 bytes exact</title></rect>
+<rect x="71.4" y="120" width="27" height="23" rx="3" fill="#66a5d8"><title>Region 2 · 137 symbol starts · 1,302 of 32,348 bytes exact</title></rect>
+<rect x="71.4" y="135" width="1.08674" height="8" rx="0" fill="#53dfb6"/>
+<rect x="102.8" y="120" width="27" height="23" rx="3" fill="#5089b6"><title>Region 3 · 96 symbol starts · 2,732 of 32,348 bytes exact</title></rect>
+<rect x="102.8" y="135" width="2.28033" height="8" rx="0" fill="#53dfb6"/>
 <rect x="134.2" y="120" width="27" height="23" rx="3" fill="#66a5d8"><title>Region 4 · 224 symbol starts · 0 of 32,348 bytes exact</title></rect>
 <rect x="165.6" y="120" width="27" height="23" rx="3" fill="#66a5d8"><title>Region 5 · 285 symbol starts · 0 of 32,348 bytes exact</title></rect>
 <rect x="197" y="120" width="27" height="23" rx="3" fill="#66a5d8"><title>Region 6 · 229 symbol starts · 0 of 32,348 bytes exact</title></rect>

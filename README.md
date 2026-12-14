@@ -7,13 +7,13 @@ original machine code byte for byte. `PLAN.md` describes the method, the tools a
 <!-- progress:start -->
 ## Reconstruction progress
 
-As of 2026-12-14, the matcher has verified **<0.01%** of the executable bytes across **23 binaries** (3,330 of 39,588,246). Source matches account for 3,330 bytes and verified libraries for 0 bytes.
+As of 2026-12-14, the matcher has verified **0.02%** of the executable bytes across **23 binaries** (7,364 of 39,588,246). Source matches account for 7,364 bytes and verified libraries for 0 bytes.
 
 Function measurements cover **1 of 23 binaries**. The remaining 30,977,642 executable bytes are unmeasured. The percentage is a lower bound. Each target counts separately, including shared code.
 
 [![Verified rebuild and source coverage](docs/progress/progress.svg)](docs/progress/README.md)
 
-The matcher has confirmed **3 of 1,269 known file scopes** as complete. The project-wide translation unit total is unknown.
+The matcher has confirmed **4 of 1,269 known file scopes** as complete. The project-wide translation unit total is unknown.
 
 [![Translation unit verdicts and unknown counts](docs/progress/progress_units.svg)](docs/progress/README.md#translation-units)
 
