@@ -295,7 +295,12 @@ def dispatch(config, plan, state, item, before):
     unit = Candidate(config, plan, item, before)
     if unit.inputs != state['files']:
         raise ReconError('changed inputs between queue jobs')
-    report = loop._solve(config, unit.task, unit, pilot=True, both=False, approval=None, queue=digest(plan))
+    queue = state.get('active', {}).get('queue') or digest(plan)
+    report = loop._solve(config, unit.task, unit, pilot=True, both=False, approval=None, queue=queue)
+    if report['status'] == 'parked' and 'parent' in plan:
+        from . import auto_blockers, auto_evidence
+        report['worker_inputs'] = auto_blockers.evidence(
+            config, plan, item, before, auto_evidence.current(config, plan['profile']))
     if report['status'] == 'exact' and report.get('best'):
         integrate(unit, state, report)
     return report
@@ -325,13 +330,14 @@ def paused(config):
     return any((folder/'pause').exists() for folder in folders)
 
 
-def process(config, plan, image, baseline, state, groups, limit, *, deferred=()):
+def process(config, plan, image, baseline, state, groups, limit, *, deferred=(), retries=()):
     root = auto_plan.folder(config)
     count = 0
     for phase, group in groups:
         for item in group:
             sid = item['symbol']
-            if sid in deferred or sid in state['finished'] or baseline[sid]['state'] != 'different':
+            if (sid in deferred or sid in state['finished'] and sid not in retries
+                    or baseline[sid]['state'] != 'different'):
                 continue
             if paused(config):
                 return dict(status(config), stopped='pause file')
@@ -342,10 +348,24 @@ def process(config, plan, image, baseline, state, groups, limit, *, deferred=())
                     checkpoint(config, plan, image, state, baseline, batch=group)
                 return status(config)
             reserve = getattr(config, 'reserve_automatic_job', None)
-            if reserve and not reserve(plan, sid):
+            # A retry has a separate debit and attempt history. Preserve its
+            # identity across interruption and budget pauses.
+            retry = state.get('retried', {}).get(sid)
+            if sid in retries:
+                old = state['finished'][sid]
+                if retry or old['status'] != 'parked' or not old.get('worker_inputs'):
+                    raise ReconError('invalid automatic retry')
+                retry = dict(report=old, reason=retries[sid],
+                             queue=digest([digest(plan), sid, old['worker_inputs'], retries[sid]]))
+            if reserve and not (reserve(plan, sid, retry['queue']) if retry else reserve(plan, sid)):
                 return dict(status(config), stopped='supervisor function limit')
             log(phase, sid, item['prototype'], flush=True)
             state['active'] = dict(pid=os.getpid(), phase=phase, symbol=sid)
+            if retry:
+                state['active']['queue'] = retry['queue']
+                if sid in retries:
+                    state.setdefault('retried', {})[sid] = retry
+                    del state['finished'][sid]
             atomic_json(root/'run.json', state)
             report = dispatch(config, plan, state, item, baseline[sid])
             log(sid, report['status'], (report.get('best') or {}).get('percentage'), flush=True)
@@ -378,6 +398,7 @@ def summary(items, base, current, state):
     symbols = [r['symbol'] for r in items]
     done = state['finished']
     completed = [done[s] for s in symbols if s in done]
+    completed.extend(v['report'] for s, v in state.get('retried', {}).items() if s in symbols)
     partial = state.get('paused', {})
     if partial.get('symbol') in symbols and partial['symbol'] not in done:
         completed.append(partial)
@@ -403,7 +424,8 @@ def summary(items, base, current, state):
 
 def activity(config, plan, active):
     """Report in-flight work separately from the saved outcomes and budget pause."""
-    key = loop.session_key(plan['profile']['program_sha256'], active['symbol'], True, queue=digest(plan))
+    key = loop.session_key(plan['profile']['program_sha256'], active['symbol'], True,
+                           queue=active.get('queue') or digest(plan))
     path = config.root/'state/loops'/(key+'.json')
     details = dict(active, jobs={})
     if not path.exists():

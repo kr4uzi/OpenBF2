@@ -467,6 +467,12 @@ def _solve(config, task, unit, pilot, both, approval, *, queue=None):
         workers.finish_recovered(config, folder, metadata)
         if best and best['state'] == 'exact' and not both:
             break
+        if queue and not both and best:
+            from .auto_blockers import data_only
+            if data_only(best):
+                # Preserve the comparison for a unit trial. Changing the
+                # same body again cannot resolve a missing BSS binding.
+                break
         if not both and tier != 'design':
             request = header
             if request and 'design' in config.data['tiers']:

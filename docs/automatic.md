@@ -81,6 +81,12 @@ or build mapping changes. The Windows result is reported separately and
 cannot award production credit. The supervisor summary in `auto status`
 sets `windows.current_inputs` to false when its comparison predates a
 source or mapping change. Use `auto windows` for the current replay.
+The supervisor also checks the shared compilation against the dedicated,
+client, diagnostic and editor images. Independent editor probes can run
+even when shared compilation is blocked. Each supervisor invocation tries
+at most three fresh probes, bounded by `--units`. These use no worker jobs.
+The `probes` entries link to separate reports. Provisional PE observations
+cannot change the Linux queue or keep a pass running by themselves.
 
 ## Reading the measurements
 
@@ -219,7 +225,7 @@ compiler invocation for a source is separate from a host or identity failure.
 Only measured files enter coverage. The status command counts the earlier
 pilot through the continuation, then adds the disjoint pool.
 
-The pinned reference provides 25 additional candidates with 104 mapped
+The pinned reference provides 29 additional candidates with 126 mapped
 bodies. The measured examples cover StatsMonitor, ClientInfo and
 SimpleSoundTemplate. Seven of their ten bodies match on the first build.
 A worker also matches `ClientInfo::getNetBuffer`. The four matches in
@@ -234,6 +240,14 @@ each checkpoint. `admissions` lists new files in the order proposed for
 measurement. The scheduler estimates their cost from the reference include
 closure and current production file hashes.
 
+`blockers` and `blocked_files` distinguish virtual dispatch, declarations,
+dependencies, compiler settings, storage and body differences. The category
+selects the next check. A diagnostic alone cannot establish a cause.
+After interrupted work and saved batches, a missing retained provider
+identified by a [data ownership trial](data-owners.md) takes priority.
+`providers` identifies the waiting consumers. A provider still passes
+the same compile, mapping and comparison checks as any other owner.
+
 For measured work the compiler supplies the actual dependencies. Count each
 project header once, excluding the source itself and kit files. Prefer fewer
 headers that need adding or changing, then fewer headers overall. Break ties
@@ -242,6 +256,15 @@ distinct named callees plus indirect call sites, function size and symbol
 identity. Among new files at equal header cost, prefer stronger links and
 then more distinct linked functions. A missing or ambiguous listing has unknown
 cost. Calls help order work without requiring every callee to be reconstructed.
+
+After a worker exhausts its attempts, the engine stores the hashes of that
+function's compiler-observed headers and procedure observation, plus the
+strength of its cross-build identity. One further bounded job is possible
+on a header change, new supported observation or stronger identity. The
+new job consumes another reservation and retains the prior attempts and
+costs. Earlier jobs without these inputs stay parked. A different sibling
+body alone cannot trigger a retry. A full byte agreement awaiting proof of
+uninitialized storage goes to the owner trial instead of another tier.
 
 With a validated study, `auto advance` checks registered paths, compiler
 overrides and [shared header compatibility](header-reconciliation.md)
@@ -298,6 +321,15 @@ remain unresolved. A trial rebuilds every consumer of an edited header
 and needs two identical comparisons, an exact target and preservation of
 verified facts. Successful writes share a recoverable intent. Rejected
 proposals retain their evidence and do not change the working tree.
+
+For a single event owner, the engine can trial an empty `executeClient`
+override whose original and base implementation both return a constant one.
+It checks the declarations of the base and both visible overrides, changes
+the return to `bool` and tries `return true;` before worker dispatch.
+The same check runs on `auto recheck --unit`. For UpdateTriggerEvent the
+ten-byte implementation matched and the existing match survived both
+measurements. The source-level choice of `bool` remains an inference.
+Other source-level return types can produce the same instructions.
 
 ### Production publication
 
@@ -406,7 +438,7 @@ Each trial lists newly matched symbols and their byte sizes in
 between trials and give no production credit on their own.
 With `--apply`, automatic selection records blocked trials under `state/owners/blocked/`.
 An improved, regression-free source can be retained privately under
-`state/owners/trials/`. Automatic promotion prefers fewer missing or
+`state/owners/trials/`. After requested providers, promotion prefers fewer missing or
 byte-different project headers, then the adjusted exact fraction. Unchanged
 blocked candidates yield to other files. A changed mapping for a provider
 named by a foreign literal can trigger a fresh trial. Use an explicit
@@ -429,7 +461,10 @@ and the saved pages with `python3 -m recon progress --check`.
 ## Windows comparison
 
 Use [shared production verification](windows-shared.md) for the current
-production sources. The following historical comparison uses frozen
+production sources and `auto targets --program editor-engine --units 3`
+for the independent export replay. The `windows` section of `auto schedule`
+lists the available programs, provisional extents, shared names and source
+hypotheses. The following historical comparison uses frozen
 isolated files. A changed queue plan or judge invalidates its saved replay.
 
 With the original Windows dedicated executable and the matching compiler

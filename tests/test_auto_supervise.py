@@ -152,6 +152,20 @@ class Supervisor(unittest.TestCase):
         atomic_json(self.root/'targets/bf2-linux-ia32/build.json', dict(updated=False))
         self.assertFalse(supervisor.status(self.config)['windows']['current_inputs'])
 
+    def test_independent_editor_work_without_shared_objects(self):
+        from recon import auto_targets, auto_windows
+        self.config.data = dict(programs={'editor-engine': {}})
+        self.step.return_value = measured()
+        result = dict(status='measured', attempted=1, eligible=2, failures=[],
+                      summary={'exact': 0}, rows=[{'report': 'private'}])
+        with patch.object(auto_windows, 'ensure', side_effect=ReconError('no current compilation')), \
+                patch.object(auto_targets, 'run', return_value=result) as perform:
+            report = supervisor.run(self.config, 5, windows=True)
+        self.assertEqual(report['windows']['status'], 'blocked')
+        self.assertEqual(report['dispatched'], 0)
+        self.assertEqual(report['probes']['reports'], ['private'])
+        self.assertEqual(perform.call_args.kwargs, dict(units=3, compile=True, advance=True))
+
     def test_cli_bounds(self):
         with patch.object(cli, 'Config', return_value=self.config), patch.object(cli, 'print'), \
                 patch.object(supervisor, 'run', return_value={}) as run:

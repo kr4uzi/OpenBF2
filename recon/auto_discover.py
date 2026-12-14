@@ -340,6 +340,8 @@ def _continuation(config, policy):
 
 def preview(config):
     """Inspect production-oriented worker priorities without changing any queue."""
+    from .auto_blockers import classify
+    from . import auto_targets
     catalog, drafts, _ = discover(config)
     profile = auto.read(auto_plan.folder(auto_extend.extended(config))/'plan.json')['profile']
     policy = auto_schedule.Policy(config, profile, production=True)
@@ -353,8 +355,16 @@ def preview(config):
             plan, _ = drafts[key]
             missing, _ = auto_schedule.dependency_cost(plan['units'][key], plan['files'], policy.live)
             hints = auto_evidence.draft_support(config, policy.evidence, plan)
-            admissions.append(dict(unit=key, unresolved=missing, **hints, **catalog['units'][key]))
+            admissions.append(dict(unit=key, unresolved=missing, needed_by=policy.providers.get(key, []),
+                                   **hints, **catalog['units'][key]))
+    blocked = {k: dict(classify(v['reason']), path=v['path']) for k, v in catalog.get('skipped', {}).items()}
+    for key in catalog['order']:
+        path = auto_plan.folder(owner_view(config, key))/'blocked.json'
+        if path.exists():
+            blocked[key] = dict(classify(auto.read(path)['reason']), path=catalog['units'][key]['path'])
     return dict(ready=ready, deferred=deferred, measured_pending=len(ready)+len(deferred),
+                blockers={sid: info for q in queues for sid, info in q.blockers.items()},
+                blocked_files=blocked, providers=policy.providers, windows=auto_targets.plan(config)[0],
                 replay=[dict(queue=q.root.name, symbols=q.replay) for q in
                         sorted((q for q in queues if q.replay), key=auto_schedule.Queue.priority)],
                 admissions=admissions)
@@ -406,6 +416,7 @@ def run(config, units, limit=0, *, continuation=False, production=False):
     if queues and not stopped:
         dispatched, stopped = auto_schedule.dispatch(queues, image, limit)
     result = dict(status(config), selected=admitted, dispatched=dispatched,
+                  blockers={sid: info for q in queues for sid, info in q.blockers.items()},
                   deferred={sid: why for q in measured.values() for sid, why in q.deferred.items()})
     if continuation and policy:
         result['dispatched'] -= queues[0].dispatched

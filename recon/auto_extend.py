@@ -209,7 +209,7 @@ def batches(root, plan, initial, state, size=3, *, ready=None):
         batch = state.get('batch')
         if not batch or batch['phase'] in state.get('checked', []):
             ranked = order(plan, auto.latest(root, initial, state)) if ready is None else ready
-            todo = [i['symbol'] for i in ranked if i['symbol'] not in state['finished']]
+            todo = [i['symbol'] for i in ranked if i['symbol'] not in state['finished'] or i.get('retry')]
             if not todo:
                 return
             # Confirm the repaired type with its retained body before trying

@@ -99,6 +99,29 @@ def _windows(config, state):
             'status', 'report', 'replay', 'attempted', 'compiled', 'summary', 'skipped')})
     except (OSError, ReconError) as error:
         state['windows'] = dict(inputs=inputs, status='blocked', reason=str(error))
+    from . import auto_targets, correspondence
+    registered = getattr(config, 'data', {}).get('programs', {})
+    if auto_targets.FIRST not in registered:
+        return
+    if state['windows'].get('compiled'):
+        images = state['windows']['images'] = {}
+        for name in ('bf2-w32ded', 'bf2-client', correspondence.EDITOR, auto_targets.FIRST):
+            if auto_advance._paused(config):
+                return
+            try:
+                row = auto_windows.additional(config, name, save=True)
+                images[name] = {k: row[k] for k in ('status', 'summary', 'report', 'exports')}
+            except (OSError, ReconError) as error:
+                images[name] = dict(status='blocked', reason=str(error))
+    # The editor queue has its own bounded compiler work. It cannot consume
+    # model reservations or trigger an unbounded pass on its own.
+    if 'probes' not in state and not auto_advance._paused(config):
+        try:
+            row = auto_targets.run(config, units=min(3, state['options']['units']), compile=True, advance=True)
+            state['probes'] = {k: row[k] for k in ('status', 'attempted', 'eligible', 'summary', 'failures')}
+            state['probes']['reports'] = [r['report'] for r in row['rows']]
+        except auto_targets.ERRORS as error:
+            state['probes'] = dict(status='blocked', reason=str(error))
 
 
 def run(config, units=1, limit=0, *, passes=None, retries=1, publish=False, windows=False):
@@ -118,10 +141,10 @@ def run(config, units=1, limit=0, *, passes=None, retries=1, publish=False, wind
                      claims={}, retries=0, published=[])
     view = copy(config)
 
-    def reserve(plan, symbol):
+    def reserve(plan, symbol, retry=None):
         # Write ahead of the worker. One resumed function may reuse its own
         # debit even if the coordinator died before the next queue checkpoint.
-        key = digest([digest(plan), symbol])
+        key = digest([retry or digest(plan), symbol])
         if key not in state['claims']:
             if state['dispatched'] >= limit:
                 return False

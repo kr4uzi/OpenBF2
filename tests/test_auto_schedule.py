@@ -189,3 +189,60 @@ class Schedule(unittest.TestCase):
             self.assertIsNone(schedule.call_cost(db, dict(item, size=11)))
             db.execute = lambda *args: [('one',), ('two',)]
             self.assertIsNone(schedule.call_cost(db, item))
+
+    def test_retry_only_once_after_relevant_change_with_its_own_budget(self):
+        from recon import auto_blockers
+        q = self.queue([('3:1', {'src/F.h': b'changed'}, [('3:11', 10)])])
+        item = q.plan['remainder'][0]
+        prior = auto_blockers.evidence(self.config, q.plan, item, q.rows['3:11'], {})
+        old = dict(status='parked', runs=[], worker_inputs=prior)
+        q.state['finished']['3:11'] = old
+        q.refresh()
+        self.assertFalse(q.ready)
+        self.assertEqual(q.blockers['3:11']['kind'], 'body')
+        prior['headers'] = 'f'*64
+        atomic_json(q.root/'run.json', q.state)
+        q.refresh()
+        self.assertIn('headers', q.ready[0]['retry'])
+        claims = []
+        def reserve(plan, sid, stamp):
+            claims.append(stamp)
+            return len(claims) > 1
+        q.view.reserve_automatic_job = reserve
+        self.assertEqual(schedule.dispatch([q], None, 1), (0, 'supervisor function limit'))
+        self.assertEqual(auto.read(q.root/'run.json')['finished']['3:11'], old)
+        self.job.side_effect = [dict(status='budget', symbol='3:11', reason='budget', runs=[]),
+                                dict(status='parked', runs=[], worker_inputs=prior)]
+        with patch('recon.auto_repair.repair', side_effect=lambda c, p, i, s, r, n: (r, [])):
+            self.assertEqual(schedule.dispatch([q], None, 1), (0, 'budget'))
+            self.assertEqual(schedule.dispatch([q], None, 1), (1, None))
+        self.assertEqual(len(claims), 3)
+        self.assertEqual(len(set(claims)), 1)
+        self.assertNotEqual(claims[0], digest(q.plan))
+        self.assertEqual(q.state['retried']['3:11']['report'], old)
+        self.assertFalse(q.eligible())
+        self.assertEqual(self.job.call_count, 2)
+
+    def test_provider_precedes_ordinary_cost_and_replay_precedes_provider(self):
+        self.policy.providers = {'3:1': ['src/Consumer.cpp']}
+        provider = self.queue([('3:1', {'src/H.h': b'h'}, [('3:10', 100)])], pool=True)
+        regular = self.queue([('3:2', {}, [('3:11', 3)])], pool=True)
+        interrupted = self.queue([('3:3', {}, [('3:12', 30)])], pool=True, batch=['3:12'])
+        self.assertEqual(schedule.dispatch([regular, provider, interrupted], None, 3), (3, None))
+        self.assertEqual(self.calls, ['3:12', '3:10', '3:11'])
+
+    def test_blockers_and_data_only_dispatch(self):
+        from recon import auto_blockers
+        for reason, kind in [('vtable calls', 'dispatch'), ('header conflicts', 'type'),
+                             ('missing compiler dependencies', 'dependency'), ('experimental compiler settings', 'compiler'),
+                             ('.rodata string', 'data'), ('', 'body')]:
+            self.assertEqual(auto_blockers.classify(reason)['kind'], kind)
+        best = dict(state='unverified', percentage=100,
+                    diagnostics='uninitialised data: requires unit verification')
+        self.assertTrue(auto_blockers.data_only(best))
+        self.assertFalse(auto_blockers.data_only(dict(best, percentage=98)))
+        self.assertFalse(auto_blockers.data_only(dict(best, state='different')))
+        q = self.queue([('3:1', {}, [('3:11', 20)])], finished={
+            '3:11': dict(status='parked', best=best, runs=[], worker_inputs={'headers': 'old'})})
+        self.assertEqual(q.blockers['3:11']['kind'], 'data')
+        self.assertFalse(q.ready)

@@ -2,7 +2,7 @@
 from contextlib import closing
 from dataclasses import dataclass
 
-from . import (auto, auto_evidence, auto_plan, auto_published, auto_reconcile, build,
+from . import (auto, auto_blockers, auto_evidence, auto_plan, auto_published, auto_reconcile, build,
                comparison, disasm)
 from .config import ReconError
 from .util import digest
@@ -42,9 +42,11 @@ class Policy:
         self.live = comparison.source_inputs(config.root)
         self.calls = {}
         self.evidence = auto_evidence.current(config, profile)
+        self.providers = {}
         self.scope = None
         if production:
-            from . import auto_promote
+            from . import auto_coverage, auto_promote
+            self.providers = auto_coverage.providers(config)
             self.scope = auto_promote._registered(config)
             self.sources = {p: (config.root/p).read_bytes() for p in self.live}
             mapping = build.description_path(config, auto_plan.PROGRAM)
@@ -92,7 +94,8 @@ class Policy:
 def rank(row):
     missing, calls = row['unresolved'], row['calls']
     # A stronger association can break a dependency tie, never bypass a prerequisite.
-    return (missing is None, missing, row['headers'], -auto_evidence.LEVELS.get(row.get('correspondence'), 0),
+    return (not row.get('needed_by'), missing is None, missing, row['headers'],
+            -auto_evidence.LEVELS.get(row.get('correspondence'), 0),
             not row.get('type_evidence'), calls is None, calls, row['size'], row['symbol'])
 
 
@@ -101,7 +104,8 @@ def draft_priority(plan, key, policy):
     # ordered the remaining ties by source size and file identity.
     missing, headers = dependency_cost(plan['units'][key], plan['files'], policy.live)
     level = auto_evidence.draft_support(policy.config, policy.evidence, plan)['correspondence']
-    return 2, False, missing, headers, -auto_evidence.LEVELS.get(level, 0), True, True, None, float('inf')
+    return (2, key not in getattr(policy, "providers", {}), False, missing, headers,
+            -auto_evidence.LEVELS.get(level, 0), True, True, None, float('inf'))
 
 
 @dataclass
@@ -126,8 +130,22 @@ class Queue:
         batch = state.get('batch')
         self.replay = batch['symbols'] if batch and batch['phase'] not in state.get('checked', []) else []
         self.interrupted = bool(INTERRUPTED.intersection(state))
-        pending = [i for i in plan['pilot']+plan['remainder'] if i['symbol'] not in state['finished']
-                   and self.rows[i['symbol']]['state'] == 'different']
+        self.blockers, self.retries = {}, {}
+        pending = []
+        for item in plan['pilot']+plan['remainder']:
+            sid = item['symbol']
+            row = self.rows[sid]
+            job = state['finished'].get(sid)
+            if row['state'] == 'exact':
+                continue
+            if row['state'] != 'different' or job:
+                blocker = auto_blockers.classify(row=row, report=job)
+                self.blockers[sid] = dict(blocker, unit=item['unit'])
+                why = auto_blockers.retry(self.view, plan, item, row, state, self.policy.evidence)
+                if not why:
+                    continue
+                self.retries[sid] = why
+            pending.append(item)
         active = {state[k].get('symbol') for k in ('active', 'paused', 'pending') if k in state}
         self.deferred, self.ready = {}, []
         owners = {}
@@ -141,10 +159,12 @@ class Queue:
             cost, reason = owners[key]
             if reason and sid not in active:
                 self.deferred[sid] = reason
+                self.blockers[sid] = dict(auto_blockers.classify(reason), unit=key)
                 continue
             support = auto_evidence.strength(self.view, self.policy.evidence, item)
             self.ready.append(dict(item, source=plan['units'][key], unresolved=cost.get('unresolved'),
-                                   headers=cost.get('headers'), **support))
+                                   headers=cost.get('headers'), needed_by=self.policy.providers.get(key, []),
+                                   retry=self.retries.get(sid), **support))
         self.policy.index(self.ready)
         for item in self.ready:
             item['calls'] = self.policy.calls.get(item['symbol'])
@@ -190,10 +210,11 @@ def dispatch(queues, image, limit, *, resume_only=False):
         groups = auto_extend.batches(queue.root, queue.plan, queue.base, queue.state,
                                      size=max(1, min(3, size)), ready=queue.ready)
         group = next(groups)
-        before = len(queue.state['finished'])
+        before = len(queue.state['finished'])+len(queue.state.get('retried', {}))
         result = auto.process(queue.view, queue.plan, image, rows, queue.state, [group],
-                              None if limit is None else limit-count, deferred=queue.deferred)
-        completed = len(queue.state['finished'])-before
+                              None if limit is None else limit-count, deferred=queue.deferred,
+                              retries=queue.retries)
+        completed = len(queue.state['finished'])+len(queue.state.get('retried', {}))-before
         queue.dispatched += completed
         count += completed
         if 'stopped' in result or resume_only:
