@@ -19,7 +19,7 @@ from match.windows import compare
 from recon import build, retail
 from recon.config import Config, ReconError
 from recon.util import atomic_bytes, atomic_json, digest, dumps
-from auto_windows_build import objects
+from recon.auto_windows_build import objects
 from three_windows import FILES, UNITS
 from windows_pilot import read_input, summary, unique_keys
 

@@ -33,6 +33,7 @@ the current limits of the compiler evidence.
 | `python3 -m recon auto repair --limit 1` | Try one supported declaration change from retained evidence in the continuation. |
 | `python3 -m recon auto profiles --limit 4` | Complete up to three discovery builds and one independent validation. |
 | `python3 -m recon auto advance --units 1 --limit 2` | Run a bounded pass with one additional owner and a shared budget of two function dispatches. |
+| `python3 -m recon auto windows --compile` | Compile the current shared production sources for the Windows dedicated server and record a provisional comparison. Omit `--compile` for an offline replay. |
 | `python3 -m recon auto bootstrap` | Preview the first complete production units. Add `--apply` to request installation after validation. |
 | `python3 -m recon auto promote --units 2 --limit 1` | Try up to two new production units with one completion proposal per file. No worker calls. Add `--apply` to install complete units. |
 | `python3 -m recon auto promote --unit 33:571` | Select one unmapped continuation or enrolled file, including a previously blocked file. |
@@ -389,6 +390,10 @@ Check a local measurement with `python3 -m recon progress --measure bf2-linux-ia
 and the saved pages with `python3 -m recon progress --check`.
 
 ## Windows comparison
+
+Use [shared production verification](windows-shared.md) for the current
+production sources. The following historical comparison uses frozen
+isolated files. A changed queue plan or judge invalidates its saved replay.
 
 With the original Windows dedicated executable and the matching compiler
 kit on the configured host, run the following commands once per frozen

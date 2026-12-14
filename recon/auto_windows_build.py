@@ -1,8 +1,4 @@
-"""Isolated single-pass MSVC compilation for the fixed eight-unit pilot.
-
-Only source bytes and kit fingerprints are sent to the configured build host.
-The compiler command is the same one used by the previous Windows pilot.
-"""
+"""Disposable MSVC compilation and offline replay of bounded sets of shared inputs."""
 import base64
 from hashlib import sha256
 import inspect
@@ -11,12 +7,62 @@ from pathlib import Path
 import re
 import shlex
 import subprocess
+import tempfile
 
-from recon import kitproof, remote
-from recon.config import ReconError
-from recon.util import digest, file_hash
-from three_windows import KIT, ROOTFS, compile_command, local_identity, save_objects
-from windows_pilot import read_input, unique_keys
+from . import kitproof, remote, toolchains
+from .config import ReconError
+from .util import digest, dumps, file_hash
+
+
+KIT = 'msvc1310'
+# Checked kit rootfs in the committed proof. The local image ID can vary
+# across installations of this same filesystem.
+ROOTFS = 'c95a72b0c57b18a95c0f68bd7d91aea99dd1edef73bd9a716fbe24e33123907d'
+
+
+def read_input(path):
+    if (path.resolve() != path or not path.is_file() or path.stat().st_nlink != 1
+            or path.stat().st_size > 1024*1024):
+        raise ValueError('missing, linked or oversized pilot input: '+path.name)
+    return path.read_bytes()
+
+
+def unique_keys(pairs):
+    if len(dict(pairs)) != len(pairs):
+        raise ValueError('duplicate key in compilation record')
+    return dict(pairs)
+
+
+def compile_command(unit):
+    return ['wine', '/opt/msvc1310/bin/cl.exe', '/nologo', '/c', '/O2', '/MD', '/DDEDICATED=1',
+            r'/IZ:\opt\msvc1310\include', r'/IZ:\opt\msvc1310\psdk\include', r'/IZ:\checkout',
+            '/Fo'+Path(unit).stem+'.obj', 'Z:\\checkout\\'+unit.replace('/', '\\')]
+
+
+def local_identity(config, installed):
+    if installed['rootfs'] != ROOTFS:
+        raise ValueError('unexpected kit rootfs for Windows pilot')
+    # Query the same local engine as proof_runner, even if a build host is configured.
+    result = toolchains.engine(config, ['image', 'inspect', '--format', '{{.Id}}',
+                                        toolchains.image_tag(config, KIT)], capture_output=True, text=True)
+    image = result.stdout.strip().removeprefix('sha256:')
+    if result.returncode or not re.fullmatch('[a-f0-9]{64}', image):
+        raise ValueError('missing local kit image identity')
+    return dict(kit=KIT, image=image, rootfs=installed['rootfs'])
+
+
+def save_objects(folder, report, objects):
+    folder.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=folder.parent) as temp:
+        pending = Path(temp)/'objects'
+        pending.mkdir(mode=0o700)
+        for name, data in objects.items():
+            (pending/name).write_bytes(data)
+        receipt = dumps(report).encode()
+        if len(receipt) > 1024*1024:
+            raise ValueError('oversized pilot compilation record')
+        (pending/'results.json').write_bytes(receipt)
+        pending.rename(folder)
 
 
 def _serve(payload):
@@ -31,7 +77,7 @@ def _serve(payload):
     from recon.util import file_hash
 
     config = Config('.')
-    if 'build_host' in config.data or len(payload['units']) not in (3, 8):
+    if 'build_host' in config.data or not 1 <= len(payload['units']) <= 16:
         raise ValueError('unexpected build host or unit count')
     folder = config.root/'toolchains'/KIT
     pins = {k: file_hash(folder/k) for k in ('lock', 'expect.toml', 'media.lock')}
@@ -102,26 +148,50 @@ def _call(config, payload):
     return json.loads(result.stdout, object_pairs_hook=unique_keys)
 
 
-def objects(config, files, units, *, compile=False):
-    """Compile once in a disposable tree or recheck the recorded bytes offline."""
+def _request(config, files, units, shared):
     pins = {k: file_hash(config.root/'toolchains'/KIT/k) for k in ('lock', 'expect.toml', 'media.lock')}
     sources = {k: sha256(data).hexdigest() for k, data in files.items()}
-    if (len(units) not in (3, 8) or len({Path(name).stem.lower() for name in units}) != len(units)
+    if (not 1 <= len(units) <= 16 or not shared and len(units) not in (3, 8)
+            or len(files) > 512 or sum(map(len, files.values())) > 16*1024*1024
+            or len({Path(name).stem.lower() for name in units}) != len(units)
             or set(units) != {p for p in files if p.endswith('.cpp')}
             or len(files) != len({p.lower() for p in files})
-            or any(not remote.safe_name(p) or Path(p).suffix not in ('.cpp', '.h', '.hpp', '.inl')
+            or any(not remote.safe_name(p) or not re.fullmatch(r'[A-Za-z0-9_./+-]+', p)
+                   or Path(p).suffix not in ('.cpp', '.h', '.hpp', '.inl')
                    for p in files)):
         raise ValueError('invalid pilot source set')
     commands = [compile_command(u) for u in units]
     key = digest([sources, pins, commands])
-    folder = config.root/'state/auto/windows'/key
-    if folder.resolve() != folder or compile and folder.exists():
+    folder = config.root/('state/windows' if shared else 'state/auto/windows')/key
+    if folder.resolve() != folder:
+        raise ValueError('linked Windows output')
+    return folder, pins, sources, commands
+
+
+def recorded(config, files, units):
+    """A present record must replay, including a damaged record or broken link."""
+    folder, _, _, _ = _request(config, files, units, True)
+    current = folder/'current.json'
+    return current.exists() or current.is_symlink()
+
+
+def objects(config, files, units, *, compile=False, shared=False):
+    """Compile once in a disposable tree or recheck the recorded bytes offline."""
+    folder, pins, sources, commands = _request(config, files, units, shared)
+    if compile and not shared and folder.exists():
         raise ValueError('linked or existing Windows pilot output')
     if compile:
         report = _call(config, dict(units=units, pins=pins, sources=sources,
                                     files={k: base64.b64encode(v).decode('ascii') for k, v in files.items()}))
     else:
+        if shared:
+            current = json.loads(read_input(folder/'current.json'), object_pairs_hook=unique_keys)
+            if not re.fullmatch('[a-f0-9]{64}', current['compilation_sha256']):
+                raise ValueError('invalid Windows compilation reference')
+            folder /= current['compilation_sha256']
         report = json.loads(read_input(folder/'results.json'), object_pairs_hook=unique_keys)
+        if shared and digest(report) != folder.name:
+            raise ValueError('changed Windows compilation record')
     identity = report['identity']
     if (identity['kit'] != KIT or identity['rootfs'] != ROOTFS or not re.fullmatch('[0-9a-f]{64}', identity['image'])
             or report['pins'] != pins or report['sources'] != sources or len(report['compiles']) != len(units)):
@@ -136,10 +206,17 @@ def objects(config, files, units, *, compile=False):
                 raise ValueError('object attributed to failed compilation')
             continue
         data = base64.b64decode(row.pop('data'), validate=True) if compile else read_input(folder/name)
-        if (len(data) != row['bytes'] or sha256(data).hexdigest() != row['sha256']
+        if (len(data) > 1024*1024 or len(data) != row['bytes'] or sha256(data).hexdigest() != row['sha256']
                 or kitproof.comp_id(data) != (96, 3077)):
             raise ValueError('changed object or unexpected compiler')
         saved[name] = data
     if compile:
-        save_objects(folder, report, saved)
+        if shared:
+            folder /= digest(report)
+        if folder.exists():
+            if (not shared or read_input(folder/'results.json') != dumps(report).encode()
+                    or any(read_input(folder/k) != v for k, v in saved.items())):
+                raise ValueError('changed saved Windows compilation')
+        else:
+            save_objects(folder, report, saved)
     return folder, report, saved

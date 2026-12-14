@@ -1,6 +1,5 @@
 """Compare the saved three-unit Windows objects against provisional retail ranges offline."""
 import argparse
-from collections import Counter
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -10,6 +9,8 @@ from match.coff import COFF
 from match.pe import PE
 from match.windows import compare
 from recon import kitproof
+from recon.auto_windows import summary
+from recon.auto_windows_build import read_input, unique_keys
 from recon.config import Config, ReconError
 from recon.util import digest, dumps, file_hash
 from three_windows import KIT, ROOTFS, UNITS, candidate, compile_command
@@ -18,18 +19,6 @@ from three_windows import KIT, ROOTFS, UNITS, candidate, compile_command
 PROGRAM = 'bf2-w32ded'
 METHODS = {'Mat3': 5, 'ActionBuffer': 8, 'Vote': 14}
 HINTS_SHA256 = 'ab0d58d19141ec602adeba272e2fac72b584256eaa629172c60dac1b7709fb3b'
-
-
-def read_input(path):
-    if path.resolve() != path or not path.is_file() or path.stat().st_size > 1024*1024:
-        raise ValueError('missing, linked or oversized pilot input: '+path.name)
-    return path.read_bytes()
-
-
-def unique_keys(pairs):
-    if len(dict(pairs)) != len(pairs):
-        raise ValueError('duplicate key in compilation record')
-    return dict(pairs)
 
 
 def saved_objects(root, sources):
@@ -64,18 +53,6 @@ def saved_objects(root, sources):
             raise ValueError('wrong compiler identity for '+unit)
         objects[group] = COFF(data)
     return objects, sha256(record).hexdigest(), identity
-
-
-def summary(rows):
-    fields = Counter(field['state'] for row in rows for field in row['relocation_fields'])
-    scored = [row for row in rows if row['percentage'] is not None]
-    states = Counter(row['state'] for row in rows)
-    return dict(methods=len(rows), scored=len(scored), exact=states['exact'], states=dict(states),
-                full_byte_agreement=sum(r['percentage'] == 100 for r in scored),
-                equal_bytes=sum(r['equal_bytes'] for r in scored),
-                scored_original_bytes=sum(r['original_size'] for r in scored),
-                scored_candidate_bytes=sum(r['candidate_size'] for r in scored),
-                relocation_fields={state: fields[state] for state in ('equal', 'different', 'unresolved')})
 
 
 def run(config, name, *, discovered=False):

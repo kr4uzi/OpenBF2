@@ -92,7 +92,8 @@ def parser():
     auto = commands.add_parser('auto', help='prepare, run or inspect the isolated function queue')
     auto.add_argument('action', choices=['prepare', 'run', 'status', 'verify', 'continue', 'recheck',
                                          'discover', 'schedule', 'evidence', 'expand', 'repair', 'profiles', 'eligible', 'publish',
-                                         'bootstrap', 'advance', 'promote'])
+                                         'bootstrap', 'advance', 'promote', 'windows'])
+    auto.add_argument('--compile', action='store_true', help='build fresh Windows comparison objects')
     auto.add_argument('--pilot', action='store_true', help='stop after the frozen pilot')
     auto.add_argument('--limit', type=int, help='function, repair or compiler experiment bound')
     auto.add_argument('--units', type=int, help='maximum number of source files to examine during expansion or promotion')
@@ -147,6 +148,7 @@ def main(argv=None):
                            auto_publish, auto_repair, ownership_profile)
             selected = args.profile or ownership_profile.PATH
             if (args.action != 'run' and args.pilot
+                    or args.compile and args.action != 'windows'
                     or args.limit is not None and args.action not in (
                         'run', 'continue', 'expand', 'advance', 'repair', 'profiles', 'promote')
                     or args.limit is not None and args.limit < 1
@@ -185,7 +187,10 @@ def main(argv=None):
                         view, publish=publish, profile=selected, experiment=args.experiment or '1', symbols=args.symbol))
             else:
                 with command_signals(), run_lock(config.root):
-                    if args.action == 'evidence':
+                    if args.action == 'windows':
+                        from . import auto_windows
+                        result = auto_windows.run(config, compile=args.compile)
+                    elif args.action == 'evidence':
                         from . import auto_evidence
                         result = auto_evidence.run(config, args.symbol)
                     elif args.action == 'advance':
@@ -217,6 +222,7 @@ def main(argv=None):
                         result = auto.run(config, limit=args.limit, pilot=args.pilot, verify=args.action == 'verify')
             print(dumps(result), end='')
             return int('stopped' in result or result.get('status') == 'blocked'
+                       or args.action == 'windows' and result['status'] != 'measured'
                        or args.action == 'publish' and (result['blocked'] > 0 or not result['candidates']))
         elif args.command == 'extract':
             from . import extract

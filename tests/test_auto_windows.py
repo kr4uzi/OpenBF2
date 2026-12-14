@@ -8,7 +8,7 @@ import unittest
 from unittest.mock import patch
 
 import auto_windows as pilot
-import auto_windows_build as host
+from recon import auto_windows_build as host
 from match.pe import PE
 from recon.util import atomic_json
 from test_match_pe import image
