@@ -1,0 +1,119 @@
+{
+  "corrected_files": {
+    "cache/calibration-inputs/ownership/IO/Console/BackendConsole.h": "583b193b62938a2878959a378e8e0dbec3ea03d5b621eef1efd93e5176972f6a",
+    "cache/calibration-inputs/ownership/IO/Console/LocalConsole.cpp": "c96c9aa338058bedd32053d5a5bb0338e96bba494d73a5aca64c5af361df38ea",
+    "cache/calibration-inputs/ownership/IO/Console/LocalConsole.h": "cefb20ec0301525f19aac78f009542476ea885dbf693880f28e462c9c94ed17f"
+  },
+  "eligibility": "All strong component constructors and destructors, including each ABI entry, and direct component field stores and payload address getters. Compile the entire source files. Exclude delegation, shared state and the separate holder class. Require all probes.",
+  "eligible": {
+    "33:2007": {
+      "accessor": [
+        48003,
+        20395
+      ],
+      "constructor": [
+        25329,
+        36278
+      ],
+      "destructor": [
+        33357,
+        25775,
+        51305
+      ]
+    },
+    "33:2098": {
+      "accessor": [
+        37643,
+        28116
+      ],
+      "constructor": [
+        66651,
+        61370
+      ],
+      "destructor": [
+        46055,
+        40764,
+        19949
+      ]
+    }
+  },
+  "omitted": {
+    "33:2007": {},
+    "33:2098": {
+      "33:18122": "global removal",
+      "33:18414": "holder query",
+      "33:18971": "holder class",
+      "33:19511": "template call",
+      "33:26462": "holder class",
+      "33:28471": "holder class",
+      "33:34400": "template call",
+      "33:55506": "template call",
+      "33:58096": "global registration",
+      "33:59627": "template call",
+      "33:59798": "template call",
+      "33:63378": "holder call and static state",
+      "33:63673": "holder class"
+    }
+  },
+  "ownership_sha256": "13a6b367770483c84feab921e8dcb5ac021441412fe6c38e909a9f7c06c050c7",
+  "prior_sha256": "c7f240d64071998c80d0a82f0cf4c07fd90aeb5a344ed238d65878b269040bb1",
+  "ranking": "Exact discovery functions, unique exact bytes, then declaration order.",
+  "reference": "f8cd6928e0ed9e77a1f2d35a3419aa59f9d4b582",
+  "reference_pins": {
+    "Game/IGameLogic.h": "50a6f56c2ffffd1cc2207c1d5e91db7fc9665cd8e2aac42ffc7ea4f8dd501510",
+    "Game/Objects/AbilityGLCompTemplate.h": "a2fde42c68542c46ff9942fe265692e27cc0e5d5f11112e979905645d1ef9d1d",
+    "Game/Objects/CompTemplateInterfaces.h": "78b9428d1c0fe66fb1b47d561bf734084f7f73514172fac43079469a6ee1c0b9",
+    "Game/Objects/GameLogicComp/AbilityGLComp.cpp": "babba52daf638799e2b1b7cbd530aa1adf22cf928576b8239717e430c85a4954",
+    "Game/Objects/GameLogicComp/AbilityGLComp.h": "bc18936217e710bbddc88b05a64031ad310a648ac775cefeda0e86b537464b27",
+    "Game/Objects/GameLogicComp/IAbilityGLComp.h": "9ffd8cf0814ef8e6924cb0351d2668944559e73cbcc644bd96d1ad64be476540",
+    "Game/Objects/IObjectTemplateComponent.h": "275d2a9592b9a266997e0c03f67b6e907661df0ab7624ab6308422272cdc93d2",
+    "Game/Objects/IStrategicObjectComp.h": "2eb0724eab3adb0498ab6a4a83cf6534ff80055f8f3343dbbb7fdda7ae3ff18a",
+    "Game/Objects/StrategicObjectComp.cpp": "a05f5fadf6f5e82ebb430d0cd765203d309f9ffa3f61af4bf34deffc7ff49315",
+    "Game/Objects/StrategicObjectComp.h": "a8cfe850b0aad54a1b095de3f0466ab8a5cb156f73298b35f71483b8633c49ef",
+    "Game/Objects/StrategicObjectCompTemplate.h": "8b664abbdcb187e9b2eeec5d329c8a13d4cd230fb65b7393b6207ba218b48663"
+  },
+  "required_controls": [
+    "33:12214",
+    "33:61111",
+    "33:59090",
+    "33:37981",
+    "33:45270",
+    "33:29977",
+    "33:63197",
+    "33:20583",
+    "33:11493",
+    "33:17693",
+    "33:37408",
+    "33:15201"
+  ],
+  "study": {
+    "anchors": [
+      "33:25511",
+      "33:23148",
+      "33:15235",
+      "33:60004",
+      "33:58978",
+      "33:67191",
+      "33:32612",
+      "33:26380",
+      "33:45429",
+      "33:18117",
+      "33:43097",
+      "33:64673"
+    ],
+    "discovery": {
+      "path": "cache/ownership-discovery.json",
+      "sha256": "c7deff80a50569cd94ea2c01713c7f291c710d91e398201f9bf5358afe46bf9e"
+    },
+    "holdout": {
+      "path": "cache/ownership-holdout.json",
+      "sha256": "3a2cd262afdad829176250a1d30c72d6f9500b635ba9850a7ec61459991911ff"
+    },
+    "version": 2,
+    "worker_includes": [
+      "src",
+      "include"
+    ]
+  },
+  "version": 1
+}
