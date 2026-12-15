@@ -37,7 +37,7 @@ class Ledger(unittest.TestCase):
         with (patch.object(auto_graph, 'signals', return_value=self.signals) as read,
               patch.object(auto_graph, 'prepare', return_value=dict(indexed=6)) as build):
             self.assertEqual(ledger.index(self.policy, plans), {})
-            read.assert_called_once_with(*args)
+            read.assert_called_once_with(*args, direct=self.policy.direct)
             self.assertEqual(self.policy.graph, self.signals)
             build.assert_not_called()
             read.return_value = {}

@@ -49,6 +49,22 @@ class Graph(unittest.TestCase):
     def read(self):
         return graph.signals(self.config, self.profile, [dict(self.item, rank=4), self.item])
 
+    def test_direct_edges_are_discarded_on_truncation_or_missing_input(self):
+        edges = {'old': set()}
+        signals = graph.signals(self.config, self.profile, [self.item], direct=edges)
+        self.assertEqual(edges, {'2:5': {'2:4'}})
+        self.assertEqual(signals, self.read())
+        core = self.row['core']
+        core['counts']['outgoing'] = rea_index.LIMIT+1
+        core['outgoing'] = [dict(symbol='2:4', kind='call')]*rea_index.LIMIT
+        self.save()
+        self.assertTrue(graph.signals(self.config, self.profile, [self.item], direct=edges)['2:5']['truncated'])
+        self.assertFalse(edges)
+        self.path.unlink()
+        edges['old'] = set()
+        self.assertFalse(graph.signals(self.config, self.profile, [self.item], direct=edges))
+        self.assertFalse(edges)
+
     def test_neighbours_not_sites_or_self_and_late_cache_invalidation(self):
         before = self.path.read_bytes()
         with patch.object(rea_index, 'build', side_effect=AssertionError('rebuilt on read')):

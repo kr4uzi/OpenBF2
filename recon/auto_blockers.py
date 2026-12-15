@@ -62,6 +62,9 @@ def evidence(config, plan, item, row, doc):
     observed = (file_hash(path) if path.is_file() and path.resolve() == path and path.stat().st_size <= 2**20
                 else None)
     inputs = dict(headers=digest(headers), correspondence=support['correspondence'], observation=observed)
+    callees = getattr(config, 'exact_callees', {})
+    if item['symbol'] in callees:
+        inputs['callees'] = sorted(note['symbol'] for note in callees[item['symbol']])
     notes = getattr(config, 'issue_notes', {}).get(item['symbol'], [])
     # A different version merits a local comparison only. Its rejection
     # cannot create a new paid reservation.
@@ -91,4 +94,8 @@ def retry(config, plan, item, row, state, doc):
         return 'new verified observation input'
     if after.get('findings') and after['findings'] != before.get('findings'):
         return 'verified shared header in current compiler inputs'
+    # An older report without this sample cannot prove the callee was missing.
+    if ('callees' in before and set(before['callees']) < set(after.get('callees', ()))
+            and not prior.get('header_request')):
+        return 'new exact direct callee declaration'
     return None

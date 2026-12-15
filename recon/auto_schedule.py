@@ -245,7 +245,8 @@ class Queue:
             # unresolved parked body stops the fallback across passes until
             # a repair succeeds. A saved batch or earned retry is independent.
             fallback = fresh and key in self.holds and sid not in self.retries
-            if fallback and (key in self.worked or len(self.holds[key]) >= 2):
+            refill = fallback and sid in getattr(self.policy, 'refill', ())
+            if fallback and (key in self.worked or len(self.holds[key]) >= 2 and not refill):
                 self.deferred[sid] = 'waiting for parked functions '+', '.join(self.holds[key])
                 continue
             if key not in owners:
@@ -265,6 +266,8 @@ class Queue:
             if fallback:
                 support = dict(support, parked_siblings=self.holds[key],
                                baseline_percentage=self.rows[sid].get('percentage', 0))
+            if refill:
+                support['refill'] = True
             self.ready.append(dict(item, source=plan['units'][key], unresolved=cost.get('unresolved'),
                                    headers=cost.get('headers'), needed_by=self.policy.providers.get(key, []),
                                    retry=self.retries.get(sid), **progress.get(key, {}), **support))

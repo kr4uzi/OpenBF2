@@ -432,7 +432,7 @@ def _repair(measured, tasks, image, limit, *, board=None):
 def preview(config, *, ledger=False, blockers=False):
     """Inspect priorities. Explicit ledger refresh may update private advisory indexes."""
     from .auto_blockers import classify
-    from . import auto_targets, auto_ledger
+    from . import auto_targets, auto_ledger, auto_refill
     catalog, drafts, _ = discover(config)
     plan = auto.read(auto_plan.folder(auto_extend.extended(config))/'plan.json')
     profile = plan['profile']
@@ -441,7 +441,10 @@ def preview(config, *, ledger=False, blockers=False):
     order, measured = _queues(config, catalog, drafts, policy)
     queues = [_continuation(config, policy), *measured.values()]
     auto_schedule.rank_types(queues)
+    auto_refill.bind(policy, queues)
     board = auto_issues.Board(policy, queues)
+    if not any(k not in measured for k in order):
+        auto_refill.replenish(policy, queues)
     if blockers:
         return board.save()
     if ledger:
@@ -554,11 +557,18 @@ def run(config, units, limit=0, *, continuation=False, production=False, before_
         queues.extend(measured.values())
     if queues and not stopped:
         auto_schedule.rank_types([*measured.values(), *(queues[:1] if continuation else [])])
+        if ledger and not recovering:
+            from . import auto_refill
+            auto_refill.bind(policy, queues)
         if board:
             board.queues = queues
             board.refresh()
             selection['issues'] = board.save()
         if ledger and not recovering:
+            if limit and not config.publication_pilot and not order:
+                selection['refill'] = auto_refill.replenish(policy, queues)
+                if selection['refill']:
+                    log('Additional independent offers', len(selection['refill']), flush=True)
             selection['ledger'] = auto_ledger.snapshot(config, policy, queues, drafts,
                                                       [k for k in order if k not in admitted], index)
         # A local production transaction must finish before the next paid

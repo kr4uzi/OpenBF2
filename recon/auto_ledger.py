@@ -31,7 +31,8 @@ def index(policy, plans, *, prepare=False):
     summary = {}
     if prepare:
         summary = auto_graph.prepare(policy.config, policy.profile, items, limit=1024)
-    policy.graph = auto_graph.signals(policy.config, policy.profile, items)
+    policy.direct = {}
+    policy.graph = auto_graph.signals(policy.config, policy.profile, items, direct=policy.direct)
     return summary
 
 
@@ -52,7 +53,7 @@ def snapshot(config, policy, queues, drafts, order, index):
             if offer:
                 row['ranking'] = {k: offer[k] for k in (
                     'remaining', 'unit_gaps', 'unverified', 'unresolved', 'headers', 'calls', 'parked_siblings',
-                    'correspondence', 'type_consumers', 'issue_impact') if k in offer}
+                    'correspondence', 'type_consumers', 'issue_impact', 'refill', 'retry') if k in offer}
             if queue is None:
                 row['state'] = 'unmeasured' if key in admissions else 'build blocked'
             else:
