@@ -6,7 +6,7 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock, patch
 
-from recon import (auto_advance, auto_commit, auto_dashboard, auto_promote, auto_supervise,
+from recon import (auto_advance, auto_commit, auto_dashboard, auto_efficiency, auto_promote, auto_supervise,
                    journal, loop, progress, publish_git)
 from recon.config import ReconError
 from recon.util import file_hash
@@ -90,6 +90,24 @@ class Publication(unittest.TestCase):
         self.assertTrue(json.loads(git(self.remote, 'show', 'matching:'+result['receipt']))['applied'])
         self.assertEqual(git(self.remote, 'show', 'matching:'+auto_commit.MAPPING), '{"edited":true}')
         self.assertEqual(git(self.remote, 'show', 'matching:src/owner.h'), 'int owner;')
+        # The producer stopped before accounting. Recovery pushed this commit
+        # without another trial. Use its applied receipt, never the dirty copy.
+        delivery = result['publication']
+        (self.root/result['receipt']).write_text('{}')
+        pilot = dict(delivery, status='passed')
+        state = dict(version=1, status='blocked', claims={}, dispatched=0,
+                     published=[], pilot=pilot, last_push=delivery)
+        path = self.root/auto_supervise.RECORD
+        auto_supervise._save(path, state)
+        original = path.read_bytes()
+        self.assertEqual(auto_supervise.status(self.config)['published'], ['33:1'])
+        self.assertEqual(auto_efficiency.report(self.config)['accepted_units'], 1)
+        self.assertEqual(path.read_bytes(), original)
+        self.assertEqual(auto_supervise.published(self.config, dict(state, published=['33:1'])), ['33:1'])
+        self.assertEqual(auto_supervise.published(self.config, dict(state, last_push={})), ['33:1'])
+        for change in [dict(status='blocked'), dict(commit=self.parent), dict(sources=[SOURCE]),
+                       dict(commit='--all'), dict(commit='0'*40)]:
+            self.assertFalse(auto_commit.delivered_owners(self.root, delivery | change))
 
     def test_private_result_never_contacts_remote(self):
         with patch.object(publish_git, '_tip', side_effect=AssertionError):
@@ -136,6 +154,7 @@ class Publication(unittest.TestCase):
         self.assertEqual(result['pilot']['commit'], commit)
         self.assertEqual(result['pilot']['sources'], [SOURCE])
         self.assertEqual(result['pilot']['used'], 1)
+        self.assertEqual(result['published'], [])
         self.assertEqual(self.tip(), commit)
         self.assertEqual(git(self.remote, 'show', 'matching:'+SOURCE), 'int a;')
         self.assertFalse(self.intent.exists())

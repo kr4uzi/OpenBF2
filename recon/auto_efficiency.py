@@ -149,7 +149,7 @@ def _report(config, state):
                 tier_exact[job['tier']].add(sid)
     unresolved = len(claims)-len(seen)
     totals = _metrics(jobs, incomplete=bool(unresolved))
-    units = len(set(state.get('published', [])))
+    units = len(auto_supervise.published(config, state))
     cost, known = totals['cost_usd'], totals['known_cost_usd']
     return dict(status=state.get('status', 'absent'), passes=state.get('passes', 0),
                 activity=state.get('activity'), pilot=state.get('pilot'),

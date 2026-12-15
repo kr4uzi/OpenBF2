@@ -73,6 +73,44 @@ def _outputs(name, proof, inputs):
     return outputs
 
 
+def delivered_owners(root, delivery):
+    """Recover accounting from a recorded push, even if the installing pass stopped.
+
+    Only read newly added owner receipts in this commit. A changed source path
+    alone could just be an edit to a previously installed body. This result
+    supplies no match evidence and cannot release the publication pilot.
+    """
+    from . import publish_git
+    commit = delivery.get('commit')
+    if (delivery.get('status') not in ('passed', 'pushed') or not isinstance(commit, str)
+            or not re.fullmatch(r'[0-9a-f]{40}(?:[0-9a-f]{24})?', commit)):
+        return []
+    try:
+        sources = set(delivery['sources'])
+        if not sources:
+            return []
+        paths = publish_git._git(root, 'diff-tree', '--no-commit-id', '--name-only', '-z', '-r',
+                                 '--diff-filter=A', commit, '--', 'results/headers').split(b'\0')
+        owners = []
+        for raw in paths:
+            name = raw.decode('utf-8')
+            if not re.fullmatch(r'results/headers/owners-[0-9a-f]{64}\.json', name):
+                continue
+            proof = json.loads(publish_git._git(root, 'cat-file', 'blob', commit+':'+name))
+            outputs = _outputs(name, proof, proof['before'])
+            files = {p for p in outputs if p.startswith('src/')}
+            if not files or not files <= sources or not isinstance(proof['owners'], dict):
+                return []
+            for key in proof['owners']:
+                if not re.fullmatch(r'[1-9]\d*:[1-9]\d*', key):
+                    return []
+                owners.append(key)
+        return owners
+    except (ReconError, OSError, ValueError, AttributeError, KeyError, TypeError, RecursionError):
+        # Older installations can lack the local commit. Keep the durable counts.
+        return []
+
+
 @contextmanager
 def observe(batch):
     token = _ACTIVE.set(batch)

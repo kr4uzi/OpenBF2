@@ -112,6 +112,10 @@ The numerator includes unsuccessful requests with a recorded price. The
 two denominators count distinct functions solved by a worker and distinct
 units published by this supervisor. Baseline matches do not count as worker
 successes. A function can match while its file still awaits verification.
+After an interrupted push, the reports can recover a file count from the
+applied owner receipt in the recorded local commit. They count each owner
+once, even if both the original pass and the recovery reported it. Editing
+a function in an existing source file adds no new unit.
 An empty denominator gives `null`. Pending requests, unknown charges or
 missing manifests leave the full cost unavailable. Fields beginning with
 `known_` sum just the recorded charges. Repeated source and truncated output

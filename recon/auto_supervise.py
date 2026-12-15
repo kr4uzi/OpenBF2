@@ -4,7 +4,7 @@ import re
 import threading
 import time
 
-from . import auto, auto_advance, auto_dashboard, auto_discover, auto_pilot, build, journal
+from . import auto, auto_advance, auto_commit, auto_dashboard, auto_discover, auto_pilot, build, journal
 from .config import ReconError
 from .output import status as log
 from .util import atomic_json, digest, file_hash
@@ -38,8 +38,21 @@ def summary(state):
     return {k: v for k, v in state.items() if k not in ('before', 'claims', 'version', 'pass_start')}
 
 
+def published(config, state):
+    """Include deliveries recovered by an earlier supervisor without a new owner trial."""
+    units = dict.fromkeys(state.get('published', []))
+    pilot, last = state.get('pilot', {}), state.get('last_push', {})
+    deliveries = {item['commit']: item for item in (pilot, last)
+                  if item.get('status') in ('passed', 'pushed') and isinstance(item.get('commit'), str)}
+    for item in deliveries.values():
+        units.update(dict.fromkeys(auto_commit.delivered_owners(config.root, item)))
+    return list(units)
+
+
 def status(config):
     result = summary(_read(_path(config)))
+    if 'published' in result:
+        result['published'] = published(config, result)
     if 'windows' in result:
         result['windows']['current_inputs'] = result['windows']['inputs'] == auto_dashboard._inputs(config.root)
     if result.get('status') == 'running':
@@ -198,6 +211,7 @@ def _supervise(view, units, limit, passes, retries, publish, windows, resume):
             state.pop('reason', None)
         state.pop('stopped', None)
         state['status'] = 'running'
+        state['published'] = published(view, state)
     else:
         state = dict(version=1, options=options, status='running', passes=0, dispatched=0,
                      claims={}, retries=0, published=[])
@@ -298,6 +312,10 @@ def _supervise(view, units, limit, passes, retries, publish, windows, resume):
                 if publication['status'] == 'blocked':
                     return stop('blocked', publication['reason'])
                 state['last_push'] = publication
+                # Recovery can deliver a prior commit in a pass with no accepted owners.
+                for unit in auto_commit.delivered_owners(view.root, publication):
+                    if unit not in state['published']:
+                        state['published'].append(unit)
             if pending() and (proof := auto_pilot.accepted(view, result)):
                 state['pilot'].update(status='passed', **proof)
                 _save(path, state)
@@ -330,7 +348,7 @@ def _supervise(view, units, limit, passes, retries, publish, windows, resume):
             # the whole run. Only a rejected individual owner can be skipped.
             return stop('blocked', row['reason'] or 'production integration blocked')
         if publish and row['production'] in ('published', 'partial'):
-            state['published'].extend(row['accepted'])
+            state['published'].extend(k for k in row['accepted'] if k not in state['published'])
         if windows and not auto_advance._paused(view) and not auto_advance._resume(view):
             _windows(view, state)
         state['passes'] += 1
