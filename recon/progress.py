@@ -61,7 +61,10 @@ def point(record):
 def validate(row, record):
     fields(record, 'day judge match compiler history')
     m = record['match']
-    fields(m, 'program_sha256 authority input heatmap regions functions units bytes joint vtables')
+    # Older public snapshots lack the intersection of unit verdicts and
+    # exact functions. Preserve those readings until the program is measured.
+    optional = ' partial_units' if 'partial_units' in m else ''
+    fields(m, 'program_sha256 authority input heatmap regions functions units bytes joint vtables'+optional)
     require(m['program_sha256'] == row['sha256'] and not row['blocker'],
             'measurement differs from the checked target inventory')
     require(re.fullmatch('[0-9a-f]{64}', record['judge']) and m['authority'] == 'match.all'
@@ -72,6 +75,10 @@ def validate(row, record):
         counters(group, 'total '+names)
         require(sum(group.values()) == 2*group['total'])
     require(m['functions']['total'] == row['function_symbols_total'] and m['bytes']['total'] == row['unique_code_bytes'])
+    if 'partial_units' in m:
+        partial = m['partial_units']
+        require(number(partial) and partial <= m['functions']['exact']
+                and partial <= m['units']['different'] + m['units']['unverified'])
     if m['input'] == 'no-source':
         require(m['units']['no_source'] == m['units']['total'] and
                 all(m[k]['todo'] == m[k]['total'] for k in ('functions', 'bytes')))

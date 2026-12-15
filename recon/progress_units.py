@@ -39,15 +39,31 @@ def totals(inventory, records):
         result['known'] += 1
         result['scopes'] += count
         if record:
-            verdicts = record['match']['units']
+            match = record['match']
+            verdicts = match['units']
             for key in ('complete', 'library', 'no_source'):
                 result[key] += verdicts.get(key, 0)
             result['unresolved'] += sum(verdicts.get(k, 0) for k in ('different', 'unverified', 'failed'))
+            if 'partial_units' in match:
+                partial = match['partial_units']
+                if not 0 <= partial <= verdicts['different'] + verdicts['unverified']:
+                    raise ValueError('inconsistent partial unit count')
+                result['partial'] = result.get('partial', 0) + partial
+                result['unresolved'] -= partial
         else:
             result['unmeasured'] += count
-    if sum(result[k] for k, _, _ in _VERDICTS) != result['scopes']:
+    if sum(result[k] for k, _, _ in _VERDICTS) + result.get('partial', 0) != result['scopes']:
         raise ValueError('inconsistent file scope totals')
     return result
+
+
+def partial_note(counts, records):
+    text = (f"**Measured partial units** · {counts['partial']:,}. "
+            "A partial unit has at least one exact function from mapped production source. "
+            "Partial units receive no completion credit.")
+    if any('partial_units' not in record['match'] for record in records.values()):
+        text += ' Earlier measurements without this breakdown retain their unresolved counts.'
+    return text
 
 
 def chart(counts, inventory=None):
@@ -55,6 +71,10 @@ def chart(counts, inventory=None):
     n = counts['scopes']
     files = counts['known'] + counts['estimated'] + counts['unknown']
     summary = f"{counts['complete']:,} of {n:,} known file scopes complete." if n else 'No known file scopes.'
+    verdicts = _VERDICTS
+    if 'partial' in counts:
+        summary += f" {counts['partial']:,} measured partial units are excluded from the complete count."
+        verdicts = _VERDICTS[:1] + (('partial', 'Partial', '#e58890'),) + _VERDICTS[1:]
     refs = [row['reference'] for row in (inventory or {}).values() if 'reference' in row]
     panel = Panel(502 if refs else 362, 'Translation unit coverage',
                   f"{summary} "
@@ -66,12 +86,13 @@ def chart(counts, inventory=None):
     panel.label(1040, 102, f"{counts['complete']:,} / {n:,} complete" if n else 'Unknown',
                 24, MINT, 650, end=True)
     x = 40
-    for i, (key, label, color) in enumerate(_VERDICTS):
+    for i, (key, label, color) in enumerate(verdicts):
         value = counts[key]
         width = 1000*value/n if n else 0
-        panel.box(x, 123, width, 16, color, title=f'{label} · {value:,} file scopes')
+        scope = 'file scope' if 'partial' in counts and value == 1 else 'file scopes'
+        panel.box(x, 123, width, 16, color, title=f'{label} · {value:,} {scope}')
         x += width
-        left = 40+205*i
+        left = 40+(1025//len(verdicts))*i
         panel.box(left, 158, 13, 13, color, 3)
         panel.label(left+20, 170, label, 17, MUTED)
         panel.label(left, 202, f'{value:,}', 22, INK, 650, mono=True)
@@ -113,7 +134,11 @@ def chart(counts, inventory=None):
 def caption(row, record):
     count = scopes(row, record)
     if record:
-        return f"{record['match']['units']['complete']:,} / {count:,} complete"
+        match = record['match']
+        text = f"{match['units']['complete']:,} / {count:,} complete"
+        if 'partial_units' in match:
+            text += f", {match['partial_units']:,} partial"
+        return text
     if count is not None:
         return f'{count:,} scopes, unmeasured'
     if row.get('c_cpp_objects') is not None:
@@ -131,6 +156,11 @@ def detail(row, record):
             out += ['', f"**Unit verdicts** · {u['complete']:,} complete, {u['different']:,} different, "
                     f"{u['unverified']:,} unverified, {u['failed']:,} failed, "
                     f"{u['no_source']:,} without source and {u['library']:,} library."]
+            if 'partial_units' in record['match']:
+                out += ['', f"**Partial units** · {record['match']['partial_units']:,}. "
+                        "This subset of different and unverified units contains at least one exact "
+                        "function per unit from mapped production source. "
+                        "They remain outside the complete count."]
         else:
             out.append('All scopes remain unmeasured. The number of completed units is unknown.')
     elif row.get('c_cpp_objects') is not None:

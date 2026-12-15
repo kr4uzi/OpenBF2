@@ -101,6 +101,27 @@ class ProjectTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'file record count'):
             units.totals(self.inventory, self.records)
 
+    def test_partial_units_are_separate_from_complete_and_unresolved_in_mixed_snapshots(self):
+        legacy = units.totals(self.inventory, self.records)
+        self.assertNotIn('partial', legacy)
+        self.records['a']['match']['partial_units'] = 1
+        counts = units.totals(self.inventory, self.records)
+        self.assertEqual(counts, dict(legacy, partial=1, unresolved=1))
+        panel = units.chart(counts)
+        ElementTree.fromstring(panel)
+        self.assertIn('2 / 6 complete', panel)
+        self.assertIn('Partial · 1 file scope', panel)
+        index = progress_pages.index(self.inventory, self.records, {})
+        self.assertIn('Exact function symbols', index)
+        self.assertIn('Earlier measurements', index)
+        self.assertEqual(index.count('1 / 3 complete, 1 partial'), 1)
+        self.assertNotIn('0 partial', index)
+        self.records['a']['match']['partial_units'] = 0
+        overview = progress_pages.overview(self.inventory, self.records, {}, {})
+        self.assertIn('Measured partial units** · 0', overview)
+        self.assertIn('4 of 10 measured function symbols', overview)
+        self.assertEqual(units.totals(self.inventory, self.records), dict(legacy, partial=0))
+
     def test_unknown_counts_alone_cannot_show_a_zero_percent_unit_rate(self):
         counts = units.totals(dict(win=dict(c_cpp_objects=10), other={}), {})
         self.assertEqual(counts['scopes'], 0)

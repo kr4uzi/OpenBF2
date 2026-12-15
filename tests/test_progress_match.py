@@ -73,6 +73,7 @@ class ProgressTests(unittest.TestCase):
         self.assertEqual(result['input'], 'no-source')
         self.assertEqual(result['functions'], dict(total=2, todo=2, exact=0, near=0, library=0))
         self.assertEqual(result['units']['no_source'], 2)
+        self.assertEqual(result['partial_units'], 0)
         self.assertEqual(result['joint'], dict(state='partial', uncovered=2))
         self.assertEqual(result['vtables'], dict(total=1, exact=None))
         self.assertEqual(len(result['heatmap']), 256)
@@ -88,6 +89,7 @@ class ProgressTests(unittest.TestCase):
         self.assertEqual(result['functions'], dict(total=2, exact=1, near=0, todo=0, library=1))
         self.assertEqual(result['bytes'], dict(total=7, exact=3, near=0, todo=0, library=4))
         self.assertEqual(result['units']['complete'], 1)
+        self.assertEqual(result['partial_units'], 0)
         self.assertEqual(result['joint'], dict(state='closed', uncovered=0))
         self.assertEqual(result['heatmap'][0]['exact'], 3)
         self.assertEqual(result['heatmap'][0]['library'], 1)
@@ -108,9 +110,38 @@ class ProgressTests(unittest.TestCase):
         self.fixture()
         result = self.snapshot()
         self.assertEqual(result['functions']['library'], 1)
+        self.assertEqual(result['partial_units'], 0)
         self.assertEqual(result['bytes'], dict(total=7, exact=0, near=3, todo=4, library=0))
         self.assertEqual(sum(b['todo'] for b in result['regions']), 4)
         self.assertEqual(sum(b['library'] for b in result['regions']), 0)
+
+    def test_exact_functions_in_one_incomplete_source_count_one_partial_unit(self):
+        program, obj = Writer(2), Writer(1)
+        for image, address, data in ((program, 0x1000, b'abcdefg'), (obj, 0, b'ab')):
+            text = image.section('.text', data, flags=6, address=address)
+            image.symbol('secret.cpp', binding=0, kind=4, section=0xfff1)
+            for offset in range(3 if image is program else 2):
+                image.symbol('f'+str(offset), address+offset, 1, binding=0, section=text)
+        program.symbol('runtime.c', binding=0, kind=4, section=0xfff1)
+        program.symbol('secret3', 0x1003, 4, binding=0, section=1)
+        self.original.write_bytes(program.build())
+        self.objects['secret.cpp'] = obj
+        self.fixture()
+        result = self.snapshot()
+        self.assertEqual(result['functions'], dict(total=4, exact=2, near=0, todo=1, library=1))
+        self.assertEqual(result['units']['complete'], 0)
+        self.assertEqual(result['units']['different'], 1)
+        self.assertEqual(result['partial_units'], 1)
+        self.assertEqual(result['bytes']['exact'], 2)
+
+    def test_unverified_data_prevents_completion_even_when_every_body_matches(self):
+        self.objects['secret.cpp'].section('.rodata', b'unknown')
+        self.fixture()
+        result = self.snapshot()
+        self.assertEqual(result['functions']['exact'], 1)
+        self.assertEqual(result['units']['unverified'], 1)
+        self.assertEqual(result['units']['complete'], 0)
+        self.assertEqual(result['partial_units'], 1)
 
     def test_regions_use_executable_section_bytes_in_address_order(self):
         # Four bytes precede the seven function bytes. Another 117 follow.
