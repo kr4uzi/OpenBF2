@@ -133,6 +133,7 @@ def discover(config):
                     continue
                 if name not in pinned and name not in cache:
                     cache[name] = header_drafts.discovery(name, files[name], graph,
+                                                          linux_ia32=profile['program'] == 'bf2-linux-ia32',
                                                           dedicated='-DDEDICATED=1' in profile['spec']['options'])
                 data = local.get(name, pinned.get(name))
                 if data is None:

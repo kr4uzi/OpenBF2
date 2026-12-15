@@ -81,6 +81,10 @@ _CALL_ARG = r'(?:const +)?(?:int|char|void|bool) *\*?'
 _CALLBACK = re.compile(r'(?:void|int|bool) +\( *\* *[a-zA-Z_]\w* *\) *\( *(?:'
                        +_CALL_ARG+r'(?: *, *'+_CALL_ARG+r')*)? *\) *;')
 _ARRAY = re.compile(r'char +[a-zA-Z_]\w* *\[ *([A-Z_]\w*) *\+ *1 *\] *;')
+_NAME = r'[A-Za-z_]\w*(?:::[A-Za-z_]\w*)*'
+_ARG = rf'(?:const +)?{_NAME}\*?'
+_MAP_TYPE = rf'{_NAME}(?:< *{_ARG}(?: *, *{_ARG})? *>)?\*?'
+_MAP = re.compile(rf'std::map< *{_MAP_TYPE} *, *{_MAP_TYPE}(?: *, *{_NAME})? *> +[A-Za-z_]\w* *;')
 
 
 def _issues(text, parsed, syntax_only):
@@ -95,6 +99,8 @@ def _issues(text, parsed, syntax_only):
         if match:
             line = lines[int(match[1])-1].strip()
             if match[2].startswith('macro') and _CALLBACK.fullmatch(line):
+                continue
+            if match[2].startswith('field') and '>>' not in line and _MAP.fullmatch(line):
                 continue
             if (match[2].startswith('field') and (array := _ARRAY.fullmatch(line))
                     and re.search(r'\benum\s*\{\s*'+array[1]+r'\s*=\s*[1-9]\d{0,3}\s*\}\s*;', code)):
@@ -128,23 +134,43 @@ _OPAQUE = re.compile(r'(?m)^[ \t]*enum[ \t]+([A-Za-z_]\w*)[ \t]*:[ \t]*int[ \t]*
 _TEMPLATE = re.compile(r'\btemplate\s*<\s*(class)\s+([A-Za-z_]\w*)\s*>\s*inline\s+\2\s*\*?\s*\w+\s*\(')
 
 
-def discovery(path, data, graph, *, dedicated=False):
+def discovery(path, data, graph, *, dedicated=False, linux_ia32=False):
     """Fallback for skipped private drafts. The caller must check_discovery on the assembled unit."""
-    from . import auto_headers
     original = _convert(path, data, graph)
     if not original[2] or graph['unresolved'][path]:
         return original
     try:
         text = data.decode('utf-8-sig')
-        edits = []
-        if dedicated is True and '!DEDICATED' in text:
-            clean = auto_headers._clean(text.encode())
-            reduced = auto_headers._reduce(clean, True, False)
-            if reduced != clean:
-                edits.extend(dict(kind='inactive-client', line=i)
-                             for i, line in enumerate(clean.splitlines(), 1)
-                             if auto_headers._CLIENT.fullmatch(line))
-                text = reduced
+        try:
+            result = _retry(path, text, graph, dedicated)
+            if not result[2]:
+                return result
+        except ReconError:
+            pass
+        if linux_ia32 is True:
+            from . import header_platform
+            changed, edits = header_platform.reduce(path, text, dedicated=dedicated)
+            if edits:
+                result, more, issues = _retry(path, changed, graph, dedicated)
+                if not issues:
+                    return result, edits+more, []
+    except (ValueError, ReconError, RecursionError):
+        pass
+    return original
+
+
+def _retry(path, text, graph, dedicated):
+    from . import auto_headers
+    edits = []
+    if dedicated is True and '!DEDICATED' in text:
+        clean = auto_headers._clean(text.encode())
+        reduced = auto_headers._reduce(clean, True, False)
+        if reduced != clean:
+            edits.extend(dict(kind='inactive-client', line=i)
+                         for i, line in enumerate(clean.splitlines(), 1)
+                         if auto_headers._CLIENT.fullmatch(line))
+            text = reduced
+    if 'enum' in text or 'template' in text:
         code = source.masked(text)
         changes = [(m.start(1), m.end(1), 'typename', 'template-parameter')
                    for m in _TEMPLATE.finditer(code)]
@@ -158,12 +184,8 @@ def discovery(path, data, graph, *, dedicated=False):
                 edit['name'] = code[:start].split()[-1]
             edits.append(edit)
             text = text[:start]+value+text[end:]
-        result, more, issues = _convert(path, text.encode(), graph, syntax_only=True)
-        if not issues:
-            return result, sorted(edits+more, key=lambda e: e['line']), []
-    except (ValueError, ReconError, RecursionError):
-        pass
-    return original
+    result, more, issues = _convert(path, text.encode(), graph, syntax_only=True)
+    return result, sorted(edits+more, key=lambda e: e['line']), issues
 
 
 def check_discovery(values, cache):

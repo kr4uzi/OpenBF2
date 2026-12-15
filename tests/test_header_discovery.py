@@ -64,3 +64,58 @@ class DiscoveryTest(unittest.TestCase):
                      'struct A {\n char label[UNKNOWN + 1];\n};'):
             with self.subTest(text=text):
                 self.assertTrue(self.convert(text, dedicated=True)[2])
+
+    def test_nested_map_requires_simple_balanced_cpp98_types(self):
+        for member in ('std::map<WeakPtr<N::Item>, Status> values;',
+                       'std::map<std::string, std::vector<Item*>, Compare> names;',
+                       'std::map<std::pair<int, int>, int> ids;'):
+            raw = 'struct A {\n  '+member+'\n};\n'
+            self.assertEqual(self.convert(raw), (raw.encode(), [], []))
+        for member in ('std::map<int, std::vector<int>> values;', 'std::map<Ptr<X>, Y> x, y;',
+                       'std::map<Ptr<X>, Y[4]> names;', 'std::map<Ptr<X>, Y> names = {};'):
+            with self.subTest(member=member):
+                self.assertTrue(self.convert('struct A {\n  '+member+'\n};\n')[2])
+
+    def test_ia32_keeps_width_assertion_and_rejects_non_assertions(self):
+        raw = ('struct A { int value; };\n#if defined(_WIN64)\n'
+               'static_assert(sizeof(A) == 16, "windows");\n'
+               '#elif defined(__LP64__)\nstatic_assert(sizeof(A) == 8, "wide");\n'
+               '#else\nstatic_assert(sizeof(A) == 4, "word "\n  "size");\n#endif\n')
+        self.assertTrue(self.convert(raw, dedicated=True)[2])
+        data, edits, errors = self.convert(raw, linux_ia32=True)
+        self.assertFalse(errors)
+        self.assertIn(b'(sizeof(A) == 4) ? 1 : -1', data)
+        self.assertNotIn(b'== 16', data)
+        self.assertEqual([e['kind'] for e in edits], ['ia32-assertions', 'size-check'])
+        for change in (raw.replace('__LP64__', 'OTHER'), raw.replace('#elif', '#if'),
+                       raw.replace('#else', 'int extra;\n#else'),
+                       raw.replace('#else', '#define WIDTH 4\n#else'), raw.replace('== 4', '!= 4')):
+            self.assertTrue(self.convert(change, linux_ia32=True)[2])
+
+    def test_dedicated_linux_alias_matches_both_branches(self):
+        raw = ('#pragma once\n#if DEDICATED && !defined(_MSC_VER)\n#include "Types.h"\n'
+               'namespace app { using Time = types::Value; }\n#else\n'
+               'namespace app { using Time = float; }\n#endif\n')
+        def probe(text, **kwargs):
+            files = {'A.h': text.encode(), 'Types.h': b'namespace types { typedef double Value; }\n'}
+            return drafts.discovery('A.h', files['A.h'], type_inventory.graph(files), **kwargs)
+        self.assertTrue(probe(raw, dedicated=True)[2])
+        self.assertTrue(probe(raw, linux_ia32=True)[2])
+        data, edits, errors = probe(raw, dedicated=True, linux_ia32=True)
+        self.assertFalse(errors)
+        self.assertIn(b'#include "Types.h"\nnamespace app { typedef types::Value Time; }', data)
+        self.assertEqual(data.splitlines()[0].split()[1], data.splitlines()[1].split()[1])
+        self.assertEqual(edits[0]['kind'], 'dedicated-alias')
+        self.assertIsNone(self.convert(raw, linux_ia32=True, dedicated=True)[0])
+        for change in ('using Other = float;', 'using Time = float; int value;', 'void f();'):
+            self.assertTrue(probe(raw.replace('using Time = float;', change),
+                                  dedicated=True, linux_ia32=True)[2])
+
+    def test_blank_client_declarations_do_not_erase_fields(self):
+        raw = 'struct A {\n#if !DEDICATED\n  void reset();\n\n  void add(int n);\n#endif\n};\n'
+        self.assertTrue(self.convert(raw, linux_ia32=True)[2])
+        data, _, errors = self.convert(raw, dedicated=True, linux_ia32=True)
+        self.assertFalse(errors)
+        self.assertNotIn(b'add', data)
+        self.assertTrue(self.convert(raw.replace('void reset();', 'int field;'),
+                                     linux_ia32=True, dedicated=True)[2])
