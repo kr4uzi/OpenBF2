@@ -1,0 +1,191 @@
+"""Shared local attempts remain independent of global credit and paid retries."""
+from copy import deepcopy
+from hashlib import sha256
+import unittest
+from unittest.mock import patch
+
+from match import ELF
+import test_auto_data
+import test_auto_issues
+from recon import (auto, auto_globals, auto_issue_tasks as tasks, auto_plan, auto_repair, auto_returns,
+                   auto_type_shared, build, comparison)
+from recon.config import ReconError
+from recon.util import atomic_bytes, atomic_json, digest
+
+
+class Escalation(unittest.TestCase):
+    setUp = test_auto_issues.Issues.setUp
+    queue = test_auto_issues.Issues.queue
+    board = test_auto_issues.Issues.board
+    header = auto_returns.BASE
+    original = b'class GameEvent { virtual void executeClient(); };\n'
+
+    def prepare(self):
+        for q in self.queues:
+            item, = q.plan['remainder']
+            sid = item['symbol']
+            item['prototype'] = 'dice::hfe::TestEvent::executeClient()'
+            q.state['finished'][sid]['header_request'] = 'Check GameEvent::executeClient() and the override.'
+            q.base['plan'] = digest(q.plan)
+            q.state.update(baseline=digest(q.base), snapshot=digest(q.base))
+            for name, data in [('plan', q.plan), ('run', q.state), ('baseline', q.base), ('checks/'+digest(q.base), q.base)]:
+                atomic_json(q.root/(name+'.json'), data)
+            q.refresh()
+        return self.board()
+
+    def test_limits_and_rejection_keys_do_not_use_unrelated_state(self):
+        board = self.prepare()
+        before = deepcopy(self.a.state)
+        trial = dict(kind='virtual-return', status='rejected', symbol='3:11', reason='unresolved')
+        with (patch.object(auto_type_shared, 'propose', return_value=dict(changes={self.header: 'struct T {};'})),
+              patch.object(auto_repair, 'check', return_value=trial) as check):
+            self.assertEqual(board.escalate(object(), 0), [])
+            actual, = board.escalate(object(), 1)
+            self.assertEqual(actual['unit'], '3:1')
+            self.assertEqual(check.call_args.kwargs['shared'], 'event-client-return')
+            self.assertEqual(check.call_count, 1)
+            self.a.state['unrelated'] = 'changed'
+            atomic_json(self.a.root/'run.json', self.a.state)
+            self.policy.owners = {'3:1'}
+            self.assertFalse(board.escalate(object(), 2))
+            self.assertEqual(check.call_count, 1)
+        self.assertEqual(auto.read(self.a.root/'run.json'), self.a.state)
+        self.assertEqual(self.a.state['snapshot'], before['snapshot'])
+        self.assertEqual(self.a.state['finished'], before['finished'])
+        self.assertNotIn('retried', self.a.state)
+        self.assertEqual(board.save()['summary']['repair_tasks'], {'rejected': 1})
+        row = self.a.rows['3:11']
+        item = self.a.plan['remainder'][0]
+        key = tasks._key('event-client-return', self.a.plan, item, row)
+        self.assertIn(key, self.a.state['type_trials'])
+        other = dict(row, dependencies={})
+        self.assertNotEqual(key, tasks._key('event-client-return', self.a.plan, item, other))
+
+    def test_unknown_shared_method_keeps_its_ordinary_assignment(self):
+        board = self.prepare()
+        board.issues[0]['label'] = 'dice::hfe::GameEvent::otherMethod()'
+        self.assertFalse(list(tasks.tasks(board)))
+        with patch.object(auto_repair, 'check') as check:
+            self.assertFalse(board.escalate(object(), 3))
+            check.assert_not_called()
+        self.assertEqual(board.priorities, {'3:11': 3})
+        self.assertEqual(self.b.deferred['3:12'], 'shared blocker assigned to 3:11')
+
+    def test_no_stale_unscoped_or_conflicting_trials(self):
+        board = self.prepare()
+        with patch.object(auto_type_shared, 'propose') as propose:
+            self.policy.scope.pop('3:2')
+            self.policy.mapped['3:3'] = {}
+            (self.a.root/'current'/self.header).write_text('changed')
+            self.assertFalse(board.escalate(object(), 2))
+            self.assertEqual(len(list(tasks.tasks(board))), 1)
+            board.issues[0]['status'] = 'conflict'
+            self.assertFalse(list(tasks.tasks(board)))
+            self.assertFalse(board.escalate(object(), 2))
+            propose.assert_not_called()
+
+    def test_rederive_before_measure_and_diagnostic_cannot_be_installed(self):
+        board = self.prepare()
+        task, q, item, _ = next(tasks.tasks(board))
+        after = deepcopy(q.rows)
+        after[item['symbol']].update(state='exact', percentage=100)
+        proposal = dict(kind='event-registry-width', type='width', changes={self.header: 'struct T {};'})
+        trigger = proposal['kind']
+        key = tasks._key(trigger, q.plan, item, q.rows[item['symbol']])
+        before = deepcopy(q.state)
+
+        def check():
+            return auto_repair.check(q.view, q.plan, object(), q.state, q.rows,
+                                     key, item, proposal, None, shared=trigger)
+
+        with (patch.object(auto, 'Candidate') as candidate, patch.object(auto_type_shared, 'propose') as derive,
+              patch.object(auto_plan, 'measure', return_value=after) as measure):
+            candidate.return_value.inputs = q.state['files']
+            derive.return_value = None
+            with self.assertRaisesRegex(ReconError, 'changed shared repair'):
+                check()
+            measure.assert_not_called()
+            derive.return_value = proposal
+            self.assertEqual(check()['status'], 'rejected')
+            measure.assert_called_once()
+        self.assertEqual(before, q.state)
+        self.assertEqual(comparison.source_inputs(q.root/'current'), before['files'])
+
+
+class Storage(unittest.TestCase):
+    queue = test_auto_data.Storage.queue
+
+    def test_a_local_blocker_needs_real_operand_and_current_receipts(self):
+        config, cache = self.queue()
+        root = config.root/'state/auto'
+        plan = auto.read(root/'plan.json')
+        base = auto.read(root/'baseline.json')
+        state = auto.read(root/'run.json')
+        item, = plan['pilot']
+        sid = item['symbol']
+        result = deepcopy(base['results'])
+        source = plan['units'][item['unit']]
+        header = auto_returns.BASE
+        before = {source: b'int prior;', header: b'class Event;'}
+        edits = {source: b'extern int external;', header: b'class Event {};'}
+        for name, data in before.items():
+            atomic_bytes(root/'current'/name, data)
+        state['files'] = comparison.source_inputs(root/'current')
+        deps = build.dependency_hashes(root/'current', ['/checkout/'+n for n in before])
+        base['results'][sid].update(state='different', percentage=10, dependencies=deps,
+                                    source_sha256=state['files'][source])
+        state.update(finished={sid: dict(status='parked')}, baseline=digest(base))
+        image = ELF.read(config.root/'original')
+        row = result[sid]
+        row['dependencies'] = {'/checkout/'+n: dict(path='/checkout/'+n, sha256=sha256(data).hexdigest())
+                               for n, data in edits.items()}
+        atomic_json(cache/'receipt.json', dict(source=row['source_sha256'], sha256=row['object_sha256'],
+                                               dependencies=row['dependencies']))
+        trial = dict(status='rejected', symbol=sid, headers=[header], owners=[item['unit']])
+        self.assertTrue(tasks.observe(config, image, item, base['results'], result, state, trial, edits))
+        self.assertEqual(trial['storage']['globals'], {'4:7': 'external'})
+        key = tasks._key('event-registry-width', plan, item, base['results'][sid])
+        state['type_trials'] = {key: trial}
+        atomic_json(root/'baseline.json', base)
+        atomic_json(root/'run.json', state)
+        report = auto_globals.diagnose(config, stores=False)
+        self.assertFalse(report['blockers'])
+        self.assertEqual(report['callers'][sid]['evidence'], 'local')
+        self.assertEqual(auto_globals.providers(config), {'4:3': [source], '4:5': [source]})
+        self.assertEqual(auto.read(root/'run.json'), state)
+        self.assertEqual(auto.read(root/'baseline.json')['results'][sid]['state'], 'different')
+        with patch.dict(trial['storage']['row'], object_sha256='a'*64):
+            self.assertFalse(tasks.pending(plan, state, {sid: item}, base['results']))
+        with patch.dict(base['results'][sid], facts=['lost fact']):
+            self.assertFalse(tasks.observe(config, image, item, base['results'], result, state, {}, edits))
+        atomic_bytes(cache/'unit.o', b'changed')
+        self.assertFalse(auto_globals.providers(config))
+
+
+class TargetedSource(unittest.TestCase):
+    def test_both_declarations_and_definition_change_together(self):
+        body = '{\n    if (!demo())\n        receive();\n}'
+        header = 'src/Game/Common/VoteEvent.h'
+        code = 'void VoteEvent::executeClient()\n/* recon:id */ '+body+' /* end:id */'
+        files = {header: 'class VoteEvent : public GameEvent { virtual void executeClient(); };',
+                 auto_returns.BASE: 'class GameEvent { virtual void executeClient(); };\n'
+                                    'class PostRemoteEvent : public GameEvent { virtual void executeClient(); };'}
+        with (patch.dict(auto_type_shared._BODIES, VoteEvent=sha256(body.encode()).hexdigest()),
+              patch.object(auto_returns, '_constant', return_value=True)):
+            def attempt(text):
+                return auto_type_shared._client('VoteEvent', text, 'id', header, files, object())
+            changed = attempt(code)
+            self.assertIn('bool VoteEvent::executeClient()', changed['definition'])
+            self.assertIn('receive();\n    return true;', changed['definition'])
+            self.assertEqual(changed['changes'].keys(), files.keys())
+            self.assertTrue(all('virtual bool executeClient' in h for h in changed['changes'].values()))
+            self.assertIsNone(attempt(code.replace('receive();', 'other();')))
+            self.assertIsNone(attempt(code+code))
+
+    def test_short_writer_requires_the_named_registry_operand_and_exact_loop(self):
+        code = bytearray(19)+bytes.fromhex('ff5218 31c9 8945f4 a1 00010000 8b5020 83fa00 7612 '
+                                           'bb01000000 8d7600 41 89d8 d3e0 48 39c2 77f6 894c2408')
+        self.assertTrue(auto_type_shared._width(code, 256))
+        self.assertFalse(auto_type_shared._width(code, 512))
+        code[37] ^= 1
+        self.assertFalse(auto_type_shared._width(code, 256))

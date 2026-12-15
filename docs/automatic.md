@@ -68,12 +68,19 @@ previews production comparisons. With Git publication configured, supervised
 worker jobs require `--apply`. Dispatch requires a validated compiler study.
 
 An applying run with a positive job limit starts with a publication pilot.
-The coordinator tries local repairs and whole files first. Until a verified
-source change reaches its destination, at most three fresh function jobs
-can start, one per pass. The chosen file must fit the unused job allowance
-by its outstanding body count or supply a dependency requested by another
-file. A small body count cannot guarantee that data and linkage checks pass.
-The per-job attempt and spending limits still apply.
+The coordinator tries local repairs and whole files first. After a batch of
+deterministic rejections has been saved, a worker may start in the same pass
+if the production inputs are unchanged and no integration is pending. Changes
+to production, failed delivery and infrastructure errors stop fresh dispatch.
+
+Until a verified source change reaches its destination, at most 25 fresh
+function jobs can start, one per pass. Earlier pilot reservations count
+toward this limit. A function in an existing production file takes priority.
+For new files, every unfinished body must be ready and the entire set must
+fit the remaining allowance. Fewer measured unit gaps take priority.
+A file that can supply a requested dependency can also qualify. The
+independent checks for data, linkage and other unit properties still apply,
+as do the per-job attempt and spending limits.
 
 With Git publication enabled the pilot needs a successful push including a
 verified change under `src/`. For local installations it requires a production
@@ -89,8 +96,11 @@ The supervisor records each function reservation before the worker starts
 in `state/auto-supervisor.json`. Repeat the same command after interruption
 or a pause to recover the existing reservations. Add `--resume` to require
 recovery of the same run, including after resolving a blocked pass. It
-refuses changed command options, missing checkpoints and finished or idle
-runs. Without this guard, changing the options or starting again after a
+refuses changed command options, missing checkpoints and exhausted runs.
+An idle Linux publication run with a passed pilot can resume explicitly
+if the pass and job allowances have room and the last pass finished.
+This lets new admissions or repairs use the original remaining allowance.
+Without this guard, changing the options or starting again after a
 terminal result starts a fresh run allowance. This cannot refill an
 unfinished publication pilot. Prior queue outcomes, attempts and
 publication receipts remain in effect.
@@ -105,10 +115,21 @@ The numerator includes unsuccessful requests with a recorded price. The
 two denominators count distinct functions solved by a worker and distinct
 units published by this supervisor. Baseline matches do not count as worker
 successes. A function can match while its file still awaits verification.
+After an interrupted push, the reports can recover a file count from the
+applied owner receipt in the recorded local commit. They count each owner
+once, even if both the original pass and the recovery reported it. Editing
+a function in an existing source file adds no new unit.
 An empty denominator gives `null`. Pending requests, unknown charges or
 missing manifests leave the full cost unavailable. Fields beginning with
 `known_` sum just the recorded charges. Repeated source and truncated output
 are breakdowns of that spend. Command runs contribute time only.
+
+The `activity` section reports the current phase, last source build and
+running counts of built, cached and failed source objects, including builds
+on the configured compilation host. These counters include repeated checks.
+File trials, repairs and local-only passes update at pass completion.
+`first_pass` marks where local accounting began when resuming an older run.
+The report also includes the pilot reservation count and stop reason.
 
 To overlap independent work, set the following keys in the existing
 `[run]` table of the ignored local configuration.
@@ -166,6 +187,16 @@ adding lines. The source hashes, slots and two ordered populations live in
 `state/auto/plan.json`. Selection takes one function per file in turn,
 ordered by original address within each file. It does not use scores.
 Within a population, shorter outstanding functions run first.
+
+Discovery can also admit a file whose only indexed bodies are the three
+strong destructor variants of one class. It checks each linked name,
+address, extent and prototype against the same file. The complete-object
+entry (D1) identifies one source body. The deleting and base-object entries
+(D0 and D2) remain part of the full unit comparison. These families receive
+no independent worker jobs. An isolated projection of the template leaf
+used by DynamicBundle keeps unrelated declarations out of its header set.
+All emitted definitions, data and initialization still need independent
+verification before publication.
 
 The frozen source contains 125 mapped bodies. Of the first 100, 50 match,
 22 differ and 28 lack complete verification. The initial working-tree check
@@ -324,15 +355,19 @@ compiler invocation for a source is separate from a host or identity failure.
 Only measured files enter coverage. The status command counts the earlier
 pilot through the continuation, then adds the disjoint pool.
 
-The pinned reference provides 71 additional candidates with 403 mapped
-bodies. Discovery keeps existing conversions intact. For a skipped draft
+Discovery keeps existing conversions intact. For a skipped draft
 it can retain simple callback, array and map declarations, normalize a
 template parameter or remove inactive client declarations under the dedicated
 build settings. Linux IA-32 drafts can select width-specific layout checks
 and a dedicated type alias with a supported declaration. The compiler
 still checks the retained sizes and offsets. An opaque enum draft is allowed only for parameter declarations
 in headers, with a unique definition and no other uses in the file or its
-include closure. These conversions establish no layout or match facts.
+include closure. For previously rejected sources the Linux server profile
+can select literal `#if DEDICATED` and `#if !DEDICATED` branches when the
+build unambiguously sets the switch to one. Discovery preserves line
+numbers and rebuilds the affected include graph. A pinned draft with a
+known three-argument vector constructor can use C++98 direct initialization.
+These conversions establish no layout or match facts.
 The measured examples cover StatsMonitor, ClientInfo and
 SimpleSoundTemplate. Seven of their ten bodies match on the first build.
 A worker also matches `ClientInfo::getNetBuffer`. The four matches in
@@ -352,7 +387,8 @@ hashes estimate how much header work each file needs.
 `state/auto-evidence/ledger.json`. It covers the continuation and discovery
 drafts, including build failures and files awaiting measurement. It records
 the queue state, blockers, dependencies, measured gaps and selection order.
-`pilot_candidate` shows the best current file for a fresh three-job pilot.
+`pilot_candidate` shows the best current file for the unused allowance
+in `pilot_remaining`. A null candidate means no measured file qualifies.
 The supervisor recalculates the choice after admissions and local work,
 using the actual remaining allowance. Saved work takes precedence.
 
@@ -382,16 +418,26 @@ Full byte agreement awaiting storage proof can trigger an independent unit
 trial even when the queue has no exact function for that file.
 
 Production scheduling prefers larger `issue_impact` counts, providers and retries supported by new
-evidence, then bodies that can publish independently or have fewer
-unfinished siblings. Remaining ties favor fewer unverified functions and
+evidence, then opportunities to finish an otherwise complete file.
+For ordinary work it next prefers independent functions with a complete
+call graph, no unresolved or indirect sites, and only verified direct
+callees. An unknown graph earns no such preference. Independent candidates
+with fewer header changes come first. Remaining ties favor fewer
+unfinished siblings, fewer unverified functions and
 fewer other unresolved checks in the same object. The queue stores these
 counts separately from the function evidence. Stale or missing object
 counts produce an unknown gap (`null`) that sorts after measured values.
 When ordinary work runs out, an unmapped file with one parked body can
 receive one fresh sibling job per pass. Among comparable siblings the
 scheduler favors corroborating evidence and higher baseline agreement.
-Two unresolved parked bodies suspend fresh sibling jobs until a repair
-or retry resolves one. Saved work and eligible retries can still run.
+Two unresolved parked bodies normally suspend fresh sibling jobs.
+After the publication pilot, if there are no regular offers or new
+admissions, the coordinator can offer one untried sibling per stalled
+file. It requires a complete procedure sample with no direct edge to a
+parked body. The function must have at most two callees and no open
+sites, or at least 80% baseline agreement and at most one open site.
+The supervisor records these offers in `last.refill`. Normal ownership,
+header, budget and comparison checks still apply.
 Independent queues can run concurrently. Each new function checkpoints
 before another is selected from the same queue.
 
@@ -414,10 +460,21 @@ report must agree after excluding source spelling. An equal percentage
 alone is insufficient. Pending replies are recovered first. Declaration
 requests use the separate repair route.
 
+New automatic HTTP jobs cap each reply at the smaller of the configured
+limit and 49,152 tokens. A truncated reply ends the job. A repeated body
+with the same measured result in the same context ends the tier. A
+stronger tier may try another expression. Repeating the same result
+again across tiers ends the job. Saved sessions retain their request policy.
+
 After a worker exhausts its attempts, the engine stores the hashes of that
 function's compiler-observed headers and procedure observation, plus the
 strength of its cross-build identity. One further bounded job is possible
-on a header change, new supported observation or stronger identity. The
+on a header change, new supported observation or stronger identity.
+For a complete procedure sample, the worker can also receive up to four
+signatures of direct callees with exact comparisons. The coordinator checks
+the measured source and its compiler dependencies. An increase in the
+recorded set of callees can qualify a body for the same single retry
+when it has no outstanding declaration request. The
 new job consumes another reservation and retains the prior attempts and
 costs. Earlier jobs without these inputs stay parked. A different sibling
 body alone cannot trigger a retry. A full byte agreement awaiting proof of
@@ -466,6 +523,15 @@ The recognized cases are a zero-argument inline helper with a matching
 relocation and a zero-argument override with an unambiguous named base.
 Ambiguous requests and other diagnostics remain individual issues.
 
+The separate `owner_issues` list covers missing startup and data definitions
+in whole-file comparisons. The coordinator checks the retained comparison
+against the current queue, dependency hashes and original file record. Each
+member needs a unique local object of the expected section and size.
+Initialized data must also agree in content. Repeated names of generated
+functions alone cannot group files. Counts refer to remaining discrepancies
+in the best retained comparison. Supported groups prioritize independent
+local trials for affected files. Each file still needs its own full replay.
+
 | Status | Meaning |
 | --- | --- |
 | `open` | At least one function is waiting. There is no transferable repair. |
@@ -486,6 +552,16 @@ retry. A new finding on a matching compiler input can qualify a parked job
 for its one existing retry. All pilot and spending limits remain in force.
 Individual queue commands such as `auto expand` operate separately from
 this cross-queue coordination.
+
+The blocker ledger lists supported recurring declaration problems in
+`repair_tasks`. The coordinator shares the local repair allowance between
+these tasks and ordinary declaration trials. For the event client return
+type it checks the base slot, derived declaration and definition together.
+For the event registry width it can test a diagnostic expression in
+isolation. This expression cannot enter production. A comparison awaiting
+proof of external storage can supply a lead for the global provider
+inventory. Rejected trials stay recorded against the compiler inputs.
+Unrelated queue activity cannot renew them.
 
 ### Private evidence index
 
@@ -515,6 +591,10 @@ in the candidate body. Workers must verify all hints against the target.
 
 ### Declaration changes
 
+A failed draft with an unambiguous map iterator in a const method can
+receive a separate C++98 comparison using the declared iterator type.
+The original failed inputs and diagnostic remain pinned to that retry.
+
 A retained request can suggest a nested container element when original
 callee prototypes establish its qualified name. A failed comparison can
 suggest vector arithmetic when the diagnostics, operands and field types
@@ -526,9 +606,10 @@ verified facts. Successful writes share a recoverable intent. Rejected
 proposals retain their evidence and do not change the working tree.
 
 For a single event owner, the engine can trial an empty `executeClient`
-override whose original and base implementation both return a constant one.
-It checks the declarations of the base and both visible overrides, changes
-the return to `bool` and tries `return true;` before worker dispatch.
+override when the original base returns one and the override returns a
+constant zero or one. It checks the base and derived declarations, including
+one intermediate override when its original also returns one. The compiler
+then tests the corresponding boolean return before worker dispatch.
 The same check runs on `auto recheck --unit`. For UpdateTriggerEvent the
 ten-byte implementation matched and the existing match survived both
 measurements. The source-level choice of `bool` remains an inference.
@@ -545,7 +626,7 @@ The engine replays the comparisons and records the source hashes and
 mapping in a generated receipt. An interrupted installation resumes before
 another dispatch.
 
-For an existing mapping the engine compares changed bodies with the
+For a complete mapping the engine compares changed bodies with the
 ordinary function publication checks. It verifies the original, compiler
 identity, settings, dependencies and runtime, then replays the queue
 comparison and independently checks production for regressions.
@@ -616,13 +697,41 @@ and their source lines independently. The check distinguishes assertions
 from four size messages. It supplies evidence about the editor
 build only. The Linux comparison still decides whether the proposal matches.
 
-Installation requires a complete unit verdict, exact mapped bodies,
-no binding conflicts and preservation of earlier facts. A second fresh
-build must reproduce the candidate object and leave every previous
-production object unchanged. Joint comparisons before and after must
-retain the exact functions and complete units and confirm each new
-body. A complete object verifies emitted code and data. Unused header
-members and declarations can still require separate type evidence.
+Completion requires a complete unit verdict, exact mapped bodies,
+no binding conflicts and preservation of earlier facts. An incomplete
+unit can enter production when it has at least one individually verified
+body with the correct binding. The coordinator first tries the bounded
+completion proposals and keeps the strongest eligible result. A second
+fresh build with the annotations must reproduce the selected object and
+leave the other production objects unchanged. Joint comparisons must
+retain all earlier exact functions and complete units and confirm the
+new exact bodies. Unused declarations still need separate type evidence.
+
+A partial file starts with `/* RECON: partial 3:15 */` using its original
+file record. Before each unresolved body the tool writes a comment such
+as `/* RECON: different 3:2 */` or `/* RECON: unverified 3:3 */`.
+The comments share existing lines so assertion line numbers stay intact.
+The build mapping lists the unresolved symbols under `partial`. An empty
+map still marks an unfinished file when other checks such as data ownership
+remain open. Only the measured production comparison establishes credit.
+
+The receipt lists the exact symbols separately. Workers can reuse their
+declarations while unresolved functions remain eligible for further
+evidence and the ordinary retry allowance. The coordinator skips unchanged
+inputs. An upgrade must preserve the current file's verified facts and
+either add verified bodies or complete the unit. It replaces the source,
+markers and mapping together through the same recoverable installation.
+Completion removes the partial markers. A single-body edit cannot bypass
+the file replay. The efficiency report counts partial files separately
+from completed units.
+
+A partial candidate is replayed on its own against the production tree.
+A differing weak copy can invalidate an earlier proof of a discarded
+definition, even in another file. A trial records the symbols still
+waiting for a verified provider in `missing_weak`. A provider makes
+the candidate eligible for fresh comparison. A reproducible conflict
+in the joint comparison leaves the candidate out of production while
+the coordinator tries other files. A changed mapping reopens the trial.
 
 Reordering methods can move a mergeable string within the input object.
 If this is the only apparent loss in a complete unit, the coordinator
@@ -688,7 +797,8 @@ After installation and a successful production build and progress refresh,
 the coordinator checks each applied receipt against the previous and final
 file hashes. It creates one commit per applying pass that changed `src/`.
 Only the accepted sources, accompanying receipts, required build mapping
-and generated progress changes are eligible. A private index keeps other
+and generated progress changes are eligible. This includes partial files
+with checked symbols and explicit unresolved markers. A private index keeps other
 staged files out of the commit. Previews, work under `state/` and passes
 without accepted source changes produce no push.
 

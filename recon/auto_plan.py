@@ -30,6 +30,9 @@ def folder(config):
         if not re.fullmatch(r'[1-9]\d*:[1-9]\d*', unit, re.ASCII):
             raise ReconError('invalid automatic owner')
         name = 'state/auto-pool/units/'+unit
+        if getattr(config, 'iterator_retry', None):
+            from . import auto_iterator
+            name += auto_iterator.SUFFIX
     path = build.tree_path(config.root, name)
     if path.resolve() != path:
         raise ReconError('linked automatic queue folder')

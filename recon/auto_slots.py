@@ -18,6 +18,7 @@ _PROTOTYPE = re.compile(rf'({_NAME})\(([^()]*)\)\s*(const)?')
 _DEFINITION = re.compile(
     rf'(?:(?:inline|static|extern)\s+)*(?:const\s+)?(?:(?:unsigned|signed)\s+)?{_TYPE}'
     rf'(?:<{_TYPE}>)?(?:\s+const)?(?:\s*[*&]+\s*|\s+)({_NAME})\s*\(([^()]*)\)\s*(const)?')
+_DESTRUCTOR = re.compile(rf'({_TYPE}::~{_ID})\s*\(\s*\)')
 _ALIAS = re.compile(rf'namespace\s+({_ID})\s*=\s*({_TYPE})')
 _NAMESPACE = re.compile(rf'namespace\s+({_ID})')
 _DIRECTIVE = re.compile(r'^[ \t]*#([^\n]*)', re.M)
@@ -80,10 +81,15 @@ def _definitions(text):
                 name = name[2:] if name.startswith('::') else '::'.join([*scopes, name])
                 params = _expand(match[2], aliases[-1])
                 found[name, bool(match[3])].append((params, token.start(), start))
+            elif (dtor := _DESTRUCTOR.fullmatch(head)) and macros.isdisjoint(re.findall(_ID, head)):
+                name = _expand(dtor[1], aliases[-1])
+                name = name[2:] if name.startswith('::') else '::'.join([*scopes, name])
+                if name.split('::')[-1] == '~'+name.split('::')[-2]:
+                    found[name, False].append(('', token.start(), start))
     return found
 
 
-def map_slots(text, symbols):
+def map_slots(text, symbols, *, destructor=None):
     """Return marked text, build.json bodies and a reason per omitted symbol."""
     try:
         definitions = _definitions(text)
@@ -94,6 +100,17 @@ def map_slots(text, symbols):
     for sid, prototype in sorted(symbols.items()):
         if not re.fullmatch(r'[1-9]\d{0,9}:[1-9]\d{0,9}', sid, re.ASCII):
             missing[sid] = 'invalid symbol identity'
+            continue
+        # Only a separately identified complete-object entry can represent
+        # this body. Do not infer a variant from demangled text or ordering.
+        if (sid == destructor and len(symbols) == 1 and isinstance(prototype, str)
+                and (dtor := _DESTRUCTOR.fullmatch(prototype.strip()))):
+            choices = definitions.get((dtor[1], False), [])
+            if len(choices) == 1:
+                _, lo, hi = choices[0]
+                claims[lo, hi].append(sid)
+            else:
+                missing[sid] = 'missing or ambiguous destructor definition'
             continue
         match = _PROTOTYPE.fullmatch(prototype.strip()) if isinstance(prototype, str) else None
         if not match:
@@ -179,7 +196,7 @@ def declarations(text, marker, header):
     owner, _, _ = names[0].rpartition('::')
     pos = max(code.rfind(c, 0, opening) for c in ';{}')+1
     signature = ' '.join(_DIRECTIVE.sub('', code[pos:opening]).split())
-    if not _DEFINITION.fullmatch(signature):
+    if not (_DEFINITION.fullmatch(signature) or _DESTRUCTOR.fullmatch(signature)):
         raise ValueError('ambiguous source signature')
     result = '// Target '+names[0]+'\n'+signature+';\n'
     if len(result.encode()) > 4096:

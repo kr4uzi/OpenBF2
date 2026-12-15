@@ -62,6 +62,9 @@ def evidence(config, plan, item, row, doc):
     observed = (file_hash(path) if path.is_file() and path.resolve() == path and path.stat().st_size <= 2**20
                 else None)
     inputs = dict(headers=digest(headers), correspondence=support['correspondence'], observation=observed)
+    callees = getattr(config, 'exact_callees', {})
+    if item['symbol'] in callees:
+        inputs['callees'] = sorted(note['symbol'] for note in callees[item['symbol']])
     notes = getattr(config, 'issue_notes', {}).get(item['symbol'], [])
     # A different version merits a local comparison only. Its rejection
     # cannot create a new paid reservation.
@@ -70,6 +73,16 @@ def evidence(config, plan, item, row, doc):
     if versions:
         inputs['findings'] = digest(sorted(versions))
     return inputs
+
+
+def _added_callee(before, after):
+    """Credit only an additional direct symbol in two comparable worker packets."""
+    old, new = before.get('callees'), after.get('callees')
+    if not all(isinstance(sample, list) and len(sample) <= 4
+               and all(isinstance(s, str) and re.fullmatch(r'[1-9]\d*:[1-9]\d*', s, re.ASCII)
+                       for s in sample) for sample in (old, new)):
+        return False
+    return set(old) < set(new)
 
 
 def retry(config, plan, item, row, state, doc):
@@ -86,9 +99,12 @@ def retry(config, plan, item, row, state, doc):
         return 'changed compiler-observed headers'
     if levels.get(after['correspondence'], 0) > levels.get(before['correspondence'], 0):
         return 'stronger cross-build identity'
-    if (after['observation'] != before['observation']
+    if (after['observation'] and after['observation'] != before['observation']
             and auto_evidence.strength(config, doc, item)['type_evidence']):
         return 'new verified observation input'
     if after.get('findings') and after['findings'] != before.get('findings'):
         return 'verified shared header in current compiler inputs'
+    # An older report without this sample cannot prove the callee was missing.
+    if not prior.get('header_request') and _added_callee(before, after):
+        return 'new exact direct callee declaration'
     return None

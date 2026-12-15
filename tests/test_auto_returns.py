@@ -53,3 +53,29 @@ class VirtualReturn(unittest.TestCase):
         self.image.bytes = lambda *args: returns.TRUE
         self.image.functions.pop('_ZN4dice3hfe9GameEvent13executeClientEv')
         self.assertIsNone(self.proposal())
+
+    def test_false_override_requires_matching_definition_and_ready_source(self):
+        self.item['size'] = len(returns.FALSE)
+        self.image.functions['_ZN4dice3hfe7AnEvent13executeClientEv'][0].size = len(returns.FALSE)
+        self.image.bytes = lambda _, address, size: returns.TRUE if address == 20 else returns.FALSE
+        self.assertIn('{ return false; }', self.proposal()['definition'])
+        plan = dict(remainder=[self.item])
+        self.assertTrue(returns.pending(plan, {'3:2': self.row}))
+        self.assertFalse(returns.pending(plan, {'3:2': dict(state='exact')}))
+        self.image.bytes = lambda *args: returns.FALSE
+        self.assertIsNone(self.proposal())
+
+    def test_intermediate_requires_pinned_declaration_and_constant(self):
+        path = self.path.replace('.cpp', '.h')
+        parent = path.replace('AnEvent', 'ParentEvent')
+        self.files[parent] = self.files[path].replace('AnEvent', 'ParentEvent')
+        self.files[path] = self.files[path].replace('public GameEvent', 'public ParentEvent')
+        for name in (path, parent):
+            key = '/checkout/'+name
+            self.row['dependencies'][key] = dict(path=key, sha256=sha256(self.files[name].encode()).hexdigest())
+        self.assertIsNone(self.proposal())
+        self.image.functions['_ZN4dice3hfe11ParentEvent13executeClientEv'] = [
+            SimpleNamespace(table=3, index=3, section=1, value=22, size=10)]
+        self.assertIn('virtual bool executeClient', self.proposal()['changes'][parent])
+        self.files[parent] += ' '
+        self.assertIsNone(self.proposal())

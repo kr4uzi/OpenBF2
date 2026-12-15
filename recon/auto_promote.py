@@ -1,12 +1,12 @@
-"""Rebuild and install complete owners, with one replayable intent per batch."""
+"""Independently replay source admissions and upgrades before installation."""
 from collections import Counter
 from hashlib import sha256
 import json
 from pathlib import Path
 
 from match import ELF, all as whole
-from . import (assessment, auto, auto_completion, auto_coverage, auto_headers, auto_owners as owners,
-               auto_reconcile, auto_serialization, build, calibration, comparison, headers, journal, ownership_profile)
+from . import (assessment, auto, auto_completion, auto_coverage, auto_headers, auto_owner_issues, auto_owners as owners,
+               auto_partial, auto_reconcile, auto_serialization, build, calibration, comparison, headers, journal, ownership_profile)
 from .auto_owners import PROGRAM, MAPPING, RUNTIME, require, hashes
 from .config import ReconError
 from .util import atomic_bytes, atomic_json, digest, dumps, file_hash
@@ -108,30 +108,40 @@ def _foreign_mappings(detail, desc):
     return {key: digest(desc['units'][key]) for key in keys & desc['units'].keys()}
 
 
-def _unchanged(path, desc):
+def _unchanged(path, desc, root=None):
     try:
         detail = auto.read(path)
         # Legacy trials had no mapping pins. Retry when a provider is now present.
+        if root and detail.get('missing_weak') and auto_partial.providers(root).intersection(detail['missing_weak']):
+            return False
+        if detail.get('joint_inputs') and detail['joint_inputs'] != digest(desc):
+            return False
         return _foreign_mappings(detail, desc) == detail.get('foreign_mappings', {})
     except (AttributeError, KeyError, TypeError, ValueError):
         return False
 
 
-def _production(rows, before, after, accepted):
+def _production(rows, before, after, accepted, partials=None):
     def exact(report):
         return Counter((r['unit'], r['address'], r['name'], r['size'])
                        for r in report['ledger'] if r['state'] == 'exact')
     def complete(report):
         return {r['unit'] for r in report['units'] if r['verdict'] == 'complete'}
-    require(not exact(before)-exact(after) and complete(before) | accepted.keys() <= complete(after),
+    partials = partials or {}
+    require(not exact(before)-exact(after) and complete(before) | (accepted.keys()-partials.keys()) <= complete(after)
+            and not complete(after) & partials.keys(),
             'joint build lost verified functions or complete units')
     require(all(not r.get('invalid_claim') and r.get('state') not in ('overlapping', 'different') for group in
                 ('gaps', 'weak_symbols', 'contributions', 'appended_symbols')
                 for r in after['joint'][group]), 'conflicting joint object evidence')
     measured = Counter((r['unit'], int(r['address'], 16), r['size'])
                        for r in after['ledger'] if r['state'] == 'exact')
-    required = Counter((k, i['address'], i['size']) for k, owner in accepted.items() for i in owner.items.values())
+    required = Counter((k, i['address'], i['size']) for k, owner in accepted.items() for sid, i in owner.items.items()
+                       if sid not in partials.get(k, {}))
     require(not required-measured, 'joint build did not retain every new body')
+    require(not any(measured[k, i['address'], i['size']] for k, owner in accepted.items()
+                    for sid, i in owner.items.items() if sid in partials.get(k, {})),
+            'joint build credited an unresolved slot')
     return dict(functions=after['functions_exact'], code_bytes=after['code_bytes_exact'],
                 complete=after['units_complete'], objects={k: r['sha256'] for k, r in rows.items()})
 
@@ -180,7 +190,7 @@ def _records(config, image, desc, rows, accepted, profile, files, trials, curren
         receipt = auto.read(path)
         obligations.append((path, receipt['identity'], receipt['after']))
     require(all(i['program'] == PROGRAM and i['program_sha256'] == profile['program_sha256']
-                and i['unit'] in rows and i['unit'] not in accepted for _, i, _ in obligations),
+                and i['unit'] in rows and (i['unit'] not in accepted or 'partial' in i) for _, i, _ in obligations),
             'removed or changed production identity')
     by_id = {build.record_key(s): s for s in image.symtab if s.kind == 2}
     for key, record in sorted(desc['units'].items()):
@@ -192,30 +202,42 @@ def _records(config, image, desc, rows, accepted, profile, files, trials, curren
         row = rows[key]
         judge, report, results, complete = owners.compare(image, rows, key, items)
         provider = proof = None
-        if not complete:
+        if 'partial' in record:
+            pending = record['partial']
+            require(not complete and auto_partial.classify(judge, report, results) == pending
+                    and auto_partial.validate_marks(files[record['source']].decode(), key, slots, pending),
+                    'unverified partial owner or marker mismatch '+key)
+        elif not complete:
             provider = owners.joint_request(judge, report, results, auto_coverage.foreign_literals(judge, report))
             proof = _joint_proof(key, provider, rows, current)
         moves = []
         if key in accepted:
             expected = {accepted[key].path, *trials[key]['headers'], *trials[key]['reused']}
             lost, moves = owners.check_history(config, image, accepted[key], profile, judge, results, complete)
-            require(row['sha256'] == trials[key]['trials'][-1]['object_sha256']
-                    and provider == trials[key]['trials'][-1].get('requires_joint_owner')
+            chosen = trials[key]['trials'][trials[key].get('selected_trial', -1)]
+            require(row['sha256'] == chosen['object_sha256']
+                    and provider == chosen.get('requires_joint_owner')
                     and owners.project(row['dependencies']) == expected
-                    and not lost and moves == trials[key]['trials'][-1].get('relocated_literals', []),
+                    and not lost and moves == chosen.get('relocated_literals', []),
                     'independent owner replay differs '+key)
-        sid = min(results)
+        exact = sorted(s for s, result in results.items() if result['state'] == 'exact')
+        require(exact, 'no verified body '+key)
+        sid = exact[0]
         after = dict(results[sid], dependencies=row['dependencies'], object_sha256=row['sha256'],
                      source_sha256=sha256(files[record['source']]).hexdigest())
         for path, identity, prior in obligations:
             if key == identity['unit']:
                 require(not assessment.regressions(prior, after), 'lost verified facts from '+path.name)
+                if 'partial' in identity:
+                    require(set(identity['exact_symbols']) <= set(exact), 'lost verified partial body '+key)
         receipt = dict(program=PROGRAM, program_sha256=profile['program_sha256'], unit=key, symbol=sid,
                        name=by_id[sid].name, profile=profile['fingerprint'], source=record['source'],
                        description=digest(desc), judge=profile['judge_sha256'],
                        assessment=file_hash(assessment.__file__), comparison=file_hash(comparison.__file__),
                        options=profile['spec'], toolchain=profile['identity'], experiment=profile['experiment'],
                        compiler_sha256=profile['compiler_sha256'], after=headers._summary(after))
+        if 'partial' in record:
+            receipt.update(partial=record['partial'], exact_symbols=exact)
         if moves:
             receipt['relocated_literals'] = moves
         if proof:
@@ -230,20 +252,41 @@ def _records(config, image, desc, rows, accepted, profile, files, trials, curren
 def replay(config, image, baseline, files, desc, accepted, profile, trials):
     """Check for include shadowing, changed objects, lost facts and joint attribution changes."""
     old = build.validate_description(json.loads(baseline[MAPPING]))
+    upgrading = accepted.keys() & old['units'].keys()
+    partials = {k: r['partial'] for k, r in desc['units'].items() if 'partial' in r}
+    for key in upgrading:
+        record = old['units'][key]
+        require('partial' in record and auto_partial.improves(record['partial'], partials.get(key)),
+                'no verified progress on partial file '+key)
     with calibration.workspace(config) as tmp:
         before = owners.compile_tree(config, Path(tmp)/'before', {k: v for k, v in baseline.items() if k != MAPPING},
                                      old, profile, old['units'])
         after = owners.compile_tree(config, Path(tmp)/'after', files, desc, profile, desc['units'])
-        require(all(row['sha256'] == after[k]['sha256'] for k, row in before.items()),
+        require(all(row['sha256'] == after[k]['sha256'] for k, row in before.items() if k not in upgrading),
                 'production object changed under new headers')
+        for key in upgrading:
+            prior = old['units'][key]
+            judge, report, results, _ = owners.compare(image, before, key, accepted[key].items)
+            require(auto_partial.classify(judge, report, results) == prior['partial']
+                    and any(r['unit'] == key and r.get('partial') == prior['partial']
+                            and r['after']['source_sha256'] == sha256(baseline[prior['source']]).hexdigest()
+                            and r['after']['object_sha256'] == before[key]['sha256']
+                            for _, r in headers.accepted_units(config.root)), 'missing partial preimage '+key)
+        adding_partial = partials.keys() & accepted.keys()
+        for key in adding_partial:
+            trial = trials[key]
+            require(after[key]['sha256'] == trial['trials'][trial['selected_trial']]['object_sha256'],
+                    'independent partial replay differs '+key)
         previous = whole.measure(image, list(before.values()))
         current = whole.measure(image, list(after.values()))
+        # Check the joint result first for partials. Conflicting weak copies
+        # can prevent an existing file from proving its discarded definitions.
+        counts = _production(after, previous, current, accepted, partials) if adding_partial else None
         units = _records(config, image, desc, after, accepted, profile, files, trials, current)
-        return units, _production(after, previous, current, accepted)
+        return units, counts or _production(after, previous, current, accepted, partials)
 
 
 def _select(config, candidates, scope, baseline, desc, units, unit, limit, pending_proof):
-    from . import auto_storage
     if pending_proof:
         keys = pending_proof['owners']
         require(not unit or [unit] == list(keys), 'another owner integration is pending')
@@ -254,17 +297,74 @@ def _select(config, candidates, scope, baseline, desc, units, unit, limit, pendi
         return [(candidates[k], None) for k in pending_proof['order']], {}
     if unit:
         require(unit in candidates, 'unknown owner '+unit)
-        if unit in desc['units']:
+        if unit in desc['units'] and 'partial' not in desc['units'][unit]:
             path = candidates[unit].path
             require(desc['units'][unit].get('source') == path and path in baseline, 'inconsistent mapped owner')
             return [], {unit: 'already mapped'}
         return [(candidates[unit], None)], {}
+    ready, waiting, _ = _pool(config, candidates, scope, hashes(baseline), desc, limit,
+                              auto_coverage.providers(config))
+    return ready[:units], waiting
+
+
+def _rules():
+    from . import auto_startup, auto_storage
+    policy = [file_hash(m.__file__) for m in (owners, auto_headers, auto_completion, auto_coverage,
+                                              comparison, auto_startup)]
+    storage = file_hash(auto_storage.__file__)
+    return policy, storage, auto_owner_issues.previous(auto_owner_issues.ordinary_rules(policy), storage)
+
+
+def _inputs(candidate, live, limit, policy, storage, parked):
+    from . import auto_storage
+    key = candidate.key
+    # An unrelated new owner does not change the available header closure.
+    dependencies = owners.project(candidate.dependencies)
+    pins = {p: live[p] for p in dependencies if p in live}
+    if parked:
+        pins['parked_storage'] = digest(parked)
+    # An independently checked local input table can introduce a new
+    # dependency even when the original candidate did not include it.
+    pins[auto_storage.INPUT] = live.get(auto_storage.INPUT)
+    pins['storage'] = storage
+    pins.update(auto_reconcile.pins(dependencies, live))
+    if candidate.path in auto_serialization.PAIRS:
+        pins[auto_serialization.DEBUG] = live.get(auto_serialization.DEBUG, sha256(b'').hexdigest())
+    if candidate.path in auto_serialization.PAIRS or auto_serialization.STREAM in pins:
+        pins['serialization'] = file_hash(auto_serialization.__file__)
+    # The queue snapshot also covers unrelated source files. Memoize
+    # this owner's actual compiler results, including its dependencies.
+    # Pending publication above still requires the complete checkpoint.
+    checkpoint = candidate.checkpoint
+    if isinstance(checkpoint, dict) and 'results' in checkpoint:
+        checkpoint = {k: v for k, v in checkpoint.items() if k != 'snapshot'}
+    rules = policy if candidate.plan.get('destructor_family') else auto_owner_issues.ordinary_rules(policy)
+    stamp = digest([key, checkpoint, pins, rules, limit])
+    return checkpoint, pins, stamp
+
+
+def _partial_inputs(accepted, live, desc, limit):
+    from . import auto_storage
+    policy, storage, _ = _rules()
+    return {k: _inputs(o, live, limit, policy, storage, auto_storage.parked(o))[2]
+            for k, o in accepted.items() if 'partial' in desc['units'][k]}
+
+
+def _pool(config, candidates, scope, live, desc, limit, requested):
+    """Use the same current rejection keys for local priority and the advisory ledger."""
+    from . import auto_storage
     waiting = {}
     ready = []
-    live = hashes(baseline)
-    policy = [file_hash(m.__file__) for m in (owners, auto_headers, auto_completion, auto_coverage, comparison)]
+    observations = []
+    policy, storage, prior = _rules()
+    applied = set()
+    if any('partial' in r for r in desc['units'].values()):
+        for _, proof in headers._receipts(config.root):
+            if proof['applied']:
+                applied.update(proof.get('partial_inputs', {}).values())
     for key, candidate in candidates.items():
-        if key in desc['units']:
+        record = desc['units'].get(key, {})
+        if key in desc['units'] and 'partial' not in record:
             continue
         if key not in scope or key in candidate.plan.get('experiments', {}):
             waiting[key] = 'outside validated discovery settings'
@@ -275,38 +375,36 @@ def _select(config, candidates, scope, baseline, desc, units, unit, limit, pendi
         if not candidate.exact and not parked:
             waiting[key] = 'no exact queue body'
             continue
-        # An unrelated new owner does not change the available header closure.
-        dependencies = owners.project(candidate.dependencies)
-        pins = {p: live[p] for p in dependencies if p in live}
-        if parked:
-            pins['parked_storage'] = digest(parked)
-        # An independently checked local input table can introduce a new
-        # dependency even when the original candidate did not include it.
-        pins[auto_storage.INPUT] = live.get(auto_storage.INPUT)
-        pins['storage'] = file_hash(auto_storage.__file__)
-        pins.update(auto_reconcile.pins(dependencies, live))
-        if candidate.path in auto_serialization.PAIRS:
-            pins[auto_serialization.DEBUG] = live.get(auto_serialization.DEBUG, sha256(b'').hexdigest())
-        if candidate.path in auto_serialization.PAIRS or auto_serialization.STREAM in pins:
-            pins['serialization'] = file_hash(auto_serialization.__file__)
-        # The queue snapshot also covers unrelated source files. Memoize
-        # this owner's actual compiler results, including its dependencies.
-        # Pending publication above still requires the complete checkpoint.
-        checkpoint = candidate.checkpoint
-        if isinstance(checkpoint, dict) and 'results' in checkpoint:
-            checkpoint = {k: v for k, v in checkpoint.items() if k != 'snapshot'}
-        stamp = digest([key, checkpoint, pins, policy, limit])
-        path = headers._path(config.root, 'state/owners/blocked/'+stamp+'.json')
-        if path.is_file() and _unchanged(path, desc):
-            waiting[key] = 'unchanged blocked trial '+stamp
+        checkpoint, pins, stamp = _inputs(candidate, live, limit, policy, storage, parked)
+        if 'partial' in record and stamp in applied:
+            waiting[key] = 'waiting for new partial file evidence'
             continue
+        path = headers._path(config.root, 'state/owners/blocked/'+stamp+'.json')
+        cached = path
+        if prior and not candidate.plan.get('destructor_family') and not path.exists():
+            rules, old = prior
+            old_stamp = digest([key, checkpoint, dict(pins, storage=old), rules, limit])
+            cached = headers._path(config.root, 'state/owners/blocked/'+old_stamp+'.json')
+        if cached.is_file() and _unchanged(cached, desc, config.root):
+            trial = auto_owner_issues.observation(config.root, cached, candidate)
+            if trial:
+                observations.append((candidate, cached.stem, trial))
+            if (cached == path or trial and not auto_storage.applicable(candidate.path, trial)
+                    or not trial and auto_owner_issues.baseline_failed(cached, candidate)):
+                waiting[key] = 'unchanged blocked trial '+cached.stem
+                continue
         ready.append((candidate, path))
-    requested = auto_coverage.providers(config)
     # Finish files with every mapped body ready before exploring their
     # possible providers. Neither ranking nor coverage establishes a match.
     ready.sort(key=lambda entry: (bool(getattr(entry[0], 'rows', {})) and entry[0].exact < len(entry[0].rows),
                                    entry[0].key not in requested, _priority(entry[0], live)))
-    return ready[:units], waiting
+    groups, priorities = auto_owner_issues.groups(config, observations, ready)
+    # Keep complete owners first. Among other eligible files, give the
+    # first local trial to the largest set of recurring dependencies.
+    if priorities:
+        ready.sort(key=lambda entry: (entry[0].exact < len(entry[0].rows),
+                                      -priorities.get(entry[0].key, 0)))
+    return ready, waiting, groups
 
 
 def run(config, units=1, *, unit=None, limit=1, publish=False, study=None):
@@ -341,13 +439,15 @@ def run(config, units=1, *, unit=None, limit=1, publish=False, study=None):
         require(profile['status'] == 'validated' and profile['program'] == PROGRAM
                 and sha256(image.data).hexdigest() == profile['program_sha256'], 'wrong production profile')
         accepted = {}
+        recorded = 0
         for owner, blocked in selected:
             key = owner.key
             detail = result['owners'][key] = dict(source=owner.path, exact=owner.exact, total=len(owner.rows))
             try:
                 owner.verify()
+                prior_desc = desc
                 changes, desc = owners.attempt(config, image, owner, live, desc, profile, scope, limit, detail,
-                                              retain=publish and not proof)
+                                              retain=publish and not proof, allow_partial=True)
             except owners.ERRORS as error:
                 detail.update(status='blocked', reason=str(error))
                 deterministic = (str(error) == 'no complete, regression-free owner'
@@ -359,18 +459,50 @@ def run(config, units=1, *, unit=None, limit=1, publish=False, study=None):
                 # differ from the production snapshot used for selection.
                 if publish and not proof and blocked and deterministic and not accepted:
                     atomic_json(blocked, dict(detail, foreign_mappings=_foreign_mappings(detail, desc)))
+                    recorded += 1
                 continue
+            # Keep a provisional object independent of other admissions.
+            # An unrelated joint conflict must not hide a complete file.
+            if 'partial' in desc['units'][key] and accepted:
+                desc = prior_desc
+                detail.update(status='deferred', reason='separate partial replay')
+                break
             detail.update(status='staged')
             live.update(changes)
             accepted[key] = owner
+            if 'partial' in desc['units'][key]:
+                break
+        if not accepted and recorded == len(selected):
+            result['local_rejections'] = True
         require(accepted, 'no complete owners passed')
         outputs = {p: data for p, data in live.items() if baseline.get(p) != data}
         outputs[MAPPING] = dumps(desc).encode()
-        records, counts = replay(config, image, baseline, live, desc, accepted, profile, result['owners'])
-        result.update(joint=counts, accepted=list(accepted))
+        try:
+            records, counts = replay(config, image, baseline, live, desc, accepted, profile, result['owners'])
+        except ReconError as error:
+            # Only a reproducible comparison failure on one isolated new
+            # candidate can be deferred. Transport and integrity errors stop.
+            if (publish and not proof and blocked and len(accepted) == 1 and recorded == len(result['owners'])-1
+                    and key in accepted and 'partial' in desc['units'][key] and str(error) in (
+                        'owner: joint build lost verified functions or complete units',
+                        'owner: conflicting joint object evidence',
+                        'owner: joint build did not retain every new body',
+                        'owner: joint build credited an unresolved slot')):
+                detail.update(status='blocked', reason=str(error), joint_inputs=digest(prior_desc))
+                atomic_json(blocked, dict(detail, foreign_mappings=_foreign_mappings(detail, prior_desc)))
+                result['local_rejections'] = True
+            raise
+        result.update(joint=counts, accepted=list(accepted),
+                      partial_units=[k for k in accepted if 'partial' in desc['units'][k]])
         evidence = dict(version=2, applied=False, selection=ownership_profile.PATH, limit=limit,
                         owners={k: o.checkpoint for k, o in accepted.items()}, order=list(accepted),
                         before=hashes(baseline), outputs=hashes(outputs), units=records, joint=counts)
+        if result['partial_units']:
+            evidence['partial_inputs'] = _partial_inputs(accepted, hashes(live), desc, limit)
+        # Check the same receipt conditions as automatic delivery before
+        # writing any source. A dry run must exercise these checks too.
+        from . import auto_commit
+        auto_commit._partial_outputs(evidence, evidence['before'], evidence['outputs'])
         for owner in accepted.values():
             owner.verify()
         require(_registered(config) == scope and file_hash(config.original(PROGRAM)) == profile['program_sha256']

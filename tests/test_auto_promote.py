@@ -162,9 +162,20 @@ class Promotion(BootstrapFixture):
             for reason in ('build_host: SSH exit 255: disconnected', 'compiler exit 137 killed',
                            'compiler exit 1 disk full', 'compiler exit 1 src/F.cpp:12: error: missing field'):
                 attempt.side_effect = owners.comparison.CompileError(self.key+' '+reason)
-                self.assertEqual(self.check()['status'], 'blocked')
+                result = self.check()
+                self.assertEqual(result['status'], 'blocked')
+                self.assertEqual(result.get('local_rejections', False), ': error:' in reason)
             self.assertEqual(self.check()['status'], 'current')
             self.assertEqual(attempt.call_count, 4)
+
+    def test_only_recorded_owner_rejections_allow_workers(self):
+        with patch.object(owners, 'attempt', side_effect=ReconError('no complete, regression-free owner')):
+            self.assertNotIn('local_rejections', self.check(False))
+            self.assertNotIn('local_rejections', self.check(unit=self.key))
+            with patch.object(promote, 'atomic_json', side_effect=OSError('write failed')):
+                self.assertNotIn('local_rejections', self.check())
+            self.assertTrue(self.check()['local_rejections'])
+            self.assertNotIn('local_rejections', self.check())
 
     def test_trial_with_an_earlier_staged_owner_does_not_poison_the_cache(self):
         owner, = owners.candidates(self.config)
@@ -184,6 +195,7 @@ class Promotion(BootstrapFixture):
                 patch.object(owners, 'attempt', side_effect=fail_second):
             report = self.check(units=2)
         self.assertEqual(report['status'], 'partial', report)
+        self.assertNotIn('local_rejections', report)
         self.assertEqual(report['owners'][other.key]['status'], 'blocked')
         self.assertFalse(list((self.root/'state/owners/blocked').glob('*.json')))
 

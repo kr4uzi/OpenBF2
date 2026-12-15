@@ -7,7 +7,7 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
-from recon import auto, auto_discover, auto_extend, auto_plan, auto_promote, auto_schedule as schedule
+from recon import auto, auto_discover, auto_extend, auto_plan, auto_promote, auto_refill, auto_schedule as schedule
 from recon.config import ReconError
 from recon.util import atomic_bytes, atomic_json, digest
 
@@ -62,6 +62,13 @@ class Schedule(unittest.TestCase):
             saved['batch'] = dict(phase='batch-2', symbols=batch)
         atomic_json(root/'run.json', saved)
         return schedule.Queue(view, plan, saved, self.policy)
+
+    def test_compiler_generated_variants_cannot_be_dispatched(self):
+        queue = self.queue([('3:1', {}, [('3:11', 38)])], pool=True)
+        queue.plan['destructor_family'] = dict(D0='3:10', D1='3:11', D2='3:12')
+        queue.refresh()
+        self.assertFalse(queue.ready)
+        self.assertIn('full source comparison', queue.deferred['3:11'])
 
     def test_distinct_queues_overlap_and_checkpoints_remain_independent(self):
         self.config.parallel_jobs = 3
@@ -212,7 +219,7 @@ class Schedule(unittest.TestCase):
             self.assertEqual(self.calls, ['3:11', '3:13'])
             self.assertEqual((result['dispatched'], result['continuation']['dispatched']), (1, 1))
 
-    def test_graph_prefers_low_fanout_and_reuse_without_overriding_file_progress(self):
+    def test_graph_prefers_low_fanout_and_reuse_when_independence_is_unknown(self):
         leaf = dict(truncated=False, callees=0, unresolved=0, indirect=0, callers=1, ghidra=False)
         base = dict(symbol='2:1', unresolved=0, headers=1, calls=0, size=1, remaining=2)
         preferred = schedule.rank(dict(base, graph=leaf))
@@ -221,6 +228,37 @@ class Schedule(unittest.TestCase):
             self.assertLess(preferred, schedule.rank(dict(base, graph=worse)))
         self.assertLess(schedule.rank(dict(base, graph=dict(leaf, ghidra=True))), preferred)
         self.assertLess(schedule.rank(dict(base, remaining=1)), preferred)
+
+    def test_checked_independent_bodies_precede_ordinary_file_gaps(self):
+        self.production('3:1', '3:2', '3:3')
+        leaf = dict(truncated=False, callees=0, unresolved=0, indirect=0, callers=1, ghidra=False)
+        self.policy.graph = {'3:11': leaf, '3:12': dict(leaf, callees=1), '3:13': dict(leaf, unresolved=1),
+                             '3:21': dict(leaf, callees=1, ghidra=True)}
+        self.policy.direct = {'3:11': set(), '3:12': {'3:42'}, '3:13': set(), '3:21': {'3:43'}}
+        self.policy.covered = {'3:42': '3:4'}
+        q = self.queue([('3:1', {}, [('3:11', 20), ('3:12', 40), ('3:13', 2)]),
+                        ('3:2', {}, [('3:21', 1)]), ('3:3', {}, [('3:31', 8)])])
+        self.assertEqual([i['symbol'] for i in q.ready], ['3:11', '3:12', '3:21', '3:31', '3:13'])
+        first, _, short, *_ = q.ready
+        for priority in [dict(issue_impact=1), dict(needed_by=['owner']), dict(retry='earned'), dict(unit_gaps=0)]:
+            self.assertLess(schedule.rank(dict(short, **priority)), schedule.rank(first))
+        self.assertLess(schedule.rank(first), schedule.rank(dict(first, remaining=2, headers=1)))
+        self.assertEqual(schedule.dispatch([q], None, 1), (1, None))
+        self.assertEqual(self.calls, ['3:11'])
+
+    def test_independence_needs_complete_graph_and_every_proven_neighbour(self):
+        leaf = dict(truncated=False, callees=0, unresolved=0, indirect=0, callers=0, ghidra=False)
+        self.policy.direct = {'3:11': frozenset()}
+        for extra in [dict(truncated=True), dict(unresolved=1), dict(indirect=1), dict(callees=1)]:
+            self.policy.graph = {'3:11': dict(leaf, **extra)}
+            self.assertFalse(schedule.independent(self.policy, '3:11'))
+        self.policy.graph = {'3:11': dict(leaf, callees=2)}
+        self.policy.direct = {'3:11': {'3:12', '3:13'}}
+        self.policy.covered = {'3:12': '3:1'}
+        self.assertFalse(schedule.independent(self.policy, '3:11'))
+        self.assertTrue(schedule.independent(self.policy, '3:11', [dict(symbol='3:13')]))
+        self.policy.direct = {}
+        self.assertFalse(schedule.independent(self.policy, '3:11'))
 
     def test_header_reuse_outranks_size_and_call_cost_breaks_ties(self):
         self.policy.live = {'src/A.h': sha256(b'a').hexdigest(), 'src/B.h': sha256(b'b').hexdigest()}
@@ -364,6 +402,148 @@ class Schedule(unittest.TestCase):
         with patch.object(auto_promote, '_registered', return_value=scope):
             self.policy = schedule.Policy(self.config, self.profile, production=True)
         return scope
+
+    def partial(self, pending):
+        units = {'3:1': dict(kind='source', name='F1.cpp', source='src/F1.cpp',
+                             bodies={'3:11': 'slot_3_11', '3:12': 'slot_3_12'}, partial=pending),
+                 '3:2': dict(kind='source', name='F2.cpp', source='src/F2.cpp',
+                             bodies={'3:20': 'slot_3_20', '3:21': 'slot_3_21'})}
+        atomic_json(schedule.build.description_path(self.config, auto_plan.PROGRAM),
+                    dict(version=1, units=units, defaults={}, option_sets={}))
+
+    def test_partial_keeps_unfinished_slots_without_holds_or_retries_for_verified_peers(self):
+        self.partial({'3:12': 'different'})
+        with patch.object(schedule.auto_published, 'covered', return_value={'3:11': '3:1', '3:20': '3:2'}):
+            self.production('3:1', '3:2')
+        self.assertEqual(set(self.policy.partial), {'3:1'})
+        self.assertEqual(set(self.policy.mapped), {'3:2'})
+        old = dict(status='parked', runs=[], worker_inputs={'headers': 'changed'})
+        q = self.queue([('3:1', {}, [('3:11', 4), ('3:12', 1)]), ('3:2', {}, [('3:20', 4), ('3:21', 5)])],
+                       finished={'3:11': old})
+        self.assertEqual(q.deferred, {'3:11': 'verified in production', '3:20': 'verified in production'})
+        self.assertFalse(q.holds or q.blockers or q.retries)
+        self.assertEqual([(r['symbol'], r['remaining']) for r in q.ready], [('3:21', 0), ('3:12', 1)])
+        self.assertEqual(schedule.dispatch([q], None, 2), (2, None))
+        self.assertEqual(self.calls, ['3:21', '3:12'])
+
+    def test_empty_partial_marker_neither_proves_coverage_nor_earns_a_retry(self):
+        from recon import auto_blockers
+        self.partial({})
+        self.production('3:1')
+        q = self.queue([('3:1', {}, [('3:11', 1), ('3:12', 2)])])
+        prior = auto_blockers.evidence(q.view, q.plan, q.plan['remainder'][0], q.rows['3:11'], {})
+        q.state['finished']['3:11'] = dict(status='parked', runs=[], worker_inputs=prior)
+        q.refresh()
+        self.assertFalse(q.retries or self.policy.covered)
+        self.assertEqual(q.ready[0]['remaining'], 2)
+        self.assertEqual(q.ready[0]['parked_siblings'], ['3:11'])
+        self.policy.partial['3:1']['source'] = 'src/Other.cpp'
+        q.refresh()
+        self.assertFalse(q.ready)
+        self.assertIn('registered path', q.deferred['3:12'])
+
+    def stalled(self):
+        self.production('3:1', '3:2')
+        parked = dict(status='parked', runs=[])
+        q = self.queue([('3:1', {}, [('3:11', 3), ('3:12', 4), ('3:13', 90), ('3:14', 8)])],
+                       finished={'3:11': parked, '3:12': parked})
+        self.policy.direct = {s: frozenset() for s in q.rows}
+        self.policy.graph = {s: dict(ghidra=False, truncated=False, callers=0, callees=0,
+                                     indirect=0, unresolved=0, accesses=0) for s in q.rows}
+        self.assertFalse(q.eligible())
+        return q
+
+    def test_refill_offers_one_fresh_body_per_stalled_owner_without_reopening_failures(self):
+        q = self.stalled()
+        before = auto.read(q.root/'run.json')
+        self.assertEqual(auto_refill.replenish(self.policy, [q]), {'3:14': '3:1'})
+        self.assertEqual(auto.read(q.root/'run.json'), before)
+        self.assertTrue(q.ready[0]['refill'])
+        self.assertFalse(q.ready[0]['retry'])
+        self.assertEqual(schedule.dispatch([q], None, 2), (1, None))
+        self.assertEqual(self.calls, ['3:14'])
+        self.assertFalse(q.eligible())
+        self.assertEqual(q.state['finished']['3:11'], before['finished']['3:11'])
+        self.assertNotIn('retried', q.state)
+
+    def test_refill_yields_to_ordinary_work_and_cannot_override_other_gates(self):
+        q = self.stalled()
+        other = self.queue([('3:2', {}, [('3:20', 5)])], pool=True)
+        self.assertFalse(auto_refill.replenish(self.policy, [q, other]))
+        self.policy.direct['3:14'] = {'3:11'}
+        self.policy.graph['3:13']['truncated'] = True
+        self.assertFalse(auto_refill.replenish(self.policy, [q]))
+        self.policy.graph['3:13'].update(truncated=False, unresolved=2, indirect=2)
+        self.assertFalse(auto_refill.replenish(self.policy, [q]))
+        self.policy.direct['3:14'] = set()
+        with patch.object(self.policy, 'owner', return_value=({}, 'header conflicts')):
+            self.assertFalse(auto_refill.replenish(self.policy, [q]))
+        self.assertFalse(q.ready)
+        self.assertEqual(q.deferred['3:14'], 'header conflicts')
+
+    def test_bind_checks_the_actual_signature_snapshot_and_compiled_headers(self):
+        self.production('3:1', '3:2')
+        caller = self.queue([('3:1', {}, [('3:11', 3)])], pool=True)
+        q = self.queue([('3:2', {}, [('3:12', 4)])], pool=True)
+        self.policy.direct = {'3:11': frozenset(['3:12'])}
+        q.plan['description']['units'] = {'3:2': dict(bodies={'3:12': 'target'})}
+        src = b'int B::index() /* recon:target */ {return 7;} /* end:target */'
+        tree = q.root/'current'
+        for path, data in [('src/F2.cpp', src), ('src/Header.h', b'body')]:
+            atomic_bytes(tree/path, data)
+            q.state['files'][path] = sha256(data).hexdigest()
+        deps = auto_refill.build.dependency_hashes(tree, ['/checkout/src/F2.cpp', '/checkout/src/Header.h'])
+        q.rows['3:12'].update(state='exact', source_sha256=sha256(src).hexdigest(), dependencies=deps)
+        q.state['snapshot'] = 'measured'
+
+        def hints():
+            auto_refill.bind(self.policy, [q, caller])
+            return auto_refill.hints(caller.view, caller.plan['remainder'][0])
+        self.assertIn('int B::index();', hints())
+        self.assertNotIn('return 7', hints())
+        q.plan['experiments'] = {'3:2': {}}
+        self.assertFalse(hints())
+        q.plan.pop('experiments')
+        self.assertTrue(hints())
+        atomic_bytes(tree/'src/Header.h', b'edited')
+        self.assertFalse(hints())
+        atomic_bytes(tree/'src/Header.h', b'body')
+        self.assertTrue(hints())
+        atomic_bytes(tree/'src/F2.cpp', src.replace(b'index', b'other'))
+        self.assertFalse(hints())
+
+    def test_retry_needs_an_actual_new_callee_and_can_only_be_earned_once(self):
+        from recon import auto_blockers
+        q = self.queue([('3:1', {}, [('3:11', 20)])])
+        item = q.plan['remainder'][0]
+        sid = item['symbol']
+        q.view.exact_callees = {sid: []}
+        prior = auto_blockers.evidence(q.view, q.plan, item, q.rows[sid], {})
+        old = dict(status='parked', runs=[], worker_inputs=prior)
+        q.state['finished'][sid] = old
+        q.refresh()
+        self.assertFalse(q.ready)
+        q.view.exact_callees[sid] = [dict(symbol='3:45', unit='3:4', declaration='int B::index();')]
+        q.refresh()
+        self.assertIn('callee', q.ready[0]['retry'])
+        self.assertIn('int B::index();', auto_refill.hints(q.view, item))
+        prior['callees'] = ['3:45']
+        q.refresh()
+        self.assertFalse(q.ready)
+        prior['callees'] = ['3:46']
+        q.refresh()
+        self.assertFalse(q.ready)
+        del prior['callees']
+        q.refresh()
+        self.assertFalse(q.ready)
+        prior['callees'] = []
+        old['header_request'] = 'missing a separate declaration'
+        q.refresh()
+        self.assertFalse(q.ready)
+        old.pop('header_request')
+        q.state['retried'] = {sid: {}}
+        q.refresh()
+        self.assertFalse(q.ready)
 
     def test_completion_precedes_header_cost_and_accounts_for_whole_unit_checks(self):
         self.production('3:1', '3:2')

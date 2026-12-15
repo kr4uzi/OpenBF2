@@ -29,9 +29,11 @@ def _counts(core, item):
                 unresolved=counts['unresolved'], accesses=counts['accesses'], truncated=truncated)
 
 
-def signals(config, profile, items):
+def signals(config, profile, items, *, direct=None):
     """Read-only batch lookup. A stale procedure observation leaves valid ELF edges intact."""
-    result = {}
+    result, edges = {}, {}
+    if direct is not None:
+        direct.clear()
     try:
         pins = rea_index._pins(config, profile)
         for item in rea_queue._items(items):
@@ -43,10 +45,15 @@ def signals(config, profile, items):
                 counts = _counts(row['core'], item)
                 observed = row.get('pseudocode')
                 counts['ghidra'] = bool(observed and rea_index.observation(config, profile, item) == observed)
+                if not counts['truncated']:
+                    edges[item['symbol']] = frozenset(
+                        e['symbol'] for e in row['core']['outgoing'] if 'symbol' in e and e['symbol'] != item['symbol'])
                 result[item['symbol']] = counts
             except rea_index.ERRORS:
                 continue
         if rea_index._pins(config, profile) == pins:
+            if direct is not None:
+                direct.update(edges)
             return result
     except rea_index.ERRORS:
         pass

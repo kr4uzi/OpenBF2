@@ -1,7 +1,7 @@
 """Prepare new production owners from frozen queue snapshots. No live source writes here."""
 from dataclasses import dataclass
 from hashlib import sha256
-from itertools import islice
+from itertools import chain, islice
 import json
 from pathlib import Path
 import re
@@ -10,7 +10,7 @@ from types import SimpleNamespace
 from match import ELF, Unusable
 from match.unit import run_unit
 from . import (assessment, auto_build, auto, auto_completion, auto_discover, auto_extend, auto_headers,
-               auto_plan, auto_publish, auto_reconcile, auto_slots, auto_storage, build, calibration, comparison, headers,
+               auto_partial, auto_plan, auto_publish, auto_reconcile, auto_slots, auto_startup, auto_storage, build, calibration, comparison, headers,
                stream_stage, stream_units, type_check)
 from .config import ReconError
 from .util import atomic_bytes, atomic_json, digest, file_hash
@@ -75,8 +75,13 @@ class Owner:
             profile[k] == self.plan['profile'][k] for k in
             ('program', 'program_sha256', 'kit', 'language', 'identity', 'judge_sha256', 'spec')),
             'experimental settings or profile drift')
-        require(self.key not in desc['units'] and path.casefold() not in {p.casefold() for p in live},
-                'source or mapping already present')
+        prior = desc['units'].get(self.key)
+        if prior is not None:
+            require('partial' in prior and prior['source'] == path and path in live and
+                    auto_partial.validate_marks(live[path].decode(), self.key, prior['bodies'], prior['partial']),
+                    'missing or changed partial file')
+            live = {p: v for p, v in live.items() if p != path}
+        require(path.casefold() not in {p.casefold() for p in live}, 'source or mapping already present')
         require(re.fullmatch(r'src/(?:[\w-]+/)*[\w-]+\.cpp', path, re.ASCII), 'unsupported source path')
         record = self.plan['description']['units'][self.key]
         require(record['kind'] == 'source' and record['source'] == path and record['name'] == Path(path).name
@@ -105,6 +110,8 @@ class Owner:
             require(option not in sets, 'conflicting option set')
             sets[option] = profile['spec']
         new = dict(kind='source', source=path, name=record['name'], option_set=option, bodies=record['bodies'])
+        if prior is not None:
+            require(all(prior.get(k) == v for k, v in new.items()), 'changed partial file mapping')
         mapping = dict(desc, option_sets=sets, units=desc['units'] | {self.key: new})
         return changes, build.validate_description(mapping), sorted(production | set(overlay['reused']))
 
@@ -118,7 +125,9 @@ class Owner:
         plain = re.sub(r'\{\n\n', '{\n', plain)
         plain = re.sub(r'\n\n(?=[ \t]*\})', '\n', plain)
         comparison.style(plain, header=True)
-        marked, slots, rejected = auto_slots.map_slots(plain, {s: i['prototype'] for s, i in self.items.items()})
+        marked, slots, rejected = auto_slots.map_slots(
+            plain, {s: i['prototype'] for s, i in self.items.items()},
+            destructor=self.plan.get('destructor_family', {}).get('D1'))
         require(not rejected and slots == original and all(
             auto_slots.declarations(marked, slot, '') == auto_slots.declarations(data.decode(), slot, '')
             for slot in slots.values()), 'changed body mapping')
@@ -285,6 +294,11 @@ def trial(config, image, owner, files, desc, profile, expected):
         detail['new_matches'] = {s: owner.items[s]['size'] for s, r in results.items()
                                  if r['state'] == 'exact' and owner.rows[s]['state'] != 'exact'}
         if not complete:
+            partial = auto_partial.classify(judge, report, results)
+            if (not lost and partial is not None and not owner.plan.get('destructor_family')
+                    and all(s not in partial for s, r in owner.rows.items() if r['state'] == 'exact')):
+                detail.update(partial=partial, uses_runtime='runtime' in report,
+                              weak_differences=auto_partial.weak_differences(report))
             detail['foreign_literals'] = auto_coverage.foreign_literals(judge, report)
             runtime = (int(RUNTIME.split(':')[1]), ELF.read(rows[RUNTIME]['object'])) if 'runtime' in report else None
             storage = auto_coverage.storage(judge, report, owner.items, results, runtime)
@@ -336,7 +350,20 @@ def _rank(detail):
 
 def _alternatives(owner, image, live, changes, expected, report, parent, limit):
     files = live | changes
-    for proposal in islice(_proposals(owner, files, report, image), limit+1):
+    options = iter(_proposals(owner, files, report, image))
+    first = next(options, None)
+    if first:
+        options = chain((first,), options)
+    # Check the shared initialization and linkage hypotheses together with
+    # the ordinary storage repair. Keep that repair as an independent fallback.
+    seed = first if first and first['kind'] in ('data', 'startup', 'storage', 'combined') else {}
+    edits = seed.get('changes', {})
+    extra = auto_startup.propose(image, owner.path, files | edits, changes, report)
+    if extra:
+        combined = dict(seed, kind='initialization', changes=edits | extra,
+                        reason='Recheck file-local initialization and original symbol linkage.')
+        options = chain((combined,), options)
+    for proposal in islice(options, limit+1):
         edits = proposal['changes'].copy()
         additional = set(proposal.get('reused', [])) - expected
         require(additional <= live.keys() and additional <= {auto_completion._INPUT},
@@ -354,7 +381,7 @@ def _alternatives(owner, image, live, changes, expected, report, parent, limit):
         yield changes | edits, expected | additional, note
 
 
-def attempt(config, image, owner, live, desc, profile, scope, limit, result, *, retain=False):
+def attempt(config, image, owner, live, desc, profile, scope, limit, result, *, retain=False, allow_partial=False):
     """Rebuild from the checkpoint on every replay. Saved trials are never trusted inputs."""
     changes, mapping, reused = owner.proposal(live, desc, profile, scope)
     result.update(reused=reused, headers=sorted(changes.keys()-{owner.path}), trials=[])
@@ -364,6 +391,24 @@ def attempt(config, image, owner, live, desc, profile, scope, limit, result, *, 
     trials.append(dict(kind='source', **best))
     if passed:
         return changes, mapping
+    previous = desc['units'].get(owner.key, {}).get('partial')
+    partials = []
+    providers = None
+
+    def consider(detail, edits, dependencies):
+        nonlocal providers
+        if not allow_partial or 'partial' not in detail or not auto_partial.improves(previous, detail['partial']):
+            return
+        if detail['weak_differences']:
+            if providers is None:
+                providers = auto_partial.providers(config.root)
+            missing = set(detail['weak_differences']) - providers
+            if missing:
+                result['missing_weak'] = sorted(set(result.get('missing_weak', [])) | missing)
+                return
+        partials.append((_rank(detail), len(trials)-1, edits, dependencies))
+
+    consider(best, changes, expected)
     pending = [_alternatives(owner, image, live, changes, expected, report, 0, limit)]
     seen = {digest(hashes(changes))}
     retained = None
@@ -389,11 +434,24 @@ def attempt(config, image, owner, live, desc, profile, scope, limit, result, *, 
         if passed:
             result['reused'] = sorted(set(reused) | (dependencies - expected))
             return edits, mapping
+        consider(detail, edits, dependencies)
         if (not detail['regressions'] and _rank(detail) > _rank(best)
                 and best['new_matches'].keys() <= detail['new_matches'].keys()):
             best = detail
             retained = {name: (edits if name in edits else live)[name] for name in dependencies}
             pending.append(_alternatives(owner, image, live, edits, dependencies, report, len(trials)-1, limit))
+    if partials:
+        # Prefer a complete unit on every attempt. For a partial admission
+        # retain the best checked object, which need not be the last attempt.
+        _, index, edits, dependencies = max(partials, key=lambda entry: entry[0])
+        chosen = trials[index]
+        record = mapping['units'][owner.key]
+        record['partial'] = chosen['partial']
+        if chosen['uses_runtime']:
+            record['runtime'] = RUNTIME
+        annotated = auto_partial.mark(edits[owner.path].decode(), owner.key, record['bodies'], chosen['partial'])
+        result.update(selected_trial=index, reused=sorted(set(reused) | (dependencies - expected)))
+        return edits | {owner.path: annotated.encode()}, mapping
     if retain and retained:
         result['retained'] = _retain(config, owner, retained, best)
     raise ReconError('no complete, regression-free owner')

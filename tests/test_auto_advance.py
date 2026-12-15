@@ -76,7 +76,8 @@ class Advance(unittest.TestCase):
         self.enterContext(patch.object(auto_discover, 'refresh', return_value=(dict(order=[]), {}, None)))
         self.enterContext(patch.object(auto_discover, 'status', return_value={}))
         self.enterContext(patch.object(advance.auto_schedule, 'Policy',
-                                       return_value=SimpleNamespace(config=self.config, profile=plan['profile'])))
+                                       return_value=SimpleNamespace(config=self.config, profile=plan['profile'],
+                                                                    scope=None)))
         self.enterContext(patch.object(advance.auto_schedule, 'Queue', return_value=queue))
         self.enterContext(patch.object(advance.auto_schedule, 'rank_types'))
         promote = self.enterContext(patch.object(advance, 'production', side_effect=outcomes))
@@ -91,7 +92,7 @@ class Advance(unittest.TestCase):
         result = advance.run(self.config, 2, 3, publish=True, require_validated=True)
         return result, promote, dispatch
 
-    def test_attempted_promotion_blocks_fresh_workers_even_when_unsuccessful(self):
+    def test_unclassified_promotion_failure_blocks_fresh_workers(self):
         outcome = dict(status='blocked', owners={'33:1': dict(status='blocked')}, accepted=[])
         result, promote, dispatch = self.local_pass(outcome)
         promote.assert_called_once_with(self.config, self.study.return_value, True, units=2)
@@ -100,6 +101,30 @@ class Advance(unittest.TestCase):
         self.assertEqual(result['production'], outcome)
         self.assertEqual(result['status'], 'blocked')
         self.assertEqual(result['dispatched'], 0)
+
+    def test_deterministic_rejections_allow_jobs_without_a_second_local_batch(self):
+        outcome = dict(status='blocked', owners={'3:1': dict(status='blocked')}, accepted=[],
+                       local_rejections=True)
+        result, promote, dispatch = self.local_pass(outcome)
+        dispatch.assert_called_once()
+        promote.assert_called_once()
+        self.assertEqual(result['dispatched'], 1)
+        self.assertNotIn('local_only', result['pool'])
+        self.assertFalse(advance._allow_workers(dict(outcome, accepted=['3:4'])))
+        self.assertFalse(advance._allow_workers(dict(outcome, queues={'pool': dict(blocked=1)})))
+        self.assertFalse(advance._allow_workers(dict(outcome, owners={'3:2': dict(status='staged')})))
+
+    def test_no_workers_after_inputs_change_or_pending_integration(self):
+        with patch('recon.auto_dashboard._inputs', side_effect=['old', 'edited']):
+            result, _, dispatch = self.local_pass(dict(status='current'))
+        dispatch.assert_not_called()
+        self.assertTrue(result['pool']['local_only'])
+
+    def test_pending_production_intent_precludes_dispatch(self):
+        with patch.object(advance, '_resume', side_effect=[None, 'owners', 'owners']):
+            result, _, dispatch = self.local_pass(dict(status='current'))
+        dispatch.assert_not_called()
+        self.assertTrue(result['pool']['local_only'])
 
     def test_newly_published_body_stops_workers_even_with_current_owners(self):
         outcome = dict(status='current', queues={'auto-next': dict(published=1)})

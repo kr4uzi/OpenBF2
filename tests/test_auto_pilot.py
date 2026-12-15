@@ -36,15 +36,38 @@ class Pilot(unittest.TestCase):
         with patch.object(auto_advance, 'run', side_effect=advance):
             report = auto_supervise.run(self.config, limit=1000, publish=True)
             self.assertEqual(report['status'], 'blocked')
-            self.assertEqual(report['dispatched'], 3)
-            self.assertEqual(report['pilot']['used'], 3)
-            self.assertEqual(calls, [1, 1, 1, 0])
+            self.assertEqual(report['dispatched'], 25)
+            self.assertEqual(report['pilot']['used'], 25)
+            self.assertEqual(calls, [1]*25+[0])
             self.assertEqual(report['stopped'], auto_pilot.STOP)
-            self.assertEqual(auto_supervise.run(self.config, limit=1000, publish=True, resume=True)['dispatched'], 3)
+            self.assertEqual(auto_supervise.run(self.config, limit=1000, publish=True, resume=True)['dispatched'], 25)
             self.assertEqual(auto_supervise.run(self.config, limit=900, publish=True)['dispatched'], 0)
             self.assertEqual(calls[-2:], [0, 0])
             with self.assertRaisesRegex(ReconError, 'apply'):
                 auto_supervise.run(self.config, limit=10)
+
+    def test_resume_preserves_reservations_from_three_job_checkpoint(self):
+        options = dict(units=1, limit=1000, retries=1, passes=None, publish=True, windows=False)
+        pilot = dict(status='waiting', limit=3, used=2)
+        path = self.root/auto_supervise.RECORD
+        auto_supervise._save(path, dict(version=1, options=options, status='blocked', passes=4,
+                                        dispatched=2, claims={'a': '3:1', 'b': '3:2'}, retries=0,
+                                        pilot=pilot, published=[]))
+
+        def advance(view, units, limit, **kwargs):
+            self.assertEqual(view.pilot_remaining, 23)
+            self.assertTrue(view.reserve_automatic_job({}, '3:3'))
+            return dict(study=dict(status='validated'), production=dict(status='current'), dispatched=1)
+
+        with patch.object(auto_advance, 'run', advance):
+            report = auto_supervise.run(self.config, limit=1000, publish=True, resume=True)
+        self.assertEqual(report['pilot'], dict(status='waiting', limit=25, used=3))
+        self.assertEqual(report['dispatched'], 3)
+        self.assertEqual(len(auto_supervise._read(path)['claims']), 3)
+        self.assertEqual(auto_pilot.start(report['pilot']), report['pilot'])
+        for limit, used in ((2, 1), (3, 4), (3.0, 2), (25, 26), (25, -1), (25, True)):
+            with self.subTest(limit=limit, used=used), self.assertRaisesRegex(ReconError, 'checkpoint'):
+                auto_pilot.start(dict(pilot, limit=limit, used=used))
 
     def test_crash_reuses_paid_pilot_claim(self):
         def advance(view, units, limit, **kwargs):
@@ -89,15 +112,33 @@ class Pilot(unittest.TestCase):
         base = dict(unresolved=0, headers=0, calls=0, size=1, remaining=5)
         far = dict(base, unit='4:1', symbol='4:5')
         close = dict(base, remaining=2, unit='4:2', symbol='4:6')
+        sibling = dict(close, symbol='4:7')
         provider = dict(far, needed_by=['src/dependent.cpp'])
-        q = Mock(ready=[far])
-        policy = SimpleNamespace()
+        q = Mock(ready=[far, close, close])
+        policy = SimpleNamespace(mapped={}, providers={})
         self.assertIsNone(auto_pilot.restrict([q], policy))
         self.assertFalse(policy.owners)
-        q.ready = [far, close]
+        q.ready = [far, close, sibling]
         self.assertEqual(auto_pilot.restrict([q], policy), '4:2')
         self.assertIsNone(auto_pilot.restrict([q], policy, 1))
         q.ready = [provider, close]
+        self.assertIsNone(auto_pilot.restrict([q], policy))
+        policy.providers = {'4:1': provider['needed_by']}
         self.assertIsNone(auto_pilot.restrict([q], policy, 0))
-        self.assertEqual(auto_pilot.restrict([q], policy), '4:1')
+        self.assertEqual(auto_pilot.restrict([q], policy, 1), '4:1')
         self.assertEqual(policy.owners, {'4:1'})
+        q.ready.append(sibling)
+        self.assertEqual(auto_pilot.restrict([q], policy), '4:2')
+        q.ready = [dict(provider, parked_siblings=['4:9'], baseline_percentage=50)]
+        self.assertIsNone(auto_pilot.restrict([q], policy))
+
+    def test_mapped_then_measured_gaps_and_only_runnable_siblings(self):
+        row = dict(unresolved=0, headers=1, calls=0, size=1, remaining=1,
+                   unit='4:1', symbol='4:10', unit_gaps=30)
+        cheap = dict(row, unit='4:2', symbol='4:20', unit_gaps=1, remaining=2)
+        ready = [row, cheap, dict(cheap, symbol='4:21')]
+        self.assertEqual(auto_pilot.choose(reversed(ready)), '4:2')
+        self.assertEqual(auto_pilot.choose(ready, budget=1), '4:1')
+        self.assertEqual(auto_pilot.choose(ready, mapped={'4:1'}), '4:1')
+        self.assertIsNone(auto_pilot.choose([cheap, dict(row, unverified=1)]))
+        self.assertEqual(auto_pilot.choose([cheap], budget=1, mapped={'4:2'}), '4:2')

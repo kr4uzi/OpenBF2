@@ -29,6 +29,11 @@ RULES = ('Return C++98 or C89 function bodies. No inline assembler, pragmas, att
          'The opening fence follows the label line directly, with no blank line. End lines with LF.\n'
          'Use each requested id once. Do not claim a verdict.\n')
 TRIAL_RULE = 'The packets are placeholders for a protocol trial; return small dummy bodies.\n'
+AUTO_RULE = ('Use the comparison to try one concrete change. Repeating a measured body ends this tier. '
+             'Keep the answer to one short body or a required declaration. A truncated answer ends the job.\n')
+AUTO_OUTPUT_LIMIT = 49152
+TRUNCATED = 'automatic worker reached the output limit without a complete answer'
+REPEATED = 'automatic worker repeated a candidate with the same comparison in this tier'
 DEFAULTS = dict(request_bytes=4*1024*1024, context_bytes=256*1024, packet_bytes=256*1024,
                 feedback_bytes=64*1024, answer_bytes=4*1024*1024)
 
@@ -47,12 +52,18 @@ def labels(metadata):
     return {function: f'F{i+1}' for i, function in enumerate(metadata['functions'])}
 
 
+def automatic(metadata):
+    task = metadata.get('task')
+    return isinstance(task, dict) and task.get('automatic_chat') == 1
+
+
 def fixed_prefix(config, metadata):
     placeholders = all('packet/'+f+'/placeholder.md' in metadata['protected'] for f in metadata['functions'])
     context = metadata.get('shared_context', '')
     if metadata.get('handoff'):
         context += '\nPrior candidate and evidence:\n'+metadata['handoff']
-    return RULES+(TRIAL_RULE if metadata.get('trial', False) and placeholders else '')+'\nShared context:\n'+bounded_text(context, config.data['chat']['context_bytes'], 'context')+'\n'
+    rules = RULES + (AUTO_RULE if automatic(metadata) else '')
+    return rules+(TRIAL_RULE if metadata.get('trial', False) and placeholders else '')+'\nShared context:\n'+bounded_text(context, config.data['chat']['context_bytes'], 'context')+'\n'
 
 
 def best_attempt(results, function):
@@ -328,6 +339,7 @@ def _run_chat(config, tier, model, folder, compare, metadata, slot):
     record_usage(config, folder, metadata)
     last = dict(status='completed', seconds=0)
     resuming_pending = bool(metadata.get('chat_pending'))
+    bounded = automatic(metadata)
     with w.compare_area(config) as area:
         while True:
             pending = metadata.get('chat_pending')
@@ -355,11 +367,23 @@ def _run_chat(config, tier, model, folder, compare, metadata, slot):
                 record_usage(config, folder, metadata)
                 w.inspect_job(folder, metadata, metadata['attempts'])
                 last = record
-                if record['status'] not in ('completed', 'interrupted') and not resuming_pending:
+                if record['status'] not in ('completed', 'interrupted') and not resuming_pending and not (
+                        bounded and record['status'] == 'truncated'):
                     metadata['status'] = record['status']
                     w.save_job(folder, metadata)
                     return record
                 resuming_pending = False
+            # Check the durable record after settling any pending reply. A
+            # restart between settlement and this decision must not resend.
+            if bounded and metadata['runs']:
+                if metadata['runs'][-1]['status'] == 'truncated':
+                    metadata.update(status='truncated', reason=TRUNCATED)
+                    w.save_job(folder, metadata)
+                    return dict(metadata['runs'][-1], reason=TRUNCATED)
+                if compare.repeated(metadata):
+                    metadata.update(status='failed', reason=REPEATED)
+                    w.save_job(folder, metadata)
+                    return dict(last, status='failed', reason=REPEATED)
             requested = {f for r in metadata['runs'] for f in r.get('header_requests', {})}
             open_functions = [f for f in w.open_functions(metadata) if f not in requested]
             if not open_functions:
@@ -404,6 +428,10 @@ def _run_chat(config, tier, model, folder, compare, metadata, slot):
                     w.save_job(folder, metadata)
                     return dict(last, model=model, status='failed', reason=str(error))
                 settings = config.data['models'][model]
+                output_limit = None
+                if bounded:
+                    output_limit = min(AUTO_OUTPUT_LIMIT, settings['max_output_tokens'])
+                    settings = dict(settings, max_output_tokens=output_limit)
                 hold = None
                 if (model in getattr(config, 'automatic_models', ())
                         and settings.get('key') in config.data.get('spending', {}).get('daily_limits', {})):
@@ -420,6 +448,8 @@ def _run_chat(config, tier, model, folder, compare, metadata, slot):
                               functions=open_functions, exact_functions=0)
                 if config.data['models'][model].get('transport', 'http') == 'http':
                     record['key_name'] = config.data['models'][model]['key']
+                if bounded:
+                    record['output_limit'] = output_limit
                 metadata['chat_pending'] = pending
                 metadata['runs'].append(record)
                 metadata['status'] = 'running'
@@ -436,7 +466,7 @@ def _run_chat(config, tier, model, folder, compare, metadata, slot):
                     prefix = fixed_prefix(config, metadata)
                     result, interrupted = send(config, model, prefix, request[len(prefix):],
                                                trial=metadata.get('trial_model') == model,
-                                               receive=receive, slot=slot)
+                                               receive=receive, slot=slot, output_limit=output_limit)
                     result['consume_attempt'] = result['status'] == 'truncated' or (
                         not metadata.get('task') and result['status'] == 'failed' and result.get('error_class') == 'http')
                 else:

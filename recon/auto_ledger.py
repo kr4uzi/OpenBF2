@@ -6,6 +6,24 @@ from .util import atomic_json, digest
 PATH = auto_evidence.FOLDER+'/ledger.json'
 
 
+def _pilot_remaining(config):
+    """Show the current pass or the next resume without altering a reservation."""
+    if hasattr(config, 'publication_pilot'):
+        return config.pilot_remaining if config.publication_pilot else 0
+    from . import auto_supervise
+    state = auto_supervise._read(auto_supervise._path(config))
+    prior = state.get('pilot')
+    if not prior:
+        return auto_pilot.BUDGET
+    if prior.get('status') == 'passed':
+        return 0
+    pilot = auto_pilot.start(prior)
+    remaining = pilot['limit']-pilot['used']
+    if state['status'] in ('blocked', 'running', 'paused'):
+        remaining = min(remaining, state['options']['limit']-state['dispatched'])
+    return max(0, remaining)
+
+
 def index(policy, plans, *, prepare=False):
     """Share the same verified evidence between the queue and its preview."""
     from . import auto_graph
@@ -13,7 +31,8 @@ def index(policy, plans, *, prepare=False):
     summary = {}
     if prepare:
         summary = auto_graph.prepare(policy.config, policy.profile, items, limit=1024)
-    policy.graph = auto_graph.signals(policy.config, policy.profile, items)
+    policy.direct = {}
+    policy.graph = auto_graph.signals(policy.config, policy.profile, items, direct=policy.direct)
     return summary
 
 
@@ -34,7 +53,7 @@ def snapshot(config, policy, queues, drafts, order, index):
             if offer:
                 row['ranking'] = {k: offer[k] for k in (
                     'remaining', 'unit_gaps', 'unverified', 'unresolved', 'headers', 'calls', 'parked_siblings',
-                    'correspondence', 'type_consumers', 'issue_impact') if k in offer}
+                    'correspondence', 'type_consumers', 'issue_impact', 'refill', 'retry', 'independent') if k in offer}
             if queue is None:
                 row['state'] = 'unmeasured' if key in admissions else 'build blocked'
             else:
@@ -44,7 +63,7 @@ def snapshot(config, policy, queues, drafts, order, index):
                            covered=policy.covered.get(sid) == key)
             rows.append(row)
         unit = dict(source=plan['units'][key], mapped=key in policy.mapped, needed_by=policy.providers.get(key, []),
-                    functions=rows, measured=bool(queue))
+                    partial=key in getattr(policy, 'partial', {}), functions=rows, measured=bool(queue))
         if queue and rows:
             unit.update(auto_schedule.completion([queue.rows[i['symbol']] for i in members],
                                                  hint=queue.state.get('unit_counts', {}).get(key)))
@@ -60,12 +79,15 @@ def snapshot(config, policy, queues, drafts, order, index):
     counts = dict(units=len(units), functions=sum(len(u['functions']) for u in units.values()),
                   graphs=len(policy.graph), ghidra=sum(v['ghidra'] for v in policy.graph.values()),
                   ready=len(ready), admissions=len(admissions))
+    budget = _pilot_remaining(config)
     doc = dict(version=1, program=policy.profile['program'], program_sha256=policy.profile['program_sha256'],
                production=digest(policy.live), summary=counts, units=units, admissions=admissions,
-               pilot_candidate=auto_pilot.choose(ready),
+               pilot_remaining=budget, pilot_candidate=auto_pilot.choose(
+                   ready, budget, mapped=policy.mapped, providers=policy.providers),
                ready=[r['symbol'] for r in ready], replay=[q.replay for q in queues if q.replay])
     atomic_json(auto_evidence._path(config, PATH), dict(doc, checksum=digest(doc)))
-    return dict(path=PATH, summary=counts, pilot_candidate=doc['pilot_candidate'], index={k: index[k] for k in
+    return dict(path=PATH, summary=counts, pilot_remaining=budget,
+                pilot_candidate=doc['pilot_candidate'], index={k: index[k] for k in
                 ('status', 'indexed', 'failed', 'reused', 'deferred') if k in index},
                 next=[{k: r.get(k) for k in ('symbol', 'unit', 'source', 'remaining', 'unit_gaps',
                                                'needed_by', 'parked_siblings', 'graph')} for r in ready[:10]])

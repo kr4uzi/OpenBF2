@@ -6,7 +6,7 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
-from recon import auto_graph, auto_ledger as ledger
+from recon import auto_graph, auto_ledger as ledger, auto_supervise
 from recon.config import ReconError
 from recon.util import digest
 
@@ -37,7 +37,7 @@ class Ledger(unittest.TestCase):
         with (patch.object(auto_graph, 'signals', return_value=self.signals) as read,
               patch.object(auto_graph, 'prepare', return_value=dict(indexed=6)) as build):
             self.assertEqual(ledger.index(self.policy, plans), {})
-            read.assert_called_once_with(*args)
+            read.assert_called_once_with(*args, direct=self.policy.direct)
             self.assertEqual(self.policy.graph, self.signals)
             build.assert_not_called()
             read.return_value = {}
@@ -93,3 +93,21 @@ class Ledger(unittest.TestCase):
         with self.assertRaises(ReconError):
             ledger.snapshot(self.config, self.policy, [], {}, [], {})
         self.assertEqual(target.read_bytes(), b'keep')
+
+    def test_preview_uses_resume_budget_without_migrating_stored_checkpoint(self):
+        path = self.root/auto_supervise.RECORD
+        state = dict(version=1, options=dict(limit=1000), status='blocked', dispatched=2,
+                     pilot=dict(status='waiting', limit=3, used=2))
+        auto_supervise._save(path, state)
+        before = path.read_bytes()
+        report = ledger.snapshot(self.config, self.policy, [], {}, [], {})
+        self.assertEqual(report['pilot_remaining'], 23)
+        self.assertEqual(json.loads(self.path.read_bytes())['pilot_remaining'], 23)
+        self.assertEqual(path.read_bytes(), before)
+        auto_supervise._save(path, dict(state, options=dict(limit=3)))
+        self.assertEqual(ledger._pilot_remaining(self.config), 1)
+        self.config.publication_pilot = True
+        self.config.pilot_remaining = 4
+        self.assertEqual(ledger._pilot_remaining(self.config), 4)
+        self.config.publication_pilot = False
+        self.assertEqual(ledger._pilot_remaining(self.config), 0)

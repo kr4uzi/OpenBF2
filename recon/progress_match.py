@@ -263,13 +263,22 @@ def measure(config, program, manifest=None, cells=256):
                      and reports[r['sha256']] == ['complete']}
         functions = _counts(result['ledger'], 'state', _STATES)
         units = _counts(result['units'], 'verdict', _VERDICTS)
+        # The unit table counts exact ledger rows after ownership resolution.
+        # A partial unit is a subset of the existing verdicts, never a new
+        # verdict inferred from the source description or worker receipts.
+        built = {r['unit'] for r in rows if r['kind'] == 'source' and r['object']
+                 and r['status'] in ('built', 'cached')}
+        partial = sum(r['unit'] in built and r['kind'] == 'source'
+                      and r['verdict'] in ('different', 'unverified') and r['functions_exact'] > 0
+                      for r in result['units'])
         # Match inventory's SHF_EXECINSTR rule, including executable sections
         # without function symbols and excluding SHT_NOBITS.
         sections = [(s.address, s.address+s.size) for s in image.sections
                     if s.flags & 4 and s.kind != 8 and s.size]
         coverage, heatmap, regions = _coverage(result['ledger'], libraries, cells, sections)
         return dict(authority='match.all', input=source, program_sha256=original_hash,
-                    functions=functions, units=units, bytes=coverage, heatmap=heatmap, regions=regions,
+                    functions=functions, units=units, partial_units=partial,
+                    bytes=coverage, heatmap=heatmap, regions=regions,
                     joint=dict(state=joint['state'], uncovered=len(joint['uncovered'])), vtables=tables)
     except (OSError, ValueError, LookupError, TypeError, RuntimeError, ReconError):
         raise ReconError('Production measurement '+reason+'.') from None

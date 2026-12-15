@@ -22,8 +22,11 @@ PREFIX = 'Code/BF2/'
 
 
 def owner_view(config, unit):
+    from . import auto_iterator
     view = copy(config)
     view.pool_unit = unit
+    view.iterator_retry = None
+    view.iterator_retry = auto_iterator.retry(auto_plan.folder(view), unit)
     return view
 
 
@@ -86,7 +89,7 @@ def dependencies(name, graph):
 
 def discover(config):
     """Read pinned inputs once per invocation. No builds or worker requests."""
-    from . import auto_storage
+    from . import auto_dedicated, auto_destructors, auto_storage
     parent = auto_plan.folder(auto_extend.extended(config))
     if not (parent/'baseline.json').exists():
         raise ReconError('prepare the measured continuation with auto recheck first')
@@ -122,26 +125,50 @@ def discover(config):
             if not selected:
                 raise ValueError('no independent indexed address and signature')
             local = auto_storage.provider(files, path, selected, image)
-            text = adapt(local.get(path, files[path]).decode('utf-8-sig'))
+            source_graph, source_files, drafts_cache = graph, files, cache
+            try:
+                text = adapt(local.get(path, files[path]).decode('utf-8-sig'))
+            except ReconError:
+                projection = auto_dedicated.project(profile, path, files, pinned) if not local else {}
+                if not projection:
+                    raise
+                source_files, drafts_cache = files | projection, {}
+                text = adapt(source_files[path].decode('utf-8-sig'))
+                source_graph = auto_dedicated.dependencies(graph, projection)
             marked, slots, rejected = auto_slots.map_slots(text, selected)
+            family = None
+            if not slots:
+                family = auto_destructors.identify(image, key, pool_, selected)
+            if family:
+                sid = family['D1']
+                marked, slots, errors = auto_slots.map_slots(text, {sid: selected[sid]}, destructor=sid)
+                if errors:
+                    raise ValueError(errors[sid])
+                rejected = {s: 'shares destructor body with '+sid for s in selected if s != sid}
+                projection = auto_destructors.declarations(path, source_files, pinned)
+                if projection:
+                    # Keep this consumer's reduced aggregate out of every
+                    # other owner's header cache and dependency graph.
+                    source_files, drafts_cache = source_files | projection, {}
+                    source_graph = type_inventory.graph(source_files)
             if not slots:
                 raise ValueError(next(iter(rejected.values()), 'no mapped body'))
-            inputs = dependencies(path, graph)
+            inputs = dependencies(path, source_graph)
             values = {'src/'+path: marked.encode()}
             for name in inputs:
                 if name == path:
                     continue
-                if name not in pinned and name not in cache:
-                    cache[name] = header_drafts.discovery(name, files[name], graph,
-                                                          linux_ia32=profile['program'] == 'bf2-linux-ia32',
-                                                          dedicated='-DDEDICATED=1' in profile['spec']['options'])
+                if name not in pinned and name not in drafts_cache:
+                    drafts_cache[name] = header_drafts.discovery(
+                        name, source_files[name], source_graph, linux_ia32=profile['program'] == 'bf2-linux-ia32',
+                        dedicated='-DDEDICATED=1' in profile['spec']['options'])
                 data = local.get(name, pinned.get(name))
                 if data is None:
-                    data, _, issues = cache[name]
+                    data, _, issues = drafts_cache[name]
                     if issues:
                         raise ValueError(name+' '+issues[0])
                 values['src/'+name] = data
-            header_drafts.check_discovery(values, cache)
+            header_drafts.check_discovery(values, drafts_cache)
             items = [pool_[s] for s in slots]
             proposed = spans+[(i['address'], i['size']) for i in items]
             if calibration.unique_bytes(proposed) != sum(n for _, n in proposed):
@@ -160,6 +187,12 @@ def discover(config):
         draft = dict(version=3, parent=inventory['parent'], revision=revision, profile=profile,
                      description=desc, units={key: code}, files=hashes, pilot=[], remainder=items,
                      excluded=rejected, seeds={}, hints={}, reference=graph['sha256'][path])
+        if family:
+            draft['destructor_family'] = family
+        if retry := owner_view(config, key).iterator_retry:
+            if retry[0]['iterator_retry']['plan'] != digest(draft):
+                raise ReconError('changed discovery inputs for compiler retry '+key)
+            draft, values[code] = retry
         drafts[key] = draft, values
     inventory['summary'] = dict(candidates=len(drafts), functions=sum(
         u['bodies'] for u in inventory['units'].values()), skipped=len(inventory['skipped']))
@@ -343,11 +376,14 @@ def _continuation(config, policy):
 
 def _prerequisites(measured, policy):
     """Plan compiler work even for owners with no eligible paid request."""
+    from . import auto_returns
     tasks = []
     for key, queue in measured.items():
         if queue.interrupted or queue.replay or key in policy.mapped or key not in policy.scope:
             continue
         kinds = {row['kind'] for row in queue.blockers.values()}
+        if auto_returns.pending(queue.plan, queue.rows):
+            kinds.add('dispatch')
         if not kinds:
             continue
         path = queue.plan['units'][key]
@@ -396,7 +432,7 @@ def _repair(measured, tasks, image, limit, *, board=None):
 def preview(config, *, ledger=False, blockers=False):
     """Inspect priorities. Explicit ledger refresh may update private advisory indexes."""
     from .auto_blockers import classify
-    from . import auto_targets, auto_ledger
+    from . import auto_targets, auto_ledger, auto_refill
     catalog, drafts, _ = discover(config)
     plan = auto.read(auto_plan.folder(auto_extend.extended(config))/'plan.json')
     profile = plan['profile']
@@ -405,7 +441,10 @@ def preview(config, *, ledger=False, blockers=False):
     order, measured = _queues(config, catalog, drafts, policy)
     queues = [_continuation(config, policy), *measured.values()]
     auto_schedule.rank_types(queues)
+    auto_refill.bind(policy, queues)
     board = auto_issues.Board(policy, queues)
+    if not any(k not in measured for k in order):
+        auto_refill.replenish(policy, queues)
     if blockers:
         return board.save()
     if ledger:
@@ -466,6 +505,7 @@ def run(config, units, limit=0, *, continuation=False, production=False, before_
         if not recovering:
             if continuation:
                 board = policy.board = auto_issues.Board(policy, [*queues, *measured.values()])
+                trials.extend(board.escalate(image, units))
             if repair_continuation:
                 parent = queues[0]
                 local = copy(parent.view)
@@ -481,7 +521,7 @@ def run(config, units, limit=0, *, continuation=False, production=False, before_
                 if repair['trials']:
                     board.refresh()
                 board.handoff(local.issue_skipped, list(measured))
-            trials = _repair(measured, _prerequisites(measured, policy), image, units, board=board)
+            trials.extend(_repair(measured, _prerequisites(measured, policy), image, units-len(trials), board=board))
     for key in order[:units]:
         view = owner_view(config, key)
         root = auto_plan.folder(view)
@@ -517,11 +557,18 @@ def run(config, units, limit=0, *, continuation=False, production=False, before_
         queues.extend(measured.values())
     if queues and not stopped:
         auto_schedule.rank_types([*measured.values(), *(queues[:1] if continuation else [])])
+        if ledger and not recovering:
+            from . import auto_refill
+            auto_refill.bind(policy, queues)
         if board:
             board.queues = queues
             board.refresh()
             selection['issues'] = board.save()
         if ledger and not recovering:
+            if limit and not config.publication_pilot and not order:
+                selection['refill'] = auto_refill.replenish(policy, queues)
+                if selection['refill']:
+                    log('Additional independent offers', len(selection['refill']), flush=True)
             selection['ledger'] = auto_ledger.snapshot(config, policy, queues, drafts,
                                                       [k for k in order if k not in admitted], index)
         # A local production transaction must finish before the next paid

@@ -282,6 +282,10 @@ def build(config, name, *, units=(), description=None, manifest=None, identity_f
                 log = base/key.replace(':', '-')/'compiler.log'
                 atomic_bytes(log, (str(error)+'\n').encode())
                 row['log'] = str(log.resolve())
+        finally:
+            observe = getattr(getattr(config, 'kit_config', config), 'automatic_build', None)
+            if observe and unit['kind'] == 'source' and row['status'] in ('built', 'cached', 'failed'):
+                observe(key, row['status'])
     result = dict(version=1, program_sha256=hashlib.sha256(program.data).hexdigest(), units=rows)
     destination = Path(manifest) if manifest else base/'manifest.json'
     atomic_json(destination, result)

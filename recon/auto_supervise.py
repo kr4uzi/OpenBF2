@@ -4,7 +4,7 @@ import re
 import threading
 import time
 
-from . import auto, auto_advance, auto_dashboard, auto_discover, auto_pilot, build, journal
+from . import auto, auto_advance, auto_commit, auto_dashboard, auto_discover, auto_pilot, build, journal
 from .config import ReconError
 from .output import status as log
 from .util import atomic_json, digest, file_hash
@@ -38,8 +38,21 @@ def summary(state):
     return {k: v for k, v in state.items() if k not in ('before', 'claims', 'version', 'pass_start')}
 
 
+def published(config, state):
+    """Include deliveries recovered by an earlier supervisor without a new owner trial."""
+    units = dict.fromkeys(state.get('published', []))
+    pilot, last = state.get('pilot', {}), state.get('last_push', {})
+    deliveries = {item['commit']: item for item in (pilot, last)
+                  if item.get('status') in ('passed', 'pushed') and isinstance(item.get('commit'), str)}
+    for item in deliveries.values():
+        units.update(dict.fromkeys(auto_commit.delivered_owners(config.root, item)))
+    return list(units)
+
+
 def status(config):
     result = summary(_read(_path(config)))
+    if 'published' in result:
+        result['published'] = published(config, result)
     if 'windows' in result:
         result['windows']['current_inputs'] = result['windows']['inputs'] == auto_dashboard._inputs(config.root)
     if result.get('status') == 'running':
@@ -83,15 +96,18 @@ def _report(result):
     templates = result.get('templates', {})
     return dict(dispatched=result.get('dispatched', 0), selected=pool.get('selected', []),
                 local_only=pool.get('local_only', False), pilot_owner=pool.get('pilot_owner'),
+                refill=pool.get('refill', {}),
                 ledger=pool.get('ledger', {}).get('summary'),
                 issues=pool.get('issues', {}).get('summary'),
-                repairs=len(pool.get('repairs', [])), deferred=len(pool.get('deferred', {})),
+                repairs=len(pool.get('repairs', [])) + len(result.get('repair', {}).get('trials', [])),
+                deferred=len(pool.get('deferred', {})),
                 blocked_owners=sum(v.startswith('unchanged blocked trial') for v in
                                    production.get('deferred', {}).values()),
                 owner_trials={k: len(v.get('trials', [])) for k, v in owners.items()},
                 templates={k: templates[k] for k in ('status', 'reason', 'experiments') if k in templates},
                 blocked_files=len(pool.get('blocked', {})), study=study.get('status'),
                 production=production.get('status'), accepted=production.get('accepted', []),
+                partial_units=production.get('partial_units', []),
                 owners={k: v.get('reason', v.get('status')) for k, v in owners.items()},
                 dashboard=dashboard.get('status'),
                 reason=(publication.get('reason') or dashboard.get('reason') or result.get('stopped') or
@@ -182,7 +198,13 @@ def _supervise(view, units, limit, passes, retries, publish, windows, resume):
     if (prior and prior.get('status') == 'waiting' and 'before' in state
             and state.get('options') != options):
         raise ReconError('resume the interrupted publication pilot with its original options')
-    if resume and (state.get('status') not in ('running', 'paused', 'blocked')
+    # An idle published run may gain new discovery inputs or local repairs.
+    # Re-open it only explicitly, under the same bounds and existing debits.
+    refill = (state.get('status') == 'idle' and publish and not windows and limit
+              and (prior or {}).get('status') == 'passed'
+              and state.get('dispatched', limit) < limit and 'before' not in state
+              and (passes is None or state.get('passes', passes) < passes))
+    if resume and (not refill and state.get('status') not in ('running', 'paused', 'blocked')
                    or state.get('options') != options or len(state['claims']) != state['dispatched']
                    or not 0 <= state['dispatched'] <= limit):
         raise ReconError('no matching unfinished supervisor to resume')
@@ -194,9 +216,10 @@ def _supervise(view, units, limit, passes, retries, publish, windows, resume):
             if 'before' in state and last.get('production') == 'blocked':
                 used = min(last['dispatched'], state['allowance'], state['dispatched'])
                 state.setdefault('pass_start', state['dispatched']-used)
-            state.pop('reason', None)
         state.pop('stopped', None)
+        state.pop('reason', None)
         state['status'] = 'running'
+        state['published'] = published(view, state)
     else:
         state = dict(version=1, options=options, status='running', passes=0, dispatched=0,
                      claims={}, retries=0, published=[])
@@ -209,6 +232,25 @@ def _supervise(view, units, limit, passes, retries, publish, windows, resume):
         return publish and state.get('pilot', {}).get('status') == 'waiting'
 
     claims_lock = threading.Lock()
+    # Older checkpoints have no durable compilation totals. Keep their pass
+    # and worker counts, and identify the first pass with local accounting.
+    activity = state.setdefault('activity', dict(first_pass=state['passes']+1, built=0, cached=0,
+                                                 failed=0, owner_trials=0, repairs=0, local_only_passes=0))
+
+    def phase(name):
+        with claims_lock:
+            activity['phase'] = name
+            _save(path, state)
+
+    def completed(unit, status):
+        # Parallel compilers and worker reservations share one checkpoint.
+        with claims_lock:
+            activity[status] += 1
+            activity['last_build'] = dict(unit=unit, status=status)
+            _save(path, state)
+
+    view.automatic_phase = phase
+    view.automatic_build = completed
 
     def remaining():
         # A restarted pass can contain already completed peers as well as
@@ -233,11 +275,13 @@ def _supervise(view, units, limit, passes, retries, publish, windows, resume):
                     state['pilot']['used'] += 1
                 state['claims'][key] = symbol
                 state['dispatched'] += 1
+                activity['phase'] = 'workers'
                 _save(path, state)
             return True
 
     def stop(status, reason):
         state['status'] = status
+        activity['phase'] = status
         state['stopped' if status in ('paused', 'blocked') else 'reason'] = reason
         _save(path, state)
         return summary(state)
@@ -262,7 +306,7 @@ def _supervise(view, units, limit, passes, retries, publish, windows, resume):
         view.publication_pilot = pending()
         if view.publication_pilot:
             view.pilot_remaining = min(limit-state['dispatched'], auto_pilot.BUDGET-state['pilot']['used'])
-        _save(path, state)
+        phase('preflight')
         log('Automatic pass', state['passes']+1, 'jobs reserved', state['dispatched'], flush=True)
 
         def advance():
@@ -276,6 +320,14 @@ def _supervise(view, units, limit, passes, retries, publish, windows, resume):
                 if publication['status'] == 'blocked':
                     return stop('blocked', publication['reason'])
                 state['last_push'] = publication
+                # Recovery can deliver a prior commit in a pass with no accepted owners.
+                for unit in auto_commit.delivered_owners(view.root, publication):
+                    if unit not in state['published']:
+                        state['published'].append(unit)
+                delivered = auto_commit.delivered_owners(view.root, publication, incomplete=True)
+                if delivered or state.get('partial_units'):
+                    state['partial_units'] = sorted((set(state.get('partial_units', [])) | set(delivered))
+                                                    - set(state['published']))
             if pending() and (proof := auto_pilot.accepted(view, result)):
                 state['pilot'].update(status='passed', **proof)
                 _save(path, state)
@@ -308,10 +360,17 @@ def _supervise(view, units, limit, passes, retries, publish, windows, resume):
             # the whole run. Only a rejected individual owner can be skipped.
             return stop('blocked', row['reason'] or 'production integration blocked')
         if publish and row['production'] in ('published', 'partial'):
-            state['published'].extend(row['accepted'])
+            partial = set(row['partial_units'])
+            state['published'].extend(k for k in row['accepted'] if k not in state['published'] and k not in partial)
+            if partial or state.get('partial_units'):
+                state['partial_units'] = sorted((set(state.get('partial_units', [])) | partial)
+                                                - set(state['published']))
         if windows and not auto_advance._paused(view) and not auto_advance._resume(view):
             _windows(view, state)
         state['passes'] += 1
+        activity['owner_trials'] += sum(row['owner_trials'].values())
+        activity['repairs'] += row['repairs']
+        activity['local_only_passes'] += int(row['local_only'])
         changed = state.pop('before') != frontier(view)
         state.pop('attempt')
         state.pop('allowance')

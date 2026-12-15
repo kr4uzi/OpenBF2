@@ -50,13 +50,19 @@ class Policy:
         self.evidence = auto_evidence.current(config, profile)
         self.providers = {}
         self.scope = None
+        self.partial = {}
         if production:
             from . import auto_coverage, auto_promote
             self.providers = auto_coverage.providers(config)
             self.scope = auto_promote._registered(config)
             self.sources = {p: (config.root/p).read_bytes() for p in self.live}
             mapping = build.description_path(config, auto_plan.PROGRAM)
-            self.mapped = build.validate_description(auto.read(mapping))['units'] if mapping.exists() else {}
+            records = build.validate_description(auto.read(mapping))['units'] if mapping.exists() else {}
+            # A staged source can still require a provider, local type repair
+            # or more bodies, even with no open slots listed in the mapping.
+            # Only the current production receipt establishes covered symbols.
+            self.partial = {k: r for k, r in records.items() if 'partial' in r}
+            self.mapped = {k: r for k, r in records.items() if k not in self.partial}
 
     def index(self, items):
         missing = [i for i in items if i['symbol'] not in self.calls]
@@ -74,6 +80,8 @@ class Policy:
                 return {}, 'experimental compiler settings'
             if self.scope.get(key) != source:
                 return {}, 'outside registered production paths'
+            if key in self.partial and self.partial[key]['source'] != source:
+                return {}, 'partial source differs from the registered path'
         deps = {v['path'].removeprefix('/checkout/'): v['sha256']
                 for v in row.get('dependencies', {}).values() if v != 'kit'}
         if source not in deps:
@@ -111,6 +119,19 @@ def graph_rank(graph):
             graph['callees'], not graph['ghidra'], -graph['callers'])
 
 
+def independent(policy, sid, notes=()):
+    """Require a complete graph with no open sites or unverified neighbours."""
+    graph = getattr(policy, 'graph', {}).get(sid)
+    if not graph or graph['truncated'] or graph['unresolved'] or graph['indirect']:
+        return False
+    direct = getattr(policy, 'direct', {}).get(sid)
+    # The graph count also includes import targets without a local symbol.
+    if direct is None or len(direct) != graph['callees']:
+        return False
+    provided = {note['symbol'] for note in notes}
+    return all(s in policy.covered or s in provided for s in direct)
+
+
 def rank(row):
     missing, calls = row['unresolved'], row['calls']
     fallback = bool(row.get('parked_siblings'))
@@ -119,9 +140,12 @@ def rank(row):
     # For blocked files prefer a corroborated or already close body. The
     # baseline percentage is a ranking hint only, never acceptance evidence.
     priority = (evidence, -row['baseline_percentage'], headers) if fallback else (headers, evidence)
-    # Only production queues supply completion estimates. A mapped body can
-    # be checked independently. New files also have to pass the unit judge.
-    return (fallback, -row.get('issue_impact', 0), not row.get('needed_by'), not row.get('retry'), row.get('remaining', 0),
+    # Keep mapped and measured last-body opportunities ahead of ordinary
+    # work. Among independent bodies prefer the cheapest headers first.
+    finish = row.get('unit_gaps') == 0 and row.get('remaining', 0) <= 1
+    dependency = ((0,) if finish else (1, headers) if row.get('independent') else (2,))
+    return (fallback, -row.get('issue_impact', 0), not row.get('needed_by'), not row.get('retry'),
+            () if fallback else dependency, row.get('remaining', 0),
             row.get('unverified', 0), gap_rank(row), priority, -row.get('type_consumers', 0),
             graph_rank(row.get('graph')), calls is None, calls, row['size'], row['symbol'])
 
@@ -133,8 +157,10 @@ def draft_priority(plan, key, policy):
     level = auto_evidence.draft_support(policy.config, policy.evidence, plan)['correspondence']
     remaining = len(plan.get('remainder', ())) if getattr(policy, 'scope', None) is not None else 0
     graph = getattr(policy, 'graph', {})
-    hardest = max((graph.get(i['symbol']) for i in plan.get('remainder', ())), key=graph_rank, default=None)
+    items = plan.get('remainder', ())
+    hardest = max((graph.get(i['symbol']) for i in items), key=graph_rank, default=None)
     return (2, *rank(dict(needed_by=getattr(policy, 'providers', {}).get(key),
+                          independent=bool(items) and all(independent(policy, i['symbol']) for i in items),
                           remaining=remaining, graph=hardest,
                           unresolved=missing, headers=headers, correspondence=level,
                           calls=None, size=float('inf'), symbol=key))[:-1])
@@ -193,12 +219,17 @@ class Queue:
         self.replay = batch['symbols'] if batch and batch['phase'] not in state.get('checked', []) else []
         self.interrupted = bool(INTERRUPTED.intersection(state))
         self.blockers, self.retries, self.runnable_retries = {}, {}, set()
+        active = {state[k].get('symbol') for k in ('active', 'paused', 'pending') if k in state}
+        self.deferred, self.ready = {}, []
         pending = []
         for item in plan['pilot']+plan['remainder']:
             sid = item['symbol']
             row = self.rows[sid]
             job = state['finished'].get(sid)
             if row['state'] == 'exact':
+                continue
+            if sid not in active and self.policy.covered.get(sid) == item['unit']:
+                self.deferred[sid] = 'verified in production'
                 continue
             if row['state'] != 'different' or job:
                 blocker = auto_blockers.classify(row=row, report=job)
@@ -208,8 +239,6 @@ class Queue:
                     continue
                 self.retries[sid] = why
             pending.append(item)
-        active = {state[k].get('symbol') for k in ('active', 'paused', 'pending') if k in state}
-        self.deferred, self.ready = {}, []
         assignments = getattr(self.view, 'issue_owners', {})
         for sid in self.blockers:
             if sid in assignments and assignments[sid] != sid and sid not in active and sid not in self.replay:
@@ -231,18 +260,19 @@ class Queue:
         owners = {}
         for item in pending:
             key, sid = item['unit'], item['symbol']
+            if plan.get('destructor_family'):
+                self.deferred[sid] = 'compiler variants require full source comparison'
+                continue
             fresh = sid not in active and sid not in self.replay
             if fresh and self.policy.owners is not None and key not in self.policy.owners:
                 self.deferred[sid] = 'outside selected owners'
-                continue
-            if sid not in active and self.policy.covered.get(sid) == key:
-                self.deferred[sid] = 'verified in production'
                 continue
             # Give a blocked file one fresh sibling per pass. A second
             # unresolved parked body stops the fallback across passes until
             # a repair succeeds. A saved batch or earned retry is independent.
             fallback = fresh and key in self.holds and sid not in self.retries
-            if fallback and (key in self.worked or len(self.holds[key]) >= 2):
+            refill = fallback and sid in getattr(self.policy, 'refill', ())
+            if fallback and (key in self.worked or len(self.holds[key]) >= 2 and not refill):
                 self.deferred[sid] = 'waiting for parked functions '+', '.join(self.holds[key])
                 continue
             if key not in owners:
@@ -262,6 +292,8 @@ class Queue:
             if fallback:
                 support = dict(support, parked_siblings=self.holds[key],
                                baseline_percentage=self.rows[sid].get('percentage', 0))
+            if refill:
+                support['refill'] = True
             self.ready.append(dict(item, source=plan['units'][key], unresolved=cost.get('unresolved'),
                                    headers=cost.get('headers'), needed_by=self.policy.providers.get(key, []),
                                    retry=self.retries.get(sid), **progress.get(key, {}), **support))
@@ -272,6 +304,8 @@ class Queue:
                 item['issue_impact'] = impact
             if item['symbol'] in self.policy.graph:
                 item['graph'] = self.policy.graph[item['symbol']]
+                notes = getattr(self.view, 'exact_callees', {}).get(item['symbol'], ())
+                item['independent'] = independent(self.policy, item['symbol'], notes)
             item['calls'] = self.policy.calls.get(item['symbol'])
             item['type_consumers'] = getattr(self, 'type_consumers', {}).get(item['symbol'], 0)
         self.ready.sort(key=rank)

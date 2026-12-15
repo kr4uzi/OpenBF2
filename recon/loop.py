@@ -38,6 +38,28 @@ class Comparison:
         atomic_json(self.base/'baseline.json', dict(identity=unit.identity, profile=unit.profile,
                                                     inputs=unit.inputs, baseline=baseline))
 
+    def repeated(self, metadata, *, earlier_tier=False):
+        """Stop spending only on a repeated body and its unchanged judge report."""
+        if metadata['task']['context'] != self.context:
+            return False
+        *previous, (_, last) = _attempts(metadata)
+        if earlier_tier:
+            previous = self.prior_attempts or []
+        if (not isinstance(last, dict) or last.get('context') != self.context
+                or last.get('state') not in ('different', 'unverified', 'compile_failed', 'refused')
+                or not isinstance(last.get('candidate'), str)
+                or not re.fullmatch('[0-9a-f]{64}', last['candidate'])):
+            return False
+        fields = ('context', 'candidate', 'report', 'state')
+        if not any(isinstance(row, dict) and all(row.get(k) == last.get(k) for k in fields)
+                   for _, row in previous):
+            return False
+        try:
+            report = json.loads((self.base/last['candidate']/'comparison.json').read_bytes())
+            return digest(report) == last['report'] and report['state'] == last['state']
+        except (OSError, KeyError, TypeError, ValueError):
+            return False
+
     def stagnation(self, metadata):
         """Scheduling signal only. A stronger tier gets at least two attempts."""
         if not self.prior_attempts or metadata['task']['context'] != self.context:
@@ -427,6 +449,10 @@ def _solve(config, task, unit, pilot, both, approval, *, queue=None):
         route = [] if seeded else routes(config, unit.target.size, both)
         preflight(config, route)
         session = dict(route=route, both=both, unit=unit.unit, jobs={})
+        # Freeze the request policy before dispatch. A saved session keeps
+        # its original prompts and output budget even on later tiers.
+        if queue and not both and not approval and getattr(unit, 'automatic_worker', False):
+            session['automatic_chat'] = 1
         if reference:
             session['reference'] = reference
         if approval:
@@ -461,6 +487,10 @@ def _solve(config, task, unit, pilot, both, approval, *, queue=None):
         folder = workers.job_path(config, config.root/'state/jobs'/handle)
         binding = dict(request=task, model=model, both=both, context=compare.context,
                        adapter=digest(config.data['models'][model]))
+        settings = config.data['models'][model]
+        if (session.get('automatic_chat') == 1 and settings['kind'] == 'chat'
+                and settings.get('transport', 'http') == 'http'):
+            binding['automatic_chat'] = 1
         if not workers.manifest_path(folder).exists():
             if tier in session['jobs'] or (folder.exists() and session.get('initializing') != handle):
                 raise ReconError('incomplete job folder, refusing to reset its budget')
@@ -528,6 +558,9 @@ def _solve(config, task, unit, pilot, both, approval, *, queue=None):
             if compare.retry.record:
                 report['type_retry'] = compare.retry.record
         report['runs'].append(report_for(folder, metadata, measured))
+        stop = metadata.get('reason') if chat.automatic(metadata) else None
+        if stop in (chat.TRUNCATED, chat.REPEATED):
+            report['runs'][-1]['reason'] = stop
         submissions_seen.extend(measured)
         for evidence in measured:
             if not best or ranking(evidence) > ranking(best):
@@ -539,6 +572,12 @@ def _solve(config, task, unit, pilot, both, approval, *, queue=None):
             return report
         workers.finish_recovered(config, folder, metadata)
         if best and best['state'] == 'exact' and not both:
+            break
+        if not saved_jobs and (stop == chat.TRUNCATED or stop == chat.REPEATED and (
+                tier == route[-1][0] or compare.repeated(metadata, earlier_tier=True))):
+            # A stronger tier may try a fresh expression after a repeat.
+            # Stop if it repeats a body already measured by an earlier tier.
+            report['reason'] = stop
             break
         if queue and not both and best:
             from .auto_blockers import data_only

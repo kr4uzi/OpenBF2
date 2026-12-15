@@ -11,6 +11,8 @@ LOGIC = 'Game/IGameLogic.h'
 SERVER = 'Game/GameServer/ServerInfo.cpp'
 INPUT = 'src/IO/Input/Input.h'
 AXES = '_ZN4dice3hfe2io15playerInputAxesE'
+SQUADS = '_ZN4dice3hfe17defaultSquadNamesE'
+ZERO = '_ZN4dice3hfe5world7zeroVecE'
 _DEPENDENCIES = {
     LOGIC: '50a6f56c2ffffd1cc2207c1d5e91db7fc9665cd8e2aac42ffc7ea4f8dd501510',
     'Game/IEventListener.h': '339f8aa20791d8294d83455d48c73a3b9df07198cc577a6d7a7636fc8c2a2c2d',
@@ -25,6 +27,23 @@ _INPUT_SHA = '3ccdc1b2ba8725b3d8c2cb7971fd2061e0fe683c084f5ac83cdc9fc5e036a868'
 
 def _pinned(files, expected):
     return all(sha256(files.get(path, b'')).hexdigest() == pin for path, pin in expected.items())
+
+
+def applicable(source, best):
+    """Decide whether prior owner diagnostics can exclude the additional local repairs."""
+    if not isinstance(source, str) or not isinstance(best, dict):
+        return True
+    tasks = best.get('tasks')
+    if not isinstance(tasks, list) or not tasks or len(tasks) >= 64:
+        return True  # Tasks can be truncated.
+    for task in tasks:
+        if not isinstance(task, dict) or not isinstance(task.get('name'), str):
+            return True
+        if task['name'] in (AXES, SQUADS, ZERO, '_ZSt8__ioinit'):
+            return True
+        if source.startswith('src/Game/GameEvents/') and task.get('kind') in ('binding', 'constructor', 'destructor'):
+            return True
+    return False
 
 
 def declarations(files, pinned):

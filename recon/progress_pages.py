@@ -39,18 +39,26 @@ def overview(inventory, records, images, pages):
     pages['progress_map.svg'] = project.executable_map(inventory, records)
     pages['progress_image.svg'] = project.linked_images(inventory, images)
     pct = svg.percent(counts['rebuilt'], counts['total'])
-    unit_text = (f"The matcher has confirmed **{file_counts['complete']:,} of {file_counts['scopes']:,} "
-                 "known file scopes** as complete." if file_counts['scopes'] else 'No file scopes are known.')
+    functions = f"Function measurements cover **{len(records)} of {len(inventory)} binaries**. "
+    if 'partial' in file_counts:
+        functions += f"**{counts['functions']:,} of {counts['symbols']:,} measured function symbols** match exactly. "
+    if 'partial' in file_counts and file_counts['scopes']:
+        unit_text = (f"**Complete translation units** · {file_counts['complete']:,} of "
+                     f"{file_counts['scopes']:,} known file scopes.")
+    else:
+        unit_text = (f"The matcher has confirmed **{file_counts['complete']:,} of {file_counts['scopes']:,} "
+                     "known file scopes** as complete." if file_counts['scopes'] else 'No file scopes are known.')
     if file_counts['known'] < len(inventory):
         unit_text += ' The project-wide translation unit total is unknown.'
+    if 'partial' in file_counts:
+        unit_text += '\n\n'+units.partial_note(file_counts, records)
     return '\n'.join([
         '## Reconstruction progress', '',
         f"As of {stamp}, the matcher has verified **{pct}** of the executable bytes across **{len(inventory)} binaries** "
         f"({counts['rebuilt']:,} of {counts['total']:,}). "
         f"Source matches account for {counts['exact']:,} bytes and verified libraries for {counts['library']:,} bytes.",
         '',
-        f"Function measurements cover **{len(records)} of {len(inventory)} binaries**. "
-        f"The remaining {counts['unmeasured']:,} executable bytes are unmeasured. "
+        functions+f"The remaining {counts['unmeasured']:,} executable bytes are unmeasured. "
         "The percentage is a lower bound. Each target counts separately, including shared code.",
         '',
         *populations(inventory, records),
@@ -79,27 +87,35 @@ def index(inventory, records, images):
               f"The {counts['estimated']} Windows binaries report {counts['objects']:,} C/C++ objects. "
               f"These estimates stay outside the completion ratio. "
               f"Unit counts are unknown for {counts['unknown']} binaries."]
+    columns = ['Binary', 'File bytes', 'Executable bytes']
+    if 'partial' in counts:
+        lines += ['', units.partial_note(counts, records)]
+        columns.append('Exact function symbols')
+    columns += ['Exact function bytes', 'Translation units', 'Raw image agreement']
     references = [row['reference'] for row in inventory.values() if 'reference' in row]
     if references:
         lines += ['', f"The [`_r` builds](../../targets/editor-units.json) provide reference evidence for "
                   f"{len(references)} retail binaries. Source identities remain unresolved for all "
                   f"{sum(r['unresolved'] for r in references):,} reference objects."]
     for platform in dict.fromkeys(r['platform'] for r in inventory.values()):
-        lines += ['', '## '+platform, '', '| Binary | File bytes | Executable bytes | Exact function bytes | Translation units | Raw image agreement |',
-                  '| --- | ---: | ---: | ---: | ---: | ---: |']
+        lines += ['', '## '+platform, '', '| '+' | '.join(columns)+' |', '| --- |'+' ---: |'*(len(columns)-1)]
         for program, r in inventory.items():
             if r['platform'] != platform:
                 continue
-            code = image = '—'
+            code = image = functions = '—'
             if program in records:
                 b = records[program]['match']['bytes']
                 code = f"{b['exact']:,} / {b['total']:,} ({svg.percent(b['exact'], b['total'])})"
+                f = records[program]['match']['functions']
+                functions = f"{f['exact']:,} / {f['total']:,}"
             if program in images:
                 info = images[program]
                 image = svg.percent(info['equal'], max(info['size'], r['size']))
             description = units.caption(r, records.get(program))
-            lines.append(f"| [{r['label']}]({program}.md) | {r['size']:,} | {r['code_section_bytes']:,} "
-                         f"| {code} | {description} | {image} |")
+            cells = [f"[{r['label']}]({program}.md)", f"{r['size']:,}", f"{r['code_section_bytes']:,}"]
+            if 'partial' in counts:
+                cells.append(functions)
+            lines.append('| '+' | '.join([*cells, code, description, image])+' |')
     return '\n'.join(lines)+'\n'
 
 

@@ -91,6 +91,42 @@ class DashboardTests(unittest.TestCase):
         self.assertEqual(current, first)
         self.assertEqual(retained, ['compiler'])
 
+    def test_fresh_partial_breakdown_preserves_old_history_and_completion_counts(self):
+        first = deepcopy(self.refresh())
+        self.assertNotIn('partial_units', first['match'])
+        self.match.update(input='manifest', partial_units=1)
+        self.match['units'].update(different=1, no_source=0)
+        self.match['functions'].update(exact=1, todo=0)
+        self.match['bytes'], self.match['heatmap'], self.match['regions'] = progress_match._coverage(
+            [dict(address='0x1000', size=4, state='exact')], set(), 256, [(0x1000, 0x1004)])
+        current = self.refresh(first, '2025-01-03')
+        self.assertEqual(current['history'][0], first['history'][0])
+        self.assertEqual(current['history'][-1]['functions'], 1)
+        self.assertEqual(current['history'][-1]['units'], 0)
+        progress.run(self.config, self.args)
+        self.assertIn('1 of 1 measured function symbols', self.readme.read_text())
+        self.assertIn('0 of 1 known file scopes', self.readme.read_text())
+        self.assertIn('Measured partial units** · 1', self.readme.read_text())
+        report = (self.root/f'docs/progress/{PRIMARY}.md').read_text()
+        self.assertIn('Partial units** · 1', report)
+        self.assertIn('0 / 1 complete, 1 partial', (self.root/'docs/progress/README.md').read_text())
+        self.args.measure = None
+        self.assertEqual(progress.run(self.config, self.args)['changed'], [])
+
+    def test_partial_counts_must_fit_both_verdicts_and_exact_functions(self):
+        self.match.update(input='manifest', partial_units=0)
+        self.match['units'].update(unverified=1, no_source=0)
+        self.refresh()
+        for value in (1, True, -1, None):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                self.match['partial_units'] = value
+                self.refresh()
+        self.match['partial_units'] = 1
+        self.match['functions'].update(exact=1, todo=0)
+        self.match['units'].update(complete=1, unverified=0)
+        with self.assertRaises(ValueError):
+            self.refresh()
+
     def test_old_class_sample_is_dropped_without_changing_production_or_history(self):
         original = self.refresh()
         record = deepcopy(original)

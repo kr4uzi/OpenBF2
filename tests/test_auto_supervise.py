@@ -50,6 +50,51 @@ class Supervisor(unittest.TestCase):
         self.assertEqual(report['published'], ['3:2'])
         self.assertEqual(self.dashboard.call_count, 2)
 
+    def test_partial_file_counts_once_only_after_completion(self):
+        def advance(view, units, limit, **kwargs):
+            if self.step.call_count == 1:
+                atomic_json(self.root/'state/owners/blocked/stamp.json', {})
+                return measured(production=dict(status='published', accepted=['3:1', '3:2'], partial_units=['3:2']))
+            state = supervisor.status(self.config)
+            self.assertEqual(state['published'], ['3:1'])
+            self.assertEqual(state['partial_units'], ['3:2'])
+            return measured(production=dict(status='published', accepted=['3:2']))
+
+        self.step.side_effect = advance
+        result = supervisor.run(self.config, passes=2, publish=True)
+        self.assertEqual(self.step.call_count, 2)
+        self.assertEqual(result['published'], ['3:1', '3:2'])
+        self.assertEqual(result['partial_units'], [])
+
+    def test_compiler_activity_visible_before_dispatch_and_survives_resume(self):
+        from recon import auto_efficiency
+
+        def local(view, *args, **kwargs):
+            view.automatic_phase('local comparisons')
+            with ThreadPoolExecutor(3) as pool:
+                list(pool.map(lambda i: view.automatic_build(str(i), 'built'), range(6)))
+            view.automatic_build('3:1', 'cached')
+            view.automatic_build('3:2', 'failed')
+            report = auto_efficiency.report(self.config)
+            self.assertEqual(report['claims'], 0)
+            self.assertEqual(report['activity']['phase'], 'local comparisons')
+            self.assertEqual(report['activity']['built'], 6)
+            raise CommandInterrupted()
+
+        self.step.side_effect = local
+        with self.assertRaises(CommandInterrupted):
+            supervisor.run(self.config)
+        self.step.side_effect = None
+        self.step.return_value = measured(production=dict(status='current', owners={'3:1': dict(trials=[{}, {}])}),
+                                          pool=dict(repairs=[{}], local_only=True), repair=dict(trials=[{}]))
+        result = supervisor.run(self.config, resume=True)
+        report = auto_efficiency.report(self.config)
+        self.assertEqual(report['activity'], result['activity'])
+        self.assertEqual(report['passes'], 1)
+        self.assertEqual(report['activity'], dict(first_pass=1, built=6, cached=1, failed=1, owner_trials=2,
+                                                 repairs=2, phase='idle', local_only_passes=1,
+                                                 last_build=dict(unit='3:2', status='failed')))
+
     def test_git_failure_stops_then_resume_retains_delivery_in_status(self):
         self.dashboard.side_effect = [
             dict(status='blocked', publication=dict(status='blocked', reason='remote diverged')),
@@ -195,6 +240,42 @@ class Supervisor(unittest.TestCase):
         self.assertEqual(supervisor._read(self.path)['claims'], state['claims'])
         with self.assertRaisesRegex(ReconError, 'no matching'):
             supervisor.run(self.config, limit=1, resume=True)
+
+    def test_explicit_idle_refill_preserves_paid_jobs_and_does_not_reset_pilot(self):
+        self.step.return_value = measured()
+        options = dict(limit=6, publish=True, windows=False, units=2, passes=None, retries=1)
+        state = dict(version=1, status='idle', reason='no new eligible owners', options=options, passes=5,
+                     dispatched=3, claims={str(n): str(n) for n in range(3)}, published=['3:9'], retries=0,
+                     pilot=dict(status='passed', used=3, limit=25))
+        supervisor._save(self.path, state)
+        with self.assertRaisesRegex(ReconError, 'no matching'):
+            supervisor.run(self.config, **(options | dict(limit=8)), resume=True)
+        self.assertEqual(supervisor._read(self.path), state)
+
+        def next_pass(view, units, limit, **kwargs):
+            self.assertFalse(view.publication_pilot)
+            self.assertEqual(view.automatic_remaining(), 3)
+            self.assertTrue(view.reserve_automatic_job({}, '3:81'))
+            return measured(dispatched=1, pool=dict(refill={'3:81': '3:7'}))
+
+        self.step.side_effect = next_pass
+        result = supervisor.run(self.config, **options, resume=True)
+        self.assertEqual((result['status'], result['passes'], result['dispatched']), ('idle', 6, 4))
+        self.assertEqual(result['last']['refill'], {'3:81': '3:7'})
+        self.assertEqual(result['pilot'], state['pilot'])
+        self.assertEqual(result['published'], state['published'])
+        self.assertLessEqual(state['claims'].items(), supervisor._read(self.path)['claims'].items())
+
+    def test_idle_refill_excludes_unpublished_and_exhausted_runs(self):
+        options = dict(limit=2, publish=True, windows=False, units=1, passes=None, retries=1)
+        state = dict(version=1, status='idle', options=options, passes=1, dispatched=1, claims={'a':'3:1'},
+                     published=[], retries=0, pilot=dict(status='passed', limit=25, used=1))
+        for changes in (dict(dispatched=2, claims={'a':'3:1', 'b':'3:2'}), dict(before='unfinished'),
+                        dict(pilot=dict(status='waiting', limit=25, used=1))):
+            supervisor._save(self.path, state | changes)
+            with self.assertRaisesRegex(ReconError, 'no matching'):
+                supervisor.run(self.config, **options, resume=True)
+        self.step.assert_not_called()
 
     def test_transient_exception_and_caught_remote_failure_are_bounded(self):
         reason = 'build_host: SSH exit 255: connection lost'
