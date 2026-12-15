@@ -74,6 +74,32 @@
       "runtime": "33:34",
       "source": "src/Game/Main/StatsMonitor.cpp"
     },
+    "33:4387": {
+      "bodies": {
+        "33:13152": "slot_33_13152",
+        "33:15580": "slot_33_15580",
+        "33:16156": "slot_33_16156",
+        "33:17898": "slot_33_17898",
+        "33:20217": "slot_33_20217",
+        "33:27922": "slot_33_27922",
+        "33:41096": "slot_33_41096",
+        "33:50803": "slot_33_50803",
+        "33:56311": "slot_33_56311"
+      },
+      "kind": "source",
+      "name": "AITemplate.cpp",
+      "option_set": "streams",
+      "partial": {
+        "33:13152": "different",
+        "33:15580": "different",
+        "33:16156": "different",
+        "33:17898": "different",
+        "33:27922": "different",
+        "33:50803": "different"
+      },
+      "runtime": "33:34",
+      "source": "src/AI/AIInterface/BFKnowledge/AITemplate.cpp"
+    },
     "33:4509": {
       "bodies": {
         "33:28427": "slot_33_28427"
