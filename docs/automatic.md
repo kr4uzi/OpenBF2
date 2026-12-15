@@ -96,8 +96,11 @@ The supervisor records each function reservation before the worker starts
 in `state/auto-supervisor.json`. Repeat the same command after interruption
 or a pause to recover the existing reservations. Add `--resume` to require
 recovery of the same run, including after resolving a blocked pass. It
-refuses changed command options, missing checkpoints and finished or idle
-runs. Without this guard, changing the options or starting again after a
+refuses changed command options, missing checkpoints and exhausted runs.
+An idle Linux publication run with a passed pilot can resume explicitly
+if the pass and job allowances have room and the last pass finished.
+This lets new admissions or repairs use the original remaining allowance.
+Without this guard, changing the options or starting again after a
 terminal result starts a fresh run allowance. This cannot refill an
 unfinished publication pilot. Prior queue outcomes, attempts and
 publication receipts remain in effect.
@@ -352,15 +355,19 @@ compiler invocation for a source is separate from a host or identity failure.
 Only measured files enter coverage. The status command counts the earlier
 pilot through the continuation, then adds the disjoint pool.
 
-The pinned reference provides 71 additional candidates with 403 mapped
-bodies. Discovery keeps existing conversions intact. For a skipped draft
+Discovery keeps existing conversions intact. For a skipped draft
 it can retain simple callback, array and map declarations, normalize a
 template parameter or remove inactive client declarations under the dedicated
 build settings. Linux IA-32 drafts can select width-specific layout checks
 and a dedicated type alias with a supported declaration. The compiler
 still checks the retained sizes and offsets. An opaque enum draft is allowed only for parameter declarations
 in headers, with a unique definition and no other uses in the file or its
-include closure. These conversions establish no layout or match facts.
+include closure. For previously rejected sources the Linux server profile
+can select literal `#if DEDICATED` and `#if !DEDICATED` branches when the
+build unambiguously sets the switch to one. Discovery preserves line
+numbers and rebuilds the affected include graph. A pinned draft with a
+known three-argument vector constructor can use C++98 direct initialization.
+These conversions establish no layout or match facts.
 The measured examples cover StatsMonitor, ClientInfo and
 SimpleSoundTemplate. Seven of their ten bodies match on the first build.
 A worker also matches `ClientInfo::getNetBuffer`. The four matches in
@@ -419,8 +426,14 @@ counts produce an unknown gap (`null`) that sorts after measured values.
 When ordinary work runs out, an unmapped file with one parked body can
 receive one fresh sibling job per pass. Among comparable siblings the
 scheduler favors corroborating evidence and higher baseline agreement.
-Two unresolved parked bodies suspend fresh sibling jobs until a repair
-or retry resolves one. Saved work and eligible retries can still run.
+Two unresolved parked bodies normally suspend fresh sibling jobs.
+After the publication pilot, if there are no regular offers or new
+admissions, the coordinator can offer one untried sibling per stalled
+file. It requires a complete procedure sample with no direct edge to a
+parked body. The function must have at most two callees and no open
+sites, or at least 80% baseline agreement and at most one open site.
+The supervisor records these offers in `last.refill`. Normal ownership,
+header, budget and comparison checks still apply.
 Independent queues can run concurrently. Each new function checkpoints
 before another is selected from the same queue.
 
@@ -443,10 +456,21 @@ report must agree after excluding source spelling. An equal percentage
 alone is insufficient. Pending replies are recovered first. Declaration
 requests use the separate repair route.
 
+New automatic HTTP jobs cap each reply at the smaller of the configured
+limit and 49,152 tokens. A truncated reply ends the job. A repeated body
+with the same measured result in the same context ends the tier. A
+stronger tier may try another expression. Repeating the same result
+again across tiers ends the job. Saved sessions retain their request policy.
+
 After a worker exhausts its attempts, the engine stores the hashes of that
 function's compiler-observed headers and procedure observation, plus the
 strength of its cross-build identity. One further bounded job is possible
-on a header change, new supported observation or stronger identity. The
+on a header change, new supported observation or stronger identity.
+For a complete procedure sample, the worker can also receive up to four
+signatures of direct callees with exact comparisons. The coordinator checks
+the measured source and its compiler dependencies. An increase in the
+recorded set of callees can qualify a body for the same single retry
+when it has no outstanding declaration request. The
 new job consumes another reservation and retains the prior attempts and
 costs. Earlier jobs without these inputs stay parked. A different sibling
 body alone cannot trigger a retry. A full byte agreement awaiting proof of
@@ -524,6 +548,16 @@ retry. A new finding on a matching compiler input can qualify a parked job
 for its one existing retry. All pilot and spending limits remain in force.
 Individual queue commands such as `auto expand` operate separately from
 this cross-queue coordination.
+
+The blocker ledger lists supported recurring declaration problems in
+`repair_tasks`. The coordinator shares the local repair allowance between
+these tasks and ordinary declaration trials. For the event client return
+type it checks the base slot, derived declaration and definition together.
+For the event registry width it can test a diagnostic expression in
+isolation. This expression cannot enter production. A comparison awaiting
+proof of external storage can supply a lead for the global provider
+inventory. Rejected trials stay recorded against the compiler inputs.
+Unrelated queue activity cannot renew them.
 
 ### Private evidence index
 

@@ -225,6 +225,42 @@ class Supervisor(unittest.TestCase):
         with self.assertRaisesRegex(ReconError, 'no matching'):
             supervisor.run(self.config, limit=1, resume=True)
 
+    def test_explicit_idle_refill_preserves_paid_jobs_and_does_not_reset_pilot(self):
+        self.step.return_value = measured()
+        options = dict(limit=6, publish=True, windows=False, units=2, passes=None, retries=1)
+        state = dict(version=1, status='idle', reason='no new eligible owners', options=options, passes=5,
+                     dispatched=3, claims={str(n): str(n) for n in range(3)}, published=['3:9'], retries=0,
+                     pilot=dict(status='passed', used=3, limit=25))
+        supervisor._save(self.path, state)
+        with self.assertRaisesRegex(ReconError, 'no matching'):
+            supervisor.run(self.config, **(options | dict(limit=8)), resume=True)
+        self.assertEqual(supervisor._read(self.path), state)
+
+        def next_pass(view, units, limit, **kwargs):
+            self.assertFalse(view.publication_pilot)
+            self.assertEqual(view.automatic_remaining(), 3)
+            self.assertTrue(view.reserve_automatic_job({}, '3:81'))
+            return measured(dispatched=1, pool=dict(refill={'3:81': '3:7'}))
+
+        self.step.side_effect = next_pass
+        result = supervisor.run(self.config, **options, resume=True)
+        self.assertEqual((result['status'], result['passes'], result['dispatched']), ('idle', 6, 4))
+        self.assertEqual(result['last']['refill'], {'3:81': '3:7'})
+        self.assertEqual(result['pilot'], state['pilot'])
+        self.assertEqual(result['published'], state['published'])
+        self.assertLessEqual(state['claims'].items(), supervisor._read(self.path)['claims'].items())
+
+    def test_idle_refill_excludes_unpublished_and_exhausted_runs(self):
+        options = dict(limit=2, publish=True, windows=False, units=1, passes=None, retries=1)
+        state = dict(version=1, status='idle', options=options, passes=1, dispatched=1, claims={'a':'3:1'},
+                     published=[], retries=0, pilot=dict(status='passed', limit=25, used=1))
+        for changes in (dict(dispatched=2, claims={'a':'3:1', 'b':'3:2'}), dict(before='unfinished'),
+                        dict(pilot=dict(status='waiting', limit=25, used=1))):
+            supervisor._save(self.path, state | changes)
+            with self.assertRaisesRegex(ReconError, 'no matching'):
+                supervisor.run(self.config, **options, resume=True)
+        self.step.assert_not_called()
+
     def test_transient_exception_and_caught_remote_failure_are_bounded(self):
         reason = 'build_host: SSH exit 255: connection lost'
         self.step.side_effect = [ReconError(reason), measured(production={'owners': {'3:1': {'reason': reason}}})]

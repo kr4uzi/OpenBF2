@@ -96,6 +96,7 @@ def _report(result):
     templates = result.get('templates', {})
     return dict(dispatched=result.get('dispatched', 0), selected=pool.get('selected', []),
                 local_only=pool.get('local_only', False), pilot_owner=pool.get('pilot_owner'),
+                refill=pool.get('refill', {}),
                 ledger=pool.get('ledger', {}).get('summary'),
                 issues=pool.get('issues', {}).get('summary'),
                 repairs=len(pool.get('repairs', [])) + len(result.get('repair', {}).get('trials', [])),
@@ -196,7 +197,13 @@ def _supervise(view, units, limit, passes, retries, publish, windows, resume):
     if (prior and prior.get('status') == 'waiting' and 'before' in state
             and state.get('options') != options):
         raise ReconError('resume the interrupted publication pilot with its original options')
-    if resume and (state.get('status') not in ('running', 'paused', 'blocked')
+    # An idle published run may gain new discovery inputs or local repairs.
+    # Re-open it only explicitly, under the same bounds and existing debits.
+    refill = (state.get('status') == 'idle' and publish and not windows and limit
+              and (prior or {}).get('status') == 'passed'
+              and state.get('dispatched', limit) < limit and 'before' not in state
+              and (passes is None or state.get('passes', passes) < passes))
+    if resume and (not refill and state.get('status') not in ('running', 'paused', 'blocked')
                    or state.get('options') != options or len(state['claims']) != state['dispatched']
                    or not 0 <= state['dispatched'] <= limit):
         raise ReconError('no matching unfinished supervisor to resume')
@@ -208,8 +215,8 @@ def _supervise(view, units, limit, passes, retries, publish, windows, resume):
             if 'before' in state and last.get('production') == 'blocked':
                 used = min(last['dispatched'], state['allowance'], state['dispatched'])
                 state.setdefault('pass_start', state['dispatched']-used)
-            state.pop('reason', None)
         state.pop('stopped', None)
+        state.pop('reason', None)
         state['status'] = 'running'
         state['published'] = published(view, state)
     else:
