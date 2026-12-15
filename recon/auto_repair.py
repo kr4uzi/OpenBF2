@@ -160,7 +160,7 @@ def recover(root, plan, state):
     atomic_json(root/'run.json', state)
 
 
-def check(config, plan, image, state, current, key, item, proposal, body, *, typed=None):
+def check(config, plan, image, state, current, key, item, proposal, body, *, typed=None, shared=None):
     root = auto_plan.folder(config)
     tree = root/'current'
     sid = item['symbol']
@@ -172,6 +172,13 @@ def check(config, plan, image, state, current, key, item, proposal, body, *, typ
         comparison.style(data, header=True)
     edits = {name: text.encode() for name, text in changes.items()}
     unit = auto.Candidate(config, plan, item, current[sid])
+    if shared:
+        from . import auto_issue_tasks, auto_type_shared
+        files = {p: (tree/p).read_bytes().decode() for p in state['files']}
+        if (typed or key != auto_issue_tasks._key(shared, plan, item, current[sid])
+                or proposal != auto_type_shared.propose(config, plan, image, files, current[sid], item, shared)
+                or body != (proposal.get('body', '').encode() or None)):
+            raise ReconError('changed shared repair evidence')
     if typed:
         worker, report = typed
         if (proposal['kind'] != 'virtual-interface' or worker.item != item or worker.source != unit.source
@@ -186,7 +193,7 @@ def check(config, plan, image, state, current, key, item, proposal, body, *, typ
         # expressible by a replacement body. Re-derive both edits locally.
         from . import auto_returns
         files = {p: (tree/p).read_bytes().decode() for p in state['files']}
-        if body or proposal != auto_returns.propose(plan, image, files, current[sid], item):
+        if body or not shared and proposal != auto_returns.propose(plan, image, files, current[sid], item):
             raise ReconError('changed virtual return evidence')
         edits[unit.source] = proposal['definition'].encode()
     if unit.inputs != state['files']:
@@ -212,6 +219,12 @@ def check(config, plan, image, state, current, key, item, proposal, body, *, typ
     if prior.keys() != after.keys():
         raise ReconError('incomplete type trial')
     trial.update(state=after[sid]['state'], percentage=after[sid]['percentage'], measured=digest(after))
+    if shared and auto_issue_tasks.observe(config, image, item, prior, after, state, trial, edits):
+        unit.check_inputs()
+        return trial
+    if proposal['kind'] == 'event-registry-width':
+        trial['reason'] = 'registry width diagnostic only'
+        return trial
     if after[sid]['state'] != 'exact':
         trial['reason'] = 'target remains unresolved'
         return trial

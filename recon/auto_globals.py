@@ -41,7 +41,7 @@ def _image(data):
     return ELF(data)
 
 
-@lru_cache(maxsize=16)
+@lru_cache(maxsize=48)
 def _replay(image, obj, unit, items):
     # Cache only a pure comparison. Recheck all files and receipts on every observation.
     return auto_data.inspect_unit(image, ELF(obj), unit, json.loads(items))
@@ -79,6 +79,7 @@ def _retained(root, callers):
 
 
 def _consumers(config, folder, image, sha, judge):
+    from . import auto_issue_tasks
     _require(folder.resolve() == folder, 'linked queue')
     plan, base, state = (auto.read(folder/(name+'.json')) for name in ('plan', 'baseline', 'run'))
     profile = plan['profile']
@@ -89,33 +90,43 @@ def _consumers(config, folder, image, sha, judge):
     rows = auto.latest(folder, base, state)
     tickets = auto_storage.parked(SimpleNamespace(state=state, items=items, rows=rows))
     pending = {k: row for k, row in rows.items() if row['state'] == 'unverified' and row['percentage'] == 100}
-    if not pending and not tickets:
+    local = auto_issue_tasks.pending(plan, state, items, rows) if state.get('type_trials') else {}
+    if not pending and not tickets and not local:
         return
     inputs = comparison.source_inputs(folder/'current')
     _require(inputs == state['files'], 'changed source tree')
-    groups = defaultdict(list)
-    for sid in sorted(pending.keys() | tickets.keys()):
-        task = items[sid]
-        unit = task['unit']
-        _require(_UNIT.fullmatch(unit) and _SOURCE.fullmatch(plan['units'][unit]), 'invalid consumer')
-        if sid in tickets:
-            _, row = auto_repair.saved(config, profile, task, tickets[sid])
-            # The worker UI appends this to a duplicate proposal AFTER assessment.
-            row['diagnostics'] = row['diagnostics'].removesuffix(
-                '\nIdentical source already measured. Try a different expression or request a declaration.')
-        else:
-            row = pending[sid]
-            _require(row['source_sha256'] == inputs[plan['units'][unit]]
-                     and build.dependency_hashes(folder/'current', row['dependencies']) == row['dependencies'],
-                     'changed consumer dependencies')
-        groups[unit, row['object_sha256']].append((task, row))
-    for (unit, _), group in groups.items():
+
+    def observations(symbols):
+        groups = defaultdict(list)
+        for sid in sorted(symbols):
+            task = items[sid]
+            unit = task['unit']
+            _require(_UNIT.fullmatch(unit) and _SOURCE.fullmatch(plan['units'][unit]), 'invalid consumer')
+            if sid in tickets:
+                _, row = auto_repair.saved(config, profile, task, tickets[sid])
+                # The worker UI appends this to a duplicate proposal AFTER assessment.
+                row['diagnostics'] = row['diagnostics'].removesuffix(
+                    '\nIdentical source already measured. Try a different expression or request a declaration.')
+            else:
+                before = rows[sid]
+                _require(before['source_sha256'] == inputs[plan['units'][unit]]
+                         and build.dependency_hashes(folder/'current', before['dependencies']) == before['dependencies'],
+                         'changed consumer dependencies')
+                row = local.get(sid, before)
+            groups[unit, row['object_sha256']].append((task, row))
+        return groups.items()
+
+    # Keep alternative objects independent of unrelated worker receipts.
+    from itertools import chain
+    groups = chain.from_iterable(observations(s) for s in (local.keys()-tickets.keys(), pending.keys() | tickets.keys()))
+    for (unit, _), group in groups:
         obj = auto_data._cached(config.root, unit, group[0][1])
         callers, variables = deepcopy(_replay(image, obj.data, unit, dumps(group)))
         checkpoint = dict(plan=base['plan'], snapshot=state.get('snapshot'),
                           results=digest({k: rows[k] for k, task in items.items() if task['unit'] == unit}))
         for sid, row in callers.items():
-            row.update(source=plan['units'][unit], evidence='parked' if sid in tickets else 'current',
+            evidence = 'parked' if sid in tickets else 'local' if sid in local else 'current'
+            row.update(source=plan['units'][unit], evidence=evidence,
                        checkpoint=checkpoint)
         _require(auto.read(folder/'run.json') == state and inputs == comparison.source_inputs(folder/'current'),
                  'queue changed during replay')

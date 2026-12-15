@@ -195,13 +195,17 @@ class Board:
         return result
 
     def save(self):
-        from . import auto_owner_issues
+        from . import auto_issue_tasks, auto_owner_issues
         config = self.policy.config
         owner_issues = auto_owner_issues.collect(self.policy, self.queues)
         doc = dict(version=1, profile=digest(self.policy.profile), program=self.policy.profile['program'],
                    program_sha256=self.policy.profile['program_sha256'], summary=self.summary(owner_issues),
                    checkpoints={q.root.name: q.state.get('snapshot') for q in self.queues},
                    issues=self.issues, owner_issues=owner_issues)
+        tasks = [task for task, *_ in auto_issue_tasks.tasks(self)]
+        if tasks:
+            doc['repair_tasks'] = tasks
+            doc['summary']['repair_tasks'] = dict(Counter(t['status'] for t in tasks))
         atomic_json(auto_evidence._path(config, PATH), dict(doc, checksum=digest(doc)))
         return dict(path=PATH, summary=doc['summary'], shared=[g for g in self.issues if len(g['members']) > 1],
                     owner_issues=owner_issues)
@@ -225,6 +229,11 @@ class Board:
                 trial = auto_issue_replay.replay(q, item, note, self.lookup[note['provider']], image)
                 if trial:
                     return trial
+
+    def escalate(self, image, limit):
+        """Check repeated declaration blockers before reserving further worker jobs."""
+        from . import auto_issue_tasks
+        return auto_issue_tasks.run(self, image, limit)
 
     def after_batch(self, batch, image):
         """Combine parallel worker reports before spending a local trial on a parked batch."""

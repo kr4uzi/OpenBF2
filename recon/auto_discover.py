@@ -502,6 +502,7 @@ def run(config, units, limit=0, *, continuation=False, production=False, before_
         if not recovering:
             if continuation:
                 board = policy.board = auto_issues.Board(policy, [*queues, *measured.values()])
+                trials.extend(board.escalate(image, units))
             if repair_continuation:
                 parent = queues[0]
                 local = copy(parent.view)
@@ -517,7 +518,7 @@ def run(config, units, limit=0, *, continuation=False, production=False, before_
                 if repair['trials']:
                     board.refresh()
                 board.handoff(local.issue_skipped, list(measured))
-            trials = _repair(measured, _prerequisites(measured, policy), image, units, board=board)
+            trials.extend(_repair(measured, _prerequisites(measured, policy), image, units-len(trials), board=board))
     for key in order[:units]:
         view = owner_view(config, key)
         root = auto_plan.folder(view)
