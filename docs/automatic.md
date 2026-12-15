@@ -418,8 +418,12 @@ Full byte agreement awaiting storage proof can trigger an independent unit
 trial even when the queue has no exact function for that file.
 
 Production scheduling prefers larger `issue_impact` counts, providers and retries supported by new
-evidence, then bodies that can publish independently or have fewer
-unfinished siblings. Remaining ties favor fewer unverified functions and
+evidence, then opportunities to finish an otherwise complete file.
+For ordinary work it next prefers independent functions with a complete
+call graph, no unresolved or indirect sites, and only verified direct
+callees. An unknown graph earns no such preference. Independent candidates
+with fewer header changes come first. Remaining ties favor fewer
+unfinished siblings, fewer unverified functions and
 fewer other unresolved checks in the same object. The queue stores these
 counts separately from the function evidence. Stale or missing object
 counts produce an unknown gap (`null`) that sorts after measured values.
@@ -622,7 +626,7 @@ The engine replays the comparisons and records the source hashes and
 mapping in a generated receipt. An interrupted installation resumes before
 another dispatch.
 
-For an existing mapping the engine compares changed bodies with the
+For a complete mapping the engine compares changed bodies with the
 ordinary function publication checks. It verifies the original, compiler
 identity, settings, dependencies and runtime, then replays the queue
 comparison and independently checks production for regressions.
@@ -693,13 +697,41 @@ and their source lines independently. The check distinguishes assertions
 from four size messages. It supplies evidence about the editor
 build only. The Linux comparison still decides whether the proposal matches.
 
-Installation requires a complete unit verdict, exact mapped bodies,
-no binding conflicts and preservation of earlier facts. A second fresh
-build must reproduce the candidate object and leave every previous
-production object unchanged. Joint comparisons before and after must
-retain the exact functions and complete units and confirm each new
-body. A complete object verifies emitted code and data. Unused header
-members and declarations can still require separate type evidence.
+Completion requires a complete unit verdict, exact mapped bodies,
+no binding conflicts and preservation of earlier facts. An incomplete
+unit can enter production when it has at least one individually verified
+body with the correct binding. The coordinator first tries the bounded
+completion proposals and keeps the strongest eligible result. A second
+fresh build with the annotations must reproduce the selected object and
+leave the other production objects unchanged. Joint comparisons must
+retain all earlier exact functions and complete units and confirm the
+new exact bodies. Unused declarations still need separate type evidence.
+
+A partial file starts with `/* RECON: partial 3:15 */` using its original
+file record. Before each unresolved body the tool writes a comment such
+as `/* RECON: different 3:2 */` or `/* RECON: unverified 3:3 */`.
+The comments share existing lines so assertion line numbers stay intact.
+The build mapping lists the unresolved symbols under `partial`. An empty
+map still marks an unfinished file when other checks such as data ownership
+remain open. Only the measured production comparison establishes credit.
+
+The receipt lists the exact symbols separately. Workers can reuse their
+declarations while unresolved functions remain eligible for further
+evidence and the ordinary retry allowance. The coordinator skips unchanged
+inputs. An upgrade must preserve the current file's verified facts and
+either add verified bodies or complete the unit. It replaces the source,
+markers and mapping together through the same recoverable installation.
+Completion removes the partial markers. A single-body edit cannot bypass
+the file replay. The efficiency report counts partial files separately
+from completed units.
+
+A partial candidate is replayed on its own against the production tree.
+A differing weak copy can invalidate an earlier proof of a discarded
+definition, even in another file. A trial records the symbols still
+waiting for a verified provider in `missing_weak`. A provider makes
+the candidate eligible for fresh comparison. A reproducible conflict
+in the joint comparison leaves the candidate out of production while
+the coordinator tries other files. A changed mapping reopens the trial.
 
 Reordering methods can move a mergeable string within the input object.
 If this is the only apparent loss in a complete unit, the coordinator
@@ -765,7 +797,8 @@ After installation and a successful production build and progress refresh,
 the coordinator checks each applied receipt against the previous and final
 file hashes. It creates one commit per applying pass that changed `src/`.
 Only the accepted sources, accompanying receipts, required build mapping
-and generated progress changes are eligible. A private index keeps other
+and generated progress changes are eligible. This includes partial files
+with checked symbols and explicit unresolved markers. A private index keeps other
 staged files out of the commit. Previews, work under `state/` and passes
 without accepted source changes produce no push.
 

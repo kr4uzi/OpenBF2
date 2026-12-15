@@ -38,6 +38,7 @@ def _queue(config, root, state):
 def _mapping(config, desc, profile, root, plan, state, item, row):
     key, sid = item['unit'], item['symbol']
     record = desc['units'].get(key, {})
+    _require('partial' not in record, 'partial files require an independent owner replay')
     source = plan['units'][key]
     _require(record.get('source') == source and source.startswith('src/') and record.get('kind') == 'source'
              and record.get('name') == Path(source).name, 'missing or inconsistent production source mapping')

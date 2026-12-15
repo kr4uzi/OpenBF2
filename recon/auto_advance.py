@@ -65,7 +65,7 @@ def _changes(queue, desc):
     for item in items:
         key, sid = item['unit'], item['symbol']
         record = desc['units'].get(key)
-        if not record or rows[sid]['state'] != 'exact':
+        if not record or 'partial' in record or rows[sid]['state'] != 'exact':
             continue
         path = plan['units'][key]
         slot = record.get('bodies', {}).get(sid)
