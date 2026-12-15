@@ -106,7 +106,7 @@ def parser():
     auto.add_argument('action', choices=['prepare', 'run', 'status', 'verify', 'continue', 'recheck',
                                          'discover', 'schedule', 'evidence', 'expand', 'repair', 'profiles', 'eligible', 'publish',
                                          'bootstrap', 'advance', 'promote', 'supervise', 'windows', 'targets',
-                                         'globals', 'templates', 'efficiency'])
+                                         'globals', 'templates', 'efficiency', 'ledger'])
     auto.add_argument('--program', help='one registered PE target, or a paired diagnostic for windows')
     auto.add_argument('--passes', type=int, help='maximum supervisor passes, default until idle or stopped')
     auto.add_argument('--retries', type=int, help='supervisor retries per pass for transient build-host failures')
@@ -225,10 +225,13 @@ def main(argv=None):
             elif args.action == 'efficiency':
                 from . import auto_efficiency
                 result = auto_efficiency.report(config)
-            elif args.action in ('discover', 'schedule'):
+            elif args.action in ('discover', 'schedule', 'ledger'):
                 with command_signals(), run_lock(config.root):
-                    result = (auto_discover.preview(config) if args.action == 'schedule'
-                              else auto_discover.refresh(config)[0])
+                    if args.action == 'ledger':
+                        result = auto_discover.preview(config, ledger=True)
+                    else:
+                        result = (auto_discover.preview(config) if args.action == 'schedule'
+                                  else auto_discover.refresh(config)[0])
             elif args.action in ('publish', 'eligible'):
                 publish = args.action == 'publish'
                 with command_signals(), run_lock(config.root, required=publish):

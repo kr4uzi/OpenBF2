@@ -204,9 +204,23 @@ class Schedule(unittest.TestCase):
             self.assertEqual(auto.read(b.root/'run.json'), b.state)
             self.job.assert_not_called()
             self.build.assert_not_called()
+            local = auto_discover.run(self.config, 1, 2, continuation=True, production=True,
+                                      before_workers=lambda: True)
+            self.assertTrue(local['local_only'])
+            self.job.assert_not_called()
             result = auto_discover.run(self.config, 1, 2, continuation=True, production=True)
             self.assertEqual(self.calls, ['3:11', '3:13'])
             self.assertEqual((result['dispatched'], result['continuation']['dispatched']), (1, 1))
+
+    def test_graph_prefers_low_fanout_and_reuse_without_overriding_file_progress(self):
+        leaf = dict(truncated=False, callees=0, unresolved=0, indirect=0, callers=1, ghidra=False)
+        base = dict(symbol='2:1', unresolved=0, headers=1, calls=0, size=1, remaining=2)
+        preferred = schedule.rank(dict(base, graph=leaf))
+        for worse in (None, dict(leaf, truncated=True), dict(leaf, callees=1),
+                      dict(leaf, unresolved=1, indirect=1), dict(leaf, callers=0)):
+            self.assertLess(preferred, schedule.rank(dict(base, graph=worse)))
+        self.assertLess(schedule.rank(dict(base, graph=dict(leaf, ghidra=True))), preferred)
+        self.assertLess(schedule.rank(dict(base, remaining=1)), preferred)
 
     def test_header_reuse_outranks_size_and_call_cost_breaks_ties(self):
         self.policy.live = {'src/A.h': sha256(b'a').hexdigest(), 'src/B.h': sha256(b'b').hexdigest()}
@@ -360,9 +374,16 @@ class Schedule(unittest.TestCase):
         hint = dict(object_sha256='current', counts=dict(different=3, unverified=10, extra=2, missing=1, exact=80))
         costs = schedule.completion([dict(state='different', object_sha256='current')], hint=hint)
         stale = schedule.completion([dict(state='different', object_sha256='previous')], hint=hint)
-        self.assertEqual(stale['unit_gaps'], 0)
+        self.assertIsNone(stale['unit_gaps'])
+        self.assertIsNone(same['unit_gaps'])
+        self.assertIsNone(schedule.completion([dict(state='different')], hint={'counts': {}})['unit_gaps'])
+        complete = dict(state='exact', object_sha256='current')
+        self.assertIsNone(schedule.completion([complete], hint=dict(hint, counts=None))['unit_gaps'])
+        hint['counts'] = dict(different=0, unverified=0, extra=0, missing=0)
+        self.assertEqual(schedule.completion([complete], hint=hint)['unit_gaps'], 0)
         self.assertEqual(costs, dict(remaining=1, unverified=0, unit_gaps=15))
-        self.assertLess(schedule.rank(same), schedule.rank(same | costs))
+        self.assertLess(schedule.rank(same | costs), schedule.rank(same))
+        self.assertLess(schedule.gap_rank({'unit_gaps': 0}), schedule.gap_rank(stale))
         self.assertLess(schedule.rank(same | schedule.completion([], mapped=True)), schedule.rank(same))
 
     def test_parked_sibling_waits_for_repair_even_in_a_serial_batch(self):
@@ -382,6 +403,92 @@ class Schedule(unittest.TestCase):
         with patch.object(auto, 'latest', return_value=rows):
             queue.refresh()
         self.assertEqual([i['symbol'] for i in queue.ready], ['3:12'])
+
+    def test_parked_fallback_one_fresh_claim_per_owner_and_two_unresolved_stop_it(self):
+        self.production('3:1')
+        old = dict(status='parked', runs=[])
+        q = self.queue([('3:1', {}, [('3:11', 1), ('3:12', 3), ('3:13', 7), ('3:14', 9)])],
+                       finished={'3:11': old})
+        self.assertEqual(q.ready[0]['parked_siblings'], ['3:11'])
+        claims = []
+        q.view.reserve_automatic_job = lambda plan, sid: claims.append(sid) or True
+        self.assertEqual(schedule.dispatch([q], None, 3), (1, None))
+        self.assertEqual(claims, ['3:12'])
+        self.assertEqual(set(q.deferred), {'3:13', '3:14'})
+        q = schedule.Queue(q.view, q.plan, q.state, self.policy)
+        self.job.side_effect = None
+        self.job.return_value = dict(status='parked', runs=[])
+        with patch('recon.auto_repair.repair', side_effect=lambda c, p, i, s, r, n: (r, [])):
+            self.assertEqual(schedule.dispatch([q], None, 2), (1, None))
+        self.assertEqual(claims, ['3:12', '3:13'])
+        self.assertEqual(q.state['finished']['3:11'], old)
+        self.assertNotIn('retried', q.state)
+        q = schedule.Queue(q.view, q.plan, q.state, self.policy)
+        self.assertFalse(q.eligible())
+        self.assertIn('3:14', q.deferred)
+
+    def test_fallback_follows_ordinary_work_and_providers_precede_other_siblings(self):
+        self.config.parallel_jobs = 3
+        self.production('3:1', '3:2', '3:3')
+        self.policy.providers = {'3:1': ['src/Other.cpp']}
+        old = dict(status='parked', runs=[])
+        provider = self.queue([('3:1', {}, [('3:11', 5), ('3:12', 20), ('3:13', 80)])],
+                              finished={'3:11': old})
+        sibling = self.queue([('3:2', {}, [('3:21', 1), ('3:22', 1)])], pool=True,
+                             finished={'3:21': old})
+        ordinary = self.queue([('3:3', {}, [('3:31', 300)])], pool=True)
+        self.assertEqual(schedule._select([ordinary, provider, sibling], 3, False), [ordinary])
+        self.assertEqual(schedule.dispatch([sibling, provider, ordinary], None, 2), (2, None))
+        self.assertEqual(self.calls, ['3:31', '3:12'])
+        self.assertNotIn('batch', sibling.state)
+
+    def test_fallback_uses_corroboration_and_measured_closeness_at_equal_owner_cost(self):
+        self.production('3:1')
+        q = self.queue([('3:1', {}, [('3:11', 1), ('3:12', 2), ('3:13', 3), ('3:14', 4)])],
+                       finished={'3:11': dict(status='parked', runs=[])})
+        rows = dict(q.rows)
+        rows['3:13'] = dict(rows['3:13'], percentage=94.5)
+        with patch.object(auto, 'latest', return_value=rows):
+            q.refresh()
+            self.assertEqual(q.ready[0]['symbol'], '3:13')
+            def support(view, evidence, item):
+                return dict(correspondence='high' if item['symbol'] == '3:14' else None, type_evidence=False)
+            with patch.object(schedule.auto_evidence, 'strength', side_effect=support):
+                q.refresh()
+        self.assertEqual([r['symbol'] for r in q.ready], ['3:14', '3:13', '3:12'])
+
+    def test_owner_filter_preserves_interrupted_batch_and_excludes_other_fresh_claims(self):
+        scope = self.production('3:1', '3:2')
+        with patch.object(auto_promote, '_registered', return_value=scope):
+            self.policy = schedule.Policy(self.config, self.profile, production=True, owners={'3:2'})
+        q = self.queue([('3:1', {}, [('3:11', 1), ('3:12', 1), ('3:13', 1)]),
+                        ('3:2', {}, [('3:21', 10)])],
+                       batch=['3:12'], active=dict(symbol='3:12'),
+                       finished={'3:11': dict(status='parked', runs=[])})
+        self.assertEqual(schedule.dispatch([q], None, 3), (2, None))
+        self.assertEqual(self.calls, ['3:12', '3:21'])
+        self.assertIn('outside selected', q.deferred['3:13'])
+        self.policy.owners = set()
+        q = schedule.Queue(q.view, q.plan, q.state, self.policy)
+        self.assertFalse(q.eligible())
+
+    def test_fallback_keeps_owner_gate_and_resumes_its_original_debit_after_pause(self):
+        self.production('3:1')
+        q = self.queue([('3:1', {}, [('3:11', 1), ('3:12', 2), ('3:13', 3)]),
+                        ('3:2', {}, [('3:21', 1), ('3:22', 5)])],
+                       finished={sid: dict(status='parked', runs=[]) for sid in ('3:11', '3:21')})
+        self.assertIn('outside registered', q.deferred['3:22'])
+        claims = set()
+        q.view.reserve_automatic_job = lambda plan, sid: claims.add((digest(plan), sid)) or True
+        self.job.side_effect = [dict(status='budget', reason='budget', symbol='3:12', runs=[]),
+                                dict(status='different', runs=[])]
+        self.assertEqual(schedule.dispatch([q], None, 2), (0, 'budget'))
+        self.policy.owners = set()
+        q = schedule.Queue(q.view, q.plan, auto.read(q.root/'run.json'), self.policy)
+        self.assertEqual(schedule.dispatch([q], None, 2), (1, None))
+        self.assertEqual(claims, {(digest(q.plan), '3:12')})
+        self.assertEqual(set(q.state['finished']), {'3:11', '3:12', '3:21'})
+        self.assertNotIn('retried', q.state)
 
     def test_parked_provider_gets_a_declaration_trial_without_a_paid_job(self):
         self.production('3:1', '3:2')

@@ -39,12 +39,14 @@ def call_cost(db, item):
 
 class Policy:
     """One pass uses a fixed production tree. Re-evaluate the queue after every checkpoint."""
-    def __init__(self, config, profile, *, production=False):
+    def __init__(self, config, profile, *, production=False, owners=None):
         self.config = config
         self.profile = profile
+        self.owners = None if owners is None else frozenset(owners)
         self.covered = auto_published.covered(config, profile)
         self.live = comparison.source_inputs(config.root)
         self.calls = {}
+        self.graph = {}
         self.evidence = auto_evidence.current(config, profile)
         self.providers = {}
         self.scope = None
@@ -95,14 +97,33 @@ class Policy:
         return cost, None
 
 
+def gap_rank(work):
+    """Unknown counts sort after a measured gap, including a measured zero."""
+    gaps = work.get('unit_gaps')
+    return gaps is None, gaps or 0
+
+
+def graph_rank(graph):
+    """Prefer well observed, low fan-out work, then the most reused entry."""
+    if not graph:
+        return (True,)
+    return (False, graph['truncated'], graph['unresolved'], graph['indirect'],
+            graph['callees'], not graph['ghidra'], -graph['callers'])
+
+
 def rank(row):
     missing, calls = row['unresolved'], row['calls']
+    fallback = bool(row.get('parked_siblings'))
+    evidence = (-auto_evidence.LEVELS.get(row.get('correspondence'), 0), not row.get('type_evidence'))
+    headers = (missing is None, missing, row['headers'])
+    # For blocked files prefer a corroborated or already close body. The
+    # baseline percentage is a ranking hint only, never acceptance evidence.
+    priority = (evidence, -row['baseline_percentage'], headers) if fallback else (headers, evidence)
     # Only production queues supply completion estimates. A mapped body can
     # be checked independently. New files also have to pass the unit judge.
-    return (not row.get('needed_by'), not row.get('retry'), row.get('remaining', 0),
-            row.get('unverified', 0), row.get('unit_gaps', 0), missing is None, missing, row['headers'],
-            -auto_evidence.LEVELS.get(row.get('correspondence'), 0),
-            not row.get('type_evidence'), -row.get('type_consumers', 0), calls is None, calls, row['size'], row['symbol'])
+    return (fallback, not row.get('needed_by'), not row.get('retry'), row.get('remaining', 0),
+            row.get('unverified', 0), gap_rank(row), priority, -row.get('type_consumers', 0),
+            graph_rank(row.get('graph')), calls is None, calls, row['size'], row['symbol'])
 
 
 def draft_priority(plan, key, policy):
@@ -111,8 +132,10 @@ def draft_priority(plan, key, policy):
     missing, headers = dependency_cost(plan['units'][key], plan['files'], policy.live)
     level = auto_evidence.draft_support(policy.config, policy.evidence, plan)['correspondence']
     remaining = len(plan.get('remainder', ())) if getattr(policy, 'scope', None) is not None else 0
+    graph = getattr(policy, 'graph', {})
+    hardest = max((graph.get(i['symbol']) for i in plan.get('remainder', ())), key=graph_rank, default=None)
     return (2, *rank(dict(needed_by=getattr(policy, 'providers', {}).get(key),
-                          remaining=remaining,
+                          remaining=remaining, graph=hardest,
                           unresolved=missing, headers=headers, correspondence=level,
                           calls=None, size=float('inf'), symbol=key))[:-1])
 
@@ -123,11 +146,14 @@ def completion(rows, mapped=False, hint=None):
         return dict(remaining=0, unverified=0, unit_gaps=0)
     states = Counter(row['state'] for row in rows)
     remaining = len(rows)-states['exact']
-    counts = {}
-    if hint and all(r.get('object_sha256') == hint['object_sha256'] for r in rows):
-        counts = hint['counts']
-    gaps = sum(counts.get(k, 0) for k in ('different', 'missing', 'extra', 'unverified'))
-    return dict(remaining=remaining, unverified=states['unverified'], unit_gaps=max(0, gaps-remaining))
+    gaps = None
+    keys = ('different', 'missing', 'extra', 'unverified')
+    counts = hint.get('counts') if isinstance(hint, dict) else None
+    if (rows and isinstance(counts, dict) and hint.get('object_sha256')
+            and all(r.get('object_sha256') == hint['object_sha256'] for r in rows)
+            and all(type(counts.get(k)) is int and counts[k] >= 0 for k in keys)):
+        gaps = max(0, sum(counts[k] for k in keys)-remaining)
+    return dict(remaining=remaining, unverified=states['unverified'], unit_gaps=gaps)
 
 
 def rank_types(queues):
@@ -157,6 +183,7 @@ class Queue:
         if (self.plan['profile'] != self.policy.profile or self.base['plan'] != digest(self.plan)
                 or self.state['baseline'] != digest(self.base)):
             raise ReconError('inconsistent scheduling inputs')
+        self.worked = set()
         self.refresh()
 
     def refresh(self):
@@ -200,13 +227,18 @@ class Queue:
         owners = {}
         for item in pending:
             key, sid = item['unit'], item['symbol']
+            fresh = sid not in active and sid not in self.replay
+            if fresh and self.policy.owners is not None and key not in self.policy.owners:
+                self.deferred[sid] = 'outside selected owners'
+                continue
             if sid not in active and self.policy.covered.get(sid) == key:
                 self.deferred[sid] = 'verified in production'
                 continue
-            # A paid sibling cannot release a new file with a parked body.
-            # Re-evaluate immediately after a repair or evidence-backed retry.
-            if (key in self.holds and sid not in self.retries and sid not in active
-                    and sid not in self.replay):
+            # Give a blocked file one fresh sibling per pass. A second
+            # unresolved parked body stops the fallback across passes until
+            # a repair succeeds. A saved batch or earned retry is independent.
+            fallback = fresh and key in self.holds and sid not in self.retries
+            if fallback and (key in self.worked or len(self.holds[key]) >= 2):
                 self.deferred[sid] = 'waiting for parked functions '+', '.join(self.holds[key])
                 continue
             if key not in owners:
@@ -217,11 +249,16 @@ class Queue:
                 self.blockers[sid] = dict(auto_blockers.classify(reason), unit=key)
                 continue
             support = auto_evidence.strength(self.view, self.policy.evidence, item)
+            if fallback:
+                support = dict(support, parked_siblings=self.holds[key],
+                               baseline_percentage=self.rows[sid].get('percentage', 0))
             self.ready.append(dict(item, source=plan['units'][key], unresolved=cost.get('unresolved'),
                                    headers=cost.get('headers'), needed_by=self.policy.providers.get(key, []),
                                    retry=self.retries.get(sid), **progress.get(key, {}), **support))
         self.policy.index(self.ready)
         for item in self.ready:
+            if item['symbol'] in self.policy.graph:
+                item['graph'] = self.policy.graph[item['symbol']]
             item['calls'] = self.policy.calls.get(item['symbol'])
             item['type_consumers'] = getattr(self, 'type_consumers', {}).get(item['symbol'], 0)
         self.ready.sort(key=rank)
@@ -243,6 +280,9 @@ def _select(available, remaining, resume_only):
     width = getattr(first.view, 'parallel_jobs', 1)
     if first.interrupted or first.replay or resume_only or width <= 1:
         return [first]
+    if not first.ready[0].get('parked_siblings'):
+        # Re-evaluate ordinary work before using any remaining parallel slots.
+        available = [q for q in available if not q.ready[0].get('parked_siblings')]
     selected = available[:min(width, remaining) if remaining is not None else width]
     roots, owners, symbols = set(), set(), set()
     for q in selected:
@@ -270,6 +310,8 @@ def _process(work, image, cancelled=None):
             cancelled.set()
         raise
     completed = len(q.state['finished'])+len(q.state.get('retried', {}))-before
+    if completed:
+        q.worked.update(item['unit'] for item in group[1] if item['symbol'] in q.state['finished'])
     q.dispatched += completed
     return completed, result.get('stopped')
 

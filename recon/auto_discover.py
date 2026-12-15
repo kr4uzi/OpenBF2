@@ -358,7 +358,7 @@ def _prerequisites(measured, policy):
                           **auto_schedule.completion(list(queue.rows.values()),
                                                      hint=queue.state.get('unit_counts', {}).get(key))))
     return sorted(tasks, key=lambda task: (not task['needed_by'], task['remaining'],
-                                           task['unit_gaps'], task['unit']))
+                                           auto_schedule.gap_rank(task), task['unit']))
 
 
 def _repair(measured, tasks, image, limit):
@@ -381,16 +381,20 @@ def _repair(measured, tasks, image, limit):
     return trials
 
 
-def preview(config):
-    """Inspect production-oriented worker priorities without changing any queue."""
+def preview(config, *, ledger=False):
+    """Inspect priorities. Explicit ledger refresh may update private advisory indexes."""
     from .auto_blockers import classify
-    from . import auto_targets
+    from . import auto_targets, auto_ledger
     catalog, drafts, _ = discover(config)
-    profile = auto.read(auto_plan.folder(auto_extend.extended(config))/'plan.json')['profile']
+    plan = auto.read(auto_plan.folder(auto_extend.extended(config))/'plan.json')
+    profile = plan['profile']
     policy = auto_schedule.Policy(config, profile, production=True)
+    index = auto_ledger.index(policy, [plan, *(p for p, _ in drafts.values())], prepare=ledger)
     order, measured = _queues(config, catalog, drafts, policy)
     queues = [_continuation(config, policy), *measured.values()]
     auto_schedule.rank_types(queues)
+    if ledger:
+        return auto_ledger.snapshot(config, policy, queues, drafts, order, index)
     deferred = {sid: why for q in queues for sid, why in q.deferred.items()}
     ready = sorted((i for q in queues for i in q.ready), key=auto_schedule.rank)
     admissions = []
@@ -415,7 +419,7 @@ def preview(config):
                 admissions=admissions)
 
 
-def run(config, units, limit=0, *, continuation=False, production=False):
+def run(config, units, limit=0, *, continuation=False, production=False, before_workers=None):
     """Bound owner admissions independently from the number of model-capable jobs."""
     if type(units) is not int or units < 1 or type(limit) is not int or limit < 0:
         raise ReconError('expected a positive source limit and a nonnegative job limit')
@@ -427,6 +431,11 @@ def run(config, units, limit=0, *, continuation=False, production=False):
         else:
             profile = next(iter(drafts.values()))[0]['profile']
         policy = auto_schedule.Policy(config, profile, production=production)
+    ledger = production and continuation and policy is not None and hasattr(config, 'publication_pilot')
+    if ledger:
+        from . import auto_ledger
+        parent = auto.read(auto_plan.folder(auto_extend.extended(config))/'plan.json')
+        index = auto_ledger.index(policy, [parent, *(p for p, _ in drafts.values())], prepare=True)
     order, measured = _queues(config, catalog, drafts, policy)
     queues = [_continuation(config, policy)] if continuation and policy else []
     admitted, dispatched, stopped = [], 0, None
@@ -472,10 +481,24 @@ def run(config, units, limit=0, *, continuation=False, production=False):
             measured[key] = queue
     if combined:
         queues.extend(measured.values())
+    selection = {}
     if queues and not stopped:
         auto_schedule.rank_types([*measured.values(), *(queues[:1] if continuation else [])])
-        dispatched, stopped = auto_schedule.dispatch(queues, image, limit)
+        if ledger and not recovering:
+            selection['ledger'] = auto_ledger.snapshot(config, policy, queues, drafts,
+                                                      [k for k in order if k not in admitted], index)
+        # A local production transaction must finish before the next paid
+        # batch. Never change the selection of an interrupted transaction.
+        local = combined and not recovering and before_workers and before_workers()
+        if local:
+            selection['local_only'] = True
+        else:
+            if combined and getattr(config, 'publication_pilot', False):
+                from . import auto_pilot
+                selection['pilot_owner'] = auto_pilot.restrict(queues, policy, config.pilot_remaining)
+            dispatched, stopped = auto_schedule.dispatch(queues, image, limit)
     result = dict(status(config), selected=admitted, dispatched=dispatched, repairs=trials,
+                  **selection,
                   blockers={sid: info for q in queues for sid, info in q.blockers.items()},
                   deferred={sid: why for q in measured.values() for sid, why in q.deferred.items()})
     if continuation and policy:

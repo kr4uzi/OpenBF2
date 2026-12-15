@@ -1,0 +1,67 @@
+"""Advisory counts from the checked, per-image procedure index.
+
+Callers and callees are distinct external neighbours, including inter-function
+jumps and named import targets. Indirect is a site count. These three counts
+are lower bounds when the underlying samples are truncated. No edge or cached
+observation grants match credit.
+"""
+from . import rea_index, rea_queue
+from .config import ReconError
+
+
+def _counts(core, item):
+    sid = item['symbol']
+    if core['symbol'] != sid or core['unit'] != item['unit']:
+        raise ValueError('different indexed target')
+    counts = core['counts']
+    truncated = False
+    for group in ('incoming', 'outgoing', 'unresolved', 'accesses'):
+        n = counts[group]
+        if type(n) is not int or n < 0 or len(core[group]) != min(n, rea_index.LIMIT):
+            raise ValueError('inconsistent procedure counts')
+        truncated |= n > rea_index.LIMIT
+    callers = {e['symbol'] for e in core['incoming']} - {sid}
+    callees = {e['symbol'] for e in core['outgoing'] if 'symbol' in e} - {sid}
+    imports = {e['name'] for e in core['outgoing'] if e['kind'] in ('call PLT', 'jump PLT')
+               and e['name'] not in ('', '?')}
+    indirect = sum(e['kind'] in ('indirect call', 'indirect jump') for e in core['unresolved'])
+    return dict(callers=len(callers), callees=len(callees)+len(imports), indirect=indirect,
+                unresolved=counts['unresolved'], accesses=counts['accesses'], truncated=truncated)
+
+
+def signals(config, profile, items):
+    """Read-only batch lookup. A stale procedure observation leaves valid ELF edges intact."""
+    result = {}
+    try:
+        pins = rea_index._pins(config, profile)
+        for item in rea_queue._items(items):
+            try:
+                path = rea_index._path(config, profile, item)
+                row = rea_index._read(path, pins, item)
+                if row is None:
+                    continue
+                counts = _counts(row['core'], item)
+                observed = row.get('pseudocode')
+                counts['ghidra'] = bool(observed and rea_index.observation(config, profile, item) == observed)
+                result[item['symbol']] = counts
+            except rea_index.ERRORS:
+                continue
+        if rea_index._pins(config, profile) == pins:
+            return result
+    except rea_index.ERRORS:
+        pass
+    return {}
+
+
+def prepare(config, profile, items, *, limit=1024):
+    """Explicit cache refresh under run_lock. Never collect new procedure observations.
+
+    Supply frozen queue items, including drafts if desired. The incremental
+    builder independently reuses current rows and detects late observations.
+    """
+    if type(limit) is not int or not 0 <= limit <= 1024:
+        raise ReconError('expected a graph index limit from 0 to 1024')
+    population = rea_queue._items(items)
+    selected = population[:limit]
+    report = rea_index.build(config, profile, selected) if selected else dict(status='empty', indexed=0)
+    return dict(report, requested=len(population), selected=len(selected), deferred=len(population)-len(selected))

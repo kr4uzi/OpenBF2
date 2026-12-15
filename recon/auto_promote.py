@@ -86,7 +86,7 @@ def _registered(config):
 
 
 def _priority(owner, live):
-    from .auto_schedule import completion
+    from .auto_schedule import completion, gap_rank
     # The compiler can name the same header via multiple include paths.
     changed = set()
     for dep in owner.dependencies.values():
@@ -97,7 +97,7 @@ def _priority(owner, live):
     rows = list(getattr(owner, 'rows', {}).values())
     hint = getattr(owner, 'state', {}).get('unit_counts', {}).get(owner.key)
     work = completion(rows, hint=hint) if rows else {}
-    return (work.get('remaining', 0), work.get('unverified', 0), work.get('unit_gaps', 0),
+    return (work.get('remaining', 0), work.get('unverified', 0), gap_rank(work),
             len(changed), -(owner.exact+1)/(len(owner.items)+2), len(owners.project(owner.dependencies)), owner.key)
 
 
@@ -302,7 +302,10 @@ def _select(config, candidates, scope, baseline, desc, units, unit, limit, pendi
             continue
         ready.append((candidate, path))
     requested = auto_coverage.providers(config)
-    ready.sort(key=lambda entry: (entry[0].key not in requested, _priority(entry[0], live)))
+    # Finish files with every mapped body ready before exploring their
+    # possible providers. Neither ranking nor coverage establishes a match.
+    ready.sort(key=lambda entry: (bool(getattr(entry[0], 'rows', {})) and entry[0].exact < len(entry[0].rows),
+                                   entry[0].key not in requested, _priority(entry[0], live)))
     return ready[:units], waiting
 
 
@@ -317,6 +320,7 @@ def run(config, units=1, *, unit=None, limit=1, publish=False, study=None):
         proof = auto.read(intent) if intent else None
         if proof:
             limit = proof['limit']
+            require(type(limit) is int and limit > 0, 'invalid pending owner trial limit')
         _guard(root, intent)
         baseline = _live(root)
         if proof:
