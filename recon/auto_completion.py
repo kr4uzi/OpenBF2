@@ -62,11 +62,15 @@ def _axis_table(text, header):
     for name, value in zip(names, [*range(8), 64]):
         if re.findall(r'\b'+name+r'\s*=\s*(\d+)\s*(?=,|$)', enums[0]) != [str(value)]:
             return
-    start = 'namespace dice {\nnamespace hfe {\n'
-    if text.count(start) == 1 and start in cpp.masked(text):
+    # Some files open the child namespace on the same line. Insert at
+    # hfe scope so the local array never lands in the child's namespace.
+    code = cpp.masked(text)
+    starts = list(re.finditer(r'(?m)^namespace dice \{\s+namespace hfe \{', code))
+    if len(starts) == 1 and not re.search(r'[{}]', code[:starts[0].start()]):
         table = ('namespace io {\nstatic PlayerInputMap playerInputAxes[] = {\n    '+
                  ', '.join(names[:4])+',\n    '+', '.join(names[4:])+'\n};\n}\n')
-        return text.replace(start, start+'\n'+table)
+        i = starts[0].end()
+        return text[:i]+'\n\n'+table+text[i:].lstrip()
 
 
 def _method(name):

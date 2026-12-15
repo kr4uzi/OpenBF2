@@ -181,19 +181,30 @@ class Board:
             if changed:
                 q.refresh()
 
-    def summary(self):
-        return dict(issues=len(self.issues), shared=sum(len(g['members']) > 1 for g in self.issues),
-                    waiting=sum(g['impact'] for g in self.issues), notified=len(self.notes),
-                    status=dict(Counter(g['status'] for g in self.issues)))
+    def summary(self, owner_issues=None):
+        from . import auto_owner_issues
+        result = dict(issues=len(self.issues), shared=sum(len(g['members']) > 1 for g in self.issues),
+                      waiting=sum(g['impact'] for g in self.issues), notified=len(self.notes),
+                      status=dict(Counter(g['status'] for g in self.issues)))
+        if owner_issues is None:
+            owner_issues = auto_owner_issues.collect(self.policy, self.queues)
+        if owner_issues:
+            units = {m['unit'] for group in owner_issues for m in group['members']}
+            result.update(owner_issues=len(owner_issues), affected_units=len(units),
+                          shared_owner_issues=sum(g['impact'] > 1 for g in owner_issues))
+        return result
 
     def save(self):
+        from . import auto_owner_issues
         config = self.policy.config
+        owner_issues = auto_owner_issues.collect(self.policy, self.queues)
         doc = dict(version=1, profile=digest(self.policy.profile), program=self.policy.profile['program'],
-                   program_sha256=self.policy.profile['program_sha256'], summary=self.summary(),
+                   program_sha256=self.policy.profile['program_sha256'], summary=self.summary(owner_issues),
                    checkpoints={q.root.name: q.state.get('snapshot') for q in self.queues},
-                   issues=self.issues)
+                   issues=self.issues, owner_issues=owner_issues)
         atomic_json(auto_evidence._path(config, PATH), dict(doc, checksum=digest(doc)))
-        return dict(path=PATH, summary=doc['summary'], shared=[g for g in self.issues if len(g['members']) > 1])
+        return dict(path=PATH, summary=doc['summary'], shared=[g for g in self.issues if len(g['members']) > 1],
+                    owner_issues=owner_issues)
 
     def handoff(self, exhausted, remaining):
         """Lend an exhausted local repair turn to a waiting queue in this pass only."""

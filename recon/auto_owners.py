@@ -1,7 +1,7 @@
 """Prepare new production owners from frozen queue snapshots. No live source writes here."""
 from dataclasses import dataclass
 from hashlib import sha256
-from itertools import islice
+from itertools import chain, islice
 import json
 from pathlib import Path
 import re
@@ -10,7 +10,7 @@ from types import SimpleNamespace
 from match import ELF, Unusable
 from match.unit import run_unit
 from . import (assessment, auto_build, auto, auto_completion, auto_discover, auto_extend, auto_headers,
-               auto_plan, auto_publish, auto_reconcile, auto_slots, auto_storage, build, calibration, comparison, headers,
+               auto_plan, auto_publish, auto_reconcile, auto_slots, auto_startup, auto_storage, build, calibration, comparison, headers,
                stream_stage, stream_units, type_check)
 from .config import ReconError
 from .util import atomic_bytes, atomic_json, digest, file_hash
@@ -336,7 +336,20 @@ def _rank(detail):
 
 def _alternatives(owner, image, live, changes, expected, report, parent, limit):
     files = live | changes
-    for proposal in islice(_proposals(owner, files, report, image), limit+1):
+    options = iter(_proposals(owner, files, report, image))
+    first = next(options, None)
+    if first:
+        options = chain((first,), options)
+    # Check the shared initialization and linkage hypotheses together with
+    # the ordinary storage repair. Keep that repair as an independent fallback.
+    seed = first if first and first['kind'] in ('data', 'startup', 'storage', 'combined') else {}
+    edits = seed.get('changes', {})
+    extra = auto_startup.propose(image, owner.path, files | edits, changes, report)
+    if extra:
+        combined = dict(seed, kind='initialization', changes=edits | extra,
+                        reason='Recheck file-local initialization and original symbol linkage.')
+        options = chain((combined,), options)
+    for proposal in islice(options, limit+1):
         edits = proposal['changes'].copy()
         additional = set(proposal.get('reused', [])) - expected
         require(additional <= live.keys() and additional <= {auto_completion._INPUT},

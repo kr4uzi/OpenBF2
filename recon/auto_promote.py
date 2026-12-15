@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 
 from match import ELF, all as whole
-from . import (assessment, auto, auto_completion, auto_coverage, auto_headers, auto_owners as owners,
+from . import (assessment, auto, auto_completion, auto_coverage, auto_headers, auto_owner_issues, auto_owners as owners,
                auto_reconcile, auto_serialization, build, calibration, comparison, headers, journal, ownership_profile)
 from .auto_owners import PROGRAM, MAPPING, RUNTIME, require, hashes
 from .config import ReconError
@@ -243,7 +243,6 @@ def replay(config, image, baseline, files, desc, accepted, profile, trials):
 
 
 def _select(config, candidates, scope, baseline, desc, units, unit, limit, pending_proof):
-    from . import auto_storage
     if pending_proof:
         keys = pending_proof['owners']
         require(not unit or [unit] == list(keys), 'another owner integration is pending')
@@ -259,10 +258,26 @@ def _select(config, candidates, scope, baseline, desc, units, unit, limit, pendi
             require(desc['units'][unit].get('source') == path and path in baseline, 'inconsistent mapped owner')
             return [], {unit: 'already mapped'}
         return [(candidates[unit], None)], {}
+    ready, waiting, _ = _pool(config, candidates, scope, hashes(baseline), desc, limit,
+                              auto_coverage.providers(config))
+    return ready[:units], waiting
+
+
+def _rules():
+    from . import auto_startup, auto_storage
+    policy = [file_hash(m.__file__) for m in (owners, auto_headers, auto_completion, auto_coverage,
+                                              comparison, auto_startup)]
+    storage = file_hash(auto_storage.__file__)
+    return policy, storage, auto_owner_issues.previous(policy, storage)
+
+
+def _pool(config, candidates, scope, live, desc, limit, requested):
+    """Use the same current rejection keys for local priority and the advisory ledger."""
+    from . import auto_storage
     waiting = {}
     ready = []
-    live = hashes(baseline)
-    policy = [file_hash(m.__file__) for m in (owners, auto_headers, auto_completion, auto_coverage, comparison)]
+    observations = []
+    policy, storage, prior = _rules()
     for key, candidate in candidates.items():
         if key in desc['units']:
             continue
@@ -283,7 +298,7 @@ def _select(config, candidates, scope, baseline, desc, units, unit, limit, pendi
         # An independently checked local input table can introduce a new
         # dependency even when the original candidate did not include it.
         pins[auto_storage.INPUT] = live.get(auto_storage.INPUT)
-        pins['storage'] = file_hash(auto_storage.__file__)
+        pins['storage'] = storage
         pins.update(auto_reconcile.pins(dependencies, live))
         if candidate.path in auto_serialization.PAIRS:
             pins[auto_serialization.DEBUG] = live.get(auto_serialization.DEBUG, sha256(b'').hexdigest())
@@ -297,16 +312,31 @@ def _select(config, candidates, scope, baseline, desc, units, unit, limit, pendi
             checkpoint = {k: v for k, v in checkpoint.items() if k != 'snapshot'}
         stamp = digest([key, checkpoint, pins, policy, limit])
         path = headers._path(config.root, 'state/owners/blocked/'+stamp+'.json')
-        if path.is_file() and _unchanged(path, desc):
-            waiting[key] = 'unchanged blocked trial '+stamp
-            continue
+        cached = path
+        if prior and not path.exists():
+            rules, old = prior
+            old_stamp = digest([key, checkpoint, dict(pins, storage=old), rules, limit])
+            cached = headers._path(config.root, 'state/owners/blocked/'+old_stamp+'.json')
+        if cached.is_file() and _unchanged(cached, desc):
+            trial = auto_owner_issues.observation(config.root, cached, candidate)
+            if trial:
+                observations.append((candidate, cached.stem, trial))
+            if (cached == path or trial and not auto_storage.applicable(candidate.path, trial)
+                    or not trial and auto_owner_issues.baseline_failed(cached, candidate)):
+                waiting[key] = 'unchanged blocked trial '+cached.stem
+                continue
         ready.append((candidate, path))
-    requested = auto_coverage.providers(config)
     # Finish files with every mapped body ready before exploring their
     # possible providers. Neither ranking nor coverage establishes a match.
     ready.sort(key=lambda entry: (bool(getattr(entry[0], 'rows', {})) and entry[0].exact < len(entry[0].rows),
                                    entry[0].key not in requested, _priority(entry[0], live)))
-    return ready[:units], waiting
+    groups, priorities = auto_owner_issues.groups(config, observations, ready)
+    # Keep complete owners first. Among other eligible files, give the
+    # first local trial to the largest set of recurring dependencies.
+    if priorities:
+        ready.sort(key=lambda entry: (entry[0].exact < len(entry[0].rows),
+                                      -priorities.get(entry[0].key, 0)))
+    return ready, waiting, groups
 
 
 def run(config, units=1, *, unit=None, limit=1, publish=False, study=None):
@@ -341,6 +371,7 @@ def run(config, units=1, *, unit=None, limit=1, publish=False, study=None):
         require(profile['status'] == 'validated' and profile['program'] == PROGRAM
                 and sha256(image.data).hexdigest() == profile['program_sha256'], 'wrong production profile')
         accepted = {}
+        recorded = 0
         for owner, blocked in selected:
             key = owner.key
             detail = result['owners'][key] = dict(source=owner.path, exact=owner.exact, total=len(owner.rows))
@@ -359,10 +390,13 @@ def run(config, units=1, *, unit=None, limit=1, publish=False, study=None):
                 # differ from the production snapshot used for selection.
                 if publish and not proof and blocked and deterministic and not accepted:
                     atomic_json(blocked, dict(detail, foreign_mappings=_foreign_mappings(detail, desc)))
+                    recorded += 1
                 continue
             detail.update(status='staged')
             live.update(changes)
             accepted[key] = owner
+        if not accepted and recorded == len(selected):
+            result['local_rejections'] = True
         require(accepted, 'no complete owners passed')
         outputs = {p: data for p, data in live.items() if baseline.get(p) != data}
         outputs[MAPPING] = dumps(desc).encode()
