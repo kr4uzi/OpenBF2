@@ -55,10 +55,11 @@ class Candidate(comparison.Unit):
             raise ReconError('changed queue build description')
 
     def cross_context(self):
-        from . import auto_evidence, auto_type_plan
+        from . import auto_evidence, auto_issue_notes, auto_type_plan
         links = auto_evidence.worker_links(self.config, self.profile, self.item, self.source, self.body())
         hints = auto_type_plan.hints(self.config, self.plan, self.item, self.before, image=self.original)
-        return links + ('\n'+hints if hints else '')
+        notes = auto_issue_notes.hints(self.config, self.item, self.before)
+        return links + ('\n'+hints if hints else '') + ('\n'+notes if notes else '')
 
     def analysis_context(self, *, code_limit, limit):
         return rea.worker_section(self.config, self.profile, self.item,
@@ -383,8 +384,10 @@ def process(config, plan, image, baseline, state, groups, limit, *, deferred=(),
         if phase not in state.get('checked', []):
             baseline = checkpoint(config, plan, image, state, baseline,
                                   batch=group if 'parent' in plan else None)
-            if 'parent' in plan and any(state['finished'].get(i['symbol'], {}).get('status') == 'parked'
-                                        for i in group):
+            # Shared queues reconcile all reports together on the coordinator
+            # before attempting repairs. Standalone queues can repair here.
+            if ('parent' in plan and not hasattr(config, 'issue_owners')
+                    and any(state['finished'].get(i['symbol'], {}).get('status') == 'parked' for i in group)):
                 from . import auto_repair
                 baseline, _ = auto_repair.repair(config, plan, image, state, baseline, 1)
             state.setdefault('checked', []).append(phase)

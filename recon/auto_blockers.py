@@ -1,7 +1,7 @@
 """Schedule prerequisites from measured observations. Never award comparison credit."""
 import re
 
-from . import auto_evidence, rea
+from . import auto_evidence, auto_issue_notes, rea
 from .util import digest, file_hash
 
 
@@ -61,7 +61,15 @@ def evidence(config, plan, item, row, doc):
     path = rea.path(config, plan['profile']['program_sha256'], item['symbol'])
     observed = (file_hash(path) if path.is_file() and path.resolve() == path and path.stat().st_size <= 2**20
                 else None)
-    return dict(headers=digest(headers), correspondence=support['correspondence'], observation=observed)
+    inputs = dict(headers=digest(headers), correspondence=support['correspondence'], observation=observed)
+    notes = getattr(config, 'issue_notes', {}).get(item['symbol'], [])
+    # A different version merits a local comparison only. Its rejection
+    # cannot create a new paid reservation.
+    versions = {(n['issue'], n['header'], n['sha256']) for n in auto_issue_notes.verified(notes, row)
+                if headers.get('/checkout/'+n['header']) == n['sha256']}
+    if versions:
+        inputs['findings'] = digest(sorted(versions))
+    return inputs
 
 
 def retry(config, plan, item, row, state, doc):
@@ -81,4 +89,6 @@ def retry(config, plan, item, row, state, doc):
     if (after['observation'] != before['observation']
             and auto_evidence.strength(config, doc, item)['type_evidence']):
         return 'new verified observation input'
+    if after.get('findings') and after['findings'] != before.get('findings'):
+        return 'verified shared header in current compiler inputs'
     return None
