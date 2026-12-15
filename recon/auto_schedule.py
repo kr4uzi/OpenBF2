@@ -121,7 +121,7 @@ def rank(row):
     priority = (evidence, -row['baseline_percentage'], headers) if fallback else (headers, evidence)
     # Only production queues supply completion estimates. A mapped body can
     # be checked independently. New files also have to pass the unit judge.
-    return (fallback, not row.get('needed_by'), not row.get('retry'), row.get('remaining', 0),
+    return (fallback, -row.get('issue_impact', 0), not row.get('needed_by'), not row.get('retry'), row.get('remaining', 0),
             row.get('unverified', 0), gap_rank(row), priority, -row.get('type_consumers', 0),
             graph_rank(row.get('graph')), calls is None, calls, row['size'], row['symbol'])
 
@@ -192,7 +192,7 @@ class Queue:
         batch = state.get('batch')
         self.replay = batch['symbols'] if batch and batch['phase'] not in state.get('checked', []) else []
         self.interrupted = bool(INTERRUPTED.intersection(state))
-        self.blockers, self.retries = {}, {}
+        self.blockers, self.retries, self.runnable_retries = {}, {}, set()
         pending = []
         for item in plan['pilot']+plan['remainder']:
             sid = item['symbol']
@@ -210,6 +210,10 @@ class Queue:
             pending.append(item)
         active = {state[k].get('symbol') for k in ('active', 'paused', 'pending') if k in state}
         self.deferred, self.ready = {}, []
+        assignments = getattr(self.view, 'issue_owners', {})
+        for sid in self.blockers:
+            if sid in assignments and assignments[sid] != sid and sid not in active and sid not in self.replay:
+                self.deferred[sid] = 'shared blocker assigned to '+assignments[sid]
         self.holds = defaultdict(list)
         progress = {}
         if self.policy.scope is not None:
@@ -248,6 +252,12 @@ class Queue:
                 self.deferred[sid] = reason
                 self.blockers[sid] = dict(auto_blockers.classify(reason), unit=key)
                 continue
+            # Resolve independent gates even while an issue belongs to a peer.
+            # Otherwise a blocked owner can suppress the only runnable retry.
+            if sid in self.retries:
+                self.runnable_retries.add(sid)
+            if sid in self.deferred:
+                continue
             support = auto_evidence.strength(self.view, self.policy.evidence, item)
             if fallback:
                 support = dict(support, parked_siblings=self.holds[key],
@@ -257,6 +267,9 @@ class Queue:
                                    retry=self.retries.get(sid), **progress.get(key, {}), **support))
         self.policy.index(self.ready)
         for item in self.ready:
+            impact = getattr(self.view, 'issue_priority', {}).get(item['symbol'])
+            if impact:
+                item['issue_impact'] = impact
             if item['symbol'] in self.policy.graph:
                 item['graph'] = self.policy.graph[item['symbol']]
             item['calls'] = self.policy.calls.get(item['symbol'])
@@ -386,4 +399,6 @@ def dispatch(queues, image, limit, *, resume_only=False):
             return count, stopped
         for q, *_ in batch:
             q.refresh()
+        if (board := getattr(queues[0].policy, 'board', None)) is not None:
+            board.after_batch(batch, image)
     return count, None

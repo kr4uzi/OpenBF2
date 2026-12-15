@@ -144,11 +144,14 @@ def run(config, units, limit=0, *, publish=False, require_validated=False):
             auto_extend.run(config, verify=True)
         if _paused(config):
             return dict(result, stopped='pause file')
-        result['repair'] = auto_repair.run(config, 1)
         remaining = limit-result['dispatched']
+        options = dict(continuation=True, production=validated) if remaining else {}
+        if validated and not interrupted:
+            options.update(continuation=True, production=True, repair_continuation=True)
+        else:
+            result['repair'] = auto_repair.run(config, 1)
         if remaining and (evidence := auto_evidence.ensure(config)):
             result['evidence'] = evidence
-        options = dict(continuation=True, production=validated) if remaining else {}
         if remaining and publish and validated and not interrupted:
             def before_workers():
                 if _paused(config):
@@ -161,6 +164,8 @@ def run(config, units, limit=0, *, publish=False, require_validated=False):
 
             options['before_workers'] = before_workers
         pool = result['pool'] = auto_discover.run(config, units, remaining, **options)
+        if 'continuation_repair' in pool:
+            result['repair'] = pool.pop('continuation_repair')
         if 'continuation' in pool:
             report = result['continuation'] = pool.pop('continuation')
             report['dispatched'] += result['dispatched']

@@ -16,7 +16,7 @@ class Schedule(unittest.TestCase):
     def setUp(self):
         self.root = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
         self.config = SimpleNamespace(root=self.root, original=lambda _: self.root/'program')
-        self.profile = dict(status='candidate', program_sha256='a'*64, spec=dict(options=[]))
+        self.profile = dict(status='candidate', program='sample', program_sha256='a'*64, spec=dict(options=[]))
         self.policy = schedule.Policy(self.config, self.profile)
         self.enterContext(patch.object(auto_extend, 'log'))
         self.enterContext(patch.object(auto, 'log'))

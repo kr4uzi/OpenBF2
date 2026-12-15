@@ -9,7 +9,7 @@ import sqlite3
 import unicodedata
 
 from match import ELF, Unusable
-from . import (auto, auto_evidence, auto_extend, auto_plan, auto_profiles, auto_repair, auto_schedule, auto_slots, build,
+from . import (auto, auto_evidence, auto_extend, auto_issues, auto_plan, auto_profiles, auto_repair, auto_schedule, auto_slots, build,
                calibration, comparison, component_corpus, header_drafts, source, type_inventory)
 from .config import ReconError
 from .output import status as log
@@ -352,28 +352,40 @@ def _prerequisites(measured, policy):
             continue
         path = queue.plan['units'][key]
         providers = [k for k, sources in policy.providers.items() if path in sources]
+        priority = getattr(queue.view, 'issue_priority', {})
+        impact = max((priority.get(sid, 0) for sid in queue.blockers), default=0)
         tasks.append(dict(unit=key, source=path, blockers=sorted(kinds), providers=sorted(providers),
+                          issue_impact=impact,
                           declarations=bool(kinds & {'type', 'dispatch', 'dependency'}),
                           storage='data' in kinds, needed_by=policy.providers.get(key, []),
                           **auto_schedule.completion(list(queue.rows.values()),
                                                      hint=queue.state.get('unit_counts', {}).get(key))))
-    return sorted(tasks, key=lambda task: (not task['needed_by'], task['remaining'],
+    return sorted(tasks, key=lambda task: (-task['issue_impact'], not task['needed_by'], task['remaining'],
                                            auto_schedule.gap_rank(task), task['unit']))
 
 
-def _repair(measured, tasks, image, limit):
+def _repair(measured, tasks, image, limit, *, board=None):
     """Bound actual trials, not inspections. A rejected proposal is memoized by its inputs."""
     trials = []
-    for task in tasks:
-        if len(trials) >= limit:
-            break
+    pending = [t['unit'] for t in tasks]
+    by_unit = {t['unit']: t for t in tasks}
+    while pending and len(trials) < limit:
+        if board:
+            pending.sort(key=lambda key: -max((board.priorities.get(s, 0) for s in measured[key].blockers),
+                                              default=0))
+        task = by_unit[pending.pop(0)]
         if not task['declarations'] and not task['needed_by']:
             continue
         q = measured[task['unit']]
         if auto.paused(q.view):
             break
+        if board and (trial := board.replay(q, image)):
+            trials.append(dict(unit=task['unit'], **trial))
+            continue
         rows, state = auto.initialize(q.view, q.plan)
         trial = auto_repair.prerequisite(q.view, q.plan, image, state, rows, requests=True)
+        if board and q.view.issue_skipped:
+            board.handoff(q.view.issue_skipped, pending)
         if trial:
             q.state = state
             q.refresh()
@@ -381,7 +393,7 @@ def _repair(measured, tasks, image, limit):
     return trials
 
 
-def preview(config, *, ledger=False):
+def preview(config, *, ledger=False, blockers=False):
     """Inspect priorities. Explicit ledger refresh may update private advisory indexes."""
     from .auto_blockers import classify
     from . import auto_targets, auto_ledger
@@ -393,8 +405,11 @@ def preview(config, *, ledger=False):
     order, measured = _queues(config, catalog, drafts, policy)
     queues = [_continuation(config, policy), *measured.values()]
     auto_schedule.rank_types(queues)
+    board = auto_issues.Board(policy, queues)
+    if blockers:
+        return board.save()
     if ledger:
-        return auto_ledger.snapshot(config, policy, queues, drafts, order, index)
+        return dict(auto_ledger.snapshot(config, policy, queues, drafts, order, index), blockers=board.save())
     deferred = {sid: why for q in queues for sid, why in q.deferred.items()}
     ready = sorted((i for q in queues for i in q.ready), key=auto_schedule.rank)
     admissions = []
@@ -410,7 +425,7 @@ def preview(config, *, ledger=False):
         path = auto_plan.folder(owner_view(config, key))/'blocked.json'
         if path.exists():
             blocked[key] = dict(classify(auto.read(path)['reason']), path=catalog['units'][key]['path'])
-    return dict(ready=ready, deferred=deferred, measured_pending=len(ready)+len(deferred),
+    return dict(ready=ready, deferred=deferred, measured_pending=len(ready)+len(deferred), issues=board.summary(),
                 blockers={sid: info for q in queues for sid, info in q.blockers.items()},
                 blocked_files=blocked, providers=policy.providers, windows=auto_targets.plan(config)[0],
                 prerequisites=_prerequisites(measured, policy),
@@ -419,13 +434,14 @@ def preview(config, *, ledger=False):
                 admissions=admissions)
 
 
-def run(config, units, limit=0, *, continuation=False, production=False, before_workers=None):
+def run(config, units, limit=0, *, continuation=False, production=False, before_workers=None,
+        repair_continuation=False):
     """Bound owner admissions independently from the number of model-capable jobs."""
     if type(units) is not int or units < 1 or type(limit) is not int or limit < 0:
         raise ReconError('expected a positive source limit and a nonnegative job limit')
     catalog, drafts, image = refresh(config)
     policy = None
-    if limit and (continuation or drafts):
+    if (limit or repair_continuation) and (continuation or drafts):
         if continuation:
             profile = auto.read(auto_plan.folder(auto_extend.extended(config))/'plan.json')['profile']
         else:
@@ -442,12 +458,30 @@ def run(config, units, limit=0, *, continuation=False, production=False, before_
     # In production the file bound controls new baseline builds. Already
     # measured owners compete with the continuation for the same jobs.
     combined = production and policy is not None
-    trials = []
+    trials, selection = [], {}
+    board = None
     if combined:
         recovering = any(q.interrupted or q.replay for q in [*queues, *measured.values()])
         order = [] if recovering else [k for k in order if k not in measured]
         if not recovering:
-            trials = _repair(measured, _prerequisites(measured, policy), image, units)
+            if continuation:
+                board = policy.board = auto_issues.Board(policy, [*queues, *measured.values()])
+            if repair_continuation:
+                parent = queues[0]
+                local = copy(parent.view)
+                local.extended_queue = False
+                if trial := board.replay(parent, image):
+                    repair = dict(scope='isolated', trials=[trial], accepted=int(trial['status'] == 'accepted'))
+                else:
+                    repair = auto_repair.run(local, 1)
+                    if repair['trials']:
+                        parent.state = auto.read(parent.root/'run.json')
+                        parent.refresh()
+                selection['continuation_repair'] = repair
+                if repair['trials']:
+                    board.refresh()
+                board.handoff(local.issue_skipped, list(measured))
+            trials = _repair(measured, _prerequisites(measured, policy), image, units, board=board)
     for key in order[:units]:
         view = owner_view(config, key)
         root = auto_plan.folder(view)
@@ -481,9 +515,12 @@ def run(config, units, limit=0, *, continuation=False, production=False, before_
             measured[key] = queue
     if combined:
         queues.extend(measured.values())
-    selection = {}
     if queues and not stopped:
         auto_schedule.rank_types([*measured.values(), *(queues[:1] if continuation else [])])
+        if board:
+            board.queues = queues
+            board.refresh()
+            selection['issues'] = board.save()
         if ledger and not recovering:
             selection['ledger'] = auto_ledger.snapshot(config, policy, queues, drafts,
                                                       [k for k in order if k not in admitted], index)
@@ -496,7 +533,12 @@ def run(config, units, limit=0, *, continuation=False, production=False, before_
             if combined and getattr(config, 'publication_pilot', False):
                 from . import auto_pilot
                 selection['pilot_owner'] = auto_pilot.restrict(queues, policy, config.pilot_remaining)
-            dispatched, stopped = auto_schedule.dispatch(queues, image, limit)
+            if combined and recovering:
+                dispatched, stopped = auto_schedule.dispatch(queues, image, limit, resume_only=True)
+            else:
+                dispatched, stopped = auto_schedule.dispatch(queues, image, limit)
+            if board and not stopped and dispatched:
+                selection['issues'] = board.save()
     result = dict(status(config), selected=admitted, dispatched=dispatched, repairs=trials,
                   **selection,
                   blockers={sid: info for q in queues for sid, info in q.blockers.items()},

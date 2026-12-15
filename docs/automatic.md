@@ -29,6 +29,7 @@ the current limits of the compiler evidence.
 | `python3 -m recon auto evidence --symbol 33:56334` | Also show the observations for this Linux symbol. Repeat the selector for other functions. |
 | `python3 -m recon auto schedule` | Preview pending worker priorities, saved batches, deferrals and new file admissions for production. No builds or worker requests. |
 | `python3 -m recon auto ledger` | Refresh the private Linux IA-32 target ledger and show the first ten eligible functions. Uses saved evidence without starting a compiler, decompiler or worker. |
+| `python3 -m recon auto blockers` | Rebuild the private blocker ledger and list shared issues, their assigned symbols and waiting functions. No builds or worker calls. |
 | `python3 -m recon auto discover` | Refresh the private list of eligible owners and reasons for exclusion without compiling or calling workers. |
 | `python3 -m recon auto expand --units 2 --limit 1` | Examine up to two owners and dispatch at most one function. Omit the function limit to measure new files without workers. |
 | `python3 -m recon auto recheck --unit 33:85` | Replay the enrolled file and its dependencies without workers. |
@@ -80,7 +81,8 @@ change and a successful dashboard rebuild. A successful pilot releases the
 remaining job budget for this run. Otherwise the coordinator can continue
 local checks and stops as blocked when it runs out of work. Inspect
 `pilot`, `last.local_only`, `last.owner_trials` and `last.ledger` in the
-supervisor status. An unfinished pilot retains its used reservations across
+supervisor status. The latest counts for shared issues and notifications
+appear in `last.issues`. An unfinished pilot retains its used reservations across
 restarts. Resume an interrupted pilot pass with the same options.
 
 The supervisor records each function reservation before the worker starts
@@ -365,8 +367,9 @@ never uses the snapshot to award a match.
 `blockers` and `blocked_files` distinguish virtual dispatch, declarations,
 dependencies, compiler settings, storage and body differences. The category
 selects the next check. A diagnostic alone cannot establish a cause.
-After interrupted work and saved batches, missing weak providers and
-possible global owners from [data ownership trials](data-owners.md) take priority.
+After interrupted work and saved batches, the coordinator prioritizes
+shared blockers, missing weak providers and possible global owners
+from [data ownership trials](data-owners.md).
 `providers` identifies the waiting consumers. A provider still passes
 the same compile, mapping and comparison checks as any other owner.
 
@@ -378,7 +381,7 @@ replays a successful result. An unchanged rejected proposal stays parked.
 Full byte agreement awaiting storage proof can trigger an independent unit
 trial even when the queue has no exact function for that file.
 
-Production scheduling prefers providers and retries supported by new
+Production scheduling prefers larger `issue_impact` counts, providers and retries supported by new
 evidence, then bodies that can publish independently or have fewer
 unfinished siblings. Remaining ties favor fewer unverified functions and
 fewer other unresolved checks in the same object. The queue stores these
@@ -437,6 +440,52 @@ object and all comparison facts are unchanged, and the only dependency
 change is that source file. A skipped job stays pending in isolated totals and uses
 no worker budget. The next pass checks the evidence and prerequisites again.
 No scheduling decision supplies a match fact.
+
+### Shared blockers
+
+The coordinator connects the continuation and measured file queues.
+It collects reports after parallel workers finish, assigns each unresolved
+shared issue to one function and prioritizes the number of waiting functions.
+The assigned symbol identifies the next local repair or eligible worker job.
+Other members keep their existing retry allowances. If no supported local
+proposal remains for the assigned symbol, the coordinator can give another
+waiting file a turn within the same build limit. A saved batch always keeps
+its original selection.
+
+Run `python3 -m recon auto blockers` between runs to inspect the assignments.
+The command, `auto ledger` and coordinated production passes write
+`state/auto-evidence/blockers.json`. The file includes individual issues,
+their members, the next check and the applicable queue snapshots.
+`auto schedule` computes the same priorities without writing either ledger.
+The coordinator reconstructs assignments from queue records on restart.
+Editing the blocker ledger cannot approve a retry or a source change.
+
+Requests share an identity only under the same program and compiler profile,
+blocker kind, supported signature and compiler-recorded header version.
+The recognized cases are a zero-argument inline helper with a matching
+relocation and a zero-argument override with an unambiguous named base.
+Ambiguous requests and other diagnostics remain individual issues.
+
+| Status | Meaning |
+| --- | --- |
+| `open` | At least one function is waiting. There is no transferable repair. |
+| `rechecking` | A verified header change is available for independent consumer checks. |
+| `conflict` | Verified trials disagree on the resulting header. Notifications are withheld. |
+| `closed` | Every recorded member has an exact comparison or current production coverage. |
+
+An accepted header trial must still agree with its measured snapshot, the
+provider's current exact function and the file on disk. A notification
+identifies the issue, provider, unit, header and content hashes. The packet
+omits other workers' free-form requests. Later jobs with the verified header
+can see the finding. Existing packets stay frozen.
+
+For an isolated consumer still using the previous header, the coordinator
+can try that single changed header locally with the consumer body unchanged.
+The normal declaration checks below apply. A rejected replay grants no paid
+retry. A new finding on a matching compiler input can qualify a parked job
+for its one existing retry. All pilot and spending limits remain in force.
+Individual queue commands such as `auto expand` operate separately from
+this cross-queue coordination.
 
 ### Private evidence index
 

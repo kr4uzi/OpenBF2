@@ -67,14 +67,16 @@ class Advance(unittest.TestCase):
         """Exercise discovery's actual dispatch decision with one fresh continuation queue."""
         self.study.return_value = dict(status='validated', winner='2')
         self.pool.side_effect = self.discover
-        atomic_json(self.folder/'plan.json', dict(profile={}))
-        queue = SimpleNamespace(view=self.view, interrupted=False, replay=False,
+        plan = dict(profile=dict(program='sample', program_sha256='a'*64), pilot=[], remainder=[])
+        atomic_json(self.folder/'plan.json', plan)
+        queue = SimpleNamespace(view=self.view, root=self.folder, plan=plan, state={}, rows={}, interrupted=False, replay=False,
                                 dispatched=0, blockers={}, deferred={})
         self.enterContext(patch.object(advance.auto_evidence, 'ensure', return_value=None))
         self.enterContext(patch('recon.auto_templates.run', return_value=dict(status='idle')))
         self.enterContext(patch.object(auto_discover, 'refresh', return_value=(dict(order=[]), {}, None)))
         self.enterContext(patch.object(auto_discover, 'status', return_value={}))
-        self.enterContext(patch.object(advance.auto_schedule, 'Policy'))
+        self.enterContext(patch.object(advance.auto_schedule, 'Policy',
+                                       return_value=SimpleNamespace(config=self.config, profile=plan['profile'])))
         self.enterContext(patch.object(advance.auto_schedule, 'Queue', return_value=queue))
         self.enterContext(patch.object(advance.auto_schedule, 'rank_types'))
         promote = self.enterContext(patch.object(advance, 'production', side_effect=outcomes))

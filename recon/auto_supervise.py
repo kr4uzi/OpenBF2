@@ -84,6 +84,7 @@ def _report(result):
     return dict(dispatched=result.get('dispatched', 0), selected=pool.get('selected', []),
                 local_only=pool.get('local_only', False), pilot_owner=pool.get('pilot_owner'),
                 ledger=pool.get('ledger', {}).get('summary'),
+                issues=pool.get('issues', {}).get('summary'),
                 repairs=len(pool.get('repairs', [])), deferred=len(pool.get('deferred', {})),
                 blocked_owners=sum(v.startswith('unchanged blocked trial') for v in
                                    production.get('deferred', {}).values()),
