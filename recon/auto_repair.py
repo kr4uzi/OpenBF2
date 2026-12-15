@@ -1,5 +1,5 @@
 """Check bounded type proposals against affected owners in an isolated source queue."""
-from contextlib import closing
+from contextlib import ExitStack, closing
 from hashlib import sha256
 import re
 
@@ -39,8 +39,34 @@ def callees(db, item):
     return list(matches[0]['listing'].get('callee_prototypes', {}).values()) if len(matches) == 1 else []
 
 
-def proposals(config, plan, state, current, files, histories, db):
-    items = {i['symbol']: i for i in plan['pilot']+plan['remainder']}
+def _turns(config, plan, focus=None):
+    """Narrow proposal generation only. All receipts remain in the comparison plan."""
+    owners = getattr(config, 'issue_owners', None) or {}
+    priority = getattr(config, 'issue_priority', None) or {}
+    if focus is not None or not (owners or priority):
+        yield None, plan if focus is None else focus
+        return
+    groups = {}
+    for phase in ('pilot', 'remainder'):
+        for item in plan[phase]:
+            sid = item['symbol']
+            if owners.get(sid, sid) != sid:
+                continue
+            # Give assigned owners individual turns before structural proposals
+            # deduplicate by class. Keep unrelated work in its original order.
+            key = (priority.get(sid, 0), owners.get(sid))
+            groups.setdefault(key, dict(pilot=[], remainder=[]))[phase].append(item)
+    for key in sorted(groups, key=lambda k: -k[0]):
+        yield key[1], plan | groups[key]
+
+
+def proposals(config, plan, state, current, files, histories, db, *, focus=None):
+    for _, turn in _turns(config, plan, focus):
+        items = {i['symbol']: i for i in turn['pilot']+turn['remainder']}
+        yield from _requests(config, plan, state, current, files, histories, db, items)
+
+
+def _requests(config, plan, state, current, files, histories, db, items):
     seen = set()
     for finished in histories:
         for sid, result in sorted(finished.items(), key=lambda pair: not pair[1].get('header_request')):
@@ -208,6 +234,8 @@ def check(config, plan, image, state, current, key, item, proposal, body, *, typ
     for name, value in updates.items():
         atomic_bytes(root/'type-stage'/value, edits[name])
     trial.update(status='accepted', snapshot=stamp)
+    if 'snapshot' in state:
+        trial['before_snapshot'] = state['snapshot']
     if counts:
         state.setdefault('unit_counts', {}).update(counts)
     state['pending_type'] = dict(key=key, updates=updates, snapshot=stamp, trial=trial)
@@ -218,23 +246,62 @@ def check(config, plan, image, state, current, key, item, proposal, body, *, typ
     return trial
 
 
-def structural(config, plan, image, state, current, files):
+def structural(config, plan, image, state, current, files, *, focus=None):
     """Build type proposals from the current receipts, never from a saved hint."""
     from . import auto_type_plan
-    for item, proposal in auto_type_plan.proposals(config, plan, image, current, files):
-        consumers = affected(plan, current, item, proposal['changes'])
-        dependencies = {i['unit']: current[i['symbol']]['dependencies'] for i in consumers}
-        key = digest([item['symbol'], proposal, dependencies])
-        if key not in state.get('type_trials', {}):
-            body = proposal.get('body', '').encode() or None
-            if body:
-                comparison.body_bytes(body)
-            yield key, item, proposal, body
+    for _, turn in _turns(config, plan, focus):
+        for item, proposal in auto_type_plan.proposals(config, turn, image, current, files):
+            if turn is not plan and item not in turn['pilot'] and item not in turn['remainder']:
+                continue
+            consumers = affected(plan, current, item, proposal['changes'])
+            dependencies = {i['unit']: current[i['symbol']]['dependencies'] for i in consumers}
+            key = digest([item['symbol'], proposal, dependencies])
+            if key not in state.get('type_trials', {}):
+                body = proposal.get('body', '').encode() or None
+                if body:
+                    comparison.body_bytes(body)
+                yield key, item, proposal, body
+
+
+def _candidate(config, plan, image, state, current, files, *, returns=False, histories=(), db=None, tried=()):
+    """Exhaust the enabled proposal sources in priority order before moving on."""
+    from . import auto_returns
+    skipped = getattr(config, 'issue_skipped', None)
+    with ExitStack() as resources:
+        opened = db is not None
+        for owner, turn in _turns(config, plan):
+            if owner and auto.paused(config):
+                return
+            if returns and auto_returns.BASE in files:
+                for item in turn['remainder']:
+                    sid = item['symbol']
+                    proposal = auto_returns.propose(plan, image, files, current[sid], item)
+                    if proposal:
+                        key = digest([sid, proposal, state['files']])
+                        if key not in state.get('type_trials', {}):
+                            return key, item, proposal, None
+            if histories:
+                if not opened:
+                    opened = True
+                    db = disasm.open_index(config, auto_plan.PROGRAM, expected_sha=plan['profile']['program_sha256'])
+                    if db is not None:
+                        resources.callback(db.close)
+                if db is not None:
+                    candidate = next(proposals(config, plan, state, current, files, histories, db, focus=turn), None)
+                    if candidate:
+                        return candidate
+            candidate = next(structural(config, plan, image, state, current, files, focus=turn), None)
+            if candidate:
+                return candidate
+            if (owner and skipped is not None and owner not in tried and db is not None
+                    and current[owner]['state'] == 'different'
+                    and any(h.get(owner, {}).get('status') == 'parked' for h in histories)
+                    and not auto.paused(config)):
+                skipped.add(owner)
 
 
 def prerequisite(config, plan, image, state, current, *, requests=False):
     """At most one original-backed declaration trial at a clean batch boundary."""
-    from . import auto_returns
     if (len(plan['units']) != 1 or {'active', 'pending', 'paused', 'pending_type'} & state.keys()
             or state.get('batch') and state['batch']['phase'] not in state.get('checked', [])
             or image is None or auto.paused(config)):
@@ -242,25 +309,8 @@ def prerequisite(config, plan, image, state, current, *, requests=False):
     root = auto_plan.folder(config)
     files = {p: (root/'current'/p).read_bytes().decode() for p in state['files']}
 
-    def choices():
-        if auto_returns.BASE in files:
-            for item in plan['remainder']:
-                sid = item['symbol']
-                proposal = auto_returns.propose(plan, image, files, current[sid], item)
-                if proposal:
-                    key = digest([sid, proposal, state['files']])
-                    if key not in state.get('type_trials', {}):
-                        yield key, item, proposal, None
-        if requests:
-            # A parked queue may no longer have any dispatchable functions.
-            # Replay its saved request against the current compiler inputs.
-            db = disasm.open_index(config, auto_plan.PROGRAM, expected_sha=plan['profile']['program_sha256'])
-            if db is not None:
-                with closing(db):
-                    yield from proposals(config, plan, state, current, files, (state['finished'],), db)
-        yield from structural(config, plan, image, state, current, files)
-
-    candidate = next(choices(), None)
+    candidate = _candidate(config, plan, image, state, current, files, returns=True,
+                           histories=(state['finished'],) if requests else ())
     if not candidate:
         return
     key, item, proposal, body = candidate
@@ -286,10 +336,9 @@ def repair(config, plan, image, state, current, limit, *, previous=None):
             if auto.paused(config):
                 break
             files = {name: (root/'current'/name).read_bytes().decode() for name in state['files']}
-            candidate = next(proposals(config, plan, state, current, files,
-                                       (state['finished'], previous or {}), db), None)
-            if not candidate:
-                candidate = next(structural(config, plan, image, state, current, files), None)
+            candidate = _candidate(config, plan, image, state, current, files,
+                                   histories=(state['finished'], previous or {}), db=db,
+                                   tried={trial['symbol'] for trial in results})
             if not candidate:
                 break
             key, item, proposal, body = candidate
