@@ -118,7 +118,9 @@ class Owner:
         plain = re.sub(r'\{\n\n', '{\n', plain)
         plain = re.sub(r'\n\n(?=[ \t]*\})', '\n', plain)
         comparison.style(plain, header=True)
-        marked, slots, rejected = auto_slots.map_slots(plain, {s: i['prototype'] for s, i in self.items.items()})
+        marked, slots, rejected = auto_slots.map_slots(
+            plain, {s: i['prototype'] for s, i in self.items.items()},
+            destructor=self.plan.get('destructor_family', {}).get('D1'))
         require(not rejected and slots == original and all(
             auto_slots.declarations(marked, slot, '') == auto_slots.declarations(data.decode(), slot, '')
             for slot in slots.values()), 'changed body mapping')

@@ -167,6 +167,13 @@ _PRIOR = ('0ff3e72eb2df8310ea916734c49a6ed2281836a9b3475d939ec8d59c290a29a1',
           'a6c4c64d6597098313c1b1afebacd5c4e1b5811f8b6ab097598ffad671ff435a')
 
 
+def ordinary_rules(policy):
+    """The explicit destructor slot leaves ordinary rejection keys unchanged."""
+    if policy[0] == '417b7fa423dc62c13a0a0d11ef775ecc660dc52dd5e4055e06e54dac6b0ac6a5':
+        return ['88c3c7c7c9cf6fc7a28eab039d1d0e8dd7b03442669791a7535933f4240595e7', *policy[1:]]
+    return policy
+
+
 def previous(policy, storage):
     if digest([policy[0], policy[2], policy[-1], storage]) == _RULES:
         return [_PRIOR[0], policy[1], _PRIOR[1], *policy[3:-1]], _PRIOR[2]

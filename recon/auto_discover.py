@@ -89,7 +89,7 @@ def dependencies(name, graph):
 
 def discover(config):
     """Read pinned inputs once per invocation. No builds or worker requests."""
-    from . import auto_storage
+    from . import auto_destructors, auto_storage
     parent = auto_plan.folder(auto_extend.extended(config))
     if not (parent/'baseline.json').exists():
         raise ReconError('prepare the measured continuation with auto recheck first')
@@ -127,24 +127,40 @@ def discover(config):
             local = auto_storage.provider(files, path, selected, image)
             text = adapt(local.get(path, files[path]).decode('utf-8-sig'))
             marked, slots, rejected = auto_slots.map_slots(text, selected)
+            family = None
+            source_graph, source_files, drafts_cache = graph, files, cache
+            if not slots:
+                family = auto_destructors.identify(image, key, pool_, selected)
+            if family:
+                sid = family['D1']
+                marked, slots, errors = auto_slots.map_slots(text, {sid: selected[sid]}, destructor=sid)
+                if errors:
+                    raise ValueError(errors[sid])
+                rejected = {s: 'shares destructor body with '+sid for s in selected if s != sid}
+                projection = auto_destructors.declarations(path, files, pinned)
+                if projection:
+                    # Keep this consumer's reduced aggregate out of every
+                    # other owner's header cache and dependency graph.
+                    source_files, drafts_cache = files | projection, {}
+                    source_graph = type_inventory.graph(source_files)
             if not slots:
                 raise ValueError(next(iter(rejected.values()), 'no mapped body'))
-            inputs = dependencies(path, graph)
+            inputs = dependencies(path, source_graph)
             values = {'src/'+path: marked.encode()}
             for name in inputs:
                 if name == path:
                     continue
-                if name not in pinned and name not in cache:
-                    cache[name] = header_drafts.discovery(name, files[name], graph,
-                                                          linux_ia32=profile['program'] == 'bf2-linux-ia32',
-                                                          dedicated='-DDEDICATED=1' in profile['spec']['options'])
+                if name not in pinned and name not in drafts_cache:
+                    drafts_cache[name] = header_drafts.discovery(
+                        name, source_files[name], source_graph, linux_ia32=profile['program'] == 'bf2-linux-ia32',
+                        dedicated='-DDEDICATED=1' in profile['spec']['options'])
                 data = local.get(name, pinned.get(name))
                 if data is None:
-                    data, _, issues = cache[name]
+                    data, _, issues = drafts_cache[name]
                     if issues:
                         raise ValueError(name+' '+issues[0])
                 values['src/'+name] = data
-            header_drafts.check_discovery(values, cache)
+            header_drafts.check_discovery(values, drafts_cache)
             items = [pool_[s] for s in slots]
             proposed = spans+[(i['address'], i['size']) for i in items]
             if calibration.unique_bytes(proposed) != sum(n for _, n in proposed):
@@ -163,6 +179,8 @@ def discover(config):
         draft = dict(version=3, parent=inventory['parent'], revision=revision, profile=profile,
                      description=desc, units={key: code}, files=hashes, pilot=[], remainder=items,
                      excluded=rejected, seeds={}, hints={}, reference=graph['sha256'][path])
+        if family:
+            draft['destructor_family'] = family
         if retry := owner_view(config, key).iterator_retry:
             if retry[0]['iterator_retry']['plan'] != digest(draft):
                 raise ReconError('changed discovery inputs for compiler retry '+key)

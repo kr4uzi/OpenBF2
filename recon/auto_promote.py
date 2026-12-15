@@ -268,7 +268,7 @@ def _rules():
     policy = [file_hash(m.__file__) for m in (owners, auto_headers, auto_completion, auto_coverage,
                                               comparison, auto_startup)]
     storage = file_hash(auto_storage.__file__)
-    return policy, storage, auto_owner_issues.previous(policy, storage)
+    return policy, storage, auto_owner_issues.previous(auto_owner_issues.ordinary_rules(policy), storage)
 
 
 def _pool(config, candidates, scope, live, desc, limit, requested):
@@ -310,10 +310,11 @@ def _pool(config, candidates, scope, live, desc, limit, requested):
         checkpoint = candidate.checkpoint
         if isinstance(checkpoint, dict) and 'results' in checkpoint:
             checkpoint = {k: v for k, v in checkpoint.items() if k != 'snapshot'}
-        stamp = digest([key, checkpoint, pins, policy, limit])
+        rules = policy if candidate.plan.get('destructor_family') else auto_owner_issues.ordinary_rules(policy)
+        stamp = digest([key, checkpoint, pins, rules, limit])
         path = headers._path(config.root, 'state/owners/blocked/'+stamp+'.json')
         cached = path
-        if prior and not path.exists():
+        if prior and not candidate.plan.get('destructor_family') and not path.exists():
             rules, old = prior
             old_stamp = digest([key, checkpoint, dict(pins, storage=old), rules, limit])
             cached = headers._path(config.root, 'state/owners/blocked/'+old_stamp+'.json')

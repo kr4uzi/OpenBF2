@@ -181,6 +181,16 @@ adding lines. The source hashes, slots and two ordered populations live in
 ordered by original address within each file. It does not use scores.
 Within a population, shorter outstanding functions run first.
 
+Discovery can also admit a file whose only indexed bodies are the three
+strong destructor variants of one class. It checks each linked name,
+address, extent and prototype against the same file. The complete-object
+entry (D1) identifies one source body. The deleting and base-object entries
+(D0 and D2) remain part of the full unit comparison. These families receive
+no independent worker jobs. An isolated projection of the template leaf
+used by DynamicBundle keeps unrelated declarations out of its header set.
+All emitted definitions, data and initialization still need independent
+verification before publication.
+
 The frozen source contains 125 mapped bodies. Of the first 100, 50 match,
 22 differ and 28 lack complete verification. The initial working-tree check
 restores a missing constructor and script method to their original location

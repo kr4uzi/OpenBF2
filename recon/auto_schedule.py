@@ -231,6 +231,9 @@ class Queue:
         owners = {}
         for item in pending:
             key, sid = item['unit'], item['symbol']
+            if plan.get('destructor_family'):
+                self.deferred[sid] = 'compiler variants require full source comparison'
+                continue
             fresh = sid not in active and sid not in self.replay
             if fresh and self.policy.owners is not None and key not in self.policy.owners:
                 self.deferred[sid] = 'outside selected owners'

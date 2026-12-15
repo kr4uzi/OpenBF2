@@ -63,6 +63,13 @@ class Schedule(unittest.TestCase):
         atomic_json(root/'run.json', saved)
         return schedule.Queue(view, plan, saved, self.policy)
 
+    def test_compiler_generated_variants_cannot_be_dispatched(self):
+        queue = self.queue([('3:1', {}, [('3:11', 38)])], pool=True)
+        queue.plan['destructor_family'] = dict(D0='3:10', D1='3:11', D2='3:12')
+        queue.refresh()
+        self.assertFalse(queue.ready)
+        self.assertIn('full source comparison', queue.deferred['3:11'])
+
     def test_distinct_queues_overlap_and_checkpoints_remain_independent(self):
         self.config.parallel_jobs = 3
         a = self.queue([('3:1', {}, [('3:11', 1), ('3:12', 2)])])
