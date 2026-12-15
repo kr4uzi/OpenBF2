@@ -3,8 +3,14 @@ from collections import defaultdict
 from hashlib import sha256
 import re
 
-from . import auto_slots, build
+from . import auto, auto_published, auto_slots, build
 from .config import ReconError
+
+
+def _declaration(data, slot, key, sid):
+    lines = auto_slots.declarations(data.decode(), slot, '').splitlines()
+    if len(lines) == 2 and re.fullmatch(r'[\w:<>, &*~()[\]]{1,320};', lines[1], re.ASCII):
+        return dict(unit=key, declaration=lines[1], symbol=sid)
 
 
 def _provider(queue, item):
@@ -27,18 +33,50 @@ def _provider(queue, item):
         data = source.read_bytes()
         if sha256(data).hexdigest() != row['source_sha256']:
             return
-        declaration = auto_slots.declarations(data.decode(), slot, '').splitlines()
-        if len(declaration) != 2 or not re.fullmatch(r'[\w:<>, &*~()[\]]{1,320};', declaration[1], re.ASCII):
-            return
-        return dict(unit=key, declaration=declaration[1], symbol=sid)
+        return _declaration(data, slot, key, sid)
     except (KeyError, OSError, ValueError, TypeError, ReconError):
         return
+
+
+def _production(policy, wanted):
+    """Use only covered callees whose current source and mapping still agree."""
+    candidates = wanted & policy.covered.keys()
+    if not candidates or not hasattr(policy, 'sources'):
+        return {}
+    try:
+        path = build.description_path(policy.config, policy.profile['program'])
+        records = build.validate_description(auto.read(path))['units']
+        if auto_published.covered(policy.config, policy.profile) != policy.covered:
+            return {}
+    except (OSError, ValueError, KeyError, TypeError, ReconError):
+        return {}
+    result = {}
+    for sid in candidates:
+        try:
+            key = policy.covered[sid]
+            record = records[key]
+            source = record['source']
+            slot = record['bodies'][sid]
+            data = policy.sources[source]
+            if (record != policy.partial.get(key, policy.mapped.get(key)) or record['kind'] != 'source'
+                    or sid in record.get('partial', {})
+                    or not source.startswith('src/') or len(data) > 1024*1024
+                    or sha256(data).hexdigest() != policy.live[source]
+                    or build.tree_path(policy.config.root, source).read_bytes() != data):
+                continue
+            if declaration := _declaration(data, slot, key, sid):
+                result[sid] = declaration
+        except (OSError, ValueError, KeyError, TypeError, ReconError):
+            continue
+    return result
 
 
 def bind(policy, queues):
     """One pass shares immutable hints only for checked graph neighbours."""
     direct = getattr(policy, 'direct', {})
-    if not direct or policy.scope is None or any(q.interrupted or q.replay for q in queues):
+    if not direct and not any(getattr(q.view, 'exact_callees', {}) for q in queues):
+        return
+    if policy.scope is None or any(q.interrupted or q.replay for q in queues):
         return
     wanted = {s for neighbours in direct.values() for s in neighbours}
     providers = {}
@@ -47,6 +85,9 @@ def bind(policy, queues):
             sid = item['symbol']
             if sid in wanted and (provider := _provider(q, item)):
                 providers[sid] = provider
+    # The isolated source can lag a production repair. Publishing a callee
+    # already present in the packet supplies no additional retry evidence.
+    providers.update(_production(policy, wanted-providers.keys()))
     for q in queues:
         notes = {sid: [providers[s] for s in sorted(direct[sid] & providers.keys())[:4]]
                  for sid in q.rows if sid in direct and q.rows[sid]['state'] == 'different'}

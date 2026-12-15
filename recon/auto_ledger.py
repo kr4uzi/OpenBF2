@@ -53,7 +53,7 @@ def snapshot(config, policy, queues, drafts, order, index):
             if offer:
                 row['ranking'] = {k: offer[k] for k in (
                     'remaining', 'unit_gaps', 'unverified', 'unresolved', 'headers', 'calls', 'parked_siblings',
-                    'correspondence', 'type_consumers', 'issue_impact', 'refill', 'retry') if k in offer}
+                    'correspondence', 'type_consumers', 'issue_impact', 'refill', 'retry', 'independent') if k in offer}
             if queue is None:
                 row['state'] = 'unmeasured' if key in admissions else 'build blocked'
             else:
@@ -63,7 +63,7 @@ def snapshot(config, policy, queues, drafts, order, index):
                            covered=policy.covered.get(sid) == key)
             rows.append(row)
         unit = dict(source=plan['units'][key], mapped=key in policy.mapped, needed_by=policy.providers.get(key, []),
-                    functions=rows, measured=bool(queue))
+                    partial=key in getattr(policy, 'partial', {}), functions=rows, measured=bool(queue))
         if queue and rows:
             unit.update(auto_schedule.completion([queue.rows[i['symbol']] for i in members],
                                                  hint=queue.state.get('unit_counts', {}).get(key)))

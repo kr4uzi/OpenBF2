@@ -195,5 +195,5 @@ def collect(policy, queues):
             if items:
                 rows = {symbol: q.rows[symbol] for symbol in items}
                 candidates[key] = auto_owners.Owner(q.view, q.state, q.plan, key, items, rows)
-    return auto_promote._pool(policy.config, candidates, policy.scope, policy.live, dict(units=policy.mapped),
+    return auto_promote._pool(policy.config, candidates, policy.scope, policy.live, dict(units=policy.mapped | getattr(policy, 'partial', {})),
                               auto_advance.COMPLETION_TRIALS, policy.providers)[2]
