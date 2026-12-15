@@ -85,7 +85,8 @@ def _report(result):
                 local_only=pool.get('local_only', False), pilot_owner=pool.get('pilot_owner'),
                 ledger=pool.get('ledger', {}).get('summary'),
                 issues=pool.get('issues', {}).get('summary'),
-                repairs=len(pool.get('repairs', [])), deferred=len(pool.get('deferred', {})),
+                repairs=len(pool.get('repairs', [])) + len(result.get('repair', {}).get('trials', [])),
+                deferred=len(pool.get('deferred', {})),
                 blocked_owners=sum(v.startswith('unchanged blocked trial') for v in
                                    production.get('deferred', {}).values()),
                 owner_trials={k: len(v.get('trials', [])) for k, v in owners.items()},
@@ -209,6 +210,25 @@ def _supervise(view, units, limit, passes, retries, publish, windows, resume):
         return publish and state.get('pilot', {}).get('status') == 'waiting'
 
     claims_lock = threading.Lock()
+    # Older checkpoints have no durable compilation totals. Keep their pass
+    # and worker counts, and identify the first pass with local accounting.
+    activity = state.setdefault('activity', dict(first_pass=state['passes']+1, built=0, cached=0,
+                                                 failed=0, owner_trials=0, repairs=0, local_only_passes=0))
+
+    def phase(name):
+        with claims_lock:
+            activity['phase'] = name
+            _save(path, state)
+
+    def completed(unit, status):
+        # Parallel compilers and worker reservations share one checkpoint.
+        with claims_lock:
+            activity[status] += 1
+            activity['last_build'] = dict(unit=unit, status=status)
+            _save(path, state)
+
+    view.automatic_phase = phase
+    view.automatic_build = completed
 
     def remaining():
         # A restarted pass can contain already completed peers as well as
@@ -233,11 +253,13 @@ def _supervise(view, units, limit, passes, retries, publish, windows, resume):
                     state['pilot']['used'] += 1
                 state['claims'][key] = symbol
                 state['dispatched'] += 1
+                activity['phase'] = 'workers'
                 _save(path, state)
             return True
 
     def stop(status, reason):
         state['status'] = status
+        activity['phase'] = status
         state['stopped' if status in ('paused', 'blocked') else 'reason'] = reason
         _save(path, state)
         return summary(state)
@@ -262,7 +284,7 @@ def _supervise(view, units, limit, passes, retries, publish, windows, resume):
         view.publication_pilot = pending()
         if view.publication_pilot:
             view.pilot_remaining = min(limit-state['dispatched'], auto_pilot.BUDGET-state['pilot']['used'])
-        _save(path, state)
+        phase('preflight')
         log('Automatic pass', state['passes']+1, 'jobs reserved', state['dispatched'], flush=True)
 
         def advance():
@@ -312,6 +334,9 @@ def _supervise(view, units, limit, passes, retries, publish, windows, resume):
         if windows and not auto_advance._paused(view) and not auto_advance._resume(view):
             _windows(view, state)
         state['passes'] += 1
+        activity['owner_trials'] += sum(row['owner_trials'].values())
+        activity['repairs'] += row['repairs']
+        activity['local_only_passes'] += int(row['local_only'])
         changed = state.pop('before') != frontier(view)
         state.pop('attempt')
         state.pop('allowance')

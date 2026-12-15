@@ -68,12 +68,19 @@ previews production comparisons. With Git publication configured, supervised
 worker jobs require `--apply`. Dispatch requires a validated compiler study.
 
 An applying run with a positive job limit starts with a publication pilot.
-The coordinator tries local repairs and whole files first. Until a verified
-source change reaches its destination, at most three fresh function jobs
-can start, one per pass. The chosen file must fit the unused job allowance
-by its outstanding body count or supply a dependency requested by another
-file. A small body count cannot guarantee that data and linkage checks pass.
-The per-job attempt and spending limits still apply.
+The coordinator tries local repairs and whole files first. After a batch of
+deterministic rejections has been saved, a worker may start in the same pass
+if the production inputs are unchanged and no integration is pending. Changes
+to production, failed delivery and infrastructure errors stop fresh dispatch.
+
+Until a verified source change reaches its destination, at most 25 fresh
+function jobs can start, one per pass. Earlier pilot reservations count
+toward this limit. A function in an existing production file takes priority.
+For new files, every unfinished body must be ready and the entire set must
+fit the remaining allowance. Fewer measured unit gaps take priority.
+A file that can supply a requested dependency can also qualify. The
+independent checks for data, linkage and other unit properties still apply,
+as do the per-job attempt and spending limits.
 
 With Git publication enabled the pilot needs a successful push including a
 verified change under `src/`. For local installations it requires a production
@@ -109,6 +116,13 @@ An empty denominator gives `null`. Pending requests, unknown charges or
 missing manifests leave the full cost unavailable. Fields beginning with
 `known_` sum just the recorded charges. Repeated source and truncated output
 are breakdowns of that spend. Command runs contribute time only.
+
+The `activity` section reports the current phase, last source build and
+running counts of built, cached and failed source objects, including builds
+on the configured compilation host. These counters include repeated checks.
+File trials, repairs and local-only passes update at pass completion.
+`first_pass` marks where local accounting began when resuming an older run.
+The report also includes the pilot reservation count and stop reason.
 
 To overlap independent work, set the following keys in the existing
 `[run]` table of the ignored local configuration.
@@ -352,7 +366,8 @@ hashes estimate how much header work each file needs.
 `state/auto-evidence/ledger.json`. It covers the continuation and discovery
 drafts, including build failures and files awaiting measurement. It records
 the queue state, blockers, dependencies, measured gaps and selection order.
-`pilot_candidate` shows the best current file for a fresh three-job pilot.
+`pilot_candidate` shows the best current file for the unused allowance
+in `pilot_remaining`. A null candidate means no measured file qualifies.
 The supervisor recalculates the choice after admissions and local work,
 using the actual remaining allowance. Saved work takes precedence.
 
@@ -466,6 +481,15 @@ The recognized cases are a zero-argument inline helper with a matching
 relocation and a zero-argument override with an unambiguous named base.
 Ambiguous requests and other diagnostics remain individual issues.
 
+The separate `owner_issues` list covers missing startup and data definitions
+in whole-file comparisons. The coordinator checks the retained comparison
+against the current queue, dependency hashes and original file record. Each
+member needs a unique local object of the expected section and size.
+Initialized data must also agree in content. Repeated names of generated
+functions alone cannot group files. Counts refer to remaining discrepancies
+in the best retained comparison. Supported groups prioritize independent
+local trials for affected files. Each file still needs its own full replay.
+
 | Status | Meaning |
 | --- | --- |
 | `open` | At least one function is waiting. There is no transferable repair. |
@@ -515,6 +539,10 @@ in the candidate body. Workers must verify all hints against the target.
 
 ### Declaration changes
 
+A failed draft with an unambiguous map iterator in a const method can
+receive a separate C++98 comparison using the declared iterator type.
+The original failed inputs and diagnostic remain pinned to that retry.
+
 A retained request can suggest a nested container element when original
 callee prototypes establish its qualified name. A failed comparison can
 suggest vector arithmetic when the diagnostics, operands and field types
@@ -526,9 +554,10 @@ verified facts. Successful writes share a recoverable intent. Rejected
 proposals retain their evidence and do not change the working tree.
 
 For a single event owner, the engine can trial an empty `executeClient`
-override whose original and base implementation both return a constant one.
-It checks the declarations of the base and both visible overrides, changes
-the return to `bool` and tries `return true;` before worker dispatch.
+override when the original base returns one and the override returns a
+constant zero or one. It checks the base and derived declarations, including
+one intermediate override when its original also returns one. The compiler
+then tests the corresponding boolean return before worker dispatch.
 The same check runs on `auto recheck --unit`. For UpdateTriggerEvent the
 ten-byte implementation matched and the existing match survived both
 measurements. The source-level choice of `bool` remains an inference.

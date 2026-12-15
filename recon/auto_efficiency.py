@@ -151,7 +151,10 @@ def _report(config, state):
     totals = _metrics(jobs, incomplete=bool(unresolved))
     units = len(set(state.get('published', [])))
     cost, known = totals['cost_usd'], totals['known_cost_usd']
-    return dict(status=state.get('status', 'absent'), claims=len(claims), unresolved_claims=unresolved,
+    return dict(status=state.get('status', 'absent'), passes=state.get('passes', 0),
+                activity=state.get('activity'), pilot=state.get('pilot'),
+                stopped=state.get('stopped') or state.get('reason'),
+                claims=len(claims), unresolved_claims=unresolved,
                 retry_claims=retries, finished_claims=finished, parked_claims=parked, exact_functions=len(exact),
                 accepted_units=units, unfinished_claims=len(seen)-finished,
                 cost_per_exact_function_usd=cost/len(exact) if exact and cost is not None else None,

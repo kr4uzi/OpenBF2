@@ -50,6 +50,35 @@ class Supervisor(unittest.TestCase):
         self.assertEqual(report['published'], ['3:2'])
         self.assertEqual(self.dashboard.call_count, 2)
 
+    def test_compiler_activity_visible_before_dispatch_and_survives_resume(self):
+        from recon import auto_efficiency
+
+        def local(view, *args, **kwargs):
+            view.automatic_phase('local comparisons')
+            with ThreadPoolExecutor(3) as pool:
+                list(pool.map(lambda i: view.automatic_build(str(i), 'built'), range(6)))
+            view.automatic_build('3:1', 'cached')
+            view.automatic_build('3:2', 'failed')
+            report = auto_efficiency.report(self.config)
+            self.assertEqual(report['claims'], 0)
+            self.assertEqual(report['activity']['phase'], 'local comparisons')
+            self.assertEqual(report['activity']['built'], 6)
+            raise CommandInterrupted()
+
+        self.step.side_effect = local
+        with self.assertRaises(CommandInterrupted):
+            supervisor.run(self.config)
+        self.step.side_effect = None
+        self.step.return_value = measured(production=dict(status='current', owners={'3:1': dict(trials=[{}, {}])}),
+                                          pool=dict(repairs=[{}], local_only=True), repair=dict(trials=[{}]))
+        result = supervisor.run(self.config, resume=True)
+        report = auto_efficiency.report(self.config)
+        self.assertEqual(report['activity'], result['activity'])
+        self.assertEqual(report['passes'], 1)
+        self.assertEqual(report['activity'], dict(first_pass=1, built=6, cached=1, failed=1, owner_trials=2,
+                                                 repairs=2, phase='idle', local_only_passes=1,
+                                                 last_build=dict(unit='3:2', status='failed')))
+
     def test_git_failure_stops_then_resume_retains_delivery_in_status(self):
         self.dashboard.side_effect = [
             dict(status='blocked', publication=dict(status='blocked', reason='remote diverged')),

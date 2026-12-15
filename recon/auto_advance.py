@@ -15,6 +15,22 @@ def _paused(config):
     return auto.paused(auto_extend.extended(config)) or (auto_discover.pool(config)/'pause').exists()
 
 
+def _phase(config, name):
+    if observe := getattr(config, 'automatic_phase', None):
+        observe(name)
+
+
+def _allow_workers(outcome):
+    """Only a clean no-op or fully recorded local rejections can precede dispatch."""
+    if outcome.get('accepted') or any(q.get('published') or q.get('blocked')
+                                      for q in outcome.get('queues', {}).values()):
+        return False
+    return (outcome['status'] == 'current' or
+            outcome['status'] == 'blocked' and outcome.get('local_rejections') is True
+            and bool(outcome.get('owners'))
+            and all(row.get('status') == 'blocked' for row in outcome['owners'].values()))
+
+
 def _resume(config):
     """A pending production intent must retain its original queue checkpoint."""
     receipt = config.root/auto_bootstrap.RECEIPT
@@ -123,10 +139,12 @@ def run(config, units, limit=0, *, publish=False, require_validated=False):
     resume = _resume(config)
     if resume and not publish:
         return dict(result, stopped='resume pending production integration with --apply')
+    _phase(config, 'compiler validation')
     study = result['study'] = ownership_profile.run(config, 4)
     if require_validated and study['status'] != 'validated':
         return dict(result, status='blocked')
     if not resume:
+        _phase(config, 'queue checks')
         view = auto_extend.extended(config)
         path = auto_plan.folder(view)/'run.json'
         state = auto.read(path) if path.exists() else {}
@@ -154,13 +172,17 @@ def run(config, units, limit=0, *, publish=False, require_validated=False):
             result['evidence'] = evidence
         if remaining and publish and validated and not interrupted:
             def before_workers():
+                from . import auto_dashboard
                 if _paused(config):
                     return True
+                _phase(config, 'local comparisons')
+                inputs = auto_dashboard._inputs(config.root)
                 outcome = result['production'] = production(config, study, True, units=units)
-                # Close this pass after any attempted installation or failure.
-                # Even a successful change makes the worker priorities stale.
-                return (outcome['status'] != 'current' or
-                        any(q.get('published') for q in outcome.get('queues', {}).values()))
+                if (not _allow_workers(outcome) or _paused(config) or _resume(config)
+                        or inputs != auto_dashboard._inputs(config.root)):
+                    return True
+                _phase(config, 'worker selection')
+                return False
 
             options['before_workers'] = before_workers
         pool = result['pool'] = auto_discover.run(config, units, remaining, **options)
@@ -177,7 +199,11 @@ def run(config, units, limit=0, *, publish=False, require_validated=False):
             return dict(result, stopped=pool['stopped'])
     if _paused(config):
         return dict(result, stopped='pause file')
-    if 'production' not in result or result['dispatched']:
+    # A rejected batch used this pass's local file allowance. Changed queue
+    # checkpoints will be eligible for comparison on the next pass.
+    if ('production' not in result or result['dispatched']
+            and not result['production'].get('local_rejections')):
+        _phase(config, 'production checks')
         result['production'] = production(config, study, publish, resume, units=units)
     outcome = result['production']
     if publish and outcome['status'] in ('blocked', 'partial'):

@@ -232,6 +232,18 @@ class BuildLedgerTests(unittest.TestCase):
     def measure(self, manifest):
         return judge.measure(self.p, manifest['units'])
 
+    def test_build_observer_counts_source_outcomes_once(self):
+        seen = []
+        self.config.automatic_build = lambda key, status: seen.append((key, status))
+        for i in range(3):
+            if i == 2:
+                self.fail.add('u0.cpp')
+            rows = self.build()['units']
+            self.assertEqual(seen, [(row['unit'], row['status']) for row in rows
+                                    if row['status'] in ('cached', 'built', 'failed')])
+            self.assertIn(('built', 'cached', 'failed')[i], [status for _, status in seen])
+            seen.clear()
+
     def test_parallel_units_share_one_identity_and_keep_manifest_order(self):
         config = SimpleNamespace(root=self.root, original=self.config.original, kit_config=self.config)
         self.config.compile_workers = 4
