@@ -327,20 +327,17 @@ def _proposals(owner, files, report, image):
     yield from auto_completion.proposals(owner.path, files, report, image=image)
 
 
-def attempt(config, image, owner, live, desc, profile, scope, limit, result, *, retain=False):
-    changes, mapping, reused = owner.proposal(live, desc, profile, scope)
-    result.update(reused=reused, headers=sorted(changes.keys()-{owner.path}), trials=[])
+def _rank(detail):
+    # Removing an extra compiler-emitted definition need not add an exact check.
+    counts = detail['counts']
+    gaps = sum(counts.get(k, 0) for k in ('different', 'missing', 'extra', 'unverified'))
+    return detail['exact'], counts['exact'], -gaps
+
+
+def _alternatives(owner, image, live, changes, expected, report, parent, limit):
     files = live | changes
-    expected = changes.keys() | set(reused)
-    detail, report, passed = trial(config, image, owner, files, mapping, profile, expected)
-    result['trials'].append(dict(kind='source', **detail))
-    if passed:
-        return changes, mapping
-    best = detail
-    retained = None
-    for proposal in islice(_proposals(owner, files, report, image), limit):
-        require(not auto.paused(owner.view), 'pause file')
-        edits = proposal['changes']
+    for proposal in islice(_proposals(owner, files, report, image), limit+1):
+        edits = proposal['changes'].copy()
         additional = set(proposal.get('reused', [])) - expected
         require(additional <= live.keys() and additional <= {auto_completion._INPUT},
                 'unverified extra dependency')
@@ -352,20 +349,51 @@ def attempt(config, image, owner, live, desc, profile, scope, limit, result, *, 
             else:
                 comparison.style(data.decode(), header=True)
         note = dict(kind=proposal['kind'], reason=proposal['reason'])
-        try:
-            detail, _, passed = trial(config, image, owner, files | edits, mapping, profile, expected | additional)
-        except comparison.CompileError as error:
-            result['trials'].append(dict(note, state='failed', error=str(error)))
+        if parent:
+            note['parent'] = parent
+        yield changes | edits, expected | additional, note
+
+
+def attempt(config, image, owner, live, desc, profile, scope, limit, result, *, retain=False):
+    """Rebuild from the checkpoint on every replay. Saved trials are never trusted inputs."""
+    changes, mapping, reused = owner.proposal(live, desc, profile, scope)
+    result.update(reused=reused, headers=sorted(changes.keys()-{owner.path}), trials=[])
+    expected = changes.keys() | set(reused)
+    best, report, passed = trial(config, image, owner, live | changes, mapping, profile, expected)
+    trials = result['trials']
+    trials.append(dict(kind='source', **best))
+    if passed:
+        return changes, mapping
+    pending = [_alternatives(owner, image, live, changes, expected, report, 0, limit)]
+    seen = {digest(hashes(changes))}
+    retained = None
+    # An improvement gets first use of the remaining build budget. Fall back to
+    # its parent's next proposal if the new report has no more supported edits.
+    while pending and len(trials) <= limit:
+        require(not auto.paused(owner.view), 'pause file')
+        candidate = next(pending[-1], None)
+        if candidate is None:
+            pending.pop()
             continue
-        result['trials'].append(dict(note, **detail))
+        edits, dependencies, note = candidate
+        stamp = digest(hashes(edits))
+        if stamp in seen:
+            continue
+        seen.add(stamp)
+        try:
+            detail, report, passed = trial(config, image, owner, live | edits, mapping, profile, dependencies)
+        except comparison.CompileError as error:
+            trials.append(dict(note, state='failed', error=str(error)))
+            continue
+        trials.append(dict(note, **detail))
         if passed:
-            result['reused'] = sorted(set(reused) | additional)
-            return changes | edits, mapping
-        if not detail['regressions'] and (detail['exact'], detail['counts']['exact']) > (
-                best['exact'], best['counts']['exact']):
+            result['reused'] = sorted(set(reused) | (dependencies - expected))
+            return edits, mapping
+        if (not detail['regressions'] and _rank(detail) > _rank(best)
+                and best['new_matches'].keys() <= detail['new_matches'].keys()):
             best = detail
-            retained = changes | edits | {name: live[name] for name in additional}
+            retained = {name: (edits if name in edits else live)[name] for name in dependencies}
+            pending.append(_alternatives(owner, image, live, edits, dependencies, report, len(trials)-1, limit))
     if retain and retained:
-        improved = live | retained
-        result['retained'] = _retain(config, owner, {k: improved[k] for k in expected | retained.keys()}, best)
+        result['retained'] = _retain(config, owner, retained, best)
     raise ReconError('no complete, regression-free owner')
