@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 529" width="1080" height="529" role="img" aria-labelledby="heading description">
 <title id="heading">OpenBF2 project rebuild progress</title>
-<desc id="description">15,527 of 73,524,203 executable section bytes verified across 43 binaries. 64,913,599 bytes have no measurement.</desc>
+<desc id="description">15,759 of 73,524,203 executable section bytes verified across 43 binaries. 64,913,599 bytes have no measurement.</desc>
 <rect width="1080" height="529" rx="18" fill="#101c29"/>
 <rect x="38" y="40" width="4" height="9" rx="1" fill="#53dfb6"/>
 <rect x="45" y="34" width="4" height="15" rx="1" fill="#53dfb6"/>
@@ -10,25 +10,25 @@
 <text x="38" y="103" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="31" font-weight="650" fill="#f1f6fa" text-anchor="start" letter-spacing="0">Verified rebuild</text>
 <text x="1040" y="106" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="48" font-weight="700" fill="#53dfb6" text-anchor="end" letter-spacing="0">0.02%</text>
 <rect x="40" y="127" width="1000" height="16" rx="8" fill="#2b4052"/>
-<rect x="40" y="127" width="0.211182" height="16" rx="8" fill="#53dfb6"/>
-<rect x="40" y="201" width="0.211182" height="16" rx="0" fill="#53dfb6"><title>Exact source · 15,527 bytes</title></rect>
-<rect x="40.2112" y="201" width="0.0350361" height="16" rx="0" fill="#ffbf69"><title>Inexact source · 2,576 bytes</title></rect>
-<rect x="40.2462" y="201" width="112.385" height="16" rx="0" fill="#4f88bc"><title>Unmatched functions · 8,263,010 bytes</title></rect>
+<rect x="40" y="127" width="0.214338" height="16" rx="8" fill="#53dfb6"/>
+<rect x="40" y="201" width="0.214338" height="16" rx="0" fill="#53dfb6"><title>Exact source · 15,759 bytes</title></rect>
+<rect x="40.2143" y="201" width="0.0511668" height="16" rx="0" fill="#ffbf69"><title>Inexact source · 3,762 bytes</title></rect>
+<rect x="40.2655" y="201" width="112.366" height="16" rx="0" fill="#4f88bc"><title>Unmatched functions · 8,261,592 bytes</title></rect>
 <rect x="152.631" y="201" width="4.4814" height="16" rx="0" fill="#e58890"><title>Outside functions · 329,491 bytes</title></rect>
 <rect x="157.113" y="201" width="882.887" height="16" rx="0" fill="#39495c"><title>Unmeasured binaries · 64,913,599 bytes</title></rect>
-<text x="40" y="174" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="19" font-weight="500" fill="#abc0cf" text-anchor="start" letter-spacing="0">15,527 of 73,524,203 executable bytes · exact source and verified libraries</text>
+<text x="40" y="174" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="19" font-weight="500" fill="#abc0cf" text-anchor="start" letter-spacing="0">15,759 of 73,524,203 executable bytes · exact source and verified libraries</text>
 <rect x="40" y="248" width="13" height="13" rx="3" fill="#53dfb6"/>
 <text x="61" y="261" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="16" font-weight="500" fill="#abc0cf" text-anchor="start" letter-spacing="0">Exact source</text>
-<text x="343" y="261" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="17" font-weight="600" fill="#f1f6fa" text-anchor="end" letter-spacing="0">15,527</text>
+<text x="343" y="261" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="17" font-weight="600" fill="#f1f6fa" text-anchor="end" letter-spacing="0">15,759</text>
 <rect x="387" y="248" width="13" height="13" rx="3" fill="#baa5ff"/>
 <text x="408" y="261" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="16" font-weight="500" fill="#abc0cf" text-anchor="start" letter-spacing="0">Verified libraries</text>
 <text x="690" y="261" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="17" font-weight="600" fill="#f1f6fa" text-anchor="end" letter-spacing="0">0</text>
 <rect x="734" y="248" width="13" height="13" rx="3" fill="#ffbf69"/>
 <text x="755" y="261" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="16" font-weight="500" fill="#abc0cf" text-anchor="start" letter-spacing="0">Inexact source</text>
-<text x="1037" y="261" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="17" font-weight="600" fill="#f1f6fa" text-anchor="end" letter-spacing="0">2,576</text>
+<text x="1037" y="261" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="17" font-weight="600" fill="#f1f6fa" text-anchor="end" letter-spacing="0">3,762</text>
 <rect x="40" y="283" width="13" height="13" rx="3" fill="#4f88bc"/>
 <text x="61" y="296" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="16" font-weight="500" fill="#abc0cf" text-anchor="start" letter-spacing="0">Unmatched functions</text>
-<text x="343" y="296" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="17" font-weight="600" fill="#f1f6fa" text-anchor="end" letter-spacing="0">8,263,010</text>
+<text x="343" y="296" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="17" font-weight="600" fill="#f1f6fa" text-anchor="end" letter-spacing="0">8,261,592</text>
 <rect x="387" y="283" width="13" height="13" rx="3" fill="#e58890"/>
 <text x="408" y="296" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="16" font-weight="500" fill="#abc0cf" text-anchor="start" letter-spacing="0">Outside functions</text>
 <text x="690" y="296" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="17" font-weight="600" fill="#f1f6fa" text-anchor="end" letter-spacing="0">329,491</text>
@@ -37,14 +37,14 @@
 <text x="1037" y="296" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="17" font-weight="600" fill="#f1f6fa" text-anchor="end" letter-spacing="0">64,913,599</text>
 <rect x="40" y="320" width="1000" height="1" rx="0" fill="#2b4052"/>
 <text x="40" y="361" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="22" font-weight="650" fill="#f1f6fa" text-anchor="start" letter-spacing="0">Source compared</text>
-<text x="1040" y="361" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="24" font-weight="650" fill="#ffbf69" text-anchor="end" letter-spacing="0">0.02%</text>
+<text x="1040" y="361" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="24" font-weight="650" fill="#ffbf69" text-anchor="end" letter-spacing="0">0.03%</text>
 <rect x="40" y="379" width="1000" height="12" rx="6" fill="#2b4052"/>
-<rect x="40" y="379" width="0.246218" height="12" rx="6" fill="#ffbf69"/>
-<text x="40" y="420" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="17" font-weight="500" fill="#abc0cf" text-anchor="start" letter-spacing="0">18,103 bytes in exact or inexact functions from production source</text>
+<rect x="40" y="379" width="0.265504" height="12" rx="6" fill="#ffbf69"/>
+<text x="40" y="420" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="17" font-weight="500" fill="#abc0cf" text-anchor="start" letter-spacing="0">19,521 bytes in exact or inexact functions from production source</text>
 <text x="40" y="461" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="17" font-weight="500" fill="#abc0cf" text-anchor="start" letter-spacing="0">Binaries measured</text>
 <text x="40" y="496" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="25" font-weight="650" fill="#f1f6fa" text-anchor="start" letter-spacing="0">1 / 43</text>
 <text x="388" y="461" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="17" font-weight="500" fill="#abc0cf" text-anchor="start" letter-spacing="0">Exact symbols in measured files</text>
-<text x="388" y="496" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="25" font-weight="650" fill="#f1f6fa" text-anchor="start" letter-spacing="0">149 / 48,734</text>
+<text x="388" y="496" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="25" font-weight="650" fill="#f1f6fa" text-anchor="start" letter-spacing="0">154 / 48,734</text>
 <text x="735" y="461" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="17" font-weight="500" fill="#abc0cf" text-anchor="start" letter-spacing="0">File scopes with verdicts</text>
 <text x="735" y="496" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="25" font-weight="650" fill="#f1f6fa" text-anchor="start" letter-spacing="0">786</text>
 </svg>

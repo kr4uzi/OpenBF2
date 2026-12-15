@@ -138,6 +138,22 @@
       "option_set": "streams",
       "source": "src/IO/Stream/MemStream.cpp"
     },
+    "33:499": {
+      "bodies": {
+        "33:29056": "slot_33_29056",
+        "33:47738": "slot_33_47738",
+        "33:50017": "slot_33_50017"
+      },
+      "kind": "source",
+      "name": "SupplyDropEvent.cpp",
+      "option_set": "streams",
+      "partial": {
+        "33:29056": "different",
+        "33:50017": "different"
+      },
+      "runtime": "33:34",
+      "source": "src/Game/GameEvents/SupplyDropEvent.cpp"
+    },
     "33:571": {
       "bodies": {
         "33:24738": "slot_33_24738",
