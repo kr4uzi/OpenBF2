@@ -2,9 +2,9 @@
 import json
 from unittest.mock import patch
 
-from recon import comparison, journal, loop, usage
+from recon import auto, chat, comparison, http_chat, journal, loop, usage, workers
 from recon.util import atomic_json, digest
-from test_http_chat import Response, completion
+from test_http_chat import Response, completion, messages
 from test_loop import LoopFixture, answer
 
 
@@ -20,9 +20,11 @@ class Stagnation(LoopFixture):
                 tiers[tier]['max_code_bytes'] = bound
         self.config.validate()
 
-    def automatic(self):
+    def automatic(self, *, bounded=False):
         with journal.run_lock(self.root):
             unit = comparison.Unit(self.config, self.task, pilot=True)
+            if bounded:
+                unit.automatic_worker = auto.Candidate.automatic_worker
             return loop._solve(self.config, self.task, unit, True, False, None, queue='test')
 
     def answers(self, *values):
@@ -53,6 +55,126 @@ class Stagnation(LoopFixture):
         self.answers(8, 8, 8, 8, 8, 7)
         self.assertEqual(self.solve(pilot=True)['status'], 'exact')
         self.assertEqual(len(self.sender.calls), 6)
+
+    def test_automatic_repeat_escalates_and_recovers_paid_answer_first(self):
+        self.answers(8, 8, 7)
+        original = loop.Comparison.evaluate
+
+        def interrupt(compare, *args, **kwargs):
+            if len(self.sender.calls) == 2:
+                raise SystemExit
+            return original(compare, *args, **kwargs)
+
+        with patch.object(loop.Comparison, 'evaluate', interrupt), self.assertRaises(SystemExit):
+            self.automatic(bounded=True)
+        result = self.automatic(bounded=True)
+        self.assertEqual(result['status'], 'exact')
+        self.assertEqual([r['attempts'] for r in result['runs']], [2, 1])
+        self.assertEqual(result['runs'][0]['reason'], chat.REPEATED)
+        self.assertEqual(self.automatic(bounded=True), result)
+        self.assertEqual(len(self.sender.calls), 3)
+        self.assertEqual(len(usage.rows(self.config)), 3)
+
+    def test_repeat_within_two_tiers_parks_only_same_body(self):
+        # Different spellings compile to the same object. That alone must
+        # not trigger the shorter duplicate-body rule.
+        self.answers(8, 9, 8, 8, 8)
+        result = self.automatic(bounded=True)
+        self.assertEqual(result['reason'], chat.REPEATED)
+        self.assertEqual(result['status'], 'parked')
+        self.assertEqual([r['attempts'] for r in result['runs']], [3, 2])
+        self.assertEqual(result['best']['candidate'], result['runs'][0]['evidence'][0]['candidate'])
+        self.assertEqual(self.automatic(bounded=True), result)
+        self.assertEqual(len(self.sender.calls), 5)
+
+    def test_truncation_settles_once_preserves_best_and_stops_escalation(self):
+        self.answers(8)
+        self.sender.responses.append(Response(completion('partial', 'length')))
+        original = workers.evaluate
+
+        def interrupt(*args, **kwargs):
+            if kwargs.get('missing'):
+                raise SystemExit
+            return original(*args, **kwargs)
+
+        with patch.object(workers, 'evaluate', interrupt), self.assertRaises(SystemExit):
+            self.automatic(bounded=True)
+        result = self.automatic(bounded=True)
+        self.assertEqual(result['status'], 'parked')
+        self.assertEqual(result['reason'], chat.TRUNCATED)
+        only, = result['runs']
+        self.assertEqual(only['transports'], ['completed', 'truncated'])
+        self.assertEqual(only['attempts'], 2)
+        self.assertEqual(result['best']['candidate'], only['evidence'][0]['candidate'])
+        self.assertEqual(self.automatic(bounded=True), result)
+        self.assertEqual(len(self.sender.calls), 2)
+        self.assertEqual(len(usage.rows(self.config)), 2)
+
+    def test_automatic_request_and_hold_share_ceiling_without_changing_effort(self):
+        settings = self.config.data['models']['small']
+        settings.update(max_output_tokens=65536, effort='high')
+        self.config.automatic_models = {'small', 'medium'}
+        self.answers(8, 8, 7)
+        with patch.object(chat, 'request_bound', wraps=usage.request_bound) as bound:
+            result = self.automatic(bounded=True)
+        self.assertEqual(result['status'], 'exact')
+        sent = [json.loads(req.data) for req, _ in self.sender.calls]
+        self.assertEqual([r['max_completion_tokens'] for r in sent], [49152, 49152, 1000])
+        self.assertEqual([call.args[0]['max_output_tokens'] for call in bound.call_args_list],
+                         [49152, 49152, 1000])
+        self.assertEqual(sent[0]['reasoning_effort'], 'high')
+        self.assertIn(chat.AUTO_RULE, sent[0]['messages'][0]['content'])
+        self.assertEqual(settings['max_output_tokens'], 65536)
+
+    def test_design_messages_truncation_keeps_header_request(self):
+        version = http_chat.PROTOCOLS['messages']['version']
+        self.config.data['models']['design'].update(
+            protocol='messages', headers={version: '2000-01-01'}, max_output_tokens=65536, effort='high')
+        self.sender.responses = [Response(completion('## F1\n```header\nstruct A;\n```\n')),
+                                 Response(messages('partial', 'max_tokens'))]
+        result = self.automatic(bounded=True)
+        self.assertEqual(result['reason'], chat.TRUNCATED)
+        self.assertIn('struct A', result['header_request'])
+        sent = json.loads(self.sender.calls[1][0].data)
+        self.assertEqual(sent['max_tokens'], 49152)
+        self.assertEqual(sent['output_config'], dict(effort='high'))
+        self.assertEqual(self.automatic(bounded=True), result)
+        self.assertEqual(len(self.sender.calls), 2)
+
+    def test_repetition_cannot_abandon_pending_stronger_tier(self):
+        self.answers(8, 8, 8, 8, 7)
+        original = loop.Comparison.evaluate
+
+        def interrupt(compare, *args, **kwargs):
+            if len(self.sender.calls) == 5:
+                raise SystemExit
+            return original(compare, *args, **kwargs)
+
+        def repeat(compare, metadata, *, earlier_tier=False):
+            return not earlier_tier and len(metadata['results']) == 2
+
+        with (patch.object(loop.Comparison, 'repeated', repeat),
+              patch.object(loop.Comparison, 'evaluate', interrupt), self.assertRaises(SystemExit)):
+            self.automatic(bounded=True)
+        result = self.automatic(bounded=True)
+        self.assertEqual(result['status'], 'exact')
+        self.assertEqual([r['attempts'] for r in result['runs']], [2, 2, 1])
+        self.assertEqual(self.automatic(bounded=True), result)
+        self.assertEqual(len(self.sender.calls), 5)
+        self.assertEqual(len(usage.rows(self.config)), 5)
+
+    def test_legacy_session_keeps_original_behavior_on_resume_and_escalation(self):
+        for tier in ('small', 'medium'):
+            self.config.data['models'][tier]['max_output_tokens'] = 65536
+        self.answers(8, 8, 8, 7)
+        with patch.object(loop.Comparison, 'evaluate', side_effect=SystemExit), self.assertRaises(SystemExit):
+            self.automatic()
+        result = self.automatic(bounded=True)
+        self.assertEqual(result['status'], 'exact')
+        self.assertEqual([r['attempts'] for r in result['runs']], [3, 1])
+        sent = [json.loads(req.data) for req, _ in self.sender.calls]
+        self.assertEqual([r['max_completion_tokens'] for r in sent], [65536]*4)
+        self.assertTrue(all(chat.AUTO_RULE not in r['messages'][0]['content'] for r in sent))
 
     def test_interrupted_paid_fifth_answer_is_recovered_before_decision(self):
         self.answers(8, 8, 8, 8, 8)

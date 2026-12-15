@@ -16,6 +16,8 @@ def read(path):
 
 
 class Candidate(comparison.Unit):
+    automatic_worker = True
+
     def __init__(self, config, plan, item, original):
         self.plan = plan
         self.item = item

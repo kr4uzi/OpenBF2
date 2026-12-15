@@ -244,11 +244,13 @@ def read_response(response, bound, deadline, *, truncate=False):
     raise ValueError('response byte limit exceeded')
 
 
-def send(config, name, fixed, text, *, opener=None, trial=False, receive=None, slot=None):
+def send(config, name, fixed, text, *, opener=None, trial=False, receive=None, slot=None, output_limit=None):
     """Return the command adapter's result shape; the opener is injectable offline."""
     from . import workers as w
     from .usage import guarded, budget_reason
     settings = config.data['models'][name]
+    if output_limit is not None:
+        settings = dict(settings, max_output_tokens=min(output_limit, settings['max_output_tokens']))
     w.resolved(config, name, config.root, trial=trial)
     parallel = slot is not None and hasattr(config, 'automatic_cancelled')
     capped = slot is not None and slot.reserved_cost is not None
