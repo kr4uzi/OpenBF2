@@ -275,8 +275,18 @@ def replay(config, image, baseline, files, desc, accepted, profile, trials):
         adding_partial = partials.keys() & accepted.keys()
         for key in adding_partial:
             trial = trials[key]
-            require(after[key]['sha256'] == trial['trials'][trial['selected_trial']]['object_sha256'],
-                    'independent partial replay differs '+key)
+            if after[key]['sha256'] != trial['trials'][trial['selected_trial']]['object_sha256']:
+                # A compiler can vary anonymous namespace names. Check a
+                # second fresh build of the identical marked source before
+                # deciding whether the queue should move on. Neither object
+                # is admissible when their hashes disagree.
+                again = owners.compile_tree(config, Path(tmp)/'repeat', files, desc, profile, {key, RUNTIME})
+                require(again[key]['dependencies'] == after[key]['dependencies'],
+                        'changed dependencies on partial replay '+key)
+                if again[key]['sha256'] != after[key]['sha256']:
+                    trial['unstable_objects'] = [after[key]['sha256'], again[key]['sha256']]
+                    raise ReconError('owner: different partial objects from identical inputs')
+                raise ReconError('owner: independent partial replay differs '+key)
         previous = whole.measure(image, list(before.values()))
         current = whole.measure(image, list(after.values()))
         # Check the joint result first for partials. Conflicting weak copies
@@ -484,11 +494,17 @@ def run(config, units=1, *, unit=None, limit=1, publish=False, study=None):
             # candidate can be deferred. Transport and integrity errors stop.
             if (publish and not proof and blocked and len(accepted) == 1 and recorded == len(result['owners'])-1
                     and key in accepted and 'partial' in desc['units'][key] and str(error) in (
+                        'owner: different partial objects from identical inputs',
                         'owner: joint build lost verified functions or complete units',
                         'owner: conflicting joint object evidence',
                         'owner: joint build did not retain every new body',
                         'owner: joint build credited an unresolved slot')):
-                detail.update(status='blocked', reason=str(error), joint_inputs=digest(prior_desc))
+                if detail.get('unstable_objects'):
+                    owner.verify()
+                    require(_live(root) == baseline, 'changed production inputs')
+                else:
+                    detail['joint_inputs'] = digest(prior_desc)
+                detail.update(status='blocked', reason=str(error))
                 atomic_json(blocked, dict(detail, foreign_mappings=_foreign_mappings(detail, prior_desc)))
                 result['local_rejections'] = True
             raise

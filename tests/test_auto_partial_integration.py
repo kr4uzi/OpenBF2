@@ -220,6 +220,33 @@ class PartialAdmission(RootCase):
         self.assertIsNone(promote.pending(self.root))
         self.assertEqual(self.promote()['status'], 'current')
 
+    def test_unstable_partial_is_deferred_only_after_a_fresh_repeat(self):
+        before = promote._live(self.root)
+        compiler = build.compile_step
+        built = []
+
+        def unstable(config, kit, command, work):
+            result = compiler(config, kit, command, work)
+            if command[0] != 'sh' and '-c' in command and '/* RECON: partial' in (config.root/SOURCE).read_text():
+                built.append((config.root/SOURCE).read_bytes())
+                atomic_bytes(work/'unit.o', binary([1, 8, 10+len(built)]))
+            return result
+
+        with patch.object(build, 'compile_step', side_effect=unstable):
+            result = self.promote()
+        self.assertEqual(result['status'], 'blocked')
+        self.assertTrue(result['local_rejections'])
+        self.assertEqual(len(built), 2)
+        self.assertEqual(built[0], built[1])
+        self.assertEqual(len(set(result['owners'][OWNER]['unstable_objects'])), 2)
+        self.assertEqual(promote._live(self.root), before)
+        self.assertIsNone(promote.pending(self.root))
+        count = self.compiles
+        self.assertEqual(self.promote()['status'], 'current')
+        self.assertEqual(self.compiles, count)
+        self.checkpoint('return 8;', 'return 2;')
+        self.assertEqual(self.promote()['status'], 'published')
+
     def test_lost_exact_body_during_independent_upgrade_replay_blocks_installation(self):
         self.assertEqual(self.promote()['status'], 'published')
         before = promote._live(self.root)
@@ -235,6 +262,7 @@ class PartialAdmission(RootCase):
             result = self.promote()
         self.assertEqual(result['status'], 'blocked', result)
         self.assertIn('partial', result['reason'])
+        self.assertNotIn('local_rejections', result)
         self.assertEqual(promote._live(self.root), before)
         self.assertIsNone(promote.pending(self.root))
         self.assertEqual(len(list(headers.accepted_units(self.root))), 1)
