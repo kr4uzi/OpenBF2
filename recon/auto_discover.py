@@ -22,8 +22,11 @@ PREFIX = 'Code/BF2/'
 
 
 def owner_view(config, unit):
+    from . import auto_iterator
     view = copy(config)
     view.pool_unit = unit
+    view.iterator_retry = None
+    view.iterator_retry = auto_iterator.retry(auto_plan.folder(view), unit)
     return view
 
 
@@ -160,6 +163,10 @@ def discover(config):
         draft = dict(version=3, parent=inventory['parent'], revision=revision, profile=profile,
                      description=desc, units={key: code}, files=hashes, pilot=[], remainder=items,
                      excluded=rejected, seeds={}, hints={}, reference=graph['sha256'][path])
+        if retry := owner_view(config, key).iterator_retry:
+            if retry[0]['iterator_retry']['plan'] != digest(draft):
+                raise ReconError('changed discovery inputs for compiler retry '+key)
+            draft, values[code] = retry
         drafts[key] = draft, values
     inventory['summary'] = dict(candidates=len(drafts), functions=sum(
         u['bodies'] for u in inventory['units'].values()), skipped=len(inventory['skipped']))
@@ -343,11 +350,14 @@ def _continuation(config, policy):
 
 def _prerequisites(measured, policy):
     """Plan compiler work even for owners with no eligible paid request."""
+    from . import auto_returns
     tasks = []
     for key, queue in measured.items():
         if queue.interrupted or queue.replay or key in policy.mapped or key not in policy.scope:
             continue
         kinds = {row['kind'] for row in queue.blockers.values()}
+        if auto_returns.pending(queue.plan, queue.rows):
+            kinds.add('dispatch')
         if not kinds:
             continue
         path = queue.plan['units'][key]
