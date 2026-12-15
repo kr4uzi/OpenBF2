@@ -46,6 +46,16 @@
       "runtime": "33:34",
       "source": "src/Game/MapInfo.cpp"
     },
+    "33:1777": {
+      "bodies": {
+        "33:54562": "slot_33_54562"
+      },
+      "kind": "source",
+      "name": "DynamicBundle.cpp",
+      "option_set": "streams",
+      "runtime": "33:34",
+      "source": "src/Game/Objects/Game/DynamicBundle.cpp"
+    },
     "33:34": {
       "input": "/usr/lib/gcc-lib/i486-linux-gnu/3.3.6/crtbegin.o",
       "kind": "library",
