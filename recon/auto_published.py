@@ -19,18 +19,37 @@ def _check(value):
         raise ValueError('inconsistent production evidence')
 
 
+def partial_symbols(row):
+    """Check the exact subset in an incomplete source receipt, independently of any queue."""
+    after = row['after']
+    partial, exact = row['partial'], row['exact_symbols']
+    _check(isinstance(partial, dict) and isinstance(exact, list) and exact
+           and all(isinstance(s, str) and re.fullmatch(r'[1-9]\d*:[1-9]\d*', s, re.ASCII)
+                   for s in [row['unit'], *partial, *exact])
+           and all(state in ('different', 'unverified') for state in partial.values())
+           and exact == sorted(set(exact)) and partial.keys().isdisjoint(exact)
+           and row['symbol'] in exact and after['state'] == 'exact' and after['unit_state'] == 'incomplete'
+           and 'joint_discard' not in row and isinstance(after['facts'], list)
+           and all(isinstance(f, str) for f in after['facts']) and after['facts_sha256'] == digest(after['facts']))
+    facts = Counter(after['facts'])
+    _check(not facts['unit complete'] and facts['unit '+row['unit']+' '+row['program_sha256']] == 1
+           and all(facts['checks function '+s] == facts['binding '+s] == 1 for s in exact)
+           and not any(facts['checks function '+s] and facts['binding '+s] for s in partial))
+    return set(exact)
+
+
 def _joint(row, objects, complete, entry):
     after, key = row['after'], row['unit']
     _check(after['object_sha256'] == objects[key])
     if key in complete:
         _check('joint_discard' not in row and 'unit complete' in after['facts'])
-    else:
+    elif 'partial' not in row:
         proof = row['joint_discard']
         owner = '%d:%d' % tuple(proof['owner'])
         _check(after['unit_state'] == 'incomplete' and owner in complete
                and '%d:%d' % tuple(proof['unit']) == key
                and proof['object_sha256'] == objects[key] and proof['owner_sha256'] == objects[owner])
-    if ('runtime' in row or 'runtime' in entry or key in stream_units.TARGETS
+    if ('runtime' in row or 'runtime' in entry or 'runtime_proof' in row or key in stream_units.TARGETS
             or key in comparison._EXTRA_RUNTIME_UNITS):
         runtime = row['runtime']
         proof = row['runtime_proof']
@@ -47,9 +66,13 @@ def _symbols(root, profile, desc, live, receipt):
     rows = receipt['units']
     joint = receipt['joint']
     objects = joint['objects']
+    partials = {k for k, r in records.items() if 'partial' in r}
     _check(len(rows) == len(units) and {r['unit'] for r in rows} == units
            and set(receipt['order']) == receipt['owners'].keys() <= units and receipt['owners']
-           and len(units) <= joint['complete'] <= len(records) and objects.keys() == records.keys()
+           and partials == {r['unit'] for r in rows if 'partial' in r}
+           and (type(joint['complete']) is int and joint['complete'] == len(units)-len(partials)
+                if partials else len(units) <= joint['complete'] <= len(records))
+           and objects.keys() == records.keys()
            and re.fullmatch('[0-9a-f]{64}', rows[0]['profile'])
            and all(re.fullmatch('[0-9a-f]{64}', sha) for sha in objects.values()))
     complete = {r['unit'] for r in rows if r['after']['unit_state'] == 'complete'}
@@ -58,6 +81,7 @@ def _symbols(root, profile, desc, live, receipt):
                     toolchain=profile['identity'], assessment=file_hash(assessment.__file__),
                     comparison=file_hash(comparison.__file__))
     result = {}
+    seen = set()
     for row in rows:
         key, after = row['unit'], row['after']
         entry = records[key]
@@ -77,15 +101,26 @@ def _symbols(root, profile, desc, live, receipt):
         facts = Counter(after['facts'])
         _check(facts['unit '+key+' '+profile['program_sha256']] == 1)
         text = headers._path(root, name).read_text()
+        _check(seen.isdisjoint(slots))
+        seen.update(slots)
+        if key in partials:
+            from . import auto_partial
+            exact = partial_symbols(row)
+            _check(row['partial'] == entry['partial'] and exact | row['partial'].keys() == slots.keys()
+                   and auto_partial.validate_marks(text, key, slots, row['partial']))
+        else:
+            _check('exact_symbols' not in row)
+            exact = slots.keys()
         marks = [m[0] for m in source.MASK.finditer(text) if m[0].startswith(('/* recon:', '/* end:'))]
         for sid, marker in slots.items():
             start, end = ('/* '+tag+':'+marker+' */' for tag in ('recon', 'end'))
-            _check(sid not in result and re.fullmatch(r'[1-9]\d*:[1-9]\d*', sid, re.ASCII)
+            _check(re.fullmatch(r'[1-9]\d*:[1-9]\d*', sid, re.ASCII)
                    and marker == 'slot_'+sid.replace(':', '_') and marks.count(start) == marks.count(end) == 1
-                   and marks.index(end) == marks.index(start)+1
-                   and facts['checks function '+sid] == facts['binding '+sid] == 1)
-            result[sid] = key
-    _check(joint['functions'] >= len(result))
+                   and marks.index(end) == marks.index(start)+1)
+            if sid in exact:
+                _check(facts['checks function '+sid] == facts['binding '+sid] == 1)
+                result[sid] = key
+    _check((not partials or type(joint['functions']) is int) and joint['functions'] >= len(result))
     return result
 
 

@@ -50,6 +50,22 @@ class Supervisor(unittest.TestCase):
         self.assertEqual(report['published'], ['3:2'])
         self.assertEqual(self.dashboard.call_count, 2)
 
+    def test_partial_file_counts_once_only_after_completion(self):
+        def advance(view, units, limit, **kwargs):
+            if self.step.call_count == 1:
+                atomic_json(self.root/'state/owners/blocked/stamp.json', {})
+                return measured(production=dict(status='published', accepted=['3:1', '3:2'], partial_units=['3:2']))
+            state = supervisor.status(self.config)
+            self.assertEqual(state['published'], ['3:1'])
+            self.assertEqual(state['partial_units'], ['3:2'])
+            return measured(production=dict(status='published', accepted=['3:2']))
+
+        self.step.side_effect = advance
+        result = supervisor.run(self.config, passes=2, publish=True)
+        self.assertEqual(self.step.call_count, 2)
+        self.assertEqual(result['published'], ['3:1', '3:2'])
+        self.assertEqual(result['partial_units'], [])
+
     def test_compiler_activity_visible_before_dispatch_and_survives_resume(self):
         from recon import auto_efficiency
 

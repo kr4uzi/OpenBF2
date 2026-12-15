@@ -48,6 +48,41 @@ def _pages(root):
     return {name: file_hash(_file(root, name)) for name in names}
 
 
+def _partial_outputs(proof, inputs, outputs):
+    """A partial owner can deliver proved bodies without a complete-unit claim."""
+    from . import auto_published
+    rows = proof['units']
+    pending = [r for r in rows if 'partial' in r or 'exact_symbols' in r
+               or r['after'].get('unit_state') == 'incomplete' and 'joint_discard' not in r]
+    if not pending:
+        return
+    try:
+        keys = {r['unit'] for r in rows}
+        joint = proof['joint']
+        require(len(keys) == len(rows) and proof['owners'].keys() <= keys
+                and type(joint['complete']) is int and joint['complete'] == len(rows)-len(pending)
+                and keys <= joint['objects'].keys(), 'inconsistent partial owner totals')
+        live = inputs | outputs
+        seen = {r['symbol'] for r in rows if r not in pending}
+        count = len(seen)
+        for row in pending:
+            exact = auto_published.partial_symbols(row)
+            symbols = exact | row['partial'].keys()
+            after = row['after']
+            require(seen.isdisjoint(symbols) and row['source'].startswith('src/')
+                    and all(re.fullmatch('[0-9a-f]{64}', pin) for pin in
+                            (row['description'], row['program_sha256'], after['source_sha256'], after['object_sha256']))
+                    and row['description'] == outputs[MAPPING] and after['source_sha256'] == live[row['source']]
+                    and after['object_sha256'] == joint['objects'][row['unit']],
+                    'inconsistent partial owner inputs')
+            seen.update(symbols)
+            count += len(exact)
+        require(type(joint['functions']) is int and joint['functions'] >= count,
+                'inconsistent partial function count')
+    except (KeyError, ValueError, TypeError, AttributeError) as error:
+        raise ReconError('publication: invalid partial owner evidence') from error
+
+
 def _outputs(name, proof, inputs):
     """Replay the ordered source hashes, including successive edits to one file."""
     if re.fullmatch(r'results/functions/[0-9a-f]{64}\.json', name):
@@ -61,19 +96,21 @@ def _outputs(name, proof, inputs):
         r['program'] == PROGRAM and r['after']['state'] == 'exact' for r in proof['units']),
         'incomplete owner proof '+name)
     if name == 'results/headers/stream-bootstrap.json':
-        require(not inputs, 'unexpected initial production files')
+        require(not inputs and all('partial' not in r and 'exact_symbols' not in r for r in proof['units']),
+                'unexpected initial production files')
         outputs = proof['bootstrap']
     else:
         expected = 'results/headers/owners-'+digest(dict(proof, applied=False))+'.json'
         require(name == expected and proof['owners'] and proof['before'] == inputs,
                 'inconsistent owner receipt '+name)
         outputs = proof['outputs']
+        _partial_outputs(proof, inputs, outputs)
     require(MAPPING in outputs and all(k == MAPPING or k.startswith('src/') for k in outputs),
             'unexpected owner outputs')
     return outputs
 
 
-def delivered_owners(root, delivery):
+def delivered_owners(root, delivery, *, incomplete=False):
     """Recover accounting from a recorded push, even if the installing pass stopped.
 
     Only read newly added owner receipts in this commit. A changed source path
@@ -101,10 +138,12 @@ def delivered_owners(root, delivery):
             files = {p for p in outputs if p.startswith('src/')}
             if not files or not files <= sources or not isinstance(proof['owners'], dict):
                 return []
+            partial = {row['unit'] for row in proof['units'] if 'partial' in row}
             for key in proof['owners']:
                 if not re.fullmatch(r'[1-9]\d*:[1-9]\d*', key):
                     return []
-                owners.append(key)
+                if (key in partial) == incomplete:
+                    owners.append(key)
         return owners
     except (ReconError, OSError, ValueError, AttributeError, KeyError, TypeError, RecursionError):
         # Older installations can lack the local commit. Keep the durable counts.

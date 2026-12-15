@@ -153,7 +153,80 @@ class PublishedTest(unittest.TestCase):
         self.reseal()
         self.assertEqual(self.lookup(), {})
 
-    def test_runtime_must_be_bound_to_the_same_joint_objects(self):
+    def partial(self, pending=True):
+        entry = self.desc['units']['33:2']
+        row = self.proof['units'][1]
+        del row['joint_discard']
+        entry['partial'] = {'33:12': 'different', '33:13': 'unverified'} if pending else {}
+        row.update(partial=entry['partial'].copy(), exact_symbols=['33:11'])
+        self.proof['joint']['complete'] = 1
+        path = self.root/row['source']
+        text = '/* RECON: partial 33:2 */ '+path.read_text()+'\n'
+        for sid, status in entry['partial'].items():
+            marker = entry['bodies'][sid] = 'slot_'+sid.replace(':', '_')
+            text += ('int value'+sid.split(':')[1]+'() /* RECON: '+status+' '+sid+' */ /* recon:'+marker
+                     +' */ { return 0; } /* end:'+marker+' */\n')
+        path.write_text(text)
+        after = row['after']
+        if pending:
+            after['facts'].append('binding 33:12')
+            after['facts_sha256'] = digest(after['facts'])
+        self.proof['outputs'][row['source']] = after['source_sha256'] = file_hash(path)
+        after['dependencies'] = build.dependency_hashes(self.root, after['dependencies'])
+
+    def test_partial_credits_existing_exact_slots_only(self):
+        self.partial()
+        self.reseal()
+        self.assertEqual(self.lookup(), self.expected)
+
+    def test_partial_can_have_only_unit_work_remaining(self):
+        self.partial(pending=False)
+        self.reseal()
+        self.assertEqual(self.lookup(), self.expected)
+
+    def test_partial_rejects_resealed_mismatches(self):
+        self.partial()
+        desc, proof = self.desc, self.proof
+        for case in ('partial', 'slot', 'exact', 'duplicate', 'representative', 'discard', 'complete',
+                     'unit', 'empty', 'binding', 'promoted', 'changed', 'absent', 'runtime'):
+            with self.subTest(case=case):
+                self.desc, self.proof = deepcopy(desc), deepcopy(proof)
+                row = self.proof['units'][1]
+                entry = self.desc['units']['33:2']
+                if case == 'partial':
+                    row['partial']['33:12'] = 'unverified'
+                elif case == 'slot':
+                    entry['bodies']['33:14'] = 'slot_33_14'
+                elif case == 'exact':
+                    row['exact_symbols'].append('33:12')
+                elif case == 'duplicate':
+                    row['exact_symbols'].append('33:11')
+                elif case == 'representative':
+                    row['symbol'] = '33:12'
+                elif case == 'discard':
+                    row['joint_discard'] = {}
+                elif case == 'complete':
+                    self.proof['joint']['complete'] += 1
+                elif case == 'unit':
+                    row['after']['unit_state'] = 'complete'
+                elif case == 'empty':
+                    row['exact_symbols'] = []
+                elif case == 'binding':
+                    row['after']['facts'].remove('binding 33:11')
+                elif case == 'promoted':
+                    row['after']['facts'].append('checks function 33:12')
+                elif case == 'changed':
+                    row['partial']['33:12'] = entry['partial']['33:12'] = 'unverified'
+                elif case == 'absent':
+                    del entry['partial']
+                elif case == 'runtime':
+                    entry['runtime'] = '33:34'
+                row['after']['facts_sha256'] = digest(row['after']['facts'])
+                path = self.reseal()
+                self.assertEqual(self.lookup(), {})
+                path.unlink()
+
+    def check_runtime(self):
         self.desc['units']['33:34'] = dict(kind='library', name='crtstuff.c', source='', option_set='game')
         self.desc['units']['33:2']['runtime'] = '33:34'
         self.proof['joint']['objects']['33:34'] = stream_units.CRT_SHA
@@ -167,3 +240,10 @@ class PublishedTest(unittest.TestCase):
         self.proof['joint']['objects']['33:34'] = 'f'*64
         self.reseal()
         self.assertEqual(self.lookup(), {})
+
+    def test_runtime_must_be_bound_to_the_same_joint_objects(self):
+        self.check_runtime()
+
+    def test_partial_runtime_requires_the_same_verified_provider(self):
+        self.partial()
+        self.check_runtime()

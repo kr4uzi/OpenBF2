@@ -107,6 +107,7 @@ def _report(result):
                 templates={k: templates[k] for k in ('status', 'reason', 'experiments') if k in templates},
                 blocked_files=len(pool.get('blocked', {})), study=study.get('status'),
                 production=production.get('status'), accepted=production.get('accepted', []),
+                partial_units=production.get('partial_units', []),
                 owners={k: v.get('reason', v.get('status')) for k, v in owners.items()},
                 dashboard=dashboard.get('status'),
                 reason=(publication.get('reason') or dashboard.get('reason') or result.get('stopped') or
@@ -323,6 +324,10 @@ def _supervise(view, units, limit, passes, retries, publish, windows, resume):
                 for unit in auto_commit.delivered_owners(view.root, publication):
                     if unit not in state['published']:
                         state['published'].append(unit)
+                delivered = auto_commit.delivered_owners(view.root, publication, incomplete=True)
+                if delivered or state.get('partial_units'):
+                    state['partial_units'] = sorted((set(state.get('partial_units', [])) | set(delivered))
+                                                    - set(state['published']))
             if pending() and (proof := auto_pilot.accepted(view, result)):
                 state['pilot'].update(status='passed', **proof)
                 _save(path, state)
@@ -355,7 +360,11 @@ def _supervise(view, units, limit, passes, retries, publish, windows, resume):
             # the whole run. Only a rejected individual owner can be skipped.
             return stop('blocked', row['reason'] or 'production integration blocked')
         if publish and row['production'] in ('published', 'partial'):
-            state['published'].extend(k for k in row['accepted'] if k not in state['published'])
+            partial = set(row['partial_units'])
+            state['published'].extend(k for k in row['accepted'] if k not in state['published'] and k not in partial)
+            if partial or state.get('partial_units'):
+                state['partial_units'] = sorted((set(state.get('partial_units', [])) | partial)
+                                                - set(state['published']))
         if windows and not auto_advance._paused(view) and not auto_advance._resume(view):
             _windows(view, state)
         state['passes'] += 1

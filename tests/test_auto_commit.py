@@ -1,5 +1,6 @@
 """Exercise accepted source publication end to end using only local repositories."""
 import json
+from copy import deepcopy
 from pathlib import Path
 import tempfile
 from types import SimpleNamespace
@@ -9,13 +10,92 @@ from unittest.mock import Mock, patch
 from recon import (auto_advance, auto_commit, auto_dashboard, auto_efficiency, auto_promote, auto_supervise,
                    journal, loop, progress, publish_git)
 from recon.config import ReconError
-from recon.util import file_hash
+from recon.util import digest, file_hash
 from support import git
 import test_auto_dashboard as dashboard_fixture
 
 
 SOURCE = 'src/example.cpp'
 DESTINATION = dict(remote='origin', branch='matching')
+
+
+class PartialProofs(unittest.TestCase):
+    def setUp(self):
+        program = auto_commit.PROGRAM
+        original = digest('original')
+        facts = ['unit 33:2 '+original, 'checks function 33:20', 'binding 33:20', 'binding 33:21']
+        obj = digest('partial object')
+        outputs = {auto_commit.MAPPING: digest('mapping'), SOURCE: digest('partial source'),
+                   'src/complete.cpp': digest('complete source')}
+        after = dict(state='exact', unit_state='incomplete', facts=facts, facts_sha256=digest(facts),
+                     source_sha256=outputs[SOURCE], object_sha256=obj)
+        complete = dict(program=program, unit='33:1', symbol='33:10', after=dict(state='exact', unit_state='complete'))
+        partial = dict(program=program, program_sha256=original, source=SOURCE, unit='33:2', symbol='33:20',
+                       description=outputs[auto_commit.MAPPING], partial={'33:21': 'different'},
+                       exact_symbols=['33:20'], after=after)
+        self.proof = dict(version=2, applied=True, before={}, outputs=outputs, units=[complete, partial],
+                          owners={'33:1': {}, '33:2': {}}, order=['33:1', '33:2'],
+                          joint=dict(complete=1, functions=2, objects={'33:1': digest('complete'), '33:2': obj}))
+
+    def name(self, proof):
+        return 'results/headers/owners-'+digest(dict(proof, applied=False))+'.json'
+
+    def test_delivery_counts_complete_owners_only_including_recovery(self):
+        for partial in ({'33:21': 'different'}, {}):
+            with self.subTest(partial=partial):
+                self.proof['units'][1]['partial'] = partial
+                name = self.name(self.proof)
+                expected = self.proof['outputs']
+                self.assertEqual(auto_commit._outputs(name, self.proof, {}), expected)
+                values = [name.encode()+b'\0', json.dumps(self.proof).encode()]
+                delivery = dict(status='pushed', commit='b'*40, sources=[SOURCE, 'src/complete.cpp'])
+                with patch.object(publish_git, '_git', side_effect=values*2):
+                    self.assertEqual(auto_commit.delivered_owners(None, delivery), ['33:1'])
+                    self.assertEqual(auto_commit.delivered_owners(None, delivery, incomplete=True), ['33:2'])
+
+    def test_resealed_inconsistent_partial_cannot_be_delivered(self):
+        for change in ('exact', 'duplicate', 'state', 'overlap', 'empty', 'complete', 'discard', 'key',
+                       'facts', 'binding', 'count', 'object', 'source', 'mapping', 'order', 'missing', 'stripped'):
+            with self.subTest(change=change):
+                proof = deepcopy(self.proof)
+                row = proof['units'][1]
+                if change == 'exact':
+                    row['symbol'] = '33:21'
+                elif change == 'duplicate':
+                    row['exact_symbols'] *= 2
+                elif change == 'state':
+                    row['partial']['33:21'] = 'exact'
+                elif change == 'overlap':
+                    row['partial']['33:20'] = 'unverified'
+                elif change == 'empty':
+                    row['exact_symbols'] = []
+                elif change == 'complete':
+                    row['after']['unit_state'] = 'complete'
+                elif change == 'discard':
+                    row['joint_discard'] = {}
+                elif change == 'key':
+                    row['partial']['bad'] = 'different'
+                elif change == 'facts':
+                    row['after']['facts_sha256'] = 'stale'
+                elif change == 'binding':
+                    row['after']['facts'].remove('binding 33:20')
+                    row['after']['facts_sha256'] = digest(row['after']['facts'])
+                elif change == 'count':
+                    proof['joint']['complete'] = 2
+                elif change == 'object':
+                    proof['joint']['objects']['33:2'] = digest('other object')
+                elif change == 'source':
+                    row['after']['source_sha256'] = digest('other source')
+                elif change == 'mapping':
+                    row['description'] = digest('other mapping')
+                elif change == 'order':
+                    row['exact_symbols'].insert(0, '33:22')
+                elif change == 'missing':
+                    del row['partial']
+                elif change == 'stripped':
+                    del row['partial'], row['exact_symbols']
+                with self.assertRaisesRegex(ReconError, 'partial'):
+                    auto_commit._outputs(self.name(proof), proof, {})
 
 
 class Publication(unittest.TestCase):
