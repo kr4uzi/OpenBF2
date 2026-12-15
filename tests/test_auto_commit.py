@@ -6,7 +6,8 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock, patch
 
-from recon import auto_commit, auto_dashboard, auto_promote, journal, loop, progress, publish_git
+from recon import (auto_advance, auto_commit, auto_dashboard, auto_promote, auto_supervise,
+                   journal, loop, progress, publish_git)
 from recon.config import ReconError
 from recon.util import file_hash
 from support import git
@@ -96,6 +97,48 @@ class Publication(unittest.TestCase):
         self.assertNotIn('publication', result)
         self.assertFalse(self.intent.exists())
         self.assertEqual(self.tip(), self.parent)
+
+    def test_supervisor_unlocks_only_after_recovery_push_to_local_remote(self):
+        calls = []
+
+        def advance(view, units, allowance, **kwargs):
+            remaining = view.automatic_remaining()
+            calls.append((view.publication_pilot, allowance, remaining, self.tip()))
+            production = dict(status='current')
+            if len(calls) == 1:
+                self.assertTrue(view.reserve_automatic_job({}, '3:1'))
+                production = self.apply()
+            elif not view.publication_pilot:
+                for symbol in ('3:2', '3:3', '3:4'):
+                    self.assertTrue(view.reserve_automatic_job({}, symbol))
+            return dict(status='current', study=dict(status='validated'), production=production,
+                        dispatched=remaining)
+
+        # Let Git create and attach the commit. Reject only the bare repository update.
+        git(self.remote, 'config', 'receive.hideRefs', 'refs/heads/matching')
+        with patch.object(auto_advance, 'run', advance):
+            blocked = auto_supervise.run(self.config, limit=4, publish=True)
+            self.assertEqual(blocked['status'], 'blocked', blocked)
+            self.assertEqual(blocked['pilot']['status'], 'waiting')
+            self.assertEqual(blocked['pilot']['used'], 1)
+            commit = json.loads(self.intent.read_bytes())['commit']
+            self.assertEqual(self.git('rev-parse', 'HEAD'), commit)
+            self.assertEqual(self.tip(), self.parent)
+            self.assertEqual(calls, [(True, 1, 1, self.parent)])
+
+            git(self.remote, 'config', '--unset', 'receive.hideRefs')
+            result = auto_supervise.run(self.config, limit=4, publish=True, resume=True)
+
+        self.assertEqual(result['status'], 'complete', result)
+        self.assertEqual(calls[1:], [(True, 1, 0, commit), (False, 3, 3, commit)])
+        self.assertEqual(result['dispatched'], 4)
+        self.assertEqual(result['pilot']['status'], 'passed')
+        self.assertEqual(result['pilot']['commit'], commit)
+        self.assertEqual(result['pilot']['sources'], [SOURCE])
+        self.assertEqual(result['pilot']['used'], 1)
+        self.assertEqual(self.tip(), commit)
+        self.assertEqual(git(self.remote, 'show', 'matching:'+SOURCE), 'int a;')
+        self.assertFalse(self.intent.exists())
 
     def test_unreceipted_source_is_blocked(self):
         result = auto_dashboard.run(self.config, self.fixture.apply)

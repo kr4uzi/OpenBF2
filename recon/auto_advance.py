@@ -7,6 +7,10 @@ from .config import ReconError
 from .util import digest
 
 
+# The initial object is followed by at most four distinct alternatives.
+COMPLETION_TRIALS = 4
+
+
 def _paused(config):
     return auto.paused(auto_extend.extended(config)) or (auto_discover.pool(config)/'pause').exists()
 
@@ -80,7 +84,7 @@ def production(config, study, apply, resume=None, *, units=1):
     if resume == 'bootstrap' or not build.description_path(config, auto_plan.PROGRAM).exists():
         return auto_bootstrap.run(view, **options)
     if resume == 'owners':
-        return auto_promote.run(config, units, publish=apply, study=study)
+        return auto_promote.run(config, units, limit=COMPLETION_TRIALS, publish=apply, study=study)
     desc = None if resume else build.validate_description(auto.read(build.description_path(config, auto_plan.PROGRAM)))
     reports = {}
     for queue in auto_owners.queues(config):
@@ -97,7 +101,7 @@ def production(config, study, apply, resume=None, *, units=1):
     if not resume:
         if _resume(config):
             return dict(status='blocked', reason='pending symbol integration', queues=reports)
-        result = auto_promote.run(config, units, publish=apply, study=study)
+        result = auto_promote.run(config, units, limit=COMPLETION_TRIALS, publish=apply, study=study)
         if any(r['blocked'] for r in reports.values()):
             result['status'] = 'blocked'
         return dict(result, queues=reports)
@@ -145,6 +149,17 @@ def run(config, units, limit=0, *, publish=False, require_validated=False):
         if remaining and (evidence := auto_evidence.ensure(config)):
             result['evidence'] = evidence
         options = dict(continuation=True, production=validated) if remaining else {}
+        if remaining and publish and validated and not interrupted:
+            def before_workers():
+                if _paused(config):
+                    return True
+                outcome = result['production'] = production(config, study, True, units=units)
+                # Close this pass after any attempted installation or failure.
+                # Even a successful change makes the worker priorities stale.
+                return (outcome['status'] != 'current' or
+                        any(q.get('published') for q in outcome.get('queues', {}).values()))
+
+            options['before_workers'] = before_workers
         pool = result['pool'] = auto_discover.run(config, units, remaining, **options)
         if 'continuation' in pool:
             report = result['continuation'] = pool.pop('continuation')
@@ -157,7 +172,9 @@ def run(config, units, limit=0, *, publish=False, require_validated=False):
             return dict(result, stopped=pool['stopped'])
     if _paused(config):
         return dict(result, stopped='pause file')
-    outcome = result['production'] = production(config, study, publish, resume, units=units)
+    if 'production' not in result or result['dispatched']:
+        result['production'] = production(config, study, publish, resume, units=units)
+    outcome = result['production']
     if publish and outcome['status'] in ('blocked', 'partial'):
         result['status'] = 'blocked'
     if not resume and study['status'] == 'validated' and not _paused(config) and not _resume(config):

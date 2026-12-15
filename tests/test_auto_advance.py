@@ -21,6 +21,7 @@ class Advance(unittest.TestCase):
         self.study = self.enterContext(patch.object(ownership_profile, 'run', return_value=dict(status='measured')))
         self.repair = self.enterContext(patch.object(auto_repair, 'run', return_value=dict(trials=[])))
         self.more = self.enterContext(patch.object(auto_extend, 'run', return_value=dict(dispatched=1)))
+        self.discover = auto_discover.run
         self.pool = self.enterContext(patch.object(auto_discover, 'run', return_value=dict(dispatched=0)))
         self.bootstrap = self.enterContext(patch.object(auto_bootstrap, 'run', return_value=dict(status='published')))
         self.publish = self.enterContext(patch.object(auto_publish, 'run'))
@@ -61,6 +62,60 @@ class Advance(unittest.TestCase):
         self.assertEqual(result['continuation']['dispatched'], 1)
         self.assertEqual(result['pool']['dispatched'], 2)
         self.more.assert_not_called()
+
+    def local_pass(self, *outcomes):
+        """Exercise discovery's actual dispatch decision with one fresh continuation queue."""
+        self.study.return_value = dict(status='validated', winner='2')
+        self.pool.side_effect = self.discover
+        atomic_json(self.folder/'plan.json', dict(profile={}))
+        queue = SimpleNamespace(view=self.view, interrupted=False, replay=False,
+                                dispatched=0, blockers={}, deferred={})
+        self.enterContext(patch.object(advance.auto_evidence, 'ensure', return_value=None))
+        self.enterContext(patch('recon.auto_templates.run', return_value=dict(status='idle')))
+        self.enterContext(patch.object(auto_discover, 'refresh', return_value=(dict(order=[]), {}, None)))
+        self.enterContext(patch.object(auto_discover, 'status', return_value={}))
+        self.enterContext(patch.object(advance.auto_schedule, 'Policy'))
+        self.enterContext(patch.object(advance.auto_schedule, 'Queue', return_value=queue))
+        self.enterContext(patch.object(advance.auto_schedule, 'rank_types'))
+        promote = self.enterContext(patch.object(advance, 'production', side_effect=outcomes))
+
+        def worker(queues, image, limit):
+            self.assertEqual(promote.call_count, 1)
+            self.assertEqual(limit, 3)
+            queues[0].dispatched = 1
+            return 1, None
+
+        dispatch = self.enterContext(patch.object(advance.auto_schedule, 'dispatch', side_effect=worker))
+        result = advance.run(self.config, 2, 3, publish=True, require_validated=True)
+        return result, promote, dispatch
+
+    def test_attempted_promotion_blocks_fresh_workers_even_when_unsuccessful(self):
+        outcome = dict(status='blocked', owners={'33:1': dict(status='blocked')}, accepted=[])
+        result, promote, dispatch = self.local_pass(outcome)
+        promote.assert_called_once_with(self.config, self.study.return_value, True, units=2)
+        dispatch.assert_not_called()
+        self.assertTrue(result['pool']['local_only'])
+        self.assertEqual(result['production'], outcome)
+        self.assertEqual(result['status'], 'blocked')
+        self.assertEqual(result['dispatched'], 0)
+
+    def test_newly_published_body_stops_workers_even_with_current_owners(self):
+        outcome = dict(status='current', queues={'auto-next': dict(published=1)})
+        result, promote, dispatch = self.local_pass(outcome)
+        promote.assert_called_once()
+        dispatch.assert_not_called()
+        self.assertTrue(result['pool']['local_only'])
+        self.assertEqual(result['dispatched'], 0)
+
+    def test_no_local_attempt_or_progress_dispatches_then_rechecks_production(self):
+        idle = dict(status='current', queues={'auto-next': dict(published=0)})
+        after = dict(status='published', accepted=['33:1'])
+        result, promote, dispatch = self.local_pass(idle, after)
+        dispatch.assert_called_once()
+        self.assertEqual(promote.call_count, 2)
+        self.assertNotIn('local_only', result['pool'])
+        self.assertEqual(result['dispatched'], 1)
+        self.assertEqual(result['production'], after)
 
     def test_shared_limit_after_recovery_and_validated_study(self):
         atomic_json(self.folder/'run.json', dict(snapshot='checked', active={}))

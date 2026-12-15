@@ -28,6 +28,7 @@ the current limits of the compiler evidence.
 | `python3 -m recon auto evidence` | Build the private editor index, compare supported methods across images and read cached procedure observations. No worker calls. |
 | `python3 -m recon auto evidence --symbol 33:56334` | Also show the observations for this Linux symbol. Repeat the selector for other functions. |
 | `python3 -m recon auto schedule` | Preview pending worker priorities, saved batches, deferrals and new file admissions for production. No builds or worker requests. |
+| `python3 -m recon auto ledger` | Refresh the private Linux IA-32 target ledger and show the first ten eligible functions. Uses saved evidence without starting a compiler, decompiler or worker. |
 | `python3 -m recon auto discover` | Refresh the private list of eligible owners and reasons for exclusion without compiling or calling workers. |
 | `python3 -m recon auto expand --units 2 --limit 1` | Examine up to two owners and dispatch at most one function. Omit the function limit to measure new files without workers. |
 | `python3 -m recon auto recheck --unit 33:85` | Replay the enrolled file and its dependencies without workers. |
@@ -62,8 +63,25 @@ file per pass for each of discovery and promotion. A positive `--limit`
 enables workers, with at most three function jobs per pass and one total
 limit for the run. Each job can include multiple attempts and model tiers.
 Omitting `--limit` allows local measurements only. Omitting `--apply`
-previews production comparisons. The supervisor requires a validated
-compiler study before dispatch.
+previews production comparisons. With Git publication configured, supervised
+worker jobs require `--apply`. Dispatch requires a validated compiler study.
+
+An applying run with a positive job limit starts with a publication pilot.
+The coordinator tries local repairs and whole files first. Until a verified
+source change reaches its destination, at most three fresh function jobs
+can start, one per pass. The chosen file must fit the unused job allowance
+by its outstanding body count or supply a dependency requested by another
+file. A small body count cannot guarantee that data and linkage checks pass.
+The per-job attempt and spending limits still apply.
+
+With Git publication enabled the pilot needs a successful push including a
+verified change under `src/`. For local installations it requires a production
+change and a successful dashboard rebuild. A successful pilot releases the
+remaining job budget for this run. Otherwise the coordinator can continue
+local checks and stops as blocked when it runs out of work. Inspect
+`pilot`, `last.local_only`, `last.owner_trials` and `last.ledger` in the
+supervisor status. An unfinished pilot retains its used reservations across
+restarts. Resume an interrupted pilot pass with the same options.
 
 The supervisor records each function reservation before the worker starts
 in `state/auto-supervisor.json`. Repeat the same command after interruption
@@ -71,8 +89,9 @@ or a pause to recover the existing reservations. Add `--resume` to require
 recovery of the same run, including after resolving a blocked pass. It
 refuses changed command options, missing checkpoints and finished or idle
 runs. Without this guard, changing the options or starting again after a
-terminal result starts a fresh allowance. Prior queue outcomes, attempts
-and publication receipts remain in effect.
+terminal result starts a fresh run allowance. This cannot refill an
+unfinished publication pilot. Prior queue outcomes, attempts and
+publication receipts remain in effect.
 `auto status` includes the latest pass summary. An SSH timeout or transport
 exit 255 gets one retry per pass by default. Use `--retries 0` to stop on
 the first transport failure. Model delivery and attempt recovery remain
@@ -303,11 +322,13 @@ compiler invocation for a source is separate from a host or identity failure.
 Only measured files enter coverage. The status command counts the earlier
 pilot through the continuation, then adds the disjoint pool.
 
-The pinned reference provides 56 additional candidates with 278 mapped
+The pinned reference provides 71 additional candidates with 403 mapped
 bodies. Discovery keeps existing conversions intact. For a skipped draft
-it can retain simple callback and array declarations, normalize a template
-parameter or remove inactive client declarations under the dedicated build
-settings. An opaque enum draft is allowed only for parameter declarations
+it can retain simple callback, array and map declarations, normalize a
+template parameter or remove inactive client declarations under the dedicated
+build settings. Linux IA-32 drafts can select width-specific layout checks
+and a dedicated type alias with a supported declaration. The compiler
+still checks the retained sizes and offsets. An opaque enum draft is allowed only for parameter declarations
 in headers, with a unique definition and no other uses in the file or its
 include closure. These conversions establish no layout or match facts.
 The measured examples cover StatsMonitor, ClientInfo and
@@ -324,6 +345,22 @@ each checkpoint. `admissions` lists new files in the order proposed for
 measurement. Requested providers come first, followed by files with fewer
 mapped bodies. The reference include closure and current production file
 hashes estimate how much header work each file needs.
+
+`auto ledger` writes a checksummed snapshot to
+`state/auto-evidence/ledger.json`. It covers the continuation and discovery
+drafts, including build failures and files awaiting measurement. It records
+the queue state, blockers, dependencies, measured gaps and selection order.
+`pilot_candidate` shows the best current file for a fresh three-job pilot.
+The supervisor recalculates the choice after admissions and local work,
+using the actual remaining allowance. Saved work takes precedence.
+
+Before fresh supervised worker selection, the coordinator refreshes the
+private procedure index for up to 1,024 distinct functions and writes the
+ledger. The graph comes from checked disassembly. The `ghidra` count covers
+only current, validated observations of individual functions. A completed
+program import alone supplies no pseudocode credit. The snapshot omits
+pseudocode. The scheduler recomputes priorities from current inputs and
+never uses the snapshot to award a match.
 
 `blockers` and `blocked_files` distinguish virtual dispatch, declarations,
 dependencies, compiler settings, storage and body differences. The category
@@ -345,21 +382,27 @@ Production scheduling prefers providers and retries supported by new
 evidence, then bodies that can publish independently or have fewer
 unfinished siblings. Remaining ties favor fewer unverified functions and
 fewer other unresolved checks in the same object. The queue stores these
-counts separately from the function evidence and ignores stale object
-hashes. A parked function in an unmapped file holds back fresh sibling
-requests until a recheck resolves it. Saved work and eligible retries can
-still run. Independent queues can run concurrently. Each new function
-checkpoints before another is selected from the same queue.
+counts separately from the function evidence. Stale or missing object
+counts produce an unknown gap (`null`) that sorts after measured values.
+When ordinary work runs out, an unmapped file with one parked body can
+receive one fresh sibling job per pass. Among comparable siblings the
+scheduler favors corroborating evidence and higher baseline agreement.
+Two unresolved parked bodies suspend fresh sibling jobs until a repair
+or retry resolves one. Saved work and eligible retries can still run.
+Independent queues can run concurrently. Each new function checkpoints
+before another is selected from the same queue.
 
 For measured work the compiler supplies the actual dependencies. Count each
 project header once, excluding the source itself and kit files. For otherwise
 equal work prefer fewer headers that need adding or changing, then fewer
 headers overall. Break ties
 by unambiguous cross-build confidence, current type evidence, more owners
-sharing the [same declaration](automatic-types.md), fewer distinct callees
-and indirect call sites, function size and symbol identity. Among new files at equal header cost, prefer stronger links and
-then more distinct linked functions. A missing or ambiguous listing has unknown
-cost. Calls help order work without requiring every callee to be reconstructed.
+sharing the [same declaration](automatic-types.md) and the procedure graph.
+Prefer complete samples, fewer unresolved and indirect sites, fewer distinct
+callees, current decompiler evidence and more distinct callers. Unknown
+graphs rank below known samples. Call cost, function size and symbol identity
+break remaining ties. Calls help order work without requiring every callee
+to be reconstructed.
 
 An automatic single-function job can stop early after five consecutive
 non-exact comparisons across at least two tiers, including at least two
@@ -464,9 +507,15 @@ bodies in the chosen queue.
 ### Adding a source file
 
 After the initial installation, `auto advance` also tries up to `--units`
-new production mappings, with one repair proposal per file. This is
-separate from its isolated discovery bound and its `--limit` worker
-budget. Use `auto promote` to run just this stage. Its `--limit` sets
+new production mappings per check, with up to four distinct repair proposals
+per file. An applying pass checks production before requesting fresh workers.
+If it attempts a file or publishes a body, the next pass reassesses the
+queue. Otherwise it can dispatch workers and check their results in the
+same pass. A regression-free improvement that preserves newly matched
+symbols can supply the starting point for another proposal within the same
+bound. Each proposal still needs the complete independent comparison.
+
+Use `auto promote` to run just this stage. Its `--limit` sets
 the number of completion proposals per file, in addition to the first
 source comparison. Both bounds default to one. A preview runs the real
 compiler and joint comparison without installing sources.
@@ -549,8 +598,9 @@ Each trial lists newly matched symbols and their byte sizes in
 between trials and give no production credit on their own.
 With `--apply`, automatic selection records blocked trials under `state/owners/blocked/`.
 An improved, regression-free source can be retained privately under
-`state/owners/trials/`. After requested providers, promotion prefers fewer missing or
-byte-different project headers, then the adjusted exact fraction. Unchanged
+`state/owners/trials/`. Promotion first tries files where every mapped body
+matches. Within each group it prefers requested providers, less outstanding
+work, fewer changed project headers and a higher adjusted exact fraction. Unchanged
 blocked candidates yield to other files. A changed mapping for a provider
 named by a foreign literal can trigger a fresh trial. Use an explicit
 `--unit` to retry. A partial batch reports the outcome

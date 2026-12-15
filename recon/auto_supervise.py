@@ -4,7 +4,7 @@ import re
 import threading
 import time
 
-from . import auto, auto_advance, auto_dashboard, auto_discover, build, journal
+from . import auto, auto_advance, auto_dashboard, auto_discover, auto_pilot, build, journal
 from .config import ReconError
 from .output import status as log
 from .util import atomic_json, digest, file_hash
@@ -82,6 +82,12 @@ def _report(result):
     pool = result.get('pool', {})
     templates = result.get('templates', {})
     return dict(dispatched=result.get('dispatched', 0), selected=pool.get('selected', []),
+                local_only=pool.get('local_only', False), pilot_owner=pool.get('pilot_owner'),
+                ledger=pool.get('ledger', {}).get('summary'),
+                repairs=len(pool.get('repairs', [])), deferred=len(pool.get('deferred', {})),
+                blocked_owners=sum(v.startswith('unchanged blocked trial') for v in
+                                   production.get('deferred', {}).values()),
+                owner_trials={k: len(v.get('trials', [])) for k, v in owners.items()},
                 templates={k: templates[k] for k in ('status', 'reason', 'experiments') if k in templates},
                 blocked_files=len(pool.get('blocked', {})), study=study.get('status'),
                 production=production.get('status'), accepted=production.get('accepted', []),
@@ -169,6 +175,12 @@ def _supervise(view, units, limit, passes, retries, publish, windows, resume):
     options = dict(units=units, limit=limit, passes=passes, retries=retries, publish=publish, windows=windows)
     path = _path(view)
     state = _read(path)
+    prior = state.get('pilot')
+    if limit and not publish and getattr(view, 'local', {}).get('publication'):
+        raise ReconError('use --apply for supervised jobs with configured source publication')
+    if (prior and prior.get('status') == 'waiting' and 'before' in state
+            and state.get('options') != options):
+        raise ReconError('resume the interrupted publication pilot with its original options')
     if resume and (state.get('status') not in ('running', 'paused', 'blocked')
                    or state.get('options') != options or len(state['claims']) != state['dispatched']
                    or not 0 <= state['dispatched'] <= limit):
@@ -187,13 +199,24 @@ def _supervise(view, units, limit, passes, retries, publish, windows, resume):
     else:
         state = dict(version=1, options=options, status='running', passes=0, dispatched=0,
                      claims={}, retries=0, published=[])
+        if prior and prior.get('status') == 'waiting':
+            state['pilot'] = auto_pilot.start(prior)
+    if publish and limit and state.get('pilot', {}).get('status') != 'passed':
+        state['pilot'] = auto_pilot.start(state.get('pilot'))
+
+    def pending():
+        return publish and state.get('pilot', {}).get('status') == 'waiting'
+
     claims_lock = threading.Lock()
 
     def remaining():
         # A restarted pass can contain already completed peers as well as
         # interrupted claims. Only fresh batches need unused reservations.
         with claims_lock:
-            return min(limit, state['pass_start']+state['allowance'])-state['dispatched']
+            available = min(limit, state['pass_start']+state['allowance'])-state['dispatched']
+            if pending():
+                available = min(available, auto_pilot.BUDGET-state['pilot']['used'])
+            return available
 
     def reserve(plan, symbol, retry=None):
         # Write ahead of the worker. One resumed function may reuse its own
@@ -203,6 +226,10 @@ def _supervise(view, units, limit, passes, retries, publish, windows, resume):
             if key not in state['claims']:
                 if state['dispatched'] >= limit:
                     return False
+                if pending():
+                    if state['pilot']['used'] >= auto_pilot.BUDGET:
+                        return False
+                    state['pilot']['used'] += 1
                 state['claims'][key] = symbol
                 state['dispatched'] += 1
                 _save(path, state)
@@ -223,12 +250,17 @@ def _supervise(view, units, limit, passes, retries, publish, windows, resume):
             if passes is not None and state['passes'] >= passes:
                 return stop('complete', 'pass limit')
             if limit and state['dispatched'] >= limit:
+                if pending():
+                    return stop('blocked', auto_pilot.STOP)
                 return stop('complete', 'function limit')
             state['before'] = frontier(view)
-            state['allowance'] = min(3, limit-state['dispatched'])
+            state['allowance'] = min(1 if pending() else 3, limit-state['dispatched'])
             state['attempt'] = 0
         # An older checkpoint lacks a per-pass count. Its total still binds.
         state.setdefault('pass_start', state['dispatched'])
+        view.publication_pilot = pending()
+        if view.publication_pilot:
+            view.pilot_remaining = min(limit-state['dispatched'], auto_pilot.BUDGET-state['pilot']['used'])
         _save(path, state)
         log('Automatic pass', state['passes']+1, 'jobs reserved', state['dispatched'], flush=True)
 
@@ -243,6 +275,10 @@ def _supervise(view, units, limit, passes, retries, publish, windows, resume):
                 if publication['status'] == 'blocked':
                     return stop('blocked', publication['reason'])
                 state['last_push'] = publication
+            if pending() and (proof := auto_pilot.accepted(view, result)):
+                state['pilot'].update(status='passed', **proof)
+                _save(path, state)
+                log('Verified source publication, enabling general workers', flush=True)
             transient = next((v for v in [row['reason'], *row['owners'].values()] if _transient(v)), None)
         except ReconError as error:
             if not _transient(error):
@@ -259,6 +295,8 @@ def _supervise(view, units, limit, passes, retries, publish, windows, resume):
         if result.get('dashboard', {}).get('status') == 'blocked':
             return stop('blocked', row['reason'])
         if result.get('stopped') == 'supervisor function limit':
+            if pending():
+                return stop('blocked', auto_pilot.STOP)
             return stop('complete', 'function limit')
         if 'stopped' in result:
             return stop('paused', result['stopped'])
@@ -279,7 +317,11 @@ def _supervise(view, units, limit, passes, retries, publish, windows, resume):
         state.pop('pass_start')
         _save(path, state)
         if limit and state['dispatched'] >= limit:
+            if pending():
+                return stop('blocked', auto_pilot.STOP)
             return stop('complete', 'function limit')
         if not changed:
+            if pending() and limit:
+                return stop('blocked', auto_pilot.STOP)
             return stop('blocked' if result.get('status') == 'blocked' else 'idle',
                         row['reason'] or 'no progress')
