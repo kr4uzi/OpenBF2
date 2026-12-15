@@ -89,7 +89,7 @@ def dependencies(name, graph):
 
 def discover(config):
     """Read pinned inputs once per invocation. No builds or worker requests."""
-    from . import auto_destructors, auto_storage
+    from . import auto_dedicated, auto_destructors, auto_storage
     parent = auto_plan.folder(auto_extend.extended(config))
     if not (parent/'baseline.json').exists():
         raise ReconError('prepare the measured continuation with auto recheck first')
@@ -125,10 +125,18 @@ def discover(config):
             if not selected:
                 raise ValueError('no independent indexed address and signature')
             local = auto_storage.provider(files, path, selected, image)
-            text = adapt(local.get(path, files[path]).decode('utf-8-sig'))
+            source_graph, source_files, drafts_cache = graph, files, cache
+            try:
+                text = adapt(local.get(path, files[path]).decode('utf-8-sig'))
+            except ReconError:
+                projection = auto_dedicated.project(profile, path, files, pinned) if not local else {}
+                if not projection:
+                    raise
+                source_files, drafts_cache = files | projection, {}
+                text = adapt(source_files[path].decode('utf-8-sig'))
+                source_graph = auto_dedicated.dependencies(graph, projection)
             marked, slots, rejected = auto_slots.map_slots(text, selected)
             family = None
-            source_graph, source_files, drafts_cache = graph, files, cache
             if not slots:
                 family = auto_destructors.identify(image, key, pool_, selected)
             if family:
@@ -137,11 +145,11 @@ def discover(config):
                 if errors:
                     raise ValueError(errors[sid])
                 rejected = {s: 'shares destructor body with '+sid for s in selected if s != sid}
-                projection = auto_destructors.declarations(path, files, pinned)
+                projection = auto_destructors.declarations(path, source_files, pinned)
                 if projection:
                     # Keep this consumer's reduced aggregate out of every
                     # other owner's header cache and dependency graph.
-                    source_files, drafts_cache = files | projection, {}
+                    source_files, drafts_cache = source_files | projection, {}
                     source_graph = type_inventory.graph(source_files)
             if not slots:
                 raise ValueError(next(iter(rejected.values()), 'no mapped body'))
