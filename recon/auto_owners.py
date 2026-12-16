@@ -349,6 +349,7 @@ def _rank(detail):
 
 
 def _alternatives(owner, image, live, changes, expected, report, parent, limit):
+    from . import auto_type_events
     files = live | changes
     options = iter(_proposals(owner, files, report, image))
     first = next(options, None)
@@ -363,6 +364,17 @@ def _alternatives(owner, image, live, changes, expected, report, parent, limit):
         combined = dict(seed, kind='initialization', changes=edits | extra,
                         reason='Recheck file-local initialization and original symbol linkage.')
         options = chain((combined,), options)
+    # Keep the independent startup trial if the source spelling fails. The
+    # alternative is usable only if the reader itself newly matches.
+    if owner.path.startswith('src/Game/GameEvents/'):
+        staged = edits | (extra or {})
+        text = staged.get(owner.path, files[owner.path]).decode()
+        reader = auto_type_events.repair_reader(image, owner.path, text, report)
+        if reader:
+            sid, source = reader
+            trial = dict(seed, kind='scalar-reader', reader=sid, changes=staged | {owner.path: source.encode()},
+                         reason='Check separate scalar temporaries at the linked stream reads.')
+            options = chain((trial,), options)
     for proposal in islice(options, limit+1):
         edits = proposal['changes'].copy()
         additional = set(proposal.get('reused', [])) - expected
@@ -376,6 +388,8 @@ def _alternatives(owner, image, live, changes, expected, report, parent, limit):
             else:
                 comparison.style(data.decode(), header=True)
         note = dict(kind=proposal['kind'], reason=proposal['reason'])
+        if proposal['kind'] == 'scalar-reader':
+            note['reader'] = proposal['reader']
         if parent:
             note['parent'] = parent
         yield changes | edits, expected | additional, note
@@ -431,6 +445,8 @@ def attempt(config, image, owner, live, desc, profile, scope, limit, result, *, 
             trials.append(dict(note, state='failed', error=str(error)))
             continue
         trials.append(dict(note, **detail))
+        if note['kind'] == 'scalar-reader' and note['reader'] not in detail['new_matches']:
+            continue
         if passed:
             result['reused'] = sorted(set(reused) | (dependencies - expected))
             return edits, mapping

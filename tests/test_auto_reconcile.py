@@ -81,6 +81,25 @@ class SharedDeclarations(unittest.TestCase):
             for new, old in [(broad+b' ', narrow), (broad, narrow+b' ')]:
                 self.assertIn(path, proposal({PATH: b'', path: new}, {path: old})['conflicts'])
 
+    def test_out_of_line_event_destructor_reuses_only_the_checked_pair(self):
+        path = 'src/Game/Common/GameEvent.h'
+        self.assertIn(path, rec._NARROW)
+        body = header('class GameEvent { public: virtual ~GameEvent() {} virtual void executeClient(); };')
+        declaration = body.replace(b'() {}', b'();')
+        live = {path: declaration}
+        with patch.dict(rec._OUT_OF_LINE, {path: (pin(body), pin(declaration))}):
+            dep = dict(path='/checkout/'+path, sha256=pin(body))
+            self.assertTrue(rec.shared_header({'header': dep}, {path: pin(declaration)}))
+            self.assertFalse(rec.shared_header({'header': dep}, {path: pin(body)}))
+            self.assertFalse(rec.shared_header({'header': dict(dep, sha256='')}, {path: pin(declaration)}))
+        with patch.dict(rec._NARROW, {path: (pin(body), pin(declaration))}):
+            result = proposal({PATH: b'', path: body}, live)
+            self.assertEqual(result, dict(changes={}, conflicts={}, reused=[path]))
+            for different in (body.replace(b'void', b'bool'), body.replace(b'Event {', b'Event : public IBase {'),
+                              body.replace(b'{}', b'{ release(); }')):
+                self.assertIn(path, proposal({PATH: b'', path: different}, live)['conflicts'])
+            self.assertIn(path, proposal({PATH: b'', path: body}, {path: declaration.replace(b'void', b'bool')})['conflicts'])
+
     def test_release_assertion_preserved_exactly_once(self):
         path = rec.serial.DEBUG
         macro = rec.stream_tree.ASSERT_MACRO
@@ -93,6 +112,12 @@ class SharedDeclarations(unittest.TestCase):
             self.assertIn(b'DebugTypeError = 6', updated)
             self.assertIn(b'operator<<', updated)
             self.assertEqual(proposal(files, {path: updated})['reused'], [path])
+            use = files | {PATH: b'Debug(DEBUGTYPE_7);'}
+            ranged = proposal(use, {path: updated})['changes'][path]
+            self.assertIn(b'DEBUGTYPE_7 = 7', ranged)
+            self.assertEqual(ranged.count(macro.encode()), 1)
+            self.assertEqual(proposal(files, {path: ranged})['reused'], [path])
+            self.assertIn(path, proposal(use, {path: ranged.replace(b'= 7', b'= 8')})['conflicts'])
             for bad in (base.replace(b'BF_ASSERT', b'OTHER'), updated.replace(b'= 6', b'= 5')):
                 self.assertIn(path, proposal(files, {path: bad})['conflicts'])
 
@@ -110,4 +135,9 @@ class SharedDeclarations(unittest.TestCase):
             self.assertIn(b'bool hasError()', changes[path])
             self.assertIn(b'void clearError()', changes[path])
             self.assertEqual(proposal(files, changes)['changes'], {})
+            use = files | {PATH: b'stream->setError(4);'}
+            ranged = changes | proposal(use, changes)['changes']
+            self.assertIn(b'void setError(int code)', ranged[path])
+            self.assertEqual(proposal(files, ranged)['changes'], {})
+            self.assertEqual(proposal(use, ranged)['changes'], {})
             self.assertIn(path, proposal(files | {PATH: b'// x.hasError()'}, {path: base})['reused'])

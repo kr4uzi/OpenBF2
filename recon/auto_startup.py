@@ -230,7 +230,7 @@ def propose(image, path, files, writable, report):
         text = _statics(image, scoped, rows, files[path].decode(), files.get('src/Math/Vec3.h', b''))
         edits = {}
         sibling = path[:-4]+'.h'
-        event = re.fullmatch(r'src/Game/GameEvents/(\w+Event)\.cpp', path, re.ASCII)
+        event = re.fullmatch(r'src/Game/(?:GameEvents|Common)/(\w+Event)\.cpp', path, re.ASCII)
         if event:
             cls = event[1]
             if sibling in writable:

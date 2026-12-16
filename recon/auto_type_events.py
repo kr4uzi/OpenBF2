@@ -2,7 +2,8 @@
 from hashlib import sha256
 import re
 
-from . import auto_returns, auto_serialization as serial, comparison, source, type_evidence
+from . import auto_returns, auto_serialization as serial, auto_slots, comparison, retail_calls, source, type_evidence
+from .config import ReconError
 
 
 # Bind both known shared declarations, including the separate return-type trial.
@@ -110,6 +111,110 @@ def _reader(body, code):
         return
     return ('{\n    '+field[3]+' = static_cast<unsigned '+kind+'>(stream->readUnsigned('
             +field[2]+'));\n\n'+_ERROR+'\n}')
+
+
+_FIELD = re.compile(
+    r'\s+int ([a-z]\w*) = 0;\s+stream->readBits\(&\1, (1|8|16|32)\);\s+'
+    r'(m_\w+) = (\1|\(\1 == 1\)|static_cast<unsigned (?:char|short|int)>\(\1\));', re.ASCII)
+
+
+def _read_sites(code):
+    # The word-sized second store adds a one-byte operand-size prefix.
+    if len(code) == 167:
+        return (40, 77, 115 if code[85] == 0x66 else 114)
+    return {135: (44, 81), 158: (40, 77, 114), 199: (40, 77, 114, 151)}.get(len(code), ())
+
+
+def scalar_reader(body, code, calls, address, target):
+    """Try a separate decoded value for each observed scalar read. No declaration changes."""
+    sites = _read_sites(code)
+    if (not sites or calls != [(address+offset, target) for offset in sites]
+            or not body.startswith('{') or not body.endswith('}') or '\\' in body or '??' in body):
+        return
+    text = re.sub(r'//[^\n]*', '', body)
+    used = {'stream'}
+    start, pos = 0, 1
+    result = ['{']
+    for n, offset in enumerate(sites):
+        field = _FIELD.match(text, pos)
+        if not field:
+            return
+        name, bits, member, expr = field.groups()
+        raw = name+'Bits'
+        if used.intersection((name, raw, member)):
+            return
+        used.update((name, raw, member))
+        pos = field.end()
+        # The argument slot points to a separate, zero-initialized word on each call.
+        slot = bytes([0xf4-4*n])
+        before = code[start:offset]
+        passed = b'\xc7\x45'+slot+bytes(4)+bytes.fromhex('89442404 893424')
+        if (code[offset] != 0xe8 or retail_calls._target(address+offset, code[offset:offset+5]) != target
+                or not before.endswith(passed) or b'\x8d\x45'+slot not in before):
+            return
+        # An immediate move to eax, ecx or edx precedes the width argument.
+        width = int(bits).to_bytes(4, 'little')
+        if not any(bytes([0x89, 0x44+8*reg, 0x24, 8]) in before.partition(bytes([0xb8+reg])+width)[2]
+                   for reg in range(3)):
+            return
+        stores = {(1, '('+name+' == 1)'): '0f9443', (8, name): '8943', (32, name): '8943',
+                  (8, 'static_cast<unsigned char>('+name+')'): '8843',
+                  (16, 'static_cast<unsigned short>('+name+')'): '668943',
+                  (32, 'static_cast<unsigned int>('+name+')'): '8943'}
+        store = stores.get((int(bits), expr))
+        start = offset+5
+        after = code[start:sites[n+1] if n+1 < len(sites) else len(code)]
+        load = b'\x83\x7d'+slot+b'\x01' if bits == '1' else b'\x8b\x45'+slot
+        # The next width can be loaded into ecx or edx before this member store.
+        if not store or not re.match(re.escape(load)+rb'(?:[\xb9\xba].\x00\x00\x00)?'
+                                     +re.escape(bytes.fromhex(store))+rb'[\x0c-\x7f]', after, re.S):
+            return
+        kind = 'int' if bits == '32' and expr == name else 'unsigned int'
+        result.extend([f'    {kind} {raw} = 0;', f'    stream->readBits(&{raw}, {bits});',
+                       f'    {kind} {name} = {raw};', f'    {member} = {expr};', ''])
+    if (text[pos:-1].strip() not in (_SUCCESS.strip(), _ERROR.strip())
+            or bytes.fromhex('807e1c00 74') not in after):
+        return
+    return '\n'.join([*result, _ERROR, '}'])
+
+
+def repair_reader(image, path, text, report):
+    """Offer a body for one differing, marked event reader in a fresh owner report."""
+    from . import auto_startup
+    event = re.fullmatch(r'src/Game/GameEvents/(\w+Event)\.cpp', path, re.ASCII)
+    if (not event or image is None or report.get('program_sha256') != serial.PROGRAM_SHA
+            or sha256(image.data).hexdigest() != serial.PROGRAM_SHA):
+        return
+    cls = event[1]
+    name = f'_ZN4dice3hfe{len(cls)}{cls}11deSerializeEPNS0_2io9BitStreamE'
+    try:
+        owner = image.file_record(report['unit']['index'])
+        if report['unit'] != dict(table=owner.table, index=owner.index, name=owner.name) or owner.name != cls+'.cpp':
+            return
+        row, = [r for r in report['checks'] if r['check'] == 'functions' and r['name'] == name]
+        fn = row['function']
+        symbol = image.function(name)
+        original = dict(table=symbol.table, index=symbol.index, address=symbol.value)
+        if (row['state'] != 'different' or fn['state'] != 'different' or fn['original'] != original
+                or fn['name'] != name or fn['original_size'] != symbol.size or symbol.binding != 1):
+            return
+        marker = f'slot_{symbol.table}_{symbol.index}'
+        expected = '// Target dice::hfe::'+cls+'::deSerialize\n'
+        if not auto_slots.declarations(text, marker, '').startswith(expected):
+            return
+        body = _body(text, marker, cls, 'deSerialize')
+        if not body:
+            return
+        code = auto_startup._code(image, symbol)
+        target = image.function('_ZN4dice3hfe2io9BitStream8readBitsEPvj').value
+        calls = [(symbol.value+i, retail_calls._target(symbol.value+i, code[i:i+5])) for i in _read_sites(code)]
+        changed = scalar_reader(body, code, calls, symbol.value, target)
+        if changed:
+            start = text.index(body, text.index('/* recon:'+marker+' */'))
+            updated = text[:start]+comparison.body_bytes(changed.encode()).decode()+text[start+len(body):]
+            return f'{symbol.table}:{symbol.index}', updated
+    except (KeyError, ValueError, ReconError):
+        return
 
 
 def propose(plan, item, files, headers, evidence, symbol, calls, image, base, *, exact=False):

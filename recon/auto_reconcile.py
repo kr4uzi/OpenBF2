@@ -13,9 +13,16 @@ from .config import ReconError
 from .util import file_hash
 
 
+_OUT_OF_LINE = {
+    # The compared event base declares its destructor out of line. Only the
+    # old empty inline body differs. Other base and return types stay blocked.
+    'src/Game/Common/GameEvent.h': ('1047c490bb65665a4946151f3b855eac02364f393c8a2591032cf08af8a96bab',
+                                    'b4371199d2d8ef6b3b6cab59406d5078822bfd4568ebebea844790eb547b88fd'),
+}
 # The full stream interface adds a string reader. The larger input header
 # contains device APIs unrelated to the checked player input record.
 _NARROW = {
+    **_OUT_OF_LINE,
     'src/IO/Stream/IStream.h': ('6b58d5c0b97466602842771ce0adedff308eff3ef32b66dd8e1461f99a0b9942',
                                '7c83e3fbf4fa2dc13de4cf77fbc1f88bf735f60ab3a5a9c840f0bd45b351aa39'),
     'src/IO/Input/Input.h': ('eb2203b65df365d8d9d4251992291465f32963a2da84da1ec3f5ab211d1f8d27',
@@ -28,6 +35,7 @@ _DEBUG_EDITS = (
     (b'    ~Debug();', b'    ~Debug();\n\n    template <typename T>\n'
      b'    Debug& operator<<(const T& value) { m_stream << value; return *this; }'),
 )
+_RANGE_TYPE = (b'DEBUGTYPE_6 = DebugTypeError };', b'DEBUGTYPE_6 = DebugTypeError, DEBUGTYPE_7 = 7 };')
 _ENUM = re.compile(r'^#ifndef PROBE_ENUM_([A-Za-z_]\w*)\n#define PROBE_ENUM_\1\n'
                    r'enum \1 \{ \1_UNRECOVERED = 0 \};\n#endif\n', re.M | re.ASCII)
 _BOTH = ('UpdateFreqencyType', 'ObjectLodType')
@@ -38,6 +46,17 @@ _GUARDED = {
     'src/Game/Objects/IPlayer.h': ('UpdateFreqencyType', 'PlayerVotingStatus'),
     'src/Scene/Object/ObjectManager.h': ('UpdateFreqencyType',),
 }
+
+
+def shared_header(dependencies, live):
+    """Identify consumers of a definition moved out of line, for scheduling only."""
+    for dep in dependencies.values():
+        if dep == 'kit':
+            continue
+        name = dep['path'].removeprefix('/checkout/')
+        if name in _OUT_OF_LINE and (dep['sha256'], live.get(name)) == _OUT_OF_LINE[name]:
+            return True
+    return False
 
 
 def pins(paths, live):
@@ -104,17 +123,19 @@ def _enums(files):
     return additions
 
 
-def _debug_views(live):
-    """Recognize exactly the approved release header or its extended form."""
-    current = before = live.get(serial.DEBUG, b'')
+def _debug_views(live, *, ranged=False):
+    """Recognize the release header and its two additive extensions."""
+    current = live.get(serial.DEBUG, b'')
+    before = current.replace(_RANGE_TYPE[1], _RANGE_TYPE[0])
     for small, extended in _DEBUG_EDITS:
         before = before.replace(extended, small)
     if sha256(before).hexdigest() == serial._DEBUG_SHA:
         extended = before
         for small, large in _DEBUG_EDITS:
             extended = extended.replace(small, large)
-        if current in (before, extended):
-            return before, extended
+        with_range = extended.replace(*_RANGE_TYPE)
+        if current in (before, extended, with_range):
+            return before, with_range if ranged or current == with_range else extended
     return None, None
 
 
@@ -161,7 +182,8 @@ def prepare(path, inputs, live, *, dedicated, config=None):
     """Return proposed files, extra live dependencies and the normal header overlay."""
     files = auto_headers.owner_inputs(path, inputs)
     files = auto_interfaces.project(config, path, files)
-    debug, extended_debug = _debug_views(live)
+    code = source.masked(files[path].decode())
+    debug, extended_debug = _debug_views(live, ranged=bool(re.search(r'\bDEBUGTYPE_7\b', code)))
     checked = live if not debug else live | {serial.DEBUG: debug}
     files, extra = serial.inputs(path, files, checked)
     files = files.copy()
@@ -172,7 +194,7 @@ def prepare(path, inputs, live, *, dedicated, config=None):
                 and sha256(live.get(name, b'')).hexdigest() == narrow):
             files[name] = live[name]
 
-    # Add only the two nonvirtual accessors exercised by event serializers.
+    # Extend the compared stream only for operations used in this source.
     stream = files.get(serial.STREAM, b'')
     updates = {}
     from .auto_type_events import original_header
@@ -182,9 +204,15 @@ def prepare(path, inputs, live, *, dedicated, config=None):
         extended = base.replace(b'    int getErrorStatus()', b'    bool hasError() const { return m_error; }\n'
                                 b'    void clearError() { m_errorCode = 0; m_error = false; }\n'
                                 b'    int getErrorStatus()')
-        if live.get(serial.STREAM) in (base, extended) and stream:
-            files[serial.STREAM] = live[serial.STREAM]
-            if re.search(r'(?:->|\.)(?:clearError|hasError)\(', source.masked(files[path].decode())):
+        ranged = extended.replace(b'    int getErrorStatus()',
+                                  b'    void setError(int code) { m_error = true; m_errorCode = code; }\n'
+                                  b'    int getErrorStatus()')
+        current = live.get(serial.STREAM)
+        if current in (base, extended, ranged) and stream:
+            files[serial.STREAM] = current
+            if re.search(r'(?:->|\.)setError\(', code):
+                updates[serial.STREAM] = ranged
+            elif current == base and re.search(r'(?:->|\.)(?:clearError|hasError)\(', code):
                 updates[serial.STREAM] = extended
             _prune(files, path)
 
