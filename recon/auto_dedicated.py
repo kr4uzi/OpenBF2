@@ -2,7 +2,8 @@
 from hashlib import sha256
 import re
 
-from . import auto_headers, comparison, source, type_inventory
+from . import auto_headers, comparison, header_platform, source, type_inventory
+from .config import ReconError
 
 
 def _enabled(profile):
@@ -34,6 +35,62 @@ def _conditions(spec):
             and set(spec['options']) <= flags):
         return _LINUX_SERVER
     return _SERVER
+
+
+_HEADER_GROUP = re.compile(r'^(#if [^\n]+)\n([^#]*?)(?:^(#else|#elif defined\(__i386__\))\n([^#]*?))?^#endif\n', re.M)
+_NAME = r'[A-Za-z_][A-Za-z_0-9]*'
+_TYPE = rf'{_NAME}(?:::{_NAME})*'
+_VALUE = rf'(?:const +)?{_TYPE}(?: *[&*])?'
+_ARG = rf'{_VALUE}(?: +{_NAME})?'
+_DECL = re.compile(rf'(?:static +)?{_VALUE} +{_NAME}\((?:{_ARG}(?:, *{_ARG})*)?\)(?: const)?;')
+_ALIAS = re.compile(rf'using +({_NAME}) *= *({_TYPE});')
+
+
+def _branch(match):
+    test, first, alternate, second = match.groups()
+    if test == '#if defined(_M_IX86) || defined(__i386__)' and alternate is None:
+        return first if header_platform._assertions(first) else match[0]
+    if (test, alternate) == ('#if defined(_M_IX86)', '#elif defined(__i386__)'):
+        if header_platform._assertions(first) and header_platform._assertions(second):
+            return second
+        return match[0]
+    if test not in _LINUX_SERVER or alternate not in (None, '#else'):
+        return match[0]
+    chosen = first if _LINUX_SERVER[test] else second or ''
+    # Both arms are reviewed before either can be discarded. No field,
+    # virtual slot, body, macro, or include can enter through this reduction.
+    for block in (first, second):
+        if block is not None:
+            comparison.style(block)
+    if second and (left := _ALIAS.fullmatch(first.strip())) and (right := _ALIAS.fullmatch(second.strip())):
+        if left[1] == right[1] and not any(auto_headers._UNSUPPORTED.search(m[2]) for m in (left, right)):
+            alias = left if _LINUX_SERVER[test] else right
+            return f'typedef {alias[2]} {alias[1]};\n'
+        return match[0]
+    for block in (first, second):
+        if block is None:
+            continue
+        if (not block.strip() or auto_headers._UNSUPPORTED.search(block)
+                or re.search(r'\b(?:return|virtual|delete|throw|new|using|typedef)\b', block)
+                or not all(_DECL.fullmatch(line.strip()) for line in block.splitlines() if line.strip())):
+            return match[0]
+    return chosen
+
+
+def header(profile, data):
+    """Retry failed private header drafts only under the known IA32 server profile."""
+    if not _enabled(profile) or _conditions(profile['spec']) != _LINUX_SERVER:
+        return None
+    try:
+        clean = auto_headers._clean(data)
+        projected = _HEADER_GROUP.sub(_branch, clean)
+        if clean != projected:
+            # Reject remaining nested, unknown or incomplete groups. The caller
+            # must still pass the ordinary draft checks on the retained text.
+            comparison.style(projected, header=True)
+            return projected.encode()
+    except (ValueError, ReconError):
+        return None
 
 
 def _source(data, conditions):

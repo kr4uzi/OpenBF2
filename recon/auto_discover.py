@@ -87,6 +87,19 @@ def dependencies(name, graph):
     return closure
 
 
+def header_draft(profile, name, data, graph):
+    """Use identical conversions for the isolated header survey and owner builds."""
+    from . import auto_dedicated
+    options = dict(linux_ia32=profile['program'] == 'bf2-linux-ia32',
+                   dedicated='-DDEDICATED=1' in profile['spec']['options'])
+    result = header_drafts.discovery(name, data, graph, **options)
+    if result[2] and (projected := auto_dedicated.header(profile, data)):
+        candidate = header_drafts.discovery(name, projected, graph, **options)
+        if not candidate[2]:
+            return candidate
+    return result
+
+
 def discover(config):
     """Read pinned inputs once per invocation. No builds or worker requests."""
     from . import auto_dedicated, auto_destructors, auto_storage
@@ -159,9 +172,7 @@ def discover(config):
                 if name == path:
                     continue
                 if name not in pinned and name not in drafts_cache:
-                    drafts_cache[name] = header_drafts.discovery(
-                        name, source_files[name], source_graph, linux_ia32=profile['program'] == 'bf2-linux-ia32',
-                        dedicated='-DDEDICATED=1' in profile['spec']['options'])
+                    drafts_cache[name] = header_draft(profile, name, source_files[name], source_graph)
                 data = local.get(name, pinned.get(name))
                 if data is None:
                     data, _, issues = drafts_cache[name]

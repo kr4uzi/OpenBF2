@@ -108,6 +108,55 @@ class DedicatedDiscovery(unittest.TestCase):
         self.assertFalse(self.project(text.replace(b'return 0;', b'auto x = []() { return 0; };')))
         self.assertFalse(self.project(text, pinned={self.path}))
 
+    def test_declaration_header_requires_known_profile_and_rechecks_both_arms(self):
+        raw = (b'#ifndef WIDGET_H\n#define WIDGET_H\nclass Widget {\n'
+               b'#if !DEDICATED\n    float read() const;\n#endif\n'
+               b'#if DEDICATED && !defined(_MSC_VER)\n    static real::Value get(Input* arg);\n'
+               b'#else\n    int get() const;\n#endif\n};\n#endif\n')
+        project = auto_dedicated.header
+        self.assertIsNone(project(self.profile, raw))
+        spec = self.profile['spec']
+        spec.update(kit='gcc336-i386', compiler='g++-3.3')
+        data = project(self.profile, raw)
+        self.assertEqual(data, b'#ifndef WIDGET_H\n#define WIDGET_H\nclass Widget {\n'
+                         b'    static real::Value get(Input* arg);\n};\n#endif\n')
+        self.assertIsNone(project(self.profile, data))
+        for arm in (b'float read() const;', b'static real::Value get(Input* arg);', b'int get() const;'):
+            for bad in (b'int field;', b'int get() { return 0; }', b'virtual int get();', b'return get();',
+                        b'#include "Hidden.h"', b'#define X', b'#if DEDICATED\nint get();\n#endif',
+                        b'asm("x");', b'auto value();', b'int get();\\', b'/* recon: x */'):
+                with self.subTest(arm=arm, bad=bad):
+                    self.assertIsNone(project(self.profile, raw.replace(arm, bad)))
+        for extra in ('-UDEDICATED', '-D_WIN32', '-m64', '-include'):
+            with patch.dict(spec, options=spec['options']+[extra]):
+                self.assertIsNone(project(self.profile, raw))
+        self.assertIsNone(project(self.profile, raw.replace(b'#if !DEDICATED', b'#if UNKNOWN')))
+        self.assertIsNone(project(self.profile, raw.replace(b'#else', b'#else\n#else')))
+        self.assertIsNone(project(self.profile, raw.removesuffix(b'#endif\n')))
+        self.profile['program'] = 'bf2-linux-amd64'
+        self.assertIsNone(project(self.profile, raw))
+
+    def test_header_alias_and_width_checks_retain_selected_declarations(self):
+        self.profile['spec'].update(kit='gcc336-i386', compiler='g++-3.3')
+        data = (b'#if DEDICATED\nusing Value=real::Type;\n#else\nusing Value = float;\n#endif\n'
+                b'#if defined(_M_IX86)\nstatic_assert(sizeof(Value) == 4, "other");\n'
+                b'#elif defined(__i386__)\nstatic_assert(sizeof(Value) == 12, "linux");\n#endif\n')
+        result = auto_dedicated.header(self.profile, data)
+        self.assertEqual(result, b'typedef real::Type Value;\nstatic_assert(sizeof(Value) == 12, "linux");\n')
+        name = 'lib/Widget.h'
+        graph = type_inventory.graph({name: data})
+        draft, _, errors = header_drafts.discovery(name, result, graph, linux_ia32=True, dedicated=True)
+        self.assertFalse(errors)
+        self.assertIn(b'sizeof(Value) == 12', draft)
+        check = b'static_assert(sizeof(Value) == 12, "x86");\n'
+        both = b'#if defined(_M_IX86) || defined(__i386__)\n'+check+b'#endif\n'
+        self.assertEqual(auto_dedicated.header(self.profile, both), check)
+        self.assertIsNone(auto_dedicated.header(self.profile, both.replace(check, b'int field;\n')))
+        for bad in (data.replace(b'Value =', b'Other ='), data.replace(b'float;', b'float; int field;'),
+                    data.replace(b'float;', b'auto;'),
+                    data.replace(b'sizeof(Value) == 4', b'run()'), data.replace(b'__i386__', b'__LP64__')):
+            self.assertIsNone(auto_dedicated.header(self.profile, bad))
+
     def test_unknown_nested_or_malformed_guards_are_rejected(self):
         for directive in (b'#if DEDICATED && OTHER', b'#ifdef DEDICATED', b'#if defined(_WIN32)',
                           b'#if !DEDICATED\n#if DEDICATED\n#endif', b'#if DEDICATED\n#undef DEDICATED',
