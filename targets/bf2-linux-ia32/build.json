@@ -46,6 +46,44 @@
       "runtime": "33:34",
       "source": "src/Game/MapInfo.cpp"
     },
+    "33:145": {
+      "bodies": {
+        "33:27020": "slot_33_27020",
+        "33:49899": "slot_33_49899",
+        "33:51245": "slot_33_51245",
+        "33:54228": "slot_33_54228"
+      },
+      "kind": "source",
+      "name": "AmbientEffectAreaEvent.cpp",
+      "option_set": "streams",
+      "partial": {
+        "33:27020": "different",
+        "33:49899": "different",
+        "33:54228": "different"
+      },
+      "runtime": "33:34",
+      "source": "src/Game/GameEvents/AmbientEffectAreaEvent.cpp"
+    },
+    "33:171": {
+      "bodies": {
+        "33:23274": "slot_33_23274",
+        "33:32407": "slot_33_32407",
+        "33:47680": "slot_33_47680",
+        "33:49421": "slot_33_49421",
+        "33:54963": "slot_33_54963"
+      },
+      "kind": "source",
+      "name": "ChangePlayerNameEvent.cpp",
+      "option_set": "streams",
+      "partial": {
+        "33:32407": "different",
+        "33:47680": "different",
+        "33:49421": "different",
+        "33:54963": "different"
+      },
+      "runtime": "33:34",
+      "source": "src/Game/GameEvents/ChangePlayerNameEvent.cpp"
+    },
     "33:1777": {
       "bodies": {
         "33:54562": "slot_33_54562"
@@ -73,6 +111,24 @@
       "runtime": "33:34",
       "source": "src/Game/GameEvents/ConnectionTypeEvent.cpp"
     },
+    "33:237": {
+      "bodies": {
+        "33:42946": "slot_33_42946",
+        "33:48371": "slot_33_48371",
+        "33:60446": "slot_33_60446",
+        "33:64014": "slot_33_64014"
+      },
+      "kind": "source",
+      "name": "DataBlockEvent.cpp",
+      "option_set": "streams",
+      "partial": {
+        "33:42946": "different",
+        "33:48371": "different",
+        "33:64014": "different"
+      },
+      "runtime": "33:34",
+      "source": "src/Game/GameEvents/DataBlockEvent.cpp"
+    },
     "33:243": {
       "bodies": {
         "33:33497": "slot_33_33497",
@@ -89,6 +145,58 @@
       },
       "runtime": "33:34",
       "source": "src/Game/GameEvents/DestroyObjectEvent.cpp"
+    },
+    "33:264": {
+      "bodies": {
+        "33:23366": "slot_33_23366",
+        "33:26598": "slot_33_26598",
+        "33:28816": "slot_33_28816",
+        "33:62273": "slot_33_62273"
+      },
+      "kind": "source",
+      "name": "EndOfRoundEvent.cpp",
+      "option_set": "streams",
+      "partial": {
+        "33:23366": "different",
+        "33:28816": "different",
+        "33:62273": "different"
+      },
+      "runtime": "33:34",
+      "source": "src/Game/GameEvents/EndOfRoundEvent.cpp"
+    },
+    "33:270": {
+      "bodies": {
+        "33:37533": "slot_33_37533",
+        "33:39182": "slot_33_39182",
+        "33:51904": "slot_33_51904",
+        "33:66110": "slot_33_66110"
+      },
+      "kind": "source",
+      "name": "EnterVehicleEvent.cpp",
+      "option_set": "streams",
+      "partial": {
+        "33:37533": "different",
+        "33:39182": "different"
+      },
+      "runtime": "33:34",
+      "source": "src/Game/GameEvents/EnterVehicleEvent.cpp"
+    },
+    "33:276": {
+      "bodies": {
+        "33:12526": "slot_33_12526",
+        "33:41616": "slot_33_41616",
+        "33:54617": "slot_33_54617",
+        "33:65229": "slot_33_65229"
+      },
+      "kind": "source",
+      "name": "ExitVehicleEvent.cpp",
+      "option_set": "streams",
+      "partial": {
+        "33:12526": "different",
+        "33:65229": "different"
+      },
+      "runtime": "33:34",
+      "source": "src/Game/GameEvents/ExitVehicleEvent.cpp"
     },
     "33:323": {
       "bodies": {
@@ -131,6 +239,24 @@
       "name": "crtstuff.c",
       "option_set": "streams",
       "source": ""
+    },
+    "33:359": {
+      "bodies": {
+        "33:17269": "slot_33_17269",
+        "33:46749": "slot_33_46749",
+        "33:54740": "slot_33_54740",
+        "33:61218": "slot_33_61218"
+      },
+      "kind": "source",
+      "name": "KickBanEvent.cpp",
+      "option_set": "streams",
+      "partial": {
+        "33:46749": "different",
+        "33:54740": "different",
+        "33:61218": "different"
+      },
+      "runtime": "33:34",
+      "source": "src/Game/GameEvents/KickBanEvent.cpp"
     },
     "33:3927": {
       "bodies": {
@@ -178,6 +304,25 @@
       "option_set": "streams",
       "source": "src/IO/Stream/StreamUtil.cpp"
     },
+    "33:456": {
+      "bodies": {
+        "33:13089": "slot_33_13089",
+        "33:30939": "slot_33_30939",
+        "33:35948": "slot_33_35948",
+        "33:56885": "slot_33_56885",
+        "33:67120": "slot_33_67120"
+      },
+      "kind": "source",
+      "name": "SetPrivateSquadEvent.cpp",
+      "option_set": "streams",
+      "partial": {
+        "33:13089": "different",
+        "33:35948": "unverified",
+        "33:67120": "different"
+      },
+      "runtime": "33:34",
+      "source": "src/Game/GameEvents/SetPrivateSquadEvent.cpp"
+    },
     "33:4677": {
       "bodies": {
         "33:13234": "slot_33_13234",
@@ -206,6 +351,24 @@
       "name": "MemStream.cpp",
       "option_set": "streams",
       "source": "src/IO/Stream/MemStream.cpp"
+    },
+    "33:487": {
+      "bodies": {
+        "33:33376": "slot_33_33376",
+        "33:37296": "slot_33_37296",
+        "33:40869": "slot_33_40869",
+        "33:46657": "slot_33_46657"
+      },
+      "kind": "source",
+      "name": "StringBlockEvent.cpp",
+      "option_set": "streams",
+      "partial": {
+        "33:33376": "different",
+        "33:40869": "different",
+        "33:46657": "different"
+      },
+      "runtime": "33:34",
+      "source": "src/Game/GameEvents/StringBlockEvent.cpp"
     },
     "33:499": {
       "bodies": {
@@ -241,6 +404,25 @@
       },
       "runtime": "33:34",
       "source": "src/Game/GameEvents/VerifyPlayerTeamEvent.cpp"
+    },
+    "33:547": {
+      "bodies": {
+        "33:12323": "slot_33_12323",
+        "33:20258": "slot_33_20258",
+        "33:54035": "slot_33_54035",
+        "33:57219": "slot_33_57219",
+        "33:64446": "slot_33_64446"
+      },
+      "kind": "source",
+      "name": "VoipOnOffEvent.cpp",
+      "option_set": "streams",
+      "partial": {
+        "33:12323": "different",
+        "33:54035": "different",
+        "33:64446": "different"
+      },
+      "runtime": "33:34",
+      "source": "src/Game/GameEvents/VoipOnOffEvent.cpp"
     },
     "33:553": {
       "bodies": {
