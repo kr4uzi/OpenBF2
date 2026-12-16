@@ -33,6 +33,12 @@ def index(policy, plans, *, prepare=False):
         summary = auto_graph.prepare(policy.config, policy.profile, items, limit=1024)
     policy.direct = {}
     policy.graph = auto_graph.signals(policy.config, policy.profile, items, direct=policy.direct)
+    seed = getattr(policy.config, 'data', {}).get('run', {}).get('random_seed')
+    if seed is not None:
+        pilot = getattr(policy.config, 'publication_pilot', None)
+        if pilot is None:
+            pilot = _pilot_remaining(policy.config) > 0
+        policy.random_seed = None if pilot else seed
     return summary
 
 
@@ -53,7 +59,8 @@ def snapshot(config, policy, queues, drafts, order, index):
             if offer:
                 row['ranking'] = {k: offer[k] for k in (
                     'remaining', 'unit_gaps', 'unverified', 'unresolved', 'headers', 'calls', 'parked_siblings',
-                    'correspondence', 'type_consumers', 'issue_impact', 'refill', 'retry', 'independent') if k in offer}
+                    'correspondence', 'type_consumers', 'issue_impact', 'refill', 'retry', 'independent',
+                    'sample') if k in offer}
             if queue is None:
                 row['state'] = 'unmeasured' if key in admissions else 'build blocked'
             else:
@@ -80,6 +87,8 @@ def snapshot(config, policy, queues, drafts, order, index):
                   graphs=len(policy.graph), ghidra=sum(v['ghidra'] for v in policy.graph.values()),
                   ready=len(ready), admissions=len(admissions))
     budget = _pilot_remaining(config)
+    if getattr(policy, 'random_seed', None) is not None:
+        counts['random_seed'] = policy.random_seed
     doc = dict(version=1, program=policy.profile['program'], program_sha256=policy.profile['program_sha256'],
                production=digest(policy.live), summary=counts, units=units, admissions=admissions,
                pilot_remaining=budget, pilot_candidate=auto_pilot.choose(

@@ -162,13 +162,14 @@ class Config:
             raise ReconError('run.executor: removed; configure models and tiers')
         if 'http_only' in run:
             expect(run['http_only'], bool, 'run.http_only')
-        for key, lower, upper in (('compile_workers', 0, 4), ('parallel_jobs', 1, 3)):
+        for key, lower, upper in (('compile_workers', 0, 4), ('parallel_jobs', 1, 3),
+                                  ('random_seed', 0, 2**63-1)):
             if key in run:
                 expect(run[key], int, 'run.' + key)
                 if not lower <= run[key] <= upper:
                     raise ReconError(f'run.{key}: expected {lower}..{upper}')
         if set(run) - {'workers', 'lease_seconds', 'max_attempts', 'gates', 'tmp_entries', 'tmp_depth',
-                       'http_only', 'compile_workers', 'parallel_jobs'}:
+                       'http_only', 'compile_workers', 'parallel_jobs', 'random_seed'}:
             raise ReconError('run: unknown key')
         from .chat import DEFAULTS
         chat = self.data.setdefault('chat', {})

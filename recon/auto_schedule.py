@@ -4,11 +4,13 @@ from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 from copy import copy
 from dataclasses import dataclass
+import math
 import threading
 
 from . import (auto, auto_blockers, auto_evidence, auto_plan, auto_published, auto_reconcile, build,
                comparison, disasm)
 from .config import ReconError
+from .output import status as log
 from .util import digest
 
 
@@ -47,6 +49,7 @@ class Policy:
         self.live = comparison.source_inputs(config.root)
         self.calls = {}
         self.graph = {}
+        self.random_seed = None
         self.evidence = auto_evidence.current(config, profile)
         self.providers = {}
         self.scope = None
@@ -132,7 +135,45 @@ def independent(policy, sid, notes=()):
     return all(s in policy.covered or s in provided for s in direct)
 
 
+def _draw(seed, *key):
+    """Stable exponential draw. Multiplying by cost gives inverse-cost selection odds."""
+    bits = int(digest([seed, *key])[:13], 16)
+    return -math.log((bits+1)/(2**52+1))
+
+
+def sample_body(policy, item, notes=()):
+    """Count outstanding callees and open sites, ignoring the number of callers."""
+    sid = item['symbol']
+    graph = policy.graph.get(sid)
+    direct = getattr(policy, 'direct', {}).get(sid)
+    pending = None
+    if graph and not graph['truncated'] and direct is not None:
+        provided = {n['symbol'] for n in notes}
+        known = sum(s in policy.covered or s in provided for s in direct)
+        pending = graph['callees']-known + max(graph['unresolved'], graph['indirect'])
+    group = 2 if pending is None else int(pending > 0)
+    cost = (1+(pending or 0)) * (1+item['size']/512)
+    return dict(group=group, pending=pending, cost=cost,
+                body=cost*_draw(policy.random_seed, 'body', item['unit'], sid))
+
+
+def sample_files(policy, rows, hints, finished):
+    """Each file gets one draw per dependency group, regardless of its size."""
+    groups = defaultdict(list)
+    for row in rows:
+        sample = row['sample'] = sample_body(policy, row, hints.get(row['symbol'], ()))
+        groups[row['unit'], bool(row.get('parked_siblings')), sample['group']].append(row)
+    for (key, _, _), items in groups.items():
+        cost = min(i['sample']['cost']*(1+(i['unresolved'] or 0)) for i in items)
+        draw = cost*_draw(policy.random_seed, 'file', key, finished.get(key, 0))
+        for item in items:
+            item['sample']['file'] = draw
+
+
 def rank(row):
+    if sample := row.get('sample'):
+        return (bool(row.get('parked_siblings')), sample['group'], sample['file'],
+                row['unit'], sample['body'], row['symbol'])
     missing, calls = row['unresolved'], row['calls']
     fallback = bool(row.get('parked_siblings'))
     evidence = (-auto_evidence.LEVELS.get(row.get('correspondence'), 0), not row.get('type_evidence'))
@@ -158,6 +199,10 @@ def draft_priority(plan, key, policy):
     remaining = len(plan.get('remainder', ())) if getattr(policy, 'scope', None) is not None else 0
     graph = getattr(policy, 'graph', {})
     items = plan.get('remainder', ())
+    if getattr(policy, 'random_seed', None) is not None:
+        rows = [dict(i, unresolved=missing) for i in items]
+        sample_files(policy, rows, {}, {})
+        return (2, *min(map(rank, rows), default=(False, 3)))
     hardest = max((graph.get(i['symbol']) for i in items), key=graph_rank, default=None)
     return (2, *rank(dict(needed_by=getattr(policy, 'providers', {}).get(key),
                           independent=bool(items) and all(independent(policy, i['symbol']) for i in items),
@@ -308,6 +353,10 @@ class Queue:
                 item['independent'] = independent(self.policy, item['symbol'], notes)
             item['calls'] = self.policy.calls.get(item['symbol'])
             item['type_consumers'] = getattr(self, 'type_consumers', {}).get(item['symbol'], 0)
+        if getattr(self.policy, 'random_seed', None) is not None:
+            finished = Counter(i['unit'] for i in plan['pilot']+plan['remainder']
+                               if i['symbol'] in state['finished'])
+            sample_files(self.policy, self.ready, getattr(self.view, 'exact_callees', {}), finished)
         self.ready.sort(key=rank)
 
     def priority(self):
@@ -419,7 +468,11 @@ def dispatch(queues, image, limit, *, resume_only=False):
                     size = min(size, sum(rank(i) < threshold for i in q.ready))
             groups = auto_extend.batches(q.root, q.plan, q.base, q.state,
                                          size=max(1, min(3, size)), ready=q.ready)
-            batch.append((q, rows, next(groups), bound))
+            group = next(groups)
+            if not q.replay and q.ready and (sample := q.ready[0].get('sample')):
+                log('Sampled', group[1][0]['symbol'], 'seed', q.policy.random_seed,
+                    'open dependencies', sample['pending'], flush=True)
+            batch.append((q, rows, group, bound))
         if not batch:
             continue
         from . import rea_queue

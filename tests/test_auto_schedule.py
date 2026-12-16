@@ -466,6 +466,68 @@ class Schedule(unittest.TestCase):
         self.assertEqual(q.state['finished']['3:11'], before['finished']['3:11'])
         self.assertNotIn('retried', q.state)
 
+    def test_sampled_refill_broadens_only_the_complexity_cutoff(self):
+        q = self.stalled()
+        for graph in self.policy.graph.values():
+            graph.update(callees=5, unresolved=3, indirect=2)
+        self.assertFalse(auto_refill.replenish(self.policy, [q]))
+        self.policy.random_seed = 0
+        self.policy.direct['3:13'] = {'3:11'}
+        self.policy.graph['3:14']['truncated'] = True
+        self.assertFalse(auto_refill.replenish(self.policy, [q]))
+        self.policy.graph['3:14']['truncated'] = False
+        with patch.object(self.policy, 'owner', return_value=({}, 'header conflicts')):
+            self.assertFalse(auto_refill.replenish(self.policy, [q]))
+        self.policy.refill = set()
+        q.refresh()
+        self.assertEqual(auto_refill.replenish(self.policy, [q]), {'3:14': '3:1'})
+        self.assertEqual(q.ready[0]['sample']['pending'], 8)
+        self.assertEqual(schedule.dispatch([q], None, 3), (1, None))
+        self.assertEqual(self.calls, ['3:14'])
+        self.assertFalse(auto_refill.replenish(self.policy, [q]))
+
+    def test_sampling_ranks_verified_leaves_first_and_counts_only_open_edges(self):
+        self.production('3:1', '3:2', '3:3')
+        self.policy.random_seed = 8
+        self.policy.covered = {'3:77': '3:7'}
+        self.policy.direct = {'3:11': {'3:77', '3:78'}, '3:22': set()}
+        leaf = dict(ghidra=False, truncated=False, callers=99, callees=2, indirect=0, unresolved=0)
+        self.policy.graph = {'3:11': leaf, '3:22': dict(leaf, callers=0, callees=0, unresolved=1)}
+        q = self.queue([('3:1', {}, [('3:11', 900)]), ('3:2', {}, [('3:22', 9)]),
+                        ('3:3', {}, [('3:33', 1)])])
+        q.view.exact_callees = {'3:11': [dict(symbol='3:78')]}
+        q.view.issue_priority = {'3:33': 1000, '3:22': 999}
+        q.refresh()
+        self.assertEqual([r['symbol'] for r in q.ready], ['3:11', '3:22', '3:33'])
+        self.assertEqual([r['sample']['pending'] for r in q.ready], [0, 1, None])
+        self.assertEqual(schedule.sample_body(self.policy, q.ready[0])['pending'], 1)
+        self.assertTrue(q.ready[0]['independent'])
+
+    def test_file_draws_are_stable_independent_of_sibling_count_and_seeded(self):
+        self.production('3:1', '3:2')
+        q = self.queue([('3:1', {}, [('3:11', 50), ('3:12', 50)]), ('3:2', {}, [('3:22', 50)])])
+        draws = set()
+        for seed in range(12):
+            self.policy.random_seed = seed
+            q.refresh()
+            first = [dict(i) for i in q.ready]
+            draws.add(first[0]['unit'])
+            q.refresh()
+            self.assertEqual(q.ready, first)
+            siblings = [i for i in first if i['unit'] == '3:1']
+            self.assertEqual(siblings[0]['sample']['file'], siblings[1]['sample']['file'])
+            single = dict(siblings[0])
+            schedule.sample_files(self.policy, [single], {}, {})
+            self.assertEqual(single, siblings[0])
+        self.assertEqual(draws, {'3:1', '3:2'})
+        # A saved batch remains authoritative even with a different draw.
+        sid = q.ready[-1]['symbol']
+        q.state['batch'] = dict(phase='batch-2', symbols=[sid])
+        atomic_json(q.root/'run.json', q.state)
+        q.refresh()
+        self.assertEqual(schedule.dispatch([q], None, 1), (1, None))
+        self.assertEqual(self.calls, [sid])
+
     def test_refill_yields_to_ordinary_work_and_cannot_override_other_gates(self):
         q = self.stalled()
         other = self.queue([('3:2', {}, [('3:20', 5)])], pool=True)

@@ -568,7 +568,7 @@ def run(config, units, limit=0, *, continuation=False, production=False, before_
             if limit and not config.publication_pilot and not order:
                 selection['refill'] = auto_refill.replenish(policy, queues)
                 if selection['refill']:
-                    log('Additional independent offers', len(selection['refill']), flush=True)
+                    log('Additional sibling offers', len(selection['refill']), flush=True)
             selection['ledger'] = auto_ledger.snapshot(config, policy, queues, drafts,
                                                       [k for k in order if k not in admitted], index)
         # A local production transaction must finish before the next paid

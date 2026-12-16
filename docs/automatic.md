@@ -431,7 +431,7 @@ replays a successful result. An unchanged rejected proposal stays parked.
 Full byte agreement awaiting storage proof can trigger an independent unit
 trial even when the queue has no exact function for that file.
 
-Production scheduling prefers larger `issue_impact` counts, providers and retries supported by new
+By default production scheduling prefers larger `issue_impact` counts, providers and retries supported by new
 evidence, then opportunities to finish an otherwise complete file.
 For ordinary work it next prefers independent functions with a complete
 call graph, no unresolved or indirect sites, and only verified direct
@@ -457,6 +457,31 @@ The supervisor records these offers in `last.refill`. Normal ownership,
 header, budget and comparison checks still apply.
 Independent queues can run concurrently. Each new function checkpoints
 before another is selected from the same queue.
+
+### Reproducible random selection
+
+Set `random_seed = 42` in the local `[run]` section to sample work after
+the publication pilot. Any integer from zero through 2^63 minus one
+works. Omit the key to restore the default ordering. The preview and
+supervisor use the same seed. A saved batch or interrupted job always
+resumes first.
+
+Within ordinary work, the scheduler first draws among files with a
+complete graph and no outstanding calls. Files with open dependencies
+come next, then files with incomplete graph evidence. Each file gets one
+draw in each group it qualifies for, regardless of how many bodies it
+contains. A second draw orders functions within the file. Shorter
+functions and fewer outstanding callees and call sites improve the odds.
+The file draw also favors fewer header changes. Incoming calls carry no
+penalty. A new finished job changes the file's next draw.
+
+With no ordinary offers or new admissions, the same sampling can select
+one untried sibling per stalled file without the default size, call-count
+and percentage cutoffs. Incomplete graphs and direct calls to parked
+functions still disqualify these offers. The ledger records the seed,
+dependency counts and scores. The supervisor logs the selected symbol
+and seed when it saves a new batch. Selection never changes comparison,
+retry, publication or spending rules.
 
 For measured work the compiler supplies the actual dependencies. Count each
 project header once, excluding the source itself and kit files. For otherwise

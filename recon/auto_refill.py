@@ -117,6 +117,11 @@ def _candidate(policy, q, item, parked):
     graph = policy.graph.get(sid)
     if (not graph or graph['truncated'] or sid not in policy.direct or policy.direct[sid] & parked):
         return
+    if getattr(policy, 'random_seed', None) is not None:
+        from .auto_schedule import sample_body
+        notes = getattr(q.view, 'exact_callees', {}).get(sid, ())
+        sample = sample_body(policy, item, notes)
+        return (sample['group'], sample['body'], sid)
     # A virtual call can remain unresolved even when its class and
     # declaration are available. Offer a short measured sibling after
     # closed graphs and near matches, never a previously failed body.
@@ -131,7 +136,7 @@ def _candidate(policy, q, item, parked):
 
 
 def replenish(policy, queues):
-    """Offer one independent unattempted sibling per stalled file as a last resort."""
+    """Offer one unattempted sibling per stalled file as a last resort."""
     if (not getattr(policy, 'direct', None) or policy.scope is None or policy.owners is not None
             or any(q.eligible() for q in queues)):
         return {}
