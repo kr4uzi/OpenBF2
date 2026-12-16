@@ -166,9 +166,33 @@ def _report(config, state):
                 **totals)
 
 
+def _production(config):
+    """Last validated dashboard totals, independent of this run's worker claims."""
+    from . import auto_plan, progress, progress_inventory
+    path = config.root/progress.DATA
+    if not path.exists():
+        return None
+    try:
+        if path.resolve() != path:
+            return None
+        inventory = {r['program']: r for r in progress_inventory.inventory(config)}
+        records, _ = progress.read(config, inventory)
+        record = records.get(auto_plan.PROGRAM)
+        if record:
+            measured = record['match']
+            return dict(program=auto_plan.PROGRAM, day=record['day'],
+                        exact_functions=measured['functions']['exact'], exact_bytes=measured['bytes']['exact'],
+                        complete_units=measured['units']['complete'], partial_units=measured.get('partial_units'))
+    except (OSError, KeyError, ValueError, TypeError, AttributeError, ReconError):
+        # An unavailable or inconsistent dashboard must not obscure job costs.
+        return None
+
+
 def report(config):
     """Use engine manifests directly, without adding their usage-log copies a second time."""
     try:
-        return _report(config, auto_supervise._read(auto_supervise._path(config)))
+        result = _report(config, auto_supervise._read(auto_supervise._path(config)))
+        result['production'] = _production(config)
+        return result
     except (OSError, KeyError, ValueError, TypeError, AttributeError, OverflowError):
         raise ReconError('malformed supervisor accounting inputs') from None

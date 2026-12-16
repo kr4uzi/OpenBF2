@@ -41,7 +41,7 @@ the current limits of the compiler evidence.
 | `python3 -m recon auto supervise --passes 2 --units 1 --limit 3 --apply` | Run up to two passes with a total budget of three function jobs. Install only independently verified changes. |
 | `python3 -m recon auto windows --compile` | Compile the current shared production sources for the Windows dedicated server and record a provisional comparison. Omit `--compile` for an offline replay. |
 | `python3 -m recon auto bootstrap` | Preview the first complete production units. Add `--apply` to request installation after validation. |
-| `python3 -m recon auto promote --units 2 --limit 1` | Try up to two new production units with one completion proposal per file. No worker calls. Add `--apply` to install complete units. |
+| `python3 -m recon auto promote --units 2 --limit 1` | Try up to two new production units with one completion proposal per file. No worker calls. Add `--apply` to install verified changes. |
 | `python3 -m recon auto promote --unit 33:571` | Select one unmapped continuation or enrolled file, including a previously blocked file. |
 | `python3 -m recon auto eligible` | Inspect production mappings for exact checkpoint bodies. |
 | `python3 -m recon auto publish --symbol 33:51921 --unit 33:85` | Request an independent production comparison for a mapped pool body. Omit `--unit` for the continuation. |
@@ -123,6 +123,12 @@ An empty denominator gives `null`. Pending requests, unknown charges or
 missing manifests leave the full cost unavailable. Fields beginning with
 `known_` sum just the recorded charges. Repeated source and truncated output
 are breakdowns of that spend. Command runs contribute time only.
+
+The separate `production` entry shows the most recent validated Linux
+dashboard totals across runs. It includes exact functions, exact bytes,
+complete units and partial units. It is `null` when the dashboard cannot
+be validated. Local comparisons can increase those totals during a pass
+with zero worker claims.
 
 The `activity` section reports the current phase, last source build and
 running counts of built, cached and failed source objects, including builds
@@ -364,7 +370,10 @@ still checks the retained sizes and offsets. An opaque enum draft is allowed onl
 in headers, with a unique definition and no other uses in the file or its
 include closure. For previously rejected sources the Linux server profile
 can select literal `#if DEDICATED` and `#if !DEDICATED` branches when the
-build unambiguously sets the switch to one. Discovery preserves line
+build unambiguously sets the switch to one. With the registered server
+compiler and a restricted set of options, it also recognizes the conjunction
+of dedicated mode and an absent client compiler macro, and its two literal
+negations. It checks both arms against the source rules. Discovery preserves line
 numbers and rebuilds the affected include graph. A pinned draft with a
 known three-argument vector constructor can use C++98 direct initialization.
 These conversions establish no layout or match facts.
@@ -725,7 +734,27 @@ Completion removes the partial markers. A single-body edit cannot bypass
 the file replay. The efficiency report counts partial files separately
 from completed units.
 
-A partial candidate is replayed on its own against the production tree.
+After recovery and before general discovery, the coordinator tries unmapped
+files that already have a measured exact body and can reuse a checked
+out-of-line declaration. Both header hashes must match the supported pair.
+The event base destructor is one such declaration. When an event reader has
+several scalar fields, a trial can separate the temporary storage for each
+read after checking the call targets, bit widths and conversions. The reader
+itself must gain an exact match for that alternative to be retained.
+
+Ordinary partial candidates are replayed individually. Up to `--units`
+consumers of a shared declaration can share one production comparison.
+Each file first passes its own trial. Later partials can add files without
+editing inputs already present in the staged tree. The combined build must
+reproduce every selected object and preserve earlier evidence. A joint
+conflict triggers one fresh comparison of the first file alone, unless
+that file produced different objects from identical inputs. Recovery
+always requires the original group and order. With parallel compilation
+enabled, the two full production comparisons run concurrently. With at
+least three workers, earlier files also receive their independent checks
+in parallel on the proposed objects. Installed sources are measured again
+before publication.
+
 A differing weak copy can invalidate an earlier proof of a discarded
 definition, even in another file. A trial records the symbols still
 waiting for a verified provider in `missing_weak`. A provider makes
@@ -762,7 +791,7 @@ work, fewer changed project headers and a higher adjusted exact fraction. Unchan
 blocked candidates yield to other files. A changed mapping for a provider
 named by a foreign literal can trigger a fresh trial. Use an explicit
 `--unit` to retry. A partial batch reports the outcome
-of every selected file. Only complete owners enter the production tree.
+of every selected file. Partial files carry their unresolved markers.
 The header receipt records the preimages and new hashes. The mapping
 is written last. An interrupted publication must replay the same evidence
 before new work can run. A conflicting edit stops recovery.
