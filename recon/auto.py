@@ -57,12 +57,14 @@ class Candidate(comparison.Unit):
             raise ReconError('changed queue build description')
 
     def cross_context(self):
-        from . import auto_evidence, auto_issue_notes, auto_refill, auto_type_plan
+        from . import auto_evidence, auto_header_pool, auto_issue_notes, auto_refill, auto_type_plan
         links = auto_evidence.worker_links(self.config, self.profile, self.item, self.source, self.body())
         hints = auto_type_plan.hints(self.config, self.plan, self.item, self.before, image=self.original)
         notes = auto_issue_notes.hints(self.config, self.item, self.before)
         support = auto_refill.hints(self.config, self.item)
-        return links + ('\n'+hints if hints else '') + ('\n'+notes if notes else '') + support
+        sizes = auto_header_pool.hints(self.config, self.plan['profile'], self.item,
+                                       self.before.get('dependencies', {}))
+        return links + ('\n'+hints if hints else '') + ('\n'+notes if notes else '') + support + sizes
 
     def analysis_context(self, *, code_limit, limit):
         return rea.worker_section(self.config, self.profile, self.item,

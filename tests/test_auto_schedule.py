@@ -528,6 +528,20 @@ class Schedule(unittest.TestCase):
         self.assertEqual(schedule.dispatch([q], None, 1), (1, None))
         self.assertEqual(self.calls, [sid])
 
+    def test_header_survey_only_discounts_identical_compiler_inputs(self):
+        self.policy.random_seed = 0
+        files = {'src/A.cpp': 'cpp', 'src/A.h': 'new', 'src/B.h': 'live', 'src/C.h': 'other'}
+        self.policy.live = {'src/B.h': 'live'}
+        self.policy.observed_headers = dict(files, **{'src/C.h': 'old'})
+        self.assertEqual(schedule.observed_headers(self.policy, 'src/A.cpp', files), 1)
+        baseline = dict(unit='3:1', symbol='3:2', size=48, unresolved=2)
+        checked = dict(baseline, compiled_headers=1)
+        for row in (baseline, checked):
+            schedule.sample_files(self.policy, [row], {}, {})
+        self.assertLess(schedule.rank(checked), schedule.rank(baseline))
+        self.assertEqual(checked['unresolved'], 2)
+        self.assertIsNone(checked['sample']['pending'])
+
     def test_refill_yields_to_ordinary_work_and_cannot_override_other_gates(self):
         q = self.stalled()
         other = self.queue([('3:2', {}, [('3:20', 5)])], pool=True)

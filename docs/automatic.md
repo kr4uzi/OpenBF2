@@ -392,6 +392,25 @@ SimpleSoundTemplate. Seven of their ten bodies match on the first build.
 A worker also matches `ClientInfo::getNetBuffer`. The four matches in
 SimpleSoundTemplate cover 34 bytes in total. These are isolated measurements.
 
+### Checking the header pool
+
+`python3 -m recon.auto_header_pool` counts non-external project headers
+whose converted include closures pass the server's draft checks.
+`python3 -m recon.auto_header_pool --compile --workers 2` builds each
+eligible root in a disposable translation unit, starting with the
+smallest closures. Use `--limit 16` to bound new checks. The next
+invocation skips unchanged successes and compiler failures. Changed
+includes reopen the affected checks. A failed size probe can still
+yield a successful include-only build.
+
+`state/auto-evidence/header-pool.json` records the profile, source
+revision, dependency hashes, compiler results and candidate class sizes.
+The scheduler discounts a changed header's cost when its bytes match an
+observed input. Worker hints include a size only for a class named in
+the signature with the same measured project dependencies. A probe
+cannot establish the original layout, approve a header change or
+contribute to production coverage.
+
 ### Choosing work
 
 `auto schedule` shows the measured differences in `ready` and `deferred`.

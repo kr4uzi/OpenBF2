@@ -39,6 +39,9 @@ def index(policy, plans, *, prepare=False):
         if pilot is None:
             pilot = _pilot_remaining(policy.config) > 0
         policy.random_seed = None if pilot else seed
+        if not pilot:
+            from . import auto_header_pool
+            policy.observed_headers = auto_header_pool.observed(policy.config, policy.profile)
     return summary
 
 
@@ -60,7 +63,7 @@ def snapshot(config, policy, queues, drafts, order, index):
                 row['ranking'] = {k: offer[k] for k in (
                     'remaining', 'unit_gaps', 'unverified', 'unresolved', 'headers', 'calls', 'parked_siblings',
                     'correspondence', 'type_consumers', 'issue_impact', 'refill', 'retry', 'independent',
-                    'sample') if k in offer}
+                    'sample', 'compiled_headers') if k in offer}
             if queue is None:
                 row['state'] = 'unmeasured' if key in admissions else 'build blocked'
             else:
@@ -89,6 +92,7 @@ def snapshot(config, policy, queues, drafts, order, index):
     budget = _pilot_remaining(config)
     if getattr(policy, 'random_seed', None) is not None:
         counts['random_seed'] = policy.random_seed
+        counts['compiled_headers'] = len(getattr(policy, 'observed_headers', {}))
     doc = dict(version=1, program=policy.profile['program'], program_sha256=policy.profile['program_sha256'],
                production=digest(policy.live), summary=counts, units=units, admissions=admissions,
                pilot_remaining=budget, pilot_candidate=auto_pilot.choose(

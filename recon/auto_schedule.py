@@ -23,6 +23,13 @@ def dependency_cost(source, files, live):
     return sum(files[p] != live.get(p) for p in names), len(names)
 
 
+def observed_headers(policy, source, files):
+    """Count only actual compiler inputs that would change the live header set."""
+    observed = getattr(policy, 'observed_headers', {})
+    return sum(files[p] != policy.live.get(p) and files[p] == observed.get(p)
+               for p in files.keys()-{source})
+
+
 def call_cost(db, item):
     """A local estimate of call complexity. Unknown listings are never treated as leaves."""
     matches = []
@@ -50,6 +57,7 @@ class Policy:
         self.calls = {}
         self.graph = {}
         self.random_seed = None
+        self.observed_headers = {}
         self.evidence = auto_evidence.current(config, profile)
         self.providers = {}
         self.scope = None
@@ -105,6 +113,8 @@ class Policy:
                         headers=len(files)-1+len(extra))
             if overlay['conflicts']:
                 return cost, 'header conflicts: '+', '.join(sorted(overlay['conflicts']))
+        if self.observed_headers:
+            cost['compiled_headers'] = observed_headers(self, source, deps)
         return cost, None
 
 
@@ -164,7 +174,10 @@ def sample_files(policy, rows, hints, finished):
         sample = row['sample'] = sample_body(policy, row, hints.get(row['symbol'], ()))
         groups[row['unit'], bool(row.get('parked_siblings')), sample['group']].append(row)
     for (key, _, _), items in groups.items():
-        cost = min(i['sample']['cost']*(1+(i['unresolved'] or 0)) for i in items)
+        # A successful isolated compile lowers risk, but reconciliation and
+        # the shared source build are still required for every changed file.
+        cost = min(i['sample']['cost']*(1+(i['unresolved'] or 0)
+                   - 0.5*min(i.get('compiled_headers', 0), i['unresolved'] or 0)) for i in items)
         draw = cost*_draw(policy.random_seed, 'file', key, finished.get(key, 0))
         for item in items:
             item['sample']['file'] = draw
@@ -200,7 +213,8 @@ def draft_priority(plan, key, policy):
     graph = getattr(policy, 'graph', {})
     items = plan.get('remainder', ())
     if getattr(policy, 'random_seed', None) is not None:
-        rows = [dict(i, unresolved=missing) for i in items]
+        compiled = observed_headers(policy, plan['units'][key], plan['files'])
+        rows = [dict(i, unresolved=missing, compiled_headers=compiled) for i in items]
         sample_files(policy, rows, {}, {})
         return (2, *min(map(rank, rows), default=(False, 3)))
     hardest = max((graph.get(i['symbol']) for i in items), key=graph_rank, default=None)
@@ -339,6 +353,8 @@ class Queue:
                                baseline_percentage=self.rows[sid].get('percentage', 0))
             if refill:
                 support['refill'] = True
+            if 'compiled_headers' in cost:
+                support['compiled_headers'] = cost['compiled_headers']
             self.ready.append(dict(item, source=plan['units'][key], unresolved=cost.get('unresolved'),
                                    headers=cost.get('headers'), needed_by=self.policy.providers.get(key, []),
                                    retry=self.retries.get(sid), **progress.get(key, {}), **support))
