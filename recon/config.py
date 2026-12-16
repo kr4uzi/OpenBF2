@@ -1,5 +1,6 @@
 """Configuration overlay and paths, independent of the current directory."""
 import copy
+from datetime import datetime
 import math
 from pathlib import Path
 import re
@@ -53,8 +54,10 @@ class Config:
             for key in ('build_host', 'publication'):
                 if key in self.data:
                     raise ReconError(f'{key}: set only in recon.local.toml')
-            if isinstance(self.data.get('spending'), dict) and 'provider_managed' in self.data['spending']:
-                raise ReconError('spending.provider_managed: set only in recon.local.toml')
+            if isinstance(self.data.get('spending'), dict):
+                for key in ('provider_managed', 'stop_at'):
+                    if key in self.data['spending']:
+                        raise ReconError(f'spending.{key}: set only in recon.local.toml')
             committed_models = self.data.get('models', {})
             expect(committed_models, dict, 'models')
             for entry in committed_models.values():
@@ -104,7 +107,7 @@ class Config:
             raise ReconError('keys: use keys.local.toml, separate from configuration')
         spending = self.data.setdefault('spending', {})
         expect(spending, dict, 'spending')
-        if set(spending) - {'daily_limits', 'provider_managed'}:
+        if set(spending) - {'daily_limits', 'provider_managed', 'stop_at'}:
             raise ReconError('spending: unknown key')
         limits = spending.setdefault('daily_limits', {})
         expect(limits, dict, 'spending.daily_limits')
@@ -123,6 +126,20 @@ class Config:
                 raise ReconError('spending.provider_managed: key also in spending.daily_limits')
         if len(set(managed)) != len(managed):
             raise ReconError('spending.provider_managed: duplicate key name')
+        stops = spending.get('stop_at', {})
+        expect(stops, dict, 'spending.stop_at')
+        if stops != self.local.get('spending', {}).get('stop_at', {}):
+            raise ReconError('spending.stop_at: set only in recon.local.toml')
+        for name, value in stops.items():
+            if name not in limits and name not in managed:
+                raise ReconError('spending.stop_at: unknown spending key')
+            expect(value, str, 'spending.stop_at')
+            try:
+                stop = datetime.fromisoformat(value)
+            except ValueError:
+                raise ReconError('spending.stop_at: expected an ISO timestamp') from None
+            if stop.tzinfo is None:
+                raise ReconError('spending.stop_at: include a time zone offset')
         for section in ('reference', 'originals', 'programs', 'run', 'testing', 'container', 'media'):
             if section in self.data:
                 expect(self.data[section], dict, section)

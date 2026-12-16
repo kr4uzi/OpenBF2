@@ -247,7 +247,7 @@ def read_response(response, bound, deadline, *, truncate=False):
 def send(config, name, fixed, text, *, opener=None, trial=False, receive=None, slot=None, output_limit=None):
     """Return the command adapter's result shape; the opener is injectable offline."""
     from . import workers as w
-    from .usage import guarded, budget_reason
+    from .usage import guarded, budget_reason, cutoff_reason
     settings = config.data['models'][name]
     if output_limit is not None:
         settings = dict(settings, max_output_tokens=min(output_limit, settings['max_output_tokens']))
@@ -279,11 +279,13 @@ def send(config, name, fixed, text, *, opener=None, trial=False, receive=None, s
                     reason = 'models.'+name+': paused'
                 if parallel and config.automatic_cancelled.is_set():
                     reason = 'worker interrupted'
-                if reason:
-                    result.update(status='budget', sends=attempt, reason=reason)
-                    if not attempt:
-                        result.update(tokens=0, cost=0)
-                    break
+            else:
+                reason = cutoff_reason(config, settings['key'])
+            if reason:
+                result.update(status='budget', sends=attempt, reason=reason)
+                if not attempt:
+                    result.update(tokens=0, cost=0)
+                break
             result['sends'] = attempt+1
             transient = False
             response = None
