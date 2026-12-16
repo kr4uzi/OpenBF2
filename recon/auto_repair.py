@@ -188,6 +188,13 @@ def check(config, plan, image, state, current, key, item, proposal, body, *, typ
         edits[unit.source] = worker.body(body) if report.get('best') else (worker.source_root/worker.source).read_bytes()
     elif body:
         edits[unit.source] = unit.body(body)
+    if proposal['kind'] == 'boolean-accessors':
+        from . import auto_accessors
+        files = {p: (tree/p).read_bytes().decode() for p in state['files']}
+        if (shared or typed or body or auto_accessors.propose(plan, current, files)
+                != (key, item, proposal, None)):
+            raise ReconError('changed accessor proposal')
+        edits[unit.source] = proposal['definition'].encode()
     if proposal['kind'] == 'virtual-return':
         # The compiler's return convention is part of the declaration, not
         # expressible by a replacement body. Re-derive both edits locally.
@@ -225,6 +232,11 @@ def check(config, plan, image, state, current, key, item, proposal, body, *, typ
     if proposal['kind'] == 'event-registry-width':
         trial['reason'] = 'registry width diagnostic only'
         return trial
+    if proposal['kind'] == 'boolean-accessors':
+        trial['symbols'] = proposal['symbols']
+        if any(after[s]['state'] != 'exact' for s in proposal['symbols']):
+            trial['reason'] = 'accessor group remains unresolved'
+            return trial
     if after[sid]['state'] != 'exact':
         trial['reason'] = 'target remains unresolved'
         return trial
@@ -322,8 +334,11 @@ def prerequisite(config, plan, image, state, current, *, requests=False):
     root = auto_plan.folder(config)
     files = {p: (root/'current'/p).read_bytes().decode() for p in state['files']}
 
-    candidate = _candidate(config, plan, image, state, current, files, returns=True,
-                           histories=(state['finished'],) if requests else ())
+    from . import auto_accessors
+    candidate = auto_accessors.propose(plan, current, files)
+    if not candidate or candidate[0] in state.get('type_trials', {}):
+        candidate = _candidate(config, plan, image, state, current, files, returns=True,
+                               histories=(state['finished'],) if requests else ())
     if not candidate:
         return
     key, item, proposal, body = candidate

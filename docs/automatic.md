@@ -643,6 +643,14 @@ proof of external storage can supply a lead for the global provider
 inventory. Rejected trials stay recorded against the compiler inputs.
 Unrelated queue activity cannot renew them.
 
+In a single measured file, an exact boolean setter can also identify a
+candidate field type for its paired getter. For simple byte fields with
+an observed declaration offset, a local trial changes the declarations
+and removes redundant zero comparisons in the marked getters together.
+Every proposed getter must match. All previous facts must survive and a
+second build must reproduce the comparison before the isolated queue
+can keep the changes. The normal production checks still apply.
+
 ### Private evidence index
 
 With the [editor source](editor-units.md) configured, an `auto advance`

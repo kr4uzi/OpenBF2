@@ -387,7 +387,7 @@ def _continuation(config, policy):
 
 def _prerequisites(measured, policy):
     """Plan compiler work even for owners with no eligible paid request."""
-    from . import auto_returns
+    from . import auto_accessors, auto_returns
     tasks = []
     for key, queue in measured.items():
         if queue.interrupted or queue.replay or key in policy.mapped or key not in policy.scope:
@@ -395,6 +395,8 @@ def _prerequisites(measured, policy):
         kinds = {row['kind'] for row in queue.blockers.values()}
         if auto_returns.pending(queue.plan, queue.rows):
             kinds.add('dispatch')
+        if next(auto_accessors.pairs(queue.plan, queue.rows), None):
+            kinds.add('type')
         if not kinds:
             continue
         path = queue.plan['units'][key]
