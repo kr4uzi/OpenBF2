@@ -443,8 +443,11 @@ Two unresolved parked bodies normally suspend fresh sibling jobs.
 After the publication pilot, if there are no regular offers or new
 admissions, the coordinator can offer one untried sibling per stalled
 file. It requires a complete procedure sample with no direct edge to a
-parked body. The function must have at most two callees and no open
-sites, or at least 80% baseline agreement and at most one open site.
+parked body. It prefers at most two callees and no open sites, or at
+least 80% baseline agreement and at most one open site. A measured body
+of at most 512 bytes with positive agreement and at most two callees can
+also qualify with one unresolved or indirect site. Two such sites require
+at least 25% agreement or a checked decompiler observation.
 The supervisor records these offers in `last.refill`. Normal ownership,
 header, budget and comparison checks still apply.
 Independent queues can run concurrently. Each new function checkpoints

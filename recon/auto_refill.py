@@ -117,12 +117,17 @@ def _candidate(policy, q, item, parked):
     graph = policy.graph.get(sid)
     if (not graph or graph['truncated'] or sid not in policy.direct or policy.direct[sid] & parked):
         return
-    # Scores rank work, never acceptance. Permit a near match with one
-    # unresolved site or a small complete call graph with no open sites.
-    near = (row.get('percentage') or 0) >= 80 and graph['unresolved'] <= 1
+    # A virtual call can remain unresolved even when its class and
+    # declaration are available. Offer a short measured sibling after
+    # closed graphs and near matches, never a previously failed body.
+    percent = row.get('percentage') or 0
+    near = percent >= 80 and graph['unresolved'] <= 1
     simple = not graph['unresolved'] and not graph['indirect'] and graph['callees'] <= 2
-    if near or simple:
-        return (not simple, graph['unresolved'], graph['callees'], -(row.get('percentage') or 0), item['size'], sid)
+    sites = max(graph['unresolved'], graph['indirect'])
+    short = (0 < item['size'] <= 512 and 0 < percent < 100 and graph['callees'] <= 2
+             and (sites <= 1 or sites == 2 and (percent >= 25 or graph['ghidra'])))
+    if simple or near or short:
+        return (not simple, not near, sites, graph['callees'], -percent, item['size'], sid)
 
 
 def replenish(policy, queues):

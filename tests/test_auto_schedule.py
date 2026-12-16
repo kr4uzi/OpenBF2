@@ -481,6 +481,49 @@ class Schedule(unittest.TestCase):
         self.assertFalse(q.ready)
         self.assertEqual(q.deferred['3:14'], 'header conflicts')
 
+    def test_short_measured_sibling_can_have_an_indirect_call_but_no_parked_edge(self):
+        q = self.stalled()
+        item = q.plan['remainder'][-1]
+        sid = item['symbol']
+        graph = self.policy.graph[sid]
+        graph.update(unresolved=1, indirect=1, callees=2)
+        row = q.rows[sid]
+
+        def eligible():
+            return auto_refill._candidate(self.policy, q, item, {'3:11', '3:12'})
+
+        self.assertIsNone(eligible())
+        row['percentage'] = 10
+        self.assertTrue(eligible())
+        self.policy.direct[sid] = {'3:11'}
+        self.assertIsNone(eligible())
+        self.policy.direct[sid] = set()
+        graph.update(indirect=2, unresolved=2)
+        self.assertIsNone(eligible())
+        graph.update(ghidra=True)
+        self.assertTrue(eligible())
+        graph.update(ghidra=False)
+        row['percentage'] = 25
+        self.assertTrue(eligible())
+        for key in ('truncated', 'callees', 'unresolved', 'indirect'):
+            with patch.dict(graph, {key: True if key == 'truncated' else 3}):
+                self.assertIsNone(eligible())
+        with patch.dict(item, size=513):
+            self.assertIsNone(eligible())
+        with patch.dict(q.state['finished'], {sid: dict(status='parked')}):
+            self.assertIsNone(eligible())
+        self.assertEqual(auto_refill.replenish(self.policy, [q]), {'3:13': '3:1'})
+
+    def test_refill_dispatches_short_body_once_and_preserves_earlier_attempts(self):
+        q = self.stalled()
+        self.policy.graph['3:13']['truncated'] = True
+        self.policy.graph['3:14'].update(unresolved=1, indirect=1, callees=1)
+        q.rows['3:14']['percentage'] = 12.5
+        self.assertEqual(auto_refill.replenish(self.policy, [q]), {'3:14': '3:1'})
+        self.assertEqual(schedule.dispatch([q], None, 3), (1, None))
+        self.assertEqual(self.calls, ['3:14'])
+        self.assertFalse(auto_refill.replenish(self.policy, [q]))
+
     def test_bind_checks_the_actual_signature_snapshot_and_compiled_headers(self):
         self.production('3:1', '3:2')
         caller = self.queue([('3:1', {}, [('3:11', 3)])], pool=True)
