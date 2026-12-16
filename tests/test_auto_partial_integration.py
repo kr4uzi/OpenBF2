@@ -110,6 +110,13 @@ class PartialAdmission(RootCase):
         state['files'] = comparison.source_inputs(self.tree)
         auto.checkpoint(self.config, self.plan, self.image, state, prior)
 
+    def test_parallel_replay_preserves_the_real_judges_verdict(self):
+        serial = self.promote(publish=False)
+        self.config.compile_workers = 2
+        parallel = self.promote(publish=False)
+        self.assertEqual(serial['status'], 'verified', serial)
+        self.assertEqual(parallel, serial)
+
     def test_partial_admission_then_incremental_upgrade_and_completion(self):
         self.assertEqual(self.promote(publish=False)['status'], 'verified')
         self.assertFalse((self.root/SOURCE).exists())

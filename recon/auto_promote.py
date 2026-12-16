@@ -182,7 +182,27 @@ def preserve_joint(unit, replacements, expected):
     unit.check_inputs()
 
 
-def _records(config, image, desc, rows, accepted, profile, files, trials, current):
+def _body_check(image, by_id, rows, key, record):
+    slots = record.get('bodies', {})
+    require(slots, 'missing mapped bodies '+key)
+    items = {s: dict(address=by_id[s].value, size=by_id[s].size) for s in slots}
+    judge, report, results, complete = owners.compare(image, rows, key, items)
+    pending = provider = None
+    if 'partial' in record:
+        pending = auto_partial.classify(judge, report, results)
+    elif not complete:
+        provider = owners.joint_request(judge, report, results, auto_coverage.foreign_literals(judge, report))
+    return judge, (results, complete, pending, provider, 'runtime' in report)
+
+
+def _prior_checks(data, rows, prior):
+    """Recheck existing consumers on the proposed objects without any access to saved receipts."""
+    image = ELF(data)
+    by_id = {build.record_key(s): s for s in image.symtab if s.kind == 2}
+    return {key: _body_check(image, by_id, rows, key, record)[1] for key, record in prior.items()}
+
+
+def _records(config, image, desc, rows, accepted, profile, files, trials, current, checked=None):
     """Check every registered body again on fresh objects, including the old tree's consumers."""
     records = []
     obligations = [(p, r, r['after']) for p, r in headers.accepted_units(config.root)]
@@ -196,19 +216,18 @@ def _records(config, image, desc, rows, accepted, profile, files, trials, curren
     for key, record in sorted(desc['units'].items()):
         if key == RUNTIME:
             continue
-        slots = record.get('bodies', {})
-        require(slots, 'missing mapped bodies '+key)
-        items = {s: dict(address=by_id[s].value, size=by_id[s].size) for s in slots}
         row = rows[key]
-        judge, report, results, complete = owners.compare(image, rows, key, items)
-        provider = proof = None
+        if checked is not None and key not in accepted:
+            facts = checked[key]
+        else:
+            judge, facts = _body_check(image, by_id, rows, key, record)
+        results, complete, pending, provider, runtime = facts
+        proof = None
         if 'partial' in record:
-            pending = record['partial']
-            require(not complete and auto_partial.classify(judge, report, results) == pending
-                    and auto_partial.validate_marks(files[record['source']].decode(), key, slots, pending),
+            require(not complete and pending == record['partial']
+                    and auto_partial.validate_marks(files[record['source']].decode(), key, record['bodies'], pending),
                     'unverified partial owner or marker mismatch '+key)
         elif not complete:
-            provider = owners.joint_request(judge, report, results, auto_coverage.foreign_literals(judge, report))
             proof = _joint_proof(key, provider, rows, current)
         moves = []
         if key in accepted:
@@ -242,11 +261,41 @@ def _records(config, image, desc, rows, accepted, profile, files, trials, curren
             receipt['relocated_literals'] = moves
         if proof:
             receipt['joint_discard'] = proof
-        if 'runtime' in report:
+        if runtime:
             receipt.update(runtime=dict(unit=RUNTIME, object_sha256=rows[RUNTIME]['sha256']),
                            runtime_proof=after['runtime'])
         records.append(receipt)
     return records
+
+
+def _before(data, manifest):
+    """Read the same original bytes in a separate process, without the host configuration."""
+    return whole.measure(ELF(data), manifest)
+
+
+def _phase(config, name):
+    if observe := getattr(config, 'automatic_phase', None):
+        observe(name)
+
+
+def _measure_pair(config, image, before, after, prior):
+    workers = getattr(config, 'compile_workers', 1)
+    if workers < 2:
+        return whole.measure(image, before), whole.measure(image, list(after.values())), None
+    from concurrent.futures import ProcessPoolExecutor
+    from concurrent.futures.process import BrokenProcessPool
+    from multiprocessing import get_context
+    # These are independent reads of two freshly built trees. Spawn rather
+    # than inheriting open compiler channels or the coordinator lock.
+    try:
+        overlap = workers >= 3 and bool(prior)
+        with ProcessPoolExecutor(2 if overlap else 1, mp_context=get_context('spawn')) as pool:
+            previous = pool.submit(_before, image.data, before)
+            checks = pool.submit(_prior_checks, image.data, after, prior) if overlap else None
+            current = whole.measure(image, list(after.values()))
+            return previous.result(), current, checks.result() if checks else None
+    except BrokenProcessPool as error:
+        raise ReconError('owner: production comparison process failed') from error
 
 
 def replay(config, image, baseline, files, desc, accepted, profile, trials):
@@ -259,8 +308,10 @@ def replay(config, image, baseline, files, desc, accepted, profile, trials):
         require('partial' in record and auto_partial.improves(record['partial'], partials.get(key)),
                 'no verified progress on partial file '+key)
     with calibration.workspace(config) as tmp:
+        _phase(config, 'rebuilding existing production sources')
         before = owners.compile_tree(config, Path(tmp)/'before', {k: v for k, v in baseline.items() if k != MAPPING},
                                      old, profile, old['units'])
+        _phase(config, 'rebuilding proposed production sources')
         after = owners.compile_tree(config, Path(tmp)/'after', files, desc, profile, desc['units'])
         require(all(row['sha256'] == after[k]['sha256'] for k, row in before.items() if k not in upgrading),
                 'production object changed under new headers')
@@ -287,12 +338,14 @@ def replay(config, image, baseline, files, desc, accepted, profile, trials):
                     trial['unstable_objects'] = [after[key]['sha256'], again[key]['sha256']]
                     raise ReconError('owner: different partial objects from identical inputs')
                 raise ReconError('owner: independent partial replay differs '+key)
-        previous = whole.measure(image, list(before.values()))
-        current = whole.measure(image, list(after.values()))
+        _phase(config, 'comparing both production builds')
+        prior = {k: r for k, r in desc['units'].items() if k != RUNTIME and k not in accepted}
+        previous, current, checked = _measure_pair(config, image, list(before.values()), after, prior)
         # Check the joint result first for partials. Conflicting weak copies
         # can prevent an existing file from proving its discarded definitions.
         counts = _production(after, previous, current, accepted, partials) if adding_partial else None
-        units = _records(config, image, desc, after, accepted, profile, files, trials, current)
+        _phase(config, 'checking prior matches and new function bindings')
+        units = _records(config, image, desc, after, accepted, profile, files, trials, current, checked)
         return units, counts or _production(after, previous, current, accepted, partials)
 
 
@@ -342,6 +395,9 @@ def _inputs(candidate, live, limit, policy, storage, parked):
         pins[auto_serialization.DEBUG] = live.get(auto_serialization.DEBUG, sha256(b'').hexdigest())
     if candidate.path in auto_serialization.PAIRS or auto_serialization.STREAM in pins:
         pins['serialization'] = file_hash(auto_serialization.__file__)
+    if candidate.path.startswith('src/Game/GameEvents/'):
+        from . import auto_type_events
+        pins['reader'] = file_hash(auto_type_events.__file__)
     # The queue snapshot also covers unrelated source files. Memoize
     # this owner's actual compiler results, including its dependencies.
     # Pending publication above still requires the complete checkpoint.
@@ -417,7 +473,47 @@ def _pool(config, candidates, scope, live, desc, limit, requested):
     return ready, waiting, groups
 
 
-def run(config, units=1, *, unit=None, limit=1, publish=False, study=None):
+def _shared(config, candidates, baseline, desc, limit):
+    """Try unmapped consumers of checked shared declarations before global discovery."""
+    live = hashes(baseline)
+    local = {k: o for k, o in candidates.items() if k not in desc['units'] and o.exact
+             and auto_reconcile.shared_header(o.dependencies, live)}
+    if not local:
+        return [], {}
+    # The registered scope is checked again for every selected owner before
+    # compilation. An advisory global storage search is unnecessary here.
+    ready, waiting, _ = _pool(config, local, local, live, desc, limit, {})
+    return ready, waiting
+
+
+_REJECTIONS = (
+    'owner: different partial objects from identical inputs',
+    'owner: joint build lost verified functions or complete units',
+    'owner: conflicting joint object evidence',
+    'owner: joint build did not retain every new body',
+    'owner: joint build credited an unresolved slot',
+)
+
+
+def _replay_batch(config, image, baseline, live, desc, accepted, profile, details, first):
+    """On a joint conflict make one independent attempt at the first staged file."""
+    try:
+        records, counts = replay(config, image, baseline, live, desc, accepted, profile, details)
+    except ReconError as error:
+        if not first or len(accepted) < 2 or str(error) not in _REJECTIONS:
+            raise
+        key = next(iter(accepted))
+        if details[key].get('unstable_objects'):
+            raise
+        live, desc = first
+        for other in accepted.keys()-{key}:
+            details[other].update(status='deferred', reason='separate partial replay')
+        accepted = {key: accepted[key]}
+        records, counts = replay(config, image, baseline, live, desc, accepted, profile, details)
+    return live, desc, accepted, records, counts
+
+
+def run(config, units=1, *, unit=None, limit=1, publish=False, study=None, shared_only=False):
     """Called under the run lock. A dry run still compiles and compares, but never installs."""
     result = dict(status='blocked', owners={}, accepted=[])
     try:
@@ -435,11 +531,18 @@ def run(config, units=1, *, unit=None, limit=1, publish=False, study=None):
             baseline = restore(root, baseline, proof)
         desc = build.validate_description(json.loads(baseline[MAPPING]))
         live = {k: v for k, v in baseline.items() if k != MAPPING}
-        scope = _registered(config)
         queue = list(owners.candidates(config))
         candidates = {o.key: o for o in queue}
         require(len(candidates) == len(queue), 'duplicate owner queue')
-        selected, result['deferred'] = _select(config, candidates, scope, baseline, desc, units, unit, limit, proof)
+        if shared_only:
+            require(not unit and not proof, 'cannot preselect a pending or named owner')
+            selected, result['deferred'] = _shared(config, candidates, baseline, desc, limit)
+            if selected:
+                scope = _registered(config)
+                selected = [(o, p) for o, p in selected if scope.get(o.key) == o.path][:units]
+        else:
+            scope = _registered(config)
+            selected, result['deferred'] = _select(config, candidates, scope, baseline, desc, units, unit, limit, proof)
         if not selected:
             return dict(result, status='current', reason='no new eligible owners')
         study = study or ownership_profile.run(config, 4)
@@ -449,9 +552,15 @@ def run(config, units=1, *, unit=None, limit=1, publish=False, study=None):
         require(profile['status'] == 'validated' and profile['program'] == PROGRAM
                 and sha256(image.data).hexdigest() == profile['program_sha256'], 'wrong production profile')
         accepted = {}
+        # Only group new consumers of the same checked declaration. A
+        # pending transaction must replay precisely its recorded group.
+        group = shared_only or bool(proof and len(proof['order']) > 1)
+        first = None
+        first_trial = None
         recorded = 0
         for owner, blocked in selected:
             key = owner.key
+            _phase(config, 'comparing '+owner.path)
             detail = result['owners'][key] = dict(source=owner.path, exact=owner.exact, total=len(owner.rows))
             try:
                 owner.verify()
@@ -465,40 +574,45 @@ def run(config, units=1, *, unit=None, limit=1, publish=False, study=None):
                                  or isinstance(error, comparison.CompileError)
                                  and str(error).startswith(key+' compiler exit 1 ')
                                  and ': error:' in str(error))
+                if group and not deterministic:
+                    raise
                 # After staging any owner the mappings and include search can
                 # differ from the production snapshot used for selection.
                 if publish and not proof and blocked and deterministic and not accepted:
                     atomic_json(blocked, dict(detail, foreign_mappings=_foreign_mappings(detail, desc)))
                     recorded += 1
                 continue
-            # Keep a provisional object independent of other admissions.
-            # An unrelated joint conflict must not hide a complete file.
-            if 'partial' in desc['units'][key] and accepted:
+            partial = 'partial' in desc['units'][key]
+            if accepted and (partial != bool(first) or first and changes.keys() & live.keys()):
                 desc = prior_desc
                 detail.update(status='deferred', reason='separate partial replay')
                 break
             detail.update(status='staged')
             live.update(changes)
             accepted[key] = owner
-            if 'partial' in desc['units'][key]:
-                break
+            if partial:
+                if not first_trial:
+                    first_trial = owner, blocked, prior_desc
+                if not group:
+                    break
+                if not first:
+                    first = (live.copy(), desc)
+        if proof:
+            require(list(accepted) == proof['order'], 'changed pending owner group')
         if not accepted and recorded == len(selected):
             result['local_rejections'] = True
         require(accepted, 'no complete owners passed')
-        outputs = {p: data for p, data in live.items() if baseline.get(p) != data}
-        outputs[MAPPING] = dumps(desc).encode()
         try:
-            records, counts = replay(config, image, baseline, live, desc, accepted, profile, result['owners'])
+            live, desc, accepted, records, counts = _replay_batch(
+                config, image, baseline, live, desc, accepted, profile, result['owners'], first if not proof else None)
         except ReconError as error:
             # Only a reproducible comparison failure on one isolated new
             # candidate can be deferred. Transport and integrity errors stop.
-            if (publish and not proof and blocked and len(accepted) == 1 and recorded == len(result['owners'])-1
-                    and key in accepted and 'partial' in desc['units'][key] and str(error) in (
-                        'owner: different partial objects from identical inputs',
-                        'owner: joint build lost verified functions or complete units',
-                        'owner: conflicting joint object evidence',
-                        'owner: joint build did not retain every new body',
-                        'owner: joint build credited an unresolved slot')):
+            # The first candidate either failed its separate replay or
+            # produced two different objects from identical inputs.
+            if publish and not proof and first_trial and first_trial[1] and str(error) in _REJECTIONS:
+                owner, blocked, prior_desc = first_trial
+                detail = result['owners'][owner.key]
                 if detail.get('unstable_objects'):
                     owner.verify()
                     require(_live(root) == baseline, 'changed production inputs')
@@ -506,8 +620,11 @@ def run(config, units=1, *, unit=None, limit=1, publish=False, study=None):
                     detail['joint_inputs'] = digest(prior_desc)
                 detail.update(status='blocked', reason=str(error))
                 atomic_json(blocked, dict(detail, foreign_mappings=_foreign_mappings(detail, prior_desc)))
-                result['local_rejections'] = True
+                if recorded == len(result['owners'])-1:
+                    result['local_rejections'] = True
             raise
+        outputs = {p: data for p, data in live.items() if baseline.get(p) != data}
+        outputs[MAPPING] = dumps(desc).encode()
         result.update(joint=counts, accepted=list(accepted),
                       partial_units=[k for k in accepted if 'partial' in desc['units'][k]])
         evidence = dict(version=2, applied=False, selection=ownership_profile.PATH, limit=limit,

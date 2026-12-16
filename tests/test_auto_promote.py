@@ -32,6 +32,48 @@ class Promotion(BootstrapFixture):
         with journal.run_lock(self.root):
             return promote.run(self.config, publish=apply, study=dict(status='validated', winner='1'), **kwargs)
 
+    def test_early_admission_needs_a_checked_header_and_registered_source(self):
+        with patch.object(promote.auto_coverage, 'providers', side_effect=AssertionError):
+            self.assertEqual(self.check(shared_only=True)['status'], 'current')
+            with patch.object(promote.auto_reconcile, 'shared_header', return_value=True):
+                with patch.object(promote, '_registered', return_value={}):
+                    self.assertEqual(self.check(shared_only=True)['status'], 'current')
+                self.assertEqual(self.compiles, self.start)
+                self.assertEqual(self.check(shared_only=True)['status'], 'published')
+                self.assertEqual(self.check(shared_only=True)['status'], 'current')
+
+    def test_joint_conflict_replays_first_file_alone_and_never_masks_integrity_errors(self):
+        live, desc = {'a': b'1', 'b': b'2'}, dict(units={'a': {}, 'b': {}})
+        first = ({'a': b'1'}, dict(units={'a': {}}))
+        details = {'a': {}, 'b': {}}
+        accepted = {'a': 1, 'b': 2}
+        args = self.config, None, {}, live, desc, accepted, self.profile, details
+        with patch.object(promote, 'replay', side_effect=[
+                ReconError('owner: conflicting joint object evidence'), (['receipt'], {'functions': 1})]) as check:
+            result = promote._replay_batch(*args, first)
+            self.assertEqual(check.call_args.args[3:6], (*first, {'a': 1}))
+            self.assertEqual(result, (*first, {'a': 1}, ['receipt'], {'functions': 1}))
+            self.assertEqual(details['b']['status'], 'deferred')
+        for message, fallback in [('owner: conflicting joint object evidence', None),
+                                  ('owner: production object changed under new headers', first)]:
+            with patch.object(promote, 'replay', side_effect=ReconError(message)) as check:
+                with self.assertRaisesRegex(ReconError, message):
+                    promote._replay_batch(*args, fallback)
+                check.assert_called_once()
+
+        unstable = ReconError('owner: different partial objects from identical inputs')
+        details['a']['unstable_objects'] = ['one', 'two']
+        with patch.object(promote, 'replay', side_effect=unstable) as check:
+            with self.assertRaisesRegex(ReconError, 'different partial objects'):
+                promote._replay_batch(*args, first)
+            check.assert_called_once()
+
+    def test_dead_comparison_process_blocks_the_build(self):
+        from concurrent.futures.process import BrokenProcessPool
+        with patch('concurrent.futures.ProcessPoolExecutor', side_effect=BrokenProcessPool()):
+            with self.assertRaisesRegex(ReconError, 'production comparison process failed'):
+                promote._measure_pair(SimpleNamespace(compile_workers=2), None, [], {}, {})
+
     def test_preview_replay_publication_and_idempotence(self):
         report = self.check(False)
         self.assertEqual(report['status'], 'verified', report)

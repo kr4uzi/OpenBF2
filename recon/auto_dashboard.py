@@ -150,6 +150,8 @@ def run(config, execute):
     try:
         measured = _inputs(config.root)
         if inputs != measured:
+            if observe := getattr(config, 'automatic_phase', None):
+                observe('measuring installed sources for the dashboard')
             report = _refresh(config, path, inputs, before, measured, batch)
         if report:
             result['dashboard'] = report
@@ -158,6 +160,8 @@ def run(config, execute):
         return _blocked(result, error)
     if batch is not None:
         try:
+            if report and (observe := getattr(config, 'automatic_phase', None)):
+                observe('publishing verified source and progress')
             if published := batch.finish():
                 result['publication'] = published
         except ERRORS as error:

@@ -104,6 +104,12 @@ class JointPublication(RootCase):
         trials = {self.key: dict(headers=[], reused=[], trials=[trial])}
         args = config, self.image, desc, self.rows, {self.key: owner}, profile, inputs, trials, self.current
         records = promote._records(*args)
+        config.compile_workers = 3
+        _, current, checked = promote._measure_pair(
+            config, self.image, list(self.rows.values()), self.rows, {self.owner: mapping[self.owner]})
+        self.assertEqual(current, self.current)
+        self.assertEqual(set(checked), {self.owner})
+        self.assertEqual(promote._records(*args, checked), records)
         record, = [r for r in records if r['unit'] == self.key]
         self.assertEqual(record['joint_discard'], self.current['joint']['discarded'][0])
         self.assertEqual(record['after']['unit_state'], 'incomplete')
