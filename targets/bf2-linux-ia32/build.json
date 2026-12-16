@@ -304,6 +304,25 @@
       "option_set": "streams",
       "source": "src/IO/Stream/StreamUtil.cpp"
     },
+    "33:456": {
+      "bodies": {
+        "33:13089": "slot_33_13089",
+        "33:30939": "slot_33_30939",
+        "33:35948": "slot_33_35948",
+        "33:56885": "slot_33_56885",
+        "33:67120": "slot_33_67120"
+      },
+      "kind": "source",
+      "name": "SetPrivateSquadEvent.cpp",
+      "option_set": "streams",
+      "partial": {
+        "33:13089": "different",
+        "33:35948": "unverified",
+        "33:67120": "different"
+      },
+      "runtime": "33:34",
+      "source": "src/Game/GameEvents/SetPrivateSquadEvent.cpp"
+    },
     "33:4677": {
       "bodies": {
         "33:13234": "slot_33_13234",

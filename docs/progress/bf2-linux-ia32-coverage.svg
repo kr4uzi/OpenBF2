@@ -1,17 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 340" width="1080" height="340" role="img" aria-labelledby="heading description">
 <title id="heading">bf2 · Linux IA-32 production progress</title>
-<desc id="description">21,156 of 8,281,113 unique code bytes exact. 274 of 48,734 function symbols and 8 of 786 units complete.</desc>
+<desc id="description">22,241 of 8,281,113 unique code bytes exact. 282 of 48,734 function symbols and 8 of 786 units complete.</desc>
 <rect width="1080" height="340" rx="18" fill="#101c29"/>
 <rect x="38" y="40" width="4" height="9" rx="1" fill="#53dfb6"/>
 <rect x="45" y="34" width="4" height="15" rx="1" fill="#53dfb6"/>
 <rect x="52" y="28" width="4" height="21" rx="1" fill="#53dfb6"/>
 <text x="69" y="47" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="16" font-weight="700" fill="#53dfb6" text-anchor="start" letter-spacing="1.7">PRODUCTION   /   BF2 · LINUX IA-32</text>
 <text x="1040" y="47" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#abc0cf" text-anchor="end" letter-spacing="0">16 Dec 2026</text>
-<text x="36" y="132" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="69" font-weight="700" fill="#f1f6fa" text-anchor="start" letter-spacing="-2">0.26%</text>
+<text x="36" y="132" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="69" font-weight="700" fill="#f1f6fa" text-anchor="start" letter-spacing="-2">0.27%</text>
 <text x="1040" y="101" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="15" font-weight="700" fill="#abc0cf" text-anchor="end" letter-spacing="1.2">EXACT CODE BYTES</text>
-<text x="1040" y="139" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="29" font-weight="600" fill="#f1f6fa" text-anchor="end" letter-spacing="0">21,156 / 8,281,113</text>
+<text x="1040" y="139" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="29" font-weight="600" fill="#f1f6fa" text-anchor="end" letter-spacing="0">22,241 / 8,281,113</text>
 <rect x="40" y="163" width="1000" height="18" rx="9" fill="#2b4052"/>
-<rect x="40" y="163" width="2.55473" height="18" rx="9" fill="#53dfb6"/>
+<rect x="40" y="163" width="2.68575" height="18" rx="9" fill="#53dfb6"/>
 <rect x="139" y="163" width="2" height="18" rx="0" fill="#101c29"/>
 <rect x="239" y="163" width="2" height="18" rx="0" fill="#101c29"/>
 <rect x="339" y="163" width="2" height="18" rx="0" fill="#101c29"/>
@@ -28,7 +28,7 @@
 <text x="1040" y="207" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="14" font-weight="500" fill="#8da7bc" text-anchor="end" letter-spacing="0">100%</text>
 <rect x="40" y="226" width="1000" height="1" rx="0" fill="#2b4052"/>
 <text x="40" y="266" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="17" font-weight="500" fill="#abc0cf" text-anchor="start" letter-spacing="0">Function symbols</text>
-<text x="40" y="303" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="25" font-weight="600" fill="#f1f6fa" text-anchor="start" letter-spacing="0">274 / 48,734</text>
+<text x="40" y="303" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="25" font-weight="600" fill="#f1f6fa" text-anchor="start" letter-spacing="0">282 / 48,734</text>
 <rect x="291" y="248" width="1" height="63" rx="0" fill="#2b4052"/>
 <text x="320" y="266" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="17" font-weight="500" fill="#abc0cf" text-anchor="start" letter-spacing="0">Complete units</text>
 <text x="320" y="303" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="25" font-weight="600" fill="#f1f6fa" text-anchor="start" letter-spacing="0">8 / 786</text>
