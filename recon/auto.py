@@ -62,8 +62,10 @@ class Candidate(comparison.Unit):
         hints = auto_type_plan.hints(self.config, self.plan, self.item, self.before, image=self.original)
         notes = auto_issue_notes.hints(self.config, self.item, self.before)
         support = auto_refill.hints(self.config, self.item)
-        sizes = auto_header_pool.hints(self.config, self.plan['profile'], self.item,
-                                       self.before.get('dependencies', {}))
+        sizes = ''
+        if 'profile' in self.plan and 'prototype' in self.item:
+            sizes = auto_header_pool.hints(self.config, self.plan['profile'], self.item,
+                                           self.before.get('dependencies', {}))
         return links + ('\n'+hints if hints else '') + ('\n'+notes if notes else '') + support + sizes
 
     def analysis_context(self, *, code_limit, limit):
