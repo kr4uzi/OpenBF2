@@ -56,6 +56,23 @@
       "runtime": "33:34",
       "source": "src/Game/Objects/Game/DynamicBundle.cpp"
     },
+    "33:243": {
+      "bodies": {
+        "33:33497": "slot_33_33497",
+        "33:53582": "slot_33_53582",
+        "33:54232": "slot_33_54232",
+        "33:68367": "slot_33_68367"
+      },
+      "kind": "source",
+      "name": "DestroyObjectEvent.cpp",
+      "option_set": "streams",
+      "partial": {
+        "33:54232": "different",
+        "33:68367": "different"
+      },
+      "runtime": "33:34",
+      "source": "src/Game/GameEvents/DestroyObjectEvent.cpp"
+    },
     "33:34": {
       "input": "/usr/lib/gcc-lib/i486-linux-gnu/3.3.6/crtbegin.o",
       "kind": "library",
