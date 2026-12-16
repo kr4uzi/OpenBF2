@@ -64,6 +64,26 @@
       "runtime": "33:34",
       "source": "src/Game/GameEvents/AmbientEffectAreaEvent.cpp"
     },
+    "33:171": {
+      "bodies": {
+        "33:23274": "slot_33_23274",
+        "33:32407": "slot_33_32407",
+        "33:47680": "slot_33_47680",
+        "33:49421": "slot_33_49421",
+        "33:54963": "slot_33_54963"
+      },
+      "kind": "source",
+      "name": "ChangePlayerNameEvent.cpp",
+      "option_set": "streams",
+      "partial": {
+        "33:32407": "different",
+        "33:47680": "different",
+        "33:49421": "different",
+        "33:54963": "different"
+      },
+      "runtime": "33:34",
+      "source": "src/Game/GameEvents/ChangePlayerNameEvent.cpp"
+    },
     "33:1777": {
       "bodies": {
         "33:54562": "slot_33_54562"
@@ -365,6 +385,25 @@
       },
       "runtime": "33:34",
       "source": "src/Game/GameEvents/VerifyPlayerTeamEvent.cpp"
+    },
+    "33:547": {
+      "bodies": {
+        "33:12323": "slot_33_12323",
+        "33:20258": "slot_33_20258",
+        "33:54035": "slot_33_54035",
+        "33:57219": "slot_33_57219",
+        "33:64446": "slot_33_64446"
+      },
+      "kind": "source",
+      "name": "VoipOnOffEvent.cpp",
+      "option_set": "streams",
+      "partial": {
+        "33:12323": "different",
+        "33:54035": "different",
+        "33:64446": "different"
+      },
+      "runtime": "33:34",
+      "source": "src/Game/GameEvents/VoipOnOffEvent.cpp"
     },
     "33:553": {
       "bodies": {
