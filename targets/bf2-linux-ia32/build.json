@@ -171,6 +171,44 @@
       "runtime": "33:34",
       "source": "src/Game/GameEvents/SupplyDropEvent.cpp"
     },
+    "33:541": {
+      "bodies": {
+        "33:13990": "slot_33_13990",
+        "33:22564": "slot_33_22564",
+        "33:39180": "slot_33_39180",
+        "33:49284": "slot_33_49284",
+        "33:58844": "slot_33_58844"
+      },
+      "kind": "source",
+      "name": "VerifyPlayerTeamEvent.cpp",
+      "option_set": "streams",
+      "partial": {
+        "33:13990": "different",
+        "33:49284": "different",
+        "33:58844": "different"
+      },
+      "runtime": "33:34",
+      "source": "src/Game/GameEvents/VerifyPlayerTeamEvent.cpp"
+    },
+    "33:565": {
+      "bodies": {
+        "33:14178": "slot_33_14178",
+        "33:23434": "slot_33_23434",
+        "33:26358": "slot_33_26358",
+        "33:27957": "slot_33_27957",
+        "33:39739": "slot_33_39739",
+        "33:55771": "slot_33_55771"
+      },
+      "kind": "source",
+      "name": "VoteEvent.cpp",
+      "option_set": "streams",
+      "partial": {
+        "33:14178": "different",
+        "33:55771": "different"
+      },
+      "runtime": "33:34",
+      "source": "src/Game/Common/VoteEvent.cpp"
+    },
     "33:571": {
       "bodies": {
         "33:24738": "slot_33_24738",
