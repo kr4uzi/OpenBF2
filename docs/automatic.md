@@ -376,7 +376,9 @@ can select literal `#if DEDICATED` and `#if !DEDICATED` branches when the
 build unambiguously sets the switch to one. With the registered server
 compiler and a restricted set of options, it also recognizes the conjunction
 of dedicated mode and an absent client compiler macro, and its two literal
-negations. It checks both arms against the source rules. Discovery preserves line
+negations. It can also select the non-Windows arm of a literal
+`#if defined(_WIN32)` even in a file without a dedicated switch.
+It checks both arms against the source rules. Discovery preserves line
 numbers and rebuilds the affected include graph. A pinned draft with a
 known three-argument vector constructor can use C++98 direct initialization.
 These conversions establish no layout or match facts.

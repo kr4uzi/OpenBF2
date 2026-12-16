@@ -18,6 +18,7 @@ def _enabled(profile):
 
 _SERVER = {'#if DEDICATED': True, '#if !DEDICATED': False}
 _LINUX_SERVER = _SERVER | {
+    '#if defined(_WIN32)': False,
     '#if DEDICATED && !defined(_MSC_VER)': True,
     '#if !DEDICATED || defined(_MSC_VER)': False,
     '#if !(DEDICATED && !defined(_MSC_VER))': False,
@@ -84,7 +85,7 @@ _X87_SHA = '054d674ebee5bec7ff026e51e1fa73b08e15f894ab40659ac7e96fbc62119ee0'
 def project(profile, path, files, pinned):
     """Retry rejected source only. Leave all ordinary and pinned headers alone."""
     if (not _enabled(profile) or path in pinned or not path.endswith('.cpp')
-            or b'DEDICATED' not in files[path]):
+            or (b'DEDICATED' not in files[path] and b'#if defined(_WIN32)' not in files[path])):
         return {}
     data = _source(files[path], _conditions(profile['spec']))
     if data is None:

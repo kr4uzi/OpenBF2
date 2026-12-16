@@ -76,11 +76,30 @@ class DedicatedDiscovery(unittest.TestCase):
             with patch.dict(spec, options=spec['options']+[extra]):
                 self.assertFalse(self.project(text))
 
+    def test_literal_windows_guard_without_dedicated_token_requires_known_linux_profile(self):
+        guard = b'#if defined(_WIN32)'
+        text = self.text.replace(b'#if !DEDICATED', guard)
+        self.assertFalse(self.project(text))
+        spec = self.profile['spec']
+        spec.update(kit='gcc336-i386', compiler='g++-3.3')
+        with self.assertRaises(ReconError):
+            auto_discover.adapt(text.decode())
+        self.assertEqual(self.project(text), {self.path: b'#include "Widget.h"\n\n\n\n\nint read() { return 1; }\n\n'})
+        self.assertFalse(self.project(text, pinned={self.path}))
+        for extra in ('-D_WIN32', '-U_WIN32', '-m64', '-Wp,-D_WIN32'):
+            with self.subTest(extra=extra), patch.dict(spec, options=spec['options']+[extra]):
+                self.assertFalse(self.project(text))
+        for other in (b'#ifdef _WIN32', b'#if !defined(_WIN32)', guard+b' || OTHER', guard+b'\n#elif OTHER'):
+            with self.subTest(other=other):
+                self.assertFalse(self.project(text.replace(guard, other)))
+        with self.assertRaises(ReconError):
+            self.project(text.replace(b'return 0;', b'asm("x");'))
+
     def test_compound_server_guards_reject_other_conditions_and_unsafe_code(self):
         self.profile['spec'].update(kit='gcc336-i386', compiler='g++-3.3')
         guard = b'#if DEDICATED && !defined(_MSC_VER)'
         text = self.text.replace(b'#if !DEDICATED', guard)
-        for bad in (b'#if defined(_MSC_VER)', b'#if !defined(_MSC_VER)', b'#if defined(_WIN32)',
+        for bad in (b'#if defined(_MSC_VER)', b'#if !defined(_MSC_VER)', b'#if defined(_WIN64)',
                     guard+b' && OTHER', guard+b'\n#if DEDICATED\n#endif', guard+b'\n#elif DEDICATED'):
             self.assertFalse(self.project(text.replace(guard, bad)))
         for arm in (b'return 0;', b'return 1;'):
