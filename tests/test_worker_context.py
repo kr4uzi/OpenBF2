@@ -15,6 +15,26 @@ class ContextTests(LoopFixture):
         return patch.object(worker_context, 'pinned_body', return_value=(
             dict(file='Code/BF2/unit.cpp', lines=[1, 1], commit=self.commit), body))
 
+    def test_local_expression_can_finish_without_a_model_after_a_reference_miss(self):
+        candidate = dict(observation='ev_'+'a'*64, rule='expression'), b'{ return first(7); }'
+        self.config.data['tiers'].clear()
+        with (self.seed(b'{ return first(9); }'),
+              patch.object(comparison.Unit, 'automatic_worker', True, create=True),
+              patch('recon.auto_expression.propose', return_value=candidate)):
+            report = self.solve(pilot=True)
+        self.assertEqual((report['status'], report['runs']), ('exact', []))
+        self.assertEqual(report['reference']['earlier']['evidence']['state'], 'different')
+        self.assertEqual(report['reference']['observation'], candidate[0]['observation'])
+        self.assertIn('first(0)', self.source.read_text())
+        self.assertFalse(self.sender.calls)
+        self.assertFalse(usage.rows(self.config))
+
+    def test_exact_reference_does_not_trigger_an_expression_attempt(self):
+        with (self.seed(b'{ return first(7); }'),
+              patch.object(comparison.Unit, 'automatic_worker', True, create=True),
+              patch('recon.auto_expression.propose', side_effect=AssertionError)):
+            self.assertEqual(self.solve(pilot=True)['status'], 'exact')
+
     def test_exact_mapped_pilot_skips_even_without_model_configuration(self):
         self.source.write_text(self.source.read_text().replace('first(0)', 'first(7)'))
         self.config.data['tiers'].clear()

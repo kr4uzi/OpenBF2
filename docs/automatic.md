@@ -315,6 +315,16 @@ forms limit the graph. A matching field offset can still have a conflicting
 width. Hidden result storage can occupy the first argument. Neither an offset
 nor a table slot identifies the receiver on its own.
 
+Before a new automatic job uses a model, the comparison loop checks
+the existing candidate. If it remains unmatched, a complete cached
+procedure can suggest a small expression such as a constant return,
+typed field access or sentinel conversion. The generator requires the
+actual method signature and checks its declaration inputs against compiler
+hashes. It emits ordinary expressions using the declared names. Unknown
+forms, stale observations and duplicate bodies are skipped. Any exact
+candidate must still pass fresh comparison and preserve earlier facts.
+Interrupted jobs retain their saved attempts.
+
 | Tier | Maximum pseudocode budget in bytes |
 | --- | ---: |
 | Small | 4,096 |

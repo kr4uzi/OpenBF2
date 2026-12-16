@@ -50,6 +50,25 @@ def pinned_body(unit, function):
 
 
 def reference(compare, function):
+    """Test local candidates before routing a new job to a model."""
+    existing = _reference(compare, function)
+    prior = (existing or {}).get('evidence')
+    if not getattr(compare.unit, 'automatic_worker', False) or prior and prior['state'] == 'exact':
+        return existing
+    from . import auto_expression, loop
+    candidate = auto_expression.propose(compare.unit)
+    if not candidate or prior and prior['candidate'] == sha256(candidate[1]).hexdigest():
+        return existing
+    generated = measure_reference(compare, *candidate)
+    measured = generated.get('evidence')
+    if not measured:
+        return existing
+    if prior and loop.ranking(prior) >= loop.ranking(measured):
+        return dict(existing, local_trial=generated)
+    return dict(generated, earlier=existing) if existing else generated
+
+
+def _reference(compare, function):
     """Compare a distinct pinned implementation once, outside worker accounting."""
     unit = compare.unit
     prior = getattr(unit, 'prior_body', None)
@@ -95,6 +114,8 @@ def enrich(compare, packet, reference=None, *, function=None):
         if sha256(body).hexdigest() != evidence['candidate']:
             raise ReconError('changed reference candidate')
         title = 'Rechecked earlier candidate' if 'prior' in reference else 'Unverified reference body'
+        if 'observation' in reference:
+            title = 'Measured expression from the decompiler'
         sections.append(measured(title, body, evidence))
     if hasattr(unit, 'cross_context'):
         sections.append(unit.cross_context())
