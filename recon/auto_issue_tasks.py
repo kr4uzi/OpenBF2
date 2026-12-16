@@ -11,7 +11,12 @@ from .util import atomic_json, digest
 _LABELS = {
     'dice::hfe::gameEventTypeIdBitCount()': 'event-registry-width',
     'dice::hfe::GameEvent::executeClient()': 'event-client-return',
+    'dice::hfe::IID_IGameServer': 'external-interface-id',
 }
+
+
+def _header(kind):
+    return 'src/Core/Ids.h' if kind == 'external-interface-id' else auto_returns.BASE
 
 
 def _key(kind, plan, item, row):
@@ -21,12 +26,12 @@ def _key(kind, plan, item, row):
 
 
 def tasks(board):
-    """Require a repeated issue and a current compiler receipt for the same header."""
+    """Require a current compiler receipt and, for shared event methods, multiple owners."""
     policy = board.policy
     for group in board.issues:
         kind = _LABELS.get(group['label'])
-        if (not kind or group['header'] != auto_returns.BASE or group['status'] == 'conflict'
-                or len({m['unit'] for m in group['members']}) < 2):
+        if (not kind or group['header'] != _header(kind) or group['status'] == 'conflict'
+                or kind != 'external-interface-id' and len({m['unit'] for m in group['members']}) < 2):
             continue
         for m in group['members']:
             sid, unit = m['symbol'], m['unit']
@@ -59,7 +64,7 @@ def tasks(board):
 def _prepare(q, item, image, task, pin):
     from . import auto_type_shared
     sid, unit = item['symbol'], item['unit']
-    if not auto_issue_replay._current(q, sid, unit, auto_returns.BASE, pin):
+    if not auto_issue_replay._current(q, sid, unit, _header(task['kind']), pin):
         return
     row = q.rows[sid]
     tree = q.root/'current'
@@ -158,14 +163,21 @@ def pending(plan, state, items, current):
                 continue
             info = trial['storage']
             changes = info['changes']
-            source = plan['units'][item['unit']]
-            expected = {'/checkout/'+p for p in [source, *trial['headers']]}
+            source = '/checkout/'+plan['units'][item['unit']]
+            expected = {'/checkout/'+p for p in trial['headers']}
+            if kind == 'external-interface-id':
+                if (trial.get('kind') != kind or trial['headers'] != [_header(kind)]
+                        or row['dependencies'].get(source) != dict(path=source, sha256=row['source_sha256'])):
+                    continue
+            else:
+                expected.add(source)
+            dependencies = row['dependencies'] | changes
             if (changes.keys() != expected or not changes.keys() <= row['dependencies'].keys()
                     or any(v['path'] != p for p, v in changes.items())
                     or not auto_blockers.data_only(info['row'])
-                    or info['row']['source_sha256'] != changes['/checkout/'+source]['sha256']):
+                    or info['row']['source_sha256'] != dependencies[source]['sha256']):
                 continue
-            candidate = dict(info['row'], dependencies=row['dependencies'] | changes)
+            candidate = dict(info['row'], dependencies=dependencies)
             if info.get('comparison') == digest([item, candidate]):
                 result[sid] = candidate
     return result

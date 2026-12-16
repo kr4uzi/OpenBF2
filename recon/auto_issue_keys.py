@@ -111,6 +111,13 @@ def identify(item, row, report, kind):
     if not headers or not match or match[2] == match[3]:
         return fallback
     scope, owner, method, signature = match.groups()
+    # An external ID request can be checked against a single linked load.
+    # Keep this issue private to the consumer, even for identical requests.
+    if (scope == 'dice::hfe::' and method == 'executeServer' and signature == '(int)'
+            and re.search(r'\bextern(?:al(?:ly)?)?\b', request)
+            and re.search(r'\bIID_IGameServer\b', request)
+            and len(headers.get('Ids', ())) == 1 and next(iter(headers['Ids']))[0] == 'src/Core/Ids.h'):
+        return fallback[0], 'dice::hfe::IID_IGameServer', 'src/Core/Ids.h'
     helper = _helper(scope, request, set(_TARGET.findall(diagnostics)), headers)
     override = signature == '()' and _override(scope, owner, method, request, headers)
     if bool(helper) == bool(override):

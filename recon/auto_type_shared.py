@@ -3,7 +3,7 @@ from hashlib import sha256
 import re
 
 from . import (auto_returns, auto_type_events as events, auto_type_plan, comparison, source,
-               type_evidence)
+               stream_tree, type_evidence)
 
 
 # Reviewed, marked void implementations. The linked return paths differ even
@@ -102,13 +102,63 @@ def _registry(cls, text, marker, common, image, symbol, calls, slots):
                 unresolved=['Diagnostic only. The linked shift assumes nonnegative signed event IDs.'])
 
 
+def _interface_id(text, marker, cls, ids, image, symbol):
+    """A load of the named object is distinct from passing its value as an immediate."""
+    if sha256(ids.encode()).hexdigest() != stream_tree.PINS[stream_tree.IDS]:
+        return
+    begin, end = '/* recon:'+marker+' */', '/* end:'+marker+' */'
+    comments = {m[0] for m in source.MASK.finditer(text) if m[0].startswith('/*')}
+    if text.count(begin) != 1 or text.count(end) != 1 or not {begin, end} <= comments:
+        return
+    before, _, tail = text.partition(begin)
+    body, closing, _ = tail.partition(end)
+    if (not closing or not re.search(r'\bbool\s+'+cls+r'::executeServer\(int\s*\)\s*$', source.masked(before))
+            or body.strip() != '{\n    return game->queryInterface(IID_IGameServer) != 0;\n}'):
+        return
+    game, iid = (type_evidence.unique([s for s in image.symbols if s.name == name], name)
+                 for name in ('_ZN4dice3hfe4gameE', '_ZN4dice3hfe15IID_IGameServerE'))
+    for obj in (game, iid):
+        if ((obj.kind, obj.binding, obj.visibility, obj.size) != (1, 1, 0, 4)
+                or not 0 < obj.section < len(image.sections) or obj.value % 4 or image.relocated(obj.value, 4)):
+            return
+    ro = image.section(iid.section)
+    if (ro.name, ro.kind, ro.flags) != ('.rodata', 1, 2):
+        return
+    # The full instruction sequence binds both absolute operands to the
+    # virtual call, including its argument order and the non-null result.
+    code = image.bytes(symbol.section, symbol.value-image.section(symbol.section).address, symbol.size)
+    if code != (bytes.fromhex('55 89e5 83ec08 8b15')+game.value.to_bytes(4, 'little')
+                +b'\xa1'+iid.value.to_bytes(4, 'little')
+                +bytes.fromhex('8b0a 89442404 891424 ff510c 85c0 0f95c0 89ec 5d 0fb6c0 c3')):
+        return
+    value = int.from_bytes(image.bytes(iid.section, iid.value-ro.address, 4), 'little')
+    changed, count = re.subn(r'(?m)^const unsigned int IID_IGameServer += '+str(value)+r';$',
+                             'extern const unsigned int IID_IGameServer;', ids)
+    if count == 1:
+        return dict(kind='external-interface-id', type='dice::hfe::IID_IGameServer',
+                    changes={'src/'+stream_tree.IDS: changed},
+                    unresolved=['Storage ownership requires independent unit comparison.'])
+
+
 def propose(config, plan, image, files, row, item, kind):
     """Bind a checked listing, direct base, slot and dependency closure before projection."""
-    if (kind not in ('event-client-return', 'event-registry-width') or row['state'] != 'different'
+    if (kind not in ('event-client-return', 'event-registry-width', 'external-interface-id')
+            or row['state'] != 'different'
             or plan['units'].keys() != {item['unit']} or plan.get('experiments')):
         return
     auto_type_plan._identity(plan, image)
     headers, _ = auto_type_plan._inputs(plan, item, row, files)
+    path = plan['units'][item['unit']]
+    if kind == 'external-interface-id':
+        match = re.fullmatch(r'dice::hfe::(\w+Event)::executeServer\(int\)', item['prototype'], re.ASCII)
+        ids = headers.get('src/'+stream_tree.IDS)
+        if not ids or not match or path != 'src/Game/GameEvents/'+match[1]+'.cpp':
+            return
+        marker = plan['description']['units'][item['unit']]['bodies'][item['symbol']]
+        symbol, calls, _ = auto_type_plan._linked(config, image, item)
+        if not calls:
+            return _interface_id(files[path], marker, match[1], ids, image, symbol)
+        return
     common = headers.get(auto_returns.BASE, '')
     if sha256(common.encode()).hexdigest() not in events._HEADERS | _INHERITED:
         return
@@ -118,7 +168,6 @@ def propose(config, plan, image, files, row, item, kind):
     if not match:
         return
     cls = match[1]
-    path = plan['units'][item['unit']]
     header = path[:-4]+'.h'
     if path not in ('src/Game/GameEvents/'+cls+'.cpp', 'src/Game/Common/'+cls+'.cpp') or header not in headers:
         return

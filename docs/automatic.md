@@ -332,6 +332,9 @@ can earn credit.
 Use `python3 -B -m recon.auto_math` to compare matrix settings and the
 separate zero-store proposal. `python3 -B -m recon.auto_data` replays
 external storage references from the original queue's cached objects.
+When an equal, named read-only operand accompanies an unresolved BSS
+reference, the diagnostic checks both operands and reports only the
+pending allocation. Every pending range must still be accounted for.
 Ambiguous ownership remains unverified until defining objects provide
 the required evidence.
 
@@ -565,12 +568,16 @@ for its one existing retry. All pilot and spending limits remain in force.
 Individual queue commands such as `auto expand` operate separately from
 this cross-queue coordination.
 
-The blocker ledger lists supported recurring declaration problems in
+The blocker ledger lists supported declaration problems in
 `repair_tasks`. The coordinator shares the local repair allowance between
 these tasks and ordinary declaration trials. For the event client return
 type it checks the base slot, derived declaration and definition together.
 For the event registry width it can test a diagnostic expression in
-isolation. This expression cannot enter production. A comparison awaiting
+isolation. This expression cannot enter production. An individual request
+about `IID_IGameServer` can trigger a header-only trial when the pinned
+definition, the linked read-only value and the exact event method loads
+agree. The trial tests external linkage without changing the caller.
+A comparison awaiting
 proof of external storage can supply a lead for the global provider
 inventory. Rejected trials stay recorded against the compiler inputs.
 Unrelated queue activity cannot renew them.
