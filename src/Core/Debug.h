@@ -10,7 +10,7 @@ namespace hfe {
 // Release assertions are type checked but never evaluated.
 static const bool assertionsEnabled = false;
 
-enum DebugType { DebugTypeAssert = 3 };
+enum DebugType { DebugTypeAssert = 3, DebugTypeError = 6, DEBUGTYPE_6 = DebugTypeError, DEBUGTYPE_7 = 7 };
 
 class Debug
 {
@@ -18,6 +18,9 @@ public:
     Debug(DebugType type, const std::string& file, int line, const std::string& func = "");
 
     ~Debug();
+
+    template <typename T>
+    Debug& operator<<(const T& value) { m_stream << value; return *this; }
 
 private:
     DebugType          m_type;

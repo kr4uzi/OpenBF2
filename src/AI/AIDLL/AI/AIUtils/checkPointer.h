@@ -1,0 +1,23 @@
+#ifndef AI_AIDLL_AI_AIUTILS_CHECKPOINTER_H
+#define AI_AIDLL_AI_AIUTILS_CHECKPOINTER_H
+
+#include "../../../../Core/Debug.h"
+
+namespace dice {
+namespace hfe {
+namespace ai {
+
+template <typename T>
+inline T* checkPointer(T* p)
+{
+    if (!p)
+        Debug(DebugTypeError, __FILE__, __LINE__, "") << "AI::Allocation failed";
+
+    return p;
+}
+
+}
+}
+}
+
+#endif

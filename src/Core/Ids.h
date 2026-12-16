@@ -19,4 +19,27 @@ extern const unsigned int IID_IAsyncResult;
 } // namespace hfe
 } // namespace dice
 
+
+namespace dice {
+namespace hfe {
+namespace world {
+const unsigned int IID_ISoldier = 50391;
+} // namespace world
+} // namespace hfe
+} // namespace dice
+
+
+namespace dice {
+namespace hfe {
+const unsigned int IID_IGameClient = 120002;
+} // namespace hfe
+} // namespace dice
+
+
+namespace dice {
+namespace hfe {
+const unsigned int IID_IGameServer = 120001;
+} // namespace hfe
+} // namespace dice
+
 #endif

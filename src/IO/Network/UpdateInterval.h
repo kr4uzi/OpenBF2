@@ -1,0 +1,5 @@
+#ifndef BF2_HEADER_54ECFD560C3F6A15B49375263668408AB44573CFCABD6A073E2C0AC56F4C87E0
+#define BF2_HEADER_54ECFD560C3F6A15B49375263668408AB44573CFCABD6A073E2C0AC56F4C87E0
+#include "../../Platform/X87Compat.h"
+namespace dice { namespace hfe { namespace io { typedef bf2x87::Real UpdateInterval; } } }
+#endif

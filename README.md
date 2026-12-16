@@ -7,20 +7,22 @@ original machine code byte for byte. `PLAN.md` describes the method, the tools a
 <!-- progress:start -->
 ## Reconstruction progress
 
-As of 2026-12-15, the matcher has verified **0.02%** of the executable bytes across **43 binaries** (14,776 of 73,524,203). Source matches account for 14,776 bytes and verified libraries for 0 bytes.
+As of 2026-12-16, the matcher has verified **0.02%** of the executable bytes across **43 binaries** (18,282 of 73,524,203). Source matches account for 18,282 bytes and verified libraries for 0 bytes.
 
-Function measurements cover **1 of 43 binaries**. The remaining 64,913,599 executable bytes are unmeasured. The percentage is a lower bound. Each target counts separately, including shared code.
+Function measurements cover **1 of 43 binaries**. **210 of 48,734 measured function symbols** match exactly. The remaining 64,913,599 executable bytes are unmeasured. The percentage is a lower bound. Each target counts separately, including shared code.
 
 | Target set | Binaries measured | Verified bytes | Executable bytes | Verified share | Windows object estimate |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Retail | 1 / 23 | 14,776 | 39,588,246 | 0.04% | 3,607 |
+| Retail | 1 / 23 | 18,282 | 39,588,246 | 0.05% | 3,607 |
 | Editor and plugins | 0 / 20 | 0 | 33,935,957 | 0.00% | 4,050 |
 
 The `_r` reference builds contribute no targets, bytes or objects to these totals.
 
 [![Verified rebuild and source coverage](docs/progress/progress.svg)](docs/progress/README.md)
 
-The matcher has confirmed **8 of 1,269 known file scopes** as complete. The project-wide translation unit total is unknown.
+**Complete translation units** · 8 of 1,269 known file scopes. The project-wide translation unit total is unknown.
+
+**Measured partial units** · 9. A partial unit has at least one exact function from mapped production source. Partial units receive no completion credit.
 
 [![Translation unit verdicts and unknown counts](docs/progress/progress_units.svg)](docs/progress/README.md#translation-units)
 
