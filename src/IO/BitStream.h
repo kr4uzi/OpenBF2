@@ -22,6 +22,7 @@ public:
     unsigned int getBitPosition() const { return m_readWriteSwitch == 1 ? m_readBitPos : m_bitPos; }
     bool hasError() const { return m_error; }
     void clearError() { m_errorCode = 0; m_error = false; }
+    void setError(int code) { m_error = true; m_errorCode = code; }
     int getErrorStatus() const { return m_errorCode; }
 
     bool readBits(void* dst, unsigned int nbits);

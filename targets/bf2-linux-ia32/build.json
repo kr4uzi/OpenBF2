@@ -56,6 +56,23 @@
       "runtime": "33:34",
       "source": "src/Game/Objects/Game/DynamicBundle.cpp"
     },
+    "33:201": {
+      "bodies": {
+        "33:11644": "slot_33_11644",
+        "33:26810": "slot_33_26810",
+        "33:55454": "slot_33_55454",
+        "33:55874": "slot_33_55874"
+      },
+      "kind": "source",
+      "name": "ConnectionTypeEvent.cpp",
+      "option_set": "streams",
+      "partial": {
+        "33:26810": "different",
+        "33:55874": "different"
+      },
+      "runtime": "33:34",
+      "source": "src/Game/GameEvents/ConnectionTypeEvent.cpp"
+    },
     "33:243": {
       "bodies": {
         "33:33497": "slot_33_33497",
@@ -72,6 +89,41 @@
       },
       "runtime": "33:34",
       "source": "src/Game/GameEvents/DestroyObjectEvent.cpp"
+    },
+    "33:323": {
+      "bodies": {
+        "33:40523": "slot_33_40523",
+        "33:42628": "slot_33_42628",
+        "33:62209": "slot_33_62209",
+        "33:63251": "slot_33_63251"
+      },
+      "kind": "source",
+      "name": "HandleDropEvent.cpp",
+      "option_set": "streams",
+      "partial": {
+        "33:40523": "different",
+        "33:42628": "different",
+        "33:62209": "different"
+      },
+      "runtime": "33:34",
+      "source": "src/Game/GameEvents/HandleDropEvent.cpp"
+    },
+    "33:329": {
+      "bodies": {
+        "33:16906": "slot_33_16906",
+        "33:29963": "slot_33_29963",
+        "33:32013": "slot_33_32013",
+        "33:51250": "slot_33_51250"
+      },
+      "kind": "source",
+      "name": "HandlePickupEvent.cpp",
+      "option_set": "streams",
+      "partial": {
+        "33:16906": "different",
+        "33:32013": "different"
+      },
+      "runtime": "33:34",
+      "source": "src/Game/GameEvents/HandlePickupEvent.cpp"
     },
     "33:34": {
       "input": "/usr/lib/gcc-lib/i486-linux-gnu/3.3.6/crtbegin.o",
@@ -189,6 +241,25 @@
       },
       "runtime": "33:34",
       "source": "src/Game/GameEvents/VerifyPlayerTeamEvent.cpp"
+    },
+    "33:553": {
+      "bodies": {
+        "33:10375": "slot_33_10375",
+        "33:28325": "slot_33_28325",
+        "33:33926": "slot_33_33926",
+        "33:42953": "slot_33_42953",
+        "33:50273": "slot_33_50273"
+      },
+      "kind": "source",
+      "name": "VoipPlayerMuteEvent.cpp",
+      "option_set": "streams",
+      "partial": {
+        "33:28325": "different",
+        "33:33926": "different",
+        "33:50273": "different"
+      },
+      "runtime": "33:34",
+      "source": "src/Game/GameEvents/VoipPlayerMuteEvent.cpp"
     },
     "33:565": {
       "bodies": {

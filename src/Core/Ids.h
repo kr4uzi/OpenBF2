@@ -35,4 +35,11 @@ const unsigned int IID_IGameClient = 120002;
 } // namespace hfe
 } // namespace dice
 
+
+namespace dice {
+namespace hfe {
+const unsigned int IID_IGameServer = 120001;
+} // namespace hfe
+} // namespace dice
+
 #endif
