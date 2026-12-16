@@ -52,6 +52,43 @@ class DedicatedDiscovery(unittest.TestCase):
         self.assertEqual(projected, prefix+b'\nint one;\n\n\n\n\n\n\n\nint four;\n\n')
         self.assertFalse(self.project(prefix))
 
+    def test_compound_server_guards_only_for_known_linux_profile(self):
+        first = b'#if DEDICATED && !defined(_MSC_VER)'
+        text = self.text.replace(b'#if !DEDICATED', first)
+        self.assertFalse(self.project(text))
+        spec = self.profile['spec']
+        spec.update(kit='gcc336-i386', compiler='g++-3.3')
+        for guard, active in ((first, b'0'), (b'#if !DEDICATED || defined(_MSC_VER)', b'1'),
+                              (b'#if !(DEDICATED && !defined(_MSC_VER))', b'1')):
+            trial = text.replace(first, guard)
+            with self.subTest(guard=guard), self.assertRaises(ReconError):
+                auto_discover.adapt(trial.decode())
+            data = self.project(trial)[self.path]
+            self.assertEqual(data.count(b'\n'), trial.count(b'\n'))
+            self.assertIn(b'return '+active+b';', data)
+            self.assertEqual(data.count(b'int read()'), 1)
+            self.assertNotIn(b'_MSC_VER', data)
+            auto_discover.adapt(data.decode())
+        for key, value in (('kit', 'other'), ('compiler', 'other')):
+            with patch.dict(spec, {key: value}):
+                self.assertFalse(self.project(text))
+        for extra in ('-D_MSC_VER=1', '-U_MSC_VER', '-specs=file', '-m64', '-Wp,-D_MSC_VER'):
+            with patch.dict(spec, options=spec['options']+[extra]):
+                self.assertFalse(self.project(text))
+
+    def test_compound_server_guards_reject_other_conditions_and_unsafe_code(self):
+        self.profile['spec'].update(kit='gcc336-i386', compiler='g++-3.3')
+        guard = b'#if DEDICATED && !defined(_MSC_VER)'
+        text = self.text.replace(b'#if !DEDICATED', guard)
+        for bad in (b'#if defined(_MSC_VER)', b'#if !defined(_MSC_VER)', b'#if defined(_WIN32)',
+                    guard+b' && OTHER', guard+b'\n#if DEDICATED\n#endif', guard+b'\n#elif DEDICATED'):
+            self.assertFalse(self.project(text.replace(guard, bad)))
+        for arm in (b'return 0;', b'return 1;'):
+            with self.assertRaises(ReconError):
+                self.project(text.replace(arm, b'asm("x");'))
+        self.assertFalse(self.project(text.replace(b'return 0;', b'auto x = []() { return 0; };')))
+        self.assertFalse(self.project(text, pinned={self.path}))
+
     def test_unknown_nested_or_malformed_guards_are_rejected(self):
         for directive in (b'#if DEDICATED && OTHER', b'#ifdef DEDICATED', b'#if defined(_WIN32)',
                           b'#if !DEDICATED\n#if DEDICATED\n#endif', b'#if DEDICATED\n#undef DEDICATED',
@@ -118,3 +155,29 @@ class DedicatedDiscovery(unittest.TestCase):
             with (patch.object(auto_dedicated, '_CAMERA_SHA', sha256(short).hexdigest()),
                   self.assertRaisesRegex(ValueError, 'initializers')):
                 self.project(short, pinned)
+
+    def test_server_initializers_and_width_use_verified_companion_headers(self):
+        self.profile['spec'].update(kit='gcc336-i386', compiler='g++-3.3')
+        guard = b'#if DEDICATED && !defined(_MSC_VER)\n'
+        self.path = auto_dedicated._SUPPLY
+        body = b''.join(b'Vec3 '+name+b' = { x, y, z };\n'
+                        for name in (b'position', b'rayEnd', b'hitPoint', b'rotation'))
+        data = guard+body+b'#endif\n'
+        vector = b'struct Vec3 { Vec3(float, float, float); };\n'
+        with (patch.object(auto_dedicated, '_SUPPLY_SHA', sha256(data).hexdigest()),
+              patch.object(auto_dedicated, '_VECTOR_SHA', sha256(vector).hexdigest())):
+            pinned = {'Math/Vec3.h': vector}
+            result = self.project(data, pinned)[self.path]
+            self.assertEqual(result.count(b'( x, y, z );'), 4)
+            self.assertIn(body, self.project(data, {})[self.path])
+            self.assertIn(body, self.project(data+b'\n', pinned)[self.path])
+        self.path = auto_dedicated._HEIGHTMAP
+        code = b'const std::uint32_t n = std::uint32_t(1);\n'
+        data = guard+code+b'#endif\n'
+        header = b'#include <stdint.h>\n'
+        with (patch.object(auto_dedicated, '_HEIGHTMAP_SHA', sha256(data).hexdigest()),
+              patch.object(auto_dedicated, '_X87_SHA', sha256(header).hexdigest())):
+            pinned = {'Platform/X87Compat.h': header}
+            self.assertIn(b'const ::uint32_t n = ::uint32_t(1);', self.project(data, pinned)[self.path])
+            self.assertIn(code, self.project(data, {})[self.path])
+            self.assertIn(code, self.project(data+b'\n', pinned)[self.path])
