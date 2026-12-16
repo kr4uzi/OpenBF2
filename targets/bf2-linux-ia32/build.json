@@ -46,6 +46,24 @@
       "runtime": "33:34",
       "source": "src/Game/MapInfo.cpp"
     },
+    "33:145": {
+      "bodies": {
+        "33:27020": "slot_33_27020",
+        "33:49899": "slot_33_49899",
+        "33:51245": "slot_33_51245",
+        "33:54228": "slot_33_54228"
+      },
+      "kind": "source",
+      "name": "AmbientEffectAreaEvent.cpp",
+      "option_set": "streams",
+      "partial": {
+        "33:27020": "different",
+        "33:49899": "different",
+        "33:54228": "different"
+      },
+      "runtime": "33:34",
+      "source": "src/Game/GameEvents/AmbientEffectAreaEvent.cpp"
+    },
     "33:1777": {
       "bodies": {
         "33:54562": "slot_33_54562"
@@ -73,6 +91,24 @@
       "runtime": "33:34",
       "source": "src/Game/GameEvents/ConnectionTypeEvent.cpp"
     },
+    "33:237": {
+      "bodies": {
+        "33:42946": "slot_33_42946",
+        "33:48371": "slot_33_48371",
+        "33:60446": "slot_33_60446",
+        "33:64014": "slot_33_64014"
+      },
+      "kind": "source",
+      "name": "DataBlockEvent.cpp",
+      "option_set": "streams",
+      "partial": {
+        "33:42946": "different",
+        "33:48371": "different",
+        "33:64014": "different"
+      },
+      "runtime": "33:34",
+      "source": "src/Game/GameEvents/DataBlockEvent.cpp"
+    },
     "33:243": {
       "bodies": {
         "33:33497": "slot_33_33497",
@@ -89,6 +125,41 @@
       },
       "runtime": "33:34",
       "source": "src/Game/GameEvents/DestroyObjectEvent.cpp"
+    },
+    "33:264": {
+      "bodies": {
+        "33:23366": "slot_33_23366",
+        "33:26598": "slot_33_26598",
+        "33:28816": "slot_33_28816",
+        "33:62273": "slot_33_62273"
+      },
+      "kind": "source",
+      "name": "EndOfRoundEvent.cpp",
+      "option_set": "streams",
+      "partial": {
+        "33:23366": "different",
+        "33:28816": "different",
+        "33:62273": "different"
+      },
+      "runtime": "33:34",
+      "source": "src/Game/GameEvents/EndOfRoundEvent.cpp"
+    },
+    "33:270": {
+      "bodies": {
+        "33:37533": "slot_33_37533",
+        "33:39182": "slot_33_39182",
+        "33:51904": "slot_33_51904",
+        "33:66110": "slot_33_66110"
+      },
+      "kind": "source",
+      "name": "EnterVehicleEvent.cpp",
+      "option_set": "streams",
+      "partial": {
+        "33:37533": "different",
+        "33:39182": "different"
+      },
+      "runtime": "33:34",
+      "source": "src/Game/GameEvents/EnterVehicleEvent.cpp"
     },
     "33:323": {
       "bodies": {

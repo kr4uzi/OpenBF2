@@ -1,0 +1,175 @@
+/* RECON: partial 33:237 */ #include "../../IO/Input/Input.h"
+#include <iostream>
+#include "DataBlockEvent.h"
+
+#include <cstring>
+
+#include "../IGame.h"
+#include "../IGameClient.h"
+#include "../IGameServer.h"
+#include "../../Core/Debug.h"
+#include "../../Core/Ids.h"
+#include "../../IO/BitStream.h"
+#include "../Common/IClientConnection.h"
+#include "../Common/DataBlockManager.h"
+namespace dice {
+namespace hfe {
+namespace io {
+static PlayerInputMap playerInputAxes[] = {
+    PIYaw, PIPitch, PIRoll, PIThrottle,
+    PIMouseLookX, PIMouseLookY, PICameraX, PICameraY, PINone
+};
+}
+const int GEDataBlock = 4;
+
+namespace {
+void dispatchToDataBlockManager(IClientConnection* connection, bool isNewBlock,
+                                unsigned int blockEventId, unsigned int blockLength,
+                                void* data, unsigned char size)
+{
+    if (isNewBlock)
+    {
+        DataBlockManager* manager = connection->getDataBlockManager();
+        manager->newDataBlock(blockEventId, blockLength);
+    }
+    else
+    {
+        DataBlockManager* manager = connection->getDataBlockManager();
+        manager->addDataChunk(data, size);
+    }
+}
+}
+
+DataBlockEvent::DataBlockEvent(void* data, unsigned int size)
+    : GameEvent()
+    , m_blockEventId(0)
+    , m_blockLength(0)
+{
+    if (size > MAX_CHUNK_SIZE)
+    {
+        Debug(DEBUGTYPE_6, "Game/GameEvents/DataBlockEvent.cpp", 26, "")
+            << " Data out of range";
+    }
+
+    m_isNewBlock = false;
+    m_size = static_cast<unsigned char>(size);
+    memcpy(m_data, data, size);
+}
+
+DataBlockEvent::DataBlockEvent(unsigned int blockEventId, unsigned int blockLength)
+    : GameEvent()
+    , m_isNewBlock(true)
+    , m_blockEventId(blockEventId)
+    , m_blockLength(blockLength)
+    , m_size(0)
+{
+}
+
+DataBlockEvent::DataBlockEvent()
+    : GameEvent()
+    , m_isNewBlock(false)
+    , m_blockEventId(0)
+    , m_blockLength(0)
+    , m_size(0)
+{
+    memset(m_data, 0, MAX_CHUNK_SIZE);
+}
+
+void DataBlockEvent::executeClient()
+/* RECON: different 33:42946 */ /* recon:slot_33_42946 */ {
+    IGameClient* gameClient = static_cast<IGameClient*>(game->queryInterface(IID_IGameClient));
+    if (!gameClient)
+        return;
+
+    IClientConnection* connection = gameClient->getConnection();
+    if (!connection)
+        return;
+
+    dispatchToDataBlockManager(connection, m_isNewBlock,
+                               m_blockEventId, m_blockLength, m_data, m_size);
+} /* end:slot_33_42946 */
+
+bool DataBlockEvent::executeServer(int connectionId)
+/* RECON: different 33:48371 */ /* recon:slot_33_48371 */ {
+    IGameServer* server = static_cast<IGameServer*>(game->queryInterface(IID_IGameServer));
+    if (!server)
+        return false;
+
+    IClientConnection* connection = server->getConnection(connectionId);
+    if (!connection)
+        return true;
+
+    dispatchToDataBlockManager(connection, m_isNewBlock,
+                               m_blockEventId, m_blockLength, m_data, m_size);
+    return true;
+} /* end:slot_33_48371 */
+
+bool DataBlockEvent::deSerialize(io::BitStream* stream)
+/* recon:slot_33_60446 */ {
+    struct Reader
+    {
+        static bool readBool(io::BitStream* s)
+        {
+            int v = 0;
+            s->readBits(&v, 1);
+            return v == 1;
+        }
+        static unsigned int readUInt(io::BitStream* s, unsigned int bits)
+        {
+            unsigned int v = 0;
+            s->readBits(&v, bits);
+            return v;
+        }
+    };
+
+    m_isNewBlock = Reader::readBool(stream);
+
+    if (m_isNewBlock)
+    {
+        m_blockEventId = Reader::readUInt(stream, 32);
+        m_blockLength = Reader::readUInt(stream, 32);
+    }
+    else
+    {
+        m_size = Reader::readUInt(stream, 8);
+        stream->readBits(m_data, m_size * 8);
+    }
+
+    if (stream->hasError())
+    {
+        stream->clearError();
+        return false;
+    }
+    return true;
+} /* end:slot_33_60446 */
+
+bool DataBlockEvent::serialize(io::BitStream* stream)
+/* RECON: different 33:64014 */ /* recon:slot_33_64014 */ {
+    int type = getType();
+    stream->writeBits(&type, gameEventTypeIdBitCount());
+
+    int isNewBlock = m_isNewBlock ? 1 : 0;
+    stream->writeBits(&isNewBlock, 1);
+
+    if (m_isNewBlock)
+    {
+        int blockEventId = static_cast<int>(m_blockEventId);
+        stream->writeBits(&blockEventId, 32);
+
+        int blockLength = static_cast<int>(m_blockLength);
+        stream->writeBits(&blockLength, 32);
+    }
+    else
+    {
+        int size = m_size;
+        stream->writeBits(&size, 8);
+        stream->writeBits(m_data, static_cast<unsigned int>(m_size) * 8);
+    }
+
+    if (!stream->hasError())
+        return true;
+    stream->clearError();
+    return false;
+} /* end:slot_33_64014 */
+}
+}
