@@ -161,6 +161,23 @@
       "runtime": "33:34",
       "source": "src/Game/GameEvents/EnterVehicleEvent.cpp"
     },
+    "33:276": {
+      "bodies": {
+        "33:12526": "slot_33_12526",
+        "33:41616": "slot_33_41616",
+        "33:54617": "slot_33_54617",
+        "33:65229": "slot_33_65229"
+      },
+      "kind": "source",
+      "name": "ExitVehicleEvent.cpp",
+      "option_set": "streams",
+      "partial": {
+        "33:12526": "different",
+        "33:65229": "different"
+      },
+      "runtime": "33:34",
+      "source": "src/Game/GameEvents/ExitVehicleEvent.cpp"
+    },
     "33:323": {
       "bodies": {
         "33:40523": "slot_33_40523",
@@ -202,6 +219,24 @@
       "name": "crtstuff.c",
       "option_set": "streams",
       "source": ""
+    },
+    "33:359": {
+      "bodies": {
+        "33:17269": "slot_33_17269",
+        "33:46749": "slot_33_46749",
+        "33:54740": "slot_33_54740",
+        "33:61218": "slot_33_61218"
+      },
+      "kind": "source",
+      "name": "KickBanEvent.cpp",
+      "option_set": "streams",
+      "partial": {
+        "33:46749": "different",
+        "33:54740": "different",
+        "33:61218": "different"
+      },
+      "runtime": "33:34",
+      "source": "src/Game/GameEvents/KickBanEvent.cpp"
     },
     "33:3927": {
       "bodies": {
@@ -277,6 +312,24 @@
       "name": "MemStream.cpp",
       "option_set": "streams",
       "source": "src/IO/Stream/MemStream.cpp"
+    },
+    "33:487": {
+      "bodies": {
+        "33:33376": "slot_33_33376",
+        "33:37296": "slot_33_37296",
+        "33:40869": "slot_33_40869",
+        "33:46657": "slot_33_46657"
+      },
+      "kind": "source",
+      "name": "StringBlockEvent.cpp",
+      "option_set": "streams",
+      "partial": {
+        "33:33376": "different",
+        "33:40869": "different",
+        "33:46657": "different"
+      },
+      "runtime": "33:34",
+      "source": "src/Game/GameEvents/StringBlockEvent.cpp"
     },
     "33:499": {
       "bodies": {
