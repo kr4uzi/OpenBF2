@@ -168,7 +168,11 @@ _PRIOR = ('0ff3e72eb2df8310ea916734c49a6ed2281836a9b3475d939ec8d59c290a29a1',
 
 
 def ordinary_rules(policy):
-    """The explicit destructor slot leaves ordinary rejection keys unchanged."""
+    """Keep measured outcomes when a change affects only previously aborted trials."""
+    # Skipping edits to borrowed headers changes only proposals which would
+    # have failed the write guard. That error never created a rejection.
+    if policy[0] == 'e16c832181dcd67a986a73d36a4e8ad3e2ddd427a530c5adfe4ca195d7ea6f63':
+        return ['271e096c81bb9dcc5a5119b7851fce1a0acef6837687f0356d0143b8286751fd', *policy[1:]]
     if policy[0] == '417b7fa423dc62c13a0a0d11ef775ecc660dc52dd5e4055e06e54dac6b0ac6a5':
         return ['88c3c7c7c9cf6fc7a28eab039d1d0e8dd7b03442669791a7535933f4240595e7', *policy[1:]]
     return policy

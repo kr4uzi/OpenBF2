@@ -351,7 +351,19 @@ def _rank(detail):
 def _alternatives(owner, image, live, changes, expected, report, parent, limit):
     from . import auto_type_events
     files = live | changes
-    options = iter(_proposals(owner, files, report, image))
+
+    def applicable():
+        # Moving a definition inline needs both the source and its header.
+        # Skip the entire proposal before seeding other trials if that
+        # header is only borrowed. Unknown paths still fail the guard below.
+        reused = {p for p in expected - changes.keys() if p in live and p.endswith('.h')}
+        for option in _proposals(owner, files, report, image):
+            outside = option['changes'].keys() - changes.keys()
+            if outside and outside <= reused:
+                continue
+            yield option
+
+    options = applicable()
     first = next(options, None)
     if first:
         options = chain((first,), options)
