@@ -506,6 +506,16 @@
       "option_set": "streams",
       "runtime": "33:34",
       "source": "src/Game/DemoAvailableInfo.cpp"
+    },
+    "33:999": {
+      "bodies": {
+        "33:66348": "slot_33_66348"
+      },
+      "kind": "source",
+      "name": "ExplosionEffectFlashBang.cpp",
+      "option_set": "streams",
+      "partial": {},
+      "source": "src/Game/Objects/Fx/ExplosionEffectFlashBang.cpp"
     }
   },
   "version": 1
