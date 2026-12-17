@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 300" width="1080" height="300" role="img" aria-labelledby="heading description">
 <title id="heading">OpenBF2 project progress over time</title>
-<desc id="description">5 dates with recorded results. Latest exact source 23,108 bytes.</desc>
+<desc id="description">5 dates with recorded results. Latest exact source 23,156 bytes.</desc>
 <rect width="1080" height="300" rx="18" fill="#101c29"/>
 <rect x="38" y="40" width="4" height="9" rx="1" fill="#53dfb6"/>
 <rect x="45" y="34" width="4" height="15" rx="1" fill="#53dfb6"/>
@@ -29,8 +29,8 @@
 <circle cx="263.000" cy="223.417" r="4" fill="#53dfb6"><title>14 Dec 2026 · 14,388 bytes</title></circle>
 <circle cx="408.000" cy="223.171" r="4" fill="#53dfb6"><title>15 Dec 2026 · 15,759 bytes</title></circle>
 <circle cx="553.000" cy="222.007" r="4" fill="#53dfb6"><title>16 Dec 2026 · 22,241 bytes</title></circle>
-<circle cx="698.000" cy="221.851" r="4" fill="#53dfb6"><title>17 Dec 2026 · 23,108 bytes</title></circle>
-<polyline points="118.000,226.000 263.000,223.417 408.000,223.171 553.000,222.007 698.000,221.851" fill="none" stroke="#53dfb6" stroke-width="2"/>
+<circle cx="698.000" cy="221.843" r="4" fill="#53dfb6"><title>17 Dec 2026 · 23,156 bytes</title></circle>
+<polyline points="118.000,226.000 263.000,223.417 408.000,223.171 553.000,222.007 698.000,221.843" fill="none" stroke="#53dfb6" stroke-width="2"/>
 <text x="118" y="265" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#abc0cf" text-anchor="start" letter-spacing="0">13 Dec 2026</text>
 <text x="698" y="265" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#abc0cf" text-anchor="end" letter-spacing="0">17 Dec 2026</text>
 </svg>

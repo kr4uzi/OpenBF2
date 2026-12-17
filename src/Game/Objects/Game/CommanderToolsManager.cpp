@@ -5,8 +5,10 @@ namespace dice {
 namespace hfe {
 namespace world {
 bool CommanderToolState::getUAVIsReady() const
-/* RECON: different 33:23830 */ /* recon:slot_33_23830 */ {
-    return m_uavCount != 0 && m_uavArmor > 0.0f && m_uavReloadTime <= 0.0f;
+/* recon:slot_33_23830 */ {
+    if (m_uavCount == 0 || m_uavArmor <= 0.0f)
+        return false;
+    return m_uavReloadTime <= 0.0f;
 } /* end:slot_33_23830 */
 }
 }
