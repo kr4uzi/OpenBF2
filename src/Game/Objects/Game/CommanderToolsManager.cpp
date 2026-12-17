@@ -25,10 +25,15 @@ namespace dice {
 namespace hfe {
 namespace world {
 bool CommanderToolState::getUAVActive(Vec3* position) const
-/* RECON: different 33:15368 */ /* recon:slot_33_15368 */ {
+/* recon:slot_33_15368 */ {
     if (!(m_uavActiveTime > 0.0f))
         return false;
-    *position = m_uavPosition;
+    float x = m_uavPosition.x;
+    float y = m_uavPosition.y;
+    float z = m_uavPosition.z;
+    position->x = x;
+    position->y = y;
+    position->z = z;
     return true;
 } /* end:slot_33_15368 */
 }
