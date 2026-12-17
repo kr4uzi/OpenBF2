@@ -219,6 +219,103 @@ class Promotion(BootstrapFixture):
             self.assertTrue(self.check()['local_rejections'])
             self.assertNotIn('local_rejections', self.check())
 
+    def dependency_builds(self, *reports):
+        """Give each clean source build its own scan and compiler report."""
+        compile_step = build.compile_step.side_effect
+        order = iter(reports)
+        report = None
+
+        def step(config, kit, command, work):
+            nonlocal report
+            result = compile_step(config, kit, command, work)
+            if command[0] != 'sh':
+                if '-E' in command:
+                    report = next(order)
+                if callable(report):
+                    return report(command, work, result)
+                (work/'unit.d').write_text('obj: /checkout/src/MemStream.cpp'+report)
+            return result
+
+        return patch.object(build, 'compile_step', side_effect=step)
+
+    def test_repeatable_dependency_mismatch_defers_only_this_candidate(self):
+        def promote_file():
+            return auto_advance.production(self.config, dict(status='validated', winner='1'), True)
+
+        with self.dependency_builds('', ''):
+            result = promote_file()
+            self.assertTrue(auto_advance._allow_workers(result), result)
+            self.assertEqual(result['accepted'], [])
+            self.assertEqual(result['owners'][self.key]['dependency_mismatch']['missing'], ['src/X.h'])
+            self.assertEqual(promote_file()['status'], 'current')
+        self.assertEqual(self.compiles-self.start, 2)
+        self.assertFalse((self.root/'src').exists())
+        self.assertEqual(auto.read(self.root/self.mapping), self.desc)
+        self.assertIsNone(promote.pending(self.root))
+        record, = (self.root/'state/owners/blocked').glob('*.json')
+        self.assertEqual(auto.read(record)['dependency_mismatch']['unexpected'], [])
+        # A newly available same-name header can change include resolution.
+        (self.root/'src/new').mkdir(parents=True)
+        (self.root/'src/new/X.h').write_text('extern int x;\n')
+        git(self.root, 'add', 'src/new/X.h')
+        git(self.root, 'commit', '-qm', 'add another header with the same name')
+        retried = promote_file()
+        self.assertEqual(retried['status'], 'published', retried)
+
+    def test_unexpected_transitive_header_is_a_retry_input(self):
+        (self.root/'src').mkdir()
+        extra = self.root/'src/Extra.h'
+        extra.write_text('extern int y;\n')
+        git(self.root, 'add', 'src/Extra.h')
+        git(self.root, 'commit', '-qm', 'add transitive header')
+        report = ' /checkout/src/X.h /checkout/src/Extra.h'
+        with self.dependency_builds(report, report):
+            result = self.check()
+            mismatch = result['owners'][self.key]['dependency_mismatch']
+            self.assertEqual(mismatch['unexpected'], ['src/Extra.h'])
+            (self.root/'src/Other.h').write_text('extern int z;\n')
+            git(self.root, 'add', 'src/Other.h')
+            git(self.root, 'commit', '-qm', 'add unrelated header')
+            self.assertEqual(self.check()['status'], 'current')
+        extra.write_text('extern int x;\n')
+        git(self.root, 'commit', '-qam', 'change transitive header')
+        self.assertEqual(self.check()['status'], 'published')
+
+    def test_dependency_drift_or_failed_confirmation_keeps_workers_stopped(self):
+        def failed(command, work, result):
+            if '-c' in command:
+                return SimpleNamespace(returncode=1, stdout='src/MemStream.cpp:1: error: changed')
+            return result
+
+        def changed_object(command, work, result):
+            (work/'unit.d').write_text('obj: /checkout/src/MemStream.cpp')
+            if '-c' in command:
+                (work/'unit.o').write_bytes(fixture(different=True)[2].data)
+            return result
+
+        def drift(command, work, result):
+            if '-c' in command:
+                (work/'unit.d').write_text('obj: /checkout/src/MemStream.cpp')
+            return result
+
+        for reports in [('', ' /checkout/src/X.h'), ('', changed_object), ('', failed), (drift,)]:
+            with self.subTest(reports=reports), self.dependency_builds(*reports):
+                result = self.check()
+                self.assertEqual(result['status'], 'blocked')
+                self.assertFalse(auto_advance._allow_workers(result))
+                self.assertFalse(list((self.root/'state/owners/blocked').glob('*.json')))
+
+    def test_dependency_rejection_requires_unchanged_inputs_and_an_automatic_trial(self):
+        for options in [dict(apply=False), dict(unit=self.key)]:
+            with self.dependency_builds('', ''):
+                self.assertNotIn('local_rejections', self.check(**options))
+        with self.dependency_builds('', ''), patch.object(promote, '_live',
+                side_effect=[promote._live(self.root), {}]):
+            result = self.check()
+            self.assertIn('changed production inputs', result['reason'])
+            self.assertFalse(auto_advance._allow_workers(result))
+        self.assertFalse(list((self.root/'state/owners/blocked').glob('*.json')))
+
     def test_trial_with_an_earlier_staged_owner_does_not_poison_the_cache(self):
         owner, = owners.candidates(self.config)
         deps = {p: dict(path=p, sha256='input') for p in ('/checkout/src/Second.cpp', '/checkout/src/Second.h')}

@@ -277,12 +277,33 @@ def check_history(config, image, owner, profile, judge, results, complete):
     return _lost(owner.rows, results, moves), moves
 
 
+class DependencyMismatch(ReconError):
+    """Two independent builds agree with each other but not the proposed inputs."""
+
+    def __init__(self, expected, actual, object_sha256):
+        super().__init__('owner: different project dependency set')
+        self.expected = expected
+        self.actual = actual
+        self.object_sha256 = object_sha256
+
+
 def trial(config, image, owner, files, desc, profile, expected):
     from . import auto_coverage
     with calibration.workspace(config) as tmp:
         rows = compile_tree(config, Path(tmp), files, desc, profile, {owner.key, RUNTIME})
         row = rows[owner.key]
-        require(project(row['dependencies']) == expected, 'different project dependency set')
+        actual = project(row['dependencies'])
+        if actual != expected:
+            # Never classify a changing manifest or a failed confirmation as
+            # an ordinary candidate error, even if the compiler emits a diagnostic.
+            with calibration.workspace(config) as fresh:
+                try:
+                    repeat = compile_tree(config, Path(fresh), files, desc, profile, {owner.key, RUNTIME})[owner.key]
+                except comparison.CompileError as error:
+                    raise ReconError(str(error)) from error
+                require(row['dependencies'] == repeat['dependencies'] and row['sha256'] == repeat['sha256'],
+                        'unstable dependency comparison')
+            raise DependencyMismatch(expected, actual, row['sha256'])
         judge, report, results, complete = compare(image, rows, owner.key, owner.items)
         lost, moves = check_history(config, image, owner, profile, judge, results, complete)
         detail = dict(state=report['state'], counts=report['counts'], object_sha256=row['sha256'],

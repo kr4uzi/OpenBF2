@@ -108,9 +108,20 @@ def _foreign_mappings(detail, desc):
     return {key: digest(desc['units'][key]) for key in keys & desc['units'].keys()}
 
 
-def _unchanged(path, desc, root=None):
+def _dependency_inputs(paths, live):
+    # A new header of the same name earlier on the include path can change
+    # the compiler's choice even if the previously included file is unchanged.
+    names = {p.rsplit('/', 1)[-1] for p in paths}
+    return {p: pin for p, pin in live.items() if p.rsplit('/', 1)[-1] in names}
+
+
+def _unchanged(path, desc, root, live):
     try:
         detail = auto.read(path)
+        if 'dependency_mismatch' in detail:
+            mismatch = detail['dependency_mismatch']
+            if mismatch['inputs'] != _dependency_inputs(mismatch['paths'], live):
+                return False
         # Legacy trials had no mapping pins. Retry when a provider is now present.
         if root and detail.get('missing_weak') and auto_partial.providers(root).intersection(detail['missing_weak']):
             return False
@@ -451,7 +462,7 @@ def _pool(config, candidates, scope, live, desc, limit, requested):
             rules, old = prior
             old_stamp = digest([key, checkpoint, dict(pins, storage=old), rules, limit])
             cached = headers._path(config.root, 'state/owners/blocked/'+old_stamp+'.json')
-        if cached.is_file() and _unchanged(cached, desc, config.root):
+        if cached.is_file() and _unchanged(cached, desc, config.root, live):
             trial = auto_owner_issues.observation(config.root, cached, candidate)
             if trial:
                 observations.append((candidate, cached.stem, trial))
@@ -574,6 +585,17 @@ def run(config, units=1, *, unit=None, limit=1, publish=False, study=None, share
                                  or isinstance(error, comparison.CompileError)
                                  and str(error).startswith(key+' compiler exit 1 ')
                                  and ': error:' in str(error))
+                if (isinstance(error, owners.DependencyMismatch) and publish and not proof
+                        and blocked and not accepted):
+                    owner.verify()
+                    require(_live(root) == baseline, 'changed production inputs')
+                    paths = sorted(error.expected | error.actual)
+                    detail['dependency_mismatch'] = dict(
+                        missing=sorted(error.expected - error.actual),
+                        unexpected=sorted(error.actual - error.expected),
+                        object_sha256=error.object_sha256, paths=paths,
+                        inputs=_dependency_inputs(paths, hashes(live)))
+                    deterministic = True
                 if group and not deterministic:
                     raise
                 # After staging any owner the mappings and include search can

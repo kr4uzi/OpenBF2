@@ -73,6 +73,14 @@ deterministic rejections has been saved, a worker may start in the same pass
 if the production inputs are unchanged and no integration is pending. Changes
 to production, failed delivery and infrastructure errors stop fresh dispatch.
 
+If the compiler reports different project dependencies from a proposed file,
+the coordinator repeats the build in a fresh directory. Only identical
+dependency reports and object bytes with unchanged queue and production inputs
+let it defer that file. The private record under `state/owners/blocked/` lists
+missing and unexpected paths. A changed candidate, a changed dependency or a
+new header that can shadow one of those inputs triggers another comparison.
+Unrelated workers can continue. The rejected object earns no match credit.
+
 Until a verified source change reaches its destination, at most 25 fresh
 function jobs can start, one per pass. Earlier pilot reservations count
 toward this limit. A function in an existing production file takes priority.
