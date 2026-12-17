@@ -382,6 +382,23 @@ compiler invocation for a source is separate from a host or identity failure.
 Only measured files enter coverage. The status command counts the earlier
 pilot through the continuation, then adds the disjoint pool.
 
+For duplicate filenames and differences in capitalization, discovery pairs
+strong definitions with unique index entries by address and signature. All
+usable entries for the file must agree on one unclaimed path. The reference
+spelling locates the input. The original file record supplies the spelling
+for the compiler. Two pinned trigger managers use different containers, so
+their iterator conversions also check their respective declarations.
+
+The catalog groups shared compiler failures by header path and content hash.
+It lists the affected files and function counts, including groups with no
+known repair. Supported Linux retries use separate `-headers` queues tied to
+the original plan and failure. They preserve the failed inputs and inherit
+their pause marker. Recovery comes first. Among new builds, a repair for
+more functions takes priority. A missing `<cstdint>` can use the C header
+and global fixed-width names. The pinned file manager draft uses a single
+inherited virtual pointer and checks the 68-byte server allocation. This
+size check leaves method signatures subject to independent verification.
+
 For a rejected source with a matching sibling header, discovery also tries
 groups of ordinary out-of-line methods. It resolves overloads against the
 original signature before and after extracting each definition. Conditional
@@ -405,9 +422,17 @@ it can retain simple callback, array and map declarations, normalize a
 template parameter or remove inactive client declarations under the dedicated
 build settings. Linux IA-32 drafts can select width-specific layout checks
 and a dedicated type alias with a supported declaration. The compiler
-still checks the retained sizes and offsets. An opaque enum draft is allowed only for parameter declarations
-in headers, with a unique definition and no other uses in the file or its
-include closure. For previously rejected sources the Linux server profile
+still checks the retained sizes and offsets. Ordinary opaque enum drafts
+require parameter declarations in headers, a unique definition and no
+other uses in the file or its include closure. For six reviewed weapon and
+projectile enums, the server can instead check shared C++98 declarations
+against four-byte accesses. Each declaration has a size assertion. The
+converted headers must match the reviewed hashes and additional uses must
+pass scope and signature checks. Enumerators and signedness remain unknown.
+An unsupported use can exclude a whole isolated method if the remaining
+methods still satisfy the ownership checks.
+
+For previously rejected sources the Linux server profile
 can select literal `#if DEDICATED` and `#if !DEDICATED` branches when the
 build unambiguously sets the switch to one. With the registered server
 compiler and a restricted set of options, it also recognizes the conjunction
@@ -525,6 +550,11 @@ least 80% baseline agreement and at most one open site. A measured body
 of at most 512 bytes with positive agreement and at most two callees can
 also qualify with one unresolved or indirect site. Two such sites require
 at least 25% agreement or a checked decompiler observation.
+If three parked functions in one file each remain below 25% agreement
+and gain less than five percentage points, additional fallback jobs in
+that file require verified callees and no open sites, or at least 80%
+agreement with at most one unresolved site. This also applies to random
+selection. The scheduler checks the latest measurements each time.
 The supervisor records these offers in `last.refill`. Normal ownership,
 header, budget and comparison checks still apply.
 Independent queues can run concurrently. Each new function checkpoints
@@ -858,19 +888,26 @@ The event base destructor is one such declaration. When an event reader has
 several scalar fields, a trial can separate the temporary storage for each
 read after checking the call targets, bit widths and conversions. The reader
 itself must gain an exact match for that alternative to be retained.
+Parked event overrides can share a trial proposal when their base header
+hash agrees. Each client override in scope must have the expected virtual
+slot. Writers with a one-bit flag can try scalar helpers after the registry
+trial compiles and differs. Each file has an independent result. Unresolved
+storage still prevents credit even with identical instructions.
 
-Ordinary partial candidates are replayed individually. Up to `--units`
-consumers of a shared declaration can share one production comparison.
-Each file first passes its own trial. Later partials can add files without
-editing inputs already present in the staged tree. The combined build must
+Up to `--units` compatible partial files or improvements can share one
+production comparison. Each file first passes its own trial. A later file
+can replace its own marked source. It cannot change an earlier input or
+shadow a staged include. The combined build must
 reproduce every selected object and preserve earlier evidence. A joint
 conflict triggers one fresh comparison of the first file alone, unless
-that file produced different objects from identical inputs. Recovery
+that file produced different objects from identical inputs. A blocked
+trial then records a bounded section comparison, including changes to
+`.text` and a count of renamed anonymous symbols. Recovery
 always requires the original group and order. With parallel compilation
 enabled, the two full production comparisons run concurrently. With at
 least three workers, earlier files also receive their independent checks
-in parallel on the proposed objects. Installed sources are measured again
-before publication.
+in parallel on the proposed objects. The installed tree must pass a fresh
+production build before publication.
 
 A differing weak copy can invalidate an earlier proof of a discarded
 definition, even in another file. A trial records the symbols still
@@ -920,6 +957,11 @@ dashboard after production inputs change. A private intent permits
 recovery if the build or render is interrupted. User edits to generated
 files block replacement. Text outside the progress block in the README
 is preserved. Only production comparisons contribute to the meter.
+Within one applying command, the dashboard can reuse the proposed tree's
+joint result once. It verifies the installed build receipts and object
+bytes and checks the program, judge, source hashes, mapping, ordered
+objects, compiler identities, options and dependencies. A mismatch
+requires a fresh measurement. Nothing is cached across commands.
 Check a local measurement with `python3 -m recon progress --measure bf2-linux-ia32 --check`
 and the saved pages with `python3 -m recon progress --check`.
 
