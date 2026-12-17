@@ -100,9 +100,26 @@ def header_draft(profile, name, data, graph):
     return result
 
 
+def _values(path, marked, inputs, pinned, drafts_cache, profile, source_files, source_graph, local):
+    values = {'src/'+path: marked.encode()}
+    for name in inputs:
+        if name == path:
+            continue
+        if name not in pinned and name not in drafts_cache:
+            drafts_cache[name] = header_draft(profile, name, source_files[name], source_graph)
+        data = local.get(name, pinned.get(name))
+        if data is None:
+            data, _, issues = drafts_cache[name]
+            if issues:
+                raise ValueError(name+' '+issues[0])
+        values['src/'+name] = data
+    header_drafts.check_discovery(values, drafts_cache)
+    return values
+
+
 def discover(config):
     """Read pinned inputs once per invocation. No builds or worker requests."""
-    from . import auto_dedicated, auto_destructors, auto_storage
+    from . import auto_dedicated, auto_destructors, auto_storage, auto_fragments
     parent = auto_plan.folder(auto_extend.extended(config))
     if not (parent/'baseline.json').exists():
         raise ReconError('prepare the measured continuation with auto recheck first')
@@ -129,8 +146,11 @@ def discover(config):
     population = auto_plan.population(config, dict(program_sha256=profile['program_sha256'], units=units), image)
     inventory = dict(revision=revision, parent=digest(plan), units={}, skipped={})
     drafts, cache = {}, {}
+    ownership = None
+    inventory['methods'] = {}
     spans = [(i['address'], i['size']) for i in plan['pilot']+plan['remainder']]
     for key, path in sorted(units.items()):
+        spans_by_method = None
         pool_ = population[key]
         selected = {s: item['prototype'] for s, item in pool_.items()
                     if rows.get((item['address'], item['prototype'])) == {PREFIX+path}}
@@ -167,29 +187,38 @@ def discover(config):
             if not slots:
                 raise ValueError(next(iter(rejected.values()), 'no mapped body'))
             inputs = dependencies(path, source_graph)
-            values = {'src/'+path: marked.encode()}
-            for name in inputs:
-                if name == path:
-                    continue
-                if name not in pinned and name not in drafts_cache:
-                    drafts_cache[name] = header_draft(profile, name, source_files[name], source_graph)
-                data = local.get(name, pinned.get(name))
-                if data is None:
-                    data, _, issues = drafts_cache[name]
-                    if issues:
-                        raise ValueError(name+' '+issues[0])
-                values['src/'+name] = data
-            header_drafts.check_discovery(values, drafts_cache)
+            values = _values(path, marked, inputs, pinned, drafts_cache, profile, source_files, source_graph, local)
             items = [pool_[s] for s in slots]
             proposed = spans+[(i['address'], i['size']) for i in items]
             if calibration.unique_bytes(proposed) != sum(n for _, n in proposed):
                 raise ValueError('overlapping definition')
         except (ValueError, ReconError, RecursionError) as error:
-            inventory['skipped'][key] = dict(path=path, reason=str(error)[:300])
-            continue
+            # A failed whole-file draft need not hide independent ordinary
+            # definitions with a complete, separately convertible declaration.
+            sibling = path[:-4]+'.h'
+            try:
+                if not selected or sibling not in files or not auto_dedicated._enabled(profile):
+                    raise ValueError('no matching header or strong owner')
+                inputs = dependencies(sibling, graph)
+                marked, slots, rejected, spans_by_method = auto_fragments.extract(path, files[path], selected)
+                values = _values(path, marked, inputs, pinned, cache, profile, files, graph, {})
+                if ownership is None:
+                    ownership = auto_fragments.Ownership(image)
+                keep = auto_fragments.owned_run(ownership, key, slots)
+                inventory['methods'][key] = dict(source=path, projected=sorted(slots), contiguous=sorted(keep))
+                if not keep:
+                    raise ValueError('no contiguous run at the required file boundary')
+                items = [pool_[s] for s in slots]
+                proposed = spans+[(i['address'], i['size']) for i in items]
+                if calibration.unique_bytes(proposed) != sum(n for _, n in proposed):
+                    raise ValueError('overlapping definition')
+                family = None
+            except (ValueError, ReconError, RecursionError) as failure:
+                inventory['skipped'][key] = dict(path=path, reason=str(error)[:300], methods=str(failure)[:180])
+                continue
         spans = proposed
         hashes = {k: sha256(v).hexdigest() for k, v in values.items()}
-        inventory['units'][key] = dict(path=path, bodies=len(items), dependencies=len(inputs)-1,
+        inventory['units'][key] = dict(path=path, bodies=len(items), dependencies=len(values)-1,
                                        source_bytes=len(files[path]), source_sha256=graph['sha256'][path])
         code = 'src/'+path
         entry = dict(kind='source', name=Path(path).name, source=code, option_set='candidate', bodies=slots)
@@ -198,6 +227,12 @@ def discover(config):
         draft = dict(version=3, parent=inventory['parent'], revision=revision, profile=profile,
                      description=desc, units={key: code}, files=hashes, pilot=[], remainder=items,
                      excluded=rejected, seeds={}, hints={}, reference=graph['sha256'][path])
+        if spans_by_method:
+            draft['fragments'] = spans_by_method
+            if keep != slots.keys():
+                draft, values = auto_fragments.reduce_methods(draft, values, slots.keys()-keep)
+            inventory['units'][key]['bodies'] = len(keep)
+            draft, values = auto_fragments.restore(pool(config)/'units'/key, draft, values)
         if family:
             draft['destructor_family'] = family
         if retry := owner_view(config, key).iterator_retry:
@@ -206,7 +241,7 @@ def discover(config):
             draft, values[code] = retry
         drafts[key] = draft, values
     inventory['summary'] = dict(candidates=len(drafts), functions=sum(
-        u['bodies'] for u in inventory['units'].values()), skipped=len(inventory['skipped']))
+        len(plan['remainder']) for plan, _ in drafts.values()), skipped=len(inventory['skipped']))
     live = comparison.source_inputs(config.root)
     evidence = auto_evidence.current(config, profile)
 
@@ -226,6 +261,9 @@ def prepare(config, plan, files, image):
     root = auto_plan.folder(config)
     tree = root/'baseline'
     record = root/'plan.json'
+    if 'fragments' in plan:
+        from . import auto_fragments
+        auto_fragments.select(config, plan, files, image, root)
     if record.exists() and auto.read(record) != plan:
         raise ReconError('changed automatic source enrollment, preserve the prior queue')
     if tree.resolve() != tree or any(plan['files'].get(k) != v for k, v in comparison.source_inputs(tree).items()):
@@ -446,7 +484,7 @@ def preview(config, *, ledger=False, blockers=False):
     """Inspect priorities. Explicit ledger refresh may update private advisory indexes."""
     from .auto_blockers import classify
     from . import auto_targets, auto_ledger, auto_refill
-    catalog, drafts, _ = discover(config)
+    catalog, drafts, image = discover(config)
     plan = auto.read(auto_plan.folder(auto_extend.extended(config))/'plan.json')
     profile = plan['profile']
     policy = auto_schedule.Policy(config, profile, production=True)
@@ -461,6 +499,7 @@ def preview(config, *, ledger=False, blockers=False):
     if blockers:
         return board.save()
     if ledger:
+        policy.inventory_inputs = image, catalog
         return dict(auto_ledger.snapshot(config, policy, queues, drafts, order, index), blockers=board.save())
     deferred = {sid: why for q in queues for sid, why in q.deferred.items()}
     ready = sorted((i for q in queues for i in q.ready), key=auto_schedule.rank)
@@ -582,6 +621,7 @@ def run(config, units, limit=0, *, continuation=False, production=False, before_
                 selection['refill'] = auto_refill.replenish(policy, queues)
                 if selection['refill']:
                     log('Additional sibling offers', len(selection['refill']), flush=True)
+            policy.inventory_inputs = image, catalog
             selection['ledger'] = auto_ledger.snapshot(config, policy, queues, drafts,
                                                       [k for k in order if k not in admitted], index)
         # A local production transaction must finish before the next paid

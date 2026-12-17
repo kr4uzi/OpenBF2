@@ -202,7 +202,10 @@ def measure(config, plan, image, tree, selected, *, assisted=False, replacements
         if row['status'] == 'failed' and row['identity'] == identity and row.get('reason', '').startswith(
                 ('compiler exit ', 'dependency scan exit ')):
             with Path(row['log']).open('rb') as stream:
-                message = stream.read(4096).decode(errors='replace')
+                # A partial draft can have independent errors in many methods.
+                # Only its initial local selection needs more than the worker excerpt.
+                size = 256*1024 if getattr(config, 'selecting_methods', False) else 4096
+                message = stream.read(size).decode(errors='replace')
             raise comparison.CompileError('queue build failed '+key+' '+row['reason']+'\n'+message)
         if (row['status'] not in allowed or row['kind'] != desc['units'][key]['kind']
                 or row['identity'] != identity):

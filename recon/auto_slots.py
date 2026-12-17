@@ -28,7 +28,7 @@ def _expand(text, aliases):
     return re.sub(rf'(?<![\w:])({_ID})(?=::)', lambda m: aliases.get(m[1], m[1]), text)
 
 
-def _definitions(text):
+def _definitions(text, *, ranges=None):
     """Visit declarations at namespace scope only. Skip complete nested blocks."""
     if ('/* recon:' in text or '/* end:' in text or re.search(r"\\[ \t]*\r?\n|\?\?[=/(')<!>-]", text)):
         raise ValueError('existing markers, line splicing or trigraphs')
@@ -61,6 +61,7 @@ def _definitions(text):
         if token.start() < start:
             continue
         head = code[start:token.start()].strip()
+        signature = start + len(code[start:token.start()]) - len(code[start:token.start()].lstrip())
         start = token.end()
         if token[0] == ';':
             alias = _ALIAS.fullmatch(head)
@@ -79,6 +80,8 @@ def _definitions(text):
             if match and macros.isdisjoint(re.findall(_ID, head)):
                 name = _expand(match[1], aliases[-1])
                 name = name[2:] if name.startswith('::') else '::'.join([*scopes, name])
+                if ranges is not None and '::' in match[1] and not aliases[-1]:
+                    ranges[token.start()] = (signature, start, tuple(scopes))
                 params = _expand(match[2], aliases[-1])
                 found[name, bool(match[3])].append((params, token.start(), start))
             elif (dtor := _DESTRUCTOR.fullmatch(head)) and macros.isdisjoint(re.findall(_ID, head)):

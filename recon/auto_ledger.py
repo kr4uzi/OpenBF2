@@ -86,8 +86,9 @@ def snapshot(config, policy, queues, drafts, order, index):
     for key, (plan, _) in drafts.items():
         if key not in units:
             record(key, plan, None)
+    observed = [r['graph'] for u in units.values() for r in u['functions'] if r['graph'] is not None]
     counts = dict(units=len(units), functions=sum(len(u['functions']) for u in units.values()),
-                  graphs=len(policy.graph), ghidra=sum(v['ghidra'] for v in policy.graph.values()),
+                  graphs=len(observed), ghidra=sum(v['ghidra'] for v in observed),
                   ready=len(ready), admissions=len(admissions))
     budget = _pilot_remaining(config)
     if getattr(policy, 'random_seed', None) is not None:
@@ -98,6 +99,10 @@ def snapshot(config, policy, queues, drafts, order, index):
                pilot_remaining=budget, pilot_candidate=auto_pilot.choose(
                    ready, budget, mapped=policy.mapped, providers=policy.providers),
                ready=[r['symbol'] for r in ready], replay=[q.replay for q in queues if q.replay])
+    if hasattr(policy, 'inventory_inputs'):
+        from . import auto_symbols
+        image, catalog = policy.inventory_inputs
+        counts['inventory'] = auto_symbols.record(config, policy.profile, image, catalog, units)
     atomic_json(auto_evidence._path(config, PATH), dict(doc, checksum=digest(doc)))
     return dict(path=PATH, summary=counts, pilot_remaining=budget,
                 pilot_candidate=doc['pilot_candidate'], index={k: index[k] for k in

@@ -374,6 +374,24 @@ compiler invocation for a source is separate from a host or identity failure.
 Only measured files enter coverage. The status command counts the earlier
 pilot through the continuation, then adds the disjoint pool.
 
+For a rejected source with a matching sibling header, discovery also tries
+groups of ordinary out-of-line methods. It resolves overloads against the
+original signature before and after extracting each definition. Conditional
+methods, unbalanced scopes, unsupported extensions, ambiguous mappings and
+files without a usable declaration remain excluded. Definitions retain their
+original namespace and order. A group in a gap between file records must
+touch the appropriate edge and contain no holes. The unit matcher still
+has to establish ownership from the compiled object.
+
+Before freezing a new group, the compiler can identify methods with missing
+dependencies by line number. Up to five trial builds may remove complete
+methods and recheck the remaining boundaries. A successful reduction saves
+only the original draft digest, the omitted symbol identities and the
+resulting plan digest in `method-selection.json`. Discovery regenerates the
+input from the pinned source on every replay. A selected group goes through
+ordinary baseline compilation, checkpoint comparison and production guards.
+A failed trial or an exact isolated function confers no publication credit.
+
 Discovery keeps existing conversions intact. For a skipped draft
 it can retain simple callback, array and map declarations, normalize a
 template parameter or remove inactive client declarations under the dedicated
@@ -439,6 +457,18 @@ the queue state, blockers, dependencies, measured gaps and selection order.
 in `pilot_remaining`. A null candidate means no measured file qualifies.
 The supervisor recalculates the choice after admissions and local work,
 using the actual remaining allowance. Saved work takes precedence.
+
+The same command records the original Linux IA-32 symbol inventory in
+`state/auto-evidence/linux-symbols.json`. Its checksum and counts accompany
+the queue summary. File bytes, executable sections, sized function starts
+and non-overlapping function bytes describe the original. Every symbol has
+one scheduling disposition. Scheduled symbols include frozen, blocked and
+unmeasured drafts. Only the ready list describes immediate worker jobs.
+A weak definition with an indexed reference identifies a retained emission
+site. The ownership of its source declaration needs separate evidence.
+The inventory reports methods omitted by compiler diagnostics separately
+from methods outside a viable file boundary. Recomputing priorities or
+selecting a smaller group cannot change the original totals.
 
 Before fresh supervised worker selection, the coordinator refreshes the
 private procedure index for up to 1,024 distinct functions and writes the
