@@ -195,8 +195,9 @@ The optional Linux class review requires a validated applying supervisor
 with a positive function allowance, a passed publication pilot and a
 design tier using a capped HTTP key. Set `class_jobs` from one through
 three, below `parallel_jobs`. Set `class_budget` to a positive whole amount
-in the same units as the daily key limit. Both default to zero. Design
-requests use this separate daily allowance within the shared key cap.
+in the same units as the key limit. Both default to zero. Design requests
+use a separate allowance within the shared cap and the same accounting
+period, including any local `spending.cumulative_since` date.
 They consume no function reservations. They share network slots with
 the body workers and may continue during compiler and publication checks.
 New sends stop at the configured cutoff, on a pause or on an unknown charge.

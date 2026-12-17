@@ -1,5 +1,6 @@
 """The class lane shares the normal receipts, cutoff and holds, without writing source."""
 from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime
 import json
 from threading import Event
 from unittest.mock import patch
@@ -33,6 +34,34 @@ class Design(RootCase):
     def send(self, suffix='', hold=.7):
         folder = self.folder.with_name(self.folder.name+suffix)
         return work._request(self.service.config, folder, 'direct', self.text, hold, opener=self.opener)
+
+    def test_midnight_preserves_class_reservation_and_review_budget_after_restart(self):
+        config = self.config
+        config.data['spending']['daily_limits']['fixture-key'] = 2
+        for settings in (config.local, config.data):
+            settings.setdefault('spending', {})['cumulative_since'] = {'fixture-key': '2000-01-01'}
+        config.validate()
+        midnight = datetime.fromisoformat('2000-01-02T00:00:00Z').timestamp()
+
+        def reply(req):
+            now.return_value = midnight
+            held = usage.spending(config)['keys']['fixture-key']
+            self.assertEqual(held['reserved_cost'], .7)
+            self.assertIn('cannot cover', usage.budget_reason(config, 'direct', reserve=1.5))
+            return http.Response(http.completion())
+
+        self.opener = http.Opener(reply)
+        with patch.object(usage.time, 'time', return_value=midnight-1) as now:
+            result, reason = self.send()
+            self.assertIsNone(reason)
+            self.assertEqual(usage.rows(config)[0]['day'], '2000-01-01')
+            self.assertEqual(usage.spending(config)['keys']['fixture-key']['cost'], result['cost'])
+            # A new request fits the shared key cap, but exceeds the remaining class allowance.
+            with work.service(config), ThreadPoolExecutor(1) as pool, \
+                    patch.object(usage, 'request_bound', return_value=1), patch.object(work, '_request') as request:
+                status = config.class_service._review(pool, iter([(sample(), {}, self.folder.with_name('family-new'))]))
+                request.assert_not_called()
+                self.assertIn('budget', status)
 
     def test_concurrent_class_reserve_prevents_overcommit(self):
         entered, finish = Event(), Event()

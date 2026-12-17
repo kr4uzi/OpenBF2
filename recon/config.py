@@ -1,6 +1,6 @@
 """Configuration overlay and paths, independent of the current directory."""
 import copy
-from datetime import datetime
+from datetime import date, datetime, timezone
 import math
 from pathlib import Path
 import re
@@ -55,7 +55,7 @@ class Config:
                 if key in self.data:
                     raise ReconError(f'{key}: set only in recon.local.toml')
             if isinstance(self.data.get('spending'), dict):
-                for key in ('provider_managed', 'stop_at'):
+                for key in ('provider_managed', 'stop_at', 'cumulative_since'):
                     if key in self.data['spending']:
                         raise ReconError(f'spending.{key}: set only in recon.local.toml')
             committed_models = self.data.get('models', {})
@@ -107,7 +107,7 @@ class Config:
             raise ReconError('keys: use keys.local.toml, separate from configuration')
         spending = self.data.setdefault('spending', {})
         expect(spending, dict, 'spending')
-        if set(spending) - {'daily_limits', 'provider_managed', 'stop_at'}:
+        if set(spending) - {'daily_limits', 'provider_managed', 'stop_at', 'cumulative_since'}:
             raise ReconError('spending: unknown key')
         limits = spending.setdefault('daily_limits', {})
         expect(limits, dict, 'spending.daily_limits')
@@ -126,6 +126,20 @@ class Config:
                 raise ReconError('spending.provider_managed: key also in spending.daily_limits')
         if len(set(managed)) != len(managed):
             raise ReconError('spending.provider_managed: duplicate key name')
+        starts = spending.get('cumulative_since', {})
+        expect(starts, dict, 'spending.cumulative_since')
+        if starts != self.local.get('spending', {}).get('cumulative_since', {}):
+            raise ReconError('spending.cumulative_since: set only in recon.local.toml')
+        for name, value in starts.items():
+            if limits.get(name, 0) <= 0:
+                raise ReconError('spending.cumulative_since: expected a positive capped key')
+            expect(value, str, 'spending.cumulative_since')
+            try:
+                first = date.fromisoformat(value)
+            except ValueError:
+                raise ReconError('spending.cumulative_since: expected YYYY-MM-DD') from None
+            if first.isoformat() != value or first > datetime.now(timezone.utc).date():
+                raise ReconError('spending.cumulative_since: expected YYYY-MM-DD by today in UTC')
         stops = spending.get('stop_at', {})
         expect(stops, dict, 'spending.stop_at')
         if stops != self.local.get('spending', {}).get('stop_at', {}):

@@ -107,7 +107,7 @@ def _recover(config):
                 if saved.resolve() != saved:
                     raise ReconError('linked class answer')
                 if not saved.is_file():
-                    # The pending request remains an unknown debit for its day.
+                    # The pending request remains an unknown debit for its spending period.
                     continue
                 response = auto.read(saved)
                 if response['receipt'] != record['chat_pending']['receipt']:
@@ -264,8 +264,10 @@ class Service:
         cfg = self.config
         settings = cfg.data['models'][self.name]
         limit = cfg.data['run']['class_budget']
+        today = usage.day()
         spent = sum(row['cost'] or 0 for row in usage.rows(cfg) if row['id'].startswith('family-')
-                    and row.get('day') == usage.day() and row.get('key_name') == settings['key'])
+                    and row.get('key_name') == settings['key']
+                    and usage.in_period(cfg, settings['key'], row.get('day'), today))
         active = {}
         failures = 0
         stop = None

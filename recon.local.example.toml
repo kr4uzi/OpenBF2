@@ -80,6 +80,11 @@ price_cached = 0.0
 [spending.daily_limits]
 routine = 0.0
 
+# With a positive cap, optionally apply it once across UTC days from the
+# inclusive start date. Without this setting the cap renews each UTC day.
+# [spending.cumulative_since]
+# routine = "YYYY-MM-DD"
+
 [tiers.small]
 models = ["chat-direct-low"]
 

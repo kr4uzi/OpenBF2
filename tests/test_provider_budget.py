@@ -22,6 +22,40 @@ class ProviderBudgetTests(RootCase):
         with self.assertRaisesRegex(ReconError, 'only in recon.local.toml'):
             self.managed()
 
+    def test_cumulative_allowance_requires_local_date_and_positive_cap(self):
+        overlay = self.root/'recon.local.toml'
+        policy = '[spending.daily_limits]\noff=0\npaid=1\n[spending.cumulative_since]\n'
+        for line in ('off="2000-01-01"', 'absent="2000-01-01"', 'paid=2000-01-01',
+                     'paid="2000-02-31"', 'paid="20000101"', 'paid="9999-12-31"'):
+            overlay.write_text(policy+line)
+            with self.subTest(line=line), self.assertRaisesRegex(ReconError, 'spending.cumulative_since'):
+                Config(self.root)
+        overlay.write_text(policy+'paid="2000-01-01"')
+        self.configure('[spending.cumulative_since]\npaid="2000-01-01"')
+        with self.assertRaisesRegex(ReconError, 'only in recon.local.toml'):
+            Config(self.root)
+
+    def test_cumulative_allowance_counts_since_inclusive_and_keeps_other_keys_daily(self):
+        (self.root/'recon.local.toml').write_text(
+            '[spending.daily_limits]\nfixture-key=1\nother=1\n'
+            '[spending.cumulative_since]\nfixture-key="2000-01-02"\n')
+        config = test_http_chat.HttpTests.fixture(self)
+        ledger = [dict(id=str(n), key_name=key, day=day, cost=cost) for n, (key, day, cost) in enumerate((
+            ('fixture-key', '2000-01-01', None), ('fixture-key', '2000-01-02', .75),
+            ('fixture-key', '2000-01-03', .25), ('other', '2000-01-02', 1), ('other', '2000-01-03', .5)))]
+        midnight = datetime.fromisoformat('2000-01-03T00:00:00Z').timestamp()
+        with patch.object(usage.time, 'time', return_value=midnight), patch.object(usage, 'rows', return_value=ledger):
+            report = usage.spending(config)['keys']
+            self.assertEqual(report['fixture-key']['since'], '2000-01-02')
+            self.assertEqual(report['fixture-key']['cost'], 1)
+            self.assertEqual(report['fixture-key']['unknown_cost_requests'], 0)
+            self.assertEqual(report['other']['cost'], .5)
+            reason = usage.budget_reason(config, 'direct')
+            self.assertIn('limit', reason)
+            self.assertNotIn('next day', reason)
+            ledger[1]['cost'] = None
+            self.assertIn('unknown', usage.budget_reason(config, 'direct'))
+
     def test_cutoff_is_shared_across_routes_and_does_not_reset_at_midnight(self):
         stamp = '2026-04-05T00:00:00+02:00'
         stop = datetime.fromisoformat(stamp).timestamp()
