@@ -358,6 +358,16 @@
       "runtime": "33:34",
       "source": "src/Game/GameEvents/SetPrivateSquadEvent.cpp"
     },
+    "33:4615": {
+      "bodies": {
+        "33:68350": "slot_33_68350"
+      },
+      "kind": "source",
+      "name": "NetworkStats.cpp",
+      "option_set": "streams",
+      "partial": {},
+      "source": "src/IO/Network/NetworkStats.cpp"
+    },
     "33:4677": {
       "bodies": {
         "33:13234": "slot_33_13234",
