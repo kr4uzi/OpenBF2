@@ -106,6 +106,21 @@ def hints(config, item):
     return '\n'+'\n'.join(lines)+'\n'
 
 
+def _low_yield(q, key):
+    """Count stalled comparisons in this file only, using the best measured result."""
+    stalled = 0
+    for sid in q.holds.get(key, ()):
+        job = q.state['finished'][sid]
+        start = job.get('baseline_percentage')
+        best = (job.get('best') or {}).get('percentage')
+        if start is None or best is None:
+            continue
+        score = max(start, best, q.rows[sid].get('percentage') or 0)
+        if score < 25 and score-start < 5:
+            stalled += 1
+    return stalled >= 3
+
+
 def _candidate(policy, q, item, parked):
     sid, key = item['symbol'], item['unit']
     row = q.rows[sid]
@@ -117,16 +132,19 @@ def _candidate(policy, q, item, parked):
     graph = policy.graph.get(sid)
     if (not graph or graph['truncated'] or sid not in policy.direct or policy.direct[sid] & parked):
         return
+    from .auto_schedule import independent, sample_body
+    notes = getattr(q.view, 'exact_callees', {}).get(sid, ())
+    percent = row.get('percentage') or 0
+    near = percent >= 80 and graph['unresolved'] <= 1
+    if _low_yield(q, key) and not near and not independent(policy, sid, notes):
+        q.deferred[sid] = 'waiting for stronger evidence after low-scoring sibling trials'
+        return
     if getattr(policy, 'random_seed', None) is not None:
-        from .auto_schedule import sample_body
-        notes = getattr(q.view, 'exact_callees', {}).get(sid, ())
         sample = sample_body(policy, item, notes)
         return (sample['group'], sample['body'], sid)
     # A virtual call can remain unresolved even when its class and
     # declaration are available. Offer a short measured sibling after
     # closed graphs and near matches, never a previously failed body.
-    percent = row.get('percentage') or 0
-    near = percent >= 80 and graph['unresolved'] <= 1
     simple = not graph['unresolved'] and not graph['indirect'] and graph['callees'] <= 2
     sites = max(graph['unresolved'], graph['indirect'])
     short = (0 < item['size'] <= 512 and 0 < percent < 100 and graph['callees'] <= 2

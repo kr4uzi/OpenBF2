@@ -486,6 +486,32 @@ class Schedule(unittest.TestCase):
         self.assertEqual(self.calls, ['3:14'])
         self.assertFalse(auto_refill.replenish(self.policy, [q]))
 
+    def test_stalled_file_yields_until_an_independent_or_close_sibling_is_available(self):
+        q = self.stalled()
+        self.policy.random_seed = 0
+        sid = '3:14'
+        for failed in ('3:11', '3:12', '3:13'):
+            q.state['finished'][failed] = dict(status='parked', runs=[], baseline_percentage=7,
+                                               best=dict(percentage=8))
+            q.rows[failed]['percentage'] = 7
+        q.rows[sid]['percentage'] = 10
+        self.policy.graph[sid].update(callees=1)
+        self.policy.direct[sid] = {'3:98'}
+        q.refresh()
+        self.assertFalse(auto_refill.replenish(self.policy, [q]))
+        self.assertIn('low-scoring', q.deferred[sid])
+        self.assertFalse(auto_refill._low_yield(q, '3:2'))
+        q.state['finished']['3:13']['best']['percentage'] = 16
+        self.assertFalse(auto_refill._low_yield(q, '3:1'))
+        q.state['finished']['3:13']['best']['percentage'] = 8
+        for near in (True, False):
+            self.policy.refill = set()
+            q.rows[sid]['percentage'] = 85 if near else 10
+            if not near:
+                self.policy.covered['3:98'] = '3:2'
+            q.refresh()
+            self.assertEqual(auto_refill.replenish(self.policy, [q]), {sid: '3:1'})
+
     def test_sampling_ranks_verified_leaves_first_and_counts_only_open_edges(self):
         self.production('3:1', '3:2', '3:3')
         self.policy.random_seed = 8
