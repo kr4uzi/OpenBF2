@@ -2,8 +2,8 @@
 from hashlib import sha256
 
 from match import Unusable
-from . import (auto, auto_blockers, auto_issue_replay, auto_repair, auto_returns, auto_type_plan,
-               build, comparison)
+from . import (auto, auto_blockers, auto_event_family as family, auto_issue_replay, auto_repair,
+               auto_returns, auto_type_plan, auto_type_shared, build, comparison)
 from .config import ReconError
 from .util import atomic_json, digest
 
@@ -22,7 +22,25 @@ def _header(kind):
 def _key(kind, plan, item, row):
     # Each supported proposal edits one isolated owner. Unrelated jobs, the
     # queue snapshot, new waiters and worker messages cannot renew this turn.
-    return digest(['shared-declaration', 1, kind, plan['profile'], item, row['dependencies']])
+    # Revisit only clients with an additional peer declaration or a
+    # reviewed external ID load, the two changed declaration projections.
+    dependencies = row['dependencies']
+    method = auto_returns.METHOD.fullmatch(item.get('prototype', ''))
+    updated = kind == family.CLIENT and (
+        sum(name.endswith('Event.h') for name in dependencies) > 2
+        or method and method[1] in family.CLIENT_IDS and '/checkout/src/Core/Ids.h' in dependencies)
+    return digest(['shared-declaration', 2 if updated else 1, kind, plan['profile'], item, dependencies])
+
+
+def _receipt(state, kind, plan, item, row):
+    """An older storage lead still refers to the same measured inputs."""
+    key = _key(kind, plan, item, row)
+    trials = state.get('type_trials', {})
+    if kind == family.CLIENT and key not in trials:
+        prior = digest(['shared-declaration', 1, kind, plan['profile'], item, row['dependencies']])
+        if trials.get(prior, {}).get('storage'):
+            return prior, trials[prior]
+    return key, trials.get(key)
 
 
 def tasks(board):
@@ -33,7 +51,8 @@ def tasks(board):
         if (not kind or group['header'] != _header(kind) or group['status'] == 'conflict'
                 or kind != 'external-interface-id' and len({m['unit'] for m in group['members']}) < 2):
             continue
-        for m in group['members']:
+        peers = family.siblings(board, group, kind, auto_type_shared._BODIES)
+        for m in [*group['members'], *peers]:
             sid, unit = m['symbol'], m['unit']
             q = board.lookup[sid]
             plan, row = q.plan, q.rows[sid]
@@ -50,8 +69,7 @@ def tasks(board):
                     or q.state['files'].get(group['header']) != pin):
                 continue
             item, = [i for i in plan['pilot']+plan['remainder'] if i['symbol'] == sid]
-            key = _key(kind, plan, item, row)
-            previous = q.state.get('type_trials', {}).get(key)
+            key, previous = _receipt(q.state, kind, plan, item, row)
             task = dict(key=key, kind=kind, unit=unit, symbol=sid, issue=group['id'],
                         impact=group['impact'], status='pending')
             if previous:
@@ -59,10 +77,22 @@ def tasks(board):
                 if previous.get('storage'):
                     task.update(status='storage', globals=previous['storage']['globals'])
             yield task, q, item, pin
+            # Try inline value helpers only after the basic registry lookup
+            # compiled but disagreed. Never repeat a provisional storage match.
+            if (kind == family.REGISTRY and previous and previous.get('state') == 'different'
+                    and previous.get('status') == 'rejected' and not previous.get('storage')):
+                key, next_trial = _receipt(q.state, family.SCALAR, plan, item, row)
+                if not next_trial and not family.has_flag(q, item):
+                    continue
+                sibling = dict(task, key=key, kind=family.SCALAR, status='pending')
+                if next_trial:
+                    sibling['status'] = next_trial['status']
+                    if next_trial.get('storage'):
+                        sibling.update(status='storage', globals=next_trial['storage']['globals'])
+                yield sibling, q, item, pin
 
 
 def _prepare(q, item, image, task, pin):
-    from . import auto_type_shared
     sid, unit = item['symbol'], item['unit']
     if not auto_issue_replay._current(q, sid, unit, _header(task['kind']), pin):
         return
@@ -155,9 +185,8 @@ def pending(plan, state, items, current):
         row = current[sid]
         if row['state'] != 'different' or sid not in state.get('finished', {}):
             continue
-        for kind in _LABELS.values():
-            key = _key(kind, plan, item, row)
-            trial = state.get('type_trials', {}).get(key)
+        for kind in (*_LABELS.values(), family.SCALAR):
+            _, trial = _receipt(state, kind, plan, item, row)
             if (not trial or trial['status'] != 'rejected' or trial['symbol'] != sid
                     or 'storage' not in trial or trial['owners'] != [item['unit']]):
                 continue
