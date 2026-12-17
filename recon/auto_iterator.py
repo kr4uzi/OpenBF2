@@ -94,3 +94,39 @@ def retry(root, unit):
         return result
     except (OSError, ValueError, KeyError, TypeError, AttributeError):
         raise ReconError('malformed compiler retry inputs '+unit) from None
+
+
+# Two independently identified TriggerManager files use different containers.
+# Never infer an iterator type from the basename alone.
+_TRIGGER_PINS = {
+    'Game/Objects/Game/TriggerManager.cpp': {
+        'Game/Objects/Game/TriggerManager.cpp': 'a2c8575d2a7b0a36f0696a4c7bb09de2e15250a48f93c08740cd617c8200e414',
+        'Game/Objects/Game/TriggerManager.h': '51cf5d20633f72c09f25d2834a9e3682746c12f525947f8ba4d551ed360e9ca0'},
+    'Animation/BoneAnimation/TriggerManager.cpp': {
+        'Animation/BoneAnimation/TriggerManager.cpp': '2e0996c0d13bd03f6d3926e0c887288ae399d6b0aaa1ed2c2265d16a56ffacf5',
+        'Animation/BoneAnimation/TriggerManager.h': '3de84f37ae76da3b9f28f8cf59c42148dc802eaecbf206d417b8b78c143c9303',
+        'Animation/BoneAnimation/Trigger.h': '475cc0c33b58b350bb72a62ff9fd5b119346848b8ca2644e70a31f579b200c17'},
+}
+_BEGIN = re.compile(r'\bfor \((auto) (\w+) = ((?:trigger->)?\w+)\.begin\(\); \2 != \3\.end\(\); \+\+\2\)')
+
+
+def trigger_iterators(path, files):
+    pins = _TRIGGER_PINS.get(path)
+    if not pins or any(sha256(files.get(name, b'')).hexdigest() != pin for name, pin in pins.items()):
+        return files[path]
+    text = files[path].decode('utf-8-sig')
+    code = source.masked(text)
+    const = [(lo,hi) for (_, cv), group in auto_slots._definitions(text).items() if cv for _,lo,hi in group]
+    if path.startswith('Animation/'):
+        types = {'trigger->m_children': 'std::vector<Trigger*>',
+                 'm_triggers': 'std::map<std::string, Trigger*, hfe::NoCaseStringCompare>'}
+    else:
+        types = {'m_triggers': 'std::list<Trigger*>', 'm_activeTriggers': 'std::set<Trigger*>'}
+        for name in ('invalid', 'removed', 'inactive', 'activated', 'deactivated'):
+            declaration, = re.findall(r'\b(std::list<[^;\n]+>) '+name+';', code)
+            types[name] = declaration
+    for match in reversed(list(_BEGIN.finditer(code))):
+        mutable = not any(lo < match.start() < hi for lo,hi in const)
+        spelling = types[match[3]]+('::iterator' if mutable else '::const_iterator')
+        text = text[:match.start(1)]+spelling+text[match.end(1):]
+    return text.encode()

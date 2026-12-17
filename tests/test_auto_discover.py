@@ -41,6 +41,19 @@ class Discovery(unittest.TestCase):
                 (4, 'j'): {'Code/BF2/Fourth.cpp'}}
         self.assertEqual(intake.owners(program, {'3:5'}, rows), {'3:1': 'First.cpp'})
 
+    def test_index_pairs_duplicate_file_records_by_address_and_signature_only(self):
+        records = {str(i): 'Test.cpp' for i in range(9)}
+        population = {k: {k: dict(address=int(k), prototype='f()')} for k in records}
+        rows = {(i, 'f()'): {'Code/BF2/%s/Test.cpp' % target}
+                for i, target in enumerate(['A', 'B', 'C', 'c', 'reserved', 'D', 'E', 'F'])}
+        rows[1, 'f()'] = {'Code/BF2/B/test.cpp'}
+        rows[6, 'f()'].add('Code/BF2/another/Test.cpp')
+        rows[8, 'g()'] = {'Code/BF2/G/Test.cpp'}
+        population['7']['other'] = dict(address=9, prototype='f()')
+        rows[9, 'f()'] = {'Code/BF2/H/Test.cpp'}
+        result = intake.indexed_paths(records, population, rows, {'old': 'd/Test.cpp'}, {'4'})
+        self.assertEqual(result, {'0': 'A/Test.cpp', '1': 'B/test.cpp'})
+
     def test_adapt_only_changes_tokens_and_rejects_directives(self):
         code = 'const char* s = "nullptr"; // nullptr\nint* p = nullptr;\n'
         self.assertEqual(intake.adapt(code), code.replace('p = nullptr', 'p = 0'))
