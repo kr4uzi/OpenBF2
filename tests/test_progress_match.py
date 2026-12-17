@@ -81,6 +81,82 @@ class ProgressTests(unittest.TestCase):
         self.assertEqual(sum(b['total'] for b in result['heatmap']), 7)
         self.assertNotIn('secret', json.dumps(result))
 
+    def proposed(self, rows):
+        files = {p.relative_to(self.root).as_posix(): p.read_bytes() for p in (self.root/'src').iterdir()}
+        return progress_match.proposal('mini', ELF.read(self.original), rows, files,
+                                       json.loads(self.description.read_bytes()))
+
+    def test_reuse_only_identical_joint_inputs_once_in_the_same_publication(self):
+        rows = self.fixture()['units']
+        # The production manifest includes an empty source record which
+        # is absent in the proposal, and may record an object cache hit.
+        self.program.symbol('unknown.cpp', binding=0, kind=4, section=0xfff1)
+        self.original.write_bytes(self.program.build())
+        manifest = json.loads(self.manifest.read_bytes())
+        manifest['program_sha256'] = file_hash(self.original)
+        manifest['units'][0]['status'] = 'cached'
+        manifest['units'].append(dict(unit='3:5', status='no source', kind='source',
+                                      option_set='fixture', object='', sha256=''))
+        atomic_json(self.manifest, manifest)
+        reference = self.snapshot()
+        with progress_match.publication():
+            report = self.proposed(rows)
+            report['ledger'].clear()
+            with patch.object(progress_match.judge, 'measure', wraps=progress_match.judge.measure) as fresh:
+                self.assertEqual(self.snapshot(), reference)
+                fresh.assert_not_called()
+                self.assertEqual(self.snapshot(), reference)
+                fresh.assert_called_once()
+        with progress_match.publication():
+            self.proposed(rows)
+        with patch.object(progress_match.judge, 'measure', wraps=progress_match.judge.measure) as fresh:
+            self.assertEqual(self.snapshot(), reference)
+            fresh.assert_called_once()
+
+    def test_changed_inputs_force_fresh_measurement_and_bad_receipts_still_fail(self):
+        rows = self.fixture()['units']
+        reference = self.snapshot()
+        other = self.root/'src/Extra.h'
+        for scenario in ('source', 'judge', 'manifest', 'dependencies', 'mapping', 'identity'):
+            with self.subTest(scenario=scenario), progress_match.publication():
+                staged = [r.copy() for r in rows]
+                if scenario in ('identity', 'dependencies'):
+                    staged[0][scenario] = {}
+                self.proposed(staged)
+                original = self.description.read_bytes()
+                if scenario == 'source':
+                    other.write_text('new header')
+                if scenario == 'mapping':
+                    self.description.write_bytes(original+b'\n')
+                options = dict(manifest=self.manifest) if scenario == 'manifest' else {}
+                judge = 'changed' if scenario == 'judge' else build.judge_hash()
+                with patch.object(build, 'judge_hash', return_value=judge), \
+                        patch.object(progress_match.judge, 'measure', wraps=progress_match.judge.measure) as fresh:
+                    self.assertEqual(self.snapshot(**options), reference)
+                    fresh.assert_called_once()
+                other.unlink(missing_ok=True)
+                self.description.write_bytes(original)
+        with progress_match.publication():
+            self.proposed(rows)
+            Path(rows[0]['object']).with_name('receipt.json').write_text('{}')
+            with self.assertRaisesRegex(ReconError, 'receipts'):
+                self.snapshot()
+
+    def test_different_installed_object_gets_its_own_joint_comparison(self):
+        staged = self.fixture()['units']
+        with progress_match.publication():
+            self.assertEqual(self.proposed(staged)['functions_exact'], 1)
+            unit = Path(staged[0]['object'])
+            receipt = unit.with_name('receipt.json')
+            self.objects['secret.cpp'].sections[1]['data'] = b'axx'
+            unit.write_bytes(self.objects['secret.cpp'].build())
+            digest = file_hash(unit)
+            atomic_json(receipt, dict(json.loads(receipt.read_bytes()), sha256=digest))
+            installed = json.loads(self.manifest.read_bytes())
+            installed['units'][0]['sha256'] = digest
+            atomic_json(self.manifest, installed)
+            self.assertEqual(self.snapshot()['functions']['exact'], 0)
+
     def test_source_and_library_and_manifest_privacy(self):
         self.fixture()
         before = {p: file_hash(p) for p in self.root.rglob('*') if p.is_file()}

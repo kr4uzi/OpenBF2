@@ -3,7 +3,7 @@ from hashlib import sha256
 import json
 from types import SimpleNamespace
 
-from . import auto_commit, build, comparison, headers, progress
+from . import auto_commit, build, comparison, headers, progress, progress_match
 from .auto_plan import PROGRAM
 from .config import ReconError
 from .util import atomic_bytes, atomic_json, digest, file_hash
@@ -131,6 +131,7 @@ def _blocked(result, error):
     return result
 
 
+@progress_match.publication()
 def run(config, execute):
     """Keep the original input digest across interrupted or failed publications."""
     path = config.root/INTENT

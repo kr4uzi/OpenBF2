@@ -5,6 +5,9 @@ and receipts locally. This does not rerun the compiler's include search or
 authenticate a live kit. No experimental ledger or build participates.
 """
 from collections import Counter, defaultdict
+from contextlib import contextmanager
+from contextvars import ContextVar
+from copy import deepcopy
 from hashlib import sha256
 import json
 import os
@@ -22,6 +25,49 @@ from .util import digest, file_hash
 _STATES = ('exact', 'near', 'todo', 'library')
 _VERDICTS = ('complete', 'different', 'unverified', 'failed', 'no source', 'library')
 _TREES = ('src', 'include', 'third_party')
+_REPLAY = ContextVar('production_replay', default=None)
+
+
+@contextmanager
+def publication():
+    """Keep at most one joint measurement for the lifetime of an applying command."""
+    replay = {}
+    token = _REPLAY.set(replay)
+    try:
+        yield
+    finally:
+        replay.clear()
+        _REPLAY.reset(token)
+
+
+def _key(program, original, rows, sources, mapping):
+    # match.all treats absent source records as 'no source'. The staged
+    # build omits those rows, the installed manifest spells them out.
+    # Keep object order, unit identity, options, toolchain and dependencies.
+    objects = []
+    for row in rows:
+        if row['status'] == 'no source' and row['kind'] == 'source' and not row['object']:
+            continue
+        status = 'built' if row['status'] == 'cached' else row['status']
+        objects.append((row['unit'], row['kind'], status, row['sha256'], row['option_set'],
+                        row['identity'], row.get('dependencies')))
+    return digest([program, original, build.judge_hash(), sources, mapping, objects])
+
+
+def proposal(program, image, rows, files, description):
+    """Run the independent joint check on a fresh production staging tree."""
+    pending = _REPLAY.get()
+    if pending is None or files is None or description is None:
+        return judge.measure(image, rows)
+    pending.clear()
+    sources = {p: sha256(data).hexdigest() for p, data in files.items()}
+    key = _key(program, sha256(image.data).hexdigest(), rows, sources, digest(description))
+    result = judge.measure(image, rows)
+    # Keep a private copy of only the tables used by the dashboard, without
+    # duplicating detailed joint diagnostics for the full executable.
+    joint = {k: result['joint'][k] for k in ('state', 'other_objects', 'uncovered')}
+    pending[key] = deepcopy(dict(ledger=result['ledger'], units=result['units'], joint=joint))
+    return result
 
 
 def _require(condition):
@@ -102,7 +148,7 @@ def _object(root, cache, description, unit, row, directory):
     _require((directory/row['object']) == obj and obj.resolve() == obj and obj.is_file())
     _require(_document(folder/'receipt.json') == dict(source=source_hash, dependencies=dependencies,
                                                       sha256=row['sha256']))
-    # match.all independently opens and verifies the object against this digest.
+    # Check the installed bytes even when reusing a joint measurement.
     _require(file_hash(obj) == row['sha256'])
 
 
@@ -249,7 +295,15 @@ def measure(config, program, manifest=None, cells=256):
         inputs = _inputs(config.root, program, image, original_hash, manifest)
         source, rows, directory = inputs
         reason = 'failed the independent object and joint checks'
-        result = judge.measure(image, rows, manifest_directory=directory)
+        result = None
+        pending = _REPLAY.get()
+        if pending and source == 'manifest' and manifest is None:
+            from .comparison import source_inputs
+            mapping = file_hash(build.description_path(config, program))
+            key = _key(program, original_hash, rows, source_inputs(config.root), mapping)
+            result = pending.pop(key, None)
+        if result is None:
+            result = judge.measure(image, rows, manifest_directory=directory)
         reason = 'inputs changed during measurement'
         _require(file_hash(original) == original_hash and
                  inputs == _inputs(config.root, program, image, original_hash, manifest))

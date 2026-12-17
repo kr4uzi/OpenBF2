@@ -1,6 +1,7 @@
 """Independently replay source admissions and upgrades before installation."""
 from collections import Counter
 from hashlib import sha256
+from itertools import zip_longest
 import json
 from pathlib import Path
 
@@ -289,10 +290,15 @@ def _phase(config, name):
         observe(name)
 
 
-def _measure_pair(config, image, before, after, prior):
+def _measure_pair(config, image, before, after, prior, files=None, desc=None):
+    from . import progress_match
+
+    def proposed():
+        return progress_match.proposal(PROGRAM, image, list(after.values()), files, desc)
+
     workers = getattr(config, 'compile_workers', 1)
     if workers < 2:
-        return whole.measure(image, before), whole.measure(image, list(after.values())), None
+        return whole.measure(image, before), proposed(), None
     from concurrent.futures import ProcessPoolExecutor
     from concurrent.futures.process import BrokenProcessPool
     from multiprocessing import get_context
@@ -303,10 +309,42 @@ def _measure_pair(config, image, before, after, prior):
         with ProcessPoolExecutor(2 if overlap else 1, mp_context=get_context('spawn')) as pool:
             previous = pool.submit(_before, image.data, before)
             checks = pool.submit(_prior_checks, image.data, after, prior) if overlap else None
-            current = whole.measure(image, list(after.values()))
+            current = proposed()
             return previous.result(), current, checks.result() if checks else None
     except BrokenProcessPool as error:
         raise ReconError('owner: production comparison process failed') from error
+
+
+def _unstable_difference(first, repeat):
+    """Private byte diagnostics only. Neither object can be admitted."""
+    objects = []
+    sections = []
+    for row in (first, repeat):
+        obj = ELF.read(row['object'])
+        require(sha256(obj.data).hexdigest() == row['sha256'], 'changed unstable replay object')
+        # Bound hashing even for overlapping file ranges and large section tables.
+        if len(obj.sections) > 8192 or sum(s.size for s in obj.sections if s.kind != 8) > 64*1024*1024:
+            return dict(omitted='section limit')
+        objects.append(obj)
+        entries, names = {}, Counter()
+        for index, section in enumerate(obj.sections[1:], 1):
+            names[section.name] += 1
+            pin = None if section.kind == 8 else sha256(obj.bytes(index, 0, section.size)).hexdigest()
+            entries[section.name, names[section.name]] = dict(size=section.size, sha256=pin)
+        sections.append(entries)
+    left, right = sections
+    keys = left.keys() | right.keys()
+    changed = [k for k in keys if left.get(k) != right.get(k)]
+    changed.sort(key=lambda k: (k[0] not in ('.text', '.rel.text', '.symtab', '.strtab'), k))
+    sample = [dict(name=k[0][:80], occurrence=k[1], first=left.get(k), repeat=right.get(k)) for k in changed[:12]]
+    renamed = anonymous = 0
+    for a, b in zip_longest(*(obj.symtab for obj in objects)):
+        if a is not None and b is not None and a.name != b.name:
+            renamed += 1
+            anonymous += int('_GLOBAL__N_' in a.name and '_GLOBAL__N_' in b.name)
+    return dict(text_changed=any(k[0] == '.text' for k in changed) if ('.text', 1) in keys else None,
+                changed_sections=len(changed), sections=sample, renamed_symbols=renamed,
+                renamed_anonymous_symbols=anonymous)
 
 
 def replay(config, image, baseline, files, desc, accepted, profile, trials):
@@ -346,12 +384,13 @@ def replay(config, image, baseline, files, desc, accepted, profile, trials):
                 require(again[key]['dependencies'] == after[key]['dependencies'],
                         'changed dependencies on partial replay '+key)
                 if again[key]['sha256'] != after[key]['sha256']:
+                    trial['unstable_difference'] = _unstable_difference(after[key], again[key])
                     trial['unstable_objects'] = [after[key]['sha256'], again[key]['sha256']]
                     raise ReconError('owner: different partial objects from identical inputs')
                 raise ReconError('owner: independent partial replay differs '+key)
         _phase(config, 'comparing both production builds')
         prior = {k: r for k, r in desc['units'].items() if k != RUNTIME and k not in accepted}
-        previous, current, checked = _measure_pair(config, image, list(before.values()), after, prior)
+        previous, current, checked = _measure_pair(config, image, list(before.values()), after, prior, files, desc)
         # Check the joint result first for partials. Conflicting weak copies
         # can prevent an existing file from proving its discarded definitions.
         counts = _production(after, previous, current, accepted, partials) if adding_partial else None
@@ -563,9 +602,10 @@ def run(config, units=1, *, unit=None, limit=1, publish=False, study=None, share
         require(profile['status'] == 'validated' and profile['program'] == PROGRAM
                 and sha256(image.data).hexdigest() == profile['program_sha256'], 'wrong production profile')
         accepted = {}
-        # Only group new consumers of the same checked declaration. A
-        # pending transaction must replay precisely its recorded group.
+        # New partials and improvements may share a full replay. Recovery
+        # must reproduce exactly the recorded group and order.
         group = shared_only or bool(proof and len(proof['order']) > 1)
+        staged_names = set()
         first = None
         first_trial = None
         recorded = 0
@@ -596,7 +636,11 @@ def run(config, units=1, *, unit=None, limit=1, publish=False, study=None, share
                         object_sha256=error.object_sha256, paths=paths,
                         inputs=_dependency_inputs(paths, hashes(live)))
                     deterministic = True
-                if group and not deterministic:
+                if first and isinstance(error, owners.DependencyMismatch) and not proof:
+                    # The changed include search is private to this batch.
+                    detail.update(status='deferred', reason='separate partial replay')
+                    break
+                if (group or first) and not deterministic:
                     raise
                 # After staging any owner the mappings and include search can
                 # differ from the production snapshot used for selection.
@@ -605,7 +649,11 @@ def run(config, units=1, *, unit=None, limit=1, publish=False, study=None, share
                     recorded += 1
                 continue
             partial = 'partial' in desc['units'][key]
-            if accepted and (partial != bool(first) or first and changes.keys() & live.keys()):
+            # A later upgrade can replace its own marked source, but never
+            # edit staged inputs or introduce a shadow of an earlier include.
+            if accepted and (partial != bool(first) or first and (
+                    (changes.keys() & live.keys()) - {owner.path}
+                    or any(Path(p).name in staged_names for p in changes))):
                 desc = prior_desc
                 detail.update(status='deferred', reason='separate partial replay')
                 break
@@ -615,8 +663,7 @@ def run(config, units=1, *, unit=None, limit=1, publish=False, study=None, share
             if partial:
                 if not first_trial:
                     first_trial = owner, blocked, prior_desc
-                if not group:
-                    break
+                staged_names.update(Path(p).name for p in (*changes, *detail['reused']))
                 if not first:
                     first = (live.copy(), desc)
         if proof:
