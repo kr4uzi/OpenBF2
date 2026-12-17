@@ -4,6 +4,7 @@ All edits remain hypotheses. The owner still has to build with the exact
 proposed include closure and production replay must retain every old object.
 """
 from collections import defaultdict
+from functools import lru_cache
 from hashlib import sha256
 import posixpath
 import re
@@ -178,6 +179,71 @@ def _prune(files, path):
         files.pop(name, None)
 
 
+@lru_cache(maxsize=32)
+def _event_checks(image, data, index):
+    """Keep every variant for the constructor check, including non-extra entries."""
+    from match import ELF
+    from match.unit import run_unit
+    _, report, _ = run_unit(image, ELF(data), index)
+    return [r for r in report['checks'] if r['check'] == 'functions']
+
+
+def _event_replay(view, path, inputs, live, dedicated):
+    """Recreate the paired source edits when a prior trial installed the inline members."""
+    event = re.fullmatch(r'src/Game/(?:GameEvents|Common)/(\w+Event)\.cpp', path, re.ASCII)
+    key = getattr(view, 'pool_unit', None)
+    sibling = path[:-4]+'.h'
+    if not event or not key or b'extern const int GE' not in live.get(sibling, b''):
+        return
+    from . import auto, auto_data, auto_globals, auto_owners, auto_plan, auto_publish, auto_startup, build
+    try:
+        folder = auto_plan.folder(view)
+        state = auto.read(folder/'run.json')
+        batch = state.get('batch')
+        if (not state.get('snapshot') or {'active', 'pending', 'pending_type', 'paused'} & state.keys()
+                or batch and batch['phase'] not in state.get('checked', [])):
+            return
+        plan, items, rows = auto_publish._queue(view, folder, state)
+        spec = plan['profile']['spec']
+        unit = plan['description']['units'][key]
+        if (plan['units'] != {key: path} or plan.get('experiments') or not rows
+                or any(item['unit'] != key for item in items)
+                or unit['source'] != path or unit['bodies'].keys() != rows.keys()
+                or plan['description']['option_sets'][unit['option_set']] != spec
+                or ('-DDEDICATED=1' in spec['options']) != dedicated
+                or plan['profile']['program_sha256'] != serial.PROGRAM_SHA):
+            return
+        owner = auto_owners.Owner(view, state, plan, key, {i['symbol']: i for i in items}, rows)
+        row = next(iter(rows.values()))
+        deps = owner.dependencies
+        if (auto_owners.project(deps) != inputs.keys()
+                or build.dependency_hashes(folder/'current', deps) != deps
+                or not auto_owners.hashes(inputs).items() <= state['files'].items()
+                or any(r['source_sha256'] != state['files'][path] or r['dependencies'] != deps
+                       or r['object_sha256'] != row['object_sha256'] for r in rows.values())):
+            return
+        # Reopen the receipt and check the input bytes on every call. Only
+        # the pure comparison can be shared across scheduler refreshes.
+        obj = auto_data._cached(view.root, key, row)
+        image = auto_globals._image(view.original(auto_plan.PROGRAM).read_bytes())
+        record = image.file_record(int(key.split(':')[1]))
+        if (sha256(image.data).hexdigest() != serial.PROGRAM_SHA or build.record_key(record) != key
+                or record.name != event[1]+'.cpp'):
+            return
+        checks = _event_checks(image, obj.data, record.index)
+        scoped = [s for s in image.symtab if s.scope == record.scope]
+        header = auto_headers._prepare(sibling, inputs[sibling], inputs.keys() | live.keys(),
+                                       inputs.keys()-{path}, dedicated=dedicated is True, reuse=False)
+        text = owner.clean(inputs[path]).decode()
+        linked = auto_startup._event_id(image, scoped, checks, event[1], text, header)
+        if linked:
+            text, header = auto_startup._inline_constructor(checks, event[1], *linked)
+            if header.encode() == live[sibling]:
+                return {path: owner.clean(text.encode()), sibling: live[sibling]}
+    except (OSError, ValueError, LookupError, TypeError, AttributeError, ReconError):
+        return
+
+
 def prepare(path, inputs, live, *, dedicated, config=None):
     """Return proposed files, extra live dependencies and the normal header overlay."""
     files = auto_headers.owner_inputs(path, inputs)
@@ -224,6 +290,11 @@ def prepare(path, inputs, live, *, dedicated, config=None):
         updates[serial.DEBUG] = extended_debug
         staged[serial.DEBUG] = files[serial.DEBUG] = live[serial.DEBUG].replace(macro, b'')
     overlay = auto_headers.propose(staged, files, files.keys()-{path}, dedicated=dedicated)
+    sibling = path[:-4]+'.h'
+    if overlay['conflicts'] == {sibling: 'incompatible existing header'}:
+        if pair := _event_replay(config, path, inputs, live, dedicated):
+            files.update(pair)
+            overlay = auto_headers.propose(staged, files, files.keys()-{path}, dedicated=dedicated)
     interface = auto_interfaces.HEADER
     if interface in overlay['changes'] and interface not in inputs:
         overlay['changes'][interface] = (

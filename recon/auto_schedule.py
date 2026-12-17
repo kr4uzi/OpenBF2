@@ -84,7 +84,7 @@ class Policy:
                     for item in missing:
                         self.calls[item['symbol']] = call_cost(db, item)
 
-    def owner(self, root, plan, key, row):
+    def owner(self, view, plan, key, row):
         source = plan['units'][key]
         if self.scope is not None:
             if key in plan.get('experiments', {}):
@@ -102,10 +102,11 @@ class Policy:
         if self.scope is not None and key not in self.mapped:
             # Use the same structural check as promotion. Compatibility still
             # needs the independent production build and comparison.
+            root = auto_plan.folder(view)
             files = {p: build.tree_path(root/'current', p).read_bytes() for p in deps}
             try:
                 files, extra, overlay = auto_reconcile.prepare(
-                    source, files, self.sources, config=self.config,
+                    source, files, self.sources, config=view,
                     dedicated='-DDEDICATED=1' in self.profile['spec']['options'])
             except ReconError as error:
                 return cost, 'header prerequisites: '+str(error)
@@ -335,7 +336,7 @@ class Queue:
                 self.deferred[sid] = 'waiting for parked functions '+', '.join(self.holds[key])
                 continue
             if key not in owners:
-                owners[key] = self.policy.owner(self.root, plan, key, self.rows[sid])
+                owners[key] = self.policy.owner(self.view, plan, key, self.rows[sid])
             cost, reason = owners[key]
             if reason and sid not in active:
                 self.deferred[sid] = reason
