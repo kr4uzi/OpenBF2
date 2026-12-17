@@ -249,3 +249,94 @@ class DedicatedDiscovery(unittest.TestCase):
             self.assertIn(b'const ::uint32_t n = ::uint32_t(1);', self.project(data, pinned)[self.path])
             self.assertIn(code, self.project(data, {})[self.path])
             self.assertIn(code, self.project(data+b'\n', pinned)[self.path])
+
+    def test_linux_assignment_setter_requires_the_same_argument_and_type(self):
+        self.profile['spec'].update(kit='gcc336-i386', compiler='g++-3.3')
+        active = b'    void setPosition(const Math::Vec3& value)\n    {\n        m_position = value;\n    }\n'
+        data = b'#if !DEDICATED\n    void setPosition(Math::Vec3 value);\n#else\n'+active+b'#endif\n'
+        self.assertEqual(auto_dedicated.header(self.profile, data), active)
+        for old, bad in ((b'setPosition', b'setHeading'), (b'Math::Vec3', b'Math::Vec4'),
+                         (b'm_position = value;', b'm_position = value; run();'),
+                         (b'm_position = value;', b'm_position = other;')):
+            self.assertIsNone(auto_dedicated.header(self.profile, data.replace(active, active.replace(old, bad))))
+
+    def test_platform_headers_with_bodies_or_virtual_order_require_exact_content(self):
+        self.profile['spec'].update(kit='gcc336-i386', compiler='g++-3.3')
+        inputs = (
+            ('_TICK_SHA', b'#if DEDICATED && !defined(_MSC_VER)\nreturn ticks(s);\n'
+                          b'#elif DEDICATED\nreturn other(s);\n#else\nreturn 0;\n#endif\n', b'return ticks(s);\n'),
+            ('_SOLDIER_SHA', b'#if defined(_MSC_VER)\nvirtual int get(int) = 0;\n#endif\n'
+                             b'virtual int get(bool) = 0;\n#if defined(_MSC_VER)\n#else\n'
+                             b'virtual int get(int) = 0;\n#endif\n',
+                             b'virtual int get(bool) = 0;\nvirtual int get(int) = 0;\n'),
+            ('_SAMPLE_SHA', b'#if DEDICATED\nusing RandomSample = bf2x87::Real;\nvoid sample() {}\n'
+                            b'#else\nusing RandomSample = float;\n#endif\n',
+                            b'typedef bf2x87::Real RandomSample;\nvoid sample() {}\n'))
+        for pin, raw, expected in inputs:
+            with self.subTest(pin=pin), patch.object(auto_dedicated, pin, sha256(raw).hexdigest()):
+                self.assertEqual(auto_dedicated.header(self.profile, raw), expected)
+                self.assertIsNone(auto_dedicated.header(self.profile, raw+b'\n'))
+
+    def test_nested_precision_selection_needs_both_pins(self):
+        self.profile['spec'].update(kit='gcc336-i386', compiler='g++-3.3')
+        self.path = 'Game/Utility/Vars.cpp'
+        raw = (b'#if DEDICATED && !defined(_MSC_VER)\n#if defined(BF2X87_NATIVE_EXTENDED)\n'
+               b'return x;\n#else\nreturn y;\n#endif\n#else\nreturn z;\n#endif\n')
+        with (patch.object(auto_dedicated, '_VARS_SHA', sha256(raw).hexdigest()),
+              patch.object(auto_dedicated, '_X87_SHA', sha256(b'known').hexdigest())):
+            self.assertFalse(self.project(raw, {}))
+            pinned = {'Platform/X87Compat.h': b'known'}
+            self.assertFalse(self.project(raw+b'\n', pinned))
+            data = self.project(raw, pinned)[self.path]
+            self.assertEqual(data.count(b'\n'), raw.count(b'\n'))
+            self.assertEqual(data.strip(), b'return y;')
+
+    def test_ia32_assertion_projection_keeps_only_valid_checked_groups(self):
+        self.profile['spec'].update(kit='gcc336-i386', compiler='g++-3.3')
+        condition = b'#if defined(_MSC_VER) && defined(_M_IX86)\n'
+        windows = b'static_assert(sizeof(A) == 4, "other");\n'
+        linux = b'static_assert(sizeof(A) == 8, "here");\n'
+        raw = condition+windows+b'#elif defined(__i386__)\n'+linux+b'#endif\n'
+        self.assertEqual(auto_dedicated.header(self.profile, raw), linux)
+        self.assertEqual(auto_dedicated.header(self.profile, b'class A;\n'+condition+windows+b'#endif\n'), b'class A;\n')
+        converted = self.project(raw)[self.path]
+        self.assertIn(b'typedef char check_', converted)
+        self.assertIn(b'[(sizeof(A) == 8) ? 1 : -1]', converted)
+        self.assertEqual(converted.count(b'\n'), raw.count(b'\n'))
+        for bad in (raw.replace(linux, b'int field;\n'), raw.replace(windows, b'void call();\n'),
+                    raw.replace(linux, linux.replace(b'(A)', b'(B)')), raw.replace(b'__i386__', b'__arm__')):
+            self.assertFalse(self.project(bad))
+        self.profile['spec']['options'].append('-m64')
+        self.assertFalse(self.project(raw))
+
+    def test_only_unmodified_direct_extended_calls_get_explicit_types(self):
+        self.profile['spec'].update(kit='gcc336-i386', compiler='g++-3.3')
+        raw = (b'#if DEDICATED && !defined(_MSC_VER)\n'
+               b'const auto result = bf2x87::mul(bf2x87::wide(a), b);\n#endif\n')
+        pinned = {'Platform/X87Compat.h': b'verified'}
+        with patch.object(auto_dedicated, '_X87_SHA', sha256(b'verified').hexdigest()):
+            self.assertIn(b'const bf2x87::Real result =', self.project(raw, pinned)[self.path])
+            self.assertFalse(self.project(raw))
+            for bad in (raw.replace(b');', b') != 0;'), raw.replace(b');', b'), other = 0;'),
+                        raw.replace(b'::mul', b'::less'), raw.replace(b'::mul', b'::store')):
+                self.assertFalse(self.project(bad, pinned))
+
+    def test_cell_range_conversion_requires_pinned_map_types_and_both_inputs(self):
+        self.profile['spec'].update(kit='gcc336-i386', compiler='g++-3.3')
+        self.path = 'Physics/MaterialManager.cpp'
+        raw = b'#if defined(_MSC_VER)\n__debugbreak();\n#else\nabort();\n#endif\n'
+        for field in (b'effect', b'decal', b'sound'):
+            raw += (b'for (const auto& '+field+b' : cell->m_'+field+b'Templates)\n'
+                    b'    if ('+field+b'.second) output('+field+b'.first);\n')
+        self.files['Physics/MMCell.h'] = b'cell'
+        with (patch.object(auto_dedicated, '_MATERIAL_SHA', sha256(raw).hexdigest()),
+              patch.object(auto_dedicated, '_CELL_SHA', sha256(b'cell').hexdigest())):
+            converted = self.project(raw)[self.path]
+            self.assertIn(b'abort();', converted)
+            self.assertEqual(converted.count(b'::const_iterator'), 3)
+            self.assertIn(b'MMCell::CellSound>::const_iterator sound', converted)
+            self.assertIn(b'if (effect->second) output(effect->first);', converted)
+            self.assertNotIn(b'auto', converted)
+            self.assertFalse(self.project(raw+b'\n'))
+            self.files['Physics/MMCell.h'] += b'\n'
+            self.assertFalse(self.project(raw))

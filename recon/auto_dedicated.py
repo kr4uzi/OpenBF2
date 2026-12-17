@@ -44,24 +44,41 @@ _VALUE = rf'(?:const +)?{_TYPE}(?: *[&*])?'
 _ARG = rf'{_VALUE}(?: +{_NAME})?'
 _DECL = re.compile(rf'(?:static +)?{_VALUE} +{_NAME}\((?:{_ARG}(?:, *{_ARG})*)?\)(?: const)?;')
 _ALIAS = re.compile(rf'using +({_NAME}) *= *({_TYPE});')
+_WIN32_WIDTH = {'#if defined(_M_IX86)', '#if defined(_MSC_VER) && defined(_M_IX86)'}
+_SETTER = re.compile(rf'void +({_NAME})\(({_TYPE}) +({_NAME})\);')
+_TICK_SHA = '1c9bed941571ffd92969f8752bddd88d0b1d8a42b1505e6019c568e153fa27c8'
+_SOLDIER_SHA = 'ec6c062c37a792031a5f79692539ae6a618ad9bc013f67eb78add0be2d2223c5'
+_SAMPLE_SHA = '50c54628294fb33e9356f9c0ac9262ae5a6f25cafa8637d135ab5546033bc255'
+
+
+def _inline_setter(declaration, definition):
+    """A by-value client prototype can correspond to a server reference setter."""
+    match = _SETTER.fullmatch(declaration.strip())
+    if not match:
+        return False
+    method, value, arg = map(re.escape, match.groups())
+    return re.fullmatch(rf'void +{method}\(const +{value} *& *{arg}\)\s*'
+                        rf'\{{\s*m_{_NAME} *= *{arg};\s*\}}', definition.strip())
 
 
 def _branch(match):
     test, first, alternate, second = match.groups()
     if test == '#if defined(_M_IX86) || defined(__i386__)' and alternate is None:
         return first if header_platform._assertions(first) else match[0]
-    if (test, alternate) == ('#if defined(_M_IX86)', '#elif defined(__i386__)'):
-        if header_platform._assertions(first) and header_platform._assertions(second):
-            return second
+    if test in _WIN32_WIDTH and alternate in (None, '#elif defined(__i386__)'):
+        if header_platform._assertions(first) and (not alternate or header_platform._assertions(second)):
+            return second or ''
         return match[0]
     if test not in _LINUX_SERVER or alternate not in (None, '#else'):
         return match[0]
     chosen = first if _LINUX_SERVER[test] else second or ''
-    # Both arms are reviewed before either can be discarded. No field,
-    # virtual slot, body, macro, or include can enter through this reduction.
+    # Both arms are reviewed before either can be discarded. The only
+    # supported body here is a single assignment to an existing member.
     for block in (first, second):
         if block is not None:
             comparison.style(block)
+    if test == '#if !DEDICATED' and second and _inline_setter(first, second):
+        return second
     if second and (left := _ALIAS.fullmatch(first.strip())) and (right := _ALIAS.fullmatch(second.strip())):
         if left[1] == right[1] and not any(auto_headers._UNSUPPORTED.search(m[2]) for m in (left, right)):
             alias = left if _LINUX_SERVER[test] else right
@@ -81,9 +98,23 @@ def header(profile, data):
     """Retry failed private header drafts only under the known IA32 server profile."""
     if not _enabled(profile) or _conditions(profile['spec']) != _LINUX_SERVER:
         return None
+    from . import header_drafts
     try:
-        clean = auto_headers._clean(data)
-        projected = _HEADER_GROUP.sub(_branch, clean)
+        clean = auto_headers._clean(header_drafts.contracts(data))
+        stamp = sha256(data).hexdigest()
+        if stamp == _TICK_SHA:
+            # Preserve the actual truncation expressions and their different spill points.
+            projected = re.sub(r'^#if DEDICATED && !defined\(_MSC_VER\)\n([^#]*)'
+                               r'(?:#elif DEDICATED\n[^#]*)?#else\n[^#]*#endif\n', r'\1', clean, flags=re.M)
+        elif stamp == _SOLDIER_SHA:
+            # The two overloads occupy different slots on each platform.
+            projected = re.sub(r'^#if defined\(_MSC_VER\)\n[^#]*(?:#else\n([^#]*))?#endif\n',
+                               r'\1', clean, flags=re.M)
+        elif stamp == _SAMPLE_SHA:
+            projected = re.sub(r'^#if DEDICATED\n([^#]*)#else\n[^#]*#endif\n', r'\1', clean, flags=re.M)
+            projected = projected.replace('using RandomSample = bf2x87::Real;', 'typedef bf2x87::Real RandomSample;')
+        else:
+            projected = _HEADER_GROUP.sub(_branch, clean)
         if clean != projected:
             # Reject remaining nested, unknown or incomplete groups. The caller
             # must still pass the ordinary draft checks on the retained text.
@@ -93,9 +124,53 @@ def header(profile, data):
         return None
 
 
-def _source(data, conditions):
+_WIDTH = re.compile(rf'static_assert\((sizeof\(({_TYPE})\) *== *(?:[1-9]\d*|0x[0-9a-fA-F]+)),\s*"[^"\\\n]*"\);')
+
+
+def _source_widths(text):
+    """Retain a paired x86 size assertion as a C++98 negative-bound check."""
+    code = source.masked(text)
+    for m in reversed(list(_HEADER_GROUP.finditer(text))):
+        test, first, alternate, second = m.groups()
+        if (test not in _WIN32_WIDTH or alternate != '#elif defined(__i386__)'
+                or not code.startswith(test, m.start()) or not code.startswith(alternate, m.start(3))
+                or not code.startswith('#endif', m.end()-7)):
+            continue
+        left, right = (_WIDTH.fullmatch(auto_headers._clean(s.encode()).strip()) for s in (first, second))
+        if not left or not right or left[2] != right[2]:
+            continue
+        name = 'check_'+re.sub(r'\W', '_', right[1])
+        check = f'typedef char {name}[({right[1]}) ? 1 : -1];'
+        text = text[:m.start()]+check+'\n'*m[0].count('\n')+text[m.end():]
+    return text
+
+
+def _real_locals(text):
+    """Name the result of a direct call to the frozen extended-precision helpers."""
+    code = source.masked(text)
+    calls = re.compile(rf'(?m)^[ \t]*(?:const +)?(auto) +{_NAME} *= *'
+                       r'bf2x87::(?:add|sub|mul|div|wide|abs|squareRoot)\(')
+    for match in reversed(list(calls.finditer(code))):
+        depth = 1
+        for mark in re.finditer(r'[();{}]', code[match.end():]):
+            if mark[0] not in '()':
+                break
+            depth += 1 if mark[0] == '(' else -1
+            if depth == 0:
+                if re.match(r'[ \t]*;', code[match.end()+mark.end():]):
+                    text = text[:match.start(1)]+'bf2x87::Real'+text[match.end(1):]
+                break
+    return text
+
+
+def _source(data, conditions, *, real=False):
     """Keep physical line numbers and require both arms to pass the source policy."""
     text = data.decode('utf-8-sig').replace('\r\n', '\n')
+    if conditions == _LINUX_SERVER and '#elif defined(__i386__)' in text:
+        reduced = _source_widths(text)
+        if reduced != text:
+            comparison.style(reduced, header=True)
+            return reduced.encode()
     active, alternate, seen, compound = None, False, False, False
     kept, reviewed = [], []
     for raw, line in zip(text.split('\n'), source.masked(text).split('\n'), strict=True):
@@ -120,6 +195,8 @@ def _source(data, conditions):
     if seen and active is None:
         comparison.style('\n'.join(reviewed), header=True)
         selected = '\n'.join(kept)
+        if real and compound:
+            selected = _real_locals(selected)
         if compound and re.search(r'\bauto\b', source.masked(selected)):
             # Type deduction and lambdas need a separate C++98 conversion.
             return None
@@ -137,17 +214,48 @@ _SUPPLY_VECTOR = re.compile(rb'(?m)^([ \t]*(?:const )?Vec3 (?:position|rayEnd|hi
 _HEIGHTMAP = 'Physics/HeightmapEditable.cpp'
 _HEIGHTMAP_SHA = 'bedb8ae1dd778ad942fb9e92234f0341d27f439a5f7a93aabf9bc24c81230690'
 _X87_SHA = '054d674ebee5bec7ff026e51e1fa73b08e15f894ab40659ac7e96fbc62119ee0'
+_MATERIAL_SHA = '3e180759fb997e65ed797c434ccc38118e1df6df72b34d8ee6257d2f6412ad06'
+_CELL_SHA = 'e76116f05d752d723f2d5cdf8190478b76395d7fd16e0cfb18fe4260f48f4ea6'
+_VARS_SHA = '77f6f8d9c5974df8cc030ea34ce73e65753e3281f02c52c513658059e80971fa'
+
+
+def _cell_ranges(data):
+    """The three authoring maps share an unsigned key and a read-only loop."""
+    for name, value in ((b'effect', b'IObjectTemplate*'), (b'decal', b'IObjectTemplate*'),
+                        (b'sound', b'MMCell::CellSound')):
+        field = b'cell->m_'+name+b'Templates'
+        pattern = rb'for \(const auto& '+name+rb' : '+field+rb'\)\n([^\n]+;)'
+        iterator = b'std::map<unsigned int, '+value+b'>::const_iterator'
+        loop = (b'for ('+iterator+b' '+name+b' = '+field+b'.begin(); '+name+b' != '
+                +field+b'.end(); ++'+name+b')\n')
+        data, count = re.subn(pattern, lambda m: loop+m[1].replace(name+b'.', name+b'->'), data)
+        if count != 1:
+            raise ValueError('unexpected material map range')
+    return data
 
 
 def project(profile, path, files, pinned):
     """Retry rejected source only. Leave all ordinary and pinned headers alone."""
-    if (not _enabled(profile) or path in pinned or not path.endswith('.cpp')
-            or (b'DEDICATED' not in files[path] and b'#if defined(_WIN32)' not in files[path])):
+    if not _enabled(profile) or path in pinned or not path.endswith('.cpp'):
         return {}
-    data = _source(files[path], _conditions(profile['spec']))
+    conditions = _conditions(profile['spec'])
+    original = files[path]
+    original_sha = sha256(original).hexdigest()
+    if (conditions == _LINUX_SERVER and path == 'Physics/MaterialManager.cpp'
+            and original_sha == _MATERIAL_SHA and sha256(files.get('Physics/MMCell.h', b'')).hexdigest() == _CELL_SHA):
+        original = _cell_ranges(original)
+        conditions = conditions | {'#if defined(_MSC_VER)': False}
+    if (conditions == _LINUX_SERVER and path == 'Game/Utility/Vars.cpp' and original_sha == _VARS_SHA
+            and sha256(pinned.get('Platform/X87Compat.h', b'')).hexdigest() == _X87_SHA):
+        # The pinned compatibility header defines no BF2X87_NATIVE_EXTENDED.
+        # Resolve only this inner guard before checking the outer server group.
+        original = re.sub(rb'#if defined\(BF2X87_NATIVE_EXTENDED\)\n[^#]*?#else\n([^#]*)#endif\n',
+                          lambda m: m[1]+b'\n'*(m[0].count(b'\n')-m[1].count(b'\n')), original)
+    real = (conditions == _LINUX_SERVER and b'auto' in original and 'Platform/X87Compat.h' in pinned
+            and sha256(pinned['Platform/X87Compat.h']).hexdigest() == _X87_SHA)
+    data = _source(original, conditions, real=real)
     if data is None:
         return {}
-    original_sha = sha256(files[path]).hexdigest()
     vectors = {_CAMERA: (_CAMERA_SHA, 7, _VECTOR), _SUPPLY: (_SUPPLY_SHA, 4, _SUPPLY_VECTOR)}
     if (path in vectors and original_sha == vectors[path][0]
             and sha256(pinned.get('Math/Vec3.h', b'')).hexdigest() == _VECTOR_SHA):

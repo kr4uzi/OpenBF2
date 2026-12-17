@@ -81,6 +81,8 @@ _CALL_ARG = r'(?:const +)?(?:int|char|void|bool) *\*?'
 _CALLBACK = re.compile(r'(?:void|int|bool) +\( *\* *[a-zA-Z_]\w* *\) *\( *(?:'
                        +_CALL_ARG+r'(?: *, *'+_CALL_ARG+r')*)? *\) *;')
 _ARRAY = re.compile(r'char +[a-zA-Z_]\w* *\[ *([A-Z_]\w*) *\+ *1 *\] *;')
+_PRIMITIVES = re.compile(r'(?:bool|char|short|int|float|double|unsigned int) +[A-Za-z_]\w*'
+                         r'(?: *, *[A-Za-z_]\w*)+; *(?:};)?', re.ASCII)
 _NAME = r'[A-Za-z_]\w*(?:::[A-Za-z_]\w*)*'
 _ARG = rf'(?:const +)?{_NAME}\*?'
 _MAP_TYPE = rf'{_NAME}(?:< *{_ARG}(?: *, *{_ARG})? *>)?\*?'
@@ -99,6 +101,8 @@ def _issues(text, parsed, syntax_only):
         if match:
             line = lines[int(match[1])-1].strip()
             if match[2].startswith('macro') and _CALLBACK.fullmatch(line):
+                continue
+            if match[2].startswith('field') and _PRIMITIVES.fullmatch(line):
                 continue
             if match[2].startswith('field') and '>>' not in line and _MAP.fullmatch(line):
                 continue
@@ -134,12 +138,65 @@ _OPAQUE = re.compile(r'(?m)^[ \t]*enum[ \t]+([A-Za-z_]\w*)[ \t]*:[ \t]*int[ \t]*
 _TEMPLATE = re.compile(r'\btemplate\s*<\s*(class)\s+([A-Za-z_]\w*)\s*>\s*inline\s+\2\s*\*?\s*\w+\s*\(')
 
 
+# These headers use local declaration lists. Pin the whole file, including
+# every invocation, so no unrelated macro or token-pasting rule is interpreted.
+_CONTRACTS = {
+    'cafa97c44a5f4601de45ad91ad81a4277a0e1189a42291cbc62a453756df2dc9': ('BF2_NETWORKABLE_CONTRACT',),
+    '4c9fe030212dc9679c0a861417141ebc766917b4da4767cc5d25a3c964f56fb5': ('BF2_TEMPLATE_LEAF', 'BF2_TEMPLATE_LEAF_IBASE'),
+    'f0a45ab5261ab0805bd0d937dc5ea1f0f3443e958b642596ccb91aee26547847': ('BF2_COMP_TEMPLATE_CONTRACT',),
+}
+_SERVER = 'b3b3410e454defde7bc27f55b3785112424223645879fc033f457b6e8b557303'
+
+
+def contracts(data):
+    """Expand only reviewed class declaration lists, preserving virtual order."""
+    keys = _CONTRACTS.get(sha256(data).hexdigest())
+    if not keys:
+        return data
+    text = data.decode('utf-8-sig')
+    for name in keys:
+        define = re.search(r'^#define '+name+r'(\(cls\))? +\\\n((?:.*\\\n)*.*)\n', text, re.M)
+        if not define:
+            return data
+        declarations = ' '.join(define[2].replace('\\\n', ' ').split())
+        text = text[:define.start()]+text[define.end():]
+        call = re.compile(r'\b'+name+(r'\((\w+)\)' if define[1] else '')+r'(?=;)')
+        replacements = list(call.finditer(source.masked(text)))
+        if not replacements:
+            return data
+        for site in reversed(replacements):
+            value = re.sub(r'\bcls\b', site[1], declarations) if define[1] else declarations
+            text = text[:site.start()]+value+text[site.end():]
+    return text.encode()
+
+
+def _server_interface(path, data):
+    """Keep telemetry, the complete interface and wire helpers in the network draft.
+
+    The concrete implementation needs a newer atomic type. Any consumer that
+    requires its layout or methods must stay blocked at the compiler.
+    """
+    if path != 'IO/Network/ProtocolLayer/NetServer.h' or sha256(data).hexdigest() != _SERVER:
+        return data
+    data = data.replace(b'#if !defined(_WIN32)\n#include <atomic>\n#endif\n', b'')
+    return re.sub(rb'^class NetServer : public INetServer\n.*?^};', b'class NetServer;', data,
+                  flags=re.M | re.S)
+
+
 def discovery(path, data, graph, *, dedicated=False, linux_ia32=False):
     """Fallback for skipped private drafts. The caller must check_discovery on the assembled unit."""
     original = _convert(path, data, graph)
     if not original[2] or graph['unresolved'][path]:
         return original
     try:
+        if linux_ia32 is True and dedicated is True:
+            expanded = contracts(data)
+            narrowed = _server_interface(path, expanded)
+            if narrowed != data:
+                kind = 'forward-declaration' if narrowed != expanded else 'declaration-list'
+                result, more, issues = _retry(path, narrowed.decode('utf-8-sig'), graph, dedicated)
+                if not issues:
+                    return result, [dict(kind=kind, line=1)]+more, []
         text = data.decode('utf-8-sig')
         try:
             result = _retry(path, text, graph, dedicated)
@@ -202,6 +259,8 @@ def check_discovery(values, cache):
     for name in sorted(names):
         word = re.compile(r'\b'+name+r'\b')
         parameter = re.compile(r'[(,]\s*'+name+r'(?:\s+[a-zA-Z_]\w*)?\s*(?=[,)])')
+        stream = re.compile(r'std::(?:ostream& +operator<<\(std::ostream&, *'+name+
+                            r'|istream& +operator>>\(std::istream&, *'+name+r'&)\);')
         definitions = 0
         for key, data in values.items():
             if name.encode() not in data:
@@ -211,6 +270,8 @@ def check_discovery(values, cache):
                     continue
                 if key.endswith('.h') and re.fullmatch(r'\s*enum\s+'+name+r' \{\};\s*', line):
                     definitions += 1
+                elif key.endswith('.h') and stream.fullmatch(line.strip()):
+                    continue
                 elif (not key.endswith('.h') or not re.fullmatch(
                         r'[\w: *&]+\([\w: ,*&]+\)\s*(?:const\s*)?(?:=\s*0\s*)?;', line.strip())
                       or word.search(parameter.sub('', line))):
