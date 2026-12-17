@@ -209,6 +209,39 @@ class SharedDeclarations(unittest.TestCase):
             for new, old in [(broad+b' ', narrow), (broad, narrow+b' ')]:
                 self.assertIn(path, proposal({PATH: b'', path: new}, {path: old})['conflicts'])
 
+    def test_input_projection_drops_only_the_device_base_from_the_owner_dependencies(self):
+        inputs, base = 'src/IO/Input/Input.h', 'src/Core/IBase.h'
+        sibling = 'src/Game/Example.h'
+        broad = header('#include "../../Core/IBase.h"\nstruct Device : IBase {};\nenum InputMap {};', 'INPUT_H')
+        narrow = header('enum InputMap {};', 'INPUT_H')
+        live = {inputs: narrow, base: header('struct IBase {};', 'IBASE_H')}
+        queue = {PATH: b'#include "Example.h"\n', inputs: broad, base: live[base],
+                 sibling: header('#include "../IO/Input/Input.h"\nstruct Example { InputMap key; };')}
+        before = queue.copy(), live.copy()
+        with patch.dict(rec._NARROW, {inputs: (pin(broad), pin(narrow))}):
+            files, extra, overlay = rec.prepare(PATH, queue, live, dedicated=True)
+            self.assertEqual(files, {PATH: queue[PATH], sibling: queue[sibling], inputs: narrow})
+            self.assertFalse(extra)
+            self.assertEqual(overlay, dict(changes={sibling: queue[sibling]}, reused=[inputs], conflicts={}))
+            self.assertEqual(proposal(queue, live | overlay['changes']),
+                             dict(changes={}, reused=sorted([sibling, inputs]), conflicts={}))
+            self.assertEqual((queue, live), before)
+
+            # Another include path still needs the base, even through a sibling.
+            for consumer in (PATH, sibling):
+                shared = queue | {consumer: b'#include "../Core/IBase.h"\n'+queue[consumer]}
+                self.assertIn(base, proposal(shared, live)['reused'])
+            ambiguous = queue | {PATH: queue[PATH]+b'#include "Core/IBase.h"\n',
+                                 'src/Game/Core/IBase.h': header('struct Local {};', 'LOCAL_H')}
+            self.assertIn(base, proposal(ambiguous, live)['reused'])
+            unrelated = 'src/Other.h'
+            self.assertIn(unrelated, proposal(queue | {unrelated: header('int other;')}, live)['changes'])
+            for changed, installed in [(broad+b' ', narrow), (broad, narrow+b' ')]:
+                result = proposal(queue | {inputs: changed}, live | {inputs: installed})
+                self.assertIn(inputs, result['conflicts'])
+                self.assertIn(base, result['reused'])
+            self.assertIn(base, proposal(queue, live | {base: header('struct Other {};')})['conflicts'])
+
     def test_out_of_line_event_destructor_reuses_only_the_checked_pair(self):
         path = 'src/Game/Common/GameEvent.h'
         self.assertIn(path, rec._NARROW)

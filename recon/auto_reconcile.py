@@ -9,7 +9,8 @@ from hashlib import sha256
 import posixpath
 import re
 
-from . import auto_headers, auto_interfaces, auto_serialization as serial, source, stream_tree, type_inventory
+from . import (auto_headers, auto_interfaces, auto_serialization as serial, auto_storage,
+               source, stream_tree, type_inventory)
 from .config import ReconError
 from .util import file_hash
 
@@ -179,6 +180,20 @@ def _prune(files, path):
         files.pop(name, None)
 
 
+def _prune_input_base(files, path, overlay):
+    # Only the full input device API includes IBase. Retain the ordinary
+    # compatibility check and every independent route to the same header.
+    base = 'src/'+stream_tree.BASE
+    if overlay['conflicts'] or base not in overlay['reused'] or auto_storage.INPUT not in overlay['reused']:
+        return
+    graph = type_inventory.graph({k[4:]: v for k, v in files.items()})
+    reachable = type_inventory.closure(graph, path[4:])
+    if (auto_storage.INPUT[4:] in reachable and stream_tree.BASE not in reachable
+            and not any(graph['unresolved'][p] for p in reachable)):
+        del files[base]
+        overlay['reused'].remove(base)
+
+
 @lru_cache(maxsize=32)
 def _event_checks(image, data, index):
     """Keep every variant for the constructor check, including non-extra entries."""
@@ -255,10 +270,10 @@ def prepare(path, inputs, live, *, dedicated, config=None):
     files = files.copy()
     _ids(files, live)
     enums = _enums(files)
-    for name, (full, narrow) in _NARROW.items():
-        if (sha256(files.get(name, b'')).hexdigest() == full
-                and sha256(live.get(name, b'')).hexdigest() == narrow):
-            files[name] = live[name]
+    narrowed = {name: live[name] for name, (full, narrow) in _NARROW.items()
+                if sha256(files.get(name, b'')).hexdigest() == full
+                and sha256(live.get(name, b'')).hexdigest() == narrow}
+    files.update(narrowed)
 
     # Extend the compared stream only for operations used in this source.
     stream = files.get(serial.STREAM, b'')
@@ -312,4 +327,6 @@ def prepare(path, inputs, live, *, dedicated, config=None):
         if name in overlay['reused'] and live[name] != value:
             overlay['reused'].remove(name)
             overlay['changes'][name] = value
+    if auto_storage.INPUT in narrowed:
+        _prune_input_base(files, path, overlay)
     return files, extra, overlay
