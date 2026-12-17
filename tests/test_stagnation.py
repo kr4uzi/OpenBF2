@@ -30,6 +30,41 @@ class Stagnation(LoopFixture):
     def answers(self, *values):
         self.sender.responses = [answer('{ return first('+str(x)+'); }') for x in values]
 
+    def test_near_match_keeps_its_large_tier_cap_across_interrupted_comparison(self):
+        self.config.publication_pilot = False
+        self.config.data['run']['near_match_attempts'] = 5
+        self.answers(8, 9, 10, 11, 7)
+        with patch.object(loop.Comparison, 'evaluate', side_effect=SystemExit), self.assertRaises(SystemExit):
+            self.automatic(bounded=True)
+        self.assertEqual(self.config.data['tiers']['large']['attempts'], 3)
+        del self.config.data['run']['near_match_attempts']
+        result = self.automatic(bounded=True)
+        self.assertGreaterEqual(result['baseline_percentage'], 80)
+        self.assertEqual(result['status'], 'exact')
+        only, = result['runs']
+        self.assertEqual((only['tier'], only['attempts']), ('large', 5))
+        self.assertEqual(self.automatic(bounded=True), result)
+        self.assertEqual(len(self.sender.calls), 5)
+        self.assertEqual(self.config.data['tiers']['large']['attempts'], 3)
+
+    def test_near_match_does_not_reassign_a_pilot_or_reopen_a_saved_route(self):
+        self.config.publication_pilot = True
+        self.config.data['run']['near_match_attempts'] = 6
+        self.answers(8, 9, 10, 7)
+        with patch.object(loop.Comparison, 'evaluate', side_effect=SystemExit), self.assertRaises(SystemExit):
+            self.automatic(bounded=True)
+        self.config.publication_pilot = False
+        result = self.automatic(bounded=True)
+        self.assertEqual([(r['tier'], r['attempts']) for r in result['runs']], [('small', 3), ('medium', 1)])
+        self.assertEqual(len(self.sender.calls), 4)
+
+    def test_near_threshold_requires_a_live_body_difference(self):
+        for value in (None, 79.999, False, '90', 101):
+            self.assertFalse(loop.near_match(dict(state='different', percentage=value)))
+        for state in ('exact', 'unverified', 'failed'):
+            self.assertFalse(loop.near_match(dict(state=state, percentage=100)))
+        self.assertTrue(loop.near_match(dict(state='different', percentage=80)))
+
     def test_duplicate_and_different_spellings_stop_only_after_second_tier(self):
         # The fixture compiler emits the same object for all non-7 arguments.
         self.answers(8, 8, 9, 10, 10)

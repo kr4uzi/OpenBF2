@@ -3,7 +3,7 @@ from collections import defaultdict
 from hashlib import sha256
 import re
 
-from . import auto, auto_published, auto_slots, build
+from . import auto, auto_published, auto_slots, build, loop
 from .config import ReconError
 
 
@@ -165,7 +165,8 @@ def replenish(policy, queues):
     for q in queues:
         for item in q.plan['pilot']+q.plan['remainder']:
             if score := _candidate(policy, q, item, parked):
-                candidates[item['unit']].append(score)
+                close = getattr(policy, 'near_match_attempts', 0) and loop.near_match(q.rows[item['symbol']])
+                candidates[item['unit']].append((not close, *score))
     policy.refill = {min(scores)[-1] for scores in candidates.values()}
     offers = {}
     for q in queues:

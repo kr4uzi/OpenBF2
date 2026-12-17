@@ -512,6 +512,42 @@ class Schedule(unittest.TestCase):
             q.refresh()
             self.assertEqual(auto_refill.replenish(self.policy, [q]), {sid: '3:1'})
 
+    def test_close_baselines_lead_in_both_modes_without_bypassing_coverage_or_fallback(self):
+        self.production('3:1', '3:2')
+        q = self.queue([('3:1', {}, [('3:11', 1)]), ('3:2', {}, [('3:22', 900), ('3:23', 1)])])
+        self.policy.graph = {'3:11': dict(truncated=False, unresolved=0, indirect=0, callees=0,
+                                          callers=0, ghidra=True)}
+        self.policy.direct = {'3:11': set()}
+        q.rows['3:11']['percentage'] = 79.99
+        q.rows['3:22']['percentage'] = 80
+        self.policy.covered['3:23'] = '3:2'
+        q.rows['3:23']['percentage'] = 99
+        for seed in (None, 0):
+            self.policy.random_seed = seed
+            self.policy.near_match_attempts = 0
+            q.refresh()
+            self.assertEqual(q.ready[0]['symbol'], '3:11')
+            self.policy.near_match_attempts = 6
+            q.refresh()
+            close, ordinary = q.ready
+            self.assertEqual((close['symbol'], close['near_match_attempts']), ('3:22', 6))
+            self.assertNotIn('near_match_attempts', ordinary)
+            self.assertIn('3:23', q.deferred)
+            fallback = dict(close, parked_siblings=['3:20'], baseline_percentage=80)
+            self.assertLess(schedule.rank(ordinary), schedule.rank(fallback))
+
+    def test_close_refill_still_needs_an_independent_offer(self):
+        q = self.stalled()
+        self.policy.near_match_attempts = 6
+        q.rows['3:13']['percentage'] = 82
+        for seed in (None, 8):
+            self.policy.random_seed = seed
+            for direct, expected in ((set(), '3:13'), ({'3:11'}, '3:14')):
+                self.policy.direct['3:13'] = direct
+                self.policy.refill = set()
+                q.refresh()
+                self.assertEqual(auto_refill.replenish(self.policy, [q]), {expected: '3:1'})
+
     def test_sampling_ranks_verified_leaves_first_and_counts_only_open_edges(self):
         self.production('3:1', '3:2', '3:3')
         self.policy.random_seed = 8

@@ -1,4 +1,5 @@
 """One original symbol, a bounded sequence of existing adapters, one integration owner."""
+from copy import copy
 from hashlib import sha256
 import json
 import re
@@ -385,6 +386,24 @@ def session_key(program_sha256, symbol, pilot, *, queue=None):
     return digest([queue, key]) if queue else key
 
 
+def near_match(row):
+    """Use only a current body comparison, never a parked result or an unresolved proof."""
+    score = row.get('percentage')
+    return row.get('state') == 'different' and type(score) in (int, float) and 80 <= score <= 100
+
+
+def _near_config(config, session):
+    """A per-session attempt limit must never leak to another parallel job."""
+    attempts = session['near_match_attempts']
+    tiers = config.data['tiers']
+    if (type(attempts) is not int or not 1 <= attempts <= 8 or 'large' not in tiers
+            or len(session['route']) != 1 or session['route'][0][0] != 'large'):
+        raise ReconError('invalid saved near-match route or attempt limit')
+    view = copy(config)
+    view.data = dict(config.data, tiers=dict(tiers, large=dict(tiers['large'], attempts=attempts)))
+    return view
+
+
 def _solve(config, task, unit, pilot, both, approval, *, queue=None):
     if queue and not pilot:
         raise ReconError('an isolated queue can only run pilot comparisons')
@@ -445,14 +464,23 @@ def _solve(config, task, unit, pilot, both, approval, *, queue=None):
     saved_packet = (session or {}).get('packet', {})
     if not seeded and saved_packet.get('context') != compare.context:
         packet = worker_context.enrich(compare, packet, reference, function=listing)
+    automatic_worker = queue and not both and not approval and getattr(unit, 'automatic_worker', False)
     if not session:
-        route = [] if seeded else routes(config, unit.target.size, both)
+        attempts = config.data['run'].get('near_match_attempts', 0)
+        near = (not seeded and automatic_worker and getattr(config, 'publication_pilot', None) is False
+                and attempts and 'large' in config.data['tiers'] and near_match(baseline))
+        if near:
+            route = [['large', config.data['tiers']['large']['models'][0]]]
+        else:
+            route = [] if seeded else routes(config, unit.target.size, both)
         preflight(config, route)
         session = dict(route=route, both=both, unit=unit.unit, jobs={})
         # Freeze the request policy before dispatch. A saved session keeps
         # its original prompts and output budget even on later tiers.
-        if queue and not both and not approval and getattr(unit, 'automatic_worker', False):
+        if automatic_worker:
             session['automatic_chat'] = 1
+        if near:
+            session['near_match_attempts'] = attempts
         if reference:
             session['reference'] = reference
         if approval:
@@ -467,6 +495,10 @@ def _solve(config, task, unit, pilot, both, approval, *, queue=None):
             atomic_json(path, session)
     elif session['both'] != both or unit.unit != session['unit']:
         raise ReconError('existing bounded task has a different mode or unit')
+    if 'near_match_attempts' in session:
+        if not automatic_worker or session.get('automatic_chat') != 1:
+            raise ReconError('near-match route outside automatic work')
+        config = _near_config(config, session)
     if session.get('type_plan') != task.get('type_plan'):
         raise ReconError('type plan differs from the saved task')
     if approval:
