@@ -6,10 +6,10 @@
 
 | Production measure | Exact | Inexact | Library | Remaining | Total |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Unique function bytes | 22,946 | 16,159 | 0 | 8,242,008 | 8,281,113 |
-| Function symbols | 304 | 89 | 2 | 48,339 | 48,734 |
+| Unique function bytes | 23,061 | 16,159 | 0 | 8,241,893 | 8,281,113 |
+| Function symbols | 305 | 89 | 2 | 48,338 | 48,734 |
 
-**Joint check** · Partial with 752 uncovered units.
+**Joint check** · Partial with 751 uncovered units.
 
 **Type inventory** · 2,939 distinct table addresses. Whole-program totals for proven layouts, virtual tables and thunks are unavailable.
 
@@ -33,9 +33,9 @@ Each cell covers approximately 1/256 of the unique function bytes in address ord
 
 The original contains **786 ELF file records**. Each record defines one file scope.
 
-**Unit verdicts** · 8 complete, 26 different, 0 unverified, 0 failed, 751 without source and 1 library.
+**Unit verdicts** · 8 complete, 27 different, 0 unverified, 0 failed, 750 without source and 1 library.
 
-**Partial units** · 26. This subset of different and unverified units contains at least one exact function per unit from mapped production source. They remain outside the complete count.
+**Partial units** · 27. This subset of different and unverified units contains at least one exact function per unit from mapped production source. They remain outside the complete count.
 
 ## Linked image
 

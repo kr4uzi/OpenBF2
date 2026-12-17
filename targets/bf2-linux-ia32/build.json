@@ -341,6 +341,16 @@
       "runtime": "33:34",
       "source": "src/AI/AIInterface/BFKnowledge/AITemplate.cpp"
     },
+    "33:4402": {
+      "bodies": {
+        "33:67424": "slot_33_67424"
+      },
+      "kind": "source",
+      "name": "WeaponTemplate.cpp",
+      "option_set": "streams",
+      "partial": {},
+      "source": "src/AI/AIInterface/BFKnowledge/WeaponTemplate.cpp"
+    },
     "33:4509": {
       "bodies": {
         "33:28427": "slot_33_28427"
