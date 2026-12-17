@@ -352,6 +352,16 @@
       "option_set": "streams",
       "source": "src/IO/Stream/MemStream.cpp"
     },
+    "33:479": {
+      "bodies": {
+        "33:43999": "slot_33_43999"
+      },
+      "kind": "source",
+      "name": "StickyProjectileEvent.cpp",
+      "option_set": "streams",
+      "partial": {},
+      "source": "src/Game/GameEvents/StickyProjectileEvent.cpp"
+    },
     "33:487": {
       "bodies": {
         "33:33376": "slot_33_33376",
