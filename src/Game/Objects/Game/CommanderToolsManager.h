@@ -1,0 +1,114 @@
+#ifndef GAME_OBJECTS_GAME_COMMANDERTOOLSMANAGER_H
+#define GAME_OBJECTS_GAME_COMMANDERTOOLSMANAGER_H
+
+#include "../../../Math/Vec3.h"
+#include "../../IEventListener.h"
+
+namespace dice {
+namespace hfe {
+namespace world {
+
+struct CommanderToolNotification
+{
+    Vec3 position;
+    int id;
+};
+
+class CommanderToolState
+{
+public:
+    CommanderToolState();
+    ~CommanderToolState();
+
+    void reset();
+    void resetToysStats();
+    void update(float deltaTime);
+    bool launchUAV(const Vec3& position);
+    bool startScan();
+
+    Vec3 CalculateRandomDropVehicleDeviation(int maximum, int minimum);
+    bool CheckForCollisionWithStrategicObjects(const Vec3& position);
+    int  dropVehicle(const Vec3& position, int team);
+    bool IsVehiclePermittedtoLand(Vec3& position);
+    bool CheckVehicleDropGrid(const Vec3& position, float& height);
+    void findValidLandingPositionForDropVehicle(Vec3& position);
+    bool isXZIntersectionForVehicleVsDecalCloserThan(
+        const Vec3& position, float distance, float& height);
+
+    bool getUAVIsReady() const;
+    bool getScanIsReady() const;
+    bool getUAVActive(Vec3* position) const;
+    bool getScanActive() const;
+
+    float getArtilleryArmor() const { return m_artilleryArmor; }
+    float getUAVArmor() const { return m_uavArmor; }
+    float getSatelliteArmor() const { return m_satelliteArmor; }
+    int getArtilleryCount() const { return m_artilleryCount; }
+    int getUAVCount() const { return m_uavCount; }
+    int getSatelliteCount() const { return m_satelliteCount; }
+    int getDropVehicleCount() const { return m_dropVehicleCount; }
+
+private:
+    friend class CommanderToolsManager;
+
+      float m_uavActiveTime;
+      float m_uavReloadTime;
+      float m_scanActiveTime;
+      float m_scanReloadTime;
+      Vec3  m_uavPosition;
+      float m_artilleryArmor;
+      float m_uavArmor;
+      float m_satelliteArmor;
+      int   m_artilleryCount;
+      int   m_uavCount;
+      int   m_satelliteCount;
+      int   m_dropVehicleCount;
+};
+
+typedef char check_sizeof_CommanderToolState_____0x38[(sizeof(CommanderToolState) == 0x38) ? 1 : -1];
+
+class CommanderToolsManager : public IEventListener
+{
+public:
+    CommanderToolsManager();
+
+    virtual void handleEvent(EventCategory category, unsigned int id,
+                             EventNode* node, void* userData);
+    virtual ~CommanderToolsManager();
+
+    void update(float deltaTime);
+    void reset();
+    void handleUAVEvent(const Vec3& position, int team);
+    void handleSatelliteEvent(int playerId);
+    void handleDropVehicleEvent(const Vec3& position, int team);
+    bool getUAVActive(int team, Vec3* position);
+    bool getUAVArmor(int team);
+    bool getSatelliteScanActive(int team);
+    float getPercentOfDropVehicles(int team);
+    void addDropVehicleToTeam(int team);
+    void updateCommanderToys();
+
+    CommanderToolState* getToolStateForTeam(int team)
+    {
+        return static_cast<unsigned int>(team - 1) <= 1u ? &m_teamStates[team - 1] : 0;
+    }
+    const CommanderToolState* getToolStateForTeam(int team) const
+    {
+        return static_cast<unsigned int>(team - 1) <= 1u ? &m_teamStates[team - 1] : 0;
+    }
+
+private:
+      CommanderToolState m_teamStates[2];
+
+    double m_lastDropVehicleTimes[3];
+};
+
+typedef char check_sizeof_CommanderToolsManager_____0x8C[(sizeof(CommanderToolsManager) == 0x8C) ? 1 : -1];
+
+extern CommanderToolsManager* commanderToolsManager;
+
+}
+}
+}
+
+#endif
