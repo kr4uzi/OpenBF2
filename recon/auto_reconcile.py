@@ -4,18 +4,27 @@ All edits remain hypotheses. The owner still has to build with the exact
 proposed include closure and production replay must retain every old object.
 """
 from collections import defaultdict
+from functools import lru_cache
 from hashlib import sha256
 import posixpath
 import re
 
-from . import auto_headers, auto_interfaces, auto_serialization as serial, source, stream_tree, type_inventory
+from . import (auto_headers, auto_interfaces, auto_serialization as serial, auto_storage,
+               source, stream_tree, type_inventory)
 from .config import ReconError
 from .util import file_hash
 
 
+_OUT_OF_LINE = {
+    # The compared event base declares its destructor out of line. Only the
+    # old empty inline body differs. Other base and return types stay blocked.
+    'src/Game/Common/GameEvent.h': ('1047c490bb65665a4946151f3b855eac02364f393c8a2591032cf08af8a96bab',
+                                    'b4371199d2d8ef6b3b6cab59406d5078822bfd4568ebebea844790eb547b88fd'),
+}
 # The full stream interface adds a string reader. The larger input header
 # contains device APIs unrelated to the checked player input record.
 _NARROW = {
+    **_OUT_OF_LINE,
     'src/IO/Stream/IStream.h': ('6b58d5c0b97466602842771ce0adedff308eff3ef32b66dd8e1461f99a0b9942',
                                '7c83e3fbf4fa2dc13de4cf77fbc1f88bf735f60ab3a5a9c840f0bd45b351aa39'),
     'src/IO/Input/Input.h': ('eb2203b65df365d8d9d4251992291465f32963a2da84da1ec3f5ab211d1f8d27',
@@ -28,6 +37,7 @@ _DEBUG_EDITS = (
     (b'    ~Debug();', b'    ~Debug();\n\n    template <typename T>\n'
      b'    Debug& operator<<(const T& value) { m_stream << value; return *this; }'),
 )
+_RANGE_TYPE = (b'DEBUGTYPE_6 = DebugTypeError };', b'DEBUGTYPE_6 = DebugTypeError, DEBUGTYPE_7 = 7 };')
 _ENUM = re.compile(r'^#ifndef PROBE_ENUM_([A-Za-z_]\w*)\n#define PROBE_ENUM_\1\n'
                    r'enum \1 \{ \1_UNRECOVERED = 0 \};\n#endif\n', re.M | re.ASCII)
 _BOTH = ('UpdateFreqencyType', 'ObjectLodType')
@@ -38,6 +48,17 @@ _GUARDED = {
     'src/Game/Objects/IPlayer.h': ('UpdateFreqencyType', 'PlayerVotingStatus'),
     'src/Scene/Object/ObjectManager.h': ('UpdateFreqencyType',),
 }
+
+
+def shared_header(dependencies, live):
+    """Identify consumers of a definition moved out of line, for scheduling only."""
+    for dep in dependencies.values():
+        if dep == 'kit':
+            continue
+        name = dep['path'].removeprefix('/checkout/')
+        if name in _OUT_OF_LINE and (dep['sha256'], live.get(name)) == _OUT_OF_LINE[name]:
+            return True
+    return False
 
 
 def pins(paths, live):
@@ -104,17 +125,19 @@ def _enums(files):
     return additions
 
 
-def _debug_views(live):
-    """Recognize exactly the approved release header or its extended form."""
-    current = before = live.get(serial.DEBUG, b'')
+def _debug_views(live, *, ranged=False):
+    """Recognize the release header and its two additive extensions."""
+    current = live.get(serial.DEBUG, b'')
+    before = current.replace(_RANGE_TYPE[1], _RANGE_TYPE[0])
     for small, extended in _DEBUG_EDITS:
         before = before.replace(extended, small)
     if sha256(before).hexdigest() == serial._DEBUG_SHA:
         extended = before
         for small, large in _DEBUG_EDITS:
             extended = extended.replace(small, large)
-        if current in (before, extended):
-            return before, extended
+        with_range = extended.replace(*_RANGE_TYPE)
+        if current in (before, extended, with_range):
+            return before, with_range if ranged or current == with_range else extended
     return None, None
 
 
@@ -157,22 +180,102 @@ def _prune(files, path):
         files.pop(name, None)
 
 
+def _prune_input_base(files, path, overlay):
+    # Only the full input device API includes IBase. Retain the ordinary
+    # compatibility check and every independent route to the same header.
+    base = 'src/'+stream_tree.BASE
+    if overlay['conflicts'] or base not in overlay['reused'] or auto_storage.INPUT not in overlay['reused']:
+        return
+    graph = type_inventory.graph({k[4:]: v for k, v in files.items()})
+    reachable = type_inventory.closure(graph, path[4:])
+    if (auto_storage.INPUT[4:] in reachable and stream_tree.BASE not in reachable
+            and not any(graph['unresolved'][p] for p in reachable)):
+        del files[base]
+        overlay['reused'].remove(base)
+
+
+@lru_cache(maxsize=32)
+def _event_checks(image, data, index):
+    """Keep every variant for the constructor check, including non-extra entries."""
+    from match import ELF
+    from match.unit import run_unit
+    _, report, _ = run_unit(image, ELF(data), index)
+    return [r for r in report['checks'] if r['check'] == 'functions']
+
+
+def _event_replay(view, path, inputs, live, dedicated):
+    """Recreate the paired source edits when a prior trial installed the inline members."""
+    event = re.fullmatch(r'src/Game/(?:GameEvents|Common)/(\w+Event)\.cpp', path, re.ASCII)
+    key = getattr(view, 'pool_unit', None)
+    sibling = path[:-4]+'.h'
+    if not event or not key or b'extern const int GE' not in live.get(sibling, b''):
+        return
+    from . import auto, auto_data, auto_globals, auto_owners, auto_plan, auto_publish, auto_startup, build
+    try:
+        folder = auto_plan.folder(view)
+        state = auto.read(folder/'run.json')
+        batch = state.get('batch')
+        if (not state.get('snapshot') or {'active', 'pending', 'pending_type', 'paused'} & state.keys()
+                or batch and batch['phase'] not in state.get('checked', [])):
+            return
+        plan, items, rows = auto_publish._queue(view, folder, state)
+        spec = plan['profile']['spec']
+        unit = plan['description']['units'][key]
+        if (plan['units'] != {key: path} or plan.get('experiments') or not rows
+                or any(item['unit'] != key for item in items)
+                or unit['source'] != path or unit['bodies'].keys() != rows.keys()
+                or plan['description']['option_sets'][unit['option_set']] != spec
+                or ('-DDEDICATED=1' in spec['options']) != dedicated
+                or plan['profile']['program_sha256'] != serial.PROGRAM_SHA):
+            return
+        owner = auto_owners.Owner(view, state, plan, key, {i['symbol']: i for i in items}, rows)
+        row = next(iter(rows.values()))
+        deps = owner.dependencies
+        if (auto_owners.project(deps) != inputs.keys()
+                or build.dependency_hashes(folder/'current', deps) != deps
+                or not auto_owners.hashes(inputs).items() <= state['files'].items()
+                or any(r['source_sha256'] != state['files'][path] or r['dependencies'] != deps
+                       or r['object_sha256'] != row['object_sha256'] for r in rows.values())):
+            return
+        # Reopen the receipt and check the input bytes on every call. Only
+        # the pure comparison can be shared across scheduler refreshes.
+        obj = auto_data._cached(view.root, key, row)
+        image = auto_globals._image(view.original(auto_plan.PROGRAM).read_bytes())
+        record = image.file_record(int(key.split(':')[1]))
+        if (sha256(image.data).hexdigest() != serial.PROGRAM_SHA or build.record_key(record) != key
+                or record.name != event[1]+'.cpp'):
+            return
+        checks = _event_checks(image, obj.data, record.index)
+        scoped = [s for s in image.symtab if s.scope == record.scope]
+        header = auto_headers._prepare(sibling, inputs[sibling], inputs.keys() | live.keys(),
+                                       inputs.keys()-{path}, dedicated=dedicated is True, reuse=False)
+        text = owner.clean(inputs[path]).decode()
+        linked = auto_startup._event_id(image, scoped, checks, event[1], text, header)
+        if linked:
+            text, header = auto_startup._inline_constructor(checks, event[1], *linked)
+            if header.encode() == live[sibling]:
+                return {path: owner.clean(text.encode()), sibling: live[sibling]}
+    except (OSError, ValueError, LookupError, TypeError, AttributeError, ReconError):
+        return
+
+
 def prepare(path, inputs, live, *, dedicated, config=None):
     """Return proposed files, extra live dependencies and the normal header overlay."""
     files = auto_headers.owner_inputs(path, inputs)
     files = auto_interfaces.project(config, path, files)
-    debug, extended_debug = _debug_views(live)
+    code = source.masked(files[path].decode())
+    debug, extended_debug = _debug_views(live, ranged=bool(re.search(r'\bDEBUGTYPE_7\b', code)))
     checked = live if not debug else live | {serial.DEBUG: debug}
     files, extra = serial.inputs(path, files, checked)
     files = files.copy()
     _ids(files, live)
     enums = _enums(files)
-    for name, (full, narrow) in _NARROW.items():
-        if (sha256(files.get(name, b'')).hexdigest() == full
-                and sha256(live.get(name, b'')).hexdigest() == narrow):
-            files[name] = live[name]
+    narrowed = {name: live[name] for name, (full, narrow) in _NARROW.items()
+                if sha256(files.get(name, b'')).hexdigest() == full
+                and sha256(live.get(name, b'')).hexdigest() == narrow}
+    files.update(narrowed)
 
-    # Add only the two nonvirtual accessors exercised by event serializers.
+    # Extend the compared stream only for operations used in this source.
     stream = files.get(serial.STREAM, b'')
     updates = {}
     from .auto_type_events import original_header
@@ -182,9 +285,15 @@ def prepare(path, inputs, live, *, dedicated, config=None):
         extended = base.replace(b'    int getErrorStatus()', b'    bool hasError() const { return m_error; }\n'
                                 b'    void clearError() { m_errorCode = 0; m_error = false; }\n'
                                 b'    int getErrorStatus()')
-        if live.get(serial.STREAM) in (base, extended) and stream:
-            files[serial.STREAM] = live[serial.STREAM]
-            if re.search(r'(?:->|\.)(?:clearError|hasError)\(', source.masked(files[path].decode())):
+        ranged = extended.replace(b'    int getErrorStatus()',
+                                  b'    void setError(int code) { m_error = true; m_errorCode = code; }\n'
+                                  b'    int getErrorStatus()')
+        current = live.get(serial.STREAM)
+        if current in (base, extended, ranged) and stream:
+            files[serial.STREAM] = current
+            if re.search(r'(?:->|\.)setError\(', code):
+                updates[serial.STREAM] = ranged
+            elif current == base and re.search(r'(?:->|\.)(?:clearError|hasError)\(', code):
                 updates[serial.STREAM] = extended
             _prune(files, path)
 
@@ -196,6 +305,11 @@ def prepare(path, inputs, live, *, dedicated, config=None):
         updates[serial.DEBUG] = extended_debug
         staged[serial.DEBUG] = files[serial.DEBUG] = live[serial.DEBUG].replace(macro, b'')
     overlay = auto_headers.propose(staged, files, files.keys()-{path}, dedicated=dedicated)
+    sibling = path[:-4]+'.h'
+    if overlay['conflicts'] == {sibling: 'incompatible existing header'}:
+        if pair := _event_replay(config, path, inputs, live, dedicated):
+            files.update(pair)
+            overlay = auto_headers.propose(staged, files, files.keys()-{path}, dedicated=dedicated)
     interface = auto_interfaces.HEADER
     if interface in overlay['changes'] and interface not in inputs:
         overlay['changes'][interface] = (
@@ -213,4 +327,6 @@ def prepare(path, inputs, live, *, dedicated, config=None):
         if name in overlay['reused'] and live[name] != value:
             overlay['reused'].remove(name)
             overlay['changes'][name] = value
+    if auto_storage.INPUT in narrowed:
+        _prune_input_base(files, path, overlay)
     return files, extra, overlay

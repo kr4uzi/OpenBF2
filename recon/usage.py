@@ -177,6 +177,12 @@ def require_budget(config, name):
         raise ReconError(f'models.{name}: replace the zero price placeholders with account prices')
 
 
+def cutoff_reason(config, key):
+    cutoff = config.data.get('spending', {}).get('stop_at', {}).get(key)
+    if cutoff and time.time() >= datetime.fromisoformat(cutoff).timestamp():
+        return 'spending cutoff reached for key '+key
+
+
 def budget_reason(config, name, *, reserve=0, slot=None):
     cancelled = getattr(config, 'automatic_cancelled', None)
     if cancelled is not None and cancelled.is_set():
@@ -185,6 +191,8 @@ def budget_reason(config, name, *, reserve=0, slot=None):
     key = settings.get('key')
     if not guarded(config, key):
         return None
+    if reason := cutoff_reason(config, key):
+        return reason
     snapshot, live_hold = _spending(config, slot)
     spent = snapshot['keys'][key]
     if slot is not None and 'limit' in spent and (not live_hold or slot.identity[-1] != key):

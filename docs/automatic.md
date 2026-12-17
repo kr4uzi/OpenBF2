@@ -41,7 +41,7 @@ the current limits of the compiler evidence.
 | `python3 -m recon auto supervise --passes 2 --units 1 --limit 3 --apply` | Run up to two passes with a total budget of three function jobs. Install only independently verified changes. |
 | `python3 -m recon auto windows --compile` | Compile the current shared production sources for the Windows dedicated server and record a provisional comparison. Omit `--compile` for an offline replay. |
 | `python3 -m recon auto bootstrap` | Preview the first complete production units. Add `--apply` to request installation after validation. |
-| `python3 -m recon auto promote --units 2 --limit 1` | Try up to two new production units with one completion proposal per file. No worker calls. Add `--apply` to install complete units. |
+| `python3 -m recon auto promote --units 2 --limit 1` | Try up to two new production units with one completion proposal per file. No worker calls. Add `--apply` to install verified changes. |
 | `python3 -m recon auto promote --unit 33:571` | Select one unmapped continuation or enrolled file, including a previously blocked file. |
 | `python3 -m recon auto eligible` | Inspect production mappings for exact checkpoint bodies. |
 | `python3 -m recon auto publish --symbol 33:51921 --unit 33:85` | Request an independent production comparison for a mapped pool body. Omit `--unit` for the continuation. |
@@ -72,6 +72,14 @@ The coordinator tries local repairs and whole files first. After a batch of
 deterministic rejections has been saved, a worker may start in the same pass
 if the production inputs are unchanged and no integration is pending. Changes
 to production, failed delivery and infrastructure errors stop fresh dispatch.
+
+If the compiler reports different project dependencies from a proposed file,
+the coordinator repeats the build in a fresh directory. Only identical
+dependency reports and object bytes with unchanged queue and production inputs
+let it defer that file. The private record under `state/owners/blocked/` lists
+missing and unexpected paths. A changed candidate, a changed dependency or a
+new header that can shadow one of those inputs triggers another comparison.
+Unrelated workers can continue. The rejected object earns no match credit.
 
 Until a verified source change reaches its destination, at most 25 fresh
 function jobs can start, one per pass. Earlier pilot reservations count
@@ -123,6 +131,12 @@ An empty denominator gives `null`. Pending requests, unknown charges or
 missing manifests leave the full cost unavailable. Fields beginning with
 `known_` sum just the recorded charges. Repeated source and truncated output
 are breakdowns of that spend. Command runs contribute time only.
+
+The separate `production` entry shows the most recent validated Linux
+dashboard totals across runs. It includes exact functions, exact bytes,
+complete units and partial units. It is `null` when the dashboard cannot
+be validated. Local comparisons can increase those totals during a pass
+with zero worker claims.
 
 The `activity` section reports the current phase, last source build and
 running counts of built, cached and failed source objects, including builds
@@ -309,6 +323,16 @@ forms limit the graph. A matching field offset can still have a conflicting
 width. Hidden result storage can occupy the first argument. Neither an offset
 nor a table slot identifies the receiver on its own.
 
+Before a new automatic job uses a model, the comparison loop checks
+the existing candidate. If it remains unmatched, a complete cached
+procedure can suggest a small expression such as a constant return,
+typed field access or sentinel conversion. The generator requires the
+actual method signature and checks its declaration inputs against compiler
+hashes. It emits ordinary expressions using the declared names. Unknown
+forms, stale observations and duplicate bodies are skipped. Any exact
+candidate must still pass fresh comparison and preserve earlier facts.
+Interrupted jobs retain their saved attempts.
+
 | Tier | Maximum pseudocode budget in bytes |
 | --- | ---: |
 | Small | 4,096 |
@@ -326,6 +350,9 @@ can earn credit.
 Use `python3 -B -m recon.auto_math` to compare matrix settings and the
 separate zero-store proposal. `python3 -B -m recon.auto_data` replays
 external storage references from the original queue's cached objects.
+When an equal, named read-only operand accompanies an unresolved BSS
+reference, the diagnostic checks both operands and reports only the
+pending allocation. Every pending range must still be accounted for.
 Ambiguous ownership remains unverified until defining objects provide
 the required evidence.
 
@@ -355,16 +382,69 @@ compiler invocation for a source is separate from a host or identity failure.
 Only measured files enter coverage. The status command counts the earlier
 pilot through the continuation, then adds the disjoint pool.
 
+For duplicate filenames and differences in capitalization, discovery pairs
+strong definitions with unique index entries by address and signature. All
+usable entries for the file must agree on one unclaimed path. The reference
+spelling locates the input. The original file record supplies the spelling
+for the compiler. Two pinned trigger managers use different containers, so
+their iterator conversions also check their respective declarations.
+
+The catalog groups shared compiler failures by header path and content hash.
+It lists the affected files and function counts, including groups with no
+known repair. Supported Linux retries use separate `-headers` queues tied to
+the original plan and failure. They preserve the failed inputs and inherit
+their pause marker. Recovery comes first. Among new builds, a repair for
+more functions takes priority. A missing `<cstdint>` can use the C header
+and global fixed-width names. The pinned file manager draft uses a single
+inherited virtual pointer and checks the 68-byte server allocation. This
+size check leaves method signatures subject to independent verification.
+
+For a rejected source with a matching sibling header, discovery also tries
+groups of ordinary out-of-line methods. It resolves overloads against the
+original signature before and after extracting each definition. Conditional
+methods, unbalanced scopes, unsupported extensions, ambiguous mappings and
+files without a usable declaration remain excluded. Definitions retain their
+original namespace and order. A group in a gap between file records must
+touch the appropriate edge and contain no holes. The unit matcher still
+has to establish ownership from the compiled object.
+
+Before freezing a new group, the compiler can identify methods with missing
+dependencies by line number. Up to five trial builds may remove complete
+methods and recheck the remaining boundaries. A successful reduction saves
+only the original draft digest, the omitted symbol identities and the
+resulting plan digest in `method-selection.json`. Discovery regenerates the
+input from the pinned source on every replay. A selected group goes through
+ordinary baseline compilation, checkpoint comparison and production guards.
+A failed trial or an exact isolated function confers no publication credit.
+
 Discovery keeps existing conversions intact. For a skipped draft
 it can retain simple callback, array and map declarations, normalize a
 template parameter or remove inactive client declarations under the dedicated
 build settings. Linux IA-32 drafts can select width-specific layout checks
 and a dedicated type alias with a supported declaration. The compiler
-still checks the retained sizes and offsets. An opaque enum draft is allowed only for parameter declarations
-in headers, with a unique definition and no other uses in the file or its
-include closure. For previously rejected sources the Linux server profile
+still checks the retained sizes and offsets. Ordinary opaque enum drafts
+require parameter declarations in headers, a unique definition and no
+other uses in the file or its include closure. For six reviewed weapon and
+projectile enums, the server can instead check shared C++98 declarations
+against four-byte accesses. Each declaration has a size assertion. The
+converted headers must match the reviewed hashes and additional uses must
+pass scope and signature checks. Enumerators and signedness remain unknown.
+An unsupported use can exclude a whole isolated method if the remaining
+methods still satisfy the ownership checks.
+
+For previously rejected sources the Linux server profile
 can select literal `#if DEDICATED` and `#if !DEDICATED` branches when the
-build unambiguously sets the switch to one. Discovery preserves line
+build unambiguously sets the switch to one. With the registered server
+compiler and a restricted set of options, it also recognizes the conjunction
+of dedicated mode and an absent client compiler macro, and its two literal
+negations. It can also select the non-Windows arm of a literal
+`#if defined(_WIN32)` even in a file without a dedicated switch.
+When ordinary conversion of an unpinned header fails, the same profile
+can retain simple method declarations, select a paired type alias or
+preserve width assertions for the target. Field and virtual declarations
+cannot be selected this way. The projected header must pass conversion
+and the ordinary checks on the whole include closure.
+It checks both arms against the source rules. Discovery preserves line
 numbers and rebuilds the affected include graph. A pinned draft with a
 known three-argument vector constructor can use C++98 direct initialization.
 These conversions establish no layout or match facts.
@@ -372,6 +452,25 @@ The measured examples cover StatsMonitor, ClientInfo and
 SimpleSoundTemplate. Seven of their ten bodies match on the first build.
 A worker also matches `ClientInfo::getNetBuffer`. The four matches in
 SimpleSoundTemplate cover 34 bytes in total. These are isolated measurements.
+
+### Checking the header pool
+
+`python3 -m recon.auto_header_pool` counts non-external project headers
+whose converted include closures pass the server's draft checks.
+`python3 -m recon.auto_header_pool --compile --workers 2` builds each
+eligible root in a disposable translation unit, starting with the
+smallest closures. Use `--limit 16` to bound new checks. The next
+invocation skips unchanged successes and compiler failures. Changed
+includes reopen the affected checks. A failed size probe can still
+yield a successful include-only build.
+
+`state/auto-evidence/header-pool.json` records the profile, source
+revision, dependency hashes, compiler results and candidate class sizes.
+The scheduler discounts a changed header's cost when its bytes match an
+observed input. Worker hints include a size only for a class named in
+the signature with the same measured project dependencies. A probe
+cannot establish the original layout, approve a header change or
+contribute to production coverage.
 
 ### Choosing work
 
@@ -391,6 +490,18 @@ the queue state, blockers, dependencies, measured gaps and selection order.
 in `pilot_remaining`. A null candidate means no measured file qualifies.
 The supervisor recalculates the choice after admissions and local work,
 using the actual remaining allowance. Saved work takes precedence.
+
+The same command records the original Linux IA-32 symbol inventory in
+`state/auto-evidence/linux-symbols.json`. Its checksum and counts accompany
+the queue summary. File bytes, executable sections, sized function starts
+and non-overlapping function bytes describe the original. Every symbol has
+one scheduling disposition. Scheduled symbols include frozen, blocked and
+unmeasured drafts. Only the ready list describes immediate worker jobs.
+A weak definition with an indexed reference identifies a retained emission
+site. The ownership of its source declaration needs separate evidence.
+The inventory reports methods omitted by compiler diagnostics separately
+from methods outside a viable file boundary. Recomputing priorities or
+selecting a smaller group cannot change the original totals.
 
 Before fresh supervised worker selection, the coordinator refreshes the
 private procedure index for up to 1,024 distinct functions and writes the
@@ -417,7 +528,7 @@ replays a successful result. An unchanged rejected proposal stays parked.
 Full byte agreement awaiting storage proof can trigger an independent unit
 trial even when the queue has no exact function for that file.
 
-Production scheduling prefers larger `issue_impact` counts, providers and retries supported by new
+By default production scheduling prefers larger `issue_impact` counts, providers and retries supported by new
 evidence, then opportunities to finish an otherwise complete file.
 For ordinary work it next prefers independent functions with a complete
 call graph, no unresolved or indirect sites, and only verified direct
@@ -434,12 +545,45 @@ Two unresolved parked bodies normally suspend fresh sibling jobs.
 After the publication pilot, if there are no regular offers or new
 admissions, the coordinator can offer one untried sibling per stalled
 file. It requires a complete procedure sample with no direct edge to a
-parked body. The function must have at most two callees and no open
-sites, or at least 80% baseline agreement and at most one open site.
+parked body. It prefers at most two callees and no open sites, or at
+least 80% baseline agreement and at most one open site. A measured body
+of at most 512 bytes with positive agreement and at most two callees can
+also qualify with one unresolved or indirect site. Two such sites require
+at least 25% agreement or a checked decompiler observation.
+If three parked functions in one file each remain below 25% agreement
+and gain less than five percentage points, additional fallback jobs in
+that file require verified callees and no open sites, or at least 80%
+agreement with at most one unresolved site. This also applies to random
+selection. The scheduler checks the latest measurements each time.
 The supervisor records these offers in `last.refill`. Normal ownership,
 header, budget and comparison checks still apply.
 Independent queues can run concurrently. Each new function checkpoints
 before another is selected from the same queue.
+
+### Reproducible random selection
+
+Set `random_seed = 42` in the local `[run]` section to sample work after
+the publication pilot. Any integer from zero through 2^63 minus one
+works. Omit the key to restore the default ordering. The preview and
+supervisor use the same seed. A saved batch or interrupted job always
+resumes first.
+
+Within ordinary work, the scheduler first draws among files with a
+complete graph and no outstanding calls. Files with open dependencies
+come next, then files with incomplete graph evidence. Each file gets one
+draw in each group it qualifies for, regardless of how many bodies it
+contains. A second draw orders functions within the file. Shorter
+functions and fewer outstanding callees and call sites improve the odds.
+The file draw also favors fewer header changes. Incoming calls carry no
+penalty. A new finished job changes the file's next draw.
+
+With no ordinary offers or new admissions, the same sampling can select
+one untried sibling per stalled file without the default size, call-count
+and percentage cutoffs. Incomplete graphs and direct calls to parked
+functions still disqualify these offers. The ledger records the seed,
+dependency counts and scores. The supervisor logs the selected symbol
+and seed when it saves a new batch. Selection never changes comparison,
+retry, publication or spending rules.
 
 For measured work the compiler supplies the actual dependencies. Count each
 project header once, excluding the source itself and kit files. For otherwise
@@ -553,15 +697,27 @@ for its one existing retry. All pilot and spending limits remain in force.
 Individual queue commands such as `auto expand` operate separately from
 this cross-queue coordination.
 
-The blocker ledger lists supported recurring declaration problems in
+The blocker ledger lists supported declaration problems in
 `repair_tasks`. The coordinator shares the local repair allowance between
 these tasks and ordinary declaration trials. For the event client return
 type it checks the base slot, derived declaration and definition together.
 For the event registry width it can test a diagnostic expression in
-isolation. This expression cannot enter production. A comparison awaiting
+isolation. This expression cannot enter production. An individual request
+about `IID_IGameServer` can trigger a header-only trial when the pinned
+definition, the linked read-only value and the exact event method loads
+agree. The trial tests external linkage without changing the caller.
+A comparison awaiting
 proof of external storage can supply a lead for the global provider
 inventory. Rejected trials stay recorded against the compiler inputs.
 Unrelated queue activity cannot renew them.
+
+In a single measured file, an exact boolean setter can also identify a
+candidate field type for its paired getter. For simple byte fields with
+an observed declaration offset, a local trial changes the declarations
+and removes redundant zero comparisons in the marked getters together.
+Every proposed getter must match. All previous facts must survive and a
+second build must reproduce the comparison before the isolated queue
+can keep the changes. The normal production checks still apply.
 
 ### Private evidence index
 
@@ -725,7 +881,34 @@ Completion removes the partial markers. A single-body edit cannot bypass
 the file replay. The efficiency report counts partial files separately
 from completed units.
 
-A partial candidate is replayed on its own against the production tree.
+After recovery and before general discovery, the coordinator tries unmapped
+files that already have a measured exact body and can reuse a checked
+out-of-line declaration. Both header hashes must match the supported pair.
+The event base destructor is one such declaration. When an event reader has
+several scalar fields, a trial can separate the temporary storage for each
+read after checking the call targets, bit widths and conversions. The reader
+itself must gain an exact match for that alternative to be retained.
+Parked event overrides can share a trial proposal when their base header
+hash agrees. Each client override in scope must have the expected virtual
+slot. Writers with a one-bit flag can try scalar helpers after the registry
+trial compiles and differs. Each file has an independent result. Unresolved
+storage still prevents credit even with identical instructions.
+
+Up to `--units` compatible partial files or improvements can share one
+production comparison. Each file first passes its own trial. A later file
+can replace its own marked source. It cannot change an earlier input or
+shadow a staged include. The combined build must
+reproduce every selected object and preserve earlier evidence. A joint
+conflict triggers one fresh comparison of the first file alone, unless
+that file produced different objects from identical inputs. A blocked
+trial then records a bounded section comparison, including changes to
+`.text` and a count of renamed anonymous symbols. Recovery
+always requires the original group and order. With parallel compilation
+enabled, the two full production comparisons run concurrently. With at
+least three workers, earlier files also receive their independent checks
+in parallel on the proposed objects. The installed tree must pass a fresh
+production build before publication.
+
 A differing weak copy can invalidate an earlier proof of a discarded
 definition, even in another file. A trial records the symbols still
 waiting for a verified provider in `missing_weak`. A provider makes
@@ -762,7 +945,7 @@ work, fewer changed project headers and a higher adjusted exact fraction. Unchan
 blocked candidates yield to other files. A changed mapping for a provider
 named by a foreign literal can trigger a fresh trial. Use an explicit
 `--unit` to retry. A partial batch reports the outcome
-of every selected file. Only complete owners enter the production tree.
+of every selected file. Partial files carry their unresolved markers.
 The header receipt records the preimages and new hashes. The mapping
 is written last. An interrupted publication must replay the same evidence
 before new work can run. A conflicting edit stops recovery.
@@ -774,6 +957,11 @@ dashboard after production inputs change. A private intent permits
 recovery if the build or render is interrupted. User edits to generated
 files block replacement. Text outside the progress block in the README
 is preserved. Only production comparisons contribute to the meter.
+Within one applying command, the dashboard can reuse the proposed tree's
+joint result once. It verifies the installed build receipts and object
+bytes and checks the program, judge, source hashes, mapping, ordered
+objects, compiler identities, options and dependencies. A mismatch
+requires a fresh measurement. Nothing is cached across commands.
 Check a local measurement with `python3 -m recon progress --measure bf2-linux-ia32 --check`
 and the saved pages with `python3 -m recon progress --check`.
 

@@ -46,6 +46,8 @@ path = ""
 # compile_workers = 4
 # http_only = true
 # parallel_jobs = 3
+# Optional reproducible file and function draws after the publication pilot.
+# random_seed = 42
 
 # Optional publication destination. See docs/automatic.md.
 # [publication]

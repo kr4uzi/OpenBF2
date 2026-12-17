@@ -32,7 +32,7 @@ def _queues(root):
     pool = root/'auto-pool/units'
     if pool.is_dir() and pool.resolve() == pool:
         for path in sorted(pool.iterdir()):
-            if _UNIT.fullmatch(path.name) and (path/'run.json').is_file():
+            if _UNIT.fullmatch(path.name.removesuffix('-headers')) and (path/'run.json').is_file():
                 yield path
 
 

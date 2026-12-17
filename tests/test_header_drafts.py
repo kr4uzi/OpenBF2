@@ -131,3 +131,61 @@ class DraftTests(unittest.TestCase):
     def test_deep_component_order_does_not_require_recursive_walk(self):
         graph = {str(n): [str(n-1)] if n else [] for n in range(2000)}
         self.assertEqual(list(header_drafts._components(graph)), [[str(n)] for n in range(2000)])
+
+
+class DiscoveryDraftTests(unittest.TestCase):
+    def draft(self, data, path='A.h', **kw):
+        return header_drafts.discovery(path, data, type_inventory.graph({path: data}), **kw)
+
+    def test_repeated_primitive_fields_are_only_a_syntax_hint(self):
+        raw = b'struct Shape {\n    float x, y, z;\n    bool a, b; };\n'
+        self.assertEqual(self.draft(raw), (raw, [], []))
+        self.assertTrue(header_drafts._convert('A.h', raw, type_inventory.graph({'A.h': raw}))[2])
+        for value in (b'float x, y = 1;', b'float x, *y;', b'float x, y : 1;', b'float x, y[N];'):
+            with self.subTest(value=value):
+                self.assertTrue(self.draft(raw.replace(b'float x, y, z;', value))[2])
+
+    def test_opaque_enum_stream_parameters_exclude_bodies_and_storage(self):
+        raw = (b'enum Kind : int;\nstd::ostream& operator<<(std::ostream&, Kind);\n'
+               b'std::istream& operator>>(std::istream&, Kind&);\n')
+        item = self.draft(raw)
+        self.assertFalse(item[2])
+        values, cache = {'src/A.h': item[0]}, {'A.h': item}
+        header_drafts.check_discovery(values, cache)
+        for data in (b'Kind memory;', b'std::ostream& operator<<(std::ostream&, Kind) {}',
+                     b'std::istream& operator<<(std::istream&, Kind&);', b'enum Kind {};'):
+            with self.subTest(data=data), self.assertRaises(ValueError):
+                header_drafts.check_discovery(values | {'src/B.h': data}, cache)
+        with self.assertRaises(ValueError):
+            header_drafts.check_discovery(values | {'src/B.cpp': raw.splitlines()[1]}, cache)
+
+    def test_declaration_lists_require_all_header_bytes(self):
+        data = (b'#define GROUP(cls) \\\n    virtual ~cls(); \\\n    virtual bool f()\n'
+                b'#define MEMBERS \\\n    int x; \\\n    int y\n'
+                b'class A { public: GROUP(A); MEMBERS; };\n// GROUP(B);\n')
+        with patch.object(header_drafts, '_CONTRACTS', {sha256(data).hexdigest(): ('GROUP', 'MEMBERS')}):
+            self.assertEqual(header_drafts.contracts(data+b'\n'), data+b'\n')
+            self.assertTrue(self.draft(data)[2])
+            self.assertTrue(self.draft(data, dedicated=True)[2])
+            converted, edits, issues = self.draft(data, dedicated=True, linux_ia32=True)
+            self.assertFalse(issues)
+            self.assertEqual(edits[0]['kind'], 'declaration-list')
+            self.assertIn(b'virtual ~A(); virtual bool f(); int x; int y;', converted)
+            self.assertIn(b'// GROUP(B);', converted)
+            self.assertTrue(self.draft(data+b'\n', dedicated=True, linux_ia32=True)[2])
+
+    def test_network_interface_is_pinned_and_incomplete(self):
+        name = 'IO/Network/ProtocolLayer/NetServer.h'
+        raw = (b'#if !defined(_WIN32)\n#include <atomic>\n#endif\n'
+               b'struct Stats { int value; };\nclass INetServer { public: virtual int f() = 0; };\n'
+               b'class NetServer : public INetServer\n{\n    std::atomic<bool> stopped;\n};\n')
+        with patch.object(header_drafts, '_SERVER', sha256(raw).hexdigest()):
+            self.assertTrue(self.draft(raw, name)[2])
+            for path, data in [('A.h', raw), (name, raw+b'\n')]:
+                self.assertTrue(self.draft(data, path, dedicated=True, linux_ia32=True)[2])
+            result, _, issues = self.draft(raw, name, dedicated=True, linux_ia32=True)
+            self.assertFalse(issues)
+            self.assertIn(b'virtual int f() = 0;', result)
+            self.assertIn(b'struct Stats { int value; };', result)
+            self.assertIn(b'class NetServer;', result)
+            self.assertNotIn(b'atomic', result)

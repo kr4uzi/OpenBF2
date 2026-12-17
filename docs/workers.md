@@ -245,6 +245,12 @@ as long as the provider accepts requests. Status marks those keys with
 `provider_managed=true` and keeps recording token counts and estimated costs.
 The request, attempt, time and output bounds still apply.
 
+For expiring credit, add a quoted ISO timestamp with a time zone offset
+for the same key label under `[spending.stop_at]` in `recon.local.toml`.
+For example, `routine = "2030-04-01T00:00:00+02:00"` stops new requests
+for that key from that instant, even after a daily reset. Requests already
+sent can finish. Local comparisons can still run.
+
 Before a request the engine replays usage for the UTC day, including paid
 answers pending comparison. For both policies, uncertain delivery or unknown
 cost blocks further requests for that key until the next UTC day. Reaching a

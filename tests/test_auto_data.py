@@ -3,6 +3,7 @@ from pathlib import Path
 import tempfile
 from types import SimpleNamespace
 import unittest
+from unittest.mock import patch
 
 from match import ELF
 from match.unit import run_unit
@@ -12,32 +13,77 @@ from recon.config import ReconError
 from recon.util import atomic_bytes, atomic_json, digest, file_hash
 
 
-def pair(*, alias=False, addend=0, size=4):
+def pair(*, alias=False, addend=0, size=4, companion=None):
     p, c = Writer(2), Writer(1)
-    text = p.section('.text', b'\xa1'+u32(0x2004+addend)+b'\xc3', address=0x1000, flags=6)
+    linked = b'\xa1'+u32(0x2004+addend)
+    code = b'\xa1'+u32(addend)
+    if companion is not None:
+        extra = companion.get('addend', 0)
+        linked += b'\xa1'+u32(0x3000+extra)
+        code += b'\xa1'+u32(extra)
+    length = len(code)+1
+    text = p.section('.text', linked+b'\xc3', address=0x1000, flags=6)
     bss = p.section('.bss', kind=8, flags=3, address=0x2000, size=12, align=4)
     p.symbol('Consumer.cpp', binding=0, kind=4, section=0xfff1)
-    p.symbol('f', 0x1000, 6, binding=0, section=text)
+    p.symbol('f', 0x1000, length, binding=0, section=text)
     for i, owner in enumerate(('First.cpp', 'Last.cpp')):
         p.symbol(owner, binding=0, kind=4, section=0xfff1)
         p.symbol('anchor'+str(i), 0x2000+i*8, 4, binding=0, kind=1, section=bss)
     p.symbol('external', 0x2004, size, kind=1, section=bss)
     if alias:
         p.symbol('alias', 0x2005, 1, kind=1, section=bss)
-    text = c.section('.text', b'\xa1'+u32(addend)+b'\xc3', flags=6)
+    text = c.section('.text', code+b'\xc3', flags=6)
     c.symbol('Consumer.cpp', binding=0, kind=4, section=0xfff1)
-    c.symbol('f', 0, 6, binding=0, section=text)
+    c.symbol('f', 0, length, binding=0, section=text)
     ref = c.symbol('external', kind=0, section=0)
-    c.relocation(text, [(1, ref, 1)])
+    rels = [(1, ref, 1)]
+    if companion is not None:
+        section = p.section(companion.get('name', '.rodata'), u32(123), address=0x3000,
+                            flags=companion.get('flags', 2), align=4)
+        p.symbol('constant', 0x3000, companion.get('size', 4), kind=1, section=section)
+        if companion.get('alias'):
+            p.symbol('other', 0x3001, 1, kind=1, section=section)
+        rels.append((6, c.symbol('constant', kind=0, section=0), 1))
+    c.relocation(text, rels)
     image, obj = ELF(p.build()), ELF(c.build())
     judge, report, _ = run_unit(image, obj, 1)
     result = assessment.from_report(image, obj, image.symtab[2], judge, report)
     result.update(object_sha256=report['object_sha256'])
-    task = dict(unit='4:1', symbol='4:2', address=0x1000, size=6)
+    task = dict(unit=build.record_key(image.symtab[1]), symbol=build.record_key(image.symtab[2]),
+                address=0x1000, size=length)
     return image, obj, task, result
 
 
 class Storage(unittest.TestCase):
+    def test_equal_read_only_operand_leaves_only_the_bss_gap(self):
+        image, obj, task, row = pair(companion={})
+        callers, variables = auto_data.inspect_unit(image, obj, task['unit'], [(task, row)])
+        caller = callers[task['symbol']]
+        self.assertEqual((caller['state'], caller['percentage']), ('unverified', 100))
+        self.assertEqual(caller['references'], [dict(symbol='5:7', offset=1, consumer_symbol='4:3')])
+        self.assertEqual(list(variables), ['5:7'])
+        self.assertEqual(variables['5:7']['possible_units'], {'5:3': 'First.cpp', '5:5': 'Last.cpp'})
+
+    def test_unproven_companion_is_not_skipped(self):
+        for options, error in ((dict(alias=True), 'overlapping'), (dict(addend=1), 'addend'),
+                               (dict(size=1), 'unsupported linked storage'),
+                               (dict(name='.data', flags=3), 'expected aligned'),
+                               (dict(flags=6), 'expected aligned')):
+            with self.subTest(**options):
+                image, obj, task, row = pair(companion=options)
+                with self.assertRaisesRegex(ReconError, error):
+                    auto_data.inspect_unit(image, obj, task['unit'], [(task, row)])
+
+    def test_mixed_references_require_unique_fields_and_all_pending_ranges(self):
+        image, obj, task, row = pair(companion={})
+        for key, error in (('relocation_fields', 'unexpected relocation'), ('data_ranges', 'cannot attribute')):
+            with self.subTest(key=key):
+                replay = run_unit(image, obj, 1)
+                result = next(r['function'] for r in replay[1]['checks'] if 'function' in r)
+                result[key].append(result[key][-1])
+                with patch.object(auto_data, 'run_unit', return_value=replay), self.assertRaisesRegex(ReconError, error):
+                    auto_data.inspect_unit(image, obj, task['unit'], [(task, row)])
+
     def test_unsupported_reference(self):
         for options, error in ((dict(alias=True), 'overlapping'), (dict(addend=1), 'addend'),
                                (dict(size=1), 'unsupported linked storage')):

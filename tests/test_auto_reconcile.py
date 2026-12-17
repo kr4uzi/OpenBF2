@@ -1,11 +1,18 @@
 """Exercise shared owner proposals with synthetic queue and production bytes."""
 from hashlib import sha256
+from pathlib import Path
+import tempfile
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
-from recon import auto_reconcile as rec
+from match_fixtures import Writer
+from recon import (auto_owners, auto_partial, auto_plan, auto_reconcile as rec, auto_refill,
+                   auto_schedule, auto_slots, build)
 from recon.config import ReconError
+from recon.util import atomic_bytes, atomic_json, digest
 from test_auto_headers import header
+import test_auto_startup as events
 
 
 PATH = 'src/Game/Example.cpp'
@@ -23,6 +30,127 @@ def pin(data):
 
 def proposal(files, live):
     return rec.prepare(PATH, files, live, dedicated=True)[2]
+
+
+class EventReplay(unittest.TestCase):
+    def prepare(self, *, constructor=True, getter_binding=1):
+        root = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
+        image, report, _ = events.fixture()
+        self.enterContext(patch.object(rec.serial, 'PROGRAM_SHA', pin(image.data)))
+        atomic_bytes(root/'original', image.data)
+        key = build.record_key(image.file_record(1))
+        self.view = SimpleNamespace(root=root, original=lambda _: root/'original', pool_unit=key)
+        folder = auto_plan.folder(self.view)
+        self.obj = root/'cache/comparison'/auto_plan.PROGRAM/'objects'/key.replace(':', '-')/'sample'
+        obj = Writer(1)
+        section = obj.section('.text', b'\xc3'*3, flags=6)
+        obj.symbol('TestEvent.cpp', kind=4, binding=0, section=0xfff1)
+        obj.symbol(events.GETTER, 0, 1, binding=getter_binding, section=section)
+        for i in (1, 2):
+            obj.symbol(f'_ZN4dice3hfe9TestEventC{i}Ei', i, 1, section=section)
+        data = obj.build()
+        atomic_bytes(self.obj/'unit.o', data)
+        methods = {'5:41': 'known', '5:42': 'ready', '5:43': 'read', '5:44': 'write'}
+        prototypes = {sid: f'dice::hfe::TestEvent::{name}() const' for sid, name in methods.items()}
+        declarations = ''.join(f'    bool {name}() const;\n' for name in methods.values())
+        definitions = ''.join(f'bool TestEvent::{name}() const {{ return true; }}\n' for name in methods.values())
+        text, slots, rejected = auto_slots.map_slots(
+            events.TEXT.decode().replace('int TestEvent::getType', definitions+'int TestEvent::getType'), prototypes)
+        self.assertFalse(rejected)
+        decl = events.DECL.replace(b'};', declarations.encode()+b'};')
+        if not constructor:
+            decl = decl.replace(b'TestEvent(int x);', b'TestEvent(int value);')
+        self.files = {events.SRC: text.encode(), events.HEADER: decl}
+        for name, contents in self.files.items():
+            atomic_bytes(folder/'current'/name, contents)
+        deps = build.dependency_hashes(folder/'current', ['/checkout/'+p for p in self.files])
+        row = dict(state='different', dependencies=deps, object_sha256=pin(data), source_sha256=pin(text.encode()))
+        atomic_json(self.obj/'receipt.json', dict(source=row['source_sha256'], dependencies=deps, sha256=pin(data)))
+        spec = dict(kit='fixture', compiler='fixture', options=['-DDEDICATED=1'], includes=['src'])
+        profile = dict(program=auto_plan.PROGRAM, program_sha256=pin(image.data), judge_sha256=build.judge_hash(),
+                       spec=spec, kit='fixture', language='c++', identity={})
+        unit = dict(source=events.SRC, kind='source', name='TestEvent.cpp', option_set='test', bodies=slots)
+        desc = dict(version=1, defaults={}, option_sets=dict(test=spec), units={key: unit})
+        items = {s: dict(unit=key, symbol=s, prototype=p, size=1) for s, p in prototypes.items()}
+        plan = dict(units={key: events.SRC}, profile=profile, description=desc, pilot=[], remainder=list(items.values()))
+        rows = {sid: dict(row) for sid in slots}
+        rows['5:41']['state'] = 'exact'
+        base = dict(plan=digest(plan), results=rows)
+        parked = {sid: dict(status='parked', runs=[]) for sid in ('5:43', '5:44')}
+        state = dict(baseline=digest(base), snapshot=digest(base), files=auto_owners.hashes(self.files), finished=parked)
+        for name, record in [('plan.json', plan), ('baseline.json', base), ('run.json', state),
+                             ('checks/'+digest(base)+'.json', base), ('current/'+auto_owners.MAPPING, desc)]:
+            atomic_json(folder/name, record)
+        self.owner = auto_owners.Owner(self.view, state, plan, key, items, rows)
+        installed = events.startup.propose(image, events.SRC, self.files, self.files, report)
+        partial = {s: 'different' for s in slots if s != '5:41'}
+        installed[events.SRC] = auto_partial.mark(installed[events.SRC].decode(), key, slots, partial).encode()
+        self.live = installed
+        self.desc = dict(desc, units={key: dict(unit, partial=partial)})
+
+    def test_replay_installed_getter_and_constructor_for_scheduling_and_owner(self):
+        self.prepare()
+        owner = self.owner
+        profile = owner.plan['profile']
+        policy = auto_schedule.Policy(SimpleNamespace(root=self.view.root, original=self.view.original), profile)
+        policy.scope, policy.partial, policy.mapped = owner.plan['units'], self.desc['units'], {}
+        policy.sources = self.live
+        policy.direct = {'5:42': frozenset()}
+        policy.graph = {'5:42': dict(ghidra=False, truncated=False, callers=0, callees=0, indirect=0, unresolved=0)}
+        queue = auto_schedule.Queue(self.view, owner.plan, owner.state, policy)
+        self.assertFalse(queue.ready)
+        self.assertEqual(auto_refill.replenish(policy, [queue]), {'5:42': owner.key}, queue.deferred)
+        self.assertEqual([(r['symbol'], r['unresolved']) for r in queue.ready], [('5:42', 0)])
+        self.assertFalse(queue.retries)
+        changes, _, reused = owner.proposal(self.live, self.desc, profile, policy.scope)
+        self.assertEqual(reused, [events.HEADER])
+        self.assertEqual(set(changes), {events.SRC})
+        self.assertIn(b'const int GETest = 15;', changes[events.SRC])
+        self.assertNotIn(b'namespace {', changes[events.SRC])
+        self.assertNotIn(b'TestEvent::getType', changes[events.SRC])
+        self.assertNotIn(b'TestEvent::TestEvent', changes[events.SRC])
+        self.assertIn(b'/* recon:slot_5_42 */ { return true; }', changes[events.SRC])
+        owner.verify()
+
+    def test_getter_only_keeps_the_separate_constructor_and_rechecks_the_receipt(self):
+        self.prepare(constructor=False)
+
+        def replay():
+            return rec.prepare(events.SRC, self.files, self.live, config=self.view, dedicated=True)
+
+        files, _, overlay = replay()
+        self.assertEqual(overlay, dict(changes={}, reused=[events.HEADER], conflicts={}))
+        self.assertIn(b'TestEvent::TestEvent', files[events.SRC])
+        self.assertNotIn(b'TestEvent::getType', files[events.SRC])
+        for path in (self.obj/'unit.o', self.obj/'receipt.json', self.view.root/'original',
+                     auto_plan.folder(self.view)/'current'/events.SRC):
+            with self.subTest(path=path):
+                data = path.read_bytes()
+                path.write_bytes(data+b'x')
+                files, _, overlay = replay()
+                self.assertIn(events.HEADER, overlay['conflicts'])
+                self.assertEqual(files, self.files)
+                path.write_bytes(data)
+
+    def test_matching_header_alone_cannot_replace_the_getter_binding_evidence(self):
+        self.prepare(getter_binding=2)
+        files, _, overlay = rec.prepare(events.SRC, self.files, self.live, config=self.view, dedicated=True)
+        self.assertIn(events.HEADER, overlay['conflicts'])
+        self.assertEqual(files, self.files)
+
+    def test_changed_header_or_missing_object_keeps_the_conflict(self):
+        self.prepare()
+
+        def blocked(live):
+            _, _, overlay = rec.prepare(events.SRC, self.files, live, config=self.view, dedicated=True)
+            self.assertIn(events.HEADER, overlay['conflicts'])
+
+        original = self.live[events.HEADER]
+        for change in (original.replace(b'value(x)', b'value(0)'), original.replace(b'GETest', b'GEOther'),
+                       original.replace(b'virtual int', b'virtual bool'), original+b'\n'):
+            blocked(self.live | {events.HEADER: change})
+        (self.obj/'unit.o').unlink()
+        blocked(self.live)
 
 
 class SharedDeclarations(unittest.TestCase):
@@ -81,6 +209,58 @@ class SharedDeclarations(unittest.TestCase):
             for new, old in [(broad+b' ', narrow), (broad, narrow+b' ')]:
                 self.assertIn(path, proposal({PATH: b'', path: new}, {path: old})['conflicts'])
 
+    def test_input_projection_drops_only_the_device_base_from_the_owner_dependencies(self):
+        inputs, base = 'src/IO/Input/Input.h', 'src/Core/IBase.h'
+        sibling = 'src/Game/Example.h'
+        broad = header('#include "../../Core/IBase.h"\nstruct Device : IBase {};\nenum InputMap {};', 'INPUT_H')
+        narrow = header('enum InputMap {};', 'INPUT_H')
+        live = {inputs: narrow, base: header('struct IBase {};', 'IBASE_H')}
+        queue = {PATH: b'#include "Example.h"\n', inputs: broad, base: live[base],
+                 sibling: header('#include "../IO/Input/Input.h"\nstruct Example { InputMap key; };')}
+        before = queue.copy(), live.copy()
+        with patch.dict(rec._NARROW, {inputs: (pin(broad), pin(narrow))}):
+            files, extra, overlay = rec.prepare(PATH, queue, live, dedicated=True)
+            self.assertEqual(files, {PATH: queue[PATH], sibling: queue[sibling], inputs: narrow})
+            self.assertFalse(extra)
+            self.assertEqual(overlay, dict(changes={sibling: queue[sibling]}, reused=[inputs], conflicts={}))
+            self.assertEqual(proposal(queue, live | overlay['changes']),
+                             dict(changes={}, reused=sorted([sibling, inputs]), conflicts={}))
+            self.assertEqual((queue, live), before)
+
+            # Another include path still needs the base, even through a sibling.
+            for consumer in (PATH, sibling):
+                shared = queue | {consumer: b'#include "../Core/IBase.h"\n'+queue[consumer]}
+                self.assertIn(base, proposal(shared, live)['reused'])
+            ambiguous = queue | {PATH: queue[PATH]+b'#include "Core/IBase.h"\n',
+                                 'src/Game/Core/IBase.h': header('struct Local {};', 'LOCAL_H')}
+            self.assertIn(base, proposal(ambiguous, live)['reused'])
+            unrelated = 'src/Other.h'
+            self.assertIn(unrelated, proposal(queue | {unrelated: header('int other;')}, live)['changes'])
+            for changed, installed in [(broad+b' ', narrow), (broad, narrow+b' ')]:
+                result = proposal(queue | {inputs: changed}, live | {inputs: installed})
+                self.assertIn(inputs, result['conflicts'])
+                self.assertIn(base, result['reused'])
+            self.assertIn(base, proposal(queue, live | {base: header('struct Other {};')})['conflicts'])
+
+    def test_out_of_line_event_destructor_reuses_only_the_checked_pair(self):
+        path = 'src/Game/Common/GameEvent.h'
+        self.assertIn(path, rec._NARROW)
+        body = header('class GameEvent { public: virtual ~GameEvent() {} virtual void executeClient(); };')
+        declaration = body.replace(b'() {}', b'();')
+        live = {path: declaration}
+        with patch.dict(rec._OUT_OF_LINE, {path: (pin(body), pin(declaration))}):
+            dep = dict(path='/checkout/'+path, sha256=pin(body))
+            self.assertTrue(rec.shared_header({'header': dep}, {path: pin(declaration)}))
+            self.assertFalse(rec.shared_header({'header': dep}, {path: pin(body)}))
+            self.assertFalse(rec.shared_header({'header': dict(dep, sha256='')}, {path: pin(declaration)}))
+        with patch.dict(rec._NARROW, {path: (pin(body), pin(declaration))}):
+            result = proposal({PATH: b'', path: body}, live)
+            self.assertEqual(result, dict(changes={}, conflicts={}, reused=[path]))
+            for different in (body.replace(b'void', b'bool'), body.replace(b'Event {', b'Event : public IBase {'),
+                              body.replace(b'{}', b'{ release(); }')):
+                self.assertIn(path, proposal({PATH: b'', path: different}, live)['conflicts'])
+            self.assertIn(path, proposal({PATH: b'', path: body}, {path: declaration.replace(b'void', b'bool')})['conflicts'])
+
     def test_release_assertion_preserved_exactly_once(self):
         path = rec.serial.DEBUG
         macro = rec.stream_tree.ASSERT_MACRO
@@ -93,6 +273,12 @@ class SharedDeclarations(unittest.TestCase):
             self.assertIn(b'DebugTypeError = 6', updated)
             self.assertIn(b'operator<<', updated)
             self.assertEqual(proposal(files, {path: updated})['reused'], [path])
+            use = files | {PATH: b'Debug(DEBUGTYPE_7);'}
+            ranged = proposal(use, {path: updated})['changes'][path]
+            self.assertIn(b'DEBUGTYPE_7 = 7', ranged)
+            self.assertEqual(ranged.count(macro.encode()), 1)
+            self.assertEqual(proposal(files, {path: ranged})['reused'], [path])
+            self.assertIn(path, proposal(use, {path: ranged.replace(b'= 7', b'= 8')})['conflicts'])
             for bad in (base.replace(b'BF_ASSERT', b'OTHER'), updated.replace(b'= 6', b'= 5')):
                 self.assertIn(path, proposal(files, {path: bad})['conflicts'])
 
@@ -110,4 +296,9 @@ class SharedDeclarations(unittest.TestCase):
             self.assertIn(b'bool hasError()', changes[path])
             self.assertIn(b'void clearError()', changes[path])
             self.assertEqual(proposal(files, changes)['changes'], {})
+            use = files | {PATH: b'stream->setError(4);'}
+            ranged = changes | proposal(use, changes)['changes']
+            self.assertIn(b'void setError(int code)', ranged[path])
+            self.assertEqual(proposal(files, ranged)['changes'], {})
+            self.assertEqual(proposal(use, ranged)['changes'], {})
             self.assertIn(path, proposal(files | {PATH: b'// x.hasError()'}, {path: base})['reused'])

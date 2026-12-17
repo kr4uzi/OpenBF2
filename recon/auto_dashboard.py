@@ -3,7 +3,7 @@ from hashlib import sha256
 import json
 from types import SimpleNamespace
 
-from . import auto_commit, build, comparison, headers, progress
+from . import auto_commit, build, comparison, headers, progress, progress_match
 from .auto_plan import PROGRAM
 from .config import ReconError
 from .util import atomic_bytes, atomic_json, digest, file_hash
@@ -131,6 +131,7 @@ def _blocked(result, error):
     return result
 
 
+@progress_match.publication()
 def run(config, execute):
     """Keep the original input digest across interrupted or failed publications."""
     path = config.root/INTENT
@@ -150,6 +151,8 @@ def run(config, execute):
     try:
         measured = _inputs(config.root)
         if inputs != measured:
+            if observe := getattr(config, 'automatic_phase', None):
+                observe('measuring installed sources for the dashboard')
             report = _refresh(config, path, inputs, before, measured, batch)
         if report:
             result['dashboard'] = report
@@ -158,6 +161,8 @@ def run(config, execute):
         return _blocked(result, error)
     if batch is not None:
         try:
+            if report and (observe := getattr(config, 'automatic_phase', None)):
+                observe('publishing verified source and progress')
             if published := batch.finish():
                 result['publication'] = published
         except ERRORS as error:

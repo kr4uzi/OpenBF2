@@ -32,6 +32,48 @@ class Promotion(BootstrapFixture):
         with journal.run_lock(self.root):
             return promote.run(self.config, publish=apply, study=dict(status='validated', winner='1'), **kwargs)
 
+    def test_early_admission_needs_a_checked_header_and_registered_source(self):
+        with patch.object(promote.auto_coverage, 'providers', side_effect=AssertionError):
+            self.assertEqual(self.check(shared_only=True)['status'], 'current')
+            with patch.object(promote.auto_reconcile, 'shared_header', return_value=True):
+                with patch.object(promote, '_registered', return_value={}):
+                    self.assertEqual(self.check(shared_only=True)['status'], 'current')
+                self.assertEqual(self.compiles, self.start)
+                self.assertEqual(self.check(shared_only=True)['status'], 'published')
+                self.assertEqual(self.check(shared_only=True)['status'], 'current')
+
+    def test_joint_conflict_replays_first_file_alone_and_never_masks_integrity_errors(self):
+        live, desc = {'a': b'1', 'b': b'2'}, dict(units={'a': {}, 'b': {}})
+        first = ({'a': b'1'}, dict(units={'a': {}}))
+        details = {'a': {}, 'b': {}}
+        accepted = {'a': 1, 'b': 2}
+        args = self.config, None, {}, live, desc, accepted, self.profile, details
+        with patch.object(promote, 'replay', side_effect=[
+                ReconError('owner: conflicting joint object evidence'), (['receipt'], {'functions': 1})]) as check:
+            result = promote._replay_batch(*args, first)
+            self.assertEqual(check.call_args.args[3:6], (*first, {'a': 1}))
+            self.assertEqual(result, (*first, {'a': 1}, ['receipt'], {'functions': 1}))
+            self.assertEqual(details['b']['status'], 'deferred')
+        for message, fallback in [('owner: conflicting joint object evidence', None),
+                                  ('owner: production object changed under new headers', first)]:
+            with patch.object(promote, 'replay', side_effect=ReconError(message)) as check:
+                with self.assertRaisesRegex(ReconError, message):
+                    promote._replay_batch(*args, fallback)
+                check.assert_called_once()
+
+        unstable = ReconError('owner: different partial objects from identical inputs')
+        details['a']['unstable_objects'] = ['one', 'two']
+        with patch.object(promote, 'replay', side_effect=unstable) as check:
+            with self.assertRaisesRegex(ReconError, 'different partial objects'):
+                promote._replay_batch(*args, first)
+            check.assert_called_once()
+
+    def test_dead_comparison_process_blocks_the_build(self):
+        from concurrent.futures.process import BrokenProcessPool
+        with patch('concurrent.futures.ProcessPoolExecutor', side_effect=BrokenProcessPool()):
+            with self.assertRaisesRegex(ReconError, 'production comparison process failed'):
+                promote._measure_pair(SimpleNamespace(compile_workers=2), None, [], {}, {})
+
     def test_preview_replay_publication_and_idempotence(self):
         report = self.check(False)
         self.assertEqual(report['status'], 'verified', report)
@@ -176,6 +218,103 @@ class Promotion(BootstrapFixture):
                 self.assertNotIn('local_rejections', self.check())
             self.assertTrue(self.check()['local_rejections'])
             self.assertNotIn('local_rejections', self.check())
+
+    def dependency_builds(self, *reports):
+        """Give each clean source build its own scan and compiler report."""
+        compile_step = build.compile_step.side_effect
+        order = iter(reports)
+        report = None
+
+        def step(config, kit, command, work):
+            nonlocal report
+            result = compile_step(config, kit, command, work)
+            if command[0] != 'sh':
+                if '-E' in command:
+                    report = next(order)
+                if callable(report):
+                    return report(command, work, result)
+                (work/'unit.d').write_text('obj: /checkout/src/MemStream.cpp'+report)
+            return result
+
+        return patch.object(build, 'compile_step', side_effect=step)
+
+    def test_repeatable_dependency_mismatch_defers_only_this_candidate(self):
+        def promote_file():
+            return auto_advance.production(self.config, dict(status='validated', winner='1'), True)
+
+        with self.dependency_builds('', ''):
+            result = promote_file()
+            self.assertTrue(auto_advance._allow_workers(result), result)
+            self.assertEqual(result['accepted'], [])
+            self.assertEqual(result['owners'][self.key]['dependency_mismatch']['missing'], ['src/X.h'])
+            self.assertEqual(promote_file()['status'], 'current')
+        self.assertEqual(self.compiles-self.start, 2)
+        self.assertFalse((self.root/'src').exists())
+        self.assertEqual(auto.read(self.root/self.mapping), self.desc)
+        self.assertIsNone(promote.pending(self.root))
+        record, = (self.root/'state/owners/blocked').glob('*.json')
+        self.assertEqual(auto.read(record)['dependency_mismatch']['unexpected'], [])
+        # A newly available same-name header can change include resolution.
+        (self.root/'src/new').mkdir(parents=True)
+        (self.root/'src/new/X.h').write_text('extern int x;\n')
+        git(self.root, 'add', 'src/new/X.h')
+        git(self.root, 'commit', '-qm', 'add another header with the same name')
+        retried = promote_file()
+        self.assertEqual(retried['status'], 'published', retried)
+
+    def test_unexpected_transitive_header_is_a_retry_input(self):
+        (self.root/'src').mkdir()
+        extra = self.root/'src/Extra.h'
+        extra.write_text('extern int y;\n')
+        git(self.root, 'add', 'src/Extra.h')
+        git(self.root, 'commit', '-qm', 'add transitive header')
+        report = ' /checkout/src/X.h /checkout/src/Extra.h'
+        with self.dependency_builds(report, report):
+            result = self.check()
+            mismatch = result['owners'][self.key]['dependency_mismatch']
+            self.assertEqual(mismatch['unexpected'], ['src/Extra.h'])
+            (self.root/'src/Other.h').write_text('extern int z;\n')
+            git(self.root, 'add', 'src/Other.h')
+            git(self.root, 'commit', '-qm', 'add unrelated header')
+            self.assertEqual(self.check()['status'], 'current')
+        extra.write_text('extern int x;\n')
+        git(self.root, 'commit', '-qam', 'change transitive header')
+        self.assertEqual(self.check()['status'], 'published')
+
+    def test_dependency_drift_or_failed_confirmation_keeps_workers_stopped(self):
+        def failed(command, work, result):
+            if '-c' in command:
+                return SimpleNamespace(returncode=1, stdout='src/MemStream.cpp:1: error: changed')
+            return result
+
+        def changed_object(command, work, result):
+            (work/'unit.d').write_text('obj: /checkout/src/MemStream.cpp')
+            if '-c' in command:
+                (work/'unit.o').write_bytes(fixture(different=True)[2].data)
+            return result
+
+        def drift(command, work, result):
+            if '-c' in command:
+                (work/'unit.d').write_text('obj: /checkout/src/MemStream.cpp')
+            return result
+
+        for reports in [('', ' /checkout/src/X.h'), ('', changed_object), ('', failed), (drift,)]:
+            with self.subTest(reports=reports), self.dependency_builds(*reports):
+                result = self.check()
+                self.assertEqual(result['status'], 'blocked')
+                self.assertFalse(auto_advance._allow_workers(result))
+                self.assertFalse(list((self.root/'state/owners/blocked').glob('*.json')))
+
+    def test_dependency_rejection_requires_unchanged_inputs_and_an_automatic_trial(self):
+        for options in [dict(apply=False), dict(unit=self.key)]:
+            with self.dependency_builds('', ''):
+                self.assertNotIn('local_rejections', self.check(**options))
+        with self.dependency_builds('', ''), patch.object(promote, '_live',
+                side_effect=[promote._live(self.root), {}]):
+            result = self.check()
+            self.assertIn('changed production inputs', result['reason'])
+            self.assertFalse(auto_advance._allow_workers(result))
+        self.assertFalse(list((self.root/'state/owners/blocked').glob('*.json')))
 
     def test_trial_with_an_earlier_staged_owner_does_not_poison_the_cache(self):
         owner, = owners.candidates(self.config)

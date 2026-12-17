@@ -91,6 +91,28 @@ class DashboardTests(unittest.TestCase):
         self.assertEqual(current, first)
         self.assertEqual(retained, ['compiler'])
 
+    def test_worker_accounting_shows_last_checked_dashboard_even_without_new_requests(self):
+        from recon import auto_efficiency, auto_plan
+        with patch.object(auto_plan, 'PROGRAM', PRIMARY):
+            self.assertIsNone(auto_efficiency.report(self.config)['production'])
+            self.match.update(input='manifest', partial_units=1)
+            self.match['units'].update(different=1, no_source=0)
+            self.match['functions'].update(exact=1, todo=0)
+            self.match['bytes'], self.match['heatmap'], self.match['regions'] = progress_match._coverage(
+                [dict(address='0x1000', size=4, state='exact')], set(), 256, [(0x1000, 0x1004)])
+            progress.run(self.config, self.args)
+            result = auto_efficiency.report(self.config)
+            self.assertEqual(result['exact_functions'], 0)
+            production = result['production']
+            self.assertEqual(production['program'], PRIMARY)
+            self.assertEqual((production['exact_functions'], production['exact_bytes']), (1, 4))
+            self.assertEqual((production['complete_units'], production['partial_units']), (0, 1))
+            path = self.root/progress.DATA
+            broken = json.loads(path.read_bytes())
+            broken['checksum'] = '0'*64
+            path.write_text(json.dumps(broken))
+            self.assertIsNone(auto_efficiency.report(self.config)['production'])
+
     def test_fresh_partial_breakdown_preserves_old_history_and_completion_counts(self):
         first = deepcopy(self.refresh())
         self.assertNotIn('partial_units', first['match'])

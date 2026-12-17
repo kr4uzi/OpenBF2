@@ -277,12 +277,33 @@ def check_history(config, image, owner, profile, judge, results, complete):
     return _lost(owner.rows, results, moves), moves
 
 
+class DependencyMismatch(ReconError):
+    """Two independent builds agree with each other but not the proposed inputs."""
+
+    def __init__(self, expected, actual, object_sha256):
+        super().__init__('owner: different project dependency set')
+        self.expected = expected
+        self.actual = actual
+        self.object_sha256 = object_sha256
+
+
 def trial(config, image, owner, files, desc, profile, expected):
     from . import auto_coverage
     with calibration.workspace(config) as tmp:
         rows = compile_tree(config, Path(tmp), files, desc, profile, {owner.key, RUNTIME})
         row = rows[owner.key]
-        require(project(row['dependencies']) == expected, 'different project dependency set')
+        actual = project(row['dependencies'])
+        if actual != expected:
+            # Never classify a changing manifest or a failed confirmation as
+            # an ordinary candidate error, even if the compiler emits a diagnostic.
+            with calibration.workspace(config) as fresh:
+                try:
+                    repeat = compile_tree(config, Path(fresh), files, desc, profile, {owner.key, RUNTIME})[owner.key]
+                except comparison.CompileError as error:
+                    raise ReconError(str(error)) from error
+                require(row['dependencies'] == repeat['dependencies'] and row['sha256'] == repeat['sha256'],
+                        'unstable dependency comparison')
+            raise DependencyMismatch(expected, actual, row['sha256'])
         judge, report, results, complete = compare(image, rows, owner.key, owner.items)
         lost, moves = check_history(config, image, owner, profile, judge, results, complete)
         detail = dict(state=report['state'], counts=report['counts'], object_sha256=row['sha256'],
@@ -349,8 +370,21 @@ def _rank(detail):
 
 
 def _alternatives(owner, image, live, changes, expected, report, parent, limit):
+    from . import auto_type_events
     files = live | changes
-    options = iter(_proposals(owner, files, report, image))
+
+    def applicable():
+        # Moving a definition inline needs both the source and its header.
+        # Skip the entire proposal before seeding other trials if that
+        # header is only borrowed. Unknown paths still fail the guard below.
+        reused = {p for p in expected - changes.keys() if p in live and p.endswith('.h')}
+        for option in _proposals(owner, files, report, image):
+            outside = option['changes'].keys() - changes.keys()
+            if outside and outside <= reused:
+                continue
+            yield option
+
+    options = applicable()
     first = next(options, None)
     if first:
         options = chain((first,), options)
@@ -363,6 +397,17 @@ def _alternatives(owner, image, live, changes, expected, report, parent, limit):
         combined = dict(seed, kind='initialization', changes=edits | extra,
                         reason='Recheck file-local initialization and original symbol linkage.')
         options = chain((combined,), options)
+    # Keep the independent startup trial if the source spelling fails. The
+    # alternative is usable only if the reader itself newly matches.
+    if owner.path.startswith('src/Game/GameEvents/'):
+        staged = edits | (extra or {})
+        text = staged.get(owner.path, files[owner.path]).decode()
+        reader = auto_type_events.repair_reader(image, owner.path, text, report)
+        if reader:
+            sid, source = reader
+            trial = dict(seed, kind='scalar-reader', reader=sid, changes=staged | {owner.path: source.encode()},
+                         reason='Check separate scalar temporaries at the linked stream reads.')
+            options = chain((trial,), options)
     for proposal in islice(options, limit+1):
         edits = proposal['changes'].copy()
         additional = set(proposal.get('reused', [])) - expected
@@ -376,6 +421,8 @@ def _alternatives(owner, image, live, changes, expected, report, parent, limit):
             else:
                 comparison.style(data.decode(), header=True)
         note = dict(kind=proposal['kind'], reason=proposal['reason'])
+        if proposal['kind'] == 'scalar-reader':
+            note['reader'] = proposal['reader']
         if parent:
             note['parent'] = parent
         yield changes | edits, expected | additional, note
@@ -431,6 +478,8 @@ def attempt(config, image, owner, live, desc, profile, scope, limit, result, *, 
             trials.append(dict(note, state='failed', error=str(error)))
             continue
         trials.append(dict(note, **detail))
+        if note['kind'] == 'scalar-reader' and note['reader'] not in detail['new_matches']:
+            continue
         if passed:
             result['reused'] = sorted(set(reused) | (dependencies - expected))
             return edits, mapping

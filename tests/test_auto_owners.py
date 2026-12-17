@@ -130,6 +130,43 @@ class OwnerChain(BootstrapFixture):
             owners.attempt(*self.args, 2, {})
         self.assertEqual(self.compiles-self.start, 2)
 
+    def test_reused_header_keeps_the_original_partial_trial_and_both_definitions(self):
+        header = (self.folder/'current'/self.header).read_bytes()
+        self.args[3][self.header] = header
+        result = {}
+        changes, desc = owners.attempt(*self.args, 2, result, allow_partial=True)
+        self.assertEqual(self.compiles-self.start, 1)
+        self.assertEqual(result['selected_trial'], 0)
+        self.assertEqual(result['reused'], [self.header])
+        self.assertEqual(result['trials'][0]['counts']['extra'], 2)
+        self.assertIn('partial', desc['units'][self.owner.key])
+        self.assertEqual(set(changes), {self.source})
+        self.assertEqual(changes[self.source].count(b'void A::'), 2)
+        self.assertEqual(self.args[3][self.header], header)
+
+    def test_proposals_needing_a_reused_header_neither_seed_nor_crowd_out_a_source_trial(self):
+        self.args[3][self.header] = (self.folder/'current'/self.header).read_bytes()
+        proposals = owners._proposals
+
+        def choices(owner, files, report, image):
+            inline, = proposals(owner, files, report, image)
+            yield dict(inline, kind='combined')
+            yield inline
+            yield dict(kind='startup', reason='source only',
+                       changes={self.source: b'#include <iostream>\n'+files[self.source]})
+
+        result = {}
+        with patch.object(owners, '_proposals', choices), \
+                patch.object(owners.auto_startup, 'propose', return_value=None) as startup, \
+                self.assertRaisesRegex(ReconError, 'no complete'):
+            owners.attempt(*self.args, 1, result)
+        self.assertEqual(self.compiles-self.start, 2)
+        self.assertEqual([t['kind'] for t in result['trials']], ['source', 'startup'])
+        seed = startup.call_args.args[2]
+        self.assertTrue(seed[self.source].startswith(b'#include <iostream>'))
+        self.assertEqual(seed[self.source].count(b'void A::'), 2)
+        self.assertEqual(seed[self.header], self.args[3][self.header])
+
     def test_failed_build_counts_and_untried_sibling_remains_available(self):
         proposals = owners._proposals
         trial = owners.trial

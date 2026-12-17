@@ -47,6 +47,19 @@ class Ledger(unittest.TestCase):
             self.assertEqual(self.policy.graph, {})
         self.assertFalse(self.path.exists())
 
+    def test_sampling_obeys_the_live_and_preview_pilot(self):
+        self.config.data = dict(run=dict(random_seed=0))
+        with patch.object(auto_graph, 'signals', return_value={}):
+            ledger.index(self.policy, [self.measured])
+            self.assertIsNone(self.policy.random_seed)
+            with patch.object(ledger, '_pilot_remaining', return_value=0):
+                ledger.index(self.policy, [self.measured])
+                self.assertEqual(self.policy.random_seed, 0)
+            for pilot in (True, False):
+                self.config.publication_pilot = pilot
+                ledger.index(self.policy, [self.measured])
+                self.assertEqual(self.policy.random_seed, None if pilot else 0)
+
     def test_snapshot_keeps_queue_states_and_ranks_separate_from_measurements(self):
         items = self.measured['pilot']+self.measured['remainder']
         ready = [dict(i, calls=0, headers=1, unresolved=0, graph=self.signals.get(i['symbol']),

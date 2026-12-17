@@ -5,10 +5,11 @@ import unittest
 from unittest.mock import patch
 
 from match import ELF
+from match_fixtures import Writer, u32
 import test_auto_data
 import test_auto_issues
 from recon import (auto, auto_globals, auto_issue_tasks as tasks, auto_plan, auto_repair, auto_returns,
-                   auto_type_shared, build, comparison)
+                   auto_type_shared, build, comparison, stream_tree)
 from recon.config import ReconError
 from recon.util import atomic_bytes, atomic_json, digest
 
@@ -110,6 +111,86 @@ class Escalation(unittest.TestCase):
             measure.assert_called_once()
         self.assertEqual(before, q.state)
         self.assertEqual(comparison.source_inputs(q.root/'current'), before['files'])
+
+
+class ExternalId(unittest.TestCase):
+    setUp = test_auto_issues.Issues.setUp
+    queue = test_auto_issues.Issues.queue
+    board = test_auto_issues.Issues.board
+    header = 'src/Core/Ids.h'
+    original = b'const unsigned int IID_IGameServer  = 120001;\n'
+    body = ('bool TestEvent::executeServer(int /*id*/)\n/* recon:id */ {\n'
+            '    return game->queryInterface(IID_IGameServer) != 0;\n} /* end:id */')
+
+    def test_isolated_request_requires_current_header_and_scope(self):
+        for q in self.queues:
+            item, = q.plan['remainder']
+            item['prototype'] = 'dice::hfe::TestEvent::executeServer(int)'
+            report = q.state['finished'][item['symbol']]
+            report['header_request'] = 'Declare IID_IGameServer as externally stored.'
+        board = self.board()
+        self.assertEqual(len(board.issues), 3)
+        self.assertEqual(len(list(tasks.tasks(board))), 3)
+        self.policy.scope.pop('3:2')
+        self.c.state['finished']['3:13']['worker_inputs']['headers'] = '0'*64
+        board.refresh()
+        (task, q, _, _), = tasks.tasks(board)
+        self.assertEqual((task['kind'], q), ('external-interface-id', self.a))
+        del self.a.rows['3:11']['dependencies']['/checkout/'+self.header]
+        self.assertFalse(list(tasks.tasks(board)))
+
+    def test_header_change_binds_marked_call_linked_operands_and_value(self):
+        def attempt(*, operand=0x2000, value=120001, flags=2, body=self.body, ids=self.original):
+            p = Writer(2)
+            code = (bytes.fromhex('5589e583ec088b15')+u32(0x3000)+b'\xa1'+u32(operand)
+                    +bytes.fromhex('8b0a89442404891424ff510c85c00f95c089ec5d0fb6c0c3'))
+            text = p.section('.text', code, address=0x1000, flags=6)
+            ro = p.section('.rodata', u32(value), address=0x2000, flags=flags)
+            bss = p.section('.bss', kind=8, flags=3, address=0x3000, size=4)
+            p.symbol('execute', 0x1000, len(code), section=text)
+            p.symbol('_ZN4dice3hfe4gameE', 0x3000, 4, section=bss, kind=1)
+            p.symbol('_ZN4dice3hfe15IID_IGameServerE', 0x2000, 4, section=ro, kind=1)
+            image = ELF(p.build())
+            return auto_type_shared._interface_id(body, 'id', 'TestEvent', ids.decode(),
+                                                  image, image.function('execute'))
+
+        with patch.dict(stream_tree.PINS, {stream_tree.IDS: sha256(self.original).hexdigest()}):
+            proposal = attempt()
+            self.assertNotIn('body', proposal)
+            self.assertEqual(proposal['changes'], {self.header: 'extern const unsigned int IID_IGameServer;\n'})
+            for options in (dict(operand=0x3000), dict(value=120000), dict(flags=3), dict(ids=b''),
+                            dict(body=self.body.replace('Server)', 'Client)')), dict(body=self.body*2)):
+                with self.subTest(**options):
+                    self.assertIsNone(attempt(**options))
+
+    def test_header_only_lead_cannot_change_source_or_replay_under_another_kind(self):
+        q = self.a
+        item, = q.plan['remainder']
+        sid, kind = item['symbol'], 'external-interface-id'
+        row = q.rows[sid]
+        pin = '/checkout/'+self.header
+        edits = {pin: dict(path=pin, sha256='f'*64)}
+        measured = dict(state='unverified', percentage=100, source_sha256=row['source_sha256'],
+                        diagnostics='uninitialised data: requires unit verification')
+        result = dict(measured, dependencies=row['dependencies'] | edits)
+        info = dict(changes=edits, row=measured, comparison=digest([item, result]))
+        trial = dict(status='rejected', symbol=sid, kind=kind, headers=[self.header], owners=[item['unit']],
+                     storage=info)
+        key = tasks._key(kind, q.plan, item, row)
+        q.state['type_trials'] = {key: trial}
+
+        def pending():
+            return tasks.pending(q.plan, q.state, {sid: item}, q.rows)
+
+        self.assertEqual(pending(), {sid: result})
+        with patch.dict(trial, kind='event-registry-width'):
+            self.assertFalse(pending())
+        source = '/checkout/'+q.plan['units'][item['unit']]
+        with patch.dict(edits, {source: row['dependencies'][source]}):
+            self.assertFalse(pending())
+        measured.update(source_sha256='c'*64)
+        info['comparison'] = digest([item, dict(result, **measured)])
+        self.assertFalse(pending())
 
 
 class Storage(unittest.TestCase):

@@ -57,12 +57,16 @@ class Candidate(comparison.Unit):
             raise ReconError('changed queue build description')
 
     def cross_context(self):
-        from . import auto_evidence, auto_issue_notes, auto_refill, auto_type_plan
+        from . import auto_evidence, auto_header_pool, auto_issue_notes, auto_refill, auto_type_plan
         links = auto_evidence.worker_links(self.config, self.profile, self.item, self.source, self.body())
         hints = auto_type_plan.hints(self.config, self.plan, self.item, self.before, image=self.original)
         notes = auto_issue_notes.hints(self.config, self.item, self.before)
         support = auto_refill.hints(self.config, self.item)
-        return links + ('\n'+hints if hints else '') + ('\n'+notes if notes else '') + support
+        sizes = ''
+        if 'profile' in self.plan and 'prototype' in self.item:
+            sizes = auto_header_pool.hints(self.config, self.plan['profile'], self.item,
+                                           self.before.get('dependencies', {}))
+        return links + ('\n'+hints if hints else '') + ('\n'+notes if notes else '') + support + sizes
 
     def analysis_context(self, *, code_limit, limit):
         return rea.worker_section(self.config, self.profile, self.item,
@@ -333,7 +337,7 @@ def paused(config):
     folders = [auto_plan.folder(config), config.root/'state/auto']
     if getattr(config, 'pool_unit', None) is not None:
         folders.extend([config.root/'state/auto-next', config.root/'state/auto-pool'])
-        if getattr(config, 'iterator_retry', None):
+        if getattr(config, 'iterator_retry', None) or getattr(config, 'header_retry', None):
             folders.append(folders[0].with_name(config.pool_unit))
     return any((folder/'pause').exists() for folder in folders)
 

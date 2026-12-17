@@ -4,6 +4,7 @@ from pathlib import Path
 import tempfile
 from types import SimpleNamespace
 import unittest
+from unittest.mock import patch
 
 from recon import auto, auto_discover, auto_iterator, auto_plan
 from recon.config import ReconError
@@ -115,6 +116,20 @@ class Iterator(unittest.TestCase):
         (self.base/'blocked.json').unlink()
         with self.assertRaisesRegex(ReconError, 'orphaned'):
             self.view()
+
+    def test_trigger_loop_uses_pinned_container_and_method_qualifiers(self):
+        path = 'Animation/example.cpp'
+        loop = 'for (auto it = trigger->m_children.begin(); it != trigger->m_children.end(); ++it)'
+        code = ('void C::clear() { '+loop+' reset(); }\n'
+                'int C::size() const { '+loop+' count(); return 1; }\n// '+loop+'\n')
+        files = {path: code.encode(), 'example.h': b'container'}
+        pins = {k: sha256(v).hexdigest() for k, v in files.items()}
+        with patch.dict(auto_iterator._TRIGGER_PINS, {path: pins}):
+            expected = code.replace('auto', 'std::vector<Trigger*>::iterator', 1)
+            expected = expected.replace('auto', 'std::vector<Trigger*>::const_iterator', 1)
+            self.assertEqual(auto_iterator.trigger_iterators(path, files), expected.encode())
+            files['example.h'] = b'different container'
+            self.assertEqual(auto_iterator.trigger_iterators(path, files), code.encode())
 
     def test_retry_refuses_symlinks(self):
         path = self.base/'blocked.json'

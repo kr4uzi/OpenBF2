@@ -63,6 +63,28 @@ class Advance(unittest.TestCase):
         self.assertEqual(result['pool']['dispatched'], 2)
         self.more.assert_not_called()
 
+    def test_checked_shared_header_backlog_precedes_fresh_work_but_never_recovery(self):
+        self.study.return_value = dict(status='validated', winner='2')
+        atomic_json(self.root/advance.auto_owners.MAPPING, {})
+        initial = dict(status='published', accepted=['3:1'])
+        with patch.object(advance.auto_promote, 'run', return_value=initial) as local:
+            result = advance.run(self.config, 2, 1, publish=True)
+            local.assert_called_once_with(self.config, 2, limit=advance.COMPLETION_TRIALS, publish=True,
+                                          study=self.study.return_value, shared_only=True)
+            self.assertTrue(result['pool']['local_only'])
+            self.assertEqual(result['production'], initial)
+            self.assertEqual(result['dispatched'], 0)
+            self.pool.assert_not_called()
+        path = self.root/'state/auto-pool/units/3:2/run.json'
+        for state in [dict(active={}), dict(pending_type={}), dict(batch=dict(phase='batch-1', symbols=['3:1']))]:
+            atomic_json(path, state)
+            self.assertFalse(advance._shared_ready(self.config))
+        atomic_json(path, dict(batch=dict(phase='batch-1'), checked=['batch-1']))
+        self.assertTrue(advance._shared_ready(self.config))
+        path.with_name('pause').touch()
+        self.assertFalse(advance._shared_ready(self.config))
+        self.more.assert_not_called()
+
     def local_pass(self, *outcomes):
         """Exercise discovery's actual dispatch decision with one fresh continuation queue."""
         self.study.return_value = dict(status='validated', winner='2')

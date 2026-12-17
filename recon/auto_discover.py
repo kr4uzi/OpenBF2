@@ -22,11 +22,15 @@ PREFIX = 'Code/BF2/'
 
 
 def owner_view(config, unit):
-    from . import auto_iterator
+    from . import auto_header_retry, auto_iterator
     view = copy(config)
     view.pool_unit = unit
-    view.iterator_retry = None
-    view.iterator_retry = auto_iterator.retry(auto_plan.folder(view), unit)
+    view.iterator_retry = view.header_retry = None
+    base = auto_plan.folder(view)
+    view.iterator_retry = auto_iterator.retry(base, unit)
+    view.header_retry = auto_header_retry.retry(base, unit)
+    if view.header_retry and view.iterator_retry:
+        raise ReconError('ambiguous compiler retry '+unit)
     return view
 
 
@@ -66,6 +70,29 @@ def owners(image, excluded, rows):
             if len(ids) == 1 and ids[0] not in excluded and len(files[name]) == 1}
 
 
+def indexed_paths(records, population, rows, known, excluded):
+    """Resolve duplicate or differently cased filenames through independent strong definitions."""
+    proposals, claims = {}, defaultdict(set)
+    for key, filename in records.items():
+        paths = set()
+        for item in population.get(key, {}).values():
+            sites = rows.get((item['address'], item['prototype']), ())
+            if len(sites) != 1:
+                continue
+            path, = sites
+            if (path.startswith(PREFIX) and path.endswith('.cpp') and type_inventory._safe(path[len(PREFIX):])
+                    and Path(path).name.casefold() == filename.casefold()):
+                relative = path[len(PREFIX):]
+                paths.add(relative)
+                claims[relative.casefold()].add(key)
+        if len(paths) == 1:
+            proposals[key], = paths
+    occupied = {p.casefold() for p in known.values()}
+    return {key: path for key, path in proposals.items()
+            if key not in known and key not in excluded and path.casefold() not in occupied
+            and claims[path.casefold()] == {key}}
+
+
 def adapt(text):
     """Change unambiguous null literals only, leaving comments and strings intact."""
     code = source.masked(text)
@@ -87,9 +114,46 @@ def dependencies(name, graph):
     return closure
 
 
+def header_draft(profile, name, data, graph):
+    """Use identical conversions for the isolated header survey and owner builds."""
+    from . import auto_dedicated
+    options = dict(linux_ia32=profile['program'] == 'bf2-linux-ia32',
+                   dedicated='-DDEDICATED=1' in profile['spec']['options'])
+    result = header_drafts.discovery(name, data, graph, **options)
+    if result[2] and (projected := auto_dedicated.header(profile, data)):
+        candidate = header_drafts.discovery(name, projected, graph, **options)
+        if not candidate[2]:
+            return candidate
+    return result
+
+
+def _values(path, marked, inputs, pinned, drafts_cache, profile, source_files, source_graph, local):
+    values = {'src/'+path: marked.encode()}
+    for name in inputs:
+        if name == path:
+            continue
+        if name not in pinned and name not in drafts_cache:
+            drafts_cache[name] = header_draft(profile, name, source_files[name], source_graph)
+        data = local.get(name, pinned.get(name))
+        if data is None:
+            data, _, issues = drafts_cache[name]
+            if issues:
+                raise ValueError(name+' '+issues[0])
+        values['src/'+name] = data
+    try:
+        header_drafts.check_discovery(values, drafts_cache)
+    except ValueError as error:
+        from . import auto_dedicated, auto_enum_projection
+        if (not path.startswith('Game/Objects/') or not str(error).startswith('unresolved opaque enum use ')
+                or not auto_dedicated._enabled(profile)):
+            raise
+        values = auto_enum_projection.project(values, drafts_cache)
+    return values
+
+
 def discover(config):
     """Read pinned inputs once per invocation. No builds or worker requests."""
-    from . import auto_dedicated, auto_destructors, auto_storage
+    from . import auto_dedicated, auto_destructors, auto_storage, auto_fragments, auto_iterator, auto_header_retry
     parent = auto_plan.folder(auto_extend.extended(config))
     if not (parent/'baseline.json').exists():
         raise ReconError('prepare the measured continuation with auto recheck first')
@@ -103,7 +167,12 @@ def discover(config):
             or profile['judge_sha256'] != build.judge_hash()):
         raise ReconError('changed source or compiler study')
     rows = index(config)
-    units = owners(image, set(plan['units']) | RESERVED, rows)
+    excluded = set(plan['units']) | RESERVED
+    units = owners(image, excluded, rows)
+    records = {build.record_key(r): r.name for r in image.symtab if r.kind == 4 and r.name.endswith('.cpp')}
+    population = auto_plan.population(config, dict(program_sha256=profile['program_sha256'], units=records), image)
+    extra = indexed_paths(records, population, rows, units, excluded)
+    units.update(extra)
     revision, files = type_inventory.headers(config, sources=units.values())
     # Reuse existing compatible header definitions, including their own dependencies.
     pinned = {k[4:]: (parent/'baseline'/k).read_bytes() for k in plan['files']
@@ -113,11 +182,14 @@ def discover(config):
     files.update(pinned)
     files.update(auto_storage.declarations(files, pinned))
     graph = type_inventory.graph(files)
-    population = auto_plan.population(config, dict(program_sha256=profile['program_sha256'], units=units), image)
     inventory = dict(revision=revision, parent=digest(plan), units={}, skipped={})
     drafts, cache = {}, {}
+    ownership = None
+    inventory['methods'] = {}
     spans = [(i['address'], i['size']) for i in plan['pilot']+plan['remainder']]
-    for key, path in sorted(units.items()):
+    # New paths cannot take a byte range from a previously eligible file.
+    for key, path in sorted(units.items(), key=lambda pair: (pair[0] in extra, pair[0])):
+        spans_by_method = None
         pool_ = population[key]
         selected = {s: item['prototype'] for s, item in pool_.items()
                     if rows.get((item['address'], item['prototype'])) == {PREFIX+path}}
@@ -127,7 +199,10 @@ def discover(config):
             local = auto_storage.provider(files, path, selected, image)
             source_graph, source_files, drafts_cache = graph, files, cache
             try:
-                text = adapt(local.get(path, files[path]).decode('utf-8-sig'))
+                raw = local.get(path, files[path])
+                if key in extra and not local and auto_dedicated._enabled(profile):
+                    raw = auto_iterator.trigger_iterators(path, files)
+                text = adapt(raw.decode('utf-8-sig'))
             except ReconError:
                 projection = auto_dedicated.project(profile, path, files, pinned) if not local else {}
                 if not projection:
@@ -154,48 +229,90 @@ def discover(config):
             if not slots:
                 raise ValueError(next(iter(rejected.values()), 'no mapped body'))
             inputs = dependencies(path, source_graph)
-            values = {'src/'+path: marked.encode()}
-            for name in inputs:
-                if name == path:
-                    continue
-                if name not in pinned and name not in drafts_cache:
-                    drafts_cache[name] = header_drafts.discovery(
-                        name, source_files[name], source_graph, linux_ia32=profile['program'] == 'bf2-linux-ia32',
-                        dedicated='-DDEDICATED=1' in profile['spec']['options'])
-                data = local.get(name, pinned.get(name))
-                if data is None:
-                    data, _, issues = drafts_cache[name]
-                    if issues:
-                        raise ValueError(name+' '+issues[0])
-                values['src/'+name] = data
-            header_drafts.check_discovery(values, drafts_cache)
+            values = _values(path, marked, inputs, pinned, drafts_cache, profile, source_files, source_graph, local)
             items = [pool_[s] for s in slots]
             proposed = spans+[(i['address'], i['size']) for i in items]
             if calibration.unique_bytes(proposed) != sum(n for _, n in proposed):
                 raise ValueError('overlapping definition')
         except (ValueError, ReconError, RecursionError) as error:
-            inventory['skipped'][key] = dict(path=path, reason=str(error)[:300])
-            continue
+            # A failed whole-file draft need not hide independent ordinary
+            # definitions with a complete, separately convertible declaration.
+            sibling = path[:-4]+'.h'
+            try:
+                if not selected or sibling not in files or not auto_dedicated._enabled(profile):
+                    raise ValueError('no matching header or strong owner')
+                inputs = dependencies(sibling, graph)
+                marked, slots, rejected, spans_by_method = auto_fragments.extract(path, files[path], selected)
+                try:
+                    values = _values(path, marked, inputs, pinned, cache, profile, files, graph, {})
+                except ValueError as usage:
+                    from . import auto_enum_projection
+                    if str(usage) != 'unreviewed enum use in src/'+path:
+                        raise
+                    omitted = auto_enum_projection.rejected_methods(path, marked, spans_by_method)
+                    retained = slots.keys()-omitted.keys()
+                    if not omitted or not retained:
+                        raise
+                    subset = {s: proto for s, proto in selected.items() if s not in omitted}
+                    marked, slots, rejected, spans_by_method = auto_fragments.extract(path, files[path], subset)
+                    if slots.keys() != retained:
+                        raise ValueError('changed isolated enum method identity')
+                    rejected.update(omitted)
+                    values = _values(path, marked, inputs, pinned, cache, profile, files, graph, {})
+                if ownership is None:
+                    ownership = auto_fragments.Ownership(image)
+                keep = auto_fragments.owned_run(ownership, key, slots)
+                inventory['methods'][key] = dict(source=path, projected=sorted(slots), contiguous=sorted(keep))
+                if not keep:
+                    raise ValueError('no contiguous run at the required file boundary')
+                items = [pool_[s] for s in slots]
+                proposed = spans+[(i['address'], i['size']) for i in items]
+                if calibration.unique_bytes(proposed) != sum(n for _, n in proposed):
+                    raise ValueError('overlapping definition')
+                family = None
+            except (ValueError, ReconError, RecursionError) as failure:
+                inventory['skipped'][key] = dict(path=path, reason=str(error)[:300], methods=str(failure)[:180])
+                continue
         spans = proposed
+        # Preserve the original ELF file record in the object. The pinned
+        # reference spelling still governs lookup, extraction and includes.
+        output = str(Path(path).with_name(records[key]))
+        code = 'src/'+output
+        if output != path:
+            values[code] = values.pop('src/'+path)
         hashes = {k: sha256(v).hexdigest() for k, v in values.items()}
-        inventory['units'][key] = dict(path=path, bodies=len(items), dependencies=len(inputs)-1,
+        inventory['units'][key] = dict(path=output, bodies=len(items), dependencies=len(values)-1,
                                        source_bytes=len(files[path]), source_sha256=graph['sha256'][path])
-        code = 'src/'+path
-        entry = dict(kind='source', name=Path(path).name, source=code, option_set='candidate', bodies=slots)
+        if output != path:
+            inventory['units'][key]['reference_path'] = path
+        entry = dict(kind='source', name=records[key], source=code, option_set='candidate', bodies=slots)
         desc = dict(version=1, defaults={}, option_sets=dict(candidate=profile['spec']), units={key: entry})
         build.validate_description(desc)
         draft = dict(version=3, parent=inventory['parent'], revision=revision, profile=profile,
                      description=desc, units={key: code}, files=hashes, pilot=[], remainder=items,
                      excluded=rejected, seeds={}, hints={}, reference=graph['sha256'][path])
+        if spans_by_method:
+            draft['fragments'] = spans_by_method
+            if keep != slots.keys():
+                draft, values = auto_fragments.reduce_methods(draft, values, slots.keys()-keep)
+            inventory['units'][key]['bodies'] = len(keep)
+            draft, values = auto_fragments.restore(pool(config)/'units'/key, draft, values)
         if family:
             draft['destructor_family'] = family
-        if retry := owner_view(config, key).iterator_retry:
+        view = owner_view(config, key)
+        if retry := view.iterator_retry:
             if retry[0]['iterator_retry']['plan'] != digest(draft):
                 raise ReconError('changed discovery inputs for compiler retry '+key)
             draft, values[code] = retry
+        if retry := view.header_retry:
+            if retry[0]['header_retry']['plan'] != digest(draft):
+                raise ReconError('changed discovery inputs for header retry '+key)
+            draft, updates = retry
+            values.update(updates)
+            inventory.setdefault('header_retries', {})[key] = draft['header_retry']['changed']
         drafts[key] = draft, values
     inventory['summary'] = dict(candidates=len(drafts), functions=sum(
-        u['bodies'] for u in inventory['units'].values()), skipped=len(inventory['skipped']))
+        len(plan['remainder']) for plan, _ in drafts.values()), skipped=len(inventory['skipped']))
     live = comparison.source_inputs(config.root)
     evidence = auto_evidence.current(config, profile)
 
@@ -207,6 +324,7 @@ def discover(config):
                 inventory['units'][key]['source_bytes'], key)
 
     inventory['order'] = sorted(drafts, key=priority)
+    inventory['shared_header_failures'] = auto_header_retry.groups(pool(config)/'units', inventory)
     return inventory, drafts, image
 
 
@@ -215,6 +333,9 @@ def prepare(config, plan, files, image):
     root = auto_plan.folder(config)
     tree = root/'baseline'
     record = root/'plan.json'
+    if 'fragments' in plan:
+        from . import auto_fragments
+        auto_fragments.select(config, plan, files, image, root)
     if record.exists() and auto.read(record) != plan:
         raise ReconError('changed automatic source enrollment, preserve the prior queue')
     if tree.resolve() != tree or any(plan['files'].get(k) != v for k, v in comparison.source_inputs(tree).items()):
@@ -281,6 +402,8 @@ def status(config):
         raise ReconError('inconsistent automatic pool catalog')
     report = dict(catalog=catalog['summary'], owners={}, blocked={}, functions=0, exact=0, pending=0,
                   unverified=0, exact_bytes=0, bytes=0)
+    if catalog.get('shared_header_failures'):
+        report['shared_header_failures'] = catalog['shared_header_failures']
     for key in catalog['order']:
         view = owner_view(config, key)
         folder = auto_plan.folder(view)
@@ -365,7 +488,16 @@ def _queues(config, catalog, drafts, policy):
             ranked.append(((2,), key))
     auto_schedule.rank_types(measured.values())
     ranked.extend((q.priority(), key) for key, q in measured.items() if q.eligible())
-    return [key for _, key in sorted(ranked, key=lambda pair: pair[0])], measured
+    # Use the same order for preview, the scheduling ledger and admission.
+    # Interrupted jobs and replays keep their priority over new builds.
+    impact = {}
+    if getattr(policy, 'scope', None) is not None:
+        for group in catalog.get('shared_header_failures', ()):
+            for key in group['retries']:
+                if key not in measured:
+                    impact[key] = max(impact.get(key, 0), group['functions'])
+    ranked.sort(key=lambda pair: (pair[0][0], -impact.get(pair[1], 0), pair[0][1:]))
+    return [key for _, key in ranked], measured
 
 
 def _continuation(config, policy):
@@ -376,7 +508,7 @@ def _continuation(config, policy):
 
 def _prerequisites(measured, policy):
     """Plan compiler work even for owners with no eligible paid request."""
-    from . import auto_returns
+    from . import auto_accessors, auto_returns
     tasks = []
     for key, queue in measured.items():
         if queue.interrupted or queue.replay or key in policy.mapped or key not in policy.scope:
@@ -384,6 +516,8 @@ def _prerequisites(measured, policy):
         kinds = {row['kind'] for row in queue.blockers.values()}
         if auto_returns.pending(queue.plan, queue.rows):
             kinds.add('dispatch')
+        if next(auto_accessors.pairs(queue.plan, queue.rows), None):
+            kinds.add('type')
         if not kinds:
             continue
         path = queue.plan['units'][key]
@@ -433,7 +567,7 @@ def preview(config, *, ledger=False, blockers=False):
     """Inspect priorities. Explicit ledger refresh may update private advisory indexes."""
     from .auto_blockers import classify
     from . import auto_targets, auto_ledger, auto_refill
-    catalog, drafts, _ = discover(config)
+    catalog, drafts, image = discover(config)
     plan = auto.read(auto_plan.folder(auto_extend.extended(config))/'plan.json')
     profile = plan['profile']
     policy = auto_schedule.Policy(config, profile, production=True)
@@ -448,6 +582,7 @@ def preview(config, *, ledger=False, blockers=False):
     if blockers:
         return board.save()
     if ledger:
+        policy.inventory_inputs = image, catalog
         return dict(auto_ledger.snapshot(config, policy, queues, drafts, order, index), blockers=board.save())
     deferred = {sid: why for q in queues for sid, why in q.deferred.items()}
     ready = sorted((i for q in queues for i in q.ready), key=auto_schedule.rank)
@@ -568,7 +703,8 @@ def run(config, units, limit=0, *, continuation=False, production=False, before_
             if limit and not config.publication_pilot and not order:
                 selection['refill'] = auto_refill.replenish(policy, queues)
                 if selection['refill']:
-                    log('Additional independent offers', len(selection['refill']), flush=True)
+                    log('Additional sibling offers', len(selection['refill']), flush=True)
+            policy.inventory_inputs = image, catalog
             selection['ledger'] = auto_ledger.snapshot(config, policy, queues, drafts,
                                                       [k for k in order if k not in admitted], index)
         # A local production transaction must finish before the next paid

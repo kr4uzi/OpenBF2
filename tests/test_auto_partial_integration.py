@@ -19,18 +19,22 @@ SLOTS = {'3:2': 'f()', '3:3': 'g()', '3:4': 'h()'}
 DATA = 'static const char sample[] = "unlocated";\n'
 
 
-def binary(values, *, linked=False, runtime=False, extra_data=False):
+def binary(values, *, linked=False, runtime=False, extra_data=False, other=False):
     """One byte per function. The original includes a separate library input."""
     writer = Writer(2 if linked else 1)
     start = 0x1000 if linked else 0
     text = writer.section('.text', bytes(values), address=start, flags=6)
-    if not runtime:
+    if linked or not (runtime or other):
         writer.symbol('Sample.cpp', binding=0, kind=4, section=0xfff1)
         for i, name in enumerate('fgh'):
             writer.symbol(name, start+i, 1, binding=0, section=text)
     if linked or runtime:
         writer.symbol('crtstuff.c', binding=0, kind=4, section=0xfff1)
-        writer.symbol('helper', start+len(values)-1, 1, binding=0, section=text)
+        writer.symbol('helper', start+(3 if linked else 0), 1, binding=0, section=text)
+    if other:
+        writer.symbol('Other.cpp', binding=0, kind=4, section=0xfff1)
+        for i, name in enumerate('uvw'):
+            writer.symbol(name, start+len(values)-3+i, 1, binding=0, section=text)
     if extra_data:
         writer.section('.rodata', b'unlocated')
     return writer.build()
@@ -88,7 +92,10 @@ class PartialAdmission(RootCase):
         items = [dict(unit=OWNER, symbol=sid, prototype=prototype, address=0x1000+i, size=1)
                  for i, (sid, prototype) in enumerate(SLOTS.items())]
         self.plan = dict(description=desc, units={OWNER: SOURCE}, pilot=items, remainder=[], profile=profile)
-        rows = auto_plan.measure(self.config, self.plan, self.image, self.tree, items, assisted=True)
+        self.baseline()
+
+    def baseline(self):
+        rows = auto_plan.measure(self.config, self.plan, self.image, self.tree, self.plan['pilot'], assisted=True)
         base = dict(plan=digest(self.plan), results=rows)
         atomic_json(self.folder/'plan.json', self.plan)
         atomic_json(self.folder/'baseline.json', base)
@@ -109,6 +116,104 @@ class PartialAdmission(RootCase):
         path.write_text(text.replace(before, after))
         state['files'] = comparison.source_inputs(self.tree)
         auto.checkpoint(self.config, self.plan, self.image, state, prior)
+
+    def test_parallel_replay_preserves_the_real_judges_verdict(self):
+        serial = self.promote(publish=False)
+        self.config.compile_workers = 2
+        parallel = self.promote(publish=False)
+        self.assertEqual(serial['status'], 'verified', serial)
+        self.assertEqual(parallel, serial)
+
+    def add_second_file(self):
+        key, name = '3:7', 'src/Other.cpp'
+        atomic_bytes(self.root/'image', binary([1, 2, 3, 4, 5, 6, 7], linked=True, other=True))
+        self.image = ELF.read(self.root/'image')
+        self.plan['profile']['program_sha256'] = file_hash(self.root/'image')
+        slots = {'3:8': 'u()', '3:9': 'v()', '3:10': 'w()'}
+        plain = ''.join(f'static int {n}() {{ return {v}; }}\n' for n, v in zip('uvw', [5, 8, 9]))
+        text, markers, rejected = auto_slots.map_slots(plain, slots)
+        self.assertFalse(rejected)
+        atomic_bytes(self.tree/name, text.encode())
+        self.plan['units'][key] = name
+        self.plan['description']['units'][key] = dict(name='Other.cpp', source=name, kind='source',
+                                                      option_set='fixture', bodies=markers)
+        atomic_json(self.tree/owners.MAPPING, self.plan['description'])
+        self.plan['pilot'].extend(dict(unit=key, symbol=sid, prototype=prototype, address=0x1004+i, size=1)
+                                  for i, (sid, prototype) in enumerate(slots.items()))
+        self.enterContext(patch.object(promote, '_registered', return_value=self.plan['units']))
+        first = build.compile_step
+
+        def compiler(config, kit, command, work):
+            if '/checkout/'+name not in command:
+                return first(config, kit, command, work)
+            (work/'unit.d').write_text('unit.o: /checkout/'+name+'\n')
+            if '-c' in command:
+                values = list(map(int, re.findall(r'return (\d+);', (config.root/name).read_text())))
+                atomic_bytes(work/'unit.o', binary(values, other=True))
+            return SimpleNamespace(returncode=0, stdout='')
+
+        self.enterContext(patch.object(build, 'compile_step', side_effect=compiler))
+        self.baseline()
+
+    def test_disjoint_partial_files_and_upgrades_share_one_replay(self):
+        self.add_second_file()
+        for exact in (2, 4):
+            if exact == 4:
+                other = self.tree/'src/Other.cpp'
+                other.write_text(other.read_text().replace('return 8;', 'return 6;'))
+                self.checkpoint('return 8;', 'return 2;')
+            with journal.run_lock(self.root), progress_match.publication(), \
+                    patch.object(promote.whole, 'measure', wraps=promote.whole.measure) as measure:
+                result = promote.run(self.config, 2, publish=True, study=dict(status='validated', winner='1'))
+                self.assertEqual(result['status'], 'published', result)
+                self.assertEqual(set(result['partial_units']), {OWNER, '3:7'})
+                self.assertEqual(result['joint']['functions'], exact)
+                self.assertEqual(measure.call_count, 2)
+                build.build(self.config, auto_plan.PROGRAM)
+                installed = progress_match.measure(self.config, auto_plan.PROGRAM)
+                self.assertEqual(measure.call_count, 2)
+                self.assertEqual(installed['functions']['exact'], exact)
+                self.assertEqual(installed['partial_units'], 2)
+            self.assertEqual(installed, progress_match.measure(self.config, auto_plan.PROGRAM))
+
+    def test_later_partial_cannot_rewrite_the_first_staged_source(self):
+        self.add_second_file()
+        original = owners.attempt
+        staged = []
+
+        def overlap(*args, **kwargs):
+            changes, desc = original(*args, **kwargs)
+            staged.append(args[2].path)
+            if len(staged) == 2:
+                changes[staged[0]] = b'// would replace the first source\n'
+            return changes, desc
+
+        with patch.object(owners, 'attempt', side_effect=overlap), journal.run_lock(self.root):
+            result = promote.run(self.config, 2, publish=True, study=dict(status='validated', winner='1'))
+        self.assertEqual(result['status'], 'partial', result)
+        self.assertEqual(len(staged), 2)
+        self.assertEqual(len(result['accepted']), 1)
+        self.assertIn('/* RECON:', (self.root/staged[0]).read_text())
+        self.assertFalse((self.root/staged[1]).exists())
+
+    def test_pending_batch_replays_the_same_pair_even_with_a_smaller_new_limit(self):
+        self.add_second_file()
+        original = journal.generated
+
+        def interrupt(root, name, data):
+            if name == owners.MAPPING:
+                raise SystemExit
+            original(root, name, data)
+
+        with patch.object(journal, 'generated', side_effect=interrupt), journal.run_lock(self.root), \
+                self.assertRaises(SystemExit):
+            promote.run(self.config, 2, publish=True, study=dict(status='validated', winner='1'))
+        order = auto.read(promote.pending(self.root))['order']
+        self.assertEqual(set(order), {OWNER, '3:7'})
+        result = self.promote()
+        self.assertEqual(result['status'], 'published', result)
+        self.assertEqual(result['accepted'], order)
+        self.assertIsNone(promote.pending(self.root))
 
     def test_partial_admission_then_incremental_upgrade_and_completion(self):
         self.assertEqual(self.promote(publish=False)['status'], 'verified')
@@ -220,6 +325,63 @@ class PartialAdmission(RootCase):
         self.assertIsNone(promote.pending(self.root))
         self.assertEqual(self.promote()['status'], 'current')
 
+    def test_unstable_diagnostics_bound_sections_and_do_not_record_symbol_names(self):
+        def source(suffix):
+            writer = Writer(1)
+            writer.section('.text', b'same code', flags=6)
+            writer.symbol('_ZN_GLOBAL__N_private'+suffix, binding=0, section=1)
+            for i in range(18):
+                writer.section('.debug'+str(i), b'private'+suffix.encode())
+            path = self.root/(suffix+'.o')
+            atomic_bytes(path, writer.build())
+            return dict(object=path, sha256=file_hash(path))
+
+        first, second = source('A'), source('B')
+        result = promote._unstable_difference(first, second)
+        self.assertFalse(result['text_changed'])
+        self.assertEqual(result['changed_sections'], 19)
+        self.assertEqual(len(result['sections']), 12)
+        self.assertEqual(result['sections'][0]['name'], '.strtab')
+        self.assertEqual(result['renamed_anonymous_symbols'], 1)
+        self.assertNotIn('private', str(result))
+        with self.assertRaisesRegex(owners.ReconError, 'changed unstable replay object'):
+            promote._unstable_difference(first, dict(second, sha256=first['sha256']))
+
+    def test_unstable_partial_is_deferred_only_after_a_fresh_repeat(self):
+        before = promote._live(self.root)
+        compiler = build.compile_step
+        built = []
+
+        def unstable(config, kit, command, work):
+            result = compiler(config, kit, command, work)
+            if command[0] != 'sh' and '-c' in command and '/* RECON: partial' in (config.root/SOURCE).read_text():
+                built.append((config.root/SOURCE).read_bytes())
+                atomic_bytes(work/'unit.o', binary([1, 8, 10+len(built)]))
+            return result
+
+        with patch.object(build, 'compile_step', side_effect=unstable):
+            result = self.promote()
+        self.assertEqual(result['status'], 'blocked')
+        self.assertTrue(result['local_rejections'])
+        self.assertEqual(len(built), 2)
+        self.assertEqual(built[0], built[1])
+        self.assertEqual(len(set(result['owners'][OWNER]['unstable_objects'])), 2)
+        receipt, = (self.root/'state/owners/blocked').glob('*.json')
+        diagnostic = auto.read(receipt)['unstable_difference']
+        self.assertTrue(diagnostic['text_changed'])
+        self.assertEqual(diagnostic['changed_sections'], 1)
+        section, = diagnostic['sections']
+        self.assertEqual(section['name'], '.text')
+        for name, last in [('first', 11), ('repeat', 12)]:
+            self.assertEqual(section[name], dict(size=3, sha256=sha256(bytes([1, 8, last])).hexdigest()))
+        self.assertEqual(promote._live(self.root), before)
+        self.assertIsNone(promote.pending(self.root))
+        count = self.compiles
+        self.assertEqual(self.promote()['status'], 'current')
+        self.assertEqual(self.compiles, count)
+        self.checkpoint('return 8;', 'return 2;')
+        self.assertEqual(self.promote()['status'], 'published')
+
     def test_lost_exact_body_during_independent_upgrade_replay_blocks_installation(self):
         self.assertEqual(self.promote()['status'], 'published')
         before = promote._live(self.root)
@@ -235,6 +397,7 @@ class PartialAdmission(RootCase):
             result = self.promote()
         self.assertEqual(result['status'], 'blocked', result)
         self.assertIn('partial', result['reason'])
+        self.assertNotIn('local_rejections', result)
         self.assertEqual(promote._live(self.root), before)
         self.assertIsNone(promote.pending(self.root))
         self.assertEqual(len(list(headers.accepted_units(self.root))), 1)

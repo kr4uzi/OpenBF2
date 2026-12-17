@@ -45,6 +45,27 @@ def _resume(config):
     return None
 
 
+def _shared_ready(config):
+    """Never put local backlog ahead of recovery, pause requests or initial setup."""
+    if not build.description_path(config, auto_plan.PROGRAM).is_file():
+        return False
+    folders = [auto_plan.folder(auto_extend.extended(config))]
+    folders.extend((auto_discover.pool(config)/'units').glob('*'))
+    for folder in folders:
+        if (folder/'pause').exists():
+            return False
+        path = folder/'run.json'
+        if path.exists():
+            if path.resolve() != path:
+                raise ReconError('linked automatic queue')
+            state = auto.read(path)
+            batch = state.get('batch')
+            if (auto_schedule.INTERRUPTED.intersection(state)
+                    or batch and batch['phase'] not in state.get('checked', [])):
+                return False
+    return True
+
+
 def _without_comments(body):
     # Preserve whitespace inside literals and separation across comments.
     plain = source.MASK.sub(lambda m: ' ' if m[0].startswith('/') else m[0], body.decode())
@@ -143,6 +164,15 @@ def run(config, units, limit=0, *, publish=False, require_validated=False):
     study = result['study'] = ownership_profile.run(config, 4)
     if require_validated and study['status'] != 'validated':
         return dict(result, status='blocked')
+    if not resume and publish and study['status'] == 'validated' and _shared_ready(config):
+        _phase(config, 'shared header comparisons')
+        outcome = auto_promote.run(config, units, limit=COMPLETION_TRIALS, publish=True,
+                                   study=study, shared_only=True)
+        if outcome['status'] != 'current':
+            result.update(production=outcome, pool=dict(local_only=True))
+            if outcome['status'] in ('blocked', 'partial'):
+                result['status'] = 'blocked'
+            return result
     if not resume:
         _phase(config, 'queue checks')
         view = auto_extend.extended(config)

@@ -36,7 +36,7 @@ def _location(judge, symbol):
 
 
 def _target(image, obj, rel, address):
-    """Restrict the explanation to plain zero-addend global pointer references."""
+    """Return the BSS target or None for a checked read-only companion."""
     ref = rel.symbol
     _require((ref.kind, ref.binding, ref.visibility, ref.section, ref.size, ref.value) == (0, 1, 0, 0, 0, 0)
              and [s for s in obj.symbols if s.name == ref.name] == [ref],
@@ -48,13 +48,19 @@ def _target(image, obj, rel, address):
              and 0 < target.section < len(image.sections) and not image.relocated(address, 4),
              'unsupported linked storage')
     section = image.section(target.section)
-    _require(section.kind == 8 and section.flags == 3 and address % 4 == 0
+    readonly = (section.name, section.kind, section.flags) == ('.rodata', 1, 2)
+    _require((readonly or (section.kind, section.flags) == (8, 3)) and address % 4 == 0
              and section.address <= address <= section.address+section.size-4,
-             'expected aligned writable BSS')
+             'expected aligned writable BSS or read-only data')
+    _require(not any(s is not section and s.flags & 2 and s.size
+                     and s.address < address+4 and s.address+s.size > address for s in image.sections),
+             'overlapping linked sections')
     _require(not any(s is not target and s.kind != 3 and s.section == target.section
                      and s.value < address+4 and s.value+max(1, s.size) > address for s in image.symbols),
              'overlapping linked storage')
-    return target
+    # The judge records equal named operands for both, but only BSS has
+    # an uninitialised range to attribute to a possible defining unit.
+    return None if readonly else target
 
 
 def inspect_unit(image, obj, unit, items, *, runtime=None):
@@ -79,7 +85,7 @@ def inspect_unit(image, obj, unit, items, *, runtime=None):
                                            alignment=None, uninitialised=True) for r in ranges),
                  'additional data requires independent investigation')
         fn = obj.function(target.name)
-        refs = {}
+        refs, seen = [], set()
         for field in result['relocation_fields']:
             offset = field['offset']
             if field['kind'] != 'R_386_32' or field['state'] != 'equal':
@@ -89,21 +95,24 @@ def inspect_unit(image, obj, unit, items, *, runtime=None):
             rel = rels[0]
             if rel.symbol.section:
                 continue
-            _require(offset not in refs and 0 <= offset <= target.size-4
+            _require(offset not in seen and 0 <= offset <= target.size-4
                      and obj.bytes(fn.section, rel.offset, 4) == bytes(4)
                      and field['candidate_target'] == field['original_target'] == rel.symbol.name,
                      'unexpected relocation target or addend')
+            seen.add(offset)
             place = target.value+offset
             _require(not image.relocated(place, 4), 'relocated consumer operand')
             raw = image.bytes(target.section, place-image.section(target.section).address, 4)
             original = _target(image, obj, rel, int.from_bytes(raw, 'little'))
+            if original is None:
+                continue
             sid = build.record_key(original)
             globals_[sid] = _location(judge, original)
-            refs[offset] = dict(symbol=sid, offset=offset, consumer_symbol=build.record_key(rel.symbol))
+            refs.append(dict(symbol=sid, offset=offset, consumer_symbol=build.record_key(rel.symbol)))
         _require(len(refs) == len(ranges), 'cannot attribute all pending data')
         callers[key] = dict(unit=unit, name=target.name, address=target.value, size=target.size,
                             object_sha256=report['object_sha256'], state=actual['state'],
-                            percentage=actual['percentage'], references=list(refs.values()))
+                            percentage=actual['percentage'], references=refs)
     return callers, globals_
 
 

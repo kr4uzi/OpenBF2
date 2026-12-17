@@ -1,5 +1,6 @@
 """Local HTTP allowance policies with synthetic, injected responses only."""
 import time
+from datetime import datetime
 from unittest.mock import patch
 from urllib.error import URLError
 
@@ -20,6 +21,47 @@ class ProviderBudgetTests(RootCase):
         self.configure('[spending]\nprovider_managed = ["committed"]')
         with self.assertRaisesRegex(ReconError, 'only in recon.local.toml'):
             self.managed()
+
+    def test_cutoff_is_shared_across_routes_and_does_not_reset_at_midnight(self):
+        stamp = '2026-04-05T00:00:00+02:00'
+        stop = datetime.fromisoformat(stamp).timestamp()
+        for policy in ('[spending.daily_limits]\nfixture-key=4', '[spending]\nprovider_managed=["fixture-key"]'):
+            (self.root/'recon.local.toml').write_text(
+                f'{policy}\n[spending.stop_at]\nfixture-key="{stamp}"\n')
+            c = test_http_chat.HttpTests.fixture(self)
+            c.data['models']['other'] = dict(c.data['models']['direct'])
+            sender = Opener(Response(completion()))
+            with patch.object(usage.time, 'time', return_value=stop-1):
+                self.assertIsNone(usage.budget_reason(c, 'direct'))
+            for when in (stop, stop+86400):
+                with patch.object(usage.time, 'time', return_value=when):
+                    self.assertIn('cutoff', usage.budget_reason(c, 'other'))
+                    self.assertEqual(http_chat.check(c, 'direct', opener=sender)['status'], 'budget')
+            self.assertFalse(sender.calls)
+
+    def test_cutoff_requires_a_local_known_key_and_explicit_time_zone(self):
+        for limit in ('off = "2026-01-01"', 'off = "invalid"', 'off = 1', 'other = "2026-01-01T00:00:00Z"'):
+            (self.root/'recon.local.toml').write_text('[spending.daily_limits]\noff=0\n[spending.stop_at]\n'+limit)
+            with self.assertRaisesRegex(ReconError, 'spending.stop_at'):
+                Config(self.root)
+        self.configure('[spending.stop_at]\noff="2026-01-01T00:00:00Z"')
+        with self.assertRaisesRegex(ReconError, 'only in recon.local.toml'):
+            Config(self.root)
+
+    def test_retry_cannot_cross_the_spending_cutoff(self):
+        config = self.managed()
+        stop = '2026-04-05T00:00:00Z'
+        for settings in (config.local, config.data):
+            settings['spending']['stop_at'] = {'fixture-key': stop}
+        config.validate()
+        sender = Opener(Response({}, 503), Response(completion()))
+        when = datetime.fromisoformat(stop).timestamp()
+        with patch.object(usage.time, 'time', return_value=when-1) as now, \
+                patch.object(http_chat.time, 'sleep', side_effect=lambda _: setattr(now, 'return_value', when)):
+            result, _ = http_chat.send(config, 'direct', 'rules', 'packet', opener=sender)
+        self.assertEqual(result['status'], 'budget')
+        self.assertIn('cutoff', result['reason'])
+        self.assertEqual(len(sender.calls), 1)
 
     def test_unique_plain_labels_disjoint_from_all_limits(self):
         for value in ('true', '"one"', '[1]', '["x", "x"]', '[""]', '["some key"]', '["a/b"]',
