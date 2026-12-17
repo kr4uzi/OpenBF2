@@ -53,7 +53,7 @@ class Request:
 @contextmanager
 def reservation(config, folder):
     key = config.root, folder.name
-    slot = Request(parallel=hasattr(config, 'automatic_cancelled'))
+    slot = Request(parallel=hasattr(config, 'automatic_cancelled') or hasattr(config, 'automatic_http_slots'))
     with accounting:
         if key in _active:
             raise ReconError('worker job already active')
@@ -106,10 +106,11 @@ def _spending(config, sending=None):
             'key_name' in row for row in recorded.values()):
         paths = list((config.root/'state/manifests').glob('*.json'))
         paths += list((config.root/'state/model-checks').glob('*/check.json'))
+        paths += list((config.root/'state/auto-classes/jobs').glob('*/request.json'))
     if len(paths) > w.MAX_ENTRIES:
         raise ReconError('worker spending: manifest cap reached; archive state before continuing')
     for path in paths:
-        if path.name == 'check.json':
+        if path.name in ('check.json', 'request.json'):
             try:
                 metadata = json.loads(w.bounded_read(path, w.MAX_JOB_BYTES))
             except (ValueError, OSError):

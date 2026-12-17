@@ -162,13 +162,21 @@ class Config:
             raise ReconError('run.executor: removed; configure models and tiers')
         if 'http_only' in run:
             expect(run['http_only'], bool, 'run.http_only')
-        for key, lower, upper in (('compile_workers', 0, 4), ('parallel_jobs', 1, 3),
+        for key, lower, upper in (('compile_workers', 0, 4), ('parallel_jobs', 1, 12),
+                                  ('jobs_per_pass', 1, 24), ('near_match_attempts', 0, 8),
+                                  ('class_jobs', 0, 3), ('class_budget', 0, 10000),
                                   ('random_seed', 0, 2**63-1)):
             if key in run:
                 expect(run[key], int, 'run.' + key)
                 if not lower <= run[key] <= upper:
                     raise ReconError(f'run.{key}: expected {lower}..{upper}')
+        if 'workers_first' in run:
+            expect(run['workers_first'], bool, 'run.workers_first')
+        if run.get('class_jobs') and (not run.get('http_only') or not run.get('class_budget')
+                                      or run['class_jobs'] >= run.get('parallel_jobs', 1)):
+            raise ReconError('run.class_jobs: require HTTP, a class budget and spare worker capacity')
         if set(run) - {'workers', 'lease_seconds', 'max_attempts', 'gates', 'tmp_entries', 'tmp_depth',
+                       'jobs_per_pass', 'near_match_attempts', 'class_jobs', 'class_budget', 'workers_first',
                        'http_only', 'compile_workers', 'parallel_jobs', 'random_seed'}:
             raise ReconError('run: unknown key')
         from .chat import DEFAULTS

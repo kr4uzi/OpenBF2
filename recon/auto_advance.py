@@ -164,7 +164,14 @@ def run(config, units, limit=0, *, publish=False, require_validated=False):
     study = result['study'] = ownership_profile.run(config, 4)
     if require_validated and study['status'] != 'validated':
         return dict(result, status='blocked')
-    if not resume and publish and study['status'] == 'validated' and _shared_ready(config):
+    # Fresh supervised work can fill its private queues before the single
+    # production transaction. Recovery always owns the original snapshot.
+    general = (not resume and limit and publish and study['status'] == 'validated'
+               and getattr(config, 'publication_pilot', None) is False)
+    workers_first = general and getattr(config, 'data', {}).get('run', {}).get('workers_first')
+    if general and (service := getattr(config, 'class_service', None)):
+        service.start()
+    if not workers_first and not resume and publish and study['status'] == 'validated' and _shared_ready(config):
         _phase(config, 'shared header comparisons')
         outcome = auto_promote.run(config, units, limit=COMPLETION_TRIALS, publish=True,
                                    study=study, shared_only=True)
@@ -200,7 +207,7 @@ def run(config, units, limit=0, *, publish=False, require_validated=False):
             result['repair'] = auto_repair.run(config, 1)
         if remaining and (evidence := auto_evidence.ensure(config)):
             result['evidence'] = evidence
-        if remaining and publish and validated and not interrupted:
+        if remaining and publish and validated and not interrupted and not workers_first:
             def before_workers():
                 from . import auto_dashboard
                 if _paused(config):
@@ -229,9 +236,15 @@ def run(config, units, limit=0, *, publish=False, require_validated=False):
             return dict(result, stopped=pool['stopped'])
     if _paused(config):
         return dict(result, stopped='pause file')
+    if workers_first and _shared_ready(config):
+        _phase(config, 'shared header comparisons')
+        outcome = auto_promote.run(config, units, limit=COMPLETION_TRIALS, publish=True,
+                                   study=study, shared_only=True)
+        if outcome['status'] != 'current':
+            result['production'] = outcome
     # A rejected batch used this pass's local file allowance. Changed queue
     # checkpoints will be eligible for comparison on the next pass.
-    if ('production' not in result or result['dispatched']
+    if ('production' not in result or not workers_first and result['dispatched']
             and not result['production'].get('local_rejections')):
         _phase(config, 'production checks')
         result['production'] = production(config, study, publish, resume, units=units)

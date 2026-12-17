@@ -62,6 +62,8 @@ class Candidate(comparison.Unit):
         hints = auto_type_plan.hints(self.config, self.plan, self.item, self.before, image=self.original)
         notes = auto_issue_notes.hints(self.config, self.item, self.before)
         support = auto_refill.hints(self.config, self.item)
+        if service := getattr(self.config, 'class_service', None):
+            support += service.hints(self.item)
         sizes = ''
         if 'profile' in self.plan and 'prototype' in self.item:
             sizes = auto_header_pool.hints(self.config, self.plan['profile'], self.item,

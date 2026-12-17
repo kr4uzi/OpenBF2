@@ -182,7 +182,8 @@ def run(config, units=1, limit=0, *, passes=None, retries=1, publish=False, wind
     from . import remote
     view = copy(config)
     size = _configure(view)
-    with remote.pool(view, size) as channels:
+    from . import auto_class_work
+    with remote.pool(view, size) as channels, auto_class_work.service(view):
         if channels is not None:
             view.compile_workers = size
         return _supervise(view, units, limit, passes, retries, publish, windows, resume)
@@ -299,7 +300,8 @@ def _supervise(view, units, limit, passes, retries, publish, windows, resume):
                     return stop('blocked', auto_pilot.STOP)
                 return stop('complete', 'function limit')
             state['before'] = frontier(view)
-            state['allowance'] = min(1 if pending() else 3, limit-state['dispatched'])
+            width = getattr(view, 'data', {}).get('run', {}).get('jobs_per_pass', 3)
+            state['allowance'] = min(1 if pending() else width, limit-state['dispatched'])
             state['attempt'] = 0
         # An older checkpoint lacks a per-pass count. Its total still binds.
         state.setdefault('pass_start', state['dispatched'])

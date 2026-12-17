@@ -35,6 +35,20 @@ class Supervisor(unittest.TestCase):
         self.dashboard.assert_not_called()
         self.assertEqual(supervisor.status(self.config), result)
 
+    def test_pass_width_keeps_overall_limit_and_saved_recovery_debits(self):
+        self.config.data = dict(run=dict(jobs_per_pass=24))
+        self.step.side_effect = CommandInterrupted()
+        with self.assertRaises(CommandInterrupted):
+            supervisor.run(self.config, limit=27)
+        self.assertEqual(self.step.call_args.args[2], 24)
+        self.config.data['run']['jobs_per_pass'] = 12
+        self.step.side_effect = None
+        self.step.return_value = measured()
+        supervisor.run(self.config, limit=27, resume=True)
+        self.assertEqual(self.step.call_args.args[2], 24)
+        supervisor.run(self.config, limit=8)
+        self.assertEqual(self.step.call_args.args[2], 8)
+
     def test_blocked_owner_does_not_starve_independent_work(self):
         def advance(view, units, limit, **kwargs):
             if self.step.call_count == 1:

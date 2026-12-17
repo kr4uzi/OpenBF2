@@ -61,7 +61,7 @@ configured spending policy.
 `--passes` it continues until it reaches the job limit, runs out of work,
 encounters a stop condition or sees an unchanged pass. The default is one
 file per pass for each of discovery and promotion. A positive `--limit`
-enables workers, with at most three function jobs per pass and one total
+enables workers, with three function jobs per pass by default and one total
 limit for the run. Each job can include multiple attempts and model tiers.
 Omitting `--limit` allows local measurements only. Omitting `--apply`
 previews production comparisons. With Git publication configured, supervised
@@ -155,7 +155,7 @@ parallel_jobs = 3
 compile_workers = 4
 ```
 
-`parallel_jobs` defaults to one and accepts one through three. The
+`parallel_jobs` defaults to one and accepts one through twelve. The
 supervisor can dispatch one function from each of several isolated queues
 together when every tier uses [guarded HTTP keys](workers.md#direct-text-requests).
 Each key needs either provider-managed spending or a positive daily limit
@@ -166,6 +166,20 @@ replays alone before fresh work. The supervisor waits for each group to
 finish before reranking, verifying production or publishing. A pause file
 prevents new work and allows the current jobs to checkpoint.
 
+`jobs_per_pass` accepts one through 24. The supervisor saves each pass's
+allowance before reserving jobs. Resuming keeps the current allowance and
+all previous debits. The publication pilot still admits one function at
+a time. With `workers_first = true`, a validated applying supervisor can
+dispatch private batches before the expensive production comparisons.
+Interrupted production transactions always recover first. A shared header
+comparison which selects owners consumes the same pass's promotion budget.
+
+For fresh work after the publication pilot, `near_match_attempts` can be
+set from one through eight. Eligible functions with at least 80% agreement
+move ahead within their ordinary or fallback queue and use the large tier
+with that attempt ceiling. The selected route and bound persist with the
+session. A zero or absent setting leaves ordinary routing unchanged.
+
 `compile_workers` defaults to zero. Values from one through four enable
 [SSH reuse](remote.md) on the configured build host. Independent jobs
 share that bound. The supervisor can also split a private multi-unit
@@ -174,6 +188,35 @@ each group and checks the program, description and full unit list before
 joining the manifests. Source and dependency scans still run on cache hits.
 These two concurrency settings can change between invocations of the
 same interrupted run without resetting its reservations.
+
+### Class evidence and private proposals
+
+The optional Linux class review requires a validated applying supervisor
+with a positive function allowance, a passed publication pilot and a
+design tier using a capped HTTP key. Set `class_jobs` from one through
+three, below `parallel_jobs`. Set `class_budget` to a positive whole amount
+in the same units as the daily key limit. Both default to zero. Design
+requests use this separate daily allowance within the shared key cap.
+They consume no function reservations. They share network slots with
+the body workers and may continue during compiler and publication checks.
+New sends stop at the configured cutoff, on a pause or on an unknown charge.
+
+Under `state/auto-classes/`, `inventory.json` records original symbols,
+direct bases, virtual targets, observed getter accesses and differences
+from pinned declarations. `drafts.json` collects convertible C++98 header
+drafts. Multiple classes can share a header. Each family request includes
+bounded original instruction excerpts and related declarations. The
+private job folder keeps the packet, charge receipt, answer and any
+validated proposal. Identical packets reuse paid answers. `status.json`
+reports progress and stop reasons. The scheduler stops the review after
+three consecutive invalid responses.
+
+The proposed declarations, return types and layouts are hypotheses.
+New worker packets may quote bounded observations for their own class.
+No proposal modifies a frozen queue, installs a header or earns credit.
+The normal compiler, ownership, comparison and publication checks apply.
+
+### Continuing the supervisor
 
 Newly measured or rejected files, queue checkpoints, production changes
 and cached failed owner comparisons allow another pass. Repeated reports
@@ -794,7 +837,7 @@ bodies in the chosen queue.
 
 After the initial installation, `auto advance` also tries up to `--units`
 new production mappings per check, with up to four distinct repair proposals
-per file. An applying pass checks production before requesting fresh workers.
+per file. By default an applying pass checks production before requesting fresh workers.
 If it attempts a file or publishes a body, the next pass reassesses the
 queue. Otherwise it can dispatch workers and check their results in the
 same pass. A regression-free improvement that preserves newly matched

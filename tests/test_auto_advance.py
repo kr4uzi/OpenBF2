@@ -114,6 +114,31 @@ class Advance(unittest.TestCase):
         result = advance.run(self.config, 2, 3, publish=True, require_validated=True)
         return result, promote, dispatch
 
+    def test_workers_first_runs_private_jobs_before_one_production_transaction(self):
+        self.config.data = dict(run=dict(workers_first=True))
+        self.config.publication_pilot = False
+        self.study.return_value = dict(status='validated', winner='2')
+        checks = []
+
+        def private(config, units, limit, **options):
+            self.assertNotIn('before_workers', options)
+            checks.append('workers')
+            return dict(dispatched=2)
+
+        def shared(*args, **kwargs):
+            checks.append('shared')
+            return dict(status='published', accepted=['3:7'])
+
+        self.pool.side_effect = private
+        with patch.object(advance, '_shared_ready', return_value=True), \
+                patch.object(advance.auto_evidence, 'ensure', return_value=None), \
+                patch.object(advance.auto_promote, 'run', side_effect=shared), \
+                patch('recon.auto_templates.run', return_value=dict(status='idle')), \
+                patch.object(advance, 'production') as ordinary:
+            result = advance.run(self.config, 4, 24, publish=True, require_validated=True)
+        ordinary.assert_not_called()
+        self.assertEqual((checks, result['dispatched']), (['workers', 'shared'], 2))
+
     def test_unclassified_promotion_failure_blocks_fresh_workers(self):
         outcome = dict(status='blocked', owners={'33:1': dict(status='blocked')}, accepted=[])
         result, promote, dispatch = self.local_pass(outcome)

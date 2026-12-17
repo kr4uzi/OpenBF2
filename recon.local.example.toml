@@ -46,6 +46,13 @@ path = ""
 # compile_workers = 4
 # http_only = true
 # parallel_jobs = 3
+# jobs_per_pass = 3
+# workers_first = false
+# near_match_attempts = 0
+# Optional design reviews share the daily HTTP cap and network slots.
+# Enable both a positive review count and a daily sublimit to run them.
+# class_jobs = 0
+# class_budget = 0
 # Optional reproducible file and function draws after the publication pilot.
 # random_seed = 42
 
