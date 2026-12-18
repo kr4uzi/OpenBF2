@@ -255,7 +255,9 @@ with the old route. Fresh work follows the current tier settings.
 share that bound. The supervisor can also split a private multi-unit
 build across the connections. It uses the same calibrated builder for
 each group and checks the program, description and full unit list before
-joining the manifests. Source and dependency scans still run on cache hits.
+joining the manifests. The compiler cache still scans dependencies on
+hits. Joint production checks can separately reuse verified objects
+within one applying supervisor.
 These two concurrency settings can change between invocations of the
 same interrupted run without resetting its reservations.
 
@@ -1114,17 +1116,27 @@ conflict triggers one fresh comparison of the first file alone, unless
 that file produced different objects from identical inputs. A blocked
 trial then records a bounded section comparison, including changes to
 `.text` and a count of renamed anonymous symbols. Recovery
-always requires the original group and order. Both trees are rebuilt.
+always requires the original group and order. Both trees are staged.
 With parallel compilation enabled, the supervisor overlaps the joint
 comparisons and uses spare processes to check individual files, including
 new bindings. The installed tree must pass a fresh production build
 before publication.
 
-An applying supervisor keeps one verified baseline in memory until it
-exits. It can reuse the previous exact rows and complete units for
+An applying supervisor builds the first production baseline from scratch
+and keeps one set of verified object bytes and dependencies in memory.
+An unexpected change to the installed inputs or build description starts
+a fresh baseline. A proposal always compiles new and upgraded files.
+For other files it checks the mapping, compiler profile, source and
+dependency hashes and rejects reuse for possible include shadowing or
+time-dependent sources. It checks the original, judge and runtime provider
+and verifies the hashes of the staged objects. Restarting clears this
+memory. In supervisor status, `activity.production_objects` shows totals
+and the latest baseline and proposal counts, including the runtime.
+
+The supervisor can reuse the previous exact rows and complete units for
 regression checks only when the program, judge, mapping, source hashes,
 ordered object bytes, compiler identities, options and dependencies match
-the fresh baseline. Independent body checks also require an unchanged unit
+the staged baseline. Independent body checks also require an unchanged unit
 mapping, object and runtime. New and upgraded files receive fresh checks.
 Every proposal still runs the full joint comparison over all objects,
 including boundary and discard proofs, and checks prior receipts.

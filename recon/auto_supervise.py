@@ -186,6 +186,8 @@ def run(config, units=1, limit=0, *, passes=None, retries=1, publish=False, wind
     size = _configure(view)
     if publish:
         # One verified production snapshot, private to this supervisor.
+        from .auto_incremental import ProductionObjects
+        view.production_objects = ProductionObjects()
         view.production_replay = {}
     from . import auto_class_work
     with remote.pool(view, size) as channels, auto_class_work.service(view):
@@ -266,6 +268,16 @@ def _supervise(view, units, limit, passes, retries, publish, windows, resume):
 
     view.automatic_phase = phase
     view.automatic_build = completed
+
+    def production_counts(side, built, reused):
+        with claims_lock:
+            totals = activity.setdefault('production_objects', dict(built=0, reused=0))
+            totals['built'] += built
+            totals['reused'] += reused
+            totals[side] = dict(built=built, reused=reused)
+            _save(path, state)
+
+    view.production_counts = production_counts
 
     def remaining():
         # A restarted pass can contain already completed peers as well as

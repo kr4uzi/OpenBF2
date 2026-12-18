@@ -74,6 +74,25 @@ class Promotion(BootstrapFixture):
             with self.assertRaisesRegex(ReconError, 'production comparison process failed'):
                 promote._measure_pair(SimpleNamespace(compile_workers=2), None, [], {}, {})
 
+    def test_incremental_replay_still_compiles_and_checks_the_new_owner(self):
+        from recon.auto_incremental import ProductionObjects
+        # Exercise a proposal that does not introduce a new include directory.
+        (self.root/'src').mkdir()
+        (self.root/'src/Other.h').write_text('extern int other;\n')
+        git(self.root, 'add', 'src/Other.h')
+        git(self.root, 'commit', '-qm', 'existing source directory')
+        self.config.production_objects = ProductionObjects()
+        self.config.production_replay = {}
+        counts = []
+        self.config.production_counts = lambda *event: counts.append(event)
+        self.assertEqual(self.check(False)['status'], 'verified')
+        result = self.check()
+        self.assertEqual(result['status'], 'published', result)
+        self.assertEqual(result['joint']['complete'], 1)
+        self.assertEqual(self.compiles-self.start, 4)
+        self.assertEqual(counts, [('baseline', 1, 0), ('proposal', 1, 1)]*2)
+        self.assertEqual(set(self.config.production_replay['checks']), {self.key})
+
     def test_preview_replay_publication_and_idempotence(self):
         self.config.production_replay = {}
         report = self.check(False)

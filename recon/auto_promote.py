@@ -311,7 +311,7 @@ def _measure_pair(config, image, before, after, records, files=None, desc=None, 
     from concurrent.futures import ProcessPoolExecutor
     from concurrent.futures.process import BrokenProcessPool
     from multiprocessing import get_context
-    # These are independent reads of two freshly built trees. Spawn rather
+    # These are independent reads of two staged trees. Spawn rather
     # than inheriting open compiler channels or the coordinator lock.
     try:
         baseline = int(previous is None)
@@ -349,9 +349,13 @@ def _reuse(snapshot, image, before, after, baseline, old, desc, accepted):
     # owners.compare reads exactly the selected object and, when needed,
     # the runtime. Never reuse a new binding, a changed mapping or an upgrade.
     def same(k):
+        def status(row):
+            return 'built' if row['status'] == 'cached' else row['status']
+
         return (k in before and k in after and old['units'][k] == desc['units'][k]
+                and status(before[k]) == status(after[k])
                 and all(before[k][f] == after[k][f] for f in
-                        ('kind', 'status', 'sha256', 'identity', 'option_set'))
+                        ('kind', 'sha256', 'identity', 'option_set'))
                 and before[k].get('dependencies') == after[k].get('dependencies'))
 
     checked = {}
@@ -412,11 +416,16 @@ def replay(config, image, baseline, files, desc, accepted, profile, trials):
         require('partial' in record and auto_partial.improves(record['partial'], partials.get(key)),
                 'no verified progress on partial file '+key)
     with calibration.workspace(config) as tmp:
-        _phase(config, 'rebuilding existing production sources')
-        before = owners.compile_tree(config, Path(tmp)/'before', {k: v for k, v in baseline.items() if k != MAPPING},
-                                     old, profile, old['units'])
-        _phase(config, 'rebuilding proposed production sources')
-        after = owners.compile_tree(config, Path(tmp)/'after', files, desc, profile, desc['units'])
+        objects = getattr(config, 'production_objects', None)
+        sources = {k: v for k, v in baseline.items() if k != MAPPING}
+        if objects is None:
+            _phase(config, 'rebuilding existing production sources')
+            before = owners.compile_tree(config, Path(tmp)/'before', sources, old, profile, old['units'])
+            _phase(config, 'rebuilding proposed production sources')
+            after = owners.compile_tree(config, Path(tmp)/'after', files, desc, profile, desc['units'])
+        else:
+            before = objects.compile(config, Path(tmp)/'before', sources, old, profile, baseline=True)
+            after = objects.compile(config, Path(tmp)/'after', files, desc, profile, force=accepted)
         require(all(row['sha256'] == after[k]['sha256'] for k, row in before.items() if k not in upgrading),
                 'production object changed under new headers')
         for key in upgrading:
@@ -457,6 +466,8 @@ def replay(config, image, baseline, files, desc, accepted, profile, trials):
         _phase(config, 'checking prior matches and new function bindings')
         units = _records(config, image, desc, after, accepted, profile, files, trials, current, checked)
         counts = counts or _production(after, previous, current, accepted, partials)
+        if objects is not None:
+            objects.remember(after, files, desc, profile)
         if snapshot is not None:
             _remember(snapshot, _snapshot(image, after, files, desc), current, checked)
         if getattr(config, 'attribution_run', None):
