@@ -8,21 +8,26 @@ from .config import ReconError
 from .util import digest
 
 
-_DATA = re.compile(rf'(?:static\s+)?(?:const\s+)?(?:(?:unsigned|signed)\s+)?{auto_slots._TYPE}'
-                   rf'(?:\s+const)?(?:\s*\*+\s*|\s+)({auto_slots._ID})(?:\s*\[\s*\d*\s*\])?'
-                   r'(?:\s*=\s*[^,;{}]*)?')
+_TYPE, _ID = auto_slots._TYPE, auto_slots._ID
+_DATA = re.compile(rf'(?:static\s+)?(?:const\s+)?(?:(?:unsigned|signed)\s+)?{_TYPE}'
+                   rf'(?:\s+const)?(?:\s*\*+\s*(?:const\s+)?|\s+)({_ID})(?:\s*\[\s*\d*\s*\])?'
+                   rf'(?:\s*=\s*(?:{_TYPE}\s*\([^();{{}}]*\)|[^,;{{}}]*))?')
+_INSERTION = re.compile(rf'std::ostream\s*&\s*operator\s*<<\s*\(\s*std::ostream\s*&\s*{_ID}\s*,'
+                        rf'\s*({_TYPE})\s+{_ID}\s*\)')
+_PRIMARY = re.compile(rf'template\s*<\s*(?:class|typename)\s+{_ID}\s*>\s*({_TYPE}\s+({_ID})\s*\([^()]*\))')
+_SPECIALIZATION = re.compile(rf'template\s*<\s*>\s*{_TYPE}\s+({_ID})\s*<\s*({_TYPE})\s*>\s*\([^()]*\)')
 _NEXT = re.compile(r'\S')
 _DELIMITER = re.compile('[;{]')
 _ERRORS = (ReconError, Unusable, OSError, ValueError, KeyError, TypeError, AttributeError)
 
 
 def _rewrite(text, symbols):
-    """Unwrap only whole unnamed namespaces of ordinary free functions and data."""
+    """Unwrap whole unnamed namespaces containing supported helper declarations."""
     reader = type_declarations._Reader(text)
     if reader.blocked:
         return
     code = reader.code
-    edits, names = [], set()
+    edits, names, encoded = [], set(), set()
     for block in re.finditer(r'\bnamespace\s*\{', code):
         pos = block.end()
         end = reader.pairs[pos-1]
@@ -30,19 +35,49 @@ def _rewrite(text, symbols):
             return
         # Leave comments, literals, line numbers and every function body intact.
         edits.extend([(block.start(), block.start()+len('namespace'), ' '), (pos-1, pos, ' ')])
+        templates, specializations = set(), set()
         while token := _NEXT.search(code, pos, end):
             start = token.start()
             stop = _DELIMITER.search(code, start, end)
             if not stop:
                 return
             head = code[start:stop.start()].strip()
+            if stop[0] == ';' and (primary := _PRIMARY.fullmatch(head)):
+                # Only the primary declaration takes a storage class. Its
+                # explicit specializations must keep their original spelling.
+                name = primary[2]
+                if name in names:
+                    return
+                names.add(name)
+                templates.add(name)
+                place = start+primary.start(1)
+                edits.append((place, place, 'static '))
+                pos = stop.end()
+                continue
+            if stop[0] == '{' and (spec := _SPECIALIZATION.fullmatch(head)):
+                if spec[1] not in templates or spec.groups() in specializations:
+                    return
+                specializations.add(spec.groups())
+                encoded.add(str(len(spec[1]))+spec[1]+'I')
+                pos = reader.pairs[stop.start()]+1
+                continue
+            if stop[0] == ';' and re.fullmatch(rf'using\s+{_ID}(?:::{_ID})+', head):
+                # Keep the type import confined to an unnamed namespace.
+                edits.extend([(start, start, 'namespace { '), (stop.end(), stop.end(), ' }')])
+                pos = stop.end()
+                continue
             if re.search(r'\b(?:extern|typedef|using|class|struct|union|enum|template)\b', head):
                 return
-            if stop[0] == '{' and (decl := auto_slots._DEFINITION.fullmatch(head)):
+            if stop[0] == '{' and (printer := _INSERTION.fullmatch(head)):
+                name = 'operator<<:'+printer[1]
+                pos = reader.pairs[stop.start()]+1
+            elif stop[0] == '{' and (decl := auto_slots._DEFINITION.fullmatch(head)):
                 if decl[3] or not re.fullmatch(auto_slots._ID, decl[1]):
                     return
+                name = decl[1]
                 pos = reader.pairs[stop.start()]+1
             elif decl := _DATA.fullmatch(head):
+                name = decl[1]
                 if stop[0] == '{':
                     # A braced initializer must end the entire declaration.
                     stop = _NEXT.search(code, reader.pairs[stop.start()]+1, end)
@@ -51,14 +86,23 @@ def _rewrite(text, symbols):
                 pos = stop.end()
             else:
                 return
-            if decl[1] in names:
+            if name in names:
                 return
-            names.add(decl[1])
+            names.add(name)
+            encoded.add('lsE' if name.startswith('operator<<:') else str(len(name))+name+'E')
             if not re.match(r'(?:inline\s+)?static\b', head):
                 edits.append((start, start, 'static '))
+        if templates != {name for name, _ in specializations}:
+            return
         edits.append((end, end+1, ' '))
-    if not names or not symbols or not all(any(str(len(n))+n+'E' in s for n in names) for s in symbols):
+    if not names or not symbols:
         return
+    prefixes = tuple(encoded)
+    for symbol in symbols:
+        # A name in a parameter type cannot identify the anonymous helper.
+        tag = re.search(r'([0-9]{1,5})_GLOBAL__N_', symbol)
+        if not tag or not symbol.startswith(prefixes, tag.end(1)+int(tag[1])):
+            return
     chunks, cursor = [], 0
     for start, end, value in edits:
         chunks.extend((text[cursor:start], value))

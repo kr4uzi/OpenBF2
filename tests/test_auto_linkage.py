@@ -237,3 +237,48 @@ int limit(int i) { return table[i]; }
         self.assertIn(b'static const char* message = "namespace { }";', data)
         self.assertNotIn(b'static static', data)
         self.assertIn(b'static int limit(int i) { return table[i]; }', data)
+
+
+class HelperDeclarations(unittest.TestCase):
+    def test_constant_pointer_with_a_call_initializer(self):
+        helper = '_ZN4demo12_GLOBAL__N_x6offsetE'
+        source = 'namespace { float* const offset = vars::read("a,b", 0.5f); }'
+        data = auto_linkage._rewrite(source, [helper])
+        self.assertIn(b'static float* const offset = vars::read("a,b", 0.5f);', data)
+        multi = source.replace('0.5f);', '0.5f), *alias;')
+        self.assertIsNone(auto_linkage._rewrite(multi, [helper]))
+
+    def test_stream_overloads_are_distinct_and_remain_file_local(self):
+        source = '''namespace {
+std::ostream& operator<<(std::ostream& out, Settings::Mode v) { return out; }
+std::ostream& operator<<(std::ostream& out, Settings::Level v) { return out; }
+}'''
+        symbols = ['_ZN4demo12_GLOBAL__N_xlsERSoNS_8Settings4ModeE',
+                   '_ZN4demo12_GLOBAL__N_xlsERSoNS_8Settings5LevelE']
+        data = auto_linkage._rewrite(source, symbols)
+        self.assertEqual(data.count(b'static std::ostream& operator<<'), 2)
+        self.assertIsNone(auto_linkage._rewrite(source.replace('Level', 'Mode'), symbols))
+        # A helper with a name ending in "ls" is not a stream insertion operator.
+        self.assertIsNone(auto_linkage._rewrite(source, ['_ZN4demo12_GLOBAL__N_x5toolsEv']))
+
+    def test_function_template_storage_class_goes_only_on_the_primary(self):
+        source = '''namespace {
+using math::Point;
+template <class T> T blend(T a, T b);
+template <> float blend<float>(float a, float b) { return a+b; }
+template <> Point blend<math::Point>(Point a, Point b) { return combine(a,b); }
+}'''
+        symbols = ['_ZN12_GLOBAL__N_x5blendIfEET_S1_S1_', '_ZN12_GLOBAL__N_x5blendIN4math5PointEEET_S3_S3_']
+        data = auto_linkage._rewrite(source, symbols)
+        self.assertIn(b'namespace { using math::Point; }', data)
+        self.assertIn(b'template <class T> static T blend(T a, T b);', data)
+        self.assertEqual(data.count(b'static '), 1)
+        self.assertIn(b'template <> Point blend<math::Point>(Point a, Point b) { return combine(a,b); }', data)
+        for invalid in (source.replace(' T blend(', ' T select('),
+                        source.replace('blend<math::Point>', 'other<math::Point>'),
+                        source.replace('using math::Point;', 'using namespace math;')):
+            self.assertIsNone(auto_linkage._rewrite(invalid, symbols))
+
+    def test_matching_name_in_a_parameter_cannot_identify_a_helper(self):
+        source = 'namespace { void paint() {} }'
+        self.assertIsNone(auto_linkage._rewrite(source, ['_ZN4demo12_GLOBAL__N_x3runEN1x5paintE']))
