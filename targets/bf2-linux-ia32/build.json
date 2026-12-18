@@ -228,6 +228,20 @@
       "runtime": "33:34",
       "source": "src/Game/GameEvents/DataBlockEvent.cpp"
     },
+    "33:2387": {
+      "bodies": {
+        "33:38162": "slot_33_38162",
+        "33:41694": "slot_33_41694"
+      },
+      "kind": "source",
+      "name": "SpawnObjectFireComp.cpp",
+      "option_set": "streams",
+      "partial": {
+        "33:41694": "different"
+      },
+      "runtime": "33:34",
+      "source": "src/Game/Objects/Weapons/FireComponents/SpawnObjectFireComp.cpp"
+    },
     "33:2415": {
       "bodies": {
         "33:28784": "slot_33_28784",
