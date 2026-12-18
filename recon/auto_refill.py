@@ -139,9 +139,10 @@ def _candidate(policy, q, item, parked):
     if _low_yield(q, key) and not near and not independent(policy, sid, notes):
         q.deferred[sid] = 'waiting for stronger evidence after low-scoring sibling trials'
         return
+    close = getattr(policy, 'near_match_attempts', 0) and loop.near_match(row)
     if getattr(policy, 'random_seed', None) is not None:
         sample = sample_body(policy, item, notes)
-        return (sample['group'], sample['body'], sid)
+        return (sample['group'], not close, sample['body'], sid)
     # A virtual call can remain unresolved even when its class and
     # declaration are available. Offer a short measured sibling after
     # closed graphs and near matches, never a previously failed body.
@@ -150,7 +151,7 @@ def _candidate(policy, q, item, parked):
     short = (0 < item['size'] <= 512 and 0 < percent < 100 and graph['callees'] <= 2
              and (sites <= 1 or sites == 2 and (percent >= 25 or graph['ghidra'])))
     if simple or near or short:
-        return (not simple, not near, sites, graph['callees'], -percent, item['size'], sid)
+        return (not close, not simple, not near, sites, graph['callees'], -percent, item['size'], sid)
 
 
 def replenish(policy, queues):
@@ -165,8 +166,7 @@ def replenish(policy, queues):
     for q in queues:
         for item in q.plan['pilot']+q.plan['remainder']:
             if score := _candidate(policy, q, item, parked):
-                close = getattr(policy, 'near_match_attempts', 0) and loop.near_match(q.rows[item['symbol']])
-                candidates[item['unit']].append((not close, *score))
+                candidates[item['unit']].append(score)
     policy.refill = {min(scores)[-1] for scores in candidates.values()}
     offers = {}
     for q in queues:

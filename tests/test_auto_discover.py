@@ -55,7 +55,9 @@ class Discovery(unittest.TestCase):
         first.refresh.assert_called_once_with()
         saved.refresh.assert_not_called()
         lead = dict(self.item, needed_by=policy.providers[self.key], sample=dict(group=2, file=9, body=1))
-        random = dict(self.item, sample=dict(group=0, file=0, body=0))
+        random = dict(self.item, sample=dict(group=2, file=0, body=0))
+        leaf = dict(self.item, sample=dict(group=0, file=10, body=10))
+        self.assertLess(auto_schedule.rank(leaf), auto_schedule.rank(lead))
         self.assertLess(auto_schedule.rank(lead), auto_schedule.rank(random))
         self.assertGreater(auto_schedule.rank(dict(lead, parked_siblings=['3:2'])), auto_schedule.rank(random))
         with patch.object(auto_weak, 'plan', return_value={}):

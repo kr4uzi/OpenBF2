@@ -517,7 +517,8 @@ class Schedule(unittest.TestCase):
         q = self.queue([('3:1', {}, [('3:11', 1)]), ('3:2', {}, [('3:22', 900), ('3:23', 1)])])
         self.policy.graph = {'3:11': dict(truncated=False, unresolved=0, indirect=0, callees=0,
                                           callers=0, ghidra=True)}
-        self.policy.direct = {'3:11': set()}
+        self.policy.graph['3:22'] = dict(self.policy.graph['3:11'])
+        self.policy.direct = {'3:11': set(), '3:22': set()}
         q.rows['3:11']['percentage'] = 79.99
         q.rows['3:22']['percentage'] = 80
         self.policy.covered['3:23'] = '3:2'
@@ -535,6 +536,33 @@ class Schedule(unittest.TestCase):
             self.assertIn('3:23', q.deferred)
             fallback = dict(close, parked_siblings=['3:20'], baseline_percentage=80)
             self.assertLess(schedule.rank(ordinary), schedule.rank(fallback))
+
+    def test_sampled_dependency_group_precedes_a_close_sibling(self):
+        self.production('3:1')
+        self.policy.near_match_attempts = 6
+        self.policy.graph = {sid: dict(truncated=False, unresolved=0, indirect=0, callees=n,
+                                       callers=0, ghidra=True) for sid, n in [('3:11', 0), ('3:12', 1)]}
+        self.policy.direct = {'3:11': set(), '3:12': {'3:99'}}
+        q = self.queue([('3:1', {}, [('3:11', 42), ('3:12', 1318)])])
+        q.rows['3:12']['percentage'] = 94
+        for seed, first in ((None, '3:12'), (0, '3:11'), (8, '3:11')):
+            self.policy.random_seed = seed
+            q.refresh()
+            self.assertEqual(q.ready[0]['symbol'], first)
+            close = next(row for row in q.ready if row['symbol'] == '3:12')
+            self.assertEqual(close['near_match_attempts'], 6)
+
+    def test_sampled_refill_prefers_the_independent_sibling_before_a_close_match(self):
+        q = self.stalled()
+        self.policy.near_match_attempts = 6
+        q.rows['3:13']['percentage'] = 93
+        self.policy.graph['3:13']['callees'] = 1
+        self.policy.direct['3:13'] = {'3:99'}
+        for seed, first in ((None, '3:13'), (0, '3:14')):
+            self.policy.random_seed = seed
+            self.policy.refill = set()
+            q.refresh()
+            self.assertEqual(auto_refill.replenish(self.policy, [q]), {first: '3:1'})
 
     def test_close_refill_still_needs_an_independent_offer(self):
         q = self.stalled()

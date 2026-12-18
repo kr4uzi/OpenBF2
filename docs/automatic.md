@@ -177,7 +177,8 @@ comparison which selects owners consumes the same pass's promotion budget.
 For fresh work after the publication pilot, `near_match_attempts` can be
 set from one through eight. Eligible functions with at least 80% agreement
 move ahead within their ordinary or fallback queue and use the large tier
-with that attempt ceiling. The selected route and bound persist with the
+with that attempt ceiling. Random selection applies this preference only
+within each dependency group. The selected route and bound persist with the
 session. A zero or absent setting leaves ordinary routing unchanged.
 
 `compile_workers` defaults to zero. Values from one through four enable
@@ -614,10 +615,12 @@ resumes first.
 
 Within ordinary work, the scheduler first draws among files with a
 complete graph and no outstanding calls. Files with open dependencies
-come next, then files with incomplete graph evidence. Each file gets one
-draw in each group it qualifies for, regardless of how many bodies it
-contains. A second draw orders functions within the file. Shorter
-functions and fewer outstanding callees and call sites improve the odds.
+come next, then files with incomplete graph evidence. Within each group,
+near matches take priority, followed by demand for shared definitions.
+Fallback siblings follow the same order. Each file gets one draw in each
+group it qualifies for, regardless of how many bodies it contains.
+A second draw orders functions within the file. Shorter functions and
+fewer outstanding callees and call sites improve the odds.
 The file draw also favors fewer header changes. Incoming calls carry no
 penalty. A new finished job changes the file's next draw.
 
@@ -708,8 +711,9 @@ Editing the blocker ledger cannot approve a retry or a source change.
 When a production comparison reports missing weak definitions, the
 scheduler looks for other measured objects with matching checks and
 bindings. It ranks potential providers by how many distinct source files
-are waiting, including during randomized selection. The ledger lists
-those paths under `needed_by`. A queued copy is a lead. Only checked
+are waiting. Randomized selection compares demand within the same
+dependency group. The ledger lists those paths under `needed_by`.
+A queued copy is a lead. Only checked
 production evidence can satisfy a missing definition, and the consumer
 must pass a fresh joint comparison. A binding mismatch can also trigger a
 local trial of a simple virtual definition inside its declaring class.
