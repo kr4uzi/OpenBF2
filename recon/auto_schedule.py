@@ -325,6 +325,10 @@ def rank_types(queues):
         queue.ready.sort(key=rank)
 
 
+def compiler_only(plan):
+    return bool(plan.get('provisional_owner') or plan.get('console_family'))
+
+
 @dataclass
 class Queue:
     view: object
@@ -348,8 +352,8 @@ class Queue:
         batch = state.get('batch')
         self.replay = batch['symbols'] if batch and batch['phase'] not in state.get('checked', []) else []
         self.interrupted = bool(INTERRUPTED.intersection(state))
-        if plan.get('provisional_owner') and (self.replay or self.interrupted):
-            raise ReconError('unexpected worker history in local gap trial')
+        if compiler_only(plan) and (self.replay or self.interrupted):
+            raise ReconError('unexpected worker history in local compiler trial')
         self.blockers, self.retries, self.runnable_retries = {}, {}, set()
         active = {state[k].get('symbol') for k in ('active', 'paused', 'pending') if k in state}
         self.deferred, self.ready = {}, []
@@ -360,8 +364,9 @@ class Queue:
             job = state['finished'].get(sid)
             if row['state'] == 'exact':
                 continue
-            if plan.get('provisional_owner'):
-                self.deferred[sid] = 'provisional file boundary requires local comparison'
+            if compiler_only(plan):
+                self.deferred[sid] = ('generated console bindings require local comparison' if plan.get('console_family')
+                                      else 'provisional file boundary requires local comparison')
                 continue
             if sid not in active and self.policy.covered.get(sid) == item['unit']:
                 self.deferred[sid] = 'verified in production'

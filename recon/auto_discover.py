@@ -351,6 +351,8 @@ def discover(config):
         if view.include_retry and 'include_retry' not in draft:
             raise ReconError('orphaned include retry '+key)
         drafts[key] = draft, values
+    from . import auto_console_enroll
+    auto_console_enroll.discover(config, image, records, population, rows, excluded, inventory, drafts, profile, spans)
     inventory['summary'] = dict(candidates=len(drafts), functions=sum(
         len(plan['remainder']) for plan, _ in drafts.values()), skipped=len(inventory['skipped']))
     live = comparison.source_inputs(config.root)
@@ -485,7 +487,7 @@ def recheck(config, unit):
         raise ReconError('blocked owner '+unit)
     rows, state = auto.initialize(view, plan)
     rows = auto.checkpoint(view, plan, image, state, rows)
-    if not plan.get('provisional_owner'):
+    if not auto_schedule.compiler_only(plan):
         auto_repair.prerequisite(view, plan, image, state, rows)
     return auto.status(view)
 
@@ -568,7 +570,7 @@ def _prerequisites(measured, policy):
     tasks = []
     for key, queue in measured.items():
         if (queue.interrupted or queue.replay or key in policy.mapped or key not in policy.scope
-                or queue.plan.get('provisional_owner')):
+                or auto_schedule.compiler_only(queue.plan)):
             continue
         kinds = {row['kind'] for row in queue.blockers.values()}
         if auto_returns.pending(queue.plan, queue.rows):
@@ -635,7 +637,7 @@ def _repair(measured, tasks, image, limit, *, board=None):
 
 def _graph_plans(parent, drafts):
     """The procedure index requires a static owner. Keep its bounded pass for confirmed listings."""
-    return [parent, *(p for p, _ in drafts.values() if not p.get('provisional_owner'))]
+    return [parent, *(p for p, _ in drafts.values() if not auto_schedule.compiler_only(p))]
 
 
 def preview(config, *, ledger=False, blockers=False):
@@ -753,7 +755,7 @@ def run(config, units, limit=0, *, continuation=False, production=False, before_
                 rows = auto.checkpoint(view, plan, image, state, rows)
             state['checked'] = ['baseline']
             atomic_json(root/'run.json', state)
-        trial = None if plan.get('provisional_owner') else auto_repair.prerequisite(view, plan, image, state, rows)
+        trial = None if auto_schedule.compiler_only(plan) else auto_repair.prerequisite(view, plan, image, state, rows)
         if trial:
             trials.append(dict(unit=key, **trial))
         if policy:
