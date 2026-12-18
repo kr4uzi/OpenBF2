@@ -539,6 +539,24 @@
       "runtime": "33:34",
       "source": "src/Game/GameEvents/VoipPlayerMuteEvent.cpp"
     },
+    "33:559": {
+      "bodies": {
+        "33:15317": "slot_33_15317",
+        "33:28972": "slot_33_28972",
+        "33:41842": "slot_33_41842",
+        "33:45528": "slot_33_45528"
+      },
+      "kind": "source",
+      "name": "VoipSessionEvent.cpp",
+      "option_set": "streams",
+      "partial": {
+        "33:28972": "different",
+        "33:41842": "different",
+        "33:45528": "unverified"
+      },
+      "runtime": "33:34",
+      "source": "src/Game/GameEvents/VoipSessionEvent.cpp"
+    },
     "33:565": {
       "bodies": {
         "33:14178": "slot_33_14178",
