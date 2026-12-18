@@ -183,6 +183,23 @@
       "runtime": "33:34",
       "source": "src/Game/GameEvents/ConnectionTypeEvent.cpp"
     },
+    "33:2144": {
+      "bodies": {
+        "33:16980": "slot_33_16980",
+        "33:28296": "slot_33_28296",
+        "33:43249": "slot_33_43249",
+        "33:47136": "slot_33_47136"
+      },
+      "kind": "source",
+      "name": "WeaponHudCompTemplate.cpp",
+      "option_set": "streams",
+      "partial": {
+        "33:16980": "different",
+        "33:28296": "different"
+      },
+      "runtime": "33:34",
+      "source": "src/Game/Objects/WeaponHudCompTemplate.cpp"
+    },
     "33:237": {
       "bodies": {
         "33:42946": "slot_33_42946",
