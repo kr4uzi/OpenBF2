@@ -190,9 +190,12 @@ def _production(config):
 
 def report(config):
     """Use engine manifests directly, without adding their usage-log copies a second time."""
+    from . import auto_attribution
     try:
-        result = _report(config, auto_supervise._read(auto_supervise._path(config)))
+        state = auto_supervise._read(auto_supervise._path(config))
+        result = _report(config, state)
         result['production'] = _production(config)
+        result['attribution'] = auto_attribution.report(config, state=state, compact=True)
         return result
     except (OSError, KeyError, ValueError, TypeError, AttributeError, OverflowError):
         raise ReconError('malformed supervisor accounting inputs') from None

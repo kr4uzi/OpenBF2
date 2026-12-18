@@ -3,6 +3,7 @@ from copy import copy
 import re
 import threading
 import time
+import uuid
 
 from . import auto, auto_advance, auto_commit, auto_dashboard, auto_discover, auto_pilot, build, journal
 from .config import ReconError
@@ -231,6 +232,15 @@ def _supervise(view, units, limit, passes, retries, publish, windows, resume):
             state['pilot'] = auto_pilot.start(prior)
     if publish and limit and state.get('pilot', {}).get('status') != 'passed':
         state['pilot'] = auto_pilot.start(state.get('pilot'))
+    if publish:
+        # Older claims have no comparable wall-clock or production baseline.
+        from . import auto_attribution
+        if 'attribution' not in state:
+            state['attribution'] = dict(run=uuid.uuid4().hex, started=time.time(), first_pass=state['passes']+1,
+                                        baseline=auto_attribution.baseline(view))
+        tracking = state['attribution']
+        tracking.pop('stopped', None)
+        view.attribution_run = tracking['run']
 
     def pending():
         return publish and state.get('pilot', {}).get('status') == 'waiting'
@@ -284,6 +294,8 @@ def _supervise(view, units, limit, passes, retries, publish, windows, resume):
             return True
 
     def stop(status, reason):
+        if publish:
+            tracking['stopped'] = time.time()
         state['status'] = status
         activity['phase'] = status
         state['stopped' if status in ('paused', 'blocked') else 'reason'] = reason
@@ -308,6 +320,8 @@ def _supervise(view, units, limit, passes, retries, publish, windows, resume):
             state['attempt'] = 0
         # An older checkpoint lacks a per-pass count. Its total still binds.
         state.setdefault('pass_start', state['dispatched'])
+        if publish:
+            view.attribution_pass = state['passes']+1
         view.publication_pilot = pending()
         if view.publication_pilot:
             view.pilot_remaining = min(limit-state['dispatched'], auto_pilot.BUDGET-state['pilot']['used'])
@@ -319,6 +333,8 @@ def _supervise(view, units, limit, passes, retries, publish, windows, resume):
 
         try:
             result = auto_dashboard.run(view, advance) if publish else advance()
+            if publish:
+                auto_attribution.checkpoint(view, state)
             row = state['last'] = _report(result)
             if publication := result.get('publication'):
                 row['publication'] = publication

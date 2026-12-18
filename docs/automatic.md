@@ -25,6 +25,7 @@ the current limits of the compiler evidence.
 | `python3 -m recon auto recheck` | Prepare or recheck all continuation owners without model calls. |
 | `python3 -m recon auto status` | Read coverage, pending differences, tier use and costs. The isolated totals include the continuation and all measured additional files. |
 | `python3 -m recon auto efficiency` | Read the current supervisor's API spend, repeated attempts, truncations, exact functions and accepted units. |
+| `python3 -m recon auto attribution` | Compare prompts, models, effort, supplied evidence, complexity and verified output. Add `--symbol 33:52316` to trace a single symbol. |
 | `python3 -m recon auto evidence` | Build the private editor index, compare supported methods across images and read cached procedure observations. No worker calls. |
 | `python3 -m recon auto evidence --symbol 33:56334` | Also show the observations for this Linux symbol. Repeat the selector for other functions. |
 | `python3 -m recon auto schedule` | Preview pending worker priorities, saved batches, deferrals and new file admissions for production. No builds or worker requests. |
@@ -144,6 +145,66 @@ on the configured compilation host. These counters include repeated checks.
 File trials, repairs and local-only passes update at pass completion.
 `first_pass` marks where local accounting began when resuming an older run.
 The report also includes the pilot reservation count and stop reason.
+
+**Measuring reconstruction.** The `attribution.window` section of
+`auto efficiency` starts with the first instrumented applying supervisor
+checkpoint and survives a restart. Its `new_bytes_per_usd` divides newly
+verified production code bytes by function and class review request
+costs in that window. Failures and escalations contribute to spending.
+Earlier work can reach production during the window. Wall hours include
+compilation, verification, waiting and pauses between resumptions. The
+clock stops at a recorded stop. Unknown charges leave cost rates null.
+
+Each delivered comparison records exact symbols, address intervals,
+normalized source body hashes where slots exist and changes from the
+preceding build. When publication is configured, credit waits for
+delivery. An unchanged verified baseline earns zero. A missing baseline
+or gap in measured comparisons leaves the gain unknown. Overlapping
+aliases cannot multiply byte credit.
+
+`auto attribution` also groups currently mapped functions by their source.
+It recognizes reference baselines, mechanical rewrites, checked decompiler
+expressions, worker candidates and dependency repairs. Missing or
+conflicting origins remain unclassified. Compiler-generated functions
+and symbols without individual C++ slots can appear in the joint totals
+without a unique author. A prompt receives production credit only for a
+matching owner, symbol and body with a unique supporting claim.
+
+A model receives credit for its own winning request. A prompt group
+includes the entire claim, including escalation. Only claims started
+within the window receive prompt-specific new production credit.
+Older prompts remain unversioned. Historical packet contents and effort
+are reported only when their original hashes can still be checked.
+The private ledger under `state/auto-attribution/` contains checksummed
+claim records, production comparisons and source attribution. It stores
+hashes and observed facts, omitting prompt text, replies and credentials.
+It cannot grant matches, authorize spending or affect job selection.
+
+**Comparing prompts.** Set `prompt_experiment_percent = 10` in the local
+`[run]` section to assign 10% of fresh automatic Linux HTTP function jobs
+to each of two groups. The control uses the standard instructions. The
+treatment asks for one change explaining the first differing instruction
+while preserving the matching prefix. The remaining 80% follow the ordinary
+route. The default is zero and the maximum is 50. Allocation uses a stable
+hash of the experiment, original program and symbol. A saved session keeps
+its group through escalation and recovery. No extra job or attempt is
+created. The publication pilot, manual work, scoped recovery and earned
+retries are excluded from new experimental assignments. Design instructions
+stay unchanged.
+
+Each experimental request records hashes of the common template,
+instructions, variant and composed prompt, plus the model, effort,
+evidence sections and available graph counts. The detailed report shows
+the raw groups. `comparisons` additionally pairs completed control and
+treatment groups using the same initial model, effort, tier, template,
+allocation, evidence and bands for size, open dependencies, indirect
+calls and initial match. Sizes split at 64 and 256 bytes. Open dependency
+counts split at zero and seven. The initial match splits at 80%.
+Unknown graph counts stay separate. Each comparable group is weighted
+by the smaller arm. `exact_rate_difference` is treatment minus control,
+expressed as a fraction. Without comparable observations the list is
+empty. Supplied evidence alone cannot tell which hint caused a match.
+Small samples are descriptive and never change prompt selection.
 
 To overlap independent work, set the following keys in the existing
 `[run]` table of the ignored local configuration.

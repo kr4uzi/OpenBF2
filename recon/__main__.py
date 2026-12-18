@@ -106,7 +106,7 @@ def parser():
     auto.add_argument('action', choices=['prepare', 'run', 'status', 'verify', 'continue', 'recheck',
                                          'discover', 'schedule', 'evidence', 'expand', 'repair', 'profiles', 'eligible', 'publish',
                                          'bootstrap', 'advance', 'promote', 'supervise', 'windows', 'targets',
-                                         'globals', 'templates', 'efficiency', 'ledger', 'blockers'])
+                                         'globals', 'templates', 'efficiency', 'attribution', 'ledger', 'blockers'])
     auto.add_argument('--program', help='one registered PE target, or a paired diagnostic for windows')
     auto.add_argument('--passes', type=int, help='maximum supervisor passes, default until idle or stopped')
     auto.add_argument('--retries', type=int, help='supervisor retries per pass for transient build-host failures')
@@ -197,7 +197,7 @@ def main(argv=None):
                     or args.limit is not None and args.limit < 1
                     or args.units is not None and (args.action not in ('expand', 'advance', 'promote', 'supervise', 'targets') or args.units < 1)
                     or args.apply and args.action not in ('bootstrap', 'advance', 'promote', 'supervise')
-                    or args.action not in ('eligible', 'publish', 'evidence') and args.symbol
+                    or args.action not in ('eligible', 'publish', 'evidence', 'attribution') and args.symbol
                     or args.unit is not None and (not args.unit or args.action not in ('eligible', 'publish', 'recheck', 'promote'))
                     or args.unit and args.units is not None
                     or args.action not in ('eligible', 'publish', 'bootstrap', 'profiles') and args.profile is not None
@@ -225,6 +225,9 @@ def main(argv=None):
             elif args.action == 'efficiency':
                 from . import auto_efficiency
                 result = auto_efficiency.report(config)
+            elif args.action == 'attribution':
+                from . import auto_attribution
+                result = auto_attribution.report(config, symbols=args.symbol)
             elif args.action in ('discover', 'schedule', 'ledger', 'blockers'):
                 with command_signals(), run_lock(config.root):
                     if args.action in ('ledger', 'blockers'):
