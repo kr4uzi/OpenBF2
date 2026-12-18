@@ -459,6 +459,9 @@ def replay(config, image, baseline, files, desc, accepted, profile, trials):
         counts = counts or _production(after, previous, current, accepted, partials)
         if snapshot is not None:
             _remember(snapshot, _snapshot(image, after, files, desc), current, checked)
+        if getattr(config, 'attribution_run', None):
+            from . import auto_attribution_production
+            auto_attribution_production.preimage(config, image, baseline, previous)
         return units, counts
 
 

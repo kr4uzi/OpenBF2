@@ -3,7 +3,7 @@ from hashlib import sha256
 import json
 from types import SimpleNamespace
 
-from . import auto_commit, build, comparison, headers, progress, progress_match
+from . import auto_attribution_production as attribution, auto_commit, build, comparison, headers, progress, progress_match
 from .auto_plan import PROGRAM
 from .config import ReconError
 from .util import atomic_bytes, atomic_json, digest, file_hash
@@ -132,6 +132,7 @@ def _blocked(result, error):
 
 
 @progress_match.publication()
+@attribution.observing()
 def run(config, execute):
     """Keep the original input digest across interrupted or failed publications."""
     path = config.root/INTENT
@@ -139,6 +140,8 @@ def run(config, execute):
         batch, recovered = auto_commit.begin(config)
     except ERRORS as error:
         return dict(status='blocked', publication=dict(status='blocked', reason=str(error)))
+    if recovered:
+        attribution.published(config, recovered)
     try:
         inputs, before, report = _preflight(config, path)
     except ERRORS as error:
@@ -154,6 +157,7 @@ def run(config, execute):
             if observe := getattr(config, 'automatic_phase', None):
                 observe('measuring installed sources for the dashboard')
             report = _refresh(config, path, inputs, before, measured, batch)
+            attribution.stage(config, inputs, measured)
         if report:
             result['dashboard'] = report
         path.unlink()
@@ -165,6 +169,9 @@ def run(config, execute):
                 observe('publishing verified source and progress')
             if published := batch.finish():
                 result['publication'] = published
+                attribution.published(config, published)
         except ERRORS as error:
             result.update(status='blocked', publication=dict(status='blocked', reason=str(error)))
+    elif report:
+        attribution.published(config, None)
     return result

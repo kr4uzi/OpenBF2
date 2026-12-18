@@ -207,7 +207,7 @@ def _bins(spans, cells, labels):
     return bins
 
 
-def _coverage(ledger, libraries, cells, sections=None):
+def _coverage(ledger, libraries, cells, sections=None, *, exact_ranges=None):
     """Sweep function bytes and optional half-open executable section ranges.
 
     A byte is exact or library-covered only by unanimous covering rows. An
@@ -242,6 +242,11 @@ def _coverage(ledger, libraries, cells, sections=None):
             _require(sections is None or inside)
             state = ('todo' if 'todo' in active or ('library' in active and len(active) > 1)
                      else 'near' if 'near' in active else next(iter(active)))
+            if exact_ranges is not None and state == 'exact' and length:
+                if exact_ranges and exact_ranges[-1][1] == previous:
+                    exact_ranges[-1][1] = address
+                else:
+                    exact_ranges.append([previous, address])
             total += length
             spans.append((total, state))
         if inside:
@@ -329,10 +334,16 @@ def measure(config, program, manifest=None, cells=256):
         # without function symbols and excluding SHT_NOBITS.
         sections = [(s.address, s.address+s.size) for s in image.sections
                     if s.flags & 4 and s.kind != 8 and s.size]
-        coverage, heatmap, regions = _coverage(result['ledger'], libraries, cells, sections)
-        return dict(authority='match.all', input=source, program_sha256=original_hash,
-                    functions=functions, units=units, partial_units=partial,
-                    bytes=coverage, heatmap=heatmap, regions=regions,
-                    joint=dict(state=joint['state'], uncovered=len(joint['uncovered'])), vtables=tables)
+        tracking = manifest is None and pending is not None and getattr(config, 'attribution_run', None)
+        intervals = [] if tracking else None
+        coverage, heatmap, regions = _coverage(result['ledger'], libraries, cells, sections, exact_ranges=intervals)
+        summary = dict(authority='match.all', input=source, program_sha256=original_hash,
+                       functions=functions, units=units, partial_units=partial,
+                       bytes=coverage, heatmap=heatmap, regions=regions,
+                       joint=dict(state=joint['state'], uncovered=len(joint['uncovered'])), vtables=tables)
+        if tracking:
+            from . import auto_attribution_production
+            auto_attribution_production.capture(config, program, image, result['ledger'], intervals, summary)
+        return summary
     except (OSError, ValueError, LookupError, TypeError, RuntimeError, ReconError):
         raise ReconError('Production measurement '+reason+'.') from None
