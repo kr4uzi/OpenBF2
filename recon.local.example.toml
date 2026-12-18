@@ -55,6 +55,10 @@ path = ""
 # class_budget = 0
 # Optional reproducible file and function draws after the publication pilot.
 # random_seed = 42
+# Optional percentage per arm for fresh supervised Linux function jobs.
+# 10 assigns 10% to the alternative prompt and 10% to the concurrent control.
+# 0 (default) disables allocation. The maximum is 50. No extra jobs are sent.
+# prompt_experiment_percent = 0
 
 # Optional publication destination. See docs/automatic.md.
 # [publication]

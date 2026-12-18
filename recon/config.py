@@ -179,7 +179,7 @@ class Config:
         for key, lower, upper in (('compile_workers', 0, 4), ('parallel_jobs', 1, 12),
                                   ('jobs_per_pass', 1, 24), ('near_match_attempts', 0, 8),
                                   ('class_jobs', 0, 3), ('class_budget', 0, 10000),
-                                  ('random_seed', 0, 2**63-1)):
+                                  ('random_seed', 0, 2**63-1), ('prompt_experiment_percent', 0, 50)):
             if key in run:
                 expect(run[key], int, 'run.' + key)
                 if not lower <= run[key] <= upper:
@@ -191,7 +191,7 @@ class Config:
             raise ReconError('run.class_jobs: require HTTP, a class budget and spare worker capacity')
         if set(run) - {'workers', 'lease_seconds', 'max_attempts', 'gates', 'tmp_entries', 'tmp_depth',
                        'jobs_per_pass', 'near_match_attempts', 'class_jobs', 'class_budget', 'workers_first',
-                       'http_only', 'compile_workers', 'parallel_jobs', 'random_seed'}:
+                       'http_only', 'compile_workers', 'parallel_jobs', 'random_seed', 'prompt_experiment_percent'}:
             raise ReconError('run: unknown key')
         from .chat import DEFAULTS
         chat = self.data.setdefault('chat', {})

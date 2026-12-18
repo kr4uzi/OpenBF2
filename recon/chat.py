@@ -12,7 +12,7 @@ import uuid
 
 from .config import ReconError
 from .lifetime import CommandInterrupted
-from . import workers as w
+from . import auto_experiment, workers as w
 from .usage import (accounting, reservation, tokens, record_usage, check_capacity,
                     budget_reason, request_bound, require_budget)
 from .packets import fenced
@@ -61,9 +61,14 @@ def fixed_prefix(config, metadata):
     placeholders = all('packet/'+f+'/placeholder.md' in metadata['protected'] for f in metadata['functions'])
     context = metadata.get('shared_context', '')
     if metadata.get('handoff'):
-        context += '\nPrior candidate and evidence:\n'+metadata['handoff']
-    rules = RULES + (AUTO_RULE if automatic(metadata) else '')
-    return rules+(TRIAL_RULE if metadata.get('trial', False) and placeholders else '')+'\nShared context:\n'+bounded_text(context, config.data['chat']['context_bytes'], 'context')+'\n'
+        context += auto_experiment.HANDOFF+metadata['handoff']
+    rules = RULES
+    if automatic(metadata):
+        rules += AUTO_RULE+auto_experiment.variant(metadata['task'].get('prompt_experiment'))
+    if metadata.get('trial', False) and placeholders:
+        rules += TRIAL_RULE
+    return auto_experiment.PREFIX.format(
+        rules=rules, context=bounded_text(context, config.data['chat']['context_bytes'], 'context'))
 
 
 def best_attempt(results, function):
@@ -75,7 +80,7 @@ def best_attempt(results, function):
     return max((k for k in results if k.split('/')[0] == function), key=rank, default=None)
 
 
-def compose(config, folder, metadata, functions):
+def compose(config, folder, metadata, functions, *, capture=None):
     settings = config.data['chat']
     # No job identity, paths, counters or open-function list enter this prefix.
     prefix = fixed_prefix(config, metadata)
@@ -83,7 +88,7 @@ def compose(config, folder, metadata, functions):
     names = labels(metadata)
     sections = []
     for function in functions:
-        heading = '## '+names[function]+'\n'
+        heading = auto_experiment.HEADING.format(label=names[function])
         budget = share-len((heading+'\n').encode())
         key = best_attempt(metadata['results'], function)
         real_packet = 'packet/'+function+'/packet.md' in metadata['protected']
@@ -91,13 +96,15 @@ def compose(config, folder, metadata, functions):
         if real_packet or not key:
             name = 'packet.md' if real_packet else 'placeholder.md'
             packet = w.job_read(folder, folder/'packet'/function/name, settings['packet_bytes']).decode('utf-8')
+        if capture is not None and real_packet:
+            capture['packet'] = packet
         if key:
             candidate = w.job_read(folder, folder/'try'/key/'candidate.cpp', w.MAX_CANDIDATE_BYTES).decode('utf-8')
             result = metadata['results'][key]
             title = 'Best candidate' if result.get('evidence') else 'Last candidate'
-            draft = title+':\n'+fenced(candidate, 'cpp')+'Compare differences:\n'
+            draft = auto_experiment.FEEDBACK.format(title=title, candidate=fenced(candidate, 'cpp'))
             if len((packet+draft).encode()) > budget:
-                draft = title+' omitted: request byte limit.\nCompare differences:\n'
+                draft = auto_experiment.OMITTED.format(title=title)
             packet += draft
             packet += shorten(result['verdict'], min(settings['feedback_bytes'], budget-len(packet.encode())))
         section = heading+packet+'\n'
@@ -423,7 +430,8 @@ def _run_chat(config, tier, model, folder, compare, metadata, slot):
                 record_usage(config, folder, metadata)
                 reserve = check_capacity(config, folder, metadata, model, open_functions)
                 try:
-                    request = compose(config, folder, metadata, open_functions)
+                    capture = {}
+                    request = compose(config, folder, metadata, open_functions, capture=capture)
                 except (ReconError, OSError, UnicodeError) as error:
                     metadata.update(status='failed', reason=str(error))
                     w.save_job(folder, metadata)
@@ -449,6 +457,9 @@ def _run_chat(config, tier, model, folder, compare, metadata, slot):
                               functions=open_functions, exact_functions=0)
                 if config.data['models'][model].get('transport', 'http') == 'http':
                     record['key_name'] = config.data['models'][model]['key']
+                    if bounded and (experiment := metadata['task'].get('prompt_experiment')):
+                        record['prompt'] = auto_experiment.observation(
+                            experiment, settings, RULES+AUTO_RULE, request, capture['packet'])
                 if bounded:
                     record['output_limit'] = output_limit
                 metadata['chat_pending'] = pending

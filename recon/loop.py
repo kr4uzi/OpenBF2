@@ -6,7 +6,7 @@ import re
 import time
 import uuid
 
-from . import assessment, build, chat, journal, packets, type_retry, usage, worker_context, workers
+from . import assessment, auto_experiment, build, chat, journal, packets, type_retry, usage, worker_context, workers
 from .comparison import CompileError, Unit
 from .config import ReconError
 from .util import atomic_bytes, atomic_json, digest, file_hash
@@ -486,6 +486,10 @@ def _solve(config, task, unit, pilot, both, approval, *, queue=None):
         # its original prompts and output budget even on later tiers.
         if automatic_worker:
             session['automatic_chat'] = 1
+            if unit.program == auto_experiment.PROGRAM and any(
+                    tier != 'design' and config.data['models'][model]['kind'] == 'chat'
+                    and config.data['models'][model].get('transport', 'http') == 'http' for tier, model in route):
+                session['prompt_experiment'] = auto_experiment.freeze(config, unit, task['symbol'])
             pending = getattr(config, 'automatic_dependencies', {}).get(task['symbol'])
             if pending is not None and getattr(config, 'publication_pilot', None) is False:
                 session['open_dependencies'] = pending
@@ -505,6 +509,10 @@ def _solve(config, task, unit, pilot, both, approval, *, queue=None):
             atomic_json(path, session)
     elif session['both'] != both or unit.unit != session['unit']:
         raise ReconError('existing bounded task has a different mode or unit')
+    if 'prompt_experiment' in session:
+        if not automatic_worker or session.get('automatic_chat') != 1:
+            raise ReconError('prompt experiment outside automatic work')
+        auto_experiment.validate(session['prompt_experiment'], unit, task['symbol'])
     if 'open_dependencies' in session:
         from .auto_schedule import HEAVY_DEPENDENCIES
         pending = session['open_dependencies']
@@ -541,6 +549,8 @@ def _solve(config, task, unit, pilot, both, approval, *, queue=None):
         if (session.get('automatic_chat') == 1 and settings['kind'] == 'chat'
                 and settings.get('transport', 'http') == 'http'):
             binding['automatic_chat'] = 1
+            if tier != 'design' and 'prompt_experiment' in session:
+                binding['prompt_experiment'] = session['prompt_experiment']
         if not workers.manifest_path(folder).exists():
             if tier in session['jobs'] or (folder.exists() and session.get('initializing') != handle):
                 raise ReconError('incomplete job folder, refusing to reset its budget')
@@ -569,6 +579,7 @@ def _solve(config, task, unit, pilot, both, approval, *, queue=None):
         atomic_json(path, session)
         metadata = workers.read_job(folder)
         if (metadata['functions'] != [function] or metadata['task']['model'] != model or
+                metadata['task'].get('prompt_experiment') != binding.get('prompt_experiment') or
                 metadata['trial'] != pilot or metadata['tier'] != tier):
             raise ReconError('saved job does not match task')
         if metadata['status'] == 'escaped':

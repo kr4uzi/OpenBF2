@@ -506,8 +506,21 @@ def _process(work, image, cancelled=None):
             if (row['symbol'] in selected and not row.get('retry') and pending is not None
                     and pending >= HEAVY_DEPENDENCIES):
                 dependencies[row['symbol']] = pending
-    if cancelled is not None or dependencies:
+    prompt_facts = {}
+    if q.plan['profile'].get('program') == auto_plan.PROGRAM:
+        notes = getattr(view, 'exact_callees', {})
+        for item in group[1]:
+            sid = item['symbol']
+            graph = q.policy.graph.get(sid) or {}
+            prompt_facts[sid] = dict(
+                fresh=not (q.interrupted or q.replay or sid in q.retries or sid in q.state.get('retried', {})
+                           or q.policy.owners is not None),
+                open_dependencies=_pending(q.policy, item, notes.get(sid, ())),
+                indirect=graph.get('indirect'))
+    if cancelled is not None or dependencies or prompt_facts:
         view = copy(view)
+    if prompt_facts:
+        view.automatic_prompt_facts = prompt_facts
     if dependencies:
         view.automatic_dependencies = dependencies
     if cancelled is not None:
