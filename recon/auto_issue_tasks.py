@@ -16,7 +16,7 @@ _LABELS = {
 
 
 def _header(kind):
-    if kind == family.READ:
+    if kind in (family.READ, family.DECODE):
         return family.serial.STREAM
     return 'src/Core/Ids.h' if kind == 'external-interface-id' else auto_returns.BASE
 
@@ -94,6 +94,17 @@ def tasks(board):
                 if previous.get('storage'):
                     task.update(status='storage', globals=previous['storage']['globals'])
             yield task, q, item, pin
+            # A header conflict can prevent the owner stage from ever trying
+            # its separate scalar words. Require a measured helper mismatch
+            # on these same inputs before proposing the body alone.
+            if (kind == family.READ and previous and previous.get('kind') == family.READ
+                    and previous.get('symbol') == sid and previous.get('owners') == [unit]
+                    and previous.get('headers') == [path] and previous.get('status') == 'rejected'
+                    and previous.get('state') == 'different' and previous.get('measured')
+                    and previous.get('reason') == 'target remains unresolved' and not previous.get('storage')):
+                key, second = _receipt(q.state, family.DECODE, plan, item, row)
+                yield dict(task, key=key, kind=family.DECODE,
+                           status=second['status'] if second else 'pending'), q, item, pin
             # Try inline value helpers only after the basic registry lookup
             # compiled but disagreed. Never repeat a provisional storage match.
             if (kind == family.REGISTRY and previous and previous.get('state') == 'different'
@@ -126,6 +137,16 @@ def _prepare(q, item, image, task, pin):
     body = proposal.get('body', '').encode() or None
     if body:
         comparison.body_bytes(body)
+    if task['kind'] == family.DECODE:
+        # A previous worker may have supplied this very body.
+        if not body:
+            return
+        candidate = sha256(body).hexdigest()
+        prior = q.state.get('retried', {}).get(sid, {}).get('report', {})
+        if any(e.get('candidate') == candidate
+               for report in (q.state['finished'][sid], prior)
+               for job in report.get('runs', ()) for e in job.get('evidence', ())):
+            return
     return proposal, body
 
 
@@ -147,8 +168,11 @@ def run(board, image, limit):
         if not prepared:
             continue
         proposal, body = prepared
-        trial = auto_repair.check(q.view, q.plan, image, q.state, q.rows, task['key'], item,
-                                  proposal, body, shared=task['kind'])
+        if task['kind'] == family.DECODE:
+            trial = auto_repair.check_reader(q, image, task, item, pin, proposal, body)
+        else:
+            trial = auto_repair.check(q.view, q.plan, image, q.state, q.rows, task['key'], item,
+                                      proposal, body, shared=task['kind'])
         if trial['status'] != 'accepted':
             q.state.setdefault('type_trials', {})[task['key']] = trial
             atomic_json(q.root/'run.json', q.state)

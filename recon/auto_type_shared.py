@@ -210,8 +210,8 @@ def propose(config, plan, image, files, row, item, kind):
     slots = family.slot(image, cls, index, symbol)
     if not slots:
         return
-    if kind == family.READ:
-        return family.reader(cls, files[path], marker, headers, header, image, symbol, calls, listing)
+    if kind in (family.READ, family.DECODE):
+        return family.reader(cls, files[path], marker, headers, header, image, symbol, calls, listing, kind=kind)
     if kind == family.CLIENT:
         proposal = _client(cls, files[path], marker, header, headers, image)
         if proposal and cls in family.CLIENT_IDS:

@@ -12,10 +12,12 @@ CLIENT_IDS = {'EnterVehicleEvent', 'ExitVehicleEvent', 'DestroyObjectEvent', 'De
 REGISTRY = 'event-registry-width'
 SCALAR = 'event-scalar-width'
 READ = 'event-typed-fields'
+DECODE = 'event-decoded-fields'
 _HEADER = re.compile(r'src/Game/(?:GameEvents|Common)/(\w+Event)\.h', re.ASCII)
 _READER = re.compile(r'dice::hfe::(\w+Event)::deSerialize\(dice::hfe::io::BitStream\*\)', re.ASCII)
 _WRITER = re.compile(r'dice::hfe::(\w+Event)::serialize\(dice::hfe::io::BitStream\*\)', re.ASCII)
-METHODS = {CLIENT: (auto_returns.METHOD, 9), READ: (_READER, 11), REGISTRY: (_WRITER, 12), SCALAR: (_WRITER, 12)}
+METHODS = {CLIENT: (auto_returns.METHOD, 9), READ: (_READER, 11), DECODE: (_READER, 11),
+           REGISTRY: (_WRITER, 12), SCALAR: (_WRITER, 12)}
 
 
 def slot(image, cls, index, symbol):
@@ -185,6 +187,10 @@ def _read_widths(listing, address):
         raw = bytes.fromhex(instruction['bytes'])
         if len(raw) == 5 and 0xb8 <= raw[0] <= 0xba:
             constants[raw[0]-0xb8] = int.from_bytes(raw[1:], 'little')
+        elif len(raw) == 1 and 0x50 <= raw[0] <= 0x57:
+            # A register push moves the argument slots relative to ESP,
+            # but preserves an immediate still held in EAX, ECX or EDX.
+            width = None
         elif len(raw) == 8 and raw[:4] == b'\xc7\x44\x24\x08':
             width = int.from_bytes(raw[4:], 'little')
         elif len(raw) == 4 and raw[0] == 0x89 and raw[1] & 0xc7 == 0x44 and raw[2:] == b'\x24\x08':
@@ -209,8 +215,8 @@ def _read_widths(listing, address):
                 width = None
 
 
-def reader(cls, text, marker, headers, header, image, symbol, calls, listing):
-    """Check ordered readBits calls before trying the pinned helpers without a base class edit."""
+def reader(cls, text, marker, headers, header, image, symbol, calls, listing, *, kind=READ):
+    """Check ordered readBits calls before trying either spelling of the scalar reads."""
     stream = headers[serial.STREAM].encode()
     if (sha256(stream).hexdigest() != serial._STREAM_SHA
             or symbol.name != f'_ZN4dice3hfe{len(cls)}{cls}11deSerializeEPNS0_2io9BitStreamE'
@@ -218,13 +224,23 @@ def reader(cls, text, marker, headers, header, image, symbol, calls, listing):
             or symbol.binding != 1 or image.relocated(symbol.value, symbol.size)
             or not auto_slots.declarations(text, marker, '').startswith('// Target dice::hfe::'+cls+'::deSerialize\n')):
         return
-    parsed = _read_fields(events._body(text, marker, cls, 'deSerialize'), headers[header])
+    original = events._body(text, marker, cls, 'deSerialize')
+    parsed = _read_fields(original, headers[header])
     if not parsed:
         return
     widths, body = parsed
     target = image.function('_ZN4dice3hfe2io9BitStream8readBitsEPvj').value
     observed = list(_read_widths(listing, symbol.value))
     if calls != [(site, target) for site, _ in observed] or widths != [bits for _, bits in observed]:
+        return
+    if kind == DECODE:
+        # Reuse the owner proposal only when the linked stack words and
+        # member stores also agree. Keep the queue's original declarations.
+        from . import auto_startup
+        code = auto_startup._code(image, symbol)
+        changed = events.scalar_reader(original, code, calls, symbol.value, target)
+        if changed:
+            return dict(kind=DECODE, type='dice::hfe::io::BitStream', body=changed, changes={})
         return
     return dict(kind=READ, type='dice::hfe::io::BitStream', body=body,
                 changes={serial.STREAM: events._typed(stream).decode()})

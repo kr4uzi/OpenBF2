@@ -178,6 +178,19 @@ def linkage(queue, image):
     return trial
 
 
+def check_reader(queue, image, task, item, pin, proposal, body):
+    """Recreate a source-only reader and apply the ordinary whole-queue checks."""
+    from . import auto_event_family as family, auto_issue_tasks
+    sid = item['symbol']
+    if (task['kind'] != family.DECODE or proposal['kind'] != family.DECODE or proposal['changes'] or not body
+            or task['key'] != auto_issue_tasks._key(family.DECODE, queue.plan, item, queue.rows[sid])
+            or auto_issue_tasks._prepare(queue, item, image, task, pin) != (proposal, body)):
+        raise ReconError('changed scalar reader evidence')
+    unit = auto.Candidate(queue.view, queue.plan, item, queue.rows[sid])
+    return _check_edits(queue.view, queue.plan, image, queue.state, queue.rows, task['key'], item,
+                        proposal, unit, {unit.source: unit.body(body)})
+
+
 def check(config, plan, image, state, current, key, item, proposal, body, *, typed=None, shared=None):
     root = auto_plan.folder(config)
     tree = root/'current'

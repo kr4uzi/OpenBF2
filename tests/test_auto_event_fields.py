@@ -8,15 +8,55 @@ from unittest.mock import patch
 
 import test_auto_reconcile as reconciliation
 from match_fixtures import u32
-from recon import (auto, auto_event_family as family, auto_issues, auto_plan, auto_schedule,
+from recon import (auto, auto_event_family as family, auto_issue_tasks, auto_issues, auto_plan, auto_schedule,
                    auto_type_events as events, build, comparison, disasm)
 from recon.util import atomic_bytes, atomic_json, digest
 from test_auto_event_reader import ADDRESS, BODY, METHOD, PATH, TARGET, TEXT
 from test_auto_reconcile import pin
 
 
+def scalar_listing():
+    """Synthetic instruction stream with two independent stack words and member stores."""
+    code = bytearray()
+    instructions = []
+
+    def emit(hex_bytes, mnemonic, operands=''):
+        raw = bytes.fromhex(hex_bytes)
+        if mnemonic == 'call':
+            raw += u32(TARGET-ADDRESS-len(code)-5)
+        instructions.append(dict(bytes=raw.hex(), offset=len(code), mnemonic=mnemonic, operands=operands))
+        code.extend(raw)
+
+    emit('55', 'push', '%ebp')
+    emit('89e5', 'mov', '%esp,%ebp')
+    emit('83ec28', 'sub', '$0x28,%esp')
+    for raw, operands in [('895df8', '%ebx,-8(%ebp)'), ('8975fc', '%esi,-4(%ebp)'),
+                          ('8b5d08', '8(%ebp),%ebx'), ('8b750c', '12(%ebp),%esi')]:
+        emit(raw, 'mov', operands)
+    for slot, width in [('f4', 8), ('f0', 1)]:
+        emit('b8'+u32(width).hex(), 'mov', f'${width},%eax')
+        emit('89442408', 'mov', '%eax,8(%esp)')
+        emit('8d45'+slot, 'lea', 'word,%eax')
+        emit('c745'+slot+'00000000', 'mov', '$0,word')
+        emit('89442404', 'mov', '%eax,4(%esp)')
+        emit('893424', 'mov', '%esi,(%esp)')
+        emit('e8', 'call')
+        if width == 8:
+            emit('8b45f4', 'mov', '-12(%ebp),%eax')
+            emit('88430c', 'mov', '%al,12(%ebx)')
+        else:
+            emit('837df001', 'cmp', '$1,-16(%ebp)')
+            emit('0f944310', 'sete', '16(%ebx)')
+    emit('807e1c00', 'cmp', '$0,28(%esi)')
+    emit('7400', 'je')
+    while len(code) < 134:
+        emit('90', 'nop')
+    emit('c3', 'ret')
+    return instructions, bytes(code)
+
+
 class EventFields(unittest.TestCase):
-    def queue(self, *, first_width=8, source=TEXT):
+    def queue(self, *, first_width=8, source=TEXT, saves=(), scalar=False):
         root = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
         unit, sid = '33:5', '33:7'
         view = SimpleNamespace(root=root, pool_unit=unit)
@@ -38,17 +78,19 @@ class EventFields(unittest.TestCase):
         deps = build.dependency_hashes(tree, ['/checkout/'+p for p in files])
 
         instructions, code = [], b''
-        for raw in [b'\xb8'+u32(first_width), bytes.fromhex('89442408'), b'\xe8',
+        for raw in [b'\xb8'+u32(first_width), *saves, bytes.fromhex('89442408'), b'\xe8',
                     bytes.fromhex('c7442408')+u32(1), b'\xe8', b'\xc3']:
             if raw == b'\xe8':
                 raw += u32(TARGET-ADDRESS-len(code)-5)
             instructions.append(dict(bytes=raw.hex(), offset=len(code)))
             code += raw
+        if scalar:
+            instructions, code = scalar_listing()
         self.symbol = SimpleNamespace(table=33, index=7, name=METHOD, binding=1, kind=2,
                                       value=ADDRESS, section=1, size=len(code))
         self.target = SimpleNamespace(value=TARGET)
         self.image = SimpleNamespace(data=code, symtab=[self.symbol], relocated=lambda *_: False,
-                                     section=lambda _: SimpleNamespace(address=ADDRESS), bytes=lambda *_: code,
+                                     section=lambda _: SimpleNamespace(address=ADDRESS, flags=6), bytes=lambda *_: code,
                                      function={'_ZN4dice3hfe2io9BitStream8readBitsEPvj': self.target}.__getitem__)
         self.enterContext(patch.object(events.serial, 'PROGRAM_SHA', pin(code)))
         profile = dict(program=auto_plan.PROGRAM, program_sha256=pin(code))
@@ -140,6 +182,80 @@ class EventFields(unittest.TestCase):
         self.assertEqual(self.board.escalate(self.image, 1), [])
         self.slot.assert_called_once()
         self.measure.assert_not_called()
+
+    def test_register_saves_before_width_store_allow_one_whole_file_trial(self):
+        self.queue(saves=(b'\x56', b'\x53'))
+        self.after['33:7'].update(state='different', percentage=80)
+        trial, = self.board.escalate(self.image, 1)
+        self.assertEqual((trial['kind'], trial['status']), (family.READ, 'rejected'))
+        self.assertEqual(self.measure.call_args.args[4], self.q.plan['remainder'])
+        self.assertEqual(self.board.escalate(self.image, 1), [])
+        self.measure.assert_called_once()
+
+    def test_push_invalidates_stack_argument_and_cannot_restore_clobbered_width(self):
+        load = dict(bytes='b808000000')
+        save = dict(bytes='56', mnemonic='push', operands='%esi')
+        overwrite = dict(bytes='8b45f8', mnemonic='mov', operands='-0x8(%ebp),%eax')
+        store = dict(bytes='89442408')
+        for setup in ([load, store, save], [load, save, overwrite, store], [load, overwrite, save, store]):
+            offset = sum(len(bytes.fromhex(i['bytes'])) for i in setup)
+            listing = dict(instructions=[*setup, dict(bytes='e800000000', offset=offset)])
+            self.assertEqual(list(family._read_widths(listing, ADDRESS)), [(ADDRESS+offset, None)])
+
+    def reject_helper(self):
+        self.queue(scalar=True)
+        self.after['33:7'].update(state='different', percentage=80)
+        first, = self.board.escalate(self.image, 2)
+        self.assertEqual((first['kind'], first['status']), (family.READ, 'rejected'))
+        self.measure.assert_called_once()
+        self.after['33:7'].update(state='exact', percentage=100)
+
+    def test_rejected_helper_can_try_distinct_decoded_words_without_editing_headers(self):
+        self.reject_helper()
+        self.assertEqual(self.board.escalate(self.image, 0), [])
+        with patch.dict(self.q.policy.covered, {'33:7': '33:5'}):
+            self.assertEqual(self.board.escalate(self.image, 1), [])
+        second, = self.board.escalate(self.image, 1)
+        self.assertEqual((second['kind'], second['status']), (family.DECODE, 'accepted'))
+        self.assertEqual(self.measure.call_count, 3)
+        for call in self.measure.call_args_list[1:]:
+            self.assertEqual(call.args[4], self.q.plan['remainder'])
+            edits = call.kwargs['replacements']
+            self.assertEqual(edits.keys(), {PATH})
+            self.assertIn(b'unsigned int count = countBits;', edits[PATH])
+            self.assertIn(b'unsigned int active = activeBits;', edits[PATH])
+        self.assertEqual(self.q.state['files'][events.serial.STREAM], events.serial._STREAM_SHA)
+        self.assertEqual(self.q.state['finished']['33:7']['status'], 'parked')
+        self.assertEqual(self.board.escalate(self.image, 1), [])
+
+    def test_decoded_words_need_current_measurement_and_a_new_body(self):
+        self.reject_helper()
+        prior, = self.q.state['type_trials'].values()
+        for invalid in [dict(state='exact'), dict(state='unverified'), dict(measured=None),
+                        dict(owners=['33:6']), dict(storage=dict(globals={}))]:
+            with patch.dict(prior, invalid):
+                self.assertFalse(any(t['kind'] == family.DECODE for t, *_ in auto_issue_tasks.tasks(self.board)))
+        with patch.object(self.target, 'value', TARGET+1):
+            self.assertEqual(self.board.escalate(self.image, 1), [])
+        with patch.object(self.image, 'section', return_value=SimpleNamespace(address=ADDRESS, flags=2)):
+            self.assertEqual(self.board.escalate(self.image, 1), [])
+        (task, q, item, stamp), = [e for e in auto_issue_tasks.tasks(self.board) if e[0]['kind'] == family.DECODE]
+        _, body = auto_issue_tasks._prepare(q, item, self.image, task, stamp)
+        self.q.state['finished']['33:7']['runs'] = [dict(evidence=[dict(candidate=pin(body))])]
+        atomic_json(self.q.root/'run.json', self.q.state)
+        self.assertEqual(self.board.escalate(self.image, 1), [])
+        self.measure.assert_called_once()
+
+    def test_decoded_words_cannot_lose_sibling_evidence_or_repeat_a_rejection(self):
+        self.reject_helper()
+        before = self.q.state['files'].copy()
+        self.after['33:8']['facts'] = []
+        trial, = self.board.escalate(self.image, 1)
+        self.assertEqual((trial['kind'], trial['status']), (family.DECODE, 'rejected'))
+        self.assertIn('lost verified evidence', trial['reason'])
+        self.assertEqual(self.board.escalate(self.image, 1), [])
+        self.assertEqual(self.measure.call_count, 2)
+        self.assertEqual(comparison.source_inputs(self.q.root/'current'), before)
 
     def test_unsupported_body_is_filtered_before_loading_linked_evidence(self):
         self.queue(source=TEXT.replace('    int active', '    reset();\n    int active'))
