@@ -16,6 +16,8 @@ _LABELS = {
 
 
 def _header(kind):
+    if kind == family.READ:
+        return family.serial.STREAM
     return 'src/Core/Ids.h' if kind == 'external-interface-id' else auto_returns.BASE
 
 
@@ -48,9 +50,17 @@ def tasks(board):
     policy = board.policy
     for group in board.issues:
         kind = _LABELS.get(group['label'])
-        if (not kind or group['header'] != _header(kind) or group['status'] == 'conflict'
-                or kind != 'external-interface-id' and len({m['unit'] for m in group['members']}) < 2):
+        if group['status'] == 'conflict':
             continue
+        # A parked reader can use the typed stream independently of any
+        # request about an event base or writer in the same file.
+        if (group['label'] == 'individual symbol' and group['header'] is None and len(group['members']) == 1
+                and group['members'][0].get('source', '').startswith('src/Game/GameEvents/')):
+            kind = family.READ
+        elif (not kind or group['header'] != _header(kind)
+              or kind != 'external-interface-id' and len({m['unit'] for m in group['members']}) < 2):
+            continue
+        path = _header(kind)
         peers = family.siblings(board, group, kind, auto_type_shared._BODIES)
         for m in [*group['members'], *peers]:
             sid, unit = m['symbol'], m['unit']
@@ -63,12 +73,19 @@ def tasks(board):
                     or unit in policy.mapped or policy.covered.get(sid) == unit
                     or policy.owners is not None and unit not in policy.owners):
                 continue
-            header = '/checkout/'+group['header']
-            pin = m.get('header_sha256')
-            if (not pin or row['dependencies'].get(header) != dict(path=header, sha256=pin)
-                    or q.state['files'].get(group['header']) != pin):
+            header = '/checkout/'+path
+            pin = family.serial._STREAM_SHA if kind == family.READ else m.get('header_sha256')
+            if (not pin or row.get('dependencies', {}).get(header) != dict(path=header, sha256=pin)
+                    or q.state['files'].get(path) != pin):
                 continue
             item, = [i for i in plan['pilot']+plan['remainder'] if i['symbol'] == sid]
+            if kind == family.READ:
+                report = q.state['finished'].get(sid, {})
+                if (report.get('status') != 'parked' or sid in policy.covered
+                        or auto_blockers.data_only(report.get('best') or {}) or not q.state.get('snapshot')
+                        or getattr(q.view, 'pool_unit', None) != unit or plan['pilot'] or plan.get('destructor_family')
+                        or not family.has_reader(q, item)):
+                    continue
             key, previous = _receipt(q.state, kind, plan, item, row)
             task = dict(key=key, kind=kind, unit=unit, symbol=sid, issue=group['id'],
                         impact=group['impact'], status='pending')

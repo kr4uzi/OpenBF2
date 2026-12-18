@@ -109,7 +109,7 @@ def _linked(config, image, item):
         if (item['unit'] != f"{fn['unit_table']}:{fn['unit_index']}"
                 or item['prototype'] != fn['prototype']):
             raise ValueError('indexed type owner differs')
-        return symbol, calls, fn['listing'].get('callee_prototypes', {})
+        return symbol, calls, fn['listing']
 
 
 def _evidence(config, image, records, owner):
@@ -176,11 +176,11 @@ def hints(config, plan, item, row, *, limit=1400, image=None):
         if image is None:
             image = ELF.read(config.original(auto_plan.PROGRAM))
         _identity(plan, image)
-        _, _, calls = _linked(config, image, item)
+        _, _, listing = _linked(config, image, item)
         owner = _owner(item)
         evidence = (_evidence(config, image, type_evidence.TypeEvidence(image), owner)
                     if classes[owner]['virtuals'] or classes[owner]['bases'] else None)
-        return _format(owner, item, classes, evidence, calls, min(limit, 4096))
+        return _format(owner, item, classes, evidence, listing.get('callee_prototypes', {}), min(limit, 4096))
     except _UNSUPPORTED:
         return ''
 
