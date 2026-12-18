@@ -506,6 +506,20 @@ def _continuation(config, policy):
     return auto_schedule.Queue(view, auto.read(root/'plan.json'), auto.read(root/'run.json'), policy)
 
 
+def _providers(config, queues, policy, image):
+    """Share current consumer demand across local repairs, sampling and promotion."""
+    from . import auto_weak
+    leads = auto_weak.plan(config, queues, policy, image)
+    config.weak_providers = leads
+    if not leads:
+        return
+    for key, paths in leads.items():
+        policy.providers[key] = sorted(set(policy.providers.get(key, ())).union(paths))
+    for q in queues:
+        if not (q.interrupted or q.replay) and q.plan['units'].keys() & leads.keys():
+            q.refresh()
+
+
 def _prerequisites(measured, policy):
     """Plan compiler work even for owners with no eligible paid request."""
     from . import auto_accessors, auto_issue_replay, auto_linkage, auto_returns
@@ -520,6 +534,8 @@ def _prerequisites(measured, policy):
             kinds.add('type')
         if auto_linkage.candidate(queue):
             kinds.add('linkage')
+        if policy.providers.get(key):
+            kinds.add('provider')
         if not kinds:
             continue
         path = queue.plan['units'][key]
@@ -532,7 +548,7 @@ def _prerequisites(measured, policy):
                           storage='data' in kinds, needed_by=policy.providers.get(key, []),
                           **auto_schedule.completion(list(queue.rows.values()),
                                                      hint=queue.state.get('unit_counts', {}).get(key))))
-    return sorted(tasks, key=lambda task: (-task['issue_impact'], not task['needed_by'], task['remaining'],
+    return sorted(tasks, key=lambda task: (-task['issue_impact'], -len(task['needed_by']), task['remaining'],
                                            auto_schedule.gap_rank(task), task['unit']))
 
 
@@ -585,6 +601,7 @@ def preview(config, *, ledger=False, blockers=False):
     index = auto_ledger.index(policy, [plan, *(p for p, _ in drafts.values())], prepare=ledger)
     order, measured = _queues(config, catalog, drafts, policy)
     queues = [_continuation(config, policy), *measured.values()]
+    _providers(config, queues, policy, image)
     auto_schedule.rank_types(queues)
     auto_refill.bind(policy, queues)
     board = auto_issues.Board(policy, queues)
@@ -649,6 +666,8 @@ def run(config, units, limit=0, *, continuation=False, production=False, before_
         recovering = any(q.interrupted or q.replay for q in [*queues, *measured.values()])
         order = [] if recovering else [k for k in order if k not in measured]
         if not recovering:
+            if ledger:
+                _providers(config, [*queues, *measured.values()], policy, image)
             if continuation:
                 board = policy.board = auto_issues.Board(policy, [*queues, *measured.values()])
                 trials.extend(board.escalate(image, units))

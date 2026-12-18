@@ -169,6 +169,10 @@ _PRIOR = ('0ff3e72eb2df8310ea916734c49a6ed2281836a9b3475d939ec8d59c290a29a1',
 
 def ordinary_rules(policy):
     """Keep measured outcomes when a change affects only previously aborted trials."""
+    # This proposal changes only diagnosed weak member bindings. The
+    # affected rejection keys get a separate pin in auto_promote._inputs.
+    if len(policy) > 2 and policy[2] == 'a69365e373bffb868e80a30ffde4d67aa73af44da3e4e26959280c6fac43c381':
+        policy = [*policy[:2], '6caac711430c4a4f8ed613c6480b601968566b04949b9fc9da514504f8f57ee7', *policy[3:]]
     # Skipping edits to borrowed headers changes only proposals which would
     # have failed the write guard. That error never created a rejection.
     # Likewise, a dependency set mismatch previously aborted the trial
@@ -179,6 +183,39 @@ def ordinary_rules(policy):
     if policy[0] == '417b7fa423dc62c13a0a0d11ef775ecc660dc52dd5e4055e06e54dac6b0ac6a5':
         return ['88c3c7c7c9cf6fc7a28eab039d1d0e8dd7b03442669791a7535933f4240595e7', *policy[1:]]
     return policy
+
+
+def weak_binding(owner, stamp):
+    """Reopen only a rejected source trial with a new, applicable member proposal."""
+    from . import auto_weak_inline
+    try:
+        root = owner.view.root
+        path = headers._path(root, 'state/owners/blocked/'+stamp+'.json')
+        if not path.is_file() or path.stat().st_size > 256*1024:
+            return False
+        detail = auto.read(path)
+        if (detail.get('source') != owner.path or detail.get('status') != 'blocked'
+                or not detail.get('missing_weak') or not detail.get('trials')):
+            return False
+        names = [t['name'] for t in detail['trials'][0]['tasks']
+                 if t['kind'] == 'binding' and t['state'] == 'different' and t['reason'] == 'symbol binding differs']
+        if not names:
+            return False
+        sibling = (owner.path[:-4]+'.h').casefold()
+        header, = [name for name in owner.state['files'] if name.casefold() == sibling]
+        tree = auto_plan.folder(owner.view)/'current'
+        inputs = []
+        for name in (owner.path, header):
+            source = build.tree_path(tree, name)
+            if source.resolve() != source or source.stat().st_size > 1024*1024:
+                return False
+            data = source.read_bytes()
+            if sha256(data).hexdigest() != owner.state['files'][name]:
+                return False
+            inputs.append(data.decode())
+        return any(auto_weak_inline.move(*inputs, name) for name in names[:64])
+    except _ERRORS:
+        return False
 
 
 def previous(policy, storage):

@@ -1,7 +1,8 @@
 """Bounded source hypotheses for incomplete units. Only a fresh compare can accept one."""
 import re
 
-from . import auto_serialization, auto_storage, source as cpp, type_signatures
+from . import auto_serialization, auto_storage, auto_weak_inline, source as cpp
+from .auto_weak_inline import method as _method
 
 
 # Observations tied to this original, not universal assumptions about input layouts.
@@ -71,21 +72,6 @@ def _axis_table(text, header):
                  ', '.join(names[:4])+',\n    '+', '.join(names[4:])+'\n};\n}\n')
         i = starts[0].end()
         return text[:i]+'\n\n'+table+text[i:].lstrip()
-
-
-def _method(name):
-    """Return just the source-level name for uncomplicated Itanium members."""
-    if not name.startswith('_ZN'):
-        return
-    try:
-        parts, tail = type_signatures._names(name[4:] if name.startswith('_ZNK') else name[3:])
-    except ValueError:
-        return
-    if parts and re.fullmatch('D[012]Ev', tail):
-        parts.append('~'+parts[-1])
-    elif len(parts) < 2 or not tail.startswith('E'):
-        return
-    return '::'.join(parts)
 
 
 def _inline(text, header, name):
@@ -222,6 +208,17 @@ def _steps(path, files, report, include_axes=False):
     """One source transformation per independent piece of evidence."""
     rows = report['checks']
     missing = {row['name']: row for row in rows if row['state'] == 'missing'}
+    weak = {r['symbol']['name'] for r in report.get('weak_symbols', [])}
+    siblings = [p for p in files if p.casefold() == (path[:-4]+'.h').casefold()]
+    if len(siblings) == 1:
+        header = siblings[0]
+        for row in rows[:256]:
+            if (row['check'] == 'functions' and row['state'] == 'different'
+                    and row['name'] in weak and _kind(row) == 'binding'):
+                result = auto_weak_inline.move(files[path], files[header], row['name'])
+                if result:
+                    yield 'binding', 'The linked virtual member has weak binding.', dict(zip((path, header), result))
+                    break
     text = files[path]
     if ('_ZSt8__ioinit' in missing and _INITIALIZER in missing and
             missing['_ZSt8__ioinit']['check'] == 'bss' and missing[_INITIALIZER]['check'] == 'startup'
@@ -262,7 +259,6 @@ def _steps(path, files, report, include_axes=False):
             yield 'constructor', 'Linked list insertion calls the out-of-line PlayerAction copy constructor.', {
                 _ACTION: header.replace(declaration, replacement)}
     sibling = path[:-4]+'.h'
-    weak = {r['symbol']['name'] for r in report.get('weak_symbols', [])}
     if sibling in files:
         for row in rows[:256]:
             if row['check'] != 'functions':
@@ -295,7 +291,8 @@ def proposals(source, files, report, *, image=None):
     if (not re.fullmatch(r'src/(?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_-]+\.cpp', source)
             or source not in files or source.rsplit('/', 1)[-1] != report['unit']['name']):
         return
-    wanted = {source, source[:-4]+'.h', _INPUT, _ACTION}
+    wanted = {source, _INPUT, _ACTION}
+    wanted.update(p for p in files if p.casefold() == (source[:-4]+'.h').casefold())
     if any(not isinstance(files[p], bytes) or len(files[p]) > 1024*1024 for p in wanted if p in files):
         return
     try:

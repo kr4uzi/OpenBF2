@@ -189,7 +189,7 @@ def rank(row):
     fallback = bool(row.get('parked_siblings'))
     ordinary = not row.get('near_match_attempts')
     if sample := row.get('sample'):
-        return (fallback, ordinary, sample['group'], sample['file'],
+        return (fallback, ordinary, -len(row.get('needed_by') or ()), sample['group'], sample['file'],
                 row['unit'], sample['body'], row['symbol'])
     missing, calls = row['unresolved'], row['calls']
     evidence = (-auto_evidence.LEVELS.get(row.get('correspondence'), 0), not row.get('type_evidence'))
@@ -201,7 +201,7 @@ def rank(row):
     # work. Among independent bodies prefer the cheapest headers first.
     finish = row.get('unit_gaps') == 0 and row.get('remaining', 0) <= 1
     dependency = ((0,) if finish else (1, headers) if row.get('independent') else (2,))
-    return (fallback, ordinary, -row.get('issue_impact', 0), not row.get('needed_by'), not row.get('retry'),
+    return (fallback, ordinary, -row.get('issue_impact', 0), -len(row.get('needed_by') or ()), not row.get('retry'),
             () if fallback else dependency, row.get('remaining', 0),
             row.get('unverified', 0), gap_rank(row), priority, -row.get('type_consumers', 0),
             graph_rank(row.get('graph')), calls is None, calls, row['size'], row['symbol'])
@@ -217,9 +217,10 @@ def draft_priority(plan, key, policy):
     items = plan.get('remainder', ())
     if getattr(policy, 'random_seed', None) is not None:
         compiled = observed_headers(policy, plan['units'][key], plan['files'])
-        rows = [dict(i, unresolved=missing, compiled_headers=compiled) for i in items]
+        rows = [dict(i, unresolved=missing, compiled_headers=compiled,
+                     needed_by=getattr(policy, 'providers', {}).get(key)) for i in items]
         sample_files(policy, rows, {}, {})
-        return (2, *min(map(rank, rows), default=(False, True, 3)))
+        return (2, *min(map(rank, rows), default=(False, True, 0, 3)))
     hardest = max((graph.get(i['symbol']) for i in items), key=graph_rank, default=None)
     return (2, *rank(dict(needed_by=getattr(policy, 'providers', {}).get(key),
                           independent=bool(items) and all(independent(policy, i['symbol']) for i in items),

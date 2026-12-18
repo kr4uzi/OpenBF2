@@ -1,5 +1,6 @@
 """Independently replay source admissions and upgrades before installation."""
 from collections import Counter
+from functools import cache
 from hashlib import sha256
 from itertools import zip_longest
 import json
@@ -116,7 +117,7 @@ def _dependency_inputs(paths, live):
     return {p: pin for p, pin in live.items() if p.rsplit('/', 1)[-1] in names}
 
 
-def _unchanged(path, desc, root, live):
+def _unchanged(path, desc, root, live, providers=None):
     try:
         detail = auto.read(path)
         if 'dependency_mismatch' in detail:
@@ -124,7 +125,8 @@ def _unchanged(path, desc, root, live):
             if mismatch['inputs'] != _dependency_inputs(mismatch['paths'], live):
                 return False
         # Legacy trials had no mapping pins. Retry when a provider is now present.
-        if root and detail.get('missing_weak') and auto_partial.providers(root).intersection(detail['missing_weak']):
+        if (root and detail.get('missing_weak')
+                and (providers or auto_partial.providers)(root).intersection(detail['missing_weak'])):
             return False
         if detail.get('joint_inputs') and detail['joint_inputs'] != digest(desc):
             return False
@@ -415,8 +417,10 @@ def _select(config, candidates, scope, baseline, desc, units, unit, limit, pendi
             require(desc['units'][unit].get('source') == path and path in baseline, 'inconsistent mapped owner')
             return [], {unit: 'already mapped'}
         return [(candidates[unit], None)], {}
-    ready, waiting, _ = _pool(config, candidates, scope, hashes(baseline), desc, limit,
-                              auto_coverage.providers(config))
+    requested = auto_coverage.providers(config)
+    for key, paths in getattr(config, 'weak_providers', {}).items():
+        requested[key] = sorted(set(requested.get(key, ())).union(paths))
+    ready, waiting, _ = _pool(config, candidates, scope, hashes(baseline), desc, limit, requested)
     return ready[:units], waiting
 
 
@@ -456,6 +460,10 @@ def _inputs(candidate, live, limit, policy, storage, parked):
         checkpoint = {k: v for k, v in checkpoint.items() if k != 'snapshot'}
     rules = policy if candidate.plan.get('destructor_family') else auto_owner_issues.ordinary_rules(policy)
     stamp = digest([key, checkpoint, pins, rules, limit])
+    if auto_owner_issues.weak_binding(candidate, stamp):
+        from . import auto_weak_inline
+        pins['weak_inline'] = file_hash(auto_weak_inline.__file__)
+        stamp = digest([key, checkpoint, pins, rules, limit])
     return checkpoint, pins, stamp
 
 
@@ -473,6 +481,9 @@ def _pool(config, candidates, scope, live, desc, limit, requested):
     ready = []
     observations = []
     policy, storage, prior = _rules()
+    # All candidates see the same receipt snapshot during selection.
+    # The next selection, including after each installation, reads it anew.
+    providers = cache(auto_partial.providers)
     applied = set()
     if any('partial' in r for r in desc['units'].values()):
         for _, proof in headers._receipts(config.root):
@@ -501,7 +512,7 @@ def _pool(config, candidates, scope, live, desc, limit, requested):
             rules, old = prior
             old_stamp = digest([key, checkpoint, dict(pins, storage=old), rules, limit])
             cached = headers._path(config.root, 'state/owners/blocked/'+old_stamp+'.json')
-        if cached.is_file() and _unchanged(cached, desc, config.root, live):
+        if cached.is_file() and _unchanged(cached, desc, config.root, live, providers):
             trial = auto_owner_issues.observation(config.root, cached, candidate)
             if trial:
                 observations.append((candidate, cached.stem, trial))
@@ -513,7 +524,7 @@ def _pool(config, candidates, scope, live, desc, limit, requested):
     # Finish files with every mapped body ready before exploring their
     # possible providers. Neither ranking nor coverage establishes a match.
     ready.sort(key=lambda entry: (bool(getattr(entry[0], 'rows', {})) and entry[0].exact < len(entry[0].rows),
-                                   entry[0].key not in requested, _priority(entry[0], live)))
+                                   -len(requested.get(entry[0].key, ())), _priority(entry[0], live)))
     groups, priorities = auto_owner_issues.groups(config, observations, ready)
     # Keep complete owners first. Among other eligible files, give the
     # first local trial to the largest set of recurring dependencies.
