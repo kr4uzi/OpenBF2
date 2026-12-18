@@ -32,6 +32,114 @@ def proposal(files, live):
     return rec.prepare(PATH, files, live, dedicated=True)[2]
 
 
+class StreamConsumers(unittest.TestCase):
+    stream = rec.serial.STREAM
+    recorder = 'src/Game/DemoRecorder/DemoRecorder.cpp'
+    event = 'src/Game/GameEvents/ChangeSquadNameEvent.cpp'
+    queued = header('''namespace dice {
+namespace hfe {
+namespace io {
+class BitStream
+{
+public:
+    unsigned char* m_buffer;
+    unsigned int m_readBitPos;
+    unsigned int m_bitPos;
+    unsigned int m_highWaterBits;
+    bool m_error;
+    int m_errorCode;
+    int m_readWriteSwitch;
+    unsigned int getBitPosition() const;
+    void setBuffer(unsigned char* data, unsigned int size);
+    void resetPositions()
+    {
+        m_bitPos = 0;
+        m_highWaterBits = 0;
+    }
+    unsigned char* getBuffer() const { return m_buffer; }
+    bool skipBits(unsigned int count);
+    void unrelated();
+};
+}
+}
+}''')
+    buffer_use = (b's->setBuffer(data, n); s->resetPositions();\n'
+                  b'send(s->getBuffer(), s->m_highWaterBits);')
+
+    def setUp(self):
+        self.enterContext(patch.object(rec.serial, '_STREAM_SHA', pin(self.queued)))
+        self.base = rec.serial._stream_header(self.queued)
+
+    def stage(self, path, code, current, queued=None):
+        inputs = {path: code, self.stream: self.queued if queued is None else queued}
+        live = {self.stream: current}
+        before = inputs.copy(), live.copy()
+        files, extra, overlay = rec.prepare(path, inputs, live, dedicated=True)
+        self.assertEqual((inputs, live), before)
+        self.assertEqual(files[path], code)
+        self.assertFalse(extra)
+        if not overlay['conflicts']:
+            self.assertEqual(files[self.stream], (live | overlay['changes'])[self.stream])
+        return overlay
+
+    def test_two_owners_extend_the_same_checked_stream_in_either_order(self):
+        # The shared subset dropped different public operations from each file.
+        current = self.stage(PATH, b's->setError(4);', self.base)['changes'][self.stream]
+        skip = (self.event, b'stream->skipBits(n); // s->getBuffer()\n')
+        buffers = (self.recorder, self.buffer_use+b'\nconst char* label = "s.skipBits(n)";')
+        one = self.stage(*skip, current)['changes'][self.stream]
+        self.assertIn(b'bool skipBits(unsigned int count);', one)
+        self.assertNotIn(b'getBuffer()', one)
+        other = self.stage(*buffers, current)['changes'][self.stream]
+        self.assertNotIn(b'skipBits', other)
+        self.assertIn(b'void setBuffer(unsigned char* data, unsigned int size);', other)
+        self.assertIn(b'void resetPositions()\n    {\n        m_bitPos = 0;\n        m_highWaterBits = 0;\n    }', other)
+        self.assertIn(b'unsigned char* getBuffer() const { return m_buffer; }', other)
+        self.assertIn(b'public:\n    unsigned int m_highWaterBits;\nprivate:\n    bool m_error;', other)
+        both = self.stage(*skip, other)['changes'][self.stream]
+        self.assertEqual(both, self.stage(*buffers, one)['changes'][self.stream])
+        initial = self.stage(*buffers, self.base)['changes'][self.stream]
+        self.assertEqual(self.stage(PATH, b's->setError(4);', initial)['changes'][self.stream], other)
+        self.assertNotIn(b'unrelated', both)
+        self.assertEqual(both.count(b'void setError('), 1)
+        for path, code in (skip, buffers, (PATH, b's->hasError();')):
+            self.assertEqual(self.stage(path, code, both),
+                             dict(changes={}, reused=[self.stream], conflicts={}))
+        drift = both.replace(b'm_bitPos = 0;', b'm_bitPos = 1;')
+        self.assertIn(self.stream, self.stage(*skip, drift)['conflicts'])
+        self.assertIn(self.stream, self.stage(*skip, current, self.queued+b' ')['conflicts'])
+
+    def test_no_invented_stream_api_or_unrelated_visibility_changes(self):
+        for old, new in [(b'bool skipBits', b'private:\n    bool skipBits'),
+                         (b'bool skipBits', b'bool skipOther'),
+                         (b'bool skipBits', b'virtual bool skipBits'),
+                         (b'namespace io', b'namespace unrelated')]:
+            changed = self.queued.replace(old, new)
+            with self.subTest(new=new), patch.object(rec.serial, '_STREAM_SHA', pin(changed)):
+                result = self.stage(self.event, b's->skipBits(n);', self.base, changed)
+                self.assertIn(self.stream, result['conflicts'])
+                self.assertFalse(result['changes'])
+        masked = b'// s->resetPositions();\nconst char* name = "s->m_highWaterBits";'
+        self.assertEqual(self.stage(self.recorder, masked, self.base)['reused'], [self.stream])
+        self.assertEqual(self.stage(PATH, self.buffer_use, self.base)['reused'], [self.stream])
+        private = self.queued.replace(b'public:', b'private:', 1)
+        with patch.object(rec.serial, '_STREAM_SHA', pin(private)):
+            result = self.stage(self.recorder, b'n = s->m_highWaterBits;', self.base, private)
+            self.assertIn(self.stream, result['conflicts'])
+
+    def test_subset_shortcut_cannot_expose_an_unavailable_member(self):
+        queued = self.queued.replace(b'    unsigned int m_highWaterBits;', b'')
+        inputs = {self.recorder: self.buffer_use, self.recorder[:-4]+'.h': header('class Recorder {};'),
+                  self.stream: queued, 'src/Math/Quat.h': b'', 'src/Math/Vec3.h': b'',
+                  'src/Platform/X87Compat.h': b''}
+        with patch.object(rec.serial, '_STREAM_SHA', pin(queued)):
+            live = {self.stream: rec.serial._stream_header(queued)}
+            _, _, overlay = rec.prepare(self.recorder, inputs, live, dedicated=True)
+            self.assertIn(self.stream, overlay['conflicts'])
+            self.assertNotIn(self.stream, overlay['reused'])
+            self.assertNotIn(self.stream, overlay['changes'])
+
+
 class EventReplay(unittest.TestCase):
     def prepare(self, *, constructor=True, getter_binding=1):
         root = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
