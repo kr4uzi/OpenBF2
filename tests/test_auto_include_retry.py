@@ -45,6 +45,13 @@ class Includes(unittest.TestCase):
         return retry.retry(self.base, self.unit, self.plan, self.values, self.path,
                            self.files, type_inventory.graph(self.files), {}, {})
 
+    def test_new_boundary_trial_can_restore_used_direct_includes_before_build(self):
+        names, inputs = retry._recover(self.path, self.code, self.values, self.files,
+                type_inventory.graph(self.files), {}, {}, self.plan['profile'], None)
+        self.assertEqual(names, ['<sstream>', '"../Item.h"'])
+        self.assertNotIn('src/Scene/Unused.h', inputs)
+        self.assertNotIn('src/Scene/Private.h', inputs)
+
     def test_literal_closure_and_shifted_lines_are_replayed_without_changing_parent(self):
         draft, values = self.derive()
         self.assertEqual(draft['include_retry']['added'], ['<sstream>', '"../Item.h"'])

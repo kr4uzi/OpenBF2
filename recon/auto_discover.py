@@ -157,7 +157,7 @@ def _values(path, marked, inputs, pinned, drafts_cache, profile, source_files, s
 def discover(config):
     """Read pinned inputs once per invocation. No builds or worker requests."""
     from . import auto_dedicated, auto_destructors, auto_storage, auto_fragments, auto_iterator, auto_header_retry
-    from . import auto_boundary, auto_include_retry
+    from . import auto_boundary, auto_gaps, auto_include_retry
     parent = auto_plan.folder(auto_extend.extended(config))
     if not (parent/'baseline.json').exists():
         raise ReconError('prepare the measured continuation with auto recheck first')
@@ -174,7 +174,10 @@ def discover(config):
     excluded = set(plan['units']) | RESERVED
     units = owners(image, excluded, rows)
     records = {build.record_key(r): r.name for r in image.symtab if r.kind == 4 and r.name.endswith('.cpp')}
-    population = auto_plan.population(config, dict(program_sha256=profile['program_sha256'], units=records), image)
+    gaps = {}
+    population = auto_plan.population(config, dict(program_sha256=profile['program_sha256'], units=records), image,
+                                      gaps=gaps)
+    provisional = auto_gaps.proposals(image, units, gaps, rows, PREFIX)
     extra = indexed_paths(records, population, rows, units, excluded)
     units.update(extra)
     revision, files = type_inventory.headers(config, sources=units.values())
@@ -197,6 +200,7 @@ def discover(config):
         pool_ = population[key]
         selected = {s: item['prototype'] for s, item in pool_.items()
                     if rows.get((item['address'], item['prototype'])) == {PREFIX+path}}
+        trial = not selected and key in provisional
         try:
             if not selected:
                 raise ValueError('no independent indexed address and signature')
@@ -243,6 +247,11 @@ def discover(config):
             # definitions with a complete, separately convertible declaration.
             sibling = path[:-4]+'.h'
             try:
+                if trial:
+                    # Restrict gap trials to isolated definitions. A whole reference
+                    # file could introduce unrelated claims into the same gap.
+                    pool_ = provisional[key]
+                    selected = {s: item['prototype'] for s, item in pool_.items()}
                 if not selected or sibling not in files or not auto_dedicated._enabled(profile):
                     raise ValueError('no matching header or strong owner')
                 inputs = dependencies(sibling, graph)
@@ -263,9 +272,19 @@ def discover(config):
                         raise ValueError('changed isolated enum method identity')
                     rejected.update(omitted)
                     values = _values(path, marked, inputs, pinned, cache, profile, files, graph, {})
+                # The new boundary projections have no earlier queue to
+                # preserve. Keep the referenced direct includes they use
+                # before the compiler can discard an entire method.
+                if trial and (restored := auto_include_retry._recover(
+                        path, 'src/'+path, values, files, graph, pinned, cache, profile, None)):
+                    added, values = restored
+                    spans_by_method = {s: [n+len(added) for n in span]
+                                       for s, span in spans_by_method.items()}
                 if ownership is None:
                     ownership = auto_fragments.Ownership(image)
                 keep = auto_fragments.owned_run(ownership, key, slots)
+                if trial:
+                    keep &= auto_gaps.adjoining(ownership, key, keep)
                 inventory['methods'][key] = dict(source=path, projected=sorted(slots), contiguous=sorted(keep))
                 if not keep:
                     raise ValueError('no contiguous run at the required file boundary')
@@ -295,6 +314,9 @@ def discover(config):
         draft = dict(version=3, parent=inventory['parent'], revision=revision, profile=profile,
                      description=desc, units={key: code}, files=hashes, pilot=[], remainder=items,
                      excluded=rejected, seeds={}, hints={}, reference=graph['sha256'][path])
+        if trial:
+            draft['provisional_owner'] = key
+            inventory['units'][key]['provisional_owner'] = True
         if spans_by_method:
             draft['fragments'] = spans_by_method
             if keep != slots.keys():
@@ -463,7 +485,8 @@ def recheck(config, unit):
         raise ReconError('blocked owner '+unit)
     rows, state = auto.initialize(view, plan)
     rows = auto.checkpoint(view, plan, image, state, rows)
-    auto_repair.prerequisite(view, plan, image, state, rows)
+    if not plan.get('provisional_owner'):
+        auto_repair.prerequisite(view, plan, image, state, rows)
     return auto.status(view)
 
 
@@ -544,7 +567,8 @@ def _prerequisites(measured, policy):
     from . import auto_accessors, auto_issue_replay, auto_linkage, auto_returns
     tasks = []
     for key, queue in measured.items():
-        if queue.interrupted or queue.replay or key in policy.mapped or key not in policy.scope:
+        if (queue.interrupted or queue.replay or key in policy.mapped or key not in policy.scope
+                or queue.plan.get('provisional_owner')):
             continue
         kinds = {row['kind'] for row in queue.blockers.values()}
         if auto_returns.pending(queue.plan, queue.rows):
@@ -609,6 +633,11 @@ def _repair(measured, tasks, image, limit, *, board=None):
     return trials
 
 
+def _graph_plans(parent, drafts):
+    """The procedure index requires a static owner. Keep its bounded pass for confirmed listings."""
+    return [parent, *(p for p, _ in drafts.values() if not p.get('provisional_owner'))]
+
+
 def preview(config, *, ledger=False, blockers=False):
     """Inspect priorities. Explicit ledger refresh may update private advisory indexes."""
     from .auto_blockers import classify
@@ -617,7 +646,7 @@ def preview(config, *, ledger=False, blockers=False):
     plan = auto.read(auto_plan.folder(auto_extend.extended(config))/'plan.json')
     profile = plan['profile']
     policy = auto_schedule.Policy(config, profile, production=True)
-    index = auto_ledger.index(policy, [plan, *(p for p, _ in drafts.values())], prepare=ledger)
+    index = auto_ledger.index(policy, _graph_plans(plan, drafts), prepare=ledger)
     order, measured = _queues(config, catalog, drafts, policy)
     queues = [_continuation(config, policy), *measured.values()]
     _providers(config, queues, policy, image)
@@ -672,7 +701,7 @@ def run(config, units, limit=0, *, continuation=False, production=False, before_
     if ledger:
         from . import auto_ledger
         parent = auto.read(auto_plan.folder(auto_extend.extended(config))/'plan.json')
-        index = auto_ledger.index(policy, [parent, *(p for p, _ in drafts.values())], prepare=True)
+        index = auto_ledger.index(policy, _graph_plans(parent, drafts), prepare=True)
     order, measured = _queues(config, catalog, drafts, policy)
     queues = [_continuation(config, policy)] if continuation and policy else []
     admitted, dispatched, stopped = [], 0, None
@@ -724,7 +753,7 @@ def run(config, units, limit=0, *, continuation=False, production=False, before_
                 rows = auto.checkpoint(view, plan, image, state, rows)
             state['checked'] = ['baseline']
             atomic_json(root/'run.json', state)
-        trial = auto_repair.prerequisite(view, plan, image, state, rows)
+        trial = None if plan.get('provisional_owner') else auto_repair.prerequisite(view, plan, image, state, rows)
         if trial:
             trials.append(dict(unit=key, **trial))
         if policy:

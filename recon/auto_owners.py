@@ -213,7 +213,12 @@ def compare(image, rows, key, items):
     layout = {(r['symbol_table'], r['symbol_index']): r for r in judge.layout}
     results = {}
     for sid, item in items.items():
-        target = assessment.resolve(image, key, sid, layout=layout)
+        original = layout.get(tuple(map(int, sid.split(':'))), {})
+        if original.get('unit_basis') == 'ambiguous' and len(json.loads(original['unit_candidates'])) > 1:
+            from . import auto_gaps
+            target = auto_gaps.checked_target(image, judge, key, sid, original)
+        else:
+            target = assessment.resolve(image, key, sid, layout=layout)
         require(target.binding in (0, 1) and (target.value, target.size) == (item['address'], item['size']),
                 'wrong function identity '+sid)
         results[sid] = assessment.from_report(image, obj, target, judge, report, runtime=runtime)

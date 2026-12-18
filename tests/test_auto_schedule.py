@@ -70,6 +70,20 @@ class Schedule(unittest.TestCase):
         self.assertFalse(queue.ready)
         self.assertIn('full source comparison', queue.deferred['3:11'])
 
+    def test_provisional_owners_are_local_only_even_with_refill_or_saved_batch(self):
+        queue = self.queue([('3:1', {}, [('3:11', 38)])], pool=True)
+        queue.plan['provisional_owner'] = '3:1'
+        queue.policy.refill = {'3:11'}
+        queue.refresh()
+        self.assertFalse(queue.eligible())
+        self.assertFalse(queue.retries)
+        self.assertIn('local comparison', queue.deferred['3:11'])
+        self.assertEqual(schedule.dispatch([queue], None, 1), (0, None))
+        self.job.assert_not_called()
+        queue.state['batch'] = dict(phase='batch-1', symbols=['3:11'])
+        with self.assertRaisesRegex(ReconError, 'unexpected worker history'):
+            queue.refresh()
+
     def test_distinct_queues_overlap_and_checkpoints_remain_independent(self):
         self.config.parallel_jobs = 3
         a = self.queue([('3:1', {}, [('3:11', 1), ('3:12', 2)])])

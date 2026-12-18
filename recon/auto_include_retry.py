@@ -49,14 +49,14 @@ def _recover(path, code, values, files, graph, pinned, cache, profile, reason):
     from . import auto_discover
     text = values[code].decode()
     uses = set(re.findall(r'\b[A-Za-z_]\w*\b', source.masked(text)))
-    diagnosed = set(re.findall(r'\b[A-Za-z_]\w*\b', reason))
+    diagnosed = set(re.findall(r'\b[A-Za-z_]\w*\b', reason)) if reason is not None else None
     direct = list(_direct(path, files, graph))
     owners = defaultdict(set)
     for directive, header, names in direct:
         for name in names & uses:
             owners[name].add(header or directive)
     wanted = {name for name, paths in owners.items() if len(paths) == 1}
-    if not wanted & diagnosed:
+    if not wanted or (diagnosed is not None and not wanted & diagnosed):
         return
     added, result = [], values
     first, body = text.split('\n', 1)

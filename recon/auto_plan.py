@@ -75,7 +75,7 @@ def sources(config, doc):
     return {'src/'+k: v for k, v in files.items()}
 
 
-def population(config, doc, image):
+def population(config, doc, image, *, gaps=None):
     rows = derive(image)[0]
     owners = {(r['symbol_table'], r['symbol_index']): r for r in rows}
     indexed = defaultdict(dict)
@@ -85,6 +85,18 @@ def population(config, doc, image):
     with closing(db):
         for metadata, in db.execute('SELECT metadata FROM functions WHERE coverage=1'):
             row = json.loads(metadata)
+            if (gaps is not None and row.get('unit_basis') == 'ambiguous'
+                    and row['binding'] == 'global' and row['alias'] == 'false' and row['size']
+                    and isinstance(row.get('prototype'), str) and row['prototype']):
+                key = row['symbol_table'], row['symbol_index']
+                true = owners.get(key)
+                sid = '%d:%d' % key
+                if (not true or sid in gaps or any(str(row[k]) != str(true[k]) for k in (
+                        'name', 'address', 'size', 'binding', 'unit_table', 'unit_index',
+                        'unit', 'unit_basis', 'unit_candidates'))):
+                    raise ReconError('inconsistent gap listing '+sid)
+                gaps[sid] = true, row['prototype']
+                continue
             unit = f"{row['unit_table']}:{row['unit_index']}"
             if (unit not in doc['units'] or row['binding'] not in ('global', 'local')
                     or row['alias'] != 'false' or not row['size']):
@@ -253,7 +265,11 @@ def measure(config, plan, image, tree, selected, *, assisted=False, replacements
             if item['unit'] != key:
                 continue
             sid = item['symbol']
-            target = assessment.resolve(image, key, sid, layout=layout)
+            if plan.get('provisional_owner') == key:
+                from . import auto_gaps
+                target = auto_gaps.checked_target(image, judge, key, sid, layout[tuple(map(int, sid.split(':')))])
+            else:
+                target = assessment.resolve(image, key, sid, layout=layout)
             result = assessment.from_report(image, obj, target, judge, report, runtime=runtime)
             results[sid] = dict(result, dependencies=row['dependencies'], object_sha256=row['sha256'],
                                 source_sha256=hashes[plan['units'][key]])

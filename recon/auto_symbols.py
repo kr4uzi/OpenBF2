@@ -29,7 +29,15 @@ def classify(layout, catalog, scheduled, weak):
         owner = f"{r['unit_table']}:{r['unit_index']}" if r['unit_index'] else None
         if sid in symbols:
             raise ReconError('duplicate original symbol '+sid)
-        if sid in known:
+        if sid in known and owner is None:
+            from . import auto_gaps
+            candidate = catalog.get('units', {}).get(known[sid], {})
+            if (not candidate.get('provisional_owner') or not auto_gaps.candidate(
+                    r, known[sid], candidate['path'].rsplit('/', 1)[-1])
+                    or sid not in catalog['methods'][known[sid]]['contiguous']):
+                raise ReconError('inconsistent provisional symbol '+sid)
+            reason = 'provisional_owner'
+        elif sid in known:
             if known[sid] != owner or not r['size'] or r['binding'] not in ('local', 'global'):
                 raise ReconError('inconsistent scheduled symbol '+sid)
             reason = 'scheduled'
@@ -50,6 +58,8 @@ def classify(layout, catalog, scheduled, weak):
         counts[reason] += 1
         symbols[sid] = dict(address=r['address'], size=r['size'], binding=r['binding'],
                             owner=owner, disposition=reason)
+        if reason == 'provisional_owner':
+            symbols[sid]['candidate'] = known[sid]
         if r['emitted_index']:
             symbols[sid]['emitted'] = f"{r['symbol_table']}:{r['emitted_index']}"
     if known.keys()-symbols.keys() or weak_sites.keys()-symbols.keys():

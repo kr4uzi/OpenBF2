@@ -348,6 +348,8 @@ class Queue:
         batch = state.get('batch')
         self.replay = batch['symbols'] if batch and batch['phase'] not in state.get('checked', []) else []
         self.interrupted = bool(INTERRUPTED.intersection(state))
+        if plan.get('provisional_owner') and (self.replay or self.interrupted):
+            raise ReconError('unexpected worker history in local gap trial')
         self.blockers, self.retries, self.runnable_retries = {}, {}, set()
         active = {state[k].get('symbol') for k in ('active', 'paused', 'pending') if k in state}
         self.deferred, self.ready = {}, []
@@ -357,6 +359,9 @@ class Queue:
             row = self.rows[sid]
             job = state['finished'].get(sid)
             if row['state'] == 'exact':
+                continue
+            if plan.get('provisional_owner'):
+                self.deferred[sid] = 'provisional file boundary requires local comparison'
                 continue
             if sid not in active and self.policy.covered.get(sid) == item['unit']:
                 self.deferred[sid] = 'verified in production'
