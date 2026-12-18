@@ -74,12 +74,8 @@ def _parse(name, instance=False):
     return '::'.join(parts), part, int(match[1]), method
 
 
-def _stores(instructions):
-    """Track only immediate values through straight-line initializer instructions.
-
-    Unknown effects discard constants. Calls, branch targets and control flow
-    delimit blocks. A second conflicting or unresolved store removes the field.
-    """
+def _decoded(instructions):
+    """Keep offsets and branch targets with the verified bytes of each instruction."""
     targets, decoded = set(), []
     for ins in instructions:
         code = bytes.fromhex(ins['bytes'])
@@ -88,6 +84,16 @@ def _stores(instructions):
                 code[0] == 15 and len(code) == 6 and 0x80 <= code[1] <= 0x8f):
             displacement = code[1:] if code[0] != 15 else code[2:]
             targets.add(ins['offset']+len(code)+int.from_bytes(displacement, 'little', signed=True))
+    return targets, decoded
+
+
+def _stores(instructions):
+    """Track only immediate values through straight-line initializer instructions.
+
+    Unknown effects discard constants. Calls, branch targets and control flow
+    delimit blocks. A second conflicting or unresolved store removes the field.
+    """
+    targets, decoded = _decoded(instructions)
     values, writes = {}, defaultdict(set)
     for offset, code in decoded:
         if offset in targets:
@@ -116,15 +122,15 @@ def _stores(instructions):
     return {a: next(iter(v)) for a, v in writes.items() if len(v) == 1 and None not in v}
 
 
-def _metadata(db, image, row):
+def _instructions(db, image, row):
     record = dict(row, unit_table=str(row['unit_table']), unit_index=str(row['unit_index']))
     data = disasm.read_function(db, disasm.function_id(auto_plan.PROGRAM, record))
     if (not data or not data['coverage'] or data['failure'] or data['alias'] != 'false'
             or any(data.get(k) != v for k, v in record.items())):
-        return {}
+        return []
     listing = data['listing']
     if listing['origin'] != row['address'] or listing['inside_instruction_jumps']:
-        return {}
+        return []
     sym = image.symtab[row['symbol_index']]
     section = image.section(sym.section)
     raw = image.bytes(sym.section, sym.value-section.address, sym.size)
@@ -133,15 +139,19 @@ def _metadata(db, image, row):
         try:
             code = bytes.fromhex(ins['bytes'])
         except (ValueError, TypeError):
-            return {}
+            return []
         if not code or pos != ins['offset'] or raw[pos:pos+len(code)] != code:
-            return {}
+            return []
         pos += len(code)
-    return _stores(listing['instructions']) if pos == len(raw) else {}
+    return listing['instructions'] if pos == len(raw) else []
+
+
+def _metadata(db, image, row):
+    return _stores(_instructions(db, image, row))
 
 
 def _literal(image, address):
-    if address is None:
+    if type(address) is not int:
         return
     for sec in image.sections:
         if (sec.name.startswith('.rodata') and sec.kind == 1 and sec.flags & 7 == 2
@@ -174,7 +184,7 @@ def _fields(image, writes, obj):
                 arguments=args, min_args=low, max_args=high, kind=kind if kind in range(4) else None)
 
 
-def inventory(config, image=None):
+def inventory(config, image=None, *, units=None):
     """Return bounded weak families by emitting unit. Class numbers are integers."""
     image = image or ELF.read(config.original(auto_plan.PROGRAM))
     if image.kind != 2:
@@ -183,10 +193,10 @@ def inventory(config, image=None):
     if db is None:
         raise ReconError('console inventory requires indexed disassembly')
     with closing(db):
-        return _collect(image, db, derive(image)[0])
+        return _collect(image, db, derive(image)[0], units=units)
 
 
-def _collect(image, db, layout):
+def _collect(image, db, layout, *, units=None):
     names = Counter(s.name for s in image.symtab if 0 < s.section < len(image.sections))
     starts = Counter(r['address'] for r in layout)
     addresses = Counter((s.section, s.value) for s in image.symtab if s.kind == 1 and s.size)
@@ -229,6 +239,8 @@ def _collect(image, db, layout):
                 or len(objects[key]) != 1 or len(initializers[scope]) != 1):
             continue
         unit = '%d:%d' % scope
+        if units is not None and unit not in units:
+            continue
         if unit not in owners:
             anchor = anonymous.removeprefix('_GLOBAL__N_')
             if not (re.fullmatch('_Z[a-zA-Z0-9_]+', anchor) and anchor in globals_ and (scope, anchor) in constructors):
