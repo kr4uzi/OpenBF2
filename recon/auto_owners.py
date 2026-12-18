@@ -374,7 +374,7 @@ def _rank(detail):
     return detail['exact'], counts['exact'], -gaps
 
 
-def _alternatives(owner, image, live, changes, expected, report, parent, limit):
+def _alternatives(owner, image, live, changes, expected, report, parent, limit, *, missing=()):
     from . import auto_type_events
     files = live | changes
 
@@ -413,6 +413,12 @@ def _alternatives(owner, image, live, changes, expected, report, parent, limit):
             trial = dict(seed, kind='scalar-reader', reader=sid, changes=staged | {owner.path: source.encode()},
                          reason='Check separate scalar temporaries at the linked stream reads.')
             options = chain((trial,), options)
+    if missing:
+        # A single group trial shares the ordinary completion allowance.
+        from . import auto_owner_slice
+        proposal = auto_owner_slice.propose(owner, changes, files, report, missing)
+        if proposal:
+            options = chain((proposal,), options)
     for proposal in islice(options, limit+1):
         edits = proposal['changes'].copy()
         additional = set(proposal.get('reused', [])) - expected
@@ -461,7 +467,8 @@ def attempt(config, image, owner, live, desc, profile, scope, limit, result, *, 
         partials.append((_rank(detail), len(trials)-1, edits, dependencies))
 
     consider(best, changes, expected)
-    pending = [_alternatives(owner, image, live, changes, expected, report, 0, limit)]
+    missing = result.get('missing_weak') if previous is None else None
+    pending = [_alternatives(owner, image, live, changes, expected, report, 0, limit, missing=missing)]
     seen = {digest(hashes(changes))}
     retained = None
     # An improvement gets first use of the remaining build budget. Fall back to

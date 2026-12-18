@@ -12,6 +12,12 @@ from recon.util import atomic_json, digest
 
 
 class Advance(unittest.TestCase):
+    def test_new_and_partial_pool_files_do_not_repeat_the_single_body_scan(self):
+        queued = SimpleNamespace(pool_unit='3:1')
+        for records in ({}, {'3:1': dict(partial={})}):
+            with patch.object(auto_plan, 'folder', side_effect=AssertionError):
+                self.assertEqual(advance._changes(queued, dict(units=records)), [])
+
     def setUp(self):
         self.root = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
         self.config = SimpleNamespace(root=self.root, original=lambda _: self.root/'program')

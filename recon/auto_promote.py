@@ -528,6 +528,10 @@ def _inputs(candidate, live, limit, policy, storage, parked):
         from . import auto_weak_inline
         pins['weak_inline'] = file_hash(auto_weak_inline.__file__)
         stamp = digest([key, checkpoint, pins, rules, limit])
+    from . import auto_owner_slice
+    if auto_owner_slice.applicable(candidate, stamp):
+        pins['weak_members'] = file_hash(auto_owner_slice.__file__)
+        stamp = digest([key, checkpoint, pins, rules, limit])
     return checkpoint, pins, stamp
 
 

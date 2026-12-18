@@ -74,6 +74,11 @@ def _without_comments(body):
 
 def _changes(queue, desc):
     """Avoid selecting a compiler profile once per unchanged published body."""
+    # Each pool queue concerns just one file. New or partial files must
+    # take the owner replay path, which validates the entire queue.
+    unit = getattr(queue, 'pool_unit', None)
+    if unit and (unit not in desc['units'] or 'partial' in desc['units'][unit]):
+        return []
     root = auto_plan.folder(queue)
     if not (root/'run.json').is_file():
         return []

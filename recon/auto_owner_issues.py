@@ -177,7 +177,10 @@ def ordinary_rules(policy):
     # have failed the write guard. That error never created a rejection.
     # Likewise, a dependency set mismatch previously aborted the trial
     # before it could create a receipt or contribute a production file.
-    if policy[0] in ('e16c832181dcd67a986a73d36a4e8ad3e2ddd427a530c5adfe4ca195d7ea6f63',
+    # Provisional units have no earlier trials. Existing units with a
+    # supported member projection carry a separate rule pin in _inputs.
+    if policy[0] in ('bbf2d445a2c5cd69597901f8abcc0118975bbd673b85f527892d245150c27b7e',
+                     'e16c832181dcd67a986a73d36a4e8ad3e2ddd427a530c5adfe4ca195d7ea6f63',
                      'cc3b2b133896413202d58384f69405a12e719e48b6d86018159da5166e2a086c'):
         return ['271e096c81bb9dcc5a5119b7851fce1a0acef6837687f0356d0143b8286751fd', *policy[1:]]
     if policy[0] == '417b7fa423dc62c13a0a0d11ef775ecc660dc52dd5e4055e06e54dac6b0ac6a5':
