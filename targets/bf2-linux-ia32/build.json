@@ -116,6 +116,23 @@
       "runtime": "33:34",
       "source": "src/Game/GameEvents/AmbientEffectAreaEvent.cpp"
     },
+    "33:1678": {
+      "bodies": {
+        "33:20241": "slot_33_20241",
+        "33:26881": "slot_33_26881",
+        "33:34901": "slot_33_34901",
+        "33:39966": "slot_33_39966",
+        "33:53722": "slot_33_53722"
+      },
+      "kind": "source",
+      "name": "TriggerManager.cpp",
+      "option_set": "streams",
+      "partial": {
+        "33:34901": "different"
+      },
+      "runtime": "33:34",
+      "source": "src/Game/Objects/Game/TriggerManager.cpp"
+    },
     "33:171": {
       "bodies": {
         "33:23274": "slot_33_23274",
