@@ -227,6 +227,20 @@
       "runtime": "33:34",
       "source": "src/Game/Objects/WeaponHudCompTemplate.cpp"
     },
+    "33:2339": {
+      "bodies": {
+        "33:28522": "slot_33_28522",
+        "33:52316": "slot_33_52316"
+      },
+      "kind": "source",
+      "name": "TargetDeviationComp.cpp",
+      "option_set": "streams",
+      "partial": {
+        "33:28522": "different"
+      },
+      "runtime": "33:34",
+      "source": "src/Game/Objects/Weapons/DeviationComponents/TargetDeviationComp.cpp"
+    },
     "33:237": {
       "bodies": {
         "33:42946": "slot_33_42946",
