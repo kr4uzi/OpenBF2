@@ -52,4 +52,13 @@ const unsigned int IID_IPlayerControlObjectTemplate = 50372;
 } // namespace hfe
 } // namespace dice
 
+
+namespace dice {
+namespace hfe {
+namespace world {
+const unsigned int CID_FreeCameraTemplate = 38027;
+} // namespace world
+} // namespace hfe
+} // namespace dice
+
 #endif
