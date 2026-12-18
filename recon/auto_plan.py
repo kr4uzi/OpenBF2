@@ -36,6 +36,12 @@ def folder(config):
         elif getattr(config, 'header_retry', None):
             from . import auto_header_retry
             name += auto_header_retry.SUFFIX
+        elif getattr(config, 'boundary_retry', None):
+            from . import auto_boundary
+            name += auto_boundary.SUFFIX
+        elif getattr(config, 'include_retry', None):
+            from . import auto_include_retry
+            name += auto_include_retry.SUFFIX
     path = build.tree_path(config.root, name)
     if path.resolve() != path:
         raise ReconError('linked automatic queue folder')

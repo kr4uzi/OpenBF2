@@ -21,15 +21,18 @@ RESERVED = frozenset(auto_profiles.UNITS) | frozenset(component_corpus.UNITS)
 PREFIX = 'Code/BF2/'
 
 
-def owner_view(config, unit):
-    from . import auto_header_retry, auto_iterator
+def owner_view(config, unit, plan=None):
+    from . import auto_boundary, auto_header_retry, auto_include_retry, auto_iterator
     view = copy(config)
     view.pool_unit = unit
-    view.iterator_retry = view.header_retry = None
+    view.iterator_retry = view.header_retry = view.boundary_retry = view.include_retry = None
     base = auto_plan.folder(view)
     view.iterator_retry = auto_iterator.retry(base, unit)
     view.header_retry = auto_header_retry.retry(base, unit)
-    if view.header_retry and view.iterator_retry:
+    view.boundary_retry = auto_boundary.retry(base, unit)
+    sibling = base.with_name(unit+auto_include_retry.SUFFIX)
+    view.include_retry = sibling.exists() or sibling.is_symlink() or 'include_retry' in (plan or {})
+    if sum(map(bool, (view.header_retry, view.iterator_retry, view.boundary_retry, view.include_retry))) > 1:
         raise ReconError('ambiguous compiler retry '+unit)
     return view
 
@@ -154,6 +157,7 @@ def _values(path, marked, inputs, pinned, drafts_cache, profile, source_files, s
 def discover(config):
     """Read pinned inputs once per invocation. No builds or worker requests."""
     from . import auto_dedicated, auto_destructors, auto_storage, auto_fragments, auto_iterator, auto_header_retry
+    from . import auto_boundary, auto_include_retry
     parent = auto_plan.folder(auto_extend.extended(config))
     if not (parent/'baseline.json').exists():
         raise ReconError('prepare the measured continuation with auto recheck first')
@@ -310,6 +314,20 @@ def discover(config):
             draft, updates = retry
             values.update(updates)
             inventory.setdefault('header_retries', {})[key] = draft['header_retry']['changed']
+        elif retry := view.boundary_retry:
+            if retry[0]['boundary_retry']['plan'] != digest(draft):
+                raise ReconError('changed discovery inputs for boundary retry '+key)
+            draft, updates = retry
+            auto_boundary.validate(image, draft)
+            values.update(updates)
+            inventory.setdefault('boundary_retries', {})[key] = len(draft['remainder'])
+        elif not view.iterator_retry and spans_by_method:
+            base = pool(config)/'units'/key
+            if retry := auto_include_retry.retry(base, key, draft, values, path, files, graph, pinned, cache):
+                draft, values = retry
+                inventory.setdefault('include_retries', {})[key] = draft['include_retry']['added']
+        if view.include_retry and 'include_retry' not in draft:
+            raise ReconError('orphaned include retry '+key)
         drafts[key] = draft, values
     inventory['summary'] = dict(candidates=len(drafts), functions=sum(
         len(plan['remainder']) for plan, _ in drafts.values()), skipped=len(inventory['skipped']))
@@ -458,9 +476,10 @@ def refresh(config):
         if (prior['revision'], prior['parent']) != (catalog['revision'], catalog['parent']):
             raise ReconError('changed reference or parent queue')
         for key in prior['units']:
-            if (auto_plan.folder(owner_view(config, key))/'plan.json').exists() and (
+            owner = auto_plan.folder(owner_view(config, key, drafts[key][0] if key in drafts else None))
+            if (owner/'plan.json').exists() and (
                     catalog['units'].get(key) != prior['units'][key]
-                    or auto.read(auto_plan.folder(owner_view(config, key))/'plan.json') != drafts[key][0]):
+                    or auto.read(owner/'plan.json') != drafts[key][0]):
                 raise ReconError('changed enrolled source '+key)
     atomic_json(path, catalog)
     return catalog, drafts, image
@@ -470,7 +489,7 @@ def _queues(config, catalog, drafts, policy):
     """Rank untouched drafts and measured owners, preserving recovery before new work."""
     ranked, measured = [], {}
     for key in catalog['order']:
-        view = owner_view(config, key)
+        view = owner_view(config, key, drafts[key][0])
         root = auto_plan.folder(view)
         if (root/'blocked.json').exists():
             continue
@@ -624,7 +643,7 @@ def preview(config, *, ledger=False, blockers=False):
                                    **hints, **catalog['units'][key]))
     blocked = {k: dict(classify(v['reason']), path=v['path']) for k, v in catalog.get('skipped', {}).items()}
     for key in catalog['order']:
-        path = auto_plan.folder(owner_view(config, key))/'blocked.json'
+        path = auto_plan.folder(owner_view(config, key, drafts[key][0]))/'blocked.json'
         if path.exists():
             blocked[key] = dict(classify(auto.read(path)['reason']), path=catalog['units'][key]['path'])
     return dict(ready=ready, deferred=deferred, measured_pending=len(ready)+len(deferred), issues=board.summary(),
@@ -637,7 +656,7 @@ def preview(config, *, ledger=False, blockers=False):
 
 
 def run(config, units, limit=0, *, continuation=False, production=False, before_workers=None,
-        repair_continuation=False):
+        repair_continuation=False, _expanded=False):
     """Bound owner admissions independently from the number of model-capable jobs."""
     if type(units) is not int or units < 1 or type(limit) is not int or limit < 0:
         raise ReconError('expected a positive source limit and a nonnegative job limit')
@@ -688,7 +707,7 @@ def run(config, units, limit=0, *, continuation=False, production=False, before_
                 board.handoff(local.issue_skipped, list(measured))
             trials.extend(_repair(measured, _prerequisites(measured, policy), image, units-len(trials), board=board))
     for key in order[:units]:
-        view = owner_view(config, key)
+        view = owner_view(config, key, drafts[key][0])
         root = auto_plan.folder(view)
         if auto.paused(view):
             stopped = 'pause file'
@@ -734,6 +753,17 @@ def run(config, units, limit=0, *, continuation=False, production=False, before_
                 selection['refill'] = auto_refill.replenish(policy, queues)
                 if selection['refill']:
                     log('Additional sibling offers', len(selection['refill']), flush=True)
+                elif (not _expanded and not trials and not any(q.eligible() for q in queues)
+                      and not any(auto.paused(q.view) for q in queues)
+                      and not selection.get('continuation_repair', {}).get('trials')):
+                    from . import auto_boundary
+                    if enrolled := auto_boundary.enroll(config, image, drafts, units):
+                        log('Retrying unbound owners', len(enrolled), flush=True)
+                        # Rebuild the scope, queue snapshots and ordering before
+                        # any worker or promotion can see a retired parent.
+                        return run(config, units, limit, continuation=continuation, production=production,
+                                   before_workers=before_workers, repair_continuation=repair_continuation,
+                                   _expanded=True)
             policy.inventory_inputs = image, catalog
             selection['ledger'] = auto_ledger.snapshot(config, policy, queues, drafts,
                                                       [k for k in order if k not in admitted], index)

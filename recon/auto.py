@@ -339,7 +339,7 @@ def paused(config):
     folders = [auto_plan.folder(config), config.root/'state/auto']
     if getattr(config, 'pool_unit', None) is not None:
         folders.extend([config.root/'state/auto-next', config.root/'state/auto-pool'])
-        if getattr(config, 'iterator_retry', None) or getattr(config, 'header_retry', None):
+        if folders[0].name != config.pool_unit:
             folders.append(folders[0].with_name(config.pool_unit))
     return any((folder/'pause').exists() for folder in folders)
 

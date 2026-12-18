@@ -705,6 +705,25 @@ their members, the next check and the applicable queue snapshots.
 The coordinator reconstructs assignments from queue records on restart.
 Editing the blocker ledger cannot approve a retry or a source change.
 
+When a production comparison reports missing weak definitions, the
+scheduler looks for other measured objects with matching checks and
+bindings. It ranks potential providers by how many distinct source files
+are waiting, including during randomized selection. The ledger lists
+those paths under `needed_by`. A queued copy is a lead. Only checked
+production evidence can satisfy a missing definition, and the consumer
+must pass a fresh joint comparison. A binding mismatch can also trigger a
+local trial of a simple virtual definition inside its declaring class.
+
+Isolated methods can lose declarations when the original file is reduced.
+For diagnosed compiler failures, discovery tries literal includes from the
+pinned source preamble and checks the resulting header closure. It stores
+the derived plan and compiler results in a separate `-includes` queue.
+If ordinary work and sibling offers run out, the Linux supervisor can
+also retry an untouched file whose entire baseline failed to bind. It
+selects whole methods at the measured file boundary and builds them in
+a `-boundary` queue. Both paths preserve the original enrollment and
+honor its pause file. Neither path changes the production proof rules.
+
 Requests share an identity only under the same program and compiler profile,
 blocker kind, supported signature and compiler-recorded header version.
 The recognized cases are a zero-argument inline helper with a matching
