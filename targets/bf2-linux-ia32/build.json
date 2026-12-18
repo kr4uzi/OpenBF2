@@ -545,6 +545,30 @@
       "runtime": "33:34",
       "source": "src/AI/AIInterface/BFKnowledge/BFCollisionHandler.cpp"
     },
+    "33:4284": {
+      "bodies": {
+        "33:42179": "slot_33_42179",
+        "33:42631": "slot_33_42631",
+        "33:49291": "slot_33_49291",
+        "33:51561": "slot_33_51561",
+        "33:53136": "slot_33_53136",
+        "33:55621": "slot_33_55621",
+        "33:64687": "slot_33_64687"
+      },
+      "kind": "source",
+      "name": "AITemplateCover.cpp",
+      "option_set": "streams",
+      "partial": {
+        "33:42631": "different",
+        "33:49291": "different",
+        "33:51561": "different",
+        "33:53136": "different",
+        "33:55621": "different",
+        "33:64687": "different"
+      },
+      "runtime": "33:34",
+      "source": "src/AI/AIInterface/BFKnowledge/AITemplateCover.cpp"
+    },
     "33:4387": {
       "bodies": {
         "33:13152": "slot_33_13152",
