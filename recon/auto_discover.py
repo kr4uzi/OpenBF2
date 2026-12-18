@@ -508,7 +508,7 @@ def _continuation(config, policy):
 
 def _prerequisites(measured, policy):
     """Plan compiler work even for owners with no eligible paid request."""
-    from . import auto_accessors, auto_returns
+    from . import auto_accessors, auto_issue_replay, auto_returns
     tasks = []
     for key, queue in measured.items():
         if queue.interrupted or queue.replay or key in policy.mapped or key not in policy.scope:
@@ -516,7 +516,7 @@ def _prerequisites(measured, policy):
         kinds = {row['kind'] for row in queue.blockers.values()}
         if auto_returns.pending(queue.plan, queue.rows):
             kinds.add('dispatch')
-        if next(auto_accessors.pairs(queue.plan, queue.rows), None):
+        if next(auto_accessors.pairs(queue.plan, queue.rows), None) or auto_issue_replay.reader_candidate(queue):
             kinds.add('type')
         if not kinds:
             continue
@@ -536,6 +536,7 @@ def _prerequisites(measured, policy):
 
 def _repair(measured, tasks, image, limit, *, board=None):
     """Bound actual trials, not inspections. A rejected proposal is memoized by its inputs."""
+    from . import auto_issue_replay
     trials = []
     pending = [t['unit'] for t in tasks]
     by_unit = {t['unit']: t for t in tasks}
@@ -550,6 +551,9 @@ def _repair(measured, tasks, image, limit, *, board=None):
         if auto.paused(q.view):
             break
         if board and (trial := board.replay(q, image)):
+            trials.append(dict(unit=task['unit'], **trial))
+            continue
+        if trial := auto_issue_replay.replay_reader(q, image):
             trials.append(dict(unit=task['unit'], **trial))
             continue
         rows, state = auto.initialize(q.view, q.plan)

@@ -1,7 +1,9 @@
-"""Try one verified provider header in an isolated consumer queue."""
+"""Try one checked header in an isolated consumer queue."""
 from hashlib import sha256
+import re
 
-from . import auto, auto_issue_notes, auto_plan, auto_repair, auto_schedule, comparison
+from . import (auto, auto_issue_notes, auto_issues, auto_plan, auto_reconcile, auto_repair,
+               auto_schedule, auto_type_events as events, auto_type_plan, build, comparison)
 from .config import ReconError
 from .util import atomic_json, digest
 
@@ -74,6 +76,10 @@ def replay(queue, item, note, provider, image):
     if not prepared or auto.paused(queue.view) or auto.paused(provider.view):
         return None
     key, proposal = prepared
+    return _check(queue, image, key, item, proposal)
+
+
+def _check(queue, image, key, item, proposal):
     trial = auto_repair.check(queue.view, queue.plan, image, queue.state, queue.rows,
                               key, item, proposal, None)
     if trial['status'] != 'accepted':
@@ -81,3 +87,94 @@ def replay(queue, item, note, provider, image):
         atomic_json(queue.root/'run.json', queue.state)
     queue.refresh()
     return trial
+
+
+def reader_candidate(q):
+    """A typed reader can be exact while its paired base edit blocks the entire file."""
+    plan, policy = q.plan, q.policy
+    base, stream = events._BASE, events.serial.STREAM
+    if (q.state.get('files', {}).get(stream) != events._TYPED or q.interrupted or q.replay
+            or not q.state.get('snapshot') or len(plan['units']) != 1 or plan.get('experiments')
+            or plan.get('pilot') or plan['profile'] != policy.profile):
+        return
+    unit, path = next(iter(plan['units'].items()))
+    original, installed = auto_reconcile._OUT_OF_LINE[base]
+    if (getattr(q.view, 'pool_unit', None) != unit or not policy.scope or policy.scope.get(unit) != path
+            or unit in policy.mapped or not hasattr(policy, 'sources')
+            or policy.owners is not None and unit not in policy.owners
+            or policy.live.get(base) != installed or q.state['files'].get(base) == installed
+            or plan['files'].get(base) != original):
+        return
+    trials = q.state.get('type_trials', {})
+    for item in plan['remainder']:
+        sid = item['symbol']
+        method = re.fullmatch(r'dice::hfe::(\w+Event)::deSerialize\(dice::hfe::io::BitStream\*\)',
+                              item.get('prototype', ''), re.ASCII)
+        if (not method or path != 'src/Game/GameEvents/'+method[1]+'.cpp' or item['unit'] != unit
+                or q.rows[sid]['state'] != 'exact' or sid in policy.covered):
+            continue
+        key = digest(['event-reader-base', plan['profile'], item, q.rows[sid]['dependencies'], installed])
+        if key in trials:
+            return
+        for trial in trials.values():
+            if (trial.get('kind') == 'event-inline-read' and trial.get('status') == 'accepted'
+                    and trial.get('symbol') == sid and trial.get('state') == 'exact'
+                    and trial.get('owners') == [unit] and trial.get('headers') == sorted([base, stream])):
+                return key, item, trial
+
+
+def _reader_base(q, item, trial, image):
+    """Keep the reader and typed stream unchanged. Test only the installed base declaration."""
+    auto_type_plan._identity(q.plan, image)
+    sid, unit = item['symbol'], item['unit']
+    base, stream = events._BASE, events.serial.STREAM
+    original, installed = auto_reconcile._OUT_OF_LINE[base]
+    if not _current(q, sid, unit, base, q.state['files'][base]):
+        return
+    before = auto_issues._snapshot(q, trial.get('before_snapshot'))
+    after = auto_issues._snapshot(q, trial.get('snapshot'))
+    if (not before or not after or digest(after) != trial['measured'] or after[sid]['state'] != 'exact'
+            or after.keys() != q.rows.keys() or before.keys() != q.rows.keys()
+            or q.rows.keys() != {i['symbol'] for i in q.plan['remainder']}):
+        return
+    deps = q.rows[sid]['dependencies']
+    for name, old in ((base, original), (stream, events.serial._STREAM_SHA)):
+        path = '/checkout/'+name
+        if (before[sid]['dependencies'].get(path) != dict(path=path, sha256=old)
+                or after[sid]['dependencies'].get(path) != dict(path=path, sha256=q.state['files'][name])
+                or deps.get(path) != after[sid]['dependencies'][path]):
+            return
+    tree = q.root/'current'
+    if (build.dependency_hashes(tree, deps) != deps
+            or any(r['dependencies'] != deps or r['source_sha256'] != q.rows[sid]['source_sha256']
+                   or r['object_sha256'] != q.rows[sid]['object_sha256'] for r in q.rows.values())):
+        return
+    paths = {v['path'].removeprefix('/checkout/') for v in deps.values() if v != 'kit'}
+    files = {name: build.tree_path(tree, name).read_bytes() for name in paths}
+    # Reverse exactly the primary edge introduced by the reader trial.
+    # In particular, never fold a changed virtual return into this proposal.
+    inherited = b'class GameEvent : public IBase'
+    live = q.policy.sources
+    header = build.tree_path(q.view.root, base)
+    if (files[base].count(inherited) != 1
+            or sha256(files[base].replace(inherited, b'class GameEvent')).hexdigest() != original
+            or sha256(live[base]).hexdigest() != installed or header.resolve() != header
+            or header.read_bytes() != live[base]):
+        return
+    _, _, overlay = auto_reconcile.prepare(q.plan['units'][unit], files, live, config=q.view,
+                                          dedicated='-DDEDICATED=1' in q.plan['profile']['spec']['options'])
+    if overlay['conflicts'] == {base: 'incompatible existing header'} and stream in overlay['reused']:
+        return dict(kind='event-reader-base', type='dice::hfe::GameEvent', changes={base: live[base].decode()})
+
+
+def replay_reader(q, image):
+    candidate = reader_candidate(q)
+    if not candidate or image is None:
+        return
+    key, item, trial = candidate
+    try:
+        proposal = _reader_base(q, item, trial, image)
+    except auto_type_plan._UNSUPPORTED:
+        return
+    if proposal and not auto.paused(q.view):
+        return _check(q, image, key, item, proposal)
