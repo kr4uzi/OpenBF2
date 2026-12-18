@@ -120,6 +120,31 @@ def _changes(files, previous):
     return manifest, changed
 
 
+def _fingerprint(manifest):
+    return hashlib.sha256(json.dumps(manifest, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
+
+
+def _delta(previous, manifest):
+    # Unchanged hashes dominated the compressed request on large trees.
+    updates = {name: row for name, row in manifest.items() if previous.get(name) != row}
+    return dict(updates=updates, removed=sorted(previous.keys()-manifest.keys()), digest=_fingerprint(manifest))
+
+
+def _expand(previous, delta):
+    if (not isinstance(delta, dict) or not isinstance(delta.get('updates'), dict)
+            or not isinstance(delta.get('removed'), list)):
+        raise ReconError('build_host: invalid manifest update')
+    result = previous.copy()
+    for name in delta['removed']:
+        if not isinstance(name, str) or name not in result or name in delta['updates']:
+            raise ReconError('build_host: invalid manifest removal')
+        del result[name]
+    result.update(delta['updates'])
+    if _fingerprint(result) != delta.get('digest'):
+        raise ReconError('build_host: source manifest digest mismatch')
+    return result
+
+
 class _Channel:
     def __init__(self, host):
         self.sent = {}
@@ -135,7 +160,8 @@ class _Channel:
     def exchange(self, request, files, work, timeout):
         manifest, changed = _changes(files, self.sent)
         self.serial += 1
-        request = dict(request, manifest=manifest, serial=self.serial)
+        previous = self.sent if request.get('sources') else {}
+        request = dict(request, manifest=_delta(previous, manifest), serial=self.serial)
         expired = threading.Event()
 
         def stop():
@@ -335,6 +361,7 @@ def serve(stream, output):
     with tempfile.TemporaryDirectory(dir=parent, prefix='remote-pool-') as temp, Runner(config) as runner:
         previous = Path(temp)/'previous'
         previous.mkdir()
+        retained = {}
         serial = 0
         while True:
             with tempfile.TemporaryDirectory(dir=temp) as folder, tempfile.TemporaryFile() as frame:
@@ -349,7 +376,8 @@ def serve(stream, output):
                 actual = remote.pins(config, kit)
                 if request['pins'] != actual:
                     raise ReconError('build_host: differing kit lock or expectations')
-                _restore(base, previous, files, request['manifest'])
+                manifest = _expand(retained if request.get('sources') else {}, request['manifest'])
+                _restore(base, previous, files, manifest)
                 identity = None
                 cached = kit in identities
                 if 'original' not in files:
@@ -360,6 +388,7 @@ def serve(stream, output):
                 if request.get('sources'):
                     shutil.rmtree(previous/'sources', ignore_errors=True)
                     (base/'sources').replace(previous/'sources')
+                    retained = manifest
                 stats = dict(container_starts=runner.stats['starts']-before['starts'],
                              warm_commands=runner.stats['commands']-before['commands'],
                              identity_checks=int(identity is not None and not cached),

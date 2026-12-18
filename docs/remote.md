@@ -74,9 +74,11 @@ coordinator supplies the transport and runner modules to the remote
 Python interpreter in memory.
 
 Each channel serves one request at a time. The coordinator hashes every
-input and sends a complete source manifest with just the files whose
-path or digest changed on that channel. The host assembles a fresh tree,
-checks every file against that manifest and drops deleted files. An empty
+input and sends the SHA-256 of the complete manifest along with changed
+entries, deleted names and changed files. The host reconstructs the
+manifest from the previous one on that channel and checks the full digest.
+It assembles a fresh tree, checks every file against that manifest and
+drops deleted files. An empty
 tree therefore cannot expose a prior checkout. The channel retains only
 the most recent source snapshot. Originals and demangling inputs use a
 fresh transfer. Each reply has its own sequence number, output allowlist
