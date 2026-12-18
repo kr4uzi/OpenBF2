@@ -508,7 +508,7 @@ def _continuation(config, policy):
 
 def _prerequisites(measured, policy):
     """Plan compiler work even for owners with no eligible paid request."""
-    from . import auto_accessors, auto_issue_replay, auto_returns
+    from . import auto_accessors, auto_issue_replay, auto_linkage, auto_returns
     tasks = []
     for key, queue in measured.items():
         if queue.interrupted or queue.replay or key in policy.mapped or key not in policy.scope:
@@ -518,6 +518,8 @@ def _prerequisites(measured, policy):
             kinds.add('dispatch')
         if next(auto_accessors.pairs(queue.plan, queue.rows), None) or auto_issue_replay.reader_candidate(queue):
             kinds.add('type')
+        if auto_linkage.candidate(queue):
+            kinds.add('linkage')
         if not kinds:
             continue
         path = queue.plan['units'][key]
@@ -545,11 +547,16 @@ def _repair(measured, tasks, image, limit, *, board=None):
             pending.sort(key=lambda key: -max((board.priorities.get(s, 0) for s in measured[key].blockers),
                                               default=0))
         task = by_unit[pending.pop(0)]
-        if not task['declarations'] and not task['needed_by']:
+        linkage = 'linkage' in task['blockers']
+        if not linkage and not task['declarations'] and not task['needed_by']:
             continue
         q = measured[task['unit']]
         if auto.paused(q.view):
             break
+        if linkage:
+            if trial := auto_repair.linkage(q, image):
+                trials.append(dict(unit=task['unit'], **trial))
+            continue
         if board and (trial := board.replay(q, image)):
             trials.append(dict(unit=task['unit'], **trial))
             continue
