@@ -84,6 +84,26 @@
       "runtime": "33:34",
       "source": "src/Game/GameEvents/ChangePlayerNameEvent.cpp"
     },
+    "33:177": {
+      "bodies": {
+        "33:13869": "slot_33_13869",
+        "33:18739": "slot_33_18739",
+        "33:36974": "slot_33_36974",
+        "33:45725": "slot_33_45725",
+        "33:63832": "slot_33_63832"
+      },
+      "kind": "source",
+      "name": "ChangeSquadNameEvent.cpp",
+      "option_set": "streams",
+      "partial": {
+        "33:13869": "different",
+        "33:18739": "unverified",
+        "33:45725": "different",
+        "33:63832": "different"
+      },
+      "runtime": "33:34",
+      "source": "src/Game/GameEvents/ChangeSquadNameEvent.cpp"
+    },
     "33:1777": {
       "bodies": {
         "33:54562": "slot_33_54562"

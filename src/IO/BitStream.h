@@ -25,6 +25,7 @@ public:
     void setError(int code) { m_error = true; m_errorCode = code; }
     int getErrorStatus() const { return m_errorCode; }
 
+    bool skipBits(unsigned int);
     bool readBits(void* dst, unsigned int nbits);
     bool writeBits(const void* src, unsigned int nbits);
 
