@@ -182,6 +182,9 @@ def run(config, units=1, limit=0, *, passes=None, retries=1, publish=False, wind
     from . import remote
     view = copy(config)
     size = _configure(view)
+    if publish:
+        # One verified production snapshot, private to this supervisor.
+        view.production_replay = {}
     from . import auto_class_work
     with remote.pool(view, size) as channels, auto_class_work.service(view):
         if channels is not None:

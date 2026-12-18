@@ -29,6 +29,63 @@ class JointPublication(RootCase):
         self.current = whole.measure(self.image, list(self.rows.values()))
         self.items = {'4:4': dict(address=0x1010, size=6)}
 
+    def snapshot(self):
+        desc = dict(units={k: dict(source=k, bodies={}) for k in self.rows})
+        files = {'src/example.cpp': b'int example;'}
+        for row in self.rows.values():
+            row.update(option_set='release', identity={'compiler': 'fixture'})
+        # Library compiler rows have no dependency list.
+        del self.rows[self.owner]['dependencies']
+        snapshot = {}
+        key = promote._snapshot(self.image, self.rows, files, desc)
+        promote._remember(snapshot, key, self.current, {self.key: ['checked']})
+        self.enterContext(patch.object(promote, 'RUNTIME', self.owner))
+        return snapshot, files, desc
+
+    def test_reuse_requires_the_same_build_and_actual_object_bytes(self):
+        snapshot, files, desc = self.snapshot()
+
+        def replay():
+            return promote._reuse(snapshot, self.image, self.rows, self.rows, files, desc, desc, {})
+
+        previous, checked = replay()
+        self.assertEqual(checked, {self.key: ['checked']})
+        checked[self.key].clear()
+        self.assertEqual(replay()[1], {self.key: ['checked']})
+        self.assertEqual(previous['ledger'], [r for r in self.current['ledger'] if r['state'] == 'exact'])
+        self.assertEqual(previous['units'], [r for r in self.current['units'] if r['verdict'] == 'complete'])
+        for changes, data in [({'src/other.h': b'changed'}, files), ({'options': []}, desc),
+                              ({'option_set': 'debug'}, self.rows[self.owner]),
+                              ({'identity': {}}, self.rows[self.key]),
+                              ({'dependencies': {'other': 'kit'}}, self.rows[self.key])]:
+            with patch.dict(data, changes):
+                self.assertEqual(replay(), (None, {}))
+        with patch.object(promote.build, 'judge_hash', return_value='changed'):
+            self.assertEqual(replay(), (None, {}))
+        atomic_bytes(self.root/(str(CONSUMER)+'.o'), b'drift')
+        with self.assertRaisesRegex(ReconError, 'changed production object'):
+            replay()
+
+    def test_upgrade_runtime_and_mapping_changes_force_independent_check(self):
+        snapshot, files, old = self.snapshot()
+        after, desc = deepcopy(self.rows), deepcopy(old)
+
+        def replay(accepted=None):
+            return promote._reuse(snapshot, self.image, self.rows, after, files, old, desc, accepted or {})
+
+        self.assertEqual(replay({self.key: True})[1], {})
+        for row in after.values():
+            with patch.dict(row, sha256='0'*64):
+                self.assertEqual(replay()[1], {})
+        with patch.dict(desc['units'][self.key], bodies={'new': 'binding'}):
+            self.assertEqual(replay()[1], {})
+        previous, _ = replay()
+        with patch.object(promote.whole, 'measure', wraps=whole.measure) as measure:
+            _, result, _ = promote._measure_pair(SimpleNamespace(compile_workers=4), self.image,
+                                                  [], after, {}, previous=previous)
+        measure.assert_called_once()
+        self.assertEqual(result, self.current)
+
     def test_a_request_requires_all_selected_bodies_and_is_never_a_verdict(self):
         judge, report, results, complete = owners.compare(self.image, self.rows, self.key, self.items)
         self.assertFalse(complete)
@@ -104,12 +161,13 @@ class JointPublication(RootCase):
         trials = {self.key: dict(headers=[], reused=[], trials=[trial])}
         args = config, self.image, desc, self.rows, {self.key: owner}, profile, inputs, trials, self.current
         records = promote._records(*args)
-        config.compile_workers = 3
+        config.compile_workers = 4
         _, current, checked = promote._measure_pair(
-            config, self.image, list(self.rows.values()), self.rows, {self.owner: mapping[self.owner]})
+            config, self.image, list(self.rows.values()), self.rows, mapping)
         self.assertEqual(current, self.current)
-        self.assertEqual(set(checked), {self.owner})
-        self.assertEqual(promote._records(*args, checked), records)
+        self.assertEqual(set(checked), set(mapping))
+        with patch.object(promote, '_body_check', side_effect=AssertionError):
+            self.assertEqual(promote._records(*args, checked), records)
         record, = [r for r in records if r['unit'] == self.key]
         self.assertEqual(record['joint_discard'], self.current['joint']['discarded'][0])
         self.assertEqual(record['after']['unit_state'], 'incomplete')

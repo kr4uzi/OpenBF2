@@ -75,6 +75,7 @@ class Promotion(BootstrapFixture):
                 promote._measure_pair(SimpleNamespace(compile_workers=2), None, [], {}, {})
 
     def test_preview_replay_publication_and_idempotence(self):
+        self.config.production_replay = {}
         report = self.check(False)
         self.assertEqual(report['status'], 'verified', report)
         self.assertEqual(report['owners'][self.key]['trials'][0]['new_matches'], {})
@@ -84,6 +85,7 @@ class Promotion(BootstrapFixture):
         result = self.check()
         self.assertEqual(result['status'], 'published', result)
         self.assertEqual(result['joint']['complete'], 1)
+        self.assertEqual(set(self.config.production_replay['checks']), {self.key})
         self.assertEqual(result['accepted'], [self.key])
         self.assertEqual(self.compiles-self.start, 4)
         desc = auto.read(self.root/self.mapping)

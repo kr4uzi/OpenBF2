@@ -993,11 +993,20 @@ conflict triggers one fresh comparison of the first file alone, unless
 that file produced different objects from identical inputs. A blocked
 trial then records a bounded section comparison, including changes to
 `.text` and a count of renamed anonymous symbols. Recovery
-always requires the original group and order. With parallel compilation
-enabled, the two full production comparisons run concurrently. With at
-least three workers, earlier files also receive their independent checks
-in parallel on the proposed objects. The installed tree must pass a fresh
-production build before publication.
+always requires the original group and order. Both trees are rebuilt.
+With parallel compilation enabled, the supervisor overlaps the joint
+comparisons and uses spare processes to check individual files, including
+new bindings. The installed tree must pass a fresh production build
+before publication.
+
+An applying supervisor keeps one verified baseline in memory until it
+exits. It can reuse the previous exact rows and complete units for
+regression checks only when the program, judge, mapping, source hashes,
+ordered object bytes, compiler identities, options and dependencies match
+the fresh baseline. Independent body checks also require an unchanged unit
+mapping, object and runtime. New and upgraded files receive fresh checks.
+Every proposal still runs the full joint comparison over all objects,
+including boundary and discard proofs, and checks prior receipts.
 
 A differing weak copy can invalidate an earlier proof of a discarded
 definition, even in another file. A trial records the symbols still
