@@ -116,6 +116,22 @@
       "runtime": "33:34",
       "source": "src/Game/GameEvents/AmbientEffectAreaEvent.cpp"
     },
+    "33:1630": {
+      "bodies": {
+        "33:54270": "slot_33_54270",
+        "33:61646": "slot_33_61646",
+        "33:65777": "slot_33_65777"
+      },
+      "kind": "source",
+      "name": "supplydepot.cpp",
+      "option_set": "streams",
+      "partial": {
+        "33:61646": "different",
+        "33:65777": "different"
+      },
+      "runtime": "33:34",
+      "source": "src/Game/Objects/Game/supplydepot.cpp"
+    },
     "33:1678": {
       "bodies": {
         "33:20241": "slot_33_20241",
