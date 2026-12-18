@@ -38,6 +38,8 @@ the current limits of the compiler evidence.
 | `python3 -m recon auto profiles --limit 4` | Complete up to three discovery builds and one independent validation. |
 | `python3 -m recon auto globals` | Replay the evidence for [unresolved globals](data-owners.md#global-prerequisites) and list possible defining units. |
 | `python3 -m recon auto templates --limit 1` | Rebuild a [shared weak function](linkonce.md#compiler-controls) and test one new setting across the observed copies. |
+| `python3 -m recon auto console` | Count bounded console binding families and ordinary scalar properties by emitting file. |
+| `python3 -m recon auto console --unit 33:6213 --limit 32` | Compile one private C++98 expansion of up to 32 bindings and measure the emitted methods. |
 | `python3 -m recon auto advance --units 1 --limit 2` | Run a bounded pass with one additional owner and a shared budget of two function dispatches. |
 | `python3 -m recon auto supervise --passes 2 --units 1 --limit 3 --apply` | Run up to two passes with a total budget of three function jobs. Install only independently verified changes. |
 | `python3 -m recon auto windows --compile` | Compile the current shared production sources for the Windows dedicated server and record a provisional comparison. Omit `--compile` for an offline replay. |
@@ -565,6 +567,38 @@ SimpleSoundTemplate. Seven of their ten bodies match on the first build.
 A worker also matches `ClientInfo::getNetBuffer`. The four matches in
 SimpleSoundTemplate cover 34 bytes in total. These are isolated measurements.
 
+### Files with ambiguous boundaries
+
+When no ordinary body qualifies, a unique indexed address, signature and
+reference path may nominate an additional local compiler trial. The file
+must occur exactly once among the original gap candidates. The trial keeps
+only complete definitions adjoining an anchor and restores the directly
+included declarations they use. The original owner remains unknown in the
+inventory. The proposed file appears separately as the candidate.
+
+The compiled definitions must form a valid contiguous claim on the correct
+side of the gap. The unit matcher must pair each definition to its original
+symbol. A missing pair blocks the trial. These files receive no paid jobs.
+Admission still requires the regular owner comparison and joint replay.
+
+### Console bindings
+
+The reference generates a separate class for each binding. Its current line
+numbers can differ from the original class numbers. The local inventory uses
+the original scoped instances, weak methods, initializer stores and read-only
+strings to recover the binding identity. A bounded emission site and a
+reproducible anonymous namespace are required for an expansion. Unknown
+argument types, unsupported declarations and ranged properties are omitted.
+
+The compiler experiment expands the shared interface and scalar hooks into
+ordinary C++98. It uses the same compiler profile as the measured queue.
+`--limit` accepts 1 through 64 properties. `--offset` skips eligible properties
+in original class-number order. Each invocation rebuilds its selection.
+The source and measurement under `state/auto-console/` are private. The
+reported counts cover only individually checked methods. Registration,
+dispatch, other classes and the rest of the owner still require reconstruction.
+These experiments cannot publish, change the dashboard or authorize a worker.
+
 ### Checking the header pool
 
 `python3 -m recon.auto_header_pool` counts non-external project headers
@@ -1075,6 +1109,13 @@ waiting for a verified provider in `missing_weak`. A provider makes
 the candidate eligible for fresh comparison. A reproducible conflict
 in the joint comparison leaves the candidate out of production while
 the coordinator tries other files. A changed mapping reopens the trial.
+
+For a new file, a group of original weak members emitted as strong definitions
+can receive one alternative within the existing comparison limit. It preserves
+mapped bodies and bindings. Verified member content moves into the class
+definition in a newly proposed header. Other unbound methods may remain
+declarations in a partial file. Previously accepted headers stay untouched.
+Every prior fact and every exact body must survive the independent replay.
 
 Reordering methods can move a mergeable string within the input object.
 If this is the only apparent loss in a complete unit, the coordinator
