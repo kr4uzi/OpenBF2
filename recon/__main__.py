@@ -293,6 +293,9 @@ def main(argv=None):
                     else:
                         result = auto.run(config, limit=args.limit, pilot=args.pilot, verify=args.action == 'verify')
             print(dumps(result), end='')
+            if args.action == 'efficiency':
+                # The reported stop reason describes the supervisor, not this read.
+                return 0
             return int('stopped' in result or result.get('status') == 'blocked'
                        or args.action in ('windows', 'targets') and result['status'] != 'measured'
                        or args.action == 'publish' and (result['blocked'] > 0 or not result['candidates']))

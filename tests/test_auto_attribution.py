@@ -179,6 +179,14 @@ class Metrics(unittest.TestCase):
 
 
 class PromptConfiguration(RootCase):
+    def test_efficiency_reports_supervisor_state_without_failing_the_command(self):
+        for status, reason in (('running', None), ('blocked', 'budget')):
+            with self.subTest(status=status):
+                auto_supervise._save(self.root/auto_supervise.RECORD, dict(
+                    status=status, version=1, claims={}, dispatched=0, published=[], reason=reason))
+                report = json.loads(self.cli('auto', 'efficiency', check=True).stdout)
+                self.assertEqual((report['status'], report['stopped']), (status, reason))
+
     def test_allocation_bound_and_cli(self):
         local = self.root/'recon.local.toml'
         for value in ('-1', '51', 'true'):
