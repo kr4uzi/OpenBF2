@@ -218,6 +218,20 @@
       "runtime": "33:34",
       "source": "src/Game/GameEvents/DataBlockEvent.cpp"
     },
+    "33:2415": {
+      "bodies": {
+        "33:28784": "slot_33_28784",
+        "33:30431": "slot_33_30431"
+      },
+      "kind": "source",
+      "name": "MultiFireArmTargetComp.cpp",
+      "option_set": "streams",
+      "partial": {
+        "33:30431": "different"
+      },
+      "runtime": "33:34",
+      "source": "src/Game/Objects/Weapons/TargetComponents/MultiFireArmTargetComp.cpp"
+    },
     "33:243": {
       "bodies": {
         "33:33497": "slot_33_33497",
