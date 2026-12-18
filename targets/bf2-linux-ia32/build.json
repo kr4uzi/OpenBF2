@@ -166,6 +166,16 @@
       "runtime": "33:34",
       "source": "src/Game/Objects/Game/DynamicBundle.cpp"
     },
+    "33:1815": {
+      "bodies": {
+        "33:63131": "slot_33_63131"
+      },
+      "kind": "source",
+      "name": "RotationalBundle.cpp",
+      "option_set": "streams",
+      "partial": {},
+      "source": "src/Game/Objects/Game/RotationalBundle.cpp"
+    },
     "33:201": {
       "bodies": {
         "33:11644": "slot_33_11644",
