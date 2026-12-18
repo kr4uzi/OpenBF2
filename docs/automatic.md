@@ -181,6 +181,12 @@ with that attempt ceiling. Random selection applies this preference only
 within each dependency group. The selected route and bound persist with the
 session. A zero or absent setting leaves ordinary routing unchanged.
 
+If a model leaves its tier while an automatic job is paused for budget,
+the coordinator can finish the job using its saved comparisons. This
+requires completed, priced replies, unchanged task inputs and no pending
+answer or other saved job. The original measurements and charges stay
+with the old route. Fresh work follows the current tier settings.
+
 `compile_workers` defaults to zero. Values from one through four enable
 [SSH reuse](remote.md) on the configured build host. Independent jobs
 share that bound. The supervisor can also split a private multi-unit

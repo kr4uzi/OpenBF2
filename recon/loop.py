@@ -561,7 +561,22 @@ def _solve(config, task, unit, pilot, both, approval, *, queue=None):
         agent = bool(metadata.get('agent_pending') or
                      (not metadata.get('chat_pending') and config.data['models'][model]['kind'] == 'command'))
         budget = None
-        if agent and metadata['runs']:
+        # A completed answer on a retired route is still evidence. Finish
+        # the paused claim from those results without opening another send
+        # or giving the replacement model a fresh attempt allowance.
+        retired = (automatic_worker and automatic and not agent and not saved_jobs
+                   and metadata['status'] == 'budget' and chat.automatic(metadata)
+                   and 'chat_pending' not in metadata and 'agent_pending' not in metadata
+                   and metadata['runs'] and metadata['results']
+                   and model not in config.data['tiers'][tier]['models']
+                   and config.data['models'][model].get('transport', 'http') == 'http'
+                   and all(r['status'] == 'completed' and r.get('cost') is not None
+                           and not r.get('delivery_uncertain') for r in metadata['runs']))
+        if retired:
+            if metadata['task'] != binding or metadata['attempts'] != config.data['tiers'][tier]['attempts']:
+                raise ReconError('changed paused worker binding')
+            workers.inspect_job(folder, metadata, metadata['attempts'])
+        elif agent and metadata['runs']:
             if metadata.get('agent_pending') or metadata['status'] == 'running':
                 recover_agent(config, folder, metadata, compare)
         elif (metadata.get('chat_pending') or not metadata['runs'] or
@@ -603,6 +618,9 @@ def _solve(config, task, unit, pilot, both, approval, *, queue=None):
             atomic_json(path.with_suffix('.report.json'), report)
             return report
         workers.finish_recovered(config, folder, metadata)
+        if retired:
+            report['reason'] = 'budget-paused route retired after saved comparisons'
+            break
         if best and best['state'] == 'exact' and not both:
             break
         if not saved_jobs and (stop == chat.TRUNCATED or stop == chat.REPEATED and (

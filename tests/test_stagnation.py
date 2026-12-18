@@ -30,6 +30,23 @@ class Stagnation(LoopFixture):
     def answers(self, *values):
         self.sender.responses = [answer('{ return first('+str(x)+'); }') for x in values]
 
+    def test_retired_budget_route_keeps_recorded_results_without_a_new_send(self):
+        self.config.publication_pilot = False
+        self.config.data['run']['near_match_attempts'] = 6
+        self.config.data['spending']['daily_limits']['fixture-key'] = 1e-9
+        self.answers(9, 7)
+        before = self.automatic(bounded=True)
+        self.assertEqual(before['status'], 'budget')
+        charges = usage.rows(self.config)
+        self.config.data['tiers']['large']['models'] = ['medium']
+        after = self.automatic(bounded=True)
+        self.assertEqual(after['status'], 'parked')
+        self.assertEqual(after['best'], before['best'])
+        self.assertIn('retired', after['reason'])
+        self.assertEqual(self.automatic(bounded=True), after)
+        self.assertEqual(usage.rows(self.config), charges)
+        self.assertEqual(len(self.sender.calls), 1)
+
     def test_near_match_keeps_its_large_tier_cap_across_interrupted_comparison(self):
         self.config.publication_pilot = False
         self.config.data['run']['near_match_attempts'] = 5
