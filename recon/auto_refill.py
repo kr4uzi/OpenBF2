@@ -95,6 +95,8 @@ def bind(policy, queues):
         q.view.exact_callees = notes
         if any(prior.get(k, []) != notes.get(k, []) for k in prior.keys() | notes.keys()):
             q.refresh()
+    from .auto_schedule import family_history
+    family_history(policy, queues)
 
 
 def hints(config, item):
@@ -142,7 +144,7 @@ def _candidate(policy, q, item, parked):
     close = getattr(policy, 'near_match_attempts', 0) and loop.near_match(row)
     if getattr(policy, 'random_seed', None) is not None:
         sample = sample_body(policy, item, notes)
-        return (sample['group'], not close, sample['body'], sid)
+        return (bool(sample.get('parked_owners')), sample['group'], not close, sample['body'], sid)
     # A virtual call can remain unresolved even when its class and
     # declaration are available. Offer a short measured sibling after
     # closed graphs and near matches, never a previously failed body.

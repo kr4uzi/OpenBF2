@@ -407,7 +407,8 @@ def _run_chat(config, tier, model, folder, compare, metadata, slot):
                 return dict(last, status='failed', reason=metadata['reason'])
             # Pending replies and their usage have been recovered above. Only
             # an automatic single-function comparison may stop a new request.
-            if metadata.get('task') and getattr(compare, 'prior_attempts', None) and compare.stagnation(metadata):
+            if (metadata.get('task') and getattr(compare, 'prior_attempts', None) is not None
+                    and compare.stagnation(metadata)):
                 metadata.update(status='failed', reason=compare.stall_reason)
                 w.save_job(folder, metadata)
                 return dict(last, status='failed', reason=metadata['reason'])

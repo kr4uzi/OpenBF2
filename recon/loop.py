@@ -29,6 +29,7 @@ def _attempts(metadata):
 class Comparison:
     """Keep large judge reports and source snapshots outside the writable job."""
     stall_reason = 'unchanged object and comparison across worker tiers'
+    open_dependencies = None
 
     def __init__(self, unit, baseline, function):
         self.unit, self.baseline, self.function = unit, baseline, function
@@ -62,13 +63,15 @@ class Comparison:
             return False
 
     def stagnation(self, metadata):
-        """Scheduling signal only. A stronger tier gets at least two attempts."""
-        if not self.prior_attempts or metadata['task']['context'] != self.context:
+        """Scheduling signal only. Stop a costly repeat before another paid request."""
+        if self.prior_attempts is None or metadata['task']['context'] != self.context:
             return None
         current = _attempts(metadata)
-        tail = (self.prior_attempts + current)[-_REPEATS:]
+        heavy = self.open_dependencies is not None and chat.automatic(metadata)
+        count = 2 if heavy else _REPEATS
+        tail = (self.prior_attempts + current)[-count:]
         tiers = list(dict.fromkeys(t for t, _ in tail))
-        if len(tail) < _REPEATS or len(tiers) < 2 or len(current) < 2:
+        if len(tail) < count or not heavy and (len(tiers) < 2 or len(current) < 2):
             return None
         # The full checked report includes the object digest, diagnostics,
         # dependencies and all verified facts. Only the source spelling may
@@ -77,6 +80,7 @@ class Comparison:
         for _, evidence in tail:
             if (not isinstance(evidence, dict) or evidence.get('context') != self.context
                     or evidence.get('state') not in ('different', 'unverified')
+                    or heavy and evidence['state'] != 'different'
                     or not isinstance(evidence.get('candidate'), str)
                     or not re.fullmatch('[0-9a-f]{64}', evidence['candidate'])):
                 return None
@@ -94,8 +98,11 @@ class Comparison:
             if first is not None and first != row:
                 return None
             first = row
-        return dict(attempts=len(tail), tiers=tiers, object_sha256=first['object_sha256'],
-                    candidates=len({e['candidate'] for _, e in tail}))
+        signal = dict(attempts=len(tail), tiers=tiers, object_sha256=first['object_sha256'],
+                      candidates=len({e['candidate'] for _, e in tail}))
+        if heavy:
+            signal['open_dependencies'] = self.open_dependencies
+        return signal
 
     def __call__(self, function, path):
         if function != self.function:
@@ -479,6 +486,9 @@ def _solve(config, task, unit, pilot, both, approval, *, queue=None):
         # its original prompts and output budget even on later tiers.
         if automatic_worker:
             session['automatic_chat'] = 1
+            pending = getattr(config, 'automatic_dependencies', {}).get(task['symbol'])
+            if pending is not None and getattr(config, 'publication_pilot', None) is False:
+                session['open_dependencies'] = pending
         if near:
             session['near_match_attempts'] = attempts
         if reference:
@@ -495,6 +505,14 @@ def _solve(config, task, unit, pilot, both, approval, *, queue=None):
             atomic_json(path, session)
     elif session['both'] != both or unit.unit != session['unit']:
         raise ReconError('existing bounded task has a different mode or unit')
+    if 'open_dependencies' in session:
+        from .auto_schedule import HEAVY_DEPENDENCIES
+        pending = session['open_dependencies']
+        if (not automatic_worker or session.get('automatic_chat') != 1
+                or type(pending) is not int or pending < HEAVY_DEPENDENCIES):
+            raise ReconError('invalid automatic dependency count')
+        compare.open_dependencies = pending
+        compare.stall_reason = 'unchanged object and comparison with open dependencies'
     if 'near_match_attempts' in session:
         if not automatic_worker or session.get('automatic_chat') != 1:
             raise ReconError('near-match route outside automatic work')
@@ -623,6 +641,12 @@ def _solve(config, task, unit, pilot, both, approval, *, queue=None):
             break
         if best and best['state'] == 'exact' and not both:
             break
+        # A duplicate body or exhausted tier can end the chat before its
+        # next-send guard runs. Check that final pair before escalating.
+        if (automatic and not header and compare.open_dependencies is not None
+                and (stalled := compare.stagnation(metadata))):
+            report.update(reason=compare.stall_reason, stagnation=stalled)
+            break
         if not saved_jobs and (stop == chat.TRUNCATED or stop == chat.REPEATED and (
                 tier == route[-1][0] or compare.repeated(metadata, earlier_tier=True))):
             # A stronger tier may try a fresh expression after a repeat.
@@ -636,7 +660,8 @@ def _solve(config, task, unit, pilot, both, approval, *, queue=None):
                 # same body again cannot resolve a missing BSS binding.
                 break
         if automatic and not header:
-            if tier != route[-1][0] or metadata.get('reason') == compare.stall_reason:
+            if compare.open_dependencies is None and (
+                    tier != route[-1][0] or metadata.get('reason') == compare.stall_reason):
                 if stalled := compare.stagnation(metadata):
                     report.update(reason=compare.stall_reason, stagnation=stalled)
                     break

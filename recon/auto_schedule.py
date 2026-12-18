@@ -15,6 +15,7 @@ from .util import digest
 
 
 INTERRUPTED = {'active', 'pending', 'pending_type', 'paused'}
+HEAVY_DEPENDENCIES = 8
 
 
 def dependency_cost(source, files, live):
@@ -152,7 +153,7 @@ def _draw(seed, *key):
     return -math.log((bits+1)/(2**52+1))
 
 
-def sample_body(policy, item, notes=()):
+def _pending(policy, item, notes):
     """Count outstanding callees and open sites, ignoring the number of callers."""
     sid = item['symbol']
     graph = policy.graph.get(sid)
@@ -162,10 +163,75 @@ def sample_body(policy, item, notes=()):
         provided = {n['symbol'] for n in notes}
         known = sum(s in policy.covered or s in provided for s in direct)
         pending = graph['callees']-known + max(graph['unresolved'], graph['indirect'])
+    return pending
+
+
+def _sampled_production(policy):
+    return (getattr(policy, 'random_seed', None) is not None and getattr(policy, 'scope', None) is not None
+            and policy.owners is None and not getattr(policy.config, 'publication_pilot', False))
+
+
+def _family(policy, item, pending):
+    """Compare only costly ordinary methods. Discard just the declaring class."""
+    if pending is None or pending < HEAVY_DEPENDENCIES or item.get('retry') or not _sampled_production(policy):
+        return
+    from . import auto_slots, type_reconcile
+    prototype = item.get('prototype')
+    match = auto_slots._PROTOTYPE.fullmatch(prototype.strip()) if isinstance(prototype, str) else None
+    if not match:
+        return
+    name, arguments, const = match.groups()
+    owner, _, method = name.rpartition('::')
+    namespace, _, cls = owner.rpartition('::')
+    if not namespace or method == cls or method.startswith('__'):
+        return
+    params = type_reconcile._params(arguments, name, set())
+    if params is not None:
+        return digest([namespace, method, params, bool(const)])
+
+
+def family_history(policy, queues):
+    """Refresh reversible hints from measured failures in distinct, registered owners."""
+    if not _sampled_production(policy):
+        return
+    parked = defaultdict(set)
+    for q in queues:
+        if q.interrupted or q.replay or not q.state.get('snapshot'):
+            continue
+        for item in q.plan['pilot']+q.plan['remainder']:
+            key, sid = item['unit'], item['symbol']
+            job = q.state['finished'].get(sid, {})
+            best = job.get('best') or {}
+            if (job.get('status') != 'parked' or q.rows[sid]['state'] != 'different'
+                    or sid in policy.covered or policy.scope.get(key) != q.plan['units'][key]
+                    or best.get('state') != 'different' or type(best.get('percentage')) not in (int, float)
+                    or not 0 <= best['percentage'] < 100
+                    or not any(r.get('comparisons') for r in job.get('runs', ()))):
+                continue
+            notes = getattr(q.view, 'exact_callees', {}).get(sid, ())
+            if family := _family(policy, item, _pending(policy, item, notes)):
+                parked[family].add(key)
+    counts = {key: len(owners) for key, owners in parked.items() if len(owners) >= 2}
+    if counts == getattr(policy, 'stalled_families', {}):
+        return
+    policy.stalled_families = counts
+    for q in queues:
+        for row in q.ready:
+            if family := row.get('sample', {}).get('family'):
+                row['sample']['parked_owners'] = counts.get(family, 0)
+        q.ready.sort(key=rank)
+
+
+def sample_body(policy, item, notes=()):
+    sid = item['symbol']
+    pending = _pending(policy, item, notes)
     group = 2 if pending is None else int(pending > 0)
     cost = (1+(pending or 0)) * (1+item['size']/512)
-    return dict(group=group, pending=pending, cost=cost,
-                body=cost*_draw(policy.random_seed, 'body', item['unit'], sid))
+    sample = dict(group=group, pending=pending, cost=cost,
+                  body=cost*_draw(policy.random_seed, 'body', item['unit'], sid))
+    if family := _family(policy, item, pending):
+        sample.update(family=family, parked_owners=getattr(policy, 'stalled_families', {}).get(family, 0))
+    return sample
 
 
 def sample_files(policy, rows, hints, finished):
@@ -189,7 +255,8 @@ def rank(row):
     fallback = bool(row.get('parked_siblings'))
     ordinary = not row.get('near_match_attempts')
     if sample := row.get('sample'):
-        return (fallback, sample['group'], ordinary, -len(row.get('needed_by') or ()), sample['file'],
+        return (bool(sample.get('parked_owners')), fallback, sample['group'], ordinary,
+                -len(row.get('needed_by') or ()), sample['file'],
                 row['unit'], sample['body'], row['symbol'])
     missing, calls = row['unresolved'], row['calls']
     evidence = (-auto_evidence.LEVELS.get(row.get('correspondence'), 0), not row.get('type_evidence'))
@@ -220,7 +287,7 @@ def draft_priority(plan, key, policy):
         rows = [dict(i, unresolved=missing, compiled_headers=compiled,
                      needed_by=getattr(policy, 'providers', {}).get(key)) for i in items]
         sample_files(policy, rows, {}, {})
-        return (2, *min(map(rank, rows), default=(False, 3, True, 0)))
+        return (2, *min(map(rank, rows), default=(False, False, 3, True, 0)))
     hardest = max((graph.get(i['symbol']) for i in items), key=graph_rank, default=None)
     return (2, *rank(dict(needed_by=getattr(policy, 'providers', {}).get(key),
                           independent=bool(items) and all(independent(policy, i['symbol']) for i in items),
@@ -402,7 +469,21 @@ def _select(available, remaining, resume_only):
     if not first.ready[0].get('parked_siblings'):
         # Re-evaluate ordinary work before using any remaining parallel slots.
         available = [q for q in available if not q.ready[0].get('parked_siblings')]
-    selected = available[:min(width, remaining) if remaining is not None else width]
+    # Avoid parallel guesses on the same expensive signature. Once several
+    # owners stalled, explore a single body only after other offers run out.
+    if first.ready[0].get('sample', {}).get('parked_owners'):
+        return [first]
+    selected, families = [], set()
+    for q in available:
+        sample = q.ready[0].get('sample', {})
+        family = sample.get('family')
+        if sample.get('parked_owners') or family and family in families:
+            continue
+        selected.append(q)
+        if family:
+            families.add(family)
+        if len(selected) == width or len(selected) == remaining:
+            break
     roots, owners, symbols = set(), set(), set()
     for q in selected:
         # Never race two writers for a queue, compilation unit or function.
@@ -417,8 +498,19 @@ def _select(available, remaining, resume_only):
 def _process(work, image, cancelled=None):
     q, rows, group, limit = work
     view = q.view
-    if cancelled is not None:
+    dependencies = {}
+    if not q.interrupted and not q.replay and _sampled_production(q.policy):
+        selected = {i['symbol'] for i in group[1]} - q.retries.keys() - q.state.get('retried', {}).keys()
+        for row in q.ready:
+            pending = row.get('sample', {}).get('pending')
+            if (row['symbol'] in selected and not row.get('retry') and pending is not None
+                    and pending >= HEAVY_DEPENDENCIES):
+                dependencies[row['symbol']] = pending
+    if cancelled is not None or dependencies:
         view = copy(view)
+    if dependencies:
+        view.automatic_dependencies = dependencies
+    if cancelled is not None:
         view.automatic_cancelled = cancelled
     before = len(q.state['finished'])+len(q.state.get('retried', {}))
     try:
@@ -455,6 +547,8 @@ def dispatch(queues, image, limit, *, resume_only=False):
     from . import auto_extend
     count = 0
     while limit is None or count < limit:
+        if queues:
+            family_history(queues[0].policy, queues)
         available = sorted((q for q in queues if q.eligible()), key=Queue.priority)
         if not available:
             break
@@ -466,6 +560,9 @@ def dispatch(queues, image, limit, *, resume_only=False):
                 break
             remaining = unused if remaining is None else min(remaining, unused)
         selected = _select(available, remaining, resume_only)
+        first = selected[0]
+        exploring = (not first.interrupted and not first.replay
+                     and first.ready[0].get('sample', {}).get('parked_owners'))
         if any(auto.paused(q.view) for q in selected):
             return count, 'pause file'
         batch = []
@@ -511,4 +608,6 @@ def dispatch(queues, image, limit, *, resume_only=False):
             q.refresh()
         if (board := getattr(queues[0].policy, 'board', None)) is not None:
             board.after_batch(batch, image)
+        if exploring:
+            break
     return count, None

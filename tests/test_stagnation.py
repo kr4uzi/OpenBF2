@@ -108,6 +108,53 @@ class Stagnation(LoopFixture):
         self.assertEqual(self.solve(pilot=True)['status'], 'exact')
         self.assertEqual(len(self.sender.calls), 6)
 
+    def heavy(self):
+        self.config.publication_pilot = False
+        self.config.automatic_dependencies = {self.task['symbol']: 13}
+
+    def test_expensive_identical_objects_park_after_recovering_second_answer(self):
+        self.heavy()
+        self.answers(8, 9, 7)
+        original = loop.Comparison.evaluate
+
+        def interrupt(compare, *args, **kwargs):
+            if len(self.sender.calls) == 2:
+                raise SystemExit
+            return original(compare, *args, **kwargs)
+
+        with patch.object(loop.Comparison, 'evaluate', interrupt), self.assertRaises(SystemExit):
+            self.automatic(bounded=True)
+        del self.config.automatic_dependencies
+        result = self.automatic(bounded=True)
+        self.assertEqual(result['status'], 'parked')
+        signal = result['stagnation']
+        self.assertEqual((signal['attempts'], signal['candidates'], signal['open_dependencies']), (2, 2, 13))
+        self.assertEqual(result['best']['candidate'], result['runs'][0]['evidence'][0]['candidate'])
+        self.assertEqual(self.automatic(bounded=True), result)
+        self.assertEqual(len(self.sender.calls), 2)
+        self.assertEqual(len(usage.rows(self.config)), 2)
+
+    def test_expensive_duplicate_body_does_not_escalate_on_tier_boundary(self):
+        self.heavy()
+        self.answers(8, 8, 7)
+        result = self.automatic(bounded=True)
+        self.assertEqual(result['stagnation']['candidates'], 1)
+        self.assertEqual(len(self.sender.calls), 2)
+
+    def test_expensive_changed_object_keeps_the_match(self):
+        self.heavy()
+        self.answers(8, 7)
+        self.assertEqual(self.automatic(bounded=True)['status'], 'exact')
+        self.assertEqual(len(self.sender.calls), 2)
+
+    def test_expensive_hint_never_retrofits_a_saved_session(self):
+        self.answers(8, 9, 7)
+        with patch.object(loop.Comparison, 'evaluate', side_effect=SystemExit), self.assertRaises(SystemExit):
+            self.automatic(bounded=True)
+        self.heavy()
+        self.assertEqual(self.automatic(bounded=True)['status'], 'exact')
+        self.assertEqual(len(self.sender.calls), 3)
+
     def test_automatic_repeat_escalates_and_recovers_paid_answer_first(self):
         self.answers(8, 8, 7)
         original = loop.Comparison.evaluate

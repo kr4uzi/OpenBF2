@@ -630,6 +630,16 @@ fewer outstanding callees and call sites improve the odds.
 The file draw also favors fewer header changes. Incoming calls carry no
 penalty. A new finished job changes the file's next draw.
 
+For unrestricted sampling after the pilot, a method with at least eight
+known open dependencies gets at most one place per parallel batch for
+its signature. The scheduler groups ordinary methods by namespace, name,
+parameter types and const qualification across declaring classes. After
+two distinct files park measured differences in that group, fresh siblings
+follow other offers. If only stalled groups remain, the scheduler tries
+one such body per pass. It rebuilds the counts from active queues and
+current graph evidence. Saved work and retries earned by new evidence
+remain eligible independently.
+
 With no ordinary offers or new admissions, the same sampling can select
 one untried sibling per stalled file without the default size, call-count
 and percentage cutoffs. Incomplete graphs and direct calls to parked
@@ -656,6 +666,13 @@ attempts on the current tier. The object hash, diagnostics and checked
 report must agree after excluding source spelling. An equal percentage
 alone is insufficient. Pending replies are recovered first. Declaration
 requests use the separate repair route.
+
+For fresh sampled HTTP jobs with at least eight known open dependencies,
+two consecutive checked `different` results with identical object bytes
+and equivalent full reports can end the job before escalation. The job
+retains its strongest attempt and records the dependency count. The count
+is fixed when the job starts. Compiler failures, missing declarations and
+incomplete comparisons cannot trigger this shorter rule.
 
 New automatic HTTP jobs cap each reply at the smaller of the configured
 limit and 49,152 tokens. A truncated reply ends the job. A repeated body
