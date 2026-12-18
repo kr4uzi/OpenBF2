@@ -33,6 +33,23 @@ class Advance(unittest.TestCase):
         self.publish = self.enterContext(patch.object(auto_publish, 'run'))
         self.enterContext(patch.object(auto, 'status', return_value={}))
 
+    def test_bounded_console_trial_is_private_only_after_pilot(self):
+        self.study.return_value = dict(status='validated', winner='2')
+        self.config.data = dict(run=dict(workers_first=True))
+        self.config.publication_pilot = True
+        with patch.object(advance, '_shared_ready', return_value=True), \
+                patch.object(advance.auto_evidence, 'ensure', return_value=None), \
+                patch.object(advance.auto_promote, 'run', return_value=dict(status='current')), \
+                patch('recon.auto_templates.run', return_value=dict(status='idle')), \
+                patch('recon.auto_console_queue.run', return_value=dict(status='measured', scope='private')) as run, \
+                patch.object(advance, 'production', return_value=dict(status='current')):
+            advance.run(self.config, 1, 3, publish=True, require_validated=True)
+            run.assert_not_called()
+            self.config.publication_pilot = False
+            result = advance.run(self.config, 1, 3, publish=True, require_validated=True)
+            run.assert_called_once_with(self.config)
+            self.assertEqual((result['console']['scope'], result['dispatched']), ('private', 0))
+
     def test_template_measurements_are_separate_from_dispatch_and_publication(self):
         self.study.return_value = dict(status='validated', winner='2')
         with patch('recon.auto_templates.run', side_effect=ReconError('unavailable copy')) as study:

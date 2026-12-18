@@ -26,6 +26,13 @@ class Supervisor(unittest.TestCase):
         self.enterContext(patch.object(supervisor, 'log'))
         self.path = self.root/supervisor.RECORD
 
+    def test_next_console_batch_is_a_finite_reason_to_continue(self):
+        self.step.side_effect = [dict(measured(), console=dict(status='measured', remaining=1)),
+                                 dict(measured(), console=dict(status='measured', remaining=0))]
+        result = supervisor.run(self.config)
+        self.assertEqual((result['status'], result['passes'], result['dispatched']), ('idle', 2, 0))
+        self.assertEqual(result['last']['console']['remaining'], 0)
+
     def test_idle_after_one_unchanged_pass_and_no_implicit_worker_budget(self):
         self.step.return_value = measured()
         result = supervisor.run(self.config)

@@ -38,7 +38,7 @@ the current limits of the compiler evidence.
 | `python3 -m recon auto profiles --limit 4` | Complete up to three discovery builds and one independent validation. |
 | `python3 -m recon auto globals` | Replay the evidence for [unresolved globals](data-owners.md#global-prerequisites) and list possible defining units. |
 | `python3 -m recon auto templates --limit 1` | Rebuild a [shared weak function](linkonce.md#compiler-controls) and test one new setting across the observed copies. |
-| `python3 -m recon auto console` | Count bounded console binding families and ordinary scalar properties by emitting file. |
+| `python3 -m recon auto console` | Count bounded bindings by file and show the current automatic batch totals separately from verified progress. |
 | `python3 -m recon auto console --unit 33:6213 --limit 32` | Compile one private C++98 expansion of up to 32 bindings and measure the emitted methods. |
 | `python3 -m recon auto advance --units 1 --limit 2` | Run a bounded pass with one additional owner and a shared budget of two function dispatches. |
 | `python3 -m recon auto supervise --passes 2 --units 1 --limit 3 --apply` | Run up to two passes with a total budget of three function jobs. Install only independently verified changes. |
@@ -590,14 +590,40 @@ strings to recover the binding identity. A bounded emission site and a
 reproducible anonymous namespace are required for an expansion. Unknown
 argument types, unsupported declarations and ranged properties are omitted.
 
-The compiler experiment expands the shared interface and scalar hooks into
-ordinary C++98. It uses the same compiler profile as the measured queue.
-`--limit` accepts 1 through 64 properties. `--offset` skips eligible properties
-in original class-number order. Each invocation rebuilds its selection.
-The source and measurement under `state/auto-console/` are private. The
-reported counts cover only individually checked methods. Registration,
-dispatch, other classes and the rest of the owner still require reconstruction.
-These experiments cannot publish, change the dashboard or authorize a worker.
+The generator recovers the local list, defaults and constructor stores from
+the original initialization code. It emits ordinary C++98 for supported
+activity checks, getters, setters and conversion methods. Receiver addresses,
+call targets and ID values must agree with the pinned declarations. A scalar
+field projection requires the same field offset on both read and write and
+a corresponding named field in the reference. Unresolved layout spans stay
+marked in private experiments. The compiler checks the generated functions
+with the same profile as the measured queue.
+
+After the publication pilot a supervised run with a validated compiler and
+a positive job limit can take one batch per pass. It checks whole small
+families first, then up to 32 eligible properties ordered by the size of
+their original methods. These checks do not request model jobs. A saved
+receipt prevents a second selection on recovery of the same pass. A
+compiler rejection is recorded against its inputs. An unavailable build
+host leaves the selection pending. A change to the reference, compiler
+profile, linked image or generator starts a separate set of measurements.
+
+Manual `--limit` accepts 1 through 64 properties. `--offset` skips eligible
+properties in original class-number order. Each manual invocation rebuilds
+its selection. Large objects can exceed the unit checker's work bound.
+The source and measurements under `state/auto-console/` are private.
+The automatic totals cover distinct measured hooks in the scheduled
+partition. Ordinary module functions, startup checks and unresolved
+providers are reported separately. These receipts cannot grant credit,
+publish source or authorize a worker.
+
+Discovery independently regenerates a candidate for the ordinary owner
+queue when all identified bindings in a small file have constructors,
+activity and dispatch code with no unresolved layouts. The module list
+and registration targets must agree with original calls. The ordinary
+lifecycle methods must map to independently indexed signatures. These
+files receive compiler trials only. The regular owner comparison, weak
+provider checks, joint replay and publication rules apply unchanged.
 
 ### Checking the header pool
 

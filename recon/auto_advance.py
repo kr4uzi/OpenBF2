@@ -176,6 +176,16 @@ def run(config, units, limit=0, *, publish=False, require_validated=False):
     workers_first = general and getattr(config, 'data', {}).get('run', {}).get('workers_first')
     if general and (service := getattr(config, 'class_service', None)):
         service.start()
+    if general and require_validated and not _paused(config) and _shared_ready(config):
+        # One local build, outside model dispatch and never during recovery.
+        from . import auto_console_queue
+        _phase(config, 'console binding comparisons')
+        try:
+            result['console'] = auto_console_queue.run(config)
+        except auto_owners.ERRORS as error:
+            result['console'] = dict(status='blocked', scope='private', reason=str(error)[:384])
+        if _paused(config):
+            return dict(result, stopped='pause file')
     if not workers_first and not resume and publish and study['status'] == 'validated' and _shared_ready(config):
         _phase(config, 'shared header comparisons')
         outcome = auto_promote.run(config, units, limit=COMPLETION_TRIALS, publish=True,

@@ -96,6 +96,7 @@ def _report(result):
     pool = result.get('pool', {})
     templates = result.get('templates', {})
     return dict(dispatched=result.get('dispatched', 0), selected=pool.get('selected', []),
+                console=result.get('console', {}),
                 local_only=pool.get('local_only', False), pilot_owner=pool.get('pilot_owner'),
                 refill=pool.get('refill', {}),
                 ledger=pool.get('ledger', {}).get('summary'),
@@ -401,7 +402,11 @@ def _supervise(view, units, limit, passes, retries, publish, windows, resume):
             if pending():
                 return stop('blocked', auto_pilot.STOP)
             return stop('complete', 'function limit')
-        if not changed:
+        # A durable receipt consumes one of a finite number of batches.
+        # Do not let a missing host or an unchanged inventory cause a loop.
+        more_console = (row['console'].get('status') in ('measured', 'compile_failed', 'recovered')
+                        and row['console'].get('remaining', 0) > 0)
+        if not changed and not more_console:
             if pending() and limit:
                 return stop('blocked', auto_pilot.STOP)
             return stop('blocked' if result.get('status') == 'blocked' else 'idle',
