@@ -566,7 +566,7 @@ def _providers(config, queues, policy, image):
 
 def _prerequisites(measured, policy):
     """Plan compiler work even for owners with no eligible paid request."""
-    from . import auto_accessors, auto_issue_replay, auto_linkage, auto_returns
+    from . import auto_accessors, auto_issue_replay, auto_linkage, auto_returns, auto_stream_retry
     tasks = []
     for key, queue in measured.items():
         if (queue.interrupted or queue.replay or key in policy.mapped or key not in policy.scope
@@ -579,6 +579,8 @@ def _prerequisites(measured, policy):
             kinds.add('type')
         if auto_linkage.candidate(queue):
             kinds.add('linkage')
+        if auto_stream_retry.candidate(queue):
+            kinds.add('stream')
         if policy.providers.get(key):
             kinds.add('provider')
         if not kinds:
@@ -599,7 +601,7 @@ def _prerequisites(measured, policy):
 
 def _repair(measured, tasks, image, limit, *, board=None):
     """Bound actual trials, not inspections. A rejected proposal is memoized by its inputs."""
-    from . import auto_issue_replay
+    from . import auto_issue_replay, auto_stream_retry
     trials = []
     pending = [t['unit'] for t in tasks]
     by_unit = {t['unit']: t for t in tasks}
@@ -608,14 +610,18 @@ def _repair(measured, tasks, image, limit, *, board=None):
             pending.sort(key=lambda key: -max((board.priorities.get(s, 0) for s in measured[key].blockers),
                                               default=0))
         task = by_unit[pending.pop(0)]
-        linkage = 'linkage' in task['blockers']
-        if not linkage and not task['declarations'] and not task['needed_by']:
+        replay = None
+        if 'linkage' in task['blockers']:
+            replay = auto_repair.linkage
+        elif 'stream' in task['blockers']:
+            replay = auto_stream_retry.replay
+        if not replay and not task['declarations'] and not task['needed_by']:
             continue
         q = measured[task['unit']]
         if auto.paused(q.view):
             break
-        if linkage:
-            if trial := auto_repair.linkage(q, image):
+        if replay:
+            if trial := replay(q, image):
                 trials.append(dict(unit=task['unit'], **trial))
             continue
         if board and (trial := board.replay(q, image)):
