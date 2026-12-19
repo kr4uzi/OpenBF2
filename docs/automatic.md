@@ -869,6 +869,13 @@ change is that source file. A skipped job stays pending in isolated totals and u
 no worker budget. The next pass checks the evidence and prerequisites again.
 No scheduling decision supplies a match fact.
 
+When a unique installation receipt uses an earlier judge, an applying
+Linux supervisor first replays the installed files with the current
+validated compiler settings. It checks all previous obligations and
+requires the same verified symbol bindings. The resulting scheduling
+hints live in that supervisor process and expire when the installation,
+receipt or judge changes. Historical publication receipts stay unchanged.
+
 ### Shared blockers
 
 The coordinator connects the continuation and measured file queues.
