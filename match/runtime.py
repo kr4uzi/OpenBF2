@@ -1,5 +1,7 @@
 """Resolve an ELF32 runtime marker from a separately judged startup input."""
 
+from copy import deepcopy
+
 HANDLE = '__dso_handle'
 
 
@@ -17,9 +19,25 @@ def _one(rows):
     return rows[0] if len(rows) == 1 else None
 
 
-def runtime_proof(program, candidate, file_record, runtime):
+class RuntimeProofCache:
+    """Keep independent provider evidence within one measurement of fixed inputs."""
+
+    def __init__(self):
+        self._proofs = []
+
+    def _proof(self, program, index, obj):
+        # A measurement normally has just one provider. Retain the images and
+        # compare by identity so an equal-looking input still gets its own check.
+        for image, record, provider, proof in self._proofs:
+            if image is program and record == index and provider is obj:
+                return deepcopy(proof)
+        proof = _provider_proof(program, index, obj)
+        self._proofs.append((program, index, obj, deepcopy(proof)))
+        return proof
+
+
+def runtime_proof(program, candidate, file_record, runtime, *, cache=None):
     """A zero-sized hidden definition needs an independent anchor and exact input bytes."""
-    from .unit import run_unit
     if runtime is None or program.kind != 2:
         return None
     index, obj = runtime
@@ -27,6 +45,13 @@ def runtime_proof(program, candidate, file_record, runtime):
     if (index == file_record or ref is None or ref.binding != 1 or ref.kind not in (0, 1)
             or ref.size or ref.value or ref.section or ref.visibility):
         return None
+    if cache is not None and type(index) is int:
+        return cache._proof(program, index, obj)
+    return _provider_proof(program, index, obj)
+
+
+def _provider_proof(program, index, obj):
+    from .unit import run_unit
     definition = _one(s for s in obj.symbols if s.name == HANDLE)
     linked = _one(s for s in program.symbols if s.name == HANDLE)
     if (definition is None or linked is None or definition.binding != 1 or linked.binding != 0
