@@ -1,5 +1,6 @@
 """Unit completeness from symbol evidence and compared allocated contributions."""
 from collections import Counter, defaultdict
+from copy import copy
 import json
 import re
 import hashlib
@@ -75,7 +76,7 @@ class UnitJudge(Judge):
 
 
 class Unit:
-    def __init__(self, program, candidate, file_record, *, other=False, appended=()):
+    def __init__(self, program, candidate, file_record, *, other=False, appended=(), _measurement=None):
         self.p, self.o = program, candidate
         self.other = other
         if len({s.table for s in program.symtab}) != 1 or len({s.table for s in candidate.symtab}) != 1:
@@ -85,10 +86,17 @@ class Unit:
         if not other and (self.record is None or len(files) != 1 or files[0].name != self.record.name):
             raise Unusable('unit requires one candidate file record matching the selected program record')
         self.excluded = set(appended)
-        basis = symbol_basis(program, self.excluded)
-        self.layout, self.units, self.layout_summary = derive(basis)
-        self.object_layout = derive_objects(basis)
-        self.object_owners = {(r["symbol_table"], r["symbol_index"]): r for r in self.object_layout}
+        if _measurement is None:
+            basis = symbol_basis(program, self.excluded)
+            self.layout, self.units, self.layout_summary = derive(basis)
+            self.object_layout = derive_objects(basis)
+            self.object_owners = {(r["symbol_table"], r["symbol_index"]): r for r in self.object_layout}
+        else:
+            if _measurement.program is not program:
+                raise Unusable('measurement belongs to another program')
+            layout = _measurement.layout(self.excluded)
+            self.layout, self.units, self.layout_summary = layout.functions, layout.units, layout.summary
+            self.object_layout, self.object_owners = layout.data, layout.owners
         self.key = self.record.scope if self.record else None
         self.localized = localized_symbols(program, candidate, self.key)
         self.localized_comparisons = {}
@@ -109,7 +117,10 @@ class Unit:
         self.foreign_objects = set()
         self.used_bytes = self.used_fields = 0
         self.judge = UnitJudge(program, candidate, file_record, symbol_pairs=self.pairs)
-        self.ownership = Ownership(basis, linker_made=linker_sections(program, (candidate,)))
+        if _measurement is None:
+            self.ownership = Ownership(basis, linker_made=linker_sections(program, (candidate,)))
+        else:
+            self.ownership = _measurement.ownership(layout, _measurement.linker_sections((candidate,)))
         definitions = set()
         for s in candidate.symtab:
             if s.binding != 1 or s.kind not in (1, 2) or not s.section:
@@ -759,6 +770,10 @@ class Unit:
         self.rows = [r for r in self.rows if not (r['state'] == 'missing' and
                      (r.get('symbol', {}).get('table'), r.get('symbol', {}).get('index')) in ids)]
         self.owned.difference_update(ids)
+        if self.appended:
+            # The final input can refine ownership only for its own comparison.
+            self.ownership = copy(self.ownership)
+            self.ownership.certain = dict(self.ownership.certain)
         for s in self.appended:
             self.ownership.certain.pop(identity(s), None)
             self.add('boundary', s.name, 'boundary', 'local symbol appended after input locals',
@@ -836,14 +851,16 @@ class Unit:
         return result, 0 if result['state'] == 'complete' else 1
 
 
-def run_unit(program, candidate, file_record, *, other=False, appended=(), runtime=None):
-    proof = runtime_proof(program, candidate, file_record, runtime)
-    judge = Unit(program, candidate, file_record, other=other, appended=appended)
+def run_unit(program, candidate, file_record, *, other=False, appended=(), runtime=None, _measurement=None):
+    proof = runtime_proof(program, candidate, file_record, runtime,
+                          cache=_measurement.runtime if _measurement is not None else None)
+    judge = Unit(program, candidate, file_record, other=other, appended=appended, _measurement=_measurement)
     judge.judge.runtime = proof
     result, code = judge.run()
     excluded = report_appended(result)
     if excluded-set(appended):
-        judge = Unit(program, candidate, file_record, other=other, appended=set(appended)|excluded)
+        judge = Unit(program, candidate, file_record, other=other, appended=set(appended)|excluded,
+                     _measurement=_measurement)
         judge.judge.runtime = proof
         result, code = judge.run()
     return judge, result, code
@@ -854,7 +871,7 @@ def compare_unit(program, candidate, *, file_record, appended=(), runtime=None):
     return result, code
 
 
-def compare_other(program, candidate, *, file_record=None, appended=()):
+def compare_other(program, candidate, *, file_record=None, appended=(), _measurement=None):
     """Use the unit comparison machinery for an explicitly supplied foreign input."""
     if candidate.kind != 1:
         raise Unusable('other input requires a relocatable object')
@@ -868,7 +885,7 @@ def compare_other(program, candidate, *, file_record=None, appended=()):
     elif len(records) > 1:
         raise Unusable('other input has no unique program file record')
     judge, result, code = run_unit(program, candidate, records[0].index if records else None,
-                                   other=True, appended=appended)
+                                   other=True, appended=appended, _measurement=_measurement)
     if any(r['state'] != 'exact' for r in result['header_copies']):
         result['state'], code = 'incomplete', 1
     result['symbols'] = [entry(p) for p in judge.pairs.values()]

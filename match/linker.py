@@ -52,19 +52,24 @@ def report_appended(report):
             if r.get('kind') == 'appended' and r['state'] == 'boundary'}
 
 
-def appended_context(program, objects, others=(), other_records=()):
+def appended_context(program, objects, others=(), other_records=(), *, _measurement=None):
     from .unit import compare_unit, compare_other
     records = [s for s in program.symtab if s.kind == 4]
     if not records:
         return set()
     last = records[-1]
     if last.index in objects:
+        if _measurement is not None:
+            return report_appended(_measurement.source(objects[last.index], last.index, (), None)[0])
         return report_appended(compare_unit(program, objects[last.index], file_record=last.index)[0])
     for n, obj in enumerate(others):
         selected = other_records[n] if other_records else None
         files = [s.name for s in obj.symtab if s.kind == 4]
         if selected == last.index or selected is None and files == [last.name]:
-            report, _ = compare_other(program, obj, file_record=selected)
+            if _measurement is None:
+                report, _ = compare_other(program, obj, file_record=selected)
+            else:
+                report = _measurement.other(obj, selected, ())
             if report['unit'] and report['unit']['index'] == last.index:
                 return report_appended(report)
     return set()
@@ -86,7 +91,12 @@ def localized_symbols(program, obj, scope):
     return result
 
 
-def linker_sections(program, objects=(), *, appended=()):
+def owned_symbols(layout, data_layout):
+    return frozenset((r['symbol_table'], r['symbol_index']) for rows in (layout, data_layout) for r in rows
+                     if (r['emitted_index'] if r['binding'] == 'weak' else r['unit_index']) != '')
+
+
+def linker_sections(program, objects=(), *, appended=(), _owned=None):
     objects = tuple(objects)
     inputs = {s.name for obj in objects for s in obj.sections if s.flags & 2}
     definitions = {s.name for obj in objects for s in obj.symtab if s.name and s.section != 0}
@@ -95,9 +105,7 @@ def linker_sections(program, objects=(), *, appended=()):
     if not candidates:
         return candidates
     # Ownership comes from the program even when the owning input is missing.
-    layout, _, _ = derive(program)
-    owned = {(r['symbol_table'], r['symbol_index']) for r in layout+derive_objects(program)
-             if (r['emitted_index'] if r['binding'] == 'weak' else r['unit_index']) != ''}
+    owned = _owned if _owned is not None else owned_symbols(derive(program)[0], derive_objects(program))
     appended = set(appended)
     return candidates - {s.section for s in program.symtab
                          if (s.table, s.index) not in appended and
