@@ -318,6 +318,61 @@ class EventFields(unittest.TestCase):
         self.measure.assert_called_once()
         self.assertEqual(comparison.source_inputs(self.q.root/'current'), before)
 
+    def reject_references(self):
+        self.reject_words()
+        self.after['33:7'].update(state='different', percentage=85)
+        third, = self.board.escalate(self.image, 1)
+        self.assertEqual((third['kind'], third['reason']), (family.REFERENCES, 'target remains unresolved'))
+        self.measure.reset_mock()
+        self.after['33:7'].update(state='exact', percentage=100)
+
+    def test_returned_values_after_three_current_misses_replay_the_whole_file(self):
+        self.reject_references()
+        self.assertEqual(self.board.escalate(self.image, 0), [])
+        with patch.dict(self.q.policy.covered, {'33:7': '33:5'}):
+            self.assertEqual(self.board.escalate(self.image, 1), [])
+        self.measure.assert_not_called()
+        trial, = self.board.escalate(self.image, 1)
+        self.assertEqual((trial['kind'], trial['status']), ('event-field-values', 'accepted'))
+        self.assertEqual(self.measure.call_count, 2)
+        for call in self.measure.call_args_list:
+            self.assertEqual(call.args[4], self.q.plan['remainder'])
+            edits = call.kwargs['replacements']
+            self.assertEqual(edits.keys(), {PATH})
+            text = edits[PATH].decode()
+            self.assertIn('static int readInt(', text)
+            self.assertIn('static bool readBool(', text)
+            self.assertIn('return value == 1;', text)
+            self.assertIn('m_count = static_cast<unsigned char>(Reader::readInt(stream, 8));\n'
+                          '    m_active = Reader::readBool(stream);', text)
+        self.assertEqual(self.q.state['finished']['33:7']['status'], 'parked')
+        self.assertEqual(self.board.escalate(self.image, 1), [])
+
+    def test_value_trial_requires_all_receipts_and_an_untried_body(self):
+        self.reject_references()
+        for previous in self.q.state['type_trials'].values():
+            with patch.dict(previous, measured=None):
+                self.assertFalse(any(t['status'] == 'pending' for t, *_ in auto_issue_tasks.tasks(self.board)))
+        with patch.object(self.target, 'value', TARGET+1):
+            self.assertEqual(self.board.escalate(self.image, 1), [])
+        (task, q, item, stamp), = [e for e in auto_issue_tasks.tasks(self.board) if e[0]['status'] == 'pending']
+        _, body = auto_issue_tasks._prepare(q, item, self.image, task, stamp)
+        q.state['retried'] = {'33:7': dict(report=dict(runs=[dict(evidence=[dict(candidate=pin(body))])]))}
+        atomic_json(q.root/'run.json', q.state)
+        self.assertEqual(self.board.escalate(self.image, 1), [])
+        self.measure.assert_not_called()
+
+    def test_value_trial_rejects_lost_sibling_facts_once(self):
+        self.reject_references()
+        before = self.q.state['files'].copy()
+        self.after['33:8']['facts'] = []
+        trial, = self.board.escalate(self.image, 1)
+        self.assertEqual(trial['status'], 'rejected')
+        self.assertIn('lost verified evidence', trial['reason'])
+        self.assertEqual(self.board.escalate(self.image, 1), [])
+        self.measure.assert_called_once()
+        self.assertEqual(comparison.source_inputs(self.q.root/'current'), before)
+
     def test_unsupported_body_is_filtered_before_loading_linked_evidence(self):
         self.queue(source=TEXT.replace('    int active', '    reset();\n    int active'))
         self.assertEqual(self.board.escalate(self.image, 1), [])
@@ -348,6 +403,14 @@ class EventFields(unittest.TestCase):
         self.assertIn('int& result', refs)
         self.assertEqual([line.strip() for line in refs.splitlines() if 'Reader::read' in line],
                          [f'Reader::read(stream, m_{n}, 32);' for n in ('roundId', 'winnerTeamId', 'victoryType')])
+        values = family._values('RoundEvent', header, original, widths)
+        self.assertEqual(values.count('static int readInt('), 1)
+        self.assertNotIn('readBool', values)
+        self.assertEqual([line.strip() for line in values.splitlines() if 'Reader::read' in line],
+                         [f'm_{n} = Reader::readInt(stream, 32);' for n in ('roundId', 'winnerTeamId', 'victoryType')])
+        self.assertIsNone(family._values('RoundEvent', header.replace('int m_roundId', 'unsigned int m_roundId'),
+                                         original, widths))
+        self.assertIsNone(family._values('RoundEvent', header, original, [8, 32, 32]))
 
     def test_mixed_reads_preserve_the_tail_and_reject_unknown_operations(self):
         prefix = BODY[:BODY.index('    int active')]

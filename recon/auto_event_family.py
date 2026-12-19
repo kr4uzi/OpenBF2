@@ -14,7 +14,8 @@ SCALAR = 'event-scalar-width'
 READ = 'event-typed-fields'
 DECODE = 'event-decoded-fields'
 REFERENCES = 'event-field-references'
-BODY_READERS = (DECODE, REFERENCES)
+VALUES = 'event-field-values'
+BODY_READERS = (DECODE, REFERENCES, VALUES)
 READERS = (READ, *BODY_READERS)
 _HEADER = re.compile(r'src/Game/(?:GameEvents|Common)/(\w+Event)\.h', re.ASCII)
 _READER = re.compile(r'dice::hfe::(\w+Event)::deSerialize\(dice::hfe::io::BitStream\*\)', re.ASCII)
@@ -218,29 +219,43 @@ def _read_widths(listing, address):
                 width = None
 
 
-def _references(cls, header, original, widths):
-    """Try local output parameters for the same checked stack reads and conversions."""
+def _member_reads(cls, header, original, widths):
+    """Bind the entire scalar sequence to unambiguous fields and conversions."""
     owners = [c for c in auto_slots._classes(header) if c['name'] == 'dice::hfe::'+cls]
     if len(owners) != 1 or owners[0]['issues']:
         return
     fields = list(events._FIELD.finditer(source.masked(original)))
     if [int(f[2]) for f in fields] != widths:
         return
-    helpers, reads = {}, []
+    reads = []
     for field in fields:
         name, bits, member, expr = field.groups()
         types = [f['type'] for f in owners[0]['fields'] if f['name'] == member]
         if len(types) != 1:
             return
         kind, = types
-        if kind == 'bool' and expr == f'({name} == 1)':
-            value = '(value == 1)'
-        elif kind == 'int' and expr == name:
-            value = 'static_cast<int>(value)'
-        elif kind in ('unsigned char', 'unsigned short', 'unsigned int') and expr == f'static_cast<{kind}>({name})':
-            value = f'static_cast<{kind}>(value)'
+        if kind == 'bool' and bits == '1':
+            expected = f'({name} == 1)'
+        elif kind == 'int':
+            expected = name
+        elif kind in ('unsigned char', 'unsigned short', 'unsigned int'):
+            expected = f'static_cast<{kind}>({name})'
         else:
             return
+        if expr != expected:
+            return
+        reads.append((kind, member, bits))
+    return reads
+
+
+def _references(cls, header, original, widths):
+    """Try local output parameters for the same checked stack reads and conversions."""
+    fields = _member_reads(cls, header, original, widths)
+    if not fields:
+        return
+    helpers, reads = {}, []
+    for kind, member, bits in fields:
+        value = '(value == 1)' if kind == 'bool' else f'static_cast<{kind}>(value)'
         helpers[kind] = f'''        static void read(io::BitStream* stream, {kind}& result, unsigned int bits)
         {{
             unsigned int value = 0;
@@ -248,6 +263,36 @@ def _references(cls, header, original, widths):
             result = {value};
         }}'''
         reads.append(f'    Reader::read(stream, {member}, {bits});')
+    return '\n'.join(['{', '    struct Reader', '    {', *helpers.values(), '    };', '',
+                      *reads, '', events._ERROR, '}'])
+
+
+def _values(cls, header, original, widths):
+    """Try the value-returning local helpers used by the block event readers."""
+    fields = _member_reads(cls, header, original, widths)
+    if not fields:
+        return
+    helpers, reads = {}, []
+    for kind, member, bits in fields:
+        if kind == 'bool':
+            helpers['bool'] = '''        static bool readBool(io::BitStream* stream)
+        {
+            int value = 0;
+            stream->readBits(&value, 1);
+            return value == 1;
+        }'''
+            value = 'Reader::readBool(stream)'
+        else:
+            helpers['int'] = '''        static int readInt(io::BitStream* stream, unsigned int bits)
+        {
+            int value = 0;
+            stream->readBits(&value, bits);
+            return value;
+        }'''
+            value = f'Reader::readInt(stream, {bits})'
+            if kind != 'int':
+                value = f'static_cast<{kind}>({value})'
+        reads.append(f'    {member} = {value};')
     return '\n'.join(['{', '    struct Reader', '    {', *helpers.values(), '    };', '',
                       *reads, '', events._ERROR, '}'])
 
@@ -276,8 +321,9 @@ def reader(cls, text, marker, headers, header, image, symbol, calls, listing, *,
         from . import auto_startup
         code = auto_startup._code(image, symbol)
         changed = events.scalar_reader(original, code, calls, symbol.value, target)
-        if changed and kind == REFERENCES:
-            changed = _references(cls, headers[header], original, widths)
+        if changed and kind != DECODE:
+            render = {REFERENCES: _references, VALUES: _values}[kind]
+            changed = render(cls, headers[header], original, widths)
         if changed:
             return dict(kind=kind, type='dice::hfe::io::BitStream', body=changed, changes={})
         return
