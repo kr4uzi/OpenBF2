@@ -609,9 +609,7 @@
       "kind": "source",
       "name": "BFCollisionHandler.cpp",
       "option_set": "streams",
-      "partial": {
-        "33:46643": "different"
-      },
+      "partial": {},
       "runtime": "33:34",
       "source": "src/AI/AIInterface/BFKnowledge/BFCollisionHandler.cpp"
     },
@@ -976,9 +974,7 @@
       "kind": "source",
       "name": "CommanderToolsManager.cpp",
       "option_set": "streams",
-      "partial": {
-        "33:40058": "different"
-      },
+      "partial": {},
       "runtime": "33:34",
       "source": "src/Game/Objects/Game/CommanderToolsManager.cpp"
     },

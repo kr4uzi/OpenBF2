@@ -38,9 +38,20 @@ namespace dice {
 namespace hfe {
 namespace ai {
 void BFCollisionHandler::botProjectilePrePostPoints(int id, Vec3& pre, Vec3& post)
-/* RECON: different 33:46643 */ /* recon:slot_33_46643 */ {
-    pre = m_projectiles[id]->m_prePoint;
-    post = m_projectiles[id]->m_postPoint;
+/* recon:slot_33_46643 */ {
+    const float preX = m_projectiles[id]->m_prePoint.x;
+    const float preY = m_projectiles[id]->m_prePoint.y;
+    const float preZ = m_projectiles[id]->m_prePoint.z;
+    pre.x = preX;
+    pre.y = preY;
+    pre.z = preZ;
+
+    const float postX = m_projectiles[id]->m_postPoint.x;
+    const float postY = m_projectiles[id]->m_postPoint.y;
+    const float postZ = m_projectiles[id]->m_postPoint.z;
+    post.x = postX;
+    post.y = postY;
+    post.z = postZ;
 } /* end:slot_33_46643 */
 }
 }

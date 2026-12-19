@@ -17,8 +17,10 @@ namespace dice {
 namespace hfe {
 namespace world {
 bool CommanderToolState::getScanIsReady() const
-/* RECON: different 33:40058 */ /* recon:slot_33_40058 */ {
-    return m_satelliteCount != 0 && m_satelliteArmor > 0.0f && m_scanReloadTime <= 0.0f;
+/* recon:slot_33_40058 */ {
+    if (m_satelliteCount == 0 || m_satelliteArmor <= 0.0f)
+        return false;
+    return m_scanReloadTime <= 0.0f;
 } /* end:slot_33_40058 */
 }
 }
