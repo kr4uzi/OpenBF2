@@ -38,7 +38,7 @@ def owner_view(config, unit, plan=None):
 
 
 def pool(config):
-    root = build.tree_path(config.root, 'state/auto-pool')
+    root = build.tree_path(getattr(config, 'queue_root', config.root/'state'), 'auto-pool')
     if root.resolve() != root:
         raise ReconError('linked automatic pool')
     return root

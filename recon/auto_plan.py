@@ -42,7 +42,10 @@ def folder(config):
         elif getattr(config, 'include_retry', None):
             from . import auto_include_retry
             name += auto_include_retry.SUFFIX
-    path = build.tree_path(config.root, name)
+    if hasattr(config, 'queue_root'):
+        path = build.tree_path(config.queue_root, name.removeprefix('state/'))
+    else:
+        path = build.tree_path(config.root, name)
     if path.resolve() != path:
         raise ReconError('linked automatic queue folder')
     return path
@@ -187,7 +190,8 @@ def pool_runtime(config, plan, image, key):
     return provider
 
 
-def measure(config, plan, image, tree, selected, *, assisted=False, replacements=None, unit_counts=None):
+def measure(config, plan, image, tree, selected, *, assisted=False, replacements=None, unit_counts=None,
+            measurement=None, cache=None):
     """Build each owner once, retaining ordinary comparison evidence for each body."""
     profile, desc = plan['profile'], plan['description']
     runtime_id = stream_stage.RUNTIME
@@ -212,7 +216,8 @@ def measure(config, plan, image, tree, selected, *, assisted=False, replacements
         atomic_json(work/'build.json', desc)
         isolated = SimpleNamespace(root=work/'tree', original=config.original, kit_config=config)
         manifest = auto_build.compile_units(isolated, PROGRAM, units=list(owners), description=work/'build.json',
-                               manifest=work/'manifest.json', cache=config.root/'cache/comparison'/PROGRAM/'objects')
+                                            manifest=work/'manifest.json',
+                                            cache=cache or config.root/'cache/comparison'/PROGRAM/'objects')
     if (manifest['program_sha256'] != profile['program_sha256'] or build.judge_hash() != profile['judge_sha256']
             or len(manifest['units']) != len(owners) or {r['unit'] for r in manifest['units']} != owners):
         raise ReconError('changed queue program, judge or owners')
@@ -237,7 +242,8 @@ def measure(config, plan, image, tree, selected, *, assisted=False, replacements
             name = path.removeprefix('/checkout/')
             if name not in hashes or info != dict(path=path, sha256=hashes[name]):
                 raise ReconError('changed project dependency '+path)
-    layout = {(r['symbol_table'], r['symbol_index']): r for r in derive(image)[0]}
+    functions = measurement.base.functions if measurement is not None else derive(image)[0]
+    layout = {(r['symbol_table'], r['symbol_index']): r for r in functions}
     results = {}
     for key in sorted(owners-{runtime_id}):
         row = rows[key]
@@ -255,7 +261,16 @@ def measure(config, plan, image, tree, selected, *, assisted=False, replacements
             # Discovery cannot know whether an object needs this input
             # before compilation. Production resolves the same undefined symbol.
             runtime = pool_runtime(config, plan, image, key)
-        judge, report, _ = run_unit(image, obj, int(key.split(':')[1]), runtime=runtime)
+        if measurement is not None and runtime is not None:
+            # Canonicalize only after the actual provider has passed all kit
+            # and program checks. Consumer eligibility is still per object.
+            previous = getattr(measurement, 'queue_provider', None)
+            if previous and previous[0] == runtime[0] and previous[1].data == runtime[1].data:
+                runtime = previous
+            else:
+                measurement.queue_provider = runtime
+        shared = {} if measurement is None else dict(_measurement=measurement)
+        judge, report, _ = run_unit(image, obj, int(key.split(':')[1]), runtime=runtime, **shared)
         # Scheduling hints must stay out of replayable function assessments.
         if unit_counts is not None:
             unit_counts[key] = dict(object_sha256=row['sha256'], counts=report['counts'])

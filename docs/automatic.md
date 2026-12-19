@@ -58,6 +58,30 @@ group totals. A budget pause includes completed attempts in the group
 totals. Unknown delivery or cost can block further requests under the
 configured spending policy.
 
+### Replaying queues after a matcher change
+
+Ordinary commands reject a queue from another matcher. With the supervisor
+idle and the new studies prepared, a maintainer can use
+`recon.auto_migrate` under `journal.run_lock(config.root)`. Call
+`stage(config, work)`, `finalize(config, work)` and `install(config, work)`
+in that order, using a fresh absolute directory under `cache/` for
+`work`. Start from a guarded Python entry point for parallel comparisons.
+The first two calls leave live queues untouched. A stopped replay can
+reuse checked intermediate results while the inputs are unchanged.
+
+Staging freezes the pilot again and checks the original, compiler,
+options, sources and population. It compares each measured baseline
+and working snapshot with its recorded runtime inputs. Two identical
+inputs share one measurement. New object hashes and diagnostics stay
+with the new observations. Scores, dependencies, comparison facts and
+verdicts must agree. Prior compiler failures remain blocked.
+
+Finalization replays the method selections, links each retry to its
+original owner and checks the worker accounting against the supervisor.
+Installation checks the live and staged hashes again and moves the
+previous queues into `work/archive`. The original claims, worker jobs,
+publication receipts and spending records retain their identities.
+
 ### Supervising repeated passes
 
 `auto supervise` runs in the foreground under the coordinator lock. Without
