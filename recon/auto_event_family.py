@@ -13,10 +13,13 @@ REGISTRY = 'event-registry-width'
 SCALAR = 'event-scalar-width'
 READ = 'event-typed-fields'
 DECODE = 'event-decoded-fields'
+REFERENCES = 'event-field-references'
+BODY_READERS = (DECODE, REFERENCES)
+READERS = (READ, *BODY_READERS)
 _HEADER = re.compile(r'src/Game/(?:GameEvents|Common)/(\w+Event)\.h', re.ASCII)
 _READER = re.compile(r'dice::hfe::(\w+Event)::deSerialize\(dice::hfe::io::BitStream\*\)', re.ASCII)
 _WRITER = re.compile(r'dice::hfe::(\w+Event)::serialize\(dice::hfe::io::BitStream\*\)', re.ASCII)
-METHODS = {CLIENT: (auto_returns.METHOD, 9), READ: (_READER, 11), DECODE: (_READER, 11),
+METHODS = {CLIENT: (auto_returns.METHOD, 9), **dict.fromkeys(READERS, (_READER, 11)),
            REGISTRY: (_WRITER, 12), SCALAR: (_WRITER, 12)}
 
 
@@ -215,8 +218,42 @@ def _read_widths(listing, address):
                 width = None
 
 
+def _references(cls, header, original, widths):
+    """Try local output parameters for the same checked stack reads and conversions."""
+    owners = [c for c in auto_slots._classes(header) if c['name'] == 'dice::hfe::'+cls]
+    if len(owners) != 1 or owners[0]['issues']:
+        return
+    fields = list(events._FIELD.finditer(source.masked(original)))
+    if [int(f[2]) for f in fields] != widths:
+        return
+    helpers, reads = {}, []
+    for field in fields:
+        name, bits, member, expr = field.groups()
+        types = [f['type'] for f in owners[0]['fields'] if f['name'] == member]
+        if len(types) != 1:
+            return
+        kind, = types
+        if kind == 'bool' and expr == f'({name} == 1)':
+            value = '(value == 1)'
+        elif kind == 'int' and expr == name:
+            value = 'static_cast<int>(value)'
+        elif kind in ('unsigned char', 'unsigned short', 'unsigned int') and expr == f'static_cast<{kind}>({name})':
+            value = f'static_cast<{kind}>(value)'
+        else:
+            return
+        helpers[kind] = f'''        static void read(io::BitStream* stream, {kind}& result, unsigned int bits)
+        {{
+            unsigned int value = 0;
+            stream->readBits(&value, bits);
+            result = {value};
+        }}'''
+        reads.append(f'    Reader::read(stream, {member}, {bits});')
+    return '\n'.join(['{', '    struct Reader', '    {', *helpers.values(), '    };', '',
+                      *reads, '', events._ERROR, '}'])
+
+
 def reader(cls, text, marker, headers, header, image, symbol, calls, listing, *, kind=READ):
-    """Check ordered readBits calls before trying either spelling of the scalar reads."""
+    """Check ordered readBits calls before trying alternate spellings of the scalar reads."""
     stream = headers[serial.STREAM].encode()
     if (sha256(stream).hexdigest() != serial._STREAM_SHA
             or symbol.name != f'_ZN4dice3hfe{len(cls)}{cls}11deSerializeEPNS0_2io9BitStreamE'
@@ -233,14 +270,16 @@ def reader(cls, text, marker, headers, header, image, symbol, calls, listing, *,
     observed = list(_read_widths(listing, symbol.value))
     if calls != [(site, target) for site, _ in observed] or widths != [bits for _, bits in observed]:
         return
-    if kind == DECODE:
+    if kind in BODY_READERS:
         # Reuse the owner proposal only when the linked stack words and
         # member stores also agree. Keep the queue's original declarations.
         from . import auto_startup
         code = auto_startup._code(image, symbol)
         changed = events.scalar_reader(original, code, calls, symbol.value, target)
+        if changed and kind == REFERENCES:
+            changed = _references(cls, headers[header], original, widths)
         if changed:
-            return dict(kind=DECODE, type='dice::hfe::io::BitStream', body=changed, changes={})
+            return dict(kind=kind, type='dice::hfe::io::BitStream', body=changed, changes={})
         return
     return dict(kind=READ, type='dice::hfe::io::BitStream', body=body,
                 changes={serial.STREAM: events._typed(stream).decode()})

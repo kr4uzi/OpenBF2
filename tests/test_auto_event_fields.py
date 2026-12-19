@@ -56,7 +56,7 @@ def scalar_listing():
 
 
 class EventFields(unittest.TestCase):
-    def queue(self, *, first_width=8, source=TEXT, saves=(), scalar=False):
+    def queue(self, *, first_width=8, source=TEXT, saves=(), scalar=False, members=b''):
         root = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
         unit, sid = '33:5', '33:7'
         view = SimpleNamespace(root=root, pool_unit=unit)
@@ -70,7 +70,7 @@ class EventFields(unittest.TestCase):
         self.typed = raw.replace(events._END, helpers+events._END)
         self.enterContext(patch.object(events, '_TYPED', pin(self.typed)))
         base = b'namespace dice { namespace hfe { class GameEvent {}; } }\n'
-        header = b'namespace dice { namespace hfe { class CountEvent : public GameEvent {}; } }\n'
+        header = b'namespace dice { namespace hfe { class CountEvent : public GameEvent {'+members+b'}; } }\n'
         self.enterContext(patch.object(events, '_HEADERS', {pin(base)}))
         for path, data in [(PATH, source.encode()), (PATH[:-4]+'.h', header), (events._BASE, base), (stream, raw)]:
             atomic_bytes(tree/path, data)
@@ -202,8 +202,8 @@ class EventFields(unittest.TestCase):
             listing = dict(instructions=[*setup, dict(bytes='e800000000', offset=offset)])
             self.assertEqual(list(family._read_widths(listing, ADDRESS)), [(ADDRESS+offset, None)])
 
-    def reject_helper(self):
-        self.queue(scalar=True)
+    def reject_helper(self, **options):
+        self.queue(scalar=True, **options)
         self.after['33:7'].update(state='different', percentage=80)
         first, = self.board.escalate(self.image, 2)
         self.assertEqual((first['kind'], first['status']), (family.READ, 'rejected'))
@@ -257,6 +257,67 @@ class EventFields(unittest.TestCase):
         self.assertEqual(self.measure.call_count, 2)
         self.assertEqual(comparison.source_inputs(self.q.root/'current'), before)
 
+    def reject_words(self, members=b'unsigned char m_count; bool m_active;'):
+        self.reject_helper(members=members)
+        self.after['33:7'].update(state='different', percentage=85)
+        trial, = self.board.escalate(self.image, 1)
+        self.assertEqual((trial['kind'], trial['reason']), (family.DECODE, 'target remains unresolved'))
+        self.measure.reset_mock()
+        self.after['33:7'].update(state='exact', percentage=100)
+
+    def test_two_measured_reader_misses_offer_local_output_references_once(self):
+        self.reject_words()
+        self.assertEqual(self.board.escalate(self.image, 0), [])
+        with patch.dict(self.q.policy.covered, {'33:7': '33:5'}):
+            self.assertEqual(self.board.escalate(self.image, 1), [])
+        trial, = self.board.escalate(self.image, 1)
+        self.assertEqual((trial['kind'], trial['status']), ('event-field-references', 'accepted'))
+        self.assertEqual(self.measure.call_count, 2)
+        for call in self.measure.call_args_list:
+            self.assertEqual(call.args[4], self.q.plan['remainder'])
+            edits = call.kwargs['replacements']
+            self.assertEqual(edits.keys(), {PATH})
+            text = edits[PATH].decode()
+            self.assertIn('unsigned char& result', text)
+            self.assertIn('bool& result', text)
+            self.assertIn('result = (value == 1);', text)
+            self.assertIn('Reader::read(stream, m_count, 8);\n    Reader::read(stream, m_active, 1);', text)
+        self.assertEqual(self.q.state['finished']['33:7']['status'], 'parked')
+        self.assertEqual(self.board.escalate(self.image, 1), [])
+
+    def test_reference_trial_needs_both_current_misses_and_an_untried_body(self):
+        self.reject_words()
+        first, second = self.q.state['type_trials'].values()
+        for record in (first, second):
+            for change in (dict(symbol='33:8'), dict(reason='lost evidence'), dict(measured=None),
+                           dict(owners=['33:6']), dict(storage={'globals': {}})):
+                with patch.dict(record, change):
+                    self.assertFalse(any(t['status'] == 'pending' for t, *_ in auto_issue_tasks.tasks(self.board)))
+        with patch.object(self.target, 'value', TARGET+1):
+            self.assertEqual(self.board.escalate(self.image, 1), [])
+        (task, q, item, stamp), = [e for e in auto_issue_tasks.tasks(self.board) if e[0]['status'] == 'pending']
+        _, body = auto_issue_tasks._prepare(q, item, self.image, task, stamp)
+        q.state['finished']['33:7']['runs'] = [dict(evidence=[dict(candidate=pin(body))])]
+        atomic_json(q.root/'run.json', q.state)
+        self.assertEqual(self.board.escalate(self.image, 1), [])
+        self.measure.assert_not_called()
+
+    def test_reference_trial_requires_the_declared_member_type(self):
+        self.reject_words(b'unsigned short m_count; bool m_active;')
+        self.assertEqual(self.board.escalate(self.image, 1), [])
+        self.measure.assert_not_called()
+
+    def test_reference_rejection_preserves_the_queue_and_is_memoized(self):
+        self.reject_words()
+        before = self.q.state['files'].copy()
+        self.after['33:8']['facts'] = []
+        trial, = self.board.escalate(self.image, 1)
+        self.assertEqual(trial['status'], 'rejected')
+        self.assertIn('lost verified evidence', trial['reason'])
+        self.assertEqual(self.board.escalate(self.image, 1), [])
+        self.measure.assert_called_once()
+        self.assertEqual(comparison.source_inputs(self.q.root/'current'), before)
+
     def test_unsupported_body_is_filtered_before_loading_linked_evidence(self):
         self.queue(source=TEXT.replace('    int active', '    reset();\n    int active'))
         self.assertEqual(self.board.escalate(self.image, 1), [])
@@ -274,11 +335,19 @@ class EventFields(unittest.TestCase):
     def test_three_word_reader_uses_distinct_decoded_values(self):
         fields = ''.join(f'    int {n} = 0;\n    stream->readBits(&{n}, 32);\n    m_{n} = {n};\n'
                          for n in ('roundId', 'winnerTeamId', 'victoryType'))
-        widths, changed = family._read_fields('{\n'+fields+events._SUCCESS+'\n}', '')
+        original = '{\n'+fields+events._SUCCESS+'\n}'
+        widths, changed = family._read_fields(original, '')
         self.assertEqual(widths, [32, 32, 32])
         self.assertEqual(changed.count('static_cast<int>(stream->readUnsigned(32))'), 3)
         self.assertLess(changed.index('m_roundId'), changed.index('m_winnerTeamId'))
         self.assertLess(changed.index('m_winnerTeamId'), changed.index('m_victoryType'))
+        header = ('namespace dice { namespace hfe { class RoundEvent : public GameEvent {\n'
+                  '    int m_roundId;\n    int m_winnerTeamId;\n    int m_victoryType;\n}; } }')
+        refs = family._references('RoundEvent', header, original, widths)
+        self.assertEqual(refs.count('static void read('), 1)
+        self.assertIn('int& result', refs)
+        self.assertEqual([line.strip() for line in refs.splitlines() if 'Reader::read' in line],
+                         [f'Reader::read(stream, m_{n}, 32);' for n in ('roundId', 'winnerTeamId', 'victoryType')])
 
     def test_mixed_reads_preserve_the_tail_and_reject_unknown_operations(self):
         prefix = BODY[:BODY.index('    int active')]

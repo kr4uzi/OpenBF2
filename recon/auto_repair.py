@@ -182,8 +182,8 @@ def check_reader(queue, image, task, item, pin, proposal, body):
     """Recreate a source-only reader and apply the ordinary whole-queue checks."""
     from . import auto_event_family as family, auto_issue_tasks
     sid = item['symbol']
-    if (task['kind'] != family.DECODE or proposal['kind'] != family.DECODE or proposal['changes'] or not body
-            or task['key'] != auto_issue_tasks._key(family.DECODE, queue.plan, item, queue.rows[sid])
+    if (task['kind'] not in family.BODY_READERS or proposal['kind'] != task['kind'] or proposal['changes'] or not body
+            or task['key'] != auto_issue_tasks._key(task['kind'], queue.plan, item, queue.rows[sid])
             or auto_issue_tasks._prepare(queue, item, image, task, pin) != (proposal, body)):
         raise ReconError('changed scalar reader evidence')
     unit = auto.Candidate(queue.view, queue.plan, item, queue.rows[sid])
