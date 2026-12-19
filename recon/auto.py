@@ -308,6 +308,10 @@ def dispatch(config, plan, state, item, before):
         unit = Candidate(config, plan, item, before)
         if unit.inputs != state['files']:
             raise ReconError('changed inputs between queue jobs')
+        from . import auto_retained
+        retry = state.get('retried', {}).get(item['symbol'], {})
+        if retry.get('reason') == auto_retained.REASON:
+            auto_retained.seed(unit, state, retry['report'])
         report = loop._solve(config, unit.task, unit, pilot=True, both=False, approval=None, queue=queue)
         if report['status'] == 'exact' and report.get('best'):
             integrate(unit, state, report)

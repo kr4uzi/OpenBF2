@@ -177,4 +177,7 @@ def replenish(policy, queues):
             for row in q.ready:
                 if row['symbol'] in policy.refill:
                     offers[row['symbol']] = row['unit']
+    if not offers:
+        from . import auto_retained
+        return auto_retained.replenish(policy, queues)
     return offers

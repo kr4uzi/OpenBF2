@@ -344,6 +344,7 @@ class Queue:
                 or self.state['baseline'] != digest(self.base)):
             raise ReconError('inconsistent scheduling inputs')
         self.worked = set()
+        self.retained = set()
         self.refresh()
 
     def refresh(self):
@@ -375,6 +376,10 @@ class Queue:
                 blocker = auto_blockers.classify(row=row, report=job)
                 self.blockers[sid] = dict(blocker, unit=item['unit'])
                 why = auto_blockers.retry(self.view, plan, item, row, state, self.policy.evidence)
+                if not why and sid in self.retained and sid not in state.get('retried', {}):
+                    from . import auto_retained
+                    if auto_retained.eligible(self, item):
+                        why = auto_retained.REASON
                 if not why:
                     continue
                 self.retries[sid] = why

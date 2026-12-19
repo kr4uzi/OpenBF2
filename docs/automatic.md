@@ -817,6 +817,16 @@ costs. Earlier jobs without these inputs stay parked. A different sibling
 body alone cannot trigger a retry. A full byte agreement awaiting proof of
 uninitialized storage goes to the owner trial instead of another tier.
 
+When ordinary work and sibling candidates run out, the Linux scheduler
+can spend that same single retry on a retained worker body. Its earlier
+comparison must have reached at least 50 percent and improved on the
+current body by at least five percentage points. The scheduler checks
+the source, pinned compiler inputs, baseline and original comparison,
+excludes pending declarations and limits this fallback to functions of
+at most 512 bytes. It offers one body per file at the lowest available
+number of unresolved calls. The engine compares the retained body again
+before requesting another expression. Earlier attempts keep their costs.
+
 With a validated study, `auto advance` checks registered paths, compiler
 overrides and [shared header compatibility](header-reconciliation.md)
 before requesting new worker jobs.
