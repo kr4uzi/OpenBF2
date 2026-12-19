@@ -1,5 +1,5 @@
 {
-  "checksum": "06a055188b2198c4153b1a8431fc21d1add41ecf90667121646eb28fadd812d2",
+  "checksum": "41404c26970b8c2e7cf7a529015e6761557ff8bfb95288df907bde6a049b0ed7",
   "images": {},
   "records": {
     "bf2-linux-ia32": {
@@ -74,17 +74,17 @@
         },
         {
           "day": "2026-12-19",
-          "exact": 32651,
-          "functions": 431,
+          "exact": 32781,
+          "functions": 437,
           "near": 49582,
-          "units": 8
+          "units": 9
         }
       ],
       "judge": "c2428916d02fb44c5df45838a9537c1e8ed55e366a77bb2774ddf499520222ff",
       "match": {
         "authority": "match.all",
-        "bytes": {"exact": 32651, "library": 0, "near": 49582, "todo": 8198880, "total": 8281113},
-        "functions": {"exact": 431, "library": 2, "near": 183, "todo": 48118, "total": 48734},
+        "bytes": {"exact": 32781, "library": 0, "near": 49582, "todo": 8198750, "total": 8281113},
+        "functions": {"exact": 437, "library": 2, "near": 183, "todo": 48112, "total": 48734},
         "heatmap": [
           {"exact": 5912, "library": 0, "near": 0, "symbols": 218, "todo": 26437, "total": 32349},
           {"exact": 1302, "library": 0, "near": 0, "symbols": 137, "todo": 31046, "total": 32348},
@@ -113,7 +113,7 @@
           {"exact": 0, "library": 0, "near": 0, "symbols": 357, "todo": 32348, "total": 32348},
           {"exact": 0, "library": 0, "near": 0, "symbols": 116, "todo": 32348, "total": 32348},
           {"exact": 88, "library": 0, "near": 652, "symbols": 159, "todo": 31608, "total": 32348},
-          {"exact": 12, "library": 0, "near": 0, "symbols": 127, "todo": 32336, "total": 32348},
+          {"exact": 142, "library": 0, "near": 0, "symbols": 127, "todo": 32206, "total": 32348},
           {"exact": 0, "library": 0, "near": 0, "symbols": 59, "todo": 32348, "total": 32348},
           {"exact": 0, "library": 0, "near": 0, "symbols": 103, "todo": 32348, "total": 32348},
           {"exact": 0, "library": 0, "near": 0, "symbols": 63, "todo": 32349, "total": 32349},
@@ -346,7 +346,7 @@
         "input": "manifest",
         "joint": {
           "state": "partial",
-          "uncovered": 727
+          "uncovered": 726
         },
         "partial_units": 51,
         "program_sha256": "375142257fd35ccef948701755ec133015251664eb8bdf8b5c1ef0b95379d675",
@@ -364,7 +364,7 @@
           {"exact": 0, "library": 0, "near": 0, "todo": 64965, "total": 67270, "unattributed": 2305},
           {"exact": 95, "library": 0, "near": 0, "todo": 65176, "total": 67271, "unattributed": 2000},
           {"exact": 0, "library": 0, "near": 0, "todo": 64239, "total": 67270, "unattributed": 3031},
-          {"exact": 100, "library": 0, "near": 652, "todo": 64603, "total": 67270, "unattributed": 1915},
+          {"exact": 230, "library": 0, "near": 652, "todo": 64473, "total": 67270, "unattributed": 1915},
           {"exact": 0, "library": 0, "near": 0, "todo": 66074, "total": 67271, "unattributed": 1197},
           {"exact": 2839, "library": 0, "near": 12000, "todo": 51011, "total": 67270, "unattributed": 1420},
           {"exact": 0, "library": 0, "near": 0, "todo": 65650, "total": 67270, "unattributed": 1620},
@@ -481,11 +481,11 @@
           {"exact": 0, "library": 0, "near": 0, "todo": 64534, "total": 67270, "unattributed": 2736}
         ],
         "units": {
-          "complete": 8,
+          "complete": 9,
           "different": 51,
           "failed": 0,
           "library": 1,
-          "no_source": 726,
+          "no_source": 725,
           "total": 786,
           "unverified": 0
         },

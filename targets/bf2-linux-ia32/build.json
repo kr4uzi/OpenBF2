@@ -20,6 +20,18 @@
     }
   },
   "units": {
+    "33:1012": {
+      "bodies": {
+        "33:12963": "slot_33_12963",
+        "33:51729": "slot_33_51729",
+        "33:61626": "slot_33_61626"
+      },
+      "kind": "source",
+      "name": "ExplosionEffectTearGas.cpp",
+      "option_set": "streams",
+      "runtime": "33:34",
+      "source": "src/Game/Objects/Fx/ExplosionEffectTearGas.cpp"
+    },
     "33:1017": {
       "bodies": {
         "33:18514": "slot_33_18514"
