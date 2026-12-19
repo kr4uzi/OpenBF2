@@ -1,4 +1,4 @@
-"""Private retries of wholly unbound, unedited owner queues."""
+"""Private retries of unbound or compiler-blocked, unedited owner queues."""
 from hashlib import sha256
 from pathlib import Path
 import tempfile
@@ -61,6 +61,116 @@ int C::c() { return 3; }
 
     def project(self):
         return boundary.retry(self.base, self.unit)
+
+    def blocked(self, diagnostic, **headers):
+        self.config.root = self.config.root/'failed'
+        self.base = auto_discover.pool(self.config)/'units'/self.unit
+        self.retry = self.base.with_name(self.unit+boundary.SUFFIX)
+        files = self.drafts[self.unit][1]
+        files.update({'src/'+name:data for name, data in headers.items()})
+        for path, content in files.items():
+            atomic_bytes(self.base/'baseline'/path, content)
+        self.plan['files'] = comparison.source_inputs(self.base/'baseline')
+        atomic_json(self.base/'plan.json', self.plan)
+        record = dict(plan=digest(self.plan), status='blocked',
+                      reason='queue build failed '+self.unit+' compiler exit 1\n'+diagnostic)
+        atomic_json(self.base/'blocked.json', record)
+        return record
+
+    def test_isolate_other_methods_after_whole_file_compiler_error(self):
+        self.owner.certain[3,12] = (3,2)
+        files = self.drafts[self.unit][1]
+        files[self.path] = files[self.path].replace(b'return 2;', b'\n    return missing;\n')
+        failure = self.blocked('/checkout/src/Demo.cpp:7:12: error: missing was not declared')
+        before = {p:p.read_bytes() for p in self.base.rglob('*') if p.is_file()}
+        self.assertEqual(self.enroll(), [self.unit])
+        self.assertEqual(self.enroll(), [])
+        view = auto_discover.owner_view(self.config, self.unit)
+        self.assertEqual(auto_plan.folder(view), self.retry)
+        plan, changes = view.boundary_retry
+        boundary.validate(None, plan)
+        self.assertEqual(plan['boundary_retry']['failure'], digest(failure))
+        self.assertEqual(set(plan['fragments']), {'3:10', '3:12'})
+        self.assertNotIn(b'C::b', changes[self.path])
+        self.assertNotIn(b'missing', changes[self.path])
+        self.assertIn(b'#include "Extra.h"', changes[self.path])
+        self.assertEqual(before, {p:p.read_bytes() for p in self.base.rglob('*') if p.is_file()})
+        atomic_json(self.base/'blocked.json', failure | dict(reason=failure['reason']+' changed'))
+        with self.assertRaisesRegex(ReconError, 'selection'):
+            self.project()
+
+    def test_drop_diagnosed_header_only_outside_sibling_dependencies(self):
+        self.owner.certain[3,12] = (3,2)
+        diagnostic = '/checkout/src/Shared.h:1: error: unknown type'
+        headers = {'Extra.h':b'#include "Shared.h"\n', 'Shared.h':b'Unknown x;\n'}
+        self.blocked(diagnostic, **headers)
+        self.assertEqual(self.enroll(), [self.unit])
+        plan, changes = self.project()
+        boundary.validate(None, plan)
+        self.assertEqual(len(plan['remainder']), 3)
+        self.assertNotIn(b'Extra.h', changes[self.path])
+        self.assertEqual(plan['fragments']['3:10'][0], 2)
+        atomic_bytes(self.base/'baseline/src/Shared.h', b'changed')
+        with self.assertRaises(ReconError):
+            self.project()
+        self.blocked(diagnostic, **headers, **{'Demo.h':b'#include "Shared.h"\n'})
+        self.assertEqual(self.enroll(), [])
+
+    def test_limit_prefers_smaller_retained_closure_and_never_requeues_failed_projection(self):
+        del self.owner.certain[3,11]
+        self.blocked('/checkout/src/Shared.h:1: error: unknown type',
+                     **{'Extra.h':b'#include "Shared.h"\n', 'Shared.h':b'Unknown x;\n'})
+        # This second owner has fewer inputs initially, but needs both headers.
+        key, path = '3:1', 'src/Other.cpp'
+        text, bodies, _ = auto_slots.map_slots(
+            '#include "Other.h"\n#include "More.h"\nUnknown x;\nint D::a() { return 1; }\n',
+            {'3:20':'D::a()'})
+        values = {path:text.encode(), 'src/Other.h':b'', 'src/More.h':b''}
+        entry = dict(kind='source', source=path, name='Other.cpp', bodies=bodies)
+        plan = dict(self.plan, units={key:path}, files={k:sha256(v).hexdigest() for k,v in values.items()},
+                    description=dict(self.plan['description'], units={key:entry}),
+                    remainder=[dict(symbol='3:20', unit=key, prototype='D::a()')])
+        self.owner.certain[3,20] = (3,1)
+        self.drafts[key] = plan, values
+        error = comparison.CompileError('queue build failed 3:1 compiler exit 1\n'
+                                        '/checkout/src/Other.cpp:3: error: unknown type')
+        with patch.object(auto_plan, 'measure', side_effect=error):
+            auto_discover.prepare(auto_discover.owner_view(self.config, key), plan, values, None)
+        self.assertEqual(self.enroll(1), [self.unit])
+        view = auto_discover.owner_view(self.config, self.unit)
+        draft, changes = view.boundary_retry
+        inputs = self.drafts[self.unit][1] | changes
+        with patch.object(auto_fragments, 'Ownership', return_value=self.owner), \
+                patch.object(auto_plan, 'measure', side_effect=comparison.CompileError('still blocked')):
+            result = auto_discover.prepare(view, draft, inputs, None)
+        self.assertEqual(result['status'], 'blocked')
+        self.assertEqual(self.project(), (draft, changes))
+        self.assertEqual(self.enroll(1), [key])
+        self.assertEqual(self.enroll(1), [])
+
+    def test_skip_unrelated_stale_or_already_measured_failures(self):
+        failure = self.blocked('/checkout/src/Demo.cpp:5: error: unknown type')
+        reason = failure['reason']
+        for change in (dict(plan='stale'), dict(status='other'),
+                       dict(reason=reason.replace('3:2', '3:9')),
+                       dict(reason=reason.replace('error:', 'warning:')),
+                       dict(reason=reason.replace('Demo.cpp:5', 'Other.cpp:5')),
+                       dict(reason=reason.replace('Demo.cpp:5', 'Demo.cpp:3')),
+                       dict(reason=reason.replace('Demo.cpp:5', 'Demo.cpp:500')),
+                       dict(reason=reason.replace('Demo.cpp:5', 'Demo.h:1'))):
+            with self.subTest(change=change):
+                atomic_json(self.base/'blocked.json', failure | change)
+                self.assertEqual(self.enroll(), [])
+        atomic_json(self.base/'blocked.json', failure)
+        self.freeze()
+        self.assertEqual(self.enroll(), [])
+        self.assertFalse(self.retry.exists())
+
+    def test_skip_when_every_owned_method_is_diagnosed(self):
+        self.blocked('/checkout/src/Demo.cpp:5: error: bad declaration\n'
+                     '/checkout/src/Demo.cpp:6: error: bad declaration')
+        self.assertEqual(self.enroll(), [])
+        self.assertFalse(self.retry.exists())
 
     def test_bounded_projection_keeps_preamble_and_original_queue(self):
         before = {p:p.read_bytes() for p in self.base.rglob('*') if p.is_file()}
