@@ -20,6 +20,16 @@
     }
   },
   "units": {
+    "33:1017": {
+      "bodies": {
+        "33:18514": "slot_33_18514"
+      },
+      "kind": "source",
+      "name": "PersistentExplosionEffectManager.cpp",
+      "option_set": "streams",
+      "partial": {},
+      "source": "src/Game/Objects/Fx/PersistentExplosionEffectManager.cpp"
+    },
     "33:1120": {
       "bodies": {
         "33:22493": "slot_33_22493",
@@ -569,6 +579,16 @@
       "runtime": "33:34",
       "source": "src/AI/AIInterface/BFKnowledge/AITemplateCover.cpp"
     },
+    "33:4342": {
+      "bodies": {
+        "33:54454": "slot_33_54454"
+      },
+      "kind": "source",
+      "name": "AIObject.cpp",
+      "option_set": "streams",
+      "partial": {},
+      "source": "src/AI/AIInterface/BFKnowledge/AIObject.cpp"
+    },
     "33:4387": {
       "bodies": {
         "33:13152": "slot_33_13152",
@@ -833,6 +853,26 @@
       "option_set": "streams",
       "partial": {},
       "source": "src/Game/Common/GameEvent.cpp"
+    },
+    "33:721": {
+      "bodies": {
+        "33:20271": "slot_33_20271"
+      },
+      "kind": "source",
+      "name": "GameSpyBackend.cpp",
+      "option_set": "streams",
+      "partial": {},
+      "source": "src/Game/MatchMaking/Server/GameSpyBackend.cpp"
+    },
+    "33:732": {
+      "bodies": {
+        "33:56148": "slot_33_56148"
+      },
+      "kind": "source",
+      "name": "MatchMakingServer.cpp",
+      "option_set": "streams",
+      "partial": {},
+      "source": "src/Game/MatchMaking/Server/MatchMakingServer.cpp"
     },
     "33:769": {
       "bodies": {
