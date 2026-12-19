@@ -212,6 +212,44 @@ class Pool(RootCase):
         self.assertIsNone(remote_pool.current(self.config))
         self.assertEqual(self.processes[0].poll(), 0)
 
+    def test_manifest_updates_bind_the_whole_snapshot(self):
+        old = {'sources/'+str(i): [i, str(i)] for i in range(500)}
+        same = remote_pool._delta(old, old)
+        self.assertEqual((same['updates'], same['removed']), ({}, []))
+        self.assertLess(len(json.dumps(same)), 150)
+        new = dict(old)
+        del new['sources/1']
+        new['sources/2'] = [2, 'new']
+        new['sources/500'] = [500, 'added']
+        delta = remote_pool._delta(old, new)
+        self.assertEqual(delta['removed'], ['sources/1'])
+        self.assertEqual(set(delta['updates']), {'sources/2', 'sources/500'})
+        self.assertEqual(remote_pool._expand(old, delta), new)
+        self.assertEqual(remote_pool._expand(old, same), old)
+        self.assertEqual(remote_pool._expand(old, remote_pool._delta(old, {})), {})
+        for bad in (dict(delta, updates={}), dict(delta, removed=[]), dict(delta, digest='bad'),
+                    dict(delta, removed=['sources/1']*2), dict(delta, removed=['sources/500']), None):
+            with self.assertRaises(ReconError):
+                remote_pool._expand(old, bad)
+        with self.assertRaisesRegex(ReconError, 'digest mismatch'):
+            remote_pool._expand(dict(old, stale=[0, 'old']), same)
+
+    def test_warm_manifest_survives_identity_and_empty_tree(self):
+        proxy = SimpleNamespace(kit_config=self.config, root=self.sources)
+        (self.sources/'a.cpp').write_text('input fixture')
+        with remote.pool(self.config, 1) as pool:
+            def read():
+                return json.loads(build.compile_step(proxy, self.kit, ['one'], self.work).stdout)
+
+            first = read()
+            self.assertEqual(first, {'a.cpp': 'input fixture'})
+            remote.identity(self.config, self.kit)
+            self.assertEqual(read(), first)
+            for path in self.sources.iterdir():
+                path.unlink()
+            self.assertEqual(read(), {})
+            self.assertEqual(pool.stats['files_reused'], len(first))
+
     def test_stale_content_and_path_escape_rejected(self):
         previous = self.work/'previous'
         (previous/'sources').mkdir(parents=True)

@@ -36,7 +36,16 @@ def folder(config):
         elif getattr(config, 'header_retry', None):
             from . import auto_header_retry
             name += auto_header_retry.SUFFIX
-    path = build.tree_path(config.root, name)
+        elif getattr(config, 'boundary_retry', None):
+            from . import auto_boundary
+            name += auto_boundary.SUFFIX
+        elif getattr(config, 'include_retry', None):
+            from . import auto_include_retry
+            name += auto_include_retry.SUFFIX
+    if hasattr(config, 'queue_root'):
+        path = build.tree_path(config.queue_root, name.removeprefix('state/'))
+    else:
+        path = build.tree_path(config.root, name)
     if path.resolve() != path:
         raise ReconError('linked automatic queue folder')
     return path
@@ -69,7 +78,7 @@ def sources(config, doc):
     return {'src/'+k: v for k, v in files.items()}
 
 
-def population(config, doc, image):
+def population(config, doc, image, *, gaps=None):
     rows = derive(image)[0]
     owners = {(r['symbol_table'], r['symbol_index']): r for r in rows}
     indexed = defaultdict(dict)
@@ -79,6 +88,18 @@ def population(config, doc, image):
     with closing(db):
         for metadata, in db.execute('SELECT metadata FROM functions WHERE coverage=1'):
             row = json.loads(metadata)
+            if (gaps is not None and row.get('unit_basis') == 'ambiguous'
+                    and row['binding'] == 'global' and row['alias'] == 'false' and row['size']
+                    and isinstance(row.get('prototype'), str) and row['prototype']):
+                key = row['symbol_table'], row['symbol_index']
+                true = owners.get(key)
+                sid = '%d:%d' % key
+                if (not true or sid in gaps or any(str(row[k]) != str(true[k]) for k in (
+                        'name', 'address', 'size', 'binding', 'unit_table', 'unit_index',
+                        'unit', 'unit_basis', 'unit_candidates'))):
+                    raise ReconError('inconsistent gap listing '+sid)
+                gaps[sid] = true, row['prototype']
+                continue
             unit = f"{row['unit_table']}:{row['unit_index']}"
             if (unit not in doc['units'] or row['binding'] not in ('global', 'local')
                     or row['alias'] != 'false' or not row['size']):
@@ -169,7 +190,8 @@ def pool_runtime(config, plan, image, key):
     return provider
 
 
-def measure(config, plan, image, tree, selected, *, assisted=False, replacements=None, unit_counts=None):
+def measure(config, plan, image, tree, selected, *, assisted=False, replacements=None, unit_counts=None,
+            measurement=None, cache=None):
     """Build each owner once, retaining ordinary comparison evidence for each body."""
     profile, desc = plan['profile'], plan['description']
     runtime_id = stream_stage.RUNTIME
@@ -194,7 +216,8 @@ def measure(config, plan, image, tree, selected, *, assisted=False, replacements
         atomic_json(work/'build.json', desc)
         isolated = SimpleNamespace(root=work/'tree', original=config.original, kit_config=config)
         manifest = auto_build.compile_units(isolated, PROGRAM, units=list(owners), description=work/'build.json',
-                               manifest=work/'manifest.json', cache=config.root/'cache/comparison'/PROGRAM/'objects')
+                                            manifest=work/'manifest.json',
+                                            cache=cache or config.root/'cache/comparison'/PROGRAM/'objects')
     if (manifest['program_sha256'] != profile['program_sha256'] or build.judge_hash() != profile['judge_sha256']
             or len(manifest['units']) != len(owners) or {r['unit'] for r in manifest['units']} != owners):
         raise ReconError('changed queue program, judge or owners')
@@ -219,7 +242,8 @@ def measure(config, plan, image, tree, selected, *, assisted=False, replacements
             name = path.removeprefix('/checkout/')
             if name not in hashes or info != dict(path=path, sha256=hashes[name]):
                 raise ReconError('changed project dependency '+path)
-    layout = {(r['symbol_table'], r['symbol_index']): r for r in derive(image)[0]}
+    functions = measurement.base.functions if measurement is not None else derive(image)[0]
+    layout = {(r['symbol_table'], r['symbol_index']): r for r in functions}
     results = {}
     for key in sorted(owners-{runtime_id}):
         row = rows[key]
@@ -237,7 +261,16 @@ def measure(config, plan, image, tree, selected, *, assisted=False, replacements
             # Discovery cannot know whether an object needs this input
             # before compilation. Production resolves the same undefined symbol.
             runtime = pool_runtime(config, plan, image, key)
-        judge, report, _ = run_unit(image, obj, int(key.split(':')[1]), runtime=runtime)
+        if measurement is not None and runtime is not None:
+            # Canonicalize only after the actual provider has passed all kit
+            # and program checks. Consumer eligibility is still per object.
+            previous = getattr(measurement, 'queue_provider', None)
+            if previous and previous[0] == runtime[0] and previous[1].data == runtime[1].data:
+                runtime = previous
+            else:
+                measurement.queue_provider = runtime
+        shared = {} if measurement is None else dict(_measurement=measurement)
+        judge, report, _ = run_unit(image, obj, int(key.split(':')[1]), runtime=runtime, **shared)
         # Scheduling hints must stay out of replayable function assessments.
         if unit_counts is not None:
             unit_counts[key] = dict(object_sha256=row['sha256'], counts=report['counts'])
@@ -247,7 +280,11 @@ def measure(config, plan, image, tree, selected, *, assisted=False, replacements
             if item['unit'] != key:
                 continue
             sid = item['symbol']
-            target = assessment.resolve(image, key, sid, layout=layout)
+            if plan.get('provisional_owner') == key:
+                from . import auto_gaps
+                target = auto_gaps.checked_target(image, judge, key, sid, layout[tuple(map(int, sid.split(':')))])
+            else:
+                target = assessment.resolve(image, key, sid, layout=layout)
             result = assessment.from_report(image, obj, target, judge, report, runtime=runtime)
             results[sid] = dict(result, dependencies=row['dependencies'], object_sha256=row['sha256'],
                                 source_sha256=hashes[plan['units'][key]])

@@ -47,6 +47,19 @@ class Ledger(unittest.TestCase):
             self.assertEqual(self.policy.graph, {})
         self.assertFalse(self.path.exists())
 
+    def test_near_match_preview_and_supervisor_require_a_completed_pilot(self):
+        self.config.data = dict(run=dict(near_match_attempts=5), tiers=dict(large={}))
+        with patch.object(auto_graph, 'signals', return_value={}):
+            ledger.index(self.policy, [self.measured])
+            self.assertEqual(self.policy.near_match_attempts, 0)
+            with patch.object(ledger, '_pilot_remaining', return_value=0):
+                ledger.index(self.policy, [self.measured])
+                self.assertEqual(self.policy.near_match_attempts, 5)
+            for pilot in (True, False):
+                self.config.publication_pilot = pilot
+                ledger.index(self.policy, [self.measured])
+                self.assertEqual(self.policy.near_match_attempts, 0 if pilot else 5)
+
     def test_sampling_obeys_the_live_and_preview_pilot(self):
         self.config.data = dict(run=dict(random_seed=0))
         with patch.object(auto_graph, 'signals', return_value={}):

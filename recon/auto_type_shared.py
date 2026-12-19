@@ -177,7 +177,7 @@ def _interface_id(text, marker, cls, ids, image, symbol):
 
 def propose(config, plan, image, files, row, item, kind):
     """Bind a checked listing, direct base, slot and dependency closure before projection."""
-    if (kind not in (family.CLIENT, family.REGISTRY, family.SCALAR, 'external-interface-id')
+    if (kind not in family.METHODS and kind != 'external-interface-id'
             or row['state'] != 'different'
             or plan['units'].keys() != {item['unit']} or plan.get('experiments')):
         return
@@ -197,9 +197,8 @@ def propose(config, plan, image, files, row, item, kind):
     common = headers.get(auto_returns.BASE, '')
     if sha256(common.encode()).hexdigest() not in events._HEADERS | _INHERITED:
         return
-    client = kind == family.CLIENT
-    match = (auto_returns.METHOD if client else re.compile(
-        r'dice::hfe::(\w+Event)::serialize\(dice::hfe::io::BitStream\*\)', re.ASCII)).fullmatch(item['prototype'])
+    method, index = family.METHODS[kind]
+    match = method.fullmatch(item['prototype'])
     if not match:
         return
     cls = match[1]
@@ -207,11 +206,13 @@ def propose(config, plan, image, files, row, item, kind):
     if path not in ('src/Game/GameEvents/'+cls+'.cpp', 'src/Game/Common/'+cls+'.cpp') or header not in headers:
         return
     marker = plan['description']['units'][item['unit']]['bodies'][item['symbol']]
-    symbol, calls, _ = auto_type_plan._linked(config, image, item)
-    slots = family.slot(image, cls, 9 if client else 12, symbol)
+    symbol, calls, listing = auto_type_plan._linked(config, image, item)
+    slots = family.slot(image, cls, index, symbol)
     if not slots:
         return
-    if client:
+    if kind in family.READERS:
+        return family.reader(cls, files[path], marker, headers, header, image, symbol, calls, listing, kind=kind)
+    if kind == family.CLIENT:
         proposal = _client(cls, files[path], marker, header, headers, image)
         if proposal and cls in family.CLIENT_IDS:
             ids = 'src/'+stream_tree.IDS

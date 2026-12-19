@@ -51,7 +51,11 @@ class ConfigTests(RootCase):
 
     def test_validation(self):
         for body,key in [('[run]\nworkers="4"','run.workers'),('[run]\nworkers=true','run.workers'),
-                         ('[run]\nparallel_jobs=4','run.parallel_jobs'),('[run]\nparallel_jobs=0','run.parallel_jobs'),
+                         ('[run]\nparallel_jobs=13','run.parallel_jobs'),('[run]\nparallel_jobs=0','run.parallel_jobs'),
+                         ('[run]\njobs_per_pass=25','run.jobs_per_pass'),('[run]\njobs_per_pass=0','run.jobs_per_pass'),
+                         ('[run]\nnear_match_attempts=9','run.near_match_attempts'),
+                         ('[run]\nworkers_first=1','run.workers_first'),
+                         ('[run]\nclass_jobs=1','run.class_jobs'),('[run]\nclass_budget=-1','run.class_budget'),
                          ('[run]\nrandom_seed=true','run.random_seed'),('[run]\nrandom_seed=-1','run.random_seed'),
                          ('[run]\nrandom_seed=9223372036854775808','run.random_seed'),
                          ('[run]\ncompile_workers=true','run.compile_workers'),('[run]\ncompile_workers=5','run.compile_workers'),

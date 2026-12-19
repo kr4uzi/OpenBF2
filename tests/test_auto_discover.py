@@ -41,6 +41,29 @@ class Discovery(unittest.TestCase):
                 (4, 'j'): {'Code/BF2/Fourth.cpp'}}
         self.assertEqual(intake.owners(program, {'3:5'}, rows), {'3:1': 'First.cpp'})
 
+    def test_provider_demand_precedes_random_draw_without_replacing_recovery(self):
+        from recon import auto_schedule, auto_weak
+        from unittest.mock import Mock
+        policy = SimpleNamespace(providers={self.key: ['src/Existing.cpp']})
+        first = SimpleNamespace(plan=self.plan, interrupted=False, replay=[], refresh=Mock())
+        saved = SimpleNamespace(plan=self.plan, interrupted=True, replay=[], refresh=Mock())
+        request = {self.key: ['src/Waiting.cpp', 'src/Existing.cpp']}
+        with patch.object(auto_weak, 'plan', return_value=request):
+            intake._providers(self.config, [first, saved], policy, None)
+        self.assertEqual(policy.providers[self.key], ['src/Existing.cpp', 'src/Waiting.cpp'])
+        self.assertEqual(self.config.weak_providers, request)
+        first.refresh.assert_called_once_with()
+        saved.refresh.assert_not_called()
+        lead = dict(self.item, needed_by=policy.providers[self.key], sample=dict(group=2, file=9, body=1))
+        random = dict(self.item, sample=dict(group=2, file=0, body=0))
+        leaf = dict(self.item, sample=dict(group=0, file=10, body=10))
+        self.assertLess(auto_schedule.rank(leaf), auto_schedule.rank(lead))
+        self.assertLess(auto_schedule.rank(lead), auto_schedule.rank(random))
+        self.assertGreater(auto_schedule.rank(dict(lead, parked_siblings=['3:2'])), auto_schedule.rank(random))
+        with patch.object(auto_weak, 'plan', return_value={}):
+            intake._providers(self.config, [], SimpleNamespace(providers={}), None)
+        self.assertEqual(self.config.weak_providers, {})
+
     def test_index_pairs_duplicate_file_records_by_address_and_signature_only(self):
         records = {str(i): 'Test.cpp' for i in range(9)}
         population = {k: {k: dict(address=int(k), prototype='f()')} for k in records}

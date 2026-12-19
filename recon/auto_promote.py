@@ -1,5 +1,7 @@
 """Independently replay source admissions and upgrades before installation."""
 from collections import Counter
+from copy import deepcopy
+from functools import cache
 from hashlib import sha256
 from itertools import zip_longest
 import json
@@ -116,7 +118,7 @@ def _dependency_inputs(paths, live):
     return {p: pin for p, pin in live.items() if p.rsplit('/', 1)[-1] in names}
 
 
-def _unchanged(path, desc, root, live):
+def _unchanged(path, desc, root, live, providers=None):
     try:
         detail = auto.read(path)
         if 'dependency_mismatch' in detail:
@@ -124,7 +126,8 @@ def _unchanged(path, desc, root, live):
             if mismatch['inputs'] != _dependency_inputs(mismatch['paths'], live):
                 return False
         # Legacy trials had no mapping pins. Retry when a provider is now present.
-        if root and detail.get('missing_weak') and auto_partial.providers(root).intersection(detail['missing_weak']):
+        if (root and detail.get('missing_weak')
+                and (providers or auto_partial.providers)(root).intersection(detail['missing_weak'])):
             return False
         if detail.get('joint_inputs') and detail['joint_inputs'] != digest(desc):
             return False
@@ -207,11 +210,11 @@ def _body_check(image, by_id, rows, key, record):
     return judge, (results, complete, pending, provider, 'runtime' in report)
 
 
-def _prior_checks(data, rows, prior):
-    """Recheck existing consumers on the proposed objects without any access to saved receipts."""
+def _body_checks(data, rows, records):
+    """Check proposed objects without any access to saved receipts."""
     image = ELF(data)
     by_id = {build.record_key(s): s for s in image.symtab if s.kind == 2}
-    return {key: _body_check(image, by_id, rows, key, record)[1] for key, record in prior.items()}
+    return {key: _body_check(image, by_id, rows, key, record)[1] for key, record in records.items()}
 
 
 def _records(config, image, desc, rows, accepted, profile, files, trials, current, checked=None):
@@ -229,10 +232,16 @@ def _records(config, image, desc, rows, accepted, profile, files, trials, curren
         if key == RUNTIME:
             continue
         row = rows[key]
-        if checked is not None and key not in accepted:
+        if checked is not None and key in checked and (
+                key not in accepted or not owners._lost(accepted[key].rows, checked[key][0])):
             facts = checked[key]
+            judge = None
         else:
+            # A possible literal relocation needs the actual unit judge to
+            # compare the freshly rebuilt frozen input with this object.
             judge, facts = _body_check(image, by_id, rows, key, record)
+            if checked is not None:
+                checked[key] = facts
         results, complete, pending, provider, runtime = facts
         proof = None
         if 'partial' in record:
@@ -290,7 +299,7 @@ def _phase(config, name):
         observe(name)
 
 
-def _measure_pair(config, image, before, after, prior, files=None, desc=None):
+def _measure_pair(config, image, before, after, records, files=None, desc=None, *, previous=None):
     from . import progress_match
 
     def proposed():
@@ -298,21 +307,71 @@ def _measure_pair(config, image, before, after, prior, files=None, desc=None):
 
     workers = getattr(config, 'compile_workers', 1)
     if workers < 2:
-        return whole.measure(image, before), proposed(), None
+        return previous if previous is not None else whole.measure(image, before), proposed(), {}
     from concurrent.futures import ProcessPoolExecutor
     from concurrent.futures.process import BrokenProcessPool
     from multiprocessing import get_context
-    # These are independent reads of two freshly built trees. Spawn rather
+    # These are independent reads of two staged trees. Spawn rather
     # than inheriting open compiler channels or the coordinator lock.
     try:
-        overlap = workers >= 3 and bool(prior)
-        with ProcessPoolExecutor(2 if overlap else 1, mp_context=get_context('spawn')) as pool:
-            previous = pool.submit(_before, image.data, before)
-            checks = pool.submit(_prior_checks, image.data, after, prior) if overlap else None
+        baseline = int(previous is None)
+        width = min(len(records), workers-1-baseline)
+        if not width and not baseline:
+            return previous, proposed(), {}
+        with ProcessPoolExecutor(width+baseline, mp_context=get_context('spawn')) as pool:
+            old = pool.submit(_before, image.data, before) if baseline else None
+            keys = sorted(records, key=lambda k: -len(records[k]['bodies']))
+            checks = [pool.submit(_body_checks, image.data, after,
+                                  {k: records[k] for k in keys[i::width]}) for i in range(width)]
             current = proposed()
-            return previous.result(), current, checks.result() if checks else None
+            checked = {k: facts for job in checks for k, facts in job.result().items()}
+            return old.result() if old else previous, current, checked
     except BrokenProcessPool as error:
         raise ReconError('owner: production comparison process failed') from error
+
+
+def _snapshot(image, rows, files, desc):
+    """Bind the baseline to actual compiler outputs, excluding temporary paths."""
+    from . import progress_match
+    for key, row in rows.items():
+        require(key == row['unit'] and file_hash(row['object']) == row['sha256'],
+                'changed production object during comparison '+key)
+    return progress_match._key(PROGRAM, sha256(image.data).hexdigest(), rows.values(), hashes(files), digest(desc))
+
+
+def _reuse(snapshot, image, before, after, baseline, old, desc, accepted):
+    """Only independent single-object checks can survive adding other objects."""
+    if not snapshot:
+        return None, {}
+    files = {k: v for k, v in baseline.items() if k != MAPPING}
+    if snapshot['key'] != _snapshot(image, before, files, old):
+        return None, {}
+    # owners.compare reads exactly the selected object and, when needed,
+    # the runtime. Never reuse a new binding, a changed mapping or an upgrade.
+    def same(k):
+        def status(row):
+            return 'built' if row['status'] == 'cached' else row['status']
+
+        return (k in before and k in after and old['units'][k] == desc['units'][k]
+                and status(before[k]) == status(after[k])
+                and all(before[k][f] == after[k][f] for f in
+                        ('kind', 'sha256', 'identity', 'option_set'))
+                and before[k].get('dependencies') == after[k].get('dependencies'))
+
+    checked = {}
+    if same(RUNTIME):
+        for key, facts in snapshot['checks'].items():
+            if key not in accepted and same(key):
+                checked[key] = deepcopy(facts)
+    return snapshot['previous'], checked
+
+
+def _remember(snapshot, key, current, checked):
+    # _production consumes only exact rows (including aliases) and complete
+    # units from the preimage. Never cache a proposed verdict for a new tree.
+    previous = dict(ledger=[r for r in current['ledger'] if r['state'] == 'exact'],
+                    units=[r for r in current['units'] if r['verdict'] == 'complete'])
+    snapshot.update(key=key, previous=deepcopy(previous), checks=deepcopy(checked))
 
 
 def _unstable_difference(first, repeat):
@@ -357,11 +416,16 @@ def replay(config, image, baseline, files, desc, accepted, profile, trials):
         require('partial' in record and auto_partial.improves(record['partial'], partials.get(key)),
                 'no verified progress on partial file '+key)
     with calibration.workspace(config) as tmp:
-        _phase(config, 'rebuilding existing production sources')
-        before = owners.compile_tree(config, Path(tmp)/'before', {k: v for k, v in baseline.items() if k != MAPPING},
-                                     old, profile, old['units'])
-        _phase(config, 'rebuilding proposed production sources')
-        after = owners.compile_tree(config, Path(tmp)/'after', files, desc, profile, desc['units'])
+        objects = getattr(config, 'production_objects', None)
+        sources = {k: v for k, v in baseline.items() if k != MAPPING}
+        if objects is None:
+            _phase(config, 'rebuilding existing production sources')
+            before = owners.compile_tree(config, Path(tmp)/'before', sources, old, profile, old['units'])
+            _phase(config, 'rebuilding proposed production sources')
+            after = owners.compile_tree(config, Path(tmp)/'after', files, desc, profile, desc['units'])
+        else:
+            before = objects.compile(config, Path(tmp)/'before', sources, old, profile, baseline=True)
+            after = objects.compile(config, Path(tmp)/'after', files, desc, profile, force=accepted)
         require(all(row['sha256'] == after[k]['sha256'] for k, row in before.items() if k not in upgrading),
                 'production object changed under new headers')
         for key in upgrading:
@@ -388,15 +452,28 @@ def replay(config, image, baseline, files, desc, accepted, profile, trials):
                     trial['unstable_objects'] = [after[key]['sha256'], again[key]['sha256']]
                     raise ReconError('owner: different partial objects from identical inputs')
                 raise ReconError('owner: independent partial replay differs '+key)
-        _phase(config, 'comparing both production builds')
-        prior = {k: r for k, r in desc['units'].items() if k != RUNTIME and k not in accepted}
-        previous, current, checked = _measure_pair(config, image, list(before.values()), after, prior, files, desc)
+        snapshot = getattr(config, 'production_replay', None)
+        previous, checked = _reuse(snapshot, image, before, after, baseline, old, desc, accepted)
+        work = {k: r for k, r in desc['units'].items() if k != RUNTIME and k not in checked}
+        _phase(config, 'comparing both production builds' if previous is None else
+               f'comparing proposed production build with {len(checked)} unchanged unit checks')
+        previous, current, fresh = _measure_pair(config, image, list(before.values()), after,
+                                                 work, files, desc, previous=previous)
+        checked.update(fresh)
         # Check the joint result first for partials. Conflicting weak copies
         # can prevent an existing file from proving its discarded definitions.
         counts = _production(after, previous, current, accepted, partials) if adding_partial else None
         _phase(config, 'checking prior matches and new function bindings')
         units = _records(config, image, desc, after, accepted, profile, files, trials, current, checked)
-        return units, counts or _production(after, previous, current, accepted, partials)
+        counts = counts or _production(after, previous, current, accepted, partials)
+        if objects is not None:
+            objects.remember(after, files, desc, profile)
+        if snapshot is not None:
+            _remember(snapshot, _snapshot(image, after, files, desc), current, checked)
+        if getattr(config, 'attribution_run', None):
+            from . import auto_attribution_production
+            auto_attribution_production.preimage(config, image, baseline, previous)
+        return units, counts
 
 
 def _select(config, candidates, scope, baseline, desc, units, unit, limit, pending_proof):
@@ -415,8 +492,10 @@ def _select(config, candidates, scope, baseline, desc, units, unit, limit, pendi
             require(desc['units'][unit].get('source') == path and path in baseline, 'inconsistent mapped owner')
             return [], {unit: 'already mapped'}
         return [(candidates[unit], None)], {}
-    ready, waiting, _ = _pool(config, candidates, scope, hashes(baseline), desc, limit,
-                              auto_coverage.providers(config))
+    requested = auto_coverage.providers(config)
+    for key, paths in getattr(config, 'weak_providers', {}).items():
+        requested[key] = sorted(set(requested.get(key, ())).union(paths))
+    ready, waiting, _ = _pool(config, candidates, scope, hashes(baseline), desc, limit, requested)
     return ready[:units], waiting
 
 
@@ -456,6 +535,14 @@ def _inputs(candidate, live, limit, policy, storage, parked):
         checkpoint = {k: v for k, v in checkpoint.items() if k != 'snapshot'}
     rules = policy if candidate.plan.get('destructor_family') else auto_owner_issues.ordinary_rules(policy)
     stamp = digest([key, checkpoint, pins, rules, limit])
+    if auto_owner_issues.weak_binding(candidate, stamp):
+        from . import auto_weak_inline
+        pins['weak_inline'] = file_hash(auto_weak_inline.__file__)
+        stamp = digest([key, checkpoint, pins, rules, limit])
+    from . import auto_owner_slice
+    if auto_owner_slice.applicable(candidate, stamp):
+        pins['weak_members'] = file_hash(auto_owner_slice.__file__)
+        stamp = digest([key, checkpoint, pins, rules, limit])
     return checkpoint, pins, stamp
 
 
@@ -473,6 +560,9 @@ def _pool(config, candidates, scope, live, desc, limit, requested):
     ready = []
     observations = []
     policy, storage, prior = _rules()
+    # All candidates see the same receipt snapshot during selection.
+    # The next selection, including after each installation, reads it anew.
+    providers = cache(auto_partial.providers)
     applied = set()
     if any('partial' in r for r in desc['units'].values()):
         for _, proof in headers._receipts(config.root):
@@ -501,7 +591,7 @@ def _pool(config, candidates, scope, live, desc, limit, requested):
             rules, old = prior
             old_stamp = digest([key, checkpoint, dict(pins, storage=old), rules, limit])
             cached = headers._path(config.root, 'state/owners/blocked/'+old_stamp+'.json')
-        if cached.is_file() and _unchanged(cached, desc, config.root, live):
+        if cached.is_file() and _unchanged(cached, desc, config.root, live, providers):
             trial = auto_owner_issues.observation(config.root, cached, candidate)
             if trial:
                 observations.append((candidate, cached.stem, trial))
@@ -513,7 +603,7 @@ def _pool(config, candidates, scope, live, desc, limit, requested):
     # Finish files with every mapped body ready before exploring their
     # possible providers. Neither ranking nor coverage establishes a match.
     ready.sort(key=lambda entry: (bool(getattr(entry[0], 'rows', {})) and entry[0].exact < len(entry[0].rows),
-                                   entry[0].key not in requested, _priority(entry[0], live)))
+                                   -len(requested.get(entry[0].key, ())), _priority(entry[0], live)))
     groups, priorities = auto_owner_issues.groups(config, observations, ready)
     # Keep complete owners first. Among other eligible files, give the
     # first local trial to the largest set of recurring dependencies.

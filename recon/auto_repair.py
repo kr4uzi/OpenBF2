@@ -4,7 +4,7 @@ from hashlib import sha256
 import re
 
 from match import Unusable
-from . import auto, auto_plan, auto_types, build, comparison, disasm
+from . import assessment, auto, auto_plan, auto_types, build, comparison, disasm
 from .config import ReconError
 from .output import status as log
 from .util import atomic_bytes, atomic_json, digest
@@ -160,6 +160,37 @@ def recover(root, plan, state):
     atomic_json(root/'run.json', state)
 
 
+def linkage(queue, image):
+    """Re-derive a source-only trial under the same queue and comparison gates."""
+    from . import auto_linkage
+    if (image is None or auto.paused(queue.view) or not (candidate := auto_linkage.candidate(queue))
+            or sha256(image.data).hexdigest() != queue.plan['profile']['program_sha256']):
+        return
+    key, item, data = candidate
+    unit = auto.Candidate(queue.view, queue.plan, item, queue.rows[item['symbol']])
+    proposal = dict(kind='local-linkage', type='static', changes={})
+    trial = _check_edits(queue.view, queue.plan, image, queue.state, queue.rows, key, item, proposal,
+                         unit, {unit.source: data})
+    if trial['status'] != 'accepted':
+        queue.state.setdefault('type_trials', {})[key] = trial
+        atomic_json(queue.root/'run.json', queue.state)
+    queue.refresh()
+    return trial
+
+
+def check_reader(queue, image, task, item, pin, proposal, body):
+    """Recreate a source-only reader and apply the ordinary whole-queue checks."""
+    from . import auto_event_family as family, auto_issue_tasks
+    sid = item['symbol']
+    if (task['kind'] not in family.BODY_READERS or proposal['kind'] != task['kind'] or proposal['changes'] or not body
+            or task['key'] != auto_issue_tasks._key(task['kind'], queue.plan, item, queue.rows[sid])
+            or auto_issue_tasks._prepare(queue, item, image, task, pin) != (proposal, body)):
+        raise ReconError('changed scalar reader evidence')
+    unit = auto.Candidate(queue.view, queue.plan, item, queue.rows[sid])
+    return _check_edits(queue.view, queue.plan, image, queue.state, queue.rows, task['key'], item,
+                        proposal, unit, {unit.source: unit.body(body)})
+
+
 def check(config, plan, image, state, current, key, item, proposal, body, *, typed=None, shared=None):
     root = auto_plan.folder(config)
     tree = root/'current'
@@ -203,32 +234,50 @@ def check(config, plan, image, state, current, key, item, proposal, body, *, typ
         if body or not shared and proposal != auto_returns.propose(plan, image, files, current[sid], item):
             raise ReconError('changed virtual return evidence')
         edits[unit.source] = proposal['definition'].encode()
+    return _check_edits(config, plan, image, state, current, key, item, proposal, unit, edits,
+                        worker=report if typed else None, shared=shared)
+
+
+def _check_edits(config, plan, image, state, current, key, item, proposal, unit, edits, *, worker=None, shared=None,
+                 analysis=None):
+    root = auto_plan.folder(config)
+    tree = root/'current'
+    sid, changes = item['symbol'], proposal['changes']
     if unit.inputs != state['files']:
         raise ReconError('changed type proposal source')
     selected = affected(plan, current, item, changes)
     prior = {i['symbol']: current[i['symbol']] for i in selected}
     trial = dict(symbol=sid, kind=proposal['kind'], type=proposal['type'], headers=sorted(changes),
                  owners=sorted({i['unit'] for i in selected}), status='rejected')
+    if proposal['kind'] == 'saved-body':
+        trial.update({k: proposal[k] for k in ('candidate', 'context', 'changed')})
     if proposal.get('unresolved'):
         trial['unresolved'] = proposal['unresolved']
 
     counts = {}
 
-    def measure():
+    def measure(shared_layout=None):
+        extra = {} if shared_layout is None else dict(measurement=shared_layout)
         return auto_plan.measure(config, plan, image, tree, selected, assisted=True, replacements=edits,
-                                 unit_counts=counts)
+                                 unit_counts=counts, **extra)
 
     try:
-        after = measure()
+        after = measure(analysis)
     except (comparison.CompileError, Unusable) as error:
         trial['reason'] = str(error)[:1024]
         return trial
     if prior.keys() != after.keys():
         raise ReconError('incomplete type trial')
     trial.update(state=after[sid]['state'], percentage=after[sid]['percentage'], measured=digest(after))
-    if shared and auto_issue_tasks.observe(config, image, item, prior, after, state, trial, edits):
-        unit.check_inputs()
-        return trial
+    if proposal['kind'] == 'saved-body':
+        trial['observed'] = {name: state['files'][name] for name in state['files']
+                             if '/checkout/'+name in after[sid]['dependencies'] and name != unit.source}
+        trial['preserved'] = not any(assessment.regressions(before, after[s]) for s, before in prior.items())
+    if shared:
+        from . import auto_issue_tasks
+        if auto_issue_tasks.observe(config, image, item, prior, after, state, trial, edits):
+            unit.check_inputs()
+            return trial
     if proposal['kind'] == 'event-registry-width':
         trial['reason'] = 'registry width diagnostic only'
         return trial
@@ -249,6 +298,11 @@ def check(config, plan, image, state, current, key, item, proposal, body, *, typ
            and after[s]['state'] != 'exact' and after[s]['percentage'] < 100 for s, before in prior.items()):
         trial['reason'] = 'lost provisional byte agreement'
         return trial
+    if proposal['kind'] == 'local-linkage':
+        from . import auto_linkage
+        if not auto_linkage.removed(config.root, item['unit'], unit.source, edits[unit.source], prior, after):
+            trial['reason'] = 'could not verify removal of anonymous helpers'
+            return trial
     if measure() != after:
         raise ReconError('type comparison did not reproduce')
     unit.check_inputs()
@@ -264,8 +318,8 @@ def check(config, plan, image, state, current, key, item, proposal, body, *, typ
     if counts:
         state.setdefault('unit_counts', {}).update(counts)
     state['pending_type'] = dict(key=key, updates=updates, snapshot=stamp, trial=trial)
-    if typed:
-        state['pending_type']['worker'] = report
+    if worker:
+        state['pending_type']['worker'] = worker
     atomic_json(root/'run.json', state)
     recover(root, plan, state)
     return trial

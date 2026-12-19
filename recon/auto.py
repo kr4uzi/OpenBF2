@@ -62,6 +62,8 @@ class Candidate(comparison.Unit):
         hints = auto_type_plan.hints(self.config, self.plan, self.item, self.before, image=self.original)
         notes = auto_issue_notes.hints(self.config, self.item, self.before)
         support = auto_refill.hints(self.config, self.item)
+        if service := getattr(self.config, 'class_service', None):
+            support += service.hints(self.item)
         sizes = ''
         if 'profile' in self.plan and 'prototype' in self.item:
             sizes = auto_header_pool.hints(self.config, self.plan['profile'], self.item,
@@ -306,6 +308,13 @@ def dispatch(config, plan, state, item, before):
         unit = Candidate(config, plan, item, before)
         if unit.inputs != state['files']:
             raise ReconError('changed inputs between queue jobs')
+        from . import auto_retained
+        retry = state.get('retried', {}).get(item['symbol'], {})
+        if retry.get('reason') == auto_retained.REASON:
+            auto_retained.seed(unit, state, retry['report'])
+        elif retry:
+            from . import auto_recompile
+            auto_recompile.seed(unit, state)
         report = loop._solve(config, unit.task, unit, pilot=True, both=False, approval=None, queue=queue)
         if report['status'] == 'exact' and report.get('best'):
             integrate(unit, state, report)
@@ -337,7 +346,7 @@ def paused(config):
     folders = [auto_plan.folder(config), config.root/'state/auto']
     if getattr(config, 'pool_unit', None) is not None:
         folders.extend([config.root/'state/auto-next', config.root/'state/auto-pool'])
-        if getattr(config, 'iterator_retry', None) or getattr(config, 'header_retry', None):
+        if folders[0].name != config.pool_unit:
             folders.append(folders[0].with_name(config.pool_unit))
     return any((folder/'pause').exists() for folder in folders)
 

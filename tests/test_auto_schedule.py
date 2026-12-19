@@ -70,6 +70,20 @@ class Schedule(unittest.TestCase):
         self.assertFalse(queue.ready)
         self.assertIn('full source comparison', queue.deferred['3:11'])
 
+    def test_provisional_owners_are_local_only_even_with_refill_or_saved_batch(self):
+        queue = self.queue([('3:1', {}, [('3:11', 38)])], pool=True)
+        queue.plan['provisional_owner'] = '3:1'
+        queue.policy.refill = {'3:11'}
+        queue.refresh()
+        self.assertFalse(queue.eligible())
+        self.assertFalse(queue.retries)
+        self.assertIn('local comparison', queue.deferred['3:11'])
+        self.assertEqual(schedule.dispatch([queue], None, 1), (0, None))
+        self.job.assert_not_called()
+        queue.state['batch'] = dict(phase='batch-1', symbols=['3:11'])
+        with self.assertRaisesRegex(ReconError, 'unexpected worker history'):
+            queue.refresh()
+
     def test_distinct_queues_overlap_and_checkpoints_remain_independent(self):
         self.config.parallel_jobs = 3
         a = self.queue([('3:1', {}, [('3:11', 1), ('3:12', 2)])])
@@ -218,6 +232,36 @@ class Schedule(unittest.TestCase):
             result = auto_discover.run(self.config, 1, 2, continuation=True, production=True)
             self.assertEqual(self.calls, ['3:11', '3:13'])
             self.assertEqual((result['dispatched'], result['continuation']['dispatched']), (1, 1))
+
+    def test_recompile_backlog_precedes_fresh_reservations(self):
+        a = self.queue([('3:1', {}, [('3:11', 80)])])
+        catalog = dict(revision='pinned', parent='test', order=[], units={}, summary={})
+        atomic_json(auto_discover.pool(self.config)/'catalog.json', catalog)
+        with patch.object(auto_discover, 'discover', return_value=(catalog, {}, None)), \
+                patch.object(auto_promote, '_registered', return_value=a.plan['units']), \
+                patch('recon.auto_recompile.Replays') as replay:
+            replay.return_value.pending = True
+            replay.return_value.trials = [dict(kind='saved-body', status='rejected')]
+            result = auto_discover.run(self.config, 1, 2, continuation=True, production=True)
+            replay.return_value.run.assert_called_once()
+            self.assertTrue(result['local_only'])
+            self.assertEqual(result['repairs'], replay.return_value.trials)
+            self.job.assert_not_called()
+            self.assertNotIn('batch', auto.read(a.root/'run.json'))
+
+    def test_edited_inputs_are_rechecked_before_another_batch_in_the_same_pass(self):
+        q = self.queue([('3:1', {}, [('3:11', 1), ('3:12', 2)])])
+        self.policy.scope = q.plan['units']
+        self.policy.mapped = {}
+        self.policy.owner = lambda *_: ({}, None)
+        def recheck(queues, image):
+            self.assertEqual(queues, [q])
+            self.assertEqual(self.calls, ['3:11'])
+            self.assertIn(q.state['batch']['phase'], q.state['checked'])
+            self.policy.recompilations.pending = True
+        self.policy.recompilations = SimpleNamespace(run=recheck, trials=[], pending=False)
+        self.assertEqual(schedule.dispatch([q], None, 2), (1, None))
+        self.assertEqual(self.calls, ['3:11'])
 
     def test_graph_prefers_low_fanout_and_reuse_when_independence_is_unknown(self):
         leaf = dict(truncated=False, callees=0, unresolved=0, indirect=0, callers=1, ghidra=False)
@@ -511,6 +555,70 @@ class Schedule(unittest.TestCase):
                 self.policy.covered['3:98'] = '3:2'
             q.refresh()
             self.assertEqual(auto_refill.replenish(self.policy, [q]), {sid: '3:1'})
+
+    def test_close_baselines_lead_in_both_modes_without_bypassing_coverage_or_fallback(self):
+        self.production('3:1', '3:2')
+        q = self.queue([('3:1', {}, [('3:11', 1)]), ('3:2', {}, [('3:22', 900), ('3:23', 1)])])
+        self.policy.graph = {'3:11': dict(truncated=False, unresolved=0, indirect=0, callees=0,
+                                          callers=0, ghidra=True)}
+        self.policy.graph['3:22'] = dict(self.policy.graph['3:11'])
+        self.policy.direct = {'3:11': set(), '3:22': set()}
+        q.rows['3:11']['percentage'] = 79.99
+        q.rows['3:22']['percentage'] = 80
+        self.policy.covered['3:23'] = '3:2'
+        q.rows['3:23']['percentage'] = 99
+        for seed in (None, 0):
+            self.policy.random_seed = seed
+            self.policy.near_match_attempts = 0
+            q.refresh()
+            self.assertEqual(q.ready[0]['symbol'], '3:11')
+            self.policy.near_match_attempts = 6
+            q.refresh()
+            close, ordinary = q.ready
+            self.assertEqual((close['symbol'], close['near_match_attempts']), ('3:22', 6))
+            self.assertNotIn('near_match_attempts', ordinary)
+            self.assertIn('3:23', q.deferred)
+            fallback = dict(close, parked_siblings=['3:20'], baseline_percentage=80)
+            self.assertLess(schedule.rank(ordinary), schedule.rank(fallback))
+
+    def test_sampled_dependency_group_precedes_a_close_sibling(self):
+        self.production('3:1')
+        self.policy.near_match_attempts = 6
+        self.policy.graph = {sid: dict(truncated=False, unresolved=0, indirect=0, callees=n,
+                                       callers=0, ghidra=True) for sid, n in [('3:11', 0), ('3:12', 1)]}
+        self.policy.direct = {'3:11': set(), '3:12': {'3:99'}}
+        q = self.queue([('3:1', {}, [('3:11', 42), ('3:12', 1318)])])
+        q.rows['3:12']['percentage'] = 94
+        for seed, first in ((None, '3:12'), (0, '3:11'), (8, '3:11')):
+            self.policy.random_seed = seed
+            q.refresh()
+            self.assertEqual(q.ready[0]['symbol'], first)
+            close = next(row for row in q.ready if row['symbol'] == '3:12')
+            self.assertEqual(close['near_match_attempts'], 6)
+
+    def test_sampled_refill_prefers_the_independent_sibling_before_a_close_match(self):
+        q = self.stalled()
+        self.policy.near_match_attempts = 6
+        q.rows['3:13']['percentage'] = 93
+        self.policy.graph['3:13']['callees'] = 1
+        self.policy.direct['3:13'] = {'3:99'}
+        for seed, first in ((None, '3:13'), (0, '3:14')):
+            self.policy.random_seed = seed
+            self.policy.refill = set()
+            q.refresh()
+            self.assertEqual(auto_refill.replenish(self.policy, [q]), {first: '3:1'})
+
+    def test_close_refill_still_needs_an_independent_offer(self):
+        q = self.stalled()
+        self.policy.near_match_attempts = 6
+        q.rows['3:13']['percentage'] = 82
+        for seed in (None, 8):
+            self.policy.random_seed = seed
+            for direct, expected in ((set(), '3:13'), ({'3:11'}, '3:14')):
+                self.policy.direct['3:13'] = direct
+                self.policy.refill = set()
+                q.refresh()
+                self.assertEqual(auto_refill.replenish(self.policy, [q]), {expected: '3:1'})
 
     def test_sampling_ranks_verified_leaves_first_and_counts_only_open_edges(self):
         self.production('3:1', '3:2', '3:3')

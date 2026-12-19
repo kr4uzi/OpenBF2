@@ -25,6 +25,7 @@ the current limits of the compiler evidence.
 | `python3 -m recon auto recheck` | Prepare or recheck all continuation owners without model calls. |
 | `python3 -m recon auto status` | Read coverage, pending differences, tier use and costs. The isolated totals include the continuation and all measured additional files. |
 | `python3 -m recon auto efficiency` | Read the current supervisor's API spend, repeated attempts, truncations, exact functions and accepted units. |
+| `python3 -m recon auto attribution` | Compare prompts, models, effort, supplied evidence, complexity and verified output. Add `--symbol 33:52316` to trace a single symbol. |
 | `python3 -m recon auto evidence` | Build the private editor index, compare supported methods across images and read cached procedure observations. No worker calls. |
 | `python3 -m recon auto evidence --symbol 33:56334` | Also show the observations for this Linux symbol. Repeat the selector for other functions. |
 | `python3 -m recon auto schedule` | Preview pending worker priorities, saved batches, deferrals and new file admissions for production. No builds or worker requests. |
@@ -37,6 +38,8 @@ the current limits of the compiler evidence.
 | `python3 -m recon auto profiles --limit 4` | Complete up to three discovery builds and one independent validation. |
 | `python3 -m recon auto globals` | Replay the evidence for [unresolved globals](data-owners.md#global-prerequisites) and list possible defining units. |
 | `python3 -m recon auto templates --limit 1` | Rebuild a [shared weak function](linkonce.md#compiler-controls) and test one new setting across the observed copies. |
+| `python3 -m recon auto console` | Count bounded bindings by file and show the current automatic batch totals separately from verified progress. |
+| `python3 -m recon auto console --unit 33:6213 --limit 32` | Compile one private C++98 expansion of up to 32 bindings and measure the emitted methods. |
 | `python3 -m recon auto advance --units 1 --limit 2` | Run a bounded pass with one additional owner and a shared budget of two function dispatches. |
 | `python3 -m recon auto supervise --passes 2 --units 1 --limit 3 --apply` | Run up to two passes with a total budget of three function jobs. Install only independently verified changes. |
 | `python3 -m recon auto windows --compile` | Compile the current shared production sources for the Windows dedicated server and record a provisional comparison. Omit `--compile` for an offline replay. |
@@ -55,13 +58,37 @@ group totals. A budget pause includes completed attempts in the group
 totals. Unknown delivery or cost can block further requests under the
 configured spending policy.
 
+### Replaying queues after a matcher change
+
+Ordinary commands reject a queue from another matcher. With the supervisor
+idle and the new studies prepared, a maintainer can use
+`recon.auto_migrate` under `journal.run_lock(config.root)`. Call
+`stage(config, work)`, `finalize(config, work)` and `install(config, work)`
+in that order, using a fresh absolute directory under `cache/` for
+`work`. Start from a guarded Python entry point for parallel comparisons.
+The first two calls leave live queues untouched. A stopped replay can
+reuse checked intermediate results while the inputs are unchanged.
+
+Staging freezes the pilot again and checks the original, compiler,
+options, sources and population. It compares each measured baseline
+and working snapshot with its recorded runtime inputs. Two identical
+inputs share one measurement. New object hashes and diagnostics stay
+with the new observations. Scores, dependencies, comparison facts and
+verdicts must agree. Prior compiler failures remain blocked.
+
+Finalization replays the method selections, links each retry to its
+original owner and checks the worker accounting against the supervisor.
+Installation checks the live and staged hashes again and moves the
+previous queues into `work/archive`. The original claims, worker jobs,
+publication receipts and spending records retain their identities.
+
 ### Supervising repeated passes
 
 `auto supervise` runs in the foreground under the coordinator lock. Without
 `--passes` it continues until it reaches the job limit, runs out of work,
 encounters a stop condition or sees an unchanged pass. The default is one
 file per pass for each of discovery and promotion. A positive `--limit`
-enables workers, with at most three function jobs per pass and one total
+enables workers, with three function jobs per pass by default and one total
 limit for the run. Each job can include multiple attempts and model tiers.
 Omitting `--limit` allows local measurements only. Omitting `--apply`
 previews production comparisons. With Git publication configured, supervised
@@ -145,6 +172,66 @@ File trials, repairs and local-only passes update at pass completion.
 `first_pass` marks where local accounting began when resuming an older run.
 The report also includes the pilot reservation count and stop reason.
 
+**Measuring reconstruction.** The `attribution.window` section of
+`auto efficiency` starts with the first instrumented applying supervisor
+checkpoint and survives a restart. Its `new_bytes_per_usd` divides newly
+verified production code bytes by function and class review request
+costs in that window. Failures and escalations contribute to spending.
+Earlier work can reach production during the window. Wall hours include
+compilation, verification, waiting and pauses between resumptions. The
+clock stops at a recorded stop. Unknown charges leave cost rates null.
+
+Each delivered comparison records exact symbols, address intervals,
+normalized source body hashes where slots exist and changes from the
+preceding build. When publication is configured, credit waits for
+delivery. An unchanged verified baseline earns zero. A missing baseline
+or gap in measured comparisons leaves the gain unknown. Overlapping
+aliases cannot multiply byte credit.
+
+`auto attribution` also groups currently mapped functions by their source.
+It recognizes reference baselines, mechanical rewrites, checked decompiler
+expressions, worker candidates and dependency repairs. Missing or
+conflicting origins remain unclassified. Compiler-generated functions
+and symbols without individual C++ slots can appear in the joint totals
+without a unique author. A prompt receives production credit only for a
+matching owner, symbol and body with a unique supporting claim.
+
+A model receives credit for its own winning request. A prompt group
+includes the entire claim, including escalation. Only claims started
+within the window receive prompt-specific new production credit.
+Older prompts remain unversioned. Historical packet contents and effort
+are reported only when their original hashes can still be checked.
+The private ledger under `state/auto-attribution/` contains checksummed
+claim records, production comparisons and source attribution. It stores
+hashes and observed facts, omitting prompt text, replies and credentials.
+It cannot grant matches, authorize spending or affect job selection.
+
+**Comparing prompts.** Set `prompt_experiment_percent = 10` in the local
+`[run]` section to assign 10% of fresh automatic Linux HTTP function jobs
+to each of two groups. The control uses the standard instructions. The
+treatment asks for one change explaining the first differing instruction
+while preserving the matching prefix. The remaining 80% follow the ordinary
+route. The default is zero and the maximum is 50. Allocation uses a stable
+hash of the experiment, original program and symbol. A saved session keeps
+its group through escalation and recovery. No extra job or attempt is
+created. The publication pilot, manual work, scoped recovery and earned
+retries are excluded from new experimental assignments. Design instructions
+stay unchanged.
+
+Each experimental request records hashes of the common template,
+instructions, variant and composed prompt, plus the model, effort,
+evidence sections and available graph counts. The detailed report shows
+the raw groups. `comparisons` additionally pairs completed control and
+treatment groups using the same initial model, effort, tier, template,
+allocation, evidence and bands for size, open dependencies, indirect
+calls and initial match. Sizes split at 64 and 256 bytes. Open dependency
+counts split at zero and seven. The initial match splits at 80%.
+Unknown graph counts stay separate. Each comparable group is weighted
+by the smaller arm. `exact_rate_difference` is treatment minus control,
+expressed as a fraction. Without comparable observations the list is
+empty. Supplied evidence alone cannot tell which hint caused a match.
+Small samples are descriptive and never change prompt selection.
+
 To overlap independent work, set the following keys in the existing
 `[run]` table of the ignored local configuration.
 
@@ -155,7 +242,7 @@ parallel_jobs = 3
 compile_workers = 4
 ```
 
-`parallel_jobs` defaults to one and accepts one through three. The
+`parallel_jobs` defaults to one and accepts one through twelve. The
 supervisor can dispatch one function from each of several isolated queues
 together when every tier uses [guarded HTTP keys](workers.md#direct-text-requests).
 Each key needs either provider-managed spending or a positive daily limit
@@ -166,14 +253,67 @@ replays alone before fresh work. The supervisor waits for each group to
 finish before reranking, verifying production or publishing. A pause file
 prevents new work and allows the current jobs to checkpoint.
 
+`jobs_per_pass` accepts one through 24. The supervisor saves each pass's
+allowance before reserving jobs. Resuming keeps the current allowance and
+all previous debits. The publication pilot still admits one function at
+a time. With `workers_first = true`, a validated applying supervisor can
+dispatch private batches before the expensive production comparisons.
+Interrupted production transactions always recover first. A shared header
+comparison which selects owners consumes the same pass's promotion budget.
+
+For fresh work after the publication pilot, `near_match_attempts` can be
+set from one through eight. Eligible functions with at least 80% agreement
+move ahead within their ordinary or fallback queue and use the large tier
+with that attempt ceiling. Random selection applies this preference only
+within each dependency group. The selected route and bound persist with the
+session. A zero or absent setting leaves ordinary routing unchanged.
+
+If a model leaves its tier while an automatic job is paused for budget,
+the coordinator can finish the job using its saved comparisons. This
+requires completed, priced replies, unchanged task inputs and no pending
+answer or other saved job. The original measurements and charges stay
+with the old route. Fresh work follows the current tier settings.
+
 `compile_workers` defaults to zero. Values from one through four enable
 [SSH reuse](remote.md) on the configured build host. Independent jobs
 share that bound. The supervisor can also split a private multi-unit
 build across the connections. It uses the same calibrated builder for
 each group and checks the program, description and full unit list before
-joining the manifests. Source and dependency scans still run on cache hits.
+joining the manifests. The compiler cache still scans dependencies on
+hits. Joint production checks can separately reuse verified objects
+within one applying supervisor.
 These two concurrency settings can change between invocations of the
 same interrupted run without resetting its reservations.
+
+### Class evidence and private proposals
+
+The optional Linux class review requires a validated applying supervisor
+with a positive function allowance, a passed publication pilot and a
+design tier using a capped HTTP key. Set `class_jobs` from one through
+three, below `parallel_jobs`. Set `class_budget` to a positive whole amount
+in the same units as the key limit. Both default to zero. Design requests
+use a separate allowance within the shared cap and the same accounting
+period, including any local `spending.cumulative_since` date.
+They consume no function reservations. They share network slots with
+the body workers and may continue during compiler and publication checks.
+New sends stop at the configured cutoff, on a pause or on an unknown charge.
+
+Under `state/auto-classes/`, `inventory.json` records original symbols,
+direct bases, virtual targets, observed getter accesses and differences
+from pinned declarations. `drafts.json` collects convertible C++98 header
+drafts. Multiple classes can share a header. Each family request includes
+bounded original instruction excerpts and related declarations. The
+private job folder keeps the packet, charge receipt, answer and any
+validated proposal. Identical packets reuse paid answers. `status.json`
+reports progress and stop reasons. The scheduler stops the review after
+three consecutive invalid responses.
+
+The proposed declarations, return types and layouts are hypotheses.
+New worker packets may quote bounded observations for their own class.
+No proposal modifies a frozen queue, installs a header or earns credit.
+The normal compiler, ownership, comparison and publication checks apply.
+
+### Continuing the supervisor
 
 Newly measured or rejected files, queue checkpoints, production changes
 and cached failed owner comparisons allow another pass. Repeated reports
@@ -453,6 +593,64 @@ SimpleSoundTemplate. Seven of their ten bodies match on the first build.
 A worker also matches `ClientInfo::getNetBuffer`. The four matches in
 SimpleSoundTemplate cover 34 bytes in total. These are isolated measurements.
 
+### Files with ambiguous boundaries
+
+When no ordinary body qualifies, a unique indexed address, signature and
+reference path may nominate an additional local compiler trial. The file
+must occur exactly once among the original gap candidates. The trial keeps
+only complete definitions adjoining an anchor and restores the directly
+included declarations they use. The original owner remains unknown in the
+inventory. The proposed file appears separately as the candidate.
+
+The compiled definitions must form a valid contiguous claim on the correct
+side of the gap. The unit matcher must pair each definition to its original
+symbol. A missing pair blocks the trial. These files receive no paid jobs.
+Admission still requires the regular owner comparison and joint replay.
+
+### Console bindings
+
+The reference generates a separate class for each binding. Its current line
+numbers can differ from the original class numbers. The local inventory uses
+the original scoped instances, weak methods, initializer stores and read-only
+strings to recover the binding identity. A bounded emission site and a
+reproducible anonymous namespace are required for an expansion. Unknown
+argument types, unsupported declarations and ranged properties are omitted.
+
+The generator recovers the local list, defaults and constructor stores from
+the original initialization code. It emits ordinary C++98 for supported
+activity checks, getters, setters and conversion methods. Receiver addresses,
+call targets and ID values must agree with the pinned declarations. A scalar
+field projection requires the same field offset on both read and write and
+a corresponding named field in the reference. Unresolved layout spans stay
+marked in private experiments. The compiler checks the generated functions
+with the same profile as the measured queue.
+
+After the publication pilot a supervised run with a validated compiler and
+a positive job limit can take one batch per pass. It checks whole small
+families first, then up to 32 eligible properties ordered by the size of
+their original methods. These checks do not request model jobs. A saved
+receipt prevents a second selection on recovery of the same pass. A
+compiler rejection is recorded against its inputs. An unavailable build
+host leaves the selection pending. A change to the reference, compiler
+profile, linked image or generator starts a separate set of measurements.
+
+Manual `--limit` accepts 1 through 64 properties. `--offset` skips eligible
+properties in original class-number order. Each manual invocation rebuilds
+its selection. Large objects can exceed the unit checker's work bound.
+The source and measurements under `state/auto-console/` are private.
+The automatic totals cover distinct measured hooks in the scheduled
+partition. Ordinary module functions, startup checks and unresolved
+providers are reported separately. These receipts cannot grant credit,
+publish source or authorize a worker.
+
+Discovery independently regenerates a candidate for the ordinary owner
+queue when all identified bindings in a small file have constructors,
+activity and dispatch code with no unresolved layouts. The module list
+and registration targets must agree with original calls. The ordinary
+lifecycle methods must map to independently indexed signatures. These
+files receive compiler trials only. The regular owner comparison, weak
+provider checks, joint replay and publication rules apply unchanged.
+
 ### Checking the header pool
 
 `python3 -m recon.auto_header_pool` counts non-external project headers
@@ -570,12 +768,24 @@ resumes first.
 
 Within ordinary work, the scheduler first draws among files with a
 complete graph and no outstanding calls. Files with open dependencies
-come next, then files with incomplete graph evidence. Each file gets one
-draw in each group it qualifies for, regardless of how many bodies it
-contains. A second draw orders functions within the file. Shorter
-functions and fewer outstanding callees and call sites improve the odds.
+come next, then files with incomplete graph evidence. Within each group,
+near matches take priority, followed by demand for shared definitions.
+Fallback siblings follow the same order. Each file gets one draw in each
+group it qualifies for, regardless of how many bodies it contains.
+A second draw orders functions within the file. Shorter functions and
+fewer outstanding callees and call sites improve the odds.
 The file draw also favors fewer header changes. Incoming calls carry no
 penalty. A new finished job changes the file's next draw.
+
+For unrestricted sampling after the pilot, a method with at least eight
+known open dependencies gets at most one place per parallel batch for
+its signature. The scheduler groups ordinary methods by namespace, name,
+parameter types and const qualification across declaring classes. After
+two distinct files park measured differences in that group, fresh siblings
+follow other offers. If only stalled groups remain, the scheduler tries
+one such body per pass. It rebuilds the counts from active queues and
+current graph evidence. Saved work and retries earned by new evidence
+remain eligible independently.
 
 With no ordinary offers or new admissions, the same sampling can select
 one untried sibling per stalled file without the default size, call-count
@@ -604,6 +814,13 @@ report must agree after excluding source spelling. An equal percentage
 alone is insufficient. Pending replies are recovered first. Declaration
 requests use the separate repair route.
 
+For fresh sampled HTTP jobs with at least eight known open dependencies,
+two consecutive checked `different` results with identical object bytes
+and equivalent full reports can end the job before escalation. The job
+retains its strongest attempt and records the dependency count. The count
+is fixed when the job starts. Compiler failures, missing declarations and
+incomplete comparisons cannot trigger this shorter rule.
+
 New automatic HTTP jobs cap each reply at the smaller of the configured
 limit and 49,152 tokens. A truncated reply ends the job. A repeated body
 with the same measured result in the same context ends the tier. A
@@ -612,7 +829,7 @@ again across tiers ends the job. Saved sessions retain their request policy.
 
 After a worker exhausts its attempts, the engine stores the hashes of that
 function's compiler-observed headers and procedure observation, plus the
-strength of its cross-build identity. One further bounded job is possible
+strength of its cross-build identity. One further bounded paid job is possible
 on a header change, new supported observation or stronger identity.
 For a complete procedure sample, the worker can also receive up to four
 signatures of direct callees with exact comparisons. The coordinator checks
@@ -623,6 +840,46 @@ new job consumes another reservation and retains the prior attempts and
 costs. Earlier jobs without these inputs stay parked. A different sibling
 body alone cannot trigger a retry. A full byte agreement awaiting proof of
 uninitialized storage goes to the owner trial instead of another tier.
+
+### Recompiling saved bodies
+
+The Linux scheduler checks saved implementations after local repairs and
+again between batches. It checks both the parked job and its earlier
+attempt, even after the paid retry has been spent. It can also use a body
+explicitly pinned by the continuation. It verifies the original, compiler
+settings, source, slot, body and comparison records before a new build.
+Candidates include measured improvements and relevant compilation failures
+such as a missing declaration.
+
+A change to the owning translation unit, a compiler-observed header or a
+previously missing include can enable a new local trial. The trial records
+the candidate hash and the input hashes that distinguish the build. A
+change in an unrelated file or a new analysis hint alone does not repeat
+the build. An interruption or unavailable compiler leaves the trial open.
+
+Each pass allows up to three local comparisons per unit of the discovery
+limit. With `--units 4`, the scheduler can try twelve bodies. It finishes
+the backlog over subsequent passes before reserving fresh worker jobs.
+The supervisor reports attempts, acceptances and remaining work under
+`last.recompiles`. These local trials use no model allowance. Each distinct
+set of relevant compiler inputs can qualify again.
+
+The compiler checks all mapped methods in the affected file. An exact
+body must preserve every earlier fact and pass a second comparison before
+the isolated source changes. The previous worker reports and costs stay
+intact. Production publication still requires its own checks. An improved
+but unresolved comparison can supply the starting body for an independently
+eligible paid retry.
+
+When ordinary work and sibling candidates run out, the Linux scheduler
+can spend that same single retry on a retained worker body. Its earlier
+comparison must have reached at least 50 percent and improved on the
+current body by at least five percentage points. The scheduler checks
+the source, pinned compiler inputs, baseline and original comparison,
+excludes pending declarations and limits this fallback to functions of
+at most 512 bytes. It offers one body per file at the lowest available
+number of unresolved calls. The engine compares the retained body again
+before requesting another expression. Earlier attempts keep their costs.
 
 With a validated study, `auto advance` checks registered paths, compiler
 overrides and [shared header compatibility](header-reconciliation.md)
@@ -642,6 +899,13 @@ change is that source file. A skipped job stays pending in isolated totals and u
 no worker budget. The next pass checks the evidence and prerequisites again.
 No scheduling decision supplies a match fact.
 
+When a unique installation receipt uses an earlier judge, an applying
+Linux supervisor first replays the installed files with the current
+validated compiler settings. It checks all previous obligations and
+requires the same verified symbol bindings. The resulting scheduling
+hints live in that supervisor process and expire when the installation,
+receipt or judge changes. Historical publication receipts stay unchanged.
+
 ### Shared blockers
 
 The coordinator connects the continuation and measured file queues.
@@ -660,6 +924,26 @@ their members, the next check and the applicable queue snapshots.
 `auto schedule` computes the same priorities without writing either ledger.
 The coordinator reconstructs assignments from queue records on restart.
 Editing the blocker ledger cannot approve a retry or a source change.
+
+When a production comparison reports missing weak definitions, the
+scheduler looks for other measured objects with matching checks and
+bindings. It ranks potential providers by how many distinct source files
+are waiting. Randomized selection compares demand within the same
+dependency group. The ledger lists those paths under `needed_by`.
+A queued copy is a lead. Only checked
+production evidence can satisfy a missing definition, and the consumer
+must pass a fresh joint comparison. A binding mismatch can also trigger a
+local trial of a simple virtual definition inside its declaring class.
+
+Isolated methods can lose declarations when the original file is reduced.
+For diagnosed compiler failures, discovery tries literal includes from the
+pinned source preamble and checks the resulting header closure. It stores
+the derived plan and compiler results in a separate `-includes` queue.
+If ordinary work and sibling offers run out, the Linux supervisor can
+also retry an untouched file whose entire baseline failed to bind. It
+selects whole methods at the measured file boundary and builds them in
+a `-boundary` queue. Both paths preserve the original enrollment and
+honor its pause file. Neither path changes the production proof rules.
 
 Requests share an identity only under the same program and compiler profile,
 blocker kind, supported signature and compiler-recorded header version.
@@ -794,7 +1078,7 @@ bodies in the chosen queue.
 
 After the initial installation, `auto advance` also tries up to `--units`
 new production mappings per check, with up to four distinct repair proposals
-per file. An applying pass checks production before requesting fresh workers.
+per file. By default an applying pass checks production before requesting fresh workers.
 If it attempts a file or publishes a body, the next pass reassesses the
 queue. Otherwise it can dispatch workers and check their results in the
 same pass. A regression-free improvement that preserves newly matched
@@ -903,11 +1187,30 @@ conflict triggers one fresh comparison of the first file alone, unless
 that file produced different objects from identical inputs. A blocked
 trial then records a bounded section comparison, including changes to
 `.text` and a count of renamed anonymous symbols. Recovery
-always requires the original group and order. With parallel compilation
-enabled, the two full production comparisons run concurrently. With at
-least three workers, earlier files also receive their independent checks
-in parallel on the proposed objects. The installed tree must pass a fresh
-production build before publication.
+always requires the original group and order. Both trees are staged.
+With parallel compilation enabled, the supervisor overlaps the joint
+comparisons and uses spare processes to check individual files, including
+new bindings. The installed tree must pass a fresh production build
+before publication.
+
+An applying supervisor builds the first production baseline from scratch
+and keeps one set of verified object bytes and dependencies in memory.
+An unexpected change to the installed inputs or build description starts
+a fresh baseline. A proposal always compiles new and upgraded files.
+For other files it checks the mapping, compiler profile, source and
+dependency hashes and rejects reuse for possible include shadowing or
+time-dependent sources. It checks the original, judge and runtime provider
+and verifies the hashes of the staged objects. Restarting clears this
+memory. In supervisor status, `activity.production_objects` shows totals
+and the latest baseline and proposal counts, including the runtime.
+
+The supervisor can reuse the previous exact rows and complete units for
+regression checks only when the program, judge, mapping, source hashes,
+ordered object bytes, compiler identities, options and dependencies match
+the staged baseline. Independent body checks also require an unchanged unit
+mapping, object and runtime. New and upgraded files receive fresh checks.
+Every proposal still runs the full joint comparison over all objects,
+including boundary and discard proofs, and checks prior receipts.
 
 A differing weak copy can invalidate an earlier proof of a discarded
 definition, even in another file. A trial records the symbols still
@@ -915,6 +1218,13 @@ waiting for a verified provider in `missing_weak`. A provider makes
 the candidate eligible for fresh comparison. A reproducible conflict
 in the joint comparison leaves the candidate out of production while
 the coordinator tries other files. A changed mapping reopens the trial.
+
+For a new file, a group of original weak members emitted as strong definitions
+can receive one alternative within the existing comparison limit. It preserves
+mapped bodies and bindings. Verified member content moves into the class
+definition in a newly proposed header. Other unbound methods may remain
+declarations in a partial file. Previously accepted headers stay untouched.
+Every prior fact and every exact body must survive the independent replay.
 
 Reordering methods can move a mergeable string within the input object.
 If this is the only apparent loss in a complete unit, the coordinator

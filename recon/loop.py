@@ -1,11 +1,12 @@
 """One original symbol, a bounded sequence of existing adapters, one integration owner."""
+from copy import copy
 from hashlib import sha256
 import json
 import re
 import time
 import uuid
 
-from . import assessment, build, chat, journal, packets, type_retry, usage, worker_context, workers
+from . import assessment, auto_experiment, build, chat, journal, packets, type_retry, usage, worker_context, workers
 from .comparison import CompileError, Unit
 from .config import ReconError
 from .util import atomic_bytes, atomic_json, digest, file_hash
@@ -28,6 +29,7 @@ def _attempts(metadata):
 class Comparison:
     """Keep large judge reports and source snapshots outside the writable job."""
     stall_reason = 'unchanged object and comparison across worker tiers'
+    open_dependencies = None
 
     def __init__(self, unit, baseline, function):
         self.unit, self.baseline, self.function = unit, baseline, function
@@ -61,13 +63,15 @@ class Comparison:
             return False
 
     def stagnation(self, metadata):
-        """Scheduling signal only. A stronger tier gets at least two attempts."""
-        if not self.prior_attempts or metadata['task']['context'] != self.context:
+        """Scheduling signal only. Stop a costly repeat before another paid request."""
+        if self.prior_attempts is None or metadata['task']['context'] != self.context:
             return None
         current = _attempts(metadata)
-        tail = (self.prior_attempts + current)[-_REPEATS:]
+        heavy = self.open_dependencies is not None and chat.automatic(metadata)
+        count = 2 if heavy else _REPEATS
+        tail = (self.prior_attempts + current)[-count:]
         tiers = list(dict.fromkeys(t for t, _ in tail))
-        if len(tail) < _REPEATS or len(tiers) < 2 or len(current) < 2:
+        if len(tail) < count or not heavy and (len(tiers) < 2 or len(current) < 2):
             return None
         # The full checked report includes the object digest, diagnostics,
         # dependencies and all verified facts. Only the source spelling may
@@ -76,6 +80,7 @@ class Comparison:
         for _, evidence in tail:
             if (not isinstance(evidence, dict) or evidence.get('context') != self.context
                     or evidence.get('state') not in ('different', 'unverified')
+                    or heavy and evidence['state'] != 'different'
                     or not isinstance(evidence.get('candidate'), str)
                     or not re.fullmatch('[0-9a-f]{64}', evidence['candidate'])):
                 return None
@@ -93,8 +98,11 @@ class Comparison:
             if first is not None and first != row:
                 return None
             first = row
-        return dict(attempts=len(tail), tiers=tiers, object_sha256=first['object_sha256'],
-                    candidates=len({e['candidate'] for _, e in tail}))
+        signal = dict(attempts=len(tail), tiers=tiers, object_sha256=first['object_sha256'],
+                      candidates=len({e['candidate'] for _, e in tail}))
+        if heavy:
+            signal['open_dependencies'] = self.open_dependencies
+        return signal
 
     def __call__(self, function, path):
         if function != self.function:
@@ -385,6 +393,24 @@ def session_key(program_sha256, symbol, pilot, *, queue=None):
     return digest([queue, key]) if queue else key
 
 
+def near_match(row):
+    """Use only a current body comparison, never a parked result or an unresolved proof."""
+    score = row.get('percentage')
+    return row.get('state') == 'different' and type(score) in (int, float) and 80 <= score <= 100
+
+
+def _near_config(config, session):
+    """A per-session attempt limit must never leak to another parallel job."""
+    attempts = session['near_match_attempts']
+    tiers = config.data['tiers']
+    if (type(attempts) is not int or not 1 <= attempts <= 8 or 'large' not in tiers
+            or len(session['route']) != 1 or session['route'][0][0] != 'large'):
+        raise ReconError('invalid saved near-match route or attempt limit')
+    view = copy(config)
+    view.data = dict(config.data, tiers=dict(tiers, large=dict(tiers['large'], attempts=attempts)))
+    return view
+
+
 def _solve(config, task, unit, pilot, both, approval, *, queue=None):
     if queue and not pilot:
         raise ReconError('an isolated queue can only run pilot comparisons')
@@ -445,14 +471,30 @@ def _solve(config, task, unit, pilot, both, approval, *, queue=None):
     saved_packet = (session or {}).get('packet', {})
     if not seeded and saved_packet.get('context') != compare.context:
         packet = worker_context.enrich(compare, packet, reference, function=listing)
+    automatic_worker = queue and not both and not approval and getattr(unit, 'automatic_worker', False)
     if not session:
-        route = [] if seeded else routes(config, unit.target.size, both)
+        attempts = config.data['run'].get('near_match_attempts', 0)
+        near = (not seeded and automatic_worker and getattr(config, 'publication_pilot', None) is False
+                and attempts and 'large' in config.data['tiers'] and near_match(baseline))
+        if near:
+            route = [['large', config.data['tiers']['large']['models'][0]]]
+        else:
+            route = [] if seeded else routes(config, unit.target.size, both)
         preflight(config, route)
         session = dict(route=route, both=both, unit=unit.unit, jobs={})
         # Freeze the request policy before dispatch. A saved session keeps
         # its original prompts and output budget even on later tiers.
-        if queue and not both and not approval and getattr(unit, 'automatic_worker', False):
+        if automatic_worker:
             session['automatic_chat'] = 1
+            if unit.program == auto_experiment.PROGRAM and any(
+                    tier != 'design' and config.data['models'][model]['kind'] == 'chat'
+                    and config.data['models'][model].get('transport', 'http') == 'http' for tier, model in route):
+                session['prompt_experiment'] = auto_experiment.freeze(config, unit, task['symbol'])
+            pending = getattr(config, 'automatic_dependencies', {}).get(task['symbol'])
+            if pending is not None and getattr(config, 'publication_pilot', None) is False:
+                session['open_dependencies'] = pending
+        if near:
+            session['near_match_attempts'] = attempts
         if reference:
             session['reference'] = reference
         if approval:
@@ -467,6 +509,22 @@ def _solve(config, task, unit, pilot, both, approval, *, queue=None):
             atomic_json(path, session)
     elif session['both'] != both or unit.unit != session['unit']:
         raise ReconError('existing bounded task has a different mode or unit')
+    if 'prompt_experiment' in session:
+        if not automatic_worker or session.get('automatic_chat') != 1:
+            raise ReconError('prompt experiment outside automatic work')
+        auto_experiment.validate(session['prompt_experiment'], unit, task['symbol'])
+    if 'open_dependencies' in session:
+        from .auto_schedule import HEAVY_DEPENDENCIES
+        pending = session['open_dependencies']
+        if (not automatic_worker or session.get('automatic_chat') != 1
+                or type(pending) is not int or pending < HEAVY_DEPENDENCIES):
+            raise ReconError('invalid automatic dependency count')
+        compare.open_dependencies = pending
+        compare.stall_reason = 'unchanged object and comparison with open dependencies'
+    if 'near_match_attempts' in session:
+        if not automatic_worker or session.get('automatic_chat') != 1:
+            raise ReconError('near-match route outside automatic work')
+        config = _near_config(config, session)
     if session.get('type_plan') != task.get('type_plan'):
         raise ReconError('type plan differs from the saved task')
     if approval:
@@ -491,6 +549,8 @@ def _solve(config, task, unit, pilot, both, approval, *, queue=None):
         if (session.get('automatic_chat') == 1 and settings['kind'] == 'chat'
                 and settings.get('transport', 'http') == 'http'):
             binding['automatic_chat'] = 1
+            if tier != 'design' and 'prompt_experiment' in session:
+                binding['prompt_experiment'] = session['prompt_experiment']
         if not workers.manifest_path(folder).exists():
             if tier in session['jobs'] or (folder.exists() and session.get('initializing') != handle):
                 raise ReconError('incomplete job folder, refusing to reset its budget')
@@ -519,6 +579,7 @@ def _solve(config, task, unit, pilot, both, approval, *, queue=None):
         atomic_json(path, session)
         metadata = workers.read_job(folder)
         if (metadata['functions'] != [function] or metadata['task']['model'] != model or
+                metadata['task'].get('prompt_experiment') != binding.get('prompt_experiment') or
                 metadata['trial'] != pilot or metadata['tier'] != tier):
             raise ReconError('saved job does not match task')
         if metadata['status'] == 'escaped':
@@ -529,7 +590,22 @@ def _solve(config, task, unit, pilot, both, approval, *, queue=None):
         agent = bool(metadata.get('agent_pending') or
                      (not metadata.get('chat_pending') and config.data['models'][model]['kind'] == 'command'))
         budget = None
-        if agent and metadata['runs']:
+        # A completed answer on a retired route is still evidence. Finish
+        # the paused claim from those results without opening another send
+        # or giving the replacement model a fresh attempt allowance.
+        retired = (automatic_worker and automatic and not agent and not saved_jobs
+                   and metadata['status'] == 'budget' and chat.automatic(metadata)
+                   and 'chat_pending' not in metadata and 'agent_pending' not in metadata
+                   and metadata['runs'] and metadata['results']
+                   and model not in config.data['tiers'][tier]['models']
+                   and config.data['models'][model].get('transport', 'http') == 'http'
+                   and all(r['status'] == 'completed' and r.get('cost') is not None
+                           and not r.get('delivery_uncertain') for r in metadata['runs']))
+        if retired:
+            if metadata['task'] != binding or metadata['attempts'] != config.data['tiers'][tier]['attempts']:
+                raise ReconError('changed paused worker binding')
+            workers.inspect_job(folder, metadata, metadata['attempts'])
+        elif agent and metadata['runs']:
             if metadata.get('agent_pending') or metadata['status'] == 'running':
                 recover_agent(config, folder, metadata, compare)
         elif (metadata.get('chat_pending') or not metadata['runs'] or
@@ -571,7 +647,16 @@ def _solve(config, task, unit, pilot, both, approval, *, queue=None):
             atomic_json(path.with_suffix('.report.json'), report)
             return report
         workers.finish_recovered(config, folder, metadata)
+        if retired:
+            report['reason'] = 'budget-paused route retired after saved comparisons'
+            break
         if best and best['state'] == 'exact' and not both:
+            break
+        # A duplicate body or exhausted tier can end the chat before its
+        # next-send guard runs. Check that final pair before escalating.
+        if (automatic and not header and compare.open_dependencies is not None
+                and (stalled := compare.stagnation(metadata))):
+            report.update(reason=compare.stall_reason, stagnation=stalled)
             break
         if not saved_jobs and (stop == chat.TRUNCATED or stop == chat.REPEATED and (
                 tier == route[-1][0] or compare.repeated(metadata, earlier_tier=True))):
@@ -586,7 +671,8 @@ def _solve(config, task, unit, pilot, both, approval, *, queue=None):
                 # same body again cannot resolve a missing BSS binding.
                 break
         if automatic and not header:
-            if tier != route[-1][0] or metadata.get('reason') == compare.stall_reason:
+            if compare.open_dependencies is None and (
+                    tier != route[-1][0] or metadata.get('reason') == compare.stall_reason):
                 if stalled := compare.stagnation(metadata):
                     report.update(reason=compare.stall_reason, stagnation=stalled)
                     break

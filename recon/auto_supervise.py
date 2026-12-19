@@ -3,6 +3,7 @@ from copy import copy
 import re
 import threading
 import time
+import uuid
 
 from . import auto, auto_advance, auto_commit, auto_dashboard, auto_discover, auto_pilot, build, journal
 from .config import ReconError
@@ -95,8 +96,10 @@ def _report(result):
     pool = result.get('pool', {})
     templates = result.get('templates', {})
     return dict(dispatched=result.get('dispatched', 0), selected=pool.get('selected', []),
+                console=result.get('console', {}),
                 local_only=pool.get('local_only', False), pilot_owner=pool.get('pilot_owner'),
                 refill=pool.get('refill', {}),
+                recompiles=pool.get('recompiles', {}),
                 ledger=pool.get('ledger', {}).get('summary'),
                 issues=pool.get('issues', {}).get('summary'),
                 repairs=len(pool.get('repairs', [])) + len(result.get('repair', {}).get('trials', [])),
@@ -182,7 +185,13 @@ def run(config, units=1, limit=0, *, passes=None, retries=1, publish=False, wind
     from . import remote
     view = copy(config)
     size = _configure(view)
-    with remote.pool(view, size) as channels:
+    if publish:
+        # One verified production snapshot, private to this supervisor.
+        from .auto_incremental import ProductionObjects
+        view.production_objects = ProductionObjects()
+        view.production_replay = {}
+    from . import auto_class_work
+    with remote.pool(view, size) as channels, auto_class_work.service(view):
         if channels is not None:
             view.compile_workers = size
         return _supervise(view, units, limit, passes, retries, publish, windows, resume)
@@ -227,6 +236,15 @@ def _supervise(view, units, limit, passes, retries, publish, windows, resume):
             state['pilot'] = auto_pilot.start(prior)
     if publish and limit and state.get('pilot', {}).get('status') != 'passed':
         state['pilot'] = auto_pilot.start(state.get('pilot'))
+    if publish:
+        # Older claims have no comparable wall-clock or production baseline.
+        from . import auto_attribution
+        if 'attribution' not in state:
+            state['attribution'] = dict(run=uuid.uuid4().hex, started=time.time(), first_pass=state['passes']+1,
+                                        baseline=auto_attribution.baseline(view))
+        tracking = state['attribution']
+        tracking.pop('stopped', None)
+        view.attribution_run = tracking['run']
 
     def pending():
         return publish and state.get('pilot', {}).get('status') == 'waiting'
@@ -251,6 +269,16 @@ def _supervise(view, units, limit, passes, retries, publish, windows, resume):
 
     view.automatic_phase = phase
     view.automatic_build = completed
+
+    def production_counts(side, built, reused):
+        with claims_lock:
+            totals = activity.setdefault('production_objects', dict(built=0, reused=0))
+            totals['built'] += built
+            totals['reused'] += reused
+            totals[side] = dict(built=built, reused=reused)
+            _save(path, state)
+
+    view.production_counts = production_counts
 
     def remaining():
         # A restarted pass can contain already completed peers as well as
@@ -280,6 +308,8 @@ def _supervise(view, units, limit, passes, retries, publish, windows, resume):
             return True
 
     def stop(status, reason):
+        if publish:
+            tracking['stopped'] = time.time()
         state['status'] = status
         activity['phase'] = status
         state['stopped' if status in ('paused', 'blocked') else 'reason'] = reason
@@ -299,10 +329,13 @@ def _supervise(view, units, limit, passes, retries, publish, windows, resume):
                     return stop('blocked', auto_pilot.STOP)
                 return stop('complete', 'function limit')
             state['before'] = frontier(view)
-            state['allowance'] = min(1 if pending() else 3, limit-state['dispatched'])
+            width = getattr(view, 'data', {}).get('run', {}).get('jobs_per_pass', 3)
+            state['allowance'] = min(1 if pending() else width, limit-state['dispatched'])
             state['attempt'] = 0
         # An older checkpoint lacks a per-pass count. Its total still binds.
         state.setdefault('pass_start', state['dispatched'])
+        if publish:
+            view.attribution_pass = state['passes']+1
         view.publication_pilot = pending()
         if view.publication_pilot:
             view.pilot_remaining = min(limit-state['dispatched'], auto_pilot.BUDGET-state['pilot']['used'])
@@ -314,6 +347,8 @@ def _supervise(view, units, limit, passes, retries, publish, windows, resume):
 
         try:
             result = auto_dashboard.run(view, advance) if publish else advance()
+            if publish:
+                auto_attribution.checkpoint(view, state)
             row = state['last'] = _report(result)
             if publication := result.get('publication'):
                 row['publication'] = publication
@@ -380,7 +415,11 @@ def _supervise(view, units, limit, passes, retries, publish, windows, resume):
             if pending():
                 return stop('blocked', auto_pilot.STOP)
             return stop('complete', 'function limit')
-        if not changed:
+        # A durable receipt consumes one of a finite number of batches.
+        # Do not let a missing host or an unchanged inventory cause a loop.
+        more_console = (row['console'].get('status') in ('measured', 'compile_failed', 'recovered')
+                        and row['console'].get('remaining', 0) > 0)
+        if not changed and not more_console:
             if pending() and limit:
                 return stop('blocked', auto_pilot.STOP)
             return stop('blocked' if result.get('status') == 'blocked' else 'idle',

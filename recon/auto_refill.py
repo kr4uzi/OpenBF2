@@ -3,7 +3,7 @@ from collections import defaultdict
 from hashlib import sha256
 import re
 
-from . import auto, auto_published, auto_slots, build
+from . import auto, auto_published, auto_slots, build, loop
 from .config import ReconError
 
 
@@ -95,6 +95,8 @@ def bind(policy, queues):
         q.view.exact_callees = notes
         if any(prior.get(k, []) != notes.get(k, []) for k in prior.keys() | notes.keys()):
             q.refresh()
+    from .auto_schedule import family_history
+    family_history(policy, queues)
 
 
 def hints(config, item):
@@ -139,9 +141,10 @@ def _candidate(policy, q, item, parked):
     if _low_yield(q, key) and not near and not independent(policy, sid, notes):
         q.deferred[sid] = 'waiting for stronger evidence after low-scoring sibling trials'
         return
+    close = getattr(policy, 'near_match_attempts', 0) and loop.near_match(row)
     if getattr(policy, 'random_seed', None) is not None:
         sample = sample_body(policy, item, notes)
-        return (sample['group'], sample['body'], sid)
+        return (bool(sample.get('parked_owners')), sample['group'], not close, sample['body'], sid)
     # A virtual call can remain unresolved even when its class and
     # declaration are available. Offer a short measured sibling after
     # closed graphs and near matches, never a previously failed body.
@@ -150,7 +153,7 @@ def _candidate(policy, q, item, parked):
     short = (0 < item['size'] <= 512 and 0 < percent < 100 and graph['callees'] <= 2
              and (sites <= 1 or sites == 2 and (percent >= 25 or graph['ghidra'])))
     if simple or near or short:
-        return (not simple, not near, sites, graph['callees'], -percent, item['size'], sid)
+        return (not close, not simple, not near, sites, graph['callees'], -percent, item['size'], sid)
 
 
 def replenish(policy, queues):
@@ -174,4 +177,7 @@ def replenish(policy, queues):
             for row in q.ready:
                 if row['symbol'] in policy.refill:
                     offers[row['symbol']] = row['unit']
+    if not offers:
+        from . import auto_retained
+        return auto_retained.replenish(policy, queues)
     return offers

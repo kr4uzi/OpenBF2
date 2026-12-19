@@ -12,6 +12,12 @@ from recon.util import atomic_json, digest
 
 
 class Advance(unittest.TestCase):
+    def test_new_and_partial_pool_files_do_not_repeat_the_single_body_scan(self):
+        queued = SimpleNamespace(pool_unit='3:1')
+        for records in ({}, {'3:1': dict(partial={})}):
+            with patch.object(auto_plan, 'folder', side_effect=AssertionError):
+                self.assertEqual(advance._changes(queued, dict(units=records)), [])
+
     def setUp(self):
         self.root = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
         self.config = SimpleNamespace(root=self.root, original=lambda _: self.root/'program')
@@ -26,6 +32,23 @@ class Advance(unittest.TestCase):
         self.bootstrap = self.enterContext(patch.object(auto_bootstrap, 'run', return_value=dict(status='published')))
         self.publish = self.enterContext(patch.object(auto_publish, 'run'))
         self.enterContext(patch.object(auto, 'status', return_value={}))
+
+    def test_bounded_console_trial_is_private_only_after_pilot(self):
+        self.study.return_value = dict(status='validated', winner='2')
+        self.config.data = dict(run=dict(workers_first=True))
+        self.config.publication_pilot = True
+        with patch.object(advance, '_shared_ready', return_value=True), \
+                patch.object(advance.auto_evidence, 'ensure', return_value=None), \
+                patch.object(advance.auto_promote, 'run', return_value=dict(status='current')), \
+                patch('recon.auto_templates.run', return_value=dict(status='idle')), \
+                patch('recon.auto_console_queue.run', return_value=dict(status='measured', scope='private')) as run, \
+                patch.object(advance, 'production', return_value=dict(status='current')):
+            advance.run(self.config, 1, 3, publish=True, require_validated=True)
+            run.assert_not_called()
+            self.config.publication_pilot = False
+            result = advance.run(self.config, 1, 3, publish=True, require_validated=True)
+            run.assert_called_once_with(self.config)
+            self.assertEqual((result['console']['scope'], result['dispatched']), ('private', 0))
 
     def test_template_measurements_are_separate_from_dispatch_and_publication(self):
         self.study.return_value = dict(status='validated', winner='2')
@@ -113,6 +136,31 @@ class Advance(unittest.TestCase):
         dispatch = self.enterContext(patch.object(advance.auto_schedule, 'dispatch', side_effect=worker))
         result = advance.run(self.config, 2, 3, publish=True, require_validated=True)
         return result, promote, dispatch
+
+    def test_workers_first_runs_private_jobs_before_one_production_transaction(self):
+        self.config.data = dict(run=dict(workers_first=True))
+        self.config.publication_pilot = False
+        self.study.return_value = dict(status='validated', winner='2')
+        checks = []
+
+        def private(config, units, limit, **options):
+            self.assertNotIn('before_workers', options)
+            checks.append('workers')
+            return dict(dispatched=2)
+
+        def shared(*args, **kwargs):
+            checks.append('shared')
+            return dict(status='published', accepted=['3:7'])
+
+        self.pool.side_effect = private
+        with patch.object(advance, '_shared_ready', return_value=True), \
+                patch.object(advance.auto_evidence, 'ensure', return_value=None), \
+                patch.object(advance.auto_promote, 'run', side_effect=shared), \
+                patch('recon.auto_templates.run', return_value=dict(status='idle')), \
+                patch.object(advance, 'production') as ordinary:
+            result = advance.run(self.config, 4, 24, publish=True, require_validated=True)
+        ordinary.assert_not_called()
+        self.assertEqual((checks, result['dispatched']), (['workers', 'shared'], 2))
 
     def test_unclassified_promotion_failure_blocks_fresh_workers(self):
         outcome = dict(status='blocked', owners={'33:1': dict(status='blocked')}, accepted=[])

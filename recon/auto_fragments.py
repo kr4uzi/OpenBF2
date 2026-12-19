@@ -50,7 +50,7 @@ def _context(text):
     return plain, blocked
 
 
-def extract(path, raw, selected):
+def extract(path, raw, selected, *, failed_lines=()):
     """Extract complete out-of-line methods only. Re-resolve every signature after isolation."""
     if not re.fullmatch(r'[\w+./-]+\.cpp',path,re.ASCII):
         raise ValueError('unsupported source path')
@@ -78,6 +78,12 @@ def extract(path, raw, selected):
         lo, hi, scopes = ranges[pos]
         if any(lo < b and a < hi for a,b in blocked):
             continue
+        if failed_lines:
+            # Use coordinates from the whole source, including the signature.
+            first = text.count('\n', 0, lo)+1
+            last = first+text.count('\n', lo, hi)
+            if any(first <= n <= last for n in failed_lines):
+                continue
         body = text[lo:hi]
         code = source.masked(body)
         if re.search(r'\b(?:auto|decltype|constexpr|noexcept|override|final|static_assert|thread_local)\b',code):
@@ -171,13 +177,17 @@ def restore(root, plan, values):
     return candidate, inputs
 
 
-def failed_methods(plan, message):
+def failed_lines(plan, message):
     """Use front-end errors in this source only, never link errors, warnings or headers."""
     unit, = plan['units']
     if not message.startswith('queue build failed '+unit+' compiler exit 1\n'):
         return set()
     pattern = r'(?m)^/checkout/'+re.escape(plan['units'][unit])+r':(\d+):(?:\d+:)?\s*error:'
-    errors = {int(m[1]) for m in re.finditer(pattern,message)}
+    return {int(m[1]) for m in re.finditer(pattern,message)}
+
+
+def failed_methods(plan, message):
+    errors = failed_lines(plan, message)
     return {sid for sid,(a,b) in plan['fragments'].items() if any(a<=i<b for i in errors)}
 
 

@@ -221,16 +221,28 @@ def complete_with_neighbours(report, owner, rows):
 
 def check_boundaries(program, reports, *, all_units=False, objects=None, others=(), other_records=None):
     """Validate report provenance and reconcile each touched gap's partition."""
+    # External reports always require a separate comparison with supplied inputs.
+    return _check_boundaries(program, reports, all_units=all_units, objects=objects, others=others,
+                             other_records=other_records, measurement=None)
+
+
+def _check_boundaries(program, reports, *, all_units, objects, others, other_records, measurement):
     others = tuple(others)
     if other_records is None:
         other_records = [None]*len(others)
     if len(other_records) != len(others) or any(v is not None and type(v) is not int for v in other_records):
         raise Unusable('other record selections must correspond to other inputs')
-    made = linker_sections(program, [*(objects or {}).values(), *others])
-    context = appended_context(program, objects or {}, others, other_records)
+    inputs = [*(objects or {}).values(), *others]
+    context = appended_context(program, objects or {}, others, other_records, _measurement=measurement)
     runtime = select_runtime(objects or {}, others, other_records)
-    basis = symbol_basis(program, context)
-    evidence = Ownership(basis, linker_made=made)
+    if measurement is None:
+        basis = symbol_basis(program, context)
+        evidence = Ownership(basis, linker_made=linker_sections(program, inputs))
+    else:
+        if measurement.program is not program:
+            raise Unusable('measurement belongs to another program')
+        scoped = measurement.layout(context)
+        evidence = measurement.ownership(scoped, measurement.linker_sections(inputs))
     report_rows = []
     units, claims, weak = {}, defaultdict(list), defaultdict(list)
     witnesses = {}
@@ -271,16 +283,20 @@ def check_boundaries(program, reports, *, all_units=False, objects=None, others=
             if obj is None or hashlib.sha256(obj.data).hexdigest() != digest:
                 raise Unusable('boundary report object digest does not match supplied object')
             from .unit import compare_unit, run_unit
-            judge, derived, _ = run_unit(program, obj, key[1], appended=context, runtime=runtime)
+            if measurement is None:
+                judge, derived, _ = run_unit(program, obj, key[1], appended=context, runtime=runtime)
+            else:
+                derived, witness = measurement.source(obj, key[1], context, runtime)
             if report == derived:
-                witnesses[key] = discard.Witness.capture(judge)
+                witnesses[key] = discard.Witness.capture(judge) if measurement is None else witness
             else:
                 ordinary, _ = compare_unit(program, obj, file_record=key[1],
                                            runtime=runtime if 'runtime' in report else None)
                 if report != ordinary:
                     report_rows.append(dict(unit=list(key), state='open', reason='stale report'))
             report = derived
-            del judge
+            if measurement is None:
+                del judge
         units[key] = report
         if not isinstance(report.get('claims'), list):
             raise Unusable('boundary report requires claims')
@@ -342,7 +358,10 @@ def check_boundaries(program, reports, *, all_units=False, objects=None, others=
     other_definitions = defaultdict(list)
     for n, obj in enumerate(others):
         from .unit import compare_other
-        result, code = compare_other(program, obj, file_record=other_records[n], appended=context)
+        if measurement is None:
+            result, _ = compare_other(program, obj, file_record=other_records[n], appended=context)
+        else:
+            result = measurement.other(obj, other_records[n], context)
         key = ('other', n)
         other_reports.append((key, result))
     appended_rows = []
@@ -387,7 +406,9 @@ def check_boundaries(program, reports, *, all_units=False, objects=None, others=
                   else 'no exact supplied definition') if state == 'open' else ''
         appended_rows.append(dict(symbol=entry(symbol), kind='appended', state=state, reason=reason,
                                   definitions=comparisons))
-    made = linker_sections(program, [obj for obj, _, _ in supplied], appended=linker_appended)
+    supplied_objects = [obj for obj, _, _ in supplied]
+    made = (linker_sections(program, supplied_objects, appended=linker_appended) if measurement is None
+            else measurement.linker_sections(supplied_objects, appended=linker_appended))
     contribution_rows = check_contributions(program, list(units.items())+other_reports, all_units=all_units, linker_made=made)
     for key, result in other_reports:
         if (complete_with_neighbours(result, key, contribution_rows) and
@@ -450,8 +471,8 @@ def check_boundaries(program, reports, *, all_units=False, objects=None, others=
         unplaced = {(s['table'], s['index']) for s in evidence.unplaced}
         coverage_rows.extend(dict(symbol=s, state='open', reason='program global has no established owner')
                              for s in evidence.unplaced)
-        layout, _, _ = derive(basis)
-        layout += derive_objects(basis)
+        layout = (derive(basis)[0]+derive_objects(basis) if measurement is None
+                  else scoped.functions+scoped.data)
         owners = {}
         for r in layout:
             index = r['emitted_index'] if r['binding'] == 'weak' else r['unit_index']

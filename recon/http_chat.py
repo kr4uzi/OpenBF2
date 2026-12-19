@@ -246,6 +246,15 @@ def read_response(response, bound, deadline, *, truncate=False):
 
 def send(config, name, fixed, text, *, opener=None, trial=False, receive=None, slot=None, output_limit=None):
     """Return the command adapter's result shape; the opener is injectable offline."""
+    from contextlib import nullcontext
+    # Advisory class jobs share the same network ceiling as body workers.
+    # Recheck the reservation and cutoff after waiting for a free slot.
+    with getattr(config, 'automatic_http_slots', nullcontext()):
+        return _send(config, name, fixed, text, opener=opener, trial=trial, receive=receive,
+                     slot=slot, output_limit=output_limit)
+
+
+def _send(config, name, fixed, text, *, opener, trial, receive, slot, output_limit):
     from . import workers as w
     from .usage import guarded, budget_reason, cutoff_reason
     settings = config.data['models'][name]

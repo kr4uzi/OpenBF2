@@ -10,7 +10,7 @@ import posixpath
 import re
 
 from . import (auto_headers, auto_interfaces, auto_serialization as serial, auto_storage,
-               source, stream_tree, type_inventory)
+               source, stream_tree, type_declarations, type_inventory)
 from .config import ReconError
 from .util import file_hash
 
@@ -180,6 +180,76 @@ def _prune(files, path):
         files.pop(name, None)
 
 
+_STREAM_USERS = {
+    'src/Game/GameEvents/ChangeSquadNameEvent.cpp': {'skipBits'},
+    'src/Game/DemoRecorder/DemoRecorder.cpp': {'setBuffer', 'resetPositions', 'getBuffer', 'm_highWaterBits'},
+}
+_WATER = b'    unsigned int m_highWaterBits;\n'
+_PUBLIC_WATER = b'public:\n'+_WATER+b'private:\n'
+
+
+class _StreamMembers(type_declarations._Reader):
+    """Keep complete public declarations, including any inline body, from the pinned input."""
+    owner = 'dice::hfe::io::BitStream'
+
+    def __init__(self, data):
+        super().__init__(auto_headers._clean(data))
+        self.methods = defaultdict(list)
+        self.water = False
+        self.scope(0, len(self.code))
+
+    def member(self, pos, stop, head, row, access, body):
+        if row['name'] != self.owner or row['bases'] or access != 'public':
+            return
+        if not body and ' '.join(head.split()) == 'unsigned int m_highWaterBits':
+            self.water = True
+        method = re.fullmatch(r'(?:inline\s+)?(?:(?:void|bool|(?:unsigned\s+)?int)\s+|'
+                              r'(?:const\s+)?(?:(?:unsigned\s+)?char|void)\s*\*\s*)'
+                              r'(setBuffer|resetPositions|getBuffer|skipBits)\s*\([^(){};]*\)(?:\s*const)?', head)
+        if method:
+            end = self.pairs[stop]+1 if body else stop+1
+            self.methods[method[1]].append(b'    '+self.text[pos:end].encode()+b'\n')
+
+    def render(self, base, names):
+        if self.blocked or sum(row['name'] == self.owner for row in self.rows) != 1:
+            return
+        anchor = b'    bool readBits('
+        if 'm_highWaterBits' in names:
+            if not self.water or base.count(_WATER) != 1:
+                return
+            base = base.replace(_WATER, _PUBLIC_WATER)
+        methods = names - {'m_highWaterBits'}
+        if not methods <= self.methods.keys() or base.count(anchor) != 1:
+            return
+        additions = b''.join(member for name in sorted(methods) for member in self.methods[name])
+        return base.replace(anchor, additions+anchor)
+
+
+def _stream_view(path, code, original, current, variants):
+    """Reconstruct any installed additions before extending the same layout for another owner."""
+    wanted = {name for name in _STREAM_USERS.get(path, ())
+              if re.search(r'(?:->|\.)\s*'+name+(r'\b' if name == 'm_highWaterBits' else r'\s*\('), code)}
+    installed = set()
+    members = None
+    if current in variants:
+        version = variants.index(current)
+    else:
+        members = _StreamMembers(original)
+        installed = {name for name, declarations in members.methods.items() if declarations[0] in current}
+        if _PUBLIC_WATER in current:
+            installed.add('m_highWaterBits')
+        version = next((i for i, v in enumerate(variants) if members.render(v, installed) == current), None)
+        if version is None:
+            return
+    if re.search(r'(?:->|\.)setError\(', code):
+        version = 2
+    elif re.search(r'(?:->|\.)(?:clearError|hasError)\(', code):
+        version = max(version, 1)
+    if wanted or installed:
+        return (members or _StreamMembers(original)).render(variants[version], wanted | installed)
+    return variants[version]
+
+
 def _prune_input_base(files, path, overlay):
     # Only the full input device API includes IBase. Retain the ordinary
     # compatibility check and every independent route to the same header.
@@ -289,13 +359,17 @@ def prepare(path, inputs, live, *, dedicated, config=None):
                                   b'    void setError(int code) { m_error = true; m_errorCode = code; }\n'
                                   b'    int getErrorStatus()')
         current = live.get(serial.STREAM)
-        if current in (base, extended, ranged) and stream:
-            files[serial.STREAM] = current
-            if re.search(r'(?:->|\.)setError\(', code):
-                updates[serial.STREAM] = ranged
-            elif current == base and re.search(r'(?:->|\.)(?:clearError|hasError)\(', code):
-                updates[serial.STREAM] = extended
-            _prune(files, path)
+        if current and stream:
+            view = _stream_view(path, code, original, current, (base, extended, ranged))
+            if view:
+                files[serial.STREAM] = current
+                if view != current:
+                    updates[serial.STREAM] = view
+                _prune(files, path)
+            elif path in _STREAM_USERS:
+                # Even if the minimal include closure already selected the
+                # subset, let ordinary overlay checks report the conflict.
+                files[serial.STREAM] = inputs[serial.STREAM]
 
     # Compare the ordinary declarations with the original release macro
     # removed from both temporary views. Restore it verbatim on output.

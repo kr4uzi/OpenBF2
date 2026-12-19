@@ -106,7 +106,7 @@ def parser():
     auto.add_argument('action', choices=['prepare', 'run', 'status', 'verify', 'continue', 'recheck',
                                          'discover', 'schedule', 'evidence', 'expand', 'repair', 'profiles', 'eligible', 'publish',
                                          'bootstrap', 'advance', 'promote', 'supervise', 'windows', 'targets',
-                                         'globals', 'templates', 'efficiency', 'ledger', 'blockers'])
+                                         'globals', 'templates', 'console', 'efficiency', 'attribution', 'ledger', 'blockers'])
     auto.add_argument('--program', help='one registered PE target, or a paired diagnostic for windows')
     auto.add_argument('--passes', type=int, help='maximum supervisor passes, default until idle or stopped')
     auto.add_argument('--retries', type=int, help='supervisor retries per pass for transient build-host failures')
@@ -115,6 +115,7 @@ def parser():
     auto.add_argument('--windows', action='store_true', help='also check shared production sources against Windows')
     auto.add_argument('--pilot', action='store_true', help='stop after the frozen pilot')
     auto.add_argument('--limit', type=int, help='function, repair or compiler experiment bound')
+    auto.add_argument('--offset', type=int, help='skip this many eligible console bindings before the compiler experiment')
     auto.add_argument('--units', type=int, help='maximum number of source files to examine during expansion or promotion')
     auto.add_argument('--apply', action='store_true', help='install verified production changes')
     auto.add_argument('--unit', help='isolated owner to inspect, recheck, publish or promote')
@@ -186,6 +187,7 @@ def main(argv=None):
                            auto_publish, auto_repair, ownership_profile)
             selected = args.profile or ownership_profile.PATH
             if (args.action != 'run' and args.pilot
+                    or args.offset is not None and (args.action != 'console' or not args.limit or args.offset < 0)
                     or args.program is not None and (args.action not in ('targets', 'windows') or not args.program)
                     or args.compile and (args.action not in ('windows', 'targets')
                                          or args.action == 'windows' and args.program)
@@ -193,12 +195,13 @@ def main(argv=None):
                     or args.passes is not None and (args.action != 'supervise' or args.passes < 1)
                     or args.retries is not None and (args.action != 'supervise' or args.retries < 0)
                     or args.limit is not None and args.action not in (
-                        'run', 'continue', 'expand', 'advance', 'repair', 'profiles', 'promote', 'supervise', 'templates')
+                        'run', 'continue', 'expand', 'advance', 'repair', 'profiles', 'promote', 'supervise', 'templates', 'console')
                     or args.limit is not None and args.limit < 1
                     or args.units is not None and (args.action not in ('expand', 'advance', 'promote', 'supervise', 'targets') or args.units < 1)
                     or args.apply and args.action not in ('bootstrap', 'advance', 'promote', 'supervise')
-                    or args.action not in ('eligible', 'publish', 'evidence') and args.symbol
-                    or args.unit is not None and (not args.unit or args.action not in ('eligible', 'publish', 'recheck', 'promote'))
+                    or args.action not in ('eligible', 'publish', 'evidence', 'attribution') and args.symbol
+                    or args.unit is not None and (not args.unit or args.action not in (
+                        'eligible', 'publish', 'recheck', 'promote', 'console'))
                     or args.unit and args.units is not None
                     or args.action not in ('eligible', 'publish', 'bootstrap', 'profiles') and args.profile is not None
                     or args.action not in ('eligible', 'publish', 'bootstrap') and args.experiment is not None
@@ -225,6 +228,14 @@ def main(argv=None):
             elif args.action == 'efficiency':
                 from . import auto_efficiency
                 result = auto_efficiency.report(config)
+            elif args.action == 'attribution':
+                from . import auto_attribution
+                result = auto_attribution.report(config, symbols=args.symbol)
+            elif args.action == 'console':
+                from . import auto_console, remote
+                with command_signals(), run_lock(config.root, required=bool(args.limit)):
+                    with remote.pool(config, 1 if args.limit else 0):
+                        result = auto_console.run(config, args.unit, args.limit, offset=args.offset or 0)
             elif args.action in ('discover', 'schedule', 'ledger', 'blockers'):
                 with command_signals(), run_lock(config.root):
                     if args.action in ('ledger', 'blockers'):
@@ -290,6 +301,9 @@ def main(argv=None):
                     else:
                         result = auto.run(config, limit=args.limit, pilot=args.pilot, verify=args.action == 'verify')
             print(dumps(result), end='')
+            if args.action == 'efficiency':
+                # The reported stop reason describes the supervisor, not this read.
+                return 0
             return int('stopped' in result or result.get('status') == 'blocked'
                        or args.action in ('windows', 'targets') and result['status'] != 'measured'
                        or args.action == 'publish' and (result['blocked'] > 0 or not result['candidates']))

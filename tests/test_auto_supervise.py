@@ -26,6 +26,31 @@ class Supervisor(unittest.TestCase):
         self.enterContext(patch.object(supervisor, 'log'))
         self.path = self.root/supervisor.RECORD
 
+    def test_applying_supervisor_scopes_production_objects_and_saves_counts(self):
+        seen = []
+
+        def advance(view, *args, **kwargs):
+            seen.append(view.production_objects)
+            view.production_counts('baseline', 0, 3)
+            view.production_counts('proposal', 1, 3)
+            return measured()
+
+        self.step.side_effect = advance
+        result = supervisor.run(self.config, publish=True)
+        self.assertEqual(result['activity']['production_objects'], dict(
+            built=1, reused=6, baseline=dict(built=0, reused=3), proposal=dict(built=1, reused=3)))
+        self.assertEqual(supervisor.status(self.config), result)
+        supervisor.run(self.config, publish=True)
+        self.assertIsNot(seen[0], seen[1])
+        self.assertFalse(hasattr(self.config, 'production_objects'))
+
+    def test_next_console_batch_is_a_finite_reason_to_continue(self):
+        self.step.side_effect = [dict(measured(), console=dict(status='measured', remaining=1)),
+                                 dict(measured(), console=dict(status='measured', remaining=0))]
+        result = supervisor.run(self.config)
+        self.assertEqual((result['status'], result['passes'], result['dispatched']), ('idle', 2, 0))
+        self.assertEqual(result['last']['console']['remaining'], 0)
+
     def test_idle_after_one_unchanged_pass_and_no_implicit_worker_budget(self):
         self.step.return_value = measured()
         result = supervisor.run(self.config)
@@ -34,6 +59,20 @@ class Supervisor(unittest.TestCase):
         self.assertEqual(self.step.call_args.kwargs, dict(publish=False, require_validated=True))
         self.dashboard.assert_not_called()
         self.assertEqual(supervisor.status(self.config), result)
+
+    def test_pass_width_keeps_overall_limit_and_saved_recovery_debits(self):
+        self.config.data = dict(run=dict(jobs_per_pass=24))
+        self.step.side_effect = CommandInterrupted()
+        with self.assertRaises(CommandInterrupted):
+            supervisor.run(self.config, limit=27)
+        self.assertEqual(self.step.call_args.args[2], 24)
+        self.config.data['run']['jobs_per_pass'] = 12
+        self.step.side_effect = None
+        self.step.return_value = measured()
+        supervisor.run(self.config, limit=27, resume=True)
+        self.assertEqual(self.step.call_args.args[2], 24)
+        supervisor.run(self.config, limit=8)
+        self.assertEqual(self.step.call_args.args[2], 8)
 
     def test_blocked_owner_does_not_starve_independent_work(self):
         def advance(view, units, limit, **kwargs):

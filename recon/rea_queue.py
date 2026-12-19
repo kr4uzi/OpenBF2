@@ -117,12 +117,13 @@ def before_workers(batch):
 def queue(config, *, symbols=(), limit=0, cancel=None):
     """Use the scheduler's production filters without enrolling or mutating queues."""
     from . import auto, auto_discover, auto_extend, auto_issues, auto_plan, auto_schedule
-    catalog, drafts, _ = auto_discover.discover(config)
+    catalog, drafts, image = auto_discover.discover(config)
     root = auto_plan.folder(auto_extend.extended(config))
     profile = auto.read(root/'plan.json')['profile']
     policy = auto_schedule.Policy(config, profile, production=True)
     _, measured = auto_discover._queues(config, catalog, drafts, policy)
     queues = [auto_discover._continuation(config, policy), *measured.values()]
+    auto_discover._providers(config, queues, policy, image)
     auto_schedule.rank_types(queues)
     auto_issues.Board(policy, queues)
     rows = sorted((r for q in queues for r in q.ready), key=auto_schedule.rank)

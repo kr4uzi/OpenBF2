@@ -33,13 +33,18 @@ def index(policy, plans, *, prepare=False):
         summary = auto_graph.prepare(policy.config, policy.profile, items, limit=1024)
     policy.direct = {}
     policy.graph = auto_graph.signals(policy.config, policy.profile, items, direct=policy.direct)
-    seed = getattr(policy.config, 'data', {}).get('run', {}).get('random_seed')
-    if seed is not None:
+    run = getattr(policy.config, 'data', {}).get('run', {})
+    seed = run.get('random_seed')
+    attempts = run.get('near_match_attempts', 0)
+    policy.near_match_attempts = 0
+    if seed is not None or attempts:
         pilot = getattr(policy.config, 'publication_pilot', None)
         if pilot is None:
             pilot = _pilot_remaining(policy.config) > 0
         policy.random_seed = None if pilot else seed
-        if not pilot:
+        if not pilot and attempts and 'large' in policy.config.data.get('tiers', {}):
+            policy.near_match_attempts = attempts
+        if not pilot and seed is not None:
             from . import auto_header_pool
             policy.observed_headers = auto_header_pool.observed(policy.config, policy.profile)
     return summary
@@ -63,7 +68,7 @@ def snapshot(config, policy, queues, drafts, order, index):
                 row['ranking'] = {k: offer[k] for k in (
                     'remaining', 'unit_gaps', 'unverified', 'unresolved', 'headers', 'calls', 'parked_siblings',
                     'correspondence', 'type_consumers', 'issue_impact', 'refill', 'retry', 'independent',
-                    'sample', 'compiled_headers') if k in offer}
+                    'sample', 'compiled_headers', 'near_match_attempts') if k in offer}
             if queue is None:
                 row['state'] = 'unmeasured' if key in admissions else 'build blocked'
             else:

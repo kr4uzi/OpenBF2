@@ -86,6 +86,53 @@ class PublishedTest(unittest.TestCase):
         atomic_json(path, dict(self.proof, limit=3))
         self.assertEqual(self.lookup(), {})
 
+    def test_private_replay_is_scoped_to_one_current_installation(self):
+        old = deepcopy(self.proof)
+        for row in old['units']:
+            row['judge'] = '8'*64
+        path = self.store(old)
+        self.assertEqual(self.lookup(), {})
+        archive = path.read_bytes()
+        atomic_json(self.root/'state/auto/plan.json', dict(profile=self.profile))
+        study = dict(status='validated', winner='1')
+        auto_published.refresh(self.config, study)
+        self.assertFalse(hasattr(self.config, 'production_hints'))
+        self.config.production_objects = object()
+        auto_published.refresh(self.config, dict(status='measured'))
+        self.assertFalse(hasattr(self.config, 'production_hints'))
+
+        # Use the same synthetic production facts as the ordinary lookup.
+        live = old['before'] | old['outputs']
+        key = digest([live, old, self.profile['judge_sha256']])
+        self.config.production_hints = key, self.proof['units'], self.proof['joint']
+        auto_published.refresh(self.config, study)
+        self.assertEqual(self.lookup(), self.expected)
+        self.assertEqual(self.lookup(spec={}), {})
+        self.assertEqual(path.read_bytes(), archive)
+        self.proof['units'][0]['after']['facts'].pop()
+        self.assertEqual(self.lookup(), {})
+        self.proof['units'][0]['after']['facts'].append('unit complete')
+        self.assertEqual(self.lookup(), self.expected)
+        path.unlink()
+        self.store(dict(old, limit=3))
+        self.assertEqual(self.lookup(), {})
+
+    def test_refresh_requires_unique_current_snapshot_and_consistent_old_judge(self):
+        self.config.production_objects = object()
+        atomic_json(self.root/'state/auto/plan.json', dict(profile=self.profile))
+        study = dict(status='validated', winner='1')
+        path = self.store(self.proof)
+        auto_published.refresh(self.config, study)
+        self.assertFalse(hasattr(self.config, 'production_hints'))
+        self.proof['units'][0]['judge'] = '8'*64
+        self.store(self.proof)
+        auto_published.refresh(self.config, study)
+        self.assertFalse(hasattr(self.config, 'production_hints'))
+        path.unlink()
+        with self.assertRaisesRegex(ValueError, 'inconsistent production evidence'):
+            auto_published.refresh(self.config, study)
+        self.assertEqual(self.lookup(), {})
+
     def test_function_replacement_must_reproduce_the_joint_object(self):
         from recon.loop import session_key
         self.store(self.proof)

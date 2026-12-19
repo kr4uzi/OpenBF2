@@ -53,7 +53,7 @@ class Request:
 @contextmanager
 def reservation(config, folder):
     key = config.root, folder.name
-    slot = Request(parallel=hasattr(config, 'automatic_cancelled'))
+    slot = Request(parallel=hasattr(config, 'automatic_cancelled') or hasattr(config, 'automatic_http_slots'))
     with accounting:
         if key in _active:
             raise ReconError('worker job already active')
@@ -67,6 +67,16 @@ def reservation(config, folder):
 
 def day(timestamp=None):
     return datetime.fromtimestamp(time.time() if timestamp is None else timestamp, timezone.utc).date().isoformat()
+
+
+def in_period(config, key, recorded_day, today):
+    """Keep actual UTC receipt dates even when a key has one non-renewing limit."""
+    first = config.data.get('spending', {}).get('cumulative_since', {}).get(key)
+    if first is None:
+        return recorded_day == today
+    if not isinstance(recorded_day, str) or not re.fullmatch(r'[0-9]{4}-[0-9]{2}-[0-9]{2}', recorded_day):
+        raise ReconError('worker spending: missing or invalid receipt date')
+    return recorded_day >= first
 
 
 def guarded(config, key):
@@ -106,10 +116,11 @@ def _spending(config, sending=None):
             'key_name' in row for row in recorded.values()):
         paths = list((config.root/'state/manifests').glob('*.json'))
         paths += list((config.root/'state/model-checks').glob('*/check.json'))
+        paths += list((config.root/'state/auto-classes/jobs').glob('*/request.json'))
     if len(paths) > w.MAX_ENTRIES:
         raise ReconError('worker spending: manifest cap reached; archive state before continuing')
     for path in paths:
-        if path.name == 'check.json':
+        if path.name in ('check.json', 'request.json'):
             try:
                 metadata = json.loads(w.bounded_read(path, w.MAX_JOB_BYTES))
             except (ValueError, OSError):
@@ -132,7 +143,7 @@ def _spending(config, sending=None):
                         and pending.get('run') == number and slot.identity == (
                             number, pending.get('receipt'), run['started'], key)):
                     if slot.outcome is None:
-                        if capped and day(run['started']) == today:
+                        if capped and in_period(config, key, day(run['started']), today):
                             value = result.setdefault(key, dict(cost=0, unknown_cost_requests=0))
                             value['reserved_cost'] = math.fsum((value.get('reserved_cost', 0), slot.reserved_cost))
                             if slot is sending:
@@ -142,7 +153,7 @@ def _spending(config, sending=None):
                 recorded[identity_row] = dict(key_name=run['key_name'], day=day(run['started']),
                                               cost=run.get('cost'), delivery_uncertain=run.get('delivery_uncertain'))
     for row in recorded.values():
-        if 'key_name' not in row or row.get('day') != today:
+        if 'key_name' not in row or not in_period(config, row['key_name'], row.get('day'), today):
             continue
         value = result.setdefault(row['key_name'], dict(cost=None, unknown_cost_requests=0))
         if row.get('cost') is None or row.get('delivery_uncertain'):
@@ -151,6 +162,8 @@ def _spending(config, sending=None):
             value['cost'] = math.fsum((value['cost'] or 0, row['cost']))
     for key, limit in policy.get('daily_limits', {}).items():
         result.setdefault(key, dict(cost=0, unknown_cost_requests=0))['limit'] = limit
+        if first := policy.get('cumulative_since', {}).get(key):
+            result[key]['since'] = first
     for key in policy.get('provider_managed', ()):
         result.setdefault(key, dict(cost=0, unknown_cost_requests=0))['provider_managed'] = True
     return dict(day=today, keys=result), live_hold
@@ -195,14 +208,16 @@ def budget_reason(config, name, *, reserve=0, slot=None):
         return reason
     snapshot, live_hold = _spending(config, slot)
     spent = snapshot['keys'][key]
+    period = 'cumulative' if 'since' in spent else 'daily'
+    suffix = '' if 'since' in spent else '; stopped cleanly; next day continues'
     if slot is not None and 'limit' in spent and (not live_hold or slot.identity[-1] != key):
-        return 'daily spending reservation expired or changed for key '+key
+        return period+' spending reservation expired or changed for key '+key
     if spent['unknown_cost_requests']:
-        return 'daily spending unknown for key '+key+'; stopped cleanly; next day continues'
+        return period+' spending unknown for key '+key+suffix
     if 'limit' in spent and spent['cost'] >= spent['limit']:
-        return 'daily spending limit reached for key '+key+'; stopped cleanly; next day continues'
+        return period+' spending limit reached for key '+key+suffix
     if 'limit' in spent and math.fsum((spent['cost'], spent.get('reserved_cost', 0), reserve)) > spent['limit']:
-        return 'daily spending limit cannot cover reserved requests for key '+key
+        return period+' spending limit cannot cover reserved requests for key '+key
     return None
 
 

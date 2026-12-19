@@ -21,21 +21,24 @@ RESERVED = frozenset(auto_profiles.UNITS) | frozenset(component_corpus.UNITS)
 PREFIX = 'Code/BF2/'
 
 
-def owner_view(config, unit):
-    from . import auto_header_retry, auto_iterator
+def owner_view(config, unit, plan=None):
+    from . import auto_boundary, auto_header_retry, auto_include_retry, auto_iterator
     view = copy(config)
     view.pool_unit = unit
-    view.iterator_retry = view.header_retry = None
+    view.iterator_retry = view.header_retry = view.boundary_retry = view.include_retry = None
     base = auto_plan.folder(view)
     view.iterator_retry = auto_iterator.retry(base, unit)
     view.header_retry = auto_header_retry.retry(base, unit)
-    if view.header_retry and view.iterator_retry:
+    view.boundary_retry = auto_boundary.retry(base, unit)
+    sibling = base.with_name(unit+auto_include_retry.SUFFIX)
+    view.include_retry = sibling.exists() or sibling.is_symlink() or 'include_retry' in (plan or {})
+    if sum(map(bool, (view.header_retry, view.iterator_retry, view.boundary_retry, view.include_retry))) > 1:
         raise ReconError('ambiguous compiler retry '+unit)
     return view
 
 
 def pool(config):
-    root = build.tree_path(config.root, 'state/auto-pool')
+    root = build.tree_path(getattr(config, 'queue_root', config.root/'state'), 'auto-pool')
     if root.resolve() != root:
         raise ReconError('linked automatic pool')
     return root
@@ -154,6 +157,7 @@ def _values(path, marked, inputs, pinned, drafts_cache, profile, source_files, s
 def discover(config):
     """Read pinned inputs once per invocation. No builds or worker requests."""
     from . import auto_dedicated, auto_destructors, auto_storage, auto_fragments, auto_iterator, auto_header_retry
+    from . import auto_boundary, auto_gaps, auto_include_retry
     parent = auto_plan.folder(auto_extend.extended(config))
     if not (parent/'baseline.json').exists():
         raise ReconError('prepare the measured continuation with auto recheck first')
@@ -170,7 +174,10 @@ def discover(config):
     excluded = set(plan['units']) | RESERVED
     units = owners(image, excluded, rows)
     records = {build.record_key(r): r.name for r in image.symtab if r.kind == 4 and r.name.endswith('.cpp')}
-    population = auto_plan.population(config, dict(program_sha256=profile['program_sha256'], units=records), image)
+    gaps = {}
+    population = auto_plan.population(config, dict(program_sha256=profile['program_sha256'], units=records), image,
+                                      gaps=gaps)
+    provisional = auto_gaps.proposals(image, units, gaps, rows, PREFIX)
     extra = indexed_paths(records, population, rows, units, excluded)
     units.update(extra)
     revision, files = type_inventory.headers(config, sources=units.values())
@@ -193,6 +200,7 @@ def discover(config):
         pool_ = population[key]
         selected = {s: item['prototype'] for s, item in pool_.items()
                     if rows.get((item['address'], item['prototype'])) == {PREFIX+path}}
+        trial = not selected and key in provisional
         try:
             if not selected:
                 raise ValueError('no independent indexed address and signature')
@@ -239,6 +247,11 @@ def discover(config):
             # definitions with a complete, separately convertible declaration.
             sibling = path[:-4]+'.h'
             try:
+                if trial:
+                    # Restrict gap trials to isolated definitions. A whole reference
+                    # file could introduce unrelated claims into the same gap.
+                    pool_ = provisional[key]
+                    selected = {s: item['prototype'] for s, item in pool_.items()}
                 if not selected or sibling not in files or not auto_dedicated._enabled(profile):
                     raise ValueError('no matching header or strong owner')
                 inputs = dependencies(sibling, graph)
@@ -259,9 +272,19 @@ def discover(config):
                         raise ValueError('changed isolated enum method identity')
                     rejected.update(omitted)
                     values = _values(path, marked, inputs, pinned, cache, profile, files, graph, {})
+                # The new boundary projections have no earlier queue to
+                # preserve. Keep the referenced direct includes they use
+                # before the compiler can discard an entire method.
+                if trial and (restored := auto_include_retry._recover(
+                        path, 'src/'+path, values, files, graph, pinned, cache, profile, None)):
+                    added, values = restored
+                    spans_by_method = {s: [n+len(added) for n in span]
+                                       for s, span in spans_by_method.items()}
                 if ownership is None:
                     ownership = auto_fragments.Ownership(image)
                 keep = auto_fragments.owned_run(ownership, key, slots)
+                if trial:
+                    keep &= auto_gaps.adjoining(ownership, key, keep)
                 inventory['methods'][key] = dict(source=path, projected=sorted(slots), contiguous=sorted(keep))
                 if not keep:
                     raise ValueError('no contiguous run at the required file boundary')
@@ -291,6 +314,9 @@ def discover(config):
         draft = dict(version=3, parent=inventory['parent'], revision=revision, profile=profile,
                      description=desc, units={key: code}, files=hashes, pilot=[], remainder=items,
                      excluded=rejected, seeds={}, hints={}, reference=graph['sha256'][path])
+        if trial:
+            draft['provisional_owner'] = key
+            inventory['units'][key]['provisional_owner'] = True
         if spans_by_method:
             draft['fragments'] = spans_by_method
             if keep != slots.keys():
@@ -310,7 +336,23 @@ def discover(config):
             draft, updates = retry
             values.update(updates)
             inventory.setdefault('header_retries', {})[key] = draft['header_retry']['changed']
+        elif retry := view.boundary_retry:
+            if retry[0]['boundary_retry']['plan'] != digest(draft):
+                raise ReconError('changed discovery inputs for boundary retry '+key)
+            draft, updates = retry
+            auto_boundary.validate(image, draft)
+            values.update(updates)
+            inventory.setdefault('boundary_retries', {})[key] = len(draft['remainder'])
+        elif not view.iterator_retry and spans_by_method:
+            base = pool(config)/'units'/key
+            if retry := auto_include_retry.retry(base, key, draft, values, path, files, graph, pinned, cache):
+                draft, values = retry
+                inventory.setdefault('include_retries', {})[key] = draft['include_retry']['added']
+        if view.include_retry and 'include_retry' not in draft:
+            raise ReconError('orphaned include retry '+key)
         drafts[key] = draft, values
+    from . import auto_console_enroll
+    auto_console_enroll.discover(config, image, records, population, rows, excluded, inventory, drafts, profile, spans)
     inventory['summary'] = dict(candidates=len(drafts), functions=sum(
         len(plan['remainder']) for plan, _ in drafts.values()), skipped=len(inventory['skipped']))
     live = comparison.source_inputs(config.root)
@@ -445,7 +487,8 @@ def recheck(config, unit):
         raise ReconError('blocked owner '+unit)
     rows, state = auto.initialize(view, plan)
     rows = auto.checkpoint(view, plan, image, state, rows)
-    auto_repair.prerequisite(view, plan, image, state, rows)
+    if not auto_schedule.compiler_only(plan):
+        auto_repair.prerequisite(view, plan, image, state, rows)
     return auto.status(view)
 
 
@@ -458,9 +501,10 @@ def refresh(config):
         if (prior['revision'], prior['parent']) != (catalog['revision'], catalog['parent']):
             raise ReconError('changed reference or parent queue')
         for key in prior['units']:
-            if (auto_plan.folder(owner_view(config, key))/'plan.json').exists() and (
+            owner = auto_plan.folder(owner_view(config, key, drafts[key][0] if key in drafts else None))
+            if (owner/'plan.json').exists() and (
                     catalog['units'].get(key) != prior['units'][key]
-                    or auto.read(auto_plan.folder(owner_view(config, key))/'plan.json') != drafts[key][0]):
+                    or auto.read(owner/'plan.json') != drafts[key][0]):
                 raise ReconError('changed enrolled source '+key)
     atomic_json(path, catalog)
     return catalog, drafts, image
@@ -470,7 +514,7 @@ def _queues(config, catalog, drafts, policy):
     """Rank untouched drafts and measured owners, preserving recovery before new work."""
     ranked, measured = [], {}
     for key in catalog['order']:
-        view = owner_view(config, key)
+        view = owner_view(config, key, drafts[key][0])
         root = auto_plan.folder(view)
         if (root/'blocked.json').exists():
             continue
@@ -506,18 +550,39 @@ def _continuation(config, policy):
     return auto_schedule.Queue(view, auto.read(root/'plan.json'), auto.read(root/'run.json'), policy)
 
 
+def _providers(config, queues, policy, image):
+    """Share current consumer demand across local repairs, sampling and promotion."""
+    from . import auto_weak
+    leads = auto_weak.plan(config, queues, policy, image)
+    config.weak_providers = leads
+    if not leads:
+        return
+    for key, paths in leads.items():
+        policy.providers[key] = sorted(set(policy.providers.get(key, ())).union(paths))
+    for q in queues:
+        if not (q.interrupted or q.replay) and q.plan['units'].keys() & leads.keys():
+            q.refresh()
+
+
 def _prerequisites(measured, policy):
     """Plan compiler work even for owners with no eligible paid request."""
-    from . import auto_accessors, auto_returns
+    from . import auto_accessors, auto_issue_replay, auto_linkage, auto_returns, auto_stream_retry
     tasks = []
     for key, queue in measured.items():
-        if queue.interrupted or queue.replay or key in policy.mapped or key not in policy.scope:
+        if (queue.interrupted or queue.replay or key in policy.mapped or key not in policy.scope
+                or auto_schedule.compiler_only(queue.plan)):
             continue
         kinds = {row['kind'] for row in queue.blockers.values()}
         if auto_returns.pending(queue.plan, queue.rows):
             kinds.add('dispatch')
-        if next(auto_accessors.pairs(queue.plan, queue.rows), None):
+        if next(auto_accessors.pairs(queue.plan, queue.rows), None) or auto_issue_replay.reader_candidate(queue):
             kinds.add('type')
+        if auto_linkage.candidate(queue):
+            kinds.add('linkage')
+        if auto_stream_retry.candidate(queue):
+            kinds.add('stream')
+        if policy.providers.get(key):
+            kinds.add('provider')
         if not kinds:
             continue
         path = queue.plan['units'][key]
@@ -530,12 +595,13 @@ def _prerequisites(measured, policy):
                           storage='data' in kinds, needed_by=policy.providers.get(key, []),
                           **auto_schedule.completion(list(queue.rows.values()),
                                                      hint=queue.state.get('unit_counts', {}).get(key))))
-    return sorted(tasks, key=lambda task: (-task['issue_impact'], not task['needed_by'], task['remaining'],
+    return sorted(tasks, key=lambda task: (-task['issue_impact'], -len(task['needed_by']), task['remaining'],
                                            auto_schedule.gap_rank(task), task['unit']))
 
 
 def _repair(measured, tasks, image, limit, *, board=None):
     """Bound actual trials, not inspections. A rejected proposal is memoized by its inputs."""
+    from . import auto_issue_replay, auto_stream_retry
     trials = []
     pending = [t['unit'] for t in tasks]
     by_unit = {t['unit']: t for t in tasks}
@@ -544,12 +610,24 @@ def _repair(measured, tasks, image, limit, *, board=None):
             pending.sort(key=lambda key: -max((board.priorities.get(s, 0) for s in measured[key].blockers),
                                               default=0))
         task = by_unit[pending.pop(0)]
-        if not task['declarations'] and not task['needed_by']:
+        replay = None
+        if 'linkage' in task['blockers']:
+            replay = auto_repair.linkage
+        elif 'stream' in task['blockers']:
+            replay = auto_stream_retry.replay
+        if not replay and not task['declarations'] and not task['needed_by']:
             continue
         q = measured[task['unit']]
         if auto.paused(q.view):
             break
+        if replay:
+            if trial := replay(q, image):
+                trials.append(dict(unit=task['unit'], **trial))
+            continue
         if board and (trial := board.replay(q, image)):
+            trials.append(dict(unit=task['unit'], **trial))
+            continue
+        if trial := auto_issue_replay.replay_reader(q, image):
             trials.append(dict(unit=task['unit'], **trial))
             continue
         rows, state = auto.initialize(q.view, q.plan)
@@ -563,6 +641,11 @@ def _repair(measured, tasks, image, limit, *, board=None):
     return trials
 
 
+def _graph_plans(parent, drafts):
+    """The procedure index requires a static owner. Keep its bounded pass for confirmed listings."""
+    return [parent, *(p for p, _ in drafts.values() if not auto_schedule.compiler_only(p))]
+
+
 def preview(config, *, ledger=False, blockers=False):
     """Inspect priorities. Explicit ledger refresh may update private advisory indexes."""
     from .auto_blockers import classify
@@ -571,9 +654,10 @@ def preview(config, *, ledger=False, blockers=False):
     plan = auto.read(auto_plan.folder(auto_extend.extended(config))/'plan.json')
     profile = plan['profile']
     policy = auto_schedule.Policy(config, profile, production=True)
-    index = auto_ledger.index(policy, [plan, *(p for p, _ in drafts.values())], prepare=ledger)
+    index = auto_ledger.index(policy, _graph_plans(plan, drafts), prepare=ledger)
     order, measured = _queues(config, catalog, drafts, policy)
     queues = [_continuation(config, policy), *measured.values()]
+    _providers(config, queues, policy, image)
     auto_schedule.rank_types(queues)
     auto_refill.bind(policy, queues)
     board = auto_issues.Board(policy, queues)
@@ -596,7 +680,7 @@ def preview(config, *, ledger=False, blockers=False):
                                    **hints, **catalog['units'][key]))
     blocked = {k: dict(classify(v['reason']), path=v['path']) for k, v in catalog.get('skipped', {}).items()}
     for key in catalog['order']:
-        path = auto_plan.folder(owner_view(config, key))/'blocked.json'
+        path = auto_plan.folder(owner_view(config, key, drafts[key][0]))/'blocked.json'
         if path.exists():
             blocked[key] = dict(classify(auto.read(path)['reason']), path=catalog['units'][key]['path'])
     return dict(ready=ready, deferred=deferred, measured_pending=len(ready)+len(deferred), issues=board.summary(),
@@ -609,7 +693,7 @@ def preview(config, *, ledger=False, blockers=False):
 
 
 def run(config, units, limit=0, *, continuation=False, production=False, before_workers=None,
-        repair_continuation=False):
+        repair_continuation=False, _expanded=False):
     """Bound owner admissions independently from the number of model-capable jobs."""
     if type(units) is not int or units < 1 or type(limit) is not int or limit < 0:
         raise ReconError('expected a positive source limit and a nonnegative job limit')
@@ -625,7 +709,7 @@ def run(config, units, limit=0, *, continuation=False, production=False, before_
     if ledger:
         from . import auto_ledger
         parent = auto.read(auto_plan.folder(auto_extend.extended(config))/'plan.json')
-        index = auto_ledger.index(policy, [parent, *(p for p, _ in drafts.values())], prepare=True)
+        index = auto_ledger.index(policy, _graph_plans(parent, drafts), prepare=True)
     order, measured = _queues(config, catalog, drafts, policy)
     queues = [_continuation(config, policy)] if continuation and policy else []
     admitted, dispatched, stopped = [], 0, None
@@ -638,6 +722,8 @@ def run(config, units, limit=0, *, continuation=False, production=False, before_
         recovering = any(q.interrupted or q.replay for q in [*queues, *measured.values()])
         order = [] if recovering else [k for k in order if k not in measured]
         if not recovering:
+            if ledger:
+                _providers(config, [*queues, *measured.values()], policy, image)
             if continuation:
                 board = policy.board = auto_issues.Board(policy, [*queues, *measured.values()])
                 trials.extend(board.escalate(image, units))
@@ -658,7 +744,7 @@ def run(config, units, limit=0, *, continuation=False, production=False, before_
                 board.handoff(local.issue_skipped, list(measured))
             trials.extend(_repair(measured, _prerequisites(measured, policy), image, units-len(trials), board=board))
     for key in order[:units]:
-        view = owner_view(config, key)
+        view = owner_view(config, key, drafts[key][0])
         root = auto_plan.folder(view)
         if auto.paused(view):
             stopped = 'pause file'
@@ -675,7 +761,7 @@ def run(config, units, limit=0, *, continuation=False, production=False, before_
                 rows = auto.checkpoint(view, plan, image, state, rows)
             state['checked'] = ['baseline']
             atomic_json(root/'run.json', state)
-        trial = auto_repair.prerequisite(view, plan, image, state, rows)
+        trial = None if auto_schedule.compiler_only(plan) else auto_repair.prerequisite(view, plan, image, state, rows)
         if trial:
             trials.append(dict(unit=key, **trial))
         if policy:
@@ -691,6 +777,12 @@ def run(config, units, limit=0, *, continuation=False, production=False, before_
     if combined:
         queues.extend(measured.values())
     if queues and not stopped:
+        replays = None
+        if (not (combined and recovering) and not getattr(config, 'publication_pilot', False)
+                and (combined or limit)):
+            from . import auto_recompile
+            replays = policy.recompilations = auto_recompile.Replays(3*units)
+            replays.run(queues, image)
         auto_schedule.rank_types([*measured.values(), *(queues[:1] if continuation else [])])
         if ledger and not recovering:
             from . import auto_refill
@@ -700,19 +792,34 @@ def run(config, units, limit=0, *, continuation=False, production=False, before_
             board.refresh()
             selection['issues'] = board.save()
         if ledger and not recovering:
-            if limit and not config.publication_pilot and not order:
+            if limit and not config.publication_pilot and not order and not (replays and replays.pending):
                 selection['refill'] = auto_refill.replenish(policy, queues)
                 if selection['refill']:
                     log('Additional sibling offers', len(selection['refill']), flush=True)
+                elif (not _expanded and not trials and not (replays and replays.trials)
+                      and not any(q.eligible() for q in queues)
+                      and not any(auto.paused(q.view) for q in queues)
+                      and not selection.get('continuation_repair', {}).get('trials')):
+                    from . import auto_boundary
+                    if enrolled := auto_boundary.enroll(config, image, drafts, units):
+                        log('Retrying unbound owners', len(enrolled), flush=True)
+                        # Rebuild the scope, queue snapshots and ordering before
+                        # any worker or promotion can see a retired parent.
+                        return run(config, units, limit, continuation=continuation, production=production,
+                                   before_workers=before_workers, repair_continuation=repair_continuation,
+                                   _expanded=True)
             policy.inventory_inputs = image, catalog
             selection['ledger'] = auto_ledger.snapshot(config, policy, queues, drafts,
                                                       [k for k in order if k not in admitted], index)
         # A local production transaction must finish before the next paid
         # batch. Never change the selection of an interrupted transaction.
         local = combined and not recovering and before_workers and before_workers()
-        if local:
+        if local or replays and replays.pending:
             selection['local_only'] = True
         else:
+            if (ledger and not recovering and limit and not config.publication_pilot
+                    and (service := getattr(config, 'class_service', None))):
+                service.start()
             if combined and getattr(config, 'publication_pilot', False):
                 from . import auto_pilot
                 selection['pilot_owner'] = auto_pilot.restrict(queues, policy, config.pilot_remaining)
@@ -722,6 +829,9 @@ def run(config, units, limit=0, *, continuation=False, production=False, before_
                 dispatched, stopped = auto_schedule.dispatch(queues, image, limit)
             if board and not stopped and dispatched:
                 selection['issues'] = board.save()
+        if replays and replays.trials:
+            selection['recompiles'] = replays.summary()
+            trials.extend(replays.trials)
     result = dict(status(config), selected=admitted, dispatched=dispatched, repairs=trials,
                   **selection,
                   blockers={sid: info for q in queues for sid, info in q.blockers.items()},

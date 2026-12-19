@@ -11,10 +11,9 @@ import re
 import tempfile
 
 from .elf import ELF, Unusable
-from .layout import derive, derive_objects
-from .linker import linker_sections, appended_context, symbol_basis
-from .ownership import check_boundaries, public, identity
-from .unit import compare_unit, compare_other
+from .linker import appended_context
+from .measurement import Measurement
+from .ownership import _check_boundaries, public, identity
 from .runtime import select_runtime
 
 LEDGER_FIELDS = ('name', 'file_record', 'address', 'unit', 'size', 'state', 'percentage')
@@ -60,8 +59,9 @@ def read_manifest(path, program):
 
 
 def measure(program, manifest, *, manifest_directory=Path('.')):
-    layout, units, _ = derive(program)
-    data_layout = derive_objects(program)
+    measurement = Measurement(program)
+    layout, units = measurement.base.functions, measurement.base.units
+    data_layout = measurement.base.data
     by_id = {identity(s): s for s in program.symtab}
     records = {key(u['table'], u['index']): u for u in units}
     manifests = {r['unit']: r for r in manifest}
@@ -75,12 +75,12 @@ def measure(program, manifest, *, manifest_directory=Path('.')):
     sources = {records[k]['index']: obj for k, obj in inputs.items() if manifests[k]['kind'] != 'library'}
     libraries = [(records[k]['index'], obj) for k, obj in inputs.items() if manifests[k]['kind'] == 'library']
     runtime = select_runtime({records[k]['index']: obj for k, obj in inputs.items()})
-    context = appended_context(program, sources, [obj for _, obj in libraries], [i for i, _ in libraries])
+    context = appended_context(program, sources, [obj for _, obj in libraries], [i for i, _ in libraries],
+                               _measurement=measurement)
     if context:
-        basis = symbol_basis(program, context)
-        scoped_layout, _, _ = derive(basis)
-        layout = scoped_layout+[r for r in layout if (r['symbol_table'], r['symbol_index']) in context]
-        data_layout = derive_objects(basis)
+        scoped = measurement.layout(context)
+        layout = scoped.functions+tuple(r for r in layout if (r['symbol_table'], r['symbol_index']) in context)
+        data_layout = scoped.data
     objects, reports, others, library_reports, other_records = {}, [], [], [], []
     measured = defaultdict(list)
     required = defaultdict(set)
@@ -94,12 +94,12 @@ def measure(program, manifest, *, manifest_directory=Path('.')):
         obj = inputs[unit_key]
         if row['kind'] == 'library':
             index = records[unit_key]['index']
-            report, _ = compare_other(program, obj, file_record=index, appended=context)
+            report = measurement.other(obj, index, context)
             others.append(obj); library_reports.append(report)
             other_records.append(index)
         else:
             index = records[unit_key]['index']
-            report, _ = compare_unit(program, obj, file_record=index, appended=context, runtime=runtime)
+            report, _ = measurement.source(obj, index, context, runtime)
             reports.append(report); objects[index] = obj
         # Only results of the function judge can produce exact function rows.
         for check in report['checks']+report['header_copies']:
@@ -109,7 +109,7 @@ def measure(program, manifest, *, manifest_directory=Path('.')):
                 # A binding/layout failure cannot turn a content result into ownership.
                 measured[sid].append((unit_key, row['kind'], result))
                 if not owner.get(sid): owner[sid] = unit_key
-    made = linker_sections(program, [*objects.values(), *others])
+    made = measurement.linker_sections([*objects.values(), *others])
     for s in program.symtab:
         if ((s.kind in (1, 2, 6) or s.scope is not None) and 0 < s.section < len(program.sections) and
                 program.section(s.section).flags & 2 and s.section not in made):
@@ -136,8 +136,8 @@ def measure(program, manifest, *, manifest_directory=Path('.')):
                 candidate_records.add(candidate_key)
     for k in sorted(candidate_records-{r['unit'] for r in uncovered}):
         uncovered.append(dict(unit=k, name=public(records[k]['file']), basis='unsettled ownership'))
-    joint, _ = check_boundaries(program, reports, all_units=not uncovered, objects=objects,
-                                others=others, other_records=other_records)
+    joint, _ = _check_boundaries(program, reports, all_units=not uncovered, objects=objects,
+                                 others=others, other_records=other_records, measurement=measurement)
     if uncovered:
         joint['state'] = 'partial'
     joint['uncovered'] = uncovered

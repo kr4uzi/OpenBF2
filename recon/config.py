@@ -1,6 +1,6 @@
 """Configuration overlay and paths, independent of the current directory."""
 import copy
-from datetime import datetime
+from datetime import date, datetime, timezone
 import math
 from pathlib import Path
 import re
@@ -55,7 +55,7 @@ class Config:
                 if key in self.data:
                     raise ReconError(f'{key}: set only in recon.local.toml')
             if isinstance(self.data.get('spending'), dict):
-                for key in ('provider_managed', 'stop_at'):
+                for key in ('provider_managed', 'stop_at', 'cumulative_since'):
                     if key in self.data['spending']:
                         raise ReconError(f'spending.{key}: set only in recon.local.toml')
             committed_models = self.data.get('models', {})
@@ -107,7 +107,7 @@ class Config:
             raise ReconError('keys: use keys.local.toml, separate from configuration')
         spending = self.data.setdefault('spending', {})
         expect(spending, dict, 'spending')
-        if set(spending) - {'daily_limits', 'provider_managed', 'stop_at'}:
+        if set(spending) - {'daily_limits', 'provider_managed', 'stop_at', 'cumulative_since'}:
             raise ReconError('spending: unknown key')
         limits = spending.setdefault('daily_limits', {})
         expect(limits, dict, 'spending.daily_limits')
@@ -126,6 +126,20 @@ class Config:
                 raise ReconError('spending.provider_managed: key also in spending.daily_limits')
         if len(set(managed)) != len(managed):
             raise ReconError('spending.provider_managed: duplicate key name')
+        starts = spending.get('cumulative_since', {})
+        expect(starts, dict, 'spending.cumulative_since')
+        if starts != self.local.get('spending', {}).get('cumulative_since', {}):
+            raise ReconError('spending.cumulative_since: set only in recon.local.toml')
+        for name, value in starts.items():
+            if limits.get(name, 0) <= 0:
+                raise ReconError('spending.cumulative_since: expected a positive capped key')
+            expect(value, str, 'spending.cumulative_since')
+            try:
+                first = date.fromisoformat(value)
+            except ValueError:
+                raise ReconError('spending.cumulative_since: expected YYYY-MM-DD') from None
+            if first.isoformat() != value or first > datetime.now(timezone.utc).date():
+                raise ReconError('spending.cumulative_since: expected YYYY-MM-DD by today in UTC')
         stops = spending.get('stop_at', {})
         expect(stops, dict, 'spending.stop_at')
         if stops != self.local.get('spending', {}).get('stop_at', {}):
@@ -162,14 +176,22 @@ class Config:
             raise ReconError('run.executor: removed; configure models and tiers')
         if 'http_only' in run:
             expect(run['http_only'], bool, 'run.http_only')
-        for key, lower, upper in (('compile_workers', 0, 4), ('parallel_jobs', 1, 3),
-                                  ('random_seed', 0, 2**63-1)):
+        for key, lower, upper in (('compile_workers', 0, 4), ('parallel_jobs', 1, 12),
+                                  ('jobs_per_pass', 1, 24), ('near_match_attempts', 0, 8),
+                                  ('class_jobs', 0, 3), ('class_budget', 0, 10000),
+                                  ('random_seed', 0, 2**63-1), ('prompt_experiment_percent', 0, 50)):
             if key in run:
                 expect(run[key], int, 'run.' + key)
                 if not lower <= run[key] <= upper:
                     raise ReconError(f'run.{key}: expected {lower}..{upper}')
+        if 'workers_first' in run:
+            expect(run['workers_first'], bool, 'run.workers_first')
+        if run.get('class_jobs') and (not run.get('http_only') or not run.get('class_budget')
+                                      or run['class_jobs'] >= run.get('parallel_jobs', 1)):
+            raise ReconError('run.class_jobs: require HTTP, a class budget and spare worker capacity')
         if set(run) - {'workers', 'lease_seconds', 'max_attempts', 'gates', 'tmp_entries', 'tmp_depth',
-                       'http_only', 'compile_workers', 'parallel_jobs', 'random_seed'}:
+                       'jobs_per_pass', 'near_match_attempts', 'class_jobs', 'class_budget', 'workers_first',
+                       'http_only', 'compile_workers', 'parallel_jobs', 'random_seed', 'prompt_experiment_percent'}:
             raise ReconError('run: unknown key')
         from .chat import DEFAULTS
         chat = self.data.setdefault('chat', {})

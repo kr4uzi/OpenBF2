@@ -162,7 +162,7 @@ Pause and credential checks apply again before sending.
 An interrupted request with no durable answer may already have reached the
 service. The run records `delivery_uncertain`, preserves available counts and
 leaves missing usage and cost unknown. Both capped and provider-managed keys
-stop spending for that UTC day when cost is unknown. A limit, command timeout,
+stop spending for the key's accounting period when cost is unknown. A limit, command timeout,
 launch failure or nonzero command exit consumes no source attempt. For pilot and production
 jobs, the tier attempt limit also caps the total number of chat requests,
 including unsuccessful and interrupted requests. Resume finishes a saved
@@ -224,13 +224,21 @@ Input counts include cache reads and writes. Cost is uncached input and cache
 writes at `price_input`, cache reads at `price_cached` and output at
 `price_output`. Unreported optional cache counts stay unknown and are omitted
 from the cache pricing adjustment. Missing input or output counts leave tokens
-and cost unknown. Status includes per-model totals and today's per-key spending.
+and cost unknown. Status includes per-model totals and per-key spending for the current period.
 
 All entries sharing a key, including checks and trials, share its spending
 policy. For a local daily ceiling set a positive amount for the key label in
 `[spending.daily_limits]`. Zero disables requests. A key without a policy is
 blocked for pilots and production. Explicit protocol checks and disposable
 trials continue to allow unlisted keys.
+
+For one allowance that persists through midnight and restarts, set a positive
+amount in `[spending.daily_limits]` and add a start date for that key in
+`[spending.cumulative_since]` in the ignored local file. Use a quoted
+`YYYY-MM-DD` date no later than today in UTC. The same amount now covers
+all charges and reservations from that UTC date onward, inclusive. The class
+review allowance follows the same period. Status includes `since` for the key.
+Other keys keep their own policies. Retain the usage ledger for the entire period.
 
 To rely on the provider's allowance, list the label once in the ignored
 `recon.local.toml` and remove that label from `[spending.daily_limits]`.
@@ -251,10 +259,10 @@ For example, `routine = "2030-04-01T00:00:00+02:00"` stops new requests
 for that key from that instant, even after a daily reset. Requests already
 sent can finish. Local comparisons can still run.
 
-Before a request the engine replays usage for the UTC day, including paid
-answers pending comparison. For both policies, uncertain delivery or unknown
-cost blocks further requests for that key until the next UTC day. Reaching a
-local limit also returns `budget` and leaves work resumable the next day.
+Before a request the engine replays usage, including paid answers pending
+comparison. Uncertain delivery or unknown cost blocks further requests for
+that key. Reaching a local limit also returns `budget`. Daily limits reset at
+UTC midnight. A cumulative limit and any unresolved charges remain in force.
 **The ledger uses configured prices and service-reported usage.** A final
 charge can cross the local limit. Usage survives midnight.
 
@@ -264,7 +272,7 @@ cost under the accounting lock, including when a saved batch runs alone.
 It prices the full output allowance and counts one input token per
 JSON-escaped request byte plus 1,024 for message framing, using the higher
 of the input and cached rates. All models sharing the key share this limit.
-If today's charges plus outstanding reservations and the proposed request
+If charges for the period plus outstanding reservations and the proposed request
 exceed the limit, the request waits for a later resume without consuming
 an attempt. The reported cost replaces the reservation on receipt.
 

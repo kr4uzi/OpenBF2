@@ -158,8 +158,8 @@ def _same_object(root, row, entry, previous, current):
     raise ValueError('no matching production function receipt')
 
 
-def covered(config, profile):
-    """Return scheduling hints only for a fully accounted production snapshot."""
+def _installed(config, profile):
+    """Identify one authenticated installation before considering its judge."""
     try:
         root = config.root
         program = profile['program']
@@ -168,7 +168,7 @@ def covered(config, profile):
         mapping = 'targets/'+program+'/build.json'
         target = headers._path(root, mapping)
         if not target.is_file():
-            return {}
+            return None
         desc = build.validate_description(json.loads(target.read_bytes()))
         live = comparison.source_inputs(root) | {mapping: file_hash(target)}
         _check(live[mapping] == digest(desc) and file_hash(config.original(program)) == profile['program_sha256'])
@@ -191,7 +191,64 @@ def covered(config, profile):
                     receipt = dict(receipt, units=rows)
                 matches.append(receipt)
         if len(matches) == 1:
-            return _symbols(root, profile, desc, live, matches[0])
+            return desc, live, matches[0]
     except (OSError, ValueError, LookupError, TypeError, AttributeError, RuntimeError, ReconError):
         pass
+    return None
+
+
+def refresh(config, study):
+    """Warm the applying supervisor from a fresh replay of an older installation."""
+    from match import ELF
+    from . import auto, auto_plan, auto_promote
+    if getattr(config, 'production_objects', None) is None or study.get('status') != 'validated':
+        return
+    path = auto_plan.folder(config)/'plan.json'
+    if not path.is_file():
+        return
+    profile = auto.read(path)['profile']
+    installed = _installed(config, profile)
+    if not installed:
+        return
+    desc, live, receipt = installed
+    if not isinstance(receipt['units'][0], dict):
+        return
+    judge = receipt['units'][0].get('judge')
+    if judge == profile['judge_sha256'] or not isinstance(judge, str) or not re.fullmatch('[a-f0-9]{64}', judge):
+        return
+    key = digest([live, receipt, profile['judge_sha256']])
+    if getattr(config, 'production_hints', (None,))[0] == key:
+        return
+    root = config.root
+    # The archived receipt must be consistent apart from its judge. Its
+    # symbols are never returned directly or used as fresh comparison facts.
+    prior = _symbols(root, dict(profile, judge_sha256=judge), desc, live, receipt)
+    auto_promote._guard(root, None)
+    baseline = auto_promote._live(root)
+    _check(auto_promote.hashes(baseline) == live)
+    files = {k: v for k, v in baseline.items() if k != auto_promote.MAPPING}
+    # Prefer a discovery unit so this check never needs the pool it is about to schedule.
+    unit = next((k for k in stream_units.TARGETS if k in desc['units']), receipt['units'][0]['unit'])
+    selected = ownership_profile.select(config, study['winner'], unit)
+    image = ELF.read(config.original(profile['program']))
+    _check(selected['status'] == 'validated' and sha256(image.data).hexdigest() == profile['program_sha256']
+           and all(selected[k] == profile[k] for k in ('program', 'program_sha256', 'judge_sha256', 'identity', 'spec')))
+    units, joint = auto_promote.replay(config, image, baseline, files, desc, {}, selected, {})
+    current = dict(receipt, units=units, joint=joint)
+    _check(_installed(config, profile) == installed and _symbols(root, profile, desc, live, current) == prior)
+    config.production_hints = key, units, joint
+
+
+def covered(config, profile):
+    """Return scheduling hints only for a fully accounted production snapshot."""
+    installed = _installed(config, profile)
+    if installed:
+        desc, live, receipt = installed
+        try:
+            hints = getattr(config, 'production_hints', None)
+            if hints and hints[0] == digest([live, receipt, profile['judge_sha256']]):
+                receipt = dict(receipt, units=hints[1], joint=hints[2])
+            return _symbols(config.root, profile, desc, live, receipt)
+        except (OSError, ValueError, LookupError, TypeError, AttributeError, RuntimeError, ReconError):
+            pass
     return {}

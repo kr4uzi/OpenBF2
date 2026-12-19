@@ -31,8 +31,15 @@ def _queues(root):
         yield main
     pool = root/'auto-pool/units'
     if pool.is_dir() and pool.resolve() == pool:
+        from . import auto_boundary, auto_header_retry, auto_include_retry, auto_iterator
+        suffixes = (auto_boundary.SUFFIX, auto_header_retry.SUFFIX, auto_include_retry.SUFFIX, auto_iterator.SUFFIX)
         for path in sorted(pool.iterdir()):
-            if _UNIT.fullmatch(path.name.removesuffix('-headers')) and (path/'run.json').is_file():
+            key, dash, suffix = path.name.partition('-')
+            if not _UNIT.fullmatch(key) or dash and dash+suffix not in suffixes:
+                continue
+            if not dash and any((pool/(key+s)).exists() for s in suffixes):
+                continue
+            if (path/'run.json').is_file():
                 yield path
 
 

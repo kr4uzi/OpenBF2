@@ -16,6 +16,8 @@ _LABELS = {
 
 
 def _header(kind):
+    if kind in family.READERS:
+        return family.serial.STREAM
     return 'src/Core/Ids.h' if kind == 'external-interface-id' else auto_returns.BASE
 
 
@@ -43,14 +45,47 @@ def _receipt(state, kind, plan, item, row):
     return key, trials.get(key)
 
 
+def _trials(q, item, kind):
+    """Offer alternatives only after a measured mismatch on the same inputs."""
+    row = q.rows[item['symbol']]
+    key, trial = _receipt(q.state, kind, q.plan, item, row)
+    yield kind, key, trial
+    if (kind == family.REGISTRY and trial and trial.get('state') == 'different'
+            and trial.get('status') == 'rejected' and not trial.get('storage')):
+        key, followup = _receipt(q.state, family.SCALAR, q.plan, item, row)
+        if followup or family.has_flag(q, item):
+            yield family.SCALAR, key, followup
+    if kind != family.READ:
+        return
+    for following in family.BODY_READERS:
+        headers = [family.serial.STREAM] if kind == family.READ else []
+        if (not trial or trial.get('kind') != kind or trial.get('symbol') != item['symbol']
+                or trial.get('owners') != [item['unit']] or trial.get('headers') != headers
+                or trial.get('status') != 'rejected' or trial.get('state') != 'different'
+                or not trial.get('measured') or trial.get('reason') != 'target remains unresolved'
+                or trial.get('storage')):
+            return
+        kind = following
+        key, trial = _receipt(q.state, kind, q.plan, item, row)
+        yield kind, key, trial
+
+
 def tasks(board):
     """Require a current compiler receipt and, for shared event methods, multiple owners."""
     policy = board.policy
     for group in board.issues:
         kind = _LABELS.get(group['label'])
-        if (not kind or group['header'] != _header(kind) or group['status'] == 'conflict'
-                or kind != 'external-interface-id' and len({m['unit'] for m in group['members']}) < 2):
+        if group['status'] == 'conflict':
             continue
+        # A parked reader can use the typed stream independently of any
+        # request about an event base or writer in the same file.
+        if (group['label'] == 'individual symbol' and group['header'] is None and len(group['members']) == 1
+                and group['members'][0].get('source', '').startswith('src/Game/GameEvents/')):
+            kind = family.READ
+        elif (not kind or group['header'] != _header(kind)
+              or kind != 'external-interface-id' and len({m['unit'] for m in group['members']}) < 2):
+            continue
+        path = _header(kind)
         peers = family.siblings(board, group, kind, auto_type_shared._BODIES)
         for m in [*group['members'], *peers]:
             sid, unit = m['symbol'], m['unit']
@@ -63,33 +98,27 @@ def tasks(board):
                     or unit in policy.mapped or policy.covered.get(sid) == unit
                     or policy.owners is not None and unit not in policy.owners):
                 continue
-            header = '/checkout/'+group['header']
-            pin = m.get('header_sha256')
-            if (not pin or row['dependencies'].get(header) != dict(path=header, sha256=pin)
-                    or q.state['files'].get(group['header']) != pin):
+            header = '/checkout/'+path
+            pin = family.serial._STREAM_SHA if kind == family.READ else m.get('header_sha256')
+            if (not pin or row.get('dependencies', {}).get(header) != dict(path=header, sha256=pin)
+                    or q.state['files'].get(path) != pin):
                 continue
             item, = [i for i in plan['pilot']+plan['remainder'] if i['symbol'] == sid]
-            key, previous = _receipt(q.state, kind, plan, item, row)
-            task = dict(key=key, kind=kind, unit=unit, symbol=sid, issue=group['id'],
-                        impact=group['impact'], status='pending')
-            if previous:
-                task.update(status=previous['status'])
-                if previous.get('storage'):
-                    task.update(status='storage', globals=previous['storage']['globals'])
-            yield task, q, item, pin
-            # Try inline value helpers only after the basic registry lookup
-            # compiled but disagreed. Never repeat a provisional storage match.
-            if (kind == family.REGISTRY and previous and previous.get('state') == 'different'
-                    and previous.get('status') == 'rejected' and not previous.get('storage')):
-                key, next_trial = _receipt(q.state, family.SCALAR, plan, item, row)
-                if not next_trial and not family.has_flag(q, item):
+            if kind == family.READ:
+                report = q.state['finished'].get(sid, {})
+                if (report.get('status') != 'parked' or sid in policy.covered
+                        or auto_blockers.data_only(report.get('best') or {}) or not q.state.get('snapshot')
+                        or getattr(q.view, 'pool_unit', None) != unit or plan['pilot'] or plan.get('destructor_family')
+                        or not family.has_reader(q, item)):
                     continue
-                sibling = dict(task, key=key, kind=family.SCALAR, status='pending')
-                if next_trial:
-                    sibling['status'] = next_trial['status']
-                    if next_trial.get('storage'):
-                        sibling.update(status='storage', globals=next_trial['storage']['globals'])
-                yield sibling, q, item, pin
+            for attempt, key, previous in _trials(q, item, kind):
+                task = dict(key=key, kind=attempt, unit=unit, symbol=sid, issue=group['id'],
+                            impact=group['impact'], status='pending')
+                if previous:
+                    task.update(status=previous['status'])
+                    if previous.get('storage'):
+                        task.update(status='storage', globals=previous['storage']['globals'])
+                yield task, q, item, pin
 
 
 def _prepare(q, item, image, task, pin):
@@ -109,6 +138,16 @@ def _prepare(q, item, image, task, pin):
     body = proposal.get('body', '').encode() or None
     if body:
         comparison.body_bytes(body)
+    if task['kind'] in family.BODY_READERS:
+        # A previous worker may have supplied this very body.
+        if not body or (task['kind'], task['key'], None) not in _trials(q, item, family.READ):
+            return
+        candidate = sha256(body).hexdigest()
+        prior = q.state.get('retried', {}).get(sid, {}).get('report', {})
+        if any(e.get('candidate') == candidate
+               for report in (q.state['finished'][sid], prior)
+               for job in report.get('runs', ()) for e in job.get('evidence', ())):
+            return
     return proposal, body
 
 
@@ -130,8 +169,11 @@ def run(board, image, limit):
         if not prepared:
             continue
         proposal, body = prepared
-        trial = auto_repair.check(q.view, q.plan, image, q.state, q.rows, task['key'], item,
-                                  proposal, body, shared=task['kind'])
+        if task['kind'] in family.BODY_READERS:
+            trial = auto_repair.check_reader(q, image, task, item, pin, proposal, body)
+        else:
+            trial = auto_repair.check(q.view, q.plan, image, q.state, q.rows, task['key'], item,
+                                      proposal, body, shared=task['kind'])
         if trial['status'] != 'accepted':
             q.state.setdefault('type_trials', {})[task['key']] = trial
             atomic_json(q.root/'run.json', q.state)
