@@ -20,6 +20,18 @@
     }
   },
   "units": {
+    "33:1006": {
+      "bodies": {
+        "33:21266": "slot_33_21266",
+        "33:48076": "slot_33_48076",
+        "33:55129": "slot_33_55129"
+      },
+      "kind": "source",
+      "name": "ExplosionEffectMolotovCocktail.cpp",
+      "option_set": "streams",
+      "partial": {},
+      "source": "src/Game/Objects/Fx/ExplosionEffectMolotovCocktail.cpp"
+    },
     "33:1012": {
       "bodies": {
         "33:12963": "slot_33_12963",
@@ -135,6 +147,16 @@
       "option_set": "streams",
       "runtime": "33:34",
       "source": "src/Game/MapInfo.cpp"
+    },
+    "33:1340": {
+      "bodies": {
+        "33:46415": "slot_33_46415"
+      },
+      "kind": "source",
+      "name": "KitPart.cpp",
+      "option_set": "streams",
+      "partial": {},
+      "source": "src/Game/Objects/Game/KitPart.cpp"
     },
     "33:145": {
       "bodies": {

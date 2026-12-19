@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 502" width="1080" height="502" role="img" aria-labelledby="heading description">
 <title id="heading">Translation unit coverage</title>
-<desc id="description">9 of 1,269 known file scopes complete. 51 measured partial units are excluded from the complete count. 39 binaries have only estimates from 7,657 C/C++ objects. 2 binaries have unknown totals.</desc>
+<desc id="description">9 of 1,269 known file scopes complete. 53 measured partial units are excluded from the complete count. 39 binaries have only estimates from 7,657 C/C++ objects. 2 binaries have unknown totals.</desc>
 <rect width="1080" height="502" rx="18" fill="#101c29"/>
 <rect x="38" y="40" width="4" height="9" rx="1" fill="#74bafc"/>
 <rect x="45" y="34" width="4" height="15" rx="1" fill="#74bafc"/>
@@ -13,21 +13,21 @@
 <rect x="40" y="158" width="13" height="13" rx="3" fill="#53dfb6"/>
 <text x="60" y="170" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="17" font-weight="500" fill="#abc0cf" text-anchor="start" letter-spacing="0">Complete</text>
 <text x="40" y="202" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="22" font-weight="650" fill="#f1f6fa" text-anchor="start" letter-spacing="0">9</text>
-<rect x="47.0922" y="123" width="40.1891" height="16" rx="0" fill="#e58890"><title>Partial · 51 file scopes</title></rect>
+<rect x="47.0922" y="123" width="41.7652" height="16" rx="0" fill="#e58890"><title>Partial · 53 file scopes</title></rect>
 <rect x="210" y="158" width="13" height="13" rx="3" fill="#e58890"/>
 <text x="230" y="170" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="17" font-weight="500" fill="#abc0cf" text-anchor="start" letter-spacing="0">Partial</text>
-<text x="210" y="202" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="22" font-weight="650" fill="#f1f6fa" text-anchor="start" letter-spacing="0">51</text>
+<text x="210" y="202" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="22" font-weight="650" fill="#f1f6fa" text-anchor="start" letter-spacing="0">53</text>
 <rect x="380" y="158" width="13" height="13" rx="3" fill="#ffbf69"/>
 <text x="400" y="170" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="17" font-weight="500" fill="#abc0cf" text-anchor="start" letter-spacing="0">Unresolved</text>
 <text x="380" y="202" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="22" font-weight="650" fill="#f1f6fa" text-anchor="start" letter-spacing="0">0</text>
-<rect x="87.2813" y="123" width="0.788022" height="16" rx="0" fill="#baa5ff"><title>Library · 1 file scope</title></rect>
+<rect x="88.8574" y="123" width="0.788022" height="16" rx="0" fill="#baa5ff"><title>Library · 1 file scope</title></rect>
 <rect x="550" y="158" width="13" height="13" rx="3" fill="#baa5ff"/>
 <text x="570" y="170" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="17" font-weight="500" fill="#abc0cf" text-anchor="start" letter-spacing="0">Library</text>
 <text x="550" y="202" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="22" font-weight="650" fill="#f1f6fa" text-anchor="start" letter-spacing="0">1</text>
-<rect x="88.0693" y="123" width="571.316" height="16" rx="0" fill="#74bafc"><title>No source · 725 file scopes</title></rect>
+<rect x="89.6454" y="123" width="569.74" height="16" rx="0" fill="#74bafc"><title>No source · 723 file scopes</title></rect>
 <rect x="720" y="158" width="13" height="13" rx="3" fill="#74bafc"/>
 <text x="740" y="170" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="17" font-weight="500" fill="#abc0cf" text-anchor="start" letter-spacing="0">No source</text>
-<text x="720" y="202" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="22" font-weight="650" fill="#f1f6fa" text-anchor="start" letter-spacing="0">725</text>
+<text x="720" y="202" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="22" font-weight="650" fill="#f1f6fa" text-anchor="start" letter-spacing="0">723</text>
 <rect x="659.385" y="123" width="380.615" height="16" rx="0" fill="#506681"><title>Unmeasured · 483 file scopes</title></rect>
 <rect x="890" y="158" width="13" height="13" rx="3" fill="#506681"/>
 <text x="910" y="170" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="17" font-weight="500" fill="#abc0cf" text-anchor="start" letter-spacing="0">Unmeasured</text>
