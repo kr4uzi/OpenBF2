@@ -28,7 +28,7 @@ unsigned int MemStream::read(void* dest, unsigned int n)
 /* recon:slot_33_13234 */ {
     if (!n)
         return 0;
-    BF_ASSERT(m_buffer && dest != 0);
+    BF_ASSERT(m_buffer && dest != 0); // BF2_r.exe line 33
 
     const unsigned int count = m_position + n <= m_size ? n : m_size - m_position;
 
@@ -41,7 +41,7 @@ unsigned int MemStream::write(const void* src, unsigned int n)
 /* recon:slot_33_32759 */ {
     if (!n)
         return 0;
-    BF_ASSERT(m_buffer && src != 0);
+    BF_ASSERT(m_buffer && src != 0); // BF2_r.exe line 50
 
     if (m_sizeLimit && m_position + n > m_sizeLimit)
         return 0;
@@ -110,7 +110,7 @@ unsigned int MemStream::getSizeLimit()               /* recon:slot_33_19085 */ {
 
 void MemStream::setMaxSize(unsigned int n)
 /* recon:slot_33_35232 */ {
-    BF_ASSERT(!m_buffer);
+    BF_ASSERT(!m_buffer); // BF2_r.exe line 152
     m_buffer = new char[n];
     m_maxSize = n;
 } /* end:slot_33_35232 */
@@ -127,27 +127,27 @@ void MemStream::clear()
 
 IAsyncResult* MemStream::beginRead(void* dest, unsigned int offset, unsigned int n)
 /* recon:slot_33_55296 */ {
-    BF_ASSERT(m_buffer && dest != 0);
+    BF_ASSERT(m_buffer && dest != 0); // BF2_r.exe line 175
     memcpy(dest, m_buffer + offset, n);
     return new DummySyncResult<unsigned int>(n);
 } /* end:slot_33_55296 */
 
 unsigned int MemStream::endRead(IAsyncResult* result)
 /* recon:slot_33_59636 */ {
-    BF_ASSERT(result != 0);
+    BF_ASSERT(result != 0); // BF2_r.exe line 186
     return static_cast<DummySyncResult<unsigned int>*>(result)->getValue();
 } /* end:slot_33_59636 */
 
 IAsyncResult* MemStream::beginWrite(const void* src, unsigned int offset, unsigned int n)
 /* recon:slot_33_49311 */ {
-    BF_ASSERT(m_buffer && src != 0);
+    BF_ASSERT(m_buffer && src != 0); // BF2_r.exe line 193
     memcpy(m_buffer + offset, src, n);
     return new DummySyncResult<unsigned int>(n);
 } /* end:slot_33_49311 */
 
 unsigned int MemStream::endWrite(IAsyncResult* result)
 /* recon:slot_33_46362 */ {
-    BF_ASSERT(result != 0);
+    BF_ASSERT(result != 0); // BF2_r.exe line 204
     return static_cast<DummySyncResult<unsigned int>*>(result)->getValue();
 } /* end:slot_33_46362 */
 

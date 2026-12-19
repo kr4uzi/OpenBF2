@@ -47,7 +47,7 @@ void ClientInfo::setFromDataBlock(const void* data, unsigned int size)
     bs.readString(m_clanTag);
     bs.readString(m_gameSpyAuthString);
     m_usesVoip = bs.readBool();
-    BF_ASSERT(bs.getErrorStatus() == io::BSNoError);
+    BF_ASSERT(bs.getErrorStatus() == io::BSNoError); // BF2_r.exe line 28
 } /* end:slot_33_30676 */
 
 const unsigned char* ClientInfo::getNetBuffer()
@@ -75,7 +75,7 @@ void ClientInfo::updateNetBuffer()
     bs.writeString(std::string(m_clanTag, 0, 32));
     bs.writeString(std::string(m_gameSpyAuthString, 0, 92));
     bs.writeBool(m_usesVoip);
-    BF_ASSERT(bs.getErrorStatus() == io::BSNoError);
+    BF_ASSERT(bs.getErrorStatus() == io::BSNoError); // BF2_r.exe line 52
     int bytes = (bs.getBitPosition() + 7) / 8;
     m_netBuffer.resize(bytes, 0);
     m_shouldUpdateNetBuffer = false;

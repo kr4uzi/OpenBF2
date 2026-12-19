@@ -1,6 +1,6 @@
 /* RECON: partial 33:1137 */ #include "DemoSpectatorCamera.h"
 #include "../../Platform/X87Compat.h"
-
+#include "../../Core/Debug.h"
 #include "DemoRecorder.h"
 #include "../IGame.h"
 #include "../SingletonServer.h"
@@ -168,10 +168,10 @@ DemoSpectatorCamera::Mode DemoSpectatorCamera::intToMode(int value)
     case 0:  return Mode_FreeFlying;
     case 1:  return Mode_FollowPlayer;
     default:
-        {
-            char msg[320];
-            (void)msg;
-        }
+        if (assertionsEnabled)
+            Debug(DebugTypeAssert, __FILE__, __LINE__, "0") // BF2_r.exe line 751
+                << "bad mode (" << value
+                << ") in camera stream";
         return Mode_FreeFlying;
     }
 } /* end:slot_33_49840 */

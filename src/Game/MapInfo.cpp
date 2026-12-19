@@ -62,7 +62,7 @@ void MapInfo::setFromDataBlock(const void* data, unsigned int size)
     bs.readSigned(m_challengeOrdinal);
     m_field18 = bs.readBool();
     m_field19 = bs.readBool();
-    BF_ASSERT(bs.getErrorStatus() == io::BSNoError);
+    BF_ASSERT(bs.getErrorStatus() == io::BSNoError); // BF2_r.exe line 55
 } /* end:slot_33_39785 */
 
 const void* MapInfo::getNetBuffer()
@@ -96,7 +96,7 @@ void MapInfo::updateNetBuffer()
     bs.writeSigned(m_challengeOrdinal);
     bs.writeBool(m_field18);
     bs.writeBool(m_field19);
-    BF_ASSERT(bs.getErrorStatus() == io::BSNoError);
+    BF_ASSERT(bs.getErrorStatus() == io::BSNoError); // BF2_r.exe line 89
     int bytes = (bs.getBitPosition() + 7) / 8;
     m_netBuffer.resize(bytes, 0);
     m_netBufferDirty = false;

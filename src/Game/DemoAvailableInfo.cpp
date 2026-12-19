@@ -53,20 +53,20 @@ void DemoAvailableInfo::setFromDataBlock(const void* data, unsigned int size)
 
     char buffer[257];
     const unsigned int urlLen = bs.readUnsigned(8);
-    BF_ASSERT(urlLen < 256);
+    BF_ASSERT(urlLen < 256); // BF2_r.exe line 36
     std::memset(buffer, 0, sizeof(buffer));
     for (unsigned int i = 0; i < urlLen; ++i)
         buffer[i] = static_cast<char>(bs.readUnsigned(8));
     m_url = buffer;
 
     const unsigned int mapNameLen = bs.readUnsigned(8);
-    BF_ASSERT(mapNameLen < 256);
+    BF_ASSERT(mapNameLen < 256); // BF2_r.exe line 43
     std::memset(buffer, 0, sizeof(buffer));
     for (unsigned int i = 0; i < mapNameLen; ++i)
         buffer[i] = static_cast<char>(bs.readUnsigned(8));
     m_mapName = buffer;
 
-    BF_ASSERT(bs.getErrorStatus() == io::BSNoError);
+    BF_ASSERT(bs.getErrorStatus() == io::BSNoError); // BF2_r.exe line 49
 } /* end:slot_33_42716 */
 
 const void* DemoAvailableInfo::getNetBuffer()
@@ -98,7 +98,7 @@ void DemoAvailableInfo::updateNetBuffer()
     for (unsigned int i = 0; i < mapNameLen; ++i)
         bs.writeUnsigned(m_mapName[i], 8);
 
-    BF_ASSERT(bs.getErrorStatus() == io::BSNoError);
+    BF_ASSERT(bs.getErrorStatus() == io::BSNoError); // BF2_r.exe line 79
     int bytes = (bs.getBitPosition() + 7) / 8;
     m_netBuffer.resize(bytes, 0);
     m_dirty = false;
