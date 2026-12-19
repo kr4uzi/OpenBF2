@@ -373,6 +373,58 @@ class EventFields(unittest.TestCase):
         self.measure.assert_called_once()
         self.assertEqual(comparison.source_inputs(self.q.root/'current'), before)
 
+    def reject_values(self):
+        self.reject_references()
+        self.after['33:7'].update(state='different', percentage=85)
+        trial, = self.board.escalate(self.image, 1)
+        self.assertEqual((trial['kind'], trial['reason']), (family.VALUES, 'target remains unresolved'))
+        self.measure.reset_mock()
+        self.after['33:7'].update(state='exact', percentage=100)
+
+    def test_four_measured_misses_offer_one_grouped_reader_in_stack_order(self):
+        self.reject_values()
+        self.assertEqual(self.board.escalate(self.image, 0), [])
+        trial, = self.board.escalate(self.image, 1)
+        self.assertEqual((trial['kind'], trial['status']), ('event-grouped-fields', 'accepted'))
+        self.assertEqual(self.measure.call_count, 2)
+        for call in self.measure.call_args_list:
+            self.assertEqual(call.args[4], self.q.plan['remainder'])
+            edits = call.kwargs['replacements']
+            self.assertEqual(edits.keys(), {PATH})
+            text = edits[PATH].decode()
+            self.assertIn('        int m_active;\n        int m_count;\n    } words;', text)
+            self.assertIn('''    words.m_count = 0;
+    stream->readBits(&words.m_count, 8);
+    m_count = static_cast<unsigned char>(words.m_count);
+
+    words.m_active = 0;
+    stream->readBits(&words.m_active, 1);
+    m_active = (words.m_active == 1);''', text)
+        self.assertEqual(self.q.state['finished']['33:7']['status'], 'parked')
+        self.assertEqual(self.board.escalate(self.image, 1), [])
+
+    def test_grouped_reader_requires_current_misses_and_distinct_linked_words(self):
+        self.reject_values()
+        for previous in self.q.state['type_trials'].values():
+            with patch.dict(previous, measured=None):
+                self.assertFalse(any(t['status'] == 'pending' for t, *_ in auto_issue_tasks.tasks(self.board)))
+        code = self.image.data
+        reused = code.replace(bytes.fromhex('8d45f0'), bytes.fromhex('8d45f4'))
+        self.assertNotEqual(code, reused)
+        with patch('recon.auto_startup._code', return_value=reused):
+            self.assertEqual(self.board.escalate(self.image, 1), [])
+        self.measure.assert_not_called()
+
+    def test_grouped_reader_miss_is_recorded_once_without_queue_edits(self):
+        self.reject_values()
+        before = self.q.state['files'].copy()
+        self.after['33:7'].update(state='different', percentage=95)
+        trial, = self.board.escalate(self.image, 1)
+        self.assertEqual((trial['kind'], trial['reason']), (family.GROUPED, 'target remains unresolved'))
+        self.assertEqual(self.board.escalate(self.image, 1), [])
+        self.measure.assert_called_once()
+        self.assertEqual(comparison.source_inputs(self.q.root/'current'), before)
+
     def test_unsupported_body_is_filtered_before_loading_linked_evidence(self):
         self.queue(source=TEXT.replace('    int active', '    reset();\n    int active'))
         self.assertEqual(self.board.escalate(self.image, 1), [])
@@ -411,6 +463,12 @@ class EventFields(unittest.TestCase):
         self.assertIsNone(family._values('RoundEvent', header.replace('int m_roundId', 'unsigned int m_roundId'),
                                          original, widths))
         self.assertIsNone(family._values('RoundEvent', header, original, [8, 32, 32]))
+        grouped = family._grouped('RoundEvent', header, original, widths)
+        self.assertIn('        int m_victoryType;\n        int m_winnerTeamId;\n        int m_roundId;', grouped)
+        self.assertEqual([line.strip() for line in grouped.splitlines() if ' = words.' in line],
+                         [f'm_{n} = words.m_{n};' for n in ('roundId', 'winnerTeamId', 'victoryType')])
+        self.assertIsNone(family._grouped('RoundEvent', header.replace('int m_roundId', 'unsigned int m_roundId'),
+                                          original, widths))
 
     def test_mixed_reads_preserve_the_tail_and_reject_unknown_operations(self):
         prefix = BODY[:BODY.index('    int active')]

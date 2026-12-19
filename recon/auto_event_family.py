@@ -15,7 +15,8 @@ READ = 'event-typed-fields'
 DECODE = 'event-decoded-fields'
 REFERENCES = 'event-field-references'
 VALUES = 'event-field-values'
-BODY_READERS = (DECODE, REFERENCES, VALUES)
+GROUPED = 'event-grouped-fields'
+BODY_READERS = (DECODE, REFERENCES, VALUES, GROUPED)
 READERS = (READ, *BODY_READERS)
 _HEADER = re.compile(r'src/Game/(?:GameEvents|Common)/(\w+Event)\.h', re.ASCII)
 _READER = re.compile(r'dice::hfe::(\w+Event)::deSerialize\(dice::hfe::io::BitStream\*\)', re.ASCII)
@@ -297,6 +298,27 @@ def _values(cls, header, original, widths):
                       *reads, '', events._ERROR, '}'])
 
 
+def _grouped(cls, header, original, widths):
+    """Try one local record for the independently zeroed input words."""
+    fields = _member_reads(cls, header, original, widths)
+    if not fields:
+        return
+    # scalar_reader checks descending stack addresses, four bytes apart.
+    # Declare the record in address order but keep the reads in wire order.
+    words = [f'        int {member};' for _, member, _ in reversed(fields)]
+    reads = []
+    for kind, member, bits in fields:
+        word = 'words.'+member
+        value = word
+        if kind == 'bool':
+            value = f'({word} == 1)'
+        elif kind != 'int':
+            value = f'static_cast<{kind}>({word})'
+        reads.extend([f'    {word} = 0;', f'    stream->readBits(&{word}, {bits});',
+                      f'    {member} = {value};', ''])
+    return '\n'.join(['{', '    struct', '    {', *words, '    } words;', '', *reads, events._ERROR, '}'])
+
+
 def reader(cls, text, marker, headers, header, image, symbol, calls, listing, *, kind=READ):
     """Check ordered readBits calls before trying alternate spellings of the scalar reads."""
     stream = headers[serial.STREAM].encode()
@@ -322,7 +344,7 @@ def reader(cls, text, marker, headers, header, image, symbol, calls, listing, *,
         code = auto_startup._code(image, symbol)
         changed = events.scalar_reader(original, code, calls, symbol.value, target)
         if changed and kind != DECODE:
-            render = {REFERENCES: _references, VALUES: _values}[kind]
+            render = {REFERENCES: _references, VALUES: _values, GROUPED: _grouped}[kind]
             changed = render(cls, headers[header], original, widths)
         if changed:
             return dict(kind=kind, type='dice::hfe::io::BitStream', body=changed, changes={})
