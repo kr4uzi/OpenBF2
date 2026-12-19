@@ -581,6 +581,22 @@
       "runtime": "33:34",
       "source": "src/AI/AIInterface/BFKnowledge/BFCollisionHandler.cpp"
     },
+    "33:4248": {
+      "bodies": {
+        "33:36102": "slot_33_36102",
+        "33:37099": "slot_33_37099",
+        "33:42945": "slot_33_42945"
+      },
+      "kind": "source",
+      "name": "AIObjectArmament.cpp",
+      "option_set": "streams",
+      "partial": {
+        "33:37099": "different",
+        "33:42945": "different"
+      },
+      "runtime": "33:34",
+      "source": "src/AI/AIInterface/BFKnowledge/AIObjectArmament.cpp"
+    },
     "33:4284": {
       "bodies": {
         "33:42179": "slot_33_42179",
