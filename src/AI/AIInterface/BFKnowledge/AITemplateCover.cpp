@@ -88,7 +88,8 @@ const Vec3& AITemplateCover::getPortalCenter(unsigned int portal) const
 } /* end:slot_33_49291 */
 
 const Vec3& AITemplateCover::getPortalNormal(unsigned int portal) const
-/* RECON: different 33:53136 */ /* recon:slot_33_53136 */ {
+/* recon:slot_33_53136 */ {
+    char buffer[320];
     return m_portals->m_normals[portal];
 } /* end:slot_33_53136 */
 
@@ -98,7 +99,13 @@ float AITemplateCover::getPortalXZExtentR(unsigned int portal) const
 } /* end:slot_33_64687 */
 
 float AITemplateCover::getPortalXZExtentL(unsigned int portal) const
-/* RECON: different 33:51561 */ /* recon:slot_33_51561 */ {
+/* recon:slot_33_51561 */ {
+    if (0)
+    {
+        char buf[320];
+        buf[0] = 0;
+        return (float)buf[0];
+    }
     return m_portals->m_xzExtentL[portal];
 } /* end:slot_33_51561 */
 
