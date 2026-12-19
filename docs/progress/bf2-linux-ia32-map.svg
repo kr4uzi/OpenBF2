@@ -201,7 +201,9 @@
 <rect x="887.8" y="204" width="27" height="23" rx="3" fill="#1e3449"><title>Region 124 · 0 symbol starts · 0 of 32,348 bytes exact</title></rect>
 <rect x="919.2" y="204" width="27" height="23" rx="3" fill="#345a7a"><title>Region 125 · 13 symbol starts · 0 of 32,348 bytes exact</title></rect>
 <rect x="950.6" y="204" width="27" height="23" rx="3" fill="#66a5d8"><title>Region 126 · 147 symbol starts · 0 of 32,348 bytes exact</title></rect>
-<rect x="982" y="204" width="27" height="23" rx="3" fill="#5089b6"><title>Region 127 · 62 symbol starts · 0 of 32,348 bytes exact</title></rect>
+<rect x="982" y="204" width="27" height="23" rx="3" fill="#5089b6"><title>Region 127 · 62 symbol starts · 124 of 32,348 bytes exact</title></rect>
+<rect x="982" y="219" width="0.103499" height="8" rx="0" fill="#53dfb6"/>
+<rect x="982.103" y="219" width="0.180289" height="8" rx="0" fill="#ffbf69"/>
 <rect x="1013.4" y="204" width="27" height="23" rx="3" fill="#66a5d8"><title>Region 128 · 126 symbol starts · 0 of 32,348 bytes exact</title></rect>
 <rect x="40" y="232" width="27" height="23" rx="3" fill="#5089b6"><title>Region 129 · 91 symbol starts · 0 of 32,348 bytes exact</title></rect>
 <rect x="71.4" y="232" width="27" height="23" rx="3" fill="#5089b6"><title>Region 130 · 121 symbol starts · 34 of 32,348 bytes exact</title></rect>
