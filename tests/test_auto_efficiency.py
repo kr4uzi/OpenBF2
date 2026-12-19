@@ -5,7 +5,7 @@ import tempfile
 from types import SimpleNamespace
 import unittest
 
-from recon import auto_efficiency, auto_supervise, loop
+from recon import auto_blockers, auto_efficiency, auto_supervise, loop
 from recon.config import ReconError
 from recon.util import atomic_json, digest
 
@@ -48,6 +48,80 @@ class Efficiency(unittest.TestCase):
         if outcome:
             self.run['finished'][sid] = dict(status=outcome, runs=[dict(tier=tier, job=job)], worker_inputs='first')
         return path
+
+    def replay(self, judge):
+        old = json.loads((self.queue/'plan.json').read_text())
+        new = dict(old, profile=dict(old['profile'], judge_sha256=judge))
+        atomic_json(self.queue/'plan.json', new)
+        auto_efficiency.migrate_sessions(self.queue, old, new)
+        return digest(new)
+
+    def test_replay_preserves_costs_across_a_later_retry_and_another_replay(self):
+        self.claim(self.parent, [dict(cost=1.5)])
+        self.snapshot()
+        first = auto_efficiency.report(self.config)
+        parent = self.replay('a'*64)
+        self.assertEqual(auto_efficiency.report(self.config), first)
+        retry = digest([parent, self.sid, 'first', 'reason'])
+        self.run['retried'] = {self.sid: dict(queue=retry, reason='reason',
+                                              report=self.run['finished'].pop(self.sid))}
+        self.claim(retry, [dict(cost=2.5)], tier='large', outcome='exact', evidence=[dict(state='exact')])
+        self.snapshot()
+        before = auto_efficiency.report(self.config)
+        self.assertEqual((before['claims'], before['retry_claims'], before['parked_claims'],
+                          before['exact_functions'], before['unresolved_claims'], before['cost_usd']),
+                         (2, 1, 1, 1, 0, 4))
+        frozen = {p: p.read_bytes() for p in self.state.rglob('*.json')
+                  if p.name not in ('plan.json', 'session-plans.json')}
+        self.replay('b'*64)
+        self.assertEqual(auto_efficiency.report(self.config), before)
+        self.assertEqual({p: p.read_bytes() for p in frozen}, frozen)
+        del self.claims[digest([self.parent, self.sid])]
+        self.snapshot()
+        self.assertEqual(auto_efficiency.report(self.config)['cost_usd'], 2.5)
+        self.run['retried'][self.sid]['queue'] = digest('other')
+        self.snapshot()
+        with self.assertRaisesRegex(ReconError, 'inconsistent supervisor retry'):
+            auto_efficiency.report(self.config)
+
+    def test_session_history_requires_matching_inputs_and_a_settled_run(self):
+        self.claim(self.parent, [dict(cost=1)])
+        self.snapshot()
+        old = json.loads((self.queue/'plan.json').read_text())
+        for changed in (dict(old, profile=dict(program_sha256='0'*64)),
+                        dict(old, pilot=[dict(symbol=self.sid, unit='9:9')])):
+            with self.assertRaisesRegex(ReconError, 'changed population'):
+                auto_efficiency.migrate_sessions(self.queue, old, changed)
+        self.run['paused'] = {}
+        self.snapshot()
+        with self.assertRaisesRegex(ReconError, 'unfinished session'):
+            auto_efficiency.migrate_sessions(self.queue, old, dict(old, changed=True))
+        del self.run['paused']
+        self.snapshot()
+        self.replay('a'*64)
+        history = self.queue/'session-plans.json'
+        record = json.loads(history.read_text())
+        record['prior'] = ['b'*64]
+        atomic_json(history, record)
+        with self.assertRaisesRegex(ReconError, 'session plan history'):
+            auto_efficiency.report(self.config)
+        history.unlink()
+        self.assertEqual(auto_efficiency.report(self.config)['unresolved_claims'], 1)
+
+    def test_completed_retry_before_replay_stays_exhausted(self):
+        self.claim(self.parent, [dict(cost=1)])
+        retry = digest([self.parent, self.sid, 'first', 'reason'])
+        self.run['retried'] = {self.sid: dict(queue=retry, reason='reason',
+                                              report=self.run['finished'].pop(self.sid))}
+        self.claim(retry, [dict(cost=2)])
+        self.snapshot()
+        self.replay('a'*64)
+        plan = json.loads((self.queue/'plan.json').read_text())
+        state = json.loads((self.queue/'run.json').read_text())
+        self.assertIsNone(auto_blockers.retry(self.config, plan, plan['pilot'][0],
+                                              dict(state='different'), state, None))
+        result = auto_efficiency.report(self.config)
+        self.assertEqual((result['parked_claims'], result['retry_claims'], result['cost_usd']), (2, 1, 3))
 
     def test_absent_and_unresolved_never_invent_denominators_or_spend(self):
         self.assertEqual(auto_efficiency.report(self.config)['status'], 'absent')

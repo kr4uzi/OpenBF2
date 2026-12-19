@@ -5,7 +5,7 @@ import re
 
 from . import auto, auto_discover, auto_supervise, loop, workers
 from .config import ReconError
-from .util import digest
+from .util import atomic_json, digest
 
 
 def _read(path):
@@ -14,13 +14,49 @@ def _read(path):
     return auto.read(path) if path.is_file() else None
 
 
+def _plan_keys(path, current):
+    """Accounting only. A replay must not rename earlier claims or worker jobs."""
+    data = _read(path/'session-plans.json')
+    if data is None and not (path/'session-plans.json').exists():
+        return [current]
+    if (not isinstance(data, dict) or data.pop('checksum', None) != digest(data)
+            or data.get('version') != 1 or data.get('plan') != current
+            or not isinstance(data.get('prior'), list) or not data['prior']
+            or not all(isinstance(k, str) and re.fullmatch('[0-9a-f]{64}', k) for k in data['prior'])
+            or len(set(data['prior']) | {current}) != len(data['prior'])+1):
+        raise ReconError('invalid session plan history')
+    return [current, *data['prior']]
+
+
+def migrate_sessions(path, old_plan, new_plan):
+    """Record the previous plan keys beside a staged queue, preserving the run verbatim."""
+    def population(plan):
+        return {i['symbol']: (i.get('unit'), i.get('address'), i.get('size'))
+                for i in plan['pilot']+plan['remainder']}
+
+    state = _read(path/'run.json') or {}
+    if (old_plan['profile']['program_sha256'] != new_plan['profile']['program_sha256']
+            or population(old_plan) != population(new_plan)
+            or {'active', 'paused', 'pending', 'pending_type'} & state.keys()):
+        raise ReconError('changed population or unfinished session migration')
+    old, new = digest(old_plan), digest(new_plan)
+    keys = _plan_keys(path, old)
+    if old == new:
+        return
+    if new in keys:
+        raise ReconError('repeated session plan')
+    record = dict(version=1, plan=new, prior=keys)
+    atomic_json(path/'session-plans.json', dict(record, checksum=digest(record)))
+
+
 def _sessions(config, claims):
     """A retry moves the original report into retried and has a distinct queue key."""
     if not claims:
         return
     symbols = set(claims.values())
     pool = auto_discover.pool(config)/'units'
-    for path in (config.root/'state/auto', config.root/'state/auto-next', *sorted(pool.glob('*'))):
+    root = getattr(config, 'queue_root', config.root/'state')
+    for path in (root/'auto', root/'auto-next', *sorted(pool.glob('*'))):
         plan = _read(path/'plan.json')
         if not plan:
             continue
@@ -30,19 +66,25 @@ def _sessions(config, claims):
         state = _read(path/'run.json')
         if not state:
             continue
-        parent = digest(plan)
+        parents = _plan_keys(path, digest(plan))
         for sid in sorted(common):
-            queue = parent
+            # A parked job and its one permitted retry can straddle a replay.
+            original = [p for p in parents if digest([p, sid]) in claims]
+            if len(original) > 1:
+                raise ReconError('ambiguous supervisor claim')
             retry = state.get('retried', {}).get(sid)
             if retry:
                 previous = retry['report']
-                queue = digest([parent, sid, previous['worker_inputs'], retry['reason']])
-                if queue != retry['queue']:
+                queue = retry['queue']
+                if not any(queue == digest([p, sid, previous['worker_inputs'], retry['reason']])
+                           for p in parents):
                     raise ReconError('inconsistent supervisor retry')
-                if digest([parent, sid]) in claims:
-                    yield plan, parent, sid, previous, False
-            if digest([queue, sid]) in claims:
-                yield plan, queue, sid, state['finished'].get(sid), bool(retry)
+                if original:
+                    yield plan, original[0], sid, previous, False
+                if digest([queue, sid]) in claims:
+                    yield plan, queue, sid, state['finished'].get(sid), True
+            elif original:
+                yield plan, original[0], sid, state['finished'].get(sid), False
 
 
 def _jobs(config, plan, queue, sid, result):
