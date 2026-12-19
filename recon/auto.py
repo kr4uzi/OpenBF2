@@ -312,6 +312,9 @@ def dispatch(config, plan, state, item, before):
         retry = state.get('retried', {}).get(item['symbol'], {})
         if retry.get('reason') == auto_retained.REASON:
             auto_retained.seed(unit, state, retry['report'])
+        elif retry:
+            from . import auto_recompile
+            auto_recompile.seed(unit, state)
         report = loop._solve(config, unit.task, unit, pilot=True, both=False, approval=None, queue=queue)
         if report['status'] == 'exact' and report.get('best'):
             integrate(unit, state, report)

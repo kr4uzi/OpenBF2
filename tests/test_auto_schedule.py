@@ -233,6 +233,36 @@ class Schedule(unittest.TestCase):
             self.assertEqual(self.calls, ['3:11', '3:13'])
             self.assertEqual((result['dispatched'], result['continuation']['dispatched']), (1, 1))
 
+    def test_recompile_backlog_precedes_fresh_reservations(self):
+        a = self.queue([('3:1', {}, [('3:11', 80)])])
+        catalog = dict(revision='pinned', parent='test', order=[], units={}, summary={})
+        atomic_json(auto_discover.pool(self.config)/'catalog.json', catalog)
+        with patch.object(auto_discover, 'discover', return_value=(catalog, {}, None)), \
+                patch.object(auto_promote, '_registered', return_value=a.plan['units']), \
+                patch('recon.auto_recompile.Replays') as replay:
+            replay.return_value.pending = True
+            replay.return_value.trials = [dict(kind='saved-body', status='rejected')]
+            result = auto_discover.run(self.config, 1, 2, continuation=True, production=True)
+            replay.return_value.run.assert_called_once()
+            self.assertTrue(result['local_only'])
+            self.assertEqual(result['repairs'], replay.return_value.trials)
+            self.job.assert_not_called()
+            self.assertNotIn('batch', auto.read(a.root/'run.json'))
+
+    def test_edited_inputs_are_rechecked_before_another_batch_in_the_same_pass(self):
+        q = self.queue([('3:1', {}, [('3:11', 1), ('3:12', 2)])])
+        self.policy.scope = q.plan['units']
+        self.policy.mapped = {}
+        self.policy.owner = lambda *_: ({}, None)
+        def recheck(queues, image):
+            self.assertEqual(queues, [q])
+            self.assertEqual(self.calls, ['3:11'])
+            self.assertIn(q.state['batch']['phase'], q.state['checked'])
+            self.policy.recompilations.pending = True
+        self.policy.recompilations = SimpleNamespace(run=recheck, trials=[], pending=False)
+        self.assertEqual(schedule.dispatch([q], None, 2), (1, None))
+        self.assertEqual(self.calls, ['3:11'])
+
     def test_graph_prefers_low_fanout_and_reuse_when_independence_is_unknown(self):
         leaf = dict(truncated=False, callees=0, unresolved=0, indirect=0, callers=1, ghidra=False)
         base = dict(symbol='2:1', unresolved=0, headers=1, calls=0, size=1, remaining=2)

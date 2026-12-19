@@ -829,7 +829,7 @@ again across tiers ends the job. Saved sessions retain their request policy.
 
 After a worker exhausts its attempts, the engine stores the hashes of that
 function's compiler-observed headers and procedure observation, plus the
-strength of its cross-build identity. One further bounded job is possible
+strength of its cross-build identity. One further bounded paid job is possible
 on a header change, new supported observation or stronger identity.
 For a complete procedure sample, the worker can also receive up to four
 signatures of direct callees with exact comparisons. The coordinator checks
@@ -840,6 +840,36 @@ new job consumes another reservation and retains the prior attempts and
 costs. Earlier jobs without these inputs stay parked. A different sibling
 body alone cannot trigger a retry. A full byte agreement awaiting proof of
 uninitialized storage goes to the owner trial instead of another tier.
+
+### Recompiling saved bodies
+
+The Linux scheduler checks saved implementations after local repairs and
+again between batches. It checks both the parked job and its earlier
+attempt, even after the paid retry has been spent. It can also use a body
+explicitly pinned by the continuation. It verifies the original, compiler
+settings, source, slot, body and comparison records before a new build.
+Candidates include measured improvements and relevant compilation failures
+such as a missing declaration.
+
+A change to the owning translation unit, a compiler-observed header or a
+previously missing include can enable a new local trial. The trial records
+the candidate hash and the input hashes that distinguish the build. A
+change in an unrelated file or a new analysis hint alone does not repeat
+the build. An interruption or unavailable compiler leaves the trial open.
+
+Each pass allows up to three local comparisons per unit of the discovery
+limit. With `--units 4`, the scheduler can try twelve bodies. It finishes
+the backlog over subsequent passes before reserving fresh worker jobs.
+The supervisor reports attempts, acceptances and remaining work under
+`last.recompiles`. These local trials use no model allowance. Each distinct
+set of relevant compiler inputs can qualify again.
+
+The compiler checks all mapped methods in the affected file. An exact
+body must preserve every earlier fact and pass a second comparison before
+the isolated source changes. The previous worker reports and costs stay
+intact. Production publication still requires its own checks. An improved
+but unresolved comparison can supply the starting body for an independently
+eligible paid retry.
 
 When ordinary work and sibling candidates run out, the Linux scheduler
 can spend that same single retry on a retained worker body. Its earlier

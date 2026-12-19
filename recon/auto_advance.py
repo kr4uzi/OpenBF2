@@ -176,8 +176,6 @@ def run(config, units, limit=0, *, publish=False, require_validated=False):
     workers_first = general and getattr(config, 'data', {}).get('run', {}).get('workers_first')
     if general and getattr(config, 'production_objects', None) is not None:
         auto_published.refresh(config, study)
-    if general and (service := getattr(config, 'class_service', None)):
-        service.start()
     if general and require_validated and not _paused(config) and _shared_ready(config):
         # One local build, outside model dispatch and never during recovery.
         from . import auto_console_queue

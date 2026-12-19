@@ -777,6 +777,12 @@ def run(config, units, limit=0, *, continuation=False, production=False, before_
     if combined:
         queues.extend(measured.values())
     if queues and not stopped:
+        replays = None
+        if (not (combined and recovering) and not getattr(config, 'publication_pilot', False)
+                and (combined or limit)):
+            from . import auto_recompile
+            replays = policy.recompilations = auto_recompile.Replays(3*units)
+            replays.run(queues, image)
         auto_schedule.rank_types([*measured.values(), *(queues[:1] if continuation else [])])
         if ledger and not recovering:
             from . import auto_refill
@@ -786,11 +792,12 @@ def run(config, units, limit=0, *, continuation=False, production=False, before_
             board.refresh()
             selection['issues'] = board.save()
         if ledger and not recovering:
-            if limit and not config.publication_pilot and not order:
+            if limit and not config.publication_pilot and not order and not (replays and replays.pending):
                 selection['refill'] = auto_refill.replenish(policy, queues)
                 if selection['refill']:
                     log('Additional sibling offers', len(selection['refill']), flush=True)
-                elif (not _expanded and not trials and not any(q.eligible() for q in queues)
+                elif (not _expanded and not trials and not (replays and replays.trials)
+                      and not any(q.eligible() for q in queues)
                       and not any(auto.paused(q.view) for q in queues)
                       and not selection.get('continuation_repair', {}).get('trials')):
                     from . import auto_boundary
@@ -807,9 +814,12 @@ def run(config, units, limit=0, *, continuation=False, production=False, before_
         # A local production transaction must finish before the next paid
         # batch. Never change the selection of an interrupted transaction.
         local = combined and not recovering and before_workers and before_workers()
-        if local:
+        if local or replays and replays.pending:
             selection['local_only'] = True
         else:
+            if (ledger and not recovering and limit and not config.publication_pilot
+                    and (service := getattr(config, 'class_service', None))):
+                service.start()
             if combined and getattr(config, 'publication_pilot', False):
                 from . import auto_pilot
                 selection['pilot_owner'] = auto_pilot.restrict(queues, policy, config.pilot_remaining)
@@ -819,6 +829,9 @@ def run(config, units, limit=0, *, continuation=False, production=False, before_
                 dispatched, stopped = auto_schedule.dispatch(queues, image, limit)
             if board and not stopped and dispatched:
                 selection['issues'] = board.save()
+        if replays and replays.trials:
+            selection['recompiles'] = replays.summary()
+            trials.extend(replays.trials)
     result = dict(status(config), selected=admitted, dispatched=dispatched, repairs=trials,
                   **selection,
                   blockers={sid: info for q in queues for sid, info in q.blockers.items()},

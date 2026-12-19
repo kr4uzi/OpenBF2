@@ -636,6 +636,18 @@ def dispatch(queues, image, limit, *, resume_only=False):
             q.refresh()
         if (board := getattr(queues[0].policy, 'board', None)) is not None:
             board.after_batch(batch, image)
+        if (replays := getattr(queues[0].policy, 'recompilations', None)) is not None:
+            # A local declaration repair or an integrated sibling can invalidate
+            # a parked comparison between two paid batches in the same pass.
+            previous = len(replays.trials)
+            replays.run([q for q, *_ in batch], image)
+            if any(t['status'] == 'accepted' for t in replays.trials[previous:]):
+                from . import auto_refill
+                auto_refill.bind(queues[0].policy, queues)
+                if board:
+                    board.refresh()
+            if replays.pending:
+                break
         if exploring:
             break
     return count, None

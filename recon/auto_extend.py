@@ -233,8 +233,18 @@ def run(config, *, limit=None, verify=False, refill=True, resume_only=False, pro
         return auto.status(view)
     policy = auto_schedule.Policy(config, plan['profile'], production=production)
     queue = auto_schedule.Queue(view, plan, state, policy)
-    count, stopped = auto_schedule.dispatch([queue], image, limit, resume_only=resume_only)
+    from . import auto_recompile
+    replay = auto_recompile.Replays(3*len(plan['units']))
+    if not resume_only and limit != 0 and not getattr(config, 'publication_pilot', False):
+        policy.recompilations = replay
+        replay.run([queue], image)
+    count, stopped = (0, None) if replay.pending else auto_schedule.dispatch(
+        [queue], image, limit, resume_only=resume_only)
     result = dict(auto.status(view), dispatched=count, deferred=queue.deferred)
+    if replay.trials:
+        result['recompiles'] = replay.summary()
+    if replay.pending:
+        return result
     if stopped:
         return dict(result, stopped=stopped)
     if refill and limit and not queue.eligible():

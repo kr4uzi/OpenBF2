@@ -99,6 +99,7 @@ def _report(result):
                 console=result.get('console', {}),
                 local_only=pool.get('local_only', False), pilot_owner=pool.get('pilot_owner'),
                 refill=pool.get('refill', {}),
+                recompiles=pool.get('recompiles', {}),
                 ledger=pool.get('ledger', {}).get('summary'),
                 issues=pool.get('issues', {}).get('summary'),
                 repairs=len(pool.get('repairs', [])) + len(result.get('repair', {}).get('trials', [])),
