@@ -747,6 +747,20 @@ unusable. The empty manifest is `{"version":1,"units":[]}`.
 
 Every source object gets a unit comparison. Library objects are compared as
 other inputs. The joint check receives the objects and the derived reports.
+Within one manifest measurement, the checker prepares the program layout
+once per active set of appended symbols. It recalculates linker exemptions
+for each input and reuses ownership only for the same layout and exemptions.
+The final file's appended symbols can affect only its own working copy.
+Each consumer must pass the runtime reference checks. Eligible consumers
+share the proof of the same provider object and file record.
+
+The joint check can use an internally computed report and its discard
+evidence for the same object, record, appended symbols and runtime.
+It still checks the full partition, contributions, kept definitions and
+coverage. All prepared data expires when the measurement returns.
+The standalone boundary command independently replays external reports
+against supplied objects.
+
 `--all-units` is used only when every allocated-symbol file record has a report
 or compared library definitions. Missing records produce `joint.state=partial`
 and `joint.uncovered` lists keys and names. Missing candidate records next to
