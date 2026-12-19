@@ -4,7 +4,7 @@ from hashlib import sha256
 import re
 
 from match import Unusable
-from . import auto, auto_plan, auto_types, build, comparison, disasm
+from . import assessment, auto, auto_plan, auto_types, build, comparison, disasm
 from .config import ReconError
 from .output import status as log
 from .util import atomic_bytes, atomic_json, digest
@@ -238,7 +238,8 @@ def check(config, plan, image, state, current, key, item, proposal, body, *, typ
                         worker=report if typed else None, shared=shared)
 
 
-def _check_edits(config, plan, image, state, current, key, item, proposal, unit, edits, *, worker=None, shared=None):
+def _check_edits(config, plan, image, state, current, key, item, proposal, unit, edits, *, worker=None, shared=None,
+                 analysis=None):
     root = auto_plan.folder(config)
     tree = root/'current'
     sid, changes = item['symbol'], proposal['changes']
@@ -248,23 +249,30 @@ def _check_edits(config, plan, image, state, current, key, item, proposal, unit,
     prior = {i['symbol']: current[i['symbol']] for i in selected}
     trial = dict(symbol=sid, kind=proposal['kind'], type=proposal['type'], headers=sorted(changes),
                  owners=sorted({i['unit'] for i in selected}), status='rejected')
+    if proposal['kind'] == 'saved-body':
+        trial.update({k: proposal[k] for k in ('candidate', 'context', 'changed')})
     if proposal.get('unresolved'):
         trial['unresolved'] = proposal['unresolved']
 
     counts = {}
 
-    def measure():
+    def measure(shared_layout=None):
+        extra = {} if shared_layout is None else dict(measurement=shared_layout)
         return auto_plan.measure(config, plan, image, tree, selected, assisted=True, replacements=edits,
-                                 unit_counts=counts)
+                                 unit_counts=counts, **extra)
 
     try:
-        after = measure()
+        after = measure(analysis)
     except (comparison.CompileError, Unusable) as error:
         trial['reason'] = str(error)[:1024]
         return trial
     if prior.keys() != after.keys():
         raise ReconError('incomplete type trial')
     trial.update(state=after[sid]['state'], percentage=after[sid]['percentage'], measured=digest(after))
+    if proposal['kind'] == 'saved-body':
+        trial['observed'] = {name: state['files'][name] for name in state['files']
+                             if '/checkout/'+name in after[sid]['dependencies'] and name != unit.source}
+        trial['preserved'] = not any(assessment.regressions(before, after[s]) for s, before in prior.items())
     if shared:
         from . import auto_issue_tasks
         if auto_issue_tasks.observe(config, image, item, prior, after, state, trial, edits):
