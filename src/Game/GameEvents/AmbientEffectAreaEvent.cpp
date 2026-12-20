@@ -70,7 +70,7 @@ bool AmbientEffectAreaEvent::deSerialize(io::BitStream* stream)
     stream->clearError();
     return false;
 } /* end:slot_33_27020 */
-
+/* RECON_SIMILAR 33:54228 -> 33:62209 dice::hfe::HandleDropEvent::serialize(dice::hfe::io::BitStream*) src/Game/GameEvents/HandleDropEvent.cpp [56/97] */
 bool AmbientEffectAreaEvent::serialize(io::BitStream* stream)
 /* RECON: different 33:54228 */ /* recon:slot_33_54228 */ {
     int type = getType();

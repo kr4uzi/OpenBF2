@@ -38,7 +38,7 @@ void DemoAvailableInfo::setUrl(const std::string& url)
 } /* end:slot_33_14480 */
 
 const std::string& DemoAvailableInfo::getMapName() const /* recon:slot_33_57665 */ { return m_mapName; } /* end:slot_33_57665 */
-
+/* RECON_SIMILAR 33:52821 -> 33:49916 dice::hfe::MapInfo::setMapName(std::basic_string<char, std::char_traits<char>, std::allocator<char> > const&) src/Game/MapInfo.cpp [12/12] */
 void DemoAvailableInfo::setMapName(const std::string& mapName)
 /* recon:slot_33_52821 */ {
     m_mapName = mapName;
@@ -68,14 +68,14 @@ void DemoAvailableInfo::setFromDataBlock(const void* data, unsigned int size)
 
     BF_ASSERT(bs.getErrorStatus() == io::BSNoError); // BF2_r.exe line 49
 } /* end:slot_33_42716 */
-
+/* RECON_SIMILAR 33:59547 -> 33:61642 dice::hfe::MapInfo::getNetBuffer() src/Game/MapInfo.cpp [11/15] */
 const void* DemoAvailableInfo::getNetBuffer()
 /* recon:slot_33_59547 */ {
     if (m_dirty)
         updateNetBuffer();
     return &m_netBuffer[0];
 } /* end:slot_33_59547 */
-
+/* RECON_SIMILAR 33:50990 -> 33:40142 dice::hfe::ClientInfo::getNetBufferSize() src/Game/GameServer/ClientInfo.cpp [12/16] */
 unsigned int DemoAvailableInfo::getNetBufferSize()
 /* recon:slot_33_50990 */ {
     if (m_dirty)

@@ -64,14 +64,14 @@ void MapInfo::setFromDataBlock(const void* data, unsigned int size)
     m_field19 = bs.readBool();
     BF_ASSERT(bs.getErrorStatus() == io::BSNoError); // BF2_r.exe line 55
 } /* end:slot_33_39785 */
-
+/* RECON_SIMILAR 33:61642 -> 33:59547 dice::hfe::DemoAvailableInfo::getNetBuffer() src/Game/DemoAvailableInfo.cpp [11/15] */
 const void* MapInfo::getNetBuffer()
 /* recon:slot_33_61642 */ {
     if (m_netBufferDirty)
         updateNetBuffer();
     return &m_netBuffer[0];
 } /* end:slot_33_61642 */
-
+/* RECON_SIMILAR 33:28887 -> 33:50990 dice::hfe::DemoAvailableInfo::getNetBufferSize() src/Game/DemoAvailableInfo.cpp [12/16] */
 int MapInfo::getNetBufferSize()
 /* recon:slot_33_28887 */ {
     if (m_netBufferDirty)

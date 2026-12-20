@@ -65,7 +65,7 @@ bool ChangePlayerNameEvent::deSerialize(io::BitStream* stream)
     stream->clearError();
     return false;
 } /* end:slot_33_54963 */
-
+/* RECON_SIMILAR 33:32407 -> 33:14850 dice::hfe::JoinSquadEvent::serialize(dice::hfe::io::BitStream*) [46/65] */
 bool ChangePlayerNameEvent::serialize(io::BitStream* stream)
 /* RECON: different 33:32407 */ /* recon:slot_33_32407 */ {
     int type = getType();

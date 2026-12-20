@@ -61,7 +61,7 @@ AITemplateCover::~AITemplateCover()
     }
     delete[] m_pathfindingPlaneCorners;
 }
-
+/* RECON_SIMILAR 33:55621 -> 33:47379 dice::hfe::ai::AITemplateControlInfo::createPlugIn(dice::hfe::ai::IAIObject*, dice::hfe::ai::AITemplate*) [67/75] */
 IAIObjectPlugIn* AITemplateCover::createPlugIn(IAIObject* object, AITemplate*  )
 /* RECON: different 33:55621 */ /* recon:slot_33_55621 */ {
     return checkPointer(new AIObjectCover(object, this));

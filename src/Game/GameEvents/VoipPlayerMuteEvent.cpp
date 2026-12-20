@@ -30,7 +30,7 @@ struct VoipPlayerMuteNotification
 }
 
 void VoipPlayerMuteEvent::logInfo(bool, int) /* recon:slot_33_42953 */ {} /* end:slot_33_42953 */
-
+/* RECON_SIMILAR 33:10375 -> 33:31004 dice::hfe::JoinSquadEvent::deSerialize(dice::hfe::io::BitStream*) [28/50] */
 bool VoipPlayerMuteEvent::deSerialize(io::BitStream* stream)
 /* recon:slot_33_10375 */ {
     unsigned int muted = 0;
@@ -55,7 +55,7 @@ bool VoipPlayerMuteEvent::deSerialize(io::BitStream* stream)
     }
     return true;
 } /* end:slot_33_10375 */
-
+/* RECON_SIMILAR 33:28325 -> 33:12977 dice::hfe::LeaveSquadEvent::serialize(dice::hfe::io::BitStream*) [56/77] */
 bool VoipPlayerMuteEvent::serialize(io::BitStream* stream)
 /* RECON: different 33:28325 */ /* recon:slot_33_28325 */ {
     int type = getType();

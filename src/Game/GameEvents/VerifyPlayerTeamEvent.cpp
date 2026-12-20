@@ -28,7 +28,7 @@ VerifyPlayerTeamEvent::VerifyPlayerTeamEvent(world::IPlayer* localPlayer, world:
 }
 
 void VerifyPlayerTeamEvent::logInfo(bool, int) /* recon:slot_33_22564 */ {} /* end:slot_33_22564 */
-
+/* RECON_SIMILAR 33:39180 -> 33:36498 dice::hfe::LeaveSquadEvent::deSerialize(dice::hfe::io::BitStream*) [35/57] */
 bool VerifyPlayerTeamEvent::deSerialize(io::BitStream* stream)
 /* recon:slot_33_39180 */ {
     unsigned int playerTeamBits = 0;
@@ -58,7 +58,7 @@ bool VerifyPlayerTeamEvent::deSerialize(io::BitStream* stream)
     }
     return true;
 } /* end:slot_33_39180 */
-
+/* RECON_SIMILAR 33:58844 -> 33:12977 dice::hfe::LeaveSquadEvent::serialize(dice::hfe::io::BitStream*) [48/65] */
 bool VerifyPlayerTeamEvent::serialize(io::BitStream* stream)
 /* RECON: different 33:58844 */ /* recon:slot_33_58844 */ {
     int type = getType();

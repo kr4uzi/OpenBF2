@@ -95,7 +95,7 @@ bool StringBlockEvent::executeServer(int connectionId)
                             m_dataBuffer, m_dataSize, false);
     return true;
 } /* end:slot_33_40869 */
-
+/* RECON_SIMILAR 33:37296 -> 33:60446 dice::hfe::DataBlockEvent::deSerialize(dice::hfe::io::BitStream*) src/Game/GameEvents/DataBlockEvent.cpp [41/66] */
 bool StringBlockEvent::deSerialize(io::BitStream* stream)
 /* recon:slot_33_37296 */ {
     struct BitReader
@@ -133,7 +133,7 @@ bool StringBlockEvent::deSerialize(io::BitStream* stream)
     }
     return true;
 } /* end:slot_33_37296 */
-
+/* RECON_SIMILAR 33:33376 -> 33:64014 dice::hfe::DataBlockEvent::serialize(dice::hfe::io::BitStream*) src/Game/GameEvents/DataBlockEvent.cpp [59/99] */
 bool StringBlockEvent::serialize(io::BitStream* stream)
 /* RECON: different 33:33376 */ /* recon:slot_33_33376 */ {
     int type = getType();

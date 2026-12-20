@@ -16,7 +16,7 @@ static PlayerInputMap playerInputAxes[] = {
 };
 }
 const int GEVoipSession = 54;
-
+/* RECON_SIMILAR 33:15317 -> 33:33497 dice::hfe::DestroyObjectEvent::deSerialize(dice::hfe::io::BitStream*) src/Game/GameEvents/DestroyObjectEvent.cpp [24/24] */
 bool VoipSessionEvent::deSerialize(io::BitStream* stream)
 /* recon:slot_33_15317 */ {
     m_sessionId = static_cast<unsigned short>(stream->readUnsigned(16));
@@ -28,7 +28,7 @@ bool VoipSessionEvent::deSerialize(io::BitStream* stream)
     }
     return true;
 } /* end:slot_33_15317 */
-
+/* RECON_SIMILAR 33:28972 -> 33:68367 dice::hfe::DestroyObjectEvent::serialize(dice::hfe::io::BitStream*) src/Game/GameEvents/DestroyObjectEvent.cpp [48/48] */
 bool VoipSessionEvent::serialize(io::BitStream* stream)
 /* RECON: different 33:28972 */ /* recon:slot_33_28972 */ {
     int type = getType();

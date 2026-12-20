@@ -30,7 +30,7 @@ HandlePickupEvent::HandlePickupEvent(unsigned char playerId, unsigned short kitN
 }
 
 void HandlePickupEvent::logInfo(bool, int) /* recon:slot_33_29963 */ {} /* end:slot_33_29963 */
-
+/* RECON_SIMILAR 33:51250 -> 33:51904 dice::hfe::EnterVehicleEvent::deSerialize(dice::hfe::io::BitStream*) src/Game/GameEvents/EnterVehicleEvent.cpp [32/48] */
 bool HandlePickupEvent::deSerialize(io::BitStream* stream)
 /* recon:slot_33_51250 */ {
     unsigned int playerIdBits = 0;
@@ -55,7 +55,7 @@ bool HandlePickupEvent::deSerialize(io::BitStream* stream)
     }
     return true;
 } /* end:slot_33_51250 */
-
+/* RECON_SIMILAR 33:16906 -> 33:14850 dice::hfe::JoinSquadEvent::serialize(dice::hfe::io::BitStream*) [48/71] */
 bool HandlePickupEvent::serialize(io::BitStream* stream)
 /* RECON: different 33:16906 */ /* recon:slot_33_16906 */ {
     int type = getType();

@@ -20,7 +20,7 @@ static PlayerInputMap playerInputAxes[] = {
 const int GEVoipOnOff = 35;
 
 void VoipOnOffEvent::logInfo(bool, int) /* recon:slot_33_20258 */ {} /* end:slot_33_20258 */
-
+/* RECON_SIMILAR 33:57219 -> 33:41616 dice::hfe::ExitVehicleEvent::deSerialize(dice::hfe::io::BitStream*) src/Game/GameEvents/ExitVehicleEvent.cpp [35/35] */
 bool VoipOnOffEvent::deSerialize(io::BitStream* stream)
 /* recon:slot_33_57219 */ {
     unsigned int playerIdBits = 0;
@@ -40,7 +40,7 @@ bool VoipOnOffEvent::deSerialize(io::BitStream* stream)
     }
     return true;
 } /* end:slot_33_57219 */
-
+/* RECON_SIMILAR 33:54035 -> 33:12526 dice::hfe::ExitVehicleEvent::serialize(dice::hfe::io::BitStream*) src/Game/GameEvents/ExitVehicleEvent.cpp [62/62] */
 bool VoipOnOffEvent::serialize(io::BitStream* stream)
 /* RECON: different 33:54035 */ /* recon:slot_33_54035 */ {
     int type = getType();

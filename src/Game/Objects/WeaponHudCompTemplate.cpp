@@ -6,7 +6,7 @@
 namespace dice {
 namespace hfe {
 namespace world {
-void WeaponHudCompTemplate::setShowOnCamMode(int mode)
+/* RECON_SIMILAR 33:16980 -> 33:52919 dice::hfe::world::VehicleHudCompTemplate::setShowOnCamMode(int) [53/53] */ void WeaponHudCompTemplate::setShowOnCamMode(int mode)
 /* RECON: different 33:16980 */ /* recon:slot_33_16980 */ {
     m_hudInfo.showOnCamModes.clear();
     m_hudInfo.showOnCamModes.push_back(mode);
@@ -24,7 +24,7 @@ void WeaponHudCompTemplate::addShowOnCamMode(int mode) /* recon:slot_33_47136 */
 namespace dice {
 namespace hfe {
 namespace world {
-bool WeaponHudCompTemplate::getShowOnCamMode(int mode)
+/* RECON_SIMILAR 33:43249 -> 33:42721 dice::hfe::world::VehicleHudCompTemplate::getShowOnCamMode(int) [24/24] */ bool WeaponHudCompTemplate::getShowOnCamMode(int mode)
 /* recon:slot_33_43249 */ {
     for (int i = 0; i < static_cast<int>(m_hudInfo.showOnCamModes.size()); ++i)
     {

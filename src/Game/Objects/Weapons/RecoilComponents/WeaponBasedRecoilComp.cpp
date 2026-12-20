@@ -42,7 +42,7 @@ void WeaponBasedRecoilCompTemplate::setRecoilSpeedGB(float value)
 namespace dice {
 namespace hfe {
 namespace world {
-bool WeaponBasedRecoilCompTemplate::makeScript(io::IStream* stream)
+/* RECON_SIMILAR 33:14186 -> 33:38248 dice::hfe::world::DeviationCompTemplate::makeScript(dice::hfe::io::IStream*) [184/299] */ bool WeaponBasedRecoilCompTemplate::makeScript(io::IStream* stream)
 /* RECON: different 33:14186 */ /* recon:slot_33_14186 */ {
     std::ostringstream script;
     if (m_recoilSize != 0.0f)

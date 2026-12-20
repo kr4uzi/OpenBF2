@@ -49,14 +49,14 @@ void ClientInfo::setFromDataBlock(const void* data, unsigned int size)
     m_usesVoip = bs.readBool();
     BF_ASSERT(bs.getErrorStatus() == io::BSNoError); // BF2_r.exe line 28
 } /* end:slot_33_30676 */
-
+/* RECON_SIMILAR 33:51921 -> 33:61642 dice::hfe::MapInfo::getNetBuffer() src/Game/MapInfo.cpp [11/15] */
 const unsigned char* ClientInfo::getNetBuffer()
 /* recon:slot_33_51921 */ {
     if (m_shouldUpdateNetBuffer)
         updateNetBuffer();
     return &m_netBuffer[0];
 } /* end:slot_33_51921 */
-
+/* RECON_SIMILAR 33:40142 -> 33:50990 dice::hfe::DemoAvailableInfo::getNetBufferSize() src/Game/DemoAvailableInfo.cpp [12/16] */
 unsigned int ClientInfo::getNetBufferSize()
 /* recon:slot_33_40142 */ {
     if (m_shouldUpdateNetBuffer)

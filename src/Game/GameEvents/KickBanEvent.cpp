@@ -39,7 +39,7 @@ void KickBanEvent::executeClient()
 
     eventManager->postEvent(ECHud, NOTIFY_KICK_BAN, &m_playerId, 0.0f);
 } /* end:slot_33_46749 */
-
+/* RECON_SIMILAR 33:54740 -> 33:45452 dice::hfe::RankEvent::executeServer(int) [44/68] */
 bool KickBanEvent::executeServer(int)
 /* RECON: different 33:54740 */ /* recon:slot_33_54740 */ {
     Debug(DEBUGTYPE_6, "Game/GameEvents/KickBanEvent.cpp", 97, "")
@@ -76,7 +76,7 @@ bool KickBanEvent::deSerialize(io::BitStream* stream)
 
     return true;
 } /* end:slot_33_17269 */
-
+/* RECON_SIMILAR 33:61218 -> 33:61851 dice::hfe::MedalEvent::serialize(dice::hfe::io::BitStream*) [51/72] */
 bool KickBanEvent::serialize(io::BitStream* stream)
 /* RECON: different 33:61218 */ /* recon:slot_33_61218 */ {
     int type = getType();

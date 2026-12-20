@@ -18,7 +18,7 @@ static PlayerInputMap playerInputAxes[] = {
 const int GEEnterVehicle = 9;
 
 void EnterVehicleEvent::logInfo(bool, int) /* recon:slot_33_66110 */ {} /* end:slot_33_66110 */
-
+/* RECON_SIMILAR 33:51904 -> 33:30939 dice::hfe::SetPrivateSquadEvent::deSerialize(dice::hfe::io::BitStream*) src/Game/GameEvents/SetPrivateSquadEvent.cpp [33/49] */
 bool EnterVehicleEvent::deSerialize(io::BitStream* stream)
 /* recon:slot_33_51904 */ {
     unsigned int playerIdBits = 0;
@@ -43,7 +43,7 @@ bool EnterVehicleEvent::deSerialize(io::BitStream* stream)
     }
     return true;
 } /* end:slot_33_51904 */
-
+/* RECON_SIMILAR 33:37533 -> 33:13089 dice::hfe::SetPrivateSquadEvent::serialize(dice::hfe::io::BitStream*) src/Game/GameEvents/SetPrivateSquadEvent.cpp [62/71] */
 bool EnterVehicleEvent::serialize(io::BitStream* stream)
 /* RECON: different 33:37533 */ /* recon:slot_33_37533 */ {
     int type = getType();

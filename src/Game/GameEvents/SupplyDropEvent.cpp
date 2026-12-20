@@ -52,7 +52,7 @@ bool SupplyDropEvent::deSerialize(io::BitStream* stream)
     }
     return true;
 } /* end:slot_33_47738 */
-
+/* RECON_SIMILAR 33:50017 -> 33:49591 dice::hfe::ContentCheckEvent::serialize(dice::hfe::io::BitStream*) [41/73] */
 bool SupplyDropEvent::serialize(io::BitStream* stream)
 /* RECON: different 33:50017 */ /* recon:slot_33_50017 */ {
     int type = getType();

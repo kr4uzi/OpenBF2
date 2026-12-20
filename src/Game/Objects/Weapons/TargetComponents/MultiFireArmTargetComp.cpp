@@ -6,7 +6,7 @@
 namespace dice {
 namespace hfe {
 namespace world {
-IObjectComponent* MultiFireArmTargetCompTemplate::createComponent()
+/* RECON_SIMILAR 33:28784 -> 33:60853 dice::hfe::world::DefaultSoundCompTemplate::createComponent() [9/17] */ IObjectComponent* MultiFireArmTargetCompTemplate::createComponent()
 /* recon:slot_33_28784 */ {
     return new MultiFireArmTargetComp(this);
 } /* end:slot_33_28784 */
@@ -17,7 +17,7 @@ IObjectComponent* MultiFireArmTargetCompTemplate::createComponent()
 namespace dice {
 namespace hfe {
 namespace world {
-bool MultiFireArmTargetCompTemplate::makeScript(io::IStream* stream)
+/* RECON_SIMILAR 33:30431 -> 33:21451 dice::hfe::world::LandingGearTemplate::makeScript(dice::hfe::io::IStream*) [233/339] */ bool MultiFireArmTargetCompTemplate::makeScript(io::IStream* stream)
 /* RECON: different 33:30431 */ /* recon:slot_33_30431 */ {
     if (!TargetCompTemplate::makeScript(stream))
         return false;

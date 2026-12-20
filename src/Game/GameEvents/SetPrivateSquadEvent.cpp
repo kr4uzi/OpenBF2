@@ -36,7 +36,7 @@ SetPrivateSquadEvent::SetPrivateSquadEvent(int team, int squadId, bool isPrivate
 }
 
 void SetPrivateSquadEvent::logInfo(bool, int) /* recon:slot_33_56885 */ {} /* end:slot_33_56885 */
-
+/* RECON_SIMILAR 33:30939 -> 33:51904 dice::hfe::EnterVehicleEvent::deSerialize(dice::hfe::io::BitStream*) src/Game/GameEvents/EnterVehicleEvent.cpp [33/49] */
 bool SetPrivateSquadEvent::deSerialize(io::BitStream* stream)
 /* recon:slot_33_30939 */ {
     unsigned int squadIdBits = 0;
@@ -61,7 +61,7 @@ bool SetPrivateSquadEvent::deSerialize(io::BitStream* stream)
     }
     return true;
 } /* end:slot_33_30939 */
-
+/* RECON_SIMILAR 33:13089 -> 33:37533 dice::hfe::EnterVehicleEvent::serialize(dice::hfe::io::BitStream*) src/Game/GameEvents/EnterVehicleEvent.cpp [62/71] */
 bool SetPrivateSquadEvent::serialize(io::BitStream* stream)
 /* RECON: different 33:13089 */ /* recon:slot_33_13089 */ {
     int type = getType();
@@ -81,7 +81,7 @@ bool SetPrivateSquadEvent::serialize(io::BitStream* stream)
     stream->clearError();
     return false;
 } /* end:slot_33_13089 */
-
+/* RECON_SIMILAR 33:67120 -> 33:39476 dice::hfe::SetSquadLeaderEvent::executeClient() [21/21] */
 void SetPrivateSquadEvent::executeClient()
 /* RECON: different 33:67120 */ /* recon:slot_33_67120 */ {
     if (squadManager)
