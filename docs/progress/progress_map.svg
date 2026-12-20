@@ -192,9 +192,9 @@
 <rect x="473.673" y="191" width="0.112478" height="17" rx="0" fill="#ffbf69"><title>Inexact source · 2,542 bytes</title></rect>
 <rect x="473.786" y="191" width="2.69619" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 60,934 bytes</title></rect>
 <rect x="476.482" y="191" width="0.135265" height="17" rx="0" fill="#e58890"><title>Outside functions · 3,057 bytes</title></rect>
-<rect x="476.617" y="191" width="0.038938" height="17" rx="0" fill="#53dfb6"><title>Exact source · 880 bytes</title></rect>
-<rect x="476.656" y="191" width="0.113982" height="17" rx="0" fill="#ffbf69"><title>Inexact source · 2,576 bytes</title></rect>
-<rect x="476.77" y="191" width="2.6419" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 59,707 bytes</title></rect>
+<rect x="476.617" y="191" width="0.0416814" height="17" rx="0" fill="#53dfb6"><title>Exact source · 942 bytes</title></rect>
+<rect x="476.659" y="191" width="0.119203" height="17" rx="0" fill="#ffbf69"><title>Inexact source · 2,694 bytes</title></rect>
+<rect x="476.778" y="191" width="2.63394" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 59,527 bytes</title></rect>
 <rect x="479.412" y="191" width="0.181726" height="17" rx="0" fill="#e58890"><title>Outside functions · 4,107 bytes</title></rect>
 <rect x="479.594" y="191" width="2.86796" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 64,816 bytes</title></rect>
 <rect x="482.462" y="191" width="0.108584" height="17" rx="0" fill="#e58890"><title>Outside functions · 2,454 bytes</title></rect>
@@ -337,7 +337,7 @@
 <rect x="678.879" y="191" width="0.144779" height="17" rx="0" fill="#e58890"><title>Outside functions · 3,272 bytes</title></rect>
 <rect x="679.023" y="191" width="2.85549" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 64,534 bytes</title></rect>
 <rect x="681.879" y="191" width="0.121062" height="17" rx="0" fill="#e58890"><title>Outside functions · 2,736 bytes</title></rect>
-<text x="926" y="205" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">516</text>
+<text x="926" y="205" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">519</text>
 <text x="1040" y="205" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">0.44%</text>
 <rect x="40" y="220" width="1000" height="1" rx="0" fill="#2b4052"/>
 <text x="40" y="250" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="19" font-weight="650" fill="#74bafc" text-anchor="start" letter-spacing="0">Windows IA-32</text>

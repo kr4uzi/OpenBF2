@@ -703,6 +703,20 @@
       "partial": {},
       "source": "src/AI/AIInterface/BFKnowledge/AIObject.cpp"
     },
+    "33:4363": {
+      "bodies": {
+        "33:18328": "slot_33_18328",
+        "33:34821": "slot_33_34821"
+      },
+      "kind": "source",
+      "name": "AIObjectReal.cpp",
+      "option_set": "streams",
+      "partial": {
+        "33:18328": "different"
+      },
+      "runtime": "33:34",
+      "source": "src/AI/AIInterface/BFKnowledge/AIObjectReal.cpp"
+    },
     "33:4387": {
       "bodies": {
         "33:13152": "slot_33_13152",
