@@ -1,7 +1,7 @@
 #ifndef GAME_OBJECTS_IOBJECTTEMPLATECOMPONENT_H
 #define GAME_OBJECTS_IOBJECTTEMPLATECOMPONENT_H
 
-#include "../../Core/IBase.h"
+#include "../../Core/IPersistant.h"
 #include "IObject.h"
 
 namespace dice {
@@ -11,7 +11,7 @@ namespace world {
 class ObjectTemplate;
 class IObjectTemplate;
 
-class IObjectTemplateComponent   : public IBase
+class IObjectTemplateComponent : public IPersistant
 {
 public:
     virtual unsigned int getClassID() const                = 0;

@@ -286,6 +286,18 @@
       "runtime": "33:34",
       "source": "src/Game/GameEvents/ConnectionTypeEvent.cpp"
     },
+    "33:2051": {
+      "bodies": {
+        "33:56094": "slot_33_56094",
+        "33:66798": "slot_33_66798"
+      },
+      "kind": "source",
+      "name": "RadioGLCompTemplate.cpp",
+      "option_set": "streams",
+      "partial": {},
+      "runtime": "33:34",
+      "source": "src/Game/Objects/GameLogicComp/RadioGLCompTemplate.cpp"
+    },
     "33:2144": {
       "bodies": {
         "33:16980": "slot_33_16980",

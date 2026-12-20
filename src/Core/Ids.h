@@ -61,4 +61,24 @@ const unsigned int CID_FreeCameraTemplate = 38027;
 } // namespace hfe
 } // namespace dice
 
+
+namespace dice {
+namespace hfe {
+namespace io {
+extern const unsigned int IID_IConsoleSaveable;
+} // namespace io
+} // namespace hfe
+} // namespace dice
+
+namespace dice {
+namespace hfe {
+namespace world {
+extern const unsigned int CID_RadioGLCompTemplate;
+extern const unsigned int IID_IObjectComponent;
+extern const unsigned int IID_IObjectTemplateComponent;
+extern const unsigned int IID_IRadioGLCompTemplate;
+} // namespace world
+} // namespace hfe
+} // namespace dice
+
 #endif
