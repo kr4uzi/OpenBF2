@@ -296,6 +296,18 @@
       "runtime": "33:34",
       "source": "src/Game/GameEvents/ConnectionTypeEvent.cpp"
     },
+    "33:2013": {
+      "bodies": {
+        "33:14951": "slot_33_14951",
+        "33:65388": "slot_33_65388"
+      },
+      "kind": "source",
+      "name": "AbilityGLCompTemplate.cpp",
+      "option_set": "streams",
+      "partial": {},
+      "runtime": "33:34",
+      "source": "src/Game/Objects/GameLogicComp/AbilityGLCompTemplate.cpp"
+    },
     "33:2051": {
       "bodies": {
         "33:56094": "slot_33_56094",

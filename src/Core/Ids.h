@@ -81,4 +81,14 @@ extern const unsigned int IID_IRadioGLCompTemplate;
 } // namespace hfe
 } // namespace dice
 
+
+namespace dice {
+namespace hfe {
+namespace world {
+extern const unsigned int CID_AbilityGLCompTemplate;
+extern const unsigned int IID_IAbilityGLCompTemplate;
+} // namespace world
+} // namespace hfe
+} // namespace dice
+
 #endif
