@@ -4,7 +4,7 @@
 
 | Target set | Binaries measured | Verified bytes | Executable bytes | Verified share | Windows object estimate |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Retail | 1 / 23 | 35,817 | 39,588,246 | 0.09% | 3,607 |
+| Retail | 1 / 23 | 36,024 | 39,588,246 | 0.09% | 3,607 |
 | Editor and plugins | 0 / 20 | 0 | 33,935,957 | 0.00% | 4,050 |
 
 The `_r` reference builds contribute no targets, bytes or objects to these totals.
@@ -19,7 +19,7 @@ Select a binary to see its measurements, original identity and open checks. A da
 
 The 39 Windows binaries report 7,657 C/C++ objects. These estimates stay outside the completion ratio. Unit counts are unknown for 2 binaries.
 
-**Measured partial units** · 55. A partial unit has at least one exact function from mapped production source. Partial units receive no completion credit.
+**Measured partial units** · 57. A partial unit has at least one exact function from mapped production source. Partial units receive no completion credit.
 
 The [`_r` builds](../../targets/editor-units.json) provide reference evidence for 11 retail binaries. Source identities remain unresolved for all 2,037 reference objects.
 
@@ -28,7 +28,7 @@ The [`_r` builds](../../targets/editor-units.json) provide reference evidence fo
 | Binary | File bytes | Executable bytes | Exact function symbols | Exact function bytes | Translation units | Raw image agreement |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | [libaidll.so](aidll-linux-ia32.md) | 6,461,321 | 3,293,388 | — | — | 483 scopes, unmeasured | — |
-| [bf2](bf2-linux-ia32.md) | 16,042,193 | 8,610,604 | 481 / 48,734 | 35,817 / 8,281,113 (0.43%) | 9 / 786 complete, 55 partial | — |
+| [bf2](bf2-linux-ia32.md) | 16,042,193 | 8,610,604 | 483 / 48,734 | 36,024 / 8,281,113 (0.44%) | 9 / 786 complete, 57 partial | — |
 
 ## Windows IA-32
 

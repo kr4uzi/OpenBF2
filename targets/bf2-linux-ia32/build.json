@@ -269,6 +269,16 @@
       "partial": {},
       "source": "src/Game/Objects/Game/RotationalBundle.cpp"
     },
+    "33:1826": {
+      "bodies": {
+        "33:38018": "slot_33_38018"
+      },
+      "kind": "source",
+      "name": "RotationalBundleTemplate.cpp",
+      "option_set": "streams",
+      "partial": {},
+      "source": "src/Game/Objects/RotationalBundleTemplate.cpp"
+    },
     "33:201": {
       "bodies": {
         "33:11644": "slot_33_11644",
@@ -569,6 +579,16 @@
       },
       "runtime": "33:34",
       "source": "src/Physics/HeightmapCluster.cpp"
+    },
+    "33:3683": {
+      "bodies": {
+        "33:66993": "slot_33_66993"
+      },
+      "kind": "source",
+      "name": "HeightmapClusterEditable.cpp",
+      "option_set": "streams",
+      "partial": {},
+      "source": "src/Physics/HeightmapClusterEditable.cpp"
     },
     "33:3889": {
       "bodies": {
