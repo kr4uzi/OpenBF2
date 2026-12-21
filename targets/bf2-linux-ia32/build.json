@@ -158,6 +158,19 @@
       "partial": {},
       "source": "src/Game/Objects/Game/KitPart.cpp"
     },
+    "33:1384": {
+      "bodies": {
+        "33:10770": "slot_33_10770",
+        "33:10930": "slot_33_10930",
+        "33:14160": "slot_33_14160",
+        "33:39256": "slot_33_39256"
+      },
+      "kind": "source",
+      "name": "MaskObject.cpp",
+      "option_set": "streams",
+      "partial": {},
+      "source": "src/Game/Objects/Game/MaskObject.cpp"
+    },
     "33:145": {
       "bodies": {
         "33:27020": "slot_33_27020",
