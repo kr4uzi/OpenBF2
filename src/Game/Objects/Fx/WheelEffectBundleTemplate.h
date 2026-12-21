@@ -1,0 +1,33 @@
+#ifndef GAME_OBJECTS_FX_WHEELEFFECTBUNDLETEMPLATE_H
+#define GAME_OBJECTS_FX_WHEELEFFECTBUNDLETEMPLATE_H
+
+#include "EffectProperties.h"
+#include "../Base/SimpleObjectTemplate.h"
+
+namespace dice {
+namespace hfe {
+namespace world {
+
+class WheelEffectBundleTemplate : public SimpleObjectTemplate, public EffectProperties
+{
+public:
+    WheelEffectBundleTemplate();
+
+    virtual unsigned int getClassID() const;
+    virtual ~WheelEffectBundleTemplate();
+    virtual void templateInitialize();
+    virtual void* queryImplementation(unsigned int classId);
+    virtual IObject* createObject() const;
+    virtual bool makeScript(io::IStream*);
+
+    virtual void setEmitDirectionZFromSpeedDof(bool);
+    virtual bool getEmitDirectionZFromSpeedDof() const;
+
+    unsigned char m_emitDirectionZFromSpeedDof;
+};
+
+}
+}
+}
+
+#endif
