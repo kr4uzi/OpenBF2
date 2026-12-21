@@ -1,6 +1,6 @@
 #ifndef IO_FILE_IFILESYSTEM_H
 #define IO_FILE_IFILESYSTEM_H
-
+#include <vector>
 #include "../Stream/IStream.h"
 #include <list>
 #include <string>
