@@ -279,6 +279,24 @@
       "partial": {},
       "source": "src/Game/Objects/RotationalBundleTemplate.cpp"
     },
+    "33:185": {
+      "bodies": {
+        "33:18692": "slot_33_18692",
+        "33:24177": "slot_33_24177",
+        "33:43488": "slot_33_43488",
+        "33:59868": "slot_33_59868"
+      },
+      "kind": "source",
+      "name": "CommanderCamEvent.cpp",
+      "option_set": "streams",
+      "partial": {
+        "33:24177": "different",
+        "33:43488": "different",
+        "33:59868": "different"
+      },
+      "runtime": "33:34",
+      "source": "src/Game/GameEvents/CommanderCamEvent.cpp"
+    },
     "33:201": {
       "bodies": {
         "33:11644": "slot_33_11644",
