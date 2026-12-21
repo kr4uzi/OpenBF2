@@ -414,6 +414,20 @@
       "runtime": "33:34",
       "source": "src/Game/GameEvents/DestroyObjectEvent.cpp"
     },
+    "33:2466": {
+      "bodies": {
+        "33:18260": "slot_33_18260",
+        "33:55544": "slot_33_55544"
+      },
+      "kind": "source",
+      "name": "SoldierBasedRecoilComp.cpp",
+      "option_set": "streams",
+      "partial": {
+        "33:55544": "different"
+      },
+      "runtime": "33:34",
+      "source": "src/Game/Objects/Weapons/RecoilComponents/SoldierBasedRecoilComp.cpp"
+    },
     "33:2476": {
       "bodies": {
         "33:14186": "slot_33_14186",
