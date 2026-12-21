@@ -406,6 +406,23 @@
       "partial": {},
       "source": "src/Game/Objects/Networkables/DestroyableObjectNetworkable.cpp"
     },
+    "33:2203": {
+      "bodies": {
+        "33:14845": "slot_33_14845",
+        "33:25355": "slot_33_25355",
+        "33:28017": "slot_33_28017",
+        "33:32479": "slot_33_32479",
+        "33:38297": "slot_33_38297",
+        "33:46356": "slot_33_46356",
+        "33:59482": "slot_33_59482"
+      },
+      "kind": "source",
+      "name": "KitNetworkable.cpp",
+      "option_set": "streams",
+      "partial": {},
+      "runtime": "33:34",
+      "source": "src/Game/Objects/Networkables/KitNetworkable.cpp"
+    },
     "33:2251": {
       "bodies": {
         "33:11021": "slot_33_11021"

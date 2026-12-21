@@ -129,4 +129,13 @@ extern const unsigned int IID_IPhysicsNodeManager;
 } // namespace hfe
 } // namespace dice
 
+
+namespace dice {
+namespace hfe {
+namespace io {
+const unsigned int IID_INetworkableObject = 1475851474u;
+} // namespace io
+} // namespace hfe
+} // namespace dice
+
 #endif
