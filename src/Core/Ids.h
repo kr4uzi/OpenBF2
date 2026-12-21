@@ -120,4 +120,13 @@ extern const unsigned int IID_IObjectTemplate;
 } // namespace hfe
 } // namespace dice
 
+
+namespace dice {
+namespace hfe {
+namespace world {
+extern const unsigned int IID_IPhysicsNodeManager;
+} // namespace world
+} // namespace hfe
+} // namespace dice
+
 #endif
