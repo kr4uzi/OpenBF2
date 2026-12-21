@@ -396,6 +396,26 @@
       "runtime": "33:34",
       "source": "src/Game/Objects/WeaponHudCompTemplate.cpp"
     },
+    "33:2158": {
+      "bodies": {
+        "33:28725": "slot_33_28725"
+      },
+      "kind": "source",
+      "name": "DestroyableObjectNetworkable.cpp",
+      "option_set": "streams",
+      "partial": {},
+      "source": "src/Game/Objects/Networkables/DestroyableObjectNetworkable.cpp"
+    },
+    "33:2251": {
+      "bodies": {
+        "33:11021": "slot_33_11021"
+      },
+      "kind": "source",
+      "name": "SpringNetworkable.cpp",
+      "option_set": "streams",
+      "partial": {},
+      "source": "src/Game/Objects/Networkables/SpringNetworkable.cpp"
+    },
     "33:2316": {
       "bodies": {
         "33:12801": "slot_33_12801",
