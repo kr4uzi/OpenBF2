@@ -100,4 +100,24 @@ const unsigned int CID_OverheadCameraTemplate = 38028;
 } // namespace hfe
 } // namespace dice
 
+
+namespace dice {
+namespace hfe {
+namespace world {
+extern const unsigned int CID_LandingGearTemplate;
+} // namespace world
+} // namespace hfe
+} // namespace dice
+
+
+namespace dice {
+namespace hfe {
+namespace world {
+extern const unsigned int CID_ObjectTemplate;
+extern const unsigned int CID_SpriteParticleTemplate;
+extern const unsigned int IID_IObjectTemplate;
+} // namespace world
+} // namespace hfe
+} // namespace dice
+
 #endif
