@@ -3,8 +3,10 @@ import ipaddress
 import json
 import math
 import os
+import re
 import socket
 import ssl
+import sys
 import time
 import tomllib
 import uuid
@@ -33,12 +35,14 @@ WIRE = dict(model='model', messages='messages', role='role', content='content', 
             user='user', usage='usage', temperature='temperature', type='type', text='text',
             cache='cache_control', ephemeral='ephemeral', error='error', message='message')
 HTTP_KEYS = {'protocol', 'endpoint', 'key', 'key_env', 'max_output_tokens', 'temperature',
-             'headers', 'cache', 'price_input', 'price_output', 'price_cached'}
+             'headers', 'cache', 'price_input', 'price_output', 'price_cached', 'interface'}
 MAX_RESPONSE_OVERHEAD = 1024 * 1024
 MAX_ERROR_BYTES = 8192
 MAX_SENDS = 3
 KEEPALIVE_SECONDS = 15
 CONNECT_SECONDS = 8
+SLOW_CONNECT_SECONDS = 2
+CONNECT_WAIT_SECONDS = 5
 MAX_CONNECTS = 6
 
 
@@ -80,6 +84,10 @@ def validate(settings, local, label):
         raise ReconError(label+'.temperature: expected finite number in 0..2')
     if 'cache' in settings and (type(settings['cache']) is not bool or settings['protocol'] != 'messages'):
         raise ReconError(label+'.cache: expected boolean for messages protocol')
+    if 'interface' in settings and (not isinstance(settings['interface'], str) or
+                                    not re.fullmatch('[A-Za-z0-9_.-]{1,15}', settings['interface']) or
+                                    local.get('interface') != settings['interface']):
+        raise ReconError(label+'.interface: expected local network interface name')
     headers = settings.get('headers', {})
     if not isinstance(headers, dict) or any(not isinstance(k, str) or not k or
             any(c not in "!#$%&'*+-.^_`|~0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ" for c in k) or
@@ -211,21 +219,57 @@ class NotSent(OSError):
     """The connection failed before any byte of the request left."""
 
 
+def _through(interface):
+    """A replacement for socket.create_connection that ignores the default route."""
+    def create(address, timeout, source_address=None):
+        failure = OSError('no address')
+        for family, kind, protocol, _, target in socket.getaddrinfo(*address, type=socket.SOCK_STREAM):
+            sock = socket.socket(family, kind, protocol)
+            try:
+                sock.settimeout(timeout)
+                if hasattr(socket, 'SO_BINDTODEVICE') and sys.platform != 'darwin':
+                    sock.setsockopt(socket.SOL_SOCKET, socket.SO_BINDTODEVICE, interface.encode())
+                else:
+                    # IPV6_BOUND_IF and IP_BOUND_IF of <netinet6/in6.h> and <netinet/in.h>.
+                    level, option = ((socket.IPPROTO_IPV6, 125) if family == socket.AF_INET6
+                                     else (socket.IPPROTO_IP, 25))
+                    sock.setsockopt(level, option, socket.if_nametoindex(interface))
+                sock.connect(target)
+                return sock
+            except OSError as exc:
+                sock.close()
+                failure = exc
+        raise failure
+    return create
+
+
 class _Connection(HTTPSConnection):
+    def __init__(self, *args, interface=None, **options):
+        super().__init__(*args, **options)
+        if interface:
+            self._create_connection = _through(interface)
+
     def connect(self):
         # Nothing has been sent yet, so a stalled or refused setup is simply repeated.
+        # A slow setup shows a congested line, on which a request can get stuck half sent.
         started, allowed = time.monotonic(), self.timeout
         for attempt in range(1, MAX_CONNECTS+1):
             left = allowed-(time.monotonic()-started) if isinstance(allowed, (int, float)) else CONNECT_SECONDS
             self.timeout = max(.01, min(CONNECT_SECONDS, left))
+            begun = time.monotonic()
             try:
                 super().connect()
+                if time.monotonic()-begun > SLOW_CONNECT_SECONDS:
+                    raise TimeoutError()
                 break
             except OSError as exc:
-                self.close()
+                # Only the socket: close() would also drop the state of the request being sent.
+                if self.sock:
+                    self.sock.close()
+                    self.sock = None
                 if attempt == MAX_CONNECTS or left <= CONNECT_SECONDS and isinstance(allowed, (int, float)):
                     raise NotSent(type(exc).__name__) from exc
-                time.sleep(1)
+                time.sleep(CONNECT_WAIT_SECONDS)
         if isinstance(allowed, (int, float)):
             self.timeout = max(.01, allowed-(time.monotonic()-started))
             self.sock.settimeout(self.timeout)
@@ -237,16 +281,17 @@ class _Connection(HTTPSConnection):
 
 
 class _Secure(request.HTTPSHandler):
-    def __init__(self, context):
+    def __init__(self, context, interface=None):
         super().__init__(context=context)
-        self.context = context
+        self.options = dict(context=context, interface=interface)
 
     def https_open(self, req):
-        return self.do_open(_Connection, req, context=self.context)
+        return self.do_open(_Connection, req, **self.options)
 
 
-def make_opener():
-    return request.build_opener(request.ProxyHandler({}), NoRedirect(), _Secure(ssl.create_default_context()))
+def make_opener(interface=None):
+    return request.build_opener(request.ProxyHandler({}), NoRedirect(),
+                                _Secure(ssl.create_default_context(), interface))
 
 
 def retry_after(value):
@@ -319,7 +364,7 @@ def _send(config, name, fixed, text, *, opener, trial, receive, slot, output_lim
     # Record no request body: packets already belong to the job; credentials never do.
     result['request_headers'] = redact(headers, secrets)
     try:
-        sender = opener if opener is not None else make_opener()
+        sender = opener if opener is not None else make_opener(*[settings[k] for k in ('interface',) if k in settings])
         for attempt in range(MAX_SENDS):
             if parallel or capped:
                 # A peer may have lost a response, reached a provider limit

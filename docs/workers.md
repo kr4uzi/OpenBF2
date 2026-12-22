@@ -226,7 +226,8 @@ writes at `price_input`, cache reads at `price_cached` and output at
 from the cache pricing adjustment. Missing input or output counts leave tokens
 and cost unknown. Status includes per-model totals and per-key spending for the current period.
 
-Connection setup has a short time limit and is repeated up to six times. A
+Connection setup has a short time limit and is repeated up to six times. No
+request is sent over a connection that took more than two seconds to open. A
 request whose connection never opened costs nothing and is retried within the
 same three sends. A lost response has an unknown cost and
 blocks its key. To count such a request with its whole reservation instead, list
@@ -238,6 +239,10 @@ lost_at_maximum = ["routine"]
 ```
 
 The usage row then carries `cost_basis`. The cap applies to these amounts too.
+
+A model entry in `recon.local.toml` can name the network interface of its
+requests, for example `interface = "en0"`. Without that interface no request is
+sent. The default route is not used instead.
 
 All entries sharing a key, including checks and trials, share its spending
 policy. For a local daily ceiling set a positive amount for the key label in
