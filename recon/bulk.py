@@ -167,7 +167,7 @@ class Corpus:
         sources = {u['source'] for u in self.profile['units'].values()}
         changes = edits(self.config)
         support = _support(self.config)
-        from . import bulk_console
+        from . import bulk_console, bulk_marks
         image = ELF.read(self.config.original(PROGRAM))
         self.modules = bulk_console.modules(self.config, image)
         stamp = digest([bulk_convert.version(), self.config.data['reference']['commit'], sorted(sources), changes,
@@ -184,7 +184,7 @@ class Corpus:
         with _processes() as pool:
             text = bulk_convert.tree(files, lambda f, items: pool.map(f, items, chunksize=48), objects)
         for name in _LANDED:
-            text[name] = re.sub(r'\A#line 1 [^\n]*\n', '', (self.config.root/'src'/name).read_text())
+            text[name] = re.sub(r'\A#line 1 [^\n]*\n', '', bulk_marks.strip((self.config.root/'src'/name).read_text()))
         self.stale = {}
         for name, rows in changes.items():
             text[name], stale = apply(text.get(name), rows)

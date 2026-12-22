@@ -1,4 +1,7 @@
-"""Install the corpus files which reproduce original functions under src/ and include/."""
+"""Install the corpus files which reproduce original functions under src/ and include/.
+
+An installed file can be unfinished. Every function in it which is not proven exact carries a mark.
+"""
 from concurrent.futures import ProcessPoolExecutor
 import json
 import multiprocessing
@@ -8,7 +11,7 @@ import re
 
 from match import ELF, Unusable
 
-from . import auto_build, build, bulk, comparison
+from . import auto_build, build, bulk, bulk_marks, comparison
 from .config import ReconError
 from .output import status as log
 from .util import atomic_bytes, atomic_json, digest, file_hash
@@ -27,17 +30,20 @@ def _check(item):
     """The unit judge bounds its work per file. Such a file cannot take part in a joint measurement."""
     path, record = item
     try:
-        _measurement.source(ELF.read(path), record, frozenset(), None)
+        report, _ = _measurement.source(ELF.read(path), record, frozenset(), None)
     except Unusable as error:
-        return str(error)
-    return ''
+        return dict(reason=str(error), complete=False, missing=[])
+    rows = {(f"{r['symbol']['table']}:{r['symbol']['index']}", r['name']) for r in report['checks']
+            if r['state'] == 'missing' and r['check'] in ('functions', 'headers') and r.get('symbol')}
+    return dict(reason='', complete=report['state'] == 'complete',
+                missing=sorted(map(list, rows), key=lambda r: [int(n) for n in r[0].split(':')]))
 
 
-def unmeasured(config, objects):
-    """{file record: reason} for objects the unit judge cannot examine. Known objects are not examined again."""
+def examine(config, objects):
+    """{file record: result of the unit judge}. Known objects are not examined again."""
     path = bulk.folder(config)/'unit-judge.json'
     saved = bulk.read(path, {})
-    rules = digest([build.judge_hash(), file_hash(config.original(bulk.PROGRAM))])
+    rules = digest([2, build.judge_hash(), file_hash(config.original(bulk.PROGRAM))])
     known = saved.get('objects', {}) if saved.get('rules') == rules else {}
     keys = {record: record+' '+file_hash(obj) for record, obj in objects.items()}
     todo = sorted((r for r in objects if keys[r] not in known), key=lambda r: -objects[r].stat().st_size)
@@ -48,29 +54,46 @@ def unmeasured(config, objects):
             items = [(str(objects[r]), int(r.split(':')[1])) for r in todo]
             known.update(zip((keys[r] for r in todo), pool.map(_check, items)))
     atomic_json(path, dict(rules=rules, objects={k: known[k] for k in keys.values()}))
-    return {r: known[k] for r, k in keys.items() if known[k]}
+    return {r: known[k] for r, k in keys.items()}
 
 
 def plan(config, snapshot):
-    """Files and file records of every unit with an exact function.
+    """Unmarked files, their corpus names and the file records of every unit with an exact function.
 
     A translation unit takes the file name of the original record. Its first line keeps the path which
     the original assertions print.
     """
     corpus = snapshot.corpus
     records = {build.record_key(s): s.name for s in ELF.read(config.original(bulk.PROGRAM)).symtab if s.kind == 4}
-    files, units = {}, {}
+    files, units, keys = {}, {}, []
     for key, unit in snapshot.units.items():
         if unit['origin'] == 'landed' or not any(r[3] == 'exact' for r in snapshot.scores.get(key, ())):
             continue
         record = unit['record']
         source = str(PurePosixPath(unit['name']).with_name(records[record]))
         for name in corpus.closure(unit['name']):
-            files[source if name == unit['name'] else name] = (corpus.root/name).read_bytes()
+            files[source if name == unit['name'] else name] = name
+        keys.append(key)
         units[record] = dict(kind='source', name=records[record], source=source, option_set=unit['set'])
     if len({n.casefold() for n in files}) != len(files):
         raise ReconError('bulk: installed files differ only in case')
-    return files, units
+    return files, units, keys
+
+
+def _marked(snapshot, files, units, keys, results):
+    """{installed name: source with marks}. Files without a source function stay as they are."""
+    marks = bulk_marks.source(snapshot, keys, sorted({n for n in files.values() if n.startswith('src/')}))
+    records = {row['source']: record for record, row in units.items()}
+    result = {}
+    for name, origin in files.items():
+        data = (snapshot.corpus.root/origin).read_bytes()
+        labels, record = marks.get(origin, {}), records.get(name)
+        finished = results[record]['complete'] if record else True
+        if labels or not finished:
+            data = bulk_marks.annotate(data.decode('utf-8'), labels, record or '',
+                                       bulk_marks.missing(results[record]['missing']) if record else ()).encode('utf-8')
+        result[name] = data
+    return result
 
 
 def _renamed(folder, name):
@@ -83,7 +106,7 @@ def _renamed(folder, name):
 def install(config, snapshot):
     """Write the planned files and the build description. Never replace a file edited by hand."""
     root = config.root
-    files, units = plan(config, snapshot)
+    origins, units, keys = plan(config, snapshot)
     record = root/bulk.INSTALLED
     previous = bulk.read(record, {}).get('files', {})
     target = build.description_path(config, bulk.PROGRAM)
@@ -95,7 +118,9 @@ def install(config, snapshot):
             raise ReconError('bulk: installed files were edited: '+', '.join(sorted(edited)[:8]))
     objects = {u['record']: snapshot.builds[k]['folder']/'unit.o' for k, u in snapshot.units.items()
                if u['origin'] != 'landed' and u['record'] in units}
-    skipped = unmeasured(config, objects)
+    results = examine(config, objects)
+    skipped = {k: r['reason'] for k, r in results.items() if r['reason']}
+    files = _marked(snapshot, origins, units, keys, results)
     kept = {k: r for k, r in desc['units'].items()
             if k not in units and r['source'] not in own and r['source'] not in files}
     desc['option_sets'].update({name: snapshot.corpus.profile['sets'][name] for name in {u['option_set'] for u in units.values()}})

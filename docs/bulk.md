@@ -82,6 +82,18 @@ ones.
 
 - A translation unit takes the file name of its original record. Its first
   line keeps the path printed by the original assertions.
+- An installed file can be unfinished. It then starts with
+  `/* RECON: partial 33:1670 */` and its original file record. Every function
+  body which is not proven exact has a mark before its opening brace:
+  `/* RECON: different 33:18834 */` or `/* RECON: unverified 33:27614 */` with
+  its original symbols. `/* RECON: unverified */` alone means that no code of
+  the body was compared. A body without a mark is exact in every compared copy.
+  Lines `/* RECON: missing 33:66062 ... */` at the end name original functions
+  which the file does not define. Compiler-generated functions have no body and
+  no mark.
+- A second private compilation with debug information gives the source line of
+  each function. The marks share existing lines. The objects of the marked files
+  must equal the measured ones.
 - `results/bulk/installed.json` lists the installed files and their hashes. An
   installed file which was edited since stops the command. Files of an earlier
   installation which are no longer needed are removed. Other files stay.

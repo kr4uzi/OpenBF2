@@ -39,7 +39,10 @@ class Install(unittest.TestCase):
         names = {1: 'kit.cpp', 2: 'Big.cpp', 3: 'Open.cpp', 4: 'crt.c'}
         image = SimpleNamespace(symtab=[SimpleNamespace(table=9, index=n, name=v, kind=4) for n, v in names.items()])
         for target in (patch.object(bulk_install.ELF, 'read', return_value=image),
-                       patch.object(bulk_install, 'unmeasured', return_value={'9:2': 'bound exceeded'})):
+                       patch.object(bulk_install, 'examine', return_value={
+                           '9:1': dict(reason='', complete=True, missing=[]),
+                           '9:2': dict(reason='bound exceeded', complete=False, missing=[['9:7', '_ZN1A3runEv']])}),
+                       patch.object(bulk_install.bulk_marks, 'source', return_value={'src/A/Big.cpp': {8: '/* RECON: different 9:6 */'}})):
             target.start()
             self.addCleanup(target.stop)
 
@@ -52,6 +55,12 @@ class Install(unittest.TestCase):
 
     def names(self):
         return sorted(p.relative_to(self.root/'src').as_posix() for p in (self.root/'src').rglob('*') if p.is_file())
+
+    def test_unfinished_files_are_marked_and_finished_files_are_not(self):
+        self.install()
+        self.assertEqual((self.root/'src/A/Big.cpp').read_text(), '/* RECON: partial 9:2 */ int g() '
+                         '/* RECON: different 9:6 */ { return 1; }\n/* RECON: missing 9:7 A::run */\n')
+        self.assertNotIn('RECON', (self.root/'src/A/kit.cpp').read_text()+(self.root/'src/A/Kit.h').read_text())
 
     def test_exact_units_and_their_headers_are_installed_under_the_original_name(self):
         self.write(self.root/'src/A/Kit.cpp', 'older spelling\n')
@@ -79,7 +88,7 @@ class Install(unittest.TestCase):
         self.install()
         self.write(self.root/'src/A/Mine.h', 'int mine;\n')
         del self.snapshot.units['two']
-        with patch.object(bulk_install, 'unmeasured', return_value={}):
+        with patch.object(bulk_install, 'examine', return_value={r: dict(reason='', complete=True, missing=[]) for r in ('9:1', '9:2')}):
             result = self.install()
         self.assertEqual((self.names(), result['removed'], result['changed']), (['A/Kit.h', 'A/Mine.h', 'A/kit.cpp'], 1, 0))
 
