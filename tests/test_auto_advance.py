@@ -33,6 +33,36 @@ class Advance(unittest.TestCase):
         self.publish = self.enterContext(patch.object(auto_publish, 'run'))
         self.enterContext(patch.object(auto, 'status', return_value={}))
 
+    def test_bulk_work_precedes_the_queues_until_it_is_idle(self):
+        self.study.return_value = dict(status='validated', winner='2')
+        self.config.data = {}
+        self.config.publication_pilot = False
+        with patch('recon.bulk.available', return_value=True), \
+                patch('recon.bulk_work.advance', return_value=dict(status='progress', jobs=3)) as bulk, \
+                patch.object(advance, '_shared_ready', side_effect=AssertionError):
+            result = advance.run(self.config, 1, 3, publish=True, require_validated=True)
+        bulk.assert_called_once_with(self.config)
+        self.assertEqual((result['bulk']['status'], result['dispatched']), ('progress', 3))
+        self.pool.assert_not_called()
+        with patch('recon.bulk.available', return_value=True), \
+                patch('recon.bulk_work.advance', side_effect=ReconError('bulk: invalid profile')), \
+                patch.object(advance, '_shared_ready', return_value=False) as ready:
+            result = advance.run(self.config, 1, 3, publish=True, require_validated=True)
+        self.assertEqual(result['bulk'], dict(status='blocked', reason='bulk: invalid profile'))
+        ready.assert_called()
+
+    def test_blocked_spending_stops_before_the_queues_with_its_reason(self):
+        self.study.return_value = dict(status='validated', winner='2')
+        self.config.data = {}
+        self.config.publication_pilot = False
+        reason = 'cumulative spending unknown for key a'
+        with patch('recon.bulk.available', return_value=True), \
+                patch('recon.bulk_work.advance', return_value=dict(status='unfunded', jobs=0, reason=reason)), \
+                patch.object(advance, '_shared_ready', side_effect=AssertionError):
+            result = advance.run(self.config, 1, 3, publish=True, require_validated=True)
+        self.assertEqual((result['status'], result['reason'], result['dispatched']), ('blocked', reason, 0))
+        self.pool.assert_not_called()
+
     def test_bounded_console_trial_is_private_only_after_pilot(self):
         self.study.return_value = dict(status='validated', winner='2')
         self.config.data = dict(run=dict(workers_first=True))

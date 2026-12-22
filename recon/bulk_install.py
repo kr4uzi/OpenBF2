@@ -1,0 +1,151 @@
+"""Install the corpus files which reproduce original functions under src/ and include/."""
+from concurrent.futures import ProcessPoolExecutor
+import json
+import multiprocessing
+import os
+from pathlib import PurePosixPath
+import re
+
+from match import ELF, Unusable
+
+from . import auto_build, build, bulk, comparison
+from .config import ReconError
+from .output import status as log
+from .util import atomic_bytes, atomic_json, digest, file_hash
+
+
+_measurement = None
+
+
+def _load(path):
+    global _measurement
+    from match.measurement import Measurement
+    _measurement = Measurement(ELF.read(path))
+
+
+def _check(item):
+    """The unit judge bounds its work per file. Such a file cannot take part in a joint measurement."""
+    path, record = item
+    try:
+        _measurement.source(ELF.read(path), record, frozenset(), None)
+    except Unusable as error:
+        return str(error)
+    return ''
+
+
+def unmeasured(config, objects):
+    """{file record: reason} for objects the unit judge cannot examine. Known objects are not examined again."""
+    path = bulk.folder(config)/'unit-judge.json'
+    saved = bulk.read(path, {})
+    rules = digest([build.judge_hash(), file_hash(config.original(bulk.PROGRAM))])
+    known = saved.get('objects', {}) if saved.get('rules') == rules else {}
+    keys = {record: record+' '+file_hash(obj) for record, obj in objects.items()}
+    todo = sorted((r for r in objects if keys[r] not in known), key=lambda r: -objects[r].stat().st_size)
+    if todo:
+        count = max(1, min(5, (os.cpu_count() or 2)-2))
+        with ProcessPoolExecutor(count, mp_context=multiprocessing.get_context('spawn'), initializer=_load,
+                                 initargs=(str(config.original(bulk.PROGRAM)),)) as pool:
+            items = [(str(objects[r]), int(r.split(':')[1])) for r in todo]
+            known.update(zip((keys[r] for r in todo), pool.map(_check, items)))
+    atomic_json(path, dict(rules=rules, objects={k: known[k] for k in keys.values()}))
+    return {r: known[k] for r, k in keys.items() if known[k]}
+
+
+def plan(config, snapshot):
+    """Files and file records of every unit with an exact function.
+
+    A translation unit takes the file name of the original record. Its first line keeps the path which
+    the original assertions print.
+    """
+    corpus = snapshot.corpus
+    records = {build.record_key(s): s.name for s in ELF.read(config.original(bulk.PROGRAM)).symtab if s.kind == 4}
+    files, units = {}, {}
+    for key, unit in snapshot.units.items():
+        if unit['origin'] == 'landed' or not any(r[3] == 'exact' for r in snapshot.scores.get(key, ())):
+            continue
+        record = unit['record']
+        source = str(PurePosixPath(unit['name']).with_name(records[record]))
+        for name in corpus.closure(unit['name']):
+            files[source if name == unit['name'] else name] = (corpus.root/name).read_bytes()
+        units[record] = dict(kind='source', name=records[record], source=source, option_set=unit['set'])
+    if len({n.casefold() for n in files}) != len(files):
+        raise ReconError('bulk: installed files differ only in case')
+    return files, units
+
+
+def _renamed(folder, name):
+    """Remove a file whose name differs only in case, so that the new name takes effect."""
+    for path in folder.iterdir() if folder.is_dir() else ():
+        if path.name != name and path.name.casefold() == name.casefold():
+            path.unlink()
+
+
+def install(config, snapshot):
+    """Write the planned files and the build description. Never replace a file edited by hand."""
+    root = config.root
+    files, units = plan(config, snapshot)
+    record = root/bulk.INSTALLED
+    previous = bulk.read(record, {}).get('files', {})
+    target = build.description_path(config, bulk.PROGRAM)
+    desc = build.validate_description(json.loads(target.read_bytes()))
+    own = {row['source'] for row in desc['units'].values() if row.get('option_set') in snapshot.corpus.profile['sets']}
+    if previous:
+        edited = [n for n, h in previous.items() if (root/n).is_file() and file_hash(root/n) != h]
+        if edited:
+            raise ReconError('bulk: installed files were edited: '+', '.join(sorted(edited)[:8]))
+    objects = {u['record']: snapshot.builds[k]['folder']/'unit.o' for k, u in snapshot.units.items()
+               if u['origin'] != 'landed' and u['record'] in units}
+    skipped = unmeasured(config, objects)
+    kept = {k: r for k, r in desc['units'].items()
+            if k not in units and r['source'] not in own and r['source'] not in files}
+    desc['option_sets'].update({name: snapshot.corpus.profile['sets'][name] for name in {u['option_set'] for u in units.values()}})
+    desc['units'] = dict(kept, **{k: v for k, v in units.items() if k not in skipped})
+    changed = 0
+    for name, data in sorted(files.items()):
+        path = root/name
+        _renamed(path.parent, path.name)
+        if not path.is_file() or path.read_bytes() != data:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            atomic_bytes(path, data)
+            path.chmod(0o644)
+            changed += 1
+    removed = [n for n in previous if n not in files and (root/n).is_file()]
+    for name in removed:
+        (root/name).unlink()
+    atomic_json(target, build.validate_description(desc))
+    atomic_json(record, dict(version=1, program=bulk.PROGRAM, files={n: file_hash(root/n) for n in sorted(files)},
+                             unmeasured=skipped))
+    log('Bulk source installed', len(files), 'files', changed, 'changed', len(desc['units']), 'mapped', flush=True)
+    return dict(files=len(files), changed=changed, removed=len(removed), mapped=len(desc['units']),
+                unmeasured={k: units[k]['source'] for k in skipped})
+
+
+def compile_installed(config, snapshot):
+    """Build the installed files in the ordinary way and compare the objects with the measured ones."""
+    inputs = comparison.source_inputs(config.root)
+    manifest = auto_build.installed(config, bulk.PROGRAM, unchanged=lambda: inputs == comparison.source_inputs(config.root))
+    rows = {r['unit']: r for r in manifest['units']}
+    failed = sorted(k for k, r in rows.items() if r['status'] == 'failed')
+    measured = {u['record']: snapshot.builds[k] for k, u in snapshot.units.items() if u['origin'] != 'landed'}
+    differ = []
+    for record, row in rows.items():
+        # A file landed by another stage can remain where the corpus has no exact function.
+        if (row['object'] and row['option_set'] in snapshot.corpus.profile['sets']
+                and measured.get(record, {}).get('status') == 'ok'):
+            objects = ELF.read(row['object']), ELF.read(measured[record]['folder']/'unit.o')
+            if _content(objects[0]) != _content(objects[1]):
+                differ.append(record)
+    return dict(built=sum(bool(r['object']) for r in rows.values()), failed=failed, different=sorted(differ))
+
+
+_ANONYMOUS = re.compile(rb'(_GLOBAL__N_[\w.]*?\.(?:cpp|c))\w{6}')
+
+
+def _content(image):
+    """Everything but the name of the source file and the random part of anonymous namespace names."""
+    def plain(name):
+        return _ANONYMOUS.sub(rb'\1', name.encode())
+    return ([(plain(s.name), s.kind, s.flags, s.size,
+              _ANONYMOUS.sub(rb'\1', bytes(image.data[s.offset:s.offset+s.size])) if s.kind != 8 else b'')
+             for s in image.sections if s.kind not in (2, 3)],
+            [(plain(s.name), s.value, s.size, s.kind, s.binding, s.section) for s in image.symtab if s.kind != 4])

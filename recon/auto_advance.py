@@ -176,6 +176,26 @@ def run(config, units, limit=0, *, publish=False, require_validated=False):
     workers_first = general and getattr(config, 'data', {}).get('run', {}).get('workers_first')
     if general and getattr(config, 'production_objects', None) is not None:
         auto_published.refresh(config, study)
+    if general and require_validated and not _paused(config):
+        # The bulk corpus is independent of every queue. While it has work,
+        # it yields far more exact code per compile and per request.
+        from . import bulk
+        if bulk.available(config):
+            from . import bulk_work
+            _phase(config, 'bulk reconstruction')
+            try:
+                result['bulk'] = bulk_work.advance(config)
+            except auto_owners.ERRORS as error:
+                if 'build_host' in str(error):
+                    raise
+                result['bulk'] = dict(status='blocked', reason=str(error)[:384])
+            result['dispatched'] += result['bulk'].get('jobs', 0)
+            if result['bulk']['status'] in bulk.ACTIVE:
+                return result
+            if result['bulk']['status'] == 'unfunded':
+                return dict(result, status='blocked', reason=result['bulk']['reason'])
+            if _paused(config):
+                return dict(result, stopped='pause file')
     if general and require_validated and not _paused(config) and _shared_ready(config):
         # One local build, outside model dispatch and never during recovery.
         from . import auto_console_queue

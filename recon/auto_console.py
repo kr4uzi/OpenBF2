@@ -119,9 +119,9 @@ static ConsoleClass{number} consoleObject{number};
 '''
 
 
-def source(owner, selected, base, *, registration=None, dispatch=('', {}), lifecycle=('', '')):
+def source(owner, selected, base, *, registration=None, dispatch=('', {}), lifecycle=('', ''), bound=MAX_CLASSES):
     allowed = eligible(owner)
-    if (not 1 <= len(selected) <= MAX_CLASSES or len({r['number'] for r in selected}) != len(selected)
+    if (not 1 <= len(selected) <= bound or len({r['number'] for r in selected}) != len(selected)
             or not all(row in allowed for row in selected)):
         raise ReconError('invalid console binding selection')
     world, anchor = _ANCHORS[owner['anchor']]
@@ -152,7 +152,7 @@ def source(owner, selected, base, *, registration=None, dispatch=('', {}), lifec
     return text.encode()
 
 
-def expand(config, image, owner, selected, headers):
+def expand(config, image, owner, selected, headers, *, bound=MAX_CLASSES):
     from . import auto_console_dispatch, auto_console_module, auto_console_registration
     ref = headers[_SOURCES[owner['anchor']]]
     reg = auto_console_registration.plan(config, image, owner, selected)
@@ -160,7 +160,7 @@ def expand(config, image, owner, selected, headers):
     decl, modules, ordinary = auto_console_module.lifecycle(image, owner, headers, reg['list_name'])
     decl, modules, lists = auto_console_module.registry(image, owner, headers, decl, modules)
     data = source(owner, selected, _base(headers), registration=reg, dispatch=(preamble, methods),
-                  lifecycle=(decl, modules))
+                  lifecycle=(decl, modules), bound=bound)
     coverage = dict(constructors=len(reg['constructors']), unresolved_layouts=len(gaps),
                     active=sum('isObjectActive(' in code for code in methods.values()),
                     dispatch=sum('executeObjectMethod(' in code for code in methods.values()))

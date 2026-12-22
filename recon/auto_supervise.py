@@ -76,6 +76,9 @@ def frontier(config):
                 if path.resolve() != path:
                     raise ReconError('linked supervisor queue')
                 observed[str(path.relative_to(root))] = file_hash(path)
+    bulk_ledger = root/'results/bulk/functions.csv'
+    if bulk_ledger.is_file():
+        observed['bulk'] = file_hash(bulk_ledger)
     waiting = sorted(p.name for p in (root/'state/owners/blocked').glob('*.json'))
     return digest([observed, waiting, auto_dashboard._inputs(root), auto_advance._resume(config)])
 
@@ -96,7 +99,7 @@ def _report(result):
     pool = result.get('pool', {})
     templates = result.get('templates', {})
     return dict(dispatched=result.get('dispatched', 0), selected=pool.get('selected', []),
-                console=result.get('console', {}),
+                console=result.get('console', {}), bulk=result.get('bulk', {}),
                 local_only=pool.get('local_only', False), pilot_owner=pool.get('pilot_owner'),
                 refill=pool.get('refill', {}),
                 recompiles=pool.get('recompiles', {}),
@@ -114,7 +117,7 @@ def _report(result):
                 owners={k: v.get('reason', v.get('status')) for k, v in owners.items()},
                 dashboard=dashboard.get('status'),
                 reason=(publication.get('reason') or dashboard.get('reason') or result.get('stopped') or
-                        study.get('reason') or production.get('reason')))
+                        study.get('reason') or production.get('reason') or result.get('reason')))
 
 
 def _windows(config, state):
@@ -419,7 +422,12 @@ def _supervise(view, units, limit, passes, retries, publish, windows, resume):
         # Do not let a missing host or an unchanged inventory cause a loop.
         more_console = (row['console'].get('status') in ('measured', 'compile_failed', 'recovered')
                         and row['console'].get('remaining', 0) > 0)
-        if not changed and not more_console:
+        # Every bulk job consumes one of its target's finite attempts. A paused
+        # request route is waited for a bounded number of times.
+        lane = row['bulk'].get('status')
+        state['bulk_waits'] = state.get('bulk_waits', 0)+1 if lane == 'waiting' else 0
+        more_bulk = lane in ('progress', 'measured') or lane == 'waiting' and state['bulk_waits'] <= 20
+        if not changed and not more_console and not more_bulk:
             if pending() and limit:
                 return stop('blocked', auto_pilot.STOP)
             return stop('blocked' if result.get('status') == 'blocked' else 'idle',

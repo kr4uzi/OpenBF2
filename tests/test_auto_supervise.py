@@ -51,6 +51,31 @@ class Supervisor(unittest.TestCase):
         self.assertEqual((result['status'], result['passes'], result['dispatched']), ('idle', 2, 0))
         self.assertEqual(result['last']['console']['remaining'], 0)
 
+    def test_bulk_jobs_continue_and_a_paused_route_is_waited_for_a_bounded_number_of_times(self):
+        self.step.side_effect = [dict(measured(), bulk=dict(status='progress', jobs=2)),
+                                 dict(measured(), bulk=dict(status='measured', jobs=1)),
+                                 dict(measured(), bulk=dict(status='idle', jobs=0))]
+        result = supervisor.run(self.config)
+        self.assertEqual((result['status'], result['passes']), ('idle', 3))
+        self.step.side_effect = None
+        self.step.return_value = dict(measured(), bulk=dict(status='waiting', jobs=0))
+        result = supervisor.run(self.config, passes=100)
+        self.assertEqual((result['status'], result['passes']), ('idle', 21))
+
+    def test_blocked_bulk_spending_is_the_reported_stop_reason(self):
+        reason = 'cumulative spending unknown for key a'
+        self.step.return_value = dict(measured(), status='blocked', reason=reason,
+                                      bulk=dict(status='unfunded', jobs=0, reason=reason))
+        result = supervisor.run(self.config)
+        self.assertEqual((result['status'], result['stopped'], result['passes']), ('blocked', reason, 1))
+
+    def test_changed_bulk_ledger_is_part_of_the_frontier(self):
+        before = supervisor.frontier(self.config)
+        path = self.root/'results/bulk/functions.csv'
+        path.parent.mkdir(parents=True)
+        path.write_text('name\n')
+        self.assertNotEqual(before, supervisor.frontier(self.config))
+
     def test_idle_after_one_unchanged_pass_and_no_implicit_worker_budget(self):
         self.step.return_value = measured()
         result = supervisor.run(self.config)

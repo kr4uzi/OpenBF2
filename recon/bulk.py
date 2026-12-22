@@ -1,0 +1,669 @@
+"""Compile the converted reference in bulk and retain every exact function on its own.
+
+One corpus holds three kinds of source: the converted reference with accepted edits, the
+landed files under src/ and generated console modules. Each object is scored function by
+function with the match judge. A function counts as soon as one object reproduces it; a
+complete file is a separate, later result. The ledger is rewritten from measurements only.
+"""
+from collections import Counter, defaultdict
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
+from contextlib import contextmanager
+import csv
+import io
+import json
+import multiprocessing
+import os
+from pathlib import Path
+import re
+import shutil
+import threading
+
+from match import ELF, Unusable
+from . import build, bulk_convert, remote
+from .config import ReconError
+from .output import status as log
+from .util import atomic_bytes, atomic_json, digest, file_hash
+
+
+PROGRAM = 'bf2-linux-ia32'
+PROFILE = 'targets/'+PROGRAM+'/bulk.json'
+RESULTS = 'results/bulk'
+STATE = 'state/bulk'
+FIELDS = ('name', 'address', 'size', 'unit', 'source', 'object_sha256')
+SUFFIXES = ('.h', '.hpp', '.inl', '.cpp', '.c')
+_INCLUDE = re.compile(r'^\s*(?:/\*[^\n]*?\*/\s*)*#\s*include\s*["<]([^">]+)[">]', re.M)
+_LANDED = ('Platform/X87Compat.h',)
+_MAX_OBJECT = 8 << 20
+
+
+# Pass results which leave further bulk work for the next pass.
+ACTIVE = ('progress', 'measured', 'waiting')
+# Bounds the compile time of one gate with many conflicting proposals.
+GATE_ATTEMPTS = 24
+# Files under src/ and include/ written by bulk_install, with their hashes.
+INSTALLED = 'results/bulk/installed.json'
+
+
+def available(config):
+    return (config.root/PROFILE).is_file() and (config.root/'ref/Code/BF2').is_dir()
+
+
+def profile(config):
+    path = build.tree_path(config.root, PROFILE)
+    value = json.loads(path.read_bytes())
+    if value.get('version') != 1 or value.get('program') != PROGRAM or not value.get('sets') or not value.get('units'):
+        raise ReconError('bulk: invalid profile')
+    for name, row in value['sets'].items():
+        if set(row) != {'kit', 'compiler', 'options', 'includes'}:
+            raise ReconError('bulk: invalid option set '+name)
+    if any(u['set'] not in value['sets'] or not remote.safe_name(u['source']) for u in value['units'].values()):
+        raise ReconError('bulk: invalid unit')
+    return value
+
+
+def folder(config, name=''):
+    path = build.tree_path(config.root, STATE+('/'+name if name else ''))
+    if path.resolve() != path:
+        raise ReconError('bulk: linked state folder')
+    return path
+
+
+def read(path, default=None):
+    return json.loads(path.read_bytes()) if path.is_file() else default
+
+
+# --- edits -------------------------------------------------------------------------------------
+
+def edits(config):
+    base = config.root/RESULTS/'edits'
+    result = {}
+    for path in sorted(base.rglob('*.json')):
+        name = path.relative_to(base).as_posix().removesuffix('.json')
+        row = json.loads(path.read_bytes())
+        if row.get('version') != 1 or not remote.safe_name(name):
+            raise ReconError('bulk: invalid edit record '+name)
+        result[name] = row['edits']
+    return result
+
+
+def apply(text, changes):
+    """Replacements must match exactly once. Return the new text and those that no longer do.
+
+    Without old text the change supplies the whole file.
+    """
+    stale = []
+    for change in changes:
+        if change['old'] is None or change['old'] == '' and text is None:
+            text = change['new']
+        elif text is not None and change['old'] and text.count(change['old']) == 1:
+            text = text.replace(change['old'], change['new'])
+        else:
+            stale.append(change)
+    return text, stale
+
+
+def save_edits(config, accepted):
+    """accepted: {source name: [change, ...]}, already verified by the gate."""
+    current = edits(config)
+    for name, changes in accepted.items():
+        atomic_json(config.root/RESULTS/'edits'/(name+'.json'),
+                    dict(version=1, edits=current.get(name, [])+changes))
+
+
+# --- corpus ------------------------------------------------------------------------------------
+
+def _reference(config, sources):
+    """Read headers and the selected translation units from the pinned reference."""
+    root = config.root/'ref/Code/BF2'
+    if not root.is_dir():
+        raise ReconError('bulk: missing reference checkout')
+    files = {}
+    for path in root.rglob('*'):
+        if path.suffix in SUFFIXES and path.is_file():
+            name = path.relative_to(root).as_posix()
+            if path.suffix not in ('.cpp', '.c') or name in sources:
+                files[name] = path.read_text(encoding='utf-8', errors='replace')
+    return files
+
+
+def _objects(program):
+    """Unqualified names of the global read-only words of the original."""
+    from .bulk_listing import qualified
+    result = set()
+    for s in program.symtab:
+        if (s.kind == 1 and s.binding == 1 and s.size == 4 and s.section and s.name.startswith('_ZN')
+                and program.section(s.section).name == '.rodata'):
+            result.add(qualified(s.name)[-1])
+    return frozenset(result)
+
+
+def _support(config):
+    """Compiler-independent support headers, never part of the reconstruction."""
+    base = Path(__file__).with_name('bulk_include')
+    files = {'include/'+p.relative_to(base).as_posix(): p for p in base.rglob('*') if p.is_file()}
+    external = config.root/'ref/Code/BF2/External'
+    for path in (external/'python-embedded/py-src-2.3.4/Include').glob('*.h'):
+        files.setdefault('include/python/'+path.name, path)
+    files['include/python/pyconfig-host.h'] = external/'python-embedded/linux/pyconfig.h'
+    for path in [*(external/'zlib-1.2.3').glob('*.h'), *(external/'zlib-1.2.3/contrib/minizip').glob('*.h')]:
+        files.setdefault('include/zlib/'+path.name, path)
+    return {name: path for name, path in files.items() if path.is_file()}
+
+
+class Corpus:
+    """The materialized source tree. Overlays try changes without touching it."""
+
+    def __init__(self, config):
+        self.config = config
+        self.profile = profile(config)
+        self.root = folder(config, 'tree')
+        self.stale = {}
+        self.modules = {}
+        self._closures = {}
+        self._hashes = {}
+        self._lock = threading.Lock()
+
+    def refresh(self):
+        sources = {u['source'] for u in self.profile['units'].values()}
+        changes = edits(self.config)
+        support = _support(self.config)
+        from . import bulk_console
+        image = ELF.read(self.config.original(PROGRAM))
+        self.modules = bulk_console.modules(self.config, image)
+        stamp = digest([bulk_convert.version(), self.config.data['reference']['commit'], sorted(sources), changes,
+                        sorted(self.modules.items()),
+                        [[k, file_hash(p)] for k, p in sorted(support.items())],
+                        [file_hash(self.config.root/'src'/n) for n in _LANDED]])
+        record = folder(self.config)/'tree.json'
+        saved = read(record, {})
+        if saved.get('stamp') == stamp and (self.root/'src').is_dir():
+            self.stale = saved['stale']
+            return False
+        files = _reference(self.config, sources)
+        objects = _objects(image)
+        with _processes() as pool:
+            text = bulk_convert.tree(files, lambda f, items: pool.map(f, items, chunksize=48), objects)
+        for name in _LANDED:
+            text[name] = re.sub(r'\A#line 1 [^\n]*\n', '', (self.config.root/'src'/name).read_text())
+        self.stale = {}
+        for name, rows in changes.items():
+            text[name], stale = apply(text.get(name), rows)
+            if stale:
+                self.stale[name] = len(stale)
+            if text[name] is None:
+                del text[name]
+        text.update(self.modules.values())
+        # Assertions record the spelling the original build used, relative to the source root.
+        wanted = {'src/'+k: (f'#line 1 "{k}"\n'+v).encode() for k, v in text.items()}
+        wanted.update({k: p.read_bytes() for k, p in support.items()})
+        present = {p.relative_to(self.root).as_posix() for p in self.root.rglob('*') if p.is_file()}
+        for name in present-wanted.keys():
+            (self.root/name).unlink()
+        for name, data in wanted.items():
+            path = self.root/name
+            if name not in present or path.read_bytes() != data:
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(data)
+        atomic_json(record, dict(stamp=stamp, stale=self.stale))
+        self._closures.clear()
+        self._hashes.clear()
+        return True
+
+    def path(self, name, overlay=None):
+        return overlay[name] if overlay and name in overlay else self.root/name
+
+    def text(self, name):
+        """Editable text of one source, without the added first line."""
+        path = self.root/'src'/name
+        return path.read_text(encoding='utf-8').partition('\n')[2] if path.is_file() else None
+
+    def _includes(self, name, overlay):
+        path = self.path(name, overlay)
+        cached = None if overlay and name in overlay else self._closures.get(name)
+        if cached is None:
+            cached = []
+            folders = [os.path.dirname(name), 'src', 'include', 'include/python', 'include/zlib',
+                       'src/External/GameSpy']
+            for target in _INCLUDE.findall(path.read_text(encoding='utf-8', errors='replace')):
+                for base in folders:
+                    other = os.path.normpath(os.path.join(base, target))
+                    if not other.startswith('..') and self.path(other, overlay).is_file():
+                        cached.append(other)
+                        break
+            if not (overlay and name in overlay):
+                self._closures[name] = cached
+        return cached
+
+    def closure(self, name, overlay=None):
+        with self._lock:
+            seen, pending = {name}, [name]
+            while pending:
+                for other in self._includes(pending.pop(), overlay):
+                    if other not in seen:
+                        seen.add(other)
+                        pending.append(other)
+        return seen
+
+    def hash(self, name, overlay=None):
+        if overlay and name in overlay:
+            return file_hash(overlay[name])
+        value = self._hashes.get(name)
+        if value is None:
+            value = self._hashes[name] = file_hash(self.root/name)
+        return value
+
+    def units(self):
+        """Every compilable unit, keyed by origin and original file record."""
+        result = {}
+        for record, (name, _) in self.modules.items():
+            result['console:'+record] = dict(record=record, name='src/'+name, set='cpp', origin='console')
+        for record, row in self.profile['units'].items():
+            if record in self.modules:
+                continue
+            result['reference:'+record] = dict(record=record, name='src/'+row['source'], set=row['set'],
+                                               origin='reference')
+        live = json.loads(build.description_path(self.config, PROGRAM).read_bytes())['units']
+        for record, row in live.items():
+            # Files of the corpus itself use its option sets after installation.
+            if row['kind'] == 'source' and row.get('option_set') not in self.profile['sets']:
+                result['landed:'+record] = dict(record=record, name=row['source'], set='cpp', origin='landed')
+        return result
+
+    def inputs(self, unit, overlay=None):
+        if unit['origin'] == 'landed':
+            root = self.config.root
+            seen, pending = {unit['name']: root/unit['name']}, [unit['name']]
+            while pending:
+                name = pending.pop()
+                for target in _INCLUDE.findall(seen[name].read_text(encoding='utf-8')):
+                    for base in (os.path.dirname(name), 'src', 'include'):
+                        other = os.path.normpath(os.path.join(base, target))
+                        if other not in seen and not other.startswith('..') and (root/other).is_file():
+                            seen[other] = root/other
+                            pending.append(other)
+                            break
+            return seen
+        return {name: self.path(name, overlay) for name in self.closure(unit['name'], overlay)}
+
+
+# --- compile -----------------------------------------------------------------------------------
+
+def _command(options, name):
+    includes = [a for f in options['includes'] for a in ('-I', '/checkout/'+f)]
+    return [options['compiler'], *options['options'], *includes, '-MD', '-MF', 'unit.d', '-MT', 'unit.o',
+            '-c', '/checkout/'+name, '-o', 'unit.o']
+
+
+def compile_unit(corpus, key, unit, overlay=None, area=None):
+    """Reuse an object only for identical inputs, options and kit. Failures are cached too."""
+    options = corpus.profile['sets'][unit['set']]
+    if unit['origin'] == 'reference' and not corpus.path(unit['name'], overlay).is_file():
+        return dict(status='absent', folder=None)
+    files = corpus.inputs(unit, overlay)
+    hashes = {n: file_hash(p) if unit['origin'] != 'reference' else corpus.hash(n, overlay)
+              for n, p in files.items()}
+    stamp = digest([sorted(hashes.items()), options, unit['name'], remote.pins(corpus.config, options['kit'])])
+    work = (area or folder(corpus.config, 'objects'))/key.replace(':', '-')
+    record = work/'build.json'
+    saved = read(record, {})
+    if saved.get('stamp') == stamp and (saved['status'] != 'ok' or (work/'unit.o').is_file()):
+        return dict(saved, folder=work)
+    if work.exists():
+        shutil.rmtree(work)
+    work.mkdir(parents=True)
+    response = remote.exchange(corpus.config, options['kit'],
+                               dict(action='run', command=_command(options, unit['name']), sources=True),
+                               {'sources/'+n: p for n, p in files.items()}, work)
+    row = dict(stamp=stamp, status='ok' if response['returncode'] == 0 else 'failed')
+    if row['status'] == 'failed':
+        row['errors'] = (response['stdout']+response['stderr'])[:24000]
+    else:
+        row['object_sha256'] = file_hash(work/'unit.o')
+    atomic_json(record, row)
+    return dict(row, folder=work)
+
+
+def compile_all(corpus, units, overlay=None, area=None):
+    width = max(1, getattr(corpus.config, 'compile_workers', 0) or 4)
+
+    def one(item):
+        try:
+            return compile_unit(corpus, *item, overlay=overlay, area=area)
+        except Unusable as error:
+            return dict(status='failed', errors=str(error), folder=None)
+    with ThreadPoolExecutor(width) as pool:
+        return dict(zip(units, pool.map(one, units.items())))
+
+
+# --- score -------------------------------------------------------------------------------------
+
+_original = _names = None
+
+
+def _load(path):
+    global _original, _names
+    _original = ELF.read(path)
+    _names = defaultdict(list)
+    for s in _original.symtab:
+        if s.kind == 2 and s.size:
+            _names[s.name].append(s)
+
+
+def _score(item):
+    path, record, stamp = item
+    from match.function import Judge
+    target = Path(path).with_name('score.json')
+    try:
+        candidate = ELF.read(path)
+        judge = Judge(_original, candidate, record)
+    except (Unusable, ValueError) as error:
+        rows = [['', 0, 0, 'unusable: '+str(error)[:120], 0]]
+    else:
+        rows = []
+        for name in sorted({s.name for s in candidate.symtab if s.kind == 2 and s.section and s.name}):
+            if name not in _names:
+                continue
+            row = judge.compare(name)
+            original = row.get('original')
+            if original:
+                rows.append([name, original['address'], row['original_size'], row['state'], row.get('percentage') or 0])
+            elif len(_names[name]) == 1:
+                rows.append([name, _names[name][0].value, _names[name][0].size, row['state'], 0])
+    atomic_json(target, dict(stamp=stamp, rows=rows))
+    return rows
+
+
+_shared = None
+
+
+@contextmanager
+def scoring(config):
+    """Keep one bounded judge pool for all trials of a pass."""
+    global _shared
+    with _processes(config.original(PROGRAM)) as pool:
+        _shared = pool
+        try:
+            yield
+        finally:
+            _shared = None
+
+
+@contextmanager
+def _processes(original=None):
+    """Bounded to leave the computer responsive."""
+    count = max(1, min(5, (os.cpu_count() or 2)-2))
+    options = dict(initializer=_load, initargs=(str(original),)) if original else {}
+    with ProcessPoolExecutor(count, mp_context=multiprocessing.get_context('spawn'), **options) as pool:
+        yield pool
+
+
+def score(corpus, units, builds):
+    """Function results for every successful object, reusing scores of identical objects."""
+    program = corpus.config.original(PROGRAM)
+    pins = [file_hash(program), build.judge_hash()]
+    result, pending = {}, {}
+    for key, row in builds.items():
+        if row['status'] != 'ok' or (row['folder']/'unit.o').stat().st_size > _MAX_OBJECT:
+            continue
+        stamp = digest([pins, row['object_sha256'], units[key]['record']])
+        saved = read(row['folder']/'score.json', {})
+        if saved.get('stamp') == stamp:
+            result[key] = saved['rows']
+        else:
+            pending[key] = (str(row['folder']/'unit.o'), int(units[key]['record'].split(':')[1]), stamp)
+    if pending:
+        order = sorted(pending, key=lambda k: -Path(pending[k][0]).stat().st_size)
+        items = [pending[k] for k in order]
+        if _shared is not None:
+            result.update(zip(order, _shared.map(_score, items)))
+        else:
+            with _processes(program) as pool:
+                result.update(zip(order, pool.map(_score, items)))
+    return result
+
+
+def exact(scores):
+    """{address: size}. Aliases of one address count once."""
+    result = {}
+    for rows in scores.values():
+        for _, address, size, state, _ in rows:
+            if state == 'exact':
+                result[address] = max(size, result.get(address, 0))
+    return result
+
+
+# --- ledger ------------------------------------------------------------------------------------
+
+def totals(config):
+    sizes = {}
+    for s in ELF.read(config.original(PROGRAM)).symtab:
+        if s.kind == 2 and s.size:
+            sizes[s.value] = max(s.size, sizes.get(s.value, 0))
+    return len(sizes), sum(sizes.values())
+
+
+def ledger(corpus, units, builds, scores):
+    """One row per original address, preferring landed source, then the reference, then generated code."""
+    rank = dict(landed=0, reference=1, console=2)
+    best = {}
+    for key, rows in scores.items():
+        unit = units[key]
+        for name, address, size, state, _ in rows:
+            if state != 'exact':
+                continue
+            row = (rank[unit['origin']], unit['record'], name, address, size, key)
+            if address not in best or row < best[address]:
+                best[address] = row
+    result = []
+    for _, record, name, address, size, key in best.values():
+        result.append(dict(name=name, address=f'0x{address:08x}', size=size, unit=record,
+                           source=units[key]['origin']+':'+units[key]['name'],
+                           object_sha256=builds[key]['object_sha256']))
+    return sorted(result, key=lambda r: r['address'])
+
+
+def publish(corpus, units, builds, scores):
+    rows = ledger(corpus, units, builds, scores)
+    stream = io.StringIO(newline='')
+    writer = csv.DictWriter(stream, FIELDS, lineterminator='\n')
+    writer.writeheader()
+    writer.writerows(rows)
+    total, size = totals(corpus.config)
+    status = Counter((units[k]['origin'], b['status']) for k, b in builds.items())
+    seen = {}
+    for values in scores.values():
+        for _, address, width, state, percentage in values:
+            seen[address] = max(seen.get(address, (0, width)), (100 if state == 'exact' else min(percentage, 99.9), width))
+    near = [w for p, w in seen.values() if 80 <= p < 100]
+    proved = {int(r['address'], 16) for r in rows}
+    waiting = {a: w for values in scores.values() for _, a, w, state, percentage in values
+               if state == 'unverified' and percentage >= 99.99 and a not in proved}
+    summary = dict(version=1, program=PROGRAM, program_sha256=file_hash(corpus.config.original(PROGRAM)),
+                   judge_sha256=build.judge_hash(), profile_sha256=digest(corpus.profile),
+                   functions_exact=len(rows), functions_total=total,
+                   code_bytes_exact=sum(r['size'] for r in rows), code_bytes_total=size,
+                   functions_emitted=len(seen), code_bytes_emitted=sum(w for _, w in seen.values()),
+                   functions_near=len(near), code_bytes_near=sum(near),
+                   functions_equal_unverified=len(waiting), code_bytes_equal_unverified=sum(waiting.values()),
+                   by_source={o: dict(functions=sum(r['source'].startswith(o+':') for r in rows),
+                                      bytes=sum(r['size'] for r in rows if r['source'].startswith(o+':')))
+                              for o in ('landed', 'reference', 'console')},
+                   units={o: {s: n for (origin, s), n in sorted(status.items()) if origin == o}
+                          for o in ('landed', 'reference', 'console')},
+                   stale_edits=corpus.stale)
+    atomic_bytes(corpus.config.root/RESULTS/'functions.csv', stream.getvalue().encode())
+    atomic_json(corpus.config.root/RESULTS/'summary.json', summary)
+    return summary
+
+
+# --- pass --------------------------------------------------------------------------------------
+
+class Snapshot:
+    """One complete measurement of the current corpus."""
+
+    def __init__(self, corpus):
+        self.corpus = corpus
+        self.units = corpus.units()
+        self.builds = compile_all(corpus, self.units)
+        self.scores = score(corpus, self.units, self.builds)
+        self.exact = exact(self.scores)
+
+    def affected(self, names):
+        """Units whose inputs contain any changed or newly created source."""
+        names = {'src/'+n for n in names}
+        base = {os.path.basename(n) for n in names if not (self.corpus.root/n).exists()}
+        result = {}
+        for key, unit in self.units.items():
+            if unit['origin'] != 'reference' or not (self.corpus.root/unit['name']).is_file():
+                continue
+            files = self.corpus.closure(unit['name'])
+            if names & files or base and any(b in self.builds[key].get('errors', '') for b in base):
+                result[key] = unit
+        return result
+
+
+def overlay(corpus, changes, area):
+    """Write changed files beside the corpus. Return the map and names whose edits do not apply."""
+    result, failed = {}, []
+    for name, rows in changes.items():
+        if not remote.safe_name(name) or Path(name).suffix not in SUFFIXES or name in _LANDED:
+            failed.append(name)
+            continue
+        text, stale = apply(corpus.text(name), rows)
+        if stale or text is None:
+            old = stale[0]['old'].strip() if stale else ''
+            count = (corpus.text(name) or '').count(stale[0]['old']) if stale else 0
+            failed.append(f'{name}: this SEARCH text occurs {count} times: {old[:300]}')
+            continue
+        path = area/'overlay/src'/name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(f'#line 1 "{name}"\n'+text, encoding='utf-8')
+        result['src/'+name] = path
+    return result, failed
+
+
+def trial(snapshot, changes, area, units=None, *, keep=False):
+    """Compile and score changes in isolation. Return scores and builds of the affected units.
+
+    With keep, objects of an earlier trial with identical inputs are used again.
+    """
+    stale = area/'overlay' if keep else area
+    if stale.exists():
+        shutil.rmtree(stale)
+    area.mkdir(parents=True, exist_ok=True)
+    corpus = snapshot.corpus
+    files, failed = overlay(corpus, changes, area)
+    if failed:
+        raise ReconError('edit does not apply: '+'; '.join(sorted(failed)))
+    affected = snapshot.affected(changes)
+    if units is not None:
+        affected = {k: v for k, v in affected.items() if k in units}
+    builds = compile_all(corpus, affected, files, area/'objects')
+    return affected, builds, score(corpus, affected, builds)
+
+
+def lost(snapshot, affected, scores):
+    """Exact functions which no unit would reproduce after replacing the affected ones."""
+    after = exact({k: v for k, v in snapshot.scores.items() if k not in affected} | scores)
+    return {a: s for a, s in snapshot.exact.items() if a not in after}, after
+
+
+def side_effects(snapshot, affected, scores, missing):
+    """Lost functions of files which gain more than they lose.
+
+    The compiler carries its choice of scratch registers from one function to the next, so a correct
+    change can disturb a later function. Such a function stays nearly equal.
+    """
+    close = {}
+    for rows in scores.values():
+        for _, address, _, _, percentage in rows:
+            close[address] = max(percentage, close.get(address, 0))
+    result = set()
+    for key in affected:
+        gone = {r[1]: r[2] for r in snapshot.scores.get(key, ()) if r[3] == 'exact' and r[1] in missing}
+        gain = sum(r[2] for r in scores.get(key, ()) if r[3] == 'exact' and r[1] not in snapshot.exact)
+        if gone and gain > sum(gone.values()) and all(close.get(a, 0) >= 80 for a in gone):
+            result |= gone.keys()
+    return result
+
+
+def _merge(snapshot, items):
+    """Stack the edits of several proposals. Return them, the proposals which apply, and the others."""
+    merged, texts = defaultdict(list), {}
+    applied, conflicts = [], []
+    for item in items:
+        staged = {}
+        for name, rows in item['changes'].items():
+            text, stale = apply(texts[name] if name in texts else snapshot.corpus.text(name), rows)
+            if stale:
+                conflicts.append(item)
+                break
+            staged[name] = text
+        else:
+            texts.update(staged)
+            applied.append(item)
+            for name, rows in item['changes'].items():
+                merged[name] += rows
+    return merged, applied, conflicts
+
+
+def accept(snapshot, proposals):
+    """Install the proposals which together lose no exact function and break no file.
+
+    Side effects within a file which gains more than it loses are the only exception. A failing group is
+    divided until the guilty proposals are alone, within a bounded number of attempts.
+
+    proposals: [{id, changes: {name: [change]}}]. Rejected ids come back with a reason.
+    """
+    area = folder(snapshot.corpus.config, 'gate')
+    rejected, kept, result = {}, [], None
+    groups, attempts = [list(proposals)] if proposals else [], 0
+    while groups and attempts < GATE_ATTEMPTS:
+        merged, applied, conflicts = _merge(snapshot, kept+groups.pop(0))
+        for item in conflicts:
+            rejected[item['id']] = 'conflicts with another accepted edit'
+        fresh = [i for i in applied if i not in kept]
+        if not fresh:
+            continue
+        affected, builds, scores = trial(snapshot, merged, area, keep=attempts > 0)
+        attempts += 1
+        missing, after = lost(snapshot, affected, scores)
+        excused = side_effects(snapshot, affected, scores, missing)
+        missing = {a: s for a, s in missing.items() if a not in excused}
+        broken = [k for k, b in builds.items() if b['status'] != 'ok' and snapshot.builds[k]['status'] == 'ok']
+        if not missing and not broken:
+            kept, result = applied, (merged, sum(after.values())-sum(snapshot.exact.values()))
+            continue
+        guilty = set(broken)
+        for key in affected:
+            if any(r[3] == 'exact' and r[1] in missing for r in snapshot.scores.get(key, ())):
+                guilty.add(key)
+        inputs = set()
+        for key in guilty:
+            inputs |= {n.removeprefix('src/') for n in snapshot.corpus.closure(snapshot.units[key]['name'])}
+        blamed = [i for i in fresh if inputs & i['changes'].keys()] or fresh
+        clean = [i for i in fresh if i not in blamed]
+        if clean:
+            groups = [clean, blamed]+groups
+        elif len(blamed) > 1:
+            half = (len(blamed)+1)//2
+            groups = [blamed[:half], blamed[half:]]+groups
+        else:
+            rejected[blamed[0]['id']] = f'loses {len(missing)} exact functions or breaks {len(broken)} files'
+    for item in (i for group in groups for i in group):
+        rejected[item['id']] = 'conflicts with other edits, not tried alone'
+    if not kept:
+        return [], rejected
+    save_edits(snapshot.corpus.config, result[0])
+    log('Bulk edits accepted', len(kept), 'exact bytes gained', result[1], flush=True)
+    return [i['id'] for i in kept], rejected
+
+
+def measure(config):
+    """Refresh the corpus, compile and score what changed, and rewrite the ledger."""
+    corpus = Corpus(config)
+    corpus.refresh()
+    snapshot = Snapshot(corpus)
+    summary = publish(corpus, snapshot.units, snapshot.builds, snapshot.scores)
+    log('Bulk corpus', summary['functions_exact'], 'functions', summary['code_bytes_exact'], 'bytes exact', flush=True)
+    return snapshot, summary

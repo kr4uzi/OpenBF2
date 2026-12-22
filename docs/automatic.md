@@ -38,6 +38,7 @@ the current limits of the compiler evidence.
 | `python3 -m recon auto profiles --limit 4` | Complete up to three discovery builds and one independent validation. |
 | `python3 -m recon auto globals` | Replay the evidence for [unresolved globals](data-owners.md#global-prerequisites) and list possible defining units. |
 | `python3 -m recon auto templates --limit 1` | Rebuild a [shared weak function](linkonce.md#compiler-controls) and test one new setting across the observed copies. |
+| `python3 -m recon auto bulk` | Compile the converted reference in bulk and refresh the [ledger of exact functions](bulk.md). Add `--apply` to install the source of those functions and build it. No worker calls. |
 | `python3 -m recon auto console` | Count bounded bindings by file and show the current automatic batch totals separately from verified progress. |
 | `python3 -m recon auto console --unit 33:6213 --limit 32` | Compile one private C++98 expansion of up to 32 bindings and measure the emitted methods. |
 | `python3 -m recon auto advance --units 1 --limit 2` | Run a bounded pass with one additional owner and a shared budget of two function dispatches. |
@@ -497,6 +498,9 @@ Ambiguous ownership remains unverified until defining objects provide
 the required evidence.
 
 ## A bounded pass
+
+A supervised pass starts with the [bulk comparison of the reference](bulk.md)
+and returns to it until it has no jobs left. The stages below follow then.
 
 Once the original pilot and reserved group are complete, `auto advance`
 checks the [registered compiler study](dice.md#component-lifetime-validation),

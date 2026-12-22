@@ -285,7 +285,9 @@ def source_files(config, folder):
                     path.name.lower().endswith(('.local.toml', '.key', '.pem', '.p12', '.pfx')) or
                     path.name.lower() in ('credentials', 'id_ed25519', 'id_rsa', 'id_ecdsa', 'password')):
                 raise ReconError('build_host: hidden, linked or private source refused')
-            if not path.is_dir() and (folder != config.root or path.suffix.lower() in SOURCE_SUFFIXES):
+            # Standard library headers such as <cstdint> have no suffix.
+            if not path.is_dir() and (folder != config.root or path.suffix.lower() in SOURCE_SUFFIXES
+                                      or not path.suffix and root.name == 'include'):
                 files['sources/'+name] = path
     return files
 

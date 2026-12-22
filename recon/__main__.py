@@ -106,7 +106,7 @@ def parser():
     auto.add_argument('action', choices=['prepare', 'run', 'status', 'verify', 'continue', 'recheck',
                                          'discover', 'schedule', 'evidence', 'expand', 'repair', 'profiles', 'eligible', 'publish',
                                          'bootstrap', 'advance', 'promote', 'supervise', 'windows', 'targets',
-                                         'globals', 'templates', 'console', 'efficiency', 'attribution', 'ledger', 'blockers'])
+                                         'globals', 'templates', 'console', 'efficiency', 'attribution', 'ledger', 'blockers', 'bulk'])
     auto.add_argument('--program', help='one registered PE target, or a paired diagnostic for windows')
     auto.add_argument('--passes', type=int, help='maximum supervisor passes, default until idle or stopped')
     auto.add_argument('--retries', type=int, help='supervisor retries per pass for transient build-host failures')
@@ -198,7 +198,7 @@ def main(argv=None):
                         'run', 'continue', 'expand', 'advance', 'repair', 'profiles', 'promote', 'supervise', 'templates', 'console')
                     or args.limit is not None and args.limit < 1
                     or args.units is not None and (args.action not in ('expand', 'advance', 'promote', 'supervise', 'targets') or args.units < 1)
-                    or args.apply and args.action not in ('bootstrap', 'advance', 'promote', 'supervise')
+                    or args.apply and args.action not in ('bootstrap', 'advance', 'promote', 'supervise', 'bulk')
                     or args.action not in ('eligible', 'publish', 'evidence', 'attribution') and args.symbol
                     or args.unit is not None and (not args.unit or args.action not in (
                         'eligible', 'publish', 'recheck', 'promote', 'console'))
@@ -265,6 +265,16 @@ def main(argv=None):
                         from . import auto_targets
                         result = auto_targets.run(config, [args.program] if args.program else (),
                                                   units=args.units or 1, compile=args.compile)
+                    elif args.action == 'bulk':
+                        from . import bulk, remote
+                        size = config.data.get('run', {}).get('compile_workers', 0)
+                        with remote.pool(config, size):
+                            config.compile_workers = size
+                            snapshot, result = bulk.measure(config)
+                            if args.apply:
+                                from . import bulk_install
+                                result['installed'] = bulk_install.install(config, snapshot)
+                                result['installed'].update(bulk_install.compile_installed(config, snapshot))
                     elif args.action == 'supervise':
                         from . import auto_supervise
                         result = auto_supervise.run(config, args.units or 1, args.limit or 0, passes=args.passes,
