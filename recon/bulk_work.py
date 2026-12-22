@@ -54,6 +54,8 @@ FILE_LIMIT = 40000
 ATTEMPTS = 3
 # A pass waits for its slowest request. Replies of this size arrive well within this many seconds.
 REPLY_SECONDS = 300
+# A cut connection loses its answer but can still be charged, so only a few wait at the same time.
+OPEN_REQUESTS = 6
 # Instances of library templates follow from the types they are used with. No project line defines them.
 _LIBRARY = re.compile(r'_ZNK?S[tabsiod]|_ZNK?9__gnu_cxx|_ZSt')
 
@@ -369,14 +371,15 @@ class Planner:
 def _settle(config, path, data, reply):
     record, = data['runs']
     record.update({k: reply[k] for k in (*usage.HTTP_USAGE, 'status', 'tokens', 'seconds',
-                                         'delivery_uncertain', 'http_status') if k in reply})
+                                         'delivery_uncertain', 'cost_basis', 'http_status', 'error_class',
+                                         'reason') if k in reply})
     data.pop('chat_pending', None)
     atomic_json(path/'request.json', data)
     usage.record_usage(config, path, data)
 
 
 def recover(config):
-    """Account for answers received before an interruption. Unknown deliveries stay reserved."""
+    """Account for answers received before an interruption. The key's policy decides about unknown deliveries."""
     base = config.root/JOBS
     with usage.accounting:
         recorded = {r['id'] for r in usage.rows(config)}
@@ -386,10 +389,18 @@ def recover(config):
             data = json.loads(path.read_bytes())
             saved = path.parent/'answer.json'
             if 'chat_pending' in data:
+                pending, reply = data['chat_pending'], None
                 if saved.is_file():
                     answer = json.loads(saved.read_bytes())
-                    if answer['receipt'] == data['chat_pending']['receipt']:
-                        _settle(config, path.parent, data, answer['reply'])
+                    if answer['receipt'] == pending['receipt']:
+                        reply = answer['reply']
+                received = reply is not None
+                if not received:
+                    # The process ended while the request ran. No other process can own it.
+                    lost = dict(status='interrupted', key_name=data['runs'][0]['key_name'], tokens=None, cost=None)
+                    reply = usage.at_maximum(config, lost, lost['key_name'], pending.get('hold'))
+                if received or reply['cost'] is not None:
+                    _settle(config, path.parent, data, reply)
             else:
                 usage.record_usage(config, path.parent, data)
 
@@ -411,7 +422,7 @@ def ask(config, tier, text):
             reserve = usage.check_capacity(config, path, data, name, [])
             run = dict(model=name, model_value=settings['model'], kind='chat', started=time.time(),
                        status='running', key_name=settings['key'], functions=[], exact_functions=0, seconds=0)
-            pending = dict(run=0, receipt=uuid.uuid4().hex)
+            pending = dict(run=0, receipt=uuid.uuid4().hex, hold=hold)
             data.update(chat_pending=pending, runs=[run])
             atomic_json(path/'request.json', data)
             slot.start(pending, run, reserve, hold)
@@ -562,7 +573,7 @@ def advance(config):
                 for target, stamp in targets:
                     planner.note(target, stamp, detail, answer)
 
-    with bulk.scoring(config), ThreadPoolExecutor(max(1, config.parallel_jobs)) as pool:
+    with bulk.scoring(config), ThreadPoolExecutor(max(1, min(OPEN_REQUESTS, config.parallel_jobs))) as pool:
         for future in [pool.submit(work, n, job) for n, job in enumerate(jobs)]:
             future.result()
         proposals.sort(key=lambda p: -p[0])

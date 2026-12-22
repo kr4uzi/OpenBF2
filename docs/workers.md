@@ -226,6 +226,19 @@ writes at `price_input`, cache reads at `price_cached` and output at
 from the cache pricing adjustment. Missing input or output counts leave tokens
 and cost unknown. Status includes per-model totals and per-key spending for the current period.
 
+Connection setup has a short time limit and is repeated up to six times. A
+request whose connection never opened costs nothing and is retried within the
+same three sends. A lost response has an unknown cost and
+blocks its key. To count such a request with its whole reservation instead, list
+the capped key in the ignored `recon.local.toml`:
+
+```toml
+[spending]
+lost_at_maximum = ["routine"]
+```
+
+The usage row then carries `cost_basis`. The cap applies to these amounts too.
+
 All entries sharing a key, including checks and trials, share its spending
 policy. For a local daily ceiling set a positive amount for the key label in
 `[spending.daily_limits]`. Zero disables requests. A key without a policy is

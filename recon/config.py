@@ -55,7 +55,7 @@ class Config:
                 if key in self.data:
                     raise ReconError(f'{key}: set only in recon.local.toml')
             if isinstance(self.data.get('spending'), dict):
-                for key in ('provider_managed', 'stop_at', 'cumulative_since'):
+                for key in ('provider_managed', 'stop_at', 'cumulative_since', 'lost_at_maximum'):
                     if key in self.data['spending']:
                         raise ReconError(f'spending.{key}: set only in recon.local.toml')
             committed_models = self.data.get('models', {})
@@ -107,7 +107,7 @@ class Config:
             raise ReconError('keys: use keys.local.toml, separate from configuration')
         spending = self.data.setdefault('spending', {})
         expect(spending, dict, 'spending')
-        if set(spending) - {'daily_limits', 'provider_managed', 'stop_at', 'cumulative_since'}:
+        if set(spending) - {'daily_limits', 'provider_managed', 'stop_at', 'cumulative_since', 'lost_at_maximum'}:
             raise ReconError('spending: unknown key')
         limits = spending.setdefault('daily_limits', {})
         expect(limits, dict, 'spending.daily_limits')
@@ -126,6 +126,14 @@ class Config:
                 raise ReconError('spending.provider_managed: key also in spending.daily_limits')
         if len(set(managed)) != len(managed):
             raise ReconError('spending.provider_managed: duplicate key name')
+        lost = spending.get('lost_at_maximum', [])
+        expect(lost, list, 'spending.lost_at_maximum')
+        if lost != self.local.get('spending', {}).get('lost_at_maximum', []):
+            raise ReconError('spending.lost_at_maximum: set only in recon.local.toml')
+        for name in lost:
+            expect(name, str, 'spending.lost_at_maximum')
+            if not limits.get(name):
+                raise ReconError('spending.lost_at_maximum: expected a positive capped key')
         starts = spending.get('cumulative_since', {})
         expect(starts, dict, 'spending.cumulative_since')
         if starts != self.local.get('spending', {}).get('cumulative_since', {}):

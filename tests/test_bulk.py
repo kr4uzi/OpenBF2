@@ -1,4 +1,5 @@
 """Bulk corpus: conversion rules, edits, line numbers, packets and the acceptance gate."""
+import json
 from pathlib import Path
 import tempfile
 from types import SimpleNamespace
@@ -267,6 +268,21 @@ class Packets(unittest.TestCase):
                     patch.object(bulk_work.http_chat, 'send', return_value=(dict(status=status), None)):
                 reservation.return_value.__enter__.return_value = slot
                 self.assertEqual(bulk_work.ask(config, 'large', 'text'), expected)
+
+    def test_an_interrupted_request_is_settled_by_the_policy_of_its_key(self):
+        for policy in ([], ['k']):
+            root = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
+            config = SimpleNamespace(root=root, data=dict(spending=dict(daily_limits={'k': 5}, lost_at_maximum=policy)))
+            path = root/bulk_work.JOBS/'bulk-1/request.json'
+            path.parent.mkdir(parents=True)
+            run = dict(model='m', kind='chat', started=1, status='running', key_name='k', functions=[], exact_functions=0,
+                       seconds=0)
+            path.write_text(json.dumps(dict(tier='large', runs=[run], chat_pending=dict(run=0, receipt='r', hold=.5))))
+            bulk_work.recover(config)
+            rows = bulk_work.usage.rows(config)
+            self.assertEqual([(r['cost'], r['cost_basis']) for r in rows],
+                             [(.5, 'maximum, delivery unknown')] if policy else [])
+            self.assertEqual('chat_pending' in json.loads(path.read_text()), not policy)
 
     def test_a_stalled_connection_cannot_hold_a_pass(self):
         config = SimpleNamespace(data=dict(models=dict(a=dict(time_limit=1800), b=dict(time_limit=60), c={})))

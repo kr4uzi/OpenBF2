@@ -85,6 +85,14 @@ def guarded(config, key):
     return key in policy.get('daily_limits', {}) or key in policy.get('provider_managed', ())
 
 
+def at_maximum(config, result, key, hold):
+    """Count a request of unknown cost with its whole reservation, if the operator chose that for its key."""
+    if hold is None or key not in config.data.get('spending', {}).get('lost_at_maximum', ()):
+        return result
+    result = {k: v for k, v in result.items() if k != 'delivery_uncertain'}
+    return dict(result, cost=hold, cost_basis='maximum, delivery unknown')
+
+
 def request_bound(settings, request):
     """Conservative scheduling estimate in the same units as the daily ledger."""
     # Reserve the full output allowance, including reasoning. Price each
@@ -281,8 +289,9 @@ def record_usage(config, folder, metadata):
         if 'key_name' in run:
             row.update({key: run.get(key) for key in HTTP_USAGE})
             row['day'] = day(run['started'])
-        if run.get('delivery_uncertain'):
-            row['delivery_uncertain'] = True
+        for field in ('delivery_uncertain', 'cost_basis'):
+            if run.get(field):
+                row[field] = run[field]
         if metadata.get('task') and metadata.get('trial'):
             row['pilot'] = True
         if row['id'] in existing:

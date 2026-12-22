@@ -3,13 +3,14 @@ import ipaddress
 import json
 import math
 import os
+import socket
 import ssl
 import time
 import tomllib
 import uuid
 from datetime import timezone
 from email.utils import parsedate_to_datetime
-from http.client import HTTPException
+from http.client import HTTPException, HTTPSConnection
 from urllib import error, parse, request
 
 from .config import ReconError
@@ -36,6 +37,9 @@ HTTP_KEYS = {'protocol', 'endpoint', 'key', 'key_env', 'max_output_tokens', 'tem
 MAX_RESPONSE_OVERHEAD = 1024 * 1024
 MAX_ERROR_BYTES = 8192
 MAX_SENDS = 3
+KEEPALIVE_SECONDS = 15
+CONNECT_SECONDS = 8
+MAX_CONNECTS = 6
 
 
 def endpoint(settings):
@@ -203,9 +207,46 @@ class NoRedirect(request.HTTPRedirectHandler):
         return None
 
 
+class NotSent(OSError):
+    """The connection failed before any byte of the request left."""
+
+
+class _Connection(HTTPSConnection):
+    def connect(self):
+        # Nothing has been sent yet, so a stalled or refused setup is simply repeated.
+        started, allowed = time.monotonic(), self.timeout
+        for attempt in range(1, MAX_CONNECTS+1):
+            left = allowed-(time.monotonic()-started) if isinstance(allowed, (int, float)) else CONNECT_SECONDS
+            self.timeout = max(.01, min(CONNECT_SECONDS, left))
+            try:
+                super().connect()
+                break
+            except OSError as exc:
+                self.close()
+                if attempt == MAX_CONNECTS or left <= CONNECT_SECONDS and isinstance(allowed, (int, float)):
+                    raise NotSent(type(exc).__name__) from exc
+                time.sleep(1)
+        if isinstance(allowed, (int, float)):
+            self.timeout = max(.01, allowed-(time.monotonic()-started))
+            self.sock.settimeout(self.timeout)
+        # An answer takes minutes without a byte. Some networks cut such a silent connection.
+        self.sock.setsockopt(socket.SOL_SOCKET, socket.SO_KEEPALIVE, 1)
+        for name in ('TCP_KEEPIDLE', 'TCP_KEEPALIVE', 'TCP_KEEPINTVL'):
+            if hasattr(socket, name):
+                self.sock.setsockopt(socket.IPPROTO_TCP, getattr(socket, name), KEEPALIVE_SECONDS)
+
+
+class _Secure(request.HTTPSHandler):
+    def __init__(self, context):
+        super().__init__(context=context)
+        self.context = context
+
+    def https_open(self, req):
+        return self.do_open(_Connection, req, context=self.context)
+
+
 def make_opener():
-    return request.build_opener(request.ProxyHandler({}), NoRedirect(),
-                                request.HTTPSHandler(context=ssl.create_default_context()))
+    return request.build_opener(request.ProxyHandler({}), NoRedirect(), _Secure(ssl.create_default_context()))
 
 
 def retry_after(value):
@@ -256,7 +297,7 @@ def send(config, name, fixed, text, *, opener=None, trial=False, receive=None, s
 
 def _send(config, name, fixed, text, *, opener, trial, receive, slot, output_limit):
     from . import workers as w
-    from .usage import guarded, budget_reason, cutoff_reason
+    from .usage import guarded, budget_reason, cutoff_reason, at_maximum
     settings = config.data['models'][name]
     if output_limit is not None:
         settings = dict(settings, max_output_tokens=min(output_limit, settings['max_output_tokens']))
@@ -345,10 +386,15 @@ def _send(config, name, fixed, text, *, opener, trial, receive, slot, output_lim
                         raise ValueError('answer byte limit exceeded')
                     break
             except (error.URLError, OSError, HTTPException) as exc:
-                result.update(error_class='network', reason='network request failed: '+type(exc).__name__,
-                              delivery_uncertain=True)
+                unsent = isinstance(getattr(exc, 'reason', None), NotSent)
+                result.update(error_class='network', reason='network request failed: '
+                              + (str(exc.reason) if unsent else type(exc).__name__))
+                if not unsent:
+                    result['delivery_uncertain'] = True
+                elif not result.get('delivery_uncertain') and not result['reached']:
+                    result.update(tokens=0, cost=0)
                 # A lost response might already have incurred a charge.
-                transient = not guarded(config, settings['key'])
+                transient = unsent or not guarded(config, settings['key'])
             except (ValueError, KeyError, IndexError, TypeError, AttributeError):
                 result.update(status='failed', error_class='response', reason='invalid or oversized HTTP response')
                 break
@@ -371,6 +417,8 @@ def _send(config, name, fixed, text, *, opener, trial, receive, slot, output_lim
             result.pop('answer', None)
         result = redact(result, secrets)
         if slot is not None:
+            if result.get('sends') and result['cost'] is None:
+                result = at_maximum(config, result, settings['key'], slot.reserved_cost)
             slot.settled(result)
         if receive is not None and result['status'] == 'completed':
             # Persist this answer before even the local scheduler is advanced.
