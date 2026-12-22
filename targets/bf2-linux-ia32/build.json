@@ -524,6 +524,26 @@
       "runtime": "33:34",
       "source": "src/Game/GameEvents/DestroyObjectEvent.cpp"
     },
+    "33:2451": {
+      "bodies": {
+        "33:13416": "slot_33_13416",
+        "33:15593": "slot_33_15593",
+        "33:30267": "slot_33_30267",
+        "33:32366": "slot_33_32366",
+        "33:50380": "slot_33_50380",
+        "33:53015": "slot_33_53015",
+        "33:59812": "slot_33_59812",
+        "33:62152": "slot_33_62152"
+      },
+      "kind": "source",
+      "name": "ThrownAnimationComp.cpp",
+      "option_set": "streams",
+      "partial": {
+        "33:32366": "different"
+      },
+      "runtime": "33:34",
+      "source": "src/Game/Objects/Weapons/AnimationComponents/ThrownAnimationComp.cpp"
+    },
     "33:2466": {
       "bodies": {
         "33:18260": "slot_33_18260",

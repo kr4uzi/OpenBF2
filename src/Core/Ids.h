@@ -138,4 +138,17 @@ const unsigned int IID_INetworkableObject = 1475851474u;
 } // namespace hfe
 } // namespace dice
 
+
+namespace dice {
+namespace hfe {
+namespace world {
+extern const unsigned int CID_AnimationCompTemplate;
+extern const unsigned int CID_ThrownAnimationCompTemplate;
+extern const unsigned int IID_IWeaponAnimationComp;
+extern const unsigned int IID_IWeaponComp;
+extern const unsigned int IID_IWeaponCompTemplate;
+} // namespace world
+} // namespace hfe
+} // namespace dice
+
 #endif
